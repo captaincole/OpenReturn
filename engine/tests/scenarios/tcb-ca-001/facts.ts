@@ -6,6 +6,7 @@
 import {
   CA_EITC_KEYS,
   EIC_KEYS,
+  FILER_ITIN_KEYS,
   HEAD_OF_HOUSEHOLD_KEYS,
   makeDependentFactKey,
   makeGovernmentPaymentsFactKey,
@@ -125,6 +126,12 @@ const IDENTITY: TaxFactRow[] = [
   idFact("name.last", TAXPAYER.lastName),
   idFact("ssn", TAXPAYER.ssn),
   idFact("dob", "02/27/1993", `${ANSWERS}: irs1040.tp_date_of_birth.`),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the child tax credit.",
+  ),
   idFact("address.street", HOME.street),
   idFact("address.apt", HOME.apt, "The key's header (AptNumber)."),
   idFact("address.city", HOME.city),
