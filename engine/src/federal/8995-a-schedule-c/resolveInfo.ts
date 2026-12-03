@@ -4,6 +4,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { isFarmRental } from "../qbi/farmRentals.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import { qbiBusinesses } from "../qbi/resolveInfo.js";
 import { qbiMustFile } from "../qbi/whichForm.js";
@@ -44,6 +45,11 @@ export function resolve8995AScheduleCInfo(inputs: ResolverInputs): Form8995ASche
       const qbi = business.statementQbi;
       if (business.qbiGap) return { business, loss: false };
       return { business, loss: qbi === undefined ? undefined : qbi < 0 };
+    }
+    // A farm rental's QBI is its Form 4835 line 32 or 34c (qbi/farmRentals.ts).
+    if (isFarmRental(business)) {
+      const qbi = business.farmRentalQbi;
+      return { business, loss: business.qbiGap ? false : qbi === undefined ? undefined : qbi < 0 };
     }
     const property = rentalOf(business.factKey);
     if (property === undefined) return { business, loss: false };

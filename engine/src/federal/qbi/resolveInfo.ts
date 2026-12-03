@@ -21,6 +21,7 @@ import type { RoutedEntity } from "../passThrough/routing.js";
 import { netProfit } from "../schedule-c/lines.js";
 import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
 import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
+import { farmRentalsWithoutQbiAnswer, qbiFarmRentals } from "./farmRentals.js";
 import { farmQbiBusiness, qbiFarms } from "./farms.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 import { withForm4797 } from "./form4797.js";
@@ -260,11 +261,14 @@ function qbiPassThroughs(inputs: ResolverInputs): QbiBusiness[] {
     });
 }
 
-/* Rental properties whose QBI answer is missing: Cade asks for the property again. */
+/* Rental properties and farm rentals whose QBI answer is missing: Cade asks for the property again. */
 export function rentalsWithoutQbiAnswer(inputs: ResolverInputs): string[] {
-  return (resolveScheduleEInfo(inputs).rentalProperties ?? [])
-    .filter((property) => property.value.qualifiedBusiness === undefined)
-    .map((property) => property.factKey);
+  return [
+    ...(resolveScheduleEInfo(inputs).rentalProperties ?? [])
+      .filter((property) => property.value.qualifiedBusiness === undefined)
+      .map((property) => property.factKey),
+    ...farmRentalsWithoutQbiAnswer(inputs),
+  ];
 }
 
 /*
@@ -314,6 +318,7 @@ export function qbiBusinesses(inputs: ResolverInputs): {
   return {
     businesses: withForm4797(inputs, [
       ...qbiRentals(inputs),
+      ...qbiFarmRentals(inputs),
       // MANUAL EDIT: a business whose health insurance deduction is a gap (healthInsurance.ts).
       ...withHealthPlanGaps(
         inputs,

@@ -113,6 +113,8 @@ const farm: FarmRentalFactValue = {
   ],
   capitalizedCosts263A: 500,
   priorYearUnallowedLoss: 0,
+  // Not a trade or business for the QBI deduction: no farm work, and no safe harbor claimed.
+  qualifiedBusiness: false,
 };
 
 const idFact = (suffix: string, value: string) =>

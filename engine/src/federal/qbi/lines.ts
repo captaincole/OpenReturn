@@ -4,6 +4,7 @@ import { healthDeductionOfBusiness } from "../7206/results.js";
 import { tipsDeductedForBusiness } from "../schedule-1-a/results.js";
 import type { PropertyColumn } from "../schedule-e/filingInfo.js";
 import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
+import { isFarmRental } from "./farmRentals.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 
 export interface QbiLimits {
@@ -186,7 +187,7 @@ export function rentalQbi(
 /*
  * One trade or business's QBI, unrounded: a Schedule C business's (businessQbi),
  * a QBI rental's (rentalQbi, plus Form 4797's ordinary gain or loss on its
- * property), or a K-1's statement amount: the statement gives the QBI, and an S
+ * property), a farm rental's (its Form 4835 line 32 or 34c), or a K-1's statement amount: the statement gives the QBI, and an S
  * corporation's income bears no SE tax
  * (irs-1120sk1-inst-2025::sec::general-instructions::b01). Undefined while it waits.
  * Before Form 461: qbiOf (excessBusinessLoss.ts) takes off a loss it holds back.
@@ -198,7 +199,9 @@ export function qbiBeforeExcessBusinessLoss(
 ): number | undefined {
   if (business.kind === "business") return businessQbi(form, info, business);
   if (business.kind === "passThrough") return business.statementQbi;
-  if (business.form4797Waits || business.scheduleEColumn === undefined) return undefined;
+  if (business.form4797Waits) return undefined;
+  if (isFarmRental(business)) return business.farmRentalQbi;
+  if (business.scheduleEColumn === undefined) return undefined;
   const rental = rentalQbi(form, info, business.scheduleEColumn);
   return rental === undefined ? undefined : rental + (business.form4797Ordinary ?? 0);
 }
