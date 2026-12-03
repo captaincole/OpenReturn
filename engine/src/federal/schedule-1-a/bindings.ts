@@ -75,8 +75,9 @@ export function register(): void {
       },
       /*
        * Line 2a: "Enter any income from Puerto Rico that you excluded"
-       * (irs-1040s1a-face-2025::sec::face-part-i::b01), a stated answer of a bona
-       * fide resident (irs-1040-inst-2025::sec::part-i::b01); blank with none.
+       * (irs-1040s1a-face-2025::sec::face-part-i::b01), the excluded income of
+       * the Puerto Rico residence fact (irs-1040-inst-2025::sec::part-i::b01);
+       * blank with none.
        */
       "0.line.2a_puerto_rico_excluded_income": (_, info) => {
         const excluded = info.schedule1A?.puertoRicoExcludedIncome;
@@ -105,10 +106,11 @@ export function register(): void {
         ];
         return parts.some((part) => typeof part === "number") ? sum(...parts) : undefined;
       },
-      // Without exclusions, line 3 is Form 1040 line 11b and line 2e stays blank; it waits while Form 4563 waits.
+      // Without exclusions, line 3 is Form 1040 line 11b and line 2e stays blank; it waits while Form 4563 or line 2a waits.
       "0.line.3_modified_agi": (form, info) => {
         const line1 = form["0.line.1_agi_form_1040"];
         if (typeof line1 !== "number" || form4563Waits(info)) return undefined;
+        if (info.schedule1A?.puertoRicoWaits === true) return undefined;
         return sum(line1, form["0.line.2e_total_excluded_income"]);
       },
       ...partIIBindings(),

@@ -20,8 +20,10 @@ export interface CarLoanInput {
  * answer, which missingInputs names; an empty list means none.
  */
 export interface Schedule1AAnswers {
-  /* Line 2a: undefined with none. */
+  /* Line 2a: the Puerto Rico residence fact's excluded income; undefined with none. */
   puertoRicoExcludedIncome?: number;
+  /* Line 2a waits: the residence fact has no excluded income yet. */
+  puertoRicoWaits?: boolean;
   employeeTips?: EmployeeTipRow[];
   businessTips?: BusinessTipInput[];
   /* Line 14a: one qualified overtime amount per employer. */

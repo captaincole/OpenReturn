@@ -8,10 +8,12 @@ import { describe, expect, it } from "vitest";
 import {
   CLEAN_VEHICLE_KEYS,
   PRIOR_YEAR_KEYS,
+  PUERTO_RICO_RESIDENCE_KEY,
   isCleanVehicleFactKey,
   makeCleanVehicleFactKey,
   makeW2FactKey,
   type CleanVehicleFactValue,
+  type PuertoRicoResidenceFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { cleanVehicleCreditGap } from "../../../../src/federal/8936/credit.js";
@@ -177,7 +179,12 @@ describe("Form 8936 Parts I, III and IV", () => {
   it("Puerto Rico income and the 2024 additions reach lines 1b, 2, 3b–3e and 4", () => {
     const run = evaluate(
       base.facts.concat([
-        row("other", CLEAN_VEHICLE_KEYS.puertoRicoExcludedIncome, 1200.4),
+        row("foreign", PUERTO_RICO_RESIDENCE_KEY, {
+          excludedIncome: 1200.4,
+          excludedGrossIncome: 1200.4,
+          socialSecurityTaxWithheld: 0,
+          medicareTaxWithheld: 0,
+        } satisfies PuertoRicoResidenceFactValue),
         row("other", CLEAN_VEHICLE_KEYS.priorYearMagiAdditions, {
           puertoRicoExcluded: 100,
           form2555Line45: 200,

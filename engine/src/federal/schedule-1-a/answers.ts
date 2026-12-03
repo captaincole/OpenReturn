@@ -6,13 +6,13 @@
  */
 
 import {
-  ADDITIONAL_DEDUCTION_KEYS,
   businessesOnReturn,
   getBusinessQualifiedTipsFacts,
   getCarLoanFacts,
   getEmployeeQualifiedOvertimeFacts,
   getEmployeeQualifiedTipsFacts,
   getNonemployeeQualifiedOvertimeFacts,
+  getPuertoRicoResidence,
   getTipsFacts,
   isW2FactKey,
   makeBusinessFactKey,
@@ -22,7 +22,7 @@ import {
   type W2FactValue,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
-import { filingStatusOf, num, text, w2Owner, type ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, text, w2Owner, type ResolverInputs } from "../../resolverInputs.js";
 import { netProfit } from "../schedule-c/lines.js";
 import type { BusinessTipInput, CarLoanInput, Schedule1AAnswers } from "./filingInfo.js";
 import { qualifiedOvertime, type EmployeeTipRow } from "./lines.js";
@@ -195,11 +195,26 @@ export interface GatheredAnswers {
   missing: string[];
 }
 
+/*
+ * Line 2a: the income a bona fide resident of Puerto Rico excludes, the
+ * residence fact's amount, the one Schedule 8812 line 2a and Form 8936 line 1b
+ * read (facts/kinds/puertoRicoResidence.ts). It waits while the fact has no
+ * amount, and asks for the fact.
+ */
+function puertoRicoAnswers(inputs: ResolverInputs) {
+  const residence = getPuertoRicoResidence(inputs.facts);
+  const waits = residence !== undefined && residence.excludedIncome === undefined;
+  return {
+    answers: { puertoRicoExcludedIncome: residence?.excludedIncome, puertoRicoWaits: waits },
+    missing: waits ? [residence.key] : [],
+  };
+}
+
 /* Every Schedule 1-A answer; undefined lists while the filing status is unknown. */
 export function gatherAnswers(inputs: ResolverInputs): GatheredAnswers {
   const status = filingStatusOf(inputs);
-  const puertoRicoExcludedIncome = num(inputs, ADDITIONAL_DEDUCTION_KEYS.puertoRicoExcludedIncome);
-  if (status === undefined) return { answers: { puertoRicoExcludedIncome }, missing: [] };
+  const puertoRico = puertoRicoAnswers(inputs);
+  if (status === undefined) return puertoRico;
   const scope: Scope = {
     inputs,
     joint: status === "married_filing_jointly",
@@ -214,13 +229,15 @@ export function gatherAnswers(inputs: ResolverInputs): GatheredAnswers {
   };
   return {
     answers: {
-      puertoRicoExcludedIncome,
+      ...puertoRico.answers,
       employeeTips: parts.employeeTips.rows,
       businessTips: parts.businessTips.rows,
       w2Overtime: parts.w2Overtime.rows,
       nonemployeeOvertime: parts.nonemployeeOvertime.rows,
       carLoans: parts.carLoans.rows,
     },
-    missing: [...new Set(Object.values(parts).flatMap((part) => part.missing))],
+    missing: [
+      ...new Set([...puertoRico.missing, ...Object.values(parts).flatMap((part) => part.missing)]),
+    ],
   };
 }
