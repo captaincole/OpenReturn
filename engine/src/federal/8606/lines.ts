@@ -284,3 +284,15 @@ export function line4bOfFilers(
   const amounts = parts.map((part) => (part && "amount" in part ? part.amount : undefined));
   return amounts.includes(undefined) ? undefined : { amount: sum(...amounts) };
 }
+
+/*
+ * The earnings of returned 2025 contributions (code 8) of each Part I filer.
+ * They are not on line 7 (resolveInfo.ts), and Form 1040 takes a Part I
+ * filer's traditional rows from line 15c, so line 4b adds them here
+ * (irs-8606-inst-2025::sec::return-of-ira-contributions::b01). A person
+ * without Part I keeps them in the rows' box 2a.
+ */
+export function returnedEarningsOfPartIFilers(filers: readonly IraHolder[] | undefined): number {
+  const partI = (filers ?? []).filter((holder) => holder.partI);
+  return sum(...partI.map((holder) => holder.returnedEarnings));
+}

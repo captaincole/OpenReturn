@@ -166,3 +166,56 @@ describe("Form 8606 answers", () => {
     expect(isGap(result)).toBe(false);
   });
 });
+
+describe("8606-F1: what line 7 leaves out (irs-8606-inst-2025::sec::line-7::b01)", () => {
+  const LINE_7 = "0.line.7_traditional_ira_distributions";
+  /* A $6,000 2025 contribution returned by the due date with $120 of earnings: code 8, IRA box checked. */
+  const returned = {
+    key: makeRetirementDistributionFactKey("lake-mead-trust", "returned"),
+    value: {
+      payerName: "Lake Mead Trust Company",
+      owner: "taxpayer",
+      box1: 6120,
+      box2a: 120,
+      box7: "8",
+      box7IraSepSimple: true,
+    },
+  };
+  const template = base.facts.find((fact) => fact.key === TAXPAYER)!;
+  const extra = (key: string, value: unknown, category = "retirement"): TaxFactRow => ({
+    ...template,
+    id: `f-${key}`,
+    key,
+    category,
+    value,
+  });
+
+  it("a returned contribution (code 8) is not on line 7; its earnings stay on line 4b", () => {
+    const run = evaluate([...base.facts, extra(returned.key, returned.value)]);
+    expect(run.value("form-8606", LINE_7)).toBe(17000);
+    expect(run.value("form-1040", "line.4a")).toBe(48050 + 6120);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 120);
+  });
+
+  it("a returned contribution with one Form 8606 filer: line 4b is line 15c plus the earnings", () => {
+    const isSpouse = (fact: TaxFactRow) =>
+      fact.key === SPOUSE ||
+      fact.key.startsWith("roth_ira.spouse") ||
+      (fact.value as { owner?: string } | null)?.owner === "spouse" ||
+      fact.key.includes("roth_contribution_2020_or_earlier.spouse");
+    const alone = base.facts.filter((fact) => !isSpouse(fact));
+    const plain = evaluate(alone);
+    const run = evaluate([...alone, extra(returned.key, returned.value)]);
+    expect(run.filers.map((holder) => holder.owner)).toEqual(["taxpayer"]);
+    expect(run.value("form-8606", LINE_7)).toBe(plain.value("form-8606", LINE_7));
+    expect(run.value("form-1040", "line.4b")).toBe(
+      (plain.value("form-1040", "line.4b") as number) + 120,
+    );
+  });
+
+  it("a qualified HSA funding distribution is not on line 7", () => {
+    const funding = extra("hsa.qualified_funding_distribution", 1000, "hsa");
+    const run = evaluate([...base.facts, funding]);
+    expect(run.value("form-8606", LINE_7)).toBe(16000);
+  });
+});

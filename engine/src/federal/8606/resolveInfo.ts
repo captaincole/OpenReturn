@@ -1,5 +1,6 @@
 import {
   hasDistributionCode,
+  hsaKeysFor,
   isRetirementDistributionFactKey,
   makeRothIraFactKey,
   makeTraditionalIraFactKey,
@@ -15,9 +16,11 @@ import {
   factsInCategory,
   filingStatusOf,
   missingInputs,
+  num,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { rowTaxable } from "../1040/rowTaxable.js";
 import { qualifiedDisasterIra } from "../8915-f/figure.js";
 import { iraAnswers } from "../schedule-1/answers.js";
 import { contributionLimit, iraWorksheetGap } from "../schedule-1/iraDeduction.js";
@@ -35,8 +38,34 @@ function ownRows(inputs: ResolverInputs, owner: IraOwner): RetirementDistributio
     .filter((row) => (row.owner ?? "taxpayer") === owner);
 }
 
-/* irs-8606-inst-2025::sec::line-7::b01: a qualified charitable distribution (code Y) is not on line 7. */
-const NOT_ON_FORM_8606 = [...ROTH_IRA_CODES, "Y"];
+/*
+ * irs-8606-inst-2025::sec::line-7::b01, "Don't include any of the following on
+ * line 7": a qualified charitable distribution (code Y); "Distributions that
+ * are treated as a return of contributions under Return of IRA Contributions"
+ * (code 8 for a 2025 contribution, code P for a 2024 one: "Don't report the
+ * contribution or distribution on Form 8606", return-of-ira-contributions::b01,
+ * b03); "Recharacterizations" (codes N and R, which a payer reports with the
+ * IRA box not checked, irs-1099r-inst-2025::sec::box-7-distribution-code-s::b01).
+ */
+const RETURNED_THIS_YEAR = "8";
+const NOT_ON_FORM_8606 = [...ROTH_IRA_CODES, "Y", RETURNED_THIS_YEAR, "P", "N", "R"];
+
+/*
+ * A 2025 contribution returned by the due date: "include the related earnings
+ * on your 2025 Form 1040 ... line 4b" (return-of-ira-contributions::b01). Box
+ * 2a as Form 1040 reads a row (rowTaxable). Line 4b adds it for a Part I filer,
+ * whose traditional rows it otherwise takes from line 15c (lines.ts).
+ */
+function returnedEarnings(own: RetirementDistributionFactValue[]): number {
+  const returned = own.filter(
+    (row) => row.box7IraSepSimple && hasDistributionCode(row, [RETURNED_THIS_YEAR]),
+  );
+  return sum(
+    ...returned.filter((row) => !hasDistributionCode(row, ROTH_IRA_CODES)).map(
+      (row) => rowTaxable(row) ?? row.box1,
+    ),
+  );
+}
 
 /*
  * The Part I bullets on the form: nondeductible contributions, or basis with a
@@ -108,7 +137,10 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
   const rothRows = partIIIRows(own, inputs.factByKey);
   const gross = rows.length === 0 ? 0 : sum(...rows.map((row) => row.box1));
   const basis = (ira?.nondeductibleContributions ?? 0) + (ira?.basisPriorYears ?? 0);
-  const line7 = atLeast(0, gross - (ira?.rolledOver ?? 0) - (ira?.convertedToRoth ?? 0));
+  // "A one-time distribution to fund an HSA" (line-7::b01): Form 8889 line 10's amount.
+  const hsaFunding = num(inputs, hsaKeysFor(owner).fundingDistribution) ?? 0;
+  const off = sum(ira?.rolledOver, ira?.convertedToRoth, atLeast(0, hsaFunding));
+  const line7 = atLeast(0, gross - off);
   const worksheet = ira
     ? worksheetLine1(inputs, owner, ira, line7)
     : { line1FromWorksheet: false, worksheetWages: 0 };
@@ -119,6 +151,7 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
     iraDistributionsGross: gross,
     basis,
     line7,
+    returnedEarnings: returnedEarnings(own),
     partI: ira !== undefined && (partIApplies(ira, basis, line7) || worksheet.line1FromWorksheet),
     ...worksheet,
     rothDistribution: rothRows.length > 0,
