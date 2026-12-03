@@ -13,8 +13,15 @@ import { atLeast, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { archerSpouseSelfOnly, files8853, form8853Total } from "../8853/results.js";
 import { namesOnReturn } from "../returnNames.js";
+import {
+  asksDecemberCoverage,
+  eligibleMonthsOf,
+  familyMonthsOf,
+  lastMonthRuleOf,
+} from "./eligibility.js";
 import type { Form8889FilingInfo, HsaHolder } from "./filingInfo.js";
 import {
+  employerWorksheet,
   familyEveryMonth,
   lastMonthRuleExcess,
   LIMITS_2024,
@@ -22,7 +29,6 @@ import {
   line3Limit,
   line6Split,
   line7Additional,
-  partYear,
   type CoverageYear,
 } from "./lines.js";
 import { line16Of, partTwo } from "./partTwo.js";
@@ -38,7 +44,6 @@ const SPOUSE_ARCHER_MSA = unsupported(
   "Form 8853 does not split its lines 1 and 2 by spouse, so the spouse's Form 8889 line 4 is not figured.",
 );
 const EQUAL_SPLIT = 50;
-const MONTHS_IN_YEAR = 12;
 const PERCENT = 100;
 
 const isNumber = (value: unknown): value is number => typeof value === "number";
@@ -59,59 +64,20 @@ const otherHolder = (info: Form8889FilingInfo, holder: HsaHolder) =>
     ? info.hsaHolders?.find((each) => each.owner !== holder.owner)
     : undefined;
 
-/* Of the coverage months, the family months: all of line 1's type unless the coverage changed. */
-function familyMonthsOf(holder: HsaHolder, months: number): number {
-  const allOfType = holder.coverageType === "family" ? months : 0;
-  return Math.min(months, atLeast(0, holder.familyCoverageMonths ?? allOfType));
-}
-
-/*
- * Whether the last-month rule applies: eligible all 12 months, the person was
- * eligible on December 1 (::line-3::b01, rules 3 and 4); with fewer months,
- * the stated answer; undefined while it is missing (missing.ts asks).
- *
- * DECISION (2026-12-02, by the author, 8889-2): the instructions make the
- * last-month rule the person's choice, "You may consider yourself an
- * 'eligible individual' for the entire year if you are an eligible individual
- * on the 1st day of the last month of the tax year" (::who-must-file::b02);
- * the statute says the person "shall be treated" as eligible for every month
- * (usc-26-2025::sec::s223::b-8-A). The engine follows the form's
- * instructions: hsa.eligible_on_december_1 is true when the person was
- * eligible on December 1 and uses the rule, and it is asked, never assumed,
- * because the rule brings the testing period (::who-must-file::b02).
- */
-function lastMonthRuleOf(holder: HsaHolder): boolean | undefined {
-  const months = holder.coverageMonths;
-  if (months === undefined) return undefined;
-  return partYear(months) ? holder.eligibleOnDecember1 : months >= MONTHS_IN_YEAR;
-}
-
-/*
- * The December 1 coverage must be asked: the rule applies, the coverage
- * changed, and line 1 is family, which is either the December 1 coverage or
- * the plan in effect longer (::line-1::b01). Line 1 self-only means no family
- * coverage on December 1.
- */
-export function asksDecemberCoverage(holder: HsaHolder): boolean {
-  const months = holder.coverageMonths;
-  if (months === undefined || holder.coverageType !== "family") return false;
-  const familyMonths = familyMonthsOf(holder, months);
-  return lastMonthRuleOf(holder) === true && familyMonths > 0 && familyMonths < months;
-}
-
 /* The person's own year, before the spouse's family coverage is applied; undefined while it waits. */
 function ownYear(info: Form8889FilingInfo, holder: HsaHolder): CoverageYear | undefined {
-  const { coverageType, coverageMonths, age55 } = holder;
+  const { coverageType, age55 } = holder;
+  const months = eligibleMonthsOf(holder);
   const lastMonthRule = lastMonthRuleOf(holder);
-  if (coverageType === undefined || coverageMonths === undefined || age55 === undefined) {
+  if (coverageType === undefined || months === undefined || age55 === undefined) {
     return undefined;
   }
   if (lastMonthRule === undefined) return undefined;
   const december = asksDecemberCoverage(holder) ? holder.decemberCoverageType : coverageType;
   if (lastMonthRule && december === undefined) return undefined;
   return {
-    eligibleMonths: coverageMonths,
-    familyMonths: familyMonthsOf(holder, coverageMonths),
+    eligibleMonths: months,
+    familyMonths: familyMonthsOf(holder, months),
     decemberCoverage: lastMonthRule ? december : undefined,
     age55,
     married: married(info),
@@ -130,6 +96,9 @@ export function coverageYearOf(
   const year = ownYear(info, holder);
   const other = otherHolder(info, holder);
   const otherYear = other && ownYear(info, other);
+  // The spouse's own answers wait (missing.ts asks them): whether the spouse's family coverage applies is not known.
+  const otherWaits = other !== undefined && !otherYear && eligibleMonthsOf(other) !== 0;
+  if (year && otherWaits && year.eligibleMonths > 0 && !familyEveryMonth(year)) return undefined;
   if (!year || !otherYear || otherYear.eligibleMonths <= 0 || year.eligibleMonths <= 0) {
     return year;
   }
@@ -156,8 +125,9 @@ export function familyShareOf(
   let taxpayerPercent: number | undefined;
   if (info.filingStatus === "married_filing_jointly") {
     const other = otherHolder(info, holder);
-    if (other === undefined || other.coverageMonths === 0) return undefined;
-    if (other.coverageMonths === undefined) return "waits";
+    const otherMonths = other && eligibleMonthsOf(other);
+    if (other === undefined || otherMonths === 0) return undefined;
+    if (otherMonths === undefined) return "waits";
     taxpayerPercent = info.hsaFamilyLimitShare ?? EQUAL_SPLIT;
   } else if (info.filingStatus === "married_filing_separately") {
     if (info.hsaFamilyLimitShare === undefined) return "waits";
@@ -239,7 +209,11 @@ function partOne(info: Form8889FilingInfo, holder: HsaHolder): Form8889Lines {
   const line8 = limit["0.line.8_add_lines_6_and_7"];
   const line9 = holder.employerGap
     ? unsupported(holder.employerGap)
-    : roundDollars(holder.employerContributions);
+    : employerWorksheet(
+        holder.employerContributions,
+        holder.employerPriorYear,
+        holder.employerNextYear,
+      );
   const line10 = roundDollars(holder.fundingDistribution);
   const line11 = isUnsupported(line9) ? line9 : sum(line9, line10);
   const line12 = !isNumber(line8)

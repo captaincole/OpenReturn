@@ -132,8 +132,9 @@ function anyYes(answers: Array<boolean | undefined>): boolean | undefined {
  * filing jointly", so they are the taxpayer's only when the return is not
  * joint: the EIC's (as Form 8862 line 11a reads it) and Schedule 1 line 21's
  * (student_loan.claimed_as_dependent; a person claimed can be claimed).
+ * Form 8889 reads the same answers: a dependent is not an eligible individual.
  */
-function claimable(inputs: ResolverInputs) {
+export function claimable(inputs: ResolverInputs) {
   const joint =
     inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_jointly";
   return {

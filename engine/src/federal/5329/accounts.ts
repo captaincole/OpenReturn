@@ -20,6 +20,7 @@ import { filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.j
 import type { Unsupported } from "../../types.js";
 import { resolve8853Info } from "../8853/resolveInfo.js";
 import { files8853 } from "../8853/results.js";
+import { excessEmployerContributions } from "../8889/lines.js";
 import { resolve8889Info } from "../8889/resolveInfo.js";
 import { ablePartLines, absorbedIntoDeduction, excessPartLines } from "./excessParts.js";
 import type { Form5329Accounts, PartRead } from "./filingInfo.js";
@@ -35,12 +36,10 @@ export const ABLE_ANNUAL_LIMIT = 19000;
 
 export const EDUCATION_DISTRIBUTION_GAP =
   "A taxable distribution from a Coverdell ESA, a QTP or an ABLE account: the engine reads no Form 1099-Q or 1099-QA and does not figure the taxable earnings (Schedule 1 line 8z or 8q), so Part II is not figured.";
-export const SPOUSE_HSA_GAP =
-  "The spouse's 2025 HSA room absorbs part of the spouse's prior-year excess, which the spouse's Form 8889 line 13 would take (irs-5329-inst-2025::sec::line-43::b01); the engine adds an absorbed excess to the taxpayer's Form 8889 only, so the spouse's Part VII is not figured.";
 export const TWO_MSA_HOLDERS_GAP =
   "Both spouses hold an Archer MSA: the engine figures one Form 8853, so Part VI cannot tell whose contributions are whose.";
 export const EMPLOYER_EXCESS_GAP =
-  "An employer contributed more than the limit: excess employer contributions are income on the return (irs-8889-inst-2025::sec::excess-employer-contributions::b01; Form 8853's Excess Employer Contributions), which the engine does not add, so line 39 or 47 is not figured.";
+  "An employer contributed more than the Archer MSA limit: excess employer contributions are income on the return (Form 8853's Excess Employer Contributions), which the engine does not add, so line 39 is not figured.";
 
 export const ARCHER_ABSORBED_GAP =
   "This year's Archer MSA room absorbs part of last year's excess, which Form 8853 line 5 would take too (irs-5329-inst-2025::sec::line-35::b01); the engine's Form 8853 does not add it, so Part VI is not figured.";
@@ -116,8 +115,12 @@ function partVI(
 /*
  * Part VII: lines 42–49, from the person's own Form 8889 (one for each spouse
  * with an HSA, irs-8889-inst-2025::sec::specific-instructions::b01). Line 43:
- * line 12 less line 2; line 44: line 16; line 47: line 2 over line 12, and any
- * excess employer contribution (::line-43::b01, ::line-47::b01).
+ * line 12 less line 2; line 44: line 16; line 47: line 2 over line 12, "Also
+ * include on line 47 any excess contributions your employer made"
+ * (::line-43::b01, ::line-47::b01), the excess of line 9 over line 8 less line
+ * 10 (irs-8889-inst-2025::sec::excess-employer-contributions::b01). The room a
+ * prior excess absorbs goes on the person's own Form 8889 line 13
+ * (8889/priorExcess.ts).
  */
 function partVII(
   inputs: ResolverInputs,
@@ -125,7 +128,11 @@ function partVII(
   answers: TaxFavoredAccountsFactValue | undefined,
 ): Lines {
   const prior = answers?.hsaPriorExcess ?? 0;
-  const info = { ...resolve8853Info(inputs), ...resolve8889Info(inputs) };
+  const info = {
+    ...resolve8853Info(inputs),
+    ...resolve8889Info(inputs),
+    filingStatus: filingStatusOf(inputs),
+  };
   const files = info.mustFile?.["form-8889"]?.value === true;
   const keys = hsaKeysFor(owner);
   // Stated HSA contributions with no coverage answer: the limit (line 12) is not known yet.
@@ -139,20 +146,21 @@ function partVII(
   }
   if (isUnsupported(figured)) return { kind: "gap", reason: figured.reason };
   const lines = figured === "none" ? undefined : figured;
-  const excess2025 = lines === undefined ? 0 : atLeast(0, lines.line2 - lines.line12);
-  const employerExcess = lines !== undefined && lines.line9 > lines.line8;
-  if (employerExcess) return { kind: "gap", reason: EMPLOYER_EXCESS_GAP };
+  const own = lines === undefined ? 0 : atLeast(0, lines.line2 - lines.line12);
+  const employer =
+    lines === undefined ? 0 : excessEmployerContributions(lines.line8, lines.line9, lines.line10);
+  const excess2025 = own + employer;
   if (prior <= 0 && excess2025 <= 0) return { kind: "blank" };
-  const part = excessPartLines({
-    priorExcess: prior,
-    shortfall: lines === undefined ? 0 : lines.line12 - lines.line2,
-    distributions: lines?.line16 ?? 0,
-    excess2025,
-    yearEndValue: answers?.hsaYearEndValue,
-  });
-  return owner === "spouse" && absorbedIntoDeduction(part) > 0
-    ? { kind: "gap", reason: SPOUSE_HSA_GAP }
-    : { kind: "lines", lines: part };
+  return {
+    kind: "lines",
+    lines: excessPartLines({
+      priorExcess: prior,
+      shortfall: lines === undefined ? 0 : lines.line12 - lines.line2,
+      distributions: lines?.line16 ?? 0,
+      excess2025,
+      yearEndValue: answers?.hsaYearEndValue,
+    }),
+  };
 }
 
 /* Part VIII: lines 50 and 51. */
