@@ -1,4 +1,8 @@
-import { CLAIM_OF_RIGHT_KEYS, ESTIMATED_TAX_KEYS } from "../../facts/index.js";
+import {
+  CLAIM_OF_RIGHT_KEYS,
+  ESTIMATED_TAX_KEYS,
+  FARMER_ESTIMATED_TAX_KEYS,
+} from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { resolve1116Info } from "../1116/resolveInfo.js";
 import { resolve2441Info } from "../2441/resolveInfo.js";
@@ -131,6 +135,11 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
       {
         rule: "fallback: Form 8689 has a payment to the USVI (line 13z)",
         value: usviPaymentsReachSchedule3(inputs),
+      },
+      {
+        rule: "fallback: a section 1062(a) election defers tax on a farmland sale (line 13z, 1062NL)",
+        value: partTwo.schedule3FarmlandTaxDeferred !== undefined,
+        triggeredByFactKeys: [FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability],
       },
       /* A gap files the schedule too, so line 15 and Form 1040 line 31 show it. */
       {

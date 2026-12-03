@@ -8,7 +8,6 @@ import { line6aFrom3800 } from "../3800/receivers.js";
 import { line12From4136 } from "../4136/receivers.js";
 import { line5aFrom5695 } from "../5695/receivers.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
-import { SCHEDULE_3_LINE_13Z_TEXT } from "../8689/results.js";
 import { line6bFrom8801 } from "../8801/credit.js";
 import { line6iFrom8834 } from "../8834/credit.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
@@ -28,6 +27,7 @@ import {
   line13c,
   line13d,
   line13z,
+  line13zText,
   line14,
   line9From8962,
   partTwoTotal,
@@ -166,13 +166,12 @@ export function register(): void {
       "0.line.15": (form, info) => partTwoTotal(form, info),
       /*
        * MANUAL EDIT: line 13z, "Enter 'Form 8689' and the amount paid", Form 8689
-       * lines 41 and 46 (irs-1040-inst-2025::sec::line-13z::b01; federal/8689/results.ts),
-       * or the section 960(c) gap; line 14, lines 13a to 13z (partTwo.ts).
+       * lines 41 and 46, and "1062NL", 75% of a section 1062 applicable net tax
+       * liability (irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01;
+       * federal/8689/results.ts), or the section 960(c) gap; line 14, lines 13a
+       * to 13z (partTwo.ts).
        */
-      "0.line.13z_description": (form, info) => {
-        const credit = shown(line13z(form, info));
-        return typeof credit === "number" ? SCHEDULE_3_LINE_13Z_TEXT : credit;
-      },
+      "0.line.13z_description": (form, info) => line13zText(form, info),
       "0.line.13z_amount": (form, info) => shown(line13z(form, info)),
       "0.line.14": (form, info) => shown(line14(form, info)),
       /*

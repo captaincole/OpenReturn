@@ -165,7 +165,7 @@ function formInputs(
 export function form2210Outcome(form: ReturnAccessor, info: Form2210Info): Form2210Outcome {
   if (!filesForm2210(info)) return { kind: "not_filed" };
   if (info.form2210Gap) return { kind: "gap", reason: info.form2210Gap };
-  const gap = partIGap(form);
+  const gap = partIGap(form, info);
   if (gap) return { kind: "gap", reason: gap };
   /* Farm income and no answer yet to the two-thirds test: Form 2210 or Form 2210-F (resolveInfo.ts). */
   if (!info.form2210 || info.form2210.farmerTestWaits) return { kind: "waiting" };
