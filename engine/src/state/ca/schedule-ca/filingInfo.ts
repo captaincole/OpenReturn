@@ -34,8 +34,14 @@ export interface ScheduleCaFilingInfo
     Form3801FilingInfo,
     Pick<Form2106FilingInfo, "form2106Totals" | "form2106TotalsGap">,
     Pick<Form8889FilingInfo, "hsaEmployerContributions">,
-    // Line 29: the Itemized Deductions Worksheet takes the gambling losses out of line 16.
-    Pick<ScheduleAFilingInfo, "increasedStandardDeduction" | "disasterLossGap" | "gamblingLosses">,
+    /*
+     * Line 29: the Itemized Deductions Worksheet takes the gambling losses out of line 16.
+     * Line 12 column B: the gifts by limit, for California's 30% limit on conservation contributions.
+     */
+    Pick<
+      ScheduleAFilingInfo,
+      "increasedStandardDeduction" | "disasterLossGap" | "gamblingLosses" | "giftLimits"
+    >,
     Pick<ScheduleDCaFilingInfo, "scheduleDCaFigures">,
     Pick<Form3803FilingInfo, "childIncomeLine8z">,
     Pick<ScheduleFFilingInfo, "farms">,
