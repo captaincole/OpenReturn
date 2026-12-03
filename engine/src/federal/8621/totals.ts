@@ -36,6 +36,8 @@ export interface Form8621Totals {
   section1411gElection: boolean;
   /* A line 14c loss or a line 15f loss: the general loss rules (Form 8949), which the engine does not fill from this form. */
   generalRulesLossGap?: string;
+  /* Election B with undistributed earnings: line 9c reduces Form 1040 line 24, and the engine does not figure it. */
+  electionBGap?: string;
   dividendPayers: PayerRow[];
 }
 
@@ -90,6 +92,17 @@ const SUMMED = [
   "foreignIncomeUsd",
 ] as const;
 
+/*
+ * Election B defers the tax on line 8e: "Subtract this deferred tax amount
+ * from the sum of lines 22 and 23, and enter the difference on line 24"
+ * (irs-8621-inst-2025::sec::line-9c::b01). Lines 9a to 9c need the return's
+ * tax figured a second time without line 8e (QUESTIONS.md, question 8).
+ */
+const ELECTION_B_TOTAL_TAX =
+  "Election B defers the tax on a QEF's undistributed earnings (Form 8621 line 8e): line 9c is subtracted from Form 1040 line 24, and the engine does not figure lines 9a to 9c (the return's tax without line 8e), so the total tax is not figured.";
+
+const defersTax = (fund: Form8621Fund) => (fund.partIII?.electionB?.line8e ?? 0) > 0;
+
 const GENERAL_RULES_LOSS =
   "Form 8621 has a loss under the general rules (line 14c, or a section 1291 fund's loss on line 15f) that goes on Form 8949 and Schedule D; the engine does not place it.";
 
@@ -114,6 +127,7 @@ export function form8621Totals(inputs: ResolverInputs): Form8621Totals | undefin
     generalRulesLossGap: results.some((each) => each.generalRulesLoss < 0)
       ? GENERAL_RULES_LOSS
       : undefined,
+    electionBGap: funds.some(defersTax) ? ELECTION_B_TOTAL_TAX : undefined,
     dividendPayers: funds
       .filter((fund) => fund.results.dividendsUsd > 0)
       .map((fund) => ({ payerName: fund.fact.fundName, amount: fund.results.dividendsUsd })),
