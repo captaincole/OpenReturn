@@ -1,7 +1,7 @@
 import type {
   IraOwner,
   RetirementDistributionFactValue,
-  RothIraFactValue,
+  RothIraAnswers,
   TraditionalIraFactValue,
 } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
@@ -14,8 +14,10 @@ export interface IraHolder {
   iraDistributionsGross: number;
   /* Lines 1 + 2: nondeductible contributions for 2025 and the basis from earlier years. */
   basis: number;
-  /* Line 7: the distributions less rollovers and Roth conversions, at least 0, cents kept. */
+  /* Line 7: the distributions less rollovers, Roth conversions and an HSA funding distribution, at least 0, cents kept. */
   line7: number;
+  /* Box 2a of the code 8 rows (a 2025 contribution returned) and code 4 rows (an inherited IRA), not on line 7; line 4b takes them. */
+  offLine7Taxable?: number;
   /* Part I applies (the bullets at the top of Part I). Then line 15c, not the 1099-Rs, gives 1040 line 4b. */
   partI: boolean;
   /*
@@ -31,7 +33,7 @@ export interface IraHolder {
   rothDistribution: boolean;
   /* Part III: the person's code J and T 1099-Rs and their Roth IRA answers. */
   rothRows: RetirementDistributionFactValue[];
-  roth?: RothIraFactValue;
+  roth?: RothIraAnswers;
   /*
    * Form 8915-F Part I column (b) of this person: the traditional IRA amount
    * (line 15b) and the code J and T Roth IRA amount (line 25b). Undefined with

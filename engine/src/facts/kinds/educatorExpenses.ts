@@ -14,3 +14,16 @@ export const EDUCATOR_EXPENSE_KEYS = {
   taxpayer: "adjustments.educator_expenses.taxpayer",
   spouse: "adjustments.educator_expenses.spouse",
 } as const;
+
+/*
+ * Form 8815 line 9 answers: the same expenses before the reduction for excluded
+ * savings bond interest, still after the other reductions. "For purposes of
+ * figuring the amount to put on Form 8815, line 9, do not reduce your educator
+ * expenses, if any, by the amount on Form 8815, line 14"
+ * (irs-8815-form-2025::sec::step-action::b02). A number; asked only when Form
+ * 8815 files and an educator expense is stated.
+ */
+export const EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS = {
+  taxpayer: "adjustments.educator_expenses_before_savings_bond.taxpayer",
+  spouse: "adjustments.educator_expenses_before_savings_bond.spouse",
+} as const;

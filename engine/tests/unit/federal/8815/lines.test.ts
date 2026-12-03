@@ -101,6 +101,15 @@ describe("Line 6 Worksheet", () => {
     expect(worksheet).toMatchObject({ line6: 600, line7: 150, line8: 450, formLine6: 450 });
   });
 
+  it("8815-F8: line 8 is not below zero when more interest was reported before (IRC 135(b)(2)(A))", () => {
+    // A $500 electronic EE bond cashed for $561.50 after $63 was reported in earlier years.
+    const worksheet = line6Worksheet([
+      bond({ faceValue: 500, proceeds: 561.5, interestReportedInPriorYears: 63 }),
+    ]);
+    expect(worksheet).toMatchObject({ line6: 62, line7: 63, line8: 0, formLine6: 0 });
+    expect(expenseLines(5000, 0, worksheet)).toMatchObject({ line6: 0, line8: 0 });
+  });
+
   it("leaves lines 2 and 3 blank with no paper EE bond, line 4 blank with no other bond", () => {
     expect(line6Worksheet([bond({ faceValue: 500, proceeds: 700 })])).toMatchObject({
       line2: undefined,
@@ -198,6 +207,12 @@ describe("ratio and worksheet arithmetic", () => {
     expect(scaledRatio(15000, 28010)).toBe(536);
     expect(scaledRatio(1, 3)).toBe(333);
     expect(scaledRatio(2, 3)).toBe(667);
+  });
+
+  it("8815-F1: rounds the ratio once, not to cents first (4,774 / 9,998 = 0.4774955 is .477)", () => {
+    expect(scaledRatio(4774, 9998)).toBe(477);
+    const worksheet = line6Worksheet([bond({ faceValue: 4998, proceeds: 9998 })]);
+    expect(expenseLines(4774, 0, worksheet)).toMatchObject({ line7: 477, line8: 2385 });
   });
 
   it("prints 1.000, or an empty digit before the point below 1", () => {
