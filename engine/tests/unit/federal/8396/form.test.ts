@@ -244,7 +244,11 @@ describe("Form 8396 with a qualifying child under 17 (Credit Limit Worksheet B)"
     expect(run.value("schedule-8812", "1.line.27_additional_child_tax_credit")).toBe(5_025);
   });
 
-  it("a gap in line 9 marks Schedule 3 line 6g, and the child tax credit still prints", () => {
+  /*
+   * Form 1116 files with no foreign tax, so Schedule 3 line 1 is a gap too, and
+   * Credit Limit Worksheet A subtracts it: the child tax credit reads the gaps (gapsOnRead.ts).
+   */
+  it("a gap in line 9 marks Schedule 3 line 6g, and the child tax credit is blank behind it", () => {
     const run = evaluate(
       [...base.facts, child],
       [...base.decisions, decision("decisions.scope.must_file_1116", true)],
@@ -253,7 +257,10 @@ describe("Form 8396 with a qualifying child under 17 (Credit Limit Worksheet B)"
     expect(run.field("schedule-3", "0.line.6g")).toMatchObject(UNSUPPORTED);
     // Form 5695 line 31 subtracts the same foreign tax credit, so its lines 31 and 32 are gaps too.
     expect(run.field("form-5695", "3.line.32")).toMatchObject(UNSUPPORTED);
-    expect(typeof run.value("form-1040", "line.19")).toBe("number");
+    // The child tax credit reads the gap and is blank behind it, not a gap of its own (gapsOnRead.ts).
+    const behind = { ok: false, behindGap: { fieldId: "schedule-3.0.line.6g" } };
+    expect(run.field("schedule-8812", "0.line.13_credit_limit_worksheet_a")).toMatchObject(behind);
+    expect(run.field("form-1040", "line.19")).toMatchObject(behind);
   });
 
   it("lines 1 to 7 print", () => {

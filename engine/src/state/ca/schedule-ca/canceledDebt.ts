@@ -16,7 +16,7 @@
 
 import type { FormSpec } from "../../../defineForm.js";
 import { numberOrBlank, roundDollars } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -35,6 +35,7 @@ export const canceledDebtBindings: Bindings = {
   "1.line.b8c_additions": (_, info) => {
     if (info.form982Gap) return unsupported(info.form982Gap);
     const excluded = info.principalResidenceExclusion ?? 0;
-    return excluded > 0 ? roundDollars(excluded) : unsupported(STUDENT_LOAN_PAYMENTS_GAP);
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+    return excluded > 0 ? roundDollars(excluded) : assumedNone(STUDENT_LOAN_PAYMENTS_GAP);
   },
 };

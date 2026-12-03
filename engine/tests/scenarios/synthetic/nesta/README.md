@@ -66,4 +66,4 @@ The scenario covers Schedule 2 line 4 box 1, lines 13, 14, 15, 17a ("8882"), 17g
 
 The income side of lines 17j and 17h is already in the documents: the 1099-R holds the excess benefit, and W-2 box 1 holds the code Z income. The recaptured deduction is income on Schedule 1 line 8z.
 
-Schedule 3 line 11 and Form 1040 line 31 stay a named gap: she has two employers and code M, and whether the excess social security worksheet adds code M is open (`federal/schedule-2/QUESTIONS.md`, item 2). If it does, the credit is $120.
+Schedule 3 line 11 and Form 1040 line 31 stay a named gap: she has two employers and code M, and whether the excess social security worksheet adds code M is open (`federal/schedule-2/QUESTIONS.md`, item 2). If it does, the credit is $120. Lines 32, 33 and 37 read line 31, so the engine leaves them blank behind it; the table's lines 33 and 37 are the values when the credit is 0, and the scenario lists them as known mismatches.

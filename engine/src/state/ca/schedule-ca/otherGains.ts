@@ -10,7 +10,7 @@
 
 import type { FormSpec } from "../../../defineForm.js";
 import { form4797Files, scheduleOneLine4 } from "../../../federal/4797/receivers.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -49,7 +49,8 @@ export function line4Column(
   pick: "line21a" | "line21b",
   noForm4797: string,
 ) {
-  if (!form4797Files(info) && !scheduleD1Files(info)) return unsupported(noForm4797);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (!form4797Files(info) && !scheduleD1Files(info)) return assumedNone(noForm4797);
   if (form4797Files(info) && info.form4797PassiveLimit) return unsupported(PASSIVE_LOSS_GAP);
   if (!scheduleD1Files(info)) return undefined;
   const gap = info.scheduleD1Gap ?? info.scheduleD1SummaryGap;
@@ -61,7 +62,8 @@ export const otherGainsBindings: Bindings = {
   "0.line.b4_federal": (form, info) =>
     form4797Files(info)
       ? scheduleOneLine4(info, (fieldId) => form[fieldId])
-      : unsupported(NO_FORM_4797_FEDERAL),
+      : // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
+        assumedNone(NO_FORM_4797_FEDERAL),
   "0.line.b4_subtractions": (_, info) => line4Column(info, "line21a", NO_FORM_4797_SUBTRACTIONS),
   "0.line.b4_additions": (_, info) => line4Column(info, "line21b", NO_FORM_4797_ADDITIONS),
 };

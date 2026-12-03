@@ -15,7 +15,7 @@
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
 import { numberOrBlank, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -38,7 +38,8 @@ function creditAddBack(form: FormAccessor<ScheduleCa>, info: ScheduleCaFilingInf
 
 export const mortgageCreditBindings: Bindings = {
   "4.page2.interest_8a_additions": (form, info) =>
-    creditAddBack(form, info) ?? unsupported(LINE_8A_WITHOUT_CREDIT),
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
+    creditAddBack(form, info) ?? assumedNone(LINE_8A_WITHOUT_CREDIT),
   /*
    * MANUAL EDIT: line 8e column C adds lines 8a to 8c column C; lines 8b and
    * 8c column C are the stated amounts over the federal limit (partIIStated.ts).
@@ -50,7 +51,8 @@ export const mortgageCreditBindings: Bindings = {
       numberOrBlank(form["4.page2.interest_8b_additions"]),
       numberOrBlank(form["4.page2.interest_8c_additions"]),
     ];
-    if (rows.every((row) => row === undefined)) return unsupported(LINE_8E_WITHOUT_CREDIT);
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+    if (rows.every((row) => row === undefined)) return assumedNone(LINE_8E_WITHOUT_CREDIT);
     return sumOrBlank(...rows);
   },
 };

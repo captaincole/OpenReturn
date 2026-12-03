@@ -30,11 +30,16 @@ type Form = FormAccessor<Form1040>;
 export function line16(form: Form, info: Form1040FilingInfo) {
   if (!info.filingStatus) return undefined;
   const taxable = form["line.15"];
-  if (typeof taxable !== "number") return undefined;
-
-  const taxOnIncome = filesScheduleJ(info)
-    ? scheduleJTax(form, info)
-    : taxWithoutScheduleJ(form, info, taxable);
+  /*
+   * A line 15 that is blank (or blank behind a gap) leaves the tax on income
+   * blank; a gap in another part still names itself here (sumWhenAllKnown).
+   */
+  const taxOnIncome =
+    typeof taxable !== "number"
+      ? undefined
+      : filesScheduleJ(info)
+        ? scheduleJTax(form, info)
+        : taxWithoutScheduleJ(form, info, taxable);
   const childsTax = form8814Tax(info); // box 1
   const lumpSumTax = form4972Tax(info); // box 2
   const fundTax = section1291Tax(info); // box 3, Form 8621

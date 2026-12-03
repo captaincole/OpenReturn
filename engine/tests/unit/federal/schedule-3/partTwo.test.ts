@@ -126,11 +126,15 @@ describe("line 11 is figured for each person", () => {
   });
 
   it("each spouse's excess is added on line 11", () => {
-    // Taxpayer 970.30; spouse 6,000 + 6,000 − 10,918.20 = 1,081.80; together 2,052.10 → 2,052.
-    const spouseSecond = { ...spouseW2(6000), employerEin: "00-0031104" };
+    /*
+     * Taxpayer 970.30; spouse 6,000 + 6,000 − 10,918.20 = 1,081.80; together 2,052.10 → 2,052.
+     * The spouse's wages, 2 × 96,774.19 = 193,548.38, are over $176,100 (schedule-3-F3).
+     */
+    const spouseFirst = { ...spouseW2(6000), box3: 96774.19 };
+    const spouseSecond = { ...spouseFirst, employerEin: "00-0031104" };
     const run = evaluate(
       factsWith({}, [
-        row("wages", makeW2FactKey("spouse-first"), spouseW2(6000)),
+        row("wages", makeW2FactKey("spouse-first"), spouseFirst),
         row("wages", makeW2FactKey("spouse-second"), spouseSecond),
       ]),
       joint,

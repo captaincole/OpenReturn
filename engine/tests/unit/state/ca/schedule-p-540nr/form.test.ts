@@ -213,21 +213,22 @@ describe("the non-itemizer path", () => {
     );
   });
 
-  it("investment interest enters no adjustment: line 14 keeps the standard deduction and the ISO spread", () => {
-    // "If you did not itemize deductions and had investment interest expense, do not enter an adjustment" (::line-7…::b02).
+  /*
+   * On a Form 540NR return the engine does not figure FTB 3526, so Schedule CA
+   * (540NR) Part III line 9 is a gap. Line 30, the larger of the standard and
+   * the itemized deductions, reads it, so whether the return itemizes is not
+   * known: Part I line 7 takes FTB 3526's gap, and the AMT lines read it (gapsOnRead.ts).
+   */
+  it("investment interest: whether the return itemizes reads FTB 3526's gap, and so do lines 7, 14 and the AMT", () => {
     const run = evaluate(
       { ...standard, [INVESTMENT_INTEREST_KEYS.expensePaid]: 4000 },
       standardDecisions,
     );
-    expect(run.reason(SP("0.line.7_investment_interest_adjustment"))).not.toContain("FTB 3526");
-    expect(run.value(SP("0.line.7_investment_interest_adjustment"))).toBeUndefined();
-    expect(run.value(SP("0.line.14_total_adjustments_preferences"))).toBe(205706);
-    expect(run.value(SP("0.line.21_alternative_minimum_taxable_income"))).toBe(481000);
-    expect(run.value(SP("1.line.24_total_tentative_minimum_tax"))).toBe(29508);
-    expect(run.reason(SP("1.line.29a_investment_interest_expense"))).not.toContain("FTB 3526");
-    expect(run.value(SP("1.line.45_alternative_minimum_tax"))).toBe(7653);
-    expect(run.value(NR("2.line.71_alternative_minimum_tax"))).toBe(7653);
-    expect(run.value(NR("2.line.74_total_tax"))).toBe(28627);
+    expect(run.reason(NR("1.line.18_deductions"))).toContain("FTB 3526");
+    expect(run.reason(SP("0.line.7_investment_interest_adjustment"))).toContain("FTB 3526");
+    expect(run.reason(SP("0.line.14_total_adjustments_preferences"))).toContain("FTB 3526");
+    expect(run.reason(SP("1.line.45_alternative_minimum_tax"))).toContain("FTB 3526");
+    expect(run.reason(NR("2.line.71_alternative_minimum_tax"))).toContain("FTB 3526");
   });
 });
 

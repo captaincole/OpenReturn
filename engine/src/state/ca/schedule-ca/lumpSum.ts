@@ -8,7 +8,7 @@
  * Schedule G-1).
  */
 
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 
 /* The line's other adjustments (railroad Tier 2 benefits, the three-year rule) are not modeled. */
@@ -21,8 +21,9 @@ const FEDERAL_4972 = unsupported(
 
 export function line5bSubtractions(_: unknown, info: ScheduleCaFilingInfo) {
   const subtraction = info.scheduleG1CaSubtraction;
-  if (subtraction === undefined) return unsupported(LINE_5B_SUBTRACTIONS_GAP);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (subtraction === undefined) return assumedNone(LINE_5B_SUBTRACTIONS_GAP);
   if (typeof subtraction !== "number") return subtraction;
   if (info.mustFile?.["form-4972"]?.value === true) return FEDERAL_4972;
-  return subtraction > 0 ? subtraction : unsupported(LINE_5B_SUBTRACTIONS_GAP);
+  return subtraction > 0 ? subtraction : assumedNone(LINE_5B_SUBTRACTIONS_GAP);
 }

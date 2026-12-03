@@ -7,6 +7,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   TAX_CREDIT_BOND_CARRYFORWARD_KEY,
   makeBondTaxCreditStatementFactKey,
   makeDividendFactKey,
@@ -227,5 +228,11 @@ export const varilinFacts: TaxFactRow[] = [
     makeDividendFactKey("caprock-world-index"),
     fundDividends,
     `1099-DIV from Caprock World Index Fund, ${MADE_UP}.`,
+  ),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
   ),
 ];
