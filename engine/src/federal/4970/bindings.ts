@@ -49,16 +49,24 @@ const lineOf =
 const partILine = (pick: (lines: PartI) => number | undefined): Binding<number> =>
   lineOf((lines) => pick(lines.partI));
 
+/* A line from 13 to 28: unsupported after an earlier foreign trust's distribution (copies.ts). */
+const partIILineOf = <T extends Value>(
+  pick: (lines: Form4970Lines, figured: Figured) => Result<T>,
+): Binding<T> =>
+  lineOf((lines, figured) =>
+    figured.line13Gap ? unsupported(figured.line13Gap) : pick(lines, figured),
+  );
+
 /* Lines 13 to 16 and the stated lines 18, 20 and 22: no gap of line 17 reaches them. */
 const statedColumnLine = (index: number, pick: (entry: Column) => Result): Binding =>
-  lineOf((lines) => {
+  partIILineOf((lines) => {
     const entry = lines.columns?.[index];
     return entry === undefined ? undefined : pick(entry);
   });
 
 /* Lines 17, 19, 21 and 23 of a column: unsupported when line 17 cannot be figured. */
 const figuredColumnLine = (index: number, pick: (entry: Column) => Result): Binding =>
-  lineOf((lines, figured) => {
+  partIILineOf((lines, figured) => {
     const entry = lines.columns?.[index];
     if (entry === undefined) return undefined;
     const value = pick(entry);
@@ -66,7 +74,7 @@ const figuredColumnLine = (index: number, pick: (entry: Column) => Result): Bind
   });
 
 const totalLine = (pick: (totals: PartIITotals) => number | undefined): Binding<number> =>
-  lineOf((lines, figured) => {
+  partIILineOf((lines, figured) => {
     if (lines.columns === undefined) return undefined;
     if (lines.totals === undefined)
       return figured.partIIGap ? unsupported(figured.partIIGap) : undefined;
@@ -80,7 +88,7 @@ function line13Bindings(): Bindings {
   return Object.fromEntries(
     letters.map((letter, index) => [
       `0.line.13_taxable_income_before_distribution_col_${letter}`,
-      lineOf((lines) => lines.line13?.[index]),
+      partIILineOf((lines) => lines.line13?.[index]),
     ]),
   ) as Bindings;
 }
@@ -125,7 +133,7 @@ function headerBindings(): Bindings {
     "0.header.f_beneficiary_date_of_birth": answerOf((copy, info) =>
       copy.answers.beneficiary === "spouse" ? info.spouseDateOfBirth : info.taxpayerDateOfBirth,
     ),
-    // Item G: the number of trusts with an accumulation distribution this year, each with its own form.
+    // Item G: the number of trusts with an accumulation distribution this year, domestic and foreign (resolveInfo.ts).
     "0.header.g_number_of_trusts": (_, info) =>
       info.form4970TrustCount ? info.form4970TrustCount : undefined,
   };
@@ -162,7 +170,9 @@ function totalBindings(): Bindings {
     "0.line.27_amount_from_line_4": totalLine((totals) => totals.line27),
     // With no year on line 8 the partial tax is 0 (QUESTIONS.md question 2).
     "0.line.28_partial_tax_on_accumulation_distribution": (form, info) => {
-      const noYears = lineOf((lines) => (lines.columns === undefined ? lines.tax : undefined));
+      const noYears = partIILineOf((lines) =>
+        lines.columns === undefined ? lines.tax : undefined,
+      );
       return noYears(form, info) ?? totalLine((totals) => totals.line28)(form, info);
     },
   };

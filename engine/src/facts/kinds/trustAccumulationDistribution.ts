@@ -33,6 +33,14 @@ export interface ThrowbackYearRow {
    * Absent: none.
    */
   otherTrustsCounted?: number;
+  /*
+   * This trust's earlier accumulation distributions to the beneficiary that are
+   * considered distributed in this same year (section 666(a)). This trust counts
+   * for the multiple trust rule only when they and column (a) reach $1,000
+   * (line-4::b01; 26 U.S.C. 667(c)(2)). Asked only when otherTrustsCounted is 2
+   * or more and column (a) is under $1,000.
+   */
+  earlierFromThisTrust?: number;
 }
 
 export interface TrustAccumulationDistributionFactValue {
@@ -50,6 +58,14 @@ export interface TrustAccumulationDistributionFactValue {
   createdBeforeMarch1984: boolean;
   /* A domestic trust that used to be a foreign trust: "see Rev. Rul. 91-6" (who-must-file::b01). Absent: no. */
   formerlyForeign?: boolean;
+  /*
+   * A trust created before March 1, 1984 for which "it is established that the
+   * trust would not be aggregated with other trusts under section 643(f)": a
+   * qualified trust, whose distribution is figured "without regard to any
+   * undistributed net income", so no Form 4970 (26 U.S.C. 665(c)(1), (2)(B);
+   * who-must-file::b01 "For details, see section 665(c)"). Absent: not established.
+   */
+  notAggregatedUnder643f?: boolean;
   /* Whose distribution it is on a joint return: the header's number and date of birth. Absent: the taxpayer. */
   beneficiary?: "taxpayer" | "spouse";
   /* Schedule J (Form 1041) Part IV, lines 32 to 36 (and any attached years). */
