@@ -43,8 +43,11 @@ const answers = (overrides: Partial<Record<keyof typeof HOME_ENERGY_KEYS, boolea
   Object.entries({
     mainHomeInUs: true,
     originalUser: true,
+    ownsMainHome: true,
     lastsFiveYears: true,
     newConstruction: false,
+    placedInServiceByYou: true,
+    auditQualifies: true,
     ...overrides,
   }).map(([name, value]) => row(HOME_ENERGY_KEYS[name as keyof typeof HOME_ENERGY_KEYS], value));
 
@@ -344,7 +347,7 @@ describe("Part II: joint occupancy and the yearly limits", () => {
   it("line 21b No: Section B is skipped, but the audit of the main home counts (line 26)", () => {
     const result = evaluate([
       invoice("mixed", [ac(3_000), { kind: "home_energy_audit", cost: 600 }]),
-      ...answers({ originalUser: false }),
+      ...answers({ placedInServiceByYou: false }),
     ]);
     expect(result.line("2.line.21b_no")).toBe(true);
     expect(["2.line.22a", "2.line.22d"].map(result.line)).toEqual([undefined, undefined]);
@@ -418,6 +421,7 @@ describe("Part II: line 21c homes", () => {
         invoice(`home-${number}`, [ac(1_000)], { home: home(number) }),
       ),
       ...answers(),
+      row(HOME_ENERGY_KEYS.residenceInUs, true),
     ]);
     expect(result.line("2.line.21c_home3_street")).toBe("3 Pine St");
     expect(result.line("2.line.21c_home4_street")).toBe("unsupported");

@@ -27,32 +27,29 @@ import {
   carAndTruckExpenses,
   grossIncome,
   grossProfit,
+  HOME_OFFICE_GAP,
   homeOfficeExpenses,
   homeOfficeGap,
   netProfit,
   netReceipts,
   otherExpensesTotal,
+  PASSIVE_LOSS_GAP,
+  passiveLimitApplies,
   profitBeforeLossRules,
   tentativeProfit,
   totalExpenses,
 } from "./lines.js";
 import type { ScheduleC } from "./types.js";
+import { carAndTruckGap, form4562Required } from "./vehicles.js";
 
 const STATUTORY_EMPLOYEE_GAP =
-  "A Form W-2 on the return has box 13 'Statutory employee' checked: that income needs a Schedule C of its own with this box checked (irs-1040sc-inst-2025::sec::line-1::b01), and the engine files none.";
+  "A Form W-2 on the return has box 13 'Statutory employee' checked: its box 1 and the related expenses go on a Schedule C of their own with this box checked (irs-1040sc-inst-2025::sec::line-1::b01), not on Form 1040 line 1a, and the engine does not file that copy yet (QUESTIONS.md, proposal A).";
 const OTHER_INVENTORY_METHOD_GAP =
   "Line 33c 'Other' needs an attached explanation of the method used to value closing inventory; the engine writes no attached statements.";
 const INVENTORY_CHANGE_GAP =
   "Line 34 'Yes' needs an attached explanation of the change between opening and closing inventory; the engine writes no attached statements.";
 // MANUAL EDIT: Part V has nine rows; the engine writes no attached statement for more.
 const PART_V_ROWS = 9;
-// MANUAL EDIT: line 30 cases the engine does not handle (lines.ts homeOfficeGap).
-const HOME_OFFICE_GAP = {
-  partOfIncomeFromHome:
-    "Not all of the business's gross income is from the home, and no fact gives the part that is (Simplified Method Worksheet line 1).",
-  areaAllocation:
-    "The home offices of two or more of the owner's businesses total more than 300 square feet, and no fact gives how the taxpayer allocates the 300 among the businesses.",
-} as const;
 
 /* The business this copy is for. */
 export function businessOf(info: ScheduleCFilingInfo): BusinessFactValue | undefined {
@@ -116,14 +113,18 @@ function partII(
   return business ? line(business) : undefined;
 }
 
-// MANUAL EDIT: the entry spaces are for the simplified method only, the one the fact models.
+/*
+ * MANUAL EDIT: "Simplified method filers only" (irs-1040sc-face-2025::sec::face-part-ii::b02):
+ * the entry spaces take homeOffice; a home office by Form 8829 (homeOfficeActual) leaves them blank.
+ */
 function squareFeet(info: ScheduleCFilingInfo, which: "homeSquareFeet" | "businessSquareFeet") {
   return businessOf(info)?.homeOffice?.[which];
 }
 
 /*
  * A loss reaches line 31 (then Schedule 1 line 3, Schedule SE line 2) only after the at-risk
- * (Form 6198) and passive (Form 8582) limits; line G "No" can bring prior-year passive losses.
+ * (Form 6198) and passive (Form 8582) limits; line G "No" can bring prior-year passive losses,
+ * and Form 8582 then decides line 31 (a gap: lines.ts PASSIVE_LOSS_GAP).
  */
 function line31(info: ScheduleCFilingInfo) {
   const business = businessOf(info);
@@ -134,7 +135,10 @@ function line31(info: ScheduleCFilingInfo) {
     homeOfficeUnsupported(business, info) ??
     heldByInterestLimit(
       info,
-      () => notAtRiskLoss(business, onReturn) ?? netProfit(business, onReturn),
+      () =>
+        passiveUnsupported(business, onReturn) ??
+        notAtRiskLoss(business, onReturn) ??
+        netProfit(business, onReturn),
     )
   );
 }
@@ -151,7 +155,9 @@ function attachmentUnsupported(
   const gap =
     (line13.kind === "gap" ? line13.reason : undefined) ??
     (business.homeOfficeActual ? homeOfficeActualGap(business.homeOfficeActual) : undefined) ??
-    sharedHomeGap(business, onReturn);
+    sharedHomeGap(business, onReturn) ??
+    carAndTruckGap(business) ??
+    business.otherIncomeGap;
   return gap ? unsupported(gap) : undefined;
 }
 
@@ -169,6 +175,26 @@ function notAtRiskLoss(business: BusinessFactValue, onReturn: readonly BusinessF
   return outcome.kind === "unsupported" ? unsupported(outcome.reason) : undefined;
 }
 
+// MANUAL EDIT: line 7 adds line 6, so a line 6 amount the engine cannot add holds it (otherIncomeGap.ts).
+function incomeUnsupported(info: ScheduleCFilingInfo): Unsupported | undefined {
+  const gap = businessOf(info)?.otherIncomeGap;
+  return gap ? unsupported(gap) : undefined;
+}
+
+// MANUAL EDIT: line 9 with vehicles of both kinds of evidence (vehicles.ts) is a gap.
+function vehicleUnsupported(info: ScheduleCFilingInfo): Unsupported | undefined {
+  const business = businessOf(info);
+  const gap = business ? carAndTruckGap(business) : undefined;
+  return gap ? unsupported(gap) : undefined;
+}
+
+// MANUAL EDIT: a passive business's loss, or prior year loss, needs Form 8582 (lines.ts passiveLimitApplies).
+function passiveUnsupported(business: BusinessFactValue, onReturn: readonly BusinessFactValue[]) {
+  const beforeLimits = profitBeforeLossRules(business, onReturn);
+  if (business.materiallyParticipated !== false || beforeLimits === undefined) return undefined;
+  return passiveLimitApplies(business, beforeLimits) ? unsupported(PASSIVE_LOSS_GAP) : undefined;
+}
+
 // MANUAL EDIT: a Form 7205 deduction the engine cannot place (federal/7205/figures.ts) stops line 27a.
 function buildingDeductionGap(info: ScheduleCFilingInfo): Unsupported | undefined {
   const gap = (businessOf(info)?.depreciation as ScopedDepreciation | undefined)?.section179dGap;
@@ -184,6 +210,14 @@ function afterDepreciation(
   if (!business) return undefined;
   const line13 = line13Depreciation(business);
   return line13.kind === "gap" ? unsupported(line13.reason) : partII(info, line);
+}
+
+// MANUAL EDIT: lines 28 and 29 add line 9 too, and carry its gap.
+function afterExpenses(
+  info: ScheduleCFilingInfo,
+  line: (business: BusinessFactValue) => number | undefined,
+) {
+  return vehicleUnsupported(info) ?? afterDepreciation(info, line);
 }
 
 /*
@@ -220,19 +254,19 @@ function homeOfficeUnsupported(business: BusinessFactValue, info: ScheduleCFilin
 /*
  * MANUAL EDIT: Part IV shows the first vehicle (the others go on an attached statement,
  * irs-1040sc-inst-2025::sec::line-9::b03) when line 9 claims car or truck expenses and
- * no Form 4562 is required (irs-4562-inst-2025::sec::part-v::b01). Any line 13
- * depreciation can require Form 4562, whose Part V then takes the vehicle (line-9::b04,
- * line-13::b01); the engine has no Form 4562, so Part IV is blank then. Gap: Form 4562 is
- * also required for amortization that begins in 2025 (irs-4562-inst-2025::sec::who-must-file::b01),
- * and no fact gives it. Part IV waits for the "sells goods" answer, as line 9 does.
+ * the business is "not required to file Form 4562" (irs-1040sc-face-2025::sec::face-part-iv::b01).
+ * Form 4562 is required for 2025 property, a section 179 deduction, amortization that
+ * begins in 2025, listed property of any year, or a depreciated vehicle; its Part V
+ * then takes the vehicle (line-9::b04, line-13::b01; vehicles.ts form4562Required).
+ * Part IV waits for the "sells goods" answer, as line 9 does, and for the vehicle's
+ * depreciation answer.
  */
 function partIVVehicle(info: ScheduleCFilingInfo): BusinessVehicle | undefined {
   const business = businessOf(info);
   const vehicle = business?.vehicles?.[0];
   const line9 = partII(info, carAndTruckExpenses) ?? 0;
-  const line13 = business ? line13Depreciation(business) : undefined;
-  const depreciation = line13?.kind === "amount" ? (line13.amount ?? 0) : 0;
-  return line9 > 0 && depreciation === 0 ? vehicle : undefined;
+  if (!business || line9 <= 0) return undefined;
+  return form4562Required(business) === false ? vehicle : undefined;
 }
 
 // MANUAL EDIT: line 43 is placedInService (YYYY-MM-DD); the year box takes four digits.
@@ -304,11 +338,12 @@ function filedRequired1099(info: ScheduleCFilingInfo, box: "yes" | "no") {
  * unchecked. Statutory-employee income goes on a separate Schedule C
  * (irs-1040sc-inst-2025::sec::line-1::b01: "You cannot combine these amounts
  * on a single Schedule C"), which the engine does not file: a statutory W-2 on
- * the return makes the box a gap (QUESTIONS.md, "Proposals for a discussion").
+ * the return files Schedule C and makes the box a gap, with or without a
+ * business (QUESTIONS.md, "Proposals for a discussion").
  */
 function statutoryEmployeeBox(info: ScheduleCFilingInfo) {
-  if (!businessOf(info)) return undefined;
-  return info.statutoryEmployeeW2 ? unsupported(STATUTORY_EMPLOYEE_GAP) : false;
+  if (info.statutoryEmployeeW2) return unsupported(STATUTORY_EMPLOYEE_GAP);
+  return businessOf(info) ? false : undefined;
 }
 
 /* MANUAL EDIT: Part III, for a business that sells goods; blank for one that sells none (costOfGoodsSold.ts). */
@@ -390,10 +425,11 @@ export function register(): void {
       "0.line.6": (_, info) =>
         accrualCreditGap(info, info.businessKeys?.[info.scheduleCCopyIndex ?? 0]) ??
         biodieselIncomeGap(info, info.businessKeys?.[info.scheduleCCopyIndex ?? 0]) ??
+        incomeUnsupported(info) ??
         roundDollars(businessOf(info)?.otherIncome),
-      "0.line.7": (_, info) => partI(info, grossIncome),
+      "0.line.7": (_, info) => incomeUnsupported(info) ?? partI(info, grossIncome),
       "0.line.8": (_, info) => expense(info, "advertising"),
-      "0.line.9": (_, info) => partII(info, carAndTruckExpenses),
+      "0.line.9": (_, info) => vehicleUnsupported(info) ?? partII(info, carAndTruckExpenses),
       "0.line.10": (_, info) => expense(info, "commissionsAndFees"),
       "0.line.11": (_, info) => expense(info, "contractLabor"),
       "0.line.12": (_, info) => expense(info, "depletion"),
@@ -424,10 +460,12 @@ export function register(): void {
       "0.line.27a": (_, info) =>
         buildingDeductionGap(info) ?? expense(info, "energyEfficientBuildings"),
       "0.line.27b": (_, info) => partII(info, otherExpensesTotal),
-      "0.line.28": (_, info) =>
-        heldByInterestLimit(info, () => afterDepreciation(info, totalExpenses)),
+      "0.line.28": (_, info) => heldByInterestLimit(info, () => afterExpenses(info, totalExpenses)),
       "0.line.29": (_, info) =>
-        heldByInterestLimit(info, () => afterDepreciation(info, tentativeProfit)),
+        heldByInterestLimit(
+          info,
+          () => incomeUnsupported(info) ?? afterExpenses(info, tentativeProfit),
+        ),
       "0.line.30_home_sq_ft": (_, info) => squareFeet(info, "homeSquareFeet"),
       "0.line.30_business_sq_ft": (_, info) => squareFeet(info, "businessSquareFeet"),
       "0.line.30": (_, info) => line30(info),
