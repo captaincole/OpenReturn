@@ -1,6 +1,7 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
+import type { Form8815FilingInfo } from "../8815/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 
 /** Amount keeps cents; undefined while a foreign-currency fact waits for its rate. */
@@ -9,6 +10,12 @@ export interface PayerAmount {
   amount: number | undefined;
   /* A foreign-currency fact that cannot be converted (incomeInDollars.ts): the row and the total are unsupported. */
   gap?: string;
+  /*
+   * A line 1 adjustment the instructions subtract below a subtotal (the ABP
+   * Adjustment, bondPremium.ts): its amount is negative, so the rows add to
+   * line 2. The form prints it as a positive amount under the subtotal.
+   */
+  subtracted?: boolean;
 }
 
 /**
@@ -38,8 +45,9 @@ export interface ScheduleBFilingInfo
   extends
     BaseFilingInfo,
     Pick<Form8814FilingInfo, "form8814Totals">,
-    Pick<Form8621FilingInfo, "form8621Totals"> {
-  /** 1099-INT box 1 + box 3, then each K-1's interest (passThroughInterest), then each held tax credit bond's credit no 1099-INT reports. */
+    Pick<Form8621FilingInfo, "form8621Totals">,
+    Pick<Form8815FilingInfo, "savingsBondExclusion"> {
+  /** 1099-INT box 1 + box 3 + box 10, then each K-1's interest (passThroughInterest), each held tax credit bond's credit no 1099-INT reports, then the ABP Adjustment (bondPremium.ts). */
   interestPayers?: PayerAmount[];
   /** 1099-DIV box 1a, each K-1's dividends, a "Form 8814" row for each Form 8814 line 9, then each PFIC's dividends. */
   dividendPayers?: PayerAmount[];

@@ -2,6 +2,7 @@ import {
   INVESTMENT_INTEREST_KEYS,
   isDividendFactKey,
   isInterestFactKey,
+  readInstallmentSaleFacts,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import {
@@ -12,6 +13,27 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import type { Form4952FilingInfo } from "./filingInfo.js";
+import { waitsForInvestmentAnswer } from "./lines.js";
+
+/* Lines 4d–4f: the installment sales of a timeshare or lot (code 1) with no answer whether it was held for investment. */
+const installmentSalesToAsk = (inputs: ResolverInputs): string[] =>
+  readInstallmentSaleFacts(inputs.facts)
+    .sales.filter((sale) => waitsForInvestmentAnswer(sale.value))
+    .map((sale) => sale.key);
+
+type Answers = Record<keyof typeof INVESTMENT_INTEREST_KEYS, number | undefined>;
+
+/* Every line the taxpayer states, and each code 1 sale's answer for lines 4d–4f. */
+const answersToAsk = (inputs: ResolverInputs, answers: Partial<Answers>): string[] => [
+  ...missingInputs({
+    [INVESTMENT_INTEREST_KEYS.expensePaid]: answers.expensePaid,
+    [INVESTMENT_INTEREST_KEYS.disallowedCarryover]: answers.disallowedCarryover,
+    [INVESTMENT_INTEREST_KEYS.electedQualifiedDividendsAndGain]:
+      answers.electedQualifiedDividendsAndGain,
+    [INVESTMENT_INTEREST_KEYS.investmentExpenses]: answers.investmentExpenses,
+  }),
+  ...installmentSalesToAsk(inputs),
+];
 
 /*
  * irs-4952-form-2025::sec::who-must-file::b01: an individual files Form 4952 to
@@ -63,15 +85,7 @@ export function resolve4952Info(inputs: ResolverInputs): Form4952FilingInfo {
     mustFile: { "form-4952": resolution },
     /* Every line the taxpayer states is asked while the form files; 0 is an answer. */
     missingInputs: {
-      "form-4952": files
-        ? missingInputs({
-            [INVESTMENT_INTEREST_KEYS.expensePaid]: answers.expensePaid,
-            [INVESTMENT_INTEREST_KEYS.disallowedCarryover]: answers.disallowedCarryover,
-            [INVESTMENT_INTEREST_KEYS.electedQualifiedDividendsAndGain]:
-              answers.electedQualifiedDividendsAndGain,
-            [INVESTMENT_INTEREST_KEYS.investmentExpenses]: answers.investmentExpenses,
-          })
-        : [],
+      "form-4952": files ? answersToAsk(inputs, answers) : [],
     },
     investmentInterestPaid: answers.expensePaid,
     noFormException: hasExpense && exception,
@@ -79,6 +93,6 @@ export function resolve4952Info(inputs: ResolverInputs): Form4952FilingInfo {
     electedQualifiedDividendsAndGain: answers.electedQualifiedDividendsAndGain,
     investmentExpenses: answers.investmentExpenses,
     grossInvestmentIncome: sum(interest, ordinaryDividends),
-    qualifiedDividends,
+    form4952QualifiedDividends: qualifiedDividends,
   };
 }

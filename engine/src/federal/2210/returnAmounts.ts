@@ -18,6 +18,8 @@ import {
   usviCreditOf,
 } from "../8689/results.js";
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
+import { filersOf } from "../schedule-se/copies.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 
 export type ReturnAccessor = { readonly [fieldId: string]: unknown };
 
@@ -231,9 +233,16 @@ export function yearColumnAmounts(
 /*
  * Why Schedule AI cannot be figured from the return, or undefined: the line 14
  * instructions allow other tax computations (Form 8615, a Schedule 1-A
- * deduction, a Form 4952 election), and line 16 names no Schedule 2 line 1 tax.
+ * deduction, a Form 4952 election), line 16 names no Schedule 2 line 1 tax,
+ * and Part II is one Schedule SE's.
  */
-export function scheduleAIGap(form: ReturnAccessor, info: Form1040FilingInfo): string | undefined {
+export function scheduleAIGap(
+  form: ReturnAccessor,
+  info: Form1040FilingInfo & Pick<ScheduleSEFilingInfo, "scheduleSEPeople">,
+): string | undefined {
+  if (filersOf(info).length > 1) {
+    return "Both spouses file a Schedule SE: Schedule AI Part II is completed separately for each spouse and line 36 of both is combined (irs-2210-inst-2025::sec::part-ii-annualized-self-employment-tax::b01), and the engine figures Part II from one Schedule SE.";
+  }
   if (info.mustFile?.["form-8615"]?.value === true) {
     return "Schedule AI line 14 with Form 8615 (tax for a child's unearned income) is not figured by period.";
   }

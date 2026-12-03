@@ -13,7 +13,7 @@ import { files8853, form8853Total } from "../8853/results.js";
 import { line13OverCopies } from "../8889/priorExcess.js";
 import { sumOverCopies } from "../8889/results.js";
 import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
-import { spouseSelfEmploymentGap } from "../schedule-se/spouse.js";
+import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { answerBindings } from "./answerBindings.js";
 import { canceledDebtHold, line8c } from "./canceledDebt.js";
 import { line12 } from "./employeeBusinessExpenses.js";
@@ -75,18 +75,14 @@ export function register(): void {
         return typeof line41 === "number" ? line41 : undefined;
       },
       /*
-       * MANUAL EDIT: line 15 = Schedule SE line 13; blank when Schedule SE is not filed.
-       * A gap when Form 4563 excludes self-employment income next to it (federal/4563/receivers.ts),
-       * or when a joint return's spouse owes self-employment tax (federal/schedule-se/spouse.ts).
+       * MANUAL EDIT: line 15 = Schedule SE line 13, of each spouse's Schedule SE
+       * on a joint return (federal/schedule-se/copies.ts); blank when Schedule SE
+       * is not filed. A gap when Form 4563 excludes self-employment income next
+       * to it (federal/4563/receivers.ts).
        */
-      "1.line.15": (form, info) => {
-        const line13 = form["schedule-se.0.line.13"];
-        return (
-          selfEmploymentDeductionGap(info) ??
-          spouseSelfEmploymentGap(info) ??
-          (typeof line13 === "number" ? line13 : undefined)
-        );
-      },
+      "1.line.15": (form, info) =>
+        selfEmploymentDeductionGap(info) ??
+        withLaterScheduleSECopies(form["schedule-se.0.line.13"], info, "0.line.13"),
       // MANUAL EDIT: lines 2a, 2b, 8h, 8i, 8k, 8z, 16, 19a–20 and 24a–24i from the answers (answerBindings.ts).
       ...answerBindings(),
       // MANUAL EDIT: lines 1, 7's repayment, 8j–8v, 24b, 24c, 24g, 24k, 24z and the header (remainingBindings.ts).

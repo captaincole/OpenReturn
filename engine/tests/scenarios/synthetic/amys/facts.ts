@@ -6,13 +6,16 @@
 
 import {
   FOREIGN_ASSET_KEYS,
+  PRIOR_YEAR_KEYS,
   SPOUSE_KEYS,
   makeDividendFactKey,
   makeForeignFinancialAssetFactKey,
+  makeForeignIncomeStatementKey,
   makeInterestFactKey,
   makeTradeFactKey,
   makeW2FactKey,
   type ExceptedFormsFactValue,
+  type ForeignIncomeStatementValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -91,6 +94,41 @@ const asset = (slug: string, value: unknown, file: string) =>
 const income = (key: string, value: unknown, file: string) =>
   fact("investment_income", key, value, `Year-end statement, page 2 (docs/${file}).`);
 
+/*
+ * Form 1116 Part I: the foreign-source income of each account, as Cade asks for
+ * it, in U.S. dollars at the rates the engine uses for the facts (README.md,
+ * "Hand check"). A foreign account's own statement is not a payee statement,
+ * so the election does not apply and Form 1116 files. It asks for the foreign
+ * income of each account whose fact is in a foreign currency: interest from an
+ * Italian bank, dividends from a UK and a Norwegian company, all passive
+ * category income. The Polder note's interest is in dollars, so the engine does
+ * not ask for it and it stays off line 1a (README.md, "Form 1116").
+ */
+const foreignIncome = (key: string, value: ForeignIncomeStatementValue, note: string) =>
+  fact("investment_income", makeForeignIncomeStatementKey(key), value, note);
+
+const STATEMENT_NOTE = "Verbal, 2026-11-23: all of the account's income is from abroad.";
+
+const foreignIncomeFacts: TaxFactRow[] = [
+  foreignIncome(
+    makeInterestFactKey("bologna-savings"),
+    { grossIncome: 1332.28, country: "Italy" },
+    STATEMENT_NOTE,
+  ),
+  foreignIncome(
+    makeDividendFactKey("thames-brokerage"),
+    { grossIncome: 1470.87, qualifiedDividends: 1470.87, country: "United Kingdom" },
+    STATEMENT_NOTE,
+  ),
+  foreignIncome(
+    makeDividendFactKey("fjordline-shares"),
+    { grossIncome: 1261.51, qualifiedDividends: 1261.51, country: "Norway" },
+    STATEMENT_NOTE,
+  ),
+  fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0, "Verbal, 2026-11-23: none."),
+  fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, "Verbal, 2026-11-23: none."),
+];
+
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: AMYS_USER_ID, taxYear: AMYS_TAX_YEAR, suffix, value });
 
@@ -138,4 +176,5 @@ export const amysFacts: TaxFactRow[] = [
     exceptedForms,
     "Verbal, 2026-11-23: one Form 8621 for the Alpenrose fund.",
   ),
+  ...foreignIncomeFacts,
 ];

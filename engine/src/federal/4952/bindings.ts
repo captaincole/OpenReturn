@@ -5,7 +5,11 @@ import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { SSN } from "../../values.js";
 import { withForm8814 } from "../8814/totals.js";
 import type { Form4952FilingInfo } from "./filingInfo.js";
-import { netCapitalGainFromDispositions, netGainFromDispositions } from "./lines.js";
+import {
+  netCapitalGainFromDispositions,
+  netGainFromDispositions,
+  notHeldForInvestment,
+} from "./lines.js";
 import type { Form4952 } from "./types.js";
 
 export function register(): void {
@@ -47,21 +51,29 @@ export function register(): void {
         );
         return typeof gross !== "number" || excluded === undefined ? gross : gross - excluded;
       },
-      "0.line.4b_qualified_dividends": (_, info) => roundDollars(info.qualifiedDividends),
+      "0.line.4b_qualified_dividends": (_, info) => roundDollars(info.form4952QualifiedDividends),
       "0.line.4c_income_less_qualified_dividends": (form) => {
         const line4a = form["0.line.4a_gross_investment_income"];
         if (line4a === undefined) return undefined;
         return line4a - (form["0.line.4b_qualified_dividends"] ?? 0);
       },
-      // MANUAL EDIT: "the excess, if any" of gains over losses: a net loss is 0.
-      "0.line.4d_net_gain_investment_property": (form) => {
-        const net = netGainFromDispositions(form);
+      /*
+       * MANUAL EDIT: "the excess, if any" of gains over losses: a net loss is 0.
+       * Only property held for investment (lines.ts notHeldForInvestment).
+       */
+      "0.line.4d_net_gain_investment_property": (form, info) => {
+        const excluded = notHeldForInvestment(info);
+        if (excluded === undefined || "unsupported" in excluded) return excluded;
+        const net = netGainFromDispositions(form, excluded);
         return net === undefined ? undefined : atLeast(0, net);
       },
-      "0.line.4e_smaller_net_gain_or_capital_gain": (form) => {
+      "0.line.4e_smaller_net_gain_or_capital_gain": (form, info) => {
         const line4d = form["0.line.4d_net_gain_investment_property"];
-        if (line4d === undefined) return undefined;
-        return Math.min(line4d, netCapitalGainFromDispositions(form));
+        const excluded = notHeldForInvestment(info);
+        if (line4d === undefined || excluded === undefined || "unsupported" in excluded) {
+          return undefined;
+        }
+        return Math.min(line4d, netCapitalGainFromDispositions(form, excluded));
       },
       "0.line.4f_net_gain_less_capital_gain": (form) => {
         const line4d = form["0.line.4d_net_gain_investment_property"];

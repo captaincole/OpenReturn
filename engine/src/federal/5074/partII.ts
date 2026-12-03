@@ -14,6 +14,7 @@ import type { Form8853FilingInfo } from "../8853/filingInfo.js";
 import { files8853 } from "../8853/results.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
 import { worksheetLine10 } from "../schedule-1/iraDeduction.js";
+import { withLaterCopies } from "../schedule-se/copies.js";
 import type { Form5074Column, Form5074FilingInfo } from "./filingInfo.js";
 import {
   line29,
@@ -96,7 +97,8 @@ function selfEmploymentFraction(
   if (column === undefined || column.waitsForSelfEmploymentIncome) return undefined;
   const part = column.amounts.selfEmploymentIncome ?? 0;
   if (part <= 0) return 0;
-  const whole = numberOrBlank(form["schedule-se.0.line.3"]);
+  // The return's Schedule SE line 3: each spouse's on a joint return.
+  const whole = numberOrBlank(withLaterCopies(form["schedule-se.0.line.3"], info, "0.line.3"));
   if (whole === undefined) return unsupported(NO_SCHEDULE_SE);
   const secondPart = columnOf(info, other(territory))?.amounts.selfEmploymentIncome ?? 0;
   if (roundDollars(part + Math.max(0, secondPart)) > whole) {
@@ -122,8 +124,8 @@ export function selfEmploymentShare(returnLine: string): ColumnLine {
 }
 
 /* The worldwide net earnings from self-employment, as Schedule 1 line 20's worksheet line 9 takes them. */
-const selfEmploymentEarnings = (form: ReturnAccessor): number =>
-  sum(form["schedule-se.0.line.6"]) -
+const selfEmploymentEarnings = (form: ReturnAccessor, info: Form5074Info): number =>
+  sum(withLaterCopies(form["schedule-se.0.line.6"], info, "0.line.6")) -
   sum(form["schedule-1.1.line.15"], form["schedule-1.1.line.16"]);
 
 function compensationFrom(
@@ -133,7 +135,7 @@ function compensationFrom(
 ): Amount {
   const column = columnOf(info, territory);
   if (column === undefined) return 0;
-  const earnings = selfEmploymentEarnings(form);
+  const earnings = selfEmploymentEarnings(form, info);
   const fraction = earnings > 0 ? selfEmploymentFraction(form, info, territory) : 0;
   if (typeof fraction !== "number") return fraction;
   return territoryCompensation(column.partI, earnings, fraction);
@@ -153,7 +155,7 @@ function compensationFraction(
   const own = compensationFrom(form, info, territory);
   if (typeof own !== "number") return own;
   const second = compensationFrom(form, info, other(territory));
-  const earnings = selfEmploymentEarnings(form);
+  const earnings = selfEmploymentEarnings(form, info);
   const whole = worksheetLine10(sum(info.iraWages, form["schedule-1.0.line.2a"]), earnings);
   if (roundDollars(own + (typeof second === "number" ? second : 0)) > roundDollars(whole)) {
     return unsupported(COMPENSATION_MORE_THAN_TOTAL);

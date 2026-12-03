@@ -4,8 +4,13 @@
  * Sections A and C. Lines 28 and 29 go to lines 21 and 7.
  */
 
-import type { ActivityDepreciation, DepreciableAsset } from "../../facts/index.js";
+import type {
+  ActivityDepreciation,
+  DepreciableAsset,
+  ScopedDepreciation,
+} from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
+import { withAllowedSection179 } from "./eligibility.js";
 import { isVehicle, listedFigures, type ListedFigures } from "./listed.js";
 
 /* The form prints three rows on line 26, three on line 27 and six vehicle columns in Section B. */
@@ -68,7 +73,9 @@ function missingAnswersOf(
 }
 
 /* Part V for one activity's depreciation answers; undefined rows and totals with no listed property. */
-export function partVFigures(depreciation: ActivityDepreciation | undefined): PartVFigures {
+export function partVFigures(stated: ScopedDepreciation | undefined): PartVFigures {
+  // Column (i) takes only an election the law allows (a rental's, eligibility.ts).
+  const depreciation = stated && withAllowedSection179(stated);
   const listed = (depreciation?.assets ?? []).filter((asset) => asset.listedProperty);
   const rows = vehiclesFirst(listed.map(listedFigures));
   const rows26 = rows.filter((row) => row.line === "26");

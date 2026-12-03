@@ -25,8 +25,9 @@ import { CA_DUE_DATES_2025 } from "./dates.js";
 import type { Form5805Answers, Form5805FilingInfo } from "./filingInfo.js";
 import { NO_PENALTY_BELOW, NO_PENALTY_BELOW_SEPARATE } from "./partII.js";
 
-const PRIOR_YEAR_CA_AGI = "prior_year.ca_agi";
 const MUST_FILE_5805_KEY = "decisions.scope.must_file_5805";
+const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
+const MUST_FILE_540_2EZ_KEY = "decisions.scope.must_file_540_2ez";
 const BAD_DATE =
   "A 540-ES payment date or the day the underpayment was paid is not a calendar date (YYYY-MM-DD), so the penalty cannot be figured.";
 
@@ -45,8 +46,10 @@ function annualizedPeriods(inputs: ResolverInputs) {
 /*
  * "Do not complete or file this form if" the 2024 tax less credits, the
  * withholding credit included, was under $500 ($250 separate), or the 2024
- * return had no tax (ca-5805-face-2025::sec::face-header::b01). The 2024
- * withholding counts only when stated.
+ * return had no tax (ca-5805-face-2025::sec::face-header::b01; R&TC
+ * 19136(c)(2), ca-rtc-2025::sec::s19136::c). A 2024 tax under the limit
+ * settles it; from the limit up, the 2024 withholding decides, and the form
+ * waits while it is not stated (priorYearWithholdingWaits).
  */
 function priorYearException(inputs: ResolverInputs, separateReturn: boolean): boolean {
   const tax = num(inputs, PRIOR_YEAR_KEYS.caTax);
@@ -55,17 +58,38 @@ function priorYearException(inputs: ResolverInputs, separateReturn: boolean): bo
   return tax - (num(inputs, PRIOR_YEAR_KEYS.caWithholding) ?? 0) < limit;
 }
 
+function priorYearWithholdingWaits(inputs: ResolverInputs, separateReturn: boolean): boolean {
+  const tax = num(inputs, PRIOR_YEAR_KEYS.caTax);
+  const limit = separateReturn ? NO_PENALTY_BELOW_SEPARATE : NO_PENALTY_BELOW;
+  return (
+    tax !== undefined && tax >= limit && num(inputs, PRIOR_YEAR_KEYS.caWithholding) === undefined
+  );
+}
+
 /*
- * Who files: the form is figured when the 2024 tax is known, or the 2024 year
- * had no 12-month return, and "If you answer 'Yes' to any of the questions in
- * Part I ... complete this form and attach it" (ca-5805-inst-2025::sec::b-who-must-file::b01).
- * A farmer or fisherman files FTB 5805F instead
- * (ca-5805-inst-2025::sec::g-farmers-and-fishermen::b01), and the 2024
- * exceptions stop it.
+ * The form's lines read Form 540's. Form 540NR names it as a gap on its line
+ * 123 (540nr/californiaForms.ts runs this resolver as a resident's). Form 540
+ * 2EZ attaches no FTB 5805: "The FTB will figure the underpayment penalty for
+ * you" (540-2ez/qualification.ts).
+ */
+const files540 = (inputs: ResolverInputs): boolean =>
+  inputs.decisionByKey.get(MUST_FILE_540_KEY) === true &&
+  inputs.decisionByKey.get(MUST_FILE_540_2EZ_KEY) !== true;
+
+/*
+ * Who files: on a Form 540 return, the form is figured when the 2024 tax is
+ * known, or the 2024 year had no 12-month return, and "If you answer 'Yes' to
+ * any of the questions in Part I ... complete this form and attach it"
+ * (ca-5805-inst-2025::sec::b-who-must-file::b01). A farmer or fisherman files
+ * FTB 5805F instead (ca-5805-inst-2025::sec::g-farmers-and-fishermen::b01),
+ * and the 2024 exceptions stop it. The form leaves the return when it figures
+ * no penalty and no Part I answer is Yes (filesOnlyWithAmountOn in bindings.ts).
  */
 function mustFileFallbacks(inputs: ResolverInputs, separateReturn: boolean): MustFileFallback[] {
   const blocked =
-    resolve5805FMustFile(inputs).value === true || priorYearException(inputs, separateReturn);
+    !files540(inputs) ||
+    resolve5805FMustFile(inputs).value === true ||
+    priorYearException(inputs, separateReturn);
   const on = (value: boolean) => value && !blocked;
   const keys = CA_ESTIMATED_TAX_PENALTY_KEYS;
   const partIYes = [
@@ -128,10 +152,11 @@ function answersOf(inputs: ResolverInputs, separateReturn: boolean): Form5805Ans
   const paidOn = typeof paidOnRaw === "string" ? dayNumber(paidOnRaw) : undefined;
   const badDate = !paid.readable || (paidOnRaw !== undefined && paidOn === undefined);
   return {
-    files540: inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true,
+    files540: files540(inputs),
     separateReturn,
     filingStatus: filingStatusOf(inputs),
     noTwelveMonthReturn: inputs.factByKey.get(PRIOR_YEAR_KEYS.caNoTwelveMonthReturn) === true,
+    priorYearWithholdingWaits: priorYearWithholdingWaits(inputs, separateReturn),
     estimatedPayments: paid.estimatedPayments,
     estimatedPaymentsTotal: paid.estimatedPaymentsTotal,
     datedPaymentsWait: paid.datedPaymentsWait,
@@ -147,15 +172,17 @@ function answersOf(inputs: ResolverInputs, separateReturn: boolean): Form5805Ans
 }
 
 /* The answers the form waits on once it files. */
-function required(inputs: ResolverInputs, answers: Form5805Answers, agi: unknown): string[] {
+function required(inputs: ResolverInputs, answers: Form5805Answers): string[] {
   const periods = annualizedPeriods(inputs);
   const asked: Record<string, unknown> = {
-    /* Federal AGI stands in for the 2024 California AGI (line 5's 110% rule). */
-    [PRIOR_YEAR_KEYS.federalAgi]: agi,
     ...Object.fromEntries(farmerTestWaitingKeys(inputs).map((key) => [key, undefined])),
   };
-  if (!answers.noTwelveMonthReturn)
+  /* Line 5: the 2024 tax and, for its 110% rule, the 2024 California AGI. */
+  if (!answers.noTwelveMonthReturn) {
     asked[PRIOR_YEAR_KEYS.caTax] = num(inputs, PRIOR_YEAR_KEYS.caTax);
+    asked[PRIOR_YEAR_KEYS.caAgi] = num(inputs, PRIOR_YEAR_KEYS.caAgi);
+  }
+  if (answers.priorYearWithholdingWaits) asked[PRIOR_YEAR_KEYS.caWithholding] = undefined;
   if (answers.datedPaymentsWait) asked[CA_ESTIMATED_TAX_PENALTY_KEYS.paymentOn] = undefined;
   if (answers.filedBeforeFebruary1) {
     asked[CA_ESTIMATED_TAX_PENALTY_KEYS.underpaymentPaidOn] = answers.underpaymentPaidOn;
@@ -175,18 +202,15 @@ export function resolve5805Info(inputs: ResolverInputs): Form5805FilingInfo {
     explicitKey: MUST_FILE_5805_KEY,
     fallbacks: mustFileFallbacks(inputs, separateReturn),
   });
-  const caAgi = numberFact(factByKey.get(PRIOR_YEAR_CA_AGI));
-  const fedAgi = numberFact(factByKey.get(PRIOR_YEAR_KEYS.federalAgi));
-  const agi = caAgi ?? fedAgi;
+  /* "If the California AGI shown on your 2024 California tax return is more than $150,000 ..." (part-ii-computing-the-required-annual-payment::b02). */
+  const agi = numberFact(factByKey.get(PRIOR_YEAR_KEYS.caAgi));
   const answers = resolution.value === true ? answersOf(inputs, separateReturn) : undefined;
   return {
     mustFile: { "form-5805": resolution },
-    missingInputs: { "form-5805": answers ? required(inputs, answers, agi) : [] },
+    missingInputs: { "form-5805": answers ? required(inputs, answers) : [] },
     priorYearCaTax: numberFact(factByKey.get(PRIOR_YEAR_KEYS.caTax)),
     priorYearSafeHarborRate:
       agi === undefined ? undefined : agi > (separateReturn ? 75000 : 150000) ? 1.1 : 1,
-    priorYearAgiSource:
-      caAgi !== undefined ? "ca_agi" : fedAgi !== undefined ? "federal_agi (stand-in)" : undefined,
     form5805: answers,
   };
 }

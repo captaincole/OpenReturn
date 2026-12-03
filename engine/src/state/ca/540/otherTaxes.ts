@@ -1,12 +1,13 @@
 /* Form 540 other taxes: lines 61 to 64. */
 
+import { sumOfSentParts } from "../../../lineAmount.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { competesRecaptureWaits } from "../3531/creditUsed.js";
 import { creditRecaptureWaits } from "../3540/recapture.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import type { Form3805pFilingInfo } from "../3805p/filingInfo.js";
-import { partIIGap as form3805pPartIIGap } from "../3805p/partII.js";
+import { form3805pTax } from "../3805p/taxTotal.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
@@ -92,25 +93,21 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
   "line.63_other_taxes_credit_recapture"
 > = (form, info) => {
   /*
-   * MANUAL EDIT: FTB 3805P line 8 the engine cannot figure (a stated Coverdell
-   * ESA, QTP or ABLE amount) is a gap on line 63, not a 0: "include this
-   * amount in the total on Form 540, line 63"
-   * (ca-3805p-face-2025::sec::face-part-ii::b01). The accessor reads the gap
-   * on line 8 as blank, so line 63 asks FTB 3805P's rule.
+   * MANUAL EDIT: FTB 3805P's lines 4, 8, 10b and 11, "include this amount in
+   * the total on Form 540, line 63" (ca-3805p-face-2025::sec::face-part-i::b01).
+   * The accessor reads a gap as blank, so line 63 asks FTB 3805P for its tax:
+   * a part it cannot figure is a gap here, and a part that waits makes line 63
+   * wait, not a 0 (sumOfSentParts).
    */
-  const educationAbleGap = form3805pPartIIGap(info as Form3805pFilingInfo);
-  if (educationAbleGap !== undefined) return educationAbleGap;
-  return sumOrBlank(
-    form["form-3805p.0.part1.line_4_early_distribution_tax_due"],
-    form["form-3805p.0.part2.line_8_education_able_tax_due"],
-    form["form-3805p.0.part3.line_10b_archer_msa_tax_due"],
-    form["form-3805p.0.part3.line_11_medicare_advantage_msa_tax_due"],
+  const earlyDistributions = form3805pTax(info as Form3805pFilingInfo);
+  const recapture = sumOrBlank(
     form["form-3554.0.line.27_credit_recapture"],
     form["form-3835.0.line.7_credit_recapture"],
     form["form-3531.0.line.10b_previously_used_recaptured_credit"],
     form["form-3540.0.line.2a_fwhc_recapture_amount_col_c"],
     form["form-3540.0.line.2b_environmental_recapture_amount_col_c"],
   );
+  return sumOfSentParts(earlyDistributions, recapture ?? "none");
 };
 
 /* FTB 3835 files with a recapture event whose answers are not complete: line 63 waits for it. */

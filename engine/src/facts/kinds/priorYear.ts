@@ -1,5 +1,3 @@
-/* The 2024 CA balance paid in 2025 is a 2025 payment (Schedule A line 5a), asked with the prior-year answers. */
-
 import type { FactsView } from "../../types.js";
 
 export const PRIOR_YEAR_KEYS = {
@@ -42,6 +40,12 @@ export const PRIOR_YEAR_KEYS = {
    */
   caTax: "prior_year.ca_tax",
   /*
+   * The California AGI on the 2024 return (Form 540 line 17): FTB 5805 line 5
+   * takes 110% of the 2024 tax when it is more than $150,000 ($75,000 on a
+   * 2025 separate return) (ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b02).
+   */
+  caAgi: "prior_year.ca_agi",
+  /*
    * FTB 5805F line 8: the 2024 Form 540 line 34 tax on lump-sum distributions
    * and accumulation distributions of trusts. Recorded only when there was one.
    */
@@ -56,7 +60,6 @@ export const PRIOR_YEAR_KEYS = {
    * months: FTB 5805F lines 7 to 9 stay blank and line 10 is line 4.
    */
   caNoTwelveMonthReturn: "prior_year.ca_no_twelve_month_return",
-  caBalancePaidThisYear: "prior_year.ca_balance_paid_this_year",
   /*
    * Form 1116 line 10: unused foreign tax from earlier years that may be carried
    * to 2025 in the category, a number (0 when none). It is Schedule B (Form 1116)
@@ -76,7 +79,6 @@ export interface PriorYear {
   federalAgi?: number;
   federalTax?: number;
   caTax?: number;
-  caBalancePaidThisYear?: number;
   factKeys: string[];
 }
 
@@ -91,6 +93,5 @@ export function getPriorYear(facts: FactsView): PriorYear {
   out.federalAgi = read(PRIOR_YEAR_KEYS.federalAgi);
   out.federalTax = read(PRIOR_YEAR_KEYS.federalTax);
   out.caTax = read(PRIOR_YEAR_KEYS.caTax);
-  out.caBalancePaidThisYear = read(PRIOR_YEAR_KEYS.caBalancePaidThisYear);
   return out;
 }

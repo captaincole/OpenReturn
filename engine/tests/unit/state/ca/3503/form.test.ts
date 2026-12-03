@@ -267,7 +267,8 @@ describe("FTB 3503 gaps", () => {
   });
 
   it("gifts over 50% of federal AGI make Schedule CA line 12 column B a gap", () => {
-    const run = evaluate(facts({ add: [row("charitable", "charitable.cash", 100000)] }));
+    // Cash of $180,000 to 50% limit organizations: the federal 60% limit allows all of it, over half of AGI.
+    const run = evaluate(facts({ add: [row("charitable", "charitable.cash", 180000)] }));
     expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toMatch(
       /50% of federal AGI/,
     );
@@ -286,7 +287,8 @@ describe("Schedule CA (540) and the federal deduction", () => {
     const gift = baseFact(GIFT_KEY);
     const { stateTaxCredit: _credit, ...withoutCredit } = gift.value as Record<string, unknown>;
     const run = evaluate(facts({ drop: isHeritageKey, add: [{ ...gift, value: withoutCredit }] }));
-    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(150000);
+    // The land at its full $150,000 is capital gain property: 30% of $320,000 AGI (Pub. 526 Worksheet 2).
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(96000);
     expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toBe(
       "Line 12 col B (the CA 50%-of-AGI contribution limit, conservation easements at 30%) needs the contribution limitation worksheet with CA percentages; not modeled.",
     );

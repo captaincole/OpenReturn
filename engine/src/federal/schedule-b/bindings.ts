@@ -10,6 +10,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { withForm8814 } from "../8814/totals.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { PayerAmount, ScheduleBFilingInfo, ScheduleBRounding } from "./filingInfo.js";
+import { savingsBondExclusionWaits, taxableInterestGap } from "./interestLines.js";
 import type { ScheduleB } from "./types.js";
 
 type Fn = (f: FormAccessor<ScheduleB>, info: ScheduleBFilingInfo) => unknown;
@@ -18,21 +19,56 @@ type Bindings = Partial<{ [K in keyof ScheduleB]: BindingFn<ScheduleB, ScheduleB
 const INTEREST_ROWS = 14;
 const DIVIDEND_ROWS = 15;
 
+/* A row as it prints: whole dollars, or the row's gap. */
+interface PrintedRow {
+  payerName: string;
+  amount: number | Unsupported | undefined;
+}
+
+const printed = (payer: PayerAmount): PrintedRow => ({
+  payerName: payer.payerName,
+  amount: payer.gap !== undefined ? unsupported(payer.gap) : roundDollars(payer.amount),
+});
+
+/* An adjustment prints as the amount subtracted: "Subtract this amount from the subtotal". */
+const printedBelowSubtotal = (payer: PayerAmount): PrintedRow =>
+  printed({ ...payer, amount: payer.amount === undefined ? undefined : -payer.amount });
+
 function payerRows(
   line: string,
   rows: number,
-  payers: (info: ScheduleBFilingInfo) => PayerAmount[] | undefined,
+  printedRows: (info: ScheduleBFilingInfo) => PrintedRow[] | undefined,
 ): Record<string, Fn> {
   const out: Record<string, Fn> = {};
   for (let rowNumber = 1; rowNumber <= rows; rowNumber++) {
     out[`0.line.${line}_payer_name_${rowNumber}`] = (_, info) =>
-      payers(info)?.[rowNumber - 1]?.payerName;
-    out[`0.line.${line}_amount_${rowNumber}`] = (_, info) => {
-      const payer = payers(info)?.[rowNumber - 1];
-      return payer?.gap !== undefined ? unsupported(payer.gap) : roundDollars(payer?.amount);
-    };
+      printedRows(info)?.[rowNumber - 1]?.payerName;
+    out[`0.line.${line}_amount_${rowNumber}`] = (_, info) =>
+      printedRows(info)?.[rowNumber - 1]?.amount;
   }
   return out;
+}
+
+/*
+ * MANUAL EDIT: line 1 with an ABP Adjustment: "Under your last entry on line 1,
+ * put a subtotal of all interest listed on line 1. Below this subtotal, enter"
+ * the adjustment (irs-1040sb-inst-2025::sec::line-1::b02, b04). The subtotal
+ * is line 2 before the adjustment, rounded the same way.
+ */
+function interestRows(info: ScheduleBFilingInfo): PrintedRow[] | undefined {
+  const payers = info.interestPayers;
+  if (!payers) return undefined;
+  const listed = payers.filter((payer) => payer.subtracted !== true);
+  const adjustments = payers.filter((payer) => payer.subtracted === true);
+  if (adjustments.length === 0) return listed.map(printed);
+  const subtotal = withPassThrough(info.passThroughInterest, () =>
+    payerTotal(listed, info.rounding),
+  );
+  return [
+    ...listed.map(printed),
+    { payerName: "Subtotal", amount: subtotal },
+    ...adjustments.map(printedBelowSubtotal),
+  ];
 }
 
 function payerTotal(
@@ -120,7 +156,7 @@ export function register(): void {
         ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
         : undefined,
     "0.header.ssn": (_, info) => info.taxpayerSSN,
-    ...payerRows("1", INTEREST_ROWS, (info) => info.interestPayers),
+    ...payerRows("1", INTEREST_ROWS, interestRows),
     // MANUAL EDIT: a K-1 whose interest is not known yet leaves the total waiting, or shows its gap.
     "0.line.2_total_interest": (_, info) =>
       withPassThrough(info.passThroughInterest, () =>
@@ -135,13 +171,18 @@ export function register(): void {
       if (info.savingsBondExclusionGap) return unsupported(info.savingsBondExclusionGap);
       return numberOrBlank(form["form-8815.0.line.14_excludable_bond_interest"]);
     },
-    "0.line.4_taxable_interest": (form) => {
+    // MANUAL EDIT: a gap on line 2 or line 3 is line 4's gap, never line 2 alone (interestLines.ts).
+    "0.line.4_taxable_interest": (form, info) => {
+      const gap = taxableInterestGap(info);
+      if (gap !== undefined) return unsupported(gap);
+      // A line 3 that waits is not 0: line 4 waits with it.
+      if (savingsBondExclusionWaits(form, info)) return undefined;
       const total = form["0.line.2_total_interest"];
       return typeof total === "number"
         ? total - (form["0.line.3_excludable_savings_bond_interest"] ?? 0)
         : undefined;
     },
-    ...payerRows("5", DIVIDEND_ROWS, (info) => info.dividendPayers),
+    ...payerRows("5", DIVIDEND_ROWS, (info) => info.dividendPayers?.map(printed)),
     /*
      * MANUAL EDIT: line 5 lists each Form 8814 line 9; the total waits with Form 8814 (::line-9::b01).
      * It lists each PFIC's dividends too: a fund the engine cannot figure is a gap here.
