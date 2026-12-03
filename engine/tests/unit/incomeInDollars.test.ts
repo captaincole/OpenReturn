@@ -204,8 +204,10 @@ describe("income: the day's rate when dated, else the IRS yearly average", () =>
     expect(value("schedule-b", "0.line.1_amount_2")).toBe(1332);
     expect(value("schedule-b", "0.line.2_total_interest")).toBe(2112); // 780 + 1,332.28
     expect(value("form-1040", "line.2b")).toBe(2112);
-    // A foreign bank's own statement is not a payee statement: no election, so
-    // Form 1116 files and asks for the account's foreign income (law audit 1116-F1).
+    /*
+     * A foreign bank's own statement is not a payee statement: no election, so
+     * Form 1116 files and asks for the account's foreign income (law audit 1116-F1).
+     */
     expect(value("schedule-3", "0.line.1")).toBeUndefined();
     expect(unsupported("schedule-3", "0.line.1")).toBe(false);
     expect(pending).toContain(makeForeignIncomeStatementKey(EURO_KEY));

@@ -246,8 +246,10 @@ describe("the lines", () => {
     const credits =
       Number(line("0.line.13g_accounts_credits_col_c")) +
       Number(line("0.line.14g_other_assets_credits_col_c"));
-    // 138.53 + 189.23 = 327.76: the rounded lines (139 + 189) and line 20 (328, Form 1116
-    // line 35 below its limit of 512) agree here.
+    /*
+     * 138.53 + 189.23 = 327.76: the rounded lines (139 + 189) and line 20 (328, Form 1116
+     * line 35 below its limit of 512) agree here.
+     */
     expect(credits).toBe(value("form-1040", "line.20"));
   });
 
