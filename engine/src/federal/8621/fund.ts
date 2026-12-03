@@ -20,6 +20,7 @@ import {
 } from "./lines.js";
 import { markToMarketFirstYear, partVOf, takesPartV, type PartV } from "./partV.js";
 import { PART_VI_COLUMNS, partVIColumn, type PartVIColumn } from "./partVI.js";
+import { unpedigreedQef } from "./pedigree.js";
 import { qefTotals } from "./qef.js";
 import { fundResults, type FundResults } from "./results.js";
 
@@ -97,7 +98,11 @@ function partsOf(fund: PficFundFactValue, holdingStart: Date) {
   const marked = fund.regime === "mark_to_market" && !markToMarketFirstYear(fund, holdingStart);
   const partIV = marked ? partIVOf(fund) : undefined;
   if (typeof partIV === "string") return partIV;
-  const partV = takesPartV(fund, holdingStart) ? partVOf(fund, holdingStart) : undefined;
+  const unpedigreed = unpedigreedQef(fund, holdingStart);
+  if (typeof unpedigreed === "string") return unpedigreed;
+  const partV = takesPartV(fund, holdingStart, unpedigreed)
+    ? partVOf(fund, holdingStart)
+    : undefined;
   if (typeof partV === "string") return partV;
   return { partIII, partIV, partV, partVI };
 }

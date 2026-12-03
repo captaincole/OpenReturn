@@ -186,6 +186,15 @@ export interface PficFundFactValue {
   yearEndUsdPerUnit?: number;
   regime: PficRegime;
   elections?: PficElections;
+  /*
+   * The first tax year of the fund for which a QEF election (Election A) was
+   * in effect for the holder, when the fund was ever a QEF. A QEF that was not
+   * a QEF for every PFIC year of the holding period is unpedigreed: section
+   * 1291 still reaches its sales and distributions (Regulations section
+   * 1.1291-9(j)(2)(iii)). Absent: 2025 when Election A is checked this year;
+   * otherwise not stated (never a QEF, for marked stock).
+   */
+  qefFirstYear?: number;
   /* The page 1 election under section 1297(f)(2): then the form carries only the names and numbers. */
   qualifyingInsuranceElection?: boolean;
   qef?: PficQefAmounts;

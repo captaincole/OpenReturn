@@ -9,6 +9,7 @@ import type { PficFundFactValue } from "../../facts/index.js";
 import { currencyOf, saleInDollars, yearEndValueUsd } from "./currency.js";
 import { line15Of, TAX_YEAR, type Line15 } from "./line15.js";
 import { line16Of, type Line16 } from "./line16.js";
+import { firstPficYearOf } from "./pedigree.js";
 
 export interface PartV {
   line15: Line15;
@@ -43,10 +44,15 @@ const DEEMED_DIVIDEND_ELECTIONS = (fund: PficFundFactValue) =>
 const DEEMED_SALE_ELECTIONS = (fund: PficFundFactValue) =>
   fund.elections?.deemedSale === true || fund.elections?.formerPficDeemedSale === true;
 
-/* Whether this fund's form takes Part V at all. */
-export function takesPartV(fund: PficFundFactValue, holdingStart: Date): boolean {
+/* Whether this fund's form takes Part V at all: an unpedigreed QEF does too (pedigree.ts). */
+export function takesPartV(
+  fund: PficFundFactValue,
+  holdingStart: Date,
+  unpedigreed: boolean,
+): boolean {
   return (
     fund.regime === "section_1291" ||
+    unpedigreed ||
     markToMarketFirstYear(fund, holdingStart) ||
     DEEMED_SALE_ELECTIONS(fund) ||
     DEEMED_DIVIDEND_ELECTIONS(fund)
@@ -93,7 +99,6 @@ export function partVOf(fund: PficFundFactValue, holdingStart: Date): PartV | st
   });
   if (typeof line15 === "string") return line15;
   if (line15.events.length === 0) return { line15 };
-  const firstPficYear = fund.section1291?.firstPficYear ?? holdingStart.getUTCFullYear();
-  const line16 = line16Of(line15.events, holdingStart, firstPficYear);
+  const line16 = line16Of(line15.events, holdingStart, firstPficYearOf(fund, holdingStart));
   return typeof line16 === "string" ? { line15, line16Gap: line16 } : { line15, line16 };
 }
