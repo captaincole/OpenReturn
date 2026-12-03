@@ -23,6 +23,7 @@ import { creditGap } from "../8880/credit.js";
 import { refuelingCreditGap, type Form8911CreditInfo } from "../8911/credit.js";
 import { cleanVehicleCreditGap } from "../8936/credit.js";
 import type { Form8936FilingInfo } from "../8936/filingInfo.js";
+import { line6lGap } from "../8978/receivers.js";
 import type { Cell } from "./cells.js";
 import type { Form3800FilingInfo } from "./filingInfo.js";
 import type { TaxInputs } from "./lines.js";
@@ -93,10 +94,12 @@ const LINE_10B_CREDITS = [
   "schedule-3.0.line.6z_amount",
 ] as const;
 
-/* Schedule 3 lines the engine does not compute while their form files (as Form 8911 line 6b). */
+/*
+ * Schedule 3 lines the engine does not compute while their form files (as Form
+ * 8911 line 6b). Line 6l (Form 8978) is computed; its gap is line6lGap (3800-F15).
+ */
 const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
   ["form-5695", "Schedule 3 line 5a (Form 5695 Part I, the residential clean energy credit)"],
-  ["form-8978", "Schedule 3 line 6l (Form 8978)"],
 ];
 
 function otherCreditsGap(form: Accessor, info: Form3800Info): string | undefined {
@@ -113,6 +116,7 @@ function otherCreditsGap(form: Accessor, info: Form3800Info): string | undefined
     homebuyerCreditGap(form, info),
     refuelingCreditGap(form, info),
     electricVehicleCreditGap(form, info),
+    line6lGap(info),
   ];
   const found = gaps.find((reason) => reason !== undefined);
   return found === undefined
