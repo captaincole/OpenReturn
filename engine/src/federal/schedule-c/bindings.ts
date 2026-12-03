@@ -43,7 +43,7 @@ import type { ScheduleC } from "./types.js";
 import { carAndTruckGap, form4562Required } from "./vehicles.js";
 
 const STATUTORY_EMPLOYEE_GAP =
-  "A Form W-2 on the return has box 13 'Statutory employee' checked: that income needs a Schedule C of its own with this box checked (irs-1040sc-inst-2025::sec::line-1::b01), and the engine files none.";
+  "A Form W-2 on the return has box 13 'Statutory employee' checked: its box 1 and the related expenses go on a Schedule C of their own with this box checked (irs-1040sc-inst-2025::sec::line-1::b01), not on Form 1040 line 1a, and the engine does not file that copy yet (QUESTIONS.md, proposal A).";
 const OTHER_INVENTORY_METHOD_GAP =
   "Line 33c 'Other' needs an attached explanation of the method used to value closing inventory; the engine writes no attached statements.";
 const INVENTORY_CHANGE_GAP =
@@ -338,11 +338,12 @@ function filedRequired1099(info: ScheduleCFilingInfo, box: "yes" | "no") {
  * unchecked. Statutory-employee income goes on a separate Schedule C
  * (irs-1040sc-inst-2025::sec::line-1::b01: "You cannot combine these amounts
  * on a single Schedule C"), which the engine does not file: a statutory W-2 on
- * the return makes the box a gap (QUESTIONS.md, "Proposals for a discussion").
+ * the return files Schedule C and makes the box a gap, with or without a
+ * business (QUESTIONS.md, "Proposals for a discussion").
  */
 function statutoryEmployeeBox(info: ScheduleCFilingInfo) {
-  if (!businessOf(info)) return undefined;
-  return info.statutoryEmployeeW2 ? unsupported(STATUTORY_EMPLOYEE_GAP) : false;
+  if (info.statutoryEmployeeW2) return unsupported(STATUTORY_EMPLOYEE_GAP);
+  return businessOf(info) ? false : undefined;
 }
 
 /* MANUAL EDIT: Part III, for a business that sells goods; blank for one that sells none (costOfGoodsSold.ts). */
