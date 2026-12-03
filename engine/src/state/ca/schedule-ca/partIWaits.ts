@@ -38,6 +38,26 @@ function incomeWaits(info: ScheduleCaFilingInfo): boolean {
   );
 }
 
+/*
+ * Lines 8p and 8z: FTB 3461 files and waits for an answer (its line 14b
+ * carryover, line 17's prior adjustments, lines 3 and 8 in California
+ * amounts, the federal sorting of the K-1 items), so line 8p column C and the
+ * carryover on line 8z are not known yet (schedule-ca-F25).
+ */
+function excessBusinessLossWaits(info: ScheduleCaFilingInfo): boolean {
+  const figures = info.form3461;
+  if (info.mustFile?.["form-3461"]?.value !== true || figures === undefined) return false;
+  if (figures.gap !== undefined) return false;
+  const carryover = figures.carryover;
+  return (
+    carryover === undefined ||
+    (carryover > 0 && figures.priorAdjustments === undefined) ||
+    figures.businessCapitalGain === undefined ||
+    figures.otherBusinessIncome === undefined ||
+    figures.federal.k1Nonbusiness === undefined
+  );
+}
+
 export function partIWaits(info: ScheduleCaFilingInfo): boolean {
-  return activityWaits(info) || incomeWaits(info);
+  return activityWaits(info) || incomeWaits(info) || excessBusinessLossWaits(info);
 }

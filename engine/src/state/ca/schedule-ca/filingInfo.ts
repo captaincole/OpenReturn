@@ -11,6 +11,7 @@ import type { Schedule1FilingInfo } from "../../../federal/schedule-1/filingInfo
 import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
 import type { ScheduleFFilingInfo } from "../../../federal/schedule-f/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import type { Form3461FilingInfo } from "../3461/filingInfo.js";
 import type { Form3801FilingInfo } from "../3801/filingInfo.js";
 import type { Form3803FilingInfo } from "../3803/filingInfo.js";
 import type { Form3913FilingInfo } from "../3913/filingInfo.js";
@@ -54,6 +55,8 @@ export interface ScheduleCaFilingInfo
       | "caMovingTotalsGap"
     >,
     Pick<ScheduleG1FilingInfo, "scheduleG1CaSubtraction">,
+    // Lines 10 and 27 wait while FTB 3461 waits for an answer (partIWaits.ts).
+    Pick<Form3461FilingInfo, "form3461">,
     // Line 4 reads Form 4797 line 18b and Schedule D-1 line 21; line 3 the Part IV difference.
     Pick<
       Form4797FilingInfo,

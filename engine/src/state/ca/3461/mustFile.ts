@@ -12,7 +12,8 @@
  *   (::line-11::b01 note), up to the $3,000 line 3 can hold;
  * - the Schedule CA column B amounts of lines 3 to 6 (each line is "column A
  *   minus column B, plus column C", the form): FTB 3885A's larger California
- *   depreciation, the expenses the federal credits took off, the federal
+ *   depreciation, or the larger stated California depreciation of an activity
+ *   whose depreciation is one amount (schedule-ca-F3), the expenses the federal credits took off, the federal
  *   research credit, the farm labor credits, Schedule D-1's larger California
  *   loss (line 21a) and its recapture difference;
  * - a California passive loss carried from 2024 above the federal one (FTB
@@ -41,6 +42,10 @@ import { atLeast, roundDollars, sum } from "../../../money.js";
 import { filingStatusOf, num, type ResolverInputs } from "../../../resolverInputs.js";
 import { californiaAdjustment } from "../3885a/lines.js";
 import { caDepreciationActivities } from "../3885a/resolveInfo.js";
+import {
+  statedDepreciationActivities,
+  statedDifference,
+} from "../schedule-ca/statedDepreciation.js";
 import { resolveScheduleD1Info } from "../schedule-d-1/resolveInfo.js";
 
 /* The most capital loss line 3 can hold: Schedule D line 21's $3,000 (a separate return's $1,500 is less). */
@@ -55,14 +60,28 @@ function capitalLoss(inputs: ResolverInputs): number {
   return Math.min(CAPITAL_LOSS_LIMIT, lossOf(california ?? federal));
 }
 
+/*
+ * California's larger depreciation of an activity whose depreciation is one
+ * stated amount (Schedule CA lines 3, 5 and 6 column B, schedule-ca/statedDepreciation.ts).
+ */
+function statedDepreciationSubtractions(inputs: ResolverInputs, joint: boolean): number[] {
+  return statedDepreciationActivities(inputs.facts, joint).map((activity) =>
+    activity.california === undefined
+      ? 0
+      : statedDifference({ ...activity, california: activity.california }).subtraction,
+  );
+}
+
 /* Lines 3 to 6, column B: the California deductions the federal return does not take. */
 function columnBAmounts(inputs: ResolverInputs, joint: boolean): number {
   const depreciation = caDepreciationActivities(inputs).map(
     (activity) => californiaAdjustment(activity.depreciation)?.subtraction ?? 0,
   );
+  const statedDepreciation = statedDepreciationSubtractions(inputs, joint);
   const scheduleD1 = resolveScheduleD1Info(inputs);
   return sum(
     ...depreciation,
+    ...statedDepreciation,
     businessCreditAddBack(inputs.facts, joint),
     researchCreditDeductionReduction(inputs.facts, joint),
     figuredLaborCreditReduction(inputs.facts, joint).reduction,
