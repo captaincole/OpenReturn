@@ -3,7 +3,8 @@ import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { scheduleCOpen } from "../schedule-c/resolveInfo.js";
 import { hasCooperativePatronFarm } from "./farms.js";
 import { qbiIncomeMayExceedThreshold } from "./incomeBound.js";
-import { qbiBusinesses, qualifiedReitDividends, rentalsWithoutQbiAnswer } from "./resolveInfo.js";
+import { qualifiedReitDividends } from "./reitPtpIncome.js";
+import { qbiBusinesses, rentalsWithoutQbiAnswer } from "./resolveInfo.js";
 
 /*
  * Form 8995 or Form 8995-A: the one rule for which of them figures the QBI
@@ -39,8 +40,9 @@ export function qbiMustFile(inputs: ResolverInputs, form: QbiForm): MustFileReso
     qbiFormByIncome(inputs) === form && inputs.decisionByKey.get(EXPLICIT_KEYS[other]) !== true;
   const choice = `${form} by the upper bound on taxable income before the QBI deduction and no ${EXPLICIT_KEYS[other]} (${here})`;
   const reitFallback = {
-    rule: `fallback: section 199A dividends $${reit} > 0; ${choice}`,
-    value: reit > 0 && here,
+    rule: `fallback: section 199A dividends and qualified PTP income or loss $${reit}, not 0; ${choice}`,
+    // A PTP loss alone files too: Form 8995-A line 40 carries it (law audit 8995-a-F14).
+    value: reit !== 0 && here,
   };
   const businessFallback = {
     rule: `fallback: a Schedule C business or a QBI rental (qualified business income); ${choice}`,
@@ -51,6 +53,6 @@ export function qbiMustFile(inputs: ResolverInputs, form: QbiForm): MustFileReso
   const open = scheduleCOpen(inputs) || (unanswered.length > 0 && businessKeys.length === 0);
   return resolveMustFile(inputs.decisionByKey, {
     explicitKey: EXPLICIT_KEYS[form],
-    fallbacks: open ? (reit > 0 ? [reitFallback] : []) : [reitFallback, businessFallback],
+    fallbacks: open ? (reit !== 0 ? [reitFallback] : []) : [reitFallback, businessFallback],
   });
 }
