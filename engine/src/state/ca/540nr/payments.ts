@@ -1,11 +1,13 @@
 /* Form 540NR payments: lines 81 to 88. */
 
-import { roundDollars, sum } from "../../../money.js";
+import { sumWhenAllKnown, type LineAmount } from "../../../lineAmount.js";
+import { roundDollars } from "../../../money.js";
 import {
   line72CaEstimatedTaxPayments as form540EstimatedPayments,
   line73Withholding592B593 as form540Withholding592B593,
 } from "../540/payments.js";
-import { gapFor, type Form540NRLine } from "./form540NRBinding.js";
+import type { Form540NRFilingInfo } from "./filingInfo.js";
+import { gapFor, type Form540NRForm, type Form540NRLine } from "./form540NRBinding.js";
 import { fromForm540 } from "./fromForm540.js";
 
 /*
@@ -62,16 +64,23 @@ export const line87FosterYouthTaxCredit: Form540NRLine<"2.line.87_foster_youth_t
   info,
 ) => gapFor(info, "form-3514");
 
-const PAYMENT_LINES = [
-  "2.line.81_ca_income_tax_withheld",
-  "2.line.82_ca_estimated_tax_payments",
-  "2.line.83_withholding_592b_593",
-  "2.line.84_motion_picture_production_credit",
-  "2.line.85_eitc",
-  "2.line.86_young_child_tax_credit",
-  "2.line.87_foster_youth_tax_credit",
-] as const;
+/*
+ * Lines 81 to 87 as each is figured. The form accessor reads a line that is
+ * a gap as blank, so line 88 takes each part from its rule: a part that is a
+ * gap (FTB 3514 on lines 85 to 87, FTB 3541 on line 84) is the total's gap,
+ * and a blank part has no amount.
+ */
+const PAYMENT_PARTS: ReadonlyArray<(form: Form540NRForm, info: Form540NRFilingInfo) => LineAmount> =
+  [
+    line81CaIncomeTaxWithheld,
+    line82CaEstimatedTaxPayments,
+    line83Withholding592B593,
+    line84MotionPictureProductionCredit,
+    line85Eitc,
+    line86YoungChildTaxCredit,
+    line87FosterYouthTaxCredit,
+  ];
 
 // Line 88: "Add line 81 through line 87. These are your total payments" (the form).
 export const line88TotalPayments: Form540NRLine<"2.line.88_total_payments"> = (form, info) =>
-  gapFor(info, "form-3514", "form-3541") ?? sum(...PAYMENT_LINES.map((line) => form[line]));
+  sumWhenAllKnown(...PAYMENT_PARTS.map((part) => part(form, info) ?? 0));
