@@ -12,7 +12,7 @@ import {
   SPOUSE_KEYS,
   type W2FactValue,
 } from "../../facts/index.js";
-import { sum } from "../../money.js";
+import { atLeast, sum } from "../../money.js";
 import {
   factsInCategory,
   missingInputs,
@@ -50,6 +50,19 @@ function w2s(inputs: ResolverInputs): W2FactValue[] {
   return factsInCategory(inputs, "wages").map((row) => row.value as W2FactValue);
 }
 
+const box12Total = (w2: W2FactValue, code: string): number =>
+  sum(...(w2.box12 ?? []).filter((entry) => entry.code === code).map((entry) => entry.amount));
+
+/*
+ * IRA Deduction Worksheet line 8: box 1 less the nonqualified plan income in it,
+ * "shown in (a) box 11 of your Form W-2, (b) box 12 of your Form W-2 with code
+ * Z" (irs-1040-inst-2025::sec::use-the-ira-deduction-worksheet-to::b01, ::b02;
+ * usc-26-2025::sec::s219::f-1), plus nontaxable combat pay (box 12 code Q).
+ * Never below 0 for one W-2.
+ */
+const iraCompensationOf = (w2: W2FactValue): number =>
+  atLeast(0, w2.box1 - (w2.box11 ?? 0) - box12Total(w2, "Z")) + box12Total(w2, "Q");
+
 /*
  * The taxpayer's IRA Deduction Worksheet answers (one column: the taxpayer's
  * IRA). Line 1a: a plan at work (W-2 box 13) or a self-employed SEP, SIMPLE or
@@ -66,13 +79,7 @@ export function iraAnswers(inputs: ResolverInputs) {
       ownW2s.some((w2) => w2.box13?.retirementPlan === true) ||
       (num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction) ?? 0) > 0,
     iraAge50OrOlder: birthYear === undefined ? undefined : birthYear < BORN_BEFORE_FOR_AGE_50,
-    // Worksheet line 8: box 1 less nonqualified plan income (box 11), plus nontaxable combat pay (box 12 code Q).
-    iraWages: sum(
-      ...ownW2s.map((w2) => w2.box1 - (w2.box11 ?? 0)),
-      ...ownW2s.flatMap((w2) =>
-        (w2.box12 ?? []).filter((entry) => entry.code === "Q").map((entry) => entry.amount),
-      ),
-    ),
+    iraWages: sum(...ownW2s.map(iraCompensationOf)),
     iraAdoptionBenefits: ownW2s.some((w2) => (w2.box12 ?? []).some((entry) => entry.code === "T")),
     livedApartAllYear: inputs.factByKey.get(SPOUSE_KEYS.livedApartAllYear) as boolean | undefined,
   };
