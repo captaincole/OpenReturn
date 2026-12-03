@@ -148,7 +148,11 @@ describe("4797-F3: a passive activity's loss that Form 8582 does not take", () =
   });
 });
 
-const recaptureFact = (template: TaxFactRow, slug: string, value: Section179RecaptureFactValue) => ({
+const recaptureFact = (
+  template: TaxFactRow,
+  slug: string,
+  value: Section179RecaptureFactValue,
+) => ({
   ...template,
   id: `f-${slug}`,
   key: makeSection179RecaptureFactKey(slug),
@@ -183,7 +187,9 @@ describe("4797-F16: line 35 for a Schedule F farm, and a recapture no schedule t
       ...facts,
       recaptureFact(farmFact, "combine", combine),
     ]);
-    expect(run.field("form-4797", "1.line.35_recapture_amount_col_a")).toMatchObject({ unsupported: true });
+    expect(run.field("form-4797", "1.line.35_recapture_amount_col_a")).toMatchObject({
+      unsupported: true,
+    });
     const line4 = run.field("schedule-1", SCHEDULE_1_LINE_4);
     expect(line4).toMatchObject({ ok: false, unsupported: true });
     expect((line4 as { reason: string }).reason).toContain("line 35");

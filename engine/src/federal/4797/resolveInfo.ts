@@ -256,7 +256,10 @@ function reachesSchedule(
 }
 
 /* Line 35 reaches only a Schedule C business or a Schedule F farm on this return; any other recapture is a gap for its column. */
-function partIVGaps(recaptures: Section179RecaptureFact[], ids: ReturnType<typeof scheduleIdsOnReturn>) {
+function partIVGaps(
+  recaptures: Section179RecaptureFact[],
+  ids: ReturnType<typeof scheduleIdsOnReturn>,
+) {
   const gapFor = (column: string) => {
     const lost = recaptures.filter(
       (each) => each.value.column === column && !reachesSchedule(each, ids),

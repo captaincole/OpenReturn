@@ -319,11 +319,7 @@ export function placeProperty(
   if (sale.kind === "ordinary" || sale.abandoned === true || !heldForSection1231(sale)) {
     return { part: "part_ii", row, partial };
   }
-  if (
-    !PART_III_KINDS.includes(sale.kind) ||
-    farmlandWithNoRecapture(sale) ||
-    raisedAnimal(sale)
-  ) {
+  if (!PART_III_KINDS.includes(sale.kind) || farmlandWithNoRecapture(sale) || raisedAnimal(sale)) {
     return { part: "part_i", row, partial };
   }
   const column = partIIIColumn(sale, description, grossSalesPrice);

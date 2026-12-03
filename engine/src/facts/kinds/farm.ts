@@ -500,7 +500,10 @@ export function farmsOnReturn(
   // Form 4797 line 35: a Part IV recapture the fact names this farm for, on line 8 (section179Recapture.ts).
   const recaptured = withFarmRecapture(onReturn, facts);
   // Form 3115: the 2025 part of a section 481(a) adjustment, on line 8 or line 32 (federal/3115/placement.ts).
-  return { ...stated, farms: withMethodChangeAdjustments(withPlanCredits(recaptured, facts), facts) };
+  return {
+    ...stated,
+    farms: withMethodChangeAdjustments(withPlanCredits(recaptured, facts), facts),
+  };
 }
 
 /*
