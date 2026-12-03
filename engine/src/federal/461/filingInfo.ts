@@ -3,7 +3,7 @@ import type { K1Nonbusiness, NonbusinessColumn } from "./classify.js";
 
 /* Lines of Part I that the engine cannot fill, with the reason. */
 export interface Form461LineGaps {
-  /* Schedule 1 line 4: Form 4797 files, and it has no rules. */
+  /* Schedule 1 line 4: Form 4797 files, and its line 18b is a gap. */
   line4?: string;
   /* Schedule 1 line 5: a K-1 the limits stopped, a continuation sheet, Form 4835. */
   line5?: string;

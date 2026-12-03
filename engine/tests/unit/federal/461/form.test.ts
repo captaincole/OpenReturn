@@ -9,6 +9,7 @@ import {
   BUSINESS_LOSS_LIMIT_KEYS,
   isRentalFactKey,
   makeBusinessFactKey,
+  makeBusinessPropertySaleFactKey,
   makeFarmFactKey,
   type RentalFactValue,
   type SCorporationK1FactValue,
@@ -92,6 +93,43 @@ describe("who files", () => {
     expect(evaluate(facts).files("form-461")).toBe(true);
   });
 
+  /* A Part II sale of property held under a year by the consulting business: an ordinary loss (Schedule 1 line 4). */
+  const ordinaryLoss = (loss: number): TaxFactRow => ({
+    ...base.facts[0]!,
+    id: "f-sale",
+    category: "other",
+    key: makeBusinessPropertySaleFactKey("press"),
+    value: {
+      description: "Printing press",
+      kind: "ordinary",
+      dateAcquired: "2025-01-10",
+      dateSold: "2025-09-30",
+      grossSalesPrice: 40000,
+      costOrOtherBasis: 40000 + loss,
+      businessId: "torvane-harbor-consulting",
+    },
+  });
+
+  it("files for a Form 4797 ordinary loss of more than $156,500 on line 4 (irs-461-inst-2025::sec::who-must-file::b01)", () => {
+    const run = evaluate([...editK1Loss(base.facts, -10000), ordinaryLoss(160000)]);
+    expect(run.value("schedule-1.0.line.4")).toBe(-160000);
+    expect(run.files("form-461")).toBe(true);
+    expect(run.value(LINE("4_schedule_1_line_4"))).toBe(-160000);
+  });
+
+  /*
+   * Business: Schedule C $42,000, the Form 4797 loss -$400,000, the K-1
+   * -$10,000 and line 8 $6,000: -$362,000, $49,000 over the threshold.
+   */
+  it("adds back the excess of a $400,000 Form 4797 ordinary loss on Schedule 1 line 8p", () => {
+    const run = evaluate([...editK1Loss(base.facts, -10000), ordinaryLoss(400000)]);
+    expect(run.files("form-461")).toBe(true);
+    expect(run.value(LINE("4_schedule_1_line_4"))).toBe(-400000);
+    expect(run.value(LINE("14_net_business_income_loss"))).toBe(-362000);
+    expect(run.value(LINE("16_excess_business_loss"))).toBe(-49000);
+    expect(run.value("schedule-1.0.line.8p")).toBe(49000);
+  });
+
   it("follows the explicit decision", () => {
     expect(
       evaluate(base.facts, [decision("decisions.scope.must_file_461", false)]).files("form-461"),
@@ -147,7 +185,7 @@ describe("the lines", () => {
 });
 
 describe("gaps", () => {
-  it("shows line 4 and the total lines as gaps when Form 4797 files", () => {
+  it("shows line 4 and the total lines as gaps when Form 4797 files with no fact for its amounts", () => {
     const run = evaluate(base.facts, [decision("decisions.scope.must_file_4797", true)]);
     expect(run.reason(LINE("4_schedule_1_line_4"))).toContain("Form 4797");
     expect(run.reason(LINE("16_excess_business_loss"))).toContain("Form 4797");

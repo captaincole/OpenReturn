@@ -16,6 +16,7 @@ import { line21Amount } from "../schedule-e/lines.js";
 import { farmLosses } from "../schedule-f/totals.js";
 import { k1BusinessLosses, propertyIsBusiness, type RentalAnswer } from "./classify.js";
 import type { BusinessLoss } from "./filingInfo.js";
+import { form4797Losses } from "./otherLosses.js";
 
 /* Schedule C businesses with a loss on line 31 (Form 461 line 2); undefined while a line 31 waits. */
 function scheduleCLosses(inputs: ResolverInputs): BusinessLoss[] | undefined {
@@ -34,14 +35,31 @@ function scheduleCLosses(inputs: ResolverInputs): BusinessLoss[] | undefined {
 
 /*
  * Part I rentals that are a trade or business and may show a loss (Form 461
- * line 5). Line 22's allowed loss is known only at evaluation, so the loss is
- * left out; a line 21 that is not known yet counts as a possible loss.
+ * line 5): a line 21 loss, or a prior-year unallowed loss that Form 8582 may
+ * allow on line 22 this year (irs-461-inst-2025::sec::ordering-rules::b02).
+ * Line 22's allowed loss is known only at evaluation, so the loss is left out;
+ * a line 21 that is not known yet counts as a possible loss.
  */
 function rentalLosses(properties: ReadonlyArray<RentalProperty>): BusinessLoss[] {
+  const mayLose = (property: RentalProperty) =>
+    (line21Amount(property.value) ?? -1) < 0 || (property.value.priorYearUnallowedLoss ?? 0) > 0;
   return properties
     .filter((property) => propertyIsBusiness(property) === true)
-    .filter((property) => (line21Amount(property.value) ?? -1) < 0)
+    .filter(mayLose)
     .map((property) => ({ key: property.factKey }));
+}
+
+/*
+ * Each business once: an activity with a loss on two lines (a Schedule C
+ * business's line 31 and its Form 4797 sale) is one business, and its loss is
+ * left out, so the QBI forms take its QBI (qbi/excessBusinessLoss.ts).
+ */
+function onceEach(losses: BusinessLoss[]): BusinessLoss[] {
+  const keys = losses.map((entry) => entry.key);
+  const twice = (key: string) => keys.indexOf(key) !== keys.lastIndexOf(key);
+  return losses
+    .filter((entry, index) => keys.indexOf(entry.key) === index)
+    .map((entry) => (twice(entry.key) ? { key: entry.key } : entry));
 }
 
 /* A stated line 8 loss (::line-8::b01): its business is not named, so it is one more entry. */
@@ -56,7 +74,7 @@ function scheduleFLosses(inputs: ResolverInputs): BusinessLoss[] | undefined {
   return farmLosses(farmsOnReturn(inputs.facts, joint).farms);
 }
 
-/* Every business loss on Form 461 lines 2, 5, 6 and 8; undefined while one is not known. */
+/* Every business loss on Form 461 lines 2, 4, 5, 6 and 8; undefined while one is not known. */
 export function businessLossesOnReturn(
   inputs: ResolverInputs,
   properties: ReadonlyArray<RentalProperty>,
@@ -66,6 +84,14 @@ export function businessLossesOnReturn(
   const scheduleC = scheduleCLosses(inputs);
   const scheduleF = scheduleFLosses(inputs);
   const k1s = k1BusinessLosses(k1Receipts, rentalAnswer);
-  if (scheduleC === undefined || scheduleF === undefined || k1s === undefined) return undefined;
-  return [...scheduleC, ...scheduleF, ...rentalLosses(properties), ...k1s, ...line8Loss(inputs)];
+  const form4797 = form4797Losses(inputs);
+  if (!scheduleC || !scheduleF || !k1s || !form4797) return undefined;
+  return onceEach([
+    ...scheduleC,
+    ...form4797,
+    ...scheduleF,
+    ...rentalLosses(properties),
+    ...k1s,
+    ...line8Loss(inputs),
+  ]);
 }

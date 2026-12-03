@@ -5,12 +5,13 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import {
-  formGap,
   line2Source,
   line3Source,
+  line4Source,
   line5Source,
   line6Source,
   partIAmounts,
+  partIGap,
   partIIAmounts,
   type Info,
   type Read,
@@ -27,7 +28,7 @@ const partIIEntry = (lines: { line10: number; line11: number }, amount: number) 
 
 /* Line 9: lines 1 to 8 combined; the gap while a Part I line is unknown. */
 function partIComputed(form: Read, info: Info): number | Unsupported | undefined {
-  const gap = formGap(info);
+  const gap = partIGap(form, info);
   if (gap) return unsupported(gap);
   const amounts = partIAmounts(form, info);
   return amounts && line9(amounts);
@@ -35,7 +36,7 @@ function partIComputed(form: Read, info: Info): number | Unsupported | undefined
 
 /* Lines 10 to 16 from Part I and Part II; the gap, or undefined while a line or an answer waits. */
 function computed(form: Read, info: Info) {
-  const gap = formGap(info);
+  const gap = partIGap(form, info);
   if (gap) return unsupported(gap);
   const partI = partIAmounts(form, info);
   const partII = partI && partIIAmounts(form, info, partI);
@@ -57,12 +58,6 @@ function partIIOrIII(
   };
 }
 
-/* A Part I line the engine cannot fill on this return, else blank (lines 4 and 6). */
-const gapOrBlank = (pick: (info: Info) => string | undefined) => (_: Read, info: Info) => {
-  const gap = pick(info);
-  return gap ? unsupported(gap) : undefined;
-};
-
 export function register(): void {
   defineForm<Form461, Info>("form-461", {
     bindings: {
@@ -72,8 +67,12 @@ export function register(): void {
       // MANUAL EDIT: Part I copies the return's lines (irs-461-inst-2025::sec::line-2::b01 to ::line-8::b01).
       "0.line.2_schedule_1_line_3": (form, info) => line2Source(form, info) ?? undefined,
       "0.line.3_form_1040_line_7a": (form, info) => line3Source(form, info) ?? undefined,
-      // Schedule 1 line 4 comes from Form 4797, which has no rules here: blank without it.
-      "0.line.4_schedule_1_line_4": gapOrBlank((info) => info.form461?.gaps.line4),
+      // MANUAL EDIT: line 4 copies Schedule 1 line 4, Form 4797 line 18b or Form 4684's ordinary amount (::line-4::b01).
+      "0.line.4_schedule_1_line_4": (form, info) => {
+        const gap = info.form461?.gaps.line4;
+        if (gap) return unsupported(gap);
+        return line4Source(form, info) ?? undefined;
+      },
       "0.line.5_schedule_1_line_5": (form, info) => {
         const gap = info.form461?.gaps.line5;
         return gap ? unsupported(gap) : (line5Source(form, info) ?? undefined);
