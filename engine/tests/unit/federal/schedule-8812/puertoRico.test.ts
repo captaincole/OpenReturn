@@ -164,10 +164,15 @@ describe("Form 1040 with Puerto Rico income excluded", () => {
     expect(missing.field("form-1040", "line.12e")).toMatchObject(UNSUPPORTED);
   });
 
-  it("leaves the main-home box blank for a resident, and checks it without one", () => {
+  /*
+   * Law audit 1040-F2: a Puerto Rico home address alone leaves the box blank too,
+   * as "The United States ... doesn't include Puerto Rico"
+   * (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b12).
+   */
+  it("leaves the main-home box blank for a resident, and for a Puerto Rico address without one", () => {
     const box = "header.main_home_us_over_half_year";
     expect(evaluate(base.facts).value("form-1040", box)).toBeUndefined();
-    expect(evaluate(withoutResidence).value("form-1040", box)).toBe(true);
+    expect(evaluate(withoutResidence).value("form-1040", box)).toBeUndefined();
   });
 });
 

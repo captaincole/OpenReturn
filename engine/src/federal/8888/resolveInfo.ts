@@ -1,5 +1,6 @@
 import { getRefundDepositFacts, makeRefundDepositFactKey } from "../../facts/index.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { resolve8379Info } from "../8379/resolveInfo.js";
 import { refundAccountOf, type RefundAccount } from "./accounts.js";
 import type { Form8888FilingInfo } from "./filingInfo.js";
 import { LEAST_ACCOUNTS, MOST_ACCOUNTS } from "./lines.js";
@@ -37,15 +38,24 @@ function accountAnswers(inputs: ResolverInputs): Record<string, RefundAccount | 
  * The explicit decision still wins. Whether there is a refund at all shows only
  * on Form 1040 line 35a, which a resolver cannot read: the form names that line
  * in `filesOnlyWithAmountOn` (bindings.ts), and does not file without a refund.
+ *
+ * A return with Form 8379 does not split the refund: "You can't have your
+ * refund deposited into more than one account if you file Form 8379, Injured
+ * Spouse Allocation" (irs-1040-inst-2025::sec::benefits-of-direct-deposit::b03).
+ * Form 1040 lines 35b to 35d then take account 1 (1040/answers.ts).
  */
+export const injuredSpouseFiles = (inputs: ResolverInputs) =>
+  resolve8379Info(inputs).mustFile?.["form-8379"]?.value === true;
+
 export function resolve8888Info(inputs: ResolverInputs): Form8888FilingInfo {
   const facts = getRefundDepositFacts(inputs.factByKey);
+  const injured = injuredSpouseFiles(inputs);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8888",
     fallbacks: [
       {
-        rule: `fallback: ${facts.length} account(s) for the refund; Form 8888 splits it among two or three`,
-        value: facts.length >= LEAST_ACCOUNTS,
+        rule: `fallback: ${facts.length} account(s) for the refund; Form 8888 splits it among two or three, unless Form 8379 files`,
+        value: facts.length >= LEAST_ACCOUNTS && !injured,
         triggeredByFactKeys: facts.map((fact) => fact.key),
       },
     ],

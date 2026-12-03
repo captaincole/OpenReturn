@@ -24,6 +24,7 @@ import {
   line14,
   line15,
 } from "./adjustmentsAndDeductions.js";
+import { withCommunityProperty } from "./communityProperty.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import {
   childDividendsIncluded,
@@ -188,7 +189,8 @@ import type { Form1040 } from "./types.js";
 
 export function register(): void {
   defineForm<Form1040, Form1040FilingInfo>("form-1040", {
-    bindings: {
+    // A separate return with Form 8958 reports the filer's share (communityProperty.ts).
+    bindings: withCommunityProperty({
       "header.tax_year_beginning": headerTaxYearBeginning,
       "header.tax_year_ending_md": headerTaxYearEndingMonthDay,
       "header.tax_year_ending_year": headerTaxYearEndingYear,
@@ -347,7 +349,7 @@ export function register(): void {
       "signing.preparer_phone": preparerPhone,
       "signing.preparer_firm_address": preparerFirmAddress,
       "signing.preparer_firm_ein": preparerFirmEin,
-    },
+    }),
 
     unsupported: {},
   });

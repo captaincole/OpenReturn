@@ -220,8 +220,18 @@ describe("No Form 4563 facts: nothing changes", () => {
     expect(run.value("schedule-1", "1.line.21")).toBe(1800);
   });
 
-  it("the main home box is checked for a U.S. address", () => {
-    expect(run.value("form-1040", "header.main_home_us_over_half_year")).toBe(true);
+  /*
+   * Law audit 1040-F2: her address is in American Samoa, and "The United States
+   * means the 50 states and the District of Columbia. It doesn't include Puerto
+   * Rico or U.S. territories" (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b12),
+   * so the box stays blank. The same return with a state address checks it.
+   */
+  it("the main home box is blank for an American Samoa address, checked for a U.S. one", () => {
+    expect(run.value("form-1040", "header.main_home_us_over_half_year")).toBeUndefined();
+    const inState = withoutExclusion.map((fact) =>
+      fact.key === "identity.address.state" ? { ...fact, value: "CA" } : fact,
+    );
+    expect(evaluate(inState).value("form-1040", "header.main_home_us_over_half_year")).toBe(true);
   });
 });
 
