@@ -116,7 +116,8 @@ function codeHMagiAdjustment(info: Form8960FilingInfo): number | Unsupported | u
  * line 1 AGI; line 2(c) the Form 2555 exclusion added back (2555/results.ts);
  * line 3 the CFC inclusions taken out without a section 1.1411-10(g) election
  * (elections.ts), the PFIC adjustments (pficMagi.ts) and the box 14 code H
- * change. Waits while a part waits.
+ * change. Waits while a part waits, AGI too: a blank Form 1040 line 11b is
+ * never read as 0, so lines 15 to 17 never show a $0 they did not figure.
  */
 export function line13(form: FormAccessor<Form8960>, info: Form8960FilingInfo): Line {
   const separate = separateSpouseGap(info);
@@ -130,7 +131,10 @@ export function line13(form: FormAccessor<Form8960>, info: Form8960FilingInfo): 
   if (typeof cfc === "object") return cfc;
   const pfic = pficMagiAdjustment(info);
   if (typeof pfic !== "number") return pfic;
-  return sum(form["form-1040.line.11b"], foreign, cfc, pfic, codeH);
+  // Worksheet line 1, "your AGI as reported on Form 1040" (::line-13-modified-adjusted-gross-income-magi::b01): waits with it.
+  const agi = form["form-1040.line.11b"];
+  if (typeof agi !== "number") return undefined;
+  return sum(agi, foreign, cfc, pfic, codeH);
 }
 
 /* Line 8, the sum of lines 1, 2, 3, 4c, 5d, 6 and 7; the separate-spouse gap first (elections.ts). */
