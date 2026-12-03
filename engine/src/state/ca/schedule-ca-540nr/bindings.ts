@@ -16,6 +16,7 @@ import catalog from "./catalog.json";
 import { columnDOf, columnEOf, columnEValue, type PartIILine } from "./columns.js";
 import type { ScheduleCa540NRFilingInfo } from "./filingInfo.js";
 import { scheduleCaRule, scheduleCaValue, type Bind } from "./fromScheduleCa.js";
+import { withMilitaryPay } from "./militaryPay.js";
 import { PART_I_BINDINGS } from "./partI.js";
 import * as partIV from "./partIV.js";
 import type { ScheduleCa540NR } from "./types.js";
@@ -108,7 +109,13 @@ const lineOf = (field: string, suffix: string) =>
 
 type Rule = { bind: Bind } | { unsupported: string };
 
+/* A field's rule, with the military pay of a servicemember domiciled outside California (militaryPay.ts). */
 function ruleOf(field: string): Rule {
+  const rule = baseRuleOf(field);
+  return "bind" in rule ? { bind: withMilitaryPay(field, rule.bind) } : rule;
+}
+
+function baseRuleOf(field: string): Rule {
   if (field in OWN) return { bind: OWN[field] };
   if (field.endsWith(COLUMN_D)) {
     const line = lineOf(field, COLUMN_D);

@@ -39,6 +39,7 @@ import {
 import { asFullYearResident } from "../540nr/californiaForms.js";
 import { files540NR } from "../540nr/mustFile.js";
 import { resolveScheduleD540NRInfo } from "../schedule-d-540nr/resolveInfo.js";
+import { militaryPayAnswer } from "../schedule-p-540nr/returnAnswers.js";
 import { nonresidentAllYear } from "./figuredColumnE.js";
 import type { ScheduleCa540NRFilingInfo } from "./filingInfo.js";
 
@@ -190,7 +191,13 @@ function requiredAnswers(
     "schedule-ca"
   ];
   return [
-    ...missingInputs({ ...residency, ...columnE, ...separateReturnAnswer(inputs) }),
+    ...missingInputs({
+      ...residency,
+      ...columnE,
+      ...separateReturnAnswer(inputs),
+      // Line 1a column B and the AGI limits (militaryPay.ts).
+      ...militaryPayAnswer(inputs),
+    }),
     ...(asResident ?? []),
   ];
 }
