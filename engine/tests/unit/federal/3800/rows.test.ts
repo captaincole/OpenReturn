@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { allocate, claimOf } from "../../../../src/federal/3800/allocation.js";
+import { partVRow } from "../../../../src/federal/3800/breakdown.js";
 import { isGap } from "../../../../src/federal/3800/cells.js";
 import type { Carryover, CurrentCredit } from "../../../../src/federal/3800/credits.js";
 import {
@@ -218,5 +219,30 @@ describe("one Part IV row", () => {
     ]);
     expect(row).toMatchObject({ d: 1_000, e: 350 });
     expect(row.f).toBeUndefined();
+  });
+});
+
+describe("Part V column (i)(1) with an elective payment (3800-F39, part-v-3::b03, ::b04)", () => {
+  /*
+   * A Form 7207 facility's $10,000 credit, all of it elected for the section
+   * 6417 payment, of which $6,000 is applied against tax: column (h)(2) is $0,
+   * so column (i)(1) cannot print the $6,000 (it belongs in column (i)(2)).
+   */
+  const credit: CurrentCredit = {
+    line: "1b",
+    key: "facility-1",
+    amount: 10_000,
+    passive: false,
+    electivePayment: { amount: 10_000, registrationNumber: "EPE-0001" },
+  };
+
+  it("is not the used credit: column (h)(1) is a gap, so (i)(1) is too", () => {
+    const row = partVRow(credit, 6_000);
+    expect(isGap(row.i1 as never)).toBe(true);
+  });
+
+  it("without an elective payment it is the used credit", () => {
+    const row = partVRow({ ...credit, electivePayment: undefined }, 6_000);
+    expect(row.i1).toBe(6_000);
   });
 });
