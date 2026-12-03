@@ -11,6 +11,7 @@ import {
   BLINDNESS_KEYS,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
   CA_OTHER_TAX_KEYS,
+  CA_PAYMENT_KEYS,
   CA_RENTERS_CREDIT_KEY,
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
   RETURN_HEADER_KEYS,
@@ -23,6 +24,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { carterScenario } from "../../../../scenarios/carter/index.js";
+import { egeaninScenario } from "../../../../scenarios/synthetic/egeanin/index.js";
 import { jarnaScenario } from "../../../../scenarios/synthetic/jarna/index.js";
 import { tcbCa007Scenario } from "../../../../scenarios/tcb-ca-007/index.js";
 import type { Scenario } from "../../../../types.js";
@@ -367,6 +369,23 @@ describe("540-F17 and 540-F18: line 71 (line-71-california-income-tax-withheld::
     const newYork = { ...w2, box15: "NY", box17: 3_000 };
     const run = evaluate(jarnaScenario, factsOf(jarnaScenario, { [DESIGN_W2]: newYork }));
     expect(line71(run)).toBe(line71(base) - (w2.box17 ?? 0));
+  });
+});
+
+describe("540-F19: estimated tax paid by an estate, trust or S corporation (line 72)", () => {
+  const K1_PAID = CA_PAYMENT_KEYS.k1EstimatedTax;
+
+  it("egeanin's S corporation paid $2,500 for her: line 72 adds it", () => {
+    const base = evaluate(egeaninScenario);
+    const run = evaluate(egeaninScenario, factsOf(egeaninScenario, { [K1_PAID]: 2_500 }));
+    const before = (base.line("line.72_ca_estimated_tax_payments") as number | undefined) ?? 0;
+    expect(run.line("line.72_ca_estimated_tax_payments")).toBe(before + 2_500);
+  });
+
+  it("is asked of a taxpayer with an S corporation K-1, and not of jarna", () => {
+    const run = evaluate(egeaninScenario, factsOf(egeaninScenario, {}, [], [K1_PAID]));
+    expect(run.pending).toContain(K1_PAID);
+    expect(evaluate(jarnaScenario).pending).not.toContain(K1_PAID);
   });
 });
 

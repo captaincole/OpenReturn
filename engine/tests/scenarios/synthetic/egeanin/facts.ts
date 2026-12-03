@@ -9,6 +9,7 @@ import {
   CA_BUSINESS_LOSS_LIMIT_KEYS,
   CA_EITC_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
+  CA_PAYMENT_KEYS,
   EIC_KEYS,
   OTHER_INCOME_KEYS,
   RENTAL_KEYS,
@@ -192,6 +193,12 @@ export const egeaninFacts: TaxFactRow[] = [
   idFact("occupation", "Shipping manager"),
   idFact("phone", "562-555-3461"),
   fact("wages", makeW2FactKey("tarabon-coast"), w2, "W-2 from Tarabon Coast Shipping, Inc."),
+  fact(
+    "estimated_payments",
+    CA_PAYMENT_KEYS.k1EstimatedTax,
+    0,
+    "Verbal: the S corporation's Schedule K-1 (100S) shows no California estimated tax paid for her.",
+  ),
   fact(
     "self_employment",
     makeBusinessFactKey("sarvane-marine-consulting"),

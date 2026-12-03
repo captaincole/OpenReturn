@@ -11,16 +11,19 @@ import {
   BLINDNESS_KEYS,
   CA_CONTRIBUTION_CODES,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_PAYMENT_KEYS,
   CA_RENTERS_CREDIT_KEY,
   CA_RETURN_AMOUNT_KEYS,
   CA_RETURN_ELECTION_KEYS,
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
-  RETURN_HEADER_KEYS,
-  RETURN_PREPARER_KEY,
   caContributionAmount,
   caRefundDepositAccount,
   getDependentFacts,
   isClaimedDependent,
+  K1_CATEGORY,
+  k1FormOfKey,
+  RETURN_HEADER_KEYS,
+  RETURN_PREPARER_KEY,
   type CaRentersCreditFactValue,
   type CaThirdPartyDesigneeFactValue,
   type ForeignAddressFactValue,
@@ -180,6 +183,22 @@ function separateReturnAnswers(inputs: ResolverInputs, found: Form540Answers) {
 }
 
 /*
+ * Line 72: a Schedule K-1 (541) or (100S) can report California estimated tax
+ * paid for the taxpayer (ca-540-inst-2025::sec::line-72-2025-california-estimated-tax-and-other-payments::b01).
+ * Asked when the return holds a K-1 from an estate or trust (Form 1041) or an
+ * S corporation (Form 1120-S); 0 is an answer.
+ */
+function k1PaymentAnswer(inputs: ResolverInputs): Record<string, unknown> {
+  const entityK1 = inputs.facts.some((fact) => {
+    const form = fact.category === K1_CATEGORY ? k1FormOfKey(fact.key) : undefined;
+    return form === "1041" || form === "1120-S";
+  });
+  return entityK1
+    ? { [CA_PAYMENT_KEYS.k1EstimatedTax]: num(inputs, CA_PAYMENT_KEYS.k1EstimatedTax) }
+    : {};
+}
+
+/*
  * Line 91 with the Estimated Use Tax Lookup Table: the table gives an amount
  * above zero, so the worksheet amount may be left out (0) and the zero box's
  * reason is not asked.
@@ -236,6 +255,7 @@ export function resolve540ReturnInfo(inputs: ResolverInputs): Form540FilingInfo 
           ...askedAnswers(inputs, found),
           ...separateReturnAnswers(inputs, found),
           ...asked,
+          ...k1PaymentAnswer(inputs),
         }),
       ],
     },

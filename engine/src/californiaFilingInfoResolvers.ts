@@ -116,6 +116,8 @@ function caPayments(
       num(inputs, CA_PAYMENT_KEYS.estimatedTax),
       num(inputs, CA_PAYMENT_KEYS.priorYearOverpaymentApplied),
       num(inputs, CA_PAYMENT_KEYS.extensionPayment),
+      // Asked of every K-1 holder: a 0 answer leaves the line blank.
+      num(inputs, CA_PAYMENT_KEYS.k1EstimatedTax) || undefined,
     ) as Money | undefined,
   };
 }
