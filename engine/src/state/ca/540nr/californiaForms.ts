@@ -8,9 +8,9 @@
  * point 4). Which forms: each resolver runs again as if the return were a
  * full-year resident's Form 540, and a form that would file there is listed.
  * A form whose credit and recapture the return can need apart says when its
- * credit lines need it (`needed`): FTB 3835's recapture is figured on Form
- * 540NR line 73 (otherTaxes.ts), so only its credit makes lines 58 to 63 a
- * gap; Schedule S takes a nonresident's list of states (otherStateCredit.ts).
+ * credit lines need it (`needed`): the recapture of FTB 3835 and FTB 3554 is
+ * figured on Form 540NR line 73 (otherTaxes.ts), so only a credit makes lines
+ * 58 to 63 a gap; Schedule S takes a nonresident's list of states (otherStateCredit.ts).
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
@@ -29,7 +29,7 @@ import { resolve3540Info } from "../3540/resolveInfo.js";
 import { resolve3541Info } from "../3541/resolveInfo.js";
 import { resolve3547Info } from "../3547/resolveInfo.js";
 import { resolve3548Info } from "../3548/resolveInfo.js";
-import { resolve3554Info } from "../3554/resolveInfo.js";
+import { newEmploymentCreditFactKeys, resolve3554Info } from "../3554/resolveInfo.js";
 import { resolve3592Info } from "../3592/resolveInfo.js";
 import { resolve3800CaInfo } from "../3800-ca/resolveInfo.js";
 import { resolve3801CRInfo } from "../3801-cr/resolveInfo.js";
@@ -87,7 +87,15 @@ export const FORMS_ONLY_WITH_540: ReadonlyArray<FormOnlyWith540> = [
   { formId: "form-3507", name: "FTB 3507", resolve: resolve3507Info },
   { formId: "form-3541", name: "FTB 3541", resolve: resolve3541Info },
   { formId: "form-3547", name: "FTB 3547", resolve: resolve3547Info },
-  { formId: "form-3554", name: "FTB 3554", resolve: resolve3554Info },
+  // Its credit only: its recapture is figured on Form 540NR line 73 (otherTaxes.ts).
+  {
+    formId: "form-3554",
+    name: "FTB 3554",
+    resolve: resolve3554Info,
+    needed: (inputs, resident) =>
+      newEmploymentCreditFactKeys(inputs).length > 0 &&
+      resolve3554Info(resident).mustFile?.["form-3554"]?.value === true,
+  },
   { formId: "form-3531", name: "FTB 3531", resolve: resolve3531Info },
   { formId: "form-3814", name: "FTB 3814", resolve: resolve3814Info },
   { formId: "form-3831", name: "FTB 3831", resolve: resolve3831Info },

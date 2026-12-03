@@ -148,6 +148,10 @@ const asObligations = (value: unknown): DeferredTaxObligation[] | undefined =>
     ? (value as DeferredTaxObligation[])
     : undefined;
 
+/* A stated list of section 453A obligations (California's list too, caOtherTaxes.ts); undefined when not one. */
+export const readDeferredTaxObligations = (value: unknown): DeferredTaxObligation[] | undefined =>
+  asObligations(value);
+
 const asRecapture = (value: unknown): FractionalInterestRecapture | undefined => {
   const item = value as Partial<FractionalInterestRecapture> | undefined;
   return item && isAmount(item.amountRecaptured) && isAmount(item.interest)
