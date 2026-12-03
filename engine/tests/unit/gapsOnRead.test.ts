@@ -1,6 +1,7 @@
 /*
- * A line that reads a gap is a gap (gapsOnRead.ts): the accessor gives the
- * binding undefined for the gap, so without the check sum() would count it as 0.
+ * A line that reads a gap is blank behind it (gapsOnRead.ts): the accessor gives
+ * the binding undefined for the gap, so without the check sum() would count it
+ * as 0. The gap is named once, at its root.
  */
 
 import { describe, expect, it } from "vitest";
@@ -84,17 +85,20 @@ const { forms } = evaluateAllForms([SOURCE, READER, NOT_FILED], ctx, catalog);
 const result = (line: string) =>
   forms.get(READER)?.fields.find((field) => field.fieldId === `${READER}.0.line.${line}`)?.result;
 
+const ROOT = { fieldId: source("1"), reason: GAP };
+
 describe("a line that reads a gap", () => {
-  it("is a gap that names the line it read, not a sum that counts the gap as 0", () => {
-    expect(result("1")).toEqual({
+  it("is blank behind the gap, not a sum that counts the gap as 0", () => {
+    expect(result("1")).toMatchObject({
       ok: false,
-      unsupported: true,
-      reason: `Reads ${source("1")}, which is not computed: ${GAP}`,
+      reason: `Behind a gap: reads ${source("1")}, which is not computed: ${GAP}`,
+      behindGap: ROOT,
     });
+    expect(result("1")).not.toHaveProperty("unsupported");
   });
 
-  it("is a gap, not a blank", () => {
-    expect(result("2")).toMatchObject({ ok: false, unsupported: true });
+  it("is blank behind the gap when it returned a blank", () => {
+    expect(result("2")).toMatchObject({ ok: false, behindGap: ROOT });
   });
 
   it("keeps its value when the gap is assumedNone()", () => {
@@ -109,11 +113,13 @@ describe("a line that reads a gap", () => {
     expect(result("5")).toEqual({ ok: false, unsupported: true, reason: "Own reason." });
   });
 
-  it("names the first gap of a chain", () => {
+  it("passes the root down a chain: a line that reads a blank behind a gap is blank behind it too", () => {
     expect(result("6")).toMatchObject({
-      unsupported: true,
-      reason: `Reads ${READER}.0.line.1, which is not computed because ${source("1")} is not: ${GAP}`,
+      ok: false,
+      reason: `Behind a gap: reads ${READER}.0.line.1, which is blank behind ${source("1")}: ${GAP}`,
+      behindGap: ROOT,
     });
+    expect(result("6")).not.toHaveProperty("unsupported");
   });
 
   it("keeps its value when it read the line with valueOrGap() and handled the gap", () => {

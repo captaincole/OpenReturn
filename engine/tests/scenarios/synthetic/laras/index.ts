@@ -17,7 +17,7 @@ const FORM_IDS = ["form-5713", "schedule-3", "form-1040", "schedule-2", "form-62
 
 /*
  * Line 8, the AMT foreign tax credit, is blank only when line 10 is at least
- * line 7, and line 10 is a gap: line 9 reads it (gapsOnRead.ts). The value
+ * line 7, and line 10 is a gap: line 9 reads it and is blank behind it (gapsOnRead.ts). The value
  * holds when line 8 is blank.
  */
 const KNOWN_MISMATCHES = {

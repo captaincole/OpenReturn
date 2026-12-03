@@ -82,7 +82,11 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const found = field(formId, id) as { unsupported?: boolean; reason?: string } | undefined;
     return found?.unsupported ? found.reason : undefined;
   };
-  return { files, value, reason, pending: pendingInputs(result) };
+  /* The gap a blank line is behind (gapsOnRead.ts). */
+  const behind = (formId: string, id: string) =>
+    (field(formId, id) as { behindGap?: { fieldId: string; reason: string } } | undefined)
+      ?.behindGap;
+  return { files, value, reason, behind, pending: pendingInputs(result) };
 }
 
 describe("no adoption facts: nothing changes", () => {
@@ -210,7 +214,7 @@ describe("gaps", () => {
   });
 
   // Line 31 is Form 1040 line 1f, so AGI and the credit's phase-out read its gap (gapsOnRead.ts).
-  it("code T with two children and no split is a gap in Part III and in the credit that reads AGI", () => {
+  it("code T with two children and no split is a gap in Part III, and the credit that reads AGI is blank behind it", () => {
     const facts = [
       ...plainFacts.filter((fact) => fact.key !== W2_KEY),
       withCodeT,
@@ -220,8 +224,10 @@ describe("gaps", () => {
     ];
     const run = evaluate(facts);
     expect(run.reason("form-8839", "1.line.31_taxable_benefits")).toMatch(/code T is one total/);
-    expect(run.reason("form-8839", "0.line.13_refundable_adoption_credit")).toMatch(
-      /because form-1040.line.1f is not: W-2 box 12 code T is one total/,
+    expect(run.value("form-8839", "0.line.13_refundable_adoption_credit")).toBeUndefined();
+    expect(run.reason("form-8839", "0.line.13_refundable_adoption_credit")).toBeUndefined();
+    expect(run.behind("form-8839", "0.line.13_refundable_adoption_credit")?.fieldId).toBe(
+      "form-1040.line.1f",
     );
   });
 
