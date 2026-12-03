@@ -12,15 +12,13 @@ import {
   makeGeneralBusinessCreditFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makeSection965DeferredFactKey,
   makeSection965OtherLiabilityFactKey,
   type PartnershipK1FactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { line13c, line13z } from "../../../../src/federal/schedule-3/partTwo.js";
-import {
-  CLAIM_OF_RIGHT_DEDUCTION_GAP,
-  DEFERRED_965_GAP,
-} from "../../../../src/federal/schedule-3/resolvePartTwo.js";
+import { CLAIM_OF_RIGHT_DEDUCTION_GAP } from "../../../../src/federal/schedule-3/resolvePartTwo.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { feraneScenario as ferane } from "../../../scenarios/synthetic/ferane/index.js";
@@ -286,18 +284,28 @@ describe("line 13d: the deferred net 965 tax liability", () => {
     expect(run.line("13d")).toBeUndefined();
   });
 
-  it("a 2025 triggering event makes line 13d a gap, files Schedule 3, and reaches line 31", () => {
+  it("a 2025 triggering event with installments: line 13d is the part after year 1 (12,400 − 992)", () => {
+    const tillicum = {
+      ...ferane.facts[0]!,
+      id: "f-tillicum-deferred",
+      category: "foreign",
+      key: makeSection965DeferredFactKey("tillicum-bay"),
+      value: {
+        electionOrTransferYear: 2018,
+        name: "Tillicum Bay Exports Inc",
+        ein: "00-0009653",
+        beginningDeferred: 12400,
+        triggeredThisYear: 12400,
+      },
+    };
     const facts = ferane.facts.map((fact) =>
       fact.key === triggeredKey
         ? { ...fact, value: { ...(fact.value as object), year: 2025, paidByInstallmentYear: {} } }
         : fact,
     );
-    const run = evaluate(facts, ferane.decisions, ferane.taxYear);
+    const run = evaluate([...facts, tillicum], ferane.decisions, ferane.taxYear);
     expect(run.files("schedule-3")).toBe(true);
-    const line13d = run.field("schedule-3", "0.line.13d") as { reason?: string };
-    expect(isGap(line13d)).toBe(true);
-    expect(line13d.reason).toBe(DEFERRED_965_GAP);
-    expect(isGap(run.field("form-1040", "line.31"))).toBe(true);
+    expect(run.line("13d")).toBe(11408);
   });
 });
 

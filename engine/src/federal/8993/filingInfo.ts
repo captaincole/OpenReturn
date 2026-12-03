@@ -12,9 +12,8 @@ export interface Form8993Lines {
 }
 
 /*
- * The Form 8993 of the return. No other form reads it: the engine does not
- * compute the tax of a section 962 election (QUESTIONS.md, "Proposals for a
- * discussion"), so the deduction reaches no line of Form 1040.
+ * The Form 8993 of the return. Form 1040 line 16 reads lines 24 and 29 for
+ * the tax of a section 962 election (federal/section962Tax.ts).
  */
 export interface Form8993FilingInfo extends BaseFilingInfo {
   /* Undefined when the form does not file, or files by decision with no section 250 fact yet. */

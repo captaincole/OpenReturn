@@ -3,7 +3,12 @@ import {
   SECTION_250_DEDUCTION_FACT_KEY,
   type Section250DeductionFactValue,
 } from "../../facts/index.js";
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  resolveMustFile,
+  type MustFileFallback,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
+import { resolve8992Info } from "../8992/resolveInfo.js";
 import { form8993PartIII } from "./deduction.js";
 import type { Form8993FilingInfo, Form8993Lines } from "./filingInfo.js";
 import { form8993PartI, form8993PartII } from "./lines.js";
@@ -70,15 +75,17 @@ export function form8993IndividualLines(stated: Section250DeductionFactValue): F
  * controlled foreign corporations (CFCs) making a section 962 election (962
  * electing individual)) must use Form 8993 to determine the allowable deduction
  * under section 250" (irs-8993-inst-2025::sec::who-must-file::b01). The engine
- * prepares an individual's return and has no fact for a section 962 election,
- * so only the explicit decision files the form, and its filer is a 962
- * electing individual (form8993IndividualLines). A decision to file with no
- * section 250 fact waits for the fact, so Cade asks for it.
+ * prepares an individual's return, so its filer is a 962 electing individual
+ * (form8993IndividualLines). The explicit decision files it; without one, a
+ * return with Form 1118 (the election, federal/section962.ts) and a GILTI
+ * inclusion on Form 8992 files it, because the election's tax takes the
+ * section 250 deduction from line 29 (federal/section962Tax.ts). A filed form
+ * with no section 250 fact waits for the fact, so Cade asks for it.
  */
 export function resolve8993Info(inputs: ResolverInputs): Form8993FilingInfo {
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8993",
-    fallbacks: [{ rule: "fallback: only the explicit decision files Form 8993", value: false }],
+    fallbacks: [giltiWithElection(inputs)],
   });
   const filed = { mustFile: { "form-8993": mustFile } };
   if (mustFile.value !== true) return filed;
@@ -86,4 +93,15 @@ export function resolve8993Info(inputs: ResolverInputs): Form8993FilingInfo {
   if (fact === undefined)
     return { ...filed, missingInputs: { "form-8993": [SECTION_250_DEDUCTION_FACT_KEY] } };
   return { ...filed, form8993: form8993IndividualLines(fact.value) };
+}
+
+/* The fallback: Form 1118 files by its decision and Form 8992 Part II line 5 is above 0. */
+function giltiWithElection(inputs: ResolverInputs): MustFileFallback {
+  const election = inputs.decisionByKey.get("decisions.scope.must_file_1118") === true;
+  const gilti = election ? (resolve8992Info(inputs).form8992Figures?.lines.partII?.line5 ?? 0) : 0;
+  return {
+    rule: `fallback: Form 1118 files (a section 962 election) and Form 8992 Part II line 5 is $${gilti}`,
+    value: gilti > 0,
+    triggeredByDecisionKeys: gilti > 0 ? ["decisions.scope.must_file_1118"] : [],
+  };
 }

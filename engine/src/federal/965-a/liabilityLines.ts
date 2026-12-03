@@ -12,7 +12,6 @@ import {
   PAST_SCHEDULE,
   paymentsWithThisYear,
   remainingUnpaid,
-  REPORTING_YEAR,
   scheduledPayment,
   type InstallmentInputs,
   type InstallmentPayments,
@@ -49,8 +48,6 @@ export interface Form965ALine {
 
 export const LATER_COLUMN_STATED =
   "Last year's payments name the 2025 installment year or a later one; the 2025 payment is the fact's paidThisYear, so the engine cannot tell which payment is this year's.";
-export const TRIGGERED_THIS_YEAR =
-  'A triggering event in 2025 makes a deferred S corporation net 965 tax liability payable: Form 1040 line 16 then adds it (box 3, "965INC") and Schedule 3 line 13d takes the deferred installments (irs-1040-inst-2025::sec::single-1::b02; line-13d::b01), which the engine does not do yet.';
 
 /* Part II columns (b) to (i) as last year's form shows them, whole dollars. */
 function paymentsOf(paid: Section965Payments | undefined): InstallmentPayments {
@@ -144,7 +141,10 @@ export function inclusionLine(
  * Part I line 5 to 8 (lines-1-through-8::b02, b04 to b06). A transfer in
  * skips columns (b) to (i) and shows the amount assumed in (j); a triggered
  * liability skips (b) to (e) and shows the amount in (f). Undefined while a
- * triggered liability's amount or election is missing.
+ * triggered liability's amount or election is missing. A liability triggered
+ * in 2025 is in installment year 1: "the year of the section 965(a) inclusion
+ * or triggering event" (irs-965a-inst-2025::sec::line-1::b01); Form 1040 line
+ * 16 and Schedule 3 line 13d read it (triggered.ts).
  */
 export function otherLine(value: Section965OtherLiabilityValue): Form965ALine | undefined {
   const transfersAndAdjustments = roundDollars(value.transfersAndAdjustments);
@@ -166,7 +166,6 @@ export function otherLine(value: Section965OtherLiabilityValue): Form965ALine | 
   const eligible = roundDollars(value.triggeredLiability);
   if (eligible === undefined || value.installmentElection === undefined) return undefined;
   const partI = { ...common, eligible, ...electionColumns(eligible, value.installmentElection) };
-  if (value.year >= REPORTING_YEAR) return { partI, gap: TRIGGERED_THIS_YEAR };
   const installment = {
     basis: "original" as const,
     election: value.installmentElection,

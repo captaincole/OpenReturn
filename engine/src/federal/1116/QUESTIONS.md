@@ -93,6 +93,12 @@ Each place where the form and its instructions do not settle a rule. The engine 
 - Default: line 16 plus Schedule 2 line 1z, less Form 4972 tax (`returnAmounts.ts regularTaxForCredit`).
 - Dollars: yes, when Schedule 2 has lines 1b–1y and the regular tax is below the foreign tax.
 
+## 15a. Line 20 with a section 962 election
+
+- Text: line 20 is "Form 1040, 1040-SR, or 1040-NR, line 16, and Schedule 2 (Form 1040), Part I, line 1z, less any tax included on line 16 from Form 4972" (`line-20::b01`); for an elector the instructions send the reader to "sections 960 and 962 and Pub. 514" (`foreign-taxes-eligible-for-a-credit::b03`), and Pub. 514 says "Do not include in the amount of your total U.S. tax liability ... the amount of your U.S. tax liability computed with respect to amounts subject to section 962" (`irs-pub-514-2025::sec::limit-on-the-credit::b02`, `::b03`).
+- Done (2026-12-03): line 20 takes out the section 962 part of line 16 (`returnAmounts.ts regularTaxForCredit`, `federal/section962Tax.ts`). The inclusions are not on Schedule 1 lines 8n and 8o, so lines 17 and 18 leave them out too, as Pub. 514 says.
+- Dollars: yes, for an elector with a Form 1116 credit: line 20, and so the limit, is lower by the section 962 tax.
+
 ## 16. The election's conditions
 
 - Text: the Form 1040 instructions list five conditions (interest and dividends only, the 16-day holding period, no Form 4563, a legal tax liability, recognized countries) (`irs-1040-inst-2025::sec::specific-instructions-2::b01`). The Form 1116 instructions list three (passive income, a qualified payee statement, the $300/$600 limit) (`publications-see-pub-514-foreign-tax-credit-for::b01`, `b02`).

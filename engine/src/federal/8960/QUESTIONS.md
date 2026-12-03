@@ -50,7 +50,7 @@ The numbered items below keep their numbers. Each one sits under one of three he
 - Line 3: a code D 1099-R with box 2a blank (item 6).
 - Line 4b: a partner's guaranteed payments (passThrough QUESTIONS.md item 31).
 - Line 5b: a rental sold while line 4b treats it as a nonpassive trade or business; a capital loss carried in (worksheet line 2(h)); a PFIC return with another worksheet item (pficLines.ts).
-- Lines 6 and 13: a section 962 election (the Schedule 1 line 8n or 8o gap).
+- Line 6: a section 962 election with the section 1.1411-10(g) election. With the 962 election alone, lines 8n and 8o are blank, so line 13 takes nothing off for the inclusions.
 
 ## Proposals for a discussion
 
