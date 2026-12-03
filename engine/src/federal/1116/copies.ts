@@ -75,7 +75,7 @@ export interface Form1116Set {
 }
 
 const INTEREST_GAP =
-  "Gross foreign income is more than $5,000, so investment, student loan or car loan interest is apportioned by the asset method (irs-1116-inst-2025::sec::line-4b::b01), and no fact holds the assets' basis.";
+  "Gross foreign income is more than $5,000, so investment, business, passive activity (rental), student loan or car loan interest is apportioned by the asset method (irs-1116-inst-2025::sec::line-4b::b01), and no fact holds the assets' basis.";
 const HIGH_TAX_GAP =
   "Passive foreign tax is more than the top U.S. rate on the income: it is high-taxed income, reclassified out of the passive category (irs-1116-inst-2025::sec::line-13-2::b01), which the engine does not do.";
 /* Line 1b's compensation test (irs-1116-inst-2025::sec::line-1b::b01). */
