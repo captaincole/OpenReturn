@@ -26,6 +26,43 @@ export function educatorExpenseDeduction(
   return sum(allowed(taxpayer), allowed(spouse));
 }
 
+/* Each educator's stated expenses, the spouse's only on a joint return. */
+export interface EducatorExpensesPaid {
+  taxpayer?: number;
+  spouse?: number;
+}
+
+export function educatorExpensesPaid(
+  inputs: ResolverInputs,
+  jointReturn: boolean,
+): EducatorExpensesPaid | undefined {
+  const taxpayer = num(inputs, EDUCATOR_EXPENSE_KEYS.taxpayer);
+  const spouse = jointReturn ? num(inputs, EDUCATOR_EXPENSE_KEYS.spouse) : undefined;
+  if (taxpayer === undefined && spouse === undefined) return undefined;
+  return { taxpayer, spouse };
+}
+
+/*
+ * Line 11 with Form 8815: "You must reduce your qualified expenses by ...
+ * Excludable U.S. series EE and I savings bond interest from Form 8815"
+ * (irs-1040-inst-2025::sec::adjustments-to::b02), as "A deduction shall be
+ * allowed under subsection (a)(2)(D) for expenses only to the extent the amount
+ * of such expenses exceeds the amount excludable under section 135"
+ * (usc-26-2025::sec::s62::d-2). So the deduction is at most the expenses less
+ * the excluded interest, and at most $300 for each educator. On a joint return
+ * the reduction comes off the couple's expenses together (QUESTIONS.md).
+ */
+export function educatorExpensesAfterExclusion(
+  paid: EducatorExpensesPaid,
+  excluded: number,
+): number {
+  const allowed = (amount: number | undefined) =>
+    amount === undefined ? 0 : Math.min(atLeast(0, amount), EDUCATOR_EXPENSE_LIMIT_2025);
+  const capped = sum(allowed(paid.taxpayer), allowed(paid.spouse));
+  const total = sum(atLeast(0, paid.taxpayer ?? 0), atLeast(0, paid.spouse ?? 0));
+  return Math.min(capped, atLeast(0, total - excluded));
+}
+
 /*
  * Line 18: the penalty on early withdrawal of savings, 1099-INT box 2 summed over
  * every account, cents kept (irs-1040-inst-2025::sec::line-18::b01: "The Form

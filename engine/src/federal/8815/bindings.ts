@@ -77,9 +77,12 @@ const OTHER_INCOME = [
   "schedule-1.0.line.9",
 ];
 
-/* Schedule 1 lines 11 through 20, 23 and 25 (step-action::b03); not line 21, student loan interest. */
+/*
+ * Schedule 1 lines 12 through 20, 23 and 25 (step-action::b03); not line 21,
+ * student loan interest. Line 11 is taken before this exclusion
+ * (line9EducatorExpenses): Schedule 1 line 11 subtracts line 14.
+ */
 const ADJUSTMENTS = [
-  "schedule-1.1.line.11",
   "schedule-1.1.line.12",
   "schedule-1.1.line.13",
   "schedule-1.1.line.14",
@@ -111,7 +114,7 @@ function line9Of(form: Form, info: Form8815FilingInfo): Line9Worksheet | Unsuppo
   const worksheet = line9Worksheet(
     sum(form["schedule-b.0.line.2_total_interest"]),
     sum(...OTHER_INCOME.map((id) => form[id])),
-    sum(...ADJUSTMENTS.map((id) => form[id])),
+    sum(exclusion.line9EducatorExpenses, ...ADJUSTMENTS.map((id) => form[id])),
   );
   // "Increase the amount on line 5 of this worksheet by ... Form 4563, line 15" (step-action::b03).
   const line5 = withForm4563Line15(worksheet.line5, info);

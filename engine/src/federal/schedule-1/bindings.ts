@@ -16,6 +16,7 @@ import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { answerBindings } from "./answerBindings.js";
 import { canceledDebtHold, line8c } from "./canceledDebt.js";
+import { line11 } from "./educatorExpenses.js";
 import { line12 } from "./employeeBusinessExpenses.js";
 import { line8p, line8pHold } from "./excessBusinessLoss.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
@@ -212,8 +213,8 @@ export function register(): void {
               form["0.line.9"],
             );
       },
-      // MANUAL EDIT: line 11, at most $300 per eligible educator (adjustments.ts).
-      "1.line.11": (_, info) => roundDollars(info.educatorExpenses),
+      // MANUAL EDIT: line 11, at most $300 per eligible educator, less Form 8815 line 14 (educatorExpenses.ts).
+      "1.line.11": line11,
       // MANUAL EDIT: line 12, Form 2106 line 10's reservist, performing-artist and fee-basis parts (employeeBusinessExpenses.ts).
       "1.line.12": line12,
       /*

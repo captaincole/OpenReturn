@@ -22,6 +22,12 @@ export interface SavingsBondExclusion {
   line9Gap?: string;
   /* A traditional IRA contribution with no gap: line 9 waits for Schedule 1 line 20. */
   readsIraDeduction?: boolean;
+  /*
+   * Schedule 1 line 11 before this exclusion, whole dollars: "do not reduce
+   * your educator expenses, if any, by the amount on Form 8815, line 14"
+   * (irs-8815-form-2025::sec::step-action::b02). Undefined with none stated.
+   */
+  line9EducatorExpenses?: number;
 }
 
 export interface Form8815FilingInfo extends BaseFilingInfo {

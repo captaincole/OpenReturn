@@ -6,6 +6,7 @@ import {
 import type { MustFileResolution } from "../../filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { educatorExpenseDeduction } from "../schedule-1/adjustments.js";
 import type { Form8815FilingInfo, SavingsBondExclusion } from "./filingInfo.js";
 import { line9Gap, readsIraDeduction } from "./line9Gaps.js";
 import {
@@ -61,6 +62,9 @@ export function savingsBondExclusionScope(inputs: ResolverInputs): SavingsBondEx
     marriedFilingSeparately,
     line9Gap: line9Gap(inputs),
     readsIraDeduction: readsIraDeduction(inputs),
+    line9EducatorExpenses: roundDollars(
+      educatorExpenseDeduction(inputs, status === "married_filing_jointly"),
+    ),
   };
   const line4 = expenseLines(exclusion.line2, exclusion.line3, exclusion.worksheet).line4;
   const resolution = resolveMustFile(inputs.decisionByKey, {
