@@ -140,3 +140,18 @@ const ZERO = { takenFromRows: 0, income: 0 };
 export function form8915FExclusions(inputs: ResolverInputs): Map<string, number> {
   return earlyDistributionExclusions(resolve8915FInfo(inputs).form8915FCopies ?? []);
 }
+
+/*
+ * The same, with the gap of a Form 8915-F the engine does not figure: the
+ * exclusions are then not known, so Form 5329 line 1 is not either.
+ */
+export function form8915FExclusionsOrGap(inputs: ResolverInputs): {
+  exclusions: Map<string, number>;
+  gap?: string;
+} {
+  const info = resolve8915FInfo(inputs);
+  return {
+    exclusions: earlyDistributionExclusions(info.form8915FCopies ?? []),
+    gap: info.form8915FGap,
+  };
+}

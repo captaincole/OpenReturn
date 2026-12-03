@@ -7,6 +7,8 @@ import {
   allocatedLimit,
   costOf,
   credit,
+  creditableCost,
+  isQmid,
   itemsOf,
   needsQmid,
   paidByAllOccupants,
@@ -19,12 +21,14 @@ import {
 const door = (cost: number): EnergyImprovementItem => ({ kind: "exterior_door", cost });
 const ac = (cost: number): EnergyImprovementItem => ({ kind: "central_air_conditioner", cost });
 
-/* Lines 17a–17c Yes, 17e No: every answer that lets the credit through. */
+/* Lines 17a–17c Yes, an owned main home, 17e No, 21b Yes: every answer that lets the credit through. */
 const YES = {
   homeEnergyMainHomeInUs: true,
   homeEnergyOriginalUser: true,
+  homeEnergyOwnsMainHome: true,
   homeEnergyLastsFiveYears: true,
   homeEnergyNewConstruction: false,
+  homeEnergyPlacedInServiceByYou: true,
 };
 const BOTH = [door(800), ac(2100)];
 
@@ -61,11 +65,25 @@ describe("section qualification", () => {
       false,
     ],
     [
-      "17b/21b No (original user)",
+      "17b No (original user): Section B still qualifies",
       { ...YES, homeEnergyOriginalUser: false, energyItems: BOTH },
       false,
       false,
+      true,
+    ],
+    [
+      "21b No (placed in service by you): Section A still applies",
+      { ...YES, homeEnergyPlacedInServiceByYou: false, energyItems: BOTH },
+      true,
+      true,
       false,
+    ],
+    [
+      "a main home the taxpayer did not own: no Section A",
+      { ...YES, homeEnergyOwnsMainHome: false, energyItems: BOTH },
+      false,
+      false,
+      true,
     ],
     ["answers not given", { energyItems: BOTH }, false, false, false],
     ["doors only", { ...YES, energyItems: [door(800)] }, true, true, false],
@@ -154,5 +172,34 @@ describe("QMID (part-ii::b01)", () => {
     ["enabling_property", true],
   ] as const)("%s needs a QMID: %s", (kind, needed) => {
     expect(needsQmid(kind)).toBe(needed);
+  });
+});
+
+describe("a valid QMID: four letters or digits (what-s-new::b01)", () => {
+  it.each([
+    ["C1A1", true],
+    ["abcd", true],
+    ["C1A", false],
+    ["C1A12", false],
+    ["C1-1", false],
+    ["", false],
+    [undefined, false],
+  ] as const)("%s is valid: %s", (qmid, valid) => {
+    expect(isQmid(qmid)).toBe(valid);
+  });
+});
+
+describe("the nonbusiness share (who-can-take-the-credits::b02)", () => {
+  it.each([
+    [undefined, 2_000],
+    [100, 2_000],
+    [80, 2_000],
+    [79.5, 1_590],
+    [70, 1_400],
+    [0, 0],
+  ])("%s%% nonbusiness use of $2,000 counts %d", (nonbusinessUsePercent, expected) => {
+    expect(creditableCost({ kind: "insulation", cost: 2_000, nonbusinessUsePercent })).toBe(
+      expected,
+    );
   });
 });

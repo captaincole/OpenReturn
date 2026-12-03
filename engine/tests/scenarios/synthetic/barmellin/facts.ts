@@ -274,6 +274,25 @@ export const barmellinFacts: TaxFactRow[] = [
   invoice("sonoran-comfort-scs-90210", casita),
   fact("home_energy", HOME_ENERGY_KEYS.mainHomeInUs, true, `${verbal}: Reno is her main home.`),
   fact("home_energy", HOME_ENERGY_KEYS.originalUser, true, `${verbal}: all new property.`),
+  fact("home_energy", HOME_ENERGY_KEYS.ownsMainHome, true, `${verbal}: she owns the Reno home.`),
+  fact(
+    "home_energy",
+    HOME_ENERGY_KEYS.residenceInUs,
+    true,
+    `${verbal}: the cabin, the cottage and the casita are U.S. homes she uses.`,
+  ),
+  fact(
+    "home_energy",
+    HOME_ENERGY_KEYS.placedInServiceByYou,
+    true,
+    `${verbal}: she placed all the property in service.`,
+  ),
+  fact(
+    "home_energy",
+    HOME_ENERGY_KEYS.auditQualifies,
+    true,
+    `${verbal}: the audit of the Reno home has a written report by a certified auditor.`,
+  ),
   fact("home_energy", HOME_ENERGY_KEYS.lastsFiveYears, true, `${verbal}: expected to last.`),
   fact("home_energy", HOME_ENERGY_KEYS.newConstruction, false, `${verbal}: an existing home.`),
   fact(
