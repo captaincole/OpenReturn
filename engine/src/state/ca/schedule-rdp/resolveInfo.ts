@@ -18,15 +18,12 @@ import {
   readRdpCommunityIncomeSplit,
   readRdpPartnerCalifornia,
   readRdpPartnerReturn,
-  readTraditionalIraFact,
   SPOUSE_KEYS,
   studentLoanInterestForms,
-  type RdpAdjustmentLine,
   type RdpPartnerCaliforniaValue,
   type RdpPartnerReturnValue,
 } from "../../../facts/index.js";
 import { resolve8958Info } from "../../../federal/8958/resolveInfo.js";
-import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
 import type { MustFileResolution } from "../../../filingInfo.js";
 import { sum } from "../../../money.js";
 import {
@@ -34,13 +31,13 @@ import {
   filingStatusOf,
   missingInputs,
   num,
-  sumW2Box,
   text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import type { FilingStatus } from "../../../values.js";
 import type { ScheduleRdpFilingInfo, ScheduleRdpScope } from "./filingInfo.js";
 import { partnerAnswersMissing, type PartnerAsks, type RdpMode } from "./lines.js";
+import { requiredAdjustments } from "./required.js";
 
 export const MUST_FILE_SCHEDULE_RDP_KEY = "decisions.scope.must_file_schedule_rdp";
 
@@ -102,51 +99,6 @@ export function scheduleRdpMustFile(inputs: ResolverInputs): MustFileResolution 
 /* Joint when the California return is married/RDP filing jointly; separate otherwise. */
 const modeOf = (inputs: ResolverInputs): RdpMode =>
   californiaFilingStatusOf(inputs) === "married_filing_jointly" ? "joint" : "separate";
-
-/* The user's traditional IRA contributions: this filing's own line 20 may hold a deduction. */
-const ownIraContributions = (inputs: ResolverInputs): boolean =>
-  sum(readTraditionalIraFact(inputs.factByKey, "taxpayer")?.contributions) > 0;
-
-/*
- * The stated adjustments this filing must answer (0 is an answer), where a
- * federal limit must be figured again and the engine does not figure it:
- * - line 1h, when either partner has W-2 wages: "California allows an
- *   exclusion from gross income for employer-provided accident or health
- *   insurance ... for RDPs" (ftb-pub-737-2025::sec::line-1h::b02), and the
- *   partner's coverage is imputed income in W-2 box 1;
- * - line 20, when this filing contributed to a traditional IRA, and on every
- *   joint return: "If you made contributions to a traditional IRA for 2025,
- *   you may be able to take an IRA deduction" (::line-20::b01), and a partner
- *   who contributed but deducted nothing on a single return prints no line 20;
- * - line 5, when either partner has Schedule E amounts: the rental loss
- *   allowance of a recalculated Form 8582 (::line-5::b01);
- * - line 1e, when this filing has dependent care benefits: the joint
- *   exclusion is $5,000 (::line-1e::b01);
- * - on a separate return, lines 6b and 21 too, which the engine figures only
- *   for a joint one.
- * A former RDP filing single keeps the federal status, so its federal limits
- * stand and nothing is asked.
- */
-export function requiredAdjustments(
-  inputs: ResolverInputs,
-  mode: RdpMode,
-  partner: RdpPartnerReturnValue | undefined,
-): RdpAdjustmentLine[] {
-  if (californiaFilingStatusOf(inputs) === filingStatusOf(inputs)) return [];
-  const lines = partner?.lines ?? {};
-  const rental =
-    resolveScheduleEInfo(inputs).mustFile?.["schedule-e"]?.value === true || sum(lines.b5) !== 0;
-  const wages = sumW2Box(inputs, "box1") > 0 || sum(lines["1a"]) > 0;
-  const required: Array<[RdpAdjustmentLine, boolean]> = [
-    ["1e", sumW2Box(inputs, "box10") > 0],
-    ["1h", wages],
-    ["b5", rental],
-    ["c20", ownIraContributions(inputs) || mode === "joint"],
-    ["6b", mode === "separate" && inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key))],
-    ["c21", mode === "separate" && studentLoanInterestForms(inputs.facts).length > 0],
-  ];
-  return required.filter(([, needed]) => needed).map(([line]) => line);
-}
 
 /* The partner's identity (the spouse facts) on a California married/RDP return. */
 const partnerIdentity = (inputs: ResolverInputs): Record<string, unknown> =>

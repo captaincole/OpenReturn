@@ -10,6 +10,8 @@ import {
   FEDERAL_RETURN_KEYS,
   makeCommunityPropertyItemFactKey,
   isDividendFactKey,
+  makeBusinessFactKey,
+  makeTimberStandFactKey,
   makeLiquidationDistributionFactKey,
   makeSocialSecurityFactKey,
   RDP_COMMUNITY_INCOME_SPLIT_KEY,
@@ -143,5 +145,73 @@ describe("schedule-rdp-F7: the partner's exclusions for the couple's line 6b", (
     const run = evaluate(replaced(base.facts, { ...partner, value: rest }));
     expect(run.pending).toContain(RDP_PARTNER_RETURN_KEY);
     expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+});
+
+/* A separate return whose federal return already reports half of the community income. */
+const separateSplit = [...separate, fact(RDP_COMMUNITY_INCOME_SPLIT_KEY, true)];
+
+const stand = (heldFor: "investment" | "trade_or_business", expenditures: number) =>
+  fact(makeTimberStandFactKey(`stand-${heldFor}`), {
+    standId: `QTP-${heldFor}`,
+    heldFor,
+    activities: [{ kind: "planting", acres: 20, expenditures, reforestation: true }],
+    elects194bDeduction: true,
+    elects194aAmortization: true,
+  });
+
+describe("schedule-rdp-F9: line 3 with a section 179 deduction", () => {
+  // ftb-pub-737-2025::sec::line-3::b01: "your deduction is limited to 50% of the total allowable".
+  it("asks for line 3's adjustment when a Schedule C business elects section 179", () => {
+    const business = fact(
+      makeBusinessFactKey("annoura-consulting"),
+      {
+        owner: "taxpayer",
+        activity: "Water rights consulting",
+        grossReceipts: 50000,
+        depreciation: {
+          assets: [
+            {
+              description: "Survey equipment",
+              placedInService: "2025-03-03",
+              cost: 9000,
+              recoveryClass: "5_year",
+              method: "200DB",
+              convention: "HY",
+              section179Elected: 9000,
+            },
+          ],
+        },
+      },
+      "self_employment",
+    );
+    const run = evaluate([...separateSplit, business]);
+    expect(run.pending).toContain(rdpAdjustmentKey("b3"));
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+});
+
+describe("schedule-rdp-F11 and F22: the $5,000 reforestation limit on a separate return", () => {
+  it("asks for line 3 with $10,000 of a business's reforestation on one property", () => {
+    const run = evaluate([...separateSplit, stand("trade_or_business", 10000)]);
+    expect(run.pending).toContain(rdpAdjustmentKey("b3"));
+  });
+  it("asks for line 24d with $10,000 of an investment property's reforestation", () => {
+    const run = evaluate([...separateSplit, stand("investment", 10000)]);
+    expect(run.pending).toContain(rdpAdjustmentKey("c24d"));
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+    const answered = evaluate([
+      ...separateSplit,
+      stand("investment", 10000),
+      // The $5,000 over the limit amortizes over 84 months: 1/14 of it in the first year.
+      fact(rdpAdjustmentKey("c24d"), -4643),
+    ]);
+    expect(
+      answered.value("schedule-rdp", "1.part1_section_c.24d_reforestation_amortization_col_c"),
+    ).toBe(-4643);
+  });
+  it("asks nothing for $5,000 or less on a property", () => {
+    const run = evaluate([...separateSplit, stand("investment", 5000)]);
+    expect(run.pending).not.toContain(rdpAdjustmentKey("c24d"));
   });
 });
