@@ -6,13 +6,14 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   caCaliforniaAmountKey,
   OTHER_INCOME_KEYS,
   type W2FactValue,
 } from "../../../../../src/facts/index.js";
 import { columnDOf } from "../../../../../src/state/ca/schedule-ca-540nr/columns.js";
 import * as partIV from "../../../../../src/state/ca/schedule-ca-540nr/partIV.js";
-import { malenarin, nr, run, stated, withFacts } from "./helpers.js";
+import { malenarin, nr, run, stated, withDecisions, withFacts } from "./helpers.js";
 
 const W2 = malenarin.facts.find((fact) => fact.category === "wages")!;
 const withW2 = (change: Partial<W2FactValue>) =>
@@ -108,5 +109,29 @@ describe("schedule-ca-540nr-F15: Part IV with total AGI of $0", () => {
       "4.part4.2_deductions_from_line_30": 5706,
     } as never;
     expect((partIV.line4ProratedDeductions as Line)(withDeduction, {} as never)).toBe(5706);
+  });
+});
+
+describe("schedule-ca-540nr-F14: line 30 on a separate return", () => {
+  const separate = withDecisions(malenarin.decisions, {
+    "decisions.scope.filing_status": "married_filing_separately",
+  });
+  const SPOUSE_ITEMIZES = CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes;
+  const LINE_30 = nr("4.part3.30_itemized_or_standard_deduction");
+
+  it("Form 540NR asks whether the spouse itemizes", () => {
+    expect(run(malenarin.facts, separate).pending()).toContain(SPOUSE_ITEMIZES);
+  });
+
+  it("the spouse itemizes: line 30 is line 29 ($0 with no itemized deductions), not $5,706", () => {
+    const { value, pending } = run([...malenarin.facts, stated(SPOUSE_ITEMIZES, true)], separate);
+    expect(pending()).not.toContain(SPOUSE_ITEMIZES);
+    expect(value(LINE_30)).toBe(0);
+    expect(value("form-540nr.1.line.18_deductions")).toBe(0);
+  });
+
+  it("the spouse does not itemize: the $5,706 standard deduction", () => {
+    const { value } = run([...malenarin.facts, stated(SPOUSE_ITEMIZES, false)], separate);
+    expect(value(LINE_30)).toBe(5706);
   });
 });

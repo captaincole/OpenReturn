@@ -1,5 +1,6 @@
 import {
   CA_RESIDENCY_FACT_KEYS,
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   caCaliforniaAmountKey,
   caScheduleCaAdditionKey,
   isDividendFactKey,
@@ -25,6 +26,7 @@ import { resolveScheduleFInfo } from "../../../federal/schedule-f/resolveInfo.js
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { resolveScheduleCaInfo, resolveScheduleDInfo } from "../../../filingInfoResolvers.js";
 import {
+  californiaFilingStatusOf,
   factsInCategory,
   filingStatusOf,
   missingInputs,
@@ -154,6 +156,20 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
   return asked.filter(([, isAsked]) => isAsked).map(([line]) => line);
 }
 
+/*
+ * Part III line 30: "If your filing status is married/RDP filing separately
+ * and your spouse itemizes, enter the amount from line 29 (even if the
+ * standard deduction is larger)"
+ * (ca-540nr-sched-ca-inst-2025::sec::line-30-amount-from-line-29-or-standard-deduction::b01;
+ * schedule-ca/standardDeduction.ts), so a separate return asks it.
+ */
+function separateReturnAnswer(inputs: ResolverInputs): Record<string, unknown> {
+  if (californiaFilingStatusOf(inputs) !== "married_filing_separately") return {};
+  const key = CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes;
+  const answer = inputs.factByKey.get(key);
+  return { [key]: typeof answer === "boolean" ? answer : undefined };
+}
+
 /* The answers the schedule reads: each person's Part I answers, the column E amounts asked, and Schedule CA (540)'s. */
 function requiredAnswers(
   inputs: ResolverInputs,
@@ -173,7 +189,10 @@ function requiredAnswers(
   const asResident = resolveScheduleCaInfo(asFullYearResident(inputs)).missingInputs?.[
     "schedule-ca"
   ];
-  return [...missingInputs({ ...residency, ...columnE }), ...(asResident ?? [])];
+  return [
+    ...missingInputs({ ...residency, ...columnE, ...separateReturnAnswer(inputs) }),
+    ...(asResident ?? []),
+  ];
 }
 
 /*
