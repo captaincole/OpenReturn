@@ -22,6 +22,8 @@ export const INVESTMENT_INTEREST_KEYS = {
    * than interest (depreciation, depletion, investment expenses from a K-1 that
    * the return deducts). Not advisory, custodial or management fees: those are
    * miscellaneous itemized deductions, not allowed for 2025 (Form 4952, Line 5).
+   * Not a portfolio royalty's Schedule E expenses: Form 4952 and FTB 3526 add
+   * those to line 5 themselves (federal/4952/otherIncome.ts).
    */
   investmentExpenses: "investment_interest.investment_expenses",
   /* FTB 3526 line 2: last year's FTB 3526 line 7, California's own carryover (it differs from the federal one). */

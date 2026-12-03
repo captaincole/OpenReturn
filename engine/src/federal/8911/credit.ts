@@ -11,6 +11,9 @@ import type { Form1116FilingInfo } from "../1116/filingInfo.js";
 import { isGap } from "../1116/lines.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
 import type { Form2441FilingInfo } from "../2441/filingInfo.js";
+import { line5aFrom5695 } from "../5695/receivers.js";
+import type { AmtInfo } from "../6251/adjustments.js";
+import { amtForeignTaxCreditOf } from "../6251/amtForeignTaxCredit.js";
 import { mortgageCreditGap, type CreditLimitInfo } from "../8396/creditGap.js";
 import { electricVehicleCreditGap, type Form8834CreditInfo } from "../8834/credit.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
@@ -85,20 +88,14 @@ export function partILine(
 }
 
 /*
- * Line 6b adds Schedule 3 lines the engine does not compute while their form
- * files: then the total would leave a credit out. Line 5a is Form 5695 Part I,
- * which the engine does not model; a Form 5695 on the return may claim it.
+ * Why a credit line 6b adds is an engine gap; undefined when each is a number or
+ * blank. Line 5a is Form 5695 line 15, a gap when its tax limit is one.
  */
-const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-5695", "Schedule 3 line 5a (Form 5695 Part I, the residential clean energy credit)"],
-];
-
-/* Why a credit line 6b adds is an engine gap; undefined when each is a number or blank. */
 function otherCreditsGap(form: Accessor, info: Form8911CreditInfo): string | undefined {
-  const uncomputed = UNCOMPUTED_CREDITS.find(([formId]) => files(info, formId));
-  if (uncomputed) return `Line 6b adds ${uncomputed[1]}, which the engine does not compute.`;
   const adoption = line6cFrom8839(form, info)?.value;
+  const cleanEnergy = line5aFrom5695(form, info);
   const gaps = [
+    typeof cleanEnergy === "object" ? cleanEnergy.reason : undefined,
     dependentCareCreditGap(form, info),
     nonrefundableCreditGap(form, info)?.reason,
     creditGap(form, info)?.reason,
@@ -163,9 +160,6 @@ function netRegularTaxOf(form: Accessor, info: Form8911CreditInfo): NetRegularTa
 const NO_FORM_6251 =
   "Line 8 is Form 6251 line 9, and Form 6251 does not file (decisions.scope.must_file_6251 is false).";
 const FORM_6251_LINE_7 = "form-6251.0.line.7_tax_on_line_6";
-const AMT_COPY_GAP =
-  "Form 1116 files: line 8 is Form 6251 line 7 less the AMT foreign tax credit, which is figured on a second set of Forms 1116 with AMT amounts (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01), and the engine does not figure that set.";
-
 /*
  * Line 8: the tentative minimum tax, Form 6251 line 7 less the AMT foreign tax
  * credit, never below 0.
@@ -192,7 +186,11 @@ function line8Of(form: Accessor, info: Form8911CreditInfo): Value {
   const credit = foreignTaxCredit(form, info);
   if (isGap(credit)) return credit;
   if (claimsByElection(info)) return credit === undefined ? undefined : atLeast(0, line7 - credit);
-  return files(info, "form-1116") ? unsupported(AMT_COPY_GAP) : line7;
+  if (!files(info, "form-1116")) return line7;
+  // Form 6251 figures the AMT Forms 1116 (6251/amtForeignTaxCredit.ts); line 8 of 6251 may be blank.
+  const amtCredit = amtForeignTaxCreditOf(form, info as unknown as AmtInfo);
+  if (amtCredit === undefined || isGap(amtCredit)) return amtCredit;
+  return atLeast(0, line7 - amtCredit);
 }
 
 export interface PartIILines extends NetRegularTax {

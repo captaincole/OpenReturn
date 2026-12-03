@@ -3,6 +3,7 @@
  * fields by full id, so Schedule 3 can call them with its own accessor.
  */
 
+import { sumWhenAllKnown } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { claimsByElection, foreignTaxCredit, foreignTaxCreditGap } from "../1116/credit.js";
@@ -11,7 +12,11 @@ import { isGap } from "../1116/lines.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
 import type { Form2441FilingInfo } from "../2441/filingInfo.js";
 import { generalBusinessCreditGap } from "../3800/receivers.js";
+import { form1040Line16Of, schedule2Line1zOf, type RegularTaxInfo } from "../3800/regularTax.js";
 import type { Form3800Info } from "../3800/tax.js";
+import { line5aFrom5695 } from "../5695/receivers.js";
+import type { AmtInfo } from "../6251/adjustments.js";
+import { amtForeignTaxCreditOf } from "../6251/amtForeignTaxCredit.js";
 import { mortgageCreditGap, type CreditLimitInfo } from "../8396/creditGap.js";
 import { electricVehicleCreditGap } from "../8834/credit.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
@@ -33,6 +38,7 @@ type Value = number | Unsupported | undefined;
 /* Every slot the credit lines read: this form's, and the gaps of the credits line 22 subtracts. */
 export type Form8801CreditInfo = Form8801FilingInfo &
   Form3800Info &
+  RegularTaxInfo &
   CreditLimitInfo &
   Form8880FilingInfo &
   Form8863FilingInfo &
@@ -66,15 +72,39 @@ const SCHEDULE_3_CREDITS = [
 ] as const;
 
 /*
- * Schedule 3 lines the engine has no rules for: while the form that feeds one
- * files, line 22 would leave it out. Line 5a is Form 5695 Part I, which the
- * engine does not model (irs-1040-inst-2025::sec::line-5a-residential-clean-energy::b01);
- * a Form 5695 on the return may claim it. Line 6z is left blank for 2025
- * (irs-1040-inst-2025::sec::line-6z::b01).
+ * Each credit line 22 subtracts, with the form that sends it. While that form
+ * files with an answer missing and the line is blank, the credit waits: line
+ * 22 waits too, never taking the credit as 0.
  */
-const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-5695", "Schedule 3 line 5a (Form 5695 Part I, the residential clean energy credit)"],
+const CREDIT_SOURCES: ReadonlyArray<[fieldId: string, formId: string]> = [
+  ["form-1040.line.19", "schedule-8812"],
+  ["schedule-3.0.line.1", "form-1116"],
+  ["schedule-3.0.line.2", "form-2441"],
+  ["schedule-3.0.line.3", "form-8863"],
+  ["schedule-3.0.line.4", "form-8880"],
+  ["schedule-3.0.line.5a", "form-5695"],
+  ["schedule-3.0.line.5b", "form-5695"],
+  ["schedule-3.0.line.6a", "form-3800"],
+  ["schedule-3.0.line.6c", "form-8839"],
+  ["schedule-3.0.line.6d", "schedule-r"],
+  ["schedule-3.0.line.6f", "form-8936"],
+  ["schedule-3.0.line.6g", "form-8396"],
+  ["schedule-3.0.line.6h", "form-8859"],
+  ["schedule-3.0.line.6i", "form-8834"],
+  ["schedule-3.0.line.6j", "form-8911"],
+  ["schedule-3.0.line.6l", "form-8978"],
+  ["schedule-3.0.line.6m", "form-8936"],
 ];
+
+function creditsWait(form: Accessor, info: Form8801CreditInfo): boolean {
+  if (info.foreignTax?.taxesWaiting === true) return true;
+  return CREDIT_SOURCES.some(
+    ([fieldId, formId]) =>
+      numberOrBlank(form[fieldId]) === undefined &&
+      info.mustFile?.[formId]?.value === true &&
+      (info.missingInputs?.[formId]?.length ?? 0) > 0,
+  );
+}
 
 /*
  * Why a credit line 22 subtracts is an engine gap; undefined when each is a
@@ -83,11 +113,10 @@ const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
  * adoption credit below (irs-8801-inst-2025::sec::line-22::b01).
  */
 function otherCreditsGap(form: Accessor, info: Form8801CreditInfo): string | undefined {
-  const files = (formId: string) => info.mustFile?.[formId]?.value === true;
-  const uncomputed = UNCOMPUTED_CREDITS.find(([formId]) => files(formId));
-  if (uncomputed) return `Line 22 subtracts ${uncomputed[1]}, which the engine does not compute.`;
   const adoption = line6cFrom8839(form, info)?.value;
+  const cleanEnergy = line5aFrom5695(form, info);
   const gaps = [
+    typeof cleanEnergy === "object" ? cleanEnergy.reason : undefined,
     foreignTaxCreditGap(form, info),
     dependentCareCreditGap(form, info),
     nonrefundableCreditGap(form, info)?.reason,
@@ -110,14 +139,17 @@ function otherCreditsGap(form: Accessor, info: Form8801CreditInfo): string | und
 /*
  * Line 22 (irs-8801-inst-2025::sec::line-22::b01): Form 1040 line 16 plus
  * Schedule 2 line 1z, less Form 1040 line 19 and the Schedule 3 credits above.
- * "If the result is zero or less, enter -0-."
+ * "If the result is zero or less, enter -0-." Lines 16 and 1z come through
+ * Form 3800's readers (3800/regularTax.ts), which tell a gap from a wait (a
+ * Form 4255 or Form 8962 gap in line 1z is a gap here); a credit that waits
+ * leaves line 22 blank (creditsWait).
  */
 export function line22Of(form: Accessor, info: Form8801CreditInfo): Value {
   const gap = otherCreditsGap(form, info);
   if (gap !== undefined) return unsupported(gap);
-  const line16 = numberOrBlank(form["form-1040.line.16"]);
-  if (line16 === undefined) return undefined;
-  const tax = line16 + sum(form["schedule-2.0.line.1z_total_lines_1a_through_1y"]);
+  const tax = sumWhenAllKnown(form1040Line16Of(form, info), schedule2Line1zOf(form, info));
+  if (typeof tax !== "number") return tax;
+  if (creditsWait(form, info)) return undefined;
   const credits = sum(form["form-1040.line.19"], ...SCHEDULE_3_CREDITS.map((id) => form[id]));
   return atLeast(0, tax - credits);
 }
@@ -127,21 +159,20 @@ const NO_FORM_6251 =
 
 const FORM_6251_LINE_7 = "form-6251.0.line.7_tax_on_line_6";
 
-const AMT_COPY_GAP =
-  "Form 1116 files: line 23 is Form 6251 line 7 less the AMT foreign tax credit, which is figured on a second set of Forms 1116 with AMT amounts (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01), and the engine does not figure that set.";
-
 /*
  * The AMT foreign tax credit that Form 6251 line 8 would hold, also when that
  * form leaves line 8 blank: with the election, the Schedule 3 line 1 amount
  * (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b02);
- * with Form 1116, a gap; 0 with no foreign tax credit. Undefined while the
- * credit waits.
+ * with Form 1116, line 35 of the AMT Forms 1116 that Form 6251 figures
+ * (6251/amtForeignTaxCredit.ts); 0 with no foreign tax credit. Undefined while
+ * the credit waits.
  */
 function amtForeignTaxCredit(form: Accessor, info: Form8801CreditInfo): Value {
   const credit = foreignTaxCredit(form, info);
   if (isGap(credit)) return credit;
   if (claimsByElection(info) || info.foreignTax?.taxesWaiting === true) return credit;
-  return info.mustFile?.["form-1116"]?.value === true ? unsupported(AMT_COPY_GAP) : 0;
+  if (info.mustFile?.["form-1116"]?.value !== true) return 0;
+  return amtForeignTaxCreditOf(form, info as unknown as AmtInfo);
 }
 
 /*
