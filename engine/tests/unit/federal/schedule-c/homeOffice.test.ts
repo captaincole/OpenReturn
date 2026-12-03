@@ -85,3 +85,40 @@ describe("line 30, one owner's offices by both methods (schedule-c-F20)", () => 
     expect(homeOfficeExpenses(simplified, spouses)).toBe(1000);
   });
 });
+
+describe("line 30 and Form 4797 sales of the business (schedule-c-F19)", () => {
+  // A $1,500 simplified office; line 29 of $1,500.
+  const consulting = business({
+    activity: "consulting",
+    grossReceipts: 1500,
+    homeOffice: office(),
+  });
+  const withSale = (lossBound: number, homeGainPossible = false): BusinessFactValue => ({
+    ...consulting,
+    form4797Sales: { lossBound, homeGainPossible },
+  });
+
+  it("is a gap when an equipment loss of up to $1,000 could lower the limit", () => {
+    const sold = withSale(1000);
+    expect(homeOfficeGap(sold, [sold])).toBe("form4797Limit");
+    expect(homeOfficeExpenses(sold, [sold])).toBeUndefined();
+    expect(netProfit(sold, [sold])).toBeUndefined();
+  });
+
+  it("is no gap when line 29 covers the office even after the largest loss", () => {
+    const sold = { ...withSale(1000), grossReceipts: 3000 };
+    expect(homeOfficeGap(sold, [sold])).toBeUndefined();
+    expect(homeOfficeExpenses(sold, [sold])).toBe(1500);
+  });
+
+  it("is a gap when a sale of the home could raise a limit that binds at line 29", () => {
+    const sold = { ...withSale(0, true), grossReceipts: 500 };
+    expect(homeOfficeGap(sold, [sold])).toBe("form4797Limit");
+  });
+
+  it("is no gap for an equipment sale with no loss when the limit binds", () => {
+    const sold = { ...withSale(0), grossReceipts: 500 };
+    expect(homeOfficeGap(sold, [sold])).toBeUndefined();
+    expect(homeOfficeExpenses(sold, [sold])).toBe(500);
+  });
+});

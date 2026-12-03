@@ -36,6 +36,7 @@ import {
 } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
+import { withForm4797Sales } from "../../federal/schedule-c/homeOfficeSales.js";
 import { withOtherIncomeGap } from "../../federal/schedule-c/otherIncomeGap.js";
 import { atLeast, sum } from "../../money.js";
 import {
@@ -501,8 +502,11 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
     withRecapture(marked(result.businesses, shared, section179ScopeOf(facts, joint)), facts, joint),
     facts,
   );
-  // A line 6 amount the engine cannot add holds line 7 and the lines after it (federal/schedule-c/otherIncomeGap.ts).
-  const withIncomeGaps = withOtherIncomeGap(recaptured, facts, joint);
+  // A line 6 amount the engine cannot add holds line 7 and after; Form 4797 sales bound line 30 (federal/schedule-c).
+  const withIncomeGaps = withForm4797Sales(
+    withOtherIncomeGap(recaptured, facts, joint),
+    facts,
+  );
   // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
   const businesses = withAssetAcquisitions(withIncomeGaps, facts);
   const credited = withCredits(businesses, facts, joint).businesses;

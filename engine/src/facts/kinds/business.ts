@@ -190,6 +190,13 @@ export interface BusinessFactValue {
    * and every line after it carry this reason.
    */
   otherIncomeGap?: string;
+  /*
+   * Never stated: when a Form 4797 sale names this business, the most its
+   * sales can lose, and whether one is real property that can be the home
+   * (federal/schedule-c/homeOfficeSales.ts sets it in businessesOnReturn). The
+   * home office's gross income limit reads it.
+   */
+  form4797Sales?: { lossBound: number; homeGainPossible: boolean };
 }
 
 /* answer: the Form 8990 answers (business_interest.limit) are what is missing. */
