@@ -108,6 +108,12 @@ export const carterFacts: TaxFactRow[] = [
     "IRS draft 1040 header (docs/irs-ats-2025-scenario-8.pdf, page 2).",
   ),
   fact(
+    "identity",
+    SPOUSE_KEYS.dob,
+    "01/01/1955",
+    "Goes past the IRS package, which gives no spouse date of birth (RELOCATION.md): Form 540 prints it on a separate return. On this separate return it changes only that header box.",
+  ),
+  fact(
     "filing_status",
     SPOUSE_KEYS.livedApartAllYear,
     true,
