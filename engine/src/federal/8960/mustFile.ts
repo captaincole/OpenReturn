@@ -16,6 +16,7 @@ import {
   isRetirementDistributionFactKey,
   isSocialSecurityFactKey,
   readBusinessPropertySaleFacts,
+  statutoryEmployeeW2Rows,
   straddleGainUpperBound,
   type RetirementDistributionFactValue,
   type SocialSecurityFactValue,
@@ -123,8 +124,11 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
   const section1256Gain = sum(
     ...getSection1256Facts(inputs.facts).map((fact) => line1Row(fact).amount),
   );
+  // A statutory employee's W-2 box 1 is its Schedule C's line 1, counted with the businesses below.
+  const statutoryWages = statutoryEmployeeW2Rows(inputs.facts).map(({ value }) => value.box1);
   return sum(
     sumW2Box(inputs, "box1"),
+    -sum(...statutoryWages),
     // Unreported, allocated and noncash tips reach line 1z through 1040 line 1c.
     resolve4137Info(inputs).tipIncomeNotOnLine1a,
     sumInvestmentBox(inputs, "box1", isInterestFactKey),
