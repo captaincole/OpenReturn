@@ -13,15 +13,7 @@ import { ulinDecisions } from "./decisions.js";
 import { ulinExpected } from "./expected.js";
 import { ULIN_TAX_YEAR, ULIN_USER_ID, ulinFacts } from "./facts.js";
 
-const FORM_IDS = [
-  "form-6251",
-  "schedule-1",
-  "schedule-2",
-  "schedule-a",
-  "schedule-b",
-  "form-8960",
-  "form-1040",
-];
+const FORM_IDS = ["form-6251", "schedule-1", "schedule-2", "schedule-a", "schedule-b", "form-1040"];
 
 export const ulinScenario: Scenario = {
   name: "ulin",

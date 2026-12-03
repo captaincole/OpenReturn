@@ -55,9 +55,11 @@ import {
   isLiquidationDistributionFactKey,
   isMarketplaceCoverageFactKey,
   isMiscIncomeFact,
+  isNondividendDistributionFactKey,
   isNonemployeeCompensationFactKey,
   isPaymentTransactionsFactKey,
   isPlanDistributionAnswerKey,
+  isRealEstateSaleFactKey,
   isRentalFactKey,
   isReportedBasisFact,
   isRetirementDistributionFact,
@@ -113,6 +115,10 @@ const DOCUMENT_FACTS = [
   (fact: TaxFactRow) => isTaxNotCreditableKey(fact.key),
   // The shareholder's answer for Form 1099-DIV boxes 9 and 10 (schedule-d/saleDocuments.ts).
   (fact: TaxFactRow) => isLiquidationDistributionFactKey(fact.key),
+  // The shareholder's answer for a Form 1099-DIV box 3 nondividend distribution (the same blocks).
+  (fact: TaxFactRow) => isNondividendDistributionFactKey(fact.key),
+  // A sale of real estate held as a capital asset, with its Form 1099-S (schedule-d/realEstateSales.ts).
+  (fact: TaxFactRow) => isRealEstateSaleFactKey(fact.key),
   // A K-1 is read whole; an item with no route shows on Schedule E line 41 as not supported.
   (fact: TaxFactRow) => isK1FactKey(fact.key),
   (fact: TaxFactRow) => isK1HoldingFactKey(fact.key),

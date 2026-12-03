@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeForm1099SFactKey,
   makeLiquidationDistributionFactKey,
+  realEstateSaleKeyForForm,
   type Form1099SFactValue,
   type LiquidationDistributionFactValue,
 } from "../../../../src/facts/index.js";
@@ -135,15 +136,15 @@ describe("schedule-d-F6: a Form 1099-S that no sale reports", () => {
     value: form,
   };
 
-  it("files Schedule D with lines 7, 15 and 16 a gap, not a return without the sale", () => {
+  /* Law audit 8949-F10: the sale is a fact the engine asks for (realEstateSale.ts). */
+  it("files Schedule D, asks for the sale, and lines 15 and 16 wait for it", () => {
     const run = evaluate([withBoxes({}), form1099S]);
     expect(run.files("schedule-d")).toBe(true);
-    expect(run.field("schedule-d", "1.line.16_combined_gain_loss")).toMatchObject({
-      unsupported: true,
-    });
-    expect(run.field("schedule-d", "0.line.15_net_long_term_gain_loss")).toMatchObject({
-      unsupported: true,
-    });
+    expect(pendingInputs(run.result).pendingFacts).toContain(
+      realEstateSaleKeyForForm(form1099S.key),
+    );
+    expect(run.line("1.line.16_combined_gain_loss")).toBeUndefined();
+    expect(run.line("0.line.15_net_long_term_gain_loss")).toBeUndefined();
   });
 
   it("is no gap when another sale names the form", () => {

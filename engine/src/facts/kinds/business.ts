@@ -119,6 +119,16 @@ export interface BusinessFactValue {
    */
   notaryPublic?: boolean;
   /*
+   * True when the business is trading in financial instruments or commodities
+   * (section 475(e)(2)) as a trader for the taxpayer's own account. Its income
+   * is net investment income even when the taxpayer materially participates
+   * (usc-26-2025::sec::s1411::c-2: "a trade or business of trading in
+   * financial instruments or commodities"), and its expenses may reduce NII
+   * on Form 8960 line 10 (irs-8960-inst-2025::sec::line-10-additional-modifications::b01).
+   * Absent: not a trader.
+   */
+  tradesFinancialInstruments?: boolean;
+  /*
    * The fact key of the Form W-2 with box 13 "Statutory employee" checked whose
    * box 1 is this business's line 1 (line 1's box is checked); grossReceipts is
    * then not read, and the profit stays off Schedule SE
@@ -325,6 +335,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     Object.values(expenses).every(isAmount) &&
     isListOf(fields.otherExpenses, isOtherExpense) &&
     isOptionalBoolean(fields.notaryPublic) &&
+    isOptionalBoolean(fields.tradesFinancialInstruments) &&
     isOptionalText(fields.statutoryEmployeeW2) &&
     isListOf(fields.vehicles, isVehicle) &&
     isOptionalBoolean(fields.fiveOrMoreVehiclesAtOnce) &&

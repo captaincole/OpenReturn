@@ -45,4 +45,4 @@ The documents have no PDFs: their facts are the boxes as they would print them. 
 | Sch 2 lines 4, 11 | SE tax; 0.9% of 380,000 + 38,787 − 200,000 | 1,125; 1,969 |
 | 1040 lines 24, 33, 34 | 11,446 + 3,094; 80,000 + 1,620 (box 6 over 1.45%); refund | 14,540; 81,620; 67,080 |
 
-Form 461 lines 4 and 6 are blank: there is no Form 4797 or Schedule F. Form 8960 files from its upper bound and shows no tax: modified AGI is under $200,000.
+Form 461 lines 4 and 6 are blank: there is no Form 4797 or Schedule F. Form 8960 does not file: modified AGI is under $200,000, and the form files only when line 15 holds an amount (irs-8960-inst-2025::sec::who-must-file::b01).
