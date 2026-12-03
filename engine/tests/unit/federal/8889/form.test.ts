@@ -189,7 +189,10 @@ describe("single filer: the last-month rule and the exceptions", () => {
   });
 
   it("not eligible on December 1: the months prorate ($9,550 × 3 ÷ 12)", () => {
-    const run = single([answer(taxpayer.coverageMonths, 3)]);
+    const run = single([
+      answer(taxpayer.coverageMonths, 3),
+      answer(taxpayer.eligibleOnDecember1, false),
+    ]);
     expect(run.value(FORM, "0.line.3_annual_hsa_contribution_limit")).toBe(2388);
   });
 

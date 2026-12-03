@@ -22,6 +22,7 @@ import {
   line3Limit,
   line6Split,
   line7Additional,
+  partYear,
   type CoverageYear,
 } from "./lines.js";
 import { line16Of, partTwo } from "./partTwo.js";
@@ -37,6 +38,7 @@ const SPOUSE_ARCHER_MSA = unsupported(
   "Form 8853 does not split its lines 1 and 2 by spouse, so the spouse's Form 8889 line 4 is not figured.",
 );
 const EQUAL_SPLIT = 50;
+const MONTHS_IN_YEAR = 12;
 const PERCENT = 100;
 
 const isNumber = (value: unknown): value is number => typeof value === "number";
@@ -57,21 +59,60 @@ const otherHolder = (info: Form8889FilingInfo, holder: HsaHolder) =>
     ? info.hsaHolders?.find((each) => each.owner !== holder.owner)
     : undefined;
 
+/* Of the coverage months, the family months: all of line 1's type unless the coverage changed. */
+function familyMonthsOf(holder: HsaHolder, months: number): number {
+  const allOfType = holder.coverageType === "family" ? months : 0;
+  return Math.min(months, atLeast(0, holder.familyCoverageMonths ?? allOfType));
+}
+
+/*
+ * Whether the last-month rule applies: eligible all 12 months, the person was
+ * eligible on December 1 (::line-3::b01, rules 3 and 4); with fewer months,
+ * the stated answer; undefined while it is missing (missing.ts asks).
+ *
+ * DECISION (2026-12-02, by the author, 8889-2): the instructions make the
+ * last-month rule the person's choice, "You may consider yourself an
+ * 'eligible individual' for the entire year if you are an eligible individual
+ * on the 1st day of the last month of the tax year" (::who-must-file::b02);
+ * the statute says the person "shall be treated" as eligible for every month
+ * (usc-26-2025::sec::s223::b-8-A). The engine follows the form's
+ * instructions: hsa.eligible_on_december_1 is true when the person was
+ * eligible on December 1 and uses the rule, and it is asked, never assumed,
+ * because the rule brings the testing period (::who-must-file::b02).
+ */
+function lastMonthRuleOf(holder: HsaHolder): boolean | undefined {
+  const months = holder.coverageMonths;
+  if (months === undefined) return undefined;
+  return partYear(months) ? holder.eligibleOnDecember1 : months >= MONTHS_IN_YEAR;
+}
+
+/*
+ * The December 1 coverage must be asked: the rule applies, the coverage
+ * changed, and line 1 is family, which is either the December 1 coverage or
+ * the plan in effect longer (::line-1::b01). Line 1 self-only means no family
+ * coverage on December 1.
+ */
+export function asksDecemberCoverage(holder: HsaHolder): boolean {
+  const months = holder.coverageMonths;
+  if (months === undefined || holder.coverageType !== "family") return false;
+  const familyMonths = familyMonthsOf(holder, months);
+  return lastMonthRuleOf(holder) === true && familyMonths > 0 && familyMonths < months;
+}
+
 /* The person's own year, before the spouse's family coverage is applied; undefined while it waits. */
 function ownYear(info: Form8889FilingInfo, holder: HsaHolder): CoverageYear | undefined {
   const { coverageType, coverageMonths, age55 } = holder;
+  const lastMonthRule = lastMonthRuleOf(holder);
   if (coverageType === undefined || coverageMonths === undefined || age55 === undefined) {
     return undefined;
   }
-  const allOfType = coverageType === "family" ? coverageMonths : 0;
-  const familyMonths = Math.min(
-    coverageMonths,
-    atLeast(0, holder.familyCoverageMonths ?? allOfType),
-  );
+  if (lastMonthRule === undefined) return undefined;
+  const december = asksDecemberCoverage(holder) ? holder.decemberCoverageType : coverageType;
+  if (lastMonthRule && december === undefined) return undefined;
   return {
     eligibleMonths: coverageMonths,
-    familyMonths,
-    decemberCoverage: holder.eligibleOnDecember1 === true ? coverageType : undefined,
+    familyMonths: familyMonthsOf(holder, coverageMonths),
+    decemberCoverage: lastMonthRule ? december : undefined,
     age55,
     married: married(info),
   };

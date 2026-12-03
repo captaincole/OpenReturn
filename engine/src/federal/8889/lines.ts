@@ -43,6 +43,14 @@ export interface CoverageYear {
   married: boolean;
 }
 
+/*
+ * Eligible for some months of the year and not all 12: whether the person was
+ * eligible on December 1 (the last-month rule) is then a question. With 12
+ * months the person was eligible on December 1.
+ */
+export const partYear = (months: number | undefined): boolean =>
+  months !== undefined && months > 0 && months < MONTHS;
+
 const selfOnlyMonths = (year: CoverageYear) => atLeast(0, year.eligibleMonths - year.familyMonths);
 
 /*

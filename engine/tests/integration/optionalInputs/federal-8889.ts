@@ -12,16 +12,6 @@ export const OPTIONAL: Array<[RegExp, string]> = [
       "every coverage month had the line 1 coverage",
   ],
   [
-    /^hsa\.(spouse\.)?eligible_on_december_1$/,
-    "Form 8889 line 3, the last-month rule; absent, the limit is figured month by month " +
-      "(the smaller amount, never an overstatement)",
-  ],
-  [
-    /^hsa\.(spouse\.)?qualified_medical_expenses_paid$/,
-    "Form 8889 line 15 when not every distribution paid medical expenses; absent, none did " +
-      "and all of line 14c is taxable",
-  ],
-  [
     /^hsa\.(spouse\.)?qualified_funding_distribution$/,
     "Form 8889 line 10, recorded only when an IRA paid a qualified HSA funding distribution in 2025",
   ],
