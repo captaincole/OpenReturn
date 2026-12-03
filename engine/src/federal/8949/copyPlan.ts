@@ -33,10 +33,17 @@ export interface BoxedTrade {
   basis?: number;
   /* A sale in a foreign currency whose rate is not recorded: its amounts, and its box's totals, wait. */
   waitsForRate?: boolean;
+  /* A sale whose term or basis waits for an answer (partitionTrades.ts): its amounts, and its box's totals, wait. */
+  waitsForAnswer?: boolean;
   /* Why a sale in a foreign currency cannot be converted: its amounts, and its box's totals, are unsupported. */
   rateGap?: string;
   /* Columns (f) and (g) (lines.ts rowAdjustment); absent: both blank. */
   adjustment?: RowAdjustment;
+}
+
+/* The sale's amounts wait: for its exchange rate, or for its term or basis. */
+export function rowWaits(trade: BoxedTrade): boolean {
+  return trade.waitsForRate === true || trade.waitsForAnswer === true;
 }
 
 export interface Form8949Page {
@@ -49,7 +56,7 @@ export interface Form8949Copy {
   partII?: Form8949Page;
 }
 
-/** Across every copy; not rounded. `waits`: a sale in the box waits for its exchange rate. */
+/** Across every copy; not rounded. `waits`: a sale in the box waits (rowWaits). */
 export interface BoxTotals {
   proceeds: number;
   cost: number;
@@ -87,7 +94,7 @@ export function totalsByBox(
     totals.cost = sum(totals.cost, trade.basis);
     totals.adjustment = sum(totals.adjustment, trade.adjustment?.amount);
     if (trade.adjustment?.amount !== undefined) totals.adjusted = true;
-    if (trade.waitsForRate === true) totals.waits = true;
+    if (rowWaits(trade)) totals.waits = true;
     if (trade.rateGap !== undefined) totals.gap ??= trade.rateGap;
     if (trade.adjustment?.amountGap !== undefined) totals.gap ??= trade.adjustment.amountGap;
   }
