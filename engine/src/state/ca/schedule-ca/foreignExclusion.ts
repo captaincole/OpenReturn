@@ -12,7 +12,7 @@
 import type { FormSpec } from "../../../defineForm.js";
 import { files2555 } from "../../../federal/2555/results.js";
 import { numberOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -27,15 +27,16 @@ const LINE_24J_FEDERAL =
 const LINE_24J_SUBTRACTIONS =
   "Form 2555 housing deduction (line 24j) col B — no scenario modeled yet.";
 
+/* Without Form 2555 no input says these lines apply: a reader counts each gap as nothing (gapsOnRead.ts). */
 export const foreignExclusionBindings: Bindings = {
   "1.line.b8d_federal": (form, info) =>
-    files2555(info) ? numberOrBlank(form["schedule-1.0.line.8d"]) : unsupported(LINE_8D_FEDERAL),
+    files2555(info) ? numberOrBlank(form["schedule-1.0.line.8d"]) : assumedNone(LINE_8D_FEDERAL),
   "1.line.b8d_additions": (form, info) =>
-    files2555(info) ? numberOrBlank(form["1.line.b8d_federal"]) : unsupported(LINE_8D_ADDITIONS),
+    files2555(info) ? numberOrBlank(form["1.line.b8d_federal"]) : assumedNone(LINE_8D_ADDITIONS),
   "3.line.c24j_federal": (form, info) =>
-    files2555(info) ? numberOrBlank(form["schedule-1.1.line.24j"]) : unsupported(LINE_24J_FEDERAL),
+    files2555(info) ? numberOrBlank(form["schedule-1.1.line.24j"]) : assumedNone(LINE_24J_FEDERAL),
   "3.line.c24j_subtractions": (form, info) =>
     files2555(info)
       ? numberOrBlank(form["3.line.c24j_federal"])
-      : unsupported(LINE_24J_SUBTRACTIONS),
+      : assumedNone(LINE_24J_SUBTRACTIONS),
 };

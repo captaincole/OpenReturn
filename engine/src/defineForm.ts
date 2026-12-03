@@ -131,10 +131,30 @@ function makeUnsupportedRule(reason: string): Rule<unknown, unknown> {
   };
 }
 
+const READ_PAST_GAP = Symbol("readPastGap");
+
+/*
+ * Reads a line whose gap does not change this result, so the gap does not
+ * pass on to the reader (gapsOnRead.ts): a comparison that is decided without
+ * the line, or a line that only prints a neighbor. `why` says why in one line.
+ * A gap still reads as undefined.
+ */
+export function readPastGap<TForm, K extends keyof TForm & string>(
+  form: FormAccessor<TForm>,
+  fieldId: K,
+  why: string,
+): TForm[K] | undefined;
+export function readPastGap(form: object, fieldId: string, why: string): unknown;
+export function readPastGap(form: object, fieldId: string, _why: string): unknown {
+  const reader = (form as { [READ_PAST_GAP]?: (fieldId: string) => unknown })[READ_PAST_GAP];
+  return reader ? reader(fieldId) : (form as Record<string, unknown>)[fieldId];
+}
+
 /*
  * The accessor reads a gap as undefined, like a blank line. A reader that
  * must tell them apart (a total of amounts from other forms) asks for the
- * field's result under this key, through valueOrGap.
+ * field's result under this key, through valueOrGap. The reader then handles
+ * the gap itself, so it does not pass on by the engine's rule (gapsOnRead.ts).
  */
 const FIELD_RESULT = Symbol("fieldResult");
 
@@ -160,16 +180,27 @@ function makeFormAccessor(formId: string, ctx: EngineContext): unknown {
   const fullIdOf = (key: string) =>
     key.startsWith(`${formId}.`) || isLikelyFullFieldId(key) ? key : `${formId}.${key}`;
   const readResult: ResultReader = (key) => ctx.fieldResult(fullIdOf(key));
+  const valueOf = (key: string) => {
+    const result = readResult(key);
+    return result?.ok ? result.value : undefined;
+  };
+  // A line read through valueOrGap or readPastGap: the binding handles its gap.
+  const handled =
+    <T>(read: (key: string) => T) =>
+    (key: string): T => {
+      ctx.readPastGap?.(fullIdOf(key));
+      return read(key);
+    };
+  const readResultHandled = handled(readResult);
+  const readPast = handled(valueOf);
   return new Proxy(
     {},
     {
       get(_target, key) {
-        if (key === FIELD_RESULT) return readResult;
+        if (key === READ_PAST_GAP) return readPast;
+        if (key === FIELD_RESULT) return readResultHandled;
         if (typeof key !== "string") return undefined;
-        const result = readResult(key);
-        if (!result) return undefined;
-        if (result.ok) return result.value;
-        return undefined;
+        return valueOf(key);
       },
     },
   );

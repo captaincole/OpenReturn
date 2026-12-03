@@ -5,7 +5,7 @@
 
 import { sumOfSentParts, type PartAmount } from "../../../lineAmount.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import { caEitcOutcome, creditLine, NONE, type CaCreditOutcome } from "../3514/credit.js";
 import { fytcOutcome, yctcOutcome } from "../3514/youngChildAndFosterYouth.js";
 import { files3541 } from "../3541/creditUsed.js";
@@ -87,7 +87,8 @@ export const line73Withholding592B593: Form540Line<"line.73_withholding_592b_593
  * (ca-540-inst-2025::sec::line-74-refundable-program-4-0-california-motion-picture-and-television-production-credit::b01).
  * With no FTB 3541, main's reason, word for word; blank with no election.
  */
-const LINE_74_UNSUPPORTED = unsupported(
+// No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+const LINE_74_UNSUPPORTED = assumedNone(
   "CA Motion Picture and Television Production Credit (FTB 3541) requires allocation/certification data from the California Film Commission — no ingestion path or scenario built yet.",
 );
 export const line74MotionPictureProductionCredit: Form540Line<

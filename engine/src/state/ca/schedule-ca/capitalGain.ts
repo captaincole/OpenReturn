@@ -1,7 +1,7 @@
 /* Schedule CA (540) line 7a columns B and C, from Schedule D (540). FTB 3461 line 3 reads them too. */
 
 import { numberOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 
 /* MANUAL EDIT: line 7a columns B and C with no Schedule D (540), as before it had rules. */
@@ -23,7 +23,8 @@ export function scheduleDCaAdjustment(
   line: "12a" | "12b",
   noScheduleD: string,
 ) {
-  if (info.mustFile?.["schedule-d-ca"]?.value !== true) return unsupported(noScheduleD);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (info.mustFile?.["schedule-d-ca"]?.value !== true) return assumedNone(noScheduleD);
   const gap = info.scheduleDCaFigures?.gap;
   if (gap !== undefined) return unsupported(gap);
   return numberOrBlank(form[`schedule-d-ca.3.line.${line}`]);

@@ -31,7 +31,7 @@
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
 import { numberOrBlank, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { Form3504FilingInfo } from "../3504/filingInfo.js";
 import type { TribalExemptAmounts } from "../3504/lines.js";
 import { isUnsupportedResult } from "../3801/context.js";
@@ -94,7 +94,8 @@ const genericGap = (result: unknown, reason: string) =>
 const line1aColumnB: Bind = (form, info) => {
   const exempt = exemptOf(info);
   if (exempt === "waits") return undefined;
-  if (exempt === undefined || exempt.line1a === 0) return unsupported(LINE_1A_SUBTRACTIONS_GAP);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (exempt === undefined || exempt.line1a === 0) return assumedNone(LINE_1A_SUBTRACTIONS_GAP);
   if (exempt.line1a > sum(numberOrBlank(form["0.line.1a_federal"]))) {
     return unsupported(MORE_THAN_WAGES_GAP);
   }
@@ -105,7 +106,8 @@ const line1zColumnB: Bind = (form, info) => {
   if (exemptOf(info) === "waits") return undefined;
   // MANUAL EDIT: a stated amount on lines 1b to 1h (partIStated.ts) also makes the rows add.
   const anyRow = LINE_1_SUBTRACTIONS.some((id) => numberOrBlank(form[id]) !== undefined);
-  if (!anyRow) return unsupported(LINE_1Z_SUBTRACTIONS_GAP);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (!anyRow) return assumedNone(LINE_1Z_SUBTRACTIONS_GAP);
   return sumOrBlank(...LINE_1_SUBTRACTIONS.map((id) => form[id]));
 };
 
