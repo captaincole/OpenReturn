@@ -8,6 +8,7 @@ import {
   ROTH_IRA_CODES,
   SPOUSE_KEYS,
   hasDistributionCode,
+  isQualifiedCodeT,
   readTraditionalIraFact,
   type IraOwner,
   type RetirementDistributionFactValue,
@@ -16,6 +17,7 @@ import {
 import { atLeast, sum } from "../../money.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { rowTaxable } from "../1040/rowTaxable.js";
+import { partIIIRows } from "../8606/partIII.js";
 import { form8606Filers } from "../8606/resolveInfo.js";
 import { excessPartLines } from "./excessParts.js";
 import type { PartRead, RothPartInputs } from "./filingInfo.js";
@@ -27,7 +29,6 @@ const DIRECT_ROLLOVER_CODE = "G";
 const DEATH_CODE = "4";
 /* Code Q: a qualified distribution from a Roth IRA (line 20 adds it); code B is a designated Roth account. */
 const QUALIFIED_ROTH_CODE = "Q";
-const NONQUALIFIED_ROTH_CODES = ["J", "T"];
 const DESIGNATED_ROTH_CODE = "B";
 
 export const IRA_BASIS_LINE_11_GAP =
@@ -114,6 +115,7 @@ export function partIII(
  * 1099-Rs less what the Roth IRA answers leave off it (8606/partIII.ts).
  */
 function line20(
+  inputs: ResolverInputs,
   rows: RetirementDistributionFactValue[],
   owner: IraOwner,
   notOnLine19: number,
@@ -121,11 +123,13 @@ function line20(
   entireBalance: boolean,
 ): number {
   const own = rows.filter((row) => ownerOf(row) === owner);
-  const nonqualified = own.filter((row) => hasDistributionCode(row, NONQUALIFIED_ROTH_CODES));
+  const nonqualified = partIIIRows(own, inputs.factByKey);
+  // A code T row with a Roth IRA contribution for 2020 or earlier is qualified (isQualifiedCodeT).
   const qualified = own.filter(
     (row) =>
-      hasDistributionCode(row, [QUALIFIED_ROTH_CODE]) &&
-      !hasDistributionCode(row, [DESIGNATED_ROTH_CODE]),
+      (hasDistributionCode(row, [QUALIFIED_ROTH_CODE]) &&
+        !hasDistributionCode(row, [DESIGNATED_ROTH_CODE])) ||
+      isQualifiedCodeT(row, inputs.factByKey),
   );
   const form8606Line19 = atLeast(0, sum(...nonqualified.map((row) => row.box1)) - notOnLine19);
   const total = form8606Line19 + sum(...qualified.map((row) => row.box1));
@@ -185,7 +189,14 @@ export function partIV(
       traditionalContributions: traditionalContributionsOf(inputs, owner),
       distributions:
         prior > 0
-          ? line20(rows, owner, notOnLine19, prior, answers?.rothIraEntireBalanceWithdrawn === true)
+          ? line20(
+              inputs,
+              rows,
+              owner,
+              notOnLine19,
+              prior,
+              answers?.rothIraEntireBalanceWithdrawn === true,
+            )
           : 0,
       yearEndValue: answers?.rothIraYearEndValue,
       phaseOut: rothPhaseOut(status, livedApart === false),

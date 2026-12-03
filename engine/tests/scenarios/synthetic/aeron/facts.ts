@@ -7,6 +7,7 @@
 import {
   SPOUSE_KEYS,
   makeRetirementDistributionFactKey,
+  makeRothContributionFor2020OrEarlierKey,
   makeRothIraFactKey,
   makeTraditionalIraFactKey,
   makeW2FactKey,
@@ -242,5 +243,11 @@ export const aeronFacts: TaxFactRow[] = [
     makeRothIraFactKey("spouse"),
     ilvaneRothAnswers,
     "Stated by Ilvane: 2024 Form 8606 lines 22 and 24, and line 5 of her 2024 Line 25c Worksheet.",
+  ),
+  fact(
+    "retirement",
+    makeRothContributionFor2020OrEarlierKey("spouse"),
+    false,
+    "Stated by Ilvane: her first Roth IRA contribution was for 2022.",
   ),
 ];

@@ -26,6 +26,7 @@ Block ids are in `irs-1040-inst-2025::sec::` unless named. This file covers the 
 17. **Lines 35b to 35d.** Done: the one refund account (`refund_deposit.account_1`), when Form 8888 does not file and line 35a is above 0.
 18. **The preparer's firm name and EIN.** Done. "Firm’s name": with none stated, the preparer's own name, as on Form 540. The EIN prints as "XX-XXXXXXX" (the box holds ten characters).
 19. **Lines 1f, 30 and line 16 box 3.** Done. Before, each kept a gap on every return that had no Form 8839 or no box 3 tax. Now each is blank when its form or tax is absent. No locked value changed.
+20. **A recharacterization coded R.** Done (law audit 1040-F32, 2026-12-03). Code R is a 2024 contribution recharacterized in 2025 (`irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b05`). The 2025 Form 8606 instructions speak of a 2025 contribution: "If the recharacterization occurred in 2026, report the amount transferred only in the attached statement, and not on your 2025 or 2026 tax return" (`irs-8606-inst-2025::sec::part-i::b01`). The engine applies the same rule one year earlier, so a code R row goes on no line; a code N row goes on line 4a with 0 on line 4b. No text says otherwise; a person may confirm.
 
 ## Pattern change: proposals for a discussion
 
