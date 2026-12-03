@@ -77,7 +77,12 @@ export const recordRental = createTool({
       .describe("Line 2: the spouses elected to treat the rental business as a QJV"),
     rentsReceived: amount.optional().describe("Line 3: rents received"),
     royaltiesReceived: amount.optional().describe("Line 4: royalties received (1099-MISC box 2)"),
-    expenses: z.object(expenses).optional(),
+    expenses: z
+      .object(expenses)
+      .optional()
+      .describe(
+        "The property's whole expenses for the year. With personal-use days, give the totals; the engine takes the rental part",
+      ),
     depreciation: depreciationSchema,
     activeParticipation: z
       .boolean()
@@ -91,6 +96,16 @@ export const recordRental = createTool({
     priorYearUnallowedLoss: amount
       .optional()
       .describe("Losses not allowed in earlier years (last year's Form 8582); 0 if none"),
+    priorYearHomeOperatingCarryover: amount
+      .optional()
+      .describe(
+        "A home with personal use: operating expenses carried over from last year (Pub. 527 Worksheet 5-1 line 7a); 0 if none",
+      ),
+    priorYearHomeDepreciationCarryover: amount
+      .optional()
+      .describe(
+        "A home with personal use: depreciation and casualty losses carried over from last year (Pub. 527 Worksheet 5-1 line 7b); 0 if none",
+      ),
     activeParticipationWhenLossArose: z
       .boolean()
       .optional()

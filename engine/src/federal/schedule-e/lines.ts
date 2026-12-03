@@ -4,25 +4,24 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../defineForm.js";
-import type { RentalExpenses, RentalFactValue, ScopedDepreciation } from "../../facts/index.js";
+import type { RentalFactValue, ScopedDepreciation } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { activityDepreciation, line44 } from "../4562/lines.js";
+import { dwellingUseOf } from "../rentals/dwellingUse.js";
 import type { PropertyColumn, ScheduleEFilingInfo } from "./filingInfo.js";
+import {
+  needsDeductionChoice,
+  rentalExpenses,
+  type ExpenseAmounts,
+  type ExpenseKey,
+} from "./personalUse.js";
 import type { ScheduleE } from "./types.js";
 
 type Fn = (f: FormAccessor<ScheduleE>, info: ScheduleEFilingInfo) => unknown;
 export type PartIBindings = Partial<{
   [K in keyof ScheduleE]: BindingFn<ScheduleE, ScheduleEFilingInfo, K>;
 }>;
-
-/* irs-1040se-inst-2025::sec::line-2::b02: used as a home above the greater of 14 days or 10% of fair rental days. */
-const HOME_PERSONAL_USE_DAYS = 14;
-const HOME_PERSONAL_USE_SHARE = 0.1;
-/* A home rented fewer than 15 days reports no rent and no expenses (line-2::b02). */
-const MIN_HOME_RENTAL_DAYS = 15;
-
-type ExpenseKey = Exclude<keyof RentalExpenses, "otherDescription">;
 
 /* Lines 5–19: the fieldId's line part, and the fact's amount. */
 const EXPENSE_LINES: ReadonlyArray<readonly [string, ExpenseKey]> = [
@@ -45,34 +44,15 @@ const EXPENSE_LINES: ReadonlyArray<readonly [string, ExpenseKey]> = [
 
 const isRealEstate = (property: RentalFactValue) => property.propertyType !== "royalties";
 
-function usedAsHome(property: RentalFactValue): boolean | undefined {
-  const { personalUseDays, fairRentalDays } = property;
-  if (personalUseDays === 0) return false;
-  if (personalUseDays === undefined || fairRentalDays === undefined) return undefined;
-  return (
-    personalUseDays > Math.max(HOME_PERSONAL_USE_DAYS, HOME_PERSONAL_USE_SHARE * fairRentalDays)
-  );
-}
-
-/* Line 3 waits on line 2's days: a home rented under 15 days is not reported. */
-function rentsReported(property: RentalFactValue): boolean {
-  if (!isRealEstate(property)) return true;
-  const home = usedAsHome(property);
-  if (home === undefined) return false;
-  return !home || (property.fairRentalDays ?? 0) >= MIN_HOME_RENTAL_DAYS;
-}
-
-/*
- * Personal-use days need the expenses split by days (line-2::b03) and, for a home,
- * Pub. 527's limits; the fact does not say whether the stated amounts are split.
- */
-function expensesAsStated(property: RentalFactValue): boolean {
-  return !isRealEstate(property) || property.personalUseDays === 0;
-}
-
 /* Real estate whose line 2 personal-use days the fact does not state. */
 export function personalUseUnknown(property: RentalFactValue): boolean {
   return isRealEstate(property) && property.personalUseDays === undefined;
+}
+
+/* Line 3 waits on line 2's days: a home rented under 15 days is not reported (rentals/dwellingUse.ts). */
+function rentsReported(property: RentalFactValue): boolean {
+  const use = dwellingUseOf(property);
+  return use !== undefined && use !== "excluded";
 }
 
 const rents = (property: RentalFactValue) =>
@@ -99,11 +79,35 @@ function knownLine18(property: RentalFactValue): { amount: number | undefined } 
   return { amount: result.amount };
 }
 
+/* Lines 5–19 as stated, line 18 as figured, before section 280A (personalUse.ts). */
+function statedAmounts(property: RentalFactValue): ExpenseAmounts {
+  const line18Amount = knownLine18(property)?.amount;
+  return Object.fromEntries(
+    EXPENSE_LINES.map(([, key]) => [
+      key,
+      key === "depreciationOrDepletion" ? line18Amount : property.expenses?.[key],
+    ]),
+  ) as ExpenseAmounts;
+}
+
+/* Lines 5–19 after the rental share and a home's limit (personalUse.ts). */
+export const expenseResult = (property: RentalFactValue) =>
+  rentalExpenses(property, statedAmounts(property), knownLine18(property) !== undefined);
+
+/* The home's lines wait on decisions.itemize_vs_standard (personalUse.ts). */
+export const deductionChoiceNeeded = (property: RentalFactValue) =>
+  needsDeductionChoice(property, statedAmounts(property), knownLine18(property) !== undefined);
+
 const expense = (property: RentalFactValue, key: ExpenseKey) => {
-  if (!expensesAsStated(property)) return undefined;
-  if (key === "depreciationOrDepletion") return knownLine18(property)?.amount;
-  return roundDollars(property.expenses?.[key]);
+  const result = expenseResult(property);
+  return result.kind === "lines" ? result.lines[key] : undefined;
 };
+
+/* Why lines 5–21 are a case the engine does not handle: a Form 4562 share, or an itemizer's home. */
+export function personalUseGap(property: RentalFactValue): string | undefined {
+  const result = expenseResult(property);
+  return result.kind === "gap" ? result.reason : undefined;
+}
 
 /* Why the property's line 18 (and the lines after it) is a case the engine does not handle. */
 export function rentalDepreciationGap(property: RentalFactValue): string | undefined {
@@ -118,13 +122,14 @@ const buildingDeductionGap = (property: RentalFactValue) =>
 
 // Line 20 adds the rounded lines 5–19; it waits while line 18 waits for Form 4562.
 function totalExpenses(property: RentalFactValue) {
-  if (!expensesAsStated(property) || knownLine18(property) === undefined) return undefined;
-  return sumOrBlank(...EXPENSE_LINES.map(([, key]) => expense(property, key)));
+  const result = expenseResult(property);
+  if (result.kind !== "lines" || knownLine18(property) === undefined) return undefined;
+  return sumOrBlank(...EXPENSE_LINES.map(([, key]) => result.lines[key]));
 }
 
 /* Line 3 and 4 less line 20, before the at-risk rules; undefined when blank or blocked. */
 export function netIncomeOrLoss(property: RentalFactValue): number | undefined {
-  if (!rentsReported(property) || !expensesAsStated(property)) return undefined;
+  if (!rentsReported(property) || expenseResult(property).kind !== "lines") return undefined;
   if (knownLine18(property) === undefined) return undefined;
   const income = sumOrBlank(rents(property), roundDollars(property.royaltiesReceived));
   const expenses = totalExpenses(property);
@@ -159,9 +164,9 @@ export function rentalAtRiskGap(property: RentalFactValue): string | undefined {
     : undefined;
 }
 
-/* Why the property's line 21 is a case the engine does not handle: Form 4562, or Form 6198. */
+/* Why the property's line 21 is a case the engine does not handle: Form 4562, section 280A, or Form 6198. */
 export const rentalLine21Gap = (property: RentalFactValue) =>
-  rentalDepreciationGap(property) ?? rentalAtRiskGap(property);
+  rentalDepreciationGap(property) ?? personalUseGap(property) ?? rentalAtRiskGap(property);
 
 /*
  * Line 21 as its binding computes it, from the fact alone: undefined while it
@@ -171,20 +176,28 @@ export function line21Amount(property: RentalFactValue): number | undefined {
   return rentalLine21Gap(property) ? undefined : incomeOrLoss(property);
 }
 
+/* Line 19's list entry for last year's carryover that a home's limit allows (personalUse.ts). */
+export const CARRYOVER_DESCRIPTION = "Section 280A carryover (Pub. 527 Worksheet 5-1)";
+
+/* What line 19 holds for a property: its other expenses, and an allowed carryover. */
+function line19Parts(property: RentalFactValue): Array<string | undefined> {
+  const stated = (property.expenses?.other ?? 0) > 0 ? [property.expenses?.otherDescription] : [];
+  const result = expenseResult(property);
+  const carried =
+    result.kind === "lines" && result.carriedIn.operating > 0 ? [CARRYOVER_DESCRIPTION] : [];
+  return [...stated, ...carried];
+}
+
 // One "Other (list)" box serves all three columns; several are labeled by column.
 export function otherExpenseDescription(info: ScheduleEFilingInfo) {
-  const others = (info.rentalProperties ?? []).filter(
-    (property) => (property.value.expenses?.other ?? 0) > 0,
-  );
+  const others = (info.rentalProperties ?? [])
+    .map((property) => ({ column: property.column, parts: line19Parts(property.value) }))
+    .filter((entry) => entry.parts.length > 0);
   if (others.length === 0) return undefined;
-  if (others.some((property) => !property.value.expenses?.otherDescription)) return undefined;
-  if (others.length === 1) return others[0].value.expenses?.otherDescription;
-  return others
-    .map(
-      (property) =>
-        `${property.column.toUpperCase()}: ${property.value.expenses?.otherDescription}`,
-    )
-    .join("; ");
+  if (others.some((entry) => entry.parts.some((part) => !part))) return undefined;
+  const text = (entry: (typeof others)[number]) => entry.parts.join(", ");
+  if (others.length === 1) return text(others[0]);
+  return others.map((entry) => `${entry.column.toUpperCase()}: ${text(entry)}`).join("; ");
 }
 
 /* Lines 3–21 for one column; an empty column stays blank. */
@@ -204,7 +217,10 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
       const gap = property ? gapOf(property) : undefined;
       return gap ? unsupported(gap) : amount(line)(form, info);
     };
-  const afterDepreciation = withGap(rentalDepreciationGap);
+  const afterDepreciation = withGap(
+    (property) => rentalDepreciationGap(property) ?? personalUseGap(property),
+  );
+  const expenseLine = withGap(personalUseGap);
   const out: Record<string, Fn> = {
     [`0.line.3_rents_received_${column}`]: amount(rents),
     [`0.line.4_royalties_received_${column}`]: amount((property) =>
@@ -220,8 +236,8 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
       key === "depreciationOrDepletion"
         ? afterDepreciation(read)
         : key === "other"
-          ? withGap(buildingDeductionGap)(read)
-          : amount(read);
+          ? withGap((property) => buildingDeductionGap(property) ?? personalUseGap(property))(read)
+          : expenseLine(read);
   }
   return out as PartIBindings;
 }

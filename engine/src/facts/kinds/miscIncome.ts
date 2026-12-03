@@ -1,6 +1,8 @@
+import { sum } from "../../money.js";
 import type { FactsView } from "../../types.js";
 import type { TaxFactRow } from "../rows.js";
 import { makeBusinessFactKey } from "./business.js";
+import { makeRentalFactKey } from "./rental.js";
 import { form1099KeysOnForm8919 } from "./uncollectedWages.js";
 
 export interface MiscIncomeFactValue {
@@ -8,6 +10,14 @@ export interface MiscIncomeFactValue {
   payerTin?: string;
   /* The businessId (business.ts) when the form reports Schedule C income: its boxes are in that business's gross receipts. */
   businessId?: string;
+  /*
+   * The propertyId (rental.ts) of the rental real estate or royalty property whose
+   * Schedule E line 3 (box 1) or line 4 (box 2) includes the amount. The property
+   * fact states the line; this form is where the amount starts.
+   */
+  rentalPropertyId?: string;
+  /* Box 1 is rent of personal property, not from a business: Schedule 1 line 8l includes it. */
+  personalPropertyRental?: boolean;
   box1?: number; // Rents
   box2?: number; // Royalties
   box3?: number; // Other income
@@ -100,4 +110,51 @@ export function unlinkedMiscIncomeKeys(facts: ReadonlyArray<Row>): string[] {
       return businessId !== undefined && !factKeys.has(makeBusinessFactKey(businessId));
     })
     .map((row) => row.key);
+}
+
+const positive = (amount: number | undefined) => (amount ?? 0) > 0;
+
+/*
+ * The keys of the 1099-MISCs whose box 1 rents or box 2 royalties have no place
+ * yet. Box 1 goes on Schedule E line 3 (irs-1040se-inst-2025::sec::line-3::b01),
+ * box 2 on line 4 (::line-4::b01), or Schedule C for a business (both blocks);
+ * box 1 rent of personal property outside a business on Schedule 1 line 8l
+ * (irs-1040-inst-2025::sec::line-8l::b01). A form that names a business is in its
+ * gross receipts; otherwise it names the rental property whose fact exists, or
+ * says its box 1 is personal property rent. Cade asks for the rest.
+ */
+export function unsettledMiscRentsAndRoyaltiesKeys(facts: ReadonlyArray<Row>): string[] {
+  const factKeys = new Set(facts.map((fact) => fact.key));
+  const settled = (misc: MiscIncomeFactValue) => {
+    const onProperty =
+      misc.rentalPropertyId !== undefined && factKeys.has(makeRentalFactKey(misc.rentalPropertyId));
+    const rentsPlaced = !positive(misc.box1) || onProperty || misc.personalPropertyRental === true;
+    const royaltiesPlaced = !positive(misc.box2) || onProperty;
+    return misc.businessId !== undefined || (rentsPlaced && royaltiesPlaced);
+  };
+  return miscRows(facts)
+    .filter((row) => !settled(row.value as MiscIncomeFactValue))
+    .map((row) => row.key);
+}
+
+/* Box 1 and box 2 of the 1099-MISCs that name a rental property, by the property's fact key. */
+export function miscRentsAndRoyaltiesByProperty(
+  facts: ReadonlyArray<Row>,
+): Map<string, { rents: number; royalties: number }> {
+  const linked = miscRows(facts)
+    .map((row) => row.value as MiscIncomeFactValue)
+    .filter((misc) => misc.businessId === undefined && misc.rentalPropertyId !== undefined);
+  const ids = [...new Set(linked.map((misc) => misc.rentalPropertyId as string))];
+  return new Map(
+    ids.map((id) => {
+      const forms = linked.filter((misc) => misc.rentalPropertyId === id);
+      return [
+        makeRentalFactKey(id),
+        {
+          rents: sum(...forms.map((misc) => misc.box1)),
+          royalties: sum(...forms.map((misc) => misc.box2)),
+        },
+      ];
+    }),
+  );
 }
