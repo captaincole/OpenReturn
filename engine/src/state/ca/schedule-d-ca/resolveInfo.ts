@@ -4,6 +4,7 @@ import {
   isDividendFactKey,
 } from "../../../facts/index.js";
 import { form6252TotalsOf } from "../../../federal/6252/resolveInfo.js";
+import { exchangeRateGap, waitsForExchangeRate } from "../../../incomeInDollars.js";
 import { sum } from "../../../money.js";
 import {
   filingStatusOf,
@@ -17,8 +18,15 @@ import { californiaK1Amount, type CaliforniaK1Amount } from "../k1California.js"
 import type { CaliforniaSection1231Gain } from "../schedule-d-1/filingInfo.js";
 import { resolveScheduleD1Info } from "../schedule-d-1/resolveInfo.js";
 import type { ScheduleDCaFilingInfo } from "./filingInfo.js";
-import { scheduleDCaFigures, type InstallmentRow, type ScheduleDCaFigures } from "./lines.js";
+import {
+  scheduleDCaFigures,
+  type InstallmentRow,
+  type Line1Row,
+  type ScheduleDCaFigures,
+} from "./lines.js";
 import { salesWithBases, scheduleDCaMustFile } from "./mustFile.js";
+import { otherSources } from "./otherSources.js";
+import { qofInclusionRows } from "./qof.js";
 
 const INSTALLMENT_SALE_GAP =
   "Federal Schedule D holds a Form 6252 capital asset gain, which line 10 includes. California's gain goes on line 1 from FTB 3805E line 26 or 37 (ca-3805e-inst-2025::sec::line-26-and-line-37::b01), and FTB 3805E does not file (its decision says no).";
@@ -61,13 +69,34 @@ export function californiaCapitalFigures(
 ): ScheduleDCaFigures {
   // California's section 1231 gain (Schedule D-1), figured when Form 4797 files on a Form 540 return.
   const section1231 = resolveScheduleD1Info(inputs).californiaSection1231Gain;
+  // Forms 6781, 8824, 8621 and 8814 (otherSources.ts) and QOF inclusions (qof.ts).
+  const other = otherSources(inputs);
+  const qof = qofInclusionRows(inputs);
   return capitalFiguresWith(
     inputs,
     carryover,
     carryoverMissing,
     section1231,
     k1CapitalGain(inputs),
+    {
+      rows: [...other.rows, ...qof.rows],
+      gap: other.gap,
+      waits: other.waits || qof.waitingKeys.length > 0,
+    },
   );
+}
+
+/*
+ * Line 3: 1099-DIV box 2a. A dividend fact in a foreign currency with no rate
+ * has no dollar amounts (incomeInDollars.ts): line 3 waits for the rate, or is
+ * the rate's gap, and never counts it as 0.
+ */
+function distributionsNotConverted(inputs: ResolverInputs) {
+  const dividends = inputs.facts.filter(
+    (row) => row.category === "investment_income" && isDividendFactKey(row.key),
+  );
+  const gap = dividends.map((row) => exchangeRateGap(row.value)).find((each) => each);
+  return { gap, waits: dividends.some((row) => waitsForExchangeRate(row.value)) };
 }
 
 /*
@@ -88,8 +117,10 @@ export function capitalFiguresWith(
   carryoverMissing: boolean,
   section1231: CaliforniaSection1231Gain | undefined,
   passThrough?: CaliforniaK1Amount,
+  other?: { rows: Line1Row[]; gap?: string; waits: boolean },
 ): ScheduleDCaFigures {
   const distributions = sumInvestmentBox(inputs, "box2a", isDividendFactKey);
+  const unconverted = distributionsNotConverted(inputs);
   const installments = installmentRows(inputs);
   const figures = scheduleDCaFigures({
     sales: salesWithBases(inputs).map((sale) => sale.sale),
@@ -103,6 +134,9 @@ export function capitalFiguresWith(
     section1231Gap: section1231?.gap && `Schedule D-1: ${section1231.gap}`,
     passThroughGain: passThrough?.amount,
     passThroughWaits: (passThrough?.waitingKeys.length ?? 0) > 0,
+    otherRows: other?.rows,
+    otherGap: other?.gap ?? unconverted.gap,
+    otherWaits: other?.waits === true || unconverted.waits,
   });
   return { ...figures, gap: figures.gap ?? installments.gap };
 }
@@ -118,8 +152,14 @@ export function resolveScheduleDCaInfo(inputs: ResolverInputs): ScheduleDCaFilin
     files && federalCarryover > 0
       ? missingInputs({ [CA_CAPITAL_LOSS_CARRYOVER_KEY]: californiaCarryover })
       : [];
-  // Line 2: each K-1 holding with a federal capital gain states its California gain.
-  const asked = files ? [...carryoverAsked, ...k1CapitalGain(inputs).waitingKeys] : carryoverAsked;
+  // Line 2: each K-1 holding with a federal capital gain states its California gain; line 1 each QOF inclusion (qof.ts).
+  const asked = files
+    ? [
+        ...carryoverAsked,
+        ...k1CapitalGain(inputs).waitingKeys,
+        ...qofInclusionRows(inputs).waitingKeys,
+      ]
+    : carryoverAsked;
   if (!files) {
     return {
       mustFile: { "schedule-d-ca": resolution },
