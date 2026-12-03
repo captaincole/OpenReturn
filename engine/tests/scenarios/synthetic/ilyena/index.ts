@@ -17,7 +17,15 @@ import { ilyenaDecisions } from "./decisions.js";
 import { ilyenaExpected } from "./expected.js";
 import { ILYENA_TAX_YEAR, ILYENA_USER_ID, ilyenaFacts } from "./facts.js";
 
-const FORM_IDS = ["form-1116-schedule-b", "form-1116", "schedule-3", "schedule-b", "form-1040"];
+const FORM_IDS = [
+  "form-1116-schedule-b",
+  "form-1116",
+  "schedule-3",
+  "schedule-b",
+  "form-1040",
+  "schedule-2",
+  "form-6251",
+];
 
 export const ilyenaScenario: Scenario = {
   name: "ilyena",

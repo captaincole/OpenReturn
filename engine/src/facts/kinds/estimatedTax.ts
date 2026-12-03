@@ -23,6 +23,14 @@ export const ESTIMATED_TAX_KEYS = {
    */
   priorYearOverpaymentApplied: "estimated_tax.prior_year_overpayment_applied",
   /*
+   * "YYYY-MM-DD": the day of the payment after April 15, 2025 that made the
+   * 2024 overpayment (for example a 2024 balance paid on August 1, 2025, then
+   * refunded by an amended return and applied to 2025). Form 2210 counts the
+   * overpayment on that day (irs-2210-inst-2025::sec::table-1-estimated-tax-payments::b02).
+   * Recorded only then; absent, the overpayment counts on April 15, 2025.
+   */
+  priorYearOverpaymentPaidOn: "estimated_tax.prior_year_overpayment_paid_on",
+  /*
    * Schedule 3 line 10: the total paid with Form 4868, by an electronic
    * payment made to get the automatic extension, or with Form 2350, a number
    * in dollars. The fee of a card or electronic payment is not part of it
@@ -44,6 +52,15 @@ export const ESTIMATED_TAX_KEYS = {
    * line 19; on Form 2210-F, the dotted line next to line 16).
    */
   waiverAmount: "estimated_tax_penalty.waiver_amount",
+  /*
+   * "YYYY-MM-DD": the day the 2025 return was (or will be) filed with its
+   * balance due paid in full, recorded only when that is before April 15,
+   * 2026. Form 2210 counts the tax paid with the return on that day; filed and
+   * paid by January 31, 2026, the January 15 installment owes no penalty
+   * (irs-2210-inst-2025::sec::line-11::b01, table-1-estimated-tax-payments::b02;
+   * 26 U.S.C. 6654(b)(2), 6654(h)). Absent, the payment counts on April 15, 2026.
+   */
+  returnFiledAndPaidOn: "estimated_tax_penalty.return_filed_and_paid_on",
 } as const;
 
 /* A dated amount: an estimated tax payment, or federal income tax withheld on that day. */
@@ -75,14 +92,44 @@ export interface AnnualizedPeriodFactValue {
   /* The period's qualified dividends and net capital gain, for the line 14 tax. */
   qualifiedDividends?: number;
   netCapitalGain?: number;
+  /*
+   * Line 14 by the Schedule D Tax Worksheet: the period's 28% rate gain and
+   * unrecaptured section 1250 gain (irs-2210-inst-2025::sec::line-14::b01;
+   * Pub. 505 Worksheet 2-8, lines 5 and 6).
+   */
+  twentyEightPercentRateGain?: number;
+  unrecapturedSection1250Gain?: number;
+  /*
+   * Line 14 with Form 2555: the foreign earned income and housing amount
+   * excluded or deducted for the period (Pub. 505 Worksheet 2-9, line 2).
+   */
+  foreignExcludedIncome?: number;
+  /* Line 14 with Schedule J: the period's elected farm income (Schedule J line 2a). */
+  electedFarmIncome?: number;
   /* Line 16: other taxes owed because of events in the period (AMT, NIIT, Additional Medicare Tax, …). */
   otherTaxes?: number;
   /* Line 18: the credits of Part I lines 1 and 3 earned in the period, figured on annualized items. */
   credits?: number;
   /* Line 28: net profit from all trades or businesses in the period (before the 92.35%). */
   selfEmploymentProfit?: number;
+  /*
+   * Line 28: the Conservation Reserve Program payments in that profit that
+   * Schedule SE line 1b takes out (a recipient of social security retirement
+   * or disability benefits). The period's own Schedule SE worksheet takes them
+   * out too (irs-2210-inst-2025::sec::line-28::b01).
+   */
+  conservationReservePayments?: number;
   /* Line 30: wages in the period subject to social security tax. */
   socialSecurityWages?: number;
+  /*
+   * Lines 28 and 30 of the other spouse's Part II, when both spouses file
+   * Schedule SE on a joint return: "complete a separate Part II for each
+   * spouse" (irs-2210-inst-2025::sec::part-ii-annualized-self-employment-tax::b01).
+   * The three fields above are then the taxpayer's.
+   */
+  spouseSelfEmploymentProfit?: number;
+  spouseConservationReservePayments?: number;
+  spouseSocialSecurityWages?: number;
 }
 
 /* Schedule AI columns (a)–(c); column (d) is the year on the return. */

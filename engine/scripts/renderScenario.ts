@@ -6,7 +6,9 @@ import { parseArgs } from "node:util";
 import { ENGINE_ROOT } from "../paths.js";
 import { loadFromFixtures, type Catalog } from "../src/catalog.js";
 import { evaluateAllForms } from "../src/engine.js";
+import { probeDecisions, withFormsFiledByTheirLines } from "../src/filesWhenItsLines.js";
 import { resolveFilingInfo } from "../src/filingInfo.js";
+import type { FormSpec } from "../src/formSpec.js";
 import { getFormSpec } from "../src/registry.js";
 import { fillFromCatalog } from "../src/render/fillFromCatalog.js";
 import { renderFormCopies } from "../src/render/renderCopies.js";
@@ -22,7 +24,7 @@ import { scenarioPdfName } from "../tests/helpers/scenarioPdfName.js";
 import { loadScenario, scenarioFolder } from "../tests/scenarios/index.js";
 import type { Scenario } from "../tests/types.js";
 
-function buildContext(scenario: Scenario): DerivationContext {
+function buildContext(scenario: Scenario, added: readonly string[]): DerivationContext {
   return {
     taxYear: scenario.taxYear,
     facts: makeFactsView(scenario.facts),
@@ -33,10 +35,13 @@ function buildContext(scenario: Scenario): DerivationContext {
         value: fact.value,
         category: fact.category,
       })),
-      decisions: scenario.decisions.map((decision) => ({
-        decisionKey: decision.decisionKey,
-        decision: decision.decision,
-      })),
+      decisions: [
+        ...scenario.decisions.map((decision) => ({
+          decisionKey: decision.decisionKey,
+          decision: decision.decision,
+        })),
+        ...probeDecisions(added),
+      ],
     }),
   };
 }
@@ -56,6 +61,23 @@ async function renderGolden(
   return { pdfBytes, warnings, copies: 1 };
 }
 
+/* The scenario's forms; as evaluateForms does, a listed form that files by its own lines adds a pass. */
+function evaluateListed(scenario: Scenario, specs: readonly FormSpec[], catalog: Catalog) {
+  return withFormsFiledByTheirLines(
+    (added) => {
+      const ctx = buildContext(scenario, added);
+      const pass = evaluateAllForms(
+        scenario.forms.map((form) => form.formId),
+        ctx,
+        catalog,
+      );
+      return { ...pass, ctx, filingInfo: ctx.filingInfo! };
+    },
+    catalog,
+    specs,
+  );
+}
+
 async function main() {
   const { values } = parseArgs({
     options: { scenario: { type: "string" }, golden: { type: "boolean" } },
@@ -73,15 +95,9 @@ async function main() {
   /* Register every form's bindings before evaluation (side effects). */
   for (const spec of specs) spec.register?.();
 
-  const ctx = buildContext(scenario);
-
   const catalog = await loadFromFixtures(specs.map(catalogPath));
 
-  const { forms, passes } = evaluateAllForms(
-    scenario.forms.map((form) => form.formId),
-    ctx,
-    catalog,
-  );
+  const { forms, passes, ctx } = evaluateListed(scenario, specs, catalog);
 
   console.log(
     `Rendering ${scenario.forms.length} form(s) for scenario "${scenario.name}" (engine converged in ${passes} pass${passes === 1 ? "" : "es"}):\n`,

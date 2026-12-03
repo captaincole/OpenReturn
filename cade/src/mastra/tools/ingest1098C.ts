@@ -47,6 +47,12 @@ const answersSchema = z.object({
     .describe("How the taxpayer found the value: Appraisal, Catalog, Comparable sales"),
   condition: z.string().optional().describe("The vehicle's condition, in the taxpayer's words"),
   dateAcquired: z.string().optional().describe("When the taxpayer got the vehicle, MM/DD/YYYY"),
+  heldOverOneYear: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only when the exact date acquired is not known: true when the taxpayer had the vehicle more than 1 year before giving it",
+    ),
   howAcquired: z.string().optional().describe("Purchase, gift, inheritance or exchange"),
   costBasis: z.number().optional().describe("What the taxpayer paid, or other basis"),
 });
@@ -92,6 +98,7 @@ export function vehicleGiftFrom(
     description: vehicleDescription(form, answers.condition),
     contributionDate: form.box1,
     dateAcquired: answers.dateAcquired,
+    heldOverOneYear: answers.heldOverOneYear,
     howAcquired: answers.howAcquired,
     costBasis: answers.costBasis,
     fairMarketValue,

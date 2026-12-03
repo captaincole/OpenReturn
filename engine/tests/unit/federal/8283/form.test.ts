@@ -58,6 +58,9 @@ const gift = (overrides: Partial<NoncashGiftFactValue> = {}): NoncashGiftFactVal
   appraiser: appraiser("A. Appraiser"),
   doneeAcknowledgment: { ein: "00-0000002", dateReceived: "06/15/2025", signerTitle: "Registrar" },
   unrelatedUse: false,
+  preparedByDonor: false,
+  disposedWithoutCertification: false,
+  fiftyPercentOrganization: true,
   ...overrides,
 });
 
