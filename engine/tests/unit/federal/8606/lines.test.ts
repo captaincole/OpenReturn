@@ -156,6 +156,10 @@ describe("Form 8606 Part I", () => {
     expect(scaledRatioOf(30000, 20000)).toBe(100000);
     expect(scaledRatioOf(0, 0)).toBeUndefined();
   });
+  it("line 10 rounds once, not to cents of the scaled ratio first (as 8815-F1)", () => {
+    // 1,191 / 100,042 = 0.0119049999: 0.01190, not 0.01191.
+    expect(scaledRatioOf(1191, 100042)).toBe(1190);
+  });
   it("the nontaxable lines add up: line 13 = line 11 + line 12, line 15a = line 7 − line 12", () => {
     const figures = partIFigures(
       holder({ basisPriorYears: 26000, yearEndValue: 150000, convertedToRoth: 20000 }, 17000),
