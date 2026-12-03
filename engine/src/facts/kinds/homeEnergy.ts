@@ -43,6 +43,14 @@ export interface EnergyImprovementItem {
    * home. Asked for Section B property when line 17e is Yes (decision 5695-2).
    */
   relatedToHomeConstruction?: boolean;
+  /*
+   * A stated answer: the share of the item's use that is for nonbusiness
+   * (personal) purposes, 0 to 100. "If less than 80% of the use of an item is
+   * for nonbusiness purposes, only that portion of the costs that is allocable
+   * to the nonbusiness use can be used" (irs-5695-inst-2025::sec::who-can-take-the-credits::b02).
+   * Absent: all nonbusiness use. Asked when the return has a home office.
+   */
+  nonbusinessUsePercent?: number;
 }
 
 /* A home's address, as Form 5695 prints it. */
@@ -71,13 +79,40 @@ export interface EnergyInvoiceFactValue {
    * (irs-5695-inst-2025::sec::who-can-take-the-credits::b03); cost is that share.
    */
   condoOrCoopShare?: boolean;
+  /*
+   * A joint return where the spouses owned and lived apart in separate main
+   * homes: the invoice is for the spouse's main home, whose address is `home`
+   * (irs-5695-inst-2025::sec::section-b-residential-energy-property::b03). Each
+   * main home gets its own copy of Part II and its own limits. Absent: the
+   * taxpayer's main home.
+   */
+  spouseMainHome?: boolean;
 }
 
 export const HOME_ENERGY_KEYS = {
-  /* Lines 17a and 21a. */
+  /* Line 17a, and line 26a's main home; line 21a when all Section B property is at this home. */
   mainHomeInUs: "home_energy.main_home_in_us",
-  /* Lines 17b and 21b. */
+  /* Line 17b. */
   originalUser: "home_energy.original_user",
+  /*
+   * Section A: the taxpayer owned the main home during 2025 (irs-5695-inst-2025::sec::section-a-qualified-energy-efficiency::b01:
+   * "installed on or in your main home that you owned during 2025").
+   */
+  ownsMainHome: "home_energy.owns_main_home",
+  /*
+   * Line 21a: each home with Section B property is in the United States and
+   * used by the taxpayer as a residence. Asked when the main home is not in the
+   * United States or an invoice names another home.
+   */
+  residenceInUs: "home_energy.residence_in_us",
+  /* Line 21b: the Section B property was originally placed into service by the taxpayer. */
+  placedInServiceByYou: "home_energy.placed_in_service_by_you",
+  /*
+   * Line 26a: the audit included an inspection of the main home in the United
+   * States and a written report prepared by, or under the supervision of, a
+   * Qualified Home Energy Auditor (irs-5695-inst-2025::sec::line-26a::b01).
+   */
+  auditQualifies: "home_energy.audit_qualifies",
   /* Line 17c. */
   lastsFiveYears: "home_energy.lasts_five_years",
   /* Line 17e. */
