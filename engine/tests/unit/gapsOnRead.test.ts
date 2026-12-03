@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 import { buildCatalogFromFixtures } from "../../src/catalog.js";
 import { defineForm, readPastGap, valueOrGap } from "../../src/defineForm.js";
 import { evaluateAllForms } from "../../src/engine.js";
-import { sum } from "../../src/money.js";
+import { numberOrBlank, sum } from "../../src/money.js";
+import { gapIn, lastBalance } from "../../src/state/ca/schedule-p/gaps.js";
 import { assumedNone, unsupported, type DerivationContext } from "../../src/types.js";
 
 const SOURCE = "form-test-gap-source";
@@ -54,10 +55,21 @@ defineForm<Lines, never>(READER, {
     "0.line.8": (form) => (typeof valueOrGap(form, source("1")) === "object" ? 3 : 4),
     // A line of a form that does not file is not a gap.
     "0.line.7": (form) => sum(form[`${NOT_FILED}.0.line.1`], 2),
+    // valueOrGap on a line blank behind a gap: a blank, counted as 0 here.
+    "0.line.9": (form) => {
+      const read = valueOrGap(form, `${READER}.0.line.1`);
+      return typeof read === "object" ? unsupported("Own reason.") : sum(numberOrBlank(read), 1);
+    },
+    // Schedule P (540)'s gap helpers (gaps.ts) on a line blank behind a gap.
+    "0.line.10": (form) => {
+      const gap = gapIn(form, `${READER}.0.line.1`);
+      if (gap) return gap;
+      return lastBalance(form, [`${READER}.0.line.1`, source("3")]);
+    },
   },
 });
 
-const LINES = ["1", "2", "3", "4", "5", "6", "7", "8"];
+const LINES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
 const catalog = buildCatalogFromFixtures(
   [SOURCE, READER, NOT_FILED].map((formId) => ({
@@ -124,6 +136,14 @@ describe("a line that reads a gap", () => {
 
   it("keeps its value when it read the line with valueOrGap() and handled the gap", () => {
     expect(result("8")).toMatchObject({ ok: true, value: 3 });
+  });
+
+  it("does not print a number from a line read with valueOrGap() that is blank behind a gap", () => {
+    expect(result("9")).toMatchObject({ ok: false, behindGap: ROOT });
+  });
+
+  it("Schedule P (540)'s gap helpers do not print a balance from a row blank behind a gap", () => {
+    expect(result("10")).toMatchObject({ ok: false, behindGap: ROOT });
   });
 
   it("does not see a gap on a form that does not file", () => {
