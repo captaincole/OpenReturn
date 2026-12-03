@@ -5,6 +5,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { withDeclinedFarms } from "../3115/declined.js";
 import { depreciationWaits } from "./expenses.js";
 import type { ScheduleFFilingInfo } from "./filingInfo.js";
 import { incomeWaits, inventoryMethodWaits } from "./income.js";
@@ -18,7 +19,12 @@ const MUST_FILE_KEY = "decisions.scope.must_file_schedule_f";
  */
 export function farmsForReturn(inputs: ResolverInputs) {
   const status = filingStatusOf(inputs);
-  return farmsOnReturn(inputs.facts, status === undefined || status === "married_filing_jointly");
+  const onReturn = farmsOnReturn(
+    inputs.facts,
+    status === undefined || status === "married_filing_jointly",
+  );
+  // MANUAL EDIT: a Form 3115 adjustment the decision keeps off the return is a gap (3115/declined.ts).
+  return { ...onReturn, farms: withDeclinedFarms(onReturn.farms, inputs) };
 }
 
 /*

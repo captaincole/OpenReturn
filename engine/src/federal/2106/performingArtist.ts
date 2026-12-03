@@ -8,10 +8,11 @@
  *    reads AGI; performingArtistAgiTest).
  * A married person files jointly unless the spouses lived apart all year; on a
  * joint return tests 1–3 are each spouse's own (one fact each) and test 4 is
- * the couple's.
+ * the couple's. "Lived apart all year" is the fact's own answer, else the
+ * return's (Form 1040 line 6d's question).
  */
 
-import type { EmployeeBusinessExpensesFactValue } from "../../facts/index.js";
+import { SPOUSE_KEYS, type EmployeeBusinessExpensesFactValue } from "../../facts/index.js";
 import type { FilingStatus } from "../../values.js";
 
 /* Tests 1 and 2: at least two employers, each paying $200 or more. */
@@ -24,17 +25,37 @@ export const PERFORMING_ARTIST_AGI_LIMIT = 16_000;
 const TESTS_MISSING =
   "A performing artist's fact does not state the employers paying $200 or more or the gross income from the performing arts (irs-2106-inst-2025::sec::line-10::b02).";
 
-/* Tests 1–3 and the married rule: true, false, or a gap when an answer is missing. */
+/*
+ * Marital status "shall be determined under section 7703(a)"
+ * (usc-26-2025::sec::s62::b-3): married at the end of the year, and a head of
+ * household who is married but lived apart from the spouse for the last 6
+ * months (section 7703(b)) is still married here. Undefined: not known.
+ */
+export interface Marriage {
+  filingStatus: FilingStatus | undefined;
+  married: boolean | undefined;
+  livedApartAllYear: boolean | undefined;
+}
+
+/*
+ * Tests 1–3 and the married rule: "if you are married, you must file a joint
+ * return unless you lived apart from your spouse for all of 2025"
+ * (irs-2106-inst-2025::sec::line-10::b03). True, false, a gap when the test
+ * answers are missing, or the key of the answer the married rule waits for.
+ */
 export function performingArtistTests(
   fact: EmployeeBusinessExpensesFactValue,
   expenses: number,
-  filingStatus: FilingStatus | undefined,
-): boolean | string {
+  marriage: Marriage,
+): boolean | string | { waits: string } {
   const employers = fact.performingArtsEmployersPaid200;
   const grossIncome = fact.performingArtsGrossIncome;
   if (employers === undefined || grossIncome === undefined) return TESTS_MISSING;
-  if (filingStatus === "married_filing_separately" && fact.livedApartFromSpouseAllYear !== true) {
-    return false;
+  if (marriage.filingStatus !== "married_filing_jointly" && marriage.livedApartAllYear !== true) {
+    if (marriage.married === undefined) return { waits: SPOUSE_KEYS.livedApartLastSixMonths };
+    if (marriage.married && marriage.livedApartAllYear === undefined)
+      return { waits: SPOUSE_KEYS.livedApartAllYear };
+    if (marriage.married) return false;
   }
   return (
     employers >= MIN_PERFORMING_ARTS_EMPLOYERS &&

@@ -100,7 +100,6 @@ describe("Form 2106, published examples", () => {
       }),
       placedInService: "2025-09-04",
       businessUse: 0.6,
-      ownerWages: 50000,
     });
     expect(lines).toMatchObject({ line31: 7320, line32: 1680, line36: 12200, line37: 7320 });
     // "You have reached your maximum depreciation deduction for 2025."
@@ -117,7 +116,6 @@ describe("Form 2106, published examples", () => {
       }),
       placedInService: "2025-05-15",
       businessUse: 0.4,
-      ownerWages: 50000,
     });
     expect(lines).toMatchObject({
       line31: 0,
@@ -135,7 +133,6 @@ describe("Form 2106, published examples", () => {
       depreciation: owned({ basis: 9200, subjectToPassengerAutomobileLimits: false }),
       placedInService: "2024-02-10",
       businessUse: 0.9,
-      ownerWages: 50000,
     });
     expect(lines).toMatchObject({ line32: 8280, line33: "200 DB 32%", line34: 2650, line38: 2650 });
   });
@@ -175,20 +172,17 @@ describe("Form 2106, published examples", () => {
 
 describe("Form 2106, limit tests", () => {
   const column = (overrides: Partial<Parameters<typeof vehicleLines>[0]> = {}) =>
-    vehicleLines(
-      {
-        placedInService: "2023-04-02",
-        totalMiles: 10000,
-        businessMiles: 6000,
-        ownership: "leased",
-        method: "actual_expenses",
-        operatingExpenses: 2000,
-        rentalCost: 4800,
-        inclusionAmount: 20,
-        ...overrides,
-      },
-      60000,
-    ) as VehicleLines;
+    vehicleLines({
+      placedInService: "2023-04-02",
+      totalMiles: 10000,
+      businessMiles: 6000,
+      ownership: "leased",
+      method: "actual_expenses",
+      operatingExpenses: 2000,
+      rentalCost: 4800,
+      inclusionAmount: 20,
+      ...overrides,
+    }) as VehicleLines;
 
   it("line 24c is 24a − 24b, line 26 adds 23, 24c and 25, line 27 is 26 × line 14, line 29 is 27 + 28", () => {
     const lines = column();
@@ -281,7 +275,6 @@ describe("Form 2106, limit tests", () => {
       depreciation: owned({ basis: 80000, specialAllowance: "elected_out" }),
       placedInService: "2025-02-01",
       businessUse: 1,
-      ownerWages: 90000,
     });
     expect(limited).toMatchObject({ line34: 16000, line36: 12200, line37: 12200, line38: 12200 });
     const unlimited = sectionDLines({
@@ -292,7 +285,6 @@ describe("Form 2106, limit tests", () => {
       }),
       placedInService: "2025-02-01",
       businessUse: 1,
-      ownerWages: 90000,
     });
     expect(unlimited).toMatchObject({ line36: undefined, line37: undefined, line38: 16000 });
   });
@@ -309,7 +301,6 @@ describe("Form 2106, limit tests", () => {
         depreciation: owned({ basis: 10000, specialAllowance: "claimed", acquiredDate }),
         placedInService: "2025-03-01",
         businessUse: 1,
-        ownerWages: 90000,
       });
     expect(at("2025-01-20")).toMatchObject({ line31: 10000, line32: 0, line38: 10000 });
     expect(at("2025-01-19")).toMatchObject({
@@ -326,7 +317,6 @@ describe("Form 2106, limit tests", () => {
         depreciation: owned({ basis: 10000, method: "straight_line", disposedMonth }),
         placedInService,
         businessUse: 1,
-        ownerWages: 90000,
       });
     expect(sold("2023-05-01", 3)).toMatchObject({ line34: 1000 });
     expect(sold("2023-11-01", 5)).toMatchObject({ line34: 750 });
@@ -336,21 +326,6 @@ describe("Form 2106, limit tests", () => {
   it("business use at 50% or less on a declining-balance car from an earlier year is a gap", () => {
     expect(typeof chartRate(owned(), "2022-06-01", 0.3)).toBe("string");
     expect(chartRate(owned(), "2025-06-01", 0.3)).toEqual({ method: "straight_line", percent: 10 });
-  });
-
-  it("section 179 above the owner's wages is a gap", () => {
-    expect(
-      typeof sectionDLines({
-        depreciation: owned({
-          basis: 30000,
-          section179Cost: 30000,
-          specialAllowance: "elected_out",
-        }),
-        placedInService: "2025-03-01",
-        businessUse: 1,
-        ownerWages: 5000,
-      }),
-    ).toBe("string");
   });
 });
 

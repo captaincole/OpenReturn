@@ -19,8 +19,11 @@ import { computeQdcg } from "../../../../src/worksheets/qdcg.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { berelainScenario as base } from "../../../scenarios/synthetic/berelain/index.js";
 
+/* The sales, and the Form 1099-S they name: with no sale to name it, it files Schedule D as a gap. */
 const isForm4797Fact = (fact: TaxFactRow) =>
-  fact.key.startsWith("business_property_sale.") || fact.key.startsWith("section_179_recapture.");
+  fact.key.startsWith("business_property_sale.") ||
+  fact.key.startsWith("section_179_recapture.") ||
+  fact.key.includes(".1099s.");
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
   decisionRow({
@@ -109,12 +112,16 @@ describe("Form 4797 with no facts", () => {
       unsupported: true,
       reason: "No Form 4797 or Form 4684 scenario yet.",
     });
-    // Only the 1099-DIV box 2a is left: it goes on Form 1040 line 7a with no Schedule D.
-    expect(without.files("schedule-d")).toBe(false);
+    /*
+     * Only the 1099-DIV is left. Its box 2b files Schedule D (Exception 1 of
+     * irs-1040-inst-2025::sec::line-7a::b01 does not apply): line 13 and 7a are box 2a.
+     */
+    expect(without.files("schedule-d")).toBe(true);
+    expect(without.value("schedule-d", SCHEDULE_D_LINE_19)).toBe(600);
     expect(without.value("form-1040", "line.7a")).toBe(1500);
   });
 
-  it("line 16 is the QDCG worksheet's tax and Schedule C line 6 is blank", () => {
+  it("line 16 is the Schedule D Tax Worksheet's tax (box 2b on line 19) and Schedule C line 6 is blank", () => {
     expect(without.value("schedule-c", "0.line.6")).toBeUndefined();
     const taxable = without.value("form-1040", "line.15") as number;
     const qdcg = computeQdcg({
@@ -124,7 +131,9 @@ describe("Form 4797 with no facts", () => {
       filingStatus: "single",
       taxYear: 2025,
     }).tax;
-    expect(without.value("form-1040", "line.16")).toBe(qdcg);
+    // The 600 of line 19 is taxed at 12% (the bracket of 29,129), not the QDCG worksheet's 0%.
+    expect(taxable).toBe(29129);
+    expect(without.value("form-1040", "line.16")).toBe(qdcg + 72);
   });
 
   it("files by decision alone as a gap, so nothing silently counts as zero", () => {

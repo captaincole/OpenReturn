@@ -113,15 +113,28 @@ describe("Form 8814 on tcb-ca-003", () => {
       "form-1040.line.16": [0, 135],
       "form-1040.line.16_from_form_8814": [undefined, true],
       "form-1040.line.18": [0, 135],
-      "form-1040.line.19": [0, 135],
-      "form-1040.line.21": [0, 135],
+      /*
+       * With a tax, Form 2441 line 11 takes line 9c, a gap here (line 30 column
+       * (d) with taxable benefits), and Credit Limit Worksheet A subtracts that
+       * credit: the child tax credit and the lines after it are blank behind
+       * the gap (gapsOnRead.ts), not 135 with the credit left out.
+       */
+      "form-1040.line.19": [0, undefined],
+      "form-1040.line.21": [0, undefined],
+      "form-1040.line.22": [0, undefined],
+      "form-1040.line.24": [0, undefined],
       "form-2441.0.line.7_agi": [16500, 16600],
       "form-2441.0.line.10_tax_liability_limit": [undefined, 135],
       "schedule-8812.0.line.1_form_1040_line_11a": [16500, 16600],
       "schedule-8812.0.line.3_modified_agi": [16500, 16600],
-      "schedule-8812.0.line.13_credit_limit_worksheet_a": [0, 135],
-      "schedule-8812.0.line.14_child_tax_credit_and_other_dependents": [0, 135],
-      "schedule-8812.1.line.16a_line12_minus_line14": [4400, 4265],
+      "schedule-8812.0.line.13_credit_limit_worksheet_a": [0, undefined],
+      "schedule-8812.0.line.14_child_tax_credit_and_other_dependents": [0, undefined],
+      "schedule-8812.1.line.16a_line12_minus_line14": [4400, undefined],
+      "schedule-8812.1.line.16b_qualifying_children_count": [2, undefined],
+      "schedule-8812.1.line.16b_qualifying_children_times_1700": [3400, undefined],
+      "schedule-8812.1.line.17_smaller_of_16a_16b": [3400, undefined],
+      "schedule-8812.1.line.20_line16b_at_least_5100_no": [true, undefined],
+      "schedule-8812.1.line.20_line16b_at_least_5100_yes": [false, undefined],
       "form-8995.0.line.11": [-15000, -14900],
       "form-8995.0.line.12": [0, 100],
     });

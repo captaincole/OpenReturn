@@ -7,6 +7,7 @@ import type { BindingFn, FormAccessor } from "../../defineForm.js";
 import type { RentalFactValue, ScopedDepreciation } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { methodChangeGapOf } from "../3115/receivers.js";
 import { activityDepreciation, line44 } from "../4562/lines.js";
 import { dwellingUseOf } from "../rentals/dwellingUse.js";
 import type { PropertyColumn, ScheduleEFilingInfo } from "./filingInfo.js";
@@ -74,6 +75,8 @@ const RENTAL_AMORTIZATION_GAP =
  * the rental's amortization is a gap (rentalDepreciationGap says why).
  */
 function knownLine18(property: RentalFactValue): { amount: number | undefined } | undefined {
+  // MANUAL EDIT: a Form 3115 change that waits for an answer holds lines 18 to 21 (federal/3115/placement.ts).
+  if (property.methodChangeHold?.kind === "waits") return undefined;
   const result = line18(property);
   if (result.kind !== "amount" || (line44(property.depreciation) ?? 0) > 0) return undefined;
   return { amount: result.amount };
@@ -236,7 +239,13 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
       key === "depreciationOrDepletion"
         ? afterDepreciation(read)
         : key === "other"
-          ? withGap((property) => buildingDeductionGap(property) ?? personalUseGap(property))(read)
+          ? // MANUAL EDIT: a Form 3115 change holds line 19 (federal/3115/receivers.ts).
+            withGap(
+              (property) =>
+                methodChangeGapOf(property.methodChangeHold) ??
+                buildingDeductionGap(property) ??
+                personalUseGap(property),
+            )((property) => (property.methodChangeHold ? undefined : read(property)))
           : expenseLine(read);
   }
   return out as PartIBindings;
