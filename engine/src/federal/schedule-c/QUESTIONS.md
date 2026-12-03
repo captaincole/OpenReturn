@@ -93,14 +93,14 @@ so the form has no `DECISIONS.md`.
   self-employment tax on these earnings ... If you had both self-employment
   income and statutory employee income, you must file two Schedules C"
   (`irs-1040sc-inst-2025::sec::line-1::b01`).
-- Engine today: a business fact is self-employment income, so its box is
-  unchecked. A W-2 with box 13 "Statutory employee" checked makes the box a
-  gap on each copy. Form 1040 line 1a still takes that W-2's box 1.
-- Proposal: one more Schedule C copy for each statutory W-2, with box 1 on
-  line 1 and the box checked, its expenses as stated answers, and no
-  Schedule SE amount. Form 1040 line 1a would leave the wages out, and the
-  QBI and earned income forms would read the copy. This changes Form 1040
-  and the copies of Schedule C, so a person decides.
+- Done (2026-12-02, law audit schedule-c-F1, decided by the owner): each
+  statutory W-2 is a Schedule C copy of its own (facts/kinds/statutoryEmployee.ts),
+  with box 1 on line 1 and the box checked. A business fact names the W-2
+  (`statutoryEmployeeW2`) and holds the expenses; until one does, the copy
+  asks for `business.statutory-employee-<employer>`. Form 1040 line 1a
+  leaves the wages out, Schedule SE leaves the profit out, and Form 8995 and
+  Form 2441 read the copy. The earned income credit (Worksheet B Part 3),
+  Schedule 8812's Earned Income Worksheet and FTB 3514 stay named gaps.
 
 ### B. Attached explanations (line 33c "Other", line 34 "Yes")
 
@@ -133,5 +133,5 @@ so the form has no `DECISIONS.md`.
 | Lines 33a to 33c, 34 | Stated rule (the form face); 33c checked and 34 Yes unsupported |
 | Line F (3) specify | Stated rule (the form face) |
 | Line J | Stated rule (the form face); own reading after line I "No" |
-| Line 1's statutory box | Own reading (unchecked for a business); unsupported with a statutory W-2 |
+| Line 1's statutory box | Stated rule (irs-1040sc-inst-2025::sec::line-1::b01): checked on a statutory W-2's own copy, unchecked for a business |
 | Part II, Part IV, Part V for a goods seller | Stated rule (lines 13 and 22 "not included in Part III") |

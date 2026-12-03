@@ -252,7 +252,8 @@ describe("no answers, nothing changes", () => {
       expect(lines.value(`schedule-1.1.line.${line}`)).toBeUndefined();
     }
     expect(lines.value("schedule-1.0.line.7")).toBe(4800);
-    expect(lines.value("form-1040.line.1a")).toBe(64000 + 9500 + 1850);
+    // 1040-F22: the Larkspur W-2's box 11 asks how much of box 1 is a pension, so line 1a waits.
+    expect(lines.value("form-1040.line.1a")).toBeUndefined();
     expect(lines.files?.ok && lines.files.value).toBe(true);
   });
 });

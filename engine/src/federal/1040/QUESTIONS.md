@@ -6,6 +6,8 @@ Block ids are in `irs-1040-inst-2025::sec::` unless named. This file covers the 
 
 1. **Lines 35a and 36 with a penalty (row 1040-1 of `DECISIONS.md`).** "subtract the penalty from the amount you would otherwise enter on line 35a or line 36" (`figuring-the-penalty::b01`). The engine takes it off line 35a first and keeps the stated line 36. Changes how the overpayment is split, not the total.
 
+23. **The section 962 income (rows 1040-2 and 1040-3 of `DECISIONS.md`).** The election's tax reads the inclusions from Forms 5471 and 8992 and the section 78 amounts from Form 1118; Form 8993 line 24 only when no inclusion form reports an amount. The Form 1118 credit is never more than the figured tax.
+
 ## Should we do this now
 
 2. **The boxes at the top of page 1.** Done. The 1040 instructions in the corpus say nothing about "Filed pursuant to section 301.9100-2", "Combat zone" or "Other" (`irs-1040-face-2025::sec::face-page-1::b01`). Form 4952 says "Write “Filed pursuant to section 301.9100-2” on the amended return" (`irs-4952-form-2025::sec::line-4g::b04`). Each is a stated answer; no answer, blank. "Other" prints the stated notation, and its amount and detail when stated. No dollars.
@@ -27,6 +29,9 @@ Block ids are in `irs-1040-inst-2025::sec::` unless named. This file covers the 
 18. **The preparer's firm name and EIN.** Done. "Firm’s name": with none stated, the preparer's own name, as on Form 540. The EIN prints as "XX-XXXXXXX" (the box holds ten characters).
 19. **Lines 1f, 30 and line 16 box 3.** Done. Before, each kept a gap on every return that had no Form 8839 or no box 3 tax. Now each is blank when its form or tax is absent. No locked value changed.
 20. **A recharacterization coded R.** Done (law audit 1040-F32, 2026-12-03). Code R is a 2024 contribution recharacterized in 2025 (`irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b05`). The 2025 Form 8606 instructions speak of a 2025 contribution: "If the recharacterization occurred in 2026, report the amount transferred only in the attached statement, and not on your 2025 or 2026 tax return" (`irs-8606-inst-2025::sec::part-i::b01`). The engine applies the same rule one year earlier, so a code R row goes on no line; a code N row goes on line 4a with 0 on line 4b. No text says otherwise; a person may confirm.
+21. **Line 16 box 3 "962" (2026-12-03).** Done. "Check box 3 and enter the amount and “962”" (`line-16::b01`). The entry prints whenever the return has the election, with its amount, $0 included: the inclusions leave Schedule 1 lines 8n and 8o (`line-8o::b01`), and box 3 says where their tax went. A $0 tax is common: a foreign tax credit can take all of it. The seven Form 1118 fixtures (`moridin` and the others) print "962 0". No dollars. The tax is 21% of the inclusions and section 78 amounts less Form 8993 line 29 (`cfr-26-2025::sec::s1.962-1::b-1-i`), less the Form 1118 credit (`federal/section962Tax.ts`). Not now: the statement the line asks for ("Attach a statement showing how you figured the tax"), because the engine writes no statements; `section962Figures` holds every amount it would show.
+22. **The section 962 tax and the forms that read line 16 (2026-12-03).** Form 1116 line 20 leaves it out: "Do not include in the amount of your total U.S. tax liability ... the amount of your U.S. tax liability computed with respect to amounts subject to section 962" (`irs-pub-514-2025::sec::limit-on-the-credit::b02`, `::b03`), where the Form 1116 instructions send an elector (`irs-1116-inst-2025::sec::foreign-taxes-eligible-for-a-credit::b03`). Forms 6251 (line 10), 8801, 3800, 2210, 8912, 8834 and 8911 say nothing about the election and read line 16 as printed. Section 26(b)(1) counts every chapter 1 tax as regular tax, the section 962 tax included.
+24. **Line 16 box 3 "965INC" (law audit 1040-F43, 2026-12-03).** Done. A deferred S corporation net 965 tax liability triggered in 2025 is added to line 16 with "965INC" (`single-1::b02`; `federal/965-a/triggered.ts`); with an installment election Schedule 3 line 13d takes the part left after year 1 (`line-13d::b01`). Form 3800 line 7 leaves it out (`irs-3800-inst-2025::sec::line-7::b01`). Not now: Form 2210 line 1 "may exclude the amount of your net tax liability under section 965" (`irs-2210-inst-2025::sec::line-1::b01`); the engine keeps it in, so a penalty can be higher than the taxpayer must pay (Form 2210's folder).
 
 ## Pattern change: proposals for a discussion
 
@@ -56,5 +61,6 @@ Block ids are in `irs-1040-inst-2025::sec::` unless named. This file covers the 
 | Former spouse SSN, line 28 box, line 36, lines 35b–35d | Stated answers; the 35a/36 split is row 1040-1 |
 | Designee, IP PINs, preparer | Stated answers |
 | Lines 1f, 30, line 16 box 3 | Stated rule |
+| Line 16, the section 962 tax | Published example with numbers (26 CFR 1.962-1(c)(2), in `tests/unit/federal/section962.test.ts`); the sources are rows 1040-2 and 1040-3 |
 
-No line finished here has a published example with numbers in the corpus.
+Apart from the section 962 tax, no line finished here has a published example with numbers in the corpus.

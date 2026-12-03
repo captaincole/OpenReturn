@@ -14,7 +14,6 @@ import {
   rentalsWithUnmodeledQbi,
   rentalsWithoutQbiAnswer,
 } from "../qbi/resolveInfo.js";
-import { isStatutoryEmployeeRow } from "../qbi/statutoryEmployees.js";
 import { qbiMustFile } from "../qbi/whichForm.js";
 import type { Form8995AFilingInfo } from "./filingInfo.js";
 
@@ -49,8 +48,7 @@ export function resolve8995AInfo(inputs: ResolverInputs): Form8995AFilingInfo {
  * Line 1(b) needs the specified-service answer. Lines 4 and 7 (W-2 wages, UBIA)
  * matter only above the threshold (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b01),
  * so they are asked only when taxable income before the QBI deduction may be
- * above it (qbiIncomeMayExceedThreshold). A statutory employee's W-2 row is a
- * gap whose answers no fact holds, so nothing is asked for it.
+ * above it (qbiIncomeMayExceedThreshold).
  */
 function missingBusinessAnswers(inputs: ResolverInputs, businesses: QbiBusiness[]): string[] {
   const mayBeAbove = qbiIncomeMayExceedThreshold(inputs);
@@ -60,9 +58,7 @@ function missingBusinessAnswers(inputs: ResolverInputs, businesses: QbiBusiness[
       (business.w2WagesPaid !== undefined && business.qualifiedPropertyUbia !== undefined));
   return missingInputs(
     Object.fromEntries(
-      businesses
-        .filter((business) => !isStatutoryEmployeeRow(business))
-        .map((business) => [business.factKey, answered(business) ? true : undefined]),
+      businesses.map((business) => [business.factKey, answered(business) ? true : undefined]),
     ),
   );
 }

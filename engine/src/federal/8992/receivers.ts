@@ -6,15 +6,16 @@
  * line 5" (irs-1040-inst-2025::sec::line-8o::b01). Schedule A (Form 8992)
  * sends nothing itself, so the inclusion is counted once.
  *
- * A section 962 election moves the tax on this income to Form 1040 line 16
- * (line-8o::b01); the engine does not compute it, so line 8o is a gap.
+ * A section 962 election moves the tax on this income to Form 1040 line 16:
+ * "do not report that income on line 8n or 8o" (line-8o::b01), so line 8o is
+ * blank and the election's tax reads line 5 (federal/section962Tax.ts).
  */
 
 import { atLeast, sum } from "../../money.js";
 import type { MustFileFallback, ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { scheduleARowSources } from "../8992-schedule-a/sources.js";
-import { hasSection962Election, section962InclusionReason } from "../section962.js";
+import { hasSection962Election, section962ElectionDecided } from "../section962.js";
 import type { Form8992FilingInfo } from "./filingInfo.js";
 import { resolve8992Info } from "./resolveInfo.js";
 
@@ -22,16 +23,19 @@ type Info = Pick<Form8992FilingInfo, "mustFile" | "form8992Figures" | "form8992G
 
 const files8992 = (info: Info) => info.mustFile?.["form-8992"]?.value === true;
 
-/* Schedule 1 line 8o: Form 8992, Part II, line 5; blank when 0, with no Part II, or while it waits. */
-export function form8992Line8o(info: Info): number | Unsupported | undefined {
-  if (!files8992(info)) return undefined;
+/* The GILTI inclusion, Part II line 5: 0 when the form does not file or has no Part II, "waits" while Schedule A waits. */
+export function form8992Gilti(info: Info): number | Unsupported | "waits" {
+  if (!files8992(info)) return 0;
   if (info.form8992Gap !== undefined) return unsupported(info.form8992Gap);
-  const line5 = info.form8992Figures?.lines.partII?.line5 ?? 0;
-  if (line5 === 0) return undefined;
-  // With a section 962 election the inclusion is not on line 8o (irs-1040-inst-2025::sec::line-8o::b01).
-  return hasSection962Election(info)
-    ? unsupported(section962InclusionReason("8o", "section 951A (GILTI)"))
-    : line5;
+  if (info.form8992Figures === undefined) return "waits";
+  return info.form8992Figures.lines.partII?.line5 ?? 0;
+}
+
+/* Schedule 1 line 8o: Form 8992, Part II, line 5; blank when 0, with no Part II, while it waits, or with a section 962 election. */
+export function form8992Line8o(info: Info): number | Unsupported | undefined {
+  if (hasSection962Election(info)) return undefined;
+  const line5 = form8992Gilti(info);
+  return line5 === "waits" || line5 === 0 ? undefined : line5;
 }
 
 /*
@@ -40,7 +44,7 @@ export function form8992Line8o(info: Info): number | Unsupported | undefined {
  * blank line 8o as 0 and give a total that looks complete.
  */
 export function form8992Line9Hold(info: Info): Unsupported | "waiting" | undefined {
-  if (!files8992(info)) return undefined;
+  if (!files8992(info) || hasSection962Election(info)) return undefined;
   if (info.form8992Gap !== undefined) return unsupported(info.form8992Gap);
   return info.form8992Figures === undefined ? "waiting" : undefined;
 }
@@ -49,8 +53,10 @@ export function form8992Line9Hold(info: Info): Unsupported | "waiting" | undefin
 export function form8992ScheduleOneFallback(inputs: ResolverInputs): MustFileFallback {
   const info = resolve8992Info(inputs);
   const line5 = info.form8992Figures?.lines.partII?.line5 ?? 0;
+  // With a section 962 election line 8o is blank, so it files no Schedule 1.
   const value =
     files8992(info) &&
+    !section962ElectionDecided(inputs) &&
     (line5 > 0 || info.form8992Gap !== undefined || info.form8992Figures === undefined);
   return {
     rule: `fallback: Form 8992, Part II, line 5 $${line5} on line 8o (or a Form 8992 that waits or is a gap)`,
