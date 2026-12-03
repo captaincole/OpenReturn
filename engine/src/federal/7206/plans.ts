@@ -28,7 +28,7 @@ export const GAPS = {
   partnerEarnings:
     "A partnership K-1 on the return shows net earnings from self-employment (box 14, code A): Form 7206 line 5 adds them, and Schedule SE, which the engine figures from Schedules C and F only, leaves them out of Schedule 1 line 15.",
   spouseBusiness:
-    "A business or farm on this joint return is the spouse's: the spouse's Schedule SE is not modeled, so Schedule 1 line 15, which line 7 shares out, is not known.",
+    "A business or farm on this joint return is the spouse's: line 5 adds every business and farm on the return and line 7 shares out all of Schedule 1 line 15, which adds both spouses' Schedules SE; neither is split by the plan owner.",
   missingBusiness: "The plan names a business, farm or W-2 that is not on the return.",
   noBox5:
     "The S corporation's W-2 shows no Medicare wages (box 5), which line 11 takes (irs-7206-face-2025::sec::face-page-1::b03).",

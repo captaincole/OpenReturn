@@ -33,7 +33,7 @@ Not done now, each for one reason:
 ## Pattern change: proposals for a discussion
 
 - Split line 13 among its sources for QBI. Before: Form 8995 and 8995-A take all of line 13 as the deductible part of SE tax of a business (`federal/qbi/lines.ts`), so with church employee income QBI is too low by the wages' part. After: each source's share of line 6 (line 4c parts by business, line 5b for wages) goes to its own source; no instruction gives the split (`irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15`).
-- A spouse's Schedule SE on a joint return. Before: one Schedule SE, the taxpayer's; a spouse's business leaves who-must-file open. After: one copy per person through the copies mechanism, with every reader (Schedule 1 line 15, Schedule 2 line 4, Form 8959, Form 2441, the EIC) reading each copy.
+- A spouse's Schedule SE on a joint return. Done (law audit schedule-se-F2, 2026-12-02): one copy per person who files (`person.ts`, `copies.ts`, spec.ts `copies`), each with its owner's businesses, farms, answers (the spouse's under `self_employment.spouse.`) and wage base. Schedule 1 line 15, Schedule 2 line 4, Form 8959 line 8, the IRA deduction, Forms 2441, 5074, 8606 and 8689, the EIC Worksheet B and the QBI forms read each copy. Form 2210 Schedule AI Part II with two copies, Form 7206 and Form 8990 line 22 with a spouse's business stay named gaps. A spouse's K-1 box 14 earnings, like the taxpayer's, have no route (finding schedule-se-F3).
 
 ## Confidence by field group
 

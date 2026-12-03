@@ -112,8 +112,8 @@ Each question has its source and the default the code uses now.
     line 8p (`federal/461/QUESTIONS.md`). A K-1 stopped at an earlier stage
     is not added; its own gap makes Form 461's line 5 a gap.
 13. **Scenario `lan`: who owns which business.** The task gives the spouse the
-    Schedule C and the taxpayer the S corporation. A spouse's Schedule SE on a
-    joint return is not modeled (`schedule-se/resolveInfo.ts`). Default: the
+    Schedule C and the taxpayer the S corporation. When the scenario was
+    written a spouse's Schedule SE was not modeled. Default: the
     taxpayer (first on the return) has the Schedule C; the spouse owns the S
     corporation. The K-1 holding then shows a spouse's K-1 on a joint return.
 14. **Scenario `lan`: the son is 18.** With self-employment, Schedule 8812 line

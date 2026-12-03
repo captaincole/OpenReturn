@@ -59,8 +59,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 10. Schedule SE line 8c on a joint return
 
 - Source: line 8c is "Wages subject to social security tax from Form 8919, line 10". Schedule SE is the form of the person with self-employment income.
-- Default: the engine models only the taxpayer's Schedule SE, so line 8c takes the taxpayer's Form 8919 line 10. A spouse's Form 8919 does not reach it. Line 8b (Form 4137) does the same.
-- Changes dollars: no for the taxpayer. A spouse's Schedule SE is not modeled.
+- Default: each person's Schedule SE line 8c takes that person's own Form 8919 line 10 (`schedule-se/resolveInfo.ts`); line 8b takes the person's own Form 4137 the same way.
+- Changes dollars: no.
 
 ## 11. Rounding of line 8, and of lines 11 to 13 on rounded amounts
 

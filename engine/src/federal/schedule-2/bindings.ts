@@ -17,7 +17,7 @@ import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { totalOver } from "../8936/credit.js";
 import { line20From965A } from "../965-a/receivers.js";
 import { householdEmploymentTaxes, householdEmploymentTaxesWait } from "../schedule-h/results.js";
-import { spouseSelfEmploymentGap } from "../schedule-se/spouse.js";
+import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import type { Schedule2FilingInfo } from "./filingInfo.js";
 import {
   form8621Line,
@@ -113,16 +113,14 @@ export function register(): void {
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-4-3::b01: Schedule SE line 12.
        * A gap when Form 4563 excludes self-employment income (federal/4563/receivers.ts),
        * or when a notary's fees sit next to a Schedule SE that files (ownBindings.ts).
-       * A gap too when the spouse on a joint return owes self-employment tax: "Enter
-       * the combined SE tax on Schedule 2 (Form 1040), line 4"
-       * (irs-1040sse-inst-2025::sec::joint-returns::b01), and the engine's
-       * Schedule SE is the taxpayer's (federal/schedule-se/spouse.ts).
+       * On a joint return where both spouses file a Schedule SE, "Enter the
+       * combined SE tax on Schedule 2 (Form 1040), line 4"
+       * (irs-1040sse-inst-2025::sec::joint-returns::b01): line 12 of each copy.
        */
       "0.line.4_self_employment_tax": (form, info) =>
         lineFourGap(info) ??
         selfEmploymentTaxGap(info) ??
-        spouseSelfEmploymentGap(info) ??
-        total(form["schedule-se.0.line.12"]),
+        withLaterScheduleSECopies(form["schedule-se.0.line.12"], info, "0.line.12"),
       /*
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-5-2::b01: "the total of any taxes
        * from Form 4137", line 13 of each spouse's form. Blank when no Form 4137 files.

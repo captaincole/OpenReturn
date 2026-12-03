@@ -37,9 +37,10 @@ DECISIONS.md has no row.
    63). Example: Part I line 4 $200 and a stated Part II yes; before, line 63
    printed $200 and line 64 a total without the Part II tax; now line 63 names
    the Part II reason and line 64 is blank. With no stated yes the values do
-   not change (file: `engine/src/state/ca/540/otherTaxes.ts`). A Part I line 2
-   gap or a Part III gap with another amount still reads as blank on line 63
-   (pattern change 2 below).
+   not change (file: `engine/src/state/ca/540/otherTaxes.ts`). Since the law
+   audit (3805p-F9), line 63 asks FTB 3805P for the tax of every part
+   (`taxTotal.ts`): a Part I or Part III gap is a gap on line 63 too, and a
+   part that waits makes it wait.
 4. **The signature date is blank also when the form is filed by itself.**
    Source: ca-3805p-face-2025::sec::face-part-iii::b01, "Signature. Complete
    only if you are filing this form by itself and not with your tax return";
@@ -74,17 +75,17 @@ DECISIONS.md has no row.
    reads another form's unsupported line as blank, so a collector line with
    `sumOrBlank` adds the other parts and prints a total (Form 540 line 63 now
    asks FTB 3805P's Part II rule by hand). After: the accessor, or a second
-   accessor for collectors, gives the gap, and line 63 uses `sumWhenAllKnown`
-   for the parts of a form that files, so a Part I or Part III gap holds the
-   total too.
+   accessor for collectors, gives the gap. Form 540 line 63 no longer needs
+   it for FTB 3805P (`taxTotal.ts`); the credit recapture forms still read as
+   blank there.
 
 ## Confidence by field group
 
 | Fields | Confidence |
 | --- | --- |
 | Header | stated rule (unchanged) |
-| Part I, lines 1–4 | stated rule; examples in tests/unit/state/ca/3805p/evaluate.test.ts (unchanged) |
+| Part I, lines 1–4 | stated rule; examples in tests/unit/state/ca/3805p/evaluate.test.ts and lawAudit.test.ts |
 | Part II, lines 5–6 | stated rule: blank with no amount; a stated amount is a gap (pattern change 1) |
 | Part II, lines 7–8 | published example with numbers (Pub. 970, the $25 and $75 Coverdell examples, for the amounts that reach line 5) |
-| Part III, lines 9–11 | stated rule (unchanged) |
+| Part III, lines 9–11 | stated rule; an Archer MSA rollover (Form 8853 line 6b) is a gap |
 | Signature area | stated rule (blank when attached); own reading when filed alone (items 4, 5) |

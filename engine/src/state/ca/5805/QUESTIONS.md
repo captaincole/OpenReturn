@@ -126,14 +126,12 @@ Each is decided by the author, with a row in `DECISIONS.md` and a
 
 ## Pattern change: proposals for a discussion
 
-1. **The form leaves the return when it stops.** Before: the form stays on
-   the return when the face says "Do not file form FTB 5805" (line 4, line
-   10), because `filesOnlyWithAmountOn` counts only an amount above 0 or a
-   checked box, and Part I's answers are single-select "yes" values. After:
-   the gate counts a single-select "yes", and the spec names line 13 and the
-   three Part I questions (a Yes files "even if you do not owe a penalty",
-   `ca-540-inst-2025::sec::line-113-underpayment-of-estimated-tax::b03`); this
-   changes `engine.ts`.
+1. **The form leaves the return when it stops.** Done (law audit 5805-F4,
+   2026-12-02) with no change to `engine.ts`: the spec names Form 540 line
+   113's FTB 5805 box, which is checked exactly when line 13 holds a penalty
+   or a Part I answer is Yes, and Part I line 1, which is blank while the
+   form waits and a gap with it. A form with no penalty and no Yes leaves the
+   return (line 4 under $500, line 10 at 0, no underpayment on Worksheet II).
 2. **Form 540NR.** Before: every line is a gap on a return with no Form 540.
    After: Part II reads Form 540NR lines 63, 71, 72, 81 and 83, and Part III
    prorates the tax with Worksheet I (`worksheet-i-prorated-tax-for-form-540nr-filers::b01`).

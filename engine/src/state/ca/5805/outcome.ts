@@ -9,12 +9,17 @@ import { numberOrBlank, roundDollars, sum } from "../../../money.js";
 import type { FilingStatus } from "../../../values.js";
 import type { Form3803FilingInfo } from "../3803/filingInfo.js";
 import { caTaxOnTaxableIncome } from "../540/tax.js";
+import type { Carried, Form5870AFilingInfo } from "../5870a/filingInfo.js";
 import { LINE_29_FEDERAL_AGI_THRESHOLD } from "../schedule-ca/itemizedWorksheet.js";
 import type { Form5805Answers, Form5805FilingInfo } from "./filingInfo.js";
 import { form5805, type Form5805Inputs, type Form5805Result } from "./form.js";
+import { isHighIncome } from "./partII.js";
 import type { PartIIIColumnInputs, PartIIIInputs } from "./partIII.js";
 
-export type Form5805Info = Form5805FilingInfo & Form3803FilingInfo;
+export type Form5805Info = Form5805FilingInfo &
+  Form3803FilingInfo &
+  Pick<Form5870AFilingInfo, "form5870ATax" | "form5870ABehavioralHealthTax">;
+type NotReady = "waiting" | { gap: string };
 type Accessor = { readonly [fieldId: string]: unknown };
 
 export type Form5805Outcome =
@@ -28,6 +33,50 @@ const NO_FORM_540 =
 
 const read = (form: Accessor, line: string) => numberOrBlank(form[`form-540.line.${line}`]);
 const amount = (form: Accessor, line: string) => read(form, line) ?? 0;
+
+/* Schedule P (540) Part III line 25, which Form 540 line 61 takes. */
+const ADJUSTED_AMT = "schedule-p.3.part3.25_adjusted_amt_col_c";
+
+const files = (info: Form5805Info, formId: string) => info.mustFile?.[formId]?.value === true;
+
+/* An FTB 5870A amount for Form 540 that is not known yet: it waits, or it is a gap. */
+function trustAmountNotReady(info: Form5805Info, carried: Carried): NotReady | undefined {
+  if (!files(info, "form-5870a") || carried === undefined) return undefined;
+  if (carried === "waits") return "waiting";
+  return "gap" in carried ? { gap: carried.gap } : undefined;
+}
+
+/*
+ * Line 1's parts that Form 540 reads as blank while they are not known: line
+ * 61 while Schedule P files with its AMT to come, and FTB 5870A's taxes on
+ * lines 34 and 62 while they wait or are a gap. Form 540 line 64 waits on the
+ * same parts; a blank is never a $0 here.
+ */
+function line1NotReady(form: Accessor, info: Form5805Info): NotReady | undefined {
+  const trustTax = trustAmountNotReady(info, info.form5870ATax);
+  const trustHealthTax = trustAmountNotReady(info, info.form5870ABehavioralHealthTax);
+  const gap = [trustTax, trustHealthTax].find((each) => typeof each === "object");
+  if (gap !== undefined) return gap;
+  const amtWaits = files(info, "schedule-p") && numberOrBlank(form[ADJUSTED_AMT]) === undefined;
+  return amtWaits || trustTax === "waiting" || trustHealthTax === "waiting" ? "waiting" : undefined;
+}
+
+/*
+ * Line 5 before the high-income rule: the 2024 tax times its rate; undefined
+ * with no 12-month 2024 return. It waits on the 2024 tax or California AGI,
+ * unless the 2025 California AGI makes line 5 line 2 (partIILines).
+ */
+function priorYearTaxShown(
+  form: Accessor,
+  info: Form5805Info,
+  answers: Form5805Answers,
+): number | undefined | "waiting" {
+  if (answers.noTwelveMonthReturn) return undefined;
+  const prior = info.priorYearCaTax;
+  const rate = info.priorYearSafeHarborRate;
+  if (prior !== undefined && rate !== undefined) return roundDollars(prior * rate);
+  return isHighIncome(amount(form, "17_ca_agi"), answers.separateReturn) ? undefined : "waiting";
+}
 
 /*
  * DECISION (2026-12-01, by the author, 5805-3): Part III line 13 in columns (a) to (c).
@@ -105,15 +154,17 @@ function inputsOf(
   form: Accessor,
   info: Form5805Info,
   answers: Form5805Answers,
-): Form5805Inputs | "waiting" | { gap: string } {
+): Form5805Inputs | NotReady {
+  const notReady = line1NotReady(form, info);
+  if (notReady !== undefined) return notReady;
   const tax = read(form, "48_tax_after_credits");
-  if (tax === undefined) return "waiting";
+  const shown = priorYearTaxShown(form, info, answers);
+  if (tax === undefined || shown === "waiting") return "waiting";
   const status = info.californiaFilingStatus ?? answers.filingStatus;
-  const prior = info.priorYearCaTax;
-  const rate = info.priorYearSafeHarborRate;
   const base: Form5805Inputs = {
     partII: {
       taxAfterCredits: tax,
+      lumpSumTax: read(form, "34_tax_amount"),
       alternativeMinimumTax: amount(form, "61_alternative_minimum_tax"),
       behavioralHealthTax: amount(form, "62_behavioral_health_services_tax"),
       withholding: sum(
@@ -122,10 +173,7 @@ function inputsOf(
       ),
       californiaAgi: amount(form, "17_ca_agi"),
       separateReturn: answers.separateReturn,
-      priorYearTaxShown:
-        answers.noTwelveMonthReturn || prior === undefined || rate === undefined
-          ? undefined
-          : roundDollars(prior * rate),
+      priorYearTaxShown: shown,
     },
     estimatedPaymentsTotal: answers.estimatedPaymentsTotal,
     estimatedPayments: answers.estimatedPayments,
@@ -145,7 +193,7 @@ export function form5805Outcome(form: Accessor, info: Form5805Info): Form5805Out
   if (info.mustFile?.["form-5805"]?.value !== true || !answers) return { kind: "not_filed" };
   if (!answers.files540) return { kind: "gap", reason: NO_FORM_540 };
   if (answers.gap) return { kind: "gap", reason: answers.gap };
-  if (answers.datedPaymentsWait) return { kind: "waiting" };
+  if (answers.datedPaymentsWait || answers.priorYearWithholdingWaits) return { kind: "waiting" };
   if (answers.filedBeforeFebruary1 && answers.underpaymentPaidOn === undefined) {
     return { kind: "waiting" };
   }
