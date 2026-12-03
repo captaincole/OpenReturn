@@ -117,7 +117,7 @@ function viewOf(lines: LineLookup, replaced: Record<string, unknown>): FormAcces
 const lineAmount = (lines: LineLookup, fieldId: string): Amount => amountOf(lines(fullId(fieldId)));
 
 /* "files" wins, then a gap, then a wait. */
-function firstOf(verdicts: LinesVerdict[]): LinesVerdict {
+export function firstOf(verdicts: LinesVerdict[]): LinesVerdict {
   const order: LinesVerdict[] = ["files", "gap", "waits"];
   return order.find((verdict) => verdicts.includes(verdict)) ?? "does_not_file";
 }
@@ -215,14 +215,17 @@ function owesAmt(lines: LineLookup, info: SchedulePFilingInfo): LinesVerdict {
  * listed ones reduce tax below the tentative minimum tax
  * (ca-rtc-2025::sec::s17039::c-1), and this credit is not listed.
  */
-function sectionA1Credit(lines: LineLookup): LinesVerdict {
+export function sectionA1Credit(lines: LineLookup): LinesVerdict {
   const credit = lineAmount(lines, LINE_5_CREDIT);
   if (credit === "gap") return "gap";
   return credit !== undefined && credit > 0 ? "files" : "does_not_file";
 }
 
 /* "line 21, is more than ... line 22, and you have one or more adjustments on ... line 4 or line 7 through line 13l". */
-function adjustmentsOverExemption(lines: LineLookup, info: SchedulePFilingInfo): LinesVerdict {
+export function adjustmentsOverExemption(
+  lines: LineLookup,
+  info: SchedulePFilingInfo,
+): LinesVerdict {
   const adjustments = ADJUSTMENT_LINES.map((line) => lineAmount(lines, line));
   const hasAdjustment = adjustments.some((amount) => typeof amount === "number" && amount !== 0);
   if (!hasAdjustment) return adjustments.includes("gap") ? "gap" : "does_not_file";

@@ -22,6 +22,7 @@ import type { FilingStatus } from "../../../values.js";
 import { caExemptionCreditsAfterLimit } from "../../../worksheets/caAgiLimitation.js";
 import type { CreditRow } from "../3804-cr/lines.js";
 import { nonresidentRentersCredit, ratioDigits } from "../540nr/lines.js";
+import { isGap } from "../schedule-p/gaps.js";
 import {
   claimsDependentParent,
   claimsJointCustody,
@@ -47,9 +48,6 @@ type LineCredit = number | null | Unsupported | undefined;
 
 /* A Form 540NR line, read across forms. */
 const NR = (line: string) => `form-540nr.${line}`;
-
-const isGap = (value: unknown): value is Unsupported =>
-  typeof value === "object" && value !== null && "unsupported" in value;
 
 const statusOf = (info: Info): FilingStatus | undefined =>
   info.californiaFilingStatus ?? info.filingStatus;
@@ -197,9 +195,27 @@ function sectionB1Credits(form: Form, info: Info): Record<SectionB1Line, LineCre
   };
 }
 
+const LINES_BEFORE: Record<SectionB1Line, readonly SectionB1Line[]> = {
+  12: [],
+  13: [12],
+  14: [12, 13],
+  15: [12, 13, 14],
+};
+
+/*
+ * Each line's row from line 11 column (c). A line that takes a credit reads
+ * line 11 plainly, so a gap there leaves it blank behind the gap
+ * (gapsOnRead.ts), and a gap on an earlier line that takes a credit is its gap:
+ * the balance it starts from is not known (Schedule P (540)'s rule, law audit
+ * schedule-p-F6). A line with no credit stays blank and reads nothing.
+ */
 const rowOf = (form: Form, info: Info, line: SectionB1Line) => {
+  const credits = sectionB1Credits(form, info);
+  if (credits[line] === null) return null;
   const opening = numberOrBlank(form["2.part3.11_tax_balance_col_c"]);
-  return sectionB1Rows(sectionB1Credits(form, info), opening)[line];
+  const rows = sectionB1Rows(credits, opening);
+  const gapBefore = LINES_BEFORE[line].map((each) => rows[each]).find(isGap);
+  return gapBefore ?? rows[line];
 };
 
 const column =
