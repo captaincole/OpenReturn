@@ -41,6 +41,8 @@ const ROWS: CaNolCarryoverRow[] = [
 const CAPITAL: ScheduleDCaFigures = {
   gap: undefined,
   line1: [],
+  line2Loss: undefined,
+  line2Gain: undefined,
   line3: 600,
   line4: 4600,
   line5: 9000,

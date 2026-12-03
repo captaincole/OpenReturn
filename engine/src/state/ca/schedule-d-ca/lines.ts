@@ -76,6 +76,10 @@ export interface ScheduleDCaInputs {
   section1231Waits?: boolean;
   /* Why the Schedule D-1 gain is not figured: the totals are a gap. */
   section1231Gap?: string;
+  /* Line 2: the California Schedules K-1 net gain (a loss negative); undefined with none. */
+  passThroughGain?: number;
+  /* A K-1 holding does not state its California gain yet: the totals wait. */
+  passThroughWaits?: boolean;
 }
 
 /* The Schedule D-1 row of line 1: its gain in column (e). */
@@ -101,6 +105,9 @@ export function section1231Row(gain: number): Line1Row {
 export interface ScheduleDCaFigures {
   gap: string | undefined;
   line1: Line1Row[];
+  /* Line 2, column (d) (a loss) and column (e) (a gain). */
+  line2Loss: number | undefined;
+  line2Gain: number | undefined;
   line3: number | undefined;
   line4: number | undefined;
   line5: number | undefined;
@@ -181,7 +188,20 @@ export function adjustment(
   };
 }
 
-/* Lines 1 to 9 and 11. Line 2 stays blank: the engine has no K-1 fact. */
+/*
+ * Line 2: "Combine gain(s) and loss(es) from all California Schedule(s) K-1 ...
+ * Enter the net loss on line 2, column (d), or the net gain on line 2, column (e)"
+ * (ca-540-sched-d-inst-2025::sec::line-2-net-gain-or-loss-shown-on-california-schedule-s-k-1-100s-541-565-and-568::b01).
+ */
+function line2Of(gain: number | undefined) {
+  const amount = roundDollars(gain);
+  return {
+    line2Loss: amount !== undefined && amount < 0 ? -amount : undefined,
+    line2Gain: amount !== undefined && amount > 0 ? amount : undefined,
+  };
+}
+
+/* Lines 1 to 9 and 11. */
 export function scheduleDCaFigures(inputs: ScheduleDCaInputs): ScheduleDCaFigures {
   // The sales, then the FTB 3805E rows, then the Schedule D-1 row.
   const gain = inputs.section1231Gain;
@@ -191,15 +211,34 @@ export function scheduleDCaFigures(inputs: ScheduleDCaInputs): ScheduleDCaFigure
     ...(gain !== undefined && gain > 0 ? [section1231Row(gain)] : []),
   ];
   const gap = line1.find((row) => row.gap !== undefined)?.gap ?? inputs.section1231Gap;
+  const { line2Loss, line2Gain } = line2Of(inputs.passThroughGain);
   const line3 = roundDollars(inputs.capitalGainDistributions);
   const line6 = roundDollars(inputs.californiaCarryover);
-  const rowsWait = line1.some((row) => row.waits) || inputs.section1231Waits === true;
-  const line4 = rowsWait ? undefined : sumOrBlank(...line1.map((row) => row.gain), line3);
-  const line5 = rowsWait ? undefined : sumOrBlank(...line1.map((row) => row.loss));
+  const rowsWait =
+    line1.some((row) => row.waits) ||
+    inputs.section1231Waits === true ||
+    inputs.passThroughWaits === true;
+  const line4 = rowsWait
+    ? undefined
+    : sumOrBlank(...line1.map((row) => row.gain), line2Gain, line3);
+  const line5 = rowsWait ? undefined : sumOrBlank(...line1.map((row) => row.loss), line2Loss);
   const waiting = rowsWait || inputs.californiaCarryoverMissing;
   const line7 = waiting ? undefined : sumOrBlank(line5, line6);
   const line8 = waiting ? undefined : netGainOrLoss(line4, line7);
   const line9 = line8 === undefined ? undefined : allowedLoss(line8, inputs.filingStatus);
   const line11 = line8 === undefined ? undefined : californiaGainOrLoss(line8, line9);
-  return { gap, line1, line3, line4, line5, line6, line7, line8, line9, line11 };
+  return {
+    gap,
+    line1,
+    line2Loss,
+    line2Gain,
+    line3,
+    line4,
+    line5,
+    line6,
+    line7,
+    line8,
+    line9,
+    line11,
+  };
 }
