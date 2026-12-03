@@ -4,7 +4,7 @@ import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { defineForm, type FormAccessor, type FormSpec } from "../../../defineForm.js";
 import { sumOverCopies } from "../../../federal/8889/results.js";
 import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import { alimonyBindings } from "./alimony.js";
 import { answerLines } from "./answerLines.js";
 import { canceledDebtBindings } from "./canceledDebt.js";
@@ -324,7 +324,8 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   "0.line.1f_federal": (form, info) =>
     info.mustFile?.["form-8839"]?.value === true
       ? numberOrBlank(form["form-1040.line.1f"])
-      : unsupported(LINE_1F_WITHOUT_8839),
+      : // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
+        assumedNone(LINE_1F_WITHOUT_8839),
   // Federal 1040 line 1c (Form 4137 line 4 and noncash tips); blank when it is.
   "0.line.1c_federal": (form) => numberOrBlank(form["form-1040.line.1c"]),
   // Federal 1040 line 1g, Form 8919 line 6 (ftb-pub-737-2025::sec::line-1g::b01); blank when it is.

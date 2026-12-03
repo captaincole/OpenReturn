@@ -14,7 +14,7 @@
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
 import type { ScheduleCa } from "./types.js";
@@ -133,10 +133,11 @@ export const partIStatedBindings: Bindings = {
   "0.line.1i_additions": (_, info) => statedAddition(info, "1i"),
   "0.line.2b_subtractions": line2bSubtraction,
   "0.line.2b_additions": (_, info) => statedAddition(info, "2b"),
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
   "0.line.3b_subtractions": (_, info) =>
-    statedSubtraction(info, "3b") ?? unsupported(LINE_3B_SUBTRACTIONS_NOT_STATED),
+    statedSubtraction(info, "3b") ?? assumedNone(LINE_3B_SUBTRACTIONS_NOT_STATED),
   "0.line.3b_additions": (_, info) =>
-    statedAddition(info, "3b") ?? unsupported(LINE_3B_ADDITIONS_NOT_STATED),
+    statedAddition(info, "3b") ?? assumedNone(LINE_3B_ADDITIONS_NOT_STATED),
   "0.line.4b_subtractions": (_, info) => statedSubtraction(info, "4b"),
   "0.line.4b_additions": (_, info) => statedAddition(info, "4b"),
   "0.line.5b_additions": (_, info) => statedAddition(info, "5b"),

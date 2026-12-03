@@ -21,7 +21,7 @@
 
 import type { BindingFn } from "../../../defineForm.js";
 import { numberOrBlank, sum } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { carryoverDeductions, type Info as Form3805VInfo } from "../3805v/figures.js";
 import type { PriorYearLines } from "../3805v/partIII.js";
@@ -60,7 +60,8 @@ function federalNol(form: Record<string, unknown>): number | undefined {
 }
 
 /* With none of FTB 3805Z, FTB 3807 and FTB 3809: main's reason, word for word. */
-const LINE_9B3_UNSUPPORTED = unsupported(
+// No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+const LINE_9B3_UNSUPPORTED = assumedNone(
   "CA-specific NOL deduction from FTB Forms 3805Z, 3807, or 3809 — no ingestion path for these FTB enterprise-zone NOL forms exists yet.",
 );
 const TWO_NOL_DEDUCTIONS = unsupported(
