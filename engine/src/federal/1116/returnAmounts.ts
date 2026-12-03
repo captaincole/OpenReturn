@@ -6,11 +6,13 @@
  * the same numbers with their own accessor.
  */
 
-import { atLeast, numberOrBlank, sum } from "../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { FilingStatus } from "../../values.js";
 import { computeQdcg, type QdcgBreakdown } from "../../worksheets/qdcg.js";
 import { qdcgInputsFromReturn } from "../1040/qdcgInputs.js";
+import { rowWaits, type BoxedTrade } from "../8949/copyPlan.js";
+import { columnH } from "../8949/lines.js";
 import { negativeReportingYearTax } from "../8978/receivers.js";
 import { section962Tax } from "../section962Tax.js";
 import type { Form1116FilingInfo } from "./filingInfo.js";
@@ -75,17 +77,22 @@ function line3a(form: Accessor, info: Form1116FilingInfo): number | Unsupported 
 const line3b = (form: Accessor) =>
   atLeast(0, sum(form["schedule-1.1.line.26"]) - sum(form["schedule-1.1.line.21"]));
 
-const SCHEDULE_D_GAIN_LINES = [
+/* The Schedule D lines that report Form 8949's sales: each box's net (boxLines.ts), and lines 1a and 8a. */
+const SALE_LINES = [
   "0.line.1a_gain_loss",
   "0.line.1b_gain_loss",
   "0.line.2_gain_loss",
   "0.line.3_gain_loss",
-  "0.line.4_short_term_gain_other_forms",
-  "0.line.5_net_short_term_passthrough",
   "0.line.8a_gain_loss",
   "0.line.8b_gain_loss",
   "0.line.9_gain_loss",
   "0.line.10_gain_loss",
+];
+
+/* The other gain lines: amounts other forms and the K-1s report net, and capital gain distributions. */
+const OTHER_GAIN_LINES = [
+  "0.line.4_short_term_gain_other_forms",
+  "0.line.5_net_short_term_passthrough",
   "0.line.11_long_term_gain_other_forms",
   "0.line.12_net_long_term_passthrough",
   "0.line.13_capital_gain_distributions",
@@ -95,15 +102,43 @@ const OTHER_INCOME_LINES = ["8b", "8c", "8e", "8f", "8g", "8h", "8i", "8j", "8k"
   .concat(["8n", "8o", "8p", "8q", "8r", "8s", "8t", "8u", "8v", "8z"])
   .map((line) => `schedule-1.0.line.${line}`);
 
+/* Every sale on every copy of Form 8949. */
+const salesOf = (info: Form1116FilingInfo): BoxedTrade[] =>
+  (info.form8949Copies ?? []).flatMap((copy) => [
+    ...(copy.partI?.rows ?? []),
+    ...(copy.partII?.rows ?? []),
+  ]);
+
+/*
+ * One sale's gain: Form 8949 column (h) as the row prints it, the whole-dollar
+ * (d) less (e), plus (g) (8949/lines.ts columnH); 0 for a loss. A sale whose
+ * amounts wait or cannot be converted counts 0: Form 1040 line 7a waits or is
+ * a gap with it, and so does line 18.
+ */
+function saleGain(sale: BoxedTrade): number {
+  if (rowWaits(sale) || sale.rateGap !== undefined || sale.basis === undefined) return 0;
+  const proceeds = roundDollars(sale.trade.proceeds);
+  const basis = roundDollars(sale.basis);
+  return atLeast(0, columnH(proceeds, basis, sale.adjustment?.amount ?? 0));
+}
+
 /*
  * Capital and ordinary gains "before subtracting any losses"
- * (irs-1116-inst-2025::sec::lines-3d-and-3e::b01): each Schedule D line above
- * 0, carryovers left out; without Schedule D, Form 1040 line 7a. A line nets
- * its own sales; the engine does not split it (QUESTIONS.md).
+ * (irs-1116-inst-2025::sec::lines-3d-and-3e::b01). A Schedule D line nets its
+ * own sales, so the sales count one by one from Form 8949: each gain, cents
+ * kept. With no sale on Form 8949 the sale lines count when above 0 (lines 1a
+ * and 8a, which the engine leaves blank, schedule-d-1). The lines that other
+ * forms and the K-1s fill report net amounts, and count when above 0;
+ * carryovers are left out. Without Schedule D, Form 1040 line 7a.
  */
 function capitalGains(form: Accessor, info: Form1116FilingInfo): number {
   if (!files(info, "schedule-d")) return atLeast(0, form["form-1040.line.7a"]);
-  return sum(...SCHEDULE_D_GAIN_LINES.map((line) => atLeast(0, form[`schedule-d.${line}`])));
+  const sales = salesOf(info);
+  const saleGains =
+    sales.length > 0
+      ? sum(...sales.map(saleGain))
+      : sum(...SALE_LINES.map((line) => atLeast(0, form[`schedule-d.${line}`])));
+  return sum(saleGains, ...OTHER_GAIN_LINES.map((line) => atLeast(0, form[`schedule-d.${line}`])));
 }
 
 /* Schedule 1 Part I in gross: business gross income, rents and royalties received, the other income above 0. */
