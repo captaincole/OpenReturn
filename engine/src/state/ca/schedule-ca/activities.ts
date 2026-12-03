@@ -26,6 +26,12 @@ import { form3801Scope } from "../3801/formScope.js";
 import type { Form3885AActivity } from "../3885a/filingInfo.js";
 import { californiaAdjustment, form3885AFigures } from "../3885a/lines.js";
 import { caDepreciationActivities } from "../3885a/resolveInfo.js";
+import {
+  statedDepreciationActivities,
+  statedDifference,
+  unstatedKeys,
+  type StatedDepreciation,
+} from "./statedDepreciation.js";
 
 /*
  * ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01: a passive activity's
@@ -75,21 +81,58 @@ function rentalNeeds3801(inputs: ResolverInputs): Needs3801 {
 }
 
 /* The activity's passive answer as line 3 or 5 reads it. */
-function passiveForLine(activity: Form3885AActivity, needs3801: Needs3801) {
+function passiveForLine(
+  activity: Pick<Form3885AActivity, "kind" | "factKey" | "passive">,
+  needs3801: Needs3801,
+) {
   return activity.kind === "rental" ? needs3801(activity.factKey) : activity.passive;
+}
+
+/* One activity's difference, as FTB 3885A or the stated California amount gives it. */
+interface ActivityDifference {
+  activity: Pick<Form3885AActivity, "kind" | "factKey" | "passive">;
+  adjustment: { subtraction: number; addition: number } | undefined;
+  gap?: string;
+}
+
+function form3885ADifferences(
+  inputs: ResolverInputs,
+  kind: "business" | "rental",
+): ActivityDifference[] {
+  return caDepreciationActivities(inputs)
+    .filter((activity) => activity.kind === kind)
+    .map((activity) => ({
+      activity,
+      gap: form3885AFigures(activity.depreciation).gap,
+      adjustment: californiaAdjustment(activity.depreciation),
+    }));
+}
+
+function statedDifferences(
+  stated: StatedDepreciation[],
+  kind: "business" | "rental",
+): ActivityDifference[] {
+  return stated
+    .filter((activity) => activity.kind === kind)
+    .map((activity) => ({
+      activity: { kind, factKey: activity.factKey, passive: activity.passive },
+      adjustment:
+        activity.california === undefined
+          ? undefined
+          : statedDifference({ ...activity, california: activity.california }),
+    }));
 }
 
 function adjustmentFor(
   inputs: ResolverInputs,
   kind: "business" | "rental",
+  stated: StatedDepreciation[],
 ): DepreciationAdjustment {
-  const activities = caDepreciationActivities(inputs).filter((activity) => activity.kind === kind);
+  const differences = [...form3885ADifferences(inputs, kind), ...statedDifferences(stated, kind)];
   const needs3801 = kind === "rental" ? rentalNeeds3801(inputs) : () => undefined;
   const totals: DepreciationAdjustment = { subtraction: 0, addition: 0 };
-  for (const activity of activities) {
-    const gap = form3885AFigures(activity.depreciation).gap;
+  for (const { activity, adjustment, gap } of differences) {
     if (gap) return { ...totals, gap };
-    const adjustment = californiaAdjustment(activity.depreciation);
     if (adjustment === undefined) return { ...totals, waits: true };
     const differs = adjustment.subtraction > 0 || adjustment.addition > 0;
     const passive = differs ? passiveForLine(activity, needs3801) : undefined;
@@ -97,6 +140,21 @@ function adjustmentFor(
     if (differs && passive) {
       return { ...totals, gap: kind === "rental" ? RENTAL_WITHOUT_3801_GAP : PASSIVE_GAP };
     }
+    totals.subtraction = sum(totals.subtraction, adjustment.subtraction);
+    totals.addition = sum(totals.addition, adjustment.addition);
+  }
+  return totals;
+}
+
+/*
+ * Line 6: the farms' stated depreciation against California's. A passive farm
+ * is already a gap on federal Schedule F line 34, so no passive check here.
+ */
+function farmAdjustment(stated: StatedDepreciation[]): DepreciationAdjustment {
+  const totals: DepreciationAdjustment = { subtraction: 0, addition: 0 };
+  for (const farm of stated.filter((activity) => activity.kind === "farm")) {
+    if (farm.california === undefined) return { ...totals, waits: true };
+    const adjustment = statedDifference({ ...farm, california: farm.california });
     totals.subtraction = sum(totals.subtraction, adjustment.subtraction);
     totals.addition = sum(totals.addition, adjustment.addition);
   }
@@ -129,6 +187,7 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
   const farmCredit = figuredLaborCreditReduction(inputs.facts, joint);
   const researchReduction = researchCreditDeductionReduction(inputs.facts, joint);
   const section179d = buildingDeductionKinds(inputs.facts);
+  const stated = statedDepreciationActivities(inputs.facts, joint);
   return {
     caSection179d: section179d.business || section179d.rental ? section179d : undefined,
     caEmployeeAmounts: amounts,
@@ -137,9 +196,24 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
     caResearchCreditReduction: files540 ? caResearchDeductionReduction(inputs) : undefined,
     caDisabledAccessCredit: californiaDisabledAccessCredit(inputs),
     caFarmLaborCredits: farmCredit.credit > 0 ? farmCredit : undefined,
-    businessDepreciationAdjustment: adjustmentFor(inputs, "business"),
-    rentalDepreciationAdjustment: adjustmentFor(inputs, "rental"),
-    activityMissingInputs: asked
+    businessDepreciationAdjustment: adjustmentFor(inputs, "business", stated),
+    rentalDepreciationAdjustment: adjustmentFor(inputs, "rental", stated),
+    farmDepreciationAdjustment: farmAdjustment(stated),
+    activityMissingInputs: [
+      // californiaDepreciation on each activity whose depreciation is stated as one amount (statedDepreciation.ts).
+      ...(files540 ? unstatedKeys(stated) : []),
+      ...workerStatusMissing(asked, classified, amounts),
+    ],
+  };
+}
+
+function workerStatusMissing(
+  asked: boolean,
+  classified: boolean | undefined,
+  amounts: CaEmployeeAmounts | undefined,
+): string[] {
+  const keys = CA_EMPLOYEE_CLASSIFICATION_KEYS;
+  return asked
       ? missingInputs({
           [keys.classifiedAsEmployee]: classified,
           ...(classified
@@ -152,6 +226,5 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
               }
             : {}),
         })
-      : [],
-  };
+      : [];
 }

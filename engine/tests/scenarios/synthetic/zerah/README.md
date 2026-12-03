@@ -37,15 +37,13 @@ them. The 1099-INT has no PDF.
 - Not covered here: the stops on lines 6 and 9, no 2024 return, the AGI limit
   on line 10, the exceptions, no waiver. The unit tests cover them.
 
-## A gap that the hand check leaves out
+## California's depreciation
 
 The orchard deducts $12,500 of depreciation, and California's depreciation can
-differ (Schedule CA line 6, FTB 3885A). The engine has no input for it, so
-Schedule CA line 6 column B is a gap. Every California line that reads it is a
-gap too: Schedule CA line 10, Form 540 lines 14 to 115 and all of FTB 5805F.
-The table below holds the values when California's depreciation is the federal
-amount; the scenario lists those lines as known mismatches until line 6 column
-B has an input.
+differ (Schedule CA line 6, FTB 3885A). Zerah states California's amount on the
+farm fact (`californiaDepreciation`): $12,500, the federal amount, because the
+orchard took no special allowance and no section 179 deduction. So Schedule CA
+line 6 has no depreciation difference.
 
 ## Hand check
 

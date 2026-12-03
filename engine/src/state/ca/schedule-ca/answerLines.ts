@@ -290,9 +290,6 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   return positive(total);
 }
 
-const FARM_DEPRECIATION_GAP =
-  "A farm deducts depreciation on federal Schedule F line 14, and California's can differ (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01): FTB 3885A needs the farm's assets, and the farm fact holds only the federal amount.";
-
 /*
  * The federal wage credits reduce Schedule F lines 22 and 15, and Schedule CA
  * lists "Employer wage expense for the federal Work Opportunity Credit" and the
@@ -310,10 +307,11 @@ const FARM_WAGE_CREDIT_GAP =
  * Line 6 columns B and C: the adjustments "generally are necessary because of
  * the difference between California and federal law relating to depreciation
  * methods, special credits, NOLs, and accelerated write-offs"
- * (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01). A farm with
- * no depreciation and no federal wage credit has none of these on line 34:
- * blank. With depreciation or a stated wage credit the California amount is
- * not known (a gap). The labor hired that the Form 5884, Form 8844 and Form
+ * (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01). The
+ * depreciation difference is each farm's Schedule F line 14 against the
+ * California amount the farmer states (statedDepreciation.ts): federal more in
+ * column C, California more in column B; blank while one waits. With a stated
+ * wage credit the California amount is not known (a gap). The labor hired that the Form 5884, Form 8844 and Form
  * 8932 credits of the farms' own employees took off goes in column B, once
  * for all:"Enter the amount of the federal Work Opportunity Credit that reduced
  * the federal deduction for wages on Schedule CA (540), Part I ... line 3,
@@ -325,20 +323,19 @@ const FARM_WAGE_CREDIT_GAP =
  */
 export function line6Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
   const farms = info.farms ?? [];
-  if (farms.some((farm) => (farm.value.expenses?.depreciation ?? 0) > 0)) {
-    return unsupported(FARM_DEPRECIATION_GAP);
-  }
   const figured = info.caFarmLaborCredits;
   const employmentCredits = sum(...farms.map((farm) => farm.value.employmentCredits));
   const otherCredits =
     employmentCredits > (figured?.credit ?? 0) ||
     farms.some((farm) => (farm.value.smallEmployerHealthCredit ?? 0) > 0);
   if (otherCredits) return unsupported(FARM_WAGE_CREDIT_GAP);
-  if (side === "subtraction") return positive(figured?.reduction);
+  if (info.farmDepreciationAdjustment?.waits) return undefined;
+  const depreciation = info.farmDepreciationAdjustment?.[side] ?? 0;
+  if (side === "subtraction") return positive(sum(figured?.reduction, depreciation));
   // Column C: FTB 3547 and FTB 3814 line 2, FTB 3831 line 1, when deducted on Schedule F (each deductionReduction.ts).
   const credits = sameCostCredits(info, "line6");
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
-  return positive(credits.total);
+  return positive(credits.total + depreciation);
 }
 
 export function answerLines(): Bindings {

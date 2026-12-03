@@ -89,4 +89,6 @@ export interface ScheduleCaFilingInfo
   /** Line 3 (businesses) and line 5 (rentals) columns B and C: the FTB 3885A differences. */
   businessDepreciationAdjustment?: DepreciationAdjustment;
   rentalDepreciationAdjustment?: DepreciationAdjustment;
+  /** Line 6 columns B and C: each farm's stated depreciation against its californiaDepreciation. */
+  farmDepreciationAdjustment?: DepreciationAdjustment;
 }

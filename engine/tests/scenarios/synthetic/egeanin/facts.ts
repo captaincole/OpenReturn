@@ -152,6 +152,8 @@ const rentalHouse: RentalFactValue = {
     taxes: 3000,
     depreciationOrDepletion: 2600,
   },
+  // California's depreciation of the house is the federal amount (no special allowance, no section 179).
+  californiaDepreciation: 2600,
   activeParticipation: true,
   materiallyParticipated: false,
   allInvestmentAtRisk: true,
