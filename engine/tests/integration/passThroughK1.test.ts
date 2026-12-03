@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateScenario, pendingInputs } from "../../src";
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   NET_INVESTMENT_INCOME_KEYS,
   PRIOR_YEAR_KEYS,
   isInterestFactKey,
@@ -218,6 +219,9 @@ const priorYear = (key: string, value: unknown): TaxFactRow => ({
   value,
 });
 
+/* The common answer to "is any of the foreign tax not creditable": none (Schedule 3 line 1 asks it). */
+const allTaxCreditable = priorYear(FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable, false);
+
 /* Each mat W-2's box 1, raised by the same amount. */
 const raiseWages = (facts: TaxFactRow[], raise: number): TaxFactRow[] =>
   facts.map((fact) =>
@@ -263,7 +267,10 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
   });
 
   it("claims a trust's small foreign tax on Schedule 3 line 1 with no Form 1116 (the election)", () => {
-    const foreign = run(matScenario, withBoxes({ box: "14", code: "B", amount: 60 }));
+    const foreign = run(matScenario, [
+      ...withBoxes({ box: "14", code: "B", amount: 60 }),
+      allTaxCreditable,
+    ]);
     expect(foreign.files("schedule-3")).toBe(true);
     expect(foreign.files("form-1116")).toBe(false);
     expect(foreign.value("schedule-3.0.line.1")).toBe(60);
@@ -281,6 +288,7 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
       ...withBoxes({ box: "14", code: "B", amount: 900 }),
       priorYear(PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0),
       priorYear(PRIOR_YEAR_KEYS.foreignLossAccounts, false),
+      allTaxCreditable,
     ];
     const waiting = run(matScenario, facts);
     expect(waiting.files("form-1116")).toBe(true);

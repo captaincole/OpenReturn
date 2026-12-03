@@ -46,6 +46,17 @@ Each item is a place where the form and its instructions do not settle a rule. I
 - Default now: blank. Each line has one source form, and without it nothing applies. A gap of the source form stays a gap here.
 - Changes dollars: no.
 
+### 7. Line 11: total wages over $176,100 — done (law audit schedule-3-F3)
+
+- Text: the credit is for a person who "had more than one employer for 2025 and total wages of more than $176,100" (`irs-1040-inst-2025::sec::line-11-2::b01`); 26 U.S.C. 6413(c)(1) gives it only when the wages "exceed the contribution and benefit base".
+- Default: the wages are W-2 boxes 3 and 7 of each person. At $176,100 or less, line 11 is blank: the tax withheld in error is the employers' to repay. A W-2 with tax in box 4 and no box 3 makes line 11 a gap when the worksheet shows an excess.
+- Changes dollars: yes, only for wages at or below the base with too much withheld; no scenario.
+
+### 8. Line 1 by the election: which taxes are creditable — done (law audit schedule-3-F1, F4, F5, F6)
+
+- The election follows the Form 1116 instructions' conditions (`federal/1116/QUESTIONS.md` item 16). The rules of creditability and line 12 still apply to it (`publications-see-pub-514-foreign-tax-credit-for::b03`); `federal/1116/creditable.ts` has them, and item 16 there lists the answers.
+- Changes dollars: yes, only for a tax that is not creditable; no scenario.
+
 ## Pattern change
 
 The proposals below. Each is a change to how a return is evaluated, a new input document or a new form.
@@ -60,7 +71,7 @@ The proposals below. Each is a change to how a return is evaluated, a new input 
 | Line 13b | published example with numbers (Pub. 525 Example 40); the method is a stated answer |
 | Line 13c | stated rule; always a Form 3800 gap today |
 | Line 13d | own reading, with the statute (no 2025 inclusion year: `usc-26-2025::sec::s965::a`); a 2025 triggering event is unsupported |
-| Line 13z (Form 8689; section 960(c) gap) | stated rule |
+| Line 13z (Form 8689; 1062NL from the stated Form 1062 line 14; section 960(c) gap) | stated rule |
 | Lines 14, 15 | stated rule (the form's arithmetic) |
 
 ## Proposals for a discussion
@@ -68,5 +79,5 @@ The proposals below. Each is a change to how a return is evaluated, a new input 
 1. **Form 2439 on line 13a.** Before: the engine holds no Form 2439, so only a K-1 code H reaches line 13a. After: a Form 2439 fact kind and document generator; box 2 on line 13a, box 1a on Schedule D line 11, and boxes 1b to 1d on the Schedule D worksheets (`schedule-d/QUESTIONS.md`, pattern change 2). It is a new input document, so a person decides.
 2. **Method 1 of a claim-of-right repayment.** Before: with the stated method "deduction", line 13b is a gap, because Schedule A line 16 takes no repayment deduction; the engine cannot compare the two methods either, so the method is the taxpayer's answer. After: Schedule A line 16 takes the repayment over $3,000 when the method is the deduction, and later a second evaluation of the return picks the method with less tax. The second evaluation changes how a return is evaluated.
 3. **Line 13d after a 2025 triggering event.** Before: line 13d is a gap (`resolvePartTwo.ts`, `DEFERRED_965_GAP`), with Form 965-A's own gap. After: Form 965-A figures the triggered liability, and line 13d takes the amount left after the first installment (`965-a/QUESTIONS.md`, item 14). It changes Form 1040 line 16.
-4. **Form 1062 on line 13z.** Before: the engine has no Form 1062 and no fact for the election to defer the tax on a sale of qualified farmland, so line 13z never takes "1062NL" (`irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01`). After: a Form 1062 with its rules; line 13z takes 75% of its line 14. It is a new form.
+4. **Form 1062 on line 13z.** Before: line 13z never took "1062NL" (`irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01`). Now (law audit schedule-3-F2): line 13z takes 75% of the stated Form 1062 line 14, `farmer_estimated_tax.section_1062_net_tax_liability`, the one fact Forms 2210 and 2210-F read too (`resolvePartTwo.ts`, `partTwo.ts`). Still open: Form 1062 itself, which figures line 14 from the sale; the engine takes line 14 as stated. It is a new form.
 5. **Section 960(c) on line 13z.** Before: with Form 5471, Form 1116 line 22 is a gap, and so is line 13z. After: Form 1116 line 22 figured from the excess limitation account. It needs the Form 5471 data the engine does not read.
