@@ -8,6 +8,7 @@ import {
 } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import {
+  filesByItsLinesFallback,
   filingStatusOf,
   missingInputs,
   num,
@@ -16,6 +17,7 @@ import {
   text,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { earnedIncomeAnswers, earnedIncomeRequired } from "./earnedIncomeAnswers.js";
 import type { Form8615Answers, Form8615FilingInfo } from "./filingInfo.js";
 import { BASE_AMOUNT } from "./lines.js";
 
@@ -124,17 +126,20 @@ const SCHEDULE_D_WORKSHEET =
 /*
  * Line 9 gaps (::line-9::b01, ::line-9::b02, ::worksheet-2-for-line-11-of-the-schedule-d::b02):
  * the Schedule D Tax Worksheet, Schedule J or Form 2555 on the parent's or
- * another child's return.
+ * another child's return. The child's own 28% rate gain and unrecaptured
+ * section 1250 gain are figured (scheduleDTax.ts).
  */
-function line9Gap(parent: ParentReturnFactValue, childSpecialGain: boolean): string | undefined {
+function line9Gap(parent: ParentReturnFactValue): string | undefined {
   const others = parent.otherChildren ?? [];
-  if (childSpecialGain) return `Line 9: the child ${SCHEDULE_D_WORKSHEET}`;
   if (parent.hasRate28OrSection1250Gain) return `Line 9: the parent ${SCHEDULE_D_WORKSHEET}`;
   if (others.some((other) => other.hasRate28OrSection1250Gain === true)) {
     return `Line 9: another child ${SCHEDULE_D_WORKSHEET}`;
   }
   if (parent.electedInvestmentIncome) {
     return "Line 9: the parent's Form 4952 line 4g election puts the tax on the Schedule D Tax Worksheet (::using-the-qualified-dividends-and-capital-gain-tax-worksheet::b03), which the engine does not model.";
+  }
+  if (others.some((other) => other.electedInvestmentIncome === true)) {
+    return "Line 9: another child's Form 4952 line 4g election puts the tax on the Schedule D Tax Worksheet, whose lines 3 and 4 take every Form 4952 of the child, the parent and the other children (::using-the-qualified-dividends-and-capital-gain-tax-worksheet::b03), which the engine does not model for line 9.";
   }
   if (parent.usedScheduleJ) {
     return "Line 9: the parent's tax is figured on Schedule J, so line 9 uses another Schedule J (::worksheet-2-for-line-11-of-the-schedule-d::b02), which the engine does not model.";
@@ -157,10 +162,23 @@ function otherChildrenTotals(parent: ParentReturnFactValue): Form8615Answers["ot
   };
 }
 
+/*
+ * The itemized deductions directly connected with the dividends and gains are
+ * a part of those connected with all the unearned income (::line-2::b01,
+ * ::line-8::b06, ::line-8::b08). Asked when the documents show dividends or
+ * gains, or when the connected deductions are more than 0: qualified
+ * dividends and net capital gain can come from a K-1 or another form the
+ * documents do not show. With none connected, the part is 0.
+ */
+function asksDividendsAndGainsPart(inputs: ResolverInputs): boolean {
+  return hasDividendsOrGains(inputs) || (num(inputs, KEYS.itemizedForUnearnedIncome) ?? 0) > 0;
+}
+
 /* The answers the form reads, by key: the itemized amounts only for a child who itemizes. */
 function requiredAnswers(inputs: ResolverInputs, group: AgeGroup | undefined) {
   const itemizes = inputs.decisionByKey.get("decisions.itemize_vs_standard") === "itemized";
   return {
+    ...earnedIncomeRequired(inputs),
     [KEYS.parentAlive]: answer(inputs, KEYS.parentAlive),
     [KEYS.claimableAsDependent]: answer(inputs, KEYS.claimableAsDependent),
     [KEYS.parentReturn]: readParentReturnFact(inputs.facts),
@@ -173,43 +191,44 @@ function requiredAnswers(inputs: ResolverInputs, group: AgeGroup | undefined) {
     ...(itemizes
       ? { [KEYS.itemizedForUnearnedIncome]: num(inputs, KEYS.itemizedForUnearnedIncome) }
       : {}),
-    ...(itemizes && hasDividendsOrGains(inputs)
+    ...(itemizes && asksDividendsAndGainsPart(inputs)
       ? { [KEYS.itemizedForDividendsAndGains]: num(inputs, KEYS.itemizedForDividendsAndGains) }
       : {}),
   };
 }
 
-/* The child's 1099-DIV shows unrecaptured section 1250 gain or 28% (collectibles) gain (boxes 2b, 2d). */
-function childSpecialGain(inputs: ResolverInputs): boolean {
+/*
+ * Who Must File conditions 3, 4 and 5 (irs-8615-inst-2025::sec::who-must-file::b01):
+ * the child is under 18 (or 18, or a full-time student under 24, whose earned
+ * income was not more than half of their support), a parent was alive at the
+ * end of 2025, and the child does not file a joint return. False only when an
+ * answer or the date of birth rules the child out; a missing age answer is
+ * asked once the form files.
+ */
+function mayFile(inputs: ResolverInputs, group: AgeGroup | undefined): boolean {
   return (
-    sumInvestmentBox(inputs, "box2b", isDividendFactKey) > 0 ||
-    sumInvestmentBox(inputs, "box2d", isDividendFactKey) > 0
+    filingStatusOf(inputs) !== "married_filing_jointly" &&
+    answer(inputs, KEYS.parentAlive) !== false &&
+    meetsAgeCondition(inputs, group) !== false
   );
 }
 
 /*
- * Who files (irs-8615-inst-2025::sec::who-must-file::b01): the child is under
- * 18 (or 18, or a full-time student under 24, whose earned income was not more
- * than half of their support), a parent was alive at the end of 2025, the child
- * does not file a joint return, and the child had more than $2,700 of unearned
- * income. Resolvers cannot read line 1, so the documents' interest, dividends
- * and capital gain distributions stand in; a parent's return fact Cade recorded
- * files the form too. A missing age answer files the form and asks. The
- * explicit decision still wins. The child's own return is required to file
+ * Condition 1, more than $2,700 of unearned income: line 1 decides it on the
+ * settled return (whoFilesByLines.ts, filesByItsLinesFallback), so unearned
+ * income of every kind counts (::unearned-income::b01). The documents'
+ * interest, dividends and capital gain distributions file the form before
+ * that, and so does a parent's return fact Cade recorded. The explicit
+ * decision still wins. The child's own return is required to file
  * (condition 2): the engine figures that return.
  */
-export function resolve8615Info(inputs: ResolverInputs): Form8615FilingInfo {
-  const group = ageGroup(text(inputs, "identity.dob"));
+function mustFile8615(inputs: ResolverInputs, group: AgeGroup | undefined, eligible: boolean) {
   const parent = readParentReturnFact(inputs.facts);
   const unearned = unearnedIncomeFromDocuments(inputs);
   const saleGain = saleGainFromDocuments(inputs);
   const ageMet = meetsAgeCondition(inputs, group);
-  const eligible =
-    filingStatusOf(inputs) !== "married_filing_jointly" &&
-    answer(inputs, KEYS.parentAlive) !== false &&
-    ageMet !== false;
   const overBase = documentsShowOverBase(unearned, saleGain, ageMet, BASE_AMOUNT);
-  const resolution = resolveMustFile(inputs.decisionByKey, {
+  return resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8615",
     fallbacks: [
       {
@@ -221,15 +240,32 @@ export function resolve8615Info(inputs: ResolverInputs): Form8615FilingInfo {
           ...(saleGain > 0 ? inputs.trades.factKeys : []),
         ],
       },
+      // The engine sets it only after the lines' test, which already holds conditions 3 to 5 (form8615MayFile).
+      filesByItsLinesFallback(inputs, "form-8615"),
     ],
   });
-  const filed = { mustFile: { "form-8615": resolution } };
-  if (resolution.value !== true) return { ...filed, missingInputs: { "form-8615": [] } };
+}
+
+const PARENT_FORM_2555 =
+  "The parent files Form 2555: lines 6, 9 and 10 use the parent's Foreign Earned Income Tax Worksheet (::line-6::b01, ::line-10::b01), which the engine does not model.";
+
+/* Who files, and once it files, the answers it asks for and the gaps it names. */
+export function resolve8615Info(inputs: ResolverInputs): Form8615FilingInfo {
+  const group = ageGroup(text(inputs, "identity.dob"));
+  const eligible = mayFile(inputs, group);
+  const filed = {
+    mustFile: { "form-8615": mustFile8615(inputs, group, eligible) },
+    form8615EarnedIncome: earnedIncomeAnswers(inputs),
+    form8615MayFile: eligible,
+  };
+  if (filed.mustFile["form-8615"].value !== true) {
+    return { ...filed, missingInputs: { "form-8615": [] } };
+  }
   if (answer(inputs, KEYS.claimableAsDependent) === true) {
     return { ...filed, missingInputs: { "form-8615": [] }, form8615DependentGap: DEPENDENT_GAP };
   }
-  const required = requiredAnswers(inputs, group);
-  const missing = missingInputs(required);
+  const parent = readParentReturnFact(inputs.facts);
+  const missing = missingInputs(requiredAnswers(inputs, group));
   if (missing.length > 0 || parent === undefined) {
     return { ...filed, missingInputs: { "form-8615": missing } };
   }
@@ -242,12 +278,7 @@ export function resolve8615Info(inputs: ResolverInputs): Form8615FilingInfo {
       itemizedForUnearnedIncome: num(inputs, KEYS.itemizedForUnearnedIncome) ?? 0,
       itemizedForDividendsAndGains: num(inputs, KEYS.itemizedForDividendsAndGains) ?? 0,
     },
-    form8615Line9Gap: line9Gap(parent, childSpecialGain(inputs)),
-    form8615ChildTaxGap: childSpecialGain(inputs)
-      ? `Lines 15 and 17: the child ${SCHEDULE_D_WORKSHEET}`
-      : undefined,
-    form8615ParentIncomeGap: parent.filesForm2555
-      ? "The parent files Form 2555: lines 6, 9 and 10 use the parent's Foreign Earned Income Tax Worksheet (::line-6::b01, ::line-10::b01), which the engine does not model."
-      : undefined,
+    form8615Line9Gap: line9Gap(parent),
+    form8615ParentIncomeGap: parent.filesForm2555 ? PARENT_FORM_2555 : undefined,
   };
 }

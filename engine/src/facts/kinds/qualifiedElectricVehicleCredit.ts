@@ -18,7 +18,7 @@
  * limit (its line 1 less line 7), which Form 8801 line 20 takes.
  */
 
-import type { PassiveCreditActivity } from "./generalBusinessCredit.js";
+import type { BasisIncreaseElection, PassiveCreditActivity } from "./generalBusinessCredit.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -32,6 +32,12 @@ export interface ElectricVehiclePassiveCreditFactValue {
    * (irs-8582cr-inst-2025::sec::lines-1a-through-1c::b02).
    */
   activity: PassiveCreditActivity;
+  /*
+   * Form 8582-CR Part VI: the entire interest in the activity was disposed of,
+   * and the taxpayer elects to increase the vehicle's basis by the unallowed
+   * credit that reduced it (irs-8582cr-inst-2025::sec::line-38::b01).
+   */
+  basisIncreaseElection?: BasisIncreaseElection;
 }
 
 export interface ElectricVehiclePassiveCreditFact {

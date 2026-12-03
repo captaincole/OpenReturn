@@ -11,77 +11,9 @@ import {
   makeInterestFactKey,
   makeTradeFactKey,
   makeW2FactKey,
-  type DividendFactValue,
-  type ParentReturnFactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
-import { PARENT_RETURN } from "../../../scenarios/synthetic/nynaeve/facts.js";
-import { nynaeveScenario as base } from "../../../scenarios/synthetic/nynaeve/index.js";
+import { base, evaluate, LINE, LINE_16, parentWith, UNSUPPORTED } from "./evaluate.js";
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-/* The base return with facts replaced by key (undefined drops one) and decisions added or replaced. */
-function evaluate(facts: Record<string, unknown> = {}, decisions: Record<string, unknown> = {}) {
-  const template = base.facts[0]!;
-  const kept = base.facts.filter((fact) => !(fact.key in facts));
-  const added: TaxFactRow[] = Object.entries(facts)
-    .filter(([, value]) => value !== undefined)
-    .map(([key, value]) => ({
-      ...template,
-      id: `f-${key}`,
-      key,
-      category: categoryOf(key),
-      value,
-    }));
-  const decided = base.decisions.filter((row) => !(row.decisionKey in decisions));
-  const result = evaluateScenario({
-    filing: { id: "form-8615-test", taxYear: base.taxYear },
-    facts: [...kept, ...added],
-    decisions: [
-      ...decided,
-      ...Object.entries(decisions).map(([key, value]) => decision(key, value)),
-    ],
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (id: string) => {
-    const [formId] = id.split(".");
-    return result.forms.get(formId!)?.fields.find((each) => each.fieldId === id)?.result;
-  };
-  const value = (id: string) => {
-    const found = field(id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { files, field, value, pending: pendingInputs(result) };
-}
-
-/* A replaced fact keeps its category; a new one is an identity fact, a sale, or a Form 8615 answer. */
-function categoryOf(key: string): string {
-  const existing = base.facts.find((fact) => fact.key === key);
-  if (existing) return existing.category;
-  if (key.startsWith("account.")) return "investment_income";
-  return key.startsWith("identity.") ? "identity" : "other";
-}
-
-const parentWith = (overrides: Partial<ParentReturnFactValue>) => ({
-  [KEYS.parentReturn]: { ...PARENT_RETURN, ...overrides },
-});
-
-const LINE = (id: string) => `form-8615.0.line.${id}`;
-const LINE_16 = "form-1040.line.16";
-const UNSUPPORTED = { ok: false, unsupported: true };
 /* The child's tax as if Form 8615 did not file: the QDCG worksheet on $18,550, single. */
 const REGULAR_TAX = 1_008;
 
@@ -287,15 +219,6 @@ describe("Form 8615 cases the engine does not handle", () => {
     expect(run.field(LINE("6_parent_taxable_income"))).toMatchObject(UNSUPPORTED);
     expect(run.field(LINE("10_parent_tax"))).toMatchObject(UNSUPPORTED);
     expect(run.value(LINE("5_net_unearned_income"))).toBe(11_600);
-  });
-
-  it("the child's unrecaptured section 1250 gain: lines 15 and 17 (Schedule D Tax Worksheet)", () => {
-    const run = evaluate({
-      [dividendFact.key]: { ...(dividendFact.value as DividendFactValue), box2b: 300 },
-    });
-    expect(run.field(LINE("15_tax_on_line_14"))).toMatchObject(UNSUPPORTED);
-    expect(run.field(LINE("17_tax_on_line_4"))).toMatchObject(UNSUPPORTED);
-    expect(run.field(LINE("9_tax_on_line_8"))).toMatchObject(UNSUPPORTED);
   });
 
   it("a child someone can claim as a dependent: every line, and Form 1040 line 16 (who-must-file::b01)", () => {

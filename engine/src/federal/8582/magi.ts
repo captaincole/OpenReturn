@@ -153,6 +153,16 @@ function nonpassivePartII(form: MagiFields, info: MagiInfo) {
 
 /* Line 6, not less than zero; undefined while a part of it is unknown. */
 export function modifiedAgi(form: MagiFields, info: MagiInfo): number | undefined {
+  const combined = modifiedAgiBeforeFloor(form, info);
+  return combined === undefined ? undefined : atLeast(0, combined);
+}
+
+/*
+ * Line 6 before its floor at zero: below zero when the nonpassive amounts are a
+ * loss. Form 8582-CR lines 10 and 22 add net passive income to it before the
+ * floor (federal/8582-cr/returnInputs.ts). Undefined while a part is unknown.
+ */
+export function modifiedAgiBeforeFloor(form: MagiFields, info: MagiInfo): number | undefined {
   // The excluded part of employer adoption benefits needs Form 8839, not modeled.
   if ((info.adoptionBenefits ?? 0) > 0) return undefined;
   // As on Schedule 1 line 10: a business whose line 3 waits.
@@ -175,5 +185,5 @@ export function modifiedAgi(form: MagiFields, info: MagiInfo): number | undefine
   const adjustments =
     sum(...SCHEDULE_1_ADJUSTMENTS.map((line) => form[`schedule-1.${line}`])) -
     sum(form["schedule-1.1.line.24f"]);
-  return atLeast(0, income - adjustments);
+  return income - adjustments;
 }

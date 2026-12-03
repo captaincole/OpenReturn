@@ -79,7 +79,18 @@ export interface BasisIncreaseElection {
   propertyDescription: string;
   /* Line 41: the unallowed credit that reduced the basis, the basis adjustment. */
   amount: number;
+  /*
+   * The Form 4797 sale of the credit property (businessPropertySale.ts fact
+   * key), whose basis goes up by line 41 "immediately before the disposition"
+   * (line-38::b01; section 469(j)(9)). NO_PROPERTY_SALE when the disposition is
+   * not a Form 4797 sale on this return (a pass-through entity's property).
+   * Asked while absent or naming no sale.
+   */
+  propertySaleKey?: string;
 }
+
+/* BasisIncreaseElection.propertySaleKey: the credit property is not a Form 4797 sale on this return. */
+export const NO_PROPERTY_SALE = "none";
 
 export interface GeneralBusinessCreditFactValue {
   /*
@@ -166,6 +177,16 @@ const CREDIT_CATEGORY = "other";
 const CURRENT_PREFIX = "general_business_credit.current.";
 const CARRYOVER_PREFIX = "general_business_credit.carryover.";
 const K1_RESEARCH_PREFIX = "general_business_credit.k1_research.";
+
+/*
+ * A 2025 joint return with a carryover (Part IV): a carryover arose, or is
+ * carried back from, a year the taxpayer did not file a joint return with the
+ * same spouse (single, a separate return, or a joint return with another
+ * spouse). Its credit is then "applied against [the] separate tax liability"
+ * only (irs-3800-inst-2025::sec::change-in-filing-or-marital-status::b01, ::b02).
+ * Asked for a joint return with a carryover.
+ */
+export const CARRYOVER_FILING_STATUS_CHANGED_KEY = "general_business_credit.filing_status_changed";
 
 export const GENERAL_BUSINESS_CREDIT_KEYS = {
   /* The research credit answers of one K-1, by the K-1 fact key. */
