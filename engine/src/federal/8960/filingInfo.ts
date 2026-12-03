@@ -8,6 +8,8 @@ import type { Form8814FilingInfo } from "../8814/filingInfo.js";
 import type { Form8992FilingInfo } from "../8992/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { TradingBusiness } from "./traders.js";
 
 /* Line 7 reads Form 8814's totals; lines 5b and 6 read Form 8621's; line 5b reads Form 4797's activities and Form 6252's sales. */
 export interface Form8960FilingInfo
@@ -18,11 +20,14 @@ export interface Form8960FilingInfo
     Pick<Form4797FilingInfo, "form4797Activities">,
     Pick<Form6252FilingInfo, "form6252Totals">,
     Pick<Form5471FilingInfo, "form5471">,
-    Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap"> {
+    Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap">,
+    Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   /** Every Schedule C business has line G "Yes" (materially participated): its income is nonpassive. */
   scheduleCNonpassive?: boolean;
-  /** Line 5b: the fact keys of the Schedule C businesses with line G "Yes" (line5b.ts). */
+  /** Line 5b: the fact keys of the Schedule C businesses with line G "Yes" that do not trade financial instruments (line5b.ts). */
   nonpassiveBusinessKeys?: string[];
+  /** Lines 4b and 10: the Schedule C businesses of trading in financial instruments with line G "Yes" (traders.ts). */
+  tradingBusinesses?: TradingBusiness[];
   /** Line 5b: a capital loss carried into 2025 (worksheet line 2(h) is not known). */
   capitalLossCarriedIn?: boolean;
   /** Line 4b: the Schedule E Part I properties, when Schedule E files. */

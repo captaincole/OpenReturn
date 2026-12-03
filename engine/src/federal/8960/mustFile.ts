@@ -56,6 +56,7 @@ import {
   scheduleOneStatedIncomeUpperBound,
 } from "./otherIncome.js";
 import { pficMagiUpperBound } from "./pficMagi.js";
+import { tradingBusinessesOf, type TradingBusiness } from "./traders.js";
 
 /* Line 4b's rental answers, and line 5b's Form 6252 business sale answers (worksheet line 2(d)). */
 export function tradeOrBusinessAnswersMissing(
@@ -182,6 +183,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
  * Mixed businesses (some line G "No") need no per-business line 4b: a business
  * without "Yes" leaves Schedule C line 31, so Schedule 1 line 3 and line 4a, blank.
  * The keys of the businesses with "Yes" and a capital loss carried in go to line 5b.
+ * A business of trading in financial instruments is a section 1411 trade or
+ * business (traders.ts): a sign, and its Form 4797 sales stay in NII.
  */
 export function investmentSignals(
   inputs: ResolverInputs,
@@ -191,13 +194,16 @@ export function investmentSignals(
   hasInvestment: boolean;
   nonpassiveBusinessKeys: string[];
   capitalLossCarriedIn: boolean;
+  tradingBusinesses: TradingBusiness[];
 } {
   const { businesses } = businessesOnReturn(inputs.facts, joint);
   const scheduleCNonpassive =
     businesses.length > 0 && businesses.every(({ value }) => value.materiallyParticipated === true);
   const nonpassiveBusinessKeys = businesses
     .filter(({ value }) => value.materiallyParticipated === true)
+    .filter(({ value }) => value.tradesFinancialInstruments !== true)
     .map(({ key }) => key);
+  const trading = businesses.some(({ value }) => value.tradesFinancialInstruments === true);
   const carryover = Object.values(CAPITAL_LOSS_CARRYOVER_KEYS).some(
     (key) => (num(inputs, key) ?? 0) > 0,
   );
@@ -209,6 +215,7 @@ export function investmentSignals(
     form8814IncomeUpperBound(inputs) > 0 ||
     carryover ||
     form6781AmountFactKeys(inputs.facts).length > 0 ||
+    trading ||
     getPficFundFacts(inputs.facts).length > 0 ||
     passThroughHasInvestmentIncome(inputs.facts) ||
     hasRentalInvestmentIncome(inputs, joint) ||
@@ -225,5 +232,6 @@ export function investmentSignals(
     hasInvestment,
     nonpassiveBusinessKeys,
     capitalLossCarriedIn: carryover,
+    tradingBusinesses: tradingBusinessesOf(inputs, joint),
   };
 }

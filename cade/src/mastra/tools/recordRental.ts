@@ -97,6 +97,12 @@ export const recordRental = createTool({
       .boolean()
       .optional()
       .describe("Materially participated (Form 8582 instructions, the seven tests)"),
+    lesseeTradesFinancialInstruments: z
+      .boolean()
+      .optional()
+      .describe(
+        "Self-rental only: true when the business that rents the property trades stocks, securities, options or commodities; its rent then stays in net investment income (Form 8960)",
+      ),
     allInvestmentAtRisk: z.boolean().optional().describe("All of the investment is at risk"),
     priorYearUnallowedLoss: amount
       .optional()

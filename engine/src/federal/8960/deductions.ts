@@ -6,6 +6,7 @@
 import type { FormAccessor } from "../../defineForm.js";
 import { numberOrBlank, roundDollars, sum } from "../../money.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
+import { tradersLine10 } from "./traders.js";
 import type { Form8960 } from "./types.js";
 
 /*
@@ -55,12 +56,16 @@ export function line9b(form: FormAccessor<Form8960>, info: Form8960FilingInfo): 
  * withdrawal penalty (Schedule 1 (Form 1040), line 18) is reported on Form
  * 8960, line 10" (::line-7-other-modifications-to-investment-income::b04), a
  * section 62(a)(9) deduction "taken into account in determining net
- * investment income" (cfr-26-2025::sec::s1.1411-4::f-2-iii). Line 18 is a
- * document sum that never waits. Blank when the total is 0.
+ * investment income" (cfr-26-2025::sec::s1.1411-4::f-2-iii), and a trader's
+ * expenses by the traders' worksheet (traders.ts). Line 18 is a document sum
+ * that never waits; the worksheet waits with Schedule SE line 3. Blank when
+ * the total is 0.
  */
 export function line10(form: FormAccessor<Form8960>, info: Form8960FilingInfo): number | undefined {
   const stated = info.additionalModifications;
   const statedAmount = typeof stated === "number" ? roundDollars(stated) : 0;
-  const total = sum(statedAmount, numberOrBlank(form["schedule-1.1.line.18"]));
+  const traders = tradersLine10(info.tradingBusinesses ?? [], info.scheduleSEPeople ?? []);
+  if (traders === undefined) return undefined;
+  const total = sum(statedAmount, numberOrBlank(form["schedule-1.1.line.18"]), traders);
   return total === 0 ? undefined : total;
 }

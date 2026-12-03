@@ -91,6 +91,15 @@ export interface RentalFactValue {
   activeParticipation?: boolean;
   /* Form 8582 and Schedule E line 43: the owner materially participated. */
   materiallyParticipated?: boolean;
+  /*
+   * A self-rental (propertyType self_rental): the business that rents the
+   * property trades in financial instruments or commodities. Its net rental
+   * income then stays in net investment income: "the nonpassive trade or
+   * business can't be a business trading in financial instruments or
+   * commodities" (irs-8960-inst-2025::sec::special-rules-for-certain-rental-income::b02).
+   * Absent: it does not.
+   */
+  lesseeTradesFinancialInstruments?: boolean;
   /* Schedule E line 21 and Form 6198: all of the investment is at risk. */
   allInvestmentAtRisk?: boolean;
   /* Form 8582: losses from this activity not allowed in earlier years. */

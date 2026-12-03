@@ -14,6 +14,7 @@ import {
 } from "./lines.js";
 import { line13, line3, line5c, line7, line8, line9c } from "./modifications.js";
 import { pficBindings } from "./pficLines.js";
+import { tradingProfit } from "./traders.js";
 import type { Form8960 } from "./types.js";
 
 /*
@@ -53,8 +54,9 @@ export function register(): void {
        * ::b02: nonpassive section 162 income goes on line 4b as a negative, a loss as a
        * positive. Line G "Yes" makes every Schedule C business nonpassive. A farm's
        * line 34 reaches Schedule 1 line 6 only with line E "Yes" (a passive farm is a
-       * gap), so line 6 comes out the same way. No fact marks a trader in financial
-       * instruments. A K-1's
+       * gap), so line 6 comes out the same way. A business of trading in financial
+       * instruments keeps its profit in NII (traders.ts); its loss comes out with
+       * the rest, and line 10 deducts what its worksheet allows. A K-1's
        * nonpassive trade or business income or loss on Schedule E Part II comes out
        * the same way (lines.ts nonpassiveK1Adjustments).
        */
@@ -65,9 +67,13 @@ export function register(): void {
         if (rentals === undefined) return undefined;
         const k1s = nonpassiveK1Adjustments(info.passThroughBusiness);
         if (k1s === undefined || !Array.isArray(k1s)) return k1s;
+        const trading = tradingProfit(info.tradingBusinesses ?? []);
+        if (trading === undefined) return undefined;
         const business =
-          info.scheduleCNonpassive === true && typeof scheduleC === "number"
-            ? 0 - scheduleC
+          info.scheduleCNonpassive === true &&
+          typeof scheduleC === "number" &&
+          scheduleC !== trading
+            ? 0 - (scheduleC - trading)
             : undefined;
         const farm = form["schedule-1.0.line.6"];
         const farmAdjustment = typeof farm === "number" ? 0 - farm : undefined;

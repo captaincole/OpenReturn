@@ -66,7 +66,8 @@ export function farmRentalsIncomeUpperBound(inputs: ResolverInputs, joint: boole
 function excludedFromNii(value: RentalFactValue, professional: boolean | undefined): boolean {
   const passive = isPassiveActivity(value, professional);
   if (passive === false) return value.tradeOrBusiness === true;
-  return passive === true && selfRentalState(value, netIncomeOrLoss(value)) === "recharacterized";
+  const selfRental = selfRentalState(value, netIncomeOrLoss(value)) === "recharacterized";
+  return passive === true && selfRental && value.lesseeTradesFinancialInstruments !== true;
 }
 
 /*
