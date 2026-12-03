@@ -154,6 +154,8 @@ export interface InstallmentSaleFactValue {
    * such a sale with depreciation (6252/transition1997.ts).
    */
   gainNotTreatedAsUnrecaptured1997To1999?: number;
+  /* The Form 1099-S (form1099S.ts) that reports this sale, so Schedule D does not ask for it again. */
+  form1099SKey?: string;
   /* Absent: the buyer is not a related party (line 3 "No"). */
   relatedParty?: InstallmentRelatedParty;
   /* FTB 3805E only: the California amounts that differ from the federal ones. Absent: none differ. */

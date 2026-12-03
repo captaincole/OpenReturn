@@ -5,6 +5,7 @@
 
 import { isDividendFactKey, type DividendFactValue } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
+import { saleDocuments } from "./saleDocuments.js";
 
 /* Each Form 1099-DIV fact of the return (one per account), in dollars. */
 export function dividendForms(inputs: ResolverInputs) {
@@ -23,7 +24,7 @@ export function dividendForms(inputs: ResolverInputs) {
  * (irs-1040sd-inst-2025::sec::capital-gain-distributions::b01). The fact has no
  * box 2c.
  */
-export function rateGainDistributionsFallback(inputs: ResolverInputs) {
+function rateGainDistributionsFallback(inputs: ResolverInputs) {
   const keys = dividendForms(inputs)
     .filter(({ boxes }) => (boxes.box2b ?? 0) > 0 || (boxes.box2d ?? 0) > 0)
     .map(({ key }) => key);
@@ -32,4 +33,23 @@ export function rateGainDistributionsFallback(inputs: ResolverInputs) {
     value: keys.length > 0,
     triggeredByFactKeys: keys,
   };
+}
+
+/*
+ * A Form 1099-DIV liquidation distribution that waits for the shareholder's
+ * answer (its rows, once answered, file the schedule as sales), and a Form
+ * 1099-S that no sale reports (saleDocuments.ts).
+ */
+function saleDocumentsFallback(inputs: ResolverInputs) {
+  const documents = saleDocuments(inputs.facts);
+  const keys = [...documents.waitingForms, ...documents.unreportedForms1099S];
+  return {
+    rule: "fallback: a Form 1099-DIV liquidation distribution (boxes 9 and 10) or a Form 1099-S with no sale",
+    value: keys.length > 0,
+    triggeredByFactKeys: keys,
+  };
+}
+
+export function scheduleDDocumentFallbacks(inputs: ResolverInputs) {
+  return [rateGainDistributionsFallback(inputs), saleDocumentsFallback(inputs)];
 }
