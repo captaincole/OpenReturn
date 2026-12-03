@@ -40,6 +40,11 @@ import type {
   Form540HeaderAnswers,
 } from "./filingInfo.js";
 import { claimableOnReturn, rentersRecordComplete } from "./lines.js";
+import {
+  asksCounty,
+  completesResidenceSection,
+  type PrincipalResidenceInputs,
+} from "./principalResidence.js";
 
 const boolean = (inputs: ResolverInputs, key: string) => {
   const value = inputs.factByKey.get(key);
@@ -67,6 +72,10 @@ function headerAnswers(inputs: ResolverInputs): Form540HeaderAnswers {
     qualifyingSurvivingSpouseChildName: text(
       inputs,
       RETURN_HEADER_KEYS.qualifyingSurvivingSpouseChildName,
+    ),
+    filedPriorYearResidentReturn: boolean(
+      inputs,
+      RETURN_HEADER_KEYS.filedPriorYearCaResidentReturn,
     ),
   };
 }
@@ -129,7 +138,8 @@ function askedAnswers(inputs: ResolverInputs, found: Form540Answers): Record<str
     getDependentFacts(inputs.facts).filter((fact) => isClaimedDependent(fact.dependent)).length ===
     0;
   return {
-    ...(decision("decisions.scope.mailing_same_as_principal_residence") === false
+    ...(decision("decisions.scope.mailing_same_as_principal_residence") === false &&
+    completesResidenceSection(residenceInputs(inputs, found))
       ? { [RETURN_HEADER_KEYS.principalResidence]: found.header.principalResidence }
       : {}),
     ...(decision("decisions.refund.refund_full_overpayment_ca") === false
@@ -158,14 +168,42 @@ const TABLE_MAKES_OPTIONAL = new Set([
   "decisions.scope.use_tax_zero_reason",
 ]);
 
+/* What the county and residence section reads (principalResidence.ts). */
+function residenceInputs(inputs: ResolverInputs, found: Form540Answers): PrincipalResidenceInputs {
+  const mailingSame = inputs.decisionByKey.get(
+    "decisions.scope.mailing_same_as_principal_residence",
+  );
+  return {
+    dateOfBirth: text(inputs, "identity.dob"),
+    filedPriorYearResidentReturn: found.header.filedPriorYearResidentReturn,
+    mailingSameAsResidence: typeof mailingSame === "boolean" ? mailingSame : undefined,
+    foreignAddress: found.header.foreignAddress,
+    principalResidence: found.header.principalResidence,
+  };
+}
+
+/*
+ * The shared answers this return does not ask: the county and the mailing
+ * box when the section is left blank, and the county abroad.
+ */
+function notAsked(inputs: ResolverInputs, found: Form540Answers): Set<string> {
+  const residence = residenceInputs(inputs, found);
+  return new Set([
+    ...(found.useTaxLookupTable ? TABLE_MAKES_OPTIONAL : []),
+    ...(completesResidenceSection(residence)
+      ? []
+      : ["decisions.scope.mailing_same_as_principal_residence"]),
+    ...(asksCounty(residence) ? [] : ["identity.address.county"]),
+  ]);
+}
+
 export function resolve540ReturnInfo(inputs: ResolverInputs): Form540FilingInfo {
   const shared = resolve540Info(inputs);
   if (shared.mustFile?.["form-540"]?.value !== true) return shared;
   const found = statedForm540Answers(inputs);
   const sharedMissing = shared.missingInputs?.["form-540"] ?? [];
-  const kept = found.useTaxLookupTable
-    ? sharedMissing.filter((key) => !TABLE_MAKES_OPTIONAL.has(key))
-    : sharedMissing;
+  const skipped = notAsked(inputs, found);
+  const kept = sharedMissing.filter((key) => !skipped.has(key));
   return {
     ...shared,
     missingInputs: {

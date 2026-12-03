@@ -95,6 +95,8 @@ export interface Form540HeaderAnswers {
   foreignAddress?: ForeignAddressFactValue;
   principalResidence?: PrincipalResidenceFactValue;
   qualifyingSurvivingSpouseChildName?: string;
+  /* The county and residence section is completed only after a 2024 resident return (principalResidence.ts). */
+  filedPriorYearResidentReturn?: boolean;
 }
 
 export interface Form540Answers {

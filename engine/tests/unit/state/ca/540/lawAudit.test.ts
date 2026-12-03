@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { SPOUSE_KEYS, makeW2FactKey } from "../../../../../src/facts/index.js";
+import { RETURN_HEADER_KEYS, SPOUSE_KEYS, makeW2FactKey } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
@@ -17,7 +17,12 @@ import type { Scenario } from "../../../../types.js";
 const DESIGN_W2 = makeW2FactKey("fogline-design");
 
 /* A fact row shaped like one of the scenario's own. */
-const added = (scenario: Scenario, key: string, value: unknown, category = "other"): TaxFactRow => ({
+const added = (
+  scenario: Scenario,
+  key: string,
+  value: unknown,
+  category = "other",
+): TaxFactRow => ({
   ...scenario.facts[0]!,
   id: `f-${key}`,
   category,
@@ -98,4 +103,60 @@ describe("540-F1: the spouse's date of birth on a separate return (date-of-birth
   });
 });
 
-export { DESIGN_W2, added, factsOf };
+describe("540-F2: the county and principal residence section (principal-residence::b01)", () => {
+  const SECTION = [
+    "header.county_at_filing",
+    "header.mailing_same_as_residence",
+    "header.residence_street_address",
+    "header.residence_city",
+  ];
+  const blank = (run: ReturnType<typeof evaluate>) => SECTION.map(run.line);
+
+  it("prints on jarna, who filed in 2024 and lives at another address", () => {
+    const run = evaluate(jarnaScenario);
+    expect(run.line("header.county_at_filing")).toBeDefined();
+    expect(run.line("header.mailing_same_as_residence")).toBe(false);
+    expect(run.line("header.residence_city")).toBeDefined();
+  });
+
+  it("is blank, and not asked, with no 2024 California resident return", () => {
+    const facts = factsOf(
+      jarnaScenario,
+      {},
+      [added(jarnaScenario, RETURN_HEADER_KEYS.filedPriorYearCaResidentReturn, false, "identity")],
+      [RETURN_HEADER_KEYS.principalResidence, "identity.address.county"],
+    );
+    const run = evaluate(jarnaScenario, facts);
+    expect(blank(run)).toEqual(SECTION.map(() => undefined));
+    expect(run.pending).toEqual([]);
+  });
+
+  it("is blank for a taxpayer under 18 at the end of 2025", () => {
+    const run = evaluate(jarnaScenario, factsOf(jarnaScenario, { "identity.dob": "03/15/2009" }));
+    expect(blank(run)).toEqual(SECTION.map(() => undefined));
+  });
+
+  it("leaves the county blank for a residence abroad", () => {
+    const facts = factsOf(
+      jarnaScenario,
+      {},
+      [
+        added(
+          jarnaScenario,
+          RETURN_HEADER_KEYS.foreignAddress,
+          { country: "Canada", provinceStateCounty: "British Columbia", postalCode: "V6B 1A1" },
+          "identity",
+        ),
+      ],
+      ["identity.address.county"],
+    );
+    const run = evaluate(jarnaScenario, facts, [
+      decisionOf(jarnaScenario, "decisions.scope.mailing_same_as_principal_residence", true),
+    ]);
+    expect(run.line("header.county_at_filing")).toBeUndefined();
+    expect(run.line("header.mailing_same_as_residence")).toBe(true);
+    expect(run.pending).not.toContain("identity.address.county");
+  });
+});
+
+export { DESIGN_W2 };

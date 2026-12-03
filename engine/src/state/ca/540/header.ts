@@ -5,6 +5,7 @@
 
 import type { FilingStatus } from "../../../values.js";
 import type { Form540Line } from "./form540Binding.js";
+import { asksCounty, completesResidenceSection, residenceInputsOf } from "./principalResidence.js";
 
 const CA_FILING_STATUS_OPTION = {
   single: "single",
@@ -62,14 +63,23 @@ export const headerSpouseDateOfBirth: Form540Line<"header.spouse_date_of_birth">
   info.californiaFilingStatus === "married_filing_separately"
     ? info.spouseDateOfBirth
     : undefined;
+
+/*
+ * The county and the box are blank under 18, with no 2024 resident return, and
+ * the county abroad (ca-540-inst-2025::sec::principal-residence::b01,
+ * principalResidence.ts).
+ */
 export const headerCountyAtFiling: Form540Line<"header.county_at_filing"> = (_, info) =>
-  info.homeAddressCounty;
+  asksCounty(residenceInputsOf(info)) ? info.homeAddressCounty : undefined;
 
 // MANUAL EDIT: compare with boolean `true`, not the string "true".
 export const headerMailingSameAsResidence: Form540Line<"header.mailing_same_as_residence"> = (
   _,
   info,
-) => info.mailingSameAsResidence === true;
+) =>
+  completesResidenceSection(residenceInputsOf(info))
+    ? info.mailingSameAsResidence === true
+    : undefined;
 
 /*
  * The residence block (street, apartment, city, state, ZIP code) reads the
