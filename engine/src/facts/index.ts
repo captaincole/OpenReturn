@@ -252,6 +252,7 @@ export * from "./kinds/qualifiedElectricVehicleCredit.js";
 export * from "./kinds/qualifyingRelative.js";
 export * from "./kinds/railroadEmployeeRepresentative.js";
 export * from "./kinds/railroadTrackMaintenance.js";
+export * from "./kinds/realEstateSale.js";
 export * from "./kinds/refuelingProperty.js";
 export * from "./kinds/refundDeposit.js";
 export * from "./kinds/regulationDisclosure.js";

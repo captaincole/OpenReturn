@@ -12,9 +12,10 @@
  *   Samoa with Form 4563, Puerto Rico) comes off, as Form 1116 line 12 takes it
  *   off; no answer (excludedIncomeTax).
  * - Every other exception (a tax not legally owed or above the treaty rate, a
- *   holding period of 15 days or less, related payments) no payee statement
- *   prints: one yes-or-no answer for the return, then, only after a yes, the
- *   amount for each statement (creditableSources).
+ *   holding period of 15 days or less, related payments) no statement prints:
+ *   one yes-or-no answer for the return, then, only after a yes, the amount for
+ *   each tax: a payee statement's, a foreign account's, a stated one, a PFIC's
+ *   (creditableSources).
  */
 
 import {
@@ -71,9 +72,9 @@ export function excludedIncomeTax(
 }
 
 export interface CreditableSources {
-  /* The sources with each payee statement's tax less its stated part that is not creditable. */
+  /* The sources with each tax less its stated part that is not creditable. */
   sources: ForeignTaxSource[];
-  /* The answers still missing: the yes-or-no answer, or after a yes each statement's amount. */
+  /* The answers still missing: the yes-or-no answer, or after a yes each tax's amount. */
   missing: string[];
 }
 
@@ -86,11 +87,28 @@ function notCreditableOf(inputs: ResolverInputs, source: ForeignTaxSource): numb
 }
 
 /*
- * The default (QUESTIONS.md item 16): the yes-or-no answer is asked
- * only when the election is otherwise open (`asked`): all income passive and on
- * payee statements, no Form 2555, no carryover. Not asked, and not stated,
- * every payee statement's tax counts as creditable. A stated yes applies on
- * Form 1116 too, and asks each statement's amount there.
+ * One source with its creditable part. The tax in the foreign currency (Part II
+ * columns (m) to (p)) keeps the dollar amount's proportion, cents kept: the
+ * part that is not creditable is stated in dollars.
+ */
+function creditablePart(source: ForeignTaxSource, notCreditable: number): ForeignTaxSource {
+  const creditable = atLeast(0, source.foreignTaxPaid - notCreditable);
+  const inCurrency = source.foreignTaxInForeignCurrency;
+  const share = creditable / source.foreignTaxPaid;
+  return {
+    ...source,
+    foreignTaxPaid: creditable,
+    ...(inCurrency !== undefined && { foreignTaxInForeignCurrency: inCurrency * share }),
+  };
+}
+
+/*
+ * The default (QUESTIONS.md item 16): the yes-or-no answer is asked whenever
+ * a credit is claimed (`asked`): on the election, when every condition but
+ * the limit holds, and on a filed Form 1116. Not asked, and not stated, every
+ * tax counts as creditable. A yes asks each taxed source's amount, whatever
+ * shows the tax: a 1099, a trust K-1, a foreign account's own statement, a
+ * stated tax or a PFIC's tax (Form 8621).
  */
 export function creditableSources(
   sources: ForeignTaxSource[],
@@ -102,20 +120,12 @@ export function creditableSources(
     const missing = asked && typeof answer !== "boolean";
     return { sources, missing: missing ? [FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable] : [] };
   }
-  const taxed = (source: ForeignTaxSource) => source.onPayeeStatement && source.foreignTaxPaid > 0;
+  const taxed = (source: ForeignTaxSource) => source.foreignTaxPaid > 0;
   const missing = sources
     .filter((source) => taxed(source) && notCreditableOf(inputs, source) === undefined)
     .map((source) => makeTaxNotCreditableKey(source.factKey));
   const creditable = sources.map((source) =>
-    taxed(source)
-      ? {
-          ...source,
-          foreignTaxPaid: atLeast(
-            0,
-            source.foreignTaxPaid - (notCreditableOf(inputs, source) ?? 0),
-          ),
-        }
-      : source,
+    taxed(source) ? creditablePart(source, notCreditableOf(inputs, source) ?? 0) : source,
   );
   return { sources: creditable, missing };
 }

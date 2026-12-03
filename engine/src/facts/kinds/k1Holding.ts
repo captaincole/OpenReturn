@@ -130,6 +130,14 @@ export interface K1HoldingFactValue {
    */
   realEstateProfessional?: boolean;
   /*
+   * The entity's trade or business is trading in financial instruments or
+   * commodities (section 475(e)(2)): its business income stays in net
+   * investment income though the owner materially participates
+   * (usc-26-2025::sec::s1411::c-2; the test is made at the entity's level,
+   * cfr-26-2025::sec::s1.1411-4::b-2). Absent: not a trading business.
+   */
+  tradesFinancialInstruments?: boolean;
+  /*
    * A partnership's passive activity whose net income is recharacterized as
    * nonpassive (irs-8582-inst-2025::sec::recharacterization-of-passive-income::b01;
    * irs-pub-925-2025::sec::disclosure-requirement::b04, ::b05):
@@ -331,6 +339,7 @@ const BOOLEAN_FIELDS = [
   "materiallyParticipated",
   "activelyParticipated",
   "realEstateProfessional",
+  "tradesFinancialInstruments",
   "allInvestmentAtRisk",
   "disposedOfEntirely",
 ] as const;

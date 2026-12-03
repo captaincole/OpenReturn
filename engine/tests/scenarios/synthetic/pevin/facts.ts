@@ -167,6 +167,12 @@ const documents: TaxFactRow[] = [
 const answers: TaxFactRow[] = [
   fact("other", AMT_KEYS.isoSharesHeldAtYearEnd, true, `${VERBAL}: she still holds the shares.`),
   fact(
+    "other",
+    AMT_KEYS.isoVestedNothingPaid,
+    true,
+    `${VERBAL}: the shares were vested when she exercised, and she paid nothing for the options.`,
+  ),
+  fact(
     "health_coverage",
     "health_coverage.full_year_mec",
     true,

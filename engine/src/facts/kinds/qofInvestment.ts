@@ -125,9 +125,27 @@ export interface QofInvestmentFact {
   value: QofInvestmentFactValue;
 }
 
+/*
+ * The first day of the 180-day period of the gain deferred in each column, by
+ * the investment's key: "the investment in the QOF must have occurred within
+ * the 180-day period beginning on the date the deferred gain was realized"
+ * (irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b02;
+ * 26 U.S.C. 1400Z-2(a)(1)(A)). The period "begins on the day on which the gain
+ * would be recognized" (26 CFR 1.1400Z2(a)-1(b)(7)(i)): the date of the sale,
+ * or for a gain of a partnership, an S corporation, an estate or a trust, an
+ * installment sale or a capital gain dividend, the day the regulations name
+ * (1.1400Z2(a)-1(c)). A column that groups the gains of several sales states
+ * the earliest. YYYY-MM-DD; asked for a deferral of the tax year.
+ */
+export interface QofPeriodStarts {
+  shortTerm?: string;
+  longTerm?: string;
+}
+
 const QOF_CATEGORY = "capital_gains";
 const QOF_PREFIX = "qof_investment.";
 const YEAR_END_SUFFIX = ".deferred_gain_at_year_end";
+const PERIOD_START_SUFFIX = ".period_start";
 
 export function makeQofInvestmentFactKey(investmentSlug: string): string {
   return `${QOF_PREFIX}${investmentSlug}`;
@@ -141,6 +159,22 @@ export function isQofInvestmentFactKey(key: string): boolean {
 /* The answer Part IV asks for an investment that an event of the year changed: a QofGainAmounts. */
 export function qofYearEndGainKeyOf(investmentKey: string): string {
   return `${investmentKey}${YEAR_END_SUFFIX}`;
+}
+
+/* The answer that dates the 180-day period of a deferral of the tax year: a QofPeriodStarts. */
+export function qofPeriodStartKeyOf(investmentKey: string): string {
+  return `${investmentKey}${PERIOD_START_SUFFIX}`;
+}
+
+/* The stated period starts, by the investment's key. */
+export function getQofPeriodStarts(facts: ReadonlyArray<FactRow>): Map<string, QofPeriodStarts> {
+  const out = new Map<string, QofPeriodStarts>();
+  for (const row of facts) {
+    if (row.category !== QOF_CATEGORY || !row.key.endsWith(PERIOD_START_SUFFIX)) continue;
+    const investmentKey = row.key.slice(0, row.key.length - PERIOD_START_SUFFIX.length);
+    if (isQofInvestmentFactKey(investmentKey)) out.set(investmentKey, row.value as QofPeriodStarts);
+  }
+  return out;
 }
 
 /* Every investment fact, in the order recorded: the order of the rows. */

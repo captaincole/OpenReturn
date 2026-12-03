@@ -223,8 +223,12 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8960.0.line.5d": 1240,
       // Line 8 — Total investment income. Combine lines 1, 2, 3, 4c, 5d, 6, and 7
       "form-8960.0.line.8": 39170,
+      // Line 10 — Additional modifications: the early withdrawal penalty, Schedule 1 line 18
+      "form-8960.0.line.10": 85,
+      // Line 11 — Total deductions and modifications. Add lines 9d and 10
+      "form-8960.0.line.11": 85,
       // Line 12 — Net investment income. Subtract Part II, line 11, from Part I, line 8. If zero o
-      "form-8960.0.line.12": 39170,
+      "form-8960.0.line.12": 39085,
       // Line 13 — Modified adjusted gross income (see instructions)
       "form-8960.0.line.13": 224085,
       // Line 14 — Threshold based on filing status (see instructions)

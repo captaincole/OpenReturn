@@ -11,8 +11,10 @@ import {
   type QofEventValue,
   type QofGainAmounts,
   type QofInvestmentFactValue,
+  type QofPeriodStarts,
 } from "../../facts/index.js";
 import { roundDollars, sumOrBlank } from "../../money.js";
+import { periodGap } from "./period.js";
 
 /* The 2025 form: Part I is the start of 2025, Part IV its end (part-i::b01, part-iv::b01). */
 export const TAX_YEAR = 2025;
@@ -90,6 +92,8 @@ export interface QofInvestment {
   value: QofInvestmentFactValue;
   /* The stated deferred gain at the end of the year (qofYearEndGainKeyOf); absent: not stated. */
   yearEnd?: QofGainAmounts;
+  /* The stated start of each deferred column's 180-day period (qofPeriodStartKeyOf); absent: not stated. */
+  periodStart?: QofPeriodStarts;
 }
 
 /* A row before rounding: the totals add with cents and round once (AGENTS.md, rounding). */
@@ -338,8 +342,8 @@ function eventGap(event: QofEventValue): string | undefined {
 /*
  * The date and the gain's year: a deferral of this year or an earlier one, and
  * an investment in the gain's year or the next (the 180-day window,
- * purpose-of-form::b02). An investment made in 2026 for a 2025 gain is a 2025
- * deferral.
+ * purpose-of-form::b02; period.ts checks the days). An investment made in 2026
+ * for a 2025 gain is a 2025 deferral.
  */
 function dateGap(value: QofInvestmentFactValue): string | undefined {
   if (!isIsoDate(value.dateAcquired)) return "a date acquired that is not a date (YYYY-MM-DD)";
@@ -365,6 +369,7 @@ export function qofInvestmentGap(investment: QofInvestment): string | undefined 
   const problem =
     (!isText(value.qofEin) ? "no fund EIN" : undefined) ??
     dateGap(value) ??
+    periodGap(value, investment.periodStart) ??
     (!isText(value.description) ? "no description" : undefined) ??
     (value.specialGainCode !== undefined && !QOF_ORIGIN_CODES.includes(value.specialGainCode)
       ? "a special gain code other than A to F"

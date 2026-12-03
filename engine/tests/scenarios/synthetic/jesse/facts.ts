@@ -6,6 +6,7 @@
 
 import {
   FOREIGN_TAX_CARRYOVER_KEYS,
+  FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
   makeStatedForeignTaxKey,
   makeW2FactKey,
@@ -117,4 +118,10 @@ export const jesseFacts: TaxFactRow[] = [
     `${VERBAL}: none; 2024 had general excess foreign taxes of its own, so nothing goes back to it.`,
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, `${VERBAL}: none.`),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    `${VERBAL}: all of the foreign tax is creditable (the common case).`,
+  ),
 ];

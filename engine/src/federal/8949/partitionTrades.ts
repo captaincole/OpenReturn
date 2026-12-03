@@ -2,10 +2,12 @@ import {
   isLongTermBox,
   makeForm8949BoxDecisionKey,
   printsShareCount,
+  printsUnitCount,
   type Form8949Box,
   type TradeFactValue,
 } from "../../facts/index.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
+import { isDigitalAssetBox } from "./boxes.js";
 import type { BoxedTrade } from "./copyPlan.js";
 import { netProceedsOfUnreportedSale, rowAdjustment } from "./lines.js";
 import { termOfDates } from "./term.js";
@@ -45,10 +47,15 @@ function statedNumbers(facts: ReadonlyArray<FactRow>): Map<string, number> {
 /*
  * The box of a sale: the per-trade box decision wins over the dates, since
  * the broker reports the term (Form 1099-B box 2). With no decision the dates
- * set Part I box A or Part II box D (term.ts). When neither settles the term
- * (a "VARIOUS" or blank acquisition date), the engine asks for the box and
- * the sale waits in Part I box A: the instructions send a broker's unknown
- * term to "your own records" (irs-8949-inst-2025::sec::short-term-or-long-term::b02).
+ * set the Part (term.ts). When neither settles the term (a "VARIOUS" or blank
+ * acquisition date), the engine asks for the box and the sale waits in Part I:
+ * the instructions send a broker's unknown term to "your own records"
+ * (irs-8949-inst-2025::sec::short-term-or-long-term::b02).
+ *
+ * With no decision, the statement's basis sets the box. Box A or D takes a sale
+ * "with an amount shown for cost or other basis"; box B or E a sale "without an
+ * amount shown for cost or other basis" (irs-8949-inst-2025::sec::part-i::b02,
+ * b03; part-ii::b02, b03 the same for long-term). A blank box 1e is box B or E.
  */
 function boxOf(
   trade: TradeFactValue,
@@ -59,7 +66,27 @@ function boxOf(
   }
   const term = termOfDates(trade.dateAcquired, trade.dateSold);
   const longTerm = term === "long";
-  return { box: longTerm ? "partII.boxD" : "partI.boxA", longTerm, termKnown: term !== undefined };
+  const basisShown = trade.costBasis !== undefined;
+  const box: Form8949Box = longTerm
+    ? basisShown
+      ? "partII.boxD"
+      : "partII.boxE"
+    : basisShown
+      ? "partI.boxA"
+      : "partI.boxB";
+  return { box, longTerm, termKnown: term !== undefined };
+}
+
+/*
+ * Whether column (a) needs a count the description lacks: "For stock, include
+ * the number of shares", and "For a digital asset, include ... the exact units
+ * sold" (irs-8949-inst-2025::sec::part-ii::b15). Property that is not stock
+ * (a bond, real estate) prints its description alone.
+ */
+function needsCount(trade: TradeFactValue, box: Form8949Box): boolean {
+  if (isDigitalAssetBox(box)) return !printsUnitCount(trade.description);
+  if (trade.noShareCount === true) return false;
+  return !printsShareCount(trade.description);
 }
 
 /*
@@ -107,16 +134,17 @@ function addTrade(
   decisionByKey: Map<string, unknown>,
 ): void {
   const quantity = printed.quantity ?? stated.get(`${key}.quantity`);
-  if (quantity === undefined && !printsShareCount(printed.description)) {
-    out.missingQuantityKeys.push(`${key}.quantity`);
-  }
   const statedTrade: TradeFactValue = { ...printed, quantity };
   const boxKey = makeForm8949BoxDecisionKey(statedTrade.tradeId);
   const { box, longTerm, termKnown } = boxOf(statedTrade, decisionByKey.get(boxKey));
+  if (quantity === undefined && needsCount(printed, box)) {
+    out.missingQuantityKeys.push(`${key}.quantity`);
+  }
   if (!termKnown) out.missingTermKeys.push(boxKey);
   const trade = netProceedsOfUnreportedSale(statedTrade, box);
   (longTerm ? out.long : out.short).push(trade);
-  const basis = trade.costBasis ?? stated.get(`${key}.reported_basis`);
+  const blankColumn = trade.basisColumnBlank === true ? 0 : undefined;
+  const basis = trade.costBasis ?? stated.get(`${key}.reported_basis`) ?? blankColumn;
   // A sale in a foreign currency not converted has no amounts (incomeInDollars.ts).
   const rateGap = exchangeRateGap(printed);
   const waitsForRate = waitsForExchangeRate(printed);

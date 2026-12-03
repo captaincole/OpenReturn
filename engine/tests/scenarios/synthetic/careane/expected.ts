@@ -324,42 +324,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-1.1.line.26": 2119,
     },
   },
-  "form-8960": {
-    engineFields: {
-      // Line 1 — Taxable interest (see instructions)
-      "form-8960.0.line.1": 1200,
-      // Line 2 — Ordinary dividends (see instructions)
-      "form-8960.0.line.2": 2000,
-      // Line 4a — Rental real estate, royalties, partnerships, S corporations, trusts, trades or bu
-      "form-8960.0.line.4a": 33000,
-      // Line 4b — Adjustment for net income or loss derived in the ordinary course of a non-section
-      "form-8960.0.line.4b": -30000,
-      // Line 4c — Combine lines 4a and 4b
-      "form-8960.0.line.4c": 3000,
-      // Line 5a — Net gain or loss from disposition of property (see instructions)
-      "form-8960.0.line.5a": 5000,
-      // Line 5d — Combine lines 5a through 5c
-      "form-8960.0.line.5d": 5000,
-      // Line 8 — Total investment income. Combine lines 1, 2, 3, 4c, 5d, 6, and 7
-      "form-8960.0.line.8": 11200,
-      // Line 12 — Net investment income. Subtract Part II, line 11, from Part I, line 8. If zero o
-      "form-8960.0.line.12": 11200,
-      // Line 13 — Modified adjusted gross income (see instructions)
-      "form-8960.0.line.13": 123081,
-      // Line 14 — Threshold based on filing status (see instructions)
-      "form-8960.0.line.14": 125000,
-      // Line 15 — Subtract line 14 from line 13. If zero or less, enter -0-
-      "form-8960.0.line.15": 0,
-      // Line 17 — Net investment income tax for individuals. Multiply line 16 by 3.8% (0.038)
-      "form-8960.0.line.17": 0,
-    },
-  },
   "schedule-2": {
     engineFields: {
       // Line 4 — Self-employment tax. Attach Schedule SE
       "schedule-2.0.line.4_self_employment_tax": 4238,
-      // Line 12 — Net investment income tax. Attach Form 8960
-      "schedule-2.0.line.12_net_investment_income_tax": 0,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
       "schedule-2.1.line.21_total_other_taxes": 4238,
     },

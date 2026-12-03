@@ -31,6 +31,7 @@ import { receivedOnReturn } from "../passThrough/receipts.js";
 import { creditableSources, excludedIncomeTax, excludesPuertoRicoIncome } from "./creditable.js";
 import type { ForeignTaxInfo, Form1116CategoryInfo, Form1116FilingInfo } from "./filingInfo.js";
 import { electionLimit } from "./lines.js";
+import { cfcInclusionOnReturn } from "./otherForeignIncome.js";
 import {
   foreignTaxSources,
   k1ForeignTax,
@@ -72,8 +73,9 @@ function decidedToFile(inputs: ResolverInputs, shortId: string): boolean {
  * all foreign income passive, all of it and its taxes on payee statements (a
  * 1099 or a trust K-1, not a foreign account's own statement: sources.ts), and
  * the creditable taxes no more than the limit. Form 2555 income is general
- * category income, so it ends the election. A stated carryover above 0 does
- * too: the election year cannot use one (part-iii-figuring-the-credit::b03, b04).
+ * category income, so it ends the election; so does a CFC's inclusion, which
+ * no payee statement shows (otherForeignIncome.ts). A stated carryover above 0
+ * does too: the election year cannot use one (part-iii-figuring-the-credit::b03, b04).
  * Open: every condition but the limit, which needs the creditable taxes.
  */
 function electionOpen(sources: ForeignTaxSource[], inputs: ResolverInputs): boolean {
@@ -81,6 +83,7 @@ function electionOpen(sources: ForeignTaxSource[], inputs: ResolverInputs): bool
     sources.some((source) => source.foreignTaxPaid > 0) &&
     sources.every((source) => source.category === "passive" && source.onPayeeStatement) &&
     !decidedToFile(inputs, "2555") &&
+    !cfcInclusionOnReturn(inputs) &&
     (carryoverOf(inputs, "passive") ?? 0) <= 0
   );
 }
@@ -101,12 +104,23 @@ function electionApplies(
 }
 
 /*
+ * A credit is claimed: the election is open, or a tax would file Form 1116
+ * (the fallback of resolve1116Info, unless the decision says no form). The
+ * creditability answer is asked then (creditable.ts).
+ */
+function claimsCredit(sources: ForeignTaxSource[], inputs: ResolverInputs): boolean {
+  if (electionOpen(sources, inputs)) return true;
+  const taxed = sources.some((source) => source.foreignTaxPaid > 0);
+  return taxed && inputs.decisionByKey.get(MUST_FILE_KEY) !== false;
+}
+
+/*
  * The sources with their creditable taxes, the answers that wait, and the
  * taxes on excluded territory income (creditable.ts).
  */
 function creditableOf(inputs: ResolverInputs, k1: K1ForeignTax) {
   const reported = foreignTaxSources(inputs.facts, k1);
-  const { sources, missing } = creditableSources(reported, inputs, electionOpen(reported, inputs));
+  const { sources, missing } = creditableSources(reported, inputs, claimsCredit(reported, inputs));
   const taxOnExcludedIncome = excludedIncomeTax(sources, {
     americanSamoa: decidedToFile(inputs, "4563"),
     puertoRico: excludesPuertoRicoIncome(inputs),
