@@ -15,7 +15,7 @@ import type {
 import { sum } from "../../money.js";
 import { assetConversion, type AssetConversion } from "./assetCurrency.js";
 import { printedMaximum, valueRangeOf, type ValueRange } from "./lines.js";
-import { hasNoTaxItem, type AssetTaxItems } from "./partIII.js";
+import { hasNoTaxItem, hasOnlyCredits, type AssetTaxItems } from "./partIII.js";
 
 interface RowCommon {
   accountNumber: string;
@@ -23,6 +23,8 @@ interface RowCommon {
   jointWithSpouse: boolean;
   /* Line 22d or 31d. */
   noTaxItem: boolean;
+  /* The only item is the foreign tax paid: line 22d or 31d follows the claimed credit. */
+  onlyCredits: boolean;
   /* Line 23 or 32, whole dollars: "report the maximum value of the entire jointly held account" (spouses-filing-separate-returns::b01). */
   maximumValue: number;
   /* Lines 24–25 or 33–34: undefined for an asset in U.S. dollars. */
@@ -61,6 +63,7 @@ function commonOf(asset: ReportedAsset): RowCommon {
     accountNumber: value.accountNumber,
     jointWithSpouse: value.owner === "joint_with_spouse",
     noTaxItem: hasNoTaxItem(asset.items),
+    onlyCredits: hasOnlyCredits(asset.items),
     maximumValue: printedMaximum(value.maximumValue, conversion?.rate),
     conversion,
   };
