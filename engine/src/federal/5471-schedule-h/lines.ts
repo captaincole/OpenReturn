@@ -1,7 +1,7 @@
 /*
  * Separate Schedule H (Form 5471)'s own arithmetic, pure: lines 1 through 5d
  * from the stated answers (irs-5471-schh-face-2025, page 1). Every stated
- * amount is rounded to whole units before it adds (CLAUDE.md, whole-dollar
+ * amount is rounded to whole units before it adds (AGENTS.md, whole-dollar
  * rounding), so a total is the sum of the printed lines.
  */
 

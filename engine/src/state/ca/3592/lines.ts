@@ -48,7 +48,7 @@ export const line1a = (credit: number): number => roundDollars(credit);
 /*
  * Line 2: "add the amounts and enter the total on line 2"
  * (ca-3592-form-2025::sec::line-2-pass-through-college-access-tax-credit::b01).
- * The cents are kept while adding and only the total is rounded (CLAUDE.md, document sums).
+ * The cents are kept while adding and only the total is rounded (AGENTS.md, document sums).
  */
 export const line2 = (credits: readonly number[]): number => roundDollars(sum(...credits));
 

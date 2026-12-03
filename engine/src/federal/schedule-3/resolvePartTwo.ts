@@ -44,7 +44,7 @@ function extensionPayment(inputs: ResolverInputs): number | undefined {
 
 /*
  * Line 11: each person's excess, then the two added and rounded once, as a
- * document sum (CLAUDE.md, whole-dollar rounding). A W-2 that no spouse owns
+ * document sum (AGENTS.md, whole-dollar rounding). A W-2 that no spouse owns
  * is a gap only when the W-2s could give an excess: taken as one person's,
  * they have one.
  */

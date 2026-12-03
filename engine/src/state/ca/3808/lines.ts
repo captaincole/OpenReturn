@@ -52,7 +52,7 @@ export const apportioned = (amount: number, percentage: number): number => amoun
  * Worksheet I, Section B line 14: "Add line 3, line 10, and line 13, column
  * (c), and line 5, column (b)" (::part-iii-taxpayer-s-trade-or-business-see-instructions::b01):
  * every row's apportioned amount. The cents are kept while adding and only the
- * total is rounded (CLAUDE.md, document sums). The booklet's example: $156,000
+ * total is rounded (AGENTS.md, document sums). The booklet's example: $156,000
  * (::part-i-computation-of-credit-limitations::b03).
  */
 export const meaBusinessIncome = (apportionedRows: readonly number[]): number =>

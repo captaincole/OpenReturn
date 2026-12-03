@@ -17,7 +17,7 @@ List every input the scenario has or needs, from its source, `facts.ts`, `decisi
 - **Document:** a value printed on a form someone sends the taxpayer: wages, 1099 boxes, Social Security benefits, an invoice total.
 - **Answer:** a value the taxpayer states: filing status, dependents, residency, health coverage, "had no digital assets". An answer never gets a document.
 
-Ask only for documents that carry a value the return needs (document minimalism, CLAUDE.md). A yes/no fact the taxpayer can state is an answer, even when a document could prove it.
+Ask only for documents that carry a value the return needs (document minimalism, AGENTS.md). A yes/no fact the taxpayer can state is an answer, even when a document could prove it.
 
 ## 2. Find the missing documents
 

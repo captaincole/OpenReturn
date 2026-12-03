@@ -2,7 +2,7 @@
  * Schedule R (Form 5471)'s own rules, pure: who completes it, the rows of a
  * corporation's distributions, the pages they need, and the totals other
  * schedules read. Every amount is in the corporation's functional currency,
- * rounded to whole units as each row prints it (CLAUDE.md, whole-dollar rounding).
+ * rounded to whole units as each row prints it (AGENTS.md, whole-dollar rounding).
  */
 
 import type {

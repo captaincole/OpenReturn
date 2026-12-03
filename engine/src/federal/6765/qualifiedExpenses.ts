@@ -9,7 +9,7 @@
  * A fact without them fills Section F from its stated totals.
  *
  * Every cell keeps the cents of what it adds and rounds once, the rule of a
- * document sum and of a total of computed rows (CLAUDE.md, whole-dollar rounding).
+ * document sum and of a total of computed rows (AGENTS.md, whole-dollar rounding).
  */
 
 import type {

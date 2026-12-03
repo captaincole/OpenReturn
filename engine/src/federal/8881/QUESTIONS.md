@@ -77,7 +77,7 @@ Each is decided by the author, with a `DECISION` comment and a row in
     deduction together. A plan fact with only Part II or III credits lowers
     no deduction, so the decision alone takes it off.
 11. **Rounding.** Done: line 1 and the contribution sums keep cents and round
-    once; line 6e(3), line 6g and line 2 round to the dollar (CLAUDE.md).
+    once; line 6e(3), line 6g and line 2 round to the dollar (AGENTS.md).
     Line 6e(2) prints two places ("0.16"). Dollars: at most $1.
 12. **Wages of exactly $105,000.** Line 6b leaves out "contributions made to
     employees whose wages paid to the employee were in excess of $105,000"

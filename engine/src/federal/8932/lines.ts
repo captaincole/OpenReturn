@@ -2,7 +2,7 @@
  * Form 8932 (Rev. December 2021), lines 1 to 4: pure arithmetic. The rate and
  * the limit are the statute's (section 45P(a), (b)(1)) and do not change by
  * year. The payments keep their cents while adding, and each line rounds once
- * (CLAUDE.md, whole-dollar rounding).
+ * (AGENTS.md, whole-dollar rounding).
  */
 
 import { atLeast, prorateDollars, roundDollars, sum } from "../../money.js";

@@ -60,7 +60,7 @@ points. Each says "Done" or why not now.
 ### 6. Line 3 rounds once
 
 - Source: "add the amounts and enter the total" (`::line-3-pass-through-donated-agricultural-products-transportation::b01`).
-- Done: the stated K-1 credits keep their cents while adding, and only the total is rounded (CLAUDE.md, document sums). Dollars: at most $1.
+- Done: the stated K-1 credits keep their cents while adding, and only the total is rounded (AGENTS.md, document sums). Dollars: at most $1.
 
 ### 7. Line 5 is the stated carryover
 

@@ -2,7 +2,7 @@
  * Form 6252 arithmetic, one sale at a time: Part I (lines 5–18), Part II
  * (lines 19–26) and Part III (lines 30–37). Every money line is whole dollars:
  * each stated amount is rounded, and each line that the form defines from other
- * lines uses their rounded values (CLAUDE.md, whole-dollar rounding).
+ * lines uses their rounded values (AGENTS.md, whole-dollar rounding).
  */
 
 import { atLeast, roundDollars, roundToPlaces } from "../../money.js";

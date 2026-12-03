@@ -38,7 +38,7 @@ names the default the engine applies.
 - Source: the Tax Rate Schedule gives cents ("$34.90 + 2.00%", ::tax-rate-schedule-…::b01).
   Lines 20 and 26 multiply lines 19 and 25 by ten.
 - Default: the engine's rule, each line rounded to the nearest dollar
-  (CLAUDE.md, whole-dollar rounding). So line 20 is ten times a rounded line 19.
+  (AGENTS.md, whole-dollar rounding). So line 20 is ten times a rounded line 19.
 - The line 28 worksheet's line C ("Multiply line A by the amount on line B",
   ::line-8-…::b03) is rounded to the dollar too, before line D is added. A blind
   fill made the same choice (25% × 2,370 = 592.50 → 593).

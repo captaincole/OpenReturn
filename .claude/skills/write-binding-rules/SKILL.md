@@ -6,7 +6,7 @@ argument-hint: <form> [lines…]  e.g. federal/8959 line.21 line.22
 
 # Write binding rules
 
-A binding is the function in `engine/src/<form>/bindings.ts` that computes one catalog field, or an `unsupported` entry that says why the engine does not compute it. Form 1040 and California's Form 540 are the exception: each `bindings.ts` is an index, and the function for a line goes in the section file of the paper form (CLAUDE.md, "The central forms keep their rules in section files"). This skill drafts them one field at a time:
+A binding is the function in `engine/src/<form>/bindings.ts` that computes one catalog field, or an `unsupported` entry that says why the engine does not compute it. Form 1040 and California's Form 540 are the exception: each `bindings.ts` is an index, and the function for a line goes in the section file of the paper form (AGENTS.md, "The central forms keep their rules in section files"). This skill drafts them one field at a time:
 
 - A `line-rule-drafter` subagent writes one binding, grounded in the instructions through Canon.
 - A read-only `line-rule-skeptic` subagent checks it against the instructions.
@@ -41,7 +41,7 @@ A part of more than 8 fields that a scenario needs (a worksheet part, a threshol
    - `unsupported`: replace the binding with an `unsupported` entry and the skeptic's reason.
 4. Write one line for the field: `<fieldId>: bound | unsupported — <blockId>`.
 
-**The statute.** Both subagents have `mcp__canon__searchLaw` and `mcp__canon__readLaw`. They read the statute only when two instructions disagree on the line, or an instruction names a rule without stating it. They search in the statute's words taken from the instructions, never by a section number from memory, and quote only a block id they retrieved. The instructions still decide how the form is filled. When a report names a statute that disagrees with the instructions, the binding follows the instructions, the drafter writes both texts in the form's `QUESTIONS.md`, and you add an entry to `docs/law-findings.md`. When a person decides it, the decision gets a `DECISION` comment and a row in the form's own `DECISIONS.md`, with the id `<folder>-<n>` (CLAUDE.md, "When two official texts conflict"). If the tools answer `installed: false`, the work goes on without the statute.
+**The statute.** Both subagents have `mcp__canon__searchLaw` and `mcp__canon__readLaw`. They read the statute only when two instructions disagree on the line, or an instruction names a rule without stating it. They search in the statute's words taken from the instructions, never by a section number from memory, and quote only a block id they retrieved. The instructions still decide how the form is filled. When a report names a statute that disagrees with the instructions, the binding follows the instructions, the drafter writes both texts in the form's `QUESTIONS.md`, and you add an entry to `docs/law-findings.md`. When a person decides it, the decision gets a `DECISION` comment and a row in the form's own `DECISIONS.md`, with the id `<folder>-<n>` (AGENTS.md, "When two official texts conflict"). If the tools answer `installed: false`, the work goes on without the statute.
 
 ## 3. Commit after each part
 

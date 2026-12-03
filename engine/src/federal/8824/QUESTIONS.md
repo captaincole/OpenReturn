@@ -110,7 +110,7 @@ The instructions allow a summary form with an attached statement, or one form fo
 ### 17. Lines 25a–25c that do not add to line 25 after rounding
 
 - "Amounts entered on lines 25a, 25b, and 25c must be proportionate to their FMVs" (lines-25a-25b-and-25c::b01).
-- Done: each line rounds to the nearest dollar on its own, as computed rows do (CLAUDE.md rounding). Example: $72,312.50 and $16,687.50 → $72,313 + $16,688 = $89,001 against line 25 $89,000. $1 of basis.
+- Done: each line rounds to the nearest dollar on its own, as computed rows do (AGENTS.md rounding). Example: $72,312.50 and $16,687.50 → $72,313 + $16,688 = $89,001 against line 25 $89,000. $1 of basis.
 
 ### 18. More than one Part IV sale
 

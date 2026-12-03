@@ -15,7 +15,7 @@ type LineKey = keyof Form8609APartII;
 
 /*
  * The cents box of a whole-dollar line: the engine rounds every line to the
- * dollar (CLAUDE.md, whole-dollar rounding), so a line with an amount prints
+ * dollar (AGENTS.md, whole-dollar rounding), so a line with an amount prints
  * "00" (QUESTIONS.md).
  */
 const NO_CENTS = "00";

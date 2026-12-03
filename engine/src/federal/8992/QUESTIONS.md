@@ -47,7 +47,7 @@ None for Form 8992. Its `DECISIONS.md` has no row. Doubt 1 reads two texts, but 
 9. **Law library.** The federal law file is not installed in this worktree, so no statute was read. Schedule A doubt 10 notes that the library holds section 951A as amended for years after 2025 (no net DTIR). For `docs/law-findings.md`: same point.
 10. **Two decisions that disagree.** Schedule A decided on and Form 8992 decided off: Schedule A's lines are unsupported (the inclusion would have no form). Form 8992 on and Schedule A off: Form 8992's lines are unsupported (no Schedule B).
 
-11. **Rounding of the Schedule A totals that Form 8992 copies.** Line 1 and Part II line 2 take a total of stated amounts with cents. Default: the total keeps the cents and rounds once (CLAUDE.md, whole-dollar rounding; Schedule A doubt 9). Two CFCs with 175,000.60 and 224,999.60 give line 1 $400,000; rounding each row first gives $400,001. Line 2 is 10% of the column (g) total, rounded half up: 10% of 1,234,565 is $123,457. The blind fill used the same reading. A few dollars per return.
+11. **Rounding of the Schedule A totals that Form 8992 copies.** Line 1 and Part II line 2 take a total of stated amounts with cents. Default: the total keeps the cents and rounds once (AGENTS.md, whole-dollar rounding; Schedule A doubt 9). Two CFCs with 175,000.60 and 224,999.60 give line 1 $400,000; rounding each row first gives $400,001. Line 2 is 10% of the column (g) total, rounded half up: 10% of 1,234,565 is $123,457. The blind fill used the same reading. A few dollars per return.
 
 ## Blind fill (2026-11-29)
 

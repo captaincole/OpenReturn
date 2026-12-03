@@ -59,7 +59,7 @@ export const line2 = (fairMarketValue: number): number =>
 /*
  * Line 3: "add the amounts and enter the total on line 3"
  * (ca-3503-form-2025::sec::part-ii-available-credit::b01). The cents are kept
- * while adding and only the total is rounded (CLAUDE.md, document sums).
+ * while adding and only the total is rounded (AGENTS.md, document sums).
  */
 export const line3 = (credits: readonly number[]): number => roundDollars(sum(...credits));
 

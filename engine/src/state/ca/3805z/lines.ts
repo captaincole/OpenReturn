@@ -94,7 +94,7 @@ export interface SectionBRow {
  * Worksheet I, Section B line 14: "Add line 3, line 10, and line 13, column
  * (c), and line 5, column (b)" (the worksheet), where each column (c) is
  * column (a) times column (b). The rows keep their cents and only the total
- * is rounded (CLAUDE.md, a total of computed rows).
+ * is rounded (AGENTS.md, a total of computed rows).
  */
 export const sectionBLine14 = (rows: readonly SectionBRow[]): number =>
   roundDollars(sum(...rows.map((row) => row.amount * row.share)));

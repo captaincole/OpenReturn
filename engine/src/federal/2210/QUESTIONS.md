@@ -33,7 +33,7 @@ The Part III columns are not a limit (item 17).
 
 ## 4. Rounding (kind 2, no work)
 
-- Source: the IRS whole-dollar rule (CLAUDE.md); the worksheet's lines 4, 7, 10 and 13 are "$" amounts.
+- Source: the IRS whole-dollar rule (AGENTS.md); the worksheet's lines 4, 7, 10 and 13 are "$" amounts.
 - Default: each payment is rounded to whole dollars; line 10 is 25% of line 9 to the nearest dollar in each column; withholding splits into four whole-dollar parts that add up to line 6; the worksheet keeps cents and rounds line 14 once. Schedule AI Part II rounds each line (line 33 at 49.6%, 18.6% and so on; line 35), and line 36 adds the rounded lines.
 - Other reading: the blind fill rounded each worksheet line to cents first; it gave the same whole dollar in every case.
 - Changes dollars: by at most a dollar.
@@ -120,7 +120,7 @@ Not now: each needs a fact the engine does not have (a payment date for a 2024 b
 ## 16. `filesOnlyWithAmountOn` takes several fields and a checked box (kind 3, pattern change)
 
 - Before: a form named one line of another form, and the engine took the form off the return when that line held no amount above 0 (Form 8888 and Form 1040 line 35a).
-- After: a form names one or more fields, and an amount above 0 or a checked box on any of them keeps it; a field of the form's own that is blank or a gap also keeps it, so its questions stay in sight. Form 2210 names its five Part II boxes and leaves the return when none ends up checked; Form 8888 behaves as before (`engine/tests/unit/filesOnlyWithAmountOn.test.ts`, `tests/unit/federal/8888/form.test.ts`). The root `CLAUDE.md` section "A form that files only with an amount on another form" says the same.
+- After: a form names one or more fields, and an amount above 0 or a checked box on any of them keeps it; a field of the form's own that is blank or a gap also keeps it, so its questions stay in sight. Form 2210 names its five Part II boxes and leaves the return when none ends up checked; Form 8888 behaves as before (`engine/tests/unit/filesOnlyWithAmountOn.test.ts`, `tests/unit/federal/8888/form.test.ts`). The root `AGENTS.md` section "A form that files only with an amount on another form" says the same.
 
 ## 17. More payments than the four Part III columns
 

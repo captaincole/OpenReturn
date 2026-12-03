@@ -78,7 +78,7 @@ so the form has no `DECISIONS.md`.
   cents when adding the amounts and round off only the total" is written for
   amounts from documents.
 - Default: each Part III line is rounded, and line 40 adds the rounded lines
-  (CLAUDE.md: a line that the form defines as arithmetic on other lines uses
+  (AGENTS.md: a line that the form defines as arithmetic on other lines uses
   their rounded values). The blind fill did the same.
 - Changes dollars: by $1 at most per half-dollar line. Lines of $2,000.50,
   $9,999.50 and $15,000.50 give line 40 $27,002; adding the cents first gives

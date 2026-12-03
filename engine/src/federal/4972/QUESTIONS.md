@@ -8,7 +8,7 @@ default changes a dollar amount.
 
 - Text: "23 Multiply line 19 by 10% (0.10) ... 24 Tax on amount on line 23 ... 25 Multiply line 24 by 10.0" (`irs-4972-form-2025::sec::face-part-iii::b02`).
 - 10% of a whole-dollar line can have cents, and the schedule's tax has cents.
-- Default: each line rounds to the nearest dollar (CLAUDE.md rounding rule), and line 25 is the rounded line 24 times 10.
+- Default: each line rounds to the nearest dollar (AGENTS.md rounding rule), and line 25 is the rounded line 24 times 10.
 - Changes dollars: yes, by a few dollars on line 29. The two published examples have no cents, so they do not decide it.
 
 ## 2. Decimal places on line 20 and worksheet lines C

@@ -81,7 +81,7 @@ read differently, for docs/law-findings.md:
    (`ca-3870-inst-2025::sec::line-1::b01`), and the instructions say nothing
    about cents. Each stated amount rounds to the nearest dollar before line
    2 adds the rows, because line 2 is arithmetic on printed lines (the
-   whole-dollar rule in CLAUDE.md). Two stated amounts with cents for one
+   whole-dollar rule in AGENTS.md). Two stated amounts with cents for one
    code can then differ by $1 from one rounded total. The blind fill
    rounded the same way.
 10. **A stated amount for a code that its credit form figures.** Done:

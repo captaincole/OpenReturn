@@ -78,12 +78,12 @@ export function qualifiedValueOf(quantity: number, valuation: CaFreshFruitValuat
   }
 }
 
-/* Column (e) as printed: each row in whole dollars (CLAUDE.md, whole-dollar rounding). */
+/* Column (e) as printed: each row in whole dollars (AGENTS.md, whole-dollar rounding). */
 export const columnE = (value: number): number => roundDollars(atLeast(0, value));
 
 /*
  * Part I line 2: "Add the amounts in column (e)" (the form). The rows are
- * computed amounts, so the total keeps their cents and rounds once (CLAUDE.md,
+ * computed amounts, so the total keeps their cents and rounds once (AGENTS.md,
  * "A total of computed rows"); Part II line 1 copies it.
  */
 export const partILine2 = (values: readonly number[]): number =>
@@ -96,7 +96,7 @@ export const line2 = (line1: number): number => roundDollars(line1 * CREDIT_RATE
  * Part II line 3: "If you received pass-through donated fresh fruits or
  * vegetables credit(s) ... add the amounts and enter the total"
  * (ca-3814-inst-2025::sec::line-3::b01). The cents are kept while adding and
- * only the total is rounded (CLAUDE.md, document sums).
+ * only the total is rounded (AGENTS.md, document sums).
  */
 export const line3 = (credits: readonly number[]): number => roundDollars(sum(...credits));
 

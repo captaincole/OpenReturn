@@ -45,7 +45,7 @@ function amountRule(
   };
 }
 
-/* Every line is whole dollars (CLAUDE.md, rounding), so a line with an amount prints 00 in its cents box. */
+/* Every line is whole dollars (AGENTS.md, rounding), so a line with an amount prints 00 in its cents box. */
 const WHOLE_DOLLAR_CENTS = "00";
 
 type Bindings = Partial<{ [K in keyof Form8873]: BindingFn<Form8873, Info, K> }>;

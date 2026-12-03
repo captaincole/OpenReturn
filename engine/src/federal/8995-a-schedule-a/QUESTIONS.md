@@ -23,7 +23,7 @@ None. No item below has two official texts that point different ways.
    which snaps to cents first. In the fera scenario, column B is
    38,400 × 21.694% = 8,330.496: 8,330.50 at cents, so $8,331. Rounding the
    exact product gives $8,330. Not now: the cent snap is the engine's one
-   money rule for every form (CLAUDE.md, "Whole-dollar rounding"); a change
+   money rule for every form (AGENTS.md, "Whole-dollar rounding"); a change
    to it is its own pull request. Dollars: $1.
 4. **Line 5 when no column applies.** Line 5 is 0 when Part I has no SSTB in
    the range, so the schedule leaves the return (`filesOnlyWithAmountOn`).

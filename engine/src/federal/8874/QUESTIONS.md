@@ -20,7 +20,7 @@ Form 8874 (Rev. November 2021) holds its own instructions (`irs-8874-form-2025`)
 
 6. **Column (f) against Form 8874-A box 10.** Done: the form's arithmetic. The CDE prints the allowable credit for each year in boxes 10a to 10g. Column (f) is "(d) × (e)" (`face-page-1::b01`), so the engine follows the form's arithmetic and does not read box 10. Changes dollars: no, when the CDE printed the same amount.
 
-7. **Column (d) with cents.** Done. Column (d) prints whole dollars, and column (f) multiplies the rounded column (d), as lines defined on other lines do (CLAUDE.md, rounding). Changes dollars: at most $1.
+7. **Column (d) with cents.** Done. Column (d) prints whole dollars, and column (f) multiplies the rounded column (d), as lines defined on other lines do (AGENTS.md, rounding). Changes dollars: at most $1.
 
 8. **Column (a) address.** Done: a stated answer. Form 8874-A prints no CDE address, and column (a) asks for "Name and address". The address is the holder's answer (`cdeAddress`); while it is missing, column (a) prints the name and the form lists the fact.
 

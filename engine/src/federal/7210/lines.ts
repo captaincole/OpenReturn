@@ -76,7 +76,7 @@ export interface Form7210Lines {
  * Lines 6a to 7. Each process goes to the row of its rate; two processes in
  * one row add their kilograms. Column (c) is "Column (a) x Column (b)", whole
  * dollars. Line 7 adds column (c) with the rows' cents and rounds once, as a
- * total of computed rows (CLAUDE.md, Form 4562 line 44; QUESTIONS.md).
+ * total of computed rows (AGENTS.md, Form 4562 line 44; QUESTIONS.md).
  */
 export function productionLines(processes: ReadonlyArray<ProductionInput>): {
   rows: Partial<Record<Tier, ProductionRow>>;

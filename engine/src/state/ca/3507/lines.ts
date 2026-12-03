@@ -32,7 +32,7 @@ export const line2 = (wages: number): number => roundDollars(line1(wages) * CRED
 
 /*
  * Line 3: "add the amounts and enter the total" (ca-3507-form-2025::sec::line-3::b01).
- * The cents are kept while adding and only the total is rounded (CLAUDE.md, document sums).
+ * The cents are kept while adding and only the total is rounded (AGENTS.md, document sums).
  */
 export const line3 = (credits: readonly number[]): number => roundDollars(sum(...credits));
 

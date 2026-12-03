@@ -1,7 +1,7 @@
 /*
  * Schedule I-1 (Form 5471), pure arithmetic. Every amount is first in the
  * corporation's functional currency, rounded to whole units; a figured line
- * uses the printed lines (CLAUDE.md, whole-dollar rounding). Lines 6 through
+ * uses the printed lines (AGENTS.md, whole-dollar rounding). Lines 6 through
  * 10c then convert to U.S. dollars at one rate (conversion.ts).
  */
 

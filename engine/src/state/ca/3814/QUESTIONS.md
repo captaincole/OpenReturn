@@ -52,7 +52,7 @@ points. Each says "Done" or why not now.
 - Source: "calculated by using the weighted average wholesale price based on the qualified taxpayer's total like grade wholesale sales of the donated item sold within the calendar month ... If no wholesale sales ... the nearest regional wholesale market price ... published by the United States Department of Agriculture" (`::c-qualifications::b01`).
 - Done: three methods. Own sales: the month's dollars over its units, times the quantity. USDA: the month's price per unit times the quantity. Certificate: the value the certificate prints, which the taxpayer gave the food bank (`::c-qualifications::b02`). The fact says which.
 - Doubt: the engine trusts the method the taxpayer names. It does not check that the taxpayer had no sales that month before the USDA price is used.
-- Rounding: each row prints in whole dollars; line 2 adds the rows with their cents and rounds once (CLAUDE.md, a total of computed rows). At most $1 a row on the printed rows.
+- Rounding: each row prints in whole dollars; line 2 adds the rows with their cents and rounds once (AGENTS.md, a total of computed rows). At most $1 a row on the printed rows.
 
 ### 6. Column (c) and column (d)
 
@@ -82,7 +82,7 @@ points. Each says "Done" or why not now.
 ### 13. K-1 credits with cents (from the blind fill)
 
 - Source: "add the amounts and enter the total" (`::line-3::b01`).
-- Done: line 3 adds the K-1 credits with their cents and rounds the total once (CLAUDE.md, a document sum). Two K-1 credits of $100.30 give $201, not $200; one of $49.50 gives $50.
+- Done: line 3 adds the K-1 credits with their cents and rounds the total once (AGENTS.md, a document sum). Two K-1 credits of $100.30 give $201, not $200; one of $49.50 gives $50.
 - Doubt: no text says whether each K-1 amount rounds first. At most $1 for each K-1.
 
 ### 10. Stated answers the engine does not check

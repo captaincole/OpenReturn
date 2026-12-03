@@ -137,7 +137,7 @@ describe("limits", () => {
     }
   });
 
-  it("rounds each part to whole units, half up (CLAUDE.md, whole-dollar rounding)", () => {
+  it("rounds each part to whole units, half up (AGENTS.md, whole-dollar rounding)", () => {
     const [row] = distributionRows(cash(1000.5, [part("ptep_section_959a", 1000.5)]));
     expect(row?.amount).toBe(1001);
     expect(row?.earningsAndProfits).toBe(1001);

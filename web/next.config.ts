@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     /* The dev cache served stale globals.css after a restart. Off keeps CSS current. */
     turbopackFileSystemCacheForDev: false,
   },
-  /* Next 16.4 writes AGENTS.md for coding agents; CLAUDE.md has the rules. */
+  /* Next 16.4 writes its own AGENTS.md into web/ for coding agents; the root AGENTS.md has the rules. */
   agentRules: false,
   /* Bottom-left covers the chat composer's attach button. */
   devIndicators: {

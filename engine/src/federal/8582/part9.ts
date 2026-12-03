@@ -75,7 +75,7 @@ export function lossEntriesOf(rows: PassiveActivity[]): LossEntry[] {
  * cents: "28% rate loss: 0.25 x $3,130 = $782.50 ... Non-28%-rate loss: 0.75 x
  * $3,130 = $2,347.50" (irs-8582-inst-2025::sec::part-ix-2::b01). The Form 1040
  * instructions round each line to whole dollars ("Rounding Off to Whole
- * Dollars", CLAUDE.md). The engine rounds column (d) to the nearest dollar and
+ * Dollars", AGENTS.md). The engine rounds column (d) to the nearest dollar and
  * gives the last form the remainder, so column (d) totals Part VII column (c)
  * as Parts VI and VII do: $783 and $2,347 in the example. Whole dollars are the
  * rule for every other line of the return, and the example's cents are its

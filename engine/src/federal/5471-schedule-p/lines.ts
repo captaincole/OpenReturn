@@ -2,7 +2,7 @@
  * Schedule P's own arithmetic, pure: the lines of one part from the stated
  * lines, the "TOTAL" Schedule P that adds the categories, and the section
  * 986(c) gain or loss on the distributions. Each stated amount is rounded to
- * whole units first (CLAUDE.md, whole-dollar rounding), so a figured line is
+ * whole units first (AGENTS.md, whole-dollar rounding), so a figured line is
  * the sum of printed lines.
  */
 

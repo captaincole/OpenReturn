@@ -55,7 +55,7 @@ export const line2 = (line1: number): number => roundDollars(line1 * CREDIT_RATE
 /*
  * Line 3: "If you received more than one pass-through credit ... add the
  * amounts and enter the total" (ca-3547-form-2025::sec::line-3-pass-through-donated-agricultural-products-transportation::b01).
- * The cents are kept while adding and only the total is rounded (CLAUDE.md, document sums).
+ * The cents are kept while adding and only the total is rounded (AGENTS.md, document sums).
  */
 export const line3 = (credits: readonly number[]): number => roundDollars(sum(...credits));
 
