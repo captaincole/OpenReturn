@@ -35,13 +35,18 @@ function spouseYearOfDeathInput(inputs: ResolverInputs): Record<string, unknown>
   return { [SPOUSE_KEYS.yearOfDeath]: text(inputs, SPOUSE_KEYS.yearOfDeath) };
 }
 
-/* Form 540 line 9: on a joint return the spouse's age adds a senior exemption. */
+/*
+ * Form 540 line 9: on a joint return the spouse's age adds a senior exemption.
+ * Side 1 prints the spouse's date of birth on a joint or a separate return
+ * (ca-540-inst-2025::sec::date-of-birth-dob::b01).
+ */
 function spouseDobInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (californiaFilingStatusOf(inputs) !== "married_filing_jointly") return {};
+  const status = californiaFilingStatusOf(inputs);
+  if (status !== "married_filing_jointly" && status !== "married_filing_separately") return {};
   return { [SPOUSE_KEYS.dob]: text(inputs, SPOUSE_KEYS.dob) };
 }
 
-/* The spouse answers Form 540 reads: lines 5 and 9. */
+/* The spouse answers Form 540 reads: lines 5 and 9 and Side 1. */
 const spouseInputs = (inputs: ResolverInputs) => ({
   ...spouseYearOfDeathInput(inputs),
   ...spouseDobInput(inputs),

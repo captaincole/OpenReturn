@@ -50,12 +50,18 @@ export const headerDateOfBirth: Form540Line<"header.date_of_birth"> = (_, info) 
   info.taxpayerDateOfBirth;
 
 /*
- * MANUAL EDIT: "enter the DOBs in the same order as the names"
- * (ca-540-inst-2025::sec::date-of-birth-dob::b01). The spouse's DOB prints
- * next to the spouse's header name, which is for a joint return only.
+ * MANUAL EDIT: "If your filing status is married/RDP filing jointly or
+ * married/RDP filing separately, enter the DOBs in the same order as the
+ * names" (ca-540-inst-2025::sec::date-of-birth-dob::b01). Side 1 has its own
+ * row for both dates ("Your DOB ... Spouse's/RDP's DOB",
+ * ca-540-face-2025::sec::face-page-1::b01), so a separate return prints the
+ * spouse's date too, the spouse named on line 3.
  */
 export const headerSpouseDateOfBirth: Form540Line<"header.spouse_date_of_birth"> = (_, info) =>
-  info.californiaFilingStatus === "married_filing_jointly" ? info.spouseDateOfBirth : undefined;
+  info.californiaFilingStatus === "married_filing_jointly" ||
+  info.californiaFilingStatus === "married_filing_separately"
+    ? info.spouseDateOfBirth
+    : undefined;
 export const headerCountyAtFiling: Form540Line<"header.county_at_filing"> = (_, info) =>
   info.homeAddressCounty;
 
