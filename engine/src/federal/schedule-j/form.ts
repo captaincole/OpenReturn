@@ -114,6 +114,21 @@ export function scheduleJLines(
   info: Form1040FilingInfo,
   answers: ScheduleJAnswers,
 ): ScheduleJLines | undefined {
+  return scheduleJLinesWith(form, answers, (amount, left) => line4(form, info, amount, left));
+}
+
+/* Line 4's tax on an amount, with the capital gain the base years take left out. */
+export type TaxOnLine3 = (amount: number, left: GainShare) => Line | undefined;
+
+/*
+ * Every line, with line 4 figured by the caller: Form 2210 Schedule AI line 14
+ * figures a period's Schedule J on its annualized amounts (2210/annualizedTax.ts).
+ */
+export function scheduleJLinesWith(
+  form: Accessor,
+  answers: ScheduleJAnswers,
+  taxOnLine3: TaxOnLine3,
+): ScheduleJLines | undefined {
   const line1 = numberOrBlank(form["form-1040.line.15"]);
   if (line1 === undefined) return undefined;
   const { election } = answers;
@@ -122,7 +137,7 @@ export function scheduleJLines(
   const section1250 = line2c(gain, election.unrecapturedSection1250Gain);
   const remaining = line3(line1, elected);
   const left = { netCapitalGain: gain ?? 0, unrecapturedSection1250Gain: section1250 ?? 0 };
-  const tax2025 = line4(form, info, atLeast(0, remaining), left);
+  const tax2025 = taxOnLine3(atLeast(0, remaining), left);
   if (tax2025 === undefined) return undefined;
   const third = line6(elected);
   const share = {
