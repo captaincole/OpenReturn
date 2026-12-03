@@ -28,9 +28,15 @@ import {
   type CreditCategory,
 } from "../5713-schedule-c/family.js";
 import { receivedOnReturn } from "../passThrough/receipts.js";
+import { creditableSources, excludedIncomeTax, excludesPuertoRicoIncome } from "./creditable.js";
 import type { ForeignTaxInfo, Form1116CategoryInfo, Form1116FilingInfo } from "./filingInfo.js";
 import { electionLimit } from "./lines.js";
-import { foreignTaxSources, k1ForeignTax, type ForeignTaxSource } from "./sources.js";
+import {
+  foreignTaxSources,
+  k1ForeignTax,
+  type ForeignTaxSource,
+  type K1ForeignTax,
+} from "./sources.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_1116";
 
@@ -48,7 +54,7 @@ const OTHER_CATEGORY_GAP =
 const NO_SOURCE_GAP =
   "Form 1116 files by decision, but no fact holds a foreign tax or foreign-source income (1099-DIV box 7, 1099-INT box 6, a trust K-1's foreign taxes, or a stated foreign tax).";
 const EXCLUDED_INCOME_GAP =
-  "Form 2555 or Form 4563 files: line 12 takes off the taxes on the excluded income (irs-1116-inst-2025::sec::line-12-2::b01, b02), and the engine does not figure that part.";
+  "Form 2555 or Form 4563 files, or income from Puerto Rico is excluded: line 12 takes off the taxes on the excluded income (irs-1116-inst-2025::sec::line-12-2::b01, b02), and the engine does not figure that part.";
 const LOSS_ACCOUNT_GAP =
   "An earlier year left a foreign or domestic loss account; line 16 recaptures it (irs-1116-inst-2025::sec::line-16::b06–b13), and the engine has no balances to do it.";
 const FORM_5471_GAP =
@@ -68,17 +74,44 @@ function decidedToFile(inputs: ResolverInputs, shortId: string): boolean {
  * the creditable taxes no more than the limit. Form 2555 income is general
  * category income, so it ends the election. A stated carryover above 0 does
  * too: the election year cannot use one (part-iii-figuring-the-credit::b03, b04).
+ * Open: every condition but the limit, which needs the creditable taxes.
  */
-function electionApplies(sources: ForeignTaxSource[], inputs: ResolverInputs): boolean {
-  const taxes = sum(...sources.map((source) => source.foreignTaxPaid));
-  if (taxes <= 0) return false;
-  const status = filingStatusOf(inputs) ?? "single";
+function electionOpen(sources: ForeignTaxSource[], inputs: ResolverInputs): boolean {
   return (
+    sources.some((source) => source.foreignTaxPaid > 0) &&
     sources.every((source) => source.category === "passive" && source.onPayeeStatement) &&
-    taxes <= electionLimit(status) &&
     !decidedToFile(inputs, "2555") &&
     (carryoverOf(inputs, "passive") ?? 0) <= 0
   );
+}
+
+/*
+ * The limit is on the creditable taxes: each statement's creditable part
+ * (creditable.ts), less the taxes on excluded territory income that line 12
+ * would take off (b03; 26 U.S.C. 931(b), 933(1)).
+ */
+function electionApplies(
+  sources: ForeignTaxSource[],
+  inputs: ResolverInputs,
+  taxOnExcludedIncome: number,
+): boolean {
+  const taxes = sum(...sources.map((source) => source.foreignTaxPaid), -taxOnExcludedIncome);
+  const status = filingStatusOf(inputs) ?? "single";
+  return electionOpen(sources, inputs) && taxes <= electionLimit(status);
+}
+
+/*
+ * The sources with their creditable taxes, the answers that wait, and the
+ * taxes on excluded territory income (creditable.ts).
+ */
+function creditableOf(inputs: ResolverInputs, k1: K1ForeignTax) {
+  const reported = foreignTaxSources(inputs.facts, k1);
+  const { sources, missing } = creditableSources(reported, inputs, electionOpen(reported, inputs));
+  const taxOnExcludedIncome = excludedIncomeTax(sources, {
+    americanSamoa: decidedToFile(inputs, "4563"),
+    puertoRico: excludesPuertoRicoIncome(inputs),
+  });
+  return { sources, missing, taxOnExcludedIncome };
 }
 
 function categoriesOf(sources: ForeignTaxSource[], inputs: ResolverInputs): Form1116CategoryInfo[] {
@@ -157,7 +190,10 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
   const otherCategory = sources.some(
     (source) => source.category !== "passive" && source.category !== "general",
   );
-  const excluded = decidedToFile(inputs, "2555") || decidedToFile(inputs, "4563");
+  const excluded =
+    decidedToFile(inputs, "2555") ||
+    decidedToFile(inputs, "4563") ||
+    excludesPuertoRicoIncome(inputs);
   const lossAccounts = inputs.factByKey.get(PRIOR_YEAR_KEYS.foreignLossAccounts) === true;
   return {
     formGap: otherCategory
@@ -247,9 +283,9 @@ function boycottOf(
 export function resolve1116Info(inputs: ResolverInputs): Form1116FilingInfo {
   // A K-1's foreign taxes (irs-1116-inst-2025::sec::publications-see-pub-514-foreign-tax-credit-for::b02).
   const k1 = k1ForeignTax(receivedOnReturn(inputs, "schedule_3_line_1"));
-  const sources = foreignTaxSources(inputs.facts, k1);
+  const { sources, missing, taxOnExcludedIncome } = creditableOf(inputs, k1);
   const taxed = sources.filter((source) => source.foreignTaxPaid > 0);
-  const election = electionApplies(sources, inputs);
+  const election = electionApplies(sources, inputs, taxOnExcludedIncome);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
@@ -265,11 +301,13 @@ export function resolve1116Info(inputs: ResolverInputs): Form1116FilingInfo {
   const foreignTax: ForeignTaxInfo = {
     sources,
     election: !filesForm && election,
+    taxOnExcludedIncome: taxOnExcludedIncome > 0 ? taxOnExcludedIncome : undefined,
+    creditabilityMissing: missing,
     categories,
     claimAccrued: inputs.factByKey.get(FOREIGN_TAX_CREDIT_KEYS.claimAccrued) === true,
     residentOf: residentOf(inputs),
     k1Gap: k1.gap,
-    taxesWaiting: k1.waiting || foreignIncomeWaits(inputs),
+    taxesWaiting: k1.waiting || foreignIncomeWaits(inputs) || missing.length > 0,
     currencyGap: foreignIncomeGap(inputs),
     ...formGaps(inputs, sources, filesForm),
     ...boycottOf(inputs, sources, filesForm),
@@ -278,7 +316,7 @@ export function resolve1116Info(inputs: ResolverInputs): Form1116FilingInfo {
     mustFile: { "form-1116": mustFile },
     missingInputs: {
       "form-1116": filesForm
-        ? [...requiredAnswers(categories, inputs), ...boycottAnswers(foreignTax)]
+        ? [...requiredAnswers(categories, inputs), ...missing, ...boycottAnswers(foreignTax)]
         : [],
     },
     foreignTax,

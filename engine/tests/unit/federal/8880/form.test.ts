@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   makeDividendFactKey,
   makeRetirementDistributionFactKey,
   makeSaversCreditFactKey,
@@ -276,7 +277,9 @@ describe("Form 8880 stops and gaps", () => {
       box1a: 10,
       box7: 1,
     });
-    const run = evaluate(factsWith({}, [dividend]));
+    // All of it creditable: the common answer the election asks (schedule-3-F5, F6).
+    const creditable = row("foreign", FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable, false);
+    const run = evaluate(factsWith({}, [dividend, creditable]));
     expect(run.value("schedule-3", "0.line.1")).toBe(1);
     expect(run.line("1.credit_limit_worksheet.2_schedule_3_credits_total")).toBeGreaterThanOrEqual(
       1,
