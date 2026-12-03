@@ -11,7 +11,7 @@ import { allocate, type Allocation } from "../../../federal/8582-cr/allocation.j
 import { livedWithSpouseOf, partIAmountsOf } from "../../../federal/8582-cr/form.js";
 import type { Accessor, Waiting } from "../../../federal/8582-cr/returnInputs.js";
 import { passiveEntriesOf, type PassiveEntries } from "../../../federal/8582-cr/worksheets.js";
-import type { Unsupported } from "../../../types.js";
+import { unsupported, type Unsupported } from "../../../types.js";
 import type { Form3801CRInfo } from "./filingInfo.js";
 import { form3801CRLines, lowIncomeHousingOffsetOf, type Form3801CRLines } from "./lines.js";
 import {
@@ -47,6 +47,10 @@ export function caPassiveCreditLimitOf(
   const entries = caPassiveEntriesOf(info);
   if (entries === undefined) return undefined;
   if (entries.gap) return { entries, lines: {}, gap: entries.gap };
+  // FTB 3521 line 5's credits are not known: its gap, or wait (3521/passive.ts).
+  const hold = info.caLowIncomeHousingHold;
+  if (hold?.gap) return { entries, lines: {}, gap: unsupported(hold.gap) };
+  if (hold) return undefined;
   const taxAttributable = caTaxAttributableOf(form, info);
   const npi = caNetPassiveIncomeOf(form, info);
   const line9 = ftb3801Line9Of(form, info);
