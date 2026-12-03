@@ -132,6 +132,8 @@ const shipyardK1: SCorporationK1FactValue = {
 
 /* She works in the shipyard full time; all of her money in it is at risk. */
 const shipyardHolding: K1HoldingFactValue = {
+  // The California Schedule K-1 shows no adjustment on the Schedule E items (Schedule CA line 5).
+  californiaScheduleEAdjustment: 0,
   materiallyParticipated: true,
   allInvestmentAtRisk: true,
   stockBasisAtStart: 900000,
@@ -152,6 +154,8 @@ const rentalHouse: RentalFactValue = {
     taxes: 3000,
     depreciationOrDepletion: 2600,
   },
+  // California's depreciation of the house is the federal amount (no special allowance, no section 179).
+  californiaDepreciation: 2600,
   activeParticipation: true,
   materiallyParticipated: false,
   allInvestmentAtRisk: true,

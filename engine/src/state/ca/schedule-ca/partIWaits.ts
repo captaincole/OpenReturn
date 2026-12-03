@@ -1,0 +1,43 @@
+/*
+ * Part I line 10 (columns B and C) and line 27 add lines that can wait for an
+ * answer. A line that waits is blank, and a blank reads as nothing, so a sum
+ * of the other lines would print as if the waiting line had no amount. These
+ * are the answers Part I's lines wait on; while one waits, the totals are
+ * blank too (as sumWhenAllKnown leaves a sum blank while a part waits).
+ */
+
+import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+
+const waitsFor = (answer: unknown) =>
+  typeof answer === "object" && answer !== null && "waits" in answer;
+
+/* Lines 3, 5 and 6: depreciation, a K-1's adjustment, a California credit that lowers a deduction. */
+function activityWaits(info: ScheduleCaFilingInfo): boolean {
+  return (
+    info.businessDepreciationAdjustment?.waits === true ||
+    info.rentalDepreciationAdjustment?.waits === true ||
+    info.farmDepreciationAdjustment?.waits === true ||
+    info.caK1ScheduleEAdjustment === "waits" ||
+    waitsFor(info.caResearchCreditReduction) ||
+    waitsFor(info.caDisabledAccessCredit)
+  );
+}
+
+/* Lines 1h, 2, 7a, 8z and line 14: FTB 3913, the 1099-INT rates, Schedule D (540), FTB 3803. */
+function incomeWaits(info: ScheduleCaFilingInfo): boolean {
+  const scheduleD = info.mustFile?.["schedule-d-ca"]?.value === true;
+  const figures = info.scheduleDCaFigures;
+  return (
+    info.caTreasuryInterest === "waits" ||
+    info.childIncomeLine8z?.kind === "waits" ||
+    (info.mustFile?.["form-3913"]?.value === true && info.caMovingWaits === true) ||
+    (scheduleD &&
+      figures !== undefined &&
+      figures.gap === undefined &&
+      figures.line11 === undefined)
+  );
+}
+
+export function partIWaits(info: ScheduleCaFilingInfo): boolean {
+  return activityWaits(info) || incomeWaits(info);
+}

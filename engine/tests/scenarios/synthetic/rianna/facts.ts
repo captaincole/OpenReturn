@@ -87,6 +87,8 @@ const sacramentoRental: RentalFactValue = {
     managementFees: 2690,
     depreciationOrDepletion: 7600,
   },
+  // California's depreciation of the house is the federal amount (no special allowance, no section 179).
+  californiaDepreciation: 7600,
   activeParticipation: true,
   allInvestmentAtRisk: true,
   qualifiedBusiness: false,
@@ -129,7 +131,7 @@ export const riannaFacts: TaxFactRow[] = [
     "rental",
     makeRentalFactKey("riverside-house"),
     sacramentoRental,
-    `${VERBAL}: rents and expenses from her property manager's year-end statement.`,
+    `${VERBAL}: rents and expenses from her property manager's year-end statement; California depreciation is the same as federal.`,
   ),
   fact(
     "rental",

@@ -45,3 +45,35 @@ describe("Schedule CA line 3 columns B and C", () => {
     expect(line3(info)).toEqual({ columnB: unsupported(gap), columnC: unsupported(gap) });
   });
 });
+
+describe("Schedule CA line 3 with FTB 3801 and a passive business", () => {
+  it("is a gap, not the other business's $5,000 FTB 3885A addition", () => {
+    const info = {
+      caPassiveBusiness: true,
+      mustFile: { "form-3801": { value: true } },
+      businessDepreciationAdjustment: { subtraction: 0, addition: 5000 },
+    } as unknown as Partial<ScheduleCaFilingInfo>;
+    expect(line3(info).columnC).toMatchObject({ ok: false, unsupported: true });
+  });
+
+  it("keeps the FTB 3885A addition with no passive business", () => {
+    const info = {
+      mustFile: { "form-3801": { value: true } },
+      businessDepreciationAdjustment: { subtraction: 0, addition: 5000 },
+    } as unknown as Partial<ScheduleCaFilingInfo>;
+    expect(line3(info).columnC).toBe(5000);
+  });
+});
+
+describe("Schedule CA line 3 with a federal research credit and no California one", () => {
+  it("names the missing California answer, not an FTB 3523 the engine lacks", () => {
+    const result = line3({ caFederalResearchReduction: 500 }).columnB as { reason: string };
+    expect(result.reason).toContain("ca_research_credit");
+    expect(result.reason).not.toContain("which the engine does not figure");
+  });
+
+  it("gives back the federal reduction when the California credit is 0", () => {
+    const info = { caFederalResearchReduction: 500, caResearchCreditReduction: 0 };
+    expect(line3(info)).toEqual({ columnB: 500, columnC: undefined });
+  });
+});

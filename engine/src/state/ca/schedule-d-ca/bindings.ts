@@ -162,12 +162,12 @@ export function register(): void {
       "0.header.ssn": (_, info) => (info.scheduleDCaFigures ? info.taxpayerSSN : undefined),
       ...line1Bindings(),
       /*
-       * MANUAL EDIT: line 2 (::line-2-…::b01) takes California Schedule K-1 gains and
-       * losses. The engine has no K-1 fact (the federal Schedule D lines 5 and 12
-       * are unsupported too), so no return it computes has one: the line is blank.
+       * MANUAL EDIT: line 2 (::line-2-…::b01) combines the California Schedules
+       * K-1: the net gain each K-1 holding states (k1California.ts), a loss in
+       * column (d), a gain in column (e).
        */
-      "3.line.2.loss": () => undefined,
-      "3.line.2.gain": () => undefined,
+      "3.line.2.loss": copy((figures) => figures.line2Loss),
+      "3.line.2.gain": copy((figures) => figures.line2Gain),
       // Line 3 (::line-3-capital-gain-distributions::b01): 1099-DIV box 2a; no Form 2439 amount.
       "3.line.3": copy((figures) => figures.line3),
       "3.line.4": total((figures) => figures.line4),
