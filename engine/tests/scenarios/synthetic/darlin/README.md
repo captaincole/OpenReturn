@@ -14,9 +14,8 @@ interest and take the standard deduction.
 
 ## What it covers
 
-- Form 172 files: the return has a business loss
-  (`irs-172-inst-2025::sec::general-instructions::b01`). Line 1 is $9,900,
-  so there is no NOL, and only line 1 prints.
+- Form 172 does not file: its line 1 is 0 or more, so there is no NOL (it files only when its lines show one, `federal/172/whoFilesByLines.ts`). Line 1
+  would be $9,900 (41,400 − 31,500).
 - No Part II answer is asked. The wages ($86,000) are at least the ranch loss
   and $3,000, so the engine asks neither the waiver of the farming loss
   carryback nor the 2023 and 2024 returns. Nothing is pending.
@@ -27,7 +26,7 @@ interest and take the standard deduction.
 The other branch (wages below the losses, so the waiver is asked) is galina's
 return and the unit tests in `tests/unit/federal/172/askPartII.test.ts`.
 
-Forms that file: Form 1040, Schedule 1, Schedule F, Form 8995, Form 172.
+Forms that file: Form 1040, Schedule 1, Schedule F, Form 8995.
 
 ## Inputs
 
@@ -61,7 +60,3 @@ facts as the documents would print them.
 | 8995 1i(c) / 2 | −45,000 | the ranch's loss; no SE tax on a loss |
 | 8995 11 / 13 / 14 | 9,900 / 9,900 / 1,980 | 1040 line 15; × 20% |
 | 8995 16 | 45,000 | the loss carried forward |
-| 172 1 | 9,900 | 1040 line 11a − line 12e: 41,400 − 31,500 |
-| 172 24 | blank | line 1 is 0 or more: no NOL (`nol-steps::b01`, Step 2) |
-| 172 Part II | blank | no NOL, so no farming loss to carry back |
-| 172 header | Darlin Quellbrook & Merise Quellbrook, both SSNs, 2025 | fiscal-year and foreign-address spaces blank |

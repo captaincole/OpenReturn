@@ -40,8 +40,8 @@ Form 8995, Form 172.
 | Form 461 answer: business capital net | −$1,500 |
 | NOL carryover | 2016 loss, $5,000 to 2025 |
 | Waive the farming carryback | no |
-| 2023 return | TI $28,000; capital loss deduction $3,000; QBI $4,000; AGI $50,000; medical $6,000 / $2,250; NOL deducted $25,000; gifts $5,000 cash; casualty $9,000 / $4,000 |
-| 2024 return | TI $15,000; capital loss deduction $1,500; QBI $2,000; AGI $40,000; medical $5,000 / $2,000; NOL deducted $10,000; gifts $3,000 cash |
+| 2023 return | TI $28,000; capital loss deduction $3,000; QBI $4,000; AGI $50,000; medical $6,000 / $2,250; NOL deducted $25,000 (a carryforward from 2016, no carryback); gifts $5,000 cash; casualty $9,000 / $4,000 |
+| 2024 return | TI $15,000; capital loss deduction $1,500; QBI $2,000; AGI $40,000; medical $5,000 / $2,000; NOL deducted $10,000 (a carryforward from 2016, no carryback); gifts $3,000 cash |
 
 The prior-year amounts are what she states from those returns. No input
 document is new: the NOL answers are stated facts.
@@ -65,11 +65,11 @@ document is new: the NOL answers are stated facts.
 | Farming loss | smaller of 80,000 and 60,000 | 60,000 |
 | 2023 lines 1–6 | the loss; stated; line 6 refigures (line 3) | 60,000; 28,000; 3,000; blank; 4,000; 0 |
 | 2023 lines 11–18 | 50,000; 7,000; 57,000; 2,250; 6,000; 4,275; 1,725 | line 18: 525 |
-| 2023 lines 22–33 | 57,000; 25,000; 82,000; 5,000; 5,000 (60% is 49,200); 0; 4,000; 9,000; 5,700; 3,300; 700 | line 33: 1,225 |
+| 2023 lines 22–33 | 57,000; 0 (line 23 takes carrybacks only); 57,000; 5,000; 5,000 (60% is 34,200); 0; 4,000; 9,000; 5,700; 3,300; 700 | line 33: 1,225 |
 | 2023 lines 7, 9, 10 | line 33; 28,000 + 7,000 + 1,225; 60,000 − 36,225 | 1,225; 36,225; 23,775 |
 | 2024 lines 1–6 | 2023 line 10; stated | 23,775; 15,000; 1,500; blank; 2,000; 0 |
 | 2024 lines 11–18 | 40,000; 3,500; 43,500; 2,000; 5,000; 3,262.50 → 3,263; 1,737 | line 18: 263 |
-| 2024 lines 22–33 | 43,500; 10,000; 53,500; 3,000; 3,000; 0; 0; 0; 4,350; 0; 0 | line 33: 263 |
+| 2024 lines 22–33 | 43,500; 0; 43,500; 3,000; 3,000; 0; 0; 0; 4,350; 0; 0 | line 33: 263 |
 | 2024 lines 7, 9, 10 | 263; 15,000 + 3,500 + 263; 23,775 − 18,763 | 263; 18,763; 5,012 |
 | 1040 line 25a, 34 | withheld, all refunded | 1,000 |
 

@@ -12,7 +12,7 @@ The positions are invented to test the form. The return takes the treatment she 
 
 She takes the standard deduction. The return is federal only: Texas has no income tax. No input documents: the K-1 fact holds the boxes as printed.
 
-Forms that file: Form 1040, Schedules 1, 2, C, E and SE, Forms 172, 8995 and 8275-R (two copies). Form 172 files because the return has a business loss; its line 1 is above 0, so there is no net operating loss.
+Forms that file: Form 1040, Schedules 1, 2, C, E and SE, Forms 8995 and 8275-R (two copies). Form 172 does not file: its line 1 is 0 or more, so there is no NOL (it files only when its lines show one, `federal/172/whoFilesByLines.ts`).
 
 ## What the scenario covers
 
@@ -56,7 +56,6 @@ Forms that file: Form 1040, Schedules 1, 2, C, E and SE, Forms 172, 8995 and 827
 | 1040 line 11a | 147,610 − 11,728 | 135,882 |
 | Form 8995 lines 1i, 5 | Schedule C 166,010 − 11,728 (the K-1 prints no section 199A amounts); 20% | 154,282; 30,856 |
 | Form 8995 line 14, 15; 1040 line 13a | 20% of 120,132 (135,882 − 15,750), the smaller | 24,026 |
-| Form 172 line 1 | 135,882 − 15,750, above 0: no net operating loss | 120,132 |
 | 1040 line 15 | 135,882 − 15,750 − 24,026 | 96,106 |
 | 1040 line 16 | tax table 96,100–96,150, single | 16,062 |
 | 1040 line 24, 37 | 16,062 + 23,456; no payments | 39,518 |

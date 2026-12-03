@@ -11,7 +11,7 @@ She is a veterinarian with one W-2. She itemizes. In 2025 she had:
 - a theft loss in a Ponzi-type scheme, which she figures with the Rev. Proc. 2009-20 safe harbor (Section C);
 - the sale of the business's parking lot at a loss (Form 4797 Part I).
 
-Forms that file: Form 1040, Schedule 1, Schedule A, Schedule D, Form 4684, Form 4797, Form 172 (it files for any casualty fact). Form 4684 prints three copies: copy 0 has the burglary, Section C's Part I, Part II, Section C and Section D; copy 1 the hurricane and the fire's Part I; copy 2 the tornado. The values test checks copy 0; the unit tests (`tests/unit/federal/4684/form.test.ts`) check copies 1 and 2.
+Forms that file: Form 1040, Schedule 1, Schedule A, Schedule D, Form 4684, Form 4797. Form 172 does not file: its line 1 is 0 or more, so there is no NOL (it files only when its lines show one, `federal/172/whoFilesByLines.ts`). Form 4684 prints three copies: copy 0 has the burglary, Section C's Part I, Part II, Section C and Section D; copy 1 the hurricane and the fire's Part I; copy 2 the tornado. The values test checks copy 0; the unit tests (`tests/unit/federal/4684/form.test.ts`) check copies 1 and 2.
 
 The branch where Form 4797 does not file (Schedule 1 line 4 with the "4684" box) cannot show in the same return: a line 39 gain requires Form 4797. The unit test covers it.
 
