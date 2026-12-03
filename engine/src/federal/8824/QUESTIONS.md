@@ -32,7 +32,7 @@ The instructions allow a summary form with an attached statement, or one form fo
 ### 3. Line 21 for section 1252, 1254 and 1255 property
 
 - "The rules for these types of property are similar to those for section 1245 property. See Regulations sections 1.1252-2(d) and 1.1254-2(d) and Temporary Regulations section 16A.1255-2(c)" (line-21::b02).
-- Engine: unsupported.
+- Engine: unsupported when the property given up has such parts. Section 1252, 1254 or 1255 property received that is not section 1245 property is its own amount (`received.section1252To1255Value`): line 25b takes its basis, and line 21's section 1245 rule counts it as property that is not section 1245 property (26 U.S.C. 1245(b)(4)(B); law audit 8824-F9).
 - Not now: the regulations are not in the library.
 
 ### 4. Line 15a: the words
@@ -48,14 +48,14 @@ The instructions allow a summary form with an attached statement, or one form fo
 ### 6. The 180-day rule and the due date of the return
 
 - The property must be received by the earlier of the 180th day or "the due date (including extensions) of your tax return" (line-6::b01).
-- Engine: tests the 45 and 180 days only. A 2025 transfer received after April 15, 2026 is not tested against the due date.
-- Not now: no fact says whether the return is extended. Changes dollars for that case (the whole gain becomes a sale).
+- Done (law audit 8824-F1): a property received after April 15 of the year after the transfer asks `returnExtended` on the exchange fact (the form asks for the exchange again). Not extended: the exchange does not qualify, a named gap like the 45- and 180-day failures (`deadlines.ts`). Extended (to October 15): the 180 days always end first.
 
 ### 7. Lines 9 and 10: not answered, and the 2-year window
 
 - Lines 9 and 10 ask about a disposition "During this tax year (and before the date that is 2 years after the last transfer of property that was part of the exchange)". Only such a disposition makes line 24 reportable (line-7::b02). The 2-year period stops running while the risk of loss is substantially reduced (line-7::b03).
 - Done: the fact's answers are the form's questions, window included (`facts/kinds/likeKindExchange.ts`). A disposition in 2025 on or after the 2-year date is "No". Not answered, the form asks for the exchange again (missingInputs); until then Schedule D and Form 4797 get the amounts with no disposition.
 - The engine does not test the window itself: the fact holds no disposition date. Cade must ask the form's question as printed.
+- Done (law audit 8824-F2): the years after the exchange count from the last transfer (the receipt of a deferred exchange that ends in the next year; 26 U.S.C. 1031(f)(1)), and a disposition stated for an older exchange, whose window a suspension kept open (1031(g)), files the form (`deadlines.ts` `inRelatedPartyYears`).
 
 ### 8. A related party disposition: recapture and losses
 

@@ -14,6 +14,8 @@ import type { Form2441FilingInfo } from "../2441/filingInfo.js";
 import { addCells, isGap, type Cell } from "../3800/cells.js";
 import { needsPassiveLimit } from "../3800/credits.js";
 import type { Form3800FilingInfo } from "../3800/filingInfo.js";
+import type { AmtInfo } from "../6251/adjustments.js";
+import { amtForeignTaxCreditOf } from "../6251/amtForeignTaxCredit.js";
 import { mortgageCreditGap, type CreditLimitInfo } from "../8396/creditGap.js";
 import type { PassiveLimitInfo } from "../8582-cr/filingInfo.js";
 import { allowedForSource, passiveCreditLimitOf } from "../8582-cr/form.js";
@@ -148,9 +150,6 @@ function netRegularTaxOf(
 const NO_FORM_6251 =
   "Line 5 is Form 6251 line 9, and Form 6251 does not file (decisions.scope.must_file_6251 is false).";
 const FORM_6251_LINE_7 = "form-6251.0.line.7_tax_on_line_6";
-const AMT_COPY_GAP =
-  "Form 1116 files: line 5 is Form 6251 line 7 less the AMT foreign tax credit, which is figured on a second set of Forms 1116 with AMT amounts (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01), and the engine does not figure that set.";
-
 /*
  * Line 5: the tentative minimum tax, Form 6251 line 7 less the AMT foreign tax
  * credit, never below 0. "Although you may not owe alternative minimum tax
@@ -177,7 +176,11 @@ function line5Of(form: Accessor, info: Form8834CreditInfo): Value {
   const credit = foreignTaxCredit(form, info);
   if (isGap(credit)) return credit;
   if (claimsByElection(info)) return credit === undefined ? undefined : atLeast(0, line7 - credit);
-  return files(info, "form-1116") ? unsupported(AMT_COPY_GAP) : line7;
+  if (!files(info, "form-1116")) return line7;
+  // Form 6251 figures the AMT Forms 1116 (6251/amtForeignTaxCredit.ts); line 8 of 6251 may be blank.
+  const amtCredit = amtForeignTaxCreditOf(form, info as unknown as AmtInfo);
+  if (amtCredit === undefined || isGap(amtCredit)) return amtCredit;
+  return atLeast(0, line7 - amtCredit);
 }
 
 /* Lines 2 to 6, or their gap or wait. Line 1 does not enter them. */

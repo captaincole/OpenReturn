@@ -47,6 +47,13 @@ export const PRIOR_YEAR_MINIMUM_TAX_KEYS = {
   filedForm2555: "prior_year.filed_form_2555",
   /* Line 12: how the 2024 foreign tax credit was claimed (PriorYearForeignTaxCredit). */
   foreignTaxCredit: "prior_year.foreign_tax_credit",
+  /*
+   * Line 10's floor: the 2024 net gain on the disposition of U.S. real property
+   * interests, a number, recorded only when the 2024 return was a Form 1040-NR
+   * with such a gain (irs-8801-inst-2025::sec::line-10::b01; 26 U.S.C. 897(a)(2)).
+   * Absent means the 2024 return was not a Form 1040-NR or had no such gain.
+   */
+  form1040NrRealPropertyGain: "prior_year.form_1040nr_real_property_gain",
 } as const;
 
 /*
@@ -109,12 +116,16 @@ export type PriorYearCapitalGainWorksheet =
     };
 
 /*
- * The 2024 foreign tax credit, asked when 2024 Form 6251 line 8 is above 0. The
- * election without Form 1116 makes line 12 the 2024 Schedule 3 line 1 amount
- * (irs-8801-inst-2025::sec::line-12::b01).
+ * The 2024 foreign tax credit, asked while Form 8801 line 10 is above 0, also
+ * when 2024 Form 6251 line 8 is blank (no 2024 AMT). The election without Form
+ * 1116 makes line 12 the 2024 Schedule 3 line 1 amount; with Form 1116, line 12
+ * is the AMT credit refigured with only exclusion items
+ * (irs-8801-inst-2025::sec::line-12::b01). "none": no 2024 foreign tax credit.
  */
 export type PriorYearForeignTaxCredit =
-  { method: "election_without_form_1116"; scheduleThreeLine1: number } | { method: "form_1116" };
+  | { method: "election_without_form_1116"; scheduleThreeLine1: number }
+  | { method: "form_1116" }
+  | { method: "none" };
 
 /* The answers as recorded; each is undefined while unstated. */
 export interface PriorYearMinimumTax {
@@ -127,6 +138,7 @@ export interface PriorYearMinimumTax {
   capitalGainWorksheet?: PriorYearCapitalGainWorksheet;
   filedForm2555?: boolean;
   foreignTaxCredit?: PriorYearForeignTaxCredit;
+  form1040NrRealPropertyGain?: number;
 }
 
 const FILING_STATUSES: ReadonlySet<unknown> = new Set<FilingStatus>([
@@ -162,14 +174,20 @@ export function getPriorYearMinimumTax(
     ),
     filedForm2555: typeof filedForm2555 === "boolean" ? filedForm2555 : undefined,
     foreignTaxCredit: objectOf<PriorYearForeignTaxCredit>(factByKey.get(keys.foreignTaxCredit)),
+    form1040NrRealPropertyGain: numberOf(factByKey.get(keys.form1040NrRealPropertyGain)),
   };
 }
 
 /*
  * The minimum tax answers recorded: the facts that put Form 8801 in scope. The
- * 2024 filing status is not one: other forms may ask it.
+ * 2024 filing status is not one: other forms may ask it. Nor is the 2024 Form
+ * 1040-NR real property gain, which only sets a floor under line 10.
  */
 export function priorYearMinimumTaxKeysOnFile(factByKey: ReadonlyMap<string, unknown>): string[] {
-  const { filingStatus: _status, ...scopeKeys } = PRIOR_YEAR_MINIMUM_TAX_KEYS;
+  const {
+    filingStatus: _status,
+    form1040NrRealPropertyGain: _floor,
+    ...scopeKeys
+  } = PRIOR_YEAR_MINIMUM_TAX_KEYS;
   return Object.values(scopeKeys).filter((key) => factByKey.has(key));
 }

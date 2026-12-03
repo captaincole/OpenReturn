@@ -8,7 +8,7 @@
  * - section_280f: listed property used more than 50% for business in earlier
  *   years, column (b).
  * Line 35 goes on the schedule that took the deduction (line-35::b01). The engine
- * carries it to a Schedule C business only: the fact names the business.
+ * carries it to a Schedule C business or a Schedule F farm: the fact names it.
  */
 
 import { atLeast, roundDollars, sum } from "../../money.js";
@@ -32,6 +32,17 @@ export interface Section179RecaptureFactValue {
   recomputedDepreciation: number;
   /* The business (business.ts businessId) whose Schedule C took the deduction. */
   businessId?: string;
+  /* The farm (farm.ts farmId) whose Schedule F took the deduction; never with a businessId. */
+  farmId?: string;
+  /*
+   * Property used both in the Schedule C or F trade or business and for the
+   * production of income: the part of line 35 attributable to the production
+   * of income. "the portion of the recapture amount attributable to your trade
+   * or business is subject to self-employment tax. Allocate the amount on line
+   * 35 to the appropriate schedules" (irs-4797-inst-2025::sec::line-35::b01).
+   * Only the rest goes on the business's or farm's schedule. Absent: none.
+   */
+  productionOfIncomeAmount?: number;
   /*
    * California Schedule D-1 line 36: column (a), the section 179 expense claimed
    * on the California return under R&TC 17201; column (b), the California
@@ -116,7 +127,10 @@ function isRecapture(value: unknown): value is Section179RecaptureFactValue {
       isAmount(fields.californiaPriorDeductions)) &&
     (fields.californiaRecomputedDepreciation === undefined ||
       isAmount(fields.californiaRecomputedDepreciation)) &&
-    (fields.businessId === undefined || typeof fields.businessId === "string")
+    (fields.businessId === undefined || typeof fields.businessId === "string") &&
+    (fields.farmId === undefined || typeof fields.farmId === "string") &&
+    !(fields.businessId !== undefined && fields.farmId !== undefined) &&
+    (fields.productionOfIncomeAmount === undefined || isAmount(fields.productionOfIncomeAmount))
   );
 }
 
@@ -148,12 +162,59 @@ export function section179RecaptureAmount(recapture: Section179RecaptureFactValu
   );
 }
 
-/* The line 35 amounts that go on each business's Schedule C line 6, by businessId (line-35::b01). */
-export function section179RecaptureByBusiness(facts: ReadonlyArray<FactRow>): Map<string, number> {
+/* The part of one property's line 35 attributable to the production of income: at most line 35. */
+export function productionOfIncomePart(recapture: Section179RecaptureFactValue): number {
+  return Math.min(
+    section179RecaptureAmount(recapture),
+    roundDollars(recapture.productionOfIncomeAmount ?? 0),
+  );
+}
+
+/* The part of one property's line 35 that goes on the business's or farm's schedule, subject to SE tax (line-35::b01). */
+export function tradeOrBusinessPart(recapture: Section179RecaptureFactValue): number {
+  return section179RecaptureAmount(recapture) - productionOfIncomePart(recapture);
+}
+
+/* The trade or business part of line 35 for each activity the facts name, by its id (line-35::b01). */
+function recaptureBy(
+  facts: ReadonlyArray<FactRow>,
+  idOf: (value: Section179RecaptureFactValue) => string | undefined,
+): Map<string, number> {
   const out = new Map<string, number>();
   for (const { value } of readSection179RecaptureFacts(facts).recaptures) {
-    if (value.businessId === undefined) continue;
-    out.set(value.businessId, sum(out.get(value.businessId), section179RecaptureAmount(value)));
+    const id = idOf(value);
+    if (id === undefined) continue;
+    out.set(id, sum(out.get(id), tradeOrBusinessPart(value)));
   }
   return out;
+}
+
+/* The line 35 amounts that go on each business's Schedule C line 6, by businessId (line-35::b01). */
+export function section179RecaptureByBusiness(facts: ReadonlyArray<FactRow>): Map<string, number> {
+  return recaptureBy(facts, (value) => value.businessId);
+}
+
+/* The line 35 amounts that go on each farm's Schedule F line 8, other income, by farmId (line-35::b01). */
+export function section179RecaptureByFarm(facts: ReadonlyArray<FactRow>): Map<string, number> {
+  return recaptureBy(facts, (value) => value.farmId);
+}
+
+const FARM_PREFIX = "farm.";
+
+/*
+ * Each farm with its line 35 recapture added to its stated other income:
+ * Schedule F line 8, "as other income on the same form or schedule on which
+ * you took the deduction" (irs-4797-inst-2025::sec::line-35::b01).
+ */
+export function withFarmRecapture<T extends { key: string; value: { otherIncome?: number } }>(
+  farms: T[],
+  facts: ReadonlyArray<FactRow>,
+): T[] {
+  const recapture = section179RecaptureByFarm(facts);
+  if (recapture.size === 0) return farms;
+  return farms.map((farm) => {
+    const amount = recapture.get(farm.key.slice(FARM_PREFIX.length));
+    if (amount === undefined) return farm;
+    return { ...farm, value: { ...farm.value, otherIncome: sum(farm.value.otherIncome, amount) } };
+  });
 }

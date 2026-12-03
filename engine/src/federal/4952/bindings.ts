@@ -1,10 +1,10 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../defineForm.js";
-import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import { SSN } from "../../values.js";
-import { withForm8814 } from "../8814/totals.js";
 import type { Form4952FilingInfo } from "./filingInfo.js";
+import { line4a, line4b, line5 } from "./incomeLines.js";
 import {
   netCapitalGainFromDispositions,
   netGainFromDispositions,
@@ -31,27 +31,16 @@ export function register(): void {
         return sum(line1, line2);
       },
       /*
-       * MANUAL EDIT: Part II. Line 4a is interest (1099-INT box 1) plus ordinary
-       * dividends (1099-DIV box 1a); annuities, royalties and K-1 investment
-       * income have no fact kind yet. Net gain from dispositions goes on 4d.
-       * Each Form 8814 line 12, less its Alaska Permanent Fund dividend share
-       * (irs-pub-550-2025::sec::net-investment-income::b03–b05,
-       * irs-4952-form-2025::sec::part-ii-net-investment-income::b01).
-       * Interest excluded on Form 8815 (Schedule B line 3) is not gross income
-       * (irs-4952-form-2025::sec::part-ii-net-investment-income::b01), so it comes out.
+       * MANUAL EDIT: Part II. Line 4a is gross income from property held for
+       * investment (incomeLines.ts): Form 1040 line 2b (interest after the Form
+       * 8815 exclusion, a K-1's, a tax credit bond's), line 3b (ordinary
+       * dividends, a K-1's, a PFIC's, a child's on Form 8814 line 9), each Form
+       * 8814 line 12 less its Alaska Permanent Fund dividend share, portfolio
+       * royalties and a trust's other portfolio income. Net gain from
+       * dispositions goes on 4d.
        */
-      "0.line.4a_gross_investment_income": (form, info) => {
-        const gross = withForm8814(
-          info.form8814Totals,
-          roundDollars(info.grossInvestmentIncome),
-          (figured) => figured.line12LessAlaskaDividends,
-        );
-        const excluded = numberOrBlank(
-          form["schedule-b.0.line.3_excludable_savings_bond_interest"],
-        );
-        return typeof gross !== "number" || excluded === undefined ? gross : gross - excluded;
-      },
-      "0.line.4b_qualified_dividends": (_, info) => roundDollars(info.form4952QualifiedDividends),
+      "0.line.4a_gross_investment_income": line4a,
+      "0.line.4b_qualified_dividends": line4b,
       "0.line.4c_income_less_qualified_dividends": (form) => {
         const line4a = form["0.line.4a_gross_investment_income"];
         if (line4a === undefined) return undefined;
@@ -98,11 +87,13 @@ export function register(): void {
         if (line4c === undefined && line4f === undefined && line4g === undefined) return undefined;
         return sum(line4c, line4f, line4g);
       },
-      "0.line.5_investment_expenses": (_, info) => roundDollars(info.investmentExpenses),
+      "0.line.5_investment_expenses": line5,
+      // MANUAL EDIT: line 6 waits while line 5 waits for its answer.
       "0.line.6_net_investment_income": (form) => {
         const line4h = form["0.line.4h_investment_income"];
-        if (line4h === undefined) return undefined;
-        return atLeast(0, line4h - (form["0.line.5_investment_expenses"] ?? 0));
+        const line5Amount = form["0.line.5_investment_expenses"];
+        if (line4h === undefined || line5Amount === undefined) return undefined;
+        return atLeast(0, line4h - line5Amount);
       },
       // MANUAL EDIT: Part III. The carryforward is the expense that net investment income does not cover.
       "0.line.7_disallowed_interest_carryforward": (form) => {

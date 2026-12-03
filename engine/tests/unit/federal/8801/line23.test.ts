@@ -5,11 +5,13 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { PRIOR_YEAR_MINIMUM_TAX_KEYS } from "../../../../src/facts/index.js";
 import type { ForeignTaxSource } from "../../../../src/federal/1116/sources.js";
 import { line23Of, type Form8801CreditInfo } from "../../../../src/federal/8801/credit.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { logainScenario as base } from "../../../scenarios/synthetic/logain/index.js";
+import { weilinScenario } from "../../../scenarios/synthetic/weilin/index.js";
 
 const source: ForeignTaxSource = {
   factKey: "account.fund.dividends",
@@ -73,7 +75,8 @@ describe("Form 8801 line 23 on the logain return", () => {
       const found = field(formId, id);
       return found?.ok ? found.value : undefined;
     };
-    return { field, value };
+    const missing = (formId: string) => result.forms.get(formId)?.missingInputs ?? [];
+    return { field, value, missing };
   }
 
   it("the election: Form 6251 still prints line 9 as line 7; line 23 subtracts the credit", () => {
@@ -84,7 +87,7 @@ describe("Form 8801 line 23 on the logain return", () => {
     expect(run.value("form-8801", "1.line.25_minimum_tax_credit")).toBe(35_587);
   });
 
-  it("Form 1116 on the return: line 23 and the lines after it are unsupported", () => {
+  it("Form 1116 on the return: line 23 waits for the AMT Forms 1116 Form 6251 figures, not a gap", () => {
     const form1116 = decisionRow({
       userId: base.userId,
       taxYear: base.taxYear,
@@ -93,11 +96,37 @@ describe("Form 8801 line 23 on the logain return", () => {
       rationale: "t",
     });
     const run = evaluate([form1116]);
+    // The forced Form 1116 asks for its answers; the AMT credit, and line 23, wait for them.
+    expect(run.missing("form-1116").length).toBeGreaterThan(0);
     const line23 = run.field("form-8801", "1.line.23_current_year_tentative_minimum_tax");
-    expect(line23).toMatchObject({ ok: false, unsupported: true });
-    expect((line23 as { reason: string }).reason).toContain("second set of Forms 1116");
-    for (const id of ["1.line.25_minimum_tax_credit", "1.line.26_credit_carryforward_next_year"]) {
-      expect(run.field("form-8801", id)).toMatchObject({ ok: false, unsupported: true });
-    }
+    expect(line23).toMatchObject({ ok: false });
+    expect((line23 as { unsupported?: boolean }).unsupported).not.toBe(true);
+  });
+});
+
+/*
+ * Weilin files Form 1116 and Form 6251 figures its line 8 from the AMT Forms
+ * 1116 ($16,086 against line 7 of $69,698; 6251/amtForeignTaxCredit.test.ts).
+ * With logain's 2024 minimum tax answers, Form 8801 files and line 23 reads
+ * that credit instead of the old "second set of Forms 1116" gap.
+ */
+describe("Form 8801 line 23 with Form 1116 (the AMT credit Form 6251 figures)", () => {
+  it("line 23 is Form 6251 line 7 less line 8", () => {
+    const priorKeys = new Set<string>(Object.values(PRIOR_YEAR_MINIMUM_TAX_KEYS));
+    const prior = base.facts.filter((fact) => priorKeys.has(fact.key));
+    const result = evaluateScenario({
+      filing: { id: "form-8801-weilin", taxYear: weilinScenario.taxYear },
+      facts: [...weilinScenario.facts, ...prior],
+      decisions: weilinScenario.decisions,
+      authEmail: null,
+    });
+    const value = (formId: string, id: string) => {
+      const found = result.forms
+        .get(formId)
+        ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+      return found?.ok ? found.value : undefined;
+    };
+    expect(value("form-6251", "0.line.8_amt_foreign_tax_credit")).toBe(16_086);
+    expect(value("form-8801", "1.line.23_current_year_tentative_minimum_tax")).toBe(53_612);
   });
 });

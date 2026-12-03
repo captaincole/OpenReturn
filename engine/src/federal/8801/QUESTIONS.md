@@ -18,11 +18,11 @@ All inputs to lines 1–21 and Part III are 2024 amounts. The taxpayer states th
 - Default (changed in the second pass): line 3 is asked whenever the form files; 0 means no loss was carried to 2024, and the line is then blank. No filed 2024 page prints it: it comes from the loss carryover worksheets. The engine takes the stated MTCNOLD; it does not figure it.
 - Changes dollars: no longer; the old trigger (a line 2e amount) dropped line 3 for the filers above.
 
-## 3. Line 12 is asked only with a 2024 AMT foreign tax credit
+## 3. Line 12 and the 2024 foreign tax credit
 
 - Text: "If you made an election to claim the foreign tax credit ... without filing Form 1116, your MTFTCE is the same as the foreign tax credit on your 2024 Schedule 3 (Form 1040), line 1. ... Otherwise, your MTFTCE is your 2024 AMT foreign tax credit (AMTFTC) refigured using only exclusion items" (irs-8801-inst-2025::sec::line-12::b01).
-- Default: line 12 is blank when 2024 Form 6251 line 8 is blank. With a line 8 amount, the form asks how the 2024 credit was claimed: the election gives the Schedule 3 line 1 amount; Form 1116 makes line 12 unsupported (the refigured Forms 1116 are not modeled).
-- Changes dollars: yes, only when 2024 line 8 was 0 but a credit refigured with exclusion items would be above 0 (rare).
+- Default: while line 10 is above 0 the form asks how the 2024 foreign tax credit was claimed, also when 2024 Form 6251 line 8 is blank (no 2024 AMT): the election gives the Schedule 3 line 1 amount; Form 1116 makes line 12 unsupported (the refigured Forms 1116 are not modeled); "none" leaves it blank. 2024 Form 6251 line 8 does not decide it (law audit 8801-F1).
+- Changes dollars: no longer.
 
 ## 4. Line 28 "as refigured for the AMT, if necessary"
 
@@ -40,19 +40,19 @@ All inputs to lines 1–21 and Part III are 2024 amounts. The taxpayer states th
 ## 6. Line 11 with a 2024 Form 2555, and line 10 for a 2024 Form 1040-NR
 
 - Text: irs-8801-inst-2025::sec::line-11::b01, the Foreign Earned Income Tax Worksheet, ::lines-28-29-and-30::b01–b03 (Form 2555), ::line-10::b01 (Form 1040-NR).
-- Default: a 2024 Form 2555 makes line 11, Part III (when the filer has a 2024 worksheet) and the lines after line 12 unsupported. The engine files Form 1040 only, so it assumes no 2024 Form 1040-NR and no estate or trust.
+- Default: a 2024 Form 2555 makes line 11, Part III (when the filer has a 2024 worksheet) and the lines after line 12 unsupported: no answer holds the 2024 Form 2555 amounts. A 2024 Form 1040-NR net gain on U.S. real property interests is the answer `prior_year.form_1040nr_real_property_gain`, recorded only when there is one; line 10 is then at least the smaller of the gain or line 4 (law audit 8801-F4). The engine assumes no estate or trust.
 - Changes dollars: yes, for those filers only.
 
 ## 7. Line 22: Schedule 3 lines the engine does not compute
 
 - Text: subtract "the total of any credits from Form 1040 ... line 19 and Schedule 3 (Form 1040), lines 1 through 6z (not including any credit for prior year minimum tax on line 6b or any credit claimed on Form 8912 ... on line 6k)" (irs-8801-inst-2025::sec::line-22::b01).
 - Default: the engine subtracts every Schedule 3 line it figures. Line 22, and lines 24–26 and Schedule 3 line 6b after it, are unsupported while a credit it subtracts is a gap:
-  - Form 5695 files (line 5a, Part I, is not modeled), or Form 8834 files (line 6i).
-  - Schedule 3 line 1, 3, 4, 6a, 6c, 6f, 6g, 6h, 6j, 6l or 6m is a gap (each form's own gap helper).
+  - Schedule 3 line 1, 3, 4, 5a, 6a, 6c, 6f, 6g, 6h, 6i, 6j, 6l or 6m is a gap (each form's own gap helper; Form 5695 Part I and Form 8834 have rules).
   - Form 2441 claims the credit but its line 11 (Schedule 3 line 2) is blank above a tax limit (`2441/creditGap.ts`).
-- Lines checked and not gaps: 5b (Form 5695 Part II has no gap of its own; Part I files the form, above), 6d (Schedule R has no gap), Form 1040 line 19 (Schedule 8812 line 14 is a gap only through the adoption credit, above), 6z ("Leave line 6z blank", irs-1040-inst-2025::sec::line-6z::b01).
-- Left: Form 1040 line 16 and Schedule 2 line 1z are added, not subtracted. A gap in line 16 (Form 8615, Form 4972) leaves line 22 blank, not unsupported; the Schedule 2 lines 1d–1y that are unsupported count as 0 in line 1z, as on Form 1040 line 17.
-- Changes dollars: no longer for the credits above; a filer with only a residential clean energy credit and no Form 5695 on the return has no fact to record it.
+  - Form 1040 line 16 or Schedule 2 line 1z is a gap: line 1z through Form 3800's reader (`3800/regularTax.ts`), so a Form 4255 or Form 8962 gap on lines 1a to 1y is a gap here.
+- Line 22 waits (blank) while a part waits: Form 1040 line 16 or Schedule 2 line 1z, the foreign taxes, or a credit line that is blank while its form files with an answer missing (Schedule 8812 for Form 1040 line 19, and the form of each Schedule 3 line).
+- Lines checked and not gaps: 5b (Form 5695 Part II has no gap of its own), 6d (Schedule R has no gap), Form 1040 line 19 (Schedule 8812 line 14 is a gap only through the adoption credit, above), 6z ("Leave line 6z blank", irs-1040-inst-2025::sec::line-6z::b01).
+- Changes dollars: no longer for the credits above (law audit 8801-F2, F3).
 
 ## 8. Who "claims" the credit for Form 6251
 
@@ -90,7 +90,7 @@ All inputs to lines 1–21 and Part III are 2024 amounts. The taxpayer states th
 
 - Text: line 23 is "the amount from your 2025 Form 6251, line 9" (the blank form). The Form 6251 instructions: "If the amount on line 10 is greater than or equal to the amount on line 7 ... Leave line 8 blank and enter -0- on line 11" (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01); with the election, "your AMTFTC is the same as the foreign tax credit on Schedule 3 (Form 1040), line 1" (::b02).
 - The gap: a filer who takes the credit has line 10 above line 7, so line 8 is blank and line 9 is the tentative minimum tax before the AMT foreign tax credit. Section 55(b)(1)(A) defines the tentative minimum tax after that credit: it "shall be reduced by the alternative minimum tax foreign tax credit for the taxable year" (law library, `usc-26-2025::sec::s55::b-1-A`). The two give different line 23 amounts when there is a foreign tax credit.
-- Decided (2026-11-24, `docs/rule-decisions.md` row 12): line 23 is line 7 less the credit line 8 would hold, also when Form 6251 leaves line 8 blank. With the election that credit is Schedule 3 line 1; with Form 1116 line 23 is unsupported, since the AMT copy of Form 1116 is not built. Form 6251's own lines 8 and 9 still follow its instructions. The `DECISION` comment is above `line23Of` in `credit.ts`. Checked on 2026-11-25: sections 53(c)(2) and 55(b)(1)(A) support it (`docs/law-findings.md`).
+- Decided (2026-11-24, `docs/rule-decisions.md` row 12): line 23 is line 7 less the credit line 8 would hold, also when Form 6251 leaves line 8 blank. With the election that credit is Schedule 3 line 1; with Form 1116 it is line 35 of the AMT Forms 1116 that Form 6251 now figures (6251/amtForeignTaxCredit.ts). Form 6251's own lines 8 and 9 still follow its instructions. The `DECISION` comment is above `line23Of` in `credit.ts`. Checked on 2026-11-25: sections 53(c)(2) and 55(b)(1)(A) support it (`docs/law-findings.md`).
 - Changes dollars: yes. For logain, line 23 = 165,556, line 24 and the credit = 35,587, and line 26 = 129,233, against 165,806, 35,337 and 129,483 before.
 
 ## Second opinions
