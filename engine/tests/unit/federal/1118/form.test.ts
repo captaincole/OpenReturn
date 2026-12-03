@@ -76,9 +76,18 @@ const SECTION_962_GAP_FIELDS = [
   "form-1040.line.16_from_other_form",
   "form-1040.line.16_other_form_number",
   "form-1040.line.16",
+  // Line 17 is Schedule 2 line 3, which files with Form 6251 (below).
+  "form-1040.line.17",
   "form-1040.line.18",
   "form-1040.line.22",
   "form-1040.line.24",
+  // The refund lines are blank with no refund; with a gap on line 24 they read its gap (gapsOnRead.ts).
+  "form-1040.line.34",
+  "form-1040.line.35a",
+  "form-1040.line.35b_routing_number",
+  "form-1040.line.35c_checking",
+  "form-1040.line.35c_savings",
+  "form-1040.line.35d_account_number",
   "form-1040.line.37",
 ];
 
@@ -248,9 +257,19 @@ describe("it sends no amount to the individual's return", () => {
     const run = evaluate(ownFacts, withoutDecision);
     expect(run.files).toBe(false);
     const without = otherForms(run);
+    /*
+     * Form 6251 line 10 reads line 16's gap, so whether line 7 is more than
+     * line 10 is not known: Form 6251 files with the gap, and Schedule 2 with
+     * it (filesWhenItsLines.ts, gapsOnRead.ts).
+     */
+    const amtForms = (key: string) => key.startsWith("form-6251.") || key.startsWith("schedule-2.");
     const changed = Object.keys(withForm).filter((key) => withForm[key] !== without[key]);
-    expect(changed).toEqual(SECTION_962_GAP_FIELDS);
+    expect(changed.filter((key) => !amtForms(key))).toEqual(SECTION_962_GAP_FIELDS);
     expect(JSON.parse(withForm["form-1040.line.16"]!).reason).toBe(SECTION_962_TAX_REASON);
+    expect(JSON.parse(withForm["form-6251.mustFile"]!).value).toBe(true);
+    expect(JSON.parse(withForm["form-6251.0.line.10_regular_tax_less_credits"]!).unsupported).toBe(
+      true,
+    );
   });
 
   it("no Form 1116 and no Schedule 3 from the corporation's taxes", () => {

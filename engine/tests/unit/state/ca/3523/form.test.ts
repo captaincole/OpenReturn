@@ -96,9 +96,16 @@ describe("who files", () => {
     expect(run.files("form-3523")).toBe(true);
     expect(run.line("0.line.17a_regular_credit")).toBeUndefined();
     expect(run.line("1.line.31a_alternative_simplified_credit")).toBeUndefined();
-    const line32 = run.line("1.line.32_pass_through_research_credits");
-    expect(line32).toBeGreaterThan(0);
-    expect(run.line("1.line.33_current_year_research_credit")).toBe(line32);
+    /*
+     * The federal research credit reduced Schedule C's expenses, so Schedule CA
+     * line 3 column B is a gap without the own-research fact, and so is Form 540
+     * line 19: line 32's section 41(g) limit reads it (gapsOnRead.ts).
+     */
+    const line32 = gapText(run.field("form-3523", "1.line.32_pass_through_research_credits"));
+    expect(line32).toContain("form-540.line.19_taxable_income");
+    expect(run.field("form-3523", "1.line.33_current_year_research_credit")).toMatchObject({
+      unsupported: true,
+    });
   });
 
   it("the explicit decision false does not file it", () => {

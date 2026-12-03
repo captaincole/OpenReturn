@@ -67,7 +67,8 @@ describe("valueOrGap: a reader that must tell a gap from a blank", () => {
     const form = evaluateForm(FORM_ID, ctx, catalog);
     const result = (line: string) =>
       form.fields.find((field) => field.fieldId === `${FORM_ID}.${line}`)?.result;
-    expect(result("0.line.3")).toMatchObject({ ok: true, value: "blank" });
+    // The plain read sees undefined, and the engine makes the reader a gap (gapsOnRead.ts).
+    expect(result("0.line.3")).toMatchObject({ ok: false, unsupported: true });
     expect(result("0.line.4")).toMatchObject({ ok: true, value: REASON });
     expect(result("0.line.5")).toMatchObject({ ok: true, value: 7 });
   });

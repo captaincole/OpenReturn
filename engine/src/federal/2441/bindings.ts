@@ -250,9 +250,11 @@ function creditBindings(): Bindings {
     },
     "0.line.10_tax_liability_limit": (form, info) => partII(form, info, () => line10(form)),
     "0.line.11_dependent_care_credit": (form) => {
-      const line9c = form["0.line.9c_add_9a_9b"];
+      // Line 9c is read only past line 10's stop: with no limit its gap does not reach line 11 (gapsOnRead.ts).
       const limit = form["0.line.10_tax_liability_limit"];
-      return line9c === undefined || limit === undefined ? undefined : Math.min(line9c, limit);
+      if (limit === undefined) return undefined;
+      const line9c = form["0.line.9c_add_9a_9b"];
+      return line9c === undefined ? undefined : Math.min(line9c, limit);
     },
   };
 }
