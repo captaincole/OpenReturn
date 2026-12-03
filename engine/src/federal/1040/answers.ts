@@ -40,6 +40,7 @@ import {
   text,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { injuredSpouseFiles } from "../8888/resolveInfo.js";
 import type { Form1040Answers } from "./filingInfo.js";
 
 /* W-2 box 12 code Q: "Nontaxable combat pay" (irs-1040s8-inst-2025::sec::line-18b::b01). */
@@ -65,10 +66,16 @@ function nontaxableCombatPay(inputs: ResolverInputs): number | undefined {
   return entries.length === 0 ? undefined : sum(...entries.map((entry) => entry.amount));
 }
 
-/* Lines 35b–35d hold one account; "If you want ... more than one account", Form 8888 (refundDeposit.ts). */
+/*
+ * Lines 35b–35d hold one account; "If you want ... more than one account", Form
+ * 8888 (refundDeposit.ts). With Form 8379 the refund goes to one account only
+ * (irs-1040-inst-2025::sec::benefits-of-direct-deposit::b03): account 1, the
+ * first the taxpayer stated (8888/QUESTIONS.md).
+ */
 function singleRefundAccount(inputs: ResolverInputs) {
   const accounts = getRefundDepositFacts(inputs.factByKey);
-  return accounts.length === 1 ? accounts[0].value : undefined;
+  if (accounts.length === 1) return accounts[0].value;
+  return accounts.length > 1 && injuredSpouseFiles(inputs) ? accounts[0].value : undefined;
 }
 
 function headerAnswers(inputs: ResolverInputs) {
