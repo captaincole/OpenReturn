@@ -7,6 +7,7 @@ import {
 import { resolveIsoSpread } from "../../isoSpread.js";
 import { sum } from "../../money.js";
 import {
+  filesByItsLinesFallback,
   missingInputs,
   num,
   resolveMustFile,
@@ -22,22 +23,15 @@ import type { Form6251FilingInfo } from "./filingInfo.js";
 import { missingAdjustmentAnswers, statedAdjustments, trustAmtItems } from "./statedInputs.js";
 
 /*
- * The engine's own key, never a decision Cade records: true only on the second
- * pass of evaluateForms (filesByItsLines.ts), which figures the return with the
- * form to read its lines 7 and 10.
- */
-export const FORM_6251_BY_ITS_LINES = "engine.form_6251_by_its_lines";
-
-/*
  * irs-6251-inst-2025::sec::who-must-file::b01: attach Form 6251 when line 7 is more
  * than line 10 (statement 1), when a general business credit or the credits for
  * prior year minimum tax (8801), qualified electric vehicles (8834) or refueling
  * property (8911) are claimed (statements 2 and 3), or when lines 2c through 3 are
  * negative and line 7 would be more than line 10 without them (statement 4).
- * Statements 1 and 4 need the evaluated return, which the resolver cannot see:
- * evaluateForms figures a return the form does not file a second time with
- * FORM_6251_BY_ITS_LINES, and keeps that pass when the lines file the form
- * (filesByItsLines.ts). The resolver itself files the form for an incentive stock
+ * Statements 1 and 4 need the form's own lines, which the resolver cannot see:
+ * the spec's filesWhenItsLines tests them on the settled return
+ * (whoFilesByLines.ts), and filesByItsLinesFallback files the form on the pass
+ * that adds it. The resolver itself files the form for an incentive stock
  * option exercise (a spread above 0, or a Form 3921 on file) before any line is
  * known. A filed Form 8801 files the form too (statement 3), and its line 23 reads
  * line 9. So does a Form 8911 with a personal use part (statement 3): its line 8
@@ -78,10 +72,7 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
         rule: "fallback: Form 3800 has a credit outside the specified credits (its line 6 or 25, and line 14 reads line 9)",
         value: generalBusinessCreditNeedsTmt(inputs),
       },
-      {
-        rule: "fallback: the return figured with the form: line 7 is more than line 10 (statement 1), or would be without negative lines 2c through 3 (statement 4), or the comparison has a gap or waits on this form's answers",
-        value: inputs.decisionByKey.get(FORM_6251_BY_ITS_LINES) === true,
-      },
+      filesByItsLinesFallback(inputs, "form-6251"),
     ],
   });
   const itemizeDecision = inputs.decisionByKey.get("decisions.itemize_vs_standard");

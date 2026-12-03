@@ -1,11 +1,10 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
-import { lookupPreferentialBrackets } from "../../data/preferentialBrackets.js";
 import { defineForm, type FormAccessor } from "../../defineForm.js";
 import { ISO_SOLD_IN_YEAR_UNSUPPORTED } from "../../isoSpread.js";
 import { atLeast, formatDollars, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { SSN, type FilingStatus } from "../../values.js";
+import { SSN } from "../../values.js";
 import { files2555 } from "../2555/results.js";
 import { withForm8814 } from "../8814/totals.js";
 import { excessInclusionFloor } from "../schedule-e/excessInclusion.js";
@@ -33,44 +32,12 @@ import {
   type AmtInfo,
 } from "./adjustments.js";
 import { figureGap, line10Of, line11Of, line8Of, line9Of } from "./foreignTaxCredit.js";
-import { completesPartIII, partIIIGap, regularWorksheet } from "./partIII.js";
+import { completesPartIII } from "./partIII.js";
+import { partIII, type PartIIILines } from "./partIIILines.js";
+import { amtTaxAtRates, exemptionAmount, withMfsAddOn } from "./rates.js";
 import type { Form6251 } from "./types.js";
 
 type Form = FormAccessor<Form6251>;
-
-// MANUAL EDIT: line 5 chart (irs-6251-inst-2025::sec::part-ii-alternative-minimum-tax::b01).
-interface ExemptionRow {
-  exemption: number;
-  phaseOutStart: number;
-}
-const EXEMPTION_SINGLE_HOH: ExemptionRow = { exemption: 88_100, phaseOutStart: 626_350 };
-const EXEMPTION_MFJ_QSS: ExemptionRow = { exemption: 137_000, phaseOutStart: 1_252_700 };
-const EXEMPTION_MFS: ExemptionRow = { exemption: 68_500, phaseOutStart: 626_350 };
-const EXEMPTION_BY_STATUS: Record<FilingStatus, ExemptionRow> = {
-  single: EXEMPTION_SINGLE_HOH,
-  head_of_household: EXEMPTION_SINGLE_HOH,
-  married_filing_jointly: EXEMPTION_MFJ_QSS,
-  qualifying_surviving_spouse: EXEMPTION_MFJ_QSS,
-  married_filing_separately: EXEMPTION_MFS,
-};
-const EXEMPTION_PHASE_OUT_RATE = 0.25;
-// MANUAL EDIT: line 4 add-on for MFS (irs-6251-inst-2025::sec::line-4-alternative-minimum-taxable-income::b01).
-const MFS_ADD_ON_START = 900_350;
-const MFS_ADD_ON_MAX = 68_500;
-const MFS_ADD_ON_RATE = 0.25;
-
-// MANUAL EDIT: the AMT rate step of lines 7, 18 and 39 (irs-6251-inst-2025::sec::line-18::b01).
-const AMT_LOW_RATE = 0.26;
-const AMT_HIGH_RATE = 0.28;
-const AMT_RATE_BREAK = 239_100;
-const AMT_RATE_BREAK_MFS = 119_550;
-const AMT_HIGH_RATE_SUBTRACTION = 4_782;
-const AMT_HIGH_RATE_SUBTRACTION_MFS = 2_391;
-// MANUAL EDIT: Part III lines 31, 34 and 37.
-export const FIFTEEN_PERCENT = 0.15;
-export const TWENTY_PERCENT = 0.2;
-export const TWENTY_FIVE_PERCENT = 0.25;
-export const TAX_YEAR = 2025;
 
 const AMT_FOREIGN_EARNED_INCOME =
   "Form 2555 files: line 7 comes from the Foreign Earned Income Tax Worksheet in the Instructions for Form 6251, which the engine does not model.";
@@ -122,42 +89,6 @@ function line2cOutcome(form: Form, info: AmtInfo): Line2cOutcome {
 }
 
 /*
- * MANUAL EDIT: Exemption Worksheet—Line 5 (irs-6251-inst-2025::sec::exemption-worksheet::b01–b02).
- * 0 means the exemption is zero: the Note skips the worksheet and line 5.
- */
-export function exemptionAmount(line4: number, status: FilingStatus): number {
-  const row = EXEMPTION_BY_STATUS[status];
-  if (line4 <= row.phaseOutStart) return row.exemption;
-  const reduction = roundDollars((line4 - row.phaseOutStart) * EXEMPTION_PHASE_OUT_RATE);
-  return atLeast(0, row.exemption - reduction);
-}
-
-/* Line 4's married-filing-separately add-on: 25% of the excess over $900,350, at most $68,500. */
-export function withMfsAddOn(combined: number, status: FilingStatus): number {
-  if (status !== "married_filing_separately" || combined <= MFS_ADD_ON_START) return combined;
-  const addOn = roundDollars((combined - MFS_ADD_ON_START) * MFS_ADD_ON_RATE);
-  return combined + Math.min(MFS_ADD_ON_MAX, addOn);
-}
-
-/* MANUAL EDIT: lines 7, 18 and 39: 26% up to the break, else 28% less the subtraction. */
-export function amtTaxAtRates(amount: number, status: FilingStatus): number {
-  const mfs = status === "married_filing_separately";
-  if (amount <= (mfs ? AMT_RATE_BREAK_MFS : AMT_RATE_BREAK)) {
-    return roundDollars(amount * AMT_LOW_RATE);
-  }
-  const subtraction = mfs ? AMT_HIGH_RATE_SUBTRACTION_MFS : AMT_HIGH_RATE_SUBTRACTION;
-  return roundDollars(amount * AMT_HIGH_RATE - subtraction);
-}
-
-const isPositive = (value: unknown): boolean => (numberOrBlank(value) ?? 0) > 0;
-
-/* MANUAL EDIT: the form's gates: lines 32 and 12 the same skip 33–37; line 14 zero or blank skips 35–37. */
-const skipsLines33To37 = (form: Form): boolean =>
-  form["1.line.32_add_lines_23_30"] === form["1.line.12_amount_from_line_6"];
-const skipsLines35To37 = (form: Form): boolean =>
-  skipsLines33To37(form) || !isPositive(form["1.line.14_schedule_d_line_19"]);
-
-/*
  * MANUAL EDIT: combine lines 1b through 3 (each negative line holds its own sign), then
  * the MFS add-on (irs-6251-inst-2025::sec::line-4-alternative-minimum-taxable-income::b01).
  * A gap among lines 1b to 3 is a gap here; blank while line 2c, 2j or 2t waits (sum()
@@ -165,7 +96,7 @@ const skipsLines35To37 = (form: Form): boolean =>
  * amount you enter on line 4 may not be less than the amount on Schedule E, line 38,
  * column (c)" (irs-6251-inst-2025::sec::special-rule-for-holders-of-a-residual-interest-in-a::b01).
  */
-function line4(form: Form, info: AmtInfo): number | Unsupported | undefined {
+export function line4(form: Form, info: AmtInfo): number | Unsupported | undefined {
   const gap = partIGap(info);
   if (gap) return gap;
   const line1b = numberOrBlank(form["0.line.1b_taxable_income_start"]);
@@ -183,7 +114,7 @@ function line4(form: Form, info: AmtInfo): number | Unsupported | undefined {
  * enter line 40; all others tax line 6 at the AMT rates. Form 2555 is not modeled
  * (irs-6251-inst-2025::sec::line-7::b01). A gap in Part I or Part III is a gap here.
  */
-function line7(form: Form, info: AmtInfo): number | Unsupported | undefined {
+export function line7(form: Form, info: AmtInfo): number | Unsupported | undefined {
   const gap = figureGap(form, info);
   if (gap) return gap;
   const line6 = numberOrBlank(form["0.line.6_amti_less_exemption"]);
@@ -192,8 +123,17 @@ function line7(form: Form, info: AmtInfo): number | Unsupported | undefined {
   // MANUAL EDIT: with Form 2555, "use the Foreign Earned Income Tax Worksheet in the Instructions for Form 6251" (irs-2555-inst-2025::sec::figuring-tax-on-income-not-excluded::b01).
   if (files2555(info)) return unsupported(AMT_FOREIGN_EARNED_INCOME);
   return completesPartIII(form)
-    ? form["1.line.40_smaller_line_38_or_39"]
+    ? partIII(form, info).line40
     : amtTaxAtRates(line6, info.filingStatus);
+}
+
+/* Line 6: line 4 less the exemption, at least 0. */
+export function line6(form: Form, info: AmtInfo): number | Unsupported | undefined {
+  const gap = partIGap(info);
+  if (gap) return gap;
+  const line4Value = numberOrBlank(form["0.line.4_alternative_minimum_taxable_income"]);
+  if (line4Value === undefined || info.filingStatus === undefined) return undefined;
+  return atLeast(0, line4Value - exemptionAmount(line4Value, info.filingStatus));
 }
 
 /* Part I's bindings: lines 1a to 6. */
@@ -299,13 +239,7 @@ function partIBindings() {
       if (line4Value === undefined || info.filingStatus === undefined) return undefined;
       return nonZeroOrBlank(exemptionAmount(line4Value, info.filingStatus));
     },
-    "0.line.6_amti_less_exemption": (form: Form, info: AmtInfo) => {
-      const gap = partIGap(info);
-      if (gap) return gap;
-      const line4Value = numberOrBlank(form["0.line.4_alternative_minimum_taxable_income"]);
-      if (line4Value === undefined || info.filingStatus === undefined) return undefined;
-      return atLeast(0, line4Value - exemptionAmount(line4Value, info.filingStatus));
-    },
+    "0.line.6_amti_less_exemption": line6,
   };
 }
 
@@ -322,164 +256,44 @@ function partIIBindings() {
   };
 }
 
-/* Part III lines 12 to 15, 19 and 20, and 25 to 27: what the worksheets give. */
-function partIIIInputBindings() {
-  return {
-    // MANUAL EDIT: Part III is blank unless line 7 sends the filer to it.
-    "1.line.12_amount_from_line_6": (form: Form) =>
-      completesPartIII(form) ? numberOrBlank(form["0.line.6_amti_less_exemption"]) : undefined,
-    // MANUAL EDIT: QDCG worksheet line 4 or Schedule D Tax Worksheet line 13 (partIII.ts).
-    "1.line.13_qualified_dividends_gain_amount": (form: Form, info: AmtInfo) =>
-      partIIIGap(form, info) ?? regularWorksheet(form, info.filingStatus)?.line13,
-    // MANUAL EDIT: Schedule D line 19; the AMT amount matches it unless partIIIGap.
-    "1.line.14_schedule_d_line_19": (form: Form, info: AmtInfo) =>
-      completesPartIII(form)
-        ? (partIIIGap(form, info) ??
-          nonZeroOrBlank(numberOrBlank(form["schedule-d.1.line.19_unrecaptured_sec1250_gain"])))
-        : undefined,
-    // MANUAL EDIT: line 13, or with the Schedule D Tax Worksheet the smaller of lines 13 + 14 and its line 10.
-    "1.line.15_adjusted_net_capital_gain": (form: Form, info: AmtInfo) =>
-      partIIIGap(form, info) ?? regularWorksheet(form, info.filingStatus)?.line15,
-    "1.line.19_zero_rate_threshold": (form: Form, info: AmtInfo) =>
-      completesPartIII(form) && info.filingStatus !== undefined
-        ? lookupPreferentialBrackets(TAX_YEAR, info.filingStatus).zeroRateCeiling
-        : undefined,
-    // MANUAL EDIT: QDCG worksheet line 5 or Schedule D Tax Worksheet line 14, as figured for the regular tax.
-    "1.line.20_regular_tax_taxable_income": (form: Form, info: AmtInfo) =>
-      regularWorksheet(form, info.filingStatus)?.line20,
-    "1.line.25_fifteen_rate_threshold": (form: Form, info: AmtInfo) =>
-      completesPartIII(form) && info.filingStatus !== undefined
-        ? lookupPreferentialBrackets(TAX_YEAR, info.filingStatus).fifteenRateCeiling
-        : undefined,
-    "1.line.26_amount_from_line_21": (form: Form) => form["1.line.21_line_19_minus_20"],
-    // MANUAL EDIT: QDCG worksheet line 5 or Schedule D Tax Worksheet line 21, as figured for the regular tax.
-    "1.line.27_regular_tax_taxable_income": (form: Form, info: AmtInfo) =>
-      regularWorksheet(form, info.filingStatus)?.line27,
-  };
-}
+type Lines = PartIIILines;
+const partIIILine =
+  (line: keyof Lines) =>
+  (form: Form, info: AmtInfo): Lines[keyof Lines] =>
+    partIII(form, info)[line];
 
-/* Part III's arithmetic lines 16 to 18 and 21 to 24. */
-function partIIIUpperBindings() {
+/* Part III's bindings: lines 12 to 40, each from the one figure of Part III (partIIILines.ts). */
+function partIIIBindings() {
   return {
-    "1.line.16_smaller_line_12_or_15": (form: Form) => {
-      const line12 = form["1.line.12_amount_from_line_6"];
-      const line15 = form["1.line.15_adjusted_net_capital_gain"];
-      return line12 === undefined || line15 === undefined ? undefined : Math.min(line12, line15);
-    },
-    "1.line.17_line_12_minus_16": (form: Form) => {
-      const line12 = form["1.line.12_amount_from_line_6"];
-      const line16 = form["1.line.16_smaller_line_12_or_15"];
-      return line12 === undefined || line16 === undefined ? undefined : line12 - line16;
-    },
-    "1.line.18_tax_on_line_17": (form: Form, info: AmtInfo) => {
-      const line17 = form["1.line.17_line_12_minus_16"];
-      if (line17 === undefined || info.filingStatus === undefined) return undefined;
-      return amtTaxAtRates(line17, info.filingStatus);
-    },
-    "1.line.21_line_19_minus_20": (form: Form) => {
-      const line19 = form["1.line.19_zero_rate_threshold"];
-      const line20 = form["1.line.20_regular_tax_taxable_income"];
-      return line19 === undefined || line20 === undefined ? undefined : atLeast(0, line19 - line20);
-    },
-    "1.line.22_smaller_line_12_or_13": (form: Form) => {
-      const line12 = form["1.line.12_amount_from_line_6"];
-      const line13 = form["1.line.13_qualified_dividends_gain_amount"];
-      return line12 === undefined || line13 === undefined ? undefined : Math.min(line12, line13);
-    },
-    "1.line.23_amount_taxed_at_zero": (form: Form) => {
-      const line21 = form["1.line.21_line_19_minus_20"];
-      const line22 = form["1.line.22_smaller_line_12_or_13"];
-      return line21 === undefined || line22 === undefined ? undefined : Math.min(line21, line22);
-    },
-    "1.line.24_line_22_minus_23": (form: Form) => {
-      const line22 = form["1.line.22_smaller_line_12_or_13"];
-      const line23 = form["1.line.23_amount_taxed_at_zero"];
-      return line22 === undefined || line23 === undefined ? undefined : line22 - line23;
-    },
-  };
-}
-
-/* Part III's arithmetic lines 28 to 33. */
-function partIIIMiddleBindings() {
-  return {
-    "1.line.28_add_lines_26_27": (form: Form) => {
-      const line26 = form["1.line.26_amount_from_line_21"];
-      const line27 = form["1.line.27_regular_tax_taxable_income"];
-      return line26 === undefined || line27 === undefined ? undefined : line26 + line27;
-    },
-    "1.line.29_line_25_minus_28": (form: Form) => {
-      const line25 = form["1.line.25_fifteen_rate_threshold"];
-      const line28 = form["1.line.28_add_lines_26_27"];
-      return line25 === undefined || line28 === undefined ? undefined : atLeast(0, line25 - line28);
-    },
-    "1.line.30_smaller_line_24_or_29": (form: Form) => {
-      const line24 = form["1.line.24_line_22_minus_23"];
-      const line29 = form["1.line.29_line_25_minus_28"];
-      return line24 === undefined || line29 === undefined ? undefined : Math.min(line24, line29);
-    },
-    "1.line.31_tax_at_fifteen_percent": (form: Form) => {
-      const line30 = form["1.line.30_smaller_line_24_or_29"];
-      return line30 === undefined ? undefined : roundDollars(line30 * FIFTEEN_PERCENT);
-    },
-    "1.line.32_add_lines_23_30": (form: Form) => {
-      const line23 = form["1.line.23_amount_taxed_at_zero"];
-      const line30 = form["1.line.30_smaller_line_24_or_29"];
-      return line23 === undefined || line30 === undefined ? undefined : line23 + line30;
-    },
-    "1.line.33_line_22_minus_32": (form: Form) => {
-      const line22 = form["1.line.22_smaller_line_12_or_13"];
-      const line32 = form["1.line.32_add_lines_23_30"];
-      if (line22 === undefined || line32 === undefined || skipsLines33To37(form)) return undefined;
-      return line22 - line32;
-    },
-  };
-}
-
-/* Part III's arithmetic lines 34 to 40. */
-function partIIILowerBindings() {
-  return {
-    "1.line.34_tax_at_twenty_percent": (form: Form) => {
-      const line33 = form["1.line.33_line_22_minus_32"];
-      return line33 === undefined ? undefined : roundDollars(line33 * TWENTY_PERCENT);
-    },
-    "1.line.35_add_lines_17_32_33": (form: Form) => {
-      const line17 = form["1.line.17_line_12_minus_16"];
-      const line32 = form["1.line.32_add_lines_23_30"];
-      const line33 = form["1.line.33_line_22_minus_32"];
-      if (line17 === undefined || line32 === undefined || line33 === undefined) return undefined;
-      return skipsLines35To37(form) ? undefined : line17 + line32 + line33;
-    },
-    "1.line.36_line_12_minus_35": (form: Form) => {
-      const line12 = form["1.line.12_amount_from_line_6"];
-      const line35 = form["1.line.35_add_lines_17_32_33"];
-      return line12 === undefined || line35 === undefined ? undefined : line12 - line35;
-    },
-    "1.line.37_tax_at_twenty_five_percent": (form: Form) => {
-      const line36 = form["1.line.36_line_12_minus_35"];
-      return line36 === undefined ? undefined : roundDollars(line36 * TWENTY_FIVE_PERCENT);
-    },
-    // MANUAL EDIT: lines 34 and 37 count as 0 when the form skips them.
-    "1.line.38_add_lines_18_31_34_37": (form: Form) => {
-      const line18 = form["1.line.18_tax_on_line_17"];
-      const line31 = form["1.line.31_tax_at_fifteen_percent"];
-      if (line18 === undefined || line31 === undefined) return undefined;
-      return sum(
-        line18,
-        line31,
-        form["1.line.34_tax_at_twenty_percent"],
-        form["1.line.37_tax_at_twenty_five_percent"],
-      );
-    },
-    "1.line.39_tax_on_line_12": (form: Form, info: AmtInfo) => {
-      const line12 = form["1.line.12_amount_from_line_6"];
-      if (line12 === undefined || info.filingStatus === undefined) return undefined;
-      return amtTaxAtRates(line12, info.filingStatus);
-    },
-    "1.line.40_smaller_line_38_or_39": (form: Form) => {
-      const line38 = form["1.line.38_add_lines_18_31_34_37"];
-      const line39 = form["1.line.39_tax_on_line_12"];
-      return line38 === undefined || line39 === undefined ? undefined : Math.min(line38, line39);
-    },
+    "1.line.12_amount_from_line_6": partIIILine("line12"),
+    "1.line.13_qualified_dividends_gain_amount": partIIILine("line13"),
+    "1.line.14_schedule_d_line_19": partIIILine("line14"),
+    "1.line.15_adjusted_net_capital_gain": partIIILine("line15"),
+    "1.line.16_smaller_line_12_or_15": partIIILine("line16"),
+    "1.line.17_line_12_minus_16": partIIILine("line17"),
+    "1.line.18_tax_on_line_17": partIIILine("line18"),
+    "1.line.19_zero_rate_threshold": partIIILine("line19"),
+    "1.line.20_regular_tax_taxable_income": partIIILine("line20"),
+    "1.line.21_line_19_minus_20": partIIILine("line21"),
+    "1.line.22_smaller_line_12_or_13": partIIILine("line22"),
+    "1.line.23_amount_taxed_at_zero": partIIILine("line23"),
+    "1.line.24_line_22_minus_23": partIIILine("line24"),
+    "1.line.25_fifteen_rate_threshold": partIIILine("line25"),
+    "1.line.26_amount_from_line_21": partIIILine("line26"),
+    "1.line.27_regular_tax_taxable_income": partIIILine("line27"),
+    "1.line.28_add_lines_26_27": partIIILine("line28"),
+    "1.line.29_line_25_minus_28": partIIILine("line29"),
+    "1.line.30_smaller_line_24_or_29": partIIILine("line30"),
+    "1.line.31_tax_at_fifteen_percent": partIIILine("line31"),
+    "1.line.32_add_lines_23_30": partIIILine("line32"),
+    "1.line.33_line_22_minus_32": partIIILine("line33"),
+    "1.line.34_tax_at_twenty_percent": partIIILine("line34"),
+    "1.line.35_add_lines_17_32_33": partIIILine("line35"),
+    "1.line.36_line_12_minus_35": partIIILine("line36"),
+    "1.line.37_tax_at_twenty_five_percent": partIIILine("line37"),
+    "1.line.38_add_lines_18_31_34_37": partIIILine("line38"),
+    "1.line.39_tax_on_line_12": partIIILine("line39"),
+    "1.line.40_smaller_line_38_or_39": partIIILine("line40"),
   };
 }
 
@@ -496,10 +310,7 @@ export function register(): void {
     bindings: {
       ...partIBindings(),
       ...partIIBindings(),
-      ...partIIIInputBindings(),
-      ...partIIIUpperBindings(),
-      ...partIIIMiddleBindings(),
-      ...partIIILowerBindings(),
+      ...partIIIBindings(),
     },
 
     // MANUAL EDIT: the SSN renders with dashes; this form has no comb widget.

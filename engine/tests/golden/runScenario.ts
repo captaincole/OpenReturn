@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { ENGINE_ROOT } from "../../paths.js";
 import { loadFromFixtures, type Catalog } from "../../src/catalog.js";
 import { evaluateAllForms } from "../../src/engine.js";
-import { probeDecisions, withForm6251ByItsLines } from "../../src/federal/6251/filesByItsLines.js";
+import { probeDecisions, withFormsFiledByTheirLines } from "../../src/filesWhenItsLines.js";
 import { resolveFilingInfo } from "../../src/filingInfo.js";
 import { getFormSpec } from "../../src/registry.js";
 import { fillFromCatalog } from "../../src/render/fillFromCatalog.js";
@@ -83,35 +83,39 @@ export async function evaluateScenarioForms(
 
   const catalog = await getCombinedCatalog(specs.map(catalogPath));
 
-  /* As evaluateForms does: a listed Form 6251 that does not file runs again to read its lines. */
-  return withForm6251ByItsLines((probe) => {
-    const ctx: DerivationContext = {
-      taxYear: scenario.taxYear,
-      facts: makeFactsView(scenario.facts),
-      decisions: makeDecisionsView(decisions),
-      /* The engine throws when ctx.filingInfo is missing. */
-      filingInfo: resolveFilingInfo({
-        facts: scenario.facts.map((fact) => ({
-          key: fact.key,
-          value: fact.value,
-          category: fact.category,
-        })),
-        decisions: [
-          ...decisions.map((decision) => ({
-            decisionKey: decision.decisionKey,
-            decision: decision.decision,
+  /* As evaluateForms does: a listed form that files by its own lines adds a further pass. */
+  return withFormsFiledByTheirLines(
+    (added) => {
+      const ctx: DerivationContext = {
+        taxYear: scenario.taxYear,
+        facts: makeFactsView(scenario.facts),
+        decisions: makeDecisionsView(decisions),
+        /* The engine throws when ctx.filingInfo is missing. */
+        filingInfo: resolveFilingInfo({
+          facts: scenario.facts.map((fact) => ({
+            key: fact.key,
+            value: fact.value,
+            category: fact.category,
           })),
-          ...probeDecisions(probe),
-        ],
-      }),
-    };
-    return {
-      ...evaluateAllForms(formIds, ctx, catalog),
-      catalog,
-      ctx,
-      filingInfo: ctx.filingInfo!,
-    };
-  }, catalog);
+          decisions: [
+            ...decisions.map((decision) => ({
+              decisionKey: decision.decisionKey,
+              decision: decision.decision,
+            })),
+            ...probeDecisions(added),
+          ],
+        }),
+      };
+      return {
+        ...evaluateAllForms(formIds, ctx, catalog),
+        catalog,
+        ctx,
+        filingInfo: ctx.filingInfo!,
+      };
+    },
+    catalog,
+    specs,
+  );
 }
 
 /*

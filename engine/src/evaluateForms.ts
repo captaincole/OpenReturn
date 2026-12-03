@@ -1,14 +1,14 @@
 /*
  * One pass of the forms: the filing info from facts and decisions, then every
  * registered form. evaluateScenario runs it once for the return; the
- * deductions comparison runs it again as if the return itemizes. When Form 6251
- * does not file but its own lines 7 and 10 say it must, the forms run a second
- * time with it (federal/6251/filesByItsLines.ts).
+ * deductions comparison runs it again as if the return itemizes. A form whose
+ * spec declares `filesWhenItsLines` and that its lines file adds one further
+ * pass (filesWhenItsLines.ts).
  */
 
 import { evaluateAllForms } from "./engine.js";
 import type { AIDecisionRow, TaxFactRow } from "./facts/rows.js";
-import { probeDecisions, withForm6251ByItsLines } from "./federal/6251/filesByItsLines.js";
+import { probeDecisions, withFormsFiledByTheirLines } from "./filesWhenItsLines.js";
 import { resolveFilingInfo, type FilingInfo } from "./filingInfo.js";
 import { FORMS, catalog as bundledCatalog, registerAllForms } from "./registry.js";
 import {
@@ -39,9 +39,10 @@ export function evaluateForms(
 ): FormsPass {
   // Idempotent and cheap: run per call, not as a module-load side effect.
   registerAllForms();
-  return withForm6251ByItsLines(
-    (probe) => formsPass(taxYear, facts, decisions, probe),
+  return withFormsFiledByTheirLines(
+    (added) => formsPass(taxYear, facts, decisions, added),
     bundledCatalog,
+    FORMS,
   );
 }
 
@@ -49,7 +50,7 @@ function formsPass(
   taxYear: number,
   facts: TaxFactRow[],
   decisions: AIDecisionRow[],
-  probe: boolean,
+  added: readonly string[],
 ): FormsPass {
   const filingInfo = resolveFilingInfo({
     facts: facts.map((fact) => ({ key: fact.key, value: fact.value, category: fact.category })),
@@ -58,7 +59,7 @@ function formsPass(
         decisionKey: decision.decisionKey,
         decision: decision.decision,
       })),
-      ...probeDecisions(probe),
+      ...probeDecisions(added),
     ],
   });
 
