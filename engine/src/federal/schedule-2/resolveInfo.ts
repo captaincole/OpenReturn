@@ -20,6 +20,7 @@ import {
 import { roundDollars, sum } from "../../money.js";
 import { factsInCategory, missingInputs, type ResolverInputs } from "../../resolverInputs.js";
 import { inRecapturePeriod, TAX_YEAR } from "../8874/lines.js";
+import { installmentInterestAsks } from "./installmentInterest.js";
 import { lineFourExemptions, type LineFourExemptions } from "./lineFour.js";
 import {
   deferredTaxInterest,
@@ -65,6 +66,8 @@ export interface Schedule2StatedLines {
   newMarketsRecapture?: boolean;
   /* Line 17z: the stated other taxes, each [type, whole dollars]. */
   otherTaxes?: Array<[type: string, amount: number]>;
+  /* Line 14 or 15 waits: an installment sale can owe it and its answer is not stated. */
+  installmentWaits?: boolean;
 }
 
 export interface Schedule2OwnInfo {
@@ -159,8 +162,8 @@ function filesFrom(anyAmount: boolean, lineFour: LineFourExemptions | undefined)
 
 /*
  * The lines from facts, the must-file answer they give (true when a line has an
- * amount, a box is checked or line 17h waits; undefined while line 4 waits for
- * Schedule SE), and the answers they wait for.
+ * amount, a box is checked, or line 14, 15 or 17h waits; undefined while line 4
+ * waits for Schedule SE), and the answers they wait for.
  */
 export function schedule2OwnLines(
   inputs: ResolverInputs,
@@ -192,16 +195,24 @@ export function schedule2OwnLines(
   };
   const lineFour = lineFourExemptions(readSelfEmploymentTaxAnswers(inputs.facts), scheduleSEFiles);
   const amounts = Object.values(stated).filter((value) => typeof value === "number");
+  /* Lines 14 and 15 wait for their answer when an installment sale can owe one. */
+  const installmentAsks = installmentInterestAsks(inputs);
+  const installmentWaits = Object.values(installmentAsks).some((value) => value === undefined);
   const anyAmount =
     amounts.some((value) => value !== 0) ||
     stated.line17hWaits === true ||
     stated.newMarketsRecapture === true ||
-    stated.otherTaxes !== undefined;
+    stated.otherTaxes !== undefined ||
+    installmentWaits;
   return {
-    info: { schedule2StatedLines: stated, schedule2LineFour: lineFour },
+    info: {
+      schedule2StatedLines: { ...stated, installmentWaits: installmentWaits || undefined },
+      schedule2LineFour: lineFour,
+    },
     files: filesFrom(anyAmount, lineFour),
     missing: missingInputs({
       [ADDITIONAL_TAX_KEYS.section409AInterest]: stated.line17hWaits ? undefined : true,
+      ...installmentAsks,
     }),
   };
 }

@@ -17,8 +17,8 @@ import {
   FORM_8689_LINE_46_ID,
   usviCreditOf,
 } from "../8689/results.js";
+import { otherTaxesWait } from "../schedule-2/waits.js";
 import { line13zFarmland } from "../schedule-3/partTwo.js";
-import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import { filersOf } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import type { SelfEmploymentColumn } from "./scheduleAIPartII.js";
@@ -121,7 +121,7 @@ function partIWaits(form: ReturnAccessor, info: BaseFilingInfo): boolean {
     numberOrBlank(form["form-1040.line.22"]) === undefined ||
     numberOrBlank(form["form-1040.line.25d"]) === undefined ||
     numberOrBlank(form["form-1040.line.33"]) === undefined ||
-    householdEmploymentTaxesWait(form) ||
+    otherTaxesWait(form, info) ||
     (files8689(info) && usviCreditOf(form, info) === undefined)
   );
 }

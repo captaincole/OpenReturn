@@ -8,7 +8,7 @@ import { otherTaxesGap } from "../4563/receivers.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
 import { form8621Amount } from "../8621/totals.js";
 import { form8978Tax, line16BoxEntry } from "../8978/receivers.js";
-import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
+import { otherTaxesWait } from "../schedule-2/waits.js";
 import { filesScheduleJ, scheduleJTax } from "../schedule-j/form.js";
 import { section962Figures, section962Tax } from "../section962Tax.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
@@ -246,11 +246,12 @@ export function line23(form: Form, info: Form1040FilingInfo) {
 }
 
 /*
- * Blank while Schedule H's line 26 waits: Schedule 2 line 21 is blank then,
- * and sum() would count it as 0. A gap with line 23's.
+ * Blank while a Schedule 2 line waits (Schedule H's line 26, line 14, 15 or
+ * 17h; schedule-2/waits.ts): Schedule 2 line 21 is blank then, and sum() would
+ * count it as 0. A gap with line 23's.
  */
 export const line24 = (form: Form, info: Form1040FilingInfo) =>
   otherTaxesGap(info) ??
-  (form["line.22"] === undefined || householdEmploymentTaxesWait(form)
+  (form["line.22"] === undefined || otherTaxesWait(form, info)
     ? undefined
     : sum(form["line.22"], form["line.23"]));
