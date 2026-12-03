@@ -36,6 +36,13 @@ export const ISO_FORM_REQUIRED_ABOVE = 10_000;
  */
 export const AMT_ADJUSTMENT_KEYS = {
   /*
+   * Line 2a: the generation-skipping transfer tax on income distributions in
+   * Schedule A line 6, which line 2a leaves out of Schedule A line 7 ("except
+   * any generation-skipping transfer taxes on income distributions",
+   * line-2a-taxes::b01). A positive amount.
+   */
+  gstTaxOnIncomeDistributions: "amt.gst_tax_on_income_distributions",
+  /*
    * Line 2b: refunds of state or local personal property or sales taxes, foreign
    * income taxes, or state, local or foreign real property taxes, received in 2025
    * and included on Schedule 1 line 8z (irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01).
