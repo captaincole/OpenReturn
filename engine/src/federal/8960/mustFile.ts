@@ -51,6 +51,7 @@ import { installmentSalesWithoutTradeOrBusinessAnswer } from "./line5b.js";
 import { rentalsWithoutTradeOrBusinessAnswer } from "./lines.js";
 import {
   farmRentalsIncomeUpperBound,
+  hasOtherRentIncome,
   hasRentalInvestmentIncome,
   rentalIncomeUpperBound,
   scheduleOneStatedIncomeUpperBound,
@@ -173,7 +174,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
  * section 1256 contract (Form 6781, the same way), a PFIC fund (Form 8621), a K-1's portfolio income,
  * passive activity income (a trust's boxes 6 to 8, any K-1 rental) or net
  * investment income adjustment, a Schedule E Part I rental or royalty that its
- * answers do not take out (otherIncome.ts), a business without line G "Yes" (passive), or
+ * answers do not take out, a Form 4835 farm rental or rent of personal property
+ * (otherIncome.ts), a business without line G "Yes" (passive), or
  * a Form 4797 sale that no business with line G "Yes" made (line 5b keeps it in),
  * an installment sale on Form 6252 (6252/upperBound.ts), or a Form 8824
  * exchange or Part IV sale the same way as a Form 4797 sale.
@@ -219,6 +221,7 @@ export function investmentSignals(
     getPficFundFacts(inputs.facts).length > 0 ||
     passThroughHasInvestmentIncome(inputs.facts) ||
     hasRentalInvestmentIncome(inputs, joint) ||
+    hasOtherRentIncome(inputs, joint) ||
     (businesses.length > 0 && !scheduleCNonpassive) ||
     // MANUAL EDIT: a farm without line E "Yes" is passive.
     farmsOnReturn(inputs.facts, joint).farms.some(

@@ -4,7 +4,7 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
-import { roundDollars, sum } from "../../money.js";
+import { numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { earnedIncomeExclusionAddBack, files2555 } from "../2555/results.js";
 import { withForm8814 } from "../8814/totals.js";
@@ -71,15 +71,29 @@ function codeHAmounts(receipt: Receipt | undefined): number[] | Unsupported | un
 }
 
 /*
+ * Rent of personal property not in a trade or business, Schedule 1 line 8l,
+ * less its section 62(a)(4) deductions on line 24b: rents are NII and their
+ * deductions are taken into account (cfr-26-2025::sec::s1.1411-4::a, ::f-2-i),
+ * and no line 1 to 6 holds them ("Use line 7 to report additional NII ...
+ * that aren't otherwise specified on lines 1–6", ::b01). Each line is a
+ * stated answer that never waits.
+ */
+const personalPropertyRent = (form: FormAccessor<Form8960> | undefined): number =>
+  sum(
+    numberOrBlank(form?.["schedule-1.0.line.8l"]),
+    -(numberOrBlank(form?.["schedule-1.1.line.24b"]) ?? 0),
+  );
+
+/*
  * Line 7: "Distributions from estates and trusts. Enter the amount from box 14,
  * code H, of Schedule K-1 (Form 1041)" (::line-7-other-modifications-to-investment-income::b04),
  * plus "the amount on Form 8814, line 12, excluding Alaska Permanent Fund
  * Dividends" (the same block; the Pub. 550 share, federal/8814/lines.ts), plus
- * the other modifications the taxpayer states (::b01 to ::b03: a section 1411
- * NOL, self-charged interest, a deduction recovery and the rest). Blank when
- * every part is 0.
+ * personal property rent (personalPropertyRent), plus the other modifications
+ * the taxpayer states (::b01 to ::b03: a section 1411 NOL, self-charged
+ * interest, a deduction recovery and the rest). Blank when every part is 0.
  */
-export function line7(_: unknown, info: Form8960FilingInfo): Line {
+export function line7(form: FormAccessor<Form8960> | undefined, info: Form8960FilingInfo): Line {
   const codeH = codeHAmounts(info.passThroughNetInvestmentAdjustment);
   if (codeH === undefined || !Array.isArray(codeH)) return codeH;
   const form8814 = withForm8814(
@@ -88,7 +102,12 @@ export function line7(_: unknown, info: Form8960FilingInfo): Line {
     (figured) => figured.line12LessAlaskaDividends,
   );
   if (form8814 !== undefined && typeof form8814 === "object") return form8814;
-  const total = sum(form8814, ...codeH, statedAmount(info.otherModifications));
+  const total = sum(
+    form8814,
+    ...codeH,
+    personalPropertyRent(form),
+    statedAmount(info.otherModifications),
+  );
   return total === 0 ? undefined : total;
 }
 

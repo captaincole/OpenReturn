@@ -83,6 +83,20 @@ export function hasRentalInvestmentIncome(inputs: ResolverInputs, joint: boolean
 }
 
 /*
+ * Rent that no Schedule E Part I property holds: a Form 4835 farm rental on
+ * this return (a spouse's only on a joint return), which line 4a takes in and
+ * no line 4b answer takes out, and the rental of personal property on
+ * Schedule 1 line 8l (Form 8960 line 7, modifications.ts). Both are rents
+ * (cfr-26-2025::sec::s1.1411-4::a).
+ */
+export function hasOtherRentIncome(inputs: ResolverInputs, joint: boolean): boolean {
+  const farms = getFarmRentalFacts(inputs.facts).filter(
+    ({ value }) => joint || (value.owner ?? "taxpayer") !== "spouse",
+  );
+  return farms.length > 0 || (num(inputs, OTHER_INCOME_KEYS.personalPropertyRental) ?? 0) > 0;
+}
+
+/*
  * Line 2a: alimony received counts unless the agreement is known to be after
  * 2018, or changed to exclude it (irs-1040-inst-2025::sec::lines-2a-and-2b::b01).
  */
