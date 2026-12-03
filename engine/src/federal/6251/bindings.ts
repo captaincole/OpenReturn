@@ -67,10 +67,10 @@ const AMT_RATE_BREAK_MFS = 119_550;
 const AMT_HIGH_RATE_SUBTRACTION = 4_782;
 const AMT_HIGH_RATE_SUBTRACTION_MFS = 2_391;
 // MANUAL EDIT: Part III lines 31, 34 and 37.
-const FIFTEEN_PERCENT = 0.15;
-const TWENTY_PERCENT = 0.2;
-const TWENTY_FIVE_PERCENT = 0.25;
-const TAX_YEAR = 2025;
+export const FIFTEEN_PERCENT = 0.15;
+export const TWENTY_PERCENT = 0.2;
+export const TWENTY_FIVE_PERCENT = 0.25;
+export const TAX_YEAR = 2025;
 
 const AMT_FOREIGN_EARNED_INCOME =
   "Form 2555 files: line 7 comes from the Foreign Earned Income Tax Worksheet in the Instructions for Form 6251, which the engine does not model.";

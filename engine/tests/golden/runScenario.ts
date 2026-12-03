@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { ENGINE_ROOT } from "../../paths.js";
 import { loadFromFixtures, type Catalog } from "../../src/catalog.js";
 import { evaluateAllForms } from "../../src/engine.js";
+import { probeDecisions, withForm6251ByItsLines } from "../../src/federal/6251/filesByItsLines.js";
 import { resolveFilingInfo } from "../../src/filingInfo.js";
 import { getFormSpec } from "../../src/registry.js";
 import { fillFromCatalog } from "../../src/render/fillFromCatalog.js";
@@ -70,24 +71,6 @@ export async function evaluateScenarioForms(
   formIds: string[] = scenario.forms.map((form) => form.formId),
 ): Promise<ReturnType<typeof evaluateAllForms> & { catalog: Catalog }> {
   const decisions = decisionsWithPreparerStyle(scenario);
-  const ctx: DerivationContext = {
-    taxYear: scenario.taxYear,
-    facts: makeFactsView(scenario.facts),
-    decisions: makeDecisionsView(decisions),
-    /* The engine throws when ctx.filingInfo is missing. */
-    filingInfo: resolveFilingInfo({
-      facts: scenario.facts.map((fact) => ({
-        key: fact.key,
-        value: fact.value,
-        category: fact.category,
-      })),
-      decisions: decisions.map((decision) => ({
-        decisionKey: decision.decisionKey,
-        decision: decision.decision,
-      })),
-    }),
-  };
-
   const specs = formIds.map((formId) => getFormSpec(formId));
 
   /* evaluateAllForms reads bindings from the global registry, so register() must run first. */
@@ -100,7 +83,35 @@ export async function evaluateScenarioForms(
 
   const catalog = await getCombinedCatalog(specs.map(catalogPath));
 
-  return { ...evaluateAllForms(formIds, ctx, catalog), catalog };
+  /* As evaluateForms does: a listed Form 6251 that does not file runs again to read its lines. */
+  return withForm6251ByItsLines((probe) => {
+    const ctx: DerivationContext = {
+      taxYear: scenario.taxYear,
+      facts: makeFactsView(scenario.facts),
+      decisions: makeDecisionsView(decisions),
+      /* The engine throws when ctx.filingInfo is missing. */
+      filingInfo: resolveFilingInfo({
+        facts: scenario.facts.map((fact) => ({
+          key: fact.key,
+          value: fact.value,
+          category: fact.category,
+        })),
+        decisions: [
+          ...decisions.map((decision) => ({
+            decisionKey: decision.decisionKey,
+            decision: decision.decision,
+          })),
+          ...probeDecisions(probe),
+        ],
+      }),
+    };
+    return {
+      ...evaluateAllForms(formIds, ctx, catalog),
+      catalog,
+      ctx,
+      filingInfo: ctx.filingInfo!,
+    };
+  }, catalog);
 }
 
 /*

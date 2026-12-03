@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { ENGINE_ROOT } from "../paths.js";
 import { loadFromFixtures, type Catalog } from "../src/catalog.js";
 import { evaluateAllForms } from "../src/engine.js";
+import { probeDecisions, withForm6251ByItsLines } from "../src/federal/6251/filesByItsLines.js";
 import { resolveFilingInfo } from "../src/filingInfo.js";
 import { getFormSpec } from "../src/registry.js";
 import { fillFromCatalog } from "../src/render/fillFromCatalog.js";
@@ -22,7 +23,7 @@ import { scenarioPdfName } from "../tests/helpers/scenarioPdfName.js";
 import { loadScenario, scenarioFolder } from "../tests/scenarios/index.js";
 import type { Scenario } from "../tests/types.js";
 
-function buildContext(scenario: Scenario): DerivationContext {
+function buildContext(scenario: Scenario, probe: boolean): DerivationContext {
   return {
     taxYear: scenario.taxYear,
     facts: makeFactsView(scenario.facts),
@@ -33,10 +34,13 @@ function buildContext(scenario: Scenario): DerivationContext {
         value: fact.value,
         category: fact.category,
       })),
-      decisions: scenario.decisions.map((decision) => ({
-        decisionKey: decision.decisionKey,
-        decision: decision.decision,
-      })),
+      decisions: [
+        ...scenario.decisions.map((decision) => ({
+          decisionKey: decision.decisionKey,
+          decision: decision.decision,
+        })),
+        ...probeDecisions(probe),
+      ],
     }),
   };
 }
@@ -73,15 +77,18 @@ async function main() {
   /* Register every form's bindings before evaluation (side effects). */
   for (const spec of specs) spec.register?.();
 
-  const ctx = buildContext(scenario);
-
   const catalog = await loadFromFixtures(specs.map(catalogPath));
 
-  const { forms, passes } = evaluateAllForms(
-    scenario.forms.map((form) => form.formId),
-    ctx,
-    catalog,
-  );
+  /* As evaluateForms does: a listed Form 6251 that does not file is checked by its lines. */
+  const { forms, passes, ctx } = withForm6251ByItsLines((probe) => {
+    const passCtx = buildContext(scenario, probe);
+    const pass = evaluateAllForms(
+      scenario.forms.map((form) => form.formId),
+      passCtx,
+      catalog,
+    );
+    return { ...pass, ctx: passCtx, filingInfo: passCtx.filingInfo! };
+  }, catalog);
 
   console.log(
     `Rendering ${scenario.forms.length} form(s) for scenario "${scenario.name}" (engine converged in ${passes} pass${passes === 1 ? "" : "es"}):\n`,
