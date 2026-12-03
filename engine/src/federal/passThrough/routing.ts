@@ -278,13 +278,15 @@ function partIIILossReason(entity: PassThroughEntity): string | undefined {
  * received. The return must use the owner's amounts and treatment
  * (irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01:
  * "prepare your return using the treatment or amounts you determine are
- * correct"), and the engine has no override of a K-1 item, so the K-1 stops
- * here rather than reach its lines as printed (federal/8082/QUESTIONS.md).
+ * correct"). An item that changes only a box's amount is in the items at the
+ * owner's amount (items.ts, k1AsReported); a change of treatment, or an item
+ * with no single K-1 box, is not, so the K-1 stops here rather than reach its
+ * lines as printed (federal/8082/QUESTIONS.md).
  */
 function reportedDifferentlyReason(entity: PassThroughEntity): string | undefined {
   const count = entity.reportedDifferently;
   if (count === undefined) return undefined;
-  return `${entityTitle(entity)}: Form 8082 reports ${count} item(s) differently from the K-1, and the return would still use the K-1's amounts as printed: the engine has no override of a K-1 item yet.`;
+  return `${entityTitle(entity)}: Form 8082 reports ${count} item(s) differently from the K-1 in a way the engine cannot apply to the return (a change of treatment, or an item with no single K-1 box and amount).`;
 }
 
 /* A statement box listed without its statement: the K-1 fact is asked again. */

@@ -82,7 +82,7 @@ const ratioDecimal = (scaled: number | undefined) =>
 /* MANUAL EDIT: Part III (irs-8606-inst-2025::sec::part-iii-distributions-from-roth-iras::b01), from partIII.ts. */
 function partIIIBindings() {
   const line =
-    (read: (figures: PartIIIFigures) => number | undefined) =>
+    (read: (figures: PartIIIFigures) => number | undefined, isLine19 = false) =>
     (_: unknown, info: Form8606FilingInfo) => {
       const holder = holderOf(info);
       if (!holder?.rothDistribution || !holder.roth) return undefined;
@@ -93,10 +93,12 @@ function partIIIBindings() {
         line16Of(holder.ira),
       );
       // A line 19 of 0: "don't complete Part III" (irs-8606-inst-2025::sec::line-19::b02).
-      return figures.line19 === 0 ? undefined : read(figures);
+      if (figures.line19 === 0) return undefined;
+      // Lines 20 through 25c wait for the line 20 answer (partIII.ts line20With).
+      return figures.line20Waits && !isLine19 ? undefined : read(figures);
     };
   return {
-    "1.line.19_nonqualified_roth_distributions": line((figures) => figures.line19),
+    "1.line.19_nonqualified_roth_distributions": line((figures) => figures.line19, true),
     "1.line.20_first_time_homebuyer_expenses": line((figures) =>
       figures.line20 > 0 ? figures.line20 : undefined,
     ),

@@ -8,6 +8,7 @@ import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3885AFilingInfo } from "./filingInfo.js";
 import {
   CA_SECTION_179_GAP,
+  californiaSection179Applies,
   form3885AFigures,
   TABLE_ROWS,
   type CaliforniaAmortizationRow,
@@ -42,6 +43,18 @@ const total =
     return figures.gap ? unsupported(figures.gap) : read(figures);
   };
 
+/*
+ * The columns a row states as the taxpayer gave them (description, date, Code
+ * section). Every other column is figured, and with the activity's gap it is
+ * that gap, as lines 4 to 14b are: the rows hold the same figures.
+ */
+const STATED_COLUMNS: ReadonlyArray<string> = [
+  "description",
+  "date_placed_in_service",
+  "date_amortization_begins",
+  "code_section",
+];
+
 function rowBindings<Row>(
   line: "3" | "9",
   rowsOf: (figures: Form3885AFigures) => Row[],
@@ -56,7 +69,10 @@ function rowBindings<Row>(
         const rows = rowsOf(figures);
         if (rows.length > TABLE_ROWS) return unsupported(MORE_ROWS);
         const row = rows[index];
-        return row === undefined ? undefined : read(row);
+        if (row === undefined) return undefined;
+        return figures.gap && !STATED_COLUMNS.includes(column)
+          ? unsupported(figures.gap)
+          : read(row);
       };
     }
   }
@@ -67,7 +83,7 @@ function rowBindings<Row>(
  * Line 3 (ca-3885a-inst-2025::sec::line-3::b01): each asset placed in service in
  * 2025, with the California basis; column (e) is the recovery period in years.
  */
-const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line3, {
+export const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line3, {
   description: (row) => row.asset.description,
   date_placed_in_service: (row) => ISODate.usSlash(isoDate(row.asset.placedInService)),
   california_basis: (row) => row.basis,
@@ -81,14 +97,22 @@ const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line
 });
 
 /* Line 9 (::line-9::b01): each cost whose amortization begins in 2025; column (e) in months. */
-const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) => figures.line9, {
+export const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) => figures.line9, {
   description: (row) => row.cost.description,
   date_amortization_begins: (row) => ISODate.usSlash(isoDate(row.cost.beginsOn)),
   california_basis: (row) => row.basis,
   code_section: (row) => row.cost.codeSection,
-  period_or_percentage: (row) => `${row.cost.periodMonths} months`,
+  // MANUAL EDIT: the California period (amortization.ts); blank while a research cost's is asked.
+  period_or_percentage: (row) =>
+    row.periodMonths === undefined ? undefined : `${row.periodMonths} months`,
   california_amortization: (row) => row.amortization,
 });
+
+/* Line 2: the Tangible Property Expense Worksheet line 12; its lines 10 and 11 are not modeled. */
+export const line2 = (_: unknown, info: Form3885AFilingInfo) =>
+  californiaSection179Applies(activityOf(info)?.depreciation)
+    ? unsupported(CA_SECTION_179_GAP)
+    : undefined;
 
 export function register(): void {
   defineForm<Form3885A, Form3885AFilingInfo>("form-3885a", {
@@ -101,16 +125,12 @@ export function register(): void {
       "0.header.business_or_activity": (_, info) => activityOf(info)?.name,
       // Line 1 (ca-3885a-inst-2025::sec::line-1::b01): passive or nonpassive.
       "0.line.1_activity_type": (_, info) => {
-        const passive = activityOf(info)?.passive;
+        const activity = activityOf(info);
+        if (activity?.passiveGap) return unsupported(activity.passiveGap);
+        const passive = activity?.passive;
         return passive === undefined ? undefined : passive ? "passive" : "nonpassive";
       },
-      // Line 2: the Tangible Property Expense Worksheet line 12; its line 11 is not modeled.
-      "0.line.2_section_179_expense": (_, info) =>
-        (activityOf(info)?.depreciation.assets ?? []).some(
-          (asset) => (asset.californiaSection179Elected ?? 0) > 0,
-        )
-          ? unsupported(CA_SECTION_179_GAP)
-          : undefined,
+      "0.line.2_section_179_expense": line2,
       ...line3Rows,
       "0.line.4_total_line_3": total((figures) => figures.line4),
       "0.line.5_prior_year_depreciation": total((figures) => figures.line5),

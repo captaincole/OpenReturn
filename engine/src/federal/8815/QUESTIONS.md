@@ -47,14 +47,14 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 8. Educator expenses on line 9
 
 - Source: "do not reduce your educator expenses, if any, by the amount on Form 8815, line 14" (`step-action::b02`).
-- Default: line 9 reads Schedule 1 line 11 as stated. The educator expense fact is recorded after its reductions (`facts/kinds/educatorExpenses.ts`), which include this exclusion.
-- Dollars: yes, at most $300 per educator, and only with both.
+- Default: none. The educator expense fact is recorded after its reductions, which include this exclusion (`facts/kinds/educatorExpenses.ts`), so when one is stated and the form files, line 9 asks for the amount before this exclusion (`adjustments.educator_expenses_before_savings_bond.<owner>`) and takes Schedule 1 line 11's rule over it (`educatorExpenses.ts`).
+- Dollars: no.
 
-## 9. Schedule 1 lines the engine leaves unsupported
+## 9. Lines the worksheet reads that are gaps or wait
 
-- Source: line 9 adds Schedule 1 lines 1–7 and 9 and subtracts lines 11–20, 23 and 25 (`step-action::b03`).
-- Default: a Schedule 1 line that is unsupported (for example line 17, self-employed health insurance) counts as 0. Step 2 (PTC with that deduction) is therefore not reached.
-- Dollars: yes, only when such a line applies.
+- Source: line 9 adds Schedule B line 2, Form 1040 lines 1z, 3b, 4b, 5b, 6b and 7a and Schedule 1 lines 1–7 and 9, and subtracts Schedule 1 lines 11–20, 23 and 25 (`step-action::b03`).
+- Default: none. A line that is a gap leaves line 9 blank behind it (`gapsOnRead.ts`): Schedule 1 line 17 with a Marketplace plan and Form 8962 (step 2, Pub. 974) is Form 7206's gap. A line that waits makes line 9 wait (`line9PartWaits` in bindings.ts).
+- Dollars: no.
 
 ## 10. Interest on the 1099-INT and on line 6
 
@@ -65,8 +65,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 11. Puerto Rico income
 
 - Source: line 9 adds "Any exclusion of income from Puerto Rico" (`step-action::b03`).
-- Default: no fact holds it, so nothing is added.
-- Dollars: yes, only for a bona fide resident of Puerto Rico.
+- Default: none. Line 9 adds the excluded income of the `puerto_rico.residence` fact (the Schedule 8812 line 2a amount) and waits while it has none. Form 8936 (`clean_vehicle_credit.puerto_rico_excluded_income`) and Schedule 1-A (`additional_deductions.puerto_rico_excluded_income`) each ask for the same amount under their own key.
+- Dollars: no.
 
 ## 12. Rounding inside the chain
 
@@ -85,7 +85,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 | Line 9 and the Line 9 Worksheet | stated rule |
 | Line 1 rows, header | stated rule; more than three rows unsupported (no attached statement) |
 | Line 9 with an IRA contribution by a person not covered by a plan | stated rule (step 3; Schedule 1 line 20 with no income test) |
-| Line 9 with an IRA contribution by a covered person or on a joint return, Form 2555 (Form 4563 line 15 is added), adoption benefits, royalty interest | unsupported |
+| Line 9 with excluded employer adoption benefits (Form 8839 line 30: line 1z without line 1f, plus line 23) | stated rule |
+| Line 9 with an IRA contribution by a covered person or on a joint return, Form 2555 (Form 4563 line 15 is added), royalty interest | unsupported |
 | Ratio printing (lines 7, 12), line 11 at zero | own reading |
 
 ## Second opinions

@@ -7,16 +7,23 @@
 import { describe, expect, it } from "vitest";
 import {
   BLINDNESS_KEYS,
+  EIC_KEYS,
   INJURED_SPOUSE_KEY,
+  makeBusinessFactKey,
+  makeInterestFactKey,
+  makeUncollectedWagesFactKey,
   makeW2FactKey,
   type InjuredSpouseFactValue,
   type InjuredSpouseShares,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { resolve8379Info } from "../../../../src/federal/8379/resolveInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { erianClaim } from "../../../scenarios/synthetic/erian/facts.js";
 import { erianScenario as base } from "../../../scenarios/synthetic/erian/index.js";
+import { rhuarcScenario } from "../../../scenarios/synthetic/rhuarc/index.js";
 
 const FORM = "form-8379";
 const ERIAN_W2 = makeW2FactKey("alachua-hollow");
@@ -116,6 +123,15 @@ describe("Form 8379 who files (irs-8379-inst-2025::sec::are-you-an-injured-spous
     expect(run.files).toBe(false);
   });
 
+  it("8379-F13: a joint return with a balance due has no overpayment to offset (line 3 No)", () => {
+    // $60,000 more of joint interest: the tax passes the withholding and payments.
+    const interest = makeInterestFactKey("paynes-prairie");
+    const run = evaluate(factsWith({ [interest]: { ...valueOf(interest), box1: 60000 } }));
+    expect(run.values("form-1040")["form-1040.line.34"]).toBe("(blank)");
+    expect(run.values("form-1040")["form-1040.line.37"]).toBeGreaterThan(0);
+    expect(run.files).toBe(false);
+  });
+
   it("does not file on a separate return (line 2 No)", () => {
     expect(evaluate(base.facts, withStatus("married_filing_separately")).files).toBe(false);
   });
@@ -197,6 +213,60 @@ describe("Part I", () => {
   });
 });
 
+describe("8379-F1: line 7 reads earned income as section 32 defines it", () => {
+  const noWithholding = claim({}, { payments: 0 });
+  // With less wages the joint return can take the earned income credit: its answers.
+  const eic = [EIC_KEYS.nonresidentAlien, EIC_KEYS.deniedInEarlierYear, EIC_KEYS.barredByIrs].map(
+    (key) => row("other", key, false),
+  );
+  const injuredOnly = (extra: TaxFactRow[]) =>
+    evaluate(
+      factsWith({ [ERIAN_W2]: undefined, [INJURED_SPOUSE_KEY]: noWithholding }, [...eic, ...extra]),
+    );
+
+  it("Form 8919 wages are earned income: line 7 Yes with no W-2", () => {
+    const firm = row("wages", makeUncollectedWagesFactKey("cedar-key-tutoring"), {
+      owner: "taxpayer",
+      firmName: "Cedar Key Tutoring LLC",
+      firmTin: "00-0008382",
+      reasonCode: "G",
+      received1099: true,
+      wages: 15000,
+    });
+    const run = injuredOnly([firm]);
+    expect(run.line("0.line.6_made_reported_payments_no")).toBe(true);
+    expect(run.line("0.line.7_had_earned_income_yes")).toBe(true);
+    expect(run.line("0.line.8_claimed_eic_actc_yes")).toBe(true);
+  });
+
+  it("a business with a net loss is no earned income: line 7 No", () => {
+    const shop = row("self_employment", makeBusinessFactKey("erian-pottery"), {
+      owner: "taxpayer",
+      activity: "Pottery",
+      code: "327110",
+      name: "Erian's Pottery",
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 1000,
+      expenses: { supplies: 6000 },
+      allInvestmentAtRisk: true,
+      specifiedService: false,
+      w2WagesPaid: 0,
+      qualifiedPropertyUbia: 0,
+    });
+    // The joint return's Schedule 8812 is a gap with self-employment, so read the resolver.
+    const facts = factsWith({ [ERIAN_W2]: undefined }, [...eic, shop]);
+    const inputs = makeResolverInputs({ facts, decisions: base.decisions });
+    const spouses = resolve8379Info(inputs).form8379?.spouses;
+    // Schedule SE line 4a: the $5,000 loss, not 92.35% of it.
+    expect(spouses?.injured.earnedIncome).toBe(-5000);
+    expect(spouses?.other.earnedIncome).toBe(22000);
+  });
+});
+
 describe("Part II (irs-8379-face-2025::sec::face-part-ii::b01)", () => {
   it("shows the taxpayer first and checks the injured spouse's box", () => {
     const run = evaluate(base.facts);
@@ -241,6 +311,21 @@ describe("Part III", () => {
     expect(run.columns("line.13a_income_w2")).toEqual([68000, 22000, 46000]);
     // Bastien's W-2 box 2 and his 1099-R box 4.
     expect(run.columns("line.19_federal_income_tax_withheld")).toEqual([3700, 1100, 2600]);
+  });
+
+  /* Rhuarc's Form 2106 as a reservist: $296 of column A reimbursement above the expenses. */
+  const reserveExpenses = (owner: "taxpayer" | "spouse"): TaxFactRow => {
+    const fact = rhuarcScenario.facts.find((each) =>
+      each.key.startsWith("employee_business_expenses."),
+    )!;
+    return row(fact.category, fact.key, { ...(fact.value as object), owner });
+  };
+
+  it("8379-F2: line 13a puts the injured spouse's Form 2106 excess reimbursement in column (b)", () => {
+    const own = evaluate(factsWith({}, [reserveExpenses("taxpayer")]));
+    expect(own.columns("line.13a_income_w2")).toEqual([68296, 46296, 22000]);
+    const other = evaluate(factsWith({}, [reserveExpenses("spouse")]));
+    expect(other.columns("line.13a_income_w2")).toEqual([68296, 46000, 22296]);
   });
 
   it("line 15: the injured spouse's blindness box adds $1,600 to column (b) only", () => {
@@ -305,6 +390,10 @@ describe("Part III", () => {
     });
     const run = evaluate(factsWith({}, [railroad]));
     expect(isGap(run.field("1.line.19_federal_income_tax_withheld_col_b"))).toBe(true);
+    // 8379-F3: Schedule 3 line 11, so line 15, is a gap: line 17 holds no number that leaves it out.
+    for (const column of ["a", "b", "c"]) {
+      expect(run.field(`1.line.17_refundable_credits_col_${column}`)?.ok).toBe(false);
+    }
   });
 
   it("a W-2 that cannot be placed with a spouse is asked for, and line 13a waits", () => {

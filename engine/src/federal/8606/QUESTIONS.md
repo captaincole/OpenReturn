@@ -51,8 +51,8 @@ Each item is a place where the form and its instructions do not settle a rule. I
 ### 7. Line 20 and the 1998–2020 contribution
 
 - Text: line 20 takes the expenses "If you had a qualified first-time homebuyer distribution from your Roth IRA and you made a contribution ... to a Roth IRA for any year from 1998 through 2020" (`irs-8606-inst-2025::sec::line-20::b01`).
-- Done: the stated `firstTimeHomebuyerExpenses` is used; the person states 0 when the condition is not met.
-- Changes dollars: yes, if stated wrongly.
+- Done: line 20 takes the stated `firstTimeHomebuyerExpenses`, at most $10,000 less `priorFirstTimeHomebuyerDistributions`, only when the person answered yes to `retirement.roth_ira.<owner>.contribution_for_2020_or_earlier` (Roth IRAs began in 1998, so it is the same question); with no answer the form asks and lines 20–25c wait (`partIII.ts` line20With).
+- Changes dollars: no.
 
 ### 8. A conversion of the whole IRA with more basis than the amount converted
 
@@ -71,7 +71,7 @@ Each item is a place where the form and its instructions do not settle a rule. I
 
 - **Contributions and distributions in the same year (Pub. 590-B Worksheet 1-1).** Before: when the IRA Deduction Worksheet decides line 1 and the person also has a distribution or a conversion, line 1 is unsupported (`WORKSHEET_WITH_DISTRIBUTION_GAP` in `resolveInfo.ts`), because line 1 and Schedule 1 line 20 depend on each other. After: a Worksheet 1-1 step runs before Schedule 1's IRA deduction and gives Form 8606 lines 13 and 17 (`irs-pub-590b-2025::sec::figuring-the-nontaxable-and-taxable::b02`); it changes how Schedule 1 reads modified AGI, another form's structure.
 - **The spouse's IRA Deduction Worksheet.** Before: Schedule 1 figures the worksheet for the taxpayer only, so a spouse's line 1 needs the stated nondeductible contributions (`SPOUSE_WORKSHEET_GAP`). After: Schedule 1 figures it for each spouse.
-- **Inherited IRAs and divorce transfers.** Before: a separate Form 8606 for each decedent's IRA (`irs-8606-inst-2025::sec::specific-instructions::b01`) and a change of basis incident to divorce have no facts. After: a new fact kind and a copy of the form for each inherited IRA.
+- **Inherited IRAs and divorce transfers.** Before: a separate Form 8606 for each decedent's IRA (`irs-8606-inst-2025::sec::specific-instructions::b01`) and a change of basis incident to divorce have no facts. An inherited IRA's distribution (code 4) is kept off the person's own line 7 and is taxable as box 2a shows, which is right when the decedent had no basis; with the decedent's basis no fact says so. After: a new fact kind and a copy of the form for each inherited IRA with basis.
 - **Form 5329 and code T.** Before: with a Roth IRA distribution of code T (age 59½ or older), Form 5329 Part I is a gap whenever Form 8606 line 23 or line 20 is above 0 (`federal/5329/partI.ts`, `ROTH_IRA_GAP`), although no early distribution tax applies. After: Form 5329 takes nothing on line 1 for code T; that is Form 5329's rule, not changed here.
 
 ## Confidence by field group

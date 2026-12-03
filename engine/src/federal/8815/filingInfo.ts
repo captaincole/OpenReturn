@@ -1,4 +1,6 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Line9Educator } from "./educatorExpenses.js";
+import type { AdoptionAddBack } from "./line9Gaps.js";
 import type { Line6Worksheet, PhaseOutLimits } from "./lines.js";
 
 /* One row of line 1: column (a) and the two lines of column (b). */
@@ -22,6 +24,15 @@ export interface SavingsBondExclusion {
   line9Gap?: string;
   /* A traditional IRA contribution with no gap: line 9 waits for Schedule 1 line 20. */
   readsIraDeduction?: boolean;
+  /* Line 9's educator expenses, before this exclusion; undefined when none is stated (educatorExpenses.ts). */
+  line9Educator?: Line9Educator;
+  /* Form 8839 Part III's excluded benefits, added back on line 9 (line9Gaps.ts). */
+  adoption?: AdoptionAddBack;
+  /*
+   * A bona fide resident of Puerto Rico: the income excluded (section 933), whole
+   * dollars, added on line 9; "waits" while the residence fact has no amount.
+   */
+  puertoRicoExcluded?: number | "waits";
 }
 
 export interface Form8815FilingInfo extends BaseFilingInfo {
