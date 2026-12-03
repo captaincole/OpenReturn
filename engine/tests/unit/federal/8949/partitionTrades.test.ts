@@ -161,3 +161,29 @@ describe("termOfDates with a fact that lacks a date", () => {
     expect(termOfDates("01/02/2020", undefined)).toBeUndefined();
   });
 });
+
+/*
+ * Law audit 8949-F7: with no box decision, a sale whose statement shows no
+ * basis is box B or E, "without an amount shown for cost or other basis"
+ * (irs-8949-inst-2025::sec::part-i::b03, part-ii::b03); box A or D is for a
+ * sale "with an amount shown for cost or other basis" (part-i::b02, part-ii::b02).
+ */
+describe("partitionTrades: the box with no decision and no basis on the statement", () => {
+  const boxOf = (trade: Partial<TradeFactValue>) =>
+    partitionTrades([sale(trade)], new Map()).boxed[0]?.box;
+
+  it("a long-term sale with a blank box 1e is box E; with a basis, box D", () => {
+    expect(boxOf({ costBasis: undefined })).toBe("partII.boxE");
+    expect(boxOf({})).toBe("partII.boxD");
+  });
+
+  it("a short-term sale with a blank box 1e is box B; with a basis, box A", () => {
+    expect(boxOf({ dateAcquired: "01/02/2025", costBasis: undefined })).toBe("partI.boxB");
+    expect(boxOf({ dateAcquired: "01/02/2025" })).toBe("partI.boxA");
+  });
+
+  it("the box decision still wins", () => {
+    const { boxed } = partitionTrades([sale({ costBasis: undefined })], boxDecision("partII.boxF"));
+    expect(boxed[0]?.box).toBe("partII.boxF");
+  });
+});
