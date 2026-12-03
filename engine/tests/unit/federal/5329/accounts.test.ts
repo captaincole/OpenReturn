@@ -327,14 +327,34 @@ describe("Form 5329 Parts IV, VII from the facts", () => {
     expect(result.missing).toContain(HSA_COVERAGE_KEYS.coverageType);
   });
 
-  it("the spouse's HSA excess is a gap: the engine's Form 8889 is the taxpayer's", () => {
+  it("the spouse's prior HSA excess with no 2025 room is the spouse's Part VII", () => {
     const result = resolve(
       [
-        accountsFact({ hsaPriorExcess: 200 }, "spouse"),
+        accountsFact({ hsaPriorExcess: 200, hsaYearEndValue: 900 }, "spouse"),
         accountsFact({ coverdellPriorExcess: 100 }),
       ],
       MFJ,
     );
-    expect(result.filers[1].accounts.partVII).toEqual({ kind: "gap", reason: SPOUSE_HSA_GAP });
+    expect(result.filers[1].accounts.partVII).toMatchObject({ kind: "lines" });
+  });
+
+  it("the spouse's 2025 room that absorbs the prior excess is a gap: line 13 takes it on the taxpayer's form only", () => {
+    const spouseHsa = (key: string, value: unknown): Fact => ({
+      key: key.replace("hsa.", "hsa.spouse."),
+      category: "hsa",
+      value,
+    });
+    const result = resolve(
+      [
+        dob("05/05/1990", SPOUSE_KEYS.dob),
+        spouseHsa(HSA_COVERAGE_KEYS.coverageType, "self-only"),
+        spouseHsa(HSA_COVERAGE_KEYS.coverageMonths, 12),
+        spouseHsa(HSA_COVERAGE_KEYS.ownContributions, 0),
+        accountsFact({ hsaPriorExcess: 200, hsaYearEndValue: 900 }, "spouse"),
+      ],
+      MFJ,
+    );
+    const spouse = result.filers.find((filer) => filer.owner === "spouse");
+    expect(spouse?.accounts.partVII).toEqual({ kind: "gap", reason: SPOUSE_HSA_GAP });
   });
 });
