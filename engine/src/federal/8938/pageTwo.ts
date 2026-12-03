@@ -9,11 +9,16 @@
 import type { BindingFn } from "../../defineForm.js";
 import type { ForeignPartyType } from "../../facts/index.js";
 import { unsupported } from "../../types.js";
+import { isGap } from "../1116/copies.js";
+import { foreignTaxCredit } from "../1116/credit.js";
+import type { Accessor } from "../1116/returnAmounts.js";
 import type { AssetConversion } from "./assetCurrency.js";
 import type { Form8938FilingInfo } from "./filingInfo.js";
 import { cityLine, giinSegments, type ValueRange } from "./lines.js";
 import type { PartVIRow, PartVRow } from "./rows.js";
 import type { Form8938 } from "./types.js";
+
+type RowCommonView = Pick<PartVRow, "noTaxItem" | "onlyCredits"> | undefined;
 
 type Fn = BindingFn<Form8938, Form8938FilingInfo, keyof Form8938>;
 type Value = string | number | boolean | undefined | ReturnType<typeof unsupported>;
@@ -35,6 +40,25 @@ const partVI =
   };
 
 const checked = (yes: boolean) => (yes ? true : undefined);
+
+/*
+ * Lines 22d and 31d, "You did not report any tax item in Part III for this
+ * asset" (line-22::b01, line-31::b01). An asset whose only item is the foreign
+ * tax paid has its item in Part III only when Schedule 3 line 1 claims the
+ * credit (partIIIBindings.ts, line 13g or 14g).
+ */
+function noTaxItemLine(rowOf: (form: Accessor, info: Form8938FilingInfo) => RowCommonView): Fn {
+  return (form, info) => {
+    const row = rowOf(form, info);
+    if (row === undefined) return undefined;
+    if (row.noTaxItem) return true;
+    if (!row.onlyCredits) return undefined;
+    const credit = foreignTaxCredit(form, info);
+    if (isGap(credit))
+      return unsupported(`Schedule 3 line 1 (the foreign tax credit): ${credit.reason}`);
+    return typeof credit === "number" && credit > 0 ? undefined : true;
+  };
+}
 
 /*
  * Lines 24–25 and 33–34 (line-25::b01, line-34::b01): Yes with the currency
@@ -90,7 +114,9 @@ export function partVBindings(): Record<string, Fn> {
     "1.line.22a_account_opened_during_year": partV((row) => checked(row.opened)),
     "1.line.22b_account_closed_during_year": partV((row) => checked(row.closed)),
     "1.line.22c_account_jointly_owned_spouse": partV((row) => checked(row.jointWithSpouse)),
-    "1.line.22d_account_no_tax_item": partV((row) => checked(row.noTaxItem)),
+    "1.line.22d_account_no_tax_item": noTaxItemLine(
+      (_, info) => info.form8938?.partV[copyOf(info)],
+    ),
     "1.line.23_account_maximum_value": partV((row) => row.maximumValue),
     ...conversionLines("account", (pick) => partV(pick)),
     "1.line.26a_financial_institution_name": partV((row) => row.institution?.name),
@@ -175,7 +201,7 @@ export function partVIBindings(): Record<string, Fn> {
     "1.line.31a_date_asset_acquired": partVI((row) => row.acquired),
     "1.line.31b_date_asset_disposed": partVI((row) => row.disposed),
     "1.line.31c_asset_jointly_owned_spouse": partVI((row) => checked(row.jointWithSpouse)),
-    "1.line.31d_asset_no_tax_item": partVI((row) => checked(row.noTaxItem)),
+    "1.line.31d_asset_no_tax_item": noTaxItemLine((_, info) => info.form8938?.partVI[copyOf(info)]),
     ...ranges,
     "1.line.32e_asset_maximum_value_over_200000": partVI((row) =>
       row.range === "e" ? row.maximumValue : undefined,

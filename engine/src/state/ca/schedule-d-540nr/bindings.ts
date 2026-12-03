@@ -29,20 +29,18 @@ const total =
     return figures.gap === undefined ? read(figures) : unsupported(figures.gap);
   };
 
-/* A line that copies one input (lines 3 and 6), blank while the form does not file. */
+/* A line that copies one input (lines 2, 3 and 6), blank while the form does not file. */
 const copy =
   (read: (figures: ScheduleD540NRFigures) => number | undefined) => (_: Form, info: Info) =>
     info.scheduleD540NRFigures === undefined ? undefined : read(info.scheduleD540NRFigures);
 
 /*
  * Line 2 (ca-540nr-sched-d-inst-2025::sec::line-2-…::b01): the net of the
- * California Schedules K-1. Blank with no K-1 capital item on the return; a gap
- * with one, since the engine has no California K-1 amount (sources.ts).
+ * California Schedules K-1, a loss in column (d) and a gain in column (e).
+ * Blank with no K-1 capital item on the return (resolveInfo.ts).
  */
-const line2 = (_: Form, info: Info) => {
-  const gap = info.scheduleD540NRFigures?.line2Gap;
-  return gap === undefined ? undefined : unsupported(gap);
-};
+const line2Loss = copy((figures) => figures.line2Loss);
+const line2Gain = copy((figures) => figures.line2Gain);
 
 /* Line 10: federal Form 1040 line 7a (0 with no capital gain or loss on it). */
 const line10 = (form: Form, info: Info) =>
@@ -63,8 +61,8 @@ const BINDINGS: Bindings = {
   "0.header.name": (_, info) => (info.scheduleD540NRFigures ? namesOnReturn(info) : undefined),
   "0.header.ssn": (_, info) => (info.scheduleD540NRFigures ? info.taxpayerSSN : undefined),
   ...(line1Cells<Info>(ROW_PAGES, (info) => info.scheduleD540NRFigures?.line1) as Bindings),
-  "0.line.2.loss": line2,
-  "0.line.2.gain": line2,
+  "0.line.2.loss": line2Loss,
+  "0.line.2.gain": line2Gain,
   // Line 3 (::line-3-capital-gain-distributions::b01): 1099-DIV box 2a; no Form 2439 amount.
   "0.line.3": copy((figures) => figures.line3),
   "0.line.4": total((figures) => figures.line4),
