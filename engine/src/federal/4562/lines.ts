@@ -52,10 +52,12 @@ export interface Form4562Figures {
  * property placed in service in 2025, a section 179 deduction or carryover,
  * listed property (of any year), or amortization that begins in 2025.
  */
-export function mustFile4562(depreciation: ActivityDepreciation | undefined): boolean {
+export function mustFile4562(depreciation: ScopedDepreciation | undefined): boolean {
   if (!depreciation) return false;
   return (
     (depreciation.assets?.length ?? 0) > 0 ||
+    // "A deduction for any vehicle reported on a form other than Schedule C" (a farm's, resolveInfo.ts).
+    depreciation.vehiclesOnOtherForm !== undefined ||
     (depreciation.section179Carryover ?? 0) > 0 ||
     line42Costs(depreciation).length > 0 ||
     // irs-4562-inst-2025::sec::line-43::b01: research or experimental amortization of earlier years "must be reported on line 43".
@@ -124,6 +126,7 @@ function activityGap(depreciation: ScopedDepreciation, partV: PartVFigures): str
   if (depreciation.acquisitionGap) return depreciation.acquisitionGap;
   if (depreciation.methodChangeGap) return depreciation.methodChangeGap;
   if (depreciation.creditBasis?.gap) return depreciation.creditBasis.gap;
+  if (depreciation.statedDepreciationGap) return depreciation.statedDepreciationGap;
   const assets = depreciation.assets ?? [];
   const assetReason = assets.map(assetGap).find((reason) => reason !== undefined);
   if (assetReason) return assetReason;
@@ -172,7 +175,9 @@ export function form4562Figures(stated: ScopedDepreciation): Form4562Figures {
   const section179 = section179Figures(depreciation);
   const { line12, waits: line12Waits } = section179Line12(depreciation);
   const assetsWait = assets.some((figures) => figures.depreciation === undefined);
-  const listedWait = partV.rows26.length + partV.rows27.length > 0 && partV.line28 === undefined;
+  // A vehicle deducted on another form has no column (h) (partV.ts): only depreciated rows make line 28.
+  const depreciatedRows = [...partV.rows26, ...partV.rows27].filter((row) => !row.columnsAToCOnly);
+  const listedWait = depreciatedRows.length > 0 && partV.line28 === undefined;
   // A credit property that waits for its link or its credit (creditBasis.ts); a class with two methods.
   const answersWait =
     (depreciation.creditBasis?.waiting.length ?? 0) > 0 || methodsConflict(depreciation);

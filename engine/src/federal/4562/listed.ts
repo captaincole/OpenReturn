@@ -58,6 +58,8 @@ export interface ListedFigures {
   waits: boolean;
   /* Why the engine does not figure this row. */
   gap?: string;
+  /* A vehicle deducted on another form, not depreciated here: only columns (a) to (c) print (partV.ts). */
+  columnsAToCOnly?: boolean;
 }
 
 const qualifiedUse = (asset: DepreciableAsset) =>

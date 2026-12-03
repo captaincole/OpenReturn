@@ -280,6 +280,14 @@ export interface ScopedAsset extends DepreciableAsset {
  */
 export type DepreciationAssetLink = { activityKey: string; asset: string } | "none";
 
+/* A vehicle Form 4562 does not depreciate: columns (a) to (c) of Section A and its Section B. */
+export interface VehicleOnOtherForm {
+  description?: string;
+  /* YYYY-MM-DD. */
+  placedInService?: string;
+  use?: VehicleUse;
+}
+
 /*
  * The return's elections that cover a class of property, or the year
  * (federal/4562/classElections.ts): every activity and Form 2106 vehicle.
@@ -307,6 +315,15 @@ export interface ScopedDepreciation extends ActivityDepreciation {
    * or the credit), and why a credit cannot be placed.
    */
   creditBasis?: { waiting: string[]; gap?: string };
+  /*
+   * A deduction for vehicles reported on a form other than Schedule C (a
+   * farm's Schedule F line 10): Form 4562 files for them, with lines 24a and
+   * 24b, columns (a) to (c) of Section A and Section B
+   * (irs-4562-inst-2025::sec::who-must-file::b01; federal/4562/partV.ts). Present, even empty, when such a deduction exists.
+   */
+  vehiclesOnOtherForm?: VehicleOnOtherForm[];
+  /* Why the activity's stated depreciation cannot be placed on Form 4562's lines (a farm's line 14 with 2025 property). */
+  statedDepreciationGap?: string;
   /* Another activity on the return also places personal property in service in 2025: the mid-quarter test spans them. */
   personalPropertyInOtherActivities?: boolean;
   /*
