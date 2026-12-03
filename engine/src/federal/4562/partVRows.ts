@@ -73,8 +73,11 @@ const LISTED_CELLS: Record<string, (row: ListedFigures) => unknown> = {
   depreciation: (row) => (row.gap ? unsupported(row.gap) : row.depreciation),
 };
 
+/* The columns a vehicle deducted on another form fills (partV.ts). */
+const COLUMNS_A_TO_C = ["type", "date_placed_in_service", "business_use_percent"];
+
 function listedRows(line: "26" | "27"): Bindings {
-  const cells =
+  const all: Record<string, (row: ListedFigures) => unknown> =
     line === "26"
       ? {
           ...LISTED_CELLS,
@@ -82,6 +85,13 @@ function listedRows(line: "26" | "27"): Bindings {
             row.section179 > 0 ? row.section179 : undefined,
         }
       : LISTED_CELLS;
+  const cells = Object.fromEntries(
+    Object.entries(all).map(([column, read]) => [
+      column,
+      (row: ListedFigures) =>
+        row.columnsAToCOnly && !COLUMNS_A_TO_C.includes(column) ? undefined : read(row),
+    ]),
+  );
   const out: Record<string, AnyBinding> = {};
   for (let index = 0; index < LISTED_ROWS; index++) {
     for (const [column, read] of Object.entries(cells)) {

@@ -16,6 +16,7 @@ import {
   type EnergyEfficientHomeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { businessBasis } from "../../../../src/federal/4562/assets.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import {
@@ -312,15 +313,48 @@ describe("the basis reduction and its gaps", () => {
       costIn: { kind: "business_asset", businessKey, asset: "Manufactured home 7" },
     });
     const facts = factsWith(leased, [row("self_employment", businessKey, business)]);
-    const cost = businessesOnReturn(facts, false).businesses[0]?.value.depreciation?.assets?.[0]
-      ?.cost;
-    expect(cost).toBe(85000);
+    // The credit comes off the business-use basis (Form 4562 assets.ts businessBasis), the cost stays as stated.
+    const asset = businessesOnReturn(facts, false).businesses[0]?.value.depreciation?.assets?.[0];
+    expect(asset && businessBasis(asset)).toBe(85000);
     expect(rentalsOnReturn(facts, false).properties[0]?.value.depreciation?.assets?.[0]?.cost).toBe(
       360000,
     );
     const out = evaluate(facts);
     expect([out.line(L1B), out.line(L2B)]).toEqual([undefined, 5000]);
     expect(out.value("form-3800", P3800)).toBe(30000);
+  });
+
+  it("4562-F20: the credit comes off the business-use basis, after the business-use percentage", () => {
+    const businessKey = makeBusinessFactKey("leasing");
+    const business: BusinessFactValue = {
+      owner: "taxpayer",
+      activity: "Leasing manufactured homes",
+      grossReceipts: 20000,
+      sellsGoods: false,
+      materiallyParticipated: true,
+      depreciation: {
+        assets: [
+          {
+            description: "Manufactured home 7",
+            placedInService: "2025-04-01",
+            cost: 90000,
+            businessUsePercent: 80,
+            recoveryClass: "residential_rental",
+            method: "SL",
+            convention: "MM",
+          },
+        ],
+      },
+    };
+    const leased = homeWith(COMAL_HOME, {
+      program: "manufactured_new_homes",
+      certification: "zero_energy_ready",
+      costIn: { kind: "business_asset", businessKey, asset: "Manufactured home 7" },
+    });
+    const facts = factsWith(leased, [row("self_employment", businessKey, business)]);
+    const asset = businessesOnReturn(facts, false).businesses[0]?.value.depreciation?.assets?.[0];
+    // $90,000 × 80% − $5,000 = $67,000, not ($90,000 − $5,000) × 80% = $68,000.
+    expect(asset && businessBasis(asset)).toBe(67000);
   });
 
   it("the decision false with claimed homes is a gap on line 1p: the basis is still lowered from the facts", () => {
