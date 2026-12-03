@@ -8,11 +8,12 @@
 import type { FormAccessor } from "../../defineForm.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
+import { form4797Files } from "../4797/receivers.js";
 import type { ScheduleEFilingInfo } from "../schedule-e/filingInfo.js";
 import { filersOf, withLaterCopies } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo, SelfEmployedPerson } from "../schedule-se/filingInfo.js";
 import { earnedIncomeCredit, type EicOutcome } from "./credit.js";
-import { worksheet1 } from "./worksheet1.js";
+import { worksheet1, type Worksheet1Info } from "./worksheet1.js";
 
 type Lines = FormAccessor<object>;
 
@@ -32,6 +33,7 @@ export type EicOutcomeInfo = Pick<
   | "spouseSSN"
   | "taxpayerDateOfBirth"
   | "spouseDateOfBirth"
+  | "datesOfDeath"
   | "earnedIncomeCredit"
   | "w2NontaxableCombatPay"
   | "scheduleCNetProfit"
@@ -48,7 +50,9 @@ export type EicOutcomeInfo = Pick<
     | "farmNetProfitWaits"
     | "scheduleCNetProfitWaits"
     | "scheduleSEPeople"
-  >;
+  > &
+  // Pub. 596 Worksheet 1 reads Forms 4797 and 4835 (worksheet1OtherForms.ts).
+  Worksheet1Info;
 
 /* Schedule SE line 5a of every copy: each spouse's church employee income on a joint return. */
 const churchWages = (form: Lines, info: EicOutcomeInfo): number =>
@@ -191,17 +195,18 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
   const lowestStep5 =
     line1z === undefined ? undefined : line1z - churchWages(form, info) - medicaidWaiver(form);
   // Step 2: "If line 7a is a loss, enter -0-."
-  const investmentIncome = sum(
+  const lines2And3 = sum(
     form["form-1040.line.2a"],
     form["form-1040.line.2b"],
     form["form-1040.line.3b"],
-    atLeast(0, form["form-1040.line.7a"]),
   );
+  const investmentIncome = lines2And3 + atLeast(0, form["form-1040.line.7a"]);
   return earnedIncomeCredit(
     {
       filingStatus: info.filingStatus,
       agi: numberOrBlank(form["form-1040.line.11b"]),
-      investmentIncome,
+      // Worksheet 1 line 6 can take a Form 4797 gain off line 7a.
+      investmentIncome: form4797Files(info) ? lines2And3 : investmentIncome,
       worksheet1: worksheet1(form, info, investmentIncome),
       earnedIncome: earned(step5EarnedIncome(form, info)),
       earnedIncomeAtLeast: earned(lowestStep5),
@@ -211,6 +216,8 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
       spouseSsn: info.spouseSSN,
       taxpayerDob: info.taxpayerDateOfBirth,
       spouseDob: info.spouseDateOfBirth,
+      taxpayerDeath: info.datesOfDeath?.taxpayer,
+      spouseDeath: info.datesOfDeath?.spouse,
     },
     answers,
   );
