@@ -61,17 +61,30 @@ export function makeRothIraFactKey(owner: IraOwner): string {
 const isAmount = (value: unknown): boolean =>
   value === undefined || (typeof value === "number" && Number.isFinite(value) && value >= 0);
 
+/*
+ * The answers as Part III reads them: the fact, with the person's answer to
+ * "a Roth IRA contribution for 2020 or earlier", a fact of its own (below).
+ * Line 20 needs it: "and you made a contribution ... to a Roth IRA for any
+ * year from 1998 through 2020" (irs-8606-inst-2025::sec::line-20::b01); Roth
+ * IRAs began in 1998, so the two questions are one.
+ */
+export interface RothIraAnswers extends RothIraFactValue {
+  contributionFor2020OrEarlier?: boolean;
+}
+
 /* The fact, or undefined when it is missing or a field is not an amount (Cade asks again). */
 export function readRothIraFact(
   factByKey: ReadonlyMap<string, unknown>,
   owner: IraOwner,
-): RothIraFactValue | undefined {
+): RothIraAnswers | undefined {
   const value = factByKey.get(makeRothIraFactKey(owner));
   if (typeof value !== "object" || value === null) return undefined;
   const fields = value as Record<string, unknown>;
-  return AMOUNT_FIELDS.every((field) => isAmount(fields[field]))
-    ? (value as RothIraFactValue)
-    : undefined;
+  if (!AMOUNT_FIELDS.every((field) => isAmount(fields[field]))) return undefined;
+  return {
+    ...(value as RothIraFactValue),
+    contributionFor2020OrEarlier: readRothContributionFor2020OrEarlier(factByKey, owner),
+  };
 }
 
 /*

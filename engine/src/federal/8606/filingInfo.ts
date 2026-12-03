@@ -1,7 +1,7 @@
 import type {
   IraOwner,
   RetirementDistributionFactValue,
-  RothIraFactValue,
+  RothIraAnswers,
   TraditionalIraFactValue,
 } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
@@ -33,7 +33,7 @@ export interface IraHolder {
   rothDistribution: boolean;
   /* Part III: the person's code J and T 1099-Rs and their Roth IRA answers. */
   rothRows: RetirementDistributionFactValue[];
-  roth?: RothIraFactValue;
+  roth?: RothIraAnswers;
   /*
    * Form 8915-F Part I column (b) of this person: the traditional IRA amount
    * (line 15b) and the code J and T Roth IRA amount (line 25b). Undefined with

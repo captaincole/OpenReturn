@@ -7,13 +7,15 @@
 import { describe, expect, it } from "vitest";
 import {
   makeRetirementDistributionFactKey,
+  makeRothContributionFor2020OrEarlierKey,
+  makeRothIraFactKey,
   makeTraditionalIraFactKey,
   type TraditionalIraFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import type { IraHolder } from "../../../../src/federal/8606/filingInfo.js";
 import { partIFigures, partIIFigures, statedLine1 } from "../../../../src/federal/8606/lines.js";
-import { partIIIFigures } from "../../../../src/federal/8606/partIII.js";
+import { line16Of, partIIIFigures } from "../../../../src/federal/8606/partIII.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { aeronScenario as base } from "../../../scenarios/synthetic/aeron/index.js";
 
@@ -240,5 +242,52 @@ describe("8606-F2: an inherited IRA does not share the person's own basis", () =
     const run = evaluate([...base.facts, inherited]);
     expect(run.value("form-8606", "0.line.7_traditional_ira_distributions")).toBe(17000);
     expect(run.value("form-1040", "line.4b")).toBe(30499 + 20000);
+  });
+});
+
+describe("8606-F5: line 20 needs a Roth IRA contribution for 1998 through 2020 (line-20::b01)", () => {
+  const rothKey = makeRetirementDistributionFactKey("black-mountain", "roth");
+  const by2020 = makeRothContributionFor2020OrEarlierKey("spouse");
+  /* Ilvane takes $30,000 (code J) and states $10,000 of first-time homebuyer expenses. */
+  const homebuyer = (answer: boolean | undefined) =>
+    factsWith({
+      [rothKey]: {
+        ...(base.facts.find((fact) => fact.key === rothKey)!.value as object),
+        box1: 30000,
+        box7: "J",
+      },
+      [makeRothIraFactKey("spouse")]: {
+        ...(base.facts.find((fact) => fact.key === makeRothIraFactKey("spouse"))!.value as object),
+        firstTimeHomebuyerExpenses: 10000,
+      },
+      [by2020]: answer,
+    });
+
+  /* Ilvane's copy is the second; only the first copy is evaluated, so read her figures. */
+  const ilvaneFigures = (run: ReturnType<typeof evaluate>) => {
+    const ilvane = run.filers[1]!;
+    return partIIIFigures(ilvane.rothRows, ilvane.roth!, undefined, line16Of(ilvane.ira));
+  };
+
+  it("no contribution for 2020 or earlier: line 20 is 0, line 25c 12,450", () => {
+    const run = evaluate(homebuyer(false));
+    // 30,000 − 4,500 = 25,500; 25,500 − (6,000 + 7,050) = 12,450.
+    const figures = ilvaneFigures(run);
+    expect([figures.line20, figures.line21, figures.line25c]).toEqual([0, 30000, 12450]);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 12450);
+  });
+
+  it("with one: line 20 is 10,000 and line 25c 2,450", () => {
+    const run = evaluate(homebuyer(true));
+    const figures = ilvaneFigures(run);
+    expect([figures.line20, figures.line25c]).toEqual([10000, 2450]);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 2450);
+  });
+
+  it("without the answer: the form asks for it and line 4b waits", () => {
+    const run = evaluate(homebuyer(undefined));
+    expect(run.missing).toContain(by2020);
+    expect(run.value("form-1040", "line.4b")).toBeUndefined();
+    expect(ilvaneFigures(run).line25c).toBeUndefined();
   });
 });

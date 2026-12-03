@@ -2,6 +2,7 @@ import {
   hasDistributionCode,
   hsaKeysFor,
   isRetirementDistributionFactKey,
+  makeRothContributionFor2020OrEarlierKey,
   makeRothIraFactKey,
   makeTraditionalIraFactKey,
   readRothIraFact,
@@ -216,6 +217,9 @@ function needsMoreAnswers(holder: IraHolder): boolean {
   return needsYearEndValue || needsLine4 || needsRepayable;
 }
 
+const homebuyerExpensesStated = (holder: IraHolder) =>
+  (holder.roth?.firstTimeHomebuyerExpenses ?? 0) > 0;
+
 /* Part III needs line 22's basis once line 21 is above 0, and line 24's once line 23 is. */
 function rothAnswersComplete(holder: IraHolder): boolean {
   if (!holder.roth) return false;
@@ -261,6 +265,13 @@ export function resolve8606Info(inputs: ResolverInputs): Form8606FilingInfo {
             .map((holder) => [
               makeRothIraFactKey(holder.owner),
               holder.roth && rothAnswersComplete(holder) ? holder.roth : undefined,
+            ]),
+          // Line 20 with homebuyer expenses needs the answer on a Roth IRA contribution for 1998 through 2020.
+          ...filers
+            .filter((holder) => holder.rothDistribution && homebuyerExpensesStated(holder))
+            .map((holder) => [
+              makeRothContributionFor2020OrEarlierKey(holder.owner),
+              holder.roth?.contributionFor2020OrEarlier,
             ]),
           // The fact is there but a line it gives is not: ask for the same fact again.
           ...filers
