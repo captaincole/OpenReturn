@@ -110,7 +110,7 @@ export interface NolCarrybackYearValue {
   filedJointly?: boolean;
   /* The year's return itemized deductions (Schedule A). */
   itemized: boolean;
-  /* Line 11: AGI before the 2025 carryback. Asked when the year itemized and line 3, 4 or 5 holds an amount. */
+  /* Line 11: AGI before the 2025 carryback, below 0 when it was. Asked when the year itemized and line 3, 4 or 5 holds an amount. */
   agi?: number;
   /* Line 15: medical and dental expenses before the AGI limit (Schedule A line 1). */
   medicalBeforeLimit?: number;
@@ -154,7 +154,6 @@ const CARRYBACK_AMOUNTS = [
   "netCapitalLossDeduction",
   "section1202Exclusion",
   "qbiDeduction",
-  "agi",
   "medicalBeforeLimit",
   "medicalAfterLimit",
   "nolDeducted",
@@ -169,6 +168,8 @@ function isCarrybackYear(value: unknown): value is NolCarrybackYearValue {
   if (typeof year !== "object" || year === null) return false;
   if (!isNumber(year.taxableIncome) || typeof year.itemized !== "boolean") return false;
   if (year.agiAdjustment !== undefined && !isNumber(year.agiAdjustment)) return false;
+  // AGI can be below 0 (section 62(a): gross income minus the deductions).
+  if (year.agi !== undefined && !isNumber(year.agi)) return false;
   if (year.otherGifts !== undefined && typeof year.otherGifts !== "boolean") return false;
   if (year.filedJointly !== undefined && typeof year.filedJointly !== "boolean") return false;
   return CARRYBACK_AMOUNTS.every((field) => isOptionalAmount(year[field]));

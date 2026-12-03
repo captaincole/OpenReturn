@@ -86,7 +86,11 @@ export function refiguredGifts(year: NolCarrybackYearValue, line24: number): Amo
 }
 
 /*
- * Lines 11 to 33 (the form). Line 13 = line 11 + line 12, modified AGI. Lines
+ * Lines 11 to 33 (the form). Line 13 = line 11 + line 12, modified AGI, which
+ * can be below 0 (line 11 is AGI, section 62(a)); the floors of lines 16 and
+ * 30 are then 0, as the deduction is of the expenses "to the extent that such
+ * expenses exceed 7.5 percent of adjusted gross income" (usc-26-2025::sec::s213::a)
+ * and never more than them. Lines
  * 19 to 21 stay blank: they take mortgage insurance premiums "for tax years
  * before 2022" (the form; ::line-20-refigured-mortgage-insurance::b01), and
  * the carryback years are 2023 and 2024. Line 33 combines lines 18, 21, 27
@@ -101,7 +105,7 @@ export function itemizedAdjustment(
   const line13 = line11 + line12;
   const line14 = whole(year.medicalAfterLimit);
   const line15 = whole(year.medicalBeforeLimit);
-  const line16 = roundDollars(MEDICAL_FLOOR_RATE * line13);
+  const line16 = atLeast(0, roundDollars(MEDICAL_FLOOR_RATE * line13));
   const line17 = atLeast(0, line15 - line16);
   const line18 = line14 - line17;
   const line22 = line13;
@@ -112,7 +116,7 @@ export function itemizedAdjustment(
   const line27 = both(line25, line26, (claimed, refigured) => claimed - refigured);
   const line28 = whole(year.casualtyDeduction);
   const line29 = whole(year.casualtyBeforeLimit);
-  const line30 = roundDollars(CASUALTY_FLOOR_RATE * line22);
+  const line30 = atLeast(0, roundDollars(CASUALTY_FLOOR_RATE * line22));
   const line31 = atLeast(0, line29 - line30);
   const line32 = line28 - line31;
   const line33 = both(line27, line18 + line32, added);
