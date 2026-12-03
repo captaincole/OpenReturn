@@ -27,9 +27,12 @@ sorting of business and nonbusiness amounts.
    if the loss from your trade or business is equal to or greater than
    ($3,000)" (::line-11::b01). Federal Form 461 puts every capital loss on
    line 11. Default: the business part is the stated
-   `business_loss_limit.business_capital_gain`, the federal amount; it has
-   the sign of line 3 and is never larger (`lines.ts`, `capitalSplit`). The
-   note is read for any loss on line 3, limited or not. For a gain (or 0),
+   `business_loss_limit.business_capital_gain`, the federal amount; a
+   business loss is never a larger loss than line 3 (`lines.ts`,
+   `capitalSplit`). The note is read for any loss on line 3, limited or not.
+   A business gain inside a line 3 loss stays business, and line 11 takes
+   line 3 less the gain (decision 3461-1, `DECISIONS.md`; changed 2026-12-02
+   for law audit finding 3461-F2). For a gain (or 0),
    the business part is the whole stated business net, gain or loss: the
    federal cap at capital gain net income (irs-461-inst-2025::sec::line-3::b01)
    is a CARES Act rule, and "California does not conform to those
