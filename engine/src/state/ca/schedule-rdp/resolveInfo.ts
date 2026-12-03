@@ -157,8 +157,7 @@ function partnerAsksOf(
   partner: RdpPartnerReturnValue | undefined,
 ): PartnerAsks {
   const benefits =
-    inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key)) ||
-    sum(partner?.lines["6a"]) > 0;
+    inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key)) || sum(partner?.lines["6a"]) > 0;
   const interest =
     sum(
       ...studentLoanInterestForms(inputs.facts).map((form) => form.box1),
@@ -193,12 +192,15 @@ function jointAnswers(
   partnerCalifornia: RdpPartnerCaliforniaValue | undefined,
 ): Record<string, unknown> {
   // An incomplete partner fact is asked again, as a missing one is.
-  const partnerAnswer = partner && !partnerAnswersMissing(partner, partnerAsks) ? partner : undefined;
+  const partnerAnswer =
+    partner && !partnerAnswersMissing(partner, partnerAsks) ? partner : undefined;
   const dependent = inputs.factByKey.get(STUDENT_LOAN_KEYS.claimedAsDependent);
   return {
     [RDP_PARTNER_RETURN_KEY]: partnerAnswer,
     [RDP_PARTNER_CALIFORNIA_KEY]: partnerCalifornia,
-    ...(partnerAsks.claimedAsDependent ? { [STUDENT_LOAN_KEYS.claimedAsDependent]: dependent } : {}),
+    ...(partnerAsks.claimedAsDependent
+      ? { [STUDENT_LOAN_KEYS.claimedAsDependent]: dependent }
+      : {}),
   };
 }
 

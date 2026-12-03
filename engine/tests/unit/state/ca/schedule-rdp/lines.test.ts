@@ -325,10 +325,7 @@ describe("waits and gaps", () => {
  */
 describe("line 6b adds back the exclusions of either return", () => {
   const none = { savingsBondInterest: 0, adoptionBenefits: 0, americanSamoa: 0 };
-  const couple = (
-    ownExclusions: WorksheetInput["ownExclusions"],
-    partnerExclusions = none,
-  ) =>
+  const couple = (ownExclusions: WorksheetInput["ownExclusions"], partnerExclusions = none) =>
     rdpWorksheet(
       input(
         { "1a": 22000 },

@@ -226,7 +226,8 @@ export function statedAdjustment(input: WorksheetInput, row: RdpRow): number | u
  * so the couple states it (required.ts).
  */
 function principalResidenceExcess(input: WorksheetInput): number | undefined {
-  const excess = roundDollars(sum(input.ownPrincipalResidenceExcluded)) - PRINCIPAL_RESIDENCE_LIMIT_SEPARATE;
+  const excess =
+    roundDollars(sum(input.ownPrincipalResidenceExcluded)) - PRINCIPAL_RESIDENCE_LIMIT_SEPARATE;
   return excess > 0 ? excess : undefined;
 }
 

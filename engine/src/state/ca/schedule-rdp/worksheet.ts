@@ -11,8 +11,8 @@ import { sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import {
   capitalGainOrLoss,
-  COMMUNITY_INCOME_NOT_SPLIT,
   columnTotals,
+  COMMUNITY_INCOME_NOT_SPLIT,
   ownColumnGap,
   partnerColumnGap,
   socialSecurityLine,

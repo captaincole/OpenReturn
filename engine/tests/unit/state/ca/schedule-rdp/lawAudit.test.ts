@@ -8,20 +8,20 @@ import {
   CA_FILING_STATUS_KEY,
   COMMUNITY_PROPERTY_KEYS,
   FEDERAL_RETURN_KEYS,
-  makeCommunityPropertyItemFactKey,
   isDividendFactKey,
   isStudentLoanInterestFactKey,
-  STUDENT_LOAN_KEYS,
   makeBusinessFactKey,
   makeCanceledDebtFactKey,
+  makeCommunityPropertyItemFactKey,
   makeEmployeeBusinessExpensesFactKey,
-  makeSelfEmployedHealthPlanFactKey,
-  makeTimberStandFactKey,
   makeLiquidationDistributionFactKey,
+  makeSelfEmployedHealthPlanFactKey,
   makeSocialSecurityFactKey,
+  makeTimberStandFactKey,
   RDP_COMMUNITY_INCOME_SPLIT_KEY,
   RDP_PARTNER_RETURN_KEY,
   rdpAdjustmentKey,
+  STUDENT_LOAN_KEYS,
   type RdpPartnerReturnValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
@@ -265,7 +265,10 @@ describe("schedule-rdp-F18: line 12 with a performing artist's expenses", () => 
     expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
   });
   it("asks nothing on a separate return when the partners lived apart all year", () => {
-    const apart = { ...artist, value: { ...(artist.value as object), livedApartFromSpouseAllYear: true } };
+    const apart = {
+      ...artist,
+      value: { ...(artist.value as object), livedApartFromSpouseAllYear: true },
+    };
     expect(evaluate([...separateSplit, apart]).pending).not.toContain(rdpAdjustmentKey("c12"));
   });
 });
@@ -311,7 +314,10 @@ describe("schedule-rdp-F21: no couple's student loan deduction for a dependent",
   });
   // irs-1040-inst-2025::sec::line-21::b01: "You, or your spouse if filing jointly, aren't claimed as a dependent".
   it("a dependent filer leaves the couple's line 21 at 0", () => {
-    const run = evaluate([...partnerPays, fact(STUDENT_LOAN_KEYS.claimedAsDependent, true, "education")]);
+    const run = evaluate([
+      ...partnerPays,
+      fact(STUDENT_LOAN_KEYS.claimedAsDependent, true, "education"),
+    ]);
     expect(run.value("schedule-rdp", LINE_21_D)).toBe(0);
   });
   it("asks whether the partner is someone's dependent, and a dependent partner leaves it at 0", () => {

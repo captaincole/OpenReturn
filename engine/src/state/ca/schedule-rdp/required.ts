@@ -18,9 +18,9 @@ import {
   type TimberStandFactValue,
 } from "../../../facts/index.js";
 import { resolve982Info } from "../../../federal/982/resolveInfo.js";
-import { reforestationOf } from "../../../federal/t-timber/reforestation.js";
-import { SECTION_194B_LIMIT_MARRIED_SEPARATE } from "../../../federal/t-timber/lines.js";
 import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
+import { SECTION_194B_LIMIT_MARRIED_SEPARATE } from "../../../federal/t-timber/lines.js";
+import { reforestationOf } from "../../../federal/t-timber/reforestation.js";
 import { sum } from "../../../money.js";
 import {
   californiaFilingStatusOf,
