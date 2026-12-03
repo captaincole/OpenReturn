@@ -24,21 +24,19 @@ import type { Schedule1 } from "./types.js";
 const FORM_8815_LINE_14 = "form-8815.0.line.14_excludable_bond_interest";
 
 /*
- * Forms that read line 11 and that Form 8815 line 9 reads: Form 1040 line 6b
- * (the Social Security Benefits Worksheet), and Forms 8582 and 8990 through
- * Schedules C and E. Each figures its income before this exclusion, but reads
- * the line itself, so line 11 cannot wait for line 14 there.
+ * Forms that read line 11 and that Form 8815 line 9 reads: Forms 8582 and
+ * 8990 through Schedules C and E. Each figures its income before this
+ * exclusion, but reads the line itself, so line 11 cannot wait for line 14
+ * there. Form 1040 line 6b reads the amount before the exclusion
+ * (educatorExpensesBeforeExclusion), so it makes no loop.
  */
 const FORMS_READ_BY_FORM_8815 = ["form-8582", "form-8990"] as const;
 
 export const EDUCATOR_EXPENSES_LOOP =
-  "Educator expenses with Form 8815 and Social Security benefits, Form 8582 or Form 8990: line 11 subtracts Form 8815 line 14 (irs-1040-inst-2025::sec::adjustments-to::b02), and that form reads line 11 before the exclusion, while Form 8815 line 9 reads it; the engine does not give that form the expenses before the exclusion yet.";
+  "Educator expenses with Form 8815 and Form 8582 or Form 8990: line 11 subtracts Form 8815 line 14 (irs-1040-inst-2025::sec::adjustments-to::b02), and that form reads line 11, while Form 8815 line 9 reads it; the engine does not give that form the expenses before the exclusion yet.";
 
 function line11ReadBeforeExclusion(info: Schedule1FilingInfo): boolean {
-  return (
-    info.socialSecurityOnReturn === true ||
-    FORMS_READ_BY_FORM_8815.some((formId) => info.mustFile?.[formId]?.value === true)
-  );
+  return FORMS_READ_BY_FORM_8815.some((formId) => info.mustFile?.[formId]?.value === true);
 }
 
 /* Line 11 waits for Form 8815 line 14 (line 26 waits with it). */

@@ -19,6 +19,7 @@ import {
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { educatorExpensesAfterExclusion } from "../../../../src/federal/schedule-1/adjustments.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { socialSecurityTaxable } from "../../../../src/worksheets/socialSecurityBenefits.js";
 import { odessaScenario as base } from "../../../scenarios/synthetic/odessa/index.js";
 
 const template = base.facts.find((fact) => isSavingsBondCashedFactKey(fact.key)) as TaxFactRow;
@@ -80,13 +81,23 @@ describe("schedule-1-F1 on a return with Form 8815", () => {
     expect(run.value("schedule-1", "1.line.11")).toBe(Math.min(300, 2000 - line14));
   });
 
-  it("with Social Security benefits, line 11 is a gap: Form 1040 line 6b reads it and Form 8815 reads line 6b", () => {
+  it("with Social Security benefits, line 6b takes line 11 before the exclusion (26 U.S.C. 86(b)(2)), and line 11 subtracts line 14", () => {
     const benefits = factRow("retirement", makeSocialSecurityFactKey("ssa"), {
       payerName: "SSA",
-      box5: 18000,
+      box5: 6000,
     });
     const run = evaluate([...base.facts, educator, benefits]);
-    expect(run.field("schedule-1", "1.line.11")).toMatchObject({ ok: false, unsupported: true });
+    const expected = socialSecurityTaxable({
+      benefits: 6000,
+      otherIncome: 154700 + 14042,
+      taxExemptInterest: 0,
+      adjustments: 45 + 300,
+      filingStatus: "married_filing_jointly",
+    }).taxable;
+    expect(run.value("form-1040", "line.6b")).toBe(expected);
+    const line14 = run.value("form-8815", LINE_14) as number;
+    expect(line14).toBeGreaterThan(0);
+    expect(run.value("schedule-1", "1.line.11")).toBe(Math.min(300, 2000 - line14));
   });
 
   it("with Social Security benefits and no Form 8815, line 11 is the stated amount, at most $300: no loop", () => {

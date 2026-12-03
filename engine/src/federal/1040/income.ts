@@ -13,6 +13,7 @@ import { line4bWithFundingDistribution } from "../8889/receivers.js";
 import { line4bWithForm8915F, line5bWithForm8915F } from "../8915-f/receivers.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { roundedWithReceived } from "../passThrough/receipts.js";
+import { educatorExpensesBeforeExclusion } from "../schedule-1/adjustments.js";
 import { PUB_590A_GAP } from "../schedule-1/pub590a.js";
 import {
   savingsBondExclusionWaits,
@@ -277,8 +278,9 @@ export function line6b(form: Form, info: Form1040FilingInfo) {
       americanSamoaExcluded,
     ),
     taxExemptInterest: sum(form["line.2a"]),
+    // Line 11 before Form 8815's exclusion: section 86(b)(2) figures this "without regard to" section 135.
     adjustments: sum(
-      form["schedule-1.1.line.11"],
+      educatorExpensesBeforeExclusion(info),
       form["schedule-1.1.line.12"],
       form["schedule-1.1.line.13"],
       form["schedule-1.1.line.14"],
