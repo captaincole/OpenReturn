@@ -26,7 +26,7 @@ import { text, type ResolverInputs } from "../../resolverInputs.js";
 import { rowTaxable } from "../1040/rowTaxable.js";
 import { NONQUALIFIED_ROTH_CODES, partIIIFigures } from "../8606/partIII.js";
 import { form8606Filers } from "../8606/resolveInfo.js";
-import { form8915FExclusions } from "../8915-f/resolveInfo.js";
+import { form8915FExclusionsOrGap } from "../8915-f/resolveInfo.js";
 import type { EarlyDistributionPerson } from "./filingInfo.js";
 import type { EarlyDistributionRow } from "./lines.js";
 
@@ -55,6 +55,8 @@ const UNDETERMINED_GAP =
   "An early distribution's taxable amount is not determined (1099-R box 2b), so the part included in income is not known; the engine does not figure it.";
 const IRA_BASIS_GAP =
   "An early IRA distribution of a person with IRA basis takes its taxable part from Form 8606 line 15c, which the engine does not split between distributions.";
+const DISASTER_GAP =
+  "Line 1 leaves out qualified disaster recovery distributions (irs-5329-inst-2025::sec::line-1::b01), and the engine does not figure the Form 8915-F that names them:";
 const ROLLOVER_SPLIT_GAP =
   "An IRA rollover or Roth conversion cannot be split between a person's IRA distributions, so the part of the early distribution included in income is not known.";
 
@@ -232,6 +234,9 @@ export function earlyDistributionPerson(
   }
   const over59AndAHalf = over59AndAHalfAllYear(inputs, owner);
   const disaster = disasterExclusions(inputs, earlyFacts, amounts);
+  if (typeof disaster === "string") {
+    return { person: { ...blank, gap: disaster, pending: false }, invalidExceptionKeys: [] };
+  }
   const inIncome = disaster.amounts;
   const reads = earlyFacts.map((fact, index) =>
     exceptionOf(inputs, fact, inIncome[index], over59AndAHalf),
@@ -258,17 +263,19 @@ export function earlyDistributionPerson(
  * (irs-5329-inst-2025::sec::line-1::b01) and the repaid part of a Form 8915-F
  * Part IV distribution (federal/8915-f/returnTotals.ts). Then the tax is not
  * owed "on the full amount shown on each Form 1099-R", so the form files
- * (::who-must-file::b01–b02).
+ * (::who-must-file::b01–b02). A Form 8915-F the engine does not figure leaves
+ * the excluded part unknown, so line 1 is its gap.
  */
 function disasterExclusions(
   inputs: ResolverInputs,
   earlyFacts: RetirementDistributionFact[],
   amounts: number[],
-): { amounts: number[]; reduced: boolean } {
-  const excluded = form8915FExclusions(inputs);
-  if (excluded.size === 0) return { amounts, reduced: false };
+): { amounts: number[]; reduced: boolean } | string {
+  const { exclusions, gap } = form8915FExclusionsOrGap(inputs);
+  if (gap !== undefined && earlyFacts.length > 0) return `${DISASTER_GAP} ${gap}`;
+  if (exclusions.size === 0) return { amounts, reduced: false };
   const less = earlyFacts.map((fact, index) =>
-    Math.min(amounts[index], excluded.get(fact.sourceFact.key) ?? 0),
+    Math.min(amounts[index], exclusions.get(fact.sourceFact.key) ?? 0),
   );
   return {
     amounts: amounts.map((amount, index) => atLeast(0, amount - less[index])),

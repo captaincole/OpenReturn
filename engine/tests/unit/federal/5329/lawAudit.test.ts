@@ -20,7 +20,10 @@ import {
 } from "../../../../src/federal/5329/lines.js";
 import { ROTH_IRA_GAP } from "../../../../src/federal/5329/partI.js";
 import { resolve5329Info } from "../../../../src/federal/5329/resolveInfo.js";
+import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
+import { DISASTER_FORM } from "../../../scenarios/synthetic/agelmar/facts.js";
+import { agelmarScenario } from "../../../scenarios/synthetic/agelmar/index.js";
 
 type Fact = { key: string; category: string; value: unknown };
 
@@ -138,5 +141,38 @@ describe("5329-F3: an indirect Roth conversion of a code 1 IRA distribution is n
       UNDER_59,
     ]);
     expect(result.tax).toBe(600);
+  });
+});
+
+describe("5329-F4: a Form 8915-F the engine does not figure leaves line 1 unsupported", () => {
+  const isDisasterForm = (key: string) => key.startsWith("retirement.qualified_disaster.");
+  const template = agelmarScenario.facts.find((fact) => isDisasterForm(fact.key))!;
+  const field = (disasterYear: number) => {
+    const result = evaluateScenario({
+      filing: { id: "form-5329-law-audit-f4", taxYear: agelmarScenario.taxYear },
+      facts: [
+        ...agelmarScenario.facts.filter((fact) => !isDisasterForm(fact.key)),
+        { ...template, value: { ...DISASTER_FORM, disasterYear } },
+      ],
+      decisions: agelmarScenario.decisions,
+      authEmail: null,
+    });
+    const find = (formId: string, id: string) =>
+      result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+    return {
+      line1: find("form-5329", "0.line.1_early_distributions_in_income"),
+      line8: find("schedule-2", "0.line.8_additional_tax_iras_tax_favored_accounts"),
+    };
+  };
+
+  // usc-26-2025::sec::s72::t-2-M: a qualified disaster recovery distribution is not subject.
+  it("item B 2020 (a Form 8915-F gap): line 1 and Schedule 2 line 8 are unsupported, not the full 10%", () => {
+    const run = field(2020);
+    expect(run.line1).toMatchObject({ ok: false, unsupported: true });
+    expect(run.line8).toMatchObject({ ok: false, unsupported: true });
+  });
+
+  it("the figured form still leaves the qualified amounts off line 1", () => {
+    expect(field(2024).line1).toMatchObject({ ok: true, value: 4_000 + 6_400 });
   });
 });
