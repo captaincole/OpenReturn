@@ -18,9 +18,9 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
-import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
+import { isGap, lastBalance } from "./gaps.js";
 import { sectionB2Rows, type SectionB2Info } from "./sectionB2.js";
 import type { ScheduleP } from "./types.js";
 
@@ -30,8 +30,7 @@ type Form = FormAccessor<ScheduleP>;
 const SOLAR_ENERGY_CODE = "180";
 const COMMERCIAL_SOLAR_ENERGY_CODE = "181";
 
-const isGap = (value: unknown): value is Unsupported =>
-  typeof value === "object" && value !== null && "unsupported" in value;
+const LINE_22 = "3.part3.22_alternative_minimum_tax_col_c";
 
 /* A Form 540NR return: Schedule P (540NR) takes its Section C from FTB 3540, which files with Form 540 only. */
 const NONRESIDENT_RETURN = unsupported(
@@ -58,8 +57,9 @@ function line23Row(form: Form, info: SectionB2Info): CreditRow | null | Unsuppor
   const carryover = carryoverAfterSectionB2(form, info, SOLAR_ENERGY_CODE);
   if (carryover === null || carryover === undefined || isGap(carryover)) return carryover;
   if (carryover <= 0) return null;
-  const amt = numberOrBlank(form["3.part3.22_alternative_minimum_tax_col_c"]);
-  return amt === undefined ? undefined : scheduleCreditRow(carryover, amt);
+  const amt = lastBalance(form, [LINE_22]);
+  if (amt === undefined || isGap(amt)) return amt;
+  return scheduleCreditRow(carryover, amt);
 }
 
 /* Line 24's row: the balance before it is line 23 column (c) when line 23 is completed, else line 22. */
@@ -69,11 +69,10 @@ function line24Row(form: Form, info: SectionB2Info): CreditRow | null | Unsuppor
   if (carryover <= 0) return null;
   const line23 = line23Row(form, info);
   if (line23 === undefined || isGap(line23)) return line23;
-  const before =
-    line23 === null
-      ? numberOrBlank(form["3.part3.22_alternative_minimum_tax_col_c"])
-      : line23.balance;
-  return before === undefined ? undefined : scheduleCreditRow(carryover, before);
+  // A gap on line 22 (the AMT) is this row's gap (law audit schedule-p-F6).
+  const before = line23 === null ? lastBalance(form, [LINE_22]) : line23.balance;
+  if (before === undefined || isGap(before)) return before;
+  return scheduleCreditRow(carryover, before);
 }
 
 type RowOf = (form: Form, info: SectionB2Info) => CreditRow | null | Unsupported | undefined;

@@ -18,7 +18,6 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { isGap } from "../../../federal/3800/cells.js";
-import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageSectionB2Credit } from "../3503/creditUsed.js";
 import type { Form3503FilingInfo } from "../3503/filingInfo.js";
@@ -33,14 +32,20 @@ import { collegeAccessSectionB2Credit } from "../3592/creditUsed.js";
 import type { Form3592FilingInfo } from "../3592/filingInfo.js";
 import { passiveCreditsAllowed, type PassiveCreditTaken } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
-import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
+import { type CreditRow } from "../3804-cr/lines.js";
 import { enterpriseZoneSectionB2Credits } from "../3805z/creditUsed.js";
 import type { Info as Form3805ZInfo } from "../3805z/figures.js";
 import { ttaSectionB2Credit } from "../3809/creditUsed.js";
 import type { Form3809FilingInfo } from "../3809/filingInfo.js";
 import { historicRehabSectionB2Credit } from "../3835/creditUsed.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
+import {
+  BUSINESS_USED_BEFORE_B2,
+  businessCreditRoom,
+  businessCreditRows,
+} from "./businessCreditLimit.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import { lastBalance } from "./gaps.js";
 import type { ScheduleP } from "./types.js";
 
 type Info = SchedulePFilingInfo &
@@ -76,13 +81,9 @@ const BALANCES_BEFORE_B2: Array<keyof ScheduleP> = [
   "2.part3.11_tax_balance_col_c",
 ];
 
-function balanceBeforeB2(form: Form): number | undefined {
-  for (const id of BALANCES_BEFORE_B2) {
-    const balance = numberOrBlank(form[id]);
-    if (balance !== undefined) return balance;
-  }
-  return undefined;
-}
+/* A gap on an earlier row is this balance's gap (law audit schedule-p-F6). */
+const balanceBeforeB2 = (form: Form): number | Unsupported | undefined =>
+  lastBalance(form, BALANCES_BEFORE_B2);
 
 type SectionB2Credit = Pick<PassiveCreditTaken, "name" | "allowed"> & { code: string };
 
@@ -167,13 +168,17 @@ export function sectionB2Rows(
 ): Array<{ credit: SectionB2Credit; row: CreditRow }> | Unsupported | undefined {
   const credits = sectionB2Credits(form, info);
   if (credits === undefined || isGap(credits)) return credits;
-  let balance = balanceBeforeB2(form);
-  if (balance === undefined) return credits.length === 0 ? [] : undefined;
-  return credits.map((credit) => {
-    const row = scheduleCreditRow(credit.allowed, balance as number);
-    balance = row.balance;
-    return { credit, row };
-  });
+  if (credits.length === 0) return [];
+  const balance = balanceBeforeB2(form);
+  if (balance === undefined || isGap(balance)) return balance;
+  // The business credit limitation that line 4 and Section A2 leave (businessCreditLimit.ts).
+  const room = businessCreditRoom(form, BUSINESS_USED_BEFORE_B2);
+  if (isGap(room)) return room;
+  const offered = credits.map((credit) => ({ ...credit, available: credit.allowed }));
+  return businessCreditRows(offered, balance, room).map(({ credit, row }) => ({
+    credit: { code: credit.code, name: credit.name, allowed: credit.allowed },
+    row,
+  }));
 }
 
 /* One field of line `line`: the credit's value, else blank. */

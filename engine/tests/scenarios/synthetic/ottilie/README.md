@@ -31,7 +31,10 @@ W-2s, the 1099-INT and the FSA statement have no PDF.
 - FTB 3506 Part I (the return's interest and the stated child support), both
   provider columns of line 1, two rows of line 2 (one with shared custody),
   Part IV with a grace period and a forfeit, and lines 3 to 12.
-- Line 12 goes to Form 540 line 40, line 47 and line 48.
+- Line 12 goes to Schedule P (540) Section A1 line 5, which files for it
+  (a credit "reported in Part III, Section A1"); line 5 column (b) goes to
+  Form 540 line 40, line 47 and line 48. No AMT: line 21 ($95,000) is under
+  the $123,667 exemption, so line 3 is all $830 of tax and the credit is whole.
 - Federal Form 2441 Parts II and III, Schedule 3 and Form 1040 line 20.
 - Not covered: the worksheet for 2024 expenses (line 11 is 0). The unit tests
   cover it.

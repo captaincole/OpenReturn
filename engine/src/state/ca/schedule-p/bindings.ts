@@ -4,11 +4,12 @@ import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { ISO_SOLD_IN_YEAR_UNSUPPORTED } from "../../../isoSpread.js";
 import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { unsupported, type Unsupported } from "../../../types.js";
 import type { FilingStatus } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { CALIFORNIA_PART_UNSUPPORTED } from "./californiaPart.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import { gapIn, lastBalance } from "./gaps.js";
 import {
   amtNolDeduction,
   childExemption,
@@ -40,7 +41,7 @@ type Form = FormAccessor<ScheduleP>;
  * payments received for personal services performed" (::exemption-worksheet::b03):
  * federal Form 1040 line 1z. Undefined while the child's answers are missing.
  */
-function exemptionFor(
+export function exemptionFor(
   form: Form,
   info: SchedulePFilingInfo,
   amti: number,
@@ -91,19 +92,36 @@ function tentativeMinimumTaxWithAnyLine20(form: Form, info: SchedulePFilingInfo)
 const MEDICAL_AMT_FLOOR_RATE = 0.025;
 
 /*
- * Line 7 refigures FTB 3526 for AMT: line 1 plus last year's AMT carryover
- * (instead of the regular one), capped at line 6, as the regular form does. The
- * line 1 and line 4a–4c differences have no facts, so the forms agree there.
- * With a regular carryover and no AMT carryover stated the result is unknown,
- * and lines 14 and 19 wait on line 7.
+ * Line 7 refigures FTB 3526 for AMT
+ * (ca-540-sched-p-inst-2025::sec::line-7-investment-interest-expense-adjustment::b01):
+ * line 2 is "your 2024 AMT disallowed investment interest expense", whenever
+ * it is stated, and line 5 leaves out the miscellaneous investment expenses
+ * of Schedule CA Part II lines 21 and 25, which "No deduction shall be allowed"
+ * for AMT (usc-26-2025::sec::s56::b-1-A, adopted by R&TC 17062; Part I line 5
+ * adds them back). Line 8 is the smaller of line 3 and line 6, as the regular
+ * form. Line 1's interest from Part I line 4 that is attributable to
+ * investment property, and the line 4a–4c refiguring with AMT adjustments, have
+ * no facts, so the forms agree there. With a regular carryover and no AMT
+ * carryover stated the result is unknown, and lines 14 and 19 wait on line 7.
  */
+function amtNetInvestmentIncome(form: Form): number | undefined {
+  const line4f = numberOrBlank(form["form-3526.0.line.4f_investment_income"]);
+  const line5 = numberOrBlank(form["form-3526.0.line.5_investment_expenses"]);
+  if (line4f === undefined || line5 === undefined) return undefined;
+  // The regular line 5 took the smaller of the line 21 fees and line 25 (FTB 3526 line 5).
+  const fees = atLeast(0, form["schedule-ca.5.page2.job_expenses_21_amount"]);
+  const line25 = atLeast(0, form["schedule-ca.5.page2.job_expenses_25_net"]);
+  const miscellaneous = Math.min(fees, line25);
+  return atLeast(0, line4f - (line5 - miscellaneous));
+}
+
 function amtInvestmentInterestDeduction(form: Form, info: SchedulePFilingInfo): number | undefined {
   const line1 = numberOrBlank(form["form-3526.0.line.1_investment_interest_paid"]) ?? 0;
   const regularLine2 =
     numberOrBlank(form["form-3526.0.line.2_disallowed_prior_year_interest"]) ?? 0;
-  const line6 = numberOrBlank(form["form-3526.0.line.6_net_investment_income"]);
+  const line6 = amtNetInvestmentIncome(form);
   if (line6 === undefined) return undefined;
-  const amtLine2 = regularLine2 > 0 ? info.caAmtDisallowedInterestCarryover : 0;
+  const amtLine2 = info.caAmtDisallowedInterestCarryover ?? (regularLine2 > 0 ? undefined : 0);
   if (amtLine2 === undefined) return undefined;
   return Math.min(line1 + atLeast(0, amtLine2), line6);
 }
@@ -121,20 +139,43 @@ const positiveOrBlank = (value: number | undefined): number | undefined =>
  */
 export function itemizesForCalifornia(form: Form, info: SchedulePFilingInfo): boolean | undefined {
   const line18 = numberOrBlank(form["form-540.line.18_deductions"]);
-  if (line18 === undefined || !info.filingStatus) return undefined;
-  const standard = lookupStandardDeduction("state-ca", 2025, info.filingStatus);
+  // Form 540 line 18's standard deduction is the California filing status's (an RDP filing's may differ).
+  const status = info.californiaFilingStatus ?? info.filingStatus;
+  if (line18 === undefined || !status) return undefined;
+  const standard = lookupStandardDeduction("state-ca", 2025, status);
   if (standard === undefined) return undefined;
   return line18 > standard;
 }
 
-/* The last filled column (c) among credit rows, read from the bottom up; else the section's opening balance. */
-function lastTaxBalance(form: Form, opening: number, rows: Array<keyof ScheduleP>): number {
-  for (const row of rows) {
-    const balance = numberOrBlank(form[row]);
-    if (balance !== undefined) return balance;
-  }
-  return opening;
+/*
+ * The last filled column (c) among credit rows, read from the bottom up; else
+ * the section's opening balance. A gap on a row is the balance's gap: the
+ * rows after it cannot know what is left (law audit schedule-p-F6).
+ */
+function lastTaxBalance(
+  form: Form,
+  opening: number,
+  rows: Array<keyof ScheduleP>,
+): number | Unsupported {
+  return lastBalance(form, rows) ?? opening;
 }
+
+/* The lines line 14 combines. */
+const LINES_1_TO_13: Array<keyof ScheduleP> = [
+  "0.line.1_standard_deduction",
+  "0.line.2_medical_dental_expenses",
+  "0.line.3_personal_real_property_taxes",
+  "0.line.4_home_mortgage_interest",
+  "0.line.5_miscellaneous_itemized_deductions",
+  "0.line.6_property_tax_refund",
+  "0.line.7_investment_interest_adjustment",
+  "0.line.8_post_1986_depreciation",
+  "0.line.9_adjusted_gain_loss",
+  "0.line.10_iso_cqso",
+  "0.line.11_passive_activities_adjustment",
+  "0.line.12_estate_trust_beneficiaries",
+  "0.line.13_other_adjustments_total",
+];
 
 const partI: Bindings = {
   // MANUAL EDIT: "Name or names as shown on Form 540": both spouses on a joint return.
@@ -220,9 +261,9 @@ const partI: Bindings = {
    * one, "as a negative amount" when the AMT amount is the larger
    * (ca-540-sched-p-inst-2025::sec::line-7-investment-interest-expense-adjustment::b02).
    * The AMT refiguring differs in line 1 (Part I line 4 interest), line 2 (the
-   * 2024 AMT disallowed amount) and lines 4a–4c (AMT adjustments) (…::b01); only
-   * line 2 has a fact (amtInvestmentInterestDeduction). Without itemizing, "do
-   * not enter an adjustment" (…::b02).
+   * 2024 AMT disallowed amount) and lines 4a–4c (AMT adjustments) (…::b01); line 2
+   * and the investment expenses of line 5 have facts (amtInvestmentInterestDeduction).
+   * Without itemizing, "do not enter an adjustment" (…::b02).
    */
   "0.line.7_investment_interest_adjustment": (form, info) => {
     if (itemizesForCalifornia(form, info) !== true) return undefined;
@@ -256,8 +297,14 @@ const partI: Bindings = {
       form["0.line.13k_tax_shelter_farm_activities"],
       form["0.line.13l_related_adjustments"],
     ),
-  // "Combine line 1 through line 13" (the form); line 6 prints in parentheses, so it is taken away.
+  /*
+   * "Combine line 1 through line 13" (the form); line 6 prints in parentheses, so
+   * it is taken away. A gap on any of them (line 10 for shares sold in the year
+   * of exercise) is the total's gap, not a 0 (law audit schedule-p-F5).
+   */
   "0.line.14_total_adjustments_preferences": (form, info) => {
+    const gap = gapIn(form, ...LINES_1_TO_13);
+    if (gap !== undefined) return gap;
     // Line 7 is unknown (not blank) while the return itemizes and FTB 3526 has a deduction.
     const line7Waits =
       itemizesForCalifornia(form, info) === true &&
@@ -329,6 +376,15 @@ const partI: Bindings = {
    * so the amount the regular tax took away comes back off AMTI.
    */
   "1.line.19_combine_lines_14_through_18": (form, info) => {
+    const gap = gapIn(
+      form,
+      "0.line.14_total_adjustments_preferences",
+      "0.line.15_taxable_income",
+      "0.line.16_nol_deductions",
+      "0.line.17_amti_exclusion",
+      "1.line.18_itemized_deductions_limitation",
+    );
+    if (gap !== undefined) return gap;
     // Line 14 waits (an unknown adjustment) while the return itemizes: so does AMTI.
     const line14 = form["0.line.14_total_adjustments_preferences"];
     if (line14 === undefined && itemizesForCalifornia(form, info) === true) return undefined;
@@ -358,12 +414,16 @@ const partI: Bindings = {
    */
   "1.line.20_amt_nol_deduction": (form, info) => {
     if (!deductsRegularNol(form)) return undefined;
+    const gap = gapIn(form, "1.line.19_combine_lines_14_through_18");
+    if (gap !== undefined) return gap;
     const line19 = numberOrBlank(form["1.line.19_combine_lines_14_through_18"]);
     const carryover = info.caAmtNolCarryover;
     if (line19 === undefined || carryover === undefined) return undefined;
     return amtNolDeduction(carryover, line19);
   },
   "1.line.21_alternative_minimum_taxable_income": (form, info) => {
+    const gap = gapIn(form, "1.line.19_combine_lines_14_through_18", "1.line.20_amt_nol_deduction");
+    if (gap !== undefined) return gap;
     const line19 = numberOrBlank(form["1.line.19_combine_lines_14_through_18"]);
     if (line19 === undefined) return undefined;
     const line20 = numberOrBlank(form["1.line.20_amt_nol_deduction"]);
@@ -385,12 +445,20 @@ const partII: Bindings = {
    * (ca-540-sched-p-inst-2025::sec::certain-children-under-age-24::b01; exemptionFor).
    */
   "1.line.22_exemption_amount": (form, info) => {
+    const gap = gapIn(form, "1.line.21_alternative_minimum_taxable_income");
+    if (gap !== undefined) return gap;
     const amti = numberOrBlank(form["1.line.21_alternative_minimum_taxable_income"]);
     if (amti === undefined || !info.filingStatus) return undefined;
     return exemptionFor(form, info, amti, info.filingStatus);
   },
   // "Subtract line 22 from line 21. If zero or less, enter -0-" (the form; ca-540-sched-p-inst-2025::sec::line-23::b01).
   "1.line.23_amti_less_exemption": (form) => {
+    const gap = gapIn(
+      form,
+      "1.line.21_alternative_minimum_taxable_income",
+      "1.line.22_exemption_amount",
+    );
+    if (gap !== undefined) return gap;
     const amti = numberOrBlank(form["1.line.21_alternative_minimum_taxable_income"]);
     const exemption = numberOrBlank(form["1.line.22_exemption_amount"]);
     if (amti === undefined || exemption === undefined) return undefined;
@@ -398,15 +466,24 @@ const partII: Bindings = {
   },
   // "Multiply line 23 by 7.0% (.07)" (the form); -0- with line 23 (ca-540-sched-p-inst-2025::sec::line-23::b01).
   "1.line.24_tentative_minimum_tax": (form, info) => {
+    const gap = gapIn(form, "1.line.23_amti_less_exemption");
+    if (gap !== undefined) return gap;
     const base = numberOrBlank(form["1.line.23_amti_less_exemption"]);
     if (base === undefined) return tentativeMinimumTaxWithAnyLine20(form, info);
     return base > 0 ? roundDollars(base * TENTATIVE_MINIMUM_TAX_RATE) : 0;
   },
   // "Regular tax before credits from Form 540, line 31" (the form).
   "1.line.25_regular_tax_before_credits": (form) =>
+    gapIn(form, "form-540.line.31_tax_amount") ??
     numberOrBlank(form["form-540.line.31_tax_amount"]),
   // "Subtract line 25 from line 24. If zero or less, enter -0-" (the form).
   "1.line.26_alternative_minimum_tax": (form) => {
+    const gap = gapIn(
+      form,
+      "1.line.24_tentative_minimum_tax",
+      "1.line.25_regular_tax_before_credits",
+    );
+    if (gap !== undefined) return gap;
     const tentative = numberOrBlank(form["1.line.24_tentative_minimum_tax"]);
     const regular = numberOrBlank(form["1.line.25_regular_tax_before_credits"]);
     if (tentative === undefined || regular === undefined) return undefined;
@@ -417,12 +494,20 @@ const partII: Bindings = {
 const partIII: Bindings = {
   // "Enter the amount from Form 540, line 35" (the form; ca-540-sched-p-inst-2025::sec::before-you-begin-part-iii::b01).
   "1.part3.1_tax_from_form_540_line_35": (form) =>
+    gapIn(form, "form-540.line.35_total_tax_after_credits") ??
     numberOrBlank(form["form-540.line.35_total_tax_after_credits"]),
   // "Enter the tentative minimum tax from Part II, line 24" (the form).
   "1.part3.2_tentative_minimum_tax": (form) =>
+    gapIn(form, "1.line.24_tentative_minimum_tax") ??
     numberOrBlank(form["1.line.24_tentative_minimum_tax"]),
   // "Subtract line 2 from line 1. If the amount is zero or less than zero" enter -0- (ca-540-sched-p-inst-2025::sec::section-a-instructions::b01).
   "1.part3.3_excess_tax_offset_by_credits_col_c": (form) => {
+    const gap = gapIn(
+      form,
+      "1.part3.1_tax_from_form_540_line_35",
+      "1.part3.2_tentative_minimum_tax",
+    );
+    if (gap !== undefined) return gap;
     const tax = numberOrBlank(form["1.part3.1_tax_from_form_540_line_35"]);
     const tentative = numberOrBlank(form["1.part3.2_tentative_minimum_tax"]);
     if (tax === undefined || tentative === undefined) return undefined;
@@ -434,32 +519,40 @@ const partIII: Bindings = {
    * (the form). With no Section A credit taken, the last entry is line 3.
    */
   "2.part3.11_tax_balance_col_c": (form) => {
+    const gap = gapIn(
+      form,
+      "1.part3.1_tax_from_form_540_line_35",
+      "1.part3.2_tentative_minimum_tax",
+      "1.part3.3_excess_tax_offset_by_credits_col_c",
+    );
+    if (gap !== undefined) return gap;
     const tax = numberOrBlank(form["1.part3.1_tax_from_form_540_line_35"]);
     const tentative = numberOrBlank(form["1.part3.2_tentative_minimum_tax"]);
     const excess = numberOrBlank(form["1.part3.3_excess_tax_offset_by_credits_col_c"]);
     if (tax === undefined || tentative === undefined || excess === undefined) return undefined;
     if (excess === 0) return tax;
-    return (
-      tentative +
-      lastTaxBalance(form, excess, [
-        "2.part3.10_prior_year_amt_tax_balance_col_c",
-        "2.part3.9_tax_balance_col_c",
-        "2.part3.8_tax_balance_col_c",
-        "2.part3.7_tax_balance_col_c",
-        "2.part3.6_tax_balance_col_c",
-        "1.part3.5_child_dependent_care_credit_col_c",
-        "1.part3.4_prison_inmate_labor_credit_col_c",
-      ])
-    );
+    const last = lastTaxBalance(form, excess, [
+      "2.part3.10_prior_year_amt_tax_balance_col_c",
+      "2.part3.9_tax_balance_col_c",
+      "2.part3.8_tax_balance_col_c",
+      "2.part3.7_tax_balance_col_c",
+      "2.part3.6_tax_balance_col_c",
+      "1.part3.5_child_dependent_care_credit_col_c",
+      "1.part3.4_prison_inmate_labor_credit_col_c",
+    ]);
+    return typeof last === "number" ? tentative + last : last;
   },
   // "Enter your alternative minimum tax from Side 2, Part II, line 26" (the form).
   "3.part3.22_alternative_minimum_tax_col_c": (form) =>
+    gapIn(form, "1.line.26_alternative_minimum_tax") ??
     numberOrBlank(form["1.line.26_alternative_minimum_tax"]),
   /*
    * "Enter the balance from line 24, column (c)" (the form): the AMT less the
    * Section C carryover credits taken; with none taken, line 22.
    */
   "3.part3.25_adjusted_amt_col_c": (form) => {
+    const gap = gapIn(form, "3.part3.22_alternative_minimum_tax_col_c");
+    if (gap !== undefined) return gap;
     const amt = numberOrBlank(form["3.part3.22_alternative_minimum_tax_col_c"]);
     if (amt === undefined) return undefined;
     return lastTaxBalance(form, amt, [
