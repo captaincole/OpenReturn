@@ -87,8 +87,6 @@ export function farmsWithQualifiedPayments(inputs: ResolverInputs): string[] {
 }
 
 export interface FarmQbiContext {
-  /* The taxpayer's own businesses and farms: one alone is the owner's only business. */
-  taxpayerCount: number;
   /* Every Schedule C business and farm on the return. */
   activities: number;
   planDeduction: number | undefined;
@@ -115,7 +113,6 @@ export function farmQbiBusiness(farm: FarmOnReturn, context: FarmQbiContext): Qb
     specifiedService: false,
     netProfit:
       line34.kind === "amount" && qualifiedPayments !== undefined ? line34.amount : undefined,
-    ownersOnlyBusiness: owner === "taxpayer" && context.taxpayerCount === 1,
     retirementPlanDeduction: context.activities === 1 ? context.planDeduction : undefined,
     qbiGap: line34.kind === "gap" ? line34.reason : context.planGap,
     w2WagesPaid: value.w2WagesPaid,

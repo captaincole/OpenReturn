@@ -3,6 +3,7 @@
 import { atLeast, numberOrBlank, roundDollars, stepsOf, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { line43ByOwner } from "../2555/results.js";
+import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
 import type { Form2441FilingInfo } from "./filingInfo.js";
 
 /*
@@ -38,8 +39,6 @@ const LINE_1_WITHOUT_BENEFITS = [
 
 export const DEEMED_INCOME =
   "Deemed earned income of $250 or $500 a month for a spouse who was a student or disabled (line B) is not modeled.";
-const SPOUSE_SELF_EMPLOYMENT =
-  "A spouse's business on a joint return is not modeled: Schedule SE and its deduction are the taxpayer's only, so the spouse's self-employment earnings have no line.";
 const JOINT_OTHER_EARNED_INCOME =
   "On a joint return only W-2 wages and line 1h disability pensions are split by spouse; another Form 1040 line 1 amount is not.";
 
@@ -186,10 +185,10 @@ function selfEmploymentEarnings(
  * taxable dependent care benefits (line 1e, from line 26) or a corrective
  * distribution on line 1h make lines 4 and 5 unsupported on a joint return.
  * MANUAL EDIT: "figure your and your spouse's earned income separately"
- * (irs-2441-inst-2025::sec::lines-4-and-5::b01). The engine's Schedule SE is the
- * taxpayer's, so with every business the taxpayer's, the self-employment
- * earnings (selfEmploymentEarnings, a loss too: ::lines-4-and-5::b02) are the
- * taxpayer's; a spouse's business is a gap.
+ * (irs-2441-inst-2025::sec::lines-4-and-5::b01). With every business the
+ * taxpayer's, the self-employment earnings (selfEmploymentEarnings, a loss
+ * too: ::lines-4-and-5::b02) are the taxpayer's; with a spouse's business,
+ * each person's own Schedule SE or business (personSelfEmployment).
  */
 function jointEarnedIncome(
   form: OtherFormLines,
@@ -199,9 +198,12 @@ function jointEarnedIncome(
   const studentOrDisabled = info.dependentCareStudentOrDisabledSpouse;
   if (studentOrDisabled === undefined) return undefined;
   if (studentOrDisabled) return unsupported(DEEMED_INCOME);
-  if (info.dependentCareSpouseHasBusiness === true) return unsupported(SPOUSE_SELF_EMPLOYMENT);
-  const selfEmployment = selfEmploymentEarnings(form, info);
-  if (selfEmployment === undefined) return undefined;
+  const spouseBusiness = info.dependentCareSpouseHasBusiness === true;
+  const selfEmployment = spouseBusiness
+    ? personSelfEmployment(form, info, "taxpayer")
+    : selfEmploymentEarnings(form, info);
+  const spouseSelfEmployment = spouseBusiness ? personSelfEmployment(form, info, "spouse") : 0;
+  if (selfEmployment === undefined || spouseSelfEmployment === undefined) return undefined;
   const pensions = roundDollars(
     sum(info.dependentCareTaxpayerDisabilityWages, info.dependentCareSpouseDisabilityWages),
   );
@@ -218,6 +220,33 @@ function jointEarnedIncome(
   const [yourWages, yourPensions, spouseWages, spousePensions] = amounts;
   return {
     yours: roundDollars(sum(yourWages, yourPensions)) + selfEmployment,
-    spouse: roundDollars(sum(spouseWages, spousePensions)),
+    spouse: roundDollars(sum(spouseWages, spousePensions)) + spouseSelfEmployment,
   };
+}
+
+/*
+ * One spouse's self-employment earnings on a joint return where the spouse
+ * has a business: the person's own Schedule SE line 3 (and 4b) less its line
+ * 13 (irs-2441-inst-2025::sec::lines-4-and-5::b01), or with no Schedule SE the
+ * person's Schedule C line 31 and Schedule F line 34, a loss too (::b02).
+ * Undefined while Schedule SE or a line waits.
+ */
+function personSelfEmployment(
+  form: OtherFormLines,
+  info: Form2441FilingInfo,
+  owner: "taxpayer" | "spouse",
+): number | undefined {
+  if (info.mustFile?.["schedule-se"]?.value === undefined) return undefined;
+  const person = info.scheduleSEPeople?.find((each) => each.owner === owner);
+  if (person === undefined) return 0;
+  if (filersOf(info).includes(person)) {
+    const line = (field: "0.line.3" | "0.line.4b" | "0.line.4c" | "0.line.13") =>
+      numberOrBlank(lineOfPerson(form, info, owner, field));
+    if (line("0.line.3") === undefined && line("0.line.4c") === undefined) return undefined;
+    return sum(line("0.line.3"), line("0.line.4b")) - sum(line("0.line.13"));
+  }
+  if (person.scheduleCNetProfitWaits || person.farmNetProfitWaits || person.farmNetProfitGap) {
+    return undefined;
+  }
+  return roundDollars(person.scheduleCNetProfit ?? 0) + roundDollars(person.farmNetProfit ?? 0);
 }

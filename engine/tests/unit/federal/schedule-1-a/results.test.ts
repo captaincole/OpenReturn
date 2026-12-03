@@ -80,7 +80,7 @@ describe("a business's QBI leaves out its deducted tips (Form 8995 line 1(c))", 
     owner: "taxpayer",
     name: "Halvorsen Frames",
     netProfit: 36342,
-    ownersOnlyBusiness: true,
+    selfEmploymentShare: 1,
   };
   const form = { ...lines(26621, 23700), "schedule-se.0.line.13": 2568 };
 

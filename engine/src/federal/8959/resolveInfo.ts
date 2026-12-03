@@ -15,7 +15,8 @@ import {
 } from "../../resolverInputs.js";
 import { resolve4137Info } from "../4137/resolveInfo.js";
 import { resolve8919Info } from "../8919/resolveInfo.js";
-import { resolveScheduleSEInfo, selfEmploymentIncome } from "../schedule-se/resolveInfo.js";
+import { selfEmploymentIncome } from "../schedule-se/copies.js";
+import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
 import type { Form8959FilingInfo } from "./filingInfo.js";
 import { ADDITIONAL_MEDICARE_THRESHOLDS, SINGLE_W2_MEDICARE_WAGES_LIMIT } from "./lines.js";
 import { railroadTotals, type RailroadTotals } from "./railroad.js";
