@@ -25,7 +25,13 @@ const RENTAL = makeRentalFactKey("mayene-street");
 const HOLDING = base.facts.find((row) => row.key.startsWith(makeK1HoldingFactKey("")))!.key;
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({ userId: base.userId, taxYear: base.taxYear, key, decision: value, rationale: "test" });
+  decisionRow({
+    userId: base.userId,
+    taxYear: base.taxYear,
+    key,
+    decision: value,
+    rationale: "test",
+  });
 
 const NO_CARRYOVER: TaxFactRow = {
   ...base.facts[0]!,
@@ -42,7 +48,10 @@ function withAnswers(adjustment: number | undefined) {
       return { ...row, value: { ...(row.value as object), californiaDepreciation: 2600 } };
     }
     if (row.key === HOLDING && adjustment !== undefined) {
-      return { ...row, value: { ...(row.value as object), californiaScheduleEAdjustment: adjustment } };
+      return {
+        ...row,
+        value: { ...(row.value as object), californiaScheduleEAdjustment: adjustment },
+      };
     }
     return row;
   };

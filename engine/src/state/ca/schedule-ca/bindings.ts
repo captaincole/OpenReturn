@@ -35,6 +35,7 @@ import { nolDeductionBindings } from "./nolDeduction.js";
 import { otherGainsBindings } from "./otherGains.js";
 import { partIIStatedBindings } from "./partIIStated.js";
 import { partIStatedBindings } from "./partIStated.js";
+import { partIWaits } from "./partIWaits.js";
 import { withRdpColumnA } from "./rdpColumnA.js";
 import { sectionCBindings } from "./sectionC.js";
 import { sectionInclusionBindings } from "./sectionInclusion.js";
@@ -262,21 +263,24 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
       form["0.line.1h_additions"],
       form["0.line.1i_additions"],
     ),
-  "2.line.b10_additions": (form) =>
-    sumOrBlank(
-      form["0.line.1z_additions"],
-      form["0.line.2b_additions"],
-      form["0.line.3b_additions"],
-      form["0.line.4b_additions"],
-      form["0.line.5b_additions"],
-      form["0.line.7a_additions"],
-      form["0.line.b2a_additions"],
-      form["0.line.b3_additions"],
-      form["0.line.b4_additions"],
-      form["0.line.b5_additions"],
-      form["0.line.b6_additions"],
-      form["2.line.b9a_additions"],
-    ),
+  // Blank while a Part I line waits for an answer (partIWaits.ts).
+  "2.line.b10_additions": (form, info) =>
+    partIWaits(info)
+      ? undefined
+      : sumOrBlank(
+          form["0.line.1z_additions"],
+          form["0.line.2b_additions"],
+          form["0.line.3b_additions"],
+          form["0.line.4b_additions"],
+          form["0.line.5b_additions"],
+          form["0.line.7a_additions"],
+          form["0.line.b2a_additions"],
+          form["0.line.b3_additions"],
+          form["0.line.b4_additions"],
+          form["0.line.b5_additions"],
+          form["0.line.b6_additions"],
+          form["2.line.b9a_additions"],
+        ),
   /*
    * MANUAL EDIT: col A copies 1040 lines 4a–6b, blank when the federal line
    * is blank. CA excludes Social Security: col B takes line 6b.
@@ -291,23 +295,29 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   // MANUAL EDIT: the part of line 5b that Schedule G-1 taxes (lumpSum.ts).
   "0.line.5b_subtractions": line5bSubtractions,
   // MANUAL EDIT: the lines before FTB 3805V's (line10.ts), then lines 9b1 to 9b3.
-  "2.line.b10_subtractions": (form) =>
-    sumOrBlank(
-      ...LINE_10_SUBTRACTIONS_BEFORE_NOL.map((id) => form[id]),
-      form["2.line.b9b1_subtractions"],
-      form["2.line.b9b2_subtractions"],
-      form["2.line.b9b3_subtractions"],
-    ),
+  "2.line.b10_subtractions": (form, info) =>
+    partIWaits(info)
+      ? undefined
+      : sumOrBlank(
+          ...LINE_10_SUBTRACTIONS_BEFORE_NOL.map((id) => form[id]),
+          form["2.line.b9b1_subtractions"],
+          form["2.line.b9b2_subtractions"],
+          form["2.line.b9b3_subtractions"],
+        ),
   /*
    * MANUAL EDIT: "Subtract line 26 from line 10 in column B and column C"
    * (ca-540-sched-ca-inst-2025::sec::line-11-through-line-25::b08). Blank only
    * when both lines are blank: a column B adjustment alone (the HSA deduction)
    * makes line 27 negative.
    */
-  "3.line.c27_subtractions": (form) =>
-    line27Total(form["2.line.b10_subtractions"], form["3.line.c26_subtractions"]),
-  "3.line.c27_additions": (form) =>
-    line27Total(form["2.line.b10_additions"], form["3.line.c26_additions"]),
+  "3.line.c27_subtractions": (form, info) =>
+    partIWaits(info)
+      ? undefined
+      : line27Total(form["2.line.b10_subtractions"], form["3.line.c26_subtractions"]),
+  "3.line.c27_additions": (form, info) =>
+    partIWaits(info)
+      ? undefined
+      : line27Total(form["2.line.b10_additions"], form["3.line.c26_additions"]),
   // MANUAL EDIT: no combined-name fact exists; join first + last name.
   "0.header.name": (_, info) =>
     info.taxpayerFirstName && info.taxpayerLastName

@@ -61,7 +61,13 @@ export function californiaCapitalFigures(
 ): ScheduleDCaFigures {
   // California's section 1231 gain (Schedule D-1), figured when Form 4797 files on a Form 540 return.
   const section1231 = resolveScheduleD1Info(inputs).californiaSection1231Gain;
-  return capitalFiguresWith(inputs, carryover, carryoverMissing, section1231, k1CapitalGain(inputs));
+  return capitalFiguresWith(
+    inputs,
+    carryover,
+    carryoverMissing,
+    section1231,
+    k1CapitalGain(inputs),
+  );
 }
 
 /*

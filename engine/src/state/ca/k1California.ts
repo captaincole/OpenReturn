@@ -26,9 +26,7 @@ export function californiaK1Amount(
 ): CaliforniaK1Amount {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const withAmount = passThroughEntitiesOnReturn(inputs.facts, joint).entities.filter((entity) =>
-    routes.some((route) =>
-      itemsWithRoute(entity, route).some((item) => (item.amount ?? 0) !== 0),
-    ),
+    routes.some((route) => itemsWithRoute(entity, route).some((item) => (item.amount ?? 0) !== 0)),
   );
   const waitingKeys = [
     ...new Set(

@@ -35,8 +35,7 @@ export interface StatedDepreciation {
   passive?: boolean;
 }
 
-const above0 = (amount: number | undefined): amount is number =>
-  amount !== undefined && amount > 0;
+const above0 = (amount: number | undefined): amount is number => amount !== undefined && amount > 0;
 
 /* Every activity of the return whose depreciation is stated as one amount. */
 export function statedDepreciationActivities(
@@ -54,17 +53,23 @@ export function statedDepreciationActivities(
   const rentals = rentalsOnReturn(facts, joint).properties.flatMap(({ key, value }) => {
     const federal = value.expenses?.depreciationOrDepletion;
     if (value.depreciation !== undefined || !above0(federal)) return [];
-    return [{ kind: "rental" as const, factKey: key, federal, california: value.californiaDepreciation }];
+    return [
+      { kind: "rental" as const, factKey: key, federal, california: value.californiaDepreciation },
+    ];
   });
   const farmRentals = getFarmRentalFacts(facts).flatMap(({ key, value }) => {
     const federal = value.expenses?.depreciation;
     if (!above0(federal)) return [];
-    return [{ kind: "rental" as const, factKey: key, federal, california: value.californiaDepreciation }];
+    return [
+      { kind: "rental" as const, factKey: key, federal, california: value.californiaDepreciation },
+    ];
   });
   const farms = farmsOnReturn(facts, joint).farms.flatMap(({ key, value }) => {
     const federal = value.expenses?.depreciation;
     if (!above0(federal)) return [];
-    return [{ kind: "farm" as const, factKey: key, federal, california: value.californiaDepreciation }];
+    return [
+      { kind: "farm" as const, factKey: key, federal, california: value.californiaDepreciation },
+    ];
   });
   return [...businesses, ...rentals, ...farmRentals, ...farms];
 }

@@ -8,9 +8,9 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { adjustment, scheduleDCaFigures } from "../../../../../src/state/ca/schedule-d-ca/lines.js";
 import { scheduleDCaAdjustment } from "../../../../../src/state/ca/schedule-ca/capitalGain.js";
 import type { ScheduleCaFilingInfo } from "../../../../../src/state/ca/schedule-ca/filingInfo.js";
+import { adjustment, scheduleDCaFigures } from "../../../../../src/state/ca/schedule-d-ca/lines.js";
 
 /* One stock sale: $20,000 for stock with a $15,000 federal basis and a $16,000 California basis. */
 const SALE = { description: "100 sh Z Co", salesPrice: 20000, basis: 16000, adjusted: false };

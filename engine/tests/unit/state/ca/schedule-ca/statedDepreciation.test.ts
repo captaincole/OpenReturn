@@ -14,9 +14,9 @@ import {
   makeBusinessFactKey,
   makeFarmFactKey,
   makeRentalFactKey,
+  RENTAL_KEYS,
   type BusinessFactValue,
   type FarmFactValue,
-  RENTAL_KEYS,
   type RentalFactValue,
 } from "../../../../../src/facts/index.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -86,8 +86,11 @@ const withActivity = (key: string, value: unknown, category: string) =>
   ]);
 
 const missing = (facts: ReturnType<typeof withActivity>) =>
-  evaluateScenario({ filing: { id: "t", taxYear: jisao.taxYear }, facts, decisions: jisao.decisions })
-    .filingInfo.missingInputs?.["schedule-ca"] ?? [];
+  evaluateScenario({
+    filing: { id: "t", taxYear: jisao.taxYear },
+    facts,
+    decisions: jisao.decisions,
+  }).filingInfo.missingInputs?.["schedule-ca"] ?? [];
 
 describe("Schedule CA line 3: a business's stated depreciation", () => {
   it("adds federal less California in column C: $10,000 federal, $2,000 California, $8,000", () => {

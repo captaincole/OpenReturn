@@ -252,7 +252,9 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
       : research3523 === false
         ? 0
         : caResearchDeductionReduction(inputs),
-    caPassiveBusiness: businesses.some((business) => business.value.materiallyParticipated === false),
+    caPassiveBusiness: businesses.some(
+      (business) => business.value.materiallyParticipated === false,
+    ),
     caDisabledAccessCredit: californiaDisabledAccessCredit(inputs),
     caFarmLaborCredits: farmCredit.credit > 0 ? farmCredit : undefined,
     businessDepreciationAdjustment: employeeDepreciation(
@@ -279,17 +281,17 @@ function workerStatusMissing(
 ): string[] {
   const keys = CA_EMPLOYEE_CLASSIFICATION_KEYS;
   return asked
-      ? missingInputs({
-          [keys.classifiedAsEmployee]: classified,
-          ...(classified
-            ? {
-                [keys.grossIncome]: amounts?.grossIncome,
-                [keys.netProfit]: amounts?.netProfit,
-                [keys.netLoss]: amounts?.netLoss,
-                [keys.selfEmploymentTaxDeduction]: amounts?.selfEmploymentTaxDeduction,
-                [keys.selfEmployedHealthInsurance]: amounts?.selfEmployedHealthInsurance,
-              }
-            : {}),
-        })
-      : [];
+    ? missingInputs({
+        [keys.classifiedAsEmployee]: classified,
+        ...(classified
+          ? {
+              [keys.grossIncome]: amounts?.grossIncome,
+              [keys.netProfit]: amounts?.netProfit,
+              [keys.netLoss]: amounts?.netLoss,
+              [keys.selfEmploymentTaxDeduction]: amounts?.selfEmploymentTaxDeduction,
+              [keys.selfEmployedHealthInsurance]: amounts?.selfEmployedHealthInsurance,
+            }
+          : {}),
+      })
+    : [];
 }

@@ -40,6 +40,20 @@ describe("Schedule CA Part I totals with a gap on a line they add", () => {
   });
 });
 
+describe("Schedule CA Part I totals while a line they add waits", () => {
+  it("leave line 10 and line 27 blank rather than the other lines' sum", () => {
+    // The farm deducts $5,000 of depreciation and does not state California's yet: line 6 waits.
+    const waiting = { ...farm, employmentCredits: undefined, expenses: { depreciation: 5000 } };
+    const farmFact = stated(makeFarmFactKey("walnuts"), waiting, "self_employment");
+    const { gap, value } = run(withFacts(jisao.facts, [farmFact]));
+    expect(gap("schedule-ca.0.line.b6_subtractions")).toBe(false);
+    expect(value("schedule-ca.0.line.b6_subtractions")).toBeUndefined();
+    expect(value("schedule-ca.2.line.b10_subtractions")).toBeUndefined();
+    expect(value("schedule-ca.3.line.c27_subtractions")).toBeUndefined();
+    expect(value("schedule-ca.3.line.c27_additions")).toBeUndefined();
+  });
+});
+
 describe("Schedule CA line 26 column A", () => {
   const line26 = (form: Record<string, unknown>) =>
     SCHEDULE_CA_BINDINGS["3.line.c26_federal"]?.(
