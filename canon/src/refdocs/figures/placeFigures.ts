@@ -14,9 +14,11 @@ export interface PlacedFigure {
   title: string;
   /** The chart as text: its title, then one row per box with its arrows. */
   rows: string[];
+  /** Where the chart's words and arrow words sit on the page, in PDF points (y goes up). */
+  region: FigureRegion;
 }
 
-interface Region {
+export interface FigureRegion {
   left: number;
   right: number;
   bottom: number;
@@ -91,7 +93,7 @@ function takeText(text: string, pool: Set<PositionedText>): PositionedText[] | n
   return taken;
 }
 
-function regionOf(items: readonly PositionedText[]): Region {
+function regionOf(items: readonly PositionedText[]): FigureRegion {
   return {
     left: Math.min(...items.map((item) => item.x)),
     right: Math.max(...items.map((item) => item.x + item.width)),
@@ -100,14 +102,21 @@ function regionOf(items: readonly PositionedText[]): Region {
   };
 }
 
-const inside = (item: PositionedText, region: Region, marginX = 0, marginY = 0): boolean =>
+const inside = (item: PositionedText, region: FigureRegion, marginX = 0, marginY = 0): boolean =>
   item.x >= region.left - marginX &&
   item.x <= region.right + marginX &&
   item.y >= region.bottom - marginY &&
   item.y <= region.top + marginY;
 
-/* Takes one chart's words from the pool, and fails on a word the transcription has wrong or leaves out. */
-function placeOne(figure: Figure, title: PositionedText[], pool: Set<PositionedText>): void {
+/*
+ * Takes one chart's words from the pool, and fails on a word the transcription
+ * has wrong or leaves out. Returns the region of everything it took.
+ */
+function placeOne(
+  figure: Figure,
+  title: PositionedText[],
+  pool: Set<PositionedText>,
+): FigureRegion {
   const used = [...title];
   for (const [name, text] of Object.entries(figure.boxes)) {
     const below = new Set([...pool].filter((item) => item.y < title[0].y));
@@ -124,13 +133,17 @@ function placeOne(figure: Figure, title: PositionedText[], pool: Set<PositionedT
   for (const item of [...pool]) {
     if (squash(item.str).length === 0) continue;
     if (isArrowWord(item)) {
-      if (inside(item, region, ARROW_MARGIN_X, ARROW_MARGIN_Y)) pool.delete(item);
+      if (inside(item, region, ARROW_MARGIN_X, ARROW_MARGIN_Y)) {
+        pool.delete(item);
+        used.push(item);
+      }
     } else if (inside(item, region)) {
       throw new Error(
         `figure ${figure.id}: page ${figure.page} prints "${item.str}" inside the chart, and no box has it`,
       );
     }
   }
+  return regionOf(used);
 }
 
 /*
@@ -154,13 +167,15 @@ export function placeFigures(
   });
   // Top chart last: each chart then searches only what the charts below it left.
   const bottomUp = [...titled].sort((upper, lower) => upper.title[0].y - lower.title[0].y);
-  for (const { figure, title } of bottomUp) placeOne(figure, title, pool);
+  const regions = new Map<string, FigureRegion>();
+  for (const { figure, title } of bottomUp) regions.set(figure.id, placeOne(figure, title, pool));
   return {
     rest: items.filter((item) => pool.has(item)),
     placed: figures.map((figure) => ({
       id: figure.id,
       title: figure.title,
       rows: figureRows(figure),
+      region: regions.get(figure.id)!,
     })),
   };
 }

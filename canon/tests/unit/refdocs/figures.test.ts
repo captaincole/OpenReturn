@@ -11,6 +11,7 @@ import {
   parseFigureFile,
   type Figure,
 } from "../../../src/refdocs/figures/figureFile.js";
+import { renderFigureImage } from "../../../src/refdocs/figures/figureImage.js";
 import { figureRows } from "../../../src/refdocs/figures/figureText.js";
 import { placeFigures } from "../../../src/refdocs/figures/placeFigures.js";
 
@@ -147,5 +148,19 @@ describe("the charts on Form 8915-F", () => {
     const faceText = printed.map((block) => block.text).join("\n");
     expect(faceText).toContain("Which lines on this form should I use? See CHARTS 1 and 2 below.");
     expect(faceText).not.toMatch(/CHART 1:|STOP!|▶/);
+  });
+
+  it("cuts each chart from page 1 as a PNG, as wide as the page's text", async () => {
+    const extracted = await extractPdf(blank);
+    const texts = extracted.pages.map((page) =>
+      extracted.canonicalText.slice(page.charStart, page.charEnd),
+    );
+    const bytes = new Uint8Array(await readFile(blank));
+    const [page] = await readFacePages(bytes, texts, await loadFigures(blank));
+    const chart2 = page.figures?.find((figure) => figure.id === "chart-2");
+    expect(chart2?.region.right).toBeGreaterThan(500);
+    expect(chart2?.region.top).toBeLessThan(300);
+    const png = await renderFigureImage(bytes, 1, chart2!.region);
+    expect(Buffer.from(png.slice(1, 4)).toString("latin1")).toBe("PNG");
   });
 });

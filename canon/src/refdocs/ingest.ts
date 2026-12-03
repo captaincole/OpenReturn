@@ -2,7 +2,7 @@ import { SOURCES_ROOT } from "@openreturn/sources";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, relative, resolve } from "node:path";
-import { setDocumentSource } from "../db/corpusFiles";
+import { setDocumentSource, setFigureImages, type FigureImage } from "../db/corpusFiles";
 import {
   deleteDocument,
   getDocument,
@@ -19,6 +19,7 @@ import { extractPdf, pdfPublished, type PageSlice } from "./extract";
 import { readFacePages } from "./face/detectFace";
 import { mergeFace } from "./face/mergeFace";
 import { loadFigures } from "./figures/figureFile";
+import { renderFigureImage } from "./figures/figureImage";
 import { figuresChanged, recordFiguresSha } from "./figures/figuresChange";
 import { parseHtmlDoc } from "./html/parseHtml";
 import { parseDoc, type ParsedDoc, type ParserStyle } from "./parse";
@@ -164,6 +165,8 @@ interface ExtractedDoc extends ParsedDoc {
   pages: PageSlice[];
   totalPages: number;
   published: string | null;
+  /** One picture for each chart of the figures file. */
+  figureImages: FigureImage[];
 }
 
 async function extractSource(input: IngestInput, path: string): Promise<ExtractedDoc> {
@@ -177,6 +180,7 @@ async function extractSource(input: IngestInput, path: string): Promise<Extracte
       sha256: createHash("sha256").update(bytes).digest("hex"),
       pages: [{ pageNum: 1, charStart: 0, charEnd: length }],
       totalPages: 1,
+      figureImages: [],
     };
   }
   const extracted = await extractPdf(path);
@@ -200,8 +204,16 @@ async function extractSource(input: IngestInput, path: string): Promise<Extracte
       `figure ${unplaced.id}: page ${unplaced.page} is not a page of the form; a chart in instructions or a publication is not supported yet`,
     );
   }
-  if (facePages.length === 0) return { ...extracted, ...parsed, published };
-  return { ...extracted, ...mergeFace(extracted, parsed, facePages, input.docId), published };
+  const figureImages: FigureImage[] = [];
+  for (const page of facePages) {
+    for (const figure of page.figures ?? []) {
+      const image = await renderFigureImage(bytes, page.pageNum, figure.region);
+      figureImages.push({ figureId: figure.id, pageNum: page.pageNum, image });
+    }
+  }
+  if (facePages.length === 0) return { ...extracted, ...parsed, published, figureImages };
+  const merged = mergeFace(extracted, parsed, facePages, input.docId);
+  return { ...extracted, ...merged, published, figureImages };
 }
 
 async function persistParsedDoc(
@@ -281,6 +293,7 @@ export async function ingestRefDoc(input: IngestInput): Promise<IngestResult> {
     blocks,
   });
   await setDocumentSource(input.docId, new Uint8Array(await readFile(sourcePath)));
+  await setFigureImages(input.docId, extracted.figureImages);
   await recordFiguresSha(input.docId, sourcePath);
 
   const embedded = await embedBlocks(blocks);

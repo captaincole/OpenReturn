@@ -55,6 +55,7 @@ A chart of boxes and arrows (Form 8915-F, "Which lines on this form should I use
 - Write the boxes in reading order: the block numbers them in the order of the file. Leave `answer` out for an arrow with no word.
 - Ingest checks the words: a box with a word the page does not print fails, and a box the file leaves out fails. It cannot check an arrow. Read each arrow against the form again before you commit.
 - The chart is one block of type `figure` in the section `figure-<id>`, after the form's own sections. Its words leave the face text.
+- Ingest also cuts the chart from the page as a PNG and stores it in corpus.db. It is the picture a person sees next to a citation; look at it after the first ingest (`GET /app/refdocs/<docId>/figures/<id>` on Canon).
 - `corpus status` lists a document whose figures file changed under `figures`; `corpus sync` re-ingests it.
 - A chart in instructions or a publication is not supported yet: ingest stops with a message.
 
