@@ -12,7 +12,15 @@ import { weilinDecisions } from "./decisions.js";
 import { weilinExpected } from "./expected.js";
 import { WEILIN_TAX_YEAR, WEILIN_USER_ID, weilinFacts } from "./facts.js";
 
-const FORM_IDS = ["form-7204", "form-1116", "schedule-3", "form-1040", "schedule-2", "form-8959"];
+const FORM_IDS = [
+  "form-7204",
+  "form-1116",
+  "schedule-3",
+  "form-1040",
+  "schedule-2",
+  "form-8959",
+  "form-6251",
+];
 
 export const weilinScenario: Scenario = {
   name: "weilin",

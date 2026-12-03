@@ -7,6 +7,7 @@ import {
 import { resolveIsoSpread } from "../../isoSpread.js";
 import { sum } from "../../money.js";
 import {
+  filesByItsLinesFallback,
   missingInputs,
   num,
   resolveMustFile,
@@ -19,27 +20,34 @@ import { resolve8834Info } from "../8834/resolveInfo.js";
 import { refuelingPersonalPart } from "../8911/resolveInfo.js";
 import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
 import type { Form6251FilingInfo } from "./filingInfo.js";
-import { missingAdjustmentAnswers, statedAdjustments, trustAmtItems } from "./statedInputs.js";
+import {
+  amtForeignTaxCarryovers,
+  missingAdjustmentAnswers,
+  statedAdjustments,
+  trustAmtItems,
+} from "./statedInputs.js";
 
 /*
  * irs-6251-inst-2025::sec::who-must-file::b01: attach Form 6251 when line 7 is more
- * than line 10, when a general business credit or the credits for prior year
- * minimum tax (8801), qualified electric vehicles (8834) or refueling property
- * (8911) are claimed, or when lines 2c through 3 are negative and line 7 would be
- * more than line 10 without them. KNOWN GAP: lines 7 and 10 need the evaluated
- * return, which the resolver cannot see. The rule sees only the incentive stock
- * option exercise, the one AMT adjustment the engine models: a spread above 0, or
- * a Form 3921 on file, files the form. A filer who owes AMT for another reason
- * still needs the explicit decision. A filed Form 8801 files the form too
- * (statement 3), and its line 23 reads line 9. So does a Form 8911 with a
- * personal use part (statement 3): its line 8 reads line 9. So does a Form 8834
- * (statement 3): its line 5 reads line 9; the form may file although Form
- * 8582-CR allows no credit and Form 8834 leaves the return. The resolver cannot
- * see whether line 10 of Form 8911 ends above 0, so the form may file for a
- * personal part that the tax limit leaves at 0 (KNOWN GAP). Form 3800 files it
- * for a general business credit outside the specified credits (statement 2:
- * "either line 6 ... or line 25 of Form 3800 is more than zero"); the resolver
- * sees the credit's line, not the line's amount (KNOWN GAP, as for Form 8911).
+ * than line 10 (statement 1), when a general business credit or the credits for
+ * prior year minimum tax (8801), qualified electric vehicles (8834) or refueling
+ * property (8911) are claimed (statements 2 and 3), or when lines 2c through 3 are
+ * negative and line 7 would be more than line 10 without them (statement 4).
+ * Statements 1 and 4 need the form's own lines, which the resolver cannot see:
+ * the spec's filesWhenItsLines tests them on the settled return
+ * (whoFilesByLines.ts), and filesByItsLinesFallback files the form on the pass
+ * that adds it. The resolver itself files the form for an incentive stock
+ * option exercise (a spread above 0, or a Form 3921 on file) before any line is
+ * known. A filed Form 8801 files the form too (statement 3), and its line 23 reads
+ * line 9. So does a Form 8911 with a personal use part (statement 3): its line 8
+ * reads line 9. So does a Form 8834 (statement 3): its line 5 reads line 9; the
+ * form may file although Form 8582-CR allows no credit and Form 8834 leaves the
+ * return. The resolver cannot see whether line 10 of Form 8911 ends above 0, so
+ * the form may file for a personal part that the tax limit leaves at 0 (KNOWN
+ * GAP). Form 3800 files it for a general business credit outside the specified
+ * credits (statement 2: "either line 6 ... or line 25 of Form 3800 is more than
+ * zero"); the resolver sees the credit's line, not the line's amount (KNOWN GAP,
+ * as for Form 8911).
  */
 export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
   const iso = resolveIsoSpread(inputs);
@@ -69,6 +77,7 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
         rule: "fallback: Form 3800 has a credit outside the specified credits (its line 6 or 25, and line 14 reads line 9)",
         value: generalBusinessCreditNeedsTmt(inputs),
       },
+      filesByItsLinesFallback(inputs, "form-6251"),
     ],
   });
   const itemizeDecision = inputs.decisionByKey.get("decisions.itemize_vs_standard");
@@ -84,6 +93,7 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
     (num(inputs, INVESTMENT_INTEREST_KEYS.disallowedCarryover) ?? 0) > 0;
   const amtAdjustments = statedAdjustments(inputs);
   const trust = trustAmtItems(inputs);
+  const amtCarryovers = amtForeignTaxCarryovers(inputs);
   return {
     mustFile: { "form-6251": resolution },
     /*
@@ -94,7 +104,8 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
      * for an exercise, so a return that files for another reason (Form 8801, the
      * decision) does not wait on it, and line 2i is blank.
      * Line 2t needs the independent producer answer for stated oil and gas
-     * wells. Line 2j waits with a trust K-1 that waits. The other stated
+     * wells. Line 2j waits with a trust K-1 that waits. Line 8 needs the AMT
+     * foreign tax credit carryover of a category whose regular one is above 0. The other stated
      * adjustments are not asked: absent means none (QUESTIONS.md).
      */
     missingInputs: {
@@ -108,6 +119,7 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
         ...(iso.hasExercise ? iso.missing : []),
         ...missingAdjustmentAnswers(amtAdjustments),
         ...(trust?.kind === "waiting" ? trust.factKeys : []),
+        ...amtCarryovers.missing,
       ],
     },
     itemizesDeductions,
@@ -117,6 +129,7 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
     isoSharesSoldInYear: iso.soldInYear,
     amtAdjustments,
     ...(trust ? { trustAmtItems: trust } : {}),
+    amtForeignTaxCarryover: amtCarryovers.carryovers,
   };
 }
 

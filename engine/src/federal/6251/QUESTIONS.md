@@ -62,3 +62,10 @@ Compared with PolicyEngine-US 2.155.7 (commit edf32cac4b), `variables/gov/irs/ta
 - **Not modeled there:** lines 2c to 2t and 3 (no depletion, ATNOLD, IDC or other adjustments), and the AMT foreign tax credit (line 8) is a bare input. Nothing to compare for the new rules.
 - **Scope differences, not bugs:** PolicyEngine keeps cents in the exemption phase-out (Should we do this now 14), and it takes the state refund for line 2b from an input amount; the engine takes it from Schedule 1 line 1 (Should we do this now 2).
 - **IRS Direct File:** it did not support returns with the AMT, so it has no Form 6251 logic to compare.
+
+## Line 8: readings of the AMT Form 1116 (2026-12-02)
+
+- Line 3e of the AMT Form 1116 is the regular line 3e plus Form 6251 lines 2g, 2h and 2i: the income that AMTI holds and taxable income does not. The other Part I adjustments are deductions, so they do not change gross income. No text lists the AMT gross income line by line (`amtForeignTaxCredit.ts`).
+- The AMT foreign tax credit carryover of a category is taken as 0 when its regular carryover is 0, as the AMT Form 4952 carryover of line 2c is; it is asked only when the regular one is above 0.
+- The high-taxed test of the AMT Form 1116 uses 28%, the top rate of section 55(b)(1), as the regular test uses the top regular rate.
+- Not figured (gaps): a filer who deducts state and local income taxes on Schedule A (the regular Form 1116's amounts are a gap there, and the AMT copy reads them), and a Schedule D filer with foreign capital gain distributions whose qualified dividends and gains are adjusted (Worksheet A or B or Pub. 514).
