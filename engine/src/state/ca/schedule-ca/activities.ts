@@ -23,9 +23,11 @@ import {
 import { caResearchDeductionReduction } from "../3523/figures.js";
 import { californiaDisabledAccessCredit } from "../3548/resolveInfo.js";
 import { form3801Scope } from "../3801/formScope.js";
+import { resolve3801Info } from "../3801/resolveInfo.js";
 import type { Form3885AActivity } from "../3885a/filingInfo.js";
 import { californiaAdjustment, form3885AFigures } from "../3885a/lines.js";
 import { caDepreciationActivities } from "../3885a/resolveInfo.js";
+import { californiaK1Amount } from "../k1California.js";
 import {
   statedDepreciationActivities,
   statedDifference,
@@ -36,9 +38,8 @@ import {
 /*
  * ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01: a passive activity's
  * difference goes to FTB 3801. A business that is also reclassified for
- * California (worker status) adds its stated loss and its FTB 3885A difference
- * both; the taxpayer's stated amounts are taken to leave depreciation out.
- * A passive business's difference is a gap: FTB 3801 does not model a passive
+ * California (worker status) leaves line 3 whole, depreciation included, so its
+ * FTB 3885A difference is not added (employeeDepreciation). A passive business's difference is a gap: FTB 3801 does not model a passive
  * business. A rental's goes through FTB 3801 when the rental needs that form
  * (a passive loss or carryover, state/ca/3801/formScope.ts): line 5 then takes
  * FTB 3801's Schedule E adjustment. A passive rental with only gains uses FTB
@@ -162,6 +163,52 @@ function farmAdjustment(stated: StatedDepreciation[]): DepreciationAdjustment {
 }
 
 /*
+ * A contractor who is an employee for California takes the whole Schedule C
+ * profit or loss off line 3 ("enter the amount of federal business income from
+ * line 3, column A, on line 3, column B",
+ * ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b04): its
+ * depreciation leaves with it, so its FTB 3885A difference is not added again.
+ * The stated totals cover "all such businesses" (caEmployeeClassification.ts)
+ * and do not name them: with one business on the return it is that one
+ * ("all"); with more, a business depreciation difference cannot be placed.
+ */
+const EMPLOYEE_DEPRECIATION_GAP =
+  "The taxpayer is an employee for California for some Schedule C work, and the return has more than one business: the stated amounts do not say which business is reclassified, so its FTB 3885A depreciation difference cannot be left out of line 3.";
+
+function reclassifiedBusiness(classified: boolean | undefined, businesses: number) {
+  if (classified !== true || businesses === 0) return "none" as const;
+  return businesses === 1 ? ("all" as const) : ("some" as const);
+}
+
+function employeeDepreciation(
+  reclassified: "none" | "all" | "some",
+  adjustment: DepreciationAdjustment,
+): DepreciationAdjustment {
+  if (reclassified === "all") return { subtraction: 0, addition: 0 };
+  const differs = adjustment.subtraction > 0 || adjustment.addition > 0;
+  return reclassified === "some" && differs
+    ? { ...adjustment, gap: EMPLOYEE_DEPRECIATION_GAP }
+    : adjustment;
+}
+
+/*
+ * Line 5: the California adjustment of each K-1 whose federal items go on
+ * Schedule E, column (c) of its California Schedule K-1 (k1California.ts).
+ * With FTB 3801 filed, line 5 takes FTB 3801's worksheet instead, so the
+ * answer is not asked. "waits" while a K-1 does not state it.
+ */
+function k1ScheduleEAdjustment(inputs: ResolverInputs) {
+  const k1 = californiaK1Amount(
+    inputs,
+    ["schedule_e_part_ii", "schedule_e_part_iii"],
+    "californiaScheduleEAdjustment",
+  );
+  if (k1.waitingKeys.length === 0) return { amount: k1.amount, waitingKeys: [] };
+  const files3801 = resolve3801Info(inputs).mustFile?.["form-3801"]?.value === true;
+  return { amount: "waits" as const, waitingKeys: files3801 ? [] : k1.waitingKeys };
+}
+
+/*
  * The worker-status answers are asked of a California filer with a business
  * (ca-540-sched-ca-inst-2025::sec::general-information::b19); the amounts once
  * the answer is yes.
@@ -187,19 +234,37 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
   const farmCredit = figuredLaborCreditReduction(inputs.facts, joint);
   const researchReduction = researchCreditDeductionReduction(inputs.facts, joint);
   const section179d = buildingDeductionKinds(inputs.facts);
-  const stated = statedDepreciationActivities(inputs.facts, joint);
+  const businesses = businessesOnReturn(inputs.facts, joint).businesses;
+  const employeeBusiness = reclassifiedBusiness(classified, businesses.length);
+  const stated = statedDepreciationActivities(inputs.facts, joint).filter(
+    (activity) => !(employeeBusiness === "all" && activity.kind === "business"),
+  );
+  const k1 = k1ScheduleEAdjustment(inputs);
+  const research3523 = inputs.decisionByKey.get("decisions.scope.must_file_3523");
   return {
     caSection179d: section179d.business || section179d.rental ? section179d : undefined,
     caEmployeeAmounts: amounts,
     caBusinessCreditAddBack: addBack > 0 ? addBack : undefined,
     caFederalResearchReduction: researchReduction > 0 ? researchReduction : undefined,
-    caResearchCreditReduction: files540 ? caResearchDeductionReduction(inputs) : undefined,
+    // FTB 3523 decided not to file: no California credit, so it reduces no research expense.
+    caResearchCreditReduction: !files540
+      ? undefined
+      : research3523 === false
+        ? 0
+        : caResearchDeductionReduction(inputs),
+    caPassiveBusiness: businesses.some((business) => business.value.materiallyParticipated === false),
     caDisabledAccessCredit: californiaDisabledAccessCredit(inputs),
     caFarmLaborCredits: farmCredit.credit > 0 ? farmCredit : undefined,
-    businessDepreciationAdjustment: adjustmentFor(inputs, "business", stated),
+    businessDepreciationAdjustment: employeeDepreciation(
+      employeeBusiness,
+      adjustmentFor(inputs, "business", stated),
+    ),
     rentalDepreciationAdjustment: adjustmentFor(inputs, "rental", stated),
     farmDepreciationAdjustment: farmAdjustment(stated),
+    caK1ScheduleEAdjustment: k1.amount,
     activityMissingInputs: [
+      // californiaScheduleEAdjustment on each K-1 holding with a Schedule E item (FTB 3801 not filed).
+      ...(files540 ? k1.waitingKeys : []),
       // californiaDepreciation on each activity whose depreciation is stated as one amount (statedDepreciation.ts).
       ...(files540 ? unstatedKeys(stated) : []),
       ...workerStatusMissing(asked, classified, amounts),

@@ -110,6 +110,8 @@ const davisDuplex: RentalFactValue = {
   personalUseDays: 0,
   rentsReceived: 14400,
   expenses: { insurance: 700, mortgageInterest: 4000, taxes: 2100, depreciationOrDepletion: 3000 },
+  // California's depreciation of the duplex is the federal amount.
+  californiaDepreciation: 3000,
   activeParticipation: true,
   allInvestmentAtRisk: true,
   priorYearUnallowedLoss: 2500,

@@ -89,6 +89,10 @@ export interface ScheduleCaFilingInfo
   /** Line 3 (businesses) and line 5 (rentals) columns B and C: the FTB 3885A differences. */
   businessDepreciationAdjustment?: DepreciationAdjustment;
   rentalDepreciationAdjustment?: DepreciationAdjustment;
+  /** Line 3: a Schedule C business the owner does not materially participate in (a passive activity). */
+  caPassiveBusiness?: boolean;
+  /** Line 5 columns B and C: the K-1s' California adjustments (column (c)) in total, signed; "waits" while one is not stated; undefined with no K-1. */
+  caK1ScheduleEAdjustment?: number | "waits";
   /** Line 6 columns B and C: each farm's stated depreciation against its californiaDepreciation. */
   farmDepreciationAdjustment?: DepreciationAdjustment;
 }

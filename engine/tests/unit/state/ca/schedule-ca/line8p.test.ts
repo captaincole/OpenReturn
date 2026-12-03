@@ -7,7 +7,11 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { CA_BUSINESS_LOSS_LIMIT_KEYS, makeRentalFactKey } from "../../../../../src/facts/index.js";
+import {
+  CA_BUSINESS_LOSS_LIMIT_KEYS,
+  makeK1HoldingFactKey,
+  makeRentalFactKey,
+} from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
@@ -33,12 +37,21 @@ const NO_CARRYOVER: TaxFactRow = {
   value: 0,
 };
 
-/* California's depreciation of the rental house is the federal amount (Schedule CA line 5). */
+/*
+ * Schedule CA line 5: California's depreciation of the rental house is the
+ * federal amount, and the K-1 shows no California adjustment.
+ */
 const RENTAL = makeRentalFactKey("mayene-street");
-const withCaliforniaAnswers = (row: TaxFactRow): TaxFactRow =>
-  row.key === RENTAL
-    ? { ...row, value: { ...(row.value as object), californiaDepreciation: 2600 } }
-    : row;
+const isHolding = (key: string) => key.startsWith(makeK1HoldingFactKey(""));
+const withCaliforniaAnswers = (row: TaxFactRow): TaxFactRow => {
+  if (row.key === RENTAL) {
+    return { ...row, value: { ...(row.value as object), californiaDepreciation: 2600 } };
+  }
+  if (isHolding(row.key)) {
+    return { ...row, value: { ...(row.value as object), californiaScheduleEAdjustment: 0 } };
+  }
+  return row;
+};
 
 function evaluateInCalifornia() {
   const result = evaluateScenario({
