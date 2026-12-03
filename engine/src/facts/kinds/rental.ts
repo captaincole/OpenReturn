@@ -7,6 +7,7 @@
  */
 
 import { isExcludedHome } from "../../federal/rentals/dwellingUse.js";
+import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -54,6 +55,8 @@ export interface RentalExpenses {
 export type RoyaltyActivityKind = "portfolio" | "passive" | "nonpassive";
 
 export interface RentalFactValue {
+  /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
+  methodChangeHold?: MethodChangeHold;
   /* On a joint return, whose property it is. */
   owner?: "taxpayer" | "spouse" | "joint";
   /* Line 1b. */

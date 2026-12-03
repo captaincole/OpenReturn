@@ -17,6 +17,14 @@
 
 type FactRow = { key: string; value: unknown; category: string };
 
+/*
+ * Never stated: a Form 3115 change holds the lines of its activity's schedule
+ * that receive the adjustment and the lines that add them. "waits": the
+ * change lacks an answer (federal/3115/placement.ts). "gap": Form 3115 does
+ * not file, so the adjustment is not placed (federal/3115/declined.ts).
+ */
+export type MethodChangeHold = { kind: "waits" } | { kind: "gap"; reason: string };
+
 /* A row of Schedule A, line 2, or of the line 26 statement: an amount with its effect on income. */
 export interface AdjustmentComponent {
   description: string;

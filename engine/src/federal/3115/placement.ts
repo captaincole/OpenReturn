@@ -23,6 +23,7 @@
 import {
   readAccountingMethodChangeFacts,
   type AdjustmentComponent,
+  type MethodChangeHold,
 } from "../../facts/kinds/accountingMethodChange.js";
 import type { ScopedDepreciation } from "../../facts/kinds/depreciation.js";
 import type { RentalFactValue } from "../../facts/kinds/rental.js";
@@ -68,9 +69,26 @@ export function methodChangeAmountsByActivity(
   return out;
 }
 
+/*
+ * The activities with a change that lacks an answer. Their receiving lines,
+ * and the lines that add them, wait (methodChangeHold): printing the other
+ * amounts without the adjustment would state a profit the answers do not give.
+ */
+export function waitingActivityKeys(facts: ReadonlyArray<FactRow>): Set<string> {
+  const changes = readAccountingMethodChangeFacts(facts).changes.map((change) => change.value);
+  return new Set(
+    changes
+      .filter((value) => missingAnswers(value, changes).length > 0)
+      .map((value) => value.activityKey),
+  );
+}
+
+const WAITS: MethodChangeHold = { kind: "waits" };
+
 type WithOtherLines = {
   otherIncome?: number;
   otherExpenses?: Array<{ description: string; amount: number }>;
+  methodChangeHold?: MethodChangeHold;
 };
 
 /* A business (Schedule C) or a farm (Schedule F): positive amounts to other income, negative ones to other expenses. */
@@ -79,8 +97,11 @@ export function withMethodChangeAdjustments<T extends { key: string; value: With
   facts: ReadonlyArray<FactRow>,
 ): T[] {
   const byActivity = methodChangeAmountsByActivity(facts);
-  if (byActivity.size === 0) return activities;
+  const waiting = waitingActivityKeys(facts);
+  if (byActivity.size === 0 && waiting.size === 0) return activities;
   return activities.map((activity) => {
+    if (waiting.has(activity.key))
+      return { ...activity, value: { ...activity.value, methodChangeHold: WAITS } };
     const entries = byActivity.get(activity.key);
     if (entries === undefined) return activity;
     const income = entries.filter((entry) => entry.amount > 0).map((entry) => entry.amount);
@@ -111,8 +132,11 @@ export function withRentalMethodChanges<T extends { key: string; value: RentalFa
   facts: ReadonlyArray<FactRow>,
 ): T[] {
   const byActivity = methodChangeAmountsByActivity(facts);
-  if (byActivity.size === 0) return properties;
+  const waiting = waitingActivityKeys(facts);
+  if (byActivity.size === 0 && waiting.size === 0) return properties;
   return properties.map((property) => {
+    if (waiting.has(property.key))
+      return { ...property, value: { ...property.value, methodChangeHold: WAITS } };
     const entries = byActivity.get(property.key);
     if (entries === undefined) return property;
     if (entries.some((entry) => entry.amount > 0)) {

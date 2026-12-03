@@ -75,8 +75,8 @@ describe("3115-F6: a change that lacks an answer places nothing by a default", (
     }));
     const run = evaluate(facts);
     expect(run.missing).toEqual([CONTRACTS]);
-    // Line 6 keeps only the complete change's part ($60,000 / 4), not 12,000 / 4 by default.
-    expect(run.value("schedule-c", "0.line.6")).toBe(15000);
+    // Line 6 waits for the answers (held.test.ts), never 12,000 / 4 by default.
+    expect(run.value("schedule-c", "0.line.6")).toBeUndefined();
   });
 });
 
@@ -176,9 +176,9 @@ describe("3115-F16: the eligible acquisition election covers every positive adju
       return fact;
     });
     const run = evaluate(facts);
-    // cash-to-accrual (+$60,000, "none") conflicts with the election; contract costs (+$12,000) takes 1 year.
+    // cash-to-accrual (+$60,000, "none") conflicts with the election, so the business's line 6 waits.
     expect(run.missing).toEqual([`${CHANGE_PREFIX}cash-to-accrual`]);
-    expect(run.value("schedule-c", "0.line.6")).toBe(12000);
+    expect(run.value("schedule-c", "0.line.6")).toBeUndefined();
   });
 
   it("both elect it: each positive adjustment is taken in full in 2025", () => {
