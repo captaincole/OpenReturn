@@ -14,6 +14,8 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { Form3801FilingInfo } from "../3801/filingInfo.js";
 import type { Form3803FilingInfo } from "../3803/filingInfo.js";
 import type { Form3913FilingInfo } from "../3913/filingInfo.js";
+import type { Form540FilingInfo } from "../540/filingInfo.js";
+import type { Form540NRFilingInfo } from "../540nr/filingInfo.js";
 import type { Form5870AFilingInfo } from "../5870a/filingInfo.js";
 import type { ScheduleD1FilingInfo } from "../schedule-d-1/filingInfo.js";
 import type { ScheduleDCaFilingInfo } from "../schedule-d-ca/filingInfo.js";
@@ -68,6 +70,9 @@ export interface ScheduleCaFilingInfo
       | "alimonyPaidAgreementDate"
       | "alimonyRecipientSsn"
     >,
+    // Line 30: the answers that change the standard deduction (standardDeduction.ts).
+    Pick<Form540FilingInfo, "form540Answers">,
+    Pick<Form540NRFilingInfo, "form540NRAnswers">,
     // The columns B and C the taxpayer states, and lines 19, 20 and 27 of Part II.
     ScheduleCaStatedInfo {
   /** Part II line 21: investment fees (misc_deductions.investment_fees), a California-only deduction. */
