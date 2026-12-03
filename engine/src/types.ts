@@ -30,8 +30,18 @@ export interface DerivationBlocked {
   reason: string;
   missingDecisionKey?: string;
   missingFactKeys?: string[];
-  /** An engine gap: Cade does not ask the user, and sum() counts it as 0. */
+  /** An engine gap: Cade does not ask the user, and a line that reads it is blank behind it (gapsOnRead.ts). */
   unsupported?: boolean;
+  /** A gap that a reading line counts as nothing: see assumedNone(). */
+  assumedNone?: boolean;
+  /** A blank line that read a gap: the gap it is behind (gapsOnRead.ts). Not a gap of its own. */
+  behindGap?: GapRoot;
+}
+
+/* The line where a gap starts, and its reason. */
+export interface GapRoot {
+  fieldId: string;
+  reason: string;
 }
 
 export const ok = <T>(
@@ -58,6 +68,17 @@ export const unsupported = (reason: string): Unsupported => ({
   ok: false,
   reason,
   unsupported: true,
+});
+
+/*
+ * A gap on a line that the engine has no input for: the line is a gap on
+ * every return where no fact or answer says the item exists, so on most
+ * returns nothing applies. The line itself shows the gap, and a line that
+ * reads it counts it as nothing. A line that reads any other gap is a gap.
+ */
+export const assumedNone = (reason: string): Unsupported => ({
+  ...unsupported(reason),
+  assumedNone: true,
 });
 
 export interface DerivationContext {

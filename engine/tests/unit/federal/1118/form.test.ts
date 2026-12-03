@@ -79,6 +79,13 @@ const SECTION_962_GAP_FIELDS = [
   "form-1040.line.18",
   "form-1040.line.22",
   "form-1040.line.24",
+  // The refund lines are blank with no refund; with a gap on line 24 they are blank behind it (gapsOnRead.ts).
+  "form-1040.line.34",
+  "form-1040.line.35a",
+  "form-1040.line.35b_routing_number",
+  "form-1040.line.35c_checking",
+  "form-1040.line.35c_savings",
+  "form-1040.line.35d_account_number",
   "form-1040.line.37",
 ];
 

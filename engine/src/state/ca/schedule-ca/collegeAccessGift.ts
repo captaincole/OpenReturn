@@ -14,7 +14,7 @@
 import type { BindingFn } from "../../../defineForm.js";
 import { isGap } from "../../../federal/3800/cells.js";
 import { numberOrBlank, sumOrBlank } from "../../../money.js";
-import { unsupported, type Unsupported } from "../../../types.js";
+import { assumedNone, unsupported, type Unsupported } from "../../../types.js";
 import type { Form3503FilingInfo } from "../3503/filingInfo.js";
 import { files3592 } from "../3592/creditUsed.js";
 import type { Form3592FilingInfo } from "../3592/filingInfo.js";
@@ -76,7 +76,8 @@ function collegeAccessPart(form: Form, info: Info): number | Unsupported | undef
 
 function line11Subtraction(form: Form, info: Info) {
   const part = collegeAccessPart(form, info);
-  return part === null ? unsupported(LINE_11_REASON) : part;
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  return part === null ? assumedNone(LINE_11_REASON) : part;
 }
 
 /*
@@ -91,8 +92,11 @@ function line14Subtraction(form: Form, info: Info) {
   const heritage = naturalHeritageLine12Subtraction(form as HeritageForm, info);
   const noHeritage = isGap(heritage) && heritage.reason === LINE_12_SUBTRACTIONS_GAP;
   if (part === null && noHeritage) {
-    // MANUAL EDIT: a stated line 13 column B amount (partIIStated.ts) is the line's one figured row.
-    return numberOrBlank(form["5.page2.charity_13_subtractions"]) ?? unsupported(LINE_14_REASON);
+    /*
+     * MANUAL EDIT: a stated line 13 column B amount (partIIStated.ts) is the line's one figured row.
+     * No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+     */
+    return numberOrBlank(form["5.page2.charity_13_subtractions"]) ?? assumedNone(LINE_14_REASON);
   }
   if (isGap(part)) return unsupported(LINE_14_REASON);
   if (isGap(heritage) && !noHeritage) return heritage;

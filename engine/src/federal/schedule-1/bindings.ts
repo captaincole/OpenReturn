@@ -3,7 +3,7 @@
 import { defineForm } from "../../defineForm.js";
 import { isUnsupported, sumWhenAllKnown } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
+import { assumedNone, unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
 import { scheduleOneLine4FromForm4684 } from "../4684/receivers.js";
 import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
@@ -53,7 +53,8 @@ export function register(): void {
         if (form4797Files(info)) return scheduleOneLine4(info, (fieldId) => form[fieldId]);
         const casualty = scheduleOneLine4FromForm4684(info);
         if (casualty.amount !== undefined || casualty.waits) return casualty.amount;
-        return unsupported(NO_FORM_4797_LINE_4);
+        // With neither form no input says the line applies: a reader counts the gap as nothing (gapsOnRead.ts).
+        return assumedNone(NO_FORM_4797_LINE_4);
       },
       "0.line.4_form_4797": (form, info) => {
         if (!form4797Files(info)) return unsupported(NO_FORM_4797_BOX);
@@ -149,12 +150,14 @@ export function register(): void {
               "0.line.12_taxable_medicare_advantage_distributions",
               "1.line.26_taxable_payments",
             ])
-          : unsupported(NO_FORM_8853_LINE_8E),
+          : // Without Form 8853 no input says the line applies: a reader counts the gap as nothing.
+            assumedNone(NO_FORM_8853_LINE_8E),
       // MANUAL EDIT: line 23 = Form 8853 line 5 (irs-1040-inst-2025::sec::line-23::b01; the 8853 form).
       "1.line.23": (_, info) =>
         files8853(info)
           ? form8853Total(info, ["0.line.5_archer_msa_deduction"])
-          : unsupported(NO_FORM_8853_LINE_23),
+          : // Without Form 8853 no input says the line applies: a reader counts the gap as nothing.
+            assumedNone(NO_FORM_8853_LINE_23),
       // MANUAL EDIT: Form 8889 lines 16 and 20 of each spouse's form (federal/8889/results.ts).
       "0.line.8f": (_, info) =>
         sumWhenAllKnown(
