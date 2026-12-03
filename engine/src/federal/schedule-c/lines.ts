@@ -15,41 +15,28 @@ import {
   type BusinessFactValue,
   type HomeOfficeSimplified,
 } from "../../facts/kinds/business.js";
-import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
+import { atLeast, roundDollars, roundToPlaces, sum, sumOrBlank } from "../../money.js";
 import {
   form8829Figures,
   homeOfficeActualGap,
   homeOfficeActualWaits,
   sharedHomeGap,
 } from "../8829/lines.js";
+import { daycareDecimal } from "../8829/partI.js";
 import { allowedBusinessLoss } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 import { costOfGoodsSold } from "./costOfGoodsSold.js";
+import { FORM_4797_LIMIT_GAP } from "./homeOfficeSales.js";
+import { carAndTruckExpenses, carAndTruckHeld } from "./vehicles.js";
 
-// irs-1040sc-inst-2025::sec::what-s-new::b01: 70 cents per business mile for 2025.
-export const STANDARD_MILEAGE_RATE = 0.7;
+export { carAndTruckExpenses, STANDARD_MILEAGE_RATE } from "./vehicles.js";
+
 // irs-1040sc-inst-2025::sec::simplified-method-worksheet::b01: line 3a, $5 a square foot.
 export const SIMPLIFIED_METHOD_RATE = 5;
 // irs-1040sc-inst-2025::sec::line-2-2::b01: line 2 takes at most 300 square feet.
 export const SIMPLIFIED_METHOD_MAX_SQUARE_FEET = 300;
-
-/*
- * Line 9: actual expenses other than parking and tolls (expenses.carAndTruck),
- * plus every vehicle's parking fees and tolls, plus business miles × the rate for
- * each vehicle on the standard mileage rate. Parking and tolls count on either
- * method: an actual expense (irs-pub-463-2025::sec::actual-car-expenses::b01) and
- * an addition to the mileage amount (irs-1040sc-inst-2025::sec::line-9::b01).
- * The rule that five or more vehicles used at once must use actual expenses is
- * not checked. Cents are kept until the total.
- */
-export function carAndTruckExpenses(business: BusinessFactValue): number | undefined {
-  const vehicles = business.vehicles ?? [];
-  const mileage = vehicles
-    .filter((vehicle) => vehicle.standardMileageRate)
-    .map((vehicle) => vehicle.businessMiles * STANDARD_MILEAGE_RATE);
-  const parkingAndTolls = vehicles.map((vehicle) => vehicle.parkingAndTolls);
-  return roundDollars(sumOrBlank(business.expenses?.carAndTruck, ...mileage, ...parkingAndTolls));
-}
+// Worksheet line 3c: "enter the result to two decimal places".
+const CENTS_PLACES = 2;
 
 /* Line 27b: the Part V total (line 48), each listed amount rounded, amortization included. */
 export function otherExpensesTotal(business: BusinessFactValue): number | undefined {
@@ -70,8 +57,9 @@ export function totalExpenses(business: BusinessFactValue): number | undefined {
     ([key]) => !FIGURED_LINES.includes(key as keyof BusinessExpenses),
   );
   const line13 = line13Depreciation(business);
-  // MANUAL EDIT: lines 16a and 16b held by Form 8990's limit hold the total too.
+  // MANUAL EDIT: lines 16a and 16b held by Form 8990's limit hold the total too, as does a held line 9.
   if (line13.kind !== "amount" || business.interestLimitHold !== undefined) return undefined;
+  if (carAndTruckHeld(business)) return undefined;
   return sumOrBlank(
     ...partII.map(([, amount]) => roundDollars(amount)),
     carAndTruckExpenses(business),
@@ -97,17 +85,18 @@ export function grossProfit(business: BusinessFactValue): number | undefined {
   return line4 === undefined ? undefined : netReceipts(business) - line4;
 }
 
-/* Line 7: line 5 plus line 6. */
+/* Line 7: line 5 plus line 6; undefined while either is unknown (otherIncomeGap.ts). */
 export function grossIncome(business: BusinessFactValue): number | undefined {
   const line5 = grossProfit(business);
-  return line5 === undefined ? undefined : line5 + roundDollars(business.otherIncome ?? 0);
+  if (line5 === undefined || business.otherIncomeGap !== undefined) return undefined;
+  return line5 + roundDollars(business.otherIncome ?? 0);
 }
 
 /* Line 29: line 7 (gross income) less line 28 (total expenses). */
 export function tentativeProfit(business: BusinessFactValue): number | undefined {
   const line7 = grossIncome(business);
   if (line7 === undefined || line13Depreciation(business).kind !== "amount") return undefined;
-  if (business.interestLimitHold !== undefined) return undefined;
+  if (business.interestLimitHold !== undefined || carAndTruckHeld(business)) return undefined;
   return line7 - (totalExpenses(business) ?? 0);
 }
 
@@ -151,20 +140,94 @@ function cappedSquareFeet(
 
 /*
  * Why line 30 (and so line 31) is a case the engine does not handle: not all
- * gross income is from the home (irs-1040sc-inst-2025::sec::line-1-2::b02), or
+ * gross income is from the home (irs-1040sc-inst-2025::sec::line-1-2::b02);
  * the owner's offices exceed the cap and the allocation is the taxpayer's
- * choice (line-30::b03). Undefined when line 30 can be figured or still waits
- * for an answer.
+ * choice (line-30::b03); a daycare area partly used exclusively, which the
+ * Daycare Facility Worksheet does not split; or one of the owner's businesses
+ * uses the simplified method and another Form 8829 (mixedMethods); or Form
+ * 4797 amounts of the business that could change the gross income limit
+ * (homeOfficeSales.ts). Undefined when line 30 can be figured or still waits.
  */
 export function homeOfficeGap(
   business: BusinessFactValue,
   onReturn: readonly BusinessFactValue[],
-): "partOfIncomeFromHome" | "areaAllocation" | undefined {
+): HomeOfficeGap | undefined {
+  if (mixedMethods(business, onReturn)) return "mixedMethods";
+  if (form4797LimitCouldChange(business, onReturn)) return "form4797Limit";
   if (!business.homeOffice) return undefined;
   if (business.homeOffice.allGrossIncomeFromHome === false) return "partOfIncomeFromHome";
+  if (business.homeOffice.daycare?.someAreaUsedExclusively) return "daycarePartlyExclusive";
   const areas = ownerSquareFeet(business, onReturn);
   if (areas.some((area) => area === undefined)) return undefined;
   return sum(...areas) > SIMPLIFIED_METHOD_MAX_SQUARE_FEET ? "areaAllocation" : undefined;
+}
+
+export type HomeOfficeGap =
+  | "partOfIncomeFromHome"
+  | "areaAllocation"
+  | "daycarePartlyExclusive"
+  | "mixedMethods"
+  | "form4797Limit";
+
+/* The reason for each line 30 case the engine does not handle (homeOfficeGap). */
+export const HOME_OFFICE_GAP: Record<HomeOfficeGap, string> = {
+  partOfIncomeFromHome:
+    "Not all of the business's gross income is from the home, and no fact gives the part that is (Simplified Method Worksheet line 1).",
+  areaAllocation:
+    "The home offices of two or more of the owner's businesses total more than 300 square feet, and no fact gives how the taxpayer allocates the 300 among the businesses.",
+  daycarePartlyExclusive:
+    "Part of the daycare area is used exclusively for the business and part is not, and the Daycare Facility Worksheet (Simplified Method Worksheet line 3b) does not split the area.",
+  mixedMethods:
+    "One of the owner's businesses uses the simplified method for its home office and another uses Form 8829. In one home, the simplified election applies to all of the owner's business uses (irs-1040sc-inst-2025::sec::line-30::b03), and no fact says whether the offices are in one home.",
+  form4797Limit: FORM_4797_LIMIT_GAP,
+};
+
+/* A gross income limit no Form 4797 gain can pass: the limit's upper end. */
+const NO_LIMIT = 1_000_000_000_000;
+
+/*
+ * Whether the business's Form 4797 sales could change line 30: the limit runs
+ * from line 29 less the most the sales can lose up to line 29, or to any gain
+ * when a sale can be of the home; line 30 is the same at both ends only when
+ * the limit does not bind. False while line 29 or an answer waits.
+ */
+function form4797LimitCouldChange(
+  business: BusinessFactValue,
+  onReturn: readonly BusinessFactValue[],
+): boolean {
+  const sales = business.form4797Sales;
+  const line29 = tentativeProfit(business);
+  if (sales === undefined || line29 === undefined) return false;
+  const lowest = line29 - sales.lossBound;
+  const highest = sales.homeGainPossible ? NO_LIMIT : line29;
+  const actual = business.homeOfficeActual;
+  if (actual) {
+    if (homeOfficeActualWaits(actual) || homeOfficeActualGap(actual)) return false;
+    return form8829Figures(actual, lowest).line36 !== form8829Figures(actual, highest).line36;
+  }
+  const office = business.homeOffice;
+  const line2 = office ? cappedSquareFeet(business, onReturn) : undefined;
+  if (!office || line2 === undefined) return false;
+  const line4 = line2 * simplifiedRate(office);
+  return Math.min(lowest, line4) !== Math.min(highest, line4);
+}
+
+/*
+ * "If you conduct more than one business that qualifies for this deduction in
+ * your home, your election to use the simplified method applies to all your
+ * qualified business uses of your home" (irs-1040sc-inst-2025::sec::line-30::b03);
+ * another home may use Form 8829 (line-30::b01, line-2-3::b10). One owner's
+ * businesses with a simplified office and an office by Form 8829: no fact says
+ * whether they are in one home, as for two offices by Form 8829
+ * (federal/8829/lines.ts SHARED_HOME_GAP).
+ */
+function mixedMethods(business: BusinessFactValue, onReturn: readonly BusinessFactValue[]) {
+  const others = onReturn.filter(
+    (other) => other !== business && ownerOf(other) === ownerOf(business),
+  );
+  if (business.homeOffice) return others.some((other) => other.homeOfficeActual !== undefined);
+  if (business.homeOfficeActual) return others.some((other) => other.homeOffice !== undefined);
+  return false;
 }
 
 /*
@@ -182,17 +245,30 @@ function form8829Line36(
   if (!office || line29 === undefined) return undefined;
   if (homeOfficeActualWaits(office) || office.allGrossIncomeFromHome !== true) return undefined;
   if (homeOfficeActualGap(office) || sharedHomeGap(business, onReturn)) return undefined;
+  if (homeOfficeGap(business, onReturn)) return undefined;
   return form8829Figures(office, line29).line36;
 }
 
 /*
+ * Worksheet line 3c: line 3a ($5) times line 3b, "to two decimal places". Line
+ * 3b is 1.0 for an area used exclusively, and the Daycare Facility Worksheet's
+ * line 3 for a daycare area used regularly but not exclusively: hours used
+ * over hours available (irs-1040sc-inst-2025::sec::line-3b::b01, line-2-3::b01),
+ * a decimal with four places as on Form 8829 line 6 (federal/8829/partI.ts).
+ */
+function simplifiedRate(office: HomeOfficeSimplified): number {
+  if (!office.daycare) return SIMPLIFIED_METHOD_RATE;
+  return roundToPlaces(SIMPLIFIED_METHOD_RATE * daycareDecimal(office.daycare), CENTS_PLACES);
+}
+
+/*
  * Line 30 by the Simplified Method Worksheet (line 5: the smaller of line 1 or
- * line 4, -0- if zero or less). Line 1 is line 29 only when all the business's
- * gross income is from the home use (irs-1040sc-inst-2025::sec::line-1-2::b01),
- * and no fact ties a Form 8949 or 4797 gain or loss to the business. Otherwise
+ * line 4, -0- if zero or less). Line 1 is line 29 when all the business's
+ * gross income is from the home use (irs-1040sc-inst-2025::sec::line-1-2::b01)
+ * and no Form 4797 sale of the business can change it (homeOfficeSales.ts). Otherwise
  * line 1 needs the part of gross income from the home (line-1-2::b02), which no
- * fact gives, so line 30 is blank (homeOfficeGap says why). Line 3b is 1.0:
- * the fact's area is used regularly and exclusively. onReturn is every business on the return.
+ * fact gives, so line 30 is blank (homeOfficeGap says why). Line 3c is
+ * simplifiedRate. onReturn is every business on the return.
  */
 export function homeOfficeExpenses(
   business: BusinessFactValue,
@@ -202,9 +278,10 @@ export function homeOfficeExpenses(
   const office = business.homeOffice;
   const line29 = tentativeProfit(business);
   if (!office || office.allGrossIncomeFromHome !== true || line29 === undefined) return undefined;
+  if (homeOfficeGap(business, onReturn)) return undefined;
   const line2 = cappedSquareFeet(business, onReturn);
   if (line2 === undefined) return undefined;
-  const line4 = line2 * SIMPLIFIED_METHOD_RATE;
+  const line4 = line2 * simplifiedRate(office);
   return roundDollars(atLeast(0, Math.min(line29, line4)));
 }
 
@@ -229,12 +306,13 @@ export function profitBeforeLossRules(
  * Line 31: line 29 less line 30. irs-1040sc-inst-2025::sec::line-31::b01–b02:
  * a loss waits for the at-risk and passive loss rules. With line G "Yes" and all
  * investment at risk (box 32a), neither reduces the loss
- * (irs-1040sc-inst-2025::sec::line-32::b02), so line 31 takes it. With line G
- * "Yes" and box 32b, Form 6198 figures the loss and the passive rules do not
- * apply (::line-32::b03): line 31 takes the loss Form 6198 allows (atRisk.ts),
- * blank while it waits. Form 8582 (line G "No") is not modeled: line 31 stays
- * blank then, and a profit with line G "No" (or unanswered) may carry
- * prior-year passive losses. A home office whose line 30 is blank leaves line 31
+ * (irs-1040sc-inst-2025::sec::line-32::b02), so line 31 takes it. With box 32b,
+ * Form 6198 figures the loss and the passive rules do not apply (::line-32::b03):
+ * line 31 takes the loss Form 6198 allows (atRisk.ts), blank while it waits.
+ * Line G "No" is a passive activity (passiveLossGap): a profit with no prior
+ * year unallowed passive loss is the net profit (line-31::b01); a loss or a
+ * prior year loss needs Form 8582, which does not take Schedule C businesses,
+ * so line 31 is blank then. A home office whose line 30 is blank leaves line 31
  * blank too. Schedule SE line 2 and Schedule 1 line 3 take this amount.
  */
 export function netProfit(
@@ -242,8 +320,25 @@ export function netProfit(
   onReturn: readonly BusinessFactValue[],
 ): number | undefined {
   const line31 = profitBeforeLossRules(business, onReturn);
-  if (line31 === undefined || business.materiallyParticipated !== true) return undefined;
+  if (line31 === undefined || business.materiallyParticipated === undefined) return undefined;
+  if (!business.materiallyParticipated && passiveLimitApplies(business, line31) !== false) {
+    return undefined;
+  }
   // MANUAL EDIT: with some investment not at risk a profit goes through Form 6198 too, for recapture.
   if (business.allInvestmentAtRisk === false) return allowedBusinessLoss(business, line31);
   return line31 >= 0 || business.allInvestmentAtRisk === true ? line31 : undefined;
 }
+
+/*
+ * A passive business (line G "No"): whether Form 8582 decides line 31 — a loss,
+ * or a profit with a prior year unallowed passive loss (irs-1040sc-inst-2025::sec::line-31::b01;
+ * line-g::b06). Undefined while the prior year loss is not stated.
+ */
+export function passiveLimitApplies(business: BusinessFactValue, line29Less30: number) {
+  if (line29Less30 < 0) return true;
+  const prior = business.priorYearUnallowedLoss;
+  return prior === undefined ? undefined : prior > 0;
+}
+
+export const PASSIVE_LOSS_GAP =
+  "Line G is No, so this business is a passive activity, and its loss or its prior year unallowed passive loss goes through Form 8582 before line 31 (irs-1040sc-inst-2025::sec::line-31::b01); the engine's Form 8582 does not take Schedule C businesses.";

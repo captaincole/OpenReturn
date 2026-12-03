@@ -5,7 +5,7 @@ import type { BusinessFactValue, HomeDaycare, HomeExpenses } from "../../facts/i
 import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
-import { tentativeProfit } from "../schedule-c/lines.js";
+import { HOME_OFFICE_GAP, homeOfficeGap, tentativeProfit } from "../schedule-c/lines.js";
 import { FIRST_USE_2025_GAP, line41Text } from "./depreciation.js";
 import type { Form8829FilingInfo } from "./filingInfo.js";
 import {
@@ -48,7 +48,13 @@ function figuresOf(info: Form8829FilingInfo) {
   const business = businessOf(info);
   const office = business?.homeOfficeActual;
   if (!business || !office) return undefined;
-  const gap = homeOfficeActualGap(office) ?? sharedHomeGap(business, info.form8829Businesses ?? []);
+  const onReturn = info.form8829Businesses ?? [];
+  // Schedule C's line 30 gap of a Form 4797 sale that could change line 8 (schedule-c/homeOfficeSales.ts).
+  const officeGap = homeOfficeGap(business, onReturn);
+  const gap =
+    homeOfficeActualGap(office) ??
+    sharedHomeGap(business, onReturn) ??
+    (officeGap ? HOME_OFFICE_GAP[officeGap] : undefined);
   if (gap) return unsupported(gap);
   const line29 = tentativeProfit(business);
   if (line29 === undefined || homeOfficeActualWaits(office)) return undefined;

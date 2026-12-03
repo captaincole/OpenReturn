@@ -52,7 +52,19 @@ function exemptBusinessKeys(answers: ReturnType<typeof readSelfEmploymentTaxAnsw
 }
 
 /*
- * Line 2: the person's businesses that Form 4361 does not exempt. Line 31 is
+ * "Notary public. Do not enter your net profit from line 31 on Schedule SE
+ * (Form 1040), line 2" (irs-1040sc-inst-2025::sec::line-31::b03): a notary's
+ * service "does not constitute a trade or business" (cfr-26-2025::sec::s1.1402(c)-2::b).
+ * With other self-employment income, the Schedule SE instructions enter it on
+ * line 2 and take it off on line 3 next to "Exempt—Notary"
+ * (irs-1040sse-inst-2025::sec::income-and-losses-not-included-in-net::b01);
+ * the form has no field for that note, so the engine leaves it off line 2, as
+ * it does a business Form 4361 exempts. Line 3 is the same either way.
+ */
+const notaryBusiness = (business: Business) => business.value.notaryPublic === true;
+
+/*
+ * Line 2: the person's businesses that Form 4361 does not exempt, other than a notary's. Line 31 is
  * their net profit; line 7, their gross income, is what the nonfarm optional
  * method reads (the form, Part II, note 4). A blank line 31 that is a
  * tentative loss (line 29 < 0) can only add a limited loss, so when the known
@@ -116,7 +128,10 @@ export function selfEmploymentParts(inputs: ResolverInputs, owner: Owner) {
   const profits = own.map(profitOf);
   const allKnown = profits.every((profit) => profit !== undefined);
   const scheduleCNetProfit = own.length === 0 || !allKnown ? undefined : sum(...profits);
-  const line2Businesses = own.filter((business) => !exempt.has(business.key));
+  // A notary public's fees are not self-employment income (notaryBusiness).
+  const line2Businesses = own.filter(
+    (business) => !exempt.has(business.key) && !notaryBusiness(business),
+  );
   const line2 = line2Part(line2Businesses, profitOf);
   const farm = farmPart(inputs, owner);
   const methods = optionalMethods(answers, farm, line2.amounts);
