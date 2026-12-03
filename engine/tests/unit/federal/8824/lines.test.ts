@@ -453,13 +453,14 @@ describe("Form 8824 Part II branches (the form's text under lines 7 and 10; line
     expect(outcome.kind === "filed" && outcome.form.route.waits).toBe(true);
   });
 
-  it("a third year after the exchange does not file", () => {
+  // A stated disposition in the window (one a suspension of the 2 years kept open) files: lawAudit.test.ts, 8824-F2.
+  it("a third year after the exchange does not file with no disposition stated", () => {
     const outcome = evaluateExchange({
       key: "like_kind_exchange.test",
       value: exchange({
         givenUp: { dateTransferred: "2022-12-31" },
         received: { dateReceived: "2022-12-31" },
-        relatedParty: { ...related, relatedPartyDisposed: true, taxpayerDisposed: false },
+        relatedParty: { ...related, relatedPartyDisposed: false, taxpayerDisposed: false },
       }),
     });
     expect(outcome.kind).toBe("not_this_year");
