@@ -15,6 +15,7 @@ import {
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
   RETURN_HEADER_KEYS,
   SPOUSE_KEYS,
+  makeGovernmentPaymentsFactKey,
   makeW2FactKey,
   type W2FactValue,
 } from "../../../../../src/facts/index.js";
@@ -342,6 +343,30 @@ describe("540-F16: IRC Section 453A interest on line 63 (ca-rtc-2025::sec::s1756
       ]),
     );
     expect(run.line("line.63_other_taxes_credit_recapture")).toBeUndefined();
+  });
+});
+
+describe("540-F17 and 540-F18: line 71 (line-71-california-income-tax-withheld::b01)", () => {
+  const w2 = jarnaScenario.facts.find((fact) => fact.key === DESIGN_W2)!.value as W2FactValue;
+  const base = evaluate(jarnaScenario);
+  const line71 = (run: ReturnType<typeof evaluate>) =>
+    run.line("line.71_ca_income_tax_withheld") as number;
+
+  it("F17: adds $500 of California tax withheld on a Form 1099-G", () => {
+    const form1099G = added(jarnaScenario, makeGovernmentPaymentsFactKey("edd", "1"), {
+      payerName: "Employment Development Department",
+      box1: 4_000,
+      box10a: "CA",
+      box11: 500,
+    });
+    const run = evaluate(jarnaScenario, factsOf(jarnaScenario, {}, [form1099G]));
+    expect(line71(run)).toBe(line71(base) + 500);
+  });
+
+  it("F18: leaves out $3,000 of New York tax on a W-2 whose box 15 is NY", () => {
+    const newYork = { ...w2, box15: "NY", box17: 3_000 };
+    const run = evaluate(jarnaScenario, factsOf(jarnaScenario, { [DESIGN_W2]: newYork }));
+    expect(line71(run)).toBe(line71(base) - (w2.box17 ?? 0));
   });
 });
 

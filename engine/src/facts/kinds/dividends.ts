@@ -22,6 +22,9 @@ export interface DividendBoxes {
   box10?: number; // Non-cash liquidation distributions
   box12?: number; // Exempt-interest dividends
   box13?: number; // Specified private activity bond interest dividends
+  box14?: string; // State (Form 540 line 71, Schedule A line 5a)
+  box15?: string; // State identification no.
+  box16?: number; // State tax withheld
 }
 
 /* Amounts in U.S. dollars, or in the currency of `foreignCurrency` (foreignCurrency.ts). */

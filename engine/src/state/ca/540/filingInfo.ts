@@ -54,7 +54,7 @@ export interface Form540FilingInfo
 
   /** W-2 Box 16 sum. */
   w2StateWages?: Money;
-  /** W-2 Box 17 sum. */
+  /** W-2 box 17 sum of the W-2s whose box 15 is California or blank (withholding.ts). */
   w2StateWithholding?: Money;
   /** Line 71: California tax withheld on the W-2G and the 1099s (withholding.ts), cents kept. */
   caWithholdingOtherForms?: number;

@@ -20,7 +20,10 @@ import {
 } from "./resolverInputs.js";
 import { files540TwoEZ } from "./state/ca/540-2ez/mustFile.js";
 import type { Form540FilingInfo } from "./state/ca/540/filingInfo.js";
-import { californiaWithholdingOtherForms } from "./state/ca/540/withholding.js";
+import {
+  californiaW2Withholding,
+  californiaWithholdingOtherForms,
+} from "./state/ca/540/withholding.js";
 import { form540MustFile } from "./state/ca/540nr/mustFile.js";
 import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
 import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
@@ -86,8 +89,9 @@ export function resolve540Info(inputs: ResolverInputs): Form540FilingInfo {
     w2StateWages: hasW2(inputs)
       ? (sumW2Box(inputs, "box16") as Form540FilingInfo["w2StateWages"])
       : undefined,
+    // Line 71: California's box 17 only, not another state's (withholding.ts).
     w2StateWithholding: hasW2(inputs)
-      ? (sumW2Box(inputs, "box17") as Form540FilingInfo["w2StateWithholding"])
+      ? (californiaW2Withholding(inputs) as Form540FilingInfo["w2StateWithholding"])
       : undefined,
     caWithholdingOtherForms: californiaWithholdingOtherForms(inputs),
     w2CaSdiTotal: sumCaSdi(factsInCategory(inputs, "wages")) as Form540FilingInfo["w2CaSdiTotal"],
