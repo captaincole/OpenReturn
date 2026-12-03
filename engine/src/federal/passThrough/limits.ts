@@ -17,14 +17,7 @@
 import type { FilingStatus } from "../../values.js";
 import type { PassiveRentals } from "../8582/rentalRows.js";
 import { activityLosses, atRiskLimit, needsForm6198 } from "./atRisk.js";
-import {
-  basisItems,
-  figureBasis,
-  isPartIIIItem,
-  soldSomeShares,
-  withAmount,
-  type BasisFigures,
-} from "./basis.js";
+import { basisItems, figureBasis, isPartIIIItem, withAmount, type BasisFigures } from "./basis.js";
 import type { OtherBusinessLosses } from "./excessBusinessLoss.js";
 import type { OtherPassiveActivities } from "./form8582Rows.js";
 import { hasCarriedBasisLoss, type PassThroughEntity, type PassThroughItem } from "./items.js";
@@ -149,10 +142,13 @@ function partnershipEnded(entity: PassThroughEntity): string | undefined {
  * limited to the owner's basis, and a distribution above basis is a gain
  * (irs-1120sk1-inst-2025::sec::box-16-items-affecting-shareholder-basis::b02).
  * With no loss, deduction, distribution or loan repayment, no loss carried
- * from an earlier year, and the interest still held, nothing is limited. An
- * S corporation shareholder's basis is Form 7203's (basis.ts); a partner's is
- * the worksheet's (partnerBasis.ts). A beneficiary has no basis limit on a K-1
- * (Form 1041).
+ * from an earlier year (and a partnership interest still held), nothing is limited. An
+ * S corporation shareholder's basis is Form 7203's (basis.ts), a disposal of
+ * stock included (disposal.ts): the losses the basis does not cover carry,
+ * or are lost when all of the stock is gone. The gain or loss on the sale is
+ * a Form 8949 row from a trade fact, as for a partnership. A partner's basis
+ * is the worksheet's (partnerBasis.ts). A beneficiary has no basis limit on a
+ * K-1 (Form 1041).
  */
 export const basisLimit: LimitStage = perEntity(({ entity, items }) => {
   if (entity.form === "1041") return passAll(items);
@@ -167,20 +163,6 @@ export const basisLimit: LimitStage = perEntity(({ entity, items }) => {
       return passAll(items);
     }
     return partnershipBasis(entity, items);
-  }
-  if (soldSomeShares(entity)) {
-    return unsupportedFor(
-      entity,
-      [],
-      "the shareholder held fewer shares at the end of the year than at the start: a sale of stock checks Schedule E line 28 column (e) and needs the basis computation (Form 7203) and the gain or loss on the sale, which are not modeled.",
-    );
-  }
-  if (entity.holding?.disposedOfEntirely === true || entity.k1.finalK1 === true) {
-    return unsupportedFor(
-      entity,
-      [],
-      "an ended interest (a final K-1, or all of the stock or interest disposed of) needs the basis at the disposal and the gain or loss on it, which are not modeled.",
-    );
   }
   const limited = basisItems(items);
   if (limited.length === 0 && !hasCarriedBasisLoss(entity.holding)) return passAll(items);
