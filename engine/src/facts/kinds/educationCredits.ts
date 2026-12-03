@@ -112,7 +112,21 @@ export interface EducationCreditStudentFactValue {
   /* Line 26: convicted, before the end of 2025, of a felony for possessing or distributing a controlled substance. */
   felonyDrugConviction: boolean;
   academicPeriods: EducationAcademicPeriod[];
+  /*
+   * Asked only when line 22(2) is No for every institution: why the student
+   * has no 2025 Form 1098-T. "To be eligible to claim the American
+   * opportunity credit or the lifetime learning credit, the law requires a
+   * taxpayer (or a dependent) to have received Form 1098-T"
+   * (irs-8863-inst-2025::sec::future-developments::b01; 26 U.S.C. 25A(g)(8)),
+   * except when "the student's educational institution isn't required to
+   * furnish a Form 1098-T" ("not_required", b02) or "After January 31, 2026,
+   * but before you file the return, you or the student" asked the institution
+   * for it ("requested", b03). "neither": no credit for this student.
+   */
+  form1098TException?: Form1098TException;
 }
+
+export type Form1098TException = "not_required" | "requested" | "neither";
 
 /*
  * Part I line 7: the filer's answers to the questions of

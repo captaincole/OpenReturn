@@ -43,8 +43,8 @@ Each item is a place where the form and its instructions do not settle a rule. I
 ## 7. Student requirements the form does not ask
 
 - Text: requirement 5 (a TIN by the due date), 6 (a 2025 Form 1098-T, or the request procedure) and 7 (the EIN on Form 8863) (`american-opportunity-credit::b05`, `b06`).
-- Default: the engine gates the American opportunity credit on lines 23–26 only. A missing EIN where line 22(4) asks for it makes that line wait, and the form asks for the student fact again. A "No" on line 22(2) for every institution does not block the credit: the request procedure (`future-developments::b03`) is Cade's question.
-- Changes dollars: yes, for a student with no Form 1098-T whose filer did not follow the procedure.
+- Default: the engine gates the American opportunity credit on lines 23–26. A missing EIN where line 22(4) asks for it makes that line wait, and the form asks for the student fact again. A "No" on line 22(2) for every institution asks why (`form1098TException`, law audit 8863-F4): the institution need not furnish one (`future-developments::b02`), the filer asked for it after January 31, 2026 (`b03`), or neither. Neither gives the student no qualified expenses for either credit (26 U.S.C. 25A(g)(8)). Own reading: a Yes for any one of the student's institutions meets the requirement, since academic periods are not tied to an institution.
+- Changes dollars: yes, when a student has a Form 1098-T from one institution and not from another that does not meet an exception.
 
 ## 8. Who cannot claim a credit
 

@@ -141,3 +141,52 @@ describe("8863-F3: lines 3 and 14 add the income excluded from Puerto Rico", () 
     expect(run.pending).toContain(PUERTO_RICO_RESIDENCE_KEY);
   });
 });
+
+/* Perrin's student fact with one school that sent no Form 1098-T for 2025. */
+const noForm = (exception?: string) => ({
+  ...perrinValue,
+  institutions: [
+    {
+      name: "Mesa Online Institute",
+      address: "PO Box 12, Tucson, AZ 85701",
+      ein: "00-0008869",
+      received2025Form1098T: false,
+      received2024Form1098TBox7: false,
+    },
+  ],
+  ...(exception === undefined ? {} : { form1098TException: exception }),
+});
+const singleWith = (value: unknown) =>
+  evaluate(
+    replace(
+      singleFacts([notClaimed]).filter((fact) => !fact.key.endsWith(".1098t.perrin")),
+      PERRIN_KEY,
+      value,
+    ),
+    withDecision("decisions.scope.filing_status", "single"),
+  );
+
+describe("8863-F4: a student with no Form 1098-T needs an exception", () => {
+  it("No on line 22(2) for every school and no exception: no credit, not $2,500", () => {
+    const run = singleWith(noForm("neither"));
+    expect(run.value(FORM, "1.line.30_aoc_tentative_credit_student")).toBe(0);
+    expect(run.value(FORM, "0.line.1_total_part3_line_30")).toBe(0);
+    expect(run.value(FORM, LINE_8) ?? 0).toBe(0);
+    expect(run.value(FORM, LINE_19) ?? 0).toBe(0);
+  });
+
+  it("the answer missing: the student fact is asked again and the totals wait", () => {
+    const run = singleWith(noForm());
+    expect(run.pending).toContain(PERRIN_KEY);
+    expect(run.value(FORM, "0.line.1_total_part3_line_30")).toBeUndefined();
+    expect(run.value(FORM, LINE_19)).toBeUndefined();
+  });
+
+  it("the school need not furnish one, or it was asked for after January 31, 2026: the credit stands", () => {
+    for (const exception of ["not_required", "requested"]) {
+      const run = singleWith(noForm(exception));
+      expect(run.value(FORM, "1.line.30_aoc_tentative_credit_student")).toBe(2500);
+      expect([run.value(FORM, LINE_8), run.value(FORM, LINE_19)]).toEqual([1000, 1500]);
+    }
+  });
+});

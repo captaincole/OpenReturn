@@ -132,7 +132,10 @@ function figure(
     aotcBarred: inputs.factByKey.get(FORM_8862_KEYS.aotcBarredByIrs) === true,
     claimedAsDependent: dependent,
     puertoRicoExcluded: puertoRicoExcluded(inputs),
-    totalsWait: unnamed.length > 0 || dependent === "waits",
+    totalsWait:
+      unnamed.length > 0 ||
+      dependent === "waits" ||
+      students.some((student) => student.form1098TWaits),
   };
   const required = requiredAnswers(
     students,

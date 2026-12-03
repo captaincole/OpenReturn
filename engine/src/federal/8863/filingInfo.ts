@@ -36,6 +36,8 @@ export interface StudentPartIII {
   line31?: number;
   /* An answer of line 22 is missing (the EIN, or line 22(2) with no Form 1098-T). */
   waits: boolean;
+  /* No Form 1098-T from any institution and no answer on why: lines 27–31 wait. */
+  form1098TWaits: boolean;
 }
 
 /* One printed page 2: a student, from one institution on. A continuation page stops at line 22. */
@@ -72,7 +74,10 @@ export interface Form8863Figured {
    * "waits" while it is missing; undefined without the fact.
    */
   puertoRicoExcluded?: number | "waits";
-  /* An answer the totals need is missing (studentsMissing, the dependency answer): lines 1–19 wait. */
+  /*
+   * An answer the totals need is missing (studentsMissing, the dependency
+   * answer, a student's Form 1098-T exception): lines 1–19 wait.
+   */
   totalsWait: boolean;
 }
 
