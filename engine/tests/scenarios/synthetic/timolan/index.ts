@@ -18,7 +18,7 @@ const FORM_IDS = ["form-1118-schedule-i", "form-1118", "form-1040"];
 export const timolanScenario: Scenario = {
   name: "timolan",
   description:
-    "Single TX filer who prepares his corporation's Schedules I (Form 1118): the reduction of foreign oil and gas taxes in the general category, and a carryover used in the foreign branch category; nothing reaches his Form 1040.",
+    "Single TX filer who prepares his corporation's Schedules I (Form 1118): the reduction of foreign oil and gas taxes in the general category, and a carryover used in the foreign branch category; Form 1040 line 16 adds the section 962 tax, $0 here (box 3 “962 0”).",
   verification: "unverified",
   taxYear: TIMOLAN_TAX_YEAR,
   userId: TIMOLAN_USER_ID,

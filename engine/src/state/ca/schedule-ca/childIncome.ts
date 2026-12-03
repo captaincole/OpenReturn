@@ -27,7 +27,7 @@ export const LINE_8Z_ADDITIONS_GAP =
 const LINE_9A_ADDITIONS_GAP =
   "Section B line 9a col C — aggregates other-income additions we don't model yet.";
 /* ::line-6::b01, last paragraph: "part or all" of the child's capital gain distributions go on Schedule D (540) instead. */
-const SCHEDULE_D_GAP =
+export const CHILD_CAPITAL_GAIN_GAP =
   "Schedule D (540) files and a child's capital gain distributions reach line 6 of FTB 3803 or Form 8814: the instructions move part or all of them to Schedule D (540) and do not say how much.";
 /* The label FTB asks for on line 8z (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b16). */
 const FTB_3803_LABEL = "FTB 3803";
@@ -51,7 +51,7 @@ function childLine8z(form: FormAccessor<ScheduleCa>, info: ScheduleCaFilingInfo,
   if (line8z.kind === "waits") return "waits";
   if (line8z.kind === "unsupported") return { gap: line8z.reason };
   if (line8z.childCapitalGainDistributions && info.mustFile?.["schedule-d-ca"]?.value === true) {
-    return { gap: SCHEDULE_D_GAP };
+    return { gap: CHILD_CAPITAL_GAIN_GAP };
   }
   if (otherLine8zItems(form, line8z.federalLine12)) return { gap: noChild };
   return line8z;
@@ -69,7 +69,7 @@ function childColumn(pick: "subtraction" | "addition", noChild: string) {
   };
 }
 
-/* Line 9a col C: lines 8a through 8z, column C. Only line 8z has a column C rule. */
+/* Line 9a col C: lines 8a through 8z, column C: the lines below are the ones with a column C rule. */
 export const OTHER_INCOME_ADDITIONS = [
   "1.line.b8a_additions",
   "1.line.b8c_additions",

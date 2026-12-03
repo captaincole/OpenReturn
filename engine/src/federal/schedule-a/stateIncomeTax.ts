@@ -3,7 +3,7 @@
  * local income taxes paid in 2025, on the cash basis
  * (irs-1040sa-inst-2025::sec::state-and-local-income-taxes::b01, ::b02):
  * - tax withheld from pay (W-2 boxes 17 and 19) and on the other information
- *   returns the engine holds (W-2G box 15, 1099-G box 11, 1099-INT box 17,
+ *   returns the engine holds (W-2G box 15, 1099-G box 11, 1099-DIV box 16, 1099-INT box 17,
  *   1099-K box 8, 1099-MISC box 16, 1099-NEC box 5, 1099-R boxes 14 and 17),
  *   for every state and locality;
  * - mandatory contributions to a state disability or family leave fund, from
@@ -19,6 +19,7 @@ import {
   getGovernmentPaymentsFacts,
   getNonemployeeCompensationFacts,
   getPaymentTransactionsFacts,
+  isDividendFactKey,
   isInterestFactKey,
   isMiscIncomeFactKey,
   isRetirementDistributionFactKey,
@@ -39,29 +40,67 @@ function rowsWithKey(inputs: ResolverInputs, category: string, isKey: (key: stri
   return boxesOf(factsInCategory(inputs, category).filter((row) => isKey(row.key)));
 }
 
-/* The amounts in one box of each form. */
-const amountsIn = (forms: Box[], box: string): unknown[] => forms.map((form) => form[box]);
-
-/* Withholding on the Forms W-2: state (box 17) and local (box 19) income tax. */
-function wageWithholding(inputs: ResolverInputs): unknown[] {
-  const forms = boxesOf(factsInCategory(inputs, "wages"));
-  return [...amountsIn(forms, "box17"), ...amountsIn(forms, "box19")];
+/*
+ * One amount of income tax withheld on an information return, with what its
+ * form prints next to it: the state box (a state, or a state and the payer's
+ * state number) of a state tax, the locality of a local tax. Form 540 line 71
+ * reads the state taxes of California (state/ca/540/withholding.ts).
+ */
+export interface TaxWithheld {
+  amount: unknown;
+  /* "state": a state income tax box; "local": a city, local or county tax box. */
+  level: "state" | "local";
+  /* The state box, or the locality name, as printed; undefined when blank. */
+  where: unknown;
+  /* "W-2", or another form: Form 540 line 71 adds the W-2s on their own. */
+  form: "W-2" | "other";
 }
 
-/* Withholding on the other information returns, every state and locality (::b01). */
-function otherFormsWithholding(inputs: ResolverInputs): unknown[] {
-  const retirement = rowsWithKey(inputs, "retirement", isRetirementDistributionFactKey);
+/* The amount box and the state box of each form of one kind. */
+const withheldIn = (
+  forms: Box[],
+  amountBox: string,
+  whereBox: string,
+  level: TaxWithheld["level"] = "state",
+  form: TaxWithheld["form"] = "other",
+): TaxWithheld[] =>
+  forms.map((each) => ({ amount: each[amountBox], level, where: each[whereBox], form }));
+
+/* Withholding on the Forms W-2: state (box 17, state in box 15) and local (box 19, locality in box 20). */
+function wageWithholding(inputs: ResolverInputs): TaxWithheld[] {
+  const forms = boxesOf(factsInCategory(inputs, "wages"));
   return [
-    ...amountsIn(getGamblingWinningsFacts(inputs.facts) as unknown as Box[], "box15"),
-    ...amountsIn(getGovernmentPaymentsFacts(inputs.facts) as unknown as Box[], "box11"),
-    ...amountsIn(rowsWithKey(inputs, "investment_income", isInterestFactKey), "box17"),
-    ...amountsIn(boxesOf(getPaymentTransactionsFacts(inputs.facts)), "box8"),
-    ...amountsIn(rowsWithKey(inputs, "other", isMiscIncomeFactKey), "box16"),
-    ...amountsIn(boxesOf(getNonemployeeCompensationFacts(inputs.facts)), "box5"),
-    ...amountsIn(retirement, "box14"),
-    ...amountsIn(retirement, "box17"),
+    ...withheldIn(forms, "box17", "box15", "state", "W-2"),
+    ...withheldIn(forms, "box19", "box20", "local", "W-2"),
   ];
 }
+
+/*
+ * Withholding on the other information returns, every state and locality
+ * (::b01): W-2G box 15 (state in box 13), 1099-G box 11 (box 10a), 1099-DIV
+ * box 16 (box 14), 1099-INT box 17 (box 15), 1099-K box 8 (box 6), 1099-MISC box 16 (box 17), 1099-NEC
+ * box 5 (box 6), 1099-R box 14 (box 15) and its local tax in box 17 (locality in box 18).
+ */
+function otherFormsWithholding(inputs: ResolverInputs): TaxWithheld[] {
+  const retirement = rowsWithKey(inputs, "retirement", isRetirementDistributionFactKey);
+  return [
+    ...withheldIn(getGamblingWinningsFacts(inputs.facts) as unknown as Box[], "box15", "box13"),
+    ...withheldIn(getGovernmentPaymentsFacts(inputs.facts) as unknown as Box[], "box11", "box10a"),
+    ...withheldIn(rowsWithKey(inputs, "investment_income", isDividendFactKey), "box16", "box14"),
+    ...withheldIn(rowsWithKey(inputs, "investment_income", isInterestFactKey), "box17", "box15"),
+    ...withheldIn(boxesOf(getPaymentTransactionsFacts(inputs.facts)), "box8", "box6"),
+    ...withheldIn(rowsWithKey(inputs, "other", isMiscIncomeFactKey), "box16", "box17"),
+    ...withheldIn(boxesOf(getNonemployeeCompensationFacts(inputs.facts)), "box5", "box6"),
+    ...withheldIn(retirement, "box14", "box15"),
+    ...withheldIn(retirement, "box17", "box18", "local"),
+  ];
+}
+
+/* Every state and local income tax withheld on the forms the engine holds. */
+export const taxWithheld = (inputs: ResolverInputs): TaxWithheld[] => [
+  ...wageWithholding(inputs),
+  ...otherFormsWithholding(inputs),
+];
 
 /*
  * W-2 box 14 labels of mandatory contributions to a state disability or family
@@ -101,8 +140,7 @@ function stateFundContributions(inputs: ResolverInputs): unknown[] {
 /* Line 5a's income taxes; a stated answer that is missing counts as 0 while it is asked. */
 export function stateLocalIncomeTaxPaid(inputs: ResolverInputs): number {
   return sum(
-    ...wageWithholding(inputs),
-    ...otherFormsWithholding(inputs),
+    ...taxWithheld(inputs).map((withheld) => withheld.amount),
     ...stateFundContributions(inputs),
     num(inputs, STATE_ESTIMATED_PAYMENTS),
     num(inputs, CA_PAYMENT_KEYS.priorYearOverpaymentApplied),

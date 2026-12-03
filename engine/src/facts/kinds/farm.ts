@@ -197,6 +197,16 @@ export interface FarmFactValue {
   smallEmployerHealthCredit?: number;
   /* The farm placed property in service in 2025, elected section 179 or began amortization: Form 4562. */
   newDepreciableProperty?: boolean;
+  /*
+   * FTB 3885A: California's depreciation and amortization for the amount in
+   * expenses.depreciation (line 14), when that amount is stated without the Form
+   * 4562 answers. California's can differ: it allows no special depreciation
+   * allowance and a smaller section 179 deduction
+   * (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01). Asked
+   * on a Form 540 return when the federal amount is above 0; the same amount
+   * when California's does not differ. Schedule CA (540) takes the difference.
+   */
+  californiaDepreciation?: number;
   otherExpenses?: FarmOtherExpense[];
   /* Line 32f: the preproductive period and other costs capitalized under section 263A, a positive amount. */
   section263ACapitalized?: number;
@@ -234,6 +244,7 @@ const isListOf = (value: unknown, check: (entry: Record<string, unknown>) => boo
   (Array.isArray(value) && value.every((entry) => isRecord(entry) && check(entry)));
 
 const AMOUNT_FIELDS = [
+  "californiaDepreciation",
   "purchasedItemSales",
   "purchasedItemBasis",
   "productSales",

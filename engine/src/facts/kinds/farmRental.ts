@@ -112,6 +112,16 @@ export interface FarmRentalFactValue {
   /* A real estate professional only: materially participated in this activity under the passive activity rules. */
   materiallyParticipated?: boolean;
   /*
+   * FTB 3885A: California's depreciation and amortization for the amount in
+   * expenses.depreciation (line 12), when that amount is stated without the Form
+   * 4562 answers. California's can differ: it allows no special depreciation
+   * allowance and a smaller section 179 deduction
+   * (ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01). Asked
+   * on a Form 540 return when the federal amount is above 0; the same amount
+   * when California's does not differ. Schedule CA (540) takes the difference.
+   */
+  californiaDepreciation?: number;
+  /*
    * Forms 8995 and 8995-A: the farm rental is a trade or business for the QBI
    * deduction (a section 162 trade or business, the Rev. Proc. 2019-38 safe
    * harbor, or a rental to a commonly controlled business,

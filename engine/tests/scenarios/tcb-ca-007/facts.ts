@@ -7,6 +7,7 @@ import {
   ADJUSTMENT_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
   CA_MISC_DEDUCTION_KEYS,
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   FILER_ITIN_KEYS,
   GAMBLING_KEYS,
   INVESTMENT_INTEREST_KEYS,
@@ -367,6 +368,12 @@ const identity: TaxFactRow[] = [
   fact("identity", SPOUSE_KEYS.ssn, SSN, "The key's 540 (SpouseRDPFilingSeparateName)."),
   fact("identity", SPOUSE_KEYS.dob, "09/22/1985", `${ANSWERS}: sp_date_of_birth.`),
   fact("filing_status", SPOUSE_KEYS.itemizesSeparately, true, `${ANSWERS}: mfs_deduction.`),
+  fact(
+    "filing_status",
+    CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes,
+    true,
+    `${ANSWERS}: mfs_deduction (one answer for both returns).`,
+  ),
   fact("filing_status", SPOUSE_KEYS.livedApartAllYear, true, `${ANSWERS}: livedApartFromSpouse.`),
   fact(
     "filing_status",

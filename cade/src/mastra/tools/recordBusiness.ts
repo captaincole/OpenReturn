@@ -226,6 +226,11 @@ export const recordBusiness = createTool({
       .optional()
       .describe("Line 30 by actual expenses (Form 8829), for a home office by that method"),
     depreciation: depreciationSchema,
+    californiaDepreciation: amount
+      .optional()
+      .describe(
+        "California return, with line 13 given in expenses (not through depreciation): California's depreciation for the same property (FTB 3885A); the same amount when California's does not differ",
+      ),
     allInvestmentAtRisk: z
       .boolean()
       .optional()

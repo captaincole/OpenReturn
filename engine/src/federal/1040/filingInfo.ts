@@ -25,6 +25,7 @@ import type { Form8915FFilingInfo } from "../8915-f/filingInfo.js";
 import type { Form8919FilingInfo } from "../8919/filingInfo.js";
 import type { Form8960FilingInfo } from "../8960/filingInfo.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
+import type { Form965AFilingInfo } from "../965-a/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
 import type { Schedule8812FilingInfo } from "../schedule-8812/filingInfo.js";
@@ -57,7 +58,9 @@ import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
  * (their excess inclusion, schedule-e/excessInclusion.ts). Line 1a reads the W-2
  * box 1 amounts that Schedule 1 lines 8t and 8u report instead (schedule-1/statedLines.ts).
  * The nonresident alien spouse box reads the couple's section 6013(g) or (h)
- * election (Form 8960's stated answer).
+ * election (Form 8960's stated answer). Line 16 reads Forms 5471, 8992, 1118
+ * and 8993 for the tax of a section 962 election (section962Tax.ts), through
+ * Form 1116's slots, and Form 965-A's 2025 triggered liability ("965INC").
  */
 export interface Form1040FilingInfo
   extends
@@ -72,6 +75,7 @@ export interface Form1040FilingInfo
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form5471FilingInfo, "form5471">,
+    Pick<Form965AFilingInfo, "section965Triggered">,
     Pick<Form8978FilingInfo, "form8978">,
     Omit<Form8615FilingInfo, keyof BaseFilingInfo | "useItemizedDeductions">,
     Pick<Form8863FilingInfo, "form8863">,

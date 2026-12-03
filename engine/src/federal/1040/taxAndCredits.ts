@@ -1,7 +1,7 @@
 /* Form 1040 Tax and Credits: lines 16 to 24. */
 
 import type { FormAccessor } from "../../defineForm.js";
-import { type LineAmount, sumWhenAllKnown } from "../../lineAmount.js";
+import { isUnsupported, type LineAmount, sumWhenAllKnown } from "../../lineAmount.js";
 import { atLeast, formatDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { otherTaxesGap } from "../4563/receivers.js";
@@ -10,7 +10,7 @@ import { form8621Amount } from "../8621/totals.js";
 import { form8978Tax, line16BoxEntry } from "../8978/receivers.js";
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import { filesScheduleJ, scheduleJTax } from "../schedule-j/form.js";
-import { hasSection962Election, SECTION_962_TAX_REASON } from "../section962.js";
+import { section962Figures, section962Tax } from "../section962Tax.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import { form8814Tax } from "./form8814Lines.js";
 import { taxWithoutScheduleJ } from "./taxOnIncome.js";
@@ -26,6 +26,11 @@ type Form = FormAccessor<Form1040>;
  * Form 8615 enters its line 18 instead (irs-8615-inst-2025::sec::line-18::b01).
  * With Schedule J, the tax on taxable income is its line 23 ("Also include
  * this amount on Form 1040 ... line 16", irs-1040sj-face-2025, line 23).
+ * It also takes the "Tax with respect to a section 962 election ... reduced
+ * by the amount of any foreign tax credits claimed on Form 1118"
+ * (irs-1040-inst-2025::sec::line-16::b01): 0 without the election
+ * (federal/section962Tax.ts). Its inclusions are not in line 15, so the tax
+ * on line 15 is the tax on the other income. The engine writes no statement.
  */
 export function line16(form: Form, info: Form1040FilingInfo) {
   if (!info.filingStatus) return undefined;
@@ -44,8 +49,9 @@ export function line16(form: Form, info: Form1040FilingInfo) {
   const lumpSumTax = form4972Tax(info); // box 2
   const fundTax = section1291Tax(info); // box 3, Form 8621
   const partnerTax = form8978Tax(info); // box 3, Form 8978
-  const electionTax = section962Tax(info); // box 3, "962"
+  const electionTax = section962Tax(info); // box 3, "962" (federal/section962Tax.ts)
   const recaptureTax = educationCreditRecapture(info); // box 3, "ECR"
+  const triggeredTax = triggered965Tax(info); // box 3, "965INC" (federal/965-a/triggered.ts)
 
   return sumWhenAllKnown(
     taxOnIncome,
@@ -55,19 +61,9 @@ export function line16(form: Form, info: Form1040FilingInfo) {
     partnerTax,
     electionTax,
     recaptureTax,
+    triggeredTax,
   );
 }
-
-/*
- * MANUAL EDIT: line 16 also takes the "Tax with respect to a section 962
- * election ... reduced by the amount of any foreign tax credits claimed on Form
- * 1118 ... Check box 3 and enter the amount and “962” in the space next to
- * that box. Attach a statement showing how you figured the tax"
- * (irs-1040-inst-2025::sec::line-16::b01). 0 without the election; the engine
- * does not compute the tax, so with it the part is a gap (federal/section962.ts).
- */
-const section962Tax = (info: Form1040FilingInfo): LineAmount =>
-  hasSection962Election(info) ? unsupported(SECTION_962_TAX_REASON) : 0;
 
 const form4972Files = (info: Form1040FilingInfo) => info.mustFile?.["form-4972"]?.value === true;
 
@@ -102,6 +98,22 @@ function section1291Tax(info: Form1040FilingInfo): LineAmount {
 
 const SECTION_1291_TAX = "1291TAX";
 const EDUCATION_CREDIT_RECAPTURE = "ECR";
+const SECTION_962_ELECTION = "962";
+const SECTION_965_TRIGGERED = "965INC";
+
+/*
+ * MANUAL EDIT: line 16 also takes a section 965(i) triggered liability: "check
+ * box 3 and enter the amount of the triggered deferred net 965 tax liability
+ * and enter “965INC” on the line next to that box"
+ * (irs-1040-inst-2025::sec::single-1::b02; federal/965-a/triggered.ts). 0 with
+ * none; blank while a triggered line waits; a gap when Form 965-A's Parts I
+ * and IV differ.
+ */
+function triggered965Tax(info: Form1040FilingInfo): LineAmount {
+  const triggered = info.section965Triggered;
+  if (triggered === undefined) return 0;
+  return typeof triggered.tax === "string" ? unsupported(triggered.tax) : triggered.tax;
+}
 
 /*
  * MANUAL EDIT: line 16 also takes the "Recapture of an education credit ...
@@ -113,22 +125,40 @@ const educationCreditRecapture = (info: Form1040FilingInfo): number =>
   info.form1040Answers?.educationCreditRecapture ?? 0;
 
 /*
- * The box 3 entries on line 16: the section 1291 tax (Form 8621), the Form
- * 8978 tax and an education credit recapture, each with its amount; the
- * section 962 tax is a gap. No entry: box 3 is blank.
+ * The "962" entry: with the election it prints with its amount, 0 included,
+ * because the inclusions leave Schedule 1 lines 8n and 8o and the box tells
+ * where their tax went (irs-1040-inst-2025::sec::line-8o::b01; QUESTIONS.md).
  */
-function box3Entries(info: Form1040FilingInfo): string[] | Unsupported {
-  if (hasSection962Election(info)) return unsupported(SECTION_962_TAX_REASON);
+function electionEntry(info: Form1040FilingInfo): string | undefined | Unsupported | "waits" {
+  const figures = section962Figures(info);
+  if (figures === undefined || figures === "waits" || isUnsupported(figures)) return figures;
+  return `${SECTION_962_ELECTION} ${formatDollars(figures.tax)}`;
+}
+
+/*
+ * The box 3 entries on line 16: the section 1291 tax (Form 8621), the Form
+ * 8978 tax, an education credit recapture, the section 962 tax and a triggered
+ * section 965(i) liability, each with
+ * its amount. No entry: box 3 is blank. "waits" while an amount waits.
+ */
+function box3Entries(info: Form1040FilingInfo): string[] | Unsupported | "waits" {
   const gap = info.form8621Totals?.gap;
   if (gap !== undefined) return unsupported(gap);
   const fund = form8621Amount(info.form8621Totals, (amounts) => amounts.section1291Tax);
   const partner = line16BoxEntry(info);
   if (typeof partner === "object") return partner;
+  const election = electionEntry(info);
+  if (election === "waits" || isUnsupported(election)) return election;
   const recapture = educationCreditRecapture(info);
+  const triggered = triggered965Tax(info);
+  if (triggered === undefined) return "waits";
+  if (isUnsupported(triggered)) return triggered;
   return [
     fund === undefined ? undefined : `${SECTION_1291_TAX} ${formatDollars(fund)}`,
     partner,
     recapture > 0 ? `${EDUCATION_CREDIT_RECAPTURE} ${formatDollars(recapture)}` : undefined,
+    election,
+    triggered > 0 ? `${SECTION_965_TRIGGERED} ${formatDollars(triggered)}` : undefined,
   ].filter((entry): entry is string => entry !== undefined);
 }
 
@@ -137,17 +167,20 @@ function box3Entries(info: Form1040FilingInfo): string[] | Unsupported {
  * amount of the tax and '1291TAX' in the space next to that box"; for Form
  * 8978: "Check box 3 and enter the amount of the liability and 'Form 8978' in
  * the space next to that box" (irs-1040-inst-2025::sec::line-16::b02); for an
- * education credit, "ECR" (::b01). The entries share the space. Blank when the
- * return has none of these taxes.
+ * education credit, "ECR", for a section 962 election, "962" (::b01), and for
+ * a section 965(i) triggering event, "965INC" (::single-1::b02). The
+ * entries share the space. Blank when the return has none of these taxes.
  */
 export const line16FromOtherForm = (_: unknown, info: Form1040FilingInfo) => {
   const entries = box3Entries(info);
+  if (entries === "waits") return undefined;
   if (!Array.isArray(entries)) return entries;
   return entries.length > 0 ? true : undefined;
 };
 
 export const line16OtherFormNumber = (_: unknown, info: Form1040FilingInfo) => {
   const entries = box3Entries(info);
+  if (entries === "waits") return undefined;
   if (!Array.isArray(entries)) return entries;
   return entries.length > 0 ? entries.join("; ") : undefined;
 };

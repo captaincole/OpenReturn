@@ -145,8 +145,8 @@ function partIVRowBindings(slot: number): Record<string, Fn> {
     [`${prefix}b`]: row((found) => found.name),
     [`${prefix}c`]: row((found) => found.ein),
     [`${prefix}d`]: row((found) => found.beginning),
-    // Column (f): blank unless a 2025 triggering event, which is a gap (sCorporations.ts).
-    [`${prefix}f`]: withGap(() => undefined),
+    // Column (f): a 2025 triggering event, as a negative number (sCorporations.ts).
+    [`${prefix}f`]: withGap((found) => found.triggered),
     [`${prefix}g`]: row((found) => found.transfer),
     [`${prefix}h`]: row((found) => found.counterpartyTin),
     [`${prefix}i`]: withGap((found) => found.ending),

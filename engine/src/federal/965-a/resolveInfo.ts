@@ -13,6 +13,7 @@ import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form965AFilingInfo, Form965AInputs, PartIITotals } from "./filingInfo.js";
 import { inclusionLine, otherLine, type Form965ALine } from "./liabilityLines.js";
 import { partIIIYear, partIVRow, partIVTotal, type PartIIIYear } from "./sCorporations.js";
+import { section965Triggered } from "./triggered.js";
 
 /* One printed form holds 4 other liabilities (lines 5 to 8), 4 S corporations a year (Part III) and 10 Part IV lines. */
 export const OTHER_LINES = 4;
@@ -120,8 +121,11 @@ export function resolve965AInfo(inputs: ResolverInputs): Form965AFilingInfo {
       },
     ],
   });
-  const filed = { mustFile: { "form-965-a": mustFile } };
-  if (mustFile.value !== true) return filed;
+  if (mustFile.value !== true) return { mustFile: { "form-965-a": mustFile } };
+  const filed = {
+    mustFile: { "form-965-a": mustFile },
+    section965Triggered: section965Triggered(facts.others, facts.deferred),
+  };
   if (overflows(facts)) return { ...filed, form965AGap: MORE_THAN_ONE_FORM };
   const { form, missing } = form965AOf(facts);
   return { ...filed, missingInputs: { "form-965-a": missing }, form965A: form };

@@ -142,7 +142,7 @@ function planExcess(person: Person, deferrals: Deferrals): DeferralStep {
 }
 
 /*
- * DECISION (2026-12-02, by the author, 1040-2): section 457(b) deferrals have
+ * DECISION (2026-12-02, by the author, 1040-4): section 457(b) deferrals have
  * a limit of their own. Pub. 525: "Amounts deferred under specific plan limits
  * are part of the overall limit on deferrals" (irs-pub-525-2025::sec::elective-deferrals::b02),
  * and the line 1h instructions count "all plans"; but Pub. 525's own 457 section gives

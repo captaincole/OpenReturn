@@ -239,10 +239,11 @@ describe("Form 3800 line 7: a gap in Form 1040 line 16 or Schedule 2 line 1z", (
     ).toBe(13_000);
   });
 
-  it("a Form 1040 line 16 the engine cannot compute (a section 962 election) is a gap, not a blank", () => {
+  it("a Form 1040 line 16 the engine cannot compute (a Form 1118 gap in a section 962 election) is a gap, not a blank", () => {
     const info = {
       filingStatus: "single",
       mustFile: files("form-1118"),
+      form1118: { copies: [], summaryCells: {}, summaryGap: "Schedule H is expanded." },
     } as unknown as Form3800Info;
     const form = { "form-1040.line.15": 50_000 };
     expect(isGap(line7Of(form, info))).toBe(true);

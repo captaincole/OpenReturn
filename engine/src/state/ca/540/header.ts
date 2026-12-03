@@ -5,6 +5,7 @@
 
 import type { FilingStatus } from "../../../values.js";
 import type { Form540Line } from "./form540Binding.js";
+import { asksCounty, completesResidenceSection, residenceInputsOf } from "./principalResidence.js";
 
 const CA_FILING_STATUS_OPTION = {
   single: "single",
@@ -50,20 +51,35 @@ export const headerDateOfBirth: Form540Line<"header.date_of_birth"> = (_, info) 
   info.taxpayerDateOfBirth;
 
 /*
- * MANUAL EDIT: "enter the DOBs in the same order as the names"
- * (ca-540-inst-2025::sec::date-of-birth-dob::b01). The spouse's DOB prints
- * next to the spouse's header name, which is for a joint return only.
+ * MANUAL EDIT: "If your filing status is married/RDP filing jointly or
+ * married/RDP filing separately, enter the DOBs in the same order as the
+ * names" (ca-540-inst-2025::sec::date-of-birth-dob::b01). Side 1 has its own
+ * row for both dates ("Your DOB ... Spouse's/RDP's DOB",
+ * ca-540-face-2025::sec::face-page-1::b01), so a separate return prints the
+ * spouse's date too, the spouse named on line 3.
  */
 export const headerSpouseDateOfBirth: Form540Line<"header.spouse_date_of_birth"> = (_, info) =>
-  info.californiaFilingStatus === "married_filing_jointly" ? info.spouseDateOfBirth : undefined;
+  info.californiaFilingStatus === "married_filing_jointly" ||
+  info.californiaFilingStatus === "married_filing_separately"
+    ? info.spouseDateOfBirth
+    : undefined;
+
+/*
+ * The county and the box are blank under 18, with no 2024 resident return, and
+ * the county abroad (ca-540-inst-2025::sec::principal-residence::b01,
+ * principalResidence.ts).
+ */
 export const headerCountyAtFiling: Form540Line<"header.county_at_filing"> = (_, info) =>
-  info.homeAddressCounty;
+  asksCounty(residenceInputsOf(info)) ? info.homeAddressCounty : undefined;
 
 // MANUAL EDIT: compare with boolean `true`, not the string "true".
 export const headerMailingSameAsResidence: Form540Line<"header.mailing_same_as_residence"> = (
   _,
   info,
-) => info.mailingSameAsResidence === true;
+) =>
+  completesResidenceSection(residenceInputsOf(info))
+    ? info.mailingSameAsResidence === true
+    : undefined;
 
 /*
  * The residence block (street, apartment, city, state, ZIP code) reads the

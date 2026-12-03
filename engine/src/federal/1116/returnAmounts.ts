@@ -12,6 +12,7 @@ import type { FilingStatus } from "../../values.js";
 import { computeQdcg, type QdcgBreakdown } from "../../worksheets/qdcg.js";
 import { qdcgInputsFromReturn } from "../1040/qdcgInputs.js";
 import { negativeReportingYearTax } from "../8978/receivers.js";
+import { section962Tax } from "../section962Tax.js";
 import type { Form1116FilingInfo } from "./filingInfo.js";
 
 export type Accessor = { readonly [fieldId: string]: unknown };
@@ -162,6 +163,16 @@ export function grossIncomeAllSources(
  * Schedule 2 line 1z, less any Form 4972 tax on line 16. A negative Form 8978
  * line 14 lowers it; a positive one is already in line 16; "If, after your
  * adjustment, the amount of your tax is zero or less, enter -0-" (::line-20::b02).
+ * The tax of a section 962 election on line 16 is left out: "Do not include
+ * in the amount of your total U.S. tax liability ... the amount of your U.S.
+ * tax liability computed with respect to amounts subject to section 962"
+ * (irs-pub-514-2025::sec::limit-on-the-credit::b02, ::b03), where the Form
+ * 1116 instructions send an elector ("see sections 960 and 962 and Pub. 514",
+ * irs-1116-inst-2025::sec::foreign-taxes-eligible-for-a-credit::b03); its
+ * credit is Form 1118's, "only against your separately computed U.S. tax
+ * liability" (irs-pub-514-2025::sec::limit-on-the-credit::b04). Line 16 holds
+ * that tax less the Form 1118 credit, so the part taken out is the amount line
+ * 16 holds (federal/section962Tax.ts).
  */
 export function regularTaxForCredit(
   form: Accessor,
@@ -171,8 +182,14 @@ export function regularTaxForCredit(
   if (typeof partnerReduction !== "number") return partnerReduction;
   const line16 = numberOrBlank(form["form-1040.line.16"]);
   if (line16 === undefined) return undefined;
+  const electionTax = section962Tax(info);
+  if (typeof electionTax !== "number") return electionTax;
   const form4972Tax = files(info, "form-4972") ? sum(info.form4972Tax) : 0;
-  const tax = line16 - form4972Tax + sum(form["schedule-2.0.line.1z_total_lines_1a_through_1y"]);
+  const tax =
+    line16 -
+    form4972Tax -
+    electionTax +
+    sum(form["schedule-2.0.line.1z_total_lines_1a_through_1y"]);
   return partnerReduction > 0 ? atLeast(0, tax - partnerReduction) : tax;
 }
 
