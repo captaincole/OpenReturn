@@ -1,5 +1,5 @@
 /*
- * The resolver side of Schedule 3 lines 10, 11, 13a, 13b and 13d: the amounts
+ * The resolver side of Schedule 3 lines 10, 11, 13a, 13b, 13d and 13z's 1062NL: the amounts
  * in whole dollars, from the facts alone, so that Schedule 3 and Form 1040
  * line 31 both read them from the filing info (partTwo.ts).
  */
@@ -8,6 +8,7 @@ import {
   CLAIM_OF_RIGHT_KEYS,
   CLAIM_OF_RIGHT_METHODS,
   ESTIMATED_TAX_KEYS,
+  FARMER_ESTIMATED_TAX_KEYS,
   isW2FactKey,
   type ClaimOfRightMethod,
   type W2FactValue,
@@ -21,6 +22,7 @@ import {
   w2Owner,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { SECTION_1062_SHARE } from "../2210-f/lines.js";
 import { TRIGGERED_THIS_YEAR } from "../965-a/liabilityLines.js";
 import { resolve965AInfo } from "../965-a/resolveInfo.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
@@ -144,6 +146,23 @@ function deferredSection965Gap(inputs: ResolverInputs): string | undefined {
   return triggered ? DEFERRED_965_GAP : undefined;
 }
 
+/*
+ * Line 13z, "1062NL": "If you made the election to defer net income tax
+ * attributable to the gain on the sale or exchange of qualified farmland
+ * property, use Form 1062 to figure the amount of your applicable net tax
+ * liability. On line 13z, enter 75% of your applicable net tax liability from
+ * Form 1062, line 14" (irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01;
+ * 26 U.S.C. 1062(a), (b)(1): the first of four installments is due with this
+ * return). The answer states Form 1062 line 14, the one fact Forms 2210 and
+ * 2210-F read too; undefined with none. A calculated line: nearest dollar.
+ */
+function farmlandTaxDeferred(inputs: ResolverInputs): number | undefined {
+  const liability = num(inputs, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability);
+  return liability !== undefined && liability > 0
+    ? roundDollars(SECTION_1062_SHARE * liability)
+    : undefined;
+}
+
 export interface Schedule3PartTwo extends Schedule3PartTwoInfo {
   /* The answers line 13b waits for; the resolver lists them while the schedule files. */
   claimOfRightMissing: string[];
@@ -162,6 +181,7 @@ export function resolveSchedule3PartTwo(inputs: ResolverInputs): Schedule3PartTw
     schedule3ClaimOfRightGap: repayment.gap,
     schedule3ClaimOfRightWaits: repayment.missing.length > 0 ? true : undefined,
     schedule3DeferredSection965Gap: deferredSection965Gap(inputs),
+    schedule3FarmlandTaxDeferred: farmlandTaxDeferred(inputs),
     claimOfRightMissing: repayment.missing,
   };
 }

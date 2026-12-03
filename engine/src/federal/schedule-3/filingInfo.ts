@@ -20,11 +20,11 @@ import type { Form8978FilingInfo } from "../8978/filingInfo.js";
  * Form 8978's line 14 total. Line 6i reads Form 8834's passive carryovers
  * (in Form 3800's, through Form 8582-CR). Line 6k reads Form 8912's Parts III
  * and IV. Lines 10, 11, 13a, 13b and 13d read Part II's own slots below; line
- * 13c reads Form 3800's sources, and line 13z Form 1116's line 22 gap.
+ * 13c reads Form 3800's sources, and line 13z Form 1116's line 22 gap and Part II's 1062NL slot.
  */
 
 /*
- * Schedule 3 lines 10, 11, 13a, 13b and 13d in whole dollars, from the facts
+ * Schedule 3 lines 10, 11, 13a, 13b, 13d and 13z's 1062NL in whole dollars, from the facts
  * (resolvePartTwo.ts). Form 1040 line 31 reads them too, so it reads no
  * Schedule 3 field (partTwo.ts).
  */
@@ -45,6 +45,8 @@ export interface Schedule3PartTwoInfo extends BaseFilingInfo {
   schedule3ClaimOfRightWaits?: boolean;
   /* Why line 13d is unsupported: Form 965-A has a 2025 triggering event. */
   schedule3DeferredSection965Gap?: string;
+  /* Line 13z, "1062NL": 75% of the section 1062 applicable net tax liability; undefined with none. */
+  schedule3FarmlandTaxDeferred?: number;
 }
 
 export type Schedule3FilingInfo = Schedule3PartTwoInfo &

@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
   makeDividendFactKey,
   makeForeignIncomeStatementKey,
@@ -131,7 +132,9 @@ describe("the galad return: two copies", () => {
 
 describe("who files, and the election", () => {
   it("$300 or less, all on 1099s: the election, no Form 1116, Schedule 3 line 1 the tax", () => {
-    const run = evaluate([...withoutForeign, dividend("small", 300)]);
+    // All of it creditable: the common answer (schedule-3-F5, F6).
+    const creditable = row("foreign", FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable, false);
+    const run = evaluate([...withoutForeign, dividend("small", 300), creditable]);
     expect(run.files(FORM)).toBe(false);
     expect(run.value("schedule-3", "0.line.1")).toBe(300);
   });

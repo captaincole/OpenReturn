@@ -264,11 +264,17 @@ describe("Part III", () => {
     expect(isGap(run.field("1.line.20_payments_col_c"))).toBe(true);
   });
 
+  /*
+   * $10,000 of tax is 6.2% of $161,290.32 of social security wages. Each
+   * spouse's own wages then pass $176,100, which the credit needs
+   * (irs-1040-inst-2025::sec::line-11-2::b01; 26 U.S.C. 6413(c)(1)). Box 1 stays.
+   */
   const secondJob = (of: string): TaxFactRow =>
     row("wages", makeW2FactKey("second-job"), {
       ...valueOf(of),
       employerName: "Ichetucknee Tubing Co",
       employerEin: "00-0008381",
+      box3: 161290.32,
       box4: 10000,
     });
 

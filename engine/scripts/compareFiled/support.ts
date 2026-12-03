@@ -16,6 +16,7 @@ import {
   EDUCATOR_EXPENSE_KEYS,
   EIC_KEYS,
   ELDERLY_OR_DISABLED_KEYS,
+  FOREIGN_TAX_CREDIT_KEYS,
   GAMBLING_KEYS,
   HEAD_OF_HOUSEHOLD_KEYS,
   HOME_ENERGY_KEYS,
@@ -59,6 +60,7 @@ import {
   isSocialSecurityFact,
   isStatedQuantityFact,
   isStudentLoanInterestFactKey,
+  isTaxNotCreditableKey,
   isTradeFact,
   isTrustAccumulationDistributionFactKey,
   isW2Fact,
@@ -102,6 +104,8 @@ const DOCUMENT_FACTS = [
   (fact: TaxFactRow) => isDependentCareProviderFactKey(fact.key),
   (fact: TaxFactRow) => isDependentCareQualifyingPersonFactKey(fact.key),
   (fact: TaxFactRow) => isStudentLoanInterestFactKey(fact.key),
+  // The part of one payee statement's foreign tax that is not creditable (Form 1116, Schedule 3 line 1).
+  (fact: TaxFactRow) => isTaxNotCreditableKey(fact.key),
   // The shareholder's answer for Form 1099-DIV boxes 9 and 10 (schedule-d/saleDocuments.ts).
   (fact: TaxFactRow) => isLiquidationDistributionFactKey(fact.key),
   // A K-1 is read whole; an item with no route shows on Schedule E line 41 as not supported.
@@ -143,6 +147,7 @@ export const SIMPLE_FACT_KEYS = new Set<string>([
   ...Object.values(CA_PAYMENT_KEYS),
   ...Object.values(HEAD_OF_HOUSEHOLD_KEYS),
   ...Object.values(STUDENT_LOAN_KEYS),
+  ...Object.values(FOREIGN_TAX_CREDIT_KEYS),
   SPOUSE_KEYS.livedApartAllYear,
   SPOUSE_KEYS.livedApartLastSixMonths,
   SPOUSE_KEYS.legallySeparatedApartAtYearEnd,
