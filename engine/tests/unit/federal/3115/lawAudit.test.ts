@@ -151,3 +151,28 @@ describe("3115-F15: Schedule A line 5 is Yes only for a change under section 15.
     expect(line5(hybrid(["122"]))).toBe(false);
   });
 });
+
+describe("3115-F16: the eligible acquisition election covers every positive adjustment of the year", () => {
+  it("one change elects it and another does not: the other asks line 28 again and places nothing", () => {
+    const facts = gaebril.facts.map((fact) => {
+      if (fact.key === CONTRACTS)
+        return { ...fact, value: { ...contractCosts, fullAdjustmentElection: "eligible_acquisition" } };
+      return fact;
+    });
+    const run = evaluate(facts);
+    // cash-to-accrual (+$60,000, "none") conflicts with the election; contract costs (+$12,000) takes 1 year.
+    expect(run.missing).toEqual([`${CHANGE_PREFIX}cash-to-accrual`]);
+    expect(run.value("schedule-c", "0.line.6")).toBe(12000);
+  });
+
+  it("both elect it: each positive adjustment is taken in full in 2025", () => {
+    const facts = gaebril.facts.map((fact) =>
+      fact.key.startsWith(CHANGE_PREFIX)
+        ? { ...fact, value: { ...(fact.value as object), fullAdjustmentElection: "eligible_acquisition" } }
+        : fact,
+    );
+    const run = evaluate(facts);
+    expect(run.missing).toEqual([]);
+    expect(run.value("schedule-c", "0.line.6")).toBe(60000 + 12000);
+  });
+});

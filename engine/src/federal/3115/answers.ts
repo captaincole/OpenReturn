@@ -51,14 +51,46 @@ function examinationGaps(change: AccountingMethodChangeFactValue): string[] {
   ];
 }
 
+const isPositive = (change: AccountingMethodChangeFactValue) => {
+  const line = line26(change);
+  return line.kind === "amount" && line.amount > 0;
+};
+
+/*
+ * Line 28: the eligible acquisition transaction election is "for all positive
+ * section 481(a) adjustments for the year of change" (irs-3115-inst-2025::sec::line-28::b01).
+ * When one change of the year makes it, a change with a positive adjustment
+ * that states another answer conflicts with it, so line 28 is asked again.
+ */
+function acquisitionElectionGap(
+  change: AccountingMethodChangeFactValue,
+  changesOfYear: ReadonlyArray<AccountingMethodChangeFactValue>,
+): string[] {
+  const elected = (each: AccountingMethodChangeFactValue) =>
+    !each.cutOffBasis && each.fullAdjustmentElection === "eligible_acquisition";
+  const conflicts =
+    !change.cutOffBasis &&
+    isPositive(change) &&
+    change.fullAdjustmentElection !== undefined &&
+    !elected(change) &&
+    changesOfYear.some(elected);
+  return conflicts
+    ? ["line 28: another change of 2025 makes the eligible acquisition election, which covers every positive adjustment"]
+    : [];
+}
+
 /* Part IV, lines 26 to 29, unless the change is on a cut-off basis. */
-function adjustmentGaps(change: AccountingMethodChangeFactValue): string[] {
+function adjustmentGaps(
+  change: AccountingMethodChangeFactValue,
+  changesOfYear: ReadonlyArray<AccountingMethodChangeFactValue>,
+): string[] {
   if (change.cutOffBasis) return [];
   const line = line26(change);
   const amounts = yearOfChangeAmounts(change);
   return [
     ...(line.kind === "open" ? [`line 26: ${line.reason}`] : []),
     ...(line.kind !== "open" && amounts.kind === "open" ? [`line 28: ${amounts.reason}`] : []),
+    ...acquisitionElectionGap(change, changesOfYear),
     ...(isMissing(change.priorAdjustmentRemaining) ? ["line 27"] : []),
     ...(isMissing(change.fullAdjustmentElection) ? ["line 28"] : []),
     ...(isMissing(change.relatedPartyTransactions) ? ["line 29"] : []),
@@ -102,12 +134,19 @@ function scheduleGaps(change: AccountingMethodChangeFactValue): string[] {
   ];
 }
 
-/* Every answer the change still lacks, by the line that asks it; empty when the form can be filled. */
-export function missingAnswers(change: AccountingMethodChangeFactValue): string[] {
+/*
+ * Every answer the change still lacks, by the line that asks it; empty when
+ * the form can be filled. `changesOfYear` is every change of the return
+ * (with this one), for the answers one change gives for all.
+ */
+export function missingAnswers(
+  change: AccountingMethodChangeFactValue,
+  changesOfYear: ReadonlyArray<AccountingMethodChangeFactValue> = [change],
+): string[] {
   return [
     ...requestGaps(change),
     ...examinationGaps(change),
-    ...adjustmentGaps(change),
+    ...adjustmentGaps(change, changesOfYear),
     ...grossReceiptsGaps(change),
     ...scheduleGaps(change),
   ];

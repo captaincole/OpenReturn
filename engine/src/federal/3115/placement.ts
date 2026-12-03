@@ -53,8 +53,9 @@ export function methodChangeAmountsByActivity(
   facts: ReadonlyArray<FactRow>,
 ): Map<string, AdjustmentComponent[]> {
   const out = new Map<string, AdjustmentComponent[]>();
-  for (const { value } of readAccountingMethodChangeFacts(facts).changes) {
-    if (missingAnswers(value).length > 0) continue;
+  const changes = readAccountingMethodChangeFacts(facts).changes.map((change) => change.value);
+  for (const value of changes) {
+    if (missingAnswers(value, changes).length > 0) continue;
     const amounts = yearOfChangeAmounts(value);
     if (amounts.kind === "open") continue;
     const entries = [
