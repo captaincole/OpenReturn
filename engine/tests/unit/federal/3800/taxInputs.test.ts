@@ -33,6 +33,16 @@ describe("line 10b with Form 8978 (3800-F15, line-10b::b01)", () => {
   });
 });
 
+describe("line 10b with Form 5695: Schedule 3 line 5a has rules", () => {
+  it("adds line 5a when Form 5695 files, with no gap", () => {
+    const info = {
+      filingStatus: "single",
+      mustFile: files("form-5695"),
+    } as unknown as Form3800Info;
+    expect(line10bOf({ "schedule-3.0.line.5a": 300 }, info)).toBe(300);
+  });
+});
+
 describe("line 14 with Form 1116: Form 6251 line 7 less the AMT foreign tax credit", () => {
   /*
    * galad files Form 6251 with Form 1116: line 7 is $27,568 and the AMT

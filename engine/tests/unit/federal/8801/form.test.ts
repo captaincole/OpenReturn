@@ -232,10 +232,10 @@ describe("Line 11 and line 12 routes", () => {
     expect(run.value("form-8801", LINE.line14)).toBe(151_350);
   });
 
-  it("no 2024 AMT foreign tax credit: line 12 blank and not asked", () => {
+  it("no 2024 foreign tax credit: line 12 blank (8801-F1 asks the answer also with line 8 blank)", () => {
     const form6251 = { ...baseForm6251, line8: undefined };
     const run = evaluate(
-      answers({ [KEYS.form6251]: form6251, [KEYS.foreignTaxCredit]: undefined }),
+      answers({ [KEYS.form6251]: form6251, [KEYS.foreignTaxCredit]: { method: "none" } }),
     );
     expect(run.missing).toEqual([]);
     expect(run.value("form-8801", LINE.line12)).toBeUndefined();
@@ -280,19 +280,16 @@ describe("The credit on the 2025 return", () => {
 
 /* Line 22 subtracts Schedule 3 lines 1 through 6z (irs-8801-inst-2025::sec::line-22::b01). */
 describe("Line 22 never counts a credit it cannot figure as 0", () => {
-  it("a Form 5695 on the return: line 22 still treats line 5a as uncomputed, so line 22 on is a gap", () => {
+  it("a Form 5695 on the return: line 22 subtracts the computed Schedule 3 line 5a (blank here)", () => {
     const run = evaluate(answers(), [
       ...base.decisions,
       decision("decisions.scope.must_file_5695", true),
     ]);
     expect(run.files("form-5695")).toBe(true);
-    // MANUAL EDIT: Form 5695 Part I has rules now; with no Part I property line 5a is blank.
     expect(run.isGap("schedule-3", "0.line.5a")).toBe(false);
-    for (const line of [LINE.line22, LINE.line25, LINE.line26]) {
-      expect(run.isGap("form-8801", line)).toBe(true);
-    }
-    expect(run.isGap("schedule-3", "0.line.6b")).toBe(true);
-    // Lines 1–21 are the 2024 amounts and still print.
+    // No Part I property: line 5a is blank and line 22 is what it is without Form 5695.
+    expect(run.value("form-8801", LINE.line22)).toBe(201_393 - 250);
+    expect(run.isGap("schedule-3", "0.line.6b")).toBe(false);
     expect(run.value("form-8801", LINE.line21)).toBe(164_820);
   });
 
