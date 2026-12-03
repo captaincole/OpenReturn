@@ -6,7 +6,15 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { RETURN_HEADER_KEYS, SPOUSE_KEYS, makeW2FactKey } from "../../../../../src/facts/index.js";
+import {
+  BLINDNESS_KEYS,
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_RENTERS_CREDIT_KEY,
+  RETURN_HEADER_KEYS,
+  SPOUSE_KEYS,
+  makeW2FactKey,
+  type W2FactValue,
+} from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
@@ -15,6 +23,7 @@ import { tcbCa007Scenario } from "../../../../scenarios/tcb-ca-007/index.js";
 import type { Scenario } from "../../../../types.js";
 
 const DESIGN_W2 = makeW2FactKey("fogline-design");
+const TRANSIT_W2 = makeW2FactKey("bayline-transit");
 
 /* A fact row shaped like one of the scenario's own. */
 const added = (
@@ -156,6 +165,55 @@ describe("540-F2: the county and principal residence section (principal-residenc
     expect(run.line("header.county_at_filing")).toBeUndefined();
     expect(run.line("header.mailing_same_as_residence")).toBe(true);
     expect(run.pending).not.toContain("identity.address.county");
+  });
+});
+
+/*
+ * jarna as a single filer someone can claim as a dependent, with one W-2 of
+ * `wages` and no renter's credit record.
+ */
+function claimableSingle(
+  wages: number,
+  replace: Record<string, unknown> = {},
+  add: TaxFactRow[] = [],
+) {
+  const w2 = jarnaScenario.facts.find((fact) => fact.key === DESIGN_W2)!.value as W2FactValue;
+  const facts = factsOf(
+    jarnaScenario,
+    {
+      [DESIGN_W2]: { ...w2, box1: wages, box3: wages, box5: wages, box16: wages, box17: 0 },
+      [CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer]: true,
+      ...replace,
+    },
+    add,
+    [TRANSIT_W2, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse, CA_RENTERS_CREDIT_KEY],
+  );
+  return evaluate(jarnaScenario, facts, [
+    decisionOf(jarnaScenario, "decisions.scope.filing_status", "single"),
+  ]);
+}
+
+describe("540-F3: no personal, blind or senior credit for a filer someone can claim", () => {
+  it("a blind filer of 70 someone can claim: lines 7 to 9 give nothing (line-8-blind-exemptions::b01)", () => {
+    const run = claimableSingle(18_000, { "identity.dob": "05/05/1955" }, [
+      added(jarnaScenario, BLINDNESS_KEYS.taxpayer, true, "identity"),
+    ]);
+    expect(run.line("header.claimed_as_dependent")).toBe(true);
+    expect(run.line("line.7_personal_exemption_count")).toBe(0);
+    expect(run.line("line.7_personal_exemption_amount")).toBe(0);
+    expect(run.line("line.8_blind_exemption_count")).toBeUndefined();
+    expect(run.line("line.9_senior_exemption_count")).toBeUndefined();
+    expect(run.line("line.11_total_exemption_amount")).toBe(0);
+  });
+});
+
+describe("540-F7: the California Standard Deduction Worksheet for Dependents", () => {
+  it("no earned income: $1,350, not $5,706", () => {
+    expect(claimableSingle(0).line("line.18_deductions")).toBe(1_350);
+  });
+
+  it("$18,000 of wages: the chart's $5,706 caps the worksheet's $18,450", () => {
+    expect(claimableSingle(18_000).line("line.18_deductions")).toBe(5_706);
   });
 });
 
