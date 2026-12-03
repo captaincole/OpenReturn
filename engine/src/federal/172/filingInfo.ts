@@ -33,4 +33,6 @@ export interface Form172FilingInfo extends BaseFilingInfo {
   nolCarryovers?: NolCarryoverRow[];
   /* Why the carryover answer cannot be read. */
   nolCarryoverGap?: string;
+  /* The spouses were married to each other in every year involved (marital.ts); undefined when not stated. */
+  nolSpousesMarriedAllYears?: boolean;
 }

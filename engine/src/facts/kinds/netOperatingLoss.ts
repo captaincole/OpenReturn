@@ -26,6 +26,18 @@ export const NOL_KEYS = {
    * A boolean. Asked when Form 172 files with a farm loss.
    */
   waiveFarmingCarryback: "nol.waive_farming_carryback",
+  /*
+   * A boolean: you and your spouse were married to each other in every year
+   * involved in figuring the NOL carrybacks and carryovers (each year of loss,
+   * each carryback year and 2025). "If you and your spouse were not married to
+   * each other in all years involved in figuring NOL carrybacks and
+   * carryovers, only the spouse who had the loss can take the NOL deduction.
+   * If you file a joint return, the NOL deduction is limited to the income of
+   * that spouse" (irs-172-inst-2025::sec::change-in-marital-status::b01).
+   * Asked by Form 172 on a joint return with an NOL carryover or a farming
+   * loss carryback, and on a separate return whose carryback year was joint.
+   */
+  spousesMarriedAllYears: "nol.spouses_married_all_years",
 } as const;
 
 /* A 2025 farming loss carries back 2 years: 2023, then 2024 (irs-172-inst-2025::sec::when-to-use-an-nol::b01). */
@@ -78,6 +90,14 @@ export interface NolCarrybackYearValue {
    * Asked when line 3 or 4 holds an amount; 0 when the year had none of them.
    */
   agiAdjustment?: number;
+  /*
+   * The year's return was a joint return. Asked for every carryback year: a
+   * 2025 joint loss carried to a year of separate returns is split between
+   * the spouses (irs-172-inst-2025::sec::change-in-filing-status::b02), and a
+   * loss carried to a joint return of another marriage is limited to the
+   * income of the spouse who had it (::change-in-marital-status::b01).
+   */
+  filedJointly?: boolean;
   /* The year's return itemized deductions (Schedule A). */
   itemized: boolean;
   /* Line 11: AGI before the 2025 carryback. Asked when the year itemized and line 3, 4 or 5 holds an amount. */
@@ -140,6 +160,7 @@ function isCarrybackYear(value: unknown): value is NolCarrybackYearValue {
   if (!isNumber(year.taxableIncome) || typeof year.itemized !== "boolean") return false;
   if (year.agiAdjustment !== undefined && !isNumber(year.agiAdjustment)) return false;
   if (year.otherGifts !== undefined && typeof year.otherGifts !== "boolean") return false;
+  if (year.filedJointly !== undefined && typeof year.filedJointly !== "boolean") return false;
   return CARRYBACK_AMOUNTS.every((field) => isOptionalAmount(year[field]));
 }
 
@@ -160,6 +181,12 @@ export function getNolCarryoverRows(
 /* The waiver answer; undefined when not recorded or not a boolean. */
 export function getNolCarrybackWaiver(facts: ReadonlyArray<FactRow>): boolean | undefined {
   const value = facts.find((fact) => fact.key === NOL_KEYS.waiveFarmingCarryback)?.value;
+  return typeof value === "boolean" ? value : undefined;
+}
+
+/* The answer whether the spouses were married to each other in all years; undefined when not a boolean. */
+export function getNolSpousesMarriedAllYears(facts: ReadonlyArray<FactRow>): boolean | undefined {
+  const value = facts.find((fact) => fact.key === NOL_KEYS.spousesMarriedAllYears)?.value;
   return typeof value === "boolean" ? value : undefined;
 }
 

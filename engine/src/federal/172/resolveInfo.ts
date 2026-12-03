@@ -5,11 +5,11 @@ import {
   getNolCarrybackWaiver,
   getNolCarrybackYear,
   getNolCarryoverRows,
+  getNolSpousesMarriedAllYears,
   makeNolCarrybackYearFactKey,
-  NOL_KEYS,
-  type NolCarrybackYearValue,
 } from "../../facts/index.js";
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { form172MissingInputs, type CarrybackYears } from "./answers.js";
 import type { Form172FilingInfo } from "./filingInfo.js";
 import { wagesRuleOutNol } from "./lines.js";
 import { nolSources, wagesOf, type NolSources } from "./nolSources.js";
@@ -64,37 +64,6 @@ export function nolRuledOut(
 }
 
 /*
- * Part II's answers, asked only when a farm loss can make an NOL: the waiver,
- * then, without it, each carryback year's return amounts until complete.
- */
-function partIIAnswers(
-  asks: boolean,
-  waives: boolean | undefined,
-  years: Array<[string, NolCarrybackYearValue | undefined]>,
-): string[] {
-  if (!asks) return [];
-  if (waives === undefined) return [NOL_KEYS.waiveFarmingCarryback];
-  if (waives) return [];
-  return years.filter(([, value]) => !carrybackYearComplete(value)).map(([key]) => key);
-}
-
-/*
- * A carryback year holds every amount its lines need: line 6 when line 3 or 4
- * holds an amount, line 11 when the year itemized and line 3, 4 or 5 does,
- * and line 26's cash gifts when line 25 does and no other gifts are stated.
- */
-export function carrybackYearComplete(year: NolCarrybackYearValue | undefined): boolean {
-  if (year === undefined) return false;
-  const refigures = (year.netCapitalLossDeduction ?? 0) > 0 || (year.section1202Exclusion ?? 0) > 0;
-  if (refigures && year.agiAdjustment === undefined) return false;
-  const adjusts = year.itemized && (refigures || (year.qbiDeduction ?? 0) > 0);
-  if (!adjusts) return true;
-  if (year.agi === undefined) return false;
-  const gifts = (year.charitableContributions ?? 0) > 0 && year.otherGifts !== true;
-  return !gifts || year.cashGiftsTo60PercentOrganizations !== undefined;
-}
-
-/*
  * The carryover rows are optional by design: a taxpayer with no carryover
  * says nothing. Schedule 1 line 8a reads them whether or not Form 172 files.
  */
@@ -103,6 +72,7 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
   const carryovers: Form172FilingInfo = {
     nolCarryovers: rows ?? undefined,
     nolCarryoverGap: rows === null ? UNREADABLE_CARRYOVERS_GAP : undefined,
+    nolSpousesMarriedAllYears: getNolSpousesMarriedAllYears(inputs.facts),
   };
   const sources = nolSources(inputs);
   const mustFile = mustFileOf(inputs, sources);
@@ -112,14 +82,22 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
   const waives = getNolCarrybackWaiver(inputs.facts);
   const carryback2023 = getNolCarrybackYear(inputs.facts, 2023);
   const carryback2024 = getNolCarrybackYear(inputs.facts, 2024);
-  const years: Array<[string, NolCarrybackYearValue | undefined]> = [
+  const years: CarrybackYears = [
     [makeNolCarrybackYearFactKey(2023), carryback2023],
     [makeNolCarrybackYearFactKey(2024), carryback2024],
   ];
+  const missing = form172MissingInputs({
+    asksPartII: farmLoss && !ruledOut,
+    waives,
+    years,
+    status: filingStatusOf(inputs),
+    hasCarryovers: (rows ?? []).length > 0,
+    marriedAllYears: carryovers.nolSpousesMarriedAllYears,
+  });
   return {
     ...carryovers,
     mustFile: { "form-172": mustFile },
-    missingInputs: { "form-172": partIIAnswers(farmLoss && !ruledOut, waives, years) },
+    missingInputs: { "form-172": missing },
     form172: {
       farmLoss,
       nolRuledOut: ruledOut,

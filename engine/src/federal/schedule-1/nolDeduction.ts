@@ -13,12 +13,13 @@ import { unsupported, type Unsupported } from "../../types.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { carryoverTotals, nolDeduction, type CarryoverTotals } from "../172/carryforward.js";
 import type { Form172FilingInfo } from "../172/filingInfo.js";
+import { carryoverMaritalGap } from "../172/marital.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 
 type Read = Record<string, unknown>;
 /* What line 8a reads; Form 172 line 23 reads it too. */
 export type Info = Schedule1FilingInfo &
-  Pick<Form172FilingInfo, "nolCarryovers" | "nolCarryoverGap"> &
+  Pick<Form172FilingInfo, "nolCarryovers" | "nolCarryoverGap" | "nolSpousesMarriedAllYears"> &
   Pick<Form1040FilingInfo, "socialSecurityBenefits" | "useItemizedDeductions">;
 
 export const AGI_ITEMS_GAP =
@@ -75,6 +76,8 @@ function totalsOf(info: Info): CarryoverTotals | Unsupported | undefined {
   if (info.nolCarryoverGap) return unsupported(info.nolCarryoverGap);
   const rows = info.nolCarryovers;
   if (rows === undefined || rows.length === 0) return undefined;
+  const marital = carryoverMaritalGap(info.filingStatus, info.nolSpousesMarriedAllYears);
+  if (marital) return unsupported(marital);
   const totals = carryoverTotals(rows);
   return typeof totals === "string" ? unsupported(totals) : totals;
 }
