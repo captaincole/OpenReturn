@@ -48,9 +48,19 @@ export interface RefSection {
   charEnd: number;
 }
 
-/** "form_face": text printed on the form itself, not its instructions. */
+/**
+ * "form_face": text printed on the form itself, not its instructions.
+ * "figure": one path of a chart, from the document's figures file.
+ */
 export type RefBlockType =
-  "paragraph" | "heading" | "list_item" | "table" | "table_row" | "callout" | "form_face";
+  | "paragraph"
+  | "heading"
+  | "list_item"
+  | "table"
+  | "table_row"
+  | "callout"
+  | "form_face"
+  | "figure";
 
 export interface RefBlock {
   blockId: string;
@@ -345,6 +355,15 @@ async function setLibraryMeta(library: Library, key: string, value: string): Pro
           ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
     args: [key, value],
   });
+}
+
+/* The sha256 of the figures file a document was ingested with; "" for none. */
+export async function storedFiguresSha(docId: string): Promise<string | null> {
+  return getLibraryMeta("corpus", `figures_sha256:${docId}`);
+}
+
+export async function setStoredFiguresSha(docId: string, sha256: string): Promise<void> {
+  await setLibraryMeta("corpus", `figures_sha256:${docId}`, sha256);
 }
 
 export async function storedEmbeddingModel(library: Library = "corpus"): Promise<string | null> {

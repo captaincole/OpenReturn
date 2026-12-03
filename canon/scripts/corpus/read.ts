@@ -27,7 +27,8 @@ async function run(argv: string[]): Promise<void> {
       current = block.section;
       console.log(`\n## ${current}`);
     }
-    const printed = block.printedOnForm ? " (printed on the form)" : "";
+    const chart = block.chart ? " (a chart, from the figures file)" : "";
+    const printed = block.printedOnForm ? " (printed on the form)" : chart;
     console.log(`\n[${block.blockId}] p.${block.page}${printed}\n${block.text}`);
   }
 }

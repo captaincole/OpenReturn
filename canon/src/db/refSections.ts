@@ -16,6 +16,8 @@ export interface SectionBlock {
   text: string;
   /** Printed on the form itself (block type form_face), not its instructions. */
   printedOnForm: boolean;
+  /** A chart (block type figure), from the document's figures file. */
+  chart: boolean;
 }
 
 export interface OutlineSection {
@@ -113,5 +115,6 @@ export async function readSections(opts: {
     page: asNum(row.page_num),
     text: asStr(row.text),
     printedOnForm: asStr(row.block_type) === "form_face",
+    chart: asStr(row.block_type) === "figure",
   }));
 }

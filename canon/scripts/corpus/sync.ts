@@ -3,6 +3,7 @@ import { docIdsWithSource, getDocumentSource, setDocumentSource } from "../../sr
 import { getDocument, setDocumentPublished, type RefDocument } from "../../src/db/corpusStore";
 import { pdfPublished } from "../../src/refdocs/extract";
 import { ensureSourceFile } from "../../src/refdocs/fetchSource";
+import { figuresChanged } from "../../src/refdocs/figures/figuresChange";
 import { ingestRefDoc } from "../../src/refdocs/ingest";
 import { walkCorpus, type CorpusEntry } from "../../src/refdocs/walkCorpus";
 import type { Command } from "../lib/cli";
@@ -31,7 +32,8 @@ async function syncOne(
 ): Promise<{ docId: string; action: SyncAction }> {
   const { docId } = entry.sidecar;
   const existing = await getDocument(docId);
-  if (existing?.sha256 === entry.sidecar.sha256 && !flags.force) {
+  const sameFigures = !(await figuresChanged(docId, entry.sourcePath));
+  if (existing?.sha256 === entry.sidecar.sha256 && sameFigures && !flags.force) {
     if (stored.has(docId)) {
       return { docId, action: (await redate(entry, existing)) ? "dated" : "skipped" };
     }

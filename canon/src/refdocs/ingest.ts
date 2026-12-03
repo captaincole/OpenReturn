@@ -18,6 +18,8 @@ import { embedDocuments, resolveEmbeddings } from "./embeddings";
 import { extractPdf, pdfPublished, type PageSlice } from "./extract";
 import { readFacePages } from "./face/detectFace";
 import { mergeFace } from "./face/mergeFace";
+import { loadFigures } from "./figures/figureFile";
+import { figuresChanged, recordFiguresSha } from "./figures/figuresChange";
 import { parseHtmlDoc } from "./html/parseHtml";
 import { parseDoc, type ParsedDoc, type ParserStyle } from "./parse";
 
@@ -187,7 +189,17 @@ async function extractSource(input: IngestInput, path: string): Promise<Extracte
   const pageTexts = extracted.pages.map((page) =>
     extracted.canonicalText.slice(page.charStart, page.charEnd),
   );
-  const facePages = await readFacePages(bytes, pageTexts);
+  const figures = await loadFigures(path);
+  const facePages = await readFacePages(bytes, pageTexts, figures);
+  const placed = new Set(
+    facePages.flatMap((page) => (page.figures ?? []).map((figure) => figure.id)),
+  );
+  const unplaced = figures.find((figure) => !placed.has(figure.id));
+  if (unplaced) {
+    throw new Error(
+      `figure ${unplaced.id}: page ${unplaced.page} is not a page of the form; a chart in instructions or a publication is not supported yet`,
+    );
+  }
   if (facePages.length === 0) return { ...extracted, ...parsed, published };
   return { ...extracted, ...mergeFace(extracted, parsed, facePages, input.docId), published };
 }
@@ -237,7 +249,8 @@ export async function ingestRefDoc(input: IngestInput): Promise<IngestResult> {
   // Hash before any paid step, so an unchanged file costs nothing.
   const fileSha = await shaOfFile(sourcePath);
   const existing = await getDocument(input.docId);
-  if (existing && existing.sha256 === fileSha && !input.force) {
+  const sameFigures = !(await figuresChanged(input.docId, sourcePath));
+  if (existing && existing.sha256 === fileSha && sameFigures && !input.force) {
     console.log(`  ${input.docId}: sha unchanged (${fileSha.slice(0, 12)}…), skipping ingest`);
     return skippedResult(existing);
   }
@@ -268,6 +281,7 @@ export async function ingestRefDoc(input: IngestInput): Promise<IngestResult> {
     blocks,
   });
   await setDocumentSource(input.docId, new Uint8Array(await readFile(sourcePath)));
+  await recordFiguresSha(input.docId, sourcePath);
 
   const embedded = await embedBlocks(blocks);
 
