@@ -25,6 +25,7 @@ export type Read = Record<string, unknown>;
 const SCHEDULE_CA = "schedule-ca.";
 /* Form 540 line 13 is federal AGI, Form 1040 line 11b (state/ca/540/taxableIncome.ts). */
 const FEDERAL_AGI = "form-1040.line.11b";
+const FEDERAL_NOL_DEDUCTION = "schedule-1.0.line.8a";
 export const CA_AGI = "form-540.line.17_ca_agi";
 const DEDUCTION = "form-540.line.18_deductions";
 
@@ -123,15 +124,30 @@ export function mtiOf(form: Read, info: Info): Amount | undefined {
 }
 
 /*
+ * Modified AGI: "Modified AGI is reflected on the Form 540, line 13 and Form
+ * 540NR, line 13 without regard to the federal NOL carryover deduction"
+ * (ca-3805v-inst-2025::sec::part-iii-limitations::b02; ca-rtc-2025::sec::s17276.24::d,
+ * "determined without regard to the deduction allowed under Section 172").
+ * Form 540 line 13 is federal AGI; the federal NOL deduction is Schedule 1
+ * line 8a, a positive amount the federal return subtracts. Undefined while
+ * federal AGI waits.
+ */
+function modifiedAgiOf(form: Read): number | undefined {
+  const federalAgi = form[FEDERAL_AGI];
+  if (typeof federalAgi !== "number") return undefined;
+  return federalAgi + sum(form[FEDERAL_NOL_DEDUCTION]);
+}
+
+/*
  * The suspension test (::part-iii-limitations::b02): net business income is
  * Schedule CA Section B lines 3, 4 and 6 in California amounts, Schedule E
  * lines 26, 32 and 40, and Form 4797 line 9 in California amounts (Schedule
- * D-1); modified AGI is Form 540 line 13 without a federal NOL deduction, which
- * the engine does not model. Below $1,000,000 of modified AGI nothing else is read.
+ * D-1); modified AGI is Form 540 line 13 without the federal NOL deduction
+ * (modifiedAgiOf). Below $1,000,000 of modified AGI nothing else is read.
  */
 export function suspendedOf(form: Read, info: Info): boolean | Unsupported | undefined {
-  const modifiedAgi = form[FEDERAL_AGI];
-  if (typeof modifiedAgi !== "number") return undefined;
+  const modifiedAgi = modifiedAgiOf(form);
+  if (modifiedAgi === undefined) return undefined;
   if (modifiedAgi < SUSPENSION_THRESHOLD) return false;
   if (sum(form[`${SCHEDULE_CA}0.line.b5_subtractions`], form[`${SCHEDULE_CA}0.line.b5_additions`]))
     return unsupported(NET_BUSINESS_INCOME_GAP);

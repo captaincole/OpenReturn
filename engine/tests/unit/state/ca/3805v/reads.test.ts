@@ -252,6 +252,16 @@ describe("the suspension test", () => {
     expect(suspendedOf(read, info())).toBe(true);
   });
 
+  it("schedule-ca-F1: modified AGI adds back the federal NOL deduction (Schedule 1 line 8a)", () => {
+    // $1,100,000 of business income, a $200,000 federal NOL: federal AGI $900,000, modified AGI $1,100,000.
+    const read = {
+      "form-1040.line.11b": 900_000,
+      "schedule-1.0.line.8a": 200_000,
+      "schedule-ca.0.line.b3_federal": 1_100_000,
+    };
+    expect(suspendedOf(read, info())).toBe(true);
+  });
+
   it("a California adjustment on Schedule CA line 5 is a gap", () => {
     expect(
       gapOf(suspendedOf({ ...high, "schedule-ca.0.line.b5_subtractions": 10 }, info())),
