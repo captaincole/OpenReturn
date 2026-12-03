@@ -30,13 +30,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 7 — Add lines 5e and 6
       "schedule-a.0.line.7_total_taxes": 10550,
       // Line 8a — Home mortgage interest and points reported to you on Form 1098
-      "schedule-a.0.line.8a_mortgage_interest_form1098": 4180,
+      "schedule-a.0.line.8a_mortgage_interest_form1098": 4017,
       // Line 8b — Home mortgage interest not reported to you on Form 1098
-      "schedule-a.0.line.8b_mortgage_interest_not_form1098": 15170,
+      "schedule-a.0.line.8b_mortgage_interest_not_form1098": 15107,
       // Line 8e — Add lines 8a through 8c
-      "schedule-a.0.line.8e_total_mortgage_interest_points": 19350,
+      "schedule-a.0.line.8e_total_mortgage_interest_points": 19124,
       // Line 10 — Add lines 8e and 9
-      "schedule-a.0.line.10_total_interest": 19350,
+      "schedule-a.0.line.10_total_interest": 19124,
       // Line 11 — Gifts by cash or check
       "schedule-a.0.line.11_gifts_cash_check": 2400,
       // Line 12 — Other than by cash or check
@@ -44,7 +44,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 14 — Add lines 11 through 13
       "schedule-a.0.line.14_total_gifts": 2850,
       // Line 17 — Total Itemized Deductions. Add the amounts in the far right column for lines 4 t
-      "schedule-a.0.line.17_total_itemized_deductions": 32750,
+      "schedule-a.0.line.17_total_itemized_deductions": 32524,
     },
     renderedText: {
       "schedule-a.0.line.8b_seller_name_address":
@@ -65,19 +65,19 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 11b — Amount from line 11a (adjusted gross income)
       "form-1040.line.11b": 168000,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
-      "form-1040.line.12e": 32750,
+      "form-1040.line.12e": 32524,
       // Line 14 — Add lines 12e, 13a, and 13b
-      "form-1040.line.14": 32750,
+      "form-1040.line.14": 32524,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 135250,
+      "form-1040.line.15": 135476,
       // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 25307,
+      "form-1040.line.16": 25361,
       // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 25307,
+      "form-1040.line.18": 25361,
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 25307,
+      "form-1040.line.22": 25361,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 25307,
+      "form-1040.line.24": 25361,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 27500,
       // Line 25d — Add lines 25a through 25c
@@ -85,9 +85,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 27500,
       // Line 34 — If line 33 is more than line 24, the amount you overpaid
-      "form-1040.line.34": 2193,
+      "form-1040.line.34": 2139,
       // Line 35a — Amount of line 34 you want refunded to you
-      "form-1040.line.35a": 2193,
+      "form-1040.line.35a": 2139,
     },
   },
 };

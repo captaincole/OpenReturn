@@ -105,12 +105,12 @@ function onlyWhenItemizing(bindings: Bindings): Bindings {
 }
 
 /*
- * Why line 8a cannot print the Form 1098 interest: the box is checked for that
- * loan (Pub. 936, line8.ts), or Form 8396 line 3 cannot come off it. Lines 8e,
- * 10 and 17 add line 8a, so they carry the same gap rather than print without it.
+ * Why line 8a cannot print the Form 1098 interest: Form 8396 line 3 cannot come
+ * off it. Lines 8e, 10 and 17 add line 8a, so they carry the same gap rather
+ * than print without it.
  */
 function line8aGap(info: ScheduleAFilingInfo): string | undefined {
-  return info.mixedUseGap ?? info.mortgageCreditGap;
+  return info.mortgageCreditGap;
 }
 
 export function register(): void {
@@ -204,12 +204,12 @@ export function register(): void {
        */
       "0.line.8_home_mortgage_partial_use_checkbox": (_, info) =>
         info.proceedsNotAllForHome === true,
-      // MANUAL EDIT: routed to a FilingInfo slot (less Form 8396 line 3). Only one 1098 is supported.
+      // MANUAL EDIT: the deductible part (Pub. 936 Table 1), less Form 8396 line 3. Only one 1098 is supported.
       "0.line.8a_mortgage_interest_form1098": (_, info) => {
         const gap = line8aGap(info);
         return gap ? unsupported(gap) : info.mortgageInterestForm1098;
       },
-      // MANUAL EDIT: routed to FilingInfo slot.
+      // MANUAL EDIT: the deductible part of the interest paid (Pub. 936 Table 1, homeMortgageLimit.ts).
       "0.line.8b_mortgage_interest_not_form1098": (_, info) => info.mortgageInterestNotForm1098,
       /*
        * "If you paid home mortgage interest to the person from whom you bought the home
@@ -220,13 +220,12 @@ export function register(): void {
        */
       "0.line.8b_seller_name_address": (_, info) =>
         info.sharedForm1098Gap ? unsupported(info.sharedForm1098Gap) : info.sellerIdentification,
-      // MANUAL EDIT: routed to FilingInfo slot.
+      // MANUAL EDIT: the deductible part (Pub. 936 line 13 instructions: points take line 14's decimal).
       "0.line.8c_points_not_form1098": (_, info) => info.pointsNotForm1098,
       /*
-       * MANUAL EDIT: a Form 1098 whose interest cannot print yet (over the
-       * acquisition-debt limit, which Pub. 936 figures, or an open question on
-       * the principal or date) makes lines 8e, 10 and 17 wait with line 8a
-       * rather than add the other terms as if the interest were 0.
+       * MANUAL EDIT: interest whose deductible part waits (an answer the debt
+       * limit or Pub. 936 Table 1 needs) makes lines 8e, 10 and 17 wait with
+       * line 8a rather than add the other terms as if the interest were 0.
        */
       "0.line.8e_total_mortgage_interest_points": (form, info) => {
         const gap = line8aGap(info);
