@@ -18,5 +18,5 @@ export interface Form4952FilingInfo
   /** Line 4a: taxable interest plus ordinary dividends from the 1099 facts. */
   grossInvestmentIncome?: number;
   /** Line 4b: qualified dividends from the 1099-DIV facts. */
-  qualifiedDividends?: number;
+  form4952QualifiedDividends?: number;
 }

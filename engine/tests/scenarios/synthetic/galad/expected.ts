@@ -117,6 +117,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.15": 196550,
       // Line 16 — Tax (see instructions)
       "form-1040.line.16": 37472,
+      // Line 17 — Schedule 2 line 3: Form 6251 files, and its line 11 is 0 (form-6251 below).
+      "form-1040.line.17": 0,
       // Line 18 — Add lines 16 and 17
       "form-1040.line.18": 37472,
       // Line 20 — Amount from Schedule 3, line 8
@@ -151,6 +153,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   },
   "schedule-2": {
     engineFields: {
+      // Lines 2 and 3: Form 6251 line 11 (form-6251 below).
+      "schedule-2.0.line.2_alternative_minimum_tax": 0,
+      "schedule-2.0.line.3_total_lines_1z_and_2": 0,
+
       // Line 12 — Net investment income tax. Attach Form 8960
       "schedule-2.0.line.12_net_investment_income_tax": 915,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
@@ -229,6 +235,52 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8960.0.line.16": 24085,
       // Line 17 — Net investment income tax for individuals. Multiply line 16 by 3.8% (0.038)
       "form-8960.0.line.17": 915,
+    },
+  },
+  /*
+   * Added by hand: Form 6251 files by its own lines (line 7 is more than line 10,
+   * who must file statement 1). Line 8, the AMT foreign tax credit, is line 35 of
+   * the AMT Forms 1116: 8,535: general 5,624 (39,359 / 192,963 × 27,568) and passive 2,911 (20,369 / 192,963 × 27,568; its AMT carryover is 0).
+   * Line 9 is less than line 10, so line 11 is 0 (README.md).
+   */
+  "form-6251": {
+    engineFields: {
+      "form-6251.0.line.1a_deductions_less_schedule_1a": 27535,
+      "form-6251.0.line.1b_taxable_income_start": 196550,
+      "form-6251.0.line.2a_taxes_or_standard_deduction": 9555,
+      "form-6251.0.line.4_alternative_minimum_taxable_income": 206105,
+      "form-6251.0.line.5_exemption": 88100,
+      "form-6251.0.line.6_amti_less_exemption": 118005,
+      "form-6251.0.line.7_tax_on_line_6": 27568,
+      "form-6251.0.line.8_amt_foreign_tax_credit": 8535,
+      "form-6251.0.line.9_tentative_minimum_tax": 19033,
+      "form-6251.0.line.10_regular_tax_less_credits": 26369,
+      "form-6251.0.line.11_amt": 0,
+      "form-6251.1.line.12_amount_from_line_6": 118005,
+      "form-6251.1.line.13_qualified_dividends_gain_amount": 28305,
+      "form-6251.1.line.15_adjusted_net_capital_gain": 28305,
+      "form-6251.1.line.16_smaller_line_12_or_15": 28305,
+      "form-6251.1.line.17_line_12_minus_16": 89700,
+      "form-6251.1.line.18_tax_on_line_17": 23322,
+      "form-6251.1.line.19_zero_rate_threshold": 48350,
+      "form-6251.1.line.20_regular_tax_taxable_income": 168245,
+      "form-6251.1.line.21_line_19_minus_20": 0,
+      "form-6251.1.line.22_smaller_line_12_or_13": 28305,
+      "form-6251.1.line.23_amount_taxed_at_zero": 0,
+      "form-6251.1.line.24_line_22_minus_23": 28305,
+      "form-6251.1.line.25_fifteen_rate_threshold": 533400,
+      "form-6251.1.line.26_amount_from_line_21": 0,
+      "form-6251.1.line.27_regular_tax_taxable_income": 168245,
+      "form-6251.1.line.28_add_lines_26_27": 168245,
+      "form-6251.1.line.29_line_25_minus_28": 365155,
+      "form-6251.1.line.30_smaller_line_24_or_29": 28305,
+      "form-6251.1.line.31_tax_at_fifteen_percent": 4246,
+      "form-6251.1.line.32_add_lines_23_30": 28305,
+      "form-6251.1.line.33_line_22_minus_32": 0,
+      "form-6251.1.line.34_tax_at_twenty_percent": 0,
+      "form-6251.1.line.38_add_lines_18_31_34_37": 27568,
+      "form-6251.1.line.39_tax_on_line_12": 30681,
+      "form-6251.1.line.40_smaller_line_38_or_39": 27568,
     },
   },
 };

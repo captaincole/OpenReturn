@@ -8,7 +8,7 @@ She reports for three entities: Harborlight Trading Ltd, a foreign corporation s
 
 The scenario covers every line of Form 5713 that an individual fills: the header, line 1, lines 6a to 6c, line 7, all three Part I tables, lines 11 and 12, and Part II. Form 5713 sends no amount to another form; Schedules A, B and C (Form 5713) figure the loss of tax benefits. Her agreements reduce the $42 credit (`irs-1116-inst-2025::sec::line-12-2::b04`), but she states no method (`international_boycott.loss_method`, the factor of Schedule A or the amounts of Schedule B). So Schedules B and C file with every line blank, the method is her one missing answer, and Schedule 3 line 1 is a named gap until she states it. Schedule 3 lines 1 and 8 and Form 1040 lines 20 and 21 print blank, and lines 22 to 37 are not locked.
 
-Forms that file: Form 1040, Schedule 3, Form 5713, and Schedules B and C (Form 5713) with only their header while the method waits. The scenario tests the first three.
+Forms that file: Form 1040, Schedule 3, Form 5713, Schedules B and C (Form 5713) with only their header while the method waits, Schedule 2 and Form 6251. The scenario tests all but Schedules B and C.
 
 ## Inputs
 
@@ -43,3 +43,7 @@ Forms that file: Form 1040, Schedule 3, Form 5713, and Schedules B and C (Form 5
 | 5713 line 13b row c | Kuwait, code 02: 1 request | 1, 02, 0 |
 | 5713 line 13b row d | Qatar, code 01: a request and an agreement recorded apart | 1, 01, 1, 01 |
 | 5713 line 13a | Yes for 1(a) requests and agreements, 1(b) requests, 2 requests | 4 Yes; the other 6 are No (gap) |
+
+## Form 6251 (added 2026-12-02)
+
+Form 6251 files: line 7 is $15,822 (through Part III), and line 10 has the gap of the foreign tax credit, which waits for the boycott reduction. The engine cannot tell whether line 7 is more than line 10, so the form files and shows the gap on lines 10 and 11. Schedule 2 files; its lines 2 and 3 and Form 1040 line 17 show the gap, and Form 1040 line 18 is blank (before: $24,829). The scenario lists Form 6251 and Schedule 2 so its test covers this.

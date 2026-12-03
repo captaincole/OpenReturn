@@ -51,7 +51,7 @@ export function register(): void {
         );
         return typeof gross !== "number" || excluded === undefined ? gross : gross - excluded;
       },
-      "0.line.4b_qualified_dividends": (_, info) => roundDollars(info.qualifiedDividends),
+      "0.line.4b_qualified_dividends": (_, info) => roundDollars(info.form4952QualifiedDividends),
       "0.line.4c_income_less_qualified_dividends": (form) => {
         const line4a = form["0.line.4a_gross_investment_income"];
         if (line4a === undefined) return undefined;

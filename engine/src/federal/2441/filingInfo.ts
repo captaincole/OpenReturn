@@ -3,6 +3,7 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form2555FilingInfo } from "../2555/filingInfo.js";
 import type { QbiFilingInfo } from "../qbi/filingInfo.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 
 /*
  * Line 2: one qualifying person, with the name and SSN from the dependent fact
@@ -30,7 +31,8 @@ export interface Form2441FilingInfo
     BaseFilingInfo,
     Pick<Schedule1FilingInfo, "hasBusiness" | "hasFarm">,
     Pick<QbiFilingInfo, "qbiScheduleSEFiled">,
-    Pick<Form2555FilingInfo, "form2555Filers"> {
+    Pick<Form2555FilingInfo, "form2555Filers">,
+    Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   /** Line 1, in the order recorded. */
   dependentCareProviders?: DependentCareProviderFactValue[];
   /** Line 2, in the order recorded. */

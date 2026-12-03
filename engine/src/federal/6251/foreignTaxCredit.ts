@@ -4,13 +4,14 @@
  */
 
 import { atLeast, numberOrBlank, sum } from "../../money.js";
-import { unsupported, type Unsupported } from "../../types.js";
+import type { Unsupported } from "../../types.js";
 import { claimsByElection, foreignTaxCredit } from "../1116/credit.js";
 import type { Form1116FilingInfo } from "../1116/filingInfo.js";
 import { isGap } from "../1116/lines.js";
 import { negativeReportingYearTax } from "../8978/receivers.js";
 import { scheduleJRefigure } from "../schedule-j/form.js";
 import { partIGap, type AmtInfo } from "./adjustments.js";
+import { amtForeignTaxCreditOf } from "./amtForeignTaxCredit.js";
 import { partIIIGap } from "./partIII.js";
 
 type Accessor = { readonly [fieldId: string]: unknown };
@@ -18,9 +19,6 @@ type Value = number | Unsupported | undefined;
 
 const LINE_7 = "form-6251.0.line.7_tax_on_line_6";
 const LINE_10 = "form-6251.0.line.10_regular_tax_less_credits";
-
-const AMT_COPY_GAP =
-  "Form 1116 files: the AMT foreign tax credit is figured on a second set of Forms 1116 with AMT amounts (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01), which the engine does not figure.";
 
 /*
  * Line 10 (irs-6251-inst-2025::sec::line-10::b01–b02): Form 1040 line 16 (less
@@ -52,8 +50,8 @@ export function line10Of(form: Accessor, info: Form1116FilingInfo): Value {
 /*
  * Line 8, the AMT foreign tax credit (line-8-alternative-minimum-tax-foreign-tax::b01, b02):
  * blank when line 10 is at least line 7, or with no foreign tax credit. With
- * the election it is the Schedule 3 line 1 amount. With Form 1116 it needs the
- * AMT Forms 1116: a gap.
+ * the election it is the Schedule 3 line 1 amount. With Form 1116 it is line 35
+ * of the AMT Forms 1116 (amtForeignTaxCredit.ts).
  */
 export function line8Of(form: Accessor, info: Form1116FilingInfo): Value {
   const line7 = numberOrBlank(form[LINE_7]);
@@ -62,15 +60,29 @@ export function line8Of(form: Accessor, info: Form1116FilingInfo): Value {
   const credit = foreignTaxCredit(form, info);
   if (credit === undefined || isGap(credit)) return credit;
   if (claimsByElection(info)) return credit;
-  return unsupported(AMT_COPY_GAP);
+  return amtForeignTaxCreditOf(form, info as AmtInfo);
 }
 
-/* Line 9: line 7 minus line 8; a gap in line 8 is a gap here. */
+/*
+ * Line 8 is blank only because it waits: line 7 is more than line 10 and the
+ * regular credit is a number (or waits), so line 8 will hold a credit.
+ */
+function line8Waits(form: Accessor, info: Form1116FilingInfo, line8: Value): boolean {
+  if (line8 !== undefined) return false;
+  const line7 = numberOrBlank(form[LINE_7]);
+  const line10 = numberOrBlank(form[LINE_10]);
+  if (line7 === undefined || line10 === undefined || line10 >= line7) return false;
+  const credit = foreignTaxCredit(form, info);
+  return typeof credit === "number" || info.foreignTax?.taxesWaiting === true;
+}
+
+/* Line 9: line 7 minus line 8; a gap in line 8 is a gap here, and a line 8 that waits keeps it blank. */
 export function line9Of(form: Accessor, info: Form1116FilingInfo): Value {
   const line7 = numberOrBlank(form[LINE_7]);
   if (line7 === undefined) return undefined;
   const line8 = line8Of(form, info);
-  return isGap(line8) ? line8 : line7 - sum(line8);
+  if (isGap(line8)) return line8;
+  return line8Waits(form, info, line8) ? undefined : line7 - sum(line8);
 }
 
 /* Line 11: a zero line 9 enters -0-; else line 9 minus line 10, at least 0. */

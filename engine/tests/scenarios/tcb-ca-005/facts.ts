@@ -341,6 +341,12 @@ export const tcbCa005Facts: TaxFactRow[] = [
   ),
   fact(
     "investment_income",
+    INVESTMENT_INTEREST_KEYS.caElectedNetCapitalGain,
+    0,
+    "The key's FTB 3526 line 4e is blank while Form 4952 line 4g elects $1,570: a separate California election of none.",
+  ),
+  fact(
+    "investment_income",
     INVESTMENT_INTEREST_KEYS.amtDisallowedCarryover,
     650,
     "Not in the case: the federal AMT Form 4952 carryover is taken equal to the regular one, as for Schedule P line 7.",

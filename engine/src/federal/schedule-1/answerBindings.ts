@@ -12,6 +12,7 @@ import { iraAbsorbedPriorExcess } from "../5329/receivers.js";
 import { form5471OtherIncome } from "../5471/receivers.js";
 import { form8621Amount, withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
+import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { scheduleOneLine24d } from "../t-timber/receivers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import {
@@ -111,7 +112,9 @@ function line20(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo) {
     form["1.line.23"],
     form["1.line.25"],
   );
-  const earnings = sum(form["schedule-se.0.line.6"]) - sum(form["1.line.15"], form["1.line.16"]);
+  // The worksheet's line 9: "your (and your spouse's if filing jointly) net earnings" (irs-1040-inst-2025::sec::ira-deduction-worksheet-continued::b02).
+  const seLine6 = withLaterScheduleSECopies(form["schedule-se.0.line.6"], info, "0.line.6");
+  const earnings = sum(seLine6) - sum(form["1.line.15"], form["1.line.16"]);
   const wagesAndAlimony = sum(info.iraWages, form["0.line.2a"]);
   const deduction = roundDollars(
     iraDeduction({

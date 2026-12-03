@@ -183,11 +183,12 @@ describe("Schedule SE must-file", () => {
       undefined,
     ],
     ["a business fact that cannot be read", [malformed], "single", undefined],
+    // Law audit schedule-se-F2: the spouse's own Schedule SE files; the facts settle it.
     [
       "a spouse's business, filing jointly",
       [business("rideshare"), spouseBusiness],
       "married_filing_jointly",
-      undefined,
+      true,
     ],
     [
       "a spouse's business, filing separately",
@@ -349,7 +350,7 @@ describe("Schedule SE line 8a (the taxpayer's W-2 wages on a joint return)", () 
   const line8a = (facts: Fact[]) =>
     resolveScheduleSEInfo(
       inputs([business("rideshare"), taxpayerSsn, ...facts], "married_filing_jointly"),
-    ).w2SocialSecurityWagesAndTips;
+    ).scheduleSEPeople?.find((person) => person.owner === "taxpayer")?.lines["0.line.8a"];
 
   it.each([
     [

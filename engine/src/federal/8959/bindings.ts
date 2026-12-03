@@ -6,6 +6,7 @@ import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { withLaterCopies } from "../4137/laterCopies.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
+import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import type { Form8959FilingInfo } from "./filingInfo.js";
 import {
   ADDITIONAL_MEDICARE_THRESHOLDS,
@@ -65,11 +66,13 @@ export function register(): void {
       "0.line.7_additional_medicare_tax_wages": (form) =>
         additionalMedicareTax(form["0.line.6_excess_medicare_wages"]),
       /*
-       * MANUAL EDIT: irs-8959-inst-2025::sec::line-8::b01. A loss is not considered
+       * MANUAL EDIT: irs-8959-inst-2025::sec::line-8::b01: Schedule SE line 6.
+       * "Combine amounts from this line if you have multiple Schedules SE": each
+       * spouse's on a joint return. A loss is not considered
        * (who-must-file::b01-b02), so it enters 0. Blank when Schedule SE is not filed.
        */
-      "0.line.8_self_employment_income": (form) => {
-        const line6 = form["schedule-se.0.line.6"];
+      "0.line.8_self_employment_income": (form, info) => {
+        const line6 = withLaterScheduleSECopies(form["schedule-se.0.line.6"], info, "0.line.6");
         return typeof line6 === "number" ? atLeast(0, line6) : undefined;
       },
       // MANUAL EDIT: Part II gates on line 8 (SE income); without Schedule SE it stays blank.
