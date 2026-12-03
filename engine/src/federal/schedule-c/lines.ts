@@ -81,10 +81,11 @@ export function grossProfit(business: BusinessFactValue): number | undefined {
   return line4 === undefined ? undefined : netReceipts(business) - line4;
 }
 
-/* Line 7: line 5 plus line 6. */
+/* Line 7: line 5 plus line 6; undefined while either is unknown (otherIncomeGap.ts). */
 export function grossIncome(business: BusinessFactValue): number | undefined {
   const line5 = grossProfit(business);
-  return line5 === undefined ? undefined : line5 + roundDollars(business.otherIncome ?? 0);
+  if (line5 === undefined || business.otherIncomeGap !== undefined) return undefined;
+  return line5 + roundDollars(business.otherIncome ?? 0);
 }
 
 /* Line 29: line 7 (gross income) less line 28 (total expenses). */

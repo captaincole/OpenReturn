@@ -165,6 +165,12 @@ export interface BusinessFactValue {
    * (federal/8990/reduction.ts sets it in businessesOnReturn).
    */
   interestLimitHold?: BusinessInterestHold;
+  /*
+   * Never stated: a line 6 amount from another form that the engine cannot add
+   * (federal/schedule-c/otherIncomeGap.ts sets it in businessesOnReturn). Line 7
+   * and every line after it carry this reason.
+   */
+  otherIncomeGap?: string;
 }
 
 /* answer: the Form 8990 answers (business_interest.limit) are what is missing. */

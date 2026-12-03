@@ -156,7 +156,8 @@ function attachmentUnsupported(
     (line13.kind === "gap" ? line13.reason : undefined) ??
     (business.homeOfficeActual ? homeOfficeActualGap(business.homeOfficeActual) : undefined) ??
     sharedHomeGap(business, onReturn) ??
-    carAndTruckGap(business);
+    carAndTruckGap(business) ??
+    business.otherIncomeGap;
   return gap ? unsupported(gap) : undefined;
 }
 
@@ -172,6 +173,12 @@ function notAtRiskLoss(business: BusinessFactValue, onReturn: readonly BusinessF
   if (beforeAtRisk === undefined || business.allInvestmentAtRisk !== false) return undefined;
   const outcome = figureBusinessForm6198(business, beforeAtRisk);
   return outcome.kind === "unsupported" ? unsupported(outcome.reason) : undefined;
+}
+
+// MANUAL EDIT: line 7 adds line 6, so a line 6 amount the engine cannot add holds it (otherIncomeGap.ts).
+function incomeUnsupported(info: ScheduleCFilingInfo): Unsupported | undefined {
+  const gap = businessOf(info)?.otherIncomeGap;
+  return gap ? unsupported(gap) : undefined;
 }
 
 // MANUAL EDIT: line 9 with vehicles of both kinds of evidence (vehicles.ts) is a gap.
@@ -410,8 +417,9 @@ export function register(): void {
       "0.line.6": (_, info) =>
         accrualCreditGap(info, info.businessKeys?.[info.scheduleCCopyIndex ?? 0]) ??
         biodieselIncomeGap(info, info.businessKeys?.[info.scheduleCCopyIndex ?? 0]) ??
+        incomeUnsupported(info) ??
         roundDollars(businessOf(info)?.otherIncome),
-      "0.line.7": (_, info) => partI(info, grossIncome),
+      "0.line.7": (_, info) => incomeUnsupported(info) ?? partI(info, grossIncome),
       "0.line.8": (_, info) => expense(info, "advertising"),
       "0.line.9": (_, info) => vehicleUnsupported(info) ?? partII(info, carAndTruckExpenses),
       "0.line.10": (_, info) => expense(info, "commissionsAndFees"),
@@ -447,7 +455,10 @@ export function register(): void {
       "0.line.28": (_, info) =>
         heldByInterestLimit(info, () => afterExpenses(info, totalExpenses)),
       "0.line.29": (_, info) =>
-        heldByInterestLimit(info, () => afterExpenses(info, tentativeProfit)),
+        heldByInterestLimit(
+          info,
+          () => incomeUnsupported(info) ?? afterExpenses(info, tentativeProfit),
+        ),
       "0.line.30_home_sq_ft": (_, info) => squareFeet(info, "homeSquareFeet"),
       "0.line.30_business_sq_ft": (_, info) => squareFeet(info, "businessSquareFeet"),
       "0.line.30": (_, info) => line30(info),
