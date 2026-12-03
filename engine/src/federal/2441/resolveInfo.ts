@@ -25,6 +25,7 @@ import {
 } from "../../resolverInputs.js";
 import { disabilityPensions, disabilityWages } from "../1040/disabilityPensions.js";
 import type { DependentCarePersonRow, Form2441FilingInfo } from "./filingInfo.js";
+import { barredProviders, combatPayByOwner, lessBarredPayments } from "./household.js";
 import { statutoryEmployeeIncome } from "./statutoryEmployees.js";
 
 /* Resolvers see no tax year; the 1040 pins its age rules to 2025 the same way. */
@@ -130,20 +131,30 @@ function spouseHasBusiness(inputs: ResolverInputs): boolean {
  */
 export function resolve2441Info(inputs: ResolverInputs): Form2441FilingInfo {
   const status = filingStatusOf(inputs);
-  const providers = getDependentCareProviderFacts(inputs.facts);
-  const persons = qualifyingPersonRows(inputs);
+  const allProviders = getDependentCareProviderFacts(inputs.facts);
+  const barred = barredProviders(inputs, allProviders);
+  // "Don't list an ineligible related individual as a care provider" (irs-2441-inst-2025::sec::due-diligence::b01).
+  const providers = allProviders.filter((each) => !barred.includes(each));
+  const listed = qualifyingPersonRows(inputs);
+  const { rows: personRows, splitGap } = lessBarredPayments(
+    listed.map(({ row }) => row),
+    barred,
+  );
+  const persons = listed.map((each, index) => ({ ...each, row: personRows[index]! }));
   const benefitsByW2 = factsInCategory(inputs, "wages")
     .filter((row) => isW2FactKey(row.key))
     .map((row) => (row.value as W2FactValue).box10 ?? 0)
     .filter((box10) => box10 > 0);
   const benefits = sum(...benefitsByW2);
   const claimsCredit = persons.some(({ row }) => row.expensesPaid > 0);
+  // Line 9b: 2024 expenses paid in 2025 claim a credit with no 2025 expense (line-9b::b01).
+  const priorYearPaid = (num(inputs, DEPENDENT_CARE_KEYS.priorYearExpensesPaid) ?? 0) > 0;
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_2441",
     fallbacks: [
       {
-        rule: `fallback: qualifying person expenses (${claimsCredit}) or W-2 box 10 dependent care benefits ($${benefits})`,
-        value: claimsCredit || benefits > 0,
+        rule: `fallback: qualifying person expenses (${claimsCredit}), 2024 expenses paid in 2025 (${priorYearPaid}) or W-2 box 10 dependent care benefits ($${benefits})`,
+        value: claimsCredit || priorYearPaid || benefits > 0,
         triggeredByFactKeys: persons.map(({ row }) => row.factKey),
       },
     ],
@@ -206,6 +217,8 @@ export function resolve2441Info(inputs: ResolverInputs): Form2441FilingInfo {
     dependentCareSpouseHasBusiness: joint ? spouseHasBusiness(inputs) : undefined,
     dependentCareStatutoryEmployee: statutoryEmployeeIncome(inputs),
     dependentCarePriorYearExpensesPaid: num(inputs, DEPENDENT_CARE_KEYS.priorYearExpensesPaid),
+    dependentCareCombatPay: combatPayByOwner(inputs, joint),
+    dependentCareBarredSplitGap: splitGap,
     dependentCareMfsTreatedAsUnmarried: answer(
       DEPENDENT_CARE_KEYS.marriedSeparatelyTreatedAsUnmarried,
     ),
