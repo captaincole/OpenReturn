@@ -1,10 +1,13 @@
 import {
   FORM_8862_KEYS,
+  claimantMissingKeys,
+  claimantOf,
   dependentCredit,
   getClaimedDependentFacts,
   getPuertoRicoResidence,
   isW2FactKey,
   livedWithTaxpayerOverHalfYear,
+  type Claimant,
   type DependentCredit,
   type DependentFactValue,
   type PuertoRicoResidence,
@@ -25,8 +28,12 @@ const TAX_YEAR = 2025;
  * allowed to claim any of these credits for 2 years" (10 for fraud), so no
  * dependent's row (7) box is checked. An undecided credit stays undecided.
  */
-function creditOf(dependent: DependentFactValue, barred: boolean): DependentCredit | undefined {
-  const credit = dependentCredit(dependent, TAX_YEAR);
+function creditOf(
+  dependent: DependentFactValue,
+  barred: boolean,
+  claimant: Claimant,
+): DependentCredit | undefined {
+  const credit = dependentCredit(dependent, TAX_YEAR, claimant);
   return barred && credit !== undefined ? "none" : credit;
 }
 
@@ -34,6 +41,7 @@ function dependentRow(
   factKey: string,
   dependent: DependentFactValue,
   barred: boolean,
+  claimant: Claimant,
 ): DependentRow {
   const livedWithYouOverHalfYear = livedWithTaxpayerOverHalfYear(dependent, TAX_YEAR);
   return {
@@ -44,7 +52,7 @@ function dependentRow(
       livedWithYouOverHalfYear === undefined || dependent.livedInUs === undefined
         ? undefined
         : livedWithYouOverHalfYear && dependent.livedInUs,
-    credit: creditOf(dependent, barred),
+    credit: creditOf(dependent, barred, claimant),
   };
 }
 
@@ -64,8 +72,9 @@ function dependentRow(
  */
 export function resolveSchedule8812Info(inputs: ResolverInputs): Schedule8812FilingInfo {
   const barred = inputs.factByKey.get(FORM_8862_KEYS.ctcBarredByIrs) === true;
-  const dependents = getClaimedDependentFacts(inputs.facts, TAX_YEAR).map((fact) =>
-    dependentRow(fact.sourceFact.key, fact.dependent, barred),
+  const claimant = claimantOf(inputs);
+  const dependents = getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimant).map((fact) =>
+    dependentRow(fact.sourceFact.key, fact.dependent, barred, claimant),
   );
   const undecided = dependents.filter((row) => row.credit === undefined);
   const childTaxCreditCount = dependents.filter((row) => row.credit === "child_tax_credit").length;
@@ -90,7 +99,7 @@ export function resolveSchedule8812Info(inputs: ResolverInputs): Schedule8812Fil
   const puertoRico = getPuertoRicoResidence(inputs.facts);
   return {
     mustFile: { "schedule-8812": resolution },
-    missingInputs: { "schedule-8812": missingKeys(undecided, puertoRico) },
+    missingInputs: { "schedule-8812": missingKeys(undecided, puertoRico, claimant) },
     puertoRicoResidence: puertoRico,
     dependents,
     childTaxCreditCount: undecided.length > 0 ? undefined : childTaxCreditCount,
@@ -108,12 +117,22 @@ const puertoRicoAmountsStated = (residence: PuertoRicoResidence): boolean =>
 
 /*
  * A dependent with an answer missing (date of birth, months, citizenship, Form
- * 8332) is asked again, and so is a Puerto Rico residence fact with an amount
- * missing (lines 2a and 21).
+ * 8332, gross income) is asked again, with the filers' dates of birth and
+ * numbers the tests read when they are missing, and so is a Puerto Rico
+ * residence fact with an amount missing (lines 2a and 21).
  */
-function missingKeys(undecided: DependentRow[], puertoRico: PuertoRicoResidence | undefined) {
+function missingKeys(
+  undecided: DependentRow[],
+  puertoRico: PuertoRicoResidence | undefined,
+  claimant: Claimant,
+) {
   const residenceOpen = puertoRico !== undefined && !puertoRicoAmountsStated(puertoRico);
-  return [...undecided.map((row) => row.factKey), ...(residenceOpen ? [puertoRico.key] : [])];
+  const filers = undecided.length > 0 ? claimantMissingKeys(claimant) : [];
+  return [
+    ...undecided.map((row) => row.factKey),
+    ...filers,
+    ...(residenceOpen ? [puertoRico.key] : []),
+  ];
 }
 
 // Every W-2 counts, a spouse's too: lines 18b and 21 include a joint filer's spouse.

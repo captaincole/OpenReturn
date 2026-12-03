@@ -153,6 +153,7 @@ describe("the answers it asks", () => {
       row("filing_status", SPOUSE_KEYS.livedApartAllYear, false),
       row("filing_status", SPOUSE_KEYS.livedApartLastSixMonths, false),
       row("filing_status", SPOUSE_KEYS.itemizesSeparately, false),
+      row("filing_status", SPOUSE_KEYS.noIncomeNoReturn, false),
       row("identity", SPOUSE_KEYS.firstName, "Liandrin"),
       row("identity", SPOUSE_KEYS.lastName, "Thornwell"),
       row("identity", SPOUSE_KEYS.ssn, "400-00-8584"),

@@ -29,6 +29,24 @@ export function bornBeforeJan2_1961(dob: string | undefined): boolean | undefine
   return bornBeforeJan2Of(dob, 1961);
 }
 
+/*
+ * 65 at the time of a death: "A person is considered to reach age 65 on the
+ * day before the person's 65th birthday", so a spouse born February 14, 1960
+ * who died February 13, 2025 was 65, and one who died February 12 was not
+ * (irs-1040-inst-2025::sec::line-12d::b01; cfr-26-2025::sec::s1.151-1::c-2).
+ * Undefined when the date of birth is missing or unreadable.
+ */
+export function reached65ByDeath(
+  dob: string | undefined,
+  death: { year: number; month: number; day: number },
+): boolean | undefined {
+  const parts = birthDateParts(dob);
+  if (!parts) return undefined;
+  const [year, month, day] = parts;
+  const dayBefore65thBirthday = Date.UTC(year + 65, month - 1, day - 1);
+  return Date.UTC(death.year, death.month - 1, death.day) >= dayBefore65thBirthday;
+}
+
 /* 55 or older at the end of 2025: the HSA additional contribution (Form 8889 line 3). Tax year 2025 only. */
 export function bornBeforeJan2_1971(dob: string | undefined): boolean | undefined {
   return bornBeforeJan2Of(dob, 1971);
@@ -85,6 +103,20 @@ export function birthMonthIn(dob: string | undefined, year: number): number | un
 
 /* One date as a number that sorts by date: 1965-07-01 is 19650701. */
 const dateNumber = (year: number, month: number, day: number) => year * 10000 + month * 100 + day;
+
+/*
+ * True when the first date is earlier than the second (MM/DD/YYYY or
+ * YYYY-MM-DD); undefined when either is missing or unreadable.
+ */
+export function bornEarlier(
+  first: string | undefined,
+  second: string | undefined,
+): boolean | undefined {
+  const firstParts = birthDateParts(first);
+  const secondParts = birthDateParts(second);
+  if (!firstParts || !secondParts) return undefined;
+  return dateNumber(...firstParts) < dateNumber(...secondParts);
+}
 
 /*
  * Age 59½ in 2025, read as 6 calendar months after the 59th birthday (no

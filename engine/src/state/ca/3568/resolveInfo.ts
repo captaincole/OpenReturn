@@ -1,5 +1,6 @@
 import {
   caNoIdKeyForDependentKey,
+  claimantOf,
   getCaNoIdDependentFact,
   getClaimedDependentFacts,
 } from "../../../facts/index.js";
@@ -25,7 +26,7 @@ const CALIFORNIA_RETURN_KEYS = [
  * in 2025 is not one: line 10 writes "Died" for that child instead (bornAndDiedIn).
  */
 function dependentsWithNoId(inputs: ResolverInputs): Form3568Dependent[] {
-  return getClaimedDependentFacts(inputs.facts, TAX_YEAR)
+  return getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimantOf(inputs))
     .filter((fact) => !filledText(fact.dependent.ssn) && !filledText(fact.dependent.tin))
     .filter((fact) => !bornAndDiedIn(fact.dependent, TAX_YEAR))
     .map((fact) => ({
