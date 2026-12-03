@@ -62,6 +62,32 @@ const line23Waits = (info: Info & Form8853FilingInfo) => {
 };
 
 /*
+ * Form 8815 line 9 reads lines 12 through 20, 23 and 25 (not line 26, which
+ * holds line 11 after Form 8815's exclusion, nor line 21): true while one of
+ * them waits, other than line 20, which line 9 waits for itself. `read` takes
+ * a full field id. Only on a return that files Schedule 1. Line 12 waits here
+ * only for Form 2106's totals: its performing artist's AGI test reads Form
+ * 1040 line 9, which Form 8815 changes.
+ */
+export function partIIWaitsForForm8815(read: (fieldId: string) => unknown, info: Info): boolean {
+  const blank = (line: string) => typeof read(`schedule-1.1.line.${line}`) !== "number";
+  const form2106Waits =
+    info.mustFile?.["form-2106"]?.value === true &&
+    !info.form2106TotalsGap &&
+    info.form2106Totals === undefined;
+  return (
+    (blank("12") && form2106Waits) ||
+    blank("13") ||
+    (blank("14") && line14Waits(info)) ||
+    (blank("15") && line15Waits(info)) ||
+    (blank("17") && line17Waits(info)) ||
+    (blank("19a") && line19aWaits(info)) ||
+    (blank("23") && line23Waits(info)) ||
+    blank("25")
+  );
+}
+
+/*
  * The parts of line 26, in form order. Lines 13 and 25 are an amount whenever
  * they do not wait (0 with no Form 8889; line 25 a sum), so their blank waits.
  */

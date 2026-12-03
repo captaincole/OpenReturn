@@ -6,6 +6,8 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { withForm4563Line15 } from "../4563/results.js";
 import { namesOnReturn } from "../returnNames.js";
+import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
+import { partIIWaitsForForm8815 } from "../schedule-1/partIITotal.js";
 import type { Form8815FilingInfo, Line1Row, SavingsBondExclusion } from "./filingInfo.js";
 import {
   expenseLines,
@@ -123,14 +125,16 @@ const waitsBeside = (form: Form, gross: string, taxable: string) =>
  * A part of the Line 9 Worksheet that waits for an answer: the line it reads is
  * blank while its form files or the amount beside it holds one. sum() would
  * read it as 0 (8815-F4). Like Form 1040 line 9: Schedule 1 line 10 (Part I)
- * and line 26 (Part II), the taxable lines beside lines 4a, 5a and 6a, and
+ * and the Part II lines it reads, the taxable lines beside lines 4a, 5a and 6a, and
  * Schedule B line 2 and Schedule D line 16 while those forms file. A part that
  * is a gap leaves line 9 blank behind it by the engine's rule (gapsOnRead.ts).
  */
 function line9PartWaits(form: Form, info: Form8815FilingInfo): boolean {
+  // Part II: the lines line 9 reads, not line 26, which holds line 11 after this exclusion (partIITotal.ts).
   const scheduleOne =
     files(info, "schedule-1") &&
-    (form["schedule-1.0.line.10"] === undefined || form["schedule-1.1.line.26"] === undefined);
+    (form["schedule-1.0.line.10"] === undefined ||
+      partIIWaitsForForm8815((fieldId) => form[fieldId], info as Schedule1FilingInfo));
   return (
     scheduleOne ||
     (files(info, "schedule-b") && form["schedule-b.0.line.2_total_interest"] === undefined) ||
