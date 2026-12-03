@@ -170,7 +170,7 @@ export function line6eOf(line6a: number, line6d: number): Line6e | undefined {
 export function section2Of(input: ContributionsInput): Section2Lines | undefined {
   if (!inPeriod(input.planYear, CONTRIBUTION_CREDIT_YEARS)) return undefined;
   const counted = input.employees.filter(withinWageLimit);
-  // Line 6b keeps the cents of each employee and rounds the total (CLAUDE.md, whole-dollar rounding).
+  // Line 6b keeps the cents of each employee and rounds the total (AGENTS.md, whole-dollar rounding).
   const small = counted.filter((employee) => !aboveLine6bLimit(employee));
   const line6b = roundDollars(sumOrBlank(...small.map((employee) => employee.contributions)));
   // Line 6c: each employee above $1,000, up to the year's amount (line-6c::b01), then "add the amounts together" (::b02).

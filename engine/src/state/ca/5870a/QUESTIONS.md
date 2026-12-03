@@ -53,7 +53,7 @@ Each numbered item is a default with no conflicting text, and each one is done i
 
 ### 9. Rounding (a few dollars) — done
 
-- Default: lines 7, 8, 10 and 23 of Part I, and Part II lines 2 and 4, round to the nearest dollar (CLAUDE.md). Line 9 compares each year's column (a) amount with the rounded line 8; a year equal to line 8 stays ("is less than").
+- Default: lines 7, 8, 10 and 23 of Part I, and Part II lines 2 and 4, round to the nearest dollar (AGENTS.md). Line 9 compares each year's column (a) amount with the rounded line 8; a year equal to line 8 stays ("is less than").
 - Dollars: line 24 multiplies the rounded line 23. Without that rounding, line 24 moves by $1 (a blind case gave $2,787 rounded and $2,786 not; another gave $852 and $853). A year equal to line 8 that left line 9 would halve line 24 in a two-year case: "If the distribution for each throwback year is more than line 8, then enter the same number" (`part-i-tax-on-accumulation-distribution::b04`) does not name the equal case.
 
 ### 10. Header SSN on a joint return (no dollars) — done

@@ -1,7 +1,7 @@
 /*
  * Schedule C Part III, cost of goods sold (lines 35 to 42), and line 4. Pure
  * arithmetic on the business fact's costOfGoodsSold answers, each line rounded
- * to the dollar; the totals add the rounded lines (CLAUDE.md, whole-dollar
+ * to the dollar; the totals add the rounded lines (AGENTS.md, whole-dollar
  * rounding). Source: the form face (irs-1040sc-face-2025::sec::face-part-iii::b01)
  * and Pub. 334, chapter 6 (irs-pub-334-2025::sec::figuring-cost-of-goods-sold::b02).
  */

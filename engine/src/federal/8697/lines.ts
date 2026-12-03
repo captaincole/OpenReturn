@@ -2,7 +2,7 @@
  * Form 8697 arithmetic, one column at a time, then the totals. Whole dollars:
  * the stated amounts round to the nearest dollar, each column's interest keeps
  * its cents until it prints, and the totals keep the columns' cents and round
- * once (CLAUDE.md, whole-dollar rounding: a total of computed rows).
+ * once (AGENTS.md, whole-dollar rounding: a total of computed rows).
  */
 
 import { roundDollars, sum } from "../../money.js";

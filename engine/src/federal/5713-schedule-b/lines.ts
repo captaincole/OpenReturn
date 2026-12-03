@@ -159,7 +159,7 @@ export const overflows = (copy: ScheduleBCopy) => copy.rows.length > ROWS_PER_SC
 
 /*
  * Line o, one column: the rows keep their cents and the total rounds once
- * (CLAUDE.md, a total of computed rows); blank when no row has an amount.
+ * (AGENTS.md, a total of computed rows); blank when no row has an amount.
  */
 function columnTotal(
   rows: readonly ScheduleBRow[],

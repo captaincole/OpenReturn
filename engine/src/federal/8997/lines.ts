@@ -92,7 +92,7 @@ export interface QofInvestment {
   yearEnd?: QofGainAmounts;
 }
 
-/* A row before rounding: the totals add with cents and round once (CLAUDE.md, rounding). */
+/* A row before rounding: the totals add with cents and round once (AGENTS.md, rounding). */
 type RawRow = Omit<QofRow, "shortTerm" | "longTerm"> & GainColumns;
 
 const yearOf = (isoDate: string): number => Number(isoDate.slice(0, 4));

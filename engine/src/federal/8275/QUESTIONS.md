@@ -4,7 +4,7 @@ Form 8275 computes no tax. No item below changes a tax amount. Sources: `irs-827
 
 ## Two texts conflict
 
-None. No two official texts point different ways on a line of this form. The nearest case is item 12 (cents in column (f)): the Form 1040 instructions allow cents or whole dollars, and the engine applies the repository's whole-dollar rule (`CLAUDE.md`, "Whole-dollar rounding convention"), so there is no new choice to record.
+None. No two official texts point different ways on a line of this form. The nearest case is item 12 (cents in column (f)): the Form 1040 instructions allow cents or whole dollars, and the engine applies the repository's whole-dollar rule (`AGENTS.md`, "Whole-dollar rounding convention"), so there is no new choice to record.
 
 ## Should we do this now
 

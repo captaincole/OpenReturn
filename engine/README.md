@@ -189,7 +189,7 @@ federal results (CA 540 reads federal AGI cross-form) but never each other.
 ## Conventions
 
 - **All money math goes through `money.ts`.** Whole-dollar rounding is
-  `roundDollars()`, the nearest dollar (the IRS rule) — see CLAUDE.md for
+  `roundDollars()`, the nearest dollar (the IRS rule) — see AGENTS.md for
   the evidence and the one exception ("or part" step rules, `stepsOf()`,
   round up by definition). Lint bans `Math.round` / `ceil` / `floor` /
   `trunc`, `toFixed`, and `toLocaleString` elsewhere in the engine.

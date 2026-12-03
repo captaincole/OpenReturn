@@ -65,7 +65,7 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 11. Rounding of line 8, and of lines 11 to 13 on rounded amounts
 
 - Source: "If you have to add two or more amounts to figure the amount to enter on a line, include cents when adding the amounts and round off only the total" (irs-1040-inst-2025::sec::rounding-off-to-whole::b01). Line 12 says "Multiply line 6 by 0.0145 (Medicare tax rate)" and line 13 "Add lines 11 and 12" (irs-8919-form-2025::sec::face-page-1::b03). The text does not say whether a line multiplies the rounded line it names or the unrounded sum.
-- Default: line 8 adds the W-2 amounts with cents and rounds once. Lines 9 to 13 use the rounded amounts on the lines they name; lines 11 and 12 round their products to the nearest dollar. This is the project rule (CLAUDE.md, whole-dollar rounding). The blind fill made the same choice.
+- Default: line 8 adds the W-2 amounts with cents and rounds once. Lines 9 to 13 use the rounded amounts on the lines they name; lines 11 and 12 round their products to the nearest dollar. This is the project rule (AGENTS.md, whole-dollar rounding). The blind fill made the same choice.
 - Changes dollars: by $1 at most. Three firms of $333.33: line 6 = 1,000 (999.99), line 12 = 15 (14.50). With the unrounded sum, line 12 = 14 (14.4999) and line 13 = 76, not 77.
 
 ## Second opinions

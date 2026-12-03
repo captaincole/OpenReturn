@@ -3,7 +3,7 @@
  * corporation (CFC), the line 1 totals, the column (k) ratio and the column (l)
  * allocation. Every money column prints whole dollars: each stated amount is
  * rounded on its row, and a total keeps the cents of its rows and rounds once
- * (CLAUDE.md, whole-dollar rounding). Tested losses (columns (d), (f) and (h))
+ * (AGENTS.md, whole-dollar rounding). Tested losses (columns (d), (f) and (h))
  * are positive amounts: the form prints the parentheses.
  */
 

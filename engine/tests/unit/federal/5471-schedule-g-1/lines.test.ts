@@ -89,7 +89,7 @@ describe("line 5b: the RAB share of the platform contributions (decision 5471-sc
     expect(platformContributionShare(2750000, 40)).toBe(1100000);
   });
 
-  it("rounds a half dollar up (CLAUDE.md, whole-dollar rounding)", () => {
+  it("rounds a half dollar up (AGENTS.md, whole-dollar rounding)", () => {
     expect(platformContributionShare(1001, 50)).toBe(501);
     expect(platformContributionShare(1000.98, 50)).toBe(500);
   });

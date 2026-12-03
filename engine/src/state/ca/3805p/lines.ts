@@ -23,7 +23,7 @@ export function partIILine7(line5: number, line6: number | undefined): number {
   return atLeast(0, line5 - (line6 ?? 0));
 }
 
-/* Line 8: line 7 × 2½%, to the nearest dollar (CLAUDE.md, whole-dollar rounding). */
+/* Line 8: line 7 × 2½%, to the nearest dollar (AGENTS.md, whole-dollar rounding). */
 export function partIILine8(line7: number): number {
   return roundDollars(line7 * CA_EDUCATION_ABLE_TAX_RATE);
 }

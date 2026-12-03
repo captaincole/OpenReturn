@@ -50,7 +50,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 ### 6. Line 3 rounds once
 
 - Source: "add the amounts and enter the total" (`::line-3::b01`).
-- Done: the stated K-1 credits keep their cents while adding, and only the total is rounded, as for any document sum (CLAUDE.md).
+- Done: the stated K-1 credits keep their cents while adding, and only the total is rounded, as for any document sum (AGENTS.md).
 - Dollars: at most $1.
 
 ### 7. Line 4 is the stated carryover

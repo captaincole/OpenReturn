@@ -2,7 +2,7 @@
  * Schedule J's own arithmetic, pure: the stated cells checked and rounded,
  * the TOTAL Schedule J, the figured lines of Part I and column (f), and
  * Part II. Amounts are in the corporation's functional currency, whole units
- * (CLAUDE.md, whole-dollar rounding): each stated cell rounds before it adds,
+ * (AGENTS.md, whole-dollar rounding): each stated cell rounds before it adds,
  * so a total is the sum of printed cells. A cell is a number, blank, or the
  * gap of a stated amount the instructions do not allow; a gap carries through
  * every total that adds it.

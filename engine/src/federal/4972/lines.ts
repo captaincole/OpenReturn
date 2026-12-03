@@ -2,7 +2,7 @@
  * Form 4972 arithmetic: Part II, Part III, the NUA Worksheet, the Death Benefit
  * Worksheet and the multiple-recipient Step 5 worksheet. Pure functions of the
  * Form 1099-R amounts and the recipient's choices. Each money line is whole
- * dollars (CLAUDE.md rounding rule); a line that reads other lines uses their
+ * dollars (AGENTS.md rounding rule); a line that reads other lines uses their
  * rounded values.
  */
 

@@ -67,7 +67,7 @@ Form 4970 figures the extra tax on trust income that a trust kept in earlier yea
 
 ### 12. Rounding (done)
 
-- Done: lines 9, 10, 12 and 25 round to the nearest dollar (CLAUDE.md). Line 11 compares each year's column (a) amount with the rounded line 10, "the amount on line 10 of Form 4970" (`line-11::b01`); a year equal to line 10 stays ("is less than"). Line 26 multiplies the rounded line 25.
+- Done: lines 9, 10, 12 and 25 round to the nearest dollar (AGENTS.md). Line 11 compares each year's column (a) amount with the rounded line 10, "the amount on line 10 of Form 4970" (`line-11::b01`); a year equal to line 10 stays ("is less than"). Line 26 multiplies the rounded line 25.
 - The blind fill compared with line 10 before rounding. The two readings differ only when line 10 ends in 25 cents and a year's distribution equals the dollars below it ($2,500.25 against $2,500). The printed amount is what the text names, so the engine keeps its reading.
 
 ### 13. California's FTB 5870A (done: a visible gap)

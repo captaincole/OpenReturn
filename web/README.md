@@ -58,4 +58,4 @@ web/
 └── proxy.ts      the optimistic session-cookie gate
 ```
 
-See the root `CLAUDE.md` for the whole architecture.
+See the root `AGENTS.md` for the whole architecture.

@@ -2,7 +2,7 @@
  * Form 8873 (Rev. December 2010) arithmetic, from the form face
  * (irs-8873-face-2025) and the Instructions for Form 8873 (Rev. September 2017,
  * irs-8873-inst-2025). Every stated amount is rounded to whole dollars first,
- * and each line works on the rounded lines above it (CLAUDE.md, whole-dollar
+ * and each line works on the rounded lines above it (AGENTS.md, whole-dollar
  * rounding). The decimals of lines 28 and 46 are kept as thousandths.
  */
 

@@ -25,7 +25,7 @@ type Bindings = Partial<{ [K in keyof Form8820]: BindingFn<Form8820, Form8820Fil
 
 /*
  * The cents box of a whole-dollar line: the engine rounds every line to the
- * dollar (CLAUDE.md, whole-dollar rounding), so a line with an amount prints "00".
+ * dollar (AGENTS.md, whole-dollar rounding), so a line with an amount prints "00".
  */
 const NO_CENTS = "00";
 

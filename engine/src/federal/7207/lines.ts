@@ -1,7 +1,7 @@
 /*
  * Form 7207's arithmetic, pure: column (d) of each Part II row, column (e) =
  * (c) x (d), the Part III and Part IV totals, and line 8a. Column (e) and the
- * dollar columns are whole dollars (CLAUDE.md, nearest dollar); a capacity or
+ * dollar columns are whole dollars (AGENTS.md, nearest dollar); a capacity or
  * quantity in column (d) is not money and keeps 3 places (QUESTIONS.md).
  */
 

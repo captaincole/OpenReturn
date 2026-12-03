@@ -2,7 +2,7 @@
  * Schedule G-1's own arithmetic, pure: the reasonably anticipated benefits
  * (RAB) share of line 4, the intangible development costs (IDCs) of lines 7a
  * and 7b, and the platform contributions of line 5b. Amounts keep their cents
- * while they add and round once (CLAUDE.md, whole-dollar rounding).
+ * while they add and round once (AGENTS.md, whole-dollar rounding).
  */
 
 import type { CostSharingArrangement, CostSharingPeriod } from "../../facts/index.js";

@@ -1,7 +1,7 @@
 /*
  * Schedule E (Form 5471), Parts I and III: each row's figured boxes and the
  * totals, pure. Every amount is rounded to whole units before it adds
- * (CLAUDE.md, whole-dollar rounding), so a total is the sum of printed boxes.
+ * (AGENTS.md, whole-dollar rounding), so a total is the sum of printed boxes.
  */
 
 import type {

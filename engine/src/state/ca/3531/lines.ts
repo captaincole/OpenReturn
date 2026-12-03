@@ -48,7 +48,7 @@ export const ASSIGNED_CREDIT_OF_AN_INDIVIDUAL = 0;
  */
 export const ELECTED_REFUNDABLE_UNDER_THE_LIMIT = 0;
 
-/* One amount as the form prints it: whole dollars (CLAUDE.md, nearest dollar). */
+/* One amount as the form prints it: whole dollars (AGENTS.md, nearest dollar). */
 export const wholeDollars = (amount: number): number => roundDollars(amount);
 
 /* Line 2: "Add line 1a and line 1b" (the form). A blank line 1b adds nothing. */

@@ -1,6 +1,6 @@
 /*
  * Schedule Q's own arithmetic, pure. Each stated amount is rounded to whole
- * units of the functional currency before it adds (CLAUDE.md, whole-dollar
+ * units of the functional currency before it adds (AGENTS.md, whole-dollar
  * rounding), so a total is the sum of printed cells.
  *
  * - Column (xi): "Net Income (column (ii) less columns (iii) through (x))";

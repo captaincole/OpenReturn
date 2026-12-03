@@ -85,7 +85,7 @@ Each is done as a default, or not done for the reason given.
    the same line 11 rule. The credit itself on Form 540NR is unsupported:
    Form 540NR lines 58 to 60 and Schedule P (540NR) have no rules for it.
 9. **Rounding. Done.** FTB 3592 states no rounding rule; the face prints "00"
-   cents. Default: the IRS rule of CLAUDE.md (nearest dollar). Line 2 adds
+   cents. Default: the IRS rule of AGENTS.md (nearest dollar). Line 2 adds
    the K-1 credits with cents and rounds the total ("add the amounts and
    enter the total on line 2",
    `::line-2-pass-through-college-access-tax-credit::b01`). Two K-1 credits

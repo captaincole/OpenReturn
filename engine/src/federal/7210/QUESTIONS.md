@@ -22,7 +22,7 @@ Form 7210 figures the clean hydrogen production credit (section 45V) of one faci
 ### Line 7 adds column (c) with cents
 
 - Text: "Add column (c) of lines 6a through 6d" (`irs-7210-inst-2025::sec::line-7::b01`). The Form 1040 rule: "include cents when adding the amounts and round off only the total" (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`).
-- Done: each row prints rounded; line 7 adds the rows with their cents and rounds once, the repository's rule for a total of computed rows (`CLAUDE.md`, Form 4562 line 44).
+- Done: each row prints rounded; line 7 adds the rows with their cents and rounds once, the repository's rule for a total of computed rows (`AGENTS.md`, Form 4562 line 44).
 - Other reading: line 7 adds the whole-dollar entries as printed. The blind fill chose it (case 3: $2,353 against the engine's $2,354). Dollars: at most $2 on line 7 with four rows, then times 5 on line 10. The `rand` scenario has none.
 
 ### Two processes in one emissions row

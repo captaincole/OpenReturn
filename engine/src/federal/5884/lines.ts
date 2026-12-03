@@ -111,7 +111,7 @@ export interface RateLine {
 
 /*
  * The wages total keeps its cents and rounds once; the credit is the rounded
- * total times the rate, rounded (CLAUDE.md, whole-dollar rounding). Blank when
+ * total times the rate, rounded (AGENTS.md, whole-dollar rounding). Blank when
  * no wages are taken into account on the line.
  */
 export function rateLineOf(wages: number[], rate: number): RateLine | undefined {

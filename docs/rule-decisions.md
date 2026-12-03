@@ -4,7 +4,7 @@ This page lists each tax rule that someone had to decide, because the official t
 
 Each row was checked against the text of the Internal Revenue Code in the law library on 2026-11-25. The last column gives the subdivision and what it says about the decision: it supports it, contradicts it, is silent or leaves it to regulations, or is not in the library. `docs/law-findings.md` quotes each passage with its block id. A contradiction does not change a decision: a person decides it.
 
-Who decides (see `CLAUDE.md`, "When two official texts conflict, the code records the decision"):
+Who decides (see `AGENTS.md`, "When two official texts conflict, the code records the decision"):
 
 - The author of the rule decides when two official texts point different ways, or when a line can be read two ways. The author follows the principles below and adds the row. No pull request waits for it.
 - A person decides when the choice changes a pattern in the repository: a source of data that every form then uses, what an input document with no official form looks like, or how facts, forms or the corpus work.

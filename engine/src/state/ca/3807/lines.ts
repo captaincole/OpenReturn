@@ -78,7 +78,7 @@ export const apportioned = (amount: number, percentage: number): number => amoun
  * Worksheet I, Section B line 14: "Add line 3, line 10, and line 13, column
  * (c), and line 5, column (b)" (::located-within-and-outside-the-former-lambra-and-california::b08):
  * every row's apportioned amount. The cents are kept while adding and only the
- * total is rounded (CLAUDE.md, document sums). The booklet's example: $156,000
+ * total is rounded (AGENTS.md, document sums). The booklet's example: $156,000
  * (ca-3807-booklet-2025::sec::example-determination-of-lambra-business-income-for-shareholders-partners-or-members-of-pass-through-entities::b02).
  */
 export const lambraBusinessIncome = (apportionedRows: readonly number[]): number =>

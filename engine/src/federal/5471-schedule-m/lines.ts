@@ -2,7 +2,7 @@
  * Schedule M (Form 5471)'s own arithmetic, pure. Each row of the form is one
  * entry of the fact, each column one group of related persons. Every amount is
  * translated to U.S. dollars at one average rate and rounded to whole dollars
- * (CLAUDE.md, whole-dollar rounding); lines 15 and 30 add the rounded lines,
+ * (AGENTS.md, whole-dollar rounding); lines 15 and 30 add the rounded lines,
  * so each total is the sum of what the form prints.
  */
 

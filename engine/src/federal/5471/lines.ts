@@ -2,7 +2,7 @@
  * Form 5471's own arithmetic, pure: which schedules a category completes, the
  * Schedule C and Schedule F totals, and the Schedule I amounts that reach an
  * individual's return. Every amount is rounded to whole units before it adds
- * (CLAUDE.md, whole-dollar rounding), so a total is the sum of printed lines.
+ * (AGENTS.md, whole-dollar rounding), so a total is the sum of printed lines.
  */
 
 import type {

@@ -1,7 +1,7 @@
 /*
  * Form 4835 Parts I and II: pure arithmetic on one farm rental fact. Each
  * printed line is rounded to whole dollars; a total adds the rounded lines
- * (CLAUDE.md, whole-dollar rounding). Lines 32 and 34 are in result.ts.
+ * (AGENTS.md, whole-dollar rounding). Lines 32 and 34 are in result.ts.
  */
 
 import type {

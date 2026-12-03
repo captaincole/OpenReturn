@@ -55,7 +55,7 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 9. Line 9 rounding
 
 - Source: the form prints "$14.00" for "No" and whole-dollar boxes.
-- Default: 1% of line 8, rounded to the nearest dollar (CLAUDE.md rounding rule). 1% of $1,250 is $12.50 → $13.
+- Default: 1% of line 8, rounded to the nearest dollar (AGENTS.md rounding rule). 1% of $1,250 is $12.50 → $13.
 - Changes dollars: at most $1.
 
 ## 10. Form 8814 line 6 when its line 4 is $2,700 or less

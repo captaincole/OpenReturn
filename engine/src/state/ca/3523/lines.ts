@@ -73,7 +73,7 @@ export interface QualifiedExpenseLines {
 
 /*
  * Lines 5 to 9. Each amount is whole dollars; line 8 keeps the cents of its
- * two percentages and rounds once (CLAUDE.md, document sums).
+ * two percentages and rounds once (AGENTS.md, document sums).
  */
 export function qualifiedExpenseLines(paid: ResearchPaid): QualifiedExpenseLines {
   const consortium = paid.consortium === undefined ? undefined : paid.consortium * CONSORTIUM_RATE;
