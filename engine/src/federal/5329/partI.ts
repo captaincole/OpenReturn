@@ -66,6 +66,20 @@ const ownerOf = (distribution: RetirementDistributionFactValue): IraOwner =>
 const isTraditionalIra = (distribution: RetirementDistributionFactValue) =>
   distribution.box7IraSepSimple && !hasDistributionCode(distribution, ROTH_IRA_CODES);
 
+/*
+ * Box 7 code 5, a prohibited transaction: "Code 5 means the account is no
+ * longer an IRA" (irs-1099r-inst-2025::sec::boxes-14-19-state-and-local-information::b04),
+ * and its assets are treated as distributed "on the first day of the tax year
+ * in which the prohibited transaction occurs" (::specific-instructions-for-form-1099-r::b09;
+ * usc-26-2025::sec::s408::e-2-B). Such a distribution "is generally subject
+ * to the additional tax on early distributions" (irs-5329-inst-2025::sec::line-1::b01)
+ * when the person was under 59½ on January 1, 2025. The code takes no second
+ * code, so it is early for a person who reaches 59½ during 2025 too.
+ */
+const PROHIBITED_TRANSACTION_CODE = "5";
+export const isProhibitedTransaction = (distribution: RetirementDistributionFactValue) =>
+  hasDistributionCode(distribution, [PROHIBITED_TRANSACTION_CODE]);
+
 export const isEarlyDistribution = (distribution: RetirementDistributionFactValue) =>
   hasDistributionCode(distribution, EARLY_CODES) &&
   !hasDistributionCode(distribution, ROTH_IRA_CODES);
@@ -217,7 +231,12 @@ export function earlyDistributionPerson(
 ): PersonRead {
   const ownFacts = facts.filter((fact) => ownerOf(fact.distribution) === owner);
   const own = ownFacts.map((fact) => fact.distribution);
-  const earlyFacts = ownFacts.filter((fact) => isEarlyDistribution(fact.distribution));
+  const over59AndAHalf = over59AndAHalfAllYear(inputs, owner);
+  const earlyFacts = ownFacts.filter(
+    (fact) =>
+      isEarlyDistribution(fact.distribution) ||
+      (isProhibitedTransaction(fact.distribution) && !over59AndAHalf),
+  );
   const early = earlyFacts.map((fact) => fact.distribution);
   const factKeys = [
     ...earlyFacts,
@@ -232,7 +251,6 @@ export function earlyDistributionPerson(
   if (typeof amounts === "string") {
     return { person: { ...blank, gap: amounts, pending: false }, invalidExceptionKeys: [] };
   }
-  const over59AndAHalf = over59AndAHalfAllYear(inputs, owner);
   const disaster = disasterExclusions(inputs, earlyFacts, amounts);
   if (typeof disaster === "string") {
     return { person: { ...blank, gap: disaster, pending: false }, invalidExceptionKeys: [] };
@@ -253,8 +271,14 @@ export function earlyDistributionPerson(
   const missingKeys = roth.kind === "pending" && roth.ask ? [roth.ask] : [];
   const pending = roth.kind === "pending" || invalidExceptionKeys.length > 0;
   if (rows.length === 0 && !pending) return { invalidExceptionKeys, missingKeys };
+  // Code 5 is not code 1, so the Schedule 2 path without the form does not apply (::who-must-file::b01).
+  const prohibited = earlyFacts.some(
+    (fact, index) => isProhibitedTransaction(fact.distribution) && inIncome[index] > 0,
+  );
   const needsForm =
-    disaster.reduced || rows.some((row) => row.exception || row.simpleIraFirstTwoYears);
+    disaster.reduced ||
+    prohibited ||
+    rows.some((row) => row.exception || row.simpleIraFirstTwoYears);
   return { person: { ...blank, rows, pending, needsForm }, invalidExceptionKeys, missingKeys };
 }
 

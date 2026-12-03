@@ -176,3 +176,25 @@ describe("5329-F4: a Form 8915-F the engine does not figure leaves line 1 unsupp
     expect(field(2024).line1).toMatchObject({ ok: true, value: 4_000 + 6_400 });
   });
 });
+
+describe("5329-F5: an IRA prohibited transaction (code 5) is an early distribution", () => {
+  const prohibited = distribution("ira", "5", 10000, { box7IraSepSimple: true });
+
+  // ::line-1::b01; usc-26-2025::sec::s408::e-2-B: the assets are distributed on January 1.
+  it("age 45: the form files and line 4 is $1,000", () => {
+    const result = resolve([prohibited, UNDER_59]);
+    expect(result.files).toBe(true);
+    expect(line1(result.person!.rows)).toBe(10000);
+    expect(result.tax).toBe(1000);
+  });
+
+  it("59½ during 2025: under 59½ on January 1, so still early", () => {
+    expect(resolve([prohibited, dob("01/15/1966")]).tax).toBe(1000);
+  });
+
+  it("59½ before 2025: not an early distribution, nothing on line 1", () => {
+    const result = resolve([prohibited, dob("03/15/1960")]);
+    expect(result.info.earlyDistributionPeople).toEqual([]);
+    expect(result.files).toBe(false);
+  });
+});
