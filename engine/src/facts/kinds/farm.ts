@@ -127,6 +127,20 @@ export interface FarmFactValue {
    */
   cooperativeQualifiedPayments?: number;
   /*
+   * The part of line 3b that the cooperatives report as qualified items of
+   * income on the Form 1099-PATR attachment, from a trade or business that is
+   * not a specified service trade or business. Only that part of line 3b is
+   * QBI (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b20). Asked
+   * when line 3a holds an amount; 0 when no attachment reports any.
+   */
+  cooperativeQualifiedItems?: number;
+  /*
+   * The part of line 3b reported as qualified items of income from a
+   * specified service trade or business: QBI only at or below the threshold
+   * (::b20). Asked with cooperativeQualifiedItems; 0 when none.
+   */
+  cooperativeSstbQualifiedItems?: number;
+  /*
    * Schedule D (Form 8995-A) line 2, asked when cooperativeQualifiedPayments is
    * above 0: the farm's QBI properly allocable to those qualified payments,
    * signed (irs-8995a-inst-2025::sec::line-2-2::b01). The farmer allocates by a
@@ -226,6 +240,8 @@ const AMOUNT_FIELDS = [
   "cooperativeDistributions",
   "cooperativeDistributionsNotTaxable",
   "cooperativeQualifiedPayments",
+  "cooperativeQualifiedItems",
+  "cooperativeSstbQualifiedItems",
   "agriculturalProgramPayments",
   "marketGain",
   "costShareExclusion",

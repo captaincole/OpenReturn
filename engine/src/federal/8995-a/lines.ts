@@ -9,7 +9,7 @@ import { QBI_LIMITS, taxableIncomeBeforeQbi, type QbiLimits } from "../qbi/lines
  * (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b05). Undefined while
  * that test needs taxable income, or a specified-service answer, that is missing.
  */
-export function qualifiedBusinesses<T extends { specifiedService?: boolean }>(
+export function qualifiedBusinesses<T extends { specifiedService?: boolean; qbiGap?: string }>(
   businesses: T[],
   taxableIncome: number | undefined,
   limits: QbiLimits | undefined,
@@ -17,7 +17,10 @@ export function qualifiedBusinesses<T extends { specifiedService?: boolean }>(
   if (businesses.every((business) => business.specifiedService === false)) return businesses;
   if (taxableIncome === undefined || !limits) return undefined;
   if (taxableIncome <= limits.threshold + limits.range) return businesses;
-  if (businesses.some((business) => business.specifiedService === undefined)) return undefined;
+  // A row whose QBI is a gap stays listed, so the gap shows, whatever its answer.
+  const unanswered = (business: T) =>
+    business.specifiedService === undefined && business.qbiGap === undefined;
+  if (businesses.some(unanswered)) return undefined;
   return businesses.filter((business) => !business.specifiedService);
 }
 

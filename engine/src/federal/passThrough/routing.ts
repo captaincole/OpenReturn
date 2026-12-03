@@ -252,15 +252,6 @@ function unroutedReason(entity: PassThroughEntity): string | undefined {
   return `${entityTitle(entity)}: ${unrouted.map(describeItem).join(", ")} has no route in the engine yet.`;
 }
 
-/* Statement amounts the QBI forms do not read from a K-1 yet. */
-function statementReason(entity: PassThroughEntity): string | undefined {
-  const statement = entity.k1.section199A;
-  if (!statement) return undefined;
-  return (statement.qualifiedPtpIncome ?? 0) !== 0
-    ? `${entityTitle(entity)}: qualified PTP income on the section 199A statement is not modeled.`
-    : undefined;
-}
-
 /* Header answers that bring items the boxes do not hold. */
 function headerReason(entity: PassThroughEntity): string | undefined {
   const k3 = entity.k1.form !== "1041" && entity.k1.scheduleK3Attached === true;
@@ -316,7 +307,6 @@ export function routeEntities(
       limited.kind === "unsupported" ? limited.reason : undefined,
       unroutedReason(entity),
       headerReason(entity),
-      statementReason(entity),
       partIIILossReason(entity),
       treatedAsPaidReason(entity),
       reportedDifferentlyReason(entity),

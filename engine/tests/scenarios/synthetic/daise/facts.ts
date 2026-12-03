@@ -71,6 +71,9 @@ export const ranch: FarmFactValue = {
   cooperativeDistributionsNotTaxable: 600,
   // Her Forms 1099-PATR are from a farm supply cooperative: no box 7 qualified payments.
   cooperativeQualifiedPayments: 0,
+  // The Form 1099-PATR attachment reports all of line 3b as qualified items of income, none from an SSTB.
+  cooperativeQualifiedItems: 4200,
+  cooperativeSstbQualifiedItems: 0,
   agriculturalProgramPayments: 21300,
   marketGain: 1800,
   costShareExclusion: 1500,

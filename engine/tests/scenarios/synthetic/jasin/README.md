@@ -12,6 +12,7 @@ Forms that file: Form 1040, Schedule 1, Schedule E (page 2 only), Form 4835. The
 | --- | --- |
 | W-2, High Plains Animal Clinic | box 1 $78,000, box 2 $13,900 |
 | Farm rental (stated from the farm's records) | every amount below |
+| Farm rental a trade or business for the QBI deduction | no |
 
 ## Hand check
 
