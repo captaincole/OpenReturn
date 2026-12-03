@@ -192,6 +192,8 @@ describe("Form 8586 line 4: credits from pass-through entities", () => {
     const holding = row("k1", makeK1HoldingFactKey("basalt-housing"), {
       owner: "taxpayer",
       materiallyParticipated: false,
+      realEstateProfessional: false,
+      interestAcquiredBefore1990: false,
       allInvestmentAtRisk: true,
       partnershipBasisAtStart: 60_000,
     });

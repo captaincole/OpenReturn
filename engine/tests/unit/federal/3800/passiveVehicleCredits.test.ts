@@ -13,6 +13,7 @@ import {
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
   makeRefuelingPropertyFactKey,
+  makeRentalFactKey,
   type K1HoldingFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -133,5 +134,56 @@ describe("a K-1 refueling property credit (code AO) next to Form 8911", () => {
     expect(run.files("form-8582-cr")).toBe(true);
     expect(run.value("form-3800", "2.part3.1s_form_8911_part_i_col_d")).toBe(1_200);
     expect(run.value("form-3800", "2.part3.1s_form_8911_part_i_col_e")).toBe(100);
+  });
+});
+
+describe("the taxpayer's own vehicle or charger in a passive activity", () => {
+  const COURIER = { name: "Courier route", rentalRealEstate: false };
+
+  it("a passive vehicle's business credit goes in column (d) and Form 8582-CR files", () => {
+    const base = elayneScenario;
+    const vehicle = {
+      ...ELAYNE_NEW_VEHICLE,
+      businessUsePercent: 40,
+      passive: true,
+      passiveActivity: COURIER,
+    };
+    const run = evaluate(base, factsWith(base, { [NEW_VEHICLE]: vehicle }, []));
+    expect(run.value("form-8936", "0.line.6_business_use_credit_schedule_a")).toBe(3_000);
+    expect(run.files("form-8582-cr")).toBe(true);
+    expect(run.value("form-3800", "2.part3.1y_form_8936_part_ii_col_d")).toBe(3_000);
+    expect(run.value("form-3800", "2.part3.1y_form_8936_part_ii_col_e")).toBeUndefined();
+  });
+
+  it("a passive charger's business part goes in column (d)", () => {
+    const base = pevaraScenario as Scenario;
+    const charger = {
+      ...GARAGE_CHARGER,
+      businessUsePercent: 40,
+      meetsPwaRequirements: false,
+      passive: true,
+      passiveActivity: COURIER,
+    };
+    const run = evaluate(base, factsWith(base, { [GARAGE]: charger }, []));
+    expect(run.files("form-8582-cr")).toBe(true);
+    expect(run.value("form-3800", "2.part3.1s_form_8911_part_i_col_d")).toBe(100);
+  });
+
+  it("the answer is asked when the return has an activity that can be passive", () => {
+    const base = elayneScenario;
+    const vehicle = { ...ELAYNE_NEW_VEHICLE, businessUsePercent: 40 };
+    const rental = rowOf(base)("rental", makeRentalFactKey("lakeside-cabin"), {});
+    const result = evaluateScenario({
+      filing: { id: "own-vehicle-ask", taxYear: base.taxYear },
+      facts: factsWith(base, { [NEW_VEHICLE]: vehicle }, [rental]),
+      decisions: base.decisions,
+      authEmail: null,
+    });
+    expect(result.forms.get("form-3800")?.missingInputs).toContain(NEW_VEHICLE);
+  });
+
+  it("with no activity that can be passive it is not asked, and the credit stays in column (e)", () => {
+    const run = vehicleReturn(0, true);
+    expect(run.value("form-3800", "2.part3.1y_form_8936_part_ii_col_e")).toBe(3_000);
   });
 });
