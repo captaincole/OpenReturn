@@ -4,11 +4,13 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
+import type { RentalFactValue } from "../../facts/index.js";
 import { numberOrBlank, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { activityLoss, passiveActivities } from "../8582/activities.js";
 import { allowedLossForColumn } from "../8582/allocation.js";
 import { magiWithK1Gap } from "../8582/magiGap.js";
+import { dwellingUseOf } from "../rentals/dwellingUse.js";
 import { isRentalActivity } from "../rentals/passive.js";
 import { farmRentalForLine43 } from "./farmRental.js";
 import type { PropertyColumn, RentalProperty, ScheduleEFilingInfo } from "./filingInfo.js";
@@ -131,6 +133,16 @@ function reportedAmount(form: Form, info: Info, column: PropertyColumn): number 
 }
 
 /*
+ * A home rented 15 days or more is not passive whatever the owner's
+ * participation (rentals/passive.ts); line 43 takes only the activities "in
+ * which you materially participated", so a home needs that answer. Any other
+ * rental: true, its passive answer decides.
+ */
+export function homeParticipation(value: RentalFactValue): boolean | undefined {
+  return dwellingUseOf(value) === "home" ? value.materiallyParticipated : true;
+}
+
+/*
  * The Form 4797 gain or loss of the rentals keys names: the sale of a rental's
  * property (or a Form 8824 exchange of it) is reported on Form 1040 through Form
  * 4797, so line 43 takes it ("reported anywhere on Form 1040",
@@ -159,8 +171,12 @@ function partIReconciliation(form: Form, info: Info): number | "waits" | Unsuppo
   const properties = columnsReady(form, info);
   const rentals = properties?.filter((property) => !isRoyalty(property));
   if (!rentals || rentals.some((property) => property.passive === undefined)) return "waits";
+  if (rentals.some((property) => homeParticipation(property.value) === undefined)) return "waits";
   const materiallyParticipated = rentals.filter(
-    (property) => property.passive === false && isRentalActivity(property.value) !== false,
+    (property) =>
+      property.passive === false &&
+      isRentalActivity(property.value) !== false &&
+      homeParticipation(property.value) === true,
   );
   const amounts = materiallyParticipated.map((property) =>
     reportedAmount(form, info, property.column),

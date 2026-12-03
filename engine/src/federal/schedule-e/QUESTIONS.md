@@ -63,9 +63,9 @@ Decisions are in `DECISIONS.md`.
 9. **Form 4562 with personal use.** Line 18 from Form 4562 of a unit with personal-use
    days is a gap: Form 4562 would need the rental share as each asset's business use.
    A stated depreciation amount is divided.
-10. **Line 43 and a home.** A home rental is not passive, so a real estate professional's
-   line 43 counts it with the rentals in which they materially participated. Not now:
-   rare, and line 43 is a reconciliation that changes no tax.
+10. **Line 43 and a home.** Done. A home rental is not passive whatever the owner's
+   participation, so line 43 counts it only when the real estate professional
+   materially participated in it, and asks for that answer (`totals.ts homeParticipation`).
 11. **A QJV in one column.** The instructions want each spouse's interest "as separate
    properties on line 1" (`irs-1040se-inst-2025::sec::qualified-joint-venture-qjv::b02`).
    The engine checks the box on each spouse's property, and also on one jointly owned

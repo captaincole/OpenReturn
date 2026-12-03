@@ -31,6 +31,7 @@ import { PROPERTY_COLUMNS, qualifiedJointVentureOpen, rentalColumnsOf } from "./
 import type { ScheduleEFilingInfo } from "./filingInfo.js";
 import { deductionChoiceNeeded, netIncomeOrLoss, personalUseUnknown } from "./lines.js";
 import { homeCarryoversOpen } from "./personalUse.js";
+import { homeParticipation } from "./totals.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_e";
 
@@ -54,7 +55,8 @@ function missingPropertyAnswer(value: RentalFactValue): boolean {
  * A property whose line 1a–2 answers (the QJV election's tests among them) or
  * personal-use days are unstated, whose
  * line 21 loss waits on the at-risk answer (irs-1040se-inst-2025::sec::line-21::b01),
- * or a home whose carryovers from last year are unstated (personalUse.ts):
+ * a home whose carryovers from last year are unstated (personalUse.ts), or a
+ * real estate professional's home with no participation answer (line 43, totals.ts):
  * ask for the fact again.
  */
 function openPropertyKeys(
@@ -73,6 +75,7 @@ function openPropertyKeys(
         homeCarryoversOpen(value) ||
         (value.allInvestmentAtRisk === undefined && (netIncomeOrLoss(value) ?? 0) < 0) ||
         formerPassiveActivity(value, professional) ||
+        (professional === true && homeParticipation(value) === undefined) ||
         selfRentalIncomeOverPriorLoss(value),
     )
     .map((property) => property.key);

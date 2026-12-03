@@ -92,3 +92,43 @@ describe("line 43 with a Form 4797 sale (schedule-e-F11)", () => {
     expect(evaluate([sale]).value(LINE_43)).toBeUndefined();
   });
 });
+
+/*
+ * A home rented 15 days or more is not a passive activity whatever the owner's
+ * participation (irs-8582-inst-2025::sec::activities-that-are-not-passive::b04,
+ * item 4). Line 43 takes only the activities "in which you materially
+ * participated", so a home counts only when the professional did.
+ */
+describe("line 43 with a home rental", () => {
+  // 300 rental days and 40 personal days: a home. The rents cover the rental part of the repairs.
+  const cabin: RentalFactValue = {
+    ...fourplex,
+    propertyType: "vacation_short_term",
+    address: { street: "8 Lake Rd", city: "Bend", state: "OR", zip: "97701" },
+    averageCustomerUseDays: 10,
+    fairRentalDays: 300,
+    personalUseDays: 40,
+    rentsReceived: 20000,
+    expenses: { repairs: 3400 },
+    priorYearHomeOperatingCarryover: 0,
+    priorYearHomeDepreciationCarryover: 0,
+  };
+  const withCabin = (value: RentalFactValue) =>
+    evaluate([row(makeRentalFactKey("cabin"), value, "rental")]);
+
+  it("leaves out a home the professional did not materially participate in", () => {
+    const run = withCabin({ ...cabin, materiallyParticipated: false });
+    expect(run.value("0.line.21_income_or_loss_b")).toBe(17000);
+    expect(run.value(LINE_43)).toBe(10000);
+  });
+
+  it("counts a home the professional materially participated in", () => {
+    expect(withCabin(cabin).value(LINE_43)).toBe(27000);
+  });
+
+  it("asks for the home's participation", () => {
+    const run = withCabin({ ...cabin, materiallyParticipated: undefined });
+    expect(run.value(LINE_43)).toBeUndefined();
+    expect(run.missing).toContain(makeRentalFactKey("cabin"));
+  });
+});
