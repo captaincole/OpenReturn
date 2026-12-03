@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FOREIGN_TAX_CARRYOVER_KEYS,
+  FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
   makeDividendFactKey,
 } from "../../../../src/facts/index.js";
@@ -238,9 +239,11 @@ describe("the election", () => {
     box1b: 0,
     box7: 100,
   });
-  const onlyDividend = base.facts
-    .filter((fact) => fact.category !== "foreign" && !fact.key.startsWith("account."))
-    .concat(smallDividend);
+  // The creditability answer stays: Form 1116 asks it (law audit 1116-F11).
+  const keep = (fact: TaxFactRow) =>
+    fact.key === FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable ||
+    (fact.category !== "foreign" && !fact.key.startsWith("account."));
+  const onlyDividend = base.facts.filter(keep).concat(smallDividend);
 
   it("applies with no carryover, so no Form 1116 and no Schedule B", () => {
     const run = evaluate([

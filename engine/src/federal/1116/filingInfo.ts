@@ -1,6 +1,7 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form461FilingInfo } from "../461/filingInfo.js";
 import type { BoycottCreditReduction } from "../5713-schedule-c/family.js";
+import type { Form8949FilingInfo } from "../8949/filingInfo.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
 import type { Section962Info } from "../section962Tax.js";
 import type { ForeignTaxSource } from "./sources.js";
@@ -69,12 +70,14 @@ export interface ForeignTaxInfo {
  * Form 461's slots: line 16 reads its line 16 (copies.ts). Form 8978's: line
  * 20 is lower by a negative line 14, and so is Form 6251 line 10, which reads
  * these slots too. Line 20 leaves out the tax of a section 962 election, which
- * reads Forms 5471, 8992, 1118 and 8993 (section962Tax.ts).
+ * reads Forms 5471, 8992, 1118 and 8993 (section962Tax.ts). Line 3e reads
+ * each sale on Form 8949 (returnAmounts.ts).
  */
 export interface Form1116FilingInfo
   extends
     BaseFilingInfo,
     Pick<Form461FilingInfo, "form461">,
+    Pick<Form8949FilingInfo, "form8949Copies">,
     Pick<Form8978FilingInfo, "form8978">,
     Omit<Section962Info, keyof BaseFilingInfo> {
   foreignTax?: ForeignTaxInfo;

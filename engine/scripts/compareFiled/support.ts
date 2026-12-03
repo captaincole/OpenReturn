@@ -6,6 +6,7 @@
 
 import {
   ADJUSTMENT_KEYS,
+  AMT_ADJUSTMENT_KEYS,
   AMT_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
   CARRYOVER_FILING_STATUS_CHANGED_KEY,
@@ -137,6 +138,7 @@ export const SIMPLE_FACT_KEYS = new Set<string>([
   ...Object.values(HOME_ENERGY_KEYS),
   ...Object.values(INVESTMENT_INTEREST_KEYS),
   ...Object.values(AMT_KEYS),
+  AMT_ADJUSTMENT_KEYS.gstTaxOnIncomeDistributions,
   ...Object.values(CA_MISC_DEDUCTION_KEYS),
   ...Object.values(CAPITAL_LOSS_CARRYOVER_KEYS),
   ...Object.values(RENTAL_KEYS),

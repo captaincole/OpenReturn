@@ -40,7 +40,7 @@ import type { Form6251 } from "./types.js";
 type Form = FormAccessor<Form6251>;
 
 const AMT_FOREIGN_EARNED_INCOME =
-  "Form 2555 files: line 7 comes from the Foreign Earned Income Tax Worksheet in the Instructions for Form 6251, which the engine does not model.";
+  "Form 2555 files: line 7 comes from the Foreign Earned Income Tax Worksheet in the Instructions for Form 6251, which the engine does not figure.";
 
 /* An adjustment line prints only when there is an amount to adjust. */
 const nonZeroOrBlank = (value: number | undefined): number | undefined =>
@@ -74,9 +74,10 @@ type Line2cOutcome = { waits: true } | { waits: false; amount: number | undefine
 /*
  * MANUAL EDIT: irs-6251-inst-2025::sec::line-2c-investment-interest::b03: regular
  * Form 4952 line 8 less AMT line 8, negative when the AMT amount is larger. A filer
- * who does not itemize enters nothing (Schedule E is not modeled), and no regular
- * Form 4952 means no AMT one. With both, the line waits while either Form 4952's
- * line 8 is still waiting on an input.
+ * who does not itemize enters nothing unless Schedule E reports investment interest
+ * (::b03); the engine sends Form 4952 line 8 only to Schedule A line 9, so such a
+ * filer has none. No regular Form 4952 means no AMT one. With both, the line waits
+ * while either Form 4952's line 8 is still waiting on an input.
  */
 function line2cOutcome(form: Form, info: AmtInfo): Line2cOutcome {
   if (info.itemizesDeductions !== true || info.mustFile?.["form-4952"]?.value !== true) {
@@ -111,8 +112,9 @@ export function line4(form: Form, info: AmtInfo): number | Unsupported | undefin
 
 /*
  * MANUAL EDIT: a zero line 6 enters -0- on lines 7, 9 and 11. Part III's filers
- * enter line 40; all others tax line 6 at the AMT rates. Form 2555 is not modeled
- * (irs-6251-inst-2025::sec::line-7::b01). A gap in Part I or Part III is a gap here.
+ * enter line 40; all others tax line 6 at the AMT rates. With Form 2555, line 7
+ * comes from the Foreign Earned Income Tax Worksheet, which the engine does not
+ * figure (irs-6251-inst-2025::sec::line-7::b01). A gap in Part I or Part III is a gap here.
  */
 export function line7(form: Form, info: AmtInfo): number | Unsupported | undefined {
   const gap = figureGap(form, info);
@@ -165,22 +167,22 @@ function partIBindings() {
     },
     /*
      * MANUAL EDIT: irs-6251-inst-2025::sec::line-2a-taxes::b01. An itemizer adds back
-     * Schedule A line 7; a standard-deduction filer adds back line 12e. Schedule A
-     * filed just for the increased standard deduction enters zero (line 3 takes the
-     * standard deduction), and the line waits while Form 4684's totals do. Schedule A
-     * filed for California only does not itemize here. The gate matches 1040 line
-     * 12e: no decision means the standard deduction. Schedule A line 6 is not
-     * modeled, so line 7 holds no generation-skipping taxes; Form 1040-NR is not modeled.
+     * Schedule A line 7 "except any generation-skipping transfer taxes on income
+     * distributions" (the stated part of line 6, absent: none); a standard-deduction
+     * filer adds back line 12e. Schedule A filed just for the increased standard
+     * deduction enters zero (line 3 takes the standard deduction), and the line
+     * waits while Form 4684's totals do. Schedule A filed for California only does
+     * not itemize here. The gate matches 1040 line 12e: no decision means the
+     * standard deduction. Form 1040-NR is not modeled.
      */
     "0.line.2a_taxes_or_standard_deduction": (form: Form, info: AmtInfo) => {
       if (info.increasedStandardDeduction !== false) {
         return info.increasedStandardDeduction === true ? 0 : undefined;
       }
-      return numberOrBlank(
-        info.itemizesDeductions === true
-          ? form["schedule-a.0.line.7_total_taxes"]
-          : form["form-1040.line.12e"],
-      );
+      if (info.itemizesDeductions !== true) return numberOrBlank(form["form-1040.line.12e"]);
+      const line7 = numberOrBlank(form["schedule-a.0.line.7_total_taxes"]);
+      const transferTax = roundDollars(info.amtAdjustments?.gstTaxOnIncomeDistributions);
+      return line7 === undefined ? undefined : line7 - (transferTax ?? 0);
     },
     // MANUAL EDIT: lines 2b, 2d, 2e, 2f, 2h, 2j to 2t and 3 (adjustments.ts).
     "0.line.2b_tax_refund": (form: Form, info: AmtInfo) => line2b(form, info),
