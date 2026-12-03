@@ -40,11 +40,24 @@ export function reached65ByDeath(
   dob: string | undefined,
   death: { year: number; month: number; day: number },
 ): boolean | undefined {
+  return reachedAgeByDate(dob, 65, death);
+}
+
+/*
+ * The person had reached `age` on `date`: "considered to reach age 25 on the
+ * day before the taxpayer's 25th birthday" (irs-pub-596-2025::sec::rule-11-you-must-meet-the::b02),
+ * the same rule as for 65. Undefined when the date of birth is missing or unreadable.
+ */
+export function reachedAgeByDate(
+  dob: string | undefined,
+  age: number,
+  date: { year: number; month: number; day: number },
+): boolean | undefined {
   const parts = birthDateParts(dob);
   if (!parts) return undefined;
   const [year, month, day] = parts;
-  const dayBefore65thBirthday = Date.UTC(year + 65, month - 1, day - 1);
-  return Date.UTC(death.year, death.month - 1, death.day) >= dayBefore65thBirthday;
+  const dayBeforeBirthday = Date.UTC(year + age, month - 1, day - 1);
+  return Date.UTC(date.year, date.month - 1, date.day) >= dayBeforeBirthday;
 }
 
 /* 55 or older at the end of 2025: the HSA additional contribution (Form 8889 line 3). Tax year 2025 only. */

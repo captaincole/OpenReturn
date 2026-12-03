@@ -1,6 +1,7 @@
 import {
   ADJUSTMENT_KEYS,
   businessesOnReturn,
+  isStatutoryEmployeeBusiness,
   ownerOf,
   type Section199AStatement,
 } from "../../facts/index.js";
@@ -20,7 +21,6 @@ import { withHealthPlanGaps } from "./healthInsurance.js";
 import { qbiIncomeMayExceedThreshold } from "./incomeBound.js";
 import { isBusinessLoss, lossTotal, reitPtpWithK1s } from "./reitPtpIncome.js";
 import { withSelfEmploymentShares } from "./selfEmploymentShares.js";
-import { qbiStatutoryEmployees } from "./statutoryEmployees.js";
 
 /* The shared QBI slots, filled whichever QBI form files (Form 8995 or 8995-A). */
 export function resolveQbiInfo(inputs: ResolverInputs): QbiFilingInfo {
@@ -260,7 +260,16 @@ export function qbiBusinesses(inputs: ResolverInputs): {
   const farms = qbiFarms(inputs);
   const onReturnValues = businesses.map((business) => business.value);
   const planDeduction = num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction);
-  const activities = onReturn.length + farms.length;
+  /*
+   * MANUAL EDIT: a statutory employee's Schedule C is QBI ("Wage income (except
+   * 'Statutory Employees' where Form W-2, box 13, is checked)",
+   * irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15), but its
+   * income is not self-employment earnings, so no self-employed plan is its.
+   */
+  const planBusinesses = onReturn.filter(
+    (business) => !isStatutoryEmployeeBusiness(business.value),
+  );
+  const activities = planBusinesses.length + farms.length;
   const sharedPlan = activities > 1 && (planDeduction ?? 0) > 0;
   const planGap = sharedPlan ? PLAN_DEDUCTION_GAP : undefined;
   const farmQbi = farms.map((farm) =>
@@ -289,8 +298,11 @@ export function qbiBusinesses(inputs: ResolverInputs): {
                 ein: value.ein,
                 specifiedService: value.specifiedService,
                 netProfit: netProfit(value, onReturnValues),
-                retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
-                qbiGap: planGap,
+                retirementPlanDeduction:
+                  activities === 1 && !isStatutoryEmployeeBusiness(value)
+                    ? planDeduction
+                    : undefined,
+                qbiGap: isStatutoryEmployeeBusiness(value) ? undefined : planGap,
                 w2WagesPaid: value.w2WagesPaid,
                 qualifiedPropertyUbia: value.qualifiedPropertyUbia,
               })),
@@ -300,8 +312,6 @@ export function qbiBusinesses(inputs: ResolverInputs): {
           ]),
         ),
       ]),
-      // MANUAL EDIT: a statutory employee's W-2 is a row whose QBI is a gap (statutoryEmployees.ts).
-      ...qbiStatutoryEmployees(inputs),
     ],
     malformedKeys,
   };

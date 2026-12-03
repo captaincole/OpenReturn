@@ -18,6 +18,7 @@ import {
   type HomeDaycare,
   type HomeOfficeAnswers,
 } from "./homeOffice.js";
+import { withStatutoryEmployees } from "./statutoryEmployee.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -117,6 +118,13 @@ export interface BusinessFactValue {
    * (irs-1040sc-inst-2025::sec::line-31::b03; section 1402(c)(1)).
    */
   notaryPublic?: boolean;
+  /*
+   * The fact key of the Form W-2 with box 13 "Statutory employee" checked whose
+   * box 1 is this business's line 1 (line 1's box is checked); grossReceipts is
+   * then not read, and the profit stays off Schedule SE
+   * (irs-1040sc-inst-2025::sec::line-1::b01, ::line-31::b03; statutoryEmployee.ts).
+   */
+  statutoryEmployeeW2?: string;
   /* Line B: the six-digit code from the instructions. */
   code?: string;
   /* Line C. */
@@ -317,6 +325,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     Object.values(expenses).every(isAmount) &&
     isListOf(fields.otherExpenses, isOtherExpense) &&
     isOptionalBoolean(fields.notaryPublic) &&
+    isOptionalText(fields.statutoryEmployeeW2) &&
     isListOf(fields.vehicles, isVehicle) &&
     isOptionalBoolean(fields.fiveOrMoreVehiclesAtOnce) &&
     isHomeOffice(fields.homeOffice) &&
@@ -371,7 +380,12 @@ export function statedBusinessesOnReturn(
   spouseKeys: string[];
   malformedKeys: string[];
 } {
-  const { businesses, malformedKeys } = readBusinessFacts(facts);
+  // A statutory employee's W-2 is a business of its own (statutoryEmployee.ts).
+  const { businesses, malformedKeys } = withStatutoryEmployees(
+    readBusinessFacts(facts),
+    facts,
+    joint,
+  );
   const offReturn = (business: { value: BusinessFactValue }) =>
     !joint && ownerOf(business.value) === "spouse";
   return {

@@ -48,6 +48,7 @@ export function line1hType(form: Form, info: Form1040FilingInfo) {
   const kinds = [
     (info.disabilityPensionWages ?? 0) > 0 ? "Disability pension" : undefined,
     (info.correctiveDistributionWages ?? 0) > 0 ? "Corrective distribution" : undefined,
+    (info.excessDeferralWages ?? 0) > 0 ? "Excess deferrals" : undefined,
     (info.movingReimbursementExcess ?? 0) > 0 ? "Form 3903" : undefined,
   ].filter((kind) => kind !== undefined);
   return kinds.length === 0 ? undefined : kinds.join(", ");

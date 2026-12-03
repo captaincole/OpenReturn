@@ -36,10 +36,14 @@ const PUB_915_WITH_FORM_2555 =
  * line 8; irs-2106-inst-2025::sec::general-instructions::b01).
  */
 export function line1a(_: unknown, info: Form1040FilingInfo) {
+  // MANUAL EDIT: a W-2 with box 11 waits for its nonqualified plan answer (wageLines.ts).
+  if (info.line1aWaits) return undefined;
   /*
    * MANUAL EDIT: wages earned as an inmate and a nonqualified plan's pension in
    * W-2 box 1 go on Schedule 1 lines 8u and 8t instead: "Do not report these
-   * wages on line 1a" (irs-1040-inst-2025::sec::line-1a::b01, b02).
+   * wages on line 1a" (irs-1040-inst-2025::sec::line-1a::b01, b02). A
+   * statutory employee's W-2 is not in w2WagesTotal: it is a Schedule C
+   * (wageLines.ts).
    */
   const wages =
     info.w2WagesTotal === undefined
@@ -93,8 +97,9 @@ export function line1f(form: Form, info: Form1040FilingInfo) {
 /*
  * MANUAL EDIT: line 1h holds the taxable amount of the disability pensions
  * received before the minimum retirement age (irs-1040-inst-2025::sec::line-1h::b02)
- * and of corrective distributions (code 8, ::line-1h::b03). Code P or B and
- * excess deferrals make it unsupported (line1hGaps.ts). Strike benefits have
+ * and of corrective distributions (code 8, ::line-1h::b03), and excess elective
+ * deferrals (::line-1h::b01, excessDeferrals.ts). Code P or B makes it
+ * unsupported (line1hGaps.ts). Strike benefits have
  * no fact, and a retired public safety officer's premium exclusion ("PSO",
  * irs-1040-inst-2025::sec::insurance-premiums-for-retired::b03) has no answer.
  * It also holds Form 3903 line 4 − line 3 when more than 0 (irs-3903-inst-2025::sec::line-5::b01).
@@ -107,6 +112,7 @@ export function line1hAmount(_: unknown, info: Form1040FilingInfo) {
     sumOrBlank(
       info.disabilityPensionWages,
       info.correctiveDistributionWages,
+      info.excessDeferralWages,
       info.movingReimbursementExcess,
     ),
   );
@@ -124,7 +130,10 @@ export const line1z = (form: Form) =>
     form["line.1h_amount"],
   );
 
-// MANUAL EDIT: 1099-INT box 8 sum, and a K-1's tax-exempt interest (box 16 code A).
+/*
+ * MANUAL EDIT: 1099-INT box 8 less box 13, 1099-DIV box 12 (taxExemptInterest.ts),
+ * and a K-1's tax-exempt interest (box 16 code A).
+ */
 export const line2a = (_: unknown, info: Form1040FilingInfo) =>
   roundedWithReceived(info.taxExemptInterestTotal, info.passThroughTaxExemptInterest);
 

@@ -19,7 +19,7 @@ const FORM_IDS = ["form-1118-schedule-l", "form-1118", "form-1040"];
 export const somerynScenario: Scenario = {
   name: "someryn",
   description:
-    "Single TX filer who prepares her corporation's Schedule L (Form 1118): redeterminations of 2023 and 2024 foreign taxes, Parts I–V; nothing reaches her Form 1040.",
+    "Single TX filer who prepares her corporation's Schedule L (Form 1118): redeterminations of 2023 and 2024 foreign taxes, Parts I–V; Form 1040 line 16 adds the section 962 tax, $0 here (box 3 “962 0”).",
   verification: "unverified",
   taxYear: SOMERYN_TAX_YEAR,
   userId: SOMERYN_USER_ID,

@@ -1,8 +1,10 @@
 import {
   COMMUNITY_PROPERTY_KEYS,
   getCommunityPropertyItemFacts,
+  getEstimatedTaxPaymentFacts,
   SPOUSE_KEYS,
 } from "../../facts/index.js";
+import { roundDollars, sum } from "../../money.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -18,6 +20,7 @@ import {
   RDP_COMMUNITY_PROPERTY_STATES,
   type Relationship,
 } from "./lines.js";
+import { form8958Shares } from "./shares.js";
 
 const FILING_STATUS_KEY = "decisions.scope.filing_status";
 
@@ -89,6 +92,10 @@ function contextOf(
   };
 }
 
+/* The filer's stated 2025 estimated tax payments (Form 1040 line 26's facts). */
+const estimatedPaid = (inputs: ResolverInputs) =>
+  roundDollars(sum(...getEstimatedTaxPaymentFacts(inputs.facts).map((fact) => fact.value?.amount)));
+
 /*
  * Who files: a separate return with community property items, domiciled in a
  * community property state (spouses: the nine states; RDPs: Nevada, Washington
@@ -126,6 +133,7 @@ export function resolve8958Info(inputs: ResolverInputs): Form8958FilingInfo {
   return {
     ...filed,
     form8958: form8958Table(items, context),
+    form8958Shares: form8958Shares(items, context, estimatedPaid(inputs)),
     missingInputs: {
       "form-8958": [...missingInputs(answers), ...itemsThatWait(items, context)],
     },

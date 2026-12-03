@@ -18,7 +18,7 @@ export interface SelfEmployedPerson {
   files?: boolean;
   /* Every line of this person's Schedule SE but the header. */
   lines: ScheduleSELines;
-  /* The person's Schedule C net profit (line 31), summed over their businesses. */
+  /* The person's Schedule C net profit (line 31), summed over their businesses but a statutory employee's. */
   scheduleCNetProfit?: number;
   /* The person has a business whose line 31 is still blank. */
   scheduleCNetProfitWaits: boolean;
@@ -46,7 +46,7 @@ export interface ScheduleSEFilingInfo extends BaseFilingInfo {
   scheduleSEPeople?: SelfEmployedPerson[];
   /* The copy being evaluated (spec.ts copies); undefined is the first. */
   scheduleSECopyIndex?: number;
-  /* The taxpayer's Schedule C net profit (line 31), summed over their businesses. */
+  /* The taxpayer's Schedule C net profit (line 31), summed over their businesses but a statutory employee's. */
   scheduleCNetProfit?: number;
   /* The taxpayer has a business whose line 31 is still blank. */
   scheduleCNetProfitWaits?: boolean;

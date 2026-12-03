@@ -1,6 +1,5 @@
 import type { Section965DeferredValue, Section965SCorporationValue } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
-import { TRIGGERED_THIS_YEAR } from "./liabilityLines.js";
 import { netLiability } from "./lines.js";
 
 /* One Part III row (irs-965a-inst-2025::sec::lines-1-through-4::b01 to b03). */
@@ -62,37 +61,39 @@ export interface PartIVRow {
   ein: string;
   /* Column (d): last year's column (i). */
   beginning?: number;
+  /* Column (f): a 2025 triggered amount, as a negative number; undefined with none. */
+  triggered?: number;
   /* Column (g): a transfer out (negative) or in (positive). */
   transfer?: number;
   /* Column (h). */
   counterpartyTin?: string;
   /* Column (i) = (d) + (f) + (g); undefined with a gap. */
   ending?: number;
-  /* A 2025 triggering event: columns (f) and (i) are unsupported. */
+  /* Why columns (f) and (i) are unsupported. */
   gap?: string;
 }
 
 /*
  * Column (i): "For each line, combine the amounts reported in columns (d)
  * through (g)" (b06); (e) is reserved. Column (f) holds a triggered amount
- * "as a negative number" (b03): a 2025 triggering event is a gap
- * (TRIGGERED_THIS_YEAR), so (f) is otherwise blank.
+ * "as a negative number and transferred to column (f) on one of lines 5
+ * through 8 in Part I as a positive number" (b03).
  */
 export function partIVRow(value: Section965DeferredValue): PartIVRow {
   const beginning = roundDollars(value.beginningDeferred);
   const transfer = roundDollars(value.transferThisYear);
-  const triggered = roundDollars(value.triggeredThisYear) ?? 0;
-  const row = {
+  const amount = roundDollars(value.triggeredThisYear) ?? 0;
+  const triggered = amount > 0 ? -amount : undefined;
+  return {
     year: value.electionOrTransferYear,
     name: value.name,
     ein: value.ein,
     beginning,
+    triggered,
     transfer,
     counterpartyTin: value.transferCounterpartyTin,
+    ending: sum(beginning, triggered, transfer),
   };
-  return triggered > 0
-    ? { ...row, gap: TRIGGERED_THIS_YEAR }
-    : { ...row, ending: sum(beginning, transfer) };
 }
 
 /* Part IV Total, column (i); a string when a row has a gap. */

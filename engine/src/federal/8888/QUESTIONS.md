@@ -34,7 +34,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 5. Injured spouse (Form 8379)
 
 - Source: "You can't have your refund deposited into more than one account if you file Form 8379, Injured Spouse Allocation." (irs-8888-form-2025::sec::general-instructions::b01)
-- Default: Form 8379 files from the fact `refund.injured_spouse`, and Form 8888 does not check this rule yet. Cade must not record two accounts for a filer who files Form 8379.
+- Default (law audit 1040-F64): Form 8888 does not file when Form 8379 files, and Form 1040 lines 35b to 35d take account 1, the first account the taxpayer stated; the other accounts are not used. The texts do not say which account a filer with two stated accounts keeps. An explicit `decisions.scope.must_file_8888` still files the form.
 - Changes dollars: no.
 
 ## 6. Account number characters
