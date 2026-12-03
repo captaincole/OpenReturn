@@ -141,7 +141,8 @@ sentence of each item says "Done", or why the rest waits.
     AGI (itemized deductions, taxable social security, an IRA or student loan
     deduction, Schedule 1-A, Forms 8582, 8815, 8839) makes line 8a a gap when
     a loss from 2018 on is carried. A loss before 2018 is deducted in full.
-    The engine does not check that an old loss has expired. Changes dollars on
+    A loss of 2004 or earlier has expired (20 years, section 172(b)(1)(A),
+    172-F5) and deducts nothing. Changes dollars on
     those gap returns only. Not now for the gap: it needs a second pass of
     the return (Pattern change, below).
 16. **The excess business loss worksheet.** Its line 1 reads "the amount from
