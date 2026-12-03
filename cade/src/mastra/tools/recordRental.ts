@@ -71,6 +71,16 @@ export const recordRental = createTool({
       .describe("Line 1a: the property's address (a royalty may have none)"),
     fairRentalDays: days.optional().describe("Line 2: days rented at fair rental value"),
     personalUseDays: days.optional().describe("Line 2: days of personal use"),
+    personalUseOnRentalDays: days
+      .optional()
+      .describe(
+        "Days rented at a fair rental on which they also used the unit themselves; count these in fairRentalDays only, not in personalUseDays",
+      ),
+    mainHomeDays: days
+      .optional()
+      .describe(
+        "Of the personal-use days: days the unit was their main home before or after renting it for 12 months or more, or until they sold it",
+      ),
     qualifiedJointVenture: z
       .boolean()
       .optional()

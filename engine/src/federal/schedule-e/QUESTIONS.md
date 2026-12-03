@@ -45,15 +45,15 @@ Decisions are in `DECISIONS.md`.
    lists line 39 as income its instructions do not sort, so a return with an NOL and a
    REMIC shows that gap.
 
-6. **Days counted twice (section 280A).** A day rented at a fair rental on which the
-   owner also used the unit counts as rental to divide the expenses and as personal
-   use for the home test (`irs-pub-527-2025::sec::dividing-expenses::b02`, `::b04`).
-   The fact has one count of each, as line 2 prints them, so the engine counts each
-   day once. Not now: it needs a third count, and moves dollars only for such days.
-7. **Days as a main home before or after renting.** They are not personal use for
+6. **Days counted twice (section 280A).** Done. A day rented at a fair rental on which
+   the owner also used the unit counts as rental to divide the expenses and as personal
+   use for the home test (`irs-pub-527-2025::sec::dividing-expenses::b02`, `::b04`). The
+   fact's third count, `personalUseOnRentalDays`, holds such days; line 2 prints the two
+   counts as stated (`rentals/dwellingUse.ts`).
+7. **Days as a main home before or after renting.** Done. They are not personal use for
    the home test, but are for dividing expenses
-   (`irs-pub-527-2025::sec::dwelling-unit-used-as-a-home::b05`). The fact's
-   personal-use days serve both. Not now: the same third count as item 6.
+   (`irs-pub-527-2025::sec::dwelling-unit-used-as-a-home::b05`): the fact's
+   `mainHomeDays`, a part of its personal-use days.
 8. **The home limit for an itemizer.** Worksheet 5-1 lines 2a and 2b need the part
    of the home's interest and taxes that Schedule A would deduct, and Schedule A must
    leave out the rental part (`irs-pub-527-2025::sec::line-2a::b01`, `::line-2b::b01`).

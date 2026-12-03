@@ -72,6 +72,19 @@ export interface RentalFactValue {
   fairRentalDays?: number;
   personalUseDays?: number;
   /*
+   * Days rented at a fair rental on which the owner also used the unit
+   * personally: counted in fairRentalDays only, and added to the personal use
+   * for the home test (irs-pub-527-2025::sec::dividing-expenses::b02). Absent: none.
+   */
+  personalUseOnRentalDays?: number;
+  /*
+   * Days of personalUseDays the unit was the main home before or after renting
+   * it for 12 months or more (or until it was sold): personal use for dividing
+   * the expenses, not for the home test
+   * (irs-pub-527-2025::sec::dwelling-unit-used-as-a-home::b05). Absent: none.
+   */
+  mainHomeDays?: number;
+  /*
    * Line 2: the spouses elect to treat it as a qualified joint venture. Each
    * spouse reports an interest as a separate property (owner taxpayer or spouse)
    * and checks the box on each (irs-1040se-inst-2025::sec::qualified-joint-venture-qjv::b02).
@@ -193,6 +206,8 @@ function isRental(value: unknown): value is RentalFactValue {
     AMOUNT_FIELDS.every((field) => isAmount(fields[field])) &&
     isDays(fields.fairRentalDays) &&
     isDays(fields.personalUseDays) &&
+    isDays(fields.personalUseOnRentalDays) &&
+    isDays(fields.mainHomeDays) &&
     isAmount(fields.averageCustomerUseDays) &&
     typeof expenses === "object" &&
     (otherDescription === undefined || typeof otherDescription === "string") &&
