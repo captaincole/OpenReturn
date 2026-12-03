@@ -31,8 +31,19 @@ export interface Schedule1AAnswers {
   carLoans?: CarLoanInput[];
 }
 
+/*
+ * Part V: what each filer's number is, for a filer born before January 2, 1961
+ * ("ssn", "itin", or "ask" for a number that starts with 9 with no answer;
+ * undefined with no number), from filerNumberKind.
+ */
+export interface SeniorFilerNumbers {
+  taxpayer?: "ssn" | "itin" | "ask";
+  spouse?: "ssn" | "itin" | "ask";
+}
+
 /* Part V reads the dates of death that Form 1310's resolver reads (age65Box). */
 export interface Schedule1AFilingInfo
   extends BaseFilingInfo, Pick<Form1310FilingInfo, "datesOfDeath"> {
   schedule1A?: Schedule1AAnswers;
+  seniorFilerNumbers?: SeniorFilerNumbers;
 }

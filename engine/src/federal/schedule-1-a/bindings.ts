@@ -30,9 +30,13 @@ interface SeniorClaims {
  * Lines 36a/36b: born before January 2, 1961 with a valid SSN; a married filer
  * must file jointly (part-v::b01). "If a taxpayer was born before January 2,
  * 1961, but died in 2025 before reaching age 65, then the taxpayer doesn't
- * qualify" (part-v::b01, ::b02): Form 1040 line 12d's age box (age65Box). No
- * fact says an SSN is "valid for employment", so a present SSN counts as
- * valid. Undefined while an answer is missing.
+ * qualify" (part-v::b01, ::b02): Form 1040 line 12d's age box (age65Box).
+ * "A valid SSN for purposes of the enhanced deduction for seniors is one that
+ * is valid for employment" (part-v::b02): an ITIN is not one, and a number
+ * that starts with 9 waits for the answer that says which (FILER_ITIN_KEYS).
+ * No fact says an SSN is valid for employment or when it was issued, so an SSN
+ * counts as valid, as for the child tax credit and the EIC. Undefined while an
+ * answer is missing.
  */
 function seniorClaims(info: Schedule1AFilingInfo): SeniorClaims | undefined {
   const status = info.filingStatus;
@@ -42,8 +46,12 @@ function seniorClaims(info: Schedule1AFilingInfo): SeniorClaims | undefined {
   const you = age65Box(info, "taxpayer");
   const spouse = joint ? age65Box(info, "spouse") : false;
   if (you === undefined || spouse === undefined) return undefined;
-  if ((you && !info.taxpayerSSN) || (spouse && !info.spouseSSN)) return undefined;
-  return { you, spouse };
+  const numbers = info.seniorFilerNumbers ?? {};
+  const youNumber = you ? numbers.taxpayer : "ssn";
+  const spouseNumber = spouse ? numbers.spouse : "ssn";
+  const waits = [youNumber, spouseNumber].some((kind) => kind === undefined || kind === "ask");
+  if (waits) return undefined;
+  return { you: you && youNumber === "ssn", spouse: spouse && spouseNumber === "ssn" };
 }
 
 // Part V is filled only for a qualifying person (part-v::b01).

@@ -91,3 +91,23 @@ describe("schedule-1-a-F3: a spouse who died in 2025 before reaching age 65", ()
     expect(died("02/13/2025").value(LINE_36B)).toBe(1728);
   });
 });
+
+describe("schedule-1-a-F4: Part V needs an SSN, not an ITIN", () => {
+  const ITIN = "912-70-1234";
+
+  it("a spouse with an ITIN takes no deduction", () => {
+    const run = evaluate(withIdentity({ [SPOUSE_KEYS.ssn]: ITIN, [FILER_ITIN_KEYS.spouse]: true }));
+    expect(run.value(LINE_36B)).toBeUndefined();
+  });
+  it("a number that starts with 9 asks whether it is an ITIN, and line 36b waits", () => {
+    const run = evaluate(withIdentity({ [SPOUSE_KEYS.ssn]: ITIN }));
+    expect(run.value(LINE_36B)).toBeUndefined();
+    expect(run.missing).toContain(FILER_ITIN_KEYS.spouse);
+  });
+  it("a number that starts with 9 and is an SSN keeps the deduction", () => {
+    const run = evaluate(
+      withIdentity({ [SPOUSE_KEYS.ssn]: ITIN, [FILER_ITIN_KEYS.spouse]: false }),
+    );
+    expect(run.value(LINE_36B)).toBe(1728);
+  });
+});
