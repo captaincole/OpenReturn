@@ -1,9 +1,10 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
+import type { DispositionsInfo } from "./lines.js";
 
-/* Line 4a also reads Form 8814's totals. */
+/* Line 4a also reads Form 8814's totals; lines 4d and 4e the forms that send Schedule D lines 4 and 11. */
 export interface Form4952FilingInfo
-  extends BaseFilingInfo, Pick<Form8814FilingInfo, "form8814Totals"> {
+  extends BaseFilingInfo, Pick<Form8814FilingInfo, "form8814Totals">, DispositionsInfo {
   /** Line 1. */
   investmentInterestPaid?: number;
   /** Who Must File's exception: the interest is deducted on Schedule A line 9 without the form. */
