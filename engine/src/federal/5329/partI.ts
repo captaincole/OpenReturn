@@ -5,16 +5,11 @@
 
 import { age59AndAHalfIn2025 } from "../../birthDate.js";
 import {
-  EXCEPTIONS_FOR_IRAS_ONLY,
-  EXCEPTIONS_NOT_FOR_IRAS,
-  EXCEPTION_AGE_59_AND_A_HALF,
   ROTH_IRA_CODES,
   SPOUSE_KEYS,
   hasDistributionCode,
-  makeEarlyDistributionExceptionKey,
   makeRothIraFactKey,
   parseRetirementDistributionFact,
-  readEarlyDistributionException,
   readRothIraFact,
   readTraditionalIraFact,
   type IraOwner,
@@ -27,6 +22,7 @@ import { rowTaxable } from "../1040/rowTaxable.js";
 import { NONQUALIFIED_ROTH_CODES, partIIIFigures } from "../8606/partIII.js";
 import { form8606Filers } from "../8606/resolveInfo.js";
 import { form8915FExclusionsOrGap } from "../8915-f/resolveInfo.js";
+import { exceptionRows, exceptionsOf } from "./exceptions.js";
 import type { EarlyDistributionPerson } from "./filingInfo.js";
 import type { EarlyDistributionRow } from "./lines.js";
 
@@ -177,40 +173,6 @@ const homebuyerRow = (amount: number): EarlyDistributionRow => ({
   exception: { number: EXCEPTION_FIRST_HOME, amount },
 });
 
-interface ExceptionRead {
-  exception?: { number: string; amount: number };
-  /* A stated exception that does not apply to this kind of plan, or is unreadable: Cade asks again. */
-  invalidKey?: string;
-}
-
-/*
- * The row's exception. Exception 12 covers all of a code 1 or S row when the
- * person was 59½ or older all year (::exceptions-to-the-additional-tax-on-early::b02–b03).
- */
-function exceptionOf(
-  inputs: ResolverInputs,
-  fact: RetirementDistributionFact,
-  amountInIncome: number,
-  over59AndAHalf: boolean,
-): ExceptionRead {
-  if (over59AndAHalf)
-    return { exception: { number: EXCEPTION_AGE_59_AND_A_HALF, amount: amountInIncome } };
-  const key = makeEarlyDistributionExceptionKey(fact.payerSlug, fact.distributionId);
-  if (!inputs.factByKey.has(key)) return {};
-  const stated = readEarlyDistributionException(
-    inputs.factByKey,
-    fact.payerSlug,
-    fact.distributionId,
-  );
-  const ira = isTraditionalIra(fact.distribution);
-  const wrongPlan =
-    stated !== undefined &&
-    (ira
-      ? EXCEPTIONS_NOT_FOR_IRAS.includes(stated.number)
-      : EXCEPTIONS_FOR_IRAS_ONLY.includes(stated.number));
-  return stated && !wrongPlan ? { exception: stated } : { invalidKey: key };
-}
-
 const DOB_KEYS: Record<IraOwner, string> = { taxpayer: "identity.dob", spouse: SPOUSE_KEYS.dob };
 
 /* The person was 59½ or older all of 2025, so exception 12 covers every code 1 or S row. */
@@ -257,15 +219,20 @@ export function earlyDistributionPerson(
   }
   const inIncome = disaster.amounts;
   const reads = earlyFacts.map((fact, index) =>
-    exceptionOf(inputs, fact, inIncome[index], over59AndAHalf),
+    exceptionsOf(inputs, fact, inIncome[index], over59AndAHalf),
   );
+  const homebuyer = {
+    line20: roth.kind === "homebuyer" ? roth.amount : 0,
+    prior: readRothIraFact(inputs.factByKey, owner)?.priorFirstTimeHomebuyerDistributions ?? 0,
+  };
+  const claimed = earlyFacts.map((fact, index) => ({
+    amountInIncome: inIncome[index],
+    simpleIraFirstTwoYears: hasDistributionCode(fact.distribution, [SIMPLE_IRA_CODE]),
+    parts: reads[index].parts,
+  }));
   const rows: EarlyDistributionRow[] = [
     ...(roth.kind === "homebuyer" ? [homebuyerRow(roth.amount)] : []),
-    ...earlyFacts.map((fact, index) => ({
-      amountInIncome: inIncome[index],
-      simpleIraFirstTwoYears: hasDistributionCode(fact.distribution, [SIMPLE_IRA_CODE]),
-      exception: reads[index].exception,
-    })),
+    ...exceptionRows(claimed, homebuyer),
   ].filter((row) => row.amountInIncome > 0);
   const invalidExceptionKeys = reads.flatMap((read) => (read.invalidKey ? [read.invalidKey] : []));
   const missingKeys = roth.kind === "pending" && roth.ask ? [roth.ask] : [];

@@ -6,11 +6,13 @@
  * means "no known exception". Absent, the code stands and no part is excluded.
  */
 
-export interface EarlyDistributionExceptionFactValue {
+export interface EarlyDistributionExceptionFactValue extends EarlyDistributionExceptionAnswers {
   /* "01" to "23", as the Form 5329 instructions number the exceptions. */
   number: string;
   /* The part of the distribution's taxable amount that the exception excludes. */
   amount: number;
+  /* With number "99": each exception that covers a part of this distribution (`amount` is then not read). */
+  parts?: EarlyDistributionExceptionPart[];
 }
 
 /* irs-5329-inst-2025::sec::exceptions-to-the-additional-tax-on-early::b01–b05: exceptions 01 to 23. */
@@ -53,5 +55,98 @@ export function readEarlyDistributionException(
   const isAmount = typeof amount === "number" && Number.isFinite(amount) && amount >= 0;
   return isEarlyDistributionExceptionNumber(number) && isAmount
     ? { number: number as string, amount: amount as number }
+    : undefined;
+}
+
+/* irs-5329-inst-2025::sec::exceptions-to-the-additional-tax-on-early::b05: "99 Enter this exception number if more than one exception applies." */
+export const EXCEPTION_MORE_THAN_ONE = "99";
+
+/*
+ * The answers some exceptions need, because the law limits them
+ * (usc-26-2025::sec::s72::t-8-B, ::t-2-H-ii, ::t-2-H-vi, ::t-2-I-ii to ::t-2-I-vii,
+ * ::t-2-K-ii, ::v). Each is read only for the exception named.
+ */
+export interface EarlyDistributionExceptionAnswers {
+  /* Exception 09: qualified first-time homebuyer distributions treated so in earlier years ($10,000 for life). Absent: none. */
+  priorFirstTimeHomebuyerDistributions?: number;
+  /* Exception 22: distributions treated as domestic abuse victim distributions in earlier years. Absent: none. */
+  priorDomesticAbuseDistributions?: number;
+  /*
+   * Exceptions 22 and 23 (needed): the person's total nonforfeitable accrued
+   * benefit in the plan on the date of the distribution; for an IRA, its value.
+   */
+  accountValue?: number;
+  /*
+   * Exception 23: the part of an emergency personal expense distribution from
+   * the same plan in 2024 that was neither repaid nor made up by later
+   * contributions to the plan. Absent: none.
+   */
+  unrepaidEarlierEmergencyDistribution?: number;
+  /* Exception 19 (needed): the child's or eligible adoptee's name, age and TIN, which the return must include. */
+  childName?: string;
+  childAge?: number;
+  childTin?: string;
+  /* Exception 19: the child died before a TIN was obtained (the statement says so instead). */
+  childDiedBeforeTin?: boolean;
+  /* Exception 04 on a code D distribution (needed): the contract is a modified endowment contract, where death is no exception. */
+  modifiedEndowmentContract?: boolean;
+}
+
+/* One exception of a "99" answer and the part of the distribution it covers. */
+export interface EarlyDistributionExceptionPart extends EarlyDistributionExceptionAnswers {
+  number: string;
+  amount: number;
+}
+
+const ANSWER_AMOUNTS: Array<keyof EarlyDistributionExceptionAnswers> = [
+  "priorFirstTimeHomebuyerDistributions",
+  "priorDomesticAbuseDistributions",
+  "accountValue",
+  "unrepaidEarlierEmergencyDistribution",
+  "childAge",
+];
+const ANSWER_TEXTS: Array<keyof EarlyDistributionExceptionAnswers> = ["childName", "childTin"];
+const ANSWER_YES_NO: Array<keyof EarlyDistributionExceptionAnswers> = [
+  "childDiedBeforeTin",
+  "modifiedEndowmentContract",
+];
+
+const isNonNegative = (value: unknown): boolean =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+function readPart(value: unknown): EarlyDistributionExceptionPart | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const fields = value as Record<string, unknown>;
+  const optional = (names: string[], check: (field: unknown) => boolean) =>
+    names.every((name) => fields[name] === undefined || check(fields[name]));
+  const valid =
+    isEarlyDistributionExceptionNumber(fields.number) &&
+    isNonNegative(fields.amount) &&
+    optional(ANSWER_AMOUNTS, isNonNegative) &&
+    optional(ANSWER_TEXTS, (field) => typeof field === "string") &&
+    optional(ANSWER_YES_NO, (field) => typeof field === "boolean");
+  return valid ? (value as EarlyDistributionExceptionPart) : undefined;
+}
+
+/*
+ * Every exception stated for one 1099-R: the one exception, or with "99" each
+ * of its parts. Undefined when none is stated or a part is unreadable (Cade asks again).
+ */
+export function readEarlyDistributionExceptionParts(
+  factByKey: ReadonlyMap<string, unknown>,
+  payerSlug: string,
+  distributionId: string,
+): EarlyDistributionExceptionPart[] | undefined {
+  const value = factByKey.get(makeEarlyDistributionExceptionKey(payerSlug, distributionId));
+  if (typeof value !== "object" || value === null) return undefined;
+  const { number, parts } = value as Record<string, unknown>;
+  if (number !== EXCEPTION_MORE_THAN_ONE) {
+    const one = readPart(value);
+    return one ? [one] : undefined;
+  }
+  if (!Array.isArray(parts) || parts.length === 0) return undefined;
+  const read = parts.map(readPart);
+  return read.every((part) => part !== undefined)
+    ? (read as EarlyDistributionExceptionPart[])
     : undefined;
 }
