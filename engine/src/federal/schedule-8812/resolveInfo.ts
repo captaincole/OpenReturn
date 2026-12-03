@@ -128,6 +128,6 @@ function w2Amounts(inputs: ResolverInputs): Partial<Schedule8812FilingInfo> {
     w2NontaxableCombatPay:
       combatPay.length > 0 ? (sum(...combatPay.map((entry) => entry.amount)) as Money) : undefined,
     w2SocialSecurityTaxWithheld: sum(...w2s.map((w2) => w2.box4)) as Money,
-    w2MedicareTaxWithheld: sum(...w2s.map((w2) => w2.box6)) as Money,
+    schedule8812MedicareTaxWithheld: sum(...w2s.map((w2) => w2.box6)) as Money,
   };
 }

@@ -46,7 +46,7 @@ export interface Schedule8812FilingInfo
   /** Line 21: W-2 box 4 (social security tax withheld) on every W-2. */
   w2SocialSecurityTaxWithheld?: Money;
   /** Line 21: W-2 box 6 (Medicare tax withheld) on every W-2. */
-  w2MedicareTaxWithheld?: Money;
+  schedule8812MedicareTaxWithheld?: Money;
   /** Lines 2a, 20 Next and 21: a bona fide resident of Puerto Rico; undefined without one. */
   puertoRicoResidence?: PuertoRicoResidence;
 }
