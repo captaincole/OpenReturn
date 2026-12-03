@@ -1,4 +1,5 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Line9Educator } from "./educatorExpenses.js";
 import type { Line6Worksheet, PhaseOutLimits } from "./lines.js";
 
 /* One row of line 1: column (a) and the two lines of column (b). */
@@ -22,6 +23,8 @@ export interface SavingsBondExclusion {
   line9Gap?: string;
   /* A traditional IRA contribution with no gap: line 9 waits for Schedule 1 line 20. */
   readsIraDeduction?: boolean;
+  /* Line 9's educator expenses, before this exclusion; undefined when none is stated (educatorExpenses.ts). */
+  line9Educator?: Line9Educator;
 }
 
 export interface Form8815FilingInfo extends BaseFilingInfo {

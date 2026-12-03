@@ -6,6 +6,8 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  EDUCATOR_EXPENSE_KEYS,
+  EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS,
   isSavingsBondCashedFactKey,
   isSavingsBondExpenseFactKey,
   makeRetirementDistributionFactKey,
@@ -128,5 +130,31 @@ describe("8815-F7: Schedule B line 4 while Form 8815 line 14 is blank", () => {
     expect(run.value("form-8815", LINE_14)).toBeUndefined();
     expect(run.value("schedule-b", "0.line.3_excludable_savings_bond_interest")).toBeUndefined();
     expect(run.value("schedule-b", SCHEDULE_B_LINE_4)).toBeUndefined();
+  });
+});
+
+describe("8815-F2: educator expenses on line 9 before this exclusion", () => {
+  /* Odessa's Schedule 1 line 11 is 0: her $300 of classroom supplies, less this exclusion. */
+  const stated = factRow("other", EDUCATOR_EXPENSE_KEYS.taxpayer, 0);
+  const before = factRow("other", EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS.taxpayer, 300);
+
+  it("line 9 subtracts the $300 not reduced by line 14 (step-action::b02)", () => {
+    const run = evaluate([...base.facts, stated, before]);
+    expect(run.value("schedule-1", "1.line.11")).toBe(0);
+    // 168,697 − 300 = 168,397; without it, 168,697.
+    expect(run.value("form-8815", LINE_9)).toBe(168397);
+    expect(run.value("form-8815", "3.line.4_worksheet_schedule_1_adjustments")).toBe(345);
+  });
+
+  it("asks for the amount before the exclusion when an educator expense is stated, and waits", () => {
+    const run = evaluate([...base.facts, stated]);
+    expect(run.result.forms.get("form-8815")?.missingInputs).toContain(
+      EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS.taxpayer,
+    );
+    expect(run.value("form-8815", LINE_9)).toBeUndefined();
+  });
+
+  it("no educator expense: nothing is asked", () => {
+    expect(evaluate(base.facts).result.forms.get("form-8815")?.missingInputs ?? []).toEqual([]);
   });
 });

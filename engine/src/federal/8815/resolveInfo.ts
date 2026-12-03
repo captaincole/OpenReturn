@@ -6,6 +6,7 @@ import {
 import type { MustFileResolution } from "../../filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { line9Educator } from "./educatorExpenses.js";
 import type { Form8815FilingInfo, SavingsBondExclusion } from "./filingInfo.js";
 import { line9Gap, readsIraDeduction } from "./line9Gaps.js";
 import {
@@ -61,6 +62,7 @@ export function savingsBondExclusionScope(inputs: ResolverInputs): SavingsBondEx
     marriedFilingSeparately,
     line9Gap: line9Gap(inputs),
     readsIraDeduction: readsIraDeduction(inputs),
+    line9Educator: line9Educator(inputs),
   };
   const line4 = expenseLines(exclusion.line2, exclusion.line3, exclusion.worksheet).line4;
   const resolution = resolveMustFile(inputs.decisionByKey, {
@@ -92,8 +94,11 @@ export function largestSavingsBondExclusion(scope: SavingsBondExclusionScope): n
 
 export function resolve8815Info(inputs: ResolverInputs): Form8815FilingInfo {
   const scope = savingsBondExclusionScope(inputs);
+  const educatorAnswers = filesForm8815(scope) ? (scope.exclusion.line9Educator?.missing ?? []) : [];
   return {
     mustFile: { "form-8815": scope.resolution },
+    // Line 9's educator expenses before this exclusion (educatorExpenses.ts).
+    missingInputs: { "form-8815": educatorAnswers },
     savingsBondExclusion: scope.exclusion,
   };
 }

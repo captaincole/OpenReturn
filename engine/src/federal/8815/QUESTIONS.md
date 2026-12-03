@@ -47,8 +47,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 8. Educator expenses on line 9
 
 - Source: "do not reduce your educator expenses, if any, by the amount on Form 8815, line 14" (`step-action::b02`).
-- Default: line 9 reads Schedule 1 line 11 as stated. The educator expense fact is recorded after its reductions (`facts/kinds/educatorExpenses.ts`), which include this exclusion.
-- Dollars: yes, at most $300 per educator, and only with both.
+- Default: none. The educator expense fact is recorded after its reductions, which include this exclusion (`facts/kinds/educatorExpenses.ts`), so when one is stated and the form files, line 9 asks for the amount before this exclusion (`adjustments.educator_expenses_before_savings_bond.<owner>`) and takes Schedule 1 line 11's rule over it (`educatorExpenses.ts`).
+- Dollars: no.
 
 ## 9. Lines the worksheet reads that are gaps or wait
 

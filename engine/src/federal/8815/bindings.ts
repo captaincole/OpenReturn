@@ -6,7 +6,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { withForm4563Line15 } from "../4563/results.js";
 import { namesOnReturn } from "../returnNames.js";
-import type { Form8815FilingInfo, Line1Row } from "./filingInfo.js";
+import type { Form8815FilingInfo, Line1Row, SavingsBondExclusion } from "./filingInfo.js";
 import {
   expenseLines,
   line9Worksheet,
@@ -77,9 +77,11 @@ const OTHER_INCOME = [
   "schedule-1.0.line.9",
 ];
 
-/* Schedule 1 lines 11 through 20, 23 and 25 (step-action::b03); not line 21, student loan interest. */
+/*
+ * Schedule 1 lines 12 through 20, 23 and 25 (step-action::b03); not line 21,
+ * student loan interest. Line 11 is educatorOf's.
+ */
 const ADJUSTMENTS = [
-  "schedule-1.1.line.11",
   "schedule-1.1.line.12",
   "schedule-1.1.line.13",
   "schedule-1.1.line.14",
@@ -124,6 +126,17 @@ function line9PartWaits(form: Form, info: Form8815FilingInfo): boolean {
 }
 
 /*
+ * Schedule 1 line 11 on line 4, not reduced by line 14 (step-action::b02,
+ * 8815-F2): figured from the stated amounts before this exclusion
+ * (educatorExpenses.ts), waiting for them; line 11 itself with no educator.
+ */
+function educatorOf(form: Form, exclusion: SavingsBondExclusion): unknown {
+  const educator = exclusion.line9Educator;
+  if (educator === undefined) return form["schedule-1.1.line.11"];
+  return educator.amount === undefined ? "waits" : educator.amount;
+}
+
+/*
  * MANUAL EDIT: the Line 9 Worksheet (irs-8815-form-2025::sec::step-action::b03).
  * Blank when the form stopped at line 4. It waits while a line it reads waits
  * (line9PartWaits), and for an IRA contribution while Schedule 1 line 20 is
@@ -137,10 +150,12 @@ function line9Of(form: Form, info: Form8815FilingInfo): Line9Worksheet | Unsuppo
   if (line9PartWaits(form, info)) return undefined;
   // An IRA deduction with no gap (line9Gaps.ts): wait for Schedule 1 line 20, never read it as 0.
   if (exclusion.readsIraDeduction && form["schedule-1.1.line.20"] === undefined) return undefined;
+  const educator = educatorOf(form, exclusion);
+  if (educator === "waits") return undefined;
   const worksheet = line9Worksheet(
     sum(form["schedule-b.0.line.2_total_interest"]),
     sum(...OTHER_INCOME.map((id) => form[id])),
-    sum(...ADJUSTMENTS.map((id) => form[id])),
+    sum(educator, ...ADJUSTMENTS.map((id) => form[id])),
   );
   // "Increase the amount on line 5 of this worksheet by ... Form 4563, line 15" (step-action::b03).
   const line5 = withForm4563Line15(worksheet.line5, info);
