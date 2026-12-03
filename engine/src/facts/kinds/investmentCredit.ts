@@ -12,6 +12,7 @@
  * (general-instructions::b02, ::b03).
  */
 
+import type { DepreciationAssetLink } from "./depreciation.js";
 import type { CreditTransfer, PassiveCreditActivity } from "./generalBusinessCredit.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -246,6 +247,15 @@ export interface InvestmentCreditPropertyFactValue {
   transfer?: CreditTransfer;
   /* The section 48D(d) elective payment election (Part IV). */
   electivePayment?: { amount: number; registrationNumber: string };
+  /*
+   * The Form 4562 asset this property is depreciated as: the business or
+   * rental fact and the 2025 asset's description, or "none" when no Form 4562
+   * asset of the return holds it. Its basis goes down by the credit, half of an
+   * energy or clean electricity investment credit (usc-26-2025::sec::s50::c-1,
+   * ::c-3; irs-4562-inst-2025::sec::section-b::b09). Asked when the return has
+   * a 2025 asset it could be (federal/4562/creditBasis.ts).
+   */
+  depreciationAsset?: DepreciationAssetLink;
 }
 
 export interface InvestmentCreditPropertyFact {

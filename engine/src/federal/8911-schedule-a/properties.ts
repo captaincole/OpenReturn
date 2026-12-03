@@ -5,11 +5,12 @@
  * Form 3800 ask here whether a property has a personal or a business part.
  */
 
+// The fact kind's own module, not facts/index.js: Form 4562 reads the Schedules A from the activity scope (federal/4562/creditBasis.ts).
 import {
   getRefuelingPropertyFacts,
   type RefuelingPropertyFact,
   type RefuelingPropertyFactValue,
-} from "../../facts/index.js";
+} from "../../facts/kinds/refuelingProperty.js";
 import { roundDollars } from "../../money.js";
 import type { RefuelingScheduleA } from "./filingInfo.js";
 import {

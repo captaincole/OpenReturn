@@ -6,6 +6,7 @@ import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
+import { line43 } from "./amortization.js";
 import { assetGap, businessBasis } from "./assets.js";
 import type { Form4562FilingInfo } from "./filingInfo.js";
 import { form4562Figures, line44 } from "./lines.js";
@@ -64,12 +65,17 @@ const spouseWaits = (info: Form4562FilingInfo) =>
   info.filingStatus === "married_filing_separately" &&
   partsOf(info).every((part) => part.depreciation.spouseSection179Cost === undefined);
 
-/* A Part I line: blank when this copy has no Part I or an answer waits. */
+/*
+ * A Part I line: blank when this copy has no Part I or an answer waits. A line
+ * that adds line 7 (lines 7, 8, 9, 12, 13) is a gap when Part V cannot figure line 29.
+ */
 const partILine =
-  (read: (figures: Section179Figures) => unknown) => (_: unknown, info: Form4562FilingInfo) => {
+  (read: (figures: Section179Figures) => unknown, readsLine7 = false) =>
+  (_: unknown, info: Form4562FilingInfo) => {
     const figures = partIOf(info);
     if (!figures?.applies) return undefined;
     if (figures.gap) return unsupported(figures.gap);
+    if (readsLine7 && figures.line7Gap) return unsupported(figures.line7Gap);
     return (figures.eligibilityWaits || spouseWaits(info) ? undefined : read(figures)) as never;
   };
 
@@ -77,7 +83,7 @@ const partILine =
 function line12(_: unknown, info: Form4562FilingInfo) {
   const activity = activityOf(info);
   if (!hasSummaryCopy(info) || isSummaryCopy(info) || activity === undefined)
-    return partILine((figures) => figures.line12)(_, info);
+    return partILine((figures) => figures.line12, true)(_, info);
   const share = section179Shares(partsOf(info)).get(activity.factKey);
   if (share?.gap) return unsupported(share.gap);
   return spouseWaits(info) ? undefined : share?.line12;
@@ -122,13 +128,13 @@ function partIBindings(): Bindings {
     "0.line.5_dollar_limitation": partILine((figures) => figures.line5),
     ...line6Bindings(),
     // Line 7: "Enter the amount from line 29" (irs-4562-inst-2025::sec::line-7::b01).
-    "0.line.7_listed_property": partILine((figures) => figures.line7),
-    "0.line.8_total_elected_cost": partILine((figures) => figures.line8),
-    "0.line.9_tentative_deduction": partILine((figures) => figures.line9),
+    "0.line.7_listed_property": partILine((figures) => figures.line7, true),
+    "0.line.8_total_elected_cost": partILine((figures) => figures.line8, true),
+    "0.line.9_tentative_deduction": partILine((figures) => figures.line9, true),
     "0.line.10_carryover_from_2024": partILine((figures) => figures.line10),
     "0.line.11_business_income_limitation": partILine((figures) => figures.line11),
     "0.line.12_section_179_expense_deduction": line12,
-    "0.line.13_carryover_to_2026": partILine((figures) => figures.line13),
+    "0.line.13_carryover_to_2026": partILine((figures) => figures.line13, true),
   } as Bindings;
 }
 
@@ -183,8 +189,7 @@ export function register(): void {
       ...partIIToIVBindings(),
       ...partVBindings(),
       ...line42Bindings(),
-      "2.line.43_prior_year_amortization": (_, info) =>
-        roundDollars(activityOf(info)?.depreciation.priorYearAmortization),
+      "2.line.43_prior_year_amortization": (_, info) => line43(activityOf(info)?.depreciation),
       "2.line.44_total": (_, info) => line44(activityOf(info)?.depreciation),
     },
     unsupported: {},

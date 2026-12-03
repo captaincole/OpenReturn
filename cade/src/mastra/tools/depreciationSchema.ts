@@ -65,7 +65,26 @@ const asset: { [K in keyof DepreciableAsset]-?: z.ZodType<DepreciableAsset[K]> }
   elected40PercentAllowance: z
     .boolean()
     .optional()
-    .describe("For property acquired after January 19, 2025: they elected 40% instead of 100%"),
+    .describe(
+      "They elected 40% instead of 100% for property acquired after January 19, 2025; the election covers all such property placed in service in 2025",
+    ),
+  longProductionPeriodOrAircraft: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only when it applies: property with a long production period (a recovery period of 10 years or more or transportation property, produced over more than a year at a cost over $1,000,000) or a noncommercial aircraft bought with a deposit before it was built",
+    ),
+  qualifiedProductionPropertyBasis: amount
+    .optional()
+    .describe(
+      "Only for a factory or other nonresidential building used in manufacturing, production or refining, built starting after January 19, 2025 and placed in service after July 4, 2025: the part of its basis they designate as qualified production property",
+    ),
+  sameYearExit: z
+    .enum(["disposed", "converted_to_personal_use"])
+    .optional()
+    .describe(
+      "Only when the asset left the business in 2025, the year it was placed in service: disposed when sold or otherwise disposed of, converted_to_personal_use when they began to use it only personally",
+    ),
   ads: z
     .enum(["required", "elected"])
     .optional()
@@ -252,6 +271,17 @@ const depreciation: { [K in keyof ActivityDepreciation]-?: z.ZodType<ActivityDep
   priorYearAmortization: amount
     .optional()
     .describe("Amortization for 2025 of costs that began before 2025 (Form 4562 line 43)"),
+  priorYearResearchAmortization: amount
+    .optional()
+    .describe(
+      "The part of the amortization of costs that began before 2025 that is research or experimental expenditures (sections 174, 174A or 59(e))",
+    ),
+  section168k9Business: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only when it applies: the business is a regulated public utility, or it has floor plan financing interest (for example a car dealer) counted in its business interest limit",
+    ),
   californiaPriorYearDepreciation: amount
     .optional()
     .describe(

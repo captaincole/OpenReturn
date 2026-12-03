@@ -17,17 +17,9 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
 import { k1EntitiesWithRoute, type ReceivedItem } from "../passThrough/receipts.js";
 import { inPart, type Cells } from "./cells.js";
-import { energyLines } from "./energy.js";
-import { placedIn2025, WAITING } from "./lines.js";
+import { WAITING } from "./lines.js";
 import { cooperativePartI, partILines } from "./partI.js";
-import {
-  advancedEnergyLines,
-  advancedManufacturingLines,
-  cleanElectricityLines,
-  coalGasificationLines,
-  type PartResult,
-} from "./parts.js";
-import { rehabilitationLines } from "./rehabilitation.js";
+import { electionGap, partResult } from "./propertyResult.js";
 
 type PartName = InvestmentCreditPropertyFact["value"]["credit"]["part"];
 
@@ -74,42 +66,6 @@ export interface Form3468Copy {
 }
 
 export const COOPERATIVES_COPY = "cooperatives";
-
-const NOT_THIS_YEAR =
-  "Parts II to VI take property placed in service during the tax year (Part I line 5 is not in 2025); the engine does not model qualified progress expenditures.";
-const TRANSFER_GAP =
-  "A section 6418 transfer is for the credits of Parts III, V and VI (irs-3468-inst-2025::sec::credit-transfers::b01).";
-const ELECTIVE_GAP =
-  "An individual makes the elective payment election only for the advanced manufacturing investment credit, Part IV (irs-3468-inst-2025::sec::elective-payment-under-section::b01); sections 48C, 48E and 48 allow it for applicable entities (applicable-entities::b01).";
-
-function partResult(fact: InvestmentCreditPropertyFact): PartResult {
-  const { facility, credit, passThroughEin } = fact.value;
-  switch (credit.part) {
-    case "advanced_coal_gasification":
-      return coalGasificationLines(credit.investment);
-    case "advanced_energy":
-      return advancedEnergyLines(credit.investment, facility, passThroughEin);
-    case "advanced_manufacturing":
-      return advancedManufacturingLines(credit.investment, facility);
-    case "clean_electricity":
-      return cleanElectricityLines(credit.investment, facility);
-    case "energy":
-      return energyLines(credit.investment, facility);
-    case "rehabilitation":
-      return rehabilitationLines(credit.investment, facility, passThroughEin);
-  }
-}
-
-/* Why the total cannot reach Form 3800 as figured; undefined when it can. */
-function electionGap(fact: InvestmentCreditPropertyFact): string | undefined {
-  const { credit, transfer, electivePayment, facility } = fact.value;
-  if (credit.part !== "rehabilitation" && !placedIn2025(facility)) return NOT_THIS_YEAR;
-  const transferable = ["advanced_energy", "clean_electricity", "energy"].includes(credit.part);
-  if (transfer !== undefined && !transferable) return TRANSFER_GAP;
-  if (electivePayment !== undefined && credit.part !== "advanced_manufacturing")
-    return ELECTIVE_GAP;
-  return undefined;
-}
 
 /* One property's Form 3468. */
 export function propertyCopy(fact: InvestmentCreditPropertyFact): Form3468Copy {

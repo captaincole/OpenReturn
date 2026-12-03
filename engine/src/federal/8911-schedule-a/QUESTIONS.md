@@ -124,7 +124,7 @@ None. No two official texts conflict on this form, so there is no `DECISION` com
 
 The two proposals of Form 8911 still stand and belong to Schedule A's property (Form 8911 QUESTIONS.md, "Proposals for a discussion"):
 
-- **Basis reduction.** Before: "You must reduce the basis of the property by the sum of the amounts entered on lines 16 and 21" (basis-reduction::b01), and no depreciation reads the credit; the doesine scenario leaves the chargers' depreciation out of Schedule C for this reason. After: a depreciation fact for the charger takes its basis from its Schedule A.
+- **Basis reduction.** Done (law audit 4562-F29, 2026-12-03): the property fact names its Form 4562 asset (`depreciationAsset`: the business or rental fact and the asset's description, or "none"), and Form 4562 lowers that asset's basis by line 16, the credit of the business part (`federal/4562/creditBasis.ts`; section 30C(e)(1)). A property that names no asset while the return has a 2025 asset makes Form 4562 ask for the property fact. Line 21 lowers the basis of the personal part, which no form depreciates.
 - **Recapture.** Before: no fact holds a recapture for property that no longer qualifies. After: a new fact kind and a Schedule 2 line 1y rule add it.
 - **A form that files only with another form.** Before: `filesOnlyWithAmountOn` keeps a form only with an amount on another form's line, so a schedule cannot follow its parent form off the return (item 17). After: a spec option such as `filesOnlyWith: "form-8911"` takes Schedule A off the return after its parent's amount check removes the parent, and keeps it whenever the parent stays (also while a line waits).
 
