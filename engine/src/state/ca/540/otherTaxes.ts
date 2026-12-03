@@ -13,7 +13,7 @@ import type { Form3835FilingInfo } from "../3835/filingInfo.js";
 import { isGap } from "../schedule-p/gaps.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
-import { installmentInterest, nqdcTax } from "./otherTaxAnswers.js";
+import { installmentInterest, nqdcTax, residentialLotInterest } from "./otherTaxAnswers.js";
 
 /* Line 62: taxable income over this amount is taxed at this rate (2025). */
 const BEHAVIORAL_HEALTH_TAX_FLOOR = 1_000_000;
@@ -82,8 +82,9 @@ export const line62BehavioralHealthServicesTax: Form540Line<
 /*
  * MANUAL EDIT: ca-540-inst-2025::sec::line-63-other-taxes-and-credit-recapture::b01:
  * the additional tax on early distributions from form FTB 3805P (its lines
- * 4, 8, 10b and 11), the 5% NQDC tax plus its stated interest, and IRC
- * Section 453A interest (otherTaxAnswers.ts). Credit recapture: FTB 3554 line 27, "Form 540, line 63"
+ * 4, 8, 10b and 11), the 5% NQDC tax plus its stated interest, IRC
+ * Section 453A interest, and IRC Section 453 interest on a timeshare or
+ * residential lot (otherTaxAnswers.ts; ca-3805e-inst-2025::sec::how-to-report-the-interest::b01). Credit recapture: FTB 3554 line 27, "Form 540, line 63"
  * (ca-3554-booklet-2025::sec::part-iii-credit-recapture::b01; ::b02 lists FTB
  * 3554), FTB 3835 line 7, "If you are required to recapture the SHRTC,
  * enter the total on ... Form 540, California Resident Income Tax Return,
@@ -114,7 +115,14 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
   );
   const nqdc = nqdcTax(info.form540OtherTaxes);
   const deferredTaxInterest = installmentInterest(info.form540OtherTaxes);
-  return sumOfSentParts(earlyDistributions, recapture ?? "none", nqdc, deferredTaxInterest);
+  const lotInterest = residentialLotInterest(info.form540OtherTaxes);
+  return sumOfSentParts(
+    earlyDistributions,
+    recapture ?? "none",
+    nqdc,
+    deferredTaxInterest,
+    lotInterest,
+  );
 };
 
 /* FTB 3835 files with a recapture event whose answers are not complete: line 63 waits for it. */
@@ -147,8 +155,9 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
   if (historicRehabRecaptureWaits(info) || competesRecaptureWaits(info)) return undefined;
   // MANUAL EDIT: an FTB 3540 recapture stated with an answer still missing: the same.
   if (creditRecaptureWaits(info)) return undefined;
-  // The NQDC tax waits for its stated interest: the same.
+  // The NQDC tax and the section 453(l)(3) interest wait for their stated interest: the same.
   if (nqdcTax(info.form540OtherTaxes) === undefined) return undefined;
+  if (residentialLotInterest(info.form540OtherTaxes) === undefined) return undefined;
   if (typeof form["line.48_tax_after_credits"] !== "number") return undefined;
   return sum(
     form["line.48_tax_after_credits"],
