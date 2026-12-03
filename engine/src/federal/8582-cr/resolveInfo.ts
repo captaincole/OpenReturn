@@ -5,6 +5,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { passiveOwnBusinessUses } from "../3800/ownBusinessUse.js";
 import { form3800SourcesOf } from "../3800/sources.js";
 import { resolve4835Info } from "../4835/resolveInfo.js";
 import { resolve8582Info } from "../8582/resolveInfo.js";
@@ -63,13 +64,15 @@ export function resolve8582CRInfo(inputs: ResolverInputs): Form8582CRFilingInfo 
     ...sources.carryovers,
     ...electricVehicleCarryoversOf(inputs),
   ].filter(hasPassiveCredit);
+  // The taxpayer's own vehicles and chargers in a passive activity (3800/ownBusinessUse.ts).
+  const ownKeys = passiveOwnBusinessUses(inputs.facts).map((use) => use.key);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: `fallback: ${passive.length} passive general business credit(s) or prior year unallowed credit(s)`,
-        value: passive.length > 0,
-        triggeredByFactKeys: [...new Set(passive.map((source) => source.key))],
+        rule: `fallback: ${passive.length + ownKeys.length} passive general business credit(s) or prior year unallowed credit(s)`,
+        value: passive.length + ownKeys.length > 0,
+        triggeredByFactKeys: [...new Set([...passive.map((source) => source.key), ...ownKeys])],
       },
     ],
   });

@@ -15,6 +15,8 @@
  * (Form 8936 lines 7 and 20). The 2024 AGI itself is PRIOR_YEAR_KEYS.federalAgi.
  */
 
+import type { PassiveCreditActivity } from "./generalBusinessCredit.js";
+
 type FactRow = { key: string; value: unknown; category: string };
 
 /* Schedule A lines 5, 6 and 7: which credit the vehicle is for. */
@@ -69,7 +71,16 @@ export interface CleanVehicleFactValue {
   /* Commercial, line 20: the section 179 deduction claimed for the vehicle on Form 4562 Part I. Absent: none. */
   section179Deduction?: number;
   /* Commercial, line 23: the incremental cost (the 2025 safe harbor is $7,500 for most vehicles under 14,000 pounds). */
-  incrementalCost?: number;
+  incrementalCost?: number; /*
+   * The business use is in a passive activity of the taxpayer (section 469): a
+   * trade or business without material participation, or a rental. The
+   * business credit then goes in Form 3800 column (d) and through Form
+   * 8582-CR (federal/3800/ownBusinessUse.ts). Asked for business use when the
+   * return has an activity that can be passive; absent otherwise (not passive).
+   */
+  passive?: boolean;
+  /* The passive activity, for the Form 8582-CR worksheets; asked when passive is true. */
+  passiveActivity?: PassiveCreditActivity;
 }
 
 export interface CleanVehicleFact {

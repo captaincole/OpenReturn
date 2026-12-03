@@ -59,10 +59,10 @@ Each item is a default with no conflicting text. Every one is done in the code; 
 - Default: a credit from a rental (box 15 codes C to G) is passive. Any other credit is passive when the K-1 holding says the owner did not materially participate; with no answer, Form 3800 waits on the holding fact. A rental real estate credit (codes C to F) is nonpassive when the holding says the owner was a real estate professional who materially participated (`irs-8582cr-inst-2025::sec::activities-that-aren-t-passive::b01`, item 2); Form 3800 waits on that answer too (8582-cr-F1).
 - Changes dollars: yes, for a passive credit: Form 8582-CR limits it.
 
-### 5. The credits of Forms 8911 and 8936 are not passive — done
+### 5. The credits of Forms 8911 and 8936 are passive when the business use is — done
 
-- Source: Form 8911 line 3 and Form 8936 lines 8 and 21 say only "report this amount on Form 3800, Part III".
-- Default: column (e). The facts of a refueling property or a vehicle do not say whether the business is passive.
+- Source: Form 8911 line 3 and Form 8936 lines 8 and 21 say only "report this amount on Form 3800, Part III"; the face sends a credit "from a passive activity" to column (d) (`irs-3800-face-2025::sec::face-part-i::b01`).
+- Default: column (e), unless the vehicle or charger fact says its business use is in a passive activity (`passive`, `passiveActivity`): then its part of line 1s, 1y or 1aa is a passive source of its own, through Form 8582-CR. The answer is asked only when the return has a business or farm without material participation, or a rental (`ownBusinessUse.ts`, 2026-12-03).
 - Changes dollars: only for a passive business.
 
 ### 6. Research credit fractions that add to more than 1 — done

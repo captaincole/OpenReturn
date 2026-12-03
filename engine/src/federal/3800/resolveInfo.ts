@@ -3,6 +3,7 @@ import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../reso
 import { refuelingBusinessCredit } from "../8911/resolveInfo.js";
 import { cleanVehicleBusinessCredit } from "../8936/resolveInfo.js";
 import type { Form3800FilingInfo } from "./filingInfo.js";
+import { ownBusinessUseAsks } from "./ownBusinessUse.js";
 import { form3800SourcesOf } from "./sources.js";
 
 /*
@@ -41,7 +42,11 @@ export function resolve3800Info(inputs: ResolverInputs): Form3800FilingInfo {
   const filed = { mustFile: { "form-3800": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-3800": [] } };
   const changed = filingStatusChanged(inputs, sources.carryovers.length > 0);
-  const asks = changed === "asked" ? [CARRYOVER_FILING_STATUS_CHANGED_KEY] : [];
+  const asks = [
+    ...(changed === "asked" ? [CARRYOVER_FILING_STATUS_CHANGED_KEY] : []),
+    // A vehicle's or charger's passive answer (ownBusinessUse.ts).
+    ...ownBusinessUseAsks(inputs.facts),
+  ];
   return {
     ...filed,
     missingInputs: { "form-3800": [...missing, ...asks] },

@@ -6,8 +6,11 @@
  * the caps of lines 1e and 1k applied.
  */
 
+import type { PassiveCreditActivity } from "../../facts/index.js";
 import { numberOrBlank, prorateDollars, roundDollars, sum } from "../../money.js";
 import { partIOf } from "../8911/credit.js";
+import type { VehicleOutcome } from "../8936-schedule-a/lines.js";
+import { outcomesOf } from "../8936/credit.js";
 import { gap, isGap, type Cell } from "./cells.js";
 import type { CurrentCredit } from "./credits.js";
 import type { CreditSource } from "./filingInfo.js";
@@ -53,6 +56,35 @@ const fromDetail = (source: CreditSource, detail: string) => source.fromK1?.deta
 const ownSource = (line: string, key: string, amount: number | undefined): CreditSource[] =>
   amount !== undefined && amount > 0 ? [{ credit: { line, key, amount, passive: false } }] : [];
 
+/* One vehicle's or charger's part of a line, with its passive answer (ownBusinessUse.ts). */
+interface OwnItem {
+  key: string;
+  amount: number | undefined;
+  passive?: boolean;
+  activity?: PassiveCreditActivity;
+}
+
+/*
+ * The own part of a line: each vehicle or charger whose business use is in a
+ * passive activity is a passive source of its own (column (d), Form
+ * 8582-CR); the rest stays one nonpassive source.
+ */
+function ownSources(line: string, key: string, total: number | undefined, items: OwnItem[]) {
+  if (total === undefined || total <= 0) return [];
+  const passive = items.filter((item) => item.passive === true && (item.amount ?? 0) > 0);
+  const passiveSources: CreditSource[] = passive.map((item) => ({
+    credit: {
+      line,
+      key: item.key,
+      amount: item.amount ?? 0,
+      passive: true,
+      activity: item.activity,
+    },
+  }));
+  const rest = total - sum(...passive.map((item) => item.amount));
+  return [...ownSource(line, key, rest), ...passiveSources];
+}
+
 /*
  * Line 1s: Form 8911 line 3 is line 1 (the taxpayer's own properties) plus
  * line 2 (the K-1 code AO credits). The K-1 credits stay sources of their own,
@@ -65,7 +97,13 @@ function refuelingLine(info: Form3800Info, sources: CreditSource[]): CreditSourc
   if (!files(info, "form-8911")) return sources;
   const partI = partIOf(info);
   if (partI === undefined) return undefined;
-  return [...sources, ...ownSource("1s", "form-8911", partI.line1)];
+  const chargers = (info.refuelingSchedulesA ?? []).map((sheet) => ({
+    key: sheet.factKey,
+    amount: sheet.lines.line16,
+    passive: sheet.property.passive,
+    activity: sheet.property.passiveActivity,
+  }));
+  return [...sources, ...ownSources("1s", "form-8911", partI.line1, chargers)];
 }
 
 /*
@@ -96,7 +134,22 @@ function cleanVehicleLine(
       ? { ...source, credit: { ...source.credit, amount: gap(MISMATCH_GAP) } }
       : source,
   );
-  return [...checked, ...ownSource(line, "form-8936", numberOrBlank(form[own]))];
+  const outcomes = outcomesOf(form, info);
+  const vehicles = Array.isArray(outcomes)
+    ? (info.cleanVehicles ?? []).map((vehicle, index) => ({
+        key: vehicle.key,
+        amount: vehicleCredit(outcomes[index], detail),
+        passive: vehicle.value.passive,
+        activity: vehicle.value.passiveActivity,
+      }))
+    : [];
+  return [...checked, ...ownSources(line, "form-8936", numberOrBlank(form[own]), vehicles)];
+}
+
+/* A vehicle's part of line 6 (Schedule A line 11) or line 19 (Schedule A line 26). */
+function vehicleCredit(outcome: VehicleOutcome | undefined, detail: keyof typeof FORM_8936_LINES) {
+  if (detail === "new_clean_vehicle") return outcome?.kind === "new" ? outcome.line11 : undefined;
+  return outcome?.kind === "commercial" ? outcome.line26 : undefined;
 }
 
 /*
