@@ -23,7 +23,7 @@ interface Where {
 }
 
 /* Schedule D's lines in the order they print. */
-const SCHEDULE_D_ORDER = ["1b", "2", "3", "8b", "9", "10", "13"];
+const SCHEDULE_D_ORDER = ["1b", "2", "3", "4", "8b", "9", "10", "11", "13"];
 
 function scheduleDLines(category: CategoryItems): string {
   const lines = SCHEDULE_D_ORDER.filter((line) => category.scheduleDLines.includes(line));
