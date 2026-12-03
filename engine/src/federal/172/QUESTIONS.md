@@ -37,13 +37,18 @@ sentence of each item says "Done", or why the rest waits.
    business, Work as an employee ..., Casualty and theft losses resulting
    from a federally declared disaster, Moving expenses ..., or Rental
    property" (`general-instructions::b01`). The resolver cannot see the
-   lines. Default: a business loss (Schedule C, F, E or a K-1) or a casualty
-   files the form; with line 1 at 0 or more only line 1 prints (Step 2 of
+   lines. Default: a business loss (Schedule C, F, E or a K-1, and Form 461's
+   list of the others: a Form 4797 or Form 4684 ordinary loss, a Form 4835
+   farm rental loss, a rental's prior-year unallowed loss), an employee
+   deduction Form 2106 still allows, an Armed Forces move (Form 3903) or a
+   casualty files the form (`nolSources.ts`, 172-F1); with line 1 at 0 or more only line 1 prints (Step 2 of
    `nol-steps::b01`: "If you do not have an NOL, stop here"). No dollars.
    Checked again on 2026-12-01: the rule follows the instructions' list of
    the losses that can make an NOL, so it stays. Employee expenses and moving
-   expenses are left out: they are "not deductible for most taxpayers for
-   2018 through 2025". A carryover alone does
+   expenses count only where the engine still deducts them (Form 2106's
+   reservists, performing artists, fee-basis officials and impairment-related
+   work expenses; Form 3903): for the rest they are "not deductible for most
+   taxpayers for 2018 through 2025". A carryover alone does
    not file the form; Schedule 1 line 8a still deducts it. The tax review
    found that 18 committed scenarios now attach a Form 172 with only line 1
    (tcb-us-005: line 1 $410,465), and only galina has an NOL. Not now: taking

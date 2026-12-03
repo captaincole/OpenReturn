@@ -8,11 +8,10 @@ import {
   NOL_KEYS,
   type NolCarrybackYearValue,
 } from "../../facts/index.js";
-import { num, resolveMustFile, sumW2Box, type ResolverInputs } from "../../resolverInputs.js";
-import { businessLossesWithoutIncome } from "../461/resolveInfo.js";
-import { totalBusinessLosses } from "../passThrough/excessBusinessLoss.js";
+import { num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form172FilingInfo } from "./filingInfo.js";
 import { wagesRuleOutNol } from "./lines.js";
+import { nolSources, wagesOf, type NolSources } from "./nolSources.js";
 
 export const UNREADABLE_CARRYOVERS_GAP =
   "The NOL carryover answer is not a list of rows with a year of loss and a carryover amount.";
@@ -21,22 +20,21 @@ export const UNREADABLE_CARRYOVERS_GAP =
  * Who files (irs-172-inst-2025::sec::general-instructions::b01): "If your
  * deductions for the year are more than your income for the year, you may
  * have a net operating loss", and "your loss must generally be caused by
- * deductions from your" trade or business, rental property, or "Casualty and
- * theft losses resulting from a federally declared disaster". The resolver
- * cannot see the lines, so a business loss or a casualty files the form, and
- * Part I shows whether there is an NOL (QUESTIONS.md). The explicit decision wins.
+ * deductions from your" trade or business, work as an employee, "Casualty and
+ * theft losses resulting from a federally declared disaster", moving expenses,
+ * or rental property. The resolver cannot see the lines, so one of those
+ * losses or deductions (nolSources.ts) or a casualty files the form, and Part I
+ * shows whether there is an NOL (QUESTIONS.md). The explicit decision wins.
  */
-function mustFileOf(inputs: ResolverInputs) {
-  const { k1Losses, other, line8Loss, entityKeys } = businessLossesWithoutIncome(inputs);
-  const losses = other === undefined ? 0 : totalBusinessLosses(k1Losses, other) + line8Loss;
+function mustFileOf(inputs: ResolverInputs, sources: NolSources) {
   const casualties = getCasualtyEventFacts(inputs.facts);
   return resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_172",
     fallbacks: [
       {
-        rule: "fallback: the return has a business loss, which can make an NOL",
-        value: losses > 0,
-        triggeredByFactKeys: entityKeys,
+        rule: "fallback: the return has a business loss or an employee or moving deduction, which can make an NOL",
+        value: sources.losses > 0,
+        triggeredByFactKeys: sources.factKeys,
       },
       {
         rule: "fallback: the return has a casualty or theft loss, which can make an NOL",
@@ -52,14 +50,16 @@ function mustFileOf(inputs: ResolverInputs) {
  * "The NOL for the tax year" (irs-172-inst-2025::sec::when-to-use-an-nol::b02).
  * The resolver cannot see line 24, so it asks only while an NOL can exist:
  * the losses are not all known, a casualty is on the return, or the wages do
- * not rule an NOL out (wagesRuleOutNol in lines.ts).
+ * not rule an NOL out (wagesRuleOutNol in lines.ts). A statutory employee's
+ * W-2 is not wages here: its box 1 is Schedule C income (wagesOf).
  */
-export function nolRuledOut(inputs: ResolverInputs): boolean {
-  const { k1Losses, other, line8Loss } = businessLossesWithoutIncome(inputs);
-  if (other === undefined || other.unknownKeys.length > 0) return false;
+export function nolRuledOut(
+  inputs: ResolverInputs,
+  sources: NolSources = nolSources(inputs),
+): boolean {
+  if (sources.unknown) return false;
   if (getCasualtyEventFacts(inputs.facts).length > 0) return false;
-  const losses = totalBusinessLosses(k1Losses, other) + line8Loss;
-  return wagesRuleOutNol(sumW2Box(inputs, "box1"), losses);
+  return wagesRuleOutNol(wagesOf(inputs), sources.losses);
 }
 
 /*
@@ -103,11 +103,11 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
     nolCarryovers: rows ?? undefined,
     nolCarryoverGap: rows === null ? UNREADABLE_CARRYOVERS_GAP : undefined,
   };
-  const mustFile = mustFileOf(inputs);
+  const sources = nolSources(inputs);
+  const mustFile = mustFileOf(inputs, sources);
   if (mustFile.value !== true) return { ...carryovers, mustFile: { "form-172": mustFile } };
-  const { other, entityKeys } = businessLossesWithoutIncome(inputs);
-  const farmLoss = (other?.farmLosses ?? 0) > 0;
-  const ruledOut = farmLoss && nolRuledOut(inputs);
+  const { farmLoss, entityKeys } = sources;
+  const ruledOut = farmLoss && nolRuledOut(inputs, sources);
   const waives = getNolCarrybackWaiver(inputs.facts);
   const carryback2023 = getNolCarrybackYear(inputs.facts, 2023);
   const carryback2024 = getNolCarrybackYear(inputs.facts, 2024);
