@@ -110,6 +110,12 @@ export interface BusinessFactValue {
   owner?: "taxpayer" | "spouse";
   /* Line A: principal business or profession. */
   activity: string;
+  /*
+   * True when the business is fees for services as a notary public: not
+   * self-employment income, so its line 31 stays off Schedule SE
+   * (irs-1040sc-inst-2025::sec::line-31::b03; section 1402(c)(1)).
+   */
+  notaryPublic?: boolean;
   /* Line B: the six-digit code from the instructions. */
   code?: string;
   /* Line C. */
@@ -297,6 +303,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     typeof expenses === "object" &&
     Object.values(expenses).every(isAmount) &&
     isListOf(fields.otherExpenses, isOtherExpense) &&
+    isOptionalBoolean(fields.notaryPublic) &&
     isListOf(fields.vehicles, isVehicle) &&
     isOptionalBoolean(fields.fiveOrMoreVehiclesAtOnce) &&
     isHomeOffice(fields.homeOffice) &&

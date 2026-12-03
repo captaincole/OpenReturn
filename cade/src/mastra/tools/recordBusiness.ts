@@ -170,6 +170,12 @@ export const recordBusiness = createTool({
       ),
     owner: z.enum(["taxpayer", "spouse"]).optional().describe("On a joint return, who runs it"),
     activity: z.string().describe("Line A: what the business does, e.g. 'Rideshare driver'"),
+    notaryPublic: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when this business is only fees for services as a notary public (no self-employment tax on them)",
+      ),
     code: z.string().optional().describe("Line B: six-digit code from the Schedule C instructions"),
     name: z.string().optional().describe("Line C: business name, if any"),
     ein: z.string().optional().describe("Line D: employer ID number, if any"),
