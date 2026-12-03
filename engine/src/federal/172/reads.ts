@@ -95,6 +95,8 @@ export const CAPITAL_OTHER_FORMS_GAP =
   "Schedule D holds a gain or loss from another form or a K-1 (lines 4, 5, 12, or line 11 beyond Form 4797) that the instructions do not sort into business and nonbusiness capital gains and losses.";
 export const CAPITAL_NETTED_GAP =
   "The stated business capital gain or loss is more than the Schedule D lines on its side hold, so lines 2, 3, 11 and 12 cannot be sorted.";
+export const CARRYOVER_PART_GAP =
+  "The stated business part of the capital loss carryover is more than the carryover on Schedule D lines 6 and 14.";
 export const CAPITAL_TOTAL_GAP =
   "The Schedule D lines the engine sorts do not add up to Schedule D line 16, so lines 2, 3, 11 and 12 cannot be sorted.";
 export const STATE_INCOME_TAX_GAP =
@@ -130,14 +132,16 @@ function withoutScheduleD(form: Read): CapitalInputs {
 }
 
 /*
- * Lines 2, 3, 11, 12 and 16 from Schedule D. Sales of investments, capital
- * gain distributions (line 13) and the carryovers (lines 6 and 14) are
- * nonbusiness; Form 4797's section 1231 gain on line 11 is a business capital
- * gain; the stated business capital gain or loss (the Form 461 answer) moves
- * from the sales to lines 11 and 12. A Schedule D line is a net of its rows,
- * so line 2 adds the lines below 0 and line 3 the lines above 0 (QUESTIONS.md).
+ * Lines 2, 3, 11, 12 and 16 from Schedule D. Sales of investments and capital
+ * gain distributions (line 13) are nonbusiness; Form 4797's section 1231 gain
+ * on line 11 is a business capital gain; the stated business capital gain or
+ * loss (the Form 461 answer) moves from the sales to lines 11 and 12. The
+ * carryovers (lines 6 and 14) are nonbusiness but for their stated business
+ * part, which moves to line 11 (cfr-26-2025::sec::s1.172-3::b). A Schedule D
+ * line is a net of its rows, so line 2 adds the lines below 0 and line 3 the
+ * lines above 0 (QUESTIONS.md). Undefined while the business part waits.
  */
-function scheduleDInputs(form: Read, info: Info, line16: number): CapitalInputs {
+function scheduleDInputs(form: Read, info: Info, line16: number): CapitalInputs | undefined {
   const read = (line: string) => sum(form[`${SCHEDULE_D}${line}`]);
   const from4797 = scheduleDGainFromForm4797(info);
   if (isGap(from4797)) return everyCapitalLine(from4797);
@@ -146,15 +150,17 @@ function scheduleDInputs(form: Read, info: Info, line16: number): CapitalInputs 
     return everyCapitalLine(unsupported(CAPITAL_OTHER_FORMS_GAP));
   }
   const sales = SALE_LINES.map(read);
-  const losses =
-    sum(...sales.map((net) => atLeast(0, -net))) +
-    read("0.line.6_short_term_loss_carryover") +
-    read("0.line.14_long_term_loss_carryover");
+  const carryovers =
+    read("0.line.6_short_term_loss_carryover") + read("0.line.14_long_term_loss_carryover");
+  const carriedBusiness = carryovers > 0 ? info.form172?.businessCapitalLossCarryover : 0;
+  if (carriedBusiness === undefined) return undefined;
+  if (carriedBusiness > carryovers) return everyCapitalLine(unsupported(CARRYOVER_PART_GAP));
+  const losses = sum(...sales.map((net) => atLeast(0, -net))) + carryovers;
   const gains =
     sum(...sales.map((net) => atLeast(0, net))) + read("0.line.13_capital_gain_distributions");
   const business = info.form172?.businessCapitalNet ?? 0;
   const businessGain = atLeast(0, business);
-  const businessLoss = atLeast(0, -business);
+  const businessLoss = atLeast(0, -business) + roundDollars(carriedBusiness);
   if (businessGain > gains || businessLoss > losses) {
     return everyCapitalLine(unsupported(CAPITAL_NETTED_GAP));
   }

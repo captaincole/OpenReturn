@@ -1,5 +1,6 @@
 import {
   BUSINESS_LOSS_LIMIT_KEYS,
+  CAPITAL_LOSS_CARRYOVER_KEYS,
   farmsOnReturn,
   getCasualtyEventFacts,
   getNolCarrybackWaiver,
@@ -7,7 +8,9 @@ import {
   getNolCarryoverRows,
   getNolSpousesMarriedAllYears,
   makeNolCarrybackYearFactKey,
+  NOL_KEYS,
 } from "../../facts/index.js";
+import { sum } from "../../money.js";
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { form172MissingInputs, type CarrybackYears } from "./answers.js";
 import type { Form172FilingInfo } from "./filingInfo.js";
@@ -64,6 +67,22 @@ export function nolRuledOut(
 }
 
 /*
+ * The business part of the capital loss carryover (Part I line 11,
+ * cfr-26-2025::sec::s1.172-3::b): asked when the return carries a capital loss
+ * from 2024 and an NOL is not ruled out; 0 with no carryover or no NOL.
+ */
+function carryoverBusinessPart(inputs: ResolverInputs, noNol: boolean) {
+  const carryover = sum(
+    num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm),
+    num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm),
+  );
+  const stated = num(inputs, NOL_KEYS.businessCapitalLossCarryover);
+  if (carryover <= 0 || noNol) return { amount: 0, missing: [] };
+  if (stated !== undefined) return { amount: stated, missing: [] };
+  return { amount: undefined, missing: [NOL_KEYS.businessCapitalLossCarryover] };
+}
+
+/*
  * The carryover rows are optional by design: a taxpayer with no carryover
  * says nothing. Schedule 1 line 8a reads them whether or not Form 172 files.
  */
@@ -78,7 +97,9 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
   const mustFile = mustFileOf(inputs, sources);
   if (mustFile.value !== true) return { ...carryovers, mustFile: { "form-172": mustFile } };
   const { farmLoss, entityKeys } = sources;
-  const ruledOut = farmLoss && nolRuledOut(inputs, sources);
+  const noNol = nolRuledOut(inputs, sources);
+  const ruledOut = farmLoss && noNol;
+  const carried = carryoverBusinessPart(inputs, noNol);
   const waives = getNolCarrybackWaiver(inputs.facts);
   const carryback2023 = getNolCarrybackYear(inputs.facts, 2023);
   const carryback2024 = getNolCarrybackYear(inputs.facts, 2024);
@@ -97,7 +118,7 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
   return {
     ...carryovers,
     mustFile: { "form-172": mustFile },
-    missingInputs: { "form-172": missing },
+    missingInputs: { "form-172": [...missing, ...carried.missing] },
     form172: {
       farmLoss,
       nolRuledOut: ruledOut,
@@ -108,6 +129,7 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
         .farms.map((farm) => farm.key),
       passThroughOnReturn: entityKeys.length > 0,
       businessCapitalNet: num(inputs, BUSINESS_LOSS_LIMIT_KEYS.businessCapitalGain) ?? 0,
+      businessCapitalLossCarryover: carried.amount,
     },
   };
 }

@@ -55,11 +55,14 @@ sentence of each item says "Done", or why the rest waits.
    the form off needs a "below 0" rule in `filesOnlyWithAmountOn` (Pattern
    change, below), and no tax amount changes.
 3. **The carryover on line 2.** Source: "Nonbusiness capital losses before
-   limitation" (the form). Default: the capital loss carryover (Schedule D
-   lines 6 and 14) is a nonbusiness capital loss. The form's arithmetic needs
-   it: line 16 includes it, and without it line 22 would not add back the
-   deduction it made. FTB 3805V reads it the same way. Changes dollars only
-   with a carryover. Done.
+   limitation" (the form) and the regulation: the carryover is business and
+   nonbusiness "in the same proportion" as the net capital loss of the year
+   it came from (`cfr-26-2025::sec::s1.172-3::b`). Default: the capital loss
+   carryover (Schedule D lines 6 and 14) is a nonbusiness capital loss but
+   for its stated business part (`nol.business_capital_loss_carryover`, asked
+   when an NOL is not ruled out), which goes on line 11 (172-F14). FTB 3805V
+   still reads all of it as nonbusiness. Changes dollars only with a
+   business part. Done.
 4. **Lines 2 and 3 from netted Schedule D lines.** A Schedule D line is the
    net of its rows. Default: line 2 adds the lines below 0 and the
    carryovers, line 3 the lines above 0 and line 13. Lines 4 and 5, and so the

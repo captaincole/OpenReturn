@@ -38,6 +38,16 @@ export const NOL_KEYS = {
    * loss carryback, and on a separate return whose carryback year was joint.
    */
   spousesMarriedAllYears: "nol.spouses_married_all_years",
+  /*
+   * The part of the capital loss carryover from 2024 (Schedule D lines 6 and
+   * 14 together) that is a business capital loss, positive; 0 when none is.
+   * "The same proportion of the capital loss carryover from such preceding
+   * taxable year shall be treated as a business capital loss and a
+   * nonbusiness capital loss, respectively" as the net capital loss of that
+   * year (cfr-26-2025::sec::s1.172-3::b). Asked by Form 172 when the return
+   * has a carryover and an NOL is not ruled out.
+   */
+  businessCapitalLossCarryover: "nol.business_capital_loss_carryover",
 } as const;
 
 /* A 2025 farming loss carries back 2 years: 2023, then 2024 (irs-172-inst-2025::sec::when-to-use-an-nol::b01). */

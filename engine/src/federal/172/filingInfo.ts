@@ -24,6 +24,11 @@ export interface Form172Figures {
    * the taxpayer's trades or businesses, the Form 461 answer; 0 when not stated.
    */
   businessCapitalNet: number;
+  /*
+   * The business part of the capital loss carryover (nol.business_capital_loss_carryover);
+   * 0 with no carryover or when the wages rule an NOL out; undefined while it waits.
+   */
+  businessCapitalLossCarryover?: number;
 }
 
 export interface Form172FilingInfo extends BaseFilingInfo {
