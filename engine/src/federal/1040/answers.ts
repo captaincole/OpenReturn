@@ -21,11 +21,13 @@ import {
   RETURN_PREPARER_KEY,
   SPOUSE_KEYS,
   STUDENT_LOAN_KEYS,
+  getForm1098TFactKeys,
   getRefundDepositFacts,
   hasDistributionCode,
   isRetirementDistributionFactKey,
   isW2FactKey,
   type ForeignAddressFactValue,
+  type Form1098TFactValue,
   type OtherNotationFactValue,
   type RetirementDistributionFactValue,
   type ReturnPreparerFactValue,
@@ -40,6 +42,7 @@ import {
   text,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { injuredSpouseFiles } from "../8888/resolveInfo.js";
 import type { Form1040Answers } from "./filingInfo.js";
 
 /* W-2 box 12 code Q: "Nontaxable combat pay" (irs-1040s8-inst-2025::sec::line-18b::b01). */
@@ -65,10 +68,33 @@ function nontaxableCombatPay(inputs: ResolverInputs): number | undefined {
   return entries.length === 0 ? undefined : sum(...entries.map((entry) => entry.amount));
 }
 
-/* Lines 35b–35d hold one account; "If you want ... more than one account", Form 8888 (refundDeposit.ts). */
+/*
+ * Line 16's education credit recapture is asked when a Form 1098-T shows box 4,
+ * "reimbursements or refunds of qualified tuition and related expenses made in
+ * 2025 that relate to payments received that were reported for any prior year"
+ * (irs-1098et-inst-2025::sec::box-4-adjustments-made-for-a-prior-year::b01): "You
+ * may owe this tax if you claimed an education credit in an earlier year, and
+ * either tax-free educational assistance or a refund of qualified expenses was
+ * received in 2025 for the student" (irs-1040-inst-2025::sec::line-16::b01).
+ * Box 6 (a smaller scholarship of an earlier year) can only raise that year's
+ * credit, so it asks nothing here.
+ */
+function priorYearTuitionRefund(inputs: ResolverInputs): boolean {
+  return getForm1098TFactKeys(inputs.facts).some(
+    (key) => sum((inputs.factByKey.get(key) as Form1098TFactValue | undefined)?.box4) > 0,
+  );
+}
+
+/*
+ * Lines 35b–35d hold one account; "If you want ... more than one account", Form
+ * 8888 (refundDeposit.ts). With Form 8379 the refund goes to one account only
+ * (irs-1040-inst-2025::sec::benefits-of-direct-deposit::b03): account 1, the
+ * first the taxpayer stated (8888/QUESTIONS.md).
+ */
 function singleRefundAccount(inputs: ResolverInputs) {
   const accounts = getRefundDepositFacts(inputs.factByKey);
-  return accounts.length === 1 ? accounts[0].value : undefined;
+  if (accounts.length === 1) return accounts[0].value;
+  return accounts.length > 1 && injuredSpouseFiles(inputs) ? accounts[0].value : undefined;
 }
 
 function headerAnswers(inputs: ResolverInputs) {
@@ -160,6 +186,7 @@ export function form1040Answers(inputs: ResolverInputs): Form1040Answers {
     deductionQuestions: deductionQuestions(inputs),
     formerSpouseSsn: text(inputs, keys.formerSpouseSsn),
     educationCreditRecapture: num(inputs, keys.educationCreditRecapture),
+    priorYearTuitionRefund: priorYearTuitionRefund(inputs),
     declineAdditionalChildTaxCredit: boolean(inputs, keys.declineAdditionalChildTaxCredit),
     appliedTo2026EstimatedTax: num(inputs, keys.appliedTo2026EstimatedTax),
     refundAccount: singleRefundAccount(inputs),
@@ -188,6 +215,9 @@ export function askedAnswers(
       ? { [FEDERAL_RETURN_KEYS.combatPayElection]: found.combatPayElection }
       : {}),
     ...Object.fromEntries(found.qcdCodedOwners.map((owner) => [QCD_KEYS[owner], found.qcd[owner]])),
+    ...(found.priorYearTuitionRefund
+      ? { [FEDERAL_RETURN_KEYS.educationCreditRecapture]: found.educationCreditRecapture }
+      : {}),
     ...found.deductionQuestions,
   };
 }

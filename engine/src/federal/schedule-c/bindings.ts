@@ -1,12 +1,13 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
-import type {
-  BusinessExpenses,
-  BusinessFactValue,
-  BusinessVehicle,
-  InventoryMethod,
-  ScopedDepreciation,
+import {
+  isStatutoryEmployeeBusiness,
+  type BusinessExpenses,
+  type BusinessFactValue,
+  type BusinessVehicle,
+  type InventoryMethod,
+  type ScopedDepreciation,
 } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
@@ -43,8 +44,6 @@ import {
 import type { ScheduleC } from "./types.js";
 import { carAndTruckGap, form4562Required } from "./vehicles.js";
 
-const STATUTORY_EMPLOYEE_GAP =
-  "A Form W-2 on the return has box 13 'Statutory employee' checked: its box 1 and the related expenses go on a Schedule C of their own with this box checked (irs-1040sc-inst-2025::sec::line-1::b01), not on Form 1040 line 1a, and the engine does not file that copy yet (QUESTIONS.md, proposal A).";
 const OTHER_INVENTORY_METHOD_GAP =
   "Line 33c 'Other' needs an attached explanation of the method used to value closing inventory; the engine writes no attached statements.";
 const INVENTORY_CHANGE_GAP =
@@ -335,16 +334,13 @@ function filedRequired1099(info: ScheduleCFilingInfo, box: "yes" | "no") {
 /*
  * Line 1's box: "check the box if this income was reported to you on Form W-2
  * and the 'Statutory employee' box on that form was checked" (the form face).
- * A business fact is self-employment income, never a W-2, so its box is
- * unchecked. Statutory-employee income goes on a separate Schedule C
- * (irs-1040sc-inst-2025::sec::line-1::b01: "You cannot combine these amounts
- * on a single Schedule C"), which the engine does not file: a statutory W-2 on
- * the return files Schedule C and makes the box a gap, with or without a
- * business (QUESTIONS.md, "Proposals for a discussion").
+ * A statutory employee's W-2 is a copy of its own, whose line 1 is box 1
+ * (irs-1040sc-inst-2025::sec::line-1::b01; facts/kinds/statutoryEmployee.ts);
+ * every other business's box is unchecked.
  */
 function statutoryEmployeeBox(info: ScheduleCFilingInfo) {
-  if (info.statutoryEmployeeW2) return unsupported(STATUTORY_EMPLOYEE_GAP);
-  return businessOf(info) ? false : undefined;
+  const business = businessOf(info);
+  return business ? isStatutoryEmployeeBusiness(business) : undefined;
 }
 
 /* MANUAL EDIT: Part III, for a business that sells goods; blank for one that sells none (costOfGoodsSold.ts). */

@@ -1,71 +1,19 @@
 /*
- * Line 1h items the engine does not compute yet (irs-1040-inst-2025::sec::line-1h::b01,
- * b02, b03): a corrective distribution with code P or B (correctiveWithoutRule)
- * and elective deferrals over the
- * year's limit (W-2 box 12, DEFERRAL_CODES). The disability pensions are in
- * disabilityPensions.ts; strike benefits have no fact.
+ * Line 1h items the engine does not compute (irs-1040-inst-2025::sec::line-1h::b01,
+ * b02, b03): a corrective distribution with code P or B (correctiveWithoutRule),
+ * and a code 8 corrective distribution next to W-2 deferrals over the limit
+ * (line1hDeferrals). The excess deferrals are in excessDeferrals.ts, the
+ * disability pensions in disabilityPensions.ts; strike benefits have no fact.
  */
 
 import {
-  SPOUSE_KEYS,
-  ageAtYearEnd,
   hasDistributionCode,
   isCorrectiveDistribution,
-  isW2FactKey,
   parseRetirementDistributionFact,
   type RetirementDistributionFactValue,
-  type W2FactValue,
 } from "../../facts/index.js";
-import { sum } from "../../money.js";
-import { factsInCategory, w2Owner, type ResolverInputs } from "../../resolverInputs.js";
-
-const TAX_YEAR = 2025;
-/*
- * Elective deferrals under the one limit: 401(k) D, 403(b) E, SARSEP F,
- * SIMPLE S, and the designated Roth contributions 401(k) AA and 403(b) BB,
- * which "are subject to this limit" (line-1h::b01). Section 457(b) deferrals
- * (G, and Roth EE) have a limit of their own (line-1h::b02) and are left out.
- */
-const DEFERRAL_CODES = ["D", "E", "F", "S", "AA", "BB"];
-const SECTION_403B_CODES = ["E", "BB"];
-
-/*
- * The most a person can defer in 2025 under the most generous rule that could
- * apply (line-1h::b01, b02): $23,500 ($17,600 for SIMPLE plans only), $3,000
- * more under the 403(b) 15-year rule, and the catch-up by age (unknown age: the
- * largest). Only an amount over this is surely an excess.
- */
-function deferralLimit(codes: Set<string>, age: number | undefined): number {
-  const simpleOnly = [...codes].every((code) => code === "S");
-  const has403b = SECTION_403B_CODES.some((code) => codes.has(code));
-  const base = simpleOnly ? 17600 : 23500 + (has403b ? 3000 : 0);
-  const sixtyToSixtyThree = age === undefined || (age >= 60 && age <= 63);
-  const catchUp = sixtyToSixtyThree
-    ? simpleOnly
-      ? 5250
-      : 11250
-    : age >= 50
-      ? simpleOnly
-        ? 3850
-        : 7500
-      : 0;
-  return base + catchUp;
-}
-
-function excessDeferrals(inputs: ResolverInputs, owner: "taxpayer" | "spouse"): boolean {
-  const entries = factsInCategory(inputs, "wages")
-    .filter((row) => isW2FactKey(row.key))
-    .map((row) => row.value as W2FactValue)
-    // An unplaced W-2 on a joint return counts for both: a bound, not a figure.
-    .filter((w2) => (w2Owner(inputs, w2) ?? owner) === owner)
-    .flatMap((w2) => w2.box12 ?? [])
-    .filter((entry) => DEFERRAL_CODES.includes(entry.code.toUpperCase()));
-  if (entries.length === 0) return false;
-  const dob = inputs.factByKey.get(owner === "taxpayer" ? "identity.dob" : SPOUSE_KEYS.dob);
-  const age = ageAtYearEnd(typeof dob === "string" ? dob : undefined, TAX_YEAR);
-  const codes = new Set(entries.map((entry) => entry.code.toUpperCase()));
-  return sum(...entries.map((entry) => entry.amount)) > deferralLimit(codes, age);
-}
+import type { ResolverInputs } from "../../resolverInputs.js";
+import { excessDeferrals } from "./excessDeferrals.js";
 
 /*
  * Code P is taxable in a prior year (an amended return), and code B with 8 is a
@@ -84,8 +32,29 @@ export function line1hGap(inputs: ResolverInputs): string | undefined {
   if (corrective) {
     return "A corrective distribution with code P (taxable in a prior year) or a designated Roth excess (code B) is not modeled for line 1h.";
   }
-  if (excessDeferrals(inputs, "taxpayer") || excessDeferrals(inputs, "spouse")) {
-    return "W-2 box 12 elective deferrals, designated Roth contributions included, are over the 2025 limit; the excess not from Roth contributions belongs on line 1h, which does not figure it yet.";
-  }
   return undefined;
+}
+
+export const DEFERRALS_WITH_CORRECTIVE_GAP =
+  "W-2 box 12 deferrals are over the 2025 limit and a Form 1099-R with code 8 returns a corrective distribution: it may be the same excess, already on line 1h, and the engine cannot tell.";
+
+/*
+ * Line 1h's excess deferrals (excessDeferrals.ts): the amount (undefined when
+ * none), whether it waits, the answers it asks, and a gap when a code 8
+ * corrective distribution may return the same excess (Pub. 525: "If the
+ * distribution was for a 2025 excess deferral, your Form 1099-R should have
+ * code 8 ... Add the excess deferral amount to your wages",
+ * irs-pub-525-2025::sec::elective-deferrals::b11).
+ */
+export function line1hDeferrals(inputs: ResolverInputs, correctiveRows: number) {
+  const step = excessDeferrals(inputs);
+  const wages = step.kind === "amount" && step.amount > 0 ? step.amount : undefined;
+  return {
+    wages,
+    waits: step.kind === "waits",
+    gap: wages !== undefined && correctiveRows > 0 ? DEFERRALS_WITH_CORRECTIVE_GAP : undefined,
+    questions: Object.fromEntries(
+      (step.kind === "waits" ? step.keys : []).map((key) => [key, undefined]),
+    ),
+  };
 }

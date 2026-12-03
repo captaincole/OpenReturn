@@ -43,8 +43,12 @@ export interface Schedule3PartTwoInfo extends BaseFilingInfo {
   schedule3ClaimOfRightGap?: string;
   /* Line 13b waits for the earlier year's tax, as filed or refigured. */
   schedule3ClaimOfRightWaits?: boolean;
-  /* Why line 13d is unsupported: Form 965-A has a 2025 triggering event. */
+  /* Line 13d: the deferred part of a 2025 triggered net 965 tax liability; undefined with none. */
+  schedule3DeferredSection965?: number;
+  /* Why line 13d is unsupported (Form 965-A's Parts I and IV differ). */
   schedule3DeferredSection965Gap?: string;
+  /* Line 13d waits for a triggered liability's answers. */
+  schedule3DeferredSection965Waits?: boolean;
   /* Line 13z, "1062NL": 75% of the section 1062 applicable net tax liability; undefined with none. */
   schedule3FarmlandTaxDeferred?: number;
 }

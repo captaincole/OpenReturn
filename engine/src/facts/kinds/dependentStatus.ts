@@ -219,8 +219,9 @@ function itinAnswer(
 /*
  * What a filer's number is: "ssn"; "itin"; "ask" for a number that starts
  * with 9 with no answer saying which; undefined when the number is missing.
+ * The EIC's Step 1, question 2 reads it too (schedule-eic/credit.ts).
  */
-function filerNumberKind(
+export function filerNumberKind(
   raw: string | undefined,
   itin: boolean | undefined,
 ): "ssn" | "itin" | "ask" | undefined {
