@@ -259,3 +259,56 @@ describe("limits and edges", () => {
     expect(scheduleDGain(24000, undefined)).toBe(24000);
   });
 });
+
+/*
+ * 3805e-F5: line 29e is "It can be established to the satisfaction of the
+ * Franchise Tax Board that tax avoidance was not a principal purpose for
+ * either of the dispositions" (ca-3805e-face-2025::sec::face-part-iii::b01),
+ * with "Franchise Tax Board" for "secretary" (ca-rtc-2025::sec::s17024.5::h-7).
+ * The federal answer is the IRS's; California's is its own. A $100,000 sale
+ * ($40,000 basis, no payments) resold this year for $100,000: without the
+ * California answer the $60,000 of line 37 gain waits; with "no" it is figured.
+ */
+describe("line 29e for California (3805e-F5)", () => {
+  const party = () => ({
+    name: "A",
+    address: "B",
+    identifyingNumber: "C",
+    resoldThisYear: true,
+    secondDisposition: {
+      date: "2025-06-01",
+      amountRealized: 100000,
+      exception: "no_tax_avoidance" as const,
+    },
+  });
+  const withAnswer = (established?: boolean) =>
+    form(
+      sale({
+        relatedParty: party(),
+        ...(established === undefined
+          ? {}
+          : { california: { noTaxAvoidanceEstablished: established } }),
+      }),
+    );
+
+  it("waits for California's answer when the federal box 29e is checked", () => {
+    const run = withAnswer();
+    expect(run.waits?.from).toBe(29);
+    expect(run.partIII?.exception).toBeUndefined();
+    expect(run.partIIILines).toBeUndefined();
+  });
+
+  it("the Franchise Tax Board is satisfied: box 29e, no lines 30 to 37", () => {
+    const run = withAnswer(true);
+    expect(run.waits).toBeUndefined();
+    expect(run.partIII?.exception).toBe("no_tax_avoidance");
+    expect(run.partIIILines).toBeUndefined();
+  });
+
+  it("it is not: lines 30 to 37 accelerate the $60,000 gain", () => {
+    const run = withAnswer(false);
+    expect(run.waits).toBeUndefined();
+    expect(run.partIII?.exception).toBeUndefined();
+    expect(run.partIIILines?.line37).toBe(60000);
+  });
+});
