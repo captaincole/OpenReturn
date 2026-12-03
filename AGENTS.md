@@ -1,6 +1,6 @@
 # Project OpenReturn — Development Guide for Agents
 
-This file is the guide for every coding agent and every person who works in this repository. `CLAUDE.md` holds one line that imports it, because Claude Code reads `CLAUDE.md` and not `AGENTS.md`.
+This file is the guide for every coding agent and every person who works in this repository. The repository has no `CLAUDE.md`.
 
 ## What this is
 
@@ -97,7 +97,7 @@ web/                             # Next.js 16 (App Router) frontend → deployed
 
 (no other top-level infra — auth is a password gate in the web app; see below)
 package.json                     # workspace root: workspaces + thin delegating scripts (dev, dev:all, test, …)
-AGENTS.md                        # this guide; CLAUDE.md is one line that imports it
+AGENTS.md                        # this guide
 .claude/skills/                 # checked-in Claude skills (corpus, e2e, vercel-logs, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario): "must use" for those tasks
 .claude/agents/                 # checked-in Claude Code subagents (form-labeler, line-rule-drafter, line-rule-skeptic) that the form skills start
 .claude/workflows/              # checked-in Claude Code workflows: pr-review and tax-correctness-review (multi-agent PR reviews)
