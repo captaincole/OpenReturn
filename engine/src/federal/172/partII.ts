@@ -69,20 +69,25 @@ const added = (first: number, second: number) => first + second;
 
 /*
  * Line 26 (::line-26-refigured-charitable-contributions::b01): "Refigure your
- * charitable contributions using line 24 as your AGI unless" the year has an
- * amount on line 23 and items figured from AGI (taken as a line 6 adjustment
- * other than 0: QUESTIONS.md). Only cash gifts to 60% limit organizations are
- * refigured here.
+ * charitable contributions using line 24 as your AGI unless, for any preceding
+ * tax year: You entered an amount other than zero on line 23; and You had any
+ * items of income or deductions based on AGI, which are listed in the
+ * instructions for line 6 of Part II" (the year's answer, or a line 6 amount
+ * other than 0). Only cash gifts to 60% limit organizations are refigured
+ * here, also when line 25 is 0 because AGI allowed none; 60% of a line 24
+ * below 0 allows none.
  */
 export function refiguredGifts(year: NolCarrybackYearValue, line24: number): Amount {
   const deducted = whole(year.charitableContributions);
-  if (deducted === 0) return 0;
-  if (year.otherGifts === true) return unsupported(OTHER_GIFTS_GAP);
-  if (whole(year.nolCarrybackDeducted) > 0 && whole(year.agiAdjustment) !== 0) {
-    return unsupported(ALTERNATE_AGI_GAP);
+  const cash = whole(year.cashGiftsTo60PercentOrganizations);
+  if (year.otherGifts === true) {
+    return deducted === 0 && cash === 0 ? 0 : unsupported(OTHER_GIFTS_GAP);
   }
-  const limit = roundDollars(CASH_GIFT_LIMIT_RATE * line24);
-  return Math.min(whole(year.cashGiftsTo60PercentOrganizations), limit);
+  if (deducted === 0 && cash === 0) return 0;
+  const agiItems = year.agiItems === true || whole(year.agiAdjustment) !== 0;
+  if (whole(year.nolCarrybackDeducted) > 0 && agiItems) return unsupported(ALTERNATE_AGI_GAP);
+  const limit = atLeast(0, roundDollars(CASH_GIFT_LIMIT_RATE * line24));
+  return Math.min(cash, limit);
 }
 
 /*

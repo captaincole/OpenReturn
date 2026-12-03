@@ -129,11 +129,23 @@ export interface NolCarrybackYearValue {
   charitableContributions?: number;
   /*
    * Line 26's input: the year's cash gifts to 60% limit organizations before
-   * the AGI limit. Asked when line 25 holds an amount and otherGifts is not true.
+   * the AGI limit. Asked when line 25 holds an amount, or when AGI (line 11)
+   * was 0 or less and so allowed none, and otherGifts is not true.
    */
   cashGiftsTo60PercentOrganizations?: number;
   /* The year had other gifts: noncash, to 30% or 20% limit organizations, or a carryover. */
   otherGifts?: boolean;
+  /*
+   * The year had an item figured from AGI that line 6 lists: the special
+   * allowance for passive losses from rental real estate, taxable social
+   * security benefits, an IRA deduction, excludable savings bond interest,
+   * excluded employer adoption assistance, the student loan interest
+   * deduction or the tuition and fees deduction
+   * (irs-172-inst-2025::sec::line-6-adjustment-to-agi::b01). With an NOL
+   * carryback on line 23 such a year refigures its gifts with another AGI
+   * (::line-26-refigured-charitable-contributions::b01). Asked then.
+   */
+  agiItems?: boolean;
   /* Line 28: the casualty and theft loss deduction from Form 4684. */
   casualtyDeduction?: number;
   /* Line 29: the casualty and theft losses before the AGI limit, from Form 4684. */
@@ -179,6 +191,7 @@ function isCarrybackYear(value: unknown): value is NolCarrybackYearValue {
   if (year.agi !== undefined && !isNumber(year.agi)) return false;
   if (year.otherGifts !== undefined && typeof year.otherGifts !== "boolean") return false;
   if (year.filedJointly !== undefined && typeof year.filedJointly !== "boolean") return false;
+  if (year.agiItems !== undefined && typeof year.agiItems !== "boolean") return false;
   return CARRYBACK_AMOUNTS.every((field) => isOptionalAmount(year[field]));
 }
 

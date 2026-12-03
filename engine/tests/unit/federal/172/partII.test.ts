@@ -112,8 +112,9 @@ describe("line 26, the refigured charitable contributions", () => {
     expect(refiguredGifts(giving({}), 20000)).toBe(9000);
   });
 
-  it("is 0 with no gifts on line 25", () => {
-    expect(refiguredGifts(giving({ charitableContributions: 0 }), 20000)).toBe(0);
+  it("is 0 with no gifts", () => {
+    const none = giving({ charitableContributions: 0, cashGiftsTo60PercentOrganizations: 0 });
+    expect(refiguredGifts(none, 20000)).toBe(0);
   });
 
   it("is a gap with other gifts, or with line 23 and an AGI adjustment", () => {
@@ -124,6 +125,28 @@ describe("line 26, the refigured charitable contributions", () => {
       reason: ALTERNATE_AGI_GAP,
     });
     expect(refiguredGifts(giving({ nolCarrybackDeducted: 500, agiAdjustment: 0 }), 20000)).toBe(9000);
+  });
+
+  /*
+   * 172-F21: "Refigure your charitable contributions using line 24 as your AGI
+   * unless, for any preceding tax year: You entered an amount other than zero
+   * on line 23; and You had any items of income or deductions based on AGI,
+   * which are listed in the instructions for line 6 of Part II"
+   * (irs-172-inst-2025::sec::line-26-refigured-charitable-contributions::b01).
+   */
+  it("is a gap with line 23 and an item based on AGI, even when line 6 is 0", () => {
+    const year = giving({ nolCarrybackDeducted: 500, agiAdjustment: 0, agiItems: true });
+    expect(refiguredGifts(year, 20000)).toMatchObject({ reason: ALTERNATE_AGI_GAP });
+  });
+
+  it("refigures gifts that a year with $0 AGI could not deduct (line 25 is 0)", () => {
+    const year = giving({ charitableContributions: 0, cashGiftsTo60PercentOrganizations: 10000 });
+    expect(refiguredGifts(year, 50000)).toBe(10000);
+  });
+
+  it("is never below 0 when line 24 is", () => {
+    const year = giving({ charitableContributions: 1000, cashGiftsTo60PercentOrganizations: 1000 });
+    expect(refiguredGifts(year, -10000)).toBe(0);
   });
 
   it("line 27 is negative when the higher AGI frees more of the gifts", () => {

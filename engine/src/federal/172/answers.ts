@@ -12,10 +12,22 @@ import { asksMarriedAllYears } from "./marital.js";
 export type CarrybackYears = Array<[string, NolCarrybackYearValue | undefined]>;
 
 /*
+ * Line 26's answers (partII.ts, refiguredGifts): the cash gifts when line 25
+ * holds an amount or AGI allowed none, and, with an NOL carryback on line 23
+ * and no line 6 amount, whether the year had an item figured from AGI.
+ */
+function giftAnswersComplete(year: NolCarrybackYearValue, agi: number): boolean {
+  const gifts = ((year.charitableContributions ?? 0) > 0 || agi <= 0) && year.otherGifts !== true;
+  if (!gifts) return true;
+  if (year.cashGiftsTo60PercentOrganizations === undefined) return false;
+  const carryback = (year.nolCarrybackDeducted ?? 0) > 0 && (year.agiAdjustment ?? 0) === 0;
+  return !carryback || year.agiItems !== undefined;
+}
+
+/*
  * A carryback year holds every amount its lines need: whether it was a joint
  * return, line 6 when line 3 or 4 holds an amount, line 11 when the year
- * itemized and line 3, 4 or 5 does, and line 26's cash gifts when line 25
- * does and no other gifts are stated.
+ * itemized and line 3, 4 or 5 does, and line 26's answers.
  */
 export function carrybackYearComplete(year: NolCarrybackYearValue | undefined): boolean {
   if (year === undefined || year.filedJointly === undefined) return false;
@@ -24,8 +36,7 @@ export function carrybackYearComplete(year: NolCarrybackYearValue | undefined): 
   const adjusts = year.itemized && (refigures || (year.qbiDeduction ?? 0) > 0);
   if (!adjusts) return true;
   if (year.agi === undefined) return false;
-  const gifts = (year.charitableContributions ?? 0) > 0 && year.otherGifts !== true;
-  return !gifts || year.cashGiftsTo60PercentOrganizations !== undefined;
+  return giftAnswersComplete(year, year.agi);
 }
 
 /* Part II's answers: the waiver, then, without it, each carryback year's return amounts until complete. */

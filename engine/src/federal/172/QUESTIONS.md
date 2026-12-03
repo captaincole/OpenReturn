@@ -130,9 +130,11 @@ sentence of each item says "Done", or why the rest waits.
     asking from a line is a change to how forms are evaluated (Pattern
     change, below).
 13. **Line 26, "for any preceding tax year".** Default: the test runs per
-    column, and "had items based on AGI" is read as a line 6 amount other
-    than 0. The other refigure is a gap; so are gifts other than cash to 60%
-    organizations. Changes dollars only in the gap cases. Not now for the
+    column, and "had items based on AGI" is the year's answer (`agiItems`,
+    asked with a line 23 carryback) or a line 6 amount other than 0 (172-F21).
+    Line 26 refigures the cash gifts also when line 25 is 0 because AGI
+    allowed none, and is never below 0. The other refigure is a gap; so are
+    gifts other than cash to 60% organizations. Changes dollars only in the gap cases. Not now for the
     gaps: each needs the carryback year's full Schedule A, which no fact holds.
 14. **Lines 19 to 21.** Mortgage insurance premiums count "for tax years
     before 2022"; the carryback years are 2023 and 2024. Default: blank. No
