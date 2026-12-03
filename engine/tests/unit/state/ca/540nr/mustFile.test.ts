@@ -27,8 +27,7 @@ type Fact = { key: string; category: string; value: unknown };
 const RESIDENCY = "decisions.scope.ca_residency";
 
 function mustFile(facts: Fact[], residency: string | null = "non_resident") {
-  const decisions =
-    residency === null ? [] : [{ decisionKey: RESIDENCY, decision: residency }];
+  const decisions = residency === null ? [] : [{ decisionKey: RESIDENCY, decision: residency }];
   return form540NRMustFile(makeResolverInputs({ facts, decisions })).value;
 }
 
@@ -68,12 +67,12 @@ describe("a nonresident's California information returns", () => {
     expect(mustFile([misc])).toBeUndefined();
   });
   it("a 1099-R with a California state distribution (box 16) is asked", () => {
-    const r: Fact = {
+    const pension: Fact = {
       key: makeRetirementDistributionFactKey("golden-pension", "r1"),
       category: "retirement",
       value: { box1: 9000, box2a: 9000, box15: "CA", box16: 9000 },
     };
-    expect(mustFile([r])).toBeUndefined();
+    expect(mustFile([pension])).toBeUndefined();
   });
   it("a W-2G with California winnings (box 14) is asked", () => {
     const w2g: Fact = {
@@ -89,13 +88,13 @@ describe("a nonresident's California information returns", () => {
       category: "investment_income",
       value: { box1: 300, box15: "CA", box17: 20 },
     };
-    const k: Fact = {
+    const payments: Fact = {
       key: makePaymentTransactionsFactKey("pay-co", "k1"),
       category: "self_employment",
       value: { box1a: 30000, box6: "CA", box8: 400 },
     };
     expect(mustFile([int])).toBeUndefined();
-    expect(mustFile([k])).toBeUndefined();
+    expect(mustFile([payments])).toBeUndefined();
   });
   it("a form with another state, or California with no amount, does not file", () => {
     const nec: Fact = {
