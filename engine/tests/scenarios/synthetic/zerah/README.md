@@ -41,8 +41,8 @@ them. The 1099-INT has no PDF.
 
 The orchard deducts $12,500 of depreciation, and California's depreciation can
 differ (Schedule CA line 6, FTB 3885A). The engine has no input for it, so
-Schedule CA line 6 column B is a gap. Every California line that reads it is a
-gap too: Schedule CA line 10, Form 540 lines 14 to 115 and all of FTB 5805F.
+Schedule CA line 6 column B is a gap. Every California line that reads it is
+blank behind it: Schedule CA line 10, Form 540 lines 14 to 115 and all of FTB 5805F.
 The table below holds the values when California's depreciation is the federal
 amount; the scenario lists those lines as known mismatches until line 6 column
 B has an input.

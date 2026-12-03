@@ -1,26 +1,14 @@
 /*
- * FTB 3461's reads: Part I takes each Schedule CA (540) line as column A
- * minus column B plus column C (the form); Part II sorts the same amounts
- * into business and not business as federal Form 461 does (federal/461/
- * classify.ts). Each read is a number, null for a blank line, undefined while
- * a line or an answer waits, or the reason the engine cannot fill it.
+ * FTB 3461's figures: Part I as amounts (partI.ts reads each line from
+ * Schedule CA (540)), Part II sorted into business and not business as
+ * federal Form 461 does (federal/461/classify.ts), and Part III.
  */
 
-import {
-  line2Source,
-  line3Source,
-  line5Source,
-  line6Source,
-  nonbusinessColumns,
-  type Info as Form461Info,
-} from "../../../federal/461/figures.js";
+import { nonbusinessColumns } from "../../../federal/461/figures.js";
+import type { Form461Figures } from "../../../federal/461/filingInfo.js";
 import { sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { isUnsupportedResult } from "../3801/context.js";
-import { line3Column, line5Column, line6Column } from "../schedule-ca/answerLines.js";
-import { scheduleDCaAdjustment } from "../schedule-ca/capitalGain.js";
-import type { ScheduleCaFilingInfo } from "../schedule-ca/filingInfo.js";
-import type { Form3461Figures, Form3461FilingInfo } from "./filingInfo.js";
 import {
   capitalSplit,
   line17,
@@ -29,91 +17,12 @@ import {
   type CaPartIAmounts,
   type CaPartIIIAmounts,
 } from "./lines.js";
+import { line5Columns, partIReads, type Amount, type Info, type Read } from "./partI.js";
 
-export type Info = Form3461FilingInfo & ScheduleCaFilingInfo & Form461Info;
-export type Read = Record<string, unknown>;
-type Column = number | Unsupported | undefined;
-type Amount = number | null | undefined | Unsupported;
+export { partIReads, type Info, type Read } from "./partI.js";
 
 const LINE_5_SPLIT_GAP =
-  "Schedule CA line 5 has a California adjustment (column B or C) and Schedule E holds amounts not from a trade or business: the instructions do not say which part of the adjustment goes on FTB 3461 line 10 or 11.";
-
-/* Column A less column B plus column C; a gap in any column is the line's gap. */
-function caAmount(columnA: number | null | undefined, columnB: Column, columnC: Column): Amount {
-  if (isUnsupportedResult(columnB)) return columnB;
-  if (isUnsupportedResult(columnC)) return columnC;
-  if (columnA === undefined) return undefined;
-  if (columnA === null && !columnB && !columnC) return null;
-  return sum(columnA ?? 0) - (columnB ?? 0) + (columnC ?? 0);
-}
-
-/* Line 2: Schedule CA line 3; columns B and C are the California employee and FTB 3885A amounts. */
-function line2(form: Read, info: Info): Amount {
-  if (info.businessDepreciationAdjustment?.waits) return undefined;
-  return caAmount(
-    line2Source(form, info),
-    line3Column(info, "subtraction"),
-    line3Column(info, "addition"),
-  );
-}
-
-/*
- * Line 3: Schedule CA line 7a. Columns B and C come from Schedule D (540)
- * when it files. It files only with a California difference the engine
- * knows (state/ca/schedule-d-ca), so without it the columns are 0, as
- * California AGI takes them (QUESTIONS.md item 2).
- */
-function line3(form: Read, info: Info): Amount {
-  const scheduleD = info.mustFile?.["schedule-d-ca"]?.value === true;
-  const column = (line: "12a" | "12b") =>
-    scheduleD ? scheduleDCaAdjustment(form, info, line, "") : 0;
-  return caAmount(line3Source(form, info), column("12a"), column("12b"));
-}
-
-/* Line 5 columns B and C: FTB 3801's or FTB 3885A's adjustment; undefined while one waits. */
-function line5Columns(form: Read, info: Info): [Column, Column] | undefined {
-  if (info.mustFile?.["form-3801"]?.value !== true && info.rentalDepreciationAdjustment?.waits) {
-    return undefined;
-  }
-  return [line5Column(form, info, "subtraction"), line5Column(form, info, "addition")];
-}
-
-/* Line 5: Schedule CA line 5 (Schedule 1 line 5 in column A). */
-function line5(form: Read, info: Info, figures: Form3461Figures): Amount {
-  if (figures.federal.gaps.line5) return unsupported(figures.federal.gaps.line5);
-  const columns = line5Columns(form, info);
-  return columns && caAmount(line5Source(form, info), ...columns);
-}
-
-/* Line 4: Schedule CA line 4 comes from Form 4797, which has no rules here. */
-const gapOrBlank = (gap: string | undefined): Amount => (gap ? unsupported(gap) : null);
-
-/* MANUAL EDIT: line 6, Schedule CA line 6 (Schedule 1 line 6 in column A; columns B and C, line6Column). */
-function line6(form: Read, info: Info, figures: Form3461Figures): Amount {
-  if (figures.federal.gaps.line6) return unsupported(figures.federal.gaps.line6);
-  return caAmount(
-    line6Source(form, info),
-    line6Column(info, "subtraction"),
-    line6Column(info, "addition"),
-  );
-}
-
-/* Part I, line by line, in the form's order. */
-export function partIReads(form: Read, info: Info): Record<keyof CaPartIAmounts, Amount> {
-  const figures = info.form3461;
-  if (figures?.gap) {
-    const gap = unsupported(figures.gap);
-    return { line2: gap, line3: gap, line4: gap, line5: gap, line6: gap, line8: gap };
-  }
-  return {
-    line2: line2(form, info),
-    line3: line3(form, info),
-    line4: gapOrBlank(figures?.federal.gaps.line4),
-    line5: figures ? line5(form, info, figures) : undefined,
-    line6: figures ? line6(form, info, figures) : undefined,
-    line8: figures?.federal.otherBusinessIncome ?? null,
-  };
-}
+  "Schedule CA line 5 has a California adjustment (column B or C) and Schedule E holds a property or K-1 amount not from a trade or business: the engine does not split the adjustment between FTB 3461 line 5's business part and lines 10 and 11.";
 
 /* Part I as amounts; the first gap, or undefined while a line waits. */
 export function partIAmounts(form: Read, info: Info): CaPartIAmounts | Unsupported | undefined {
@@ -140,9 +49,24 @@ function line5Adjusted(form: Read, info: Info): boolean {
 }
 
 /*
+ * Whether Schedule E holds an amount not from a trade or business: a Part I
+ * property that is not a business (even one whose federal amounts are 0, a
+ * rental whose loss Form 8582 holds back all), or a K-1 item.
+ */
+function hasNonbusiness(figures: Form461Figures): boolean {
+  const k1 = figures.k1Nonbusiness;
+  return (
+    (figures.nonbusinessColumns?.length ?? 0) > 0 || (k1 !== undefined && k1.income + k1.losses > 0)
+  );
+}
+
+/*
  * Lines 10 and 11 as positive amounts: line 3's part not from a business
- * (lines.ts, capitalSplit), and the Schedule E columns and K-1 items not from
- * a trade or business, at their federal amounts (federal/461/classify.ts).
+ * (lines.ts, capitalSplit, with California's business capital net), and the
+ * Schedule E columns and K-1 items not from a trade or business, at their
+ * federal amounts (federal/461/classify.ts). Their California amounts are the
+ * federal ones while Schedule CA line 5 has no column B or C amount; with
+ * one, the line is a gap (QUESTIONS.md item 8).
  */
 export function partIIAmounts(
   form: Read,
@@ -150,15 +74,14 @@ export function partIIAmounts(
   partI: CaPartIAmounts,
 ): { line10: number; line11: number } | Unsupported | undefined {
   const figures = info.form3461?.federal;
+  const businessCapital = info.form3461?.businessCapitalGain;
   if (figures === undefined || figures.k1Nonbusiness === undefined) return undefined;
+  if (businessCapital === undefined) return undefined;
   const columns = nonbusinessColumns(form, figures);
   if (columns === undefined) return undefined;
+  if (hasNonbusiness(figures) && line5Adjusted(form, info)) return unsupported(LINE_5_SPLIT_GAP);
   const k1 = figures.k1Nonbusiness;
-  const nonbusiness = [columns.income, columns.losses, k1.income, k1.losses].some(
-    (amount) => amount !== 0,
-  );
-  if (nonbusiness && line5Adjusted(form, info)) return unsupported(LINE_5_SPLIT_GAP);
-  const capital = capitalSplit(partI.line3, figures.businessCapitalGain);
+  const capital = capitalSplit(partI.line3, businessCapital);
   return {
     line10: sum(capital.nonbusinessGain, columns.income, k1.income),
     line11: sum(capital.nonbusinessLoss, columns.losses, k1.losses),

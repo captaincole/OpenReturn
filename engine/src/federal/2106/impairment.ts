@@ -27,6 +27,8 @@ export function impairmentRelatedWorkExpenses(
   if (form2106.form2106TotalsGap && hasImpairmentPart(inputs)) {
     return { impairmentGap: form2106.form2106TotalsGap };
   }
+  const waits = (form2106.missingInputs?.["form-2106"]?.length ?? 0) > 0;
+  if (waits && hasImpairmentPart(inputs)) return {};
   const fromForms = form2106.form2106Totals?.impairment;
   return { impairmentRelatedWorkExpenses: sumOrBlank(stated, fromForms ? fromForms : undefined) };
 }

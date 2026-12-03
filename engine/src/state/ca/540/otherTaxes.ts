@@ -1,5 +1,6 @@
 /* Form 540 other taxes: lines 61 to 64. */
 
+import { valueOrGap } from "../../../defineForm.js";
 import { sumOfSentParts } from "../../../lineAmount.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
@@ -9,6 +10,7 @@ import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import type { Form3805pFilingInfo } from "../3805p/filingInfo.js";
 import { form3805pTax } from "../3805p/taxTotal.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
+import { isGap } from "../schedule-p/gaps.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
 import { installmentInterest, nqdcTax } from "./otherTaxAnswers.js";
@@ -32,7 +34,9 @@ const ADJUSTED_AMT = "schedule-p.3.part3.25_adjusted_amt_col_c";
 export const line61AlternativeMinimumTax: Form540Line<"line.61_alternative_minimum_tax"> = (
   form,
 ) => {
-  const amt = form[ADJUSTED_AMT];
+  // A gap on the schedule is this line's gap, not a blank (law audit schedule-p-F5).
+  const amt = valueOrGap(form, ADJUSTED_AMT);
+  if (isGap(amt)) return amt;
   return typeof amt === "number" && amt > 0 ? amt : undefined;
 };
 

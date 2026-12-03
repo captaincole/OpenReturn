@@ -50,6 +50,13 @@ export interface Form2106VehicleDepreciation {
   standardMileageInFirstYear?: boolean;
   /* Sold or exchanged in 2025: the month, 1–12 (irs-2106-inst-2025::sec::line-34::b01). */
   disposedMonth?: number;
+  /*
+   * 2025 vehicles: the part of the taxpayer's allowed section 179 deduction
+   * given to this vehicle, when a limit cuts the elections of two or more
+   * vehicles (Form 4562 line 12's allocation, irs-4562-inst-2025::sec::line-12::b01).
+   * Asked only then.
+   */
+  section179Allocation?: number;
 }
 
 /* One vehicle column of Part II. */
@@ -71,6 +78,15 @@ export interface Form2106Vehicle {
   ownership: "owned" | "leased" | "employer_provided";
   /* Section B (standard mileage rate) or Section C (actual expenses). */
   method: "standard_mileage" | "actual_expenses";
+  /*
+   * A vehicle placed in service before 2025 on the standard mileage rate. Owned:
+   * the rate was chosen in its first year of business use, and no MACRS
+   * depreciation, section 179 deduction or special allowance was claimed on it
+   * since. Leased: the rate was used for the whole lease
+   * (irs-2106-inst-2025::sec::section-b-standard-mileage-rate::b01;
+   * irs-pub-463-2025::sec::standard-mileage-rate::b02, b03). Asked only then.
+   */
+  standardMileageSinceFirstYear?: boolean;
   /* Line 23: gasoline, oil, repairs, insurance, tires, license plates; not property taxes or loan interest. */
   operatingExpenses?: number;
   /* Line 24a: rental or lease cost. */
@@ -123,6 +139,15 @@ export interface EmployeeBusinessExpensesFactValue {
   hoursOfServiceLimits?: boolean;
   /* Absent: no reimbursement. */
   reimbursements?: Form2106Reimbursements;
+  /*
+   * Form 4562 line 11's income for a 2025 vehicle's section 179 deduction: the
+   * taxable income from the job and every other trade or business the person
+   * (and the spouse, on a joint return) actively conducted, wages included,
+   * before section 179 (irs-2106-inst-2025::sec::line-31::b02;
+   * irs-4562-inst-2025::sec::line-11::b01). Asked only when the return has
+   * another business and no Form 4562 states it; with wages only, the wages.
+   */
+  section179BusinessIncome?: number;
   /* Part II: one entry per vehicle, at most two on one page. */
   vehicles?: Form2106Vehicle[];
   /* Lines 18–21. */
@@ -137,7 +162,11 @@ export interface EmployeeBusinessExpensesFactValue {
   performingArtsEmployersPaid200?: number;
   /* A performing artist: gross income from the performing arts. */
   performingArtsGrossIncome?: number;
-  /* Married filing separately: lived apart from the spouse all of 2025 (line-10::b03). */
+  /*
+   * A married performing artist who does not file jointly: lived apart from the
+   * spouse all of 2025 (line-10::b03). Absent: the return's answer
+   * (filing_status.lived_apart_from_spouse_all_year).
+   */
   livedApartFromSpouseAllYear?: boolean;
 }
 

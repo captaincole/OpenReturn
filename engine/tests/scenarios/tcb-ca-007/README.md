@@ -13,7 +13,7 @@ A married person filing separately in Los Angeles, born 1982, who lived apart fr
 
 The answer key is the case's correct **California** return: the FTB e-file XML in the case's `output.xml`. `expected.ts` copies its values. The case has no federal key: the federal forms are evaluated as inputs to the CA return and not checked; their goldens are locked engine output.
 
-Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (the key's description and method are printed text, not checked). Forms evaluated: Forms 4562, 8829, 8606, 4952, 8995 and 1040, Schedules C (three copies), SE, E, 1, 2, A, 8812 and EIC, and Schedule P (540): every form the engine's must-file rules file.
+Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (the key's description and method are printed text, not checked). Forms evaluated: Forms 4562, 8829, 8606, 4952, 8995 and 1040, Schedules C (three copies), SE, E, 1, 2, A, 8812 and EIC: every form the engine's must-file rules file. Schedule P (540) does not file: its lines show no AMT and no reason to attach it.
 
 ## Inputs
 

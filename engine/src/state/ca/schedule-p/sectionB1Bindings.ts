@@ -7,25 +7,25 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
-import { numberOrBlank } from "../../../money.js";
 import type { Unsupported } from "../../../types.js";
 import type { CreditRow } from "../3804-cr/lines.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import { isGap, lastBalance } from "./gaps.js";
 import { sectionB1Credits, sectionB1Rows, type SectionB1Line } from "./sectionB1.js";
 import type { ScheduleP } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, SchedulePFilingInfo, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
-const isGap = (value: unknown): value is Unsupported =>
-  typeof value === "object" && value !== null && "unsupported" in value;
-
 const column =
   (line: SectionB1Line, pick: (row: CreditRow) => number) =>
   (form: Form, info: SchedulePFilingInfo): number | Unsupported | undefined => {
     const credits = sectionB1Credits((fieldId) => form[fieldId], info);
-    const opening = numberOrBlank(form["2.part3.11_tax_balance_col_c"]);
-    const row = sectionB1Rows(credits, opening)[line];
+    // A gap on line 11 is the gap of each line with a credit (law audit schedule-p-F6).
+    const opening = lastBalance(form, ["2.part3.11_tax_balance_col_c"]);
+    if (isGap(opening) && credits[line] !== null)
+      return isGap(credits[line]) ? credits[line] : opening;
+    const row = sectionB1Rows(credits, isGap(opening) ? undefined : opening)[line];
     if (row === null || row === undefined) return undefined;
     return isGap(row) ? row : pick(row);
   };

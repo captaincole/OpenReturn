@@ -17,6 +17,14 @@
 
 type FactRow = { key: string; value: unknown; category: string };
 
+/*
+ * Never stated: a Form 3115 change holds the lines of its activity's schedule
+ * that receive the adjustment and the lines that add them. "waits": the
+ * change lacks an answer (federal/3115/placement.ts). "gap": Form 3115 does
+ * not file, so the adjustment is not placed (federal/3115/declined.ts).
+ */
+export type MethodChangeHold = { kind: "waits" } | { kind: "gap"; reason: string };
+
 /* A row of Schedule A, line 2, or of the line 26 statement: an amount with its effect on income. */
 export interface AdjustmentComponent {
   description: string;
@@ -43,14 +51,8 @@ export interface OverallMethodChange {
   inventoryOnHand?: number;
   /* Line 2g: other amounts, with the description the line asks for. */
   other?: AdjustmentComponent;
-  /* Line 3: the recurring item exception under section 461(h)(3) is also requested. */
+  /* Line 3: the recurring item exception under section 461(h)(3) is also requested. Line 5 follows from the DCNs (federal/3115/adjustment.ts). */
   recurringItemException: boolean;
-  /*
-   * Line 5 for a proposed hybrid method: an accrual method for purchases and
-   * sales of inventory and the cash method for every other item (DCNs 233
-   * and 259, line-5-2::b01). Not asked for a proposed cash or accrual method.
-   */
-  inventoryAccrualOtherwiseCash?: boolean;
 }
 
 /* Schedule D, Part I: long-term contracts. Each answer that the form asks only after another is absent otherwise. */
@@ -181,11 +183,24 @@ export interface AccountingMethodChangeFactValue {
   requestsConference: boolean;
   /* Lines 19a and 19b: gross receipts of the 1st, 2nd and 3rd (and 4th) tax years before 2025. */
   grossReceipts?: number[];
+  /*
+   * The applicant is a tax shelter (section 448(d)(3)), which may not use the
+   * cash method or a small business exception. Asked only for a change to the
+   * cash or a hybrid method or a small business DCN (federal/3115/smallBusiness.ts).
+   */
+  taxShelter?: boolean;
   /* Lines 20 and 24a, non-automatic changes only. */
   describedAsAutomatic?: boolean;
   userFee?: number;
   /* Line 25: the change is made on a cut-off basis, with no section 481(a) adjustment. */
   cutOffBasis: boolean;
+  /*
+   * Line 25 of a Form 3115 that changes several items, with cutOffBasis false:
+   * at least one item is changed on a cut-off or modified cut-off basis, and
+   * line 26 is the adjustment of the others (line-25::b03: "check both 'Yes'
+   * and 'No'"). Absent: no item is.
+   */
+  someItemsCutOff?: boolean;
   /* Line 26 when the change has no Schedule A: the statement's components (an empty list: $0). */
   adjustmentComponents?: AdjustmentComponent[];
   /* Line 27: the remaining portion of a prior change's adjustment taken in 2025; 0: No. */

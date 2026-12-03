@@ -78,10 +78,17 @@ describe("The header items (irs-7203-inst-2025::sec::item-c::b01 to ::item-e::b0
     expect(pendingInputs(run.result).pendingFacts).toContain(ANSWERS_KEY);
   });
 
-  it("a sale of part of the stock: item C and line 13 need the second form", () => {
-    const run = evaluate({ k1: { sharesAtEnd: 600 } });
-    expect(run.gap("0.header.c_stock_block")).toBe(true);
-    expect(run.gap("0.line.13_other_items_decrease_basis")).toBe(true);
+  it("a sale of part of the stock asks for it, then files a first form for the shares sold", () => {
+    const waiting = evaluate({ k1: { sharesAtEnd: 600 } });
+    expect(pendingInputs(waiting.result).pendingFacts).toContain(HOLDING_KEY);
+    const partialDisposal = { date: "2025-07-24", basisAtStart: 2000, distributions: 0 };
+    const run = evaluate({ k1: { sharesAtEnd: 600 }, holding: { partialDisposal } });
+    expect(run.value("0.header.c_stock_block")).toBe(
+      "400 shares disposed of on 2025-07-24: from the start of the year to that day",
+    );
+    expect(run.value("0.line.1_stock_basis_beginning")).toBe(2000);
+    expect(run.value("0.line.16_loan_balance_beginning_col_d")).toBeUndefined();
+    expect(run.value("1.line.47_total_loss_col_e")).toBeUndefined();
   });
 });
 
