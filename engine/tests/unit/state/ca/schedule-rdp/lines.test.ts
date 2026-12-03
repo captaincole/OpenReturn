@@ -354,3 +354,36 @@ describe("line 6b adds back the exclusions of either return", () => {
     expect(cell(couple(undefined), "6b", "d")).toBeUndefined();
   });
 });
+
+/*
+ * Law audit schedule-rdp-F17: the medals and prize money are nontaxable only
+ * when AGI with them is not more than $1,000,000 ($500,000 separately)
+ * (ftb-pub-737-2025::sec::line-8m::b01; section 74(d)(2)).
+ */
+describe("line 24c tests the couple's AGI against the medals limit", () => {
+  const medalist = (agi: number) =>
+    partner({ "1a": agi - 50000, b8m: 50000, c24c: 50000 }, agi - 50000);
+  it("$700,000 and $450,000 with the prize: $1,150,000 is over $1,000,000, so line 24c is 0", () => {
+    const worksheet = rdpWorksheet(input({ "1a": 700000 }, { partner: medalist(450000) }));
+    expect(cell(worksheet, "c24c", "b")).toBe(50000);
+    expect(cell(worksheet, "c24c", "d")).toBe(0);
+    expect(cell(worksheet, "c27", "d")).toBe(1150000);
+  });
+  it("under the limit, the prize stays nontaxable", () => {
+    const worksheet = rdpWorksheet(input({ "1a": 500000 }, { partner: medalist(450000) }));
+    expect(cell(worksheet, "c24c", "d")).toBe(50000);
+    expect(cell(worksheet, "c27", "d")).toBe(900000);
+  });
+  it("a separate return tests this filing's AGI against $500,000", () => {
+    const separately = {
+      mode: "separate",
+      californiaStatus: "married_filing_separately",
+      partner: undefined,
+    } as const;
+    const over = rdpWorksheet(input({ "1a": 480000, b8m: 50000, c24c: 50000 }, separately));
+    expect(cell(over, "c24c", "d")).toBe(0);
+    expect(cell(over, "c27", "d")).toBe(530000);
+    const under = rdpWorksheet(input({ "1a": 400000, b8m: 50000, c24c: 50000 }, separately));
+    expect(cell(under, "c24c", "d")).toBe(50000);
+  });
+});

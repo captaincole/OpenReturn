@@ -71,13 +71,19 @@ function writeTotals(
   }
 }
 
-/* Column D line by line: A + B + C, with the three lines the engine figures for the couple. */
-function columnD(input: WorksheetInput): Map<string, LineAmount> {
-  const amounts = new Map<string, LineAmount>();
-  const number = (line: string) => {
+/* A column D read by line, the totals included. */
+const numbersOf = (amounts: Map<string, LineAmount>) =>
+  withTotals((line: string) => {
     const value = amounts.get(line);
     return typeof value === "number" ? value : undefined;
-  };
+  });
+
+/*
+ * Column D line by line: A + B + C, with the lines the engine figures for the
+ * couple. `medalsExcluded` false makes line 24c 0 (olympicMedals below).
+ */
+function columnDWith(input: WorksheetInput, medalsExcluded: boolean): Map<string, LineAmount> {
+  const amounts = new Map<string, LineAmount>();
   for (const row of AMOUNT_ROWS) {
     if (figuredOn(input, row)) continue;
     amounts.set(
@@ -89,16 +95,51 @@ function columnD(input: WorksheetInput): Map<string, LineAmount> {
       ),
     );
   }
+  if (!medalsExcluded && amounts.get("c24c") !== undefined) amounts.set("c24c", 0);
   amounts.set("7a", capitalGainOrLoss(input));
   if (input.mode === "joint") {
-    const benefits = socialSecurityLine(input, withTotals(number));
+    const benefits = socialSecurityLine(input, numbersOf(amounts));
     amounts.set("6b", benefits);
     // Line 21 reads line 10, so it follows line 6b; a gap on 6b leaves line 10 unknown.
     const interest = sum(input.ownStudentLoanInterest, input.partner?.studentLoanInterestPaid);
-    const loan = studentLoanLine(input, withTotals(number));
+    const loan = studentLoanLine(input, numbersOf(amounts));
     amounts.set("c21", isUnsupported(benefits) && interest > 0 ? benefits : loan);
   }
   return amounts;
+}
+
+/*
+ * Line 24c, the Olympic and Paralympic medals and prize money: "first figure
+ * your adjusted gross income, including the amount of your medals and prize
+ * money. If your AGI is not more than $1,000,000 ($500,000 if married filing
+ * separately), these amounts are nontaxable"
+ * (ftb-pub-737-2025::sec::line-8m::b01; section 74(d)(2), AGI "determined
+ * without regard to this subsection"). Each single return tested its own AGI
+ * against $1,000,000; the worksheet tests the couple's line 27 without the
+ * exclusion (law audit schedule-rdp-F17).
+ *
+ * DECISION (2026-12-03, by the author, schedule-rdp-7): over the limit, line 24c
+ * column D is 0, though the line has no column C box. Text A: "(column A +
+ * column B) ± column C = column D" (::instructions-for-column-d::b01), and the
+ * form shades column C on line 24c. Text B: line 24c is "the nontaxable amount
+ * of the value of Olympic and Paralympic medals and USOC prize money reported
+ * on line 8m" (::line-24c::b01), and over the limit nothing is nontaxable. The
+ * engine follows Text B: column D goes to Form 540 line 13, and the law's limit
+ * decides it.
+ */
+const MEDALS_AGI_LIMIT = 1_000_000;
+const MEDALS_AGI_LIMIT_SEPARATE = 500_000;
+
+function columnD(input: WorksheetInput): Map<string, LineAmount> {
+  const excluded = columnDWith(input, true);
+  if (sum(numbersOf(excluded)("c24c")) === 0) return excluded;
+  const included = columnDWith(input, false);
+  const limit =
+    input.californiaStatus === "married_filing_separately"
+      ? MEDALS_AGI_LIMIT_SEPARATE
+      : MEDALS_AGI_LIMIT;
+  const agi = numbersOf(included)("c27");
+  return agi !== undefined && agi > limit ? included : excluded;
 }
 
 /*
