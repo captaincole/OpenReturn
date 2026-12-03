@@ -1,12 +1,13 @@
 /*
  * Who Must File's income that no other helper of mustFile.ts counts: Schedule E
- * Part I rents and royalties (Schedule 1 line 5) and the stated Schedule 1 Part I
+ * Part I rents and royalties and Form 4835 farm rentals (Schedule 1 line 5) and the stated Schedule 1 Part I
  * income (lines 1, 2a, 8c, 8g to 8m, 8q, 8r, 8t to 8v and 8z). Each reaches AGI,
  * and MAGI is AGI (irs-8960-inst-2025::sec::line-13-modified-adjusted-gross-income-magi::b01).
  */
 
 import {
   getCanceledDebtFacts,
+  getFarmRentalFacts,
   getForm1099CFacts,
   LAST_PRE_2019_AGREEMENT_DATE,
   OTHER_INCOME_KEYS,
@@ -18,6 +19,7 @@ import {
 } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
 import { num, text, type ResolverInputs } from "../../resolverInputs.js";
+import { farmRentalIncomeUpperBound } from "../4835/upperBound.js";
 import { booleanFact, isPassiveActivity, selfRentalState } from "../rentals/passive.js";
 import { stateRefundLine } from "../schedule-1/stateRefund.js";
 import { netIncomeOrLoss } from "../schedule-e/lines.js";
@@ -43,6 +45,14 @@ function propertyIncomeUpperBound(value: RentalFactValue): number {
 
 export function rentalIncomeUpperBound(inputs: ResolverInputs, joint: boolean): number {
   return sum(...partIProperties(inputs, joint).map(propertyIncomeUpperBound));
+}
+
+/* Schedule E line 40: each Form 4835 on this return; a spouse's farm only on a joint return. */
+export function farmRentalsIncomeUpperBound(inputs: ResolverInputs, joint: boolean): number {
+  const farms = getFarmRentalFacts(inputs.facts).filter(
+    ({ value }) => joint || (value.owner ?? "taxpayer") !== "spouse",
+  );
+  return sum(...farms.map(({ value }) => farmRentalIncomeUpperBound(value)));
 }
 
 /*
