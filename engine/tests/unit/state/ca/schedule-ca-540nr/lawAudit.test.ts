@@ -1,0 +1,90 @@
+/*
+ * Schedule CA (540NR) law audit: Part II lines that the audit found left out
+ * or not asked. The base is the synthetic nonresident malenarin (Form 1040
+ * line 11b $44,244; she states column E of lines 1a, 2b and Section B line 3).
+ */
+
+import { describe, expect, it } from "vitest";
+import {
+  caCaliforniaAmountKey,
+  OTHER_INCOME_KEYS,
+  type W2FactValue,
+} from "../../../../../src/facts/index.js";
+import { malenarin, nr, run, stated, withFacts } from "./helpers.js";
+
+const W2 = malenarin.facts.find((fact) => fact.category === "wages")!;
+const withW2 = (change: Partial<W2FactValue>) =>
+  withFacts(malenarin.facts, [{ ...W2, value: { ...(W2.value as W2FactValue), ...change } }]);
+
+/* Form 2441's answers for $5,000 of W-2 box 10 benefits with no care expenses: all $5,000 taxable. */
+const DEPENDENT_CARE = [
+  stated("dependent_care.benefits_forfeited", 0, "dependents"),
+  stated("dependent_care.benefits_grace_period_carryover", 0, "dependents"),
+  stated("dependent_care.expenses_incurred", 0, "dependents"),
+  stated("dependent_care.plan_exclusion_limit", 5000, "dependents"),
+];
+
+describe("schedule-ca-540nr-F1: Form 1040 lines 1e and 1h reach Part II and are asked", () => {
+  const facts = [...withW2({ box10: 5000 }), ...DEPENDENT_CARE];
+
+  it("$5,000 of taxable dependent care benefits: line 1e, line 1z and line 27 in columns A and D", () => {
+    const { value } = run(facts);
+    expect(value("form-1040.line.1e")).toBe(5000);
+    expect(value(nr("0.line.1e_federal"))).toBe(5000);
+    expect(value(nr("0.line.1z_federal"))).toBe(29000);
+    // Column D line 27 equals Form 1040 line 11b ($44,244 + $5,000).
+    expect(value(nr("3.line.c27_total_ca_law"))).toBe(49244);
+    expect(value("form-1040.line.11b")).toBe(49244);
+  });
+
+  it("column E of line 1e is asked, then taken: $0 stated keeps line 10 column E at $25,600", () => {
+    const asked = run(facts);
+    expect(asked.pending()).toContain(caCaliforniaAmountKey("1e"));
+    expect(asked.gap(nr("0.line.1e_ca_amounts"))).toBe(false);
+    const answered = run([...facts, stated(caCaliforniaAmountKey("1e"), 0)]);
+    expect(answered.value(nr("0.line.1e_ca_amounts"))).toBe(0);
+    expect(answered.value(nr("2.line.b10_ca_amounts"))).toBe(25600);
+    // Line 19a column E figures with the larger total income: 12,000 x 13,550 / 61,244 = 2,655.
+    expect(answered.value(nr("2.line.c19a_ca_amounts"))).toBe(2655);
+    expect(answered.value(nr("3.line.c27_ca_amounts"))).toBe(10895);
+    // Part IV line 3: 10,895 / 49,244 = 0.2212; line 4: 5,706 x 0.2212 = 1,262.
+    expect(answered.value(nr("4.part4.4_california_deductions_prorated"))).toBe(1262);
+  });
+
+  it("an employer HSA contribution on line 1h column C asks column E of line 1h", () => {
+    const { pending, value } = run(withW2({ box12: [{ code: "W", amount: 1500 }] }));
+    expect(value(nr("0.line.1h_additions"))).toBe(1500);
+    expect(pending()).toContain(caCaliforniaAmountKey("1h"));
+  });
+});
+
+describe("schedule-ca-540nr-F2: line 8g (Alaska Permanent Fund dividends)", () => {
+  const facts = [
+    ...malenarin.facts,
+    stated(OTHER_INCOME_KEYS.alaskaPermanentFundDividends, 1500, "other"),
+  ];
+
+  it("column A copies Schedule 1 line 8g, so lines 8a to 8z add to line 9a", () => {
+    const { value } = run(facts);
+    expect(value(nr("1.line.b8g_federal"))).toBe(1500);
+    expect(value(nr("1.line.b8g_total_ca_law"))).toBe(1500);
+  });
+
+  it("column E is asked, and a stated $1,500 reaches line 27 column E", () => {
+    const asked = run(facts);
+    expect(asked.pending()).toContain(caCaliforniaAmountKey("b8g"));
+    const answered = run([...facts, stated(caCaliforniaAmountKey("b8g"), 1500)]);
+    expect(answered.value(nr("1.line.b8g_ca_amounts"))).toBe(1500);
+    expect(answered.value(nr("2.line.b10_ca_amounts"))).toBe(25600 + 1500);
+  });
+});
+
+describe("A statutory employee's W-2 is not line 1a wages", () => {
+  it("column E of line 1a is not asked", () => {
+    const facts = withW2({ box13: { retirementPlan: false, statutoryEmployee: true } }).filter(
+      (fact) => fact.key !== caCaliforniaAmountKey("1a"),
+    );
+    const { pending } = run(facts);
+    expect(pending()).not.toContain(caCaliforniaAmountKey("1a"));
+  });
+});

@@ -1,17 +1,24 @@
 import {
   CA_RESIDENCY_FACT_KEYS,
   caCaliforniaAmountKey,
+  caScheduleCaAdditionKey,
   isDividendFactKey,
   isEmployerPlanDistribution,
   isInterestFactKey,
   isRetirementDistributionFactKey,
+  isStatutoryEmployeeW2,
+  isW2FactKey,
   OTHER_INCOME_KEYS,
   readCaCaliforniaAmounts,
   readCaResidencyFact,
   type CaStatedAmountLine,
   type RetirementDistributionFactValue,
+  type W2FactValue,
 } from "../../../facts/index.js";
+import { resolveRetirementSlots } from "../../../federal/1040/retirementSlots.js";
+import { resolve3903Info } from "../../../federal/3903/resolveInfo.js";
 import { resolve4797Info } from "../../../federal/4797/resolveInfo.js";
+import { resolve8889Info } from "../../../federal/8889/resolveInfo.js";
 import { resolveScheduleCInfo } from "../../../federal/schedule-c/resolveInfo.js";
 import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
 import { resolveScheduleFInfo } from "../../../federal/schedule-f/resolveInfo.js";
@@ -45,6 +52,63 @@ function retirementTaxable(inputs: ResolverInputs, employerPlan: boolean): boole
 }
 
 /*
+ * Line 1a: the W-2 wages. A statutory employee's W-2 box 1 is Schedule C
+ * income, not line 1a wages (facts/kinds/statutoryEmployee.ts), so it asks
+ * line 3 instead.
+ */
+const wagesOnLine1a = (inputs: ResolverInputs) =>
+  factsInCategory(inputs, "wages")
+    .filter((row) => isW2FactKey(row.key))
+    .map((row) => row.value as W2FactValue)
+    .filter((w2) => !isStatutoryEmployeeW2(w2))
+    .some((w2) => (w2.box1 ?? 0) !== 0);
+
+const above0 = (amount: number | undefined) => (amount ?? 0) > 0;
+
+/*
+ * Line 1h: Form 1040 line 1h (disability pay before the minimum retirement
+ * age, corrective distributions, excess deferrals, Form 3903's excess
+ * reimbursement), the employer HSA contribution of column C, or a stated
+ * column C amount (movingExpenses.ts).
+ */
+function otherEarnedIncome(inputs: ResolverInputs): boolean {
+  const { slots } = resolveRetirementSlots(inputs);
+  return (
+    above0(slots.disabilityPensionWages) ||
+    above0(slots.correctiveDistributionWages) ||
+    above0(slots.excessDeferralWages) ||
+    above0(resolve3903Info(inputs).movingReimbursementExcess) ||
+    above0(resolve8889Info(inputs).hsaEmployerContributions) ||
+    above0(num(inputs, caScheduleCaAdditionKey("1h")))
+  );
+}
+
+/* Schedule 1 lines 8g to 8v that one stated amount fills. */
+const STATED_OTHER_INCOME: ReadonlyArray<[CaStatedAmountLine, readonly string[]]> = [
+  ["b8g", [OTHER_INCOME_KEYS.alaskaPermanentFundDividends]],
+  ["b8h", [OTHER_INCOME_KEYS.juryDutyPay]],
+  ["b8i", [OTHER_INCOME_KEYS.prizesAndAwards]],
+  ["b8j", [OTHER_INCOME_KEYS.hobbyIncome]],
+  ["b8k", [OTHER_INCOME_KEYS.stockOptions]],
+  ["b8l", [OTHER_INCOME_KEYS.personalPropertyRental]],
+  ["b8m", [OTHER_INCOME_KEYS.olympicMedalsAndPrizes]],
+  ["b8q", [OTHER_INCOME_KEYS.ableTaxableDistributions]],
+  ["b8r", [OTHER_INCOME_KEYS.scholarshipsNotOnW2]],
+  [
+    "b8t",
+    [OTHER_INCOME_KEYS.nonqualifiedPensionInW2Box1, OTHER_INCOME_KEYS.nonqualifiedPensionNotOnW2],
+  ],
+  ["b8u", [OTHER_INCOME_KEYS.inmateWagesInW2Box1, OTHER_INCOME_KEYS.inmateWagesNotOnW2]],
+  ["b8v", [OTHER_INCOME_KEYS.digitalAssetIncome]],
+];
+
+const statedOtherIncome = (inputs: ResolverInputs): Array<[CaStatedAmountLine, boolean]> =>
+  STATED_OTHER_INCOME.map(([line, keys]) => [
+    line,
+    keys.some((key) => (num(inputs, key) ?? 0) !== 0),
+  ]);
+
+/*
  * The lines whose column E the form asks for: a document or a schedule on the
  * return puts an amount on the line's column A. A line with a column D amount
  * that no entry here names is a gap (columns.ts), never a silent 0. The
@@ -59,7 +123,10 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
     filingStatusOf(inputs) === "married_filing_jointly",
   );
   const asked: Array<[CaStatedAmountLine, boolean]> = [
-    ["1a", sumW2Box(inputs, "box1") !== 0],
+    ["1a", wagesOnLine1a(inputs)],
+    // Line 1e: dependent care benefits in W-2 box 10 (Form 2441 line 26).
+    ["1e", sumW2Box(inputs, "box10") > 0],
+    ["1h", otherEarnedIncome(inputs)],
     [
       "2b",
       sumInvestmentBox(inputs, "box1", isInterestFactKey) +
@@ -79,8 +146,8 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
     ["b4", files(resolve4797Info(inputs), "form-4797")],
     ["b5", files(resolveScheduleEInfo(inputs), "schedule-e")],
     ["b6", files(resolveScheduleFInfo(inputs), "schedule-f")],
-    // Section B line 8i: a stated prize or award (Schedule 1 line 8i).
-    ["b8i", (num(inputs, OTHER_INCOME_KEYS.prizesAndAwards) ?? 0) !== 0],
+    // Section B lines 8g to 8v: a stated amount on the Schedule 1 line.
+    ...statedOtherIncome(inputs),
     // Section C line 18: a 1099-INT box 2 penalty, charged while a resident or not.
     ["c18", !nonresident && sumInvestmentBox(inputs, "box2", isInterestFactKey) > 0],
   ];
