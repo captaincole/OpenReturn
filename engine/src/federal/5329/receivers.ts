@@ -1,9 +1,11 @@
 /*
- * The prior-year excess that this year's room absorbs, for the deduction
- * lines that take it: the IRA Deduction Worksheet line 11 (Schedule 1 line
- * 20) and Form 8889 line 13. Each reads the first Form 5329, the taxpayer's:
- * both lines are the taxpayer's (Schedule 1 line 20 is a gap on a joint
- * return; Part VII is figured for the taxpayer's Form 8889 only).
+ * The prior-year excess that this year's room absorbs, for the IRA Deduction
+ * Worksheet line 11 (Schedule 1 line 20). It reads the first Form 5329: on a
+ * return that is not joint that is the taxpayer's. On a joint return it is the
+ * spouse's when only the spouse files one; Schedule 1 line 20 is then a gap
+ * (the joint worksheet is not modeled), which is the right outcome for the
+ * spouse's amount. Form 8889 line 13 reads each spouse's own Part VII
+ * (8889/priorExcess.ts).
  */
 
 import { atLeast, numberOrBlank, sum } from "../../money.js";
@@ -35,13 +37,4 @@ export const iraAbsorbedPriorExcess = (form: ReturnFields): number =>
       "form-5329.0.line.11_traditional_ira_distributions_in_income",
       "form-5329.0.line.12_traditional_ira_prior_excess_distributions",
     ],
-  );
-
-/* "Also include on your 2025 Form 8889, line 13, the smaller of: Form 5329, line 43; or The excess, if any, of Form 5329, line 42, over Form 5329, line 44" (::line-43::b01). */
-export const hsaAbsorbedPriorExcess = (form: ReturnFields): number =>
-  absorbed(
-    form,
-    "form-5329.1.line.42_hsa_prior_excess_contributions",
-    "form-5329.1.line.43_hsa_contributions_under_maximum",
-    ["form-5329.1.line.44_hsa_distributions"],
   );

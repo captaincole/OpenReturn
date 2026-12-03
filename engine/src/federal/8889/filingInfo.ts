@@ -7,7 +7,7 @@ export interface HsaHolder {
   owner: HsaOwner;
   /** Line 1. */
   coverageType?: HsaCoverageType;
-  /** Line 3: months as an eligible individual on the 1st. */
+  /** Line 3: months with HDHP coverage on the 1st (eligibleMonthsOf takes Medicare and dependency out). */
   coverageMonths?: number;
   /** Line 3: of those, the family months, when the coverage changed (absent: all of line 1's type). */
   familyCoverageMonths?: number;
@@ -15,10 +15,22 @@ export interface HsaHolder {
   eligibleOnDecember1?: boolean;
   /** Line 3: the coverage on December 1, asked when the coverage changed and line 1 is family. */
   decemberCoverageType?: HsaCoverageType;
+  /** Line 3: of the coverage months, those enrolled in Medicare (asked at 65 or older). */
+  medicareMonths?: number;
+  /** Line 3: someone can claim the person as a dependent (the Form 1040 line 12a answers). */
+  claimableAsDependent?: boolean;
   /** Line 2: contributions made outside payroll. */
   ownContributions?: number;
   /** Line 9: W-2 box 12 code W of the person's W-2s, cents kept. */
   employerContributions?: number;
+  /** Line 9, the Employer Contribution Worksheet line 2: 2024 contributions in that code W. */
+  employerPriorYear?: number;
+  /** Line 9, worksheet line 4: 2025 contributions the employer made in 2026. */
+  employerNextYear?: number;
+  /** Excess employer contributions: W-2 box 1 already holds them (else they are other income). */
+  excessEmployerInWages?: boolean;
+  /** Form 1099-SA box 2 of the person's HSAs (earnings on excess contributions), cents kept. */
+  excessEarnings?: number;
   /** Line 9: why it cannot be figured (a W-2 on a joint return that names neither spouse). */
   employerGap?: string;
   /** Line 10. */

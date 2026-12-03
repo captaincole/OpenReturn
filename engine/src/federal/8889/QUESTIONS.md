@@ -11,10 +11,10 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ### 1. Line 3: the coverage on December 1
 
 - Source: "You are treated as having the same HDHP coverage for the entire year as you had on the first day of the last month" (`::line-3::b01`, rule 2); line 1: "check the box for the plan that was in effect for a longer period ... If, on the first day of the last month ... you had family coverage, check the 'family' box" (`::line-1::b01`).
-- Doubt: no separate answer gives the December 1 coverage.
-- Default: under the last-month rule, the December coverage is the line 1 coverage. A person self-only on December 1 after a longer family period would get the family amount.
-- Changes dollars: yes, in that rare case (line 3).
-- Now? Not now: a new answer for one rare case; the line 1 answer covers the common one.
+- Doubt: no separate answer gave the December 1 coverage.
+- Default: with a change of coverage (`hsa.family_coverage_months`) and line 1 family, the December 1 coverage is asked (`hsa.december_coverage_type`); line 1 self-only means self-only on December 1. Line 3 is the greater of the worksheet and the December amount (rule 4).
+- Changes dollars: yes (line 3).
+- Now? Done (law audit 8889-F2 and F3). The change itself is an optional answer: Cade records it when the taxpayer says the coverage changed, so a person with one kind of coverage all year gets no question.
 
 ### 2. Line 6: the steps when family coverage is not every month
 
@@ -86,6 +86,14 @@ Each item is a place where the form and its instructions do not settle a rule. T
 - Default: with fewer than 12 months the answer is asked and line 3 waits for it; with 12 months the person was eligible on December 1. After a change of coverage with line 1 family, the December 1 coverage is asked too (`hsa.december_coverage_type`).
 - Changes dollars: yes (line 3, line 13).
 - Now? Done (law audit 8889-F2, decision 8889-2): the answer means "eligible on December 1 and uses the rule". tcb-us-006 and tcb-ca-009 state "no", which their keys' line 3 shows.
+
+### 11. Line 3: Medicare and other health coverage
+
+- Source: "You cannot deduct any contributions for any month in which you were enrolled in Medicare" (`::figuring-your-hsa-deduction::b01`); "have no other health coverage except certain disregarded coverage" (`::who-must-file::b02`).
+- Doubt: the instructions say "enrolled in Medicare", the statute "entitled to benefits" (`usc-26-2025::sec::s223::b-7`). Other coverage (a general-purpose health FSA, a spouse's plan that is not an HDHP) has no answer of its own.
+- Default: a person 65 or older at the end of 2025 is asked how many of the coverage months were Medicare months (`hsa.medicare_months`, the instructions' word); eligible months are the coverage months less those, and a Medicare month means not eligible on December 1. Other coverage is inside `hsa.coverage_months`, whose definition is months with an HDHP and no other coverage; asking it of everyone would add a question to every HSA return.
+- Changes dollars: yes (line 3), for a person under 65 on Medicare (disability) or with other coverage the coverage months count.
+- Now? Done for Medicare at 65 (law audit 8889-F4); other coverage stays in the coverage months.
 
 ## Pattern change
 

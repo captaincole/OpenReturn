@@ -5,7 +5,7 @@
  */
 
 import type { HsaCoverageType } from "../../facts/index.js";
-import { atLeast, roundDollars } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 
 export interface HsaLimits {
   selfOnly: number;
@@ -196,6 +196,36 @@ export function lastMonthRuleExcess(
     failure.familyMonths * (limits.family * failure.familyShare + additional);
   return atLeast(0, failure.contributed - total / MONTHS);
 }
+
+/*
+ * Line 9, the Employer Contribution Worksheet
+ * (::employer-contribution-worksheet::b01): "1. Enter the employer
+ * contributions reported on your 2025 Form W-2, box 12, code W", "2. Enter
+ * employer contributions made in 2025 for tax year 2024", "3. Subtract line 2
+ * from line 1", "4. Enter employer contributions made in 2026 for tax year
+ * 2025", "5. ... Add lines 3 and 4". Blank with neither code W nor line 4.
+ */
+export function employerWorksheet(
+  codeW: number | undefined,
+  priorYear: number | undefined,
+  nextYear: number | undefined,
+): number | undefined {
+  if (codeW === undefined && nextYear === undefined) return undefined;
+  const line3 = atLeast(0, sum(codeW, priorYear === undefined ? undefined : -priorYear));
+  return roundDollars(sum(line3, nextYear));
+}
+
+/*
+ * "Excess employer contributions are the excess, if any, of your employer's
+ * contributions over your limitation on line 8. If you made a qualified HSA
+ * funding distribution (line 10) ... reduce your limitation (line 8) by that
+ * distribution" (::excess-employer-contributions::b01).
+ */
+export const excessEmployerContributions = (
+  line8: number,
+  line9: number,
+  line10: number | undefined,
+): number => atLeast(0, line9 - atLeast(0, line8 - (line10 ?? 0)));
 
 /* Line 21: 10% of line 20; blank when line 20 is 0. */
 export function line21Tax(line20: number): number | undefined {

@@ -132,6 +132,7 @@ describe("Form 5329 Parts III–IX on a return", () => {
       line2: field("form-8889", "0.line.2_hsa_contributions"),
       line8: field("form-8889", "0.line.8_add_lines_6_and_7"),
       line9: field("form-8889", "0.line.9_employer_contributions") ?? 0,
+      line10: field("form-8889", "0.line.10_qualified_hsa_funding_distributions") ?? 0,
       line12: field("form-8889", "0.line.12_subtract_line11_from_line8"),
       line16: field("form-8889", "0.line.16_taxable_hsa_distributions"),
     });

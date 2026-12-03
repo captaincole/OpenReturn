@@ -10,7 +10,8 @@
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
-import { numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
+import { employerExcessInFederalIncome } from "../../../federal/8889/otherIncome.js";
+import { atLeast, numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
 import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
@@ -33,10 +34,14 @@ const EMPLOYER_HSA_TYPE = "Employer HSA contribution";
  * California does not conform to HSAs: "Enter the amount of any employer HSA
  * contribution from federal Form W-2 ... box 12, code W on line 1h, column C"
  * (ca-540-sched-ca-inst-2025::sec::h-other-earned-income::b02). Rounded; blank with none.
+ * Less the excess employer contributions that federal income already holds
+ * (W-2 box 1 or Schedule 1 line 8z, 8889/otherIncome.ts): column A has them.
  */
 function employerHsa(info: ScheduleCaFilingInfo): number | undefined {
   const amount = info.hsaEmployerContributions;
-  return amount === undefined || amount <= 0 ? undefined : roundDollars(amount);
+  if (amount === undefined || amount <= 0) return undefined;
+  const notFederal = atLeast(0, roundDollars(amount) - employerExcessInFederalIncome(info));
+  return notFederal > 0 ? notFederal : undefined;
 }
 
 /* Line 26 column C: "Add line 11 through line 23 and line 25" (line-11-through-line-25::b08). */
