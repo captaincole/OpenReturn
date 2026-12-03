@@ -29,6 +29,7 @@ import {
   section1231ByActivity,
   type LinkedExchange,
 } from "./activities.js";
+import { atRiskGap, isLossRow, passiveActivityGap } from "./activityLimits.js";
 import { casualtyFeeds, withCasualtyGap } from "./casualty.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
 import {
@@ -85,22 +86,40 @@ function section1231K1s(inputs: ResolverInputs, joint: boolean) {
   });
 }
 
-/* A Part I or Part II row with a loss. */
-const isLossRow = (each: PlacedProperty) => each.part !== "part_iii" && each.row.gainOrLoss < 0;
-
 const LINE_7_GAIN_GAP =
   "A passive rental's loss on line 2 goes on Form 4797 only as Form 8582 allows it (passiveLimit.ts), and with less of it allowed line 7 can be a gain, which goes to Schedule D line 11 (irs-4797-inst-2025::sec::line-7::b01). Schedule D, the line 8 answer and the Unrecaptured Section 1250 Gain Worksheet read Form 4797's lines before Form 8582 allocates the loss, so lines 7 to 18b are a gap.";
 
-const PASSIVE_BUSINESS_GAP =
-  "A Schedule C business the owner did not materially participate in sold property at a loss while Form 8582 files: its loss goes through Form 8582 first (irs-4797-inst-2025::sec::passive-loss-limitations::b01), and the engine does not put a passive business on Form 8582 (8582/QUESTIONS.md, Proposal C).";
-
-/* The rentals on the return that are, or may be, passive activities (Form 8582 Parts IV and V). */
-function passiveRentalKeys(inputs: ResolverInputs, joint: boolean): Set<string> {
+/*
+ * The rentals on the return that are, or may be, passive activities (Form 8582
+ * Parts IV and V); `certain` keeps only the ones that are.
+ */
+function passiveRentalKeys(inputs: ResolverInputs, joint: boolean, certain = false): Set<string> {
   const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));
+  const passive = (value: Parameters<typeof isPassiveActivity>[0]) => {
+    const answer = isPassiveActivity(value, professional);
+    return certain ? answer === true : answer !== false;
+  };
   return new Set(
     rentalsOnReturn(inputs.facts, joint)
-      .properties.filter((each) => isPassiveActivity(each.value, professional) !== false)
+      .properties.filter((each) => passive(each.value))
       .map((each) => each.key),
+  );
+}
+
+/* Why a loss row's activity limit cannot be figured: the at-risk rules, then the passive rules (activityLimits.ts). */
+function activityLimitGap(
+  inputs: ResolverInputs,
+  joint: boolean,
+  placed: PlacedProperty[],
+  activities: Array<string | undefined>,
+): string | undefined {
+  if (!placed.some(isLossRow)) return undefined;
+  return (
+    atRiskGap(inputs, joint, placed, activities) ??
+    passiveActivityGap(inputs, joint, placed, activities, {
+      passive: passiveRentalKeys(inputs, joint, true),
+      form8582Files: resolve8582Info(inputs).mustFile?.["form-8582"]?.value === true,
+    })
   );
 }
 
@@ -110,7 +129,8 @@ function passiveRentalKeys(inputs: ResolverInputs, joint: boolean): Set<string> 
  * use Form 8582 ... to see how much loss is allowed before entering it on Form 4797"
  * (irs-4797-inst-2025::sec::passive-loss-limitations::b01). A passive rental's
  * loss takes Form 8582's allowed loss at evaluation (passiveLimit.ts). A loss
- * whose activity is not answered waits; a passive business's loss is a gap.
+ * whose activity is not answered waits; a passive business's loss is a gap
+ * (activityLimitGap, before this).
  *
  * The limit can only shrink a loss. With each passive loss at 0, line 7 still
  * zero or a loss means line 7 stays a loss whatever Form 8582 allows: Schedule D
@@ -126,15 +146,7 @@ function passiveLimitOf(
 ): { limit?: PassiveLimit; gap?: string } {
   if (!placed.some(isLossRow)) return {};
   if (resolve8582Info(inputs).mustFile?.["form-8582"]?.value !== true) return {};
-  const passiveBusinesses = new Set(
-    businessesOnReturn(inputs.facts, joint)
-      .businesses.filter((each) => each.value.materiallyParticipated === false)
-      .map((each) => each.key),
-  );
   const losing = (index: number) => isLossRow(placed[index]);
-  if (activities.some((each, index) => losing(index) && passiveBusinesses.has(each ?? ""))) {
-    return { gap: PASSIVE_BUSINESS_GAP };
-  }
   const rentals = passiveRentalKeys(inputs, joint);
   const limited = activities.map((each, index) =>
     losing(index) && each !== undefined && rentals.has(each) ? each : undefined,
@@ -481,6 +493,7 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
     summaryGap(inputs, joint, receipt.gap) ??
     installment.gap ??
     casualty.gap ??
+    activityLimitGap(inputs, joint, placed, activities) ??
     passive.gap ??
     qofSection1231GapOf(inputs);
   // A Form 6252 sale that waits is asked on Form 6252; line 8 is asked only for its own wait.
