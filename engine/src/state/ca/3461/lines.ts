@@ -54,24 +54,42 @@ export interface CaCapitalSplit {
 
 /*
  * Line 3 split into a business part and the rest.
- * - A loss: "If the loss from your trade or business is less than ($3,000),
- *   enter the difference between ($3,000) and your trade or business loss. Do
- *   not enter any loss amount on this line ... if the loss from your trade or
- *   business is equal to or greater than ($3,000)" (::line-11::b01). Read for
- *   any loss on line 3, limited or not: the business part has the sign of
- *   line 3 and is never larger than it.
- * - A gain (or 0): line 10 takes the "income or gain ... not from a trade or
- *   business" and line 11 the losses (::line-10::b01, ::line-11::b01). The
+ * - A loss with a business capital loss: "If the loss from your trade or
+ *   business is less than ($3,000), enter the difference between ($3,000) and
+ *   your trade or business loss. Do not enter any loss amount on this line ...
+ *   if the loss from your trade or business is equal to or greater than
+ *   ($3,000)" (::line-11::b01). Read for any loss on line 3, limited or not:
+ *   the business part is never a larger loss than line 3.
+ * - Every other case: line 10 takes the "income or gain ... not from a trade
+ *   or business" and line 11 the losses (::line-10::b01, ::line-11::b01). The
  *   business part is the whole business net, gain or loss. Federal Form 461
  *   caps a business gain at capital gain net income
  *   (irs-461-inst-2025::sec::line-3::b01), a CARES Act rule; "California does
  *   not conform to those amendments"
- *   (ca-3461-inst-2025::sec::excess-business-loss-limitation::b01).
- * businessNet is the stated net gain or loss from business capital assets.
+ *   (ca-3461-inst-2025::sec::excess-business-loss-limitation::b01;
+ *   ca-rtc-2025::sec::s17560.5::c). So a business gain inside a line 3 loss
+ *   stays business, and line 11 takes the nonbusiness loss that line 3 holds:
+ *   line 3 less the gain.
+ *
+ * DECISION (2026-12-02, by the author, 3461-1): a business capital gain when
+ * line 3 is a loss.
+ * - The note's first bullet read word for word: with no trade or business
+ *   loss, "enter the difference between ($3,000) and your trade or business
+ *   loss", so $3,000 on line 11 (::line-11::b01).
+ * - Line 11: "the combined amount of losses or deductions you reported on
+ *   line 1 through line 8 that is not from a trade or business" (::line-11::b01),
+ *   with section 461(l)(3)(A)(ii) counting the business gain as business gross
+ *   income and no CARES Act cap (ca-rtc-2025::sec::s17560.5::c).
+ * The engine follows the second: the bullets speak of a business loss only. A
+ * $5,000 business gain and a $10,000 investment loss (line 3 -$3,000) put
+ * $8,000 on line 11, not $3,000: the excess business loss is $5,000 lower.
+ *
+ * businessNet is the net gain or loss from business capital assets.
  */
 export function capitalSplit(line3: number | undefined, businessNet: number): CaCapitalSplit {
   if (line3 === undefined) return { nonbusinessGain: 0, nonbusinessLoss: 0 };
-  const businessPart = line3 < 0 ? Math.max(line3, Math.min(0, businessNet)) : businessNet;
+  const limitedBusinessLoss = line3 < 0 && businessNet < 0;
+  const businessPart = limitedBusinessLoss ? Math.max(line3, businessNet) : businessNet;
   const rest = line3 - businessPart;
   return { nonbusinessGain: atLeast(0, rest), nonbusinessLoss: atLeast(0, 0 - rest) };
 }
