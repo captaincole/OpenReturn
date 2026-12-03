@@ -4,10 +4,12 @@
  */
 
 import { numberOrBlank } from "../../money.js";
-import { farmingLossOf } from "./farming.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { carrybackYearComplete } from "./answers.js";
+import { farmingLossOf } from "./farming.js";
 import type { Form172Figures } from "./filingInfo.js";
 import { isGap, nolAmount, partI, type PartIInputs, type PartILines } from "./lines.js";
+import { carrybackYearGap } from "./marital.js";
 import { carrybackColumns, type CarrybackColumns } from "./partII.js";
 import {
   capitalInputs,
@@ -17,8 +19,6 @@ import {
   type Info,
   type Read,
 } from "./reads.js";
-import { carrybackYearComplete } from "./answers.js";
-import { carrybackYearGap } from "./marital.js";
 
 export const FARMING_LOSS_GAP =
   "A farming loss is the NOL figured with only the income and deductions of farming businesses (irs-172-inst-2025::sec::when-to-use-an-nol::b02); with a Schedule K-1 or a Form 4797 on the return the engine cannot tell their farming items apart.";
@@ -112,7 +112,8 @@ function columnsOf(
   const complete = (year: typeof figures.carryback2023) =>
     carrybackYearComplete(year) ? year : undefined;
   const gapOf = (year: typeof figures.carryback2023) => {
-    const reason = year && carrybackYearGap(info.filingStatus, info.nolSpousesMarriedAllYears, year);
+    const reason =
+      year && carrybackYearGap(info.filingStatus, info.nolSpousesMarriedAllYears, year);
     return reason ? unsupported(reason) : undefined;
   };
   const year2023 = complete(figures.carryback2023);

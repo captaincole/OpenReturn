@@ -121,10 +121,14 @@ describe("line 26, the refigured charitable contributions", () => {
     expect(refiguredGifts(giving({ otherGifts: true }), 20000)).toMatchObject({
       reason: OTHER_GIFTS_GAP,
     });
-    expect(refiguredGifts(giving({ nolCarrybackDeducted: 500, agiAdjustment: 200 }), 20000)).toMatchObject({
+    expect(
+      refiguredGifts(giving({ nolCarrybackDeducted: 500, agiAdjustment: 200 }), 20000),
+    ).toMatchObject({
       reason: ALTERNATE_AGI_GAP,
     });
-    expect(refiguredGifts(giving({ nolCarrybackDeducted: 500, agiAdjustment: 0 }), 20000)).toBe(9000);
+    expect(refiguredGifts(giving({ nolCarrybackDeducted: 500, agiAdjustment: 0 }), 20000)).toBe(
+      9000,
+    );
   });
 
   /*

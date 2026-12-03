@@ -167,7 +167,20 @@ sentence of each item says "Done", or why the rest waits.
     `tests/unit/state/ca/schedule-ca/line8a.test.ts`). Schedule CA (540NR)
     has no rules yet, so its line 8a waits with the rest of that form.
 
-18. **The fiscal-year and foreign-address spaces.** Source: "If you are a
+18. **The charitable carryover after a carryback (172-F34).** Source: "For
+    NOL carryover purposes, you must reduce any charitable contributions
+    carryover to the extent that the NOL carryover on line 10 is increased by
+    any adjustment to charitable contributions"
+    (`line-26-refigured-charitable-contributions::b01`; section 170(d)(1)(B)).
+    When line 27 is below 0, the carryback year's charitable carryover, and
+    so the stated `charitable.carryover` that Schedule A line 13 takes, is
+    too large. The engine does not reduce it: the reduction depends on line
+    10, line 10 on line 1, and line 1 on the 2025 Schedule A, so Schedule A
+    line 13 cannot read it in one pass. Changes dollars on such a return.
+    Needs a person: ask for the reduced carryover, or evaluate the return a
+    second time (Pattern change, below).
+
+19. **The fiscal-year and foreign-address spaces.** Source: "If you are a
     fiscal year filer ... enter the beginning and ending months of your
     fiscal year", and "If you have a foreign address ... also complete the
     spaces below that line" (`specific-instructions::b01`). Default: blank by
@@ -226,7 +239,7 @@ there is no NOL (doubts 2 and 10). Line 24 is blank in both.
 | Fields | Confidence |
 | --- | --- |
 | Header (name, SSN, address, phone, calendar year) | stated rule |
-| Header fiscal year and foreign address (5) | stated rule (blank by rule, doubt 18) |
+| Header fiscal year and foreign address (5) | stated rule (blank by rule, doubt 19) |
 | When Part II is asked (the wages bound) | own reading of a stated rule (doubt 12) |
 | Part I lines 1, 4, 5, 8–10, 13–15, 18–24 | published example with numbers (Pub. 536 (2022)) |
 | Part I lines 2, 3, 6, 7, 11, 12 (the sorting) | own reading of the named lists; gaps where unnamed |

@@ -9,7 +9,11 @@
 import { describe, expect, it } from "vitest";
 import { makeFarmFactKey, NOL_KEYS, type FarmFactValue } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
-import { AGI_ITEMS_GAP, line8a, type Info } from "../../../../src/federal/schedule-1/nolDeduction.js";
+import {
+  AGI_ITEMS_GAP,
+  line8a,
+  type Info,
+} from "../../../../src/federal/schedule-1/nolDeduction.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { farm } from "../../../scenarios/synthetic/galina/facts.js";
 import { wrenScenario as wren } from "../../../scenarios/synthetic/wren/index.js";
@@ -24,7 +28,11 @@ const row = (category: string, key: string, value: unknown): TaxFactRow => ({
 
 describe("a gap on a line the limit adds", () => {
   /* A $90,000 farm loss the engine cannot figure (no material participation), and a $50,000 loss from 2021. */
-  const passiveFarm: FarmFactValue = { ...farm, materiallyParticipated: false, productSales: 50000 };
+  const passiveFarm: FarmFactValue = {
+    ...farm,
+    materiallyParticipated: false,
+    productSales: 50000,
+  };
   const facts = [
     ...wren.facts,
     row("self_employment", makeFarmFactKey("dryland"), passiveFarm),

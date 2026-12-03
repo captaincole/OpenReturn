@@ -125,8 +125,10 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
       waivesFarmingCarryback: waives,
       carryback2023,
       carryback2024,
-      farmKeys: farmsOnReturn(inputs.facts, filingStatusOf(inputs) === "married_filing_jointly")
-        .farms.map((farm) => farm.key),
+      farmKeys: farmsOnReturn(
+        inputs.facts,
+        filingStatusOf(inputs) === "married_filing_jointly",
+      ).farms.map((farm) => farm.key),
       passThroughOnReturn: entityKeys.length > 0,
       businessCapitalNet: num(inputs, BUSINESS_LOSS_LIMIT_KEYS.businessCapitalGain) ?? 0,
       businessCapitalLossCarryover: carried.amount,
