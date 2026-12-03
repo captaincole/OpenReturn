@@ -14,6 +14,7 @@ import {
   makeAdoptionChildFactKey,
   makeRetirementDistributionFactKey,
   makeSocialSecurityFactKey,
+  PUERTO_RICO_RESIDENCE_KEY,
   type RetirementDistributionFactValue,
   type SelfEmployedHealthPlanFactValue,
 } from "../../../../src/facts/index.js";
@@ -184,6 +185,28 @@ describe("8815-F5: excluded employer adoption benefits on line 9", () => {
 
   it("waits with Form 8839 Part III while the employer-program answer is missing", () => {
     const run = evaluate([...base.facts, child, carryforward]);
+    expect(run.value("form-8815", LINE_9)).toBeUndefined();
+  });
+});
+
+describe("8815-F6: income from Puerto Rico excluded by a bona fide resident", () => {
+  const residence = (excludedIncome: number | undefined) =>
+    factRow("foreign", PUERTO_RICO_RESIDENCE_KEY, {
+      excludedIncome,
+      excludedGrossIncome: excludedIncome,
+      socialSecurityTaxWithheld: 0,
+      medicareTaxWithheld: 0,
+    });
+
+  it("line 9 adds it (step-action::b03; usc-26-2025::sec::s135::c-4, section 933)", () => {
+    const run = evaluate([...base.facts, residence(5000)]);
+    // 168,697 + 5,000 = 173,697.
+    expect(run.value("form-8815", LINE_9)).toBe(173697);
+  });
+
+  it("asks for the amount when the fact has none, and line 9 waits", () => {
+    const run = evaluate([...base.facts, residence(undefined)]);
+    expect(run.result.forms.get("form-8815")?.missingInputs).toContain(PUERTO_RICO_RESIDENCE_KEY);
     expect(run.value("form-8815", LINE_9)).toBeUndefined();
   });
 });

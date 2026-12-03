@@ -65,8 +65,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 11. Puerto Rico income
 
 - Source: line 9 adds "Any exclusion of income from Puerto Rico" (`step-action::b03`).
-- Default: no fact holds it, so nothing is added.
-- Dollars: yes, only for a bona fide resident of Puerto Rico.
+- Default: none. Line 9 adds the excluded income of the `puerto_rico.residence` fact (the Schedule 8812 line 2a amount) and waits while it has none. Form 8936 (`clean_vehicle_credit.puerto_rico_excluded_income`) and Schedule 1-A (`additional_deductions.puerto_rico_excluded_income`) each ask for the same amount under their own key.
+- Dollars: no.
 
 ## 12. Rounding inside the chain
 

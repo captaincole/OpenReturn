@@ -178,7 +178,10 @@ function line9Of(form: Form, info: Form8815FilingInfo): Line9Worksheet | Unsuppo
   );
   // "Increase the amount on line 5 of this worksheet by ... Form 4563, line 15" (step-action::b03).
   const line5 = withForm4563Line15(worksheet.line5, info);
-  return line5 === undefined ? undefined : { ...worksheet, line5 };
+  // "... Any exclusion of income from Puerto Rico" (same block, 8815-F6).
+  const puertoRico = exclusion.puertoRicoExcluded;
+  if (line5 === undefined || puertoRico === "waits") return undefined;
+  return { ...worksheet, line5: sum(line5, puertoRico) };
 }
 
 const isUnsupported = (value: unknown): value is Unsupported =>

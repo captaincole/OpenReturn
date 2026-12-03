@@ -28,6 +28,11 @@ export interface SavingsBondExclusion {
   line9Educator?: Line9Educator;
   /* Form 8839 Part III's excluded benefits, added back on line 9 (line9Gaps.ts). */
   adoption?: AdoptionAddBack;
+  /*
+   * A bona fide resident of Puerto Rico: the income excluded (section 933), whole
+   * dollars, added on line 9; "waits" while the residence fact has no amount.
+   */
+  puertoRicoExcluded?: number | "waits";
 }
 
 export interface Form8815FilingInfo extends BaseFilingInfo {
