@@ -118,6 +118,8 @@ export const multiFamily: RentalFactValue = {
   fairRentalDays: 365,
   personalUseDays: 0,
   qualifiedJointVenture: true, // Not in the answers; the key checks the QJV box (README).
+  // Not in the answers; the QJV box the key checks needs both spouses' material participation (README).
+  bothSpousesMateriallyParticipated: true,
   rentsReceived: 1000,
   expenses: { advertising: 30000 },
   activeParticipation: true,

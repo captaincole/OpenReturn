@@ -8,7 +8,9 @@
 
 import { isExcludedHome } from "../../federal/rentals/dwellingUse.js";
 import type { MethodChangeHold } from "./accountingMethodChange.js";
+import type { BusinessInterestHold } from "./business.js";
 import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
+import { isFarmVehicle, type FarmVehicle } from "./farm.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -57,6 +59,8 @@ export type RoyaltyActivityKind = "portfolio" | "passive" | "nonpassive";
 export interface RentalFactValue {
   /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
   methodChangeHold?: MethodChangeHold;
+  /* Never stated: the business interest limit holds lines 12 and 13 (federal/rentals/interestLimit.ts). */
+  interestLimitHold?: BusinessInterestHold;
   /* On a joint return, whose property it is. */
   owner?: "taxpayer" | "spouse" | "joint";
   /* Line 1b. */
@@ -68,13 +72,49 @@ export interface RentalFactValue {
   /* Line 2: days rented at fair rental value, and days of personal use. */
   fairRentalDays?: number;
   personalUseDays?: number;
-  /* Line 2: the spouses elect to treat it as a qualified joint venture. */
+  /*
+   * Days rented at a fair rental on which the owner also used the unit
+   * personally: counted in fairRentalDays only, and added to the personal use
+   * for the home test (irs-pub-527-2025::sec::dividing-expenses::b02). Absent: none.
+   */
+  personalUseOnRentalDays?: number;
+  /*
+   * Days of personalUseDays the unit was the main home before or after renting
+   * it for 12 months or more (or until it was sold): personal use for dividing
+   * the expenses, not for the home test
+   * (irs-pub-527-2025::sec::dwelling-unit-used-as-a-home::b05). Absent: none.
+   */
+  mainHomeDays?: number;
+  /*
+   * Line 2: the spouses elect to treat it as a qualified joint venture. Each
+   * spouse reports an interest as a separate property (owner taxpayer or spouse)
+   * and checks the box on each (irs-1040se-inst-2025::sec::qualified-joint-venture-qjv::b02).
+   */
   qualifiedJointVenture?: boolean;
+  /*
+   * With the QJV election: each spouse materially participated in the rental
+   * business on their own, not only through the other spouse's work
+   * (section 761(f)(2)(B), "without regard to paragraph (5)" of section 469(h)).
+   */
+  bothSpousesMateriallyParticipated?: boolean;
   /* Line 3. */
   rentsReceived?: number;
   /* Line 4. */
   royaltiesReceived?: number;
   expenses?: RentalExpenses;
+  /*
+   * Line 6's vehicles: each one's miles, its standard mileage rate or actual
+   * expenses, and its Form 4562 Part V answers (the farm's FarmVehicle). Any
+   * auto expense needs Part V (irs-1040se-inst-2025::sec::line-6::b02), so a
+   * line 6 amount with this unstated asks for it (federal/rentals/vehicles.ts).
+   * Empty: line 6 is travel with no vehicle. Line 6 adds each standard-mileage
+   * vehicle's miles at 70 cents and its parking and tolls to autoAndTravel.
+   */
+  vehicles?: FarmVehicle[];
+  /* Form 4562 line 24a, for the vehicles: evidence supports the business use claimed. */
+  vehicleEvidence?: boolean;
+  /* Form 4562 line 24b: the evidence is written. Asked after a Yes on line 24a. */
+  vehicleEvidenceWritten?: boolean;
   /* Line 18 through Form 4562 (assets placed in service in 2025); expenses.depreciationOrDepletion is then left out. */
   depreciation?: ActivityDepreciation;
   /*
@@ -189,11 +229,18 @@ function isRental(value: unknown): value is RentalFactValue {
     AMOUNT_FIELDS.every((field) => isAmount(fields[field])) &&
     isDays(fields.fairRentalDays) &&
     isDays(fields.personalUseDays) &&
+    isDays(fields.personalUseOnRentalDays) &&
+    isDays(fields.mainHomeDays) &&
     isAmount(fields.averageCustomerUseDays) &&
     typeof expenses === "object" &&
     (otherDescription === undefined || typeof otherDescription === "string") &&
     Object.values(expenseAmounts).every(isAmount) &&
-    isActivityDepreciation(fields.depreciation)
+    isActivityDepreciation(fields.depreciation) &&
+    (fields.vehicles === undefined ||
+      (Array.isArray(fields.vehicles) &&
+        fields.vehicles.every(
+          (vehicle) => typeof vehicle === "object" && vehicle !== null && isFarmVehicle(vehicle),
+        )))
   );
 }
 
