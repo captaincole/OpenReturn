@@ -51,12 +51,19 @@ export function caAmount(form: Read, line: string): number {
 /*
  * California AGI before Schedule CA lines 9b1 and 9b2: federal AGI less line
  * 27 column B without those lines, plus line 27 column C (Form 540 lines 13 to
- * 17 are federal AGI less column B plus column C). Undefined while federal AGI waits.
+ * 17 are federal AGI less column B plus column C). Line 9b3 (the FTB 3805Z,
+ * 3807 and 3809 NOL deductions) stays in: Part II line 1 starts from Form 540
+ * line 17 and lines 3 and 4 add back only lines 9b1 and 9b2
+ * (ca-3805v-inst-2025::sec::part-ii-modified-taxable-income-mti::b01, ::b02;
+ * schedule-ca-F27). Undefined while federal AGI waits.
  */
 function agiBeforeCarryovers(form: Read): number | undefined {
   const federalAgi = form[FEDERAL_AGI];
   if (typeof federalAgi !== "number") return undefined;
-  const line10 = sum(...LINE_10_SUBTRACTIONS_BEFORE_NOL.map((id) => form[`${SCHEDULE_CA}${id}`]));
+  const line10 = sum(
+    ...LINE_10_SUBTRACTIONS_BEFORE_NOL.map((id) => form[`${SCHEDULE_CA}${id}`]),
+    form[`${SCHEDULE_CA}2.line.b9b3_subtractions`],
+  );
   const columnB = line10 - sum(form[`${SCHEDULE_CA}3.line.c26_subtractions`]);
   return federalAgi - columnB + sum(form[`${SCHEDULE_CA}3.line.c27_additions`]);
 }
