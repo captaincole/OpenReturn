@@ -12,6 +12,8 @@ import {
   isDividendFactKey,
   makeBusinessFactKey,
   makeCanceledDebtFactKey,
+  makeEmployeeBusinessExpensesFactKey,
+  makeSelfEmployedHealthPlanFactKey,
   makeTimberStandFactKey,
   makeLiquidationDistributionFactKey,
   makeSocialSecurityFactKey,
@@ -241,6 +243,45 @@ describe("schedule-rdp-F15: the qualified principal residence exclusion limits",
   it("a joint return asks for line 8c: the couple's limit needs the partner's exclusion", () => {
     const run = evaluate([...base.facts, home]);
     expect(run.pending).toContain(rdpAdjustmentKey("b8c"));
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+});
+
+describe("schedule-rdp-F18: line 12 with a performing artist's expenses", () => {
+  const artist = fact(makeEmployeeBusinessExpensesFactKey("theater"), {
+    owner: "taxpayer",
+    occupation: "Actor",
+    qualification: "qualified_performing_artist",
+    otherExpenses: 4000,
+    performingArtsEmployersPaid200: 2,
+    performingArtsGrossIncome: 15000,
+  });
+  // ftb-pub-737-2025::sec::line-12::b01: only jointly, unless they lived apart all year.
+  it("asks for line 12 on a separate return", () => {
+    const run = evaluate([...separateSplit, artist]);
+    expect(run.pending).toContain(rdpAdjustmentKey("c12"));
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+  it("asks nothing on a separate return when the partners lived apart all year", () => {
+    const apart = { ...artist, value: { ...(artist.value as object), livedApartFromSpouseAllYear: true } };
+    expect(evaluate([...separateSplit, apart]).pending).not.toContain(rdpAdjustmentKey("c12"));
+  });
+});
+
+describe("schedule-rdp-F19: line 17 with a self-employed health insurance deduction", () => {
+  // ftb-pub-737-2025::sec::line-17::b01: the RDP's coverage, or months the RDP's employer's plan was open.
+  it("asks for line 17 when this filing takes the deduction", () => {
+    const plan = fact(
+      makeSelfEmployedHealthPlanFactKey("studio-ppo"),
+      {
+        description: "Studio PPO",
+        establishedUnder: { kind: "schedule_c", factKey: makeBusinessFactKey("studio") },
+        healthPremiums: 6000,
+      },
+      "health_coverage",
+    );
+    const run = evaluate([...base.facts, plan]);
+    expect(run.pending).toContain(rdpAdjustmentKey("c17"));
     expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
   });
 });

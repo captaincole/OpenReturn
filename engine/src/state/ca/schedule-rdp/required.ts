@@ -7,6 +7,8 @@
 import {
   ADJUSTMENT_KEYS,
   businessesOnReturn,
+  getEmployeeBusinessExpensesFacts,
+  getSelfEmployedHealthPlanFacts,
   isSocialSecurityFactKey,
   readTimberFacts,
   readTraditionalIraFact,
@@ -85,6 +87,33 @@ function line24dChanges(inputs: ResolverInputs, mode: RdpMode, lines: PartnerLin
   return reforestationChanges([...formT, stated], mode, lines.c24d);
 }
 
+/*
+ * Line 12, a qualified performing artist's expenses (Form 2106): "RDPs may only
+ * claim expenses as a performing artist if they file jointly, unless they
+ * lived apart from their RDP for the entire year"
+ * (ftb-pub-737-2025::sec::line-12::b01, section 62(b)(3)); jointly, the $16,000
+ * AGI test is the couple's (federal/2106/performingArtist.ts). The partner's
+ * line 12 may hold such expenses too (law audit schedule-rdp-F18).
+ */
+function line12Changes(inputs: ResolverInputs, mode: RdpMode, lines: PartnerLines): boolean {
+  const artist = getEmployeeBusinessExpensesFacts(inputs.facts).some(
+    ({ value }) =>
+      value.qualification === "qualified_performing_artist" &&
+      (mode === "joint" || value.livedApartFromSpouseAllYear !== true),
+  );
+  return artist || (mode === "joint" && sum(lines.c12) !== 0);
+}
+
+/*
+ * Line 17, the self-employed health insurance deduction: the coverage of the
+ * RDP and the RDP's dependents is a positive adjustment, and the months the
+ * filer could join a subsidized plan of the RDP's employer a negative one
+ * (ftb-pub-737-2025::sec::line-17::b01, section 162(l)(2)(B)). Asked when either
+ * partner's return takes the deduction (law audit schedule-rdp-F19).
+ */
+const line17Changes = (inputs: ResolverInputs, lines: PartnerLines): boolean =>
+  getSelfEmployedHealthPlanFacts(inputs.facts).length > 0 || sum(lines.c17) !== 0;
+
 /* Line 3: a Schedule C section 179 deduction, or reforestation of a trade or business. */
 const line3Changes = (inputs: ResolverInputs, mode: RdpMode, lines: PartnerLines): boolean =>
   ownSection179(inputs) ||
@@ -107,6 +136,8 @@ const line3Changes = (inputs: ResolverInputs, mode: RdpMode, lines: PartnerLines
  * - line 8c on a joint return, when this filing excludes qualified principal
  *   residence debt: the couple's limit is $750,000 (::mortgage-forgiveness-debt-relief-act::b01;
  *   law audit schedule-rdp-F15; lines.ts figures a separate return's);
+ * - lines 12 and 17, with a performing artist's expenses or a self-employed
+ *   health insurance deduction (above);
  * - lines 3 and 24d, with a section 179 deduction or a reforestation
  *   deduction whose limit changes (above; law audit schedule-rdp-F9, F11, F22);
  * - on a separate return, lines 6b and 21 too, which the engine figures only
@@ -130,6 +161,8 @@ export function requiredAdjustments(
     ["b3", line3Changes(inputs, mode, lines)],
     ["b5", rental],
     ["b8c", mode === "joint" && sum(resolve982Info(inputs).principalResidenceExclusion) > 0],
+    ["c12", line12Changes(inputs, mode, lines)],
+    ["c17", line17Changes(inputs, lines)],
     ["c20", ownIraContributions(inputs) || mode === "joint"],
     ["c24d", line24dChanges(inputs, mode, lines)],
     ["6b", mode === "separate" && inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key))],
