@@ -36,8 +36,7 @@ answers (last year's Form 8582 is not read).
   "PAL" to the left (`4797/passiveLimit.ts`;
   `how-to-report-allowed-losses::b05`). The unallowed 1,515 (786 + 419 + 1,310)
   stays off Form 4797 and carries forward in Part VII. Schedule 1 line 4 takes
-  line 18b, so Form 1040 totals. Form 172 files by its fallback (a rental
-  loss); only its line 1 has an amount.
+  line 18b, so Form 1040 totals. Form 172 does not file: its line 1 is 0 or more, so there is no NOL (it files only when its lines show one, `federal/172/whoFilesByLines.ts`).
 - Not covered: Part II and Part VI. With a passive rental's Form 4797 amount,
   line 6 is a named gap (`8582/magiGap.ts`), and Form 4797 lines 7 to 18b take
   that gap.
@@ -75,7 +74,6 @@ answers (last year's Form 8582 is not read).
 | 1040 lines 15, 16 | 126,250, 23,147 | 142,000 − 15,750; 2025 single rates: 1,192.50 + 4,386 + 12,072.50 + 24% × 22,900 = 23,147 |
 | 1040 lines 18, 22, 24 | 23,147 | no Schedule 2 or credits |
 | 1040 lines 33, 37 | 21,500, 1,647 | W-2 box 2; 23,147 − 21,500 |
-| Form 172 line 1 | 126,250 | AGI 142,000 less the standard deduction 15,750 |
 
 Net passive amount: the 10,000 of passive income less the 10,000 allowed is 0,
 which is Schedule 1 line 10 (Schedule E's 785 and Form 4797's −785).
