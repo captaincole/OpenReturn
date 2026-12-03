@@ -63,6 +63,41 @@ const box12Total = (w2: W2FactValue, code: string): number =>
 const iraCompensationOf = (w2: W2FactValue): number =>
   atLeast(0, w2.box1 - (w2.box11 ?? 0) - box12Total(w2, "Z")) + box12Total(w2, "Q");
 
+/* usc-26-2025::sec::s219::b-3: "the lesser of— (A) $7,000, or (B) an amount equal to 25 percent of the compensation". */
+const SECTION_501C18_LIMIT = 7000;
+const SECTION_501C18_COMPENSATION_RATE = 0.25;
+
+/*
+ * Line 24f: each person's code H deferrals, at most "the lesser of— (A) $7,000,
+ * or (B) an amount equal to 25 percent of the compensation (as defined in
+ * section 415(c)(3)) includible in the individual's gross income"
+ * (usc-26-2025::sec::s219::b-3; irs-pub-525-2025::sec::elective-deferrals::b05,
+ * ::b09: "You may deduct the amount deferred subject to the limits that apply").
+ * The compensation is box 1 of the W-2s that show code H: section 415(c)(3)
+ * counts "the compensation of the participant from the employer", and box 1
+ * holds the code H amount ("Be sure to include this amount in box 1",
+ * irs-w2w3-inst-2025::sec::specific-instructions-for-form-w-2::b29). The
+ * spouse's W-2s count on a joint return only. Undefined with no code H.
+ */
+function section501c18dDeduction(inputs: ResolverInputs): number | undefined {
+  const joint =
+    inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_jointly";
+  const withCodeH = w2s(inputs).filter(
+    (w2) =>
+      (joint || (w2.owner ?? "taxpayer") === "taxpayer") &&
+      (w2.box12 ?? []).some((entry) => entry.code === SECTION_501C18D_CODE),
+  );
+  if (withCodeH.length === 0) return undefined;
+  const allowedFor = (owner: "taxpayer" | "spouse") => {
+    const own = withCodeH.filter((w2) => (w2.owner ?? "taxpayer") === owner);
+    const deferred = sum(...own.map((w2) => box12Total(w2, SECTION_501C18D_CODE)));
+    const compensation = sum(...own.map((w2) => w2.box1));
+    const limit = Math.min(SECTION_501C18_LIMIT, compensation * SECTION_501C18_COMPENSATION_RATE);
+    return Math.min(deferred, atLeast(0, limit));
+  };
+  return sum(allowedFor("taxpayer"), allowedFor("spouse"));
+}
+
 /*
  * The taxpayer's IRA Deduction Worksheet answers (one column: the taxpayer's
  * IRA). Line 1a: a plan at work (W-2 box 13) or a self-employed SEP, SIMPLE or
@@ -109,9 +144,6 @@ export function schedule1Answers(inputs: ResolverInputs): Schedule1FilingInfo {
   const paidDate = text(inputs, ADJUSTMENT_KEYS.alimonyPaidAgreementDate);
   const alimonyReceived = num(inputs, OTHER_INCOME_KEYS.alimonyReceived);
   const alimonyPaid = num(inputs, ADJUSTMENT_KEYS.alimonyPaid);
-  const box12H = w2s(inputs).flatMap((w2) =>
-    (w2.box12 ?? []).filter((entry) => entry.code === SECTION_501C18D_CODE),
-  );
   const answers = iraAnswers(inputs);
   return {
     alimonyReceived,
@@ -135,8 +167,7 @@ export function schedule1Answers(inputs: ResolverInputs): Schedule1FilingInfo {
     juryDutyPayToEmployer: num(inputs, ADJUSTMENT_KEYS.juryDutyPayToEmployer),
     reforestation: num(inputs, ADJUSTMENT_KEYS.reforestation),
     tradeActBenefitRepayment: num(inputs, ADJUSTMENT_KEYS.tradeActBenefitRepayment),
-    section501c18dContributions:
-      box12H.length > 0 ? sum(...box12H.map((entry) => entry.amount)) : undefined,
+    section501c18dContributions: section501c18dDeduction(inputs),
     discriminationClaimFees: num(inputs, ADJUSTMENT_KEYS.discriminationClaimFees),
     whistleblowerAwardFees: num(inputs, ADJUSTMENT_KEYS.whistleblowerAwardFees),
     ...answers,
