@@ -35,6 +35,7 @@ import type { Route } from "./federal/passThrough/routing.js";
 import type { Schedule2FilingInfo } from "./federal/schedule-2/filingInfo.js";
 import { schedule2OwnLines } from "./federal/schedule-2/resolveInfo.js";
 import type { ScheduleDFilingInfo } from "./federal/schedule-d/filingInfo.js";
+import { rateGainDistributionsFallback } from "./federal/schedule-d/mustFile.js";
 import {
   form8824Fallback,
   scheduleDMissingInputs,
@@ -126,7 +127,8 @@ export function resolve8949Info(inputs: ResolverInputs): Form8949FilingInfo {
 }
 
 /*
- * Also fires for capital-gain distributions without 8949, for a capital loss
+ * Also fires for a Form 1099-DIV box 2b or 2d (Exception 1 of Form 1040 line
+ * 7a does not apply; federal/schedule-d/mustFile.ts), for a capital loss
  * carried over from last year: Schedule D lines 6 and 14 take it
  * (irs-1040sd-inst-2025::sec::capital-loss-carryover-worksheet-lines-6-and-14::b02),
  * and for a section 1256 contract or a straddle: Form 6781 lines 8, 9, 11a to
@@ -164,6 +166,7 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
       form6252Fallback(inputs),
       form8824Fallback(inputs),
       form4684ScheduleDFallback(inputs),
+      rateGainDistributionsFallback(inputs),
     ],
   });
   const routed = routedOnReturn(inputs);
