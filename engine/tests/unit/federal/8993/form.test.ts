@@ -139,6 +139,8 @@ const SECTION_962_GAP_FIELDS = [
   "form-1040.line.16_from_other_form",
   "form-1040.line.16_other_form_number",
   "form-1040.line.16",
+  // Line 17 is Schedule 2 line 3: Form 6251 line 10 reads line 16's gap, so Form 6251 files (gapsOnRead.ts).
+  "form-1040.line.17",
   "form-1040.line.18",
   "form-1040.line.22",
   "form-1040.line.24",
