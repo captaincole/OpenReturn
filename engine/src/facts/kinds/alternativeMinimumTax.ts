@@ -17,12 +17,47 @@ export const AMT_KEYS = {
    */
   isoSharesHeldAtYearEnd: "amt.iso_shares_held_at_year_end",
   /*
+   * With Forms 3921 on file and the shares held: true when the shares of every
+   * exercise were transferable and free of a substantial risk of forfeiture
+   * when exercised (or the taxpayer made the 30-day election to include them
+   * then), and nothing was paid for the options themselves: line 2i is then
+   * the Form 3921 spread (irs-6251-inst-2025::sec::line-2i-exercise-of-incentive-stock-options::b01,
+   * the example in b02, b03). Boolean. False asks makeIsoExerciseTermsKey for each form.
+   */
+  isoVestedNothingPaid: "amt.iso_vested_at_exercise_nothing_paid",
+  /*
    * Not an answer, and never recorded. The forms list this key while a stated
    * spread above ISO_FORM_REQUIRED_ABOVE has no Form 3921: only the form's fact
    * (kinds/isoExercise.ts) clears it.
    */
   isoForm3921: "amt.iso_exercise_form_3921",
 } as const;
+
+/*
+ * One Form 3921 exercise when amt.iso_vested_at_exercise_nothing_paid is
+ * false. Line 2i takes "the fair market value (FMV) of the stock ... when your
+ * rights in the acquired stock first become transferable or when these rights
+ * are no longer subject to a substantial risk of forfeiture" over "the amount
+ * you paid for the stock, including any amount you paid for the ISO"
+ * (line-2i-exercise-of-incentive-stock-options::b01).
+ */
+export interface IsoExerciseTerms {
+  /*
+   * When the rights first became transferable or free of the risk of
+   * forfeiture: at exercise (or the 30-day election was made), later in 2025,
+   * or not by the end of 2025.
+   */
+  vesting: "at_exercise" | "in_year" | "after_year";
+  /* With vesting in_year: the fair market value of one share on that date, without any lapse restriction. */
+  fmvPerShareWhenVested?: number;
+  /* What was paid for the options themselves, all shares together. Absent: nothing. */
+  optionCost?: number;
+}
+
+/* The terms of one exercise: "amt.iso_exercise_terms.<the Form 3921 fact key>". */
+export function makeIsoExerciseTermsKey(formFactKey: string): string {
+  return `amt.iso_exercise_terms.${formFactKey}`;
+}
 
 /* A stated spread above this amount needs its Form 3921 (a product rule, not a tax rule). */
 export const ISO_FORM_REQUIRED_ABOVE = 10_000;
