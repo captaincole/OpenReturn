@@ -48,3 +48,7 @@ No input documents: the facts are the boxes as the W-2 and the 1099-INT would pr
 | General Sch B line 8 | 1,200 (iv), 1,200 (vii, viii); 900 (xi); 4,980 − 0 (xiii) | 4,980 (xiii); 7,080 |
 | Part IV, Schedule 3 line 1 | 1,669 + 7,020 | 8,689 |
 | 1040 line 22 | 29,747 − 8,689 | 21,058 |
+
+## Form 6251 (added 2026-12-02)
+
+Form 6251 files by its own lines: line 7 ($21,164) is more than line 10 ($21,058), statement 1 of who must file. Line 8, the foreign tax credit under the minimum tax, needs a second set of Forms 1116 with AMT amounts, which the engine does not figure, so lines 8, 9 and 11 are a gap. Schedule 2 files; its lines 2 and 3 and Form 1040 line 17 show the gap, and Form 1040 lines 18, 22, 24, 34 and 35a are blank (before: $29,747, $21,058, $21,058, $3,942 and $3,942). The scenario lists Form 6251 and Schedule 2 so its test covers this.

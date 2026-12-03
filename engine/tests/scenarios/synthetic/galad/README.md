@@ -38,3 +38,7 @@ Made by `generate-docs.ts` from the fact values (fake data): the two 1099-DIVs (
 | 1040 line 22 | 37,472 − 11,103 | 26,369 |
 
 Line 20 leaves out the net investment income tax (Form 8960, 915): it is not regular tax (`irs-1116-inst-2025::sec::line-20::b01`). The golden PDF of Form 1116 is copy 0, the general copy; the passive copy renders after it.
+
+## Form 6251 (added 2026-12-02)
+
+Form 6251 files by its own lines: line 7 ($27,568, through Part III) is more than line 10 ($26,369), statement 1 of who must file. Line 8, the foreign tax credit under the minimum tax, needs a second set of Forms 1116 with AMT amounts, which the engine does not figure, so lines 8, 9 and 11 are a gap. Schedule 2 lines 2 and 3 and Form 1040 line 17 show the gap, and Form 1040 lines 18, 22, 24, 34 and 35a are blank (before: $37,472, $26,369, $27,284, $6,316 and $6,316). The scenario lists Form 6251 so its test covers this.

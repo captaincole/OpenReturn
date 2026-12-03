@@ -106,18 +106,13 @@ describe("Form 6251 by its lines when the comparison is not settled", () => {
 
   it("asks for last year's AMT investment interest carryover, then files by the answer", () => {
     const key = INVESTMENT_INTEREST_KEYS.amtDisallowedCarryover;
-    const waiting = run(tcbUs004Scenario);
+    // The scenario states the carryover (README.md); without it the lines wait on it.
+    const withoutAnswer = tcbUs004Scenario.facts.filter((fact) => fact.key !== key);
+    const waiting = run(tcbUs004Scenario, withoutAnswer);
     expect(waiting.forms.get("form-6251")?.mustFile).toMatchObject({ ok: true, value: true });
     expect(pendingInputs(waiting).pendingFacts).toContain(key);
 
-    const carryover: TaxFactRow = {
-      ...tcbUs004Scenario.facts.find(
-        (fact) => fact.key === INVESTMENT_INTEREST_KEYS.disallowedCarryover,
-      )!,
-      id: "f-amt-carryover",
-      key,
-    };
-    const answered = run(tcbUs004Scenario, [...tcbUs004Scenario.facts, carryover]);
+    const answered = run(tcbUs004Scenario);
     expect(answered.forms.get("form-6251")?.mustFile).toMatchObject({ ok: true, value: false });
     expect(pendingInputs(answered).pendingFacts).not.toContain(key);
   });

@@ -183,27 +183,61 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.15": 153750,
       // Line 16 — Tax (see instructions)
       "form-1040.line.16": 29747,
-      // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 29747,
       // Line 20 — Amount from Schedule 3, line 8
       "form-1040.line.20": 8689,
       // Line 21 — Add lines 19 and 20
       "form-1040.line.21": 8689,
-      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 21058,
-      // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 21058,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 25000,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 25000,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 25000,
-      // Line 34 — If line 33 is more than line 24, the amount you overpaid
-      "form-1040.line.34": 3942,
-      // Line 35a — Amount of line 34 you want refunded to you
-      "form-1040.line.35a": 3942,
     },
+    /*
+     * Form 6251 files: line 7 is more than line 10 (who must file, statement 1), and its
+     * line 11 is a gap because the foreign tax credit under the minimum tax needs a second
+     * set of Forms 1116 with AMT amounts (line 8). Line 17 shows that gap, and line 18 and
+     * the lines that add it stay blank. Before Form 6251 filed: line 18 29,747, line 22
+     * 21,058, line 24 21,058, line 34 3,942, line 35a 3,942.
+     */
+    renderedBlank: [
+      "form-1040.line.17",
+      "form-1040.line.18",
+      "form-1040.line.22",
+      "form-1040.line.24",
+      "form-1040.line.34",
+      "form-1040.line.35a",
+    ],
+  },
+  // Added by hand: Form 6251 files; lines 2 and 3 show the gap of its line 11.
+  "schedule-2": {
+    renderedBlank: [
+      "schedule-2.0.line.2_alternative_minimum_tax",
+      "schedule-2.0.line.3_total_lines_1z_and_2",
+    ],
+  },
+  /*
+   * Added by hand: Form 6251 files by its own lines (line 7 more than line 10).
+   * Checked against the form: line 4 adds lines 1b to 3, line 6 less the exemption,
+   * line 7 at the AMT rates (or Part III); the gap lines are blank.
+   */
+  "form-6251": {
+    engineFields: {
+      "form-6251.0.line.1a_deductions_less_schedule_1a": 15750,
+      "form-6251.0.line.1b_taxable_income_start": 153750,
+      "form-6251.0.line.2a_taxes_or_standard_deduction": 15750,
+      "form-6251.0.line.4_alternative_minimum_taxable_income": 169500,
+      "form-6251.0.line.5_exemption": 88100,
+      "form-6251.0.line.6_amti_less_exemption": 81400,
+      "form-6251.0.line.7_tax_on_line_6": 21164,
+      "form-6251.0.line.10_regular_tax_less_credits": 21058,
+    },
+    renderedBlank: [
+      "form-6251.0.line.8_amt_foreign_tax_credit",
+      "form-6251.0.line.9_tentative_minimum_tax",
+      "form-6251.0.line.11_amt",
+    ],
   },
 };
 

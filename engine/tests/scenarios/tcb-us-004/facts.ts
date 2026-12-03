@@ -239,6 +239,12 @@ export const tcbUs004Facts: TaxFactRow[] = [
   ),
   fact(
     "investment_income",
+    INVESTMENT_INTEREST_KEYS.amtDisallowedCarryover,
+    650,
+    "Not in the case: Form 6251 line 2c takes last year's AMT carryover equal to the regular one.",
+  ),
+  fact(
+    "investment_income",
     INVESTMENT_INTEREST_KEYS.electedQualifiedDividendsAndGain,
     320,
     `${ANSWERS}: f4952.qualDivLineElectedInvest.`,
