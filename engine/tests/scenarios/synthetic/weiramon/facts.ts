@@ -146,6 +146,8 @@ const holding = (basis: number): K1HoldingFactValue => ({
   materiallyParticipated: true,
   allInvestmentAtRisk: true,
   partnershipBasisAtStart: basis,
+  // The California Schedule K-1 shows no adjustment on the Schedule E items (Schedule CA line 5).
+  californiaScheduleEAdjustment: 0,
 });
 
 /* The schedule each partnership attaches to the K-1 (565) for FTB 4197. */

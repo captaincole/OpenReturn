@@ -3,12 +3,14 @@ import {
   CA_AMT_CALIFORNIA_ADJUSTMENT_KEYS,
   CA_AMT_CALIFORNIA_KEYS,
   CA_AMT_KEYS,
+  CA_MILITARY_PAY_KEY,
   CA_RESIDENCY_DECISION_KEY,
   isCaAmtiExclusion,
   type CaAmtCaliforniaAdjustmentName,
 } from "../../../facts/index.js";
 import { resolveIsoSpread } from "../../../isoSpread.js";
 import {
+  filesByItsLinesFallback,
   missingInputs,
   num,
   resolveMustFile,
@@ -20,6 +22,13 @@ import { amtiExclusion } from "../schedule-p/lines.js";
 import { resolveSchedulePInfo } from "../schedule-p/resolveInfo.js";
 import { hasNolCarryover } from "../schedule-p/statedInputs.js";
 import type { ScheduleP540NRFilingInfo } from "./filingInfo.js";
+import {
+  amtiExclusionAnswer,
+  hasServicememberDomiciledOutsideCa,
+  militaryPayAnswer,
+  royaltyInvestmentInterest,
+  statesCaliforniaNol,
+} from "./returnAnswers.js";
 
 export const MUST_FILE_SCHEDULE_P_540NR_KEY = "decisions.scope.must_file_schedule_p_540nr";
 const RESIDENT_KEY = "decisions.scope.must_file_schedule_p";
@@ -70,7 +79,8 @@ function takesAmtiExclusion(inputs: ResolverInputs): boolean {
  * (Form 540NR's resolver asks them). Line 29d's
  * ISO part is asked while Part I line 10 holds a spread (never sold in the
  * year); line 27's when Part I line 17 holds an exclusion; line 31's when the
- * return carries a regular NOL (Part I line 20's test, schedule-p/statedInputs.ts).
+ * return carries a regular NOL (Part I line 20's test, schedule-p/statedInputs.ts)
+ * or states a California NOL in Schedule CA (540NR) column E (line 26).
  */
 function californiaAnswersRequired(inputs: ResolverInputs): Record<string, unknown> {
   const iso = resolveIsoSpread(inputs);
@@ -86,24 +96,30 @@ function californiaAnswersRequired(inputs: ResolverInputs): Record<string, unkno
     ...(takesAmtiExclusion(inputs)
       ? { [keys.amtiExclusionBusinessIncome]: num(inputs, keys.amtiExclusionBusinessIncome) }
       : {}),
-    ...(hasNolCarryover(inputs) ? { [keys.nolCarryover]: num(inputs, keys.nolCarryover) } : {}),
+    ...(hasNolCarryover(inputs) || statesCaliforniaNol(inputs)
+      ? { [keys.nolCarryover]: num(inputs, keys.nolCarryover) }
+      : {}),
   };
 }
 
 /*
  * Who files: "Complete Schedule P (540NR) to see if AMT applies to you.
  * Attach it to your Form 540NR only if" there is AMT, more than two credits, a
- * credit of Section A1, A2 or C, or adjustments on Part I lines 4 or 7 to 13l
- * with AMTI over the exemption (ca-540nr-sched-p-inst-2025::sec::b-who-must-file::b01).
- * These are Schedule P (540)'s tests (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01),
- * so the schedule files when Form 540NR files and Schedule P (540) would file
- * for the same answers on a Form 540: an ISO exercise or itemized deductions
- * (line 45 then says whether AMT is owed), a credit for prior year AMT, a
- * Section A1 or A2 credit, more than two credits, or a stated Part I
- * adjustment (schedule-p/resolveInfo.ts). The explicit decision decides first.
+ * credit of Section A1, A2 or C, lines 7 to 13 negative with AMT without
+ * them, or Part I line 21 over Part II line 22 with an adjustment on line 4 or
+ * 7 to 13l (ca-540nr-sched-p-inst-2025::sec::b-who-must-file::b01). The tests
+ * that read the schedule's own lines are the spec's filesWhenItsLines
+ * (whoFilesByLines.ts), and filesByItsLinesFallback files the form on the pass
+ * that adds it. The tests of facts (a credit for prior year AMT, the prison
+ * inmate labor credit, more than two credits, each Section A2 or C credit) are
+ * Schedule P (540)'s, run on the same answers as a full-year resident's. The
+ * explicit decision decides first.
  *
- * Lines 27 to 31 need the California answers above: a
- * missing answer while its Part I line holds an amount, never 0.
+ * The answers are listed whether or not the form files yet: a form that does
+ * not file asks nothing, and the lines that decide who files wait on them.
+ * Lines 27 to 31 need the California answers above, Part I line 2 the
+ * military pay of a servicemember domiciled outside California, and lines 17
+ * and 19 the AMTI exclusion of an owner of a trade or business.
  */
 export function resolveScheduleP540NRInfo(inputs: ResolverInputs): ScheduleP540NRFilingInfo {
   const resident = residentScheduleP(inputs);
@@ -113,7 +129,7 @@ export function resolveScheduleP540NRInfo(inputs: ResolverInputs): ScheduleP540N
     explicitKey: MUST_FILE_SCHEDULE_P_540NR_KEY,
     fallbacks: [
       {
-        rule: `fallback: Form 540NR files (${filesNR}) and Schedule P (540) would file on the same answers (${residentResolution?.derivation?.rule ?? "no"})`,
+        rule: `fallback: Form 540NR files (${filesNR}) and Schedule P (540) would file on the same facts (${residentResolution?.derivation?.rule ?? "no"})`,
         value: filesNR && residentResolution?.value === true,
         triggeredByFactKeys: residentResolution?.derivation?.triggeredByFactKeys ?? [],
         triggeredByDecisionKeys: [
@@ -121,19 +137,20 @@ export function resolveScheduleP540NRInfo(inputs: ResolverInputs): ScheduleP540N
           ...(residentResolution?.derivation?.triggeredByDecisionKeys ?? []),
         ],
       },
+      filesByItsLinesFallback(inputs, "schedule-p-540nr"),
     ],
   });
-  const files = resolution.value === true;
   const residency = inputs.decisionByKey.get(CA_RESIDENCY_DECISION_KEY);
+  const exclusion = amtiExclusionAnswer(inputs);
   return {
     mustFile: { "schedule-p-540nr": resolution },
     missingInputs: {
-      "schedule-p-540nr": files
-        ? [
-            ...(resident.missingInputs?.["schedule-p"] ?? []),
-            ...missingInputs(californiaAnswersRequired(inputs)),
-          ]
-        : [],
+      "schedule-p-540nr": [
+        ...(resident.missingInputs?.["schedule-p"] ?? []),
+        ...missingInputs(californiaAnswersRequired(inputs)),
+        ...missingInputs(militaryPayAnswer(inputs)),
+        ...missingInputs(exclusion),
+      ],
     },
     isoCaliforniaSpread: num(inputs, CA_AMT_CALIFORNIA_KEYS.isoExerciseSpread),
     caAmtCaliforniaParts: californiaParts(inputs),
@@ -143,5 +160,9 @@ export function resolveScheduleP540NRInfo(inputs: ResolverInputs): ScheduleP540N
     ),
     caAmtNolCaliforniaCarryover: num(inputs, CA_AMT_CALIFORNIA_KEYS.nolCarryover),
     caResidency: typeof residency === "string" ? residency : undefined,
+    caServicememberOutsideCa: hasServicememberDomiciledOutsideCa(inputs),
+    caMilitaryPay: num(inputs, CA_MILITARY_PAY_KEY),
+    caAmtiExclusionWaits: Object.values(exclusion).some((answer) => answer === undefined),
+    royaltyInvestmentInterest: royaltyInvestmentInterest(inputs),
   };
 }

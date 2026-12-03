@@ -169,6 +169,16 @@ export interface BusinessFactValue {
   /* Line 13 and Part V amortization through Form 4562; expenses.depreciation is then left out. */
   depreciation?: ActivityDepreciation;
   /*
+   * FTB 3885A: California's depreciation and amortization for the amount in
+   * expenses.depreciation (line 13), when that amount is stated without the Form
+   * 4562 answers. California's can differ: it allows no special depreciation
+   * allowance and a smaller section 179 deduction
+   * (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b01). Asked
+   * on a Form 540 return when the federal amount is above 0; the same amount
+   * when California's does not differ. Schedule CA (540) takes the difference.
+   */
+  californiaDepreciation?: number;
+  /*
    * Line G "No" (a passive activity): this business's passive activity losses
    * from earlier years that were not allowed then (the 2024 Form 8582
    * worksheets), as a positive amount; 0 when none. A profit with none goes on
@@ -314,6 +324,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     // One method for line 30: the simplified method or Form 8829.
     (fields.homeOffice === undefined || fields.homeOfficeActual === undefined) &&
     isActivityDepreciation(fields.depreciation) &&
+    isAmount(fields.californiaDepreciation) &&
     isAmount(fields.priorYearUnallowedLoss) &&
     isOptionalBoolean(fields.allInvestmentAtRisk) &&
     isAtRiskAmounts(fields.atRisk) &&

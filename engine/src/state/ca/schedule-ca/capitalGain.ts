@@ -2,6 +2,7 @@
 
 import { numberOrBlank } from "../../../money.js";
 import { assumedNone, unsupported } from "../../../types.js";
+import { CHILD_CAPITAL_GAIN_GAP } from "./childIncome.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 
 /* MANUAL EDIT: line 7a columns B and C with no Schedule D (540), as before it had rules. */
@@ -15,7 +16,11 @@ export const LINE_7A_ADDITIONS_GAP =
  * line 12b (ca-540-sched-d-inst-2025::sec::line-12a::b01, ::line-12b::b01;
  * ca-540-sched-ca-inst-2025::sec::line-7a-capital-gain-or-loss::b01). With no
  * Schedule D (540), the column stays unsupported: the engine finds no
- * California difference, but it models only some of them.
+ * California difference, but it models only some of them. A child's capital
+ * gain distributions on FTB 3803 or Form 8814 are in federal line 7a, and the
+ * instructions move "part or all" of them to Schedule D (540) without saying
+ * how much (ca-3803-inst-2025::sec::line-6::b01): line 7a is a gap then, as
+ * line 8z is (childIncome.ts).
  */
 export function scheduleDCaAdjustment(
   form: Record<string, unknown>,
@@ -27,5 +32,9 @@ export function scheduleDCaAdjustment(
   if (info.mustFile?.["schedule-d-ca"]?.value !== true) return assumedNone(noScheduleD);
   const gap = info.scheduleDCaFigures?.gap;
   if (gap !== undefined) return unsupported(gap);
+  const child = info.childIncomeLine8z;
+  if (child?.kind === "figured" && child.childCapitalGainDistributions) {
+    return unsupported(CHILD_CAPITAL_GAIN_GAP);
+  }
   return numberOrBlank(form[`schedule-d-ca.3.line.${line}`]);
 }

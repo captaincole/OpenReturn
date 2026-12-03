@@ -35,6 +35,14 @@ export const RETURN_HEADER_KEYS = {
    * (ca-540-2ez-booklet-2025::sec::qualifying-surviving-spouse-rdp::b01). The child's full name.
    */
   qualifyingSurvivingSpouseChildName: "filing_status.qualifying_surviving_spouse_child_name",
+  /*
+   * A boolean: the taxpayer filed a 2024 California resident income tax return.
+   * "Only complete this section if you are age 18 or older and you have filed a
+   * California resident income tax return in the prior year"
+   * (ca-540-inst-2025::sec::principal-residence::b01). Recorded false when the
+   * taxpayer did not; no fact counts as filed, so the county and residence print.
+   */
+  filedPriorYearCaResidentReturn: "identity.filed_prior_year_ca_resident_return",
 } as const;
 
 /*

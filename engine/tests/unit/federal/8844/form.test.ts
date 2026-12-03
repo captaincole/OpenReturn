@@ -10,6 +10,7 @@ import {
   empowermentZoneFigures,
   makeEmpowermentZoneEmployeeFactKey,
   makeGeneralBusinessCreditFactKey,
+  makeK1HoldingFactKey,
   type EmpowermentZoneEmployeeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -24,6 +25,15 @@ import { marinScenario as farmBase } from "../../../scenarios/synthetic/marin/in
 import type { Scenario } from "../../../types.js";
 
 const EMPLOYEE_KEYS = Object.keys(EMPLOYEES).map(makeEmpowermentZoneEmployeeFactKey);
+
+/*
+ * A California return asks each K-1 with a Schedule E item for its California
+ * adjustment (Schedule CA line 5): the K-1 shows none.
+ */
+const withCaliforniaK1 = (fact: TaxFactRow): TaxFactRow =>
+  fact.key.startsWith(makeK1HoldingFactKey(""))
+    ? { ...fact, value: { ...(fact.value as object), californiaScheduleEAdjustment: 0 } }
+    : fact;
 const ROSA = makeEmpowermentZoneEmployeeFactKey("rosa-ibarra");
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
@@ -273,7 +283,9 @@ describe("California gives the wages back (ca-rtc-2025::sec::s17270::b)", () => 
     decision("decisions.scope.ca_residency", "full_year"),
   ];
   const inCalifornia = (facts: TaxFactRow[]) =>
-    facts.map((fact) => (fact.key === "identity.address.state" ? { ...fact, value: "CA" } : fact));
+    facts
+      .map((fact) => (fact.key === "identity.address.state" ? { ...fact, value: "CA" } : fact))
+      .map(withCaliforniaK1);
   const B3 = "0.line.b3_subtractions";
 
   it("Schedule CA line 3 column B is the Schedule C wages the federal credit took off", () => {

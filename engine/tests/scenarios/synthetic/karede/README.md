@@ -8,6 +8,8 @@ The scenario renders an FTB 3800 with every line filled. Line 1 uses the workshe
 
 Forms that file: Form 1040, Schedule B, Form 8615, Schedule CA (540), FTB 3800, Form 540.
 
+At 17 she leaves Form 540's county and principal residence section blank: "Only complete this section if you are age 18 or older" (`ca-540-inst-2025::sec::principal-residence::b01`). Her county and mailing-address answers stay in the facts and print nothing.
+
 ## Inputs
 
 | Input | Amounts |

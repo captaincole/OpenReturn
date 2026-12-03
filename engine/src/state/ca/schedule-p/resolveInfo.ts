@@ -21,7 +21,6 @@ import { cannabisEquitySectionA2Fallback } from "../3821/resolveInfo.js";
 import { homelessHiringSectionA2Fallback } from "../3831/resolveInfo.js";
 import { filmSectionA2Fallback, moreThanTwoCreditsFallback } from "./creditCount.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
-import { nonresidentScreenFallback } from "./nonresidentScreen.js";
 import { amtAnswersRequired, rentersAnswerRequired, statedSchedulePInfo } from "./statedInputs.js";
 
 /*
@@ -85,7 +84,6 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
       meaSectionA2Fallback(inputs, files540),
       repealedCreditSectionA2Fallback(inputs, files540),
       filesByItsLinesFallback(inputs, "schedule-p"),
-      nonresidentScreenFallback(inputs, files540),
     ],
   });
   const files = resolution.value === true;

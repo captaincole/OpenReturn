@@ -10,7 +10,7 @@
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
-import { numberOrBlank, sumOrBlank } from "../../../money.js";
+import { numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
 import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
@@ -19,7 +19,7 @@ import type { ScheduleCa } from "./types.js";
 type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
 
 const LINE_1H_ADDITIONS_GAP =
-  "CA additions for 'other earned income' (line 1h) depend on taxpayer-specific scenarios (e.g. employer HSA contributions) that have no ingested fact path yet.";
+  "Line 1h column C: no other earned income that California taxes is on the return (no employer HSA contribution in W-2 box 12 code W, no FTB 3913 excess reimbursement, no stated amount).";
 const LINE_14_ADDITIONS_GAP =
   "CA moving expense addition (for non-military taxpayers who can deduct under CA but not federal) requires FTB 3913 data — no FTB 3913 ingestion path exists yet.";
 const LINE_26_ADDITIONS_GAP =
@@ -27,6 +27,17 @@ const LINE_26_ADDITIONS_GAP =
 
 /* Line 1h: "Identify the type of other earned income" (ca-540-sched-ca-inst-2025::sec::h-other-earned-income::b01). */
 const MOVING_EXCESS_TYPE = "FTB 3913 excess reimbursement";
+const EMPLOYER_HSA_TYPE = "Employer HSA contribution";
+
+/*
+ * California does not conform to HSAs: "Enter the amount of any employer HSA
+ * contribution from federal Form W-2 ... box 12, code W on line 1h, column C"
+ * (ca-540-sched-ca-inst-2025::sec::h-other-earned-income::b02). Rounded; blank with none.
+ */
+function employerHsa(info: ScheduleCaFilingInfo): number | undefined {
+  const amount = info.hsaEmployerContributions;
+  return amount === undefined || amount <= 0 ? undefined : roundDollars(amount);
+}
 
 /* Line 26 column C: "Add line 11 through line 23 and line 25" (line-11-through-line-25::b08). */
 const SECTION_C_ADDITIONS = [
@@ -58,6 +69,7 @@ function line1hIncomeType(form: FormAccessor<ScheduleCa>, info: ScheduleCaFiling
   const federal = form["form-1040.line.1h_type"];
   const types = [
     typeof federal === "string" ? federal : undefined,
+    employerHsa(info) === undefined ? undefined : EMPLOYER_HSA_TYPE,
     files3913(info) && info.caMovingReimbursementExcess !== undefined
       ? MOVING_EXCESS_TYPE
       : undefined,
@@ -67,18 +79,18 @@ function line1hIncomeType(form: FormAccessor<ScheduleCa>, info: ScheduleCaFiling
 }
 
 /*
- * Line 1h column C: the excess reimbursement of a non-military FTB 3913, plus
- * the other earned income California taxes as stated (statedAdjustments.ts).
- * With neither, the line keeps its reason.
+ * Line 1h column C: the employer HSA contribution, the excess reimbursement of
+ * a non-military FTB 3913, and the other earned income California taxes as
+ * stated (statedAdjustments.ts). With none, the line keeps its reason.
  */
 function line1hColumnC(info: ScheduleCaFilingInfo) {
-  const stated = statedAddition(info, "1h");
+  const known = sumOrBlank(employerHsa(info), statedAddition(info, "1h"));
   // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
-  if (!files3913(info)) return stated ?? assumedNone(LINE_1H_ADDITIONS_GAP);
+  if (!files3913(info)) return known ?? assumedNone(LINE_1H_ADDITIONS_GAP);
   const excess = fromForm3913(info, info.caMovingReimbursementExcess);
   if (typeof excess === "object" || info.caMovingWaits) return excess;
-  if (excess === undefined && stated === undefined) return assumedNone(LINE_1H_ADDITIONS_GAP);
-  return sumOrBlank(excess, stated);
+  if (excess === undefined && known === undefined) return assumedNone(LINE_1H_ADDITIONS_GAP);
+  return sumOrBlank(excess, known);
 }
 
 export const movingExpenseBindings: Bindings = {

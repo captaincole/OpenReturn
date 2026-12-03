@@ -138,6 +138,9 @@ export const ingest1099Div = formTool<DividendFactValue>({
     box10: z.number().optional(),
     box12: z.number().optional().describe("Exempt-interest dividends"),
     box13: z.number().optional(),
+    box14: z.string().optional().describe("State"),
+    box15: z.string().optional().describe("State identification number"),
+    box16: z.number().optional().describe("State tax withheld"),
   },
 });
 
