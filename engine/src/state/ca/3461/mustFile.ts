@@ -14,7 +14,7 @@
  *   minus column B, plus column C", the form): FTB 3885A's larger California
  *   depreciation, or the larger stated California depreciation of an activity
  *   whose depreciation is one amount (schedule-ca-F3), the expenses the federal credits took off, the federal
- *   research credit, the farm labor credits, Schedule D-1's larger California
+ *   research credit, the farm labor credits and the farm's Form 8881 credit, Schedule D-1's larger California
  *   loss (line 21a) and its recapture difference;
  * - a California passive loss carried from 2024 above the federal one (FTB
  *   3801), "included in figuring the amount, if any, of your excess business
@@ -42,6 +42,7 @@ import { atLeast, roundDollars, sum } from "../../../money.js";
 import { filingStatusOf, num, type ResolverInputs } from "../../../resolverInputs.js";
 import { californiaAdjustment } from "../3885a/lines.js";
 import { caDepreciationActivities } from "../3885a/resolveInfo.js";
+import { farmPlanCreditReduction } from "../schedule-ca/farmPlanCredit.js";
 import {
   statedDepreciationActivities,
   statedDifference,
@@ -85,6 +86,7 @@ function columnBAmounts(inputs: ResolverInputs, joint: boolean): number {
     businessCreditAddBack(inputs.facts, joint),
     researchCreditDeductionReduction(inputs.facts, joint),
     figuredLaborCreditReduction(inputs.facts, joint).reduction,
+    farmPlanCreditReduction(inputs.facts, joint),
     scheduleD1.scheduleD1?.line21a,
     scheduleD1.scheduleD1Recapture?.subtraction,
   );

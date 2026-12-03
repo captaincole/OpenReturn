@@ -100,6 +100,8 @@ export interface ScheduleCaFilingInfo
   caDisabledAccessCredit?: number | { gap: string } | { waits: true };
   /** Line 6 column B: the farms' Forms 5884 and 8844 credits and the labor hired they took off Schedule F line 22; undefined with none. */
   caFarmLaborCredits?: { credit: number; reduction: number };
+  /** Line 6 column B: what the federal Form 8881 credit took off the farms' expenses (farmPlanCredit.ts); undefined with none. */
+  caFarmPlanCredit?: number;
   /** Line 3 (businesses) and line 5 (rentals) columns B and C: the FTB 3885A differences. */
   businessDepreciationAdjustment?: DepreciationAdjustment;
   rentalDepreciationAdjustment?: DepreciationAdjustment;
