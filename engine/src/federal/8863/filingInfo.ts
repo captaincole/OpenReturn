@@ -60,6 +60,20 @@ export interface Form8863Figured {
   studentsMissing: boolean;
   /* An IRS notice bars the AOTC this year (FORM_8862_KEYS.aotcBarredByIrs). */
   aotcBarred?: boolean;
+  /*
+   * The filer is claimed as a dependent on another person's return
+   * (STUDENT_LOAN_KEYS.claimedAsDependent): true bars every credit; "waits"
+   * while the answer is missing; undefined when the form does not ask.
+   */
+  claimedAsDependent?: boolean | "waits";
+  /*
+   * Lines 3 and 14 add "the amount of income you excluded" from Puerto Rico
+   * (line-3::b01): the excludedIncome of the puerto_rico.residence fact;
+   * "waits" while it is missing; undefined without the fact.
+   */
+  puertoRicoExcluded?: number | "waits";
+  /* An answer the totals need is missing (studentsMissing, the dependency answer): lines 1–19 wait. */
+  totalsWait: boolean;
 }
 
 /*
