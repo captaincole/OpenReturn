@@ -36,6 +36,7 @@ function input(
     ownAgi: sum(totals.c27),
     ownNetCapital: own["7a"] ?? 0,
     ownStudentLoanInterest: undefined,
+    ownExclusions: { savingsBondInterest: 0, adoptionBenefits: 0, americanSamoa: 0 },
     partner: partner({}, 0),
     stated: {},
     required: [],
@@ -312,5 +313,74 @@ describe("waits and gaps", () => {
     );
     expect(cell(worksheet, "b10", "a")).toMatchObject({ unsupported: true });
     expect(cell(worksheet, "c27", "d")).toMatchObject({ unsupported: true });
+  });
+});
+
+/*
+ * Law audit schedule-rdp-F7: Pub. 915 Worksheet 1 takes Schedule B line 2 with
+ * Form 8815 and adds the Form 8839 and Form 4563 exclusions
+ * (irs-pub-915-2025::sec::filled-in-worksheet-1-figuring-your-taxable-benefits-2::b01, b02).
+ * $20,000 of benefits, $22,000 of wages and $6,000 excluded: $10,000 + $28,000
+ * = $38,000 is $6,000 over the $32,000 base, so $3,000 is taxable.
+ */
+describe("line 6b adds back the exclusions of either return", () => {
+  const none = { savingsBondInterest: 0, adoptionBenefits: 0, americanSamoa: 0 };
+  const couple = (ownExclusions: WorksheetInput["ownExclusions"], partnerExclusions = none) =>
+    rdpWorksheet(
+      input(
+        { "1a": 22000 },
+        {
+          ownExclusions,
+          partner: { ...partner({ "6a": 20000, "6b": 0 }, 0), exclusions: partnerExclusions },
+        },
+      ),
+    );
+  it("without an exclusion, nothing is taxable", () => {
+    expect(cell(couple(none), "6b", "d")).toBe(0);
+  });
+  it("this filing's Form 8815 savings bond interest", () => {
+    expect(cell(couple({ ...none, savingsBondInterest: 6000 }), "6b", "d")).toBe(3000);
+  });
+  it("the partner's Form 8839 adoption benefits", () => {
+    expect(cell(couple(none, { ...none, adoptionBenefits: 6000 }), "6b", "d")).toBe(3000);
+  });
+  it("the partner's Form 4563 American Samoa income", () => {
+    expect(cell(couple(none, { ...none, americanSamoa: 6000 }), "6b", "d")).toBe(3000);
+  });
+  it("column D waits while this filing's exclusion waits", () => {
+    expect(cell(couple(undefined), "6b", "d")).toBeUndefined();
+  });
+});
+
+/*
+ * Law audit schedule-rdp-F17: the medals and prize money are nontaxable only
+ * when AGI with them is not more than $1,000,000 ($500,000 separately)
+ * (ftb-pub-737-2025::sec::line-8m::b01; section 74(d)(2)).
+ */
+describe("line 24c tests the couple's AGI against the medals limit", () => {
+  const medalist = (agi: number) =>
+    partner({ "1a": agi - 50000, b8m: 50000, c24c: 50000 }, agi - 50000);
+  it("$700,000 and $450,000 with the prize: $1,150,000 is over $1,000,000, so line 24c is 0", () => {
+    const worksheet = rdpWorksheet(input({ "1a": 700000 }, { partner: medalist(450000) }));
+    expect(cell(worksheet, "c24c", "b")).toBe(50000);
+    expect(cell(worksheet, "c24c", "d")).toBe(0);
+    expect(cell(worksheet, "c27", "d")).toBe(1150000);
+  });
+  it("under the limit, the prize stays nontaxable", () => {
+    const worksheet = rdpWorksheet(input({ "1a": 500000 }, { partner: medalist(450000) }));
+    expect(cell(worksheet, "c24c", "d")).toBe(50000);
+    expect(cell(worksheet, "c27", "d")).toBe(900000);
+  });
+  it("a separate return tests this filing's AGI against $500,000", () => {
+    const separately = {
+      mode: "separate",
+      californiaStatus: "married_filing_separately",
+      partner: undefined,
+    } as const;
+    const over = rdpWorksheet(input({ "1a": 480000, b8m: 50000, c24c: 50000 }, separately));
+    expect(cell(over, "c24c", "d")).toBe(0);
+    expect(cell(over, "c27", "d")).toBe(530000);
+    const under = rdpWorksheet(input({ "1a": 400000, b8m: 50000, c24c: 50000 }, separately));
+    expect(cell(under, "c24c", "d")).toBe(50000);
   });
 });

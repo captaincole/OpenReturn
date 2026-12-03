@@ -6,11 +6,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CARRYOVER_FILING_STATUS_CHANGED_KEY,
   GENERAL_BUSINESS_CREDIT_KEYS,
   makeCreditCarryoverFactKey,
   makeGeneralBusinessCreditFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  SPOUSE_KEYS,
   type CreditCarryoverFactValue,
   type GeneralBusinessCreditFactValue,
   type PartnershipK1FactValue,
@@ -201,7 +203,10 @@ describe("K-1 credits", () => {
 
   it("rehabilitation expenditures (code E) with no Form 3468 property keep a gap on line 4k, never a dropped credit", () => {
     const k1 = { ...worksK1, boxes: [...worksK1.boxes, { box: "15", code: "E", amount: 900 }] };
-    const run = evaluate(factsWith({ [WORKS]: k1 }));
+    // A rental real estate credit asks whether the owner was a real estate professional (8582-cr-F1).
+    const holdingKey = makeK1HoldingFactKey(WORKS_ID);
+    const holding = { ...(valueOf(holdingKey) as object), realEstateProfessional: false };
+    const run = evaluate(factsWith({ [WORKS]: k1, [holdingKey]: holding }));
     expect(isGap(run.field("form-3800", "3.part3.4k_form_3468_part_vii_col_d"))).toBe(true);
     expect(isGap(run.field("form-3800", LINE_38))).toBe(true);
   });
@@ -301,5 +306,57 @@ describe("Parts V and VI copies", () => {
     expect(form3800CopyCount({ current: many(16), carryovers: [] })).toBe(2);
     expect(form3800CopyCount({ current: many(31), carryovers: [] })).toBe(3);
     expect(form3800CopyCount(undefined)).toBe(1);
+  });
+});
+
+describe("a carryback past its period (3800-F11)", () => {
+  it("a $5,000 Form 8826 carryback from 2027 is a gap, not $5,000 on line 5", () => {
+    const late = row("other", makeCreditCarryoverFactKey("access-2027"), {
+      sourceForm: "8826",
+      line: "1e",
+      originYear: 2027,
+      amount: 5_000,
+      passive: false,
+    });
+    const run = evaluate([...base.facts, late]);
+    expect(isGap(run.field("form-3800", "0.line.5_carrybacks_from_2026"))).toBe(true);
+  });
+});
+
+describe("a joint return with a carryover after a change in filing status (3800-F13)", () => {
+  /*
+   * "If you filed a joint return in a carryback or carryforward year and your
+   * marital status or filing status has changed, you may need to figure your
+   * separate tax liability" (change-in-filing-or-marital-status::b01): the
+   * carryover is then applied against that separate liability only.
+   */
+  const joint = base.decisions.map((each) =>
+    each.decisionKey === "decisions.scope.filing_status"
+      ? { ...each, decision: "married_filing_jointly" }
+      : each,
+  );
+  const spouse = [
+    row("identity", SPOUSE_KEYS.firstName, "Moiraine"),
+    row("identity", SPOUSE_KEYS.lastName, "Damodred"),
+    row("identity", SPOUSE_KEYS.ssn, "400-00-3813"),
+    row("identity", SPOUSE_KEYS.dob, "01/15/1980"),
+  ];
+
+  it("asks whether a carryover arose with another filing status or spouse", () => {
+    const run = evaluate([...base.facts, ...spouse], joint);
+    expect(run.missing).toContain(CARRYOVER_FILING_STATUS_CHANGED_KEY);
+  });
+
+  it("a changed status needs each spouse's separate tax: line 38 is a gap", () => {
+    const answer = row("other", CARRYOVER_FILING_STATUS_CHANGED_KEY, true);
+    const run = evaluate([...base.facts, ...spouse, answer], joint);
+    expect(isGap(run.field("form-3800", LINE_38))).toBe(true);
+  });
+
+  it("the same spouse on a joint return in every credit year: as before", () => {
+    const answer = row("other", CARRYOVER_FILING_STATUS_CHANGED_KEY, false);
+    const run = evaluate([...base.facts, ...spouse, answer], joint);
+    expect(run.missing).not.toContain(CARRYOVER_FILING_STATUS_CHANGED_KEY);
+    expect(typeof run.line(LINE_38)).toBe("number");
   });
 });

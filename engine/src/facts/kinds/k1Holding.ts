@@ -126,9 +126,19 @@ export interface K1HoldingFactValue {
   /*
    * The owner, or on a joint return the spouse, was a real estate professional
    * and materially participated in the entity's rental real estate (::b02):
-   * the rental is then nonpassive. Asked for a partnership K-1 with a rental item.
+   * the rental is then nonpassive. Asked for a partnership K-1 with a rental
+   * item, and for a K-1 with a rental real estate credit (box 15 codes C to F,
+   * federal/3800/sources.ts).
    */
   realEstateProfessional?: boolean;
+  /*
+   * The owner acquired the interest in the entity before 1990: a passive
+   * low-income housing credit then goes on Form 8582-CR Worksheet 2, Part III,
+   * "regardless of the date the property was placed in service"; else
+   * Worksheet 3 (irs-8582cr-inst-2025::sec::reporting-credits-from-the-activities::b02).
+   * Asked for a K-1 with a passive low-income housing credit.
+   */
+  interestAcquiredBefore1990?: boolean;
   /*
    * The entity's trade or business is trading in financial instruments or
    * commodities (section 475(e)(2)): its business income stays in net
@@ -239,7 +249,7 @@ export interface K1HoldingFactValue {
    * line 2 combines: "Combine gain(s) and loss(es) from all California
    * Schedule(s) K-1" (ca-540-sched-d-inst-2025::sec::line-2-net-gain-or-loss-shown-on-california-schedule-s-k-1-100s-541-565-and-568::b01).
    * Asked when the federal K-1 sends a capital gain or loss to Schedule D and
-   * Schedule D (540) files.
+   * Schedule D (540) or Schedule D (540NR) files (its line 2 is the same).
    */
   californiaCapitalGain?: number;
   /*
@@ -339,6 +349,7 @@ const BOOLEAN_FIELDS = [
   "materiallyParticipated",
   "activelyParticipated",
   "realEstateProfessional",
+  "interestAcquiredBefore1990",
   "tradesFinancialInstruments",
   "allInvestmentAtRisk",
   "disposedOfEntirely",

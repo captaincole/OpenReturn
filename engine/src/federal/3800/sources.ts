@@ -48,6 +48,7 @@ import { smallEmployerHealthSourcesOf } from "../8941/form3800.js";
 import { paidLeaveCreditSourcesOf } from "../8994/form3800.js";
 import type { ReceivedItem } from "../passThrough/receipts.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
+import { carrybackGap } from "./carryback.js";
 import { gap, type Cell } from "./cells.js";
 import { TAX_YEAR, type Carryover } from "./credits.js";
 import type { CreditSource, Form3800Sources } from "./filingInfo.js";
@@ -139,6 +140,8 @@ function carryoverGap(value: CreditCarryoverFact["value"]): string | undefined {
   if (value.originYear > TAX_YEAR && value.line.startsWith("2")) {
     return "Lines 2a through 2zz take carryforwards only (line-2-3::b01).";
   }
+  const pastCarryback = carrybackGap(value.line, value.originYear);
+  if (pastCarryback) return pastCarryback;
   if (RESEARCH_LINES.includes(value.line)) {
     return "A research credit carryover shares the research credit limitation with the credit of the year, and Part I line 4 then takes only its allowable part (part-iv-2::b02); the engine does not split it.";
   }
@@ -164,9 +167,20 @@ function carryoverOf({ key, value }: CreditCarryoverFact): Carryover {
   };
 }
 
-/* A K-1 credit is passive for a rental, or when the owner did not materially participate (box-15-credits::b01). */
+/*
+ * A K-1 credit is passive for a rental, or when the owner did not materially
+ * participate (box-15-credits::b01). A rental real estate credit is not passive
+ * for a real estate professional who materially participated in the entity's
+ * rental real estate (irs-8582cr-inst-2025::sec::activities-that-aren-t-passive::b01,
+ * item 2; section 469(c)(7)); undefined while the holding does not say.
+ */
 function k1Passive({ entity, item }: ReceivedItem): boolean | undefined {
-  if (k1CreditLineOf(item.detail).rental === true) return true;
+  const placed = k1CreditLineOf(item.detail);
+  if (placed.rental === true) {
+    if (placed.realEstate !== true) return true;
+    const professional = entity.holding?.realEstateProfessional;
+    return professional === undefined ? undefined : !professional;
+  }
   const participated = entity.holding?.materiallyParticipated;
   return participated === undefined ? undefined : !participated;
 }
@@ -176,28 +190,50 @@ interface K1Found {
   missing: string[];
 }
 
+/* The low-income housing credit lines: Worksheet 2 or 3 by the 1990 answer (worksheets.ts). */
+const LOW_INCOME_HOUSING_LINE = "4d";
+
 /*
  * A passive K-1 credit's activity for Form 8582-CR: the entity, and its rental
- * real estate when the box is a rental credit. A K-1 low-income housing credit
- * is taken as placed in service after 1989 through an interest acquired after
- * 1989 (Worksheet 3): the K-1 does not say, and a current credit from an older
- * building ended with its 10-year credit period (8582-cr/QUESTIONS.md).
+ * real estate when the box is a rental real estate credit. A K-1 low-income
+ * housing credit goes on Worksheet 2 when the owner acquired the interest in
+ * the entity before 1990, "regardless of the date the property was placed in
+ * service", else on Worksheet 3 (irs-8582cr-inst-2025::sec::reporting-credits-from-the-activities::b02,
+ * lines-2a-through-2c::b01): the holding's answer. A building placed in service
+ * before 1990 has no current credit left (its 10-year credit period ended), so
+ * the interest decides (8582-cr/QUESTIONS.md).
  */
 function k1Activity({ entity, item }: ReceivedItem): PassiveCreditActivity {
   const k1 = entity.k1;
+  const placed = k1CreditLineOf(item.detail);
   return {
     name: entity.name,
-    rentalRealEstate: k1CreditLineOf(item.detail).rental === true,
+    rentalRealEstate: placed.realEstate === true,
     activelyParticipated: entity.holding?.activelyParticipated,
-    before1990: false,
+    before1990:
+      placed.line === LOW_INCOME_HOUSING_LINE
+        ? entity.holding?.interestAcquiredBefore1990
+        : undefined,
     publiclyTradedPartnership: k1.form === "1065" && k1.publiclyTraded === true,
   };
+}
+
+/* The holding answers a K-1 credit waits on: passive, then the 1990 answer of a passive low-income housing credit. */
+function k1Missing(received: ReceivedItem, passive: boolean | undefined): string[] {
+  const { entity, item } = received;
+  if (passive === undefined) return [entity.holdingKey];
+  const housing = passive && k1CreditLineOf(item.detail).line === LOW_INCOME_HOUSING_LINE;
+  const ptp = entity.k1.form === "1065" && entity.k1.publiclyTraded === true;
+  if (housing && !ptp && entity.holding?.interestAcquiredBefore1990 === undefined) {
+    return [entity.holdingKey];
+  }
+  return [];
 }
 
 function k1Source(inputs: ResolverInputs, received: ReceivedItem): K1Found {
   const { entity, item } = received;
   const passive = k1Passive(received);
-  const missing = passive === undefined ? [entity.holdingKey] : [];
+  const missing = k1Missing(received, passive);
   const credit = {
     line: k1CreditLineOf(item.detail).line,
     key: entity.key,

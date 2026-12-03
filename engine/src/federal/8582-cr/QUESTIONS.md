@@ -53,17 +53,17 @@ Each item is a doubt with no conflicting text. "Done" names the default the engi
 - Done: with line 7 at zero, Parts II to IV are blank. A part with no amount on its line is blank. Lines 18, 28 and 32 print 0 when the line they copy is blank; line 13 and line 25 are blank when Form 8582 line 9 has no amount ("the amount, if any").
 - Changes dollars: no.
 
-### 5. A K-1 low-income housing credit goes on Worksheet 3
+### 5. A K-1 low-income housing credit goes on Worksheet 3 — superseded
 
 - Source: Worksheet 2 takes a low-income housing credit "from a partnership, S corporation, or other pass-through entity if your interest in the pass-through entity was acquired before 1990" (`reporting-credits-from-the-activities::b02`). The K-1 does not say when the interest was acquired.
-- Done: Worksheet 3. A current credit from a building placed in service before 1990 ended with its 10-year credit period, and an interest acquired more than 35 years ago is rare. A stated credit says it (`before1990`).
+- Done: the K-1 holding asks `interestAcquiredBefore1990` for a passive low-income housing credit (8582-cr-F2, 2026-12-03): true is Worksheet 2, false Worksheet 3. A current credit from a building placed in service before 1990 ended with its 10-year credit period, so only the interest decides. A stated credit says it (`before1990`).
 - Changes dollars: yes, for such an interest: Part III has a $200,000 to $250,000 phaseout and Part IV has none.
 
 ### 6. Part VI, the basis election
 
 - Source: "The amount of the unallowed credit that may be applied against tax is reduced by the amount of the basis adjustment" (`line-38::b01`).
-- Done: the election sits on the passive carryover it belongs to. Line 41 is the basis adjustment, and column (b) of the worksheet is the carryover less line 41, not below zero. Part VI holds one election; a second is a gap. The basis increase does not change the gain on Form 4797: the sale's facts state the basis (proposal below).
-- Changes dollars: yes, by line 41 on the credit; the gain is as stated.
+- Done: the election sits on the passive carryover it belongs to, Form 3800's or Form 8834's. Line 41 is the basis adjustment, no more than the unallowed credit, and column (b) of the worksheet is the carryover less line 41, not below zero. Part VI holds one election; a second is a gap. The election names the property's Form 4797 sale (`propertySaleKey`), and Form 4797 adds line 41 to that sale's cost or other basis (line 21 or column (f)), so the gain goes down (8582-cr-F13, 2026-12-03). An election that names no sale is asked again; a disposition that is not a Form 4797 sale (`none`) makes line 41 a gap.
+- Changes dollars: yes, by line 41 on the credit and on the gain.
 
 ### 7. Modified AGI with a Schedule K-1
 
@@ -102,7 +102,7 @@ Each item is a doubt with no conflicting text. "Done" names the default the engi
 
 - **Publicly traded partnerships.** Before: a PTP's credit is a gap on its Form 3800 line, and the form computes the rest; a PTP's credits are figured apart from the form, PTP by PTP, with the tax on each PTP's own net passive income (`computation-of-allowed-passive-activity-credits::b01` to `::b05`). After: a step after this form reads each PTP's net income from its K-1 and lines 27 and 35, and gives Form 3800 each PTP's allowed credit.
 - **A recaptured passive carryover.** Before: it is a gap, because Form 8582-CR lowers the prior year unallowed credit by the recapture (`prior-year-unallowed-credits::b01`) and Form 3800 Part IV column (i) subtracts column (h) again (`irs-3800-inst-2025::sec::part-iv-2::b04`). After: for a passive row, Form 3800 column (i) is column (e) less column (g), and column (h) prints for the record, so the recapture is taken once.
-- **The basis election and Form 4797.** Before: the basis increase of Part VI does not change the gain on the sale of the credit property, because no fact links a carryover to a sale. After: the sale fact names the carryover whose election raises its basis, and Form 4797 adds line 41 to the basis.
+- **The basis election and Form 4797.** Done (8582-cr-F13): the election names its Form 4797 sale, and Form 4797 adds line 41 to the basis (item 6).
 
 ## Second opinions
 

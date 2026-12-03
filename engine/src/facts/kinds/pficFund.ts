@@ -56,6 +56,15 @@ export interface PficDistribution {
   usdPerUnit?: number;
   /* Foreign tax withheld from this distribution, in the fund's currency. Absent: none. */
   foreignTaxWithheld?: number;
+  /*
+   * Of the part taxed under section 301 (the nonexcess part, or the whole
+   * distribution in the first year of the holding period), the part that is
+   * not out of the fund's earnings and profits, in the fund's currency: a
+   * return of basis (section 301(c)(2)) and a gain beyond the basis
+   * (301(c)(3)). Absent: none (all of it a dividend, 301(c)(1)).
+   */
+  returnOfBasis?: number;
+  gainBeyondBasis?: number;
 }
 
 /*
@@ -84,6 +93,9 @@ export interface PficQefPerUnitPerDay {
   /* The parts excludable under section 1293(g) (lines 6b and 7b). Absent: none. */
   ordinaryEarningsExcluded?: number;
   netCapitalGainExcluded?: number;
+  /* The section 1(h) categories of the net capital gain (PficQefAmounts). Absent: none. */
+  netCapitalGainRate28?: number;
+  netCapitalGainUnrecaptured1250?: number;
 }
 
 /* One distribution on the statement: the amount per unit in U.S. dollars, and the units held that day. */
@@ -108,6 +120,19 @@ export interface PficQefAmounts {
   /* Lines 6b and 7b: the parts included under section 951 or excluded under section 1293(g). Absent: none. */
   ordinaryEarningsExcluded?: number;
   netCapitalGainExcluded?: number;
+  /*
+   * The section 1(h) categories the statement reports in the net capital gain
+   * (Regulations section 1.1293-1(a)(2)(i)(A)): the 28% rate gain
+   * (collectibles) and the unrecaptured section 1250 gain. Absent: none.
+   */
+  netCapitalGainRate28?: number;
+  netCapitalGainUnrecaptured1250?: number;
+  /*
+   * The statement reports the net capital gain as "subject to the highest
+   * capital gain rate of tax applicable to the shareholder" (section
+   * 1.1293-1(a)(2)(i)(B)): all of it is 28% rate gain. Absent: no.
+   */
+  netCapitalGainAtHighestRate?: boolean;
   /* Or the statement's amounts per unit per day; then unitDays is required. */
   perUnitPerDay?: PficQefPerUnitPerDay;
   /* The units held times the days each was held in the fund's year, from the holder's account. */
@@ -116,6 +141,21 @@ export interface PficQefAmounts {
   distributions?: number;
   /* Or the statement's distributions per unit, with the units held (line 8b is their sum). */
   distributionsPerUnit?: PficQefDistribution[];
+  /*
+   * The part of the distributions beyond this year's inclusions (lines 6c and
+   * 7c) that the holder shows was paid out of earnings included in income
+   * before, the holder's or another U.S. person's (section 1293(c)); a
+   * statement goes with the form (irs-8621-inst-2025::sec::line-8::b02). Asked
+   * only when the distributions pass the inclusions.
+   */
+  previouslyIncludedDistributions?: number;
+  /*
+   * Of the rest, the part that is not a dividend under section 301(c): a
+   * return of basis (301(c)(2)), and a gain beyond the basis (301(c)(3)).
+   * Absent: none (all of it a dividend, 301(c)(1)).
+   */
+  distributionsReturnOfBasis?: number;
+  distributionsGainBeyondBasis?: number;
   /* Line 8c: the part of line 8a for shares disposed of, pledged or transferred. */
   disposedSharesIncome?: number;
   /* A section 1.1411-10(g) election in effect for the QEF (Form 8960). Absent: none. */
@@ -153,6 +193,14 @@ export interface PficPrior1294Election {
   terminatingEvent?: string;
   /* Line 22: the earnings distributed or deemed distributed by that event. */
   earningsDistributed?: number;
+  /*
+   * The event ends the election in full: a disposition of all the stock, a
+   * revocation of the QEF election, the fund no longer a QEF or a PFIC, or a
+   * voluntary termination (irs-8621-inst-2025::sec::line-22::b01;
+   * Regulations section 1.1294-1T(e)). Absent: in full when line 22 is at
+   * least line 18 or is 0, in part otherwise.
+   */
+  completeTermination?: boolean;
 }
 
 export interface PficFundFactValue {
@@ -186,6 +234,22 @@ export interface PficFundFactValue {
   yearEndUsdPerUnit?: number;
   regime: PficRegime;
   elections?: PficElections;
+  /*
+   * The first tax year of the fund for which a QEF election (Election A) was
+   * in effect for the holder, when the fund was ever a QEF. A QEF that was not
+   * a QEF for every PFIC year of the holding period is unpedigreed: section
+   * 1291 still reaches its sales and distributions (Regulations section
+   * 1.1291-9(j)(2)(iii)). Absent: 2025 when Election A is checked this year;
+   * otherwise not stated (never a QEF, for marked stock).
+   */
+  qefFirstYear?: number;
+  /*
+   * The last tax year a mark-to-market election (section 1296) applied to
+   * this block, when it no longer applies in 2025. For sections 1291 to 1298
+   * the holding period then starts on January 1 of the next year (section
+   * 1291(a)(3)(A)(ii); Regulations section 1.1296-1(f)). Absent: none.
+   */
+  lastMarkToMarketYear?: number;
   /* The page 1 election under section 1297(f)(2): then the form carries only the names and numbers. */
   qualifyingInsuranceElection?: boolean;
   qef?: PficQefAmounts;

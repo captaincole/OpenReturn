@@ -68,6 +68,12 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .boolean()
     .optional()
     .describe("A real estate professional who materially participated in the entity's rentals"),
+  interestAcquiredBefore1990: z
+    .boolean()
+    .optional()
+    .describe(
+      "K-1 with a passive low-income housing credit: the owner acquired the interest in the entity before 1990",
+    ),
   tradesFinancialInstruments: z
     .boolean()
     .optional()
