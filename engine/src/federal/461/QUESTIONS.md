@@ -82,30 +82,22 @@ do now, (3) a pattern change. Item numbers stay as they were.
   the question is written down; Cade does not ask it yet.
 - **Item 8. Lines 4 and 6.** Line 4 is "any other gains or losses reported on
   Schedule 1 (Form 1040), line 4" (::line-4::b01), which is "the amount from
-  Form 4797, line 18b" (irs-1040-inst-2025::sec::line-4-2::b01). Line 6 is
-  Schedule 1 line 6 (Schedule F). Neither form has rules on `main`. Default:
-  blank without those forms; a gap (and lines 9 to 16 too) when either files.
-  Dollars: no. Not now: Form 4797 is on another branch. When Form 4797 is on
-  `main`, change these, in order:
-  - Schedule 1 line 4 copies Form 4797 line 18b and checks the 4797 box (on
-    the Form 4797 branch). Schedule 1 line 10 already adds line 4.
-  - `figures.ts`: a `line4Source` like `line2Source`, reading
-    `schedule-1.0.line.4`; it waits while Form 4797 files and line 4 is blank.
-    `partIAmounts` adds it to the sources and passes `line4`.
-  - `bindings.ts`: line 4 copies `line4Source`, as line 2 does, in place of
-    `gapOrBlank`.
-  - `resolveInfo.ts`: drop `FORM_4797_GAP` from `lineGaps` (and the
-    `resolve4797Info` import); `formGap` then no longer stops lines 9 to 16.
-  - The who-must-file bound (`passThrough/excessBusinessLoss.ts`,
-    `OtherBusinessLosses`): add the Form 4797 ordinary loss as a loss on line
-    4, so a loss over $156,500 there files the form.
-  - `businessLosses.ts`: a Form 4797 loss is one more business with a loss.
-  - Part II: a section 1231 gain that Form 4797 sends to Schedule D is a
-    business capital gain on line 3 (item 2); it can come from Form 4797 line
-    7 rather than the answer.
-  - Tests: replace "shows line 4 and the total lines as gaps when Form 4797
-    files" (`tests/unit/federal/461/form.test.ts`) with a juilin variant that
-    has a Form 4797 loss.
+  Form 4797, line 18b" (irs-1040-inst-2025::sec::line-4-2::b01), or Form
+  4684's lines 31 and 38a when Form 4797 does not file. Line 6 is Schedule 1
+  line 6 (Schedule F). Done for line 4 (2026-12-02, law audit 461-F1):
+  - `figures.ts` `line4Source` copies Schedule 1 line 4; it waits while Form
+    4797 or Form 4684 sends an amount and the line is blank, and a gap there
+    (Form 8582's allowed loss on Form 4797) is line 4's gap and stops lines 9
+    to 16 (`partIGap`). `resolveInfo.ts` keeps a resolver gap only when Form
+    4797's line 18b is a gap.
+  - The who-must-file bound (`otherLosses.ts`, `OtherBusinessLosses.ordinaryLosses`)
+    counts Form 4797 line 18b's loss with every passive loss in full, or Form
+    4684's ordinary loss, so a loss over $156,500 there files the form.
+  - `businessLosses.ts`: each activity with a Form 4797 ordinary loss is one
+    more business with a loss; a Schedule C business with a loss on both lines
+    is one business.
+  - Not done: Part II's section 1231 gain that Form 4797 sends to Schedule D
+    still comes from the answer (item 2), not from Form 4797 line 7.
 - **Item 9. Rounding of K-1 rental amounts.** Line 10 or 11 adds each K-1's
   nonbusiness items by sign, rounded once per K-1. Schedule E rounds per row
   and column. Default: the K-1 rounding. Dollars: at most $1 per K-1. Nothing
@@ -139,6 +131,18 @@ do now, (3) a pattern change. Item numbers stay as they were.
   filing a joint return)" (::who-must-file::b02). Settled by the text:
   $313,000 for every status but a joint return. The blind fill agreed.
   Dollars: no.
+- **Item 16. Line 5 outside Schedule E line 21 (2026-12-02, law audit 461-F2,
+  461-F3).** Who files counts, on line 5, Form 4835's deductible farm rental
+  loss (Schedule E line 40) and each rental's prior-year unallowed loss, which
+  Form 8582 may allow on line 22: "If you had losses or deductions that were
+  limited under other provisions of the Internal Revenue Code in prior tax
+  years, those losses or deductions are included in figuring the amount, if
+  any, of your excess business loss in the current year"
+  (::ordering-rules::b02). `otherLosses.ts` adds them for Form 461 only; the
+  shared bound (`businessLossesWithoutIncome`) that Form 172 and FTB 3461 read
+  does not have them yet. A business rental with only a carried loss is one
+  more business with a loss (`businessLosses.ts`). Form 4835 still sorts into
+  no business or nonbusiness part, so line 5 is a gap while it files.
 
 ## Kind 3: a pattern change
 
@@ -204,8 +208,8 @@ do now, (3) a pattern change. Item numbers stay as they were.
   counts every rental and estate amount as business (the engine asks, per
   ::who-must-file::b03, and keeps trust box 5 out, item 5); it leaves every
   capital gain out (the engine counts the business part up to the cap,
-  ::line-3::b01); it counts Schedule F and Form 4797 amounts, which are gaps
-  here (item 8). No engine change.
+  ::line-3::b01); it counts Schedule F and Form 4797 amounts (Form 4797 is
+  on line 4 now, item 8). No engine change.
 - **IRS Direct File.** Not compared: no checkout in the repo, and Direct File
   did not support business income, so it has no Form 461 logic.
 - **Second pass (2026-11-24).** Rendered juilin and checked Form 461, Schedule
@@ -227,7 +231,8 @@ nothing repeats and nothing runs out of space.
 | --- | --- |
 | Header (name, SSN) | stated rule |
 | Lines 2, 3, 5 (copies of the return's lines) | stated rule |
-| Lines 4, 6 | unsupported when Form 4797 or Schedule F files; else blank (stated rule) |
+| Line 4 | stated rule: copies Schedule 1 line 4; unsupported while Form 4797's line 18b is a gap |
+| Line 6 | unsupported when Schedule F files; else blank (stated rule) |
 | Line 8 | own reading (an answer the taxpayer gives) |
 | Line 9 | published example with numbers (2024 TaxAct output) |
 | Line 10 | stated rule (capital gains); own reading (rentals, K-1 items) |

@@ -13,6 +13,7 @@ import type { PassiveActivity } from "../8582/activities.js";
 import type { PassThroughEntity, PassThroughItem } from "./items.js";
 import { labelOf, RENTAL_TYPES, type ItemType } from "./itemTypes.js";
 import type { EntityItems, StageOutcome } from "./limits.js";
+import { recharacterizationOf } from "./recharacterization.js";
 import { passAll, unsupportedFor } from "./stageHelpers.js";
 
 /* A trade or business item (boxes 1, 10, 11, 12 and 13's deductions). */
@@ -47,14 +48,23 @@ export type SortedPartnership =
 
 const hasAmount = (item: PassThroughItem) => (item.amount ?? 0) !== 0;
 
-/* This year's passive items: the rentals, and the business items of a partner who did not materially participate. */
-function passiveItemsOf(entity: PassThroughEntity, items: PassThroughItem[]): PassThroughItem[] {
+/* The candidates for the passive activity: the rentals, and the business items of a partner who did not materially participate. */
+function candidatesOf(entity: PassThroughEntity, items: PassThroughItem[]): PassThroughItem[] {
   const passiveBusiness = entity.holding?.materiallyParticipated === false;
   return items.filter(
     (item) =>
       hasAmount(item) &&
       (RENTAL_TYPES.includes(item.type) || (passiveBusiness && BUSINESS_TYPES.includes(item.type))),
   );
+}
+
+/* The K-1's recharacterization (recharacterization.ts), from its own items. */
+const recharacterized = (entity: PassThroughEntity) =>
+  recharacterizationOf(entity, candidatesOf(entity, entity.items));
+
+/* This year's passive items: the candidates, unless their net income is recharacterized as nonpassive. */
+function passiveItemsOf(entity: PassThroughEntity, items: PassThroughItem[]): PassThroughItem[] {
+  return recharacterized(entity).kind === "nonpassive" ? [] : candidatesOf(entity, items);
 }
 
 const carriedPassiveLoss = (entity: PassThroughEntity) =>
@@ -115,7 +125,7 @@ function activeParticipation(entity: PassThroughEntity, passive: PassThroughItem
   return entity.holding?.activelyParticipated;
 }
 
-/* Why the activity is a case the engine does not handle, or undefined. */
+/* Why the activity is a case the engine does not handle, or undefined; Part IV is asked apart (partIVNotModeled). */
 function caseNotModeled(entity: PassThroughEntity, passive: PassThroughItem[]): string | undefined {
   const k1 = entity.k1;
   if (k1.form === "1065" && k1.publiclyTraded === true) {
@@ -131,11 +141,11 @@ function caseNotModeled(entity: PassThroughEntity, passive: PassThroughItem[]): 
   if (unrouted.length > 0) {
     return "a passive item other than ordinary business or rental income (loss) has no Form 8582 row in the engine.";
   }
-  if (activeParticipation(entity, passive) === true) {
-    return "rental real estate with active participation goes in Form 8582 Part IV with the special allowance, which is not modeled for a K-1.";
-  }
   return undefined;
 }
+
+const PART_IV_NOT_MODELED =
+  "rental real estate with active participation goes in Form 8582 Part IV with the special allowance, which is not modeled for a K-1.";
 
 /*
  * An entire disposition with an overall loss (this year's items, the gain on
@@ -183,7 +193,7 @@ export function sortPartnership({ entity, items }: EntityItems): SortedPartnersh
       ),
     );
   }
-  const passive = passiveItemsOf(entity, items);
+  const passive = candidatesOf(entity, items);
   if (passive.length === 0) {
     return carriedPassiveLoss(entity) > 0
       ? outcome(
@@ -197,8 +207,29 @@ export function sortPartnership({ entity, items }: EntityItems): SortedPartnersh
   }
   const notModeled = caseNotModeled(entity, passive);
   if (notModeled) return outcome(unsupportedFor(entity, passive, notModeled));
-  if (activeParticipation(entity, passive) === undefined) {
+  const nonpassive = recharacterized(entity);
+  if (nonpassive.kind === "waiting")
     return outcome({ kind: "waiting", factKeys: [entity.holdingKey] });
+  if (nonpassive.kind === "unsupported") {
+    return outcome(unsupportedFor(entity, passive, nonpassive.reason));
+  }
+  // Net income recharacterized as nonpassive stays off Form 8582 (irs-pub-925-2025::sec::disclosure-requirement::b05).
+  if (nonpassive.kind === "nonpassive") return outcome(passAll(items));
+  return withActiveParticipation(entity, items, passive);
+}
+
+/* Rental real estate's active participation (Part IV), then the activity. */
+function withActiveParticipation(
+  entity: PassThroughEntity,
+  items: PassThroughItem[],
+  passive: PassThroughItem[],
+): SortedPartnership {
+  const active = activeParticipation(entity, passive);
+  if (active === true) {
+    return { kind: "outcome", outcome: unsupportedFor(entity, passive, PART_IV_NOT_MODELED) };
+  }
+  if (active === undefined) {
+    return { kind: "outcome", outcome: { kind: "waiting", factKeys: [entity.holdingKey] } };
   }
   return activityOrDisposition(entity, items, passive);
 }

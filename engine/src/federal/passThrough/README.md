@@ -203,6 +203,12 @@ fact holds the owner's estimates and nothing stops.
   carried one in proportion; the rest carries. Schedule E line 28 shows the
   income in column (h) and the allowed loss in column (g). The rentals' rows
   are the same with or without a K-1 (`8582/rentalRows.ts`).
+- Passive net income recharacterized as nonpassive (`recharacterization.ts`,
+  QUESTIONS.md item 44): a K-1 activity with net income asks the holding's
+  `netIncomeSource`; a building rented to the owner's own business, a mostly
+  nondepreciable rental, a rental incidental to a development and a
+  significant participation business keep their net income off Form 8582,
+  in Schedule E column (k) or (i).
 - A holding that ended (scenario `bayle`): an entire disposition with an
   overall loss is not on Form 8582, and every loss is allowed in column (g):
   this year's on the K-1's row, the carried one on a "PYA" row, the layout an

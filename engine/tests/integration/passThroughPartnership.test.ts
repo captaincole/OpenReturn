@@ -121,6 +121,7 @@ describe("a K-1's passive income frees a royalty's passive loss (tcb-us-005)", (
   const holding: K1HoldingFactValue = {
     owner: "taxpayer",
     materiallyParticipated: false,
+    netIncomeSource: "none",
     partnershipBasisAtStart: 5000,
   };
   const after = run(tcbUs005Scenario, [

@@ -105,6 +105,7 @@ const timberK1: PartnershipK1FactValue = {
 const timberHolding: K1HoldingFactValue = {
   owner: "taxpayer",
   materiallyParticipated: false,
+  netIncomeSource: "none",
   allInvestmentAtRisk: true,
   partnershipBasisAtStart: 100000,
 };
