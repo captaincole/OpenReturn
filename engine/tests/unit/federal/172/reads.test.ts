@@ -49,6 +49,26 @@ describe("line 6, nonbusiness deductions", () => {
     expect(nonbusinessDeductions(form, info({ useItemizedDeductions: true }), 30000)).toBe(26000);
   });
 
+  /*
+   * 172-F2: an itemizer's net qualified disaster loss and impairment-related
+   * work expenses are on Schedule A line 16, and both are business deductions
+   * (::line-6-nonbusiness-deductions::b01, ::b02; section 172(d)(4)(C)).
+   * $25,000 of other itemized deductions and a $30,000 disaster loss: line 6 is
+   * $25,000, not $55,000.
+   */
+  it("itemized deductions less the business parts of line 16: the disaster loss and impairment expenses", () => {
+    const form = { "schedule-a.0.line.16_other_itemized_deductions_amount": 30000 };
+    const itemizer = info({ useItemizedDeductions: true, netQualifiedDisasterLoss: 30000 });
+    expect(nonbusinessDeductions(form, itemizer, 55000)).toBe(25000);
+    const impairment = info({ useItemizedDeductions: true, impairmentRelatedWorkExpenses: 4000 });
+    expect(nonbusinessDeductions(form, impairment, 30000)).toBe(26000);
+  });
+
+  it("a casualty of income-producing property on line 16 is a business deduction (section 172(d)(4)(C))", () => {
+    const form = { "form-4797.0.line.18a_loss_form_4684_income_producing": 1500 };
+    expect(nonbusinessDeductions(form, info({ useItemizedDeductions: true }), 20000)).toBe(18500);
+  });
+
   it("state income tax in the itemized deductions is a gap", () => {
     const form = { "schedule-a.0.line.5a_state_local_income_or_sales_tax": 2000 };
     const result = nonbusinessDeductions(form, info({ useItemizedDeductions: true }), 30000);
