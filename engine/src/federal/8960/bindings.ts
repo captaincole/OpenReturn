@@ -3,6 +3,7 @@
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { namesOnReturn } from "../returnNames.js";
+import { line10, line9b } from "./deductions.js";
 import { jointElectionBox, line14Threshold, separateSpouseGap } from "./elections.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { line5b, line5bWaits } from "./line5b.js";
@@ -92,11 +93,8 @@ export function register(): void {
       "0.line.7": line7,
       "0.line.8": line8,
       "0.line.9d": (form) => sum(form["0.line.9a"], form["0.line.9b"], form["0.line.9c"]),
-      // MANUAL EDIT: line 10 = the taxpayer's stated modifications; blank when they state none.
-      "0.line.10": (_, info) => {
-        const stated = info.additionalModifications;
-        return typeof stated === "number" && stated !== 0 ? roundDollars(stated) : undefined;
-      },
+      // MANUAL EDIT: line 10 = the stated modifications and the early withdrawal penalty (deductions.ts).
+      "0.line.10": line10,
       "0.line.11": (form) => sum(form["0.line.9d"], form["0.line.10"]),
       // MANUAL EDIT: the separate-spouse gap (elections.ts) holds line 12 too.
       "0.line.12": (form, info) =>
@@ -110,14 +108,8 @@ export function register(): void {
         const value = form["schedule-a.0.line.9_investment_interest"];
         return typeof value === "number" ? value : undefined;
       },
-      // MANUAL EDIT: line 9b = the taxpayer's allocation, capped at the SALT actually deducted (Schedule A line 5e).
-      "0.line.9b": (form, info) => {
-        const deducted = form["schedule-a.0.line.5e_salt_cap"];
-        const allocated = info.stateLocalTaxAllocableToInvestmentIncome;
-        return typeof deducted === "number" && typeof allocated === "number"
-          ? Math.min(roundDollars(allocated), deducted)
-          : undefined;
-      },
+      // MANUAL EDIT: line 9b = the taxpayer's allocation, capped at the taxes deducted (deductions.ts).
+      "0.line.9b": line9b,
       // MANUAL EDIT: the allowed miscellaneous investment expenses the taxpayer states (modifications.ts).
       "0.line.9c": line9c,
       // MANUAL EDIT: line 16 = smaller of line 12 or line 15.

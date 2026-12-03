@@ -13,8 +13,7 @@ The numbered items below keep their numbers. Each one sits under one of three he
 
 ### Should we do this now
 
-- **Item 1**: not now. It changes a locked value of an existing scenario (`galad` line 12).
-- **Item 2**: done in the law audit fixes (2026-12-03), with the changed scenario values listed there (`docs/law-audit/fixes/8960.md`).
+- **Items 1 and 2**: done in the law audit fixes (2026-12-03), with the changed scenario values listed there (`docs/law-audit/fixes/8960.md`).
 - **Items 3, 4 and 5**: not now. Each needs a fact the engine does not hold (an election by CFC, a CFC held in a business, a distribution of previously taxed earnings), and no scenario has one.
 - **Item 6**: not now. The taxable part of an annuity under Pub. 939 is a computation of its own; the case stays a gap on line 3.
 - **Items 7, 9 and 10**: not now. The worksheets need figures no document prints; the taxpayer states each number.
@@ -29,7 +28,7 @@ The numbered items below keep their numbers. Each one sits under one of three he
 
 ## Doubts
 
-1. **Line 10, the early withdrawal penalty.** "Early withdrawal penalty (Schedule 1 (Form 1040), line 18) is reported on Form 8960, line 10" (`irs-8960-inst-2025::sec::line-7-other-modifications-to-investment-income::b04`). Line 10 holds only the taxpayer's stated modifications. Adding the penalty changes a locked value: in `galad`, line 10 would be 85 and line 12 would be 39,085, not 39,170. The tax stays $915 (line 15 is smaller). Changes dollars on line 12. Waits for a person.
+1. **Line 10, the early withdrawal penalty.** Done (law audit 8960-F5, `deductions.ts`): line 10 adds Schedule 1 line 18, as `::line-7-other-modifications-to-investment-income::b04` says. In `galad`, line 10 is 85 and line 12 39,085; the tax stays $915 (line 15 is smaller).
 2. **Line 13, the PFIC adjustments.** Done (law audit 8960-F3, F4; `pficMagi.ts`): without a section 1.1411-10(g) election a QEF's lines 6c and 7c come out of MAGI, a section 1291 fund's lines 15e(2) and 15f beyond line 16b go in, and a QEF's distribution of earnings included after 2012 is a dividend on line 6 and goes in too. The part out of the year's own inclusions is figured; the part out of earlier inclusions is asked (`investment_income.niit_qef_earlier_inclusion_distributions`) while the distributions are larger. `leane` line 13 is 352,330 and her tax $1,609; `sheriam` line 13 is 288,800 (tax unchanged).
 3. **The CFC election is one answer.** The section 1.1411-10(g) election is made for each CFC (`::disposition-of-partnership-interest-or::b04`). The fact `foreign.niit_cfc_section_1411_10g_election` holds one answer for all CFC stock on the return. Mixed elections are not modeled. Changes dollars only for a mixed return.
 4. **A CFC held in a section 1411 trade or business.** Lines 6 and 13 treat every Schedule 1 line 8n and 8o amount as a CFC held for investment (`::line-6-adjustments-to-investment-income-for::b01`). No fact marks a CFC held in a trade or business. Changes dollars only for such a CFC.
