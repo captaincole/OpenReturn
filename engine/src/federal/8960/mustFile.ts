@@ -70,6 +70,30 @@ export function tradeOrBusinessAnswersMissing(
   ];
 }
 
+type BoxedTrade = ResolverInputs["trades"]["boxed"][number];
+
+/* The sales' net gain at least 0, a sale with no basis yet counted at a basis of $0. */
+const tradeGainOf = (trades: ReadonlyArray<BoxedTrade>): number =>
+  atLeast(
+    0,
+    sum(
+      ...trades.map(({ trade, basis }) =>
+        sum(trade.proceeds, -(basis ?? 0), trade.adjustmentAmount),
+      ),
+    ),
+  );
+
+/*
+ * How much the sales whose basis is still missing can add to the bound: a
+ * basis of $0 is the most they add. Form 8949 asks for each basis and the
+ * sale waits (federal/8949/partitionTrades.ts); Who Must File waits too while
+ * this amount decides it (resolveInfo.ts).
+ */
+export function missingBasisGain(inputs: ResolverInputs): number {
+  const known = inputs.trades.boxed.filter(({ basis }) => basis !== undefined);
+  return tradeGainOf(inputs.trades.boxed) - tradeGainOf(known);
+}
+
 /* 1040 line 6b: at most 85% of social security benefits is taxable. */
 const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
 
@@ -78,7 +102,7 @@ const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
  * (irs-8960-inst-2025::sec::who-must-file::b01). It adds every income item and
  * subtracts no adjustment (the SE tax deduction, HSA, IRA), and it counts a
  * business at line 29 (or line 3 plus line 6 while line 29 is open) and a sale
- * at proceeds less known basis. So it can file a Form 8960 that owes $0, but it
+ * at proceeds less known basis (missingBasisGain). So it can file a Form 8960 that owes $0, but it
  * misses only income that has no fact. Schedule E Part I rents and royalties,
  * Form 4835 farm rentals and the stated Schedule 1 income are in otherIncome.ts.
  * MANUAL EDIT: a K-1's income items count at their amounts above 0
@@ -95,11 +119,6 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
   const misc = factsInCategory(inputs, "other").filter((row) => isMiscIncomeFactKey(row.key));
   // Taxable HSA and MSA distributions reach AGI through Schedule 1 lines 8f and 8e (Forms 8889, 8853).
   const hsaDistributions = inputs.facts.filter((fact) => isHsaDistributionFactKey(fact.key));
-  const tradeGain = sum(
-    ...inputs.trades.boxed.map(({ trade, basis }) =>
-      sum(trade.proceeds, -(basis ?? 0), trade.adjustmentAmount),
-    ),
-  );
   // Form 6781 Part I reaches line 7a through Schedule D lines 4 and 11.
   const section1256Gain = sum(
     ...getSection1256Facts(inputs.facts).map((fact) => line1Row(fact).amount),
@@ -112,7 +131,7 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     sumInvestmentBox(inputs, "box3", isInterestFactKey),
     sumInvestmentBox(inputs, "box1a", isDividendFactKey),
     sumInvestmentBox(inputs, "box2a", isDividendFactKey),
-    atLeast(0, tradeGain),
+    tradeGainOf(inputs.trades.boxed),
     atLeast(0, section1256Gain),
     // Form 6781 Part II gains reach line 7a the same way.
     straddleGainUpperBound(inputs.facts),
