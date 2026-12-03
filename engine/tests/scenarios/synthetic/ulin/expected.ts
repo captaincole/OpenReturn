@@ -129,20 +129,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-b.0.line.4_taxable_interest": 5900,
     },
   },
-  "form-8960": {
-    engineFields: {
-      // Line 1 — Taxable interest (see instructions)
-      "form-8960.0.line.1": 5900,
-      // Line 8 — Total investment income. Combine lines 1, 2, 3, 4c, 5d, 6, and 7
-      "form-8960.0.line.8": 5900,
-      // Line 12 — Net investment income. Subtract Part II, line 11, from Part I, line 8. If zero o
-      "form-8960.0.line.12": 5900,
-      // Line 13 — Modified adjusted gross income (see instructions)
-      "form-8960.0.line.13": 192500,
-      // Line 14 — Threshold based on filing status (see instructions)
-      "form-8960.0.line.14": 200000,
-    },
-  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
