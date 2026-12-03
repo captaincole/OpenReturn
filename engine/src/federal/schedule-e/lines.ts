@@ -10,6 +10,7 @@ import { unsupported } from "../../types.js";
 import { methodChangeGapOf } from "../3115/receivers.js";
 import { activityDepreciation, line44 } from "../4562/lines.js";
 import { dwellingUseOf } from "../rentals/dwellingUse.js";
+import { vehicleExpenses } from "../schedule-f/expenses.js";
 import type { PropertyColumn, ScheduleEFilingInfo } from "./filingInfo.js";
 import {
   needsDeductionChoice,
@@ -82,15 +83,24 @@ function knownLine18(property: RentalFactValue): { amount: number | undefined } 
   return { amount: result.amount };
 }
 
-/* Lines 5–19 as stated, line 18 as figured, before section 280A (personalUse.ts). */
+/*
+ * Line 6: the stated auto and travel expenses, plus each standard-mileage
+ * vehicle's miles at 70 cents and every vehicle's parking and tolls
+ * (irs-1040se-inst-2025::sec::line-6::b01), as Schedule F line 10 adds them.
+ */
+const line6 = (property: RentalFactValue) =>
+  vehicleExpenses(property.vehicles, property.expenses?.autoAndTravel);
+
+/* Lines 5–19 as stated, line 6 and line 18 as figured, before section 280A (personalUse.ts). */
 function statedAmounts(property: RentalFactValue): ExpenseAmounts {
   const line18Amount = knownLine18(property)?.amount;
-  return Object.fromEntries(
-    EXPENSE_LINES.map(([, key]) => [
-      key,
-      key === "depreciationOrDepletion" ? line18Amount : property.expenses?.[key],
-    ]),
-  ) as ExpenseAmounts;
+  const figured = (key: ExpenseKey) =>
+    key === "depreciationOrDepletion"
+      ? line18Amount
+      : key === "autoAndTravel"
+        ? line6(property)
+        : property.expenses?.[key];
+  return Object.fromEntries(EXPENSE_LINES.map(([, key]) => [key, figured(key)])) as ExpenseAmounts;
 }
 
 /* Lines 5–19 after the rental share and a home's limit (personalUse.ts). */

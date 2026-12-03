@@ -35,6 +35,43 @@ const expenses: { [K in keyof RentalExpenses]-?: z.ZodType<RentalExpenses[K]> } 
   otherDescription: z.string().optional().describe("Line 19: what the other expenses are"),
 };
 
+/* A vehicle used for the rental: line 6 and Form 4562 Part V (the engine's FarmVehicle). */
+const vehicle = z.object({
+  businessMiles: amount.describe("Miles driven for the rental in 2025"),
+  standardMileageRate: z
+    .boolean()
+    .describe(
+      "True when line 6 uses the standard mileage rate for this vehicle; false for actual expenses (then give them in expenses.autoAndTravel)",
+    ),
+  parkingAndTolls: amount
+    .optional()
+    .describe("Parking fees and tolls for the rental; leave them out of expenses.autoAndTravel"),
+  description: z
+    .string()
+    .optional()
+    .describe("Form 4562 Part V: the vehicle, e.g. 2021 Toyota RAV4"),
+  placedInService: z
+    .string()
+    .optional()
+    .describe("Form 4562 Part V: the date the vehicle was first used for business, YYYY-MM-DD"),
+  use: z
+    .object({
+      commutingMiles: amount.describe("Line 31: commuting miles"),
+      personalMiles: amount.describe("Line 32: other personal miles"),
+      availableOffDuty: z
+        .boolean()
+        .describe("Line 34: available for personal use during off-duty hours"),
+      usedByOwnerOrRelated: z
+        .boolean()
+        .describe("Line 35: used primarily by a more than 5% owner or related person"),
+      anotherVehicleAvailable: z
+        .boolean()
+        .describe("Line 36: another vehicle is available for personal use"),
+    })
+    .optional()
+    .describe("Form 4562 Part V Section B: the vehicle's other use in 2025"),
+});
+
 export const recordRental = createTool({
   id: "record-rental",
   requestContextSchema: cadeRequestContextSchema,
@@ -101,6 +138,20 @@ export const recordRental = createTool({
       .describe(
         "The property's whole expenses for the year. With personal-use days, give the totals; the engine takes the rental part",
       ),
+    vehicles: z
+      .array(vehicle)
+      .optional()
+      .describe(
+        "Line 6: each vehicle driven for the rental. Asked when the rental has auto or travel expenses; an empty list when line 6 is travel with no vehicle",
+      ),
+    vehicleEvidence: z
+      .boolean()
+      .optional()
+      .describe("Form 4562 line 24a: they have evidence to support the vehicles' business use"),
+    vehicleEvidenceWritten: z
+      .boolean()
+      .optional()
+      .describe("Form 4562 line 24b: that evidence is written (a mileage log). Asked after a yes"),
     depreciation: depreciationSchema,
     californiaDepreciation: amount
       .optional()

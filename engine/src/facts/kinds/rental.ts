@@ -10,6 +10,7 @@ import { isExcludedHome } from "../../federal/rentals/dwellingUse.js";
 import type { MethodChangeHold } from "./accountingMethodChange.js";
 import type { BusinessInterestHold } from "./business.js";
 import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
+import { isFarmVehicle, type FarmVehicle } from "./farm.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -101,6 +102,19 @@ export interface RentalFactValue {
   /* Line 4. */
   royaltiesReceived?: number;
   expenses?: RentalExpenses;
+  /*
+   * Line 6's vehicles: each one's miles, its standard mileage rate or actual
+   * expenses, and its Form 4562 Part V answers (the farm's FarmVehicle). Any
+   * auto expense needs Part V (irs-1040se-inst-2025::sec::line-6::b02), so a
+   * line 6 amount with this unstated asks for it (federal/rentals/vehicles.ts).
+   * Empty: line 6 is travel with no vehicle. Line 6 adds each standard-mileage
+   * vehicle's miles at 70 cents and its parking and tolls to autoAndTravel.
+   */
+  vehicles?: FarmVehicle[];
+  /* Form 4562 line 24a, for the vehicles: evidence supports the business use claimed. */
+  vehicleEvidence?: boolean;
+  /* Form 4562 line 24b: the evidence is written. Asked after a Yes on line 24a. */
+  vehicleEvidenceWritten?: boolean;
   /* Line 18 through Form 4562 (assets placed in service in 2025); expenses.depreciationOrDepletion is then left out. */
   depreciation?: ActivityDepreciation;
   /*
@@ -212,7 +226,12 @@ function isRental(value: unknown): value is RentalFactValue {
     typeof expenses === "object" &&
     (otherDescription === undefined || typeof otherDescription === "string") &&
     Object.values(expenseAmounts).every(isAmount) &&
-    isActivityDepreciation(fields.depreciation)
+    isActivityDepreciation(fields.depreciation) &&
+    (fields.vehicles === undefined ||
+      (Array.isArray(fields.vehicles) &&
+        fields.vehicles.every(
+          (vehicle) => typeof vehicle === "object" && vehicle !== null && isFarmVehicle(vehicle),
+        )))
   );
 }
 

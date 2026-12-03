@@ -3,7 +3,12 @@
  * is whole dollars; line 33 adds the rounded lines.
  */
 
-import type { FarmExpenses, FarmFactValue, FarmOtherExpense } from "../../facts/index.js";
+import type {
+  FarmExpenses,
+  FarmFactValue,
+  FarmOtherExpense,
+  FarmVehicle,
+} from "../../facts/index.js";
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { grossIncome, grossIncomeWaits } from "./income.js";
 
@@ -29,12 +34,24 @@ export const SECTION_263A_LABEL = "263A";
  * Cents are kept until the total.
  */
 export function carAndTruckExpenses(farm: FarmFactValue): number | undefined {
-  const vehicles = farm.vehicles ?? [];
-  const mileage = vehicles
+  return roundDollars(vehicleExpenses(farm.vehicles, farm.expenses?.carAndTruck));
+}
+
+/*
+ * The vehicle line of a farm (line 10) or a rental (Schedule E line 6, which
+ * takes the same 70 cents a mile, irs-1040se-inst-2025::sec::line-6::b01): the
+ * actual expenses, each standard-mileage vehicle's miles at the rate, and every
+ * vehicle's parking fees and tolls, in cents; blank with none.
+ */
+export function vehicleExpenses(
+  vehicles: FarmVehicle[] | undefined,
+  actual: number | undefined,
+): number | undefined {
+  const mileage = (vehicles ?? [])
     .filter((vehicle) => vehicle.standardMileageRate)
     .map((vehicle) => vehicle.businessMiles * STANDARD_MILEAGE_RATE);
-  const parkingAndTolls = vehicles.map((vehicle) => vehicle.parkingAndTolls);
-  return roundDollars(sumOrBlank(farm.expenses?.carAndTruck, ...mileage, ...parkingAndTolls));
+  const parkingAndTolls = (vehicles ?? []).map((vehicle) => vehicle.parkingAndTolls);
+  return sumOrBlank(actual, ...mileage, ...parkingAndTolls);
 }
 
 /*
