@@ -36,6 +36,7 @@ function input(
     ownAgi: sum(totals.c27),
     ownNetCapital: own["7a"] ?? 0,
     ownStudentLoanInterest: undefined,
+    ownExclusions: { savingsBondInterest: 0, adoptionBenefits: 0, americanSamoa: 0 },
     partner: partner({}, 0),
     stated: {},
     required: [],
@@ -312,5 +313,44 @@ describe("waits and gaps", () => {
     );
     expect(cell(worksheet, "b10", "a")).toMatchObject({ unsupported: true });
     expect(cell(worksheet, "c27", "d")).toMatchObject({ unsupported: true });
+  });
+});
+
+/*
+ * Law audit schedule-rdp-F7: Pub. 915 Worksheet 1 takes Schedule B line 2 with
+ * Form 8815 and adds the Form 8839 and Form 4563 exclusions
+ * (irs-pub-915-2025::sec::filled-in-worksheet-1-figuring-your-taxable-benefits-2::b01, b02).
+ * $20,000 of benefits, $22,000 of wages and $6,000 excluded: $10,000 + $28,000
+ * = $38,000 is $6,000 over the $32,000 base, so $3,000 is taxable.
+ */
+describe("line 6b adds back the exclusions of either return", () => {
+  const none = { savingsBondInterest: 0, adoptionBenefits: 0, americanSamoa: 0 };
+  const couple = (
+    ownExclusions: WorksheetInput["ownExclusions"],
+    partnerExclusions = none,
+  ) =>
+    rdpWorksheet(
+      input(
+        { "1a": 22000 },
+        {
+          ownExclusions,
+          partner: { ...partner({ "6a": 20000, "6b": 0 }, 0), exclusions: partnerExclusions },
+        },
+      ),
+    );
+  it("without an exclusion, nothing is taxable", () => {
+    expect(cell(couple(none), "6b", "d")).toBe(0);
+  });
+  it("this filing's Form 8815 savings bond interest", () => {
+    expect(cell(couple({ ...none, savingsBondInterest: 6000 }), "6b", "d")).toBe(3000);
+  });
+  it("the partner's Form 8839 adoption benefits", () => {
+    expect(cell(couple(none, { ...none, adoptionBenefits: 6000 }), "6b", "d")).toBe(3000);
+  });
+  it("the partner's Form 4563 American Samoa income", () => {
+    expect(cell(couple(none, { ...none, americanSamoa: 6000 }), "6b", "d")).toBe(3000);
+  });
+  it("column D waits while this filing's exclusion waits", () => {
+    expect(cell(couple(undefined), "6b", "d")).toBeUndefined();
   });
 });

@@ -13,7 +13,11 @@
  * (facts/kinds/caRdp.ts).
  */
 
-import type { RdpAdjustmentLine, RdpPartnerReturnValue } from "../../../facts/index.js";
+import type {
+  RdpAdjustmentLine,
+  RdpPartnerExclusions,
+  RdpPartnerReturnValue,
+} from "../../../facts/index.js";
 import { studentLoanInterestDeduction } from "../../../federal/schedule-1/studentLoanInterest.js";
 import { allowableLoss, form1040Line7a } from "../../../federal/schedule-d/lines.js";
 import type { LineAmount } from "../../../lineAmount.js";
@@ -37,6 +41,12 @@ import {
  * (ftb-pub-737-2025::sec::column-b::b01).
  */
 export type RdpMode = "joint" | "separate";
+
+/* The answers inside the partner's fact that this return needs (resolveInfo.ts): each asked only then. */
+export interface PartnerAsks {
+  /* Either partner has social security benefits or student loan interest. */
+  exclusions: boolean;
+}
 export type RdpColumn = "a" | "b" | "c" | "d";
 
 /*
@@ -100,10 +110,13 @@ export interface WorksheetInput {
   ownNetCapital: number | undefined;
   /* This filing's 1098-E interest, cents kept. */
   ownStudentLoanInterest: number | undefined;
+  /* This filing's Forms 8815, 8839 and 4563 exclusions (0 without the form); undefined while one waits. */
+  ownExclusions: RdpPartnerExclusions | undefined;
   partner: RdpPartnerReturnValue | undefined;
   stated: Partial<Record<RdpAdjustmentLine, number>>;
   /* The stated lines this filing must answer (resolveInfo.ts): column D waits for each. */
   required: readonly RdpAdjustmentLine[];
+  partnerAsks?: PartnerAsks;
   /* Why the couple's line 6b or line 21 is not figured, when a reason applies. */
   socialSecurityGap?: string;
   studentLoanGap?: string;
@@ -131,11 +144,15 @@ export type ColumnOf = (line: string) => number | undefined;
  * (irs-1040-inst-2025::sec::line-24e::b01), and a partner whose own phase-out
  * took the whole deduction prints no line 21.
  */
-export function partnerAnswersMissing(partner: RdpPartnerReturnValue): boolean {
+export function partnerAnswersMissing(
+  partner: RdpPartnerReturnValue,
+  asks: PartnerAsks = { exclusions: false },
+): boolean {
   const limitedLoss = partner.lines["7a"] === -PARTNER_CAPITAL_LOSS_LIMIT;
   return (
     (limitedLoss && partner.scheduleDLine16 === undefined) ||
-    partner.studentLoanInterestPaid === undefined
+    partner.studentLoanInterestPaid === undefined ||
+    (asks.exclusions && partner.exclusions === undefined)
   );
 }
 
@@ -193,9 +210,11 @@ export function statedAdjustment(input: WorksheetInput, row: RdpRow): number | u
 export function worksheetWaits(input: WorksheetInput): boolean {
   if (input.ownAgi === undefined || input.ownTotalIncome === undefined) return true;
   if (input.ownNetCapital === undefined || input.communityIncome === "waits") return true;
-  if (input.mode === "joint" && (!input.partner || partnerAnswersMissing(input.partner))) {
-    return true;
-  }
+  const partnerWaits =
+    !input.partner ||
+    partnerAnswersMissing(input.partner, input.partnerAsks) ||
+    input.ownExclusions === undefined;
+  if (input.mode === "joint" && partnerWaits) return true;
   return input.required.some((line) => input.stated[line] === undefined);
 }
 
@@ -244,14 +263,27 @@ export function capitalGainOrLoss(input: WorksheetInput): number | undefined {
  * instructions" (ftb-pub-737-2025::sec::line-3b::b03), on the couple's
  * amounts: benefits from both line 6a boxes, the other income and the
  * adjustments from column D, tax-exempt interest from both line 2a boxes.
+ * With an exclusion on either return, the 1040 instructions send the couple to
+ * Pub. 915 Worksheet 1 (irs-1040-inst-2025::sec::use-the-social-security-benefits::b01):
+ * the same worksheet, with Schedule B line 2 in place of line 2b on its line
+ * 3 (Form 8815) and the excluded adoption benefits and American Samoa income
+ * on its line 5 (irs-pub-915-2025::sec::filled-in-worksheet-1-figuring-your-taxable-benefits-2::b01,
+ * b02). Both add to the worksheet's line 6, so they join the other income
+ * here (law audit schedule-rdp-F7).
  */
 export function socialSecurityLine(input: WorksheetInput, columnD: ColumnOf): LineAmount {
   const benefits = sum(input.own["6a"], input.partner?.lines["6a"]);
   if (benefits <= 0) return sumOrBlank(input.own["6b"], input.partner?.lines["6b"]);
   if (input.socialSecurityGap) return unsupported(input.socialSecurityGap);
+  const exclusions = [input.ownExclusions, input.partner?.exclusions];
   return socialSecurityTaxable({
     benefits,
-    otherIncome: sum(...SOCIAL_SECURITY_OTHER_INCOME.map(columnD)),
+    otherIncome: sum(
+      ...SOCIAL_SECURITY_OTHER_INCOME.map(columnD),
+      ...exclusions.map((each) => each?.savingsBondInterest),
+      ...exclusions.map((each) => each?.adoptionBenefits),
+      ...exclusions.map((each) => each?.americanSamoa),
+    ),
     taxExemptInterest: sum(input.own["2a"], input.partner?.lines["2a"]),
     adjustments: sum(...WORKSHEET_ADJUSTMENTS.map(columnD)),
     filingStatus: input.californiaStatus,
@@ -279,6 +311,11 @@ export function studentLoanLine(input: WorksheetInput, columnD: ColumnOf): LineA
       interestPaid,
       totalIncome: sum(columnD("b10")),
       otherAdjustments: sum(...WORKSHEET_ADJUSTMENTS.map(columnD)),
+      // Pub. 970 Worksheet 4-1 adds Form 4563 line 15 of either partner.
+      americanSamoaExcluded: sum(
+        input.ownExclusions?.americanSamoa,
+        input.partner?.exclusions?.americanSamoa,
+      ),
       jointReturn: input.californiaStatus === "married_filing_jointly",
     }),
   );

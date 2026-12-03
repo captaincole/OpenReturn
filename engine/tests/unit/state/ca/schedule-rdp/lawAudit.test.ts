@@ -13,7 +13,9 @@ import {
   makeLiquidationDistributionFactKey,
   makeSocialSecurityFactKey,
   RDP_COMMUNITY_INCOME_SPLIT_KEY,
+  RDP_PARTNER_RETURN_KEY,
   rdpAdjustmentKey,
+  type RdpPartnerReturnValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
@@ -130,6 +132,16 @@ describe("schedule-rdp-F3: a gap or a wait upstream of column A", () => {
     expect(
       run.value("schedule-rdp", "0.part1_section_a.7a_capital_gain_or_loss_col_d"),
     ).toBeUndefined();
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+});
+
+describe("schedule-rdp-F7: the partner's exclusions for the couple's line 6b", () => {
+  it("asks for them again when the partner has social security benefits", () => {
+    const partner = base.facts.find((each) => each.key === RDP_PARTNER_RETURN_KEY)!;
+    const { exclusions: _dropped, ...rest } = partner.value as RdpPartnerReturnValue;
+    const run = evaluate(replaced(base.facts, { ...partner, value: rest }));
+    expect(run.pending).toContain(RDP_PARTNER_RETURN_KEY);
     expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
   });
 });

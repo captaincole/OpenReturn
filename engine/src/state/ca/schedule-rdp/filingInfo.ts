@@ -3,15 +3,18 @@ import type {
   RdpPartnerCaliforniaValue,
   RdpPartnerReturnValue,
 } from "../../../facts/index.js";
+import type { Form8839FilingInfo } from "../../../federal/8839/filingInfo.js";
 import type { Schedule1FilingInfo } from "../../../federal/schedule-1/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import type { RdpMode } from "./lines.js";
+import type { PartnerAsks, RdpMode } from "./lines.js";
 
 /* What the worksheet reads besides this filing's own computed lines (resolveInfo.ts). */
 export interface ScheduleRdpScope {
   mode: RdpMode;
   /* The other partner's own federal return (facts/kinds/caRdp.ts); joint only. */
   partner?: RdpPartnerReturnValue;
+  /* The answers inside the partner's fact that this return needs. */
+  partnerAsks?: PartnerAsks;
   /* The column C adjustments the couple states. */
   stated: Partial<Record<RdpAdjustmentLine, number>>;
   /* The stated lines this filing must answer; column D waits for each. */
@@ -38,6 +41,7 @@ export interface ScheduleRdpScope {
 export interface ScheduleRdpFilingInfo
   extends
     BaseFilingInfo,
+    Pick<Form8839FilingInfo, "adoptionPartIII">,
     Pick<
       Schedule1FilingInfo,
       "studentLoanInterestPaid" | "studentLoanBox2Checked" | "studentLoanClaimedAsDependent"

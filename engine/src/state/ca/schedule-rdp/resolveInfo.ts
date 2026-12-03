@@ -40,7 +40,7 @@ import {
 } from "../../../resolverInputs.js";
 import type { FilingStatus } from "../../../values.js";
 import type { ScheduleRdpFilingInfo, ScheduleRdpScope } from "./filingInfo.js";
-import { partnerAnswersMissing, type RdpMode } from "./lines.js";
+import { partnerAnswersMissing, type PartnerAsks, type RdpMode } from "./lines.js";
 
 export const MUST_FILE_SCHEDULE_RDP_KEY = "decisions.scope.must_file_schedule_rdp";
 
@@ -193,6 +193,27 @@ function completePartnerCalifornia(inputs: ResolverInputs): RdpPartnerCalifornia
 }
 
 /*
+ * The answers inside the partner's fact that a joint return needs. The
+ * partner's exclusions, when the couple's line 6b or line 21 is figured: with
+ * social security benefits or student loan interest on either return
+ * (lines.ts, law audit schedule-rdp-F7).
+ */
+function partnerAsksOf(
+  inputs: ResolverInputs,
+  partner: RdpPartnerReturnValue | undefined,
+): PartnerAsks {
+  const benefits =
+    inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key)) ||
+    sum(partner?.lines["6a"]) > 0;
+  const interest =
+    sum(
+      ...studentLoanInterestForms(inputs.facts).map((form) => form.box1),
+      partner?.studentLoanInterestPaid,
+    ) > 0;
+  return { exclusions: benefits || interest };
+}
+
+/*
  * A separate return: "each RDP reports half of the community property plus all
  * separate income" (ftb-pub-737-2025::sec::division-of-income::b01). With
  * Form 8958's items, this filing's federal return reports that half
@@ -218,8 +239,9 @@ export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilin
   const partner = mode === "joint" ? readRdpPartnerReturn(inputs.facts) : undefined;
   const stated = readRdpAdjustments(inputs.facts);
   const required = requiredAdjustments(inputs, mode, partner);
+  const partnerAsks = partnerAsksOf(inputs, partner);
   // An incomplete partner fact is asked again, as a missing one is.
-  const partnerAnswer = partner && !partnerAnswersMissing(partner) ? partner : undefined;
+  const partnerAnswer = partner && !partnerAnswersMissing(partner, partnerAsks) ? partner : undefined;
   const partnerCalifornia = mode === "joint" ? completePartnerCalifornia(inputs) : undefined;
   return {
     mustFile: { "schedule-rdp": mustFile },
@@ -238,6 +260,14 @@ export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilin
           : {}),
       }),
     },
-    scheduleRdp: { mode, partner, stated, required, partnerCalifornia, communityIncome },
+    scheduleRdp: {
+      mode,
+      partner,
+      partnerAsks,
+      stated,
+      required,
+      partnerCalifornia,
+      communityIncome,
+    },
   };
 }

@@ -117,6 +117,24 @@ export const RDP_PARTNER_LINES = [
 
 export type RdpPartnerLine = (typeof RDP_PARTNER_LINES)[number];
 
+/*
+ * The couple's taxable social security is figured with Pub. 915 Worksheet 1:
+ * line 3 takes Schedule B line 2 with Form 8815, and line 5 adds "Adoption
+ * benefits (Form 8839, line 30)" and "Certain income of bona fide residents
+ * of American Samoa (Form 4563, line 15)"
+ * (irs-pub-915-2025::sec::filled-in-worksheet-1-figuring-your-taxable-benefits-2::b01, b02).
+ * The student loan deduction adds back Form 4563 line 15 too (Pub. 970
+ * Worksheet 4-1). None of them is on a line of the partner's Form 1040.
+ */
+export interface RdpPartnerExclusions {
+  /* Form 8815 line 14: the savings bond interest the partner excludes. */
+  savingsBondInterest: number;
+  /* Form 8839 line 30: the employer-provided adoption benefits the partner excludes. */
+  adoptionBenefits: number;
+  /* Form 4563 line 15: the American Samoa income the partner excludes. */
+  americanSamoa: number;
+}
+
 export interface RdpPartnerReturnValue {
   /*
    * Form 1040 line 11b of the partner's own return. The worksheet's column B
@@ -147,6 +165,12 @@ export interface RdpPartnerReturnValue {
    */
   studentLoanInterestPaid?: number;
   /*
+   * Income the partner's own return excludes that the couple's worksheets add
+   * back. Asked on a joint return when either partner has social security
+   * benefits or student loan interest; 0 for each when none.
+   */
+  exclusions?: RdpPartnerExclusions;
+  /*
    * The dependents the partner claims on the partner's own federal return. A
    * joint California return claims them on Form 540 line 10, and this filing's
    * dependent facts do not hold them. 0 is an answer.
@@ -169,6 +193,14 @@ const linesAreAmounts = (lines: unknown): boolean =>
 
 const optionalNumber = (value: unknown): boolean => value === undefined || isNumber(value);
 
+const EXCLUSION_FIELDS = ["savingsBondInterest", "adoptionBenefits", "americanSamoa"] as const;
+
+const optionalExclusions = (value: unknown): boolean =>
+  value === undefined ||
+  (typeof value === "object" &&
+    value !== null &&
+    EXCLUSION_FIELDS.every((field) => isNumber((value as Record<string, unknown>)[field])));
+
 /*
  * Cade writes this fact as one object, so check it. A field that is not an
  * amount, or a line the worksheet does not have, makes the whole fact
@@ -187,7 +219,8 @@ export function readRdpPartnerReturn(
     isNumber(value.dependentsClaimed) &&
     linesAreAmounts(value.lines) &&
     optionalNumber(value.scheduleDLine16) &&
-    optionalNumber(value.studentLoanInterestPaid);
+    optionalNumber(value.studentLoanInterestPaid) &&
+    optionalExclusions(value.exclusions);
   return valid ? (value as unknown as RdpPartnerReturnValue) : undefined;
 }
 
