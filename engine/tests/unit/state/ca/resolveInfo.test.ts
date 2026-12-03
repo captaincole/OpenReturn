@@ -191,7 +191,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(false);
@@ -219,7 +219,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);
@@ -236,7 +236,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);
@@ -251,7 +251,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.disallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);
@@ -276,7 +276,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);
