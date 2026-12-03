@@ -37,6 +37,7 @@ import {
   type NonfarmAmounts,
 } from "./optionalMethods.js";
 import { filesScheduleSE, partILines } from "./partI.js";
+import { spouseSelfEmployment } from "./spouse.js";
 
 type Business = { key: string; value: BusinessFactValue };
 
@@ -47,7 +48,9 @@ type Business = { key: string; value: BusinessFactValue };
  * feed line 4b; partnership earnings have no facts yet. A Schedule C business
  * that Form 4361 exempts stays off line 2.
  * One Schedule SE per person; a spouse's Schedule SE on a joint return is not
- * modeled, so a spouse-owned business on a joint return leaves the question open.
+ * modeled, so a spouse-owned business on a joint return leaves the question open,
+ * and a spouse with $400 of net earnings is a gap on the lines that add both
+ * spouses' tax (spouse.ts).
  */
 export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingInfo {
   const parts = selfEmploymentParts(inputs);
@@ -99,6 +102,7 @@ export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingI
     selfEmploymentLine6:
       regularKnown && lines.line4c !== undefined ? (lines.line6 ?? 0) : undefined,
     w2SocialSecurityWagesAndTips: wages.wages,
+    spouseSelfEmployment: spouseSelfEmployment(inputs),
   };
 }
 

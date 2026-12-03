@@ -12,6 +12,7 @@ import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
 import type { Form8992FilingInfo } from "../8992/filingInfo.js";
 import type { Form982FilingInfo } from "../982/filingInfo.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 
 /*
  * Line 12 reads Form 2106's totals (federal/2106/resolveInfo.ts). Line 14 reads
@@ -19,6 +20,7 @@ import type { Form982FilingInfo } from "../982/filingInfo.js";
  * 8814's totals (line 12), Form 8621's other income and Form 5471's copies
  * (with line 8n). Line 8o reads Form 8992's figures. Line 8p reads Form 461's gaps
  * (federal/461/resolveInfo.ts). Line 8a reads the NOL carryovers (federal/172/resolveInfo.ts).
+ * Line 15 reads whether a joint return's spouse owes self-employment tax (federal/schedule-se/spouse.ts).
  */
 export interface Schedule1FilingInfo
   extends
@@ -34,7 +36,8 @@ export interface Schedule1FilingInfo
     Pick<Form461FilingInfo, "form461">,
     Pick<Form4684FilingInfo, "form4684SectionB">,
     Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">,
-    Pick<Form982FilingInfo, "canceledDebtIncome" | "canceledDebtGap" | "canceledDebtWaits"> {
+    Pick<Form982FilingInfo, "canceledDebtIncome" | "canceledDebtGap" | "canceledDebtWaits">,
+    Pick<ScheduleSEFilingInfo, "spouseSelfEmployment"> {
   /** Line 14 with its box: Armed Forces storage fees claimed with no Form 3903, cents kept. */
   armedForcesStorageFees?: number;
   /** Line 3: Schedule C line 31 summed over every business; undefined when any line 31 is blank. */

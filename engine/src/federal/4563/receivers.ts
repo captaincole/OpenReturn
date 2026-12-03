@@ -14,6 +14,7 @@ import { ADDITIONAL_MEDICARE_THRESHOLDS, SINGLE_W2_MEDICARE_WAGES_LIMIT } from "
 import { resolve8959Info } from "../8959/resolveInfo.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import { resolveScheduleSEInfo, selfEmploymentIncome } from "../schedule-se/resolveInfo.js";
+import { spouseSelfEmploymentGap } from "../schedule-se/spouse.js";
 import type { Form4563FilingInfo } from "./filingInfo.js";
 import { allowableShare, excludedSelfEmployment, owesSelfEmploymentTax } from "./lines.js";
 import { resolve4563Info } from "./resolveInfo.js";
@@ -129,10 +130,12 @@ export function selfEmploymentDeductionGap(info: Info): Unsupported | undefined 
 
 /*
  * Schedule 2 line 21 and Form 1040 lines 23 and 24: the first gap of lines 4
- * and 11, so the total tax is a gap too and never leaves out a tax.
+ * and 11, so the total tax is a gap too and never leaves out a tax. Line 4 is
+ * also a gap when a joint return's spouse owes self-employment tax, which the
+ * engine does not figure (federal/schedule-se/spouse.ts).
  */
 export const otherTaxesGap = (info: Info): Unsupported | undefined =>
-  selfEmploymentTaxGap(info) ?? additionalMedicareGap(info);
+  selfEmploymentTaxGap(info) ?? spouseSelfEmploymentGap(info) ?? additionalMedicareGap(info);
 
 /*
  * Schedule 2's must-file: it files when line 4 or line 11 is one of these
