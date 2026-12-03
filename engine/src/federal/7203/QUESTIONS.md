@@ -136,10 +136,39 @@ The items keep their numbers under the three headings.
     and `netLongTermCapitalLoss`.
 16. **Stock blocks and partial sales.** One form can cover all shares; a
     partial sale or redemption needs two forms (::item-c::b01,
-    ::line-13::b01). Done: one form for all of the stock, item C blank; fewer
-    shares at the end of the year than at the start makes item C and line 13
-    a gap and stops the K-1 at the basis stage. Not now: a second form for
-    the shares sold needs the basis of each block, which no answer holds.
+    ::line-13::b01). Done (law audit 7203-F1): fewer shares at the end of the
+    year than at the start (item H) asks for the holding's `partialDisposal`
+    (the date, the shares' basis at the start, the distributions paid on
+    them before the date). The first copy figures the shares sold to that day
+    (Part I, Part III columns (a) and (c)); the second, every share to the
+    year end, with the first form's line 15 on line 13; item C describes each.
+    The losses on the second form are allowed from line 10 less that basis
+    (DECISIONS.md 7203-2).
+17. **What the first form of a partial sale takes.** The shares sold take
+    their part of each K-1 item and of each stated adjustment by share-days
+    (26 CFR 1.1377-1(a)), counting the day of the sale. Done: item H's shares
+    at the start are held through that day and its shares at the end after
+    it, so one disposal and no shares bought in the year; a second disposal
+    or a purchase in the same year gives a wrong share. Distributions are
+    the stated amount, not a share (they go to the shares outstanding on the
+    day paid). Loans, contributions, carried losses and last year's
+    nondeductible expenses stay on the year-end form. Open: a corporation
+    that closed its books at the sale (section 1377(a)(2), 1.1368-1(g)(2))
+    assigns the items by period, not by day; the answers have no field for
+    it. Open: a partial transfer to a spouse splits the carryover between
+    them by the shares held at the start of next year (1.1366-2(a)(6)(ii));
+    column (e) prints the whole.
+18. **All of the stock gone.** "If you disposed of all your stock, see
+    Regulations section 1.1366-2(a)(6)" (::part-iii::b03), which makes the
+    losses the basis does not cover "permanently disallowed", except a
+    section 1041(a) transfer, whose losses carry to the spouse. Done (law
+    audit 7203-F18): the holding's `disposedOfEntirely` (or item H at 0) with
+    a loss above the basis asks `disposedToSpouse`; column (e), "Carryover
+    amounts", is empty and nothing carries unless it is true. A final K-1
+    asks `disposedOfEntirely`; false (the S election ended with the stock
+    held) carries the losses as usual, to the post-termination transition
+    period (section 1366(d)(3)). The gain or loss on the sale is a Form 8949
+    row from a trade fact; the engine does not tie its basis to line 15.
 
 ## Pattern change
 
@@ -157,7 +186,7 @@ The items keep their numbers under the three headings.
 | Field group | Confidence |
 | --- | --- |
 | Header, items A, B, D | stated rule |
-| Item C, line 13 with a partial sale | stated rule; the partial sale is unsupported |
+| Item C, line 13 with a partial sale | stated rule; the first form's share-days own reading (item 17), the year-end limit DECISIONS.md 7203-2 |
 | Item E and the election's lines (8a to 8c blank, 13, 28) | own reading (DECISIONS.md 7203-1) |
 | Part I lines 1 to 15 | published example with numbers (1.1367-1(h) Example 2) |
 | Lines 3j, 3l, 3m, 8b, 8c | stated rule, owner's answers |
