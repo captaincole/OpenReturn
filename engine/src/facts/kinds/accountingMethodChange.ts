@@ -43,14 +43,8 @@ export interface OverallMethodChange {
   inventoryOnHand?: number;
   /* Line 2g: other amounts, with the description the line asks for. */
   other?: AdjustmentComponent;
-  /* Line 3: the recurring item exception under section 461(h)(3) is also requested. */
+  /* Line 3: the recurring item exception under section 461(h)(3) is also requested. Line 5 follows from the DCNs (federal/3115/adjustment.ts). */
   recurringItemException: boolean;
-  /*
-   * Line 5 for a proposed hybrid method: an accrual method for purchases and
-   * sales of inventory and the cash method for every other item (DCNs 233
-   * and 259, line-5-2::b01). Not asked for a proposed cash or accrual method.
-   */
-  inventoryAccrualOtherwiseCash?: boolean;
 }
 
 /* Schedule D, Part I: long-term contracts. Each answer that the form asks only after another is absent otherwise. */

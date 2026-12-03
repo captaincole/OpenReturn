@@ -84,18 +84,28 @@ const methodBox = (which: "presentMethod" | "proposedMethod", method: OverallMet
     change.overallMethod ? change.overallMethod[which] === method : undefined,
   );
 
+/* The two DCNs of section 15.17 of Rev. Proc. 2022-14, by the proposed method they make. */
+const SECTION_15_17_DCNS: ReadonlyArray<readonly [OverallMethod, string]> = [
+  ["cash", "233"],
+  ["hybrid", "259"],
+];
+
 /*
  * Line 5: "Check 'Yes' if the applicant is requesting a change to the overall
  * cash method or to a method in which a taxpayer uses an accrual method for
  * purchases and sales of inventories and uses the cash method for computing
- * all other items" (line-5-2::b01): Yes for a proposed cash method, No for an
- * accrual method, the stated answer for a hybrid one.
+ * all other items of income and expense under section 15.17 of Rev. Proc.
+ * 2022-14 (DCNs 233 and 259)" (line-5-2::b01): Yes for an automatic change to
+ * the cash method under DCN 233 or to that hybrid method under DCN 259; No for
+ * any other change in overall method.
  */
 function line5(change: AccountingMethodChangeFactValue): boolean | undefined {
   const method = change.overallMethod;
   if (!method) return undefined;
-  if (method.proposedMethod === "hybrid") return method.inventoryAccrualOtherwiseCash;
-  return method.proposedMethod === "cash";
+  const dcns = change.automatic ? (change.dcns ?? []) : [];
+  return SECTION_15_17_DCNS.some(
+    ([proposed, dcn]) => method.proposedMethod === proposed && dcns.includes(dcn),
+  );
 }
 
 function scheduleABindings(): Bindings {

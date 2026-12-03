@@ -82,10 +82,7 @@ function grossReceiptsGaps(change: AccountingMethodChangeFactValue): string[] {
 
 /* The answers each schedule asks only after another answer. */
 function scheduleGaps(change: AccountingMethodChangeFactValue): string[] {
-  const { overallMethod, longTermContracts, inventories } = change;
-  const hybridLine5 =
-    overallMethod?.proposedMethod === "hybrid" &&
-    isMissing(overallMethod.inventoryAccrualOtherwiseCash);
+  const { longTermContracts, inventories } = change;
   const contracts = longTermContracts
     ? [
         longTermContracts.areLongTermContracts ? longTermContracts.allQualifyForExemption : true,
@@ -98,7 +95,6 @@ function scheduleGaps(change: AccountingMethodChangeFactValue): string[] {
     inventories?.subjectToSection263A === true &&
     isMissing(inventories.presentMethodCompliesWith263A);
   return [
-    ...(hybridLine5 ? ["Schedule A line 5"] : []),
     ...(contracts.some(isMissing) ? ["Schedule D lines 2b, 2d or 2e"] : []),
     ...(inventory263A ? ["Schedule D line 3b"] : []),
     // "All applicants requesting to change their accounting method for depreciation or amortization must complete Schedule E" (schedule-e-change-in-depreciation::b01).

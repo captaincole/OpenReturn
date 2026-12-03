@@ -4,13 +4,17 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { AccountingMethodChangeFactValue } from "../../../../src/facts/index.js";
+import type {
+  AccountingMethodChangeFactValue,
+  OverallMethodChange,
+} from "../../../../src/facts/kinds/accountingMethodChange.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import type { Form3115FilingInfo } from "../../../../src/federal/3115/filingInfo.js";
+import { adjustmentBindings } from "../../../../src/federal/3115/adjustment.js";
 import { adjustmentPeriod } from "../../../../src/federal/3115/lines.js";
 import { requestBindings } from "../../../../src/federal/3115/requests.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { contractCosts } from "../../../scenarios/synthetic/gaebril/facts.js";
+import { contractCosts, toAccrual } from "../../../scenarios/synthetic/gaebril/facts.js";
 import { gaebrilScenario as gaebril } from "../../../scenarios/synthetic/gaebril/index.js";
 
 const CHANGE_PREFIX = "accounting_method_change.";
@@ -119,5 +123,31 @@ describe("3115-F13: line 7a No leaves no line 7b category to keep the 4-year per
       auditProtectionCategories: ["three_month_window"],
     });
     expect(adjustmentPeriod(change, 100000)).toEqual({ kind: "years", years: 2 });
+  });
+});
+
+describe("3115-F15: Schedule A line 5 is Yes only for a change under section 15.17 (DCNs 233 and 259)", () => {
+  const overall = toAccrual.overallMethod as OverallMethodChange;
+  const toCash = (fields: Partial<AccountingMethodChangeFactValue>) => ({
+    ...toAccrual,
+    overallMethod: { ...overall, presentMethod: "accrual" as const, proposedMethod: "cash" as const },
+    ...fields,
+  });
+  const line5 = (change: AccountingMethodChangeFactValue) =>
+    printed(adjustmentBindings, "3.scheda_part1.5_cash_method_change_yes", change);
+
+  it("DCN 233 to the overall cash method: Yes", () => {
+    expect(line5(toCash({ dcns: ["233"] }))).toBe(true);
+  });
+
+  it("a non-automatic change to the overall cash method: No", () => {
+    expect(line5(toCash({ automatic: false, dcns: undefined }))).toBe(false);
+  });
+
+  it("DCN 259 to the hybrid method: Yes; a hybrid method under another DCN: No", () => {
+    const hybrid = (dcns: string[]) =>
+      toCash({ dcns, overallMethod: { ...overall, proposedMethod: "hybrid" } });
+    expect(line5(hybrid(["259"]))).toBe(true);
+    expect(line5(hybrid(["122"]))).toBe(false);
   });
 });
