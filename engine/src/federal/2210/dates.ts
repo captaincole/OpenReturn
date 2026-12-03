@@ -109,3 +109,11 @@ export function overpaymentDay(paidOn: DayNumber | undefined): DayNumber {
     ? OVERPAYMENT_APPLIED_DAY
     : countedDay(paidOn);
 }
+
+/* Schedule AI columns (a)–(d): the last day of each period, 3/31, 5/31, 8/31 and 12/31/25. */
+export const PERIOD_LAST_DAYS_2025: readonly DayNumber[] = [
+  knownDay("2025-03-31"),
+  knownDay("2025-05-31"),
+  knownDay("2025-08-31"),
+  knownDay("2025-12-31"),
+];

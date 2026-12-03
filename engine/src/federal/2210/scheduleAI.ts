@@ -30,6 +30,12 @@ export interface AnnualizedColumnInputs {
   credits: number;
   /* Line 28 and line 30 (Part II). */
   selfEmployment: SelfEmploymentColumn;
+  /*
+   * Line 14, the tax on line 13, when the caller figured it (annualizedTax.ts:
+   * the Schedule D Tax Worksheet, Form 2555, Schedule J, a section 1062
+   * reduction). Absent: the QDCG worksheet on the column's amounts.
+   */
+  line14?: number;
 }
 
 export interface ScheduleAIInputs {
@@ -92,6 +98,27 @@ function taxOnAnnualizedIncome(
   }).tax;
 }
 
+/* Lines 1–13 of one column (irs-2210-inst-2025::sec::line-1-2::b01 to line-13::b01). */
+export function taxableIncomeLines(
+  column: AnnualizedColumnInputs,
+  index: number,
+  itemizes: boolean,
+) {
+  const factor = ANNUALIZATION_AMOUNTS[index];
+  const line1 = roundDollars(column.adjustedGrossIncome);
+  const line3 = roundDollars(line1 * factor);
+  const line4 = itemizes ? roundDollars(column.itemizedDeductions) : 0;
+  const line6 = itemizes ? roundDollars(line4 * factor) : undefined;
+  const line7 = roundDollars(column.standardDeduction);
+  const line8 = Math.max(line6 ?? 0, line7);
+  const line9 = roundDollars(column.qbiDeduction);
+  const line10 = line8 + line9;
+  const line11 = line3 - line10;
+  const line12 = 0;
+  const line13 = atLeast(0, line11 - line12);
+  return { line1, line3, line4, line6, line7, line8, line9, line10, line11, line12, line13 };
+}
+
 /* Lines 1–21 of one column (irs-2210-inst-2025::sec::line-1-2::b01 to line-18::b01). */
 function annualizedTax(
   column: AnnualizedColumnInputs,
@@ -100,18 +127,9 @@ function annualizedTax(
   hasSelfEmployment: boolean,
 ) {
   const factor = ANNUALIZATION_AMOUNTS[index];
-  const line1 = roundDollars(column.adjustedGrossIncome);
-  const line3 = roundDollars(line1 * factor);
-  const line4 = inputs.itemizes ? roundDollars(column.itemizedDeductions) : 0;
-  const line6 = inputs.itemizes ? roundDollars(line4 * factor) : undefined;
-  const line7 = roundDollars(column.standardDeduction);
-  const line8 = Math.max(line6 ?? 0, line7);
-  const line9 = roundDollars(column.qbiDeduction);
-  const line10 = line8 + line9;
-  const line11 = line3 - line10;
-  const line12 = 0;
-  const line13 = atLeast(0, line11 - line12);
-  const line14 = taxOnAnnualizedIncome(line13, column, factor, inputs.filingStatus);
+  const income = taxableIncomeLines(column, index, inputs.itemizes);
+  const line14 =
+    column.line14 ?? taxOnAnnualizedIncome(income.line13, column, factor, inputs.filingStatus);
   const partII = hasSelfEmployment
     ? annualizedSelfEmploymentTax(column.selfEmployment, index)
     : undefined;
@@ -121,10 +139,7 @@ function annualizedTax(
   const line18 = roundDollars(column.credits);
   const line19 = atLeast(0, line17 - line18);
   const line21 = roundDollars(line19 * APPLICABLE_PERCENTAGES[index]);
-  return {
-    ...{ line1, line3, line4, line6, line7, line8, line9, line10, line11, line12, line13 },
-    ...{ line14, line15, line16, line17, line18, line19, line21, partII },
-  };
+  return { ...income, ...{ line14, line15, line16, line17, line18, line19, line21, partII } };
 }
 
 /*

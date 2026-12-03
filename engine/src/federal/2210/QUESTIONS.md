@@ -77,11 +77,12 @@ The Part III columns are not a limit (item 17).
 - Default: Schedule AI is unsupported with a Schedule 1-A deduction, Form 8615, a Form 4952 line 4g election, or an amount on Schedule 2 line 1z.
 - Changes dollars: not applicable (unsupported).
 - Not now: each case needs a per-period amount that no fact holds yet, and no scenario combines it with the annualized method.
+- Done (law audit 2210-F14 to F18, `annualizedTax.ts`, `scheduleAIInputs.ts`): line 14 of column (d) is Form 1040's own tax on income (the Schedule D Tax Worksheet, the Foreign Earned Income Tax Worksheet, Schedule J); columns (a)–(c) run the same worksheets on the period's annualized amounts, with the period fact's `twentyEightPercentRateGain`, `unrecapturedSection1250Gain`, `foreignExcludedIncome` and `electedFarmIncome` (absent: none). Line 14 takes 75% of a section 1062(a) liability off each column whose period includes the sale (`farmer_estimated_tax.section_1062_income_date`). Column (d) line 16 adds what Form 1040 line 16 adds to the tax on income (Forms 8814, 4972, 8621, 8978, an education credit recapture). A Schedule J election with a capital gain part (line 2b) is unsupported in a period that has elected farm income.
 
 ## 11. Schedule AI column (d) line 18 (kind 2, no work)
 
 - Source: "the same type of credits as allowed on Form 2210, Part I, lines 1 and 3" (line-18::b01).
-- Default: Form 1040 line 18 minus line 22 (the nonrefundable credits that line 22 used) plus Part I line 3.
+- Default: Form 1040 line 18 minus line 22 (the nonrefundable credits that line 22 used) plus Part I line 3 without its section 1062 part (line 14 takes that).
 - Changes dollars: no; it keeps column (d) line 19 equal to Part I line 4.
 
 ## 12. The 2024 AGI for the 110% test after a change to or from a joint return

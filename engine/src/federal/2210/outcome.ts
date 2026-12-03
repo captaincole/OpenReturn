@@ -6,9 +6,8 @@
 
 import { valueOrGap } from "../../defineForm.js";
 import { isUnsupported } from "../../lineAmount.js";
-import { atLeast, numberOrBlank, sum } from "../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { standardDeduction } from "../1040/deductions.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { SECTION_1062_SHARE } from "../2210-f/lines.js";
 import type { Form2210Answers, Form2210FilingInfo } from "./filingInfo.js";
@@ -19,13 +18,10 @@ import {
   partIGap,
   partIReturnAmounts,
   scheduleAIGap,
-  SELF_EMPLOYMENT_TAX,
-  yearColumnAmounts,
   type PartIReturnAmounts,
   type ReturnAccessor,
 } from "./returnAmounts.js";
-import type { AnnualizedColumnInputs, ScheduleAIInputs } from "./scheduleAI.js";
-import { netEarningsFromProfit } from "./scheduleAIPartII.js";
+import { scheduleAIInputs } from "./scheduleAIInputs.js";
 
 export type Form2210Info = Form2210FilingInfo & Form1040FilingInfo;
 
@@ -66,46 +62,6 @@ function partIInputs(amounts: PartIReturnAmounts, answers: Form2210Answers, mfs:
     : base;
 }
 
-/* Schedule AI columns (a)–(c) from the stated periods and (d) from the return. */
-function scheduleAIInputs(
-  form: ReturnAccessor,
-  info: Form2210Info,
-  answers: Form2210Answers,
-  partIExtras: { line2: number; line3: number },
-): Omit<ScheduleAIInputs, "requiredAnnualPayment"> | undefined {
-  const year = yearColumnAmounts(form, info);
-  const itemizes = info.useItemizedDeductions === true;
-  const standard = itemizes ? standardDeduction(info) : form["form-1040.line.12e"];
-  if (!year || typeof standard !== "number" || !info.filingStatus) return undefined;
-  const periods: AnnualizedColumnInputs[] = (answers.annualizedPeriods ?? []).map((period) => ({
-    adjustedGrossIncome: period.adjustedGrossIncome,
-    itemizedDeductions: period.itemizedDeductions ?? 0,
-    standardDeduction: standard,
-    qbiDeduction: period.qbiDeduction ?? 0,
-    qualifiedDividends: period.qualifiedDividends ?? 0,
-    netCapitalGain: period.netCapitalGain ?? 0,
-    otherTaxes: period.otherTaxes ?? 0,
-    credits: period.credits ?? 0,
-    selfEmployment: {
-      netEarnings: netEarningsFromProfit(period.selfEmploymentProfit ?? 0),
-      socialSecurityWages: period.socialSecurityWages ?? 0,
-    },
-  }));
-  const yearColumn: AnnualizedColumnInputs = {
-    ...year,
-    standardDeduction: standard,
-    /* Line 16 (line-16::b01): Part I line 2 except SE tax, plus AMT, Form 4972 and Form 8814 tax. */
-    otherTaxes: partIExtras.line2 - sum(form[SELF_EMPLOYMENT_TAX]) + year.taxesBeyondLine2,
-    /* Line 18 (line-18::b01): the credits of Part I lines 1 and 3. */
-    credits: year.nonrefundableCredits + partIExtras.line3,
-    selfEmployment: {
-      netEarnings: year.selfEmploymentNetEarnings,
-      socialSecurityWages: year.socialSecurityWages,
-    },
-  };
-  return { columns: [...periods, yearColumn], itemizes, filingStatus: info.filingStatus };
-}
-
 /*
  * Box D treats "the federal income tax withheld" as paid when withheld
  * (table-1-estimated-tax-payments::b02): the dated amounts must be all of line 6.
@@ -117,6 +73,12 @@ function datedWithholdingGap(answers: Form2210Answers, lines: PartILines): strin
     ? undefined
     : `The withholding stated by date adds up to ${dated}, not line 6 (${lines.line6}), so box D cannot be figured.`;
 }
+
+/* Schedule AI line 14's section 1062 reduction needs the day the sale's income is included. */
+const section1062DateWaits = (answers: Form2210Answers) =>
+  answers.annualizedPeriods !== undefined &&
+  answers.section1062NetTaxLiability !== undefined &&
+  answers.section1062IncomeDay === undefined;
 
 /*
  * The tax paid with the return on the stated day: Form 1040 line 24 less line
@@ -166,7 +128,8 @@ function formInputs(
       ? answers.noLiabilityFullYearResident === undefined
       : answers.priorYearTax === undefined || answers.priorYearAgi === undefined) ||
     (answers.waiver?.request === "part" && answers.waiver.amount === undefined) ||
-    answers.annualizedPeriodsIncomplete;
+    answers.annualizedPeriodsIncomplete ||
+    section1062DateWaits(answers);
   const paidWithReturn = returnPayment(form, answers);
   if (!amounts || waits || !info.filingStatus || paidWithReturn === "waiting") return "waiting";
   if (isUnsupported(paidWithReturn)) return paidWithReturn;
@@ -178,8 +141,11 @@ function formInputs(
   if (answers.annualizedPeriods) {
     const gap = scheduleAIGap(form, info);
     if (gap) return unsupported(gap);
-    annualized = scheduleAIInputs(form, info, answers, { line2: lines.line2, line3: lines.line3 });
-    if (!annualized) return "waiting";
+    const refundableCredits = roundDollars(amounts.refundableCredits);
+    const ai = scheduleAIInputs(form, info, answers, { line2: lines.line2, refundableCredits });
+    if (ai === "waiting") return "waiting";
+    if (isUnsupported(ai)) return ai;
+    annualized = ai;
   }
   return {
     partI,

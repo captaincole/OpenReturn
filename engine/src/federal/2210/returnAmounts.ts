@@ -17,7 +17,6 @@ import {
   FORM_8689_LINE_46_ID,
   usviCreditOf,
 } from "../8689/results.js";
-import { figuredForm8814 } from "../8814/totals.js";
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 
 export type ReturnAccessor = { readonly [fieldId: string]: unknown };
@@ -192,8 +191,8 @@ export interface YearColumnAmounts {
   qbiDeduction: number;
   qualifiedDividends: number;
   netCapitalGain: number;
-  /* Line 16 without the Part I line 2 taxes: AMT, Form 4972 and Form 8814 tax. */
-  taxesBeyondLine2: number;
+  /* Part of line 16: the alternative minimum tax (scheduleAIInputs.ts adds the rest). */
+  alternativeMinimumTax: number;
   /* Line 18 without Part I line 3: the nonrefundable credits Form 1040 line 22 used. */
   nonrefundableCredits: number;
   selfEmploymentNetEarnings: number;
@@ -215,11 +214,7 @@ export function yearColumnAmounts(
     qbiDeduction: sum(form["form-1040.line.13a"]),
     qualifiedDividends: sum(form["form-1040.line.3a"]),
     netCapitalGain: netLongTermGain(form),
-    taxesBeyondLine2: sum(
-      form["schedule-2.0.line.2_alternative_minimum_tax"],
-      info.form4972Tax,
-      figuredForm8814(info.form8814Totals)?.line15,
-    ),
+    alternativeMinimumTax: sum(form["schedule-2.0.line.2_alternative_minimum_tax"]),
     nonrefundableCredits: atLeast(0, line18 - line22),
     selfEmploymentNetEarnings: sum(form["schedule-se.0.line.6"]),
     /*

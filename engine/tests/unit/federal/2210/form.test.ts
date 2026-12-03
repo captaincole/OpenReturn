@@ -243,6 +243,7 @@ describe("Form 2210 line 3: a section 1062(a) election (2210-F3)", () => {
     const facts = [
       ...bashere.facts,
       row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability, 4000),
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate, "2025-10-01"),
     ];
     const result = evaluate(bashere, facts);
     expect(result.value("form-2210", "0.line.3_other_payments_refundable_credits")).toBe(4000);
@@ -308,5 +309,26 @@ describe("Form 2210: the return filed and paid before April 15, 2026 (2210-F5)",
   it("a date that cannot be read is a gap", () => {
     const result = evaluate(bashere, filedOn("March 2"));
     expect(isGap(result.field("form-1040", "line.38"))).toBe(true);
+  });
+});
+
+/*
+ * Law audit 2210-F17 on a whole return: with Schedule AI periods and a section
+ * 1062(a) liability, Cade asks the day the sale's income is included.
+ */
+describe("Form 2210 Schedule AI: a section 1062(a) sale's date (2210-F17)", () => {
+  it("is asked when the liability and the periods are stated", () => {
+    const facts = [
+      ...bashere.facts,
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability, 4000),
+    ];
+    const waiting = evaluate(bashere, facts);
+    expect(waiting.missing).toEqual([FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate]);
+    expect(waiting.line1040("line.38")).toBeUndefined();
+    const dated = [
+      ...facts,
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate, "2025-10-01"),
+    ];
+    expect(evaluate(bashere, dated).missing).toEqual([]);
   });
 });

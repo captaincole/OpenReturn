@@ -92,6 +92,20 @@ export interface AnnualizedPeriodFactValue {
   /* The period's qualified dividends and net capital gain, for the line 14 tax. */
   qualifiedDividends?: number;
   netCapitalGain?: number;
+  /*
+   * Line 14 by the Schedule D Tax Worksheet: the period's 28% rate gain and
+   * unrecaptured section 1250 gain (irs-2210-inst-2025::sec::line-14::b01;
+   * Pub. 505 Worksheet 2-8, lines 5 and 6).
+   */
+  twentyEightPercentRateGain?: number;
+  unrecapturedSection1250Gain?: number;
+  /*
+   * Line 14 with Form 2555: the foreign earned income and housing amount
+   * excluded or deducted for the period (Pub. 505 Worksheet 2-9, line 2).
+   */
+  foreignExcludedIncome?: number;
+  /* Line 14 with Schedule J: the period's elected farm income (Schedule J line 2a). */
+  electedFarmIncome?: number;
   /* Line 16: other taxes owed because of events in the period (AMT, NIIT, Additional Medicare Tax, …). */
   otherTaxes?: number;
   /* Line 18: the credits of Part I lines 1 and 3 earned in the period, figured on annualized items. */

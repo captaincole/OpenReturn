@@ -92,7 +92,8 @@ function answers(
   const datedWithholding = datedPayments(withholdingFacts);
   if (withholdingFacts.length > 0 && datedWithholding === undefined) return undefined;
   const returnFiledAndPaidOn = statedDay(inputs, ESTIMATED_TAX_KEYS.returnFiledAndPaidOn);
-  if (returnFiledAndPaidOn === "bad date") return undefined;
+  const section1062IncomeDay = statedDay(inputs, FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate);
+  if (returnFiledAndPaidOn === "bad date" || section1062IncomeDay === "bad date") return undefined;
   const noTwelveMonthReturn = inputs.factByKey.get(PRIOR_YEAR_KEYS.noTwelveMonthReturn) === true;
   const request = inputs.factByKey.get(ESTIMATED_TAX_KEYS.waiverRequest);
   const joint = inputs.factByKey.get(PRIOR_YEAR_KEYS.filedJointReturn);
@@ -110,6 +111,7 @@ function answers(
     datedWithholding: withholdingFacts.length > 0 ? datedWithholding : undefined,
     returnFiledAndPaidOn,
     section1062NetTaxLiability: num(inputs, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability),
+    section1062IncomeDay,
     annualizedPeriods: periods.complete ? periods.values : undefined,
     annualizedPeriodsIncomplete: periods.stated.length > 0 && !periods.complete,
     farmerTestWaits: farmer.waitingKeys.length > 0,
@@ -198,6 +200,10 @@ function required(
   if (form.waiver?.request === "part") asked[ESTIMATED_TAX_KEYS.waiverAmount] = form.waiver.amount;
   if (periods.stated.length > 0) {
     periods.keys.forEach((key, index) => (asked[key] = periods.values[index]));
+    /* Schedule AI line 14 takes the section 1062 reduction from the periods that include the sale. */
+    if (form.section1062NetTaxLiability !== undefined) {
+      asked[FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate] = form.section1062IncomeDay;
+    }
   }
   return missingInputs(asked);
 }

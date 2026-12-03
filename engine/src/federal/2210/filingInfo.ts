@@ -28,6 +28,8 @@ export interface Form2210Answers {
    * (farmer_estimated_tax.section_1062_net_tax_liability); undefined with none.
    */
   section1062NetTaxLiability?: number;
+  /* The day its income is included (farmer_estimated_tax.section_1062_income_date), for Schedule AI line 14. */
+  section1062IncomeDay?: DayNumber;
   /* Farm income is on the return and the two-thirds test is not answered (2210-f/farmerTest.ts). */
   farmerTestWaits: boolean;
 }
