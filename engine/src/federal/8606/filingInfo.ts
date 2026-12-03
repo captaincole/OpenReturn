@@ -16,8 +16,8 @@ export interface IraHolder {
   basis: number;
   /* Line 7: the distributions less rollovers, Roth conversions and an HSA funding distribution, at least 0, cents kept. */
   line7: number;
-  /* Box 2a of the code 8 rows (a 2025 contribution returned), which are not on line 7; line 4b takes them. */
-  returnedEarnings?: number;
+  /* Box 2a of the code 8 rows (a 2025 contribution returned) and code 4 rows (an inherited IRA), not on line 7; line 4b takes them. */
+  offLine7Taxable?: number;
   /* Part I applies (the bullets at the top of Part I). Then line 15c, not the 1099-Rs, gives 1040 line 4b. */
   partI: boolean;
   /*

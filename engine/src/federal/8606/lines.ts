@@ -286,13 +286,13 @@ export function line4bOfFilers(
 }
 
 /*
- * The earnings of returned 2025 contributions (code 8) of each Part I filer.
- * They are not on line 7 (resolveInfo.ts), and Form 1040 takes a Part I
- * filer's traditional rows from line 15c, so line 4b adds them here
- * (irs-8606-inst-2025::sec::return-of-ira-contributions::b01). A person
+ * The taxable part of each Part I filer's rows that are not on line 7: the
+ * earnings of a returned 2025 contribution (code 8) and an inherited IRA's
+ * distribution (code 4, resolveInfo.ts). Form 1040 takes a Part I filer's
+ * traditional rows from line 15c, so line 4b adds these here. A person
  * without Part I keeps them in the rows' box 2a.
  */
-export function returnedEarningsOfPartIFilers(filers: readonly IraHolder[] | undefined): number {
+export function offLine7TaxableOfPartIFilers(filers: readonly IraHolder[] | undefined): number {
   const partI = (filers ?? []).filter((holder) => holder.partI);
-  return sum(...partI.map((holder) => holder.returnedEarnings));
+  return sum(...partI.map((holder) => holder.offLine7Taxable));
 }

@@ -219,3 +219,26 @@ describe("8606-F1: what line 7 leaves out (irs-8606-inst-2025::sec::line-7::b01)
     expect(run.value("form-8606", LINE_7)).toBe(16000);
   });
 });
+
+describe("8606-F2: an inherited IRA does not share the person's own basis", () => {
+  /* $20,000 from a parent's traditional IRA, no basis: code 4, IRA box checked. */
+  const inherited: TaxFactRow = {
+    ...base.facts.find((fact) => fact.key === TAXPAYER)!,
+    id: "f-inherited",
+    key: makeRetirementDistributionFactKey("granite-trust", "inherited"),
+    value: {
+      payerName: "Granite Trust Company",
+      owner: "taxpayer",
+      box1: 20000,
+      box2a: 20000,
+      box7: "4",
+      box7IraSepSimple: true,
+    },
+  };
+
+  it("the code 4 row is not on line 7, and all of it stays on line 4b (Pub. 590-B)", () => {
+    const run = evaluate([...base.facts, inherited]);
+    expect(run.value("form-8606", "0.line.7_traditional_ira_distributions")).toBe(17000);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 20000);
+  });
+});

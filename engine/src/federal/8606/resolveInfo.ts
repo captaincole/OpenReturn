@@ -46,25 +46,33 @@ function ownRows(inputs: ResolverInputs, owner: IraOwner): RetirementDistributio
  * contribution or distribution on Form 8606", return-of-ira-contributions::b01,
  * b03); "Recharacterizations" (codes N and R, which a payer reports with the
  * IRA box not checked, irs-1099r-inst-2025::sec::box-7-distribution-code-s::b01).
+ * An inherited IRA (code 4, a distribution to a beneficiary) is not on the
+ * person's own form either: "you can't combine this basis with any basis you
+ * have in your own traditional IRA(s)" (irs-pub-590b-2025::sec::traditional-iras::b05),
+ * and its own Form 8606 is "for the IRA from each decedent"
+ * (irs-8606-inst-2025::sec::specific-instructions::b01).
  */
 const RETURNED_THIS_YEAR = "8";
-const NOT_ON_FORM_8606 = [...ROTH_IRA_CODES, "Y", RETURNED_THIS_YEAR, "P", "N", "R"];
+const INHERITED = "4";
+const QCD = "Y";
+const NOT_ON_FORM_8606 = [...ROTH_IRA_CODES, QCD, RETURNED_THIS_YEAR, "P", "N", "R", INHERITED];
 
 /*
- * A 2025 contribution returned by the due date: "include the related earnings
- * on your 2025 Form 1040 ... line 4b" (return-of-ira-contributions::b01). Box
- * 2a as Form 1040 reads a row (rowTaxable). Line 4b adds it for a Part I filer,
- * whose traditional rows it otherwise takes from line 15c (lines.ts).
+ * The taxable part of the rows above that Form 1040 line 4b still takes: a 2025
+ * contribution returned ("include the related earnings on your 2025 Form 1040
+ * ... line 4b", return-of-ira-contributions::b01) and an inherited IRA's
+ * distribution, box 2a as Form 1040 reads a row (rowTaxable). Line 4b adds it
+ * for a Part I filer, whose traditional rows it otherwise takes from line 15c
+ * (lines.ts). A code Y row keeps its own rule (the QCD, Form 1040 Exception 3).
  */
-function returnedEarnings(own: RetirementDistributionFactValue[]): number {
-  const returned = own.filter(
-    (row) => row.box7IraSepSimple && hasDistributionCode(row, [RETURNED_THIS_YEAR]),
+function offLine7Taxable(own: RetirementDistributionFactValue[]): number {
+  const kept = own.filter(
+    (row) =>
+      row.box7IraSepSimple &&
+      hasDistributionCode(row, [RETURNED_THIS_YEAR, INHERITED]) &&
+      !hasDistributionCode(row, [...ROTH_IRA_CODES, QCD]),
   );
-  return sum(
-    ...returned.filter((row) => !hasDistributionCode(row, ROTH_IRA_CODES)).map(
-      (row) => rowTaxable(row) ?? row.box1,
-    ),
-  );
+  return sum(...kept.map((row) => rowTaxable(row) ?? row.box1));
 }
 
 /*
@@ -151,7 +159,7 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
     iraDistributionsGross: gross,
     basis,
     line7,
-    returnedEarnings: returnedEarnings(own),
+    offLine7Taxable: offLine7Taxable(own),
     partI: ira !== undefined && (partIApplies(ira, basis, line7) || worksheet.line1FromWorksheet),
     ...worksheet,
     rothDistribution: rothRows.length > 0,
@@ -168,7 +176,10 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
  * distribution here); a Roth conversion; or a Roth IRA distribution (codes J,
  * T). Part III reads the Roth IRA answers (partIII.ts); their notOnLine19 holds a
  * Roth rollover or a return of contributions, the bullet's exceptions.
- * Inherited IRAs and divorce transfers have no facts yet.
+ * An inherited IRA (code 4) is not on the person's own form; an inherited IRA
+ * with the decedent's basis needs a Form 8606 of its own, which the engine
+ * does not make, and no fact says one has basis. Divorce transfers have no
+ * facts yet.
  */
 export function mustFile8606(holder: IraHolder): boolean {
   const ira = holder.ira ?? {};
