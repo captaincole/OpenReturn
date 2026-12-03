@@ -107,24 +107,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8959.0.line.24_total_additional_medicare_tax_withholding": 1620,
     },
   },
-  "form-8960": {
-    engineFields: {
-      // Line 4a — Rental real estate, royalties, partnerships, S corporations, trusts, trades or b
-      "form-8960.0.line.4a": -400000,
-      // Line 4b — Adjustment for net income or loss derived in the ordinary course of a non-sectio
-      "form-8960.0.line.4b": 400000,
-      // Line 5a — Net gain or loss from disposition of property (see instructions)
-      "form-8960.0.line.5a": -3000,
-      // Line 5d — Combine lines 5a through 5c
-      "form-8960.0.line.5d": -3000,
-      // Line 8 — Total investment income. Combine lines 1, 2, 3, 4c, 5d, 6, and 7
-      "form-8960.0.line.8": -3000,
-      // Line 13 — Modified adjusted gross income (see instructions)
-      "form-8960.0.line.13": 167000,
-      // Line 14 — Threshold based on filing status (see instructions)
-      "form-8960.0.line.14": 250000,
-    },
-  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1

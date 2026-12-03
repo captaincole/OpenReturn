@@ -130,6 +130,10 @@ export const juniperK1: PartnershipK1FactValue = {
 const juniperHolding: K1HoldingFactValue = {
   owner: "taxpayer",
   materiallyParticipated: false,
+  // A full-time hydrologist, not a real estate professional: the credit is passive (8582-cr-F1).
+  realEstateProfessional: false,
+  // He bought the interest in 2018: Worksheet 3, Form 8582-CR line 3a (8582-cr-F2).
+  interestAcquiredBefore1990: false,
   allInvestmentAtRisk: true,
   partnershipBasisAtStart: 60000,
 };
@@ -163,7 +167,12 @@ export const alarFacts: TaxFactRow[] = [
     juniperK1,
     "Schedule K-1 (Form 1065) (docs/02-schedule-k1-juniper-flats-housing.pdf).",
   ),
-  fact("k1", makeK1HoldingFactKey(JUNIPER_ID), juniperHolding, VERBAL),
+  fact(
+    "k1",
+    makeK1HoldingFactKey(JUNIPER_ID),
+    juniperHolding,
+    `${VERBAL}: not a real estate professional; bought the interest in 2018.`,
+  ),
   // A full-time hydrologist: not a real estate professional, so both credits are passive (Form 8582-CR).
   fact("rental", RENTAL_KEYS.realEstateProfessional, false, `${VERBAL}: he works full time.`),
 ];

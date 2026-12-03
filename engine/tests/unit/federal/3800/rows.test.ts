@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { allocate, claimOf } from "../../../../src/federal/3800/allocation.js";
+import { partVRow } from "../../../../src/federal/3800/breakdown.js";
 import { isGap } from "../../../../src/federal/3800/cells.js";
 import type { Carryover, CurrentCredit } from "../../../../src/federal/3800/credits.js";
 import {
@@ -218,5 +219,52 @@ describe("one Part IV row", () => {
     ]);
     expect(row).toMatchObject({ d: 1_000, e: 350 });
     expect(row.f).toBeUndefined();
+  });
+});
+
+describe("Part V column (i)(1) with an elective payment (3800-F39, part-v-3::b03, ::b04)", () => {
+  /*
+   * A Form 7207 facility's $10,000 credit, all of it elected for the section
+   * 6417 payment, of which $6,000 is applied against tax: column (h)(2) is $0,
+   * so column (i)(1) cannot print the $6,000 (it belongs in column (i)(2)).
+   */
+  const credit: CurrentCredit = {
+    line: "1b",
+    key: "facility-1",
+    amount: 10_000,
+    passive: false,
+    electivePayment: { amount: 10_000, registrationNumber: "EPE-0001" },
+  };
+
+  it("is not the used credit: column (h)(1) is a gap, so (i)(1) is too", () => {
+    const row = partVRow(credit, 6_000);
+    expect(isGap(row.i1 as never)).toBe(true);
+  });
+
+  it("without an elective payment it is the used credit", () => {
+    const row = partVRow({ ...credit, electivePayment: undefined }, 6_000);
+    expect(row.i1).toBe(6_000);
+  });
+});
+
+describe("Part V column (k) after a payroll tax election (3800-F12, carryback-and-carryforward-of::b03, ::b04)", () => {
+  /*
+   * A qualified small business's own $20,000 research credit on line 4i, $15,000
+   * of it elected as a payroll tax credit on Form 6765 line 36, none of it used
+   * against tax: "No amount elected as a payroll tax credit can be ... included
+   * in the carryforward", so column (k) carries $5,000, not $20,000.
+   */
+  const credit: CurrentCredit = { line: "4i", key: "research", amount: 20_000, passive: false };
+
+  it("subtracts Form 6765 line 36 from the row's carryforward", () => {
+    expect(partVRow(credit, 0, 15_000).k).toBe(5_000);
+  });
+
+  it("waits while line 36 waits", () => {
+    expect(partVRow(credit, 0, "waiting").k).toBeUndefined();
+  });
+
+  it("no election: the carryforward is column (h)(2) less the used credit", () => {
+    expect(partVRow(credit, 0).k).toBe(20_000);
   });
 });

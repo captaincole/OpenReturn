@@ -23,8 +23,26 @@ export type ForeignAssetPart = "deposit_account" | "custodial_account" | "other_
  * Who owns it. On a joint return every owner is on the form; on any other
  * return a spouse's own asset is not (joint-interest-valuation::b01).
  * "joint_with_other": owned with someone who is not the spouse.
+ * "child": a child's own asset. A parent who files Form 8814 for the child has
+ * an interest in it and reports its whole value
+ * (irs-8938-inst-2025::sec::interests-in-assets-generating::b01,
+ * married-specified-individuals::b01; 26 CFR 1.6038D-2(b)(3)); without the
+ * election it is not on the parent's form.
  */
-export type ForeignAssetOwner = "taxpayer" | "spouse" | "joint_with_spouse" | "joint_with_other";
+export type ForeignAssetOwner =
+  "taxpayer" | "spouse" | "joint_with_spouse" | "joint_with_other" | "child";
+
+/*
+ * A child's asset: the part of the child's Form 8814 amounts that this asset
+ * paid (Form 8814 line 1a taxable interest, line 2a ordinary dividends, line 3
+ * capital gain distributions), in U.S. dollars. Part III reports them where
+ * Form 8814 does. Absent: none.
+ */
+export interface ChildAssetIncome {
+  interest?: number;
+  ordinaryDividends?: number;
+  capitalGainDistributions?: number;
+}
 
 export type ForeignEntityType = "partnership" | "corporation" | "trust" | "estate";
 export type ForeignPartyType = "individual" | ForeignEntityType;
@@ -84,10 +102,16 @@ export interface ForeignFinancialAssetFactValue {
   /*
    * The highest fair market value during the tax year, in the currency of
    * `foreignCurrency` (U.S. dollars without one). A value below zero counts as zero
-   * (irs-8938-inst-2025::sec::assets-with-no-positive-value::b01).
+   * (irs-8938-inst-2025::sec::assets-with-no-positive-value::b01). For a person
+   * who died during the year, the period ends on the date of death
+   * (exception-for-partial-tax-years::b01, Example 13).
    */
   maximumValue: number;
-  /* The value on the last day of the tax year, in the same currency: 0 for an account closed or an asset disposed of. */
+  /*
+   * The value on the last day of the tax year (the date of death for a person
+   * who died during it), in the same currency: 0 for an account closed or an
+   * asset disposed of.
+   */
   yearEndValue: number;
   foreignCurrency?: AssetInForeignCurrency;
   /* "MM/DD/YYYY" or "Various": opened or acquired during the tax year. Absent: held before it began. */
@@ -106,6 +130,23 @@ export interface ForeignFinancialAssetFactValue {
    * (irs-8938-inst-2025::sec::exceptions-to-reporting::b01, foreign-grantor-trusts::b01).
    */
   reportedOnOtherForm?: boolean;
+  /*
+   * true: the owner is a bona fide resident of a U.S. possession, and the asset
+   * is one of that possession's own: an account at a financial institution
+   * organized there (or at a branch under the same reporting rules), stock,
+   * securities or an interest in an entity organized there, or an instrument
+   * whose foreign issuers and counterparties are of that possession. Left out
+   * of the threshold and of the form (26 CFR 1.6038D-7(c),
+   * 1.6038D-2(a)(6)(i); irs-8938-inst-2025::sec::special-rules::b01). Form
+   * 8938 asks it when a fact says someone on the return is a bona fide
+   * resident of a possession (federal/8938/assetsCounted.ts).
+   */
+  possessionAsset?: boolean;
+  /*
+   * A child's asset (owner "child") only: its part of the child's Form 8814
+   * amounts. Form 8938 asks it when it reports the asset; {} for none.
+   */
+  childIncome?: ChildAssetIncome;
   /*
    * Part VI only: the person's answer whether the asset is a financial account
    * for Schedule B line 7a and FinCEN Form 114. true: shares in a mutual fund or
@@ -154,6 +195,14 @@ export const FOREIGN_ASSET_KEYS = {
   spouseIsSpecifiedIndividual: "foreign_assets.spouse_is_specified_individual",
   /* Part IV counts (ExceptedFormsFactValue). */
   exceptedForms: "foreign_assets.excepted_forms",
+  /*
+   * false: the person is not required to file an income tax return for the
+   * year (a Form 1040 filed only to claim a refund), so no Form 8938 files
+   * (irs-8938-inst-2025::sec::who-must-file::b01, 26 CFR 1.6038D-2(a)(7)).
+   * Asked only when the assets reach the threshold and the facts do not show
+   * gross income at the filing threshold (federal/8938/returnRequired.ts).
+   */
+  incomeTaxReturnRequired: "foreign_assets.income_tax_return_required",
 } as const;
 
 export function makeForeignFinancialAssetFactKey(accountSlug: string): string {

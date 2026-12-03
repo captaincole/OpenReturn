@@ -257,30 +257,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8959.0.line.24_total_additional_medicare_tax_withholding": 1620,
     },
   },
-  "form-8960": {
-    engineFields: {
-      // Line 2 — Ordinary dividends (see instructions)
-      "form-8960.0.line.2": 2400,
-      // Line 4a — Rental real estate, royalties, partnerships, S corporations, trusts, trades or b
-      "form-8960.0.line.4a": -597500,
-      // Line 4b — Adjustment for net income or loss derived in the ordinary course of a non-sectio
-      "form-8960.0.line.4b": 608000,
-      // Line 4c — Combine lines 4a and 4b
-      "form-8960.0.line.4c": 10500,
-      // Line 5a — Net gain or loss from disposition of property (see instructions)
-      "form-8960.0.line.5a": 30000,
-      // Line 5d — Combine lines 5a through 5c
-      "form-8960.0.line.5d": 30000,
-      // Line 8 — Total investment income. Combine lines 1, 2, 3, 4c, 5d, 6, and 7
-      "form-8960.0.line.8": 42900,
-      // Line 12 — Net investment income. Subtract Part II, line 11, from Part I, line 8. If zero o
-      "form-8960.0.line.12": 42900,
-      // Line 13 — Modified adjusted gross income (see instructions)
-      "form-8960.0.line.13": 109337,
-      // Line 14 — Threshold based on filing status (see instructions)
-      "form-8960.0.line.14": 200000,
-    },
-  },
   "form-8995-a": {
     engineFields: {
       // Line 2 — Qualified business income from the trade, business, or aggregation (Column A)

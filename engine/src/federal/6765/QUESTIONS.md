@@ -113,7 +113,7 @@ None. The section 280C reduction follows the shape main already has for credits 
 
 ## Proposals for a discussion
 
-- **Form 3800's carryforward after a payroll tax election.** "The unused credit for the current year is determined by reducing the amount on Part I, line 6, and Part II, line 36, by the amount on Form 6765, line 36" (`irs-3800-inst-2025::sec::carryback-and-carryforward-of::b03`). Form 3800's carryforward columns (Part III column (i), Part V column (i)) do not subtract line 36 yet. They print only with a transfer or elective payment election or two sources on one line, and no scenario has both. The change is in `federal/3800` (allocation), so it waits for a person.
+- **Form 3800's carryforward after a payroll tax election.** "The unused credit for the current year is determined by reducing the amount on Part I, line 6, and Part II, line 36, by the amount on Form 6765, line 36" (`irs-3800-inst-2025::sec::carryback-and-carryforward-of::b03`). Done (3800-F12, 2026-12-03): Form 3800 Part V column (k), the row's carryforward, subtracts line 36 from the Form 6765 row.
 - **Research in a farm, a rental or a K-1 entity of one's own.** The fact names a Schedule C business only. Research in a Schedule F farm is a gap on line 28.
 - **Capitalized research expenditures.** A taxpayer who elects section 174A(c) amortization reduces the capital account, not the deduction (`item-a-section-280c-election::b01`). The engine has no section 174A amortization, so it always reduces the Schedule C lines.
 

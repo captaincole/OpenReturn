@@ -30,6 +30,12 @@ export const TradeInputSchema = z.object({
     .describe(
       "The Basis column as printed, including supplemental basis on a noncovered sale. Omit only when the column is blank. Never pass 0 for a blank.",
     ),
+  notStock: z
+    .boolean()
+    .optional()
+    .describe(
+      "True when the property sold is not stock or a fund share (a bond, an option, other property). Form 8949 then prints the description with no share count. Omit for stock.",
+    ),
   adjustmentCode: z.string().optional().describe("Form 8949 column (f) code, if present"),
   adjustmentAmount: z.number().optional(),
   washSaleLossDisallowed: z.number().optional(),
@@ -109,6 +115,7 @@ async function ingestOneTrade(
     costBasis: input.costBasis,
     adjustmentCode: input.adjustmentCode,
     adjustmentAmount: input.adjustmentAmount,
+    ...(input.notStock === true && { noShareCount: true }),
   };
   const factKey = makeTradeFactKey(slug, tradeId);
   await recordIngestFact(ctx, "investment_income", factKey, trade);

@@ -6,8 +6,10 @@
 
 import {
   ADJUSTMENT_KEYS,
+  AMT_ADJUSTMENT_KEYS,
   AMT_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
+  CARRYOVER_FILING_STATUS_CHANGED_KEY,
   CA_EITC_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
   CA_MISC_DEDUCTION_KEYS,
@@ -55,9 +57,11 @@ import {
   isLiquidationDistributionFactKey,
   isMarketplaceCoverageFactKey,
   isMiscIncomeFact,
+  isNondividendDistributionFactKey,
   isNonemployeeCompensationFactKey,
   isPaymentTransactionsFactKey,
   isPlanDistributionAnswerKey,
+  isRealEstateSaleFactKey,
   isRentalFactKey,
   isReportedBasisFact,
   isRetirementDistributionFact,
@@ -113,6 +117,10 @@ const DOCUMENT_FACTS = [
   (fact: TaxFactRow) => isTaxNotCreditableKey(fact.key),
   // The shareholder's answer for Form 1099-DIV boxes 9 and 10 (schedule-d/saleDocuments.ts).
   (fact: TaxFactRow) => isLiquidationDistributionFactKey(fact.key),
+  // The shareholder's answer for a Form 1099-DIV box 3 nondividend distribution (the same blocks).
+  (fact: TaxFactRow) => isNondividendDistributionFactKey(fact.key),
+  // A sale of real estate held as a capital asset, with its Form 1099-S (schedule-d/realEstateSales.ts).
+  (fact: TaxFactRow) => isRealEstateSaleFactKey(fact.key),
   // A K-1 is read whole; an item with no route shows on Schedule E line 41 as not supported.
   (fact: TaxFactRow) => isK1FactKey(fact.key),
   (fact: TaxFactRow) => isK1HoldingFactKey(fact.key),
@@ -123,12 +131,14 @@ const DOCUMENT_FACTS = [
 
 /* support.test.ts fails when a resolver reads a key that is missing here. */
 export const SIMPLE_FACT_KEYS = new Set<string>([
+  CARRYOVER_FILING_STATUS_CHANGED_KEY,
   ...Object.values(HSA_COVERAGE_KEYS),
   ...Object.values(PRIOR_YEAR_KEYS),
   ...Object.values(HOUSEHOLD_EMPLOYMENT_KEYS),
   ...Object.values(HOME_ENERGY_KEYS),
   ...Object.values(INVESTMENT_INTEREST_KEYS),
   ...Object.values(AMT_KEYS),
+  AMT_ADJUSTMENT_KEYS.gstTaxOnIncomeDistributions,
   ...Object.values(CA_MISC_DEDUCTION_KEYS),
   ...Object.values(CAPITAL_LOSS_CARRYOVER_KEYS),
   ...Object.values(RENTAL_KEYS),

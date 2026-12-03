@@ -3,6 +3,7 @@
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { namesOnReturn } from "../returnNames.js";
+import { line10, line9b } from "./deductions.js";
 import { jointElectionBox, line14Threshold, separateSpouseGap } from "./elections.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { line5b, line5bWaits } from "./line5b.js";
@@ -13,6 +14,7 @@ import {
 } from "./lines.js";
 import { line13, line3, line5c, line7, line8, line9c } from "./modifications.js";
 import { pficBindings } from "./pficLines.js";
+import { tradingProfit } from "./traders.js";
 import type { Form8960 } from "./types.js";
 
 /*
@@ -52,8 +54,9 @@ export function register(): void {
        * ::b02: nonpassive section 162 income goes on line 4b as a negative, a loss as a
        * positive. Line G "Yes" makes every Schedule C business nonpassive. A farm's
        * line 34 reaches Schedule 1 line 6 only with line E "Yes" (a passive farm is a
-       * gap), so line 6 comes out the same way. No fact marks a trader in financial
-       * instruments. A K-1's
+       * gap), so line 6 comes out the same way. A business of trading in financial
+       * instruments keeps its profit in NII (traders.ts); its loss comes out with
+       * the rest, and line 10 deducts what its worksheet allows. A K-1's
        * nonpassive trade or business income or loss on Schedule E Part II comes out
        * the same way (lines.ts nonpassiveK1Adjustments).
        */
@@ -64,9 +67,13 @@ export function register(): void {
         if (rentals === undefined) return undefined;
         const k1s = nonpassiveK1Adjustments(info.passThroughBusiness);
         if (k1s === undefined || !Array.isArray(k1s)) return k1s;
+        const trading = tradingProfit(info.tradingBusinesses ?? []);
+        if (trading === undefined) return undefined;
         const business =
-          info.scheduleCNonpassive === true && typeof scheduleC === "number"
-            ? 0 - scheduleC
+          info.scheduleCNonpassive === true &&
+          typeof scheduleC === "number" &&
+          scheduleC !== trading
+            ? 0 - (scheduleC - trading)
             : undefined;
         const farm = form["schedule-1.0.line.6"];
         const farmAdjustment = typeof farm === "number" ? 0 - farm : undefined;
@@ -92,11 +99,8 @@ export function register(): void {
       "0.line.7": line7,
       "0.line.8": line8,
       "0.line.9d": (form) => sum(form["0.line.9a"], form["0.line.9b"], form["0.line.9c"]),
-      // MANUAL EDIT: line 10 = the taxpayer's stated modifications; blank when they state none.
-      "0.line.10": (_, info) => {
-        const stated = info.additionalModifications;
-        return typeof stated === "number" && stated !== 0 ? roundDollars(stated) : undefined;
-      },
+      // MANUAL EDIT: line 10 = the stated modifications and the early withdrawal penalty (deductions.ts).
+      "0.line.10": line10,
       "0.line.11": (form) => sum(form["0.line.9d"], form["0.line.10"]),
       // MANUAL EDIT: the separate-spouse gap (elections.ts) holds line 12 too.
       "0.line.12": (form, info) =>
@@ -110,14 +114,8 @@ export function register(): void {
         const value = form["schedule-a.0.line.9_investment_interest"];
         return typeof value === "number" ? value : undefined;
       },
-      // MANUAL EDIT: line 9b = the taxpayer's allocation, capped at the SALT actually deducted (Schedule A line 5e).
-      "0.line.9b": (form, info) => {
-        const deducted = form["schedule-a.0.line.5e_salt_cap"];
-        const allocated = info.stateLocalTaxAllocableToInvestmentIncome;
-        return typeof deducted === "number" && typeof allocated === "number"
-          ? Math.min(roundDollars(allocated), deducted)
-          : undefined;
-      },
+      // MANUAL EDIT: line 9b = the taxpayer's allocation, capped at the taxes deducted (deductions.ts).
+      "0.line.9b": line9b,
       // MANUAL EDIT: the allowed miscellaneous investment expenses the taxpayer states (modifications.ts).
       "0.line.9c": line9c,
       // MANUAL EDIT: line 16 = smaller of line 12 or line 15.
@@ -150,5 +148,13 @@ export function register(): void {
       "0.line.20": estateOrTrustOnly,
       "0.line.21": estateOrTrustOnly,
     },
+    /*
+     * MANUAL EDIT: "Attach Form 8960 to your return if your modified adjusted
+     * gross income (MAGI) is greater than the applicable threshold amount"
+     * (irs-8960-inst-2025::sec::who-must-file::b01): line 15, MAGI less the
+     * threshold, holds an amount above 0. The resolver tests an upper bound of
+     * MAGI, so the form leaves the return when the figured line 15 is 0.
+     */
+    filesOnlyWithAmountOn: "form-8960.0.line.15",
   });
 }
