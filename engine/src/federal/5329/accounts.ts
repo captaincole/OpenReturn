@@ -8,6 +8,7 @@ import {
   makeTaxFavoredAccountsFactKey,
   OTHER_INCOME_KEYS,
   readRothIraFact,
+  readSaversCreditFact,
   readTaxFavoredAccountsFact,
   type IraOwner,
   type RetirementDistributionFactValue,
@@ -175,13 +176,34 @@ function partIX(answers: TaxFavoredAccountsFactValue | undefined) {
   return { kind: "lines", lines: partIXLines(inputs) } as const;
 }
 
+/*
+ * The person's Form 5329 answers, with the Roth IRA and ABLE contributions
+ * stated for the saver's credit when these answers state none (law audit
+ * 5329-F16, 5329-F19). Form 8880 line 1 takes "Roth IRA contributions for
+ * 2025, not rollovers or conversions" and the person's own ABLE contributions;
+ * Form 5329 lines 23 and 50 take the same Roth amount and every contribution to
+ * the ABLE account. A part over the limit then asks for these answers (its
+ * year-end value), where the whole ABLE amount is stated.
+ */
+export function accountAnswersOf(
+  inputs: ResolverInputs,
+  owner: IraOwner,
+): TaxFavoredAccountsFactValue | undefined {
+  const answers = readTaxFavoredAccountsFact(inputs.factByKey, owner);
+  const saver = readSaversCreditFact(inputs.factByKey, owner);
+  const roth = answers?.rothIraContributions ?? saver?.rothIraContributions;
+  const able = answers?.ableContributions ?? saver?.ableContributions;
+  if (answers === undefined && roth === undefined && able === undefined) return undefined;
+  return { ...answers, rothIraContributions: roth, ableContributions: able };
+}
+
 /* Every part of Parts II–IX for the person. */
 export function accountsOf(
   inputs: ResolverInputs,
   owner: IraOwner,
   rows: RetirementDistributionFactValue[],
 ): Form5329Accounts {
-  const answers = readTaxFavoredAccountsFact(inputs.factByKey, owner);
+  const answers = accountAnswersOf(inputs, owner);
   const notOnLine19 = readRothIraFact(inputs.factByKey, owner)?.notOnLine19 ?? 0;
   /*
    * MANUAL EDIT: a taxable ABLE distribution stated for Schedule 1 line 8q files Part II too, on the taxpayer's form:
