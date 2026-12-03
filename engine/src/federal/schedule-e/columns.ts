@@ -7,6 +7,7 @@
 
 import { RENTAL_KEYS, rentalsOnReturn, type RentalFactValue } from "../../facts/index.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
+import { withDeclinedRentals } from "../3115/declined.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { ITEMIZE_KEY } from "../8829/deductionChoice.js";
 import { dwellingUseOf } from "../rentals/dwellingUse.js";
@@ -44,9 +45,12 @@ function withDeductionChoice<T extends { value: RentalFactValue }>(
 
 export function rentalColumnsOf(inputs: ResolverInputs): RentalColumns {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  // MANUAL EDIT: a Form 7205 deduction the decision keeps off the return is a gap (7205/declined.ts).
+  // MANUAL EDIT: a Form 7205 deduction, or a Form 3115 adjustment, the decision keeps off the return is a gap (7205/declined.ts, 3115/declined.ts).
   const properties = withDeductionChoice(
-    withDeclinedBuildingGap(rentalsOnReturn(inputs.facts, joint).properties, inputs, joint),
+    withDeclinedRentals(
+      withDeclinedBuildingGap(rentalsOnReturn(inputs.facts, joint).properties, inputs, joint),
+      inputs,
+    ),
     inputs,
   );
   const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));

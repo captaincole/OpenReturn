@@ -30,10 +30,18 @@ export interface DerivationBlocked {
   reason: string;
   missingDecisionKey?: string;
   missingFactKeys?: string[];
-  /** An engine gap: Cade does not ask the user, and a line that reads it is a gap too (gapsOnRead.ts). */
+  /** An engine gap: Cade does not ask the user, and a line that reads it is blank behind it (gapsOnRead.ts). */
   unsupported?: boolean;
   /** A gap that a reading line counts as nothing: see assumedNone(). */
   assumedNone?: boolean;
+  /** A blank line that read a gap: the gap it is behind (gapsOnRead.ts). Not a gap of its own. */
+  behindGap?: GapRoot;
+}
+
+/* The line where a gap starts, and its reason. */
+export interface GapRoot {
+  fieldId: string;
+  reason: string;
 }
 
 export const ok = <T>(

@@ -112,12 +112,14 @@ function worksheetValue(
   if (moneyLine(form, 23, 0) === undefined || gain[0] === undefined) return undefined;
   if (partIII && gain[1] === undefined) return undefined;
   if (form.partI === undefined || form.line19 === undefined) return undefined;
+  if (form.asksTransitionAnswer === true) return undefined;
   return unrecapturedSection1250({
     line9: form.partI.line9,
     line12: form.partI.line12,
     line14: form.partI.line14,
     line19: form.line19,
     line23: form.partII?.line23,
+    gainNotTreatedEarlier: form.sale.gainNotTreatedAsUnrecaptured1997To1999,
     gainThisYear: sum(gain[0], gain[1]),
   });
 }

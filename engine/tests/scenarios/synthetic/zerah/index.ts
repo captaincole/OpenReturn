@@ -33,7 +33,7 @@ const FORM_IDS = [
 /*
  * Schedule CA line 6 column B is a gap: the orchard deducts depreciation, and
  * California's can differ (README.md). Every line below reads it, so the
- * engine leaves each one a gap (gapsOnRead.ts). The hand-checked values hold
+ * engine leaves each one blank behind the gap (gapsOnRead.ts). The hand-checked values hold
  * when California's depreciation is the federal amount.
  */
 const LINE_6B_GAP =

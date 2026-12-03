@@ -110,6 +110,7 @@ const expenses: EmployeeBusinessExpensesFactValue = {
       commutingDays: 230,
       ownership: "owned",
       method: "standard_mileage",
+      standardMileageSinceFirstYear: true,
     },
   ],
   vehicleAvailableOffDuty: true,

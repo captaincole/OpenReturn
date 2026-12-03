@@ -82,16 +82,26 @@ function itemIncreases(items: PassThroughItem[]): Partial<Record<IncreaseLine, n
  * Lines 3j, 3l and 3m are the owner's answers: the excess depletion
  * (::line-3j::b01, from the K-1's box 15 code C information), the basis
  * increase of a credit recapture (sections 50(c)(2) and (5)), and other
- * increases. An answer of 0 or none leaves its line out.
+ * increases. Line 3i adds the CFC inclusions of Schedule K-3 (::line-3i::b01,
+ * ::b02) to the K-1's box 10 income. An answer of 0 or none leaves its line out.
  */
 function statedIncreases(answers: StockBasisAnswers | undefined) {
   const stated = answers?.adjustments;
   const lines: Array<[IncreaseLine, number]> = [
+    ["3i", roundDollars(stated?.cfcInclusions ?? 0)],
     ["3j", roundDollars(stated?.excessDepletion ?? 0)],
     ["3l", roundDollars(stated?.creditRecapture ?? 0)],
     ["3m", roundDollars(stated?.otherIncreases ?? 0)],
   ];
-  return Object.fromEntries(lines.filter(([, amount]) => amount > 0));
+  return lines.filter(([, amount]) => amount > 0);
+}
+
+/* Part I line 3: the items' lines, each with the owner's stated amount for that line added. */
+function allIncreases(items: PassThroughItem[], answers: StockBasisAnswers | undefined) {
+  const fromItems = itemIncreases(items);
+  const stated = statedIncreases(answers);
+  const added = stated.map(([line, amount]) => [line, (fromItems[line] ?? 0) + amount]);
+  return { ...fromItems, ...Object.fromEntries(added) } as Partial<Record<IncreaseLine, number>>;
 }
 
 /*
@@ -129,7 +139,7 @@ export function stockBeforeLosses(
   items: PassThroughItem[],
 ): StockBeforeLosses {
   const line2 = roundDollars(owner.holding?.capitalContributions ?? 0);
-  const increases = { ...itemIncreases(items), ...statedIncreases(owner.stockBasis) };
+  const increases = allIncreases(items, owner.stockBasis);
   const line4 = sum(...Object.values(increases));
   const line5 = start + line2 + line4;
   const line6 = totalOf(items, "distribution");

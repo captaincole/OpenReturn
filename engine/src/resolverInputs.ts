@@ -6,6 +6,7 @@ import {
 } from "./facts/index.js";
 import { partitionTrades, type PartitionedTrades } from "./federal/8949/partitionTrades.js";
 import { qofForm8949FactKeys } from "./federal/8997/lines.js";
+import { liquidationSales } from "./federal/schedule-d/saleDocuments.js";
 import type { MustFileResolution } from "./filingInfo.js";
 import { incomeInDollars } from "./incomeInDollars.js";
 import { sum } from "./money.js";
@@ -28,11 +29,16 @@ export function makeResolverInputs(opts: {
   for (const fact of facts) factByKey.set(fact.key, fact.value);
   const decisionByKey = new Map<string, unknown>();
   for (const decision of opts.decisions) decisionByKey.set(decision.decisionKey, decision.decision);
+  // A Form 1099-DIV liquidation distribution is a Form 8949 sale (schedule-d/saleDocuments.ts).
+  const liquidations = liquidationSales(facts);
   return {
     facts,
     factByKey,
     decisionByKey,
-    trades: partitionTrades(facts, decisionByKey),
+    trades: partitionTrades(
+      [...facts, ...liquidations.rows],
+      new Map([...liquidations.boxes, ...decisionByKey]),
+    ),
   };
 }
 

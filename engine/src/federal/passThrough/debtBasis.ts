@@ -103,14 +103,24 @@ function listedLoans(loans: ShareholderLoan[], repaidOnK1: number): LoanAnswers 
 /*
  * The holding's older answers: one total for all of the loans, read as one
  * loan of no stated kind, repaid by the K-1's box 16 code E. A repayment with
- * no loan anywhere asks for the loans.
+ * no loan anywhere asks for the loans, and so do loans on the K-1's item I
+ * that no answer states: "You must complete this section if you have
+ * personally loaned money to the corporation" (irs-7203-inst-2025::sec::part-ii::b01).
+ * An owner who states no loans on the holding is believed.
  */
-function totalLoan(holding: K1HoldingFactValue | undefined, repaidOnK1: number): LoanAnswers {
+function totalLoan(
+  holding: K1HoldingFactValue | undefined,
+  repaidOnK1: number,
+  loansOnK1: boolean,
+): LoanAnswers {
   const line16 = roundDollars(holding?.loanBalanceAtStart ?? 0);
   const line17 = roundDollars(holding?.newLoans ?? 0);
   const debtAtStart = holding?.debtBasisAtStart;
+  const stated = [holding?.loanBalanceAtStart, holding?.newLoans, debtAtStart].some(
+    (answer) => answer !== undefined,
+  );
   if (line16 + line17 === 0 && (debtAtStart ?? 0) === 0) {
-    return repaidOnK1 > 0 ? { waitingOn: "stockBasis" } : undefined;
+    return repaidOnK1 > 0 || (loansOnK1 && !stated) ? { waitingOn: "stockBasis" } : undefined;
   }
   if (debtAtStart === undefined) return { waitingOn: "holding" };
   return [{ line16, line17, line19: repaidOnK1, line21: roundDollars(debtAtStart) }];
@@ -133,12 +143,13 @@ function loanGap(loans: LoanAnswer[]): string | undefined {
 export function loanAnswersOf(
   owner: { holding?: K1HoldingFactValue; stockBasis?: StockBasisAnswers },
   repaidOnK1: number,
+  loansOnK1 = false,
 ): LoanAnswers {
   const listed = owner.stockBasis?.loans;
   const loans =
     listed && listed.length > 0
       ? listedLoans(listed, repaidOnK1)
-      : totalLoan(owner.holding, repaidOnK1);
+      : totalLoan(owner.holding, repaidOnK1, loansOnK1);
   if (!Array.isArray(loans)) return loans;
   const gap = loanGap(loans);
   return gap ? { gap } : loans;
