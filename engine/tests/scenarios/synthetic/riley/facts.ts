@@ -87,8 +87,16 @@ const sagebrushDistribution: RetirementDistributionFactValue = {
   box7IraSepSimple: false,
 };
 
-/* Exception 23: one emergency personal expense distribution, $1,000 of the $12,000. */
-const emergencyException: EarlyDistributionExceptionFactValue = { number: "23", amount: 1000 };
+/*
+ * Exception 23: one emergency personal expense distribution, $1,000 of the
+ * $12,000. The limit is the smaller of $1,000 and the plan balance over $1,000,
+ * so the answer states the balance on the date of the distribution.
+ */
+const emergencyException: EarlyDistributionExceptionFactValue = {
+  number: "23",
+  amount: 1000,
+  accountValue: 46000,
+};
 
 /*
  * Exception 05: unreimbursed medical expenses paid in 2025 ($9,500) less 7.5% of
