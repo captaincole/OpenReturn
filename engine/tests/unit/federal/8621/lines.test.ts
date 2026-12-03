@@ -43,6 +43,8 @@ describe("Part III: income from a QEF", () => {
       line7a: 1201,
       line7b: 200,
       line7c: 1001,
+      line7cRate28: 0,
+      line7cUnrecaptured1250: 0,
     });
   });
 

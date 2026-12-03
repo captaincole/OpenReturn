@@ -88,7 +88,7 @@ export function rate28Lines(
   const sales = info.salesRate28;
   if (sales?.gap !== undefined) return { state: gapState(sales.gap) };
   if (sales?.waits === true) return { state: WAITS };
-  const reported = sum(info.dividendCollectiblesGain, k1.amount);
+  const reported = sum(info.dividendCollectiblesGain, k1.amount, qefCategory(info, "rate28"));
   const otherForms = sum(
     info.collectiblesGainOtherForms,
     form6781Collectibles(info),
@@ -127,6 +127,27 @@ function form4684Collectibles(info: ScheduleDFilingInfo): number | undefined {
     : undefined;
 }
 
+/*
+ * DECISION (2026-12-03, by the author, 8621-1): a QEF's net capital gain in a
+ * section 1(h) category (Form 8621 line 7c) goes on line 4 of the 28% Rate
+ * Gain Worksheet and line 11 of the Unrecaptured Section 1250 Gain
+ * Worksheet. Text A: "Portions of the net capital gain may have to be
+ * reported on different lines of Schedule D, depending upon the information
+ * provided by the QEF concerning the section 1(h) categories"
+ * (irs-8621-inst-2025::sec::line-7c::b01). Text B: those worksheet lines list
+ * "Form 1099-DIV, box 2d; Form 2439, box 1d; and Schedule K-1"
+ * (irs-1040sd-inst-2025::sec::line-18::b02) and name no Form 8621. The engine
+ * follows text A on the lines for a gain a fund reports: section 1(h)(10)(G)
+ * makes a QEF a pass-thru entity. A fund's gap is on Schedule D line 11 already.
+ */
+function qefCategory(info: ScheduleDFilingInfo, category: "rate28" | "unrecaptured1250") {
+  const totals = info.form8621Totals;
+  if (totals === undefined || totals.gap !== undefined) return 0;
+  return category === "rate28"
+    ? totals.amounts.capitalGainRate28
+    : totals.amounts.capitalGainUnrecaptured1250;
+}
+
 const isTrustK1 = (form: string) => form === "1041";
 
 /* Line 19's gaps and waits from the sources the worksheet reads, before it is figured. */
@@ -162,7 +183,10 @@ export function line19State(form: Form, info: ScheduleDFilingInfo): WorksheetSta
   const amount = scheduleDLine19FromForm4797(info, {
     scheduleDLine7: numberOrBlank(form["0.line.7_net_short_term_gain_loss"]),
     scheduleDLine14: numberOrBlank(form["0.line.14_long_term_loss_carryover"]),
-    dividendUnrecaptured1250: info.dividendUnrecaptured1250Gain,
+    dividendUnrecaptured1250: sum(
+      info.dividendUnrecaptured1250Gain,
+      qefCategory(info, "unrecaptured1250"),
+    ),
     otherSourceGap:
       installmentGap === undefined ? undefined : unsupported(`Form 6252: ${installmentGap}`),
     installmentSales: destinationTotal(totals?.worksheetLine4),

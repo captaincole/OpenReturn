@@ -84,6 +84,9 @@ export interface PficQefPerUnitPerDay {
   /* The parts excludable under section 1293(g) (lines 6b and 7b). Absent: none. */
   ordinaryEarningsExcluded?: number;
   netCapitalGainExcluded?: number;
+  /* The section 1(h) categories of the net capital gain (PficQefAmounts). Absent: none. */
+  netCapitalGainRate28?: number;
+  netCapitalGainUnrecaptured1250?: number;
 }
 
 /* One distribution on the statement: the amount per unit in U.S. dollars, and the units held that day. */
@@ -108,6 +111,19 @@ export interface PficQefAmounts {
   /* Lines 6b and 7b: the parts included under section 951 or excluded under section 1293(g). Absent: none. */
   ordinaryEarningsExcluded?: number;
   netCapitalGainExcluded?: number;
+  /*
+   * The section 1(h) categories the statement reports in the net capital gain
+   * (Regulations section 1.1293-1(a)(2)(i)(A)): the 28% rate gain
+   * (collectibles) and the unrecaptured section 1250 gain. Absent: none.
+   */
+  netCapitalGainRate28?: number;
+  netCapitalGainUnrecaptured1250?: number;
+  /*
+   * The statement reports the net capital gain as "subject to the highest
+   * capital gain rate of tax applicable to the shareholder" (section
+   * 1.1293-1(a)(2)(i)(B)): all of it is 28% rate gain. Absent: no.
+   */
+  netCapitalGainAtHighestRate?: boolean;
   /* Or the statement's amounts per unit per day; then unitDays is required. */
   perUnitPerDay?: PficQefPerUnitPerDay;
   /* The units held times the days each was held in the fund's year, from the holder's account. */

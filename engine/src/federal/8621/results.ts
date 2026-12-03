@@ -18,6 +18,13 @@ export interface FundResults {
   otherIncome: number;
   /* Schedule D line 11: line 7c, a net long-term capital gain (::line-7c::b01; QUESTIONS.md, question 1). */
   capitalGain: number;
+  /*
+   * The parts of capitalGain in the section 1(h) categories (::line-7c::b01):
+   * the 28% Rate Gain Worksheet line 4 and the Unrecaptured Section 1250 Gain
+   * Worksheet line 11 of Schedule D (DECISIONS.md, 8621-1).
+   */
+  capitalGainRate28: number;
+  capitalGainUnrecaptured1250: number;
   /* Form 1040 line 3b and Schedule B line 5: the nonexcess distributions (::line-15c::b01, ::line-15a::b01). Cents kept. */
   dividendsUsd: number;
   /* Form 1040 line 16, box 3 "1291TAX": line 16e (::line-16e::b01). */
@@ -73,6 +80,8 @@ export function fundResults(parts: Parts, section1411gElection: boolean): FundRe
   return {
     otherIncome: sum(qefOrdinary, markToMarket, line16?.line16b),
     capitalGain: partIII?.line7c ?? 0,
+    capitalGainRate28: partIII?.line7cRate28 ?? 0,
+    capitalGainUnrecaptured1250: partIII?.line7cUnrecaptured1250 ?? 0,
     dividendsUsd: partV?.line15.dividendsUsd ?? 0,
     section1291Tax: line16?.line16e ?? 0,
     section1291Interest: line16?.line16f ?? 0,

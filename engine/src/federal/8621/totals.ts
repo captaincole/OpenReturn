@@ -80,6 +80,8 @@ function aggregateValueOf(funds: Form8621Fund[]): number | undefined {
 const SUMMED = [
   "otherIncome",
   "capitalGain",
+  "capitalGainRate28",
+  "capitalGainUnrecaptured1250",
   "dividendsUsd",
   "section1291Tax",
   "section1291Interest",

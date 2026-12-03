@@ -92,3 +92,46 @@ describe("8621-F7: Election B's deferred tax reaches Form 1040 line 24", () => {
     expect(line24?.ok === true ? line24.value : undefined).toEqual(expect.any(Number));
   });
 });
+
+describe("8621-F20: line 7c's section 1(h) categories reach Schedule D lines 18 and 19", () => {
+  const qef = (amounts: NonNullable<PficFundFactValue["qef"]>): PficFundFactValue => ({
+    ...pacificRim,
+    prior1294Elections: undefined,
+    qef: { ordinaryEarnings: 0, netCapitalGain: 10000, ...amounts },
+  });
+  const value = (run: ReturnType<typeof evaluate>, id: string) => {
+    const found = run.field("schedule-d", id);
+    return found?.ok === true ? found.value : undefined;
+  };
+
+  it("a 28% rate gain category goes on the 28% Rate Gain Worksheet", () => {
+    const run = evaluate([fund("rim", qef({ netCapitalGainRate28: 4000 }))]);
+    expect(value(run, "1.line.18_rate_gain_worksheet_amount")).toBe(4000);
+  });
+
+  it("a statement under the highest-rate option: all of line 7c is 28% rate gain", () => {
+    const run = evaluate([fund("rim", qef({ netCapitalGainAtHighestRate: true }))]);
+    expect(value(run, "1.line.18_rate_gain_worksheet_amount")).toBe(10000);
+  });
+
+  it("an unrecaptured section 1250 gain category goes on line 19", () => {
+    const run = evaluate([fund("rim", qef({ netCapitalGainUnrecaptured1250: 3000 }))]);
+    expect(value(run, "1.line.19_unrecaptured_sec1250_gain")).toBe(3000);
+  });
+
+  it("the 28% rate gain is taxed at 28%, not 15%: Form 1040 line 16 rises by $1,300", () => {
+    const tax = (run: ReturnType<typeof evaluate>) => {
+      const found = run.field("form-1040", "line.16");
+      return found?.ok === true ? (found.value as number) : Number.NaN;
+    };
+    const plain = tax(evaluate([fund("rim", qef({}))]));
+    const rate28 = tax(evaluate([fund("rim", qef({ netCapitalGainAtHighestRate: true }))]));
+    expect(rate28 - plain).toBe(1300);
+  });
+
+  it("no category stated: plain long-term gain, lines 18 and 19 blank", () => {
+    const run = evaluate([fund("rim", qef({}))]);
+    expect(value(run, "1.line.18_rate_gain_worksheet_amount")).toBeUndefined();
+    expect(value(run, "0.line.11_long_term_gain_other_forms")).toBe(10000);
+  });
+});
