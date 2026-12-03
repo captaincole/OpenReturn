@@ -223,3 +223,43 @@ describe("8621-F21: a QEF's distribution beyond the year's inclusions", () => {
     expect(stated.results.dividendsUsd).toBe(0);
   });
 });
+
+describe("8621-F22: a section 301 distribution of a section 1291 fund", () => {
+  const distribution = { date: "2025-06-30", amount: 5000 };
+
+  it("in the first year of the holding period a return of basis is not a dividend", () => {
+    const fund = figure({
+      ...base,
+      acquiredDate: "2025-01-10",
+      sharesAtYearEnd: 100,
+      valueAtYearEnd: 30000,
+      section1291: { distributions: [{ ...distribution, returnOfBasis: 5000 }] },
+    });
+    expect(fund.partV?.line15.line15a).toBe(5000);
+    expect(fund.results.dividendsUsd).toBe(0);
+  });
+
+  it("a nonexcess distribution: only the part out of earnings is a dividend", () => {
+    const fund = figure({
+      ...base,
+      sharesAtYearEnd: 100,
+      valueAtYearEnd: 30000,
+      section1291: {
+        distributions: [{ ...distribution, returnOfBasis: 2000 }],
+        precedingDistributions: 12000,
+      },
+    });
+    // 125% of the $4,000 average is $5,000: no excess distribution.
+    expect(fund.partV?.line15.line15e1).toBe(0);
+    expect(fund.results.dividendsUsd).toBe(3000);
+  });
+
+  it("a gain beyond the basis (section 301(c)(3)) is a gap: it belongs on Form 8949", () => {
+    const fund = figure({
+      ...base,
+      acquiredDate: "2025-01-10",
+      section1291: { distributions: [{ ...distribution, gainBeyondBasis: 500 }] },
+    });
+    expect(fund.gap).toMatch(/301\(c\)\(3\)/);
+  });
+});

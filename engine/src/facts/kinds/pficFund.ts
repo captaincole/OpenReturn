@@ -56,6 +56,15 @@ export interface PficDistribution {
   usdPerUnit?: number;
   /* Foreign tax withheld from this distribution, in the fund's currency. Absent: none. */
   foreignTaxWithheld?: number;
+  /*
+   * Of the part taxed under section 301 (the nonexcess part, or the whole
+   * distribution in the first year of the holding period), the part that is
+   * not out of the fund's earnings and profits, in the fund's currency: a
+   * return of basis (section 301(c)(2)) and a gain beyond the basis
+   * (301(c)(3)). Absent: none (all of it a dividend, 301(c)(1)).
+   */
+  returnOfBasis?: number;
+  gainBeyondBasis?: number;
 }
 
 /*

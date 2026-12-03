@@ -8,6 +8,7 @@
 import type { PficDisposition, PficDistribution } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { addDays, utcDate } from "./interest.js";
+import { dividendPart, section301Gap } from "./section301.js";
 
 export const TAX_YEAR = 2025;
 /* Line 15c: "Divide line 15b by 3.0", or by the fewer preceding years (::line-15c::b01). */
@@ -37,7 +38,7 @@ export interface Line15 {
   line15e1?: number;
   line15e2?: number;
   line15f?: number;
-  /* The nonexcess distributions (or a first year's distributions): a dividend, in U.S. dollars, cents kept. */
+  /* The nonexcess distributions (or a first year's) less a return of basis: a dividend, U.S. dollars, cents kept. */
   dividendsUsd: number;
   /* The foreign tax on those dividends: the general foreign tax credit rules (::line-16d::b01). */
   dividendForeignTaxUsd: number;
@@ -76,6 +77,8 @@ interface Dated {
   usdPerUnit: number;
   tax: number;
   date: Date;
+  /* The part of the section 301 amount that is a return of basis (section301.ts). */
+  returnOfBasis?: number;
 }
 
 /* The holding period starts the day after the acquisition date (QUESTIONS.md, question 4). */
@@ -93,7 +96,10 @@ function datedDistributions(input: Line15Input): Dated[] | string {
     const usdPerUnit = each.usdPerUnit ?? (input.currencyCode === US_DOLLAR ? 1 : undefined);
     if (usdPerUnit === undefined)
       return `A distribution in ${input.currencyCode} states no U.S. dollar rate for its date (line 15e(2)).`;
-    dated.push({ amount: each.amount, usdPerUnit, tax: each.foreignTaxWithheld ?? 0, date });
+    const gap = section301Gap(each);
+    if (gap !== undefined) return gap;
+    const tax = each.foreignTaxWithheld ?? 0;
+    dated.push({ amount: each.amount, usdPerUnit, tax, date, returnOfBasis: each.returnOfBasis });
   }
   return dated;
 }
@@ -107,7 +113,7 @@ function datedDistributions(input: Line15Input): Dated[] | string {
 function firstYearDistributions(dated: Dated[]): Omit<Line15, "line15f"> {
   return {
     line15a: roundDollars(sum(...dated.map((each) => each.amount))),
-    dividendsUsd: sum(...dated.map((each) => each.amount * each.usdPerUnit)),
+    dividendsUsd: sum(...dated.map((each) => dividendPart(each.amount, each) * each.usdPerUnit)),
     dividendForeignTaxUsd: sum(...dated.map((each) => each.tax * each.usdPerUnit)),
     dividendForeignTax: sum(...dated.map((each) => each.tax)),
     events: [],
@@ -151,7 +157,9 @@ function laterYearDistributions(dated: Dated[], precedingYears: number, precedin
     line15d,
     line15e1,
     line15e2: roundDollars(sum(...events.map((event) => event.amountUsd))),
-    dividendsUsd: sum(...dated.map((each) => nonexcess(each) * each.usdPerUnit)),
+    dividendsUsd: sum(
+      ...dated.map((each) => dividendPart(nonexcess(each), each) * each.usdPerUnit),
+    ),
     dividendForeignTaxUsd: sum(...dated.map((each) => nonexcessTax(each) * each.usdPerUnit)),
     dividendForeignTax: sum(...dated.map(nonexcessTax)),
     events,

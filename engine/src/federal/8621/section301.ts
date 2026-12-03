@@ -18,8 +18,15 @@ export interface Section301Parts {
 const GAIN_BEYOND_BASIS =
   "A PFIC distribution passes the stock's basis: the gain under section 301(c)(3) goes on Form 8949, which the engine does not fill from Form 8621.";
 
-/* The dividend part of a distribution (the same currency as the amount), or the gap. */
+/* Why the distribution cannot be figured: a gain beyond the basis. */
+export const section301Gap = (parts: Section301Parts): string | undefined =>
+  (parts.gainBeyondBasis ?? 0) > 0 ? GAIN_BEYOND_BASIS : undefined;
+
+/* The dividend part of a distribution with no gap (the same currency as the amount). */
+export const dividendPart = (amount: number, parts: Section301Parts): number =>
+  atLeast(0, amount - (parts.returnOfBasis ?? 0));
+
+/* The dividend part of a distribution, or the gap. */
 export function section301Dividend(amount: number, parts: Section301Parts): number | string {
-  if ((parts.gainBeyondBasis ?? 0) > 0) return GAIN_BEYOND_BASIS;
-  return atLeast(0, amount - (parts.returnOfBasis ?? 0));
+  return section301Gap(parts) ?? dividendPart(amount, parts);
 }
