@@ -220,7 +220,7 @@ export function register(): void {
        * amount on Schedule 1 (Form 1040), line 13" (irs-8889-inst-2025::sec::how-to-complete-part-i::b01),
        * with the prior-year excess Form 5329 line 43 absorbs (8889/priorExcess.ts).
        */
-      "1.line.13": (form, info) => line13OverCopies(form, info),
+      "1.line.13": (_, info) => line13OverCopies(info),
       // MANUAL EDIT: line 14 and its storage-fees box (movingExpenses.ts).
       "1.line.14": line14,
       "1.line.14_storage_fees_only": storageFeesOnlyBox,

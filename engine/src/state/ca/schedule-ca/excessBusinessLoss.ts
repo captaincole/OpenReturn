@@ -18,12 +18,14 @@ import { numberOrBlank, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { form3461Lines, type Info as Form3461Info } from "../3461/figures.js";
 import { carryoverUsed, line8pAdjustment } from "../3461/lines.js";
+import type { Form3504FilingInfo } from "../3504/filingInfo.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { childIncomeBindings, OTHER_INCOME_ADDITIONS } from "./childIncome.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { line8zHoldsNoOtherItem } from "./tribalExemption.js";
 import type { ScheduleCa } from "./types.js";
 
-type Info = ScheduleCaFilingInfo & Form3461Info;
+type Info = ScheduleCaFilingInfo & Form3461Info & Pick<Form3504FilingInfo, "tribalExemptIncome">;
 type Bindings = Partial<{ [K in keyof ScheduleCa]: BindingFn<ScheduleCa, Info, K> }>;
 type Form = FormAccessor<ScheduleCa>;
 
@@ -38,26 +40,37 @@ const federalLine8p = (form: Form) => {
   return amount === 0 ? undefined : amount;
 };
 
-/* Line 8p column C: FTB 3461 line 16 or 17; the gap, or undefined for no adjustment or while it waits. */
-export function line8pColumnC(form: Form, info: Info): number | Unsupported | undefined {
+/* FTB 3461 line 16 or 17; the gap, undefined for no adjustment, or "waits" while FTB 3461 waits. */
+function columnCOrWaits(form: Form, info: Info): number | Unsupported | undefined | "waits" {
   if (!files3461(info))
     return federalLine8p(form) === undefined ? undefined : unsupported(NOT_FILED_GAP);
   const lines = form3461Lines(form, info);
-  if (lines === undefined || isUnsupportedResult(lines)) return lines;
-  if (!lines.carryoverKnown || lines.line17Waits) return undefined;
+  if (lines === undefined) return "waits";
+  if (isUnsupportedResult(lines)) return lines;
+  if (!lines.carryoverKnown || lines.line17Waits) return "waits";
   const figures = info.form3461;
   return line8pAdjustment(lines.line16, figures?.carryover ?? 0, figures?.priorAdjustments ?? 0);
 }
 
-/* Line 8p column B: column A, which prints only with column C (alone it would drop the add-back). */
+/* Line 8p column C: FTB 3461 line 16 or 17; the gap, or undefined for no adjustment or while it waits. */
+export function line8pColumnC(form: Form, info: Info): number | Unsupported | undefined {
+  const columnC = columnCOrWaits(form, info);
+  return columnC === "waits" ? undefined : columnC;
+}
+
+/*
+ * Line 8p column B: column A, which prints only with column C (alone it would
+ * drop the add-back): a gap with column C's gap, blank while FTB 3461 waits
+ * (schedule-ca-F25).
+ */
 function line8pColumnB(form: Form, info: Info) {
   const federal = federalLine8p(form);
   if (federal === undefined) return undefined;
-  const columnC = line8pColumnC(form, info);
+  const columnC = columnCOrWaits(form, info);
   if (isUnsupportedResult(columnC)) {
     return unsupported(`Column B prints only with column C, which is unknown: ${columnC.reason}`);
   }
-  return federal;
+  return columnC === "waits" ? undefined : federal;
 }
 
 /* The carryover used on line 8z column B; 0 with none, the gap, or undefined while it waits. */
@@ -79,7 +92,7 @@ function line8zColumnB(form: Form, info: Info) {
   if (used === 0) return base;
   if (used === undefined || isUnsupportedResult(used)) return used;
   if (typeof base === "number") return base + used;
-  const alone = info.childIncomeLine8z === undefined && !numberOrBlank(form["1.line.b8z_federal"]);
+  const alone = line8zHoldsNoOtherItem(form, info);
   if (isUnsupportedResult(base) && !alone) return base;
   return used;
 }

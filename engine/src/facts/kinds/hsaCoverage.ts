@@ -14,7 +14,11 @@ export type HsaOwner = "taxpayer" | "spouse";
 export const HSA_COVERAGE_KEYS = {
   /* Line 1: the HDHP coverage, the plan in effect longer, or family on December 1. */
   coverageType: "hsa.coverage_type",
-  /* Line 3: the months of 2025 the person was an eligible individual on the 1st (0 to 12). */
+  /*
+   * Line 3: the months of 2025 the person had HDHP coverage and no other
+   * health coverage on the 1st (0 to 12). The Medicare months among them are
+   * hsa.medicare_months; a dependent has no eligible month (8889/eligibility.ts).
+   */
   coverageMonths: "hsa.coverage_months",
   ownContributions: "hsa.own_contributions",
   distributionsAllQualified: "hsa.distributions_all_qualified",
@@ -76,6 +80,30 @@ export const HSA_COVERAGE_KEYS = {
    * (::employer-contribution-worksheet::b02). A number.
    */
   fundingDistributionFailure: "hsa.funding_distribution_failure",
+  /*
+   * Line 3: of the coverage months, the months the person was enrolled in
+   * Medicare on the 1st (0 to 12). "You cannot deduct any contributions for
+   * any month in which you were enrolled in Medicare"
+   * (irs-8889-inst-2025::sec::figuring-your-hsa-deduction::b01). Asked when
+   * the person is 65 or older at the end of 2025.
+   */
+  medicareMonths: "hsa.medicare_months",
+  /*
+   * Excess employer contributions (line 9 above line 8 less line 10): true
+   * when W-2 box 1 already includes them; false makes them "Other income"
+   * (irs-8889-inst-2025::sec::excess-employer-contributions::b01). Asked only
+   * when there is such an excess.
+   */
+  excessEmployerInWages: "hsa.excess_employer_in_wages",
+  /*
+   * Employer Contribution Worksheet line 2: employer contributions for 2024
+   * that the 2025 W-2 box 12 code W includes
+   * (irs-8889-inst-2025::sec::employer-contribution-worksheet::b01). A number,
+   * recorded only when there is one.
+   */
+  employerPriorYearInCodeW: "hsa.employer_prior_year_contributions",
+  /* Worksheet line 4: employer contributions for 2025 made in 2026. A number, recorded only when there is one. */
+  employerPaidNextYear: "hsa.employer_contributions_paid_next_year",
 } as const;
 
 /*

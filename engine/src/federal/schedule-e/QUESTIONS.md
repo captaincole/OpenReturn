@@ -45,27 +45,36 @@ Decisions are in `DECISIONS.md`.
    lists line 39 as income its instructions do not sort, so a return with an NOL and a
    REMIC shows that gap.
 
-6. **Days counted twice (section 280A).** A day rented at a fair rental on which the
-   owner also used the unit counts as rental to divide the expenses and as personal
-   use for the home test (`irs-pub-527-2025::sec::dividing-expenses::b02`, `::b04`).
-   The fact has one count of each, as line 2 prints them, so the engine counts each
-   day once. Not now: it needs a third count, and moves dollars only for such days.
-7. **Days as a main home before or after renting.** They are not personal use for
+6. **Days counted twice (section 280A).** Done. A day rented at a fair rental on which
+   the owner also used the unit counts as rental to divide the expenses and as personal
+   use for the home test (`irs-pub-527-2025::sec::dividing-expenses::b02`, `::b04`). The
+   fact's third count, `personalUseOnRentalDays`, holds such days; line 2 prints the two
+   counts as stated (`rentals/dwellingUse.ts`).
+7. **Days as a main home before or after renting.** Done. They are not personal use for
    the home test, but are for dividing expenses
-   (`irs-pub-527-2025::sec::dwelling-unit-used-as-a-home::b05`). The fact's
-   personal-use days serve both. Not now: the same third count as item 6.
+   (`irs-pub-527-2025::sec::dwelling-unit-used-as-a-home::b05`): the fact's
+   `mainHomeDays`, a part of its personal-use days.
 8. **The home limit for an itemizer.** Worksheet 5-1 lines 2a and 2b need the part
    of the home's interest and taxes that Schedule A would deduct, and Schedule A must
    leave out the rental part (`irs-pub-527-2025::sec::line-2a::b01`, `::line-2b::b01`).
    Schedule A's amounts are not tied to a property, so the case is a gap
    (`personalUse.ts`, as Form 8829's itemizer case). Changes dollars for an itemizer
    whose vacation home has a rental loss.
-9. **Form 4562 with personal use.** Line 18 from Form 4562 of a unit with personal-use
-   days is a gap: Form 4562 would need the rental share as each asset's business use.
-   A stated depreciation amount is divided.
-10. **Line 43 and a home.** A home rental is not passive, so a real estate professional's
-   line 43 counts it with the rentals in which they materially participated. Not now:
-   rare, and line 43 is a reconciliation that changes no tax.
+9. **Form 4562 with personal use.** Done. The depreciation answers cover the whole unit,
+   as its expenses do. Each 2025 asset takes the rental share as its business use (Form
+   4562 column (c)), and lines 15 to 17 take the rental share too
+   (`rentals/dwellingUse.ts withRentalShareOfDepreciation`); line 18 is not divided again.
+   Listed property, and an asset that states its own use, keep their percentage.
+10. **Line 43 and a home.** Done. A home rental is not passive whatever the owner's
+   participation, so line 43 counts it only when the real estate professional
+   materially participated in it, and asks for that answer (`totals.ts homeParticipation`).
+11. **A QJV in one column.** The instructions want each spouse's interest "as separate
+   properties on line 1" (`irs-1040se-inst-2025::sec::qualified-joint-venture-qjv::b02`).
+   The engine checks the box on each spouse's property, and also on one jointly owned
+   property when the election's tests hold (`columns.ts qualifiedJointVentureBox`), as
+   the TaxCalcBench key of tcb-us-005 does. Default: a joint column stays one column;
+   the joint return's totals are the same either way. A split by each spouse's
+   interest needs the shares, which the fact does not hold.
 
 ## Pattern change
 
