@@ -10,6 +10,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { withForm8814 } from "../8814/totals.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { PayerAmount, ScheduleBFilingInfo, ScheduleBRounding } from "./filingInfo.js";
+import { taxableInterestGap } from "./interestLines.js";
 import type { ScheduleB } from "./types.js";
 
 type Fn = (f: FormAccessor<ScheduleB>, info: ScheduleBFilingInfo) => unknown;
@@ -135,7 +136,10 @@ export function register(): void {
       if (info.savingsBondExclusionGap) return unsupported(info.savingsBondExclusionGap);
       return numberOrBlank(form["form-8815.0.line.14_excludable_bond_interest"]);
     },
-    "0.line.4_taxable_interest": (form) => {
+    // MANUAL EDIT: a gap on line 2 or line 3 is line 4's gap, never line 2 alone (interestLines.ts).
+    "0.line.4_taxable_interest": (form, info) => {
+      const gap = taxableInterestGap(info);
+      if (gap !== undefined) return unsupported(gap);
       const total = form["0.line.2_total_interest"];
       return typeof total === "number"
         ? total - (form["0.line.3_excludable_savings_bond_interest"] ?? 0)

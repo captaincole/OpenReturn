@@ -13,6 +13,7 @@ import { line4bWithForm8915F, line5bWithForm8915F } from "../8915-f/receivers.js
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { roundedWithReceived } from "../passThrough/receipts.js";
 import { PUB_590A_GAP } from "../schedule-1/pub590a.js";
+import { taxableInterestGap, taxableInterestWaits } from "../schedule-b/interestLines.js";
 import { form1040Line7a } from "../schedule-d/lines.js";
 import type { Form1040FilingInfo, IraLine } from "./filingInfo.js";
 import { line3a, line7aWithoutScheduleD } from "./form8814Lines.js";
@@ -125,10 +126,20 @@ export const line2a = (_: unknown, info: Form1040FilingInfo) =>
  * MANUAL EDIT: with Schedule B filed, lines 2b and 3b copy its lines 4
  * and 6, so its rounding choice carries through. Without it, line 2b adds a
  * K-1's interest (irs-1041k1-inst-2025::sec::box-1-interest-income::b01).
+ * Schedule B line 4 is "Enter the result here and on Form 1040 or 1040-SR,
+ * line 2b" (irs-1040sb-face-2025::sec::face-part-i::b01): its gap is line
+ * 2b's gap, and line 2b waits while it waits, never the 1099-INT total instead.
  */
-export const line2b = (form: Form, info: Form1040FilingInfo) =>
-  numberOrBlank(form["schedule-b.0.line.4_taxable_interest"]) ??
-  roundedWithReceived(info.taxableInterestTotal, info.passThroughInterest);
+export const line2b = (form: Form, info: Form1040FilingInfo) => {
+  const scheduleB = numberOrBlank(form["schedule-b.0.line.4_taxable_interest"]);
+  if (scheduleB !== undefined) return scheduleB;
+  if (info.mustFile?.["schedule-b"]?.value === true) {
+    const gap = taxableInterestGap(info);
+    if (gap !== undefined) return unsupported(gap);
+    if (taxableInterestWaits(info)) return undefined;
+  }
+  return roundedWithReceived(info.taxableInterestTotal, info.passThroughInterest);
+};
 
 // MANUAL EDIT: lines 3a–3c, 7a, 7b and 16 take Form 8814 amounts (form8814Lines.ts).
 export const line3aQualifiedDividends = (_: unknown, info: Form1040FilingInfo) => line3a(info);
