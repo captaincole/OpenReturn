@@ -1,4 +1,6 @@
+import { valueOrGap } from "../../defineForm.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import { isUnsupported, type LineAmount } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { healthDeductionOfBusiness } from "../7206/results.js";
 import { tipsDeductedForBusiness } from "../schedule-1-a/results.js";
@@ -52,23 +54,43 @@ export function qualifiedDividendsPlusNetCapitalGain(form: Record<string, unknow
   return sum(form["form-1040.line.3a"], gain);
 }
 
+/* A Form 1040 line as an amount: its number, its gap, or blank. */
+function form1040Amount(form: Record<string, unknown>, line: string): LineAmount {
+  const value = valueOrGap(form, `form-1040.line.${line}`);
+  return isUnsupported(value) ? value : numberOrBlank(value);
+}
+
 /*
  * Form 8995 line 11 and Form 8995-A lines 20 and 33: 1040 line 11a minus lines
  * 12e and 13b (irs-8995a-inst-2025::sec::specific-instructions::b01,
  * irs-8995-inst-2025::sec::line-11::b01). It waits for 12e, and for 13b while
  * Schedule 1-A must be filed, as 1040 line 14 does (awaitsSchedule1A); a blank
- * is not a zero.
+ * is not a zero. A gap on any of the three is the result's gap: the threshold
+ * tests read this amount, so a gap is never taken as 0.
  */
+export function taxableIncomeBeforeQbiAmount(
+  form: Record<string, unknown>,
+  info: BaseFilingInfo,
+): LineAmount {
+  const line11a = form1040Amount(form, "11a");
+  const line12e = form1040Amount(form, "12e");
+  const stated13b = form1040Amount(form, "13b");
+  const schedule1AFiles = info.mustFile?.["schedule-1-a"]?.value === true;
+  const line13b = stated13b === undefined && !schedule1AFiles ? 0 : stated13b;
+  const gap = [line11a, line12e, line13b].find(isUnsupported);
+  if (gap !== undefined) return gap;
+  const known = [line11a, line12e, line13b].every((amount) => typeof amount === "number");
+  if (!known) return undefined;
+  return sum(line11a, -sum(line12e), -sum(line13b));
+}
+
+/* The amount as a number, for the threshold tests; undefined while it waits or is a gap. */
 export function taxableIncomeBeforeQbi(
   form: Record<string, unknown>,
   info: BaseFilingInfo,
 ): number | undefined {
-  const line11a = numberOrBlank(form["form-1040.line.11a"]);
-  const line12e = numberOrBlank(form["form-1040.line.12e"]);
-  const line13b = numberOrBlank(form["form-1040.line.13b"]);
-  const awaits13b = info.mustFile?.["schedule-1-a"]?.value === true && line13b === undefined;
-  if (line11a === undefined || line12e === undefined || awaits13b) return undefined;
-  return line11a - line12e - (line13b ?? 0);
+  const amount = taxableIncomeBeforeQbiAmount(form, info);
+  return typeof amount === "number" ? amount : undefined;
 }
 
 type QbiInfo = Pick<

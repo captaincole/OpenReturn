@@ -11,6 +11,7 @@ import {
   businessTin,
   qualifiedDividendsPlusNetCapitalGain,
   taxableIncomeBeforeQbi,
+  taxableIncomeBeforeQbiAmount,
 } from "../qbi/lines.js";
 import { namesOnReturn } from "../returnNames.js";
 import type { Form8995AFilingInfo } from "./filingInfo.js";
@@ -130,11 +131,14 @@ function line25(form: Read, info: Form8995AFilingInfo, column: Column): number |
 }
 
 /*
- * Line 2 without loss netting: a business's QBI (qbi/lines.ts businessQbi: Schedule
- * C line 31 less the deductible part of SE tax and the self-employed plan
- * deduction), or a rental's allowed income. No facts give SE health insurance; a
- * qualified loss carryforward files Schedule C (Form 8995-A), so line 2 here has
- * none. An SSTB in the phase-in range takes Schedule A (Form 8995-A) line 11.
+ * Line 2 without loss netting: a business's QBI (qbi/lines.ts businessQbi:
+ * Schedule C line 31 and Form 4797's ordinary amount, less the deductible part
+ * of SE tax, the self-employed plan deduction, the self-employed health
+ * insurance deduction of Form 7206 and the tips Schedule 1-A deducts), or a
+ * rental's allowed income. A qualified loss carryforward files Schedule C (Form
+ * 8995-A), and a K-1's carried loss with that schedule decided off is a gap
+ * (PRIOR_YEAR_QBI_LOSS_GAP), so line 2 here has none. An SSTB in the phase-in
+ * range takes Schedule A (Form 8995-A) line 11.
  */
 function qbiWithoutNetting(form: Read, info: Info, business: QbiBusiness): number | undefined {
   const qbi = needsScheduleA(form, info, business)
@@ -296,9 +300,10 @@ export function register(): void {
         const value = form["1.line.30"];
         return typeof value === "number" ? roundDollars(value * 0.2) : undefined;
       },
+      // A gap on Form 1040 line 11a, 12e or 13b is line 33's (law audit 8995-a-F5).
       "1.line.33": (form, info) => {
-        const income = taxableIncomeBeforeQbi(form, info);
-        return income === undefined ? undefined : atLeast(0, income);
+        const income = taxableIncomeBeforeQbiAmount(form, info);
+        return typeof income === "number" ? atLeast(0, income) : income;
       },
       "1.line.34": (form) => qualifiedDividendsPlusNetCapitalGain(form),
       "1.line.36": (form) => {

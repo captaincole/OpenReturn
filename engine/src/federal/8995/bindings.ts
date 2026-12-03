@@ -10,7 +10,7 @@ import {
   businessTin,
   qbiGapOf,
   qualifiedDividendsPlusNetCapitalGain,
-  taxableIncomeBeforeQbi,
+  taxableIncomeBeforeQbiAmount,
 } from "../qbi/lines.js";
 import type { Form8995FilingInfo } from "./filingInfo.js";
 import {
@@ -162,7 +162,7 @@ export function register(): void {
         const line5 = numberOrBlank(form["0.line.5"]);
         return line5 === undefined ? undefined : sum(line5, form["0.line.9"]);
       },
-      "0.line.11": (form, info) => taxableIncomeBeforeQbi(form, info),
+      "0.line.11": (form, info) => taxableIncomeBeforeQbiAmount(form, info),
       "0.line.12": (form) => qualifiedDividendsPlusNetCapitalGain(form),
       "0.line.13": (form) => {
         const line11 = numberOrBlank(form["0.line.11"]);
