@@ -86,6 +86,14 @@ describe("Form 4563 line 15 on the MAGI lines of other forms", () => {
       const after = fieldsOf(scenario, [exclusionFor(scenario)]);
       expect(typeof before(line)).toBe("number");
       if (start !== undefined) expect(before(line)).toBe(before(start));
+      /*
+       * With Schedule SE, the exclusion makes Schedule 1 line 15 a gap, and so
+       * AGI: a MAGI line that starts from AGI reads its gap (gapsOnRead.ts).
+       */
+      if (start !== undefined && typeof after(start) !== "number") {
+        expect(after(line)).toBeUndefined();
+        return;
+      }
       const base = start === undefined ? before(line) : after(start);
       expect(after(line)).toBe((base as number) + LINE_15);
     });

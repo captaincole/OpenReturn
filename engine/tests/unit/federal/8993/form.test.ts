@@ -139,11 +139,19 @@ const SECTION_962_GAP_FIELDS = [
   "form-1040.line.16_from_other_form",
   "form-1040.line.16_other_form_number",
   "form-1040.line.16",
+  // Line 17 is Schedule 2 line 3: Form 6251 line 10 reads line 16's gap, so Form 6251 files (gapsOnRead.ts).
+  "form-1040.line.17",
   "form-1040.line.18",
   "form-1040.line.22",
   "form-1040.line.24",
   "form-1040.line.34",
   "form-1040.line.35a",
+  // The refund lines read line 24's gap (gapsOnRead.ts).
+  "form-1040.line.35b_routing_number",
+  "form-1040.line.35c_checking",
+  "form-1040.line.35c_savings",
+  "form-1040.line.35d_account_number",
+  "form-1040.line.37",
 ];
 
 describe("Form 8993 sends no amount to another form", () => {
