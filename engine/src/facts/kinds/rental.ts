@@ -6,6 +6,7 @@
  * by hand. Form 8582 reads the passive activity answers.
  */
 
+import { isExcludedHome } from "../../federal/rentals/dwellingUse.js";
 import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -21,7 +22,11 @@ export type RentalPropertyType =
   | "self_rental" // 7
   | "other"; // 8
 
-/* Schedule E lines 5–19, one amount each. */
+/*
+ * Schedule E lines 5–19, one amount each: the property's whole expenses for the
+ * year. With personal-use days on line 2, Schedule E takes only the rental part
+ * (irs-1040se-inst-2025::sec::line-2::b03; federal/schedule-e/personalUse.ts).
+ */
 export interface RentalExpenses {
   advertising?: number; // 5
   autoAndTravel?: number; // 6
@@ -77,6 +82,13 @@ export interface RentalFactValue {
   allInvestmentAtRisk?: boolean;
   /* Form 8582: losses from this activity not allowed in earlier years. */
   priorYearUnallowedLoss?: number;
+  /*
+   * A dwelling unit used as a home (section 280A(c)(5)): last year's Pub. 527
+   * Worksheet 5-1 line 7a, the operating expenses carried to this year (line 4d).
+   */
+  priorYearHomeOperatingCarryover?: number;
+  /* The same worksheet's line 7b: casualty losses and depreciation carried to this year (line 6c). */
+  priorYearHomeDepreciationCarryover?: number;
   /* Form 8582 Part IV column (c): the owner also actively participated in the year that loss arose. */
   activeParticipationWhenLossArose?: boolean;
   /* Form 8582: the average period of customer use, in days (a stay of 7 days or less is not a rental activity). */
@@ -138,6 +150,8 @@ const AMOUNT_FIELDS = [
   "rentsReceived",
   "royaltiesReceived",
   "priorYearUnallowedLoss",
+  "priorYearHomeOperatingCarryover",
+  "priorYearHomeDepreciationCarryover",
   "w2WagesPaid",
   "qualifiedPropertyUbia",
 ] as const;
@@ -187,8 +201,10 @@ export function rentalOwnerOf(property: RentalFactValue): RentalOwner {
  * status, only the taxpayer's: a spouse's property belongs on the spouse's
  * return, and its key is in spouseKeys so a form can wait on it. A jointly
  * owned property on a separate return needs the taxpayer's share, which the
- * fact does not hold: it is listed in spouseKeys too. Forms read
- * rentalsOnReturn (activitiesOnReturn.ts), which adds the return's
+ * fact does not hold: it is listed in spouseKeys too. A home rented fewer than
+ * 15 days is on no return: its rent is not income and its rental expenses are
+ * not deductions (section 280A(g); irs-1040se-inst-2025::sec::line-2::b02).
+ * Forms read rentalsOnReturn (activitiesOnReturn.ts), which adds the return's
  * depreciation scope.
  */
 export function statedRentalsOnReturn(
@@ -199,7 +215,9 @@ export function statedRentalsOnReturn(
   spouseKeys: string[];
   malformedKeys: string[];
 } {
-  const { properties, malformedKeys } = readRentalFacts(facts);
+  const read = readRentalFacts(facts);
+  const properties = read.properties.filter((property) => !isExcludedHome(property.value));
+  const { malformedKeys } = read;
   const offReturn = (property: { value: RentalFactValue }) =>
     !joint && rentalOwnerOf(property.value) !== "taxpayer";
   return {
