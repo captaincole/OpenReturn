@@ -13,6 +13,7 @@ import { unsupported } from "../../../types.js";
 import { gapFor } from "../540nr/form540NRBinding.js";
 import { prorated, ratioDigits } from "../540nr/lines.js";
 import { itemizesForCalifornia } from "../schedule-p/bindings.js";
+import { gapIn } from "../schedule-p/gaps.js";
 import {
   CALIFORNIA_PART_BINDINGS,
   line27Waits,
@@ -64,7 +65,9 @@ const line26: Bind = (form) => {
 // Line 28: "Combine line 25 through line 27"; line 27 is in parentheses (the form).
 const line28: Bind = (form, info) => {
   const caAgi = numberOrBlank(form["1.line.25_california_agi"]);
-  if (caAgi === undefined || line27Waits(form, info)) return undefined;
+  // Line 27 also waits while an owner of a trade or business has not stated the exclusion (partI.ts, line 19).
+  const exclusionWaits = info.caAmtiExclusionWaits === true;
+  if (caAgi === undefined || line27Waits(form, info) || exclusionWaits) return undefined;
   return californiaAgiForAmt(
     caAgi,
     numberOrBlank(form["1.line.26_nol_adjustment"]) ?? 0,
@@ -104,15 +107,37 @@ export const LINE_29_ITEMS = [
 export const ftb3526Gap = (form: Form, info: Info) =>
   itemizes(form, info) === false ? undefined : gapFor(info, "form-3526");
 
+const SCHEDULE_E_INVESTMENT_INTEREST =
+  "Investment interest on federal Schedule E (a portfolio royalty's interest): a return that does not itemize still refigures it on FTB 3526 for the minimum tax, and the engine does not carry Schedule E interest to FTB 3526.";
+
+/*
+ * The gap of Part I line 7 and line 29a: FTB 3526's, for a return that
+ * itemizes; for one that does not, the interest of a portfolio royalty on
+ * federal Schedule E. "If you did not itemize deductions and had investment
+ * interest expense, do not enter an adjustment. However, if you reported
+ * investment interest expense on federal Schedule E, follow the instructions
+ * above for completing form FTB 3526"
+ * (ca-540nr-sched-p-inst-2025::sec::line-7-investment-interest-expense-adjustment::b02;
+ * law audit schedule-p-540nr-F4).
+ */
+export function investmentInterestGap(form: Form, info: Info) {
+  const gap = ftb3526Gap(form, info);
+  if (gap !== undefined) return gap;
+  const onScheduleE = (info.royaltyInvestmentInterest ?? 0) > 0;
+  return itemizes(form, info) === false && onScheduleE
+    ? unsupported(SCHEDULE_E_INVESTMENT_INTEREST)
+    : undefined;
+}
+
 /*
  * Line 29a: the California part of Part I line 7. The engine figures line 7
  * only for a return that itemizes, and only from FTB 3526 (Schedule P (540)
- * line 7), which it figures for Form 540 only: with FTB 3526 needed the line
- * carries that gap, else Part I line 7 is blank and so is this line. An
- * itemizer's line 7 reaches California AMTI through line 34e and the
- * proration of lines 35 to 39 (QUESTIONS.md).
+ * line 7), which it figures for Form 540 only: with FTB 3526 needed, or a
+ * Schedule E investment interest, the line carries that gap, else Part I line
+ * 7 is blank and so is this line. An itemizer's line 7 reaches California AMTI
+ * through line 34e and the proration of lines 35 to 39 (QUESTIONS.md).
  */
-const line29a: Bind = ftb3526Gap;
+const line29a: Bind = investmentInterestGap;
 
 /*
  * Line 29d: "Enter on line 29a through line 29r the amounts that relate to
@@ -138,11 +163,16 @@ const californiaPartWaits = (form: Form, info: Info) =>
     info.isoCaliforniaSpread === undefined) ||
   line29ItemWaits(form, info);
 
-// Line 29: "Add amounts on line a through line r, and enter total here" (the form).
+/*
+ * Line 29: "Add amounts on line a through line r, and enter total here" (the
+ * form). A gap on an item (line 29d for shares sold in the year of exercise)
+ * is the total's gap, not a 0.
+ */
 const line29: Bind = (form, info) =>
-  californiaPartWaits(form, info)
+  gapIn(form, ...LINE_29_ITEMS) ??
+  (californiaPartWaits(form, info)
     ? undefined
-    : sumOrBlank(...LINE_29_ITEMS.map((item) => form[item]));
+    : sumOrBlank(...LINE_29_ITEMS.map((item) => form[item])));
 
 // Line 30: "Combine line 28 and line 29" (the form).
 const line30: Bind = (form, info) => {
@@ -318,7 +348,7 @@ const LINES_25_TO_42: Readonly<Record<string, Bind>> = {
   ),
   "1.line.34e_investment_interest_adjustment": copyOfPartI(
     "0.line.7_investment_interest_adjustment",
-    ftb3526Gap,
+    investmentInterestGap,
   ),
   "1.line.34_itemized_deductions_part1_total": line34,
   "1.line.35_total_amt_itemized_deductions": line35,

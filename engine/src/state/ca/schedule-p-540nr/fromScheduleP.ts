@@ -18,6 +18,7 @@
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import type { Unsupported } from "../../../types.js";
 import { SCHEDULE_CA_FIELD_OF } from "../schedule-ca-540nr/fromScheduleCa.js";
+import { SCHEDULE_P_BINDINGS } from "../schedule-p/bindings.js";
 import schedulePCatalog from "../schedule-p/catalog.json";
 import type { SchedulePFilingInfo } from "../schedule-p/filingInfo.js";
 import type { ScheduleP } from "../schedule-p/types.js";
@@ -107,11 +108,32 @@ function readOf(key: string): string {
   return ownField(key);
 }
 
-/* The Schedule P (540NR) accessor, seen as Schedule P (540)'s. */
+/*
+ * The full id of a Schedule P (540) read on this return: "schedule-p.<line>"
+ * is the Schedule P (540NR) line of the same amount. The resident's who-files
+ * tests read the settled lines by full id (whoFilesByLines.ts).
+ */
+export function fullIdOnThisReturn(fullId: string): string {
+  const read = readOf(fullId);
+  return read.startsWith("form-") || read.startsWith("schedule-") ? read : `${FORM_PREFIX}${read}`;
+}
+
+/*
+ * The Schedule P (540NR) accessor, seen as Schedule P (540)'s. A read under a
+ * symbol is one of the engine's readers (valueOrGap, readPastGap in
+ * defineForm.ts): it gets the same line mapping, so Schedule P (540)'s rules
+ * see a gap as a gap here too.
+ */
 export function asScheduleP(form: FormAccessor<ScheduleP540NR>): FormAccessor<ScheduleP> {
+  const readers = form as unknown as Record<symbol, unknown>;
   return new Proxy({} as FormAccessor<ScheduleP>, {
     get(_target, key) {
-      if (typeof key !== "string") return undefined;
+      if (typeof key === "symbol") {
+        const reader = readers[key];
+        return typeof reader === "function"
+          ? (fieldId: string) => (reader as (id: string) => unknown)(readOf(fieldId))
+          : undefined;
+      }
       return form[readOf(key)];
     },
   });
@@ -125,6 +147,30 @@ export function fromScheduleP(method: SchedulePMethod): Bind {
   return (form, info) =>
     method(asScheduleP(form), info) as
       ScheduleP540NR[keyof ScheduleP540NR] | Unsupported | undefined;
+}
+
+/*
+ * Schedule P (540)'s method of a line, run with some of its reads replaced
+ * (Schedule P (540) ids, as the method reads them) and the info given: the
+ * same rule with this return's amount where it differs (partI.ts).
+ */
+export function runScheduleP540(
+  field540: keyof ScheduleP,
+  form: FormAccessor<ScheduleP540NR>,
+  info: ScheduleP540NRFilingInfo,
+  replaced: Readonly<Record<string, unknown>> = {},
+): ScheduleP540NR[keyof ScheduleP540NR] | Unsupported | undefined {
+  const method = SCHEDULE_P_BINDINGS[field540] as SchedulePMethod;
+  const view = asScheduleP(form);
+  const withReplaced = new Proxy(view, {
+    get(target, key) {
+      return typeof key === "string" && Object.hasOwn(replaced, key)
+        ? replaced[key]
+        : Reflect.get(target, key);
+    },
+  });
+  return method(withReplaced, info) as
+    ScheduleP540NR[keyof ScheduleP540NR] | Unsupported | undefined;
 }
 
 /* The Schedule P (540) field of a Schedule P (540NR) field, if it has one. */

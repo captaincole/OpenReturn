@@ -23,6 +23,7 @@ import {
   type Bind,
   type SchedulePMethod,
 } from "./fromScheduleP.js";
+import { PART_I_BINDINGS } from "./partI.js";
 import { PART_II_BINDINGS, ftb3526Gap } from "./partII.js";
 import { PART_III_BINDINGS, creditFormsOf } from "./partIII.js";
 import type { ScheduleP540NR } from "./types.js";
@@ -31,11 +32,8 @@ type Spec = FormSpec<ScheduleP540NR, ScheduleP540NRFilingInfo>;
 
 const FORM_PREFIX = "schedule-p-540nr.";
 
-/* Part I lines that read FTB 3526 (line 7, and line 14, which adds it), for a return that itemizes. */
-const READS_FTB_3526: readonly string[] = [
-  "0.line.7_investment_interest_adjustment",
-  "0.line.14_total_adjustments_preferences",
-];
+/* Part I line 14 adds line 7, which reads FTB 3526 for a return that itemizes (partI.ts). */
+const READS_FTB_3526: readonly string[] = ["0.line.14_total_adjustments_preferences"];
 
 /* Schedule P (540)'s rule of the same line. */
 function scheduleP540Rule(field: string): Bind | undefined {
@@ -53,7 +51,7 @@ function gapOf(field: string): Bind | undefined {
 }
 
 function ruleOf(field: string): Bind {
-  const own = PART_II_BINDINGS[field] ?? PART_III_BINDINGS[field];
+  const own = PART_I_BINDINGS[field] ?? PART_II_BINDINGS[field] ?? PART_III_BINDINGS[field];
   if (own) return own;
   const rule = scheduleP540Rule(field);
   if (rule === undefined) throw new Error(`Schedule P (540NR) ${field} has no rule.`);
@@ -61,18 +59,17 @@ function ruleOf(field: string): Bind {
   return gap === undefined ? rule : (form, info) => gap(form, info) ?? rule(form, info);
 }
 
-function bindingsOf(): Spec["bindings"] {
-  const bindings: Record<string, Bind> = {};
-  for (const { fieldId } of catalog.fields) {
+/* Every field's rule, by field; whoFilesByLines.ts refigures some of them. */
+export const SCHEDULE_P_540NR_BINDINGS: Readonly<Record<string, Bind>> = Object.fromEntries(
+  catalog.fields.map(({ fieldId }) => {
     const field = fieldId.slice(FORM_PREFIX.length);
-    bindings[field] = ruleOf(field);
-  }
-  return withRdpPartnerGaps("schedule-p-540nr", bindings) as Spec["bindings"];
-}
+    return [field, ruleOf(field)];
+  }),
+);
 
 export function register(): void {
   defineForm<ScheduleP540NR, ScheduleP540NRFilingInfo>("schedule-p-540nr", {
-    bindings: bindingsOf(),
+    bindings: withRdpPartnerGaps("schedule-p-540nr", SCHEDULE_P_540NR_BINDINGS) as Spec["bindings"],
     unsupported: {},
   });
 }

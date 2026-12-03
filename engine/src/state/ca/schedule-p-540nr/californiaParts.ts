@@ -108,13 +108,18 @@ const line27: Bind = (form, info) => {
  * from California sources on Part II, line 31, but not more than 90% of the
  * amount on Part II, line 30"
  * (ca-540nr-sched-p-inst-2025::sec::line-31-california-amt-net-operating-loss-nol-deduction::b01).
- * Part I line 20 applies only to a return that deducts a regular NOL on Part I
- * line 16 (Schedule P (540)'s rule), and so does this line.
+ * Part I line 20 applies to a return that deducts a regular NOL on Part I
+ * line 16 (Schedule P (540)'s rule). This line applies to it too, and to a
+ * return whose line 26 adds back a California NOL deduction (Schedule CA
+ * (540NR) column E): line 30 then holds the California NOL, and line 31 takes
+ * the AMT NOL from California sources in its place (law audit
+ * schedule-p-540nr-F17).
  */
-const deductsRegularNol = (form: Form) => sum(form["0.line.16_nol_deductions"]) > 0;
+const deductsNol = (form: Form) =>
+  sum(form["0.line.16_nol_deductions"]) > 0 || sum(form["1.line.26_nol_adjustment"]) > 0;
 
 const line31: Bind = (form, info) => {
-  if (!deductsRegularNol(form)) return undefined;
+  if (!deductsNol(form)) return undefined;
   const line30 = numberOrBlank(form["1.line.30_combine_lines_28_and_29"]);
   const stated = info.caAmtNolCaliforniaCarryover;
   if (line30 === undefined || stated === undefined) return undefined;
@@ -139,6 +144,6 @@ export const line29ItemWaits = (form: Form, info: Info) =>
     ([, partI, name]) => hasAmount(form, partI) && info.caAmtCaliforniaParts?.[name] === undefined,
   );
 
-/* Line 32 waits on line 31: a regular NOL deduction and no line 31 yet. */
+/* Line 32 waits on line 31: an NOL deduction and no line 31 yet. */
 export const line31Waits = (form: Form) =>
-  deductsRegularNol(form) && !hasAmount(form, "1.line.31_california_amt_nol_deduction");
+  deductsNol(form) && !hasAmount(form, "1.line.31_california_amt_nol_deduction");
