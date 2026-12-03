@@ -4,6 +4,10 @@
  * taxpayer states them, from last year's Form 8606 and their records.
  */
 
+import {
+  hasDistributionCode,
+  type RetirementDistributionFactValue,
+} from "./retirementDistribution.js";
 import type { IraOwner } from "./traditionalIra.js";
 
 export interface RothIraFactValue {
@@ -89,4 +93,20 @@ export function readRothContributionFor2020OrEarlier(
 ): boolean | undefined {
   const value = factByKey.get(makeRothContributionFor2020OrEarlierKey(owner));
   return typeof value === "boolean" ? value : undefined;
+}
+
+/*
+ * A code T row whose owner answered yes: a qualified distribution, so not on
+ * Form 8606 line 19 (irs-8606-inst-2025::sec::line-19::b01, exclusions 4 and 7)
+ * and 0 on Form 1040 line 4b.
+ */
+export function isQualifiedCodeT(
+  row: RetirementDistributionFactValue,
+  factByKey: ReadonlyMap<string, unknown>,
+): boolean {
+  return (
+    hasDistributionCode(row, ["T"]) &&
+    !hasDistributionCode(row, ["J"]) &&
+    readRothContributionFor2020OrEarlier(factByKey, row.owner ?? "taxpayer") === true
+  );
 }

@@ -20,7 +20,7 @@ import { atLeast, sum } from "../../money.js";
 import { factsInCategory, type ResolverInputs } from "../../resolverInputs.js";
 import { pensionRowsAfterForm4972 } from "../4972/line5.js";
 import { line4bOfFilers } from "../8606/lines.js";
-import { line16Of, NONQUALIFIED_ROTH_CODES, partIIIFigures } from "../8606/partIII.js";
+import { line16Of, NONQUALIFIED_ROTH_CODES, partIIIFigures, partIIIRows } from "../8606/partIII.js";
 import { form8606Filers } from "../8606/resolveInfo.js";
 import {
   disabilityAnswersComplete,
@@ -104,14 +104,10 @@ function rothTaxable(
   rows: RetirementDistributionFactValue[],
 ): Array<number | undefined> {
   const by2020 = readRothContributionFor2020OrEarlier(inputs.factByKey, owner);
-  const isCodeT = (row: RetirementDistributionFactValue) =>
-    hasDistributionCode(row, ["T"]) && !hasDistributionCode(row, ["J"]);
   const qualified = rows.filter((row) => !hasDistributionCode(row, NONQUALIFIED_ROTH_CODES));
-  const codeT = rows.filter(isCodeT);
-  const partIII = rows.filter(
-    (row) =>
-      hasDistributionCode(row, NONQUALIFIED_ROTH_CODES) && !(isCodeT(row) && by2020 !== false),
-  );
+  const codeT = rows.filter((row) => hasDistributionCode(row, ["T"]));
+  const partIII = partIIIRows(rows, inputs.factByKey);
+  // A qualified code T row (isQualifiedCodeT) adds 0; while the answer is missing, line 4b waits.
   const fromRows = [
     ...qualified.map(rowTaxable),
     ...(codeT.length > 0 && by2020 === undefined ? [undefined] : []),

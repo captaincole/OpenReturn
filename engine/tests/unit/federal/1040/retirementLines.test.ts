@@ -245,3 +245,36 @@ describe("1040-F29: a QCD with Form 8606 Part I", () => {
     expect(line("line.9")).toBeUndefined();
   });
 });
+
+describe("1040-F28 on Forms 8606 and 5329: a code T row answered yes", () => {
+  // Born 1950, so code T: no Roth IRA answers stated.
+  const codeT = row("roth", { box1: 50000, box2a: undefined, box7: "T" });
+  const by2020 = (value: boolean) =>
+    fact(makeRothContributionFor2020OrEarlierKey("taxpayer"), value);
+  const evaluate = (extra: TaxFactRow[]) => {
+    const result = evaluateScenario({
+      filing: { id: "roth-code-t-test", taxYear: base.taxYear },
+      facts: withFacts(extra),
+      decisions: base.decisions,
+      authEmail: null,
+    });
+    const files = (formId: string) => {
+      const mustFile = result.forms.get(formId)?.mustFile;
+      return mustFile?.ok === true && mustFile.value === true;
+    };
+    const missing = [...result.forms.values()].flatMap((form) => form.missingInputs);
+    return { files, missing };
+  };
+
+  it("files no Form 8606 or 5329 for it and asks nothing more", () => {
+    const { files, missing } = evaluate([codeT, by2020(true)]);
+    expect(files("form-8606")).toBe(false);
+    expect(files("form-5329")).toBe(false);
+    expect(missing).not.toContain(makeRothIraFactKey("taxpayer"));
+  });
+
+  it("with no, Form 8606 Part III asks for the Roth IRA answers, as before", () => {
+    const { missing } = evaluate([codeT, by2020(false)]);
+    expect(missing).toContain(makeRothIraFactKey("taxpayer"));
+  });
+});
