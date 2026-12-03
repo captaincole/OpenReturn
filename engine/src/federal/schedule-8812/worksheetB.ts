@@ -26,10 +26,12 @@ import {
 import { SELF_EMPLOYED_EARNED_INCOME, selfEmployedForLine18a } from "./earnedIncomeGap.js";
 import type { Schedule8812FilingInfo } from "./filingInfo.js";
 import { bonaFidePuertoRicoResident, puertoRicoWithheldTaxes } from "./puertoRico.js";
+import { tier1RailroadTaxes, type RrtaInfo } from "./rrta.js";
 
 type Lines = FormAccessor<object>;
 
 export type WorksheetBInfo = EicOutcomeInfo &
+  RrtaInfo &
   Pick<
     Schedule8812FilingInfo,
     "w2SocialSecurityTaxWithheld" | "schedule8812MedicareTaxWithheld" | "puertoRicoResidence"
@@ -70,16 +72,19 @@ export const earnedIncomeCredit15Percent = (earned: number): number =>
 /*
  * Line 7 and Schedule 8812 line 21, the Additional Medicare Tax and RRTA Tax
  * Worksheet: W-2 boxes 4 and 6, plus Form 8959 line 7, less Form 8959 line 22,
- * plus half of Form 8959 line 13. Without Form 8959 it is boxes 4 and 6.
- * Tier 1 RRTA has no fact. A bona fide resident of Puerto Rico adds Forms
- * 499R-2/W-2PR boxes 21 and 23 (line-21::b01); undefined while they are missing.
+ * plus half of Form 8959 line 13 (lines 1 to 7), plus the tier 1 railroad
+ * taxes of lines 8 to 15 (rrta.ts). Without Form 8959 or RRTA it is boxes 4
+ * and 6. A bona fide resident of Puerto Rico adds Forms 499R-2/W-2PR boxes 21
+ * and 23 (line-21::b01); undefined while they or a Form CT-2 answer are missing.
  */
 export function withheldSocialSecurityAndMedicare(
   form: Lines,
   info: WorksheetBInfo,
-): number | undefined {
+): number | Unsupported | undefined {
   const puertoRico = puertoRicoWithheldTaxes(info);
-  if (puertoRico === undefined) return undefined;
+  const railroad = tier1RailroadTaxes(form, info);
+  if (puertoRico === undefined || railroad === undefined) return undefined;
+  if (typeof railroad !== "number") return railroad;
   const line22Of8959 = sum(form["form-8959.0.line.22_additional_medicare_tax_withholding_wages"]);
   return roundDollars(
     sum(
@@ -88,6 +93,7 @@ export function withheldSocialSecurityAndMedicare(
       puertoRico,
       form["form-8959.0.line.7_additional_medicare_tax_wages"],
       sum(form["form-8959.0.line.13_additional_medicare_tax_se"]) / 2,
+      railroad,
     ) - line22Of8959,
   );
 }
@@ -134,7 +140,7 @@ function line11Of(
   const toLine7 = line2 >= PART_II_B_MINIMUM || bonaFidePuertoRicoResident(info);
   if (!toLine7 || line5 >= line1) return 0;
   const line7 = withheldSocialSecurityAndMedicare(form, info);
-  if (line7 === undefined) return undefined;
+  if (typeof line7 !== "number") return line7;
   const line9 = sum(line7, scheduleOneAndTwoTaxes(form));
   const line10 = eicAndScheduleThreeLine11(form, info);
   if (typeof line10 !== "number") return line10;

@@ -110,6 +110,17 @@ export interface DependentFactValue {
    * support test, the taxpayer paid over half (irs-1040-inst-2025::sec::is-your-qualifying-relative::b02).
    */
   multipleSupportAgreement?: boolean;
+  /*
+   * A child who is not a U.S. citizen, national or resident alien and lived
+   * with the taxpayer all year: true when the child is the taxpayer's adopted
+   * child (or lawfully placed for adoption) and the taxpayer is a U.S. citizen
+   * or U.S. national. "If you are a U.S. citizen or U.S. national and your
+   * adopted child lived with you all year as a member of your household,
+   * that child meets the requirement to be a U.S. citizen"
+   * (irs-1040-inst-2025::sec::definitions-and-special-rules::b05; section
+   * 152(b)(3)(B)). Asked only then.
+   */
+  adoptedByCitizen?: boolean;
 }
 
 export interface DependentFact {

@@ -385,3 +385,60 @@ describe("the qualifying relative tests", () => {
     );
   });
 });
+
+/*
+ * schedule-8812-F4: "If your qualifying child was born and died in 2025 and
+ * you do not have an SSN for the child, attach a copy of the child's birth
+ * certificate, death certificate, or hospital records"
+ * (irs-1040s8-inst-2025::sec::taxpayer-identification-number::b02).
+ */
+describe("a child born and died in the year with no SSN", () => {
+  const newborn = {
+    ...niece,
+    ssn: undefined,
+    relationship: "Son",
+    dob: "03/02/2025",
+    dateOfDeath: "03/20/2025",
+    monthsLivedWithYou: 1,
+  };
+
+  it("takes the child tax credit", () => {
+    expect(dependentCredit(newborn, 2025, filer)).toBe("child_tax_credit");
+  });
+
+  it("a child who died in a later year still needs an SSN", () => {
+    const living = { ...newborn, dateOfDeath: undefined, monthsLivedWithYou: 10 };
+    expect(dependentCredit(living, 2025, filer)).toBe("none");
+  });
+});
+
+/*
+ * schedule-8812-F5: "If you are a U.S. citizen or U.S. national and your
+ * adopted child lived with you all year as a member of your household in
+ * 2025, that child meets condition (3)" (irs-1040s8-inst-2025::sec::credits-for-qualifying-children::b03).
+ */
+describe("an adopted child who is not a U.S. citizen or resident", () => {
+  const adopted = {
+    ...niece,
+    ssn: undefined,
+    tin: "900-93-0001",
+    relationship: "Adopted daughter",
+    usCitizenOrResident: false,
+  };
+
+  it("waits for the answer when the child lived with the taxpayer all year", () => {
+    expect(dependentCredit(adopted, 2025, filer)).toBeUndefined();
+  });
+
+  it("takes the credit for other dependents when the taxpayer is a citizen or national", () => {
+    expect(dependentCredit({ ...adopted, adoptedByCitizen: true }, 2025, filer)).toBe(
+      "other_dependents",
+    );
+    expect(dependentCredit({ ...adopted, adoptedByCitizen: false }, 2025, filer)).toBe("none");
+  });
+
+  it("asks nothing for a child who lived away part of the year, or a niece", () => {
+    expect(dependentCredit({ ...adopted, monthsLivedWithYou: 10 }, 2025, filer)).toBe("none");
+    expect(dependentCredit({ ...adopted, relationship: "Niece" }, 2025, filer)).toBe("none");
+  });
+});

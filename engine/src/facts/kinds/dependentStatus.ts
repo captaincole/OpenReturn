@@ -7,7 +7,7 @@
  * ::b02, ::is-your-qualifying-relative::b01, ::b02), and section 152.
  */
 
-import { bornEarlier } from "../../birthDate.js";
+import { birthMonthIn, bornEarlier } from "../../birthDate.js";
 import { ssnOf } from "../../values.js";
 import {
   ageAtYearEnd,
@@ -15,11 +15,16 @@ import {
   isClaimedDependent,
   isQualifyingChildRelationship,
   livedWithTaxpayerOverHalfYear,
+  normalizeRelationship,
   passesQualifyingChildAgeTest,
   type DependentFact,
   type DependentFactValue,
 } from "./dependents.js";
-import { passesGrossIncomeTest, passesRelativeRelationshipTest } from "./qualifyingRelative.js";
+import {
+  livedWithTaxpayerAllYear,
+  passesGrossIncomeTest,
+  passesRelativeRelationshipTest,
+} from "./qualifyingRelative.js";
 import { SPOUSE_KEYS } from "./spouse.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -260,6 +265,49 @@ function filersHaveNumbers(claimant: Claimant): boolean | undefined {
   return filerNumbers(claimant).includes(undefined) ? undefined : true;
 }
 
+/* The relationships an adopted child is recorded under ("An adopted child is always treated as your own child"). */
+const ADOPTED_CHILD_RELATIONSHIPS: ReadonlySet<string> = new Set([
+  "son",
+  "daughter",
+  "child",
+  "adopted son",
+  "adopted daughter",
+  "adopted child",
+]);
+
+/*
+ * The citizen test of both credits: "The person was a U.S. citizen, U.S.
+ * national, or U.S. resident alien" (irs-1040s8-inst-2025::sec::credits-for-qualifying-children::b02),
+ * with the exception for an adopted child: "If you are a U.S. citizen or U.S.
+ * national and your adopted child lived with you all year as a member of your
+ * household in 2025, that child meets condition (3)" (::b03), and the same for
+ * the child tax credit's Step 3, question 2 (irs-1040-inst-2025::sec::definitions-and-special-rules::b05).
+ * The adoptedByCitizen answer is asked only for a child, not a citizen or
+ * resident, who lived with the taxpayer all year. Undefined while an answer waits.
+ */
+function passesCitizenTest(dependent: DependentFactValue, taxYear: number): boolean | undefined {
+  if (dependent.usCitizenOrResident !== false) return dependent.usCitizenOrResident;
+  const couldBeAdopted =
+    ADOPTED_CHILD_RELATIONSHIPS.has(normalizeRelationship(dependent.relationship)) &&
+    livedWithTaxpayerAllYear(dependent, taxYear) === true;
+  return couldBeAdopted ? dependent.adoptedByCitizen : false;
+}
+
+/*
+ * The child's SSN for the child tax credit: "If your qualifying child was born
+ * and died in 2025 and you do not have an SSN for the child, attach a copy of
+ * the child's birth certificate, death certificate, or hospital records"
+ * (irs-1040s8-inst-2025::sec::taxpayer-identification-number::b02; the 1040
+ * prints "Died" in the SSN column, irs-1040-inst-2025::sec::definitions-and-special-rules::b14).
+ */
+function hasChildSsn(dependent: DependentFactValue, taxYear: number): boolean {
+  if (dependent.ssn !== undefined) return true;
+  return (
+    birthMonthIn(dependent.dob, taxYear) !== undefined &&
+    birthMonthIn(dependent.dateOfDeath, taxYear) !== undefined
+  );
+}
+
 /* "none": a dependent who earns neither credit (no TIN, or not a citizen or resident). */
 export type DependentCredit = "child_tax_credit" | "other_dependents" | "none";
 
@@ -284,10 +332,10 @@ export function dependentCredit(
   const status = dependentStatus(dependent, taxYear, claimant);
   if (status === "not_dependent") return "none";
   const age = ageAtYearEnd(dependent.dob, taxYear);
-  const citizen = dependent.usCitizenOrResident;
+  const citizen = passesCitizenTest(dependent, taxYear);
   if (status === undefined || age === undefined || citizen === undefined) return undefined;
   if (!citizen) return "none";
-  const child = status === "qualifying_child" && age < 17 && dependent.ssn !== undefined;
+  const child = status === "qualifying_child" && age < 17 && hasChildSsn(dependent, taxYear);
   const filersCtc = child ? filersAllowChildTaxCredit(claimant) : false;
   if (filersCtc === undefined || filersHaveNumbers(claimant) === undefined) return undefined;
   if (filersCtc) return "child_tax_credit";
