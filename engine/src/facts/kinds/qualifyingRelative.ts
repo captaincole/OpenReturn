@@ -9,11 +9,7 @@
  */
 
 import { birthMonthIn } from "../../birthDate.js";
-import {
-  isQualifyingChildRelationship,
-  normalizeRelationship,
-  type DependentFactValue,
-} from "./dependents.js";
+import { normalizeRelationship, type DependentFactValue } from "./dependents.js";
 
 /* "Who had gross income of less than $5,200 in 2025" (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01). */
 export const QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT = 5200;
@@ -22,27 +18,44 @@ const MONTHS_IN_YEAR = 12;
 
 /*
  * The relatives who need not live with the taxpayer, as the 1040 prints
- * them, beyond the qualifying-child relationships (a child, stepchild, foster
- * child, sibling, half or step sibling, a descendant of a child or sibling):
- * "Father, mother, or an ancestor or sibling of either of them (for example,
- * your grandmother, grandfather, aunt, or uncle)" and "Stepbrother,
+ * them: "Son, daughter, stepchild, foster child, or a descendant of any of
+ * them (for example, your grandchild)", "Brother, sister, half brother, half
+ * sister, or a son or daughter of any of them (for example, your niece or
+ * nephew)", "Father, mother, or an ancestor or sibling of either of them (for
+ * example, your grandmother, grandfather, aunt, or uncle)" and "Stepbrother,
  * stepsister, stepfather, stepmother, son-in-law, daughter-in-law,
  * father-in-law, mother-in-law, brother-in-law, or sister-in-law"
- * (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01). A cousin is
- * not one: "Your cousin must live with you all year" (Pub 501).
+ * (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01; section
+ * 152(d)(2)). Narrower than a qualifying child's relationships: a sibling's
+ * grandchild (a grandniece) is not one, "(E) A son or daughter of a brother
+ * or sister" (usc-26-2025::sec::s152::d-2), and must live with the taxpayer
+ * all year. A cousin is not one: "Your cousin must live with you all year"
+ * (Pub 501).
  */
 export const OTHER_RELATIVE_RELATIONSHIPS: ReadonlySet<string> = new Set([
+  "son",
+  "daughter",
+  "child",
+  "adopted son",
+  "adopted daughter",
+  "adopted child",
+  "stepson",
+  "stepdaughter",
+  "stepchild",
+  "foster child",
+  "brother",
+  "sister",
+  "half brother",
+  "half sister",
+  "niece",
+  "nephew",
   "father",
   "mother",
   "parent",
-  "grandfather",
-  "grandmother",
-  "grandparent",
-  "great grandfather",
-  "great grandmother",
-  "great grandparent",
   "aunt",
   "uncle",
+  "stepbrother",
+  "stepsister",
   "stepfather",
   "stepmother",
   "stepparent",
@@ -54,9 +67,37 @@ export const OTHER_RELATIVE_RELATIONSHIPS: ReadonlySet<string> = new Set([
   "sister in law",
 ]);
 
-export const isQualifyingRelativeRelationship = (relationship: string): boolean =>
-  isQualifyingChildRelationship(relationship) ||
-  OTHER_RELATIVE_RELATIONSHIPS.has(normalizeRelationship(relationship));
+/*
+ * A descendant of a child or an ancestor of a parent, at any remove: "a
+ * descendant of any of them" and "an ancestor ... of either of them". Written
+ * "grandson" or with "great" before it as often as needed ("great great
+ * grandmother").
+ */
+const LINEAL_RELATIONSHIPS: ReadonlySet<string> = new Set([
+  "grandson",
+  "granddaughter",
+  "grandchild",
+  "grandfather",
+  "grandmother",
+  "grandparent",
+]);
+
+const GREAT = "great ";
+
+/* The relationship with each leading "great" taken off: "great great grandmother" → "grandmother". */
+const withoutGreats = (relationship: string): string =>
+  relationship.startsWith(GREAT) ? withoutGreats(relationship.slice(GREAT.length)) : relationship;
+
+/* "Any other person (other than your spouse)": a spouse is never a qualifying relative (section 152(d)(2)(H)). */
+const SPOUSE_RELATIONSHIPS: ReadonlySet<string> = new Set(["spouse", "husband", "wife"]);
+
+export const isQualifyingRelativeRelationship = (relationship: string): boolean => {
+  const normalized = normalizeRelationship(relationship);
+  return (
+    OTHER_RELATIVE_RELATIONSHIPS.has(normalized) ||
+    LINEAL_RELATIONSHIPS.has(withoutGreats(normalized))
+  );
+};
 
 /*
  * The months of the tax year the person was alive: "Any other person is
@@ -90,6 +131,7 @@ export function passesRelativeRelationshipTest(
   dependent: DependentFactValue,
   taxYear: number,
 ): boolean | undefined {
+  if (SPOUSE_RELATIONSHIPS.has(normalizeRelationship(dependent.relationship))) return false;
   if (isQualifyingRelativeRelationship(dependent.relationship)) return true;
   return livedWithTaxpayerAllYear(dependent, taxYear);
 }
@@ -111,4 +153,23 @@ export function passesGrossIncomeTest(dependent: DependentFactValue): boolean | 
     dependent.grossIncome - dependent.shelteredWorkshopIncome <
     QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT
   );
+}
+
+/*
+ * The dependency tests a relative claimed under a multiple support agreement
+ * answers beyond the shared ones (Form 2120 condition 4: "The other
+ * dependency tests are met", irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01):
+ * a joint return (section 152(b)(2)), the citizen test with Canada and Mexico
+ * (section 152(b)(3)), and a household relationship that violates local law
+ * (section 152(f)(3)). True when a stated answer fails one.
+ */
+export function failsAgreementDependencyTests(dependent: DependentFactValue): boolean {
+  const notCitizen =
+    dependent.usCitizenOrResident === false &&
+    dependent.adoptedByCitizen !== true &&
+    dependent.residentOfCanadaOrMexico === false;
+  const unlawful =
+    !isQualifyingRelativeRelationship(dependent.relationship) &&
+    dependent.relationshipViolatesLocalLaw === true;
+  return dependent.filedJointReturn === true || notCitizen || unlawful;
 }

@@ -89,7 +89,8 @@ export interface DependentFactValue {
    * tax). False: "a person isn't a taxpayer if the person isn't required to
    * file a U.S. income tax return and either doesn't file such a return or
    * files only to get a refund" (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01),
-   * so the child can be this taxpayer's qualifying relative. Asked only then.
+   * so the child can be this taxpayer's qualifying relative. Asked only then,
+   * and for such a child claimed under a multiple support agreement (Form 2120).
    */
   qualifyingChildOfAnotherTaxpayer?: boolean;
   /*
@@ -124,6 +125,33 @@ export interface DependentFactValue {
    * 152(b)(3)(B)). Asked only then.
    */
   adoptedByCitizen?: boolean;
+  /*
+   * A person who is not a U.S. citizen, national or resident alien: true when
+   * the person was a resident of Canada or Mexico. "Was your qualifying
+   * relative a U.S. citizen, U.S. national, U.S. resident alien, or a resident
+   * of Canada or Mexico?" (irs-1040-inst-2025::sec::yes-continue-no-stop-4::b01;
+   * section 152(b)(3)). Asked for a relative claimed under a multiple support
+   * agreement (Form 2120, condition 4).
+   */
+  residentOfCanadaOrMexico?: boolean;
+  /*
+   * True when the person filed a 2025 joint return with a spouse for more than
+   * a refund of withholding or estimated tax: "An individual shall not be
+   * treated as a dependent of a taxpayer ... if such individual has made a
+   * joint return with the individual's spouse" (usc-26-2025::sec::s152::b-2;
+   * Pub 501, joint return test). Asked for a relative claimed under a multiple
+   * support agreement (Form 2120, condition 4).
+   */
+  filedJointReturn?: boolean;
+  /*
+   * A person who is no relative and lived with the taxpayer all year: true when
+   * the relationship violated local law ("An individual shall not be treated
+   * as a member of the taxpayer's household if ... the relationship between
+   * such individual and the taxpayer is in violation of local law",
+   * usc-26-2025::sec::s152::f-3). Asked for such a person claimed under a
+   * multiple support agreement (Form 2120, condition 4).
+   */
+  relationshipViolatesLocalLaw?: boolean;
 }
 
 export interface DependentFact {

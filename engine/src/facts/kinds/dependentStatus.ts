@@ -21,7 +21,9 @@ import {
   type DependentFact,
   type DependentFactValue,
 } from "./dependents.js";
+import { multipleSupportHolds } from "./multipleSupport.js";
 import {
+  failsAgreementDependencyTests,
   livedWithTaxpayerAllYear,
   passesGrossIncomeTest,
   passesRelativeRelationshipTest,
@@ -174,6 +176,28 @@ export function dependentStatus(
 }
 
 /*
+ * A qualifying relative claimed under a multiple support agreement is a
+ * dependent only while the agreement holds (multipleSupportHolds): a failed
+ * agreement leaves the taxpayer short of the support test. A stated answer
+ * that fails the other tests of Form 2120 condition 4 leaves no dependent too
+ * (failsAgreementDependencyTests). "The rules for
+ * multiple support agreements ... don't apply to claiming an exemption for a
+ * qualifying child" (irs-2120-form-2025::sec::omb-no-1545-0074::b02).
+ */
+function supportTestFails(
+  fact: DependentFact,
+  status: DependentStatus | undefined,
+  facts: ReadonlyArray<FactRow>,
+) {
+  if (fact.dependent.multipleSupportAgreement !== true || status === "qualifying_child")
+    return false;
+  return (
+    multipleSupportHolds(fact.dependentSlug, facts) === false ||
+    failsAgreementDependencyTests(fact.dependent)
+  );
+}
+
+/*
  * The dependents the return claims, in the order recorded: every dependent fact
  * but a child released to the noncustodial parent and a person who is no
  * dependent of this taxpayer ("The dependents you claim are those you list by
@@ -185,11 +209,11 @@ export function getClaimedDependentFacts(
   taxYear: number,
   claimant: Claimant,
 ): DependentFact[] {
-  return getDependentFacts(facts).filter(
-    (fact) =>
-      isClaimedDependent(fact.dependent) &&
-      dependentStatus(fact.dependent, taxYear, claimant) !== "not_dependent",
-  );
+  return getDependentFacts(facts).filter((fact) => {
+    if (!isClaimedDependent(fact.dependent)) return false;
+    const status = dependentStatus(fact.dependent, taxYear, claimant);
+    return status !== "not_dependent" && !supportTestFails(fact, status, facts);
+  });
 }
 
 /*
