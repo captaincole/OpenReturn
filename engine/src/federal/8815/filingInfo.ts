@@ -1,5 +1,6 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Line9Educator } from "./educatorExpenses.js";
+import type { AdoptionAddBack } from "./line9Gaps.js";
 import type { Line6Worksheet, PhaseOutLimits } from "./lines.js";
 
 /* One row of line 1: column (a) and the two lines of column (b). */
@@ -25,6 +26,8 @@ export interface SavingsBondExclusion {
   readsIraDeduction?: boolean;
   /* Line 9's educator expenses, before this exclusion; undefined when none is stated (educatorExpenses.ts). */
   line9Educator?: Line9Educator;
+  /* Form 8839 Part III's excluded benefits, added back on line 9 (line9Gaps.ts). */
+  adoption?: AdoptionAddBack;
 }
 
 export interface Form8815FilingInfo extends BaseFilingInfo {

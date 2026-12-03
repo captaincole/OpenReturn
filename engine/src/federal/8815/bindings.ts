@@ -59,9 +59,26 @@ function linesOf(info: Form8815FilingInfo): ExpenseLines | undefined {
   return expenseLines(exclusion.line2, exclusion.line3, exclusion.worksheet);
 }
 
-/* Form 1040 lines 1z, 3b, 4b, 5b, 6b and 7a; Schedule 1 lines 1 through 7 and 9 (step-action::b03). */
+/* Form 1040 lines 1a through 1h, line 1z without line 1f (wagesOf). */
+const WAGES_WITHOUT_LINE_1F = ["1a", "1b", "1c", "1d", "1e", "1g", "1h_amount"].map(
+  (line) => `form-1040.line.${line}`,
+);
+
+/*
+ * Line 1z, or with excluded employer adoption benefits line 1z without line 1f
+ * plus Form 8839 line 23: line 1z plus the exclusion, line 30 (8815-F5,
+ * line9Gaps.ts adoptionAddBack). Unsupported or "waits" with Form 8839 Part III.
+ */
+function wagesOf(form: Form, exclusion: SavingsBondExclusion): number | Unsupported | "waits" {
+  const adoption = exclusion.adoption ?? { kind: "none" };
+  if (adoption.kind === "gap") return unsupported(adoption.reason);
+  if (adoption.kind === "waits") return "waits";
+  if (adoption.kind === "none") return sum(form["form-1040.line.1z"]);
+  return sum(adoption.line23, ...WAGES_WITHOUT_LINE_1F.map((id) => form[id]));
+}
+
+/* Form 1040 lines 3b, 4b, 5b, 6b and 7a; Schedule 1 lines 1 through 7 and 9 (step-action::b03); line 1z is wagesOf's. */
 const OTHER_INCOME = [
-  "form-1040.line.1z",
   "form-1040.line.3b",
   "form-1040.line.4b",
   "form-1040.line.5b",
@@ -151,10 +168,12 @@ function line9Of(form: Form, info: Form8815FilingInfo): Line9Worksheet | Unsuppo
   // An IRA deduction with no gap (line9Gaps.ts): wait for Schedule 1 line 20, never read it as 0.
   if (exclusion.readsIraDeduction && form["schedule-1.1.line.20"] === undefined) return undefined;
   const educator = educatorOf(form, exclusion);
-  if (educator === "waits") return undefined;
+  const wages = wagesOf(form, exclusion);
+  if (educator === "waits" || wages === "waits") return undefined;
+  if (isUnsupported(wages)) return wages;
   const worksheet = line9Worksheet(
     sum(form["schedule-b.0.line.2_total_interest"]),
-    sum(...OTHER_INCOME.map((id) => form[id])),
+    sum(wages, ...OTHER_INCOME.map((id) => form[id])),
     sum(educator, ...ADJUSTMENTS.map((id) => form[id])),
   );
   // "Increase the amount on line 5 of this worksheet by ... Form 4563, line 15" (step-action::b03).

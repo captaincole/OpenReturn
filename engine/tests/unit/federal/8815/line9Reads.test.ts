@@ -6,10 +6,12 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  ADOPTION_KEYS,
   EDUCATOR_EXPENSE_KEYS,
   EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS,
   isSavingsBondCashedFactKey,
   isSavingsBondExpenseFactKey,
+  makeAdoptionChildFactKey,
   makeRetirementDistributionFactKey,
   makeSocialSecurityFactKey,
   type RetirementDistributionFactValue,
@@ -156,5 +158,32 @@ describe("8815-F2: educator expenses on line 9 before this exclusion", () => {
 
   it("no educator expense: nothing is asked", () => {
     expect(evaluate(base.facts).result.forms.get("form-8815")?.missingInputs ?? []).toEqual([]);
+  });
+});
+
+describe("8815-F5: excluded employer adoption benefits on line 9", () => {
+  /* A special needs adoption final in 2025, an employer with a qualified program, no code T. */
+  const child = factRow("dependents", makeAdoptionChildFactKey("kit"), {
+    firstName: "Kit",
+    lastName: "Odessa",
+    birthYear: 2022,
+    specialNeeds: true,
+    finalYear: 2025,
+  });
+  const program = factRow("dependents", ADOPTION_KEYS.employerHasQualifiedProgram, true);
+  const carryforward = factRow("dependents", ADOPTION_KEYS.creditCarryforward, 0);
+
+  it("adds back Form 8839 line 30 (step-action::b03): 1z less line 1f plus line 23", () => {
+    const run = evaluate([...base.facts, child, program, carryforward]);
+    expect(run.value("form-8839", "1.line.30_total_excluded_benefits")).toBe(17280);
+    expect(run.value("form-1040", "line.1f")).toBe(-17280);
+    // Line 9 is the base 168,697: line 1z less line 1f (−17,280) plus line 23 (0), not 168,697 − 17,280.
+    expect(run.value("form-8815", LINE_9)).toBe(168697);
+    expect(run.value("form-8815", "3.line.2_worksheet_other_income_total")).toBe(154700);
+  });
+
+  it("waits with Form 8839 Part III while the employer-program answer is missing", () => {
+    const run = evaluate([...base.facts, child, carryforward]);
+    expect(run.value("form-8815", LINE_9)).toBeUndefined();
   });
 });
