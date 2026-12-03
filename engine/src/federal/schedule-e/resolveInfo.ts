@@ -1,4 +1,5 @@
 import {
+  BUSINESS_INTEREST_LIMIT_KEY,
   RENTAL_KEYS,
   getRemicResidualInterestFacts,
   miscRentsAndRoyaltiesByProperty,
@@ -280,6 +281,10 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
         // A home's limit with interest or taxes waits on the deduction choice (personalUse.ts).
         ...(columns.some(({ value }) => deductionChoiceNeeded(value))
           ? { [ITEMIZE_KEY]: inputs.decisionByKey.get(ITEMIZE_KEY) }
+          : {}),
+        // Lines 12 and 13 of a rental business wait on the Form 8990 answers (rentals/interestLimit.ts).
+        ...(columns.some(({ value }) => value.interestLimitHold?.kind === "waits")
+          ? { [BUSINESS_INTEREST_LIMIT_KEY]: undefined }
           : {}),
       }),
     },

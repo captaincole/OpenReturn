@@ -127,12 +127,24 @@ const buildingDeductionGap = (property: RentalFactValue) =>
 function totalExpenses(property: RentalFactValue) {
   const result = expenseResult(property);
   if (result.kind !== "lines" || knownLine18(property) === undefined) return undefined;
+  if (interestHeld(property)) return undefined;
   return sumOrBlank(...EXPENSE_LINES.map(([, key]) => result.lines[key]));
 }
+
+/*
+ * Form 8990's hold on lines 12 and 13 of a rental business under the business
+ * interest limit, or one that may be (rentals/interestLimit.ts): its gap, and
+ * whether the lines wait on the Form 8990 answers.
+ */
+export const interestLimitGap = (property: RentalFactValue) =>
+  property.interestLimitHold?.kind === "gap" ? property.interestLimitHold.reason : undefined;
+const interestHeld = (property: RentalFactValue) => property.interestLimitHold !== undefined;
+const INTEREST_KEYS: ReadonlyArray<ExpenseKey> = ["mortgageInterest", "otherInterest"];
 
 /* Line 3 and 4 less line 20, before the at-risk rules; undefined when blank or blocked. */
 export function netIncomeOrLoss(property: RentalFactValue): number | undefined {
   if (!rentsReported(property) || expenseResult(property).kind !== "lines") return undefined;
+  if (interestHeld(property)) return undefined;
   if (knownLine18(property) === undefined) return undefined;
   const income = sumOrBlank(rents(property), roundDollars(property.royaltiesReceived));
   const expenses = totalExpenses(property);
@@ -167,9 +179,12 @@ export function rentalAtRiskGap(property: RentalFactValue): string | undefined {
     : undefined;
 }
 
-/* Why the property's line 21 is a case the engine does not handle: Form 4562, section 280A, or Form 6198. */
+/* Why the property's line 21 is a case the engine does not handle: Form 4562, section 280A, Form 8990 or Form 6198. */
 export const rentalLine21Gap = (property: RentalFactValue) =>
-  rentalDepreciationGap(property) ?? personalUseGap(property) ?? rentalAtRiskGap(property);
+  rentalDepreciationGap(property) ??
+  personalUseGap(property) ??
+  interestLimitGap(property) ??
+  rentalAtRiskGap(property);
 
 /*
  * Line 21 as its binding computes it, from the fact alone: undefined while it
@@ -221,9 +236,14 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
       return gap ? unsupported(gap) : amount(line)(form, info);
     };
   const afterDepreciation = withGap(
-    (property) => rentalDepreciationGap(property) ?? personalUseGap(property),
+    (property) =>
+      rentalDepreciationGap(property) ?? personalUseGap(property) ?? interestLimitGap(property),
   );
   const expenseLine = withGap(personalUseGap);
+  // MANUAL EDIT: Form 8990's limit holds lines 12 and 13 (rentals/interestLimit.ts).
+  const interestLine = withGap(
+    (property) => personalUseGap(property) ?? interestLimitGap(property),
+  );
   const out: Record<string, Fn> = {
     [`0.line.3_rents_received_${column}`]: amount(rents),
     [`0.line.4_royalties_received_${column}`]: amount((property) =>
@@ -246,7 +266,9 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
                 buildingDeductionGap(property) ??
                 personalUseGap(property),
             )((property) => (property.methodChangeHold ? undefined : read(property)))
-          : expenseLine(read);
+          : INTEREST_KEYS.includes(key)
+            ? interestLine((property) => (interestHeld(property) ? undefined : read(property)))
+            : expenseLine(read);
   }
   return out as PartIBindings;
 }
