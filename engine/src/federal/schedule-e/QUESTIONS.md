@@ -60,9 +60,11 @@ Decisions are in `DECISIONS.md`.
    Schedule A's amounts are not tied to a property, so the case is a gap
    (`personalUse.ts`, as Form 8829's itemizer case). Changes dollars for an itemizer
    whose vacation home has a rental loss.
-9. **Form 4562 with personal use.** Line 18 from Form 4562 of a unit with personal-use
-   days is a gap: Form 4562 would need the rental share as each asset's business use.
-   A stated depreciation amount is divided.
+9. **Form 4562 with personal use.** Done. The depreciation answers cover the whole unit,
+   as its expenses do. Each 2025 asset takes the rental share as its business use (Form
+   4562 column (c)), and lines 15 to 17 take the rental share too
+   (`rentals/dwellingUse.ts withRentalShareOfDepreciation`); line 18 is not divided again.
+   Listed property, and an asset that states its own use, keep their percentage.
 10. **Line 43 and a home.** Done. A home rental is not passive whatever the owner's
    participation, so line 43 counts it only when the real estate professional
    materially participated in it, and asks for that answer (`totals.ts homeParticipation`).

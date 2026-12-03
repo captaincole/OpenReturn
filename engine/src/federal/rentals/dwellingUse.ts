@@ -51,3 +51,39 @@ export function rentalShare(property: RentalFactValue): number {
   const total = rental + personal;
   return personal === 0 || total === 0 ? 1 : rental / total;
 }
+
+const PERCENT = 100;
+
+/*
+ * A unit with personal-use days: its depreciation answers cover the whole unit,
+ * as its expenses do, and only "the part of the property used for rental
+ * purposes" is depreciated (Pub. 527 Worksheet 5-1 line 6b, the rental portion;
+ * irs-pub-527-2025::sec::personal-use-of-dwelling::b01). Form 4562 column (c)
+ * is the "basis for depreciation (business/investment use only)", so each 2025
+ * asset takes the rental share as its business use, and the older MACRS (line
+ * 17) and other depreciation (lines 15 and 16) take the rental share too. Listed
+ * property, or an asset that states its own use, keeps its own percentage:
+ * a vehicle's use is by miles (Part V). Line 18 then holds the rental part,
+ * and Schedule E does not divide it again (schedule-e/personalUse.ts).
+ */
+export function withRentalShareOfDepreciation(property: RentalFactValue): RentalFactValue {
+  const share = rentalShare(property);
+  const depreciation = property.depreciation;
+  if (share === 1 || depreciation === undefined) return property;
+  const part = (amount: number | undefined) => (amount === undefined ? undefined : amount * share);
+  return {
+    ...property,
+    depreciation: {
+      ...depreciation,
+      assets: depreciation.assets?.map((asset) =>
+        asset.listedProperty || asset.businessUsePercent !== undefined
+          ? asset
+          : { ...asset, businessUsePercent: share * PERCENT },
+      ),
+      priorYearMacrs: part(depreciation.priorYearMacrs),
+      otherDepreciation: part(depreciation.otherDepreciation),
+      section168f1Depreciation: part(depreciation.section168f1Depreciation),
+      californiaPriorYearDepreciation: part(depreciation.californiaPriorYearDepreciation),
+    },
+  };
+}
