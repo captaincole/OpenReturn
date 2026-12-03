@@ -25,6 +25,11 @@ export interface Form4797FilingInfo extends BaseFilingInfo {
   form4797CopyIndex?: number;
   /* Why a Part IV column's line 35 cannot reach its schedule. */
   form4797PartIVGap?: { section179?: string; section280f?: string };
+  /*
+   * Why the return's income leaves out part of line 35 (a recapture that reaches
+   * no schedule, or a production-of-income part): Schedule 1 line 4 is a gap.
+   */
+  form4797IncomeGap?: string;
   /* The section 1250 properties of Part III, for the Unrecaptured Section 1250 Gain Worksheet lines 1–3. */
   form4797Section1250?: Section1250Property[];
   /*

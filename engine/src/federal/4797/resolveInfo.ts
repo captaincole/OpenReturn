@@ -2,10 +2,13 @@ import {
   RENTAL_KEYS,
   SECTION_1231_KEYS,
   businessesOnReturn,
+  farmsOnReturn,
   getForm1099SFacts,
+  productionOfIncomePart,
   readBusinessPropertySaleFacts,
   readSection179RecaptureFacts,
   rentalsOnReturn,
+  section179RecaptureAmount,
   type BusinessPropertySaleFact,
   type BusinessPropertySaleFactValue,
   type Form1099SFactValue,
@@ -230,20 +233,61 @@ export function reportedProceeds(
   });
 }
 
-/* Line 35 reaches only a Schedule C business on this return; any other recapture is a gap for its column. */
-function partIVGaps(recaptures: Section179RecaptureFact[], businessIds: Set<string>) {
+/* The businessIds and farmIds of the Schedule C businesses and Schedule F farms on this return. */
+function scheduleIdsOnReturn(inputs: ResolverInputs, joint: boolean) {
+  const idOf = (key: string) => key.split(".")[1] ?? "";
+  return {
+    businessIds: new Set(
+      businessesOnReturn(inputs.facts, joint).businesses.map((each) => idOf(each.key)),
+    ),
+    farmIds: new Set(farmsOnReturn(inputs.facts, joint).farms.map((each) => idOf(each.key))),
+  };
+}
+
+/* Line 35 reaches a Schedule C business or a Schedule F farm on this return (section179Recapture.ts). */
+function reachesSchedule(
+  { value }: Section179RecaptureFact,
+  ids: ReturnType<typeof scheduleIdsOnReturn>,
+) {
+  return (
+    (value.businessId !== undefined && ids.businessIds.has(value.businessId)) ||
+    (value.farmId !== undefined && ids.farmIds.has(value.farmId))
+  );
+}
+
+/* Line 35 reaches only a Schedule C business or a Schedule F farm on this return; any other recapture is a gap for its column. */
+function partIVGaps(recaptures: Section179RecaptureFact[], ids: ReturnType<typeof scheduleIdsOnReturn>) {
   const gapFor = (column: string) => {
     const lost = recaptures.filter(
-      ({ value }) =>
-        value.column === column &&
-        (value.businessId === undefined || !businessIds.has(value.businessId)),
+      (each) => each.value.column === column && !reachesSchedule(each, ids),
     );
     return lost.length === 0
       ? undefined
-      : `${lost.map(({ value }) => value.description).join(", ")}: line 35 goes on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01); the engine carries it only to a Schedule C business on this return.`;
+      : `${lost.map(({ value }) => value.description).join(", ")}: line 35 goes on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01); the engine carries it only to a Schedule C business or a Schedule F farm on this return.`;
   };
   const gaps = { section179: gapFor("section_179"), section280f: gapFor("section_280f") };
   return gaps.section179 || gaps.section280f ? gaps : undefined;
+}
+
+/*
+ * Why the return's income leaves out part of line 35: a recapture that reaches
+ * no schedule on this return, or the part of a property's recapture
+ * attributable to the production of income, which line 35 allocates "to the
+ * appropriate schedules" (irs-4797-inst-2025::sec::line-35::b01) and the engine
+ * carries to none. Schedule 1 line 4 shows it (receivers.ts), so total income
+ * is never figured without the recapture.
+ */
+function partIVIncomeGap(
+  recaptures: Section179RecaptureFact[],
+  ids: ReturnType<typeof scheduleIdsOnReturn>,
+): string | undefined {
+  const lost = recaptures.filter(
+    (each) =>
+      section179RecaptureAmount(each.value) > 0 &&
+      (!reachesSchedule(each, ids) || productionOfIncomePart(each.value) > 0),
+  );
+  if (lost.length === 0) return undefined;
+  return `Form 4797 line 35: ${lost.map(({ value }) => value.description).join(", ")}: the recapture, or its part attributable to the production of income, goes as other income on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01), and the engine carries it only to a Schedule C business or a Schedule F farm on this return. Total income would leave it out.`;
 }
 
 /*
@@ -484,9 +528,7 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   };
   const lines = form4797Lines(lineInputs);
   const passive = passiveLimitOf(inputs, joint, placed, activities, lineInputs);
-  const businessIds = new Set(
-    businessesOnReturn(inputs.facts, joint).businesses.map((each) => each.key.split(".")[1] ?? ""),
-  );
+  const scheduleIds = scheduleIdsOnReturn(inputs, joint);
   // A QOF deferral or inclusion of section 1231 gain is a line 2 row the engine does not print (8997).
   const summary =
     sellerGap ??
@@ -510,7 +552,8 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
       lines.line3 === undefined && lines.line14 === undefined ? undefined : casualty.amounts,
     ),
     form4797CasualtyGap: casualty.gap,
-    form4797PartIVGap: partIVGaps(recaptures.recaptures, businessIds),
+    form4797PartIVGap: partIVGaps(recaptures.recaptures, scheduleIds),
+    form4797IncomeGap: partIVIncomeGap(recaptures.recaptures, scheduleIds),
     form4797Section1250: section1250Properties(placed),
     missingInputs: {
       "form-4797": [...unanswered, ...(asksLine8 ? [SECTION_1231_KEYS.nonrecapturedLosses] : [])],

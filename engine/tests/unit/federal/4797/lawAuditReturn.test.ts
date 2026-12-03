@@ -8,14 +8,18 @@ import { describe, expect, it } from "vitest";
 import {
   makeBusinessPropertySaleFactKey,
   makeRentalFactKey,
+  makeSection179RecaptureFactKey,
   type BusinessFactValue,
   type BusinessPropertySaleFactValue,
   type RentalFactValue,
+  type Section179RecaptureFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionsWithPreparerStyle } from "../../../helpers/preparer.js";
 import { berelainScenario } from "../../../scenarios/synthetic/berelain/index.js";
+import { WHEAT_ID, WHEAT_KEY } from "../../../scenarios/synthetic/cilia/facts.js";
+import { ciliaScenario } from "../../../scenarios/synthetic/cilia/index.js";
 import { mierinScenario } from "../../../scenarios/synthetic/mierin/index.js";
 
 type Scenario = typeof berelainScenario;
@@ -141,5 +145,71 @@ describe("4797-F3: a passive activity's loss that Form 8582 does not take", () =
     const line4 = run.field("schedule-1", SCHEDULE_1_LINE_4);
     expect(line4).toMatchObject({ ok: false, unsupported: true });
     expect((line4 as { reason: string }).reason).toContain("Form 8582 does not file");
+  });
+});
+
+const recaptureFact = (template: TaxFactRow, slug: string, value: Section179RecaptureFactValue) => ({
+  ...template,
+  id: `f-${slug}`,
+  key: makeSection179RecaptureFactKey(slug),
+  category: "other",
+  value,
+});
+
+/* A $10,000 section 179 deduction with $2,000 recomputed depreciation: $8,000 of line 35. */
+const combine: Section179RecaptureFactValue = {
+  description: "Combine",
+  column: "section_179",
+  priorDeductions: 10000,
+  recomputedDepreciation: 2000,
+};
+
+describe("4797-F16: line 35 for a Schedule F farm, and a recapture no schedule takes", () => {
+  const farmFact = ciliaScenario.facts.find((fact) => fact.key === WHEAT_KEY)!;
+  const statedOther = (farmFact.value as { otherIncome?: number }).otherIncome ?? 0;
+
+  it("a recapture that names the farm goes on Schedule F line 8, other income", () => {
+    const run = evaluate(ciliaScenario, (facts) => [
+      ...facts,
+      recaptureFact(farmFact, "combine", { ...combine, farmId: WHEAT_ID }),
+    ]);
+    expect(run.value("form-4797", "1.line.35_recapture_amount_col_a")).toBe(8000);
+    expect(run.value("schedule-f", "0.line.8_other_income")).toBe(statedOther + 8000);
+    expect(run.field("schedule-1", SCHEDULE_1_LINE_4)).not.toMatchObject({ unsupported: true });
+  });
+
+  it("a recapture that names no schedule on the return: Schedule 1 line 4 is a gap, so income is not figured without it", () => {
+    const run = evaluate(ciliaScenario, (facts) => [
+      ...facts,
+      recaptureFact(farmFact, "combine", combine),
+    ]);
+    expect(run.field("form-4797", "1.line.35_recapture_amount_col_a")).toMatchObject({ unsupported: true });
+    const line4 = run.field("schedule-1", SCHEDULE_1_LINE_4);
+    expect(line4).toMatchObject({ ok: false, unsupported: true });
+    expect((line4 as { reason: string }).reason).toContain("line 35");
+    expect(run.field("form-1040", "line.11a")).toMatchObject({ ok: false });
+  });
+});
+
+describe("4797-F17: line 35 of property also used for the production of income", () => {
+  it("only the trade or business part goes on Schedule C line 6; the rest is a gap on Schedule 1 line 4", () => {
+    const run = evaluate(berelainScenario, (facts) =>
+      facts.map((fact) =>
+        fact.key === makeSection179RecaptureFactKey("pickup")
+          ? {
+              ...fact,
+              value: {
+                ...(fact.value as Section179RecaptureFactValue),
+                productionOfIncomeAmount: 1000,
+              },
+            }
+          : fact,
+      ),
+    );
+    expect(run.value("form-4797", "1.line.35_recapture_amount_col_b")).toBe(4018);
+    expect(run.value("schedule-c", "0.line.6")).toBe(8134 + 3018);
+    const line4 = run.field("schedule-1", SCHEDULE_1_LINE_4);
+    expect(line4).toMatchObject({ ok: false, unsupported: true });
+    expect((line4 as { reason: string }).reason).toContain("production of income");
   });
 });
