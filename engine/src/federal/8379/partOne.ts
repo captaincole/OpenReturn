@@ -63,8 +63,8 @@ function answersOf(form: Accessor, info: Form8379FilingInfo): Record<keyof PartO
     legallyObligated: fact?.legallyObligated,
     communityProperty: fact === undefined ? undefined : fact.communityPropertyStates.length > 0,
     madePayments: madePayments(form, info),
-    // Line 7: wages, salaries, or self-employment income.
-    earnedIncome: injured === undefined ? undefined : injured.wages > 0 || injured.hasBusiness,
+    // Line 7: wages, salaries, or self-employment income, a loss netted (earnedIncome.ts).
+    earnedIncome: injured?.earnedIncome === undefined ? undefined : injured.earnedIncome > 0,
     claimedEicOrActc: claimedEicOrActc(form),
     claimedRefundableCredit: claimedRefundableCredit(form),
   };

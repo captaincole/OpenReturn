@@ -7,13 +7,18 @@
 import { describe, expect, it } from "vitest";
 import {
   BLINDNESS_KEYS,
+  EIC_KEYS,
   INJURED_SPOUSE_KEY,
+  makeBusinessFactKey,
+  makeUncollectedWagesFactKey,
   makeW2FactKey,
   type InjuredSpouseFactValue,
   type InjuredSpouseShares,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { resolve8379Info } from "../../../../src/federal/8379/resolveInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { erianClaim } from "../../../scenarios/synthetic/erian/facts.js";
 import { erianScenario as base } from "../../../scenarios/synthetic/erian/index.js";
@@ -194,6 +199,60 @@ describe("Part I", () => {
     expect(run.line("0.line.7_had_earned_income_yes")).toBe(true);
     expect(run.line("0.line.8_claimed_eic_actc_yes")).toBe(true);
     expect(run.line("0.line.9_claimed_refundable_credit_yes")).toBe(false);
+  });
+});
+
+describe("8379-F1: line 7 reads earned income as section 32 defines it", () => {
+  const noWithholding = claim({}, { payments: 0 });
+  // With less wages the joint return can take the earned income credit: its answers.
+  const eic = [EIC_KEYS.nonresidentAlien, EIC_KEYS.deniedInEarlierYear, EIC_KEYS.barredByIrs].map(
+    (key) => row("other", key, false),
+  );
+  const injuredOnly = (extra: TaxFactRow[]) =>
+    evaluate(
+      factsWith({ [ERIAN_W2]: undefined, [INJURED_SPOUSE_KEY]: noWithholding }, [...eic, ...extra]),
+    );
+
+  it("Form 8919 wages are earned income: line 7 Yes with no W-2", () => {
+    const firm = row("wages", makeUncollectedWagesFactKey("cedar-key-tutoring"), {
+      owner: "taxpayer",
+      firmName: "Cedar Key Tutoring LLC",
+      firmTin: "00-0008382",
+      reasonCode: "G",
+      received1099: true,
+      wages: 15000,
+    });
+    const run = injuredOnly([firm]);
+    expect(run.line("0.line.6_made_reported_payments_no")).toBe(true);
+    expect(run.line("0.line.7_had_earned_income_yes")).toBe(true);
+    expect(run.line("0.line.8_claimed_eic_actc_yes")).toBe(true);
+  });
+
+  it("a business with a net loss is no earned income: line 7 No", () => {
+    const shop = row("self_employment", makeBusinessFactKey("erian-pottery"), {
+      owner: "taxpayer",
+      activity: "Pottery",
+      code: "327110",
+      name: "Erian's Pottery",
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 1000,
+      expenses: { supplies: 6000 },
+      allInvestmentAtRisk: true,
+      specifiedService: false,
+      w2WagesPaid: 0,
+      qualifiedPropertyUbia: 0,
+    });
+    // The joint return's Schedule 8812 is a gap with self-employment, so read the resolver.
+    const facts = factsWith({ [ERIAN_W2]: undefined }, [...eic, shop]);
+    const inputs = makeResolverInputs({ facts, decisions: base.decisions });
+    const spouses = resolve8379Info(inputs).form8379?.spouses;
+    // Schedule SE line 4a: the $5,000 loss, not 92.35% of it.
+    expect(spouses?.injured.earnedIncome).toBe(-5000);
+    expect(spouses?.other.earnedIncome).toBe(22000);
   });
 });
 

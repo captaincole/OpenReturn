@@ -16,8 +16,11 @@ export interface Form8379Spouse {
   medicareWages: number;
   /* This spouse's part of Schedule 3 line 11, the excess social security tax (line 19). */
   excessSocialSecurity: ExcessSocialSecurity;
-  /* A Schedule C business or a Schedule F farm of this spouse: self-employment income (line 7). */
-  hasBusiness: boolean;
+  /*
+   * Line 7: this spouse's earned income, wages and tips plus net earnings from
+   * self-employment (earnedIncome.ts); undefined while a part waits.
+   */
+  earnedIncome?: number;
 }
 
 /*

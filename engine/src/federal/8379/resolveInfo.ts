@@ -1,12 +1,8 @@
 import {
   INJURED_SPOUSE_KEY,
-  farmOwnerOf,
-  farmsOnReturn,
   isRetirementDistributionFactKey,
   isW2FactKey,
-  ownerOf,
   readInjuredSpouseFact,
-  statedBusinessesOnReturn,
   type InjuredSpouse,
   type RetirementDistributionFactValue,
   type W2FactValue,
@@ -21,6 +17,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { excessSocialSecurityOf } from "../schedule-3/excessSocialSecurity.js";
+import { earnedIncomeOf } from "./earnedIncome.js";
 import type { Form8379FilingInfo, Form8379Spouse } from "./filingInfo.js";
 
 const otherOf = (injured: InjuredSpouse): InjuredSpouse =>
@@ -32,15 +29,6 @@ function w2sOf(inputs: ResolverInputs): Array<{ key: string; w2: W2FactValue }> 
     .map((row) => ({ key: row.key, w2: row.value as W2FactValue }));
 }
 
-function ownsBusiness(inputs: ResolverInputs, owner: InjuredSpouse): boolean {
-  const { businesses } = statedBusinessesOnReturn(inputs.facts, true);
-  const { farms } = farmsOnReturn(inputs.facts, true);
-  return (
-    businesses.some((business) => ownerOf(business.value) === owner) ||
-    farms.some((farm) => farmOwnerOf(farm.value) === owner)
-  );
-}
-
 function spouseOf(inputs: ResolverInputs, owner: InjuredSpouse): Form8379Spouse {
   const w2s = w2sOf(inputs)
     .filter(({ w2 }) => w2Owner(inputs, w2) === owner)
@@ -49,14 +37,15 @@ function spouseOf(inputs: ResolverInputs, owner: InjuredSpouse): Form8379Spouse 
     .filter((row) => isRetirementDistributionFactKey(row.key))
     .map((row) => row.value as RetirementDistributionFactValue)
     .filter((distribution) => (distribution.owner ?? "taxpayer") === owner);
+  const wages = sum(...w2s.map((w2) => w2.box1));
   return {
-    wages: sum(...w2s.map((w2) => w2.box1)),
+    wages,
     w2Withholding: sum(...w2s.map((w2) => w2.box2)),
     retirementWithholding: sum(...retirement.map((distribution) => distribution.box4)),
     medicareTaxWithheld: sum(...w2s.map((w2) => w2.box6)),
     medicareWages: sum(...w2s.map((w2) => w2.box5)),
     excessSocialSecurity: excessSocialSecurityOf(w2s),
-    hasBusiness: ownsBusiness(inputs, owner),
+    earnedIncome: earnedIncomeOf(inputs, owner, wages),
   };
 }
 
