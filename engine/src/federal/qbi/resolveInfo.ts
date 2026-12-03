@@ -25,6 +25,7 @@ import { farmQbiBusiness, qbiFarms } from "./farms.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 import { withForm4797 } from "./form4797.js";
 import { withHealthPlanGaps } from "./healthInsurance.js";
+import { withSelfEmploymentShares } from "./selfEmploymentShares.js";
 
 /* 1099-DIV box 5, cents kept. Undefined with no 1099-DIV. */
 function form1099ReitDividends(inputs: ResolverInputs): number | undefined {
@@ -91,7 +92,6 @@ function qbiRentals(inputs: ResolverInputs): QbiBusiness[] {
       owner: property.value.owner === "spouse" ? "spouse" : "taxpayer",
       name: property.value.address?.street ?? property.value.propertyType,
       specifiedService: property.value.specifiedService,
-      ownersOnlyBusiness: false,
       w2WagesPaid: property.value.w2WagesPaid,
       qualifiedPropertyUbia: property.value.qualifiedPropertyUbia,
     }));
@@ -254,7 +254,6 @@ function qbiPassThroughs(inputs: ResolverInputs): QbiBusiness[] {
         ein: entity.ein,
         specifiedService: statement?.specifiedService,
         ...passThroughQbi(routed),
-        ownersOnlyBusiness: false,
         w2WagesPaid: statement?.w2Wages,
         qualifiedPropertyUbia: statement?.qualifiedPropertyUbia,
       };
@@ -304,39 +303,40 @@ export function qbiBusinesses(inputs: ResolverInputs): {
   const onReturn = businesses.map((business) => ({ ...business, owner: ownerOf(business.value) }));
   // MANUAL EDIT: a farm is a trade or business too (Schedule F line 34); it counts with the businesses.
   const farms = qbiFarms(inputs);
-  const taxpayerCount = [...onReturn, ...farms].filter((each) => each.owner === "taxpayer").length;
   const onReturnValues = businesses.map((business) => business.value);
   const planDeduction = num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction);
   const activities = onReturn.length + farms.length;
   const sharedPlan = activities > 1 && (planDeduction ?? 0) > 0;
   const planGap = sharedPlan ? PLAN_DEDUCTION_GAP : undefined;
   const farmQbi = farms.map((farm) =>
-    farmQbiBusiness(farm, { taxpayerCount, activities, planDeduction, planGap }),
+    farmQbiBusiness(farm, { activities, planDeduction, planGap }),
   );
   return {
     businesses: withForm4797(inputs, [
       ...qbiRentals(inputs),
       // MANUAL EDIT: a business whose health insurance deduction is a gap (healthInsurance.ts).
-      ...withHealthPlanGaps(inputs, [
-        ...withForeignBusinessGap(inputs, [
-          ...onReturn.map(({ key, value, owner }): QbiBusiness => ({
-            factKey: key,
-            kind: "business",
-            owner,
-            name: value.name ?? value.activity,
-            ein: value.ein,
-            specifiedService: value.specifiedService,
-            netProfit: netProfit(value, onReturnValues),
-            ownersOnlyBusiness: owner === "taxpayer" && taxpayerCount === 1,
-            retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
-            qbiGap: planGap,
-            w2WagesPaid: value.w2WagesPaid,
-            qualifiedPropertyUbia: value.qualifiedPropertyUbia,
-          })),
-          ...farmQbi,
-          ...qbiPassThroughs(inputs),
+      ...withHealthPlanGaps(
+        inputs,
+        withSelfEmploymentShares(inputs, [
+          ...withForeignBusinessGap(inputs, [
+            ...onReturn.map(({ key, value, owner }): QbiBusiness => ({
+              factKey: key,
+              kind: "business",
+              owner,
+              name: value.name ?? value.activity,
+              ein: value.ein,
+              specifiedService: value.specifiedService,
+              netProfit: netProfit(value, onReturnValues),
+              retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
+              qbiGap: planGap,
+              w2WagesPaid: value.w2WagesPaid,
+              qualifiedPropertyUbia: value.qualifiedPropertyUbia,
+            })),
+            ...farmQbi,
+            ...qbiPassThroughs(inputs),
+          ]),
         ]),
-      ]),
+      ),
     ]),
     malformedKeys,
   };

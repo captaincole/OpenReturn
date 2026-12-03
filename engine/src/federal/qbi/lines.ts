@@ -3,6 +3,7 @@ import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { healthDeductionOfBusiness } from "../7206/results.js";
 import { tipsDeductedForBusiness } from "../schedule-1-a/results.js";
 import type { PropertyColumn } from "../schedule-e/filingInfo.js";
+import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 
 export interface QbiLimits {
@@ -80,11 +81,15 @@ type QbiInfo = Pick<
   | "form7206Line5"
   | "form2555Filers"
   | "schedule1A"
+  | "scheduleSEPeople"
 >;
 
 /*
- * The deductible part of SE tax attributable to the business (QBI, irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15).
- * A spouse's Schedule SE is not modeled, and no corpus rule splits line 13 among several businesses.
+ * The deductible part of SE tax attributable to the business (QBI,
+ * irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15): its part of
+ * line 13 of its owner's Schedule SE, in proportion to gross income
+ * (cfr-26-2025::sec::s1.199a-3::b-1-vi; schedule-se/activityShares.ts). 0
+ * when the owner files no Schedule SE; undefined while the part or line 13 waits.
  */
 function selfEmploymentDeduction(
   form: Record<string, unknown>,
@@ -93,11 +98,17 @@ function selfEmploymentDeduction(
 ): number | undefined {
   // MANUAL EDIT: a rental has no SE tax.
   if (business.kind === "rental") return 0;
-  if (business.owner === "spouse") return undefined;
   if (info.qbiScheduleSEFiled === false) return 0;
-  if (!business.ownersOnlyBusiness || info.qbiScheduleSEFiled !== true) return undefined;
-  const line13 = form["schedule-se.0.line.13"];
-  return typeof line13 === "number" ? line13 : undefined;
+  if (info.qbiScheduleSEFiled !== true) return undefined;
+  const filers = filersOf(info);
+  const ownerFiles =
+    filers.length === 0
+      ? business.owner === "taxpayer"
+      : filers.some((person) => person.owner === business.owner);
+  if (!ownerFiles || business.selfEmploymentShare === 0) return 0;
+  if (business.selfEmploymentShare === undefined) return undefined;
+  const line13 = lineOfPerson(form, info, business.owner, "0.line.13");
+  return typeof line13 === "number" ? line13 * business.selfEmploymentShare : undefined;
 }
 
 /*

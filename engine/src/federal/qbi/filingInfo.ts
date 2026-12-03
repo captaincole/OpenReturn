@@ -5,6 +5,7 @@ import type { Form461FilingInfo } from "../461/filingInfo.js";
 import type { Form7206FilingInfo } from "../7206/filingInfo.js";
 import type { Schedule1AFilingInfo } from "../schedule-1-a/filingInfo.js";
 import type { PropertyColumn, RentalProperty } from "../schedule-e/filingInfo.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 
 /* One QBI trade or business on this return: a column of Parts I and II. */
 export interface QbiBusiness {
@@ -33,8 +34,13 @@ export interface QbiBusiness {
    * earlier year and allowed this year, a positive amount, unrounded.
    */
   priorYearQbiLoss?: number;
-  /* The owner's only business, so it carries all of the owner's Schedule SE line 13. */
-  ownersOnlyBusiness: boolean;
+  /*
+   * The part of the owner's Schedule SE line 13 this business carries, 0 to 1,
+   * in proportion to gross income (schedule-se/activityShares.ts): 1 for the
+   * owner's only business, 0 for a business that is not on Schedule SE.
+   * Undefined while a gross income waits, and for a rental or a K-1.
+   */
+  selfEmploymentShare?: number;
   /* Schedule 1 line 16 (self-employed plan contributions) this business's QBI takes off, cents kept. */
   retirementPlanDeduction?: number;
   /* Why the engine does not figure this business's QBI, or undefined. */
@@ -64,13 +70,15 @@ export interface QbiBusiness {
  * Form 461's slots: an excess business loss holds QBI lines (qbi/excessBusinessLoss.ts).
  * Form 7206's plans: a business's QBI takes off its health insurance deduction (qbi/lines.ts).
  * Schedule 1-A's rows: a business's QBI takes off its tips deducted under section 224.
+ * Schedule SE's people: a business's QBI takes off its part of its owner's line 13.
  */
 export interface QbiFilingInfo
   extends
     BaseFilingInfo,
     Pick<Form461FilingInfo, "form461">,
     Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">,
-    Pick<Schedule1AFilingInfo, "schedule1A"> {
+    Pick<Schedule1AFilingInfo, "schedule1A">,
+    Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   /** Form 8995 line 6, Form 8995-A line 28: 1099-DIV box 5 and K-1 section 199A dividends, cents kept. */
   qualifiedReitDividends?: number;
   /** Why a K-1's section 199A dividends are not known (an unsupported K-1); lines 6 and 28 show it. */
