@@ -153,6 +153,21 @@ function withholdingShare(form: Accessor, spouses: Spouses, otherWithholding: nu
   );
 }
 
+/*
+ * Line 13a, column (b): "enter the separate income that each spouse earned"
+ * (irs-8379-inst-2025::sec::line-13a::b01) of the income column (a) holds,
+ * Form 1040 line 1a: the injured spouse's W-2 box 1 that line 1a adds, and the
+ * injured spouse's Form 2106 excess reimbursement, which line 1a adds too
+ * (Form 2106 line 8).
+ */
+function w2IncomeShare(info: Form8379FilingInfo, spouses: Spouses): Value {
+  const totals = info.form2106Totals;
+  const excess = totals?.excessReimbursement ?? 0;
+  const ofSpouse = totals?.spouseExcessReimbursement ?? 0;
+  const own = info.form8379?.fact?.injuredSpouse === "spouse" ? ofSpouse : excess - ofSpouse;
+  return roundDollars(sum(spouses.injured.line1aWages, own));
+}
+
 /* Column (b) of a line; undefined while the fact or a placed W-2 is missing. */
 export function injuredShare(
   form: Accessor,
@@ -176,8 +191,7 @@ export function injuredShare(
   if (line === "20")
     return fact.paymentsNotAgreed === true ? unsupported(PAYMENTS_NOT_AGREED) : shares.payments;
   if (spouses === undefined) return undefined;
-  // Line 13a: "enter the separate income that each spouse earned" (irs-8379-inst-2025::sec::line-13a::b01).
-  if (line === "13a") return roundDollars(spouses.injured.wages);
+  if (line === "13a") return w2IncomeShare(info, spouses);
   return withholdingShare(form, spouses, shares.otherWithholding);
 }
 

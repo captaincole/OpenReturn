@@ -5,8 +5,13 @@ import type { ExcessSocialSecurity } from "../schedule-3/excessSocialSecurity.js
 
 /* One spouse's amounts from the documents that name the spouse (W-2s, 1099-Rs, businesses). */
 export interface Form8379Spouse {
-  /* W-2 box 1 (Part III line 13a). */
+  /* W-2 box 1 (line 7). */
   wages: number;
+  /*
+   * Line 13a: the W-2 box 1 that Form 1040 line 1a adds, a statutory
+   * employee's left out (it is on Schedule C, so line 13b).
+   */
+  line1aWages: number;
   /* W-2 box 2 (line 19). */
   w2Withholding: number;
   /* Form 1099-R box 4 (line 19). */
@@ -32,10 +37,16 @@ export interface Form8379Inputs {
   spouses?: { injured: Form8379Spouse; other: Form8379Spouse };
 }
 
-/* The 1040 slots: line 15 reads whether the return itemizes, and the disaster loss case. */
+/*
+ * The 1040 slots: line 15 reads whether the return itemizes, and the disaster
+ * loss case; line 13a reads each spouse's Form 2106 excess reimbursement.
+ */
 export interface Form8379FilingInfo
   extends
     BaseFilingInfo,
-    Pick<Form1040FilingInfo, "useItemizedDeductions" | "increasedStandardDeduction"> {
+    Pick<
+      Form1040FilingInfo,
+      "useItemizedDeductions" | "increasedStandardDeduction" | "form2106Totals"
+    > {
   form8379?: Form8379Inputs;
 }

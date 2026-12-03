@@ -1,6 +1,7 @@
 import {
   INJURED_SPOUSE_KEY,
   isRetirementDistributionFactKey,
+  isStatutoryEmployeeW2,
   isW2FactKey,
   readInjuredSpouseFact,
   type InjuredSpouse,
@@ -40,6 +41,7 @@ function spouseOf(inputs: ResolverInputs, owner: InjuredSpouse): Form8379Spouse 
   const wages = sum(...w2s.map((w2) => w2.box1));
   return {
     wages,
+    line1aWages: sum(...w2s.filter((w2) => !isStatutoryEmployeeW2(w2)).map((w2) => w2.box1)),
     w2Withholding: sum(...w2s.map((w2) => w2.box2)),
     retirementWithholding: sum(...retirement.map((distribution) => distribution.box4)),
     medicareTaxWithheld: sum(...w2s.map((w2) => w2.box6)),

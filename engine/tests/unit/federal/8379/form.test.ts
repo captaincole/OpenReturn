@@ -22,6 +22,7 @@ import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { erianClaim } from "../../../scenarios/synthetic/erian/facts.js";
 import { erianScenario as base } from "../../../scenarios/synthetic/erian/index.js";
+import { rhuarcScenario } from "../../../scenarios/synthetic/rhuarc/index.js";
 
 const FORM = "form-8379";
 const ERIAN_W2 = makeW2FactKey("alachua-hollow");
@@ -302,6 +303,21 @@ describe("Part III", () => {
     expect(run.columns("line.19_federal_income_tax_withheld")).toEqual([3700, 1100, 2600]);
   });
 
+  /* Rhuarc's Form 2106 as a reservist: $296 of column A reimbursement above the expenses. */
+  const reserveExpenses = (owner: "taxpayer" | "spouse"): TaxFactRow => {
+    const fact = rhuarcScenario.facts.find((each) =>
+      each.key.startsWith("employee_business_expenses."),
+    )!;
+    return row(fact.category, fact.key, { ...(fact.value as object), owner });
+  };
+
+  it("8379-F2: line 13a puts the injured spouse's Form 2106 excess reimbursement in column (b)", () => {
+    const own = evaluate(factsWith({}, [reserveExpenses("taxpayer")]));
+    expect(own.columns("line.13a_income_w2")).toEqual([68296, 46296, 22000]);
+    const other = evaluate(factsWith({}, [reserveExpenses("spouse")]));
+    expect(other.columns("line.13a_income_w2")).toEqual([68296, 46000, 22296]);
+  });
+
   it("line 15: the injured spouse's blindness box adds $1,600 to column (b) only", () => {
     const run = evaluate(factsWith({}, [row("identity", BLINDNESS_KEYS.taxpayer, true)]));
     expect(run.columns("line.15_standard_or_itemized_deductions")).toEqual([33100, 17350, 15750]);
@@ -364,6 +380,10 @@ describe("Part III", () => {
     });
     const run = evaluate(factsWith({}, [railroad]));
     expect(isGap(run.field("1.line.19_federal_income_tax_withheld_col_b"))).toBe(true);
+    // 8379-F3: Schedule 3 line 11, so line 15, is a gap: line 17 holds no number that leaves it out.
+    for (const column of ["a", "b", "c"]) {
+      expect(run.field(`1.line.17_refundable_credits_col_${column}`)?.ok).toBe(false);
+    }
   });
 
   it("a W-2 that cannot be placed with a spouse is asked for, and line 13a waits", () => {
