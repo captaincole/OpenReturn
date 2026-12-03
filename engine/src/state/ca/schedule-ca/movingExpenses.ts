@@ -22,9 +22,9 @@ type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
 const LINE_1H_ADDITIONS_GAP =
   "Line 1h column C: no other earned income that California taxes is on the return (no employer HSA contribution in W-2 box 12 code W, no FTB 3913 excess reimbursement, no stated amount).";
 const LINE_14_ADDITIONS_GAP =
-  "CA moving expense addition (for non-military taxpayers who can deduct under CA but not federal) requires FTB 3913 data — no FTB 3913 ingestion path exists yet.";
+  "Line 14 column C: no FTB 3913 files on this return, so no California moving expense deduction applies.";
 const LINE_26_ADDITIONS_GAP =
-  "Line 26 col C — aggregates 11-23+25 col C; all upstream rows are unsupported.";
+  "Line 26 column C: no Section C line has a column C amount on this return.";
 
 /* Line 1h: "Identify the type of other earned income" (ca-540-sched-ca-inst-2025::sec::h-other-earned-income::b01). */
 const MOVING_EXCESS_TYPE = "FTB 3913 excess reimbursement";
@@ -108,8 +108,8 @@ export const movingExpenseBindings: Bindings = {
       : // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
         assumedNone(LINE_14_ADDITIONS_GAP),
   /*
-   * Line 26 column C with an FTB 3913: the column C lines the engine figures
-   * (line 14, line 21); the others have no facts and read as blank, as in column B.
+   * Line 26 column C: the Section C lines with a column C rule (lines 12, 14,
+   * 19a, 20, 21 and 25); the others have no column C amount, as in column B.
    */
   // MANUAL EDIT: also with an amount on another column C line (alimony.ts, partIStated.ts).
   "3.line.c26_additions": (form, info) =>

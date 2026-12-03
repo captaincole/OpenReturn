@@ -249,7 +249,7 @@ export interface K1HoldingFactValue {
    * line 2 combines: "Combine gain(s) and loss(es) from all California
    * Schedule(s) K-1" (ca-540-sched-d-inst-2025::sec::line-2-net-gain-or-loss-shown-on-california-schedule-s-k-1-100s-541-565-and-568::b01).
    * Asked when the federal K-1 sends a capital gain or loss to Schedule D and
-   * Schedule D (540) files.
+   * Schedule D (540) or Schedule D (540NR) files (its line 2 is the same).
    */
   californiaCapitalGain?: number;
   /*

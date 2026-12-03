@@ -12,11 +12,12 @@ import {
   SECTION_1231_KEYS,
   SPOUSE_KEYS,
   caCaliforniaAmountKey,
+  makeK1HoldingFactKey,
   makeSection1256StatementFactKey,
+  makeTrustK1FactKey,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
-import { K1_GAP } from "../../../../../src/state/ca/schedule-d-540nr/sources.js";
 import { SECTION_1231_ROW } from "../../../../../src/state/ca/schedule-d-ca/lines.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { nildraScenario as base } from "../../../../scenarios/synthetic/nildra/index.js";
@@ -263,9 +264,39 @@ describe("Schedule D (540NR) gaps", () => {
     expect(gain).toMatchObject({ ok: true });
     expect(same("0.line.10")).toMatchObject({ ok: true });
   });
+});
 
-  it("names the California Schedule K-1 on line 2", () => {
-    expect(K1_GAP).toContain("California Schedule(s) K-1");
+describe("Schedule D (540NR) line 2 with a Schedule K-1's capital gain", () => {
+  /* A trust K-1 (Form 1041) with $5,000 of net long-term capital gain in box 4a. */
+  const trustK1 = numberFact("k1", makeTrustK1FactKey("heritage"), {
+    form: "1041",
+    entityName: "Heritage Trust",
+    entityEin: "00-0001041",
+    finalK1: false,
+    amendedK1: false,
+    isEstate: false,
+    boxes: [{ box: "4a", amount: 5000 }],
+  });
+  const holding = (californiaCapitalGain?: number) =>
+    numberFact("k1", makeK1HoldingFactKey("heritage"), {
+      owner: "taxpayer",
+      californiaCapitalGain,
+    });
+
+  it("asks for the California Schedule K-1 gain, and lines 2 to 12a wait for it", () => {
+    const run = evaluate([...base.facts, trustK1, holding()]);
+    expect(run.pending.pendingFacts).toContain(makeK1HoldingFactKey("heritage"));
+    expect(run.blank(SD, "0.line.2.gain")).toBe(true);
+    expect(run.blank(SD, "0.line.11")).toBe(true);
+  });
+
+  it("a stated $4,000 California gain prints on line 2 and adds to line 4's gains", () => {
+    const without = evaluate(base.facts);
+    const run = evaluate([...base.facts, trustK1, holding(4000)]);
+    expect(run.value(SD, "0.line.2.gain")).toBe(4000);
+    expect(run.value(SD, "0.line.2.loss")).toBeUndefined();
+    expect(run.value(SD, "0.line.4")).toBe(Number(without.value(SD, "0.line.4") ?? 0) + 4000);
+    expect(run.value(SD, "0.line.8")).toBe(Number(without.value(SD, "0.line.8")) + 4000);
   });
 });
 
