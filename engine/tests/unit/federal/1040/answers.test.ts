@@ -9,11 +9,14 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_HEALTH_COVERAGE_KEYS,
   CHILD_UNEARNED_INCOME_KEYS,
+  CLEAN_VEHICLE_KEYS,
   EIC_KEYS,
   FEDERAL_RETURN_KEYS,
   NET_INVESTMENT_INCOME_KEYS,
   RETURN_HEADER_KEYS,
+  STUDENT_LOAN_KEYS,
   makeRefundDepositFactKey,
   makeRetirementDistributionFactKey,
   makeSocialSecurityFactKey,
@@ -21,6 +24,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import type { Form1040FilingInfo } from "../../../../src/federal/1040/filingInfo.js";
 import { line4cBox3, line4cBox3Amount } from "../../../../src/federal/1040/incomeAnswers.js";
+import { dependentStandardDeduction } from "../../../../src/federal/1040/lines.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { musengeScenario as base } from "../../../scenarios/synthetic/musenge/index.js";
@@ -302,10 +306,77 @@ describe("deductions", () => {
     expect(single.value("line.12a_you_as_dependent")).toBe(true);
   });
 
+  /*
+   * 1040-F41: Schedule 1 line 21's answer (the filer is claimed as a dependent
+   * on another 2025 return), Form 8936's and Form 3853's answers (someone can
+   * claim the taxpayer) are the line 12a question, so each checks the box and
+   * line 12e takes the Standard Deduction Worksheet for Dependents
+   * (irs-1040-inst-2025::sec::line-16::b03). A single dependent with $10,000 of
+   * wages gets $10,450, not $15,750.
+   */
+  it.each([
+    ["Schedule 1 line 21's answer", STUDENT_LOAN_KEYS.claimedAsDependent],
+    ["Form 8936's answer", CLEAN_VEHICLE_KEYS.claimableAsDependent],
+    ["Form 3853's answer", CA_HEALTH_COVERAGE_KEYS.claimableAsDependent],
+  ])("%s checks the taxpayer's line 12a box on a return that is not joint", (_, key) => {
+    const yes = row("other", key, true);
+    const single = evaluate(
+      factsWith({}, [yes]),
+      decisionsWith("decisions.scope.filing_status", "single"),
+    );
+    expect(single.value("line.12a_you_as_dependent")).toBe(true);
+    expect(
+      dependentStandardDeduction({
+        earnedIncome: 10_000,
+        base: 15_750,
+        status: "single",
+        boxes: 0,
+      }),
+    ).toBe(10_450);
+  });
+
   it("a dual-status alien: line 12c and a standard deduction of zero (line-12c-2::b01)", () => {
     const run = evaluate(factsWith({}, [row("other", keys.dualStatusAlien, true)]));
     expect(run.value("line.12b_dual_status_alien")).toBe(true);
     expect(run.value("line.12e")).toBe(0);
+  });
+});
+
+/*
+ * 1040-F38: "If you checked the box on line 12c, your standard deduction is
+ * zero" (irs-1040-inst-2025::sec::line-12c-2::b01); section 63(c)(6)(B). The
+ * EIC's answer "you or your spouse were a nonresident alien for any part of
+ * 2025" is the taxpayer's on a single return, so the filer is dual-status.
+ */
+describe("a nonresident alien for part of the year (line 12c)", () => {
+  const nonresident = row("other", EIC_KEYS.nonresidentAlien, true);
+
+  it("single: the EIC's answer checks line 12c and the standard deduction is zero", () => {
+    const run = evaluate(
+      factsWith({}, [nonresident]),
+      decisionsWith("decisions.scope.filing_status", "single"),
+    );
+    expect(run.value("line.12b_dual_status_alien")).toBe(true);
+    expect(run.value("line.12e")).toBe(0);
+  });
+
+  it("head of household: the answer may be the spouse's, so the dual-status answer is asked", () => {
+    const decisions = decisionsWith("decisions.scope.filing_status", "head_of_household");
+    const run = evaluate(factsWith({}, [nonresident]), decisions);
+    expect(run.value("line.12e")).toBeUndefined();
+    expect(run.pending.pendingFacts).toContain(keys.dualStatusAlien);
+    const no = evaluate(
+      factsWith({}, [nonresident, row("other", keys.dualStatusAlien, false)]),
+      decisions,
+    );
+    expect(no.value("line.12b_dual_status_alien")).toBeUndefined();
+    expect(no.value("line.12e")).toBeGreaterThan(0);
+  });
+
+  it("joint: the spouses chose to be taxed as residents, so no box and no question", () => {
+    const run = evaluate(factsWith({}, [nonresident]));
+    expect(run.value("line.12b_dual_status_alien")).toBeUndefined();
+    expect(run.pending.pendingFacts).not.toContain(keys.dualStatusAlien);
   });
 });
 

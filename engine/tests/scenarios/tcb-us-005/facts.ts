@@ -4,6 +4,7 @@
  */
 
 import {
+  FILER_ITIN_KEYS,
   RENTAL_KEYS,
   SPOUSE_KEYS,
   makeBusinessFactKey,
@@ -153,6 +154,12 @@ export const tcbUs005Facts: TaxFactRow[] = [
   idFact("name.last", HOUSEHOLD.taxpayer.lastName),
   idFact("ssn", HOUSEHOLD.taxpayer.ssn),
   idFact("dob", "11/11/1981"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the child tax credit.",
+  ),
   idFact("address.street", HOUSEHOLD.street),
   idFact("address.city", HOUSEHOLD.city),
   idFact("address.state", HOUSEHOLD.state),

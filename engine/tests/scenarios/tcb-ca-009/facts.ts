@@ -7,6 +7,7 @@ import {
   AMT_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
   CA_MISC_DEDUCTION_KEYS,
+  FILER_ITIN_KEYS,
   HSA_COVERAGE_KEYS,
   MORTGAGE_KEYS,
   makeDependentFactKey,
@@ -160,6 +161,12 @@ export const tcbCa009Facts: TaxFactRow[] = [
   idFact("name.last", HOUSEHOLD.taxpayer.lastName),
   idFact("ssn", HOUSEHOLD.taxpayer.ssn),
   idFact("dob", "07/07/1958"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the child tax credit.",
+  ),
   identityFact({
     userId: TCB_CA_009_USER_ID,
     taxYear: TCB_CA_009_TAX_YEAR,

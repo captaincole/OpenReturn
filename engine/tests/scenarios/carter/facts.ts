@@ -132,6 +132,12 @@ export const carterFacts: TaxFactRow[] = [
     "RELOCATION.md: the spouse takes the standard deduction in California too, as on the IRS draft 1040 (line 12b unchecked).",
   ),
   fact(
+    "filing_status",
+    SPOUSE_KEYS.noIncomeNoReturn,
+    false,
+    "IRS draft 1040: line 12d's spouse boxes are unchecked on this separate return.",
+  ),
+  fact(
     "retirement",
     makeRetirementDistributionFactKey("liberty-trust-company", "code-q"),
     libertyTrust,

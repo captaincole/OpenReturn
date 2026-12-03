@@ -21,7 +21,12 @@ const niece: DependentFactValue = {
 const resolve = (dependent: DependentFactValue) =>
   resolveSchedule8812Info(
     makeResolverInputs({
-      facts: [{ key: KEY, category: "dependents", value: dependent }],
+      facts: [
+        { key: KEY, category: "dependents", value: dependent },
+        // The filer: "younger than you" and the filer's SSN (dependentStatus.ts).
+        { key: "identity.dob", category: "identity", value: "01/01/1980" },
+        { key: "identity.ssn", category: "identity", value: "400-00-0001" },
+      ],
       decisions: [],
     }),
   );

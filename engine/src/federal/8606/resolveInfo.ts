@@ -23,7 +23,7 @@ import { iraAnswers } from "../schedule-1/answers.js";
 import { contributionLimit, iraWorksheetGap } from "../schedule-1/iraDeduction.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
-import { line16Of, NONQUALIFIED_ROTH_CODES, partIIIFigures } from "./partIII.js";
+import { line16Of, partIIIFigures, partIIIRows } from "./partIII.js";
 
 const OWNERS: IraOwner[] = ["taxpayer", "spouse"];
 const MUST_FILE_KEY = "decisions.scope.must_file_8606";
@@ -105,7 +105,7 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
     (row) => row.box7IraSepSimple && !hasDistributionCode(row, NOT_ON_FORM_8606),
   );
   const ira = readTraditionalIraFact(inputs.factByKey, owner);
-  const rothRows = own.filter((row) => hasDistributionCode(row, NONQUALIFIED_ROTH_CODES));
+  const rothRows = partIIIRows(own, inputs.factByKey);
   const gross = rows.length === 0 ? 0 : sum(...rows.map((row) => row.box1));
   const basis = (ira?.nondeductibleContributions ?? 0) + (ira?.basisPriorYears ?? 0);
   const line7 = atLeast(0, gross - (ira?.rolledOver ?? 0) - (ira?.convertedToRoth ?? 0));

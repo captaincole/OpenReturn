@@ -166,6 +166,12 @@ export interface Form1040Answers {
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
   dualStatusAlien?: boolean;
+  /** Line 12e waits for the dual-status answer: a nonresident alien for part of the year on a return that is neither single nor joint (answers.ts). */
+  dualStatusAlienWaits?: boolean;
+  /** Line 12d on a separate return: the spouse had no income, files no return and can't be claimed (SPOUSE_KEYS.noIncomeNoReturn). */
+  separateSpouseNoIncome?: boolean;
+  /** The answers lines 12c to 12e ask only when the return reaches them (answers.ts, deductionQuestions). */
+  deductionQuestions?: Record<string, unknown>;
   householdEmployeeWages?: number;
   medicaidWaiverPayments?: number;
   /** Line 1i: the election, and W-2 box 12 code Q (Schedule 8812's sum). */
@@ -189,10 +195,12 @@ export interface Form1040Answers {
   preparer?: ReturnPreparerFactValue;
 }
 
-/** `taxable` is undefined when a 1099-R needs the Simplified Method or Form 8606 (not modeled). */
+/** `taxable` is undefined while a row waits for an answer (pensionRows.ts, the Roth IRA answers). */
 export interface RetirementLine {
   gross: number;
   taxable?: number;
+  /** Why a row's taxable amount cannot be figured (the General Rule of Pub. 939). */
+  taxableGap?: string;
   rollover: boolean;
 }
 
@@ -212,4 +220,6 @@ export interface IraLine extends RetirementLine {
    * line4bPart), a gap, or undefined while a line waits. Only the first copy is evaluated.
    */
   form8606BothFilers?: { amount: number } | { gap: string };
+  /** Each Form 8606 Part I filer's code Y rows' box 1, which Form 8606 line 7 leaves out (retirementSlots.ts). */
+  qcdRowsOffForm8606?: PerPerson;
 }
