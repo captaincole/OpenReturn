@@ -16,7 +16,6 @@ import {
   RENTAL_KEYS,
   businessesOnReturn,
   farmsOnReturn,
-  isInterestFactKey,
   readRentalFacts,
   readTraditionalIraFact,
   rentalsOnReturn,
@@ -29,10 +28,10 @@ import {
   factsInCategory,
   filingStatusOf,
   num,
-  sumInvestmentBox,
   sumW2Box,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { documentTaxExemptInterest } from "../1040/taxExemptInterest.js";
 import { largestSavingsBondExclusion, savingsBondExclusionScope } from "../8815/resolveInfo.js";
 import { resolve8889Info } from "../8889/resolveInfo.js";
 import { passThroughLossFloor } from "../passThrough/items.js";
@@ -173,7 +172,7 @@ function incomeLines(inputs: ResolverInputs) {
   const { interestPayers, dividendPayers } = resolveScheduleBInfo(inputs);
   return {
     line1a: roundDollars(sumW2Box(inputs, "box1")),
-    line2a: roundDollars(sumInvestmentBox(inputs, "box8", isInterestFactKey)),
+    line2a: roundDollars(documentTaxExemptInterest(inputs) ?? 0),
     line2b:
       payerLineFloor(interestPayers ?? []) -
       largestSavingsBondExclusion(savingsBondExclusionScope(inputs)),

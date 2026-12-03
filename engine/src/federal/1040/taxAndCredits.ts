@@ -50,7 +50,7 @@ export function line16(form: Form, info: Form1040FilingInfo) {
   const fundTax = section1291Tax(info); // box 3, Form 8621
   const partnerTax = form8978Tax(info); // box 3, Form 8978
   const electionTax = section962Tax(info); // box 3, "962" (federal/section962Tax.ts)
-  const recaptureTax = educationCreditRecapture(info); // box 3, "ECR"
+  const recaptureTax = educationCreditRecaptureTax(info); // box 3, "ECR"
   const triggeredTax = triggered965Tax(info); // box 3, "965INC" (federal/965-a/triggered.ts)
 
   return sumWhenAllKnown(
@@ -119,10 +119,19 @@ function triggered965Tax(info: Form1040FilingInfo): LineAmount {
  * MANUAL EDIT: line 16 also takes the "Recapture of an education credit ...
  * Check box 3 and enter the amount and “ECR” in the space next to that box"
  * (irs-1040-inst-2025::sec::line-16::b01): the stated amount
- * (federal_return.education_credit_recapture). 0 with none.
+ * (federal_return.education_credit_recapture), the tax the earlier year's
+ * refigured credit adds (irs-pub-970-2025::sec::adjustments-to-qualified-education::b06).
+ * 0 with none; it waits while a Form 1098-T shows a refund of an earlier year's
+ * tuition and the amount is not stated (answers.ts).
  */
 const educationCreditRecapture = (info: Form1040FilingInfo): number =>
   info.form1040Answers?.educationCreditRecapture ?? 0;
+
+const educationCreditRecaptureTax = (info: Form1040FilingInfo): LineAmount =>
+  info.form1040Answers?.priorYearTuitionRefund === true &&
+  info.form1040Answers.educationCreditRecapture === undefined
+    ? undefined
+    : educationCreditRecapture(info);
 
 /*
  * The "962" entry: with the election it prints with its amount, 0 included,

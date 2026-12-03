@@ -1,6 +1,6 @@
 # Form 8958 — open questions
 
-Form 8958 lists the community and separate items of a separate return, and how each divides between the person on the return and the spouse or registered domestic partner (RDP). The engine figures each split from the item's answers (`lines.ts`). The form is a statement: no other form reads it.
+Form 8958 lists the community and separate items of a separate return, and how each divides between the person on the return and the spouse or registered domestic partner (RDP). The engine figures each split from the item's answers (`lines.ts`). Form 1040 reads its totals (`shares.ts`, `1040/communityProperty.ts`; see "The return should take column B").
 
 The items keep their first numbers, so "doubt 3" below and in other notes still points to the same item.
 
@@ -56,6 +56,8 @@ The items keep their first numbers, so "doubt 3" below and in other notes still 
 - After: each document fact carries its community or separate basis; the spouse's documents are recorded too; each line takes column B. Schedule SE takes the lines "Community income taxed to spouse" and "Exempt community income" (`irs-1040sse-inst-2025::sec::community-income::b02`–`b03`), and Schedule 2 line 4 takes "ECI".
 
 This changes how facts reach every income line, so it waits for a person.
+
+Done in part (law audit 1040-F20, 2026-12-03): Form 1040 lines 1a and 25a take column B (the Forms W-2, less the filer's own wage items, plus column B; no schedule sits between). Every other Form 1040 line that takes Form 8958 items (2b, 3a, 3b, 4b, 5b, 6a, 6b, 7a, 8, 9, 10, 23, 25b, 26) is a named gap when column B differs from the filer's own items, and is the documents' amount when they agree. What remains: the schedules (B, C, D, E, SE, Schedule 1 and 2) and Form 8959, the EIC and the other forms that read the Forms W-2 directly still read the filer's documents in full.
 
 **Attached statements.** A line with more items than the form has rows needs a statement (doubt 9). The engine has no statement output for any form, so this would be a new output type, not a Form 8958 change.
 

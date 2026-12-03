@@ -180,6 +180,12 @@ const IDENTITY: TaxFactRow[] = [
   ),
   fact("identity", SPOUSE_KEYS.lastName, SPOUSE.lastName, "W-2 from The Middle School (docs/02)."),
   fact("identity", SPOUSE_KEYS.ssn, SPOUSE.ssn, "W-2 from The Middle School (docs/02)."),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.spouse,
+    false,
+    "TaxCalcBench input: the spouse's placeholder number is an SSN, not an ITIN; the answer key allows the earned income credit.",
+  ),
   fact("identity", SPOUSE_KEYS.dob, "01/01/1974", `${ANSWERS}: irs1040.sp_date_of_birth.`),
 ];
 

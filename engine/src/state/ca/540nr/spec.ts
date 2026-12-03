@@ -4,7 +4,10 @@ import { makeFormSpec } from "../../../formSpec.js";
 import { register } from "./bindings.js";
 import { resolve540NRInfo } from "./resolveInfo.js";
 
-/* Wired with no rules yet: every field is blank, and only a must-file decision turns the form on. */
+/*
+ * Every field has a rule (bindings.ts); a case the engine cannot figure is a
+ * gap inside its binding. The resolver decides who files (mustFile.ts).
+ */
 export const form540NRSpec = makeFormSpec({
   formId: "form-540nr",
   shortId: "540nr",

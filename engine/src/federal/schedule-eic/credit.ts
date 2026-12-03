@@ -8,10 +8,11 @@
  */
 
 import eicTable2025 from "../../data/eic-table-2025.json" with { type: "json" };
+import { filerNumberKind, type DateOfDeath } from "../../facts/index.js";
 import type { FilingStatus } from "../../values.js";
 import type { Form8862EicCheck } from "../8862/eicPart.js";
 import { eicIncomeLimit } from "./limits.js";
-import { isYoungerThan } from "./qualifyingChild.js";
+import { noChildEicAge } from "./noChildAge.js";
 
 // Step 2, question 2: "Is your investment income more than $11,950?"
 export const INVESTMENT_INCOME_LIMIT = 11_950;
@@ -20,9 +21,6 @@ export const INVESTMENT_INCOME_LIMIT = 11_950;
  * table lookup. Index 0: no qualifying children with valid SSNs; 1: one or more.
  */
 const AGI_SECOND_LOOKUP = { other: [10_620, 23_350], joint: [17_730, 30_470] } as const;
-// Step 4, question 2: "born after December 31, 1960, and before January 2, 2001".
-const NO_CHILD_BORN_AFTER = "12/31/1960";
-const NO_CHILD_BORN_BEFORE = "01/02/2001";
 
 export const SELF_ONLY_EIC_GAP =
   "The self-only EIC for a filer whose qualifying children have no valid SSN (Pub. 596) is not modeled.";
@@ -91,6 +89,10 @@ export interface EicAnswers {
   legallySeparatedApartAtYearEnd?: boolean;
   /** Step 1, question 3: "Are you filing Form 2555?" Yes: "You can't take the credit." */
   filesForm2555?: boolean;
+  /** Step 1, question 2: the taxpayer's number is an ITIN (FILER_ITIN_KEYS), asked for a number that starts with 9. */
+  taxpayerItin?: boolean;
+  /** The same for the spouse on a joint return. */
+  spouseItin?: boolean;
 }
 
 /** The return's lines and identity the steps read. */
@@ -98,7 +100,11 @@ export interface EicReturn {
   filingStatus?: FilingStatus;
   /** Form 1040 line 11b. */
   agi?: number;
-  /** Step 2: lines 2a + 2b + 3b + 7a (a loss on 7a counts as 0). */
+  /**
+   * The least the investment income can be: Step 2's lines 2a + 2b + 3b + 7a
+   * (a loss on 7a counts as 0), or with Form 4797 lines 2a + 2b + 3b, since
+   * Worksheet 1 line 6 can take line 7a's amount off.
+   */
   investmentIncome: number;
   /** Step 2, question 4: Pub. 596 Worksheet 1 (worksheet1.ts); undefined when the answer is no. */
   worksheet1?: Worksheet1;
@@ -114,6 +120,9 @@ export interface EicReturn {
   spouseSsn?: string;
   taxpayerDob?: string;
   spouseDob?: string;
+  /** A date of death in 2025 (Pub. 596 Rule 11): the age test is at that date. */
+  taxpayerDeath?: DateOfDeath;
+  spouseDeath?: DateOfDeath;
 }
 
 export type EicOutcome =
@@ -134,6 +143,25 @@ const gap = (reason: string): EicOutcome => ({ kind: "unsupported", reason });
 type Step = EicOutcome | undefined;
 
 /*
+ * Step 1, question 2 (irs-1040-inst-2025::sec::yes-continue-no-stop-8::b01,
+ * ::yes-continue-no-stop-9::b01): "Do you, and your spouse if filing a joint
+ * return, have a social security number ... valid for EIC purposes? ... No. You
+ * can't take the credit. Check the box on line 27c." An ITIN is not an SSN
+ * (usc-26-2025::sec::s32::m). The engine cannot see a card marked "Not Valid for
+ * Employment" or a number issued after the due date, so it reads every SSN as
+ * valid, as the child tax credit does (facts/kinds/dependentStatus.ts).
+ * Waiting while a number or the ITIN answer is missing.
+ */
+function filersHaveSsn(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
+  const numbers = [
+    filerNumberKind(ret.taxpayerSsn, answers.taxpayerItin),
+    ...(joint ? [filerNumberKind(ret.spouseSsn, answers.spouseItin)] : []),
+  ];
+  if (numbers.includes("itin")) return none(true);
+  return numbers.every((kind) => kind === "ssn") ? undefined : WAITING;
+}
+
+/*
  * Step 1, questions 1 to 4. Question 3 (irs-1040-inst-2025::sec::yes-continue-no-stop-9::b01):
  * "Are you filing Form 2555 (relating to foreign earned income)? Yes. STOP You
  * can't take the credit."
@@ -145,7 +173,8 @@ function step1(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
   const children = answers.childrenOpen ? 3 : answers.childrenWithSsn;
   if (ret.agi >= eicIncomeLimit(children, joint)) return none(false);
   if (answers.childrenOpen) return WAITING;
-  if (ret.taxpayerSsn === undefined || (joint && ret.spouseSsn === undefined)) return WAITING;
+  const numbers = filersHaveSsn(ret, answers, joint);
+  if (numbers) return numbers;
   if (answers.nonresidentAlien === undefined) return WAITING;
   // "Nonresident aliens": a joint return that treats the spouse as a resident goes on.
   if (answers.nonresidentAlien && !joint) return none(true);
@@ -153,18 +182,21 @@ function step1(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
 }
 
 /*
- * Step 2's sum or Worksheet 1 line 14 over $11,950: "You can't take the credit"
- * (irs-pub-596-2025::sec::passive-activities::b01, line 15).
+ * Worksheet 1 line 14 over $11,950 once it is known: "You can't take the
+ * credit" (irs-pub-596-2025::sec::passive-activities::b01, line 15); before,
+ * the least the investment income can be.
  */
 function investmentIncomeOverLimit(ret: EicReturn): boolean {
-  const line14 = ret.worksheet1?.kind === "line14" ? ret.worksheet1.amount : 0;
-  return Math.max(ret.investmentIncome, line14) > INVESTMENT_INCOME_LIMIT;
+  const known = ret.worksheet1?.kind === "line14" ? ret.worksheet1.amount : ret.investmentIncome;
+  return known > INVESTMENT_INCOME_LIMIT;
 }
 
 /*
- * Step 2. Form 4797 is not modeled, so a filer over the limit stops ("No.
- * STOP"). Question 4 sends a Schedule E filer to Pub. 596 Worksheet 1, which
- * waits or is a gap until its line 14 is known.
+ * Step 2. Over the limit, question 3 sends a Form 4797 filer to Pub. 596
+ * Worksheet 1 and stops any other ("No. STOP"); question 4 sends a Schedule E
+ * or Form 8814 filer there too (irs-1040-inst-2025::sec::line-2a-2::b01,
+ * ::yes-see-form-4797::b01). The worksheet waits or is a gap until its line
+ * 14 is known; with no Form 4797 line 14 is never less than Step 2's sum.
  */
 function step2(ret: EicReturn): Step {
   if (investmentIncomeOverLimit(ret)) return none(false);
@@ -196,13 +228,6 @@ function step3(ret: EicReturn, answers: EicAnswers): Step {
   return answers.qualifyingChildOfAnother ? none(true) : undefined;
 }
 
-/* Step 4, question 2: at least age 25 but under 65 at the end of 2025; undefined without a date. */
-export function noChildEicAge(dob: string | undefined): boolean | undefined {
-  const after = isYoungerThan(dob, NO_CHILD_BORN_AFTER);
-  const before = isYoungerThan(NO_CHILD_BORN_BEFORE, dob);
-  return after === undefined || before === undefined ? undefined : after && before;
-}
-
 /*
  * Step 4, question 1: "a married taxpayer whose filing status is married filing
  * separately or head of household". A head of household who lived apart from a
@@ -217,7 +242,10 @@ function step4Question1(ret: EicReturn, answers: EicAnswers): Step {
 
 /* Step 4, question 2 for the taxpayer, or either spouse on a joint return. */
 function step4Ages(ret: EicReturn, joint: boolean): Array<boolean | undefined> {
-  return [noChildEicAge(ret.taxpayerDob), ...(joint ? [noChildEicAge(ret.spouseDob)] : [])];
+  return [
+    noChildEicAge(ret.taxpayerDob, ret.taxpayerDeath),
+    ...(joint ? [noChildEicAge(ret.spouseDob, ret.spouseDeath)] : []),
+  ];
 }
 
 /* Step 4, for a filer without a qualifying child. */
