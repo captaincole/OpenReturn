@@ -66,7 +66,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 10. Who files
 
 - Source: the flowchart (irs-2106-inst-2025::sec::general-instructions::b01–b03) and "If line 4 is your only entry, don't complete Form 2106 unless you are claiming" performing-arts, fee-basis or impairment-related expenses (::line-4::b01).
-- Default: a fact files when its total expenses (both columns of line 6) are more than its total line 7, it is not a reservist with only line 4, and a performing artist passes tests 1–3. The flowchart's prior-year vehicle branch (boxes E and G) is not modeled: a person in the four groups with expenses files anyway.
+- Default: a fact files when line 10 has an amount or column A's reimbursement is more than its expenses (each column on its own, decision 2106-1 in DECISIONS.md), it is not a reservist with only line 4, and a performing artist passes tests 1–3. The flowchart's prior-year vehicle branch (boxes E and G) is not modeled: a person in the four groups with expenses files anyway.
 - Changes dollars: no.
 
 ## 11. Things the engine takes as stated

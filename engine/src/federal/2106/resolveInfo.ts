@@ -77,14 +77,20 @@ function vehicleColumns(fact: EmployeeBusinessExpensesFactValue, wages: number) 
  * Form 2106 unless you are claiming" performing-arts, fee-basis or
  * impairment-related expenses (::line-4::b01): a reservist with only line 4
  * does not file.
+ *
+ * DECISION (2026-12-02, by the author, 2106-1): the flowchart compares all
+ * expenses with all reimbursements; line 8 figures each column on its own and
+ * says "if line 7 is greater than line 6 in Column A, report the excess as
+ * income on Form 1040 ... line 1a" and, when both columns are zero, "attach
+ * Form 2106" (irs-2106-face-2025::sec::face-part-i::b02). The engine follows
+ * line 8: the form files when line 10 has an amount or column A has an excess
+ * (cfr-26-2025::sec::s1.274-5::g-1: the excess "must be reported as income").
  */
 function filesForm(fact: EmployeeBusinessExpensesFactValue, copy: Form2106Copy): boolean {
   const { partI } = copy;
-  const expenses = partI.line6a + (partI.line6b ?? 0);
-  const reimbursed = (partI.line7a ?? 0) + (partI.line7b ?? 0);
   const onlyLine4 = !partI.line1 && !partI.line2 && !partI.line3 && !partI.line5;
   if (fact.qualification === "armed_forces_reservist" && onlyLine4) return false;
-  return expenses > reimbursed;
+  return (partI.line10 ?? 0) > 0 || (partI.excessReimbursement ?? 0) > 0;
 }
 
 /* Schedule 1 line 12's part for a reservist: line 10 less the impairment share, up to the limit. */
