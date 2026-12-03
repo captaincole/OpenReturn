@@ -103,8 +103,10 @@ const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
  * (irs-8960-inst-2025::sec::who-must-file::b01). It adds every income item and
  * subtracts no adjustment (the SE tax deduction, HSA, IRA), and it counts a
  * business at line 29 (or line 3 plus line 6 while line 29 is open) and a sale
- * at proceeds less known basis (missingBasisGain). So it can file a Form 8960 that owes $0, but it
- * misses only income that has no fact. Schedule E Part I rents and royalties,
+ * at proceeds less known basis (missingBasisGain). So it can start a Form 8960
+ * whose MAGI is not over the threshold, which then leaves the return when its
+ * line 15 is 0 (filesOnlyWithAmountOn, bindings.ts), but it misses only income
+ * that has no fact. Schedule E Part I rents and royalties,
  * Form 4835 farm rentals and the stated Schedule 1 income are in otherIncome.ts.
  * MANUAL EDIT: a K-1's income items count at their amounts above 0
  * (passThrough/items.ts).

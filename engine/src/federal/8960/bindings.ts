@@ -148,5 +148,13 @@ export function register(): void {
       "0.line.20": estateOrTrustOnly,
       "0.line.21": estateOrTrustOnly,
     },
+    /*
+     * MANUAL EDIT: "Attach Form 8960 to your return if your modified adjusted
+     * gross income (MAGI) is greater than the applicable threshold amount"
+     * (irs-8960-inst-2025::sec::who-must-file::b01): line 15, MAGI less the
+     * threshold, holds an amount above 0. The resolver tests an upper bound of
+     * MAGI, so the form leaves the return when the figured line 15 is 0.
+     */
+    filesOnlyWithAmountOn: "form-8960.0.line.15",
   });
 }
