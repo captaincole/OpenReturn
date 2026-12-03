@@ -103,3 +103,10 @@ export function withRentalShareOfDepreciation(property: RentalFactValue): Rental
     },
   };
 }
+
+/* Each property with the rental share of its depreciation (withRentalShareOfDepreciation). */
+export const withRentalShares = <T extends { value: RentalFactValue }>(properties: T[]): T[] =>
+  properties.map((property) => ({
+    ...property,
+    value: withRentalShareOfDepreciation(property.value),
+  }));

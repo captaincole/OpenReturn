@@ -36,7 +36,7 @@ import {
 } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
-import { withRentalShareOfDepreciation } from "../../federal/rentals/dwellingUse.js";
+import { withRentalShares } from "../../federal/rentals/dwellingUse.js";
 import { withRentalInterestLimit } from "../../federal/rentals/interestLimit.js";
 import { statedWithoutForm7205 } from "../../federal/schedule-c/buildingDeduction.js";
 import { withForm4797Sales } from "../../federal/schedule-c/homeOfficeSales.js";
@@ -601,19 +601,13 @@ function withHomeCredits<T extends { key: string; value: RentalFactValue }>(
 
 /* statedRentalsOnReturn, with the return's depreciation scope and the credits that lower an asset's cost. */
 export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
-  const stated = statedRentalsOnReturn(facts, joint);
-  // A unit with personal-use days depreciates its rental part (federal/rentals/dwellingUse.ts).
-  const result = {
-    ...stated,
-    properties: stated.properties.map((property) => ({
-      ...property,
-      value: withRentalShareOfDepreciation(property.value),
-    })),
-  };
+  const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
+  // A unit with personal-use days depreciates its rental part (federal/rentals/dwellingUse.ts).
+  const rentalParts = withRentalShares(result.properties);
   // Form 3115: a negative adjustment on line 19, a positive one a gap (federal/3115/placement.ts).
   const changed = withRentalMethodChanges(
-    marked(result.properties, shared, section179ScopeOf(facts, joint)),
+    marked(rentalParts, shared, section179ScopeOf(facts, joint)),
     facts,
   );
   const credited = withHomeCredits(changed, facts);
