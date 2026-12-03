@@ -12,6 +12,7 @@ export interface Form8959FilingInfo
     Pick<Form8919FilingInfo, "form8919Filers">,
     Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   w2MedicareWagesTotal?: Money;
+  /* Line 19 before rounding: W-2 box 6, plus box 12 codes B and N of every W-2 but a railroad's. */
   w2MedicareTaxWithheld?: Money;
   /* Line 14 before rounding: W-2 box 14 RRTA compensation and Form CT-2 line 2. Absent: no RRTA. */
   railroadCompensationTotal?: Money;

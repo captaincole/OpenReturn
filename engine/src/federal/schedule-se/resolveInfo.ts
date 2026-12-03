@@ -11,6 +11,7 @@ import { form4137Lines } from "../4137/lines.js";
 import { resolve4137Info } from "../4137/resolveInfo.js";
 import { form8919Lines } from "../8919/lines.js";
 import { resolve8919Info } from "../8919/resolveInfo.js";
+import { isRailroadW2, railroadAmountsOf } from "../8959/railroad.js";
 import { scheduleCOpen } from "../schedule-c/resolveInfo.js";
 import { activityShares } from "./activityShares.js";
 import type { ScheduleSEFilingInfo, SelfEmployedPerson } from "./filingInfo.js";
@@ -25,7 +26,7 @@ import {
   type Parts,
 } from "./person.js";
 import { printedLines } from "./printedLines.js";
-import type { WageAmounts } from "./taxLines.js";
+import { SOCIAL_SECURITY_WAGE_BASE, type WageAmounts } from "./taxLines.js";
 
 /*
  * irs-1040sse-inst-2025::sec::who-must-file-schedule-se::b01: line 4c of $400 or
@@ -175,8 +176,40 @@ function missingAnswers(parts: Parts): string[] {
 }
 
 /*
+ * Line 8a's railroad part: "railroad retirement (tier 1) compensation"
+ * (irs-1040sse-face-2025::sec::face-part-i::b02), which self-employment income
+ * leaves out up to the wage base like wages (usc-26-2025::sec::s1402::b-cont,
+ * "compensation which is subject to the tax imposed by section 3201 or 3211").
+ * A railroad employer reports "total RRTA compensation" in box 14
+ * (federal/8959/railroad.ts); tier 1 compensation is that compensation up to
+ * the $176,100 base, so each W-2's amount is capped there, as box 3 is.
+ */
+function tier1Compensation(w2: W2FactValue): { amount: number } | { gap: string } {
+  if (!isRailroadW2(w2)) return { amount: 0 };
+  const read = railroadAmountsOf(w2);
+  if (read.compensation === undefined) return { gap: RAILROAD_COMPENSATION_GAP };
+  return { amount: Math.min(read.compensation, SOCIAL_SECURITY_WAGE_BASE) };
+}
+
+const RAILROAD_COMPENSATION_GAP =
+  "A W-2 shows railroad retirement (RRTA) tax in box 14 but no entry the engine reads as “RRTA compensation”, and line 8a adds the railroad retirement (tier 1) compensation (irs-1040sse-face-2025::sec::face-part-i::b02).";
+
+/* Line 8a from the person's W-2s: boxes 3 and 7 and tier 1 compensation, or the gap. */
+function line8aOf(own: ReadonlyArray<{ w2: W2FactValue }>) {
+  const railroad = own.map(({ w2 }) => tier1Compensation(w2));
+  const gap = railroad.find((part): part is { gap: string } => "gap" in part)?.gap;
+  return {
+    wages: sum(
+      ...own.flatMap(({ w2 }) => [w2.box3, w2.box7]),
+      ...railroad.map((part) => ("amount" in part ? part.amount : 0)),
+    ),
+    gap,
+  };
+}
+
+/*
  * Lines 8a to 8c of each person. Line 8a: the person's W-2 social security
- * wages and tips (boxes 3 and 7). On a joint return a W-2 counts for its
+ * wages and tips (boxes 3 and 7) and tier 1 compensation. On a joint return a W-2 counts for its
  * owner: the fact's owner when Cade recorded one, else the employee SSN. A W-2
  * with neither cannot be placed, so line 8a waits and Cade is asked about it.
  * On any other status every W-2 on the return is the filer's. Lines 8b and 8c:
@@ -196,11 +229,10 @@ function wageSources(inputs: ResolverInputs) {
     const own = joint ? w2s.filter(({ w2 }) => w2Owner(inputs, w2) === owner) : w2s;
     const tips = form4137.form4137Filers?.find((filer) => filer.owner === owner);
     const firms = form8919.form8919Filers?.find((filer) => filer.owner === owner);
+    const line8a = line8aOf(own);
     return {
-      socialSecurityWages:
-        own.length === 0 || unplacedW2Keys.length > 0
-          ? undefined
-          : sum(...own.flatMap(({ w2 }) => [w2.box3, w2.box7])),
+      socialSecurityWages: own.length === 0 || unplacedW2Keys.length > 0 ? undefined : line8a.wages,
+      railroadGap: line8a.gap,
       form4137Line10:
         tips && form4137.mustFile?.["form-4137"]?.value === true
           ? form4137Lines(tips.rows, tips.socialSecurityWagesAndTips).line10

@@ -15,7 +15,7 @@ import {
   type OptionalMethods,
 } from "./optionalMethods.js";
 import { line3Of, line4cOf, line5aOf } from "./partI.js";
-import { line15Of, nonfarmLineOf, taxLines, type WageAmounts } from "./taxLines.js";
+import { line15Of, nonfarmLineOf, taxLines, type TaxLines, type WageAmounts } from "./taxLines.js";
 import type { ScheduleSE } from "./types.js";
 
 /* Each line's value, unsupported(reason) for a case the engine does not handle, or absent (blank). */
@@ -112,10 +112,35 @@ function lineA(approved: boolean | undefined, line4c: unknown): true | undefined
   return (numberOrBlank(line4c) ?? 0) >= MIN_NET_EARNINGS ? true : undefined;
 }
 
+/*
+ * Lines 8a to 13 when line 8a cannot be read (a railroad W-2 with no RRTA
+ * compensation entry): each is the gap while the person owes the tax.
+ */
+function withRailroadGap(tax: TaxLines, gap: string | undefined): TaxLines | WageBaseGap {
+  if (gap === undefined || tax.line6 === undefined) return tax;
+  const missing = unsupported(gap);
+  return {
+    ...tax,
+    line8a: missing,
+    line8d: missing,
+    line9: missing,
+    line10: missing,
+    line12: missing,
+    line13: missing,
+  };
+}
+
+type WageBaseGap = {
+  [K in keyof TaxLines]: TaxLines[K] | Unsupported;
+};
+
 /* Every line of one person's Schedule SE but the header. */
 export function printedLines(amounts: PartIInputs, wages: WageAmounts): ScheduleSELines {
   const part = netEarningsLines(amounts);
-  const tax = taxLines(part.line4c, part.line5a, part.line5b, wages);
+  const tax: WageBaseGap = withRailroadGap(
+    taxLines(part.line4c, part.line5a, part.line5b, wages),
+    wages.railroadGap,
+  );
   return {
     "0.line.a_form_4361_exempt": lineA(amounts.form4361Approved, part.line4c),
     "0.line.1a": part.line1a,

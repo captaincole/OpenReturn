@@ -3,7 +3,7 @@
  * Source: forms/federal/8959/catalog.json
  * Form: Form 8959 — Additional Medicare Tax (form-8959, tax year 2025)
  * Fields: 26
- * 
+ *
  * Hand edits are overwritten on the next regeneration. To change a
  * field shape, edit the catalog and re-run forms:emit-types.
  */
