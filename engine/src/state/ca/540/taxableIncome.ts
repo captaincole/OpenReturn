@@ -4,7 +4,9 @@ import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { sumOfSentParts } from "../../../lineAmount.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported } from "../../../types.js";
+import type { ScheduleCaFilingInfo } from "../schedule-ca/filingInfo.js";
 import { partIIUnsupported } from "../schedule-ca/increasedStandard.js";
+import { partIWaits } from "../schedule-ca/partIWaits.js";
 import { partnerPart } from "../schedule-rdp/partnerCalifornia.js";
 import { filesScheduleRdp, isRdpFiling } from "../schedule-rdp/rdpFiling.js";
 import { rdpFederalAgi } from "../schedule-rdp/results.js";
@@ -63,32 +65,56 @@ function adjustmentFromLine27(ownColumn: unknown, otherColumn: unknown): number 
  * ca-540-inst-2025::sec::line-14-california-adjustments-subtractions-from-schedule-ca-540-part-i-line-27-column-b::b01;
  * ca-540-inst-2025::sec::line-16-california-adjustments-additions-from-schedule-ca-540-part-i-line-27-column-c::b01).
  */
+/*
+ * Schedule CA files and a Part I line waits for an answer: line 27 is blank
+ * (schedule-ca/partIWaits.ts), and lines 14 and 16 wait with it. The filing
+ * info holds every form's slots, Schedule CA's among them.
+ */
+const scheduleCaWaits = (info: Form540FilingInfo) =>
+  info.mustFile?.["schedule-ca"]?.value === true &&
+  partIWaits(info as unknown as ScheduleCaFilingInfo);
+
 export const line14CaAdjustmentsSubtractions: Form540Line<"line.14_ca_adjustments_subtractions"> = (
   form,
+  info,
 ) =>
-  adjustmentFromLine27(
-    form["schedule-ca.3.line.c27_subtractions"],
-    form["schedule-ca.3.line.c27_additions"],
-  );
+  scheduleCaWaits(info)
+    ? undefined
+    : adjustmentFromLine27(
+        form["schedule-ca.3.line.c27_subtractions"],
+        form["schedule-ca.3.line.c27_additions"],
+      );
 
-export const line15CaAgiBeforeAdditions: Form540Line<"line.15_ca_agi_before_additions"> = (form) =>
-  sum(
-    form["line.13_federal_agi"],
-    form["line.14_ca_adjustments_subtractions"] === undefined
-      ? 0
-      : -form["line.14_ca_adjustments_subtractions"],
-  );
+// Waits while line 14 waits on Schedule CA; a line 14 blank because nothing applies counts 0.
+export const line15CaAgiBeforeAdditions: Form540Line<"line.15_ca_agi_before_additions"> = (
+  form,
+  info,
+) =>
+  scheduleCaWaits(info)
+    ? undefined
+    : sum(
+        form["line.13_federal_agi"],
+        form["line.14_ca_adjustments_subtractions"] === undefined
+          ? 0
+          : -form["line.14_ca_adjustments_subtractions"],
+      );
 
 export const line16CaAdjustmentsAdditions: Form540Line<"line.16_ca_adjustments_additions"> = (
   form,
+  info,
 ) =>
-  adjustmentFromLine27(
-    form["schedule-ca.3.line.c27_additions"],
-    form["schedule-ca.3.line.c27_subtractions"],
-  );
+  scheduleCaWaits(info)
+    ? undefined
+    : adjustmentFromLine27(
+        form["schedule-ca.3.line.c27_additions"],
+        form["schedule-ca.3.line.c27_subtractions"],
+      );
 
-export const line17CaAgi: Form540Line<"line.17_ca_agi"> = (form) =>
-  sum(form["line.15_ca_agi_before_additions"], form["line.16_ca_adjustments_additions"]);
+// Waits while line 16 waits on Schedule CA; a line 16 blank because nothing applies counts 0.
+export const line17CaAgi: Form540Line<"line.17_ca_agi"> = (form, info) =>
+  scheduleCaWaits(info)
+    ? undefined
+    : sum(form["line.15_ca_agi_before_additions"], form["line.16_ca_adjustments_additions"]);
 
 /*
  * The earned income of the federal Standard Deduction Worksheet for

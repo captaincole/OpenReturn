@@ -100,6 +100,8 @@ const makerK1: SCorporationK1FactValue = {
 
 /* He runs the company; all of his money in it is at risk. */
 const makerHolding: K1HoldingFactValue = {
+  // The California Schedule K-1 shows no adjustment on the Schedule E items (Schedule CA line 5).
+  californiaScheduleEAdjustment: 0,
   materiallyParticipated: true,
   allInvestmentAtRisk: true,
   stockBasisAtStart: 500000,

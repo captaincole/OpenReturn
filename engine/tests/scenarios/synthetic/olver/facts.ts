@@ -65,6 +65,8 @@ const shopBuilding: RentalFactValue = {
     taxes: 4500,
     depreciationOrDepletion: 2000,
   },
+  // California's depreciation of the shop is the federal amount.
+  californiaDepreciation: 2000,
 };
 
 /* Property E: a rental house with a loss; California depreciation is $700 less than federal. */

@@ -33,5 +33,10 @@ export function run(facts: TaxFactRow[], decisions: AIDecisionRow[] = jisao.deci
     const found = field(fieldId) as { ok: boolean; unsupported?: boolean } | undefined;
     return found?.ok === false && found.unsupported === true;
   };
-  return { value, gap };
+  /* The root gap a blank line is behind (gapsOnRead.ts); undefined when it is not behind one. */
+  const behindGapOf = (fieldId: string) => {
+    const found = field(fieldId) as { behindGap?: { fieldId: string } } | undefined;
+    return found?.behindGap?.fieldId;
+  };
+  return { value, gap, behindGapOf };
 }

@@ -225,6 +225,24 @@ export interface K1HoldingFactValue {
    * Asked for a partnership K-1 when disposedOfEntirely is true.
    */
   gainOnDisposition?: number;
+  /*
+   * California return: the net capital gain (a loss negative) on the entity's
+   * California Schedule K-1 (100S, 541, 565 or 568), which Schedule D (540)
+   * line 2 combines: "Combine gain(s) and loss(es) from all California
+   * Schedule(s) K-1" (ca-540-sched-d-inst-2025::sec::line-2-net-gain-or-loss-shown-on-california-schedule-s-k-1-100s-541-565-and-568::b01).
+   * Asked when the federal K-1 sends a capital gain or loss to Schedule D and
+   * Schedule D (540) files.
+   */
+  californiaCapitalGain?: number;
+  /*
+   * California return: the California adjustment, column (c) of the entity's
+   * California Schedule K-1, of the items the federal K-1 sends to Schedule E:
+   * positive when California's amount is more income, negative when less
+   * (Schedule CA (540) line 5 column C or B; ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01,
+   * ::b02). 0 when there is no difference. Asked when the K-1 has a Schedule E
+   * item and FTB 3801 does not file.
+   */
+  californiaScheduleEAdjustment?: number;
 }
 
 const HOLDING_PREFIX = "k1.holding.";
@@ -332,6 +350,8 @@ function isHolding(value: unknown): value is K1HoldingFactValue {
     (value.owner === undefined || value.owner === "taxpayer" || value.owner === "spouse") &&
     AMOUNT_FIELDS.every((field) => isOptionalAmount(value[field])) &&
     isOptionalSigned(value.gainOnDisposition) &&
+    isOptionalSigned(value.californiaCapitalGain) &&
+    isOptionalSigned(value.californiaScheduleEAdjustment) &&
     BOOLEAN_FIELDS.every((field) => isOptionalBoolean(value[field])) &&
     ACQUIRED_AS.includes(value.stockAcquiredAs) &&
     (value.netIncomeSource === undefined ||

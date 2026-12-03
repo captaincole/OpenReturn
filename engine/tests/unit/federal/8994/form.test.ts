@@ -10,6 +10,7 @@ import {
   PAID_LEAVE_POLICY_KEY,
   businessCreditAddBack,
   makeGeneralBusinessCreditFactKey,
+  makeK1HoldingFactKey,
   makePaidLeaveEmployeeFactKey,
   makeWorkOpportunityEmployeeFactKey,
   type PaidLeaveEmployeeFactValue,
@@ -25,6 +26,15 @@ import { eldrinScenario as farmBase } from "../../../scenarios/synthetic/eldrin/
 import type { Scenario } from "../../../types.js";
 
 const MARA = makePaidLeaveEmployeeFactKey("mara-holloway");
+
+/*
+ * A California return asks each K-1 with a Schedule E item for its California
+ * adjustment (Schedule CA line 5): the K-1 shows none.
+ */
+const withCaliforniaK1 = (fact: TaxFactRow): TaxFactRow =>
+  fact.key.startsWith(makeK1HoldingFactKey(""))
+    ? { ...fact, value: { ...(fact.value as object), californiaScheduleEAdjustment: 0 } }
+    : fact;
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
   decisionRow({
@@ -330,9 +340,9 @@ describe("Form 8994 gaps", () => {
 describe("Form 8994 on a California return", () => {
   const CA_KEYS = ["decisions.scope.must_file_ca_540", "decisions.scope.ca_residency"];
   const inCalifornia = (scenario: Scenario, facts: TaxFactRow[]) => ({
-    facts: facts.map((fact) =>
-      fact.key === "identity.address.state" ? { ...fact, value: "CA" } : fact,
-    ),
+    facts: facts
+      .map((fact) => (fact.key === "identity.address.state" ? { ...fact, value: "CA" } : fact))
+      .map(withCaliforniaK1),
     decisions: [
       ...scenario.decisions.filter((each) => !CA_KEYS.includes(each.decisionKey)),
       decision("decisions.scope.must_file_ca_540", true),

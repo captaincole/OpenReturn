@@ -157,7 +157,7 @@ describe("the lines that receive line 34", () => {
     );
   });
 
-  it("Schedule CA line 6 columns B and C are a gap when the farm deducts depreciation", () => {
+  it("Schedule CA line 6 column C adds the farm's depreciation over California's", () => {
     const facts = edarra.facts.map((fact) =>
       fact.key.startsWith("farm.")
         ? {
@@ -166,13 +166,13 @@ describe("the lines that receive line 34", () => {
               ...(fact.value as FarmFactValue),
               expenses: { ...(fact.value as FarmFactValue).expenses, depreciation: 1000 },
               newDepreciableProperty: false,
+              californiaDepreciation: 400,
             },
           }
         : fact,
     );
     const run = evaluate(facts, edarra.decisions);
-    expect(run.reason("schedule-ca.0.line.b6_subtractions")).toContain("depreciation");
-    expect(run.reason("schedule-ca.0.line.b6_additions")).toContain("depreciation");
+    expect(run.value("schedule-ca.0.line.b6_additions")).toBe(600);
   });
 
   it("a small farm profit reaches Schedule 1 line 6 with no Schedule SE (4a under $400)", () => {
