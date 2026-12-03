@@ -74,10 +74,14 @@ law library; none of them disagrees with the engine's choice.
 13. **Basis reductions on other forms.** The energy credit reduces the
     property's depreciable basis by half the credit, the rehabilitation credit
     by all of it (`part-vi-energy-credit-under-section::b03`,
-    `part-vii-rehabilitation-credit-under::b01`). Not now: the business's
-    depreciation is a stated answer or a Form 4562 asset that does not name
-    the credit property, and linking them changes Form 4562 (see "Pattern
-    change").
+    `part-vii-rehabilitation-credit-under::b01`). Done (law audit 4562-F29):
+    the property fact names its Form 4562 asset (`depreciationAsset`), and
+    Form 4562 lowers that asset's basis by the part's total: half for Parts V
+    and VI (section 50(c)(3)), all of it for the other parts
+    (`federal/4562/creditBasis.ts`). A property of a pass-through entity, or a
+    lessee's, lowers no asset of the return. A business depreciation stated
+    as one amount (no Form 4562 answers) is the taxpayer's figure and is not
+    changed.
 14. **Recapture** (`recapture-of-credit::b01` to `::b05`) is Form 4255's. Not
     now: Form 4255 is its own form.
 15. **Line 7 is the filer's answer, not the property's nameplate.** The
@@ -110,10 +114,18 @@ law library; none of them disagrees with the engine's choice.
   (passThrough README, "Nothing is dropped"). After: a `form_3468` route
   carries them, taken when a property fact names the K-1 (`k1Key`), as box 15
   code E is today.
-- **Basis reduction on Form 4562.** Before: the depreciation of a credit
-  property is a stated amount or a Form 4562 asset with its full basis. After:
-  a Form 4562 asset names its Form 3468 property fact, and Form 4562 lowers its
-  basis by half the energy credit or all of the rehabilitation credit.
+- **Basis reduction on Form 4562.** Decided and built (2026-12-03, law audit
+  4562-F29). The property fact names the asset, as Forms 7205, 8882 and 8908
+  do: `depreciationAsset` is the business or rental fact key and the 2025
+  asset's description, or `"none"` when no Form 4562 asset of the return holds
+  the property. Form 4562 reads the part's total from `propertyResult.ts`
+  (`partResult` and `electionGap`, moved out of `copies.ts` so the activity
+  scope can read them without an import circle) and lowers the asset's federal
+  basis before the special allowance and MACRS; California's FTB 3885A does
+  not read it. A property that names no asset while the return has a 2025
+  asset it could be makes those activities wait, and Form 4562 lists the
+  property fact as a missing input; a credit that waits or is a gap holds the
+  asset's activity the same way.
 - **The allocation letter and the NPS certification.** Before: the property
   fact holds their numbers as the filer's answers, and the product reads no
   such document. After: if they become input documents, they are a new family

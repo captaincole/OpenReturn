@@ -7,14 +7,34 @@
  */
 
 import { numberOrBlank, roundDollars } from "../../../money.js";
+import { unsupported } from "../../../types.js";
 import * as form540 from "../540/taxableIncome.js";
 import { partIIUnsupported } from "../schedule-ca/increasedStandard.js";
+import { filesScheduleRdp, isRdpFiling } from "../schedule-rdp/rdpFiling.js";
 import type { Form540NRLine } from "./form540NRBinding.js";
 import { fromForm540 } from "./fromForm540.js";
 
-export const line13FederalAgi = fromForm540<"1.line.13_federal_agi", "line.13_federal_agi">(
+const form540Line13 = fromForm540<"1.line.13_federal_agi", "line.13_federal_agi">(
   form540.line13FederalAgi,
 );
+
+const NO_FEDERAL_RETURN =
+  "No Form 1040 files: line 13 takes federal AGI from Form 1040, 1040-SR or 1040-NR line 11b (ca-540nr-booklet-2025::sec::line-13::b01), which the engine figures only on a Form 1040 that files.";
+
+/*
+ * Line 13: "Federal Adjusted Gross Income (AGI) from federal Form 1040,
+ * 1040-SR, or 1040-NR, line 11b" (ca-540nr-booklet-2025::sec::line-13::b01),
+ * Form 540's rule (an RDP filing takes Schedule RDP). Form 1040 line 11b is
+ * blank only while its line 9 waits, so line 13 waits with it, never $0 (law
+ * audit 540nr-F26); with no Form 1040 filed there is no line to take.
+ */
+export const line13FederalAgi: Form540NRLine<"1.line.13_federal_agi"> = (form, info) => {
+  if (filesScheduleRdp(info) || typeof form["form-1040.line.11b"] === "number") {
+    return form540Line13(form, info);
+  }
+  if (info.mustFile?.["form-1040"]?.value === false) return unsupported(NO_FEDERAL_RETURN);
+  return isRdpFiling(info) ? form540Line13(form, info) : undefined;
+};
 // Lines 14 and 16: Schedule CA (540NR) line 27 columns B and C, a negative column moving to the other line.
 export const line14CaAdjustmentsSubtractions = fromForm540<
   "1.line.14_ca_adjustments_subtractions",

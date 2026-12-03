@@ -102,7 +102,7 @@ A blind preparer filled 15 cases from the blank Form 8911 and its instructions. 
 ### Proposals for a discussion
 
 - **Print Schedule A (Form 8911).** Done: `form-8911-schedule-a` prints one copy for each property (`federal/8911-schedule-a/`), and Form 8911 reads its lines from the schedules.
-- **Basis reduction.** Before: "You must reduce the basis of the property by the sum of the amounts entered on lines 16 and 21" (basis-reduction::b01), but the business part's depreciation (Form 4562, Schedule C or E) does not read the credit. After: a depreciation fact for the charger takes its basis from its Schedule A.
+- **Basis reduction.** Done (law audit 4562-F29, 2026-12-03): the property fact names its Form 4562 asset (`depreciationAsset`: the business or rental fact and the asset's description, or "none"), and Form 4562 lowers that asset's basis by line 16, the credit of the business part (`federal/4562/creditBasis.ts`; section 30C(e)(1)). A property that names no asset while the return has a 2025 asset makes Form 4562 ask for the property fact. Line 21 lowers the basis of the personal part, which no form depreciates.
 - **Recapture.** Before: "If the property no longer qualifies ... you may have to recapture" (basis-reduction::b01; Schedule 2 line 1y "ARPCR"), and no fact holds a recapture. After: a new fact kind and a Schedule 2 line 1y rule add it.
 - **The K-1 credit's route.** Before: line 2 reads the K-1 fact's code AO box, and the pass-through layer has no route for a credit item, so such a K-1 still makes Schedule E line 41 unsupported. After: routes by the item's detail (the credit's name) let a credit reach its form.
 

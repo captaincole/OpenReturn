@@ -30,10 +30,7 @@ import {
 import { childcareCreditReductions } from "../../federal/8882/figures.js";
 import { lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
-import {
-  energyEfficientHomeBusinessReductions,
-  energyEfficientHomeRentalReductions,
-} from "../../federal/8908/figures.js";
+import { energyEfficientHomeBusinessReductions } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
 import { statedWithoutForm7205 } from "../../federal/schedule-c/buildingDeduction.js";
@@ -45,7 +42,17 @@ import {
   type BusinessExpenses,
   type BusinessFactValue,
 } from "./business.js";
-import { placesPersonalProperty, type ScopedDepreciation } from "./depreciation.js";
+import {
+  placesPersonalProperty,
+  type ClassElections,
+  type ScopedDepreciation,
+} from "./depreciation.js";
+import {
+  classElectionsOfReturn,
+  lessOnAsset,
+  withCredits3468And8911,
+  withHomeCredits,
+} from "./depreciationScope.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { paidLeaveFigures, wageCreditsBesideForm8994 } from "./paidFamilyLeave.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "./rental.js";
@@ -74,24 +81,26 @@ const activitiesWithPersonalProperty = (facts: ReadonlyArray<FactRow>, joint: bo
   activitiesWith(facts, joint);
 
 /*
- * The return's depreciation scope on each activity: the mid-quarter test, and
+ * The return's depreciation scope on each activity: the mid-quarter test,
  * Part I of Form 4562 across the activities (federal/4562/summary.ts: a rental's
- * section 179 answers and each activity's line 12).
+ * section 179 answers and each activity's line 12), and the elections made for
+ * a class or the year (federal/4562/classElections.ts).
  */
 function marked<T extends Activity>(
   activities: T[],
   shared: boolean,
   scope: ReturnType<typeof section179Scope>,
+  classElections: ClassElections,
 ): T[] {
   return activities.map((activity) => {
     const depreciation = activity.value.depreciation;
+    if (depreciation === undefined) return activity;
     const personal = shared && placesPersonalProperty(depreciation);
-    const added = scope.get(activity.key);
-    if (!personal && added === undefined) return activity;
     const scoped: ScopedDepreciation = {
       ...depreciation,
       ...(personal ? { personalPropertyInOtherActivities: true } : {}),
-      ...added,
+      ...scope.get(activity.key),
+      classElections,
     };
     return { ...activity, value: { ...activity.value, depreciation: scoped } };
   });
@@ -387,20 +396,6 @@ function lessOne(value: BusinessFactValue, reduction: BusinessCreditReduction) {
   return { value: { ...value, otherExpenses }, taken: entries[at].amount - lowered };
 }
 
-/* The business or rental with the cost of its first 2025 asset of the description lowered, and the dollars taken. */
-function lessOnAsset<T extends { depreciation?: ScopedDepreciation }>(
-  value: T,
-  reduction: { asset: string; amount: number },
-): { value: T; taken: number } {
-  const assets = value.depreciation?.assets ?? [];
-  const at = assets.findIndex((asset) => asset.description === reduction.asset);
-  if (value.depreciation === undefined || at < 0) return { value, taken: 0 };
-  const cost = atLeast(0, assets[at].cost - reduction.amount);
-  const lowered = assets.map((asset, index) => (index === at ? { ...asset, cost } : asset));
-  const depreciation = { ...value.depreciation, assets: lowered };
-  return { value: { ...value, depreciation }, taken: assets[at].cost - cost };
-}
-
 function lessAll<T extends Business>(
   business: T,
   reductions: ReadonlyArray<BusinessCreditReduction>,
@@ -500,7 +495,16 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   // Form 3115: the 2025 part of a section 481(a) adjustment, on line 6 or in Part V (federal/3115/placement.ts).
   const recaptured = withMethodChangeAdjustments(
-    withRecapture(marked(result.businesses, shared, section179ScopeOf(facts, joint)), facts, joint),
+    withRecapture(
+      marked(
+        result.businesses,
+        shared,
+        section179ScopeOf(facts, joint),
+        classElectionsOfReturn(facts, joint),
+      ),
+      facts,
+      joint,
+    ),
     facts,
   );
   // A line 6 amount the engine cannot add holds line 7 and after; Form 4797 sales bound line 30 (federal/schedule-c).
@@ -508,7 +512,11 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
   const businesses = withAssetAcquisitions(withIncomeGaps, facts);
   const credited = withCredits(businesses, facts, joint).businesses;
-  const deducted = withBuildingDeductions(credited, facts, joint, onLine27a);
+  const deducted = withCredits3468And8911(
+    withBuildingDeductions(credited, facts, joint, onLine27a),
+    facts,
+    joint,
+  );
   // Form 8873 line 52 on a Part V row (federal/8873/placement.ts).
   return {
     ...result,
@@ -577,37 +585,26 @@ export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean
   return { ...result, businesses: withBusinessInterestLimit(result.businesses, facts, joint) };
 }
 
-/*
- * Form 8908: the credit of a home the taxpayer leased lowers the cost of the
- * property's 2025 asset that holds it (federal/8908/figures.ts), its basis for
- * depreciation on Form 4562.
- */
-function withHomeCredits<T extends { key: string; value: RentalFactValue }>(
-  properties: T[],
-  facts: ReadonlyArray<FactRow>,
-): T[] {
-  const reductions = energyEfficientHomeRentalReductions(facts);
-  if (reductions.size === 0) return properties;
-  return properties.map((property) => ({
-    ...property,
-    value: (reductions.get(property.key) ?? []).reduce(
-      (value, reduction) => lessOnAsset(value, reduction).value,
-      property.value,
-    ),
-  }));
-}
-
 /* statedRentalsOnReturn, with the return's depreciation scope and the credits that lower an asset's cost. */
 export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   // Form 3115: a negative adjustment on line 19, a positive one a gap (federal/3115/placement.ts).
   const changed = withRentalMethodChanges(
-    marked(result.properties, shared, section179ScopeOf(facts, joint)),
+    marked(
+      result.properties,
+      shared,
+      section179ScopeOf(facts, joint),
+      classElectionsOfReturn(facts, joint),
+    ),
     facts,
   );
   const credited = withHomeCredits(changed, facts);
-  const deducted = withBuildingDeductions(credited, facts, joint, onLine19);
+  const deducted = withCredits3468And8911(
+    withBuildingDeductions(credited, facts, joint, onLine19),
+    facts,
+    joint,
+  );
   // Form 8873 line 52 on line 19 (federal/8873/placement.ts).
   return {
     ...result,

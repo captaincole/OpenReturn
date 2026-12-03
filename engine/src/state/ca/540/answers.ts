@@ -188,7 +188,7 @@ function separateReturnAnswers(inputs: ResolverInputs, found: Form540Answers) {
  * Asked when the return holds a K-1 from an estate or trust (Form 1041) or an
  * S corporation (Form 1120-S); 0 is an answer.
  */
-function k1PaymentAnswer(inputs: ResolverInputs): Record<string, unknown> {
+export function k1PaymentAnswer(inputs: ResolverInputs): Record<string, unknown> {
   const entityK1 = inputs.facts.some((fact) => {
     const form = fact.category === K1_CATEGORY ? k1FormOfKey(fact.key) : undefined;
     return form === "1041" || form === "1120-S";

@@ -7,12 +7,13 @@ import {
   text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
-import { statedForm540Answers } from "../540/answers.js";
+import { k1PaymentAnswer, statedForm540Answers } from "../540/answers.js";
 import { californiaWithholdingOtherForms } from "../540/withholding.js";
-import { askedAnswers } from "./answers.js";
+import { askedAnswers, separateReturnAnswers } from "./answers.js";
 import { formsNeededOnly540 } from "./californiaForms.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { form540NRMustFile } from "./mustFile.js";
+import { form540NROtherTaxInputs } from "./otherTaxAnswers.js";
 
 /*
  * A W-2 state box that names California ("CA", "CA 123-4567-8"), or no state
@@ -63,13 +64,23 @@ export function resolve540NRInfo(inputs: ResolverInputs): Form540NRFilingInfo {
   const w2s = californiaW2s(inputs);
   const found = files ? statedForm540Answers(inputs) : undefined;
   const asked = found === undefined ? {} : askedAnswers(inputs, found);
+  const other = files ? form540NROtherTaxInputs(inputs) : undefined;
   return {
     mustFile: { "form-540nr": resolution },
     missingInputs: {
-      "form-540nr": files ? missingInputs({ ...requiredAnswers(inputs), ...asked }) : [],
+      "form-540nr": files
+        ? missingInputs({
+            ...requiredAnswers(inputs),
+            ...asked,
+            ...other?.asked,
+            ...separateReturnAnswers(inputs, found),
+            ...k1PaymentAnswer(inputs),
+          })
+        : [],
     },
     formsNeededOnly540: files ? formsNeededOnly540(inputs) : undefined,
     form540NRAnswers: found,
+    form540NROtherTaxes: other?.otherTaxes,
     w2CaliforniaWages: sumOrBlank(...w2s.map((w2) => w2.box16)),
     californiaTaxWithheld: sumOrBlank(
       ...w2s.map((w2) => w2.box17),

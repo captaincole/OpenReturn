@@ -194,6 +194,8 @@ export interface Form1040Answers {
   formerSpouseSsn?: string;
   /** Line 16 box 3, "ECR". */
   educationCreditRecapture?: number;
+  /** A Form 1098-T shows box 4, a refund of an earlier year's tuition: the recapture is asked. */
+  priorYearTuitionRefund?: boolean;
   declineAdditionalChildTaxCredit?: boolean;
   appliedTo2026EstimatedTax?: number;
   /** Lines 35b–35d: the one stated refund account; two or more go on Form 8888. */

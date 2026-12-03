@@ -31,6 +31,11 @@ export interface Section179Figures {
   /* Part I is filled: an asset has a section 179 election, or a carryover exists. */
   applies: boolean;
   gap?: string;
+  /*
+   * Line 7 is line 29 (irs-4562-inst-2025::sec::line-7::b01), and Part V
+   * cannot figure it: lines 7, 8, 9, 12 and 13 are gaps with it.
+   */
+  line7Gap?: string;
   /* Line 11's business income is not stated, or an election waits for an answer (eligibility.ts). */
   waits: boolean;
   /* Whether an election is section 179 property waits for an answer: lines 1–13 are not known. */
@@ -126,7 +131,11 @@ export function section179Figures(
   const waits = applies && (income.value === undefined || eligibilityWaits);
   const base = { applies, gap, eligibilityWaits, waits, ...lines1to5, line10 };
   const line6 = parts.flatMap((part) => (part.assets ?? []).filter(electing));
-  const line7 = sumOrBlank(...parts.map((part) => partVFigures(part).line29));
+  const partsV = parts.map(partVFigures);
+  const line7 = sumOrBlank(...partsV.map((partV) => partV.line29));
+  const line7Gap = partsV.find(
+    (partV) => partV.gap !== undefined && partV.line29 !== undefined,
+  )?.gap;
   if (lines1to5.line5 === 0) {
     // ::line-5::b01: "skip lines 6 through 11, enter zero on line 12, and enter the carryover ... on line 13".
     return {
@@ -151,5 +160,5 @@ export function section179Figures(
   const known = line11 !== undefined && !eligibilityWaits;
   const line12 = known ? Math.min(line9 + (line10 ?? 0), line11) : undefined;
   const line13 = line12 === undefined ? undefined : line9 + (line10 ?? 0) - line12;
-  return { ...base, line6, line7, line8, line9, line11, line12, line13 };
+  return { ...base, line7Gap, line6, line7, line8, line9, line11, line12, line13 };
 }
