@@ -180,6 +180,12 @@ export const kariFacts: TaxFactRow[] = [
     0,
     "Verbal: no earlier year's state or local tax paid in 2025.",
   ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
+  ),
   fact("other", CA_MISC_DEDUCTION_KEYS.investmentFees, 0, "Verbal: no investment fees."),
   fact("health_coverage", "health_coverage.full_year_mec", true, "Verbal: employer plan all year."),
   fact("other", "use_tax.owed_amount", 0, "Verbal: no out-of-state purchases."),

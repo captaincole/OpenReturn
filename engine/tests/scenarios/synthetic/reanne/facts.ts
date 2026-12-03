@@ -161,6 +161,12 @@ export const reanneFacts: TaxFactRow[] = [
     0,
     "Verbal: no earlier year's state or local tax paid in 2025.",
   ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
+  ),
   fact("medical", "medical.expenses_total", 0, `${VERBAL}: small medical bills only.`),
   fact("state_local_tax", "state_local_tax.personal_property", 0, `${VERBAL}: none.`),
   fact("misc_deductions", "misc_deductions.investment_fees", 0, `${VERBAL}: no investment fees.`),

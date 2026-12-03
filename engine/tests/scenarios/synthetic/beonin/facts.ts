@@ -205,6 +205,8 @@ const harbor = painting({
   fairMarketValue: 22000,
   partialInterest: {
     priorYearsDeduction: 22000,
+    /* A quarter of the painting's $36,000 basis: it sells above that, so it is capital gain property. */
+    contributedInterestBasis: 9000,
     valueAtInitialContribution: 22000,
     propertyLocation: "1902 Barton Hills Drive, Austin, TX 78704, three months of each year",
     personInPossession: "Beonin Talvaren (donor), three months of each year",
@@ -286,6 +288,12 @@ export const beoninFacts: TaxFactRow[] = [
     "state_local_tax.prior_year_balance_paid",
     0,
     "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
   ),
   gift(
     "subaru-outback",

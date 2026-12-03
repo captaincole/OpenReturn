@@ -202,6 +202,12 @@ const answers: TaxFactRow[] = [
     "Verbal: no earlier year's state or local tax paid in 2025.",
   ),
   fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
+  ),
+  fact(
     "other",
     CA_MISC_DEDUCTION_KEYS.investmentFees,
     7000,

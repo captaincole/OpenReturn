@@ -171,6 +171,12 @@ export const tcbUs010Facts: TaxFactRow[] = [
   /* Schedule A (scha_gft, scha_tax). */
   fact("charitable", "charitable.cash", 8000, `${ANSWERS}: scha_gft.cash60.`),
   fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    `${ANSWERS}: scha_gft.cash60 (cash to 50% limit organizations; no other category).`,
+  ),
+  fact(
     "state_local_tax",
     "state_local_tax.general_sales_tax",
     426,

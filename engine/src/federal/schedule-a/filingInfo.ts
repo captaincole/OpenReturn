@@ -3,6 +3,7 @@ import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import type { Form4684FilingInfo } from "../4684/filingInfo.js";
 import type { Form4952FilingInfo } from "../4952/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
+import type { GiftLimitInputs } from "./giftCategories.js";
 
 /*
  * Line 9 reads Form 4952 line 8 through the form accessor; the 4952 answer
@@ -80,6 +81,9 @@ export interface ScheduleAFilingInfo
 
   /** Line 13. */
   giftsCarryover?: number;
+
+  /** Lines 11 to 13 above 20% of AGI: the stated gifts sorted for Pub. 526 Worksheet 2, or why they cannot be. */
+  giftLimits?: GiftLimitInputs;
 
   /** Line 16: Form 4684 line 15 when it is a net qualified disaster loss; 0 with none; undefined while its totals wait. */
   netQualifiedDisasterLoss?: number;

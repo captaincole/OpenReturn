@@ -1,6 +1,6 @@
 # Schedule A: open doubts
 
-Doubts about the line 8 box and the seller's identification next to line 8b, and line 5a's income taxes.
+Doubts about the line 8 box and the seller's identification next to line 8b, line 5a's income taxes and the limits on gifts.
 
 ## Two texts conflict
 
@@ -26,9 +26,17 @@ None. No doubt below has two official texts that point different ways, so this f
 
 9. **Lines 8e, 10 and 17 with a Form 8396 gap.** Done. They were blank while line 8a was unsupported for Form 8396 line 3. They now carry line 8a's gap, so the return shows the gap instead of a blank line. No scenario had this case. Changes dollars: no.
 
-10. **W-2 box 14 labels for the state funds.** Done for the labels listed in `stateIncomeTax.ts` (SDI, CA SDI, NJ SDI, NJ FLI, NY SDI, NY PFL, RI TDI). The instructions also name Alaska, New Jersey and Pennsylvania unemployment funds and Washington's funds; their box 14 labels vary by employer, so they are not counted. VPDI (a voluntary plan) is not the state fund. Changes dollars: yes, for those other funds; the taxpayer would state them.
+10. **Line 24 of Pub. 526 Worksheet 2 holds cash and property together.** Done: cash takes it first. Line 24 limits the gifts of lines 5 and 7 (cash and property other than capital gain property, to organizations that are not 50% limit organizations) as one amount; the worksheet does not say which part goes on Schedule A line 11 and which on line 12 (`irs-pub-526-2025::sec::worksheet-2-applying-the-deduction-limits::b04`, `::b11`). Changes dollars: no; line 14 is the same.
 
-11. **California estimated payments as a separate answer.** Done. Line 5a takes estimated payments made during 2025 (`state-and-local-income-taxes::b01`); Form 540 line 72 takes the 2025 estimated tax, which counts a payment made in January 2026 and not one made in January 2025 for 2024. So the answers differ, and Schedule A asks its own (`state_local_tax.estimated_payments`). California's 2024 overpayment credited to 2025 is one answer for both forms (`ca_payments.prior_year_overpayment_applied`).
+11. **Personal-use property with no basis is not capital gain property.** Done. A car or clothing given with no basis stated goes on Worksheet 2 line 9, not line 8: such property is worth less than it cost, so a sale would bring no gain (`usc-26-2025::sec::s170::b-1-C-iv`). Any other gift held more than 1 year with no basis (or no date acquired) is a gap above 20% of AGI. Changes dollars: only for a car or household item that rose in value, which is rare.
+
+12. **The answers on the donees are asked of every return with a gift.** Done. The resolver runs before AGI is known, so it cannot ask only when the gifts pass 20% of AGI. One yes or no covers the common case (`charitable.all_to_fifty_percent_organizations`); only a no asks the cash to other organizations and each gift's donee. Changes dollars: no.
+
+13. **A carryover from an earlier year above 20% of AGI is a gap.** Worksheet 2 is not for a return with a carryover (`::b01`, "Caution"), and the carryover's limit categories are not recorded. Under 20% of AGI no limit applies, so line 13 prints as stated. Not now: a carryover needs its categories as stated answers (60% cash, 50%, 30%, 30% capital gain, 20%) and the order of `::b07`.
+
+14. **W-2 box 14 labels for the state funds.** Done for the labels listed in `stateIncomeTax.ts` (SDI, CA SDI, NJ SDI, NJ FLI, NY SDI, NY PFL, RI TDI). The instructions also name Alaska, New Jersey and Pennsylvania unemployment funds and Washington's funds; their box 14 labels vary by employer, so they are not counted. VPDI (a voluntary plan) is not the state fund. Changes dollars: yes, for those other funds; the taxpayer would state them.
+
+15. **California estimated payments as a separate answer.** Done. Line 5a takes estimated payments made during 2025 (`state-and-local-income-taxes::b01`); Form 540 line 72 takes the 2025 estimated tax, which counts a payment made in January 2026 and not one made in January 2025 for 2024. So the answers differ, and Schedule A asks its own (`state_local_tax.estimated_payments`). California's 2024 overpayment credited to 2025 is one answer for both forms (`ca_payments.prior_year_overpayment_applied`).
 
 ## Pattern change
 
