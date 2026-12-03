@@ -20,13 +20,13 @@ Each place where the form and its instructions do not settle a rule. Short answe
 **3. A pattern change:**
 
 - Question 8, Election B. Before: the engine figures the return once, in one pass to a fixed point, and no form line can ask for the tax of a different return. After: line 9b would evaluate the whole return a second time with the QEF's undistributed earnings (line 8e) left out, because total tax (Form 1040 line 24) also moves through the net investment income tax, the minimum tax and credit limits. The engine has no clean way to do that today (Form 8615 refigures only line 16 with the QDCG worksheet), so lines 9a to 9c stay unsupported.
-- Question 12, a loss under the general rules. Before: Form 8949 rows come only from sale facts. After: a Form 8621 loss (line 14c, or a section 1291 fund's loss on line 15f) would add a Form 8949 row. Until then Schedule D line 11 is unsupported with such a loss.
+- Question 12, a loss under the general rules. Before: Form 8949 rows come only from sale facts. After: a Form 8621 loss (line 14c, or an actual sale's loss on line 15f) would add a Form 8949 row. Until then Schedule D line 11 is unsupported with such a loss.
 
 ## 1. Which Schedule D line takes line 7c
 
 - Source: "This amount is a net long-term capital gain. Enter this amount in Part II of the Schedule D used for your income tax return." (the form, line 7c) "Portions of the net capital gain may have to be reported on different lines of Schedule D, depending upon the information provided by the QEF concerning the section 1(h) categories" (irs-8621-inst-2025::sec::line-7c::b01).
-- Default: Schedule D line 11, the line for a fund's undistributed long-term gain (Form 2439, irs-1040sd-inst-2025::sec::undistributed-capital::b01). The whole amount is plain long-term gain: the fact holds no 28% rate gain or unrecaptured section 1250 gain.
-- Changes dollars: no for the line choice (lines 11 to 13 all add into line 15). Yes when the QEF reports 28% rate gain or unrecaptured section 1250 gain (Schedule D lines 18 and 19).
+- Default: Schedule D line 11, the line for a fund's undistributed long-term gain (Form 2439, irs-1040sd-inst-2025::sec::undistributed-capital::b01). The fact states the section 1(h) categories the statement reports (`netCapitalGainRate28`, `netCapitalGainUnrecaptured1250`), or that it reports the gain at the highest rate (`netCapitalGainAtHighestRate`: all of line 7c is 28% rate gain). They go on the 28% Rate Gain Worksheet line 4 and the Unrecaptured Section 1250 Gain Worksheet line 11 (DECISIONS.md, 8621-1). With none stated, the gain is plain long-term gain.
+- Changes dollars: no for the line choice (lines 11 to 13 all add into line 15). Yes for the categories (Schedule D lines 18 and 19).
 
 ## 2. How an excess distribution splits among the year's distributions
 
@@ -43,14 +43,14 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 4. The first day of the holding period
 
 - Source: "Divide the amount on line 15e(2) or 15f ... by the number of days in your holding period. The holding period of the stock is treated as ending on the date of the distribution or disposition." (irs-8621-inst-2025::sec::lines-16a-and-16b::b01) The start is not stated.
-- Default: the day after the acquisition date (the general holding period rule), through the event date. "The holding period began in the current tax year" (::line-15a::b01) uses the same first day.
+- Default: the day after the acquisition date (the general holding period rule), through the event date. "The holding period began in the current tax year" (::line-15a::b01) uses the same first day. After a mark-to-market election ends, the fact states its last year (`lastMarkToMarketYear`) and the holding period starts on January 1 of the next year (section 1291(a)(3)(A)(ii)).
 - Changes dollars: yes, by one day's share.
 
 ## 5. The nonexcess distribution as a dividend
 
 - Source: "This amount is taxed according to the rules of section 301. To the extent that section 301(c)(1) is applicable, include the amount as a dividend ... on Form 1040, line 3b" (irs-8621-inst-2025::sec::line-15c::b01, ::line-15a::b01).
-- Default: the whole nonexcess distribution is an ordinary dividend (a fund's earnings and profits are not known). It is not a qualified dividend: a PFIC's dividend is never one (irs-pub-550-2025::sec::qualified-dividends::b05). The fund fact holds the distributions; they are never also a Form 1099-DIV fact.
-- Changes dollars: yes, when part of a distribution is a return of basis.
+- Default: the whole nonexcess distribution is an ordinary dividend, unless the fact states the part that is a return of basis (`returnOfBasis` on the distribution, section 301(c)(2)); a gain beyond the basis (`gainBeyondBasis`, 301(c)(3)) is a gap until Form 8949 takes it. It is not a qualified dividend: a PFIC's dividend is never one (irs-pub-550-2025::sec::qualified-dividends::b05). The fund fact holds the distributions; they are never also a Form 1099-DIV fact.
+- Changes dollars: yes, when part of a distribution is a return of basis and the fact does not say so.
 
 ## 6. Interest: the due date and the day count
 
@@ -68,14 +68,14 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 8. Election B: lines 9a to 9c and Form 1040 line 24
 
 - Source: line 9b is the total tax "as if your total taxable income did not include your share of the undistributed earnings of the QEF" (irs-8621-inst-2025::sec::line-9b::b01); line 9c goes in brackets next to Form 1040 line 24 and reduces it (::line-9c::b01).
-- Default: lines 9a to 9c are unsupported: the engine figures the return once. Form 1040 line 24 is not reduced, so the return pays the deferred tax now.
-- Changes dollars: yes (Form 1040 line 24 with Election B).
+- Default: lines 9a to 9c are unsupported: the engine figures the return once. With undistributed earnings on line 8e the gap reaches the PFIC part of Form 1040 line 16, so lines 16 to 24 are blank behind it and the return never prints a total tax without the deferral.
+- Changes dollars: no (a gap, not a guess).
 
 ## 9. Line 23: a full or a partial termination
 
 - Source: "The deferred tax entered on line 19 is due if the election was completely terminated. If the election was only partially terminated, a proportionate amount ... line 19 by a fraction, of which the numerator is the amount entered on line 22 and the denominator is the amount entered on line 18." (irs-8621-inst-2025::sec::line-23::b01)
-- Default: a termination is full when line 22 is at least line 18. A disposition or a change of status (::line-22::b01, "will terminate all elections") is stated with line 22 equal to line 18.
-- Changes dollars: yes, when an event ends the election in full with less than line 18 distributed.
+- Default: the fact states a complete termination (`completeTermination`: a change of status, a revocation, a voluntary termination, a sale of all the stock; ::line-22::b01, cfr-26-2025::sec::s1.1294-1t::e-3). Without it a termination is full when line 22 is at least line 18, or is 0 (an event that distributes nothing can end an election only in full).
+- Changes dollars: yes, when an event ends the election in full with part of line 18 distributed and the fact does not say so.
 
 ## 10. Line 16d on a disposition
 
@@ -86,13 +86,13 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 11. Form 8960: which PFIC amounts are net investment income
 
 - Source: "you'll include in NII any 'excess distributions that are dividends for NIIT purposes as well as any gains that are treated as excess distributions'"; section 1296 inclusions and deductions; a QEF's inclusions with a section 1.1411-10(g) election (irs-8960-inst-2025::sec::line-6-adjustments-to-investment-income-for::b02–b03); without it, "Use line 5b to deduct inclusions under section 1293(a)(1)(B) that are allowed on line 5a" (::b05).
-- Default: line 6 adds every excess distribution (line 15e(2)) and gain (line 15f), the section 1296 amounts (lines 10c or 12, 13c or 14b), and line 6c with the (g) election. Line 5b subtracts line 7c without it (the Lines 5a–5d worksheet, line 2(f)); with the election line 5b gets nothing from the fund and is blank. The worksheet's other items (2(a)–(e), 2(g)–(i), irs-8960-inst-2025::sec::line-5b-net-gain-or-loss-from-disposition-of::b05–b07) are not figured: line 5b is unsupported when the return shows a sign of one (a business on Schedule 1 line 3, 5 or 6, a pension on Form 1040 line 5a, a capital loss carried in or out). A QEF's distribution of earnings taxed before (NII without the election, ::b04) is not modeled.
+- Default: line 6 adds every excess distribution (line 15e(2)) and gain (line 15f), the section 1296 amounts (lines 10c or 12, 13c or 14b), and line 6c with the (g) election. Line 5b subtracts line 7c without it (the Lines 5a–5d worksheet, line 2(f)); with the election line 5b gets nothing from the fund and is blank. The worksheet's other items (2(a)–(e), 2(g)–(i), irs-8960-inst-2025::sec::line-5b-net-gain-or-loss-from-disposition-of::b05–b07) are not figured: line 5b is unsupported when the return shows a sign of one (a business on Schedule 1 line 3, 5 or 6, a pension on Form 1040 line 5a, a capital loss carried in or out). A QEF's distribution of earnings taxed before (NII without the election, ::b04) is Form 8960's own answer, `investment_income.niit_qef_earlier_inclusion_distributions` (federal/8960/pficMagi.ts).
 - Changes dollars: yes (Form 8960, Schedule 2 line 12).
 
 ## 12. Lines 14c and 15f: a loss under the general rules
 
 - Source: "This amount is subject to the rules generally applicable to losses provided elsewhere in the Code" (irs-8621-inst-2025::sec::line-14c::b01). For a section 1291 fund: "Loss realized on the disposition of stock of a section 1291 fund is not taken into account under section 1291 ... However, the loss may be recognized under another provision of the Code and reported accordingly." (::line-15f::b01)
-- Default: the line is figured, and Schedule D line 11 is unsupported while a fund has a loss on line 14c or line 15f: the loss belongs on Form 8949, which the engine fills only from sale facts. A deemed sale (Elections C, D, F) at a loss gets the same gap; the instructions do not say whether that loss is recognized.
+- Default: the line is figured, and Schedule D line 11 is unsupported while a fund has a loss on line 14c or an actual sale's loss on line 15f: the loss belongs on Form 8949, which the engine fills only from sale facts. A deemed sale (Elections C, D, F) at a loss recognizes no loss ("Any loss realized on the deemed sale is not recognized", cfr-26-2025::sec::s1.1291-10::a, s1.1297-3::b-2, s1.1298-3::b-2), so it has no gap; Election C's year-end deemed sale prints only a gain.
 - Changes dollars: no (a gap, not a guess).
 
 ## 13. A holding period before 1987
@@ -110,13 +110,13 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 15. Distributions from a QEF
 
 - Source: line 8 (irs-8621-inst-2025::sec::line-8::b01–b02): a distribution beyond the year's inclusion is out of earnings taxed before, or else "subject to tax according to the rules of section 301(c)".
-- Default: a QEF's distributions reach the return only on line 8b with Election B. A distribution beyond the earnings taxed before is not taxed by the engine.
-- Changes dollars: yes, for that case.
+- Default: a distribution beyond the year's inclusions (lines 6c and 7c) needs the part the holder shows was included before (`previouslyIncludedDistributions`, section 1293(c)); the rest is a section 301 dividend on Form 1040 line 3b, less a stated return of basis. For an unpedigreed QEF the rest is a section 1291 distribution, stated in `section1291` and figured in Part V.
+- Changes dollars: yes, when the fact misstates the part included before.
 
 ## 16. The $25,000 exception
 
 - Source: a shareholder "is not required to complete Part I with respect to a specific section 1291 fund if the shareholder meets the $25,000 exception ... and the shareholder does not receive an excess distribution from, or recognize gain on the sale" (irs-8621-inst-2025::sec::exceptions-to-filing-part-i::b02–b03).
-- Default: such a fund files no Form 8621 at all (no other part needs it). Its nonexcess distributions still go to line 3b. The aggregate is the year-end value of every fund fact.
+- Default: such a fund files no Form 8621 at all (no other part needs it). Its nonexcess distributions still go to line 3b. The aggregate is the year-end value of every fund fact but a corporation under the qualifying insurance corporation election (not PFIC stock). A value in another currency with no rate leaves the aggregate unknown, and every section 1291 fund files.
 - Changes dollars: no.
 
 ## 17. The foreign tax credit for the general-rules taxes
@@ -163,6 +163,12 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - To do: move the fund's stated rates to the committed tables. Every currency in the two scenarios is in the tables, the rand (ZAR) of sheriam's section 1291 fund too.
 - Changes dollars: possibly, where a stated rate differs from the table's rate for the same date.
 
+## 24. An unpedigreed QEF
+
+- Source: a PFIC is a section 1291 fund when "The PFIC is an unpedigreed QEF" (irs-8621-inst-2025::sec::section-1291-fund::b01; cfr-26-2025::sec::s1.1291-9::j-2-iii).
+- Default: the fact states the first year a QEF election was in effect (`qefFirstYear`; Election A this year means 2025). A QEF that was not a QEF for every PFIC year of the holding period takes Part III and Part V: its sale, and its distributions not paid out of included earnings, go through section 1291. With a sale or such a distribution and no first year stated, the fund is a gap. The same test decides the first year of Election C (section 1296(j)).
+- Changes dollars: yes, when the first year is misstated.
+
 ## Confidence by field group
 
 | Field group | Confidence |
@@ -174,7 +180,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 | Part I line 5 boxes and amounts | stated rule |
 | Part II election boxes | stated rule (the fund fact states each election) |
 | Part III lines 6a–8e | stated rule; amounts per unit per day times the holder's unit days (question 21) |
-| Part III lines 9a–9c | unsupported (a second pass of the return) |
+| Part III lines 9a–9c | unsupported (a second pass of the return); Form 1040 lines 16 to 24 blank behind it |
 | Part IV lines 10a–14c | stated rule |
 | Part V lines 15a–15f | stated rule; own reading for the split (question 2) and the first day (question 4) |
 | Part V line 16b–16e | stated rule; own reading for the split and the first day |
