@@ -15,7 +15,7 @@ import {
   type Rule,
 } from "./engine.js";
 import type { BaseFilingInfo } from "./filingInfo.js";
-import { blocked, type Unsupported } from "./types.js";
+import { blocked, type DerivationResult, type Unsupported } from "./types.js";
 
 export type BindingFn<TForm, TInfo extends BaseFilingInfo, K extends keyof TForm> = (
   f: FormAccessor<TForm>,
@@ -131,16 +131,42 @@ function makeUnsupportedRule(reason: string): Rule<unknown, unknown> {
   };
 }
 
+/*
+ * The accessor reads a gap as undefined, like a blank line. A reader that
+ * must tell them apart (a total of amounts from other forms) asks for the
+ * field's result under this key, through valueOrGap.
+ */
+const FIELD_RESULT = Symbol("fieldResult");
+
+type ResultReader = (fieldId: string) => DerivationResult<unknown> | undefined;
+
+/*
+ * A field's value, its gap (the Unsupported result), or undefined when it is
+ * blank or waits. A plain object (a unit test's accessor) holds the value or
+ * the gap itself.
+ */
+export function valueOrGap(form: unknown, fieldId: string): unknown {
+  const accessor = form as { readonly [key: string | symbol]: unknown };
+  const read = accessor[FIELD_RESULT] as ResultReader | undefined;
+  if (!read) return accessor[fieldId];
+  const result = read(fieldId);
+  if (!result) return undefined;
+  if (result.ok) return result.value;
+  return isUnsupported(result) ? result : undefined;
+}
+
 // A "form-" or "schedule-" prefix marks a cross-form full key.
 function makeFormAccessor(formId: string, ctx: EngineContext): unknown {
+  const fullIdOf = (key: string) =>
+    key.startsWith(`${formId}.`) || isLikelyFullFieldId(key) ? key : `${formId}.${key}`;
+  const readResult: ResultReader = (key) => ctx.fieldResult(fullIdOf(key));
   return new Proxy(
     {},
     {
       get(_target, key) {
+        if (key === FIELD_RESULT) return readResult;
         if (typeof key !== "string") return undefined;
-        const fullId =
-          key.startsWith(`${formId}.`) || isLikelyFullFieldId(key) ? key : `${formId}.${key}`;
-        const result = ctx.fieldResult(fullId);
+        const result = readResult(key);
         if (!result) return undefined;
         if (result.ok) return result.value;
         return undefined;
