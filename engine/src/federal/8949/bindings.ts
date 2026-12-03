@@ -5,7 +5,7 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
-import { printsShareCount, type Form8949Box } from "../../facts/index.js";
+import { printsShareCount, printsUnitCount, type Form8949Box } from "../../facts/index.js";
 import { formatDollars, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import {
@@ -15,6 +15,7 @@ import {
   type Form8949Copy,
   type Form8949Page,
 } from "./copyPlan.js";
+import { isDigitalAssetBox } from "./boxes.js";
 import type { Form8949FilingInfo } from "./filingInfo.js";
 import { columnGTotal, columnH } from "./lines.js";
 import type { Form8949 } from "./types.js";
@@ -43,16 +44,6 @@ const BOX_FIELDS: Record<Form8949Box, keyof Form8949> = {
   "partII.boxL": "1.part2.box_l_long_term_digital_not_on_1099da",
 };
 
-/* Boxes G to L: the digital asset boxes (irs-8949-inst-2025::sec::digital-assets::b02). */
-const DIGITAL_ASSET_BOXES: ReadonlySet<Form8949Box> = new Set<Form8949Box>([
-  "partI.boxG",
-  "partI.boxH",
-  "partI.boxI",
-  "partII.boxJ",
-  "partII.boxK",
-  "partII.boxL",
-]);
-
 /*
  * A qualified opportunity fund row is reported "in Part I with box C or box I
  * checked or Part II with box F or box L checked"
@@ -76,15 +67,19 @@ function pageOf(info: Form8949FilingInfo, part: PartKey): Form8949Page | undefin
  * (irs-8949-inst-2025::sec::part-ii::b15, "Column (a)—Description of Property").
  * Brokers often print the count in box 1a already ("91.207 sh SAMPLE INC").
  * "For a digital asset, include the full name or an abbreviated symbol of the
- * digital asset and the exact units sold" (same block): the units, not "sh".
- * Blank while the count is unknown, so the row waits for the taxpayer's answer.
+ * digital asset and the exact units sold" (same block): the units, not "sh",
+ * and a description that starts with them ("0.5 BTC") prints as it is.
+ * "For stock, include the number of shares": property that is not stock (a
+ * bond, real estate) prints its description alone. Blank while the count is
+ * unknown, so the row waits for the taxpayer's answer.
  */
 function describe(boxedTrade: BoxedTrade): string | undefined {
-  const { quantity, description } = boxedTrade.trade;
-  if (DIGITAL_ASSET_BOXES.has(boxedTrade.box)) {
+  const { quantity, description, noShareCount } = boxedTrade.trade;
+  if (isDigitalAssetBox(boxedTrade.box)) {
+    if (printsUnitCount(description)) return description;
     return quantity === undefined ? undefined : `${quantity} ${description}`;
   }
-  if (printsShareCount(description)) return description;
+  if (noShareCount === true || printsShareCount(description)) return description;
   return quantity === undefined ? undefined : `${quantity} sh ${description}`;
 }
 
@@ -160,7 +155,11 @@ function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<st
     [`${key}_date_acquired`]: (_, info) => row(info)?.trade.dateAcquired,
     [`${key}_date_sold`]: (_, info) => row(info)?.trade.dateSold,
     [`${key}_proceeds`]: amount((boxedTrade) => boxedTrade.trade.proceeds, rateGap),
-    [`${key}_cost_basis`]: amount((boxedTrade) => boxedTrade.basis, rateGap),
+    /* Column (e); blank for a row the instructions fill in (d) and (h) only (basisColumnBlank). */
+    [`${key}_cost_basis`]: amount(
+      (boxedTrade) => (boxedTrade.trade.basisColumnBlank === true ? undefined : boxedTrade.basis),
+      rateGap,
+    ),
     /* Column (f) (irs-8949-inst-2025::sec::part-ii::b28, b29); lines.ts columnFCode. */
     [`${key}_adjustment_code`]: (_, info) => {
       const adjustment = row(info)?.adjustment;
@@ -175,9 +174,10 @@ function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<st
     [`${key}_gain_loss`]: (form, info) => {
       const gap = rowAmountGap(row(info));
       if (gap !== undefined) return unsupported(gap);
+      const blankBasis = settled(info)?.trade.basisColumnBlank === true ? 0 : undefined;
       return rowGainLoss(
         form[`${key}_proceeds`],
-        form[`${key}_cost_basis`],
+        form[`${key}_cost_basis`] ?? blankBasis,
         form[`${key}_adjustment_amount`],
       );
     },

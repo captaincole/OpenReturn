@@ -187,3 +187,35 @@ describe("partitionTrades: the box with no decision and no basis on the statemen
     expect(boxed[0]?.box).toBe("partII.boxF");
   });
 });
+
+/*
+ * Law audit 8949-F11: "For stock, include the number of shares"; "For a
+ * digital asset, include ... the exact units sold"
+ * (irs-8949-inst-2025::sec::part-ii::b15). A share count is asked only for
+ * stock, and units only when the description lacks them.
+ */
+describe("partitionTrades: the count column (a) needs, by the kind of property", () => {
+  it("asks no share count for property that is not stock", () => {
+    const { missingQuantityKeys } = partitionTrades(
+      [sale({ description: "US TREASURY NOTE 4.25% 2027", noShareCount: true })],
+      new Map(),
+    );
+    expect(missingQuantityKeys).toEqual([]);
+  });
+
+  it("asks no units for a digital asset whose description starts with them", () => {
+    const { missingQuantityKeys } = partitionTrades(
+      [sale({ description: "0.5 BTC" })],
+      boxDecision("partII.boxJ"),
+    );
+    expect(missingQuantityKeys).toEqual([]);
+  });
+
+  it("asks the units of a digital asset whose description has none", () => {
+    const { missingQuantityKeys } = partitionTrades(
+      [sale({ description: "BTC (Bitcoin)" })],
+      boxDecision("partII.boxJ"),
+    );
+    expect(missingQuantityKeys).toEqual([makeStatedQuantityFactKey("etrade", "etr-d-01")]);
+  });
+});

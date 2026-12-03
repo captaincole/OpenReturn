@@ -25,6 +25,21 @@ export interface TradeFactValue {
   adjustmentAmount?: number; // column (g)
   /* Proceeds and costBasis in a foreign currency (foreignCurrency.ts); absent: U.S. dollars. */
   foreignCurrency?: SaleInForeignCurrency;
+  /*
+   * True when Form 8949 column (a) prints the description with no share count,
+   * and the engine asks for none: property that is not stock (a bond, an
+   * option, real estate), or a row the instructions name by its document or
+   * payer. "For stock, include the number of shares"
+   * (irs-8949-inst-2025::sec::part-ii::b15). Absent: stock or a fund share.
+   */
+  noShareCount?: boolean;
+  /*
+   * True for a row whose column (e) the instructions leave blank: the gain of a
+   * charitable gift annuity (Form 1099-R box 3) and a taxable nondividend
+   * distribution go in columns (d) and (h) only
+   * (irs-8949-inst-2025::sec::part-ii::b10, b14). Column (e) is 0 in the arithmetic.
+   */
+  basisColumnBlank?: boolean;
 }
 
 export interface TradeFact {
@@ -107,6 +122,18 @@ export function isStatedQuantityFact(fact: TaxFactRow): boolean {
 /* Box 1a sometimes carries the count already: "91.207 sh SAMPLE INC", "100 shares XYZ". */
 export function printsShareCount(description: string): boolean {
   return /^\d[\d,.]*\s*(sh|shs|shares)\b/i.test(description);
+}
+
+const isCountCharacter = (char: string): boolean =>
+  (char >= "0" && char <= "9") || char === "," || char === ".";
+
+/*
+ * A digital asset's description that starts with its units: "0.5 BTC",
+ * "1,200 USDC". The first word is a number with at least one digit.
+ */
+export function printsUnitCount(description: string): boolean {
+  const first = description.trim().split(" ")[0] ?? "";
+  return [...first].every(isCountCharacter) && [...first].some((char) => char >= "0" && char <= "9");
 }
 
 export function makeTradeFactKey(accountSlug: string, tradeId: string): string {

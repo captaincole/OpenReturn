@@ -2,9 +2,11 @@ import {
   isLongTermBox,
   makeForm8949BoxDecisionKey,
   printsShareCount,
+  printsUnitCount,
   type Form8949Box,
   type TradeFactValue,
 } from "../../facts/index.js";
+import { isDigitalAssetBox } from "./boxes.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
 import type { BoxedTrade } from "./copyPlan.js";
 import { netProceedsOfUnreportedSale, rowAdjustment } from "./lines.js";
@@ -76,6 +78,18 @@ function boxOf(
 }
 
 /*
+ * Whether column (a) needs a count the description lacks: "For stock, include
+ * the number of shares", and "For a digital asset, include ... the exact units
+ * sold" (irs-8949-inst-2025::sec::part-ii::b15). Property that is not stock
+ * (a bond, real estate) prints its description alone.
+ */
+function needsCount(trade: TradeFactValue, box: Form8949Box): boolean {
+  if (isDigitalAssetBox(box)) return !printsUnitCount(trade.description);
+  if (trade.noShareCount === true) return false;
+  return !printsShareCount(trade.description);
+}
+
+/*
  * DECISION (2026-11-29, by the author, 8949-1): every sale is a Form 8949 row,
  * a box A or D sale with no adjustment too. Exception 1 says "You may
  * aggregate those transactions and report them directly on either line 1a ...
@@ -120,16 +134,17 @@ function addTrade(
   decisionByKey: Map<string, unknown>,
 ): void {
   const quantity = printed.quantity ?? stated.get(`${key}.quantity`);
-  if (quantity === undefined && !printsShareCount(printed.description)) {
-    out.missingQuantityKeys.push(`${key}.quantity`);
-  }
   const statedTrade: TradeFactValue = { ...printed, quantity };
   const boxKey = makeForm8949BoxDecisionKey(statedTrade.tradeId);
   const { box, longTerm, termKnown } = boxOf(statedTrade, decisionByKey.get(boxKey));
+  if (quantity === undefined && needsCount(printed, box)) {
+    out.missingQuantityKeys.push(`${key}.quantity`);
+  }
   if (!termKnown) out.missingTermKeys.push(boxKey);
   const trade = netProceedsOfUnreportedSale(statedTrade, box);
   (longTerm ? out.long : out.short).push(trade);
-  const basis = trade.costBasis ?? stated.get(`${key}.reported_basis`);
+  const blankColumn = trade.basisColumnBlank === true ? 0 : undefined;
+  const basis = trade.costBasis ?? stated.get(`${key}.reported_basis`) ?? blankColumn;
   // A sale in a foreign currency not converted has no amounts (incomeInDollars.ts).
   const rateGap = exchangeRateGap(printed);
   const waitsForRate = waitsForExchangeRate(printed);
