@@ -46,11 +46,11 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - A negative line 45 enters 0: the form asks for an amount attributable to earned income, and a negative one would raise line 13 above line 10.
 - Changes dollars: yes, only for a negative line 45.
 
-### 7. Schedule A and the premiums line 14 does not take (not now)
+### 7. Schedule A and the premiums line 14 does not take
 
 - Source: "any medical insurance payments not deductible on Schedule 1 (Form 1040), line 17, can be included as medical expenses on Schedule A" and "Don't include the amount on line 14 when figuring any medical expense deduction" (irs-7206-inst-2025::sec::general-instructions::b09). Pub. 502 Example 1: the excess for a nondependent child is not a medical expense (irs-pub-502-2025::sec::health-insurance-costs-for::b05).
-- Default: Schedule A line 1 stays the stated `medical.expenses_total`. The engine adds nothing to it. The stated total must leave out line 14's premiums.
-- Not now: Schedule A's medical total is one stated fact, so adding the excess would need a per-item medical fact first.
+- Default (law audit 7206-F2): Schedule A line 1 is the stated `medical.expenses_total` plus every plan's line 3 less Schedule 1 line 17. The stated total leaves out the premiums of a self-employed plan; the plan fact holds them.
+- Still open: the excess for a child under 27 who is not a dependent is not a medical expense (Pub. 502 Example 1); no plan fact splits premiums by person, so the engine adds all of the excess.
 
 ### 8. Facts the engine does not have (not now)
 
