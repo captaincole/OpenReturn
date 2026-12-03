@@ -101,12 +101,23 @@ function electionApplies(
 }
 
 /*
+ * A credit is claimed: the election is open, or a tax would file Form 1116
+ * (the fallback of resolve1116Info, unless the decision says no form). The
+ * creditability answer is asked then (creditable.ts).
+ */
+function claimsCredit(sources: ForeignTaxSource[], inputs: ResolverInputs): boolean {
+  if (electionOpen(sources, inputs)) return true;
+  const taxed = sources.some((source) => source.foreignTaxPaid > 0);
+  return taxed && inputs.decisionByKey.get(MUST_FILE_KEY) !== false;
+}
+
+/*
  * The sources with their creditable taxes, the answers that wait, and the
  * taxes on excluded territory income (creditable.ts).
  */
 function creditableOf(inputs: ResolverInputs, k1: K1ForeignTax) {
   const reported = foreignTaxSources(inputs.facts, k1);
-  const { sources, missing } = creditableSources(reported, inputs, electionOpen(reported, inputs));
+  const { sources, missing } = creditableSources(reported, inputs, claimsCredit(reported, inputs));
   const taxOnExcludedIncome = excludedIncomeTax(sources, {
     americanSamoa: decidedToFile(inputs, "4563"),
     puertoRico: excludesPuertoRicoIncome(inputs),
