@@ -230,12 +230,24 @@ export const tcbCa009Facts: TaxFactRow[] = [
     `${ANSWERS}: hsaLastMonthRuleStatusTP SELF.`,
   ),
   fact("hsa", HSA_COVERAGE_KEYS.coverageMonths, 6, `${ANSWERS}: hsaMonthsCoverSelfTP 6.`),
+  fact(
+    "hsa",
+    HSA_COVERAGE_KEYS.eligibleOnDecember1,
+    false,
+    "Past the answers: 6 months without Medicare at 67 do not show eligibility on December 1 (README).",
+  ),
   fact("hsa", HSA_COVERAGE_KEYS.ownContributions, 2500, `${ANSWERS}: hsa.hsaContribCurYrTP.`),
   fact(
     "hsa",
     HSA_COVERAGE_KEYS.distributionsAllQualified,
     false,
     `${ANSWERS}: hsa_dist.unreimbQualMedExpORTP 0 (no qualified medical expenses paid from the HSA).`,
+  ),
+  fact(
+    "hsa",
+    HSA_COVERAGE_KEYS.qualifiedMedicalExpensesPaid,
+    0,
+    `${ANSWERS}: hsa_dist.unreimbQualMedExpORTP 0.`,
   ),
   fact(
     "hsa",

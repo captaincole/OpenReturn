@@ -85,6 +85,7 @@ function holderOf(
     coverageMonths: numberFact(factByKey.get(keys.coverageMonths)),
     familyCoverageMonths: numberFact(factByKey.get(keys.familyCoverageMonths)),
     eligibleOnDecember1: booleanFact(factByKey.get(keys.eligibleOnDecember1)),
+    decemberCoverageType: coverageTypeFact(factByKey.get(keys.decemberCoverageType)),
     ownContributions: numberFact(factByKey.get(keys.ownContributions)),
     employerContributions: employer,
     employerGap: unplaced ? UNPLACED_W2 : undefined,
@@ -154,6 +155,10 @@ function distributionRows(
 
 function numberFact(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function coverageTypeFact(value: unknown): HsaCoverageType | undefined {
+  return value === "self-only" || value === "family" ? value : undefined;
 }
 
 function booleanFact(value: unknown): boolean | undefined {

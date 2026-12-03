@@ -83,9 +83,9 @@ Each item is a place where the form and its instructions do not settle a rule. T
 
 - Source: "Last-month rule. You may consider yourself an "eligible individual" for the entire year if you are an eligible individual on the 1st day of the last month of the tax year (December 1, for most individuals)" (`::who-must-file::b02`).
 - Doubt: `hsa.eligible_on_december_1` is an optional answer. A person with fewer than 12 months who was eligible on December 1 gets the month-by-month limit unless the answer is stated. Example: self-only from July 1, under 55, $4,300 contributed: line 3 and line 13 are $2,150; with the answer, $4,300.
-- Default: absent, the limit is figured month by month (the smaller amount).
+- Default: with fewer than 12 months the answer is asked and line 3 waits for it; with 12 months the person was eligible on December 1. After a change of coverage with line 1 family, the December 1 coverage is asked too (`hsa.december_coverage_type`).
 - Changes dollars: yes (line 3, line 13).
-- Now? Not now, a person decides: listing the answer as missing when the months are fewer than 12 makes two benchmark scenarios with answer keys (tcb-us-006, tcb-ca-009, both 6 months) wait for an answer their keys do not state. The rule is also a choice ("may"), and it brings the testing period.
+- Now? Done (law audit 8889-F2, decision 8889-2): the answer means "eligible on December 1 and uses the rule". tcb-us-006 and tcb-ca-009 state "no", which their keys' line 3 shows.
 
 ## Pattern change
 

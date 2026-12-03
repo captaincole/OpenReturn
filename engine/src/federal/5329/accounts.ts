@@ -4,7 +4,7 @@
  */
 
 import {
-  HSA_COVERAGE_KEYS,
+  hsaKeysFor,
   makeTaxFavoredAccountsFactKey,
   OTHER_INCOME_KEYS,
   readRothIraFact,
@@ -34,7 +34,7 @@ export const ABLE_ANNUAL_LIMIT = 19000;
 export const EDUCATION_DISTRIBUTION_GAP =
   "A taxable distribution from a Coverdell ESA, a QTP or an ABLE account: the engine reads no Form 1099-Q or 1099-QA and does not figure the taxable earnings (Schedule 1 line 8z or 8q), so Part II is not figured.";
 export const SPOUSE_HSA_GAP =
-  "The spouse states an HSA excess: Part VII is figured from the taxpayer's Form 8889 only, so the spouse's Part VII is not figured.";
+  "The spouse's 2025 HSA room absorbs part of the spouse's prior-year excess, which the spouse's Form 8889 line 13 would take (irs-5329-inst-2025::sec::line-43::b01); the engine adds an absorbed excess to the taxpayer's Form 8889 only, so the spouse's Part VII is not figured.";
 export const TWO_MSA_HOLDERS_GAP =
   "Both spouses hold an Archer MSA: the engine figures one Form 8853, so Part VI cannot tell whose contributions are whose.";
 export const EMPLOYER_EXCESS_GAP =
@@ -112,9 +112,10 @@ function partVI(
 }
 
 /*
- * Part VII: lines 42–49, from Form 8889 (the taxpayer's). Line 43: line 12
- * less line 2; line 44: line 16; line 47: line 2 over line 12, and any excess
- * employer contribution (::line-43::b01, ::line-47::b01).
+ * Part VII: lines 42–49, from the person's own Form 8889 (one for each spouse
+ * with an HSA, irs-8889-inst-2025::sec::specific-instructions::b01). Line 43:
+ * line 12 less line 2; line 44: line 16; line 47: line 2 over line 12, and any
+ * excess employer contribution (::line-43::b01, ::line-47::b01).
  */
 function partVII(
   inputs: ResolverInputs,
@@ -122,18 +123,17 @@ function partVII(
   answers: TaxFavoredAccountsFactValue | undefined,
 ): Lines {
   const prior = answers?.hsaPriorExcess ?? 0;
-  if (owner === "spouse")
-    return prior > 0 ? { kind: "gap", reason: SPOUSE_HSA_GAP } : { kind: "blank" };
   const info = { ...resolve8853Info(inputs), ...resolve8889Info(inputs) };
   const files = info.mustFile?.["form-8889"]?.value === true;
+  const keys = hsaKeysFor(owner);
   // Stated HSA contributions with no coverage answer: the limit (line 12) is not known yet.
-  if (!files && inputs.factByKey.has(HSA_COVERAGE_KEYS.ownContributions))
-    return { kind: "waits", keys: [HSA_COVERAGE_KEYS.coverageType] };
-  const figured = files ? form8889Lines(info) : "none";
+  if (!files && inputs.factByKey.has(keys.ownContributions))
+    return { kind: "waits", keys: [keys.coverageType] };
+  const figured = files ? form8889Lines(info, owner) : "none";
   if (figured === "waits") {
     // Lines 2, 8 or 12 of Form 8889 wait: Part VII waits for the same answers.
-    const keys = [...(info.missingInputs?.["form-8889"] ?? [])];
-    return prior > 0 || keys.length > 0 ? { kind: "waits", keys } : { kind: "blank" };
+    const waiting = [...(info.missingInputs?.["form-8889"] ?? [])];
+    return prior > 0 || waiting.length > 0 ? { kind: "waits", keys: waiting } : { kind: "blank" };
   }
   if (isUnsupported(figured)) return { kind: "gap", reason: figured.reason };
   const lines = figured === "none" ? undefined : figured;
@@ -141,16 +141,16 @@ function partVII(
   const employerExcess = lines !== undefined && lines.line9 > lines.line8;
   if (employerExcess) return { kind: "gap", reason: EMPLOYER_EXCESS_GAP };
   if (prior <= 0 && excess2025 <= 0) return { kind: "blank" };
-  return {
-    kind: "lines",
-    lines: excessPartLines({
-      priorExcess: prior,
-      shortfall: lines === undefined ? 0 : lines.line12 - lines.line2,
-      distributions: lines?.line16 ?? 0,
-      excess2025,
-      yearEndValue: answers?.hsaYearEndValue,
-    }),
-  };
+  const part = excessPartLines({
+    priorExcess: prior,
+    shortfall: lines === undefined ? 0 : lines.line12 - lines.line2,
+    distributions: lines?.line16 ?? 0,
+    excess2025,
+    yearEndValue: answers?.hsaYearEndValue,
+  });
+  return owner === "spouse" && absorbedIntoDeduction(part) > 0
+    ? { kind: "gap", reason: SPOUSE_HSA_GAP }
+    : { kind: "lines", lines: part };
 }
 
 /* Part VIII: lines 50 and 51. */

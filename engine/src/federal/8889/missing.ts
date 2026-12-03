@@ -7,7 +7,9 @@
 import { HSA_FAMILY_LIMIT_SHARE_KEY, SPOUSE_KEYS, hsaKeysFor } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import type { HsaHolder } from "./filingInfo.js";
+import { partYear } from "./lines.js";
 import { line16Of } from "./partTwo.js";
+import { asksDecemberCoverage } from "./results.js";
 
 /* Line 6 on a separate return: a family month needs the stated split (::line-6::b01). */
 function hasFamilyMonth(holder: HsaHolder): boolean {
@@ -30,6 +32,18 @@ function oneHolder(holder: HsaHolder, inputs: ResolverInputs): Record<string, un
     ...(needsAge ? { [dobKey]: inputs.factByKey.get(dobKey) } : {}),
     ...(holder.distributionsTotal !== undefined
       ? { [keys.distributionsAllQualified]: holder.distributionsAllQualified }
+      : {}),
+    /* Line 15: a "no" asks for the part that did pay them (::line-15::b01). */
+    ...(holder.distributionsAllQualified === false
+      ? { [keys.qualifiedMedicalExpensesPaid]: holder.qualifiedMedicalExpensesPaid }
+      : {}),
+    /* Line 3: fewer than 12 months asks whether the last-month rule applies (results.ts). */
+    ...(partYear(holder.coverageMonths)
+      ? { [keys.eligibleOnDecember1]: holder.eligibleOnDecember1 }
+      : {}),
+    /* Line 3: with a change of coverage, the coverage on December 1 (::line-3::b01, rule 4b). */
+    ...(asksDecemberCoverage(holder)
+      ? { [keys.decemberCoverageType]: holder.decemberCoverageType }
       : {}),
     ...(line16 > 0 && holder.age65 !== undefined && holder.age65 !== "before_year"
       ? { [keys.disabled]: holder.disabled }

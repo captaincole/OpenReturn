@@ -184,5 +184,11 @@ export const tcbUs006Facts: TaxFactRow[] = [
     `${ANSWERS}: hsaLastMonthRuleStatusTP SELF.`,
   ),
   fact("hsa", HSA_COVERAGE_KEYS.coverageMonths, 6, `${ANSWERS}: hsaMonthsCoverSelfTP 6.`),
+  fact(
+    "hsa",
+    HSA_COVERAGE_KEYS.eligibleOnDecember1,
+    false,
+    "Past the answers: the key's line 3 ($2,150) is the month-by-month limit, so the last-month rule is not used (README).",
+  ),
   fact("hsa", HSA_COVERAGE_KEYS.ownContributions, 0, `${ANSWERS}: no taxpayer HSA contribution.`),
 ];

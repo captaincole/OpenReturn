@@ -33,10 +33,19 @@ export const HSA_COVERAGE_KEYS = {
   familyCoverageMonths: "hsa.family_coverage_months",
   /*
    * The last-month rule: true when the person was an eligible individual on
-   * December 1, 2025 (irs-8889-inst-2025::sec::who-must-file::b02). Absent:
-   * the limit is figured month by month, the smaller amount.
+   * December 1, 2025 and uses the rule, false otherwise
+   * (irs-8889-inst-2025::sec::who-must-file::b02; decision 8889-2). Asked when
+   * the coverage months are fewer than 12; with 12 the person was eligible on
+   * December 1.
    */
   eligibleOnDecember1: "hsa.eligible_on_december_1",
+  /*
+   * Line 3, rule 4b: the HDHP coverage on December 1, 2025, "self-only" or
+   * "family" (irs-8889-inst-2025::sec::line-3::b01). Asked only when the
+   * last-month rule applies, the coverage type changed during 2025 and line 1
+   * is family, which then may be the plan in effect longer (::line-1::b01).
+   */
+  decemberCoverageType: "hsa.december_coverage_type",
   /*
    * Line 15 when not every distribution paid qualified medical expenses: the
    * part that did (irs-8889-inst-2025::sec::line-15::b01). A number.

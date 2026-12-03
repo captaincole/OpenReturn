@@ -7,6 +7,7 @@
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
+import { sumOverCopies } from "../../../federal/8889/results.js";
 import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
@@ -17,6 +18,7 @@ type Form = FormAccessor<ScheduleCa>;
 
 /* Schedule A line 3: "Multiply line 2 by 7.5% (0.075)" (irs-1040sa-inst-2025, the form). */
 export const MEDICAL_FLOOR_RATE = 0.075;
+const HSA_PAID_LINE = "0.line.15_qualified_medical_expenses";
 
 const partIIInUse = (form: Form) =>
   numberOrBlank(form["schedule-a.0.line.17_total_itemized_deductions"]) !== undefined;
@@ -70,7 +72,7 @@ export function medicalColumnC(input: {
  * $2,000 on line 1, $3,000 paid from an HSA and a $4,000 floor, column C is
  * $1,000; the second text alone would give $0.
  */
-function line4ColumnC(form: Form) {
+function line4ColumnC(form: Form, info: ScheduleCaFilingInfo) {
   if (!partIIInUse(form)) return undefined;
   const federalAgi = numberOrBlank(form["form-1040.line.11b"]);
   const floor =
@@ -81,7 +83,8 @@ function line4ColumnC(form: Form) {
     federalExpenses: sum(form["4.page2.medical_dental_expenses"]),
     // Line 17 column B: the deduction California does not allow an employee (answerLines.ts).
     employeeHealthInsurance: sum(form["2.line.c17_subtractions"]),
-    hsaPaidExpenses: sum(form["form-8889.0.line.15_qualified_medical_expenses"]),
+    // Form 8889 line 15 of each spouse's form (federal/8889/results.ts), not the first copy's alone.
+    hsaPaidExpenses: sum(numberOrBlank(sumOverCopies(info, HSA_PAID_LINE))),
     floor,
     federalDeduction: sum(form["4.page2.medical_line4_federal"]),
   });

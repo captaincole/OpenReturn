@@ -4,12 +4,14 @@
  * the resolver can decide who files and Schedule 2 can add the tax.
  *
  * Form 8889's lines come from its own pure functions (8889/results.ts), for
- * the taxpayer's copy: line 2 (own contributions), line 8 (the limit), line 9
- * (employer contributions), line 12 (line 8 less line 11, at least 0) and
- * line 16 (the taxable distributions). A unit test checks these values
- * against the evaluated Form 8889.
+ * the person's own copy (one Form 8889 and one Form 5329 for each spouse):
+ * line 2 (own contributions), line 8 (the limit), line 9 (employer
+ * contributions), line 12 (line 8 less line 11, at least 0) and line 16 (the
+ * taxable distributions). A unit test checks these values against the
+ * evaluated Form 8889.
  */
 
+import type { HsaOwner } from "../../facts/index.js";
 import { isUnsupported, type LineAmount } from "../../lineAmount.js";
 import { sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
@@ -26,14 +28,15 @@ export interface Form8889Lines {
 }
 
 /*
- * The taxpayer's Form 8889 lines; "none" when the taxpayer has no Form 8889
- * (only the spouse has an HSA), "waits" while line 2, 8 or 12 waits for an
+ * The person's Form 8889 lines; "none" when the person has no Form 8889 (only
+ * the other spouse has an HSA), "waits" while line 2, 8 or 12 waits for an
  * answer, or the gap of the first line that has one. A blank line 9 or 16 is 0.
  */
 export function form8889Lines(
   info: Form8889FilingInfo & Form8853FilingInfo,
+  owner: HsaOwner = "taxpayer",
 ): Form8889Lines | Unsupported | "waits" | "none" {
-  const holder = info.hsaHolders?.find((each) => each.owner === "taxpayer");
+  const holder = info.hsaHolders?.find((each) => each.owner === owner);
   if (holder === undefined) return "none";
   const lines = linesOfHolder(info, holder);
   const values: LineAmount[] = [

@@ -11,8 +11,10 @@ export interface HsaHolder {
   coverageMonths?: number;
   /** Line 3: of those, the family months, when the coverage changed (absent: all of line 1's type). */
   familyCoverageMonths?: number;
-  /** Line 3: eligible on December 1 (the last-month rule). */
+  /** Line 3: eligible on December 1 and uses the last-month rule (asked with fewer than 12 months). */
   eligibleOnDecember1?: boolean;
+  /** Line 3: the coverage on December 1, asked when the coverage changed and line 1 is family. */
+  decemberCoverageType?: HsaCoverageType;
   /** Line 2: contributions made outside payroll. */
   ownContributions?: number;
   /** Line 9: W-2 box 12 code W of the person's W-2s, cents kept. */
