@@ -15,13 +15,14 @@ import {
   type BusinessFactValue,
   type HomeOfficeSimplified,
 } from "../../facts/kinds/business.js";
-import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
+import { atLeast, roundDollars, roundToPlaces, sum, sumOrBlank } from "../../money.js";
 import {
   form8829Figures,
   homeOfficeActualGap,
   homeOfficeActualWaits,
   sharedHomeGap,
 } from "../8829/lines.js";
+import { daycareDecimal } from "../8829/partI.js";
 import { allowedBusinessLoss } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 import { costOfGoodsSold } from "./costOfGoodsSold.js";
@@ -33,6 +34,8 @@ export { carAndTruckExpenses, STANDARD_MILEAGE_RATE } from "./vehicles.js";
 export const SIMPLIFIED_METHOD_RATE = 5;
 // irs-1040sc-inst-2025::sec::line-2-2::b01: line 2 takes at most 300 square feet.
 export const SIMPLIFIED_METHOD_MAX_SQUARE_FEET = 300;
+// Worksheet line 3c: "enter the result to two decimal places".
+const CENTS_PLACES = 2;
 
 /* Line 27b: the Part V total (line 48), each listed amount rounded, amortization included. */
 export function otherExpensesTotal(business: BusinessFactValue): number | undefined {
@@ -136,20 +139,42 @@ function cappedSquareFeet(
 
 /*
  * Why line 30 (and so line 31) is a case the engine does not handle: not all
- * gross income is from the home (irs-1040sc-inst-2025::sec::line-1-2::b02), or
+ * gross income is from the home (irs-1040sc-inst-2025::sec::line-1-2::b02);
  * the owner's offices exceed the cap and the allocation is the taxpayer's
- * choice (line-30::b03). Undefined when line 30 can be figured or still waits
- * for an answer.
+ * choice (line-30::b03); a daycare area partly used exclusively, which the
+ * Daycare Facility Worksheet does not split; or one of the owner's businesses
+ * uses the simplified method and another Form 8829 (mixedMethods). Undefined
+ * when line 30 can be figured or still waits for an answer.
  */
 export function homeOfficeGap(
   business: BusinessFactValue,
   onReturn: readonly BusinessFactValue[],
-): "partOfIncomeFromHome" | "areaAllocation" | undefined {
+): "partOfIncomeFromHome" | "areaAllocation" | "daycarePartlyExclusive" | "mixedMethods" | undefined {
+  if (mixedMethods(business, onReturn)) return "mixedMethods";
   if (!business.homeOffice) return undefined;
   if (business.homeOffice.allGrossIncomeFromHome === false) return "partOfIncomeFromHome";
+  if (business.homeOffice.daycare?.someAreaUsedExclusively) return "daycarePartlyExclusive";
   const areas = ownerSquareFeet(business, onReturn);
   if (areas.some((area) => area === undefined)) return undefined;
   return sum(...areas) > SIMPLIFIED_METHOD_MAX_SQUARE_FEET ? "areaAllocation" : undefined;
+}
+
+/*
+ * "If you conduct more than one business that qualifies for this deduction in
+ * your home, your election to use the simplified method applies to all your
+ * qualified business uses of your home" (irs-1040sc-inst-2025::sec::line-30::b03);
+ * another home may use Form 8829 (line-30::b01, line-2-3::b10). One owner's
+ * businesses with a simplified office and an office by Form 8829: no fact says
+ * whether they are in one home, as for two offices by Form 8829
+ * (federal/8829/lines.ts SHARED_HOME_GAP).
+ */
+function mixedMethods(business: BusinessFactValue, onReturn: readonly BusinessFactValue[]) {
+  const others = onReturn.filter(
+    (other) => other !== business && ownerOf(other) === ownerOf(business),
+  );
+  if (business.homeOffice) return others.some((other) => other.homeOfficeActual !== undefined);
+  if (business.homeOfficeActual) return others.some((other) => other.homeOffice !== undefined);
+  return false;
 }
 
 /*
@@ -167,7 +192,20 @@ function form8829Line36(
   if (!office || line29 === undefined) return undefined;
   if (homeOfficeActualWaits(office) || office.allGrossIncomeFromHome !== true) return undefined;
   if (homeOfficeActualGap(office) || sharedHomeGap(business, onReturn)) return undefined;
+  if (homeOfficeGap(business, onReturn)) return undefined;
   return form8829Figures(office, line29).line36;
+}
+
+/*
+ * Worksheet line 3c: line 3a ($5) times line 3b, "to two decimal places". Line
+ * 3b is 1.0 for an area used exclusively, and the Daycare Facility Worksheet's
+ * line 3 for a daycare area used regularly but not exclusively: hours used
+ * over hours available (irs-1040sc-inst-2025::sec::line-3b::b01, line-2-3::b01),
+ * a decimal with four places as on Form 8829 line 6 (federal/8829/partI.ts).
+ */
+function simplifiedRate(office: HomeOfficeSimplified): number {
+  if (!office.daycare) return SIMPLIFIED_METHOD_RATE;
+  return roundToPlaces(SIMPLIFIED_METHOD_RATE * daycareDecimal(office.daycare), CENTS_PLACES);
 }
 
 /*
@@ -176,8 +214,8 @@ function form8829Line36(
  * gross income is from the home use (irs-1040sc-inst-2025::sec::line-1-2::b01),
  * and no fact ties a Form 8949 or 4797 gain or loss to the business. Otherwise
  * line 1 needs the part of gross income from the home (line-1-2::b02), which no
- * fact gives, so line 30 is blank (homeOfficeGap says why). Line 3b is 1.0:
- * the fact's area is used regularly and exclusively. onReturn is every business on the return.
+ * fact gives, so line 30 is blank (homeOfficeGap says why). Line 3c is
+ * simplifiedRate. onReturn is every business on the return.
  */
 export function homeOfficeExpenses(
   business: BusinessFactValue,
@@ -187,9 +225,10 @@ export function homeOfficeExpenses(
   const office = business.homeOffice;
   const line29 = tentativeProfit(business);
   if (!office || office.allGrossIncomeFromHome !== true || line29 === undefined) return undefined;
+  if (homeOfficeGap(business, onReturn)) return undefined;
   const line2 = cappedSquareFeet(business, onReturn);
   if (line2 === undefined) return undefined;
-  const line4 = line2 * SIMPLIFIED_METHOD_RATE;
+  const line4 = line2 * simplifiedRate(office);
   return roundDollars(atLeast(0, Math.min(line29, line4)));
 }
 

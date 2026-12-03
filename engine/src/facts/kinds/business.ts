@@ -11,7 +11,12 @@ import {
   type BusinessCostOfGoodsSold,
 } from "./businessCostOfGoodsSold.js";
 import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
-import { isHomeOfficeActual, type HomeOfficeAnswers } from "./homeOffice.js";
+import {
+  isHomeDaycare,
+  isHomeOfficeActual,
+  type HomeDaycare,
+  type HomeOfficeAnswers,
+} from "./homeOffice.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -86,6 +91,13 @@ export interface HomeOfficeSimplified {
   averageMonthlySquareFeet?: number;
   /* True when all of the business's gross income is from this business use of the home (worksheet line 1). */
   allGrossIncomeFromHome?: boolean;
+  /*
+   * A daycare area used regularly, but not exclusively, for the business: the
+   * Daycare Facility Worksheet's hours, whose decimal is worksheet line 3b
+   * (irs-1040sc-inst-2025::sec::line-3b::b01). Absent: the area is used
+   * exclusively (line 3b is 1.0).
+   */
+  daycare?: HomeDaycare;
 }
 
 /* Part V: one other expense, with the taxpayer's description. */
@@ -257,7 +269,8 @@ const isHomeOffice = (value: unknown) =>
     isAmount(value.businessSquareFeet) &&
     isAmount(value.averageMonthlySquareFeet) &&
     isOptionalBoolean(value.sameAreaAllYear) &&
-    isOptionalBoolean(value.allGrossIncomeFromHome));
+    isOptionalBoolean(value.allGrossIncomeFromHome) &&
+    isHomeDaycare(value.daycare));
 
 const isOptionalText = (value: unknown): boolean =>
   value === undefined || typeof value === "string";

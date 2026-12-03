@@ -55,6 +55,10 @@ const HOME_OFFICE_GAP = {
     "Not all of the business's gross income is from the home, and no fact gives the part that is (Simplified Method Worksheet line 1).",
   areaAllocation:
     "The home offices of two or more of the owner's businesses total more than 300 square feet, and no fact gives how the taxpayer allocates the 300 among the businesses.",
+  daycarePartlyExclusive:
+    "Part of the daycare area is used exclusively for the business and part is not, and the Daycare Facility Worksheet (Simplified Method Worksheet line 3b) does not split the area.",
+  mixedMethods:
+    "One of the owner's businesses uses the simplified method for its home office and another uses Form 8829. In one home, the simplified election applies to all of the owner's business uses (irs-1040sc-inst-2025::sec::line-30::b03), and no fact says whether the offices are in one home.",
 } as const;
 
 /* The business this copy is for. */

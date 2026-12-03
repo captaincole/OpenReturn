@@ -96,6 +96,27 @@ const homeOffice: { [K in keyof HomeOfficeSimplified]-?: z.ZodType<HomeOfficeSim
     .describe(
       "True when all of the business's gross income is from its use of this home (no other place of business). When it is false, or two or more businesses of one owner have home offices that total more than 300 square feet, tell the user we do not handle that yet.",
     ),
+  daycare: z
+    .object({
+      hoursUsed: amount.describe(
+        "Hours the area was used for daycare in 2025 (days used × hours a day)",
+      ),
+      daysAvailable: amount
+        .optional()
+        .describe(
+          "Days the home was available for daycare, only when the daycare started or stopped in 2025",
+        ),
+      someAreaUsedExclusively: z
+        .boolean()
+        .optional()
+        .describe(
+          "True when part of the area is used only for the daycare; tell the user we do not handle that yet",
+        ),
+    })
+    .optional()
+    .describe(
+      "Only for a home daycare whose area is also used for other things (not only for the business); leave it out when the area is used only for the business",
+    ),
 };
 
 const homeExpenses: { [K in keyof HomeExpenses]-?: z.ZodType<HomeExpenses[K]> } = {
