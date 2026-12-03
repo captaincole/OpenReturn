@@ -3,10 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { DepreciableAsset } from "../../../../src/facts/index.js";
 import { form4562Figures } from "../../../../src/federal/4562/lines.js";
-import {
-  SECTION_179_SUMMARY_GAP,
-  section179Figures,
-} from "../../../../src/federal/4562/section179.js";
+import { section179Figures } from "../../../../src/federal/4562/section179.js";
 
 const asset = (overrides: Partial<DepreciableAsset>): DepreciableAsset => ({
   description: "Machinery",
@@ -136,13 +133,14 @@ describe("line 5 of zero (irs-4562-inst-2025::sec::line-5::b01)", () => {
 });
 
 describe("Part I across activities", () => {
-  it("is a Summary gap when another activity has a section 179 election or carryover", () => {
+  it("takes line 12 from the return's Part I when the scope gives one (summary.test.ts)", () => {
     const figures = form4562Figures({
       assets: [asset({ section179Elected: 1000 })],
       section179BusinessIncome: 50000,
-      section179InOtherActivities: true,
+      section179Summary: { line12: 600 },
     });
-    expect(figures.gap).toBe(SECTION_179_SUMMARY_GAP);
+    expect(figures.gap).toBeUndefined();
+    expect(figures.line12).toBe(600);
   });
 
   it("does not apply without an election or a carryover", () => {

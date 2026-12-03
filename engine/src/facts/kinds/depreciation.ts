@@ -51,6 +51,9 @@ export type DepreciationConvention = "HY" | "MQ" | "MM";
  */
 export type AdsUse = "required" | "elected";
 
+/* How used property was acquired: whether it meets section 168(k)(2)(E)(ii) (DepreciableAsset.usedAcquisition). */
+export type UsedAcquisition = "qualifying" | "not_qualifying";
+
 /*
  * One asset placed in service during 2025 (Form 4562 Parts I–III, FTB 3885A
  * line 3), or listed property of any year (Part V).
@@ -68,6 +71,25 @@ export interface DepreciableAsset {
   convention: DepreciationConvention;
   /* Form 4562 line 6 column (c): the part of the cost elected as a section 179 expense. */
   section179Elected?: number;
+  /*
+   * Nonresidential real property with a section 179 election: it is qualified
+   * real property, a roof, heating, ventilation or air-conditioning property,
+   * fire protection and alarm systems or security systems added to the building
+   * after the building was first placed in service (section 179(e),
+   * irs-4562-inst-2025::sec::section-179-property::b03). Asked only for such an election.
+   */
+  qualifiedRealProperty?: boolean;
+  /*
+   * Used property, first used by someone else (line 14's original use test,
+   * section 168(k)(2)(A)(ii)): "qualifying" when the taxpayer bought it from an
+   * unrelated seller, with a cost basis, and had not used it before
+   * (section 168(k)(2)(E)(ii)); "not_qualifying" for other used property (from
+   * a related person, by gift or inheritance, with a basis carried over, or used
+   * by the taxpayer before). Absent: the asset's first use began with the
+   * taxpayer, also when it was bought new for personal use
+   * (cfr-26-2025::sec::s1.168(k)-2::b-3-ii-B-1).
+   */
+  usedAcquisition?: UsedAcquisition;
   /* Acquired after January 19, 2025 (the 100% special allowance). Asked only for an asset placed in service after that date. */
   acquiredAfterJanuary19?: boolean;
   /* The taxpayer elected out of the special depreciation allowance for this asset's class. */
@@ -143,6 +165,24 @@ export interface ActivityDepreciation {
   spouseSection179Cost?: number;
   /* Married filing separately: this spouse's elected share of the line 5 limit, in percent; 50 when absent (line-5::b01). */
   section179LimitSharePercent?: number;
+  /*
+   * A rental that elects section 179: the owner, a lessor who is not a
+   * corporation, meets section 179(d)(5): the owner made the property, or each
+   * lease (renewals included) is shorter than half the property's class life
+   * and, in the first 12 months, the business deductions for the property
+   * (rent and reimbursed amounts left out) were more than 15% of its rental
+   * income (irs-4562-inst-2025::sec::specific-instructions::b01). Asked only
+   * for a rental that is a trade or business and elects section 179.
+   */
+  lessorSection179Exception?: boolean;
+  /*
+   * Two or more activities with a section 179 deduction or carryover: this
+   * activity's line 12, the part of the "Summary" Form 4562 line 12 the
+   * taxpayer allocates to it (irs-4562-inst-2025::sec::line-12::b01). Asked
+   * only when the Summary line 12 is less than the activities' elected costs
+   * and carryovers.
+   */
+  section179Allocation?: number;
   /* Form 4562 line 15: depreciation of property under a section 168(f)(1) election (a method not based on years). */
   section168f1Depreciation?: number;
   /* Form 4562 line 16: other depreciation (ACRS, property placed in service before 1981, income forecast, intangibles). */
@@ -174,8 +214,19 @@ export interface ActivityDepreciation {
 export interface ScopedDepreciation extends ActivityDepreciation {
   /* Another activity on the return also places personal property in service in 2025: the mid-quarter test spans them. */
   personalPropertyInOtherActivities?: boolean;
-  /* Another activity on the return also has a section 179 election or carryover: Form 4562 Part I is a "Summary" form. */
-  section179InOtherActivities?: boolean;
+  /*
+   * Another activity on the return also has a section 179 election or
+   * carryover: Part I is a "Summary" Form 4562 (federal/4562/summary.ts), and
+   * this activity's line 12 is its part of the Summary line 12: undefined while
+   * an answer waits, or a gap with its reason.
+   */
+  section179Summary?: { line12: number | undefined; gap?: string };
+  /*
+   * A Schedule E rental: the owner is a lessor, and the rental's section 162
+   * answer (RentalFactValue.tradeOrBusiness); property held for investment is
+   * not section 179 property (irs-4562-inst-2025::sec::section-179-property::b02).
+   */
+  rental?: { tradeOrBusiness: boolean | undefined };
   /* Why the activity's Form 7205 deduction or its basis reduction cannot be placed (federal/7205/figures.ts): its depreciation lines are a gap. */
   section179dGap?: string;
   /* A Form 8594 purchase whose allocation the engine cannot carry to this activity's assets (federal/8594/figures.ts). */
@@ -189,16 +240,6 @@ export function placesPersonalProperty(depreciation: ActivityDepreciation | unde
   // Listed property of an earlier year (Part V) is not placed in service in 2025.
   return (depreciation?.assets ?? []).some(
     (asset) => asset.convention !== "MM" && asset.placedInService.startsWith("2025-"),
-  );
-}
-
-/* A section 179 election on a 2025 asset, or a carryover from 2024: Form 4562 Part I. */
-export function hasSection179(depreciation: ActivityDepreciation | undefined): boolean {
-  return (
-    (depreciation?.section179Carryover ?? 0) > 0 ||
-    (depreciation?.assets ?? []).some(
-      (asset) => (asset.section179Elected ?? 0) > 0 && asset.placedInService.startsWith("2025-"),
-    )
   );
 }
 
@@ -264,10 +305,14 @@ function isAsset(value: unknown): boolean {
     isOptionalBoolean(value.electedOutOfSpecialAllowance) &&
     isOptionalBoolean(value.elected40PercentAllowance) &&
     isOptionalBoolean(value.listedProperty) &&
+    isOptionalBoolean(value.qualifiedRealProperty) &&
+    (value.usedAcquisition === undefined ||
+      USED_ACQUISITIONS.includes(value.usedAcquisition as string)) &&
     isListedAnswers(value)
   );
 }
 
+const USED_ACQUISITIONS: readonly string[] = ["qualifying", "not_qualifying"];
 const ADS_USES: readonly string[] = ["required", "elected"];
 const isPercent = (value: unknown): boolean =>
   isAmount(value) && ((value as number | undefined) ?? 0) <= 100;
@@ -300,6 +345,8 @@ function isActivityAnswers(value: Record<string, unknown>): boolean {
     isSignedAmount(value.section179BusinessIncome) &&
     isAmount(value.spouseSection179Cost) &&
     isPercent(value.section179LimitSharePercent) &&
+    isOptionalBoolean(value.lessorSection179Exception) &&
+    isAmount(value.section179Allocation) &&
     isAmount(value.section168f1Depreciation) &&
     isAmount(value.otherDepreciation) &&
     isOptionalBoolean(value.generalAssetAccountElection) &&

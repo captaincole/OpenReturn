@@ -2,7 +2,7 @@
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
 import type { DepreciableAsset } from "../../facts/index.js";
-import { roundDollars, sum } from "../../money.js";
+import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
@@ -12,11 +12,12 @@ import { form4562Figures, line44 } from "./lines.js";
 import { partVBindings } from "./partVRows.js";
 import { activityOf, line19Bindings, line20Bindings, line42Bindings } from "./rows.js";
 import {
+  section179Applies,
   section179Figures,
-  section179PropertyCost,
   SECTION_179_ROWS,
   type Section179Figures,
 } from "./section179.js";
+import { section179Claimants, section179Shares, type Section179Part } from "./summary.js";
 import type { Form4562 } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof Form4562]: BindingFn<Form4562, Form4562FilingInfo, K> }>;
@@ -24,35 +25,63 @@ type Bindings = Partial<{ [K in keyof Form4562]: BindingFn<Form4562, Form4562Fil
 const MORE_THAN_TWO_ELECTIONS =
   "More than two assets have a section 179 election; line 6 has two rows, and the engine writes no attached statement.";
 
+/* irs-4562-inst-2025::sec::line-12::b01: 'enter "Summary" at the top of Part I'. */
+const SUMMARY = "Summary";
+
 const assetsOf = (info: Form4562FilingInfo) => activityOf(info)?.depreciation.assets ?? [];
 
-/* Line 2 counts the section 179 property of the return's other activities too (irs-4562-inst-2025::sec::line-2::b01). */
-function otherActivitiesCost(info: Form4562FilingInfo): number {
-  const own = activityOf(info);
-  const others = (info.form4562Activities ?? []).filter((activity) => activity !== own);
-  return sum(...others.map((activity) => section179PropertyCost(activity.depreciation)));
-}
+/* Every activity of the return, for Part I. */
+const partsOf = (info: Form4562FilingInfo): Section179Part[] =>
+  (info.form4562Activities ?? []).map((activity) => ({
+    key: activity.factKey,
+    depreciation: activity.depreciation,
+  }));
 
-const section179Of = (info: Form4562FilingInfo) => {
-  const activity = activityOf(info);
-  return activity ? section179Figures(activity.depreciation, otherActivitiesCost(info)) : undefined;
-};
+/* Two or more activities have a section 179 deduction or carryover: a "Summary" Form 4562 files after their forms. */
+export const hasSummaryCopy = (info: Form4562FilingInfo | undefined): boolean =>
+  info !== undefined && section179Claimants(partsOf(info)).length >= 2;
+
+const isSummaryCopy = (info: Form4562FilingInfo) =>
+  hasSummaryCopy(info) && info.form4562CopyIndex === (info.form4562Activities?.length ?? 0);
 
 /*
- * A Part I line: blank when Part I does not apply; unsupported for a "Summary"
- * Part I; blank while married filing separately waits for the spouse's cost
- * (the resolver asks for it).
+ * The Part I this copy prints, over the return's activities: the Summary's on
+ * the Summary copy; the whole Part I on the copy of the one activity with a
+ * deduction; none on another copy (an activity beside a Summary has only line
+ * 12, "No other entry is required in Part I").
  */
+function partIOf(info: Form4562FilingInfo): Section179Figures | undefined {
+  const parts = partsOf(info);
+  const all = () => section179Figures(parts.map((part) => part.depreciation));
+  if (isSummaryCopy(info)) return all();
+  const activity = activityOf(info);
+  if (hasSummaryCopy(info) || !section179Applies(activity?.depreciation)) return undefined;
+  return all();
+}
+
+/* Married filing separately waits for the spouse's section 179 cost (the resolver asks for it). */
+const spouseWaits = (info: Form4562FilingInfo) =>
+  info.filingStatus === "married_filing_separately" &&
+  partsOf(info).every((part) => part.depreciation.spouseSection179Cost === undefined);
+
+/* A Part I line: blank when this copy has no Part I or an answer waits. */
 const partILine =
   (read: (figures: Section179Figures) => unknown) => (_: unknown, info: Form4562FilingInfo) => {
-    const figures = section179Of(info);
+    const figures = partIOf(info);
     if (!figures?.applies) return undefined;
     if (figures.gap) return unsupported(figures.gap);
-    const spouseWaits =
-      info.filingStatus === "married_filing_separately" &&
-      activityOf(info)?.depreciation.spouseSection179Cost === undefined;
-    return (spouseWaits ? undefined : read(figures)) as never;
+    return (figures.eligibilityWaits || spouseWaits(info) ? undefined : read(figures)) as never;
   };
+
+/* Line 12 of an activity beside a Summary: the amount allocated to it (summary.ts). */
+function line12(_: unknown, info: Form4562FilingInfo) {
+  const activity = activityOf(info);
+  if (!hasSummaryCopy(info) || isSummaryCopy(info) || activity === undefined)
+    return partILine((figures) => figures.line12)(_, info);
+  const share = section179Shares(partsOf(info)).get(activity.factKey);
+  if (share?.gap) return unsupported(share.gap);
+  return spouseWaits(info) ? undefined : share?.line12;
+}
 
 /* A line 6 row: the index-th asset with an election. */
 function line6Bindings(): Bindings {
@@ -98,7 +127,7 @@ function partIBindings(): Bindings {
     "0.line.9_tentative_deduction": partILine((figures) => figures.line9),
     "0.line.10_carryover_from_2024": partILine((figures) => figures.line10),
     "0.line.11_business_income_limitation": partILine((figures) => figures.line11),
-    "0.line.12_section_179_expense_deduction": partILine((figures) => figures.line12),
+    "0.line.12_section_179_expense_deduction": line12,
     "0.line.13_carryover_to_2026": partILine((figures) => figures.line13),
   } as Bindings;
 }
@@ -146,7 +175,8 @@ export function register(): void {
   defineForm<Form4562, Form4562FilingInfo>("form-4562", {
     bindings: {
       "0.header.name": (_, info) => namesOnReturn(info),
-      "0.header.business_or_activity": (_, info) => activityOf(info)?.name,
+      "0.header.business_or_activity": (_, info) =>
+        isSummaryCopy(info) ? SUMMARY : activityOf(info)?.name,
       "0.header.identifying_number": (_, info) =>
         info.taxpayerSSN ? SSN.format(info.taxpayerSSN) : undefined,
       ...partIBindings(),
