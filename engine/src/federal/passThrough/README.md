@@ -57,7 +57,7 @@ layers, and each layer reads only the one before it.
 | --- | --- | --- | --- |
 | 1120-S | box 1 ordinary business income or allowed loss, nonpassive | `schedule_e_part_ii` | Schedule E line 28 (i) or (k); a carried loss allowed now on its own "PYA" row (`schedule-e/partII.ts`) |
 | 1120-S | box 4 interest, box 5a ordinary dividends, box 5b qualified dividends | `interest_list`, `dividend_list`, `qualified_dividends` | Schedule B payer rows; Form 1040 lines 2b, 3b, 3a |
-| 1120-S | box 7, box 8a net short-term and long-term gain or allowed loss | `schedule_d_line_5`, `schedule_d_line_12` | Schedule D lines 5 and 12 |
+| 1120-S | box 7, box 8a net short-term and long-term gain or allowed loss; boxes 8b, 8c | `schedule_d_line_5`, `schedule_d_line_12`; `schedule_d_line_18`, `schedule_d_line_19` | Schedule D lines 5 and 12; the 28% Rate Gain Worksheet line 4 and the Unrecaptured Section 1250 Gain Worksheet line 5 (lines 18 and 19) |
 | 1120-S | box 12 charitable contributions, allowed | `schedule_a_line_11` | Schedule A line 11 for code A (cash, 60%); any other code is unsupported there |
 | 1120-S | box 16 code A tax-exempt interest | `form_1040_line_2a` | Form 1040 line 2a |
 | 1120-S | box 16 codes B, C, D, E | `form_7203` | the basis computation only (Form 7203 lines 3k, 8a, 6, and Part II line 19); a gain on the repayment stops the K-1 |
@@ -68,7 +68,7 @@ layers, and each layer reads only the one before it.
 | 1065 | box 1, boxes 2 and 3 | `schedule_e_part_ii` | Schedule E line 28: (h) passive income, (g) the passive loss Form 8582 allows, (k) or (i) for a business the partner materially participated in; an entire disposition with an overall loss in (g), its carried passive loss on a "PYA" row |
 | 1065 | boxes 4a, 4b, 4c guaranteed payments | `schedule_e_part_ii` | column (k); box 4c only for the part above 4a and 4b. Rentals and guaranteed payments next to box 1 go on separate line 28 rows that follow it, described in column (a) (irs-1040se-inst-2025::sec::line-28::b01) |
 | 1065 | box 5, box 6a, box 6b | `interest_list`, `dividend_list`, `qualified_dividends` | Schedule B payer rows; Form 1040 lines 2b, 3b, 3a |
-| 1065 | box 8, box 9a; boxes 9b, 9c | `schedule_d_line_5`, `schedule_d_line_12`; `schedule_d_line_18`, `schedule_d_line_19` | Schedule D lines 5 and 12; lines 18 and 19 are unsupported there |
+| 1065 | box 8, box 9a; boxes 9b, 9c | `schedule_d_line_5`, `schedule_d_line_12`; `schedule_d_line_18`, `schedule_d_line_19` | Schedule D lines 5 and 12; the 28% Rate Gain Worksheet line 4 and the Unrecaptured Section 1250 Gain Worksheet line 5 (lines 18 and 19) |
 | 1065 | box 13 codes A to G | `schedule_a_line_11` | code A on line 11; the others are unsupported there |
 | 1065 | box 18 code A; codes B, C; box 19 | `form_1040_line_2a`; `partner_basis` | Form 1040 line 2a; the Partner's Basis Worksheet only (box 19 code C is line 8c, Form 7217 column (e) of each distribution fact, `federal/7217`; codes other than A and C are unsupported there) |
 | 1065 | box 20 code Z statement | `qbi` | one more business on Form 8995 or 8995-A, its QBI scaled to the allowed loss |
