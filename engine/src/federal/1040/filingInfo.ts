@@ -102,7 +102,10 @@ export interface Form1040FilingInfo
   hasDigitalAssets?: boolean;
   /** Schedule E's resolver fills it (Pub. 596 Worksheet 1). */
   rentalProperties?: RentalProperty[];
+  /** Line 1a: W-2 box 1, a statutory employee's W-2 left out (wageLines.ts). */
   w2WagesTotal?: Money;
+  /** Line 1a waits: a W-2 has box 11 and its nonqualified plan answer is missing (wageLines.ts). */
+  line1aWaits?: boolean;
   w2FederalWithholding?: Money;
   ordinaryDividends?: Money;
   qualifiedDividends?: Money;
@@ -125,9 +128,11 @@ export interface Form1040FilingInfo
   disabilityPensionWages?: number;
   /** Line 1h: corrective distributions (1099-R code 8 from an employer plan). */
   correctiveDistributionWages?: number;
+  /** Line 1h: excess elective deferrals not from Roth contributions (excessDeferrals.ts); undefined when none. */
+  excessDeferralWages?: number;
   /** Line 1h waits: a disability pension's answer, or a taxable amount, is missing. */
   line1hWaits?: boolean;
-  /** Line 1h: why it cannot be figured (a corrective distribution, excess deferrals); undefined when it can. */
+  /** Line 1h: why it cannot be figured (a corrective distribution); undefined when it can. */
   line1hGap?: string;
   /** Lines 5a–5c. */
   pensionDistributions?: RetirementLine;

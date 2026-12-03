@@ -33,6 +33,7 @@ import { disabilityPensions } from "./disabilityPensions.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import { dividendSlots, interestSlots } from "./investmentSlots.js";
 import { resolveRetirementSlots, retirementRows } from "./retirementSlots.js";
+import { line1aQuestions, line1aWaits, w2WagesForLine1a } from "./wageLines.js";
 
 /*
  * Line 2a takes an S corporation's tax-exempt interest
@@ -184,6 +185,8 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
         ...eicQuestions(inputs, earnedIncomeCredit),
         // The head of household child's name: which child, when a released child is one choice.
         ...hohChild.question,
+        // Line 1a: a W-2 with box 11 (wageLines.ts).
+        ...line1aQuestions(inputs),
         // Line 36 and line 1i (answers.ts).
         ...askedAnswers(answers, refundFullOverpaymentFederal),
       }),
@@ -191,9 +194,8 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
     form1040Answers: answers,
     hohChildNotDependentName: hohChild.name,
     hasDigitalAssets,
-    w2WagesTotal: hasW2(inputs)
-      ? (sumW2Box(inputs, "box1") as Form1040FilingInfo["w2WagesTotal"])
-      : undefined,
+    w2WagesTotal: w2WagesForLine1a(inputs),
+    line1aWaits: line1aWaits(inputs),
     w2FederalWithholding: hasW2(inputs)
       ? (sumW2Box(inputs, "box2") as Form1040FilingInfo["w2FederalWithholding"])
       : undefined,
