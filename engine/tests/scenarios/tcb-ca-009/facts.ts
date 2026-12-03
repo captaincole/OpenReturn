@@ -239,6 +239,12 @@ export const tcbCa009Facts: TaxFactRow[] = [
   fact("hsa", HSA_COVERAGE_KEYS.coverageMonths, 6, `${ANSWERS}: hsaMonthsCoverSelfTP 6.`),
   fact(
     "hsa",
+    HSA_COVERAGE_KEYS.medicareMonths,
+    0,
+    "Past the answers: the answers' 6 months are months without Medicare, so none of them is a Medicare month (README).",
+  ),
+  fact(
+    "hsa",
     HSA_COVERAGE_KEYS.eligibleOnDecember1,
     false,
     "Past the answers: 6 months without Medicare at 67 do not show eligibility on December 1 (README).",

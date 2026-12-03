@@ -195,3 +195,34 @@ The lead of the fix work keeps this file by hand. Add to it when a fix reports a
 - Part V depreciates listed property leaving in year 1.
 - Section 179 on same-year exits.
 - Form 8911 line 11 vs section 179.
+
+## Seen by the fixes of 3 and 4 December (Forms 8889, 8960, 8949, 4562, 540NR, Schedules CA and E)
+
+- Form 8853 Part VI has the employer-excess gap and asks no Medicare months (the Form 8889 copies of both are fixed).
+- `sumOverCopies` for Form 8889 adds a waiting line 16 or 20 as 0.
+- California does not tax HSA earnings in the year earned; the Schedule 1 line 8z earnings are not adjusted on Schedule CA.
+- Schedule CA (540NR) reads no HSA amounts.
+- Schedule SE taxes a trader's Schedule C (a trader in financial instruments owes no self-employment tax on trading gains).
+- `8621/QUESTIONS.md` still says a QEF's distribution is not modeled for Form 8960.
+- On the product path, Schedule 2 line 12 shows 0 after Form 8960 leaves the return.
+- A statutory employee's Schedule C counts as a passive filing sign for Form 8960.
+- California's Schedule D (540) `describeSale` ignores `noShareCount`.
+- The 28% and section 1250 parts of a gift annuity's box 3 do not reach Schedule D lines 18 and 19.
+- Form 1040 line 5b must take box 2a less box 3 for a code F Form 1099-R (a charitable gift annuity); until then Schedule D holds a named gap for that case.
+- Form 8990's $31 million test counts only Schedule C receipts, not a rental business's rents; Form 8990 does not take a rental's income (Schedule E's interest lines are a named gap for a rental business with interest).
+- Form 8829 has the same missing link as Schedule E: Schedule A's mortgage interest and taxes are not tied to a property.
+- A Form 6252 installment gain on a rental does not reach Schedule E line 43.
+- Schedule C standard-mileage vehicles are left out of Form 4562 Part V when the form files for another reason.
+- Form 2106 does not see Form 4562's 40% election; its mid-quarter test ignores credit basis reductions.
+- Form 4562 Part V still depreciates listed property that leaves in its first year; section 179 on a same-year exit is unchanged.
+- Form 8911 line 11 is not checked against the asset's section 179 deduction.
+- Form 540 line 13 reads a waiting Form 1040 line 11b as $0.
+- Schedule CA (540NR) line 30 applies the spouse-itemizes rule, but Form 540NR never asks the spouse answer.
+- FTB 5805 is figured for Form 540 only; Form 540NR line 123 stays a named gap.
+- The prorated amount of ten California credits on Form 540NR, and Schedule S for a nonresident, are not written.
+- `activitiesOnReturn.ts` gives back nothing for Form 8881 on Schedule C, and `8881/QUESTIONS.md` item 2 disagrees with the Schedule CA line 6 fix.
+- FTB 3809's `TWO_NOL_FORMS` gap is no longer needed.
+- Community property (Form 8958): Schedules B, C, D, E, SE, 1 and 2, Form 8959 and the earned income credit still use the filer's own documents in full.
+- The earned income credit: `possible.ts` `agiFloor` leaves out a Form 4835 loss; FTB 3514 line 87 waits on a missing SSN with nothing checked to ask for it; Worksheet B Part 3 for a statutory employee is a named gap.
+- A statutory employee's Form W-2 box 1 still counts as wages in three income bounds: `qbi/incomeBound.ts`, Form 172's `wagesRuleOutNol`, and California's Schedule CA (540NR) and FTB 3514.
+- The section 962 election: the engine writes no statement for line 16; Form 2210 line 1 keeps the section 965 liability in; Form 1118 lines 8a and 10 and Form 8993 line 22 are stated, not joined to the computed amounts.

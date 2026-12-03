@@ -3,7 +3,9 @@
  * Schedule E line 2's two counts. Shared by the facts (a home rented fewer than
  * 15 days is not on the return), the passive activity tests and Schedule E.
  * The fact's days are taken as Schedule E line 2 reports them: days rented at a
- * fair rental and days of personal use, each day counted once.
+ * fair rental and days of personal use, each day counted once. Two more counts
+ * move days for the home test only: a rented day the owner also used, and a
+ * day as the main home before or after renting.
  */
 
 import type { RentalFactValue } from "../../facts/index.js";
@@ -26,14 +28,28 @@ const MIN_HOME_RENTAL_DAYS = 15;
  */
 export type DwellingUse = "no_personal_use" | "personal_use" | "home" | "excluded";
 
+/*
+ * The days of personal use for the home test: a rented day the owner also used
+ * counts ("This rule doesn't apply when determining whether you used the unit
+ * as a home", irs-pub-527-2025::sec::dividing-expenses::b02), and a day as the
+ * main home before or after renting does not
+ * (::dwelling-unit-used-as-a-home::b05).
+ */
+function homeTestDays(property: RentalFactValue, personalUseDays: number): number {
+  const counted = personalUseDays + (property.personalUseOnRentalDays ?? 0);
+  return Math.max(0, counted - (property.mainHomeDays ?? 0));
+}
+
 /* The property's use, or undefined while line 2's days are unstated. */
 export function dwellingUseOf(property: RentalFactValue): DwellingUse | undefined {
   if (property.propertyType === "royalties") return "no_personal_use";
   const { personalUseDays, fairRentalDays } = property;
-  if (personalUseDays === 0) return "no_personal_use";
+  const alsoUsed = (property.personalUseOnRentalDays ?? 0) > 0;
+  if (personalUseDays === 0 && !alsoUsed) return "no_personal_use";
   if (personalUseDays === undefined || fairRentalDays === undefined) return undefined;
   const homeLimit = Math.max(HOME_PERSONAL_USE_DAYS, HOME_PERSONAL_USE_SHARE * fairRentalDays);
-  if (personalUseDays <= homeLimit) return "personal_use";
+  if (homeTestDays(property, personalUseDays) <= homeLimit)
+    return personalUseDays > 0 ? "personal_use" : "no_personal_use";
   return fairRentalDays < MIN_HOME_RENTAL_DAYS ? "excluded" : "home";
 }
 
@@ -51,3 +67,46 @@ export function rentalShare(property: RentalFactValue): number {
   const total = rental + personal;
   return personal === 0 || total === 0 ? 1 : rental / total;
 }
+
+const PERCENT = 100;
+
+/*
+ * A unit with personal-use days: its depreciation answers cover the whole unit,
+ * as its expenses do, and only "the part of the property used for rental
+ * purposes" is depreciated (Pub. 527 Worksheet 5-1 line 6b, the rental portion;
+ * irs-pub-527-2025::sec::personal-use-of-dwelling::b01). Form 4562 column (c)
+ * is the "basis for depreciation (business/investment use only)", so each 2025
+ * asset takes the rental share as its business use, and the older MACRS (line
+ * 17) and other depreciation (lines 15 and 16) take the rental share too. Listed
+ * property, or an asset that states its own use, keeps its own percentage:
+ * a vehicle's use is by miles (Part V). Line 18 then holds the rental part,
+ * and Schedule E does not divide it again (schedule-e/personalUse.ts).
+ */
+export function withRentalShareOfDepreciation(property: RentalFactValue): RentalFactValue {
+  const share = rentalShare(property);
+  const depreciation = property.depreciation;
+  if (share === 1 || depreciation === undefined) return property;
+  const part = (amount: number | undefined) => (amount === undefined ? undefined : amount * share);
+  return {
+    ...property,
+    depreciation: {
+      ...depreciation,
+      assets: depreciation.assets?.map((asset) =>
+        asset.listedProperty || asset.businessUsePercent !== undefined
+          ? asset
+          : { ...asset, businessUsePercent: share * PERCENT },
+      ),
+      priorYearMacrs: part(depreciation.priorYearMacrs),
+      otherDepreciation: part(depreciation.otherDepreciation),
+      section168f1Depreciation: part(depreciation.section168f1Depreciation),
+      californiaPriorYearDepreciation: part(depreciation.californiaPriorYearDepreciation),
+    },
+  };
+}
+
+/* Each property with the rental share of its depreciation (withRentalShareOfDepreciation). */
+export const withRentalShares = <T extends { value: RentalFactValue }>(properties: T[]): T[] =>
+  properties.map((property) => ({
+    ...property,
+    value: withRentalShareOfDepreciation(property.value),
+  }));

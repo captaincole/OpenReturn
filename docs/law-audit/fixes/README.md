@@ -17,12 +17,12 @@ Errors that a fix saw in another form, outside its list, are in [seen-elsewhere.
 ## Totals
 
 - class 1 findings: 647
-- fixed: 240
-- already fixed: 29
-- refuted: 0
-- gap reported: 5
+- fixed: 282
+- already fixed: 39
+- refuted: 1
+- gap reported: 7
 - needs a person: 3
-- open: 370
+- open: 315
 
 ## By form
 
@@ -56,7 +56,7 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | 3903 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 1, 2 |
 | 4137 | 4 | 0 | 0 | 0 | 0 | 0 | 4 | 1, 2, 3, 4 |
 | 4547 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 1, 2, 3, 4, 5 |
-| [4562](4562.md) | 18 | 5 | 0 | 0 | 0 | 1 | 12 | 1, 6, 15, 16, 17, 18, 20, 21, 31, 32, 36, 37 |
+| [4562](4562.md) | 18 | 18 | 0 | 0 | 0 | 0 | 0 | none |
 | [461](461.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
 | 4684 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 1, 3, 9 |
 | 4797 | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 1, 2, 3, 6, 7, 16, 17 |
@@ -66,7 +66,7 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | 4972 | 4 | 0 | 0 | 0 | 0 | 0 | 4 | 1, 2, 3, 4 |
 | [5329](5329.md) | 11 | 10 | 1 | 0 | 0 | 0 | 0 | none |
 | [540](540.md) | 17 | 9 | 4 | 0 | 0 | 0 | 4 | 11, 12, 13, 14 |
-| [540nr](540nr.md) | 16 | 5 | 0 | 0 | 0 | 0 | 11 | 4, 9, 12, 18, 23, 25, 26, 34, 35, 36, 41 |
+| [540nr](540nr.md) | 16 | 10 | 5 | 1 | 0 | 0 | 0 | none |
 | [5695](5695.md) | 8 | 8 | 0 | 0 | 0 | 0 | 0 | none |
 | [5805](5805.md) | 9 | 5 | 4 | 0 | 0 | 0 | 0 | none |
 | 6198 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 1, 2, 3 |
@@ -99,7 +99,7 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | 8829 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 4, 6 |
 | 8839 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 1, 2, 4, 8, 10 |
 | 8863 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 2, 3, 4 |
-| [8889](8889.md) | 12 | 3 | 0 | 0 | 0 | 0 | 9 | 3, 4, 5, 7, 8, 9, 10, 11, 12 |
+| [8889](8889.md) | 12 | 9 | 3 | 0 | 0 | 0 | 0 | none |
 | 8938 | 8 | 0 | 0 | 0 | 0 | 0 | 8 | 1, 2, 8, 9, 10, 21, 22, 23 |
 | [8949](8949.md) | 13 | 5 | 1 | 0 | 0 | 0 | 7 | 7, 8, 9, 10, 11, 16, 17 |
 | 8959 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 1, 2 |
@@ -116,13 +116,13 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [schedule-a](schedule-a.md) | 7 | 4 | 0 | 0 | 0 | 0 | 3 | 4, 5, 6 |
 | [schedule-b](schedule-b.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [schedule-c](schedule-c.md) | 14 | 12 | 0 | 0 | 2 | 0 | 0 | none |
-| [schedule-ca](schedule-ca.md) | 28 | 9 | 2 | 0 | 0 | 1 | 16 | 1, 3, 8, 23, 24, 25, 27, 28, 29, 39, 41, 44, 47, 48, 49, 50 |
+| [schedule-ca](schedule-ca.md) | 28 | 22 | 4 | 0 | 1 | 1 | 0 | none |
 | schedule-ca-540nr | 17 | 0 | 0 | 0 | 0 | 0 | 17 | 1, 2, 3, 5, 8, 11, 12, 14, 15, 18, 21, 24, 28, 29, 31, 32, 42 |
 | [schedule-d](schedule-d.md) | 9 | 4 | 4 | 0 | 0 | 1 | 0 | none |
 | schedule-d-1 | 4 | 0 | 0 | 0 | 0 | 0 | 4 | 1, 2, 4, 16 |
 | schedule-d-540nr | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 2, 3, 4 |
 | schedule-d-ca | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 1, 2, 3, 4, 5, 7 |
-| [schedule-e](schedule-e.md) | 11 | 4 | 0 | 0 | 0 | 0 | 7 | 1, 2, 3, 11, 12, 16, 17 |
+| [schedule-e](schedule-e.md) | 11 | 9 | 0 | 0 | 1 | 1 | 0 | none |
 | schedule-h | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 2, 3, 4 |
 | [schedule-p](schedule-p.md) | 8 | 7 | 1 | 0 | 0 | 0 | 0 | none |
 | [schedule-p-540nr](schedule-p-540nr.md) | 7 | 5 | 2 | 0 | 0 | 0 | 0 | none |

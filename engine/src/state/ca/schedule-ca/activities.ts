@@ -28,6 +28,7 @@ import type { Form3885AActivity } from "../3885a/filingInfo.js";
 import { californiaAdjustment, form3885AFigures } from "../3885a/lines.js";
 import { caDepreciationActivities } from "../3885a/resolveInfo.js";
 import { californiaK1Amount } from "../k1California.js";
+import { farmPlanCreditReduction } from "./farmPlanCredit.js";
 import {
   statedDepreciationActivities,
   statedDifference,
@@ -232,6 +233,7 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
   const asked = files540 && hasBusiness;
   const addBack = businessCreditAddBack(inputs.facts, joint);
   const farmCredit = figuredLaborCreditReduction(inputs.facts, joint);
+  const farmPlanCredit = farmPlanCreditReduction(inputs.facts, joint);
   const researchReduction = researchCreditDeductionReduction(inputs.facts, joint);
   const section179d = buildingDeductionKinds(inputs.facts);
   const businesses = businessesOnReturn(inputs.facts, joint).businesses;
@@ -257,6 +259,7 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
     ),
     caDisabledAccessCredit: californiaDisabledAccessCredit(inputs),
     caFarmLaborCredits: farmCredit.credit > 0 ? farmCredit : undefined,
+    caFarmPlanCredit: farmPlanCredit > 0 ? farmPlanCredit : undefined,
     businessDepreciationAdjustment: employeeDepreciation(
       employeeBusiness,
       adjustmentFor(inputs, "business", stated),

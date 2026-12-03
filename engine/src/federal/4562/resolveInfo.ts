@@ -2,7 +2,9 @@ import {
   businessesOnReturn,
   rentalsOnReturn,
   statedFarmsOnReturn,
+  vehicleOnOtherForm,
   type FarmFactValue,
+  type RentalFactValue,
 } from "../../facts/index.js";
 import type { ScopedDepreciation } from "../../facts/kinds/depreciation.js";
 import {
@@ -13,6 +15,7 @@ import {
 } from "../../resolverInputs.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
+import { withRentalVehicles } from "../rentals/vehicles.js";
 import type { Form4562Activity, Form4562FarmActivity, Form4562FilingInfo } from "./filingInfo.js";
 import { awaitsAnswers, mustFile4562 } from "./lines.js";
 
@@ -45,19 +48,46 @@ export function depreciationActivities(inputs: ResolverInputs): Form4562Activity
   );
   const rentals = declined(rentalsOnReturn(inputs.facts, joint).properties).flatMap(
     ({ key, value }): Form4562Activity[] =>
-      value.depreciation
-        ? [
-            {
-              factKey: key,
-              kind: "rental",
-              rental: value,
-              name: value.address?.street ?? "Rental property",
-              depreciation: value.depreciation,
-            },
-          ]
-        : [],
+      value.depreciation ? [rentalActivity(key, value, value.depreciation)] : [],
   );
   return [...businesses, ...rentals];
+}
+
+const rentalActivity = (
+  factKey: string,
+  rental: RentalFactValue,
+  depreciation: ScopedDepreciation,
+): Form4562Activity => ({
+  factKey,
+  kind: "rental",
+  rental,
+  name: rental.address?.street ?? "Rental property",
+  depreciation,
+});
+
+/*
+ * The activities, each rental that claims an auto expense with its vehicles
+ * for Part V (rentals/vehicles.ts): "A deduction for any vehicle reported on a
+ * form other than Schedule C" files the form (irs-4562-inst-2025::sec::who-must-file::b01).
+ * A rental with no depreciation answers gets a copy of its own.
+ */
+function withRentalVehicleCopies(
+  activities: Form4562Activity[],
+  inputs: ResolverInputs,
+): Form4562Activity[] {
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  const rentals = rentalsOnReturn(inputs.facts, joint).properties;
+  const withVehicles = activities.map((activity) => {
+    if (activity.kind !== "rental") return activity;
+    const depreciation = withRentalVehicles(activity.rental);
+    return depreciation ? { ...activity, depreciation } : activity;
+  });
+  const listed = new Set(activities.map((activity) => activity.factKey));
+  const added = rentals.flatMap(({ key, value }) => {
+    const depreciation = listed.has(key) ? undefined : withRentalVehicles(value);
+    return depreciation ? [rentalActivity(key, value, depreciation)] : [];
+  });
+  return [...withVehicles, ...added];
 }
 
 export const FARM_DEPRECIATION_GAP =
@@ -78,11 +108,7 @@ function farmDepreciation(farm: FarmFactValue): Form4562FarmActivity["depreciati
   const stated = farm.expenses?.depreciation;
   const newProperty = farm.newDepreciableProperty === true && (stated ?? 0) > 0;
   return {
-    vehiclesOnOtherForm: (farm.vehicles ?? []).map((vehicle) => ({
-      description: vehicle.description,
-      placedInService: vehicle.placedInService,
-      use: vehicle.use && { ...vehicle.use, businessMiles: vehicle.businessMiles },
-    })),
+    vehiclesOnOtherForm: (farm.vehicles ?? []).map(vehicleOnOtherForm),
     listedPropertyEvidence: farm.vehicleEvidence,
     listedPropertyEvidenceWritten: farm.vehicleEvidenceWritten,
     ...(newProperty
@@ -117,14 +143,16 @@ export function farmCopies(inputs: ResolverInputs): Form4562FarmActivity[] {
  */
 export function resolve4562Info(inputs: ResolverInputs): Form4562FilingInfo {
   const activities = [
-    ...depreciationActivities(inputs).filter((activity) => mustFile4562(activity.depreciation)),
+    ...withRentalVehicleCopies(depreciationActivities(inputs), inputs).filter((activity) =>
+      mustFile4562(activity.depreciation),
+    ),
     ...farmCopies(inputs),
   ];
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: `fallback: ${activities.length} business, rental or farm with 2025 assets, a section 179 carryover, amortization that begins in 2025 or a farm vehicle deduction`,
+        rule: `fallback: ${activities.length} business, rental or farm with 2025 assets, a section 179 carryover, amortization that begins in 2025, or a farm or rental vehicle deduction`,
         value: activities.length > 0,
         triggeredByFactKeys: activities.map((activity) => activity.factKey),
       },

@@ -15,7 +15,7 @@ export const OTHER_INCOME_KEYS = {
   prizesAndAwards: "other_income.prizes_and_awards",
   /* Line 8k: income from exercising stock options not on a W-2 (a number). */
   stockOptions: "other_income.stock_options",
-  /* Line 8z: other taxable income, a list of { description, amount, treatyExempt? }. */
+  /* Line 8z: other taxable income, a list of { description, amount, treatyExempt?, californiaExempt? }. */
   otherItems: "other_income.other_items",
   /*
    * The entry space at the top of Schedule 1: the Form 1099-K box 1a amounts
@@ -66,6 +66,13 @@ export interface OtherIncomeItem {
    * every other item: the sign of an amount does not say what the item is.
    */
   treatyExempt?: true;
+  /*
+   * A treaty exemption only: true when the income is "specifically exempted
+   * for state purposes", so California does not add it back; false when
+   * California taxes it (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b15).
+   * Asked on a California return (schedule-ca/treatyAnswers.ts).
+   */
+  californiaExempt?: boolean;
 }
 
 /* An entry with a description, a finite amount, and no mark or a true or false mark. */
@@ -73,11 +80,13 @@ function isOtherIncomeEntry(entry: unknown): entry is Record<string, unknown> {
   if (typeof entry !== "object" || entry === null) return false;
   const record = entry as Record<string, unknown>;
   const mark = record.treatyExempt;
+  const california = record.californiaExempt;
   return (
     typeof record.description === "string" &&
     typeof record.amount === "number" &&
     Number.isFinite(record.amount) &&
-    (mark === undefined || typeof mark === "boolean")
+    (mark === undefined || typeof mark === "boolean") &&
+    (california === undefined || typeof california === "boolean")
   );
 }
 
@@ -91,5 +100,8 @@ export function readOtherIncomeItems(value: unknown): OtherIncomeItem[] | undefi
     description: entry.description as string,
     amount: entry.amount as number,
     ...(entry.treatyExempt === true ? { treatyExempt: true as const } : {}),
+    ...(entry.treatyExempt === true && typeof entry.californiaExempt === "boolean"
+      ? { californiaExempt: entry.californiaExempt }
+      : {}),
   }));
 }
