@@ -172,15 +172,17 @@ export interface ReservistLimitInputs {
  * A reservist's Schedule 1 line 12 amount "is limited to the regular federal per
  * diem rate (for lodging, meals, and incidental expenses) and the standard mileage
  * rate (for car expenses), plus any parking fees, ferry fees, and tolls"
- * (irs-2106-inst-2025::sec::line-10::b01, b02). The limit: lodging up to the
- * lodging per diem, meals up to the M&IE per diem at line 9B's rate, the rest of
- * line 3 (fares), line 2, and each vehicle up to its business miles × $0.70.
+ * (irs-2106-inst-2025::sec::line-10::b01, b02): the expenses "determined at a
+ * rate not in excess of" the federal rates (usc-26-2025::sec::s62::a-2-E), less
+ * what the employer paid for them. Column A's limit: lodging up to the lodging
+ * per diem, the rest of line 3 (fares), line 2, and each vehicle up to its
+ * business miles × $0.70; column B's: meals up to the M&IE per diem. Each column
+ * then takes off its line 7, as line 8 does, and column B takes line 9B's rate.
  * Line 4 is not travel and has no room in it (QUESTIONS.md).
  */
 export function reservistLimit(inputs: ReservistLimitInputs): number {
   const { lines } = inputs;
   const lodging = Math.min(inputs.lodging, inputs.perDiemLodging);
-  const meals = roundDollars(Math.min(inputs.meals, inputs.perDiemMeals) * inputs.mealsRate);
   const fares = atLeast(0, (lines.line3 ?? 0) - roundDollars(inputs.lodging));
   const actualVehicles = inputs.vehicles
     .filter((vehicle) => vehicle.sectionC !== undefined)
@@ -190,5 +192,8 @@ export function reservistLimit(inputs: ReservistLimitInputs): number {
         roundDollars(vehicle.line13 * STANDARD_MILEAGE_RATE_2025),
       ),
     );
-  return sum(roundDollars(lodging), meals, fares, lines.line2, inputs.line22, ...actualVehicles);
+  const columnA = sum(roundDollars(lodging), fares, lines.line2, inputs.line22, ...actualVehicles);
+  const meals = roundDollars(Math.min(inputs.meals, inputs.perDiemMeals));
+  const columnB = atLeast(0, meals - (lines.line7b ?? 0));
+  return atLeast(0, columnA - (lines.line7a ?? 0)) + roundDollars(columnB * inputs.mealsRate);
 }
