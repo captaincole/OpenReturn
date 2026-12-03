@@ -33,6 +33,31 @@ The text printed on the form itself is in the corpus too, so a rule that only th
 - The instruction blocks of a combined PDF keep their ids and text: the prose parser still reads every page, and only its blocks on the face are replaced. After a change to the face parser, re-ingest the documents that have a face (`corpus sync --force --doc …`) and re-point citations to the face blocks that moved.
 - Column tables (Form 8949 rows, Form 8283, Form 3800) and the left-margin labels of Forms 1040 and 540 come out readable but not exact.
 
+## A chart on the form face
+
+A chart of boxes and arrows (Form 8915-F, "Which lines on this form should I use?") is transcribed by hand into a figures file next to the form: `blank.figures.json`.
+
+```json
+{
+  "figures": [
+    {
+      "id": "chart-1",
+      "page": 1,
+      "title": "<the printed title, word for word>",
+      "start": "claimed",
+      "boxes": { "claimed": "<the box, word for word>", "stop": "STOP! You can’t use Form 8915-F." },
+      "arrows": [{ "from": "claimed", "answer": "No", "to": "stop" }]
+    }
+  ]
+}
+```
+
+- Write the boxes in reading order: the block numbers them in the order of the file. Leave `answer` out for an arrow with no word.
+- Ingest checks the words: a box with a word the page does not print fails, and a box the file leaves out fails. It cannot check an arrow. Read each arrow against the form again before you commit.
+- The chart is one block of type `figure` in the section `figure-<id>`, after the form's own sections. Its words leave the face text.
+- `corpus status` lists a document whose figures file changed under `figures`; `corpus sync` re-ingests it.
+- A chart in instructions or a publication is not supported yet: ingest stops with a message.
+
 Each document has a publication date (`ref_documents.published`, `refdocs/published.ts`). The Ask answerer sees it in each passage header and prefers the newer document when two passages disagree; the library shows it. A PDF's date is its creation date, read at ingest; a sidecar's optional `"published": "YYYY-MM[-DD]"` overrides it (set it when the PDF's metadata is older than its revision, e.g. 3921 "Rev. April 2025"). `add-html` records an FTB page's "Revised" date; FTB's tax-year pages show none, so they have no date.
 
 ## Operator flow
@@ -46,7 +71,7 @@ The `corpus` CLI: `npm run corpus` with no args lists all subcommands, `-- <cmd>
 #    Leave the PDF beside it; it is gitignored. For an FTB web page instead:
 npm run corpus -- add-html <url> --dir 2025/forms/state/ca/540 --doc-id ca-540-inst-2025
 # 2. See what's drifted vs the corpus DB:
-npm run corpus -- status            # diff: present / missing / sha-drift / extra / unconfigured / no source
+npm run corpus -- status            # diff: present / sha-drift / figures / missing / extra / unconfigured / no source
 npm run corpus -- status --strict   # exit non-zero on any drift (for CI/pre-push later)
 
 # 3. Sync changes into corpus.db (idempotent, sha-skips already-ingested docs):
