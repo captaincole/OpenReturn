@@ -141,6 +141,24 @@ describe("Form 8960 line 4b and a partnership K-1", () => {
     const trading = { materiallyParticipated: true, tradesFinancialInstruments: true };
     expect(nonpassiveK1Adjustments(receipt(trading, business))).toEqual([]);
   });
+
+  it("takes out a rental's net income recharacterized as rented to a nonpassive activity", () => {
+    const holding: K1HoldingFactValue = {
+      materiallyParticipated: false,
+      netIncomeSource: "rental_to_nonpassive_activity",
+    };
+    const rental = [{ type: "net_rental_real_estate_income" as const, amount: 20000 }];
+    expect(nonpassiveK1Adjustments(receipt(holding, rental))).toEqual([-20000]);
+  });
+
+  it("leaves a nondepreciable rental's recharacterized income in NII", () => {
+    const holding: K1HoldingFactValue = {
+      materiallyParticipated: false,
+      netIncomeSource: "nondepreciable_rental",
+    };
+    const rental = [{ type: "net_rental_real_estate_income" as const, amount: 20000 }];
+    expect(nonpassiveK1Adjustments(receipt(holding, rental))).toEqual([]);
+  });
 });
 
 describe("Form 8960 line 4b and a self-rental to a trading business (8960-F9)", () => {

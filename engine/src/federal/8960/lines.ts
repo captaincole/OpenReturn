@@ -1,8 +1,10 @@
 import type { FormAccessor } from "../../defineForm.js";
+import type { K1NetIncomeSource } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { PassThroughEntity, PassThroughItem } from "../passThrough/items.js";
-import type { ItemType } from "../passThrough/itemTypes.js";
+import { RENTAL_TYPES, type ItemType } from "../passThrough/itemTypes.js";
+import { isPassiveItem } from "../passThrough/passiveActivity.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import { selfRentalState } from "../rentals/passive.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
@@ -66,8 +68,9 @@ export function section162Nonpassive(property: RentalProperty): boolean | undefi
  * while a K-1 waits; the gap when one is unsupported. An entity whose business
  * is trading financial instruments or commodities stays in NII (the holding's
  * tradesFinancialInstruments; usc-26-2025::sec::s1411::c-2). Only the box 1
- * business counts: a partnership's rentals are passive (column (h) or (g))
- * and stay in NII. A partner's
+ * business counts, and the net income a partnership's passive activity has
+ * recharacterized as nonpassive (recharacterizedOutOfNii): a partnership's
+ * other rentals are passive (column (h) or (g)) and stay in NII. A partner's
  * guaranteed payments are a gap: the corpus has no rule on them for line 4b
  * (QUESTIONS.md item 31).
  */
@@ -96,14 +99,40 @@ export function nonpassiveK1Adjustments(
     .map((amount) => 0 - amount);
 }
 
+/*
+ * The recharacterized sources whose net income line 4b takes out: "Net income
+ * that's been recharacterized as not from a passive activity under the
+ * section 469 passive loss rules and is derived in the ordinary course of a
+ * section 162 trade or business, for example: ... 2. Net income from
+ * property rented to a nonpassive activity"
+ * (irs-8960-inst-2025::sec::line-4b-adjustment-for-net-income-or-loss::b02;
+ * cfr-26-2025::sec::s1.1411-4::g-6-i), and a significant participation
+ * activity, which "does not constitute a passive activity ... solely with
+ * respect to such recharacterized income" (cfr-26-2025::sec::s1.1411-5::b-2-i).
+ * A nondepreciable or development rental stays: nothing makes it a trade or
+ * business.
+ */
+const OUT_OF_NII_SOURCES: ReadonlyArray<K1NetIncomeSource> = [
+  "rental_to_nonpassive_activity",
+  "significant_participation",
+];
+
+/* A partnership item that Schedule E reports as nonpassive because its activity's net income is recharacterized. */
+function recharacterizedOutOfNii(entity: PassThroughEntity, item: PassThroughItem): boolean {
+  const source = entity.holding?.netIncomeSource;
+  if (source === undefined || !OUT_OF_NII_SOURCES.includes(source)) return false;
+  const activityItem = item.type === "ordinary_business_income" || RENTAL_TYPES.includes(item.type);
+  return activityItem && !isPassiveItem(entity, item);
+}
+
 /* A K-1 item that line 4b takes out of NII. */
 function outOfNii(entity: PassThroughEntity, item: PassThroughItem): boolean {
   if (entity.holding?.tradesFinancialInstruments === true || item.passiveCarryover === true) {
     return false;
   }
-  return (
-    entity.holding?.materiallyParticipated === true && item.type === "ordinary_business_income"
-  );
+  const business =
+    entity.holding?.materiallyParticipated === true && item.type === "ordinary_business_income";
+  return business || recharacterizedOutOfNii(entity, item);
 }
 
 /* Nonpassive properties whose section 162 answer is missing: Cade asks for the property again. */
