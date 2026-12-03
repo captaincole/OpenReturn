@@ -43,6 +43,24 @@ export interface Line15 {
   dividendForeignTaxUsd: number;
   dividendForeignTax: number;
   events: ExcessEvent[];
+  /* The gains of line 15f, each an excess distribution (Part I line 5a, Form 8960 line 6). */
+  gainsUsd?: number;
+  /* An actual sale's loss (below 0): "the loss may be recognized under another provision" (::line-15f::b01). */
+  generalRulesLoss?: number;
+}
+
+/*
+ * One amount line 15f takes. A deemed sale (Elections C, D and F) recognizes
+ * no loss: "Any loss realized on the deemed sale is not recognized"
+ * (cfr-26-2025::sec::s1.1291-10::a; cfr-26-2025::sec::s1.1297-3::b-2;
+ * cfr-26-2025::sec::s1.1298-3::b-2), and Election C's first year takes only
+ * "the excess, if any" of the value over the basis (cfr-26-2025::sec::s1.1296-1::i-2).
+ */
+export interface Line15Sale {
+  sale: PficDisposition;
+  deemed: boolean;
+  /* Election C's year-end deemed sale: only a gain goes on line 15f. */
+  gainOnly?: boolean;
 }
 
 export interface Line15Input {
@@ -50,7 +68,7 @@ export interface Line15Input {
   currencyCode: string;
   distributions: PficDistribution[];
   precedingDistributions?: number;
-  disposition?: PficDisposition;
+  sales: Line15Sale[];
 }
 
 interface Dated {
@@ -140,15 +158,49 @@ function laterYearDistributions(dated: Dated[], precedingYears: number, precedin
   };
 }
 
-/* Line 15f (::line-15f::b01): the gain or loss; a gain is an excess distribution, a loss is not. */
-function dispositionLine(sale: PficDisposition): { line15f: number; event?: ExcessEvent } | string {
+interface SaleLine {
+  line15f?: number;
+  event?: ExcessEvent;
+  generalRulesLoss: number;
+}
+
+/* One sale's part of line 15f (::line-15f::b01): a gain is an excess distribution, a loss is not. */
+function saleLine({ sale, deemed, gainOnly }: Line15Sale): SaleLine | string {
   const date = utcDate(sale.date);
   if (date === undefined) return `The disposition date (${sale.date}) is not a date.`;
-  const line15f = roundDollars(sale.amountRealized) - roundDollars(sale.adjustedBasis);
-  if (line15f <= 0) return { line15f };
+  const result = roundDollars(sale.amountRealized) - roundDollars(sale.adjustedBasis);
+  if (result <= 0)
+    return {
+      line15f: gainOnly ? undefined : result,
+      generalRulesLoss: deemed ? 0 : result,
+    };
+  const event = {
+    amountUsd: result,
+    date,
+    foreignTaxUsd: 0,
+    foreignTax: 0,
+    fromDistribution: false,
+  };
+  return { line15f: result, event, generalRulesLoss: 0 };
+}
+
+/* Line 15f for every sale of the block: the sum of each sale's gain or loss. */
+function salesLines(
+  sales: Line15Sale[],
+): Pick<Line15, "line15f" | "gainsUsd" | "generalRulesLoss" | "events"> | string {
+  const lines: SaleLine[] = [];
+  for (const each of sales) {
+    const line = saleLine(each);
+    if (typeof line === "string") return line;
+    lines.push(line);
+  }
+  const printed = lines.filter((line) => line.line15f !== undefined);
+  const events = lines.flatMap((line) => (line.event ? [line.event] : []));
   return {
-    line15f,
-    event: { amountUsd: line15f, date, foreignTaxUsd: 0, foreignTax: 0, fromDistribution: false },
+    line15f: printed.length > 0 ? sum(...printed.map((line) => line.line15f)) : undefined,
+    gainsUsd: sum(...events.map((event) => event.amountUsd)),
+    generalRulesLoss: sum(...lines.map((line) => line.generalRulesLoss)),
+    events,
   };
 }
 
@@ -160,26 +212,26 @@ export function precedingYearsOf(holdingStart: Date): number {
 const NO_LINE_15B =
   "The fund fact does not state the distributions of the preceding years (line 15b).";
 
+const NO_DISTRIBUTIONS = {
+  dividendsUsd: 0,
+  dividendForeignTaxUsd: 0,
+  dividendForeignTax: 0,
+};
+
 /* Lines 15a–15f, or why they cannot be figured. */
 export function line15Of(input: Line15Input): Line15 | string {
   const dated = datedDistributions(input);
   if (typeof dated === "string") return dated;
   const years = precedingYearsOf(input.holdingStart);
-  let lines: Line15 = {
-    dividendsUsd: 0,
-    dividendForeignTaxUsd: 0,
-    dividendForeignTax: 0,
-    events: [],
-  };
+  let lines: Line15 = { ...NO_DISTRIBUTIONS, events: [] };
   if (dated.length > 0 && years === 0) lines = firstYearDistributions(dated);
   if (dated.length > 0 && years > 0) {
     if (input.precedingDistributions === undefined) return NO_LINE_15B;
     lines = laterYearDistributions(dated, years, input.precedingDistributions);
   }
   if (dated.length > 0) lines = { ...lines, currencyCode: input.currencyCode };
-  if (input.disposition === undefined) return lines;
-  const sale = dispositionLine(input.disposition);
-  if (typeof sale === "string") return sale;
-  const events = sale.event ? [...lines.events, sale.event] : lines.events;
-  return { ...lines, line15f: sale.line15f, events };
+  if (input.sales.length === 0) return lines;
+  const sales = salesLines(input.sales);
+  if (typeof sales === "string") return sales;
+  return { ...lines, ...sales, events: [...lines.events, ...sales.events] };
 }

@@ -6,7 +6,7 @@
  */
 
 import type { PficFundFact, PficFundFactValue, PficPrior1294Election } from "../../facts/index.js";
-import { atLeast, sum } from "../../money.js";
+import { sum } from "../../money.js";
 import { currencyGap, saleInDollars, yearEndValueUsd } from "./currency.js";
 import { holdingStartOf } from "./line15.js";
 import {
@@ -152,7 +152,7 @@ export function form8621Fund(fact: PficFundFact): Form8621Fund {
  */
 export function section1291Amount(partV: PartV | undefined): number | undefined {
   if (partV === undefined) return undefined;
-  return sum(partV.line15.line15e2, partV.deemedDividend, atLeast(0, partV.line15.line15f));
+  return sum(partV.line15.line15e2, partV.deemedDividend, partV.line15.gainsUsd);
 }
 
 export function section1293Amount(partIII: PartIIILines | undefined): number | undefined {

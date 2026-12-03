@@ -71,3 +71,95 @@ describe("8621-F1: an unpedigreed QEF is a section 1291 fund for its sale", () =
     expect(fund.partV).toBeUndefined();
   });
 });
+
+describe("8621-F2: the first year of a mark-to-market election", () => {
+  const marked: PficFundFactValue = {
+    ...base,
+    regime: "mark_to_market",
+    elections: { markToMarket: true },
+  };
+  const septemberSale = { date: "2025-09-01", amountRealized: 30000, adjustedBasis: 20000 };
+
+  it("an actual sale in the first year is a section 1291 disposition, not dropped", () => {
+    const fund = figure({ ...marked, disposition: septemberSale });
+    expect(fund.gap).toBeUndefined();
+    expect(fund.partV?.line15.line15f).toBe(10000);
+    expect(fund.partV?.line16?.line16e).toBeGreaterThan(0);
+    expect(fund.partIV).toBeUndefined();
+  });
+
+  it("a sale of part of the block and the rest held: the sale and the year-end gain both", () => {
+    const fund = figure({
+      ...marked,
+      sharesAtYearEnd: 100,
+      valueAtYearEnd: 15000,
+      markToMarket: { adjustedBasisAtYearEnd: 12000 },
+      disposition: septemberSale,
+    });
+    expect(fund.partV?.line15.line15f).toBe(13000);
+    expect(fund.partV?.line15.events.map((event) => event.amountUsd)).toEqual([10000, 3000]);
+  });
+
+  it("a fund that became a PFIC only in 2025: no earlier PFIC year, so Part IV", () => {
+    const fund = figure({
+      ...marked,
+      sharesAtYearEnd: 100,
+      valueAtYearEnd: 15000,
+      markToMarket: { adjustedBasisAtYearEnd: 12000 },
+      section1291: { firstPficYear: 2025 },
+    });
+    expect(fund.partV).toBeUndefined();
+    expect(fund.partIV?.yearEnd?.line10c).toBe(3000);
+  });
+
+  it("a fund that was a QEF for every earlier PFIC year: Part IV", () => {
+    const fund = figure({
+      ...marked,
+      sharesAtYearEnd: 100,
+      valueAtYearEnd: 15000,
+      markToMarket: { adjustedBasisAtYearEnd: 12000 },
+      qefFirstYear: 2022,
+    });
+    expect(fund.partV).toBeUndefined();
+  });
+});
+
+describe("8621-F11: a deemed sale at a loss recognizes no loss", () => {
+  const loss = { date: "2025-01-01", amountRealized: 8000, adjustedBasis: 10000 };
+
+  it("Election C, first year, at a loss: no gain on line 15f and no general-rules loss", () => {
+    const fund = figure({
+      ...base,
+      regime: "mark_to_market",
+      elections: { markToMarket: true },
+      sharesAtYearEnd: 100,
+      valueAtYearEnd: 8000,
+      markToMarket: { adjustedBasisAtYearEnd: 10000 },
+    });
+    expect(fund.gap).toBeUndefined();
+    expect(fund.results.generalRulesLoss).toBe(0);
+    expect(fund.partV?.line15.events).toEqual([]);
+  });
+
+  it("Election D at a loss: line 15f shows it, and it is not a general-rules loss", () => {
+    const fund = figure({
+      ...base,
+      regime: "qef",
+      elections: { qef: true, deemedSale: true },
+      qef: { ordinaryEarnings: 0, netCapitalGain: 0 },
+      disposition: loss,
+    });
+    expect(fund.partV?.line15.line15f).toBe(-2000);
+    expect(fund.results.generalRulesLoss).toBe(0);
+  });
+
+  it("Election F at a loss: not a general-rules loss", () => {
+    const fund = figure({ ...base, elections: { formerPficDeemedSale: true }, disposition: loss });
+    expect(fund.results.generalRulesLoss).toBe(0);
+  });
+
+  it("an actual sale of a section 1291 fund at a loss stays a general-rules loss", () => {
+    const fund = figure({ ...base, disposition: { ...loss, date: "2025-06-30" } });
+    expect(fund.results.generalRulesLoss).toBe(-2000);
+  });
+});

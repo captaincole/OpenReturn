@@ -3,7 +3,7 @@
  * amount names the instruction that places it.
  */
 
-import { atLeast, sum } from "../../money.js";
+import { sum } from "../../money.js";
 import type { PartIIILines, PartIVDisposition, PartIVYearEnd } from "./lines.js";
 import { markToMarketOrdinary } from "./lines.js";
 import type { PartV } from "./partV.js";
@@ -40,8 +40,9 @@ export interface FundResults {
   /* Why lines that take this fund's amounts cannot be figured. */
   gap?: string;
   /*
-   * A loss under the general rules: line 14c (::line-14c::b01), or a section
-   * 1291 fund's loss on line 15f (::line-15f::b01). It belongs on Form 8949,
+   * A loss under the general rules: line 14c (::line-14c::b01), or the loss of
+   * an actual sale on line 15f (::line-15f::b01); a deemed sale's loss is not
+   * recognized (line15.ts). It belongs on Form 8949,
    * which the engine does not fill from this form. 0 with no loss.
    */
   generalRulesLoss: number;
@@ -57,7 +58,7 @@ interface Parts {
 /* Form 8960 line 6 for a section 1291 fund: every excess distribution and gain (::b03; QUESTIONS.md, question 11). */
 function section1291Nii(partV: PartV | undefined): number {
   if (partV === undefined) return 0;
-  return sum(partV.line15.line15e2, partV.deemedDividend, atLeast(0, partV.line15.line15f));
+  return sum(partV.line15.line15e2, partV.deemedDividend, partV.line15.gainsUsd);
 }
 
 /* The amount when it is a loss (below 0); 0 otherwise. */
@@ -88,6 +89,6 @@ export function fundResults(parts: Parts, section1411gElection: boolean): FundRe
     foreignTax: sum(partV?.line15.dividendForeignTax, line16?.generalRulesForeignTax),
     foreignIncomeUsd: sum(partV?.line15.dividendsUsd, line16?.currentYearDistributionsUsd),
     gap: partV?.line16Gap,
-    generalRulesLoss: sum(lossOnly(partIV?.sale?.line14c), lossOnly(partV?.line15.line15f)),
+    generalRulesLoss: sum(lossOnly(partIV?.sale?.line14c), partV?.line15.generalRulesLoss),
   };
 }
