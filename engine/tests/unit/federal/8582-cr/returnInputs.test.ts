@@ -20,7 +20,9 @@ import { baseYears } from "../../../../src/federal/schedule-j/baseYears.js";
 import type { ResolverInputs } from "../../../../src/resolverInputs.js";
 
 const files = (...ids: string[]) =>
-  Object.fromEntries(ids.map((id) => [id, { decisionKey: "test", value: true, derivation: undefined }]));
+  Object.fromEntries(
+    ids.map((id) => [id, { decisionKey: "test", value: true, derivation: undefined }]),
+  );
 
 const isGap = (value: unknown) => (value as { unsupported?: boolean }).unsupported === true;
 

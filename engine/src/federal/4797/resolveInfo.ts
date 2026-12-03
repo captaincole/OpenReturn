@@ -14,6 +14,7 @@ import {
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { sendsToForm4797, type Destination } from "../6252/totals.js";
+import { basisIncreasesBySale } from "../8582-cr/basisIncrease.js";
 import { resolve8582Info } from "../8582/resolveInfo.js";
 import { sellerSaleGap } from "../8594/figures.js";
 import { form4797Receipt, type Form4797Receipt } from "../8824/receivers.js";
@@ -242,10 +243,32 @@ function partIVGaps(recaptures: Section179RecaptureFact[], businessIds: Set<stri
  * (8824/receivers.ts), or the seller's Form 8594 of a business's assets
  * (8594/figures.ts). The explicit decision still wins.
  */
+/*
+ * The sales with the basis increase of a Form 8582-CR Part VI election: "increase
+ * the basis of the credit property immediately before the disposition"
+ * (irs-8582cr-inst-2025::sec::line-38::b01), so line 21 and column (f) take it.
+ */
+function withBasisIncreases(
+  read: ReturnType<typeof readBusinessPropertySaleFacts>,
+  facts: ResolverInputs["facts"],
+): ReturnType<typeof readBusinessPropertySaleFacts> {
+  const increases = basisIncreasesBySale(facts);
+  if (increases.size === 0) return read;
+  const sales = read.sales.map((sale) => {
+    const increase = increases.get(sale.key);
+    if (increase === undefined) return sale;
+    return {
+      ...sale,
+      value: { ...sale.value, costOrOtherBasis: sale.value.costOrOtherBasis + increase },
+    };
+  });
+  return { ...read, sales };
+}
+
 function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: string[]) {
   const seller = sellerSaleGap(inputs.facts);
   const sellerKeys = seller?.keys ?? [];
-  const sales = readBusinessPropertySaleFacts(inputs.facts);
+  const sales = withBasisIncreases(readBusinessPropertySaleFacts(inputs.facts), inputs.facts);
   const recaptures = readSection179RecaptureFacts(inputs.facts);
   const k1Keys = section1231K1s(inputs, joint).map(({ entity }) => entity.key);
   const installment = installmentFeeds(inputs);

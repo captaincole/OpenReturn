@@ -79,7 +79,18 @@ export interface BasisIncreaseElection {
   propertyDescription: string;
   /* Line 41: the unallowed credit that reduced the basis, the basis adjustment. */
   amount: number;
+  /*
+   * The Form 4797 sale of the credit property (businessPropertySale.ts fact
+   * key), whose basis goes up by line 41 "immediately before the disposition"
+   * (line-38::b01; section 469(j)(9)). NO_PROPERTY_SALE when the disposition is
+   * not a Form 4797 sale on this return (a pass-through entity's property).
+   * Asked while absent or naming no sale.
+   */
+  propertySaleKey?: string;
 }
+
+/* BasisIncreaseElection.propertySaleKey: the credit property is not a Form 4797 sale on this return. */
+export const NO_PROPERTY_SALE = "none";
 
 export interface GeneralBusinessCreditFactValue {
   /*

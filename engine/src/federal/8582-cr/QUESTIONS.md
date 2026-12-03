@@ -62,8 +62,8 @@ Each item is a doubt with no conflicting text. "Done" names the default the engi
 ### 6. Part VI, the basis election
 
 - Source: "The amount of the unallowed credit that may be applied against tax is reduced by the amount of the basis adjustment" (`line-38::b01`).
-- Done: the election sits on the passive carryover it belongs to. Line 41 is the basis adjustment, and column (b) of the worksheet is the carryover less line 41, not below zero. Part VI holds one election; a second is a gap. The basis increase does not change the gain on Form 4797: the sale's facts state the basis (proposal below).
-- Changes dollars: yes, by line 41 on the credit; the gain is as stated.
+- Done: the election sits on the passive carryover it belongs to, Form 3800's or Form 8834's. Line 41 is the basis adjustment, no more than the unallowed credit, and column (b) of the worksheet is the carryover less line 41, not below zero. Part VI holds one election; a second is a gap. The election names the property's Form 4797 sale (`propertySaleKey`), and Form 4797 adds line 41 to that sale's cost or other basis (line 21 or column (f)), so the gain goes down (8582-cr-F13, 2026-12-03). An election that names no sale is asked again; a disposition that is not a Form 4797 sale (`none`) makes line 41 a gap.
+- Changes dollars: yes, by line 41 on the credit and on the gain.
 
 ### 7. Modified AGI with a Schedule K-1
 
@@ -102,7 +102,7 @@ Each item is a doubt with no conflicting text. "Done" names the default the engi
 
 - **Publicly traded partnerships.** Before: a PTP's credit is a gap on its Form 3800 line, and the form computes the rest; a PTP's credits are figured apart from the form, PTP by PTP, with the tax on each PTP's own net passive income (`computation-of-allowed-passive-activity-credits::b01` to `::b05`). After: a step after this form reads each PTP's net income from its K-1 and lines 27 and 35, and gives Form 3800 each PTP's allowed credit.
 - **A recaptured passive carryover.** Before: it is a gap, because Form 8582-CR lowers the prior year unallowed credit by the recapture (`prior-year-unallowed-credits::b01`) and Form 3800 Part IV column (i) subtracts column (h) again (`irs-3800-inst-2025::sec::part-iv-2::b04`). After: for a passive row, Form 3800 column (i) is column (e) less column (g), and column (h) prints for the record, so the recapture is taken once.
-- **The basis election and Form 4797.** Before: the basis increase of Part VI does not change the gain on the sale of the credit property, because no fact links a carryover to a sale. After: the sale fact names the carryover whose election raises its basis, and Form 4797 adds line 41 to the basis.
+- **The basis election and Form 4797.** Done (8582-cr-F13): the election names its Form 4797 sale, and Form 4797 adds line 41 to the basis (item 6).
 
 ## Second opinions
 

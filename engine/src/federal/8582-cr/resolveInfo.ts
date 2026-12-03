@@ -1,4 +1,4 @@
-import { RENTAL_KEYS, SPOUSE_KEYS } from "../../facts/index.js";
+import { readBusinessPropertySaleFacts, RENTAL_KEYS, SPOUSE_KEYS } from "../../facts/index.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -9,6 +9,7 @@ import { form3800SourcesOf } from "../3800/sources.js";
 import { resolve4835Info } from "../4835/resolveInfo.js";
 import { resolve8582Info } from "../8582/resolveInfo.js";
 import { electricVehicleCarryoversOf } from "../8834/resolveInfo.js";
+import { electionsToAsk } from "./basisIncrease.js";
 import type { Form8582CRFilingInfo } from "./filingInfo.js";
 import { worksheetOf, type PassiveSource } from "./worksheets.js";
 
@@ -77,11 +78,16 @@ export function resolve8582CRInfo(inputs: ResolverInputs): Form8582CRFilingInfo 
   const separate = filingStatusOf(inputs) === "married_filing_separately";
   const livedApart = inputs.factByKey.get(SPOUSE_KEYS.livedApartAllYear) as boolean | undefined;
   const missingActivities = passive.filter(activityMissing).map((source) => source.key);
+  // Part VI: an election names the Form 4797 sale whose basis it raises (basisIncrease.ts).
+  const saleKeys = new Set(
+    readBusinessPropertySaleFacts(inputs.facts).sales.map((sale) => sale.key),
+  );
+  const elections = electionsToAsk(inputs.facts, saleKeys);
   return {
     ...filed,
     missingInputs: {
       "form-8582-cr": missingInputs({
-        ...Object.fromEntries(missingActivities.map((key) => [key, undefined])),
+        ...Object.fromEntries([...missingActivities, ...elections].map((key) => [key, undefined])),
         ...Object.fromEntries(farmRentalAnswers(inputs).map((key) => [key, undefined])),
         // The MFS caution: living with the spouse at any time skips Parts II to IV (face-part-i::b02).
         ...(separate ? { [SPOUSE_KEYS.livedApartAllYear]: livedApart } : {}),
