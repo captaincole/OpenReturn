@@ -18,8 +18,8 @@ Each place where the form and its instructions do not settle a rule. The engine 
 ## 3. The high-taxed income test
 
 - Text: high-taxed income is income whose foreign taxes "exceed the highest U.S. tax that can be imposed on the income" (`irs-1116-inst-2025::sec::categories-of-income::b03`).
-- The regulation groups the income item by item (Regulations section 1.904-4(c)); the form text does not.
-- Default: each passive country column is tested: its tax against 37% of line 3d less line 6, before the qualified dividend adjustment. A 15% withholding on adjusted dividends would always fail a test on the adjusted amount. A column that fails makes line 13 a gap on every copy.
+- The regulation groups the income by withholding rate across countries (Regulations section 1.904-4(c)(3): 15% or more, under 15%, none), which the instructions point to (`specific-instructions::b03`).
+- Default (law audit 1116-F13): the passive sources are grouped by their creditable tax over their gross income; each group's tax is tested against 37% (28% on the AMT copy) of its gross income before the qualified dividend adjustment, less its deductions: its own line 2 expenses and its column's lines 3g and 4a in proportion to gross income; a group's excess deductions reduce the others (c)(2)(ii). Own reading: a fund's statement gives one rate, and a stated tax counts as withheld. A group that fails makes line 13 a gap on every copy (the engine does not reclassify the income).
 - Dollars: yes (a gap instead of an amount, or the reverse).
 
 ## 4. Line 3b
@@ -144,7 +144,7 @@ Each place where the form and its instructions do not settle a rule. The engine 
 | Worksheet for Line 18, line 1a factors, adjustment exception | stated rule (band split: own reading) |
 | Header, line i, Part II rows (q)–(u), (m)–(p), (l) | stated rule (line h, "Various": own reading) |
 | Lines 3a, 3b, 3d, 3e, 3g | stated rule (3b, 3e: own reading) |
-| Line 13 high-taxed test | own reading |
+| Line 13 high-taxed test | stated rule (grouping by rate; a fund's one rate: own reading) |
 | A trust K-1 as a source (passive, the trustee's statement) | stated rule (category, column (l): own reading) |
 | Line 2 with state income tax, 4b above $5,000, 3e with Schedule E Parts II–IV; Schedule K-3 | unsupported |
 | Categories other than passive and general; AMT Forms 1116 (Form 6251 line 8) | unsupported |

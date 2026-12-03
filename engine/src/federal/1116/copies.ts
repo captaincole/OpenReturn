@@ -28,7 +28,7 @@ import {
   INTEREST_ALLOCATION_LIMIT,
   TOP_INDIVIDUAL_RATE_2025,
   groupByCountry,
-  isHighTaxed,
+  highTaxedGroups,
   partIColumn,
   partIIRow,
   type PartIColumn,
@@ -78,7 +78,7 @@ export interface Form1116Set {
 const INTEREST_GAP =
   "Gross foreign income is more than $5,000, so investment, business, passive activity (rental), student loan or car loan interest is apportioned by the asset method (irs-1116-inst-2025::sec::line-4b::b01), and no fact holds the assets' basis.";
 const HIGH_TAX_GAP =
-  "Passive foreign tax is more than the top U.S. rate on the income: it is high-taxed income, reclassified out of the passive category (irs-1116-inst-2025::sec::line-13-2::b01), which the engine does not do.";
+  "A group of passive income (taxed at 15% or more, or under 15%: 26 CFR 1.904-4(c)(3)) bears foreign tax above the top U.S. rate on it: it is high-taxed income, reclassified out of the passive category (irs-1116-inst-2025::sec::line-13-2::b01), which the engine does not do.";
 /* Line 1b's compensation test (irs-1116-inst-2025::sec::line-1b::b01). */
 export const ALTERNATIVE_BASIS_COMPENSATION = 250000;
 
@@ -178,16 +178,17 @@ function draftCopy(
   };
 }
 
-/* Line 13: blank, or a gap for every copy when a passive column is high-taxed. */
+/* Line 13: blank, or a gap for every copy when a group of passive income is high-taxed (partI.ts highTaxedGroups). */
 function highTaxLine(drafts: CopyLines[], rate: number): Value {
   const passive = drafts.find((draft) => draft.category === "passive");
   if (passive === undefined) return 0;
   const { partI } = passive;
   if (!Array.isArray(partI)) return partI;
-  const high = partI.some((column, index) =>
-    isHighTaxed(column, passive.columns[index].partII, rate),
-  );
-  return high ? unsupported(HIGH_TAX_GAP) : 0;
+  const columns = partI.map((column, index) => ({
+    column,
+    sources: passive.columns[index].sources,
+  }));
+  return highTaxedGroups(columns, rate) ? unsupported(HIGH_TAX_GAP) : 0;
 }
 
 const FORM_461_GAP =
@@ -271,7 +272,7 @@ export interface SetAmounts {
   line20: Value;
   /* Line 10 of the category's copy; undefined while its answer is missing. */
   carryoverOf: (each: Form1116CategoryInfo) => number | undefined;
-  /* The rate of the high-taxed test (partI.ts isHighTaxed). */
+  /* The rate of the high-taxed test (partI.ts highTaxedGroups). */
   highTaxRate: number;
 }
 
