@@ -18,12 +18,14 @@ import { numberOrBlank, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { form3461Lines, type Info as Form3461Info } from "../3461/figures.js";
 import { carryoverUsed, line8pAdjustment } from "../3461/lines.js";
+import type { Form3504FilingInfo } from "../3504/filingInfo.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { childIncomeBindings, OTHER_INCOME_ADDITIONS } from "./childIncome.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { line8zHoldsNoOtherItem } from "./tribalExemption.js";
 import type { ScheduleCa } from "./types.js";
 
-type Info = ScheduleCaFilingInfo & Form3461Info;
+type Info = ScheduleCaFilingInfo & Form3461Info & Pick<Form3504FilingInfo, "tribalExemptIncome">;
 type Bindings = Partial<{ [K in keyof ScheduleCa]: BindingFn<ScheduleCa, Info, K> }>;
 type Form = FormAccessor<ScheduleCa>;
 
@@ -90,7 +92,7 @@ function line8zColumnB(form: Form, info: Info) {
   if (used === 0) return base;
   if (used === undefined || isUnsupportedResult(used)) return used;
   if (typeof base === "number") return base + used;
-  const alone = info.childIncomeLine8z === undefined && !numberOrBlank(form["1.line.b8z_federal"]);
+  const alone = line8zHoldsNoOtherItem(form, info);
   if (isUnsupportedResult(base) && !alone) return base;
   return used;
 }
