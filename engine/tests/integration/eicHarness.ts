@@ -100,7 +100,7 @@ export const fact = (key: string, value: unknown): TaxFactRow => ({
         ? "dependents"
         : key.startsWith("rental.") || key.startsWith("farm_rental.")
           ? "rental"
-          : key.startsWith("farm.")
+          : key.startsWith("farm.") || key.startsWith("business.")
             ? "self_employment"
             : "other",
   key,
