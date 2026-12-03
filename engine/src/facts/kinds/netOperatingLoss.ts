@@ -116,8 +116,15 @@ export interface NolCarrybackYearValue {
   medicalBeforeLimit?: number;
   /* Line 14: the medical and dental deduction after the limit (Schedule A line 4). */
   medicalAfterLimit?: number;
-  /* Line 23: an NOL from another year deducted to figure line 11, positive. */
-  nolDeducted?: number;
+  /*
+   * Line 23: "any NOL carryback from a prior year that was deducted to figure
+   * line 11" (the form), positive: an NOL of a later year carried back to this
+   * year, not a carryforward from an earlier year. The contribution base is
+   * AGI "computed without regard to any net operating loss carryback"
+   * (usc-26-2025::sec::s170::b-1-H); a carryforward stays deducted
+   * (irs-172-inst-2025::sec::how-to-figure-an-nol-carryover::b02).
+   */
+  nolCarrybackDeducted?: number;
   /* Line 25: the charitable contributions deducted on Schedule A. */
   charitableContributions?: number;
   /*
@@ -156,7 +163,7 @@ const CARRYBACK_AMOUNTS = [
   "qbiDeduction",
   "medicalBeforeLimit",
   "medicalAfterLimit",
-  "nolDeducted",
+  "nolCarrybackDeducted",
   "charitableContributions",
   "cashGiftsTo60PercentOrganizations",
   "casualtyDeduction",

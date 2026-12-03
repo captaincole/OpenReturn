@@ -120,10 +120,10 @@ describe("line 26, the refigured charitable contributions", () => {
     expect(refiguredGifts(giving({ otherGifts: true }), 20000)).toMatchObject({
       reason: OTHER_GIFTS_GAP,
     });
-    expect(refiguredGifts(giving({ nolDeducted: 500, agiAdjustment: 200 }), 20000)).toMatchObject({
+    expect(refiguredGifts(giving({ nolCarrybackDeducted: 500, agiAdjustment: 200 }), 20000)).toMatchObject({
       reason: ALTERNATE_AGI_GAP,
     });
-    expect(refiguredGifts(giving({ nolDeducted: 500, agiAdjustment: 0 }), 20000)).toBe(9000);
+    expect(refiguredGifts(giving({ nolCarrybackDeducted: 500, agiAdjustment: 0 }), 20000)).toBe(9000);
   });
 
   it("line 27 is negative when the higher AGI frees more of the gifts", () => {
@@ -148,7 +148,9 @@ describe("the galina scenario's columns, checked by hand", () => {
     expect(column?.itemized?.line13).toBe(57000);
     expect(column?.itemized?.line16).toBe(4275);
     expect(column?.itemized?.line18).toBe(525);
-    expect(column?.itemized?.line24).toBe(82000);
+    // 172-F20: her $25,000 NOL deduction in 2023 was a carryforward from 2016, not a carryback: line 23 is 0.
+    expect(column?.itemized?.line23).toBe(0);
+    expect(column?.itemized?.line24).toBe(57000);
     expect(column?.itemized?.line32).toBe(700);
     expect(column?.line7).toBe(1225);
     expect(column?.line9).toBe(36225);

@@ -78,7 +78,7 @@ export function refiguredGifts(year: NolCarrybackYearValue, line24: number): Amo
   const deducted = whole(year.charitableContributions);
   if (deducted === 0) return 0;
   if (year.otherGifts === true) return unsupported(OTHER_GIFTS_GAP);
-  if (whole(year.nolDeducted) > 0 && whole(year.agiAdjustment) !== 0) {
+  if (whole(year.nolCarrybackDeducted) > 0 && whole(year.agiAdjustment) !== 0) {
     return unsupported(ALTERNATE_AGI_GAP);
   }
   const limit = roundDollars(CASH_GIFT_LIMIT_RATE * line24);
@@ -109,7 +109,7 @@ export function itemizedAdjustment(
   const line17 = atLeast(0, line15 - line16);
   const line18 = line14 - line17;
   const line22 = line13;
-  const line23 = whole(year.nolDeducted);
+  const line23 = whole(year.nolCarrybackDeducted);
   const line24 = line22 + line23;
   const line25 = whole(year.charitableContributions);
   const line26 = refiguredGifts(year, line24);
