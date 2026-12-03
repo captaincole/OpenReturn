@@ -228,7 +228,6 @@ function mustFile8615(inputs: ResolverInputs, group: AgeGroup | undefined, eligi
   const saleGain = saleGainFromDocuments(inputs);
   const ageMet = meetsAgeCondition(inputs, group);
   const overBase = documentsShowOverBase(unearned, saleGain, ageMet, BASE_AMOUNT);
-  const byLines = filesByItsLinesFallback(inputs, "form-8615");
   return resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8615",
     fallbacks: [
@@ -241,7 +240,8 @@ function mustFile8615(inputs: ResolverInputs, group: AgeGroup | undefined, eligi
           ...(saleGain > 0 ? inputs.trades.factKeys : []),
         ],
       },
-      { ...byLines, value: eligible && byLines.value },
+      // The engine sets it only after the lines' test, which already holds conditions 3 to 5 (form8615MayFile).
+      filesByItsLinesFallback(inputs, "form-8615"),
     ],
   });
 }
