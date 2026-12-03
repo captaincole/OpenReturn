@@ -21,6 +21,14 @@ const ItemSchema = z.object({
     .describe(
       "Amount paid. Doors, windows, insulation: the product only, no installation labor. Other kinds: include installation labor.",
     ),
+  nonbusinessUsePercent: z
+    .number()
+    .min(0)
+    .max(100)
+    .optional()
+    .describe(
+      "Percent of the item's use that is personal, not for a business, 0 to 100. Give it when the taxpayer uses part of the home for a business, such as a home office. Leave it out when the home has no business use.",
+    ),
 });
 
 /* Vendor alone is not unique: a second invoice from one vendor would replace the first. */

@@ -4,6 +4,7 @@ import type { EnergyHomeAddress, EnergyItemKind } from "../../facts/index.js";
 import { unsupported } from "../../types.js";
 import {
   auditItems,
+  line26aAnswer,
   noBox,
   nth,
   sectionBItems,
@@ -18,12 +19,14 @@ import {
   credit,
   enablingQualifies,
   hasEnablingProperty,
-  hasSectionB,
+  hasEnergyProperty,
+  itemsOf,
+  line21aAnswer,
   sectionBHomes,
   sectionBQualifies,
   total,
 } from "./partII.js";
-import { line28, line29h, line31 } from "./sectionBTotals.js";
+import { line28, line29h, line31, line32 } from "./sectionBTotals.js";
 
 /* Per-line limits (irs-5695-inst-2025::sec::section-b-residential-energy-property::b05). */
 export const ITEM_LIMIT = 600;
@@ -77,14 +80,21 @@ const homeRow = (row: 1 | 2 | 3) => ({
 
 const code = (index: number) => (_: unknown, info: Info) => enabledCodes(info)[index];
 
-/* Line 26a: shown with Section B property; Yes when an audit of the main home in the United States counts. */
-const auditBox = (info: Info) => sectionBQualifies(info) || auditItems(info).length > 0;
+const hasAudit = (info: Info) => itemsOf(info, "home_energy_audit").length > 0;
+
+/* Line 26a: the stated answer with an audit; No with Section B property and no audit. */
+function line26a(info: Info): boolean | undefined {
+  if (hasAudit(info)) return line26aAnswer(info);
+  return hasEnergyProperty(info) ? false : undefined;
+}
 
 export const sectionBBindings: Bindings = {
-  "2.line.21a_yes": (_, i) => yesBox(hasSectionB, (info) => info.homeEnergyMainHomeInUs)(i),
-  "2.line.21a_no": (_, i) => noBox(hasSectionB, (info) => info.homeEnergyMainHomeInUs)(i),
-  "2.line.21b_yes": (_, i) => yesBox(hasSectionB, (info) => info.homeEnergyOriginalUser)(i),
-  "2.line.21b_no": (_, i) => noBox(hasSectionB, (info) => info.homeEnergyOriginalUser)(i),
+  "2.line.21a_yes": (_, i) => yesBox(hasEnergyProperty, line21aAnswer)(i),
+  "2.line.21a_no": (_, i) => noBox(hasEnergyProperty, line21aAnswer)(i),
+  "2.line.21b_yes": (_, i) =>
+    yesBox(hasEnergyProperty, (info) => info.homeEnergyPlacedInServiceByYou)(i),
+  "2.line.21b_no": (_, i) =>
+    noBox(hasEnergyProperty, (info) => info.homeEnergyPlacedInServiceByYou)(i),
   ...homeRow(1),
   ...homeRow(2),
   ...homeRow(3),
@@ -143,9 +153,8 @@ export const sectionBBindings: Bindings = {
       : nth(enabling, 1).qmid(form, i),
   "2.line.25e": (_, i) => lineCredit(enabling(i), ITEM_LIMIT),
 
-  // Line 26a is inferred from the invoices, not asked.
-  "3.line.26a_yes": (_, i) => (auditBox(i) ? auditItems(i).length > 0 : undefined),
-  "3.line.26a_no": (_, i) => (auditBox(i) ? auditItems(i).length === 0 : undefined),
+  "3.line.26a_yes": (_, i) => line26a(i),
+  "3.line.26a_no": (_, i) => noBox(() => true, line26a)(i),
   "3.line.26b": (_, i) => costOf(auditItems(i)),
   "3.line.26c": (_, i) => lineCredit(auditItems(i), AUDIT_LIMIT),
 
@@ -185,9 +194,6 @@ export const sectionBBindings: Bindings = {
     ),
   "3.line.29h": (form, i) => line29h(form["3.line.29g"], i),
   "3.line.30": (form) => total(form["3.line.28"], form["3.line.29h"]),
-  "3.line.31": (form) => line31(form),
-  "3.line.32": (form) =>
-    form["3.line.30"] === undefined || form["3.line.31"] === undefined
-      ? undefined
-      : Math.min(form["3.line.30"], form["3.line.31"]),
+  "3.line.31": (form, i) => line31(form, i),
+  "3.line.32": (form, i) => line32(form, i),
 };

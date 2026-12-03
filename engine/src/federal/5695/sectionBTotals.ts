@@ -3,8 +3,10 @@
 import type { FormAccessor } from "../../defineForm.js";
 import type { EnergyImprovementItem } from "../../facts/index.js";
 import { numberOrBlank, roundDollars, sum } from "../../money.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { computeEnergyCreditLimit } from "../../worksheets/energyCreditLimit.js";
 import { auditItems, sectionAItems, sectionBItems, type Info } from "./formRows.js";
+import { sharedCreditGap } from "./limits.js";
 import {
   allocatedLimit,
   credit,
@@ -68,14 +70,16 @@ export function line29h(line29g: number | undefined, info: Info): number | undef
  * Line 31, the Energy Efficient Home Improvement Credit Limit Worksheet
  * (irs-5695-inst-2025::sec::energy-efficient-home-improvement-credit-limit::b01):
  * Form 1040 line 18 less Schedule 3 lines 6l, 1, 2, 6d, 3 and 4; -0- when zero or less.
- * A Schedule 3 line that is a gap counts as 0 here, as it did before Part I had
- * rules: Forms 8396 and 8812 read this line in that case (QUESTIONS.md, item 9).
+ * A credit it subtracts that is a gap makes line 31 a gap with its reason: the
+ * accessor reads a gap as blank, and a blank would raise the limit.
  */
-export function line31(form: FormAccessor<object>): number | undefined {
+export function line31(form: FormAccessor<object>, info: Info): number | Unsupported | undefined {
   const tax = numberOrBlank(form["form-1040.line.18"]);
   if (numberOrBlank(form["form-5695.3.line.30"]) === undefined || tax === undefined) {
     return undefined;
   }
+  const gap = sharedCreditGap(form, info);
+  if (gap !== undefined) return unsupported(`Line 31's worksheet subtracts ${gap}`);
   return computeEnergyCreditLimit({
     tax,
     form8978Amount: numberOrBlank(form["schedule-3.0.line.6l"]),
@@ -85,4 +89,12 @@ export function line31(form: FormAccessor<object>): number | undefined {
     educationCredits: numberOrBlank(form["schedule-3.0.line.3"]),
     retirementSavingsCredit: numberOrBlank(form["schedule-3.0.line.4"]),
   }).line3;
+}
+
+/* Line 32: the smaller of lines 30 and 31; line 31's gap stays a gap here. */
+export function line32(form: FormAccessor<object>, info: Info): number | Unsupported | undefined {
+  const line30 = numberOrBlank(form["form-5695.3.line.30"]);
+  const limit = line31(form, info);
+  if (typeof limit === "object") return limit;
+  return line30 === undefined || limit === undefined ? undefined : Math.min(line30, limit);
 }

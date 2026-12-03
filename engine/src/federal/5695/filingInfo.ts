@@ -9,10 +9,20 @@ export interface Form5695FilingInfo extends BaseFilingInfo {
   energyItems?: readonly EnergyImprovementItem[];
   /** Every invoice with an item, in the order recorded (line 21c homes, line 32b). */
   energyInvoices?: readonly EnergyInvoiceFactValue[];
-  /** Lines 17a and 21a. */
+  /** Line 17a; line 26a's main home; line 21a when all Section B property is at this home. */
   homeEnergyMainHomeInUs?: boolean;
-  /** Lines 17b and 21b. */
+  /** Line 17b. */
   homeEnergyOriginalUser?: boolean;
+  /** Section A: the taxpayer owned the main home during 2025. */
+  homeEnergyOwnsMainHome?: boolean;
+  /** Line 21a, when asked. */
+  homeEnergyResidenceInUs?: boolean;
+  /** Line 21b. */
+  homeEnergyPlacedInServiceByYou?: boolean;
+  /** Line 26a: the audit's inspection and written report. */
+  homeEnergyAuditQualifies?: boolean;
+  /** A business on the return uses part of the home (a home office): each item's nonbusiness share is asked. */
+  homeEnergyBusinessUse?: boolean;
   /** Line 17c. */
   homeEnergyLastsFiveYears?: boolean;
   /** Line 17e. */
