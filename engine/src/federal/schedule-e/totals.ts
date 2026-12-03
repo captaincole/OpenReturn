@@ -5,6 +5,7 @@
 
 import type { FormAccessor } from "../../defineForm.js";
 import { numberOrBlank, sum, sumOrBlank } from "../../money.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { activityLoss, passiveActivities } from "../8582/activities.js";
 import { allowedLossForColumn } from "../8582/allocation.js";
 import { magiWithK1Gap } from "../8582/magiGap.js";
@@ -130,12 +131,30 @@ function reportedAmount(form: Form, info: Info, column: PropertyColumn): number 
 }
 
 /*
+ * The Form 4797 gain or loss of the rentals keys names: the sale of a rental's
+ * property (or a Form 8824 exchange of it) is reported on Form 1040 through Form
+ * 4797, so line 43 takes it ("reported anywhere on Form 1040",
+ * irs-1040se-face-2025::sec::face-part-v::b01). Each amount is the property's
+ * whole gain or loss on lines 2, 10 and 24 (4797/activities.ts total).
+ */
+function form4797Part(info: Info, keys: string[]): number | "waits" | Unsupported | undefined {
+  const activities = info.form4797Activities;
+  if (activities === undefined) return undefined;
+  const own = activities.amounts.filter((entry) => keys.includes(entry.key));
+  if (activities.waiting) return "waits";
+  // The gap reaches every activity with an entry, and every activity when no sale could be read.
+  const reached = own.length > 0 || activities.amounts.length === 0;
+  if (activities.totalGap && reached) return unsupported(activities.totalGap);
+  return sumOrBlank(...own.map((entry) => entry.total));
+}
+
+/*
  * Line 43 (Pub. 925, real-estate-professional::b02): a real estate professional's
  * net income or loss reported on Form 1040 from the rental real estate activities
  * they materially participated in. A stay of 7 days or less is not a rental
  * activity (irs-8582-inst-2025::sec::rental-activities::b01).
  */
-function partIReconciliation(form: Form, info: Info): number | "waits" | undefined {
+function partIReconciliation(form: Form, info: Info): number | "waits" | Unsupported | undefined {
   if ((info.rentalProperties ?? []).length === 0) return undefined;
   const properties = columnsReady(form, info);
   const rentals = properties?.filter((property) => !isRoyalty(property));
@@ -146,14 +165,21 @@ function partIReconciliation(form: Form, info: Info): number | "waits" | undefin
   const amounts = materiallyParticipated.map((property) =>
     reportedAmount(form, info, property.column),
   );
-  return amounts.includes(undefined) ? "waits" : sumOrBlank(...amounts);
+  if (amounts.includes(undefined)) return "waits";
+  const sales = form4797Part(
+    info,
+    materiallyParticipated.map((property) => property.factKey),
+  );
+  if (sales === "waits" || typeof sales === "object") return sales;
+  return sumOrBlank(...amounts, sales);
 }
 
 /* MANUAL EDIT: line 43 also takes a farm rental the professional materially participated in (farmRental.ts). */
-function professionalReconciliation(form: Form, info: Info): number | undefined {
+function professionalReconciliation(form: Form, info: Info): number | Unsupported | undefined {
   if (info.realEstateProfessional !== true) return undefined;
   const partI = partIReconciliation(form, info);
   const farm = farmRentalForLine43(info);
+  if (typeof partI === "object") return partI;
   if (partI === "waits" || farm === "waits") return undefined;
   return sumOrBlank(partI, farm);
 }
