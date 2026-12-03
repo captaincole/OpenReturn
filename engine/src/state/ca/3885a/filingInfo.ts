@@ -5,6 +5,10 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 export type Form3885AActivity = Form4562Activity & {
   /* Line 1: a passive activity; undefined while an answer is missing. */
   passive: boolean | undefined;
+  /* Why line 1 is a gap (a self-rental whose net income is more than its California carryover). */
+  passiveGap?: string;
+  /* The answers line 1 waits for (a self-rental's California carryover). */
+  passiveWaitingKeys?: string[];
 };
 
 export interface Form3885AFilingInfo extends BaseFilingInfo {
