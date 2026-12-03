@@ -118,6 +118,15 @@ export interface QofInvestmentFactValue {
   events?: QofEventValue[];
   /* Part IV lists the investment only when the taxpayer still holds it at the end of the year. */
   heldAtYearEnd: boolean;
+  /*
+   * California taxed the gain this investment deferred, in the year it was
+   * realized: California does not allow the deferral, so a California resident
+   * then was taxed on it (ca-540-sched-d-inst-2025::sec::line-1::b05). False
+   * when the taxpayer was not a California resident then. Asked of an
+   * investment whose deferred gain is included in 2025 on a return with
+   * Schedule D (540) (state/ca/schedule-d-ca/qof.ts). Absent: not asked.
+   */
+  californiaTaxedGain?: boolean;
 }
 
 export interface QofInvestmentFact {

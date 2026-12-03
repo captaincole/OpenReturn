@@ -8,7 +8,7 @@
  */
 
 import type { PficDisposition } from "../../facts/index.js";
-import { roundDollars } from "../../money.js";
+import { atLeast, roundDollars } from "../../money.js";
 import type { QefTotals } from "./qef.js";
 
 /* Line 4 boxes (a)–(d) and their upper ends; above the last, line 4(e) lists the value. */
@@ -30,8 +30,32 @@ export interface PartIIILines {
   line7a: number;
   line7b: number;
   line7c: number;
+  /* The parts of line 7c in the section 1(h) categories, whole dollars (::line-7c::b01). */
+  line7cRate28: number;
+  line7cUnrecaptured1250: number;
   /* Lines 8a–8e: only with Election B for the year (::part-iii::b01). */
   electionB?: { line8a: number; line8b: number; line8c: number; line8d: number; line8e: number };
+}
+
+/*
+ * "Portions of the net capital gain may have to be reported on different
+ * lines of Schedule D, depending upon the information provided by the QEF
+ * concerning the section 1(h) categories" (::line-7c::b01): the categories the
+ * statement reports (cfr-26-2025::sec::s1.1293-1::a, option (A)), or all of
+ * line 7c at the highest rate, 28% for an individual (option (B)). Each is at
+ * most what line 7c leaves.
+ */
+function line7cCategories(qef: QefTotals, line7c: number) {
+  const gain = atLeast(0, line7c);
+  if (qef.netCapitalGainAtHighestRate === true)
+    return { line7cRate28: gain, line7cUnrecaptured1250: 0 };
+  const line7cRate28 = Math.min(gain, roundDollars(qef.netCapitalGainRate28 ?? 0));
+  const rest = gain - line7cRate28;
+  const line7cUnrecaptured1250 = Math.min(
+    rest,
+    roundDollars(qef.netCapitalGainUnrecaptured1250 ?? 0),
+  );
+  return { line7cRate28, line7cUnrecaptured1250 };
 }
 
 /*
@@ -44,13 +68,16 @@ export function partIIILines(qef: QefTotals, electionB: boolean): PartIIILines {
   const line6b = roundDollars(qef.ordinaryEarningsExcluded ?? 0);
   const line7a = roundDollars(qef.netCapitalGain);
   const line7b = roundDollars(qef.netCapitalGainExcluded ?? 0);
+  const line7c = line7a - line7b;
+  const categories = line7cCategories(qef, line7c);
   const lines = {
     line6a,
     line6b,
     line6c: line6a - line6b,
     line7a,
     line7b,
-    line7c: line7a - line7b,
+    line7c,
+    ...categories,
   };
   if (!electionB) return lines;
   const line8a = lines.line6c + lines.line7c;

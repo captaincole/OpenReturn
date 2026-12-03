@@ -41,6 +41,12 @@ export interface OtherChildForm8615 {
   hasRate28OrSection1250Gain?: boolean;
   /* That child files Form 2555. Absent: no. */
   filesForm2555?: boolean;
+  /*
+   * That child elected to treat qualified dividends or capital gain as
+   * investment income (Form 4952 line 4g), so line 9 uses the Schedule D Tax
+   * Worksheet (::using-the-qualified-dividends-and-capital-gain-tax-worksheet::b03). Absent: no.
+   */
+  electedInvestmentIncome?: boolean;
 }
 
 export interface ParentReturnFactValue {
@@ -103,6 +109,27 @@ export const CHILD_UNEARNED_INCOME_KEYS = {
    * dividends and net capital gain (::line-8::b06, ::line-8::b08), a number.
    */
   itemizedForDividendsAndGains: "child_unearned_income.itemized_for_dividends_and_gains",
+  /*
+   * Line 1's earned income: the taxable distributions from a qualified
+   * disability trust included in the child's income (Schedule K-1 (Form 1041)),
+   * a number; 0 when none (irs-8615-inst-2025::sec::line-1::b02, ::b03;
+   * usc-26-2025::sec::s1::g-4-C). Asked only when the child has a trust's K-1.
+   */
+  qualifiedDisabilityTrustDistributions:
+    "child_unearned_income.qualified_disability_trust_distributions",
+  /*
+   * Line 1's earned income: both personal services and capital are material
+   * income-producing factors in the child's business or farm (boolean)
+   * (::line-1::b01). Asked only when the child has a business or a farm.
+   */
+  capitalMaterialInBusiness: "child_unearned_income.capital_material_in_business",
+  /*
+   * With capital material: a reasonable allowance for compensation for the
+   * child's personal services in that business, a number. Earned income takes
+   * it up to 30% of the net profit after the deduction for one-half of
+   * self-employment tax (::line-1::b01). Asked only after a yes above.
+   */
+  businessServicesAllowance: "child_unearned_income.business_services_allowance",
 } as const;
 
 type FactRow = { key: string; value: unknown; category: string };

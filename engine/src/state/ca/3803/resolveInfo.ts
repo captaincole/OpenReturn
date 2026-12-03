@@ -5,6 +5,7 @@ import type { Form3803FilingInfo } from "./filingInfo.js";
 import { childIncomeLine8z } from "./scheduleCaLine8z.js";
 
 const FILES_540_KEY = "decisions.scope.must_file_ca_540";
+const FILES_540NR_KEY = "decisions.scope.must_file_540nr";
 
 /*
  * ca-3803-inst-2025::sec::a-purpose::b01: parents "may elect" to report a
@@ -12,15 +13,16 @@ const FILES_540_KEY = "decisions.scope.must_file_ca_540";
  * not on the federal return. So no fact turns the form on: only the decision.
  * One copy per child with an investment income fact
  * (::c-how-to-make-the-election::b01); each copy waits for that child's
- * answers. A child's income on a California return with no decision yet waits
- * for the decision: the parents must choose.
+ * answers. A child's income on a California return (Form 540 or Form 540NR)
+ * with no decision yet waits for the decision: the parents must choose.
  */
 export function resolve3803Info(inputs: ResolverInputs): Form3803FilingInfo {
   const decision = inputs.decisionByKey.get(MUST_FILE_3803_KEY);
   const elected = typeof decision === "boolean" ? decision : undefined;
   const undecided =
     elected === undefined &&
-    inputs.decisionByKey.get(FILES_540_KEY) === true &&
+    (inputs.decisionByKey.get(FILES_540_KEY) === true ||
+      inputs.decisionByKey.get(FILES_540NR_KEY) === true) &&
     getChildInvestmentIncomeFacts(inputs.facts).length > 0;
   const children = form3803Children(inputs);
   const totals = form3803TotalsOf(children);

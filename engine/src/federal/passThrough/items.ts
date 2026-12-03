@@ -12,7 +12,11 @@ import {
   type AtRiskAmounts,
 } from "../../facts/kinds/atRisk.js";
 import { partnershipCarryforwardOf } from "../../facts/kinds/businessInterestLimit.js";
-import { k1sReportedDifferently } from "../../facts/kinds/inconsistentTreatment.js";
+import {
+  k1sReportedDifferently,
+  type K1BoxAsReported,
+  type K1ReportedDifferently,
+} from "../../facts/kinds/inconsistentTreatment.js";
 import {
   makeK1HoldingFactKey,
   readK1HoldingFacts,
@@ -26,6 +30,7 @@ import {
 import {
   k1EntityIdOf,
   readK1Facts,
+  type K1Box,
   type K1FactValue,
   type K1Form,
 } from "../../facts/kinds/scheduleK1.js";
@@ -126,7 +131,11 @@ export interface PassThroughEntity {
   atRisk?: AtRiskAmounts;
   /* A partnership's excess business interest expense carried from last year (Form 8990 Schedule A column (d)). */
   excessBusinessInterestCarryforward?: number;
-  /* The Form 8082 items the owner reports differently from this K-1, as received (routing.ts). */
+  /*
+   * The Form 8082 items of this received K-1 that the return cannot take
+   * (a change of treatment, an item with no single K-1 box): routing.ts stops
+   * the K-1. An item that changes only a box's amount is already in `items`.
+   */
   reportedDifferently?: number;
   /* A partnership's distributions of property, one Form 7217 each, in date order; absent means none. */
   propertyDistributions?: PropertyDistributionFact[];
@@ -294,6 +303,55 @@ export function itemsOf(key: string, k1: K1FactValue): PassThroughItem[] {
   return [...items, { entityKey: key, type: row.type, label: row.label, ...statement }];
 }
 
+const sameBox = (row: K1Box, reported: K1BoxAsReported) =>
+  row.box === reported.box && row.code === reported.code;
+
+/*
+ * One box at the owner's amount: the one row the K-1 prints for it, or a new
+ * row for an item the schedule left out. A box printed twice, printed as a
+ * statement only, or (for an item not left out) not printed is not taken.
+ */
+function withBoxAsReported(boxes: K1Box[], reported: K1BoxAsReported): K1Box[] | undefined {
+  const rows = boxes.filter((row) => sameBox(row, reported));
+  const { box, code, amount } = reported;
+  if (rows.length === 0 && reported.omitted) return [...boxes, { box, code, amount }];
+  if (rows.length !== 1 || rows[0].amount === undefined || reported.omitted) return undefined;
+  return boxes.map((row) => (sameBox(row, reported) ? { ...row, amount } : row));
+}
+
+/*
+ * The K-1 as the return reports it. A Form 8082 notice on a K-1 that arrived
+ * makes the return use "the treatment or amounts you determine are correct"
+ * (irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01):
+ * each box whose amount the notice changes holds column (d), so every item,
+ * limit and route reads it, and the K-1 fact stays as printed for Form 8082's
+ * column (c). `others` counts the notice's items the return cannot take.
+ */
+export function k1AsReported(
+  k1: K1FactValue,
+  notice: K1ReportedDifferently | undefined,
+): { k1: K1FactValue; others: number } {
+  if (notice === undefined) return { k1, others: 0 };
+  let boxes = k1.boxes;
+  let others = notice.others;
+  for (const reported of notice.amounts) {
+    const next = withBoxAsReported(boxes, reported);
+    if (next === undefined) others += 1;
+    else boxes = next;
+  }
+  return { k1: { ...k1, boxes }, others };
+}
+
+/* Each K-1 fact's items, the boxes as the return reports them. */
+function reportedK1s(facts: ReadonlyArray<FactRow>) {
+  const different = k1sReportedDifferently(facts);
+  return readK1Facts(facts).k1s.map(({ key, value }) => ({
+    key,
+    value,
+    items: itemsOf(key, k1AsReported(value, different.get(key)).k1),
+  }));
+}
+
 /*
  * The K-1s on this return, in fact order. Filing jointly, every K-1. On any
  * other status, a K-1 the holding gives to the spouse belongs on the spouse's
@@ -321,6 +379,7 @@ export function passThroughEntitiesOnReturn(
   const all = k1s.map(({ key, value }): PassThroughEntity => {
     const holdingKey = makeK1HoldingFactKey(k1EntityIdOf(key) ?? key);
     const holding = holdings.get(holdingKey);
+    const reported = k1AsReported(value, different.get(key));
     return {
       key,
       holdingKey,
@@ -329,11 +388,11 @@ export function passThroughEntitiesOnReturn(
       ein: value.entityEin,
       k1: value,
       holding,
-      items: itemsOf(key, value),
+      items: itemsOf(key, reported.k1),
       priorYearItems: priorYearItemsOf(key, holding, value.form),
       atRisk: atRisk.get(makeAtRiskFactKey(key)),
       excessBusinessInterestCarryforward: partnershipCarryforwardOf(facts, key),
-      reportedDifferently: different.get(key),
+      reportedDifferently: reported.others > 0 ? reported.others : undefined,
       propertyDistributions: distributions.filter((fact) => fact.value.k1Key === key),
       stockBasis: stockBasis.get(makeStockBasisFactKey(key)),
     };
@@ -356,7 +415,7 @@ export function passThroughEntitiesOnReturn(
 }
 
 const allItems = (facts: ReadonlyArray<FactRow>) =>
-  readK1Facts(facts).k1s.flatMap(({ key, value }) => itemsOf(key, value));
+  reportedK1s(facts).flatMap(({ items }) => items);
 
 const enteringIncome = (item: PassThroughItem) =>
   roleOf(item.type) === "income" || roleOf(item.type) === "unknown";
@@ -390,8 +449,7 @@ function guaranteedPaymentsOnlyInTotal(items: PassThroughItem[]): number {
  * only as a total. Every K-1 counts, whoever's.
  */
 export function passThroughIncomeUpperBound(facts: ReadonlyArray<FactRow>): number {
-  const perK1 = readK1Facts(facts).k1s.map(({ key, value }) => {
-    const items = itemsOf(key, value);
+  const perK1 = reportedK1s(facts).map(({ items }) => {
     return sum(
       ...items.filter(enteringIncome).map(positiveAmount),
       guaranteedPaymentsOnlyInTotal(items),
@@ -425,9 +483,9 @@ function isPassiveActivityIncome(
  */
 export function passThroughHasInvestmentIncome(facts: ReadonlyArray<FactRow>): boolean {
   const { holdings } = readK1HoldingFacts(facts);
-  return readK1Facts(facts).k1s.some(({ key, value }) => {
+  return reportedK1s(facts).some(({ key, value, items }) => {
     const holding = holdings.get(makeK1HoldingFactKey(k1EntityIdOf(key) ?? key));
-    return itemsOf(key, value).some(
+    return items.some(
       (item) =>
         (item.amount ?? 0) !== 0 &&
         (isPortfolio(item.type) ||

@@ -7,8 +7,9 @@
 
 import type { PficFundFactValue } from "../../facts/index.js";
 import { currencyOf, saleInDollars, yearEndValueUsd } from "./currency.js";
-import { line15Of, TAX_YEAR, type Line15 } from "./line15.js";
+import { line15Of, TAX_YEAR, type Line15, type Line15Sale } from "./line15.js";
 import { line16Of, type Line16 } from "./line16.js";
+import { firstPficYearOf, pficBeforeThisYear, qefForEveryPficYear } from "./pedigree.js";
 
 export interface PartV {
   line15: Line15;
@@ -22,16 +23,21 @@ export interface PartV {
 const LAST_DAY_OF_YEAR = `${TAX_YEAR}-12-31`;
 
 /*
- * Election C on stock held before 2025, with no QEF election: "the PFIC stock
- * is treated as sold at fair market value on the last day of the tax year ...
- * and the gain is treated as an excess distribution subject to section 1291"
- * (::how-to-make-the-election-3::b01).
+ * The first year of Election C on stock held before 2025, when the fund was
+ * a PFIC and not a QEF in an earlier year of the holding period: section 1291
+ * applies "to any distributions with respect to, or disposition of, section
+ * 1296 stock" and to the year-end gain "as if such amount were gain recognized
+ * from the disposition of stock on the last day of the taxpayer's taxable
+ * year" (cfr-26-2025::sec::s1.1296-1::i-1, ::i-2; usc-26-2025::sec::s1296::j-1;
+ * ::how-to-make-the-election-3::b01).
  */
 export function markToMarketFirstYear(fund: PficFundFactValue, holdingStart: Date): boolean {
   return (
     fund.regime === "mark_to_market" &&
     fund.elections?.markToMarket === true &&
-    holdingStart.getUTCFullYear() < TAX_YEAR
+    holdingStart.getUTCFullYear() < TAX_YEAR &&
+    pficBeforeThisYear(fund, holdingStart) &&
+    qefForEveryPficYear(fund, holdingStart) !== true
   );
 }
 
@@ -43,10 +49,15 @@ const DEEMED_DIVIDEND_ELECTIONS = (fund: PficFundFactValue) =>
 const DEEMED_SALE_ELECTIONS = (fund: PficFundFactValue) =>
   fund.elections?.deemedSale === true || fund.elections?.formerPficDeemedSale === true;
 
-/* Whether this fund's form takes Part V at all. */
-export function takesPartV(fund: PficFundFactValue, holdingStart: Date): boolean {
+/* Whether this fund's form takes Part V at all: an unpedigreed QEF does too (pedigree.ts). */
+export function takesPartV(
+  fund: PficFundFactValue,
+  holdingStart: Date,
+  unpedigreed: boolean,
+): boolean {
   return (
     fund.regime === "section_1291" ||
+    unpedigreed ||
     markToMarketFirstYear(fund, holdingStart) ||
     DEEMED_SALE_ELECTIONS(fund) ||
     DEEMED_DIVIDEND_ELECTIONS(fund)
@@ -59,18 +70,23 @@ const NO_YEAR_END_BASIS =
   "The fund fact does not state the adjusted basis at the end of the year (the deemed sale of Election C, line 15f).";
 
 /*
- * The sale line 15f takes, in U.S. dollars: an actual sale, the deemed sale
- * of D or F, or the year-end deemed sale of C at the year-end value.
+ * The sales line 15f takes, in U.S. dollars: an actual sale, the deemed sale
+ * of D or F (the fact's disposition), and in Election C's first year the
+ * actual sale and the year-end deemed sale of the shares still held.
  */
-function saleOf(
-  fund: PficFundFactValue,
-  holdingStart: Date,
-): PficFundFactValue["disposition"] | string {
-  if (!markToMarketFirstYear(fund, holdingStart))
-    return fund.disposition === undefined ? undefined : saleInDollars(fund.disposition);
+function salesOf(fund: PficFundFactValue, holdingStart: Date): Line15Sale[] | string {
+  const stated = fund.disposition === undefined ? undefined : saleInDollars(fund.disposition);
+  const statedSale = stated && { sale: stated, deemed: DEEMED_SALE_ELECTIONS(fund) };
+  const sales = statedSale ? [statedSale] : [];
+  if (!markToMarketFirstYear(fund, holdingStart) || fund.sharesAtYearEnd <= 0) return sales;
   const basis = fund.markToMarket?.adjustedBasisAtYearEnd;
   if (basis === undefined) return NO_YEAR_END_BASIS;
-  return { date: LAST_DAY_OF_YEAR, amountRealized: yearEndValueUsd(fund), adjustedBasis: basis };
+  const yearEnd = {
+    date: LAST_DAY_OF_YEAR,
+    amountRealized: yearEndValueUsd(fund),
+    adjustedBasis: basis,
+  };
+  return [...sales, { sale: yearEnd, deemed: true, gainOnly: true }];
 }
 
 /* Part V of one fund, or why it cannot be figured. */
@@ -82,18 +98,17 @@ export function partVOf(fund: PficFundFactValue, holdingStart: Date): PartV | st
     const empty = { dividendsUsd: 0, dividendForeignTaxUsd: 0, dividendForeignTax: 0, events: [] };
     return { line15: empty, deemedDividend, line16Gap: DEEMED_DIVIDEND_HOLDING_PERIOD };
   }
-  const disposition = saleOf(fund, holdingStart);
-  if (typeof disposition === "string") return disposition;
+  const sales = salesOf(fund, holdingStart);
+  if (typeof sales === "string") return sales;
   const line15 = line15Of({
     holdingStart,
     currencyCode: currencyOf(fund),
     distributions: fund.section1291?.distributions ?? [],
     precedingDistributions: fund.section1291?.precedingDistributions,
-    disposition,
+    sales,
   });
   if (typeof line15 === "string") return line15;
   if (line15.events.length === 0) return { line15 };
-  const firstPficYear = fund.section1291?.firstPficYear ?? holdingStart.getUTCFullYear();
-  const line16 = line16Of(line15.events, holdingStart, firstPficYear);
+  const line16 = line16Of(line15.events, holdingStart, firstPficYearOf(fund, holdingStart));
   return typeof line16 === "string" ? { line15, line16Gap: line16 } : { line15, line16 };
 }

@@ -172,6 +172,12 @@ const amortizedCost: { [K in keyof AmortizedCost]-?: z.ZodType<AmortizedCost[K]>
   codeSection: z.string().describe("The Code section, e.g. '195'"),
   periodMonths: z.number().int().positive().describe("The amortization period in months"),
   californiaAmount: amount.optional().describe("California amount, only when it differs"),
+  californiaPeriodMonths: z
+    .union([z.number().int().positive(), z.literal("deducted")])
+    .optional()
+    .describe(
+      "California amortization period in months, when it differs. Always ask it for research costs (section 174 or 174A): California follows the old section 174, so 60 months or more, or 'deducted' when California deducts the whole cost in 2025",
+    ),
 };
 
 const depreciation: { [K in keyof ActivityDepreciation]-?: z.ZodType<ActivityDepreciation[K]> } = {

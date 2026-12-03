@@ -46,7 +46,7 @@ const line2: Bind = (form, info) => {
 };
 
 const MILITARY_PAY_IN_TAXABLE_INCOME =
-  "Form 540NR line 19 still includes the military pay of a servicemember domiciled outside California: Schedule CA (540NR) line 1a column B does not subtract that pay (the MPA) yet, and Part I line 15 takes Form 540NR line 19.";
+  "Form 540NR line 19 still includes the military pay of a servicemember domiciled outside California: Schedule CA (540NR) line 1a column B holds less than the stated pay (the MPA), and Part I line 15 takes Form 540NR line 19.";
 
 /*
  * Line 15: Form 540NR line 19 (ca-540nr-sched-p-inst-2025::sec::line-15-taxable-income::b01).

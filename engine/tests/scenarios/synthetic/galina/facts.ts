@@ -149,9 +149,14 @@ const coopSale: TradeFactValue = {
 /* What is left of her 2016 farm loss after 2023 and 2024 used part of it. */
 const carryovers: NolCarryoverRow[] = [{ yearOfLoss: 2016, carryoverTo2025: 5000 }];
 
-/* Her 2023 return, as filed: she itemized, with a capital loss and a QBI deduction. */
+/*
+ * Her 2023 return, as filed (single): she itemized, with a capital loss and a
+ * QBI deduction. Its $25,000 NOL deduction (and 2024's $10,000) was her 2016
+ * loss carried forward, not a carryback, so line 23 takes none of it.
+ */
 export const return2023: NolCarrybackYearValue = {
   taxableIncome: 28000,
+  filedJointly: false,
   netCapitalLossDeduction: 3000,
   qbiDeduction: 4000,
   agiAdjustment: 0,
@@ -159,16 +164,16 @@ export const return2023: NolCarrybackYearValue = {
   agi: 50000,
   medicalBeforeLimit: 6000,
   medicalAfterLimit: 2250,
-  nolDeducted: 25000,
   charitableContributions: 5000,
   cashGiftsTo60PercentOrganizations: 5000,
   casualtyDeduction: 4000,
   casualtyBeforeLimit: 9000,
 };
 
-/* Her 2024 return, as filed. */
+/* Her 2024 return, as filed (single). */
 export const return2024: NolCarrybackYearValue = {
   taxableIncome: 15000,
+  filedJointly: false,
   netCapitalLossDeduction: 1500,
   qbiDeduction: 2000,
   agiAdjustment: 0,
@@ -176,7 +181,6 @@ export const return2024: NolCarrybackYearValue = {
   agi: 40000,
   medicalBeforeLimit: 5000,
   medicalAfterLimit: 2000,
-  nolDeducted: 10000,
   charitableContributions: 3000,
   cashGiftsTo60PercentOrganizations: 3000,
 };

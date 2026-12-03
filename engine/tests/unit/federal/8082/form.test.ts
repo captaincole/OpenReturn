@@ -12,8 +12,10 @@ import {
   type InconsistentTreatmentFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { k1EntitiesWithRoute } from "../../../../src/federal/passThrough/receipts.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { catalog } from "../../../../src/registry.js";
+import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { urienScenario as base } from "../../../scenarios/synthetic/urien/index.js";
 
@@ -237,6 +239,72 @@ describe("Form 8082 on a schedule that arrived: the K-1 stops on the return", ()
   });
 });
 
+describe("8082-F1: a received K-1's amount reported differently reaches the return", () => {
+  const amountOnly = (items: InconsistentTreatmentFactValue["items"]) => ({
+    ...joineryValue,
+    k1Status: "received" as const,
+    irsCenter: "Ogden, UT 84201",
+    items,
+  });
+  const box1 = {
+    description: "Box 1, ordinary business income",
+    k1Box: { box: "1" },
+    amountWrong: true,
+    amountReported: 20000,
+    explanation: "The corporation left out a December invoice.",
+  };
+
+  it("the return uses column (d) for the box, and Form 8082 column (c) still reads the K-1", () => {
+    const run = evaluate(withNotice(JOINERY, amountOnly([box1])));
+    expect(run.value(COL(8, "amount_as_shown_col_c"))).toBe(18400);
+    expect(run.value(COL(8, "amount_you_report_col_d"))).toBe(20000);
+    expect(run.value("1.line.28_row_a_col_k_nonpassive_income", "schedule-e")).toBe(20000);
+    // 118,400 with the K-1 as printed, plus the 1,600 of column (e).
+    expect(run.value("line.11a", "form-1040")).toBe(120000);
+  });
+
+  it("a K-1 credit read before the limits takes column (d): $10,000 printed, $6,000 reported", () => {
+    const k1Key = joineryValue.k1Key!;
+    const k1 = base.facts.find((fact) => fact.key === k1Key)!;
+    const k1Value = k1.value as { boxes: unknown[] };
+    const withCredit = {
+      ...k1Value,
+      boxes: [...k1Value.boxes, { box: "13", code: "J", amount: 10000 }],
+    };
+    const credit = {
+      description: "Box 13 code J, work opportunity credit",
+      k1Box: { box: "13", code: "J" },
+      amountWrong: true,
+      amountReported: 6000,
+      explanation: "Two employees were not certified for the targeted group.",
+    };
+    const facts = withNotice(JOINERY, amountOnly([credit])).map((fact) =>
+      fact.key === k1Key ? { ...fact, value: withCredit } : fact,
+    );
+    const inputs = makeResolverInputs({ facts, decisions: base.decisions });
+    const received = k1EntitiesWithRoute(inputs, "form_3800");
+    expect(received.map(({ item }) => item.amount)).toEqual([6000]);
+    const run = evaluate(facts);
+    expect(run.value(COL(8, "amount_as_shown_col_c"))).toBe(10000);
+    expect(run.value(COL(8, "amount_of_change_col_e"))).toBe(-4000);
+  });
+
+  it("an item left out of the K-1 adds its box at column (d)", () => {
+    const omitted = { ...box1, k1Box: { box: "4" }, amountWrong: undefined, omitted: true };
+    const noInterest = withNotice(JOINERY, amountOnly([{ ...omitted, amountReported: 700 }]));
+    const k1Key = joineryValue.k1Key!;
+    const facts = noInterest.map((fact) => {
+      if (fact.key !== k1Key) return fact;
+      const value = fact.value as { boxes: Array<{ box: string }> };
+      return { ...fact, value: { ...value, boxes: value.boxes.filter((row) => row.box !== "4") } };
+    });
+    const run = evaluate(facts);
+    expect(run.value(COL(8, "amount_as_shown_col_c"))).toBe(0);
+    // 118,400 less the 610 of box 4 the K-1 now leaves out, plus the 700 reported.
+    expect(run.value("line.11a", "form-1040")).toBe(118490);
+  });
+});
+
 describe("Form 8082 without a K-1 fact, and who may not file", () => {
   const remic: InconsistentTreatmentFactValue = {
     entityType: "remic",
@@ -265,6 +333,98 @@ describe("Form 8082 without a K-1 fact, and who may not file", () => {
     expect(third(COL(8, "amount_as_shown_col_c"))).toBe(1500);
     expect(third(COL(8, "amount_you_report_col_d"))).toMatchObject(UNSUPPORTED);
     expect(third(COL(8, "amount_of_change_col_e"))).toMatchObject(UNSUPPORTED);
+  });
+
+  it("8082-F2: a REMIC that elected out of BBA makes the content lines a gap (who-may-not-file::b03)", () => {
+    const electedOut = { ...remic, electedOutOfBba: true, singleResidualHolder: false };
+    const run = evaluate(withNotice(makeInconsistentTreatmentFactKey("remic"), electedOut));
+    const third = copy(run, 2);
+    expect(third("0.line.2d_remic")).toMatchObject(UNSUPPORTED);
+    expect(third(COL(8, "amount_as_shown_col_c"))).toMatchObject(UNSUPPORTED);
+    expect(run.pending).toEqual([]);
+  });
+
+  it("8082-F5: a REMIC asks whether it had one residual interest holder; yes is a gap (::b03)", () => {
+    const key = makeInconsistentTreatmentFactKey("remic");
+    expect(evaluate(withNotice(key, remic)).pending).toContain(key);
+    const single = evaluate(withNotice(key, { ...remic, singleResidualHolder: true }));
+    expect(copy(single, 2)("0.line.2d_remic")).toMatchObject(UNSUPPORTED);
+    expect(single.pending).toEqual([]);
+    const several = evaluate(withNotice(key, { ...remic, singleResidualHolder: false }));
+    expect(copy(several, 2)("0.line.2d_remic")).toBe(true);
+  });
+
+  const partnership: InconsistentTreatmentFactValue = {
+    ...remic,
+    entityType: "bba_partnership",
+    entityEin: "00-0048082",
+    entityNameAndAddress: "Caemlyn Timber Partners LP\nPortland, OR 97201",
+    items: [
+      {
+        description: "Line 20, code Z, section 199A information",
+        treatmentWrong: true,
+        amountShown: 4200,
+        explanation: "The partnership's rental is a trade or business.",
+      },
+    ],
+  };
+  const FUND = makeInconsistentTreatmentFactKey("caemlyn-timber");
+
+  it("8082-F4: a BBA partnership asks about a notice of administrative proceeding; yes is a gap (::b02)", () => {
+    expect(evaluate(withNotice(FUND, partnership)).pending).toContain(FUND);
+    const noticed = { ...partnership, noticeOfAdministrativeProceeding: true };
+    const run = evaluate(withNotice(FUND, noticed));
+    expect(copy(run, 2)("0.line.2e_bba_partnership")).toMatchObject(UNSUPPORTED);
+    expect(copy(run, 2)(COL(8, "inconsistency_treatment_col_b"))).toMatchObject(UNSUPPORTED);
+    expect(run.pending).toEqual([]);
+    const none = evaluate(
+      withNotice(FUND, { ...noticed, noticeOfAdministrativeProceeding: false }),
+    );
+    expect(copy(none, 2)("0.line.2e_bba_partnership")).toBe(true);
+  });
+
+  it("8082-F6: a Form 8986 from an audit of the entity and year asks whether the notice reports its items", () => {
+    const audit = {
+      ...joinery,
+      id: "f-form_8986.caemlyn-audit",
+      key: "form_8986.caemlyn-audit",
+      value: {
+        submitter: "audited_partnership",
+        returnType: "1065",
+        partnershipName: "Caemlyn Timber Partners LP",
+        partnershipTin: "00-0048082",
+        reviewYearEnded: "2025-12-31",
+        dateFurnished: "2026-03-01",
+        adjustments: [
+          { lineNumber: "20", lineTitle: "Other information", code: "Z", netAdjustment: 0 },
+        ],
+      },
+    };
+    const answered = { ...partnership, noticeOfAdministrativeProceeding: false };
+    const facts = [...withNotice(FUND, answered), audit];
+    expect(evaluate(facts).pending).toContain(FUND);
+    const bound = [...withNotice(FUND, { ...answered, reportsAuditedItem: true }), audit];
+    const run = evaluate(bound);
+    expect(copy(run, 2)(COL(8, "inconsistency_treatment_col_b"))).toMatchObject(UNSUPPORTED);
+    // An AAR's Form 8986 binds nothing: the notice asks nothing more.
+    const aar = { ...audit, value: { ...audit.value, submitter: "aar_partnership" } };
+    expect(evaluate([...withNotice(FUND, answered), aar]).pending).not.toContain(FUND);
+  });
+
+  it("8082-F3: a trust notice with no K-1 asks which schedule did not arrive", () => {
+    const trust: InconsistentTreatmentFactValue = {
+      ...remic,
+      entityType: "trust",
+      k1Status: "not_received",
+      items: [],
+      otherExplanations: ["The trustee has not sent the 2025 statement."],
+    };
+    const key = makeInconsistentTreatmentFactKey("trust");
+    expect(evaluate(withNotice(key, trust)).pending).toContain(key);
+    const stated = { ...trust, documentsNotReceived: ["foreign_trust_statement" as const] };
+    const run = evaluate(withNotice(key, stated));
+    expect(run.pending).toEqual([]);
+    expect(copy(run, 2)("1.part3.explanations")).toMatch(/^Foreign trust statement not received\./);
   });
 
   it("a partnership that elected out of BBA makes the content lines a gap (who-may-not-file::b01)", () => {

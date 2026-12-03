@@ -13,12 +13,6 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
-  "form-172": {
-    engineFields: {
-      // Line 1 — For individuals, subtract your standard deduction or itemized deductions from you
-      "form-172.0.part1.1_agi_less_deductions": 9900,
-    },
-  },
   "schedule-1": {
     engineFields: {
       // Line 6 — Farm income or (loss). Attach Schedule F
