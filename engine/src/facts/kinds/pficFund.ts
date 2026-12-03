@@ -193,6 +193,14 @@ export interface PficPrior1294Election {
   terminatingEvent?: string;
   /* Line 22: the earnings distributed or deemed distributed by that event. */
   earningsDistributed?: number;
+  /*
+   * The event ends the election in full: a disposition of all the stock, a
+   * revocation of the QEF election, the fund no longer a QEF or a PFIC, or a
+   * voluntary termination (irs-8621-inst-2025::sec::line-22::b01;
+   * Regulations section 1.1294-1T(e)). Absent: in full when line 22 is at
+   * least line 18 or is 0, in part otherwise.
+   */
+  completeTermination?: boolean;
 }
 
 export interface PficFundFactValue {

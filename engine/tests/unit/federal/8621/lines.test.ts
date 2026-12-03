@@ -161,12 +161,12 @@ describe("Part IV: stock sold during the year", () => {
 
 describe("Part VI: section 1294 elections", () => {
   it("a full termination makes all of line 19 due", () => {
-    expect(deferredTaxDue(5000, 1850, 5000)).toBe(1850);
-    expect(deferredTaxDue(5000, 1850, 6000)).toBe(1850);
+    expect(deferredTaxDue(5000, 1850, 5000, true)).toBe(1850);
+    expect(deferredTaxDue(5000, 1850, 0, true)).toBe(1850);
   });
 
   it("a partial termination makes line 19 × line 22 / line 18 due", () => {
-    expect(deferredTaxDue(5000, 1850, 2000)).toBe(740);
+    expect(deferredTaxDue(5000, 1850, 2000, false)).toBe(740);
   });
 
   it("an outstanding election with no event fills lines 17–19 only", () => {

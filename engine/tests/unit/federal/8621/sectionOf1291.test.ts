@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import type { PficFundFactValue } from "../../../../src/facts/index.js";
 import { form8621Fund } from "../../../../src/federal/8621/fund.js";
+import { partVIColumn } from "../../../../src/federal/8621/partVI.js";
 
 const figure = (value: PficFundFactValue) => form8621Fund({ key: "pfic_fund.test", value });
 
@@ -284,5 +285,41 @@ describe("8621-F23: the holding period after a mark-to-market election ends", ()
       disposition: { date: "2025-12-31", amountRealized: 32000, adjustedBasis: 20000 },
     });
     expect(fund.partV?.line16).toMatchObject({ line16b: 12000, line16c: 0 });
+  });
+});
+
+describe("8621-F33: a section 1294 election that ends in full", () => {
+  const election = {
+    taxYear: 2023,
+    undistributedEarnings: 10000,
+    deferredTax: 3700,
+    terminatingEvent: "The fund is no longer a PFIC",
+    earningsDistributed: 0,
+  };
+
+  it("a complete termination with nothing distributed makes all of line 19 due", () => {
+    const column = partVIColumn({ ...election, completeTermination: true });
+    expect(column).toMatchObject({ line23: 3700, line25: undefined });
+    expect(typeof column === "string" ? 0 : column.line24).toBeGreaterThan(500);
+  });
+
+  it("an event that distributes nothing can only end the election in full", () => {
+    expect(partVIColumn(election)).toMatchObject({ line23: 3700 });
+  });
+
+  it("a complete termination with part of the earnings distributed: still all of line 19", () => {
+    const column = partVIColumn({
+      ...election,
+      earningsDistributed: 4000,
+      completeTermination: true,
+    });
+    expect(column).toMatchObject({ line23: 3700, line25: undefined });
+  });
+
+  it("a partial termination stays proportionate", () => {
+    expect(partVIColumn({ ...election, earningsDistributed: 4000 })).toMatchObject({
+      line23: 1480,
+      line25: 2220,
+    });
   });
 });
