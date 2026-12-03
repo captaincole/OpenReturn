@@ -78,7 +78,10 @@ export function adoptionAddBack(inputs: ResolverInputs): AdoptionAddBack {
   if (reason !== undefined) return { kind: "gap", reason };
   if (info.adoptionPartIII === "skipped") return { kind: "none" };
   if (info.adoptionPartIII !== "applies") return { kind: "waits" };
-  return { kind: "benefits", line23: sum(...(info.adoptionChildren ?? []).map((row) => row.line22)) };
+  return {
+    kind: "benefits",
+    line23: sum(...(info.adoptionChildren ?? []).map((row) => row.line22)),
+  };
 }
 
 const hasRoyaltyInterest = (inputs: ResolverInputs) =>

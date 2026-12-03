@@ -112,8 +112,7 @@ const ADJUSTMENTS = [
   "schedule-1.1.line.25",
 ];
 
-const files = (info: Form8815FilingInfo, formId: string) =>
-  info.mustFile?.[formId]?.value === true;
+const files = (info: Form8815FilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 
 /* A taxable amount beside a gross one (Form 1040 lines 4a/4b, 5a/5b, 6a/6b, 3a/3b) that is blank while the gross holds an amount. */
 const waitsBeside = (form: Form, gross: string, taxable: string) =>
