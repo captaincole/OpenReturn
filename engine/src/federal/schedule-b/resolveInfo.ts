@@ -18,6 +18,7 @@ import { filesForm8815, savingsBondExclusionScope } from "../8815/resolveInfo.js
 import { bondCreditInterest } from "../8912/interest.js";
 import { foreignAccountsOnReturn, unansweredOtherAssetKeys } from "../8938/resolveInfo.js";
 import { receivedAmounts, receivedOnReturn, type Receipt } from "../passThrough/receipts.js";
+import { bondPremium } from "./bondPremium.js";
 import type { ForeignAccountFacts, PayerAmount, ScheduleBFilingInfo } from "./filingInfo.js";
 
 /*
@@ -89,6 +90,7 @@ export function resolveScheduleBInfo(inputs: ResolverInputs): ScheduleBFilingInf
   const k1Dividends = receivedOnReturn(inputs, "dividend_list");
   // A held tax credit bond's credit that no Form 1099-INT reports is interest (federal/8912/interest.ts).
   const bondInterest = bondCreditInterest(inputs);
+  const premium = bondPremium(inputs);
   /*
    * Box 10 is accrued market discount the taxpayer includes currently under
    * section 1278(b) (irs-1099int-inst-2025::sec::box-10-market-discount::b01):
@@ -99,6 +101,7 @@ export function resolveScheduleBInfo(inputs: ResolverInputs): ScheduleBFilingInf
     ...payerAmounts(inputs, isInterestFactKey, (value) => sum(value.box1, value.box3, value.box10)),
     ...k1PayerRows(k1Interest),
     ...bondInterest,
+    ...premium.rows,
   ];
   const dividendPayers = scheduleBDividendPayers(inputs, k1Dividends);
   // The explicit decision wins; with none, a Form 8938 account fact answers Yes.
@@ -140,6 +143,12 @@ export function resolveScheduleBInfo(inputs: ResolverInputs): ScheduleBFilingInf
         rule: "fallback: a tax credit bond's interest is an engine gap (line 1)",
         value: bondInterest.some((row) => row.gap !== undefined),
       },
+      // "interest income of less than the amount shown on a Form 1099 due to amortizable bond premium" (general-instructions::b01).
+      {
+        rule: "fallback: Form 1099-INT bond premium (box 11 or 12) with the section 171 election, or the election not answered (the ABP Adjustment, line 1)",
+        value: premium.rows.length > 0,
+        triggeredByFactKeys: premium.factKeys,
+      },
       // The answer may make Part III a "Yes": the form files to ask it.
       {
         rule: "fallback: a Form 8938 Part VI asset does not say whether it is a financial account (line 7a)",
@@ -150,7 +159,9 @@ export function resolveScheduleBInfo(inputs: ResolverInputs): ScheduleBFilingInf
   });
   return {
     mustFile: { "schedule-b": resolution },
-    missingInputs: { "schedule-b": [...missingInputs(partIII), ...unansweredAssetKeys] },
+    missingInputs: {
+      "schedule-b": [...missingInputs(partIII), ...unansweredAssetKeys, ...premium.missingInputs],
+    },
     interestPayers,
     rounding: rounding === "sum_rounded_rows" ? "sum_rounded_rows" : "round_total",
     dividendPayers,
