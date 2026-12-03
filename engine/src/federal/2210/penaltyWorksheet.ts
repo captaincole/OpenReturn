@@ -102,11 +102,14 @@ export function partPenalty(part: PaidPart): number {
 /*
  * The worksheet from the required installments (line 10) and every payment
  * (estimated tax, the applied 2024 overpayment, withholding on its counted
- * days). Payments after January 15, 2026 pay earlier parts only.
+ * days, the payment with the return). Payments after January 15, 2026 pay
+ * earlier parts only. A column in noPenaltyColumns owes nothing: the fourth
+ * installment of a return filed and paid by January 31, 2026 (6654(h)).
  */
 export function penaltyWorksheet(
   installments: readonly number[],
   payments: readonly DatedPayment[],
+  noPenaltyColumns: readonly number[] = [],
 ): PenaltyWorksheet {
   const sorted = [...payments].sort((first, second) => first.day - second.day);
   const open: OpenPart[] = [];
@@ -127,6 +130,7 @@ export function penaltyWorksheet(
   for (const part of open) {
     parts.push({ column: part.column, amount: part.remaining, paidDay: PENALTY_END_2025 });
   }
-  const penaltyExact = sum(...parts.map(partPenalty));
+  const owing = parts.filter((part) => !noPenaltyColumns.includes(part.column));
+  const penaltyExact = sum(...owing.map(partPenalty));
   return { underpayments, parts, penaltyExact, penalty: roundDollars(penaltyExact) };
 }

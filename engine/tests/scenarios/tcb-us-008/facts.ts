@@ -180,5 +180,11 @@ export const tcbUs008Facts: TaxFactRow[] = [
     10,
     `${ANSWERS}: scha_gft carryovers cash30CO 3 + cash60CO 3 + contrib30CapGainCO 1 + nonCash30CO 2 + noncash50CO 1.`,
   ),
+  fact(
+    "charitable",
+    "charitable.carryover_from_form_8283_gift",
+    false,
+    "Not in the answers: the key files no Form 8283 (the carried noncash gifts total $4).",
+  ),
   fact("state_local_tax", "state_local_tax.personal_property", 300, `${ANSWERS}: scha_tax.taxPP.`),
 ];

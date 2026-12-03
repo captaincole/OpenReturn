@@ -169,6 +169,12 @@ const answers: TaxFactRow[] = [
   fact("charitable", "charitable.noncash", 0, "Verbal: none."),
   fact("charitable", "charitable.carryover", 1000, "Verbal: 2024 federal carryover."),
   fact(
+    "charitable",
+    "charitable.carryover_from_form_8283_gift",
+    false,
+    "Verbal: the carryover is from cash gifts; no Form 8283.",
+  ),
+  fact(
     "state_local_tax",
     "state_local_tax.estimated_payments",
     0,

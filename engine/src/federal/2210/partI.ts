@@ -19,7 +19,10 @@ export interface PartIInputs {
   taxAfterCredits: number;
   /* Line 2: the Schedule 2 lines that line-2::b01 lists. */
   otherTaxes: number;
-  /* Line 3: refundable credits, a positive amount the form prints in parentheses (line-3::b01). */
+  /*
+   * Line 3: refundable credits and 75% of a section 1062(a) applicable net tax
+   * liability, a positive amount the form prints in parentheses (line-3::b01).
+   */
   refundableCredits: number;
   /* Line 6: Form 1040 line 25d plus Schedule 3 line 11 (line-6::b01). */
   withholding: number;

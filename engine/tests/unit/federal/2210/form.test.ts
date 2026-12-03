@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ESTIMATED_TAX_KEYS,
+  FARMER_ESTIMATED_TAX_KEYS,
   makeAnnualizedPeriodFactKey,
   makeEstimatedTaxPaymentFactKey,
   PRIOR_YEAR_KEYS,
@@ -129,16 +130,46 @@ describe("Form 2210: who files", () => {
     expect(result.value("form-2210", "0.line.box_c_annualized_income_method")).toBeUndefined();
   });
 
-  it("no 12-month 2024 return: no 2024 tax asked, and line 9 is line 5", () => {
+  it("no 12-month 2024 return: no 2024 tax asked; the no-liability exception is", () => {
     const facts = factsWith(
       bashere,
       { [PRIOR_YEAR_KEYS.federalTax]: undefined, [PRIOR_YEAR_KEYS.federalAgi]: undefined },
       [row(bashere, PRIOR_YEAR_KEYS.noTwelveMonthReturn, true)],
     );
     const result = evaluate(bashere, facts);
+    expect(result.files("form-2210")).toBe(true);
+    expect(result.missing).toEqual([PRIOR_YEAR_KEYS.noLiabilityFullYearResident]);
+    expect(result.line1040("line.38")).toBeUndefined();
+  });
+
+  /*
+   * Law audit 2210-F2: "You had no tax liability for 2024, you were a U.S.
+   * citizen or resident alien for the entire year ..., and your 2024 tax return
+   * was (or would have been had you been required to file) for a full 12 months"
+   * (irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01; usc-26-2025::sec::s6654::e-2).
+   */
+  const noReturn = (exception: boolean) =>
+    factsWith(
+      bashere,
+      { [PRIOR_YEAR_KEYS.federalTax]: undefined, [PRIOR_YEAR_KEYS.federalAgi]: undefined },
+      [
+        row(bashere, PRIOR_YEAR_KEYS.noTwelveMonthReturn, true),
+        row(bashere, PRIOR_YEAR_KEYS.noLiabilityFullYearResident, exception),
+      ],
+    );
+
+  it("no 2024 return and the exception does not apply: line 8 blank, line 9 is line 5", () => {
+    const result = evaluate(bashere, noReturn(false));
     expect(result.missing).toEqual([]);
     expect(result.value("form-2210", "0.line.8_prior_year_tax_payment")).toBeUndefined();
     expect(result.value("form-2210", "0.line.9_required_annual_payment")).toBe(9352);
+  });
+
+  it("no 2024 return, no 2024 tax liability, a citizen all year: no penalty and no Form 2210", () => {
+    const result = evaluate(bashere, noReturn(true));
+    expect(result.files("form-2210")).toBe(false);
+    expect(result.line1040("line.38")).toBeUndefined();
+    expect(result.line1040("line.37")).toBe(1891);
   });
 });
 
@@ -198,5 +229,106 @@ describe("Form 2210: Form 1040 lines 35a, 37 and 38", () => {
     const result = evaluate(talmanes, facts);
     expect(result.missing).toEqual([ESTIMATED_TAX_KEYS.waiverAmount]);
     expect(result.line1040("line.35a")).toBeUndefined();
+  });
+});
+
+/*
+ * Law audit 2210-F3: "If you properly made an election under section 1062(a)
+ * ..., include here 75 percent of the applicable net tax liability"
+ * (irs-2210-inst-2025::sec::line-3::b01). bashere's line 3 is $1,000 (Form 1040
+ * line 29); a $4,000 applicable net tax liability adds $3,000.
+ */
+describe("Form 2210 line 3: a section 1062(a) election (2210-F3)", () => {
+  it("line 3 adds 75% of the applicable net tax liability", () => {
+    const facts = [
+      ...bashere.facts,
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability, 4000),
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate, "2025-10-01"),
+    ];
+    const result = evaluate(bashere, facts);
+    expect(result.value("form-2210", "0.line.3_other_payments_refundable_credits")).toBe(4000);
+    expect(result.value("form-2210", "0.line.4_current_year_tax")).toBe(7391);
+  });
+});
+
+/*
+ * Law audit 2210-F4: "If an overpayment is generated on your 2024 return from a
+ * payment made after April 15, 2025, treat the payment as made on the date of
+ * payment" (irs-2210-inst-2025::sec::table-1-estimated-tax-payments::b02).
+ * bashere applies a $300 overpayment; paid on August 1, 2025, it leaves
+ * column (a) and goes in column (c).
+ */
+describe("Form 2210: a 2024 overpayment from a payment after April 15, 2025 (2210-F4)", () => {
+  const line11 = (result: ReturnType<typeof evaluate>, column: string) =>
+    result.value("form-2210", `1.line.11_estimated_tax_paid_withheld_col_${column}`);
+
+  it("counts on the day of the payment, not April 15", () => {
+    const before = evaluate(bashere);
+    const facts = [
+      ...bashere.facts,
+      row(bashere, ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn, "2025-08-01"),
+    ];
+    const result = evaluate(bashere, facts);
+    expect(line11(result, "a")).toBe((line11(before, "a") as number) - 300);
+    expect(line11(result, "c")).toBe((line11(before, "c") as number) + 300);
+    expect(result.line1040("line.38") as number).toBeGreaterThan(
+      before.line1040("line.38") as number,
+    );
+  });
+
+  it("a payment on or before April 15 still counts on April 15", () => {
+    const facts = [
+      ...bashere.facts,
+      row(bashere, ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn, "2025-03-01"),
+    ];
+    expect(evaluate(bashere, facts).line1040("line.38")).toBe(50);
+  });
+});
+
+/*
+ * Law audit 2210-F5 on a whole return: bashere files and pays the balance due
+ * on March 2, 2026, so the unpaid parts stop then, not on April 15, 2026
+ * (irs-2210-inst-2025::sec::line-11::b01).
+ */
+describe("Form 2210: the return filed and paid before April 15, 2026 (2210-F5)", () => {
+  const filedOn = (date: unknown) => [
+    ...bashere.facts,
+    row(bashere, ESTIMATED_TAX_KEYS.returnFiledAndPaidOn, date),
+  ];
+
+  it("the penalty is lower than with April 15", () => {
+    const result = evaluate(bashere, filedOn("2026-03-02"));
+    expect(result.line1040("line.38") as number).toBeLessThan(50);
+    expect(result.missing).toEqual([]);
+  });
+
+  it("April 15, 2026 changes nothing", () => {
+    expect(evaluate(bashere, filedOn("2026-04-15")).line1040("line.38")).toBe(50);
+  });
+
+  it("a date that cannot be read is a gap", () => {
+    const result = evaluate(bashere, filedOn("March 2"));
+    expect(isGap(result.field("form-1040", "line.38"))).toBe(true);
+  });
+});
+
+/*
+ * Law audit 2210-F17 on a whole return: with Schedule AI periods and a section
+ * 1062(a) liability, Cade asks the day the sale's income is included.
+ */
+describe("Form 2210 Schedule AI: a section 1062(a) sale's date (2210-F17)", () => {
+  it("is asked when the liability and the periods are stated", () => {
+    const facts = [
+      ...bashere.facts,
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability, 4000),
+    ];
+    const waiting = evaluate(bashere, facts);
+    expect(waiting.missing).toEqual([FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate]);
+    expect(waiting.line1040("line.38")).toBeUndefined();
+    const dated = [
+      ...facts,
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062IncomeDate, "2025-10-01"),
+    ];
+    expect(evaluate(bashere, dated).missing).toEqual([]);
   });
 });

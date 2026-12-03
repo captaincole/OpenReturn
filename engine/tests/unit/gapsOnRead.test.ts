@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { buildCatalogFromFixtures } from "../../src/catalog.js";
-import { defineForm, readPastGap } from "../../src/defineForm.js";
+import { defineForm, readPastGap, valueOrGap } from "../../src/defineForm.js";
 import { evaluateAllForms } from "../../src/engine.js";
 import { sum } from "../../src/money.js";
 import { assumedNone, unsupported, type DerivationContext } from "../../src/types.js";
@@ -49,12 +49,14 @@ defineForm<Lines, never>(READER, {
     "0.line.5": (form) => (form[source("1")] === undefined ? unsupported("Own reason.") : 0),
     // A gap read through another line names where it starts.
     "0.line.6": (form) => sum(form["0.line.1"]),
+    // A line read with valueOrGap: the binding sees the gap and decides.
+    "0.line.8": (form) => (typeof valueOrGap(form, source("1")) === "object" ? 3 : 4),
     // A line of a form that does not file is not a gap.
     "0.line.7": (form) => sum(form[`${NOT_FILED}.0.line.1`], 2),
   },
 });
 
-const LINES = ["1", "2", "3", "4", "5", "6", "7"];
+const LINES = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
 const catalog = buildCatalogFromFixtures(
   [SOURCE, READER, NOT_FILED].map((formId) => ({
@@ -112,6 +114,10 @@ describe("a line that reads a gap", () => {
       unsupported: true,
       reason: `Reads ${READER}.0.line.1, which is not computed because ${source("1")} is not: ${GAP}`,
     });
+  });
+
+  it("keeps its value when it read the line with valueOrGap() and handled the gap", () => {
+    expect(result("8")).toMatchObject({ ok: true, value: 3 });
   });
 
   it("does not see a gap on a form that does not file", () => {

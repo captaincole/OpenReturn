@@ -6,7 +6,7 @@
 
 import type { WaiverRequest } from "../../facts/index.js";
 import { atLeast, prorateDollars } from "../../money.js";
-import { columnOfPayment, DUE_DATES_2025 } from "./dates.js";
+import { columnOfPayment, DUE_DATES_2025, EARLY_FILING_LAST_DAY_2025 } from "./dates.js";
 import { partILines, type PartIInputs, type PartILines } from "./partI.js";
 import { penaltyWorksheet, type DatedPayment, type PenaltyWorksheet } from "./penaltyWorksheet.js";
 import { scheduleAILines, type ScheduleAIColumn, type ScheduleAIInputs } from "./scheduleAI.js";
@@ -23,6 +23,32 @@ export interface Form2210Inputs {
   datedWithholding?: readonly DatedPayment[];
   /* Box C: Schedule AI's columns. */
   annualized?: Omit<ScheduleAIInputs, "requiredAnnualPayment">;
+  /*
+   * The tax paid with the 2025 return, on the day the return was filed and paid
+   * in full; absent, it counts on April 15, 2026 and changes nothing (line-11::b01).
+   */
+  returnPayment?: DatedPayment;
+}
+
+const LAST_COLUMN = DUE_DATES_2025.length - 1;
+
+/*
+ * The payment with the return for line 11 and for the worksheet. Filed and
+ * paid by January 31, 2026: line 11 column (d) takes it and the fourth
+ * installment owes no penalty (EARLY_FILING_LAST_DAY_2025). Later, it is on no
+ * line 11 column and pays earlier parts on its day (6654(b)(2)(B)).
+ */
+function withReturnPayment(payments: readonly DatedPayment[], returnPayment?: DatedPayment) {
+  if (!returnPayment) return { forColumns: payments, forWorksheet: payments, noPenalty: [] };
+  const early = returnPayment.day <= EARLY_FILING_LAST_DAY_2025;
+  const columnDay = early
+    ? Math.min(returnPayment.day, DUE_DATES_2025[LAST_COLUMN])
+    : returnPayment.day;
+  return {
+    forColumns: [...payments, { ...returnPayment, day: columnDay }],
+    forWorksheet: [...payments, returnPayment],
+    noPenalty: early ? [LAST_COLUMN] : [],
+  };
 }
 
 export interface Form2210Boxes {
@@ -91,12 +117,15 @@ function figureMethod(
     choice.actualWithholding && inputs.datedWithholding
       ? inputs.datedWithholding
       : evenWithholding(line6);
-  const payments = [...inputs.estimatedPayments, ...withholding];
+  const payments = withReturnPayment(
+    [...inputs.estimatedPayments, ...withholding],
+    inputs.returnPayment,
+  );
   return {
     ...choice,
     scheduleAI,
-    sectionA: sectionALines(installments, paymentsByColumn(payments)),
-    worksheet: penaltyWorksheet(installments, payments),
+    sectionA: sectionALines(installments, paymentsByColumn(payments.forColumns)),
+    worksheet: penaltyWorksheet(installments, payments.forWorksheet, payments.noPenalty),
   };
 }
 
