@@ -75,7 +75,10 @@ export interface DependentFactValue {
    * A child who lived with the taxpayer half the year or less: true when the
    * custodial parent released the claim on Form 8332 (1040 instructions,
    * children of divorced or separated parents), which gives this parent the
-   * child tax credit.
+   * child tax credit. True also counts when the months say more than half:
+   * the custodial parent is the one with "the greater number of nights"
+   * (26 CFR 1.152-4(d)(1)), which months do not show. A release does not
+   * apply under a multiple support agreement (form8332ReleaseApplies).
    */
   form8332Release?: boolean;
   /*
@@ -157,6 +160,20 @@ export function parseDependentFact(fact: FactRow): DependentFact | null {
 /* Every dependent fact, in the order recorded: a released child too (the qualifying-child tests read them all). */
 export function getDependentFacts(facts: ReadonlyArray<FactRow>): DependentFact[] {
   return facts.map(parseDependentFact).filter((fact): fact is DependentFact => fact !== null);
+}
+
+/*
+ * The Form 8332 release this taxpayer received, as the rules read it: "This
+ * subsection shall not apply in any case where over one-half of the support
+ * of the child is treated as having been received from a taxpayer under the
+ * provision of subsection (d)(3)" (usc-26-2025::sec::s152::e-5; "If the
+ * support of the child is determined under a multiple support agreement, this
+ * special rule does not apply, and this form should not be used",
+ * irs-8332-form-2025::sec::special-rule-for-children-of::b03). So with
+ * multipleSupportAgreement the release is false; otherwise the answer.
+ */
+export function form8332ReleaseApplies(dependent: DependentFactValue): boolean | undefined {
+  return dependent.multipleSupportAgreement === true ? false : dependent.form8332Release;
 }
 
 /* A child the taxpayer released to the other parent is not the taxpayer's dependent. */

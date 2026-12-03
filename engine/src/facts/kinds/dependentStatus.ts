@@ -11,6 +11,7 @@ import { birthMonthIn, bornEarlier } from "../../birthDate.js";
 import { ssnOf } from "../../values.js";
 import {
   ageAtYearEnd,
+  form8332ReleaseApplies,
   getDependentFacts,
   isClaimedDependent,
   isQualifyingChildRelationship,
@@ -98,7 +99,7 @@ export function youngerThanClaimant(
 function passesResidencyTest(dependent: DependentFactValue, taxYear: number): boolean | undefined {
   const lived = livedWithTaxpayerOverHalfYear(dependent, taxYear);
   if (lived !== false) return lived;
-  return dependent.form8332Release;
+  return form8332ReleaseApplies(dependent);
 }
 
 /*
@@ -137,7 +138,7 @@ export function isOtherParentsQualifyingChild(
   taxYear: number,
 ): boolean | undefined {
   const livedElsewhere =
-    dependent.form8332Release === false &&
+    form8332ReleaseApplies(dependent) === false &&
     passesQualifyingChildAgeTest(dependent, taxYear) === true &&
     isQualifyingChildRelationship(dependent.relationship) &&
     livedWithTaxpayerOverHalfYear(dependent, taxYear) === false;
