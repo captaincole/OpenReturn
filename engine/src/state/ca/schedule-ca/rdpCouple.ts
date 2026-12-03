@@ -19,24 +19,25 @@
  *   Schedule RDP line 27) and the California filing status.
  */
 
-import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import type { FormAccessor } from "../../../defineForm.js";
 import type { RdpPartnerCaliforniaValue } from "../../../facts/index.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { isUnsupported, sumOfSentParts } from "../../../lineAmount.js";
-import { atLeast, numberOrBlank } from "../../../money.js";
+import { numberOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import type { ScheduleRdpFilingInfo } from "../schedule-rdp/filingInfo.js";
 import { rdpJointReturn, SCHEDULE_P, statedPart } from "../schedule-rdp/partnerCalifornia.js";
 import { rdpFederalAgi } from "../schedule-rdp/results.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { caItemizedLine29, gamblingLossesOnScheduleALine16 } from "./itemizedWorksheet.js";
+import { deductionAnswers, scheduleAWaits } from "./partIITotals.js";
 import {
   COUPLE_COLUMN_A_FIELDS,
   coupleColumnA,
   partIIInUse,
   RDP_PARTNER_GAMBLING_GAP,
 } from "./rdpPartII.js";
+import { standardOrItemized } from "./standardDeduction.js";
 
 type AnyBinding = (form: FormAccessor<never>, info: BaseFilingInfo) => unknown;
 type Read = Record<string, unknown>;
@@ -138,12 +139,16 @@ const line29: CoupleRule = (form, info, partner) => {
   return worksheetUsed && partnerLine16 !== 0 ? unsupported(RDP_PARTNER_GAMBLING_GAP) : total;
 };
 
-/* Line 30: the larger of line 29 and the standard deduction for the California status. */
+/*
+ * Line 30: the larger of line 29 and the standard deduction for the California
+ * status, by the rules of every return (standardDeduction.ts); it waits while
+ * federal Schedule A waits (partIITotals.ts).
+ */
 const line30: CoupleRule = (form, info) => {
   const status = info.californiaFilingStatus;
-  const standard = status ? lookupStandardDeduction("state-ca", 2025, status) : undefined;
-  if (standard === undefined) return undefined;
-  return atLeast(standard, numberOrBlank(form["5.page2.total_itemized_29"]) ?? 0);
+  if (status === undefined || scheduleAWaits(form, info)) return undefined;
+  const line29 = numberOrBlank(form["5.page2.total_itemized_29"]);
+  return standardOrItemized(form, status, deductionAnswers(info as ScheduleCaFilingInfo), line29);
 };
 
 /* The couple's rule of a field; undefined when the field keeps its own rule. */

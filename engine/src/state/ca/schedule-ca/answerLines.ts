@@ -351,7 +351,10 @@ export function line6Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   if (otherCredits) return unsupported(FARM_WAGE_CREDIT_GAP);
   if (info.farmDepreciationAdjustment?.waits) return undefined;
   const depreciation = info.farmDepreciationAdjustment?.[side] ?? 0;
-  if (side === "subtraction") return positive(sum(figured?.reduction, depreciation));
+  // MANUAL EDIT: and the Form 8881 credit's reduction of the farm's deduction (farmPlanCredit.ts).
+  if (side === "subtraction") {
+    return positive(sum(figured?.reduction, depreciation, info.caFarmPlanCredit));
+  }
   // Column C: FTB 3547 and FTB 3814 line 2, FTB 3831 line 1, when deducted on Schedule F (each deductionReduction.ts).
   const credits = sameCostCredits(info, "line6");
   if (credits === undefined || isUnsupportedResult(credits)) return credits;

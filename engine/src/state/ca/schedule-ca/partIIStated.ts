@@ -47,7 +47,6 @@ export function medicalColumnC(input: {
   federalDeduction: number;
 }): number | undefined {
   const moved = input.employeeHealthInsurance + input.hsaPaidExpenses;
-  if (moved <= 0) return undefined;
   const california = atLeast(0, input.federalExpenses + moved - input.floor);
   const difference = california - input.federalDeduction;
   return difference > 0 ? difference : undefined;
@@ -73,12 +72,23 @@ export function medicalColumnC(input: {
  * $1,000; the second text alone would give $0.
  */
 function line4ColumnC(form: Form, info: ScheduleCaFilingInfo) {
-  if (!partIIInUse(form)) return undefined;
   const federalAgi = numberOrBlank(form["form-1040.line.11b"]);
   const floor =
     numberOrBlank(form["4.page2.medical_agi_threshold"]) ??
     (federalAgi === undefined ? undefined : roundDollars(federalAgi * MEDICAL_FLOOR_RATE));
-  if (floor === undefined) return undefined;
+  return line4ColumnCWithFloor(form, info, floor);
+}
+
+/*
+ * Line 4 column C with a given 7.5% floor: the floor of federal AGI, or of
+ * federal AGI less a tribal member's exempt military pay (tribalExemption.ts).
+ */
+export function line4ColumnCWithFloor(
+  form: Form,
+  info: ScheduleCaFilingInfo,
+  floor: number | undefined,
+) {
+  if (!partIIInUse(form) || floor === undefined) return undefined;
   return medicalColumnC({
     federalExpenses: sum(form["4.page2.medical_dental_expenses"]),
     // Line 17 column B: the deduction California does not allow an employee (answerLines.ts).
