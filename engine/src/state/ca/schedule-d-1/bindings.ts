@@ -181,6 +181,9 @@ function partIVLine(
 ): LineFn<number> {
   return (form, info) => {
     const gap = info.scheduleD1PartIVGap?.[column];
+    // A section 179 amount California needs and the fact does not state: every line of column (a) waits on it (resolveInfo.ts).
+    const unstated = column === "section179" ? info.scheduleD1Section179Gap : undefined;
+    if (unstated && copyIndexOf(info) === 0) return unsupported(unstated);
     if (isLine38 && gap && !info.scheduleD1Gap && copyIndexOf(info) === 0) return unsupported(gap);
     return lineOf((lines) => {
       const figured = lines.partIV[column];
