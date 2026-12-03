@@ -130,6 +130,7 @@ export * from "./kinds/educationCredits.js";
 export * from "./kinds/educationSavingsBonds.js";
 export * from "./kinds/educatorExpenses.js";
 export * from "./kinds/elderlyOrDisabledCredit.js";
+export * from "./kinds/electiveDeferrals.js";
 export * from "./kinds/employeeBusinessExpenses.js";
 export * from "./kinds/employerOwnedLifeInsurance.js";
 export * from "./kinds/empowermentZone.js";

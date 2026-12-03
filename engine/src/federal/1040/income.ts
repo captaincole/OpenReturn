@@ -97,8 +97,9 @@ export function line1f(form: Form, info: Form1040FilingInfo) {
 /*
  * MANUAL EDIT: line 1h holds the taxable amount of the disability pensions
  * received before the minimum retirement age (irs-1040-inst-2025::sec::line-1h::b02)
- * and of corrective distributions (code 8, ::line-1h::b03). Code P or B and
- * excess deferrals make it unsupported (line1hGaps.ts). Strike benefits have
+ * and of corrective distributions (code 8, ::line-1h::b03), and excess elective
+ * deferrals (::line-1h::b01, excessDeferrals.ts). Code P or B makes it
+ * unsupported (line1hGaps.ts). Strike benefits have
  * no fact, and a retired public safety officer's premium exclusion ("PSO",
  * irs-1040-inst-2025::sec::insurance-premiums-for-retired::b03) has no answer.
  * It also holds Form 3903 line 4 − line 3 when more than 0 (irs-3903-inst-2025::sec::line-5::b01).
@@ -111,6 +112,7 @@ export function line1hAmount(_: unknown, info: Form1040FilingInfo) {
     sumOrBlank(
       info.disabilityPensionWages,
       info.correctiveDistributionWages,
+      info.excessDeferralWages,
       info.movingReimbursementExcess,
     ),
   );

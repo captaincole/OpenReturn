@@ -124,9 +124,11 @@ export interface Form1040FilingInfo
   disabilityPensionWages?: number;
   /** Line 1h: corrective distributions (1099-R code 8 from an employer plan). */
   correctiveDistributionWages?: number;
+  /** Line 1h: excess elective deferrals not from Roth contributions (excessDeferrals.ts); undefined when none. */
+  excessDeferralWages?: number;
   /** Line 1h waits: a disability pension's answer, or a taxable amount, is missing. */
   line1hWaits?: boolean;
-  /** Line 1h: why it cannot be figured (a corrective distribution, excess deferrals); undefined when it can. */
+  /** Line 1h: why it cannot be figured (a corrective distribution); undefined when it can. */
   line1hGap?: string;
   /** Lines 5a–5c. */
   pensionDistributions?: RetirementLine;
