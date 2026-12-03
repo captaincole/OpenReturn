@@ -91,6 +91,8 @@ function answers(
   const withholdingFacts = getDatedWithholdingFacts(inputs.facts);
   const datedWithholding = datedPayments(withholdingFacts);
   if (withholdingFacts.length > 0 && datedWithholding === undefined) return undefined;
+  const returnFiledAndPaidOn = statedDay(inputs, ESTIMATED_TAX_KEYS.returnFiledAndPaidOn);
+  if (returnFiledAndPaidOn === "bad date") return undefined;
   const noTwelveMonthReturn = inputs.factByKey.get(PRIOR_YEAR_KEYS.noTwelveMonthReturn) === true;
   const request = inputs.factByKey.get(ESTIMATED_TAX_KEYS.waiverRequest);
   const joint = inputs.factByKey.get(PRIOR_YEAR_KEYS.filedJointReturn);
@@ -106,6 +108,7 @@ function answers(
       ? { request, amount: num(inputs, ESTIMATED_TAX_KEYS.waiverAmount) }
       : undefined,
     datedWithholding: withholdingFacts.length > 0 ? datedWithholding : undefined,
+    returnFiledAndPaidOn,
     section1062NetTaxLiability: num(inputs, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability),
     annualizedPeriods: periods.complete ? periods.values : undefined,
     annualizedPeriodsIncomplete: periods.stated.length > 0 && !periods.complete,
@@ -115,9 +118,9 @@ function answers(
 
 const MUST_FILE_2210_KEY = "decisions.scope.must_file_2210";
 
-/* The stated day of the payment that made the 2024 overpayment (dates.ts, overpaymentDay). */
-function overpaymentPaidOn(inputs: ResolverInputs): DayNumber | undefined | "bad date" {
-  const stated = inputs.factByKey.get(ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn);
+/* A stated day ("YYYY-MM-DD"), undefined when not stated, "bad date" when it cannot be read. */
+function statedDay(inputs: ResolverInputs, key: string): DayNumber | undefined | "bad date" {
+  const stated = inputs.factByKey.get(key);
   if (stated === undefined) return undefined;
   const day = typeof stated === "string" ? dayNumber(stated) : undefined;
   return day === undefined ? "bad date" : day;
@@ -214,7 +217,7 @@ export function resolve2210Info(inputs: ResolverInputs): Form2210FilingInfo {
         fallbacks: mustFileFallbacks(inputs),
       }));
   const dated = datedPayments(paymentFacts);
-  const overpaidOn = overpaymentPaidOn(inputs);
+  const overpaidOn = statedDay(inputs, ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn);
   const payments = dated &&
     overpaidOn !== "bad date" && [
       ...(overpayment === undefined

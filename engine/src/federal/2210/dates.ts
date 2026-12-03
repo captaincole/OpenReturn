@@ -87,6 +87,14 @@ export const RATE_PERIODS_2025: readonly RatePeriod[] = [
 /* The worksheet counts no day after April 15, 2026 (line 12). */
 export const PENALTY_END_2025 = knownDay("2026-04-15");
 
+/*
+ * "If you file your return and pay the tax due by January 31, 2026, include on
+ * line 11, column (d), the amount of tax you pay with your tax return. In this
+ * case, you won't owe a penalty for the payment due on January 15, 2026"
+ * (table-1-estimated-tax-payments::b02; usc-26-2025::sec::s6654::h).
+ */
+export const EARLY_FILING_LAST_DAY_2025 = knownDay("2026-01-31");
+
 /* The 2024 overpayment applied to 2025: "treat the payment as made on April 15, 2025" (line-11::b01). */
 export const OVERPAYMENT_APPLIED_DAY = DUE_DATES_2025[0];
 

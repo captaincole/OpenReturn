@@ -1,5 +1,6 @@
 import type { AnnualizedPeriodFactValue, WaiverRequest } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { DayNumber } from "./dates.js";
 import type { DatedPayment } from "./penaltyWorksheet.js";
 
 /* The answers Form 2210 reads, from the facts (resolveInfo.ts). */
@@ -16,6 +17,8 @@ export interface Form2210Answers {
   waiver?: { request: WaiverRequest; amount?: number };
   /* Box D: withholding on its counted days, as stated; it must add up to line 6. */
   datedWithholding?: DatedPayment[];
+  /* The day the return was filed and its balance paid (estimated_tax_penalty.return_filed_and_paid_on). */
+  returnFiledAndPaidOn?: DayNumber;
   /* Box C: Schedule AI columns (a)–(c), present only when all three are stated. */
   annualizedPeriods?: AnnualizedPeriodFactValue[];
   /* Some periods are stated and some are not: the form waits for the rest. */

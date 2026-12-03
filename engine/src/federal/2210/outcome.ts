@@ -4,7 +4,9 @@
  * 35a, 37 and 38 read the outcome.
  */
 
-import { sum } from "../../money.js";
+import { valueOrGap } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
+import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { standardDeduction } from "../1040/deductions.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
@@ -12,6 +14,7 @@ import { SECTION_1062_SHARE } from "../2210-f/lines.js";
 import type { Form2210Answers, Form2210FilingInfo } from "./filingInfo.js";
 import { form2210, type Form2210Inputs, type Form2210Result } from "./form.js";
 import { partILines, type PartIInputs, type PartILines } from "./partI.js";
+import type { DatedPayment } from "./penaltyWorksheet.js";
 import {
   partIGap,
   partIReturnAmounts,
@@ -116,6 +119,25 @@ function datedWithholdingGap(answers: Form2210Answers, lines: PartILines): strin
 }
 
 /*
+ * The tax paid with the return on the stated day: Form 1040 line 24 less line
+ * 33, the balance due before the penalty ("Any payment made on your balance due
+ * return for 2025. Use the date you filed ... or April 15, 2026, whichever is
+ * earlier"; irs-2210-inst-2025::sec::line-11::b01). Undefined with no day.
+ */
+function returnPayment(
+  form: ReturnAccessor,
+  answers: Form2210Answers,
+): DatedPayment | undefined | "waiting" | Unsupported {
+  const day = answers.returnFiledAndPaidOn;
+  if (day === undefined) return undefined;
+  const tax = valueOrGap(form, "form-1040.line.24");
+  if (isUnsupported(tax)) return tax;
+  const paid = numberOrBlank(form["form-1040.line.33"]);
+  if (typeof tax !== "number" || paid === undefined) return "waiting";
+  return { day, amount: atLeast(0, tax - paid) };
+}
+
+/*
  * The pure form's inputs, or why they are not ready.
  *
  * DECISION (2026-11-24): two official texts differ for a person who had no
@@ -145,7 +167,9 @@ function formInputs(
       : answers.priorYearTax === undefined || answers.priorYearAgi === undefined) ||
     (answers.waiver?.request === "part" && answers.waiver.amount === undefined) ||
     answers.annualizedPeriodsIncomplete;
-  if (!amounts || waits || !info.filingStatus) return "waiting";
+  const paidWithReturn = returnPayment(form, answers);
+  if (!amounts || waits || !info.filingStatus || paidWithReturn === "waiting") return "waiting";
+  if (isUnsupported(paidWithReturn)) return paidWithReturn;
   const partI = partIInputs(amounts, answers, info.filingStatus === "married_filing_separately");
   const lines = partILines(partI);
   const withholdingGap = datedWithholdingGap(answers, lines);
@@ -168,6 +192,7 @@ function formInputs(
     estimatedPayments: answers.estimatedPayments,
     datedWithholding: answers.datedWithholding,
     annualized,
+    returnPayment: paidWithReturn,
   };
 }
 

@@ -283,3 +283,30 @@ describe("Form 2210: a 2024 overpayment from a payment after April 15, 2025 (221
     expect(evaluate(bashere, facts).line1040("line.38")).toBe(50);
   });
 });
+
+/*
+ * Law audit 2210-F5 on a whole return: bashere files and pays the balance due
+ * on March 2, 2026, so the unpaid parts stop then, not on April 15, 2026
+ * (irs-2210-inst-2025::sec::line-11::b01).
+ */
+describe("Form 2210: the return filed and paid before April 15, 2026 (2210-F5)", () => {
+  const filedOn = (date: unknown) => [
+    ...bashere.facts,
+    row(bashere, ESTIMATED_TAX_KEYS.returnFiledAndPaidOn, date),
+  ];
+
+  it("the penalty is lower than with April 15", () => {
+    const result = evaluate(bashere, filedOn("2026-03-02"));
+    expect(result.line1040("line.38") as number).toBeLessThan(50);
+    expect(result.missing).toEqual([]);
+  });
+
+  it("April 15, 2026 changes nothing", () => {
+    expect(evaluate(bashere, filedOn("2026-04-15")).line1040("line.38")).toBe(50);
+  });
+
+  it("a date that cannot be read is a gap", () => {
+    const result = evaluate(bashere, filedOn("March 2"));
+    expect(isGap(result.field("form-1040", "line.38"))).toBe(true);
+  });
+});

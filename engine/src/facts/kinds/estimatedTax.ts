@@ -52,6 +52,15 @@ export const ESTIMATED_TAX_KEYS = {
    * line 19; on Form 2210-F, the dotted line next to line 16).
    */
   waiverAmount: "estimated_tax_penalty.waiver_amount",
+  /*
+   * "YYYY-MM-DD": the day the 2025 return was (or will be) filed with its
+   * balance due paid in full, recorded only when that is before April 15,
+   * 2026. Form 2210 counts the tax paid with the return on that day; filed and
+   * paid by January 31, 2026, the January 15 installment owes no penalty
+   * (irs-2210-inst-2025::sec::line-11::b01, table-1-estimated-tax-payments::b02;
+   * 26 U.S.C. 6654(b)(2), 6654(h)). Absent, the payment counts on April 15, 2026.
+   */
+  returnFiledAndPaidOn: "estimated_tax_penalty.return_filed_and_paid_on",
 } as const;
 
 /* A dated amount: an estimated tax payment, or federal income tax withheld on that day. */

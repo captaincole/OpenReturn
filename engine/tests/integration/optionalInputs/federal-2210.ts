@@ -12,6 +12,11 @@ export const OPTIONAL: Array<[RegExp, string]> = [
       "absent, the overpayment counts on April 15, 2025 (Table 1, table-1-estimated-tax-payments::b02)",
   ],
   [
+    /^estimated_tax_penalty\.return_filed_and_paid_on$/,
+    "recorded only when the 2025 return is filed and its balance paid before April 15, 2026; " +
+      "absent, the payment with the return counts on April 15, 2026 (line-11::b01)",
+  ],
+  [
     /^estimated_tax_penalty\.waiver_request$/,
     "recorded only when the taxpayer asks for a waiver of the penalty (Form 2210 box A or B)",
   ],

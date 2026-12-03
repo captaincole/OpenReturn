@@ -104,6 +104,7 @@ Not now: each needs a fact the engine does not have (a section 965 election), an
 
 - The 2024 overpayment applied counts on April 15, 2025, unless `estimated_tax.prior_year_overpayment_paid_on` states the later day of the payment that made it; it then counts on that day (table-1-estimated-tax-payments::b02; law audit 2210-F4).
 - Section 965 net tax liability is not taken out (line-1::b01): the engine has no fact for it. Changes dollars: only with that election. A section 1062(a) election is read from `farmer_estimated_tax.section_1062_net_tax_liability`: line 3 adds 75% of it (law audit 2210-F3).
+- The payment with the return counts on the day stated by `estimated_tax_penalty.return_filed_and_paid_on` (Form 1040 line 24 less line 33); filed and paid by January 31, 2026, line 11 column (d) takes it and the fourth installment owes no penalty (6654(h)). Absent, it counts on April 15, 2026, the latest day, so the penalty is never too low (law audit 2210-F5).
 - Line 28 below $400 is tested on net earnings (profit × 92.35%), as Schedule SE line 4c does (line-28::b01). Changes dollars: no in practice.
 - "Line 8 (additional tax on distributions only)" (line-2::b01): the engine's Schedule 2 line 8 holds only Form 5329 Part I, so it is taken whole. Changes dollars: no today.
 - Schedule AI Part II prints all four columns when any period has net earnings from self-employment.
