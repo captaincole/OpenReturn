@@ -68,8 +68,18 @@ export interface RentalFactValue {
   /* Line 2: days rented at fair rental value, and days of personal use. */
   fairRentalDays?: number;
   personalUseDays?: number;
-  /* Line 2: the spouses elect to treat it as a qualified joint venture. */
+  /*
+   * Line 2: the spouses elect to treat it as a qualified joint venture. Each
+   * spouse reports an interest as a separate property (owner taxpayer or spouse)
+   * and checks the box on each (irs-1040se-inst-2025::sec::qualified-joint-venture-qjv::b02).
+   */
   qualifiedJointVenture?: boolean;
+  /*
+   * With the QJV election: each spouse materially participated in the rental
+   * business on their own, not only through the other spouse's work
+   * (section 761(f)(2)(B), "without regard to paragraph (5)" of section 469(h)).
+   */
+  bothSpousesMateriallyParticipated?: boolean;
   /* Line 3. */
   rentsReceived?: number;
   /* Line 4. */

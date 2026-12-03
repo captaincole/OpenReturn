@@ -66,6 +66,13 @@ Decisions are in `DECISIONS.md`.
 10. **Line 43 and a home.** A home rental is not passive, so a real estate professional's
    line 43 counts it with the rentals in which they materially participated. Not now:
    rare, and line 43 is a reconciliation that changes no tax.
+11. **A QJV in one column.** The instructions want each spouse's interest "as separate
+   properties on line 1" (`irs-1040se-inst-2025::sec::qualified-joint-venture-qjv::b02`).
+   The engine checks the box on each spouse's property, and also on one jointly owned
+   property when the election's tests hold (`columns.ts qualifiedJointVentureBox`), as
+   the TaxCalcBench key of tcb-us-005 does. Default: a joint column stays one column;
+   the joint return's totals are the same either way. A split by each spouse's
+   interest needs the shares, which the fact does not hold.
 
 ## Pattern change
 

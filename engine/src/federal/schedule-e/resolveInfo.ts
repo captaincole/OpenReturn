@@ -26,7 +26,7 @@ import {
   selfRentalState,
   spousePropertiesOnReturn,
 } from "../rentals/passive.js";
-import { PROPERTY_COLUMNS, rentalColumnsOf } from "./columns.js";
+import { PROPERTY_COLUMNS, qualifiedJointVentureOpen, rentalColumnsOf } from "./columns.js";
 import type { ScheduleEFilingInfo } from "./filingInfo.js";
 import { deductionChoiceNeeded, netIncomeOrLoss, personalUseUnknown } from "./lines.js";
 import { homeCarryoversOpen } from "./personalUse.js";
@@ -50,7 +50,8 @@ function missingPropertyAnswer(value: RentalFactValue): boolean {
 }
 
 /*
- * A property whose line 1a–2 answers or personal-use days are unstated, whose
+ * A property whose line 1a–2 answers (the QJV election's tests among them) or
+ * personal-use days are unstated, whose
  * line 21 loss waits on the at-risk answer (irs-1040se-inst-2025::sec::line-21::b01),
  * or a home whose carryovers from last year are unstated (personalUse.ts):
  * ask for the fact again.
@@ -59,11 +60,13 @@ function openPropertyKeys(
   properties: Array<{ key: string; value: RentalFactValue }>,
   professional: boolean | undefined,
   linked: ReturnType<typeof miscRentsAndRoyaltiesByProperty>,
+  status: string | undefined,
 ): string[] {
   return properties
     .filter(
       ({ key, value }) =>
         missingPropertyAnswer(value) ||
+        qualifiedJointVentureOpen(value, status) ||
         missingMiscAmount(value, linked.get(key)) ||
         personalUseUnknown(value) ||
         homeCarryoversOpen(value) ||
@@ -262,6 +265,7 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
             columns,
             professional,
             miscRentsAndRoyaltiesByProperty(inputs.facts),
+            status,
           ).map((key) => [key, undefined]),
         ),
         ...Object.fromEntries(overflowKeys.map((key) => [key, undefined])),

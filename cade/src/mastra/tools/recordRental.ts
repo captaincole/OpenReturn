@@ -74,7 +74,15 @@ export const recordRental = createTool({
     qualifiedJointVenture: z
       .boolean()
       .optional()
-      .describe("Line 2: the spouses elected to treat the rental business as a QJV"),
+      .describe(
+        "Line 2: the spouses elected to treat the rental business as a QJV. Record each spouse's share as its own property (owner taxpayer, then spouse), each with this set",
+      ),
+    bothSpousesMateriallyParticipated: z
+      .boolean()
+      .optional()
+      .describe(
+        "With the QJV election: each spouse materially participated in the rental business through their own work, not only through the other spouse's",
+      ),
     rentsReceived: amount.optional().describe("Line 3: rents received"),
     royaltiesReceived: amount.optional().describe("Line 4: royalties received (1099-MISC box 2)"),
     expenses: z

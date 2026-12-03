@@ -43,6 +43,32 @@ function withDeductionChoice<T extends { value: RentalFactValue }>(
   });
 }
 
+/*
+ * Line 2's QJV box: true when the election holds, false when it cannot, and
+ * undefined while a test of it is unstated. A qualified joint venture is "any
+ * joint venture involving the conduct of a trade or business" whose only members
+ * are the spouses, who both "materially participate (within the meaning of
+ * section 469(h) without regard to paragraph (5) thereof)", on a joint return
+ * (usc-26-2025::sec::s761::f; irs-1040se-inst-2025::sec::qualified-joint-venture-qjv::b01:
+ * "Mere joint ownership of property that is not a trade or business does not
+ * qualify"). The box goes "for each property that is part of the QJV" (::b02):
+ * each spouse's separate property, or a jointly owned property in one column.
+ */
+export function qualifiedJointVentureBox(
+  property: RentalFactValue,
+  filingStatus: string | undefined,
+): boolean | undefined {
+  if (property.qualifiedJointVenture !== true || filingStatus !== "married_filing_jointly")
+    return false;
+  const tests = [property.tradeOrBusiness, property.bothSpousesMateriallyParticipated];
+  if (tests.includes(false)) return false;
+  return tests.includes(undefined) ? undefined : true;
+}
+
+/* A QJV property whose election waits on a test: ask for the property again. */
+export const qualifiedJointVentureOpen = (property: RentalFactValue, status: string | undefined) =>
+  property.propertyType !== "royalties" && qualifiedJointVentureBox(property, status) === undefined;
+
 export function rentalColumnsOf(inputs: ResolverInputs): RentalColumns {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   // MANUAL EDIT: a Form 7205 deduction, or a Form 3115 adjustment, the decision keeps off the return is a gap (7205/declined.ts, 3115/declined.ts).
