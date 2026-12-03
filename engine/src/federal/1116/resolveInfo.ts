@@ -63,7 +63,8 @@ function decidedToFile(inputs: ResolverInputs, shortId: string): boolean {
 
 /*
  * The election (irs-1116-inst-2025::sec::publications-see-pub-514-foreign-tax-credit-for::b01, b02):
- * all foreign income passive, all of it and its taxes on payee statements, and
+ * all foreign income passive, all of it and its taxes on payee statements (a
+ * 1099 or a trust K-1, not a foreign account's own statement: sources.ts), and
  * the creditable taxes no more than the limit. Form 2555 income is general
  * category income, so it ends the election. A stated carryover above 0 does
  * too: the election year cannot use one (part-iii-figuring-the-credit::b03, b04).
