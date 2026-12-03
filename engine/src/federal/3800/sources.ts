@@ -48,6 +48,7 @@ import { smallEmployerHealthSourcesOf } from "../8941/form3800.js";
 import { paidLeaveCreditSourcesOf } from "../8994/form3800.js";
 import type { ReceivedItem } from "../passThrough/receipts.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
+import { carrybackGap } from "./carryback.js";
 import { gap, type Cell } from "./cells.js";
 import { TAX_YEAR, type Carryover } from "./credits.js";
 import type { CreditSource, Form3800Sources } from "./filingInfo.js";
@@ -139,6 +140,8 @@ function carryoverGap(value: CreditCarryoverFact["value"]): string | undefined {
   if (value.originYear > TAX_YEAR && value.line.startsWith("2")) {
     return "Lines 2a through 2zz take carryforwards only (line-2-3::b01).";
   }
+  const pastCarryback = carrybackGap(value.line, value.originYear);
+  if (pastCarryback) return pastCarryback;
   if (RESEARCH_LINES.includes(value.line)) {
     return "A research credit carryover shares the research credit limitation with the credit of the year, and Part I line 4 then takes only its allowable part (part-iv-2::b02); the engine does not split it.";
   }

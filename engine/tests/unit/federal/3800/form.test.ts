@@ -306,3 +306,17 @@ describe("Parts V and VI copies", () => {
     expect(form3800CopyCount(undefined)).toBe(1);
   });
 });
+
+describe("a carryback past its period (3800-F11)", () => {
+  it("a $5,000 Form 8826 carryback from 2027 is a gap, not $5,000 on line 5", () => {
+    const late = row("other", makeCreditCarryoverFactKey("access-2027"), {
+      sourceForm: "8826",
+      line: "1e",
+      originYear: 2027,
+      amount: 5_000,
+      passive: false,
+    });
+    const run = evaluate([...base.facts, late]);
+    expect(isGap(run.field("form-3800", "0.line.5_carrybacks_from_2026"))).toBe(true);
+  });
+});
