@@ -42,6 +42,18 @@ const total =
     return figures.gap ? unsupported(figures.gap) : read(figures);
   };
 
+/*
+ * The columns a row states as the taxpayer gave them (description, date, Code
+ * section). Every other column is figured, and with the activity's gap it is
+ * that gap, as lines 4 to 14b are: the rows hold the same figures.
+ */
+const STATED_COLUMNS: ReadonlyArray<string> = [
+  "description",
+  "date_placed_in_service",
+  "date_amortization_begins",
+  "code_section",
+];
+
 function rowBindings<Row>(
   line: "3" | "9",
   rowsOf: (figures: Form3885AFigures) => Row[],
@@ -56,7 +68,10 @@ function rowBindings<Row>(
         const rows = rowsOf(figures);
         if (rows.length > TABLE_ROWS) return unsupported(MORE_ROWS);
         const row = rows[index];
-        return row === undefined ? undefined : read(row);
+        if (row === undefined) return undefined;
+        return figures.gap && !STATED_COLUMNS.includes(column)
+          ? unsupported(figures.gap)
+          : read(row);
       };
     }
   }
@@ -67,7 +82,7 @@ function rowBindings<Row>(
  * Line 3 (ca-3885a-inst-2025::sec::line-3::b01): each asset placed in service in
  * 2025, with the California basis; column (e) is the recovery period in years.
  */
-const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line3, {
+export const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line3, {
   description: (row) => row.asset.description,
   date_placed_in_service: (row) => ISODate.usSlash(isoDate(row.asset.placedInService)),
   california_basis: (row) => row.basis,
@@ -81,7 +96,7 @@ const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line
 });
 
 /* Line 9 (::line-9::b01): each cost whose amortization begins in 2025; column (e) in months. */
-const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) => figures.line9, {
+export const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) => figures.line9, {
   description: (row) => row.cost.description,
   date_amortization_begins: (row) => ISODate.usSlash(isoDate(row.cost.beginsOn)),
   california_basis: (row) => row.basis,
@@ -101,7 +116,9 @@ export function register(): void {
       "0.header.business_or_activity": (_, info) => activityOf(info)?.name,
       // Line 1 (ca-3885a-inst-2025::sec::line-1::b01): passive or nonpassive.
       "0.line.1_activity_type": (_, info) => {
-        const passive = activityOf(info)?.passive;
+        const activity = activityOf(info);
+        if (activity?.passiveGap) return unsupported(activity.passiveGap);
+        const passive = activity?.passive;
         return passive === undefined ? undefined : passive ? "passive" : "nonpassive";
       },
       // Line 2: the Tangible Property Expense Worksheet line 12; its line 11 is not modeled.

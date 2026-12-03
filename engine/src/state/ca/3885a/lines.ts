@@ -12,13 +12,18 @@ import type {
   AmortizedCost,
   DepreciableAsset,
 } from "../../../facts/index.js";
-import { businessBasis, firstYearDepreciation } from "../../../federal/4562/assets.js";
+import {
+  businessBasis,
+  firstYearDepreciation,
+  placedIn2025,
+} from "../../../federal/4562/assets.js";
 import {
   activityDepreciation,
   amortizationExact,
   amortizationThisYear,
   form4562Figures,
   line44,
+  midQuarterApplies,
 } from "../../../federal/4562/lines.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 
@@ -66,13 +71,55 @@ export interface Form3885AFigures {
   line14b: number | undefined;
 }
 
+/*
+ * The California basis before the California section 179 expense: the stated
+ * one, else cost times business use. The federal return lowers the basis by
+ * the credits of Forms 8882, 8900 and 8908 and the Form 7205 deduction
+ * (basisReduction); California does not. A reference to "Federal tax credits"
+ * does not apply in California (ca-rtc-2025::sec::s17024.5::b-9), so the basis
+ * reductions of section 1016(a)(28), (29) and (32) for the section 45F, 45G and
+ * 45L credits do not either, and "Section 179D ... shall not apply"
+ * (ca-rtc-2025::sec::s17257.2::text), so neither does section 1016(a)(31).
+ */
+const californiaCostBasis = (asset: DepreciableAsset) =>
+  asset.californiaBasis ?? businessBasis({ ...asset, basisReduction: undefined });
+
 /* ::line-3::b01: the California basis is cost less the California section 179 expense. */
-function californiaAssetRow(asset: DepreciableAsset): CaliforniaAssetRow {
-  const basis = roundDollars(
-    (asset.californiaBasis ?? businessBasis(asset)) - (asset.californiaSection179Elected ?? 0),
+const californiaDepreciableBasis = (asset: DepreciableAsset) =>
+  californiaCostBasis(asset) - (asset.californiaSection179Elected ?? 0);
+
+/*
+ * The mid-quarter test of section 168(d)(3) on the California bases: California
+ * applies section 168 (ca-rtc-2025::sec::s17201::a), and the test adds "the
+ * depreciable bases" of the year's property (cfr-26-2025::sec::s1.168(d)-1::b-4),
+ * after the section 179 expense and the business use. A California basis that
+ * is not the federal one can pass the 40% line where the federal bases do not.
+ * The same property counts as on Form 4562 (federal/4562/lines.ts conventionGap):
+ * the year's personal property, less what left the business that year.
+ * Undefined with no such property; the federal test (its gap) covers the case of
+ * several activities.
+ */
+function californiaConvention(assets: DepreciableAsset[]): "MQ" | "HY" | undefined {
+  const personal = assets.filter(
+    (asset) => asset.convention !== "MM" && placedIn2025(asset) && asset.sameYearExit === undefined,
   );
+  if (personal.length === 0) return undefined;
+  const items = personal.map((asset) => ({
+    basis: californiaDepreciableBasis(asset),
+    placedInService: asset.placedInService,
+  }));
+  return midQuarterApplies(items) ? "MQ" : "HY";
+}
+
+/* ::line-3::b01: one row, with the convention of California's mid-quarter test. */
+function californiaAssetRow(
+  asset: DepreciableAsset,
+  convention: "MQ" | "HY" | undefined,
+): CaliforniaAssetRow {
+  const basis = roundDollars(californiaDepreciableBasis(asset));
+  const figured = asset.convention === "MM" || !convention ? asset : { ...asset, convention };
   // The same rounding rule as Form 4562 column (g), on the California basis.
-  return { asset, basis, depreciation: firstYearDepreciation(asset, basis) };
+  return { asset, basis, depreciation: firstYearDepreciation(figured, basis) };
 }
 
 /*
@@ -115,9 +162,10 @@ function difference(california: number | undefined, federal: number | undefined)
 export function form3885AFigures(depreciation: ActivityDepreciation): Form3885AFigures {
   const gap = gapOf(depreciation);
   // Listed property is a gap above; line 3 lists the other 2025 assets.
+  const convention = californiaConvention(depreciation.assets ?? []);
   const line3 = (depreciation.assets ?? [])
     .filter((asset) => !asset.listedProperty)
-    .map(californiaAssetRow);
+    .map((asset) => californiaAssetRow(asset, convention));
   const line4 = sumOrBlank(...line3.map((row) => row.depreciation));
   const line5 = roundDollars(
     depreciation.californiaPriorYearDepreciation ?? depreciation.priorYearMacrs,

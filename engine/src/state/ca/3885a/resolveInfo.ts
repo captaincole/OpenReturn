@@ -1,43 +1,30 @@
-import type { RentalFactValue } from "../../../facts/index.js";
 import { depreciationActivities } from "../../../federal/4562/resolveInfo.js";
-import { selfRentalState } from "../../../federal/rentals/passive.js";
-import { netIncomeOrLoss } from "../../../federal/schedule-e/lines.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type { Form3885AActivity, Form3885AFilingInfo } from "./filingInfo.js";
 import { form3885AFigures, mustFile3885A } from "./lines.js";
+import { rentalLine1 } from "./rentalPassive.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3885a";
 
 /*
- * ca-3885a-inst-2025::sec::line-1::b01: a passive activity is a trade or business
- * the owner did not materially participate in, and California does not conform
- * to the federal rule that a real estate professional's rental is not passive.
- * So a rental is passive, except a self-rental with net income, which is
- * nonpassive (federal/rentals/passive.ts selfRentalState); a royalty follows its
- * royaltyActivity answer.
+ * Every business and rental of this return with depreciation answers (Form
+ * 4562's list), with line 1: a business is passive when the owner did not
+ * materially participate; a rental by California's test (rentalPassive.ts).
  */
-function rentalPassive(property: RentalFactValue): boolean | undefined {
-  if (property.propertyType === "royalties") {
-    return property.royaltyActivity === undefined
-      ? undefined
-      : property.royaltyActivity === "passive";
-  }
-  const selfRental = selfRentalState(property, netIncomeOrLoss(property));
-  if (selfRental === undefined) return undefined;
-  return selfRental !== "recharacterized";
-}
-
-/* Every business and rental of this return with depreciation answers (Form 4562's list), with line 1. */
 export function caDepreciationActivities(inputs: ResolverInputs): Form3885AActivity[] {
-  return depreciationActivities(inputs).map((activity) => ({
-    ...activity,
-    passive:
-      activity.kind === "rental"
-        ? rentalPassive(activity.rental)
-        : activity.business.materiallyParticipated === undefined
-          ? undefined
-          : !activity.business.materiallyParticipated,
-  }));
+  return depreciationActivities(inputs).map((activity) => {
+    if (activity.kind === "rental") {
+      const line1 = rentalLine1(inputs, activity.factKey, activity.rental);
+      return {
+        ...activity,
+        passive: line1.passive,
+        passiveGap: line1.gap,
+        passiveWaitingKeys: line1.waitingKeys,
+      };
+    }
+    const participated = activity.business.materiallyParticipated;
+    return { ...activity, passive: participated === undefined ? undefined : !participated };
+  });
 }
 
 /*
@@ -69,9 +56,11 @@ export function resolve3885AInfo(inputs: ResolverInputs): Form3885AFilingInfo {
       },
     ],
   });
+  // Line 1 of a self-rental waits for its California carryover (rentalPassive.ts).
+  const waiting = activities.flatMap((activity) => activity.passiveWaitingKeys ?? []);
   return {
     mustFile: { "form-3885a": resolution },
-    missingInputs: { "form-3885a": [] },
+    missingInputs: { "form-3885a": resolution.value === true ? waiting : [] },
     form3885aActivities: activities,
   };
 }
