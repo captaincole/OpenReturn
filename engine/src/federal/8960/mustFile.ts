@@ -35,7 +35,7 @@ import { form5471IncomeUpperBound } from "../5471/receivers.js";
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { form6252IncomeUpperBound, hasInvestmentInstallmentSale } from "../6252/upperBound.js";
 import { line1Row } from "../6781/lines.js";
-import { form8621IncomeUpperBound } from "../8621/totals.js";
+import { form8621IncomeUpperBound, form8621Totals } from "../8621/totals.js";
 import { form8814IncomeUpperBound } from "../8814/children.js";
 import { form8824GainUpperBound, form8824HasInvestmentIncome } from "../8824/upperBound.js";
 import { form8992IncomeUpperBound } from "../8992/receivers.js";
@@ -55,6 +55,7 @@ import {
   rentalIncomeUpperBound,
   scheduleOneStatedIncomeUpperBound,
 } from "./otherIncome.js";
+import { pficMagiUpperBound } from "./pficMagi.js";
 
 /* Line 4b's rental answers, and line 5b's Form 6252 business sale answers (worksheet line 2(d)). */
 export function tradeOrBusinessAnswersMissing(
@@ -151,6 +152,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     form8814IncomeUpperBound(inputs),
     // A PFIC's income reaches AGI through Schedule 1 line 8z, Schedule D line 11 and line 3b (Form 8621).
     form8621IncomeUpperBound(inputs),
+    // The MAGI Worksheet line 3 adds a fund's excess distributions not in AGI and a QEF's distributions.
+    pficMagiUpperBound(form8621Totals(inputs)?.funds ?? []),
     // A CFC's Schedule I income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
     form5471IncomeUpperBound(inputs),
     // A GILTI inclusion reaches AGI through Schedule 1 line 8o (Form 8992).

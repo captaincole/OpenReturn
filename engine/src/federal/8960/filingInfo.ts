@@ -43,6 +43,8 @@ export interface Form8960FilingInfo
   otherModifications?: number;
   /** Line 13: the MAGI change a trust indicated for a negative box 14 code H amount. */
   trustMagiAdjustment?: number;
+  /** Lines 6 and 13: the part of QEF distributions out of section 1293(a) inclusions of earlier years after 2012 (pficMagi.ts). */
+  qefEarlierInclusionDistributions?: number;
   /** Line 9c: the allowed miscellaneous investment expenses the taxpayer states. */
   allowedMiscInvestmentExpenses?: number;
   /** The section 1.1411-10(g) box: the election stated for the CFC stock on this return. */

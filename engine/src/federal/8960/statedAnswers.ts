@@ -18,9 +18,11 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { rowTaxable } from "../1040/rowTaxable.js";
+import { form8621Totals } from "../8621/totals.js";
 import { k1ItemsWithRoute } from "../passThrough/receipts.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { NIIT_THRESHOLDS } from "./lines.js";
+import { qefDistributesEarlierEarnings } from "./pficMagi.js";
 
 type StatedAnswers = Pick<
   Form8960FilingInfo,
@@ -28,6 +30,7 @@ type StatedAnswers = Pick<
   | "partnershipDispositionAdjustment"
   | "otherModifications"
   | "trustMagiAdjustment"
+  | "qefEarlierInclusionDistributions"
   | "allowedMiscInvestmentExpenses"
   | "cfcSection1411gElection"
   | "nonresidentSpouseElection"
@@ -58,6 +61,7 @@ export function form8960StatedAnswers(inputs: ResolverInputs): StatedAnswers {
     partnershipDispositionAdjustment: num(inputs, KEYS.partnershipDispositionAdjustment),
     otherModifications: num(inputs, KEYS.otherModifications),
     trustMagiAdjustment: num(inputs, KEYS.trustMagiAdjustment),
+    qefEarlierInclusionDistributions: num(inputs, KEYS.qefEarlierInclusionDistributions),
     allowedMiscInvestmentExpenses: num(inputs, KEYS.allowedMiscInvestmentExpenses),
     cfcSection1411gElection: yesNo(inputs, KEYS.cfcSection1411gElection),
     nonresidentSpouseElection:
@@ -68,8 +72,10 @@ export function form8960StatedAnswers(inputs: ResolverInputs): StatedAnswers {
 
 /*
  * The answers Form 8960 asks for while it files: whether a couple's section
- * 6013(g) or (h) election applies for the NIIT, and the MAGI change a trust
- * indicated for a negative box 14 code H amount.
+ * 6013(g) or (h) election applies for the NIIT, the MAGI change a trust
+ * indicated for a negative box 14 code H amount, and the part of a QEF's
+ * distributions out of earlier inclusions when they are larger than the
+ * year's inclusions (pficMagi.ts).
  */
 export function statedAnswersMissing(inputs: ResolverInputs, stated: StatedAnswers): string[] {
   const negativeCodeH = k1ItemsWithRoute(inputs, "form_8960_line_7").some(
@@ -81,6 +87,11 @@ export function statedAnswersMissing(inputs: ResolverInputs, stated: StatedAnswe
       : []),
     ...(negativeCodeH
       ? missingInputs({ [KEYS.trustMagiAdjustment]: stated.trustMagiAdjustment })
+      : []),
+    ...(qefDistributesEarlierEarnings(form8621Totals(inputs)?.funds ?? [])
+      ? missingInputs({
+          [KEYS.qefEarlierInclusionDistributions]: stated.qefEarlierInclusionDistributions,
+        })
       : []),
   ];
 }

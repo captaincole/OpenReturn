@@ -40,6 +40,21 @@ export const NET_INVESTMENT_INCOME_KEYS = {
    */
   trustMagiAdjustment: "investment_income.niit_trust_magi_adjustment",
   /*
+   * Lines 6 and 13, category "investment_income": the part of this year's
+   * distributions from QEFs without a section 1.1411-10(g) election that
+   * comes out of section 1293(a) inclusions of earlier tax years that began
+   * after December 31, 2012, a number in U.S. dollars. Such a distribution is
+   * not a dividend for income tax (section 1293(c)) but is one for the NIIT,
+   * and it raises MAGI (Regulations section 1.1411-10(c)(1)(i)(A), (e)(1)(i);
+   * irs-8960-inst-2025::sec::line-6-adjustments-to-investment-income-for::b04).
+   * The part out of this year's inclusions comes first, and the engine figures
+   * it (Form 8621 lines 6c and 7c). Form 8960 asks for this answer while a
+   * QEF's distributions are larger than its inclusions of the year; 0 when
+   * none of the rest comes out of such inclusions (earlier inclusions taken
+   * into account as NII by any holder do not count, ::c-1-i-A-2).
+   */
+  qefEarlierInclusionDistributions: "investment_income.niit_qef_earlier_inclusion_distributions",
+  /*
    * Line 9c, category "investment_income": miscellaneous investment expenses
    * that are still allowed in figuring taxable income, a number. Most are not
    * ("Miscellaneous investment expenses are generally no longer deductible",

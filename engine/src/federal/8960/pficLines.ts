@@ -8,6 +8,7 @@ import { sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { cfcLine6, election1411gBox } from "./elections.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
+import { qefEarningsDistributions } from "./pficMagi.js";
 import type { Form8960 } from "./types.js";
 
 const LINE_5B =
@@ -66,16 +67,20 @@ export function pficLine5b(
  * Line 6 (::b02–b03): a section 1296 inclusion or deduction, every excess
  * distribution and gain of a section 1291 fund, and a QEF's line 6c with a
  * section 1.1411-10(g) election: PFIC income no other Form 8960 line holds.
- * Plus the CFC inclusions with the election (elections.ts). "If you own stock
- * ... in a CFC or PFIC ..., use line 6 for adjustments" (::b01): with neither,
- * or no adjustment, the line is blank.
+ * Plus the CFC inclusions with the election (elections.ts), and a QEF's
+ * distributions of earnings taxed before without it (::b04, pficMagi.ts;
+ * waits while that answer is missing). "If you own stock ... in a CFC or PFIC
+ * ..., use line 6 for adjustments" (::b01): with neither, or no adjustment,
+ * the line is blank.
  */
 function line6(_: unknown, info: Form8960FilingInfo): number | Unsupported | undefined {
   const totals = info.form8621Totals;
   if (totals?.gap !== undefined) return unsupported(totals.gap);
   const cfc = cfcLine6(info);
   if (typeof cfc === "object") return cfc;
-  const addition = sum(totals?.amounts.netInvestmentIncomeAddition, cfc);
+  const qefDistributions = qefEarningsDistributions(info);
+  if (qefDistributions === undefined) return undefined;
+  const addition = sum(totals?.amounts.netInvestmentIncomeAddition, cfc, qefDistributions);
   return addition === 0 ? undefined : addition;
 }
 

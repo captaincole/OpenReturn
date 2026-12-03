@@ -11,6 +11,7 @@ import { withForm8814 } from "../8814/totals.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import { cfcMagiAdjustment, jointElectionWaits, separateSpouseGap } from "./elections.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
+import { pficMagiAdjustment } from "./pficMagi.js";
 import type { Form8960 } from "./types.js";
 
 type Line = number | Unsupported | undefined;
@@ -114,8 +115,8 @@ function codeHMagiAdjustment(info: Form8960FilingInfo): number | Unsupported | u
  * Line 13, the Line 13—MAGI Worksheet (irs-8960-inst-2025::sec::line-13-magi-worksheet::b01):
  * line 1 AGI; line 2(c) the Form 2555 exclusion added back (2555/results.ts);
  * line 3 the CFC inclusions taken out without a section 1.1411-10(g) election
- * (elections.ts) and the box 14 code H change. The PFIC adjustments of line 3
- * are not figured (QUESTIONS.md). Waits while a part waits.
+ * (elections.ts), the PFIC adjustments (pficMagi.ts) and the box 14 code H
+ * change. Waits while a part waits.
  */
 export function line13(form: FormAccessor<Form8960>, info: Form8960FilingInfo): Line {
   const separate = separateSpouseGap(info);
@@ -127,7 +128,9 @@ export function line13(form: FormAccessor<Form8960>, info: Form8960FilingInfo): 
   if (typeof foreign !== "number") return foreign;
   const cfc = cfcMagiAdjustment(info);
   if (typeof cfc === "object") return cfc;
-  return sum(form["form-1040.line.11b"], foreign, cfc, codeH);
+  const pfic = pficMagiAdjustment(info);
+  if (typeof pfic !== "number") return pfic;
+  return sum(form["form-1040.line.11b"], foreign, cfc, pfic, codeH);
 }
 
 /* Line 8, the sum of lines 1, 2, 3, 4c, 5d, 6 and 7; the separate-spouse gap first (elections.ts). */
