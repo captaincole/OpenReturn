@@ -79,6 +79,14 @@ export interface EnergyInvoiceFactValue {
    * (irs-5695-inst-2025::sec::who-can-take-the-credits::b03); cost is that share.
    */
   condoOrCoopShare?: boolean;
+  /*
+   * A joint return where the spouses owned and lived apart in separate main
+   * homes: the invoice is for the spouse's main home, whose address is `home`
+   * (irs-5695-inst-2025::sec::section-b-residential-energy-property::b03). Each
+   * main home gets its own copy of Part II and its own limits. Absent: the
+   * taxpayer's main home.
+   */
+  spouseMainHome?: boolean;
 }
 
 export const HOME_ENERGY_KEYS = {

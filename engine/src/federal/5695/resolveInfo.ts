@@ -10,12 +10,14 @@ import {
 } from "../../facts/index.js";
 import {
   factsInCategory,
+  filingStatusOf,
   missingInputs,
   num,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import type { Form5695FilingInfo } from "./filingInfo.js";
+import { mainHomeViews, spouseHomeAddressWaits } from "./mainHomes.js";
 import {
   hasEnablingProperty,
   hasSectionA,
@@ -40,10 +42,11 @@ function propertyWaits({ value }: CleanEnergyPropertyFact): boolean {
  * valid QMID ("you must provide a valid QMID for each item",
  * irs-5695-inst-2025::sec::part-ii::b01); with a home office, an item with no
  * nonbusiness share; with line 17e Yes, Section B property that does not say
- * whether it is related to the construction of the home (decision 5695-2).
+ * whether it is related to the construction of the home (decision 5695-2); for
+ * the spouse's separate main home, an invoice with no address.
  */
 const invoiceWaits = (info: Form5695FilingInfo, invoice: EnergyInvoiceFactValue): boolean =>
-  invoice.items.some((item) => itemWaits(info, item));
+  invoice.items.some((item) => itemWaits(info, item)) || spouseHomeAddressWaits(info, invoice);
 
 /* A business on the return uses part of the home: a home office by either method. */
 function homeHasBusinessUse(inputs: ResolverInputs): boolean {
@@ -52,13 +55,14 @@ function homeHasBusinessUse(inputs: ResolverInputs): boolean {
   );
 }
 
-/* The answers Part II needs, each only for the property that needs it. */
+/* The answers Part II needs, each only for the property that needs it, at either main home. */
 function partIIAnswers(info: Form5695FilingInfo): Record<string, boolean | undefined> {
   const items = info.energyItems ?? [];
   const has = (keep: (kind: EnergyItemKind) => boolean) => items.some((i) => keep(i.kind));
+  const anyHome = (test: (view: Form5695FilingInfo) => boolean) => mainHomeViews(info).some(test);
   return {
     ...(items.length > 0 ? { [HOME_ENERGY_KEYS.mainHomeInUs]: info.homeEnergyMainHomeInUs } : {}),
-    ...(hasSectionA(info)
+    ...(anyHome(hasSectionA)
       ? {
           [HOME_ENERGY_KEYS.originalUser]: info.homeEnergyOriginalUser,
           [HOME_ENERGY_KEYS.ownsMainHome]: info.homeEnergyOwnsMainHome,
@@ -66,13 +70,13 @@ function partIIAnswers(info: Form5695FilingInfo): Record<string, boolean | undef
           [HOME_ENERGY_KEYS.newConstruction]: info.homeEnergyNewConstruction,
         }
       : {}),
-    ...(residenceAnswerNeeded(info)
+    ...(anyHome(residenceAnswerNeeded)
       ? { [HOME_ENERGY_KEYS.residenceInUs]: info.homeEnergyResidenceInUs }
       : {}),
     ...(has(isEnergyProperty)
       ? { [HOME_ENERGY_KEYS.placedInServiceByYou]: info.homeEnergyPlacedInServiceByYou }
       : {}),
-    ...(hasEnablingProperty(info)
+    ...(anyHome(hasEnablingProperty)
       ? { [HOME_ENERGY_KEYS.enablingBothIn2025]: info.homeEnergyEnablingBothIn2025 }
       : {}),
     ...(has((kind) => kind === "home_energy_audit")
@@ -133,10 +137,12 @@ export function resolve5695Info(inputs: ResolverInputs): Form5695FilingInfo {
       },
     ],
   });
+  // The form's own view with the filing status, which another resolver returns.
+  const view = { ...info, filingStatus: filingStatusOf(inputs) };
   const required = {
-    ...partIIAnswers(info),
+    ...partIIAnswers(view),
     ...Object.fromEntries(
-      invoices.filter((row) => invoiceWaits(info, row.value)).map((row) => [row.key, undefined]),
+      invoices.filter((row) => invoiceWaits(view, row.value)).map((row) => [row.key, undefined]),
     ),
     ...Object.fromEntries(property.filter(propertyWaits).map((row) => [row.key, undefined])),
   };

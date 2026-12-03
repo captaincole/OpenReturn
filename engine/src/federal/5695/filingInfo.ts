@@ -23,6 +23,8 @@ export interface Form5695FilingInfo extends BaseFilingInfo {
   homeEnergyAuditQualifies?: boolean;
   /** A business on the return uses part of the home (a home office): each item's nonbusiness share is asked. */
   homeEnergyBusinessUse?: boolean;
+  /** Which main home this copy is for (renderCopies sets it): 1 is the spouse's; absent is the taxpayer's. */
+  form5695Copy?: number;
   /** Line 17c. */
   homeEnergyLastsFiveYears?: boolean;
   /** Line 17e. */

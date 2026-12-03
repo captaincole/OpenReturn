@@ -6,6 +6,7 @@ import type {
 } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import type { Form5695FilingInfo } from "./filingInfo.js";
+import { copyInvoices, copyItems, spouseHomeAddressWaits } from "./mainHomes.js";
 import { homeOf, sameHome } from "./partI.js";
 
 export const CREDIT_RATE = 0.3;
@@ -98,21 +99,23 @@ const auditAnswerWaits = (info: Form5695FilingInfo): boolean =>
  * line is blank, so no total leaves out an item that may count.
  */
 export const partIIWaits = (info: Form5695FilingInfo): boolean =>
-  (info.energyItems ?? []).some((item) => itemWaits(info, item)) || auditAnswerWaits(info);
+  (info.energyItems ?? []).some((item) => itemWaits(info, item)) ||
+  auditAnswerWaits(info) ||
+  (info.energyInvoices ?? []).some((invoice) => spouseHomeAddressWaits(info, invoice));
 
 export function itemsOf(info: Form5695FilingInfo, kind: EnergyItemKind): EnergyImprovementItem[] {
-  return (info.energyItems ?? [])
+  return copyItems(info)
     .filter((i) => i.kind === kind && forExistingHome(i))
     .sort((left, right) => right.cost - left.cost);
 }
 
 export function hasSectionA(info: Form5695FilingInfo): boolean {
-  return (info.energyItems ?? []).some((i) => SECTION_A.includes(i.kind));
+  return copyItems(info).some((i) => SECTION_A.includes(i.kind));
 }
 
 /* Lines 21a and 21b: qualified energy property, not an audit. */
 export function hasEnergyProperty(info: Form5695FilingInfo): boolean {
-  return (info.energyItems ?? []).some((i) => isEnergyProperty(i.kind));
+  return copyItems(info).some((i) => isEnergyProperty(i.kind));
 }
 
 export function hasEnablingProperty(info: Form5695FilingInfo): boolean {
@@ -149,7 +152,7 @@ function atReturnHome(info: Form5695FilingInfo, invoice: EnergyInvoiceFactValue)
 
 /* Line 21a is asked when the main home is not in the United States or an invoice names another home. */
 export function residenceAnswerNeeded(info: Form5695FilingInfo): boolean {
-  const elsewhere = (info.energyInvoices ?? []).some(
+  const elsewhere = copyInvoices(info).some(
     (invoice) =>
       invoice.items.some((item) => isEnergyProperty(item.kind)) && !atReturnHome(info, invoice),
   );
@@ -243,7 +246,7 @@ export function allocatedLimit(
 export function sectionBHomes(info: Form5695FilingInfo): EnergyHomeAddress[] {
   if (!sectionBQualifies(info)) return [];
   const homes: EnergyHomeAddress[] = [];
-  for (const invoice of info.energyInvoices ?? []) {
+  for (const invoice of copyInvoices(info)) {
     if (!invoice.items.some((item) => isEnergyProperty(item.kind) && forExistingHome(item))) {
       continue;
     }

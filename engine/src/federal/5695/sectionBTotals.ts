@@ -7,6 +7,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { computeEnergyCreditLimit } from "../../worksheets/energyCreditLimit.js";
 import { auditItems, sectionAItems, sectionBItems, type Info } from "./formRows.js";
 import { sharedCreditGap } from "./limits.js";
+import { isSpouseHomeCopy } from "./mainHomes.js";
 import {
   allocatedLimit,
   credit,
@@ -75,6 +76,8 @@ export function line29h(line29g: number | undefined, info: Info): number | undef
  */
 export function line31(form: FormAccessor<object>, info: Info): number | Unsupported | undefined {
   const tax = numberOrBlank(form["form-1040.line.18"]);
+  // The spouse's copy stops at line 30: the taxpayer's copy holds the combined amount.
+  if (isSpouseHomeCopy(info)) return undefined;
   if (numberOrBlank(form["form-5695.3.line.30"]) === undefined || tax === undefined) {
     return undefined;
   }

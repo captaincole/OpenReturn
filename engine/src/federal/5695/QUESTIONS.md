@@ -129,7 +129,7 @@ Each item below is a default where no text conflicts. "Done" means the engine ap
 
 ### Proposals for a discussion
 
-- **Spouses with separate main homes.** "If you are filing a joint return ... Complete lines 17a through 30 of a separate Form 5695 for each main home ... enter the combined amount on line 30 of one of the forms" (`section-b-residential-energy-property::b03`). Before: the engine has no fact that says which spouse's main home an invoice serves, prints one copy, and puts all Part II property at one main home. After: an `owner` on each invoice for a joint return, and a copy of pages 2 to 4 for each main home, with line 30 combined on the first.
+- **Spouses with separate main homes.** Done (law audit 5695-F20): an invoice's `spouseMainHome` puts its property on a second copy of pages 2 to 4, with its own limits; line 30 of the first copy is the combined amount, and the second copy stops at line 30 (`mainHomes.ts`). Both copies use the same answers to lines 17a to 17e, 21a, 21b and 26a. The engine does not print "More than one main home" by line 30 (no field), and Cade's tool cannot record an invoice's `home`, which the spouse's invoice needs.
 
 ## Second opinions
 

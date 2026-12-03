@@ -14,9 +14,14 @@ import {
   type EnergyInvoiceFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import type { Info } from "../../../../src/federal/5695/formRows.js";
+import { spouseMainHomeAddress } from "../../../../src/federal/5695/mainHomes.js";
+import { line18b, line27, line30 } from "../../../../src/federal/5695/partIICredits.js";
+import { form5695Spec } from "../../../../src/federal/5695/spec.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { barmellinScenario as base } from "../../../scenarios/synthetic/barmellin/index.js";
+import { morganScenario as morgan } from "../../../scenarios/synthetic/morgan/index.js";
 
 const isHomeEnergy = (fact: TaxFactRow) => fact.category === "home_energy";
 const otherFacts = base.facts.filter((fact) => !isHomeEnergy(fact));
@@ -292,5 +297,59 @@ describe("5695-F19: a gap in a credit line 31 subtracts", () => {
     );
     expect(result.line("3.line.30")).toBe(600);
     expect(["3.line.31", "3.line.32"].map(result.line)).toEqual(["unsupported", "unsupported"]);
+  });
+});
+
+describe("5695-F20: spouses who owned and lived apart in separate main homes", () => {
+  const spouseHome: EnergyHomeAddress = {
+    street: "40 Lake St",
+    city: "Bend",
+    state: "OR",
+    zip: "97701",
+  };
+  // morgan files jointly; Form 1040 line 18 is $16,248, far above the credit.
+  const joint = (extra: TaxFactRow[]) => evaluate(extra, morgan.decisions, morgan.facts);
+  const homes = [
+    invoice("taxpayer-attic", [insulation(4_000)]),
+    invoice("spouse-attic", [insulation(4_000)], { spouseMainHome: true, home: spouseHome }),
+  ];
+
+  it("each spouse's home has its own $1,200 limit: line 30 combines them to $2,400", () => {
+    const result = joint([...homes, ...answers()]);
+    expect(["1.line.18a", "1.line.18b", "3.line.28"].map(result.line)).toEqual([
+      4_000, 1_200, 1_200,
+    ]);
+    expect(["3.line.30", "3.line.32"].map(result.line)).toEqual([2_400, 2_400]);
+  });
+
+  it("prints a second copy of Part II for the spouse's main home", () => {
+    const result = joint([...homes, ...answers()]);
+    const info = result.info as Info;
+    expect(form5695Spec.copies?.count(info)).toBe(2);
+    const spouseCopy = form5695Spec.copies!.select(info, 1)!;
+    expect([line18b(spouseCopy), line27(spouseCopy), line30(spouseCopy)]).toEqual([
+      1_200, 1_200, 1_200,
+    ]);
+    expect(spouseMainHomeAddress(spouseCopy)?.street).toBe("40 Lake St");
+  });
+
+  it("one main home: one copy and one $1,200 limit", () => {
+    const result = joint([
+      invoice("taxpayer-attic", [insulation(4_000)]),
+      invoice("garage", [insulation(4_000)]),
+      ...answers(),
+    ]);
+    expect(result.line("3.line.30")).toBe(1_200);
+    expect(form5695Spec.copies?.count(result.info as Info) ?? 1).toBe(1);
+  });
+
+  it("the spouse's main home needs its address (line 17d of the second copy)", () => {
+    const result = joint([
+      invoice("taxpayer-attic", [insulation(4_000)]),
+      invoice("spouse-attic", [insulation(4_000)], { spouseMainHome: true }),
+      ...answers(),
+    ]);
+    expect(result.missing).toContain(makeEnergyInvoiceFactKey("spouse-attic"));
+    expect(result.line("3.line.30")).toBeUndefined();
   });
 });

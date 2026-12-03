@@ -52,6 +52,12 @@ export const ingestEnergyInvoice = createTool({
     invoiceNumber: z.string().optional(),
     invoiceDate: z.string().optional().describe("MM/DD/YYYY"),
     items: z.array(ItemSchema).describe("One entry per qualifying item"),
+    spouseMainHome: z
+      .boolean()
+      .optional()
+      .describe(
+        "Joint return only: true when the spouses owned and lived apart in separate main homes and this invoice is for the spouse's main home. Leave it out otherwise.",
+      ),
     sourceNote: z.string().default("Energy improvement invoice ingested via structured payload"),
   }),
   outputSchema: z.object({ factKey: z.string() }),
@@ -69,6 +75,7 @@ export const ingestEnergyInvoice = createTool({
       invoiceNumber: input.invoiceNumber,
       invoiceDate: input.invoiceDate,
       items: input.items,
+      spouseMainHome: input.spouseMainHome,
     };
     const factKey = makeEnergyInvoiceFactKey(energyInvoiceSlug(input));
     await recordIngestFact(ctx, "home_energy", factKey, value);
