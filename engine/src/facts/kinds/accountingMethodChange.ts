@@ -180,6 +180,13 @@ export interface AccountingMethodChangeFactValue {
   userFee?: number;
   /* Line 25: the change is made on a cut-off basis, with no section 481(a) adjustment. */
   cutOffBasis: boolean;
+  /*
+   * Line 25 of a Form 3115 that changes several items, with cutOffBasis false:
+   * at least one item is changed on a cut-off or modified cut-off basis, and
+   * line 26 is the adjustment of the others (line-25::b03: "check both 'Yes'
+   * and 'No'"). Absent: no item is.
+   */
+  someItemsCutOff?: boolean;
   /* Line 26 when the change has no Schedule A: the statement's components (an empty list: $0). */
   adjustmentComponents?: AdjustmentComponent[];
   /* Line 27: the remaining portion of a prior change's adjustment taken in 2025; 0: No. */

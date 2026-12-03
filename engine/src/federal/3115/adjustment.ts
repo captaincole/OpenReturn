@@ -24,11 +24,11 @@ const election = (change: AccountingMethodChangeFactValue) => change.fullAdjustm
 
 function partIVBindings(): Bindings {
   return {
-    ...yesNo(
-      "3.line.25_cut_off_basis_yes",
-      "3.line.25_cut_off_basis_no",
-      (change) => change.cutOffBasis,
+    // line-25::b03: "check both 'Yes' and 'No'" when one item is on a cut-off basis and another has an adjustment.
+    "3.line.25_cut_off_basis_yes": fromChange(
+      (change) => change.cutOffBasis || change.someItemsCutOff === true,
     ),
+    "3.line.25_cut_off_basis_no": fromChange((change) => !change.cutOffBasis),
     "3.line.26_section_481a_adjustment": (_, info) => {
       const change = changeOf(info);
       if (!change) return undefined;

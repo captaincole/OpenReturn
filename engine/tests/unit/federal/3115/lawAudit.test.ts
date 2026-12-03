@@ -176,3 +176,17 @@ describe("3115-F16: the eligible acquisition election covers every positive adju
     expect(run.value("schedule-c", "0.line.6")).toBe(60000 + 12000);
   });
 });
+
+describe("3115-F17: line 25 checks both Yes and No for a form with items on both bases", () => {
+  it("one item on a cut-off basis and another with an adjustment: both boxes, and line 26 stays", () => {
+    const change = { ...contractCosts, cutOffBasis: false, someItemsCutOff: true };
+    expect(printed(adjustmentBindings, "3.line.25_cut_off_basis_yes", change)).toBe(true);
+    expect(printed(adjustmentBindings, "3.line.25_cut_off_basis_no", change)).toBe(true);
+    expect(printed(adjustmentBindings, "3.line.26_section_481a_adjustment", change)).toBe(12000);
+  });
+
+  it("one basis only: one box", () => {
+    expect(printed(adjustmentBindings, "3.line.25_cut_off_basis_yes", contractCosts)).toBe(false);
+    expect(printed(adjustmentBindings, "3.line.25_cut_off_basis_no", contractCosts)).toBe(true);
+  });
+});
