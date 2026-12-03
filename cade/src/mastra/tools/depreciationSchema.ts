@@ -40,6 +40,18 @@ const asset: { [K in keyof DepreciableAsset]-?: z.ZodType<DepreciableAsset[K]> }
   section179Elected: amount
     .optional()
     .describe("Part of the cost they elect to expense under section 179"),
+  qualifiedRealProperty: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only for nonresidential real property with a section 179 election: it is a roof, heating, ventilation or air-conditioning property, a fire protection and alarm system or a security system added to a commercial building after the building was first placed in service",
+    ),
+  usedAcquisition: z
+    .enum(["qualifying", "not_qualifying"])
+    .optional()
+    .describe(
+      "Only for used property (someone else used it first): qualifying when they bought it from an unrelated seller, with a cost basis, and had not used it before; not_qualifying when it came from a related person (spouse, parent, grandparent, child, grandchild, or a company they control more than 50%), by gift or inheritance, in a trade where the basis carries over, or they used it before. Leave it out for property whose first use began with them",
+    ),
   acquiredAfterJanuary19: z
     .boolean()
     .optional()
@@ -167,6 +179,17 @@ const depreciation: { [K in keyof ActivityDepreciation]-?: z.ZodType<ActivityDep
     .optional()
     .describe(
       "Married filing separately: this spouse's elected share of the line 5 limit, in percent; 50 when absent",
+    ),
+  lessorSection179Exception: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only for a rental that is a trade or business and elects section 179: they made the property themselves, or each lease (renewals included) is shorter than half the property's class life and, in the first 12 months, their business deductions for the property (not rent or reimbursed amounts) were more than 15% of its rental income",
+    ),
+  section179Allocation: amount
+    .optional()
+    .describe(
+      "Only when two or more businesses or rentals have a section 179 deduction and a limit cuts it: the part of the return's total section 179 deduction (the Summary Form 4562 line 12) they allocate to this one",
     ),
   section168f1Depreciation: amount
     .optional()

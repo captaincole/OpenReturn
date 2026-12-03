@@ -138,6 +138,14 @@ export function businessBasis(asset: DepreciableAsset): number {
  */
 export function specialAllowanceRate(asset: DepreciableAsset): number | undefined {
   if (asset.electedOutOfSpecialAllowance) return 0;
+  /*
+   * Qualified property is property "the original use of which begins with the
+   * taxpayer or the acquisition of which by the taxpayer meets the requirements
+   * of clause (i) of subparagraph (E)" (usc-26-2025::sec::s168::k-2-A-ii): used
+   * property qualifies only when the taxpayer had not used it and bought it
+   * from an unrelated seller with a cost basis (::k-2-E-i).
+   */
+  if (asset.usedAcquisition === "not_qualifying") return 0;
   // ::line-14::b09: property required to be depreciated under ADS is not qualified property; elected ADS is.
   if (asset.ads === "required") return 0;
   if (RECOVERY_YEARS[asset.recoveryClass] > SPECIAL_ALLOWANCE_MAX_YEARS) return 0;
@@ -193,7 +201,8 @@ export interface FederalAssetFigures {
  */
 export function federalAssetFigures(asset: DepreciableAsset): FederalAssetFigures {
   const cost = businessBasis(asset);
-  const section179 = asset.section179Elected ?? 0;
+  // Never more than the business-use cost (eligibility.ts allows no more), so the basis left is not below 0.
+  const section179 = Math.min(asset.section179Elected ?? 0, cost);
   const rate = specialAllowanceRate(asset);
   const specialAllowance = rate === undefined ? undefined : (cost - section179) * rate;
   const macrsBasis =
