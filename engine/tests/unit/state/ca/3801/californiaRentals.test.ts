@@ -15,6 +15,7 @@ import type { RentalProperty } from "../../../../../src/federal/schedule-e/filin
 import { californiaAfterLimits, partsOf } from "../../../../../src/state/ca/3801/afterLimits.js";
 import {
   californiaPassive,
+  CALIFORNIA_AT_RISK_GAP,
   californiaProperty,
   FORMER_PASSIVE_GAP,
   UNMODELED_GAP,
@@ -196,6 +197,38 @@ describe("californiaProperty", () => {
     };
     const outcome = californiaProperty(property(royalty, false), answers());
     expect(outcome).toMatchObject({ kind: "gap", reason: FORMER_PASSIVE_GAP });
+  });
+
+  /*
+   * 3801-F2: "Complete federal Form 6198 using California amounts before
+   * completing form FTB 3801" (ca-3801-inst-2025::sec::c-coordination-with-other-limitations::b01).
+   * Federal line 21 is $5,000 of income; FTB 3885A's -$10,000 makes a $5,000
+   * California loss, which the at-risk answer must clear first.
+   */
+  describe("a California loss with federal income (3801-F2)", () => {
+    const value = (allInvestmentAtRisk: boolean | undefined) =>
+      house({
+        rentsReceived: 20000,
+        expenses: { taxes: 2000, mortgageInterest: 6000 },
+        depreciation: { priorYearMacrs: 7000, californiaPriorYearDepreciation: 17000 },
+        allInvestmentAtRisk,
+      });
+
+    it("is a gap when some investment is not at risk (Form 6198 is not modeled)", () => {
+      const outcome = californiaProperty(property(value(false)), answers(0));
+      expect(outcome).toMatchObject({ kind: "gap", reason: CALIFORNIA_AT_RISK_GAP });
+    });
+
+    it("waits for the at-risk answer", () => {
+      const outcome = californiaProperty(property(value(undefined)), answers(0));
+      expect(outcome).toMatchObject({ kind: "waits", keys: ["rental.property.elm"] });
+    });
+
+    it("all at risk: the $5,000 California loss goes on Part IV", () => {
+      const activity = ready(californiaProperty(property(value(true)), answers(0)));
+      expect(activity).toMatchObject({ federalNet: 5000, californiaNet: -5000 });
+      expect(activity.rows[0]).toMatchObject({ part: "part4", netLoss: 5000 });
+    });
   });
 
   it("waits while active participation is unanswered", () => {
