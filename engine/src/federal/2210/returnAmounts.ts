@@ -222,7 +222,14 @@ export function yearColumnAmounts(
     ),
     nonrefundableCredits: atLeast(0, line18 - line22),
     selfEmploymentNetEarnings: sum(form["schedule-se.0.line.6"]),
-    socialSecurityWages: sum(form["schedule-se.0.line.8d"]),
+    /*
+     * Line 30: the year's wages subject to social security tax, Schedule SE
+     * line 8d; with line 8a of $176,100 or more Schedule SE skips line 8d, and
+     * line 8a is the amount (irs-2210-face-2025::sec::face-part-ii-2::b01).
+     */
+    socialSecurityWages: sum(
+      numberOrBlank(form["schedule-se.0.line.8d"]) ?? form["schedule-se.0.line.8a"],
+    ),
   };
 }
 

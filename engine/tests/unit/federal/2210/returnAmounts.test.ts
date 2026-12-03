@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { form2210Outcome, type Form2210Info } from "../../../../src/federal/2210/outcome.js";
+import { yearColumnAmounts } from "../../../../src/federal/2210/returnAmounts.js";
 import { unsupported } from "../../../../src/types.js";
 
 /* A single filer with $50,000 withheld, a $60,000 2024 tax and $280,000 of 2024 AGI. */
@@ -195,5 +196,28 @@ describe("Form 2210 line 3: 75% of a section 1062(a) net tax liability (2210-F3)
     expect(outcome.kind).toBe("figured");
     if (outcome.kind !== "figured") return;
     expect(outcome.result.partI).toMatchObject({ line3: 30000, line4: 20000, line9: 18000 });
+  });
+});
+
+/*
+ * Law audit 2210-F13: Schedule AI line 30 is the period's "actual wages ...
+ * subject to social security tax" (irs-2210-face-2025::sec::face-part-ii-2::b01).
+ * Schedule SE skips line 8d when line 8a is $176,100 or more, so column (d)
+ * takes line 8a then: $180,000 of wages leaves no room on line 31.
+ */
+describe("Schedule AI column (d) line 30 with wages over the wage base (2210-F13)", () => {
+  const year = {
+    "form-1040.line.11a": 230000,
+    "form-1040.line.18": 40000,
+    "form-1040.line.22": 40000,
+    "schedule-se.0.line.6": 46175,
+    "schedule-se.0.line.8a": 180000,
+  };
+  it("line 30 is Schedule SE line 8a when line 8d is blank", () => {
+    expect(yearColumnAmounts(year, info)?.socialSecurityWages).toBe(180000);
+  });
+  it("line 30 is line 8d when Schedule SE fills it", () => {
+    const filled = { ...year, "schedule-se.0.line.8a": 90000, "schedule-se.0.line.8d": 95000 };
+    expect(yearColumnAmounts(filled, info)?.socialSecurityWages).toBe(95000);
   });
 });
