@@ -103,6 +103,7 @@ export const bakeryK1: PartnershipK1FactValue = {
 const bakeryHolding: K1HoldingFactValue = {
   owner: "taxpayer",
   materiallyParticipated: false,
+  netIncomeSource: "none",
   allInvestmentAtRisk: true,
   partnershipBasisAtStart: 40000,
 };

@@ -126,6 +126,7 @@ const boatworksHolding: K1HoldingFactValue = {
 const apartmentsHolding: K1HoldingFactValue = {
   owner: "taxpayer",
   materiallyParticipated: false,
+  netIncomeSource: "none",
   realEstateProfessional: false,
   allInvestmentAtRisk: true,
   partnershipBasisAtStart: 60000,

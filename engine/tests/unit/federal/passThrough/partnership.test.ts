@@ -32,6 +32,7 @@ const CONTEXT: LimitContext = {
 const INVESTOR: K1HoldingFactValue = {
   materiallyParticipated: false,
   realEstateProfessional: false,
+  netIncomeSource: "none",
   allInvestmentAtRisk: true,
   partnershipBasisAtStart: 10000,
 };

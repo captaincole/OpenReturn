@@ -38,6 +38,7 @@ function entityFor(form: K1Form, row: BoxRow, amount: number): PassThroughEntity
     owner: "taxpayer",
     materiallyParticipated: true,
     realEstateProfessional: false,
+    netIncomeSource: "none",
     activelyParticipated: false,
     stockBasisAtStart: 50000,
     partnershipBasisAtStart: 50000,

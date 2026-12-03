@@ -1,6 +1,7 @@
 import { createTool } from "@mastra/core/tools";
 import {
   K1_CATEGORY,
+  K1_NET_INCOME_SOURCES,
   makeK1HoldingFactKey,
   type K1CarriedBasisLosses,
   type K1CarriedLosses,
@@ -67,6 +68,12 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .boolean()
     .optional()
     .describe("A real estate professional who materially participated in the entity's rentals"),
+  netIncomeSource: z
+    .enum(K1_NET_INCOME_SOURCES)
+    .optional()
+    .describe(
+      "Partnership with passive net income: where the income comes from. rental_to_nonpassive_activity: it rents property to a business the owner materially participates in; nondepreciable_rental: less than 30% of the rented property's unadjusted basis is depreciable (mostly land); development_rental: property rented incidental to a development activity and sold at a gain within 12 months of the first rental; significant_participation: a business the owner worked in for more than 100 hours without materially participating; equity_financed_lending: a passive equity-financed lending activity; none: none of these",
+    ),
   stockBasisAtStart: amount
     .optional()
     .describe(

@@ -163,6 +163,7 @@ describe("K-1 credits", () => {
     const holding = {
       ...(valueOf(makeK1HoldingFactKey(CLINIC_ID)) as object),
       materiallyParticipated: false,
+      netIncomeSource: "none",
     };
     const run = evaluate(factsWith({ [makeK1HoldingFactKey(CLINIC_ID)]: holding }));
     // The clinic's $24,000 of box 1 income is passive: line 6 is 35% of it, more than its credits.
@@ -180,6 +181,7 @@ describe("K-1 credits", () => {
     const holding = {
       ...(valueOf(makeK1HoldingFactKey(CLINIC_ID)) as object),
       materiallyParticipated: false,
+      netIncomeSource: "none",
     };
     const decisions = [
       ...base.decisions,
