@@ -3,7 +3,9 @@
  * fourplex that is a QBI trade or business (Schedule E), and a $24,000 qualified
  * business loss carried from 2024. Above the threshold, Form 8995-A figures the
  * deduction, and Schedule C (Form 8995-A) nets the carryforward (line 2) against
- * both rows in proportion to their QBI. Federal only.
+ * both rows in proportion to their QBI. The fourplex is passive (she is not a
+ * real estate professional), so its rent is net investment income: Form 8960.
+ * Federal only.
  * UNVERIFIED: no answer key; the expected values are engine output checked by
  * hand, so a failure means "the engine changed".
  */
@@ -24,6 +26,7 @@ export const FORM_IDS = [
   "form-8995-a-schedule-c",
   "form-8995-a",
   "form-8959",
+  "form-8960",
   "schedule-2",
   "form-1040",
 ];
