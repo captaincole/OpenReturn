@@ -130,16 +130,17 @@ const ADJUSTMENT_SUBTRACTIONS = [
 ] as const;
 
 /*
- * Line 26 col A adds the Section C lines. Most of them do not copy their
- * Schedule 1 line yet, so the total holds only when it equals Schedule 1
- * line 26; otherwise a federal adjustment is missing from Section C.
+ * Line 26 col A adds the Section C lines, each a copy of its Schedule 1 line
+ * (lines 11 through 21, 23 and 25; line 19a for line 19). The total holds only
+ * when it equals Schedule 1 line 26; otherwise Schedule 1 holds an adjustment
+ * that no Section C line copies.
  */
 function adjustmentsTotalFederal(form: FormAccessor<ScheduleCa>) {
   const total = sumOrBlank(...ADJUSTMENTS_FEDERAL.map((id) => form[id]));
   const federal = numberOrBlank(form["schedule-1.1.line.26"]);
   if (sum(total) === sum(federal)) return total;
   return unsupported(
-    "Schedule 1 line 26 holds an adjustment that Section C does not copy yet (only lines 11, 13, 15, 18, 21 and 23 are copied).",
+    "Schedule 1 line 26 holds an adjustment that no Section C line copies (Section C copies Schedule 1 lines 11 through 21, 23 and 25).",
   );
 }
 

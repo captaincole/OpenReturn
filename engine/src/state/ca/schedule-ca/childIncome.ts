@@ -69,7 +69,7 @@ function childColumn(pick: "subtraction" | "addition", noChild: string) {
   };
 }
 
-/* Line 9a col C: lines 8a through 8z, column C. Only line 8z has a column C rule. */
+/* Line 9a col C: lines 8a through 8z, column C: the lines below are the ones with a column C rule. */
 export const OTHER_INCOME_ADDITIONS = [
   "1.line.b8a_additions",
   "1.line.b8c_additions",
