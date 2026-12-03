@@ -79,6 +79,6 @@ export function resolve4952Info(inputs: ResolverInputs): Form4952FilingInfo {
     electedQualifiedDividendsAndGain: answers.electedQualifiedDividendsAndGain,
     investmentExpenses: answers.investmentExpenses,
     grossInvestmentIncome: sum(interest, ordinaryDividends),
-    qualifiedDividends,
+    form4952QualifiedDividends: qualifiedDividends,
   };
 }
