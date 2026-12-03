@@ -14,6 +14,7 @@ import { adjustmentBindings } from "../../../../src/federal/3115/adjustment.js";
 import { missingAnswers } from "../../../../src/federal/3115/answers.js";
 import { adjustmentPeriod } from "../../../../src/federal/3115/lines.js";
 import { requestBindings } from "../../../../src/federal/3115/requests.js";
+import { scheduleBindings } from "../../../../src/federal/3115/schedules.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { contractCosts, toAccrual } from "../../../scenarios/synthetic/gaebril/facts.js";
 import { gaebrilScenario as gaebril } from "../../../scenarios/synthetic/gaebril/index.js";
@@ -239,5 +240,38 @@ describe("3115-F26: the small business changes need the section 448(c) gross rec
       grossReceipts: [40_000_000, 40_000_000, 40_000_000],
     });
     expect(ineligible(missingAnswers(change))).toBe(true);
+  });
+});
+
+describe("3115-F27: a change within the LIFO method does not use Schedule D, Part II", () => {
+  const withinLifo = {
+    ...contractCosts,
+    adjustmentComponents: undefined,
+    inventories: {
+      subjectToSection263A: false,
+      present: { identification: "lifo" as const, valuation: "cost" as const },
+      proposed: { identification: "lifo" as const, valuation: "cost" as const },
+      endingValuePresent: 100000,
+      endingValueProposed: 120000,
+      costOffsetMethod: false,
+    },
+  };
+
+  it("LIFO to LIFO: no line 26 from line 4b, and the change asks again", () => {
+    expect(printed(adjustmentBindings, "3.line.26_section_481a_adjustment", withinLifo)).toBeUndefined();
+    expect(missingAnswers(withinLifo).some((gap) => gap.includes("LIFO"))).toBe(true);
+  });
+
+  it("LIFO to LIFO: Part II prints nothing", () => {
+    expect(printed(scheduleBindings, "5.schedd_part2.4a_lifo_present_col_a", withinLifo)).toBeUndefined();
+    expect(printed(scheduleBindings, "5.schedd_part2.4b_ending_value_proposed_col_b", withinLifo)).toBeUndefined();
+  });
+
+  it("FIFO to LIFO still uses Part II and line 4b", () => {
+    const change = {
+      ...withinLifo,
+      inventories: { ...withinLifo.inventories, present: { identification: "fifo" as const } },
+    };
+    expect(printed(adjustmentBindings, "3.line.26_section_481a_adjustment", change)).toBe(20000);
   });
 });

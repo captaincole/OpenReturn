@@ -5,7 +5,7 @@
  */
 
 import type { AccountingMethodChangeFactValue } from "../../facts/kinds/accountingMethodChange.js";
-import { line26, yearOfChangeAmounts } from "./lines.js";
+import { changesWithinLifo, line26, partTwoInventories, yearOfChangeAmounts } from "./lines.js";
 import { asksReceiptsForTest, smallBusinessGaps } from "./smallBusiness.js";
 
 /* Lines 19a and 19b: the gross receipts of 3 tax years, or 4 for a long-term contract (lines-19a-and-19b::b01). */
@@ -116,7 +116,8 @@ function grossReceiptsGaps(change: AccountingMethodChangeFactValue): string[] {
 
 /* The answers each schedule asks only after another answer. */
 function scheduleGaps(change: AccountingMethodChangeFactValue): string[] {
-  const { longTermContracts, inventories } = change;
+  const { longTermContracts } = change;
+  const inventories = partTwoInventories(change);
   const contracts = longTermContracts
     ? [
         longTermContracts.areLongTermContracts ? longTermContracts.allQualifyForExemption : true,
@@ -131,6 +132,11 @@ function scheduleGaps(change: AccountingMethodChangeFactValue): string[] {
   return [
     ...(contracts.some(isMissing) ? ["Schedule D lines 2b, 2d or 2e"] : []),
     ...(inventory263A ? ["Schedule D line 3b"] : []),
+    ...(changesWithinLifo(change.inventories)
+      ? [
+          "Schedule D, Part II: a change within the LIFO method uses Schedule C, not Part II (part-ii-change-in-valuing-inventories-including::b01); state it without Part II, its adjustment on line 26",
+        ]
+      : []),
     // "All applicants requesting to change their accounting method for depreciation or amortization must complete Schedule E" (schedule-e-change-in-depreciation::b01).
     ...(change.changeType === "depreciation" && !change.depreciation ? ["Schedule E"] : []),
   ];

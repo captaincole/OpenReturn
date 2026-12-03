@@ -87,6 +87,26 @@ export function inventoryAdjustment(inventories: InventoryChange): number {
   );
 }
 
+/*
+ * "If the applicant is currently using a LIFO inventory method or submethod
+ * and is changing to another LIFO inventory method or submethod, Schedule D,
+ * Part II, is not applicable. Use Schedule C, Changes Within the LIFO
+ * Inventory Method" (irs-3115-inst-2025::sec::part-ii-change-in-valuing-inventories-including::b01).
+ */
+export function changesWithinLifo(inventories: InventoryChange | undefined): boolean {
+  return (
+    inventories?.present.identification === "lifo" &&
+    inventories.proposed.identification === "lifo"
+  );
+}
+
+/* The Schedule D, Part II change of inventory valuation; undefined for none, or for a change within LIFO. */
+export function partTwoInventories(
+  change: AccountingMethodChangeFactValue,
+): InventoryChange | undefined {
+  return changesWithinLifo(change.inventories) ? undefined : change.inventories;
+}
+
 export type Line26 =
   { kind: "cut_off" } | { kind: "amount"; amount: number } | { kind: "open"; reason: string };
 
@@ -102,7 +122,8 @@ export type Line26 =
  */
 export function line26(change: AccountingMethodChangeFactValue): Line26 {
   if (change.cutOffBasis) return { kind: "cut_off" };
-  const { overallMethod, adjustmentComponents, inventories } = change;
+  const { overallMethod, adjustmentComponents } = change;
+  const inventories = partTwoInventories(change);
   if (overallMethod && adjustmentComponents)
     return { kind: "open", reason: "both Schedule A and a statement of components state line 26" };
   if (overallMethod) return { kind: "amount", amount: scheduleALines(overallMethod).line2h };
