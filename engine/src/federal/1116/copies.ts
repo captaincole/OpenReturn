@@ -8,6 +8,9 @@
 import { numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { formGap } from "../461/figures.js";
+import type { AmtInfo } from "../6251/adjustments.js";
+import { amtAmountsOf } from "../6251/amtAmounts.js";
+import { above26PercentBand, subjectToAmt } from "./amtException.js";
 import type {
   ForeignTaxInfo,
   Form1116Category,
@@ -282,12 +285,48 @@ export type AmountsOf = (
   foreignTax: ForeignTaxInfo,
 ) => SetAmounts;
 
-const regularAmounts: AmountsOf = (form, info, foreignTax) => ({
-  limitation: limitationOf(form, info, foreignTax.sources),
+const amountsWith = (
+  form: Accessor,
+  info: Form1116FilingInfo,
+  foreignTax: ForeignTaxInfo,
+  allowException: boolean,
+): SetAmounts => ({
+  limitation: limitationOf(form, info, foreignTax.sources, allowException),
   line20: regularTaxForCredit(form, info),
   carryoverOf: (each) => each.carryover,
   highTaxRate: TOP_INDIVIDUAL_RATE_2025,
 });
+
+/* Line 35 of a set, with the boycott gap that Schedule 3 line 1 keeps (credit.ts). */
+function line35Of(set: Form1116Set | Unsupported | undefined, foreignTax: ForeignTaxInfo): Value {
+  if (foreignTax.boycottGap !== undefined) return unsupported(foreignTax.boycottGap);
+  if (set === undefined || isGap(set)) return set;
+  return set.partIV === undefined || isGap(set.partIV) ? set.partIV : set.partIV.line35;
+}
+
+/*
+ * The return's amounts. A filer who takes the adjustment exception while Form
+ * 6251 line 17 is above the 26% band keeps it only when not subject to the AMT
+ * with it (amtException.ts): the test needs the credit with the exception and
+ * the AMT foreign tax credit (6251/amtAmounts.ts), both figured here.
+ */
+const regularAmounts: AmountsOf = (form, info, foreignTax) => {
+  const amounts = amountsWith(form, info, foreignTax, true);
+  const { limitation } = amounts;
+  if (limitation === undefined || isGap(limitation) || limitation.exceptionTaken !== true) {
+    return amounts;
+  }
+  if (!above26PercentBand(form, info)) return amounts;
+  const credit = line35Of(
+    form1116Set(form, info, () => amounts),
+    foreignTax,
+  );
+  const amtSet = form1116Set(form, info, amtAmountsOf(info as AmtInfo));
+  const subject = subjectToAmt(form, info, credit, line35Of(amtSet, foreignTax));
+  if (subject === false) return amounts;
+  if (subject === true) return amountsWith(form, info, foreignTax, false);
+  return { ...amounts, limitation: subject };
+};
 
 export function form1116Set(
   form: Accessor,

@@ -19,6 +19,8 @@ export interface Limitation {
   bands?: RateBands;
   /* Worksheet A's share of each category's foreign gain on line 1a; undefined: all of it. */
   capitalGainShares?: CapitalGainShares;
+  /* The adjustments are required and the adjustment exception left them out (amtException.ts tests it). */
+  exceptionTaken?: boolean;
   /* Line 18 before the floor at 0: the U.S. loss of line 16 reads it. */
   line18Amount: number;
 }
@@ -41,21 +43,25 @@ export function foreignPreferential(sources: ReadonlyArray<ForeignTaxSource>): n
  * tax; a filer who qualifies for the adjustment exception elects not to adjust,
  * and the engine takes that election (QUESTIONS.md). Not adjusted, a Schedule D
  * filer's foreign gains go through Worksheet A. Adjusted, line 1a takes the
- * rate factors and line 18 is the worksheet's line 12.
+ * rate factors and line 18 is the worksheet's line 12. allowException false
+ * adjusts a filer who qualifies: one subject to the AMT at the 28% rate may
+ * not take the exception (amtException.ts).
  */
 export function limitationOf(
   form: Accessor,
   info: Form1116FilingInfo,
   sources: ReadonlyArray<ForeignTaxSource>,
+  allowException = true,
 ): Limitation | Unsupported | undefined {
   const amounts = returnAmounts(form, info);
   if (amounts === undefined || "unsupported" in amounts) return amounts;
   const { qdcg } = amounts;
   const preferential = foreignPreferential(sources);
-  const adjust =
-    adjustmentRequired(qdcg.line5, qdcg.line23, qdcg.line24) &&
-    !qualifiesForAdjustmentException(amounts.filingStatus, qdcg.line5, preferential);
-  if (!adjust) {
+  const required = adjustmentRequired(qdcg.line5, qdcg.line23, qdcg.line24);
+  const exception =
+    allowException &&
+    qualifiesForAdjustmentException(amounts.filingStatus, qdcg.line5, preferential);
+  if (!required || exception) {
     // A Schedule D filer's foreign gains go through Worksheet A (worksheetA.ts).
     const shares = capitalGainSharesOf(form, info, sources);
     if (shares !== undefined && "unsupported" in shares) return shares;
@@ -63,6 +69,7 @@ export function limitationOf(
       amounts,
       line18Amount: amounts.limitTaxableIncome,
       ...(shares !== undefined && { capitalGainShares: shares }),
+      ...(required && { exceptionTaken: true }),
     };
   }
   if (amounts.rateGainWorksheet) return unsupported(RATE_GAIN_GAP);
