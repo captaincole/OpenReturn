@@ -209,6 +209,18 @@ export interface NoncashGiftFactValue {
    * (irs-pub-526-2025::sec::capital-gain-property::b02, ::b04). Absent: no.
    */
   unrelatedUse?: boolean;
+  /*
+   * true when the donee is a 50% limit organization (Pub. 526's first
+   * category: a church, a school, a hospital, a publicly supported charity, a
+   * government unit, a private operating foundation, ...) and the gift is made
+   * "to" it; false for any other qualified organization (a private
+   * nonoperating foundation, a veterans' post, a fraternal society, a
+   * cemetery) or a gift "for the use of" one, held in trust for it
+   * (irs-pub-526-2025::sec::types-of-qualified-organizations-2::b01–b03).
+   * Read for the limits by percentage of AGI only when the answer
+   * `charitable.all_to_fifty_percent_organizations` is false.
+   */
+  fiftyPercentOrganization?: boolean;
   passThrough?: NoncashGiftPassThrough;
 }
 

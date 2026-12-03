@@ -1,5 +1,3 @@
-/* The 2024 CA balance paid in 2025 is a 2025 payment (Schedule A line 5a), asked with the prior-year answers. */
-
 import type { FactsView } from "../../types.js";
 
 export const PRIOR_YEAR_KEYS = {
@@ -45,7 +43,6 @@ export const PRIOR_YEAR_KEYS = {
    * months: FTB 5805F lines 7 to 9 stay blank and line 10 is line 4.
    */
   caNoTwelveMonthReturn: "prior_year.ca_no_twelve_month_return",
-  caBalancePaidThisYear: "prior_year.ca_balance_paid_this_year",
   /*
    * Form 1116 line 10: unused foreign tax from earlier years that may be carried
    * to 2025 in the category, a number (0 when none). It is Schedule B (Form 1116)
@@ -65,7 +62,6 @@ export interface PriorYear {
   federalAgi?: number;
   federalTax?: number;
   caTax?: number;
-  caBalancePaidThisYear?: number;
   factKeys: string[];
 }
 
@@ -80,6 +76,5 @@ export function getPriorYear(facts: FactsView): PriorYear {
   out.federalAgi = read(PRIOR_YEAR_KEYS.federalAgi);
   out.federalTax = read(PRIOR_YEAR_KEYS.federalTax);
   out.caTax = read(PRIOR_YEAR_KEYS.caTax);
-  out.caBalancePaidThisYear = read(PRIOR_YEAR_KEYS.caBalancePaidThisYear);
   return out;
 }
