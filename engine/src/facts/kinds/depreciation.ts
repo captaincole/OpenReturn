@@ -173,6 +173,15 @@ export interface AmortizedCost {
   periodMonths: number;
   /* FTB 3885A line 9 column (c): the California amortizable amount, when it differs. */
   californiaAmount?: number;
+  /*
+   * FTB 3885A line 9 column (e): the California amortization period in months,
+   * when it differs from periodMonths; "deducted" when California deducts the
+   * whole cost in 2025. Asked of every research or experimental cost (Code
+   * section 174 or 174A): California applies section 174 as it read on
+   * January 1, 2015 (ca-rtc-2025::sec::s17201.1::a), which allowed a deduction
+   * or a period of 60 months or more (state/ca/3885a/amortization.ts).
+   */
+  californiaPeriodMonths?: number | "deducted";
 }
 
 export interface ActivityDepreciation {

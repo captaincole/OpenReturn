@@ -25,11 +25,16 @@ export const MORE_ROWS_GAP =
 
 export interface CaliforniaSale {
   description: string;
-  salesPrice: number;
+  /* Column (b); undefined while a foreign-currency sale waits for its rate. */
+  salesPrice: number | undefined;
   /* Column (c): the California basis; undefined while the federal basis waits. */
   basis: number | undefined;
   /* The sale has a federal Form 8949 column (g) adjustment. */
   adjusted: boolean;
+  /* A foreign-currency sale with no dollar amounts: why the rate cannot be found (incomeInDollars.ts). */
+  rateGap?: string;
+  /* A foreign-currency sale that waits for its rate's answer. */
+  waitsForRate?: boolean;
 }
 
 /*
@@ -80,6 +85,12 @@ export interface ScheduleDCaInputs {
   passThroughGain?: number;
   /* A K-1 holding does not state its California gain yet: the totals wait. */
   passThroughWaits?: boolean;
+  /* Line 1 rows of other forms and QOF inclusions (otherSources.ts, qof.ts), after the FTB 3805E rows. */
+  otherRows?: Line1Row[];
+  /* An amount line 10 holds that lines 1 to 3 cannot carry: the totals are a gap. */
+  otherGap?: string;
+  /* An amount of another form, a QOF answer or a foreign-currency dividend waits: the totals wait. */
+  otherWaits?: boolean;
 }
 
 /* The Schedule D-1 row of line 1: its gain in column (e). */
@@ -118,18 +129,23 @@ export interface ScheduleDCaFigures {
   line11: number | undefined;
 }
 
-/* ca-540-sched-d-inst-2025::sec::line-1::b01: one row per sale, (d) or (e) from (b) and (c). */
+/*
+ * ca-540-sched-d-inst-2025::sec::line-1::b01: one row per sale, (d) or (e) from
+ * (b) and (c). A row with no sales price or basis waits (a foreign-currency
+ * sale whose rate is asked, a basis not stated): the totals never count it as 0.
+ */
 export function line1Row(sale: CaliforniaSale): Line1Row {
   const salesPrice = roundDollars(sale.salesPrice);
   const basis = roundDollars(sale.basis);
+  const known = salesPrice !== undefined && basis !== undefined;
   return {
     description: sale.description,
     salesPrice,
     basis,
-    loss: basis !== undefined && basis > salesPrice ? basis - salesPrice : undefined,
-    gain: basis !== undefined && salesPrice > basis ? salesPrice - basis : undefined,
-    gap: sale.adjusted ? ADJUSTED_SALE_GAP : undefined,
-    waits: basis === undefined,
+    loss: known && basis > salesPrice ? basis - salesPrice : undefined,
+    gain: known && salesPrice > basis ? salesPrice - basis : undefined,
+    gap: sale.rateGap ?? (sale.adjusted ? ADJUSTED_SALE_GAP : undefined),
+    waits: !known || sale.waitsForRate === true,
   };
 }
 
@@ -208,16 +224,19 @@ export function scheduleDCaFigures(inputs: ScheduleDCaInputs): ScheduleDCaFigure
   const line1 = [
     ...inputs.sales.map(line1Row),
     ...(inputs.installmentRows ?? []).map(installmentLine1Row),
+    ...(inputs.otherRows ?? []),
     ...(gain !== undefined && gain > 0 ? [section1231Row(gain)] : []),
   ];
-  const gap = line1.find((row) => row.gap !== undefined)?.gap ?? inputs.section1231Gap;
+  const gap =
+    line1.find((row) => row.gap !== undefined)?.gap ?? inputs.section1231Gap ?? inputs.otherGap;
   const { line2Loss, line2Gain } = line2Of(inputs.passThroughGain);
   const line3 = roundDollars(inputs.capitalGainDistributions);
   const line6 = roundDollars(inputs.californiaCarryover);
   const rowsWait =
     line1.some((row) => row.waits) ||
     inputs.section1231Waits === true ||
-    inputs.passThroughWaits === true;
+    inputs.passThroughWaits === true ||
+    inputs.otherWaits === true;
   const line4 = rowsWait
     ? undefined
     : sumOrBlank(...line1.map((row) => row.gain), line2Gain, line3);

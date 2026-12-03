@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeEarlyDistributionExceptionKey,
   makeRetirementDistributionFactKey,
+  makeRothContributionFor2020OrEarlierKey,
   makeRothIraFactKey,
   makeTraditionalIraFactKey,
   type RetirementDistributionFactValue,
@@ -54,6 +55,12 @@ const rothAnswers = (value: Record<string, unknown>): Fact => ({
   category: "retirement",
   value,
 });
+/* Form 8606 line 20 counts the expenses only with a Roth IRA contribution for 1998 through 2020 (8606-F5). */
+const CONTRIBUTED_BY_2020: Fact = {
+  key: makeRothContributionFor2020OrEarlierKey("taxpayer"),
+  category: "retirement",
+  value: true,
+};
 const dob = (value: string): Fact => ({ key: "identity.dob", category: "identity", value });
 const UNDER_59 = dob("01/01/1985");
 
@@ -88,6 +95,7 @@ describe("5329-F2: a Roth IRA distribution with Form 8606 line 21 of 0 does not 
     const result = resolve([
       distribution("roth", "J", 8000, { box7IraSepSimple: true }),
       rothAnswers({ firstTimeHomebuyerExpenses: 8000, contributionBasis: 9000 }),
+      CONTRIBUTED_BY_2020,
       UNDER_59,
     ]);
     expect(result.files).toBe(true);
@@ -100,6 +108,7 @@ describe("5329-F2: a Roth IRA distribution with Form 8606 line 21 of 0 does not 
     const result = resolve([
       distribution("roth", "J", 8000, { box7IraSepSimple: true }),
       rothAnswers({ firstTimeHomebuyerExpenses: 8000 }),
+      CONTRIBUTED_BY_2020,
       UNDER_59,
     ]);
     expect(result.person?.pending).toBe(true);
@@ -110,6 +119,7 @@ describe("5329-F2: a Roth IRA distribution with Form 8606 line 21 of 0 does not 
     const result = resolve([
       distribution("roth", "J", 8000, { box7IraSepSimple: true }),
       rothAnswers({ firstTimeHomebuyerExpenses: 8000, contributionBasis: 5000 }),
+      CONTRIBUTED_BY_2020,
       UNDER_59,
     ]);
     expect(result.person?.gap).toBe(ROTH_IRA_GAP);
