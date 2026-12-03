@@ -3,6 +3,7 @@
 import { makeFormSpec } from "../../formSpec.js";
 import { register } from "./bindings.js";
 import { resolve1310Info } from "./resolveInfo.js";
+import { form1310LinesVerdict } from "./whoFilesByLines.js";
 
 export const form1310Spec = makeFormSpec({
   formId: "form-1310",
@@ -16,4 +17,6 @@ export const form1310Spec = makeFormSpec({
     count: (info) => info?.form1310Copies?.length ?? 1,
     select: (info, index) => info && { ...info, form1310CopyIndex: index },
   },
+  // Line C files only with a refund on Form 1040 line 35a (whoFilesByLines.ts).
+  filesWhenItsLines: form1310LinesVerdict,
 });
