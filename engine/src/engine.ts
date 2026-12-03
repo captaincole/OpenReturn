@@ -221,10 +221,15 @@ function evaluateFields(
 // Each cross-form wait costs a pass. The cap turns a real cycle into an error.
 const MAX_FIXPOINT_PASSES = 20;
 
+/*
+ * `seed` starts the run from the results of an earlier run: a form evaluated
+ * alone then reads the other forms' settled lines (federal/6251/filesByItsLines.ts).
+ */
 export function evaluateAllForms(
   formIds: string[],
   ctx: DerivationContext,
   catalog: Catalog,
+  seed?: Pick<EvaluateFormSharedState, "fieldResults" | "formMustFiles">,
 ): {
   forms: Map<string, EvaluatedForm<AnyFormField>>;
   passes: number;
@@ -240,8 +245,8 @@ export function evaluateAllForms(
   }
 
   const shared: EvaluateFormSharedState = {
-    fieldResults: new Map(),
-    formMustFiles: new Map(),
+    fieldResults: new Map(seed?.fieldResults),
+    formMustFiles: new Map(seed?.formMustFiles),
   };
 
   const forms = new Map<string, EvaluatedForm<AnyFormField>>();

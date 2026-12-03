@@ -36,6 +36,9 @@ export interface RateBands {
   zeroRate: number;
   fifteenRate: number;
   twentyRate: number;
+  /* The AMT Form 1116 multiplies by 0.5357 and 0.7143 instead (federal/6251/amtForeignTaxCredit.ts). */
+  fifteenRateFactor?: number;
+  twentyRateFactor?: number;
 }
 
 /*
@@ -47,8 +50,9 @@ export interface RateBands {
 export function adjustedPreferential(amount: number, bands: RateBands): number {
   const total = bands.zeroRate + bands.fifteenRate + bands.twentyRate;
   if (total <= 0) return amount;
-  const factor =
-    (bands.fifteenRate * FIFTEEN_RATE_FACTOR + bands.twentyRate * TWENTY_RATE_FACTOR) / total;
+  const fifteen = bands.fifteenRateFactor ?? FIFTEEN_RATE_FACTOR;
+  const twenty = bands.twentyRateFactor ?? TWENTY_RATE_FACTOR;
+  const factor = (bands.fifteenRate * fifteen + bands.twentyRate * twenty) / total;
   return amount * factor;
 }
 
@@ -227,7 +231,12 @@ export function groupByCountry(sources: ReadonlyArray<ForeignTaxSource>): Foreig
  */
 export const TOP_INDIVIDUAL_RATE_2025 = 0.37;
 
-export function isHighTaxed(column: PartIColumn, row: PartIIRow): boolean {
+/* The AMT Form 1116 tests at the AMT rate instead (federal/6251/amtForeignTaxCredit.ts). */
+export function isHighTaxed(
+  column: PartIColumn,
+  row: PartIIRow,
+  rate: number = TOP_INDIVIDUAL_RATE_2025,
+): boolean {
   if (row.total <= 0) return false;
-  return row.total > TOP_INDIVIDUAL_RATE_2025 * atLeast(0, column.line3d - column.line6);
+  return row.total > rate * atLeast(0, column.line3d - column.line6);
 }

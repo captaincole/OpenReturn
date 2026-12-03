@@ -1,8 +1,9 @@
 /*
- * Schedule SE answers that no document prints, as the taxpayer states them. They
- * belong to the person with self-employment income on Schedule SE, the taxpayer
- * (a spouse's Schedule SE is not modeled). Each key is optional: absent means
- * none (no church employee income, no Form 4361, the regular method).
+ * Schedule SE answers that no document prints. They belong to the person whose
+ * Schedule SE it is: the taxpayer's keys below, and on a joint return the
+ * spouse's own keys, the same names under self_employment.spouse.
+ * (selfEmploymentTaxKeysFor). Each key is optional: absent means none (no
+ * church employee income, no Form 4361, the regular method).
  *
  * - Church employee income (line 5a): wages "as an employee (other than as a
  *   minister, member of a religious order, or Christian Science practitioner) of
@@ -59,6 +60,25 @@ export const SELF_EMPLOYMENT_TAX_KEYS = {
 
 const SELF_EMPLOYMENT_CATEGORY = "self_employment";
 
+export type SelfEmploymentTaxKeys = { [K in keyof typeof SELF_EMPLOYMENT_TAX_KEYS]: string };
+
+const SPOUSE_PREFIX = "self_employment.spouse.";
+
+/*
+ * The answers of one person's Schedule SE: "If both spouses have
+ * self-employment income, each must file a separate Schedule SE"
+ * (irs-1040sse-inst-2025::sec::joint-returns::b01). The spouse's keys are the
+ * taxpayer's names under self_employment.spouse.
+ */
+export function selfEmploymentTaxKeysFor(owner: "taxpayer" | "spouse"): SelfEmploymentTaxKeys {
+  if (owner === "taxpayer") return SELF_EMPLOYMENT_TAX_KEYS;
+  const entries = Object.entries(SELF_EMPLOYMENT_TAX_KEYS).map(([name, key]) => [
+    name,
+    SPOUSE_PREFIX + key.slice(SELF_EMPLOYMENT_CATEGORY.length + 1),
+  ]);
+  return Object.fromEntries(entries) as SelfEmploymentTaxKeys;
+}
+
 export interface SelfEmploymentTaxAnswers {
   churchEmployeeIncome?: number;
   form4361Approved?: boolean;
@@ -85,11 +105,12 @@ const asBoolean = (value: unknown): boolean | undefined =>
 const asKeyList = (value: unknown): string[] | undefined =>
   Array.isArray(value) && value.every((key) => typeof key === "string") ? value : undefined;
 
-/* The stated answers; a value of the wrong type reads as not stated. */
+/* One person's stated answers; a value of the wrong type reads as not stated. */
 export function readSelfEmploymentTaxAnswers(
   facts: ReadonlyArray<FactRow>,
+  owner: "taxpayer" | "spouse" = "taxpayer",
 ): SelfEmploymentTaxAnswers {
-  const keys = SELF_EMPLOYMENT_TAX_KEYS;
+  const keys = selfEmploymentTaxKeysFor(owner);
   return {
     churchEmployeeIncome: asNumber(valueOf(facts, keys.churchEmployeeIncome)),
     form4361Approved: asBoolean(valueOf(facts, keys.form4361Approved)),

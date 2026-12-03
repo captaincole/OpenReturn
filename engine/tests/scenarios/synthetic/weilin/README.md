@@ -39,3 +39,9 @@ No input document: every foreign tax payment and both contests are stated answer
 | 1040 line 34 | 70,858 − 58,955 | 11,903 |
 
 The 21,244 of foreign tax over the limit is a carryover; the engine prints no Schedule B (Form 1116).
+
+## Form 6251 (added 2026-12-02)
+
+Form 6251 files by its own lines: line 7 ($69,698) is more than line 10 ($57,578), statement 1 of who must file. Line 8, the AMT foreign tax credit, is line 35 of the AMT Form 1116, figured without the simplified limitation election (decision 6251-2): line 3a is 0 (no standard deduction for the AMT), so line 6 is 0 and line 17 is 93,000; line 18 is Form 6251 line 4 ($403,000) and line 20 is line 7 ($69,698). 93,000 / 403,000 = 0.2308 × 69,698 = 16,086, below the 38,520 of tax. Line 9 is 53,612, below line 10, so line 11 is 0.
+
+The minimum tax is 0 after the credit, so Form 1040 keeps the values it had before Form 6251 filed (line 18 $74,854, line 22 $57,578, line 24 $58,955, line 34 $11,903). Line 17 and Schedule 2 lines 2 and 3 now print 0. The scenario lists Form 6251 so its test covers this.

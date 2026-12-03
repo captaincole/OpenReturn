@@ -22,7 +22,6 @@ const business = (factKey: string, fields: Partial<QbiBusiness> = {}): QbiBusine
   owner: "taxpayer",
   name: factKey,
   specifiedService: false,
-  ownersOnlyBusiness: false,
   ...fields,
 });
 

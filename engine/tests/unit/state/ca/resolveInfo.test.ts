@@ -17,6 +17,7 @@ import {
   makeTraditionalIraFactKey,
 } from "../../../../src/facts/index.js";
 import { resolveScheduleCaInfo } from "../../../../src/filingInfoResolvers.js";
+import { sum } from "../../../../src/money.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { resolve3526Info } from "../../../../src/state/ca/3526/resolveInfo.js";
 import { resolve3805pInfo } from "../../../../src/state/ca/3805p/resolveInfo.js";
@@ -33,6 +34,12 @@ const distribution = (box7: string, box2a: number): Fact => ({
 
 const CA_RETURN: Decision[] = [{ decisionKey: "decisions.scope.must_file_ca_540", decision: true }];
 
+/* FTB 3805P line 1 before rounding: the rows' amounts, or undefined while it waits or is a gap. */
+const inIncome = (info: ReturnType<typeof resolve3805pInfo>) => {
+  const part = info.earlyDistributionPart;
+  return part?.status === "rows" ? sum(...part.rows.map((row) => row.amountInIncome)) : undefined;
+};
+
 describe("resolve3805pInfo", () => {
   it("files for a code 1 distribution and sums the taxable amounts", () => {
     const info = resolve3805pInfo(
@@ -42,7 +49,7 @@ describe("resolve3805pInfo", () => {
       }),
     );
     expect(info.mustFile?.["form-3805p"]?.value).toBe(true);
-    expect(info.earlyDistributionsInIncome).toBe(11207);
+    expect(inIncome(info)).toBe(11207);
   });
 
   it("takes an indirect rollover off an early IRA distribution, and files no form when all was rolled over", () => {
@@ -60,12 +67,12 @@ describe("resolve3805pInfo", () => {
       makeResolverInputs({ facts: [ira, rolledOver(10000)], decisions: CA_RETURN }),
     );
     expect(all.mustFile?.["form-3805p"]?.value).toBe(false);
-    expect(all.earlyDistributionsInIncome).toBe(0);
+    expect(inIncome(all)).toBe(0);
     const part = resolve3805pInfo(
       makeResolverInputs({ facts: [ira, rolledOver(6000)], decisions: CA_RETURN }),
     );
     expect(part.mustFile?.["form-3805p"]?.value).toBe(true);
-    expect(part.earlyDistributionsInIncome).toBe(4000);
+    expect(inIncome(part)).toBe(4000);
   });
 
   it("files for an undetermined taxable amount but leaves line 1 unknown, like the 1040", () => {
@@ -84,7 +91,7 @@ describe("resolve3805pInfo", () => {
       makeResolverInputs({ facts: [undetermined], decisions: CA_RETURN }),
     );
     expect(info.mustFile?.["form-3805p"]?.value).toBe(true);
-    expect(info.earlyDistributionsInIncome).toBeUndefined();
+    expect(inIncome(info)).toBeUndefined();
   });
 
   it("leaves the amounts unknown when both spouses took an early distribution (two forms)", () => {
@@ -104,7 +111,7 @@ describe("resolve3805pInfo", () => {
       makeResolverInputs({ facts: [distribution("1", 11207), spouse], decisions: CA_RETURN }),
     );
     expect(info.mustFile?.["form-3805p"]?.value).toBe(true);
-    expect(info.earlyDistributionsInIncome).toBeUndefined();
+    expect(inIncome(info)).toBeUndefined();
     expect(info.earlyDistributionOwner).toBeUndefined();
   });
 
@@ -130,7 +137,10 @@ describe("resolve3805pInfo", () => {
         decisions: CA_RETURN,
       }),
     );
-    expect(info.earlyDistributionExclusion).toEqual({ status: "pending" });
+    expect(info.earlyDistributionPart).toMatchObject({
+      status: "rows",
+      invalidExceptionKeys: [key],
+    });
     expect(info.missingInputs?.["form-3805p"]).toEqual([key]);
   });
 
@@ -158,7 +168,7 @@ describe("resolve3805pInfo", () => {
         decisions: CA_RETURN,
       }),
     );
-    expect(info.earlyDistributionExclusion?.status).toBe("gap");
+    expect(info.earlyDistributionPart?.status).toBe("gap");
   });
 
   it("does not file on a return with no California Form 540", () => {
@@ -191,7 +201,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(false);
@@ -219,7 +229,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);
@@ -236,7 +246,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);
@@ -251,7 +261,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.disallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);
@@ -276,7 +286,7 @@ describe("resolve3526Info", () => {
           answer(INVESTMENT_INTEREST_KEYS.caDisallowedCarryover, 0),
           answer(INVESTMENT_INTEREST_KEYS.investmentExpenses, 0),
         ],
-        decisions: [],
+        decisions: CA_RETURN,
       }),
     );
     expect(info.mustFile?.["form-3526"]?.value).toBe(true);

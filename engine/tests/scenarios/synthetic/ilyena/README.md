@@ -48,3 +48,9 @@ No input documents: the facts are the boxes as the W-2 and the 1099-INT would pr
 | General Sch B line 8 | 1,200 (iv), 1,200 (vii, viii); 900 (xi); 4,980 − 0 (xiii) | 4,980 (xiii); 7,080 |
 | Part IV, Schedule 3 line 1 | 1,669 + 7,020 | 8,689 |
 | 1040 line 22 | 29,747 − 8,689 | 21,058 |
+
+## Form 6251 (added 2026-12-02)
+
+Form 6251 files by its own lines: line 7 ($21,164) is more than line 10 ($21,058), statement 1 of who must file. Line 8, the AMT foreign tax credit, is line 35 of the AMT Forms 1116, figured without the simplified limitation election (decision 6251-2): line 3a is 0 (no standard deduction for the AMT), so lines 6 are 0; line 18 is Form 6251 line 4 ($169,500) and line 20 is line 7 ($21,164). General: 40,000 / 169,500 = 0.2360 × 21,164 = 4,995, below its 12,000 of tax. Passive: 9,500 / 169,500 = 0.0560 × 21,164 = 1,185, so line 24 is its 380 of tax. Line 8 is 5,375 and line 9 is 15,789, below line 10, so line 11 is 0. The facts state no AMT foreign tax credit carryovers (`prior_year.amt_foreign_tax_carryover_passive` and `_general`, 0), since the regular carryovers are above 0.
+
+The minimum tax is 0 after the credit, so Form 1040 keeps the values it had before Form 6251 filed (line 18 $29,747, line 22 $21,058, line 24 $21,058, line 34 $3,942). Schedule 2 files: its lines 2 and 3 and Form 1040 line 17 print 0. The scenario lists Form 6251 and Schedule 2 so its test covers this.

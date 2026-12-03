@@ -9,7 +9,7 @@ import {
   amtTaxAtRates,
   exemptionAmount,
   withMfsAddOn,
-} from "../../../../src/federal/6251/bindings.js";
+} from "../../../../src/federal/6251/rates.js";
 
 describe("Form 6251 AMT rates (lines 7, 18 and 39)", () => {
   it.each([

@@ -11,7 +11,7 @@ Amys earns wages. The couple holds six foreign assets:
 - Amys's U.S.-dollar note of a Dutch company, bought in March: interest in dollars;
 - Amys's units of a Luxembourg mutual fund that she reports on Form 8621 (Part IV), so they are not in Part VI.
 
-The scenario fills Parts I to VI of Form 8938 with three copies of page 2, ties Part III to Schedules B, D, 1 and 3, and fills Schedule B line 7 from the asset facts. Each asset outside Part V carries the couple's answer whether it is a financial account for Schedule B and FinCEN Form 114 (`financialAccount`): the fund units are (a mutual fund, `irs-1040sb-inst-2025::sec::line-7a-question-1-check-the-yes-box-if-at-any-time::b01`); the shares on the register and the note are not.
+The scenario fills Parts I to VI of Form 8938 with three copies of page 2, ties Part III to Schedules B, D, 1 and 3, files Form 1116 for the foreign taxes, and fills Schedule B line 7 from the asset facts. Each asset outside Part V carries the couple's answer whether it is a financial account for Schedule B and FinCEN Form 114 (`financialAccount`): the fund units are (a mutual fund, `irs-1040sb-inst-2025::sec::line-7a-question-1-check-the-yes-box-if-at-any-time::b01`); the shares on the register and the note are not.
 
 ## Documents
 
@@ -76,7 +76,7 @@ The lines:
 | 8938 13b | London dividends 1,470.87 | 1,471, line 3b, Schedule B line 5 |
 | 8938 13e | 18,314 − 12,194 (Form 8949 box C row) | 6,120, line 7a, Schedule D line 3 |
 | 8938 13f | penalty 47.09 | 47, line 10, Schedule 1 line 18 |
-| 8938 13g | Italian tax 138.53; the election credit is claimed | 139, line 20, Schedule 3 line 1 |
+| 8938 13g | Italian tax 138.53; the credit is claimed on Form 1116 | 139, line 20, Schedule 3 line 1 |
 | 8938 14a | note interest 1,912.50 | 1,913 |
 | 8938 14b, 14g | Fjordline dividend 1,261.51, tax 189.23 | 1,262; 189 |
 | 8938 18 | one Form 8621 | 1 |
@@ -88,13 +88,32 @@ The lines:
 | Form 8949 row 1 (box C) | 18,313.52 and 12,194.39, each rounded | 18,314; 12,194; 6,120 |
 | Schedule D 3, 7, 16 | from Form 8949 box C | 6,120 |
 | Schedule 1 18, 26 | the penalty | 47 |
-| Schedule 3 1, 8 | election: the smaller of 327.76 (138.53 + 189.23) and the tax | 328 |
+| Schedule 3 1, 8 | Form 1116 line 35 (below) | 328 |
 | 1040 2b, 3a, 3b, 7a | Schedule B 4 and 6; qualified 2,732.38; Schedule D 16 | 3,245; 2,732; 2,732; 6,120 |
 | 1040 9, 10, 11 | 172,400 + 3,245 + 2,732 + 6,120; 47 | 184,497; 47; 184,450 |
 | 1040 15 | 184,450 − 31,500 standard deduction | 152,950 |
 | 1040 16 | QDCG worksheet: 150,218 × 22% − 10,172 = 22,875.96 → 22,876; 2,732 × 15% = 409.80 → 410 | 23,286 |
 | 1040 20, 22, 24 | Schedule 3 line 8; 23,286 − 328 | 328; 22,958; 22,958 |
 | 1040 34, 35a | 27,850 withheld − 22,958 | 4,892 |
+
+## Form 1116
+
+The foreign taxes total $327.76, under the $600 joint limit, but the statements are the foreign accounts' own, not qualified payee statements ("Form 1099-DIV, Form 1099-INT ... or similar substitute statements", `irs-1116-inst-2025::sec::publications-see-pub-514-foreign-tax-credit-for::b01`, `b02`; 26 U.S.C. 904(j)(3), 6724(d)(2)). So the election does not apply and Form 1116 files, one passive copy. Cade asks for the foreign income of each account whose fact is in a foreign currency: the couple state it is all from abroad, in dollars as the engine converts it. The Polder note's interest is in dollars and has no foreign tax, so the engine does not ask for it and it is not on line 1a (an engine limit: it would raise line 1a by $1,913 and line 21 by $242, and the credit stays $328).
+
+| Line | Rule | Value |
+| --- | --- | --- |
+| i | one column for each country: UK, Norway, Italy | A, B, C |
+| 1a | 1,470.87; 1,261.51; 1,332.28 (the adjustment exception: foreign qualified dividends under $20,000) | 1,471; 1,262; 1,332; total 4,065 |
+| 3a, 3b, 3c | standard deduction; the early withdrawal penalty (Schedule 1 Part II) | 31,500; 47; 31,547 |
+| 3e | Form 1040 line 9 | 184,497 |
+| 3f, 3g | 1,471 ÷ 184,497 = 0.0080, × 31,547; 0.0068; 0.0072 | 252; 215; 227 |
+| 6, 7 | 694; 4,065 − 694 | 694; 3,371 |
+| Part II B | Norwegian tax: 05/22/2025, NOK 1,932, $189.23 | 189 |
+| Part II C | Italian tax: 12/31/2025, EUR 118.04, $138.53 | 139 |
+| 8, 14 | 189 + 139 | 328 |
+| 18, 19 | Form 1040 line 15; 3,371 ÷ 152,950 | 152,950; 0.0220 |
+| 20, 21 | Form 1040 line 16; 23,286 × 0.0220 = 512.29 | 23,286; 512 |
+| 24, 35 | the smaller of 328 and 512 | 328 |
 
 History of the key lines:
 

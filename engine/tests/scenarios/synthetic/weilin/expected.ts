@@ -153,6 +153,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.15": 371500,
       // Line 16 — Tax (see instructions)
       "form-1040.line.16": 74854,
+      // Line 17 — Schedule 2 line 3: Form 6251 files, and its line 11 is 0 (form-6251 below).
+      "form-1040.line.17": 0,
       // Line 18 — Add lines 16 and 17
       "form-1040.line.18": 74854,
       // Line 20 — Amount from Schedule 3, line 8
@@ -181,6 +183,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   },
   "schedule-2": {
     engineFields: {
+      // Lines 2 and 3: Form 6251 line 11 (form-6251 below).
+      "schedule-2.0.line.2_alternative_minimum_tax": 0,
+      "schedule-2.0.line.3_total_lines_1z_and_2": 0,
+
       // Line 11 — Additional Medicare Tax. Attach Form 8959
       "schedule-2.0.line.11_additional_medicare_tax": 1377,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
@@ -201,6 +207,27 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8959.0.line.21_regular_medicare_tax_on_wages": 5844,
       "form-8959.0.line.22_additional_medicare_tax_withholding_wages": 558,
       "form-8959.0.line.24_total_additional_medicare_tax_withholding": 558,
+    },
+  },
+  /*
+   * Added by hand: Form 6251 files by its own lines (line 7 is more than line 10,
+   * who must file statement 1). Line 8, the AMT foreign tax credit, is line 35 of
+   * the AMT Forms 1116: 16,086 (93,000 / 403,000 × 69,698).
+   * Line 9 is less than line 10, so line 11 is 0 (README.md).
+   */
+  "form-6251": {
+    engineFields: {
+      "form-6251.0.line.1a_deductions_less_schedule_1a": 31500,
+      "form-6251.0.line.1b_taxable_income_start": 371500,
+      "form-6251.0.line.2a_taxes_or_standard_deduction": 31500,
+      "form-6251.0.line.4_alternative_minimum_taxable_income": 403000,
+      "form-6251.0.line.5_exemption": 137000,
+      "form-6251.0.line.6_amti_less_exemption": 266000,
+      "form-6251.0.line.7_tax_on_line_6": 69698,
+      "form-6251.0.line.8_amt_foreign_tax_credit": 16086,
+      "form-6251.0.line.9_tentative_minimum_tax": 53612,
+      "form-6251.0.line.10_regular_tax_less_credits": 57578,
+      "form-6251.0.line.11_amt": 0,
     },
   },
 };

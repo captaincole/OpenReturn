@@ -32,7 +32,7 @@ type Lines = FormAccessor<object>;
 export type WorksheetBInfo = EicOutcomeInfo &
   Pick<
     Schedule8812FilingInfo,
-    "w2SocialSecurityTaxWithheld" | "w2MedicareTaxWithheld" | "puertoRicoResidence"
+    "w2SocialSecurityTaxWithheld" | "schedule8812MedicareTaxWithheld" | "puertoRicoResidence"
   >;
 
 // Line 2 and Schedule 8812 line 16b: "× $1,700" for each qualifying child.
@@ -84,7 +84,7 @@ export function withheldSocialSecurityAndMedicare(
   return roundDollars(
     sum(
       info.w2SocialSecurityTaxWithheld,
-      info.w2MedicareTaxWithheld,
+      info.schedule8812MedicareTaxWithheld,
       puertoRico,
       form["form-8959.0.line.7_additional_medicare_tax_wages"],
       sum(form["form-8959.0.line.13_additional_medicare_tax_se"]) / 2,

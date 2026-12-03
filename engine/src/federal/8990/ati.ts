@@ -75,7 +75,7 @@ function businessGap(
 ) {
   const name = business.name ?? key;
   if ((business.owner ?? "taxpayer") === "spouse")
-    return `${name} is the spouse's business: a spouse's Schedule SE is not modeled, so line 22 cannot take its self-employment tax deduction.`;
+    return `${name} is the spouse's business: line 22 refigures one Schedule SE, the taxpayer's, on the tentative profits (tentativeSelfEmploymentDeduction), so it cannot take the spouse's own self-employment tax deduction.`;
   if (business.materiallyParticipated !== true || business.allInvestmentAtRisk === false)
     return `${name}: tentative taxable income applies the passive and at-risk limits first (irs-8990-inst-2025::sec::line-6::b01), which line 22 does not model for a business that is passive or not all at risk.`;
   if (business.homeOfficeActual !== undefined)

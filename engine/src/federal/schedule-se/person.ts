@@ -1,0 +1,152 @@
+/*
+ * One person's Schedule SE from facts. "If both spouses have self-employment
+ * income, each must file a separate Schedule SE"
+ * (irs-1040sse-inst-2025::sec::joint-returns::b01), and the tax on a joint
+ * return "shall be the sum of the taxes computed under such chapter on the
+ * separate self-employment income of each spouse"
+ * (usc-26-2025::sec::s6017::text). Each person's Schedule SE takes that
+ * person's Schedule C businesses (line 2), farms (line 1a), answers (church
+ * employee income, Form 4361, the optional methods) and W-2 social security
+ * wages (line 8a: the wage base is per person).
+ */
+
+import {
+  businessesOnReturn,
+  farmOwnerOf,
+  farmsOnReturn,
+  ownerOf,
+  readSelfEmploymentTaxAnswers,
+  type BusinessFactValue,
+} from "../../facts/index.js";
+import { sum, sumOrBlank } from "../../money.js";
+import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  netProfit,
+  grossIncome as scheduleCGrossIncome,
+  tentativeProfit,
+} from "../schedule-c/lines.js";
+import { grossIncome as farmGrossIncome, grossIncomeWaits } from "../schedule-f/income.js";
+import { scheduleFOpen } from "../schedule-f/resolveInfo.js";
+import { farmsTotal } from "../schedule-f/totals.js";
+import {
+  NO_COST_OF_GOODS_SOLD,
+  optionalMethodWaits,
+  optionalMethods,
+  type NonfarmAmounts,
+} from "./optionalMethods.js";
+import { partILines } from "./partI.js";
+
+export type Owner = "taxpayer" | "spouse";
+
+type Business = { key: string; value: BusinessFactValue };
+
+/* Line 2's businesses and line 1a's farms of a joint return count for the spouse; an unknown status may turn out joint. */
+export function jointOrUnknown(inputs: ResolverInputs): boolean {
+  const status = filingStatusOf(inputs);
+  return status === undefined || status === "married_filing_jointly";
+}
+
+/* The Schedule C businesses Form 4361 exempts; none without an approved Form 4361. */
+function exemptBusinessKeys(answers: ReturnType<typeof readSelfEmploymentTaxAnswers>): Set<string> {
+  return new Set(answers.form4361Approved === true ? (answers.form4361ExemptBusinesses ?? []) : []);
+}
+
+/*
+ * Line 2: the person's businesses that Form 4361 does not exempt. Line 31 is
+ * their net profit; line 7, their gross income, is what the nonfarm optional
+ * method reads (the form, Part II, note 4). A blank line 31 that is a
+ * tentative loss (line 29 < 0) can only add a limited loss, so when the known
+ * profits alone stay under $400 the answer is still no.
+ */
+function line2Part(
+  line2Businesses: Business[],
+  profitOf: (business: Business) => number | undefined,
+) {
+  const profits = line2Businesses.map(profitOf);
+  const known = profits.every((profit) => profit !== undefined);
+  const grossParts = line2Businesses.map((business) => scheduleCGrossIncome(business.value));
+  const sellsGoods = line2Businesses.some((business) => business.value.sellsGoods === true);
+  const amounts: NonfarmAmounts = {
+    any: line2Businesses.length > 0,
+    profit: line2Businesses.length === 0 || !known ? undefined : sum(...profits),
+    grossIncome: grossParts.every((part) => part !== undefined) ? sum(...grossParts) : undefined,
+    grossIncomeGap: sellsGoods ? NO_COST_OF_GOODS_SOLD : undefined,
+  };
+  const onlyLossesUnknown = line2Businesses.every(
+    (business, index) => profits[index] !== undefined || (tentativeProfit(business.value) ?? 0) < 0,
+  );
+  const knownProfit = sum(...profits.filter((value) => value !== undefined));
+  return { amounts, known, onlyLossesUnknown, knownProfit };
+}
+
+/*
+ * Line 1a: the person's farms, Schedule F line 34 (irs-1040sf-inst-2025::sec::line-34::b02);
+ * line 1b: their taxable CRP payments received while on social security
+ * (irs-1040sse-inst-2025::sec::line-1b::b01); Schedule F line 9, the gross farm
+ * income the farm optional method reads.
+ */
+function farmPart(inputs: ResolverInputs, owner: Owner) {
+  const { farms, malformedKeys } = farmsOnReturn(inputs.facts, jointOrUnknown(inputs));
+  const own = farms.filter((farm) => farmOwnerOf(farm.value) === owner);
+  const total = farmsTotal(own);
+  const crp = sumOrBlank(...own.map((farm) => farm.value.crpPaymentsWhileReceivingSocialSecurity));
+  const grossWaits = own.some((farm) => grossIncomeWaits(farm.value));
+  return {
+    own,
+    keys: own.map((farm) => farm.key),
+    any: own.length > 0,
+    profit: total?.kind === "amount" ? total.amount : undefined,
+    grossIncome: grossWaits ? undefined : sum(...own.map((farm) => farmGrossIncome(farm.value))),
+    gap: total?.kind === "gap" ? total.reason : undefined,
+    waits: total?.kind === "waits",
+    known: total === undefined || total.kind === "amount",
+    decided: malformedKeys.length === 0 && !scheduleFOpen(inputs) && total?.kind !== "gap",
+    crp: crp === undefined || crp === 0 ? undefined : crp,
+  };
+}
+
+/* The person's parts of Schedule SE from facts: the businesses, the farms, Part II and lines 1a to 6. */
+export function selfEmploymentParts(inputs: ResolverInputs, owner: Owner) {
+  const { businesses, malformedKeys } = businessesOnReturn(inputs.facts, jointOrUnknown(inputs));
+  const own = businesses.filter((business) => ownerOf(business.value) === owner);
+  const onReturn = businesses.map((business) => business.value);
+  const answers = readSelfEmploymentTaxAnswers(inputs.facts, owner);
+  const exempt = exemptBusinessKeys(answers);
+  const profitOf = (business: Business) => netProfit(business.value, onReturn);
+  const profits = own.map(profitOf);
+  const allKnown = profits.every((profit) => profit !== undefined);
+  const scheduleCNetProfit = own.length === 0 || !allKnown ? undefined : sum(...profits);
+  const line2Businesses = own.filter((business) => !exempt.has(business.key));
+  const line2 = line2Part(line2Businesses, profitOf);
+  const farm = farmPart(inputs, owner);
+  const methods = optionalMethods(answers, farm, line2.amounts);
+  const lines = partILines({
+    farmProfit: farm.profit,
+    crp: farm.crp,
+    any: { farm: farm.any, nonfarm: line2.amounts.any },
+    nonfarmProfit: line2.amounts.profit,
+    churchEmployeeIncome: answers.churchEmployeeIncome,
+    methods,
+  });
+  const ownKeys = own.map((business) => business.key);
+  const exemptKnown = [...exempt].every((key) => ownKeys.includes(key));
+  return {
+    owner,
+    own,
+    line2Businesses,
+    answers,
+    scheduleCNetProfit,
+    line2,
+    farm,
+    methods,
+    lines,
+    regularKnown: line2.known && farm.known && !optionalMethodWaits(methods),
+    businessesSettled: malformedKeys.length === 0 && exemptKnown,
+  };
+}
+
+export type Parts = ReturnType<typeof selfEmploymentParts>;
+
+/* Whether the person has anything for Schedule SE: a business, a farm, or church employee income. */
+export const hasSelfEmployment = (parts: Parts): boolean =>
+  parts.own.length > 0 || parts.farm.any || (parts.answers.churchEmployeeIncome ?? 0) > 0;
