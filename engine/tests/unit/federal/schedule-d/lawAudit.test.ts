@@ -229,3 +229,60 @@ describe("schedule-d-F18: an S corporation's K-1 boxes 8b and 8c reach lines 18 
     expect(run.line("1.line.19_unrecaptured_sec1250_gain")).toBe(38460 + 5000);
   });
 });
+
+describe("schedule-d-F4: line 20 with a Form 1099-DIV box 2b and no Form 4797", () => {
+  /*
+   * The finding's example: a long-term stock gain files Schedule D (line 17
+   * Yes) and box 2b goes on line 19, so line 20 is No and Form 1040 line 16
+   * takes the Schedule D Tax Worksheet (irs-1040sd-face-2025::sec::face-part-iii).
+   */
+  it("enters box 2b on line 19, answers line 20 No, and taxes it above the 15% rate", () => {
+    const trade: TradeFactValue = {
+      tradeId: "lt1",
+      description: "100 sh TEST CO",
+      dateAcquired: "01/02/2020",
+      dateSold: "06/02/2025",
+      proceeds: 15000,
+      costBasis: 10000,
+    };
+    const facts = [
+      ...dividendsWith(noCapitalItems, { box2a: 10000, box2b: 4000 }),
+      fact("investment_income", makeTradeFactKey("b", "lt1"), trade),
+    ];
+    const run = evaluate(facts, [...noSaleDecisions, boxDecision("lt1", "partII.boxD")]);
+    expect(run.line("1.line.17_both_gains_yes")).toBe(true);
+    expect(run.line("1.line.19_unrecaptured_sec1250_gain")).toBe(4000);
+    expect(run.line("1.line.20_use_qual_div_worksheet_no")).toBe(true);
+    const without2b = evaluate(
+      [...dividendsWith(noCapitalItems, { box2a: 10000 }), facts.at(-1)!],
+      [...noSaleDecisions, boxDecision("lt1", "partII.boxD")],
+    );
+    expect(without2b.line("1.line.20_use_qual_div_worksheet_yes")).toBe(true);
+    expect(run.value("form-1040", "line.16") as number).toBeGreaterThan(
+      without2b.value("form-1040", "line.16") as number,
+    );
+  });
+
+  it("leaves line 20 unanswered when line 16 is a loss, a K-1 28% gain or not", () => {
+    const trade: TradeFactValue = {
+      tradeId: "loss1",
+      description: "100 sh TEST CO",
+      dateAcquired: "01/02/2020",
+      dateSold: "06/02/2025",
+      proceeds: 1000,
+      costBasis: 30000,
+    };
+    const run = evaluate(
+      [
+        ...dividendsWith(noCapitalItems, { box2a: 1000, box2d: 500 }),
+        fact("investment_income", makeTradeFactKey("b", "loss1"), trade),
+      ],
+      [...noSaleDecisions, boxDecision("loss1", "partII.boxD")],
+    );
+    expect(run.line("1.line.21_allowable_loss")).toBe(3000);
+    expect(run.field("schedule-d", "1.line.20_use_qual_div_worksheet_yes")).not.toMatchObject({
+      unsupported: true,
+    });
+    expect(run.line("1.line.20_use_qual_div_worksheet_no")).toBeUndefined();
+  });
+});

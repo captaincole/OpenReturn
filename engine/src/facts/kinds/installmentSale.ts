@@ -146,6 +146,14 @@ export interface InstallmentSaleFactValue {
    * (line-25::b01). Absent: none.
    */
   remainingRecapture?: number;
+  /*
+   * Section 1250 property sold before August 24, 1999: the gain from payments
+   * received after May 6, 1997, and before August 24, 1999, that the taxpayer
+   * chose not to treat as unrecaptured section 1250 gain; 0 when all of it was
+   * (irs-1040sd-inst-2025::sec::line-4::b02; 26 CFR 1.453-12(c)). Needed for
+   * such a sale with depreciation (6252/transition1997.ts).
+   */
+  gainNotTreatedAsUnrecaptured1997To1999?: number;
   /* Absent: the buyer is not a related party (line 3 "No"). */
   relatedParty?: InstallmentRelatedParty;
   /* FTB 3805E only: the California amounts that differ from the federal ones. Absent: none differ. */
@@ -218,6 +226,7 @@ const OPTIONAL_AMOUNTS = [
   "paymentsTreatedAsReceivedEarlier",
   "paymentsPriorYears",
   "remainingRecapture",
+  "gainNotTreatedAsUnrecaptured1997To1999",
 ] as const;
 
 function isSecondDisposition(value: unknown): boolean {

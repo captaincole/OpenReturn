@@ -47,7 +47,9 @@ export function form6252TotalsOf(inputs: ResolverInputs): Form6252Totals | undef
 export function resolve6252Info(inputs: ResolverInputs): Form6252FilingInfo {
   const { resolution } = mustFile6252(inputs);
   const totals = form6252TotalsOf(inputs);
-  const waiting = (totals?.forms ?? []).filter((form) => form.waits !== undefined);
+  const waiting = (totals?.forms ?? []).filter(
+    (form) => form.waits !== undefined || form.asksTransitionAnswer === true,
+  );
   return {
     mustFile: { "form-6252": resolution },
     form6252Totals: totals,

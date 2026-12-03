@@ -17,6 +17,7 @@ import {
   type PartILines,
 } from "./lines.js";
 import { partIIIAnswers, type PartIIIAnswers } from "./relatedParty.js";
+import { asksTransitionAnswer } from "./transition1997.js";
 
 /* The engine prepares 2025 returns. */
 export const TAX_YEAR = 2025;
@@ -50,6 +51,8 @@ export interface SaleForm {
   gap?: LineStop;
   /* Money lines that wait for an answer from a line on (blank; the sale's fact is asked again). */
   waits?: LineStop;
+  /* The worksheet amount waits for the 1997–1999 answer (transition1997.ts); the sale is asked again. */
+  asksTransitionAnswer?: boolean;
 }
 
 const yearOf = (date: string): number => Number(date.slice(0, 4));
@@ -148,12 +151,14 @@ const earlier = (first?: LineStop, second?: LineStop): LineStop | undefined =>
 
 export function saleForm(key: string, sale: InstallmentSaleFactValue, joint: boolean): SaleForm {
   const yearOfSale = yearOf(sale.dateSold) === TAX_YEAR;
+  const longTerm = heldMoreThanOneYear(sale.dateAcquired, sale.dateSold);
   const base: SaleForm = {
     key,
     sale,
     yearOfSale,
-    longTerm: heldMoreThanOneYear(sale.dateAcquired, sale.dateSold),
+    longTerm,
     waits: waitsFor(sale, yearOfSale),
+    asksTransitionAnswer: asksTransitionAnswer(sale, longTerm),
   };
   const stop = partIGap(sale, yearOfSale);
   if (stop?.from === 5 || sale.sellingPrice === undefined) return { ...base, gap: stop };
