@@ -9,7 +9,7 @@ import {
   SPOUSE_KEYS,
   type EmployeeBusinessExpensesFactValue,
 } from "../../../../src/facts/index.js";
-import { sectionDLines } from "../../../../src/federal/2106/depreciation.js";
+import { chartRate, sectionDLines } from "../../../../src/federal/2106/depreciation.js";
 import { aviendhaScenario } from "../../../scenarios/synthetic/aviendha/index.js";
 import { california, federal, LINE_10, SCHEDULE_1_LINE_12 } from "./harness.js";
 
@@ -175,5 +175,23 @@ describe("2106-F7: a married performing artist files jointly unless apart all ye
     const run = federal.evaluate([artist], decisions, lowIncome);
     expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBeUndefined();
     expect(run.missing("form-2106")).toContain(SPOUSE_KEYS.livedApartLastSixMonths);
+  });
+});
+
+describe("2106-F14: a straight-line car with an earlier section 179 or allowance recaptures too", () => {
+  const car = (prior: number) =>
+    ({
+      basis: 30000,
+      method: "straight_line",
+      subjectToPassengerAutomobileLimits: true,
+      priorSection179AndSpecialAllowance: prior,
+    }) as const;
+
+  it("business use falls to 40%: the recapture on Form 4797 is a gap", () => {
+    expect(typeof chartRate(car(18000), "2024-07-01", 0.4)).toBe("string");
+  });
+
+  it("no earlier section 179 or allowance: straight line goes on, no recapture", () => {
+    expect(chartRate(car(0), "2024-07-01", 0.4)).toEqual({ method: "straight_line", percent: 20 });
   });
 });

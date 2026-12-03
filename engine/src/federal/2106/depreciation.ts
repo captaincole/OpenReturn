@@ -230,13 +230,21 @@ export function chartRate(
     return "A vehicle placed in service before 2020 is past the chart (irs-2106-inst-2025::sec::depreciation-method-and-percentage-chart-line-33::b01); its unrecovered basis rules are in Pub. 463.";
   }
   let method = depreciation.method;
-  if (businessUse <= MORE_THAN_HALF && method !== "straight_line") {
-    if (year !== TAX_YEAR) {
-      return "Business use fell to 50% or less on a vehicle depreciated by declining balance: straight line from now on and recapture on Form 4797 (irs-2106-inst-2025::sec::line-33::b02), which the engine does not figure.";
-    }
-    // "You must use column (c) if the business use percentage on line 14 is 50% or less" (line-33::b02).
-    method = "straight_line";
+  /*
+   * Business use over 50% in an earlier year and 50% or less now: "part of the
+   * depreciation, section 179 deduction, and special depreciation allowance
+   * previously claimed may have to be added back to your income ... in Form
+   * 4797, Part IV" (line-33::b02; usc-26-2025::sec::s280f::b-2). A declining
+   * balance method, or a section 179 deduction or special allowance in an
+   * earlier year (section 168(k)(2)(F)(ii)), means excess depreciation.
+   */
+  const claimedMore =
+    method !== "straight_line" || atLeast(0, depreciation.priorSection179AndSpecialAllowance) > 0;
+  if (businessUse <= MORE_THAN_HALF && year !== TAX_YEAR && claimedMore) {
+    return "Business use fell to 50% or less on a vehicle depreciated by declining balance or with an earlier section 179 deduction or special allowance: the excess depreciation is recaptured on Form 4797 Part IV (irs-2106-inst-2025::sec::line-33::b02), which the engine does not carry to an employee's return.";
   }
+  // "You must use column (c) if the business use percentage on line 14 is 50% or less" (line-33::b02).
+  if (businessUse <= MORE_THAN_HALF) method = "straight_line";
   const half =
     monthOf(placedInService) >= FIRST_MONTH_OF_LAST_QUARTER ? row.octToDec : row.janToSept;
   return { method, percent: half[method] };

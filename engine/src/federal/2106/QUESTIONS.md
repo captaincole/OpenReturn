@@ -117,7 +117,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 
 - More than one Form 2106 on a return: the printed lines; the totals still reach Schedule 1, Schedule A and line 1a.
 - More than two vehicles (a second page 2).
-- A vehicle placed in service before 2020; a vehicle that used the standard mileage rate in its first year and now uses actual expenses; a declining-balance car whose business use fell to 50% or less (Form 4797 recapture); a car placed in service and sold in 2025.
+- A vehicle placed in service before 2020; a vehicle that used the standard mileage rate in its first year and now uses actual expenses; a car whose business use fell to 50% or less after a declining-balance method, a section 179 deduction or a special allowance (Form 4797 recapture); a car placed in service and sold in 2025.
 - An owned car on actual expenses with no Section D facts; an employer-provided car on the standard mileage rate.
 - A W-2 code L with no stated reimbursements (the column split is unknown).
 - Schedule CA (540) line 12 columns B and C when a Form 2106 claims depreciation (FTB Pub. 1001). Schedule CA line 19 stays unsupported: it needs a Form 2106 with California amounts for every employee.
