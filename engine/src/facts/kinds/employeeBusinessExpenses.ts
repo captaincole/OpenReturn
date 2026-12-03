@@ -78,6 +78,15 @@ export interface Form2106Vehicle {
   ownership: "owned" | "leased" | "employer_provided";
   /* Section B (standard mileage rate) or Section C (actual expenses). */
   method: "standard_mileage" | "actual_expenses";
+  /*
+   * A vehicle placed in service before 2025 on the standard mileage rate. Owned:
+   * the rate was chosen in its first year of business use, and no MACRS
+   * depreciation, section 179 deduction or special allowance was claimed on it
+   * since. Leased: the rate was used for the whole lease
+   * (irs-2106-inst-2025::sec::section-b-standard-mileage-rate::b01;
+   * irs-pub-463-2025::sec::standard-mileage-rate::b02, b03). Asked only then.
+   */
+  standardMileageSinceFirstYear?: boolean;
   /* Line 23: gasoline, oil, repairs, insurance, tires, license plates; not property taxes or loan interest. */
   operatingExpenses?: number;
   /* Line 24a: rental or lease cost. */

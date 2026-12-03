@@ -15,6 +15,7 @@ const MONTHS_PER_YEAR = 12;
 const BUSINESS_USE_PLACES = 4;
 const PERCENT_HUNDREDTHS = 10_000;
 const HUNDREDTHS_PER_PERCENT = 100;
+const FIRST_DAY_OF_TAX_YEAR = "2025-01-01";
 /* "If you used more than two vehicles, complete and attach a second Form 2106, page 2" (section-a-general-information::b01). */
 export const VEHICLES_PER_PAGE = 2;
 
@@ -72,6 +73,20 @@ export function commutingMiles(vehicle: Form2106Vehicle): number | undefined {
   }
   return vehicle.commutingDays * vehicle.averageDailyCommute;
 }
+
+/*
+ * "If you want to use the standard mileage rate for a vehicle you own, you
+ * must do so in the first year you place your vehicle in service"; a leased
+ * vehicle uses it "only if you use the rate for the entire lease period"
+ * (irs-2106-inst-2025::sec::section-b-standard-mileage-rate::b01). A vehicle
+ * placed in service before 2025 on the rate waits until the person says it
+ * qualifies; when it does not, its actual expenses are needed instead.
+ */
+export const standardMileageUnsettled = (vehicle: Form2106Vehicle): boolean =>
+  vehicle.method === "standard_mileage" &&
+  vehicle.ownership !== "employer_provided" &&
+  vehicle.placedInService < FIRST_DAY_OF_TAX_YEAR &&
+  vehicle.standardMileageSinceFirstYear !== true;
 
 /* Why a vehicle's column cannot be figured, or undefined. */
 export function vehicleGap(vehicle: Form2106Vehicle): string | undefined {

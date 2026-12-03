@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   SPOUSE_KEYS,
   type EmployeeBusinessExpensesFactValue,
+  type Form2106Vehicle,
 } from "../../../../src/facts/index.js";
 import { chartRate, sectionDLines } from "../../../../src/federal/2106/depreciation.js";
 import { aviendhaScenario } from "../../../scenarios/synthetic/aviendha/index.js";
@@ -193,5 +194,42 @@ describe("2106-F14: a straight-line car with an earlier section 179 or allowance
 
   it("no earlier section 179 or allowance: straight line goes on, no recapture", () => {
     expect(chartRate(car(0), "2024-07-01", 0.4)).toEqual({ method: "straight_line", percent: 20 });
+  });
+});
+
+describe("2106-F17: the standard mileage rate needs it from the first year (or the whole lease)", () => {
+  const LINE_22 = "1.line.22_standard_mileage_rate_amount";
+  const KEY = "employee_business_expenses.official";
+  const older = (value: Partial<Form2106Vehicle> = {}): Form2106Vehicle => ({
+    placedInService: "2023-04-01",
+    totalMiles: 20000,
+    businessMiles: 10000,
+    ownership: "owned",
+    method: "standard_mileage",
+    ...value,
+  });
+  const run = (vehicle: Form2106Vehicle) =>
+    federal.evaluate([official({ otherExpenses: 100, vehicles: [vehicle], reimbursements: {} })]);
+
+  it("an owned 2023 car with no answer: Form 2106 asks, and line 22 waits", () => {
+    const result = run(older());
+    expect(result.value("form-2106", LINE_22)).toBeUndefined();
+    expect(result.missing("form-2106")).toContain(KEY);
+  });
+
+  it("the rate since the first year: 10,000 miles × $0.70", () => {
+    expect(run(older({ standardMileageSinceFirstYear: true })).value("form-2106", LINE_22)).toBe(
+      7000,
+    );
+  });
+
+  it("actual expenses in an earlier year: the rate is not allowed, and the fact is asked again", () => {
+    const result = run(older({ standardMileageSinceFirstYear: false }));
+    expect(result.value("form-2106", LINE_22)).toBeUndefined();
+    expect(result.missing("form-2106")).toContain(KEY);
+  });
+
+  it("a car placed in service in 2025 needs no answer", () => {
+    expect(run(older({ placedInService: "2025-04-01" })).value("form-2106", LINE_22)).toBe(7000);
   });
 });

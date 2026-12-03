@@ -14,7 +14,7 @@ Forms that file: Form 1040, Schedule 1, Form 2106, Form 540, Schedule CA (540).
 | --- | --- |
 | W-2, Shasta Ridge Water Utility | box 1 $58,000, box 2 $4,300, box 16 $58,000, box 17 $1,900, CA SDI $696 |
 | W-2, Reserve Component Pay Center | box 1 $7,400, box 2 $300, box 16 $7,400, box 17 $150 |
-| Car (owned, standard mileage) | placed in service 5/10/2022; 14,000 miles, 3,840 reserve miles; 22-mile commute × 230 days |
+| Car (owned, standard mileage) | placed in service 5/10/2022, on the standard mileage rate since then; 14,000 miles, 3,840 reserve miles; 22-mile commute × 230 days |
 | Line 2, 3, 5 | tolls $96; lodging $1,320; meals $1,680 |
 | Unit allowance (not in box 1) | $4,400 for expenses other than meals |
 | Federal per diem for the drill days | lodging $1,560; M&IE $1,476 |

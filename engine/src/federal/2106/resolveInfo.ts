@@ -10,6 +10,7 @@ import { figure, isWaiting, type Figured, type Waiting } from "./figure.js";
 import type { Form2106FilingInfo, Form2106Totals } from "./filingInfo.js";
 import { depreciatedIn2025, vehicleConvention } from "./midQuarter.js";
 import { vehicleSection179, type VehicleSection179 } from "./section179.js";
+import { standardMileageUnsettled } from "./vehicle.js";
 
 const ONE_COPY =
   "Each person files a Form 2106 for each occupation; the engine prints one copy, so a return with more than one needs a preparer for the forms.";
@@ -53,6 +54,7 @@ function outcomeOf(
   if (section179.kind === "waits" && section179.factKeys.includes(fact.key)) {
     return { waits: section179.keys };
   }
+  if ((fact.value.vehicles ?? []).some(standardMileageUnsettled)) return { waits: [fact.key] };
   const across = typeof convention === "object" ? convention.gap : undefined;
   if (across !== undefined && depreciatedIn2025(fact).length > 0) return across;
   const amounts = section179.kind === "amounts" ? section179.amounts.get(fact.key) : undefined;
