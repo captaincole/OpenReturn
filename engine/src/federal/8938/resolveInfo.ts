@@ -6,6 +6,7 @@ import {
 } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { assetConversion, assetRate } from "./assetCurrency.js";
+import { assetsCounted } from "./assetsCounted.js";
 import type { ForeignAccountOnReturn, Form8938Figured, Form8938FilingInfo } from "./filingInfo.js";
 import { dollarsOf } from "./lines.js";
 import { assetTaxItems, categoryItems } from "./partIII.js";
@@ -127,11 +128,13 @@ function figure(
  */
 export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
-  const assets = assetsOnReturn(inputs, jointReturn);
-  const currencyGap = currencyGapOf(assets);
+  const sorted = assetsCounted(inputs, assetsOnReturn(inputs, jointReturn));
+  const assets = sorted.counted;
+  const thresholdAssets = [...sorted.counted, ...sorted.open];
+  const currencyGap = currencyGapOf(thresholdAssets);
   const test = currencyGap
     ? { files: true, waitsFor: [], rule: "an asset's value cannot be converted to dollars" }
-    : thresholdTest(inputs, assets, jointReturn);
+    : thresholdTest(inputs, thresholdAssets, jointReturn);
   const noReturnRequired = inputs.decisionByKey.get("decisions.scope.must_file_federal") === false;
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8938",
@@ -139,7 +142,7 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
       {
         rule: `fallback: ${test.rule}${noReturnRequired ? "; no income tax return required" : ""}`,
         value: test.files && !noReturnRequired,
-        triggeredByFactKeys: assets.map((asset) => asset.key),
+        triggeredByFactKeys: thresholdAssets.map((asset) => asset.key),
       },
     ],
   });
@@ -149,8 +152,10 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const excepted = exceptedFormsOf(inputs, assets);
   // With the explicit decision the threshold answers are not needed.
   const decided = typeof inputs.decisionByKey.get("decisions.scope.must_file_8938") === "boolean";
+  // An open asset's answer decides whether it is reported, so it waits whenever the form files.
   const waits = [
     ...(decided ? [] : test.waitsFor),
+    ...sorted.waitsFor,
     ...(excepted.waits ? [FOREIGN_ASSET_KEYS.exceptedForms] : []),
   ];
   return {

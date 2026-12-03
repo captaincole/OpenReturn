@@ -107,6 +107,18 @@ export interface ForeignFinancialAssetFactValue {
    */
   reportedOnOtherForm?: boolean;
   /*
+   * true: the owner is a bona fide resident of a U.S. possession, and the asset
+   * is one of that possession's own: an account at a financial institution
+   * organized there (or at a branch under the same reporting rules), stock,
+   * securities or an interest in an entity organized there, or an instrument
+   * whose foreign issuers and counterparties are of that possession. Left out
+   * of the threshold and of the form (26 CFR 1.6038D-7(c),
+   * 1.6038D-2(a)(6)(i); irs-8938-inst-2025::sec::special-rules::b01). Form
+   * 8938 asks it when a fact says someone on the return is a bona fide
+   * resident of a possession (federal/8938/assetsCounted.ts).
+   */
+  possessionAsset?: boolean;
+  /*
    * Part VI only: the person's answer whether the asset is a financial account
    * for Schedule B line 7a and FinCEN Form 114. true: shares in a mutual fund or
    * similar pooled fund, or an insurance or annuity policy with a cash value
