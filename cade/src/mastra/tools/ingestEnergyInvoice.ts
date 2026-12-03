@@ -31,6 +31,14 @@ const ItemSchema = z.object({
     ),
 });
 
+const HomeSchema = z.object({
+  street: z.string().describe("Number and street"),
+  apt: z.string().optional().describe("Unit number"),
+  city: z.string(),
+  state: z.string().describe("Two-letter state code"),
+  zip: z.string(),
+});
+
 /* Vendor alone is not unique: a second invoice from one vendor would replace the first. */
 export function energyInvoiceSlug(input: {
   vendorName: string;
@@ -52,6 +60,9 @@ export const ingestEnergyInvoice = createTool({
     invoiceNumber: z.string().optional(),
     invoiceDate: z.string().optional().describe("MM/DD/YYYY"),
     items: z.array(ItemSchema).describe("One entry per qualifying item"),
+    home: HomeSchema.optional().describe(
+      "Address of the home where the property was installed. Give it when that home is not the main home on the return (such as a second home), and always when spouseMainHome is true (the spouse's main home). Leave it out when the property is at the main home on the return.",
+    ),
     spouseMainHome: z
       .boolean()
       .optional()
@@ -75,6 +86,7 @@ export const ingestEnergyInvoice = createTool({
       invoiceNumber: input.invoiceNumber,
       invoiceDate: input.invoiceDate,
       items: input.items,
+      home: input.home,
       spouseMainHome: input.spouseMainHome,
     };
     const factKey = makeEnergyInvoiceFactKey(energyInvoiceSlug(input));
