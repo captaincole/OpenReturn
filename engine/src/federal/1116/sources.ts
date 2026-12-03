@@ -296,12 +296,18 @@ export function foreignTaxSources(
  * distributions and on the excess distribution parts allocated to 2025 and
  * pre-PFIC years. Its income is those distributions, passive category
  * dividends (irs-pub-514-2025::sec::passive-category-income::b01). No payee
- * statement shows it, so the election without Form 1116 does not apply.
+ * statement shows it, so the election without Form 1116 does not apply, with
+ * or without a tax on it (law audit 1116-F2): the election needs all foreign
+ * income on a payee statement.
  */
 function pficSources(facts: ReadonlyArray<FactRow>): ForeignTaxSource[] {
   return getPficFundFacts(facts)
     .map(form8621Fund)
-    .filter((fund) => fund.gap === undefined && fund.results.foreignTaxUsd > 0)
+    .filter(
+      (fund) =>
+        fund.gap === undefined &&
+        (fund.results.foreignTaxUsd > 0 || fund.results.foreignIncomeUsd > 0),
+    )
     .map((fund) => {
       // Column (l): the date the tax was paid; "Various" for more than one, as galad states it.
       const dates = (fund.fact.section1291?.distributions ?? []).map((each) => each.date);
