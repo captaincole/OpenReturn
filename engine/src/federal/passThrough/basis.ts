@@ -14,17 +14,20 @@
  */
 
 import { makeStockBasisFactKey } from "../../facts/kinds/stockBasisAnswers.js";
-import { atLeast, prorateDollars, roundDollars, sum } from "../../money.js";
+import { basisAnswersMissing, k1ReportsLoans, withStatementAmounts } from "./basisAnswers.js";
 import {
-  debtAfterLosses,
-  debtBeforeLosses,
-  debtTotals,
-  loanAnswersOf,
-  type DebtBasisLines,
-  type DebtColumn,
-  type LoanAnswer,
-  type LoanAnswers,
-} from "./debtBasis.js";
+  figureLines,
+  isPartIIIItem,
+  type BasisFigures,
+  type PartIIIRow,
+} from "./basisComputation.js";
+import { loanAnswersOf, type LoanAnswer, type LoanAnswers } from "./debtBasis.js";
+import {
+  disposalAnswersMissing,
+  disposedOfAllStock,
+  disposedSharesOf,
+  soldSomeShares,
+} from "./disposal.js";
 import { isLossOrDeduction, roleOf, type ItemType } from "./itemTypes.js";
 import {
   describeItem,
@@ -33,85 +36,20 @@ import {
   type PassThroughEntity,
   type PassThroughItem,
 } from "./items.js";
-import {
-  INCREASE_LINES,
-  stockAfterLosses,
-  stockBeforeLosses,
-  totalOf,
-  type StockBasisLines,
-  type StockBeforeLosses,
-} from "./stockBasis.js";
+import { INCREASE_LINES, totalOf } from "./stockBasis.js";
 
+export { isPartIIIItem } from "./basisComputation.js";
+export type { BasisFigures, PartIIILine, PartIIIRow } from "./basisComputation.js";
 export type { DebtBasisLines, DebtColumn } from "./debtBasis.js";
+export { soldSomeShares } from "./disposal.js";
 export type { IncreaseLine, StockBasisLines } from "./stockBasis.js";
-
-/* The Part III rows, lines 35 to 46. */
-export type PartIIILine =
-  "35" | "36" | "37" | "38" | "39" | "40" | "41" | "42" | "43" | "44" | "45" | "46";
-
-/* The Part III line of a loss or deduction; line 44 and line 45 split box 12's other deductions. */
-function partIIILineOf(item: PassThroughItem): PartIIILine | undefined {
-  if (item.type === "other_deduction") {
-    return item.detail === "section_59e_expenditures" ? "44" : "45";
-  }
-  return PART_III_LINES[item.type];
-}
-
-const PART_III_LINES: Partial<Record<ItemType, PartIIILine>> = {
-  ordinary_business_income: "35",
-  net_rental_real_estate_income: "36",
-  other_net_rental_income: "37",
-  net_short_term_capital_gain: "38",
-  net_long_term_capital_gain: "38",
-  net_section_1231_gain: "39",
-  other_income: "40",
-  other_portfolio_income: "40",
-  section_179_deduction: "41",
-  charitable_contribution: "42",
-  investment_interest_expense: "43",
-  portfolio_deduction: "45",
-  foreign_tax_paid: "46",
-};
 
 /*
  * Items whose effect on stock basis is known without a line of their own:
- * parts of another item, a loan repayment (Part II), and credits, whose
- * effect is the owner's answer for line 8c or 3l (creditAnswersMissing).
+ * parts of another item, a loan repayment (Part II), and credits and
+ * information whose effect is the owner's answer for a line (basisAnswers.ts).
  */
 const NO_BASIS_EFFECT: ReadonlyArray<ItemType> = ["guaranteed_payments_total", "loan_repayment"];
-
-/* One loss or deduction item in Part III: columns (a) to (e), positive amounts. */
-export interface PartIIIRow {
-  line: PartIIILine;
-  item: PassThroughItem;
-  /* Column (a): this year's amount; 0 for an item carried from an earlier year. */
-  current: number;
-  /* Column (b): carried from an earlier year; 0 for this year's item. */
-  carriedIn: number;
-  /* Column (c): allowed from stock basis. */
-  fromStock: number;
-  /* Column (d): allowed from debt basis. */
-  fromDebt: number;
-  /* Column (e): carried to next year. */
-  carriedOut: number;
-}
-
-export interface BasisFigures {
-  stock: StockBasisLines;
-  /* Part II column (d); undefined when the shareholder has no loans to the corporation. */
-  debt?: DebtBasisLines;
-  /* Part II columns (a), (b), (c) and on, one for each loan; empty with no loans. */
-  loans: DebtColumn[];
-  rows: PartIIIRow[];
-  /* Line 6 above line 5: a capital gain (irs-7203-inst-2025::sec::line-6::b01). */
-  distributionOverBasis: number;
-  /*
-   * Under the section 1.1367-1(g) election, nondeductible expenses above the
-   * stock and debt basis, carried to next year's line 13 (::basis-limitations::b03);
-   * the form has no line for it. 0 without the election.
-   */
-  nondeductibleCarryover: number;
-}
 
 /*
  * - figured: every line; gaps lists what the engine figures but cannot report
@@ -125,17 +63,6 @@ export type BasisOutcome =
   | { kind: "waiting"; factKeys: string[] }
   | { kind: "unsupported"; reason: string };
 
-const positive = (item: PassThroughItem) => Math.abs(item.amount ?? 0);
-const lossTotal = (row: PartIIIRow) => row.current + row.carriedIn;
-
-/* A loss or deduction that Part III limits: a loss, a deduction, or foreign taxes. */
-export function isPartIIIItem(item: PassThroughItem): boolean {
-  if (partIIILineOf(item) === undefined) return false;
-  return item.type === "foreign_tax_paid"
-    ? (item.amount ?? 0) > 0
-    : isLossOrDeduction(item.type, item.amount);
-}
-
 const BASIS_DECREASES: ReadonlyArray<ItemType> = ["distribution", "loan_repayment"];
 
 /* The items the basis limit acts on: a loss, a deduction, foreign taxes, a distribution, a loan repayment. */
@@ -146,18 +73,6 @@ export const basisItems = (items: PassThroughItem[]) =>
       isPartIIIItem(item) ||
       BASIS_DECREASES.includes(item.type),
   );
-
-/*
- * A shareholder who disposed of stock checks column (e) and attaches the basis
- * computation (irs-1040se-inst-2025::sec::line-28::b03). Fewer shares at the
- * end of the year than at the start (Part II item H) is such a disposal.
- */
-export function soldSomeShares(entity: PassThroughEntity): boolean {
-  const k1 = entity.k1;
-  if (k1.form !== "1120-S") return false;
-  const { sharesAtStart, sharesAtEnd } = k1;
-  return sharesAtStart !== undefined && sharesAtEnd !== undefined && sharesAtEnd < sharesAtStart;
-}
 
 /*
  * Who files Form 7203 (irs-7203-inst-2025::sec::who-must-file::b01): a
@@ -173,7 +88,7 @@ export function needsForm7203(entity: PassThroughEntity): boolean {
     basisItems(entity.items).length > 0 ||
     hasCarriedBasisLoss(entity.holding) ||
     soldSomeShares(entity) ||
-    entity.holding?.disposedOfEntirely === true ||
+    disposedOfAllStock(entity) ||
     entity.k1.finalK1 === true
   );
 }
@@ -188,114 +103,17 @@ function basisEffectKnown(item: PassThroughItem): boolean {
 }
 
 /*
- * "Certain credits require the reduction of both an S corporation's assets as
- * well as the shareholder's stock basis" (::line-8c::b01), and a recapture of
- * the investment credit restores it (line 3l). The owner gives the amount
- * (0 for a credit that needs none); a K-1 with a credit waits for it. Code H,
- * the undistributed capital gains credit, is one: "Reduce the basis of your
- * stock by this tax" (irs-1120sk1-inst-2025::sec::box-13-credits::b05).
- */
-function creditAnswersMissing(entity: PassThroughEntity): boolean {
-  const stated = entity.stockBasis?.adjustments;
-  const credit = entity.items.some(
-    (item) =>
-      item.type === "business_credit" ||
-      item.type === "credit" ||
-      item.type === "undistributed_capital_gains_credit",
-  );
-  const recapture = entity.items.some(
-    (item) => item.type === "credit_recapture" && item.detail === "investment_credit",
-  );
-  return (
-    (credit && stated?.businessCreditReduction === undefined) ||
-    (recapture && stated?.creditRecapture === undefined)
-  );
-}
-
-/* Part III columns (a) and (b): this year's items, then the carried ones, in line order. */
-function partIIIRows(entity: PassThroughEntity): PartIIIRow[] {
-  const row = (item: PassThroughItem): PartIIIRow => {
-    const amount = roundDollars(positive(item));
-    const carried = item.fromPriorYear === true;
-    return {
-      line: partIIILineOf(item) ?? "45",
-      item,
-      current: carried ? 0 : amount,
-      carriedIn: carried ? amount : 0,
-      fromStock: 0,
-      fromDebt: 0,
-      carriedOut: 0,
-    };
-  };
-  const rows = [...entity.items.filter(isPartIIIItem), ...entity.priorYearItems].map(row);
-  return rows.sort((first, second) => Number(first.line) - Number(second.line));
-}
-
-/*
- * Columns (c) and (d) take every row's (a) plus (b) when the basis covers the
- * total, else each row's share in proportion; the shares add up to the basis.
- */
-function allocate(basis: number, amounts: number[]): number[] {
-  const whole = sum(...amounts);
-  if (basis <= 0) return amounts.map(() => 0);
-  return basis >= whole ? amounts : prorateDollars(basis, amounts);
-}
-
-/*
- * Under the election, the nondeductible expenses on line 13 that the stock
- * basis left after losses (line 10 less lines 11, 12 and the rest of line 13)
- * does not cover; 0 without it.
- */
-function electionExcess(stock: StockBeforeLosses, line11: number, line12: number): number {
-  if (!stock.election) return 0;
-  const otherDecreases = stock.line13 - stock.electionAmount;
-  const stockLeft = atLeast(0, stock.line10 - line11 - line12 - otherDecreases);
-  return stock.electionAmount - Math.min(stock.electionAmount, stockLeft);
-}
-
-/*
- * Part II for the loans, and the debt's share of each Part III row. The net
- * increase is line 4 less lines 6, 9 and 13 and line 47 columns (a) and (b)
- * (irs-7203-inst-2025::sec::line-4::b01). Line 28 is "the smaller of the
- * nondeductible expenses ... in excess of stock basis (line 9 minus line 7)
- * or line 27" (::line-28::b01).
- *
- * DECISION (2026-11-29, by the author, 7203-1): with the section 1.1367-1(g)
- * election, line 28 reads "the smaller of the portion of line 13 that is
- * attributable to the Regulations section 1.1367-1(g) election or line 27"
- * (irs-7203-inst-2025::sec::line-28::b01), ahead of line 30; the election is
- * to "decrease your basis under (4) prior to decreasing your basis under (3)",
- * the excess over "the basis of your stock and debt" carried
- * (::basis-limitations::b02, ::b03). The engine follows the election: the
- * losses take line 27 first and line 28 is what the stock left after losses
- * does not cover, because read the other way the election changes nothing.
- */
-function figureDebt(stock: StockBeforeLosses, rows: PartIIIRow[], loans: LoanAnswer[]) {
-  const netIncrease =
-    stock.line4 - stock.line6 - stock.line9 - stock.line13 - sum(...rows.map(lossTotal));
-  const before = debtBeforeLosses(loans, netIncrease);
-  const line27 = sum(...before.map((loan) => loan.line27));
-  const usualLine28 = stock.election ? 0 : Math.min(atLeast(0, stock.line9 - stock.line7), line27);
-  const remaining = rows.map((row) => lossTotal(row) - row.fromStock);
-  const line11 = sum(...rows.map((row) => row.fromStock));
-  const fromDebt =
-    line11 >= stock.line10 ? allocate(line27 - usualLine28, remaining) : remaining.map(() => 0);
-  const line30 = sum(...fromDebt);
-  const excess = electionExcess(stock, line11, sum(...before.map((loan) => loan.line23)));
-  const line28 = stock.election ? Math.min(excess, line27 - line30) : usualLine28;
-  const columns = debtAfterLosses(before, line28, line30, stock.election);
-  return { columns, fromDebt, carryover: stock.election ? excess - line28 : 0 };
-}
-
-/*
  * The facts a missing answer belongs to: the holding (the stock basis at the
- * start, the older one-total loan answers) or the Form 7203 answers (the
- * loans, the split of a repayment, a credit's basis effect).
+ * start, the older one-total loan answers, a disposal of stock) or the Form
+ * 7203 answers (the loans, the split of a repayment, a credit's basis effect).
  */
 function missingFacts(entity: PassThroughEntity, loans: LoanAnswers): string[] {
   const waitingOn = loans !== undefined && "waitingOn" in loans ? loans.waitingOn : undefined;
-  const holding = entity.holding?.stockBasisAtStart === undefined || waitingOn === "holding";
-  const answers = waitingOn === "stockBasis" || creditAnswersMissing(entity);
+  const holding =
+    entity.holding?.stockBasisAtStart === undefined ||
+    waitingOn === "holding" ||
+    disposalAnswersMissing(entity);
+  const answers = waitingOn === "stockBasis" || basisAnswersMissing(entity);
   return [
     ...(holding ? [entity.holdingKey] : []),
     ...(answers ? [makeStockBasisFactKey(entity.key)] : []),
@@ -311,39 +129,79 @@ function basisGap(entity: PassThroughEntity): string | undefined {
   return undefined;
 }
 
-/* Form 7203 for one S corporation K-1: every line, or why it waits or cannot be figured. */
-export function figureBasis(entity: PassThroughEntity): BasisOutcome {
+type Prepared = { kind: "prepared"; entity: PassThroughEntity; loans?: LoanAnswer[] };
+
+/* The K-1 with its statement amounts, its loans, or why the computation waits or cannot run. */
+function prepare(
+  asReceived: PassThroughEntity,
+): Prepared | Exclude<BasisOutcome, { kind: "figured" }> {
+  const entity = withStatementAmounts(asReceived);
   const gap = basisGap(entity);
   if (gap) return { kind: "unsupported", reason: gap };
-  const loans = loanAnswersOf(entity, totalOf(entity.items, "loan_repayment"));
+  const repaid = totalOf(entity.items, "loan_repayment");
+  const loans = loanAnswersOf(entity, repaid, k1ReportsLoans(entity));
   const missing = missingFacts(entity, loans);
   if (missing.length > 0) return { kind: "waiting", factKeys: missing };
   if (loans !== undefined && "gap" in loans) {
     return { kind: "unsupported", reason: `${entityTitle(entity)}: ${loans.gap}` };
   }
-  const listed = Array.isArray(loans) ? loans : undefined;
-  const start = roundDollars(entity.holding?.stockBasisAtStart ?? 0);
-  const stock = stockBeforeLosses(entity, start, entity.items);
-  const base = partIIIRows(entity);
-  const fromStock = allocate(stock.line10, base.map(lossTotal));
-  const rows = base.map((row, index) => ({ ...row, fromStock: fromStock[index] }));
-  const debt = listed && figureDebt(stock, rows, listed);
-  const figured = rows.map((row, index) => {
-    const fromDebt = debt?.fromDebt[index] ?? 0;
-    return { ...row, fromDebt, carriedOut: lossTotal(row) - row.fromStock - fromDebt };
-  });
-  const columns = debt?.columns ?? [];
-  const line11 = sum(...fromStock);
-  const line12 = sum(...columns.map((loan) => loan.line23));
-  const figures: BasisFigures = {
-    stock: stockAfterLosses(stock, line11, line12),
-    debt: debt ? debtTotals(columns) : undefined,
-    loans: columns,
-    rows: figured,
-    distributionOverBasis: atLeast(0, stock.line6 - stock.line5),
-    nondeductibleCarryover: debt ? debt.carryover : electionExcess(stock, line11, 0),
-  };
-  return { kind: "figured", figures, gaps: reportingGaps(entity, figures) };
+  return { kind: "prepared", entity, loans: Array.isArray(loans) ? loans : undefined };
+}
+
+/*
+ * The first Form 7203 of a disposal of part of the stock: the stock basis of
+ * the shares disposed of at the date of the disposal (disposal.ts). Its
+ * column (e) is empty: the year-end form allows and carries every loss.
+ */
+function disposedSharesFigures(entity: PassThroughEntity): BasisFigures | undefined {
+  const disposal = entity.holding?.partialDisposal;
+  if (disposal === undefined || disposedOfAllStock(entity) || !soldSomeShares(entity)) {
+    return undefined;
+  }
+  const figures = figureLines(disposedSharesOf(entity, disposal), undefined);
+  return { ...figures, rows: figures.rows.map((row) => ({ ...row, carriedOut: 0 })) };
+}
+
+/*
+ * All of the stock gone: column (e) carries only to a spouse or former spouse
+ * of a section 1041(a) transfer; after any other disposal the losses the
+ * basis does not cover are lost (disposal.ts), so column (e) is empty and
+ * nothing carries. The answer is asked only when a loss is above the basis.
+ */
+function afterDisposalOfAll(entity: PassThroughEntity, figures: BasisFigures): BasisOutcome {
+  const held = figures.rows.some((row: PartIIIRow) => row.carriedOut > 0);
+  const toSpouse = entity.holding?.disposedToSpouse;
+  if (!disposedOfAllStock(entity) || !held || toSpouse === true) {
+    return { kind: "figured", figures, gaps: reportingGaps(entity, figures) };
+  }
+  if (toSpouse === undefined) return { kind: "waiting", factKeys: [entity.holdingKey] };
+  const lost = { ...figures, rows: figures.rows.map((row) => ({ ...row, carriedOut: 0 })) };
+  return { kind: "figured", figures: lost, gaps: reportingGaps(entity, lost) };
+}
+
+/* Form 7203 for one S corporation K-1 at year end: every line, or why it waits or cannot be figured. */
+export function figureBasis(asReceived: PassThroughEntity): BasisOutcome {
+  const prepared = prepare(asReceived);
+  if (prepared.kind !== "prepared") return prepared;
+  const { entity, loans } = prepared;
+  const disposed = disposedSharesFigures(entity)?.stock.line15 ?? 0;
+  return afterDisposalOfAll(entity, figureLines(entity, loans, disposed));
+}
+
+/*
+ * The first of the two forms of a disposal of part of the stock ("Use the
+ * first to figure your stock basis at the date of sale",
+ * irs-7203-inst-2025::sec::line-13::b01): Part I and Part III columns (a) and
+ * (c) for the shares disposed of. Unsupported when the K-1 has no such disposal.
+ */
+export function figureDisposalBasis(asReceived: PassThroughEntity): BasisOutcome {
+  const prepared = prepare(asReceived);
+  if (prepared.kind !== "prepared") return prepared;
+  const figures = disposedSharesFigures(prepared.entity);
+  if (figures === undefined) {
+    return { kind: "unsupported", reason: "no disposal of part of the stock this year." };
+  }
+  return { kind: "figured", figures, gaps: [] };
 }
 
 /*

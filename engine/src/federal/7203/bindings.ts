@@ -3,22 +3,23 @@
  *
  * MANUAL EDIT: every line comes from one computation, figureBasis in
  * passThrough/basis.ts, which the basis stage of the loss limits reads too.
- * One copy for each S corporation K-1 that files the form (resolveInfo.ts).
+ * One copy for each S corporation K-1 that files the form, and a first form
+ * for the shares of a disposal of part of the stock (figureDisposalBasis,
+ * resolveInfo.ts).
  * A line is blank while the holding lacks an answer, and the K-1's reason when
  * the computation does not handle the case. Part II is in partII.ts.
  * QUESTIONS.md lists the doubts, DECISIONS.md the decisions.
  */
 
 import { defineForm, type FormSpec } from "../../defineForm.js";
-import { unsupported } from "../../types.js";
 import {
-  soldSomeShares,
   type BasisFigures,
   type IncreaseLine,
   type PartIIILine,
   type PartIIIRow,
 } from "../passThrough/basis.js";
-import { aboveZero, entityOf, fromFigures, type Fn, type Info } from "./figures.js";
+import { disposedOfPart, sharesDisposed } from "../passThrough/disposal.js";
+import { aboveZero, copyOf, entityOf, fromFigures, type Fn, type Info } from "./figures.js";
 import type { Form7203FilingInfo } from "./filingInfo.js";
 import { partIIBindings } from "./partII.js";
 import type { Form7203 } from "./types.js";
@@ -53,18 +54,24 @@ function shareholder(info: Info): { name?: string; id?: string } {
   };
 }
 
-const PARTIAL_SALE =
-  "A sale or redemption of part of the stock needs two Forms 7203, one to the date of the sale and one to the year end, each describing the period it covers (irs-7203-inst-2025::sec::item-c::b01, ::line-13::b01), which the engine does not print.";
-
 /*
  * Item C: "If there is a partial stock sale or partial redemption, you may
  * file more than one Form 7203 and provide a description of what period the
- * form covers" (irs-7203-inst-2025::sec::item-c::b01). One form covers all of
- * the stock otherwise, so the item is blank.
+ * form covers" (irs-7203-inst-2025::sec::item-c::b01). The first form covers
+ * the shares disposed of to the day of the disposal, the second every share
+ * to the year end ("Use the first to figure your stock basis at the date of
+ * sale and the second to figure your stock and debt basis at year end",
+ * ::line-13::b01). One form covers all of the stock otherwise, so the item is
+ * blank.
  */
 const stockBlock: Fn = (_, info) => {
-  const entity = entityOf(info);
-  return entity && soldSomeShares(entity) ? unsupported(PARTIAL_SALE) : undefined;
+  const copy = copyOf(info);
+  const disposal = copy?.entity.holding?.partialDisposal;
+  if (!copy || disposal === undefined || !disposedOfPart(copy.entity)) return undefined;
+  const shares = `${sharesDisposed(copy.entity)} shares disposed of on ${disposal.date}`;
+  return copy.period === "to_disposal"
+    ? `${shares}: from the start of the year to that day`
+    : `All shares to the year end; ${shares} (line 13)`;
 };
 
 /*
@@ -122,15 +129,12 @@ const INCREASE_FIELDS: Record<IncreaseLine, string> = {
 };
 
 /*
- * Line 13 (::line-13::b01): other decreases, and under the election the
- * nondeductible expenses of lines 8a to 8c. A partial sale's reduction needs
- * the second form.
+ * Line 13 (::line-13::b01): other decreases, under the election the
+ * nondeductible expenses of lines 8a to 8c, and on the year-end form "the
+ * reduction to basis for the sale or redemption of part of your stock" (the
+ * first form's line 15).
  */
-const line13: Fn = (form, info) => {
-  const entity = entityOf(info);
-  if (entity && soldSomeShares(entity)) return unsupported(PARTIAL_SALE);
-  return afterLine10((figures) => aboveZero(figures.stock.line13))(form, info);
-};
+const line13 = afterLine10((figures) => aboveZero(figures.stock.line13));
 
 /* Part I (irs-7203-inst-2025::sec::part-i::b01 to ::line-13::b01). */
 function partIBindings(): Record<string, Fn> {

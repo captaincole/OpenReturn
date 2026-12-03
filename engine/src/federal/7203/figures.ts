@@ -5,25 +5,34 @@
  */
 
 import { unsupported } from "../../types.js";
-import { figureBasis, type BasisFigures } from "../passThrough/basis.js";
+import { figureBasis, figureDisposalBasis, type BasisFigures } from "../passThrough/basis.js";
 import type { PassThroughEntity } from "../passThrough/items.js";
-import type { Form7203FilingInfo } from "./filingInfo.js";
+import type { Form7203Copy, Form7203FilingInfo } from "./filingInfo.js";
 
 export type Info = Form7203FilingInfo;
 export type Fn = (form: unknown, info: Info) => unknown;
 
-/* The K-1 of this copy: one copy for each S corporation K-1 that files the form. */
-export const entityOf = (info: Info): PassThroughEntity | undefined =>
-  info.form7203Entities?.[info.form7203CopyIndex ?? 0];
+/* This copy: the K-1 and the period it covers. */
+export const copyOf = (info: Info): Form7203Copy | undefined =>
+  info.form7203Copies?.[info.form7203CopyIndex ?? 0];
 
-/* A line from the figures: blank while they wait, the reason when they cannot be figured. */
+/* The K-1 of this copy. */
+export const entityOf = (info: Info): PassThroughEntity | undefined => copyOf(info)?.entity;
+
+/*
+ * A line from the figures of this copy (the year's, or the shares disposed of
+ * to the date of the disposal): blank while they wait, the reason when they
+ * cannot be figured.
+ */
 export function fromFigures(
   read: (figures: BasisFigures, entity: PassThroughEntity) => unknown,
 ): Fn {
   return (_, info) => {
-    const entity = entityOf(info);
-    if (!entity) return undefined;
-    const outcome = figureBasis(entity);
+    const copy = copyOf(info);
+    if (!copy) return undefined;
+    const { entity } = copy;
+    const outcome =
+      copy.period === "to_disposal" ? figureDisposalBasis(entity) : figureBasis(entity);
     if (outcome.kind === "waiting") return undefined;
     if (outcome.kind === "unsupported") return unsupported(outcome.reason);
     return read(outcome.figures, entity);

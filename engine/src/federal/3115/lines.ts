@@ -87,6 +87,25 @@ export function inventoryAdjustment(inventories: InventoryChange): number {
   );
 }
 
+/*
+ * "If the applicant is currently using a LIFO inventory method or submethod
+ * and is changing to another LIFO inventory method or submethod, Schedule D,
+ * Part II, is not applicable. Use Schedule C, Changes Within the LIFO
+ * Inventory Method" (irs-3115-inst-2025::sec::part-ii-change-in-valuing-inventories-including::b01).
+ */
+export function changesWithinLifo(inventories: InventoryChange | undefined): boolean {
+  return (
+    inventories?.present.identification === "lifo" && inventories.proposed.identification === "lifo"
+  );
+}
+
+/* The Schedule D, Part II change of inventory valuation; undefined for none, or for a change within LIFO. */
+export function partTwoInventories(
+  change: AccountingMethodChangeFactValue,
+): InventoryChange | undefined {
+  return changesWithinLifo(change.inventories) ? undefined : change.inventories;
+}
+
 export type Line26 =
   { kind: "cut_off" } | { kind: "amount"; amount: number } | { kind: "open"; reason: string };
 
@@ -102,7 +121,8 @@ export type Line26 =
  */
 export function line26(change: AccountingMethodChangeFactValue): Line26 {
   if (change.cutOffBasis) return { kind: "cut_off" };
-  const { overallMethod, adjustmentComponents, inventories } = change;
+  const { overallMethod, adjustmentComponents } = change;
+  const inventories = partTwoInventories(change);
   if (overallMethod && adjustmentComponents)
     return { kind: "open", reason: "both Schedule A and a statement of components state line 26" };
   if (overallMethod) return { kind: "amount", amount: scheduleALines(overallMethod).line2h };
@@ -115,10 +135,30 @@ export function line26(change: AccountingMethodChangeFactValue): Line26 {
   return { kind: "open", reason: "the section 481(a) adjustment is not stated" };
 }
 
+/* The two windows that need an item that "is not an issue under consideration" (line 6b). */
+const WINDOWS: ReadonlyArray<AuditProtectionCategory> = ["three_month_window", "120_day_window"];
+
+/*
+ * A line 7b category an applicant under examination falls into. Line 7b is
+ * asked only after a Yes on line 7a ("If 'Yes,' check the applicable box",
+ * irs-3115-face-2025::sec::face-part-ii-2::b01), so a No leaves none. The
+ * 3-month and the 120-day window apply only when "the accounting method for
+ * the same item the applicant is requesting to change is not an issue under
+ * consideration" (irs-3115-inst-2025::sec::line-7b::b02), line 6b.
+ */
+export function examCategoryApplies(
+  change: AccountingMethodChangeFactValue,
+  category: AuditProtectionCategory,
+): boolean {
+  if (!change.underExamination || change.auditProtection === "no") return false;
+  if (!(change.auditProtectionCategories ?? []).includes(category)) return false;
+  return !(WINDOWS.includes(category) && change.issueUnderConsideration === true);
+}
+
 /* An applicant under examination keeps the 4-year period only with one of the line 7b categories that line-25::b01 names. */
 export function keepsFourYearPeriod(change: AccountingMethodChangeFactValue): boolean {
   if (!change.underExamination) return true;
-  return (change.auditProtectionCategories ?? []).some((each) => KEEPS_FOUR_YEARS.includes(each));
+  return KEEPS_FOUR_YEARS.some((category) => examCategoryApplies(change, category));
 }
 
 export type AdjustmentPeriod = { kind: "years"; years: number } | { kind: "open"; reason: string };

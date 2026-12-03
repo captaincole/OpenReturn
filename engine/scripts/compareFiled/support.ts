@@ -48,6 +48,7 @@ import {
   isInterestFact,
   isK1FactKey,
   isK1HoldingFactKey,
+  isLiquidationDistributionFactKey,
   isMarketplaceCoverageFactKey,
   isMiscIncomeFact,
   isNonemployeeCompensationFactKey,
@@ -102,6 +103,8 @@ const DOCUMENT_FACTS = [
   (fact: TaxFactRow) => isStudentLoanInterestFactKey(fact.key),
   // The part of one payee statement's foreign tax that is not creditable (Form 1116, Schedule 3 line 1).
   (fact: TaxFactRow) => isTaxNotCreditableKey(fact.key),
+  // The shareholder's answer for Form 1099-DIV boxes 9 and 10 (schedule-d/saleDocuments.ts).
+  (fact: TaxFactRow) => isLiquidationDistributionFactKey(fact.key),
   // A K-1 is read whole; an item with no route shows on Schedule E line 41 as not supported.
   (fact: TaxFactRow) => isK1FactKey(fact.key),
   (fact: TaxFactRow) => isK1HoldingFactKey(fact.key),

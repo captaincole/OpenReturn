@@ -18,9 +18,9 @@ type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
 
 const NO_FORM_4797_FEDERAL =
   "Other gains/losses (Sch CA Section B line 4 col A) comes from federal Schedule 1 line 4 (Form 4797 gains/losses); federal Schedule 1 is not an ingested form and we have no Form 4797 fact ingestion path.";
-const NO_FORM_4797_SUBTRACTIONS =
+export const NO_FORM_4797_SUBTRACTIONS =
   "Other gains/losses CA subtractions (Sch CA Section B line 4 col B) require CA-specific basis and depreciation adjustments for Form 4797 transactions; no ingestion path for Schedule 1 or Form 4797 yet.";
-const NO_FORM_4797_ADDITIONS =
+export const NO_FORM_4797_ADDITIONS =
   "Other gains/losses CA additions (Sch CA Section B line 4 col C) require CA-specific basis adjustments for Form 4797 transactions; no ingestion path for Schedule 1 or Form 4797 yet.";
 
 /*
@@ -42,8 +42,13 @@ const scheduleD1Files = (info: ScheduleCaFilingInfo): boolean =>
  * Column B or C: Schedule D-1 line 21a or 21b; blank while Schedule D-1 does not
  * file (no difference). Schedule D-1 takes FTB 3805E's amounts on lines 4, 10
  * and 15, so an FTB 3805E gap reaches this line through Schedule D-1's gap.
+ * FTB 3461 line 4 reads it too.
  */
-function adjustment(info: ScheduleCaFilingInfo, pick: "line21a" | "line21b", noForm4797: string) {
+export function line4Column(
+  info: ScheduleCaFilingInfo,
+  pick: "line21a" | "line21b",
+  noForm4797: string,
+) {
   if (!form4797Files(info) && !scheduleD1Files(info)) return unsupported(noForm4797);
   if (form4797Files(info) && info.form4797PassiveLimit) return unsupported(PASSIVE_LOSS_GAP);
   if (!scheduleD1Files(info)) return undefined;
@@ -57,6 +62,6 @@ export const otherGainsBindings: Bindings = {
     form4797Files(info)
       ? scheduleOneLine4(info, (fieldId) => form[fieldId])
       : unsupported(NO_FORM_4797_FEDERAL),
-  "0.line.b4_subtractions": (_, info) => adjustment(info, "line21a", NO_FORM_4797_SUBTRACTIONS),
-  "0.line.b4_additions": (_, info) => adjustment(info, "line21b", NO_FORM_4797_ADDITIONS),
+  "0.line.b4_subtractions": (_, info) => line4Column(info, "line21a", NO_FORM_4797_SUBTRACTIONS),
+  "0.line.b4_additions": (_, info) => line4Column(info, "line21b", NO_FORM_4797_ADDITIONS),
 };

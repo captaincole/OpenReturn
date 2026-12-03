@@ -10,33 +10,48 @@ sorting of business and nonbusiness amounts.
    from all of your trades or businesses are more than $313,000"
    (ca-3461-inst-2025::sec::b-who-must-file::b01). The resolver cannot read
    the lines, so it adds the business losses without any income, as federal
-   Form 461 does. California has no $156,500 rule for one line. A carryover
+   Form 461 does, plus what makes a California loss larger: a business
+   capital loss, the Schedule CA column B amounts of lines 3 to 6, a larger
+   California carried passive loss, California's line 8 loss (`mustFile.ts`;
+   changed 2026-12-02 for law audit finding 3461-F1). California has no
+   $156,500 rule for one line. A carryover
    from 2024 files the form too: line 14b and its rules are on this form.
    Default: the form can file with line 16 at 0 or more. "Do not attach this
    form" then (the form, line 16), but the engine still prints it. Dollars: no.
 2. **Line 3 with no Schedule D (540).** Line 3 is Schedule CA line 7a,
    column A minus B plus C. Schedule CA leaves columns B and C a gap when
    Schedule D (540) does not file (`schedule-ca/capitalGain.ts`). Schedule D
-   (540) files only with a California difference the engine knows. Default:
-   columns B and C are 0, as California AGI already takes them. Dollars: yes,
-   when a California capital difference exists that the engine does not
-   model.
+   (540) files only with a California difference the engine knows. Default
+   (changed 2026-12-02 for law audit finding 3461-F5): while the federal
+   return has a capital gain or loss, line 3 asks the decision
+   `decisions.scope.must_file_schedule_d_ca` and waits for it. No states
+   that California's capital gains are the federal ones, and columns B and C
+   are then 0 ("Generally, no adjustments are made on this line",
+   ca-540-sched-ca-inst-2025::sec::line-7a-capital-gain-or-loss::b01); yes
+   files Schedule D (540). A line 7a amount with nothing asked carries
+   Schedule CA's gap. With Schedule D (540), line 3 takes its lines 12a and
+   12b with their gap, and waits while they wait. Dollars: no.
 3. **Which capital loss is a business loss.** "If the loss from your trade or
    business is less than ($3,000), enter the difference between ($3,000) and
    your trade or business loss. Do not enter any loss amount on this line ...
    if the loss from your trade or business is equal to or greater than
    ($3,000)" (::line-11::b01). Federal Form 461 puts every capital loss on
    line 11. Default: the business part is the stated
-   `business_loss_limit.business_capital_gain`, the federal amount; it has
-   the sign of line 3 and is never larger (`lines.ts`, `capitalSplit`). The
-   note is read for any loss on line 3, limited or not. For a gain (or 0),
+   `business_loss_limit.business_capital_gain`, the federal amount, or
+   `ca_business_loss_limit.business_capital_gain` when Schedule D (540)
+   files (asked then; changed 2026-12-02 for law audit finding 3461-F3); a
+   business loss is never a larger loss than line 3 (`lines.ts`,
+   `capitalSplit`). The note is read for any loss on line 3, limited or not.
+   A business gain inside a line 3 loss stays business, and line 11 takes
+   line 3 less the gain (decision 3461-1, `DECISIONS.md`; changed 2026-12-02
+   for law audit finding 3461-F2). For a gain (or 0),
    the business part is the whole stated business net, gain or loss: the
    federal cap at capital gain net income (irs-461-inst-2025::sec::line-3::b01)
    is a CARES Act rule, and "California does not conform to those
    amendments" (::excess-business-loss-limitation::b01). A $5,000 business
    capital loss and a $15,000 investment gain put $15,000 on line 10, not
    $10,000 (changed 2026-11-24 after the tax review). Dollars: yes, when the California business capital
-   amount differs from the federal one, or for a loss line 3 that is not
+   amount the taxpayer states is wrong, or for a loss line 3 that is not
    limited.
 4. **Using the carryover against business income.** Line 14b: "If you have
    excess business loss carryover from prior years on line 14b and do not
@@ -82,19 +97,32 @@ sorting of business and nonbusiness amounts.
    Schedule CA line 5, column A minus B plus C. The California adjustment
    (FTB 3801 or FTB 3885A) has no split between business and nonbusiness
    properties. Default: lines 10 to 17 are a gap when Schedule CA line 5 has
-   a column B or C amount and Schedule E holds a nonbusiness amount; with no
-   nonbusiness amount, the adjustment is all business. Nonbusiness amounts
-   are the federal ones. Dollars: no (a gap).
-9. **Lines 4 and 6.** Schedule CA lines 4 and 6 come from Form 4797 and
-   Schedule F, which have no rules. Default: blank without those forms, a
-   gap (and lines 9 to 17 too) when either files. Dollars: no.
+   a column B or C amount and Schedule E holds a property not from a trade
+   or business (even one whose federal amounts are 0: changed 2026-12-02 for
+   law audit finding 3461-F4) or a nonbusiness K-1 amount; with neither, the
+   adjustment is all business. Nonbusiness amounts are the federal ones.
+   FTB 3801's worksheet and FTB 3885A have the adjustment by property, so a
+   rule could split it later. Dollars: no (a gap).
+9. **Lines 4 and 6.** Line 4 is Schedule CA line 4: Schedule 1 line 4 in
+   column A (Form 4797 line 18b, or Form 4684's ordinary amount) and
+   Schedule D-1 lines 21a and 21b in columns B and C
+   (`schedule-ca/otherGains.ts`). Line 6 is Schedule CA line 6: Schedule 1
+   line 6 and the farm columns (`line6Column`). Each is a gap only where
+   that Schedule CA line is one: a Form 4797 or Schedule D-1 gap, a farm
+   with depreciation, an unsplit employment credit or Form 8941. Default: as the
+   Schedule CA lines. Dollars: no (changed 2026-12-02 for law audit finding
+   3461-F7: line 4 was blank with a Form 4797 amount).
 10. **Line 8.** "Any other trade or business income, gain, or loss not
-    reported on line 1 through line 6" (::line-8::b01). Default: the federal
-    Form 461 line 8 answer, at its federal amount. Dollars: yes, when the
-    California amount of that item differs.
+    reported on line 1 through line 6 that you reported on your tax return"
+    (::line-8::b01): California's amount
+    (`ca_business_loss_limit.other_business_income`), asked when the
+    federal Form 461 line 8 answer names an amount (changed 2026-12-02 for
+    law audit finding 3461-F6). With no federal answer, blank unless a
+    California amount is stated. Dollars: yes, through the stated amount.
 11. **Form 540NR.** Part I then reads Schedule CA (540NR) column E
     (::line-2::b01 to ::line-6::b01), which the engine does not fill.
-    Default: every line is a gap. Dollars: no.
+    Default: lines 2 to 14c, 16 and 17 are a gap; line 15, the threshold,
+    prints. Dollars: no.
 12. **Line 9a column C and line 8z column B with other items.** Schedule CA
     line 9a column C was a gap with no child's income on line 8z. Default:
     with a line 8p column C amount, it adds its rows, a gap row as 0, as
@@ -138,9 +166,8 @@ sorting of business and nonbusiness amounts.
 | Field group | Confidence |
 | --- | --- |
 | Header (name, SSN) | stated rule |
-| Lines 2, 3, 5 (Schedule CA columns) | stated rule; line 3 with no Schedule D (540) own reading (item 2) |
-| Lines 4, 6 | unsupported when Form 4797 or Schedule F files; else blank (stated rule) |
-| Line 8 | own reading (the federal answer) |
+| Lines 2 to 6 (Schedule CA columns) | stated rule; line 3 with no Schedule D (540) the stated decision (item 2) |
+| Line 8 | stated rule; California's amount is a stated answer (item 10) |
 | Line 9 | stated rule |
 | Line 10 | stated rule (capital gain); own reading (rentals, K-1 items at federal amounts) |
 | Line 11 | stated rule (the capital loss note); own reading (rentals, K-1 items) |
