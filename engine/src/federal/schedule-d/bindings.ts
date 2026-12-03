@@ -10,6 +10,7 @@ import type { ScheduleDFilingInfo } from "./filingInfo.js";
 import { allowableLoss } from "./lines.js";
 import { line11, line4 } from "./otherForms.js";
 import { bothGains, line19State, line20Answer, lineOf, rate28Lines } from "./partIII.js";
+import { saleDocumentHold } from "./saleDocuments.js";
 import type { ScheduleD } from "./types.js";
 
 /*
@@ -37,6 +38,18 @@ function qualifiedDividendsAnswer(form: FormAccessor<ScheduleD>): boolean | unde
   return (numberOrBlank(form["form-1040.line.3a"]) ?? 0) > 0;
 }
 
+/*
+ * Lines 7, 15 and 16 hold a sale that a Form 1099-S or a Form 1099-DIV
+ * liquidation reports (saleDocuments.ts): a gap, or blank while it waits.
+ */
+const heldBySaleDocuments =
+  (line: (form: FormAccessor<ScheduleD>) => number) =>
+  (form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo): number | Unsupported | undefined => {
+    const hold = saleDocumentHold(info.scheduleDSaleDocuments);
+    if (hold === undefined) return line(form);
+    return "gap" in hold ? unsupported(hold.gap) : undefined;
+  };
+
 /* A checkbox of a yes-or-no line: checked for its answer, blank otherwise, the gap kept. */
 const checkedFor = (answer: boolean | Unsupported | undefined, box: boolean) =>
   typeof answer === "object" ? answer : answer === box ? true : undefined;
@@ -60,15 +73,17 @@ export function register(): void {
       // MANUAL EDIT: last year's carryovers, as positive amounts (the form prints the parentheses).
       "0.line.6_short_term_loss_carryover": (_, info) => roundDollars(info.shortTermLossCarryover),
       // MANUAL EDIT: line 6 is entered in parentheses: it reduces line 7.
-      "0.line.7_net_short_term_gain_loss": (form) =>
-        sum(
-          form["0.line.1a_gain_loss"],
-          form["0.line.1b_gain_loss"],
-          form["0.line.2_gain_loss"],
-          form["0.line.3_gain_loss"],
-          form["0.line.4_short_term_gain_other_forms"],
-          form["0.line.5_net_short_term_passthrough"],
-        ) - sum(form["0.line.6_short_term_loss_carryover"]),
+      "0.line.7_net_short_term_gain_loss": heldBySaleDocuments(
+        (form) =>
+          sum(
+            form["0.line.1a_gain_loss"],
+            form["0.line.1b_gain_loss"],
+            form["0.line.2_gain_loss"],
+            form["0.line.3_gain_loss"],
+            form["0.line.4_short_term_gain_other_forms"],
+            form["0.line.5_net_short_term_passthrough"],
+          ) - sum(form["0.line.6_short_term_loss_carryover"]),
+      ),
       "0.line.11_long_term_gain_other_forms": (_, info) => line11(info),
       "0.line.12_net_long_term_passthrough": (_, info) =>
         roundedWithReceived(undefined, info.passThroughLongTermGain),
@@ -84,18 +99,21 @@ export function register(): void {
         ),
       "0.line.14_long_term_loss_carryover": (_, info) => roundDollars(info.longTermLossCarryover),
       // MANUAL EDIT: line 14 is entered in parentheses: it reduces line 15.
-      "0.line.15_net_long_term_gain_loss": (form) =>
-        sum(
-          form["0.line.8a_gain_loss"],
-          form["0.line.8b_gain_loss"],
-          form["0.line.9_gain_loss"],
-          form["0.line.10_gain_loss"],
-          form["0.line.11_long_term_gain_other_forms"],
-          form["0.line.12_net_long_term_passthrough"],
-          form["0.line.13_capital_gain_distributions"],
-        ) - sum(form["0.line.14_long_term_loss_carryover"]),
-      "1.line.16_combined_gain_loss": (form) =>
+      "0.line.15_net_long_term_gain_loss": heldBySaleDocuments(
+        (form) =>
+          sum(
+            form["0.line.8a_gain_loss"],
+            form["0.line.8b_gain_loss"],
+            form["0.line.9_gain_loss"],
+            form["0.line.10_gain_loss"],
+            form["0.line.11_long_term_gain_other_forms"],
+            form["0.line.12_net_long_term_passthrough"],
+            form["0.line.13_capital_gain_distributions"],
+          ) - sum(form["0.line.14_long_term_loss_carryover"]),
+      ),
+      "1.line.16_combined_gain_loss": heldBySaleDocuments((form) =>
         sum(form["0.line.7_net_short_term_gain_loss"], form["0.line.15_net_long_term_gain_loss"]),
+      ),
       // MANUAL EDIT: line 17 is answered only when line 16 is a gain (partIII.ts).
       "1.line.17_both_gains_yes": (form) => checkedFor(bothGains(form), true),
       "1.line.17_both_gains_no": (form) => checkedFor(bothGains(form), false),

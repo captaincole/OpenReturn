@@ -156,9 +156,20 @@ describe("basis", () => {
     }
   });
 
-  it("reports an ended interest", () => {
-    const ended = sCorp([{ box: "1", amount: 100 }], { ...OWNER, disposedOfEntirely: true });
-    expect(outcome(basisLimit, ended)?.kind).toBe("unsupported");
+  it("all of the stock sold: allows the loss the basis covers and carries none (1.1366-2(a)(6))", () => {
+    const ended = (disposedToSpouse?: boolean) =>
+      sCorp([{ box: "1", amount: -60000 }], {
+        ...OWNER,
+        disposedOfEntirely: true,
+        disposedToSpouse,
+      });
+    expect(outcome(basisLimit, ended())?.kind).toBe("waiting");
+    const sold = outcome(basisLimit, ended(false));
+    expect(sold?.kind).toBe("applied");
+    if (sold?.kind === "applied") {
+      expect(sold.allowed).toMatchObject([{ type: "ordinary_business_income", amount: -50000 }]);
+      expect(sold.carried).toEqual([]);
+    }
   });
 
   it("waits for the loans when the K-1 reports a loan repayment and the holding has none", () => {
@@ -189,15 +200,16 @@ describe("basis", () => {
     if (result?.kind === "unsupported") expect(result.reason).toContain("line 34");
   });
 
-  it("reports a sale of part of the stock: fewer shares at the end than at the start", () => {
-    const shares = (sharesAtStart: number, sharesAtEnd: number) =>
-      sCorp([{ box: "1", amount: 100 }], OWNER, {
+  it("a sale of part of the stock: fewer shares at the end waits for the disposal, then applies", () => {
+    const shares = (sharesAtStart: number, sharesAtEnd: number, holding = OWNER) =>
+      sCorp([{ box: "1", amount: -100 }], holding, {
         sharesAtStart,
         sharesAtEnd,
       } as Partial<K1FactValue>);
-    const sold = outcome(basisLimit, shares(250, 200));
-    expect(sold?.kind).toBe("unsupported");
-    if (sold?.kind === "unsupported") expect(sold.reason).toContain("Form 7203");
+    expect(outcome(basisLimit, shares(250, 200))?.kind).toBe("waiting");
+    const partialDisposal = { date: "2025-06-30", basisAtStart: 10000, distributions: 0 };
+    const stated = outcome(basisLimit, shares(250, 200, { ...OWNER, partialDisposal }));
+    expect(stated?.kind).toBe("applied");
     expect(outcome(basisLimit, shares(250, 250))?.kind).toBe("applied");
     expect(outcome(basisLimit, shares(250, 300))?.kind).toBe("applied");
   });

@@ -43,9 +43,17 @@ describe("line 3 split (::line-11::b01 note, ::line-10::b01)", () => {
     expect(capitalSplit(-3000, -1000)).toEqual({ nonbusinessGain: 0, nonbusinessLoss: 2000 });
   });
 
-  it("a loss with no business part (or a business gain): the whole loss goes on line 11", () => {
+  it("a loss with no business part: the whole loss goes on line 11", () => {
     expect(capitalSplit(-3000, 0)).toEqual({ nonbusinessGain: 0, nonbusinessLoss: 3000 });
-    expect(capitalSplit(-3000, 4000)).toEqual({ nonbusinessGain: 0, nonbusinessLoss: 3000 });
+  });
+
+  it("a loss with a business gain: the gain stays business, line 11 takes line 3 less the gain (3461-F2, decision 3461-1)", () => {
+    // A $5,000 business gain and a $10,000 investment loss: -$5,000, limited to -$3,000.
+    expect(capitalSplit(-3000, 5000)).toEqual({ nonbusinessGain: 0, nonbusinessLoss: 8000 });
+    expect(capitalSplit(-3000, 4000)).toEqual({ nonbusinessGain: 0, nonbusinessLoss: 7000 });
+    // No step between line 3 at $0 and at -$1.
+    expect(capitalSplit(0, 5000).nonbusinessLoss).toBe(5000);
+    expect(capitalSplit(-1, 5000).nonbusinessLoss).toBe(5001);
   });
 
   it("a gain: the whole business net is business, the rest goes on line 10 or 11", () => {

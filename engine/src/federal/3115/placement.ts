@@ -23,10 +23,12 @@
 import {
   readAccountingMethodChangeFacts,
   type AdjustmentComponent,
+  type MethodChangeHold,
 } from "../../facts/kinds/accountingMethodChange.js";
 import type { ScopedDepreciation } from "../../facts/kinds/depreciation.js";
 import type { RentalFactValue } from "../../facts/kinds/rental.js";
 import { sum } from "../../money.js";
+import { missingAnswers } from "./answers.js";
 import { yearOfChangeAmounts } from "./lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -42,14 +44,19 @@ const RENTAL_INCOME_GAP =
 /*
  * Each activity's 2025 amounts from its changes, by the activity's fact key:
  * the first-year part of line 26 and the line 27 amount, each with its sign.
- * A change whose amounts are not known yet adds nothing; Form 3115 lists it
- * as a missing input (resolveInfo.ts).
+ * A change that lacks an answer the form asks adds nothing: "the taxpayer
+ * must furnish all information requested on the Form 3115"
+ * (cfr-26-2025::sec::s1.446-1::e-3-i), and a missing line 27 or line 28 would
+ * otherwise place an amount by a default. Form 3115 lists the change as a
+ * missing input (resolveInfo.ts), so Cade asks.
  */
 export function methodChangeAmountsByActivity(
   facts: ReadonlyArray<FactRow>,
 ): Map<string, AdjustmentComponent[]> {
   const out = new Map<string, AdjustmentComponent[]>();
-  for (const { value } of readAccountingMethodChangeFacts(facts).changes) {
+  const changes = readAccountingMethodChangeFacts(facts).changes.map((change) => change.value);
+  for (const value of changes) {
+    if (missingAnswers(value, changes).length > 0) continue;
     const amounts = yearOfChangeAmounts(value);
     if (amounts.kind === "open") continue;
     const entries = [
@@ -62,9 +69,26 @@ export function methodChangeAmountsByActivity(
   return out;
 }
 
+/*
+ * The activities with a change that lacks an answer. Their receiving lines,
+ * and the lines that add them, wait (methodChangeHold): printing the other
+ * amounts without the adjustment would state a profit the answers do not give.
+ */
+export function waitingActivityKeys(facts: ReadonlyArray<FactRow>): Set<string> {
+  const changes = readAccountingMethodChangeFacts(facts).changes.map((change) => change.value);
+  return new Set(
+    changes
+      .filter((value) => missingAnswers(value, changes).length > 0)
+      .map((value) => value.activityKey),
+  );
+}
+
+const WAITS: MethodChangeHold = { kind: "waits" };
+
 type WithOtherLines = {
   otherIncome?: number;
   otherExpenses?: Array<{ description: string; amount: number }>;
+  methodChangeHold?: MethodChangeHold;
 };
 
 /* A business (Schedule C) or a farm (Schedule F): positive amounts to other income, negative ones to other expenses. */
@@ -73,8 +97,11 @@ export function withMethodChangeAdjustments<T extends { key: string; value: With
   facts: ReadonlyArray<FactRow>,
 ): T[] {
   const byActivity = methodChangeAmountsByActivity(facts);
-  if (byActivity.size === 0) return activities;
+  const waiting = waitingActivityKeys(facts);
+  if (byActivity.size === 0 && waiting.size === 0) return activities;
   return activities.map((activity) => {
+    if (waiting.has(activity.key))
+      return { ...activity, value: { ...activity.value, methodChangeHold: WAITS } };
     const entries = byActivity.get(activity.key);
     if (entries === undefined) return activity;
     const income = entries.filter((entry) => entry.amount > 0).map((entry) => entry.amount);
@@ -105,8 +132,11 @@ export function withRentalMethodChanges<T extends { key: string; value: RentalFa
   facts: ReadonlyArray<FactRow>,
 ): T[] {
   const byActivity = methodChangeAmountsByActivity(facts);
-  if (byActivity.size === 0) return properties;
+  const waiting = waitingActivityKeys(facts);
+  if (byActivity.size === 0 && waiting.size === 0) return properties;
   return properties.map((property) => {
+    if (waiting.has(property.key))
+      return { ...property, value: { ...property.value, methodChangeHold: WAITS } };
     const entries = byActivity.get(property.key);
     if (entries === undefined) return property;
     if (entries.some((entry) => entry.amount > 0)) {

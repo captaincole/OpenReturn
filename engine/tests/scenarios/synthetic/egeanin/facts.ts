@@ -244,6 +244,12 @@ export const egeaninFacts: TaxFactRow[] = [
   ),
   fact(
     "other",
+    CA_BUSINESS_LOSS_LIMIT_KEYS.otherBusinessIncome,
+    6000,
+    `${VERBAL}: the recovery is on her California return in full: Schedule CA line 8z has no column B or C amount (FTB 3461 line 8).`,
+  ),
+  fact(
+    "other",
     BUSINESS_LOSS_LIMIT_KEYS.businessCapitalGain,
     -5000,
     `${VERBAL}: the shipyard's K-1 box 8a loss is from stock the shipyard held in its trade.`,

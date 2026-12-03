@@ -1,9 +1,10 @@
 /*
  * Form 7203: an S corporation shareholder's answers that no K-1 prints and
  * the holding (k1Holding.ts) does not hold: each loan to the corporation
- * (Part II), the stock basis adjustments of lines 3j, 3l, 3m, 8b, 8c and 13,
- * the Regulations section 1.1367-1(g) election (item E) and the other way the
- * stock was acquired (item D(5)). The shareholder states them; no document
+ * (Part II), the stock basis adjustments of lines 3i, 3j, 3l, 3m, 8b, 8c and
+ * 13, the amounts of the K-1's statement boxes, the Regulations section
+ * 1.1367-1(g) election (item E) and the other way the stock was acquired
+ * (item D(5)). The shareholder states them; no document
  * prints them. One fact per S corporation K-1, key stock_basis.<K-1 fact key>,
  * category k1 (makeStockBasisFactKey). Every amount is a positive number; a
  * field left out means none.
@@ -36,6 +37,13 @@ export interface ShareholderLoan {
 export interface StockBasisAdjustments {
   /* Line 3j: cumulative depletion above the share of the property's basis (::line-3j::b01). */
   excessDepletion?: number;
+  /*
+   * Line 3i: subpart F and GILTI inclusions from a controlled foreign
+   * corporation the S corporation owns, which raise stock basis under section
+   * 961(a) (Notice 2020-69, ::line-3i::b01, ::b02). The shareholder figures them
+   * from Schedule K-3; asked when the K-1 checks box 14.
+   */
+  cfcInclusions?: number;
   /* Line 3l: the basis increase from a recapture of a business credit (sections 50(c)(2) and (5)). */
   creditRecapture?: number;
   /* Line 3m: other items that increase stock basis. */
@@ -46,6 +54,17 @@ export interface StockBasisAdjustments {
   businessCreditReduction?: number;
   /* Line 13: other decreases to stock basis (::line-13::b01). */
   otherDecreases?: number;
+}
+
+/*
+ * The amount of a K-1 box printed "STMT", from the attached statement
+ * (irs-1120sk1-inst-2025::sec::specific-instructions::b03): a positive amount,
+ * the box's total. Asked for a box 16 code (A to F) that moves stock basis.
+ */
+export interface StatementAmount {
+  box: string;
+  code?: string;
+  amount: number;
 }
 
 export interface StockBasisAnswers {
@@ -68,6 +87,8 @@ export interface StockBasisAnswers {
    */
   carriedNondeductibleExpenses?: number;
   adjustments?: StockBasisAdjustments;
+  /* The amounts of the K-1's statement boxes that move stock basis. */
+  statementAmounts?: StatementAmount[];
   /*
    * Each loan, one Part II column each, in the order given. When present it
    * replaces the holding's one total (loanBalanceAtStart, newLoans,
@@ -97,6 +118,7 @@ const isOptionalAmount = (value: unknown): boolean =>
 const LOAN_AMOUNTS = ["balanceAtStart", "newLoans", "principalRepaid", "debtBasisAtStart"] as const;
 
 const ADJUSTMENTS = [
+  "cfcInclusions",
   "excessDepletion",
   "creditRecapture",
   "otherIncreases",
@@ -111,6 +133,13 @@ const isLoan = (value: unknown): boolean =>
   typeof value.balanceAtStart === "number" &&
   typeof value.debtBasisAtStart === "number" &&
   LOAN_AMOUNTS.every((field) => isOptionalAmount(value[field]));
+
+const isStatementAmount = (value: unknown): boolean =>
+  isRecord(value) &&
+  typeof value.box === "string" &&
+  (value.code === undefined || typeof value.code === "string") &&
+  typeof value.amount === "number" &&
+  isOptionalAmount(value.amount);
 
 const isAdjustments = (value: unknown): boolean =>
   value === undefined ||
@@ -128,6 +157,8 @@ function isAnswers(value: unknown): value is StockBasisAnswers {
     (value.section1367Election === undefined || typeof value.section1367Election === "boolean") &&
     isOptionalAmount(value.carriedNondeductibleExpenses) &&
     isAdjustments(value.adjustments) &&
+    (value.statementAmounts === undefined ||
+      (Array.isArray(value.statementAmounts) && value.statementAmounts.every(isStatementAmount))) &&
     (value.loans === undefined || (Array.isArray(value.loans) && value.loans.every(isLoan)))
   );
 }

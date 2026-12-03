@@ -20,6 +20,7 @@
  * form files. Line 46 is the renter's credit (rentersCredit.ts).
  */
 
+import { valueOrGap } from "../../../defineForm.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { assumedNone, type Unsupported } from "../../../types.js";
 import {
@@ -109,7 +110,9 @@ export const line40ChildDependentCareCredit: Form540Line<"line.40_child_dependen
   const credit = ftb3506Credit(form);
   if (credit === undefined || credit <= 0) return undefined;
   if (info.mustFile?.["schedule-p"]?.value !== true) return credit;
-  return numberOrBlank(form["schedule-p.1.part3.5_child_dependent_care_credit_col_b"]);
+  // A gap on the schedule's row is this line's gap, not a blank (law audit schedule-p-F6).
+  const used = valueOrGap(form, "schedule-p.1.part3.5_child_dependent_care_credit_col_b");
+  return isGap(used) ? used : numberOrBlank(used);
 };
 
 type OtherCredit = { name: string; code: string; amount: number };

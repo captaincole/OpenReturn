@@ -5,7 +5,9 @@
  */
 
 import type { Form2106VehicleDepreciation } from "../../facts/index.js";
-import { atLeast, roundDollars } from "../../money.js";
+import { atLeast, roundDollars, roundToPlaces } from "../../money.js";
+import { firstYearRate } from "../4562/assets.js";
+import { HEAVY_SUV_SECTION_179_LIMIT } from "../4562/vehicleLimits.js";
 
 /*
  * Line 36 for a car placed in service in 2025: $20,200 when the section 168(k)
@@ -30,9 +32,6 @@ export const LIMIT_IN_2025_BY_YEAR_PLACED: Readonly<Record<number, number>> = {
   2020: 5_760,
 };
 
-/* "The portion of the vehicle's cost taken into account ... is limited to $31,300" (irs-2106-inst-2025::sec::line-31::b03). */
-export const HEAVY_SUV_SECTION_179_COST_LIMIT = 31_300;
-
 /*
  * The special allowance: 100% for property acquired after January 19, 2025,
  * 40% for property acquired before January 20, 2025
@@ -54,13 +53,12 @@ type ChartRow = Readonly<Record<Form2106VehicleDepreciation["method"], number>>;
 /*
  * The Depreciation Method and Percentage Chart, line 33, in percent
  * (irs-2106-inst-2025::sec::depreciation-method-and-percentage-chart-line-33::b01):
- * a row for Jan. 1–Sept. 30 and one for Oct. 1–Dec. 31 of each year.
+ * a row for Jan. 1–Sept. 30 and one for Oct. 1–Dec. 31 of each year before
+ * 2025. A 2025 vehicle takes Form 4562's first-year rate for the convention
+ * (firstYearPercent), which gives the chart's 2025 rows (20%, 15%, 10%; 5%,
+ * 3.75%, 2.5%) and the mid-quarter rates the chart does not print.
  */
 const CHART: Readonly<Record<number, { janToSept: ChartRow; octToDec: ChartRow }>> = {
-  2025: {
-    octToDec: { "200_db": 5, "150_db": 3.75, straight_line: 2.5 },
-    janToSept: { "200_db": 20, "150_db": 15, straight_line: 10 },
-  },
   2024: {
     octToDec: { "200_db": 38, "150_db": 28.88, straight_line: 20 },
     janToSept: { "200_db": 32, "150_db": 25.5, straight_line: 20 },
@@ -108,8 +106,19 @@ export interface SectionDInputs {
   placedInService: string;
   /* Line 14 as a ratio. */
   businessUse: number;
-  /* The owner's W-2 box 1 wages: the section 179 income limit (line-31::b02). */
-  ownerWages: number;
+  /*
+   * A 2025 vehicle: the convention of the mid-quarter test on every 2025
+   * vehicle (midQuarter.ts). Absent: the test on this vehicle alone.
+   */
+  convention?: Convention;
+  /* The taxpayer elected out of the special allowance for 2025 5-year property (electionOut.ts). */
+  classElectedOut?: boolean;
+  /*
+   * The section 179 deduction after the taxpayer's limits (section179.ts: the
+   * dollar limit, the $4,000,000 phase-out and the income limit, line-31::b02).
+   * Absent: the vehicle's own election (tentativeSection179).
+   */
+  section179?: number;
 }
 
 export interface SectionDLines {
@@ -133,6 +142,8 @@ function specialAllowanceRate(inputs: SectionDInputs): number | string | undefin
   // "The special depreciation allowance applies only for the first year a vehicle is placed in service" (line-31::b04).
   if (yearOf(inputs.placedInService) !== TAX_YEAR || businessUse <= MORE_THAN_HALF)
     return undefined;
+  // The election out covers the class: every 2025 vehicle (k-7; electionOut.ts).
+  if (inputs.classElectedOut) return undefined;
   const choice = depreciation.specialAllowance;
   if (choice === undefined) {
     return "A 2025 vehicle does not say whether it takes the special depreciation allowance.";
@@ -165,9 +176,13 @@ export function applicableLimit(
 /*
  * Section 179 (irs-2106-inst-2025::sec::line-31::b02, b03): "multiply the part of
  * the cost of the vehicle that you choose to expense by the percentage on line
- * 14", the cost first held to the line 36 limit (the published example: the
- * smaller of $25,000 and $20,200, × 0.75 = $15,150) and, for a heavy SUV, to
- * $31,300. Only a 2025 car over 50% business use.
+ * 14", held to the line 36 limit times line 14 (the published example: the
+ * smaller of $25,000 and $20,200, × 0.75 = $15,150). For a heavy SUV, "the
+ * portion of the vehicle's cost taken into account" is at most $31,300 (Form
+ * 4562's limit), and the limits of section 179(b) "are applied to the portion
+ * of the cost attributable to the trade or business use"
+ * (cfr-26-2025::sec::s1.179-1::d-1): the business-use cost, then $31,300. Only
+ * a 2025 car over 50% business use.
  */
 export function section179Deduction(
   depreciation: Form2106VehicleDepreciation,
@@ -175,11 +190,13 @@ export function section179Deduction(
   limit: number | undefined,
 ): number {
   if (businessUse <= MORE_THAN_HALF) return 0;
-  let cost = Math.min(atLeast(0, depreciation.section179Cost), depreciation.basis);
-  if (depreciation.heavySportUtilityVehicle)
-    cost = Math.min(cost, HEAVY_SUV_SECTION_179_COST_LIMIT);
-  if (limit !== undefined) cost = Math.min(cost, limit);
-  return roundDollars(cost * businessUse);
+  const chosen = Math.min(atLeast(0, depreciation.section179Cost), depreciation.basis);
+  const businessCost = chosen * businessUse;
+  const suvCap = depreciation.heavySportUtilityVehicle
+    ? HEAVY_SUV_SECTION_179_LIMIT
+    : Number.POSITIVE_INFINITY;
+  const limitCap = limit === undefined ? Number.POSITIVE_INFINITY : limit * businessUse;
+  return roundDollars(Math.min(businessCost, suvCap, limitCap));
 }
 
 /*
@@ -207,28 +224,68 @@ export function specialAllowanceWorksheet(opts: {
   return line7 + opts.section179;
 }
 
+export type Convention = "HY" | "MQ";
+
+/* Form 4562's 5-year methods for the chart's columns. */
+const ASSET_METHOD = { "200_db": "200DB", "150_db": "150DB", straight_line: "SL" } as const;
+const PERCENT_PLACES = 2;
+
+/*
+ * A 2025 vehicle's line 33 percentage: Form 4562's first-year rate for 5-year
+ * property (Pub. 946's half-year and mid-quarter tables), in percent.
+ */
+function firstYearPercent(
+  method: Form2106VehicleDepreciation["method"],
+  placedInService: string,
+  convention: Convention,
+): number {
+  const rate = firstYearRate({
+    description: "Form 2106 vehicle",
+    placedInService,
+    cost: 0,
+    recoveryClass: "5_year",
+    method: ASSET_METHOD[method],
+    convention,
+  });
+  return roundToPlaces((rate ?? 0) * PERCENT, PERCENT_PLACES);
+}
+
+/* The test on one vehicle alone: the mid-quarter convention when it is placed in service October–December. */
+const ownConvention = (placedInService: string): Convention =>
+  monthOf(placedInService) >= FIRST_MONTH_OF_LAST_QUARTER ? "MQ" : "HY";
+
 /* Line 33: the chart's method and rate for the placed-in-service date, or why it cannot be read. */
 export function chartRate(
   depreciation: Form2106VehicleDepreciation,
   placedInService: string,
   businessUse: number,
+  convention: Convention = ownConvention(placedInService),
 ): { method: Form2106VehicleDepreciation["method"]; percent: number } | string {
   const year = yearOf(placedInService);
   const row = CHART[year];
   if (depreciation.standardMileageInFirstYear) {
     return "The vehicle used the standard mileage rate in its first year: straight line over its estimated useful life (irs-2106-inst-2025::sec::line-33::b01), which the chart does not give.";
   }
-  if (!row) {
+  if (!row && year !== TAX_YEAR) {
     return "A vehicle placed in service before 2020 is past the chart (irs-2106-inst-2025::sec::depreciation-method-and-percentage-chart-line-33::b01); its unrecovered basis rules are in Pub. 463.";
   }
   let method = depreciation.method;
-  if (businessUse <= MORE_THAN_HALF && method !== "straight_line") {
-    if (year !== TAX_YEAR) {
-      return "Business use fell to 50% or less on a vehicle depreciated by declining balance: straight line from now on and recapture on Form 4797 (irs-2106-inst-2025::sec::line-33::b02), which the engine does not figure.";
-    }
-    // "You must use column (c) if the business use percentage on line 14 is 50% or less" (line-33::b02).
-    method = "straight_line";
+  /*
+   * Business use over 50% in an earlier year and 50% or less now: "part of the
+   * depreciation, section 179 deduction, and special depreciation allowance
+   * previously claimed may have to be added back to your income ... in Form
+   * 4797, Part IV" (line-33::b02; usc-26-2025::sec::s280f::b-2). A declining
+   * balance method, or a section 179 deduction or special allowance in an
+   * earlier year (section 168(k)(2)(F)(ii)), means excess depreciation.
+   */
+  const claimedMore =
+    method !== "straight_line" || atLeast(0, depreciation.priorSection179AndSpecialAllowance) > 0;
+  if (businessUse <= MORE_THAN_HALF && year !== TAX_YEAR && claimedMore) {
+    return "Business use fell to 50% or less on a vehicle depreciated by declining balance or with an earlier section 179 deduction or special allowance: the excess depreciation is recaptured on Form 4797 Part IV (irs-2106-inst-2025::sec::line-33::b02), which the engine does not carry to an employee's return.";
   }
+  // "You must use column (c) if the business use percentage on line 14 is 50% or less" (line-33::b02).
+  if (businessUse <= MORE_THAN_HALF) method = "straight_line";
+  if (!row) return { method, percent: firstYearPercent(method, placedInService, convention) };
   const half =
     monthOf(placedInService) >= FIRST_MONTH_OF_LAST_QUARTER ? row.octToDec : row.janToSept;
   return { method, percent: half[method] };
@@ -254,30 +311,32 @@ function disposalShare(
   return quarter === undefined ? 1 : DISPOSAL_QUARTER_RATE[quarter];
 }
 
-/* Lines 31 and the limit: the 2025 deductions. A car placed in service earlier claims neither. */
-function firstYearDeductions(
-  inputs: SectionDInputs,
-  limit: number | undefined,
-  rate?: number,
-): { line31?: number; gap?: string } {
+/*
+ * The vehicle's own section 179 election before the taxpayer's limits: 0 for a
+ * car placed in service before 2025, or why it cannot be figured.
+ */
+export function tentativeSection179(inputs: SectionDInputs): number | string {
+  if (yearOf(inputs.placedInService) !== TAX_YEAR) return 0;
+  const rate = specialAllowanceRate(inputs);
+  if (typeof rate === "string") return rate;
+  const subject = inputs.depreciation.subjectToPassengerAutomobileLimits;
+  const limit = applicableLimit(TAX_YEAR, rate !== undefined, subject);
+  return section179Deduction(inputs.depreciation, inputs.businessUse, limit);
+}
+
+/* Line 31: the 2025 section 179 deduction and special allowance. A car placed in service earlier claims neither. */
+function firstYearDeductions(inputs: SectionDInputs, limit: number | undefined, rate?: number) {
   const { depreciation, businessUse } = inputs;
-  if (yearOf(inputs.placedInService) !== TAX_YEAR) return { line31: 0 };
-  const section179 = section179Deduction(depreciation, businessUse, limit);
-  if (section179 > inputs.ownerWages) {
-    return {
-      gap: "The section 179 deduction is more than the owner's wages: it cannot be more than the income from the job and any other active business (irs-2106-inst-2025::sec::line-31::b02), which the engine does not figure.",
-    };
-  }
-  if (rate === undefined) return { line31: section179 };
-  return {
-    line31: specialAllowanceWorksheet({
-      basis: depreciation.basis,
-      businessUse,
-      section179,
-      limit,
-      rate,
-    }),
-  };
+  if (yearOf(inputs.placedInService) !== TAX_YEAR) return 0;
+  const section179 = inputs.section179 ?? section179Deduction(depreciation, businessUse, limit);
+  if (rate === undefined) return section179;
+  return specialAllowanceWorksheet({
+    basis: depreciation.basis,
+    businessUse,
+    section179,
+    limit,
+    rate,
+  });
 }
 
 /*
@@ -292,13 +351,11 @@ export function sectionDLines(inputs: SectionDInputs): SectionDLines | string {
   if (typeof rate === "string") return rate;
   const subject = depreciation.subjectToPassengerAutomobileLimits;
   const limit = applicableLimit(yearOf(placedInService), rate !== undefined, subject);
-  const first = firstYearDeductions(inputs, limit, rate);
-  if (first.gap !== undefined) return first.gap;
-  const chart = chartRate(depreciation, placedInService, businessUse);
+  const line31 = firstYearDeductions(inputs, limit, rate);
+  const chart = chartRate(depreciation, placedInService, businessUse, inputs.convention);
   if (typeof chart === "string") return chart;
   const share = disposalShare(depreciation, placedInService);
   if (typeof share === "string") return share;
-  const line31 = first.line31 ?? 0;
   const line32 = atLeast(
     0,
     roundDollars(depreciation.basis * businessUse) -
