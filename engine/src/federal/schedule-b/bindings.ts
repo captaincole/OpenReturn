@@ -10,7 +10,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { withForm8814 } from "../8814/totals.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { PayerAmount, ScheduleBFilingInfo, ScheduleBRounding } from "./filingInfo.js";
-import { taxableInterestGap } from "./interestLines.js";
+import { savingsBondExclusionWaits, taxableInterestGap } from "./interestLines.js";
 import type { ScheduleB } from "./types.js";
 
 type Fn = (f: FormAccessor<ScheduleB>, info: ScheduleBFilingInfo) => unknown;
@@ -175,6 +175,8 @@ export function register(): void {
     "0.line.4_taxable_interest": (form, info) => {
       const gap = taxableInterestGap(info);
       if (gap !== undefined) return unsupported(gap);
+      // A line 3 that waits is not 0: line 4 waits with it.
+      if (savingsBondExclusionWaits(form, info)) return undefined;
       const total = form["0.line.2_total_interest"];
       return typeof total === "number"
         ? total - (form["0.line.3_excludable_savings_bond_interest"] ?? 0)

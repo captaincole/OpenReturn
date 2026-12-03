@@ -8,6 +8,8 @@
  */
 
 import type { MustFileResolution } from "../../filingInfo.js";
+import type { SavingsBondExclusion } from "../8815/filingInfo.js";
+import { expenseLines } from "../8815/lines.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { PayerAmount } from "./filingInfo.js";
 
@@ -16,6 +18,7 @@ export interface TaxableInterestInfo {
   interestPayers?: PayerAmount[];
   passThroughInterest?: Receipt;
   savingsBondExclusionGap?: string;
+  savingsBondExclusion?: SavingsBondExclusion;
 }
 
 /*
@@ -34,4 +37,31 @@ export function taxableInterestGap(info: TaxableInterestInfo): string | undefine
 export function taxableInterestWaits(info: TaxableInterestInfo): boolean {
   const rowWaits = (info.interestPayers ?? []).some((payer) => payer.amount === undefined);
   return rowWaits || info.passThroughInterest?.kind === "waiting";
+}
+
+const FORM_8815_LINE_9 = "form-8815.0.line.9_modified_adjusted_gross_income";
+const FORM_8815_LINE_14 = "form-8815.0.line.14_excludable_bond_interest";
+
+/* Reads another form's line: an accessor indexed by a full field id. */
+type CrossFormRead = { readonly [fieldId: string]: unknown };
+
+/*
+ * Line 3 waits: Form 8815 files and its line 14 is blank, but the form did not
+ * stop. It stops at line 4 ("If zero or less, stop", line 8 blank) or at line
+ * 9's Note (modified AGI at or above the end of the phase-out range); then
+ * nothing is excluded and line 4 is line 2. Otherwise line 14 waits for a line
+ * the Line 9 Worksheet reads, or for the filing status (no limits), and each
+ * of those lists its own answer. A gap is taxableInterestGap's.
+ */
+export function savingsBondExclusionWaits(form: CrossFormRead, info: TaxableInterestInfo): boolean {
+  if (info.mustFile?.["form-8815"]?.value !== true) return false;
+  if (typeof form[FORM_8815_LINE_14] === "number") return false;
+  const exclusion = info.savingsBondExclusion;
+  if (exclusion === undefined) return true;
+  const { line8 } = expenseLines(exclusion.line2, exclusion.line3, exclusion.worksheet);
+  if (line8 === undefined) return false;
+  const line9 = form[FORM_8815_LINE_9];
+  if (typeof line9 !== "number") return true;
+  const limits = exclusion.limits;
+  return limits === undefined || line9 < limits.start + limits.range;
 }

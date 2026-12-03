@@ -13,7 +13,11 @@ import { line4bWithForm8915F, line5bWithForm8915F } from "../8915-f/receivers.js
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { roundedWithReceived } from "../passThrough/receipts.js";
 import { PUB_590A_GAP } from "../schedule-1/pub590a.js";
-import { taxableInterestGap, taxableInterestWaits } from "../schedule-b/interestLines.js";
+import {
+  savingsBondExclusionWaits,
+  taxableInterestGap,
+  taxableInterestWaits,
+} from "../schedule-b/interestLines.js";
 import { form1040Line7a } from "../schedule-d/lines.js";
 import type { Form1040FilingInfo, IraLine } from "./filingInfo.js";
 import { line3a, line7aWithoutScheduleD } from "./form8814Lines.js";
@@ -136,7 +140,7 @@ export const line2b = (form: Form, info: Form1040FilingInfo) => {
   if (info.mustFile?.["schedule-b"]?.value === true) {
     const gap = taxableInterestGap(info);
     if (gap !== undefined) return unsupported(gap);
-    if (taxableInterestWaits(info)) return undefined;
+    if (taxableInterestWaits(info) || savingsBondExclusionWaits(form, info)) return undefined;
   }
   return roundedWithReceived(info.taxableInterestTotal, info.passThroughInterest);
 };

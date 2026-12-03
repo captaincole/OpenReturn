@@ -86,7 +86,10 @@ export interface Form1040FilingInfo
     Pick<Form8889FilingInfo, "hsaHolders">,
     Pick<Schedule1FilingInfo, "w2WagesOnScheduleOne">,
     Pick<Form8960FilingInfo, "nonresidentSpouseElection">,
-    Pick<ScheduleBFilingInfo, "interestPayers" | "savingsBondExclusionGap">,
+    Pick<
+      ScheduleBFilingInfo,
+      "interestPayers" | "savingsBondExclusionGap" | "savingsBondExclusion"
+    >,
     Form1116FilingInfo {
   /** Social Security with a traditional IRA contribution and a plan: Pub. 590-A figures line 6b (schedule-1/pub590a.ts). */
   pub590aWorksheets?: boolean;

@@ -76,7 +76,8 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
 const LINE_2 = "0.line.2_total_interest";
 const LINE_3 = "0.line.3_excludable_savings_bond_interest";
 const LINE_4 = "0.line.4_taxable_interest";
-const row = (n: number) => [`0.line.1_payer_name_${n}`, `0.line.1_amount_${n}`] as const;
+const row = (rowNumber: number) =>
+  [`0.line.1_payer_name_${rowNumber}`, `0.line.1_amount_${rowNumber}`] as const;
 
 describe("schedule-b-F1: line 4 with a line 3 the engine cannot figure", () => {
   const with2555 = [
@@ -102,6 +103,27 @@ describe("schedule-b-F1: line 4 with a line 3 the engine cannot figure", () => {
     const run = evaluate(base.facts);
     expect(run.value("schedule-b", LINE_4)).toBe(14042 - 1888);
     expect(run.value("form-1040", "line.2b")).toBe(14042 - 1888);
+  });
+});
+
+describe("schedule-b-F1 waiting: line 4 waits while line 3 waits", () => {
+  const noStatus = base.decisions.filter(
+    (each) => each.decisionKey !== "decisions.scope.filing_status",
+  );
+
+  it("no filing status: Form 8815 line 14 waits, so line 4 and Form 1040 line 2b wait", () => {
+    const run = evaluate(base.facts, noStatus);
+    expect(run.files("form-8815")).toBe(true);
+    expect(run.value("form-8815", "0.line.14_excludable_bond_interest")).toBeUndefined();
+    expect(run.value("schedule-b", LINE_2)).toBe(14042);
+    expect(run.value("schedule-b", LINE_4)).toBeUndefined();
+    expect(run.field("schedule-b", LINE_4)).not.toMatchObject({ unsupported: true });
+    expect(run.value("form-1040", "line.2b")).toBeUndefined();
+  });
+
+  it("no Form 8815 exclusion (nothing applies): line 4 is line 2 with no filing status", () => {
+    const run = evaluate(without8815, noStatus);
+    expect(run.value("schedule-b", LINE_4)).toBe(14042);
   });
 });
 
