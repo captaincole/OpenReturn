@@ -89,6 +89,16 @@ describe("schedule-1-F1 on a return with Form 8815", () => {
     expect(run.field("schedule-1", "1.line.11")).toMatchObject({ ok: false, unsupported: true });
   });
 
+  it("with Social Security benefits and no Form 8815, line 11 is the stated amount, at most $300: no loop", () => {
+    const benefits = factRow("retirement", makeSocialSecurityFactKey("ssa"), {
+      payerName: "SSA",
+      box5: 18000,
+    });
+    const noBonds = base.facts.filter((fact) => !isSavingsBondCashedFactKey(fact.key));
+    const run = evaluate([...noBonds, educator, benefits]);
+    expect(run.value("schedule-1", "1.line.11")).toBe(300);
+  });
+
   it("without Form 8815 line 11 is the stated amount, at most $300", () => {
     const noBonds = base.facts.filter((fact) => !isSavingsBondCashedFactKey(fact.key));
     const run = evaluate([...noBonds, educator]);
