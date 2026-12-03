@@ -12,6 +12,18 @@ export interface Form8615Answers {
   itemizedForDividendsAndGains: number;
 }
 
+/*
+ * Line 1's earned income beyond wages and business profit (::line-1::b01,
+ * ::b02): the answers as given, a missing one as none. The form waits for a
+ * missing one through form8615Answers; Who Must File reads these as they are.
+ */
+export interface Form8615EarnedIncome {
+  /* Taxable distributions from a qualified disability trust: earned income. */
+  qualifiedDisabilityTrust: number;
+  /* Capital is material in the child's business: the allowance for services; undefined when not. */
+  capitalMaterial?: { servicesAllowance: number; businesses: number };
+}
+
 export interface Form8615FilingInfo extends BaseFilingInfo {
   /* The child itemizes (Form 1040's resolver fills it from decisions.itemize_vs_standard). */
   useItemizedDeductions?: boolean;
@@ -21,8 +33,14 @@ export interface Form8615FilingInfo extends BaseFilingInfo {
   form8615ParentIncomeGap?: string;
   /* A case the engine does not handle for the tax on line 9 (the parent's or another child's return). */
   form8615Line9Gap?: string;
-  /* A case the engine does not handle for the child's tax on lines 15 and 17. */
-  form8615ChildTaxGap?: string;
   /* Someone can claim the child as a dependent: line 4 (Form 1040 line 15) cannot be figured. */
   form8615DependentGap?: string;
+  /* Line 1's earned income answers; set on every return. */
+  form8615EarnedIncome?: Form8615EarnedIncome;
+  /*
+   * Who Must File conditions 3, 4 and 5 do not rule the child out (an age
+   * answer may still be missing): line 1 over $2,700 then files the form
+   * (whoFilesByLines.ts).
+   */
+  form8615MayFile?: boolean;
 }

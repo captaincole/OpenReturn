@@ -118,7 +118,7 @@ const FIELD_540NR_OF = new Map(
 );
 
 /* The Schedule CA (540NR) accessor, seen as Schedule CA (540)'s. */
-function asScheduleCa(form: FormAccessor<ScheduleCa540NR>): FormAccessor<ScheduleCa> {
+export function asScheduleCa(form: FormAccessor<ScheduleCa540NR>): FormAccessor<ScheduleCa> {
   const read = (field540: string) => {
     const field = FIELD_540NR_OF.get(field540);
     if (field === undefined) {

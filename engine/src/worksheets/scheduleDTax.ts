@@ -38,6 +38,12 @@ export interface ScheduleDTaxInputs {
   scheduleDLine16: number;
   scheduleDLine18: number;
   scheduleDLine19: number;
+  /*
+   * Line 11 when a form's instructions enter only a part of lines 18 and 19
+   * there (Form 8615 lines 9 and 15, federal/8615/scheduleDTax.ts). Absent:
+   * Schedule D lines 18 and 19 added.
+   */
+  line11?: number;
   filingStatus: FilingStatus;
 }
 
@@ -61,7 +67,7 @@ function lines1To22(inputs: ScheduleDTaxInputs) {
   const line8 = Math.min(line3, line4);
   const line9 = atLeast(0, line7 - line8);
   const line10 = line6 + line9;
-  const line11 = inputs.scheduleDLine18 + inputs.scheduleDLine19;
+  const line11 = inputs.line11 ?? inputs.scheduleDLine18 + inputs.scheduleDLine19;
   const line12 = Math.min(line9, line11);
   const line13 = line10 - line12;
   const line14 = atLeast(0, line1 - line13);

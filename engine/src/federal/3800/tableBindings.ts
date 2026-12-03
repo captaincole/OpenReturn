@@ -4,6 +4,9 @@
  * tables of rows.ts, or its total line, or its Part V or VI row on this copy.
  */
 
+import { RESEARCH_CREDIT_KEY } from "../../facts/index.js";
+import { numberOrBlank } from "../../money.js";
+import { payrollOf } from "../6765/payroll.js";
 import {
   PART_V_ROWS_PER_COPY,
   PART_VI_ROWS_PER_COPY,
@@ -13,7 +16,7 @@ import {
   partVRow,
 } from "./breakdown.js";
 import catalogJson from "./catalog.json";
-import { addCells, type Cell } from "./cells.js";
+import { addCells, isGap, type Cell } from "./cells.js";
 import type { Carryover, CurrentCredit } from "./credits.js";
 import {
   carryforwardOf,
@@ -160,9 +163,30 @@ function partVRule(slot: number, column: string): Rule {
       partVCredits(result)[copyIndexOf(info) * PART_V_ROWS_PER_COPY + slot];
     return (
       credit &&
-      partVRow(credit, usedBy(result, [credit]))[column as keyof ReturnType<typeof partVRow>]
+      partVRow(credit, usedBy(result, [credit]), payrollElectionOf(form, info, credit))[
+        column as keyof ReturnType<typeof partVRow>
+      ]
     );
   };
+}
+
+const FORM_6765_LINE_36 = "form-6765.1.line.36_payroll_tax_credit_amount";
+
+/*
+ * Form 6765 line 36 for the taxpayer's own research credit (the Form 6765
+ * source): the part elected as a payroll tax credit; blank with no election,
+ * "waiting" while the line waits (3800-F12).
+ */
+function payrollElectionOf(
+  form: Accessor,
+  info: Form3800Info,
+  credit: CurrentCredit,
+): Cell | "waiting" {
+  if (credit.key !== RESEARCH_CREDIT_KEY) return undefined;
+  const payroll = payrollOf(info);
+  if (payroll === undefined || isGap(payroll)) return payroll;
+  const line36 = numberOrBlank(form[FORM_6765_LINE_36]);
+  return line36 === undefined ? "waiting" : line36;
 }
 
 function partVIRule(slot: number, column: string): Rule {

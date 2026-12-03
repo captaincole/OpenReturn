@@ -10,20 +10,21 @@ import {
   CA_FILING_STATUS_KEY,
   isSocialSecurityFactKey,
   MORTGAGE_KEYS,
+  RDP_COMMUNITY_INCOME_SPLIT_KEY,
   RDP_PARTNER_CALIFORNIA_KEY,
   RDP_PARTNER_RETURN_KEY,
   rdpAdjustmentKey,
   readRdpAdjustments,
+  readRdpCommunityIncomeSplit,
   readRdpPartnerCalifornia,
   readRdpPartnerReturn,
-  readTraditionalIraFact,
   SPOUSE_KEYS,
+  STUDENT_LOAN_KEYS,
   studentLoanInterestForms,
-  type RdpAdjustmentLine,
   type RdpPartnerCaliforniaValue,
   type RdpPartnerReturnValue,
 } from "../../../facts/index.js";
-import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
+import { resolve8958Info } from "../../../federal/8958/resolveInfo.js";
 import type { MustFileResolution } from "../../../filingInfo.js";
 import { sum } from "../../../money.js";
 import {
@@ -31,13 +32,13 @@ import {
   filingStatusOf,
   missingInputs,
   num,
-  sumW2Box,
   text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import type { FilingStatus } from "../../../values.js";
-import type { ScheduleRdpFilingInfo } from "./filingInfo.js";
-import { partnerAnswersMissing, type RdpMode } from "./lines.js";
+import type { ScheduleRdpFilingInfo, ScheduleRdpScope } from "./filingInfo.js";
+import { partnerAnswersMissing, type PartnerAsks, type RdpMode } from "./lines.js";
+import { requiredAdjustments } from "./required.js";
 
 export const MUST_FILE_SCHEDULE_RDP_KEY = "decisions.scope.must_file_schedule_rdp";
 
@@ -100,51 +101,6 @@ export function scheduleRdpMustFile(inputs: ResolverInputs): MustFileResolution 
 const modeOf = (inputs: ResolverInputs): RdpMode =>
   californiaFilingStatusOf(inputs) === "married_filing_jointly" ? "joint" : "separate";
 
-/* The user's traditional IRA contributions: this filing's own line 20 may hold a deduction. */
-const ownIraContributions = (inputs: ResolverInputs): boolean =>
-  sum(readTraditionalIraFact(inputs.factByKey, "taxpayer")?.contributions) > 0;
-
-/*
- * The stated adjustments this filing must answer (0 is an answer), where a
- * federal limit must be figured again and the engine does not figure it:
- * - line 1h, when either partner has W-2 wages: "California allows an
- *   exclusion from gross income for employer-provided accident or health
- *   insurance ... for RDPs" (ftb-pub-737-2025::sec::line-1h::b02), and the
- *   partner's coverage is imputed income in W-2 box 1;
- * - line 20, when this filing contributed to a traditional IRA, and on every
- *   joint return: "If you made contributions to a traditional IRA for 2025,
- *   you may be able to take an IRA deduction" (::line-20::b01), and a partner
- *   who contributed but deducted nothing on a single return prints no line 20;
- * - line 5, when either partner has Schedule E amounts: the rental loss
- *   allowance of a recalculated Form 8582 (::line-5::b01);
- * - line 1e, when this filing has dependent care benefits: the joint
- *   exclusion is $5,000 (::line-1e::b01);
- * - on a separate return, lines 6b and 21 too, which the engine figures only
- *   for a joint one.
- * A former RDP filing single keeps the federal status, so its federal limits
- * stand and nothing is asked.
- */
-export function requiredAdjustments(
-  inputs: ResolverInputs,
-  mode: RdpMode,
-  partner: RdpPartnerReturnValue | undefined,
-): RdpAdjustmentLine[] {
-  if (californiaFilingStatusOf(inputs) === filingStatusOf(inputs)) return [];
-  const lines = partner?.lines ?? {};
-  const rental =
-    resolveScheduleEInfo(inputs).mustFile?.["schedule-e"]?.value === true || sum(lines.b5) !== 0;
-  const wages = sumW2Box(inputs, "box1") > 0 || sum(lines["1a"]) > 0;
-  const required: Array<[RdpAdjustmentLine, boolean]> = [
-    ["1e", sumW2Box(inputs, "box10") > 0],
-    ["1h", wages],
-    ["b5", rental],
-    ["c20", ownIraContributions(inputs) || mode === "joint"],
-    ["6b", mode === "separate" && inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key))],
-    ["c21", mode === "separate" && studentLoanInterestForms(inputs.facts).length > 0],
-  ];
-  return required.filter(([, needed]) => needed).map(([line]) => line);
-}
-
 /* The partner's identity (the spouse facts) on a California married/RDP return. */
 const partnerIdentity = (inputs: ResolverInputs): Record<string, unknown> =>
   CALIFORNIA_RDP.has(californiaFilingStatusOf(inputs))
@@ -189,30 +145,97 @@ function completePartnerCalifornia(inputs: ResolverInputs): RdpPartnerCalifornia
     : stated;
 }
 
+/*
+ * The answers inside the partner's fact that a joint return needs. The
+ * partner's exclusions, when the couple's line 6b or line 21 is figured: with
+ * social security benefits or student loan interest on either return
+ * (lines.ts, law audit schedule-rdp-F7). Whether the partner is someone's
+ * dependent, when either paid student loan interest (law audit schedule-rdp-F21).
+ */
+function partnerAsksOf(
+  inputs: ResolverInputs,
+  partner: RdpPartnerReturnValue | undefined,
+): PartnerAsks {
+  const benefits =
+    inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key)) || sum(partner?.lines["6a"]) > 0;
+  const interest =
+    sum(
+      ...studentLoanInterestForms(inputs.facts).map((form) => form.box1),
+      partner?.studentLoanInterestPaid,
+    ) > 0;
+  return { exclusions: benefits || interest, claimedAsDependent: interest };
+}
+
+/*
+ * A separate return: "each RDP reports half of the community property plus all
+ * separate income" (ftb-pub-737-2025::sec::division-of-income::b01). With
+ * Form 8958's items, this filing's federal return reports that half
+ * (federal/1040/communityProperty.ts); without them the couple says whether it
+ * already does. Undefined on a joint return or with Form 8958.
+ */
+function communityIncomeOf(
+  inputs: ResolverInputs,
+  mode: RdpMode,
+): ScheduleRdpScope["communityIncome"] {
+  if (mode !== "separate") return undefined;
+  if (resolve8958Info(inputs).mustFile?.["form-8958"]?.value === true) return undefined;
+  const split = readRdpCommunityIncomeSplit(inputs.facts);
+  if (split === undefined) return "waits";
+  return split ? "split" : "not_split";
+}
+
+/* The joint return's answers: the partner's two facts, and this filing's dependent answer for line 21. */
+function jointAnswers(
+  inputs: ResolverInputs,
+  partner: RdpPartnerReturnValue | undefined,
+  partnerAsks: PartnerAsks,
+  partnerCalifornia: RdpPartnerCaliforniaValue | undefined,
+): Record<string, unknown> {
+  // An incomplete partner fact is asked again, as a missing one is.
+  const partnerAnswer =
+    partner && !partnerAnswersMissing(partner, partnerAsks) ? partner : undefined;
+  const dependent = inputs.factByKey.get(STUDENT_LOAN_KEYS.claimedAsDependent);
+  return {
+    [RDP_PARTNER_RETURN_KEY]: partnerAnswer,
+    [RDP_PARTNER_CALIFORNIA_KEY]: partnerCalifornia,
+    ...(partnerAsks.claimedAsDependent
+      ? { [STUDENT_LOAN_KEYS.claimedAsDependent]: dependent }
+      : {}),
+  };
+}
+
 export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilingInfo {
   const mustFile = scheduleRdpMustFile(inputs);
   if (mustFile.value !== true) return { mustFile: { "schedule-rdp": mustFile } };
   const mode = modeOf(inputs);
+  const communityIncome = communityIncomeOf(inputs, mode);
   const partner = mode === "joint" ? readRdpPartnerReturn(inputs.facts) : undefined;
   const stated = readRdpAdjustments(inputs.facts);
   const required = requiredAdjustments(inputs, mode, partner);
-  // An incomplete partner fact is asked again, as a missing one is.
-  const partnerAnswer = partner && !partnerAnswersMissing(partner) ? partner : undefined;
+  const partnerAsks = partnerAsksOf(inputs, partner);
   const partnerCalifornia = mode === "joint" ? completePartnerCalifornia(inputs) : undefined;
+  const dependent = inputs.factByKey.get(STUDENT_LOAN_KEYS.claimedAsDependent);
   return {
     mustFile: { "schedule-rdp": mustFile },
     missingInputs: {
       "schedule-rdp": missingInputs({
-        ...(mode === "joint"
-          ? {
-              [RDP_PARTNER_RETURN_KEY]: partnerAnswer,
-              [RDP_PARTNER_CALIFORNIA_KEY]: partnerCalifornia,
-            }
-          : {}),
+        ...(mode === "joint" ? jointAnswers(inputs, partner, partnerAsks, partnerCalifornia) : {}),
         ...partnerIdentity(inputs),
         ...Object.fromEntries(required.map((line) => [rdpAdjustmentKey(line), stated[line]])),
+        ...(communityIncome
+          ? { [RDP_COMMUNITY_INCOME_SPLIT_KEY]: readRdpCommunityIncomeSplit(inputs.facts) }
+          : {}),
       }),
     },
-    scheduleRdp: { mode, partner, stated, required, partnerCalifornia },
+    scheduleRdp: {
+      mode,
+      partner,
+      partnerAsks,
+      ownClaimedAsDependent: typeof dependent === "boolean" ? dependent : undefined,
+      stated,
+      required,
+      partnerCalifornia,
+      communityIncome,
+    },
   };
 }

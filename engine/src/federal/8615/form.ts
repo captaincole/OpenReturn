@@ -3,10 +3,11 @@
  * field id, so Form 1040 line 16 can call childTaxOnLine16 with its own accessor.
  */
 
-import { numberOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import type { FilingStatus } from "../../values.js";
 import { computeQdcg } from "../../worksheets/qdcg.js";
-import { netLongTermGain, qdcgInputsFromReturn } from "../1040/qdcgInputs.js";
+import { qdcgInputsFromReturn, scheduleDWorksheetTax } from "../1040/qdcgInputs.js";
+import { childReturn, type Accessor, type Child } from "./childReturn.js";
 import type { Form8615Answers, Form8615FilingInfo } from "./filingInfo.js";
 import {
   addParts,
@@ -18,10 +19,15 @@ import {
   lines12And13,
   type PreferentialParts,
 } from "./lines.js";
+import {
+  hasSpecialGain,
+  scheduleDTaxOnAmount,
+  specialGainsOnLine5,
+  type SpecialGains,
+} from "./scheduleDTax.js";
 import { taxOnAmount, type TaxOnAmount } from "./tax.js";
 
-/* Any form's accessor: these functions read fields by their full id only. */
-export type Accessor = { readonly [fieldId: string]: unknown };
+export type { Accessor };
 
 export type Line = number | Unsupported;
 export type TaxLine = TaxOnAmount | Unsupported;
@@ -63,45 +69,76 @@ const CHILD_FORM_2555 =
 const CHILD_ELECTION =
   "The child's Form 4952 line 4g election puts the tax on the Schedule D Tax Worksheet (::using-the-qualified-dividends-and-capital-gain-tax-worksheet::b03, irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b01), which the engine models only for Form 1040 line 16.";
 
-const amount = (form: Accessor, id: string) => numberOrBlank(form[id]) ?? 0;
-
-/* The child's return as the form reads it; undefined while a line it needs is blank. */
-function childReturn(form: Accessor) {
-  const totalIncome = numberOrBlank(form["form-1040.line.9"]);
-  const agi = numberOrBlank(form["form-1040.line.11b"]);
-  const taxableIncome = numberOrBlank(form["form-1040.line.15"]);
-  const deductions = numberOrBlank(form["form-1040.line.12e"]);
-  if ([totalIncome, agi, taxableIncome, deductions].includes(undefined)) return undefined;
-  const business = amount(form, "schedule-1.0.line.3");
-  const farm = amount(form, "schedule-1.0.line.6");
-  return {
-    totalIncome: totalIncome!,
-    adjustedGrossIncome: agi!,
-    taxableIncome: taxableIncome!,
-    deductions: deductions!,
-    // ::alternate-worksheet-for-form-8615-line-1::b01, line D: a business loss counts as zero.
-    earnedIncome: amount(form, "form-1040.line.1z") + Math.max(0, business) + Math.max(0, farm),
-    earlyWithdrawalPenalty: amount(form, "schedule-1.1.line.18"),
-    // Line B: each self-employment loss and the net operating loss deduction (Schedule 1 line 8a, entered as a negative).
-    alternateWorksheetLosses:
-      Math.max(0, -business) +
-      Math.max(0, -farm) +
-      Math.max(0, -amount(form, "schedule-1.0.line.8a")),
-    parts: {
-      qualifiedDividends: amount(form, "form-1040.line.3a"),
-      netCapitalGain: netLongTermGain(form),
-    } satisfies PreferentialParts,
-    elected: amount(form, "form-4952.0.line.4g_elected_investment_income") > 0,
-  };
-}
-
-type Child = NonNullable<ReturnType<typeof childReturn>>;
+const CHILD_SCHEDULE_J =
+  "The child figures the tax with Schedule J (farm or fishing income averaging): line 15 uses Schedule J as a worksheet on line 14, and line 17 the child's actual Schedule J (::using-the-qualified-dividends-and-capital-gain-tax-worksheet-2::b04, ::b05, ::line-17::b01). The engine does not model a worksheet Schedule J, and its Schedule J line 4 is a gap when Form 8615 files.";
 
 const firstGap = (...lines: unknown[]) =>
   lines.find(
     (line): line is Unsupported =>
       typeof line === "object" && line !== null && "unsupported" in line,
   );
+
+/* The child's 28% rate gain and unrecaptured section 1250 gain in line 5, and in line 14. */
+function gainsSplit(child: Child, onLine5: PreferentialParts) {
+  const gains = child.specialGains;
+  const inLine5 = specialGainsOnLine5(gains, child.parts.netCapitalGain, onLine5);
+  const inLine14: SpecialGains = {
+    rate28: gains.rate28 - inLine5.rate28,
+    section1250: gains.section1250 - inLine5.section1250,
+  };
+  return { gains, inLine5, inLine14 };
+}
+
+/*
+ * Line 9: the QDCG worksheet, or the Schedule D Tax Worksheet with the
+ * child's special gain in line 5 on its line 11 and the parent's filing
+ * status (::using-the-qualified-dividends-and-capital-gain-tax-worksheet::b03 to ::b07).
+ */
+function line9Tax(
+  line8: number,
+  parts: PreferentialParts,
+  child: Child,
+  onLine5: PreferentialParts,
+  status: FilingStatus,
+): TaxOnAmount {
+  if (!hasSpecialGain(child.specialGains)) return taxOnAmount(line8, parts, status);
+  const { gains, inLine5 } = gainsSplit(child, onLine5);
+  return scheduleDTaxOnAmount(line8, parts, gains, inLine5, status);
+}
+
+/*
+ * Line 15: the same worksheets on line 14 with the child's filing status; the
+ * Schedule D Tax Worksheet's line 11 is the special gain not in line 5
+ * (::using-the-qualified-dividends-and-capital-gain-tax-worksheet-2::b02, ::b03).
+ */
+function line15Tax(
+  line14: number,
+  child: Child,
+  onLine5: PreferentialParts,
+  status: FilingStatus,
+): TaxOnAmount {
+  const parts = line14Parts(child.parts, onLine5);
+  if (!hasSpecialGain(child.specialGains)) return taxOnAmount(line14, parts, status);
+  const { gains, inLine14 } = gainsSplit(child, onLine5);
+  return scheduleDTaxOnAmount(line14, parts, gains, inLine14, status);
+}
+
+/*
+ * Line 17: the child's tax as Form 1040 line 16 figures it, the same worksheet
+ * inputs: the Schedule D Tax Worksheet when Schedule D line 18 or 19 has an
+ * amount, else the QDCG worksheet (::line-17::b01).
+ */
+function line17Tax(form: Accessor, child: Child, status: FilingStatus): TaxOnAmount {
+  const { qualifiedDividends, netCapitalGain } = child.parts;
+  const scheduleD = scheduleDWorksheetTax(form, child.taxableIncome, qualifiedDividends, status);
+  const qdcg = computeQdcg(
+    qdcgInputsFromReturn(form, child.taxableIncome, qualifiedDividends, status),
+  );
+  return {
+    tax: scheduleD ?? qdcg.tax,
+    worksheetUsed: scheduleD !== undefined || qualifiedDividends + netCapitalGain > 0,
+  };
+}
 
 /* Lines 6 through 13 (::line-6::b01 through ::line-13::b01). */
 function partII(
@@ -129,9 +166,11 @@ function partII(
     firstGap(line8) ??
     (line9Gap
       ? unsupported(line9Gap)
-      : taxOnAmount(
+      : line9Tax(
           line8 as number,
           addParts(onLine5, parentParts, otherChildren ?? addParts()),
+          child,
+          onLine5,
           parent.filingStatus,
         ));
   const line10: TaxLine = parentGap ?? {
@@ -178,7 +217,9 @@ function partIII(
   onLine5: PreferentialParts,
   line13: Line,
 ): PartIII {
-  const childGap = info.form8615ChildTaxGap ? unsupported(info.form8615ChildTaxGap) : undefined;
+  const childGap =
+    info.mustFile?.["schedule-j"]?.value === true ? unsupported(CHILD_SCHEDULE_J) : undefined;
+  const status = info.filingStatus!;
   const line14 = child.taxableIncome - line5;
   const line15: TaxLine =
     line14 === 0
@@ -186,20 +227,9 @@ function partIII(
       : (childGap ??
         (child.elected
           ? unsupported(`Line 15: ${CHILD_ELECTION}`)
-          : taxOnAmount(line14, line14Parts(child.parts, onLine5), info.filingStatus!)));
+          : line15Tax(line14, child, onLine5, status)));
   const line16: Line = firstGap(line13, line15) ?? (line13 as number) + (line15 as TaxOnAmount).tax;
-  // Line 17: the child's tax as Form 1040 line 16 figures it, the same worksheet inputs.
-  const line17: TaxLine = childGap ?? {
-    tax: computeQdcg(
-      qdcgInputsFromReturn(
-        form,
-        child.taxableIncome,
-        child.parts.qualifiedDividends,
-        info.filingStatus!,
-      ),
-    ).tax,
-    worksheetUsed: child.parts.qualifiedDividends + child.parts.netCapitalGain > 0,
-  };
+  const line17: TaxLine = childGap ?? line17Tax(form, child, status);
   const line18: Line =
     firstGap(line16, line17) ?? Math.max(line16 as number, (line17 as TaxOnAmount).tax);
   return { line14, line15, line16, line17, line18 };
@@ -207,8 +237,8 @@ function partIII(
 
 /*
  * The form's lines; undefined while the form does not file or an input is
- * blank; unsupported when the child files Form 2555 or someone can claim the
- * child as a dependent.
+ * blank; unsupported when the child files Form 2555, someone can claim the
+ * child as a dependent, or line 1's earned income cannot be figured.
  */
 export function form8615Lines(
   form: Accessor,
@@ -218,9 +248,10 @@ export function form8615Lines(
   if (info.mustFile?.["form-2555"]?.value === true) return unsupported(CHILD_FORM_2555);
   if (info.form8615DependentGap) return unsupported(info.form8615DependentGap);
   const answers = info.form8615Answers;
-  const child = childReturn(form);
+  const child = childReturn(form, info.form8615EarnedIncome);
   if (answers === undefined || child === undefined || info.filingStatus === undefined)
     return undefined;
+  if ("unsupported" in child) return child;
   const itemizes = info.useItemizedDeductions === true;
   const first = line1(child);
   const second = line2(itemizes, answers.itemizedForUnearnedIncome);
