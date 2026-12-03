@@ -25,12 +25,30 @@ export interface PartVIColumn {
 }
 
 /*
- * Line 23 (::line-23::b01): all of line 19 when the election ends in full;
- * otherwise line 19 × line 22 / line 18. The engine reads a termination as
- * full when line 22 is at least line 18 (QUESTIONS.md, question 9).
+ * Whether the event ends the election in full: "A change in status of the
+ * QEF will terminate all elections" (::line-22::b01), and "A revocation of
+ * the QEF election or cessation of PFIC status will result in the complete
+ * termination of the extension" (cfr-26-2025::sec::s1.1294-1t::e-3). The
+ * holder states it; without that, line 22 of at least line 18 ends it in
+ * full, and an event that distributes nothing can end it only in full
+ * (QUESTIONS.md, question 9).
  */
-export function deferredTaxDue(line18: number, line19: number, line22: number): number {
-  if (line22 >= line18 || line18 <= 0) return line19;
+function endsInFull(election: PficPrior1294Election, line18: number, line22: number): boolean {
+  if (election.completeTermination !== undefined) return election.completeTermination;
+  return line22 >= line18 || line22 <= 0 || line18 <= 0;
+}
+
+/*
+ * Line 23 (::line-23::b01): "The deferred tax entered on line 19 is due if the
+ * election was completely terminated"; otherwise line 19 × line 22 / line 18.
+ */
+export function deferredTaxDue(
+  line18: number,
+  line19: number,
+  line22: number,
+  full: boolean,
+): number {
+  if (full || line18 <= 0) return line19;
   return roundDollars((line19 * line22) / line18);
 }
 
@@ -55,7 +73,7 @@ export function partVIColumn(election: PficPrior1294Election): PartVIColumn | st
   if (election.earningsDistributed === undefined)
     return `The ${election.taxYear} section 1294 election names an ending event but no earnings distributed (line 22).`;
   const line22 = roundDollars(election.earningsDistributed);
-  const line23 = deferredTaxDue(line18, line19, line22);
+  const line23 = deferredTaxDue(line18, line19, line22, endsInFull(election, line18, line22));
   const line24 = terminationInterest(line23, election.taxYear);
   if (line24 === undefined) return "The interest on line 24 runs past the section 6621 rate table.";
   const partial = line23 < line19;

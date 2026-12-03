@@ -28,6 +28,20 @@ describe("NOL carryover deduction", () => {
     expect(carryoverTotals([{ yearOfLoss: 2025, carryoverTo2025: 100 }])).toBe(LATER_YEAR_ROW_GAP);
   });
 
+  /*
+   * 172-F5: a loss of a year before 2018 carries "to each of the 20 taxable
+   * years following the taxable year of the loss" (usc-26-2025::sec::s172::b-1-A):
+   * a 2005 loss reaches 2025, a 2004 loss expired after 2024.
+   */
+  it("a loss from 2004 or earlier has expired and deducts nothing", () => {
+    expect(
+      carryoverTotals([
+        { yearOfLoss: 2004, carryoverTo2025: 20000 },
+        { yearOfLoss: 2005, carryoverTo2025: 3000 },
+      ]),
+    ).toEqual({ before2018: 3000, from2018: 0 });
+  });
+
   it("deducts losses before 2018 in full, even above taxable income", () => {
     expect(nolDeduction({ before2018: 30000, from2018: 0 }, 10000)).toBe(30000);
     expect(nolDeduction({ before2018: 30000, from2018: 0 }, -5000)).toBe(30000);

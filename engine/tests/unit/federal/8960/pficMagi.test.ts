@@ -126,7 +126,13 @@ describe("Form 8960 with a QEF's distribution of earnings taxed before (8960-F4)
       bigW2,
       fund(
         "harbor",
-        qefFund({ ordinaryEarnings: 3000, netCapitalGain: 1000, distributions: 10000 }),
+        // Form 8621 (8621-F21): the 6,000 beyond 2025's inclusions was included before.
+        qefFund({
+          ordinaryEarnings: 3000,
+          netCapitalGain: 1000,
+          distributions: 10000,
+          previouslyIncludedDistributions: 6000,
+        }),
       ),
     ];
     const waiting = evaluate(facts);

@@ -13,7 +13,12 @@
  * (facts/kinds/caRdp.ts).
  */
 
-import type { RdpAdjustmentLine, RdpPartnerReturnValue } from "../../../facts/index.js";
+import type {
+  RdpAdjustmentLine,
+  RdpPartnerExclusions,
+  RdpPartnerReturnValue,
+} from "../../../facts/index.js";
+import { PRINCIPAL_RESIDENCE_LIMIT_SEPARATE } from "../../../federal/982/lines.js";
 import { studentLoanInterestDeduction } from "../../../federal/schedule-1/studentLoanInterest.js";
 import { allowableLoss, form1040Line7a } from "../../../federal/schedule-d/lines.js";
 import type { LineAmount } from "../../../lineAmount.js";
@@ -37,6 +42,14 @@ import {
  * (ftb-pub-737-2025::sec::column-b::b01).
  */
 export type RdpMode = "joint" | "separate";
+
+/* The answers inside the partner's fact that this return needs (resolveInfo.ts): each asked only then. */
+export interface PartnerAsks {
+  /* Either partner has social security benefits or student loan interest. */
+  exclusions: boolean;
+  /* Either partner paid student loan interest: whether each is someone's dependent. */
+  claimedAsDependent: boolean;
+}
 export type RdpColumn = "a" | "b" | "c" | "d";
 
 /*
@@ -100,14 +113,32 @@ export interface WorksheetInput {
   ownNetCapital: number | undefined;
   /* This filing's 1098-E interest, cents kept. */
   ownStudentLoanInterest: number | undefined;
+  /* Someone else claims this filing's taxpayer as a dependent (the 1098-E answer). */
+  ownClaimedAsDependent?: boolean;
+  /* This filing's Form 982 line 1e part of line 2 (qualified principal residence debt), cents kept. */
+  ownPrincipalResidenceExcluded?: number;
+  /* This filing's Forms 8815, 8839 and 4563 exclusions (0 without the form); undefined while one waits. */
+  ownExclusions: RdpPartnerExclusions | undefined;
   partner: RdpPartnerReturnValue | undefined;
   stated: Partial<Record<RdpAdjustmentLine, number>>;
   /* The stated lines this filing must answer (resolveInfo.ts): column D waits for each. */
   required: readonly RdpAdjustmentLine[];
+  partnerAsks?: PartnerAsks;
   /* Why the couple's line 6b or line 21 is not figured, when a reason applies. */
   socialSecurityGap?: string;
   studentLoanGap?: string;
+  /* A separate return with no Form 8958: whether column A already holds this filing's half of the community income. */
+  communityIncome?: "split" | "not_split" | "waits";
 }
+
+/*
+ * "When RDPs file separate returns, each RDP reports ... One-half of the
+ * community income" (ftb-pub-737-2025::sec::page-6-ftb-pub-737-2025::b02).
+ * Lines 1a to 1d, 2b and 3b have no column C box, so the split is made on
+ * the federal return, with Form 8958's items.
+ */
+export const COMMUNITY_INCOME_NOT_SPLIT =
+  "A separate RDP return whose federal return reports this filing's own earnings in full: each partner reports half of the community income (FTB Pub. 737), and the engine splits it only from Form 8958's items. State each community property item (community_property.item.*) so this filing's federal return reports its half.";
 
 /* A line's column amounts, read by line name ("1a", "b9a", "c27"). */
 export type ColumnOf = (line: string) => number | undefined;
@@ -120,11 +151,16 @@ export type ColumnOf = (line: string) => number | undefined;
  * (irs-1040-inst-2025::sec::line-24e::b01), and a partner whose own phase-out
  * took the whole deduction prints no line 21.
  */
-export function partnerAnswersMissing(partner: RdpPartnerReturnValue): boolean {
+export function partnerAnswersMissing(
+  partner: RdpPartnerReturnValue,
+  asks: PartnerAsks = { exclusions: false, claimedAsDependent: false },
+): boolean {
   const limitedLoss = partner.lines["7a"] === -PARTNER_CAPITAL_LOSS_LIMIT;
   return (
     (limitedLoss && partner.scheduleDLine16 === undefined) ||
-    partner.studentLoanInterestPaid === undefined
+    partner.studentLoanInterestPaid === undefined ||
+    (asks.exclusions && partner.exclusions === undefined) ||
+    (asks.claimedAsDependent && partner.claimedAsDependent === undefined)
   );
 }
 
@@ -171,6 +207,7 @@ export function withTotals(value: ColumnOf): ColumnOf {
  * the form's arithmetic wins over a sentence that breaks it.
  */
 export function statedAdjustment(input: WorksheetInput, row: RdpRow): number | undefined {
+  if (row.line === "b8c" && input.mode === "separate") return principalResidenceExcess(input);
   const figured = row.columnC === "socialSecurity" || row.columnC === "studentLoan";
   if (row.columnC === "stated" || (figured && input.mode === "separate")) {
     return input.stated[statedLine(row.line)];
@@ -178,13 +215,32 @@ export function statedAdjustment(input: WorksheetInput, row: RdpRow): number | u
   return undefined;
 }
 
+/*
+ * Line 8c on a separate return: "if you excluded more than $375,000 on your
+ * federal tax return, your federal AGI for California purposes is increased by
+ * the amount which exceeds $375,000"
+ * (ftb-pub-737-2025::sec::mortgage-forgiveness-debt-relief-act::b01). The
+ * exclusion is this filing's Form 982 line 1e part of line 2, so the engine
+ * figures it (law audit schedule-rdp-F15). Jointly the couple's $750,000 limit
+ * needs the partner's exclusion, which no line of the partner's return shows,
+ * so the couple states it (required.ts).
+ */
+function principalResidenceExcess(input: WorksheetInput): number | undefined {
+  const excess =
+    roundDollars(sum(input.ownPrincipalResidenceExcluded)) - PRINCIPAL_RESIDENCE_LIMIT_SEPARATE;
+  return excess > 0 ? excess : undefined;
+}
+
 /* Column D waits: this filing's return, the partner's return or a required answer is not in yet. */
 export function worksheetWaits(input: WorksheetInput): boolean {
   if (input.ownAgi === undefined || input.ownTotalIncome === undefined) return true;
-  if (input.ownNetCapital === undefined) return true;
-  if (input.mode === "joint" && (!input.partner || partnerAnswersMissing(input.partner))) {
-    return true;
-  }
+  if (input.ownNetCapital === undefined || input.communityIncome === "waits") return true;
+  const partnerWaits =
+    !input.partner ||
+    partnerAnswersMissing(input.partner, input.partnerAsks) ||
+    input.ownExclusions === undefined ||
+    (input.partnerAsks?.claimedAsDependent === true && input.ownClaimedAsDependent === undefined);
+  if (input.mode === "joint" && partnerWaits) return true;
   return input.required.some((line) => input.stated[line] === undefined);
 }
 
@@ -233,14 +289,27 @@ export function capitalGainOrLoss(input: WorksheetInput): number | undefined {
  * instructions" (ftb-pub-737-2025::sec::line-3b::b03), on the couple's
  * amounts: benefits from both line 6a boxes, the other income and the
  * adjustments from column D, tax-exempt interest from both line 2a boxes.
+ * With an exclusion on either return, the 1040 instructions send the couple to
+ * Pub. 915 Worksheet 1 (irs-1040-inst-2025::sec::use-the-social-security-benefits::b01):
+ * the same worksheet, with Schedule B line 2 in place of line 2b on its line
+ * 3 (Form 8815) and the excluded adoption benefits and American Samoa income
+ * on its line 5 (irs-pub-915-2025::sec::filled-in-worksheet-1-figuring-your-taxable-benefits-2::b01,
+ * b02). Both add to the worksheet's line 6, so they join the other income
+ * here (law audit schedule-rdp-F7).
  */
 export function socialSecurityLine(input: WorksheetInput, columnD: ColumnOf): LineAmount {
   const benefits = sum(input.own["6a"], input.partner?.lines["6a"]);
   if (benefits <= 0) return sumOrBlank(input.own["6b"], input.partner?.lines["6b"]);
   if (input.socialSecurityGap) return unsupported(input.socialSecurityGap);
+  const exclusions = [input.ownExclusions, input.partner?.exclusions];
   return socialSecurityTaxable({
     benefits,
-    otherIncome: sum(...SOCIAL_SECURITY_OTHER_INCOME.map(columnD)),
+    otherIncome: sum(
+      ...SOCIAL_SECURITY_OTHER_INCOME.map(columnD),
+      ...exclusions.map((each) => each?.savingsBondInterest),
+      ...exclusions.map((each) => each?.adoptionBenefits),
+      ...exclusions.map((each) => each?.americanSamoa),
+    ),
     taxExemptInterest: sum(input.own["2a"], input.partner?.lines["2a"]),
     adjustments: sum(...WORKSHEET_ADJUSTMENTS.map(columnD)),
     filingStatus: input.californiaStatus,
@@ -262,12 +331,19 @@ export function socialSecurityLine(input: WorksheetInput, columnD: ColumnOf): Li
 export function studentLoanLine(input: WorksheetInput, columnD: ColumnOf): LineAmount {
   const interestPaid = sum(input.ownStudentLoanInterest, input.partner?.studentLoanInterestPaid);
   if (interestPaid <= 0) return sumOrBlank(input.own.c21, input.partner?.lines.c21);
+  // "You, or your spouse if filing jointly, aren't claimed as a dependent" (law audit schedule-rdp-F21).
+  if (input.ownClaimedAsDependent === true || input.partner?.claimedAsDependent === true) return 0;
   if (input.studentLoanGap) return unsupported(input.studentLoanGap);
   return roundDollars(
     studentLoanInterestDeduction({
       interestPaid,
       totalIncome: sum(columnD("b10")),
       otherAdjustments: sum(...WORKSHEET_ADJUSTMENTS.map(columnD)),
+      // Pub. 970 Worksheet 4-1 adds Form 4563 line 15 of either partner.
+      americanSamoaExcluded: sum(
+        input.ownExclusions?.americanSamoa,
+        input.partner?.exclusions?.americanSamoa,
+      ),
       jointReturn: input.californiaStatus === "married_filing_jointly",
     }),
   );

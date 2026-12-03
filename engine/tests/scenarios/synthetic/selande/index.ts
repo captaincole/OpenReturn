@@ -17,7 +17,6 @@ const FORM_IDS = [
   "schedule-c",
   "schedule-se",
   "schedule-e",
-  "form-172",
   "form-8995",
   "schedule-1",
   "schedule-2",
