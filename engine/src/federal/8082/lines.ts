@@ -13,6 +13,7 @@ import type {
   InconsistentItem,
   K1Box,
   K1BoxRef,
+  NotReceivedDocument,
   ParsedInconsistentTreatment,
 } from "../../facts/index.js";
 import { columnBBoxesOf, scheduleReceived, treatmentOnly } from "../../facts/index.js";
@@ -170,23 +171,52 @@ const RETURN_KIND: Record<InconsistentEntityType, string> = {
   remic: "REMIC",
 };
 
+/* Each schedule as the Part III explanation names it (part-iii-explanations::b01). */
+const DOCUMENT_NAME: Record<NotReceivedDocument, string> = {
+  schedule_k1: "Schedule K-1",
+  schedule_k3: "Schedule K-3",
+  schedule_q: "Schedule Q",
+  foreign_trust_statement: "Foreign trust statement",
+};
+
+/* "A", "A and B", "A, B, and C": the second and later names start in lower case only for the trust statement. */
+function namesOf(documents: readonly NotReceivedDocument[]): string {
+  const names = documents.map((document, index) => {
+    const name = DOCUMENT_NAME[document];
+    return index > 0 && document === "foreign_trust_statement" ? name.toLowerCase() : name;
+  });
+  if (names.length <= 2) return names.join(" and ");
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+/*
+ * The schedules not received: the stated ones, else the entity's own schedule
+ * when none arrived (Schedule Q for a REMIC, Schedule K-1 otherwise).
+ */
+function documentsNotReceived(
+  value: ParsedInconsistentTreatment,
+  entityType: InconsistentEntityType | undefined,
+): readonly NotReceivedDocument[] {
+  if (value.documentsNotReceived !== undefined) return value.documentsNotReceived;
+  if (value.k1Status !== "not_received") return [];
+  return entityType === "remic" ? ["schedule_q"] : ["schedule_k1"];
+}
+
 /*
  * The explanation the instructions give word for word (part-iii-explanations::b01):
  * "Partnership (S corporation, Estate, Trust, or REMIC) return not filed", or
  * "Schedule K-1 (Schedule K-3, Schedule Q, and/or foreign trust statement)
- * not received", with the entity's kind and schedule.
+ * not received", with the entity's kind and the schedules not received.
  */
 export function statusExplanation(
   value: ParsedInconsistentTreatment,
   entityType: InconsistentEntityType | undefined,
 ): string | undefined {
-  if (value.k1Status === "return_not_filed" && entityType !== undefined) {
-    return `${RETURN_KIND[entityType]} return not filed.`;
+  if (value.k1Status === "return_not_filed") {
+    return entityType === undefined ? undefined : `${RETURN_KIND[entityType]} return not filed.`;
   }
-  if (value.k1Status === "not_received") {
-    return entityType === "remic" ? "Schedule Q not received." : "Schedule K-1 not received.";
-  }
-  return undefined;
+  const documents = documentsNotReceived(value, entityType);
+  return documents.length === 0 ? undefined : `${namesOf(documents)} not received.`;
 }
 
 /* "Line 8: ", "Lines 8 through 10: ", or nothing for a copy with no Part II line. */

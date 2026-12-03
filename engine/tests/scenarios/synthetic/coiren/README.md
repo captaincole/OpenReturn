@@ -6,7 +6,7 @@ Coiren owns all of Shadar Bindery, Inc., an S corporation, and runs it full time
 
 The scenario covers every Form 7203 part: item D(5) with its text, lines 3m and 13 (the owner's stated other increases and decreases), Part II with three columns and the total, line 25 and Section C for a repayment at full basis (no gain), and Part III columns (a) to (e). Lines the scenario cannot show together, because one excludes the other (a restoration of loan basis needs a net increase, and then the stock basis covers the losses), are in `tests/unit/federal/7203/`.
 
-Forms that file: Form 1040, Schedules 1, D and E, Forms 7203, 8995 and 172. Form 172 files because the return has a business loss; its line 1 is positive, so there is no NOL and its other lines stay blank. Coiren takes the standard deduction, so the allowed charitable gift reaches no line.
+Forms that file: Form 1040, Schedules 1, D and E, Forms 7203 and 8995. Form 172 does not file: its line 1 is 0 or more, so there is no NOL (it files only when its lines show one, `federal/172/whoFilesByLines.ts`). Coiren takes the standard deduction, so the allowed charitable gift reaches no line.
 
 One made input document: `docs/01-schedule-k1-shadar-bindery.pdf`, Coiren's Schedule K-1 (Form 1120-S) with the box 17 code V statement, from `generate-docs.ts` with the same fact object `facts.ts` uses. The W-2 has no PDF. The holding answers (basis, loans, the carried loss, the other adjustments) are on no K-1: they come from her 2024 Form 7203 and the company's ledger.
 
@@ -47,7 +47,6 @@ One made input document: `docs/01-schedule-k1-shadar-bindery.pdf`, Coiren's Sche
 | 1040 lines 1a, 2a, 2b, 3a, 3b, 7a | W-2; box 16 code A; box 4; box 5b; box 5a; Schedule D | 90,000; 200; 600; 300; 400; −1,937 |
 | 1040 lines 8, 9, 11a, 12e, 15 | 90,000 + 600 + 400 − 1,937 − 50,360; the 2025 single standard deduction | −50,360; 38,703; 38,703; 15,750; 22,953 |
 | 8995 lines 1(c), 3, 16 | −48,000 × 46,487 / 48,000; the carried QBI loss 3,873 allowed; the loss carried to 2026 | −46,487; 3,873; 50,360 |
-| 172 line 1 | Form 1040 line 11 less line 14: 38,703 − 15,750 | 22,953 |
 | 1040 line 16 | the qualified dividends worksheet: 22,653 by the Tax Table (22,650 to 22,700) and 300 at 0% | 2,483 |
 | 1040 lines 25a, 33, 34 | W-2 box 2; 11,000 − 2,483 | 11,000; 11,000; 8,517 |
 

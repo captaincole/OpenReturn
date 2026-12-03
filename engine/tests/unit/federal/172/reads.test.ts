@@ -8,6 +8,7 @@ import {
   CAPITAL_NETTED_GAP,
   CAPITAL_OTHER_FORMS_GAP,
   capitalInputs,
+  CARRYOVER_PART_GAP,
   INCREASED_STANDARD_GAP,
   nonbusinessDeductions,
   nonbusinessIncome,
@@ -23,6 +24,7 @@ const info = (changes: Partial<Info> = {}): Info =>
       farmLoss: false,
       passThroughOnReturn: false,
       businessCapitalNet: 0,
+      businessCapitalLossCarryover: 0,
     },
     ...changes,
   }) as Info;
@@ -47,6 +49,26 @@ describe("line 6, nonbusiness deductions", () => {
       "schedule-a.0.line.15_casualty_theft_loss": 4000,
     };
     expect(nonbusinessDeductions(form, info({ useItemizedDeductions: true }), 30000)).toBe(26000);
+  });
+
+  /*
+   * 172-F2: an itemizer's net qualified disaster loss and impairment-related
+   * work expenses are on Schedule A line 16, and both are business deductions
+   * (::line-6-nonbusiness-deductions::b01, ::b02; section 172(d)(4)(C)).
+   * $25,000 of other itemized deductions and a $30,000 disaster loss: line 6 is
+   * $25,000, not $55,000.
+   */
+  it("itemized deductions less the business parts of line 16: the disaster loss and impairment expenses", () => {
+    const form = { "schedule-a.0.line.16_other_itemized_deductions_amount": 30000 };
+    const itemizer = info({ useItemizedDeductions: true, netQualifiedDisasterLoss: 30000 });
+    expect(nonbusinessDeductions(form, itemizer, 55000)).toBe(25000);
+    const impairment = info({ useItemizedDeductions: true, impairmentRelatedWorkExpenses: 4000 });
+    expect(nonbusinessDeductions(form, impairment, 30000)).toBe(26000);
+  });
+
+  it("a casualty of income-producing property on line 16 is a business deduction (section 172(d)(4)(C))", () => {
+    const form = { "form-4797.0.line.18a_loss_form_4684_income_producing": 1500 };
+    expect(nonbusinessDeductions(form, info({ useItemizedDeductions: true }), 20000)).toBe(18500);
   });
 
   it("state income tax in the itemized deductions is a gap", () => {
@@ -117,6 +139,33 @@ describe("lines 2, 3, 11, 12 and 16 from Schedule D", () => {
     const tooLarge = info({ form172: { ...info().form172!, businessCapitalNet: 4000 } });
     expect(gapOf(capitalInputs(scheduleD, tooLarge)?.nonbusinessCapitalGains)).toBe(
       CAPITAL_NETTED_GAP,
+    );
+  });
+
+  /*
+   * 172-F14: the carryover is business and nonbusiness in the proportion of the
+   * year it came from (cfr-26-2025::sec::s1.172-3::b). The stated business part
+   * moves from line 2 to line 11.
+   */
+  it("the stated business part of the carryover moves to line 11", () => {
+    const carried = info({ form172: { ...info().form172!, businessCapitalLossCarryover: 700 } });
+    expect(capitalInputs(scheduleD, carried)).toMatchObject({
+      nonbusinessCapitalLosses: 10500,
+      businessCapitalLosses: 700,
+    });
+  });
+
+  it("waits for the business part while the carryover's answer is not stated", () => {
+    const unstated = info({
+      form172: { ...info().form172!, businessCapitalLossCarryover: undefined },
+    });
+    expect(capitalInputs(scheduleD, unstated)).toBeUndefined();
+  });
+
+  it("a business part larger than the carryover is a gap", () => {
+    const tooLarge = info({ form172: { ...info().form172!, businessCapitalLossCarryover: 900 } });
+    expect(gapOf(capitalInputs(scheduleD, tooLarge)?.businessCapitalLosses)).toBe(
+      CARRYOVER_PART_GAP,
     );
   });
 

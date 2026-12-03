@@ -180,7 +180,8 @@ describe("FTB 3800 who files (ca-3800-inst-2025::sec::purpose::b01)", () => {
       sales,
     );
     expect(run.files(FORM)).toBe(false);
-    expect(run.files("form-8615")).toBe(false);
+    // Federal Form 8615 files on its line 1 and asks those questions (law audit 8615-F1).
+    expect(run.files("form-8615")).toBe(true);
   });
 });
 

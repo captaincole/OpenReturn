@@ -5,11 +5,11 @@ Each item is a place where the form and its instructions do not settle a rule. I
 ## 1. Who files: unearned income from facts
 
 - Text: "The child had more than $2,700 of unearned income" (irs-8615-inst-2025::sec::who-must-file::b01).
-- The gap: a resolver cannot read line 1.
 - Text: unearned income "includes taxable interest, dividends, capital gains (including capital gain distributions), rents, royalties, pension and annuity income, taxable scholarship and fellowship grants not reported on Form W-2, unemployment compensation" (::unearned-income::b01).
-- Default: the form files when the 1099-INT taxable interest, the 1099-DIV ordinary dividends and the capital gain distributions add to more than $2,700, or when Cade recorded the parent's return. The net gain of the 1099-B sales (`saleGainFromDocuments`, a net loss as 0) counts too when the age condition surely holds: a child under 18, or an older child who answered the support (and student) questions. A child whose unearned income comes from unemployment, a pension, a trust, rents or a scholarship, or an 18-to-23-year-old with only sales and no answers, with no parent's return recorded, does not file; the explicit decision `decisions.scope.must_file_8615` still files it. FTB 3800 uses the same rule (`state/ca/3800-ca/QUESTIONS.md` item 6).
-- Changes dollars: yes, for that child (the regular tax is used). Example: a 17-year-old with a $20,000 W-2 and $12,000 of taxable 1099-R income: the tax table figures line 16 until Cade records the parent's return.
-- Why the age limit on sales: counting the net 1099-B gain for every child files Form 8615 on the alejandro scenario (a CPA answer key: age 22, W-2, stock sales, no Form 8615), which then waits on the full-time student and support answers and blanks Form 1040 line 16. A child under 18 has no such answers to give, so the sale counts for that child alone. Still open with a person: add the two answers to alejandro (his values stay the same) and count sales for every age, and count 1099-G and 1099-R amounts.
+- Rule (law audit 8615-F1): line 1, figured on the settled return, decides condition 1 (`whoFilesByLines.ts`, the spec's `filesWhenItsLines`). Every kind of unearned income counts: a pension, unemployment compensation, rents, a trust's income. The test runs only for a child whom conditions 3 to 5 do not rule out: under 18, or 18 to 23 with a support or student answer still missing, a parent not known to be dead, and no joint return. An 18-to-23-year-old whose line 1 is more than $2,700 is then asked the support (and student) questions. An adult, or a return with no date of birth, gets no question.
+- The documents' interest, dividends and capital gain distributions over $2,700, and a parent's return Cade recorded, still file the form before line 1 is known. FTB 3800 keeps the documents' rule (`state/ca/3800-ca/QUESTIONS.md` item 6).
+- Default: line 1 for this test counts a missing earned income answer (item 4) as none. A child whose line 1 is over $2,700 only because a qualified disability trust's distributions are counted as unearned income files the form, and the answer then takes them out. A child whose line 1 is over $2,700 only because of the 30% limit on business earned income does not file on this test, unless the documents or a recorded parent's return file it.
+- Changes dollars: yes, for that child.
 
 ## 2. Condition 2: the child must file
 
@@ -24,16 +24,17 @@ Each item is a place where the form and its instructions do not settle a rule. I
 - Default: the form asks `child_unearned_income.claimable_as_dependent`. When the answer is yes, every line of Form 8615 and Form 1040 line 16 are unsupported until Form 1040 line 12e has the worksheet (irs-1040-inst-2025::sec::line-16::b03), and the parent's return is not asked for. The nynaeve scenario answers no.
 - Changes dollars: no (the lines are unsupported, not wrong). The worksheet itself is a change to Form 1040 and waits for a person.
 
-## 4. Earned income from a business
+## 4. Earned income from a business, and a qualified disability trust
 
-- Text: earned income includes "a reasonable allowance for compensation for personal services, but not more than 30% of the child's share of the net profits" when capital is a material factor (::line-1::b01); "Generally, your child's earned income is the total of the amounts reported on Form 1040 ... line 1z; and Schedule 1 (Form 1040), lines 3 and 6 (if ... a loss, use zero)" (::alternate-worksheet-for-form-8615-line-1::b01).
-- Default: Form 1040 line 1z plus Schedule 1 lines 3 and 6, a loss as zero. The 30% limit and a taxable distribution from a qualified disability trust (::line-1::b02) are not modeled.
-- Changes dollars: yes, for a child with a business where capital matters, or a disability trust.
+- Text: earned income includes "a reasonable allowance for compensation for personal services, but not more than 30% of the child's share of the net profits" when both personal services and capital are material income-producing factors (::line-1::b01); "Earned income also includes any taxable distribution from a qualified disability trust" (::line-1::b02; usc-26-2025::sec::s1::g-4-C).
+- Rule (law audit 8615-F3, 8615-F4): the child answers `child_unearned_income.capital_material_in_business` (asked when the child has a business or a farm) and, on a yes, `…business_services_allowance`. Earned income from Schedule 1 lines 3 and 6 is then the allowance, at most 30% of the net profit less Schedule 1 line 15 (the deduction for one-half of self-employment tax). With no net profit the limit does not apply and a loss counts as zero. `…qualified_disability_trust_distributions` (asked when the child has a trust's K-1) is earned income too.
+- Default: the answers cover the child's businesses together. With a yes and more than one business or farm, line 1 is a gap: the limit applies to each business with its own part of the one-half self-employment tax deduction, and the engine figures that deduction only for all businesses together.
+- Changes dollars: yes, for those children.
 
 ## 5. The Alternate Worksheet's losses
 
 - Text: line B is "the total of any net loss from self-employment, any net operating loss deduction, any foreign earned income exclusion, and any foreign housing exclusion" (::alternate-worksheet-for-form-8615-line-1::b01).
-- Default: a loss on Schedule 1 line 3, a loss on line 6, and the net operating loss deduction on line 8a, each as a positive number. Form 2555 makes the form unsupported.
+- Default: a loss on Schedule 1 line 3, a loss on line 6, and the net operating loss deduction on line 8a, each as a positive number. Schedule 1 line 8a holds the deduction as a positive amount (law audit 8615-F2: the engine had read it as a negative and never added it back). Form 2555 makes the form unsupported.
 - Any loss on Schedule 1 line 3 counts as a "net loss from self-employment" (::line-1::b01), so it moves line 1 to the Alternate Worksheet. The blind check (case 13: wages $16,000, a $2,000 Schedule C loss) read it the same way: line 1 = $14,000, not the $12,000 of the ordinary worksheet.
 - Changes dollars: yes, when a child has both a profit and a loss.
 
@@ -71,7 +72,7 @@ Each item is a place where the form and its instructions do not settle a rule. I
 
 - Text: deductions "for expenses to produce or collect taxable income or to manage, conserve, or maintain property held for producing income"; miscellaneous itemized deductions are suspended (::line-2::b01).
 - The gap: the instructions name no Schedule A line.
-- Default: the child states both amounts (`child_unearned_income.itemized_for_unearned_income`, `…itemized_for_dividends_and_gains`); Form 8615 asks for them only when the child itemizes.
+- Default: the child states both amounts (`child_unearned_income.itemized_for_unearned_income`, `…itemized_for_dividends_and_gains`); Form 8615 asks for them only when the child itemizes. The second is a part of the first, so it is asked when the documents show dividends or gains, or when the first is more than 0: qualified dividends and net capital gain can come from a K-1 or another form (law audit 8615-F20). With the first at 0 the second is 0.
 - Changes dollars: yes.
 
 ## 12. The line 10 box
@@ -89,14 +90,15 @@ Each item is a place where the form and its instructions do not settle a rule. I
 ## 14. A Form 4952 election
 
 - Text: for line 9, "On line 3, enter the total of the amounts, if any, on line 4g of all Forms 4952 filed by the child, the parent, or any other child" (::using-the-qualified-dividends-and-capital-gain-tax-worksheet::b03).
-- Default: the child's election (Form 4952 line 4g above 0) makes lines 9 and 15 unsupported; the parent's stated election makes line 9 unsupported. Line 17 uses the same worksheet inputs as Form 1040 line 16.
+- Default: the child's election (Form 4952 line 4g above 0) makes lines 9 and 15 unsupported; the parent's stated election, or another child's (`otherChildren[].electedInvestmentIncome`, law audit 8615-F19), makes line 9 unsupported. Line 17 uses the same worksheet inputs as Form 1040 line 16.
 - Changes dollars: no (those lines are unsupported).
 
 ## 15. 28% rate gain and unrecaptured section 1250 gain
 
-- Text: "if the child, the parent, or any other child has 28% rate gain or unrecaptured section 1250 gain, use the Schedule D Tax Worksheet" (::line-9::b01).
-- Default: the child's 1099-DIV box 2b or 2d above 0, or a stated gain of the parent or another child, makes the lines that need the worksheet unsupported. A collectibles gain from a sale is not detected (Schedule D line 18 is unsupported in the engine).
-- Changes dollars: yes, for a child with a collectibles sale.
+- Text: "if the child, the parent, or any other child has 28% rate gain or unrecaptured section 1250 gain, use the Schedule D Tax Worksheet" (::line-9::b01); line 15 "if ... line 18 or line 19 of the child's Schedule D is more than zero" (::line-15::b01).
+- Rule (law audit 8615-F17): the child's Schedule D lines 18 and 19, whatever their source (Form 1099-DIV, Form 4797, a K-1), put lines 9, 15 and 17 on the Schedule D Tax Worksheet (`scheduleDTax.ts`). Line 9 enters line 8 and its parts, and on line 11 the part of the child's gain in line 5 (Worksheets 1 and 2 for Line 11, lines 1 to 5). Line 15 enters line 14 and its parts, and on line 11 the rest of the gain. Line 17 is Form 1040 line 16's worksheet. A Schedule D line 18 or 19 that is a gap leaves those lines blank behind it.
+- Default: a stated gain of the parent or another child makes line 9 unsupported: the parent's and the other children's Schedule D amounts are not answers.
+- Changes dollars: no (the parent's and the other children's case is unsupported).
 
 ## 16. Form 8814 on the same return
 
@@ -123,6 +125,18 @@ Each item is a place where the form and its instructions do not settle a rule. I
 - Default: when line 2 is $2,700 (the connected deductions are $1,350 or less), the engine uses Worksheet #1 and leaves out the deductions connected with the dividends and gain. The blind check (case 8: $300 connected, $200 of it with the dividends) did the same.
 - Changes dollars: no under the text. A reading that took the $200 off the dividends (Worksheet #2's lines 1–9) would move a little preferential income to ordinary rates.
 
+## 20. The decimal of Worksheets 1 and 2 for Line 11
+
+- Text: "Divide line 2 by line 3. Enter the result as a decimal" (::worksheet-1-for-line-11-of-the-schedule-d-tax::b01, ::worksheet-2-for-line-11-of-the-schedule-d::b01).
+- Default: three places, as the Line 5 Worksheets' ratios ("rounded to at least three places"); line 5 rounds to the dollar.
+- Changes dollars: by a dollar of special gain at most.
+
+## 21. The child's Schedule J
+
+- Text: "If Schedule J applies, use it as a worksheet to figure the tax to enter on Form 8615, line 15" (::using-the-qualified-dividends-and-capital-gain-tax-worksheet-2::b04, ::b05); line 17 uses "the child's actual Schedule J" (::line-17::b01).
+- Default (law audit 8615-F18): when the child files Schedule J, lines 15 and 17 are unsupported, so lines 16 and 18 are blank behind them. Form 1040 line 16 was already a gap there (Schedule J line 4, `federal/schedule-j/form.ts`).
+- Changes dollars: no (the lines are unsupported).
+
 ## Confidence by field group
 
 | Field group                                                         | Confidence                                                               |
@@ -139,7 +153,8 @@ Each item is a place where the form and its instructions do not settle a rule. I
 | Line 10 and its box                                                 | stated rule; the box is own reading (item 12)                            |
 | Lines 11–13                                                         | published example (Sharon Persimmon; Pub. 929 (2012) Randy, Joshua)      |
 | Lines 14–18 and the boxes                                           | stated rule; Pub. 929 (2012) Joshua for the arithmetic                   |
-| Schedule D Tax Worksheet, Schedule J, Form 2555, Form 4952 election | unsupported                                                              |
+| The child's Schedule D Tax Worksheet (lines 9, 15, 17)              | stated rule (law audit 8615-F17)                                         |
+| Schedule J, Form 2555, Form 4952 election, the parent's special gain | unsupported                                                             |
 
 ## Blind check
 

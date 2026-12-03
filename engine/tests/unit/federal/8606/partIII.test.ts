@@ -47,9 +47,8 @@ describe("Form 8606 Part III", () => {
     expect(line16Of(undefined)).toBe(0);
   });
   it("limits line 20 to $10,000", () => {
-    expect(partIIIFigures([codeJ(20000)], { firstTimeHomebuyerExpenses: 15000 }).line20).toBe(
-      10000,
-    );
+    const answers = { firstTimeHomebuyerExpenses: 15000, contributionFor2020OrEarlier: true };
+    expect(partIIIFigures([codeJ(20000)], answers).line20).toBe(10000);
   });
   it("limits line 20 to $10,000 less the earlier homebuyer distributions (line-20::b01)", () => {
     expect(line20Of(10000, 4000)).toBe(6000);

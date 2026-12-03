@@ -1,6 +1,7 @@
 /* Source: docs/01-alejandro-w2.pdf and docs/02-alejandro-1099.pdf (1099-DIV + 1099-B). */
 
 import {
+  CHILD_UNEARNED_INCOME_KEYS,
   makeDividendFactKey,
   makeTradeFactKey,
   makeW2FactKey,
@@ -127,6 +128,22 @@ export const alejandroFacts: TaxFactRow[] = [
     key: makeTradeFactKey("apex-individual", aaplTrade.tradeId),
     value: aaplTrade,
     sourceNote: "Apex Securities 1099-B (AAPL long-term covered).",
+    createdAt: "2026-04-29T00:00:00Z",
+  },
+  {
+    /*
+     * Form 8615 condition 3c (irs-8615-inst-2025::sec::who-must-file::b01): at
+     * 22 with $2,550 of gains he could owe the tax only if his earned income
+     * were not more than half of his support. The CPA's return files no Form 8615.
+     */
+    id: "f-8615-support",
+    userId: ALEJANDRO_USER_ID,
+    taxYear: ALEJANDRO_TAX_YEAR,
+    category: "other",
+    key: CHILD_UNEARNED_INCOME_KEYS.earnedIncomeOverHalfOfSupport,
+    value: true,
+    sourceNote:
+      "Verbal confirmation during intake — his $100,000 of wages paid more than half of his own support in 2025.",
     createdAt: "2026-04-29T00:00:00Z",
   },
   {

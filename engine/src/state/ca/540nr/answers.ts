@@ -74,9 +74,8 @@ export function askedAnswers(
 /*
  * A separate return with a blind spouse asks whether the spouse had no gross
  * income: line 8 is Form 540's rule (540/exemptions.ts), which counts that
- * spouse (ca-rtc-2025::sec::s17054::f). Whether the spouse itemizes is not
- * asked: line 18 takes Schedule CA (540NR) Part III line 30, which does not
- * read it.
+ * spouse (ca-rtc-2025::sec::s17054::f). Whether the spouse itemizes is asked
+ * by Schedule CA (540NR), whose Part III line 30 reads it (line 18 takes line 30).
  */
 export function separateReturnAnswers(
   inputs: ResolverInputs,

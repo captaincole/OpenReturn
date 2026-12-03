@@ -131,9 +131,7 @@ describe("Schedule D (540NR) limits", () => {
         filingStatus: "single",
       },
       "a source gap",
-      "a K-1 gap",
     );
     expect(figures.gap).toBe("a source gap");
-    expect(figures.line2Gap).toBe("a K-1 gap");
   });
 });
