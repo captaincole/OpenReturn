@@ -232,6 +232,12 @@ const business: TaxFactRow[] = [
 const minimumTax: TaxFactRow[] = [
   fact("other", AMT_KEYS.isoSharesHeldAtYearEnd, true, `${VERBAL}: she still holds the shares.`),
   fact(
+    "other",
+    AMT_KEYS.isoVestedNothingPaid,
+    true,
+    `${VERBAL}: the shares were vested when she exercised, and she paid nothing for the options.`,
+  ),
+  fact(
     CA_AMT_ADJUSTMENT_CATEGORY,
     CA_AMT_KEYS.amtiExclusion,
     amtiExclusion,

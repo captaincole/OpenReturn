@@ -1,7 +1,9 @@
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { CARRYOVER_FILING_STATUS_CHANGED_KEY } from "../../facts/index.js";
+import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { refuelingBusinessCredit } from "../8911/resolveInfo.js";
 import { cleanVehicleBusinessCredit } from "../8936/resolveInfo.js";
 import type { Form3800FilingInfo } from "./filingInfo.js";
+import { ownBusinessUseAsks } from "./ownBusinessUse.js";
 import { form3800SourcesOf } from "./sources.js";
 
 /*
@@ -39,7 +41,32 @@ export function resolve3800Info(inputs: ResolverInputs): Form3800FilingInfo {
   });
   const filed = { mustFile: { "form-3800": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-3800": [] } };
-  return { ...filed, missingInputs: { "form-3800": missing }, form3800Sources: sources };
+  const changed = filingStatusChanged(inputs, sources.carryovers.length > 0);
+  const asks = [
+    ...(changed === "asked" ? [CARRYOVER_FILING_STATUS_CHANGED_KEY] : []),
+    // A vehicle's or charger's passive answer (ownBusinessUse.ts).
+    ...ownBusinessUseAsks(inputs.facts),
+  ];
+  return {
+    ...filed,
+    missingInputs: { "form-3800": [...missing, ...asks] },
+    form3800Sources: sources,
+    form3800FilingStatusChanged: changed === "asked" ? undefined : changed,
+  };
+}
+
+/*
+ * A joint return with a carryover: did a carryover arise with another filing
+ * status or spouse (change-in-filing-or-marital-status::b01)? "asked" while
+ * the answer is missing; undefined when the rule does not apply.
+ */
+function filingStatusChanged(
+  inputs: ResolverInputs,
+  hasCarryover: boolean,
+): boolean | "asked" | undefined {
+  if (!hasCarryover || filingStatusOf(inputs) !== "married_filing_jointly") return undefined;
+  const answer = inputs.factByKey.get(CARRYOVER_FILING_STATUS_CHANGED_KEY);
+  return typeof answer === "boolean" ? answer : "asked";
 }
 
 /*

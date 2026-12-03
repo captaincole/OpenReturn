@@ -5,13 +5,13 @@
  */
 
 import { defineForm, type FormAccessor } from "../../defineForm.js";
-import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import type { Carryover } from "../3800/credits.js";
 import { passiveLimitOfReturn } from "../3800/form.js";
 import type { Form3800Info } from "../3800/tax.js";
 import { namesOnReturn } from "../returnNames.js";
+import { line41Of } from "./basisIncrease.js";
 import type { LineName } from "./lines.js";
 import type { Form8582CR } from "./types.js";
 
@@ -77,11 +77,12 @@ const lineRule =
     return limit.lines[line];
   };
 
-/* Part VI: the passive carryovers with a basis increase election (line-38::b01). */
+/* Part VI: the passive carryovers with a basis increase election (line-38::b01), Form 3800's and Form 8834's. */
 const electionsOf = (info: Form3800Info): Carryover[] =>
-  (info.form3800Sources?.carryovers ?? []).filter(
-    (carryover) => carryover.passive && carryover.basisIncreaseElection !== undefined,
-  );
+  [
+    ...(info.form3800Sources?.carryovers ?? []),
+    ...(info.electricVehiclePassiveCarryovers ?? []),
+  ].filter((carryover) => carryover.passive && carryover.basisIncreaseElection !== undefined);
 
 const ONE_ELECTION_GAP =
   "Part VI has room for one election, and the instructions do not say how a second disposed activity is reported.";
@@ -116,9 +117,7 @@ const PART_VI: Record<string, Rule> = {
   "1.line.40_credit_property_description_line2": electionRule(
     (carryover) => description(carryover)[1],
   ),
-  "1.line.41_unallowed_credit_reduced_basis": electionRule((carryover) =>
-    roundDollars(carryover.basisIncreaseElection?.amount),
-  ),
+  "1.line.41_unallowed_credit_reduced_basis": electionRule(line41Of),
 };
 
 export const form8582CRBindings = (): Record<string, Rule> => ({
