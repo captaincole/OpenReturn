@@ -50,6 +50,13 @@ export interface Form2106VehicleDepreciation {
   standardMileageInFirstYear?: boolean;
   /* Sold or exchanged in 2025: the month, 1–12 (irs-2106-inst-2025::sec::line-34::b01). */
   disposedMonth?: number;
+  /*
+   * 2025 vehicles: the part of the taxpayer's allowed section 179 deduction
+   * given to this vehicle, when a limit cuts the elections of two or more
+   * vehicles (Form 4562 line 12's allocation, irs-4562-inst-2025::sec::line-12::b01).
+   * Asked only then.
+   */
+  section179Allocation?: number;
 }
 
 /* One vehicle column of Part II. */
@@ -123,6 +130,15 @@ export interface EmployeeBusinessExpensesFactValue {
   hoursOfServiceLimits?: boolean;
   /* Absent: no reimbursement. */
   reimbursements?: Form2106Reimbursements;
+  /*
+   * Form 4562 line 11's income for a 2025 vehicle's section 179 deduction: the
+   * taxable income from the job and every other trade or business the person
+   * (and the spouse, on a joint return) actively conducted, wages included,
+   * before section 179 (irs-2106-inst-2025::sec::line-31::b02;
+   * irs-4562-inst-2025::sec::line-11::b01). Asked only when the return has
+   * another business and no Form 4562 states it; with wages only, the wages.
+   */
+  section179BusinessIncome?: number;
   /* Part II: one entry per vehicle, at most two on one page. */
   vehicles?: Form2106Vehicle[];
   /* Lines 18–21. */

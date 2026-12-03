@@ -45,11 +45,13 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - Also: Pub. 463 allows an election of 40% instead of 100% (irs-pub-463-2025::sec::special-depreciation-allowance::b01). The fact names it as `elected_40_percent`.
 - Changes dollars: yes, only for a car acquired before January 20, 2025, or under the election.
 
-## 7. The section 179 income limit
+## 7. The section 179 limits
 
-- Source: "Your section 179 deduction for the year can't be more than the income from your job and any other active trade or business" (irs-2106-inst-2025::sec::line-31::b02).
-- Default: the owner's W-2 box 1 wages. A deduction above them is unsupported, because other active business income could raise the limit.
-- Changes dollars: no (unsupported, not a guess).
+- Source: "Your section 179 deduction for the year can't be more than the income from your job and any other active trade or business" and "If you are claiming a section 179 deduction on other property, or you placed more than $4,000,000 of section 179 property in service during the year, use Form 4562 ... Enter the amount of the section 179 deduction allocable to your vehicle from Form 4562, line 12" (irs-2106-inst-2025::sec::line-31::b02).
+- Default (law audit 2106-F12, F13; `section179.ts`): every 2025 vehicle of every Form 2106 goes into one Form 4562 Part I with the return's Form 4562 activities, through Form 4562's `section179Figures`. Line 11's income is the activities' stated amount; with no Form 4562 claim it is the W-2 wages (both spouses' on a joint return) when the return has no other business, else the fact's `section179BusinessIncome`. The vehicles take line 12 less the line 12 the activities take on their own Form 4562; one vehicle takes that part, two or more take the person's `section179Allocation`.
+- Gap: when the vehicles' cost lowers the activities' own line 12 (the $4,000,000 phase-out), the split is unsupported.
+- Not printed: the engine's Form 4562 Part I does not list the Form 2106 vehicle (its line 2 and line 8 leave it out); the amounts on Schedules C and E do not change.
+- Changes dollars: yes, when a limit cuts the elections.
 
 ## 8. Two vehicle methods on one form
 

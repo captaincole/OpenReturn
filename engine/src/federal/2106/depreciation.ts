@@ -106,8 +106,12 @@ export interface SectionDInputs {
   placedInService: string;
   /* Line 14 as a ratio. */
   businessUse: number;
-  /* The owner's W-2 box 1 wages: the section 179 income limit (line-31::b02). */
-  ownerWages: number;
+  /*
+   * The section 179 deduction after the taxpayer's limits (section179.ts: the
+   * dollar limit, the $4,000,000 phase-out and the income limit, line-31::b02).
+   * Absent: the vehicle's own election (tentativeSection179).
+   */
+  section179?: number;
 }
 
 export interface SectionDLines {
@@ -258,30 +262,32 @@ function disposalShare(
   return quarter === undefined ? 1 : DISPOSAL_QUARTER_RATE[quarter];
 }
 
-/* Lines 31 and the limit: the 2025 deductions. A car placed in service earlier claims neither. */
-function firstYearDeductions(
-  inputs: SectionDInputs,
-  limit: number | undefined,
-  rate?: number,
-): { line31?: number; gap?: string } {
+/*
+ * The vehicle's own section 179 election before the taxpayer's limits: 0 for a
+ * car placed in service before 2025, or why it cannot be figured.
+ */
+export function tentativeSection179(inputs: SectionDInputs): number | string {
+  if (yearOf(inputs.placedInService) !== TAX_YEAR) return 0;
+  const rate = specialAllowanceRate(inputs);
+  if (typeof rate === "string") return rate;
+  const subject = inputs.depreciation.subjectToPassengerAutomobileLimits;
+  const limit = applicableLimit(TAX_YEAR, rate !== undefined, subject);
+  return section179Deduction(inputs.depreciation, inputs.businessUse, limit);
+}
+
+/* Line 31: the 2025 section 179 deduction and special allowance. A car placed in service earlier claims neither. */
+function firstYearDeductions(inputs: SectionDInputs, limit: number | undefined, rate?: number) {
   const { depreciation, businessUse } = inputs;
-  if (yearOf(inputs.placedInService) !== TAX_YEAR) return { line31: 0 };
-  const section179 = section179Deduction(depreciation, businessUse, limit);
-  if (section179 > inputs.ownerWages) {
-    return {
-      gap: "The section 179 deduction is more than the owner's wages: it cannot be more than the income from the job and any other active business (irs-2106-inst-2025::sec::line-31::b02), which the engine does not figure.",
-    };
-  }
-  if (rate === undefined) return { line31: section179 };
-  return {
-    line31: specialAllowanceWorksheet({
-      basis: depreciation.basis,
-      businessUse,
-      section179,
-      limit,
-      rate,
-    }),
-  };
+  if (yearOf(inputs.placedInService) !== TAX_YEAR) return 0;
+  const section179 = inputs.section179 ?? section179Deduction(depreciation, businessUse, limit);
+  if (rate === undefined) return section179;
+  return specialAllowanceWorksheet({
+    basis: depreciation.basis,
+    businessUse,
+    section179,
+    limit,
+    rate,
+  });
 }
 
 /*
@@ -296,13 +302,11 @@ export function sectionDLines(inputs: SectionDInputs): SectionDLines | string {
   if (typeof rate === "string") return rate;
   const subject = depreciation.subjectToPassengerAutomobileLimits;
   const limit = applicableLimit(yearOf(placedInService), rate !== undefined, subject);
-  const first = firstYearDeductions(inputs, limit, rate);
-  if (first.gap !== undefined) return first.gap;
+  const line31 = firstYearDeductions(inputs, limit, rate);
   const chart = chartRate(depreciation, placedInService, businessUse);
   if (typeof chart === "string") return chart;
   const share = disposalShare(depreciation, placedInService);
   if (typeof share === "string") return share;
-  const line31 = first.line31 ?? 0;
   const line32 = atLeast(
     0,
     roundDollars(depreciation.basis * businessUse) -

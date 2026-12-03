@@ -122,8 +122,11 @@ export function sectionCLines(
   };
 }
 
-/* One vehicle's column, or why it cannot be figured. */
-export function vehicleLines(vehicle: Form2106Vehicle, ownerWages: number): VehicleLines | string {
+/*
+ * One vehicle's column, or why it cannot be figured. `section179` is the
+ * vehicle's section 179 deduction after the taxpayer's limits (section179.ts).
+ */
+export function vehicleLines(vehicle: Form2106Vehicle, section179?: number): VehicleLines | string {
   const gap = vehicleGap(vehicle);
   if (gap) return gap;
   const businessUse = businessUseRatio(vehicle);
@@ -150,7 +153,7 @@ export function vehicleLines(vehicle: Form2106Vehicle, ownerWages: number): Vehi
       depreciation,
       placedInService: vehicle.placedInService,
       businessUse,
-      ownerWages,
+      section179,
     });
     if (typeof figured === "string") return figured;
     sectionD = figured;

@@ -34,24 +34,15 @@ const PER_DIEM =
 const LODGING =
   "A reservist's line 3 does not say how much is lodging: the per diem limit covers lodging, not fares (irs-2106-inst-2025::sec::line-10::b01).";
 
-interface OwnerW2 {
-  wages: number;
-  codeL: number;
-}
-
-/* The owner's W-2 box 1 wages and box 12 code L total, cents kept. */
-function ownerW2(inputs: ResolverInputs, owner: "taxpayer" | "spouse"): OwnerW2 {
-  const w2s = factsInCategory(inputs, "wages")
+/* The owner's W-2 box 12 code L total, cents kept. */
+function ownerCodeL(inputs: ResolverInputs, owner: "taxpayer" | "spouse"): number {
+  const codeL = factsInCategory(inputs, "wages")
     .filter((row) => isW2FactKey(row.key))
     .map((row) => row.value as W2FactValue)
-    .filter((w2) => w2Owner(inputs, w2) === owner);
-  const codeL = w2s
+    .filter((w2) => w2Owner(inputs, w2) === owner)
     .flatMap((w2) => w2.box12 ?? [])
     .filter((entry) => entry.code.toUpperCase() === REIMBURSEMENT_CODE);
-  return {
-    wages: sum(...w2s.map((w2) => w2.box1)),
-    codeL: sum(...codeL.map((each) => each.amount)),
-  };
+  return sum(...codeL.map((each) => each.amount));
 }
 
 /* One form's figures: the printed copy and its share of each total. */
@@ -88,11 +79,14 @@ function marriageOf(fact: EmployeeBusinessExpensesFactValue, inputs: ResolverInp
   return { filingStatus, married, livedApartAllYear };
 }
 
-/* Part II's columns, or why they cannot be figured. */
-function vehicleColumns(fact: EmployeeBusinessExpensesFactValue, wages: number) {
+/* Part II's columns, or why they cannot be figured; section179 holds each vehicle's allowed deduction by its index. */
+function vehicleColumns(
+  fact: EmployeeBusinessExpensesFactValue,
+  section179: ReadonlyMap<number, number>,
+) {
   const vehicles = fact.vehicles ?? [];
   if (vehicles.length > VEHICLES_PER_PAGE) return MORE_VEHICLES;
-  const columns = vehicles.map((vehicle) => vehicleLines(vehicle, wages));
+  const columns = vehicles.map((vehicle, index) => vehicleLines(vehicle, section179.get(index)));
   return (
     columns.find((column): column is string => typeof column === "string") ??
     (columns as VehicleLines[])
@@ -185,17 +179,19 @@ function partsOf(
  * unless you keep records to prove" them (irs-2106-inst-2025::sec::general-instructions::b04;
  * usc-26-2025::sec::s274::d). Line 20 No: Part II prints, and line 1 is blank.
  */
-const vehicleExpensesDeductible = (fact: EmployeeBusinessExpensesFactValue) =>
+export const vehicleExpensesDeductible = (fact: EmployeeBusinessExpensesFactValue) =>
   fact.hasEvidence !== false;
 
 /* One fact's form, the answers it waits for, or why it cannot be figured. */
 export function figure(
   fact: EmployeeBusinessExpensesFactValue,
   inputs: ResolverInputs,
+  section179: ReadonlyMap<number, number> = new Map(),
 ): Figured | Waiting | string {
-  const w2 = ownerW2(inputs, fact.owner);
-  if (w2.codeL > 0 && fact.reimbursements === undefined) return CODE_L_UNSPLIT;
-  const columns = vehicleColumns(fact, w2.wages);
+  if (ownerCodeL(inputs, fact.owner) > 0 && fact.reimbursements === undefined) {
+    return CODE_L_UNSPLIT;
+  }
+  const columns = vehicleColumns(fact, section179);
   if (typeof columns === "string") return columns;
   const standard = line22(columns);
   const vehicleExpense =

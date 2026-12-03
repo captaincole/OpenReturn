@@ -70,7 +70,6 @@ describe("2106-F3: the heavy SUV limit is on the business-use cost", () => {
       },
       placedInService: "2025-03-01",
       businessUse: 0.75,
-      ownerWages: 90000,
     });
     expect(lines).toMatchObject({ line31: 31300, line32: 28700, line34: 5740, line38: 37040 });
   });

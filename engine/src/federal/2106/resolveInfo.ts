@@ -6,6 +6,7 @@ import { sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { figure, isWaiting, type Figured, type Waiting } from "./figure.js";
 import type { Form2106FilingInfo, Form2106Totals } from "./filingInfo.js";
+import { vehicleSection179, type VehicleSection179 } from "./section179.js";
 
 const ONE_COPY =
   "Each person files a Form 2106 for each occupation; the engine prints one copy, so a return with more than one needs a preparer for the forms.";
@@ -24,6 +25,20 @@ function totalsOf(figured: ReadonlyArray<Figured>): Form2106Totals {
 
 type Outcome = Figured | Waiting | string;
 
+/* One fact's outcome with its vehicles' section 179 after the taxpayer's limits (section179.ts). */
+function outcomeOf(
+  fact: EmployeeBusinessExpensesFact,
+  inputs: ResolverInputs,
+  section179: VehicleSection179,
+): Outcome {
+  if (section179.kind === "gap" && section179.factKeys.includes(fact.key)) return section179.reason;
+  if (section179.kind === "waits" && section179.factKeys.includes(fact.key)) {
+    return { waits: section179.keys };
+  }
+  const amounts = section179.kind === "amounts" ? section179.amounts.get(fact.key) : undefined;
+  return figure(fact.value, inputs, amounts);
+}
+
 /* A fact files unless its figures say it does not; a fact with a gap or a wait files (its lines are unsupported or blank). */
 const factFiles = (outcome: Outcome) =>
   typeof outcome === "string" || isWaiting(outcome) || outcome.files;
@@ -35,7 +50,8 @@ const factFiles = (outcome: Outcome) =>
  */
 export function resolve2106Info(inputs: ResolverInputs): Form2106FilingInfo {
   const facts: EmployeeBusinessExpensesFact[] = getEmployeeBusinessExpensesFacts(inputs.facts);
-  const outcomes: Outcome[] = facts.map((fact) => figure(fact.value, inputs));
+  const section179 = vehicleSection179(facts, inputs);
+  const outcomes = facts.map((fact) => outcomeOf(fact, inputs, section179));
   const filing = facts.filter((_, index) => factFiles(outcomes[index]!));
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_2106",
