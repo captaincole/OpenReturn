@@ -19,7 +19,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 3. A reservist's limit
 
 - Source: "The amount of expenses you can deduct on Schedule 1 (Form 1040), line 12, is limited to the regular federal per diem rate (for lodging, meals, and incidental expenses) and the standard mileage rate (for car expenses), plus any parking fees, ferry fees, and tolls" (irs-2106-inst-2025::sec::line-10::b01, b02).
-- Default: Schedule 1 line 12 takes the smaller of line 10 and a limit: lodging up to the lodging per diem, meals up to the M&IE per diem at line 9B's rate (50%), fares (line 3 less lodging), line 2, line 22, and each actual-expense vehicle up to its business miles × $0.70. Line 4 has no room in it.
+- Default: Schedule 1 line 12 takes the smaller of line 10 and a limit: column A, lodging up to the lodging per diem, fares (line 3 less lodging), line 2, line 22 and each actual-expense vehicle up to its business miles × $0.70, less line 7A; column B, meals up to the M&IE per diem less line 7B, at line 9B's rate (50%). Line 4 has no room in it. The reimbursements come off the limit, as line 8 takes them off the expenses (law audit 2106-F5): what the employer paid at the federal rate is not deducted again.
 - Why a doubt: the text names no order for the 50% meals limit and the per diem limit, and says nothing of airfare. The engine keeps fares outside the limit, because the per diem covers only lodging and M&IE.
 - Changes dollars: yes (Schedule 1 line 12 for a reservist).
 - Blind fill (case 13: lodging 1,800 against a lodging per diem of 1,500; meals 1,500 against an M&IE per diem of 1,000; mileage 1,680) agrees with the default: 3,680. Other readings: the 50% before the cap gives 3,930; one combined cap for lodging and M&IE (2,500) gives 4,180.
@@ -45,11 +45,13 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - Also: Pub. 463 allows an election of 40% instead of 100% (irs-pub-463-2025::sec::special-depreciation-allowance::b01). The fact names it as `elected_40_percent`.
 - Changes dollars: yes, only for a car acquired before January 20, 2025, or under the election.
 
-## 7. The section 179 income limit
+## 7. The section 179 limits
 
-- Source: "Your section 179 deduction for the year can't be more than the income from your job and any other active trade or business" (irs-2106-inst-2025::sec::line-31::b02).
-- Default: the owner's W-2 box 1 wages. A deduction above them is unsupported, because other active business income could raise the limit.
-- Changes dollars: no (unsupported, not a guess).
+- Source: "Your section 179 deduction for the year can't be more than the income from your job and any other active trade or business" and "If you are claiming a section 179 deduction on other property, or you placed more than $4,000,000 of section 179 property in service during the year, use Form 4562 ... Enter the amount of the section 179 deduction allocable to your vehicle from Form 4562, line 12" (irs-2106-inst-2025::sec::line-31::b02).
+- Default (law audit 2106-F12, F13; `section179.ts`): every 2025 vehicle of every Form 2106 goes into one Form 4562 Part I with the return's Form 4562 activities, through Form 4562's `section179Figures`. Line 11's income is the activities' stated amount; with no Form 4562 claim it is the W-2 wages (both spouses' on a joint return) when the return has no other business, else the fact's `section179BusinessIncome`. The vehicles take line 12 less the line 12 the activities take on their own Form 4562; one vehicle takes that part, two or more take the person's `section179Allocation`.
+- Gap: when the vehicles' cost lowers the activities' own line 12 (the $4,000,000 phase-out), the split is unsupported.
+- Not printed: the engine's Form 4562 Part I does not list the Form 2106 vehicle (its line 2 and line 8 leave it out); the amounts on Schedules C and E do not change.
+- Changes dollars: yes, when a limit cuts the elections.
 
 ## 8. Two vehicle methods on one form
 
@@ -66,7 +68,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ## 10. Who files
 
 - Source: the flowchart (irs-2106-inst-2025::sec::general-instructions::b01–b03) and "If line 4 is your only entry, don't complete Form 2106 unless you are claiming" performing-arts, fee-basis or impairment-related expenses (::line-4::b01).
-- Default: a fact files when its total expenses (both columns of line 6) are more than its total line 7, it is not a reservist with only line 4, and a performing artist passes tests 1–3. The flowchart's prior-year vehicle branch (boxes E and G) is not modeled: a person in the four groups with expenses files anyway.
+- Default: a fact files when line 10 has an amount or column A's reimbursement is more than its expenses (each column on its own, decision 2106-1 in DECISIONS.md), it is not a reservist with only line 4, and a performing artist passes tests 1–3. The flowchart's prior-year vehicle branch (boxes E and G) is not modeled: a person in the four groups with expenses files anyway.
 - Changes dollars: no.
 
 ## 11. Things the engine takes as stated
@@ -74,7 +76,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - The lease inclusion amount (line 24b): the Pub. 463 appendix tables are not in the corpus.
 - The basis on line 30 (cost, sales tax, credits, a conversion's lower FMV) and the earlier section 179 and allowance for line 32.
 - The federal per diem for a reservist.
-- The mid-quarter rule: the chart row is the vehicle's own placed-in-service date; the caution about other property placed in service after September is not applied (Pub. 463 Table 4-1 caution).
+- The mid-quarter rule for a vehicle placed in service before 2025: the chart row is the vehicle's own placed-in-service date (half-year for January–September), and line 34's disposal share follows it. The fact does not say whether the mid-quarter convention applied in the vehicle's first year. A 2025 vehicle takes the test on every 2025 vehicle and the return's Form 4562 property (law audit 2106-F15, `midQuarter.ts`); when the vehicles change the answer of Form 4562's own test, line 33 is unsupported.
 
 ## 12. The 80% meals rate outside transportation work
 
@@ -115,7 +117,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 
 - More than one Form 2106 on a return: the printed lines; the totals still reach Schedule 1, Schedule A and line 1a.
 - More than two vehicles (a second page 2).
-- A vehicle placed in service before 2020; a vehicle that used the standard mileage rate in its first year and now uses actual expenses; a declining-balance car whose business use fell to 50% or less (Form 4797 recapture); a car placed in service and sold in 2025.
+- A vehicle placed in service before 2020; a vehicle that used the standard mileage rate in its first year and now uses actual expenses; a car whose business use fell to 50% or less after a declining-balance method, a section 179 deduction or a special allowance (Form 4797 recapture); a car placed in service and sold in 2025.
 - An owned car on actual expenses with no Section D facts; an employer-provided car on the standard mileage rate.
 - A W-2 code L with no stated reimbursements (the column split is unknown).
 - Schedule CA (540) line 12 columns B and C when a Form 2106 claims depreciation (FTB Pub. 1001). Schedule CA line 19 stays unsupported: it needs a Form 2106 with California amounts for every employee.

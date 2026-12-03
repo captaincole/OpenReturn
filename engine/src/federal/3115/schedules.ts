@@ -14,6 +14,7 @@ import type {
 } from "../../facts/kinds/accountingMethodChange.js";
 import { roundDollars } from "../../money.js";
 import { fromChange, yesNo, type Bindings } from "./cells.js";
+import { partTwoInventories } from "./lines.js";
 
 /* Section B rows 1 to 28 and Section C rows 1 to 11, as the catalog names them. */
 const SECTION_B_ROWS = [
@@ -168,23 +169,23 @@ const COLUMNS: ReadonlyArray<[string, "present" | "proposed" | "notChanged"]> = 
 function inventoryChartBindings(): Bindings {
   const out: Record<string, unknown> = {};
   const column = (change: AccountingMethodChangeFactValue, which: (typeof COLUMNS)[number][1]) =>
-    change.inventories?.[which] as InventoryMethodColumn | undefined;
+    partTwoInventories(change)?.[which] as InventoryMethodColumn | undefined;
   for (const [suffix, which] of COLUMNS) {
     for (const [row, method] of IDENTIFICATION_ROWS)
       out[`5.schedd_part2.4a_${row}_${suffix}`] = fromChange((change) =>
-        change.inventories ? column(change, which)?.identification === method : undefined,
+        partTwoInventories(change) ? column(change, which)?.identification === method : undefined,
       );
     for (const [row, method] of VALUATION_ROWS)
       out[`5.schedd_part2.4a_${row}_${suffix}`] = fromChange((change) =>
-        change.inventories ? column(change, which)?.valuation === method : undefined,
+        partTwoInventories(change) ? column(change, which)?.valuation === method : undefined,
       );
   }
   return out as Bindings;
 }
 
-/* Schedule D, Part II: valuing inventories (also Part III). */
+/* Schedule D, Part II: valuing inventories (also Part III); nothing for a change within LIFO (lines.ts). */
 function inventoryBindings(): Bindings {
-  const inventories = (change: AccountingMethodChangeFactValue) => change.inventories;
+  const inventories = partTwoInventories;
   return {
     ...yesNo(
       "5.schedd_part2.3a_subject_to_263a_yes",

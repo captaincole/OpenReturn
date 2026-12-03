@@ -129,7 +129,7 @@ fact holds the owner's estimates and nothing stops.
   own 1099 amounts (scenario `mat`). Losses and deductions of a trust K-1
   stay unsupported.
 - An S corporation shareholder with fewer shares at the end of the year than
-  at the start: the sale needs Form 7203, so the K-1 stops at the basis stage.
+  at the start: the sale needs Form 7203 (see the third step).
 - Guaranteed payments printed only as the box 4c total count in the income
   upper bound.
 
@@ -161,9 +161,17 @@ fact holds the owner's estimates and nothing stops.
   C), the section 1.1367-1(g) election, and the owner's stated adjustments
   for lines 3j, 3l, 3m, 8b, 8c and 13 (`stockBasis.ts`). A K-1 with a credit
   waits for the line 8c answer.
+- A disposal of stock (`disposal.ts`): part of it files two Forms 7203, the
+  first for the shares sold to the day of the sale (their share-days of each
+  item, the holding's `partialDisposal`), the second for every share to the
+  year end with the first form's line 15 on line 13; all of it loses the
+  losses the basis does not cover, unless the stock went to a spouse
+  (`disposedToSpouse`). The gain or loss on the sale is a Form 8949 row from
+  a trade fact. A box 16 amount printed "STMT", depletion, investment credit
+  property, Schedule K-3 and loans on item I wait for the Form 7203 answers
+  (`basisAnswers.ts`).
 - Not yet: the gain of a distribution above stock basis or of a loan
-  repayment (Form 8949, Form 4797), a sale of stock, and a carried loss on
-  Form 8995-A. Each is unsupported with a reason. With an excess business loss and two or more businesses
+  repayment (Form 8949, Form 4797), and a carried loss on Form 8995-A. Each is unsupported with a reason. With an excess business loss and two or more businesses
   with a loss on Form 461, a QBI line that adds a losing business is a gap;
   with one, the excess comes off that business's QBI loss
   (`qbi/excessBusinessLoss.ts`).

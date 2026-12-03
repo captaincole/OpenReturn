@@ -59,6 +59,12 @@ function evaluate(base: Scenario, stateFacts: TaxFactRow[], extra: AIDecisionRow
   return { files, value, gap, asked };
 }
 
+/*
+ * morgase owes no AMT and has one credit, so Schedule P (540) does not file
+ * (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01); the decision completes it.
+ */
+const completeP = (base: Scenario) => decision(base, "decisions.scope.must_file_schedule_p", true);
+
 const SCHEDULE_S = "schedule-s";
 const LINE_12 = "0.line.12_other_state_tax_credit";
 const credits540 = (run: ReturnType<typeof evaluate>) =>
@@ -119,7 +125,7 @@ describe("with no Schedule S facts, Form 540 is unchanged", () => {
   });
 
   it("Schedule P (540) line 20 is blank with no Schedule S", () => {
-    const run = evaluate(morgase, []);
+    const run = evaluate(morgase, [], [completeP(morgase)]);
     expect(run.files("schedule-p")).toBe(true);
     // No credit taken: blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
     expect(run.gap("schedule-p", "3.part3.20_other_state_tax_credit_used_col_b")).toBe(false);
@@ -156,7 +162,7 @@ describe("Schedule S on Form 540 line 43", () => {
   });
 
   it("with Schedule P (540), line 43 is line 20 column (b) and column (c) is the balance", () => {
-    const run = evaluate(morgase, morgase.facts.filter(isOtherState));
+    const run = evaluate(morgase, morgase.facts.filter(isOtherState), [completeP(morgase)]);
     const lineP = (id: string) => run.value("schedule-p", `3.part3.20_${id}`);
     expect([
       lineP("other_state_tax_credit_amount_col_a"),

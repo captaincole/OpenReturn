@@ -10,7 +10,8 @@ hand against the form and its instructions, then locked the engine's output.
 - One W-2: $310,000 of wages. Part of the year she worked in New York and in
   Illinois, and she filed a nonresident return in each state.
 - She itemizes: $18,400 of mortgage interest, $9,800 of property tax, $6,000 of
-  cash gifts. Itemizing makes the engine complete Schedule P (540).
+  cash gifts. She owes no AMT and has one credit, so Schedule P (540) does not
+  file.
 - New York: three items of New York wages. New York allocates her stock and
   bonus by its own workday rule, so its amounts are higher. New York tax after
   credits is $4,180. New York taxed $70,850 of her income.
@@ -27,7 +28,7 @@ the other state's AGI are her answers. The W-2 and the Form 1098 have no PDF.
   Illinois). The golden PDF is copy 0.
 - New York: all three Part I rows, line 10 below 1, and line 12 from line 11.
 - Illinois: line 10 at 1.0000.
-- Schedule P (540) Section B3 line 20, and Form 540 lines 43, 47 and 48.
+- Form 540 lines 43, 47 and 48 with no Schedule P (540).
 - `elyas` covers line 12 from line 6 and line 43 with no Schedule P.
 
 ## Hand check

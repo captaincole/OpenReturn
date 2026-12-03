@@ -70,6 +70,21 @@ export const MID_QUARTER_ACROSS_ACTIVITIES_GAP =
   "Two or more of the return's activities place personal property in service in 2025, and the engine does not run the mid-quarter test across them.";
 
 /*
+ * The mid-quarter test on the depreciable bases (before the special allowance)
+ * of the year's personal property: those placed in service in October–December
+ * are more than 40% of the total. Form 2106 runs it on its vehicles too.
+ */
+export function midQuarterApplies(
+  items: ReadonlyArray<{ basis: number; placedInService: string }>,
+): boolean {
+  const total = sum(...items.map((item) => item.basis));
+  const late = sum(
+    ...items.filter((item) => item.placedInService >= LAST_QUARTER_START).map((item) => item.basis),
+  );
+  return total > 0 && late > MID_QUARTER_SHARE * total;
+}
+
+/*
  * The mid-quarter test: when the depreciable bases (before the special
  * allowance) of property placed in service in October–December are more than
  * 40% of the year's, the mid-quarter convention applies to all of it; else the
@@ -86,11 +101,11 @@ function conventionGap(depreciation: ScopedDepreciation): string | undefined {
   if (depreciation.personalPropertyInOtherActivities) return MID_QUARTER_ACROSS_ACTIVITIES_GAP;
   const basis = (asset: DepreciableAsset) =>
     federalAssetFigures(asset).cost - federalAssetFigures(asset).section179;
-  const total = sum(...personal.map(basis));
-  const late = sum(
-    ...personal.filter((asset) => asset.placedInService >= LAST_QUARTER_START).map(basis),
-  );
-  const expected = total > 0 && late > MID_QUARTER_SHARE * total ? "MQ" : "HY";
+  const items = personal.map((asset) => ({
+    basis: basis(asset),
+    placedInService: asset.placedInService,
+  }));
+  const expected = midQuarterApplies(items) ? "MQ" : "HY";
   return personal.some((asset) => asset.convention !== expected)
     ? `The stated convention does not follow the mid-quarter test: ${expected} applies to this year's property (irs-4562-inst-2025::sec::recovery-period-for-most-property::b02).`
     : undefined;

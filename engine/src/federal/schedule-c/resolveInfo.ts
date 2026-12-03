@@ -16,6 +16,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { withDeclinedBusinesses as withDeclinedMethodChanges } from "../3115/declined.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import {
   ITEMIZE_KEY,
@@ -52,9 +53,9 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
   const status = filingStatusOf(inputs);
   const joint = status === undefined || status === "married_filing_jointly";
   const onReturn = businessesOnReturn(inputs.facts, joint);
-  // MANUAL EDIT: a Form 7205 deduction the decision keeps off the return is a gap (7205/declined.ts).
+  // MANUAL EDIT: a Form 7205 deduction, or a Form 3115 adjustment, the decision keeps off the return is a gap (7205/declined.ts, 3115/declined.ts).
   const businesses = withDeductionChoiceHold(
-    withDeclinedBuildingGap(onReturn.businesses, inputs, joint),
+    withDeclinedMethodChanges(withDeclinedBuildingGap(onReturn.businesses, inputs, joint), inputs),
     inputs,
   );
   const { malformedKeys } = onReturn;
