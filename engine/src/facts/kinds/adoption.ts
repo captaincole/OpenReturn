@@ -18,7 +18,12 @@ export interface AdoptionChildFactValue {
   lastName: string;
   /* Column (b). */
   birthYear: number;
-  /* Column (c), with a birth year before 2008: physically or mentally unable to care for themselves. */
+  /*
+   * Column (c), with a birth year before 2008: physically or mentally unable to
+   * care for themselves. Asked too for a child 18 or older all of a year that
+   * holds an amount: only a disabled person is then an eligible child
+   * (irs-8839-inst-2025::sec::general-instructions::b05).
+   */
   disabled?: boolean;
   /* Column (d): a state or tribal government determined special needs (more-than-three-eligible-children::b01). */
   specialNeeds?: boolean;
@@ -28,7 +33,12 @@ export interface AdoptionChildFactValue {
   tin?: string;
   /* The year the adoption became final; absent while it is not final, or for an attempt that failed. */
   finalYear?: number;
-  /* Qualified expenses paid before 2024, in 2024 and in 2025 (line 5). */
+  /*
+   * Qualified expenses paid before 2024, in 2024 and in 2025 (line 5). For the
+   * year the child turned 18, only those paid while the child was under 18
+   * ("an eligible child for the part of the year they were under age 18",
+   * irs-8839-inst-2025::sec::general-instructions::b05).
+   */
   expensesPaidBefore2024?: number;
   expensesPaid2024?: number;
   expensesPaid2025?: number;

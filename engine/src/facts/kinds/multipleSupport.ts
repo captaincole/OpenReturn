@@ -12,6 +12,7 @@
  * ("over 10%", "over half"), so the amounts need no rounding.
  */
 
+import { sum } from "../../money.js";
 import { ssnOf } from "../../values.js";
 import type { W2Address } from "./wages.js";
 
@@ -136,4 +137,104 @@ export function getMultipleSupportFacts(facts: ReadonlyArray<FactRow>): {
     }
   }
   return { facts: found, incompleteKeys };
+}
+
+/* "over 10%": paid × 10 above the total, so exactly 10% is never over (irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01). */
+export const OVER_TEN_PERCENT_FACTOR = 10;
+
+/* "over half": paid × 2 above the total, so exactly half is never over (same block). */
+export const OVER_HALF_FACTOR = 2;
+
+export const paidOverTenPercent = (paid: number, total: number): boolean =>
+  paid * OVER_TEN_PERCENT_FACTOR > total;
+
+export const paidOverHalf = (paid: number, total: number): boolean =>
+  paid * OVER_HALF_FACTOR > total;
+
+/* The amounts the test compares; each other person is an eligible person. */
+export interface SupportShares {
+  totalSupport: number;
+  supportYouPaid: number;
+  otherSupportPaid: readonly number[];
+}
+
+export type SupportTestResult =
+  { meets: true; listed: number[] } | { meets: false; reason: string };
+
+/*
+ * The multiple support test, conditions 1 to 3 of "Claiming a Qualifying
+ * Relative" (irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01):
+ * 1. you and the other eligible persons together paid over half;
+ * 2. you paid over 10%;
+ * 3. no one alone paid over half.
+ * A supporter who is not eligible is in the total only; when the eligible
+ * persons paid over half together, no one else can have paid over half, so
+ * condition 3 reads the eligible persons only. `listed` holds the indexes of
+ * the other persons who paid over 10%: the form lists them, and each must
+ * sign (condition 5). Pub 501's Example 1 lists Sam (35%) and not Bobbi or
+ * Dani (10% each) (irs-pub-501-2025::sec::multiple-support-agreement::b02).
+ */
+export function multipleSupportTest(shares: SupportShares): SupportTestResult {
+  const { totalSupport: total, supportYouPaid: you, otherSupportPaid: others } = shares;
+  const eligibleTotal = sum(you, ...others);
+  if (eligibleTotal > total) {
+    return { meets: false, reason: "the amounts paid add to more than the total support" };
+  }
+  if (paidOverHalf(you, total)) {
+    return {
+      meets: false,
+      reason: "the taxpayer paid over half of the support, so the usual support test applies",
+    };
+  }
+  if (others.some((paid) => paidOverHalf(paid, total))) {
+    return { meets: false, reason: "another eligible person alone paid over half of the support" };
+  }
+  if (!paidOverTenPercent(you, total)) {
+    return { meets: false, reason: "the taxpayer did not pay over 10% of the support" };
+  }
+  if (!paidOverHalf(eligibleTotal, total)) {
+    return {
+      meets: false,
+      reason: "the eligible persons together did not pay over half of the support",
+    };
+  }
+  const listed = others.flatMap((paid, index) => (paidOverTenPercent(paid, total) ? [index] : []));
+  return { meets: true, listed };
+}
+
+/*
+ * Whether the agreement makes the taxpayer the person who furnished over half
+ * of the support: "over one-half of the support of an individual for a
+ * calendar year shall be treated as received from the taxpayer if" every
+ * condition holds (usc-26-2025::sec::s152::d-3), and "each other person who
+ * contributed over 10% of the support signs a statement" (condition 5). True
+ * also when the taxpayer paid over half alone (the usual support test). False
+ * when the agreement fails, so the person is no dependent. Undefined while the
+ * support answer is missing or a listed person's statement waits.
+ */
+export function multipleSupportHolds(
+  dependentSlug: string,
+  facts: ReadonlyArray<FactRow>,
+): boolean | undefined {
+  const support = getMultipleSupportFacts(facts).facts.find(
+    (row) => row.dependentSlug === dependentSlug,
+  )?.value;
+  if (support === undefined) return undefined;
+  const paidByAll = sum(
+    support.supportYouPaid,
+    ...support.otherEligiblePersons.map((person) => person.supportPaid),
+  );
+  // Amounts above the total are an answer to correct (Form 2120 names it), not a failed agreement.
+  if (paidByAll > support.totalSupport) return undefined;
+  const test = multipleSupportTest({
+    totalSupport: support.totalSupport,
+    supportYouPaid: support.supportYouPaid,
+    otherSupportPaid: support.otherEligiblePersons.map((person) => person.supportPaid),
+  });
+  if (!test.meets) return paidOverHalf(support.supportYouPaid, support.totalSupport);
+  const statements = test.listed.map(
+    (index) => support.otherEligiblePersons[index]!.signedStatement,
+  );
+  if (statements.includes(false)) return false;
+  return statements.includes(undefined) ? undefined : true;
 }

@@ -6,18 +6,10 @@ import {
   type DependentFact,
 } from "../../facts/index.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { claimable } from "../1040/answers.js";
 import type { Form2120FilingInfo } from "./filingInfo.js";
 import { TAX_YEAR, pagesOf, supportRows, type Form2120Copy } from "./lines.js";
 import { otherDependencyTests } from "./relativeTests.js";
-
-/*
- * "If the support of the child is determined under a multiple support
- * agreement, this special support test for divorced or separated parents ...
- * doesn't apply" (irs-pub-501-2025::sec::support-test-for-children-of::b10),
- * so a child claimed through a Form 8332 release is not claimed under one.
- */
-export const releasedAndMultipleSupport = (name: string) =>
-  `${name} is claimed through a Form 8332 release and under a multiple support agreement; the release rule does not apply when support is determined under a multiple support agreement.`;
 
 export const dependencyTestFails = (reason: string) =>
   `The other dependency tests are not met (condition 4): ${reason}.`;
@@ -52,10 +44,21 @@ function relativeForm(inputs: ResolverInputs, fact: DependentFact): RelativeForm
     calendarYear: String(TAX_YEAR),
     rows: undefined,
   };
-  if (dependent.form8332Release === true) {
-    return { copy: { ...copy, gap: releasedAndMultipleSupport(name) }, missing: [] };
-  }
-  const tests = otherDependencyTests(dependent, name, claimantOf(inputs));
+  /*
+   * A Form 8332 release does not apply under the agreement: "If the support of
+   * the child is determined under a multiple support agreement, this special
+   * support test for divorced or separated parents ... doesn't apply"
+   * (irs-pub-501-2025::sec::support-test-for-children-of::b10). The dependents
+   * rules leave it out (form8332ReleaseApplies), so the relative tests decide.
+   */
+  const { claimableTaxpayer, claimableSpouse } = claimable(inputs);
+  const joint = claimantOf(inputs).joint;
+  const tests = otherDependencyTests(
+    dependent,
+    name,
+    claimantOf(inputs),
+    claimableTaxpayer === true || (joint && claimableSpouse === true),
+  );
   if (tests.result === "fails") {
     return { copy: { ...copy, gap: dependencyTestFails(tests.reason) }, missing: [] };
   }
