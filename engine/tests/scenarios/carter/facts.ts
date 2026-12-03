@@ -1,6 +1,7 @@
 /* Source: IRS ATS test scenario 8 (2025), moved from NV to CA. Changes: docs/RELOCATION.md. */
 
 import {
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   SPOUSE_KEYS,
   makeDividendFactKey,
   makeRetirementDistributionFactKey,
@@ -117,6 +118,12 @@ export const carterFacts: TaxFactRow[] = [
     SPOUSE_KEYS.itemizesSeparately,
     false,
     "IRS draft 1040: line 12b (spouse itemizes on a separate return) is unchecked.",
+  ),
+  fact(
+    "filing_status",
+    CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes,
+    false,
+    "RELOCATION.md: the spouse takes the standard deduction in California too, as on the IRS draft 1040 (line 12b unchecked).",
   ),
   fact(
     "retirement",

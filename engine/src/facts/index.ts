@@ -86,6 +86,7 @@ export * from "./kinds/caResidency.js";
 export * from "./kinds/caReturnAmounts.js";
 export * from "./kinds/caReturnElections.js";
 export * from "./kinds/caScheduleCaAdjustments.js";
+export * from "./kinds/caSeparateReturnSpouse.js";
 export * from "./kinds/casualty.js";
 export * from "./kinds/caTargetedTaxArea.js";
 export * from "./kinds/caTaxExpenditure.js";

@@ -8,11 +8,13 @@
  */
 
 import {
+  BLINDNESS_KEYS,
   CA_CONTRIBUTION_CODES,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
   CA_RENTERS_CREDIT_KEY,
   CA_RETURN_AMOUNT_KEYS,
   CA_RETURN_ELECTION_KEYS,
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   RETURN_HEADER_KEYS,
   RETURN_PREPARER_KEY,
   caContributionAmount,
@@ -108,6 +110,8 @@ export function statedForm540Answers(inputs: ResolverInputs): Form540Answers {
     header: headerAnswers(inputs),
     claimableTaxpayer: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
     claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
+    spouseItemizes: boolean(inputs, CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes),
+    spouseNoGrossIncome: boolean(inputs, CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseNoGrossIncome),
     rentersRecord: record<CaRentersCreditFactValue>(inputs, CA_RENTERS_CREDIT_KEY),
     withholding592B: num(inputs, CA_RETURN_AMOUNT_KEYS.withholding592B),
     withholding593: num(inputs, CA_RETURN_AMOUNT_KEYS.withholding593),
@@ -154,6 +158,22 @@ function askedAnswers(inputs: ResolverInputs, found: Form540Answers): Record<str
           [RETURN_HEADER_KEYS.qualifyingSurvivingSpouseChildName]:
             found.header.qualifyingSurvivingSpouseChildName,
         }
+      : {}),
+  };
+}
+
+/*
+ * A separate return asks whether the spouse/RDP itemizes (line 18), and, when
+ * the spouse is blind, whether the spouse had no gross income (line 8)
+ * (facts/kinds/caSeparateReturnSpouse.ts).
+ */
+function separateReturnAnswers(inputs: ResolverInputs, found: Form540Answers) {
+  if (californiaFilingStatusOf(inputs) !== "married_filing_separately") return {};
+  const spouseBlind = inputs.factByKey.get(BLINDNESS_KEYS.spouse) === true;
+  return {
+    [CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes]: found.spouseItemizes,
+    ...(spouseBlind
+      ? { [CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseNoGrossIncome]: found.spouseNoGrossIncome }
       : {}),
   };
 }
@@ -208,7 +228,13 @@ export function resolve540ReturnInfo(inputs: ResolverInputs): Form540FilingInfo 
     ...shared,
     missingInputs: {
       ...shared.missingInputs,
-      "form-540": [...kept, ...missingInputs(askedAnswers(inputs, found))],
+      "form-540": [
+        ...kept,
+        ...missingInputs({
+          ...askedAnswers(inputs, found),
+          ...separateReturnAnswers(inputs, found),
+        }),
+      ],
     },
     form540Answers: found,
   };

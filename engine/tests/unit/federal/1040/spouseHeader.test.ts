@@ -68,14 +68,15 @@ describe("spouse name, occupation and date of birth", () => {
     ]);
   });
 
-  it("a separate return names the spouse below the filing status, not in the header", () => {
+  it("a separate return names the spouse below the filing status, not in the header; Form 540 prints the DOB", () => {
     expect(header(info("married_filing_separately"))).toEqual({
       first: undefined,
       last: undefined,
       occupation: undefined,
       ssn: "400001234",
       mfsName: "Moiraine Damodred",
-      caDob: undefined,
+      // Form 540 prints both DOBs on a separate return too (ca-540-inst-2025::sec::date-of-birth-dob::b01).
+      caDob: "05/14/1980",
     });
   });
 

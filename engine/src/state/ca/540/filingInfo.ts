@@ -104,6 +104,9 @@ export interface Form540Answers {
   /* Line 6 (facts/kinds/caDependentOfAnother.ts); undefined when not stated. */
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
+  /* A separate return: the spouse/RDP itemizes (line 18), has no gross income (line 8) (facts/kinds/caSeparateReturnSpouse.ts). */
+  spouseItemizes?: boolean;
+  spouseNoGrossIncome?: boolean;
   /* Line 46: the Nonrefundable Renter's Credit Qualification Record. */
   rentersRecord?: CaRentersCreditFactValue;
   /* Line 73: Forms 592-B and 593, cents kept (facts/kinds/caReturnAmounts.ts). */

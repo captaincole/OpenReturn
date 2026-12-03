@@ -68,18 +68,34 @@ export const line7PersonalExemptionAmount: Form540Line<"line.7_personal_exemptio
 ) => exemptionCreditAmount(form["line.7_personal_exemption_count"]);
 
 /*
+ * A blind spouse on a separate return: "A credit for personal exemption ...
+ * for the spouse of the taxpayer if a separate return is made by the
+ * taxpayer, and if the spouse is blind and, for the calendar year in which the
+ * taxable year of the taxpayer begins, has no gross income and is not the
+ * dependent of another taxpayer" (ca-rtc-2025::sec::s17054::f). The spouse's
+ * line 6 answer (no answer counts as no) says whether another can claim the spouse.
+ */
+const separateReturnBlindSpouse = (info: Form540FilingInfo) =>
+  info.californiaFilingStatus === "married_filing_separately" &&
+  info.spouseBlind === true &&
+  info.form540Answers?.spouseNoGrossIncome === true &&
+  info.form540Answers.claimableSpouse !== true;
+
+/*
  * MANUAL EDIT: "If you (or your spouse/RDP) are visually impaired, enter 1; if
- * both are visually impaired, enter 2" (the form). Only a joint return counts
- * the spouse. Blank when no one is (ca-540-inst-2025::sec::line-8-blind-exemptions::b01).
- * A person someone can claim as a dependent (line 6) is not counted.
+ * both are visually impaired, enter 2" (the form). A joint return counts the
+ * spouse; a separate return counts a blind spouse with no gross income whom no
+ * one can claim (separateReturnBlindSpouse). Blank when no one is
+ * (ca-540-inst-2025::sec::line-8-blind-exemptions::b01). A person someone can
+ * claim as a dependent (line 6) is not counted.
  */
 export const line8BlindExemptionCount: Form540Line<"line.8_blind_exemption_count"> = (_, info) => {
   const { taxpayer, spouse } = claimable(info);
+  const jointSpouse =
+    info.californiaFilingStatus === "married_filing_jointly" && info.spouseBlind && !spouse;
   const count =
     (info.taxpayerBlind && !taxpayer ? 1 : 0) +
-    (info.californiaFilingStatus === "married_filing_jointly" && info.spouseBlind && !spouse
-      ? 1
-      : 0);
+    (jointSpouse || separateReturnBlindSpouse(info) ? 1 : 0);
   return count > 0 ? count : undefined;
 };
 
