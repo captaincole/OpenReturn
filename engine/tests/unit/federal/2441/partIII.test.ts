@@ -130,8 +130,32 @@ describe("Form 2441 Part III", () => {
     expect(pick(evaluate(info, federal), ["18", "19", "20", "25", "26"])).toEqual([
       -11500, 22000, 0, 0, 6000,
     ]);
-    const spouseBusiness = evaluate({ ...info, dependentCareSpouseHasBusiness: true }, federal);
-    expect(spouseBusiness["18_earned_income"]).toHaveProperty("unsupported");
+    // Law audit schedule-se-F2: the spouse's own $1,000 business adds to line 19.
+    const person = (owner: "taxpayer" | "spouse", profit: number) => ({
+      owner,
+      files: false,
+      lines: {},
+      scheduleCNetProfit: profit,
+      scheduleCNetProfitWaits: false,
+      farmNetProfitWaits: false,
+      activityShares: [],
+    });
+    const spouseBusiness = evaluate(
+      {
+        ...info,
+        dependentCareSpouseHasBusiness: true,
+        mustFile: {
+          "schedule-se": {
+            decisionKey: "decisions.scope.must_file_schedule_se",
+            value: false,
+            derivation: undefined,
+          },
+        },
+        scheduleSEPeople: [person("taxpayer", -31000), person("spouse", 1000)],
+      },
+      { ...federal, "schedule-1.0.line.3": -30000 },
+    );
+    expect(pick(spouseBusiness, ["18", "19"])).toEqual([-11500, 23000]);
   });
 
   it("names the gaps: box 10 over the plan limit, two plans' limit, MFS spouse's earned income", () => {
