@@ -8,7 +8,7 @@ import { getPficFundFacts } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { yearEndValueUsd } from "./currency.js";
+import { knownYearEndValueUsd } from "./currency.js";
 import { form8621Fund, section1291Amount, type Form8621Fund } from "./fund.js";
 import type { FundResults } from "./results.js";
 
@@ -49,13 +49,30 @@ const anyElection = (fund: Form8621Fund) =>
  * exception lifts the annual report for a section 1291 fund with no excess
  * distribution or gain (::exceptions-to-filing-part-i::b02).
  */
-function fundFiles(fund: Form8621Fund, aggregateValue: number, limit: number): boolean {
+function fundFiles(fund: Form8621Fund, aggregateValue: number | undefined, limit: number): boolean {
   const fact = fund.fact;
   if (fund.gap !== undefined || fact.regime !== "section_1291") return true;
   if (anyElection(fund) || fact.qualifyingInsuranceElection === true) return true;
   if ((fact.prior1294Elections ?? []).length > 0) return true;
   if ((section1291Amount(fund.partV) ?? 0) > 0) return true;
-  return aggregateValue > limit;
+  return aggregateValue === undefined || aggregateValue > limit;
+}
+
+/*
+ * The aggregate of the $25,000 exception: "all PFIC stock (QEFs, section 1291
+ * funds, and PFIC stock subject to a section 1296 mark-to-market election)"
+ * (irs-8621-inst-2025::sec::exceptions-to-filing-part-i::b03;
+ * cfr-26-2025::sec::s1.1298-1::c-2-i). A corporation under the qualifying
+ * insurance corporation election is not PFIC stock: the election treats it as
+ * a qualifying insurance corporation, which is not a PFIC (section 1297(f)).
+ * A value in another currency with no rate leaves the aggregate unknown: that
+ * fund is a gap, and every section 1291 fund then files.
+ */
+function aggregateValueOf(funds: Form8621Fund[]): number | undefined {
+  const pficStock = funds.filter((fund) => fund.fact.qualifyingInsuranceElection !== true);
+  const values = pficStock.map((fund) => knownYearEndValueUsd(fund.fact));
+  if (values.some((value) => value === undefined)) return undefined;
+  return sum(...values);
 }
 
 const SUMMED = [
@@ -83,7 +100,7 @@ export function form8621Totals(inputs: ResolverInputs): Form8621Totals | undefin
   const funds = facts.map(form8621Fund);
   const joint = filingStatusOf(inputs) === "married_filing_jointly";
   const limit = joint ? PART_I_EXCEPTION_LIMIT_JOINT : PART_I_EXCEPTION_LIMIT;
-  const aggregate = sum(...funds.map((fund) => yearEndValueUsd(fund.fact)));
+  const aggregate = aggregateValueOf(funds);
   const results = funds.map((fund) => fund.results);
   const amounts = Object.fromEntries(
     SUMMED.map((name) => [name, sum(...results.map((each) => each[name]))]),

@@ -22,6 +22,14 @@ const inDollars = (amount: number, usdPerUnit: number | undefined) => amount * (
 export const yearEndValueUsd = (fund: PficFundFactValue): number =>
   inDollars(fund.valueAtYearEnd, fund.yearEndUsdPerUnit);
 
+/* The year-end value in U.S. dollars, or undefined for a value in another currency with no rate. */
+export const knownYearEndValueUsd = (fund: PficFundFactValue): number | undefined =>
+  currencyOf(fund) !== US_DOLLAR &&
+  fund.valueAtYearEnd !== 0 &&
+  fund.yearEndUsdPerUnit === undefined
+    ? undefined
+    : yearEndValueUsd(fund);
+
 /* A sale with its amount realized in U.S. dollars; the basis is already in dollars. */
 export const saleInDollars = (sale: PficDisposition): PficDisposition => ({
   ...sale,
