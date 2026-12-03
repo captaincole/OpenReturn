@@ -27,6 +27,7 @@ import {
 import type { ScopedDepreciation } from "../../facts/kinds/depreciation.js";
 import type { RentalFactValue } from "../../facts/kinds/rental.js";
 import { sum } from "../../money.js";
+import { missingAnswers } from "./answers.js";
 import { yearOfChangeAmounts } from "./lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -42,14 +43,18 @@ const RENTAL_INCOME_GAP =
 /*
  * Each activity's 2025 amounts from its changes, by the activity's fact key:
  * the first-year part of line 26 and the line 27 amount, each with its sign.
- * A change whose amounts are not known yet adds nothing; Form 3115 lists it
- * as a missing input (resolveInfo.ts).
+ * A change that lacks an answer the form asks adds nothing: "the taxpayer
+ * must furnish all information requested on the Form 3115"
+ * (cfr-26-2025::sec::s1.446-1::e-3-i), and a missing line 27 or line 28 would
+ * otherwise place an amount by a default. Form 3115 lists the change as a
+ * missing input (resolveInfo.ts), so Cade asks.
  */
 export function methodChangeAmountsByActivity(
   facts: ReadonlyArray<FactRow>,
 ): Map<string, AdjustmentComponent[]> {
   const out = new Map<string, AdjustmentComponent[]>();
   for (const { value } of readAccountingMethodChangeFacts(facts).changes) {
+    if (missingAnswers(value).length > 0) continue;
     const amounts = yearOfChangeAmounts(value);
     if (amounts.kind === "open") continue;
     const entries = [
