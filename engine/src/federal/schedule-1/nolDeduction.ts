@@ -22,7 +22,7 @@ export type Info = Schedule1FilingInfo &
   Pick<Form1040FilingInfo, "socialSecurityBenefits" | "useItemizedDeductions">;
 
 export const AGI_ITEMS_GAP =
-  "An NOL from 2018 on is limited to 80% of taxable income figured without the NOL deduction; this return has items figured from AGI (itemized deductions, taxable social security, an IRA or student loan interest deduction, Schedule 1-A, Form 8582, 8815 or 8839), and refiguring them without the NOL deduction is not modeled (QUESTIONS.md).";
+  "An NOL from 2018 on is limited to 80% of taxable income figured without the NOL deduction; this return has items figured from AGI (itemized deductions, taxable social security, an IRA or student loan interest deduction, a qualified performing artist's expenses, Schedule 1-A, Form 8582, 8815 or 8839), and refiguring them without the NOL deduction is not modeled (QUESTIONS.md).";
 
 /* Forms whose amounts are figured from AGI or modified AGI that includes line 8a. */
 const AGI_FORMS = ["schedule-1-a", "form-8582", "form-8815", "form-8839"] as const;
@@ -48,6 +48,8 @@ function agiItemsGap(info: Info): Unsupported | undefined {
     (info.iraContributions ?? 0) > 0,
     (info.studentLoanInterestPaid ?? 0) > 0,
     AGI_FORMS.some((formId) => info.mustFile?.[formId]?.value === true),
+    // A qualified performing artist's Schedule 1 line 12 part counts only with AGI of $16,000 or less (employeeBusinessExpenses.ts).
+    info.mustFile?.["form-2106"]?.value === true && (info.form2106Totals?.performingArts ?? 0) > 0,
   ];
   return figuredFromAgi.includes(true) ? unsupported(AGI_ITEMS_GAP) : undefined;
 }

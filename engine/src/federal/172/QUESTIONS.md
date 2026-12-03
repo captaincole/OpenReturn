@@ -139,7 +139,8 @@ sentence of each item says "Done", or why the rest waits.
     the NOL deduction is Form 1040 lines 1z to 7a, Schedule 1 line 10 without
     8a, less the adjustments and line 12e. A return with an item figured from
     AGI (itemized deductions, taxable social security, an IRA or student loan
-    deduction, Schedule 1-A, Forms 8582, 8815, 8839) makes line 8a a gap when
+    deduction, a qualified performing artist's expenses, Schedule 1-A, Forms
+    8582, 8815, 8839) makes line 8a a gap when
     a loss from 2018 on is carried. A loss before 2018 is deducted in full.
     A loss of 2004 or earlier has expired (20 years, section 172(b)(1)(A),
     172-F5) and deducts nothing. Changes dollars on
