@@ -4,9 +4,19 @@
  * arithmetic on other lines uses their rounded values.
  */
 
-import { INHERITED, type BusinessPropertySaleFactValue } from "../../facts/index.js";
+import {
+  INHERITED,
+  type BusinessPropertySaleFactValue,
+  type LivestockKind,
+} from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
-import { dayAfter, fullMonthsHeld, heldMoreThanOneYear, yearsBetween } from "./dates.js";
+import {
+  dayAfter,
+  fullMonthsHeld,
+  heldAtLeastMonths,
+  heldMoreThanOneYear,
+  yearsBetween,
+} from "./dates.js";
 
 /* "Elective partial dispositions ... include the words 'Partial Disposition Election' in the description" (partial-dispositions-of-macrs-property::b02). */
 export const PARTIAL_DISPOSITION_ELECTION = "Partial Disposition Election";
@@ -123,14 +133,23 @@ function section1245Lines(line22: number, line24: number): Partial<PartIIIColumn
  * A 26c below 0 prints 0 (QUESTIONS.md).
  */
 function section1250Lines(sale: BusinessPropertySaleFactValue, line24: number) {
-  if (sale.additionalDepreciationAfter1975 === undefined) return { line26g: 0 };
-  const line26a = roundDollars(sale.additionalDepreciationAfter1975);
+  const after1975 = sale.additionalDepreciationAfter1975;
+  if (after1975 === undefined && sale.additionalDepreciation1970To1975 === undefined) {
+    return { line26g: 0 };
+  }
+  // With only 1970–1975 additional depreciation stated, line 26a is 0 and line 26d still counts (line-26d::b01).
+  const line26a = roundDollars(after1975 ?? 0);
   const line26b = roundDollars(Math.min(line24, line26a) * section1250Percentage(sale));
   const line26c = atLeast(0, line24 - line26a);
   if (sale.residentialRental || line24 <= line26a) {
     return { line26a, line26b, line26c, line26g: line26b };
   }
-  const line26d = roundDollars(sale.additionalDepreciation1970To1975 ?? 0);
+  // "If straight line depreciation exceeds the actual depreciation for the period after 1975, reduce line 26d by the excess" (line-26d::b01).
+  const line26d = atLeast(
+    0,
+    roundDollars(sale.additionalDepreciation1970To1975 ?? 0) -
+      roundDollars(sale.straightLineExcessAfter1975 ?? 0),
+  );
   const line26e = Math.min(line26c, line26d);
   return { line26a, line26b, line26c, line26d, line26e, line26g: line26b + line26e };
 }
@@ -250,10 +269,42 @@ function farmlandWithNoRecapture(sale: BusinessPropertySaleFactValue): boolean {
 }
 
 /*
- * Where the property goes (the chart): held 1 year or less, ordinary property,
- * or an abandonment (not a sale or exchange: line-10::b01), Part II; held more
- * than 1 year at a gain, Part III for the recapture kinds; land, a loss, and
- * farmland with no recapture, Part I.
+ * The months an animal held for draft, breeding, dairy or sporting purposes is
+ * held before its sale is a section 1231 transaction: cattle and horses "held
+ * for 24 months or more from acquisition date", other livestock 12 months or
+ * more (irs-4797-inst-2025::sec::part-i::b01). Poultry never: "Livestock does
+ * not include poultry" (part-i::b02), and section 1231(b)(3): "Such term does
+ * not include poultry".
+ */
+const LIVESTOCK_MONTHS: Record<LivestockKind, number | undefined> = {
+  cattle_or_horse: 24,
+  other_livestock: 12,
+  poultry: undefined,
+};
+
+/* Held long enough for section 1231: more than 1 year, or an animal's months (an inherited one counts as more than 1 year). */
+function heldForSection1231(sale: BusinessPropertySaleFactValue): boolean {
+  if (sale.animal === undefined) return heldMoreThanOneYear(sale.dateAcquired, sale.dateSold);
+  const months = LIVESTOCK_MONTHS[sale.animal];
+  if (months === undefined) return false;
+  if (sale.dateAcquired === INHERITED) return true;
+  return heldAtLeastMonths(sale.dateAcquired, sale.dateSold, months);
+}
+
+/*
+ * Raised livestock sold at a gain goes to Part I (the chart, rows 7c and 8c,
+ * where-to-make-first-entry-for-certain-items::b02, b03): an animal with no
+ * depreciation has none to recapture.
+ */
+const raisedAnimal = (sale: BusinessPropertySaleFactValue): boolean =>
+  sale.animal !== undefined && !((sale.depreciationAllowed ?? 0) > 0);
+
+/*
+ * Where the property goes (the chart): held 1 year or less (an animal: its
+ * months), ordinary property, or an abandonment (not a sale or exchange:
+ * line-10::b01), Part II; held long enough at a gain, Part III for the
+ * recapture kinds; land, a loss, raised livestock and farmland with no
+ * recapture, Part I.
  */
 export function placeProperty(
   sale: BusinessPropertySaleFactValue,
@@ -265,14 +316,14 @@ export function placeProperty(
       : sale.description;
   const partial = sale.partialDisposition;
   const row = saleRow(sale, description, grossSalesPrice);
-  if (
-    sale.kind === "ordinary" ||
-    sale.abandoned === true ||
-    !heldMoreThanOneYear(sale.dateAcquired, sale.dateSold)
-  ) {
+  if (sale.kind === "ordinary" || sale.abandoned === true || !heldForSection1231(sale)) {
     return { part: "part_ii", row, partial };
   }
-  if (!PART_III_KINDS.includes(sale.kind) || farmlandWithNoRecapture(sale)) {
+  if (
+    !PART_III_KINDS.includes(sale.kind) ||
+    farmlandWithNoRecapture(sale) ||
+    raisedAnimal(sale)
+  ) {
     return { part: "part_i", row, partial };
   }
   const column = partIIIColumn(sale, description, grossSalesPrice);
@@ -293,6 +344,9 @@ export function saleGap(
     sale.kind === "section_1252" || sale.lowIncomeHousing === true || sale.kind === "section_1255";
   if (needsDate && sale.dateAcquired === INHERITED) {
     return `${sale.description}: inherited property whose recapture percentage needs the holding period; the engine does not figure it.`;
+  }
+  if (sale.animal === "cattle_or_horse" && sale.dateAcquired === INHERITED) {
+    return `${sale.description}: inherited cattle or horses, which are section 1231 property only when held 24 months or more (irs-4797-inst-2025::sec::part-i::b01); inherited property counts only as held more than 1 year, and the engine does not figure it.`;
   }
   if (sale.section126ExcludedPayments !== undefined && !sale.section126PaymentsReceived) {
     return `${sale.description}: section 126 payments with no date received (line 29a's percentage needs it).`;
