@@ -265,6 +265,38 @@ describe("FTB 3801-CR on the leonin return (no FTB 3801, no Schedule P)", () => 
     expect(run.form540("48_tax_after_credits")).toBe(0);
   });
 
+  /*
+   * 3801-cr-F3: "the total of all business credits ... including the carryover
+   * of any business credit under a former provision of that chapter ... shall
+   * not reduce the 'net tax' ... by more than five million dollars"
+   * (ca-rtc-2025::sec::s17039.4::a); the low-income housing credit is not a
+   * business credit (::c-11). With no Schedule P, the orphan drug carryover
+   * (code 185, former section 17057) stops at $5,000,000; the housing credit
+   * does not count against the limit.
+   */
+  it("with no Schedule P, a passive business credit stops at the $5,000,000 limit", () => {
+    const orphanDrug = creditFact(leonin, "kings-river-research", {
+      creditCode: "185",
+      column: "prior_year_unallowed",
+      amount: 6_000_000,
+      activity: { name: "Kings River Ag Analytics LP", rentalRealEstate: false },
+    });
+    const facts = leonin.facts.map((fact) => {
+      if (fact.key === orphanDrug.key) return orphanDrug;
+      if (fact.key !== "rental.property.olive-house") return fact;
+      return { ...fact, value: { ...(fact.value as object), rentsReceived: 60_000_000 } };
+    });
+    const run = evaluate(leonin, facts);
+    expect(run.files("schedule-p")).toBe(false);
+    expect(run.form540("35_total_tax_after_credits") as number).toBeGreaterThan(6_000_000);
+    expect(run.line("1.line.17_passive_activity_credits_allowed")).toBe(6_002_400);
+    expect([run.form540("43_credit_code"), run.form540("43_credit_amount")]).toEqual([
+      "185",
+      5_000_000,
+    ]);
+    expect([run.form540("44_credit_code"), run.form540("44_credit_amount")]).toEqual(["172", 2400]);
+  });
+
   it("a separate return living with the spouse: the housing credit is on line 4 and gets no offset", () => {
     const decisions = withDecision(
       leonin,
