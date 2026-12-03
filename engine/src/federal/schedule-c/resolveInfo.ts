@@ -80,7 +80,7 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
         Object.fromEntries([
           ...malformedKeys.map((key) => [key, undefined]),
           ...unlinkedKeys.map((key) => [key, undefined]),
-          // MANUAL EDIT: line 5 waits for "sells goods" and Part III, line 31 for line G and a loss for line 32, line 30 for the home office.
+          // MANUAL EDIT: line 5 waits for "sells goods" and Part III, line 31 for line G (with line G No, the prior year passive loss) and a loss for line 32, line 30 for the home office.
           ...businesses
             .filter(
               (business) =>
@@ -88,6 +88,8 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 costOfGoodsSoldOpen(business.value) ||
                 headerAnswerOpen(business.value) ||
                 business.value.materiallyParticipated === undefined ||
+                (business.value.materiallyParticipated === false &&
+                  business.value.priorYearUnallowedLoss === undefined) ||
                 homeOfficeOpen(business.value.homeOffice) ||
                 vehicleAnswersOpen(business.value) ||
                 (business.value.homeOfficeActual !== undefined &&

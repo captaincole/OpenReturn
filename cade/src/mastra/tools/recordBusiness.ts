@@ -158,6 +158,11 @@ export const recordBusiness = createTool({
       .describe("Line E: business address, if not the home address"),
     accountingMethod: z.enum(["cash", "accrual", "other"]).optional().describe("Line F"),
     materiallyParticipated: z.boolean().optional().describe("Line G"),
+    priorYearUnallowedLoss: amount
+      .optional()
+      .describe(
+        "Ask when line G is No: losses of this business from earlier years that the passive loss rules did not allow then (from the 2024 Form 8582 worksheets); 0 if none",
+      ),
     startedThisYear: z.boolean().optional().describe("Line H"),
     paymentsRequire1099: z.boolean().optional().describe("Line I"),
     sellsGoods: z

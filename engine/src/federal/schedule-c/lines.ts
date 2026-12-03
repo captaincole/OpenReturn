@@ -214,12 +214,13 @@ export function profitBeforeLossRules(
  * Line 31: line 29 less line 30. irs-1040sc-inst-2025::sec::line-31::b01–b02:
  * a loss waits for the at-risk and passive loss rules. With line G "Yes" and all
  * investment at risk (box 32a), neither reduces the loss
- * (irs-1040sc-inst-2025::sec::line-32::b02), so line 31 takes it. With line G
- * "Yes" and box 32b, Form 6198 figures the loss and the passive rules do not
- * apply (::line-32::b03): line 31 takes the loss Form 6198 allows (atRisk.ts),
- * blank while it waits. Form 8582 (line G "No") is not modeled: line 31 stays
- * blank then, and a profit with line G "No" (or unanswered) may carry
- * prior-year passive losses. A home office whose line 30 is blank leaves line 31
+ * (irs-1040sc-inst-2025::sec::line-32::b02), so line 31 takes it. With box 32b,
+ * Form 6198 figures the loss and the passive rules do not apply (::line-32::b03):
+ * line 31 takes the loss Form 6198 allows (atRisk.ts), blank while it waits.
+ * Line G "No" is a passive activity (passiveLossGap): a profit with no prior
+ * year unallowed passive loss is the net profit (line-31::b01); a loss or a
+ * prior year loss needs Form 8582, which does not take Schedule C businesses,
+ * so line 31 is blank then. A home office whose line 30 is blank leaves line 31
  * blank too. Schedule SE line 2 and Schedule 1 line 3 take this amount.
  */
 export function netProfit(
@@ -227,8 +228,25 @@ export function netProfit(
   onReturn: readonly BusinessFactValue[],
 ): number | undefined {
   const line31 = profitBeforeLossRules(business, onReturn);
-  if (line31 === undefined || business.materiallyParticipated !== true) return undefined;
+  if (line31 === undefined || business.materiallyParticipated === undefined) return undefined;
+  if (!business.materiallyParticipated && passiveLimitApplies(business, line31) !== false) {
+    return undefined;
+  }
   // MANUAL EDIT: with some investment not at risk a profit goes through Form 6198 too, for recapture.
   if (business.allInvestmentAtRisk === false) return allowedBusinessLoss(business, line31);
   return line31 >= 0 || business.allInvestmentAtRisk === true ? line31 : undefined;
 }
+
+/*
+ * A passive business (line G "No"): whether Form 8582 decides line 31 — a loss,
+ * or a profit with a prior year unallowed passive loss (irs-1040sc-inst-2025::sec::line-31::b01;
+ * line-g::b06). Undefined while the prior year loss is not stated.
+ */
+export function passiveLimitApplies(business: BusinessFactValue, line29Less30: number) {
+  if (line29Less30 < 0) return true;
+  const prior = business.priorYearUnallowedLoss;
+  return prior === undefined ? undefined : prior > 0;
+}
+
+export const PASSIVE_LOSS_GAP =
+  "Line G is No, so this business is a passive activity, and its loss or its prior year unallowed passive loss goes through Form 8582 before line 31 (irs-1040sc-inst-2025::sec::line-31::b01); the engine's Form 8582 does not take Schedule C businesses.";

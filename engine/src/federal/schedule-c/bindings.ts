@@ -32,6 +32,8 @@ import {
   netProfit,
   netReceipts,
   otherExpensesTotal,
+  PASSIVE_LOSS_GAP,
+  passiveLimitApplies,
   profitBeforeLossRules,
   tentativeProfit,
   totalExpenses,
@@ -127,7 +129,8 @@ function squareFeet(info: ScheduleCFilingInfo, which: "homeSquareFeet" | "busine
 
 /*
  * A loss reaches line 31 (then Schedule 1 line 3, Schedule SE line 2) only after the at-risk
- * (Form 6198) and passive (Form 8582) limits; line G "No" can bring prior-year passive losses.
+ * (Form 6198) and passive (Form 8582) limits; line G "No" can bring prior-year passive losses,
+ * and Form 8582 then decides line 31 (a gap: lines.ts PASSIVE_LOSS_GAP).
  */
 function line31(info: ScheduleCFilingInfo) {
   const business = businessOf(info);
@@ -138,7 +141,10 @@ function line31(info: ScheduleCFilingInfo) {
     homeOfficeUnsupported(business, info) ??
     heldByInterestLimit(
       info,
-      () => notAtRiskLoss(business, onReturn) ?? netProfit(business, onReturn),
+      () =>
+        passiveUnsupported(business, onReturn) ??
+        notAtRiskLoss(business, onReturn) ??
+        netProfit(business, onReturn),
     )
   );
 }
@@ -186,6 +192,13 @@ function vehicleUnsupported(info: ScheduleCFilingInfo): Unsupported | undefined 
   const business = businessOf(info);
   const gap = business ? carAndTruckGap(business) : undefined;
   return gap ? unsupported(gap) : undefined;
+}
+
+// MANUAL EDIT: a passive business's loss, or prior year loss, needs Form 8582 (lines.ts passiveLimitApplies).
+function passiveUnsupported(business: BusinessFactValue, onReturn: readonly BusinessFactValue[]) {
+  const beforeLimits = profitBeforeLossRules(business, onReturn);
+  if (business.materiallyParticipated !== false || beforeLimits === undefined) return undefined;
+  return passiveLimitApplies(business, beforeLimits) ? unsupported(PASSIVE_LOSS_GAP) : undefined;
 }
 
 // MANUAL EDIT: a Form 7205 deduction the engine cannot place (federal/7205/figures.ts) stops line 27a.

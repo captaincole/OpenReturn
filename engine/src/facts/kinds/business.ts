@@ -149,6 +149,13 @@ export interface BusinessFactValue {
   homeOfficeActual?: HomeOfficeAnswers;
   /* Line 13 and Part V amortization through Form 4562; expenses.depreciation is then left out. */
   depreciation?: ActivityDepreciation;
+  /*
+   * Line G "No" (a passive activity): this business's passive activity losses
+   * from earlier years that were not allowed then (the 2024 Form 8582
+   * worksheets), as a positive amount; 0 when none. A profit with none goes on
+   * line 31 in full (irs-1040sc-inst-2025::sec::line-31::b01).
+   */
+  priorYearUnallowedLoss?: number;
   /* Line 32a (true) or 32b (false): all of the investment in the business is at risk. Asked for a loss. */
   allInvestmentAtRisk?: boolean;
   /* Form 6198's amounts at risk, asked for a loss with box 32b (atRisk.ts). */
@@ -277,6 +284,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     // One method for line 30: the simplified method or Form 8829.
     (fields.homeOffice === undefined || fields.homeOfficeActual === undefined) &&
     isActivityDepreciation(fields.depreciation) &&
+    isAmount(fields.priorYearUnallowedLoss) &&
     isOptionalBoolean(fields.allInvestmentAtRisk) &&
     isAtRiskAmounts(fields.atRisk) &&
     isOptionalText(fields.otherAccountingMethod) &&
