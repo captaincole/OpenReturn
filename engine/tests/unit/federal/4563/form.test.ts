@@ -152,7 +152,13 @@ describe("Form 4563 who files", () => {
 
   it("while the form waits, the shared deduction and both MAGI lines wait, not the full amounts", () => {
     const run = evaluate([...withoutExclusion, row("foreign", TAXPAYER_KEY, { interest: 500 })]);
-    expect(typeof run.value("form-1040", "line.11b")).toBe("number");
+    /*
+     * Line 6b waits too: with Form 4563, Pub. 915 Worksheet 1 line 5 adds its line 15
+     * (federal/1040/income.ts line6b). So lines 9 and 11b wait, not $0 for line 6b.
+     */
+    expect(run.field("form-1040", "line.6b")).toMatchObject({ ok: false });
+    expect(run.field("form-1040", "line.11b")).toMatchObject({ ok: false });
+    expect(run.field("form-1040", "line.11b")).not.toMatchObject(UNSUPPORTED);
     expect(run.field("form-1040", "line.12e")).toMatchObject({ ok: false });
     expect(run.field("form-1040", "line.12e")).not.toMatchObject(UNSUPPORTED);
     expect(run.value("schedule-1-a", "0.line.3_modified_agi")).toBeUndefined();
