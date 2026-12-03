@@ -32,8 +32,9 @@ import type { Form8990FilingInfo, PassThroughOnReturn } from "./filingInfo.js";
  * partnership." So the form files for a partnership's excess business interest
  * expense, this year's or carried; and for a taxpayer the answers say is not a
  * small business taxpayer, with business interest or a carryforward. A
- * business whose 2025 gross receipts alone are above the $31 million test
- * (Schedule C line 1) files it too until the answers say otherwise: its
+ * business with interest, when the 2025 gross receipts of all the return's
+ * businesses (Schedule C line 1) together are above the $31 million test,
+ * files it too until the answers say otherwise: its
  * average for the 3 prior years needs the taxpayer's answer, which the form
  * then asks for. Interest of an excepted business (an employee's, an electing
  * real property or farming business) is not business interest: Schedule E and
@@ -58,7 +59,7 @@ function fallbacks(
       triggeredByFactKeys: [BUSINESS_INTEREST_LIMIT_KEY],
     },
     {
-      rule: "fallback: a business with interest expense and 2025 gross receipts above $31 million, no small business answer yet",
+      rule: "fallback: a business with interest expense, the businesses' 2025 gross receipts together above $31 million, no small business answer yet",
       value: figures.small === undefined && large.length > 0,
       triggeredByFactKeys: large,
     },
