@@ -133,6 +133,8 @@ export interface LikeKindExchangeFactValue {
   otherPropertyReceived?: ExchangeOtherPropertyReceived;
   /* Lines 15 and 18: commissions, escrow, title and other costs of the exchange the taxpayer paid. */
   exchangeExpenses?: number;
+  /* The Form 1099-S (form1099S.ts) that reports the property given up, so Schedule D does not ask for it again. */
+  form1099SKey?: string;
   /*
    * A main home given up: the section 121 exclusion figured with Pub. 523
    * (irs-8824-inst-2025::sec::property-used-as-home::b01). Absent: none.
