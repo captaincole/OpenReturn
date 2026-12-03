@@ -15,6 +15,7 @@ import { DAISE_TAX_YEAR, DAISE_USER_ID, daiseFacts } from "./facts.js";
 
 /* Every form the engine files for these facts, upstreams first. */
 export const FORM_IDS = [
+  "form-4562",
   "schedule-f",
   "schedule-se",
   "schedule-1",

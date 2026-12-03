@@ -85,6 +85,14 @@ describe("the answers it waits on", () => {
     expect(missing.value(L14A)).toBe(-605000);
     expect(missing.value(L16)).toBeUndefined();
     expect(missing.value(COLUMN_C_8P)).toBeUndefined();
+    // schedule-ca-F25: column B waits with column C; alone it would take out the $289,000 add-back.
+    expect(missing.value(CA("1.line.b8p_federal"))).toBe(289000);
+    expect(missing.value(COLUMN_B_8P)).toBeUndefined();
+    // Lines 10 and 27, and Form 540 line 17, wait with it.
+    expect(missing.value(CA("2.line.b10_subtractions"))).toBeUndefined();
+    expect(missing.value(CA("3.line.c27_additions"))).toBeUndefined();
+    expect(missing.value("form-540.line.17_ca_agi")).toBeUndefined();
+    expect(evaluate(egeanin).value("form-540.line.17_ca_agi")).toBeDefined();
   });
 
   it("asks for the prior adjustments only with a carryover", () => {

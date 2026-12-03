@@ -14,6 +14,7 @@ import {
   makeBusinessFactKey,
   makeFarmFactKey,
   makeRentalFactKey,
+  makeSmallEmployerPlanFactKey,
   RENTAL_KEYS,
   type BusinessFactValue,
   type FarmFactValue,
@@ -137,5 +138,41 @@ describe("Schedule CA line 6: a farm's stated depreciation", () => {
     expect(gap("schedule-ca.0.line.b6_subtractions")).toBe(false);
     expect(value("schedule-ca.0.line.b6_subtractions")).toBeUndefined();
     expect(missing(facts)).toContain(FARM);
+  });
+});
+
+/*
+ * schedule-ca-F28: the federal Form 8881 credit takes its amount off the
+ * farm's deduction (usc-26-2025::sec::s45e::e-2). California does not apply
+ * federal credits (ca-rtc-2025::sec::s17024.5::b-9), and line 6 adjusts for
+ * "special credits" (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01):
+ * column B gives the reduction back.
+ */
+describe("Schedule CA line 6: a farm's Form 8881 startup credit", () => {
+  const plan = stated(
+    makeSmallEmployerPlanFactKey("walnut-401k"),
+    {
+      name: "Walnut Farm 401(k)",
+      activityKey: FARM,
+      startupCosts: {
+        creditYear: 1,
+        employeesBeforeFirstCreditYear: 10,
+        qualifiedCosts: 6000,
+        eligibleNonHighlyCompensated: 10,
+        deductedOn: "supplies",
+      },
+    },
+    "self_employment",
+  );
+  const walnuts = { ...farm(5000), expenses: { depreciation: 5000, supplies: 8000 } };
+
+  it("$2,500 off supplies federally (10 employees at $250): column B gives the $2,500 back", () => {
+    const { value } = run(withFacts(withActivity(FARM, walnuts, "self_employment"), [plan]));
+    expect(value("schedule-ca.0.line.b6_subtractions")).toBe(2500);
+  });
+
+  it("no plan: nothing on column B", () => {
+    const { value } = run(withActivity(FARM, walnuts, "self_employment"));
+    expect(value("schedule-ca.0.line.b6_subtractions")).toBeUndefined();
   });
 });

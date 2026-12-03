@@ -12,8 +12,25 @@
  *   (usc-26-2025::sec::s409a::a-1-B), which the engine does not hold. Dollars
  *   and cents; 0 for none. Asked when W-2 box 12 code Z or Form 1099-MISC box
  *   15 has an amount. The federal amount is additional_taxes.section_409a_interest.
+ *
+ * Form 540NR line 73 takes the same taxes on the income California taxes,
+ * which for a nonresident is only "the gross income from sources within this
+ * state" (ca-rtc-2025::sec::s17951::a; 540nr/DECISIONS.md row 540nr-2):
+ *
+ * - section409ACaliforniaIncome: a number, the part of the section 409A
+ *   income (W-2 box 12 code Z, Form 1099-MISC box 15) that is in California
+ *   income, Schedule CA (540NR) column E. Dollars and cents; 0 for none.
+ *   Asked on Form 540NR when there is section 409A income.
+ * - section453ACaliforniaObligations: a list of DeferredTaxObligation
+ *   (facts/kinds/additionalTaxes.ts), the section 453A obligations whose gain
+ *   California taxes on Form 540NR (a sale while a resident, or of California
+ *   property), with California's unrecognized gain; [] for none. Asked on
+ *   Form 540NR when the federal list (additional_taxes.section_453a_obligations)
+ *   has an obligation.
  */
 
 export const CA_OTHER_TAX_KEYS = {
   section409AInterest: "ca_return.section_409a_interest",
+  section409ACaliforniaIncome: "ca_return.section_409a_california_income",
+  section453ACaliforniaObligations: "ca_return.section_453a_california_obligations",
 } as const;

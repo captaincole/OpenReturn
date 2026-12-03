@@ -299,12 +299,15 @@ describe("Form 4797 waits and gaps", () => {
     expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBe(46400);
   });
 
-  it("Pub. 596 Worksheet 1 is a gap for a Form 4797 filer", () => {
-    const info = { mustFile: { "form-4797": { value: true } } } as unknown as Parameters<
-      typeof worksheet1
-    >[1];
-    expect(worksheet1({} as Parameters<typeof worksheet1>[0], info, 0)).toMatchObject({
+  it("Pub. 596 Worksheet 1 takes a Form 4797 filer's gain on line 6, and its gap", () => {
+    const filer = { mustFile: { "form-4797": { value: true } } };
+    const info = (extra: object) =>
+      ({ ...filer, ...extra }) as unknown as Parameters<typeof worksheet1>[1];
+    const form = {} as Parameters<typeof worksheet1>[0];
+    expect(worksheet1(form, info({}), 0)).toEqual({ kind: "line14", amount: 0 });
+    expect(worksheet1(form, info({ form4797Gap: "no price" }), 0)).toEqual({
       kind: "unsupported",
+      reason: "Form 4797: no price",
     });
   });
 });

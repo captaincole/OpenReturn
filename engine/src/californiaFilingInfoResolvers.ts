@@ -28,6 +28,7 @@ import { form540MustFile } from "./state/ca/540nr/mustFile.js";
 import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
 import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
 import { resolveStatedAdjustments } from "./state/ca/schedule-ca/statedAdjustments.js";
+import { treatyMissingInputs } from "./state/ca/schedule-ca/treatyAnswers.js";
 
 /*
  * Form 540 line 5: a qualifying surviving spouse/RDP enters the year the spouse
@@ -154,6 +155,8 @@ export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingI
           ? missingInputs({ [CA_MISC_DEDUCTION_KEYS.investmentFees]: caInvestmentFees })
           : []),
         ...activityMissingInputs,
+        // A treaty exemption on Schedule 1 line 8z: does California exempt it too (line 8z column C)?
+        ...(files540 ? treatyMissingInputs(inputs) : []),
       ],
     },
     caInvestmentFees,

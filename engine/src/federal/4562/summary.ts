@@ -59,8 +59,8 @@ function claimOf(depreciation: ScopedDepreciation, line5IsZero: boolean): number
  */
 function sharesOf(figures: Section179Figures, claimants: Section179Part[]): Section179Share[] {
   const total = figures.line12;
-  if (figures.gap !== undefined)
-    return claimants.map(() => ({ line12: undefined, gap: figures.gap }));
+  const gap = figures.gap ?? figures.line7Gap;
+  if (gap !== undefined) return claimants.map(() => ({ line12: undefined, gap }));
   if (total === undefined) return claimants.map(() => ({ line12: undefined }));
   if (claimants.length === 1) return [{ line12: total }];
   if (total === 0) return claimants.map(() => ({ line12: 0 }));

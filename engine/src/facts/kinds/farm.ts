@@ -15,8 +15,10 @@ import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
 import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
+import { isIsoDate, type VehicleUse } from "./depreciation.js";
 import { differentialWageCreditByActivity } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
+import { isVehicleUse } from "./listedProperty.js";
 import { paidLeaveFigures } from "./paidFamilyLeave.js";
 import { reducedExpenses, smallEmployerPlanReductions } from "./smallEmployerPlan.js";
 import { workOpportunityCreditByActivity } from "./workOpportunity.js";
@@ -58,12 +60,24 @@ export interface FarmExpenses {
   veterinaryBreedingMedicine?: number; // 31
 }
 
-/* A car or truck the farm used; line 10 takes its parking and tolls and its standard mileage amount. */
+/*
+ * A car or truck the farm used; line 10 takes its parking and tolls and its
+ * standard mileage amount. A vehicle deduction on Schedule F files Form 4562
+ * Part V (irs-4562-inst-2025::sec::who-must-file::b01): lines 24a and 24b,
+ * columns (a) to (c) of Section A and Section B for each vehicle
+ * (federal/4562/resolveInfo.ts farmCopies), so the farm is asked for them.
+ */
 export interface FarmVehicle {
   businessMiles: number;
   /* True when line 10 uses the standard mileage rate for this vehicle; false for actual expenses. */
   standardMileageRate: boolean;
   parkingAndTolls?: number;
+  /* Form 4562 line 26 or 27 column (a): "2022 Ford F-150". */
+  description?: string;
+  /* Column (b), YYYY-MM-DD: the date placed in service. */
+  placedInService?: string;
+  /* Lines 30 to 36 (Section B); its business miles are this vehicle's businessMiles. */
+  use?: Omit<VehicleUse, "businessMiles">;
 }
 
 /* Line 12: soil and water conservation expenses, at most 25% of gross income from farming. */
@@ -197,6 +211,10 @@ export interface FarmFactValue {
   smallEmployerHealthCredit?: number;
   /* The farm placed property in service in 2025, elected section 179 or began amortization: Form 4562. */
   newDepreciableProperty?: boolean;
+  /* Form 4562 line 24a, for the farm's vehicles: evidence supports the business use claimed. */
+  vehicleEvidence?: boolean;
+  /* Form 4562 line 24b: the evidence is written. Asked after a Yes on line 24a. */
+  vehicleEvidenceWritten?: boolean;
   /*
    * FTB 3885A: California's depreciation and amortization for the amount in
    * expenses.depreciation (line 14), when that amount is stated without the Form
@@ -280,6 +298,8 @@ const BOOLEAN_FIELDS = [
   "cccLoanElection",
   "newDepreciableProperty",
   "allInvestmentAtRisk",
+  "vehicleEvidence",
+  "vehicleEvidenceWritten",
 ] as const;
 
 const INVENTORY_METHODS = ["cost", "lower_of_cost_or_market", "farm_price", "unit_livestock_price"];
@@ -306,7 +326,10 @@ const isVehicle = (entry: Record<string, unknown>) =>
   isNumber(entry.businessMiles) &&
   isAmount(entry.businessMiles) &&
   typeof entry.standardMileageRate === "boolean" &&
-  isAmount(entry.parkingAndTolls);
+  isAmount(entry.parkingAndTolls) &&
+  (entry.description === undefined || typeof entry.description === "string") &&
+  (entry.placedInService === undefined || isIsoDate(entry.placedInService)) &&
+  (entry.use === undefined || isVehicleUse({ ...(entry.use as object), businessMiles: 0 }));
 
 const isOtherExpense = (entry: Record<string, unknown>) =>
   typeof entry.description === "string" && isNumber(entry.amount) && isAmount(entry.amount);

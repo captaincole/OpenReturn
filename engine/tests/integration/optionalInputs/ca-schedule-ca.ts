@@ -11,7 +11,7 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "a stated label or Part II line 27 amount, recorded only when the taxpayer has one; no other amount depends on it",
   ],
   [
-    /^misc_deductions\.(unreimbursed_employee_expenses|tax_preparation_fees)$/,
-    "Part II lines 19 and 20, recorded only when the taxpayer paid such expenses",
+    /^misc_deductions\.(unreimbursed_employee_expenses|tax_preparation_fees|other_expenses)$/,
+    "Part II lines 19, 20 and 21 (the expenses besides the investment fees), recorded only when the taxpayer paid such expenses",
   ],
 ];

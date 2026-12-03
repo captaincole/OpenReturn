@@ -6,90 +6,28 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  HSA_FAMILY_LIMIT_SHARE_KEY,
-  SPOUSE_KEYS,
-  hsaKeysFor,
-  makeHsaDistributionFactKey,
   makeTaxFavoredAccountsFactKey,
-  makeW2FactKey,
   type HsaDistributionFactValue,
-  type W2FactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import type { Form5329FilingInfo } from "../../../../src/federal/5329/filingInfo.js";
-import type { Form8889FilingInfo, HsaHolder } from "../../../../src/federal/8889/filingInfo.js";
-import { form8889Lines } from "../../../../src/federal/8889/results.js";
-import { evaluateScenario } from "../../../../src/index.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import type { HsaHolder } from "../../../../src/federal/8889/filingInfo.js";
 import type { ScheduleCaFilingInfo } from "../../../../src/state/ca/schedule-ca/filingInfo.js";
 import { partIIStatedBindings } from "../../../../src/state/ca/schedule-ca/partIIStated.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
-import { carlinyaScenario as base } from "../../../scenarios/synthetic/carlinya/index.js";
-
-const FORM = "form-8889";
-const taxpayer = hsaKeysFor("taxpayer");
-const spouse = hsaKeysFor("spouse");
-const template = base.facts.find((fact) => fact.category === "hsa")!;
-const TAXPAYER_W2 = makeW2FactKey("inland-basin-water");
-const SPOUSE_W2 = makeW2FactKey("palouse-freight");
-const SA_KEY = makeHsaDistributionFactKey("evergreen-hsa", "code-1");
-
-const answer = (key: string, value: unknown, category = "hsa"): TaxFactRow => ({
-  ...template,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-const SINGLE = decisionRow({
-  userId: base.userId,
-  taxYear: base.taxYear,
-  key: "decisions.scope.filing_status",
-  decision: "single",
-  rationale: "test",
-});
-
-/* Carlinya's return with every HSA fact replaced by `facts`. */
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = []) {
-  const replaced = new Set(facts.map((fact) => fact.key));
-  const kept = base.facts.filter(
-    (fact) =>
-      !replaced.has(fact.key) && fact.category !== "hsa" && fact.key !== HSA_FAMILY_LIMIT_SHARE_KEY,
-  );
-  const replacedDecisions = new Set(decisions.map((row) => row.decisionKey));
-  const result = evaluateScenario({
-    filing: { id: "form-8889-law-audit", taxYear: base.taxYear },
-    facts: [...kept, ...facts],
-    decisions: [
-      ...base.decisions.filter((row) => !replacedDecisions.has(row.decisionKey)),
-      ...decisions,
-    ],
-    authEmail: null,
-  });
-  const info = result.filingInfo as Form8889FilingInfo & Form5329FilingInfo;
-  const value = (formId: string, id: string) => {
-    const found = result.forms
-      .get(formId)
-      ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-    return found?.ok ? found.value : undefined;
-  };
-  const copies = (info.hsaHolders ?? []).map((holder) => form8889Lines(info, holder));
-  const missing = () => info.missingInputs?.[FORM] ?? [];
-  return { value, copies, missing, info };
-}
-
-const w2WithCodeW = (key: string, amount: number): TaxFactRow => {
-  const row = base.facts.find((fact) => fact.key === key)!;
-  return { ...row, value: { ...(row.value as W2FactValue), box12: [{ code: "W", amount }] } };
-};
-/* Both W-2s with no box 12, so line 9 is blank. */
-const noCodeW = [w2WithCodeW(TAXPAYER_W2, 0), w2WithCodeW(SPOUSE_W2, 0)].map((row) => ({
-  ...row,
-  value: { ...(row.value as W2FactValue), box12: [] },
-}));
-const born1985 = [
-  answer("identity.dob", "04/04/1985", "identity"),
-  answer(SPOUSE_KEYS.dob, "05/05/1985", "identity"),
-];
+import {
+  FORM,
+  SA_KEY,
+  SINGLE,
+  SPOUSE_W2,
+  TAXPAYER_W2,
+  answer,
+  base,
+  born1985,
+  evaluate,
+  noCodeW,
+  spouse,
+  taxpayer,
+  w2WithCodeW,
+} from "./harness.js";
 
 describe("8889-F1: one Form 8889 for each spouse, each with its own limit", () => {
   /* Each spouse self-only all year with $3,000 of code W; the taxpayer also put in $1,000. */

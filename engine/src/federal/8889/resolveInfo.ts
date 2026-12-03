@@ -13,11 +13,14 @@ import {
 import { sum } from "../../money.js";
 import {
   factsInCategory,
+  filingStatusOf,
   missingInputs,
   resolveMustFile,
   w2Owner,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { claimable } from "../1040/answers.js";
+import { resolve8853Info } from "../8853/resolveInfo.js";
 import type { Form8889FilingInfo, HsaHolder } from "./filingInfo.js";
 import { holderInputs } from "./missing.js";
 
@@ -45,14 +48,29 @@ export function resolve8889Info(inputs: ResolverInputs): Form8889FilingInfo {
   const filers =
     files && holders.length === 0 ? [holderOf(inputs, "taxpayer", joint, true)!] : holders;
   const share = numberFact(inputs.factByKey.get(HSA_FAMILY_LIMIT_SHARE_KEY));
-  return {
+  const info: Form8889FilingInfo = {
     mustFile: { "form-8889": resolution },
-    missingInputs: {
-      "form-8889": files ? missingInputs(holderInputs(filers, inputs, share)) : [],
-    },
     hsaHolders: files ? filers : [],
     hsaFamilyLimitShare: share,
     hsaEmployerContributions: employerContributions(inputs, () => true),
+  };
+  return {
+    ...info,
+    missingInputs: {
+      "form-8889": files ? missingInputs(holderInputs(inputs, linesInfo(inputs, info))) : [],
+    },
+  };
+}
+
+/* The filing info the lines read (the excess employer question reads line 8). */
+function linesInfo(inputs: ResolverInputs, info: Form8889FilingInfo): Form8889FilingInfo {
+  const archer = resolve8853Info(inputs);
+  return {
+    ...info,
+    filingStatus: filingStatusOf(inputs),
+    form8853Lines: archer.form8853Lines,
+    form8853Expected: archer.form8853Expected,
+    form8853ArcherSpouseSelfOnly: archer.form8853ArcherSpouseSelfOnly,
   };
 }
 
@@ -79,6 +97,7 @@ function holderOf(
     string | undefined;
   const failureFact = factByKey.get(keys.lastMonthRuleFailure);
   const failure = readLastMonthRuleFailure(failureFact);
+  const dependent = claimable(inputs);
   return {
     owner,
     coverageType: factByKey.get(keys.coverageType) as HsaCoverageType | undefined,
@@ -86,8 +105,15 @@ function holderOf(
     familyCoverageMonths: numberFact(factByKey.get(keys.familyCoverageMonths)),
     eligibleOnDecember1: booleanFact(factByKey.get(keys.eligibleOnDecember1)),
     decemberCoverageType: coverageTypeFact(factByKey.get(keys.decemberCoverageType)),
+    medicareMonths: numberFact(factByKey.get(keys.medicareMonths)),
+    claimableAsDependent:
+      owner === "taxpayer" ? dependent.claimableTaxpayer : dependent.claimableSpouse,
     ownContributions: numberFact(factByKey.get(keys.ownContributions)),
     employerContributions: employer,
+    employerPriorYear: numberFact(factByKey.get(keys.employerPriorYearInCodeW)),
+    employerNextYear: numberFact(factByKey.get(keys.employerPaidNextYear)),
+    excessEmployerInWages: booleanFact(factByKey.get(keys.excessEmployerInWages)),
+    excessEarnings: earningsOf(distributions),
     employerGap: unplaced ? UNPLACED_W2 : undefined,
     fundingDistribution: numberFact(factByKey.get(keys.fundingDistribution)),
     distributionsTotal:
@@ -151,6 +177,12 @@ function distributionRows(
     .map((row) => row.value as HsaDistributionFactValue)
     .filter((value) => value.box5 === undefined || value.box5 === "HSA")
     .filter((value) => !joint || (value.owner ?? "taxpayer") === owner);
+}
+
+/* Form 1099-SA box 2, earnings on excess contributions, of the person's HSAs; undefined with none. */
+function earningsOf(rows: HsaDistributionFactValue[]): number | undefined {
+  const earnings = rows.map((row) => row.box2).filter((box2) => (box2 ?? 0) > 0);
+  return earnings.length > 0 ? sum(...earnings) : undefined;
 }
 
 function numberFact(value: unknown): number | undefined {

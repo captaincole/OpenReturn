@@ -143,6 +143,7 @@ const identity: TaxFactRow[] = [
 const carlinyaHsa: TaxFactRow[] = [
   hsa(taxpayer.coverageType, "family", "Stated: family HDHP through her employer all of 2025."),
   hsa(taxpayer.coverageMonths, 12, "Stated: eligible on the 1st of every month; Medicare delayed."),
+  hsa(taxpayer.medicareMonths, 0, "Stated: not enrolled in Medicare in 2025 (delayed)."),
   hsa(taxpayer.ownContributions, 2500, "Stated: $2,500 deposited to her HSA for 2025."),
   hsa(taxpayer.rolledOverOrExcessWithdrawn, 800, "Stated: $800 rolled over to her other HSA."),
   hsa(taxpayer.distributionsAllQualified, false, "Stated: some withdrawals were not medical."),
