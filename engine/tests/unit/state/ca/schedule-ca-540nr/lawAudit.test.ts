@@ -154,3 +154,30 @@ describe("schedule-ca-540nr-F18: FTB 3523's credit reduces the research expenses
     );
   });
 });
+
+describe("schedule-ca-540nr-F21: line 3 with a passive Schedule C business", () => {
+  it("FTB 3801 files, so line 3 columns B and C are its gap, not the other business's amounts", () => {
+    const kayaks = {
+      owner: "taxpayer",
+      activity: "Kayak rentals",
+      code: "532284",
+      accountingMethod: "cash",
+      materiallyParticipated: false,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 20000,
+      expenses: { supplies: 4000 },
+    };
+    const { result } = run([
+      ...malenarin.facts,
+      stated("business.kayaks", kayaks, "self_employment"),
+    ]);
+    const field = (id: string) =>
+      result.forms.get("schedule-ca-540nr")?.fields.find((each) => each.fieldId === nr(id))?.result;
+    for (const column of ["1.line.b3_subtractions", "1.line.b3_additions"]) {
+      expect(field(column)).toMatchObject({ ok: false, unsupported: true });
+      expect((field(column) as { reason: string }).reason).toContain("FTB 3801");
+    }
+  });
+});
