@@ -71,6 +71,10 @@ The `corpus` CLI: `npm run corpus` with no args lists all subcommands, `-- <cmd>
 #    or publication.meta.json in sources/<year>/publications/<jurisdiction>/<pub>/.
 #    Leave the PDF beside it; it is gitignored. For an FTB web page instead:
 npm run corpus -- add-html <url> --dir 2025/forms/state/ca/540 --doc-id ca-540-inst-2025
+# 1b. Look through the document for a chart of boxes and arrows (a flowchart with Yes/No
+#     arrows). On a form's face: write its figures file before the sync (see "A chart on the
+#     form face"). In instructions or a publication: not supported yet; the chart's words
+#     stay mixed in the text, so name the page in the pull request.
 # 2. See what's drifted vs the corpus DB:
 npm run corpus -- status            # diff: present / sha-drift / figures / missing / extra / unconfigured / no source
 npm run corpus -- status --strict   # exit non-zero on any drift (for CI/pre-push later)
