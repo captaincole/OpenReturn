@@ -26,7 +26,7 @@ import {
   type SaleForm,
 } from "../../../federal/6252/sale.js";
 import { roundDollars } from "../../../money.js";
-import { californiaAmountsDiffer, californiaPartIAmounts } from "./lines.js";
+import { californiaAmountsDiffer, californiaPartIAmounts, soldToRelatedParty } from "./lines.js";
 
 const yearOf = (date: string): number => Number(date.slice(0, 4));
 
@@ -162,7 +162,8 @@ export function californiaSaleForm(
    * line 29a excludes "dispositions of marketable securities". The engine
    * follows Text B, the specific rule, the same way on both returns.
    */
-  const answers = partIIIAnswers(sale, finalPayment);
+  // Part III only with line 3 "Yes": a related party, in a sale after December 31, 1980 (the form).
+  const answers = soldToRelatedParty(sale) ? partIIIAnswers(sale, finalPayment) : {};
   const withPartIII: SaleForm = { ...form, partIII: answers.answers };
   return {
     ...withPartIII,

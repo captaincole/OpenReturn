@@ -229,6 +229,31 @@ describe("limits and edges", () => {
     expect(soldToRelatedParty(sale({}))).toBe(false);
   });
 
+  /*
+   * 3805e-F3: line 3 asks "Was the property sold to a related party after
+   * December 31, 1980? If 'Yes,' complete Part III" (ca-3805e-face-2025::sec::face-header::b01).
+   * Marketable securities sold to a related party on June 15, 1980 and resold
+   * in 2025: line 3 is "No", so Part III and its $60,000 of line 37 gain stay off.
+   */
+  it("a related-party sale before 1981 completes no Part III, marketable securities too", () => {
+    const party = {
+      name: "A",
+      address: "B",
+      identifyingNumber: "C",
+      marketableSecurities: true,
+      resoldThisYear: true,
+      secondDisposition: { date: "2025-06-01", amountRealized: 100000 },
+    };
+    const run = form(sale({ dateSold: "1980-06-15", relatedParty: party, paymentsPriorYears: 0 }));
+    expect(soldToRelatedParty(run.sale)).toBe(false);
+    expect(run.partIII).toBeUndefined();
+    expect(run.partIIILines).toBeUndefined();
+    const after = form(
+      sale({ dateSold: "1981-01-02", relatedParty: party, paymentsPriorYears: 0 }),
+    );
+    expect(after.partIIILines?.line37).toBe(60000);
+  });
+
   it("Schedule D (540) takes line 26 plus line 37", () => {
     expect(scheduleDGain(40800, 163200)).toBe(204000);
     expect(scheduleDGain(24000, undefined)).toBe(24000);
