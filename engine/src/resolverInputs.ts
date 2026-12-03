@@ -30,7 +30,7 @@ export function makeResolverInputs(opts: {
   const decisionByKey = new Map<string, unknown>();
   for (const decision of opts.decisions) decisionByKey.set(decision.decisionKey, decision.decision);
   // A sale that a document other than Form 1099-B reports is a Form 8949 sale (schedule-d/saleDocuments.ts).
-  const documents = documentSales(facts);
+  const documents = documentSales(facts, decisionByKey);
   return {
     facts,
     factByKey,

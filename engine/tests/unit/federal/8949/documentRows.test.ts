@@ -9,9 +9,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeForm1099SFactKey,
   makeNondividendDistributionFactKey,
+  makeRealEstateSaleFactKey,
   makeRetirementDistributionFactKey,
+  realEstateSaleKeyForForm,
   type NondividendDistributionFactValue,
+  type RealEstateSaleFactValue,
   type RetirementDistributionFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -181,5 +185,134 @@ describe("8949-F8: a charitable gift annuity's Form 1099-R box 3", () => {
     expect(pension.files("form-8949")).toBe(false);
     const noGain = evaluate([withBoxes({}), annuity({ box3: undefined })]);
     expect(noGain.files("form-8949")).toBe(false);
+  });
+});
+
+/*
+ * A sale of real estate held as a capital asset, from the sale fact that names
+ * its Form 1099-S (law audit 8949-F10): "If you receive ... Form 1099-S ...
+ * always report the proceeds (sales price) shown on the form ... in column (d)
+ * of Form 8949" (irs-8949-inst-2025::sec::purpose-of-form::b01).
+ */
+describe("8949-F10: a sale of real estate reported on Form 1099-S", () => {
+  const formKey = makeForm1099SFactKey("test-title", "closing");
+  const form1099S = (box2: number) =>
+    factOf("f-1099s", formKey, "other", {
+      filerName: "Test Title Co",
+      box1: "2025-05-01",
+      box2,
+      box3: "1 Main St",
+    });
+  const saleFact = (change: Partial<RealEstateSaleFactValue>) =>
+    factOf("f-sale", makeRealEstateSaleFactKey("main-st"), "capital_gains", {
+      description: "1 Main St",
+      dateAcquired: "06/01/2015",
+      dateSold: "05/01/2025",
+      form1099SKey: formKey,
+      basis: 150000,
+      use: "investment",
+      ...change,
+    });
+
+  it("land sold for $250,000 with a $150,000 basis is a $100,000 box F gain", () => {
+    const run = evaluate([withBoxes({}), form1099S(250000), saleFact({})]);
+    expect(run.value("form-8949", "1.part2.box_f_long_term_not_on_1099b")).toBe(true);
+    expect(run.value("form-8949", "1.part2.row1_description")).toBe("1 Main St");
+    expect(run.value("form-8949", "1.part2.row1_proceeds")).toBe(250000);
+    expect(run.value("form-8949", "1.part2.row1_cost_basis")).toBe(150000);
+    expect(run.value("form-8949", "1.part2.row1_gain_loss")).toBe(100000);
+    expect(run.line("0.line.10_gain_loss")).toBe(100000);
+    expect(run.value("form-1040", "line.7a")).toBe(100000);
+  });
+
+  /* The instructions' example (part-ii::b29, b30): "EH", ($220,000), -0-. */
+  it("a main home with its gain excluded: codes EH, ($220,000) in (g), -0- in (h)", () => {
+    const run = evaluate([
+      withBoxes({}),
+      form1099S(320000),
+      saleFact({
+        basis: 100000,
+        sellingExpenses: 20000,
+        use: "main_home",
+        mainHome: { meetsEligibilityTest: true },
+      }),
+    ]);
+    expect(run.value("form-8949", "1.part2.row1_proceeds")).toBe(320000);
+    expect(run.value("form-8949", "1.part2.row1_cost_basis")).toBe(100000);
+    expect(run.value("form-8949", "1.part2.row1_adjustment_code")).toBe("EH");
+    expect(run.value("form-8949", "1.part2.row1_adjustment_amount")).toBe(-220000);
+    expect(run.value("form-8949", "1.part2.row1_gain_loss")).toBe(0);
+    expect(run.line("0.line.10_gain_loss")).toBe(0);
+  });
+
+  it("a main home's gain above $250,000 stays taxable", () => {
+    const run = evaluate([
+      withBoxes({}),
+      form1099S(500000),
+      saleFact({ basis: 200000, use: "main_home", mainHome: { meetsEligibilityTest: true } }),
+    ]);
+    expect(run.value("form-8949", "1.part2.row1_adjustment_code")).toBe("H");
+    expect(run.value("form-8949", "1.part2.row1_gain_loss")).toBe(50000);
+    expect(run.value("form-1040", "line.7a")).toBe(50000);
+  });
+
+  it("a main home with its whole gain excluded and no Form 1099-S is not reported", () => {
+    const run = evaluate([
+      withBoxes({}),
+      saleFact({
+        form1099SKey: undefined,
+        grossProceeds: 320000,
+        basis: 100000,
+        use: "main_home",
+        mainHome: { meetsEligibilityTest: true },
+      }),
+    ]);
+    expect(run.files("form-8949")).toBe(false);
+  });
+
+  /* irs-1040sd-inst-2025::sec::capital-assets-held-for::b02, b03: code L, the loss in (g), -0- in (h). */
+  it("a loss on a vacation home with a Form 1099-S is code L with (h) -0-", () => {
+    const run = evaluate([
+      withBoxes({}),
+      form1099S(5000),
+      saleFact({ basis: 6000, use: "personal" }),
+    ]);
+    expect(run.value("form-8949", "1.part2.row1_adjustment_code")).toBe("L");
+    expect(run.value("form-8949", "1.part2.row1_adjustment_amount")).toBe(1000);
+    expect(run.value("form-8949", "1.part2.row1_gain_loss")).toBe(0);
+  });
+
+  it("a Form 1099-S that no fact names asks for its sale, and Schedule D waits", () => {
+    const run = evaluate([withBoxes({}), form1099S(250000)]);
+    expect(run.files("schedule-d")).toBe(true);
+    expect(pendingInputs(run.result).pendingFacts).toContain(realEstateSaleKeyForForm(formKey));
+    expect(run.field("schedule-d", "1.line.16_combined_gain_loss")).not.toMatchObject({
+      unsupported: true,
+    });
+    expect(run.line("1.line.16_combined_gain_loss")).toBeUndefined();
+  });
+
+  /* Pub. 523: no exclusion covers depreciation after May 6, 1997; line 19 does not take it yet. */
+  it("a home's depreciation stays taxable, and Schedule D line 19 is a gap", () => {
+    const run = evaluate([
+      withBoxes({}),
+      form1099S(500000),
+      saleFact({
+        basis: 200000,
+        use: "main_home",
+        mainHome: { meetsEligibilityTest: true, depreciationAfterMay1997: 10000 },
+      }),
+    ]);
+    expect(run.value("form-8949", "1.part2.row1_adjustment_amount")).toBe(-250000);
+    expect(run.value("form-8949", "1.part2.row1_gain_loss")).toBe(50000);
+    expect(run.field("schedule-d", "1.line.19_unrecaptured_sec1250_gain")).toMatchObject({
+      unsupported: true,
+    });
+  });
+
+  it("a main home sale with no answers to the exclusion waits on its own key", () => {
+    const run = evaluate([withBoxes({}), form1099S(320000), saleFact({ use: "main_home" })]);
+    expect(pendingInputs(run.result).pendingFacts).toContain(makeRealEstateSaleFactKey("main-st"));
+    expect(run.line("1.line.16_combined_gain_loss")).toBeUndefined();
   });
 });
