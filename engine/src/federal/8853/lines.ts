@@ -9,12 +9,12 @@ import { atLeast, roundDollars, sum } from "../../money.js";
 /*
  * Line 3 chart: 65% of a self-only deductible, 75% of a family deductible,
  * -0- for a month in Medicare or not eligible; the total over 12
- * (irs-8853-inst-2025::sec::start-here::b01, ::enter-0-on::b01).
+ * (the chart, irs-8853-inst-2025::sec::figure-line-3-limitation-chart::b01).
  */
 export const SELF_ONLY_LIMIT_RATE = 0.65;
 export const FAMILY_LIMIT_RATE = 0.75;
 export const MONTHS_IN_YEAR = 12;
-/* Married filing separately with family coverage: 37.5%, one-half of 75% (::enter-0-on::b02). */
+/* Married filing separately with family coverage: 37.5%, one-half of 75% (::amount-from::b02). */
 export const MFS_FAMILY_DEFAULT_SHARE = 0.5;
 
 /* 2025 HDHP annual deductible limits (irs-8853-inst-2025::sec::high-deductible-health-plan-hdhp::b01). */

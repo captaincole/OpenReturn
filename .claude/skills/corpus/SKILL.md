@@ -33,33 +33,36 @@ The text printed on the form itself is in the corpus too, so a rule that only th
 - The instruction blocks of a combined PDF keep their ids and text: the prose parser still reads every page, and only its blocks on the face are replaced. After a change to the face parser, re-ingest the documents that have a face (`corpus sync --force --doc …`) and re-point citations to the face blocks that moved.
 - Column tables (Form 8949 rows, Form 8283, Form 3800) and the left-margin labels of Forms 1040 and 540 come out readable but not exact.
 
-## A chart on the form face
+## A chart of boxes and arrows
 
-A chart of boxes and arrows (Form 8915-F, "Which lines on this form should I use?") is transcribed by hand into a figures file next to the form: `blank.figures.json`.
+A chart (Form 8915-F's "Which lines on this form should I use?", the QBI Flow Chart in the Form 8995 instructions) is transcribed by hand into a figures file next to the source file: `blank.figures.json` for a form's face, `instructions.figures.json` or `publication.figures.json` for a document.
 
 ```json
 {
   "figures": [
     {
-      "id": "chart-1",
-      "page": 1,
+      "id": "line-3-limitation-chart",
+      "page": 6,
       "title": "<the printed title, word for word>",
-      "start": "claimed",
-      "boxes": { "claimed": "<the box, word for word>", "stop": "STOP! You can’t use Form 8915-F." },
-      "arrows": [{ "from": "claimed", "answer": "No", "to": "stop" }]
+      "keepTitle": true,
+      "notes": ["<a line under the title, or a footnote, word for word>"],
+      "start": "medicare",
+      "boxes": { "medicare": "<the box, word for word>", "zero": "Enter -0- on the line below for the month." },
+      "arrows": [{ "from": "medicare", "answer": "Yes", "to": "zero" }]
     }
   ]
 }
 ```
 
-- Write the boxes in reading order: the block numbers them in the order of the file. Leave `answer` out for an arrow with no word.
-- Ingest checks the words: a box with a word the page does not print fails, and a box the file leaves out fails. It cannot check an arrow. Read each arrow against the form again before you commit.
-- The chart is one block of type `figure` in the section `figure-<id>`, after the form's own sections. Its words leave the face text.
-- Ingest also cuts the chart from the page as a PNG and stores it in corpus.db. It is the picture a person sees next to a citation; look at it after the first ingest (`GET /app/refdocs/<docId>/figures/<id>` on Canon).
-- `corpus status` lists a document whose figures file changed under `figures`; `corpus sync` re-ingests it.
-- A chart in instructions or a publication is not supported yet: ingest stops with a message.
-
-Each document has a publication date (`ref_documents.published`, `refdocs/published.ts`). The Ask answerer sees it in each passage header and prefers the newer document when two passages disagree; the library shows it. A PDF's date is its creation date, read at ingest; a sidecar's optional `"published": "YYYY-MM[-DD]"` overrides it (set it when the PDF's metadata is older than its revision, e.g. 3921 "Rev. April 2025"). `add-html` records an FTB page's "Revised" date; FTB's tax-year pages show none, so they have no date.
+- `id` is short, with no "figure" in it: the section is `figure-<id>`.
+- Write the boxes in reading order. Write each box the page prints, also when two boxes have the same words (give them two names). Keep a label the chart prints in a box ("A Were you…", "11. Is the item…") and a footnote's number ("…tax year?1").
+- `answer` is the word on the arrow. "Yes" and "No" need no check; any other answer ("Family coverage") must be printed on the page. Leave `answer` out for an arrow with no word.
+- `keepTitle: true` when the title also heads other content of the page (a worksheet under the chart): the title then stays in the page's text. `notes` holds text printed with the chart that is not a box.
+- Ingest checks the words: a box, note or answer with a word the page does not print fails, and words inside the chart that the file leaves out fail. It cannot check an arrow.
+- Ingest cuts the chart from the page as a PNG and stores it in corpus.db. After the first ingest, look at the picture and read each arrow of the file against it (`GET /app/refdocs/<docId>/figures/<id>` on Canon, or the `ref_figures` table).
+- The chart is one block of type `figure` in the section `figure-<id>`, after the document's own sections. Its words leave the page's text.
+- In instructions or a publication, the blocks around the chart change: the mixed words go away, and later blocks of the same section take lower numbers. Before the sync, list the document's block ids; after it, find each id that the code or the docs cite and that moved (`grep -rn "<docId>::sec::" engine docs`), and re-point it. A short citation (`::start-here::b01`) counts too.
+- `corpus status` lists a document whose figures file changed under `figures`; `corpus sync` re-ingests it. A change to the chart code (the text format) needs `--force --doc`.
 
 ## Operator flow
 
@@ -72,9 +75,7 @@ The `corpus` CLI: `npm run corpus` with no args lists all subcommands, `-- <cmd>
 #    Leave the PDF beside it; it is gitignored. For an FTB web page instead:
 npm run corpus -- add-html <url> --dir 2025/forms/state/ca/540 --doc-id ca-540-inst-2025
 # 1b. Look through the document for a chart of boxes and arrows (a flowchart with Yes/No
-#     arrows). On a form's face: write its figures file before the sync (see "A chart on the
-#     form face"). In instructions or a publication: not supported yet; the chart's words
-#     stay mixed in the text, so name the page in the pull request.
+#     arrows). Write its figures file before the sync (see "A chart of boxes and arrows").
 # 2. See what's drifted vs the corpus DB:
 npm run corpus -- status            # diff: present / sha-drift / figures / missing / extra / unconfigured / no source
 npm run corpus -- status --strict   # exit non-zero on any drift (for CI/pre-push later)

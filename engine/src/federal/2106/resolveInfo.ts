@@ -71,8 +71,8 @@ function vehicleColumns(fact: EmployeeBusinessExpensesFactValue, wages: number) 
 }
 
 /*
- * Who files (irs-2106-inst-2025::sec::general-instructions::b01–b03, the
- * flowchart): a person in one of the four groups whose expenses are more than
+ * Who files (irs-2106-inst-2025::sec::general-instructions::b01 and the
+ * flowchart, ::figure-who-must-file::b01): a person in one of the four groups whose expenses are more than
  * the reimbursements not in box 1. "If line 4 is your only entry, don't complete
  * Form 2106 unless you are claiming" performing-arts, fee-basis or
  * impairment-related expenses (::line-4::b01): a reservist with only line 4

@@ -1,0 +1,188 @@
+{
+  "figures": [
+    {
+      "id": "qbi-flow-chart-1",
+      "page": 6,
+      "title": "QBI Flow Chart",
+      "notes": [
+        "Figure 1. Use this chart to determine if an item of income, gain, deduction, or loss is included in QBI."
+      ],
+      "start": "q1",
+      "boxes": {
+        "q1": "1. Is the item effectively connected with the conduct of a trade or business within the U.S.?",
+        "q2": "2. Is the item from a trade or business (this includes general business income and deduction items as well as deductible tax on self-employment income, self-employed health insurance, contributions to qualified retirement plans, unreimbursed partnership expenses, interest expenses for the purchase of the partnership/S corporation interest/stock)?",
+        "q3": "3. If the item is from a pass-through entity (partnership, S corporation, or trust) and the character of the item can’t be determined at the entity level (section 1231 gains/losses, involuntary conversions, interest from debt financed distributions, etc.), did you determine the item to be ordinary (not capital or personal)? Note: If the item isn’t from a pass-through entity and it doesn’t require a determination at the investor level, skip this test.",
+        "q4": "4. Is the item included in figuring your taxable income? Items disallowed or limited, including the basis, at-risk, passive loss, or excess business loss rules, aren’t included in QBI until the year included in taxable income.",
+        "q5": "5. Is the item treated as a capital gain (loss) or dividend/dividend equivalent?",
+        "q6": "6. Is the item interest income other than interest income allocable to a trade or business? Note: Interest income from an investment of working capital, reserves, or similar accounts isn’t allocable to a trade or business.",
+        "q7": "7. Is the item an annuity, other than an annuity received in connection with the trade or business?",
+        "q8": "8. Is the item a commodities transaction, foreign currency gain (loss) described in section 954(c)(1)(C) or (D), or from a notional principal contract under section 954(c)(1)(F)?",
+        "q9": "9. Is the item qualified PTP income (loss)? If “Yes,” it’s not QBI, but it’s included in the REIT/PTP component of the QBI computation. Include this item as a qualified item of income, gain, deduction, or loss from a PTP.",
+        "q10": "10. Is the item W-2 wage income (except “Statutory Employees” where Form W-2, box 13, is checked)?",
+        "notQbi": "This item isn’t QBI.",
+        "continued": "See Figure 2, QBI Flow Chart (continued)."
+      },
+      "arrows": [
+        {
+          "from": "q1",
+          "answer": "No",
+          "to": "notQbi"
+        },
+        {
+          "from": "q1",
+          "answer": "Yes",
+          "to": "q2"
+        },
+        {
+          "from": "q2",
+          "answer": "No",
+          "to": "notQbi"
+        },
+        {
+          "from": "q2",
+          "answer": "Yes",
+          "to": "q3"
+        },
+        {
+          "from": "q3",
+          "answer": "No",
+          "to": "notQbi"
+        },
+        {
+          "from": "q3",
+          "answer": "Yes",
+          "to": "q4"
+        },
+        {
+          "from": "q4",
+          "answer": "No",
+          "to": "notQbi"
+        },
+        {
+          "from": "q4",
+          "answer": "Yes",
+          "to": "q5"
+        },
+        {
+          "from": "q5",
+          "answer": "Yes",
+          "to": "notQbi"
+        },
+        {
+          "from": "q5",
+          "answer": "No",
+          "to": "q6"
+        },
+        {
+          "from": "q6",
+          "answer": "Yes",
+          "to": "notQbi"
+        },
+        {
+          "from": "q6",
+          "answer": "No",
+          "to": "q7"
+        },
+        {
+          "from": "q7",
+          "answer": "Yes",
+          "to": "notQbi"
+        },
+        {
+          "from": "q7",
+          "answer": "No",
+          "to": "q8"
+        },
+        {
+          "from": "q8",
+          "answer": "Yes",
+          "to": "notQbi"
+        },
+        {
+          "from": "q8",
+          "answer": "No",
+          "to": "q9"
+        },
+        {
+          "from": "q9",
+          "answer": "Yes",
+          "to": "notQbi"
+        },
+        {
+          "from": "q9",
+          "answer": "No",
+          "to": "q10"
+        },
+        {
+          "from": "q10",
+          "answer": "Yes",
+          "to": "notQbi"
+        },
+        {
+          "from": "q10",
+          "answer": "No",
+          "to": "continued"
+        }
+      ]
+    },
+    {
+      "id": "qbi-flow-chart-2",
+      "page": 7,
+      "title": "QBI Flow Chart (continued)",
+      "notes": [
+        "Figure 2. Use this chart to determine if an item of income, gain, deduction, or loss is included in QBI."
+      ],
+      "start": "q11",
+      "boxes": {
+        "q11": "11. Is the item an amount received for reasonable compensation from an S corporation, an amount received as a guaranteed payment, a payment received for services other than in a capacity as a partner under section 707(a), or an amount with respect to which a deduction is allowable to the taxpayer as a qualified tip under section 224(a) for the taxable year?",
+        "q12": "12. Is the item related to an SSTB?",
+        "q13": "13. Is your taxable income at or below the threshold?",
+        "q14": "14. Is your taxable income above the threshold and within the phase-in range? If “Yes,” this item is partially includible in QBI. Use Form 8995-A, instead, and complete Schedule A (Form 8995-A).",
+        "isQbi": "This item is QBI.",
+        "notQbi": "This item isn’t QBI."
+      },
+      "arrows": [
+        {
+          "from": "q11",
+          "answer": "Yes",
+          "to": "notQbi"
+        },
+        {
+          "from": "q11",
+          "answer": "No",
+          "to": "q12"
+        },
+        {
+          "from": "q12",
+          "answer": "No",
+          "to": "isQbi"
+        },
+        {
+          "from": "q12",
+          "answer": "Yes",
+          "to": "q13"
+        },
+        {
+          "from": "q13",
+          "answer": "Yes",
+          "to": "isQbi"
+        },
+        {
+          "from": "q13",
+          "answer": "No",
+          "to": "q14"
+        },
+        {
+          "from": "q14",
+          "answer": "Yes",
+          "to": "isQbi"
+        },
+        {
+          "from": "q14",
+          "answer": "No",
+          "to": "notQbi"
+        }
+      ]
+    }
+  ]
+}

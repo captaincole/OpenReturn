@@ -21,6 +21,7 @@ import { mergeFace } from "./face/mergeFace";
 import { loadFigures } from "./figures/figureFile";
 import { renderFigureImage } from "./figures/figureImage";
 import { figuresChanged, recordFiguresSha } from "./figures/figuresChange";
+import { appendFigures, takeProseFigures, type PageFigure } from "./figures/proseFigures";
 import { parseHtmlDoc } from "./html/parseHtml";
 import { parseDoc, type ParsedDoc, type ParserStyle } from "./parse";
 
@@ -183,37 +184,43 @@ async function extractSource(input: IngestInput, path: string): Promise<Extracte
       figureImages: [],
     };
   }
-  const extracted = await extractPdf(path);
+  return extractPdfSource(input, path);
+}
+
+/*
+ * A chart on a page of the form is placed by the face reader. Every other
+ * chart is taken out of its page's text before the prose parser runs, and
+ * comes back as a block of its own after the document's sections.
+ */
+async function extractPdfSource(input: IngestInput, path: string): Promise<ExtractedDoc> {
+  const raw = await extractPdf(path);
+  const bytes = new Uint8Array(await readFile(path));
+  const published = await pdfPublished(bytes);
+  const pageTexts = raw.pages.map((page) => raw.canonicalText.slice(page.charStart, page.charEnd));
+  const figures = await loadFigures(path);
+  const facePages = await readFacePages(bytes, pageTexts, figures);
+  const faceFigures: PageFigure[] = facePages.flatMap((page) =>
+    (page.figures ?? []).map((figure) => ({ pageNum: page.pageNum, figure })),
+  );
+  const onFace = new Set(faceFigures.map(({ figure }) => figure.id));
+  const proseFigures = figures.filter((figure) => !onFace.has(figure.id));
+  const prose = await takeProseFigures(bytes, pageTexts, proseFigures);
+  const extracted = { ...raw, canonicalText: prose.canonicalText, pages: prose.pages };
   const parsed = parseDoc(extracted.canonicalText, extracted.pages, {
     docId: input.docId,
     style: input.parserStyle,
   });
-  const bytes = new Uint8Array(await readFile(path));
-  const published = await pdfPublished(bytes);
-  const pageTexts = extracted.pages.map((page) =>
-    extracted.canonicalText.slice(page.charStart, page.charEnd),
-  );
-  const figures = await loadFigures(path);
-  const facePages = await readFacePages(bytes, pageTexts, figures);
-  const placed = new Set(
-    facePages.flatMap((page) => (page.figures ?? []).map((figure) => figure.id)),
-  );
-  const unplaced = figures.find((figure) => !placed.has(figure.id));
-  if (unplaced) {
-    throw new Error(
-      `figure ${unplaced.id}: page ${unplaced.page} is not a page of the form; a chart in instructions or a publication is not supported yet`,
-    );
-  }
   const figureImages: FigureImage[] = [];
-  for (const page of facePages) {
-    for (const figure of page.figures ?? []) {
-      const image = await renderFigureImage(bytes, page.pageNum, figure.region);
-      figureImages.push({ figureId: figure.id, pageNum: page.pageNum, image });
-    }
+  for (const { pageNum, figure } of [...faceFigures, ...prose.placed]) {
+    const image = await renderFigureImage(bytes, pageNum, figure.region);
+    figureImages.push({ figureId: figure.id, pageNum, image });
   }
-  if (facePages.length === 0) return { ...extracted, ...parsed, published, figureImages };
-  const merged = mergeFace(extracted, parsed, facePages, input.docId);
-  return { ...extracted, ...merged, published, figureImages };
+  const merged =
+    facePages.length === 0
+      ? { ...extracted, ...parsed }
+      : { ...extracted, ...mergeFace(extracted, parsed, facePages, input.docId) };
+  const withFigures = appendFigures(merged, input.docId, prose.placed);
+  return { ...merged, ...withFigures, published, figureImages };
 }
 
 async function persistParsedDoc(

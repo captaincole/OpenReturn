@@ -98,7 +98,7 @@ describe("8889 instructions, the stated amounts", () => {
     expect(line3Limit(year({ familyMonths: 12 }))).toBe(8550);
   });
 
-  it("the chart: $9,550 for an unmarried family filer at 55 (::start-here::b01)", () => {
+  it("the chart: $9,550 for an unmarried family filer at 55 (::figure-line-3-limitation-chart::b01)", () => {
     expect(line3Limit(year({ familyMonths: 12, age55: true }))).toBe(9550);
   });
 
