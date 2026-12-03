@@ -93,19 +93,48 @@ const ADJUSTMENTS = [
   "schedule-1.1.line.25",
 ];
 
+const files = (info: Form8815FilingInfo, formId: string) =>
+  info.mustFile?.[formId]?.value === true;
+
+/* A taxable amount beside a gross one (Form 1040 lines 4a/4b, 5a/5b, 6a/6b, 3a/3b) that is blank while the gross holds an amount. */
+const waitsBeside = (form: Form, gross: string, taxable: string) =>
+  typeof form[gross] === "number" && form[taxable] === undefined;
+
+/*
+ * A part of the Line 9 Worksheet that waits for an answer: the line it reads is
+ * blank while its form files or the amount beside it holds one. sum() would
+ * read it as 0 (8815-F4). Like Form 1040 line 9: Schedule 1 line 10 (Part I)
+ * and line 26 (Part II), the taxable lines beside lines 4a, 5a and 6a, and
+ * Schedule B line 2 and Schedule D line 16 while those forms file. A part that
+ * is a gap leaves line 9 blank behind it by the engine's rule (gapsOnRead.ts).
+ */
+function line9PartWaits(form: Form, info: Form8815FilingInfo): boolean {
+  const scheduleOne =
+    files(info, "schedule-1") &&
+    (form["schedule-1.0.line.10"] === undefined || form["schedule-1.1.line.26"] === undefined);
+  return (
+    scheduleOne ||
+    (files(info, "schedule-b") && form["schedule-b.0.line.2_total_interest"] === undefined) ||
+    (files(info, "schedule-d") && form["schedule-d.1.line.16_combined_gain_loss"] === undefined) ||
+    waitsBeside(form, "form-1040.line.3a", "form-1040.line.3b") ||
+    waitsBeside(form, "form-1040.line.4a", "form-1040.line.4b") ||
+    waitsBeside(form, "form-1040.line.5a", "form-1040.line.5b") ||
+    waitsBeside(form, "form-1040.line.6a", "form-1040.line.6b")
+  );
+}
+
 /*
  * MANUAL EDIT: the Line 9 Worksheet (irs-8815-form-2025::sec::step-action::b03).
- * Blank when the form stopped at line 4. Like Form 1040 line 9, it waits while
- * Schedule 1 files and its line 10 is blank, and for an IRA contribution while
- * line 20 is blank. A case that adds to modified AGI
- * or needs a deduction figured first is unsupported (line9Gaps.ts).
+ * Blank when the form stopped at line 4. It waits while a line it reads waits
+ * (line9PartWaits), and for an IRA contribution while Schedule 1 line 20 is
+ * blank. A case that adds to modified AGI or needs a deduction figured first
+ * is unsupported (line9Gaps.ts).
  */
 function line9Of(form: Form, info: Form8815FilingInfo): Line9Worksheet | Unsupported | undefined {
   const exclusion = info.savingsBondExclusion;
   if (!exclusion || linesOf(info)?.line8 === undefined) return undefined;
   if (exclusion.line9Gap) return unsupported(exclusion.line9Gap);
-  if (info.mustFile?.["schedule-1"]?.value === true && form["schedule-1.0.line.10"] === undefined)
-    return undefined;
+  if (line9PartWaits(form, info)) return undefined;
   // An IRA deduction with no gap (line9Gaps.ts): wait for Schedule 1 line 20, never read it as 0.
   if (exclusion.readsIraDeduction && form["schedule-1.1.line.20"] === undefined) return undefined;
   const worksheet = line9Worksheet(

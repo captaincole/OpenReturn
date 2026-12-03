@@ -50,11 +50,11 @@ Each item is a place where the form and its instructions do not settle a rule. T
 - Default: line 9 reads Schedule 1 line 11 as stated. The educator expense fact is recorded after its reductions (`facts/kinds/educatorExpenses.ts`), which include this exclusion.
 - Dollars: yes, at most $300 per educator, and only with both.
 
-## 9. Schedule 1 lines the engine leaves unsupported
+## 9. Lines the worksheet reads that are gaps or wait
 
-- Source: line 9 adds Schedule 1 lines 1–7 and 9 and subtracts lines 11–20, 23 and 25 (`step-action::b03`).
-- Default: a Schedule 1 line that is unsupported (for example line 17, self-employed health insurance) counts as 0. Step 2 (PTC with that deduction) is therefore not reached.
-- Dollars: yes, only when such a line applies.
+- Source: line 9 adds Schedule B line 2, Form 1040 lines 1z, 3b, 4b, 5b, 6b and 7a and Schedule 1 lines 1–7 and 9, and subtracts Schedule 1 lines 11–20, 23 and 25 (`step-action::b03`).
+- Default: none. A line that is a gap leaves line 9 blank behind it (`gapsOnRead.ts`): Schedule 1 line 17 with a Marketplace plan and Form 8962 (step 2, Pub. 974) is Form 7206's gap. A line that waits makes line 9 wait (`line9PartWaits` in bindings.ts).
+- Dollars: no.
 
 ## 10. Interest on the 1099-INT and on line 6
 
