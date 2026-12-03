@@ -7,7 +7,9 @@
  * reason) for a case the engine does not model.
  */
 
+import { reachedAgeByDate } from "../../birthDate.js";
 import eicTable2025 from "../../data/eic-table-2025.json" with { type: "json" };
+import { filerNumberKind, type DateOfDeath } from "../../facts/index.js";
 import type { FilingStatus } from "../../values.js";
 import type { Form8862EicCheck } from "../8862/eicPart.js";
 import { eicIncomeLimit } from "./limits.js";
@@ -91,6 +93,10 @@ export interface EicAnswers {
   legallySeparatedApartAtYearEnd?: boolean;
   /** Step 1, question 3: "Are you filing Form 2555?" Yes: "You can't take the credit." */
   filesForm2555?: boolean;
+  /** Step 1, question 2: the taxpayer's number is an ITIN (FILER_ITIN_KEYS), asked for a number that starts with 9. */
+  taxpayerItin?: boolean;
+  /** The same for the spouse on a joint return. */
+  spouseItin?: boolean;
 }
 
 /** The return's lines and identity the steps read. */
@@ -114,6 +120,9 @@ export interface EicReturn {
   spouseSsn?: string;
   taxpayerDob?: string;
   spouseDob?: string;
+  /** A date of death in 2025 (Pub. 596 Rule 11): the age test is at that date. */
+  taxpayerDeath?: DateOfDeath;
+  spouseDeath?: DateOfDeath;
 }
 
 export type EicOutcome =
@@ -134,6 +143,25 @@ const gap = (reason: string): EicOutcome => ({ kind: "unsupported", reason });
 type Step = EicOutcome | undefined;
 
 /*
+ * Step 1, question 2 (irs-1040-inst-2025::sec::yes-continue-no-stop-8::b01,
+ * ::yes-continue-no-stop-9::b01): "Do you, and your spouse if filing a joint
+ * return, have a social security number ... valid for EIC purposes? ... No. You
+ * can't take the credit. Check the box on line 27c." An ITIN is not an SSN
+ * (usc-26-2025::sec::s32::m). The engine cannot see a card marked "Not Valid for
+ * Employment" or a number issued after the due date, so it reads every SSN as
+ * valid, as the child tax credit does (facts/kinds/dependentStatus.ts).
+ * Waiting while a number or the ITIN answer is missing.
+ */
+function filersHaveSsn(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
+  const numbers = [
+    filerNumberKind(ret.taxpayerSsn, answers.taxpayerItin),
+    ...(joint ? [filerNumberKind(ret.spouseSsn, answers.spouseItin)] : []),
+  ];
+  if (numbers.includes("itin")) return none(true);
+  return numbers.every((kind) => kind === "ssn") ? undefined : WAITING;
+}
+
+/*
  * Step 1, questions 1 to 4. Question 3 (irs-1040-inst-2025::sec::yes-continue-no-stop-9::b01):
  * "Are you filing Form 2555 (relating to foreign earned income)? Yes. STOP You
  * can't take the credit."
@@ -145,7 +173,8 @@ function step1(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
   const children = answers.childrenOpen ? 3 : answers.childrenWithSsn;
   if (ret.agi >= eicIncomeLimit(children, joint)) return none(false);
   if (answers.childrenOpen) return WAITING;
-  if (ret.taxpayerSsn === undefined || (joint && ret.spouseSsn === undefined)) return WAITING;
+  const numbers = filersHaveSsn(ret, answers, joint);
+  if (numbers) return numbers;
   if (answers.nonresidentAlien === undefined) return WAITING;
   // "Nonresident aliens": a joint return that treats the spouse as a resident goes on.
   if (answers.nonresidentAlien && !joint) return none(true);
@@ -196,8 +225,25 @@ function step3(ret: EicReturn, answers: EicAnswers): Step {
   return answers.qualifyingChildOfAnother ? none(true) : undefined;
 }
 
-/* Step 4, question 2: at least age 25 but under 65 at the end of 2025; undefined without a date. */
-export function noChildEicAge(dob: string | undefined): boolean | undefined {
+// Pub. 596 Rule 11: "at least age 25 but under age 65".
+const NO_CHILD_YOUNGEST = 25;
+const NO_CHILD_OLDEST = 65;
+
+/*
+ * Step 4, question 2: at least age 25 but under 65 at the end of 2025. A person
+ * who died in 2025 is tested at the date of death: "A taxpayer who died in
+ * 2025 meets the age test if the taxpayer was at least age 25 but under age
+ * 65 at the time of death", and a joint return meets it when the spouse who
+ * died did (irs-pub-596-2025::sec::rule-11-you-must-meet-the::b01, ::b02;
+ * irs-1040-inst-2025::sec::no-continue-5::b02 sends such a return there).
+ * Undefined without a date of birth.
+ */
+export function noChildEicAge(dob: string | undefined, death?: DateOfDeath): boolean | undefined {
+  if (death !== undefined) {
+    const youngest = reachedAgeByDate(dob, NO_CHILD_YOUNGEST, death);
+    const oldest = reachedAgeByDate(dob, NO_CHILD_OLDEST, death);
+    return youngest === undefined || oldest === undefined ? undefined : youngest && !oldest;
+  }
   const after = isYoungerThan(dob, NO_CHILD_BORN_AFTER);
   const before = isYoungerThan(NO_CHILD_BORN_BEFORE, dob);
   return after === undefined || before === undefined ? undefined : after && before;
@@ -217,7 +263,10 @@ function step4Question1(ret: EicReturn, answers: EicAnswers): Step {
 
 /* Step 4, question 2 for the taxpayer, or either spouse on a joint return. */
 function step4Ages(ret: EicReturn, joint: boolean): Array<boolean | undefined> {
-  return [noChildEicAge(ret.taxpayerDob), ...(joint ? [noChildEicAge(ret.spouseDob)] : [])];
+  return [
+    noChildEicAge(ret.taxpayerDob, ret.taxpayerDeath),
+    ...(joint ? [noChildEicAge(ret.spouseDob, ret.spouseDeath)] : []),
+  ];
 }
 
 /* Step 4, for a filer without a qualifying child. */

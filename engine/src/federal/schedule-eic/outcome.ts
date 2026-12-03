@@ -32,6 +32,7 @@ export type EicOutcomeInfo = Pick<
   | "spouseSSN"
   | "taxpayerDateOfBirth"
   | "spouseDateOfBirth"
+  | "datesOfDeath"
   | "earnedIncomeCredit"
   | "w2NontaxableCombatPay"
   | "scheduleCNetProfit"
@@ -211,6 +212,8 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
       spouseSsn: info.spouseSSN,
       taxpayerDob: info.taxpayerDateOfBirth,
       spouseDob: info.spouseDateOfBirth,
+      taxpayerDeath: info.datesOfDeath?.taxpayer,
+      spouseDeath: info.datesOfDeath?.spouse,
     },
     answers,
   );
