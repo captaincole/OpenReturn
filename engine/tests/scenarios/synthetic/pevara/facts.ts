@@ -6,6 +6,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   SPOUSE_KEYS,
   makeDependentFactKey,
   makeDividendFactKey,
@@ -181,5 +182,11 @@ export const pevaraFacts: TaxFactRow[] = [
     makeRefuelingPropertyFactKey("driveway-charger"),
     DRIVEWAY_CHARGER,
     "Installer's invoice (docs/02-invoice-driveway-charger.pdf), with the address and the permit; census tract, main home and use stated by Pevara.",
+  ),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
   ),
 ];

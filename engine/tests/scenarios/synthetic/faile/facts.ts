@@ -5,6 +5,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   makeDividendFactKey,
   makeInterestFactKey,
   makeW2FactKey,
@@ -102,5 +103,11 @@ export const faileFacts: TaxFactRow[] = [
     makeInterestFactKey("lone-star"),
     brokerInterest,
     "Form 1099-INT from Lone Star Securities.",
+  ),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
   ),
 ];

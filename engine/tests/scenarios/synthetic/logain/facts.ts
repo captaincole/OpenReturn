@@ -6,6 +6,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   makeDividendFactKey,
   makeInterestFactKey,
   makeW2FactKey,
@@ -157,5 +158,11 @@ export const logainFacts: TaxFactRow[] = [
     PRIOR_AMT.foreignTaxCredit,
     foreignTaxCreditFor2024,
     `${STATED}: 2024 Schedule 3 line 1, no Form 1116.`,
+  ),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
   ),
 ];

@@ -168,9 +168,14 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
       },
     ],
   });
+  // The election's creditability answers (Form 1116 lists them when it files instead).
+  const electionMissing =
+    form1116.foreignTax?.election === true ? (form1116.foreignTax.creditabilityMissing ?? []) : [];
   return {
     ...partTwo,
     mustFile: { "schedule-3": resolution },
-    missingInputs: { "schedule-3": resolution.value === true ? claimOfRightMissing : [] },
+    missingInputs: {
+      "schedule-3": resolution.value === true ? [...claimOfRightMissing, ...electionMissing] : [],
+    },
   };
 }

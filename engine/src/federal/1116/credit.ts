@@ -59,7 +59,11 @@ export function withoutBoycottReduction<T extends Form1116FilingInfo>(info: T): 
  */
 function electionCreditAfterBoycott(foreignTax: ForeignTaxInfo, regularTax: number): number {
   const reduction = foreignTax.boycottReduction;
-  const taxes = foreignTax.sources.map((source) => source.foreignTaxPaid);
+  // Line 12's taxes on excluded territory income come off the same way (creditable.ts).
+  const taxes = [
+    ...foreignTax.sources.map((source) => source.foreignTaxPaid),
+    -(foreignTax.taxOnExcludedIncome ?? 0),
+  ];
   if (reduction?.method === "specific_attribution") {
     const attributable = reduction.taxes.passive + reduction.taxes.general;
     return electionCredit([...taxes, -attributable], regularTax);
