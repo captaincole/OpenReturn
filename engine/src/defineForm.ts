@@ -162,8 +162,10 @@ type ResultReader = (fieldId: string) => DerivationResult<unknown> | undefined;
 
 /*
  * A field's value, its gap (the Unsupported result), or undefined when it is
- * blank or waits. A plain object (a unit test's accessor) holds the value or
- * the gap itself.
+ * blank or waits. A line blank behind a gap is undefined too, and the read is
+ * an ordinary one: a value the binding figures from it is blank behind the
+ * same gap (gapsOnRead.ts). A plain object (a unit test's accessor) holds the
+ * value or the gap itself.
  */
 export function valueOrGap(form: unknown, fieldId: string): unknown {
   const accessor = form as { readonly [key: string | symbol]: unknown };
@@ -191,7 +193,15 @@ function makeFormAccessor(formId: string, ctx: EngineContext): unknown {
       ctx.readPastGap?.(fullIdOf(key));
       return read(key);
     };
-  const readResultHandled = handled(readResult);
+  /*
+   * valueOrGap hands the binding a gap, which it handles. A line blank behind
+   * a gap reads as a blank, so that read stays ordinary and the mark passes
+   * on (gapsOnRead.ts): the binding's value is blank behind the same root.
+   */
+  const readResultHandled: ResultReader = (key) => {
+    const result = readResult(key);
+    return result && !result.ok && result.behindGap ? result : handled(readResult)(key);
+  };
   const readPast = handled(valueOf);
   return new Proxy(
     {},
