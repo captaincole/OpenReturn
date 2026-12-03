@@ -49,6 +49,11 @@ import { farmIncomeUpperBound } from "../schedule-f/lines.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { installmentSalesWithoutTradeOrBusinessAnswer } from "./line5b.js";
 import { rentalsWithoutTradeOrBusinessAnswer } from "./lines.js";
+import {
+  hasRentalInvestmentIncome,
+  rentalIncomeUpperBound,
+  scheduleOneStatedIncomeUpperBound,
+} from "./otherIncome.js";
 
 /* Line 4b's rental answers, and line 5b's Form 6252 business sale answers (worksheet line 2(d)). */
 export function tradeOrBusinessAnswersMissing(
@@ -70,7 +75,8 @@ const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
  * subtracts no adjustment (the SE tax deduction, HSA, IRA), and it counts a
  * business at line 29 (or line 3 plus line 6 while line 29 is open) and a sale
  * at proceeds less known basis. So it can file a Form 8960 that owes $0, but it
- * does not miss one. Income with no facts (rents, alimony) is not counted.
+ * misses only income that has no fact. Schedule E Part I rents and royalties
+ * and the stated Schedule 1 income are in otherIncome.ts.
  * MANUAL EDIT: a K-1's income items count at their amounts above 0
  * (passThrough/items.ts).
  */
@@ -115,6 +121,10 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     ...businesses.map(({ value }) =>
       atLeast(0, tentativeProfit(value) ?? sum(netReceipts(value), value.otherIncome)),
     ),
+    // Schedule E Part I reaches AGI through Schedule 1 line 5.
+    rentalIncomeUpperBound(inputs, joint),
+    // Schedule 1 lines 1, 2a, 8c, 8g to 8m, 8q, 8r, 8t to 8v and 8z.
+    scheduleOneStatedIncomeUpperBound(inputs),
     // MANUAL EDIT: a farm reaches AGI through Schedule 1 line 6.
     ...farmsOnReturn(inputs.facts, joint).farms.map(({ value }) => farmIncomeUpperBound(value)),
     ...getGamblingWinningsFacts(inputs.facts).map((w2g) => w2g.box1),
@@ -154,8 +164,9 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
  * (category investment_income), a capital loss carried over from last year
  * (it reaches line 5a through 1040 line 7a), a child's income on Form 8814, a
  * section 1256 contract (Form 6781, the same way), a PFIC fund (Form 8621), a K-1's portfolio income,
- * passive activity income (a trust's boxes 6 to 8, any rental) or net
- * investment income adjustment, a business without line G "Yes" (passive), or
+ * passive activity income (a trust's boxes 6 to 8, any K-1 rental) or net
+ * investment income adjustment, a Schedule E Part I rental or royalty that its
+ * answers do not take out (otherIncome.ts), a business without line G "Yes" (passive), or
  * a Form 4797 sale that no business with line G "Yes" made (line 5b keeps it in),
  * an installment sale on Form 6252 (6252/upperBound.ts), or a Form 8824
  * exchange or Part IV sale the same way as a Form 4797 sale.
@@ -194,6 +205,7 @@ export function investmentSignals(
     form6781AmountFactKeys(inputs.facts).length > 0 ||
     getPficFundFacts(inputs.facts).length > 0 ||
     passThroughHasInvestmentIncome(inputs.facts) ||
+    hasRentalInvestmentIncome(inputs, joint) ||
     (businesses.length > 0 && !scheduleCNonpassive) ||
     // MANUAL EDIT: a farm without line E "Yes" is passive.
     farmsOnReturn(inputs.facts, joint).farms.some(

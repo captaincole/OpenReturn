@@ -45,6 +45,28 @@ Decisions are in `DECISIONS.md`.
    lists line 39 as income its instructions do not sort, so a return with an NOL and a
    REMIC shows that gap.
 
+6. **Days counted twice (section 280A).** A day rented at a fair rental on which the
+   owner also used the unit counts as rental to divide the expenses and as personal
+   use for the home test (`irs-pub-527-2025::sec::dividing-expenses::b02`, `::b04`).
+   The fact has one count of each, as line 2 prints them, so the engine counts each
+   day once. Not now: it needs a third count, and moves dollars only for such days.
+7. **Days as a main home before or after renting.** They are not personal use for
+   the home test, but are for dividing expenses
+   (`irs-pub-527-2025::sec::dwelling-unit-used-as-a-home::b05`). The fact's
+   personal-use days serve both. Not now: the same third count as item 6.
+8. **The home limit for an itemizer.** Worksheet 5-1 lines 2a and 2b need the part
+   of the home's interest and taxes that Schedule A would deduct, and Schedule A must
+   leave out the rental part (`irs-pub-527-2025::sec::line-2a::b01`, `::line-2b::b01`).
+   Schedule A's amounts are not tied to a property, so the case is a gap
+   (`personalUse.ts`, as Form 8829's itemizer case). Changes dollars for an itemizer
+   whose vacation home has a rental loss.
+9. **Form 4562 with personal use.** Line 18 from Form 4562 of a unit with personal-use
+   days is a gap: Form 4562 would need the rental share as each asset's business use.
+   A stated depreciation amount is divided.
+10. **Line 43 and a home.** A home rental is not passive, so a real estate professional's
+   line 43 counts it with the rentals in which they materially participated. Not now:
+   rare, and line 43 is a reconciliation that changes no tax.
+
 ## Pattern change
 
 1. **More than one REMIC.** Before: line 38 has one row; with two or more REMICs its

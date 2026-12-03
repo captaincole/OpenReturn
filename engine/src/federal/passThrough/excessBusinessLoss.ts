@@ -31,6 +31,19 @@ export interface OtherBusinessLosses {
   rentalLosses: number;
   /* Absent where a caller builds the losses itself: no farm. */
   farmLosses?: number;
+  /*
+   * Line 4 (Schedule 1 line 4): a Form 4797 line 18b loss before Form 8582, or
+   * Form 4684's ordinary loss without Form 4797 (irs-461-inst-2025::sec::line-4::b01).
+   * Form 461's resolver adds it (461/otherLosses.ts); absent means none.
+   */
+  ordinaryLosses?: number;
+  /*
+   * More of line 5 (Schedule 1 line 5): Form 4835's deductible farm rental
+   * losses (Schedule E line 40) and the rentals' prior-year unallowed losses,
+   * which Form 8582 may allow this year (irs-461-inst-2025::sec::ordering-rules::b02).
+   * Form 461's resolver adds them; absent means none.
+   */
+  otherScheduleELosses?: number;
   unknownKeys: string[];
 }
 
@@ -52,16 +65,22 @@ export function excessBusinessLossThreshold(status: FilingStatus | undefined): n
 
 /* Every business loss of the return added up: the K-1s' and the other ones. */
 export const totalBusinessLosses = (k1Losses: number, other: OtherBusinessLosses) =>
-  k1Losses + other.scheduleCLosses + other.rentalLosses + (other.farmLosses ?? 0);
+  k1Losses +
+  other.scheduleCLosses +
+  other.rentalLosses +
+  (other.farmLosses ?? 0) +
+  (other.ordinaryLosses ?? 0) +
+  (other.otherScheduleELosses ?? 0);
 
 /*
  * Question 2: who must attach Form 461. Losses without income bound each
  * line's loss and the net loss, so the answer can be yes when the lines net
  * below the limits (QUESTIONS.md in federal/461/): the form then files with
  * line 16 at 0 or more, and nothing reaches Schedule 1 line 8p. The K-1
- * business losses and the rentals' reach line 5 (Schedule E), the Schedule C
- * losses line 2, the farm losses line 6, a stated other business loss
- * (positive here) line 8.
+ * business losses, the rentals' and the farm rentals' reach line 5 (Schedule
+ * E), the Schedule C losses line 2, a Form 4797 or Form 4684 ordinary loss
+ * line 4, the farm losses line 6, a stated other business loss (positive
+ * here) line 8.
  */
 export function form461Required(
   k1Losses: number,
@@ -70,8 +89,9 @@ export function form461Required(
   status: FilingStatus | undefined,
 ): boolean {
   const lineLosses = [
-    k1Losses + other.rentalLosses,
+    k1Losses + other.rentalLosses + (other.otherScheduleELosses ?? 0),
     other.scheduleCLosses,
+    other.ordinaryLosses ?? 0,
     other.farmLosses ?? 0,
     otherBusinessLoss,
   ];

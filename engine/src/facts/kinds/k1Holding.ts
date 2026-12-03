@@ -8,8 +8,9 @@
  * The limits read owner, materiallyParticipated, the Form 7203 fields (basis
  * at the start, contributions, loans, carried basis losses), the partner's
  * basis at the start, allInvestmentAtRisk, the passive answers (active
- * participation, real estate professional), carriedLosses, disposedOfEntirely
- * and gainOnDisposition. stockAcquiredAs is here for Form 7203's header.
+ * participation, real estate professional, the net income source),
+ * carriedLosses, disposedOfEntirely and gainOnDisposition. stockAcquiredAs is
+ * here for Form 7203's header.
  */
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -71,6 +72,18 @@ export interface K1CarriedLosses {
   passive?: number;
 }
 
+/* The sources of passive net income that is treated as nonpassive (K1HoldingFactValue.netIncomeSource). */
+export const K1_NET_INCOME_SOURCES = [
+  "none",
+  "rental_to_nonpassive_activity",
+  "nondepreciable_rental",
+  "development_rental",
+  "significant_participation",
+  "equity_financed_lending",
+] as const;
+
+export type K1NetIncomeSource = (typeof K1_NET_INCOME_SOURCES)[number];
+
 export interface K1HoldingFactValue {
   /* On a joint return, whose K-1 it is: the shareholder, partner or beneficiary it names. */
   owner?: "taxpayer" | "spouse";
@@ -94,6 +107,25 @@ export interface K1HoldingFactValue {
    * the rental is then nonpassive. Asked for a partnership K-1 with a rental item.
    */
   realEstateProfessional?: boolean;
+  /*
+   * A partnership's passive activity whose net income is recharacterized as
+   * nonpassive (irs-8582-inst-2025::sec::recharacterization-of-passive-income::b01;
+   * irs-pub-925-2025::sec::disclosure-requirement::b04, ::b05):
+   * - none: none of the sources below;
+   * - rental_to_nonpassive_activity: the partnership rents property to a trade
+   *   or business in which the owner materially participates
+   *   (irs-pub-925-2025::sec::rental-of-property-to::b01);
+   * - nondepreciable_rental: less than 30% of the unadjusted basis of the
+   *   rented property is subject to depreciation (::rental-of-nondepreciable-property::b01);
+   * - development_rental: rental incidental to a development activity, sold
+   *   at a gain within 12 months of the first rental (::rental-of-property-incidental::b01);
+   * - significant_participation: a trade or business the owner took part in
+   *   for more than 100 hours without material participation (::significant-participation::b01);
+   * - equity_financed_lending: a passive equity-financed lending activity (::totals-1-000::b01).
+   * Asked for a partnership K-1 whose passive activity has net income after
+   * its carried passive loss.
+   */
+  netIncomeSource?: K1NetIncomeSource;
   /*
    * S corporation stock basis at the start of the corporation's tax year (Form
    * 7203 line 1): last year's line 15. Asked when the K-1 has a loss, a
@@ -259,6 +291,8 @@ function isHolding(value: unknown): value is K1HoldingFactValue {
     isOptionalSigned(value.gainOnDisposition) &&
     BOOLEAN_FIELDS.every((field) => isOptionalBoolean(value[field])) &&
     ACQUIRED_AS.includes(value.stockAcquiredAs) &&
+    (value.netIncomeSource === undefined ||
+      (K1_NET_INCOME_SOURCES as ReadonlyArray<unknown>).includes(value.netIncomeSource)) &&
     isCarriedLosses(value.carriedLosses)
   );
 }

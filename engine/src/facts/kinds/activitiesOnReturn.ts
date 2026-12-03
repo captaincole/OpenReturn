@@ -11,6 +11,7 @@ import {
   withMethodChangeAdjustments,
   withRentalMethodChanges,
 } from "../../federal/3115/placement.js";
+import { section179Scope } from "../../federal/4562/summary.js";
 import { deductionReductionOf } from "../../federal/6765/figures.js";
 import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import { placeReduction, REDUCTION_ORDER } from "../../federal/6765/reduction.js";
@@ -41,7 +42,7 @@ import {
   type BusinessExpenses,
   type BusinessFactValue,
 } from "./business.js";
-import { hasSection179, placesPersonalProperty, type ScopedDepreciation } from "./depreciation.js";
+import { placesPersonalProperty, type ScopedDepreciation } from "./depreciation.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { paidLeaveFigures, wageCreditsBesideForm8994 } from "./paidFamilyLeave.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "./rental.js";
@@ -71,31 +72,34 @@ const activitiesWithPersonalProperty = (facts: ReadonlyArray<FactRow>, joint: bo
 
 /*
  * The return's depreciation scope on each activity: the mid-quarter test, and
- * (Form 4562 line 12) a section 179 deduction that two or more activities share.
+ * Part I of Form 4562 across the activities (federal/4562/summary.ts: a rental's
+ * section 179 answers and each activity's line 12).
  */
 function marked<T extends Activity>(
   activities: T[],
   shared: boolean,
-  section179Shared = false,
+  scope: ReturnType<typeof section179Scope>,
 ): T[] {
-  if (!shared && !section179Shared) return activities;
   return activities.map((activity) => {
     const depreciation = activity.value.depreciation;
     const personal = shared && placesPersonalProperty(depreciation);
-    const section179 = section179Shared && hasSection179(depreciation);
-    if (!personal && !section179) return activity;
+    const added = scope.get(activity.key);
+    if (!personal && added === undefined) return activity;
     const scoped: ScopedDepreciation = {
       ...depreciation,
       ...(personal ? { personalPropertyInOtherActivities: true } : {}),
-      ...(section179 ? { section179InOtherActivities: true } : {}),
+      ...added,
     };
     return { ...activity, value: { ...activity.value, depreciation: scoped } };
   });
 }
 
-/* Two or more activities have a section 179 election or carryover (Form 4562 line 12, the "Summary"). */
-const section179Shared = (facts: ReadonlyArray<FactRow>, joint: boolean) =>
-  activitiesWith(facts, joint, hasSection179) >= SHARED_TEST_MINIMUM;
+/* The return's businesses and rentals, for Part I of Form 4562. */
+const section179ScopeOf = (facts: ReadonlyArray<FactRow>, joint: boolean) =>
+  section179Scope(
+    statedBusinessesOnReturn(facts, joint).businesses,
+    statedRentalsOnReturn(facts, joint).properties,
+  );
 
 const SHARED_TEST_MINIMUM = 2;
 
@@ -493,7 +497,7 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   // Form 3115: the 2025 part of a section 481(a) adjustment, on line 6 or in Part V (federal/3115/placement.ts).
   const recaptured = withMethodChangeAdjustments(
-    withRecapture(marked(result.businesses, shared, section179Shared(facts, joint)), facts, joint),
+    withRecapture(marked(result.businesses, shared, section179ScopeOf(facts, joint)), facts, joint),
     facts,
   );
   // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
@@ -593,7 +597,7 @@ export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   // Form 3115: a negative adjustment on line 19, a positive one a gap (federal/3115/placement.ts).
   const changed = withRentalMethodChanges(
-    marked(result.properties, shared, section179Shared(facts, joint)),
+    marked(result.properties, shared, section179ScopeOf(facts, joint)),
     facts,
   );
   const credited = withHomeCredits(changed, facts);

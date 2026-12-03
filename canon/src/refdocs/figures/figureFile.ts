@@ -1,0 +1,67 @@
+import { readFile } from "node:fs/promises";
+import { z } from "zod";
+
+/*
+ * A chart of boxes and arrows cannot be read from a PDF's text: the arrows are
+ * drawings, and the boxes of two columns mix. A figures file next to the
+ * document's sidecar (`blank.figures.json`) holds the chart as a person read
+ * it: each box word for word, and each arrow with its answer.
+ */
+
+const arrowSchema = z.object({
+  from: z.string(),
+  /** The word on the arrow ("Yes", "No"); none for an arrow with no word. */
+  answer: z.string().optional(),
+  to: z.string(),
+});
+
+const figureSchema = z.object({
+  /** Short and stable: it names the section, `figure-<id>`. */
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  page: z.number().int().positive(),
+  /** The chart's printed title, word for word. */
+  title: z.string().min(1),
+  /** The box at "Start here". */
+  start: z.string(),
+  /** Box name → the box's text, word for word. */
+  boxes: z.record(z.string(), z.string().min(1)),
+  arrows: z.array(arrowSchema),
+});
+
+const figureFileSchema = z.object({ figures: z.array(figureSchema) });
+
+export type FigureArrow = z.infer<typeof arrowSchema>;
+export type Figure = z.infer<typeof figureSchema>;
+
+/* The figures file of a source file: `blank.pdf` → `blank.figures.json`. */
+export function figuresPathOf(sourcePath: string): string {
+  return sourcePath.replace(/\.(pdf|html)$/i, ".figures.json");
+}
+
+function checkBoxNames(figure: Figure): void {
+  const names = new Set(Object.keys(figure.boxes));
+  const used = [figure.start, ...figure.arrows.flatMap((arrow) => [arrow.from, arrow.to])];
+  const unknown = used.find((name) => !names.has(name));
+  if (unknown) throw new Error(`figure ${figure.id}: no box is named "${unknown}"`);
+  const reached = new Set([figure.start, ...figure.arrows.map((arrow) => arrow.to)]);
+  const alone = [...names].find((name) => !reached.has(name));
+  if (alone) throw new Error(`figure ${figure.id}: no arrow goes to box "${alone}"`);
+}
+
+export function parseFigureFile(json: string): Figure[] {
+  const { figures } = figureFileSchema.parse(JSON.parse(json));
+  figures.forEach(checkBoxNames);
+  return figures;
+}
+
+/* A document with no figures file has no figures. */
+export async function loadFigures(sourcePath: string): Promise<Figure[]> {
+  let json: string;
+  try {
+    json = await readFile(figuresPathOf(sourcePath), "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+  return parseFigureFile(json);
+}

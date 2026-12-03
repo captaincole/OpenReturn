@@ -158,7 +158,7 @@ const DOCS_SCHEMA = {
 const DOCS_PROMPT = `You keep the documentation consistent with ${TARGET}
 
 1. Read the diff with rename detection (\`git diff -M <base> <head>\`) and the commit messages. List what changed that a reader of the docs would need to know: paths, file names, commands, scripts, flags, env vars, routes, data layout, behavior.
-2. Find every Markdown doc that describes those things: AGENTS.md and CLAUDE.md files, README.md files, docs/**/*.md, and package or app READMEs. Grep for the old names and paths, and read the sections that cover the changed areas.
+2. Find every Markdown doc that describes those things: AGENTS.md files, README.md files, docs/**/*.md, and package or app READMEs. Grep for the old names and paths, and read the sections that cover the changed areas.
 3. Fix what the change made wrong or left out: stale paths, commands and names; descriptions of behavior that changed; a new feature with no mention where its neighbors are documented. Keep each doc's existing style and length; the user wants docs short and concise. Do not rewrite text the change did not affect, and do not add new sections unless the doc has no place for the fact.
 4. Scope: Markdown docs only. Code comments belong to the code review. Do not edit sources/ data, scenario fixture docs (engine/tests/scenarios/**/docs), generated files, or .scratch/.
 

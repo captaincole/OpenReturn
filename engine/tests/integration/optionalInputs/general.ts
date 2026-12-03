@@ -3,7 +3,7 @@
 export const OPTIONAL: Array<[RegExp, string]> = [
   [
     /^decisions\.trade\..+\.form_8949_box$/,
-    "override; the default box comes from the 1099-B facts",
+    "override; the dates of the 1099-B facts set the default box, and a sale they cannot date asks for it",
   ],
   [/^identity\.address\.apt$/, "not every address has an apartment"],
   [

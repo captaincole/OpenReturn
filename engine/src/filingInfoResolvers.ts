@@ -42,6 +42,7 @@ import {
 } from "./federal/schedule-d/salesInfo.js";
 import { resolveScheduleHInfo } from "./federal/schedule-h/resolveInfo.js";
 import { resolveScheduleSEInfo } from "./federal/schedule-se/resolveInfo.js";
+import { spouseOwesSelfEmploymentTax } from "./federal/schedule-se/spouse.js";
 import type { BaseFilingInfo } from "./filingInfo.js";
 import type { Money } from "./money.js";
 import {
@@ -107,8 +108,17 @@ export function resolve8949Info(inputs: ResolverInputs): Form8949FilingInfo {
   });
   return {
     mustFile: { "form-8949": resolution },
-    /* Column (a) needs the number of shares; a trade with none asks for it. */
-    missingInputs: { "form-8949": inputs.trades.missingQuantityKeys },
+    /*
+     * Column (a) needs the number of shares, column (e) the basis, and the Part
+     * the term: a trade with none asks for it (partitionTrades.ts).
+     */
+    missingInputs: {
+      "form-8949": [
+        ...inputs.trades.missingQuantityKeys,
+        ...inputs.trades.missingTermKeys,
+        ...inputs.trades.missingBasisKeys,
+      ],
+    },
     shortTermTrades: inputs.trades.short,
     longTermTrades: inputs.trades.long,
     form8949Copies: planForm8949Copies(inputs.trades.boxed),
@@ -217,7 +227,8 @@ const SCHEDULE_D_ROUTES: Route[] = [
 export { resolve8960Info };
 
 /*
- * Default: required when Schedule SE (line 4), Form 4137 (line 5), Form 8919
+ * Default: required when Schedule SE (line 4) or a joint return's spouse's
+ * self-employment tax (line 4, a gap), Form 4137 (line 5), Form 8919
  * (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2) or
  * Form 8962 (line 1a) is filed, an early distribution owes the additional tax
  * (line 8), Form 8853 has an additional tax for lines 17e and 17f, Form 8697
@@ -230,11 +241,14 @@ export { resolve8960Info };
  * Schedule 2 with 0 or blank lines.
  */
 export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInfo {
-  const scheduleSEFiles = resolveScheduleSEInfo(inputs).mustFile?.["schedule-se"]?.value;
+  const scheduleSE = resolveScheduleSEInfo(inputs);
+  const scheduleSEFiles = scheduleSE.mustFile?.["schedule-se"]?.value;
   // Line 4's boxes and lines 13, 14, 15, 17g–17k, 17m and 17o (federal/schedule-2/resolveInfo.ts).
   const own = schedule2OwnLines(inputs, scheduleSEFiles);
   const feeders = [
     scheduleSEFiles,
+    // A joint return's spouse owes self-employment tax: line 4 is a gap (federal/schedule-se/spouse.ts).
+    spouseOwesSelfEmploymentTax(scheduleSE.spouseSelfEmployment),
     own.files,
     resolve4137Info(inputs).mustFile?.["form-4137"]?.value,
     resolve8919Info(inputs).mustFile?.["form-8919"]?.value,
@@ -273,7 +287,7 @@ export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInf
       ? []
       : [
           {
-            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20), or Form 8889 has an additional tax (lines 17c and 17d), or line 4 has an exemption box, or lines 13, 14, 15, 17g–17k, 17m or 17o have an amount",
+            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20), or Form 8889 has an additional tax (lines 17c and 17d), or line 4 has an exemption box or the spouse on a joint return has net earnings from self-employment of $400 or more, or lines 13, 14, 15, 17g–17k, 17m or 17o have an amount",
             value: required,
           },
         ],

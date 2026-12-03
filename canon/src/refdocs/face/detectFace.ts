@@ -1,4 +1,6 @@
 import { getDocumentProxy } from "unpdf";
+import type { Figure } from "../figures/figureFile";
+import { placeFigures, type PlacedFigure } from "../figures/placeFigures";
 import { faceRows, isNumberedRow } from "./faceRows";
 import { linesFromPositions, type PositionedText } from "./pageLines";
 
@@ -29,8 +31,10 @@ export interface FacePage {
   /** How much of the page's extracted text is face; the rest is instructions. */
   faceChars: number;
   wholePage: boolean;
-  /** The face's printed lines, in reading order. */
+  /** The face's printed lines, in reading order, without the page's charts. */
   lines: string[];
+  /** The page's charts, from the document's figures file. */
+  figures?: PlacedFigure[];
 }
 
 interface PdfTextItem {
@@ -74,10 +78,11 @@ async function widgetCount(page: { getAnnotations(): Promise<unknown[]> }): Prom
   return annotations.filter((annotation) => annotation.subtype === "Widget").length;
 }
 
-/* `pageTexts` is extractPdf's text for each page. */
+/* `pageTexts` is extractPdf's text for each page; `figures` the charts of the document's figures file. */
 export async function readFacePages(
   bytes: Uint8Array,
   pageTexts: readonly string[],
+  figures: readonly Figure[] = [],
 ): Promise<FacePage[]> {
   const pdf = await getDocumentProxy(new Uint8Array(bytes));
   const faces: FacePage[] = [];
@@ -88,9 +93,12 @@ export async function readFacePages(
     const split = instructionsOffset(pageText);
     const faceChars = split ?? pageText.length;
     const content = await page.getTextContent();
-    const lines = linesFromPositions(faceItems(content.items as PdfTextItem[], faceChars));
+    const items = faceItems(content.items as PdfTextItem[], faceChars);
+    const onPage = figures.filter((figure) => figure.page === pageNum);
+    const { rest, placed } = placeFigures(items, onPage);
+    const lines = linesFromPositions(rest);
     if (split !== null && !faceRows(lines).some(isNumberedRow)) break;
-    faces.push({ pageNum, faceChars, wholePage: split === null, lines });
+    faces.push({ pageNum, faceChars, wholePage: split === null, lines, figures: placed });
     if (split !== null) break;
   }
   return faces;

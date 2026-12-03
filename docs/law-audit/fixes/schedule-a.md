@@ -1,0 +1,8 @@
+# Schedule A — law audit fixes
+
+| Finding | Outcome | What changed | Test |
+| --- | --- | --- | --- |
+| schedule-a-F1 | fixed | Line 5a asks `state_local_tax.estimated_payments` (estimated payments made in 2025, any state or locality) and adds California's 2024 overpayment credited to 2025 (`ca_payments.prior_year_overpayment_applied`); neither is asked with the sales tax election. | tests/unit/federal/schedule-a/stateIncomeTax.test.ts |
+| schedule-a-F2 | fixed | Line 5a adds state and local tax withheld on W-2 box 19 (new field), W-2G, 1099-G, 1099-INT, 1099-K, 1099-MISC, 1099-NEC and 1099-R (boxes 14 and 17), every state; box 14 counts the labels SDI, NJ/NY disability and leave funds and RI TDI, not VPDI. | tests/unit/federal/schedule-a/stateIncomeTax.test.ts |
+| schedule-a-F3 | fixed | New answer `state_local_tax.prior_year_balance_paid` (a prior year's tax paid in 2025), asked and added; the stale field comment no longer subtracts refunds. The unused key `prior_year.ca_balance_paid_this_year` is gone (jordan's fact moved to the new key). | tests/unit/federal/schedule-a/stateIncomeTax.test.ts |
+| schedule-a-F7 | fixed | Above 20% of AGI lines 11 and 12 take what Pub. 526 Worksheet 2 allows (60%, 50%, 30%, 30% capital gain, 20%, conservation 50%); new answers sort the gifts by donee. Gaps, above 20% only: a carryover from an earlier year, a single noncash total with no gift facts, a gift whose capital gain status needs a missing basis or date, a conservation gift with Schedule F. | tests/unit/federal/schedule-a/giftLimits.test.ts, tests/unit/federal/schedule-a/giftLines.test.ts |

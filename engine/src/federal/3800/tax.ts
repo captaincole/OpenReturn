@@ -4,9 +4,9 @@
  * their full id.
  */
 
+import { sumWhenAllKnown } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { claimsByElection, foreignTaxCredit } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
@@ -26,6 +26,7 @@ import type { Form8936FilingInfo } from "../8936/filingInfo.js";
 import type { Cell } from "./cells.js";
 import type { Form3800FilingInfo } from "./filingInfo.js";
 import type { TaxInputs } from "./lines.js";
+import { form1040Line16Of, schedule2Line1zOf, type RegularTaxInfo } from "./regularTax.js";
 
 export type Accessor = { readonly [fieldId: string]: unknown };
 
@@ -34,7 +35,7 @@ export type Form3800Info = Form3800FilingInfo &
   Form8911CreditInfo &
   Form8936FilingInfo &
   Pick<Form8621FilingInfo, "form8621Totals"> &
-  Pick<Form1040FilingInfo, "form1040Answers"> &
+  RegularTaxInfo &
   PassiveLimitInfo;
 
 const files = (info: Form3800Info, formId: string) => info.mustFile?.[formId]?.value === true;
@@ -44,19 +45,16 @@ const files = (info: Form3800Info, formId: string) => info.mustFile?.[formId]?.v
  * 2 line 1z. "Don’t include any recapture of an education credit, any tax from
  * Form 8621": its section 1291 tax and the stated education credit recapture
  * ("ECR") are in line 16 (1040/taxAndCredits.ts). The engine models no section
- * 965(i) amount.
+ * 965(i) amount. A gap in either part is the gap here (regularTax.ts), never 0.
  */
 export function line7Of(form: Accessor, info: Form3800Info): number | Unsupported | undefined {
-  const line16 = numberOrBlank(form["form-1040.line.16"]);
-  if (line16 === undefined) return undefined;
+  const tax = sumWhenAllKnown(form1040Line16Of(form, info), schedule2Line1zOf(form, info));
+  if (typeof tax !== "number") return tax;
   const totals = info.form8621Totals;
   if (totals?.gap !== undefined) return unsupported(totals.gap);
   const pficTax = form8621Amount(totals, (amounts) => amounts.section1291Tax);
   const recapture = info.form1040Answers?.educationCreditRecapture;
-  return atLeast(
-    0,
-    line16 + sum(form["schedule-2.0.line.1z_total_lines_1a_through_1y"]) - sum(pficTax, recapture),
-  );
+  return atLeast(0, tax - sum(pficTax, recapture));
 }
 
 /* Line 8: Form 6251 line 11; blank when Form 6251 does not file. A gap in line 11 is a gap here. */

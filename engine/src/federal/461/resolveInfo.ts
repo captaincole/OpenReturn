@@ -14,16 +14,8 @@ import { farmsTotal } from "../schedule-f/totals.js";
 import { businessLossesOnReturn } from "./businessLosses.js";
 import { rentalAnswerKey, sortK1Items, sortProperties } from "./classify.js";
 import type { Form461Figures, Form461FilingInfo, Form461LineGaps } from "./filingInfo.js";
+import { form461OtherLosses } from "./otherLosses.js";
 
-/*
- * Form 461 line 4 is Schedule 1 line 4 (irs-461-inst-2025::sec::line-4::b01),
- * which is Form 4797 line 18b (irs-1040-inst-2025::sec::line-4-2::b01). Form
- * 4797 has no rules yet, so the line is a gap while it files. When Form 4797
- * has rules, line 4 copies Schedule 1 line 4 the way line 2 copies line 3, and
- * this gap goes (QUESTIONS.md item 8 lists each change).
- */
-const FORM_4797_GAP =
-  "Form 4797 files and has no rules yet, so its line 18b, which Schedule 1 line 4 and Form 461 line 4 carry, is not known.";
 const FORM_4835_GAP =
   "Form 4835 files, and Form 461 does not sort its farm rental (Schedule E line 40, part of Form 461 line 5) into business or nonbusiness amounts (lines 10 and 11).";
 const OVERFLOW_GAP =
@@ -41,10 +33,25 @@ function lineGaps(inputs: ResolverInputs): Form461LineGaps {
     ...(decided(resolve4835Info(inputs), "form-4835") ? [FORM_4835_GAP] : []),
   ];
   return {
-    line4: decided(resolve4797Info(inputs), "form-4797") ? FORM_4797_GAP : undefined,
+    line4: form4797Gap(inputs),
     line5: line5.length > 0 ? line5.join(" ") : undefined,
     line6: scheduleFGap(inputs),
   };
+}
+
+/*
+ * Line 4 is Schedule 1 line 4 (irs-461-inst-2025::sec::line-4::b01), which is
+ * Form 4797 line 18b (irs-1040-inst-2025::sec::line-4-2::b01): a gap when Form
+ * 4797 files and its line 18b is one. A gap Form 8582 makes at evaluation
+ * reaches line 4 through Schedule 1 line 4 (figures.ts, line4Source).
+ */
+function form4797Gap(inputs: ResolverInputs): string | undefined {
+  const info = resolve4797Info(inputs);
+  if (!decided(info, "form-4797")) return undefined;
+  const gap = info.form4797Gap ?? info.form4797SummaryGap;
+  return gap === undefined
+    ? undefined
+    : `Schedule 1 line 4 (Form 461 line 4) is not known: Form 4797: ${gap}`;
 }
 
 /* Line 6 is Schedule 1 line 6 (irs-461-inst-2025::sec::line-6::b01): a gap when a farm's line 34 is one. */
@@ -126,18 +133,28 @@ export function businessLossesWithoutIncome(inputs: ResolverInputs) {
  * 8". The resolver cannot see the lines, so it bounds them with the return's
  * business losses added without any income: the K-1s' as the loss limits
  * allow them before the excess business loss stage, the Schedule C losses,
- * the rentals' losses and a stated line 8 loss (excessBusinessLoss.ts,
- * form461Required). The explicit decision wins.
+ * the rentals' losses with their prior-year unallowed losses, Form 4835's
+ * losses, a Form 4797 or Form 4684 ordinary loss, the farm losses and a
+ * stated line 8 loss (excessBusinessLoss.ts, form461Required; otherLosses.ts).
+ * The explicit decision wins.
  */
 export function resolve461Info(inputs: ResolverInputs): Form461FilingInfo {
   const { k1Losses, other, line8Loss, entityKeys } = businessLossesWithoutIncome(inputs);
   const status = filingStatusOf(inputs);
-  const required = other !== undefined && form461Required(k1Losses, other, line8Loss, status);
+  const more = form461OtherLosses(inputs);
+  const lineLosses = other && {
+    ...other,
+    ordinaryLosses: more.ordinaryLosses,
+    otherScheduleELosses: more.otherScheduleELosses,
+    unknownKeys: [...other.unknownKeys, ...more.unknownKeys],
+  };
+  const required =
+    lineLosses !== undefined && form461Required(k1Losses, lineLosses, line8Loss, status);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_461",
     fallbacks: [
       {
-        rule: "fallback: business losses, added without any income, of more than $156,500 on one Form 461 line (2, 5 or 8), or more than the threshold in all",
+        rule: "fallback: business losses, added without any income, of more than $156,500 on one Form 461 line (2, 4, 5, 6 or 8), or more than the threshold in all",
         value: required,
         triggeredByFactKeys: required ? entityKeys : [],
       },

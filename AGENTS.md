@@ -1,6 +1,6 @@
 # Project OpenReturn — Development Guide for Agents
 
-This file is the guide for every coding agent and every person who works in this repository. `CLAUDE.md` holds one line that imports it, because Claude Code reads `CLAUDE.md` and not `AGENTS.md`.
+This file is the guide for every coding agent and every person who works in this repository. The repository has no `CLAUDE.md`.
 
 ## What this is
 
@@ -97,7 +97,7 @@ web/                             # Next.js 16 (App Router) frontend → deployed
 
 (no other top-level infra — auth is a password gate in the web app; see below)
 package.json                     # workspace root: workspaces + thin delegating scripts (dev, dev:all, test, …)
-AGENTS.md                        # this guide; CLAUDE.md is one line that imports it
+AGENTS.md                        # this guide
 .claude/skills/                 # checked-in Claude skills (corpus, e2e, vercel-logs, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario): "must use" for those tasks
 .claude/agents/                 # checked-in Claude Code subagents (form-labeler, line-rule-drafter, line-rule-skeptic) that the form skills start
 .claude/workflows/              # checked-in Claude Code workflows: pr-review and tax-correctness-review (multi-agent PR reviews)
@@ -378,6 +378,8 @@ Stable IDs — used everywhere as citations:
 **FTB instructions are HTML when FTB has a page.** FTB publishes most instructions only as web pages. `refdocs/html/cleanFtb.ts` keeps the page's article (allowlisted tags, every heading's id = its section slug, images inlined), and `refdocs/html/parseHtml.ts` reads sections from `h2`–`h4` and blocks from whole elements; a table row carries its column headers. An HTML document has no pages (all page 1): citations show `§ Section`, and open the library page at `#<slug>`. The sha256 covers the cleaned output (the raw page differs on every request); bump `CLEANER_VERSION` when the cleaner's output changes. Use the PDF when FTB has no page (3514, 3526, the FTB publications).
 
 **The form face is a document too.** The text printed on a form (its lines, notes and boxes) is in the corpus, so a rule that only the form states has a block id. A form with separate instructions has `blank.meta.json` next to its `blank.pdf`, with a `-face-` docId (`irs-8824-face-2025`; `corpus add-face` writes it). A PDF that holds the form and its instructions (`irs-6252-form-2025`) needs nothing more. Ingest takes the face as the leading pages with fill-in widgets, up to the first line that starts the instructions (`refdocs/face/`). One section is one part as printed (`face-part-i`; `face-header` above Part I; `face-page-1` for a form with no parts), and its heading starts "Form face:". The rows are rebuilt from the text positions, one form line per row, with no dot leaders or box numbers. Face blocks have block type `form_face`. The instruction blocks of a combined PDF keep their ids: the prose parser still reads every page, and only its blocks on the face are replaced.
+
+**A chart of boxes and arrows is a figure, transcribed by a person.** A PDF's text does not hold a chart's arrows, and the boxes of its columns mix in row order. A figures file next to the source file (`blank.pdf` → `blank.figures.json`) holds each chart: its printed title, each box word for word, and each arrow with its answer (`refdocs/figures/`). Ingest fails when a box has a word the page does not print, or when the page prints a box the file leaves out; a wrong arrow is not caught, so a person checks the arrows against the form. The chart's words leave the face text. The chart is one block of type `figure`, whatever its size, in a section of its own (`figure-chart-2`, heading "Figure: <title>") after the form's sections, so no part of the form changes its ids. The block is the title, then one row per box: "Box 2: <the box>. If Yes, go to box 12. If No, go to box 4." The box numbers are ours, from the order of the file. corpus.db records the sha256 of the figures file each document was ingested with, so `corpus status` and `corpus sync` see a changed file. Ingest also cuts the chart from the publisher's page as a PNG (`ref_figures` in corpus.db; the chart is never drawn again). Canon serves it at `GET /app/refdocs/:docId/figures/:figureId`, and a reference card in the web app shows it above the quote (`web/lib/figureImage.ts`). Search and the judges still read the text. Only a chart on a form's face is supported; Form 8915-F is the first.
 
 ### Adding or updating a reference document
 

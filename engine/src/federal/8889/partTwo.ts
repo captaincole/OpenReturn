@@ -12,14 +12,16 @@ type Lines = { [K in keyof Form8889]?: Form8889[K] | Unsupported };
 /*
  * Line 15: "distributions from your HSA that were used to pay you for qualified
  * medical expenses" (::line-15::b01): all of line 14c when every distribution
- * did, else the stated part; blank while unanswered or with none.
+ * did, else the stated part, never more than line 14c ("Any part of a
+ * distribution not used to pay qualified medical expenses is includible",
+ * ::distributions-from-an-hsa::b01). Blank while an answer is missing
+ * (missing.ts asks for it), with none, or with a stated part of 0.
  */
 function line15(holder: HsaHolder, line14c: number): number | undefined {
   if (holder.distributionsAllQualified === true) return line14c;
-  if (holder.distributionsAllQualified === false) {
-    return roundDollars(holder.qualifiedMedicalExpensesPaid);
-  }
-  return undefined;
+  if (holder.distributionsAllQualified !== false) return undefined;
+  const paid = roundDollars(holder.qualifiedMedicalExpensesPaid);
+  return paid !== undefined && paid > 0 ? Math.min(paid, line14c) : undefined;
 }
 
 /* Lines 14a to 16. Line 14c and line 16 print 0 with no distribution, as they did before. */

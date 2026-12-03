@@ -163,5 +163,23 @@ export const falendreFacts: TaxFactRow[] = [
     "Thrift store receipt for clothing, valued by her.",
   ),
   fact("charitable", "charitable.carryover", 0, "Verbal: none."),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: no state or local estimated tax paid in 2025.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
+  ),
   fact("health_coverage", "health_coverage.full_year_mec", true, "Verbal: employer plan all year."),
 ];

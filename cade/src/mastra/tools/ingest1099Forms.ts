@@ -155,6 +155,18 @@ export const ingest1099Misc = formTool<MiscIncomeFactValue>({
       .describe(
         "The businessId record-business returned, when the form reports income of that business (its amounts are in the business's gross receipts). Leave it out otherwise.",
       ),
+    rentalPropertyId: z
+      .string()
+      .optional()
+      .describe(
+        "The propertyId record-rental returned, when box 1 rents or box 2 royalties belong to that rental or royalty property (its rents or royalties include them). Leave it out otherwise.",
+      ),
+    personalPropertyRental: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when box 1 is rent for personal property (equipment, not real estate) and the user is not in the business of renting it",
+      ),
     box1: z.number().optional().describe("Rents"),
     box2: z.number().optional().describe("Royalties"),
     box3: z.number().optional().describe("Other income"),

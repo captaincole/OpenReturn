@@ -11,6 +11,7 @@ import {
   NOL_KEYS,
   OTHER_INCOME_KEYS,
   unlinkedMiscIncomeKeys,
+  type MiscIncomeFactValue,
 } from "../../facts/index.js";
 import { sum, sumOrBlank } from "../../money.js";
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
@@ -48,6 +49,13 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
     misc.length > 0 && !unlinked
       ? sum(...misc.map((row) => (row.value as Record<string, unknown>).box3))
       : undefined;
+  // MANUAL EDIT: a 1099-MISC box 1 of personal property rent is in line 8l (irs-1040-inst-2025::sec::line-8l::b01), so line 8l is asked.
+  const line8lFromMisc = misc.some((row) => {
+    const value = row.value as MiscIncomeFactValue;
+    return value.personalPropertyRental === true && (value.box1 ?? 0) > 0;
+  });
+  const line8lOpen =
+    line8lFromMisc && num(inputs, OTHER_INCOME_KEYS.personalPropertyRental) === undefined;
   // Form 8889 lines 13 and 16 reach the 1040 only through Schedule 1.
   const form8889 = resolve8889Info(inputs).mustFile?.["form-8889"]?.value === true;
   // Form 8853 lines 8, 12 and 26 (line 8e) and line 5 (line 23).
@@ -180,6 +188,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
         ...studentLoan.missing,
         ...canceledDebt.missing,
         ...remaining.missing,
+        ...(line8lOpen ? [OTHER_INCOME_KEYS.personalPropertyRental] : []),
       ],
     },
     businessIncome,

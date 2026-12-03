@@ -2,6 +2,7 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form4137FilingInfo } from "../4137/filingInfo.js";
 import type { Form8919FilingInfo } from "../8919/filingInfo.js";
 import type { OptionalMethods } from "./optionalMethods.js";
+import type { SpouseSelfEmployment } from "./spouse.js";
 
 /* Lines 8b and 8c read the taxpayer's Form 4137 and Form 8919; the filers say whose copy comes first. */
 export interface ScheduleSEFilingInfo
@@ -37,4 +38,6 @@ export interface ScheduleSEFilingInfo
   selfEmploymentLine3?: number;
   /* Line 8a: the taxpayer's W-2 boxes 3 and 7, summed; undefined with no taxpayer W-2. */
   w2SocialSecurityWagesAndTips?: number;
+  /* A joint return's spouse with self-employment: a gap on the lines that add both spouses' tax (spouse.ts). */
+  spouseSelfEmployment?: SpouseSelfEmployment;
 }

@@ -237,14 +237,40 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8959.0.line.21_regular_medicare_tax_on_wages": 3770,
     },
   },
+  "form-8960": {
+    engineFields: {
+      // Line 4a — Rental real estate, royalties, partnerships, S corporations, trusts, trades or bu
+      "form-8960.0.line.4a": 108000,
+      // Line 4b — Adjustment for net income or loss derived in the ordinary course of a non-section
+      "form-8960.0.line.4b": -78000,
+      // Line 4c — Combine lines 4a and 4b
+      "form-8960.0.line.4c": 30000,
+      // Line 8 — Total investment income. Combine lines 1, 2, 3, 4c, 5d, 6, and 7
+      "form-8960.0.line.8": 30000,
+      // Line 12 — Net investment income. Subtract Part II, line 11, from Part I, line 8. If zero o
+      "form-8960.0.line.12": 30000,
+      // Line 13 — Modified adjusted gross income (see instructions)
+      "form-8960.0.line.13": 366955,
+      // Line 14 — Threshold based on filing status (see instructions)
+      "form-8960.0.line.14": 200000,
+      // Line 15 — Subtract line 14 from line 13. If zero or less, enter -0-
+      "form-8960.0.line.15": 166955,
+      // Line 16 — Enter the smaller of line 12 or line 15
+      "form-8960.0.line.16": 30000,
+      // Line 17 — Net investment income tax for individuals. Multiply line 16 by 3.8% (0.038)
+      "form-8960.0.line.17": 1140,
+    },
+  },
   "schedule-2": {
     engineFields: {
       // Line 4 — Self-employment tax. Attach Schedule SE
       "schedule-2.0.line.4_self_employment_tax": 2089,
       // Line 11 — Additional Medicare Tax. Attach Form 8959
       "schedule-2.0.line.11_additional_medicare_tax": 1188,
+      // Line 12 — Net investment income tax. Attach Form 8960
+      "schedule-2.0.line.12_net_investment_income_tax": 1140,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
-      "schedule-2.1.line.21_total_other_taxes": 3277,
+      "schedule-2.1.line.21_total_other_taxes": 4417,
     },
   },
   "form-1040": {
@@ -278,9 +304,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
       "form-1040.line.22": 86662,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
-      "form-1040.line.23": 3277,
+      "form-1040.line.23": 4417,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 89939,
+      "form-1040.line.24": 91079,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 52000,
       // Line 25d — Add lines 25a through 25c
@@ -288,7 +314,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 52000,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 37939,
+      "form-1040.line.37": 39079,
     },
   },
 };

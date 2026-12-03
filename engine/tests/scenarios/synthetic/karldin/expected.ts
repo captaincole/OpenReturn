@@ -50,11 +50,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 3 — Multiply line 2 by 7.5% (0.075)
       "schedule-a.0.line.3_agi_multiplied": 131250,
       // Line 5a — State and local income taxes or general sales taxes
-      "schedule-a.0.line.5a_state_local_income_or_sales_tax": 134820,
+      "schedule-a.0.line.5a_state_local_income_or_sales_tax": 146320,
       // Line 5b — State and local real estate taxes (see instructions)
       "schedule-a.0.line.5b_real_estate_taxes": 12000,
       // Line 5d — Add lines 5a through 5c
-      "schedule-a.0.line.5d_total_state_local_taxes": 146820,
+      "schedule-a.0.line.5d_total_state_local_taxes": 158320,
       // Line 5e — Enter the smaller of line 5d or $40,000 ($20,000 if married filing separately)
       "schedule-a.0.line.5e_salt_cap": 10000,
       // Line 7 — Add lines 5e and 6
@@ -126,25 +126,25 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 3. Multiply line 2 by 7.5% (0.075).
       "schedule-ca.4.page2.medical_agi_threshold": 131250,
       // Taxes You Paid. Line 5a. State and local income tax or general sales taxes. Column A. Fede
-      "schedule-ca.4.page2.taxes_5a_federal": 134820,
+      "schedule-ca.4.page2.taxes_5a_federal": 146320,
       // Line 5a. Column B. Subtractions.
-      "schedule-ca.4.page2.taxes_5a_subtractions": 134820,
+      "schedule-ca.4.page2.taxes_5a_subtractions": 146320,
       // Line 5b. State and local real estate taxes. Column A. Federal Amounts.
       "schedule-ca.4.page2.taxes_5b_federal": 12000,
       // Line 5d. Add line 5a through line 5c. Column A. Federal Amounts.
-      "schedule-ca.4.page2.taxes_5d_federal": 146820,
+      "schedule-ca.4.page2.taxes_5d_federal": 158320,
       // Line 5e. Enter the smaller of line 5d or $40,000 ($20,000 if married filing separately) in
       "schedule-ca.4.page2.taxes_5e_federal": 10000,
       // Line 5e. Column B. Subtractions.
-      "schedule-ca.4.page2.taxes_5e_subtractions": 134820,
+      "schedule-ca.4.page2.taxes_5e_subtractions": 146320,
       // Line 5e. Column C. Additions.
-      "schedule-ca.4.page2.taxes_5e_additions": 136820,
+      "schedule-ca.4.page2.taxes_5e_additions": 148320,
       // Line 7. Add line 5e and line 6. Column A. Federal Amounts.
       "schedule-ca.4.page2.taxes_7_federal": 10000,
       // Line 7. Column B. Subtractions.
-      "schedule-ca.4.page2.taxes_7_subtractions": 134820,
+      "schedule-ca.4.page2.taxes_7_subtractions": 146320,
       // Line 7. Column C. Additions.
-      "schedule-ca.4.page2.taxes_7_additions": 136820,
+      "schedule-ca.4.page2.taxes_7_additions": 148320,
       // Interest You Paid. Line 8a. Home mortgage interest and points reported to you on federal F
       "schedule-ca.4.page2.interest_8a_federal": 18000,
       // Line 8e. Add line 8a through line 8c. Column A. Federal Amounts.
@@ -158,9 +158,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 17. Add lines 4, 7, 10, 14, 15, and 16 in columns A, B, and C. Column A. Federal Amou
       "schedule-ca.5.page2.total_itemized_17_federal": 58000,
       // Line 17. Column B. Subtractions.
-      "schedule-ca.5.page2.total_itemized_17_subtractions": 134820,
+      "schedule-ca.5.page2.total_itemized_17_subtractions": 146320,
       // Line 17. Column C. Additions.
-      "schedule-ca.5.page2.total_itemized_17_additions": 136820,
+      "schedule-ca.5.page2.total_itemized_17_additions": 148320,
       // Line 18. Total. Combine line 17 column A less column B plus column C.
       "schedule-ca.5.page2.total_itemized_18_combined": 60000,
       // Line 23. Enter amount from federal Form 1040 or 1040-SR, line 11b .

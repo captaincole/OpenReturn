@@ -13,6 +13,7 @@ import type {
 } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { assetGap, federalAssetFigures, placedIn2025, type FederalAssetFigures } from "./assets.js";
+import { withAllowedSection179 } from "./eligibility.js";
 import { section263aBasis, tableRows, type Line19Row } from "./partIII.js";
 import { partVFigures, type PartVFigures } from "./partV.js";
 import { section179Applies, section179Figures, type Section179Figures } from "./section179.js";
@@ -108,7 +109,25 @@ function activityGap(depreciation: ScopedDepreciation, partV: PartVFigures): str
   if (conventionReason) return conventionReason;
   if ((depreciation.amortizedCosts ?? []).some((cost) => !cost.beginsOn.startsWith(TAX_YEAR)))
     return "A cost listed as beginning amortization in 2025 began in another year; older amortization belongs in the line 43 amount.";
-  return section179Applies(depreciation) ? section179Figures(depreciation).gap : undefined;
+  return section179Line12(depreciation).gap;
+}
+
+/*
+ * Line 12 of this activity: its part of the return's Part I when the activity
+ * scope has one (summary.ts), else its own Part I. Undefined while an answer
+ * waits or Part I does not apply.
+ */
+function section179Line12(depreciation: ScopedDepreciation): {
+  line12: number | undefined;
+  gap?: string;
+  waits: boolean;
+} {
+  if (!section179Applies(depreciation)) return { line12: undefined, waits: false };
+  const scoped = depreciation.section179Summary;
+  if (scoped !== undefined)
+    return { ...scoped, waits: scoped.gap === undefined && scoped.line12 === undefined };
+  const own = section179Figures(depreciation);
+  return { line12: own.line12, gap: own.gap, waits: own.waits };
 }
 
 /* Line 14: the special allowance of the Part III assets; blank with none, undefined while one waits. */
@@ -120,17 +139,19 @@ function specialAllowanceLine(assets: FederalAssetFigures[]): number | undefined
 }
 
 /* Parts I–IV for one activity. */
-export function form4562Figures(depreciation: ScopedDepreciation): Form4562Figures {
+export function form4562Figures(stated: ScopedDepreciation): Form4562Figures {
+  // An election on property that is not section 179 property is not allowed (eligibility.ts).
+  const depreciation = withAllowedSection179(stated);
   const assets = (depreciation.assets ?? [])
     .filter((asset) => !asset.listedProperty)
     .map(federalAssetFigures);
   const partV = partVFigures(depreciation);
   const gap = activityGap(depreciation, partV);
   const section179 = section179Figures(depreciation);
-  const line12 = section179.applies ? section179.line12 : undefined;
+  const { line12, waits: line12Waits } = section179Line12(depreciation);
   const assetsWait = assets.some((figures) => figures.depreciation === undefined);
   const listedWait = partV.rows26.length + partV.rows27.length > 0 && partV.line28 === undefined;
-  const waits = assetsWait || listedWait || (section179.applies && section179.waits);
+  const waits = assetsWait || listedWait || line12Waits;
   const line14 = specialAllowanceLine(assets);
   const line15 = roundDollars(depreciation.section168f1Depreciation);
   const line16 = roundDollars(depreciation.otherDepreciation);

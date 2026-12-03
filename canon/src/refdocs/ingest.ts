@@ -2,7 +2,7 @@ import { SOURCES_ROOT } from "@openreturn/sources";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, relative, resolve } from "node:path";
-import { setDocumentSource } from "../db/corpusFiles";
+import { setDocumentSource, setFigureImages, type FigureImage } from "../db/corpusFiles";
 import {
   deleteDocument,
   getDocument,
@@ -18,6 +18,9 @@ import { embedDocuments, resolveEmbeddings } from "./embeddings";
 import { extractPdf, pdfPublished, type PageSlice } from "./extract";
 import { readFacePages } from "./face/detectFace";
 import { mergeFace } from "./face/mergeFace";
+import { loadFigures } from "./figures/figureFile";
+import { renderFigureImage } from "./figures/figureImage";
+import { figuresChanged, recordFiguresSha } from "./figures/figuresChange";
 import { parseHtmlDoc } from "./html/parseHtml";
 import { parseDoc, type ParsedDoc, type ParserStyle } from "./parse";
 
@@ -162,6 +165,8 @@ interface ExtractedDoc extends ParsedDoc {
   pages: PageSlice[];
   totalPages: number;
   published: string | null;
+  /** One picture for each chart of the figures file. */
+  figureImages: FigureImage[];
 }
 
 async function extractSource(input: IngestInput, path: string): Promise<ExtractedDoc> {
@@ -175,6 +180,7 @@ async function extractSource(input: IngestInput, path: string): Promise<Extracte
       sha256: createHash("sha256").update(bytes).digest("hex"),
       pages: [{ pageNum: 1, charStart: 0, charEnd: length }],
       totalPages: 1,
+      figureImages: [],
     };
   }
   const extracted = await extractPdf(path);
@@ -187,9 +193,27 @@ async function extractSource(input: IngestInput, path: string): Promise<Extracte
   const pageTexts = extracted.pages.map((page) =>
     extracted.canonicalText.slice(page.charStart, page.charEnd),
   );
-  const facePages = await readFacePages(bytes, pageTexts);
-  if (facePages.length === 0) return { ...extracted, ...parsed, published };
-  return { ...extracted, ...mergeFace(extracted, parsed, facePages, input.docId), published };
+  const figures = await loadFigures(path);
+  const facePages = await readFacePages(bytes, pageTexts, figures);
+  const placed = new Set(
+    facePages.flatMap((page) => (page.figures ?? []).map((figure) => figure.id)),
+  );
+  const unplaced = figures.find((figure) => !placed.has(figure.id));
+  if (unplaced) {
+    throw new Error(
+      `figure ${unplaced.id}: page ${unplaced.page} is not a page of the form; a chart in instructions or a publication is not supported yet`,
+    );
+  }
+  const figureImages: FigureImage[] = [];
+  for (const page of facePages) {
+    for (const figure of page.figures ?? []) {
+      const image = await renderFigureImage(bytes, page.pageNum, figure.region);
+      figureImages.push({ figureId: figure.id, pageNum: page.pageNum, image });
+    }
+  }
+  if (facePages.length === 0) return { ...extracted, ...parsed, published, figureImages };
+  const merged = mergeFace(extracted, parsed, facePages, input.docId);
+  return { ...extracted, ...merged, published, figureImages };
 }
 
 async function persistParsedDoc(
@@ -237,7 +261,8 @@ export async function ingestRefDoc(input: IngestInput): Promise<IngestResult> {
   // Hash before any paid step, so an unchanged file costs nothing.
   const fileSha = await shaOfFile(sourcePath);
   const existing = await getDocument(input.docId);
-  if (existing && existing.sha256 === fileSha && !input.force) {
+  const sameFigures = !(await figuresChanged(input.docId, sourcePath));
+  if (existing && existing.sha256 === fileSha && sameFigures && !input.force) {
     console.log(`  ${input.docId}: sha unchanged (${fileSha.slice(0, 12)}…), skipping ingest`);
     return skippedResult(existing);
   }
@@ -268,6 +293,8 @@ export async function ingestRefDoc(input: IngestInput): Promise<IngestResult> {
     blocks,
   });
   await setDocumentSource(input.docId, new Uint8Array(await readFile(sourcePath)));
+  await setFigureImages(input.docId, extracted.figureImages);
+  await recordFiguresSha(input.docId, sourcePath);
 
   const embedded = await embedBlocks(blocks);
 

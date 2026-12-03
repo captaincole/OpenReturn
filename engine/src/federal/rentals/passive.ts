@@ -5,6 +5,7 @@
  */
 
 import type { RentalFactValue } from "../../facts/index.js";
+import { dwellingUseOf } from "./dwellingUse.js";
 
 /* irs-8582-inst-2025::sec::rental-activities::b01, exception 1a: an average customer use of 7 days or less. */
 const SHORT_STAY_DAYS = 7;
@@ -40,8 +41,10 @@ export function isRentalActivity(value: RentalFactValue): boolean | undefined {
  * not materially participate in (royaltyActivity). A stay of 7 days or less is not a
  * rental activity (irs-8582-inst-2025::sec::rental-activities::b01): as a trade or
  * business it is passive unless the owner materially participated
- * (irs-8582-inst-2025::sec::reporting-income-and-losses-from-the::b01). A home with
- * personal use (item 4) has no rule here: Schedule E line 21 waits on personal-use days.
+ * (irs-8582-inst-2025::sec::reporting-income-and-losses-from-the::b01). The rental of
+ * a dwelling unit used as a home, where section 280A(c)(5) applies, is not passive
+ * (irs-8582-inst-2025::sec::activities-that-are-not-passive::b04, item 4): Pub. 527's
+ * limit replaces the passive rules (irs-pub-527-2025::sec::exception-for-personal-use-of-dwelling-unit::b01).
  */
 export function isPassiveActivity(
   property: RentalFactValue,
@@ -52,6 +55,7 @@ export function isPassiveActivity(
       ? undefined
       : property.royaltyActivity === "passive";
   }
+  if (dwellingUseOf(property) === "home") return false;
   const rental = isRentalActivity(property);
   if (rental === undefined) return undefined;
   if (rental && realEstateProfessional === undefined) return undefined;

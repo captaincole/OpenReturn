@@ -253,13 +253,19 @@ describe("the forms figured for Form 540 only are named gaps", () => {
     });
   });
 
-  it("without full-year coverage, line 91 names FTB 3853", () => {
+  it("without full-year coverage, line 91 names FTB 3853, and so do lines 92 and 125: the penalty is not $0", () => {
     const run = evaluate({ "health_coverage.full_year_mec": false });
-    expect(run.field("form-540nr.2.line.91_isr_penalty")).toMatchObject({
-      unsupported: true,
-      reason: expect.stringContaining("FTB 3853"),
-    });
-    expect(run.value("form-540nr.2.line.92_payments_after_isr_penalty")).toBe(3150);
+    for (const line of [
+      "2.line.91_isr_penalty",
+      "2.line.92_payments_after_isr_penalty",
+      "2.line.93_isr_penalty_balance",
+      "4.line.125_refund_or_no_amount_due",
+    ]) {
+      expect(run.field(`form-540nr.${line}`), line).toMatchObject({
+        unsupported: true,
+        reason: expect.stringContaining("FTB 3853"),
+      });
+    }
   });
 
   it("the part-year resident needs none of them: lines 41 and 50 are blank, not gaps", () => {

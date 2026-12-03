@@ -402,3 +402,33 @@ Each question has its source and the default the code uses now.
     on a K-1 interest sold at an overall gain (a passive gain on Form 8582)
     does not count; a sold K-1's nonpassive amounts count once
     (`tests/integration/form8582K1Magi.test.ts` keeps the hand figures).
+44. **Passive net income recharacterized as nonpassive (2026-12-02, law audit
+    8582-F1).** "Certain income from passive activities must be
+    recharacterized and excluded from passive activity income ... (either
+    directly or through a partnership or an S corporation)"
+    (irs-8582-inst-2025::sec::recharacterization-of-passive-income::b01); "If
+    the result is net income, don't enter any of the income or losses from the
+    activity or property on Form 8582" (irs-pub-925-2025::sec::disclosure-requirement::b05).
+    Done (`recharacterization.ts`): a partnership K-1 whose passive activity
+    has net income after its carried passive loss asks the holding's
+    `netIncomeSource`. A rental rented to the owner's own business, a rental
+    of mostly nondepreciable property or one incidental to a development, and
+    a significant participation business make the net income nonpassive: off
+    Form 8582 Part V, Schedule E column (k) or (i). Gaps, each with its
+    reason: an equity-financed lending activity (the nonpassive part is the
+    lesser of the net income and the equity-financed interest income,
+    irs-pub-925-2025::sec::totals-1-000::b01, which the K-1 does not show); a
+    carried passive loss or a sale of the interest next to such income (the
+    income up to the carried loss stays passive, so one K-1's income would
+    split between columns (h) and (k)); an answer that does not fit the
+    activity's kind. Own reading, not modeled: Worksheets A and B combine
+    every significant participation activity (::totals::b01), and "The total
+    amount that you treat as nonpassive income under the rules ... for
+    significant participation passive activities, rental of nondepreciable
+    property, and equity-financed lending activities can't exceed the
+    greatest amount" under any one rule (::disclosure-requirement::b06). The
+    engine decides each K-1 alone, so with a second significant participation
+    activity that has a loss, or two K-1s under two of those rules, it treats
+    more income as nonpassive than the worksheets: fewer passive losses are
+    freed. Licensing of intangible property applies to royalties, which a
+    partnership K-1 does not route (box 7). Dollars: yes, in those rare cases.

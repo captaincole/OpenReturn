@@ -10,6 +10,7 @@ import { formatDollars, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import {
   ROWS_PER_PAGE,
+  rowWaits,
   type BoxedTrade,
   type Form8949Copy,
   type Form8949Page,
@@ -87,18 +88,18 @@ function describe(boxedTrade: BoxedTrade): string | undefined {
   return quantity === undefined ? undefined : `${quantity} sh ${description}`;
 }
 
-/* Empty rows return undefined so unused widgets do not render "0". */
+/*
+ * Empty rows return undefined so unused widgets do not render "0". A row with
+ * no basis waits (partitionTrades.ts asks for it); a blank column (g) is no
+ * adjustment.
+ */
 function rowGainLoss(
   proceeds: unknown,
   costBasis: unknown,
   adjustment: unknown,
 ): number | undefined {
-  if (typeof proceeds !== "number") return undefined;
-  return columnH(
-    proceeds,
-    typeof costBasis === "number" ? costBasis : 0,
-    typeof adjustment === "number" ? adjustment : 0,
-  );
+  if (typeof proceeds !== "number" || typeof costBasis !== "number") return undefined;
+  return columnH(proceeds, costBasis, typeof adjustment === "number" ? adjustment : 0);
 }
 
 /* The reason a row's amounts cannot print: its exchange rate, or its column (g). */
@@ -132,7 +133,7 @@ function boxBindings(): Record<string, Fn> {
 
 /*
  * One row's columns. IRS: if you round, round all amounts. A sale waiting for
- * a date of its exchange rate is blank; one that cannot be converted is
+ * a date of its exchange rate, or for its term or basis, is blank; one that cannot be converted is
  * unsupported, and so is a column (g) the sale's code cannot fill.
  */
 function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<string, Fn> {
@@ -140,7 +141,7 @@ function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<st
   const key = `${prefix}.row${rowNumber}`;
   const settled = (info: Form8949FilingInfo) => {
     const boxedTrade = row(info);
-    return boxedTrade?.waitsForRate === true ? undefined : boxedTrade;
+    return boxedTrade === undefined || rowWaits(boxedTrade) ? undefined : boxedTrade;
   };
   const amount =
     (pick: (boxedTrade: BoxedTrade) => number | undefined, gapOf: typeof rowAmountGap): Fn =>
@@ -230,13 +231,13 @@ type SettledPage = { page: Form8949Page } | { blankOrGap: unknown };
  * with Schedule D.
  */
 function totalBindings(prefix: string, part: PartKey): Record<string, Fn> {
-  /* A page with no row is blank; a sale that waits for its rate leaves the totals blank. */
+  /* A page with no row is blank; a sale that waits (rowWaits) leaves the totals blank. */
   const settledPage = (info: Form8949FilingInfo): SettledPage => {
     const page = pageOf(info, part);
     if (page === undefined || page.rows.length === 0) return { blankOrGap: undefined };
     const gap = pageGap(page.rows);
     if (gap !== undefined) return { blankOrGap: unsupported(gap) };
-    const waits = page.rows.some((boxedTrade) => boxedTrade.waitsForRate === true);
+    const waits = page.rows.some(rowWaits);
     return waits ? { blankOrGap: undefined } : { page };
   };
   const total =
