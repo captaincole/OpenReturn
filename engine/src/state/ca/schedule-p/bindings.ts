@@ -40,7 +40,7 @@ type Form = FormAccessor<ScheduleP>;
  * payments received for personal services performed" (::exemption-worksheet::b03):
  * federal Form 1040 line 1z. Undefined while the child's answers are missing.
  */
-function exemptionFor(
+export function exemptionFor(
   form: Form,
   info: SchedulePFilingInfo,
   amti: number,
@@ -121,8 +121,10 @@ const positiveOrBlank = (value: number | undefined): number | undefined =>
  */
 export function itemizesForCalifornia(form: Form, info: SchedulePFilingInfo): boolean | undefined {
   const line18 = numberOrBlank(form["form-540.line.18_deductions"]);
-  if (line18 === undefined || !info.filingStatus) return undefined;
-  const standard = lookupStandardDeduction("state-ca", 2025, info.filingStatus);
+  // Form 540 line 18's standard deduction is the California filing status's (an RDP filing's may differ).
+  const status = info.californiaFilingStatus ?? info.filingStatus;
+  if (line18 === undefined || !status) return undefined;
+  const standard = lookupStandardDeduction("state-ca", 2025, status);
   if (standard === undefined) return undefined;
   return line18 > standard;
 }

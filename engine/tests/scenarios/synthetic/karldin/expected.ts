@@ -207,42 +207,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-s.0.line.12_other_state_tax_credit": 5200,
     },
   },
-  "schedule-p": {
-    engineFields: {
-      // Line 3 . Personal property taxes and real property taxes. See instructions.
-      "schedule-p.0.line.3_personal_real_property_taxes": 12000,
-      // Line 14 . Total Adjustments and Preferences. Combine line 1 through line 13 .
-      "schedule-p.0.line.14_total_adjustments_preferences": 12000,
-      // Line 15 . Enter taxable income from Form 540, line 19 . See instructions.
-      "schedule-p.0.line.15_taxable_income": 1738000,
-      // Line 18 . If your federal adjusted gross income (A G I) is less than the amount for your f
-      "schedule-p.1.line.18_itemized_deductions_limitation": 48000,
-      // Line 19 . Combine line 14 through line 18 .
-      "schedule-p.1.line.19_combine_lines_14_through_18": 1702000,
-      // Line 21 . Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/Re
-      "schedule-p.1.line.21_alternative_minimum_taxable_income": 1702000,
-      // Line 23 . Subtract line 22 from line 21 . If zero or less, enter 0 . See instructions.
-      "schedule-p.1.line.23_amti_less_exemption": 1702000,
-      // Line 24 . Tentative Minimum Tax. Multiply line 23 by 7.0% (.07)
-      "schedule-p.1.line.24_tentative_minimum_tax": 119140,
-      // Line 25 . Regular tax before credits from Form 540, line 31 .
-      "schedule-p.1.line.25_regular_tax_before_credits": 194611,
-      // Part 3 . Line 1 . Enter the amount from Form 540, line 35 .
-      "schedule-p.1.part3.1_tax_from_form_540_line_35": 194611,
-      // Line 2 . Enter the tentative minimum tax from Part 2, line 24 .
-      "schedule-p.1.part3.2_tentative_minimum_tax": 119140,
-      // Section A. Line 3 . Subtract line 2 from line 1 . If zero or less enter 0 and see instruct
-      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 75471,
-      // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
-      "schedule-p.2.part3.11_tax_balance_col_c": 194611,
-      // Section B3 . Line 20 . Code: 187, Other state tax credit. Column A. Credit amount.
-      "schedule-p.3.part3.20_other_state_tax_credit_amount_col_a": 5200,
-      // Line 20. Column B*. Credit used this year. *If the taxpayer is subject to the business cre
-      "schedule-p.3.part3.20_other_state_tax_credit_used_col_b": 5200,
-      // Line 20 . Column C. Tax balance that may be offset by credits.
-      "schedule-p.3.part3.20_other_state_tax_tax_balance_col_c": 189411,
-    },
-  },
   "form-540": {
     engineFields: {
       // Exemptions. For line 7, line 8, line 9, and line 10: Multiply the number you enter in the

@@ -26,8 +26,9 @@ left out. The W-2, the Form 1098 and the appraisal have no PDF.
 
 - FTB 3503: every line. The credit ($93,151) is more than her tax, so line 7a
   takes the tax and line 8 carries $69,215 to 2026.
-- Itemizing makes the engine complete Schedule P (540): the credit is code 213
-  on Section B2 line 16.
+- Schedule P (540) does not file: she owes no AMT, has one credit and no
+  Section A1, A2 or C credit (its "who must file"). Form 540 takes the credit
+  up to the tax.
 - Form 540 line 43 takes the credit; line 48 is 0.
 - Federal: the credit (55% of the value) is above 15% of the value, so it
   reduces the land's deduction on Form 8283 and Schedule A line 12 (Pub. 526).
@@ -57,10 +58,7 @@ left out. The W-2, the Form 1098 and the appraisal have no PDF.
 | 3503 line 4 | 86,901 | 82,500 + 4,401 |
 | 3503 line 5 | 6,250 | her answer |
 | 3503 line 6 | 93,151 | 86,901 + 6,250 |
-| Schedule P line 3 (c) | 9,414 | 23,936 − 14,522 TMT |
-| Schedule P line 11 (c) | 23,936 | line 3 is above 0: 9,414 + 14,522 |
-| Schedule P line 16 (a), (b), (c), (d) | 93,151, 23,936, 0, 69,215 | code 213; smaller of 93,151 and 23,936 |
-| 3503 line 7a | 23,936 | Schedule P line 16 (b) |
+| 3503 line 7a | 23,936 | the credit up to Form 540 line 35 |
 | 3503 lines 7b, 7c | 0, 0 | not a corporation; line 35 under $5,000,000 |
 | 3503 line 8 | 69,215 | 93,151 − 23,936 |
 | 540 line 43 | Natural Heritage Preservation, 213, 23,936 | one other credit |
