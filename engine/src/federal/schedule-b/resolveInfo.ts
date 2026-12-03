@@ -89,8 +89,14 @@ export function resolveScheduleBInfo(inputs: ResolverInputs): ScheduleBFilingInf
   const k1Dividends = receivedOnReturn(inputs, "dividend_list");
   // A held tax credit bond's credit that no Form 1099-INT reports is interest (federal/8912/interest.ts).
   const bondInterest = bondCreditInterest(inputs);
+  /*
+   * Box 10 is accrued market discount the taxpayer includes currently under
+   * section 1278(b) (irs-1099int-inst-2025::sec::box-10-market-discount::b01):
+   * line 1 "Also include any accrued market discount that is includible in
+   * income", taxable also on a tax-exempt bond (irs-1040sb-inst-2025::sec::line-1::b01).
+   */
   const interestPayers = [
-    ...payerAmounts(inputs, isInterestFactKey, (value) => sum(value.box1, value.box3)),
+    ...payerAmounts(inputs, isInterestFactKey, (value) => sum(value.box1, value.box3, value.box10)),
     ...k1PayerRows(k1Interest),
     ...bondInterest,
   ];
