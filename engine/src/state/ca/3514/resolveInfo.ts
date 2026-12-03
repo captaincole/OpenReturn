@@ -4,6 +4,7 @@ import {
   SPOUSE_KEYS,
   businessesOnReturn,
   farmsOnReturn,
+  statutoryEmployeeW2Rows,
 } from "../../../facts/index.js";
 import { agiFloor, investmentIncomeFloor } from "../../../federal/schedule-eic/possible.js";
 import {
@@ -223,6 +224,7 @@ export function resolve3514Info(inputs: ResolverInputs): Form3514FilingInfo {
     caWagesOutsideCalifornia: wagesOutsideCalifornia(inputs),
     caEitcBusiness: largestBusiness(inputs, joint),
     caEitcHasBusiness: businessesOnReturn(inputs.facts, joint).businesses.length > 0,
+    caEitcStatutoryEmployee: statutoryEmployeeW2Rows(inputs.facts).length > 0,
     caEitcHasFarm: farmsOnReturn(inputs.facts, joint).farms.length > 0,
   };
 }

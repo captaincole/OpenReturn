@@ -71,16 +71,21 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.25d": 34000,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 34000,
+      // Line 16 — Tax (the tax on line 15, plus the section 962 tax: box 3, "962")
+      "form-1040.line.16": 90167,
+      // Line 18 — Add lines 16 and 17
+      "form-1040.line.18": 90167,
+      // Line 22 — Subtract line 21 from line 18
+      "form-1040.line.22": 90167,
+      // Line 24 — Add lines 22 and 23. This is your total tax
+      "form-1040.line.24": 90167,
+      // Line 37 — Subtract line 33 from line 24. Amount you owe
+      "form-1040.line.37": 56167,
     },
-    // A section 962 election (Form 8993 files): line 16 is a named gap, so the lines after it are blank.
-    renderedBlank: [
-      "form-1040.line.16",
-      "form-1040.line.18",
-      "form-1040.line.22",
-      "form-1040.line.24",
-      "form-1040.line.34",
-      "form-1040.line.35a",
-    ],
+    // A section 962 election (Form 8993 files): line 16 adds its tax with box 3 and "962" (federal/section962Tax.ts).
+    renderedText: { "form-1040.line.16_other_form_number": "962 56,700" },
+    renderedChecked: ["form-1040.line.16_from_other_form"],
+    renderedBlank: ["form-1040.line.34", "form-1040.line.35a"],
   },
 };
 

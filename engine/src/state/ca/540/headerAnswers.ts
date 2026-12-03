@@ -7,6 +7,7 @@
 
 import type { Form540FilingInfo, Form540HeaderAnswers } from "./filingInfo.js";
 import type { Form540Line } from "./form540Binding.js";
+import { completesResidenceSection, residenceInputsOf } from "./principalResidence.js";
 
 const header = (info: Form540FilingInfo): Form540HeaderAnswers | undefined =>
   info.form540Answers?.header;
@@ -91,9 +92,12 @@ export const headerSpousePriorName: Form540Line<"header.spouse_prior_name"> = (_
  * your principal/physical residence in the spaces provided"
  * (principal-residence::b01). With the box checked the block stays blank; with
  * it unchecked the stated residence prints, and it is asked while missing.
+ * Under 18 or with no 2024 resident return the section stays blank (::b01).
  */
 const residence = (info: Form540FilingInfo) =>
-  info.mailingSameAsResidence === false ? header(info)?.principalResidence : undefined;
+  info.mailingSameAsResidence === false && completesResidenceSection(residenceInputsOf(info))
+    ? header(info)?.principalResidence
+    : undefined;
 
 export const headerResidenceStreetAddress: Form540Line<"header.residence_street_address"> = (
   _,

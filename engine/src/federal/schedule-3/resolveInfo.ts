@@ -163,8 +163,11 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
         triggeredByFactKeys: [CLAIM_OF_RIGHT_KEYS.repaid],
       },
       {
-        rule: "fallback: Form 965-A has a 2025 triggering event (line 13d)",
-        value: partTwo.schedule3DeferredSection965Gap !== undefined,
+        rule: "fallback: Form 965-A has a 2025 triggering event with an installment election (line 13d)",
+        value:
+          partTwo.schedule3DeferredSection965 !== undefined ||
+          partTwo.schedule3DeferredSection965Gap !== undefined ||
+          partTwo.schedule3DeferredSection965Waits === true,
       },
     ],
   });

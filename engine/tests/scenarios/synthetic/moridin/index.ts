@@ -18,7 +18,7 @@ const FORM_IDS = ["form-1118-schedule-k", "form-1118", "form-1040"];
 export const moridinScenario: Scenario = {
   name: "moridin",
   description:
-    "Single TX filer who prepares his corporation's Form 1118: the general and section 951A categories with Schedules A to H; nothing reaches his Form 1040.",
+    "Single TX filer who prepares his corporation's Form 1118: the general and section 951A categories with Schedules A to H; Form 1040 line 16 adds the section 962 tax, $0 here (box 3 “962 0”).",
   verification: "unverified",
   taxYear: MORIDIN_TAX_YEAR,
   userId: MORIDIN_USER_ID,

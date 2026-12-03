@@ -25,6 +25,7 @@ import type { Form8915FFilingInfo } from "../8915-f/filingInfo.js";
 import type { Form8919FilingInfo } from "../8919/filingInfo.js";
 import type { Form8960FilingInfo } from "../8960/filingInfo.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
+import type { Form965AFilingInfo } from "../965-a/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
 import type { Schedule8812FilingInfo } from "../schedule-8812/filingInfo.js";
@@ -57,7 +58,9 @@ import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
  * (their excess inclusion, schedule-e/excessInclusion.ts). Line 1a reads the W-2
  * box 1 amounts that Schedule 1 lines 8t and 8u report instead (schedule-1/statedLines.ts).
  * The nonresident alien spouse box reads the couple's section 6013(g) or (h)
- * election (Form 8960's stated answer).
+ * election (Form 8960's stated answer). Line 16 reads Forms 5471, 8992, 1118
+ * and 8993 for the tax of a section 962 election (section962Tax.ts), through
+ * Form 1116's slots, and Form 965-A's 2025 triggered liability ("965INC").
  */
 export interface Form1040FilingInfo
   extends
@@ -72,6 +75,7 @@ export interface Form1040FilingInfo
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form5471FilingInfo, "form5471">,
+    Pick<Form965AFilingInfo, "section965Triggered">,
     Pick<Form8978FilingInfo, "form8978">,
     Omit<Form8615FilingInfo, keyof BaseFilingInfo | "useItemizedDeductions">,
     Pick<Form8863FilingInfo, "form8863">,
@@ -98,7 +102,10 @@ export interface Form1040FilingInfo
   hasDigitalAssets?: boolean;
   /** Schedule E's resolver fills it (Pub. 596 Worksheet 1). */
   rentalProperties?: RentalProperty[];
+  /** Line 1a: W-2 box 1, a statutory employee's W-2 left out (wageLines.ts). */
   w2WagesTotal?: Money;
+  /** Line 1a waits: a W-2 has box 11 and its nonqualified plan answer is missing (wageLines.ts). */
+  line1aWaits?: boolean;
   w2FederalWithholding?: Money;
   ordinaryDividends?: Money;
   qualifiedDividends?: Money;
@@ -121,9 +128,11 @@ export interface Form1040FilingInfo
   disabilityPensionWages?: number;
   /** Line 1h: corrective distributions (1099-R code 8 from an employer plan). */
   correctiveDistributionWages?: number;
+  /** Line 1h: excess elective deferrals not from Roth contributions (excessDeferrals.ts); undefined when none. */
+  excessDeferralWages?: number;
   /** Line 1h waits: a disability pension's answer, or a taxable amount, is missing. */
   line1hWaits?: boolean;
-  /** Line 1h: why it cannot be figured (a corrective distribution, excess deferrals); undefined when it can. */
+  /** Line 1h: why it cannot be figured (a corrective distribution); undefined when it can. */
   line1hGap?: string;
   /** Lines 5a–5c. */
   pensionDistributions?: RetirementLine;

@@ -84,6 +84,11 @@ export const recordRental = createTool({
         "The property's whole expenses for the year. With personal-use days, give the totals; the engine takes the rental part",
       ),
     depreciation: depreciationSchema,
+    californiaDepreciation: amount
+      .optional()
+      .describe(
+        "California return, with line 18 given in expenses (not through depreciation): California's depreciation for the same property (FTB 3885A); the same amount when California's does not differ",
+      ),
     activeParticipation: z
       .boolean()
       .optional()

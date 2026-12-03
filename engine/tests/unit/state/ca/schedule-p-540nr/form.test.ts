@@ -119,12 +119,10 @@ describe("who files", () => {
     expect(run.value("schedule-p.1.line.26_alternative_minimum_tax")).toBe(13446);
   });
 
-  it("an itemizer with no ISO exercise files it, and owes no AMT", () => {
+  it("an itemizer with no ISO exercise and no AMT does not file it (its own lines decide)", () => {
     const run = evaluate({ [ISO_KEY]: undefined, [AMT_KEYS.isoSharesHeldAtYearEnd]: undefined });
-    expect(run.files("schedule-p-540nr")).toBe(true);
-    expect(run.value(SP("0.line.10_iso_cqso"))).toBeUndefined();
-    expect(run.value(SP("1.line.45_alternative_minimum_tax"))).toBe(0);
-    expect(run.value(NR("2.line.71_alternative_minimum_tax"))).toBe(0);
+    expect(run.files("schedule-p-540nr")).toBe(false);
+    expect(run.value(NR("2.line.71_alternative_minimum_tax"))).toBeUndefined();
     expect(run.value(NR("2.line.74_total_tax"))).toBe(run.value(NR("2.line.63_tax_after_credits")));
   });
 });

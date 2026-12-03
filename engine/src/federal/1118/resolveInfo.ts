@@ -23,15 +23,16 @@ const ANY_CATEGORY_KEY = "corporate_ftc.category";
  * credit under section 901 must complete and attach Form 1118", and
  * "individuals must complete and attach a Form 1118 to their income tax
  * return if they make the election under section 962" (irs-1118-inst-2025::sec::who-must-file::b01,
- * ::b02). The engine prepares neither a corporation's return nor the tax of a
- * section 962 election, so the form files ONLY by the decision
+ * ::b02). The engine prepares no corporation's return, and nothing in the
+ * facts names a section 962 election, so the form files ONLY by the decision
  * decisions.scope.must_file_1118, never from facts: an individual's own
  * foreign taxes are Form 1116's. The answers are the filer's own facts
  * (facts/kinds/corporateForeignTaxCredit.ts): the filer, one fact for each
  * separate category (one copy, spec.ts) and Schedule H. Lines that the
  * instructions take from Schedules I, J and K read those schedules when they
- * file (links.ts), and the form waits while they wait. The form sends
- * nothing to Form 1040 or Schedule 3 (QUESTIONS.md).
+ * file (links.ts), and the form waits while they wait. Form 1040 line 16
+ * reads its section 78 amounts and its credit for the tax of the election
+ * (federal/section962Tax.ts); it sends nothing to Schedule 3.
  */
 export function resolve1118Info(inputs: ResolverInputs): Form1118FilingInfo {
   const mustFile = resolveMustFile(inputs.decisionByKey, {
