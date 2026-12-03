@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { makeRentalFactKey, type RentalFactValue } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { dwellingUseOf, rentalShare } from "../../../../src/federal/rentals/dwellingUse.js";
 import { isPassiveActivity } from "../../../../src/federal/rentals/passive.js";
 import { netIncomeOrLoss } from "../../../../src/federal/schedule-e/lines.js";
 import { resolveScheduleEInfo } from "../../../../src/federal/schedule-e/resolveInfo.js";
@@ -210,5 +211,32 @@ describe("a home rented fewer than 15 days (section 280A(g); irs-1040se-inst-202
       decisions: [{ decisionKey: "decisions.scope.filing_status", decision: "single" }],
     });
     expect(resolveScheduleEInfo(inputs).mustFile?.["schedule-e"]?.value).toBe(false);
+  });
+});
+
+/*
+ * A day rented at a fair rental on which the owner also used the unit is a day
+ * of rental use for dividing the expenses, and a day of personal use for the
+ * home test (irs-pub-527-2025::sec::dividing-expenses::b02, ::b04). Days used as
+ * a main home before or after renting are personal use for dividing the
+ * expenses, not for the home test (::dwelling-unit-used-as-a-home::b05).
+ */
+describe("the third day count (section 280A)", () => {
+  // Pub. 527's cottage: 85 days rented, 2 of them also used by the owner, and 14 other days of personal use.
+  const cottage = cabin({ fairRentalDays: 85, personalUseDays: 14, personalUseOnRentalDays: 2 });
+
+  it("counts a rented day the owner also used as personal use for the home test", () => {
+    expect(dwellingUseOf(cottage)).toBe("home");
+    expect(dwellingUseOf({ ...cottage, personalUseOnRentalDays: 0 })).toBe("personal_use");
+  });
+
+  it("counts it as a rental day when dividing the expenses", () => {
+    expect(rentalShare(cottage)).toBeCloseTo(85 / 99, 10);
+  });
+
+  it("leaves days as a main home out of the home test, not out of the division", () => {
+    const moved = cabin({ fairRentalDays: 200, personalUseDays: 60, mainHomeDays: 50 });
+    expect(dwellingUseOf(moved)).toBe("personal_use");
+    expect(rentalShare(moved)).toBeCloseTo(200 / 260, 10);
   });
 });

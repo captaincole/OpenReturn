@@ -33,6 +33,8 @@ import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
 import { energyEfficientHomeBusinessReductions } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
+import { withRentalShares } from "../../federal/rentals/dwellingUse.js";
+import { withRentalInterestLimit } from "../../federal/rentals/interestLimit.js";
 import { statedWithoutForm7205 } from "../../federal/schedule-c/buildingDeduction.js";
 import { withForm4797Sales } from "../../federal/schedule-c/homeOfficeSales.js";
 import { withOtherIncomeGap } from "../../federal/schedule-c/otherIncomeGap.js";
@@ -589,10 +591,12 @@ export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean
 export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
+  // A unit with personal-use days depreciates its rental part (federal/rentals/dwellingUse.ts).
+  const rentalParts = withRentalShares(result.properties);
   // Form 3115: a negative adjustment on line 19, a positive one a gap (federal/3115/placement.ts).
   const changed = withRentalMethodChanges(
     marked(
-      result.properties,
+      rentalParts,
       shared,
       section179ScopeOf(facts, joint),
       classElectionsOfReturn(facts, joint),
@@ -606,8 +610,7 @@ export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
     joint,
   );
   // Form 8873 line 52 on line 19 (federal/8873/placement.ts).
-  return {
-    ...result,
-    properties: withExtraterritorialExclusions(deducted, facts, joint, withLine19Exclusion),
-  };
+  const excluded = withExtraterritorialExclusions(deducted, facts, joint, withLine19Exclusion);
+  // Form 8990's limit holds a rental business's lines 12 and 13 (federal/rentals/interestLimit.ts).
+  return { ...result, properties: withRentalInterestLimit(excluded, facts, joint) };
 }
