@@ -11,11 +11,10 @@
  * - lines 21, 22 and 24 read the California filing status.
  */
 
-import { readPastGap, valueOrGap } from "../../../defineForm.js";
+import { readPastGap } from "../../../defineForm.js";
 import { numberOrBlank, roundDollars } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { itemizesForCalifornia } from "../schedule-p/bindings.js";
-import { isGap } from "../schedule-p/gaps.js";
 import type { ScheduleP } from "../schedule-p/types.js";
 import type { ScheduleP540NRFilingInfo } from "./filingInfo.js";
 import { asScheduleP, runScheduleP540, type Bind } from "./fromScheduleP.js";
@@ -92,10 +91,9 @@ const LINE_14 = "0.line.14_total_adjustments_preferences";
  */
 const line19: Bind = (form, info) => {
   if (info.caAmtiExclusionWaits === true || militaryPayOf(info) === "waits") return undefined;
-  const line14 = valueOrGap(form, LINE_14);
+  // A plain read: a gap on line 14, or a line 14 blank behind one, leaves line 19 blank behind it.
   const nothingOnLines1To13 =
-    !isGap(line14) &&
-    numberOrBlank(line14) === undefined &&
+    numberOrBlank(form[LINE_14]) === undefined &&
     itemizesForCalifornia(asScheduleP(form), info) === true;
   const replaced = nothingOnLines1To13 ? { [LINE_14]: 0 } : {};
   return runScheduleP540("1.line.19_combine_lines_14_through_18", form, info, replaced);

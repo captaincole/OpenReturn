@@ -22,7 +22,7 @@ import type { FilingStatus } from "../../../values.js";
 import { caExemptionCreditsAfterLimit } from "../../../worksheets/caAgiLimitation.js";
 import type { CreditRow } from "../3804-cr/lines.js";
 import { nonresidentRentersCredit, ratioDigits } from "../540nr/lines.js";
-import { isGap, lastBalance } from "../schedule-p/gaps.js";
+import { isGap } from "../schedule-p/gaps.js";
 import {
   claimsDependentParent,
   claimsJointCustody,
@@ -203,16 +203,16 @@ const LINES_BEFORE: Record<SectionB1Line, readonly SectionB1Line[]> = {
 };
 
 /*
- * Each line's row from line 11 column (c). A gap on line 11, or on an earlier
- * line that takes a credit, is the gap of a line that takes one: the balance
- * it starts from is not known (Schedule P (540)'s rule, law audit
- * schedule-p-F6). A line with no credit stays blank.
+ * Each line's row from line 11 column (c). A line that takes a credit reads
+ * line 11 plainly, so a gap there leaves it blank behind the gap
+ * (gapsOnRead.ts), and a gap on an earlier line that takes a credit is its gap:
+ * the balance it starts from is not known (Schedule P (540)'s rule, law audit
+ * schedule-p-F6). A line with no credit stays blank and reads nothing.
  */
 const rowOf = (form: Form, info: Info, line: SectionB1Line) => {
   const credits = sectionB1Credits(form, info);
   if (credits[line] === null) return null;
-  const opening = lastBalance(form, ["2.part3.11_tax_balance_col_c"]);
-  if (isGap(opening)) return isGap(credits[line]) ? credits[line] : opening;
+  const opening = numberOrBlank(form["2.part3.11_tax_balance_col_c"]);
   const rows = sectionB1Rows(credits, opening);
   const gapBefore = LINES_BEFORE[line].map((each) => rows[each]).find(isGap);
   return gapBefore ?? rows[line];

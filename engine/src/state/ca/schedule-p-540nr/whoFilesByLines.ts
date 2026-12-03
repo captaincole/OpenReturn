@@ -108,13 +108,26 @@ function amountOf(lines: LineLookup, fieldId: string): Amount {
   const result = lines(fullId(fieldId));
   if (result === undefined) return undefined;
   if (result.ok) return numberOrBlank(result.value);
-  return result.unsupported === true ? "gap" : undefined;
+  // A line blank behind a gap is as unknown as the gap: the schedule files and shows it.
+  return result.unsupported === true || result.behindGap !== undefined ? "gap" : undefined;
 }
 
-/* The lines as the bindings read them, with some lines replaced. */
+/* A settled line the bindings read that is a gap, or blank behind one (gapsOnRead.ts). */
+function passesGap(lines: LineLookup, id: string): boolean {
+  const result = lines(id);
+  if (result === undefined || result.ok) return false;
+  return result.behindGap !== undefined || (result.unsupported === true && !result.assumedNone);
+}
+
+/*
+ * The lines as the bindings read them, with some lines replaced. A read of a
+ * line that is a gap, or blank behind one, sets `gap`: the refigured line
+ * would be blank behind it, as the engine marks it.
+ */
 function viewOf(
   lines: LineLookup,
   replaced: Record<string, unknown>,
+  seen: { gap: boolean },
 ): FormAccessor<ScheduleP540NR> {
   const view = new Proxy(
     {},
@@ -123,6 +136,7 @@ function viewOf(
         if (typeof key !== "string") return undefined;
         const id = fullId(key);
         if (Object.hasOwn(replaced, id)) return replaced[id];
+        if (passesGap(lines, id)) seen.gap = true;
         const result = lines(id);
         return result?.ok ? result.value : undefined;
       },
@@ -134,9 +148,10 @@ function viewOf(
 /* Line 45 refigured by the bindings in order, with the lines replaced and the info given. */
 function line45Refigured(lines: LineLookup, info: Info, replaced: Record<string, unknown>): Amount {
   const values: Record<string, unknown> = { ...replaced };
+  const seen = { gap: false };
   for (const line of REFIGURED_TO_LINE_45) {
-    const value = SCHEDULE_P_540NR_BINDINGS[line]!(viewOf(lines, values), info);
-    if (isGapValue(value)) return "gap";
+    const value = SCHEDULE_P_540NR_BINDINGS[line]!(viewOf(lines, values, seen), info);
+    if (isGapValue(value) || seen.gap) return "gap";
     values[fullId(line)] = value;
   }
   return numberOrBlank(values[fullId(LINE_45)]);

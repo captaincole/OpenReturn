@@ -119,17 +119,22 @@ export function fullIdOnThisReturn(fullId: string): string {
 }
 
 /*
- * The Schedule P (540NR) accessor, seen as Schedule P (540)'s. A read under a
- * symbol is one of the engine's readers (valueOrGap, readPastGap in
- * defineForm.ts): it gets the same line mapping, so Schedule P (540)'s rules
- * see a gap as a gap here too.
+ * The engine's reader of a line whose gap does not change the result
+ * (readPastGap in defineForm.ts). The view passes it on with the line mapping.
+ * It does not pass on the reader of a line's result (valueOrGap): that reader
+ * gives a line that is blank behind a gap as a plain blank and keeps its mark
+ * from passing on, so Schedule P (540)'s rules read each line plainly here and
+ * the engine marks a line that reads a gap as blank behind it (gapsOnRead.ts).
  */
+const READ_PAST_GAP = "readPastGap";
+
+/* The Schedule P (540NR) accessor, seen as Schedule P (540)'s. */
 export function asScheduleP(form: FormAccessor<ScheduleP540NR>): FormAccessor<ScheduleP> {
   const readers = form as unknown as Record<symbol, unknown>;
   return new Proxy({} as FormAccessor<ScheduleP>, {
     get(_target, key) {
       if (typeof key === "symbol") {
-        const reader = readers[key];
+        const reader = key.description === READ_PAST_GAP ? readers[key] : undefined;
         return typeof reader === "function"
           ? (fieldId: string) => (reader as (id: string) => unknown)(readOf(fieldId))
           : undefined;

@@ -7,13 +7,11 @@
  */
 
 import type { FormAccessor } from "../../../defineForm.js";
-import { ISO_SOLD_IN_YEAR_UNSUPPORTED } from "../../../isoSpread.js";
 import { numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { gapFor } from "../540nr/form540NRBinding.js";
 import { prorated, ratioDigits } from "../540nr/lines.js";
 import { itemizesForCalifornia } from "../schedule-p/bindings.js";
-import { gapIn } from "../schedule-p/gaps.js";
 import {
   CALIFORNIA_PART_BINDINGS,
   line27Waits,
@@ -143,11 +141,11 @@ const line29a: Bind = investmentInterestGap;
  * Line 29d: "Enter on line 29a through line 29r the amounts that relate to
  * income and deductions shown on Schedule CA (540NR), Part II, column E"
  * (ca-540nr-sched-p-inst-2025::sec::line-29-adjustments-and-preferences::b01):
- * the stated California part of Part I line 10's spread. Part I line 10's
- * gap carries; with a spread and no stated part the line waits (resolveInfo.ts).
+ * the stated California part of Part I line 10's spread. A gap on Part I line
+ * 10 (shares sold in the year of exercise) leaves this line blank behind it
+ * (gapsOnRead.ts); with a spread and no stated part the line waits (resolveInfo.ts).
  */
 const line29d: Bind = (form, info) => {
-  if (info.isoSharesSoldInYear) return unsupported(ISO_SOLD_IN_YEAR_UNSUPPORTED);
   const spread = numberOrBlank(form["0.line.10_iso_cqso"]);
   if (spread === undefined) return undefined;
   const stated = info.isoCaliforniaSpread;
@@ -165,14 +163,14 @@ const californiaPartWaits = (form: Form, info: Info) =>
 
 /*
  * Line 29: "Add amounts on line a through line r, and enter total here" (the
- * form). A gap on an item (line 29d for shares sold in the year of exercise)
- * is the total's gap, not a 0.
+ * form). Each item is a plain read, so a gap on an item (line 29d for shares
+ * sold in the year of exercise) leaves the total blank behind it, never a sum
+ * without it (gapsOnRead.ts).
  */
 const line29: Bind = (form, info) =>
-  gapIn(form, ...LINE_29_ITEMS) ??
-  (californiaPartWaits(form, info)
+  californiaPartWaits(form, info)
     ? undefined
-    : sumOrBlank(...LINE_29_ITEMS.map((item) => form[item])));
+    : sumOrBlank(...LINE_29_ITEMS.map((item) => form[item]));
 
 // Line 30: "Combine line 28 and line 29" (the form).
 const line30: Bind = (form, info) => {

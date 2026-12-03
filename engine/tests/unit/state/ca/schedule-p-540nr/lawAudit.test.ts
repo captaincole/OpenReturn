@@ -34,6 +34,10 @@ import { evaluateReturn } from "./evaluateReturn.js";
 const SP = (line: string) => `schedule-p-540nr.${line}`;
 const NR = (line: string) => `form-540nr.${line}`;
 
+/* The root a line is blank behind (gapsOnRead.ts), or undefined. */
+const behindOf = (result: unknown) =>
+  (result as { ok: boolean; behindGap?: { fieldId: string } } | undefined)?.behindGap?.fieldId;
+
 /* A fact: [value] keeps the scenario's category, [value, category] sets it; undefined drops the key. */
 type FactChange = unknown;
 
@@ -91,7 +95,13 @@ function evaluate(
     return form?.mustFile.ok ? form.mustFile.value : undefined;
   };
   const { pendingFacts } = pendingInputs(result);
-  return { files, value, reason, pending: pendingFacts };
+  return {
+    files,
+    value,
+    reason,
+    behind: (id: string) => behindOf(field(id)),
+    pending: pendingFacts,
+  };
 }
 
 const STANDARD = {
@@ -184,13 +194,23 @@ describe("schedule-p-540nr-F4: investment interest on federal Schedule E", () =>
 });
 
 describe("schedule-p-540nr-F5: shares sold in the year of exercise", () => {
-  it("line 10's gap reaches lines 14, 29 and 45, and Form 540NR lines 71 and 74", () => {
+  // The gap is named once, at line 10; every line that reads it is blank behind it.
+  it("line 10 is the gap, and lines 14, 29d, 29 and 45 and Form 540NR lines 71 and 74 are blank behind it", () => {
     const run = evaluate({ [AMT_KEYS.isoSharesHeldAtYearEnd]: false });
-    expect(run.reason(SP("0.line.14_total_adjustments_preferences"))).toContain("sold in the year");
-    expect(run.reason(SP("1.line.29_adjustments_preferences_total"))).toContain("sold in the year");
-    expect(run.reason(SP("1.line.45_alternative_minimum_tax"))).toBeDefined();
-    expect(run.value(NR("2.line.71_alternative_minimum_tax"))).toBeUndefined();
-    expect(run.value(NR("2.line.74_total_tax"))).toBeUndefined();
+    const root = SP("0.line.10_iso_cqso");
+    expect(run.reason(root)).toContain("sold in the year");
+    const behind = [
+      SP("0.line.14_total_adjustments_preferences"),
+      SP("1.line.29d_iso_cqso"),
+      SP("1.line.29_adjustments_preferences_total"),
+      SP("1.line.45_alternative_minimum_tax"),
+      NR("2.line.71_alternative_minimum_tax"),
+      NR("2.line.74_total_tax"),
+    ];
+    for (const id of behind) {
+      expect(run.value(id)).toBeUndefined();
+      expect(run.behind(id)).toBe(root);
+    }
   });
 });
 
@@ -233,9 +253,18 @@ describe("schedule-p-540nr-F16: an NOL that FTB 3805V figures", () => {
       {},
       { [CA_NOL_KEYS.priorYearCarryovers]: "other" },
     );
-    expect(run.reason(SP("0.line.16_nol_deductions"))).toContain("FTB 3805V");
-    expect(run.reason(SP("0.line.21_alternative_minimum_taxable_income"))).toContain("FTB 3805V");
-    expect(run.reason(SP("1.line.45_alternative_minimum_tax"))).toContain("FTB 3805V");
+    const root = "schedule-ca-540nr.2.line.b9b1_subtractions";
+    expect(run.reason(root)).toContain("FTB 3805V");
+    for (const line of [
+      "0.line.16_nol_deductions",
+      "0.line.19_combine_lines_14_through_18",
+      "0.line.21_alternative_minimum_taxable_income",
+      "1.line.45_alternative_minimum_tax",
+    ]) {
+      expect(run.value(SP(line))).toBeUndefined();
+      expect(run.behind(SP(line))).toBe(root);
+    }
+    expect(run.behind(NR("2.line.71_alternative_minimum_tax"))).toBe(root);
     expect(run.value(NR("2.line.71_alternative_minimum_tax"))).toBeUndefined();
   });
 });
@@ -337,13 +366,21 @@ describe("Schedule P (540)'s fixes, copied to this schedule", () => {
     );
   });
 
-  it("a gap on Part III line 11 is the gap of each Section B1 line with a credit (mayam)", () => {
-    // Shares sold in the year of exercise: Part III line 2 (line 43) and so line 11 are gaps.
+  it("a Section B1 line with a credit is blank behind the gap Part III line 11 reads (mayam)", () => {
+    // Shares sold in the year of exercise: line 10 is the gap, and line 11 is blank behind it.
     const run = evaluateReturn({ [AMT_KEYS.isoSharesHeldAtYearEnd]: false }, {}, mayamScenario);
-    expect(run.field(SP("2.part3.11_tax_balance_col_c"))?.ok).toBe(false);
-    const gap = run.field(SP("2.part3.12_joint_custody_hoh_credit_used_col_b"));
-    expect(gap?.ok).toBe(false);
-    expect((gap as { reason?: string }).reason).toContain("sold in the year");
-    expect(run.value(SP("2.part3.13_dependent_parent_credit_used_col_b"))).toBeUndefined();
+    const root = SP("0.line.10_iso_cqso");
+    for (const line of [
+      "2.part3.11_tax_balance_col_c",
+      "2.part3.12_joint_custody_hoh_credit_used_col_b",
+      "2.part3.15_renters_credit_used_col_b",
+    ]) {
+      expect(run.value(SP(line))).toBeUndefined();
+      expect(behindOf(run.field(SP(line)))).toBe(root);
+    }
+    // Line 13 takes no credit: plain blank, not behind the gap.
+    expect(
+      behindOf(run.field(SP("2.part3.13_dependent_parent_credit_used_col_b"))),
+    ).toBeUndefined();
   });
 });
