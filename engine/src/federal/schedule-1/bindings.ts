@@ -23,6 +23,7 @@ import type { Schedule1FilingInfo } from "./filingInfo.js";
 import { foreignExclusionHold, line24j, line8d } from "./foreignExclusion.js";
 import { line14, storageFeesOnlyBox } from "./movingExpenses.js";
 import { line8a, line8aHold } from "./nolDeduction.js";
+import { line26 } from "./partIITotal.js";
 import { line25Gap, line7, partIGap, remainingBindings } from "./remainingBindings.js";
 import { line21 } from "./studentLoanInterest.js";
 import type { Schedule1 } from "./types.js";
@@ -169,9 +170,10 @@ export function register(): void {
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-3::b01. Line 3 is blank with no
        * business (adds nothing) and blank while a business's line 31 waits. Then
        * line 10 waits: sum() would add the loss as 0 and overstate income. The
-       * other terms: a gap on line 1 or 7 is line 10's (partIGap), line 4 waits
-       * or is a gap with Form 4797 or Form 4684, line 6 is blank with no farm,
-       * line 7 is blank with no 1099-G, and line 9 holds with its own parts.
+       * other terms: a gap on line 1 or 7 is line 10's (partIGap), line 2a
+       * waits for the agreement's answers, line 4 waits or is a gap with Form
+       * 4797 or Form 4684, line 6 is blank with no farm, line 7 is blank with no
+       * 1099-G, and line 9 holds with its own parts.
        */
       "0.line.10": (form, info) => {
         // MANUAL EDIT: line 9 holds while Form 461 line 16, Form 2555, a canceled debt, Form 8992 or line 8a waits or is a gap.
@@ -194,6 +196,8 @@ export function register(): void {
           : undefined;
         if (isUnsupported(line4)) return line4;
         return (info.hasBusiness === true && form["0.line.3"] === undefined) ||
+          // MANUAL EDIT: line 2a waits for the alimony agreement's answers (answers.ts).
+          (info.alimonyReceived !== undefined && info.alimonyReceivedTaxable === undefined) ||
           (info.hasFarm === true && form["0.line.6"] === undefined) ||
           // MANUAL EDIT: Schedule E filed or still open (an unreadable rental fact), line 41 blank: wait too.
           (info.mustFile?.["schedule-e"]?.value !== false && form["0.line.5"] === undefined) ||
@@ -266,21 +270,8 @@ export function register(): void {
         const line25 = line25Gap(form, info);
         if (line25 !== undefined) return line25;
         if (info.section67eWaits) return undefined;
-        return sum(
-          form["1.line.11"],
-          form["1.line.12"],
-          form["1.line.13"],
-          form["1.line.14"],
-          form["1.line.15"],
-          form["1.line.16"],
-          form["1.line.17"],
-          form["1.line.18"],
-          form["1.line.19a"],
-          form["1.line.20"],
-          form["1.line.21"],
-          form["1.line.23"],
-          form["1.line.25"],
-        );
+        // MANUAL EDIT: each line is a part, and line 26 waits while one waits (partIITotal.ts).
+        return line26(form, info);
       },
     },
 

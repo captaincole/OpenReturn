@@ -41,6 +41,15 @@ function line11ReadBeforeExclusion(info: Schedule1FilingInfo): boolean {
   );
 }
 
+/* Line 11 waits for Form 8815 line 14 (line 26 waits with it). */
+export function line11Waits(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo): boolean {
+  if (info.educatorExpenses === undefined || info.mustFile?.["form-8815"]?.value !== true) {
+    return false;
+  }
+  if (line11ReadBeforeExclusion(info)) return false;
+  return savingsBondExclusionWaits(form, info as TaxableInterestInfo);
+}
+
 /*
  * Line 11. Without Form 8815 it is the stated expenses, at most $300 each.
  * With it, the expenses less line 14; blank while line 14 waits, and the
