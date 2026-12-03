@@ -8,7 +8,8 @@ import {
   type GamblingWinningsFactValue,
   type RetirementDistributionFactValue,
 } from "../../../../src/facts/index.js";
-import { resolve1040Info, traditionalTaxable } from "../../../../src/federal/1040/resolveInfo.js";
+import { resolve1040Info } from "../../../../src/federal/1040/resolveInfo.js";
+import { traditionalTaxable } from "../../../../src/federal/1040/retirementSlots.js";
 import { rowTaxable } from "../../../../src/federal/1040/rowTaxable.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
@@ -62,9 +63,13 @@ describe("traditionalTaxable", () => {
   it("does not go below zero", () => {
     expect(traditionalTaxable([normal], 15000)).toBe(0);
   });
-  it("is undefined when a row's taxable amount is not determined", () => {
+  it("takes box 1 when a row's taxable amount is not determined (1040-F30)", () => {
+    // "If the distribution from your IRA is fully taxable, enter the total distribution on line 4b."
     const unknown = ira({ box2b: { taxableAmountNotDetermined: true } });
-    expect(traditionalTaxable([direct, unknown], 20000)).toBeUndefined();
+    expect(traditionalTaxable([direct, unknown], 20000)).toBe(35800);
+  });
+  it("takes nothing for a 2025 recharacterization, code N (1040-F32)", () => {
+    expect(traditionalTaxable([ira({ box1: 6000, box2a: 0, box7: "N" })], 0)).toBe(0);
   });
 });
 

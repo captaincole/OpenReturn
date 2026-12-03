@@ -8,6 +8,7 @@ import {
   FOREIGN_TAX_CREDIT_KEYS,
   makeDividendFactKey,
   makeRetirementDistributionFactKey,
+  makeRothIraFactKey,
   makeSaversCreditFactKey,
   makeTraditionalIraFactKey,
   type SaversCreditFactValue,
@@ -221,7 +222,11 @@ describe("Form 8880 columns", () => {
       nondeductibleContributions: 0,
       rolledOver: 5000,
     });
-    const run = evaluate(factsWith({}, [direct, roth, traditional]));
+    // Form 8606 Part III: the $1,500 is within the contribution basis, so line 4b waits for nothing.
+    const rothAnswers = row("retirement", makeRothIraFactKey("taxpayer"), {
+      contributionBasis: 4000,
+    });
+    const run = evaluate(factsWith({}, [direct, roth, traditional, rothAnswers]));
     // The Roth IRA's 1,500 plus Dorian's 300, in both columns.
     expect(run.line("0.line.4_certain_distributions_col_a")).toBe(1800);
     expect(run.line("0.line.4_certain_distributions_col_b")).toBe(1800);

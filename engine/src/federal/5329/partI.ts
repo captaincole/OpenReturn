@@ -19,7 +19,7 @@ import {
 import { atLeast, sum } from "../../money.js";
 import { text, type ResolverInputs } from "../../resolverInputs.js";
 import { rowTaxable } from "../1040/rowTaxable.js";
-import { NONQUALIFIED_ROTH_CODES, partIIIFigures } from "../8606/partIII.js";
+import { partIIIFigures, partIIIRows } from "../8606/partIII.js";
 import { form8606Filers } from "../8606/resolveInfo.js";
 import { form8915FExclusionsOrGap } from "../8915-f/resolveInfo.js";
 import { exceptionRows, exceptionsOf } from "./exceptions.js";
@@ -149,7 +149,7 @@ function rothStatus(
   owner: IraOwner,
   own: RetirementDistributionFactValue[],
 ): RothStatus {
-  const roth = own.filter((row) => hasDistributionCode(row, NONQUALIFIED_ROTH_CODES));
+  const roth = partIIIRows(own, inputs.factByKey);
   if (roth.length === 0) return { kind: "none" };
   const answers = readRothIraFact(inputs.factByKey, owner);
   if (!answers) return { kind: "pending" };
@@ -202,7 +202,9 @@ export function earlyDistributionPerson(
   const early = earlyFacts.map((fact) => fact.distribution);
   const factKeys = [
     ...earlyFacts,
-    ...ownFacts.filter((fact) => hasDistributionCode(fact.distribution, NONQUALIFIED_ROTH_CODES)),
+    ...ownFacts.filter((fact) =>
+      partIIIRows([fact.distribution], inputs.factByKey).includes(fact.distribution),
+    ),
   ].map((fact) => fact.sourceFact.key);
   const roth = rothStatus(inputs, owner, own);
   const gap =

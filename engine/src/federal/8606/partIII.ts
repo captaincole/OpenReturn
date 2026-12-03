@@ -4,10 +4,12 @@
  * 1040 line 4b reads line 25c before Form 8606 is evaluated.
  */
 
-import type {
-  RetirementDistributionFactValue,
-  RothIraFactValue,
-  TraditionalIraFactValue,
+import {
+  hasDistributionCode,
+  isQualifiedCodeT,
+  type RetirementDistributionFactValue,
+  type RothIraFactValue,
+  type TraditionalIraFactValue,
 } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 
@@ -15,6 +17,19 @@ import { atLeast, roundDollars, sum } from "../../money.js";
 const HOMEBUYER_LIMIT = 10000;
 /* Roth IRA distributions that are not qualified (code Q is qualified). */
 export const NONQUALIFIED_ROTH_CODES = ["J", "T"];
+
+/*
+ * The Roth IRA rows of Part III: codes J and T, less a code T row whose owner
+ * made a Roth IRA contribution for 2020 or earlier (isQualifiedCodeT). Forms
+ * 1040, 8606 and 5329 all take the rows from here.
+ */
+export const partIIIRows = (
+  rows: RetirementDistributionFactValue[],
+  factByKey: ReadonlyMap<string, unknown>,
+) =>
+  rows.filter(
+    (row) => hasDistributionCode(row, NONQUALIFIED_ROTH_CODES) && !isQualifiedCodeT(row, factByKey),
+  );
 
 export interface PartIIIFigures {
   line19: number;

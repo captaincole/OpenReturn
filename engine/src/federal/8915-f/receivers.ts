@@ -32,7 +32,7 @@ const nothingToAdd = (rows: Line, taken: number, income: number) =>
  * Line 4b. `rows` is line 4b as the 1099-Rs and Form 8606 give it, undefined
  * with no IRA 1099-R (`hasRows` false) or while it waits. A form whose Part III
  * reads Form 8606 adds its own line 26, and takes off Form 8606 line 25b,
- * which the rows' Roth IRA amount still holds (1040/resolveInfo.ts rothTaxable).
+ * which the rows' Roth IRA amount still holds (1040/retirementSlots.ts rothTaxable).
  */
 export function line4bWithForm8915F(
   rows: Line,
