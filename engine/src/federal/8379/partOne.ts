@@ -8,7 +8,13 @@ import { numberOrBlank, sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import type { Form8379FilingInfo } from "./filingInfo.js";
 import { partOneLines, type PartOneAnswers, type PartOneLine, type PartOneLines } from "./lines.js";
-import { columnsOf, injuredShare, jointAmount, type Accessor } from "./partThree.js";
+import {
+  columnsOf,
+  injuredShare,
+  jointAmount,
+  jointOverpayment,
+  type Accessor,
+} from "./partThree.js";
 
 /* A line's answer: a box, a gap from Part III, or undefined while it waits. */
 type Answer = boolean | Unsupported | undefined;
@@ -52,6 +58,22 @@ function claimedRefundableCredit(form: Accessor): Answer {
   return credits - (numberOrBlank(form["form-1040.line.28"]) ?? 0) > 0;
 }
 
+/*
+ * Line 3: "Did (or will) the IRS use the joint overpayment to pay any of the
+ * following legally enforceable past-due debt(s) owed only by your spouse?"
+ * (irs-8379-face-2025::sec::face-part-i::b01). The fact states the debt; the
+ * return must also have a joint overpayment, Form 1040 line 34, for the IRS to
+ * apply: "when the joint overpayment was (or is expected to be) applied
+ * (offset) to a past-due obligation of the other spouse"
+ * (irs-8379-inst-2025::sec::general-instructions::b01). A balance due answers No.
+ */
+function offsetOfOverpayment(form: Accessor, info: Form8379FilingInfo): Answer {
+  const stated = info.form8379?.fact?.offsetForOtherSpouseDebt;
+  if (stated !== true) return stated;
+  const overpaid = jointOverpayment(form);
+  return typeof overpaid === "number" ? overpaid > 0 : overpaid;
+}
+
 /* The answers each line reads; a gap stops Part I where it is read. */
 function answersOf(form: Accessor, info: Form8379FilingInfo): Record<keyof PartOneAnswers, Answer> {
   const fact = info.form8379?.fact;
@@ -59,7 +81,7 @@ function answersOf(form: Accessor, info: Form8379FilingInfo): Record<keyof PartO
   const status = info.filingStatus;
   return {
     joint: status === undefined ? undefined : status === "married_filing_jointly",
-    offsetForOtherSpouseDebt: fact?.offsetForOtherSpouseDebt,
+    offsetForOtherSpouseDebt: offsetOfOverpayment(form, info),
     legallyObligated: fact?.legallyObligated,
     communityProperty: fact === undefined ? undefined : fact.communityPropertyStates.length > 0,
     madePayments: madePayments(form, info),

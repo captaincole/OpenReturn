@@ -57,7 +57,9 @@ export interface InjuredSpouseShares {
    * Line 19, the part no W-2 or 1099-R fact shows by spouse: the federal income
    * tax withheld on the injured spouse's other Forms 1099, SSA-1099 and W-2G
    * (line-19::b01). The engine adds the injured spouse's W-2 box 2, 1099-R
-   * box 4 and Additional Medicare Tax withholding.
+   * box 4, excess social security tax withheld (that spouse's part of Schedule
+   * 3 line 11) and Additional Medicare Tax withholding, so none of those goes
+   * here.
    */
   otherWithholding: number;
   /*

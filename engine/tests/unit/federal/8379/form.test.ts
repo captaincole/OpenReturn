@@ -10,6 +10,7 @@ import {
   EIC_KEYS,
   INJURED_SPOUSE_KEY,
   makeBusinessFactKey,
+  makeInterestFactKey,
   makeUncollectedWagesFactKey,
   makeW2FactKey,
   type InjuredSpouseFactValue,
@@ -119,6 +120,15 @@ describe("Form 8379 who files (irs-8379-inst-2025::sec::are-you-an-injured-spous
     const run = evaluate(
       factsWith({ [INJURED_SPOUSE_KEY]: claim({ offsetForOtherSpouseDebt: false }) }),
     );
+    expect(run.files).toBe(false);
+  });
+
+  it("8379-F13: a joint return with a balance due has no overpayment to offset (line 3 No)", () => {
+    // $60,000 more of joint interest: the tax passes the withholding and payments.
+    const interest = makeInterestFactKey("paynes-prairie");
+    const run = evaluate(factsWith({ [interest]: { ...valueOf(interest), box1: 60000 } }));
+    expect(run.values("form-1040")["form-1040.line.34"]).toBe("(blank)");
+    expect(run.values("form-1040")["form-1040.line.37"]).toBeGreaterThan(0);
     expect(run.files).toBe(false);
   });
 

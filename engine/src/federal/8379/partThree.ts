@@ -94,6 +94,17 @@ export function jointAmount(form: Accessor, line: PartThreeLine): Value {
   return figured ? JOINT[line](form) : unsupported(RETURN_NOT_FIGURED);
 }
 
+/*
+ * The joint overpayment: Form 1040 line 33 less line 24, which line 34 shows
+ * when it is more than 0; the joint return must be figured first.
+ */
+export function jointOverpayment(form: Accessor): Value {
+  const tax = numberOrBlank(form["form-1040.line.24"]);
+  const payments = numberOrBlank(form["form-1040.line.33"]);
+  if (tax === undefined || payments === undefined) return unsupported(RETURN_NOT_FIGURED);
+  return payments - tax;
+}
+
 type Spouses = NonNullable<Form8379Inputs["spouses"]>;
 
 /* The Form 1040 line 12d boxes checked for the taxpayer and for the spouse. */
