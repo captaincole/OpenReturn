@@ -25,7 +25,11 @@ export interface FundResults {
    */
   capitalGainRate28: number;
   capitalGainUnrecaptured1250: number;
-  /* Form 1040 line 3b and Schedule B line 5: the nonexcess distributions (::line-15c::b01, ::line-15a::b01). Cents kept. */
+  /*
+   * Form 1040 line 3b and Schedule B line 5: the nonexcess distributions
+   * (::line-15c::b01, ::line-15a::b01), and a QEF's distribution taxed under
+   * section 301(c) (::line-8::b02). Cents kept.
+   */
   dividendsUsd: number;
   /* Form 1040 line 16, box 3 "1291TAX": line 16e (::line-16e::b01). */
   section1291Tax: number;
@@ -60,6 +64,7 @@ interface Parts {
   partIV?: { yearEnd?: PartIVYearEnd; sale?: PartIVDisposition };
   partV?: PartV;
   partVI?: PartVIColumn[];
+  qefDividendUsd?: number;
 }
 
 /* Form 8960 line 6 for a section 1291 fund: every excess distribution and gain (::b03; QUESTIONS.md, question 11). */
@@ -72,7 +77,7 @@ function section1291Nii(partV: PartV | undefined): number {
 const lossOnly = (amount: number | undefined) => (amount !== undefined && amount < 0 ? amount : 0);
 
 export function fundResults(parts: Parts, section1411gElection: boolean): FundResults {
-  const { partIII, partIV, partV, partVI } = parts;
+  const { partIII, partIV, partV, partVI, qefDividendUsd } = parts;
   const markToMarket = partIV ? markToMarketOrdinary(partIV.yearEnd, partIV.sale) : 0;
   const line16 = partV?.line16;
   const columns = partVI ?? [];
@@ -82,7 +87,7 @@ export function fundResults(parts: Parts, section1411gElection: boolean): FundRe
     capitalGain: partIII?.line7c ?? 0,
     capitalGainRate28: partIII?.line7cRate28 ?? 0,
     capitalGainUnrecaptured1250: partIII?.line7cUnrecaptured1250 ?? 0,
-    dividendsUsd: partV?.line15.dividendsUsd ?? 0,
+    dividendsUsd: sum(partV?.line15.dividendsUsd, qefDividendUsd),
     section1291Tax: line16?.line16e ?? 0,
     section1291Interest: line16?.line16f ?? 0,
     deferredTaxDue: sum(...columns.map((column) => column.line23)),

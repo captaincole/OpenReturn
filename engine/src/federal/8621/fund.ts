@@ -22,7 +22,9 @@ import { markToMarketFirstYear, partVOf, takesPartV, type PartV } from "./partV.
 import { PART_VI_COLUMNS, partVIColumn, type PartVIColumn } from "./partVI.js";
 import { unpedigreedQef } from "./pedigree.js";
 import { qefTotals } from "./qef.js";
+import { qefNotIncluded } from "./qefDistributions.js";
 import { fundResults, type FundResults } from "./results.js";
+import { section301Dividend } from "./section301.js";
 
 export interface Form8621Fund {
   key: string;
@@ -33,6 +35,8 @@ export interface Form8621Fund {
   partIV?: { yearEnd?: PartIVYearEnd; sale?: PartIVDisposition };
   partV?: PartV;
   partVI?: PartVIColumn[];
+  /* A QEF's distribution beyond its inclusions and the earnings included before: a dividend (qefDistributions.ts). */
+  qefDividendUsd?: number;
   results: FundResults;
 }
 
@@ -87,24 +91,55 @@ function partVIOf(fund: PficFundFactValue): PartVIColumn[] | string | undefined 
   return gap ?? (columns as PartVIColumn[]);
 }
 
+const UNPEDIGREED_DISTRIBUTION =
+  "An unpedigreed QEF distributed more than the earnings included under section 1293: that part is a section 1291 distribution, and the fact does not state the fund's section 1291 distributions (Part V line 15a; section 1291(b)(3)(F)).";
+
+/*
+ * The dividend of a QEF's distribution not paid out of included earnings
+ * (qefDistributions.ts): a section 301 dividend for a pedigreed QEF; for an
+ * unpedigreed QEF a section 1291 distribution, stated in section1291 and
+ * figured in Part V.
+ */
+function qefDividendOf(fund: PficFundFactValue, notIncluded: number, unpedigreed: boolean) {
+  if (notIncluded === 0) return 0;
+  if (unpedigreed)
+    return (fund.section1291?.distributions ?? []).length > 0 ? 0 : UNPEDIGREED_DISTRIBUTION;
+  return section301Dividend(notIncluded, {
+    returnOfBasis: fund.qef?.distributionsReturnOfBasis,
+    gainBeyondBasis: fund.qef?.distributionsGainBeyondBasis,
+  });
+}
+
+/* Part III and the dividend of a QEF's distribution beyond its inclusions. */
+function qefPartsOf(fund: PficFundFactValue) {
+  if (fund.regime !== "qef") return { notIncluded: 0 };
+  const qef = qefTotals(fund.qef ?? {});
+  if (typeof qef === "string") return qef;
+  const partIII = partIIILines(qef, fund.elections?.extendTime === true);
+  const notIncluded = qefNotIncluded(qef, partIII, fund.qef ?? {});
+  if (typeof notIncluded === "string") return notIncluded;
+  return { partIII, notIncluded };
+}
+
 /* The parts of one fund, or the first reason one cannot be figured. */
 function partsOf(fund: PficFundFactValue, holdingStart: Date) {
   if (fund.qualifyingInsuranceElection === true) return {};
   const partVI = partVIOf(fund);
   if (typeof partVI === "string") return partVI;
-  const qef = fund.regime === "qef" ? qefTotals(fund.qef ?? {}) : undefined;
+  const qef = qefPartsOf(fund);
   if (typeof qef === "string") return qef;
-  const partIII = qef ? partIIILines(qef, fund.elections?.extendTime === true) : undefined;
   const marked = fund.regime === "mark_to_market" && !markToMarketFirstYear(fund, holdingStart);
   const partIV = marked ? partIVOf(fund) : undefined;
   if (typeof partIV === "string") return partIV;
-  const unpedigreed = unpedigreedQef(fund, holdingStart);
+  const unpedigreed = unpedigreedQef(fund, holdingStart, qef.notIncluded > 0);
   if (typeof unpedigreed === "string") return unpedigreed;
+  const qefDividendUsd = qefDividendOf(fund, qef.notIncluded, unpedigreed);
+  if (typeof qefDividendUsd === "string") return qefDividendUsd;
   const partV = takesPartV(fund, holdingStart, unpedigreed)
     ? partVOf(fund, holdingStart)
     : undefined;
   if (typeof partV === "string") return partV;
-  return { partIII, partIV, partV, partVI };
+  return { partIII: qef.partIII, partIV, partV, partVI, qefDividendUsd };
 }
 
 /* A fund that cannot be figured: its lines and every line that takes its amounts carry the reason. */

@@ -132,6 +132,21 @@ export interface PficQefAmounts {
   distributions?: number;
   /* Or the statement's distributions per unit, with the units held (line 8b is their sum). */
   distributionsPerUnit?: PficQefDistribution[];
+  /*
+   * The part of the distributions beyond this year's inclusions (lines 6c and
+   * 7c) that the holder shows was paid out of earnings included in income
+   * before, the holder's or another U.S. person's (section 1293(c)); a
+   * statement goes with the form (irs-8621-inst-2025::sec::line-8::b02). Asked
+   * only when the distributions pass the inclusions.
+   */
+  previouslyIncludedDistributions?: number;
+  /*
+   * Of the rest, the part that is not a dividend under section 301(c): a
+   * return of basis (301(c)(2)), and a gain beyond the basis (301(c)(3)).
+   * Absent: none (all of it a dividend, 301(c)(1)).
+   */
+  distributionsReturnOfBasis?: number;
+  distributionsGainBeyondBasis?: number;
   /* Line 8c: the part of line 8a for shares disposed of, pledged or transferred. */
   disposedSharesIncome?: number;
   /* A section 1.1411-10(g) election in effect for the QEF (Form 8960). Absent: none. */

@@ -133,6 +133,8 @@ export const pacificRim: PficFundFactValue = {
     perUnitPerDay: { ordinaryEarnings: 0.0087685388, netCapitalGain: 0.0050579909 },
     unitDays: 438000,
     distributionsPerUnit: [{ date: "2025-11-14", amountPerUnit: 6.75, units: 1200 }],
+    // The $2,044 beyond 2025's inclusions is the 2023 inclusion (below): not taxed again.
+    previouslyIncludedDistributions: 2044,
   },
   /*
    * The $8,100 distribution is first out of 2025's earnings ($6,056, lines 6c

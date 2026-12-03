@@ -49,17 +49,27 @@ export function qefForEveryPficYear(
 const purged = (fund: PficFundFactValue) =>
   fund.elections?.deemedSale === true || fund.elections?.deemedDividend === true;
 
-/* A sale or a distribution that section 1291 would tax: the first QEF year matters only then. */
-const hasSection1291Event = (fund: PficFundFactValue) =>
-  fund.disposition !== undefined || (fund.section1291?.distributions ?? []).length > 0;
+/*
+ * A sale or a distribution that section 1291 would tax (one not paid out of
+ * earnings included under section 1293, qefDistributions.ts): the first QEF
+ * year matters only then.
+ */
+const hasSection1291Event = (fund: PficFundFactValue, distributesUntaxed: boolean) =>
+  distributesUntaxed ||
+  fund.disposition !== undefined ||
+  (fund.section1291?.distributions ?? []).length > 0;
 
 const NO_QEF_FIRST_YEAR =
   "The fund is a QEF held before 2025, with a sale or a distribution, and the fact does not state the first tax year the QEF election was in effect (qefFirstYear): a QEF that was not a QEF for every PFIC year of the holding period is a section 1291 fund for its sales and distributions (Regulations section 1.1291-9(j)(2)(iii)).";
 
 /* Whether a QEF is unpedigreed, or why that cannot be told. False for every other regime. */
-export function unpedigreedQef(fund: PficFundFactValue, holdingStart: Date): boolean | string {
+export function unpedigreedQef(
+  fund: PficFundFactValue,
+  holdingStart: Date,
+  distributesUntaxed: boolean,
+): boolean | string {
   if (fund.regime !== "qef" || purged(fund)) return false;
   const every = qefForEveryPficYear(fund, holdingStart);
   if (every !== undefined) return !every;
-  return hasSection1291Event(fund) ? NO_QEF_FIRST_YEAR : false;
+  return hasSection1291Event(fund, distributesUntaxed) ? NO_QEF_FIRST_YEAR : false;
 }

@@ -163,3 +163,63 @@ describe("8621-F11: a deemed sale at a loss recognizes no loss", () => {
     expect(fund.results.generalRulesLoss).toBe(-2000);
   });
 });
+
+describe("8621-F21: a QEF's distribution beyond the year's inclusions", () => {
+  const qef: PficFundFactValue = {
+    ...base,
+    acquiredDate: "2020-01-01",
+    regime: "qef",
+    qefFirstYear: 2020,
+    sharesAtYearEnd: 100,
+    valueAtYearEnd: 50000,
+    qef: { ordinaryEarnings: 600, netCapitalGain: 400, distributions: 5000 },
+  };
+
+  it("the part not included before is a section 301(c)(1) dividend", () => {
+    const fund = figure({ ...qef, qef: { ...qef.qef!, previouslyIncludedDistributions: 0 } });
+    expect(fund.gap).toBeUndefined();
+    expect(fund.results.dividendsUsd).toBe(4000);
+  });
+
+  it("the part shown to be included before is not taxed again (section 1293(c))", () => {
+    const fund = figure({ ...qef, qef: { ...qef.qef!, previouslyIncludedDistributions: 2500 } });
+    expect(fund.results.dividendsUsd).toBe(1500);
+  });
+
+  it("a return of basis under section 301(c)(2) is not a dividend", () => {
+    const amounts = {
+      ...qef.qef!,
+      previouslyIncludedDistributions: 0,
+      distributionsReturnOfBasis: 1000,
+    };
+    expect(figure({ ...qef, qef: amounts }).results.dividendsUsd).toBe(3000);
+  });
+
+  it("an excess with no statement of what was included before is a gap", () => {
+    expect(figure(qef).gap).toMatch(/previouslyIncludedDistributions/);
+  });
+
+  it("a distribution within the year's inclusions needs nothing more", () => {
+    const fund = figure({ ...qef, qef: { ...qef.qef!, distributions: 900 } });
+    expect([fund.gap, fund.results.dividendsUsd]).toEqual([undefined, 0]);
+  });
+
+  it("an unpedigreed QEF sends the part not included before through section 1291", () => {
+    const unpedigreed = {
+      ...qef,
+      qefFirstYear: 2023,
+      qef: { ...qef.qef!, previouslyIncludedDistributions: 0 },
+    };
+    expect(figure(unpedigreed).gap).toMatch(/section 1291/);
+    const stated = figure({
+      ...unpedigreed,
+      section1291: {
+        distributions: [{ date: "2025-06-30", amount: 4000 }],
+        precedingDistributions: 0,
+      },
+    });
+    expect(stated.gap).toBeUndefined();
+    expect(stated.partV?.line15.line15e1).toBe(4000);
+    expect(stated.results.dividendsUsd).toBe(0);
+  });
+});
