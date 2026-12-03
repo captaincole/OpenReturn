@@ -38,7 +38,7 @@ export function register(): void {
       "0.line.3": (_, info) => info.businessIncome,
       // MANUAL EDIT: line 7 = 1099-G box 1 less a 2025 repayment (irs-1040-inst-2025::sec::line-7::b01; remainingBindings.ts).
       "0.line.7": line7,
-      // MANUAL EDIT: line 8b = W-2G box 1. Winnings with no W-2G have no fact and are not included.
+      // MANUAL EDIT: line 8b = W-2G box 1 plus the stated winnings with no W-2G (resolveInfo.ts; irs-1040-inst-2025::sec::line-8b::b01).
       "0.line.8b": (_, info) => roundDollars(info.gamblingWinnings),
       // MANUAL EDIT: line 8c = the taxable part of the nonbusiness canceled debts, after Form 982 (canceledDebt.ts).
       "0.line.8c": line8c,
@@ -168,8 +168,9 @@ export function register(): void {
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-3::b01. Line 3 is blank with no
        * business (adds nothing) and blank while a business's line 31 waits. Then
        * line 10 waits: sum() would add the loss as 0 and overstate income. The
-       * other terms are blank only when empty: 1, 2a, 4 are unsupported, line 6
-       * is blank with no farm, line 7 is blank with no 1099-G, and line 9 is a sum.
+       * other terms: a gap on line 1 or 7 is line 10's (partIGap), line 4 waits
+       * or is a gap with Form 4797 or Form 4684, line 6 is blank with no farm,
+       * line 7 is blank with no 1099-G, and line 9 holds with its own parts.
        */
       "0.line.10": (form, info) => {
         // MANUAL EDIT: line 9 holds while Form 461 line 16, Form 2555, a canceled debt, Form 8992 or line 8a waits or is a gap.
