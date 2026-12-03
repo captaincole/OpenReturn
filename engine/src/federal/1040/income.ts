@@ -1,6 +1,7 @@
 /* Form 1040 Income: lines 1a to 9. */
 
 import type { FormAccessor } from "../../defineForm.js";
+import { sumWhenAllKnown, type LineAmount } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { socialSecurityTaxable } from "../../worksheets/socialSecurityBenefits.js";
@@ -319,39 +320,60 @@ export function line8(form: Form) {
   return typeof value === "number" ? value : undefined;
 }
 
-/*
- * A part of line 9 that waits: lines 4a, 5a or 6a hold an amount and the
- * taxable line beside it is blank while an answer is asked (a code T Roth IRA,
- * a pension's Simplified Method, the Roth IRA answers, an MFS filer's
- * lived-apart answer).
- */
-const waitsBeside = (form: Form, slot: unknown, line: "line.4b" | "line.5b" | "line.6b") =>
-  slot !== undefined && form[line] === undefined;
+/* A line's amount; blank while it waits, else 0 (nothing applies). */
+const partOf = (value: unknown, waits: boolean): LineAmount =>
+  typeof value === "number" ? value : waits ? undefined : 0;
+
+/* Line 1z adds line 1a, which waits for a W-2's box 11 answer or a Form 2106 answer, and line 1h. */
+const line1zWaits = (info: Form1040FilingInfo) =>
+  info.line1aWaits === true ||
+  info.line1hWaits === true ||
+  (!info.form2106Totals?.excessReimbursement &&
+    !info.form2106TotalsGap &&
+    (info.missingInputs?.["form-2106"]?.length ?? 0) > 0);
+
+/* Line 2b waits with Schedule B line 4 or a K-1's interest (line2b). */
+const line2bWaits = (form: Form, info: Form1040FilingInfo) =>
+  info.passThroughInterest?.kind === "waiting" ||
+  (info.mustFile?.["schedule-b"]?.value === true &&
+    (taxableInterestWaits(info) || savingsBondExclusionWaits(form, info)));
+
+/* Line 3b waits with a K-1's dividends or Form 8814 (form8814Lines.ts). */
+const line3bWaits = (info: Form1040FilingInfo) =>
+  info.passThroughOrdinaryDividends?.kind === "waiting" || info.form8814Totals?.kind === "waits";
+
+/* Line 7a waits while Schedule D files and its line 16 is blank, or Form 8814 waits. */
+const line7aWaits = (info: Form1040FilingInfo) =>
+  info.mustFile?.["schedule-d"]?.value === true || info.form8814Totals?.kind === "waits";
 
 /*
- * MANUAL EDIT: irs-1040-inst-2025::sec::instructions-for-schedule-1::b01. Line 8
- * is Schedule 1 line 10. While Schedule 1 is filed and line 10 is blank, line 9
- * waits: sum() would add 0 and give a total that looks complete. So does a
- * taxable line 4b, 5b or 6b that waits (waitsBeside). A gap while a
- * Form 4563 fact holds income that no Form 4563 excludes (federal/4563/results.ts),
- * and while Form 8854 holds expatriation income the return does not carry
- * (federal/8854/gaps.ts).
+ * MANUAL EDIT: irs-1040-inst-2025::sec::instructions-for-schedule-1::b01. Each
+ * line is a part, and line 9 waits while one waits for an answer
+ * (sumWhenAllKnown): Schedule 1 filed with line 10 blank, a taxable line 4b, 5b
+ * or 6b blank beside an amount on 4a, 5a or 6a, and lines 1z, 2b, 3b and 7a
+ * (each wait above). A gap while a Form 4563 fact holds income that no Form
+ * 4563 excludes (federal/4563/results.ts), and while Form 8854 holds
+ * expatriation income the return does not carry (federal/8854/gaps.ts).
  */
-export const line9 = (form: Form, info: Form1040FilingInfo) =>
-  incomeNotExcludedGap(info) ??
-  expatriationIncomeGap(info) ??
-  ((info.mustFile?.["schedule-1"]?.value === true && form["line.8"] === undefined) ||
-  waitsBeside(form, info.iraDistributions, "line.4b") ||
-  waitsBeside(form, info.pensionDistributions, "line.5b") ||
-  waitsBeside(form, info.socialSecurityBenefits, "line.6b")
-    ? undefined
-    : sum(
-        form["line.1z"],
-        form["line.2b"],
-        form["line.3b"],
-        form["line.4b"],
-        form["line.5b"],
-        form["line.6b"],
-        form["line.7a"],
-        form["line.8"],
-      ));
+export function line9(form: Form, info: Form1040FilingInfo) {
+  const gap = incomeNotExcludedGap(info) ?? expatriationIncomeGap(info);
+  if (gap) return gap;
+  const wages = line1zWaits(info) ? undefined : partOf(form["line.1z"], false);
+  const interest = partOf(form["line.2b"], line2bWaits(form, info));
+  const dividends = partOf(form["line.3b"], line3bWaits(info));
+  const ira = partOf(form["line.4b"], info.iraDistributions !== undefined);
+  const pensions = partOf(form["line.5b"], info.pensionDistributions !== undefined);
+  const socialSecurity = partOf(form["line.6b"], info.socialSecurityBenefits !== undefined);
+  const capitalGain = partOf(form["line.7a"], line7aWaits(info));
+  const additional = partOf(form["line.8"], info.mustFile?.["schedule-1"]?.value === true);
+  return sumWhenAllKnown(
+    wages,
+    interest,
+    dividends,
+    ira,
+    pensions,
+    socialSecurity,
+    capitalGain,
+    additional,
+  );
+}
