@@ -10,7 +10,9 @@
 import { describe, expect, it } from "vitest";
 import {
   makeNondividendDistributionFactKey,
+  makeRetirementDistributionFactKey,
   type NondividendDistributionFactValue,
+  type RetirementDistributionFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
@@ -133,5 +135,51 @@ describe("8949-F9: a Form 1099-DIV box 3 nondividend distribution", () => {
       }),
     ]);
     expect(run.line("0.line.10_gain_loss")).toBe(1800);
+  });
+});
+
+/*
+ * "If you are the beneficiary of a charitable gift annuity and receive a Form
+ * 1099-R showing an amount in box 3, report the box 3 amount on Part II with
+ * box F or box L checked. Enter "Form 1099-R" in column (a). Enter the box 3
+ * amount in column (d). Also, complete column (h)"
+ * (irs-8949-inst-2025::sec::part-ii::b09, b10).
+ */
+describe("8949-F8: a charitable gift annuity's Form 1099-R box 3", () => {
+  const annuity = (change: Partial<RetirementDistributionFactValue>): TaxFactRow =>
+    factOf("f-annuity", makeRetirementDistributionFactKey("hope-charity", "cga"), "retirement", {
+      payerName: "Hope Charity",
+      box1: 10000,
+      box2a: 8000,
+      box3: 5000,
+      box7: "F",
+      box7IraSepSimple: false,
+      ...change,
+    });
+
+  it("is a box F row: Form 1099-R in (a), $5,000 in (d) and (h), (e) blank", () => {
+    const run = evaluate([withBoxes({}), annuity({})]);
+    expect(run.value("form-8949", "1.part2.box_f_long_term_not_on_1099b")).toBe(true);
+    expect(run.value("form-8949", "1.part2.row1_description")).toBe("Form 1099-R");
+    expect(run.value("form-8949", "1.part2.row1_proceeds")).toBe(5000);
+    expect(run.value("form-8949", "1.part2.row1_cost_basis")).toBeUndefined();
+    expect(run.value("form-8949", "1.part2.row1_gain_loss")).toBe(5000);
+    expect(run.value("form-8949", "1.part2.totals_gain_loss")).toBe(5000);
+    expect(run.value("schedule-d", "0.line.10_gain_loss")).toBe(5000);
+  });
+
+  /* Until Form 1040 line 5b takes box 3 off box 2a, the gain would count twice. */
+  it("holds Schedule D line 16 as a gap while line 5b counts all of box 2a", () => {
+    const run = evaluate([withBoxes({}), annuity({})]);
+    expect(run.field("schedule-d", "1.line.16_combined_gain_loss")).toMatchObject({
+      unsupported: true,
+    });
+  });
+
+  it("gives no row without code F or without box 3", () => {
+    const pension = evaluate([withBoxes({}), annuity({ box7: "7" })]);
+    expect(pension.files("form-8949")).toBe(false);
+    const noGain = evaluate([withBoxes({}), annuity({ box3: undefined })]);
+    expect(noGain.files("form-8949")).toBe(false);
   });
 });

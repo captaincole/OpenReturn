@@ -2,7 +2,8 @@
  * Sales that a document other than Form 1099-B or 1099-DA reports.
  *
  * Form 1099-DIV boxes 3, 9 and 10: rows per block of stock
- * (distributionSales.ts).
+ * (distributionSales.ts). Form 1099-R box 3 of a charitable gift annuity: one
+ * row (giftAnnuitySales.ts).
  *
  * Form 1099-S: a sale of a main home or other real estate it reports goes on
  * Form 8949 (irs-1040sd-inst-2025::sec::sale-of-your-home::b01,
@@ -12,6 +13,7 @@
 
 import { getForm1099SFacts } from "../../facts/index.js";
 import { distributionSales, mergeDocumentSales, type DocumentSales } from "./distributionSales.js";
+import { giftAnnuityFormKeys, giftAnnuityGap, giftAnnuitySales } from "./giftAnnuitySales.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -21,11 +23,13 @@ export interface SaleDocuments {
   waitingFor: string[];
   waitingForms: string[];
   unreportedForms1099S: string[];
+  /* The Forms 1099-R of a charitable gift annuity with box 3 (giftAnnuitySales.ts). */
+  giftAnnuityForms: string[];
 }
 
 /* Every Form 8949 row that a document other than Form 1099-B or 1099-DA gives (resolverInputs.ts). */
 export function documentSales(facts: ReadonlyArray<FactRow>): DocumentSales {
-  return mergeDocumentSales([distributionSales(facts)]);
+  return mergeDocumentSales([distributionSales(facts), giftAnnuitySales(facts)]);
 }
 
 /* A fact names a Form 1099-S by its form1099SKey field (businessPropertySale.ts and others). */
@@ -41,6 +45,7 @@ export function saleDocuments(facts: ReadonlyArray<FactRow>): SaleDocuments {
     waitingFor,
     waitingForms,
     unreportedForms1099S: forms.filter((formKey) => !facts.some((row) => namesForm(row, formKey))),
+    giftAnnuityForms: giftAnnuityFormKeys(facts),
   };
 }
 
@@ -52,6 +57,8 @@ export function saleDocuments(facts: ReadonlyArray<FactRow>): SaleDocuments {
 export function saleDocumentHold(
   documents: SaleDocuments | undefined,
 ): { gap: string } | { waits: true } | undefined {
+  const giftAnnuities = documents?.giftAnnuityForms ?? [];
+  if (giftAnnuities.length > 0) return { gap: giftAnnuityGap(giftAnnuities) };
   const forms = documents?.unreportedForms1099S ?? [];
   if (forms.length > 0) {
     return {
