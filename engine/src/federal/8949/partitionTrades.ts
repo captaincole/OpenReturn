@@ -6,8 +6,8 @@ import {
   type Form8949Box,
   type TradeFactValue,
 } from "../../facts/index.js";
-import { isDigitalAssetBox } from "./boxes.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
+import { isDigitalAssetBox } from "./boxes.js";
 import type { BoxedTrade } from "./copyPlan.js";
 import { netProceedsOfUnreportedSale, rowAdjustment } from "./lines.js";
 import { termOfDates } from "./term.js";

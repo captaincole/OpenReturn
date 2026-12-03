@@ -8,6 +8,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.
 import { printsShareCount, printsUnitCount, type Form8949Box } from "../../facts/index.js";
 import { formatDollars, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { isDigitalAssetBox } from "./boxes.js";
 import {
   ROWS_PER_PAGE,
   rowWaits,
@@ -15,7 +16,6 @@ import {
   type Form8949Copy,
   type Form8949Page,
 } from "./copyPlan.js";
-import { isDigitalAssetBox } from "./boxes.js";
 import type { Form8949FilingInfo } from "./filingInfo.js";
 import { columnGTotal, columnH } from "./lines.js";
 import type { Form8949 } from "./types.js";

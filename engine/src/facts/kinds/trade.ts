@@ -133,7 +133,9 @@ const isCountCharacter = (char: string): boolean =>
  */
 export function printsUnitCount(description: string): boolean {
   const first = description.trim().split(" ")[0] ?? "";
-  return [...first].every(isCountCharacter) && [...first].some((char) => char >= "0" && char <= "9");
+  return (
+    [...first].every(isCountCharacter) && [...first].some((char) => char >= "0" && char <= "9")
+  );
 }
 
 export function makeTradeFactKey(accountSlug: string, tradeId: string): string {

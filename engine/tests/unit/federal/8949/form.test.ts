@@ -222,9 +222,9 @@ describe("column (a) of property that is not stock (irs-8949-inst-2025::sec::par
       "partI.boxA",
     );
     expect(run.value("form-8949", "0.part1.row1_description")).toBe("US TREASURY NOTE 4.25% 2027");
-    expect(pendingInputs(run.result).pendingFacts.filter((key) => key.endsWith(".quantity"))).toEqual(
-      [],
-    );
+    expect(
+      pendingInputs(run.result).pendingFacts.filter((key) => key.endsWith(".quantity")),
+    ).toEqual([]);
   });
 
   it("prints a digital asset's description that starts with its units as it is", () => {
