@@ -52,7 +52,8 @@ export function harness(base: Scenario) {
       const found = field(formId, id);
       return found?.ok ? found.value : undefined;
     };
-    return { files, field, value };
+    const missing = (formId: string) => result.forms.get(formId)?.missingInputs ?? [];
+    return { files, field, value, missing };
   }
   return { otherFacts, expenses, decision, evaluate };
 }

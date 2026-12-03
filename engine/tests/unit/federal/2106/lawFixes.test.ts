@@ -5,8 +5,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { EmployeeBusinessExpensesFactValue } from "../../../../src/facts/index.js";
+import {
+  SPOUSE_KEYS,
+  type EmployeeBusinessExpensesFactValue,
+} from "../../../../src/facts/index.js";
 import { sectionDLines } from "../../../../src/federal/2106/depreciation.js";
+import { aviendhaScenario } from "../../../scenarios/synthetic/aviendha/index.js";
 import { california, federal, LINE_10, SCHEDULE_1_LINE_12 } from "./harness.js";
 
 /* A fee-basis official with no vehicle and only the amounts named. */
@@ -125,5 +129,52 @@ describe("2106-F6: no evidence, no vehicle deduction", () => {
       official({ otherExpenses: 300, vehicles: [mileage], hasEvidence: true, reimbursements: {} }),
     ]);
     expect(run.value("form-2106", LINE_10)).toBe(1000);
+  });
+});
+
+describe("2106-F7: a married performing artist files jointly unless apart all year", () => {
+  const artist = federal.expenses("artist", {
+    qualification: "qualified_performing_artist",
+    vehicles: [],
+    impairmentRelatedWorkExpenses: undefined,
+    parkingTollsTransportation: undefined,
+    overnightTravel: undefined,
+    meals: undefined,
+    otherExpenses: 3000,
+    reimbursements: {},
+    performingArtsEmployersPaid200: 2,
+    performingArtsGrossIncome: 14000,
+  });
+  const lowIncome = federal.otherFacts.map((fact) =>
+    fact.category === "wages"
+      ? { ...fact, value: { ...(fact.value as object), box1: 14000, box12: [] } }
+      : fact,
+  );
+  const headOfHousehold = federal.decision("decisions.scope.filing_status", "head_of_household");
+  const decisions = aviendhaScenario.decisions
+    .filter((each) => each.decisionKey !== "decisions.scope.filing_status")
+    .concat([headOfHousehold]);
+  const livedApartLastSix = (value: boolean) => ({
+    ...lowIncome[0]!,
+    id: "f-apart-6",
+    category: "filing_status",
+    key: SPOUSE_KEYS.livedApartLastSixMonths,
+    value,
+  });
+
+  it("head of household, married, apart only the last 6 months: no deduction", () => {
+    const run = federal.evaluate([artist, livedApartLastSix(true)], decisions, lowIncome);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBeUndefined();
+  });
+
+  it("head of household, not married: the deduction stands", () => {
+    const run = federal.evaluate([artist, livedApartLastSix(false)], decisions, lowIncome);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBe(3000);
+  });
+
+  it("head of household with no answer: Form 2106 asks whether the spouse lived apart", () => {
+    const run = federal.evaluate([artist], decisions, lowIncome);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBeUndefined();
+    expect(run.missing("form-2106")).toContain(SPOUSE_KEYS.livedApartLastSixMonths);
   });
 });

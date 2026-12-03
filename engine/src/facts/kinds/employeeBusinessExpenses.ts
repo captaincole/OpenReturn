@@ -137,7 +137,11 @@ export interface EmployeeBusinessExpensesFactValue {
   performingArtsEmployersPaid200?: number;
   /* A performing artist: gross income from the performing arts. */
   performingArtsGrossIncome?: number;
-  /* Married filing separately: lived apart from the spouse all of 2025 (line-10::b03). */
+  /*
+   * A married performing artist who does not file jointly: lived apart from the
+   * spouse all of 2025 (line-10::b03). Absent: the return's answer
+   * (filing_status.lived_apart_from_spouse_all_year).
+   */
   livedApartFromSpouseAllYear?: boolean;
 }
 
