@@ -85,13 +85,19 @@ export const line14CaAdjustmentsSubtractions: Form540Line<"line.14_ca_adjustment
         form["schedule-ca.3.line.c27_additions"],
       );
 
-export const line15CaAgiBeforeAdditions: Form540Line<"line.15_ca_agi_before_additions"> = (form) =>
-  sum(
-    form["line.13_federal_agi"],
-    form["line.14_ca_adjustments_subtractions"] === undefined
-      ? 0
-      : -form["line.14_ca_adjustments_subtractions"],
-  );
+// Waits while line 14 waits on Schedule CA; a line 14 blank because nothing applies counts 0.
+export const line15CaAgiBeforeAdditions: Form540Line<"line.15_ca_agi_before_additions"> = (
+  form,
+  info,
+) =>
+  scheduleCaWaits(info)
+    ? undefined
+    : sum(
+        form["line.13_federal_agi"],
+        form["line.14_ca_adjustments_subtractions"] === undefined
+          ? 0
+          : -form["line.14_ca_adjustments_subtractions"],
+      );
 
 export const line16CaAdjustmentsAdditions: Form540Line<"line.16_ca_adjustments_additions"> = (
   form,
@@ -104,8 +110,11 @@ export const line16CaAdjustmentsAdditions: Form540Line<"line.16_ca_adjustments_a
         form["schedule-ca.3.line.c27_subtractions"],
       );
 
-export const line17CaAgi: Form540Line<"line.17_ca_agi"> = (form) =>
-  sum(form["line.15_ca_agi_before_additions"], form["line.16_ca_adjustments_additions"]);
+// Waits while line 16 waits on Schedule CA; a line 16 blank because nothing applies counts 0.
+export const line17CaAgi: Form540Line<"line.17_ca_agi"> = (form, info) =>
+  scheduleCaWaits(info)
+    ? undefined
+    : sum(form["line.15_ca_agi_before_additions"], form["line.16_ca_adjustments_additions"]);
 
 /*
  * The earned income of the federal Standard Deduction Worksheet for

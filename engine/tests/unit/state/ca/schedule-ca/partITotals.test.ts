@@ -51,15 +51,18 @@ describe("Schedule CA Part I totals while a line they add waits", () => {
     expect(value("schedule-ca.2.line.b10_subtractions")).toBeUndefined();
     expect(value("schedule-ca.3.line.c27_subtractions")).toBeUndefined();
     expect(value("schedule-ca.3.line.c27_additions")).toBeUndefined();
-    // Form 540 lines 14 and 16 wait with line 27.
+    // Form 540 lines 14 and 16 wait with line 27, and lines 15 and 17 with them.
     expect(value("form-540.line.14_ca_adjustments_subtractions")).toBeUndefined();
+    expect(value("form-540.line.15_ca_agi_before_additions")).toBeUndefined();
     expect(value("form-540.line.16_ca_adjustments_additions")).toBeUndefined();
+    expect(value("form-540.line.17_ca_agi")).toBeUndefined();
   });
 
   it("Form 540 lines 14 and 16 keep their amounts when nothing waits", () => {
     const { value } = run(jisao.facts);
     expect(value("form-540.line.14_ca_adjustments_subtractions")).toBeGreaterThan(0);
     expect(value("form-540.line.16_ca_adjustments_additions")).toBeGreaterThanOrEqual(0);
+    expect(value("form-540.line.17_ca_agi")).toBeGreaterThan(0);
   });
 });
 
