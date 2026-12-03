@@ -13,7 +13,7 @@ import { larasDecisions } from "./decisions.js";
 import { larasExpected } from "./expected.js";
 import { LARAS_TAX_YEAR, LARAS_USER_ID, larasFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5713", "schedule-3", "form-1040"];
+const FORM_IDS = ["form-5713", "schedule-3", "form-1040", "schedule-2", "form-6251"];
 
 export const larasScenario: Scenario = {
   name: "laras",

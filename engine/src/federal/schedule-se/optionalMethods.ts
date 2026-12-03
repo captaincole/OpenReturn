@@ -36,7 +36,7 @@ export interface OptionalMethods {
   nonfarm: NonfarmOptionalMethod;
 }
 
-/* The taxpayer's farms, as Schedule F figures them (Schedule F lines 9 and 34). */
+/* The person's farms, as Schedule F figures them (Schedule F lines 9 and 34). */
 export interface FarmAmounts {
   any: boolean;
   /* Line 9, added; undefined while a farm's line 9 waits. */
@@ -48,7 +48,7 @@ export interface FarmAmounts {
   gap: string | undefined;
 }
 
-/* The taxpayer's Schedule C businesses that go on line 2. */
+/* The person's Schedule C businesses that go on line 2. */
 export interface NonfarmAmounts {
   any: boolean;
   /* Line 7, added; undefined while a business's line 7 is not known. */

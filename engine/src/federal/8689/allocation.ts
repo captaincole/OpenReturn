@@ -9,6 +9,7 @@ import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
 import { worksheetLine10 } from "../schedule-1/iraDeduction.js";
+import { returnLine3, withLaterCopies } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import type { Form8689FilingInfo } from "./filingInfo.js";
 import {
@@ -46,7 +47,7 @@ const isGap = (line: Line): line is Unsupported => typeof line === "object";
 function worldwideCompensation(form: Accessor, info: Info): number {
   const wagesAndAlimony = sum(info.iraWages, form["schedule-1.0.line.2a"]);
   const earnings =
-    sum(form["schedule-se.0.line.6"]) -
+    sum(withLaterCopies(form["schedule-se.0.line.6"], info, "0.line.6")) -
     sum(form["schedule-1.1.line.15"], form["schedule-1.1.line.16"]);
   return worksheetLine10(wagesAndAlimony, earnings);
 }
@@ -56,7 +57,7 @@ export function selfEmploymentShare(form: Accessor, info: Info, scheduleOneLine:
   const share = deductionShare(
     numberOrBlank(form[`schedule-1.1.line.${scheduleOneLine}`]),
     info.form8689Answers?.selfEmploymentIncome,
-    info.selfEmploymentLine3,
+    returnLine3(info),
   );
   return shareLine(share, NO_SELF_EMPLOYMENT_RULE);
 }

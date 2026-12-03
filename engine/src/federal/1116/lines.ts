@@ -84,19 +84,40 @@ export function line18Worksheet(
   line1: number,
   qdcg: { line9: number; line17: number; line20: number },
 ): Line18Worksheet {
-  const line7 = roundDollars(qdcg.line20 * TWENTY_RATE_WORKSHEET_FACTOR);
-  const line9 = roundDollars(qdcg.line17 * FIFTEEN_RATE_WORKSHEET_FACTOR);
-  const line11 = line7 + line9 + qdcg.line9;
+  const worksheet = worksheetForLine18(
+    line1,
+    { line4: 0, line6: qdcg.line20, line8: qdcg.line17, line10: qdcg.line9 },
+    { line5: 0, line7: TWENTY_RATE_WORKSHEET_FACTOR, line9: FIFTEEN_RATE_WORKSHEET_FACTOR },
+  );
   return {
     line1,
-    line6: qdcg.line20,
-    line7,
-    line8: qdcg.line17,
-    line9,
-    line10: qdcg.line9,
-    line11,
-    line12: atLeast(0, line1 - line11),
+    line6: worksheet.line6,
+    line7: worksheet.line7,
+    line8: worksheet.line8,
+    line9: worksheet.line9,
+    line10: worksheet.line10,
+    line11: worksheet.line11,
+    line12: worksheet.line12,
   };
+}
+
+/*
+ * The Worksheet for Line 18 with its amounts and factors given: line 5 is line 4
+ * times its factor, line 7 line 6's, line 9 line 8's; line 11 adds lines 5, 7, 9
+ * and 10; line 12 is line 1 less line 11, at least 0. The regular worksheet
+ * skips lines 2 to 5 (line18Worksheet); the AMT one takes line 4 from Form 6251
+ * line 36 and other factors (irs-6251-inst-2025::sec::foreign-earned-income-tax-worksheet-line-7::b12).
+ */
+export function worksheetForLine18(
+  line1: number,
+  amounts: { line4: number; line6: number; line8: number; line10: number },
+  factors: { line5: number; line7: number; line9: number },
+) {
+  const line5 = roundDollars(amounts.line4 * factors.line5);
+  const line7 = roundDollars(amounts.line6 * factors.line7);
+  const line9 = roundDollars(amounts.line8 * factors.line9);
+  const line11 = line5 + line7 + line9 + amounts.line10;
+  return { line1, ...amounts, line5, line7, line9, line11, line12: atLeast(0, line1 - line11) };
 }
 
 /*

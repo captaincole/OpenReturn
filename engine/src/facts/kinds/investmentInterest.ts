@@ -32,6 +32,25 @@ export const INVESTMENT_INTEREST_KEYS = {
    * AMT form was filed last year).
    */
   caAmtDisallowedCarryover: "investment_interest.ca_amt_disallowed_carryover",
-  /* FTB 3526 line 4e: a separate California election of net capital gain as investment income. */
+  /*
+   * FTB 3526 line 4e: a separate California election of net capital gain as
+   * investment income. Absent, the federal Form 4952 line 4g election stands
+   * for California (R&TC section 17024.5(e)); 0 elects none for California.
+   */
   caElectedNetCapitalGain: "investment_interest.ca_elected_net_capital_gain",
+  /*
+   * FTB 3526 line 1, stated only when California's amount is not the federal
+   * line 1: interest on debt that carries U.S. obligations is out (R&TC section
+   * 17280), interest on home equity debt California treats as qualified
+   * residence interest is out (R&TC section 17225(b)), and interest on debt that
+   * carries another state's bonds, which federal law disallows, is in.
+   */
+  caExpensePaid: "investment_interest.ca_expense_paid",
+  /*
+   * FTB 3526 line 4c: the long-term part of the California capital loss
+   * carryover from 2024 (capital_gains.ca_loss_carryover), from last year's
+   * Capital Loss Carryover Worksheet figured with California amounts. Asked
+   * only when California's carryover is not the federal one.
+   */
+  caLongTermLossCarryover: "investment_interest.ca_long_term_loss_carryover",
 } as const;

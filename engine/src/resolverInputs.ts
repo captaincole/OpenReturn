@@ -127,6 +127,20 @@ export interface MustFileFallback {
   triggeredByDecisionKeys?: readonly string[];
 }
 
+/*
+ * A form whose spec declares `filesWhenItsLines` (filesWhenItsLines.ts) files on
+ * the further pass that adds it: the engine sets this key, never a decision Cade
+ * records, and the form's resolver lists filesByItsLinesFallback.
+ */
+export const filesByItsLinesKey = (formId: string): string => `engine.files_by_its_lines.${formId}`;
+
+export function filesByItsLinesFallback(inputs: ResolverInputs, formId: string): MustFileFallback {
+  return {
+    rule: "fallback: the form's own lines, figured on the settled return, file it (filesWhenItsLines)",
+    value: inputs.decisionByKey.get(filesByItsLinesKey(formId)) === true,
+  };
+}
+
 // An explicit boolean decision wins, even false, so a scenario can opt out of a form.
 export function resolveMustFile(
   decisions: Map<string, unknown>,

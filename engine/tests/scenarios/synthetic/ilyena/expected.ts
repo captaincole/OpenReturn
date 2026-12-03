@@ -183,6 +183,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.15": 153750,
       // Line 16 — Tax (see instructions)
       "form-1040.line.16": 29747,
+      // Line 17 — Schedule 2 line 3: Form 6251 files, and its line 11 is 0 (form-6251 below).
+      "form-1040.line.17": 0,
       // Line 18 — Add lines 16 and 17
       "form-1040.line.18": 29747,
       // Line 20 — Amount from Schedule 3, line 8
@@ -203,6 +205,34 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.34": 3942,
       // Line 35a — Amount of line 34 you want refunded to you
       "form-1040.line.35a": 3942,
+    },
+  },
+  // Added by hand: Form 6251 files (line 7 is more than line 10), so Schedule 2 files with its line 11.
+  "schedule-2": {
+    engineFields: {
+      "schedule-2.0.line.2_alternative_minimum_tax": 0,
+      "schedule-2.0.line.3_total_lines_1z_and_2": 0,
+    },
+  },
+  /*
+   * Added by hand: Form 6251 files by its own lines (line 7 is more than line 10,
+   * who must file statement 1). Line 8, the AMT foreign tax credit, is line 35 of
+   * the AMT Forms 1116: 5,375: general 4,995 (40,000 / 169,500 × 21,164) and passive 380 (its foreign tax; the AMT carryovers are 0).
+   * Line 9 is less than line 10, so line 11 is 0 (README.md).
+   */
+  "form-6251": {
+    engineFields: {
+      "form-6251.0.line.1a_deductions_less_schedule_1a": 15750,
+      "form-6251.0.line.1b_taxable_income_start": 153750,
+      "form-6251.0.line.2a_taxes_or_standard_deduction": 15750,
+      "form-6251.0.line.4_alternative_minimum_taxable_income": 169500,
+      "form-6251.0.line.5_exemption": 88100,
+      "form-6251.0.line.6_amti_less_exemption": 81400,
+      "form-6251.0.line.7_tax_on_line_6": 21164,
+      "form-6251.0.line.8_amt_foreign_tax_credit": 5375,
+      "form-6251.0.line.9_tentative_minimum_tax": 15789,
+      "form-6251.0.line.10_regular_tax_less_credits": 21058,
+      "form-6251.0.line.11_amt": 0,
     },
   },
 };

@@ -73,4 +73,6 @@ export interface Form6251FilingInfo
   amtAdjustments?: AmtStatedAdjustments;
   /** Line 2j and Part III: the trust and estate K-1 box 12 items; undefined with none. */
   trustAmtItems?: TrustAmtItems;
+  /** Line 8: each category's AMT foreign tax credit carryover (amtForeignTaxCredit.ts); undefined while unstated. */
+  amtForeignTaxCarryover?: { passive?: number; general?: number };
 }

@@ -182,6 +182,54 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-1.1.line.26": 47,
     },
   },
+  /*
+   * Form 1116 (added 2026-12-02): a foreign account's own statement is not a
+   * qualified payee statement, so the election does not apply (law audit
+   * 1116-F1). Hand check in README.md, "Form 1116".
+   */
+  "form-1116": {
+    engineFields: {
+      // Line 1a — 1,470.87; 1,261.51; 1,332.28
+      "form-1116.0.line.1a_gross_foreign_income_col_a": 1471,
+      "form-1116.0.line.1a_gross_foreign_income_col_b": 1262,
+      "form-1116.0.line.1a_gross_foreign_income_col_c": 1332,
+      "form-1116.0.line.1a_gross_foreign_income_total": 4065,
+      // Line 3c — standard deduction 31,500 + early withdrawal penalty 47
+      "form-1116.0.line.3c_add_lines_3a_3b_col_a": 31547,
+      "form-1116.0.line.3e_gross_income_all_sources_col_a": 184497,
+      // Line 3f — 1,471 / 184,497 = 0.0080 (printed below); line 3g 31,547 × 0.0080 = 252.38
+      "form-1116.0.line.3g_multiply_3c_by_3f_col_a": 252,
+      "form-1116.0.line.3g_multiply_3c_by_3f_col_b": 215,
+      "form-1116.0.line.3g_multiply_3c_by_3f_col_c": 227,
+      // Line 6 — 252 + 215 + 227
+      "form-1116.0.line.6_total_deductions_and_losses_total": 694,
+      "form-1116.0.line.7_net_foreign_source_income": 3371,
+      // Part II — Norwegian tax NOK 1,932 on 05/22/2025; Italian tax EUR 118.04 on 12/31/2025
+      "form-1116.0.line.row_b_foreign_currency_withheld_dividends_col_m": 1932,
+      "form-1116.0.line.row_b_usd_withheld_dividends_col_q": 189,
+      "form-1116.0.line.row_c_foreign_currency_withheld_interest_col_o": 118,
+      "form-1116.0.line.row_c_usd_withheld_interest_col_s": 139,
+      "form-1116.0.line.8_total_foreign_taxes_paid": 328,
+      "form-1116.1.line.14_foreign_taxes_available_for_credit": 328,
+      // Line 18 — Form 1040 line 15: the adjustment exception applies
+      "form-1116.1.line.18_taxable_income_all_sources": 152950,
+      // Line 19 — 3,371 / 152,950 = 0.0220 (printed below); line 21 23,286 × 0.0220 = 512.29
+      "form-1116.1.line.20_tax_before_credits": 23286,
+      "form-1116.1.line.21_maximum_amount_of_credit": 512,
+      "form-1116.1.line.24_smaller_of_line_14_or_23": 328,
+      "form-1116.1.line.35_foreign_tax_credit": 328,
+    },
+    renderedText: {
+      "form-1116.0.line.i_foreign_country_name_col_a": "United Kingdom",
+      "form-1116.0.line.i_foreign_country_name_col_b": "Norway",
+      "form-1116.0.line.i_foreign_country_name_col_c": "Italy",
+      "form-1116.0.line.3f_divide_3d_by_3e_col_a": "0.008",
+      "form-1116.0.line.row_b_date_paid_or_accrued_col_l": "05/22/2025",
+      "form-1116.0.line.row_c_date_paid_or_accrued_col_l": "12/31/2025",
+      "form-1116.1.line.19_foreign_income_ratio": "0.022",
+    },
+    renderedChecked: ["form-1116.0.header.c_passive_category_income"],
+  },
   "schedule-3": {
     engineFields: {
       // Line 1 — Foreign tax credit. Attach Form 1116 if required

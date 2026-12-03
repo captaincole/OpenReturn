@@ -31,7 +31,9 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
-import { resolveScheduleSEInfo, selfEmploymentIncome } from "../schedule-se/resolveInfo.js";
+import { filersOf } from "../schedule-se/copies.js";
+import type { SelfEmployedPerson } from "../schedule-se/filingInfo.js";
+import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
 import { iraAgeLimit, jointCompensationThreshold } from "./iraLimits.js";
 
 /* 50 or older at the end of 2025: born before January 2, 1976 (the day-before-the-birthday rule). */
@@ -104,20 +106,39 @@ const halfTaxAtMost = (line6: number): number =>
  *
  * A loss counts as 0 (::what-is-compensation::b03, "don't subtract the loss").
  * Undefined while Schedule SE is open (a waiting Schedule C line 31 or
- * Schedule F line 34, or a spouse's business on a joint return).
+ * Schedule F line 34). On a joint return each spouse's Schedule SE counts
+ * ("your (and your spouse's if filing jointly) net earnings", ::b02).
  */
 function selfEmploymentCompensation(inputs: ResolverInputs): number | undefined {
   const info = resolveScheduleSEInfo(inputs);
-  const line6 = selfEmploymentIncome(info);
-  if (line6 === undefined) return undefined;
-  const line3 = info.selfEmploymentLine3;
-  if (line3 === undefined)
-    return info.scheduleCNetProfitWaits || info.farmNetProfitWaits || info.farmNetProfitGap
-      ? undefined
-      : 0;
-  if (line3 <= 0) return 0;
+  const filed = info.mustFile?.["schedule-se"]?.value;
+  if (filed === undefined) return undefined;
+  const filers = new Set(filersOf(info));
+  const people = (info.scheduleSEPeople ?? []).map((person) =>
+    personEarnings(person, filers.has(person)),
+  );
+  if (people.some((person) => person === undefined)) return undefined;
+  const profit = sum(...people.map((person) => person?.profit));
+  if (profit <= 0) return 0;
   const line16 = num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction) ?? 0;
-  return atLeast(0, line3 - halfTaxAtMost(line6) - line16);
+  return atLeast(0, profit - sum(...people.map((person) => person?.halfTax)) - line16);
+}
+
+/*
+ * One person's profit (Schedule SE line 3, a loss as 0) and the line 13 at
+ * its most; undefined while the person's line 3 or line 6 waits. Line 6
+ * counts only when the person's Schedule SE files.
+ */
+function personEarnings(person: SelfEmployedPerson, files: boolean) {
+  const line3 = person.line3;
+  if (line3 === undefined) {
+    const open =
+      person.scheduleCNetProfitWaits || person.farmNetProfitWaits || person.farmNetProfitGap;
+    return open ? undefined : { profit: 0, halfTax: 0 };
+  }
+  if (files && person.line6 === undefined) return undefined;
+  const halfTax = files ? halfTaxAtMost(person.line6 ?? 0) : 0;
+  return line3 <= 0 ? { profit: 0, halfTax: 0 } : { profit: line3, halfTax };
 }
 
 /* The return's self-employment compensation counts for the taxpayer, or for either spouse on a joint return. */

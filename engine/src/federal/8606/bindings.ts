@@ -5,6 +5,7 @@ import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { nondeductibleLeftover, worksheetLine10 } from "../schedule-1/iraDeduction.js";
+import { withLaterCopies } from "../schedule-se/copies.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
 import {
   RATIO_PLACES,
@@ -37,8 +38,9 @@ function line1(form: Form, info: Form8606FilingInfo) {
   if (!holder.line1FromWorksheet) return roundDollars(holder.ira?.nondeductibleContributions ?? 0);
   const line12 = form["schedule-1.1.line.20"];
   if (typeof line12 !== "number") return undefined;
+  // The worksheet's line 9 takes each spouse's net earnings on a joint return (federal/schedule-se/copies.ts).
   const earnings =
-    sum(form["schedule-se.0.line.6"] as number | undefined) -
+    sum(withLaterCopies(form["schedule-se.0.line.6"], info, "0.line.6")) -
     sum(
       form["schedule-1.1.line.15"] as number | undefined,
       form["schedule-1.1.line.16"] as number | undefined,

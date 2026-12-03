@@ -1,34 +1,28 @@
-import {
-  INVESTMENT_INTEREST_KEYS,
-  isDividendFactKey,
-  isInterestFactKey,
-  isTradeFact,
-} from "../../../facts/index.js";
-import type { TaxFactRow } from "../../../facts/rows.js";
+import { INVESTMENT_INTEREST_KEYS } from "../../../facts/index.js";
 import { resolve4952Info } from "../../../federal/4952/resolveInfo.js";
 import { sum } from "../../../money.js";
 import {
-  factsInCategory,
   missingInputs,
   num,
   resolveMustFile,
-  sumInvestmentBox,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { californiaCapitalDifference } from "./dispositions.js";
 import type { Form3526FilingInfo } from "./filingInfo.js";
+import {
+  californiaGrossInvestmentIncome,
+  hasOtherInvestmentExpenses,
+  onlyInterestOrDividendIncome,
+  portfolioRoyaltyExpenses,
+  type Figured,
+} from "./income.js";
 
-/*
- * The FTB 3526 exception's first bullet: investment income from interest or
- * dividends only, so no sale of investment property (no trade facts) and no
- * capital gain distributions (1099-DIV box 2a).
- */
-function onlyInterestOrDividendIncome(inputs: ResolverInputs): boolean {
-  const capitalGainDistributions = sumInvestmentBox(inputs, "box2a", isDividendFactKey);
-  const trades = factsInCategory(inputs, "investment_income").filter((row) =>
-    isTradeFact(row as TaxFactRow),
-  );
-  return trades.length === 0 && capitalGainDistributions === 0;
-}
+const FILES_540_KEY = "decisions.scope.must_file_ca_540";
+
+/* Line 1: California's own amount when stated, else the Form 4952 answer. */
+const californiaExpensePaid = (inputs: ResolverInputs) =>
+  num(inputs, INVESTMENT_INTEREST_KEYS.caExpensePaid) ??
+  num(inputs, INVESTMENT_INTEREST_KEYS.expensePaid);
 
 /*
  * ca-3526-inst-2025::sec::b-who-must-file::b01: an individual who claims a
@@ -40,52 +34,81 @@ function onlyInterestOrDividendIncome(inputs: ResolverInputs): boolean {
  * on the form, and Schedule CA Part II line 9 takes the difference from the
  * federal deduction (ca-3526-inst-2025::sec::line-10::b01), so the form is
  * completed whenever federal Form 4952 files, even with no California expense
- * (line 9 column B then subtracts the federal deduction). While an answer the exception
- * needs is missing, the form files and asks, as Form 4952 does.
- *
- * California's income has no qualified-dividend split and excludes U.S.
- * obligation interest (1099-INT box 3), which California does not tax.
+ * (line 9 column B then subtracts the federal deduction). The form goes with
+ * Form 540 ("Attach to Form 540, Form 540NR, or Form 541", face-page-1::b01;
+ * Form 540NR reads it as a form figured for Form 540 only, 540nr/californiaForms.ts).
+ * While an answer the exception or a line needs is missing, the form files and
+ * asks for it, as Form 4952 does: an unanswered question is never taken for 0.
  */
-export function resolve3526Info(inputs: ResolverInputs): Form3526FilingInfo {
-  const expensePaid = num(inputs, INVESTMENT_INTEREST_KEYS.expensePaid);
+function mustFile(inputs: ResolverInputs, income: Figured) {
+  const files540 = inputs.decisionByKey.get(FILES_540_KEY) === true;
+  const expensePaid = californiaExpensePaid(inputs);
   const caCarryover = num(inputs, INVESTMENT_INTEREST_KEYS.caDisallowedCarryover);
   const investmentExpenses = num(inputs, INVESTMENT_INTEREST_KEYS.investmentExpenses);
-  const interest = sumInvestmentBox(inputs, "box1", isInterestFactKey);
-  const dividends = sumInvestmentBox(inputs, "box1a", isDividendFactKey);
-  const caGrossInvestmentIncome = sum(interest, dividends);
   const expense = sum(expensePaid, caCarryover);
   const hasExpense = expense > 0;
   const exception =
     onlyInterestOrDividendIncome(inputs) &&
-    investmentExpenses === 0 &&
+    !hasOtherInvestmentExpenses(inputs, investmentExpenses) &&
     caCarryover === 0 &&
-    expense <= caGrossInvestmentIncome;
+    income.amount !== undefined &&
+    expense <= income.amount;
   const federalFiles = resolve4952Info(inputs).mustFile?.["form-4952"]?.value === true;
-  const resolution = resolveMustFile(inputs.decisionByKey, {
+  return resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_3526",
     fallbacks: [
       {
-        rule: `fallback: investment interest expense $${expense} to deduct and the Who Must File exception does not apply (${hasExpense && !exception}), or federal Form 4952 files (${federalFiles})`,
-        value: (hasExpense && !exception) || federalFiles,
+        rule: `fallback: Form 540 files (${files540}) and investment interest expense $${expense} to deduct and the Who Must File exception does not apply (${hasExpense && !exception}), or federal Form 4952 files (${federalFiles})`,
+        value: files540 && ((hasExpense && !exception) || federalFiles),
         triggeredByFactKeys: [
           INVESTMENT_INTEREST_KEYS.expensePaid,
+          INVESTMENT_INTEREST_KEYS.caExpensePaid,
           INVESTMENT_INTEREST_KEYS.caDisallowedCarryover,
         ],
+        triggeredByDecisionKeys: [FILES_540_KEY],
       },
     ],
   });
+}
+
+export function resolve3526Info(inputs: ResolverInputs): Form3526FilingInfo {
+  const income = californiaGrossInvestmentIncome(inputs);
+  const resolution = mustFile(inputs, income);
   const files = resolution.value === true;
+  const difference = californiaCapitalDifference(inputs);
+  const royaltyExpenses = portfolioRoyaltyExpenses(inputs);
+  /*
+   * Lines 1, 2 and 5 are the taxpayer's answers; 0 is an answer. The California
+   * carryover is its own answer (last year's FTB 3526 line 7). Lines 4a to 5
+   * also wait on a K-1, a royalty or a carryover answer they read.
+   */
+  const asked = [
+    ...missingInputs({
+      [INVESTMENT_INTEREST_KEYS.expensePaid]: num(inputs, INVESTMENT_INTEREST_KEYS.expensePaid),
+      [INVESTMENT_INTEREST_KEYS.caDisallowedCarryover]: num(
+        inputs,
+        INVESTMENT_INTEREST_KEYS.caDisallowedCarryover,
+      ),
+      [INVESTMENT_INTEREST_KEYS.investmentExpenses]: num(
+        inputs,
+        INVESTMENT_INTEREST_KEYS.investmentExpenses,
+      ),
+    }),
+    ...income.waitsOn,
+    ...difference.waitsOn,
+    ...royaltyExpenses.waitsOn,
+  ];
   return {
     mustFile: { "form-3526": resolution },
-    /* The California carryover is its own answer (last year's FTB 3526 line 7); 0 is an answer. */
-    missingInputs: {
-      "form-3526": files
-        ? missingInputs({ [INVESTMENT_INTEREST_KEYS.caDisallowedCarryover]: caCarryover })
-        : [],
-    },
-    caDisallowedInterestCarryover: caCarryover,
-    caGrossInvestmentIncome,
-    /* The California election is optional: no question is raised when it is absent. */
+    missingInputs: { "form-3526": files ? [...new Set(asked)] : [] },
+    caInvestmentInterestPaid: num(inputs, INVESTMENT_INTEREST_KEYS.caExpensePaid),
+    caDisallowedInterestCarryover: num(inputs, INVESTMENT_INTEREST_KEYS.caDisallowedCarryover),
+    caGrossInvestmentIncome: income.amount,
+    caGrossInvestmentIncomeGap: income.gap,
+    caCapitalDifference: difference,
+    /* The California election is optional: absent, the federal election stands (line 4e). */
     caElectedNetCapitalGain: num(inputs, INVESTMENT_INTEREST_KEYS.caElectedNetCapitalGain),
+    caRoyaltyExpenses: royaltyExpenses.amount,
+    caRoyaltyExpensesGap: royaltyExpenses.gap,
   };
 }

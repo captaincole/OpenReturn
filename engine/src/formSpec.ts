@@ -5,6 +5,7 @@
  */
 
 import type { BaseFilingInfo } from "./baseFilingInfo.js";
+import type { LineLookup, LinesVerdict } from "./filesWhenItsLines.js";
 import type { FilingInfo } from "./filingInfo.js";
 import type { ResolverInputs } from "./resolverInputs.js";
 
@@ -25,6 +26,12 @@ export interface DeclaredFormSpec<TInfo extends BaseFilingInfo> extends FormSpec
   /* Who files, and the form's slots. filingInfo.ts joins the return types of every spec. */
   resolveInfo: (inputs: ResolverInputs) => TInfo;
   copies?: FormCopies<TInfo>;
+  /*
+   * A form that files when its own lines say so (Form 6251: line 7 more than line
+   * 10). The test reads the form's lines figured on the settled return; the
+   * resolver lists filesByItsLinesFallback (filesWhenItsLines.ts).
+   */
+  filesWhenItsLines?(lines: LineLookup, info: TInfo): LinesVerdict;
 }
 
 /* A spec in the registry's lists, where every form gets the merged FilingInfo. */
@@ -35,6 +42,7 @@ export interface FormSpec extends FormSpecFields {
     select(info: FilingInfo | undefined, index: number): FilingInfo | undefined;
     laterCopyPages?: readonly number[];
   };
+  filesWhenItsLines?(lines: LineLookup, info: FilingInfo): LinesVerdict;
 }
 
 /* The evaluator passes the merged FilingInfo, which holds the form's own slots. */

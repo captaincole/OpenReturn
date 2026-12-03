@@ -13,7 +13,7 @@ import {
 } from "./optionalMethods.js";
 
 export interface PartIAmounts {
-  /* Schedule F line 34 of the taxpayer's farms, added; undefined with none. */
+  /* Schedule F line 34 of the person's farms, added; undefined with none. */
   farmProfit: number | undefined;
   /* The CRP payments line 1b would hold, cents kept. */
   crp: number | undefined;
