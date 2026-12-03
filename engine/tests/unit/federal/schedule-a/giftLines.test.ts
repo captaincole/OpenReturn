@@ -92,8 +92,10 @@ describe("lines 11 to 14 above 20% of AGI", () => {
       row("charitable", parcel.key, land),
       row("charitable", STOCK_KEY, toFoundation),
     ]);
-    // Land $67,500 (30% limit, $96,000); stock $100,000 at 20%: the smallest of $64,000,
-    // $96,000, $96,000 − $67,500 = $28,500 and $160,000 − $70,500 = $89,500.
+    /*
+     * Land $67,500 (30% limit, $96,000); stock $100,000 at 20%: the smallest of $64,000,
+     * $96,000, $96,000 − $67,500 = $28,500 and $160,000 − $70,500 = $89,500.
+     */
     expect(value("line.12_gifts_other_than_cash")).toBe(67500 + 28500);
   });
 
