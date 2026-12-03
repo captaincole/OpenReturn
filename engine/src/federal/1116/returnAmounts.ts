@@ -23,7 +23,7 @@ export interface ReturnAmounts {
   line3e: number;
   /* Schedule A line 8e when the return itemizes; 0 when it does not. */
   homeMortgageInterest: number;
-  /* Interest apportioned by the asset method: investment, student loan and car loan interest. */
+  /* Interest apportioned by the asset method: investment, business, passive activity, student loan and car loan interest. */
   otherInterestExpense: number;
   /* Line 18 before the worksheet: 1040 line 11b − line 14 + Schedule 1-A line 37 (may be below 0). */
   limitTaxableIncome: number;
@@ -185,6 +185,32 @@ function qdcgOf(form: Accessor, info: Form1116FilingInfo, filingStatus: FilingSt
   return computeQdcg(qdcgInputsFromReturn(form, taxable, qualified, filingStatus)).breakdown;
 }
 
+/* Schedule E lines 12 and 13 of each property column (Part I has three). */
+const RENTAL_INTEREST_LINES = ["a", "b", "c"].flatMap((column) => [
+  `schedule-e.0.line.12_mortgage_interest_${column}`,
+  `schedule-e.0.line.13_other_interest_${column}`,
+]);
+
+/*
+ * Line 4b: "Other interest expense includes investment interest, interest
+ * incurred in a trade or business, passive activity interest, deductible
+ * student loan interest, and qualified passenger vehicle loan interest"
+ * (irs-1116-inst-2025::sec::line-4b::b01): Schedule A line 9, Schedule C lines
+ * 16a and 16b, Schedule E lines 12 and 13 (a rental is a business or passive
+ * activity: 26 CFR 1.861-9T(d)(1)(i), (iii), (iv)), Schedule 1 line 21 and
+ * Schedule 1-A line 30. More than one Schedule C is already a line 3e gap.
+ */
+function otherInterestExpense(form: Accessor, itemizes: boolean): number {
+  return sum(
+    itemizes ? form["schedule-a.0.line.9_investment_interest"] : 0,
+    form["schedule-c.0.line.16a"],
+    form["schedule-c.0.line.16b"],
+    ...RENTAL_INTEREST_LINES.map((line) => form[line]),
+    form["schedule-1.1.line.21"],
+    form["schedule-1-a.1.line.30_car_loan_interest_deduction"],
+  );
+}
+
 export function returnAmounts(
   form: Accessor,
   info: Form1116FilingInfo,
@@ -212,11 +238,7 @@ export function returnAmounts(
     homeMortgageInterest: itemizes
       ? sum(form["schedule-a.0.line.8e_total_mortgage_interest_points"])
       : 0,
-    otherInterestExpense: sum(
-      itemizes ? form["schedule-a.0.line.9_investment_interest"] : 0,
-      form["schedule-1.1.line.21"],
-      form["schedule-1-a.1.line.30_car_loan_interest_deduction"],
-    ),
+    otherInterestExpense: otherInterestExpense(form, itemizes),
     limitTaxableIncome:
       line11b - line14 + sum(form["schedule-1-a.1.line.37_enhanced_senior_deduction"]),
     qdcg: qdcg as QdcgBreakdown,
