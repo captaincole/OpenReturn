@@ -17,6 +17,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { booleanFact } from "../rentals/passive.js";
+import type { Convention } from "./depreciation.js";
 import type { Form2106Copy, Form2106Totals } from "./filingInfo.js";
 import { impairmentShare, mealsRate, partILines, reservistLimit } from "./lines.js";
 import { performingArtistTests, type Marriage } from "./performingArtist.js";
@@ -79,14 +80,22 @@ function marriageOf(fact: EmployeeBusinessExpensesFactValue, inputs: ResolverInp
   return { filingStatus, married, livedApartAllYear };
 }
 
-/* Part II's columns, or why they cannot be figured; section179 holds each vehicle's allowed deduction by its index. */
-function vehicleColumns(
-  fact: EmployeeBusinessExpensesFactValue,
-  section179: ReadonlyMap<number, number>,
-) {
+/* What the return decides for the fact's vehicles: each allowed section 179 by index, and the 2025 convention. */
+export interface VehiclesScope {
+  section179: ReadonlyMap<number, number>;
+  convention?: Convention;
+}
+
+/* Part II's columns, or why they cannot be figured. */
+function vehicleColumns(fact: EmployeeBusinessExpensesFactValue, scope: VehiclesScope) {
   const vehicles = fact.vehicles ?? [];
   if (vehicles.length > VEHICLES_PER_PAGE) return MORE_VEHICLES;
-  const columns = vehicles.map((vehicle, index) => vehicleLines(vehicle, section179.get(index)));
+  const columns = vehicles.map((vehicle, index) =>
+    vehicleLines(vehicle, {
+      section179: scope.section179.get(index),
+      convention: scope.convention,
+    }),
+  );
   return (
     columns.find((column): column is string => typeof column === "string") ??
     (columns as VehicleLines[])
@@ -186,12 +195,12 @@ export const vehicleExpensesDeductible = (fact: EmployeeBusinessExpensesFactValu
 export function figure(
   fact: EmployeeBusinessExpensesFactValue,
   inputs: ResolverInputs,
-  section179: ReadonlyMap<number, number> = new Map(),
+  scope: VehiclesScope = { section179: new Map() },
 ): Figured | Waiting | string {
   if (ownerCodeL(inputs, fact.owner) > 0 && fact.reimbursements === undefined) {
     return CODE_L_UNSPLIT;
   }
-  const columns = vehicleColumns(fact, section179);
+  const columns = vehicleColumns(fact, scope);
   if (typeof columns === "string") return columns;
   const standard = line22(columns);
   const vehicleExpense =

@@ -5,7 +5,8 @@
  */
 
 import type { Form2106VehicleDepreciation } from "../../facts/index.js";
-import { atLeast, roundDollars } from "../../money.js";
+import { atLeast, roundDollars, roundToPlaces } from "../../money.js";
+import { firstYearRate } from "../4562/assets.js";
 import { HEAVY_SUV_SECTION_179_LIMIT } from "../4562/vehicleLimits.js";
 
 /*
@@ -52,13 +53,12 @@ type ChartRow = Readonly<Record<Form2106VehicleDepreciation["method"], number>>;
 /*
  * The Depreciation Method and Percentage Chart, line 33, in percent
  * (irs-2106-inst-2025::sec::depreciation-method-and-percentage-chart-line-33::b01):
- * a row for Jan. 1–Sept. 30 and one for Oct. 1–Dec. 31 of each year.
+ * a row for Jan. 1–Sept. 30 and one for Oct. 1–Dec. 31 of each year before
+ * 2025. A 2025 vehicle takes Form 4562's first-year rate for the convention
+ * (firstYearPercent), which gives the chart's 2025 rows (20%, 15%, 10%; 5%,
+ * 3.75%, 2.5%) and the mid-quarter rates the chart does not print.
  */
 const CHART: Readonly<Record<number, { janToSept: ChartRow; octToDec: ChartRow }>> = {
-  2025: {
-    octToDec: { "200_db": 5, "150_db": 3.75, straight_line: 2.5 },
-    janToSept: { "200_db": 20, "150_db": 15, straight_line: 10 },
-  },
   2024: {
     octToDec: { "200_db": 38, "150_db": 28.88, straight_line: 20 },
     janToSept: { "200_db": 32, "150_db": 25.5, straight_line: 20 },
@@ -106,6 +106,11 @@ export interface SectionDInputs {
   placedInService: string;
   /* Line 14 as a ratio. */
   businessUse: number;
+  /*
+   * A 2025 vehicle: the convention of the mid-quarter test on every 2025
+   * vehicle (midQuarter.ts). Absent: the test on this vehicle alone.
+   */
+  convention?: Convention;
   /*
    * The section 179 deduction after the taxpayer's limits (section179.ts: the
    * dollar limit, the $4,000,000 phase-out and the income limit, line-31::b02).
@@ -215,18 +220,49 @@ export function specialAllowanceWorksheet(opts: {
   return line7 + opts.section179;
 }
 
+export type Convention = "HY" | "MQ";
+
+/* Form 4562's 5-year methods for the chart's columns. */
+const ASSET_METHOD = { "200_db": "200DB", "150_db": "150DB", straight_line: "SL" } as const;
+const PERCENT_PLACES = 2;
+
+/*
+ * A 2025 vehicle's line 33 percentage: Form 4562's first-year rate for 5-year
+ * property (Pub. 946's half-year and mid-quarter tables), in percent.
+ */
+function firstYearPercent(
+  method: Form2106VehicleDepreciation["method"],
+  placedInService: string,
+  convention: Convention,
+): number {
+  const rate = firstYearRate({
+    description: "Form 2106 vehicle",
+    placedInService,
+    cost: 0,
+    recoveryClass: "5_year",
+    method: ASSET_METHOD[method],
+    convention,
+  });
+  return roundToPlaces((rate ?? 0) * PERCENT, PERCENT_PLACES);
+}
+
+/* The test on one vehicle alone: the mid-quarter convention when it is placed in service October–December. */
+const ownConvention = (placedInService: string): Convention =>
+  monthOf(placedInService) >= FIRST_MONTH_OF_LAST_QUARTER ? "MQ" : "HY";
+
 /* Line 33: the chart's method and rate for the placed-in-service date, or why it cannot be read. */
 export function chartRate(
   depreciation: Form2106VehicleDepreciation,
   placedInService: string,
   businessUse: number,
+  convention: Convention = ownConvention(placedInService),
 ): { method: Form2106VehicleDepreciation["method"]; percent: number } | string {
   const year = yearOf(placedInService);
   const row = CHART[year];
   if (depreciation.standardMileageInFirstYear) {
     return "The vehicle used the standard mileage rate in its first year: straight line over its estimated useful life (irs-2106-inst-2025::sec::line-33::b01), which the chart does not give.";
   }
-  if (!row) {
+  if (!row && year !== TAX_YEAR) {
     return "A vehicle placed in service before 2020 is past the chart (irs-2106-inst-2025::sec::depreciation-method-and-percentage-chart-line-33::b01); its unrecovered basis rules are in Pub. 463.";
   }
   let method = depreciation.method;
@@ -245,6 +281,7 @@ export function chartRate(
   }
   // "You must use column (c) if the business use percentage on line 14 is 50% or less" (line-33::b02).
   if (businessUse <= MORE_THAN_HALF) method = "straight_line";
+  if (!row) return { method, percent: firstYearPercent(method, placedInService, convention) };
   const half =
     monthOf(placedInService) >= FIRST_MONTH_OF_LAST_QUARTER ? row.octToDec : row.janToSept;
   return { method, percent: half[method] };
@@ -311,7 +348,7 @@ export function sectionDLines(inputs: SectionDInputs): SectionDLines | string {
   const subject = depreciation.subjectToPassengerAutomobileLimits;
   const limit = applicableLimit(yearOf(placedInService), rate !== undefined, subject);
   const line31 = firstYearDeductions(inputs, limit, rate);
-  const chart = chartRate(depreciation, placedInService, businessUse);
+  const chart = chartRate(depreciation, placedInService, businessUse, inputs.convention);
   if (typeof chart === "string") return chart;
   const share = disposalShare(depreciation, placedInService);
   if (typeof share === "string") return share;

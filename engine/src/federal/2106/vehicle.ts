@@ -5,7 +5,7 @@
 
 import type { Form2106Vehicle } from "../../facts/index.js";
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
-import { sectionDLines, type SectionDLines } from "./depreciation.js";
+import { sectionDLines, type Convention, type SectionDLines } from "./depreciation.js";
 
 /* Line 22: "Multiply line 13 by 70¢ (0.70)" (irs-2106-inst-2025::sec::what-s-new::b01). */
 export const STANDARD_MILEAGE_RATE_2025 = 0.7;
@@ -123,10 +123,20 @@ export function sectionCLines(
 }
 
 /*
- * One vehicle's column, or why it cannot be figured. `section179` is the
- * vehicle's section 179 deduction after the taxpayer's limits (section179.ts).
+ * What the return decides for a vehicle: its section 179 deduction after the
+ * taxpayer's limits (section179.ts) and, placed in service in 2025, the
+ * convention of the mid-quarter test (midQuarter.ts).
  */
-export function vehicleLines(vehicle: Form2106Vehicle, section179?: number): VehicleLines | string {
+export interface VehicleScope {
+  section179?: number;
+  convention?: Convention;
+}
+
+/* One vehicle's column, or why it cannot be figured. */
+export function vehicleLines(
+  vehicle: Form2106Vehicle,
+  scope: VehicleScope = {},
+): VehicleLines | string {
   const gap = vehicleGap(vehicle);
   if (gap) return gap;
   const businessUse = businessUseRatio(vehicle);
@@ -153,7 +163,7 @@ export function vehicleLines(vehicle: Form2106Vehicle, section179?: number): Veh
       depreciation,
       placedInService: vehicle.placedInService,
       businessUse,
-      section179,
+      ...scope,
     });
     if (typeof figured === "string") return figured;
     sectionD = figured;

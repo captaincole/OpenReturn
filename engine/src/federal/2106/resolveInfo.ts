@@ -4,8 +4,10 @@ import {
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import type { Convention } from "./depreciation.js";
 import { figure, isWaiting, type Figured, type Waiting } from "./figure.js";
 import type { Form2106FilingInfo, Form2106Totals } from "./filingInfo.js";
+import { depreciatedIn2025, vehicleConvention } from "./midQuarter.js";
 import { vehicleSection179, type VehicleSection179 } from "./section179.js";
 
 const ONE_COPY =
@@ -25,18 +27,36 @@ function totalsOf(figured: ReadonlyArray<Figured>): Form2106Totals {
 
 type Outcome = Figured | Waiting | string;
 
-/* One fact's outcome with its vehicles' section 179 after the taxpayer's limits (section179.ts). */
+/* What the return decides for the vehicles of every fact (section179.ts, midQuarter.ts). */
+interface ReturnScope {
+  section179: VehicleSection179;
+  convention: Convention | { gap: string } | undefined;
+}
+
+function returnScope(facts: EmployeeBusinessExpensesFact[], inputs: ResolverInputs): ReturnScope {
+  const section179 = vehicleSection179(facts, inputs);
+  const allowed = (factKey: string, index: number) =>
+    section179.kind === "amounts" ? (section179.amounts.get(factKey)?.get(index) ?? 0) : 0;
+  return { section179, convention: vehicleConvention(facts, inputs, allowed) };
+}
+
+/* One fact's outcome with what the return decides for its vehicles. */
 function outcomeOf(
   fact: EmployeeBusinessExpensesFact,
   inputs: ResolverInputs,
-  section179: VehicleSection179,
+  { section179, convention }: ReturnScope,
 ): Outcome {
   if (section179.kind === "gap" && section179.factKeys.includes(fact.key)) return section179.reason;
   if (section179.kind === "waits" && section179.factKeys.includes(fact.key)) {
     return { waits: section179.keys };
   }
+  const across = typeof convention === "object" ? convention.gap : undefined;
+  if (across !== undefined && depreciatedIn2025(fact).length > 0) return across;
   const amounts = section179.kind === "amounts" ? section179.amounts.get(fact.key) : undefined;
-  return figure(fact.value, inputs, amounts);
+  return figure(fact.value, inputs, {
+    section179: amounts ?? new Map(),
+    convention: typeof convention === "string" ? convention : undefined,
+  });
 }
 
 /* A fact files unless its figures say it does not; a fact with a gap or a wait files (its lines are unsupported or blank). */
@@ -50,8 +70,8 @@ const factFiles = (outcome: Outcome) =>
  */
 export function resolve2106Info(inputs: ResolverInputs): Form2106FilingInfo {
   const facts: EmployeeBusinessExpensesFact[] = getEmployeeBusinessExpensesFacts(inputs.facts);
-  const section179 = vehicleSection179(facts, inputs);
-  const outcomes = facts.map((fact) => outcomeOf(fact, inputs, section179));
+  const scope = returnScope(facts, inputs);
+  const outcomes = facts.map((fact) => outcomeOf(fact, inputs, scope));
   const filing = facts.filter((_, index) => factFiles(outcomes[index]!));
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_2106",

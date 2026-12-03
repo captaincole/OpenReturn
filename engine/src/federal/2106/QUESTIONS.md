@@ -76,7 +76,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - The lease inclusion amount (line 24b): the Pub. 463 appendix tables are not in the corpus.
 - The basis on line 30 (cost, sales tax, credits, a conversion's lower FMV) and the earlier section 179 and allowance for line 32.
 - The federal per diem for a reservist.
-- The mid-quarter rule: the chart row is the vehicle's own placed-in-service date; the caution about other property placed in service after September is not applied (Pub. 463 Table 4-1 caution).
+- The mid-quarter rule for a vehicle placed in service before 2025: the chart row is the vehicle's own placed-in-service date (half-year for January–September), and line 34's disposal share follows it. The fact does not say whether the mid-quarter convention applied in the vehicle's first year. A 2025 vehicle takes the test on every 2025 vehicle and the return's Form 4562 property (law audit 2106-F15, `midQuarter.ts`); when the vehicles change the answer of Form 4562's own test, line 33 is unsupported.
 
 ## 12. The 80% meals rate outside transportation work
 

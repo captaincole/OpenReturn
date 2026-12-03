@@ -1,7 +1,8 @@
 /*
- * Law audit 2106-F12 and 2106-F13: line 31's section 179 deduction after the
- * taxpayer's limits, which cover every vehicle and the return's Form 4562
- * property together (federal/2106/section179.ts).
+ * Law audit 2106-F12, 2106-F13 and 2106-F15: what the return decides for every
+ * 2025 vehicle together. Line 31's section 179 deduction after the taxpayer's
+ * limits, with the return's Form 4562 property (federal/2106/section179.ts),
+ * and the mid-quarter test (federal/2106/midQuarter.ts).
  */
 
 import { describe, expect, it } from "vitest";
@@ -129,5 +130,36 @@ describe("2106-F13: the dollar limit and the phase-out include the return's Form
     });
     const run = federal.evaluate([official([car()])], undefined, [...withWages(64000), business]);
     expect(run.value("form-2106", LINE_31_A)).toBe(12000);
+  });
+});
+
+describe("2106-F15: the mid-quarter test covers every 2025 vehicle", () => {
+  const LINE_33_A = "1.line.33_depreciation_method_percentage_col_a";
+  const LINE_34_A = "1.line.34_depreciation_before_limit_col_a";
+  const LINE_34_B = "1.line.34_depreciation_before_limit_col_b";
+  const placed = (placedInService: string, basis: number): Form2106Vehicle => ({
+    ...car({ basis, section179Cost: undefined }),
+    placedInService,
+  });
+
+  it("$10,000 of $40,000 in November is 25%: the half-year rate for both", () => {
+    const run = federal.evaluate(
+      [official([placed("2025-03-03", 30000), placed("2025-11-03", 10000)])],
+      undefined,
+      withWages(64000),
+    );
+    expect(run.value("form-2106", LINE_34_A)).toBe(6000);
+    expect(run.value("form-2106", LINE_34_B)).toBe(2000);
+  });
+
+  it("$30,000 of $40,000 in November is 75%: the mid-quarter rate of each quarter", () => {
+    const run = federal.evaluate(
+      [official([placed("2025-03-03", 10000), placed("2025-11-03", 30000)])],
+      undefined,
+      withWages(64000),
+    );
+    expect(run.value("form-2106", LINE_33_A)).toBe("200 DB 35%");
+    expect(run.value("form-2106", LINE_34_A)).toBe(3500);
+    expect(run.value("form-2106", LINE_34_B)).toBe(1500);
   });
 });
