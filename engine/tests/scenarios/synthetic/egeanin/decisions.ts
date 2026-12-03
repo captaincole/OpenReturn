@@ -27,6 +27,11 @@ export const egeaninDecisions: AIDecisionRow[] = [
     false,
     "No passive loss: the rental has net income, the shipyard is not passive and there is no carryover.",
   ),
+  dec(
+    "decisions.scope.must_file_schedule_d_ca",
+    false,
+    "No California capital difference: the shipyard's K-1 capital loss is the same on its California Schedule K-1 (100S).",
+  ),
   dec("decisions.scope.mailing_same_as_principal_residence", true, "Mailing address is the home."),
   dec("decisions.scope.use_tax_zero_reason", "no_use_tax_owed", "No out-of-state purchases."),
   dec("decisions.refund.refund_full_overpayment_federal", true, "Refund any overpayment."),

@@ -45,13 +45,13 @@ const form3461Bindings: Bindings = {
   "0.header.name_shown_on_return": (_, info) => namesOnReturn(info),
   // Joint returns: "Complete one form FTB 3461 containing all the information for both spouses/RDPs" (specific-line-instructions::b01).
   "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
-  // Part I: each Schedule CA (540) line, column A minus column B plus column C (the form; figures.ts).
+  // Part I: each Schedule CA (540) line, column A minus column B plus column C (the form; partI.ts).
   "0.line.2_schedule_ca_section_b_line_3": partILine("line2"),
   "0.line.3_schedule_ca_section_a_line_7a": partILine("line3"),
   "0.line.4_schedule_ca_section_b_line_4": partILine("line4"),
   "0.line.5_schedule_ca_section_b_line_5": partILine("line5"),
   "0.line.6_schedule_ca_section_b_line_6": partILine("line6"),
-  // Line 8: the federal Form 461 line 8 answer (ca-3461-inst-2025::sec::line-8::b01).
+  // Line 8: California's amount of the business item (ca-3461-inst-2025::sec::line-8::b01; resolveInfo.ts).
   "0.line.8_other_trade_or_business_income": partILine("line8"),
   // Line 9: "Combine all the entries from line 1 through line 8" (::line-9::b01).
   "0.line.9_total_income_loss_items": (form, info) => {
