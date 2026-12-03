@@ -7,7 +7,7 @@ The goal is a list of findings. Nobody changes the engine now: do NOT edit any f
 ## Rules
 
 - Run every command from the worktree root. Never `cd` to another checkout. Write only inside your output folder.
-- You may read the engine code (`engine/src/...`) to confirm what a claim says, to look for a guard, and to follow a value to another form. You may read a law or instruction passage again: `npm run corpus --silent -- law read "469(i)(3)"`, `npm run corpus --silent -- read <docId> <section>`, `npm run corpus --silent -- law search "<words>" --source statute|regulations|california`.
+- You may read the engine code (`engine/src/...`) to confirm what a claim says, to look for a guard, and to follow a value to another form. You may read a law or instruction passage again: `npm run corpus --silent -- law read "469(i)(3)"`, `npm run corpus --silent -- read <docId> <section>`, `npm run corpus --silent -- law search "<words>" --source statute|regulations|california --mode fts`.
 - Never settle a point from memory of tax law. A point no text in the library settles is class 3.
 
 ## Step 1: match
