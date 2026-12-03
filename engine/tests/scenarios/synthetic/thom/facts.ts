@@ -6,6 +6,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
   makeK1HoldingFactKey,
   makeTrustK1FactKey,
@@ -120,4 +121,10 @@ export const thomFacts: TaxFactRow[] = [
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0, `${VERBAL}: none.`),
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral, 0, `${VERBAL}: none.`),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, `${VERBAL}: none.`),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
+  ),
 ];

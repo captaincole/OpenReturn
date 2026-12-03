@@ -17,6 +17,7 @@ import {
   FORM_8689_LINE_46_ID,
   usviCreditOf,
 } from "../8689/results.js";
+import { line13zFarmland } from "../schedule-3/partTwo.js";
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import { filersOf } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
@@ -93,8 +94,12 @@ const hasAmount = (form: ReturnAccessor, id: string) => (numberOrBlank(form[id])
 const usviCredit = (form: ReturnAccessor) =>
   sum(form[FORM_8689_LINE_41_ID], form[FORM_8689_LINE_46_ID]);
 
-/* Line 13z with the Form 8689 credit taken out: an amount the instructions do not name. */
-const otherLine13z = (form: ReturnAccessor) => sum(form[SCHEDULE_3_LINE_13Z]) - usviCredit(form);
+/*
+ * Line 13z with the Form 8689 credit and the 1062NL part taken out (line 3
+ * adds the section 1062 part from its own answer): an amount the instructions do not name.
+ */
+const otherLine13z = (form: ReturnAccessor, info: BaseFilingInfo) =>
+  sum(form[SCHEDULE_3_LINE_13Z]) - usviCredit(form) - sum(line13zFarmland(info));
 
 /*
  * What Part I needs from the return; undefined while Form 1040 line 22 or 25d
@@ -178,10 +183,10 @@ function readGap(form: ReturnAccessor): string | undefined {
  * (its lines 1, 2, 4 and 8 list the same amounts; irs-2210f-inst-2025::sec::line-2::b01,
  * line-4::b01, line-8::b01), so it reads the same gaps.
  */
-export function partIGap(form: ReturnAccessor): string | undefined {
+export function partIGap(form: ReturnAccessor, info: BaseFilingInfo): string | undefined {
   const gap = readGap(form);
   if (gap) return gap;
-  if (LINE_3_UNNAMED_PAYMENTS.some((id) => hasAmount(form, id)) || otherLine13z(form) !== 0) {
+  if (LINE_3_UNNAMED_PAYMENTS.some((id) => hasAmount(form, id)) || otherLine13z(form, info) !== 0) {
     return "Schedule 3 line 13a, 13c, 13d or 13z has an amount, and the Form 2210 line 3 (Form 2210-F line 4) instructions do not say whether it counts as a refundable credit.";
   }
   return undefined;

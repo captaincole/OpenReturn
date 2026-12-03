@@ -9,6 +9,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
   makeForeignIncomeStatementKey,
   makeInterestFactKey,
@@ -110,7 +111,8 @@ describe("a foreign account's own statement", () => {
       box6: 281.66,
       box7: "Germany",
     });
-    const run = evaluate([...withoutForeign, dollars]);
+    const creditable = row("foreign", FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable, false);
+    const run = evaluate([...withoutForeign, dollars, creditable]);
     expect(run.files).toBe(false);
     expect(run.line1).toBe(282);
   });

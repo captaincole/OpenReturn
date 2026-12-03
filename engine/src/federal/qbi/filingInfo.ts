@@ -12,11 +12,17 @@ export interface QbiBusiness {
   factKey: string;
   /*
    * A Schedule C business, a rental or royalty property that is a trade or
-   * business (Schedule E), or a K-1's section 199A statement (passThrough).
+   * business (Schedule E, or a Form 4835 farm rental), or a K-1's section 199A
+   * statement (passThrough).
    */
   kind: "business" | "rental" | "passThrough";
-  /* A rental's column on Schedule E Part I. */
+  /* A rental's column on Schedule E Part I; undefined for a Form 4835 farm rental. */
   scheduleEColumn?: PropertyColumn;
+  /*
+   * A Form 4835 farm rental's QBI (qbi/farmRentals.ts): its line 32 or 34c;
+   * undefined while it waits, and for every other business.
+   */
+  farmRentalQbi?: number;
   owner: "taxpayer" | "spouse";
   /* Line 1(a): Schedule C line C, else line A; a rental's street address, else its type. */
   name: string;
@@ -83,7 +89,9 @@ export interface QbiFilingInfo
   qualifiedReitDividends?: number;
   /** Why a K-1's section 199A dividends are not known (an unsupported K-1); lines 6 and 28 show it. */
   qualifiedReitDividendsGap?: string;
-  /* The QBI rentals, then the Schedule C businesses, then the K-1 statements, in fact order; undefined with none. */
+  /** A K-1 with a section 199A item waits on an answer, so lines 6 and 28 wait too. */
+  qualifiedReitDividendsWaits?: boolean;
+  /* The QBI rentals (Schedule E, then Form 4835), then the Schedule C businesses, then the K-1 statements, in fact order; undefined with none. */
   qbiBusinesses?: QbiBusiness[];
   /* Schedule SE must-file: false means no deductible SE tax. */
   qbiScheduleSEFiled?: boolean;

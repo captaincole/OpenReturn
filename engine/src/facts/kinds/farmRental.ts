@@ -121,6 +121,17 @@ export interface FarmRentalFactValue {
    * when California's does not differ. Schedule CA (540) takes the difference.
    */
   californiaDepreciation?: number;
+  /*
+   * Forms 8995 and 8995-A: the farm rental is a trade or business for the QBI
+   * deduction (a section 162 trade or business, the Rev. Proc. 2019-38 safe
+   * harbor, or a rental to a commonly controlled business,
+   * irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b04).
+   */
+  qualifiedBusiness?: boolean;
+  /* Form 8995-A line 4: W-2 wages paid for the farm rental. */
+  w2WagesPaid?: number;
+  /* Form 8995-A line 7: UBIA of qualified property of the farm rental. */
+  qualifiedPropertyUbia?: number;
 }
 
 export interface FarmRentalFact {

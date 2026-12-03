@@ -46,6 +46,8 @@ const UNCOLLECTED_SOCIAL_SECURITY_CODES = ["A", "M"] as const;
 
 export const RAILROAD_W2_GAP =
   "A W-2 of this person shows railroad retirement (RRTA) tax in box 14, and the engine has no input for the tier 1 RRTA tax that line 11 adds (irs-1040-inst-2025::sec::line-11-2::b01).";
+export const MISSING_WAGES_GAP =
+  "A W-2 of this person shows social security tax in box 4 and no social security wages in box 3, and line 11 needs the total wages to be more than $176,100 (irs-1040-inst-2025::sec::line-11-2::b01).";
 export const UNCOLLECTED_TAX_GAP =
   "A W-2 of this person shows uncollected social security tax in box 12 (code A or M), and the excess social security worksheet's line 2 names only the uncollected tax on Schedule 2 line 6 (irs-pub-3-2025::sec::credit-for-excess-social-security-tax-withheld-worksheet::b01); whether it adds the code A and M amounts of Schedule 2 line 13 is not decided.";
 
@@ -74,6 +76,16 @@ function employerOf(w2: W2FactValue): string {
   } catch {
     return w2.employerEin;
   }
+}
+
+/*
+ * The wages the limit counts: box 3 (social security wages) and box 7 (social
+ * security tips) of every W-2; undefined when a W-2 with tax in box 4 has no
+ * box 3.
+ */
+function socialSecurityWages(w2s: readonly W2FactValue[]): number | undefined {
+  const withoutWages = w2s.some((w2) => (w2.box4 ?? 0) > 0 && typeof w2.box3 !== "number");
+  return withoutWages ? undefined : sum(...w2s.map((w2) => sum(w2.box3, w2.box7)));
 }
 
 /* Box 4 of each employer, its W-2s added, in cents. */
@@ -105,6 +117,12 @@ function socialSecurityTaxByEmployer(w2s: readonly W2FactValue[]): number[] {
  * person's W-2s. Line 1 caps each employer at $10,918.20, so one employer
  * gives 0. A railroad W-2 or uncollected tax in box 12 is a gap only with two
  * or more employers: with one, line 11 has no amount in any case.
+ *
+ * The credit needs "total wages of more than $176,100" (line-11-2::b01): only
+ * wages above the base, from more than one employer, give a credit or refund
+ * of the tax withheld over the tax on the base (26 U.S.C. 6413(c)(1)). Tax
+ * withheld in error on wages at or below the base is the employers' to repay,
+ * so the excess is 0 there.
  */
 export function excessSocialSecurityOf(w2s: readonly W2FactValue[]): ExcessSocialSecurity {
   const byEmployer = socialSecurityTaxByEmployer(w2s);
@@ -115,5 +133,8 @@ export function excessSocialSecurityOf(w2s: readonly W2FactValue[]): ExcessSocia
     ...byEmployer.map((withheld) => Math.min(withheld, MAX_SOCIAL_SECURITY_TAX_2025)),
   );
   const excess = roundToPlaces(line1 - MAX_SOCIAL_SECURITY_TAX_2025, 2);
-  return { amount: excess > 0 ? excess : 0 };
+  if (excess <= 0) return { amount: 0 };
+  const wages = socialSecurityWages(w2s);
+  if (wages === undefined) return { gap: MISSING_WAGES_GAP };
+  return { amount: wages > SOCIAL_SECURITY_WAGE_BASE ? excess : 0 };
 }

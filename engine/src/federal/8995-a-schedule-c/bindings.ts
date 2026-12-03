@@ -2,13 +2,19 @@
  * Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:.
  */
 
-import { defineForm } from "../../defineForm.js";
+import { defineForm, valueOrGap } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { roundDollars } from "../../money.js";
 import type { Unsupported } from "../../types.js";
+import type { Form172FilingInfo } from "../172/filingInfo.js";
 import { needsScheduleA, partIBusinesses } from "../8995-a/lines.js";
 import { scheduleAAmount } from "../8995-a/schedules.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
+import {
+  deductedExcessBusinessLossQbi,
+  hasExcessBusinessLossQbi,
+} from "../qbi/nolExcessBusinessLoss.js";
 import { namesOnReturn } from "../returnNames.js";
 import { carriedQbiLosses, carryforwardGap } from "./carryforward.js";
 import type { Form8995AScheduleCFilingInfo } from "./filingInfo.js";
@@ -27,7 +33,8 @@ type Read = Record<string, unknown>;
 
 const num = (value: unknown) => (typeof value === "number" ? value : undefined);
 
-type Info = Form8995AScheduleCFilingInfo;
+/* Form 172's carryover rows: a deducted NOL from an excess business loss nets on line 2. */
+type Info = Form8995AScheduleCFilingInfo & Pick<Form172FilingInfo, "nolCarryovers">;
 
 const ROWS = ["a", "b", "c"] as const;
 type Row = (typeof ROWS)[number];
@@ -62,10 +69,26 @@ function line2(form: Read, info: Info): number | Unsupported | undefined {
   const gap = carryforwardGap(form, info);
   if (gap) return gap;
   if (!columnA(form, info)) return undefined;
-  return carryforwardFromPriorYears(
-    info.priorYearQbiLossCarryforward,
-    carriedQbiLosses(form, info),
-  );
+  const nol = nolExcessBusinessLossPart(form, info);
+  if (typeof nol !== "number") return nol;
+  return carryforwardFromPriorYears(info.priorYearQbiLossCarryforward, [
+    ...carriedQbiLosses(form, info),
+    nol,
+  ]);
+}
+
+/*
+ * The QBI part of an excess business loss that Schedule 1 line 8a deducts
+ * (qbi/nolExcessBusinessLoss.ts): 0 with none; line 8a's gap, or blank while
+ * it waits.
+ */
+function nolExcessBusinessLossPart(form: Read, info: Info): number | Unsupported | undefined {
+  if (!hasExcessBusinessLossQbi(info.nolCarryovers)) return 0;
+  const line8a = valueOrGap(form, "schedule-1.0.line.8a");
+  if (isUnsupported(line8a)) return line8a;
+  return typeof line8a === "number"
+    ? deductedExcessBusinessLossQbi(line8a, info.nolCarryovers ?? [])
+    : undefined;
 }
 
 /* Lines 3 to 6 and columns (b) and (c) add line 2: its gap is theirs. */
@@ -140,7 +163,7 @@ function line6(form: Read, info: Info): number | Unsupported | undefined {
 }
 
 export function register(): void {
-  defineForm<Form8995AScheduleC, Form8995AScheduleCFilingInfo>("form-8995-a-schedule-c", {
+  defineForm<Form8995AScheduleC, Info>("form-8995-a-schedule-c", {
     bindings: {
       "0.header.name": (_, info) => namesOnReturn(info),
       "0.header.taxpayer_id": (_, info) => info.taxpayerSSN,

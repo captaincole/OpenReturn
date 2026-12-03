@@ -50,6 +50,7 @@ import type { Form8960FilingInfo } from "./filingInfo.js";
 import { installmentSalesWithoutTradeOrBusinessAnswer } from "./line5b.js";
 import { rentalsWithoutTradeOrBusinessAnswer } from "./lines.js";
 import {
+  farmRentalsIncomeUpperBound,
   hasRentalInvestmentIncome,
   rentalIncomeUpperBound,
   scheduleOneStatedIncomeUpperBound,
@@ -75,8 +76,8 @@ const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
  * subtracts no adjustment (the SE tax deduction, HSA, IRA), and it counts a
  * business at line 29 (or line 3 plus line 6 while line 29 is open) and a sale
  * at proceeds less known basis. So it can file a Form 8960 that owes $0, but it
- * misses only income that has no fact. Schedule E Part I rents and royalties
- * and the stated Schedule 1 income are in otherIncome.ts.
+ * misses only income that has no fact. Schedule E Part I rents and royalties,
+ * Form 4835 farm rentals and the stated Schedule 1 income are in otherIncome.ts.
  * MANUAL EDIT: a K-1's income items count at their amounts above 0
  * (passThrough/items.ts).
  */
@@ -123,6 +124,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     ),
     // Schedule E Part I reaches AGI through Schedule 1 line 5.
     rentalIncomeUpperBound(inputs, joint),
+    // Form 4835 reaches it through Schedule E line 40.
+    farmRentalsIncomeUpperBound(inputs, joint),
     // Schedule 1 lines 1, 2a, 8c, 8g to 8m, 8q, 8r, 8t to 8v and 8z.
     scheduleOneStatedIncomeUpperBound(inputs),
     // MANUAL EDIT: a farm reaches AGI through Schedule 1 line 6.

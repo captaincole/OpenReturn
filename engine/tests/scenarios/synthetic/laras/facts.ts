@@ -5,6 +5,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
   makeDividendFactKey,
   makeW2FactKey,
@@ -230,5 +231,11 @@ export const larasFacts: TaxFactRow[] = [
     INTERNATIONAL_BOYCOTT_REPORT_KEY,
     larasReport,
     "Stated by Laras: the operations, requests and agreements of Harborlight, Dunmore and her trust in 2025.",
+  ),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
   ),
 ];

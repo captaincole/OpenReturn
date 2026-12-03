@@ -1,7 +1,8 @@
 import { isK1FactKey, type K1FactValue } from "../../facts/index.js";
 import { factsInCategory, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { qbiIncomeMayExceedThreshold } from "../qbi/incomeBound.js";
 import { qbiBusinesses } from "../qbi/resolveInfo.js";
-import { qbiIncomeMayExceedThreshold, qbiMustFile } from "../qbi/whichForm.js";
+import { qbiMustFile } from "../qbi/whichForm.js";
 import type { Form8995AScheduleAFilingInfo } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8995_a_schedule_a";
