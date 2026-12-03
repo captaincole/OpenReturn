@@ -34,8 +34,15 @@ function documentInterestSlots(inputs: ResolverInputs): Form1040FilingInfo {
   }
   const box = (name: string) => sumInvestmentBox(inputs, name, isInterestFactKey);
   return {
-    // Box 3 (US savings bond and Treasury interest) is taxable federally, as on Schedule B line 1.
-    taxableInterestTotal: (box("box1") + box("box3")) as Slot<"taxableInterestTotal">,
+    /*
+     * Box 3 (US savings bond and Treasury interest) is taxable federally, and
+     * box 10 (accrued market discount) is taxable interest, as on Schedule B
+     * line 1 (irs-1040sb-inst-2025::sec::line-1::b01). Bond premium (boxes 11
+     * and 12) comes off only on Schedule B, which then files (bondPremium.ts).
+     */
+    taxableInterestTotal: (box("box1") +
+      box("box3") +
+      box("box10")) as Slot<"taxableInterestTotal">,
     taxExemptInterestTotal: box("box8") as Slot<"taxExemptInterestTotal">,
   };
 }
