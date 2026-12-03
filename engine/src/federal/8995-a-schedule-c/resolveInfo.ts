@@ -1,4 +1,4 @@
-import { QBI_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
+import { getNolCarryoverRows, NOL_KEYS, QBI_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
 import {
   filesByItsLinesFallback,
   resolveMustFile,
@@ -6,6 +6,7 @@ import {
 } from "../../resolverInputs.js";
 import { isFarmRental } from "../qbi/farmRentals.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
+import { hasExcessBusinessLossQbi } from "../qbi/nolExcessBusinessLoss.js";
 import { qbiBusinesses } from "../qbi/resolveInfo.js";
 import { qbiMustFile } from "../qbi/whichForm.js";
 import { netIncomeOrLoss } from "../schedule-e/lines.js";
@@ -107,5 +108,9 @@ function carryforwardKeys(
   const k1Keys = businesses
     .filter((business) => (business.priorYearQbiLoss ?? 0) > 0)
     .map((business) => business.factKey);
-  return stated === undefined ? k1Keys : [QBI_LOSS_CARRYFORWARD_KEY, ...k1Keys];
+  // A deducted NOL from an excess business loss nets on line 2 too (qbi/nolExcessBusinessLoss.ts).
+  const nolKeys = hasExcessBusinessLossQbi(getNolCarryoverRows(inputs.facts) ?? undefined)
+    ? [NOL_KEYS.carryovers]
+    : [];
+  return [...(stated === undefined ? [] : [QBI_LOSS_CARRYFORWARD_KEY]), ...k1Keys, ...nolKeys];
 }

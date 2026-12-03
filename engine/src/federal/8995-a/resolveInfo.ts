@@ -7,6 +7,7 @@ import {
 } from "../qbi/farms.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import { qbiIncomeMayExceedThreshold } from "../qbi/incomeBound.js";
+import { nolWithoutExcessBusinessLossAnswer } from "../qbi/nolExcessBusinessLoss.js";
 import {
   k1sWithoutCarriedQbiAnswer,
   qbiBusinesses,
@@ -38,6 +39,7 @@ export function resolve8995AInfo(inputs: ResolverInputs): Form8995AFilingInfo {
         ...farmsWithoutQualifiedPaymentsAnswer(inputs),
         ...farmsWithoutQualifiedItemsAnswer(inputs),
         ...farmsWithoutSection199AgAnswer(inputs),
+        ...nolWithoutExcessBusinessLossAnswer(inputs),
       ],
     },
   };

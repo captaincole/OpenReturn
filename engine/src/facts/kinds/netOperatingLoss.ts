@@ -44,6 +44,14 @@ export interface NolCarryoverRow {
   yearOfLoss: number;
   /* The part of that loss carried to 2025, a positive amount. */
   carryoverTo2025: number;
+  /*
+   * A loss from 2021 on: the part of carryoverTo2025 that was a section 461(l)
+   * excess business loss and is QBI (the qualified part on the QBI Loss
+   * Tracking Worksheet), a positive amount; 0 when none. The QBI forms count it
+   * in the year it is deducted
+   * (irs-8995a-inst-2025::sec::coordination-with-other-code::b01).
+   */
+  excessBusinessLossQbi?: number;
 }
 
 /*
@@ -106,7 +114,9 @@ function isCarryoverRow(value: unknown): value is NolCarryoverRow {
     row !== null &&
     isNumber(row.yearOfLoss) &&
     isNumber(row.carryoverTo2025) &&
-    row.carryoverTo2025 >= 0
+    row.carryoverTo2025 >= 0 &&
+    (row.excessBusinessLossQbi === undefined ||
+      (isNumber(row.excessBusinessLossQbi) && row.excessBusinessLossQbi >= 0))
   );
 }
 
