@@ -94,6 +94,8 @@ const parcel: NoncashGiftFactValue = {
   fairMarketValue: 150000,
   valuationMethod: "Appraisal",
   stateTaxCredit: 82500,
+  /* Bare land, never depreciated: no ordinary income from depreciation. */
+  depreciationRecapture: 0,
   /* Form 8283 Section B: the appraisal, the appraiser and the district's signed Part V. */
   physicalCondition: "Undeveloped oak woodland, good condition, no structures",
   appraiser: {
