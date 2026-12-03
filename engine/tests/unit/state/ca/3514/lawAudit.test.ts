@@ -15,6 +15,7 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { Form8814Totals } from "../../../../../src/federal/8814/filingInfo.js";
 import { makeResolverInputs } from "../../../../../src/resolverInputs.js";
+import { headerAndPartIBindings } from "../../../../../src/state/ca/3514/bindings.js";
 import type { Form3514FilingInfo } from "../../../../../src/state/ca/3514/filingInfo.js";
 import {
   businessIncome,
@@ -148,5 +149,20 @@ describe("notes: the filers' SSNs, and a statutory employee's W-2", () => {
     const young = child({ dob: "03/03/2022" });
     const info = resolve([fact("employer.acme", "wages", statutory), young]);
     expect(info.mustFile?.["form-3514"]?.value).toBe(true);
+  });
+});
+
+describe("the header on a joint California return of partners (as 3803-F5 and 3804-cr-F3)", () => {
+  it("names both partners", () => {
+    const info = {
+      filingStatus: "single",
+      californiaFilingStatus: "married_filing_jointly",
+      taxpayerFirstName: "Ana",
+      taxpayerLastName: "Doe",
+      spouseFirstName: "Rae",
+      spouseLastName: "Lin",
+    } as unknown as Form3514FilingInfo;
+    const name = headerAndPartIBindings["0.header.names_on_return"]!;
+    expect(name({} as Parameters<typeof name>[0], info)).toBe("Ana Doe & Rae Lin");
   });
 });
