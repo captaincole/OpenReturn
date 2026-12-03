@@ -7,6 +7,7 @@ import { unsupported } from "../../types.js";
 import { Phone, SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import { changeOf, copyOf, fromChange, yesNo, type Bindings } from "./cells.js";
+import { dcnsOf, SCHEDULE_E_DCNS } from "./dcns.js";
 import type { Form3115FilingInfo } from "./filingInfo.js";
 import { YEAR_OF_CHANGE } from "./lines.js";
 
@@ -122,9 +123,11 @@ export const headerBindings: Bindings = {
   "0.header.applicant_type_other_specify_2": blankText,
   "0.header.applicant_type_other_specify_3": blankText,
   "0.header.exempt_org_code_section": blankText,
-  // type-of-accounting-method-change::b01: "Check the appropriate box ... to indicate the type of change being requested."
+  // type-of-accounting-method-change::b01: "Check the appropriate box ... to indicate the type of change being requested"; a Schedule E DCN is a change in depreciation or amortization.
   "0.header.method_change_type_depreciation_amortization": fromChange(
-    (change) => change.changeType === "depreciation",
+    (change) =>
+      change.changeType === "depreciation" ||
+      dcnsOf(change).some((dcn) => SCHEDULE_E_DCNS.includes(dcn)),
   ),
   "0.header.method_change_type_financial_products": fromChange(
     (change) => change.changeType === "financial_products",

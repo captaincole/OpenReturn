@@ -68,11 +68,12 @@ export function resolve3115Info(inputs: ResolverInputs): Form3115FilingInfo {
     change: change.value,
     activityCode: codes.get(change.value.activityKey),
   }));
+  const changesOfYear = changes.map((change) => change.value);
   const waiting = [
     ...malformedKeys,
     ...unplaced.map((change) => change.key),
     ...placed
-      .filter((change) => missingAnswers(change.value).length > 0)
+      .filter((change) => missingAnswers(change.value, changesOfYear).length > 0)
       .map((change) => change.key),
   ];
   return {

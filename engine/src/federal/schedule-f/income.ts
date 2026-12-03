@@ -183,7 +183,11 @@ export function line50(farm: FarmFactValue): number | undefined {
 
 /* Line 9 waits: the accounting method, the CCC loan election or the inventory method is missing. */
 export const grossIncomeWaits = (farm: FarmFactValue) =>
-  farm.accountingMethod === undefined || incomeWaits(farm) || inventoryMethodWaits(farm);
+  farm.accountingMethod === undefined ||
+  incomeWaits(farm) ||
+  inventoryMethodWaits(farm) ||
+  // A Form 3115 change that waits for an answer (federal/3115/placement.ts).
+  farm.methodChangeHold?.kind === "waits";
 
 /*
  * Line 9, gross income: the cash lines added, or line 50 for the accrual
