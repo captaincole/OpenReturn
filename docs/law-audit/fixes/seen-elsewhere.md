@@ -226,3 +226,26 @@ The lead of the fix work keeps this file by hand. Add to it when a fix reports a
 - The earned income credit: `possible.ts` `agiFloor` leaves out a Form 4835 loss; FTB 3514 line 87 waits on a missing SSN with nothing checked to ask for it; Worksheet B Part 3 for a statutory employee is a named gap.
 - A statutory employee's Form W-2 box 1 still counts as wages in three income bounds: `qbi/incomeBound.ts`, Form 172's `wagesRuleOutNol`, and California's Schedule CA (540NR) and FTB 3514.
 - The section 962 election: the engine writes no statement for line 16; Form 2210 line 1 keeps the section 965 liability in; Form 1118 lines 8a and 10 and Form 8993 line 22 are stated, not joined to the computed amounts.
+
+## Seen by the fixes of 4 December, second group (Forms 1116, 6251, 3800, 8582-CR, 172, 8621, 8615, 8938, 8815, 8606, 8082, 8379, FTB 3885A, Schedules RDP, CA (540NR) and D (540))
+
+- A K-1 with Schedule K-3 attached can hold foreign income that the Form 1116 election does not see.
+- A stated incentive stock option spread (no Form 3921) has no vesting rule; an earlier year's exercise that vests in 2025 has no input.
+- Wages earned abroad without Form 2555, and foreign rent, have no fact that marks them foreign.
+- Forms 8834 and 8911 keep their own copy of "Form 6251 line 8 is a gap"; Forms 3800 and 8911 list Form 5695 as not computed.
+- Cade's clean vehicle and refueling property tools do not hold the passive-activity fields.
+- California's FTB 3801-CR Part VI has no cap and no Form 4797 link; Form 8582-CR still makes Form 2555 a gap.
+- The partner's Form 1098-E box 2 has no field on the registered domestic partner fact; a farm's section 179 is a gap on Schedule F, so Schedule RDP line 6 asks nothing.
+- California's FTB 3805V filing test leaves out the Form 461 loss list and treats the whole capital loss carryover as nonbusiness.
+- The net operating loss marriage question is not asked on a return with only a carryover.
+- A pedigreed QEF's sale is ignored by Form 8621 (it must also be a sale fact); a QEF distribution's foreign tax has no field.
+- Schedule CA: stale "no ingestion path" gap reasons in `nolDeduction.ts`, `foreignExclusion.ts`, `otherGains.ts` and `form8853.ts`; `TAKES_FORM_540_FORM` still lists FTB 3801 for line 5; the `CA_SECTION_179D_GAP` text is stale.
+- FTB Publication 1032 also lowers the casualty 10% floor and the Form 540NR exemption credit phaseout by the military pay; neither is applied.
+- California's FTB 3800 files only on the documents' interest, dividends and sales (the error that 8615-F1 fixed federally), and has no qualified disability trust rule.
+- Schedule B line 7 still lists a possession resident's own accounts as foreign.
+- Form 1040 puts a code P Form 1099-R on the 2025 lines 4a and 4b; it belongs on the 2024 return.
+- Form 8863 does not add Puerto Rico income to its modified AGI.
+- FTB 3885A line 3 depreciates an asset placed in service and gone in the same year.
+- Schedule D (540) does not guard a Form 4684 amount; a real estate sale with codes E, H or L is a named gap there with stale text; the California basis of an opportunity fund interest without the step-up is not asked.
+- Form 8911 reads K-1 box code AO by box number, so it takes the printed amount after a Form 8082 notice; a credit item with a treatment change, read before the limits, takes its printed amount.
+- On Form 8379 line 13a, Form W-2 box 1 wages that go on Schedule 1 (inmate pay, a nonqualified pension) have no owner.

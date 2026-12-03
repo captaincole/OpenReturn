@@ -10,14 +10,12 @@ import type {
   LikeKindExchangeFactValue,
   RelatedPartyException,
 } from "../../facts/index.js";
+import { sum } from "../../money.js";
 import { heldMoreThanOneYear } from "../4797/dates.js";
+import { deadlineGap, inRelatedPartyYears, waitsForExtension } from "./deadlines.js";
 import {
-  IDENTIFICATION_DAYS,
-  RECEIPT_DAYS,
-  RELATED_PARTY_FOLLOWING_YEARS,
   TAX_YEAR,
   basisPart,
-  daysBetween,
   realizedLines,
   recognizedLines,
   section1245Recapture,
@@ -67,30 +65,6 @@ function destinationsOf(value: LikeKindExchangeFactValue): Destination[] {
   return [...new Set(all)];
 }
 
-/*
- * A deferred exchange: "The replacement property for the exchange must be
- * identified within 45 days after the property being given up is transferred.
- * The replacement property must be received within 180 days"
- * (irs-8824-inst-2025::sec::deferred-exchanges::b01). A property received
- * before the transfer (a QEAA) has no deadline to test here.
- */
-function deadlineGap(value: LikeKindExchangeFactValue): string | undefined {
-  const transferred = value.givenUp.dateTransferred;
-  const { dateIdentified, dateReceived } = value.received;
-  const receivedDays = daysBetween(transferred, dateReceived);
-  // "If you received the replacement property before the end of the 45-day period, you are automatically treated as having met" it (line-5::b03).
-  if (receivedDays <= IDENTIFICATION_DAYS) return undefined;
-  if (dateIdentified === undefined) return NO_IDENTIFICATION_GAP;
-  const late =
-    receivedDays > RECEIPT_DAYS || daysBetween(transferred, dateIdentified) > IDENTIFICATION_DAYS;
-  return late ? LATE_GAP : undefined;
-}
-
-const LATE_GAP =
-  "The replacement property was identified after 45 days or received after 180 days (irs-8824-inst-2025::sec::deferred-exchanges::b01): the exchange does not qualify, the gain is reported as a sale, and the engine does not carry a sale from an exchange fact.";
-const NO_IDENTIFICATION_GAP =
-  "A deferred exchange received more than 45 days after the transfer states no written identification date (line 5; irs-8824-inst-2025::sec::line-5::b01).";
-
 /* The reasons no line of an exchange can be figured. FTB 3840 reads it too. */
 export function exchangeGap(value: LikeKindExchangeFactValue): string | undefined {
   if (value.usedPartlyAsHome === true) {
@@ -100,8 +74,14 @@ export function exchangeGap(value: LikeKindExchangeFactValue): string | undefine
   if (related?.soldIntoExchange === true && related.exception === undefined) {
     return "A related party sold the replacement property into the exchange and no line 11 exception applies: do not file Form 8824, report the disposition as if the exchange had been a sale (the note under line 7; irs-8824-inst-2025::sec::line-7::b03).";
   }
-  const { section1250Value = 0, section1245Value = 0, intangibleValue = 0 } = value.received;
-  if (section1250Value + section1245Value + intangibleValue > value.received.fairMarketValue) {
+  const received = value.received;
+  const parts = [
+    received.section1250Value,
+    received.section1245Value,
+    received.section1252To1255Value,
+    received.intangibleValue,
+  ];
+  if (sum(...parts) > received.fairMarketValue) {
     return "The parts of the property received are worth more than the property (lines 16 and 25a–25c).";
   }
   return deadlineGap(value);
@@ -120,6 +100,7 @@ function line21Of(
     section1245Depreciation: recapture.section1245Depreciation ?? 0,
     section1250OrdinaryIfSold: recapture.section1250OrdinaryIfSold ?? 0,
     receivedValue: value.received.fairMarketValue,
+    // Section 1252, 1254 and 1255 parts are not section 1245 property: 26 U.S.C. 1245(b)(4)(B).
     receivedSection1245Value: value.received.section1245Value ?? 0,
     receivedSection1250Value: value.received.section1250Value ?? 0,
   };
@@ -194,7 +175,8 @@ export function partIII(value: LikeKindExchangeFactValue) {
     recognized,
     basisParts: {
       section1250: part(received.section1250Value),
-      section1245: part(received.section1245Value),
+      // Line 25b: "include the basis of" section 1252, 1254 or 1255 property received (line-25b::b01).
+      section1245: part(sum(received.section1245Value, received.section1252To1255Value)),
       intangible: part(received.intangibleValue),
     },
   };
@@ -233,32 +215,55 @@ interface RouteInputs {
   line21Gap?: string;
 }
 
-/* The gaps of a route, first found first. */
+type RouteGap = NonNullable<ExchangeRoute["gap"]>;
+
+/* The gaps of the other property given up, in the year of the exchange (line 14). */
+function otherPropertyGaps(inputs: RouteInputs): RouteGap[] {
+  const { value, realized, exchangeYear } = inputs;
+  const other = value.otherPropertyGivenUp;
+  if (!exchangeYear || other === undefined) return [];
+  if (other.use === "business_or_rental") {
+    return [{ reason: OTHER_BUSINESS_GAP, destinations: ["form_4797"] }];
+  }
+  if (value.relatedParty && (realized?.line14 ?? 0) < 0) {
+    return [{ reason: RELATED_LOSS_GAP, destinations: ["schedule_d"] }];
+  }
+  return [];
+}
+
+/* The gaps of line 24 reported after a related party disposition. */
+function triggeredGaps(inputs: RouteInputs, recognized: RecognizedLines): RouteGap[] {
+  const { value, triggered } = inputs;
+  if (!triggered) return [];
+  const own = destinationOf(value.givenUp.use);
+  if (recognized.line24 < 0) return [{ reason: RELATED_LOSS_GAP, destinations: [own] }];
+  const recapture = value.givenUp.recapture ?? {};
+  const recaptured =
+    (recapture.section1245Depreciation ?? 0) > 0 || (recapture.section1250OrdinaryIfSold ?? 0) > 0;
+  return recaptured ? [{ reason: TRIGGERED_RECAPTURE_GAP, destinations: [own, "form_4797"] }] : [];
+}
+
+/*
+ * Every gap of a route, joined: each keeps its destinations, so a gap on one
+ * form never hides a gap on the other (law audit 8824-F3). Without lines
+ * 21–25c nothing is known.
+ */
 function routeGap(inputs: RouteInputs): ExchangeRoute["gap"] {
-  const { value, realized, recognized, exchangeYear, triggered } = inputs;
+  const { value, recognized } = inputs;
   const own = destinationOf(value.givenUp.use);
   if (recognized === undefined) {
     return { reason: inputs.line21Gap ?? "", destinations: [own, "form_4797"] };
   }
-  if (value.installmentMethod === true)
-    return { reason: INSTALLMENT_GAP, destinations: [own, "form_4797" as const] };
-  const other = value.otherPropertyGivenUp;
-  if (exchangeYear && other !== undefined) {
-    if (other.use === "business_or_rental")
-      return { reason: OTHER_BUSINESS_GAP, destinations: ["form_4797" as const] };
-    if (value.relatedParty && (realized?.line14 ?? 0) < 0)
-      return { reason: RELATED_LOSS_GAP, destinations: ["schedule_d" as const] };
-  }
-  if (!triggered) return undefined;
-  if (recognized.line24 < 0) return { reason: RELATED_LOSS_GAP, destinations: [own] };
-  const recapture = value.givenUp.recapture ?? {};
-  if (
-    (recapture.section1245Depreciation ?? 0) > 0 ||
-    (recapture.section1250OrdinaryIfSold ?? 0) > 0
-  ) {
-    return { reason: TRIGGERED_RECAPTURE_GAP, destinations: [own, "form_4797" as const] };
-  }
-  return undefined;
+  const installment: RouteGap[] =
+    value.installmentMethod === true
+      ? [{ reason: INSTALLMENT_GAP, destinations: [own, "form_4797"] }]
+      : [];
+  const gaps = [...installment, ...otherPropertyGaps(inputs), ...triggeredGaps(inputs, recognized)];
+  if (gaps.length === 0) return undefined;
+  return {
+    reason: [...new Set(gaps.map((gap) => gap.reason))].join(" "),
+    destinations: [...new Set(gaps.flatMap((gap) => gap.destinations))],
+  };
 }
 
 /*
@@ -311,10 +316,7 @@ function routeOf(inputs: RouteInputs, waits: boolean): ExchangeRoute {
 export function evaluateExchange({ key, value }: LikeKindExchangeFact): ExchangeOutcome {
   const year = yearOf(value.givenUp.dateTransferred);
   const exchangeYear = year === TAX_YEAR;
-  const following =
-    value.relatedParty !== undefined &&
-    year < TAX_YEAR &&
-    year >= TAX_YEAR - RELATED_PARTY_FOLLOWING_YEARS;
+  const following = year < TAX_YEAR && inRelatedPartyYears(value);
   if (!exchangeYear && !following) return { kind: "not_this_year" };
   const reason = exchangeGap(value);
   if (reason) return { kind: "gap", key, reason, destinations: destinationsOf(value) };
@@ -329,7 +331,10 @@ export function evaluateExchange({ key, value }: LikeKindExchangeFact): Exchange
     triggered: related.triggered,
     line21Gap: part?.line21Gap,
   };
-  const waits = related.waits || (completes && waitsForSection1250Value(value));
+  const waits =
+    related.waits ||
+    (completes && waitsForSection1250Value(value)) ||
+    (exchangeYear && waitsForExtension(value));
   const route = completes
     ? routeOf(inputs, waits)
     : { amounts: emptyAmounts(), waits: related.waits };

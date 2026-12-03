@@ -33,6 +33,8 @@ function summaryGap(info: Form4797FilingInfo): Unsupported | undefined {
 export function scheduleOneLine4(info: Form4797FilingInfo, read: FieldReader): Amount {
   const gap = summaryGap(info);
   if (gap) return gap;
+  // Line 35's recapture that no schedule on the return takes: total income would leave it out (resolveInfo.ts).
+  if (info.form4797IncomeGap) return unsupported(info.form4797IncomeGap);
   const lines = form4797AfterPassiveLimit(read, info);
   return isUnsupported(lines) ? unsupported(`Form 4797: ${lines.reason}`) : lines?.line18b;
 }

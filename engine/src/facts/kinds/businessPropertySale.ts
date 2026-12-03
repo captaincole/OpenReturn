@@ -41,6 +41,11 @@ export type BusinessPropertyKind =
   | "section_1255"
   | "ordinary";
 
+/* An animal held for draft, breeding, dairy or sporting purposes (BusinessPropertySaleFactValue.animal). */
+export type LivestockKind = "cattle_or_horse" | "other_livestock" | "poultry";
+
+const LIVESTOCK_KINDS: readonly string[] = ["cattle_or_horse", "other_livestock", "poultry"];
+
 /* Column (b): "INHERITED" instead of a date for property from someone who died (specific-instructions::b01). */
 export const INHERITED = "INHERITED";
 
@@ -78,6 +83,13 @@ export interface BusinessPropertySaleFactValue {
   additionalDepreciationAfter1975?: number;
   /* Section 1250 property, line 26d: additional depreciation after 1969 and before 1976 (line-26d::b01). */
   additionalDepreciation1970To1975?: number;
+  /*
+   * Section 1250 property with line 26d: the amount by which straight line
+   * depreciation exceeds the actual depreciation for the period after 1975.
+   * "reduce line 26d by the excess. Do not enter less than zero on line 26d"
+   * (line-26d::b01). Absent: none.
+   */
+  straightLineExcessAfter1975?: number;
   /* Section 1250 property: residential rental property (lines 26d and 26e are skipped). */
   residentialRental?: boolean;
   /*
@@ -96,6 +108,18 @@ export interface BusinessPropertySaleFactValue {
   section126ExcludedPayments?: number;
   /* Section 1255 property: the date the excluded payments were received, YYYY-MM-DD (line-29a::b01). */
   section126PaymentsReceived?: string;
+  /*
+   * An animal held for draft, breeding, dairy or sporting purposes. Its holding
+   * period decides whether the sale is a section 1231 transaction
+   * (irs-4797-inst-2025::sec::part-i::b01, b02; usc-26-2025::sec::s1231::b-3):
+   * - cattle_or_horse: held 24 months or more from the date of acquisition;
+   * - other_livestock: hogs, sheep, goats, mules and other mammals, held 12 months or more;
+   * - poultry: chickens, turkeys and other birds, fish, frogs, reptiles: never
+   *   (section 1231(b)(3): "Such term does not include poultry"), so Part II.
+   * Absent: not such an animal. An animal held for sale to customers is not a
+   * Form 4797 sale (Schedule F).
+   */
+  animal?: LivestockKind;
   /* A partial disposition of a MACRS asset (lines 1b and 1c, partial-dispositions-of-macrs-property::b02). */
   partialDisposition?: "elective" | "required";
   /*
@@ -225,6 +249,7 @@ const AMOUNT_FIELDS = [
   "depreciationAllowed",
   "additionalDepreciationAfter1975",
   "additionalDepreciation1970To1975",
+  "straightLineExcessAfter1975",
   "soilWaterLandClearing",
   "section1254Costs",
   "section126ExcludedPayments",
@@ -248,6 +273,7 @@ function isSale(value: unknown): value is BusinessPropertySaleFactValue {
       fields.partialDisposition === "elective" ||
       fields.partialDisposition === "required") &&
     (fields.abandoned === undefined || typeof fields.abandoned === "boolean") &&
+    (fields.animal === undefined || LIVESTOCK_KINDS.includes(fields.animal as string)) &&
     (fields.form1099SKey === undefined || typeof fields.form1099SKey === "string") &&
     isOptionalText(fields.businessId) &&
     isOptionalText(fields.rentalId) &&

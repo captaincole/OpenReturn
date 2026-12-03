@@ -10,6 +10,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { claimsByElection, foreignTaxCredit } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
+import { line5aFrom5695 } from "../5695/receivers.js";
 import type { AmtInfo } from "../6251/adjustments.js";
 import { amtForeignTaxCreditOf } from "../6251/amtForeignTaxCredit.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
@@ -98,19 +99,12 @@ const LINE_10B_CREDITS = [
   "schedule-3.0.line.6z_amount",
 ] as const;
 
-/*
- * Schedule 3 lines the engine does not compute while their form files (as Form
- * 8911 line 6b). Line 6l (Form 8978) is computed; its gap is line6lGap (3800-F15).
- */
-const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-5695", "Schedule 3 line 5a (Form 5695 Part I, the residential clean energy credit)"],
-];
-
+/* Why a credit line 10b adds is an engine gap; line 5a is Form 5695 line 15, a gap when its limit is one. */
 function otherCreditsGap(form: Accessor, info: Form3800Info): string | undefined {
-  const uncomputed = UNCOMPUTED_CREDITS.find(([formId]) => files(info, formId));
-  if (uncomputed) return `Line 10b adds ${uncomputed[1]}, which the engine does not compute.`;
   const adoption = line6cFrom8839(form, info)?.value;
+  const cleanEnergy = line5aFrom5695(form, info);
   const gaps = [
+    typeof cleanEnergy === "object" ? cleanEnergy.reason : undefined,
     dependentCareCreditGap(form, info),
     nonrefundableCreditGap(form, info)?.reason,
     creditGap(form, info)?.reason,

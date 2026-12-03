@@ -8,7 +8,7 @@ export interface ScheduleDCaFilingInfo
   extends
     BaseFilingInfo,
     Pick<Form1040FilingInfo, "capitalGainDistributionsNoScheduleD">,
-    // MANUAL EDIT: lines 12a and 12b are a gap while federal Schedule D line 11 holds a Form 4797 gain.
+    // MANUAL EDIT: Form 4797's gain on federal Schedule D line 11; lines 12a and 12b are a gap only while Schedule D-1 has none (form4797Gap).
     Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap">,
     // MANUAL EDIT: California's section 1231 gain for line 1, from Schedule D-1.
     Pick<ScheduleD1FilingInfo, "californiaSection1231Gain"> {

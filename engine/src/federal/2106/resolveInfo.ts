@@ -17,8 +17,11 @@ const ONE_COPY =
 
 /* The totals of every form that files. */
 function totalsOf(figured: ReadonlyArray<Figured>): Form2106Totals {
-  const filed = figured.filter((each) => each.files).map((each) => each.parts);
+  const filing = figured.filter((each) => each.files);
+  const filed = filing.map((each) => each.parts);
+  const spouses = filing.filter((each) => each.copy.owner === "spouse").map((each) => each.parts);
   return {
+    spouseExcessReimbursement: sum(...spouses.map((each) => each.excessReimbursement)),
     scheduleOne: sum(...filed.map((each) => each.scheduleOne)),
     performingArts: sum(...filed.map((each) => each.performingArts)),
     impairment: sum(...filed.map((each) => each.impairment)),
