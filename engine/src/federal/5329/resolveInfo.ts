@@ -86,7 +86,10 @@ export function resolve5329Info(inputs: ResolverInputs): Form5329FilingInfo {
           },
         ],
   });
-  const invalid = reads.flatMap((read) => read.invalidExceptionKeys);
+  const invalid = reads.flatMap((read) => [
+    ...read.invalidExceptionKeys,
+    ...(read.missingKeys ?? []),
+  ]);
   const accountAnswers = Object.assign(
     {},
     ...accounts.map((each) => accountsMissingInputs(inputs, each.owner, each.accounts)),

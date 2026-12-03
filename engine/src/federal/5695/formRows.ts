@@ -3,25 +3,42 @@
 import type { FormSpec } from "../../defineForm.js";
 import type { EnergyItemKind } from "../../facts/index.js";
 import type { LimitInfo } from "./limits.js";
-import { costOf, itemsOf, sectionAQualifies, sectionBQualifies } from "./partII.js";
+import { costOf, itemsOf, partIIWaits, sectionAQualifies, sectionBQualifies } from "./partII.js";
 import type { Form5695 } from "./types.js";
 
 export type Info = LimitInfo;
 export type Bindings = FormSpec<Form5695, Info>["bindings"];
 type Items = (info: Info) => ReturnType<typeof itemsOf>;
 
+/* Every amount line is blank while Part II waits for an answer (partIIWaits). */
 export const sectionAItems = (info: Info, kind: EnergyItemKind) =>
-  sectionAQualifies(info) ? itemsOf(info, kind) : [];
+  sectionAQualifies(info) && !partIIWaits(info) ? itemsOf(info, kind) : [];
 export const sectionBItems = (info: Info, kind: EnergyItemKind) =>
-  sectionBQualifies(info) ? itemsOf(info, kind) : [];
+  sectionBQualifies(info) && !partIIWaits(info) ? itemsOf(info, kind) : [];
 
 /*
- * Line 26a asks of the audit alone: "If you checked the 'No' box for line 21a
- * or 21b ... Skip lines 22 through 25 and line 29. Go to line 26." An audit
- * counts when the home is the main home in the United States (line 26a).
+ * Line 26a, the stated answer, for a recorded audit: "a home energy audit must
+ * have included an inspection of your main home located in the United States
+ * and a written report prepared by a Qualified Home Energy Auditor or under the
+ * supervision of a Qualified Home Energy Auditor. If you check the 'No' box,
+ * you can't claim the home energy audit credit" (irs-5695-inst-2025::sec::line-26a::b01).
+ * Blank while it waits.
+ */
+export function line26aAnswer(info: Info): boolean | undefined {
+  if (info.homeEnergyMainHomeInUs === false || info.homeEnergyAuditQualifies === false) {
+    return false;
+  }
+  return info.homeEnergyMainHomeInUs === true && info.homeEnergyAuditQualifies === true
+    ? true
+    : undefined;
+}
+
+/*
+ * The audit asks line 26a alone: "If you checked the 'No' box for line 21a or
+ * 21b ... Skip lines 22 through 25 and line 29. Go to line 26."
  */
 export const auditItems = (info: Info) =>
-  info.homeEnergyMainHomeInUs === true ? itemsOf(info, "home_energy_audit") : [];
+  line26aAnswer(info) === true && !partIIWaits(info) ? itemsOf(info, "home_energy_audit") : [];
 
 export const yesBox =
   (show: (i: Info) => boolean, answerOf: (i: Info) => boolean | undefined) => (i: Info) =>

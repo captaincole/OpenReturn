@@ -30,4 +30,12 @@ export const FARMER_ESTIMATED_TAX_KEYS = {
    * with such an election; absent means none.
    */
   section1062NetTaxLiability: "farmer_estimated_tax.section_1062_net_tax_liability",
+  /*
+   * "YYYY-MM-DD": the day the income from that qualified sale is included in
+   * income under the taxpayer's method of accounting. Form 2210 Schedule AI
+   * line 14 takes 75% of the applicable net tax liability off each column whose
+   * period includes it (irs-2210-inst-2025::sec::line-14::b02). Asked when the
+   * liability and the Schedule AI periods are both stated.
+   */
+  section1062IncomeDate: "farmer_estimated_tax.section_1062_income_date",
 } as const;

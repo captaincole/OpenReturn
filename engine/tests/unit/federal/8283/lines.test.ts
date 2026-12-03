@@ -73,7 +73,21 @@ describe("column (h): the deduction", () => {
     const patent = gift({ propertyType: "intellectual_property", fairMarketValue: 1000 });
     expect(giftDeduction({ ...patent, costBasis: 200 })).toBe(200);
     expect(giftDeduction({ ...patent, costBasis: 1500 })).toBe(1000);
-    expect(giftDeduction({ ...patent, costBasis: undefined })).toBe(1000);
+  });
+
+  it("8283-F7: intellectual property with no basis waits for it (usc-26-2025::sec::s170::e-1-B-iii)", () => {
+    const patent = gift({
+      propertyType: "intellectual_property",
+      fairMarketValue: 10000,
+      costBasis: undefined,
+    });
+    const row = onlyRow(patent);
+    expect(row.deduction).toBeUndefined();
+    expect(missingColumns(row)).toContain("h");
+    expect(giftDeduction({ ...patent, costBasis: 1000 })).toBe(1000);
+    // $400 FMV, basis $0: a small gift too.
+    expect(giftDeduction({ ...patent, fairMarketValue: 400 })).toBeUndefined();
+    expect(giftDeduction({ ...patent, fairMarketValue: 400, costBasis: 0 })).toBe(0);
   });
 
   it("Pub. 526 ordinary-income-property::b01–b02: stock held 5 months, FMV $1,000, basis $800 → $800", () => {
@@ -286,7 +300,13 @@ describe("rows and copies", () => {
 });
 
 describe("the columns a row may leave blank (the form's note; line-1::b03–b04)", () => {
-  const bare = { dateAcquired: undefined, howAcquired: undefined, costBasis: undefined };
+  /* Clothing with no basis has no gain (reductions.ts), so its deduction needs no answer. */
+  const bare = {
+    propertyType: "clothing_household" as const,
+    dateAcquired: undefined,
+    howAcquired: undefined,
+    costBasis: undefined,
+  };
 
   it("a gift of $500 or less needs no (e), (f) or (g)", () => {
     expect(missingColumns(onlyRow(gift({ ...bare, fairMarketValue: 500 })))).toEqual([]);
@@ -365,7 +385,7 @@ describe("Schedule A line 12 from the gifts", () => {
     const total = noncashGiftsTotal(
       facts(
         gift({ fairMarketValue: 100.4 }),
-        gift({ fairMarketValue: 7000 }),
+        gift({ fairMarketValue: 7000, costBasis: 9000 }),
         gift({ fairMarketValue: 0.4 }),
       ),
     );

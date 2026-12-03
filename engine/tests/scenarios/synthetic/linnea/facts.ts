@@ -141,6 +141,7 @@ export const linneaFacts: TaxFactRow[] = [
     "Verbal: the Tampa home is her main home.",
   ),
   fact("home_energy", HOME_ENERGY_KEYS.originalUser, true, "Verbal: she is the original user."),
+  fact("home_energy", HOME_ENERGY_KEYS.ownsMainHome, true, "Verbal: she owns the Tampa home."),
   fact("home_energy", HOME_ENERGY_KEYS.lastsFiveYears, true, "Verbal: expected to last 5 years."),
   fact("home_energy", HOME_ENERGY_KEYS.newConstruction, false, "Verbal: an existing home."),
   fact("state_local_tax", "state_local_tax.real_estate", 4100, "Hillsborough County tax bill."),

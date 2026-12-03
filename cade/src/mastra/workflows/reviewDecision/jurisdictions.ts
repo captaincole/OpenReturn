@@ -39,6 +39,8 @@ export const DECISION_JURISDICTIONS: Readonly<Record<string, readonly Jurisdicti
   "decisions.scope.must_file_schedule_a": ALL,
   // Read only by federal Schedule A (line 5a).
   "decisions.itemized.elect_general_sales_tax": FEDERAL,
+  /* The election to deduct capital gain property at its basis with the 50% limit: Schedule A reads it, and California's itemized deductions start from Schedule A. */
+  "decisions.charitable.capital_gain_fifty_percent_election": ALL,
   // Read only by federal Schedule B.
   "decisions.rounding.schedule_b": FEDERAL,
   "decisions.scope.has_foreign_financial_account": FEDERAL,

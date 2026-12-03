@@ -15,7 +15,9 @@ import {
 import { impairmentRelatedWorkExpenses } from "../2106/impairment.js";
 import { additionalSheetsGap, netQualifiedDisasterLoss } from "../4684/lines.js";
 import { resolve4684Info } from "../4684/resolveInfo.js";
-import { giftDeduction, noncashGiftsTotal } from "../8283/lines.js";
+import { giftDeduction, giftsOfTheYear, noncashGiftsTotal } from "../8283/lines.js";
+import { giftTermsOf } from "../8283/reductions.js";
+import { form8283Answers } from "../8283/substantiation.js";
 import { mortgageCreditReduction, type MortgageCreditReduction } from "../8396/resolveInfo.js";
 import { receivedOnReturn } from "../passThrough/receipts.js";
 import type { ScheduleAFilingInfo } from "./filingInfo.js";
@@ -212,6 +214,8 @@ function itemizerAnswers(
     ...line8bAnswers(inputs),
     "charitable.cash": num(inputs, "charitable.cash"),
     ...giftsOtherThanCashAnswers(inputs),
+    /* Form 8283 with the gifts lines 12 and 13 deduct: each gift as its own fact. */
+    ...form8283Answers(inputs),
     /* After the line 12 answers: a gift whose donee is not sorted is listed even when its deduction is known. */
     ...giftLimitAnswers(inputs),
     "charitable.carryover": num(inputs, "charitable.carryover"),
@@ -221,22 +225,25 @@ function itemizerAnswers(
 
 /*
  * Line 12 (irs-1040sa-inst-2025::sec::line-12::b01–b02): when any noncash gift
- * fact exists, the gifts are every noncash gift of the year and the line is
+ * fact of the year exists (a gift of an earlier year listed for its carryover
+ * is line 13's), the gifts are every noncash gift of the year and the line is
  * the total of their deductions (Form 8283 column (h), federal/8283/lines.ts);
  * the single total `charitable.noncash` is then not read, so no gift counts
  * twice. With no gift facts, the line is that total. Before the AGI limits,
  * which the binding applies (giftLimits.ts).
  */
 function giftsOtherThanCash(inputs: ResolverInputs): number | undefined {
-  const gifts = getNoncashGiftFacts(inputs.facts);
-  return gifts.length > 0 ? noncashGiftsTotal(gifts) : num(inputs, "charitable.noncash");
+  const gifts = giftsOfTheYear(getNoncashGiftFacts(inputs.facts));
+  if (gifts.length === 0) return num(inputs, "charitable.noncash");
+  return noncashGiftsTotal(gifts, giftTermsOf(inputs));
 }
 
 /* The line's answers: each gift whose deduction waits, or the single total. */
 function giftsOtherThanCashAnswers(inputs: ResolverInputs): Record<string, unknown> {
-  const gifts = getNoncashGiftFacts(inputs.facts);
+  const gifts = giftsOfTheYear(getNoncashGiftFacts(inputs.facts));
   if (gifts.length === 0) return { "charitable.noncash": num(inputs, "charitable.noncash") };
-  return Object.fromEntries(gifts.map((gift) => [gift.factKey, giftDeduction(gift.gift)]));
+  const terms = giftTermsOf(inputs);
+  return Object.fromEntries(gifts.map((gift) => [gift.factKey, giftDeduction(gift.gift, terms)]));
 }
 
 const GENERAL_SALES_TAX = "state_local_tax.general_sales_tax";
