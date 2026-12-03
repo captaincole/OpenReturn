@@ -5,6 +5,7 @@
 
 import type { Form540Answers, Form540FilingInfo } from "../540/filingInfo.js";
 import type { SchedulePFilingInfo } from "../schedule-p/filingInfo.js";
+import type { Form540NROtherTaxInputs } from "./otherTaxAnswers.js";
 
 export interface Form540NRFilingInfo
   extends Form540FilingInfo, Pick<SchedulePFilingInfo, "caHouseholdCredits"> {
@@ -26,4 +27,6 @@ export interface Form540NRFilingInfo
    * 540NR does not file.
    */
   form540NRAnswers?: Form540Answers;
+  /* Line 73's NQDC tax and section 453A interest inputs (otherTaxAnswers.ts); undefined when Form 540NR does not file. */
+  form540NROtherTaxes?: Form540NROtherTaxInputs;
 }

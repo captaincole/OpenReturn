@@ -23,7 +23,8 @@ export type FieldResult = {
   behindGap?: { fieldId: string; reason: string };
 };
 
-const categoryOf = (key: string) => (key.startsWith("ca_540nr.") ? "state_local_tax" : "other");
+const categoryOf = (key: string) =>
+  key.startsWith("ca_540nr.") ? "state_local_tax" : key.startsWith("k1.") ? "k1" : "other";
 
 export function evaluateVariant(
   base: BaseScenario,
@@ -64,8 +65,7 @@ export function evaluateVariant(
   const field = (id: string) => {
     const [formId] = id.split(".");
     return result.forms.get(formId!)?.fields.find((each) => each.fieldId === id)?.result as
-      | FieldResult
-      | undefined;
+      FieldResult | undefined;
   };
   const value = (id: string) => {
     const each = field(id);
@@ -75,5 +75,7 @@ export function evaluateVariant(
     const form = result.forms.get(formId);
     return form?.mustFile.ok ? form.mustFile.value : undefined;
   };
-  return { result, field, value, files, pending: pendingInputs(result) };
+  // Every answer the return asks for, facts and decisions together.
+  const { pendingFacts, pendingDecisions } = pendingInputs(result);
+  return { result, field, value, files, pending: [...pendingFacts, ...pendingDecisions] };
 }

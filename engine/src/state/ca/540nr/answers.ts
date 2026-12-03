@@ -6,11 +6,14 @@
  * credit record that stops short (with the Form 540NR record's months), and
  * the name of a qualifying surviving spouse's child who is not a dependent.
  * Form 540NR has no principal residence block, so the residence is not asked.
+ * A separate return with a blind spouse asks Form 540's line 8 answer too.
  */
 
 import {
+  BLINDNESS_KEYS,
   CA_RENTERS_CREDIT_KEY,
   CA_RETURN_AMOUNT_KEYS,
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   RETURN_HEADER_KEYS,
   getDependentFacts,
   isClaimedDependent,
@@ -66,4 +69,21 @@ export function askedAnswers(
         }
       : {}),
   };
+}
+
+/*
+ * A separate return with a blind spouse asks whether the spouse had no gross
+ * income: line 8 is Form 540's rule (540/exemptions.ts), which counts that
+ * spouse (ca-rtc-2025::sec::s17054::f). Whether the spouse itemizes is not
+ * asked: line 18 takes Schedule CA (540NR) Part III line 30, which does not
+ * read it.
+ */
+export function separateReturnAnswers(
+  inputs: ResolverInputs,
+  found: Form540Answers | undefined,
+): Record<string, unknown> {
+  if (found === undefined) return {};
+  if (californiaFilingStatusOf(inputs) !== "married_filing_separately") return {};
+  if (inputs.factByKey.get(BLINDNESS_KEYS.spouse) !== true) return {};
+  return { [CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseNoGrossIncome]: found.spouseNoGrossIncome };
 }
