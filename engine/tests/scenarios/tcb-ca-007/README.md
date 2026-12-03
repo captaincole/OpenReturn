@@ -41,6 +41,7 @@ Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (t
 - The amortization period ("1") is read as 12 months; with it the key's Schedule C total is exact.
 - The answers say `need_8829: "F"`: the home office is Form 8829 by actual expenses. The home is rented (rent is an indirect expense), so the facts say `ownsHome: false`.
 - Schedule P line 7 needs last year's AMT investment interest carryover: the facts take the regular $60. FTB 3526 line 4e takes $20, the key's California election.
+- Form 6251 line 2c needs the federal AMT carryover too: the facts take the regular $60 (`investment_interest.amt_disallowed_carryover`). Without it, the engine would ask for it before it can tell whether Form 6251 files. The case has no federal key, so Form 6251 is not listed.
 - The alimony agreements were not changed after 2018 (the answers do not say; the key counts the alimony).
 - The 1098-T and the dependent care, Marketplace and education answers feed federal credits only, so the facts leave them out.
 

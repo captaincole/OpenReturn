@@ -22,6 +22,7 @@ const FORM_IDS = [
   "schedule-a",
   "schedule-b",
   "form-8960",
+  "form-6251",
 ];
 
 export const galadScenario: Scenario = {

@@ -30,7 +30,7 @@ function formInputs(
   info: Form2210FFilingInfo,
   answers: Form2210FAnswers,
 ): Form2210FInputs | undefined {
-  const amounts = partIReturnAmounts(form);
+  const amounts = partIReturnAmounts(form, info);
   if (!amounts || !info.filingStatus || waits(answers)) return undefined;
   return {
     taxAfterCredits: amounts.taxAfterCredits,

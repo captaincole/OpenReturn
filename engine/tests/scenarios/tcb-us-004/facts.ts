@@ -239,6 +239,12 @@ export const tcbUs004Facts: TaxFactRow[] = [
   ),
   fact(
     "investment_income",
+    INVESTMENT_INTEREST_KEYS.amtDisallowedCarryover,
+    650,
+    "Not in the case: Form 6251 line 2c takes last year's AMT carryover equal to the regular one.",
+  ),
+  fact(
+    "investment_income",
     INVESTMENT_INTEREST_KEYS.electedQualifiedDividendsAndGain,
     320,
     `${ANSWERS}: f4952.qualDivLineElectedInvest.`,
@@ -268,6 +274,12 @@ export const tcbUs004Facts: TaxFactRow[] = [
     "charitable.noncash",
     5000,
     `${ANSWERS}: scha_gft.nonCash50. Not read: the 11 gift facts below give line 12 (their FMVs add to the same 5,000).`,
+  ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    `${ANSWERS}: scha_gft gives the gifts as qualifiedContrCash and nonCash50 (50% limit organizations).`,
   ),
   /* f8283list: one fact per noncash gift (gifts.ts); Form 8283 lists them in three copies. */
   ...TCB_US_004_GIFTS.map(({ slug, gift }, index) =>

@@ -8,16 +8,19 @@
 import type { NoncashGiftFact } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { buildCopies, type Form8283Copy } from "./copies.js";
-import { isVarious, parseUsDate, SMALL_GIFT_LIMIT, testedAmount } from "./deduction.js";
+import { isVarious, parseMonthYear, parseUsDate } from "./dates.js";
+import { NO_TERMS, SMALL_GIFT_LIMIT, testedAmount, type GiftTerms } from "./deduction.js";
 import { sortRows, type Form8283Row } from "./rows.js";
 
 export { ROWS_PER_FORM, type Form8283Copy } from "./copies.js";
 export {
   giftDeduction,
   heldMoreThanOneYear,
+  NO_TERMS,
   reducedByStateTaxCredit,
   SMALL_GIFT_LIMIT,
   STATE_TAX_CREDIT_SAFE_HARBOR_RATE,
+  type GiftTerms,
 } from "./deduction.js";
 export { needsSectionB, SECTION_A_LIMIT, type Form8283Row } from "./rows.js";
 
@@ -29,10 +32,12 @@ export const VIN_LENGTH = 17;
 export type Column = "b" | "e" | "f" | "g" | "h";
 
 export interface Form8283Plan {
-  /* The deductions of every gift, before rounding; undefined while one waits. Schedule A line 12. */
+  /* The deductions of the year's gifts, before rounding; undefined while one waits. Schedule A line 12. */
   total: number | undefined;
   /* The total the must-file test reads: a waiting deduction counts at its FMV (the most it can be). */
   mustFileTotal: number;
+  /* The fact keys of the gifts of earlier years listed for their carryover (they file the form). */
+  carryoverFactKeys: string[];
   /* Section A rows, in the order the gifts were recorded. */
   rows: Form8283Row[];
   /* Section B rows, in the order the gifts were recorded. */
@@ -43,12 +48,30 @@ export interface Form8283Plan {
   copies: Form8283Copy[];
 }
 
-export function form8283Plan(facts: NoncashGiftFact[]): Form8283Plan {
-  const { sectionA, sectionB } = sortRows(facts);
-  const deductions = [...sectionA, ...sectionB].map((row) => row.deduction);
+/* A gift of an earlier year, listed again for its carryover; its deduction is in charitable.carryover. */
+export const isCarryoverGift = (fact: NoncashGiftFact): boolean =>
+  fact.gift.carriedOverFromYear !== undefined;
+
+/* The gifts made in the year: every gift fact but those listed for a carryover. */
+export const giftsOfTheYear = (facts: NoncashGiftFact[]): NoncashGiftFact[] =>
+  facts.filter((fact) => !isCarryoverGift(fact));
+
+/*
+ * The forms list every gift fact; the totals count only the year's gifts.
+ * A gift of an earlier year deducts on Schedule A line 13 through
+ * `charitable.carryover`, so line 12 never counts it twice.
+ */
+export function form8283Plan(facts: NoncashGiftFact[], terms: GiftTerms = NO_TERMS): Form8283Plan {
+  const { sectionA, sectionB } = sortRows(facts, terms);
+  const ofTheYear = new Set(giftsOfTheYear(facts).map((fact) => fact.factKey));
+  const deductions = [...sectionA, ...sectionB]
+    .filter((row) => ofTheYear.has(row.factKey))
+    .map((row) => row.deduction);
+  const tested = facts.filter((fact) => ofTheYear.has(fact.factKey));
   return {
     total: deductions.some((amount) => amount === undefined) ? undefined : sum(...deductions),
-    mustFileTotal: sum(...facts.map((fact) => testedAmount(fact.gift))),
+    mustFileTotal: sum(...tested.map((fact) => testedAmount(fact.gift, terms))),
+    carryoverFactKeys: facts.filter(isCarryoverGift).map((fact) => fact.factKey),
     rows: sectionA,
     sectionBRows: sectionB,
     sectionBFactKeys: sectionB.map((row) => row.factKey),
@@ -57,9 +80,12 @@ export function form8283Plan(facts: NoncashGiftFact[]): Form8283Plan {
 }
 
 /* Schedule A line 12 from the gift facts: undefined when there are none, or while one waits. */
-export function noncashGiftsTotal(facts: NoncashGiftFact[]): number | undefined {
-  if (facts.length === 0) return undefined;
-  return roundDollars(form8283Plan(facts).total);
+export function noncashGiftsTotal(
+  facts: NoncashGiftFact[],
+  terms: GiftTerms = NO_TERMS,
+): number | undefined {
+  if (giftsOfTheYear(facts).length === 0) return undefined;
+  return roundDollars(form8283Plan(facts, terms).total);
 }
 
 /* Column (a): the donee's name and address on one line. */
@@ -68,13 +94,17 @@ export function doneeNameAndAddress(row: Form8283Row): string {
   return `${name}, ${street}, ${city}, ${state} ${zip}`;
 }
 
-/* Column (b): the VIN, unless Form 1098-C is attached; zeros fill it to 17 characters on the left (line-1::b01). */
+/*
+ * Column (b): the VIN, unless Form 1098-C is attached; zeros fill it to 17
+ * characters on the left (line-1::b01). A blank VIN is no VIN: missing.
+ */
 export function vehicleIdentificationNumber(row: Form8283Row): string | undefined {
   const vehicle = row.gift.vehicle;
   if (row.gift.propertyType !== "vehicle" || !vehicle || vehicle.acknowledgmentAttached) {
     return undefined;
   }
-  return vehicle.vin?.trim().padStart(VIN_LENGTH, "0");
+  const vin = vehicle.vin?.trim();
+  return vin ? vin.padStart(VIN_LENGTH, "0") : undefined;
 }
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
@@ -85,7 +115,7 @@ const isPublicSecurity = (row: Form8283Row) => row.gift.propertyType === "public
 export function monthAndYear(date: string | undefined): string | undefined {
   if (date === undefined) return undefined;
   if (isVarious(date)) return date.trim();
-  const parsed = parseUsDate(date);
+  const parsed = parseUsDate(date) ?? parseMonthYear(date);
   return parsed && `${twoDigits(parsed.month)}/${parsed.year}`;
 }
 
@@ -100,10 +130,14 @@ export function dateAcquiredColumn(row: Form8283Row): string | undefined {
 
 /*
  * Column (g) (line-1::b04): not for a publicly traded security held more than
- * 12 months. The section 170(b)(1)(C)(iii) election that would print it has no fact.
+ * 12 months, "unless you elect to limit your deduction cost basis. See section
+ * 170(b)(1)(C)(iii)".
  */
+const basisLeftBlank = (row: Form8283Row): boolean =>
+  isPublicSecurity(row) && row.heldMoreThanOneYear === true && !row.basisElection;
+
 export function costBasisColumn(row: Form8283Row): number | undefined {
-  if (isPublicSecurity(row) && row.heldMoreThanOneYear === true) return undefined;
+  if (basisLeftBlank(row)) return undefined;
   return roundDollars(row.gift.costBasis);
 }
 
@@ -120,10 +154,9 @@ export function missingColumns(row: Form8283Row): Column[] {
   if (vinNeeded && vehicleIdentificationNumber(row) === undefined) missing.push("b");
   if (row.groupDeduction > SMALL_GIFT_LIMIT) {
     const shortHeldSecurity = isPublicSecurity(row) && row.heldMoreThanOneYear === false;
-    const longHeldSecurity = isPublicSecurity(row) && row.heldMoreThanOneYear === true;
     if (!shortHeldSecurity && dateAcquiredColumn(row) === undefined) missing.push("e");
     if (!row.gift.howAcquired?.trim()) missing.push("f");
-    if (!longHeldSecurity && costBasisColumn(row) === undefined) missing.push("g");
+    if (!basisLeftBlank(row) && costBasisColumn(row) === undefined) missing.push("g");
   }
   if (row.deduction === undefined) missing.push("h");
   return missing;

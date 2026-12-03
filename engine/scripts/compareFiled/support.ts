@@ -156,6 +156,7 @@ export const SIMPLE_FACT_KEYS = new Set<string>([
   "charitable.cash",
   "charitable.noncash",
   "charitable.carryover",
+  "charitable.carryover_from_form_8283_gift",
   "health_coverage.full_year_mec",
   "use_tax.owed_amount",
   "dependents.more_than_four_dependents",
@@ -164,6 +165,7 @@ export const SIMPLE_FACT_KEYS = new Set<string>([
 const DECISION_KEYS = new Set<string>([
   "decisions.itemize_vs_standard",
   "decisions.itemized.elect_general_sales_tax",
+  "decisions.charitable.capital_gain_fifty_percent_election",
   "decisions.refund.refund_full_overpayment_ca",
   "decisions.refund.refund_full_overpayment_federal",
   "decisions.scope.ca_residency",

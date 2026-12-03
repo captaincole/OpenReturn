@@ -10,7 +10,15 @@ import type {
   NoncashPropertyType,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
-import { giftDeduction, heldMoreThanOneYear, SMALL_GIFT_LIMIT, testedAmount } from "./deduction.js";
+import {
+  giftDeduction,
+  heldMoreThanOneYear,
+  NO_TERMS,
+  SMALL_GIFT_LIMIT,
+  testedAmount,
+  type GiftTerms,
+} from "./deduction.js";
+import { toFiftyPercentOrganization } from "./reductions.js";
 
 /* Section A: $5,000 or less per item or group (irs-8283-inst-2025::sec::which-sections-to-complete::b01). */
 export const SECTION_A_LIMIT = 5000;
@@ -23,15 +31,18 @@ export interface Form8283Row {
   /* The deduction of the gift's group of similar items (its own when alone), for the $500, $5,000 and $20,000 tests. */
   groupDeduction: number;
   heldMoreThanOneYear: boolean | undefined;
+  /* The section 170(b)(1)(C)(iii) election limits this gift to its basis, so column (g) prints (line-1::b04). */
+  basisElection: boolean;
 }
 
 export const groupKeyOf = (fact: { factKey: string; gift: NoncashGiftFactValue }): string =>
   fact.gift.similarItemsGroup ?? fact.factKey;
 
-function groupTotals(facts: NoncashGiftFact[]): Map<string, number> {
+function groupTotals(facts: NoncashGiftFact[], terms: GiftTerms): Map<string, number> {
   const totals = new Map<string, number>();
   for (const fact of facts) {
-    totals.set(groupKeyOf(fact), sum(totals.get(groupKeyOf(fact)), testedAmount(fact.gift)));
+    const amount = testedAmount(fact.gift, terms);
+    totals.set(groupKeyOf(fact), sum(totals.get(groupKeyOf(fact)), amount));
   }
   return totals;
 }
@@ -74,12 +85,16 @@ function sectionAAtAnyAmount(gift: NoncashGiftFactValue): boolean {
  * the section the entity completed (::b01: "Members in a pass-through entity
  * completing their own Form 8283 should complete the same section").
  */
-export function needsSectionB(gift: NoncashGiftFactValue, groupDeduction: number): boolean {
+export function needsSectionB(
+  gift: NoncashGiftFactValue,
+  groupDeduction: number,
+  terms: GiftTerms = NO_TERMS,
+): boolean {
   if (gift.passThrough) return gift.passThrough.entitySection === "B";
   const belowGoodUsed =
     gift.propertyType === "clothing_household" &&
     gift.goodUsedCondition === false &&
-    testedAmount(gift) > SMALL_GIFT_LIMIT;
+    testedAmount(gift, terms) > SMALL_GIFT_LIMIT;
   return belowGoodUsed || (groupDeduction > SECTION_A_LIMIT && !sectionAAtAnyAmount(gift));
 }
 
@@ -89,19 +104,23 @@ export interface SortedRows {
 }
 
 /* Each gift's row, in the order the gifts were recorded, sorted into the two sections. */
-export function sortRows(facts: NoncashGiftFact[]): SortedRows {
-  const groups = groupTotals(facts);
+export function sortRows(facts: NoncashGiftFact[], terms: GiftTerms = NO_TERMS): SortedRows {
+  const groups = groupTotals(facts, terms);
   const sorted: SortedRows = { sectionA: [], sectionB: [] };
   for (const fact of facts) {
     const groupDeduction = groups.get(groupKeyOf(fact)) ?? 0;
     const row: Form8283Row = {
       factKey: fact.factKey,
       gift: fact.gift,
-      deduction: giftDeduction(fact.gift),
+      deduction: giftDeduction(fact.gift, terms),
       groupDeduction,
       heldMoreThanOneYear: heldMoreThanOneYear(fact.gift),
+      basisElection:
+        terms.fiftyPercentElection === true &&
+        toFiftyPercentOrganization(fact.gift, terms) === true,
     };
-    (needsSectionB(fact.gift, groupDeduction) ? sorted.sectionB : sorted.sectionA).push(row);
+    const section = needsSectionB(fact.gift, groupDeduction, terms);
+    (section ? sorted.sectionB : sorted.sectionA).push(row);
   }
   return sorted;
 }

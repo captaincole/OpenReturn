@@ -187,6 +187,10 @@ const painting = (gift: Partial<NoncashGiftFactValue>): NoncashGiftFactValue => 
   appraiser: APPRAISER,
   doneeAcknowledgment: ACKNOWLEDGMENT,
   unrelatedUse: false,
+  /* Verbal: she bought or was given each painting; none is her own work or a gift from its artist. */
+  preparedByDonor: false,
+  /* The museum keeps the paintings: none was sold or traded in 2025. */
+  disposedWithoutCertification: false,
   ...gift,
 });
 
