@@ -8,6 +8,9 @@
 import { numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { formGap } from "../461/figures.js";
+import type { AmtInfo } from "../6251/adjustments.js";
+import { amtAmountsOf } from "../6251/amtAmounts.js";
+import { above26PercentBand, subjectToAmt } from "./amtException.js";
 import type {
   ForeignTaxInfo,
   Form1116Category,
@@ -28,7 +31,7 @@ import {
   INTEREST_ALLOCATION_LIMIT,
   TOP_INDIVIDUAL_RATE_2025,
   groupByCountry,
-  isHighTaxed,
+  highTaxedGroups,
   partIColumn,
   partIIRow,
   type PartIColumn,
@@ -78,7 +81,7 @@ export interface Form1116Set {
 const INTEREST_GAP =
   "Gross foreign income is more than $5,000, so investment, business, passive activity (rental), student loan or car loan interest is apportioned by the asset method (irs-1116-inst-2025::sec::line-4b::b01), and no fact holds the assets' basis.";
 const HIGH_TAX_GAP =
-  "Passive foreign tax is more than the top U.S. rate on the income: it is high-taxed income, reclassified out of the passive category (irs-1116-inst-2025::sec::line-13-2::b01), which the engine does not do.";
+  "A group of passive income (taxed at 15% or more, or under 15%: 26 CFR 1.904-4(c)(3)) bears foreign tax above the top U.S. rate on it: it is high-taxed income, reclassified out of the passive category (irs-1116-inst-2025::sec::line-13-2::b01), which the engine does not do.";
 /* Line 1b's compensation test (irs-1116-inst-2025::sec::line-1b::b01). */
 export const ALTERNATIVE_BASIS_COMPENSATION = 250000;
 
@@ -121,7 +124,13 @@ function partIOf(
     line3e: roundDollars(limitation.amounts.line3e),
     homeMortgageInterest: apportions ? limitation.amounts.homeMortgageInterest : 0,
   };
-  return columns.map((column) => partIColumn(column.sources, shared, limitation.bands));
+  // Worksheet A's share of the category's foreign gain, on each of its sources.
+  const share = limitation.capitalGainShares?.[each.category];
+  const withShare = (sources: ForeignTaxSource[]) =>
+    share === undefined
+      ? sources
+      : sources.map((source) => ({ ...source, capitalGainShare: share }));
+  return columns.map((column) => partIColumn(withShare(column.sources), shared, limitation.bands));
 }
 
 /* Lines 1–15 of one copy: what the category's own sources and the shared limit give. */
@@ -172,16 +181,17 @@ function draftCopy(
   };
 }
 
-/* Line 13: blank, or a gap for every copy when a passive column is high-taxed. */
+/* Line 13: blank, or a gap for every copy when a group of passive income is high-taxed (partI.ts highTaxedGroups). */
 function highTaxLine(drafts: CopyLines[], rate: number): Value {
   const passive = drafts.find((draft) => draft.category === "passive");
   if (passive === undefined) return 0;
   const { partI } = passive;
   if (!Array.isArray(partI)) return partI;
-  const high = partI.some((column, index) =>
-    isHighTaxed(column, passive.columns[index].partII, rate),
-  );
-  return high ? unsupported(HIGH_TAX_GAP) : 0;
+  const columns = partI.map((column, index) => ({
+    column,
+    sources: passive.columns[index].sources,
+  }));
+  return highTaxedGroups(columns, rate) ? unsupported(HIGH_TAX_GAP) : 0;
 }
 
 const FORM_461_GAP =
@@ -265,7 +275,7 @@ export interface SetAmounts {
   line20: Value;
   /* Line 10 of the category's copy; undefined while its answer is missing. */
   carryoverOf: (each: Form1116CategoryInfo) => number | undefined;
-  /* The rate of the high-taxed test (partI.ts isHighTaxed). */
+  /* The rate of the high-taxed test (partI.ts highTaxedGroups). */
   highTaxRate: number;
 }
 
@@ -275,12 +285,48 @@ export type AmountsOf = (
   foreignTax: ForeignTaxInfo,
 ) => SetAmounts;
 
-const regularAmounts: AmountsOf = (form, info, foreignTax) => ({
-  limitation: limitationOf(form, info, foreignTax.sources),
+const amountsWith = (
+  form: Accessor,
+  info: Form1116FilingInfo,
+  foreignTax: ForeignTaxInfo,
+  allowException: boolean,
+): SetAmounts => ({
+  limitation: limitationOf(form, info, foreignTax.sources, allowException),
   line20: regularTaxForCredit(form, info),
   carryoverOf: (each) => each.carryover,
   highTaxRate: TOP_INDIVIDUAL_RATE_2025,
 });
+
+/* Line 35 of a set, with the boycott gap that Schedule 3 line 1 keeps (credit.ts). */
+function line35Of(set: Form1116Set | Unsupported | undefined, foreignTax: ForeignTaxInfo): Value {
+  if (foreignTax.boycottGap !== undefined) return unsupported(foreignTax.boycottGap);
+  if (set === undefined || isGap(set)) return set;
+  return set.partIV === undefined || isGap(set.partIV) ? set.partIV : set.partIV.line35;
+}
+
+/*
+ * The return's amounts. A filer who takes the adjustment exception while Form
+ * 6251 line 17 is above the 26% band keeps it only when not subject to the AMT
+ * with it (amtException.ts): the test needs the credit with the exception and
+ * the AMT foreign tax credit (6251/amtAmounts.ts), both figured here.
+ */
+const regularAmounts: AmountsOf = (form, info, foreignTax) => {
+  const amounts = amountsWith(form, info, foreignTax, true);
+  const { limitation } = amounts;
+  if (limitation === undefined || isGap(limitation) || limitation.exceptionTaken !== true) {
+    return amounts;
+  }
+  if (!above26PercentBand(form, info)) return amounts;
+  const credit = line35Of(
+    form1116Set(form, info, () => amounts),
+    foreignTax,
+  );
+  const amtSet = form1116Set(form, info, amtAmountsOf(info as AmtInfo));
+  const subject = subjectToAmt(form, info, credit, line35Of(amtSet, foreignTax));
+  if (subject === false) return amounts;
+  if (subject === true) return amountsWith(form, info, foreignTax, false);
+  return { ...amounts, limitation: subject };
+};
 
 export function form1116Set(
   form: Accessor,

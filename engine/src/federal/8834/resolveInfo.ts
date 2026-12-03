@@ -28,6 +28,7 @@ export function electricVehicleCarryoversOf(inputs: ResolverInputs): Carryover[]
       amount: roundDollars(value.amount),
       passive: true,
       activity: value.activity,
+      basisIncreaseElection: value.basisIncreaseElection,
       changed: false,
     }));
 }

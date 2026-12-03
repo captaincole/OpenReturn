@@ -7,6 +7,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   NET_INVESTMENT_INCOME_KEYS,
   PRIOR_YEAR_KEYS,
   makePficFundFactKey,
@@ -201,4 +202,10 @@ export const leaneFacts: TaxFactRow[] = [
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0, "Verbal, 2026-11-23: none."),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, "Verbal, 2026-11-23: none."),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal, 2026-11-23: all of the foreign tax is creditable (the common case).",
+  ),
 ];

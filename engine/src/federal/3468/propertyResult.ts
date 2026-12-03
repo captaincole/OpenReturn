@@ -21,6 +21,8 @@ const NOT_THIS_YEAR =
   "Parts II to VI take property placed in service during the tax year (Part I line 5 is not in 2025); the engine does not model qualified progress expenditures.";
 const TRANSFER_GAP =
   "A section 6418 transfer is for the credits of Parts III, V and VI (irs-3468-inst-2025::sec::credit-transfers::b01).";
+const LESSEE_TRANSFER_GAP =
+  "A lessee's credit under a section 48(d) election (line 13) cannot be transferred under section 6418: it is not determined with respect to the lessee (irs-3800-inst-2025::sec::transfer-of-eligible-credits-under-section-6418::b01; 26 CFR 1.6418-2(a)(4)(iii)).";
 const ELECTIVE_GAP =
   "An individual makes the elective payment election only for the advanced manufacturing investment credit, Part IV (irs-3468-inst-2025::sec::elective-payment-under-section::b01); sections 48C, 48E and 48 allow it for applicable entities (applicable-entities::b01).";
 
@@ -49,6 +51,7 @@ export function electionGap(fact: InvestmentCreditPropertyFact): string | undefi
   if (credit.part !== "rehabilitation" && !placedIn2025(facility)) return NOT_THIS_YEAR;
   const transferable = ["advanced_energy", "clean_electricity", "energy"].includes(credit.part);
   if (transfer !== undefined && !transferable) return TRANSFER_GAP;
+  if (transfer !== undefined && facility.lessee !== undefined) return LESSEE_TRANSFER_GAP;
   if (electivePayment !== undefined && credit.part !== "advanced_manufacturing")
     return ELECTIVE_GAP;
   return undefined;
