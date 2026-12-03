@@ -75,9 +75,13 @@ function isInherited(dateAcquired: string): boolean {
  * II", sec::part-ii::b16), or a date that is not one. A two-digit year of sale
  * is in this century: the sales of a 2025 return are.
  */
-export function termOfDates(dateAcquired: string | undefined, dateSold: string): Term | undefined {
+export function termOfDates(
+  dateAcquired: string | undefined,
+  dateSold: string | undefined,
+): Term | undefined {
   if (dateAcquired !== undefined && isInherited(dateAcquired)) return "long";
-  const soldParts = printedDateParts(dateSold);
+  /* A stored fact can lack the date of sale, whatever its type says: then the dates settle nothing. */
+  const soldParts = dateSold === undefined ? undefined : printedDateParts(dateSold);
   const acquiredParts = dateAcquired === undefined ? undefined : printedDateParts(dateAcquired);
   if (soldParts === undefined || acquiredParts === undefined) return undefined;
   const soldYear = fullYear(soldParts, FIRST_YEAR_OF_THIS_CENTURY + CENTURY - 1);

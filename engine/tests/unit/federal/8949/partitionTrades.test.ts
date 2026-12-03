@@ -7,6 +7,7 @@ import {
   type TradeFactValue,
 } from "../../../../src/facts/index.js";
 import { partitionTrades } from "../../../../src/federal/8949/partitionTrades.js";
+import { termOfDates } from "../../../../src/federal/8949/term.js";
 
 type Fact = { key: string; category: string; value: unknown };
 
@@ -152,5 +153,11 @@ describe("partitionTrades: a sale with no basis (Form 8949 column (e))", () => {
       const { missingBasisKeys } = partitionTrades([sale({ costBasis })], new Map());
       expect(missingBasisKeys).toEqual([]);
     }
+  });
+});
+
+describe("termOfDates with a fact that lacks a date", () => {
+  it("settles nothing when the date of sale is missing", () => {
+    expect(termOfDates("01/02/2020", undefined)).toBeUndefined();
   });
 });
