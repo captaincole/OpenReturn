@@ -28,15 +28,24 @@ const farm: FarmFactValue = {
 };
 
 describe("Schedule CA Part I totals with a gap on a line they add", () => {
-  it("line 10 and line 27 column B, and Form 540 line 14, are gaps, not the other lines' sum", () => {
+  it("leave line 10 and line 27 column B and Form 540 lines 14 to 17 blank behind the line 6 gap, not the other lines' sum", () => {
     // Without the farm, jisao's own column B lines make line 27 column B an amount.
     expect(run(jisao.facts).value("schedule-ca.3.line.c27_subtractions")).toBeGreaterThan(0);
     const farmFact = stated(makeFarmFactKey("walnuts"), farm, "self_employment");
-    const { gap } = run(withFacts(jisao.facts, [farmFact]));
-    expect(gap("schedule-ca.0.line.b6_subtractions")).toBe(true);
-    expect(gap("schedule-ca.2.line.b10_subtractions")).toBe(true);
-    expect(gap("schedule-ca.3.line.c27_subtractions")).toBe(true);
-    expect(gap("form-540.line.14_ca_adjustments_subtractions")).toBe(true);
+    const { gap, value, behindGapOf } = run(withFacts(jisao.facts, [farmFact]));
+    const root = "schedule-ca.0.line.b6_subtractions";
+    expect(gap(root)).toBe(true);
+    for (const line of [
+      "schedule-ca.2.line.b10_subtractions",
+      "schedule-ca.3.line.c27_subtractions",
+      "form-540.line.14_ca_adjustments_subtractions",
+      "form-540.line.15_ca_agi_before_additions",
+      "form-540.line.17_ca_agi",
+    ]) {
+      expect(value(line), line).toBeUndefined();
+      expect(gap(line), line).toBe(false);
+      expect(behindGapOf(line), line).toBe(root);
+    }
   });
 });
 
