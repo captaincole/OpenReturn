@@ -82,12 +82,15 @@ export function resolve4562Info(inputs: ResolverInputs): Form4562FilingInfo {
   // MANUAL EDIT: every answer the form needs (lines.ts awaitsAnswers), asked again on the activity's fact.
   const separate = filingStatusOf(inputs) === "married_filing_separately";
   const waiting = activities.filter((activity) => awaitsAnswers(activity.depreciation, separate));
+  // A Form 3468 or Form 8911 property that names no asset, or whose credit waits, is asked on its own fact (creditBasis.ts).
+  const creditKeys = activities.flatMap(
+    (activity) => (activity.depreciation as ScopedDepreciation).creditBasis?.waiting ?? [],
+  );
+  const keys = [...waiting.map((activity) => activity.factKey), ...creditKeys];
   return {
     mustFile: { "form-4562": resolution },
     missingInputs: {
-      "form-4562": missingInputs(
-        Object.fromEntries(waiting.map((activity) => [activity.factKey, undefined])),
-      ),
+      "form-4562": missingInputs(Object.fromEntries(keys.map((key) => [key, undefined]))),
     },
     form4562Activities: activities,
   };

@@ -62,6 +62,10 @@ export interface ListedFigures {
 
 const qualifiedUse = (asset: DepreciableAsset) =>
   (asset.businessUsePercent ?? FULL_USE) - (asset.investmentUsePercent ?? 0);
+
+/* Listed property used more than 50% in a qualified business use (line 26); used 50% or less, it takes ADS (line 27). */
+export const qualifiedUseOver50 = (asset: DepreciableAsset) =>
+  qualifiedUse(asset) > QUALIFIED_USE_THRESHOLD;
 const yearOf = (date: string) => Number(date.split("-")[0]);
 const monthOf = (date: string) => Number(date.split("-")[1]);
 
@@ -227,7 +231,7 @@ function limited(asset: DepreciableAsset, row: RawRow): RawRow {
 
 /* One listed asset's Part V row. */
 export function listedFigures(asset: DepreciableAsset): ListedFigures {
-  const over50 = qualifiedUse(asset) > QUALIFIED_USE_THRESHOLD;
+  const over50 = qualifiedUseOver50(asset);
   const gap = rowGap(asset, over50);
   const raw = placedIn2025(asset) ? firstYearRow(asset, over50) : laterYearRow(asset, over50);
   const row = limited(asset, gap ? { ...raw, gap } : raw);

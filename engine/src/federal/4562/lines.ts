@@ -7,22 +7,26 @@
 
 import type {
   ActivityDepreciation,
-  AmortizedCost,
   DepreciableAsset,
   ScopedDepreciation,
 } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
+import { line42Costs } from "./amortization.js";
 import { assetGap, federalAssetFigures, placedIn2025, type FederalAssetFigures } from "./assets.js";
+import { methodsConflict, withClassElections } from "./classElections.js";
 import { withAllowedSection179 } from "./eligibility.js";
 import { section263aBasis, tableRows, type Line19Row } from "./partIII.js";
 import { partVFigures, type PartVFigures } from "./partV.js";
 import { section179Applies, section179Figures, type Section179Figures } from "./section179.js";
 
+export { amortizationExact, amortizationThisYear, line44 } from "./amortization.js";
 export { LINE_19_ROWS, type Line19Row } from "./partIII.js";
 
 export interface Form4562Figures {
   /* Why the engine does not figure line 22 for this activity, or undefined. */
   gap?: string;
+  /* Why lines 19 and 20 cannot be figured: an asset or the convention does not fit (its rows are gaps). */
+  rowsGap?: string;
   /* The assets of Parts II and III: placed in service in 2025, listed property left out. */
   assets: FederalAssetFigures[];
   section179: Section179Figures;
@@ -43,9 +47,6 @@ export interface Form4562Figures {
   waits: boolean;
 }
 
-const MONTHS = 12;
-const amortizationMonth = (cost: AmortizedCost) => Number(cost.beginsOn.split("-")[1]);
-
 /*
  * Who Must File (irs-4562-inst-2025::sec::who-must-file::b01): depreciation of
  * property placed in service in 2025, a section 179 deduction or carryover,
@@ -56,11 +57,12 @@ export function mustFile4562(depreciation: ActivityDepreciation | undefined): bo
   return (
     (depreciation.assets?.length ?? 0) > 0 ||
     (depreciation.section179Carryover ?? 0) > 0 ||
-    (depreciation.amortizedCosts?.length ?? 0) > 0
+    line42Costs(depreciation).length > 0 ||
+    // irs-4562-inst-2025::sec::line-43::b01: research or experimental amortization of earlier years "must be reported on line 43".
+    (depreciation.priorYearResearchAmortization ?? 0) > 0
   );
 }
 
-const TAX_YEAR = "2025-";
 /* irs-4562-inst-2025::sec::recovery-period-for-most-property::b02: the mid-quarter test. */
 const MID_QUARTER_SHARE = 0.4;
 const LAST_QUARTER_START = "2025-10-01";
@@ -94,15 +96,14 @@ export function midQuarterApplies(
  * more it is a gap. It returns the reason when a stated convention disagrees.
  */
 function conventionGap(depreciation: ScopedDepreciation): string | undefined {
+  // cfr-26-2025::sec::s1.168(d)-1::b-3-i: property placed in service and disposed of in the same year is left out.
   const personal = (depreciation.assets ?? []).filter(
-    (asset) => asset.convention !== "MM" && placedIn2025(asset),
+    (asset) => asset.convention !== "MM" && placedIn2025(asset) && asset.sameYearExit === undefined,
   );
   if (personal.length === 0) return undefined;
   if (depreciation.personalPropertyInOtherActivities) return MID_QUARTER_ACROSS_ACTIVITIES_GAP;
-  const basis = (asset: DepreciableAsset) =>
-    federalAssetFigures(asset).cost - federalAssetFigures(asset).section179;
   const items = personal.map((asset) => ({
-    basis: basis(asset),
+    basis: federalAssetFigures(asset).depreciableBasis,
     placedInService: asset.placedInService,
   }));
   const expected = midQuarterApplies(items) ? "MQ" : "HY";
@@ -111,19 +112,24 @@ function conventionGap(depreciation: ScopedDepreciation): string | undefined {
     : undefined;
 }
 
+/* Why lines 19 and 20 cannot be figured: an asset whose answers do not fit, or the convention. */
+function rowsGapOf(depreciation: ScopedDepreciation): string | undefined {
+  const assets = depreciation.assets ?? [];
+  return assets.map(assetGap).find((reason) => reason !== undefined) ?? conventionGap(depreciation);
+}
+
 /* Why the activity's line 22 is a case the engine does not handle. */
 function activityGap(depreciation: ScopedDepreciation, partV: PartVFigures): string | undefined {
   if (depreciation.section179dGap) return depreciation.section179dGap;
   if (depreciation.acquisitionGap) return depreciation.acquisitionGap;
   if (depreciation.methodChangeGap) return depreciation.methodChangeGap;
+  if (depreciation.creditBasis?.gap) return depreciation.creditBasis.gap;
   const assets = depreciation.assets ?? [];
   const assetReason = assets.map(assetGap).find((reason) => reason !== undefined);
   if (assetReason) return assetReason;
   if (partV.gap) return partV.gap;
   const conventionReason = conventionGap(depreciation);
   if (conventionReason) return conventionReason;
-  if ((depreciation.amortizedCosts ?? []).some((cost) => !cost.beginsOn.startsWith(TAX_YEAR)))
-    return "A cost listed as beginning amortization in 2025 began in another year; older amortization belongs in the line 43 amount.";
   return section179Line12(depreciation).gap;
 }
 
@@ -142,7 +148,7 @@ function section179Line12(depreciation: ScopedDepreciation): {
   if (scoped !== undefined)
     return { ...scoped, waits: scoped.gap === undefined && scoped.line12 === undefined };
   const own = section179Figures(depreciation);
-  return { line12: own.line12, gap: own.gap, waits: own.waits };
+  return { line12: own.line12, gap: own.gap ?? own.line7Gap, waits: own.waits };
 }
 
 /* Line 14: the special allowance of the Part III assets; blank with none, undefined while one waits. */
@@ -155,10 +161,11 @@ function specialAllowanceLine(assets: FederalAssetFigures[]): number | undefined
 
 /* Parts I–IV for one activity. */
 export function form4562Figures(stated: ScopedDepreciation): Form4562Figures {
-  // An election on property that is not section 179 property is not allowed (eligibility.ts).
-  const depreciation = withAllowedSection179(stated);
+  // An election on property that is not section 179 property is not allowed (eligibility.ts); a class election covers the class (classElections.ts).
+  const depreciation = withClassElections(withAllowedSection179(stated));
+  // Part III: an asset that left the business in the year it was placed in service has no depreciation (assets.ts).
   const assets = (depreciation.assets ?? [])
-    .filter((asset) => !asset.listedProperty)
+    .filter((asset) => !asset.listedProperty && asset.sameYearExit === undefined)
     .map(federalAssetFigures);
   const partV = partVFigures(depreciation);
   const gap = activityGap(depreciation, partV);
@@ -166,7 +173,10 @@ export function form4562Figures(stated: ScopedDepreciation): Form4562Figures {
   const { line12, waits: line12Waits } = section179Line12(depreciation);
   const assetsWait = assets.some((figures) => figures.depreciation === undefined);
   const listedWait = partV.rows26.length + partV.rows27.length > 0 && partV.line28 === undefined;
-  const waits = assetsWait || listedWait || line12Waits;
+  // A credit property that waits for its link or its credit (creditBasis.ts); a class with two methods.
+  const answersWait =
+    (depreciation.creditBasis?.waiting.length ?? 0) > 0 || methodsConflict(depreciation);
+  const waits = assetsWait || listedWait || line12Waits || answersWait;
   const line14 = specialAllowanceLine(assets);
   const line15 = roundDollars(depreciation.section168f1Depreciation);
   const line16 = roundDollars(depreciation.otherDepreciation);
@@ -187,6 +197,7 @@ export function form4562Figures(stated: ScopedDepreciation): Form4562Figures {
         );
   return {
     gap,
+    rowsGap: rowsGapOf(depreciation),
     assets,
     section179,
     line12,
@@ -202,35 +213,6 @@ export function form4562Figures(stated: ScopedDepreciation): Form4562Figures {
     partV,
     waits,
   };
-}
-
-/* Line 42 column (f), cents kept: the amount over the period, times the months of the period in 2025. */
-export function amortizationExact(cost: AmortizedCost, amount = cost.amount): number {
-  const monthsIn2025 = Math.min(cost.periodMonths, MONTHS - amortizationMonth(cost) + 1);
-  return (amount / cost.periodMonths) * monthsIn2025;
-}
-
-/* Line 42 column (f) as printed: rounded to the dollar. */
-export function amortizationThisYear(cost: AmortizedCost, amount = cost.amount): number {
-  return roundDollars(amortizationExact(cost, amount));
-}
-
-/*
- * Line 44: line 42 column (f) plus line 43. Column (f) follows
- * irs-4562-inst-2025::sec::line-42 ("Dividing the amount in column (c) by the
- * number of months over which the costs are to be amortized and multiplying the
- * result by the number of months in the amortization period included in your
- * tax year"). The total adds the column with its cents and rounds once:
- * "If you have to add two or more amounts to figure the amount to enter on a
- * line, include cents when adding the amounts and round off only the total"
- * (irs-1040-inst-2025::sec::rounding-off-to-whole::b01). Undefined when the
- * activity amortizes nothing.
- */
-export function line44(depreciation: ActivityDepreciation | undefined): number | undefined {
-  const costs = depreciation?.amortizedCosts ?? [];
-  const prior = depreciation?.priorYearAmortization;
-  if (costs.length === 0 && prior === undefined) return undefined;
-  return roundDollars(sum(...costs.map((cost) => amortizationExact(cost)), prior));
 }
 
 export const BOTH_DEPRECIATION_ANSWERS =
@@ -289,7 +271,8 @@ export function awaitsAnswers(
   marriedFilingSeparately = false,
 ): boolean {
   if (!depreciation || !mustFile4562(depreciation)) return false;
-  const figures = form4562Figures(depreciation);
+  // A credit property the form waits for is asked on its own fact (resolveInfo.ts, creditBasis.ts).
+  const figures = form4562Figures({ ...depreciation, creditBasis: undefined });
   if (figures.waits || figures.partV.missingAnswers.length > 0) return true;
   return (
     marriedFilingSeparately &&

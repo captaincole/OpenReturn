@@ -5,7 +5,7 @@
  */
 
 import type { InvestmentCreditFacility, RehabilitationInvestment } from "../../facts/index.js";
-import { unsupported } from "../../types.js";
+import type { Unsupported } from "../../types.js";
 import { ISODate, isoDate } from "../../values.js";
 import { yesNo } from "./cells.js";
 import { times } from "./lines.js";
@@ -65,7 +65,8 @@ export function rehabilitationLines(
   const lines = statedLines(investment);
   const placed = facility.placedInService < `${TAX_YEAR + 1}-01-01`;
   if (!placed && investment.progressExpenditureElection === true) {
-    const gap = unsupported(PROGRESS_GAP);
+    // unsupported(PROGRESS_GAP), written out: types.ts reads the facts, and Form 4562's activity scope reads this part (propertyResult.ts).
+    const gap = { ok: false, reason: PROGRESS_GAP, unsupported: true } satisfies Unsupported;
     return { lines: { ...lines, "1j": gap, "3": gap }, total: 0, gap: PROGRESS_GAP };
   }
   const qualifies = placed && substantiallyRehabilitated(investment);
