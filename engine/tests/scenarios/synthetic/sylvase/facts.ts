@@ -6,6 +6,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   INTERNATIONAL_BOYCOTT_FACTOR_KEY,
   INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
@@ -229,5 +230,11 @@ export const sylvaseFacts: TaxFactRow[] = [
     INTERNATIONAL_BOYCOTT_FACTOR_KEY,
     sylvaseFactor,
     "Stated by Sylvase: purchases, sales and payroll by operation (her share for the partnership), and her totals abroad.",
+  ),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
   ),
 ];

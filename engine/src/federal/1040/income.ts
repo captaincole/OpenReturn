@@ -208,7 +208,9 @@ export const line5a = (_: unknown, info: Form1040FilingInfo) =>
 // MANUAL EDIT: with a Form 8915-F, its line 15 and the plan part of line 32 (federal/8915-f/receivers.ts).
 export function line5b(_: unknown, info: Form1040FilingInfo) {
   if (info.pensionDistributionsGap) return unsupported(info.pensionDistributionsGap);
-  const rows = roundDollars(info.pensionDistributions?.taxable);
+  // MANUAL EDIT: a pension the Simplified Method does not cover takes the General Rule (federal/1040/pensionRows.ts).
+  const gap = info.pensionDistributions?.taxableGap;
+  const rows = gap ? unsupported(gap) : roundDollars(info.pensionDistributions?.taxable);
   const disaster = info.form8915FReturn;
   // MANUAL EDIT: a retired public safety officer's premium exclusion comes off line 5b (incomeAnswers.ts).
   if (!disaster) return line5bLessPso(rows, info);
@@ -309,9 +311,19 @@ export function line8(form: Form) {
 }
 
 /*
+ * A part of line 9 that waits: lines 4a, 5a or 6a hold an amount and the
+ * taxable line beside it is blank while an answer is asked (a code T Roth IRA,
+ * a pension's Simplified Method, the Roth IRA answers, an MFS filer's
+ * lived-apart answer).
+ */
+const waitsBeside = (form: Form, slot: unknown, line: "line.4b" | "line.5b" | "line.6b") =>
+  slot !== undefined && form[line] === undefined;
+
+/*
  * MANUAL EDIT: irs-1040-inst-2025::sec::instructions-for-schedule-1::b01. Line 8
  * is Schedule 1 line 10. While Schedule 1 is filed and line 10 is blank, line 9
- * waits: sum() would add 0 and give a total that looks complete. A gap while a
+ * waits: sum() would add 0 and give a total that looks complete. So does a
+ * taxable line 4b, 5b or 6b that waits (waitsBeside). A gap while a
  * Form 4563 fact holds income that no Form 4563 excludes (federal/4563/results.ts),
  * and while Form 8854 holds expatriation income the return does not carry
  * (federal/8854/gaps.ts).
@@ -319,7 +331,10 @@ export function line8(form: Form) {
 export const line9 = (form: Form, info: Form1040FilingInfo) =>
   incomeNotExcludedGap(info) ??
   expatriationIncomeGap(info) ??
-  (info.mustFile?.["schedule-1"]?.value === true && form["line.8"] === undefined
+  ((info.mustFile?.["schedule-1"]?.value === true && form["line.8"] === undefined) ||
+  waitsBeside(form, info.iraDistributions, "line.4b") ||
+  waitsBeside(form, info.pensionDistributions, "line.5b") ||
+  waitsBeside(form, info.socialSecurityBenefits, "line.6b")
     ? undefined
     : sum(
         form["line.1z"],

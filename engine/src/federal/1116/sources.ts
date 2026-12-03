@@ -23,6 +23,7 @@ import { sum } from "../../money.js";
 import { form8621Fund } from "../8621/fund.js";
 import { entityTitle, type PassThroughEntity } from "../passThrough/items.js";
 import { receivedAmounts, type Receipt } from "../passThrough/receipts.js";
+import { isSection901jCountry } from "./countries.js";
 
 export type { ForeignIncomeCategory, ForeignIncomeKind };
 
@@ -69,6 +70,16 @@ const positive = (amount: number | undefined) => typeof amount === "number" && a
  * (irs-1116-inst-2025::sec::specific-instructions::b02).
  */
 export const RIC_COUNTRY = "RIC";
+
+/*
+ * A payee statement's income is passive (interest, dividends,
+ * irs-pub-514-2025::sec::passive-category-income::b01), unless its country is
+ * on the section 901(j) list: that income "is a separate category of foreign
+ * income ... check box e" (irs-pub-514-2025::sec::taxes-for-which-you-can-only-take-an::b03),
+ * so the election, which needs all of it passive, does not apply.
+ */
+const categoryOf = (country: string | undefined): ForeignIncomeCategory =>
+  isSection901jCountry(country) ? "section_901j" : "passive";
 
 /* Column (l) for a foreign account's tax: its one date, else "Various", as partI.ts prints a row of several. */
 const datePaidOf = (dates: readonly string[]): string | undefined =>
@@ -125,7 +136,7 @@ function dividendSources(facts: ReadonlyArray<FactRow>): ForeignTaxSource[] {
         factKey,
         payer: dividends.payerName,
         country: statement?.country ?? RIC_COUNTRY,
-        category: "passive",
+        category: categoryOf(statement?.country),
         incomeKind: "dividends",
         grossIncome: statement?.grossIncome,
         qualifiedDividends: statement?.qualifiedDividends,
@@ -154,7 +165,7 @@ function interestSources(facts: ReadonlyArray<FactRow>): ForeignTaxSource[] {
         factKey,
         payer: interest.payerName,
         country: statement?.country ?? interest.box7,
-        category: "passive",
+        category: categoryOf(statement?.country ?? interest.box7),
         incomeKind: "interest",
         grossIncome: statement?.grossIncome,
         foreignTaxPaid: interest.box6 ?? 0,
@@ -216,7 +227,7 @@ function trustSource(entity: PassThroughEntity, foreignTaxPaid: number): Foreign
     factKey: entity.key,
     payer: entity.name,
     country: statement?.country,
-    category: "passive",
+    category: categoryOf(statement?.country),
     incomeKind: statement?.incomeKind ?? "dividends",
     grossIncome: statement?.grossIncome,
     qualifiedDividends: statement?.qualifiedDividends,

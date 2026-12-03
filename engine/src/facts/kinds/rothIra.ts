@@ -4,6 +4,10 @@
  * taxpayer states them, from last year's Form 8606 and their records.
  */
 
+import {
+  hasDistributionCode,
+  type RetirementDistributionFactValue,
+} from "./retirementDistribution.js";
 import type { IraOwner } from "./traditionalIra.js";
 
 export interface RothIraFactValue {
@@ -68,4 +72,41 @@ export function readRothIraFact(
   return AMOUNT_FIELDS.every((field) => isAmount(fields[field]))
     ? (value as RothIraFactValue)
     : undefined;
+}
+
+/*
+ * A boolean per person with a Roth IRA distribution coded T: "Distribution
+ * code T is shown in box 7 of Form 1099-R and you made a contribution
+ * (including a conversion) to a Roth IRA for 2020 or an earlier year" (enter
+ * -0- on line 4b, without Form 8606: irs-1040-inst-2025::sec::attach-form-s-1099-r-to::b02).
+ * Code T says the person reached 59½, died or is disabled, and the payer does
+ * not know whether the 5-year period is met (irs-1099r-inst-2025); a first
+ * contribution for 2020 or earlier meets it (usc-26-2025::sec::s408a::d-2-B).
+ */
+export function makeRothContributionFor2020OrEarlierKey(owner: IraOwner): string {
+  return `retirement.roth_ira.${owner}.contribution_for_2020_or_earlier`;
+}
+
+export function readRothContributionFor2020OrEarlier(
+  factByKey: ReadonlyMap<string, unknown>,
+  owner: IraOwner,
+): boolean | undefined {
+  const value = factByKey.get(makeRothContributionFor2020OrEarlierKey(owner));
+  return typeof value === "boolean" ? value : undefined;
+}
+
+/*
+ * A code T row whose owner answered yes: a qualified distribution, so not on
+ * Form 8606 line 19 (irs-8606-inst-2025::sec::line-19::b01, exclusions 4 and 7)
+ * and 0 on Form 1040 line 4b.
+ */
+export function isQualifiedCodeT(
+  row: RetirementDistributionFactValue,
+  factByKey: ReadonlyMap<string, unknown>,
+): boolean {
+  return (
+    hasDistributionCode(row, ["T"]) &&
+    !hasDistributionCode(row, ["J"]) &&
+    readRothContributionFor2020OrEarlier(factByKey, row.owner ?? "taxpayer") === true
+  );
 }

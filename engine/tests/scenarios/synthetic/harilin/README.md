@@ -15,7 +15,9 @@ changed", not "the engine is wrong".
 - The cooperative's Forms 1099-PATR show $64,000 of patronage dividends and
   per-unit retain allocations (Schedule F line 3a), of which $58,000 are
   qualified payments (box 7). Box 6 passes $2,500 of the cooperative's
-  section 199A(g) deduction through to him.
+  section 199A(g) deduction through to him. The attachment reports all
+  $64,000 as qualified items of income, none from a specified service
+  business, so all of line 3b is QBI.
 - He allocates the farm's expenses by bushels delivered (26 CFR
   1.199A-7(f)(2)): the QBI allocable to the qualified payments is $11,500, and
   the W-2 wages allocable to them are $15,000.

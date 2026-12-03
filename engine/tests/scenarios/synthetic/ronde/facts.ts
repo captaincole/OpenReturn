@@ -8,6 +8,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   SPOUSE_KEYS,
   makeDependentFactKey,
   makeDividendFactKey,
@@ -190,5 +191,11 @@ export const rondeFacts: TaxFactRow[] = [
     makeElectricVehiclePassiveCreditFactKey("harbor-electric-vans"),
     VAN_CREDIT,
     "2024 Form 8582-CR line 5 less line 37, from last year's return (stated; #79).",
+  ),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal: all of the foreign tax on the payee statements is creditable (the common case).",
   ),
 ];

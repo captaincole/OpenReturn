@@ -5,8 +5,10 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   makeDividendFactKey,
   makeRetirementDistributionFactKey,
+  makeRothIraFactKey,
   makeSaversCreditFactKey,
   makeTraditionalIraFactKey,
   type SaversCreditFactValue,
@@ -220,7 +222,11 @@ describe("Form 8880 columns", () => {
       nondeductibleContributions: 0,
       rolledOver: 5000,
     });
-    const run = evaluate(factsWith({}, [direct, roth, traditional]));
+    // Form 8606 Part III: the $1,500 is within the contribution basis, so line 4b waits for nothing.
+    const rothAnswers = row("retirement", makeRothIraFactKey("taxpayer"), {
+      contributionBasis: 4000,
+    });
+    const run = evaluate(factsWith({}, [direct, roth, traditional, rothAnswers]));
     // The Roth IRA's 1,500 plus Dorian's 300, in both columns.
     expect(run.line("0.line.4_certain_distributions_col_a")).toBe(1800);
     expect(run.line("0.line.4_certain_distributions_col_b")).toBe(1800);
@@ -276,7 +282,9 @@ describe("Form 8880 stops and gaps", () => {
       box1a: 10,
       box7: 1,
     });
-    const run = evaluate(factsWith({}, [dividend]));
+    // All of it creditable: the common answer the election asks (schedule-3-F5, F6).
+    const creditable = row("foreign", FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable, false);
+    const run = evaluate(factsWith({}, [dividend, creditable]));
     expect(run.value("schedule-3", "0.line.1")).toBe(1);
     expect(run.line("1.credit_limit_worksheet.2_schedule_3_credits_total")).toBeGreaterThanOrEqual(
       1,

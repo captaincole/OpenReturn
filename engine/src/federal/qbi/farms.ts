@@ -1,5 +1,7 @@
 import { farmOwnerOf, farmsOnReturn, type FarmFactValue } from "../../facts/index.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
+import { cooperativeTaxable } from "../schedule-f/income.js";
 import { netFarmProfit } from "../schedule-f/lines.js";
 import type { QbiBusiness } from "./filingInfo.js";
 
@@ -40,6 +42,42 @@ export function farmsWithoutQualifiedPaymentsAnswer(inputs: ResolverInputs): str
   return qbiFarms(inputs)
     .filter((farm) => isPatron(farm.value) && farm.value.cooperativeQualifiedPayments === undefined)
     .map((farm) => farm.key);
+}
+
+/* The patron farms whose qualified items of income (the 1099-PATR attachment) are not stated: Cade asks. */
+export function farmsWithoutQualifiedItemsAnswer(inputs: ResolverInputs): string[] {
+  return qbiFarms(inputs)
+    .filter(
+      (farm) =>
+        isPatron(farm.value) &&
+        (farm.value.cooperativeQualifiedItems === undefined ||
+          farm.value.cooperativeSstbQualifiedItems === undefined),
+    )
+    .map((farm) => farm.key);
+}
+
+export const SSTB_COOPERATIVE_ITEMS_GAP =
+  "A cooperative reports qualified items of income from a specified service trade or business on Form 1099-PATR, and taxable income before the QBI deduction may be above the threshold: they are QBI only below it (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b20), and the phase-in of such items is not modeled.";
+
+/*
+ * The part of line 3b that is not QBI
+ * (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b20): line 3b less
+ * the qualified items of income the cooperatives report, at least 0. The
+ * items from an SSTB count only at or below the threshold: with any, the
+ * part is a gap unless the income bound is at or below it. Undefined while
+ * unanswered; 0 for a farm that is no patron.
+ */
+function cooperativeNotQbi(
+  farm: FarmFactValue,
+  incomeMayExceedThreshold: () => boolean,
+): number | { gap: string } | undefined {
+  if (!isPatron(farm)) return 0;
+  const items = farm.cooperativeQualifiedItems;
+  const sstbItems = farm.cooperativeSstbQualifiedItems;
+  if (items === undefined || sstbItems === undefined) return undefined;
+  if (sstbItems > 0 && incomeMayExceedThreshold()) return { gap: SSTB_COOPERATIVE_ITEMS_GAP };
+  const reported = roundDollars(sum(items, sstbItems));
+  return atLeast(0, sum(cooperativeTaxable(farm)) - reported);
 }
 
 /*
@@ -92,17 +130,22 @@ export interface FarmQbiContext {
   planDeduction: number | undefined;
   /* The plan deduction names no business while two or more are on the return. */
   planGap: string | undefined;
+  /* Taxable income before the QBI deduction may be above the threshold (qbi/incomeBound.ts). */
+  incomeMayExceedThreshold: () => boolean;
 }
 
 /*
- * A farm's QBI row. Its QBI waits while a patron's qualified payments are not
- * stated. With some, Form 8995-A line 14 takes the patron reduction from
- * Schedule D (Form 8995-A); the QBI itself does not change.
+ * A farm's QBI row: line 34 less the patronage dividends that are not QBI
+ * (cooperativeNotQbi). Its QBI waits while a patron's qualified payments or
+ * qualified items are not stated. With qualified payments, Form 8995-A line 14
+ * takes the patron reduction from Schedule D (Form 8995-A).
  */
 export function farmQbiBusiness(farm: FarmOnReturn, context: FarmQbiContext): QbiBusiness {
   const { key, value, owner } = farm;
   const line34 = netFarmProfit(value, key);
   const qualifiedPayments = qualifiedPaymentsOf(value);
+  const notQbi = cooperativeNotQbi(value, context.incomeMayExceedThreshold);
+  const known = line34.kind === "amount" && qualifiedPayments !== undefined;
   return {
     factKey: key,
     kind: "business",
@@ -111,10 +154,12 @@ export function farmQbiBusiness(farm: FarmOnReturn, context: FarmQbiContext): Qb
     ein: value.ein,
     // Farming is a section 162 trade or business and not on the SSTB list (irs-8995-inst-2025::sec::determining-your-qualified-trades-or::b01, ::b04).
     specifiedService: false,
-    netProfit:
-      line34.kind === "amount" && qualifiedPayments !== undefined ? line34.amount : undefined,
+    netProfit: known && typeof notQbi === "number" ? line34.amount - notQbi : undefined,
     retirementPlanDeduction: context.activities === 1 ? context.planDeduction : undefined,
-    qbiGap: line34.kind === "gap" ? line34.reason : context.planGap,
+    qbiGap:
+      line34.kind === "gap"
+        ? line34.reason
+        : (context.planGap ?? (typeof notQbi === "object" ? notQbi.gap : undefined)),
     w2WagesPaid: value.w2WagesPaid,
     qualifiedPropertyUbia: value.qualifiedPropertyUbia,
     qualifiedPayments,

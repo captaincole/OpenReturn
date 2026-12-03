@@ -6,7 +6,7 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
-import { roundDollars } from "../../money.js";
+import { roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { hasFundingDistribution } from "../8889/receivers.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
@@ -72,25 +72,58 @@ export const qcdExclusion = (info: Form1040FilingInfo) =>
   cappedPerPerson(answers(info)?.qcd ?? {}, QCD_LIMIT_PER_PERSON, joint(info));
 
 const QCD_WITH_8606 =
-  "A qualified charitable distribution from an IRA with basis: the distribution is first paid out of taxable income (irs-1040-inst-2025::sec::attach-form-s-1099-r-to::b03), and Form 8606 does not take it off yet.";
+  "A qualified charitable distribution from an IRA with basis that is not the whole of the code Y 1099-Rs: Form 8606 line 7 leaves out every code Y row (irs-8606-inst-2025::sec::line-7::b01), so the part that is not a QCD, or a QCD over the $108,000 limit, is not on line 15c, and the engine does not add it.";
 const QCD_WITH_8915F =
   "A qualified charitable distribution with a Form 8915-F disaster distribution is not modeled.";
+
+type Owner = "taxpayer" | "spouse";
+
+/* A person's QCD, at most $108,000; the spouse's counts on a joint return only (lines.ts). */
+const ownQcd = (info: Form1040FilingInfo, owner: Owner) =>
+  owner === "spouse" && !joint(info)
+    ? 0
+    : cappedPerPerson({ taxpayer: answers(info)?.qcd?.[owner] }, QCD_LIMIT_PER_PERSON, false);
+
+/*
+ * The QCDs that come off line 4b. A Form 8606 Part I filer's code Y rows are
+ * not on Form 8606 line 7 (retirementSlots.ts qcdRowsOffForm8606), so line
+ * 15c already leaves them out: nothing more comes off when the person's QCD
+ * is the whole of those rows, and it is a gap otherwise.
+ */
+function qcdOffLine4b(info: Form1040FilingInfo): number | Unsupported {
+  const offForm8606 = info.iraDistributions?.qcdRowsOffForm8606 ?? {};
+  const owners: Owner[] = ["taxpayer", "spouse"];
+  const kept = owners.filter((owner) => offForm8606[owner] !== undefined);
+  if (kept.some((owner) => roundDollars(ownQcd(info, owner)) !== roundDollars(offForm8606[owner])))
+    return unsupported(QCD_WITH_8606);
+  return sum(
+    ...owners.filter((owner) => !kept.includes(owner)).map((owner) => ownQcd(info, owner)),
+  );
+}
 
 /*
  * Exception 3: "If the total amount distributed is a QCD, enter -0- on line
  * 4b. If only part of the distribution is a QCD, enter the part that is not a
  * QCD on line 4b" (attach-form-s-1099-r-to::b03). Takes the QCDs off line 4b,
- * no more than line 4b. With Form 8606 or Form 8915-F it is a gap.
+ * no more than line 4b. "If your IRA includes nondeductible contributions, the
+ * distribution is first considered to be paid out of otherwise taxable
+ * income" (same block): with Form 8606, see qcdOffLine4b. With Form 8915-F it
+ * is a gap.
  */
 export function line4bLessQcd<T extends number | Unsupported | undefined>(
   line4b: T,
   info: Form1040FilingInfo,
-): T | number | Unsupported {
-  const qcd = qcdExclusion(info);
-  if (qcd === 0 || typeof line4b !== "number") return line4b;
-  if ((info.iraDistributions?.form8606Filers ?? 0) > 0) return unsupported(QCD_WITH_8606);
+): T | number | Unsupported | undefined {
+  if (typeof line4b !== "number") return line4b;
+  // A code Y row's QCD is asked (answers.ts): line 4b waits for it.
+  const found = answers(info);
+  if (found?.qcdCodedOwners.some((owner) => found.qcd[owner] === undefined)) return undefined;
+  const rowsOffForm8606 = Object.values(info.iraDistributions?.qcdRowsOffForm8606 ?? {});
+  if (qcdExclusion(info) === 0 && !rowsOffForm8606.some((gross) => (gross ?? 0) > 0)) return line4b;
   if (info.form8915FReturn) return unsupported(QCD_WITH_8915F);
-  return line4b - excludedPart(line4b, qcd);
+  const off = qcdOffLine4b(info);
+  if (typeof off !== "number") return off;
+  return line4b - excludedPart(line4b, off);
 }
 
 /* "If Exception 3 applies to you, check box 2 on line 4c" (line-4c::b01). */

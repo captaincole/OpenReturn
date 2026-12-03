@@ -85,6 +85,8 @@ const farm: FarmRentalFactValue = {
   priorYearUnallowedLoss: 0,
   allInvestmentAtRisk: true,
   materiallyParticipated: true,
+  // Not a trade or business for the QBI deduction: she claims no safe harbor, so no Form 8995 files.
+  qualifiedBusiness: false,
 };
 
 const idFact = (suffix: string, value: string) =>

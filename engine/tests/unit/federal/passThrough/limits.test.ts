@@ -420,7 +420,7 @@ describe("routing", () => {
     expect(routed).toMatchObject({ kind: "waiting", factKeys: ["k1.s_corporation.harbor"] });
   });
 
-  it("routes section 199A dividends on the statement, and reports qualified PTP income", () => {
+  it("routes section 199A dividends and qualified PTP income on the statement", () => {
     const withStatement = (statement: K1FactValue["section199A"]) =>
       routeEntities(
         [
@@ -438,8 +438,9 @@ describe("routing", () => {
     expect(withStatement({ qualifiedBusinessIncome: 3200, section199ADividends: 40 }).kind).toBe(
       "routed",
     );
+    // The QBI forms read qualified PTP income (qbi/reitPtpIncome.ts, law audit 8995-a-F14).
     expect(withStatement({ qualifiedBusinessIncome: 3200, qualifiedPtpIncome: 40 }).kind).toBe(
-      "unsupported",
+      "routed",
     );
   });
 
