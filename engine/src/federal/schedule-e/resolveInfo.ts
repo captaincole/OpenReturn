@@ -182,8 +182,10 @@ function remicsOnReturn(inputs: ResolverInputs) {
 /*
  * irs-1040se-inst-2025::sec::general-instructions::b01: Schedule E reports income
  * or loss from rental real estate and royalties (Part I), and from partnerships,
- * S corporations, estates, trusts and REMICs (Parts II–IV). The engine has facts
- * for Part I only: a rental or royalty property fact files the schedule. A fact
+ * S corporations, estates, trusts and REMICs (Parts II–IV). Each part has its
+ * facts: a rental or royalty property fact (Part I), a Schedule K-1 (Parts II
+ * and III), a REMIC residual interest (Part IV) and Form 4835 (line 40) each
+ * file the schedule. A fact
  * whose amounts are not numbers leaves the question open, so Cade asks again.
  * Line A asks every filer about payments that require Form 1099, line B only
  * after a yes (irs-1040se-inst-2025::sec::line-a::b01). A spouse's property is on
