@@ -1,5 +1,9 @@
 import { QBI_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  filesByItsLinesFallback,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import { qbiBusinesses } from "../qbi/resolveInfo.js";
 import { qbiMustFile } from "../qbi/whichForm.js";
@@ -20,7 +24,9 @@ const MUST_FILE_KEY = "decisions.scope.must_file_8995_a_schedule_c";
  * schedule when Form 8582 suspends the whole loss, but column (a) is then the
  * allowed loss of 0 (rentalQbi) and a row of 0 nets nothing. A passive royalty's loss
  * stays open: its QBI waits (rentalQbi). The schedule attaches to Form 8995-A:
- * when Form 8995 figures the deduction, it does not file.
+ * when Form 8995 figures the deduction, it does not file. A business with a
+ * profit whose QBI is a loss (its deductions, Form 4797's ordinary loss) is
+ * found by the schedule's own line 3 (whoFilesByLines.ts, filesByItsLinesFallback).
  */
 export function resolve8995AScheduleCInfo(inputs: ResolverInputs): Form8995AScheduleCFilingInfo {
   const form8995A = qbiMustFile(inputs, "form-8995-a").value;
@@ -67,6 +73,7 @@ export function resolve8995AScheduleCInfo(inputs: ResolverInputs): Form8995ASche
                   value: triggers.length > 0,
                   triggeredByFactKeys: triggers,
                 },
+                filesByItsLinesFallback(inputs, "form-8995-a-schedule-c"),
               ],
       }),
     },
