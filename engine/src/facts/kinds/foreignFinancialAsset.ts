@@ -23,8 +23,26 @@ export type ForeignAssetPart = "deposit_account" | "custodial_account" | "other_
  * Who owns it. On a joint return every owner is on the form; on any other
  * return a spouse's own asset is not (joint-interest-valuation::b01).
  * "joint_with_other": owned with someone who is not the spouse.
+ * "child": a child's own asset. A parent who files Form 8814 for the child has
+ * an interest in it and reports its whole value
+ * (irs-8938-inst-2025::sec::interests-in-assets-generating::b01,
+ * married-specified-individuals::b01; 26 CFR 1.6038D-2(b)(3)); without the
+ * election it is not on the parent's form.
  */
-export type ForeignAssetOwner = "taxpayer" | "spouse" | "joint_with_spouse" | "joint_with_other";
+export type ForeignAssetOwner =
+  "taxpayer" | "spouse" | "joint_with_spouse" | "joint_with_other" | "child";
+
+/*
+ * A child's asset: the part of the child's Form 8814 amounts that this asset
+ * paid (Form 8814 line 1a taxable interest, line 2a ordinary dividends, line 3
+ * capital gain distributions), in U.S. dollars. Part III reports them where
+ * Form 8814 does. Absent: none.
+ */
+export interface ChildAssetIncome {
+  interest?: number;
+  ordinaryDividends?: number;
+  capitalGainDistributions?: number;
+}
 
 export type ForeignEntityType = "partnership" | "corporation" | "trust" | "estate";
 export type ForeignPartyType = "individual" | ForeignEntityType;
@@ -118,6 +136,11 @@ export interface ForeignFinancialAssetFactValue {
    * resident of a possession (federal/8938/assetsCounted.ts).
    */
   possessionAsset?: boolean;
+  /*
+   * A child's asset (owner "child") only: its part of the child's Form 8814
+   * amounts. Form 8938 asks it when it reports the asset; {} for none.
+   */
+  childIncome?: ChildAssetIncome;
   /*
    * Part VI only: the person's answer whether the asset is a financial account
    * for Schedule B line 7a and FinCEN Form 114. true: shares in a mutual fund or

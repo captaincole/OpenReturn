@@ -65,6 +65,26 @@ const WHERE: Record<TaxItem, Where> = {
   },
 };
 
+/*
+ * A child's items on a Form 8814 return are on Form 8814's lines 1a, 2a and 3
+ * (irs-8938-inst-2025::sec::interests-in-assets-generating::b01).
+ */
+const FORM_8814_LINE: Partial<Record<TaxItem, string>> = {
+  interest: "Form 8814, line 1a",
+  dividends: "Form 8814, line 2a",
+  gains: "Form 8814, line 3",
+};
+
+const onlyOnForm8814 = (category: CategoryItems, item: TaxItem) =>
+  category.form8814Items.includes(item) && !category.ownItems.includes(item);
+
+/* Column (d): the return's own line, Form 8814's line, or both when both add to the amount. */
+function formsOf(category: CategoryItems, item: TaxItem): string {
+  const childLine = category.form8814Items.includes(item) ? FORM_8814_LINE[item] : undefined;
+  if (childLine === undefined) return WHERE[item].form;
+  return onlyOnForm8814(category, item) ? childLine : `${WHERE[item].form}; ${childLine}`;
+}
+
 const LETTERS: Record<TaxItem, string> = {
   interest: "a",
   dividends: "b",
@@ -132,13 +152,18 @@ function itemBindings(
   const where = WHERE[item];
   return {
     [`${base}_col_c`]: amount,
-    [`${base}_col_d`]: (form) =>
-      typeof form[`${base}_col_c` as keyof Form8938] === "number" ? where.form : undefined,
+    [`${base}_col_d`]: (form, info) => {
+      const category = pick(info);
+      if (category === undefined) return undefined;
+      if (typeof form[`${base}_col_c` as keyof Form8938] !== "number") return undefined;
+      return formsOf(category, item);
+    },
     [`${base}_col_e`]: (form, info) => {
       const category = pick(info);
       const { schedule } = where;
       if (category === undefined || schedule === undefined) return undefined;
       if (typeof form[`${base}_col_c` as keyof Form8938] !== "number") return undefined;
+      if (onlyOnForm8814(category, item)) return undefined;
       return info.mustFile?.[schedule.formId]?.value === true ? schedule.text(category) : undefined;
     },
   };

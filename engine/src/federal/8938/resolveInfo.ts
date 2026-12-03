@@ -9,7 +9,7 @@ import { assetConversion, assetRate } from "./assetCurrency.js";
 import { assetsCounted } from "./assetsCounted.js";
 import type { ForeignAccountOnReturn, Form8938Figured, Form8938FilingInfo } from "./filingInfo.js";
 import { dollarsOf } from "./lines.js";
-import { assetTaxItems, categoryItems } from "./partIII.js";
+import { assetTaxItems, categoryItems, childAssetTaxItems } from "./partIII.js";
 import { incomeTaxReturnRequired } from "./returnRequired.js";
 import { partIILines, partILines, partVIRows, partVRows, type ReportedAsset } from "./rows.js";
 import { thresholdTest } from "./threshold.js";
@@ -44,9 +44,15 @@ const countryOf = ({ value }: ForeignFinancialAssetFact) =>
   value.entity?.address.country ??
   value.issuers?.[0]?.address.country;
 
-/* The foreign financial accounts of the return, in the order recorded: Schedule B line 7 reads them. */
+/*
+ * The foreign financial accounts of the return, in the order recorded:
+ * Schedule B line 7 reads them. A child's account is left out: Schedule B
+ * asks about the filer's own accounts, and Form 8814 makes the parent's
+ * interest in it a Form 8938 rule only.
+ */
 export function foreignAccountsOnReturn(inputs: ResolverInputs): ForeignAccountOnReturn[] {
   return assetsOfReturn(inputs)
+    .filter((asset) => asset.value.owner !== "child")
     .filter(isFinancialAccount)
     .map((asset) => ({
       country: countryOf(asset),
@@ -69,7 +75,9 @@ export function unansweredOtherAssetKeys(inputs: ResolverInputs): string[] {
   return assetsOfReturn(inputs)
     .filter(
       (asset) =>
-        asset.value.part === "other_asset" && typeof asset.value.financialAccount !== "boolean",
+        asset.value.owner !== "child" &&
+        asset.value.part === "other_asset" &&
+        typeof asset.value.financialAccount !== "boolean",
     )
     .map((asset) => asset.key);
 }
@@ -101,7 +109,13 @@ function figure(
 ): Form8938Figured {
   const reported: ReportedAsset[] = assets
     .filter((asset) => asset.value.reportedOnOtherForm !== true)
-    .map((fact) => ({ fact, items: assetTaxItems(inputs, fact.accountSlug) }));
+    .map((fact) => ({
+      fact,
+      items:
+        fact.value.owner === "child"
+          ? childAssetTaxItems(fact.value.childIncome)
+          : assetTaxItems(inputs, fact.accountSlug),
+    }));
   const partV = partVRows(reported);
   const partVI = partVIRows(reported);
   const itemsOf = (accounts: boolean) =>

@@ -10,6 +10,7 @@ import {
   makeDividendFactKey,
   makeInterestFactKey,
   makeMiscIncomeFactKey,
+  type ChildAssetIncome,
   type DividendFactValue,
   type Form8949Box,
   type InterestFactValue,
@@ -43,6 +44,8 @@ export interface AssetTaxItems {
   scheduleDLines: string[];
   /* Why an item cannot be figured, by item. */
   gaps: Partial<Record<TaxItem, string>>;
+  /* A child's asset: its items are on Form 8814, not on the parent's own lines. */
+  onForm8814?: boolean;
 }
 
 /* The Schedule D line that takes each Form 8949 box's totals (the printed lines 1b to 10; schedule-d/bindings.ts BOX_LINES). */
@@ -156,6 +159,27 @@ export function assetTaxItems(inputs: ResolverInputs, accountSlug: string): Asse
   };
 }
 
+/* The items a child's asset reports on Form 8814: lines 1a, 2a and 3. */
+const FORM_8814_ITEMS: readonly TaxItem[] = ["interest", "dividends", "gains"];
+
+/*
+ * A child's asset on a Form 8814 return: its part of the child's Form 8814
+ * amounts (ChildAssetIncome). The items wait while that part is not stated.
+ */
+export function childAssetTaxItems(income: ChildAssetIncome | undefined): AssetTaxItems {
+  const common = { scheduleDLines: [], gaps: {}, onForm8814: true };
+  if (income === undefined) return { ...common, amounts: {}, waiting: [...FORM_8814_ITEMS] };
+  return {
+    ...common,
+    amounts: {
+      interest: income.interest,
+      dividends: income.ordinaryDividends,
+      gains: roundDollars(income.capitalGainDistributions),
+    },
+    waiting: [],
+  };
+}
+
 function waitingItems(
   salesWait: boolean,
   interest: InterestFactValue | undefined,
@@ -184,7 +208,15 @@ export interface CategoryItems {
   waiting: TaxItem[];
   scheduleDLines: string[];
   gaps: Partial<Record<TaxItem, string>>;
+  /* The items with an amount from the parent's own assets (the return's own lines). */
+  ownItems: TaxItem[];
+  /* The items with an amount from a child's asset (Form 8814's lines). */
+  form8814Items: TaxItem[];
 }
+
+/* The items with an amount other than 0 in any of the assets. */
+const itemsWithAmount = (assets: ReadonlyArray<AssetTaxItems>): TaxItem[] =>
+  TAX_ITEMS.filter((item) => assets.some((asset) => (asset.amounts[item] ?? 0) !== 0));
 
 export function categoryItems(assets: ReadonlyArray<AssetTaxItems>): CategoryItems {
   const totals: Partial<Record<TaxItem, number>> = {};
@@ -197,5 +229,7 @@ export function categoryItems(assets: ReadonlyArray<AssetTaxItems>): CategoryIte
     waiting: [...new Set(assets.flatMap((asset) => asset.waiting))],
     scheduleDLines: [...new Set(assets.flatMap((asset) => asset.scheduleDLines))],
     gaps: Object.assign({}, ...assets.map((asset) => asset.gaps)),
+    ownItems: itemsWithAmount(assets.filter((asset) => asset.onForm8814 !== true)),
+    form8814Items: itemsWithAmount(assets.filter((asset) => asset.onForm8814 === true)),
   };
 }
