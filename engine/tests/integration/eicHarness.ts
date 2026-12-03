@@ -9,6 +9,7 @@ import { evaluateScenario, pendingInputs } from "../../src";
 import {
   EIC_KEYS,
   FILER_ITIN_KEYS,
+  RENTAL_KEYS,
   SPOUSE_KEYS,
   makeDependentFactKey,
   type DependentFactValue,
@@ -77,6 +78,7 @@ export const ANSWERS: Record<string, unknown> = {
   [EIC_KEYS.barredByIrs]: false,
   [FILER_ITIN_KEYS.taxpayer]: false,
   [FILER_ITIN_KEYS.spouse]: false,
+  [RENTAL_KEYS.realEstateProfessional]: false,
   [SPOUSE_KEYS.firstName]: "Sam",
   [SPOUSE_KEYS.lastName]: "Ben",
   [SPOUSE_KEYS.ssn]: "900-45-6781",
@@ -96,7 +98,7 @@ export const fact = (key: string, value: unknown): TaxFactRow => ({
       ? "filing_status"
       : key === DEPENDENT_KEY
         ? "dependents"
-        : key.startsWith("rental.")
+        : key.startsWith("rental.") || key.startsWith("farm_rental.")
           ? "rental"
           : key.startsWith("farm.")
             ? "self_employment"

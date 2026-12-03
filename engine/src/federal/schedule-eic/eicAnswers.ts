@@ -9,10 +9,12 @@ import {
   DATE_OF_DEATH_KEYS,
   EIC_KEYS,
   FILER_ITIN_KEYS,
+  RENTAL_KEYS,
   SPOUSE_KEYS,
   businessesOnReturn,
   farmsOnReturn,
   filerNumberKind,
+  getFarmRentalFacts,
   isW2FactKey,
   readDateOfDeath,
   type Decedent,
@@ -26,7 +28,8 @@ import {
 } from "../../resolverInputs.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { form8862EicPart } from "../8862/eicPart.js";
-import { noChildEicAge, type EicAnswers } from "./credit.js";
+import type { EicAnswers } from "./credit.js";
+import { noChildEicAge } from "./noChildAge.js";
 import { eicMayApply } from "./possible.js";
 import { eicQualifyingChildren } from "./qualifyingChild.js";
 
@@ -194,12 +197,26 @@ function answerQuestions(inputs: ResolverInputs, info: EicLineInfo): Record<stri
   };
 }
 
+/*
+ * Pub. 596 Worksheet 1 lines 11 and 12 take a passive farm rental's Schedule E
+ * line 40 amount (worksheet1OtherForms.ts). A farm rental is passive unless a
+ * real estate professional materially participated (irs-4835-inst-2025::sec::line-34::b01);
+ * Form 4835 asks the first answer only when its own lines need it, and asks
+ * the farm's material participation once the answer is yes.
+ */
+function farmRentalQuestions(inputs: ResolverInputs): Record<string, unknown> {
+  if (getFarmRentalFacts(inputs.facts).length === 0) return {};
+  const key = RENTAL_KEYS.realEstateProfessional;
+  return { [key]: inputs.factByKey.get(key) };
+}
+
 /* The EIC answers line 27a waits on, asked only while the EIC is still possible. */
 export function eicQuestions(inputs: ResolverInputs, info: EicLineInfo): Record<string, unknown> {
   if (!eicStillPossible(inputs, info)) return {};
   return {
     ...openDependentQuestions(info),
     ...filerNumberQuestions(inputs),
+    ...farmRentalQuestions(inputs),
     ...answerQuestions(inputs, info),
   };
 }

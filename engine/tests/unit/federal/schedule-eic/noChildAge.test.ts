@@ -13,10 +13,10 @@
 import { describe, expect, it } from "vitest";
 import {
   earnedIncomeCredit,
-  noChildEicAge,
   type EicAnswers,
   type EicReturn,
 } from "../../../../src/federal/schedule-eic/credit.js";
+import { noChildEicAge } from "../../../../src/federal/schedule-eic/noChildAge.js";
 
 const NO_CHILD: EicAnswers = {
   qualifyingChildren: 0,

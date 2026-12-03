@@ -7,13 +7,12 @@
  * reason) for a case the engine does not model.
  */
 
-import { reachedAgeByDate } from "../../birthDate.js";
 import eicTable2025 from "../../data/eic-table-2025.json" with { type: "json" };
 import { filerNumberKind, type DateOfDeath } from "../../facts/index.js";
 import type { FilingStatus } from "../../values.js";
 import type { Form8862EicCheck } from "../8862/eicPart.js";
 import { eicIncomeLimit } from "./limits.js";
-import { isYoungerThan } from "./qualifyingChild.js";
+import { noChildEicAge } from "./noChildAge.js";
 
 // Step 2, question 2: "Is your investment income more than $11,950?"
 export const INVESTMENT_INCOME_LIMIT = 11_950;
@@ -22,9 +21,6 @@ export const INVESTMENT_INCOME_LIMIT = 11_950;
  * table lookup. Index 0: no qualifying children with valid SSNs; 1: one or more.
  */
 const AGI_SECOND_LOOKUP = { other: [10_620, 23_350], joint: [17_730, 30_470] } as const;
-// Step 4, question 2: "born after December 31, 1960, and before January 2, 2001".
-const NO_CHILD_BORN_AFTER = "12/31/1960";
-const NO_CHILD_BORN_BEFORE = "01/02/2001";
 
 export const SELF_ONLY_EIC_GAP =
   "The self-only EIC for a filer whose qualifying children have no valid SSN (Pub. 596) is not modeled.";
@@ -104,7 +100,11 @@ export interface EicReturn {
   filingStatus?: FilingStatus;
   /** Form 1040 line 11b. */
   agi?: number;
-  /** Step 2: lines 2a + 2b + 3b + 7a (a loss on 7a counts as 0). */
+  /**
+   * The least the investment income can be: Step 2's lines 2a + 2b + 3b + 7a
+   * (a loss on 7a counts as 0), or with Form 4797 lines 2a + 2b + 3b, since
+   * Worksheet 1 line 6 can take line 7a's amount off.
+   */
   investmentIncome: number;
   /** Step 2, question 4: Pub. 596 Worksheet 1 (worksheet1.ts); undefined when the answer is no. */
   worksheet1?: Worksheet1;
@@ -182,18 +182,21 @@ function step1(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
 }
 
 /*
- * Step 2's sum or Worksheet 1 line 14 over $11,950: "You can't take the credit"
- * (irs-pub-596-2025::sec::passive-activities::b01, line 15).
+ * Worksheet 1 line 14 over $11,950 once it is known: "You can't take the
+ * credit" (irs-pub-596-2025::sec::passive-activities::b01, line 15); before,
+ * the least the investment income can be.
  */
 function investmentIncomeOverLimit(ret: EicReturn): boolean {
-  const line14 = ret.worksheet1?.kind === "line14" ? ret.worksheet1.amount : 0;
-  return Math.max(ret.investmentIncome, line14) > INVESTMENT_INCOME_LIMIT;
+  const known = ret.worksheet1?.kind === "line14" ? ret.worksheet1.amount : ret.investmentIncome;
+  return known > INVESTMENT_INCOME_LIMIT;
 }
 
 /*
- * Step 2. Form 4797 is not modeled, so a filer over the limit stops ("No.
- * STOP"). Question 4 sends a Schedule E filer to Pub. 596 Worksheet 1, which
- * waits or is a gap until its line 14 is known.
+ * Step 2. Over the limit, question 3 sends a Form 4797 filer to Pub. 596
+ * Worksheet 1 and stops any other ("No. STOP"); question 4 sends a Schedule E
+ * or Form 8814 filer there too (irs-1040-inst-2025::sec::line-2a-2::b01,
+ * ::yes-see-form-4797::b01). The worksheet waits or is a gap until its line
+ * 14 is known; with no Form 4797 line 14 is never less than Step 2's sum.
  */
 function step2(ret: EicReturn): Step {
   if (investmentIncomeOverLimit(ret)) return none(false);
@@ -223,30 +226,6 @@ function step3(ret: EicReturn, answers: EicAnswers): Step {
   // A married head of household lived apart the last 6 months: question 4 is no.
   if (answers.qualifyingChildOfAnother === undefined) return WAITING;
   return answers.qualifyingChildOfAnother ? none(true) : undefined;
-}
-
-// Pub. 596 Rule 11: "at least age 25 but under age 65".
-const NO_CHILD_YOUNGEST = 25;
-const NO_CHILD_OLDEST = 65;
-
-/*
- * Step 4, question 2: at least age 25 but under 65 at the end of 2025. A person
- * who died in 2025 is tested at the date of death: "A taxpayer who died in
- * 2025 meets the age test if the taxpayer was at least age 25 but under age
- * 65 at the time of death", and a joint return meets it when the spouse who
- * died did (irs-pub-596-2025::sec::rule-11-you-must-meet-the::b01, ::b02;
- * irs-1040-inst-2025::sec::no-continue-5::b02 sends such a return there).
- * Undefined without a date of birth.
- */
-export function noChildEicAge(dob: string | undefined, death?: DateOfDeath): boolean | undefined {
-  if (death !== undefined) {
-    const youngest = reachedAgeByDate(dob, NO_CHILD_YOUNGEST, death);
-    const oldest = reachedAgeByDate(dob, NO_CHILD_OLDEST, death);
-    return youngest === undefined || oldest === undefined ? undefined : youngest && !oldest;
-  }
-  const after = isYoungerThan(dob, NO_CHILD_BORN_AFTER);
-  const before = isYoungerThan(NO_CHILD_BORN_BEFORE, dob);
-  return after === undefined || before === undefined ? undefined : after && before;
 }
 
 /*
