@@ -78,11 +78,11 @@ export function line31(form: FormAccessor<object>, info: Info): number | Unsuppo
   const tax = numberOrBlank(form["form-1040.line.18"]);
   // The spouse's copy stops at line 30: the taxpayer's copy holds the combined amount.
   if (isSpouseHomeCopy(info)) return undefined;
-  if (numberOrBlank(form["form-5695.3.line.30"]) === undefined || tax === undefined) {
-    return undefined;
-  }
+  if (numberOrBlank(form["form-5695.3.line.30"]) === undefined) return undefined;
+  // Before line 18: the same gap can reach Form 1040 line 18, which the accessor reads as blank.
   const gap = sharedCreditGap(form, info);
   if (gap !== undefined) return unsupported(`Line 31's worksheet subtracts ${gap}`);
+  if (tax === undefined) return undefined;
   return computeEnergyCreditLimit({
     tax,
     form8978Amount: numberOrBlank(form["schedule-3.0.line.6l"]),
