@@ -177,13 +177,21 @@ const SEPARATE_RETURN_GAP =
 export const separateReturnGap = (status: Form3800Info["filingStatus"]): Unsupported | undefined =>
   status === "married_filing_separately" ? unsupported(SEPARATE_RETURN_GAP) : undefined;
 
-/* Lines 7, 8, 10a, 10b and 14, or undefined while one waits on the return. */
+const SEPARATE_LIABILITY_GAP =
+  "A carryover arose with another filing status or spouse, so on this joint return it is applied against the taxpayer's separate tax liability only: the joint tax times the taxpayer's share of the two spouses' taxes figured as separate returns (irs-3800-inst-2025::sec::change-in-filing-or-marital-status::b01, ::b02). The engine does not figure each spouse's separate return.";
+
+/* Lines 7, 8, 10a, 10b and 14, or undefined while one waits on the return (or on the filing status answer). */
 export function taxInputsOf(
   form: Accessor,
   info: Form3800Info,
 ): TaxInputs | Unsupported | undefined {
   const separate = separateReturnGap(info.filingStatus);
   if (separate) return separate;
+  // 3800-F13: a joint return's carryover from another filing status or spouse.
+  if (info.form3800FilingStatusChanged === true) return unsupported(SEPARATE_LIABILITY_GAP);
+  const joint = info.filingStatus === "married_filing_jointly";
+  const carryovers = (info.form3800Sources?.carryovers ?? []).length > 0;
+  if (joint && carryovers && info.form3800FilingStatusChanged === undefined) return undefined;
   const line7 = line7Of(form, info);
   if (typeof line7 !== "number") return line7;
   const line8 = line8Of(form, info);

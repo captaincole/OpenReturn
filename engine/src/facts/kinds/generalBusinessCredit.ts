@@ -178,6 +178,16 @@ const CURRENT_PREFIX = "general_business_credit.current.";
 const CARRYOVER_PREFIX = "general_business_credit.carryover.";
 const K1_RESEARCH_PREFIX = "general_business_credit.k1_research.";
 
+/*
+ * A 2025 joint return with a carryover (Part IV): a carryover arose, or is
+ * carried back from, a year the taxpayer did not file a joint return with the
+ * same spouse (single, a separate return, or a joint return with another
+ * spouse). Its credit is then "applied against [the] separate tax liability"
+ * only (irs-3800-inst-2025::sec::change-in-filing-or-marital-status::b01, ::b02).
+ * Asked for a joint return with a carryover.
+ */
+export const CARRYOVER_FILING_STATUS_CHANGED_KEY = "general_business_credit.filing_status_changed";
+
 export const GENERAL_BUSINESS_CREDIT_KEYS = {
   /* The research credit answers of one K-1, by the K-1 fact key. */
   k1Research: (k1Key: string) => `${K1_RESEARCH_PREFIX}${k1Key}`,
