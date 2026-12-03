@@ -126,7 +126,8 @@ const estimated = (key: string, value: unknown, note: string) =>
 
 const estimatedTaxFacts: TaxFactRow[] = [
   estimated(PRIOR_YEAR_KEYS.caTax, 98000, `${VERBAL}: 2024 Form 540 lines 48, 61 and 62.`),
-  estimated("prior_year.ca_agi", 940000, `${VERBAL}: 2024 Form 540 line 17.`),
+  estimated(PRIOR_YEAR_KEYS.caAgi, 940000, `${VERBAL}: 2024 Form 540 line 17.`),
+  estimated(PRIOR_YEAR_KEYS.caWithholding, 79500, `${VERBAL}: 2024 Form 540 lines 71 and 73.`),
   estimated(PRIOR_YEAR_KEYS.federalAgi, 944000, `${VERBAL}: 2024 Form 1040 line 11.`),
   estimated(CA_PAYMENT_KEYS.estimatedTax, 10000, `${VERBAL}: one 2025 Form 540-ES payment.`),
   estimated(

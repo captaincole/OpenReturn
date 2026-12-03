@@ -20,6 +20,8 @@ export const HIGH_INCOME_AGI_SEPARATE = 500_000;
 export interface PartIIInputs {
   /* Line 1's parts: Form 540 lines 48, 61 and 62 (part-ii-computing-the-required-annual-payment::b01). */
   taxAfterCredits: number;
+  /* Form 540 line 34, which line 48 includes and line 1 leaves out; undefined when blank. */
+  lumpSumTax?: number;
   alternativeMinimumTax: number;
   behavioralHealthTax: number;
   /* Line 3: Form 540 lines 71 and 73. */
@@ -61,7 +63,14 @@ export function isHighIncome(californiaAgi: number, separateReturn: boolean): bo
  * instructions decide how it is filled, and line 6 is line 2 either way.
  */
 export function partIILines(inputs: PartIIInputs): PartIILines {
-  const line1 = inputs.taxAfterCredits + inputs.alternativeMinimumTax + inputs.behavioralHealthTax;
+  /*
+   * "Enter your 2025 tax liability ... (excluding tax on lump-sum
+   * distributions and accumulation distribution of trusts): Form 540, add
+   * line 48, line 61, line 62" (b01). Line 48 holds line 34's tax, so it comes
+   * off; never below 0 when the credits took line 48 under line 34.
+   */
+  const regularTax = atLeast(0, inputs.taxAfterCredits - (inputs.lumpSumTax ?? 0));
+  const line1 = regularTax + inputs.alternativeMinimumTax + inputs.behavioralHealthTax;
   const line2 = roundDollars(line1 * CURRENT_YEAR_SHARE);
   const line3 = inputs.withholding;
   const line4 = line1 - line3;

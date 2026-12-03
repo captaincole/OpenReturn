@@ -16,6 +16,8 @@ export interface Form5805Answers {
   filingStatus?: FilingStatus;
   /* Line 5 is not completed: no 12-month 2024 return (part-ii-computing-the-required-annual-payment::b02). */
   noTwelveMonthReturn: boolean;
+  /* The 2024 tax is $500 ($250) or more and the 2024 withholding is not stated: the 2024 exception waits on it. */
+  priorYearWithholdingWaits: boolean;
   /* Line 8 and Worksheet II line 2: 2025 Form 540-ES payments on their days, and the applied 2024 overpayment. */
   estimatedPayments: CaPayment[];
   /* Line 8: the 540-ES total plus the applied overpayment; undefined with neither. */
@@ -37,8 +39,7 @@ export interface Form5805Answers {
 
 export interface Form5805FilingInfo extends BaseFilingInfo {
   priorYearCaTax?: number;
-  /** Line 5: 1.10 when prior-year AGI > $150,000 ($75,000 MFS), else 1.00. */
+  /** Line 5: 1.10 when the 2024 California AGI > $150,000 ($75,000 MFS), else 1.00; undefined while it waits. */
   priorYearSafeHarborRate?: number;
-  priorYearAgiSource?: string;
   form5805?: Form5805Answers;
 }

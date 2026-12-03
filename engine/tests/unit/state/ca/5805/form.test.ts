@@ -118,7 +118,7 @@ describe("jordan: the short method", () => {
     expect(value(scenario, LINE_113)).toBe(44);
   });
 
-  it("540-ES payments on the due dates that cover each installment stay on the short method: line 8", () => {
+  it("540-ES payments on the due dates that cover each installment: no penalty, so no form", () => {
     const scenario = evaluate(
       jordan,
       factsWith(jordan, {
@@ -128,10 +128,9 @@ describe("jordan: the short method", () => {
         [makeCaEstimatedTaxPaymentFactKey("january")]: { date: "2026-01-15", amount: 300 },
       }),
     );
-    expect(value(scenario, "form-5805.1.part2.line_8")).toBe(1000);
-    expect(value(scenario, "form-5805.1.part2.line_10")).toBe(0);
-    expect(value(scenario, "form-5805.1.part2.line_13")).toBeUndefined();
+    expect(files(scenario)).toBe(false);
     expect(value(scenario, LINE_113)).toBeUndefined();
+    expect(value(scenario, BOX_113)).toBeUndefined();
   });
 
   it("540-ES payments on the due dates that leave June short move to Worksheet II", () => {
@@ -239,12 +238,12 @@ describe("karldin: Part III and Worksheet II", () => {
     expect(pending(waits)).toContain(KEYS.underpaymentPaidOn);
   });
 
-  it("with no Form 540 the decision alone makes the lines a gap", () => {
-    const scenario = evaluate(
-      karldin,
-      karldin.facts,
-      withDecision(karldin, "decisions.scope.must_file_ca_540", false),
-    );
+  it("with no Form 540 the form's own decision alone makes the lines a gap", () => {
+    const decisions = withDecision(karldin, "decisions.scope.must_file_ca_540", false);
+    const scenario = evaluate(karldin, karldin.facts, [
+      ...decisions,
+      decision(karldin, "decisions.scope.must_file_5805", true),
+    ]);
     expect(isGap(scenario, "form-5805.1.part2.line_1")).toBe(true);
   });
 });
@@ -302,20 +301,23 @@ describe("who files", () => {
     expect(value(scenario, "form-5805.1.part2.line_6")).toBe(63879);
   });
 
-  it("line 4 under $500: lines 5 to 13 blank, Part I still answered", () => {
+  it("line 4 under $500: no penalty, and the form does not file", () => {
     const scenario = evaluate(jordan, factsWith(jordan, { [PRIOR_YEAR_KEYS.caTax]: 58502 }));
     expect(value(scenario, "form-5805.1.part2.line_4")).toBe(8005);
-    const covered = evaluate(
-      jordan,
-      jordan.facts.map((fact) =>
-        fact.key.startsWith("employer.") || fact.category === "wages"
-          ? { ...fact, value: { ...(fact.value as object), box17: 70700 } }
-          : fact,
-      ),
+    const coveredFacts = jordan.facts.map((fact) =>
+      fact.key.startsWith("employer.") || fact.category === "wages"
+        ? { ...fact, value: { ...(fact.value as object), box17: 70700 } }
+        : fact,
     );
-    expect(value(covered, "form-5805.1.part2.line_4")).toBe(277);
-    expect(value(covered, "form-5805.1.part2.line_5")).toBeUndefined();
-    expect(value(covered, "form-5805.1.part2.line_13")).toBeUndefined();
-    expect(value(covered, "form-5805.0.part1.line_1_waiver_requested")).toBe("no");
+    const covered = evaluate(jordan, coveredFacts);
+    expect(files(covered)).toBe(false);
+    expect(value(covered, LINE_113)).toBeUndefined();
+    /* A Part I answer of Yes keeps it, with line 4 at $277 and lines 5 to 13 blank. */
+    const waiver = { amount: 10, explanation: "A flood closed my office." };
+    const kept = evaluate(jordan, [...coveredFacts, row(jordan, KEYS.waiver, waiver)]);
+    expect(files(kept)).toBe(true);
+    expect(value(kept, "form-5805.1.part2.line_4")).toBe(277);
+    expect(value(kept, "form-5805.1.part2.line_5")).toBeUndefined();
+    expect(value(kept, "form-5805.1.part2.line_13")).toBeUndefined();
   });
 });
