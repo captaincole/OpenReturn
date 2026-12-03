@@ -195,8 +195,8 @@ describe("FTB 3503 lines", () => {
     expect(run.line("7b_total_credit_assigned")).toBe(0);
     expect(run.line("7c_credit_elected_refundable")).toBe(0);
     expect(run.line("8_credit_carryover_future_years")).toBe(93151 - tax);
-    expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("213");
-    expect(run.value("schedule-p", "3.part3.16_credit_used_col_b")).toBe(tax);
+    // One credit, no AMT: Schedule P (540) does not file (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).
+    expect(run.files("schedule-p")).toBe(false);
     expect(run.form540("43_credit_code")).toBe("213");
     expect(run.form540("43_credit_amount")).toBe(tax);
     expect(run.form540("48_tax_after_credits")).toBe(0);

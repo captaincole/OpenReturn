@@ -18,7 +18,7 @@ import {
 } from "../../../../src/facts/index.js";
 import { resolveScheduleCaInfo } from "../../../../src/filingInfoResolvers.js";
 import { sum } from "../../../../src/money.js";
-import { makeResolverInputs } from "../../../../src/resolverInputs.js";
+import { filesByItsLinesKey, makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { resolve3526Info } from "../../../../src/state/ca/3526/resolveInfo.js";
 import { resolve3805pInfo } from "../../../../src/state/ca/3805p/resolveInfo.js";
 import { resolveSchedulePInfo } from "../../../../src/state/ca/schedule-p/resolveInfo.js";
@@ -324,15 +324,22 @@ describe("resolveScheduleCaInfo", () => {
 });
 
 describe("resolveSchedulePInfo", () => {
-  it("completes the schedule for an incentive stock option spread", () => {
-    const info = resolveSchedulePInfo(
+  /*
+   * An incentive stock option spread is Part I line 10: the schedule files when
+   * its lines say so (whoFilesByLines.ts), not from the fact alone.
+   */
+  it("holds an incentive stock option spread for line 10, and files only when its lines say so", () => {
+    const facts = [{ key: AMT_KEYS.isoExerciseSpread, category: "other", value: 275000 }];
+    const info = resolveSchedulePInfo(makeResolverInputs({ facts, decisions: [files540] }));
+    expect(info.mustFile?.["schedule-p"]?.value).toBe(false);
+    expect(info.isoExerciseSpread).toBe(275000);
+    const byLines = resolveSchedulePInfo(
       makeResolverInputs({
-        facts: [{ key: AMT_KEYS.isoExerciseSpread, category: "other", value: 275000 }],
-        decisions: [files540],
+        facts,
+        decisions: [files540, { decisionKey: filesByItsLinesKey("schedule-p"), decision: true }],
       }),
     );
-    expect(info.mustFile?.["schedule-p"]?.value).toBe(true);
-    expect(info.isoExerciseSpread).toBe(275000);
+    expect(byLines.mustFile?.["schedule-p"]?.value).toBe(true);
   });
 
   it("asks for last year's AMT carryover only when there is a regular California carryover", () => {
@@ -361,7 +368,7 @@ describe("resolveSchedulePInfo", () => {
     expect(without.missingInputs?.["schedule-p"]).toEqual([]);
   });
 
-  it("completes the schedule for an itemizer and skips it for a standard-deduction filer with no preference", () => {
+  it("does not file for itemizing alone (no AMT, no credit), nor for a standard-deduction filer", () => {
     const itemizer = resolveSchedulePInfo(
       makeResolverInputs({
         facts: [],
@@ -371,7 +378,7 @@ describe("resolveSchedulePInfo", () => {
         ],
       }),
     );
-    expect(itemizer.mustFile?.["schedule-p"]?.value).toBe(true);
+    expect(itemizer.mustFile?.["schedule-p"]?.value).toBe(false);
     const plain = resolveSchedulePInfo(makeResolverInputs({ facts: [], decisions: [files540] }));
     expect(plain.mustFile?.["schedule-p"]?.value).toBe(false);
   });

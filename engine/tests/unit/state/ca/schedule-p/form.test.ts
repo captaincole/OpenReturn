@@ -82,11 +82,12 @@ describe("who files", () => {
     expect(evaluate(base, bare).files("schedule-p")).toBe(false);
   });
 
-  it("files with one stated Part I adjustment", () => {
-    const facts = [...bare, row(base, CA_AMT_ADJUSTMENT_KEYS.depletion, 2400)];
+  // Line 21 over line 22 with an adjustment on line 13b (::b-who-must-file::b01; whoFilesByLines.test.ts).
+  it("files with one stated Part I adjustment that puts line 21 over line 22", () => {
+    const facts = [...bare, row(base, CA_AMT_ADJUSTMENT_KEYS.depletion, 40000)];
     const run = evaluate(base, facts);
     expect(run.files("schedule-p")).toBe(true);
-    expect(run.line("0.line.13b_depletion")).toBe(2400);
+    expect(run.line("0.line.13b_depletion")).toBe(40000);
   });
 
   it("does not file with a stated adjustment of 0", () => {
