@@ -117,6 +117,24 @@ export const RDP_PARTNER_LINES = [
 
 export type RdpPartnerLine = (typeof RDP_PARTNER_LINES)[number];
 
+/*
+ * The couple's taxable social security is figured with Pub. 915 Worksheet 1:
+ * line 3 takes Schedule B line 2 with Form 8815, and line 5 adds "Adoption
+ * benefits (Form 8839, line 30)" and "Certain income of bona fide residents
+ * of American Samoa (Form 4563, line 15)"
+ * (irs-pub-915-2025::sec::filled-in-worksheet-1-figuring-your-taxable-benefits-2::b01, b02).
+ * The student loan deduction adds back Form 4563 line 15 too (Pub. 970
+ * Worksheet 4-1). None of them is on a line of the partner's Form 1040.
+ */
+export interface RdpPartnerExclusions {
+  /* Form 8815 line 14: the savings bond interest the partner excludes. */
+  savingsBondInterest: number;
+  /* Form 8839 line 30: the employer-provided adoption benefits the partner excludes. */
+  adoptionBenefits: number;
+  /* Form 4563 line 15: the American Samoa income the partner excludes. */
+  americanSamoa: number;
+}
+
 export interface RdpPartnerReturnValue {
   /*
    * Form 1040 line 11b of the partner's own return. The worksheet's column B
@@ -147,6 +165,19 @@ export interface RdpPartnerReturnValue {
    */
   studentLoanInterestPaid?: number;
   /*
+   * Income the partner's own return excludes that the couple's worksheets add
+   * back. Asked on a joint return when either partner has social security
+   * benefits or student loan interest; 0 for each when none.
+   */
+  exclusions?: RdpPartnerExclusions;
+  /*
+   * Someone else (a parent) claims the partner as a dependent on a 2025
+   * return. Asked on a joint return when either partner paid student loan
+   * interest: the couple deducts none if either is claimed
+   * (irs-1040-inst-2025::sec::line-21::b01, section 221(c)).
+   */
+  claimedAsDependent?: boolean;
+  /*
    * The dependents the partner claims on the partner's own federal return. A
    * joint California return claims them on Form 540 line 10, and this filing's
    * dependent facts do not hold them. 0 is an answer.
@@ -169,6 +200,14 @@ const linesAreAmounts = (lines: unknown): boolean =>
 
 const optionalNumber = (value: unknown): boolean => value === undefined || isNumber(value);
 
+const EXCLUSION_FIELDS = ["savingsBondInterest", "adoptionBenefits", "americanSamoa"] as const;
+
+const optionalExclusions = (value: unknown): boolean =>
+  value === undefined ||
+  (typeof value === "object" &&
+    value !== null &&
+    EXCLUSION_FIELDS.every((field) => isNumber((value as Record<string, unknown>)[field])));
+
 /*
  * Cade writes this fact as one object, so check it. A field that is not an
  * amount, or a line the worksheet does not have, makes the whole fact
@@ -187,8 +226,31 @@ export function readRdpPartnerReturn(
     isNumber(value.dependentsClaimed) &&
     linesAreAmounts(value.lines) &&
     optionalNumber(value.scheduleDLine16) &&
-    optionalNumber(value.studentLoanInterestPaid);
+    optionalNumber(value.studentLoanInterestPaid) &&
+    optionalExclusions(value.exclusions) &&
+    (value.claimedAsDependent === undefined || typeof value.claimedAsDependent === "boolean");
   return valid ? (value as unknown as RdpPartnerReturnValue) : undefined;
+}
+
+/*
+ * A separate California return (or a former RDP's single one) reports "half of
+ * the community property plus all separate income"
+ * (ftb-pub-737-2025::sec::division-of-income::b01), and the worksheet copies
+ * column A from this filing's federal return (::column-a::b01). That return
+ * splits community income only through Form 8958's items
+ * (facts/kinds/communityProperty.ts). Without them this answer says whether
+ * column A is already right: true when the federal return reports this
+ * filing's half of the couple's community income and all its separate income,
+ * or the couple has no community income (all separate, or an agreement); false
+ * when it reports this filing's own earnings in full. Asked only then.
+ */
+export const RDP_COMMUNITY_INCOME_SPLIT_KEY = "ca_rdp.community_income_split";
+
+export function readRdpCommunityIncomeSplit(facts: ReadonlyArray<FactRow>): boolean | undefined {
+  const row = facts.find(
+    (fact) => fact.category === PARTNER_CATEGORY && fact.key === RDP_COMMUNITY_INCOME_SPLIT_KEY,
+  );
+  return typeof row?.value === "boolean" ? row.value : undefined;
 }
 
 /*
@@ -201,7 +263,9 @@ export function readRdpPartnerReturn(
  * "7a" is the part of line 7a's adjustment that is not the capital loss limit
  * (a home sale exclusion, a transfer between the partners); the engine applies
  * the limit to the total. "6b" and "c21" are read only on a separate
- * California return: on a joint one the engine figures both lines.
+ * California return: on a joint one the engine figures both lines. "b8c" is
+ * read only on a joint one: on a separate one the engine figures the excess
+ * of this filing's qualified principal residence exclusion over $375,000.
  */
 export const RDP_ADJUSTMENT_LINES = [
   "1e",

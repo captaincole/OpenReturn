@@ -5,10 +5,12 @@ import {
   type ForeignFinancialAssetFact,
 } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { assetConversion, assetRate } from "./assetCurrency.js";
+import { assetConversion, assetRate, decedentRateGap } from "./assetCurrency.js";
+import { assetsCounted } from "./assetsCounted.js";
 import type { ForeignAccountOnReturn, Form8938Figured, Form8938FilingInfo } from "./filingInfo.js";
 import { dollarsOf } from "./lines.js";
-import { assetTaxItems, categoryItems } from "./partIII.js";
+import { assetTaxItems, categoryItems, childAssetTaxItems } from "./partIII.js";
+import { incomeTaxReturnRequired } from "./returnRequired.js";
 import { partIILines, partILines, partVIRows, partVRows, type ReportedAsset } from "./rows.js";
 import { thresholdTest } from "./threshold.js";
 
@@ -42,9 +44,15 @@ const countryOf = ({ value }: ForeignFinancialAssetFact) =>
   value.entity?.address.country ??
   value.issuers?.[0]?.address.country;
 
-/* The foreign financial accounts of the return, in the order recorded: Schedule B line 7 reads them. */
+/*
+ * The foreign financial accounts of the return, in the order recorded:
+ * Schedule B line 7 reads them. A child's account is left out: Schedule B
+ * asks about the filer's own accounts, and Form 8814 makes the parent's
+ * interest in it a Form 8938 rule only.
+ */
 export function foreignAccountsOnReturn(inputs: ResolverInputs): ForeignAccountOnReturn[] {
   return assetsOfReturn(inputs)
+    .filter((asset) => asset.value.owner !== "child")
     .filter(isFinancialAccount)
     .map((asset) => ({
       country: countryOf(asset),
@@ -67,7 +75,9 @@ export function unansweredOtherAssetKeys(inputs: ResolverInputs): string[] {
   return assetsOfReturn(inputs)
     .filter(
       (asset) =>
-        asset.value.part === "other_asset" && typeof asset.value.financialAccount !== "boolean",
+        asset.value.owner !== "child" &&
+        asset.value.part === "other_asset" &&
+        typeof asset.value.financialAccount !== "boolean",
     )
     .map((asset) => asset.key);
 }
@@ -99,7 +109,13 @@ function figure(
 ): Form8938Figured {
   const reported: ReportedAsset[] = assets
     .filter((asset) => asset.value.reportedOnOtherForm !== true)
-    .map((fact) => ({ fact, items: assetTaxItems(inputs, fact.accountSlug) }));
+    .map((fact) => ({
+      fact,
+      items:
+        fact.value.owner === "child"
+          ? childAssetTaxItems(fact.value.childIncome)
+          : assetTaxItems(inputs, fact.accountSlug),
+    }));
   const partV = partVRows(reported);
   const partVI = partVIRows(reported);
   const itemsOf = (accounts: boolean) =>
@@ -123,23 +139,27 @@ function figure(
 /*
  * Who files (who-must-file::b01): the threshold test (threshold.ts), unless no
  * income tax return is required ("Exception if no income tax return
- * required"). The explicit decision still wins.
+ * required", returnRequired.ts; asked when the facts do not settle it). The
+ * explicit decision still wins.
  */
 export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
-  const assets = assetsOnReturn(inputs, jointReturn);
-  const currencyGap = currencyGapOf(assets);
+  const sorted = assetsCounted(inputs, assetsOnReturn(inputs, jointReturn));
+  const assets = sorted.counted;
+  const thresholdAssets = [...sorted.counted, ...sorted.open];
+  const currencyGap = currencyGapOf(thresholdAssets) ?? decedentRateGap(inputs, thresholdAssets);
   const test = currencyGap
     ? { files: true, waitsFor: [], rule: "an asset's value cannot be converted to dollars" }
-    : thresholdTest(inputs, assets, jointReturn);
-  const noReturnRequired = inputs.decisionByKey.get("decisions.scope.must_file_federal") === false;
+    : thresholdTest(inputs, thresholdAssets, jointReturn);
+  const returnRequired = incomeTaxReturnRequired(inputs);
+  const noReturnRequired = returnRequired === "not_required";
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8938",
     fallbacks: [
       {
         rule: `fallback: ${test.rule}${noReturnRequired ? "; no income tax return required" : ""}`,
         value: test.files && !noReturnRequired,
-        triggeredByFactKeys: assets.map((asset) => asset.key),
+        triggeredByFactKeys: thresholdAssets.map((asset) => asset.key),
       },
     ],
   });
@@ -149,8 +169,13 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const excepted = exceptedFormsOf(inputs, assets);
   // With the explicit decision the threshold answers are not needed.
   const decided = typeof inputs.decisionByKey.get("decisions.scope.must_file_8938") === "boolean";
+  // An open asset's answer decides whether it is reported, so it waits whenever the form files.
   const waits = [
     ...(decided ? [] : test.waitsFor),
+    ...(decided || returnRequired !== "unknown"
+      ? []
+      : [FOREIGN_ASSET_KEYS.incomeTaxReturnRequired]),
+    ...sorted.waitsFor,
     ...(excepted.waits ? [FOREIGN_ASSET_KEYS.exceptedForms] : []),
   ];
   return {

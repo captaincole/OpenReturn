@@ -64,24 +64,30 @@ Doubts with no conflicting text. Each is done, or says why not.
 7. **Line 6b is figured with the Form 1040 worksheet only.** Not now: Pub.
    590-A and Pub. 915 Worksheet 1 are not in the engine. With an IRA
    deduction next to social security, Pub. 590-A figures the two together;
-   the engine takes the couple's line 20 as stated. With a foreign earned
-   income, housing or American Samoa exclusion, line 6b and line 21 are gaps
-   (Pub. 915, Pub. 970). No dollars when the stated line 20 reflects it.
+   the engine takes the couple's line 20 as stated. Pub. 915 Worksheet 1's
+   other add-backs are figured (law audit schedule-rdp-F7): Form 8815, Form
+   8839 and Form 4563 on either return, the partner's from the stated
+   return's `exclusions`. With a foreign earned income or housing exclusion,
+   line 6b and line 21 are gaps (Pub. 915, Pub. 970), as Form 1040 line 6b
+   is. No dollars when the stated line 20 reflects it.
 8. **Column C prints only a change.** Done. A figured line whose column D
    equals column A plus column B leaves column C blank. A stated 0 leaves it
    blank too.
 9. **Schedule CA (540) lines 2a to 6a take the sum of the TP1 and TP2 boxes.**
    Done. The worksheet has no column D there; Schedule CA's line is one box.
    No dollars.
-10. **A separate California return (married/RDP filing separately).** Not
-    now: community property splits need each partner's community income,
-    which no fact holds. "All adjustments for community property will be made
-    in column C" (`::column-b::b01`), but lines 1a to 1d, 1f, 1g and most
-    others have no column C box. The engine takes the stated adjustments of
-    the lines that have one and figures the $1,500 capital loss limit. When
-    the federal return already splits community income (the 2010 IRS memo,
-    `::ftb-pub-737-2025-page-3::b02`), no other change is needed. Dollars:
-    yes, for community income the federal return did not split.
+10. **A separate California return (married/RDP filing separately).** Done
+    (law audit schedule-rdp-F2). "All adjustments for community property
+    will be made in column C" (`::column-b::b01`), but lines 1a to 1d, 1f,
+    1g and most others have no column C box, so the split is made on the
+    federal return, as the 2010 IRS memo asks
+    (`::ftb-pub-737-2025-page-3::b02`): Form 8958's items
+    (`community_property.item.*`) make this filing's Form 1040 report its
+    half (`federal/1040/communityProperty.ts`). Without them the worksheet
+    asks `ca_rdp.community_income_split`: true keeps column A; false is a
+    named gap that asks for the items. The engine takes the stated
+    adjustments of the lines that have a box and figures the $1,500 capital
+    loss limit.
 11. **A former RDP who files single files by the explicit decision only.**
     Done. Its California and federal statuses match, so the engine asks for
     no adjustment and figures no limit again; stated adjustments apply.
@@ -211,5 +217,7 @@ Compared with PolicyEngine-US 2.155.6 (commit `ee1b3e79`), 2026-11-29.
 | Column D, lines without column C; totals 1z, 9a, 10, 25, 26, 27 | Stated rule (`::instructions-for-column-d::b01`, `::line-10-total::b01`, `::line-26::b01`, `::line-27-total::b01`) |
 | Line 6b, column C and D | Stated rule (`::line-3b::b03`); sign: schedule-rdp-2 |
 | Line 21, column C and D | Stated rule (`::line-21::b01`) with the engine's worksheet |
-| Lines 1e, 1h, 4b, 5b, 3, 4, 5, 6, 8c, 8t, 8v, 8z, 12, 17, 24d, 24z, column C | Stated answers (the couple figures them) |
+| Lines 1e, 1h, 4b, 5b, 3, 4, 5, 6, 8c (joint), 8t, 8v, 8z, 12, 17, 24d, 24z, column C | Stated answers (the couple figures them); asked when the return shows a need (`required.ts`) |
+| Line 8c column C on a separate return | Stated rule (`::mortgage-forgiveness-debt-relief-act::b01`) |
+| Line 24c column D | Stated rule (`::line-8m::b01`); printing: schedule-rdp-7 |
 | Header | Own reading (both names on a joint return; the first SSN) |
