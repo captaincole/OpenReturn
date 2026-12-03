@@ -95,8 +95,7 @@ export function inventoryAdjustment(inventories: InventoryChange): number {
  */
 export function changesWithinLifo(inventories: InventoryChange | undefined): boolean {
   return (
-    inventories?.present.identification === "lifo" &&
-    inventories.proposed.identification === "lifo"
+    inventories?.present.identification === "lifo" && inventories.proposed.identification === "lifo"
   );
 }
 

@@ -9,6 +9,7 @@
 import type { AccountingMethodChangeFactValue } from "../../facts/kinds/accountingMethodChange.js";
 import { formatDollars, sum } from "../../money.js";
 import { GROSS_RECEIPTS_TEST_2025 } from "../8990/lines.js";
+import { dcnsOf } from "./dcns.js";
 
 /*
  * The DCNs the List of Automatic Changes gives "for a qualifying applicant
@@ -45,8 +46,7 @@ const hasInventory = (change: AccountingMethodChangeFactValue) =>
  * taxpayer is a small business taxpayer under section 471(c).
  */
 function needsReceiptsTest(change: AccountingMethodChangeFactValue): boolean {
-  const dcns = change.automatic ? (change.dcns ?? []) : [];
-  if (dcns.some((dcn) => SMALL_BUSINESS_DCNS.includes(dcn))) return true;
+  if (dcnsOf(change).some((dcn) => SMALL_BUSINESS_DCNS.includes(dcn))) return true;
   return change.overallMethod?.proposedMethod === "cash" && hasInventory(change);
 }
 

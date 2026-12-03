@@ -5,6 +5,7 @@
  */
 
 import type { AccountingMethodChangeFactValue } from "../../facts/kinds/accountingMethodChange.js";
+import { dcnGaps } from "./dcns.js";
 import { changesWithinLifo, line26, partTwoInventories, yearOfChangeAmounts } from "./lines.js";
 import { asksReceiptsForTest, smallBusinessGaps } from "./smallBusiness.js";
 
@@ -76,7 +77,9 @@ function acquisitionElectionGap(
     !elected(change) &&
     changesOfYear.some(elected);
   return conflicts
-    ? ["line 28: another change of 2025 makes the eligible acquisition election, which covers every positive adjustment"]
+    ? [
+        "line 28: another change of 2025 makes the eligible acquisition election, which covers every positive adjustment",
+      ]
     : [];
 }
 
@@ -155,12 +158,14 @@ export function missingAnswers(
   change: AccountingMethodChangeFactValue,
   changesOfYear: ReadonlyArray<AccountingMethodChangeFactValue> = [change],
 ): string[] {
-  return [
+  const gaps = [
     ...requestGaps(change),
+    ...dcnGaps(change),
     ...examinationGaps(change),
     ...adjustmentGaps(change, changesOfYear),
     ...grossReceiptsGaps(change),
     ...smallBusinessGaps(change),
     ...scheduleGaps(change),
   ];
+  return [...new Set(gaps)];
 }

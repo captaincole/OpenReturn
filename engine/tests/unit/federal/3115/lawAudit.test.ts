@@ -9,14 +9,19 @@ import type {
   OverallMethodChange,
 } from "../../../../src/facts/kinds/accountingMethodChange.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
-import type { Form3115FilingInfo } from "../../../../src/federal/3115/filingInfo.js";
 import { adjustmentBindings } from "../../../../src/federal/3115/adjustment.js";
 import { missingAnswers } from "../../../../src/federal/3115/answers.js";
+import type { Form3115FilingInfo } from "../../../../src/federal/3115/filingInfo.js";
+import { headerBindings } from "../../../../src/federal/3115/header.js";
 import { adjustmentPeriod } from "../../../../src/federal/3115/lines.js";
 import { requestBindings } from "../../../../src/federal/3115/requests.js";
 import { scheduleBindings } from "../../../../src/federal/3115/schedules.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { contractCosts, toAccrual } from "../../../scenarios/synthetic/gaebril/facts.js";
+import {
+  contractCosts,
+  toAccrual,
+  truckDepreciation,
+} from "../../../scenarios/synthetic/gaebril/facts.js";
 import { gaebrilScenario as gaebril } from "../../../scenarios/synthetic/gaebril/index.js";
 
 const CHANGE_PREFIX = "accounting_method_change.";
@@ -45,7 +50,9 @@ function withChange(
   edit: (value: AccountingMethodChangeFactValue) => AccountingMethodChangeFactValue,
 ): TaxFactRow[] {
   return gaebril.facts.map((fact) =>
-    fact.key === key ? { ...fact, value: edit(fact.value as AccountingMethodChangeFactValue) } : fact,
+    fact.key === key
+      ? { ...fact, value: edit(fact.value as AccountingMethodChangeFactValue) }
+      : fact,
   );
 }
 
@@ -132,7 +139,11 @@ describe("3115-F15: Schedule A line 5 is Yes only for a change under section 15.
   const overall = toAccrual.overallMethod as OverallMethodChange;
   const toCash = (fields: Partial<AccountingMethodChangeFactValue>) => ({
     ...toAccrual,
-    overallMethod: { ...overall, presentMethod: "accrual" as const, proposedMethod: "cash" as const },
+    overallMethod: {
+      ...overall,
+      presentMethod: "accrual" as const,
+      proposedMethod: "cash" as const,
+    },
     ...fields,
   });
   const line5 = (change: AccountingMethodChangeFactValue) =>
@@ -158,7 +169,10 @@ describe("3115-F16: the eligible acquisition election covers every positive adju
   it("one change elects it and another does not: the other asks line 28 again and places nothing", () => {
     const facts = gaebril.facts.map((fact) => {
       if (fact.key === CONTRACTS)
-        return { ...fact, value: { ...contractCosts, fullAdjustmentElection: "eligible_acquisition" } };
+        return {
+          ...fact,
+          value: { ...contractCosts, fullAdjustmentElection: "eligible_acquisition" },
+        };
       return fact;
     });
     const run = evaluate(facts);
@@ -170,7 +184,10 @@ describe("3115-F16: the eligible acquisition election covers every positive adju
   it("both elect it: each positive adjustment is taken in full in 2025", () => {
     const facts = gaebril.facts.map((fact) =>
       fact.key.startsWith(CHANGE_PREFIX)
-        ? { ...fact, value: { ...(fact.value as object), fullAdjustmentElection: "eligible_acquisition" } }
+        ? {
+            ...fact,
+            value: { ...(fact.value as object), fullAdjustmentElection: "eligible_acquisition" },
+          }
         : fact,
     );
     const run = evaluate(facts);
@@ -258,13 +275,19 @@ describe("3115-F27: a change within the LIFO method does not use Schedule D, Par
   };
 
   it("LIFO to LIFO: no line 26 from line 4b, and the change asks again", () => {
-    expect(printed(adjustmentBindings, "3.line.26_section_481a_adjustment", withinLifo)).toBeUndefined();
+    expect(
+      printed(adjustmentBindings, "3.line.26_section_481a_adjustment", withinLifo),
+    ).toBeUndefined();
     expect(missingAnswers(withinLifo).some((gap) => gap.includes("LIFO"))).toBe(true);
   });
 
   it("LIFO to LIFO: Part II prints nothing", () => {
-    expect(printed(scheduleBindings, "5.schedd_part2.4a_lifo_present_col_a", withinLifo)).toBeUndefined();
-    expect(printed(scheduleBindings, "5.schedd_part2.4b_ending_value_proposed_col_b", withinLifo)).toBeUndefined();
+    expect(
+      printed(scheduleBindings, "5.schedd_part2.4a_lifo_present_col_a", withinLifo),
+    ).toBeUndefined();
+    expect(
+      printed(scheduleBindings, "5.schedd_part2.4b_ending_value_proposed_col_b", withinLifo),
+    ).toBeUndefined();
   });
 
   it("FIFO to LIFO still uses Part II and line 4b", () => {
@@ -300,5 +323,81 @@ describe("3115-F28: Schedule D, Part III is asked for section 263A property and 
       },
     };
     expect(missingAnswers(change)).toContain("Schedule D, Part III");
+  });
+});
+
+describe("3115-F29: an obsolete or ended DCN cannot be used for 2025", () => {
+  const withDcn = (dcn: string) => ({ ...truckDepreciation, dcns: [dcn] });
+
+  it("DCN 235 (ended for tax years beginning on or after January 5, 2021): asked again, nothing placed", () => {
+    expect(missingAnswers(withDcn("235"))).toContain(
+      "line 1a: DCN 235 does not apply to tax years beginning on or after January 5, 2021",
+    );
+    const facts = withChange(`${CHANGE_PREFIX}box-truck-depreciation`, () => withDcn("235"));
+    const run = evaluate(facts);
+    expect(run.missing).toEqual([`${CHANGE_PREFIX}box-truck-depreciation`]);
+    expect(run.value("schedule-c", "0.line.27b")).toBe(1850);
+  });
+
+  it("an obsolete DCN: asked again", () => {
+    expect(missingAnswers(withDcn("119"))).toContain("line 1a: DCN 119 is obsolete");
+  });
+});
+
+describe("3115-F30: the schedules a DCN names are asked", () => {
+  it("DCN 7 with no type of change still asks Schedule E, and checks the Depreciation box", () => {
+    const change = { ...truckDepreciation, changeType: undefined, depreciation: undefined };
+    expect(missingAnswers(change)).toContain("Schedule E");
+    const stated = { ...truckDepreciation, changeType: undefined };
+    expect(
+      printed(headerBindings, "0.header.method_change_type_depreciation_amortization", stated),
+    ).toBe(true);
+  });
+
+  it("DCN 122 asks Schedule A, Part I; DCN 236 asks Schedule D, Part I", () => {
+    expect(
+      missingAnswers({ ...toAccrual, overallMethod: undefined, adjustmentComponents: [] }),
+    ).toContain("Schedule A, Part I");
+    expect(
+      missingAnswers({
+        ...truckDepreciation,
+        dcns: ["236"],
+        taxShelter: false,
+        grossReceipts: [1, 2, 3],
+      }),
+    ).toContain("Schedule D, Part I");
+  });
+});
+
+describe("3115-F31: a DCN's cut-off basis and its lack of audit protection", () => {
+  it("DCN 218 (cut-off) with an adjustment of -$20,000: asked again, nothing placed", () => {
+    const change = {
+      ...truckDepreciation,
+      dcns: ["218"],
+      changeType: undefined,
+      depreciation: undefined,
+      adjustmentComponents: [{ description: "x", amount: -20000 }],
+    };
+    expect(missingAnswers(change)).toContain(
+      "line 25: DCN 218 is implemented on a cut-off basis, with no section 481(a) adjustment",
+    );
+    expect(missingAnswers({ ...change, cutOffBasis: true })).toEqual([]);
+  });
+
+  it("a cut-off DCN next to another: line 25 checks both", () => {
+    const change = { ...truckDepreciation, dcns: ["7", "1"] };
+    expect(missingAnswers(change).some((gap) => gap.startsWith("line 25"))).toBe(true);
+    expect(missingAnswers({ ...change, someItemsCutOff: true })).toEqual([]);
+  });
+
+  it("DCN 152 with audit protection Yes: asked again", () => {
+    const change = {
+      ...truckDepreciation,
+      dcns: ["152"],
+      changeType: undefined,
+      depreciation: undefined,
+    };
+    expect(missingAnswers(change)).toContain("line 7a: DCN 152 does not receive audit protection");
+    expect(missingAnswers({ ...change, auditProtection: "no" as const })).toEqual([]);
   });
 });
