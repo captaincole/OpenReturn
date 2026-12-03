@@ -97,10 +97,17 @@ sentence of each item says "Done", or why the rest waits.
     don't have an NOL". Default: blank. No dollars. Done.
 11. **The farming loss.** Source: the NOL "if only income and deductions from
     farming businesses ... were taken into account" (`when-to-use-an-nol::b02`).
-    Default: the net Schedule F loss on Schedule 1 line 6, capped by the NOL;
-    with a K-1 or a Form 4797 on the return it is a gap. Changes dollars when
-    a farm's SE tax deduction or a farm sale would count. Not now for the
-    gap: the text does not say how a K-1 farm item or a farm sale enters.
+    Default: the net Schedule F loss on Schedule 1 line 6, less the farms' own
+    deductions (172-F4, `farming.ts`): the self-employed health insurance of a
+    plan established under a farm (Schedule 1 line 17) and the farms' part of
+    the deductible part of SE tax (line 15), capped by the NOL. No text says
+    how to split line 15 among a person's businesses for an NOL; the engine
+    uses the gross-income share it uses for the same deduction in QBI
+    (`cfr-26-2025::sec::s1.199a-3::b-1-vi`). It changes dollars only when a
+    person has both a farm and another business on Schedule SE and the farms
+    have SE earnings. With a K-1 or a Form 4797 on the return it is a gap.
+    Not now for the gap: the text does not say how a K-1 farm item or a farm
+    sale enters.
 12. **Part II asks before it knows.** The resolver cannot see line 24. It
     asked the waiver on every return with a farm loss, also with no NOL
     (edarra: line 1 is +$91,250). Fixed on 2026-12-01: it asks only while

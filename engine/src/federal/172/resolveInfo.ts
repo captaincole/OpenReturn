@@ -1,5 +1,6 @@
 import {
   BUSINESS_LOSS_LIMIT_KEYS,
+  farmsOnReturn,
   getCasualtyEventFacts,
   getNolCarrybackWaiver,
   getNolCarrybackYear,
@@ -8,7 +9,7 @@ import {
   NOL_KEYS,
   type NolCarrybackYearValue,
 } from "../../facts/index.js";
-import { num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form172FilingInfo } from "./filingInfo.js";
 import { wagesRuleOutNol } from "./lines.js";
 import { nolSources, wagesOf, type NolSources } from "./nolSources.js";
@@ -125,6 +126,8 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
       waivesFarmingCarryback: waives,
       carryback2023,
       carryback2024,
+      farmKeys: farmsOnReturn(inputs.facts, filingStatusOf(inputs) === "married_filing_jointly")
+        .farms.map((farm) => farm.key),
       passThroughOnReturn: entityKeys.length > 0,
       businessCapitalNet: num(inputs, BUSINESS_LOSS_LIMIT_KEYS.businessCapitalGain) ?? 0,
     },

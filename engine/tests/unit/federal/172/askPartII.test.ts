@@ -103,6 +103,7 @@ const MISSED: Record<string, unknown> = {
 
 const figures = (changes: Partial<Form172Figures>): Form172Figures => ({
   farmLoss: true,
+  farmKeys: [],
   nolRuledOut: false,
   passThroughOnReturn: false,
   businessCapitalNet: 0,

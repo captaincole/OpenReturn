@@ -3,7 +3,8 @@
  * so every field reads one computation.
  */
 
-import { atLeast, numberOrBlank } from "../../money.js";
+import { numberOrBlank } from "../../money.js";
+import { farmingLossOf } from "./farming.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form172Figures } from "./filingInfo.js";
 import { isGap, nolAmount, partI, type PartIInputs, type PartILines } from "./lines.js";
@@ -64,19 +65,12 @@ export function partILinesOf(form: Read, info: Info): PartILines | undefined {
   });
 }
 
-/*
- * The farming loss carried back: "the smaller of: The amount that would be
- * the NOL for the tax year if only income and deductions from farming
- * businesses ... were taken into account, or The NOL for the tax year"
- * (::when-to-use-an-nol::b01, ::b02). With only the farms' items, that NOL
- * is the net Schedule F loss on Schedule 1 line 6 (QUESTIONS.md).
- */
-function farmingLossOf(form: Read, info: Info, nol: number): number | Unsupported | undefined {
+/* The farming loss (farming.ts); the gap when a K-1 or Form 4797 is on the return. */
+function farmingLoss(form: Read, info: Info, nol: number): number | Unsupported | undefined {
   if (info.form172?.passThroughOnReturn || info.mustFile?.["form-4797"]?.value === true) {
     return unsupported(FARMING_LOSS_GAP);
   }
-  const line6 = numberOrBlank(form["schedule-1.0.line.6"]);
-  return line6 === undefined ? undefined : Math.min(atLeast(0, -line6), nol);
+  return farmingLossOf(form, info, nol);
 }
 
 /*
@@ -95,10 +89,10 @@ export function carrybackOf(
   const nol = nolAmount(lines);
   if (isGap(nol)) return nol;
   if (nol === 0) return "none";
-  const farmingLoss = farmingLossOf(form, info, nol);
-  if (farmingLoss === undefined || isGap(farmingLoss)) return farmingLoss;
-  if (farmingLoss === 0) return "none";
-  const columns = columnsOf(figures, farmingLoss);
+  const loss = farmingLoss(form, info, nol);
+  if (loss === undefined || isGap(loss)) return loss;
+  if (loss === 0) return "none";
+  const columns = columnsOf(figures, loss);
   // A wait with nothing asked: the wages ruled an NOL out (the resolver), and the bound missed this one.
   if (columns === undefined && figures.nolRuledOut) return unsupported(NOL_BOUND_GAP);
   return columns;

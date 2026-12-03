@@ -15,6 +15,8 @@ export interface Form172Figures {
    * Part II's answers; an NOL on line 24 with a farming loss is then a gap.
    */
   nolRuledOut: boolean;
+  /* The Schedule F farms of the return: their part of Schedule 1 line 15 is a farming deduction (farming.ts). */
+  farmKeys: string[];
   /* A Schedule K-1 is on the return: its farming items cannot be told apart (the farming loss). */
   passThroughOnReturn: boolean;
   /*

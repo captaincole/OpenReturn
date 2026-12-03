@@ -15,10 +15,12 @@ import type { Form4797FilingInfo } from "../4797/filingInfo.js";
 import { scheduleDGainFromForm4797 } from "../4797/receivers.js";
 import type { ScheduleAFilingInfo } from "../schedule-a/filingInfo.js";
 import { line8aHold, type Info as NolDeductionInfo } from "../schedule-1/nolDeduction.js";
+import type { FarmingInfo } from "./farming.js";
 import type { Form172FilingInfo } from "./filingInfo.js";
 import { isGap, type Amount, type PartIInputs } from "./lines.js";
 
 export type Info = Form172FilingInfo &
+  FarmingInfo &
   NolDeductionInfo &
   Form4797FilingInfo &
   Pick<Form4684FilingInfo, "form4684SectionB"> &
