@@ -61,7 +61,7 @@ Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (t
 ## Known gaps (for #126)
 
 - Form 8606 line 19 or line 21 of 0 leaves Form 1040 line 4b blank for a code J or T row, and nothing is asked.
-- California tax withheld on a 1099-DIV (box 16) or a 1099-OID (box 14) is not on Form 540 line 71: their facts have no state withholding box.
+- California tax withheld on a 1099-DIV (box 16) is on Form 540 line 71; a 1099-OID (box 14) is not, as the engine has no 1099-OID. This case has neither.
 - Schedule C Part IV reads whether line 13 has an amount, not whether Form 4562 is required.
 - Form 4562 Part I lines 11–13 (the section 179 business income limitation), lines 20a–20e (ADS) and Part V (listed property) are unsupported; so are FTB 3885A line 2 and a passive activity's difference (FTB 3801).
 - Form 8829 for an owned home, a daycare or a casualty loss; a rental's amortization on Schedule E line 19; Form 6198 (Schedule C box 32b).

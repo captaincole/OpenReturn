@@ -157,14 +157,46 @@ function standardDeduction(form: Form540Form, info: Form540FilingInfo): number |
     : lookupStandardDeduction("state-ca", 2025, status);
 }
 
+// MANUAL EDIT: a person completes Schedule CA Part II, line 30 included; so line 18 too.
+const partIIOpen = (info: Form540FilingInfo) =>
+  info.increasedStandardDeduction !== false && info.mustFile?.["schedule-ca"]?.value === true;
+
+/*
+ * A separate return whose spouse/RDP itemizes: "you and your spouse/RDP must
+ * either both itemize your deductions (even if the itemized deductions of one
+ * spouse/RDP are less than the standard deduction) or both take the standard
+ * deduction" (::b01), and Schedule CA line 30: "If your filing status is
+ * married/RDP filing separately and your spouse itemizes, enter the amount
+ * from line 29 (even if the standard deduction is larger)"
+ * (ca-540-sched-ca-inst-2025::sec::line-30-amount-from-line-29-or-standard-deduction::b01;
+ * ca-rtc-2025::sec::s17073.5::c applies IRC section 63(c)(6)(A)). The
+ * standard deduction is 0 then.
+ */
+const spouseItemizesSeparately = (info: Form540FilingInfo) =>
+  info.californiaFilingStatus === "married_filing_separately" &&
+  info.form540Answers?.spouseItemizes === true;
+
+/*
+ * Line 29, the California itemized deductions: 0 with none (no Schedule A),
+ * blank while Schedule A files and line 29 waits.
+ */
+function itemizedOnly(form: Form540Form, info: Form540FilingInfo) {
+  const line29 = numberOrBlank(form["schedule-ca.5.page2.total_itemized_29"]);
+  if (line29 !== undefined) return line29;
+  if (partIIOpen(info)) return partIIUnsupported(info);
+  return info.mustFile?.["schedule-a"]?.value === true ? undefined : 0;
+}
+
 /*
  * MANUAL EDIT: Schedule CA line 30 when filed, else the standard deduction
  * (same value for non-itemizers). Schedule CA line 30 is the larger of line 29
  * and the chart's standard deduction; with line 6 checked "you may claim the
  * greater of the standard deduction or your itemized deductions" (::b02), so
- * line 18 is the larger of line 29 and the worksheet's amount.
+ * line 18 is the larger of line 29 and the worksheet's amount. A separate
+ * return whose spouse itemizes takes line 29 (spouseItemizesSeparately).
  */
 export const line18Deductions: Form540Line<"line.18_deductions"> = (form, info) => {
+  if (spouseItemizesSeparately(info)) return itemizedOnly(form, info);
   const fromScheduleCA = form["schedule-ca.5.page2.total_itemized_30_standard_or_itemized"];
   if (typeof fromScheduleCA === "number") {
     if (!lineSixChecked(info)) return fromScheduleCA;
@@ -172,10 +204,7 @@ export const line18Deductions: Form540Line<"line.18_deductions"> = (form, info) 
     const itemized = numberOrBlank(form["schedule-ca.5.page2.total_itemized_29"]) ?? 0;
     return standard === undefined || itemized > standard ? itemized : standard;
   }
-  // MANUAL EDIT: a person completes Schedule CA Part II, line 30 included; so line 18 too.
-  const partIIOpen =
-    info.increasedStandardDeduction !== false && info.mustFile?.["schedule-ca"]?.value === true;
-  if (partIIOpen) return partIIUnsupported(info);
+  if (partIIOpen(info)) return partIIUnsupported(info);
   return standardDeduction(form, info);
 };
 

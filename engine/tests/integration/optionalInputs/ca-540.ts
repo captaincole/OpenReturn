@@ -10,6 +10,10 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "a header answer that only some filers have (a suffix, a 2024 last name, an in-care-of line, a private mailbox, a foreign address); no fact leaves the box blank (facts/kinds/returnHeader.ts)",
   ],
   [
+    /^identity\.filed_prior_year_ca_resident_return$/,
+    "Form 540 Side 1: recorded false when the taxpayer filed no 2024 California resident return; no answer counts as filed and the county and residence print, which changes no amount (state/ca/540/QUESTIONS.md)",
+  ],
+  [
     /^ca_return\.(claimable_as_dependent|spouse_claimable_as_dependent)$/,
     "Form 540 line 6: no answer means no one can claim the filer, and lines 7 to 9 and 18 take the full amounts (state/ca/540/QUESTIONS.md)",
   ],

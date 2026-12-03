@@ -20,7 +20,10 @@ import {
 } from "./resolverInputs.js";
 import { files540TwoEZ } from "./state/ca/540-2ez/mustFile.js";
 import type { Form540FilingInfo } from "./state/ca/540/filingInfo.js";
-import { californiaWithholdingOtherForms } from "./state/ca/540/withholding.js";
+import {
+  californiaW2Withholding,
+  californiaWithholdingOtherForms,
+} from "./state/ca/540/withholding.js";
 import { form540MustFile } from "./state/ca/540nr/mustFile.js";
 import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
 import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
@@ -35,13 +38,18 @@ function spouseYearOfDeathInput(inputs: ResolverInputs): Record<string, unknown>
   return { [SPOUSE_KEYS.yearOfDeath]: text(inputs, SPOUSE_KEYS.yearOfDeath) };
 }
 
-/* Form 540 line 9: on a joint return the spouse's age adds a senior exemption. */
+/*
+ * Form 540 line 9: on a joint return the spouse's age adds a senior exemption.
+ * Side 1 prints the spouse's date of birth on a joint or a separate return
+ * (ca-540-inst-2025::sec::date-of-birth-dob::b01).
+ */
 function spouseDobInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (californiaFilingStatusOf(inputs) !== "married_filing_jointly") return {};
+  const status = californiaFilingStatusOf(inputs);
+  if (status !== "married_filing_jointly" && status !== "married_filing_separately") return {};
   return { [SPOUSE_KEYS.dob]: text(inputs, SPOUSE_KEYS.dob) };
 }
 
-/* The spouse answers Form 540 reads: lines 5 and 9. */
+/* The spouse answers Form 540 reads: lines 5 and 9 and Side 1. */
 const spouseInputs = (inputs: ResolverInputs) => ({
   ...spouseYearOfDeathInput(inputs),
   ...spouseDobInput(inputs),
@@ -81,8 +89,9 @@ export function resolve540Info(inputs: ResolverInputs): Form540FilingInfo {
     w2StateWages: hasW2(inputs)
       ? (sumW2Box(inputs, "box16") as Form540FilingInfo["w2StateWages"])
       : undefined,
+    // Line 71: California's box 17 only, not another state's (withholding.ts).
     w2StateWithholding: hasW2(inputs)
-      ? (sumW2Box(inputs, "box17") as Form540FilingInfo["w2StateWithholding"])
+      ? (californiaW2Withholding(inputs) as Form540FilingInfo["w2StateWithholding"])
       : undefined,
     caWithholdingOtherForms: californiaWithholdingOtherForms(inputs),
     w2CaSdiTotal: sumCaSdi(factsInCategory(inputs, "wages")) as Form540FilingInfo["w2CaSdiTotal"],
@@ -107,6 +116,8 @@ function caPayments(
       num(inputs, CA_PAYMENT_KEYS.estimatedTax),
       num(inputs, CA_PAYMENT_KEYS.priorYearOverpaymentApplied),
       num(inputs, CA_PAYMENT_KEYS.extensionPayment),
+      // Asked of every K-1 holder: a 0 answer leaves the line blank.
+      num(inputs, CA_PAYMENT_KEYS.k1EstimatedTax) || undefined,
     ) as Money | undefined,
   };
 }
