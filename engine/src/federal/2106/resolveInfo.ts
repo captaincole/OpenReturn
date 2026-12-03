@@ -105,10 +105,11 @@ function reservistPart(fact: EmployeeBusinessExpensesFactValue, copy: Form2106Co
   ) {
     return PER_DIEM;
   }
+  const deductible = vehicleExpensesDeductible(fact);
   const limit = reservistLimit({
     lines: copy.partI,
-    vehicles: copy.vehicles,
-    line22: copy.line22,
+    vehicles: deductible ? copy.vehicles : [],
+    line22: deductible ? copy.line22 : undefined,
     lodging: lodging ?? 0,
     meals,
     perDiemLodging: fact.federalPerDiemLodging ?? 0,
@@ -131,7 +132,9 @@ function partsOf(
     performingArts: 0,
     impairment,
     excessReimbursement: copy.partI.excessReimbursement ?? 0,
-    depreciation: copy.vehicles.some((vehicle) => (vehicle.sectionC?.line28 ?? 0) > 0),
+    depreciation:
+      vehicleExpensesDeductible(fact) &&
+      copy.vehicles.some((vehicle) => (vehicle.sectionC?.line28 ?? 0) > 0),
     qualifies: true,
   };
   if (fact.qualification === "fee_basis_official") return { ...parts, scheduleOne: rest };
@@ -148,6 +151,14 @@ function partsOf(
   return parts;
 }
 
+/*
+ * "You can't deduct expenses for ... use of a car or other listed property
+ * unless you keep records to prove" them (irs-2106-inst-2025::sec::general-instructions::b04;
+ * usc-26-2025::sec::s274::d). Line 20 No: Part II prints, and line 1 is blank.
+ */
+const vehicleExpensesDeductible = (fact: EmployeeBusinessExpensesFactValue) =>
+  fact.hasEvidence !== false;
+
 /* One fact's form, or why it cannot be figured. */
 function figure(fact: EmployeeBusinessExpensesFactValue, inputs: ResolverInputs): Figured | string {
   const w2 = ownerW2(inputs, fact.owner);
@@ -156,7 +167,7 @@ function figure(fact: EmployeeBusinessExpensesFactValue, inputs: ResolverInputs)
   if (typeof columns === "string") return columns;
   const standard = line22(columns);
   const vehicleExpense =
-    columns.length === 0
+    columns.length === 0 || !vehicleExpensesDeductible(fact)
       ? undefined
       : sum(standard, ...columns.map((each) => each.sectionC?.line29));
   const copy: Form2106Copy = {

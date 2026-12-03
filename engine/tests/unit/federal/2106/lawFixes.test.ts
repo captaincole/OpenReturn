@@ -100,3 +100,30 @@ describe("2106-F5: a reservist's limit is net of the reimbursements", () => {
     expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBe(738);
   });
 });
+
+describe("2106-F6: no evidence, no vehicle deduction", () => {
+  const mileage = {
+    placedInService: "2025-01-02",
+    totalMiles: 5000,
+    businessMiles: 1000,
+    ownership: "owned" as const,
+    method: "standard_mileage" as const,
+  };
+
+  it("line 20 No: line 1 is blank and line 10 keeps the other expenses", () => {
+    const run = federal.evaluate([
+      official({ otherExpenses: 300, vehicles: [mileage], hasEvidence: false, reimbursements: {} }),
+    ]);
+    expect(run.value("form-2106", "1.line.22_standard_mileage_rate_amount")).toBe(700);
+    expect(run.value("form-2106", "0.line.1_vehicle_expense_col_a")).toBeUndefined();
+    expect(run.value("form-2106", LINE_10)).toBe(300);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBe(300);
+  });
+
+  it("line 20 Yes: the vehicle counts", () => {
+    const run = federal.evaluate([
+      official({ otherExpenses: 300, vehicles: [mileage], hasEvidence: true, reimbursements: {} }),
+    ]);
+    expect(run.value("form-2106", LINE_10)).toBe(1000);
+  });
+});
