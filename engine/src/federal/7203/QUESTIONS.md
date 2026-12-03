@@ -110,10 +110,15 @@ The items keep their numbers under the three headings.
     and gas depletion the owner claimed (::line-8b::b01), 8c and 3l the
     section 50(c) amounts. Done: they are the owner's stated answers
     (`adjustments` in the Form 7203 answers fact); absent means none. A K-1
-    with a box 13 credit waits for 8c, and one with box 17 code G (recapture
-    of the investment credit) waits for 3l; 0 is an answer. A box 15 code C
-    item still has no route, so its K-1 stops on Schedule E (README.md of
-    passThrough).
+    with a box 13 credit or the property of an investment credit (box 17
+    codes C, D, AS to AV) waits for 8c, one with box 17 code G (recapture of
+    the investment credit) waits for 3l, box 15 code C waits for 3j, box 17
+    code R waits for 8b, and box 14 checked (Schedule K-3) waits for the CFC
+    inclusions of line 3i (`cfcInclusions`, Notice 2020-69); 0 is an answer
+    (law audit 7203-F2, F5). A box 15 code C item still has no route, so its
+    K-1 stops on Schedule E (README.md of passThrough). A box 16 amount the
+    K-1 prints only as "STMT" waits for the owner's `statementAmounts`
+    (7203-F3); loans on the K-1's item I wait for the loans (7203-F4).
 13. **Line 13 after the losses.** The form takes line 13 off line 10 after
     line 11 (lines 14 and 15), so other decreases come after the losses.
     Done: as printed; an amount that line 10 less line 11 does not cover

@@ -15,6 +15,7 @@
 
 import { makeStockBasisFactKey } from "../../facts/kinds/stockBasisAnswers.js";
 import { atLeast, prorateDollars, roundDollars, sum } from "../../money.js";
+import { basisAnswersMissing, k1ReportsLoans, withStatementAmounts } from "./basisAnswers.js";
 import {
   debtAfterLosses,
   debtBeforeLosses,
@@ -75,8 +76,8 @@ const PART_III_LINES: Partial<Record<ItemType, PartIIILine>> = {
 
 /*
  * Items whose effect on stock basis is known without a line of their own:
- * parts of another item, a loan repayment (Part II), and credits, whose
- * effect is the owner's answer for line 8c or 3l (creditAnswersMissing).
+ * parts of another item, a loan repayment (Part II), and credits and
+ * information whose effect is the owner's answer for a line (basisAnswers.ts).
  */
 const NO_BASIS_EFFECT: ReadonlyArray<ItemType> = ["guaranteed_payments_total", "loan_repayment"];
 
@@ -187,31 +188,6 @@ function basisEffectKnown(item: PassThroughItem): boolean {
   return role === "subset" || role === "information" || role === "payment" || role === "credit";
 }
 
-/*
- * "Certain credits require the reduction of both an S corporation's assets as
- * well as the shareholder's stock basis" (::line-8c::b01), and a recapture of
- * the investment credit restores it (line 3l). The owner gives the amount
- * (0 for a credit that needs none); a K-1 with a credit waits for it. Code H,
- * the undistributed capital gains credit, is one: "Reduce the basis of your
- * stock by this tax" (irs-1120sk1-inst-2025::sec::box-13-credits::b05).
- */
-function creditAnswersMissing(entity: PassThroughEntity): boolean {
-  const stated = entity.stockBasis?.adjustments;
-  const credit = entity.items.some(
-    (item) =>
-      item.type === "business_credit" ||
-      item.type === "credit" ||
-      item.type === "undistributed_capital_gains_credit",
-  );
-  const recapture = entity.items.some(
-    (item) => item.type === "credit_recapture" && item.detail === "investment_credit",
-  );
-  return (
-    (credit && stated?.businessCreditReduction === undefined) ||
-    (recapture && stated?.creditRecapture === undefined)
-  );
-}
-
 /* Part III columns (a) and (b): this year's items, then the carried ones, in line order. */
 function partIIIRows(entity: PassThroughEntity): PartIIIRow[] {
   const row = (item: PassThroughItem): PartIIIRow => {
@@ -295,7 +271,7 @@ function figureDebt(stock: StockBeforeLosses, rows: PartIIIRow[], loans: LoanAns
 function missingFacts(entity: PassThroughEntity, loans: LoanAnswers): string[] {
   const waitingOn = loans !== undefined && "waitingOn" in loans ? loans.waitingOn : undefined;
   const holding = entity.holding?.stockBasisAtStart === undefined || waitingOn === "holding";
-  const answers = waitingOn === "stockBasis" || creditAnswersMissing(entity);
+  const answers = waitingOn === "stockBasis" || basisAnswersMissing(entity);
   return [
     ...(holding ? [entity.holdingKey] : []),
     ...(answers ? [makeStockBasisFactKey(entity.key)] : []),
@@ -312,10 +288,15 @@ function basisGap(entity: PassThroughEntity): string | undefined {
 }
 
 /* Form 7203 for one S corporation K-1: every line, or why it waits or cannot be figured. */
-export function figureBasis(entity: PassThroughEntity): BasisOutcome {
+export function figureBasis(asReceived: PassThroughEntity): BasisOutcome {
+  const entity = withStatementAmounts(asReceived);
   const gap = basisGap(entity);
   if (gap) return { kind: "unsupported", reason: gap };
-  const loans = loanAnswersOf(entity, totalOf(entity.items, "loan_repayment"));
+  const loans = loanAnswersOf(
+    entity,
+    totalOf(entity.items, "loan_repayment"),
+    k1ReportsLoans(entity),
+  );
   const missing = missingFacts(entity, loans);
   if (missing.length > 0) return { kind: "waiting", factKeys: missing };
   if (loans !== undefined && "gap" in loans) {
