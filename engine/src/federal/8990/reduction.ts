@@ -81,7 +81,8 @@ export function interestLimitEffects(
     const withInterest = businesses.filter(
       ({ value }) => sum(value.expenses?.mortgageInterest, value.expenses?.otherInterest) > 0,
     );
-    const large = withInterest.some(({ value }) => value.grossReceipts > GROSS_RECEIPTS_TEST_2025);
+    // The gross receipts test counts every business of the taxpayer, with interest or not (figures.ts).
+    const large = sum(...businesses.map(({ value }) => value.grossReceipts)) > GROSS_RECEIPTS_TEST_2025;
     const k1s = facts.some((fact) => fact.category === "k1");
     if (withInterest.length === 0 || (!large && !k1s)) return new Map();
   }
