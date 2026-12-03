@@ -51,6 +51,40 @@ describe("resolve3532Info", () => {
     expect(info.missingInputs?.["form-3532"]).toEqual([HEAD_OF_HOUSEHOLD_KEYS.caMaritalStatus]);
   });
 
+  /*
+   * Law audit 540nr-F23: "Attach the completed form FTB 3532 to your ... Form
+   * 540NR" (::b02), and its qualifying person checks run there too.
+   */
+  it("files with a head of household Form 540NR and asks the marital status", () => {
+    const info = resolve3532Info(
+      makeResolverInputs({
+        facts: [dependentFact("kid", child())],
+        decisions: [
+          { decisionKey: "decisions.scope.filing_status", decision: "head_of_household" },
+          { decisionKey: "decisions.scope.ca_residency", decision: "part_year" },
+          { decisionKey: "decisions.scope.must_file_540nr", decision: true },
+        ],
+      }),
+    );
+    expect(info.mustFile?.["form-3532"]?.value).toBe(true);
+    expect(info.missingInputs?.["form-3532"]).toEqual([HEAD_OF_HOUSEHOLD_KEYS.caMaritalStatus]);
+  });
+
+  it("names the gap of a Form 540NR head of household with no qualifying person", () => {
+    const info = resolve3532Info(
+      makeResolverInputs({
+        facts: [],
+        decisions: [
+          { decisionKey: "decisions.scope.filing_status", decision: "head_of_household" },
+          { decisionKey: "decisions.scope.must_file_540nr", decision: true },
+        ],
+      }),
+    );
+    expect(info.mustFile?.["form-3532"]?.value).toBe(true);
+    expect(info.hohQualifyingPerson).toBeUndefined();
+    expect(info.hohQualifyingPersonGap).toContain("No dependent is recorded");
+  });
+
   it("does not file for a single filer", () => {
     const info = resolve3532Info(
       makeResolverInputs({
