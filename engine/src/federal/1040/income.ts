@@ -130,7 +130,10 @@ export const line1z = (form: Form) =>
     form["line.1h_amount"],
   );
 
-// MANUAL EDIT: 1099-INT box 8 sum, and a K-1's tax-exempt interest (box 16 code A).
+/*
+ * MANUAL EDIT: 1099-INT box 8 less box 13, 1099-DIV box 12 (taxExemptInterest.ts),
+ * and a K-1's tax-exempt interest (box 16 code A).
+ */
 export const line2a = (_: unknown, info: Form1040FilingInfo) =>
   roundedWithReceived(info.taxExemptInterestTotal, info.passThroughTaxExemptInterest);
 

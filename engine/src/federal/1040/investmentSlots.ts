@@ -11,6 +11,7 @@ import { sum } from "../../money.js";
 import { factsInCategory, sumInvestmentBox, type ResolverInputs } from "../../resolverInputs.js";
 import { bondCreditInterest } from "../8912/interest.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
+import { documentTaxExemptInterest } from "./taxExemptInterest.js";
 
 type Slot<K extends keyof Form1040FilingInfo> = Form1040FilingInfo[K];
 
@@ -29,8 +30,11 @@ const kindWaits = (inputs: ResolverInputs, isKind: (key: string) => boolean) =>
  * box names. No interest facts: undefined, so the cells stay blank, not "0".
  */
 function documentInterestSlots(inputs: ResolverInputs): Form1040FilingInfo {
+  const taxExemptInterestTotal = documentTaxExemptInterest(
+    inputs,
+  ) as Slot<"taxExemptInterestTotal">;
   if (factsOfKind(inputs, isInterestFactKey).length === 0 || kindWaits(inputs, isInterestFactKey)) {
-    return { taxableInterestTotal: undefined, taxExemptInterestTotal: undefined };
+    return { taxableInterestTotal: undefined, taxExemptInterestTotal };
   }
   const box = (name: string) => sumInvestmentBox(inputs, name, isInterestFactKey);
   return {
@@ -43,7 +47,8 @@ function documentInterestSlots(inputs: ResolverInputs): Form1040FilingInfo {
     taxableInterestTotal: (box("box1") +
       box("box3") +
       box("box10")) as Slot<"taxableInterestTotal">,
-    taxExemptInterestTotal: box("box8") as Slot<"taxExemptInterestTotal">,
+    // Line 2a: box 8 less box 13, and Form 1099-DIV box 12 (taxExemptInterest.ts).
+    taxExemptInterestTotal,
   };
 }
 
