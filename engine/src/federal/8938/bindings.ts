@@ -49,7 +49,11 @@ const partIV =
 /* The specified individual's header (period-covered::b01, identifying-information::b01, line-3::b01, line-4::b01). */
 const header: Record<string, Fn> = {
   "0.header.calendar_year": () => CALENDAR_YEAR_LAST_TWO_DIGITS,
-  // A calendar-year return leaves the fiscal-year spaces blank (period-covered::b01).
+  /*
+   * A calendar-year return leaves the fiscal-year spaces blank (period-covered::b01).
+   * A decedent's return is filed "as though the decedent had lived throughout
+   * his last taxable year" (26 CFR 1.443-1(a)(2)), as Form 1040 is.
+   */
   "0.header.tax_year_beginning": () => undefined,
   "0.header.tax_year_beginning_year": () => undefined,
   "0.header.tax_year_ending": () => undefined,
@@ -72,7 +76,11 @@ const header: Record<string, Fn> = {
   "0.line.4b_specified_person_tin": () => undefined,
 };
 
-/* An asset in a currency the engine does not support makes every line unsupported (resolveInfo.ts). */
+/*
+ * An asset whose value cannot be converted to dollars (a currency the engine
+ * does not support, or a decedent's asset whose rate is on the date of death,
+ * assetCurrency.ts) makes every line unsupported (resolveInfo.ts).
+ */
 function unsupportedWithCurrencyGap(bindings: Record<string, Fn>): Record<string, Fn> {
   return Object.fromEntries(
     Object.entries(bindings).map(([fieldId, binding]): [string, Fn] => [

@@ -61,7 +61,7 @@ Each item is a place where the form and its instructions do not settle a rule. B
 ## 10. Partial years and dual-status filers
 
 - Text: the reporting period is the part of the year the person is a specified individual (`exception-for-partial-tax-years::b01`, `specified-person::b03`).
-- Default: the engine prepares full-year Form 1040 returns only, so the period is the tax year.
+- Default: the period is the tax year. A person who died during the year has a period that ends on the date of death (Example 13): the stated values are for that period, and an asset of that person in a foreign currency is a gap, because its rate is the Treasury rate on the date of death and the engine's table holds December 31 only (`assetCurrency.ts`). The header prints the calendar year, as Form 1040 does for a decedent (26 CFR 1.443-1(a)(2)). A dual-status filer is not prepared.
 
 ## 11. Schedule B line 7a question 2 (FinCEN Form 114)
 

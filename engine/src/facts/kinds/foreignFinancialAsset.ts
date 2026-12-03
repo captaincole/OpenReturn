@@ -102,10 +102,16 @@ export interface ForeignFinancialAssetFactValue {
   /*
    * The highest fair market value during the tax year, in the currency of
    * `foreignCurrency` (U.S. dollars without one). A value below zero counts as zero
-   * (irs-8938-inst-2025::sec::assets-with-no-positive-value::b01).
+   * (irs-8938-inst-2025::sec::assets-with-no-positive-value::b01). For a person
+   * who died during the year, the period ends on the date of death
+   * (exception-for-partial-tax-years::b01, Example 13).
    */
   maximumValue: number;
-  /* The value on the last day of the tax year, in the same currency: 0 for an account closed or an asset disposed of. */
+  /*
+   * The value on the last day of the tax year (the date of death for a person
+   * who died during it), in the same currency: 0 for an account closed or an
+   * asset disposed of.
+   */
   yearEndValue: number;
   foreignCurrency?: AssetInForeignCurrency;
   /* "MM/DD/YYYY" or "Various": opened or acquired during the tax year. Absent: held before it began. */

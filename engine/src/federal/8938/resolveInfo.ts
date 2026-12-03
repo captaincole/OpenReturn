@@ -5,7 +5,7 @@ import {
   type ForeignFinancialAssetFact,
 } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { assetConversion, assetRate } from "./assetCurrency.js";
+import { assetConversion, assetRate, decedentRateGap } from "./assetCurrency.js";
 import { assetsCounted } from "./assetsCounted.js";
 import type { ForeignAccountOnReturn, Form8938Figured, Form8938FilingInfo } from "./filingInfo.js";
 import { dollarsOf } from "./lines.js";
@@ -147,7 +147,7 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const sorted = assetsCounted(inputs, assetsOnReturn(inputs, jointReturn));
   const assets = sorted.counted;
   const thresholdAssets = [...sorted.counted, ...sorted.open];
-  const currencyGap = currencyGapOf(thresholdAssets);
+  const currencyGap = currencyGapOf(thresholdAssets) ?? decedentRateGap(inputs, thresholdAssets);
   const test = currencyGap
     ? { files: true, waitsFor: [], rule: "an asset's value cannot be converted to dollars" }
     : thresholdTest(inputs, thresholdAssets, jointReturn);
