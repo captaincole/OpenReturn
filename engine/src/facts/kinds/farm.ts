@@ -15,7 +15,7 @@ import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
 import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
-import { isIsoDate, type VehicleUse } from "./depreciation.js";
+import { isIsoDate, type VehicleOnOtherForm, type VehicleUse } from "./depreciation.js";
 import { differentialWageCreditByActivity } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { isVehicleUse } from "./listedProperty.js";
@@ -79,6 +79,13 @@ export interface FarmVehicle {
   /* Lines 30 to 36 (Section B); its business miles are this vehicle's businessMiles. */
   use?: Omit<VehicleUse, "businessMiles">;
 }
+
+/* The vehicle as Form 4562 Part V shows it: columns (a) to (c) and Section B (federal/4562/partV.ts). */
+export const vehicleOnOtherForm = (vehicle: FarmVehicle): VehicleOnOtherForm => ({
+  description: vehicle.description,
+  placedInService: vehicle.placedInService,
+  use: vehicle.use && { ...vehicle.use, businessMiles: vehicle.businessMiles },
+});
 
 /* Line 12: soil and water conservation expenses, at most 25% of gross income from farming. */
 export interface FarmConservation {
@@ -322,7 +329,8 @@ const isConservation = (value: unknown) =>
     isAmount(value.carryover) &&
     isAmount(value.livestockGains));
 
-const isVehicle = (entry: Record<string, unknown>) =>
+/* A vehicle of a farm, or of a rental (rental.ts), that its fact may hold. */
+export const isFarmVehicle = (entry: Record<string, unknown>) =>
   isNumber(entry.businessMiles) &&
   isAmount(entry.businessMiles) &&
   typeof entry.standardMileageRate === "boolean" &&
@@ -351,7 +359,7 @@ function isFarm(value: unknown): value is FarmFactValue {
     Object.values(expenses).every(isAmount) &&
     isInventory(value.inventory) &&
     isConservation(value.conservation) &&
-    isListOf(value.vehicles, isVehicle) &&
+    isListOf(value.vehicles, isFarmVehicle) &&
     isListOf(value.otherExpenses, isOtherExpense) &&
     isAtRiskAmounts(value.atRisk)
   );

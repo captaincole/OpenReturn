@@ -158,10 +158,19 @@ const partIIItems = (routed: RoutedEntity, kind: RowKind) =>
 const priorYearLoss = (routed: RoutedEntity | undefined) =>
   routed && roundDollars(sumOrBlank(...partIIItems(routed, "pya").map((item) => item.amount)));
 
-/* The current-year kinds a K-1 has, from its items, in line order; one line at least. */
-function currentKinds(entity: PassThroughEntity): RowKind[] {
+/*
+ * The current-year kinds a K-1 has, in line order; one line at least. They come
+ * from its items, its carried basis losses, and the items the limits allow that
+ * go on a line of their kind: a passive loss the at-risk limit carried from an
+ * earlier year is "a deduction allocable to such activity" this year
+ * (usc-26-2025::sec::s465::a), on the activity's own line, though the K-1 may
+ * print no item of that kind (atRisk.ts adds it at the at-risk stage).
+ */
+function currentKinds(entity: PassThroughEntity, routed: RoutedEntity | undefined): RowKind[] {
+  const allowed = routed ? allowedWithRoute(routed, "schedule_e_part_ii") : [];
+  const ownLine = allowed.filter((item) => !onPriorYearRow(entity, item));
   const present = new Set(
-    [...entity.items, ...entity.priorYearItems]
+    [...entity.items, ...entity.priorYearItems, ...ownLine]
       .filter((item) => (item.amount ?? 0) !== 0)
       .map((item) => ROW_KIND_OF[item.type])
       .filter((kind) => kind !== undefined),
@@ -176,7 +185,7 @@ function partIIRows(info: PassThroughInfo): PartIIRow[] {
   return partIIEntities(info).flatMap((entity) => {
     const own = routed.find((entry) => entry.entity.key === entity.key);
     const pya = (priorYearLoss(own) ?? 0) !== 0;
-    const kinds: RowKind[] = [...currentKinds(entity), ...(pya ? (["pya"] as const) : [])];
+    const kinds: RowKind[] = [...currentKinds(entity, own), ...(pya ? (["pya"] as const) : [])];
     return kinds.map((kind, index) => ({ entity, kind, first: index === 0 }));
   });
 }
@@ -191,9 +200,12 @@ export function passiveActivityRowLetter(
   entityKey: string,
 ): string | undefined {
   const rows = partIIRows(info);
+  const routed = routedEntities(info).find((entry) => entry.entity.key === entityKey);
+  // A carried at-risk loss allowed this year is on its activity's line too (currentKinds).
+  const allowed = routed ? allowedWithRoute(routed, "schedule_e_part_ii") : [];
   const index = rows.findIndex((row) => {
     if (row.entity.key !== entityKey || row.kind === "pya") return false;
-    return row.entity.items.some(
+    return [...row.entity.items, ...allowed].some(
       (item) => isPassiveItem(row.entity, item) && rowKindOf(row.entity, item) === row.kind,
     );
   });

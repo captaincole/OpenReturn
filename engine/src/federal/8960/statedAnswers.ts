@@ -18,16 +18,20 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { rowTaxable } from "../1040/rowTaxable.js";
+import { form8621Totals } from "../8621/totals.js";
 import { k1ItemsWithRoute } from "../passThrough/receipts.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { NIIT_THRESHOLDS } from "./lines.js";
+import { qefDistributesEarlierEarnings } from "./pficMagi.js";
 
 type StatedAnswers = Pick<
   Form8960FilingInfo,
   | "nonqualifiedAnnuities"
   | "partnershipDispositionAdjustment"
+  | "nuaGain"
   | "otherModifications"
   | "trustMagiAdjustment"
+  | "qefEarlierInclusionDistributions"
   | "allowedMiscInvestmentExpenses"
   | "cfcSection1411gElection"
   | "nonresidentSpouseElection"
@@ -39,12 +43,21 @@ const yesNo = (inputs: ResolverInputs, key: string): boolean | undefined => {
   return typeof value === "boolean" ? value : undefined;
 };
 
+/* The Forms 1099-R on the return. */
+const distributions = (inputs: ResolverInputs): RetirementDistributionFactValue[] =>
+  factsInCategory(inputs, "retirement")
+    .filter((row) => isRetirementDistributionFactKey(row.key))
+    .map((row) => row.value as RetirementDistributionFactValue);
+
+/* Line 5b: a Form 1099-R with NUA in box 6 (employer securities distributed this year). */
+const hasNetUnrealizedAppreciation = (inputs: ResolverInputs): boolean =>
+  distributions(inputs).some((distribution) => (distribution.box6 ?? 0) > 0);
+
 /* Line 3: each code D 1099-R's taxable amount (rowTaxable: box 2a, else box 1), or "undetermined" (box 2b). */
 function nonqualifiedAnnuities(inputs: ResolverInputs): number[] | "undetermined" | undefined {
-  const codeD = factsInCategory(inputs, "retirement")
-    .filter((row) => isRetirementDistributionFactKey(row.key))
-    .map((row) => row.value as RetirementDistributionFactValue)
-    .filter((distribution) => hasDistributionCode(distribution, ["D"]));
+  const codeD = distributions(inputs).filter((distribution) =>
+    hasDistributionCode(distribution, ["D"]),
+  );
   if (codeD.length === 0) return undefined;
   const amounts = codeD.map(rowTaxable);
   return amounts.every((amount) => amount !== undefined) ? amounts : "undetermined";
@@ -56,8 +69,10 @@ export function form8960StatedAnswers(inputs: ResolverInputs): StatedAnswers {
   return {
     nonqualifiedAnnuities: nonqualifiedAnnuities(inputs),
     partnershipDispositionAdjustment: num(inputs, KEYS.partnershipDispositionAdjustment),
+    nuaGain: num(inputs, KEYS.nuaGain),
     otherModifications: num(inputs, KEYS.otherModifications),
     trustMagiAdjustment: num(inputs, KEYS.trustMagiAdjustment),
+    qefEarlierInclusionDistributions: num(inputs, KEYS.qefEarlierInclusionDistributions),
     allowedMiscInvestmentExpenses: num(inputs, KEYS.allowedMiscInvestmentExpenses),
     cfcSection1411gElection: yesNo(inputs, KEYS.cfcSection1411gElection),
     nonresidentSpouseElection:
@@ -68,8 +83,11 @@ export function form8960StatedAnswers(inputs: ResolverInputs): StatedAnswers {
 
 /*
  * The answers Form 8960 asks for while it files: whether a couple's section
- * 6013(g) or (h) election applies for the NIIT, and the MAGI change a trust
- * indicated for a negative box 14 code H amount.
+ * 6013(g) or (h) election applies for the NIIT, the MAGI change a trust
+ * indicated for a negative box 14 code H amount, and the part of a QEF's
+ * distributions out of earlier inclusions when they are larger than the
+ * year's inclusions (pficMagi.ts), and the gain attributable to NUA while a
+ * Form 1099-R shows NUA (line5b.ts).
  */
 export function statedAnswersMissing(inputs: ResolverInputs, stated: StatedAnswers): string[] {
   const negativeCodeH = k1ItemsWithRoute(inputs, "form_8960_line_7").some(
@@ -81,6 +99,14 @@ export function statedAnswersMissing(inputs: ResolverInputs, stated: StatedAnswe
       : []),
     ...(negativeCodeH
       ? missingInputs({ [KEYS.trustMagiAdjustment]: stated.trustMagiAdjustment })
+      : []),
+    ...(hasNetUnrealizedAppreciation(inputs)
+      ? missingInputs({ [KEYS.nuaGain]: stated.nuaGain })
+      : []),
+    ...(qefDistributesEarlierEarnings(form8621Totals(inputs)?.funds ?? [])
+      ? missingInputs({
+          [KEYS.qefEarlierInclusionDistributions]: stated.qefEarlierInclusionDistributions,
+        })
       : []),
   ];
 }

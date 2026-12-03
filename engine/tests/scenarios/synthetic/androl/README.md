@@ -36,8 +36,7 @@ This is the second side of Form 461 next to `juilin`. The $400,000 loss on line 
 | 1040 line 16 | rate schedule: 2,385 + 8,772 + 22% of (135,500 − 96,950) | 19,638 |
 | 8959 lines 6, 7 | 570,000 − 250,000; 0.9% | 320,000; 2,880 |
 | 8959 lines 19, 21, 22 | 7,130 + 2,755; 1.45% of 570,000; the difference | 9,885; 8,265; 1,620 |
-| 8960 lines 4a, 4b, 5a, 8, 13 | Schedule 1 line 5, taken out as a nonpassive business loss; line 7a; MAGI under $250,000 | −400,000; 400,000; −3,000; −3,000; 167,000; no tax |
 | 1040 lines 23, 24 | Sch 2 line 21 | 2,880; 22,518 |
 | 1040 lines 25a, 25c, 33, 34 | 70,000 + 30,000; 8959 line 24; refund | 100,000; 1,620; 101,620; 79,102 |
 
-Form 8960 files from its upper bound and shows no tax, as it does for `juilin`. The capital loss carried to 2026 is $17,000 (not on a form).
+Form 8960 does not file: its MAGI, $167,000, is not over $250,000, and the form files only when line 15 holds an amount (irs-8960-inst-2025::sec::who-must-file::b01). The capital loss carried to 2026 is $17,000 (not on a form).

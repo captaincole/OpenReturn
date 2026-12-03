@@ -214,6 +214,26 @@ describe("column (a) of a digital asset (irs-8949-inst-2025::sec::part-ii::b15)"
   });
 });
 
+/* Law audit 8949-F11: no "sh" on property that is not stock, nor on a digital asset's units. */
+describe("column (a) of property that is not stock (irs-8949-inst-2025::sec::part-ii::b15)", () => {
+  it("prints the description alone, and the sale asks for no count", () => {
+    const run = oneSale(
+      { description: "US TREASURY NOTE 4.25% 2027", quantity: 10000, noShareCount: true },
+      "partI.boxA",
+    );
+    expect(run.value("form-8949", "0.part1.row1_description")).toBe("US TREASURY NOTE 4.25% 2027");
+    expect(
+      pendingInputs(run.result).pendingFacts.filter((key) => key.endsWith(".quantity")),
+    ).toEqual([]);
+  });
+
+  it("prints a digital asset's description that starts with its units as it is", () => {
+    const run = oneSale({ description: "0.5 BTC", quantity: undefined }, "partI.boxG");
+    expect(run.value("form-8949", "0.part1.row1_description")).toBe("0.5 BTC");
+    expect(run.value("form-8949", "0.part1.row1_gain_loss")).toBe(-1000);
+  });
+});
+
 describe("a digital asset sale with no Form 1099-DA (irs-8949-inst-2025::sec::part-ii::b17)", () => {
   it("prints its net proceeds in (d), (f) and (g) blank, and Schedule D line 3 the same", () => {
     const run = oneSale(

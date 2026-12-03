@@ -18,7 +18,6 @@
 
 import type { RentalExpenses, RentalFactValue } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
-import { mustFile4562 } from "../4562/lines.js";
 import { dwellingUseOf, rentalShare } from "../rentals/dwellingUse.js";
 
 export type ExpenseKey = Exclude<keyof RentalExpenses, "otherDescription">;
@@ -86,9 +85,6 @@ const INTEREST_AND_TAX_KEYS: ReadonlyArray<ExpenseKey> = [
 export const ITEMIZED_HOME_GAP =
   "The return itemizes: Pub. 527 Worksheet 5-1 lines 2a and 2b take the rental part of this home's deductible mortgage interest and real estate taxes before the limit, and Schedule A must leave that part out (irs-pub-527-2025::sec::line-2a::b01, ::line-2b::b01). The engine does not tie Schedule A's mortgage interest or real estate taxes to the home.";
 
-export const FORM_4562_SHARE_GAP =
-  "Form 4562 figures the depreciation of this property, which has personal-use days: only the rental part belongs on line 18 (Pub. 527 Worksheet 5-1 line 6b), and the engine does not divide a Form 4562 amount.";
-
 const NONE_CARRIED = { operating: 0, depreciation: 0 };
 
 const carryoversOf = (property: RentalFactValue) => ({
@@ -96,7 +92,16 @@ const carryoversOf = (property: RentalFactValue) => ({
   depreciation: property.priorYearHomeDepreciationCarryover ?? 0,
 });
 
-/* Each expense's rental part; an expense of the rental alone in full. */
+/*
+ * Whether an expense is the rental part already: one of the rental alone, or
+ * line 18 from the depreciation answers, which Form 4562 figures on the rental
+ * part of each basis (rentals/dwellingUse.ts withRentalShareOfDepreciation).
+ */
+const rentalPartAlready = (property: RentalFactValue, key: ExpenseKey) =>
+  DIRECT_KEYS.includes(key) ||
+  (key === "depreciationOrDepletion" && property.depreciation !== undefined);
+
+/* Each expense's rental part. */
 function divided(property: RentalFactValue, amounts: ExpenseAmounts): ExpenseAmounts {
   const share = rentalShare(property);
   return Object.fromEntries(
@@ -104,7 +109,7 @@ function divided(property: RentalFactValue, amounts: ExpenseAmounts): ExpenseAmo
       key,
       amount === undefined
         ? undefined
-        : roundDollars(DIRECT_KEYS.includes(key as ExpenseKey) ? amount : amount * share),
+        : roundDollars(rentalPartAlready(property, key as ExpenseKey) ? amount : amount * share),
     ]),
   ) as ExpenseAmounts;
 }
@@ -179,14 +184,6 @@ function withCarryovers(result: RentalExpenseResult): RentalExpenseResult {
   };
 }
 
-/* Why the property's lines 5–21 are a case the engine does not handle. */
-function shareGap(property: RentalFactValue): string | undefined {
-  const depreciation = property.depreciation;
-  return rentalShare(property) < 1 && depreciation && mustFile4562(depreciation)
-    ? FORM_4562_SHARE_GAP
-    : undefined;
-}
-
 /*
  * Lines 5–19 after section 280A. Waits while line 2's days are unstated, and,
  * where a limit applies, while line 18 or the deduction choice is unknown.
@@ -199,8 +196,6 @@ export function rentalExpenses(
   const use = dwellingUseOf(property);
   if (use === undefined) return { kind: "waits" };
   if (use === "excluded") return { kind: "lines", lines: {}, carriedIn: NONE_CARRIED };
-  const gap = shareGap(property);
-  if (gap) return { kind: "gap", reason: gap };
   const lines = divided(property, amounts);
   const carried = carryoversOf(property);
   const limit = use === "home" || carried.operating + carried.depreciation > 0;
@@ -221,7 +216,7 @@ export function needsDeductionChoice(
   amounts: ExpenseAmounts,
   line18Known: boolean,
 ): boolean {
-  if (dwellingUseOf(property) !== "home" || !line18Known || shareGap(property)) return false;
+  if (dwellingUseOf(property) !== "home" || !line18Known) return false;
   return choiceMatters(property, divided(property, amounts));
 }
 

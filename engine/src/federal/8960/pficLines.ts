@@ -8,10 +8,11 @@ import { sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { cfcLine6, election1411gBox } from "./elections.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
+import { qefEarningsDistributions } from "./pficMagi.js";
 import type { Form8960 } from "./types.js";
 
 const LINE_5B =
-  "Gains/losses excluded from NII (non-section 1411 trade or business, NUA, capital loss carryforward adjustments) — no scenario or facts modeled yet.";
+  "Gains/losses excluded from NII (non-section 1411 trade or business, capital loss carryforward adjustments) — no scenario or facts modeled yet.";
 
 const isNonZero = (value: unknown) => typeof value === "number" && value !== 0;
 const isAboveZero = (value: unknown) => typeof value === "number" && value > 0;
@@ -20,8 +21,8 @@ const isAboveZero = (value: unknown) => typeof value === "number" && value > 0;
  * Signs of the line 5b items the engine does not figure (the Lines 5a–5d
  * worksheet, irs-8960-inst-2025::sec::line-5b-net-gain-or-loss-from-disposition-of::b05–b07):
  * a trade or business on Schedule 1 lines 3, 5 or 6 (worksheet lines 2(a) to
- * 2(d)), a pension or annuity that may hold employer securities (2(e), NUA),
- * and a capital loss carried in or out (2(h) and 2(i)). With Form 4797 on the
+ * 2(d)) and a capital loss carried in or out (2(h) and 2(i)). The NUA of
+ * line 2(e) is a stated answer (line5b.ts), not a sign. With Form 4797 on the
  * return, line5b.ts figures lines 2(a) and 2(b) from its sales, so a trade or
  * business is not a sign then.
  */
@@ -38,7 +39,7 @@ function otherLine5bItems(form: FormAccessor<Form8960>, info: Form8960FilingInfo
   const carryOut =
     typeof form["schedule-d.1.line.16_combined_gain_loss"] === "number" &&
     (form["schedule-d.1.line.16_combined_gain_loss"] as number) < 0;
-  return business || carryIn || carryOut || isAboveZero(form["form-1040.line.5a"]);
+  return business || carryIn || carryOut;
 }
 
 /*
@@ -66,16 +67,20 @@ export function pficLine5b(
  * Line 6 (::b02–b03): a section 1296 inclusion or deduction, every excess
  * distribution and gain of a section 1291 fund, and a QEF's line 6c with a
  * section 1.1411-10(g) election: PFIC income no other Form 8960 line holds.
- * Plus the CFC inclusions with the election (elections.ts). "If you own stock
- * ... in a CFC or PFIC ..., use line 6 for adjustments" (::b01): with neither,
- * or no adjustment, the line is blank.
+ * Plus the CFC inclusions with the election (elections.ts), and a QEF's
+ * distributions of earnings taxed before without it (::b04, pficMagi.ts;
+ * waits while that answer is missing). "If you own stock ... in a CFC or PFIC
+ * ..., use line 6 for adjustments" (::b01): with neither, or no adjustment,
+ * the line is blank.
  */
 function line6(_: unknown, info: Form8960FilingInfo): number | Unsupported | undefined {
   const totals = info.form8621Totals;
   if (totals?.gap !== undefined) return unsupported(totals.gap);
   const cfc = cfcLine6(info);
   if (typeof cfc === "object") return cfc;
-  const addition = sum(totals?.amounts.netInvestmentIncomeAddition, cfc);
+  const qefDistributions = qefEarningsDistributions(info);
+  if (qefDistributions === undefined) return undefined;
+  const addition = sum(totals?.amounts.netInvestmentIncomeAddition, cfc, qefDistributions);
   return addition === 0 ? undefined : addition;
 }
 

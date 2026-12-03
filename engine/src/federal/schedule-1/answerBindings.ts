@@ -12,6 +12,7 @@ import { iraAbsorbedPriorExcess } from "../5329/receivers.js";
 import { form5471OtherIncome } from "../5471/receivers.js";
 import { form8621Amount, withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
+import { hsaOtherIncomeItems, withHsaOtherIncome } from "../8889/otherIncome.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { scheduleOneLine24d } from "../t-timber/receivers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
@@ -161,20 +162,23 @@ export function answerBindings(): Bindings {
         ? unsupported(
             "Form 1099-G box 5 (RTAA payments) belongs on line 8z, and the engine does not add it yet.",
           )
-        : // MANUAL EDIT: plus every Form 8814 line 12 (irs-8814-inst-2025::sec::line-12::b01), Form 8621's other income and Form 5471 Schedule I line 6.
+        : // MANUAL EDIT: plus every Form 8814 line 12 (irs-8814-inst-2025::sec::line-12::b01), Form 8621's other income, Form 5471 Schedule I line 6 and the HSA items (8889/otherIncome.ts).
           withForm5471Income(
             info,
             withForm8621Income(
               info,
-              withForm8814(
-                info.form8814Totals,
-                roundDollars(
-                  sumOrBlank(
-                    info.miscOtherIncome,
-                    ...(info.otherIncomeItems ?? []).map((item) => item.amount),
+              withHsaOtherIncome(
+                info,
+                withForm8814(
+                  info.form8814Totals,
+                  roundDollars(
+                    sumOrBlank(
+                      info.miscOtherIncome,
+                      ...(info.otherIncomeItems ?? []).map((item) => item.amount),
+                    ),
                   ),
+                  (figured) => figured.line12,
                 ),
-                (figured) => figured.line12,
               ),
             ),
           ),
@@ -192,6 +196,7 @@ export function answerBindings(): Bindings {
         ...form8814Item(info),
         ...form8621Item(info),
         ...form5471Item(info),
+        ...hsaOtherIncomeItems(info),
       ];
       if (items.length === 0) return undefined;
       if (items.length === 1) return items[0].description;

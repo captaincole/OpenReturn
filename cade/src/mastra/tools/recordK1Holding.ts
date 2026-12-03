@@ -74,6 +74,12 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .describe(
       "K-1 with a passive low-income housing credit: the owner acquired the interest in the entity before 1990",
     ),
+  tradesFinancialInstruments: z
+    .boolean()
+    .optional()
+    .describe(
+      "True only when the entity's business is trading stocks, securities, options or commodities (a trading partnership or fund); its income stays in net investment income (Form 8960)",
+    ),
   netIncomeSource: z
     .enum(K1_NET_INCOME_SOURCES)
     .optional()

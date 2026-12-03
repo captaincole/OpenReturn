@@ -17,7 +17,12 @@ import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
 import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { NIIT_THRESHOLDS } from "./lines.js";
-import { investmentSignals, magiUpperBound, tradeOrBusinessAnswersMissing } from "./mustFile.js";
+import {
+  investmentSignals,
+  magiUpperBound,
+  missingBasisGain,
+  tradeOrBusinessAnswersMissing,
+} from "./mustFile.js";
 import {
   form8960StatedAnswers,
   hasNonqualifiedAnnuity,
@@ -31,7 +36,9 @@ const ALLOCABLE_TAX_KEY = "state_local_tax.allocable_to_investment_income";
  * irs-8960-inst-2025::sec::who-must-file::b01 and application-to-individuals::b01:
  * MAGI over the filing-status threshold, with investment income (investmentSignals).
  * MAGI is an upper bound from facts (magiUpperBound), so a missed 8960 needs income
- * with no facts; set decisions.scope.must_file_8960 for that case.
+ * with no facts; set decisions.scope.must_file_8960 for that case. While a
+ * sale's missing basis decides the test (the bound is over the threshold only
+ * with that sale's gain), the answer waits, as the sale on Form 8949 does.
  */
 function form8960Resolution(inputs: ResolverInputs) {
   const status = filingStatusOf(inputs);
@@ -44,10 +51,12 @@ function form8960Resolution(inputs: ResolverInputs) {
   const hasInvestment = hasSignal || hasNonqualifiedAnnuity(stated);
   const magi = magiUpperBound(inputs, joint);
   const underEvery = magi <= Math.min(...Object.values(NIIT_THRESHOLDS));
+  const basisDecides =
+    threshold !== undefined && magi > threshold && magi - missingBasisGain(inputs) <= threshold;
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8960",
     fallbacks:
-      threshold === undefined && hasInvestment && !underEvery
+      (threshold === undefined || basisDecides) && hasInvestment && !underEvery
         ? []
         : [
             {
