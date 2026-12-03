@@ -1,4 +1,5 @@
 import {
+  claimantOf,
   getClaimedDependentFacts,
   getMultipleSupportFacts,
   makeMultipleSupportFactKey,
@@ -54,11 +55,10 @@ function relativeForm(inputs: ResolverInputs, fact: DependentFact): RelativeForm
   if (dependent.form8332Release === true) {
     return { copy: { ...copy, gap: releasedAndMultipleSupport(name) }, missing: [] };
   }
-  const tests = otherDependencyTests(dependent, name);
+  const tests = otherDependencyTests(dependent, name, claimantOf(inputs));
   if (tests.result === "fails") {
     return { copy: { ...copy, gap: dependencyTestFails(tests.reason) }, missing: [] };
   }
-  if (tests.result === "unsettled") return { copy: { ...copy, gap: tests.reason }, missing: [] };
   const supported = withSupport(inputs, copy, dependentSlug);
   if (supported.copy.gap !== undefined || tests.result === "pass") return supported;
   return { ...supported, missing: [copy.dependentKey, ...supported.missing] };
@@ -83,7 +83,7 @@ function relativeForm(inputs: ResolverInputs, fact: DependentFact): RelativeForm
  * fact's multipleSupportAgreement answer turns it on; the decision still wins.
  */
 export function resolve2120Info(inputs: ResolverInputs): Form2120FilingInfo {
-  const forms = getClaimedDependentFacts(inputs.facts, TAX_YEAR)
+  const forms = getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimantOf(inputs))
     .filter((fact) => fact.dependent.multipleSupportAgreement === true)
     .map((fact) => relativeForm(inputs, fact));
   const copies = forms.map((form) => form.copy);

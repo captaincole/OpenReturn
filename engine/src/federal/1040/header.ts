@@ -4,7 +4,8 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../defineForm.js";
-import type { DependentCredit, DependentFactValue } from "../../facts/kinds/dependents.js";
+import type { DependentCredit } from "../../facts/kinds/dependentStatus.js";
+import type { DependentFactValue } from "../../facts/kinds/dependents.js";
 import { ssn } from "../../values.js";
 import { dayOf, monthOf, yearOf } from "../1310/lines.js";
 import { files4563 } from "../4563/results.js";

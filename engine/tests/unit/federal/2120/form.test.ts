@@ -208,9 +208,14 @@ describe("Form 2120 gaps", () => {
     expect(gapOf(run)).toContain("usual support test");
   });
 
-  it("gross income of $5,200 fails condition 4", () => {
+  /*
+   * A relative with gross income of $5,200 or more is no qualifying relative
+   * (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01), so the return
+   * does not claim her (facts/kinds/dependentStatus.ts) and files no Form 2120.
+   */
+  it("gross income of $5,200: no dependent, so no Form 2120", () => {
     const run = evaluate(withDependent(hamanFacts, { ...ILSABET, grossIncome: 5200 }));
-    expect(gapOf(run)).toContain("$5,200 or more");
+    expect(run.files("form-2120")).toBe(false);
   });
 
   it("a child claimed through a Form 8332 release is not under a multiple support agreement", () => {

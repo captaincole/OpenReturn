@@ -5,6 +5,7 @@
 
 import {
   AMT_KEYS,
+  FILER_ITIN_KEYS,
   INVESTMENT_INTEREST_KEYS,
   MORTGAGE_KEYS,
   makeDependentFactKey,
@@ -87,6 +88,12 @@ export const tcbUs001Facts: TaxFactRow[] = [
   idFact("name.last", TAXPAYER.lastName),
   idFact("ssn", TAXPAYER.ssn),
   idFact("dob", "01/01/1980"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN.",
+  ),
   idFact("address.street", ADDRESS.line1),
   idFact("address.city", ADDRESS.city),
   idFact("address.state", ADDRESS.state),

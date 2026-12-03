@@ -5,14 +5,19 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { DependentFactValue } from "../../../../src/facts/index.js";
 import {
   QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT,
   isQualifyingRelativeRelationship,
   livedWithTaxpayerAllYear,
   monthsAliveIn,
-  otherDependencyTests,
-} from "../../../../src/federal/2120/relativeTests.js";
+  type Claimant,
+  type DependentFactValue,
+} from "../../../../src/facts/index.js";
+import { otherDependencyTests as testsFor } from "../../../../src/federal/2120/relativeTests.js";
+
+const filer: Claimant = { joint: false, dob: "01/01/1975", ssn: "400-00-2120" };
+const otherDependencyTests = (dependent: DependentFactValue, name: string) =>
+  testsFor(dependent, name, filer);
 
 const mother: DependentFactValue = {
   firstName: "Ilsa",
@@ -34,9 +39,18 @@ describe("the other dependency tests", () => {
     expect(otherDependencyTests({ ...mother, grossIncome: 5200 }, "Ilsa").result).toBe("fails");
   });
 
-  it("a disabled person over the limit is unsettled (the sheltered workshop exception)", () => {
+  /*
+   * "the gross income of an individual who is permanently and totally disabled
+   * at any time during the year doesn't include income for services the
+   * individual performs at a sheltered workshop" (irs-pub-501-2025::sec::gross-income-test::b02).
+   */
+  it("a disabled person over the limit waits for the sheltered workshop income", () => {
     const disabled = { ...mother, grossIncome: 8000, permanentlyDisabled: true };
-    expect(otherDependencyTests(disabled, "Ilsa").result).toBe("unsettled");
+    expect(otherDependencyTests(disabled, "Ilsa").result).toBe("waits");
+    const workshop = { ...disabled, shelteredWorkshopIncome: 6000 };
+    expect(otherDependencyTests(workshop, "Ilsa").result).toBe("pass");
+    const little = { ...disabled, shelteredWorkshopIncome: 1000 };
+    expect(otherDependencyTests(little, "Ilsa").result).toBe("fails");
   });
 
   it("the gross income missing waits", () => {
@@ -63,8 +77,8 @@ describe("the other dependency tests", () => {
       dateOfDeath: "06/20/2025",
       monthsLivedWithYou: 6,
     };
-    expect(monthsAliveIn(friend)).toBe(6);
-    expect(livedWithTaxpayerAllYear(friend)).toBe(true);
+    expect(monthsAliveIn(friend, 2025)).toBe(6);
+    expect(livedWithTaxpayerAllYear(friend, 2025)).toBe(true);
   });
 
   it("a qualifying child is not claimed under a multiple support agreement", () => {

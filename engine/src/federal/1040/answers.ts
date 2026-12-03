@@ -8,13 +8,19 @@
  * line 1i election when a W-2 shows nontaxable combat pay.
  */
 
+import { bornBeforeJan2_1961 } from "../../birthDate.js";
 import {
+  BLINDNESS_KEYS,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_HEALTH_COVERAGE_KEYS,
   CHILD_UNEARNED_INCOME_KEYS,
+  CLEAN_VEHICLE_KEYS,
   EIC_KEYS,
   FEDERAL_RETURN_KEYS,
   RETURN_HEADER_KEYS,
   RETURN_PREPARER_KEY,
+  SPOUSE_KEYS,
+  STUDENT_LOAN_KEYS,
   getRefundDepositFacts,
   hasDistributionCode,
   isRetirementDistributionFactKey,
@@ -27,7 +33,13 @@ import {
   type W2FactValue,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
-import { factsInCategory, num, text, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  factsInCategory,
+  filingStatusOf,
+  num,
+  text,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
 import type { Form1040Answers } from "./filingInfo.js";
 
 /* W-2 box 12 code Q: "Nontaxable combat pay" (irs-1040s8-inst-2025::sec::line-18b::b01). */
@@ -115,8 +127,11 @@ function anyYes(answers: Array<boolean | undefined>): boolean | undefined {
  * 1040 asks no question of its own (QUESTIONS.md, proposals); it reads the
  * same question where another form asks it: Form 540's for each person
  * (caDependentOfAnother.ts), Form 8615's for the child who files
- * (child_unearned_income.claimable_as_dependent), and the EIC's, which is the
- * taxpayer's when the return is not joint (as Form 8862 line 11a reads it).
+ * (child_unearned_income.claimable_as_dependent), Form 8936's and Form 3853's
+ * (someone can claim the taxpayer), and two that name "you, or your spouse if
+ * filing jointly", so they are the taxpayer's only when the return is not
+ * joint: the EIC's (as Form 8862 line 11a reads it) and Schedule 1 line 21's
+ * (student_loan.claimed_as_dependent; a person claimed can be claimed).
  */
 function claimable(inputs: ResolverInputs) {
   const joint =
@@ -125,7 +140,10 @@ function claimable(inputs: ResolverInputs) {
     claimableTaxpayer: anyYes([
       boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
       boolean(inputs, CHILD_UNEARNED_INCOME_KEYS.claimableAsDependent),
+      boolean(inputs, CLEAN_VEHICLE_KEYS.claimableAsDependent),
+      boolean(inputs, CA_HEALTH_COVERAGE_KEYS.claimableAsDependent),
       joint ? undefined : boolean(inputs, EIC_KEYS.claimableAsDependent),
+      joint ? undefined : boolean(inputs, STUDENT_LOAN_KEYS.claimedAsDependent),
     ]),
     claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
   };
@@ -137,7 +155,9 @@ export function form1040Answers(inputs: ResolverInputs): Form1040Answers {
     ...headerAnswers(inputs),
     ...incomeAnswers(inputs),
     ...claimable(inputs),
-    dualStatusAlien: boolean(inputs, keys.dualStatusAlien),
+    ...dualStatus(inputs),
+    separateSpouseNoIncome: boolean(inputs, SPOUSE_KEYS.noIncomeNoReturn),
+    deductionQuestions: deductionQuestions(inputs),
     formerSpouseSsn: text(inputs, keys.formerSpouseSsn),
     educationCreditRecapture: num(inputs, keys.educationCreditRecapture),
     declineAdditionalChildTaxCredit: boolean(inputs, keys.declineAdditionalChildTaxCredit),
@@ -168,7 +188,58 @@ export function askedAnswers(
       ? { [FEDERAL_RETURN_KEYS.combatPayElection]: found.combatPayElection }
       : {}),
     ...Object.fromEntries(found.qcdCodedOwners.map((owner) => [QCD_KEYS[owner], found.qcd[owner]])),
+    ...found.deductionQuestions,
   };
+}
+
+/*
+ * Line 12d on a separate return: the spouse's boxes count when the spouse had
+ * no income and files no return (irs-1040-inst-2025::sec::line-12d::b01). Asked
+ * only when the spouse does not itemize and could check a box (not known to be
+ * under 65, or blind); with a yes, the spouse's date of birth is asked too.
+ */
+function separateSpouseQuestions(inputs: ResolverInputs): Record<string, unknown> {
+  if (filingStatusOf(inputs) !== "married_filing_separately") return {};
+  if (inputs.factByKey.get(SPOUSE_KEYS.itemizesSeparately) !== false) return {};
+  const spouseDob = text(inputs, SPOUSE_KEYS.dob);
+  const spouseBlind = inputs.factByKey.get(BLINDNESS_KEYS.spouse) === true;
+  if (bornBeforeJan2_1961(spouseDob) === false && !spouseBlind) return {};
+  const noIncome = boolean(inputs, SPOUSE_KEYS.noIncomeNoReturn);
+  return {
+    [SPOUSE_KEYS.noIncomeNoReturn]: noIncome,
+    ...(noIncome === true ? { [SPOUSE_KEYS.dob]: spouseDob } : {}),
+  };
+}
+
+/*
+ * Line 12c: "If you were a dual-status alien, check the box on line 12c"
+ * (irs-1040-inst-2025::sec::line-12c::b01), and the standard deduction is zero
+ * (::line-12c-2::b01; section 63(c)(6)(B)). The stated answer decides. Without
+ * one, the EIC's answer "you or your spouse were a nonresident alien for any
+ * part of 2025" is the taxpayer's on a single return, so it checks the box. On
+ * a head of household, separate or surviving spouse return it may be the
+ * spouse's, so the dual-status answer is asked and line 12e waits. A joint
+ * return with a nonresident spouse is filed under the choice to be taxed as
+ * residents, which keeps the box blank (::line-12c::b01).
+ */
+function dualStatus(inputs: ResolverInputs) {
+  const stated = boolean(inputs, FEDERAL_RETURN_KEYS.dualStatusAlien);
+  const status = filingStatusOf(inputs);
+  const nonresident = boolean(inputs, EIC_KEYS.nonresidentAlien) === true;
+  const notJoint = status !== undefined && status !== "married_filing_jointly";
+  const inferred = stated === undefined && nonresident && status === "single";
+  return {
+    dualStatusAlien: inferred ? true : stated,
+    dualStatusAlienWaits: stated === undefined && nonresident && notJoint && status !== "single",
+  };
+}
+
+/* The answers lines 12c to 12e ask only when the return reaches them. */
+function deductionQuestions(inputs: ResolverInputs): Record<string, unknown> {
+  const dualStatusAsked = dualStatus(inputs).dualStatusAlienWaits
+    ? { [FEDERAL_RETURN_KEYS.dualStatusAlien]: undefined }
+    : {};
+  return { ...dualStatusAsked, ...separateSpouseQuestions(inputs) };
 }
 
 const QCD_KEYS = {
