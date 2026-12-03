@@ -36,7 +36,7 @@ function rateGainDistributionsFallback(inputs: ResolverInputs) {
 }
 
 /*
- * A Form 1099-DIV liquidation distribution that waits for the shareholder's
+ * A Form 1099-DIV liquidation or nondividend distribution that waits for the shareholder's
  * answer (its rows, once answered, file the schedule as sales), and a Form
  * 1099-S that no sale reports (saleDocuments.ts).
  */
@@ -44,7 +44,7 @@ function saleDocumentsFallback(inputs: ResolverInputs) {
   const documents = saleDocuments(inputs.facts);
   const keys = [...documents.waitingForms, ...documents.unreportedForms1099S];
   return {
-    rule: "fallback: a Form 1099-DIV liquidation distribution (boxes 9 and 10) or a Form 1099-S with no sale",
+    rule: "fallback: a Form 1099-DIV liquidation distribution (boxes 9 and 10), a nondividend distribution (box 3) or a Form 1099-S with no sale",
     value: keys.length > 0,
     triggeredByFactKeys: keys,
   };

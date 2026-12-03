@@ -94,9 +94,9 @@ export const FOREIGN_TAX_CREDIT_KEYS = {
    */
   claimAccrued: "foreign_tax_credit.claim_accrued",
   /*
-   * true when some foreign tax on a payee statement (a 1099-DIV, a 1099-INT,
-   * a trust's Schedule K-1) is not creditable; false when all of it is (the
-   * common case). "You are still required to take into account the general
+   * true when some foreign tax the return claims (on a 1099-DIV, a 1099-INT, a
+   * trust's Schedule K-1, a foreign account's statement, a stated tax) is not
+   * creditable; false when all of it is (the common case). "You are still required to take into account the general
    * rules for determining whether a tax is creditable"
    * (irs-1116-inst-2025::sec::publications-see-pub-514-foreign-tax-credit-for::b03):
    * a tax the taxpayer does not legally owe (a refund or a lower treaty rate),
@@ -104,7 +104,8 @@ export const FOREIGN_TAX_CREDIT_KEYS = {
    * in the 31-day period, or one owed onward in related payments
    * (foreign-taxes-not-eligible-for-a-credit::b01–b03). Asked when every
    * condition of the election to claim the credit without Form 1116 holds but
-   * the $300 or $600 limit (federal/1116/creditable.ts).
+   * the $300 or $600 limit, and when a tax files Form 1116
+   * (federal/1116/creditable.ts).
    */
   someTaxNotCreditable: "foreign_tax_credit.some_tax_not_creditable",
 } as const;
@@ -112,9 +113,9 @@ export const FOREIGN_TAX_CREDIT_KEYS = {
 const NOT_CREDITABLE_PREFIX = "foreign_tax_credit.tax_not_creditable";
 
 /*
- * With someTaxNotCreditable true: the part of one payee statement's foreign
- * tax, in U.S. dollars, that is not creditable (0 when all of it is). The key
- * names the 1099 or K-1 fact: "foreign_tax_credit.tax_not_creditable.account.<slug>.dividends".
+ * With someTaxNotCreditable true: the part of one source's foreign tax, in
+ * U.S. dollars, that is not creditable (0 when all of it is). The key names
+ * the 1099, K-1, stated tax or PFIC fact: "foreign_tax_credit.tax_not_creditable.account.<slug>.dividends".
  */
 export function makeTaxNotCreditableKey(sourceFactKey: string): string {
   return `${NOT_CREDITABLE_PREFIX}.${sourceFactKey}`;

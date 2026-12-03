@@ -18,6 +18,11 @@ interface K1CreditLine {
   needs?: string;
   /* A rental activity's credit: passive for the owner (box-15-credits::b03, ::b04). */
   rental?: boolean;
+  /*
+   * A rental real estate activity's credit: nonpassive for a real estate
+   * professional who materially participated (irs-8582cr-inst-2025::sec::activities-that-aren-t-passive::b01, item 2).
+   */
+  realEstate?: boolean;
 }
 
 const FORM_3468 =
@@ -34,10 +39,10 @@ export const RESEARCH_DETAIL = "research";
 export const K1_CREDIT_LINES: Readonly<Record<string, K1CreditLine>> = {
   zero_emission_nuclear: { line: "1u" },
   advanced_nuclear: { line: "1cc" },
-  low_income_housing_42j5: { line: "4d", rental: true },
-  low_income_housing_other: { line: "4d", rental: true },
-  rehabilitation_rental: { line: "4k", needs: FORM_3468, rental: true },
-  other_rental_real_estate: { line: "1zz", needs: STATEMENT, rental: true },
+  low_income_housing_42j5: { line: "4d", rental: true, realEstate: true },
+  low_income_housing_other: { line: "4d", rental: true, realEstate: true },
+  rehabilitation_rental: { line: "4k", needs: FORM_3468, rental: true, realEstate: true },
+  other_rental_real_estate: { line: "1zz", needs: STATEMENT, rental: true, realEstate: true },
   other_rental: { line: "1zz", needs: STATEMENT, rental: true },
   biofuel_producer: { line: "4c" },
   work_opportunity: { line: "4b" },

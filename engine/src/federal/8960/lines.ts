@@ -1,7 +1,10 @@
 import type { FormAccessor } from "../../defineForm.js";
+import type { K1NetIncomeSource } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import type { ItemType } from "../passThrough/itemTypes.js";
+import type { PassThroughEntity, PassThroughItem } from "../passThrough/items.js";
+import { RENTAL_TYPES, type ItemType } from "../passThrough/itemTypes.js";
+import { isPassiveItem } from "../passThrough/passiveActivity.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import { selfRentalState } from "../rentals/passive.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
@@ -62,11 +65,14 @@ export function section162Nonpassive(property: RentalProperty): boolean | undefi
  * negative adjustment, a loss a positive one. Each row is rounded as Part II
  * prints it: one for the K-1's own amounts, one for its "PYA" row. Passive K-1
  * income (column (h), a trust's Part III column (d)) stays in NII. Undefined
- * while a K-1 waits; the gap when one is unsupported. No fact marks an entity
- * whose business is trading financial instruments (QUESTIONS.md). Only the
- * box 1 business counts: a partnership's rentals are passive (column (h) or
- * (g)) and stay in NII. A partner's guaranteed payments are a gap: the corpus
- * has no rule on them for line 4b (QUESTIONS.md item 31).
+ * while a K-1 waits; the gap when one is unsupported. An entity whose business
+ * is trading financial instruments or commodities stays in NII (the holding's
+ * tradesFinancialInstruments; usc-26-2025::sec::s1411::c-2). Only the box 1
+ * business counts, and the net income a partnership's passive activity has
+ * recharacterized as nonpassive (recharacterizedOutOfNii): a partnership's
+ * other rentals are passive (column (h) or (g)) and stay in NII. A partner's
+ * guaranteed payments are a gap: the corpus has no rule on them for line 4b
+ * (QUESTIONS.md item 31).
  */
 export function nonpassiveK1Adjustments(
   receipt: Receipt | undefined,
@@ -83,8 +89,7 @@ export function nonpassiveK1Adjustments(
   }
   const rows = new Map<string, number[]>();
   for (const { entity, item } of receipt.items) {
-    if (entity.holding?.materiallyParticipated !== true) continue;
-    if (item.type !== "ordinary_business_income" || item.passiveCarryover === true) continue;
+    if (!outOfNii(entity, item)) continue;
     const row = `${entity.key}:${item.fromPriorYear === true}`;
     rows.set(row, [...(rows.get(row) ?? []), item.amount ?? 0]);
   }
@@ -92,6 +97,42 @@ export function nonpassiveK1Adjustments(
     .map((amounts) => roundDollars(sum(...amounts)))
     .filter((amount) => amount !== 0)
     .map((amount) => 0 - amount);
+}
+
+/*
+ * The recharacterized sources whose net income line 4b takes out: "Net income
+ * that's been recharacterized as not from a passive activity under the
+ * section 469 passive loss rules and is derived in the ordinary course of a
+ * section 162 trade or business, for example: ... 2. Net income from
+ * property rented to a nonpassive activity"
+ * (irs-8960-inst-2025::sec::line-4b-adjustment-for-net-income-or-loss::b02;
+ * cfr-26-2025::sec::s1.1411-4::g-6-i), and a significant participation
+ * activity, which "does not constitute a passive activity ... solely with
+ * respect to such recharacterized income" (cfr-26-2025::sec::s1.1411-5::b-2-i).
+ * A nondepreciable or development rental stays: nothing makes it a trade or
+ * business.
+ */
+const OUT_OF_NII_SOURCES: ReadonlyArray<K1NetIncomeSource> = [
+  "rental_to_nonpassive_activity",
+  "significant_participation",
+];
+
+/* A partnership item that Schedule E reports as nonpassive because its activity's net income is recharacterized. */
+function recharacterizedOutOfNii(entity: PassThroughEntity, item: PassThroughItem): boolean {
+  const source = entity.holding?.netIncomeSource;
+  if (source === undefined || !OUT_OF_NII_SOURCES.includes(source)) return false;
+  const activityItem = item.type === "ordinary_business_income" || RENTAL_TYPES.includes(item.type);
+  return activityItem && !isPassiveItem(entity, item);
+}
+
+/* A K-1 item that line 4b takes out of NII. */
+function outOfNii(entity: PassThroughEntity, item: PassThroughItem): boolean {
+  if (entity.holding?.tradesFinancialInstruments === true || item.passiveCarryover === true) {
+    return false;
+  }
+  const business =
+    entity.holding?.materiallyParticipated === true && item.type === "ordinary_business_income";
+  return business || recharacterizedOutOfNii(entity, item);
 }
 
 /* Nonpassive properties whose section 162 answer is missing: Cade asks for the property again. */
@@ -108,8 +149,9 @@ export function rentalsWithoutTradeOrBusinessAnswer(properties: RentalProperty[]
  * negative and loss as a positive (b01). A self-rental's recharacterized net income
  * counts with no section 162 answer: it is treated as derived in the ordinary course
  * of a trade or business (irs-8960-inst-2025::sec::special-rules-for-certain-rental-income::b01,
- * ::b02; b02, item 2). No fact marks a lessee business that trades financial
- * instruments or commodities (special-rules-for-certain-rental-income::b02).
+ * ::b02; b02, item 2), unless the lessee trades financial instruments or
+ * commodities: "the nonpassive trade or business can't be a business trading
+ * in financial instruments or commodities" (special-rules-for-certain-rental-income::b02).
  * Undefined while an answer or a line waits.
  */
 export function nonpassiveRentalAdjustments(
@@ -124,7 +166,9 @@ export function nonpassiveRentalAdjustments(
     const state =
       property.passive === true ? selfRentalState(property.value, income) : "not_self_rental";
     if (state === undefined || state === "waits") return undefined;
-    const counts = state === "recharacterized" || section162Nonpassive(property);
+    const recharacterized =
+      state === "recharacterized" && property.value.lesseeTradesFinancialInstruments !== true;
+    const counts = recharacterized || section162Nonpassive(property);
     if (counts === undefined) return undefined;
     if (!counts) continue;
     // A prior-year loss allowed this year (b01, last bullet; a self-rental's too) is not modeled.

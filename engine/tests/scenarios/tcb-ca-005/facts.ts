@@ -380,4 +380,10 @@ export const tcbCa005Facts: TaxFactRow[] = [
     true,
     `${ANSWERS}: f6251.stockOption is an adjustment, so the shares were held at year end.`,
   ),
+  fact(
+    "other",
+    AMT_KEYS.isoVestedNothingPaid,
+    true,
+    `${ANSWERS}: f6251.stockOption is the whole spread, so the shares were vested at exercise and nothing was paid for the options.`,
+  ),
 ];

@@ -22,6 +22,19 @@ export const NET_INVESTMENT_INCOME_KEYS = {
    */
   partnershipDispositionAdjustment: "investment_income.niit_partnership_disposition_adjustment",
   /*
+   * Line 5b, category "investment_income": the net gain this year from selling
+   * employer securities that is attributable to their net unrealized
+   * appreciation (NUA, section 402(e)(4)) when a qualified plan distributed
+   * them, a positive number. It is "a
+   * distribution within the meaning of section 1411(c)(5) and isn't included
+   * in NII"; appreciation after the distribution is NII
+   * (irs-8960-inst-2025::sec::line-5b-net-gain-or-loss-from-disposition-of::b03;
+   * the Lines 5a–5d Worksheet line 2(e), ::b06). Form 8960 asks for it while
+   * a Form 1099-R shows NUA in box 6 (0 when none of the shares was sold);
+   * for shares distributed in an earlier year, recorded when stated.
+   */
+  nuaGain: "investment_income.niit_nua_gain",
+  /*
    * Line 7, category "investment_income": the other modifications the
    * taxpayer states, signed: a section 1411 NOL (negative), self-charged
    * interest (negative), section 404(k) dividends on line 2 (negative), a
@@ -39,6 +52,21 @@ export const NET_INVESTMENT_INCOME_KEYS = {
    * indicated none.
    */
   trustMagiAdjustment: "investment_income.niit_trust_magi_adjustment",
+  /*
+   * Lines 6 and 13, category "investment_income": the part of this year's
+   * distributions from QEFs without a section 1.1411-10(g) election that
+   * comes out of section 1293(a) inclusions of earlier tax years that began
+   * after December 31, 2012, a number in U.S. dollars. Such a distribution is
+   * not a dividend for income tax (section 1293(c)) but is one for the NIIT,
+   * and it raises MAGI (Regulations section 1.1411-10(c)(1)(i)(A), (e)(1)(i);
+   * irs-8960-inst-2025::sec::line-6-adjustments-to-investment-income-for::b04).
+   * The part out of this year's inclusions comes first, and the engine figures
+   * it (Form 8621 lines 6c and 7c). Form 8960 asks for this answer while a
+   * QEF's distributions are larger than its inclusions of the year; 0 when
+   * none of the rest comes out of such inclusions (earlier inclusions taken
+   * into account as NII by any holder do not count, ::c-1-i-A-2).
+   */
+  qefEarlierInclusionDistributions: "investment_income.niit_qef_earlier_inclusion_distributions",
   /*
    * Line 9c, category "investment_income": miscellaneous investment expenses
    * that are still allowed in figuring taxable income, a number. Most are not

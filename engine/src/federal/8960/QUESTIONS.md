@@ -13,7 +13,7 @@ The numbered items below keep their numbers. Each one sits under one of three he
 
 ### Should we do this now
 
-- **Items 1 and 2**: not now. Each changes a locked value of an existing scenario (`galad` line 12, `leane` lines 13 and 15), so a person decides (Proposals, item D).
+- **Items 1 and 2**: done in the law audit fixes (2026-12-03), with the changed scenario values listed there (`docs/law-audit/fixes/8960.md`).
 - **Items 3, 4 and 5**: not now. Each needs a fact the engine does not hold (an election by CFC, a CFC held in a business, a distribution of previously taxed earnings), and no scenario has one.
 - **Item 6**: not now. The taxable part of an annuity under Pub. 939 is a computation of its own; the case stays a gap on line 3.
 - **Items 7, 9 and 10**: not now. The worksheets need figures no document prints; the taxpayer states each number.
@@ -28,8 +28,8 @@ The numbered items below keep their numbers. Each one sits under one of three he
 
 ## Doubts
 
-1. **Line 10, the early withdrawal penalty.** "Early withdrawal penalty (Schedule 1 (Form 1040), line 18) is reported on Form 8960, line 10" (`irs-8960-inst-2025::sec::line-7-other-modifications-to-investment-income::b04`). Line 10 holds only the taxpayer's stated modifications. Adding the penalty changes a locked value: in `galad`, line 10 would be 85 and line 12 would be 39,085, not 39,170. The tax stays $915 (line 15 is smaller). Changes dollars on line 12. Waits for a person.
-2. **Line 13, a QEF without a section 1.1411-10(g) election.** "Decrease AGI by the amount of any section 951(a), 951A, or 1293(a) inclusions" (`::line-13-modified-adjusted-gross-income-magi::b02`). The engine takes out the CFC inclusions (Schedule 1 lines 8n and 8o), not a QEF's 1293(a) inclusion. Taking it out changes a locked value: in `leane`, line 13 would be 344,353 − 6,056 = 338,297 and line 15 138,297. The tax stays $1,301. Changes dollars on lines 13 and 15. Waits for a person.
+1. **Line 10, the early withdrawal penalty.** Done (law audit 8960-F5, `deductions.ts`): line 10 adds Schedule 1 line 18, as `::line-7-other-modifications-to-investment-income::b04` says. In `galad`, line 10 is 85 and line 12 39,085; the tax stays $915 (line 15 is smaller).
+2. **Line 13, the PFIC adjustments.** Done (law audit 8960-F3, F4; `pficMagi.ts`): without a section 1.1411-10(g) election a QEF's lines 6c and 7c come out of MAGI, a section 1291 fund's lines 15e(2) and 15f beyond line 16b go in, and a QEF's distribution of earnings included after 2012 is a dividend on line 6 and goes in too. The part out of the year's own inclusions is figured; the part out of earlier inclusions is asked (`investment_income.niit_qef_earlier_inclusion_distributions`) while the distributions are larger. `leane` line 13 is 352,330 and her tax $1,609; `sheriam` line 13 is 288,800 (tax unchanged).
 3. **The CFC election is one answer.** The section 1.1411-10(g) election is made for each CFC (`::disposition-of-partnership-interest-or::b04`). The fact `foreign.niit_cfc_section_1411_10g_election` holds one answer for all CFC stock on the return. Mixed elections are not modeled. Changes dollars only for a mixed return.
 4. **A CFC held in a section 1411 trade or business.** Lines 6 and 13 treat every Schedule 1 line 8n and 8o amount as a CFC held for investment (`::line-6-adjustments-to-investment-income-for::b01`). No fact marks a CFC held in a trade or business. Changes dollars only for such a CFC.
 5. **Distributions of previously taxed earnings.** Without the election, distributions under section 959(d) are NII and raise MAGI (`::line-6-...::b04`, `::line-13-...::b02` item 2). The engine has no such amount: Form 5471 Schedule I line 5 dividends are a gap on Form 1040 line 3b already. No change today.
@@ -39,7 +39,7 @@ The numbered items below keep their numbers. Each one sits under one of three he
 9. **Line 5c is stated.** The worksheet line 3(d) needs the entity's deemed-sale figures under Proposed Regulations section 1.1411-7 (`::disposition-of-partnership-interest-or::b01`). No fact marks a sale of a partnership interest, so the line is optional: recorded only when stated. The required statement (`::b02`) is not written.
 10. **Line 9c is stated.** "Miscellaneous investment expenses are generally no longer deductible" (`::line-9c-miscellaneous-investment-expenses::b01`). The taxpayer states the allowed part; optional.
 11. **The 6013(g) and (h) facts.** The couple's election (`filing_status.nonresident_spouse_joint_election`) also checks the Form 1040 box for treating a nonresident spouse as a resident, with the spouse's name (`federal/1040/header.ts`); it has no other effect on the return. Form 8960 asks whether it applies for the NIIT only when it is stated. No change to existing returns.
-12. **Who must file with the election not applied.** The MAGI upper bound of both spouses is tested against $125,000 (statedAnswers.ts). It can file a Form 8960 that owes $0; it does not miss one.
+12. **Who must file with the election not applied.** The MAGI upper bound of both spouses is tested against $125,000 (statedAnswers.ts). It does not miss a Form 8960; one whose line 15 is 0 leaves the return (`filesOnlyWithAmountOn`).
 13. **A code D annuity is an investment income signal** for Who Must File, next to interest and dividends. No change to existing returns (none has code D).
 14. **Line 13 worksheet line 2(c) below 0.** The worksheet says "Combine lines 2(a) and 2(b)" (`::line-13-magi-worksheet::b01`); the statute adds "the excess of" the section 911(a)(1) exclusion over the disallowed deductions (`usc-26-2025::sec::s1411::d`). The engine follows the worksheet with no floor. They differ only when the Form 2555 line 44 part allocable to the exclusion is larger than line 42, which needs line 44 above line 43. For docs/law-findings.md. No change to existing returns.
 15. **Line 16 and line 17 at 0.** When line 12 or line 15 is 0, the form gives no rule to leave lines 16 and 17 blank. The engine writes 0 (the smaller of the two lines, times 3.8%); the blind fill did the same. No dollars.
@@ -60,7 +60,6 @@ B. **Attached statements.** Line 5c needs a statement for the year of the dispos
 
 C. **Last year's worksheet line 2(i).** Line 5b's worksheet line 2(h) is last year's line 2(i) (`::line-5b-net-gain-or-loss-from-disposition-of::b06`). A prior-year fact would close the carryover gap.
 
-D. **Items 1 and 2 above** change locked values in `galad` and `leane`. A person decides.
 
 ## Second opinions
 

@@ -13,6 +13,7 @@ import { destinationTotal } from "../6252/totals.js";
 import { receivedAmounts, type Receipt } from "../passThrough/receipts.js";
 import type { ScheduleDFilingInfo } from "./filingInfo.js";
 import { linesOneThroughFour, rate28GainWorksheet, type Rate28GainLines } from "./rate28Gain.js";
+import { homeDepreciationGap } from "./saleDocuments.js";
 import type { ScheduleD } from "./types.js";
 
 type Form = FormAccessor<ScheduleD>;
@@ -138,6 +139,8 @@ function line19Hold(form: Form, info: ScheduleDFilingInfo): WorksheetState | und
   // MANUAL EDIT: a Form 8824 section 1231 gain from depreciated section 1250 property (8824/exchange.ts).
   const exchangeGap = info.form8824Totals?.scheduleD.unrecapturedGap;
   if (exchangeGap) return gapState(exchangeGap);
+  const homeGap = homeDepreciationGap(info.scheduleDSaleDocuments);
+  if (homeGap) return gapState(homeGap);
   if (form4797Files(info) && info.form4797?.waitsForLine8) return WAITS;
   return undefined;
 }

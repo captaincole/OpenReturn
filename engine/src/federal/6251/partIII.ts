@@ -72,8 +72,8 @@ export interface WorksheetAmounts {
  * SDTW line 13; line 15 is line 13, or with the SDTW the smaller of lines 13 + 14
  * and SDTW line 10; line 20 is QDCG line 5 or SDTW line 14; line 27 is QDCG line
  * 5 or SDTW line 21 (form face, irs-6251-face-2025::sec::face-part-iii::b01–b04).
- * Form 2555 is not modeled. Undefined when Part III is not completed or a line
- * it reads waits.
+ * With Form 2555, line 7 is a gap before Part III is read (bindings.ts).
+ * Undefined when Part III is not completed or a line it reads waits.
  */
 export function regularWorksheet(
   form: Accessor,
