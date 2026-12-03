@@ -131,6 +131,33 @@ describe("line 1's statutory-employee box", () => {
     );
     expect(form.unsupported("0.line.1_statutory_employee")).toMatch(/Statutory employee/);
   });
+
+  it("files Schedule C with the gap for a statutory W-2 and no business (schedule-c-F1)", () => {
+    const facts = base.facts
+      .filter((fact) => fact.category !== "self_employment" && !fact.key.includes("1099"))
+      .map((fact) =>
+        fact.key === W2_KEY
+          ? {
+              ...fact,
+              value: {
+                ...(fact.value as W2FactValue),
+                box13: { ...(fact.value as W2FactValue).box13, statutoryEmployee: true },
+              },
+            }
+          : fact,
+      );
+    const result = evaluateScenario({
+      filing: { id: "statutory-only", taxYear: base.taxYear },
+      facts,
+      decisions: base.decisions,
+      authEmail: null,
+    });
+    const form = result.forms.get("schedule-c");
+    const box = form?.fields.find(
+      (each) => each.fieldId === "schedule-c.0.line.1_statutory_employee",
+    )?.result;
+    expect(box && !box.ok && box.unsupported).toBe(true);
+  });
 });
 
 describe("Part III and line 4", () => {

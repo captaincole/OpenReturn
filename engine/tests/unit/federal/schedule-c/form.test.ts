@@ -42,21 +42,21 @@ describe("Part IV, the vehicle", () => {
   it.each([
     ["standard mileage, no depreciation", (value: BusinessFactValue) => value, 280],
     [
-      "actual expenses, no depreciation",
+      "actual expenses, a leased vehicle",
       (value: BusinessFactValue) => ({
         ...value,
         expenses: { ...value.expenses, carAndTruck: 900 },
-        vehicles: [{ ...firstVehicle(value), standardMileageRate: false }],
+        vehicles: [{ ...firstVehicle(value), standardMileageRate: false, depreciated: false }],
       }),
       280,
     ],
     [
-      "depreciation on line 13: Form 4562 takes the vehicle",
+      "a stated line 13 with no depreciation answers: no Form 4562 is filed",
       (value: BusinessFactValue) => ({
         ...value,
         expenses: { ...value.expenses, depreciation: 400 },
       }),
-      undefined,
+      280,
     ],
   ] as Array<[string, (value: BusinessFactValue) => BusinessFactValue, number | undefined]>)(
     "%s",

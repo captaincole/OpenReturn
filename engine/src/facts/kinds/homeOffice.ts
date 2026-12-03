@@ -117,7 +117,7 @@ const isHomeExpenses = (value: unknown) =>
   value === undefined || (isRecord(value) && Object.values(value).every(isAmount));
 
 /* Line 4 is below line 5: the hours used fit in the hours available. */
-const isHomeDaycare = (value: unknown) =>
+export const isHomeDaycare = (value: unknown) =>
   value === undefined ||
   (isRecord(value) &&
     typeof value.hoursUsed === "number" &&

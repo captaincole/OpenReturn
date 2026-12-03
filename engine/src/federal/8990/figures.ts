@@ -255,15 +255,19 @@ export const partnershipExcessKeys = (figures: BusinessInterestFigures): string[
     .filter(({ row }) => row.currentExcessExpense > 0 || row.priorCarryforward > 0)
     .map(({ key }) => key);
 
-/* The businesses with interest whose 2025 gross receipts alone are above the $31 million test. */
-export const largeBusinessKeys = (figures: BusinessInterestFigures, businesses: Business[]) =>
-  businesses
-    .filter(
-      ({ key, value }) =>
-        figures.businessesWithInterest.includes(key) &&
-        value.grossReceipts > GROSS_RECEIPTS_TEST_2025,
-    )
+/*
+ * The businesses with interest, when the 2025 gross receipts of every business
+ * on the return together are above the $31 million test: the test takes "all
+ * trades or businesses of the taxpayer" (section 448(c)), so a business with
+ * no interest still counts. Empty otherwise.
+ */
+export function largeBusinessKeys(figures: BusinessInterestFigures, businesses: Business[]) {
+  const receipts = sum(...businesses.map(({ value }) => value.grossReceipts));
+  if (receipts <= GROSS_RECEIPTS_TEST_2025) return [];
+  return businesses
+    .filter(({ key }) => figures.businessesWithInterest.includes(key))
     .map(({ key }) => key);
+}
 
 /* Every figure of Form 8990 from the facts; businesses are the return's Schedule C businesses before the limit. */
 export function businessInterestFigures(
