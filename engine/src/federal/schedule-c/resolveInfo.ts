@@ -3,14 +3,11 @@ import {
   businessesOnReturn,
   type BusinessFactValue,
   type HomeOfficeSimplified,
-  isW2FactKey,
   unlinkedMiscIncomeKeys,
   unlinkedNonemployeeCompensationKeys,
   unlinkedPaymentTransactionsKeys,
-  type W2FactValue,
 } from "../../facts/index.js";
 import {
-  factsInCategory,
   filingStatusOf,
   missingInputs,
   resolveMustFile,
@@ -43,11 +40,11 @@ const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
  * until it is linked to a business, even after a "no Schedule C" decision. A
  * 1099-NEC that names no business is open the same way: box 1 belongs on line 1
  * (irs-1040sc-inst-2025::sec::line-1::b01) only when it is business income.
- * A statutory employee (a W-2 with box 13 checked) files Schedule C, but the
- * engine does not yet move box 1 there: line 1's box is a gap on every copy
- * (bindings.ts). Qualified joint ventures have no facts yet. A spouse's
- * business is on this return only when filing jointly; an unknown status counts
- * it until it is known.
+ * A statutory employee's W-2 (box 13 checked) is a business of its own, a copy
+ * whose line 1 is box 1 (facts/kinds/statutoryEmployee.ts); until a business
+ * fact names the W-2, its key is missing here. Qualified joint ventures have
+ * no facts yet. A spouse's business is on this return only when filing
+ * jointly; an unknown status counts it until it is known.
  */
 export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInfo {
   const status = filingStatusOf(inputs);
@@ -68,20 +65,18 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
   const businessFallback = {
     rule: "fallback: a sole-proprietor business fact",
     value: businesses.length > 0,
-    triggeredByFactKeys: businesses.map((business) => business.key),
-  };
-  // MANUAL EDIT: "Statutory employees report the amount shown in box 1 of Form W-2 on a Schedule C" (irs-1040-inst-2025::sec::were-you-a-statutory::b01).
-  const statutoryKeys = statutoryEmployeeW2Keys(inputs);
-  const statutoryFallback = {
-    rule: "fallback: a Form W-2 with box 13 'Statutory employee' checked",
-    value: statutoryKeys.length > 0,
-    triggeredByFactKeys: statutoryKeys,
+    // A statutory employee's W-2 that no business names yet triggers by its own key.
+    triggeredByFactKeys: businesses.map((business) =>
+      inputs.factByKey.has(business.key)
+        ? business.key
+        : (business.value.statutoryEmployeeW2 ?? business.key),
+    ),
   };
   return {
     mustFile: {
       "schedule-c": resolveMustFile(inputs.decisionByKey, {
         explicitKey: MUST_FILE_KEY,
-        fallbacks: open ? [] : [businessFallback, statutoryFallback],
+        fallbacks: open ? [] : [businessFallback],
       }),
     },
     missingInputs: {
@@ -123,16 +118,7 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
     },
     businesses: businesses.map((business) => business.value),
     businessKeys: businesses.map((business) => business.key),
-    statutoryEmployeeW2: statutoryKeys.length > 0,
   };
-}
-
-/* The W-2s with box 13 "Statutory employee" checked. */
-function statutoryEmployeeW2Keys(inputs: ResolverInputs): string[] {
-  return factsInCategory(inputs, "wages")
-    .filter((row) => isW2FactKey(row.key))
-    .filter((row) => (row.value as W2FactValue).box13?.statutoryEmployee === true)
-    .map((row) => row.key);
 }
 
 /*

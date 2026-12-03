@@ -98,7 +98,10 @@ export interface Form1040FilingInfo
   hasDigitalAssets?: boolean;
   /** Schedule E's resolver fills it (Pub. 596 Worksheet 1). */
   rentalProperties?: RentalProperty[];
+  /** Line 1a: W-2 box 1, a statutory employee's W-2 left out (wageLines.ts). */
   w2WagesTotal?: Money;
+  /** Line 1a waits: a W-2 has box 11 and its nonqualified plan answer is missing (wageLines.ts). */
+  line1aWaits?: boolean;
   w2FederalWithholding?: Money;
   ordinaryDividends?: Money;
   qualifiedDividends?: Money;

@@ -139,7 +139,9 @@ function earnedIncomeFrom(
   if (info.filingStatus !== "married_filing_jointly") {
     const selfEmployment = selfEmploymentEarnings(form, info);
     if (selfEmployment === undefined) return undefined;
-    const yours = line1 + selfEmployment;
+    // MANUAL EDIT: a statutory employee's Schedule C line 1 (::lines-4-and-5::b02); off line 1z.
+    const yours =
+      line1 + selfEmployment + (info.dependentCareStatutoryEmployee?.taxpayerLine1 ?? 0);
     return { yours, spouse: yours };
   }
   return jointEarnedIncome(form, info, line1);
@@ -170,13 +172,16 @@ function selfEmploymentEarnings(
   // MANUAL EDIT: a farm's Schedule F line 34 (Schedule 1 line 6) is self-employment earnings too.
   const line3 = numberOrBlank(form["schedule-1.0.line.3"]);
   const line6 = numberOrBlank(form["schedule-1.0.line.6"]);
+  // MANUAL EDIT: a statutory employee's net profit is on line 3, never on Schedule SE (statutoryEmployees.ts).
+  const statutory = info.dependentCareStatutoryEmployee;
   if (
     (info.hasBusiness === true && line3 === undefined) ||
-    (info.hasFarm === true && line6 === undefined)
+    (info.hasFarm === true && line6 === undefined) ||
+    (statutory !== undefined && statutory.netProfit === undefined)
   ) {
     return undefined;
   }
-  return sum(line3, line6);
+  return sum(line3, line6) - sum(statutory?.netProfit);
 }
 
 /*

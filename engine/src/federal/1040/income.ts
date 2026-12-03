@@ -36,10 +36,14 @@ const PUB_915_WITH_FORM_2555 =
  * line 8; irs-2106-inst-2025::sec::general-instructions::b01).
  */
 export function line1a(_: unknown, info: Form1040FilingInfo) {
+  // MANUAL EDIT: a W-2 with box 11 waits for its nonqualified plan answer (wageLines.ts).
+  if (info.line1aWaits) return undefined;
   /*
    * MANUAL EDIT: wages earned as an inmate and a nonqualified plan's pension in
    * W-2 box 1 go on Schedule 1 lines 8u and 8t instead: "Do not report these
-   * wages on line 1a" (irs-1040-inst-2025::sec::line-1a::b01, b02).
+   * wages on line 1a" (irs-1040-inst-2025::sec::line-1a::b01, b02). A
+   * statutory employee's W-2 is not in w2WagesTotal: it is a Schedule C
+   * (wageLines.ts).
    */
   const wages =
     info.w2WagesTotal === undefined

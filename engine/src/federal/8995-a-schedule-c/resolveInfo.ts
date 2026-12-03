@@ -39,7 +39,7 @@ export function resolve8995AScheduleCInfo(inputs: ResolverInputs): Form8995ASche
     if (business.kind === "business") {
       // A blank line 31 may be a loss: the question stays open.
       const profit = business.netProfit;
-      // A gap with no profit (a statutory employee's W-2) shows on Form 8995-A line 2 instead.
+      // A gap with no profit shows on Form 8995-A line 2 instead.
       if (profit === undefined && business.qbiGap) return { business, loss: false };
       return { business, loss: profit === undefined ? undefined : profit < 0 };
     }

@@ -176,6 +176,12 @@ export const recordBusiness = createTool({
       .describe(
         "True when this business is only fees for services as a notary public (no self-employment tax on them)",
       ),
+    statutoryEmployeeW2: z
+      .string()
+      .optional()
+      .describe(
+        "Only for a Form W-2 with box 13 'Statutory employee' checked: that W-2's fact key (employer.<slug>). This business is then the W-2's own Schedule C: line 1 is the W-2's box 1 (pass it as grossReceipts), the expenses are the ones related to that work, and there is no self-employment tax. Record other self-employment as a separate business. Use the businessId statutory-employee-<slug>",
+      ),
     code: z.string().optional().describe("Line B: six-digit code from the Schedule C instructions"),
     name: z.string().optional().describe("Line C: business name, if any"),
     ein: z.string().optional().describe("Line D: employer ID number, if any"),

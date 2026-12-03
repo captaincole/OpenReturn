@@ -21,6 +21,8 @@ export const PASSIVE_INCOME_GAP =
   "FTB 3514 Worksheet 1 line 8 needs the net income from passive activities on Schedule 1 line 5, which the engine does not split from the rest of Schedule E.";
 export const NONQUALIFIED_PLAN_GAP =
   "W-2 box 11 may hold a pension from a nonqualified plan (FTB 3514 line 15) or other deferred pay, and no fact says which part is a pension.";
+export const STATUTORY_EMPLOYEE_GAP =
+  "A statutory employee's W-2 box 1 is federal Schedule C income (Schedule 1 line 3), and its box 16 is California wages; FTB 3514 says to follow the federal classification (line-13::b02) but names neither line 13 nor line 18 for this income.";
 export const MEDICAID_WAIVER_GAP =
   "FTB 3514 line 13 includes Medicaid waiver payments (W-2 box 12 code II) and line 14 excludes them by election; the engine does not add them to line 13, and no fact records the election.";
 export const COMBAT_PAY_ELECTION_GAP =
@@ -94,6 +96,8 @@ export function partIV(form: Lines, info: Form3514FilingInfo): PartIV | undefine
   if ((info.caNonqualifiedPlanBox11 ?? 0) > 0) return unsupported(NONQUALIFIED_PLAN_GAP);
   if (info.caMedicaidWaiverPayments !== undefined) return unsupported(MEDICAID_WAIVER_GAP);
   if (info.caCombatPay !== undefined) return unsupported(COMBAT_PAY_ELECTION_GAP);
+  // MANUAL EDIT: box 16 on line 13 and the profit on line 18 would count the income twice.
+  if (info.caEitcStatutoryEmployee) return unsupported(STATUTORY_EMPLOYEE_GAP);
   const line18 = businessIncome(form, info);
   if (info.caEitcWages === undefined || line18 === undefined) return undefined;
   const line13 = roundDollars(info.caEitcWages);

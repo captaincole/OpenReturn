@@ -277,6 +277,7 @@ export * from "./kinds/socialSecurity.js";
 export * from "./kinds/spouse.js";
 export * from "./kinds/stateIncomeTaxPaid.js";
 export * from "./kinds/stateRefund.js";
+export * from "./kinds/statutoryEmployee.js";
 export * from "./kinds/stockBasisAnswers.js";
 export * from "./kinds/straddle.js";
 export * from "./kinds/studentLoanInterest.js";
