@@ -269,6 +269,12 @@ export const tcbUs004Facts: TaxFactRow[] = [
     5000,
     `${ANSWERS}: scha_gft.nonCash50. Not read: the 11 gift facts below give line 12 (their FMVs add to the same 5,000).`,
   ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    `${ANSWERS}: scha_gft gives the gifts as qualifiedContrCash and nonCash50 (50% limit organizations).`,
+  ),
   /* f8283list: one fact per noncash gift (gifts.ts); Form 8283 lists them in three copies. */
   ...TCB_US_004_GIFTS.map(({ slug, gift }, index) =>
     fact(

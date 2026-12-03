@@ -7,6 +7,14 @@
  * (O other, S1 exchange, S2 over the counter, S3 mutual fund, A art,
  * C collectible, QCC conservation, RE real estate, IP intellectual property,
  * E equipment, SO other securities).
+ *
+ * Not in the answers: the facts the deduction rules ask of a gift with no
+ * basis or no date (federal/8283/reductions.ts) — held more than 1 year, not
+ * made by the donor, no unrelated use, no depreciation, and a basis for the
+ * intellectual property. Each is stated so that the deduction is the FMV the
+ * key deducts. The key prints a cost of 0 where the answers give none; for the
+ * intellectual property that would deduct $0 (the smaller of basis and FMV,
+ * irs-pub-526-2025::sec::patents-and-other-intellectual-property::b01).
  */
 
 import type { NoncashGiftFactValue } from "../../../src/facts/index.js";
@@ -93,6 +101,7 @@ export const TCB_US_004_GIFTS: TcbGift[] = [
       contributionDate: "12/31/2025",
       fairMarketValue: 300,
       valuationMethod: "APPRAISED",
+      heldOverOneYear: true,
     },
   },
   {
@@ -125,6 +134,9 @@ export const TCB_US_004_GIFTS: TcbGift[] = [
       howAcquired: "PURCHASED",
       fairMarketValue: 100,
       valuationMethod: "BOOK VALUE",
+      heldOverOneYear: true,
+      preparedByDonor: false,
+      unrelatedUse: false,
     },
   },
   {
@@ -138,6 +150,7 @@ export const TCB_US_004_GIFTS: TcbGift[] = [
       costBasis: 0,
       fairMarketValue: 250,
       valuationMethod: "BOOK VALUE",
+      heldOverOneYear: true,
     },
   },
   {
@@ -156,6 +169,8 @@ export const TCB_US_004_GIFTS: TcbGift[] = [
       howAcquired: "PURCHASED",
       fairMarketValue: 499,
       valuationMethod: "APPRAISED",
+      heldOverOneYear: true,
+      depreciationRecapture: 0,
     },
   },
   {
@@ -167,6 +182,7 @@ export const TCB_US_004_GIFTS: TcbGift[] = [
       contributionDate: "07/01/2025",
       fairMarketValue: 100,
       valuationMethod: "BOOK",
+      costBasis: 100,
     },
   },
   {
@@ -186,6 +202,8 @@ export const TCB_US_004_GIFTS: TcbGift[] = [
       howAcquired: "PURCHASED",
       fairMarketValue: 100,
       valuationMethod: "THRIFT VALUE",
+      unrelatedUse: false,
+      depreciationRecapture: 0,
     },
   },
   {
@@ -198,6 +216,7 @@ export const TCB_US_004_GIFTS: TcbGift[] = [
       howAcquired: "PURCHASED",
       fairMarketValue: 1,
       valuationMethod: "BOOK",
+      heldOverOneYear: true,
     },
   },
 ];
