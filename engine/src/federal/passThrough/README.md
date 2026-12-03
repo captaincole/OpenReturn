@@ -101,12 +101,16 @@ that do have a route still reach their lines. A test runs every row of the
 three tables through the limits and routes, and fails when a row is neither
 routed nor reported (`tests/unit/federal/passThrough/boxTables.test.ts`).
 
-**A K-1 reported differently stops.** A Form 8082 notice
-(`facts/kinds/inconsistentTreatment.ts`) that reports items of a received
-K-1 differently makes the K-1 unsupported with no item allowed: the engine
-has no override of a K-1 item, and the return must not use the printed
-amounts (`federal/8082/QUESTIONS.md`). With no K-1 by the due date, the K-1
-fact holds the owner's estimates and nothing stops.
+**A K-1 reported differently takes the owner's amounts.** A Form 8082
+notice (`facts/kinds/inconsistentTreatment.ts`) that reports a box of a
+received K-1 at another amount gives that box column (d) before the box
+tables (`k1AsReported` in `items.ts`), so every item, limit, route and
+credit form reads the owner's amount; the K-1 fact stays as printed for
+Form 8082's column (c). An item the engine cannot apply (a change of
+treatment, an item with no single K-1 box) makes the K-1 unsupported with
+no item allowed, so the return never uses the printed amounts
+(`federal/8082/QUESTIONS.md`). With no K-1 by the due date, the K-1 fact
+holds the owner's estimates and nothing changes.
 
 ## What this first step handles
 

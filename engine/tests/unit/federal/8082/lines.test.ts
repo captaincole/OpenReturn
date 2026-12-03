@@ -196,6 +196,26 @@ describe("Form 8082 column (a) and Part III", () => {
     expect(statusExplanation(value(), "trust")).toBeUndefined();
   });
 
+  it("8082-F3: names the schedule not received: a foreign trust statement or Schedule K-3 too", () => {
+    const missing = (documentsNotReceived: ParsedInconsistentTreatment["documentsNotReceived"]) =>
+      value({ k1Key: undefined, k1Status: "not_received", documentsNotReceived });
+    expect(statusExplanation(missing(["foreign_trust_statement"]), "trust")).toBe(
+      "Foreign trust statement not received.",
+    );
+    expect(statusExplanation(missing(["schedule_k1", "schedule_k3"]), "bba_partnership")).toBe(
+      "Schedule K-1 and Schedule K-3 not received.",
+    );
+    expect(
+      statusExplanation(
+        missing(["schedule_k1", "schedule_k3", "foreign_trust_statement"]),
+        "trust",
+      ),
+    ).toBe("Schedule K-1, Schedule K-3, and foreign trust statement not received.");
+    // A K-1 that arrived without its Schedule K-3.
+    const k3Only = value({ documentsNotReceived: ["schedule_k3"] });
+    expect(statusExplanation(k3Only, "s_corporation")).toBe("Schedule K-3 not received.");
+  });
+
   it("each explanation follows its Part II item number; other explanations print on the first copy", () => {
     const notes = value({
       k1Status: "not_received",
