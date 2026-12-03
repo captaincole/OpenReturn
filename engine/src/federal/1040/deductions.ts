@@ -112,7 +112,11 @@ export function claimableOnReturn(info: Form1040FilingInfo): boolean {
   return found?.claimableTaxpayer === true || (joint && found?.claimableSpouse === true);
 }
 
-/* Line 12c: "If you were a dual-status alien, check the box on line 12c" (irs-1040-inst-2025::sec::line-12c::b01). */
+/*
+ * Line 12c: "If you were a dual-status alien, check the box on line 12c"
+ * (irs-1040-inst-2025::sec::line-12c::b01): the stated answer, or on a single
+ * return the EIC's nonresident alien answer (answers.ts, dualStatus).
+ */
 export const dualStatusAlien = (info: Form1040FilingInfo) =>
   info.form1040Answers?.dualStatusAlien === true;
 
@@ -147,6 +151,7 @@ export function standardDeductionOnReturn(
   info: Form1040FilingInfo,
 ): number | undefined {
   if (dualStatusAlien(info)) return 0;
+  if (info.form1040Answers?.dualStatusAlienWaits === true) return undefined;
   const chart = standardDeduction(info);
   const status = info.filingStatus;
   if (chart === undefined || chart === 0 || !claimableOnReturn(info) || !status) return chart;

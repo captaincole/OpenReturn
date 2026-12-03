@@ -166,6 +166,8 @@ export interface Form1040Answers {
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
   dualStatusAlien?: boolean;
+  /** Line 12e waits for the dual-status answer: a nonresident alien for part of the year on a return that is neither single nor joint (answers.ts). */
+  dualStatusAlienWaits?: boolean;
   /** Line 12d on a separate return: the spouse had no income, files no return and can't be claimed (SPOUSE_KEYS.noIncomeNoReturn). */
   separateSpouseNoIncome?: boolean;
   /** The answers lines 12c to 12e ask only when the return reaches them (answers.ts, deductionQuestions). */
