@@ -10,6 +10,8 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { claimsByElection, foreignTaxCredit } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
+import type { AmtInfo } from "../6251/adjustments.js";
+import { amtForeignTaxCreditOf } from "../6251/amtForeignTaxCredit.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
 import type { Form6765FilingInfo } from "../6765/filingInfo.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
@@ -135,8 +137,6 @@ export function line10bOf(form: Accessor, info: Form3800Info): Cell {
 const FORM_6251_LINE_7 = "form-6251.0.line.7_tax_on_line_6";
 const NO_FORM_6251 =
   "Line 14 is Form 6251 line 9, and Form 6251 does not file (decisions.scope.must_file_6251 is false, or no credit outside the specified credits files it).";
-const AMT_COPY_GAP =
-  "Form 1116 files: line 14 is Form 6251 line 7 less the AMT foreign tax credit, which is figured on a second set of Forms 1116 with AMT amounts (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01), and the engine does not figure that set.";
 
 /*
  * Line 14, the tentative minimum tax: Form 6251 line 7 less the AMT foreign tax
@@ -162,7 +162,11 @@ export function line14Of(form: Accessor, info: Form3800Info): Cell | "waiting" {
   if (isGap(credit)) return credit;
   if (info.foreignTax?.taxesWaiting === true) return "waiting";
   if (claimsByElection(info)) return atLeast(0, line7 - sum(credit));
-  return files(info, "form-1116") ? unsupported(AMT_COPY_GAP) : line7;
+  if (!files(info, "form-1116")) return line7;
+  // Form 6251 line 8: line 35 of the AMT Forms 1116, which Form 6251 figures (6251/amtForeignTaxCredit.ts).
+  const amtCredit = amtForeignTaxCreditOf(form, info as unknown as AmtInfo);
+  if (isGap(amtCredit)) return amtCredit;
+  return amtCredit === undefined ? "waiting" : atLeast(0, line7 - amtCredit);
 }
 
 const SEPARATE_RETURN_GAP =
