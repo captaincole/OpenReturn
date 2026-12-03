@@ -40,6 +40,11 @@ export interface ForeignTaxSource {
   /* The parts of grossIncome that are qualified dividends and capital gain distributions. */
   qualifiedDividends?: number;
   capitalGainDistributions?: number;
+  /*
+   * Worksheet A (worksheetA.ts): the part of capitalGainDistributions that
+   * line 1a takes after the U.S. capital loss adjustment; absent: all of it.
+   */
+  capitalGainShare?: number;
   /* Foreign tax paid, in U.S. dollars. */
   foreignTaxPaid: number;
   /*

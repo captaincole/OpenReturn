@@ -56,9 +56,15 @@ export function adjustedPreferential(amount: number, bands: RateBands): number {
   return amount * factor;
 }
 
-/* A source's line 1a amount, cents kept: the gross, with its preferential part adjusted when it must be. */
+/*
+ * A source's line 1a amount, cents kept: the gross, less Worksheet A's U.S.
+ * capital loss adjustment of its capital gain distributions, with its
+ * preferential part adjusted when it must be.
+ */
 export function line1aAmount(source: ForeignTaxSource, bands: RateBands | undefined): number {
-  const gross = source.grossIncome ?? 0;
+  const usLossAdjustment =
+    sum(source.capitalGainDistributions) * (1 - (source.capitalGainShare ?? 1));
+  const gross = sum(source.grossIncome) - usLossAdjustment;
   if (bands === undefined) return gross;
   const preferential = sum(source.qualifiedDividends, source.capitalGainDistributions);
   return gross - preferential + adjustedPreferential(preferential, bands);

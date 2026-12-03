@@ -11,11 +11,14 @@ import { adjustmentRequired, line18Worksheet, qualifiesForAdjustmentException } 
 import type { RateBands } from "./partI.js";
 import { returnAmounts, type Accessor, type ReturnAmounts } from "./returnAmounts.js";
 import type { ForeignTaxSource } from "./sources.js";
+import { capitalGainSharesOf, type CapitalGainShares } from "./worksheetA.js";
 
 export interface Limitation {
   amounts: ReturnAmounts;
   /* The rate split for line 1a; undefined when line 1a takes the amounts as they are. */
   bands?: RateBands;
+  /* Worksheet A's share of each category's foreign gain on line 1a; undefined: all of it. */
+  capitalGainShares?: CapitalGainShares;
   /* Line 18 before the floor at 0: the U.S. loss of line 16 reads it. */
   line18Amount: number;
 }
@@ -23,7 +26,7 @@ export interface Limitation {
 const RATE_GAIN_GAP =
   "The qualified dividends and capital gains must be adjusted, and the return has 28% rate or unrecaptured section 1250 gain (Schedule D line 18 or 19): the Worksheet for Line 18 then reads the Schedule D Tax Worksheet (irs-1116-inst-2025::sec::taxpayers-who-completed-the-schedule-d-tax::b01), which the engine does not figure.";
 const FOREIGN_GAIN_GAP =
-  "The capital gains must be adjusted, and a Schedule D filer's foreign capital gain distributions go through Worksheet A or B or Pub. 514 (irs-1116-inst-2025::sec::schedule-d-filers::b04), which the engine does not figure.";
+  "The capital gains must be adjusted for the tax rates, and a Schedule D filer's foreign capital gain distributions then go through Worksheet B or Pub. 514 (irs-1116-inst-2025::sec::schedule-d-filers::b04, b07), which the engine does not figure.";
 
 /* Foreign qualified dividends plus foreign capital gain distributions, the exception's second test. */
 export function foreignPreferential(sources: ReadonlyArray<ForeignTaxSource>): number {
@@ -36,7 +39,8 @@ export function foreignPreferential(sources: ReadonlyArray<ForeignTaxSource>): n
  * Adjust or not (irs-1116-inst-2025::sec::individuals-who-completed-a-qualified-dividends::b01,
  * b02): the adjustments are required when the preferential rates lowered the
  * tax; a filer who qualifies for the adjustment exception elects not to adjust,
- * and the engine takes that election (QUESTIONS.md). Adjusted, line 1a takes the
+ * and the engine takes that election (QUESTIONS.md). Not adjusted, a Schedule D
+ * filer's foreign gains go through Worksheet A. Adjusted, line 1a takes the
  * rate factors and line 18 is the worksheet's line 12.
  */
 export function limitationOf(
@@ -51,7 +55,16 @@ export function limitationOf(
   const adjust =
     adjustmentRequired(qdcg.line5, qdcg.line23, qdcg.line24) &&
     !qualifiesForAdjustmentException(amounts.filingStatus, qdcg.line5, preferential);
-  if (!adjust) return { amounts, line18Amount: amounts.limitTaxableIncome };
+  if (!adjust) {
+    // A Schedule D filer's foreign gains go through Worksheet A (worksheetA.ts).
+    const shares = capitalGainSharesOf(form, info, sources);
+    if (shares !== undefined && "unsupported" in shares) return shares;
+    return {
+      amounts,
+      line18Amount: amounts.limitTaxableIncome,
+      ...(shares !== undefined && { capitalGainShares: shares }),
+    };
+  }
   if (amounts.rateGainWorksheet) return unsupported(RATE_GAIN_GAP);
   const foreignGains = sum(...sources.map((source) => source.capitalGainDistributions));
   if (info.mustFile?.["schedule-d"]?.value === true && foreignGains > 0) {

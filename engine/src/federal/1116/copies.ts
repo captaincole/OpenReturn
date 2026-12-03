@@ -121,7 +121,13 @@ function partIOf(
     line3e: roundDollars(limitation.amounts.line3e),
     homeMortgageInterest: apportions ? limitation.amounts.homeMortgageInterest : 0,
   };
-  return columns.map((column) => partIColumn(column.sources, shared, limitation.bands));
+  // Worksheet A's share of the category's foreign gain, on each of its sources.
+  const share = limitation.capitalGainShares?.[each.category];
+  const withShare = (sources: ForeignTaxSource[]) =>
+    share === undefined
+      ? sources
+      : sources.map((source) => ({ ...source, capitalGainShare: share }));
+  return columns.map((column) => partIColumn(withShare(column.sources), shared, limitation.bands));
 }
 
 /* Lines 1–15 of one copy: what the category's own sources and the shared limit give. */
