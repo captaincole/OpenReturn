@@ -69,7 +69,8 @@ const formRows = [...findingIds.entries()]
   .sort(([left], [right]) => left.localeCompare(right))
   .map(([form, ids]) => {
     const open = openIds(ids);
-    const link = handled.size > 0 && ids.some((id) => handled.has(id)) ? `[${form}](${form}.md)` : form;
+    const link =
+      handled.size > 0 && ids.some((id) => handled.has(id)) ? `[${form}](${form}.md)` : form;
     const counts = OUTCOMES.map((outcome) => count(ids, outcome)).join(" | ");
     const openText = open.length === 0 ? "none" : open.map((id) => id.split("-F")[1]).join(", ");
     return `| ${link} | ${ids.length} | ${counts} | ${open.length} | ${openText} |`;
