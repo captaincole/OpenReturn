@@ -161,3 +161,61 @@ describe("termOfDates with a fact that lacks a date", () => {
     expect(termOfDates("01/02/2020", undefined)).toBeUndefined();
   });
 });
+
+/*
+ * Law audit 8949-F7: with no box decision, a sale whose statement shows no
+ * basis is box B or E, "without an amount shown for cost or other basis"
+ * (irs-8949-inst-2025::sec::part-i::b03, part-ii::b03); box A or D is for a
+ * sale "with an amount shown for cost or other basis" (part-i::b02, part-ii::b02).
+ */
+describe("partitionTrades: the box with no decision and no basis on the statement", () => {
+  const boxOf = (trade: Partial<TradeFactValue>) =>
+    partitionTrades([sale(trade)], new Map()).boxed[0]?.box;
+
+  it("a long-term sale with a blank box 1e is box E; with a basis, box D", () => {
+    expect(boxOf({ costBasis: undefined })).toBe("partII.boxE");
+    expect(boxOf({})).toBe("partII.boxD");
+  });
+
+  it("a short-term sale with a blank box 1e is box B; with a basis, box A", () => {
+    expect(boxOf({ dateAcquired: "01/02/2025", costBasis: undefined })).toBe("partI.boxB");
+    expect(boxOf({ dateAcquired: "01/02/2025" })).toBe("partI.boxA");
+  });
+
+  it("the box decision still wins", () => {
+    const { boxed } = partitionTrades([sale({ costBasis: undefined })], boxDecision("partII.boxF"));
+    expect(boxed[0]?.box).toBe("partII.boxF");
+  });
+});
+
+/*
+ * Law audit 8949-F11: "For stock, include the number of shares"; "For a
+ * digital asset, include ... the exact units sold"
+ * (irs-8949-inst-2025::sec::part-ii::b15). A share count is asked only for
+ * stock, and units only when the description lacks them.
+ */
+describe("partitionTrades: the count column (a) needs, by the kind of property", () => {
+  it("asks no share count for property that is not stock", () => {
+    const { missingQuantityKeys } = partitionTrades(
+      [sale({ description: "US TREASURY NOTE 4.25% 2027", noShareCount: true })],
+      new Map(),
+    );
+    expect(missingQuantityKeys).toEqual([]);
+  });
+
+  it("asks no units for a digital asset whose description starts with them", () => {
+    const { missingQuantityKeys } = partitionTrades(
+      [sale({ description: "0.5 BTC" })],
+      boxDecision("partII.boxJ"),
+    );
+    expect(missingQuantityKeys).toEqual([]);
+  });
+
+  it("asks the units of a digital asset whose description has none", () => {
+    const { missingQuantityKeys } = partitionTrades(
+      [sale({ description: "BTC (Bitcoin)" })],
+      boxDecision("partII.boxJ"),
+    );
+    expect(missingQuantityKeys).toEqual([makeStatedQuantityFactKey("etrade", "etr-d-01")]);
+  });
+});

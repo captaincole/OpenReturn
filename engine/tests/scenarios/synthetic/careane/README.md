@@ -6,7 +6,7 @@ Texas is a community property state. Careane reports half of all community incom
 
 The couple's community items balance, so the return's amounts (which come from Careane's own documents) equal column B of Form 8958. Form 1040 lines 1a and 25a take column B; the other lines would be named gaps if column B differed from her own items (`federal/1040/communityProperty.ts`, `federal/8958/QUESTIONS.md`).
 
-Forms that file: Form 1040, Schedules 1, 2, B, C, D, E and SE, Form 8949, Form 8995, Form 8958, Form 8960. Form 8960 owes $0: its filing test adds every income item and subtracts no adjustment, so it counts her royalty and finds an income above $125,000, but her AGI of $123,081 is under that threshold. Line 4 of Form 8958 is blank: no state refund.
+Forms that file: Form 1040, Schedules 1, 2, B, C, D, E and SE, Form 8949, Form 8995, Form 8958. Form 8960 does not file: its filing test adds every income item and subtracts no adjustment, so it counts her royalty and finds an income above $125,000, but her AGI of $123,081 is under that threshold, so line 15 holds no amount (irs-8960-inst-2025::sec::who-must-file::b01). Line 4 of Form 8958 is blank: no state refund.
 
 ## Inputs
 

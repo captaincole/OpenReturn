@@ -176,6 +176,12 @@ export const recordBusiness = createTool({
       .describe(
         "True when this business is only fees for services as a notary public (no self-employment tax on them)",
       ),
+    tradesFinancialInstruments: z
+      .boolean()
+      .optional()
+      .describe(
+        "True only when this business is trading stocks, securities, options or commodities for the user's own account as a trader (not an investor). Its trading income stays in net investment income (Form 8960)",
+      ),
     statutoryEmployeeW2: z
       .string()
       .optional()

@@ -102,11 +102,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 12 — Net investment income. Subtract Part II, line 11, from Part I, line 8. If zero o
       "form-8960.0.line.12": 8800,
       // Line 13 — Modified adjusted gross income (see instructions)
-      "form-8960.0.line.13": 282036,
+      "form-8960.0.line.13": 288800,
       // Line 14 — Threshold based on filing status (see instructions)
       "form-8960.0.line.14": 250000,
       // Line 15 — Subtract line 14 from line 13. If zero or less, enter -0-
-      "form-8960.0.line.15": 32036,
+      "form-8960.0.line.15": 38800,
       // Line 16 — Enter the smaller of line 12 or line 15
       "form-8960.0.line.16": 8800,
       // Line 17 — Net investment income tax for individuals. Multiply line 16 by 3.8% (0.038)

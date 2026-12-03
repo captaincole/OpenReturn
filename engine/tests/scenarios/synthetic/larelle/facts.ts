@@ -9,9 +9,11 @@ import {
   makeQofInvestmentFactKey,
   makeTradeFactKey,
   makeW2FactKey,
+  qofPeriodStartKeyOf,
   qofYearEndGainKeyOf,
   type QofGainAmounts,
   type QofInvestmentFactValue,
+  type QofPeriodStarts,
   type TradeFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -86,7 +88,16 @@ const shortTermSale: TradeFactValue = {
   costBasis: 12000,
 };
 
-type Investment = [slug: string, value: QofInvestmentFactValue, yearEnd?: QofGainAmounts];
+type Investment = [
+  slug: string,
+  value: QofInvestmentFactValue,
+  yearEnd?: QofGainAmounts,
+  periodStart?: QofPeriodStarts,
+];
+
+/* The first day of each 180-day period: the dates of the two Mesa Brokerage sales. */
+const LONG_SALE_DAY = "2025-02-10";
+const SHORT_SALE_DAY = "2025-03-03";
 
 /* Made before 2025 (Part I). Each start amount is her 2024 Form 8997 Part IV. */
 const EARLIER: Investment[] = [
@@ -204,22 +215,56 @@ const newFund = (ein: string, date: string, description: string, gain: QofGainAm
   heldAtYearEnd: true,
 });
 
+const LONG = { longTerm: LONG_SALE_DAY };
+const SHORT = { shortTerm: SHORT_SALE_DAY };
+
 const MADE_IN_2025: Investment[] = [
-  ["abilene-one", newFund("00-0899711", "2025-04-15", "100 shares", { longTerm: 10000 })],
-  ["abilene-two", newFund("00-0899712", "2025-05-01", "60 shares", { shortTerm: 6000 })],
-  ["buffalo-gap", newFund("00-0899713", "2025-06-20", "5% interest", { longTerm: 8000 })],
-  ["cedar-gap", newFund("00-0899714", "2025-07-08", "50 shares", { shortTerm: 5000 })],
-  ["potosi", newFund("00-0899715", "2025-07-22", "2% interest", { longTerm: 1750 })],
+  [
+    "abilene-one",
+    newFund("00-0899711", "2025-04-15", "100 shares", { longTerm: 10000 }),
+    undefined,
+    LONG,
+  ],
+  [
+    "abilene-two",
+    newFund("00-0899712", "2025-05-01", "60 shares", { shortTerm: 6000 }),
+    undefined,
+    SHORT,
+  ],
+  [
+    "buffalo-gap",
+    newFund("00-0899713", "2025-06-20", "5% interest", { longTerm: 8000 }),
+    undefined,
+    LONG,
+  ],
+  [
+    "cedar-gap",
+    newFund("00-0899714", "2025-07-08", "50 shares", { shortTerm: 5000 }),
+    undefined,
+    SHORT,
+  ],
+  [
+    "potosi",
+    newFund("00-0899715", "2025-07-22", "2% interest", { longTerm: 1750 }),
+    undefined,
+    LONG,
+  ],
   [
     "tuscola",
     newFund("00-0899716", "2025-08-05", "70 shares", { shortTerm: 3000, longTerm: 4000 }),
+    undefined,
+    { ...SHORT, ...LONG },
   ],
 ];
 
 const investmentFacts = (investments: Investment[]): TaxFactRow[] =>
-  investments.flatMap(([slug, value, yearEnd]) => {
+  investments.flatMap(([slug, value, yearEnd, periodStart]) => {
     const key = makeQofInvestmentFactKey(slug);
     const rows = [fact("capital_gains", key, value, `${STATED}, ${MADE_UP}.`)];
+    if (periodStart !== undefined) {
+      const note = `Stated by Larelle, 2026-12-02: the sale dates of the gains deferred (1099-B box 1c, Mesa Brokerage), ${MADE_UP}.`;
+      rows.push(fact("capital_gains", qofPeriodStartKeyOf(key), periodStart, note));
+    }
     if (yearEnd === undefined) return rows;
     return [...rows, fact("capital_gains", qofYearEndGainKeyOf(key), yearEnd, `${STATED}.`)];
   });

@@ -1,20 +1,25 @@
 import {
   getQofInvestmentFacts,
+  getQofPeriodStarts,
   getQofYearEndGains,
+  qofPeriodStartKeyOf,
   qofYearEndGainKeyOf,
 } from "../../facts/index.js";
 import { formatDollars } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form8997FilingInfo } from "./filingInfo.js";
 import {
+  deferralYearOf,
   form8997Lines,
   qofInvestmentGap,
+  TAX_YEAR,
   waitsForYearEnd,
   type Form8949Amounts,
   type Form8997Lines,
   type GainColumns,
   type QofInvestment,
 } from "./lines.js";
+import { lacksPeriodStart } from "./period.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8997";
 
@@ -118,10 +123,26 @@ function scheduleDInfo(
 
 function investmentsOf(inputs: ResolverInputs): QofInvestment[] {
   const yearEnd = getQofYearEndGains(inputs.facts);
+  const periodStart = getQofPeriodStarts(inputs.facts);
   return getQofInvestmentFacts(inputs.facts).map((fact) => ({
     ...fact,
     yearEnd: yearEnd.get(fact.key),
+    periodStart: periodStart.get(fact.key),
   }));
+}
+
+/*
+ * A deferral of the tax year (Part II) asks for the start of its 180-day
+ * period (period.ts); an investment received from another taxpayer (code F)
+ * defers no gain of the taxpayer's.
+ */
+function waitsForPeriodStart(investment: QofInvestment): boolean {
+  const { value } = investment;
+  return (
+    value.specialGainCode !== "F" &&
+    deferralYearOf(value) === TAX_YEAR &&
+    lacksPeriodStart(value, investment.periodStart)
+  );
 }
 
 /* Form 4797's summary gap (4797/resolveInfo.ts): a section 1231 deferral or inclusion of the year. */
@@ -175,7 +196,10 @@ export function resolve8997Info(inputs: ResolverInputs): Form8997FilingInfo {
     ...scheduleDInfo(investments, lines, count > 0 ? gap : undefined),
     missingInputs: {
       "form-8997": files
-        ? investments.filter(waitsForYearEnd).map((each) => qofYearEndGainKeyOf(each.key))
+        ? [
+            ...investments.filter(waitsForYearEnd).map((each) => qofYearEndGainKeyOf(each.key)),
+            ...investments.filter(waitsForPeriodStart).map((each) => qofPeriodStartKeyOf(each.key)),
+          ]
         : [],
     },
   };
