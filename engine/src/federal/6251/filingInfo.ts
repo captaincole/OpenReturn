@@ -11,6 +11,7 @@ import type { ScheduleAFilingInfo } from "../schedule-a/filingInfo.js";
  * AMT_ADJUSTMENT_KEYS), each as stated; undefined while unstated.
  */
 export interface AmtStatedAdjustments {
+  gstTaxOnIncomeDistributions?: number;
   taxRefundsOnLine8z?: number;
   depletion?: number;
   atnolCarryover?: number;

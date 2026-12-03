@@ -6,6 +6,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   MORTGAGE_KEYS,
   PRIOR_YEAR_KEYS,
   makeDividendFactKey,
@@ -208,6 +209,12 @@ export const galadFacts: TaxFactRow[] = [
   /* Form 6251 line 8 (README.md): no AMT foreign tax credit carryover from earlier years. */
   fact("other", PRIOR_YEAR_KEYS.amtForeignTaxCarryoverPassive, 0, "Verbal, 2026-12-02: none."),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, "Verbal, 2026-11-22: none."),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal, 2026-11-22: all of the foreign tax is creditable (the common case).",
+  ),
   fact(
     "mortgage",
     MORTGAGE_KEYS.interestForm1098,

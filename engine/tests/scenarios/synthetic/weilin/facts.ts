@@ -6,6 +6,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
   SPOUSE_KEYS,
   makeContestedForeignTaxKey,
@@ -244,4 +245,10 @@ export const weilinFacts: TaxFactRow[] = [
   election(JAPAN_CONTEST_SLUG),
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral, 0, "Verbal, 2026-11-28: none."),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, "Verbal, 2026-11-28: none."),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal, 2026-11-28: all of the foreign tax is creditable (the common case).",
+  ),
 ];
