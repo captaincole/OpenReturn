@@ -1,6 +1,7 @@
 import {
   ANNUALIZED_PERIODS,
   ESTIMATED_TAX_KEYS,
+  FARMER_ESTIMATED_TAX_KEYS,
   getDatedWithholdingFacts,
   getEstimatedTaxPaymentFacts,
   isWaiverRequest,
@@ -105,6 +106,7 @@ function answers(
       ? { request, amount: num(inputs, ESTIMATED_TAX_KEYS.waiverAmount) }
       : undefined,
     datedWithholding: withholdingFacts.length > 0 ? datedWithholding : undefined,
+    section1062NetTaxLiability: num(inputs, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability),
     annualizedPeriods: periods.complete ? periods.values : undefined,
     annualizedPeriodsIncomplete: periods.stated.length > 0 && !periods.complete,
     farmerTestWaits: farmer.waitingKeys.length > 0,

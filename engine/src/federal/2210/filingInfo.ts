@@ -20,6 +20,11 @@ export interface Form2210Answers {
   annualizedPeriods?: AnnualizedPeriodFactValue[];
   /* Some periods are stated and some are not: the form waits for the rest. */
   annualizedPeriodsIncomplete: boolean;
+  /*
+   * The applicable net tax liability of a 2025 section 1062(a) election
+   * (farmer_estimated_tax.section_1062_net_tax_liability); undefined with none.
+   */
+  section1062NetTaxLiability?: number;
   /* Farm income is on the return and the two-thirds test is not answered (2210-f/farmerTest.ts). */
   farmerTestWaits: boolean;
 }

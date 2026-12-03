@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ESTIMATED_TAX_KEYS,
+  FARMER_ESTIMATED_TAX_KEYS,
   makeAnnualizedPeriodFactKey,
   makeEstimatedTaxPaymentFactKey,
   PRIOR_YEAR_KEYS,
@@ -228,5 +229,23 @@ describe("Form 2210: Form 1040 lines 35a, 37 and 38", () => {
     const result = evaluate(talmanes, facts);
     expect(result.missing).toEqual([ESTIMATED_TAX_KEYS.waiverAmount]);
     expect(result.line1040("line.35a")).toBeUndefined();
+  });
+});
+
+/*
+ * Law audit 2210-F3: "If you properly made an election under section 1062(a)
+ * ..., include here 75 percent of the applicable net tax liability"
+ * (irs-2210-inst-2025::sec::line-3::b01). bashere's line 3 is $1,000 (Form 1040
+ * line 29); a $4,000 applicable net tax liability adds $3,000.
+ */
+describe("Form 2210 line 3: a section 1062(a) election (2210-F3)", () => {
+  it("line 3 adds 75% of the applicable net tax liability", () => {
+    const facts = [
+      ...bashere.facts,
+      row(bashere, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability, 4000),
+    ];
+    const result = evaluate(bashere, facts);
+    expect(result.value("form-2210", "0.line.3_other_payments_refundable_credits")).toBe(4000);
+    expect(result.value("form-2210", "0.line.4_current_year_tax")).toBe(7391);
   });
 });

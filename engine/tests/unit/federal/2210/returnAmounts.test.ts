@@ -169,3 +169,31 @@ describe("Form 2210 Part I: a gap or a wait on another form reaches Part I (2210
     expect(form2210Outcome(finding, with8689).kind).toBe("waiting");
   });
 });
+
+/*
+ * Law audit 2210-F3, the finding's case: $50,000 on line 1, a $40,000 applicable
+ * net tax liability under section 1062(a), nothing withheld, no 2024 return.
+ * Line 3 is $30,000, line 4 $20,000 and line 9 $18,000 (line-3::b01).
+ */
+describe("Form 2210 line 3: 75% of a section 1062(a) net tax liability (2210-F3)", () => {
+  it("line 3 is $30,000 and line 9 $18,000", () => {
+    const landowner = {
+      ...info,
+      form2210: {
+        ...info.form2210,
+        priorYearTax: undefined,
+        noTwelveMonthReturn: true,
+        noLiabilityFullYearResident: false,
+        waiver: undefined,
+        section1062NetTaxLiability: 40000,
+      },
+    } as unknown as Form2210Info;
+    const outcome = form2210Outcome(
+      { "form-1040.line.22": 50000, "form-1040.line.25d": 0, "form-1040.line.33": 0 },
+      landowner,
+    );
+    expect(outcome.kind).toBe("figured");
+    if (outcome.kind !== "figured") return;
+    expect(outcome.result.partI).toMatchObject({ line3: 30000, line4: 20000, line9: 18000 });
+  });
+});

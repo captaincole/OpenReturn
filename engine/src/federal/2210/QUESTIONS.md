@@ -99,11 +99,11 @@ The Part III columns are not a limit (item 17).
 
 ## 14. Smaller defaults (kind 2)
 
-Not now: each needs a fact the engine does not have (a payment date for a 2024 balance, a section 965 or 1062 election), and no scenario has one.
+Not now: each needs a fact the engine does not have (a payment date for a 2024 balance, a section 965 election), and no scenario has one.
 
 
 - The 2024 overpayment applied always counts on April 15, 2025; the engine has no date for a 2024 balance paid later (table-1-estimated-tax-payments::b02). Changes dollars: rarely.
-- Section 965 net tax liability and section 1062(a) elections are not taken out or added (line-1::b01, line-3::b01): the engine has no facts for them. Changes dollars: only with those elections.
+- Section 965 net tax liability is not taken out (line-1::b01): the engine has no fact for it. Changes dollars: only with that election. A section 1062(a) election is read from `farmer_estimated_tax.section_1062_net_tax_liability`: line 3 adds 75% of it (law audit 2210-F3).
 - Line 28 below $400 is tested on net earnings (profit × 92.35%), as Schedule SE line 4c does (line-28::b01). Changes dollars: no in practice.
 - "Line 8 (additional tax on distributions only)" (line-2::b01): the engine's Schedule 2 line 8 holds only Form 5329 Part I, so it is taken whole. Changes dollars: no today.
 - Schedule AI Part II prints all four columns when any period has net earnings from self-employment.

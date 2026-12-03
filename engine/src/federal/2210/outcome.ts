@@ -8,6 +8,7 @@ import { sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { standardDeduction } from "../1040/deductions.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
+import { SECTION_1062_SHARE } from "../2210-f/lines.js";
 import type { Form2210Answers, Form2210FilingInfo } from "./filingInfo.js";
 import { form2210, type Form2210Inputs, type Form2210Result } from "./form.js";
 import { partILines, type PartIInputs, type PartILines } from "./partI.js";
@@ -41,10 +42,15 @@ const filesForm2210 = (info: Form2210Info) => info.mustFile?.["form-2210"]?.valu
  * reads (2) as: Part I without them shows no possible penalty.
  */
 function partIInputs(amounts: PartIReturnAmounts, answers: Form2210Answers, mfs: boolean) {
+  /*
+   * Line 3 also takes "75 percent of the applicable net tax liability" of a
+   * section 1062(a) election for this year (irs-2210-inst-2025::sec::line-3::b01).
+   */
+  const section1062 = SECTION_1062_SHARE * (answers.section1062NetTaxLiability ?? 0);
   const base: PartIInputs = {
     taxAfterCredits: amounts.taxAfterCredits,
     otherTaxes: amounts.otherTaxesWithoutHousehold,
-    refundableCredits: amounts.refundableCredits,
+    refundableCredits: amounts.refundableCredits + section1062,
     withholding: amounts.withholding,
     priorYearTax: answers.priorYearTax,
     priorYearAgi: answers.priorYearAgi,
