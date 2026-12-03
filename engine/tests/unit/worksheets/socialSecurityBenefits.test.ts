@@ -87,3 +87,16 @@ describe("bornBeforeJan2_1961 (1040 line 12d, 540 line 9)", () => {
     expect(bornBeforeJan2_1961("sometime")).toBeUndefined();
   });
 });
+
+describe("repayments more than the benefits (1040-F35)", () => {
+  it("leaves nothing taxable when the net benefits are 0 or less", () => {
+    // Box 3 $1,000, box 4 $3,000: box 5 is -$2,000; other income $50,000.
+    const result = socialSecurityTaxable({
+      ...base,
+      benefits: -2000,
+      otherIncome: 50000,
+      filingStatus: "single",
+    });
+    expect(result.taxable).toBe(0);
+  });
+});
