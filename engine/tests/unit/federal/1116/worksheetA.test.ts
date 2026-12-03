@@ -15,6 +15,7 @@ import { limitationOf } from "../../../../src/federal/1116/limitation.js";
 import { partIColumn } from "../../../../src/federal/1116/partI.js";
 import type { ForeignTaxSource } from "../../../../src/federal/1116/sources.js";
 import { worksheetA } from "../../../../src/federal/1116/worksheetA.js";
+import { amtForm1116Set } from "../../../../src/federal/6251/amtForeignTaxCredit.js";
 
 const fund: ForeignTaxSource = {
   factKey: "account.fund.dividends",
@@ -75,5 +76,38 @@ describe("Worksheet A", () => {
 
   it("line 4 zero or less: the gains go on line 1a in full", () => {
     expect(worksheetA({ passive: 3000 }, 5000)).toEqual({ passive: 3000 });
+  });
+});
+
+describe("Worksheet A on the AMT Form 1116 (Form 6251 line 8)", () => {
+  const amtInfo = {
+    ...info,
+    foreignTax: {
+      sources: [fund],
+      election: false,
+      claimAccrued: false,
+      categories: [{ category: "passive", sources: [fund], carryover: 0 }],
+    },
+    amtForeignTaxCarryover: {},
+  } as unknown as Parameters<typeof amtForm1116Set>[1];
+  const amtForm = {
+    ...form,
+    "form-6251.0.line.4_alternative_minimum_taxable_income": 113250,
+    "form-6251.0.line.7_tax_on_line_6": 6630,
+  };
+
+  it("line 1a takes none of the gain, as on the regular form", () => {
+    const set = amtForm1116Set(amtForm, amtInfo) as {
+      copies: Array<{ partI: Array<{ line1a: number }> }>;
+    };
+    expect(set.copies[0].partI[0].line1a).toBe(500);
+  });
+
+  it("an amount on line 2k: the AMT Schedule D differs, a gap", () => {
+    const set = amtForm1116Set(
+      { ...amtForm, "form-6251.0.line.2k_disposition_of_property": 1200 },
+      amtInfo,
+    ) as { copies: Array<{ partI: unknown }> };
+    expect(set.copies[0].partI).toMatchObject({ unsupported: true });
   });
 });

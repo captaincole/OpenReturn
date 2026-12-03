@@ -33,8 +33,9 @@
  * lines 4, 6, 8 and 10 from Form 6251 lines 36, 33, 30 and 23, with the factors
  * 0.1071, 0.2857 and 0.4643 (::b12; 1116/lines.ts worksheetForLine18). A
  * Schedule D filer with foreign capital gain distributions goes through
- * Worksheet A or B or Pub. 514 (::b08–b10): that case is a gap, as on the
- * regular Form 1116.
+ * Worksheet A or B or Pub. 514 (::b08–b10): with no rate adjustment, Worksheet
+ * A as on the regular form (withWorksheetA); with one, Worksheet B or Pub. 514,
+ * a gap as on the regular Form 1116.
  *
  * DECISION (2026-12-02, by the author, 6251-2): the engine figures the AMTFTC
  * without the simplified limitation election. Text A: "Complete Part I of each
@@ -56,12 +57,14 @@ import { foreignPreferential, type Limitation } from "../1116/limitation.js";
 import { qualifiesForAdjustmentException, worksheetForLine18 } from "../1116/lines.js";
 import { returnAmounts, type Accessor } from "../1116/returnAmounts.js";
 import type { ForeignTaxSource } from "../1116/sources.js";
+import { capitalGainSharesOf } from "../1116/worksheetA.js";
 import type { AmtInfo } from "./adjustments.js";
 
 const line = (id: string) => `form-6251.${id}`;
 const LINE_2G = line("0.line.2g_private_activity_bond_interest");
 const LINE_2H = line("0.line.2h_qualified_small_business_stock");
 const LINE_2I = line("0.line.2i_incentive_stock_options");
+const LINE_2K = line("0.line.2k_disposition_of_property");
 const LINE_4 = line("0.line.4_alternative_minimum_taxable_income");
 const LINE_7 = line("0.line.7_tax_on_line_6");
 const LINE_12 = line("1.line.12_amount_from_line_6");
@@ -80,7 +83,7 @@ const EXCEPTION_LINE_17_LIMIT = 239_100;
 const EXCEPTION_LINE_17_LIMIT_MFS = 119_550;
 
 const FOREIGN_GAIN_GAP =
-  "The AMT Form 1116 adjusts the capital gains, and a Schedule D filer's foreign capital gain distributions go through Worksheet A or B or Pub. 514 (irs-6251-inst-2025::sec::foreign-earned-income-tax-worksheet-line-7::b08–b10), which the engine does not figure.";
+  "The AMT Form 1116 adjusts the capital gains for the tax rates, and a Schedule D filer's foreign capital gain distributions then go through Worksheet B or Pub. 514 (irs-6251-inst-2025::sec::foreign-earned-income-tax-worksheet-line-7::b08–b10), which the engine does not figure.";
 
 // Step 2 (::b06, b07): the factors for amounts taxed at 15% and at 20%.
 const AMT_FIFTEEN_RATE_FACTOR = 0.5357;
@@ -133,6 +136,27 @@ function amtAdjustments(form: Accessor, line4: number) {
   };
 }
 
+const AMT_GAINS_GAP =
+  "Line 2k has an amount, so the AMT Schedule D differs from the regular one, and Worksheet A of the AMT Form 1116 reads its line 16 (irs-6251-inst-2025::sec::foreign-earned-income-tax-worksheet-line-7::b04), which the engine does not figure.";
+
+/*
+ * With no rate adjustment, a Schedule D filer's foreign gains go through
+ * Worksheet A as on the regular form (1116/worksheetA.ts), on the AMT
+ * Schedule D line 16: the regular one unless line 2k has an amount.
+ */
+function withWorksheetA(
+  form: Accessor,
+  info: Form1116FilingInfo,
+  sources: ReadonlyArray<ForeignTaxSource>,
+  limitation: Limitation,
+): Limitation | Unsupported | undefined {
+  const shares = capitalGainSharesOf(form, info, sources);
+  if (shares === undefined) return limitation;
+  if ("unsupported" in shares) return shares;
+  if (sum(form[LINE_2K]) !== 0) return unsupported(AMT_GAINS_GAP);
+  return { ...limitation, capitalGainShares: shares };
+}
+
 /* Step 2's lines 1a, 3a and 3e, and Step 4's line 18, on the regular Form 1116's amounts. */
 function amtLimitation(
   form: Accessor,
@@ -151,7 +175,7 @@ function amtLimitation(
     line3e: amounts.line3e + amtIncome,
   };
   if (!needsAmtAdjustments(form, info, amounts.qdcg.line5, sources)) {
-    return { amounts: amtAmounts, line18Amount: line4 };
+    return withWorksheetA(form, info, sources, { amounts: amtAmounts, line18Amount: line4 });
   }
   const foreignGains = sum(...sources.map((source) => source.capitalGainDistributions));
   if (info.mustFile?.["schedule-d"]?.value === true && foreignGains > 0) {
