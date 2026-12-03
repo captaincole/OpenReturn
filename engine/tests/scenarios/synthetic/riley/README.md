@@ -10,7 +10,8 @@ No filed return, benchmark case or IRS test package stands behind it.
 - One W-2: $68,000 of wages, $9,800 of federal tax withheld.
 - Two early distributions from employer 401(k) plans, each with box 7 code 1:
   - Tallow & Pine 401(k) (a former employer): $12,000, $2,400 withheld.
-    Exception 23 (emergency personal expense) covers $1,000 of it.
+    Exception 23 (emergency personal expense) covers $1,000 of it: the plan
+    held $46,000 that day, so the $1,000 limit applies.
   - Sagebrush Instruments 401(k) (the current employer): an $8,000 hardship
     withdrawal, $800 withheld. Exception 05 (medical expenses) covers $2,900:
     $9,500 of unreimbursed medical bills less 7.5% of the $88,000 AGI.

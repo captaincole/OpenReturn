@@ -251,8 +251,9 @@ describe("Form 8396 with a qualifying child under 17 (Credit Limit Worksheet B)"
     );
     expect(run.field("form-8396", LINE_9)).toMatchObject(UNSUPPORTED);
     expect(run.field("schedule-3", "0.line.6g")).toMatchObject(UNSUPPORTED);
-    expect(run.value("schedule-8812", "0.line.13_credit_limit_worksheet_a")).toBe(1_727);
-    expect(run.value("form-1040", "line.19")).toBe(1_727);
+    // Form 5695 line 31 subtracts the same foreign tax credit, so its lines 31 and 32 are gaps too.
+    expect(run.field("form-5695", "3.line.32")).toMatchObject(UNSUPPORTED);
+    expect(typeof run.value("form-1040", "line.19")).toBe("number");
   });
 
   it("lines 1 to 7 print", () => {

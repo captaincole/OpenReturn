@@ -27,6 +27,7 @@ import { businessNeedsForm6198, figureBusinessForm6198 } from "./atRisk.js";
 import { costOfGoodsSoldOpen } from "./costOfGoodsSold.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
 import { profitBeforeLossRules, tentativeProfit } from "./lines.js";
+import { vehicleAnswersOpen } from "./vehicles.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
 
@@ -41,8 +42,9 @@ const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
  * until it is linked to a business, even after a "no Schedule C" decision. A
  * 1099-NEC that names no business is open the same way: box 1 belongs on line 1
  * (irs-1040sc-inst-2025::sec::line-1::b01) only when it is business income.
- * Statutory employees (a W-2 with box 13 checked) get no Schedule C of their
- * own (bindings.ts, line 1's box) and qualified joint ventures have no facts yet. A spouse's
+ * A statutory employee (a W-2 with box 13 checked) files Schedule C, but the
+ * engine does not yet move box 1 there: line 1's box is a gap on every copy
+ * (bindings.ts). Qualified joint ventures have no facts yet. A spouse's
  * business is on this return only when filing jointly; an unknown status counts
  * it until it is known.
  */
@@ -67,11 +69,18 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
     value: businesses.length > 0,
     triggeredByFactKeys: businesses.map((business) => business.key),
   };
+  // MANUAL EDIT: "Statutory employees report the amount shown in box 1 of Form W-2 on a Schedule C" (irs-1040-inst-2025::sec::were-you-a-statutory::b01).
+  const statutoryKeys = statutoryEmployeeW2Keys(inputs);
+  const statutoryFallback = {
+    rule: "fallback: a Form W-2 with box 13 'Statutory employee' checked",
+    value: statutoryKeys.length > 0,
+    triggeredByFactKeys: statutoryKeys,
+  };
   return {
     mustFile: {
       "schedule-c": resolveMustFile(inputs.decisionByKey, {
         explicitKey: MUST_FILE_KEY,
-        fallbacks: open ? [] : [businessFallback],
+        fallbacks: open ? [] : [businessFallback, statutoryFallback],
       }),
     },
     missingInputs: {
@@ -79,7 +88,7 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
         Object.fromEntries([
           ...malformedKeys.map((key) => [key, undefined]),
           ...unlinkedKeys.map((key) => [key, undefined]),
-          // MANUAL EDIT: line 5 waits for "sells goods" and Part III, line 31 for line G and a loss for line 32, line 30 for the home office.
+          // MANUAL EDIT: line 5 waits for "sells goods" and Part III, line 31 for line G (with line G No, the prior year passive loss) and a loss for line 32, line 30 for the home office.
           ...businesses
             .filter(
               (business) =>
@@ -87,7 +96,10 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 costOfGoodsSoldOpen(business.value) ||
                 headerAnswerOpen(business.value) ||
                 business.value.materiallyParticipated === undefined ||
+                (business.value.materiallyParticipated === false &&
+                  business.value.priorYearUnallowedLoss === undefined) ||
                 homeOfficeOpen(business.value.homeOffice) ||
+                vehicleAnswersOpen(business.value) ||
                 (business.value.homeOfficeActual !== undefined &&
                   homeOfficeActualOpen(business.value.homeOfficeActual)) ||
                 atRiskOpen(
@@ -110,10 +122,16 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
     },
     businesses: businesses.map((business) => business.value),
     businessKeys: businesses.map((business) => business.key),
-    statutoryEmployeeW2: factsInCategory(inputs, "wages")
-      .filter((row) => isW2FactKey(row.key))
-      .some((row) => (row.value as W2FactValue).box13?.statutoryEmployee === true),
+    statutoryEmployeeW2: statutoryKeys.length > 0,
   };
+}
+
+/* The W-2s with box 13 "Statutory employee" checked. */
+function statutoryEmployeeW2Keys(inputs: ResolverInputs): string[] {
+  return factsInCategory(inputs, "wages")
+    .filter((row) => isW2FactKey(row.key))
+    .filter((row) => (row.value as W2FactValue).box13?.statutoryEmployee === true)
+    .map((row) => row.key);
 }
 
 /*
