@@ -7,11 +7,15 @@ import { describe, expect, it } from "vitest";
 import {
   CA_FILING_STATUS_KEY,
   COMMUNITY_PROPERTY_KEYS,
+  FEDERAL_RETURN_KEYS,
   makeCommunityPropertyItemFactKey,
+  isDividendFactKey,
+  makeLiquidationDistributionFactKey,
+  makeSocialSecurityFactKey,
   RDP_COMMUNITY_INCOME_SPLIT_KEY,
   rdpAdjustmentKey,
 } from "../../../../../src/facts/index.js";
-import type { TaxFactRow } from "../../../../../src/facts/rows.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
 import { annouraScenario as base } from "../../../../scenarios/synthetic/annoura/index.js";
 
@@ -28,11 +32,11 @@ const fact = (key: string, value: unknown, category = "other"): TaxFactRow => ({
 const replaced = (facts: TaxFactRow[], ...changes: TaxFactRow[]) =>
   facts.filter((each) => !changes.some((change) => change.key === each.key)).concat(changes);
 
-function evaluate(facts: TaxFactRow[]) {
+function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({
     filing: { id: "schedule-rdp-law-audit", taxYear: base.taxYear },
     facts,
-    decisions: base.decisions,
+    decisions,
     authEmail: null,
   });
   const field = (formId: string, id: string) =>
@@ -45,8 +49,14 @@ function evaluate(facts: TaxFactRow[]) {
     const found = field(formId, id);
     return found && !found.ok && "unsupported" in found ? found.reason : undefined;
   };
-  return { value, gap, pending: pendingInputs(result).pendingFacts };
+  const behindGap = (formId: string, id: string) => {
+    const found = field(formId, id);
+    return found && !found.ok && found.behindGap ? found.behindGap.fieldId : undefined;
+  };
+  return { value, gap, behindGap, pending: pendingInputs(result).pendingFacts };
 }
+
+const dividendKey = (facts: TaxFactRow[]) => facts.find((each) => isDividendFactKey(each.key))!.key;
 
 /* Annoura's return filed as married/RDP filing separately for California (no rental: line 5 is 0). */
 const separate = replaced(
@@ -91,5 +101,35 @@ describe("schedule-rdp-F2: a separate return reports half of the community incom
     expect(run.pending).not.toContain(RDP_COMMUNITY_INCOME_SPLIT_KEY);
     expect(run.value("schedule-rdp", "0.part1_section_a.1a_w2_box_1_wages_col_a")).toBe(66500);
     expect(run.value("schedule-rdp", "0.part1_section_a.1a_w2_box_1_wages_col_d")).toBe(66500);
+  });
+});
+
+describe("schedule-rdp-F3: a gap or a wait upstream of column A", () => {
+  // Form 1040 line 6b is a gap with the lump-sum election (incomeAnswers.ts).
+  it("a gap on this filing's Form 1040 leaves column D and Form 540 line 13 blank behind it", () => {
+    const run = evaluate([
+      ...base.facts,
+      fact(makeSocialSecurityFactKey("ssa"), { payerName: "SSA", box5: 10000 }, "retirement"),
+      fact(FEDERAL_RETURN_KEYS.lumpSumElection, true),
+    ]);
+    expect(run.gap("form-1040", "line.6b")).toBeDefined();
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+    expect(run.behindGap("schedule-rdp", LINE_27_D)).toBe("form-1040.line.6b");
+    expect(run.behindGap("form-540", "line.13_federal_agi")).toBe("form-1040.line.6b");
+  });
+  // A Form 1099-DIV liquidating distribution waits for its answer (schedule-d/saleDocuments.ts).
+  it("while Schedule D line 16 waits, line 7a and column D wait", () => {
+    const facts = base.facts.map((each) =>
+      isDividendFactKey(each.key)
+        ? { ...each, value: { ...(each.value as object), box9: 1000 } }
+        : each,
+    );
+    const run = evaluate(facts);
+    expect(run.pending).toContain(makeLiquidationDistributionFactKey(dividendKey(facts)));
+    expect(run.value("schedule-d", "1.line.16_combined_gain_loss")).toBeUndefined();
+    expect(
+      run.value("schedule-rdp", "0.part1_section_a.7a_capital_gain_or_loss_col_d"),
+    ).toBeUndefined();
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
   });
 });

@@ -40,6 +40,22 @@ function studentLoanGap(info: ScheduleRdpFilingInfo): string | undefined {
   return hasExclusion(info) ? STUDENT_LOAN_WITH_EXCLUSIONS : undefined;
 }
 
+/*
+ * This filing's gain or loss before the limit: Schedule D line 16 when
+ * Schedule D files (blank while it waits, so the worksheet waits too, law
+ * audit schedule-rdp-F3); without Schedule D, line 7a, which has no limit.
+ */
+function ownNetCapital(
+  form: FormAccessor<unknown>,
+  info: ScheduleRdpFilingInfo,
+  line7a: number | undefined,
+): number | undefined {
+  if (info.mustFile?.["schedule-d"]?.value === true) {
+    return numberOrBlank(form["schedule-d.1.line.16_combined_gain_loss"]);
+  }
+  return sum(line7a);
+}
+
 /* The inputs, or undefined while the worksheet does not file or the California status is not known. */
 export function worksheetInput(
   form: FormAccessor<unknown>,
@@ -57,8 +73,7 @@ export function worksheetInput(
     own,
     ownTotalIncome: numberOrBlank(form["form-1040.line.9"]),
     ownAgi: numberOrBlank(form["form-1040.line.11b"]),
-    // Schedule D line 16 is the gain or loss before the limit; without Schedule D, line 7a has no limit.
-    ownNetCapital: numberOrBlank(form["schedule-d.1.line.16_combined_gain_loss"]) ?? sum(own["7a"]),
+    ownNetCapital: ownNetCapital(form, info, own["7a"]),
     ownStudentLoanInterest: info.studentLoanInterestPaid,
     partner: scope.partner,
     stated: scope.stated,
