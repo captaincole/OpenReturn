@@ -11,7 +11,7 @@
 import type { FormSpec } from "../../../defineForm.js";
 import { files8853, form8853Total } from "../../../federal/8853/results.js";
 import { numberOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -24,7 +24,8 @@ const NO_FORM_8853_LINE_23 =
 
 export const form8853Bindings: Bindings = {
   "1.line.b8e_federal": (form, info) => {
-    if (!files8853(info)) return unsupported(NO_FORM_8853_LINE_8E);
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+    if (!files8853(info)) return assumedNone(NO_FORM_8853_LINE_8E);
     const total = form8853Total(info, [
       "0.line.8_taxable_archer_msa_distributions",
       "0.line.12_taxable_medicare_advantage_distributions",
@@ -33,7 +34,8 @@ export const form8853Bindings: Bindings = {
     return typeof total === "object" ? total : numberOrBlank(form["schedule-1.0.line.8e"]);
   },
   "2.line.c23_federal": (form, info) => {
-    if (!files8853(info)) return unsupported(NO_FORM_8853_LINE_23);
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+    if (!files8853(info)) return assumedNone(NO_FORM_8853_LINE_23);
     const total = form8853Total(info, ["0.line.5_archer_msa_deduction"]);
     return typeof total === "object" ? total : numberOrBlank(form["schedule-1.1.line.23"]);
   },

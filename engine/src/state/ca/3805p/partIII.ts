@@ -8,7 +8,7 @@ import type { FormSpec } from "../../../defineForm.js";
 import type { Form8853FilingInfo } from "../../../federal/8853/filingInfo.js";
 import { files8853, form8853Total } from "../../../federal/8853/results.js";
 import { roundDollars } from "../../../money.js";
-import { unsupported, type Unsupported } from "../../../types.js";
+import { assumedNone, unsupported, type Unsupported } from "../../../types.js";
 import type { Form3805pFilingInfo } from "./filingInfo.js";
 import type { Form3805p } from "./types.js";
 
@@ -41,7 +41,8 @@ const above0 = (value: number | Unsupported | undefined) =>
 
 /* Line 9: federal Form 8853 line 8 when there is no difference (::b02). */
 function line9(info: Info): number | Unsupported | undefined {
-  if (!files8853(info)) return unsupported(PART_III_WITHOUT_8853);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (!files8853(info)) return assumedNone(PART_III_WITHOUT_8853);
   const owner = msaOwner(info);
   if (typeof owner === "object") return owner;
   if ((info.form8853Lines?.["0.line.6b_rollovers_excess_withdrawn"] ?? 0) !== 0)
@@ -67,7 +68,8 @@ export const partIIIBindings: Bindings = {
   },
   // Line 11: "Enter the amount from federal Form 8853, line 13b" (::b03).
   "0.part3.line_11_medicare_advantage_msa_tax_due": (_, info) => {
-    if (!files8853(info)) return unsupported(PART_III_WITHOUT_8853);
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+    if (!files8853(info)) return assumedNone(PART_III_WITHOUT_8853);
     const owner = msaOwner(info);
     if (typeof owner === "object") return owner;
     return above0(form8853Total(info, ["0.line.13b_additional_50_tax"]));

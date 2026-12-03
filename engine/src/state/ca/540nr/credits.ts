@@ -7,7 +7,7 @@
 
 import { isUnsupported } from "../../../lineAmount.js";
 import { atLeast, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone } from "../../../types.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRForm, type Form540NRLine } from "./form540NRBinding.js";
 import { line55Outcome } from "./householdCredits.js";
@@ -59,8 +59,9 @@ const OTHER_CREDIT_FORMS = [
 const OTHER_CREDITS_GAP =
   "Lines 58 to 60 take the other special credits of the Credit Chart; the engine figures none of them on Form 540NR yet.";
 
+// No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
 function otherCreditsGap(info: Parameters<typeof gapFor>[0]) {
-  return gapFor(info, ...OTHER_CREDIT_FORMS) ?? unsupported(OTHER_CREDITS_GAP);
+  return gapFor(info, ...OTHER_CREDIT_FORMS) ?? assumedNone(OTHER_CREDITS_GAP);
 }
 
 export const line58CreditName: Form540NRLine<"2.line.58_credit_name"> = (_, info) =>
@@ -76,7 +77,7 @@ export const line59CreditCode: Form540NRLine<"2.line.59_credit_code"> = (_, info
 export const line59CreditAmount: Form540NRLine<"2.line.59_credit_amount"> = (_, info) =>
   otherCreditsGap(info);
 export const line60SchedulePCredits: Form540NRLine<"2.line.60_schedule_p_credits"> = (_, info) =>
-  gapFor(info, ...OTHER_CREDIT_FORMS) ?? unsupported(OTHER_CREDITS_GAP);
+  otherCreditsGap(info);
 
 /*
  * The credit forms a credit line takes. With one of them needed the credits

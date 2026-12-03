@@ -8,7 +8,9 @@ import {
   CA_FARMER_ESTIMATED_TAX_KEYS,
   CA_PAYMENT_KEYS,
   FARMER_OR_FISHERMAN_KEYS,
+  makeFarmFactKey,
   PRIOR_YEAR_KEYS,
+  type FarmFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
@@ -27,14 +29,29 @@ const decision = (key: string, value: unknown): AIDecisionRow =>
     rationale: "test",
   });
 
+/*
+ * zerah's facts with the orchard's depreciation counted as repairs. Schedule F
+ * line 34 is the same, and Schedule CA line 6 column B, a gap with depreciation
+ * (California's can differ), is blank, so the California tax is figured: every
+ * California line reads that gap otherwise (gapsOnRead.ts).
+ */
+const FARM_KEY = makeFarmFactKey("garden-highway-orchard");
+const baseFacts: TaxFactRow[] = base.facts.map((fact) => {
+  if (fact.key !== FARM_KEY) return fact;
+  const farm = fact.value as FarmFactValue;
+  const { depreciation, ...otherExpenses } = farm.expenses ?? {};
+  const repairs = (otherExpenses.repairs ?? 0) + (depreciation ?? 0);
+  return { ...fact, value: { ...farm, expenses: { ...otherExpenses, repairs } } };
+});
+
 /* The base facts with each fact for a key replaced (undefined drops it). */
 function factsWith(changes: Record<string, unknown>): TaxFactRow[] {
-  return base.facts
+  return baseFacts
     .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
     .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
 }
 
-function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] = base.decisions) {
+function evaluate(facts: TaxFactRow[] = baseFacts, decisions: AIDecisionRow[] = base.decisions) {
   return evaluateScenario({
     filing: { id: "form-5805f-test", taxYear: base.taxYear },
     facts,
@@ -171,7 +188,7 @@ describe("who files", () => {
 
   it("the explicit decision wins both ways", () => {
     expect(
-      files(evaluate(base.facts, withDecision("decisions.scope.must_file_5805f", false)), FORM),
+      files(evaluate(baseFacts, withDecision("decisions.scope.must_file_5805f", false)), FORM),
     ).toBe(false);
     const on = evaluate(factsWith(noTest), withDecision("decisions.scope.must_file_5805f", true));
     expect(files(on, FORM)).toBe(true);
@@ -180,8 +197,8 @@ describe("who files", () => {
 
   it("with no Form 540 the fallback does not file it; the decision alone makes the lines a gap", () => {
     const no540 = withDecision("decisions.scope.must_file_ca_540", false);
-    expect(files(evaluate(base.facts, no540), FORM)).toBe(false);
-    const forced = evaluate(base.facts, [
+    expect(files(evaluate(baseFacts, no540), FORM)).toBe(false);
+    const forced = evaluate(baseFacts, [
       ...no540.filter((row) => row.decisionKey !== "decisions.scope.must_file_5805f"),
       decision("decisions.scope.must_file_5805f", true),
     ]);
@@ -236,7 +253,7 @@ describe("the answers it waits on", () => {
 
 describe("Form 540 line 114 with an overpayment", () => {
   const withExtension = (amount: number) => [
-    ...base.facts,
+    ...baseFacts,
     {
       ...base.facts[0]!,
       id: "f-extension",

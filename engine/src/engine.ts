@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Catalog, FieldInventory } from "./catalog.js";
 import type { MustFileResolution } from "./filingInfo.js";
+import { withGapsOnRead } from "./gapsOnRead.js";
 import { isPendingResult, pendingResult, trackPendingReads } from "./pendingReads.js";
 import {
   blocked,
@@ -23,6 +24,8 @@ export interface EngineContext extends DerivationContext {
   field?: FieldInventory;
   /** Final fixpoint pass: cross-form reads stop waiting (pendingReads.ts). */
   settling?: boolean;
+  /** Marks a line read with readPastGap(): its gap does not pass on (gapsOnRead.ts). */
+  readPastGap?: (fieldId: string) => void;
 }
 
 interface FieldBinding {
@@ -189,7 +192,14 @@ function evaluateFields(
       } else {
         const reads = trackPendingReads({ ...engineCtx, field: inv }, formId);
         result = binding.rule.evaluate(binding.params, reads.ctx);
-        if (reads.hadPendingRead()) result = pendingResult(inv.fieldId);
+        result = reads.hadPendingRead()
+          ? pendingResult(inv.fieldId)
+          : withGapsOnRead(
+              inv.fieldId,
+              result,
+              { readIds: reads.readIds(), readPastGap: reads.readPastGap() },
+              engineCtx.fieldResult,
+            );
         if (engineCtx.settling) settledResults.add(result);
         readsByResult.set(result, reads.readIds());
       }

@@ -8,7 +8,7 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
-import { unsupported, type Unsupported } from "../../types.js";
+import { assumedNone, type Unsupported } from "../../types.js";
 import { exclusionTotal, files2555, form2555Hold, housingDeductionTotal } from "../2555/results.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import type { Schedule1 } from "./types.js";
@@ -19,11 +19,13 @@ const NO_FORM_2555_LINE_8D = "No Form 2555 foreign earned income exclusion scena
 const NO_FORM_2555_LINE_24J =
   "Form 2555 (foreign housing deduction) not ingested; no foreign-income scenario yet.";
 
+// Without Form 2555 no input says the line applies: a reader counts the gap as nothing (gapsOnRead.ts).
 export const line8d = (form: Form, info: Schedule1FilingInfo) =>
-  files2555(info) ? exclusionTotal(form, info) : unsupported(NO_FORM_2555_LINE_8D);
+  files2555(info) ? exclusionTotal(form, info) : assumedNone(NO_FORM_2555_LINE_8D);
 
+// Without Form 2555 no input says the line applies: a reader counts the gap as nothing.
 export const line24j = (_: Form, info: Schedule1FilingInfo) =>
-  files2555(info) ? housingDeductionTotal(info) : unsupported(NO_FORM_2555_LINE_24J);
+  files2555(info) ? housingDeductionTotal(info) : assumedNone(NO_FORM_2555_LINE_24J);
 
 /*
  * Lines 9, 10 and 25 add lines 8d and 24j. They wait while Form 2555 waits

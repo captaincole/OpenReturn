@@ -144,6 +144,12 @@ const SECTION_962_GAP_FIELDS = [
   "form-1040.line.24",
   "form-1040.line.34",
   "form-1040.line.35a",
+  // The refund lines read line 24's gap (gapsOnRead.ts).
+  "form-1040.line.35b_routing_number",
+  "form-1040.line.35c_checking",
+  "form-1040.line.35c_savings",
+  "form-1040.line.35d_account_number",
+  "form-1040.line.37",
 ];
 
 describe("Form 8993 sends no amount to another form", () => {
