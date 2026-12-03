@@ -148,6 +148,7 @@ export const SIMPLE_FACT_KEYS = new Set<string>([
   "state_local_tax.estimated_payments",
   "state_local_tax.general_sales_tax",
   "state_local_tax.personal_property",
+  "state_local_tax.prior_year_balance_paid",
   "state_local_tax.real_estate",
   "charitable.cash",
   "charitable.noncash",

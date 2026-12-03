@@ -13,7 +13,7 @@ hand against the form and its instructions, then locked the engine's output.
   $68,150 by January 15.
 - She itemizes: $18,000 mortgage interest, $12,000 property tax, $30,000 gifts.
 - New York taxed $80,000 of July wages: Schedule S gives a $5,200 credit.
-- 2024: California tax $98,000, California AGI $940,000.
+- 2024: California tax $98,000, California AGI $940,000, California withholding $79,500.
 - 2025 estimated tax: the $1,500 2024 overpayment and one $10,000 540-ES
   payment on June 20, 2025 (late: an evacuation order). She paid the balance
   on April 3, 2026 and asks to waive $150 of the penalty.
@@ -40,6 +40,7 @@ amounts of Part III, the waiver) have no official document.
 
 | Line | Value | How |
 | --- | --- | --- |
+| Sch A line 5a, 5d | 146,320, 158,320 | 113,820 withheld + 21,000 SDI + 10,000 540-ES paid June 20 + 1,500 overpayment credited to 2025; + 12,000 property tax (line 5e stays 10,000) |
 | 540 line 19, 31 | 1,738,000, 194,611 | 1,750,000 − 12,000 (Schedule CA line 29); rate schedule |
 | 540 lines 47, 48, 62 | 5,200, 189,411, 7,380 | Schedule S; 194,611 − 5,200; 1% of 738,000 |
 | 5805 line 1, 2 | 196,791, 177,112 | 189,411 + 7,380; 90% |

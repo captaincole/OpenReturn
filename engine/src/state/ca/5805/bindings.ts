@@ -146,8 +146,25 @@ const PART_II: Record<string, Binding> = {
   "1.part2.line_13": fromResult((result) => result.line13),
 };
 
+/*
+ * The form leaves the return when it owes no penalty and every Part I answer
+ * is No: "Do not complete or file this form if" the payments met the required
+ * annual payment (ca-5805-face-2025::sec::face-header::b02), and line 4: "If
+ * less than $500 ... stop here. You do not owe the penalty. Do not file form
+ * FTB 5805" (face-part-ii::b01). Form 540 line 113's box is checked exactly
+ * when the form has a penalty on line 13 or a Part I answer is Yes
+ * (ca-540-inst-2025::sec::line-113-underpayment-of-estimated-tax::b03). Part I
+ * line 1 stays blank while the form waits and is a gap with it, so a form
+ * that waits or has a gap stays on the return with its missing inputs.
+ */
+const FILES_WITH = [
+  "form-5805.0.part1.line_1_waiver_requested",
+  "form-540.line.112_ftb_5805_attached",
+];
+
 export function register(): void {
   defineForm<Form5805, Form5805Info>("form-5805", {
+    filesOnlyWithAmountOn: FILES_WITH,
     bindings: withRdpPartnerGaps<Bindings>("form-5805", {
       "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
       "0.header.ssn": (_, info) => info.taxpayerSSN,

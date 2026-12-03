@@ -54,6 +54,8 @@ export interface W2FactValue {
   box15?: string; // state
   box16?: number; // state wages
   box17?: number; // state income tax
+  box19?: number; // local income tax (Schedule A line 5a)
+  box20?: string; // locality name
 }
 
 export interface W2Fact {

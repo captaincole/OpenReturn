@@ -126,7 +126,8 @@ const estimated = (key: string, value: unknown, note: string) =>
 
 const estimatedTaxFacts: TaxFactRow[] = [
   estimated(PRIOR_YEAR_KEYS.caTax, 98000, `${VERBAL}: 2024 Form 540 lines 48, 61 and 62.`),
-  estimated("prior_year.ca_agi", 940000, `${VERBAL}: 2024 Form 540 line 17.`),
+  estimated(PRIOR_YEAR_KEYS.caAgi, 940000, `${VERBAL}: 2024 Form 540 line 17.`),
+  estimated(PRIOR_YEAR_KEYS.caWithholding, 79500, `${VERBAL}: 2024 Form 540 lines 71 and 73.`),
   estimated(PRIOR_YEAR_KEYS.federalAgi, 944000, `${VERBAL}: 2024 Form 1040 line 11.`),
   estimated(CA_PAYMENT_KEYS.estimatedTax, 10000, `${VERBAL}: one 2025 Form 540-ES payment.`),
   estimated(
@@ -192,6 +193,24 @@ export const karldinFacts: TaxFactRow[] = [
   fact("charitable", "charitable.cash", 30000, "Land trust and food bank statements."),
   fact("charitable", "charitable.noncash", 0, `${VERBAL}: none.`),
   fact("charitable", "charitable.carryover", 0, `${VERBAL}: none.`),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    10000,
+    "Verbal: the June 20, 2025 Form 540-ES payment.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
+  ),
   fact("other", CA_MISC_DEDUCTION_KEYS.investmentFees, 0, `${VERBAL}: no investment fees.`),
   fact("health_coverage", "health_coverage.full_year_mec", true, `${VERBAL}: employer plan.`),
   fact("other", "use_tax.owed_amount", 0, `${VERBAL}: no out-of-state purchases.`),
