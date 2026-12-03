@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import {
   FOREIGN_TAX_CREDIT_KEYS,
   makeDividendFactKey,
+  makeForeignIncomeStatementKey,
   makeForm8949BoxDecisionKey,
   makeInterestFactKey,
   makeTradeFactKey,
@@ -133,6 +134,8 @@ describe("income: the day's rate when dated, else the IRS yearly average", () =>
       box1: 1332.28,
       box6: 138.53,
       box7: "Portugal",
+      // Form 1116 reads it: a foreign bank's own statement, not a 1099.
+      foreignAccountStatement: { code: "EUR", foreignTax: 118.04, foreignTaxDates: ["12/31/2025"] },
     });
   });
 
@@ -197,11 +200,15 @@ describe("income: the day's rate when dated, else the IRS yearly average", () =>
   });
 
   it("flows in dollars to Schedule B, Form 1040 and the credit", () => {
-    const { value } = evaluate([income(EURO_KEY, euroInterest)]);
+    const { value, unsupported, pending } = evaluate([income(EURO_KEY, euroInterest)]);
     expect(value("schedule-b", "0.line.1_amount_2")).toBe(1332);
     expect(value("schedule-b", "0.line.2_total_interest")).toBe(2112); // 780 + 1,332.28
     expect(value("form-1040", "line.2b")).toBe(2112);
-    expect(value("schedule-3", "0.line.1")).toBe(288); // 118.40 + 31.20 + 138.53 = 288.13
+    // A foreign bank's own statement is not a payee statement: no election, so
+    // Form 1116 files and asks for the account's foreign income (law audit 1116-F1).
+    expect(value("schedule-3", "0.line.1")).toBeUndefined();
+    expect(unsupported("schedule-3", "0.line.1")).toBe(false);
+    expect(pending).toContain(makeForeignIncomeStatementKey(EURO_KEY));
   });
 });
 
@@ -215,7 +222,8 @@ describe("tax withheld", () => {
   it("is a pending input with no date, and the interest lines and the credit wait", () => {
     const noDate = { ...euroInterest, foreignCurrency: { code: "EUR" } };
     const { value, field, unsupported, pending } = evaluate([income(EURO_KEY, noDate)]);
-    expect(pending).toEqual([EURO_KEY]);
+    // A foreign account ends faile's election, so Form 1116's own answers are pending too.
+    expect(pending).toContain(EURO_KEY);
     expect(value("schedule-b", "0.line.1_payer_name_2")).toBe("Banco Ribeira de Teste S.A.");
     for (const [formId, id] of [
       ["schedule-b", "0.line.1_amount_2"],
@@ -263,7 +271,7 @@ describe("a currency outside the 20 supported", () => {
   it("is unsupported with its reason, and not a pending input", () => {
     expect(exchangeRateGap(convert(peso))).toContain("ARS");
     const { unsupported, pending } = evaluate([income(EURO_KEY, peso)]);
-    expect(pending).toEqual([]);
+    expect(pending).not.toContain(EURO_KEY);
     expect(unsupported("schedule-b", "0.line.1_amount_2")).toBe(true);
     expect(unsupported("schedule-b", "0.line.2_total_interest")).toBe(true);
     expect(unsupported("schedule-3", "0.line.1")).toBe(true);

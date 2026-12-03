@@ -34,7 +34,9 @@
  *   a date or a year: `foreignCurrency.gap` says why, and the lines that list
  *   it are unsupported (exchangeRateGap).
  * Converting twice changes nothing: a converted value has no
- * `foreignCurrency`, and one not converted has no amount.
+ * `foreignCurrency`, and one not converted has no amount. A converted
+ * interest or dividend fact keeps its statement's currency and foreign tax
+ * (foreignAccountStatementOf), so Form 1116 knows it is not a 1099.
  */
 
 import { supportedCurrency, unsupportedCurrencyReason } from "./currency/currencies.js";
@@ -211,14 +213,49 @@ function rateRule(taxBoxes: readonly string[], taxesAccrued: boolean) {
   };
 }
 
+/*
+ * What a converted income fact keeps of its statement: a foreign account's
+ * statement in its currency, not a 1099 (which prints U.S. dollars). Form 1116
+ * reads it (federal/1116/sources.ts): such a statement is not a payee
+ * statement, and Part II prints the foreign tax in the statement's currency
+ * with the dates it was withheld (irs-1116-inst-2025::sec::part-ii-foreign-taxes-paid-or::b01).
+ */
+export interface ForeignAccountStatement {
+  /* ISO 4217: "EUR". */
+  code: string;
+  /* The foreign tax withheld as the statement prints it (the fact's 1099-INT box 6 or 1099-DIV box 7). */
+  foreignTax?: number;
+  /* "MM/DD/YYYY": the dates the statement gives the foreign tax. */
+  foreignTaxDates: string[];
+}
+
+const STATEMENT_FIELD = "foreignAccountStatement";
+
+function statementOf(
+  value: Record<string, unknown>,
+  currency: IncomeInForeignCurrency,
+  foreignTaxBox: string,
+): ForeignAccountStatement {
+  const tax = value[foreignTaxBox];
+  return {
+    code: currency.code,
+    foreignTax: typeof tax === "number" ? tax : undefined,
+    foreignTaxDates: datedOf(foreignTaxBox, currency.byDate).map((entry) => entry.date),
+  };
+}
+
 /* The fact's value in dollars, or why it is not converted. */
 function valueInDollars(row: FactRow, value: Record<string, unknown>, taxesAccrued: boolean) {
   const currency = value.foreignCurrency as IncomeInForeignCurrency & SaleInForeignCurrency;
   if (isTradeFact(row as TaxFactRow)) {
     return saleInDollars(value as unknown as TradeFactValue, currency);
   }
-  const taxBoxes = isDividendFactKey(row.key) ? DIVIDEND_TAX_BOXES : INTEREST_TAX_BOXES;
-  return boxesInDollars(value, currency, rateRule(taxBoxes, taxesAccrued));
+  const dividends = isDividendFactKey(row.key);
+  const taxBoxes = dividends ? DIVIDEND_TAX_BOXES : INTEREST_TAX_BOXES;
+  const dollars = boxesInDollars(value, currency, rateRule(taxBoxes, taxesAccrued));
+  if (isOutcome(dollars)) return dollars;
+  const statement = statementOf(value, currency, dividends ? "box7" : "box6");
+  return { ...dollars, [STATEMENT_FIELD]: statement };
 }
 
 const isOutcome = (converted: unknown): converted is Outcome =>
@@ -281,6 +318,21 @@ const currencyOf = (value: unknown): { gap?: unknown } | undefined => {
 export function waitsForExchangeRate(value: unknown): boolean {
   const currency = currencyOf(value);
   return currency !== undefined && typeof currency.gap !== "string";
+}
+
+/*
+ * The foreign account statement an interest or dividend fact came from: what a
+ * converted fact keeps, or the currency of one not converted. Undefined for a
+ * fact in U.S. dollars (a 1099).
+ */
+export function foreignAccountStatementOf(value: unknown): ForeignAccountStatement | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const kept = (value as Record<string, unknown>)[STATEMENT_FIELD];
+  if (typeof kept === "object" && kept !== null) return kept as ForeignAccountStatement;
+  const currency = currencyOf(value) as { code?: unknown } | undefined;
+  return typeof currency?.code === "string"
+    ? { code: currency.code, foreignTaxDates: [] }
+    : undefined;
 }
 
 /* Why an income fact could not be converted (an unsupported currency, a rate the tables lack): the line that lists it is unsupported. */
