@@ -36,6 +36,7 @@ import {
 } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
+import { statedWithoutForm7205 } from "../../federal/schedule-c/buildingDeduction.js";
 import { withForm4797Sales } from "../../federal/schedule-c/homeOfficeSales.js";
 import { withOtherIncomeGap } from "../../federal/schedule-c/otherIncomeGap.js";
 import { atLeast, sum } from "../../money.js";
@@ -503,10 +504,7 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
     facts,
   );
   // A line 6 amount the engine cannot add holds line 7 and after; Form 4797 sales bound line 30 (federal/schedule-c).
-  const withIncomeGaps = withForm4797Sales(
-    withOtherIncomeGap(recaptured, facts, joint),
-    facts,
-  );
+  const withIncomeGaps = withForm4797Sales(withOtherIncomeGap(recaptured, facts, joint), facts);
   // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
   const businesses = withAssetAcquisitions(withIncomeGaps, facts);
   const credited = withCredits(businesses, facts, joint).businesses;
@@ -571,23 +569,6 @@ function withBuildingDeductions<V extends BusinessFactValue | RentalFactValue>(
     const value = placed.deduction > 0 ? onSchedule(lowered, placed.deduction) : lowered;
     return { ...activity, value };
   });
-}
-
-/*
- * A Schedule C line 27a amount stated with no building fact: the taxpayer "must
- * file Form 7205 to claim the deduction" (irs-7205-inst-2025::sec::who-must-file::b01;
- * irs-1040sc-inst-2025::sec::line-27a::b01: "Attach Form 7205"), and Form 7205
- * figures it from the building facts, which also lower the property's basis.
- */
-function statedWithoutForm7205(activity: {
-  key: string;
-  value: { expenses?: unknown };
-}): string | undefined {
-  const stated = (activity.value.expenses as { energyEfficientBuildings?: number } | undefined)
-    ?.energyEfficientBuildings;
-  return stated !== undefined && stated > 0
-    ? `${activity.key} states a line 27a amount, and no building fact gives the Form 7205 that claims it: the taxpayer "must file Form 7205 to claim the deduction" (irs-7205-inst-2025::sec::who-must-file::b01), and the deduction lowers the property's basis. Record the building (energy_efficient_building) instead of the amount.`
-    : undefined;
 }
 
 /* businessesBeforeInterestLimit, with lines 16a and 16b after Form 8990's limit (federal/8990/reduction.ts). */

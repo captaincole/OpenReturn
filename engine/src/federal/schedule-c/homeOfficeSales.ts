@@ -42,7 +42,10 @@ export function withForm4797Sales<T extends { key: string; value: BusinessFactVa
     if (named.length === 0) return business;
     const lossBound = sum(
       ...named.map(({ value }) =>
-        atLeast(0, value.costOrOtherBasis - (value.depreciationAllowed ?? 0) + (value.expenseOfSale ?? 0)),
+        atLeast(
+          0,
+          value.costOrOtherBasis - (value.depreciationAllowed ?? 0) + (value.expenseOfSale ?? 0),
+        ),
       ),
     );
     const homeGainPossible = named.some(({ value }) => REAL_PROPERTY.has(value.kind));

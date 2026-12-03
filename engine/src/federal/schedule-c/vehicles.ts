@@ -121,11 +121,7 @@ export function vehicleAnswersOpen(business: BusinessFactValue): boolean {
   const depreciationOpen = vehiclesOf(business).some(
     (vehicle) => !vehicle.standardMileageRate && vehicle.depreciated === undefined,
   );
-  return (
-    depreciationOpen ||
-    fleetRateNotAllowed(business) ||
-    vehicleDepreciationUnlisted(business)
-  );
+  return depreciationOpen || fleetRateNotAllowed(business) || vehicleDepreciationUnlisted(business);
 }
 
 /*

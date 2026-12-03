@@ -460,8 +460,7 @@ export function register(): void {
       "0.line.27a": (_, info) =>
         buildingDeductionGap(info) ?? expense(info, "energyEfficientBuildings"),
       "0.line.27b": (_, info) => partII(info, otherExpensesTotal),
-      "0.line.28": (_, info) =>
-        heldByInterestLimit(info, () => afterExpenses(info, totalExpenses)),
+      "0.line.28": (_, info) => heldByInterestLimit(info, () => afterExpenses(info, totalExpenses)),
       "0.line.29": (_, info) =>
         heldByInterestLimit(
           info,

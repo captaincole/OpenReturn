@@ -32,7 +32,11 @@ describe("line 31 for a passive business (schedule-c-F2)", () => {
   });
 
   it("is blank for a loss or a prior year loss: Form 8582 decides it", () => {
-    const loss = passive({ grossReceipts: 0, priorYearUnallowedLoss: 0, allInvestmentAtRisk: true });
+    const loss = passive({
+      grossReceipts: 0,
+      priorYearUnallowedLoss: 0,
+      allInvestmentAtRisk: true,
+    });
     const carried = passive({ priorYearUnallowedLoss: 5000 });
     expect(netProfit(loss, [loss])).toBeUndefined();
     expect(netProfit(carried, [carried])).toBeUndefined();
@@ -43,7 +47,9 @@ const KEY = makeBusinessFactKey("consulting");
 
 function scheduleC(change: Partial<BusinessFactValue>) {
   const facts = base.facts.map((fact) =>
-    fact.key === KEY ? { ...fact, value: { ...(fact.value as BusinessFactValue), ...change } } : fact,
+    fact.key === KEY
+      ? { ...fact, value: { ...(fact.value as BusinessFactValue), ...change } }
+      : fact,
   );
   const result = evaluateScenario({
     filing: { id: "schedule-c-passive", taxYear: base.taxYear },
