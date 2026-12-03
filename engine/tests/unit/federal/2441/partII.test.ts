@@ -124,8 +124,37 @@ describe("Form 2441 lines 4 and 5", () => {
     expect([lines["0.line.4_earned_income"], lines["0.line.5_spouse_earned_income"]]).toEqual([
       3300, 2000,
     ]);
-    const spouseBusiness = evaluate({ ...joint, dependentCareSpouseHasBusiness: true }, federal);
-    expect(spouseBusiness["0.line.4_earned_income"]).toHaveProperty("unsupported");
+    /*
+     * Law audit schedule-se-F2: each spouse's own business, with no Schedule SE,
+     * adds to that spouse's earned income (lines-4-and-5::b01).
+     */
+    const noSE = {
+      decisionKey: "decisions.scope.must_file_schedule_se",
+      value: false,
+      derivation: undefined,
+    };
+    const person = (owner: "taxpayer" | "spouse", profit: number) => ({
+      owner,
+      files: false,
+      lines: {},
+      scheduleCNetProfit: profit,
+      scheduleCNetProfitWaits: false,
+      farmNetProfitWaits: false,
+      activityShares: [],
+    });
+    const spouseBusiness = evaluate(
+      {
+        ...joint,
+        dependentCareSpouseHasBusiness: true,
+        mustFile: { "schedule-se": noSE },
+        scheduleSEPeople: [person("taxpayer", 300), person("spouse", 450)],
+      },
+      { ...federal, "schedule-1.0.line.3": 750 },
+    );
+    expect([
+      spouseBusiness["0.line.4_earned_income"],
+      spouseBusiness["0.line.5_spouse_earned_income"],
+    ]).toEqual([3300, 2450]);
   });
 });
 

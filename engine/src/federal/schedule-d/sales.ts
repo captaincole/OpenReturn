@@ -8,7 +8,7 @@
 
 import { isLongTermBox } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
-import type { BoxedTrade } from "../8949/copyPlan.js";
+import { rowWaits, type BoxedTrade } from "../8949/copyPlan.js";
 
 /*
  * Column (f) codes, one letter each, "in alphabetical order (for example,
@@ -109,8 +109,8 @@ export function salesRate28(trades: readonly BoxedTrade[]): SalesRate28 {
   const result: SalesRate28 = { present: rows.length > 0, collectibles: 0, section1202: 0 };
   for (const boxed of rows) {
     if (boxed.rateGap !== undefined) result.gap ??= boxed.rateGap;
-    if (boxed.waitsForRate === true) result.waits = true;
-    if (boxed.rateGap !== undefined || boxed.waitsForRate === true) continue;
+    if (rowWaits(boxed)) result.waits = true;
+    if (boxed.rateGap !== undefined || rowWaits(boxed)) continue;
     if (hasCode(boxed, COLLECTIBLES_CODE)) {
       result.collectibles = sum(result.collectibles, rowGainOrLoss(boxed));
     }

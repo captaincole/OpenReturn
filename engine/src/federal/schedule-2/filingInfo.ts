@@ -27,8 +27,8 @@ import type { Schedule2OwnInfo } from "./resolveInfo.js";
  * Line 16 adds Form 8611's copies.
  * Lines 1d–1f, 1y, 17a, 17z and 19 read the figured Form 4255. Line 20 reads
  * Form 965-A's Part II totals. Line 4's boxes and lines 13, 14, 15, 17g to 17k,
- * 17m and 17o read facts only (resolveInfo.ts). Line 4 reads whether a joint
- * return's spouse owes self-employment tax (federal/schedule-se/spouse.ts).
+ * 17m and 17o read facts only (resolveInfo.ts). Line 4 adds each
+ * spouse's Schedule SE (federal/schedule-se/copies.ts).
  */
 export interface Schedule2FilingInfo
   extends
@@ -47,7 +47,7 @@ export interface Schedule2FilingInfo
     Pick<Form8611FilingInfo, "form8611Copies">,
     Pick<Form4255FilingInfo, "form4255" | "form4255Gap">,
     Pick<Form965AFilingInfo, "form965A" | "form965AGap">,
-    Pick<ScheduleSEFilingInfo, "spouseSelfEmployment">,
+    Pick<ScheduleSEFilingInfo, "scheduleSEPeople">,
     Pick<
       Form5329FilingInfo,
       "earlyDistributionPeople" | "earlyDistributionTaxWithoutForm" | "form5329Filers"

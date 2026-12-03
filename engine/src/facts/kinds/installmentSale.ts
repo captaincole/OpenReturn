@@ -90,6 +90,15 @@ export interface InstallmentSaleFactValue {
    * A passive rental's property is false. Absent: Form 8960 line 5b waits for it.
    */
   nonSection1411TradeOrBusiness?: boolean;
+  /*
+   * Form 4952 only, for a code 1 sale (a timeshare or residential lot) of use
+   * "capital_asset": the property was held for investment, not for personal
+   * use. Its gain is then in Form 4952 line 4d; a personal-use one's is not
+   * (irs-4952-form-2025::sec::line-4d::b01). Code 2 is personal-use property and
+   * code 4 is not, so neither needs it. Absent on a code 1 capital asset: Form
+   * 4952 lines 4d–4f wait for it while Form 4952 files.
+   */
+  heldForInvestment?: boolean;
   /* Line 4: can the total selling price be determined by the end of the year of sale? */
   sellingPriceDeterminable: boolean;
   /*
@@ -261,6 +270,7 @@ function isSale(value: unknown): value is InstallmentSaleFactValue {
     USES.includes(fields.use) &&
     isOptionalBoolean(fields.section1250) &&
     isOptionalBoolean(fields.nonSection1411TradeOrBusiness) &&
+    isOptionalBoolean(fields.heldForInvestment) &&
     typeof fields.sellingPriceDeterminable === "boolean" &&
     isAmount(fields.costOrOtherBasis) &&
     isAmount(fields.paymentsThisYear) &&

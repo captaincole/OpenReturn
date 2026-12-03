@@ -13,7 +13,7 @@ hand against the form and its instructions, then locked the engine's output.
   $68,150 by January 15.
 - She itemizes: $18,000 mortgage interest, $12,000 property tax, $30,000 gifts.
 - New York taxed $80,000 of July wages: Schedule S gives a $5,200 credit.
-- 2024: California tax $98,000, California AGI $940,000.
+- 2024: California tax $98,000, California AGI $940,000, California withholding $79,500.
 - 2025 estimated tax: the $1,500 2024 overpayment and one $10,000 540-ES
   payment on June 20, 2025 (late: an evacuation order). She paid the balance
   on April 3, 2026 and asks to waive $150 of the penalty.

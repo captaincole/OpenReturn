@@ -29,6 +29,12 @@ export const PRIOR_YEAR_KEYS = {
    */
   caTax: "prior_year.ca_tax",
   /*
+   * The California AGI on the 2024 return (Form 540 line 17): FTB 5805 line 5
+   * takes 110% of the 2024 tax when it is more than $150,000 ($75,000 on a
+   * 2025 separate return) (ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b02).
+   */
+  caAgi: "prior_year.ca_agi",
+  /*
    * FTB 5805F line 8: the 2024 Form 540 line 34 tax on lump-sum distributions
    * and accumulation distributions of trusts. Recorded only when there was one.
    */
