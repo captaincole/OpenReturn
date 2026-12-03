@@ -204,44 +204,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-ca.5.page2.total_itemized_30_standard_or_itemized": 24332,
     },
   },
-  "schedule-p": {
-    engineFields: {
-      // Line 3 . Personal property taxes and real property taxes. See instructions.
-      "schedule-p.0.line.3_personal_real_property_taxes": 8600,
-      // Line 14 . Total Adjustments and Preferences. Combine line 1 through line 13 .
-      "schedule-p.0.line.14_total_adjustments_preferences": 8600,
-      // Line 15 . Enter taxable income from Form 540, line 19 . See instructions.
-      "schedule-p.0.line.15_taxable_income": 295668,
-      // Line 18 . If your federal adjusted gross income (A G I) is less than the amount for your f
-      "schedule-p.1.line.18_itemized_deductions_limitation": 4068,
-      // Line 19 . Combine line 14 through line 18 .
-      "schedule-p.1.line.19_combine_lines_14_through_18": 300200,
-      // Line 21 . Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/Re
-      "schedule-p.1.line.21_alternative_minimum_taxable_income": 300200,
-      // Part 2 . Line 22 . Exemption Amount. (If this schedule is for a certain child under age 24
-      "schedule-p.1.line.22_exemption_amount": 92749,
-      // Line 23 . Subtract line 22 from line 21 . If zero or less, enter 0 . See instructions.
-      "schedule-p.1.line.23_amti_less_exemption": 207451,
-      // Line 24 . Tentative Minimum Tax. Multiply line 23 by 7.0% (.07)
-      "schedule-p.1.line.24_tentative_minimum_tax": 14522,
-      // Line 25 . Regular tax before credits from Form 540, line 31 .
-      "schedule-p.1.line.25_regular_tax_before_credits": 23936,
-      // Part 3 . Line 1 . Enter the amount from Form 540, line 35 .
-      "schedule-p.1.part3.1_tax_from_form_540_line_35": 23936,
-      // Line 2 . Enter the tentative minimum tax from Part 2, line 24 .
-      "schedule-p.1.part3.2_tentative_minimum_tax": 14522,
-      // Section A. Line 3 . Subtract line 2 from line 1 . If zero or less enter 0 and see instruct
-      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 9414,
-      // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
-      "schedule-p.2.part3.11_tax_balance_col_c": 23936,
-      // Line 16 . Column A. Credit amount.
-      "schedule-p.3.part3.16_credit_amount_col_a": 93151,
-      // Line 16 . Column B*. Credit used this year. *If the taxpayer is subject to the business cr
-      "schedule-p.3.part3.16_credit_used_col_b": 23936,
-      // Line 16 . Column D. Credit carryover.
-      "schedule-p.3.part3.16_credit_carryover_col_d": 69215,
-    },
-  },
   "form-3503": {
     engineFields: {
       // Fair market value.

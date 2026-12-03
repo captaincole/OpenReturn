@@ -271,40 +271,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-ca.5.page2.total_itemized_30_standard_or_itemized": 35690,
     },
   },
-  "schedule-p": {
-    engineFields: {
-      // Line 2 . Medical and dental expenses. Enter the smaller of federal Schedule A (Form 1040),
-      "schedule-p.0.line.2_medical_dental_expenses": 1021,
-      // Line 3 . Personal property taxes and real property taxes. See instructions.
-      "schedule-p.0.line.3_personal_real_property_taxes": 9500,
-      // Line 5 . Miscellaneous itemized deductions. See instructions.
-      "schedule-p.0.line.5_miscellaneous_itemized_deductions": 789,
-      // Line 14 . Total Adjustments and Preferences. Combine line 1 through line 13 .
-      "schedule-p.0.line.14_total_adjustments_preferences": 11310,
-      // Line 15 . Enter taxable income from Form 540, line 19 . See instructions.
-      "schedule-p.0.line.15_taxable_income": 148160,
-      // Line 19 . Combine line 14 through line 18 .
-      "schedule-p.1.line.19_combine_lines_14_through_18": 159470,
-      // Line 21 . Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/Re
-      "schedule-p.1.line.21_alternative_minimum_taxable_income": 159470,
-      // Part 2 . Line 22 . Exemption Amount. (If this schedule is for a certain child under age 24
-      "schedule-p.1.line.22_exemption_amount": 92749,
-      // Line 23 . Subtract line 22 from line 21 . If zero or less, enter 0 . See instructions.
-      "schedule-p.1.line.23_amti_less_exemption": 66721,
-      // Line 24 . Tentative Minimum Tax. Multiply line 23 by 7.0% (.07)
-      "schedule-p.1.line.24_tentative_minimum_tax": 4670,
-      // Line 25 . Regular tax before credits from Form 540, line 31 .
-      "schedule-p.1.line.25_regular_tax_before_credits": 10218,
-      // Part 3 . Line 1 . Enter the amount from Form 540, line 35 .
-      "schedule-p.1.part3.1_tax_from_form_540_line_35": 10065,
-      // Line 2 . Enter the tentative minimum tax from Part 2, line 24 .
-      "schedule-p.1.part3.2_tentative_minimum_tax": 4670,
-      // Section A. Line 3 . Subtract line 2 from line 1 . If zero or less enter 0 and see instruct
-      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 5395,
-      // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
-      "schedule-p.2.part3.11_tax_balance_col_c": 10065,
-    },
-  },
   "form-540": {
     engineFields: {
       // Exemptions. For line 7, line 8, line 9, and line 10: Multiply the number you enter in the

@@ -5,6 +5,7 @@
  * written by hand.
  */
 
+import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
 import {
   isBusinessCostOfGoodsSold,
@@ -206,6 +207,8 @@ export interface BusinessFactValue {
    * and every line after it carry this reason.
    */
   otherIncomeGap?: string;
+  /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
+  methodChangeHold?: MethodChangeHold;
   /*
    * Never stated: when a Form 4797 sale names this business, the most its
    * sales can lose, and whether one is real property that can be the home

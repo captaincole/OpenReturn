@@ -11,9 +11,12 @@ export const form7203Spec = makeFormSpec({
   relativeDir: "federal/7203",
   register,
   resolveInfo: resolve7203Info,
-  /* One copy for each S corporation K-1 that files it (irs-7203-inst-2025::sec::who-must-file::b01). */
+  /*
+   * One copy for each S corporation K-1 that files it (irs-7203-inst-2025::sec::who-must-file::b01),
+   * and one more for a disposal of part of the stock (::line-13::b01).
+   */
   copies: {
-    count: (info) => info?.form7203Entities?.length ?? 1,
+    count: (info) => info?.form7203Copies?.length ?? 1,
     select: (info, index) => info && { ...info, form7203CopyIndex: index },
   },
 });

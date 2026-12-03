@@ -36,6 +36,8 @@ const over = (part: number | undefined, whole: number | undefined) => (part ?? 0
 
 /* The answers contradict each other, so lines 9 and 34 cannot be figured; undefined when they agree. */
 export function farmIncomeGap(farm: FarmFactValue): string | undefined {
+  // A Form 3115 change whose form does not file (federal/3115/declined.ts).
+  if (farm.methodChangeHold?.kind === "gap") return farm.methodChangeHold.reason;
   if (isAccrual(farm) && (farm.purchasedItemBasis ?? 0) > 0) return FARM_GAPS.accrualBasis;
   const deferral = (farm.cropInsuranceDeferred ?? 0) > 0 || (farm.cropInsuranceFrom2024 ?? 0) > 0;
   if (isAccrual(farm) && deferral) return FARM_GAPS.accrualDeferral;

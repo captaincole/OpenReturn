@@ -21,7 +21,8 @@ const change = (
 ): AccountingMethodChangeFactValue => ({
   activityKey: "business.test",
   automatic: true,
-  dcns: ["7"],
+  // DCN 2 (advances made by a lawyer) names no schedule and no cut-off basis.
+  dcns: ["2"],
   eligibilityRulesRestrict: false,
   allInformationProvided: true,
   correspondenceByFaxOrEmail: false,

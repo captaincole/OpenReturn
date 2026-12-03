@@ -85,10 +85,11 @@ export function grossProfit(business: BusinessFactValue): number | undefined {
   return line4 === undefined ? undefined : netReceipts(business) - line4;
 }
 
-/* Line 7: line 5 plus line 6; undefined while either is unknown (otherIncomeGap.ts). */
+/* Line 7: line 5 plus line 6; undefined while either is unknown (otherIncomeGap.ts, and a Form 3115 hold: federal/3115/placement.ts). */
 export function grossIncome(business: BusinessFactValue): number | undefined {
   const line5 = grossProfit(business);
   if (line5 === undefined || business.otherIncomeGap !== undefined) return undefined;
+  if (business.methodChangeHold !== undefined) return undefined;
   return line5 + roundDollars(business.otherIncome ?? 0);
 }
 

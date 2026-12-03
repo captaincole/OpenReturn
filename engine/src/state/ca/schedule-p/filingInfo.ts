@@ -20,6 +20,8 @@ export interface SchedulePFilingInfo
   isoExerciseSpread?: number;
   /** Forms 3921 are on file and the shares were sold in the year of exercise: line 10 is not handled. */
   isoSharesSoldInYear?: boolean;
+  /** The federal return itemizes (decisions.itemize_vs_standard): who files on an RDP filing (rdpWhoFiles.ts). */
+  itemizesFederally?: boolean;
   /** Part I line 7: last year's AMT FTB 3526 line 7 (investment_interest.ca_amt_disallowed_carryover). */
   caAmtDisallowedInterestCarryover?: number;
   /** Part I lines 4, 6, 8, 9, 11, 12 and 13a to 13l: the stated adjustments (ca_amt.adjustment.*). */

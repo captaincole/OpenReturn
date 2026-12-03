@@ -262,6 +262,51 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-3506.0.line.1d_person_or_organization_provider2",
     ],
   },
+  /*
+   * Schedule P (540) files: line 5 holds a Section A1 credit (law audit
+   * schedule-p-F1). No AMT: line 21 ($95,000) is under the $123,667 exemption.
+   * Line 5 takes the whole credit: line 3 is $830.
+   */
+  "schedule-p": {
+    engineFields: {
+      // Part 1 . Line 1 . The standard deduction from Form 540, line 18 (married/RDP filing jointly).
+      "schedule-p.0.line.1_standard_deduction": 11412,
+      // Line 14 . Total Adjustments and Preferences. Combine line 1 through line 13 .
+      "schedule-p.0.line.14_total_adjustments_preferences": 11412,
+      // Line 15 . Enter taxable income from Form 540, line 19 .
+      "schedule-p.0.line.15_taxable_income": 83588,
+      // Line 19 . Combine line 14 through line 18 .
+      "schedule-p.1.line.19_combine_lines_14_through_18": 95000,
+      // Line 21 . Alternative Minimum Taxable Income.
+      "schedule-p.1.line.21_alternative_minimum_taxable_income": 95000,
+      // Part 2 . Line 22 . Exemption Amount.
+      "schedule-p.1.line.22_exemption_amount": 123667,
+      // Line 23 . Subtract line 22 from line 21 . If zero or less, enter 0 .
+      "schedule-p.1.line.23_amti_less_exemption": 0,
+      // Line 24 . Tentative Minimum Tax.
+      "schedule-p.1.line.24_tentative_minimum_tax": 0,
+      // Line 25 . Regular tax before credits from Form 540, line 31 .
+      "schedule-p.1.line.25_regular_tax_before_credits": 2086,
+      // Line 26 . Alternative Minimum Tax.
+      "schedule-p.1.line.26_alternative_minimum_tax": 0,
+      // Part 3 . Line 1 . Enter the amount from Form 540, line 35 .
+      "schedule-p.1.part3.1_tax_from_form_540_line_35": 830,
+      // Line 2 . Enter the tentative minimum tax from Part 2, line 24 .
+      "schedule-p.1.part3.2_tentative_minimum_tax": 0,
+      // Section A. Line 3 . Subtract line 2 from line 1 .
+      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 830,
+      // Line 5 . Child and dependent care expenses credit, columns (a), (b) and (c).
+      "schedule-p.1.part3.5_child_dependent_care_credit_col_a": 258,
+      "schedule-p.1.part3.5_child_dependent_care_credit_col_b": 258,
+      "schedule-p.1.part3.5_child_dependent_care_credit_col_c": 572,
+      // Section B. Line 11 . Line 2 plus the last entry in column (c).
+      "schedule-p.2.part3.11_tax_balance_col_c": 572,
+      // Section C. Line 22 . Your alternative minimum tax from Part 2, line 26 .
+      "schedule-p.3.part3.22_alternative_minimum_tax_col_c": 0,
+      // Line 25 . The balance from line 24, column (c).
+      "schedule-p.3.part3.25_adjusted_amt_col_c": 0,
+    },
+  },
   "form-540": {
     engineFields: {
       // Exemptions. For line 7, line 8, line 9, and line 10: Multiply the number you enter in the

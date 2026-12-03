@@ -6,83 +6,26 @@
  */
 
 import { describe, expect, it } from "vitest";
-import {
-  CA_BUSINESS_LOSS_LIMIT_KEYS,
-  type SCorporationK1FactValue,
-} from "../../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
-import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
-import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { CA_BUSINESS_LOSS_LIMIT_KEYS } from "../../../../../src/facts/index.js";
 import { egeaninScenario as egeanin } from "../../../../scenarios/synthetic/egeanin/index.js";
 import { nisaoScenario as nisao } from "../../../../scenarios/synthetic/nisao/index.js";
 import { ottilieScenario as ottilie } from "../../../../scenarios/synthetic/ottilie/index.js";
-import type { Scenario } from "../../../../types.js";
-
-function evaluate(base: Scenario, facts: TaxFactRow[] = base.facts, extra: AIDecisionRow[] = []) {
-  const extraKeys = new Set(extra.map((row) => row.decisionKey));
-  const result = evaluateScenario({
-    filing: { id: "form-3461-test", taxYear: base.taxYear },
-    facts,
-    decisions: [...base.decisions.filter((row) => !extraKeys.has(row.decisionKey)), ...extra],
-  });
-  const field = (fieldId: string) =>
-    result.forms.get(fieldId.split(".")[0])?.fields.find((entry) => entry.fieldId === fieldId)
-      ?.result as
-      { ok: boolean; value?: unknown; unsupported?: boolean; reason?: string } | undefined;
-  const value = (fieldId: string) => {
-    const found = field(fieldId);
-    return found?.ok ? found.value : undefined;
-  };
-  const reason = (fieldId: string) => {
-    const found = field(fieldId);
-    return found?.unsupported ? found.reason : undefined;
-  };
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok === true && form.mustFile.value === true;
-  };
-  return { value, reason, files, pending: pendingInputs(result).pendingFacts };
-}
-
-const decision = (base: Scenario, key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const LINE = (line: string) => `form-3461.0.line.${line}`;
-const CA = (line: string) => `schedule-ca.${line}`;
-const L16 = LINE("16_excess_business_loss");
-const L17 = LINE("17_excess_business_loss_adjustment");
-const L14A = LINE("14a_business_income_or_loss");
-const L14B = LINE("14b_prior_year_excess_loss_carryover");
-const COLUMN_B_8P = CA("1.line.b8p_subtractions");
-const COLUMN_C_8P = CA("1.line.b8p_additions");
-const COLUMN_B_8Z = CA("1.line.b8z_subtractions");
-
-const K1_KEYS: Record<string, string> = {
-  egeanin: "k1.s_corporation.seanchan-dry-dock",
-  nisao: "k1.s_corporation.malkier-instruments",
-};
-
-/* The base's K-1 with a new box 1 amount (other boxes kept). */
-function withK1Loss(base: Scenario, amount: number): TaxFactRow[] {
-  return base.facts.map((fact) => {
-    if (fact.key !== K1_KEYS[base.name]) return fact;
-    const value = fact.value as SCorporationK1FactValue;
-    const boxes = value.boxes.map((box) => (box.box === "1" ? { ...box, amount } : box));
-    return { ...fact, value: { ...value, boxes } };
-  });
-}
-
-const without = (facts: TaxFactRow[], key: string) => facts.filter((fact) => fact.key !== key);
-const withFact = (facts: TaxFactRow[], key: string, value: number): TaxFactRow[] => [
-  ...without(facts, key),
-  { ...facts[0], id: `f-${key}`, category: "other", key, value },
-];
+import {
+  CA,
+  COLUMN_B_8P,
+  COLUMN_B_8Z,
+  COLUMN_C_8P,
+  decision,
+  evaluate,
+  L14A,
+  L14B,
+  L16,
+  L17,
+  LINE,
+  withFact,
+  withK1Loss,
+  without,
+} from "./evaluate.js";
 
 describe("who files (ca-3461-inst-2025::sec::b-who-must-file::b01)", () => {
   it("files when the business losses, added without income, pass $313,000", () => {

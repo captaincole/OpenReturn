@@ -115,6 +115,24 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .boolean()
     .optional()
     .describe("The owner sold or gave up the entire interest this year, or the trust ended"),
+  disposedToSpouse: z
+    .boolean()
+    .optional()
+    .describe(
+      "S corporation: all of the stock went to a spouse, or to a former spouse because of a divorce. Ask only when the owner gave up all of the stock this year",
+    ),
+  partialDisposal: z
+    .object({
+      date: z.string().describe("The day the shares were sold, redeemed or given away, YYYY-MM-DD"),
+      basisAtStart: amount.describe("The basis of those shares at the start of the year"),
+      distributions: amount.describe(
+        "Distributions the corporation paid on those shares before that day; 0 if none",
+      ),
+    })
+    .optional()
+    .describe(
+      "S corporation: the owner sold, redeemed or gave away part of the stock this year (the K-1 shows fewer shares at the end of the year)",
+    ),
   gainOnDisposition: z
     .number()
     .optional()

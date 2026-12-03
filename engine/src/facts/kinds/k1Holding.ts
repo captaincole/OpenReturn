@@ -9,9 +9,11 @@
  * at the start, contributions, loans, carried basis losses), the partner's
  * basis at the start, allInvestmentAtRisk, the passive answers (active
  * participation, real estate professional, the net income source),
- * carriedLosses, disposedOfEntirely and gainOnDisposition. stockAcquiredAs is
- * here for Form 7203's header.
+ * carriedLosses, disposedOfEntirely, disposedToSpouse, partialDisposal and
+ * gainOnDisposition. stockAcquiredAs is here for Form 7203's header.
  */
+
+import { isIsoDate } from "./depreciation.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -83,6 +85,26 @@ export const K1_NET_INCOME_SOURCES = [
 ] as const;
 
 export type K1NetIncomeSource = (typeof K1_NET_INCOME_SOURCES)[number];
+
+/*
+ * A sale, redemption or other disposal of part of an S corporation
+ * shareholder's stock this year (Schedule K-1 item H: fewer shares at the end
+ * than at the start). The first Form 7203 figures the stock basis of the
+ * shares disposed of at the date of the sale (irs-7203-inst-2025::sec::line-13::b01,
+ * ::item-c::b01).
+ */
+export interface K1PartialDisposal {
+  /*
+   * The day of the disposal, YYYY-MM-DD. The shareholder holds the shares
+   * through that day (26 CFR 1.1377-1(a)(2)(ii)), so they take their share of
+   * the year's items for each day up to it.
+   */
+  date: string;
+  /* The basis at the start of the corporation's tax year of the shares disposed of: their part of Form 7203 line 1. */
+  basisAtStart: number;
+  /* The part of box 16 code D the corporation paid on those shares before the disposal; 0 if none. */
+  distributions: number;
+}
 
 export interface K1HoldingFactValue {
   /* On a joint return, whose K-1 it is: the shareholder, partner or beneficiary it names. */
@@ -178,13 +200,24 @@ export interface K1HoldingFactValue {
   carriedQualifiedBusinessLoss?: number;
   /*
    * The owner disposed of the entire interest this year: a sale of S corporation
-   * stock or of a partnership interest, or a trust that ended
+   * stock (a redemption or a liquidation of all of it included) or of a
+   * partnership interest, or a trust that ended
    * (irs-1120sk1-inst-2025::sec::sale-of-s-corporation-stock::b01). For a
    * partnership it means a fully taxable disposition to an unrelated person,
    * which releases the carried passive losses
    * (irs-8582-inst-2025::sec::former-passive-activities::b02).
    */
   disposedOfEntirely?: boolean;
+  /*
+   * S corporation: all of the stock went to a spouse, or to a former spouse
+   * incident to divorce (section 1041(a)). The losses the basis limit holds
+   * back then carry to the spouse (section 1366(d)(2)(B)); after any other
+   * disposal of all of the stock they are lost (26 CFR 1.1366-2(a)(6)).
+   * Asked when disposedOfEntirely is true and a loss is above the basis.
+   */
+  disposedToSpouse?: boolean;
+  /* S corporation: the disposal of part of the stock this year; asked when the K-1's item H shows fewer shares at the end. */
+  partialDisposal?: K1PartialDisposal;
   /*
    * The gain (a loss negative) on that disposition, as the owner reports it on
    * Form 8949: it decides whether the activity has an overall gain or loss
@@ -294,12 +327,22 @@ const ACQUIRED_AS: ReadonlyArray<unknown> = [
 ];
 
 const BOOLEAN_FIELDS = [
+  "disposedToSpouse",
   "materiallyParticipated",
   "activelyParticipated",
   "realEstateProfessional",
   "allInvestmentAtRisk",
   "disposedOfEntirely",
 ] as const;
+
+const isPartialDisposal = (value: unknown): boolean =>
+  value === undefined ||
+  (isRecord(value) &&
+    isIsoDate(value.date) &&
+    typeof value.basisAtStart === "number" &&
+    isOptionalAmount(value.basisAtStart) &&
+    typeof value.distributions === "number" &&
+    isOptionalAmount(value.distributions));
 
 function isHolding(value: unknown): value is K1HoldingFactValue {
   if (!isRecord(value)) return false;
@@ -313,7 +356,8 @@ function isHolding(value: unknown): value is K1HoldingFactValue {
     ACQUIRED_AS.includes(value.stockAcquiredAs) &&
     (value.netIncomeSource === undefined ||
       (K1_NET_INCOME_SOURCES as ReadonlyArray<unknown>).includes(value.netIncomeSource)) &&
-    isCarriedLosses(value.carriedLosses)
+    isCarriedLosses(value.carriedLosses) &&
+    isPartialDisposal(value.partialDisposal)
   );
 }
 

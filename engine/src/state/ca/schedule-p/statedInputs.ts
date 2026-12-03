@@ -36,15 +36,6 @@ function statedAdjustments(inputs: ResolverInputs): Partial<Record<CaAmtAdjustme
   return Object.fromEntries(stated.filter(([, amount]) => amount !== undefined));
 }
 
-/* The keys of the stated Part I answers that complete the schedule (an amount other than 0). */
-export function statedAdjustmentFactKeys(inputs: ResolverInputs): string[] {
-  const adjustments = ADJUSTMENT_NAMES.map((name) => CA_AMT_ADJUSTMENT_KEYS[name]).filter(
-    (key) => (num(inputs, key) ?? 0) !== 0,
-  );
-  const exclusion = inputs.factByKey.get(CA_AMT_KEYS.amtiExclusion);
-  return isCaAmtiExclusion(exclusion) ? [...adjustments, CA_AMT_KEYS.amtiExclusion] : adjustments;
-}
-
 /* A row list (FTB 3805V) or a { rows } fact (FTB 3805Z, 3807, 3809) with at least one row. */
 function hasRows(value: unknown): boolean {
   if (Array.isArray(value)) return value.length > 0;
@@ -131,21 +122,24 @@ export function statedSchedulePInfo(inputs: ResolverInputs): Partial<SchedulePFi
 }
 
 /*
- * The stated answers the schedule asks for once it is completed: the AMT NOL
+ * The stated answers the lines that decide who files can wait on: the AMT NOL
  * carryover when the return carries a regular NOL (line 20, read against line
- * 16), the child's answers (line 22), and a renter's record that stops short
- * (line 15, as Form 540 2EZ asks it).
+ * 16) and the child's answers (line 22).
  */
-export function statedAnswersRequired(inputs: ResolverInputs): Record<string, unknown> {
-  const record = rentersRecord(inputs);
-  const joint = filingStatusOf(inputs) === "married_filing_jointly";
+export function amtAnswersRequired(inputs: ResolverInputs): Record<string, unknown> {
   return {
     ...(hasNolCarryover(inputs)
       ? { [CA_AMT_KEYS.nolCarryover]: num(inputs, CA_AMT_KEYS.nolCarryover) }
       : {}),
     ...childExemptionAnswers(inputs),
-    ...(record !== undefined && !rentersRecordComplete(record, joint, rentersClaimable(inputs))
-      ? { [CA_RENTERS_CREDIT_KEY]: undefined }
-      : {}),
   };
+}
+
+/* A renter's record that stops short (line 15, as Form 540 2EZ asks it), once the schedule files. */
+export function rentersAnswerRequired(inputs: ResolverInputs): Record<string, unknown> {
+  const record = rentersRecord(inputs);
+  const joint = filingStatusOf(inputs) === "married_filing_jointly";
+  return record !== undefined && !rentersRecordComplete(record, joint, rentersClaimable(inputs))
+    ? { [CA_RENTERS_CREDIT_KEY]: undefined }
+    : {};
 }

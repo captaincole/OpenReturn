@@ -24,7 +24,7 @@ const FORM_IDS = [
 
 /*
  * Form 1040 line 31 is a gap (README.md), so lines 33 and 37, which read it,
- * are gaps too (gapsOnRead.ts). The hand-checked values hold when the excess
+ * are blank behind it (gapsOnRead.ts). The hand-checked values hold when the excess
  * social security credit is 0.
  */
 const LINE_31_GAP =

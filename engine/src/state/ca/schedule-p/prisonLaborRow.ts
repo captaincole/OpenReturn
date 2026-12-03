@@ -28,16 +28,19 @@ import {
 import type { Form3507FilingInfo } from "../3507/filingInfo.js";
 import { scheduleARow, type ScheduleARow } from "../3507/lines.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import { isGap, lastBalance } from "./gaps.js";
 import type { ScheduleP } from "./types.js";
 
 type Info = SchedulePFilingInfo & Form3507FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
-function row(form: Form): ScheduleARow | undefined {
+function row(form: Form): ScheduleARow | Unsupported | undefined {
   const available = numberOrBlank(form[PRISON_LABOR_CREDIT_AVAILABLE]);
   if (available === undefined || available <= 0) return undefined;
-  const excess = numberOrBlank(form["1.part3.3_excess_tax_offset_by_credits_col_c"]);
+  // A gap on line 3 is the row's gap (law audit schedule-p-F6).
+  const excess = lastBalance(form, ["1.part3.3_excess_tax_offset_by_credits_col_c"]);
+  if (isGap(excess)) return excess;
   return excess === undefined || excess <= 0 ? undefined : scheduleARow(available, excess);
 }
 
@@ -54,7 +57,8 @@ const column =
     const gap = limited ? prisonLaborReturnGap(info) : undefined;
     if (gap !== undefined) return gap;
     const credit = row(form);
-    return credit === undefined ? undefined : pick(credit);
+    if (credit === undefined || isGap(credit)) return credit;
+    return pick(credit);
   };
 
 export const prisonLaborCreditRow: Bindings = {

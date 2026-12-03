@@ -48,6 +48,8 @@ export function line1a(_: unknown, info: Form1040FilingInfo) {
   const excess = info.form2106Totals?.excessReimbursement;
   if (!excess) {
     if (info.form2106TotalsGap) return unsupported(info.form2106TotalsGap);
+    // MANUAL EDIT: a Form 2106 that waits for an answer (its missing inputs) may hold an excess.
+    if ((info.missingInputs?.["form-2106"]?.length ?? 0) > 0) return undefined;
     return roundDollars(wages);
   }
   return roundDollars(sum(wages, excess));
