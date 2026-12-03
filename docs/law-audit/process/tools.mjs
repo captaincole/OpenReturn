@@ -1,12 +1,12 @@
 /*
  * Tools of the law audit. Run from the repository root (a worktree):
  *   node docs/law-audit/process/tools.mjs record <form>-record   checks every quote of a form's record word for word
- *   node docs/law-audit/process/tools.mjs findings               writes docs/law-audit/findings.md
+ *   node docs/law-audit/process/tools.mjs findings               writes docs/law-audit/findings.md and docs/law-audit/forms/<form>.md
  *   node docs/law-audit/process/tools.mjs tracking               writes docs/law-audit/tracking.md
  * The working files (claims, records, matches, verdicts) are in .scratch/law-audit, which git does not hold.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const here = ".scratch/law-audit";
@@ -120,8 +120,9 @@ const tracking = () => {
   const rows = forms.map(({ jurisdiction, form, hasRules }) => {
     const result = results[form];
     const state = hasRules ? stateOf(form, results) : "out of scope: no rules yet";
+    const label = state === "done" ? `[${form}](forms/${form}.md)` : form;
     const counts = result ? [1, 2, 3, 4].map((cls) => result.findings[cls] ?? 0).join(" / ") : "";
-    return `| ${form} | ${jurisdiction} | ${state} | ${result?.date ?? ""} | ${counts} | ${result?.note ?? ""} |`;
+    return `| ${label} | ${jurisdiction} | ${state} | ${result?.date ?? ""} | ${counts} | ${result?.note ?? ""} |`;
   });
   const count = (state) => rows.filter((row) => row.includes(`| ${state}`)).length;
   const sections = sectionsRead();
@@ -222,6 +223,7 @@ const findingText = (finding) =>
 const exampleCount = (form) =>
   has(`${form}-match`, "examples.json") ? readJson(`${form}-match`, "examples.json").length : 0;
 const findingsDocument = () => {
+  const dates = auditDates();
   const forms = matchedForms()
     .sort(byNumber)
     .map((form) => ({ form, findings: judged(form) }))
@@ -229,46 +231,59 @@ const findingsDocument = () => {
   const kept = (entry, cls) =>
     entry.findings.filter((finding) => finding.verdict.keep && finding.class === cls);
   const total = (cls) => forms.reduce((count, entry) => count + kept(entry, cls).length, 0);
-  const summary = forms.map(
-    (entry) =>
-      `| ${formName(entry.form)} | ${[1, 2, 3, 4].map((cls) => kept(entry, cls).length).join(" | ")} | ${exampleCount(entry.form)} |`,
-  );
-  const sections = forms.flatMap((entry) => [
-    `## ${formName(entry.form)}`,
-    "",
-    ...[1, 2, 3, 4].flatMap((cls) =>
+  const totalExamples = forms.reduce((count, entry) => count + exampleCount(entry.form), 0);
+  const formsDir = "docs/law-audit/forms";
+  mkdirSync(formsDir, { recursive: true });
+  for (const entry of forms) {
+    const name = formName(entry.form);
+    const counts = [1, 2, 3, 4].map((cls) => kept(entry, cls).length);
+    const keptTotal = counts.reduce((sum, count) => sum + count, 0);
+    const classSections = [1, 2, 3, 4].flatMap((cls) =>
       kept(entry, cls).length === 0
         ? []
-        : [`### ${CLASS_NAMES[cls]}`, "", ...kept(entry, cls).map(findingText)],
-    ),
-  ]);
-  const rejected = forms.flatMap((entry) =>
-    entry.findings
+        : [`## ${CLASS_NAMES[cls]}`, "", ...kept(entry, cls).map(findingText)],
+    );
+    const formRejected = entry.findings
       .filter((finding) => !finding.verdict.keep)
-      .map(
-        (finding) =>
-          `- **${finding.id}**, ${formName(entry.form)}: ${finding.title}. Rejected: ${finding.verdict.why}`,
-      ),
+      .map((finding) => `- **${finding.id}**: ${finding.title}. Rejected: ${finding.verdict.why}`);
+    const formText = [
+      `# ${name} — Law Audit Findings`,
+      "",
+      "Back to [findings index](../findings.md) | [tracking](../tracking.md)",
+      "",
+      `- **Form folder:** \`${entry.form}\``,
+      `- **Audit date:** ${dates[entry.form] ?? DEFAULT_AUDIT_DATE}`,
+      `- **Kept findings:** ${counts[0]} Class 1 / ${counts[1]} Class 2 / ${counts[2]} Class 3 / ${counts[3]} Class 4 (${keptTotal} total)`,
+      `- **Worked examples in the instructions:** ${exampleCount(entry.form)}`,
+      "",
+      ...(classSections.length ? classSections : ["No kept findings.", ""]),
+      "## Candidates the check rejected",
+      "",
+      ...(formRejected.length ? formRejected : ["None."]),
+      "",
+    ].join("\n");
+    writeFileSync(join(formsDir, `${entry.form}.md`), formText);
+  }
+  const summary = forms.map(
+    (entry) =>
+      `| [${formName(entry.form)}](forms/${entry.form}.md) | ${[1, 2, 3, 4].map((cls) => kept(entry, cls).length).join(" | ")} | ${exampleCount(entry.form)} |`,
   );
   const text = [
     readFileSync(join(here, "findings-intro.md"), "utf8").trimEnd(),
     "",
     "## Count by form",
     "",
+    "Each form links to its full findings and rejected candidates under `docs/law-audit/forms/<form>.md`.",
+    "",
     "| Form | Class 1 | Class 2 | Class 3 | Class 4 | Worked examples in the instructions |",
     "| --- | --- | --- | --- | --- | --- |",
     ...summary,
-    `| **All** | ${[1, 2, 3, 4].map((cls) => `**${total(cls)}**`).join(" | ")} | |`,
-    "",
-    ...sections,
-    "## Candidates the check rejected",
-    "",
-    ...(rejected.length ? rejected : ["None."]),
+    `| **All** | ${[1, 2, 3, 4].map((cls) => `**${total(cls)}**`).join(" | ")} | **${totalExamples}** |`,
     "",
   ].join("\n");
   writeFileSync("docs/law-audit/findings.md", text);
   console.log(
-    `findings.md: ${forms.length} forms, ${[1, 2, 3, 4].map((cls) => total(cls)).join(" / ")} findings`,
+    `findings.md + ${forms.length} form files: ${[1, 2, 3, 4].map((cls) => total(cls)).join(" / ")} findings`,
   );
 };
 
