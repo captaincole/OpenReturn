@@ -10,6 +10,8 @@ import {
   OTHER_INCOME_KEYS,
   type W2FactValue,
 } from "../../../../../src/facts/index.js";
+import { columnDOf } from "../../../../../src/state/ca/schedule-ca-540nr/columns.js";
+import * as partIV from "../../../../../src/state/ca/schedule-ca-540nr/partIV.js";
 import { malenarin, nr, run, stated, withFacts } from "./helpers.js";
 
 const W2 = malenarin.facts.find((fact) => fact.category === "wages")!;
@@ -86,5 +88,25 @@ describe("A statutory employee's W-2 is not line 1a wages", () => {
     );
     const { pending } = run(facts);
     expect(pending()).not.toContain(caCaliforniaAmountKey("1a"));
+  });
+});
+
+describe("schedule-ca-540nr-F15: Part IV with total AGI of $0", () => {
+  type Line = (form: never, info: never) => unknown;
+  /* $50,000 of California wages and a $50,000 Nevada business loss: line 27 is $0 in columns A and D. */
+  const form = { "3.line.c27_federal": 0, "4.part4.1_california_agi": 50000 } as never;
+
+  it("column D of line 27 is $0, not blank", () => {
+    expect(columnDOf(form, "c27")).toBe(0);
+  });
+
+  it("line 3 is 1.0000 (California AGI over $0 of total AGI), so line 4 prorates all of line 2", () => {
+    expect((partIV.line3PercentageWholeDigit as Line)(form, {} as never)).toBe(1);
+    expect((partIV.line3PercentageDecimalDigits as Line)(form, {} as never)).toBe("0000");
+    const withDeduction = {
+      ...(form as object),
+      "4.part4.2_deductions_from_line_30": 5706,
+    } as never;
+    expect((partIV.line4ProratedDeductions as Line)(withDeduction, {} as never)).toBe(5706);
   });
 });
