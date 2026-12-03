@@ -4,11 +4,19 @@
  * field id, so any form's accessor works.
  */
 
+import { valueOrGap } from "../../defineForm.js";
+import type { BaseFilingInfo } from "../../filingInfo.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { netLongTermGain } from "../1040/qdcgInputs.js";
 import { NOT_DISTRIBUTION_TAX_FIELDS } from "../5329/taxTotals.js";
-import { FORM_8689_LINE_41_ID, FORM_8689_LINE_46_ID } from "../8689/results.js";
+import {
+  files8689,
+  FORM_8689_LINE_41_ID,
+  FORM_8689_LINE_46_ID,
+  usviCreditOf,
+} from "../8689/results.js";
 import { figuredForm8814 } from "../8814/totals.js";
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 
@@ -88,7 +96,9 @@ const otherLine13z = (form: ReturnAccessor) => sum(form[SCHEDULE_3_LINE_13Z]) - 
 
 /*
  * What Part I needs from the return; undefined while Form 1040 line 22 or 25d
- * waits, or while Schedule H's total (Schedule 2 line 9, irs-2210-inst-2025::sec::line-2::b01) waits.
+ * waits, while Schedule H's total (Schedule 2 line 9, irs-2210-inst-2025::sec::line-2::b01) waits,
+ * while Form 1040 line 33 waits (line 27a or 28 is not final, 1040/payments.ts),
+ * or while Form 8689 files and its credit waits. A gap in any of them is partIGap's.
  */
 export interface PartIReturnAmounts {
   taxAfterCredits: number;
@@ -99,14 +109,24 @@ export interface PartIReturnAmounts {
   withholding: number;
 }
 
-export function partIReturnAmounts(form: ReturnAccessor): PartIReturnAmounts | undefined {
-  const line22 = numberOrBlank(form["form-1040.line.22"]);
-  const line25d = numberOrBlank(form["form-1040.line.25d"]);
-  if (line22 === undefined || line25d === undefined || householdEmploymentTaxesWait(form)) {
-    return undefined;
-  }
+function partIWaits(form: ReturnAccessor, info: BaseFilingInfo): boolean {
+  return (
+    numberOrBlank(form["form-1040.line.22"]) === undefined ||
+    numberOrBlank(form["form-1040.line.25d"]) === undefined ||
+    numberOrBlank(form["form-1040.line.33"]) === undefined ||
+    householdEmploymentTaxesWait(form) ||
+    (files8689(info) && usviCreditOf(form, info) === undefined)
+  );
+}
+
+export function partIReturnAmounts(
+  form: ReturnAccessor,
+  info: BaseFilingInfo,
+): PartIReturnAmounts | undefined {
+  if (partIWaits(form, info)) return undefined;
+  const line25d = sum(form["form-1040.line.25d"]);
   return {
-    taxAfterCredits: line22,
+    taxAfterCredits: sum(form["form-1040.line.22"]),
     otherTaxesWithoutHousehold:
       sum(...LINE_2_SCHEDULE_2_LINES.map((id) => form[id])) -
       sum(...NOT_DISTRIBUTION_TAX_FIELDS.map((id) => form[id])),
@@ -122,11 +142,43 @@ export function partIReturnAmounts(form: ReturnAccessor): PartIReturnAmounts | u
 }
 
 /*
+ * Every amount Part I reads from another form. Form 1040 line 32 holds the
+ * gap of line 27a or 28 and of Schedule 3 line 15 (a net premium tax credit
+ * with no Schedule 3), which lines 27a and 28 themselves leave blank.
+ */
+const PART_I_READS = [
+  "form-1040.line.22",
+  "form-1040.line.25d",
+  "form-1040.line.32",
+  ...LINE_2_SCHEDULE_2_LINES,
+  HOUSEHOLD_EMPLOYMENT_TAXES,
+  ...NOT_DISTRIBUTION_TAX_FIELDS,
+  ...LINE_3_REFUNDABLE_CREDITS,
+  "schedule-3.0.line.11",
+  FORM_8689_LINE_41_ID,
+  FORM_8689_LINE_46_ID,
+  ...LINE_3_UNNAMED_PAYMENTS,
+  SCHEDULE_3_LINE_13Z,
+];
+
+/* The first amount Part I reads that the engine cannot compute, with its reason. */
+function readGap(form: ReturnAccessor): string | undefined {
+  for (const id of PART_I_READS) {
+    const value = valueOrGap(form, id);
+    if (isUnsupported(value))
+      return `${id} is not computed (${value.reason}), and Form 2210 Part I adds it.`;
+  }
+  return undefined;
+}
+
+/*
  * Why Part I cannot be figured, or undefined. Form 2210-F reads the same lines
  * (its lines 1, 2, 4 and 8 list the same amounts; irs-2210f-inst-2025::sec::line-2::b01,
  * line-4::b01, line-8::b01), so it reads the same gaps.
  */
 export function partIGap(form: ReturnAccessor): string | undefined {
+  const gap = readGap(form);
+  if (gap) return gap;
   if (LINE_3_UNNAMED_PAYMENTS.some((id) => hasAmount(form, id)) || otherLine13z(form) !== 0) {
     return "Schedule 3 line 13a, 13c, 13d or 13z has an amount, and the Form 2210 line 3 (Form 2210-F line 4) instructions do not say whether it counts as a refundable credit.";
   }

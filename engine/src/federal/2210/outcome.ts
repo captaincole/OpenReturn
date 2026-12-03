@@ -129,7 +129,7 @@ function formInputs(
   info: Form2210Info,
   answers: Form2210Answers,
 ): Form2210Inputs | "waiting" | Unsupported {
-  const amounts = partIReturnAmounts(form);
+  const amounts = partIReturnAmounts(form, info);
   const waits =
     answers.jointReturn2024 === undefined ||
     (!answers.noTwelveMonthReturn &&
@@ -172,7 +172,7 @@ export function form2210Outcome(form: ReturnAccessor, info: Form2210Info): Form2
   const inputs = formInputs(form, info, info.form2210);
   if (inputs === "waiting") return { kind: "waiting" };
   if ("unsupported" in inputs) {
-    const amounts = partIReturnAmounts(form);
+    const amounts = partIReturnAmounts(form, info);
     const mfs = info.filingStatus === "married_filing_separately";
     const partI = amounts && partILines(partIInputs(amounts, info.form2210, mfs));
     return { kind: "gap", reason: inputs.reason, partI };
