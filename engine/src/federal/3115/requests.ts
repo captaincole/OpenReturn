@@ -51,13 +51,15 @@ function lineOneBindings(): Bindings {
  * exam": the applicant is not under exam and audit protection applies.
  * "Audit protection at end of exam": "If the applicant does not fall into one
  * of the categories listed above for line 7b, this box should generally be
- * checked" (line-7b::b04), for an applicant under exam.
+ * checked" (line-7b::b04), for an applicant under exam. "Other" is one of
+ * the categories listed above it, so it rules the box out too.
  */
-const EXAM_CATEGORIES: ReadonlyArray<AuditProtectionCategory> = [
+const LISTED_CATEGORIES: ReadonlyArray<AuditProtectionCategory> = [
   "three_month_window",
   "120_day_window",
   "method_not_before_director",
   "negative_adjustment",
+  "other",
 ];
 
 const statesCategory = (
@@ -70,7 +72,7 @@ const examBox = (category: AuditProtectionCategory) =>
 
 function endOfExamBox(change: AccountingMethodChangeFactValue): boolean {
   if (!protects(change) || !underExam(change)) return false;
-  return !EXAM_CATEGORIES.some((category) => statesCategory(change, category));
+  return !LISTED_CATEGORIES.some((category) => statesCategory(change, category));
 }
 
 /* "MM/DD/YYYY" from a stated YYYY-MM-DD date. */
