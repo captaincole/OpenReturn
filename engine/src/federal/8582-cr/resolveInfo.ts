@@ -1,4 +1,4 @@
-import { SPOUSE_KEYS } from "../../facts/index.js";
+import { RENTAL_KEYS, SPOUSE_KEYS } from "../../facts/index.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -6,6 +6,8 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { form3800SourcesOf } from "../3800/sources.js";
+import { resolve4835Info } from "../4835/resolveInfo.js";
+import { resolve8582Info } from "../8582/resolveInfo.js";
 import { electricVehicleCarryoversOf } from "../8834/resolveInfo.js";
 import type { Form8582CRFilingInfo } from "./filingInfo.js";
 import { worksheetOf, type PassiveSource } from "./worksheets.js";
@@ -28,6 +30,20 @@ const activityMissing = (source: PassiveSource) =>
   source.activity === undefined ||
   (source.activity.publiclyTradedPartnership !== true &&
     worksheetOf(source.line, source.activity, false) === undefined);
+
+/*
+ * Line 6 without Form 8582 counts a passive farm rental's net income
+ * (returnInputs.ts): a farm rental whose passive answer is not known asks
+ * whether the taxpayer was a real estate professional (Form 4835 asks it only
+ * for a loss, or while Form 8582 files).
+ */
+function farmRentalAnswers(inputs: ResolverInputs): string[] {
+  if (resolve8582Info(inputs).mustFile?.["form-8582"]?.value === true) return [];
+  const farms = resolve4835Info(inputs).farmRentals ?? [];
+  const unknown = farms.some((farm) => farm.nonpassive === undefined && farm.net !== undefined);
+  const stated = inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional);
+  return unknown && stated === undefined ? [RENTAL_KEYS.realEstateProfessional] : [];
+}
 
 /*
  * Who files: "Form 8582-CR is filed by individuals, estates, and trusts with
@@ -66,6 +82,7 @@ export function resolve8582CRInfo(inputs: ResolverInputs): Form8582CRFilingInfo 
     missingInputs: {
       "form-8582-cr": missingInputs({
         ...Object.fromEntries(missingActivities.map((key) => [key, undefined])),
+        ...Object.fromEntries(farmRentalAnswers(inputs).map((key) => [key, undefined])),
         // The MFS caution: living with the spouse at any time skips Parts II to IV (face-part-i::b02).
         ...(separate ? { [SPOUSE_KEYS.livedApartAllYear]: livedApart } : {}),
       }),

@@ -201,7 +201,10 @@ describe("K-1 credits", () => {
 
   it("rehabilitation expenditures (code E) with no Form 3468 property keep a gap on line 4k, never a dropped credit", () => {
     const k1 = { ...worksK1, boxes: [...worksK1.boxes, { box: "15", code: "E", amount: 900 }] };
-    const run = evaluate(factsWith({ [WORKS]: k1 }));
+    // A rental real estate credit asks whether the owner was a real estate professional (8582-cr-F1).
+    const holdingKey = makeK1HoldingFactKey(WORKS_ID);
+    const holding = { ...(valueOf(holdingKey) as object), realEstateProfessional: false };
+    const run = evaluate(factsWith({ [WORKS]: k1, [holdingKey]: holding }));
     expect(isGap(run.field("form-3800", "3.part3.4k_form_3468_part_vii_col_d"))).toBe(true);
     expect(isGap(run.field("form-3800", LINE_38))).toBe(true);
   });
