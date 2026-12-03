@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import type { RentalFactValue } from "../../../../src/facts/index.js";
 import {
+  k1BusinessLosses,
   propertyIsBusiness,
   sortK1Items,
   sortProperties,
@@ -123,5 +124,43 @@ describe("K-1 items on Schedule E", () => {
       kind: "unsupported",
       reason: "gap",
     });
+  });
+});
+
+describe("a K-1's business loss on Form 461 line 5", () => {
+  const partner = entity("no");
+
+  /*
+   * Box 4c is the total of boxes 4a and 4b
+   * (irs-1065k1-inst-2025::sec::box-4c-total-guaranteed-payments::b01): box 1
+   * -$500,000, box 4a $100,000 and box 4c $100,000 put -$400,000 on Schedule E,
+   * not -$300,000.
+   */
+  it("counts box 4c only above boxes 4a and 4b", () => {
+    const losses = k1BusinessLosses(
+      [
+        received(
+          item(partner, "ordinary_business_income", -500000),
+          item(partner, "guaranteed_payment_services", 100000),
+          item(partner, "guaranteed_payments_total", 100000),
+        ),
+      ],
+      answer,
+    );
+    expect(losses).toEqual([{ key: "no", loss: 400000 }]);
+  });
+
+  it("counts the part of box 4c above boxes 4a and 4b when a K-1 prints more in the total", () => {
+    const losses = k1BusinessLosses(
+      [
+        received(
+          item(partner, "ordinary_business_income", -500000),
+          item(partner, "guaranteed_payment_capital", 20000),
+          item(partner, "guaranteed_payments_total", 50000),
+        ),
+      ],
+      answer,
+    );
+    expect(losses).toEqual([{ key: "no", loss: 450000 }]);
   });
 });

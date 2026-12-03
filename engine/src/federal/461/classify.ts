@@ -9,7 +9,7 @@
  */
 
 import { k1EntityIdOf, makeK1RentalTradeOrBusinessKey } from "../../facts/index.js";
-import { roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import { RENTAL_TYPES, type ItemType } from "../passThrough/itemTypes.js";
 import type { Receipt, ReceivedItem } from "../passThrough/receipts.js";
 import type { PropertyColumn, RentalProperty } from "../schedule-e/filingInfo.js";
@@ -153,6 +153,30 @@ export interface K1BusinessLoss {
   loss: number;
 }
 
+const GUARANTEED_PARTS: ReadonlyArray<ItemType> = [
+  "guaranteed_payment_services",
+  "guaranteed_payment_capital",
+];
+const GUARANTEED_TOTAL: ItemType = "guaranteed_payments_total";
+
+/*
+ * One K-1's business amounts as Schedule E line 28 takes them. Box 4c is the
+ * total of boxes 4a and 4b (irs-1065k1-inst-2025::sec::box-4c-total-guaranteed-payments::b01):
+ * only the part of it above them is more income, as on Schedule E Part II
+ * (schedule-e/partII.ts).
+ */
+function businessAmounts(items: ReadonlyArray<ReceivedItem>): number[] {
+  const amountOf = (received: ReceivedItem) => received.item.amount ?? 0;
+  const parts = sum(
+    ...items.filter((received) => GUARANTEED_PARTS.includes(received.item.type)).map(amountOf),
+  );
+  return items.map((received) =>
+    received.item.type === GUARANTEED_TOTAL
+      ? atLeast(0, amountOf(received) - parts)
+      : amountOf(received),
+  );
+}
+
 /*
  * The K-1s whose business items on Schedule E (Form 461 line 5) net to a
  * loss, rounded once for each K-1; undefined while a K-1 waits or is a gap.
@@ -163,14 +187,17 @@ export function k1BusinessLosses(
 ): K1BusinessLoss[] | undefined {
   const items = answeredItems(receipts, rentalAnswer);
   if (items.kind !== "sorted") return undefined;
-  const byEntity = new Map<string, number[]>();
+  const byEntity = new Map<string, ReceivedItem[]>();
   for (const received of items.value) {
     if (itemIsBusiness(received, rentalAnswer) !== true) continue;
-    const amounts = byEntity.get(received.entity.key) ?? [];
-    byEntity.set(received.entity.key, [...amounts, received.item.amount ?? 0]);
+    const entityItems = byEntity.get(received.entity.key) ?? [];
+    byEntity.set(received.entity.key, [...entityItems, received]);
   }
   return [...byEntity.entries()]
-    .map(([key, amounts]) => ({ key, net: roundDollars(sum(...amounts)) }))
+    .map(([key, entityItems]) => ({
+      key,
+      net: roundDollars(sum(...businessAmounts(entityItems))),
+    }))
     .filter((entry) => entry.net < 0)
     .map((entry) => ({ key: entry.key, loss: 0 - entry.net }));
 }
