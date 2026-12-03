@@ -52,7 +52,8 @@ export const line71CaIncomeTaxWithheld: Form540Line<"line.71_ca_income_tax_withh
 };
 
 /*
- * MANUAL EDIT: the total of the stated payments (ca-540-inst-2025::sec::line-72-2025-california-estimated-tax-and-other-payments::b01).
+ * MANUAL EDIT: the total of the stated payments, the K-1 (541) and (100S) payments
+ * among them (ca-540-inst-2025::sec::line-72-2025-california-estimated-tax-and-other-payments::b01).
  * On a joint RDP return, plus the other partner's: "If you or your
  * spouse/RDP made separate estimated tax payments, but are now filing a
  * joint income tax return, add the amounts you each paid" (::b02).

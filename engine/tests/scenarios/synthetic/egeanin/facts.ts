@@ -9,6 +9,7 @@ import {
   CA_BUSINESS_LOSS_LIMIT_KEYS,
   CA_EITC_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
+  CA_PAYMENT_KEYS,
   EIC_KEYS,
   OTHER_INCOME_KEYS,
   RENTAL_KEYS,
@@ -132,6 +133,8 @@ const shipyardK1: SCorporationK1FactValue = {
 
 /* She works in the shipyard full time; all of her money in it is at risk. */
 const shipyardHolding: K1HoldingFactValue = {
+  // The California Schedule K-1 shows no adjustment on the Schedule E items (Schedule CA line 5).
+  californiaScheduleEAdjustment: 0,
   materiallyParticipated: true,
   allInvestmentAtRisk: true,
   stockBasisAtStart: 900000,
@@ -152,6 +155,8 @@ const rentalHouse: RentalFactValue = {
     taxes: 3000,
     depreciationOrDepletion: 2600,
   },
+  // California's depreciation of the house is the federal amount (no special allowance, no section 179).
+  californiaDepreciation: 2600,
   activeParticipation: true,
   materiallyParticipated: false,
   allInvestmentAtRisk: true,
@@ -192,6 +197,12 @@ export const egeaninFacts: TaxFactRow[] = [
   idFact("occupation", "Shipping manager"),
   idFact("phone", "562-555-3461"),
   fact("wages", makeW2FactKey("tarabon-coast"), w2, "W-2 from Tarabon Coast Shipping, Inc."),
+  fact(
+    "estimated_payments",
+    CA_PAYMENT_KEYS.k1EstimatedTax,
+    0,
+    "Verbal: the S corporation's Schedule K-1 (100S) shows no California estimated tax paid for her.",
+  ),
   fact(
     "self_employment",
     makeBusinessFactKey("sarvane-marine-consulting"),

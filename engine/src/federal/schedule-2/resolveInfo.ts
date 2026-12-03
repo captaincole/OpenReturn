@@ -127,12 +127,18 @@ function listedLines(answers: AdditionalTaxAnswers) {
 const whenListed = <T>(items: readonly T[] | undefined): readonly T[] | undefined =>
   items !== undefined && items.length > 0 ? items : undefined;
 
+/*
+ * The income under a plan that fails section 409A: W-2 box 12 code Z and Form
+ * 1099-MISC box 15, each amount. Form 540 line 63 reads it too.
+ */
+export const section409AIncome = (inputs: ResolverInputs): number[] => [
+  ...box12Amounts(inputs, (code) => code === SECTION_409A_CODE),
+  ...form1099MiscBox15(inputs),
+];
+
 /* Lines 17h and 17k from the documents, and whether line 17h waits for its interest. */
 function documentLines(inputs: ResolverInputs, interest: number | undefined) {
-  const income409A = [
-    ...box12Amounts(inputs, (code) => code === SECTION_409A_CODE),
-    ...form1099MiscBox15(inputs),
-  ];
+  const income409A = section409AIncome(inputs);
   const codeK = box12Amounts(inputs, (code) => code === EXCESS_PARACHUTE_CODE);
   const necPayments = form1099NecBox3(inputs);
   const has409A = income409A.length > 0;

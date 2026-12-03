@@ -2,7 +2,9 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeDividendFactKey,
   makeGamblingWinningsFactKey,
+  makeGovernmentPaymentsFactKey,
   makeInterestFactKey,
   makeMiscIncomeFactKey,
   makeNonemployeeCompensationFactKey,
@@ -27,6 +29,20 @@ const FORM_KINDS: FormKind[] = [
     key: (id) => makeGamblingWinningsFactKey("casino", id),
     amountBox: "box15",
     stateBox: "box13",
+  },
+  {
+    name: "1099-G",
+    category: "other",
+    key: (id) => makeGovernmentPaymentsFactKey("edd", id),
+    amountBox: "box11",
+    stateBox: "box10a",
+  },
+  {
+    name: "1099-DIV",
+    category: "investment_income",
+    key: (id) => makeDividendFactKey(`fund-${id}`),
+    amountBox: "box16",
+    stateBox: "box14",
   },
   {
     name: "1099-INT",

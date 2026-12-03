@@ -29,6 +29,11 @@ Form 540 can compute:
 - Full-year health coverage (Medicare): yes.
 - California use tax owed: none.
 - Mailing address is the home address.
+- The spouse takes the standard deduction on a separate California return,
+  as on the IRS draft 1040 (line 12b unchecked).
+- The spouse's date of birth, 01/01/1955, is made up: Form 540 prints both
+  dates on a separate return. On this separate return it changes only Form
+  540's spouse date-of-birth box (no exemption, deduction or credit reads it).
 
 The package has no 1099-DIV and no SSA-1099. The IRS e-file test needs
 only their amounts, which the cover page gives. We made the two

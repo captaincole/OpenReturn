@@ -9,6 +9,11 @@
  *   is separate Schedule P's section 986(c) gain (scheduleILine6.ts).
  * - A fact with no category but with Schedule I amounts (another person files
  *   for the filer) makes line 8n a gap.
+ * - With a section 962 election, lines 1 through 4 do not go on line 8n: "do
+ *   not report that income on line 8n or 8o ... Instead, report the tax with
+ *   respect to the section 962 election on Form 1040 or 1040-SR, line 16"
+ *   (irs-1040-inst-2025::sec::line-8o::b01). The election's tax reads the same
+ *   amount (federal/section962Tax.ts).
  * - Lines 5a through 5e: dividends. The Form 5471 instructions place them only
  *   on a corporate return, and the same dividend can also be on a Form 1099-DIV
  *   fact, so the engine does not add them: Form 1040 line 3b names the gap.
@@ -19,7 +24,7 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import type { MustFileFallback, ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { hasSection962Election, section962InclusionReason } from "../section962.js";
+import { hasSection962Election, section962ElectionDecided } from "../section962.js";
 import { digitsOf } from "./copy.js";
 import { form5471Totals, type Form5471Copy, type Form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
@@ -95,20 +100,31 @@ function withoutCopyGap(totals: Form5471Totals | undefined): Unsupported | undef
       );
 }
 
-/* Schedule 1 line 8n: Schedule I lines 1 through 4 of every copy; blank when 0 or while a Schedule I waits. */
-export function form5471Line8n(info: Info): number | Unsupported | undefined {
+/*
+ * The section 951(a) inclusion: Schedule I lines 1 through 4 of every copy
+ * (irs-1040-inst-2025::sec::line-8n::b01), 0 with none, "waits" while a
+ * Schedule I waits, and a gap when the amount is not known.
+ */
+export function form5471Section951aInclusion(info: Info): number | Unsupported | "waits" {
   const withoutCopy = withoutCopyGap(info.form5471);
   if (withoutCopy) return withoutCopy;
   const { copies, waits } = scheduleICopies(info.form5471);
-  if (copies.length === 0 || waits) return undefined;
+  if (waits) return "waits";
+  if (copies.length === 0) return 0;
   const gap = spouseInItemHGap(copies, info);
   if (gap) return gap;
-  const total = sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
-  if (total === 0) return undefined;
-  // With a section 962 election the inclusion is not on line 8n (irs-1040-inst-2025::sec::line-8o::b01).
-  return hasSection962Election(info)
-    ? unsupported(section962InclusionReason("8n", "section 951(a)"))
-    : total;
+  return sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
+}
+
+/*
+ * Schedule 1 line 8n: the section 951(a) inclusion; blank when 0, while a
+ * Schedule I waits, and with a section 962 election (its tax is on Form 1040
+ * line 16, irs-1040-inst-2025::sec::line-8o::b01).
+ */
+export function form5471Line8n(info: Info): number | Unsupported | undefined {
+  if (hasSection962Election(info)) return undefined;
+  const amount = form5471Section951aInclusion(info);
+  return amount === "waits" || amount === 0 ? undefined : amount;
 }
 
 /* Schedule I line 6 of the copies with a Schedule I: whole dollars or a gap; waits while one waits. */
@@ -151,7 +167,10 @@ export function form5471DividendGap(totals: Form5471Totals | undefined): Unsuppo
 export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFallback {
   const totals = form5471Totals(inputs);
   const { copies, waits } = scheduleICopies(totals);
-  const line8n = sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
+  // With a section 962 election the inclusion is not on line 8n.
+  const line8n = section962ElectionDecided(inputs)
+    ? 0
+    : sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
   const line6 = line6Total(totals, scheduleILine6ByCorporation(inputs, totals)).amount;
   const other = typeof line6 === "number" ? line6 : 0;
   const withoutCopy = withoutCopyKeys(totals);

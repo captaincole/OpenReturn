@@ -28,7 +28,7 @@ import {
   disabilityWages,
 } from "./disabilityPensions.js";
 import type { Form1040FilingInfo, IraLine } from "./filingInfo.js";
-import { line1hGap } from "./line1hGaps.js";
+import { line1hDeferrals, line1hGap } from "./line1hGaps.js";
 import { pensionLine } from "./pensionRows.js";
 import { rowTaxable } from "./rowTaxable.js";
 
@@ -245,6 +245,8 @@ export function resolveRetirementSlots(inputs: ResolverInputs): RetirementSlots 
   const disabilityPensionWages = onLine1h.size === 0 ? undefined : disabilityWages(disability);
   const correctiveTaxable = corrective.map(rowTaxable);
   const pensions = pensionLine(inputs, afterForm4972.rows);
+  // MANUAL EDIT: line 1h's excess elective deferrals (excessDeferrals.ts).
+  const deferrals = line1hDeferrals(inputs, corrective.length);
   return {
     slots: {
       iraDistributions: iraRows.length === 0 ? undefined : iraLine(inputs, iraRows),
@@ -256,12 +258,18 @@ export function resolveRetirementSlots(inputs: ResolverInputs): RetirementSlots 
       line1hWaits:
         !answered ||
         (onLine1h.size > 0 && disabilityPensionWages === undefined) ||
-        correctiveTaxable.includes(undefined),
-      line1hGap: line1hGap(inputs),
+        correctiveTaxable.includes(undefined) ||
+        deferrals.waits,
+      excessDeferralWages: deferrals.wages,
+      line1hGap: line1hGap(inputs) ?? deferrals.gap,
       pensionDistributionsGap: afterForm4972.gap,
       pensionDistributions:
         afterForm4972.rows.length === 0 || !answered ? undefined : pensions.line,
     },
-    questions: { ...rothQuestions(inputs, iraRows), ...pensions.questions },
+    questions: {
+      ...rothQuestions(inputs, iraRows),
+      ...pensions.questions,
+      ...deferrals.questions,
+    },
   };
 }

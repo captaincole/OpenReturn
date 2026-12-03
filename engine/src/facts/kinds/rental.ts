@@ -77,6 +77,16 @@ export interface RentalFactValue {
   expenses?: RentalExpenses;
   /* Line 18 through Form 4562 (assets placed in service in 2025); expenses.depreciationOrDepletion is then left out. */
   depreciation?: ActivityDepreciation;
+  /*
+   * FTB 3885A: California's depreciation and amortization for the amount in
+   * expenses.depreciationOrDepletion (line 18), when that amount is stated without the Form
+   * 4562 answers. California's can differ: it allows no special depreciation
+   * allowance and a smaller section 179 deduction
+   * (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b01). Asked
+   * on a Form 540 return when the federal amount is above 0; the same amount
+   * when California's does not differ. Schedule CA (540) takes the difference.
+   */
+  californiaDepreciation?: number;
   /* Form 8582: the owner actively participated (the $25,000 special allowance). */
   activeParticipation?: boolean;
   /* Form 8582 and Schedule E line 43: the owner materially participated. */
@@ -157,6 +167,7 @@ const AMOUNT_FIELDS = [
   "priorYearHomeDepreciationCarryover",
   "w2WagesPaid",
   "qualifiedPropertyUbia",
+  "californiaDepreciation",
 ] as const;
 
 function isRental(value: unknown): value is RentalFactValue {

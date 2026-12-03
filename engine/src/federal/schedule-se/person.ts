@@ -14,6 +14,7 @@ import {
   businessesOnReturn,
   farmOwnerOf,
   farmsOnReturn,
+  isStatutoryEmployeeBusiness,
   ownerOf,
   readSelfEmploymentTaxAnswers,
   type BusinessFactValue,
@@ -62,6 +63,14 @@ function exemptBusinessKeys(answers: ReturnType<typeof readSelfEmploymentTaxAnsw
  * it does a business Form 4361 exempts. Line 3 is the same either way.
  */
 const notaryBusiness = (business: Business) => business.value.notaryPublic === true;
+
+/*
+ * "Statutory employees ... do not report this amount on Schedule SE (Form
+ * 1040), line 2" (irs-1040sc-inst-2025::sec::line-31::b03): social security
+ * and Medicare tax were withheld (::line-1::b01). Their W-2 box 3 still counts
+ * on line 8a (irs-1040sse-inst-2025::sec::statutory-employee-income::b01).
+ */
+const statutoryBusiness = (business: Business) => isStatutoryEmployeeBusiness(business.value);
 
 /*
  * Line 2: the person's businesses that Form 4361 does not exempt, other than a notary's. Line 31 is
@@ -120,7 +129,10 @@ function farmPart(inputs: ResolverInputs, owner: Owner) {
 /* The person's parts of Schedule SE from facts: the businesses, the farms, Part II and lines 1a to 6. */
 export function selfEmploymentParts(inputs: ResolverInputs, owner: Owner) {
   const { businesses, malformedKeys } = businessesOnReturn(inputs.facts, jointOrUnknown(inputs));
-  const own = businesses.filter((business) => ownerOf(business.value) === owner);
+  // A statutory employee's Schedule C is never on Schedule SE (statutoryBusiness).
+  const own = businesses.filter(
+    (business) => ownerOf(business.value) === owner && !statutoryBusiness(business),
+  );
   const onReturn = businesses.map((business) => business.value);
   const answers = readSelfEmploymentTaxAnswers(inputs.facts, owner);
   const exempt = exemptBusinessKeys(answers);

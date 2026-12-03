@@ -44,8 +44,10 @@ const files = (info: Form3800Info, formId: string) => info.mustFile?.[formId]?.v
  * Line 7 (irs-3800-inst-2025::sec::line-7::b01): Form 1040 line 16 and Schedule
  * 2 line 1z. "Don’t include any recapture of an education credit, any tax from
  * Form 8621": its section 1291 tax and the stated education credit recapture
- * ("ECR") are in line 16 (1040/taxAndCredits.ts). The engine models no section
- * 965(i) amount. A gap in either part is the gap here (regularTax.ts), never 0.
+ * ("ECR") are in line 16 (1040/taxAndCredits.ts). Nor "any triggering event
+ * under section 965(i)": line 16's "965INC" amount (965-a/triggered.ts). The
+ * deferred part is on Schedule 3 line 13d, not in line 16 or 1z. A gap in
+ * either part is the gap here (regularTax.ts), never 0.
  */
 export function line7Of(form: Accessor, info: Form3800Info): number | Unsupported | undefined {
   const tax = sumWhenAllKnown(form1040Line16Of(form, info), schedule2Line1zOf(form, info));
@@ -54,7 +56,8 @@ export function line7Of(form: Accessor, info: Form3800Info): number | Unsupporte
   if (totals?.gap !== undefined) return unsupported(totals.gap);
   const pficTax = form8621Amount(totals, (amounts) => amounts.section1291Tax);
   const recapture = info.form1040Answers?.educationCreditRecapture;
-  return atLeast(0, tax - sum(pficTax, recapture));
+  const triggered = info.section965Triggered?.tax;
+  return atLeast(0, tax - sum(pficTax, recapture, typeof triggered === "number" ? triggered : 0));
 }
 
 /* Line 8: Form 6251 line 11; blank when Form 6251 does not file. A gap in line 11 is a gap here. */

@@ -6,7 +6,7 @@ She is the tax manager of Corvane Basin Fabrication Inc, a made-up domestic corp
 
 The packet is a test fixture, not a real filing, as for `moridin`. An individual attaches Form 1118 only with a section 962 election. Schedule J sends no amount to her Form 1040.
 
-The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election. The return has no Form 5471 or 8992 inclusion, so the election's tax is 21% of the Form 1118 section 78 amounts (Schedule A column 3(b)), less the Form 1118 credit, never below 0 (`federal/section962Tax.ts`; rows 1040-2 and 1040-3 of `federal/1040/DECISIONS.md`): no section 78 amount, so $0. Form 1040 line 16 is the tax on line 15 plus that part, with box 3 checked and "962 0" (`irs-1040-inst-2025::sec::line-16::b01`).
 
 Forms that file: Form 1040, Form 1118 (five copies, one for each category), Schedule J (Form 1118). The golden PDFs hold Schedule J, the summary copy of Form 1118 (section 951A: line 7 21,574 ÷ 2,000,000 = 0.0107870 × 420,000 = 4,531) and Form 1040.
 
@@ -42,7 +42,8 @@ Forms that file: Form 1040, Form 1118 (five copies, one for each category), Sche
 | Part III line 5 | 100,000 + 7,000 − 77,049; 25,000; 200,000 − 72,426; 500,000 − 2,000 − 289,705; 40,000 − 30,820 | 29,951; 25,000; 127,574; 208,295; 9,180 |
 | Part IV line 6 | 400,000 − 10,000 − 299,565; 0 + 12,000; 300,000 − 230,435 | 90,435; 12,000; 69,565 |
 | 1040 line 15 | 142,000 − 15,750 | 126,250 |
-| 1040 line 16 | the section 962 tax is not computed | gap |
-| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |
+| 1040 line 16 | Tax Computation Worksheet, single: 126,250 × 24% − 7,153 = 23,147; section 962 part 0 (box 3 "962 0") | 23,147 |
+| 1040 lines 18, 22, 24 | no line 17 and no credits | 23,147 |
+| 1040 line 37 | 23,147 − 21,500 | 1,647 |
 
 Form 1118, Schedule B, Part II, line 7 of each copy is the category's line 11 above: Form 1118 reads it from Schedule J (`federal/1118/links.ts`).

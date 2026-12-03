@@ -6,7 +6,7 @@ She is the international tax manager of Tremalking Freight Lines Inc, a made-up 
 
 The packet is a test fixture, not a real filing, as for `moridin`: a real corporation's Form 1118 and Schedule L go with its Form 1120. Schedule L sends no amount to her Form 1040.
 
-The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election. The return has no Form 5471 or 8992 inclusion, so the election's tax is 21% of the Form 1118 section 78 amounts (Schedule A column 3(b)), less the Form 1118 credit, never below 0 (`federal/section962Tax.ts`; rows 1040-2 and 1040-3 of `federal/1040/DECISIONS.md`): no section 78 amount, so $0. Form 1040 line 16 is the tax on line 15 plus that part, with box 3 checked and "962 0" (`irs-1040-inst-2025::sec::line-16::b01`).
 
 Forms that file: Form 1040, Form 1118 (one general copy with one branch line, so that it files), Schedule L (Form 1118). Each is checked.
 
@@ -44,5 +44,6 @@ Forms that file: Form 1040, Form 1118 (one general copy with one branch line, so
 | 1118 Schedule B Part II line 14, Part III line 10 | smaller of 285,000 and 315,000 | 285,000 |
 | 1040 lines 1a, 11a | W-2 box 1 | 168,000 |
 | 1040 line 15 | 168,000 − 15,750 | 152,250 |
-| 1040 line 16 | the section 962 tax is not computed | gap |
-| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |
+| 1040 line 16 | Tax Computation Worksheet, single: 152,250 × 24% − 7,153 = 29,387; section 962 part 0 (box 3 "962 0") | 29,387 |
+| 1040 lines 18, 22, 24 | no line 17 and no credits | 29,387 |
+| 1040 line 37 | 29,387 − 27,500 | 1,887 |

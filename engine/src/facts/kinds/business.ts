@@ -18,6 +18,7 @@ import {
   type HomeDaycare,
   type HomeOfficeAnswers,
 } from "./homeOffice.js";
+import { withStatutoryEmployees } from "./statutoryEmployee.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -117,6 +118,13 @@ export interface BusinessFactValue {
    * (irs-1040sc-inst-2025::sec::line-31::b03; section 1402(c)(1)).
    */
   notaryPublic?: boolean;
+  /*
+   * The fact key of the Form W-2 with box 13 "Statutory employee" checked whose
+   * box 1 is this business's line 1 (line 1's box is checked); grossReceipts is
+   * then not read, and the profit stays off Schedule SE
+   * (irs-1040sc-inst-2025::sec::line-1::b01, ::line-31::b03; statutoryEmployee.ts).
+   */
+  statutoryEmployeeW2?: string;
   /* Line B: the six-digit code from the instructions. */
   code?: string;
   /* Line C. */
@@ -168,6 +176,16 @@ export interface BusinessFactValue {
   homeOfficeActual?: HomeOfficeAnswers;
   /* Line 13 and Part V amortization through Form 4562; expenses.depreciation is then left out. */
   depreciation?: ActivityDepreciation;
+  /*
+   * FTB 3885A: California's depreciation and amortization for the amount in
+   * expenses.depreciation (line 13), when that amount is stated without the Form
+   * 4562 answers. California's can differ: it allows no special depreciation
+   * allowance and a smaller section 179 deduction
+   * (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b01). Asked
+   * on a Form 540 return when the federal amount is above 0; the same amount
+   * when California's does not differ. Schedule CA (540) takes the difference.
+   */
+  californiaDepreciation?: number;
   /*
    * Line G "No" (a passive activity): this business's passive activity losses
    * from earlier years that were not allowed then (the 2024 Form 8582
@@ -307,6 +325,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     Object.values(expenses).every(isAmount) &&
     isListOf(fields.otherExpenses, isOtherExpense) &&
     isOptionalBoolean(fields.notaryPublic) &&
+    isOptionalText(fields.statutoryEmployeeW2) &&
     isListOf(fields.vehicles, isVehicle) &&
     isOptionalBoolean(fields.fiveOrMoreVehiclesAtOnce) &&
     isHomeOffice(fields.homeOffice) &&
@@ -314,6 +333,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     // One method for line 30: the simplified method or Form 8829.
     (fields.homeOffice === undefined || fields.homeOfficeActual === undefined) &&
     isActivityDepreciation(fields.depreciation) &&
+    isAmount(fields.californiaDepreciation) &&
     isAmount(fields.priorYearUnallowedLoss) &&
     isOptionalBoolean(fields.allInvestmentAtRisk) &&
     isAtRiskAmounts(fields.atRisk) &&
@@ -360,7 +380,12 @@ export function statedBusinessesOnReturn(
   spouseKeys: string[];
   malformedKeys: string[];
 } {
-  const { businesses, malformedKeys } = readBusinessFacts(facts);
+  // A statutory employee's W-2 is a business of its own (statutoryEmployee.ts).
+  const { businesses, malformedKeys } = withStatutoryEmployees(
+    readBusinessFacts(facts),
+    facts,
+    joint,
+  );
   const offReturn = (business: { value: BusinessFactValue }) =>
     !joint && ownerOf(business.value) === "spouse";
   return {

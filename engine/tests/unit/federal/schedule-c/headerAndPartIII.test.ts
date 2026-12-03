@@ -124,15 +124,15 @@ describe("line 1's statutory-employee box", () => {
     expect(evaluate((value) => value).value("0.line.1_statutory_employee")).toBe(false);
   });
 
-  it("is a gap when a W-2 on the return is a statutory employee's", () => {
+  it("stays unchecked on a business's copy when a W-2 is a statutory employee's", () => {
     const form = evaluate(
       (value) => value,
       (w2) => ({ ...w2, box13: { ...w2.box13, statutoryEmployee: true } }),
     );
-    expect(form.unsupported("0.line.1_statutory_employee")).toMatch(/Statutory employee/);
+    expect(form.value("0.line.1_statutory_employee")).toBe(false);
   });
 
-  it("files Schedule C with the gap for a statutory W-2 and no business (schedule-c-F1)", () => {
+  it("is checked on the statutory W-2's own copy, with no business (schedule-c-F1)", () => {
     const facts = base.facts
       .filter((fact) => fact.category !== "self_employment" && !fact.key.includes("1099"))
       .map((fact) =>
@@ -156,7 +156,7 @@ describe("line 1's statutory-employee box", () => {
     const box = form?.fields.find(
       (each) => each.fieldId === "schedule-c.0.line.1_statutory_employee",
     )?.result;
-    expect(box && !box.ok && box.unsupported).toBe(true);
+    expect(box?.ok && box.value).toBe(true);
   });
 });
 

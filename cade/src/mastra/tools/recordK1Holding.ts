@@ -139,6 +139,18 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .describe(
       "The gain on the sale of the entire interest, signed: a loss is negative. Only when the owner sold the whole interest in a partnership this year",
     ),
+  californiaCapitalGain: z
+    .number()
+    .optional()
+    .describe(
+      "California return: the net capital gain on the entity's California Schedule K-1 (100S, 541, 565 or 568), signed: a loss is negative. Only when the federal K-1 has a capital gain or loss",
+    ),
+  californiaScheduleEAdjustment: z
+    .number()
+    .optional()
+    .describe(
+      "California return: the total California adjustment, column (c) of the California Schedule K-1, on the items that go on federal Schedule E (ordinary business income, rental income, guaranteed payments, section 179), signed: negative when California's amount is less income; 0 when none",
+    ),
 };
 
 const definedOnly = <T extends object>(value: T): Partial<T> =>
