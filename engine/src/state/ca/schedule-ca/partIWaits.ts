@@ -7,6 +7,7 @@
  */
 
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { treatyAnswerMissing } from "./treatyAnswers.js";
 
 const waitsFor = (answer: unknown) =>
   typeof answer === "object" && answer !== null && "waits" in answer;
@@ -23,12 +24,16 @@ function activityWaits(info: ScheduleCaFilingInfo): boolean {
   );
 }
 
-/* Lines 1h, 2, 7a, 8z and line 14: FTB 3913, the 1099-INT rates, Schedule D (540), FTB 3803. */
+/*
+ * Lines 1h, 2, 7a, 8z and line 14: FTB 3913, the 1099-INT rates, Schedule D
+ * (540), FTB 3803, a treaty exemption's California answer (treatyAnswers.ts).
+ */
 function incomeWaits(info: ScheduleCaFilingInfo): boolean {
   const scheduleD = info.mustFile?.["schedule-d-ca"]?.value === true;
   const figures = info.scheduleDCaFigures;
   return (
     info.caTreasuryInterest === "waits" ||
+    treatyAnswerMissing(info.otherIncomeItems) ||
     info.childIncomeLine8z?.kind === "waits" ||
     (info.mustFile?.["form-3913"]?.value === true && info.caMovingWaits === true) ||
     (scheduleD &&
@@ -38,6 +43,26 @@ function incomeWaits(info: ScheduleCaFilingInfo): boolean {
   );
 }
 
+/*
+ * Lines 8p and 8z: FTB 3461 files and waits for an answer (its line 14b
+ * carryover, line 17's prior adjustments, lines 3 and 8 in California
+ * amounts, the federal sorting of the K-1 items), so line 8p column C and the
+ * carryover on line 8z are not known yet (schedule-ca-F25).
+ */
+function excessBusinessLossWaits(info: ScheduleCaFilingInfo): boolean {
+  const figures = info.form3461;
+  if (info.mustFile?.["form-3461"]?.value !== true || figures === undefined) return false;
+  if (figures.gap !== undefined) return false;
+  const carryover = figures.carryover;
+  return (
+    carryover === undefined ||
+    (carryover > 0 && figures.priorAdjustments === undefined) ||
+    figures.businessCapitalGain === undefined ||
+    figures.otherBusinessIncome === undefined ||
+    figures.federal.k1Nonbusiness === undefined
+  );
+}
+
 export function partIWaits(info: ScheduleCaFilingInfo): boolean {
-  return activityWaits(info) || incomeWaits(info);
+  return activityWaits(info) || incomeWaits(info) || excessBusinessLossWaits(info);
 }
