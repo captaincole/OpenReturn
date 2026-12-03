@@ -71,15 +71,18 @@ export const fieldOf = (line: PartIILine, column: string) =>
 /*
  * Column D of a line: blank when columns A, B and C hold no amount ("If you do
  * not have an entry for a line, leave it blank", ca-540nr-booklet-2025::sec::before-you-begin::b02).
- * A $0 entry is an amount: line 27 at $0 is a total AGI of $0, which Part IV
- * line 3 divides by (schedule-ca-540nr-F15).
+ * Line 27 is the exception: at $0 it is a total AGI of $0, which Part IV line
+ * 3 divides by (schedule-ca-540nr-F15), so a $0 column there is an entry.
  */
 export function columnDOf(form: Form, line: PartIILine): number | undefined {
   const read = (column: string) => numberOrBlank(form[fieldOf(line, column)]);
   const [federal, subtractions, additions] = ["federal", "subtractions", "additions"].map(read);
-  if (federal === undefined && subtractions === undefined && additions === undefined) {
-    return undefined;
-  }
+  const columns = [federal, subtractions, additions];
+  const noEntry =
+    line === "c27"
+      ? columns.every((amount) => amount === undefined)
+      : columns.every((amount) => !amount);
+  if (noEntry) return undefined;
   if (NEGATIVE_LINES.includes(line)) return -sum(subtractions);
   return columnD(sum(federal), sum(subtractions), sum(additions));
 }
