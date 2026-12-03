@@ -149,9 +149,25 @@ const withGap = (base: { key: string; fact: PficFundFactValue }, gap: string): F
   results: { ...fundResults({}, false), gap },
 });
 
+/*
+ * The holding period for sections 1291 to 1298: the day after the purchase
+ * (line15.ts), or "if section 1296 applied to such stock with respect to the
+ * taxpayer for any prior taxable year, ... the first day of the first taxable
+ * year beginning after the last taxable year for which section 1296 so
+ * applied" (usc-26-2025::sec::s1291::a-3; cfr-26-2025::sec::s1.1296-1::f;
+ * irs-8621-inst-2025::sec::lines-16a-and-16b::b01).
+ */
+function pficHoldingStart(fund: PficFundFactValue): Date | undefined {
+  const acquired = holdingStartOf(fund.acquiredDate);
+  const lastMarked = fund.lastMarkToMarketYear;
+  if (acquired === undefined || lastMarked === undefined) return acquired;
+  const restart = new Date(Date.UTC(lastMarked + 1, 0, 1));
+  return restart > acquired ? restart : acquired;
+}
+
 function figureFund(fact: PficFundFact): Form8621Fund {
   const base = { key: fact.key, fact: fact.value };
-  const holdingStart = holdingStartOf(fact.value.acquiredDate);
+  const holdingStart = pficHoldingStart(fact.value);
   if (holdingStart === undefined)
     return withGap(base, `The acquisition date (${fact.value.acquiredDate}) is not a date.`);
   const noRate = currencyGap(fact.value);

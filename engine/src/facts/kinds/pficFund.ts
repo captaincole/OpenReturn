@@ -235,6 +235,13 @@ export interface PficFundFactValue {
    * otherwise not stated (never a QEF, for marked stock).
    */
   qefFirstYear?: number;
+  /*
+   * The last tax year a mark-to-market election (section 1296) applied to
+   * this block, when it no longer applies in 2025. For sections 1291 to 1298
+   * the holding period then starts on January 1 of the next year (section
+   * 1291(a)(3)(A)(ii); Regulations section 1.1296-1(f)). Absent: none.
+   */
+  lastMarkToMarketYear?: number;
   /* The page 1 election under section 1297(f)(2): then the form carries only the names and numbers. */
   qualifyingInsuranceElection?: boolean;
   qef?: PficQefAmounts;

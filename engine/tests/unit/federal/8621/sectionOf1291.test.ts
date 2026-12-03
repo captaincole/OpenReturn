@@ -263,3 +263,26 @@ describe("8621-F22: a section 301 distribution of a section 1291 fund", () => {
     expect(fund.gap).toMatch(/301\(c\)\(3\)/);
   });
 });
+
+describe("8621-F23: the holding period after a mark-to-market election ends", () => {
+  it("starts on January 1 of the year after the last section 1296 year", () => {
+    const fund = figure({
+      ...base,
+      acquiredDate: "2020-01-01",
+      lastMarkToMarketYear: 2023,
+      disposition: { date: "2025-12-31", amountRealized: 32000, adjustedBasis: 20000 },
+    });
+    // 731 days from 2024-01-01: 365 of them in 2025 (line 16b), 366 in 2024 at 37%.
+    expect(fund.partV?.line16).toMatchObject({ line16b: 5992, line16c: 2223 });
+  });
+
+  it("a section 1296 election that ended in 2024: 2025 is the first year, all ordinary income", () => {
+    const fund = figure({
+      ...base,
+      acquiredDate: "2020-01-01",
+      lastMarkToMarketYear: 2024,
+      disposition: { date: "2025-12-31", amountRealized: 32000, adjustedBasis: 20000 },
+    });
+    expect(fund.partV?.line16).toMatchObject({ line16b: 12000, line16c: 0 });
+  });
+});
