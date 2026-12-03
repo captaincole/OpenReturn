@@ -14,9 +14,10 @@
  * The K-1 fact is the boxes as printed. When no K-1 arrived by the due date,
  * the instructions say to report estimated amounts (lines-8-through-11-
  * inconsistent-treatment::b01): the K-1 fact then holds the estimates, and
- * `k1Status` says so. The engine has no override of a K-1 item, so a
- * received K-1 that this notice reports differently stops the K-1 on the
- * return (federal/passThrough/routing.ts, k1sReportedDifferently).
+ * `k1Status` says so. On a received K-1, an item that changes only a box's
+ * amount gives the return that box at the owner's amount
+ * (federal/passThrough/items.ts, k1sReportedDifferently); any other item
+ * stops the K-1 on the return (federal/passThrough/routing.ts).
  */
 
 import { datePartsOf, nineDigitsOf } from "./disclosureStatement.js";
@@ -271,20 +272,61 @@ export function getInconsistentTreatmentFacts(
     });
 }
 
+/* One K-1 box the owner reports at another amount: column (d) in place of the box as printed. */
+export interface K1BoxAsReported {
+  box: string;
+  code?: string;
+  amount: number;
+  /* The schedule left the item out: the K-1 prints no such box. */
+  omitted: boolean;
+}
+
+/* What the notices of one received K-1 change on the return. */
+export interface K1ReportedDifferently {
+  /* The boxes the return takes at the owner's amount (passThrough/items.ts applies them). */
+  amounts: K1BoxAsReported[];
+  /* The Part II items the return cannot take from the notice: a change of treatment, no K-1 box, or no column (d) amount. */
+  others: number;
+}
+
+/*
+ * An item whose correct amount the return can take in place of the box: it
+ * names a K-1 box, checks "Amount of item" and not "Treatment of item", and
+ * states column (d) (lines-8-through-11-inconsistent-treatment::b02, ::b05).
+ */
+function boxAsReported(item: Partial<InconsistentItem>): K1BoxAsReported | undefined {
+  const amountOnly = (item.amountWrong === true || item.omitted === true) && !item.treatmentWrong;
+  if (!amountOnly || item.k1Box === undefined || item.amountReported === undefined) {
+    return undefined;
+  }
+  const { box, code } = item.k1Box;
+  return { box, code, amount: item.amountReported, omitted: item.omitted === true };
+}
+
 /*
  * The K-1s that a notice reports differently from a schedule that arrived,
- * by K-1 fact key, with the number of Part II items of each: the return reads
- * those K-1s' boxes as printed, so it does not show the taxpayer's treatment.
- * A notice with no Part II line (only a Part III explanation, such as a
- * capital percentage) changes nothing on the return.
+ * by K-1 fact key. The return must use "the treatment or amounts you
+ * determine are correct" (irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01),
+ * so an item that changes only a box's amount gives that box's amount as
+ * reported; every other Part II item is counted. A notice with no Part II
+ * line (only a Part III explanation, such as a capital percentage) changes
+ * nothing on the return.
  */
-export function k1sReportedDifferently(facts: ReadonlyArray<FactRow>): Map<string, number> {
-  const reported = new Map<string, number>();
+export function k1sReportedDifferently(
+  facts: ReadonlyArray<FactRow>,
+): Map<string, K1ReportedDifferently> {
+  const reported = new Map<string, K1ReportedDifferently>();
   for (const { value } of getInconsistentTreatmentFacts(facts)) {
     if (value.k1Key === undefined || !scheduleReceived(value) || value.items.length === 0) {
       continue;
     }
-    reported.set(value.k1Key, (reported.get(value.k1Key) ?? 0) + value.items.length);
+    const boxes = value.items.map(boxAsReported);
+    const amounts = boxes.filter((box) => box !== undefined);
+    const before = reported.get(value.k1Key) ?? { amounts: [], others: 0 };
+    reported.set(value.k1Key, {
+      amounts: [...before.amounts, ...amounts],
+      others: before.others + boxes.length - amounts.length,
+    });
   }
   return reported;
 }
