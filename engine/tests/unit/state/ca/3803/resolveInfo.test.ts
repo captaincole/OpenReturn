@@ -23,6 +23,11 @@ const FEDERAL_ELECTION: Decision = {
   decisionKey: "decisions.scope.must_file_8814",
   decision: true,
 };
+/* Form 8814's parent test: the parents file jointly and Ana lived with them. */
+const JOINT: Decision = {
+  decisionKey: "decisions.scope.filing_status",
+  decision: "married_filing_jointly",
+};
 const FILES_540: Decision = { decisionKey: "decisions.scope.must_file_ca_540", decision: true };
 
 const dependent = (slug: string, value: Partial<DependentFactValue>): Fact => ({
@@ -33,6 +38,7 @@ const dependent = (slug: string, value: Partial<DependentFactValue>): Fact => ({
     lastName: "Doe",
     relationship: "Daughter",
     ssn: "400000901",
+    monthsLivedWithYou: 12,
     ...value,
   },
 });
@@ -172,7 +178,7 @@ describe("Schedule CA (540) line 8z (ca-3803-inst-2025::sec::line-6::b01)", () =
   const facts = [dependent("ana", { dob: "06/15/2012" }), income("ana", ANA)];
 
   it("subtracts in column B when FTB 3803 line 6 is under Form 8814 line 6", () => {
-    const info = resolve(facts, [CA_ELECTION, FEDERAL_ELECTION, FILES_540]);
+    const info = resolve(facts, [CA_ELECTION, FEDERAL_ELECTION, FILES_540, JOINT]);
     /* Form 8814 line 6: 3,400 + 1,900 − 2,700 = 2,600; FTB 3803 line 6: 1,000. */
     expect(info.childIncomeLine8z).toEqual({
       kind: "figured",
@@ -192,7 +198,12 @@ describe("Schedule CA (540) line 8z (ca-3803-inst-2025::sec::line-6::b01)", () =
   });
 
   it("subtracts all of Form 8814 line 6 when the parents elect on the federal return only (ca-3800-inst-2025::sec::purpose::b02)", () => {
-    const info = resolve(facts, [{ ...CA_ELECTION, decision: false }, FEDERAL_ELECTION, FILES_540]);
+    const info = resolve(facts, [
+      { ...CA_ELECTION, decision: false },
+      FEDERAL_ELECTION,
+      FILES_540,
+      JOINT,
+    ]);
     expect(info.childIncomeLine8z).toEqual({
       kind: "figured",
       subtraction: 2600,

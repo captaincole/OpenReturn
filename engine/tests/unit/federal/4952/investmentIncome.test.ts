@@ -137,6 +137,7 @@ const CHILD = {
     lastName: "Doe",
     relationship: "Son",
     dob: "06/15/2019",
+    monthsLivedWithYou: 12,
   },
   [makeChildInvestmentIncomeFactKey("fred")]: {
     ordinaryDividends: 5400,

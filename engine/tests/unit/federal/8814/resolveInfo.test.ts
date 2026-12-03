@@ -18,11 +18,20 @@ import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 type Fact = { key: string; category: string; value: unknown };
 
 const ELECTION = { decisionKey: "decisions.scope.must_file_8814", decision: true };
+/* The parents file jointly and the child lived with them (parent.ts; lawAudit.test.ts tests the rest). */
+const JOINT = { decisionKey: "decisions.scope.filing_status", decision: "married_filing_jointly" };
 
 const dependent = (slug: string, value: Partial<DependentFactValue>): Fact => ({
   key: makeDependentFactKey(slug),
   category: "dependents",
-  value: { firstName: "Fred", lastName: "Doe", relationship: "Son", ssn: "900111234", ...value },
+  value: {
+    firstName: "Fred",
+    lastName: "Doe",
+    relationship: "Son",
+    ssn: "900111234",
+    monthsLivedWithYou: 12,
+    ...value,
+  },
 });
 
 const income = (slug: string, value: ChildInvestmentIncomeFactValue): Fact => ({
@@ -39,7 +48,7 @@ const FRED_INCOME: ChildInvestmentIncomeFactValue = {
 };
 
 const resolve = (facts: Fact[], elected = true) =>
-  resolve8814Info(makeResolverInputs({ facts, decisions: elected ? [ELECTION] : [] }));
+  resolve8814Info(makeResolverInputs({ facts, decisions: elected ? [ELECTION, JOINT] : [JOINT] }));
 
 const fred = (
   dob: string,

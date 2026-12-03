@@ -41,6 +41,39 @@ export interface ChildInvestmentIncomeFactValue {
   /* Answer: the child had income other than interest and dividends (wages, for example). */
   hadOtherIncome?: boolean;
   /*
+   * Answer: the parents elect to report this child's income on Form 8814.
+   * "You can make the election for one or more children and not for others"
+   * (irs-8814-inst-2025::sec::general-instructions::b02). False: the child
+   * files a return. Absent: the return's decision (decisions.scope.must_file_8814).
+   */
+  parentsElect?: boolean;
+  /*
+   * Answer: the child files a joint return for 2025, which bars the election
+   * (::general-instructions::b01; 26 U.S.C. 1(g)(2)(C)). Asked only when the
+   * child is not on this return's Dependents table: a dependent who must file
+   * has filed no joint return (26 U.S.C. 152(b)(2)).
+   */
+  childFilesJointReturn?: boolean;
+  /*
+   * Answer, of an unmarried parent the child lived with: the child's other
+   * parent, not married to the filer, lived with the filer and the child all
+   * year (::parents-who-don-t-file-a-joint-return::b03, "Parents never married").
+   */
+  otherParentLivedWithYou?: boolean;
+  /*
+   * Answer: the filer's taxable income is higher than the other parent's (or
+   * the spouse's). Asked on a separate return (::b01, "Parents are married";
+   * 26 U.S.C. 1(g)(5)(B)) and when otherParentLivedWithYou is true.
+   */
+  higherTaxableIncome?: boolean;
+  /*
+   * Answer, on a joint return when the child lived with the filers half the
+   * year or less: the spouse is the child's other parent. A noncustodial
+   * parent's joint return with a new spouse cannot make the election
+   * (::general-instructions::b03, ::parents-who-don-t-file-a-joint-return::b03).
+   */
+  spouseIsOtherParent?: boolean;
+  /*
    * California (FTB 3803, ca-3803-inst-2025::sec::line-1a::b01, ::line-1b::b01).
    * The part of taxableInterest from U.S. savings bonds and Treasury obligations
    * (1099-INT box 3): California does not tax it, so it moves to FTB 3803 line 1b.

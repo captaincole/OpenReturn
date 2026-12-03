@@ -4,11 +4,10 @@
  * election (irs-8814-inst-2025::sec::general-instructions::b01, ::b02) gets no
  * computed form: its lines are unsupported with the condition as the reason.
  *
- * KNOWN GAPS: the election is made for every child with a fact (not one child
- * and not another); the conditions that the parent qualifies and uses the right
- * return (::b03, ::which-parent-s-return-to-use::b01) and that the child files
- * no joint return are the decision's, not checked here; "required to file" is
- * the single dependent's test without blindness (irs-pub-501-2025::sec::residents-of-puerto-rico::b04:
+ * The election is made child by child: a child whose fact says parentsElect
+ * false gets no form (::b02). The parent's conditions and the child's joint
+ * return are parent.ts. KNOWN GAP: "required to file" is the single
+ * dependent's test without blindness (irs-pub-501-2025::sec::residents-of-puerto-rico::b04:
  * unearned income more than $1,350), since no fact says a dependent is blind.
  */
 
@@ -21,8 +20,9 @@ import {
   type DependentFactValue,
 } from "../../facts/index.js";
 import { formatDollars, sum } from "../../money.js";
-import type { ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { ssnOf } from "../../values.js";
+import { answerCondition, fails, met, waitsFor, type Condition } from "./condition.js";
 import type { Form8814Child } from "./filingInfo.js";
 import {
   FORM_8814_AMOUNTS_2025,
@@ -31,6 +31,7 @@ import {
   type Form8814Amounts,
   type Form8814Lines,
 } from "./lines.js";
+import { PARENT_GAPS, parentConditions } from "./parent.js";
 
 export const MUST_FILE_8814_KEY = "decisions.scope.must_file_8814";
 
@@ -49,6 +50,7 @@ export const FORM_8814_GAPS = {
   withholding: `Federal income tax was withheld from the child's income, ${NOT_ELECTED}.`,
   capitalGainParts:
     "The child's capital gain distributions include unrecaptured section 1250, section 1202 or collectibles (28%) gain, and the engine does not carry that part to the Schedule D worksheets.",
+  ...PARENT_GAPS,
 } as const;
 
 const grossIncomeGap = (amounts: Form8814Amounts) =>
@@ -56,16 +58,6 @@ const grossIncomeGap = (amounts: Form8814Amounts) =>
 
 const notRequiredToFileGap = (amounts: Form8814Amounts) =>
   `The child's interest and dividends (line 4) are $${formatDollars(amounts.amountNotTaxed)} or less, so the child is not required to file and the Form 8814 election is not available.`;
-
-/* A condition's outcome: a gap, the answers it waits for, or neither. */
-interface Condition {
-  gap?: string;
-  missing: string[];
-}
-
-const met: Condition = { missing: [] };
-const fails = (gap: string): Condition => ({ gap, missing: [] });
-const waitsFor = (key: string): Condition => ({ missing: [key] });
 
 /* Age N or older at the end of the tax year: born before January 2 of the year N − 1 years earlier (the January 1 rule, ::b02). */
 const reachedAge = (dob: string | undefined, age: number) =>
@@ -82,11 +74,9 @@ function ageCondition(dependentKey: string, dependent: DependentFactValue | unde
 
 /* The answers no document gives, and the withholding on the child's Forms 1099. */
 function answerConditions(factKey: string, income: ChildInvestmentIncomeFactValue): Condition[] {
-  const answer = (value: boolean | undefined, gap: string): Condition =>
-    value === undefined ? waitsFor(factKey) : value ? fails(gap) : met;
   return [
-    answer(income.hadOtherIncome, FORM_8814_GAPS.otherIncome),
-    answer(income.estimatedTaxPaid, FORM_8814_GAPS.estimatedTax),
+    answerCondition(income.hadOtherIncome, factKey, true, FORM_8814_GAPS.otherIncome),
+    answerCondition(income.estimatedTaxPaid, factKey, true, FORM_8814_GAPS.estimatedTax),
     (income.federalTaxWithheld ?? 0) > 0 ? fails(FORM_8814_GAPS.withholding) : met,
   ];
 }
@@ -124,8 +114,10 @@ function childForm(inputs: ResolverInputs, fact: ChildInvestmentIncomeFact): For
   const dependentKey = makeDependentFactKey(fact.dependentSlug);
   const dependent = inputs.factByKey.get(dependentKey) as DependentFactValue | undefined;
   const lines = form8814Lines(form8814InputsOf(fact.income), FORM_8814_AMOUNTS_2025);
+  const status = filingStatusOf(inputs);
   const conditions = [
     ageCondition(dependentKey, dependent),
+    ...parentConditions(status, fact.factKey, dependentKey, dependent, fact.income),
     ...answerConditions(fact.factKey, fact.income),
     ...lineConditions(lines, fact.income, FORM_8814_AMOUNTS_2025),
   ];
@@ -149,16 +141,26 @@ function childForm(inputs: ResolverInputs, fact: ChildInvestmentIncomeFact): For
  * (lines 9, 10 and 12), so an upper bound on it. 0 before the election.
  */
 export function form8814IncomeUpperBound(inputs: ResolverInputs): number {
-  if (inputs.decisionByKey.get(MUST_FILE_8814_KEY) !== true) return 0;
   return sum(
-    ...getChildInvestmentIncomeFacts(inputs.facts).map(({ income }) =>
+    ...electedChildren(inputs).map(({ income }) =>
       sum(income.taxableInterest, income.ordinaryDividends, income.capitalGainDistributions),
     ),
   );
 }
 
-/* Every child's Form 8814 once the parents elect; none before. */
-export function form8814Children(inputs: ResolverInputs): Form8814Child[] {
+/*
+ * The children the parents elect for: every child with a fact once they elect,
+ * less a child whose fact says parentsElect false ("You can make the election
+ * for one or more children and not for others", ::b02). None before the election.
+ */
+function electedChildren(inputs: ResolverInputs): ChildInvestmentIncomeFact[] {
   if (inputs.decisionByKey.get(MUST_FILE_8814_KEY) !== true) return [];
-  return getChildInvestmentIncomeFacts(inputs.facts).map((fact) => childForm(inputs, fact));
+  return getChildInvestmentIncomeFacts(inputs.facts).filter(
+    ({ income }) => income.parentsElect !== false,
+  );
+}
+
+/* Every elected child's Form 8814 once the parents elect; none before. */
+export function form8814Children(inputs: ResolverInputs): Form8814Child[] {
+  return electedChildren(inputs).map((fact) => childForm(inputs, fact));
 }

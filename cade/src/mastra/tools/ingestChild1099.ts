@@ -52,6 +52,11 @@ const ANSWER_FIELDS = [
   "californiaEstimatedTaxPaid",
   "taxExemptInterestTaxedByCalifornia",
   "alaskaPermanentFundDividends",
+  "parentsElect",
+  "childFilesJointReturn",
+  "otherParentLivedWithYou",
+  "higherTaxableIncome",
+  "spouseIsOtherParent",
 ] as const;
 
 type AnswerField = (typeof ANSWER_FIELDS)[number];
@@ -228,6 +233,32 @@ export const recordChildInvestmentAnswers = createTool({
       .describe(
         "The part of the child's tax-exempt interest that California taxes: interest on another state's bonds",
       ),
+    parentsElect: z
+      .boolean()
+      .optional()
+      .describe(
+        "False when the parents do not report this child's income on Form 8814 (the child files a return), though they report another child's",
+      ),
+    childFilesJointReturn: z
+      .boolean()
+      .optional()
+      .describe("The child files a joint return for 2025"),
+    otherParentLivedWithYou: z
+      .boolean()
+      .optional()
+      .describe(
+        "The child's other parent, not married to the user, lived with the user and the child all year",
+      ),
+    higherTaxableIncome: z
+      .boolean()
+      .optional()
+      .describe(
+        "The user's taxable income is higher than that of the child's other parent (or of the user's spouse)",
+      ),
+    spouseIsOtherParent: z
+      .boolean()
+      .optional()
+      .describe("On a joint return: the user's spouse is the child's other parent"),
     sourceNote: z.string().default("Answers stated by the user"),
   }),
   outputSchema: z.object({ factKey: z.string() }),
