@@ -24,19 +24,17 @@ import type { Schedule1 } from "./types.js";
 const FORM_8815_LINE_14 = "form-8815.0.line.14_excludable_bond_interest";
 
 /*
- * Forms that read line 11 and that Form 8815 line 9 reads: Forms 8582 and
- * 8990 through Schedules C and E. Each figures its income before this
- * exclusion, but reads the line itself, so line 11 cannot wait for line 14
- * there. Form 1040 line 6b reads the amount before the exclusion
- * (educatorExpensesBeforeExclusion), so it makes no loop.
+ * Form 8990 reads line 11 (through Schedule 1 line 26 and Form 1040 line 11b),
+ * and Form 8815 line 9 reads it through Schedules C and E, so line 11 cannot
+ * wait for line 14 there. Form 1040 line 6b and Form 8582 line 6 read the
+ * amount before the exclusion (educatorExpensesBeforeExclusion), so they make
+ * no loop.
  */
-const FORMS_READ_BY_FORM_8815 = ["form-8582", "form-8990"] as const;
-
 export const EDUCATOR_EXPENSES_LOOP =
-  "Educator expenses with Form 8815 and Form 8582 or Form 8990: line 11 subtracts Form 8815 line 14 (irs-1040-inst-2025::sec::adjustments-to::b02), and that form reads line 11, while Form 8815 line 9 reads it; the engine does not give that form the expenses before the exclusion yet.";
+  "Educator expenses with Form 8815 and Form 8990: line 11 subtracts Form 8815 line 14 (irs-1040-inst-2025::sec::adjustments-to::b02), Form 8990 reads line 11 through Schedule 1 line 26 and adjusted gross income, and Form 8815 line 9 reads Form 8990's business interest; the engine does not solve the two forms together.";
 
 function line11ReadBeforeExclusion(info: Schedule1FilingInfo): boolean {
-  return FORMS_READ_BY_FORM_8815.some((formId) => info.mustFile?.[formId]?.value === true);
+  return info.mustFile?.["form-8990"]?.value === true;
 }
 
 /* Line 11 waits for Form 8815 line 14 (line 26 waits with it). */
