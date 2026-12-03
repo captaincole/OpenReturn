@@ -233,6 +233,7 @@ export * from "./kinds/partnershipAdjustment.js";
 export * from "./kinds/partnershipCapitalGains.js";
 export * from "./kinds/paymentTransactions.js";
 export * from "./kinds/pficFund.js";
+export * from "./kinds/planDistribution.js";
 export * from "./kinds/ponziTheft.js";
 export * from "./kinds/priorYear.js";
 export * from "./kinds/priorYearMinimumTax.js";
