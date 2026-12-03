@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { AccountingMethodChangeFactValue } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import type { Form3115FilingInfo } from "../../../../src/federal/3115/filingInfo.js";
+import { adjustmentPeriod } from "../../../../src/federal/3115/lines.js";
 import { requestBindings } from "../../../../src/federal/3115/requests.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { contractCosts } from "../../../scenarios/synthetic/gaebril/facts.js";
@@ -71,5 +72,52 @@ describe("3115-F9: line 7b Other is a category listed above the end-of-exam box"
     const change = { ...contractCosts, auditProtectionCategories: ["other" as const] };
     expect(printed(requestBindings, "1.line.7b_other", change)).toBe(true);
     expect(printed(requestBindings, "1.line.7b_audit_protection_end_of_exam", change)).toBe(false);
+  });
+});
+
+/* gaebril's change 3, under exam, with a +$40,000 adjustment and the stated line 7b categories. */
+const underExam = (fields: Partial<AccountingMethodChangeFactValue>) => ({
+  ...contractCosts,
+  adjustmentComponents: [{ description: "test", amount: 40000 }],
+  ...fields,
+});
+
+describe("3115-F10: the 3-month and 120-day windows need an item not under consideration (line 6b)", () => {
+  it("line 6b Yes: the window does not apply, so the +$40,000 is spread over 2 years, not 4", () => {
+    for (const category of ["three_month_window", "120_day_window"] as const) {
+      const change = underExam({
+        issueUnderConsideration: true,
+        auditProtectionCategories: [category],
+        examinationEndedOn: "2025-03-31",
+      });
+      expect(adjustmentPeriod(change, 40000)).toEqual({ kind: "years", years: 2 });
+    }
+  });
+
+  it("line 6b Yes: the window box stays blank, and the end-of-exam box is checked", () => {
+    const change = underExam({
+      issueUnderConsideration: true,
+      auditProtectionCategories: ["three_month_window"],
+    });
+    expect(printed(requestBindings, "1.line.7b_3_month_window", change)).toBe(false);
+    expect(printed(requestBindings, "1.line.7b_audit_protection_end_of_exam", change)).toBe(true);
+  });
+
+  it("line 6b No: the window keeps the 4-year period", () => {
+    const change = underExam({
+      issueUnderConsideration: false,
+      auditProtectionCategories: ["three_month_window"],
+    });
+    expect(adjustmentPeriod(change, 40000)).toEqual({ kind: "years", years: 4 });
+  });
+});
+
+describe("3115-F13: line 7a No leaves no line 7b category to keep the 4-year period", () => {
+  it("under exam, line 7a No: +$100,000 is spread over 2 years", () => {
+    const change = underExam({
+      auditProtection: "no",
+      auditProtectionCategories: ["three_month_window"],
+    });
+    expect(adjustmentPeriod(change, 100000)).toEqual({ kind: "years", years: 2 });
   });
 });
