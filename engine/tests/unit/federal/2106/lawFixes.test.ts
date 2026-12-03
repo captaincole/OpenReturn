@@ -71,3 +71,32 @@ describe("2106-F3: the heavy SUV limit is on the business-use cost", () => {
     expect(lines).toMatchObject({ line31: 31300, line32: 28700, line34: 5740, line38: 37040 });
   });
 });
+
+describe("2106-F5: a reservist's limit is net of the reimbursements", () => {
+  const reservist = (value: Partial<EmployeeBusinessExpensesFactValue>) =>
+    california.expenses("reserve", {
+      vehicles: [],
+      parkingTollsTransportation: undefined,
+      meals: undefined,
+      ...value,
+    });
+
+  it("lodging above the per diem, reimbursed up to it: nothing left on Schedule 1 line 12", () => {
+    const run = california.evaluate([
+      reservist({
+        overnightTravel: 2000,
+        lodging: 2000,
+        federalPerDiemLodging: 1000,
+        reimbursements: { otherThanMeals: 1000 },
+      }),
+    ]);
+    expect(run.value("form-2106", LINE_10)).toBe(1000);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBeUndefined();
+  });
+
+  it("meals above the M&IE per diem stay out even with room in column A", () => {
+    // Column A is reimbursed in full (4,400 against 4,104); meals: min(1,680, 1,476) × 50%.
+    const run = california.evaluate([california.expenses("reserve")]);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBe(738);
+  });
+});

@@ -156,12 +156,12 @@ describe("Where line 10 goes", () => {
   it("the column A excess reimbursement goes on Form 1040 line 1a", () => {
     const run = california.evaluate([california.expenses("reserve")]);
     expect(run.value("form-1040", "line.1a")).toBe(65400 + 296);
-    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBe(840);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_12)).toBe(738);
   });
 
   it("Schedule CA line 12: column A copies Schedule 1; no depreciation, no B or C adjustment", () => {
     const run = california.evaluate([california.expenses("reserve")]);
-    expect(run.value("schedule-ca", "2.line.c12_federal")).toBe(840);
+    expect(run.value("schedule-ca", "2.line.c12_federal")).toBe(738);
     const columnB = run.field("schedule-ca", "2.line.c12_subtractions");
     expect(columnB && !columnB.ok && columnB.unsupported).toBeFalsy();
     expect(run.value("schedule-ca", "2.line.c12_subtractions")).toBeUndefined();
