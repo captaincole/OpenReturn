@@ -115,6 +115,7 @@ describe("Form 2210 Part I: a gap or a wait on another form reaches Part I (2210
       ...info.form2210,
       priorYearTax: undefined,
       noTwelveMonthReturn: true,
+      noLiabilityFullYearResident: false,
       waiver: undefined,
     },
   } as unknown as Form2210Info;

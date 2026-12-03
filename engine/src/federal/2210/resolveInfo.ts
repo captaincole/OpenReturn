@@ -99,6 +99,7 @@ function answers(
     priorYearTax: noTwelveMonthReturn ? undefined : num(inputs, PRIOR_YEAR_KEYS.federalTax),
     priorYearAgi: noTwelveMonthReturn ? undefined : num(inputs, PRIOR_YEAR_KEYS.federalAgi),
     noTwelveMonthReturn,
+    noLiabilityFullYearResident: noTwelveMonthReturn ? noLiabilityException(inputs) : undefined,
     jointReturn2024: typeof joint === "boolean" ? joint : undefined,
     waiver: isWaiverRequest(request)
       ? { request, amount: num(inputs, ESTIMATED_TAX_KEYS.waiverAmount) }
@@ -111,6 +112,38 @@ function answers(
 }
 
 const MUST_FILE_2210_KEY = "decisions.scope.must_file_2210";
+
+function noLiabilityException(inputs: ResolverInputs): boolean | undefined {
+  const value = inputs.factByKey.get(PRIOR_YEAR_KEYS.noLiabilityFullYearResident);
+  return typeof value === "boolean" ? value : undefined;
+}
+
+/*
+ * "You won't have to pay the penalty or file this form if ... You had no tax
+ * liability for 2024, you were a U.S. citizen or resident alien for the entire
+ * year ..., and your 2024 tax return was (or would have been had you been
+ * required to file) for a full 12 months"
+ * (irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01; usc-26-2025::sec::s6654::e-2).
+ * Asked only with no 12-month 2024 return: with one, line 8 takes the 2024 tax.
+ * The exception wins over the form's own decision, as the farmer test does.
+ */
+function exceptionApplies(inputs: ResolverInputs): MustFileResolution | undefined {
+  const noReturn = inputs.factByKey.get(PRIOR_YEAR_KEYS.noTwelveMonthReturn) === true;
+  if (!noReturn || noLiabilityException(inputs) !== true) return undefined;
+  return {
+    decisionKey: MUST_FILE_2210_KEY,
+    value: false,
+    derivation: {
+      decidedBy: "engine",
+      rule: "no 2024 tax liability, a U.S. citizen or resident alien all of 2024, and a 12-month 2024 tax year: no penalty and no Form 2210",
+      triggeredByFactKeys: [
+        PRIOR_YEAR_KEYS.noTwelveMonthReturn,
+        PRIOR_YEAR_KEYS.noLiabilityFullYearResident,
+      ],
+      triggeredByDecisionKeys: [],
+    },
+  };
+}
 
 /*
  * A farmer or fisher files Form 2210-F, not Form 2210: "If you meet test 1 but
@@ -143,7 +176,9 @@ function required(
     [PRIOR_YEAR_KEYS.filedJointReturn]: form.jointReturn2024,
     ...Object.fromEntries(farmer.waitingKeys.map((key) => [key, undefined])),
   };
-  if (!form.noTwelveMonthReturn) {
+  if (form.noTwelveMonthReturn) {
+    asked[PRIOR_YEAR_KEYS.noLiabilityFullYearResident] = form.noLiabilityFullYearResident;
+  } else {
     asked[PRIOR_YEAR_KEYS.federalTax] = form.priorYearTax;
     asked[PRIOR_YEAR_KEYS.federalAgi] = form.priorYearAgi;
   }
@@ -163,10 +198,11 @@ export function resolve2210Info(inputs: ResolverInputs): Form2210FilingInfo {
   const farmer = farmerTest(inputs);
   const mustFile = farmer.isFarmer
     ? farmerFilesForm2210F(farmer)
-    : resolveMustFile(inputs.decisionByKey, {
+    : (exceptionApplies(inputs) ??
+      resolveMustFile(inputs.decisionByKey, {
         explicitKey: MUST_FILE_2210_KEY,
         fallbacks: mustFileFallbacks(inputs),
-      });
+      }));
   const dated = datedPayments(paymentFacts);
   const payments = dated && [
     ...(overpayment === undefined

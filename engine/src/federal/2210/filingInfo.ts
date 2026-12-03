@@ -10,6 +10,8 @@ export interface Form2210Answers {
   priorYearTax?: number;
   priorYearAgi?: number;
   noTwelveMonthReturn: boolean;
+  /* With no 12-month 2024 return: the no-liability exception (prior_year.no_liability_full_year_resident). */
+  noLiabilityFullYearResident?: boolean;
   jointReturn2024?: boolean;
   waiver?: { request: WaiverRequest; amount?: number };
   /* Box D: withholding on its counted days, as stated; it must add up to line 6. */

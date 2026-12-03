@@ -120,9 +120,11 @@ function datedWithholdingGap(answers: Form2210Answers, lines: PartILines): strin
  *   (irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01).
  * - "If you didn't file a return for 2024 ... don't complete line 8. Instead,
  *   enter the amount from line 5 on line 9" (irs-2210-inst-2025::sec::line-19::b03).
- * The engine applies the exception through line 8 only: a stated 2024 tax of 0
- * gives no penalty, and "no 12-month return" figures one. So a person with no
- * 2024 tax must be recorded with a 2024 tax of 0, and Cade asks for it.
+ * The engine applies the exception, as 26 U.S.C. 6654(e)(2) does: with no
+ * 12-month 2024 return, Cade asks whether it applies
+ * (prior_year.no_liability_full_year_resident), and a yes takes the form off
+ * the return (resolveInfo.ts). A filed 12-month return with a 2024 tax of 0
+ * gives line 8 of 0, so no penalty either.
  */
 function formInputs(
   form: ReturnAccessor,
@@ -132,8 +134,9 @@ function formInputs(
   const amounts = partIReturnAmounts(form, info);
   const waits =
     answers.jointReturn2024 === undefined ||
-    (!answers.noTwelveMonthReturn &&
-      (answers.priorYearTax === undefined || answers.priorYearAgi === undefined)) ||
+    (answers.noTwelveMonthReturn
+      ? answers.noLiabilityFullYearResident === undefined
+      : answers.priorYearTax === undefined || answers.priorYearAgi === undefined) ||
     (answers.waiver?.request === "part" && answers.waiver.amount === undefined) ||
     answers.annualizedPeriodsIncomplete;
   if (!amounts || waits || !info.filingStatus) return "waiting";

@@ -129,16 +129,46 @@ describe("Form 2210: who files", () => {
     expect(result.value("form-2210", "0.line.box_c_annualized_income_method")).toBeUndefined();
   });
 
-  it("no 12-month 2024 return: no 2024 tax asked, and line 9 is line 5", () => {
+  it("no 12-month 2024 return: no 2024 tax asked; the no-liability exception is", () => {
     const facts = factsWith(
       bashere,
       { [PRIOR_YEAR_KEYS.federalTax]: undefined, [PRIOR_YEAR_KEYS.federalAgi]: undefined },
       [row(bashere, PRIOR_YEAR_KEYS.noTwelveMonthReturn, true)],
     );
     const result = evaluate(bashere, facts);
+    expect(result.files("form-2210")).toBe(true);
+    expect(result.missing).toEqual([PRIOR_YEAR_KEYS.noLiabilityFullYearResident]);
+    expect(result.line1040("line.38")).toBeUndefined();
+  });
+
+  /*
+   * Law audit 2210-F2: "You had no tax liability for 2024, you were a U.S.
+   * citizen or resident alien for the entire year ..., and your 2024 tax return
+   * was (or would have been had you been required to file) for a full 12 months"
+   * (irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01; usc-26-2025::sec::s6654::e-2).
+   */
+  const noReturn = (exception: boolean) =>
+    factsWith(
+      bashere,
+      { [PRIOR_YEAR_KEYS.federalTax]: undefined, [PRIOR_YEAR_KEYS.federalAgi]: undefined },
+      [
+        row(bashere, PRIOR_YEAR_KEYS.noTwelveMonthReturn, true),
+        row(bashere, PRIOR_YEAR_KEYS.noLiabilityFullYearResident, exception),
+      ],
+    );
+
+  it("no 2024 return and the exception does not apply: line 8 blank, line 9 is line 5", () => {
+    const result = evaluate(bashere, noReturn(false));
     expect(result.missing).toEqual([]);
     expect(result.value("form-2210", "0.line.8_prior_year_tax_payment")).toBeUndefined();
     expect(result.value("form-2210", "0.line.9_required_annual_payment")).toBe(9352);
+  });
+
+  it("no 2024 return, no 2024 tax liability, a citizen all year: no penalty and no Form 2210", () => {
+    const result = evaluate(bashere, noReturn(true));
+    expect(result.files("form-2210")).toBe(false);
+    expect(result.line1040("line.38")).toBeUndefined();
+    expect(result.line1040("line.37")).toBe(1891);
   });
 });
 
