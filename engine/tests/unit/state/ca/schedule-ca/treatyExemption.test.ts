@@ -15,7 +15,7 @@ import {
   type OtherIncomeItem,
 } from "../../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../../src/index.js";
+import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
 import { treatyExemptionAddBack } from "../../../../../src/state/ca/schedule-ca/treatyExemption.js";
 import { decisionRow, identityFact } from "../../../../helpers/fixtureBuilders.js";
 import { irellaScenario as base } from "../../../../scenarios/synthetic/irella/index.js";
@@ -43,20 +43,36 @@ const decisions = [
   ),
 ];
 
-const californiaFacts = base.facts.map((row) =>
-  row.key.endsWith("address.state")
-    ? identityFact({
+/* irella's line 8z items, each treaty exemption with the California answer (schedule-ca-F29). */
+const withCaliforniaAnswer = (value: unknown, californiaExempt: boolean | undefined) =>
+  (value as OtherIncomeItem[]).map((item) =>
+    item.treatyExempt === true && californiaExempt !== undefined
+      ? { ...item, californiaExempt }
+      : item,
+  );
+
+const inCalifornia = (californiaExempt: boolean | undefined) =>
+  base.facts.map((row) => {
+    if (row.key.endsWith("address.state")) {
+      return identityFact({
         userId: base.userId,
         taxYear: base.taxYear,
         suffix: "address.state",
         value: "CA",
-      })
-    : row,
-);
+      });
+    }
+    return row.key === OTHER_INCOME_KEYS.otherItems
+      ? { ...row, value: withCaliforniaAnswer(row.value, californiaExempt) }
+      : row;
+  });
+
+const californiaFacts = inCalifornia(false);
 
 const withLine8z = (items: OtherIncomeItem[]): TaxFactRow[] =>
   californiaFacts.map((row) =>
-    row.key === OTHER_INCOME_KEYS.otherItems ? { ...row, value: items } : row,
+    row.key === OTHER_INCOME_KEYS.otherItems
+      ? { ...row, value: withCaliforniaAnswer(items, false) }
+      : row,
   );
 
 function fields(facts: TaxFactRow[]) {
@@ -69,7 +85,8 @@ function fields(facts: TaxFactRow[]) {
   const read = (formId: string, fieldId: string) =>
     result.forms.get(formId)?.fields.find((field) => field.fieldId === `${formId}.${fieldId}`)
       ?.result;
-  return { read };
+  const pending = pendingInputs(result).pendingFacts;
+  return { read, pending };
 }
 
 describe("Schedule CA (540) line 8z column C: a treaty exemption", () => {
@@ -154,11 +171,33 @@ describe("Schedule CA (540) line 8z column C: a treaty exemption", () => {
     expect(
       treatyExemptionAddBack({
         otherIncomeItems: [
-          { description: "a", amount: -5000, treatyExempt: true },
-          { description: "b", amount: -1200.4, treatyExempt: true },
+          { description: "a", amount: -5000, treatyExempt: true, californiaExempt: false },
+          { description: "b", amount: -1200.4, treatyExempt: true, californiaExempt: false },
         ],
       }),
     ).toBe(6200);
+  });
+});
+
+/*
+ * schedule-ca-F29: "enter that amount on line 8z, column C as a positive
+ * number, unless it is specifically exempted for state purposes"
+ * (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b15).
+ */
+describe("a treaty exemption California also exempts (schedule-ca-F29)", () => {
+  it("exempt for California too: no add-back, California AGI is federal AGI", () => {
+    const { read } = fields(inCalifornia(true));
+    expect(read("schedule-ca", "1.line.b8z_federal")).toMatchObject({ ok: true, value: -5000 });
+    expect(read("schedule-ca", "1.line.b8z_additions")).toMatchObject({ ok: false });
+    expect(read("form-540", "line.17_ca_agi")).toMatchObject({ ok: true, value: 26400 });
+  });
+
+  it("not answered: asks for the line 8z items, and column C and Form 540 line 17 wait", () => {
+    const { read, pending } = fields(inCalifornia(undefined));
+    expect(pending).toContain(OTHER_INCOME_KEYS.otherItems);
+    expect(read("schedule-ca", "1.line.b8z_additions")).toMatchObject({ ok: false });
+    expect(read("schedule-ca", "1.line.b8z_additions")).not.toMatchObject({ unsupported: true });
+    expect(read("form-540", "line.17_ca_agi")).toMatchObject({ ok: false });
   });
 });
 

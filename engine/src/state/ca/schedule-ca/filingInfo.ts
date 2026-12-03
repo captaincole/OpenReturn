@@ -78,6 +78,8 @@ export interface ScheduleCaFilingInfo
       | "alimonyPaidDeductible"
       | "alimonyPaidAgreementDate"
       | "alimonyRecipientSsn"
+      // Line 8z: a treaty exemption waits for its California answer (treatyAnswers.ts).
+      | "otherIncomeItems"
     >,
     // Line 30: the answers that change the standard deduction (standardDeduction.ts).
     Pick<Form540FilingInfo, "form540Answers">,

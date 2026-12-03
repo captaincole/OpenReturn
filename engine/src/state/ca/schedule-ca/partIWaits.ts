@@ -7,6 +7,7 @@
  */
 
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { treatyAnswerMissing } from "./treatyAnswers.js";
 
 const waitsFor = (answer: unknown) =>
   typeof answer === "object" && answer !== null && "waits" in answer;
@@ -23,12 +24,16 @@ function activityWaits(info: ScheduleCaFilingInfo): boolean {
   );
 }
 
-/* Lines 1h, 2, 7a, 8z and line 14: FTB 3913, the 1099-INT rates, Schedule D (540), FTB 3803. */
+/*
+ * Lines 1h, 2, 7a, 8z and line 14: FTB 3913, the 1099-INT rates, Schedule D
+ * (540), FTB 3803, a treaty exemption's California answer (treatyAnswers.ts).
+ */
 function incomeWaits(info: ScheduleCaFilingInfo): boolean {
   const scheduleD = info.mustFile?.["schedule-d-ca"]?.value === true;
   const figures = info.scheduleDCaFigures;
   return (
     info.caTreasuryInterest === "waits" ||
+    treatyAnswerMissing(info.otherIncomeItems) ||
     info.childIncomeLine8z?.kind === "waits" ||
     (info.mustFile?.["form-3913"]?.value === true && info.caMovingWaits === true) ||
     (scheduleD &&
