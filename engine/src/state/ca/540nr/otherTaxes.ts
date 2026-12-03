@@ -1,8 +1,10 @@
 /* Form 540NR other taxes: lines 71 to 74. */
 
+import { isUnsupported } from "../../../lineAmount.js";
 import { numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { competesRecaptureWaits } from "../3531/creditUsed.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
+import { line63TaxAfterCredits } from "./credits.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRLine } from "./form540NRBinding.js";
 import { behavioralHealthServicesTax } from "./lines.js";
@@ -78,7 +80,9 @@ export const line74TotalTax: Form540NRLine<"2.line.74_total_tax"> = (form, info)
   const gap = gapFor(info, ...OTHER_TAX_FORMS);
   if (gap) return gap;
   if (historicRehabRecaptureWaits(info) || competesRecaptureWaits(info)) return undefined;
-  const tax = form["2.line.63_tax_after_credits"];
+  // Line 63 as figured: the accessor reads its gap (a credit form, lines 62 and 63) as blank.
+  const tax = line63TaxAfterCredits(form, info);
+  if (isUnsupported(tax)) return tax;
   if (typeof tax !== "number") return undefined;
   // With Schedule P (540NR) filed, line 71 always holds an amount: no total without it.
   const amt = form["2.line.71_alternative_minimum_tax"];
