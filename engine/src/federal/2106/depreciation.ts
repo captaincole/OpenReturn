@@ -6,6 +6,7 @@
 
 import type { Form2106VehicleDepreciation } from "../../facts/index.js";
 import { atLeast, roundDollars } from "../../money.js";
+import { HEAVY_SUV_SECTION_179_LIMIT } from "../4562/vehicleLimits.js";
 
 /*
  * Line 36 for a car placed in service in 2025: $20,200 when the section 168(k)
@@ -29,9 +30,6 @@ export const LIMIT_IN_2025_BY_YEAR_PLACED: Readonly<Record<number, number>> = {
   2021: 5_860,
   2020: 5_760,
 };
-
-/* "The portion of the vehicle's cost taken into account ... is limited to $31,300" (irs-2106-inst-2025::sec::line-31::b03). */
-export const HEAVY_SUV_SECTION_179_COST_LIMIT = 31_300;
 
 /*
  * The special allowance: 100% for property acquired after January 19, 2025,
@@ -165,9 +163,13 @@ export function applicableLimit(
 /*
  * Section 179 (irs-2106-inst-2025::sec::line-31::b02, b03): "multiply the part of
  * the cost of the vehicle that you choose to expense by the percentage on line
- * 14", the cost first held to the line 36 limit (the published example: the
- * smaller of $25,000 and $20,200, × 0.75 = $15,150) and, for a heavy SUV, to
- * $31,300. Only a 2025 car over 50% business use.
+ * 14", held to the line 36 limit times line 14 (the published example: the
+ * smaller of $25,000 and $20,200, × 0.75 = $15,150). For a heavy SUV, "the
+ * portion of the vehicle's cost taken into account" is at most $31,300 (Form
+ * 4562's limit), and the limits of section 179(b) "are applied to the portion
+ * of the cost attributable to the trade or business use"
+ * (cfr-26-2025::sec::s1.179-1::d-1): the business-use cost, then $31,300. Only
+ * a 2025 car over 50% business use.
  */
 export function section179Deduction(
   depreciation: Form2106VehicleDepreciation,
@@ -175,11 +177,13 @@ export function section179Deduction(
   limit: number | undefined,
 ): number {
   if (businessUse <= MORE_THAN_HALF) return 0;
-  let cost = Math.min(atLeast(0, depreciation.section179Cost), depreciation.basis);
-  if (depreciation.heavySportUtilityVehicle)
-    cost = Math.min(cost, HEAVY_SUV_SECTION_179_COST_LIMIT);
-  if (limit !== undefined) cost = Math.min(cost, limit);
-  return roundDollars(cost * businessUse);
+  const chosen = Math.min(atLeast(0, depreciation.section179Cost), depreciation.basis);
+  const businessCost = chosen * businessUse;
+  const suvCap = depreciation.heavySportUtilityVehicle
+    ? HEAVY_SUV_SECTION_179_LIMIT
+    : Number.POSITIVE_INFINITY;
+  const limitCap = limit === undefined ? Number.POSITIVE_INFINITY : limit * businessUse;
+  return roundDollars(Math.min(businessCost, suvCap, limitCap));
 }
 
 /*

@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { EmployeeBusinessExpensesFactValue } from "../../../../src/facts/index.js";
+import { sectionDLines } from "../../../../src/federal/2106/depreciation.js";
 import { california, federal, LINE_10, SCHEDULE_1_LINE_12 } from "./harness.js";
 
 /* A fee-basis official with no vehicle and only the amounts named. */
@@ -49,5 +50,24 @@ describe("2106-F1: each column of line 8 counts on its own", () => {
   it("a reservist's excess still reaches line 1a", () => {
     const run = california.evaluate([california.expenses("reserve")]);
     expect(run.value("form-1040", "line.1a")).toBe(65400 + 296);
+  });
+});
+
+describe("2106-F3: the heavy SUV limit is on the business-use cost", () => {
+  it("an $80,000 SUV at 75%: section 179 is $31,300, line 38 $37,040", () => {
+    const lines = sectionDLines({
+      depreciation: {
+        basis: 80000,
+        method: "200_db",
+        subjectToPassengerAutomobileLimits: false,
+        heavySportUtilityVehicle: true,
+        section179Cost: 80000,
+        specialAllowance: "elected_out",
+      },
+      placedInService: "2025-03-01",
+      businessUse: 0.75,
+      ownerWages: 90000,
+    });
+    expect(lines).toMatchObject({ line31: 31300, line32: 28700, line34: 5740, line38: 37040 });
   });
 });
