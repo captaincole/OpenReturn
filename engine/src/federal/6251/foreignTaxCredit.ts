@@ -8,11 +8,10 @@ import type { Unsupported } from "../../types.js";
 import { claimsByElection, foreignTaxCredit } from "../1116/credit.js";
 import type { Form1116FilingInfo } from "../1116/filingInfo.js";
 import { isGap } from "../1116/lines.js";
-import { negativeReportingYearTax } from "../8978/receivers.js";
-import { scheduleJRefigure } from "../schedule-j/form.js";
 import { partIGap, type AmtInfo } from "./adjustments.js";
 import { amtForeignTaxCreditOf } from "./amtForeignTaxCredit.js";
 import { partIIIGap } from "./partIII.js";
+import { regularTaxBeforeCredit } from "./regularTax.js";
 
 type Accessor = { readonly [fieldId: string]: unknown };
 type Value = number | Unsupported | undefined;
@@ -21,30 +20,17 @@ const LINE_7 = "form-6251.0.line.7_tax_on_line_6";
 const LINE_10 = "form-6251.0.line.10_regular_tax_less_credits";
 
 /*
- * Line 10 (irs-6251-inst-2025::sec::line-10::b01–b02): Form 1040 line 16 (less
- * any Form 4972 tax) and Schedule 2 line 1z, minus Schedule 3 line 1, and minus
- * "any negative amount reported on Form 8978, line 14 (treated as a positive
- * number)" (federal/8978/receivers.ts). With Schedule J, line 16 is refigured
- * "without using Schedule J" (::line-10::b02; schedule-j/form.ts). A gap in
- * Schedule 3 line 1, in Form 8978 or in that refigured tax is a gap here.
+ * Line 10 (irs-6251-inst-2025::sec::line-10::b01–b02): the regular tax before
+ * the credit (regularTax.ts), minus Schedule 3 line 1 and the negative Form
+ * 8978 line 14. A gap in Schedule 3 line 1, in Form 8978 or in the Schedule J
+ * refigured tax is a gap here.
  */
 export function line10Of(form: Accessor, info: Form1116FilingInfo): Value {
-  const reported = numberOrBlank(form["form-1040.line.16"]);
-  if (reported === undefined) return undefined;
-  const refigure = scheduleJRefigure(form, info);
-  if (refigure === undefined || typeof refigure === "object") return refigure;
-  const line16 = reported + refigure;
+  const before = regularTaxBeforeCredit(form, info);
+  if (before === undefined || isGap(before)) return before;
   const credit = foreignTaxCredit(form, info);
   if (isGap(credit)) return credit;
-  const partnerReduction = negativeReportingYearTax(info);
-  if (typeof partnerReduction !== "number") return partnerReduction;
-  const form4972Tax = info.mustFile?.["form-4972"]?.value === true ? info.form4972Tax : 0;
-  const tax = sum(
-    line16,
-    -sum(form4972Tax),
-    form["schedule-2.0.line.1z_total_lines_1a_through_1y"],
-  );
-  return atLeast(0, tax - sum(credit) - partnerReduction);
+  return atLeast(0, before.tax - sum(credit) - before.partnerReduction);
 }
 
 /*

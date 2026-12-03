@@ -6,6 +6,7 @@
 
 import {
   FOREIGN_ASSET_KEYS,
+  FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
   SPOUSE_KEYS,
   makeDividendFactKey,
@@ -127,6 +128,12 @@ const foreignIncomeFacts: TaxFactRow[] = [
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0, "Verbal, 2026-11-23: none."),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, "Verbal, 2026-11-23: none."),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal, 2026-11-23: all of the foreign tax is creditable (the common case).",
+  ),
 ];
 
 const idFact = (suffix: string, value: string) =>

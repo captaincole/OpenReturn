@@ -12,6 +12,7 @@
  */
 
 import type { DepreciationAssetLink } from "./depreciation.js";
+import type { PassiveCreditActivity } from "./generalBusinessCredit.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -98,6 +99,16 @@ export interface RefuelingPropertyFactValue {
    * Asked when the return has a 2025 asset it could be (federal/4562/creditBasis.ts).
    */
   depreciationAsset?: DepreciationAssetLink;
+  /*
+   * The business use is in a passive activity of the taxpayer (section 469): a
+   * trade or business without material participation, or a rental. The
+   * business credit then goes in Form 3800 column (d) and through Form
+   * 8582-CR (federal/3800/ownBusinessUse.ts). Asked for business use when the
+   * return has an activity that can be passive; absent otherwise (not passive).
+   */
+  passive?: boolean;
+  /* The passive activity, for the Form 8582-CR worksheets; asked when passive is true. */
+  passiveActivity?: PassiveCreditActivity;
 }
 
 export interface RefuelingPropertyFact {

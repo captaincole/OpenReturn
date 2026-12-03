@@ -6,6 +6,7 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
   INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY,
   INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
@@ -197,6 +198,12 @@ export const marillinFacts: TaxFactRow[] = [
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral, 0, `${VERBAL}: none.`),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, `${VERBAL}: none.`),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    `${VERBAL}: all of the foreign tax is creditable (the common case).`,
+  ),
   fact(
     "foreign",
     INTERNATIONAL_BOYCOTT_REPORT_KEY,

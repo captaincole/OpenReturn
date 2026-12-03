@@ -1,5 +1,5 @@
 /*
- * What the resolver reads for lines 2b, 2d, 2f, 2j to 2t and 3: the stated
+ * What the resolver reads for lines 2a, 2b, 2d, 2f, 2j to 2t and 3: the stated
  * adjustments (AMT_ADJUSTMENT_KEYS) and the trust and estate K-1 box 12 items.
  */
 
@@ -18,6 +18,7 @@ const PART_III_DETAIL = "part_of_code_a";
 const STATEMENT_DETAIL = "own_line";
 
 const NUMBER_KEYS = [
+  "gstTaxOnIncomeDistributions",
   "taxRefundsOnLine8z",
   "depletion",
   "atnolCarryover",

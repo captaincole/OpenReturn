@@ -127,6 +127,8 @@ describe("a foreign account's own statement", () => {
       }),
       row("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0),
       row("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false),
+      // Form 1116 asks whether all of the tax is creditable (law audit 1116-F11).
+      row("foreign", FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable, false),
     ]);
     const set = run.set() as {
       copies: Array<{ columns: Array<{ partII: unknown }>; line24: number }>;

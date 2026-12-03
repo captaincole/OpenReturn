@@ -6,8 +6,10 @@
 
 import {
   ADJUSTMENT_KEYS,
+  AMT_ADJUSTMENT_KEYS,
   AMT_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
+  CARRYOVER_FILING_STATUS_CHANGED_KEY,
   CA_EITC_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
   CA_MISC_DEDUCTION_KEYS,
@@ -129,12 +131,14 @@ const DOCUMENT_FACTS = [
 
 /* support.test.ts fails when a resolver reads a key that is missing here. */
 export const SIMPLE_FACT_KEYS = new Set<string>([
+  CARRYOVER_FILING_STATUS_CHANGED_KEY,
   ...Object.values(HSA_COVERAGE_KEYS),
   ...Object.values(PRIOR_YEAR_KEYS),
   ...Object.values(HOUSEHOLD_EMPLOYMENT_KEYS),
   ...Object.values(HOME_ENERGY_KEYS),
   ...Object.values(INVESTMENT_INTEREST_KEYS),
   ...Object.values(AMT_KEYS),
+  AMT_ADJUSTMENT_KEYS.gstTaxOnIncomeDistributions,
   ...Object.values(CA_MISC_DEDUCTION_KEYS),
   ...Object.values(CAPITAL_LOSS_CARRYOVER_KEYS),
   ...Object.values(RENTAL_KEYS),
