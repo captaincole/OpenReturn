@@ -22,6 +22,13 @@ export interface ScheduleRdpScope {
    * without it.
    */
   partnerCalifornia?: RdpPartnerCaliforniaValue;
+  /*
+   * A separate return with no Form 8958: whether this filing's federal return
+   * already reports its half of the couple's community income
+   * (facts/kinds/caRdp.ts, RDP_COMMUNITY_INCOME_SPLIT_KEY). Absent when Form
+   * 8958 files or the return is joint.
+   */
+  communityIncome?: "split" | "not_split" | "waits";
 }
 
 /*

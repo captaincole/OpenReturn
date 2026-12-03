@@ -65,5 +65,6 @@ export function worksheetInput(
     required: scope.required,
     socialSecurityGap: hasExclusion(info) ? SOCIAL_SECURITY_WITH_EXCLUSIONS : undefined,
     studentLoanGap: studentLoanGap(info),
+    communityIncome: scope.communityIncome,
   };
 }

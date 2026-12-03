@@ -73,15 +73,18 @@ Doubts with no conflicting text. Each is done, or says why not.
 9. **Schedule CA (540) lines 2a to 6a take the sum of the TP1 and TP2 boxes.**
    Done. The worksheet has no column D there; Schedule CA's line is one box.
    No dollars.
-10. **A separate California return (married/RDP filing separately).** Not
-    now: community property splits need each partner's community income,
-    which no fact holds. "All adjustments for community property will be made
-    in column C" (`::column-b::b01`), but lines 1a to 1d, 1f, 1g and most
-    others have no column C box. The engine takes the stated adjustments of
-    the lines that have one and figures the $1,500 capital loss limit. When
-    the federal return already splits community income (the 2010 IRS memo,
-    `::ftb-pub-737-2025-page-3::b02`), no other change is needed. Dollars:
-    yes, for community income the federal return did not split.
+10. **A separate California return (married/RDP filing separately).** Done
+    (law audit schedule-rdp-F2). "All adjustments for community property
+    will be made in column C" (`::column-b::b01`), but lines 1a to 1d, 1f,
+    1g and most others have no column C box, so the split is made on the
+    federal return, as the 2010 IRS memo asks
+    (`::ftb-pub-737-2025-page-3::b02`): Form 8958's items
+    (`community_property.item.*`) make this filing's Form 1040 report its
+    half (`federal/1040/communityProperty.ts`). Without them the worksheet
+    asks `ca_rdp.community_income_split`: true keeps column A; false is a
+    named gap that asks for the items. The engine takes the stated
+    adjustments of the lines that have a box and figures the $1,500 capital
+    loss limit.
 11. **A former RDP who files single files by the explicit decision only.**
     Done. Its California and federal statuses match, so the engine asks for
     no adjustment and figures no limit again; stated adjustments apply.

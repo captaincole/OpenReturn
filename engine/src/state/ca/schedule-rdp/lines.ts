@@ -107,7 +107,18 @@ export interface WorksheetInput {
   /* Why the couple's line 6b or line 21 is not figured, when a reason applies. */
   socialSecurityGap?: string;
   studentLoanGap?: string;
+  /* A separate return with no Form 8958: whether column A already holds this filing's half of the community income. */
+  communityIncome?: "split" | "not_split" | "waits";
 }
+
+/*
+ * "When RDPs file separate returns, each RDP reports ... One-half of the
+ * community income" (ftb-pub-737-2025::sec::page-6-ftb-pub-737-2025::b02).
+ * Lines 1a to 1d, 2b and 3b have no column C box, so the split is made on
+ * the federal return, with Form 8958's items.
+ */
+export const COMMUNITY_INCOME_NOT_SPLIT =
+  "A separate RDP return whose federal return reports this filing's own earnings in full: each partner reports half of the community income (FTB Pub. 737), and the engine splits it only from Form 8958's items. State each community property item (community_property.item.*) so this filing's federal return reports its half.";
 
 /* A line's column amounts, read by line name ("1a", "b9a", "c27"). */
 export type ColumnOf = (line: string) => number | undefined;
@@ -181,7 +192,7 @@ export function statedAdjustment(input: WorksheetInput, row: RdpRow): number | u
 /* Column D waits: this filing's return, the partner's return or a required answer is not in yet. */
 export function worksheetWaits(input: WorksheetInput): boolean {
   if (input.ownAgi === undefined || input.ownTotalIncome === undefined) return true;
-  if (input.ownNetCapital === undefined) return true;
+  if (input.ownNetCapital === undefined || input.communityIncome === "waits") return true;
   if (input.mode === "joint" && (!input.partner || partnerAnswersMissing(input.partner))) {
     return true;
   }

@@ -10,10 +10,12 @@ import {
   CA_FILING_STATUS_KEY,
   isSocialSecurityFactKey,
   MORTGAGE_KEYS,
+  RDP_COMMUNITY_INCOME_SPLIT_KEY,
   RDP_PARTNER_CALIFORNIA_KEY,
   RDP_PARTNER_RETURN_KEY,
   rdpAdjustmentKey,
   readRdpAdjustments,
+  readRdpCommunityIncomeSplit,
   readRdpPartnerCalifornia,
   readRdpPartnerReturn,
   readTraditionalIraFact,
@@ -23,6 +25,7 @@ import {
   type RdpPartnerCaliforniaValue,
   type RdpPartnerReturnValue,
 } from "../../../facts/index.js";
+import { resolve8958Info } from "../../../federal/8958/resolveInfo.js";
 import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
 import type { MustFileResolution } from "../../../filingInfo.js";
 import { sum } from "../../../money.js";
@@ -36,7 +39,7 @@ import {
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import type { FilingStatus } from "../../../values.js";
-import type { ScheduleRdpFilingInfo } from "./filingInfo.js";
+import type { ScheduleRdpFilingInfo, ScheduleRdpScope } from "./filingInfo.js";
 import { partnerAnswersMissing, type RdpMode } from "./lines.js";
 
 export const MUST_FILE_SCHEDULE_RDP_KEY = "decisions.scope.must_file_schedule_rdp";
@@ -189,10 +192,29 @@ function completePartnerCalifornia(inputs: ResolverInputs): RdpPartnerCalifornia
     : stated;
 }
 
+/*
+ * A separate return: "each RDP reports half of the community property plus all
+ * separate income" (ftb-pub-737-2025::sec::division-of-income::b01). With
+ * Form 8958's items, this filing's federal return reports that half
+ * (federal/1040/communityProperty.ts); without them the couple says whether it
+ * already does. Undefined on a joint return or with Form 8958.
+ */
+function communityIncomeOf(
+  inputs: ResolverInputs,
+  mode: RdpMode,
+): ScheduleRdpScope["communityIncome"] {
+  if (mode !== "separate") return undefined;
+  if (resolve8958Info(inputs).mustFile?.["form-8958"]?.value === true) return undefined;
+  const split = readRdpCommunityIncomeSplit(inputs.facts);
+  if (split === undefined) return "waits";
+  return split ? "split" : "not_split";
+}
+
 export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilingInfo {
   const mustFile = scheduleRdpMustFile(inputs);
   if (mustFile.value !== true) return { mustFile: { "schedule-rdp": mustFile } };
   const mode = modeOf(inputs);
+  const communityIncome = communityIncomeOf(inputs, mode);
   const partner = mode === "joint" ? readRdpPartnerReturn(inputs.facts) : undefined;
   const stated = readRdpAdjustments(inputs.facts);
   const required = requiredAdjustments(inputs, mode, partner);
@@ -211,8 +233,11 @@ export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilin
           : {}),
         ...partnerIdentity(inputs),
         ...Object.fromEntries(required.map((line) => [rdpAdjustmentKey(line), stated[line]])),
+        ...(communityIncome
+          ? { [RDP_COMMUNITY_INCOME_SPLIT_KEY]: readRdpCommunityIncomeSplit(inputs.facts) }
+          : {}),
       }),
     },
-    scheduleRdp: { mode, partner, stated, required, partnerCalifornia },
+    scheduleRdp: { mode, partner, stated, required, partnerCalifornia, communityIncome },
   };
 }

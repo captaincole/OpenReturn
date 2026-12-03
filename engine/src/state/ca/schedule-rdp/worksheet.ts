@@ -8,9 +8,10 @@
 
 import { isUnsupported, type LineAmount } from "../../../lineAmount.js";
 import { sum, sumOrBlank } from "../../../money.js";
-import type { Unsupported } from "../../../types.js";
+import { unsupported, type Unsupported } from "../../../types.js";
 import {
   capitalGainOrLoss,
+  COMMUNITY_INCOME_NOT_SPLIT,
   columnTotals,
   ownColumnGap,
   partnerColumnGap,
@@ -172,7 +173,9 @@ export function rdpWorksheet(input: WorksheetInput): Worksheet {
   writeTotals(cells, "a", own, { b10: ownGap, c27: ownGap });
   if (input.mode === "joint") writeTotals(cells, "b", partner, { c27: partnerGap });
   if (worksheetWaits(input)) return cells;
-  const gate = ownGap ?? partnerGap;
+  const notSplit =
+    input.communityIncome === "not_split" ? unsupported(COMMUNITY_INCOME_NOT_SPLIT) : undefined;
+  const gate = notSplit ?? ownGap ?? partnerGap;
   if (gate) writeGate(input, cells, gate);
   else writeFigured(input, cells);
   return cells;

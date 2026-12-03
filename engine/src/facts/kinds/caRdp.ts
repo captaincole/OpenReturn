@@ -192,6 +192,27 @@ export function readRdpPartnerReturn(
 }
 
 /*
+ * A separate California return (or a former RDP's single one) reports "half of
+ * the community property plus all separate income"
+ * (ftb-pub-737-2025::sec::division-of-income::b01), and the worksheet copies
+ * column A from this filing's federal return (::column-a::b01). That return
+ * splits community income only through Form 8958's items
+ * (facts/kinds/communityProperty.ts). Without them this answer says whether
+ * column A is already right: true when the federal return reports this
+ * filing's half of the couple's community income and all its separate income,
+ * or the couple has no community income (all separate, or an agreement); false
+ * when it reports this filing's own earnings in full. Asked only then.
+ */
+export const RDP_COMMUNITY_INCOME_SPLIT_KEY = "ca_rdp.community_income_split";
+
+export function readRdpCommunityIncomeSplit(facts: ReadonlyArray<FactRow>): boolean | undefined {
+  const row = facts.find(
+    (fact) => fact.category === PARTNER_CATEGORY && fact.key === RDP_COMMUNITY_INCOME_SPLIT_KEY,
+  );
+  return typeof row?.value === "boolean" ? row.value : undefined;
+}
+
+/*
  * The column C lines whose adjustment the couple states, because the engine
  * does not figure it (ftb-pub-737-2025::sec::column-c::b01). Each value is the
  * signed change from column A plus column B to column D: positive when it
