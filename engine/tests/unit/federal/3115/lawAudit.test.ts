@@ -11,6 +11,7 @@ import type {
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import type { Form3115FilingInfo } from "../../../../src/federal/3115/filingInfo.js";
 import { adjustmentBindings } from "../../../../src/federal/3115/adjustment.js";
+import { missingAnswers } from "../../../../src/federal/3115/answers.js";
 import { adjustmentPeriod } from "../../../../src/federal/3115/lines.js";
 import { requestBindings } from "../../../../src/federal/3115/requests.js";
 import { evaluateScenario } from "../../../../src/index.js";
@@ -188,5 +189,55 @@ describe("3115-F17: line 25 checks both Yes and No for a form with items on both
   it("one basis only: one box", () => {
     expect(printed(adjustmentBindings, "3.line.25_cut_off_basis_yes", contractCosts)).toBe(false);
     expect(printed(adjustmentBindings, "3.line.25_cut_off_basis_no", contractCosts)).toBe(true);
+  });
+});
+
+describe("3115-F26: the small business changes need the section 448(c) gross receipts test", () => {
+  const overall = toAccrual.overallMethod as OverallMethodChange;
+  /* DCN 233 to the overall cash method, with inventory on hand (Schedule A line 2f). */
+  const toCash = (fields: Partial<AccountingMethodChangeFactValue>) => ({
+    ...toAccrual,
+    dcns: ["233"],
+    taxShelter: false,
+    overallMethod: {
+      ...overall,
+      presentMethod: "accrual" as const,
+      proposedMethod: "cash" as const,
+      inventoryOnHand: -40000,
+    },
+    ...fields,
+  });
+  const ineligible = (gaps: string[]) => gaps.some((gap) => gap.includes("small business"));
+
+  it("average gross receipts of $100,000,000: DCN 233 is not available, and the change waits", () => {
+    const change = toCash({ grossReceipts: [100_000_000, 100_000_000, 100_000_000] });
+    expect(ineligible(missingAnswers(change))).toBe(true);
+    const facts = withChange(`${CHANGE_PREFIX}cash-to-accrual`, () => change);
+    expect(evaluate(facts).missing).toEqual([`${CHANGE_PREFIX}cash-to-accrual`]);
+  });
+
+  it("average of $31,000,000 or less meets the test", () => {
+    const change = toCash({ grossReceipts: [31_000_000, 31_000_000, 31_000_000] });
+    expect(missingAnswers(change)).toEqual([]);
+  });
+
+  it("a tax shelter does not qualify, and the answer is asked when not stated", () => {
+    expect(ineligible(missingAnswers(toCash({ taxShelter: true })))).toBe(true);
+    expect(missingAnswers(toCash({ taxShelter: undefined }))).toContain(
+      "tax shelter (section 448(a)(3))",
+    );
+  });
+
+  it("a non-automatic change to the cash method with inventory needs the test too", () => {
+    const change = toCash({
+      automatic: false,
+      dcns: undefined,
+      changeType: "other",
+      otherChangeDescription: "x",
+      describedAsAutomatic: false,
+      userFee: 0,
+      grossReceipts: [40_000_000, 40_000_000, 40_000_000],
+    });
+    expect(ineligible(missingAnswers(change))).toBe(true);
   });
 });

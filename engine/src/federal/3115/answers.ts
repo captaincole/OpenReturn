@@ -6,6 +6,7 @@
 
 import type { AccountingMethodChangeFactValue } from "../../facts/kinds/accountingMethodChange.js";
 import { line26, yearOfChangeAmounts } from "./lines.js";
+import { asksReceiptsForTest, smallBusinessGaps } from "./smallBusiness.js";
 
 /* Lines 19a and 19b: the gross receipts of 3 tax years, or 4 for a long-term contract (lines-19a-and-19b::b01). */
 const GROSS_RECEIPTS_YEARS = 3;
@@ -104,6 +105,7 @@ function adjustmentGaps(
  */
 function grossReceiptsGaps(change: AccountingMethodChangeFactValue): string[] {
   const asked =
+    asksReceiptsForTest(change) ||
     change.overallMethod !== undefined ||
     change.inventories !== undefined ||
     change.costAllocation !== undefined ||
@@ -148,6 +150,7 @@ export function missingAnswers(
     ...examinationGaps(change),
     ...adjustmentGaps(change, changesOfYear),
     ...grossReceiptsGaps(change),
+    ...smallBusinessGaps(change),
     ...scheduleGaps(change),
   ];
 }

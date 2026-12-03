@@ -175,6 +175,12 @@ export interface AccountingMethodChangeFactValue {
   requestsConference: boolean;
   /* Lines 19a and 19b: gross receipts of the 1st, 2nd and 3rd (and 4th) tax years before 2025. */
   grossReceipts?: number[];
+  /*
+   * The applicant is a tax shelter (section 448(d)(3)), which may not use the
+   * cash method or a small business exception. Asked only for a change to the
+   * cash or a hybrid method or a small business DCN (federal/3115/smallBusiness.ts).
+   */
+  taxShelter?: boolean;
   /* Lines 20 and 24a, non-automatic changes only. */
   describedAsAutomatic?: boolean;
   userFee?: number;
