@@ -3,7 +3,7 @@
  * amount names the instruction that places it.
  */
 
-import { atLeast, sum } from "../../money.js";
+import { sum } from "../../money.js";
 import type { PartIIILines, PartIVDisposition, PartIVYearEnd } from "./lines.js";
 import { markToMarketOrdinary } from "./lines.js";
 import type { PartV } from "./partV.js";
@@ -18,7 +18,18 @@ export interface FundResults {
   otherIncome: number;
   /* Schedule D line 11: line 7c, a net long-term capital gain (::line-7c::b01; QUESTIONS.md, question 1). */
   capitalGain: number;
-  /* Form 1040 line 3b and Schedule B line 5: the nonexcess distributions (::line-15c::b01, ::line-15a::b01). Cents kept. */
+  /*
+   * The parts of capitalGain in the section 1(h) categories (::line-7c::b01):
+   * the 28% Rate Gain Worksheet line 4 and the Unrecaptured Section 1250 Gain
+   * Worksheet line 11 of Schedule D (DECISIONS.md, 8621-1).
+   */
+  capitalGainRate28: number;
+  capitalGainUnrecaptured1250: number;
+  /*
+   * Form 1040 line 3b and Schedule B line 5: the nonexcess distributions
+   * (::line-15c::b01, ::line-15a::b01), and a QEF's distribution taxed under
+   * section 301(c) (::line-8::b02). Cents kept.
+   */
   dividendsUsd: number;
   /* Form 1040 line 16, box 3 "1291TAX": line 16e (::line-16e::b01). */
   section1291Tax: number;
@@ -40,8 +51,9 @@ export interface FundResults {
   /* Why lines that take this fund's amounts cannot be figured. */
   gap?: string;
   /*
-   * A loss under the general rules: line 14c (::line-14c::b01), or a section
-   * 1291 fund's loss on line 15f (::line-15f::b01). It belongs on Form 8949,
+   * A loss under the general rules: line 14c (::line-14c::b01), or the loss of
+   * an actual sale on line 15f (::line-15f::b01); a deemed sale's loss is not
+   * recognized (line15.ts). It belongs on Form 8949,
    * which the engine does not fill from this form. 0 with no loss.
    */
   generalRulesLoss: number;
@@ -52,19 +64,20 @@ interface Parts {
   partIV?: { yearEnd?: PartIVYearEnd; sale?: PartIVDisposition };
   partV?: PartV;
   partVI?: PartVIColumn[];
+  qefDividendUsd?: number;
 }
 
 /* Form 8960 line 6 for a section 1291 fund: every excess distribution and gain (::b03; QUESTIONS.md, question 11). */
 function section1291Nii(partV: PartV | undefined): number {
   if (partV === undefined) return 0;
-  return sum(partV.line15.line15e2, partV.deemedDividend, atLeast(0, partV.line15.line15f));
+  return sum(partV.line15.line15e2, partV.deemedDividend, partV.line15.gainsUsd);
 }
 
 /* The amount when it is a loss (below 0); 0 otherwise. */
 const lossOnly = (amount: number | undefined) => (amount !== undefined && amount < 0 ? amount : 0);
 
 export function fundResults(parts: Parts, section1411gElection: boolean): FundResults {
-  const { partIII, partIV, partV, partVI } = parts;
+  const { partIII, partIV, partV, partVI, qefDividendUsd } = parts;
   const markToMarket = partIV ? markToMarketOrdinary(partIV.yearEnd, partIV.sale) : 0;
   const line16 = partV?.line16;
   const columns = partVI ?? [];
@@ -72,7 +85,9 @@ export function fundResults(parts: Parts, section1411gElection: boolean): FundRe
   return {
     otherIncome: sum(qefOrdinary, markToMarket, line16?.line16b),
     capitalGain: partIII?.line7c ?? 0,
-    dividendsUsd: partV?.line15.dividendsUsd ?? 0,
+    capitalGainRate28: partIII?.line7cRate28 ?? 0,
+    capitalGainUnrecaptured1250: partIII?.line7cUnrecaptured1250 ?? 0,
+    dividendsUsd: sum(partV?.line15.dividendsUsd, qefDividendUsd),
     section1291Tax: line16?.line16e ?? 0,
     section1291Interest: line16?.line16f ?? 0,
     deferredTaxDue: sum(...columns.map((column) => column.line23)),
@@ -88,6 +103,6 @@ export function fundResults(parts: Parts, section1411gElection: boolean): FundRe
     foreignTax: sum(partV?.line15.dividendForeignTax, line16?.generalRulesForeignTax),
     foreignIncomeUsd: sum(partV?.line15.dividendsUsd, line16?.currentYearDistributionsUsd),
     gap: partV?.line16Gap,
-    generalRulesLoss: sum(lossOnly(partIV?.sale?.line14c), lossOnly(partV?.line15.line15f)),
+    generalRulesLoss: sum(lossOnly(partIV?.sale?.line14c), partV?.line15.generalRulesLoss),
   };
 }

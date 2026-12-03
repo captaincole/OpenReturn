@@ -116,13 +116,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 22 — Modified AGI from line 13 (1st preceding tax year)
       "form-172.2.part2.22_modified_agi_1st_preceding": 43500,
       // Line 23 — Enter as a positive number any NOL carryback from a prior year that was deducted
-      "form-172.2.part2.23_nol_carryback_deducted_2nd_preceding": 25000,
+      "form-172.2.part2.23_nol_carryback_deducted_2nd_preceding": 0,
       // Line 23 — Enter as a positive number any NOL carryback from a prior year that was deducted
-      "form-172.2.part2.23_nol_carryback_deducted_1st_preceding": 10000,
+      "form-172.2.part2.23_nol_carryback_deducted_1st_preceding": 0,
       // Line 24 — Add lines 22 and 23 (2nd preceding tax year)
-      "form-172.2.part2.24_add_lines_22_23_2nd_preceding": 82000,
+      "form-172.2.part2.24_add_lines_22_23_2nd_preceding": 57000,
       // Line 24 — Add lines 22 and 23 (1st preceding tax year)
-      "form-172.2.part2.24_add_lines_22_23_1st_preceding": 53500,
+      "form-172.2.part2.24_add_lines_22_23_1st_preceding": 43500,
       // Line 25 — Total charitable contributions for Sch. A (Form 1040 or Form 1040-NR), or as pre
       "form-172.2.part2.25_total_charitable_contributions_2nd_preceding": 5000,
       // Line 25 — Total charitable contributions for Sch. A (Form 1040 or Form 1040-NR), or as pre

@@ -87,12 +87,16 @@ export const line16FromForm4972 = (_: unknown, info: Form1040FilingInfo) =>
 /*
  * MANUAL EDIT: line 16 also takes "Any tax from Form 8621, line 16e, relating
  * to a section 1291 fund" (irs-1040-inst-2025::sec::line-16::b01), every
- * fund's. The Form 8978 part is in federal/8978/receivers.ts.
+ * fund's. The Form 8978 part is in federal/8978/receivers.ts. A fund's
+ * Election B deferred tax (Form 8621 line 9c) is subtracted on line 24, and
+ * the engine does not figure it: the gap starts here, so lines 16 to 24
+ * never print a total tax without it.
  */
 function section1291Tax(info: Form1040FilingInfo): LineAmount {
   const totals = info.form8621Totals;
   if (totals === undefined) return 0;
   if (totals.gap !== undefined) return unsupported(totals.gap);
+  if (totals.electionBGap !== undefined) return unsupported(totals.electionBGap);
   return totals.amounts.section1291Tax;
 }
 

@@ -20,6 +20,13 @@ export const FIRST_LIMITED_LOSS_YEAR = 2018;
 export const TAXABLE_INCOME_LIMIT_RATE = 0.8;
 /* A carryover reaches 2025 from an earlier year only. */
 export const LAST_CARRYOVER_YEAR = 2024;
+/*
+ * A loss "arising in a taxable year beginning before January 1, 2018" carries
+ * "to each of the 20 taxable years following the taxable year of the loss"
+ * (usc-26-2025::sec::s172::b-1-A): a 2005 loss reaches 2025 as its 20th year;
+ * a loss of 2004 or earlier expired before 2025.
+ */
+export const FIRST_UNEXPIRED_LOSS_YEAR = 2005;
 
 export const LATER_YEAR_ROW_GAP =
   "An NOL carryover row names a year of loss after 2024; only a loss of an earlier year is carried to 2025.";
@@ -31,12 +38,16 @@ export interface CarryoverTotals {
   from2018: number;
 }
 
-/* The rows split by the 2018 line, each whole dollars; a gap reason when a row is not a prior year. */
+/*
+ * The rows split by the 2018 line, each whole dollars, without the expired
+ * rows; a gap reason when a row is not a prior year.
+ */
 export function carryoverTotals(rows: ReadonlyArray<NolCarryoverRow>): CarryoverTotals | string {
   if (rows.some((row) => row.yearOfLoss > LAST_CARRYOVER_YEAR)) return LATER_YEAR_ROW_GAP;
+  const unexpired = rows.filter((row) => row.yearOfLoss >= FIRST_UNEXPIRED_LOSS_YEAR);
   const totalOf = (limited: boolean) =>
     sum(
-      ...rows
+      ...unexpired
         .filter((row) => row.yearOfLoss >= FIRST_LIMITED_LOSS_YEAR === limited)
         .map((row) => roundDollars(row.carryoverTo2025)),
     );

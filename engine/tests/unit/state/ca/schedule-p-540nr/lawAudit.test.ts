@@ -149,10 +149,13 @@ describe("schedule-p-540nr-F1: military pay of a servicemember domiciled outside
     expect(run.value(SP("0.line.2_medical_dental_expenses"))).toBeUndefined();
   });
 
-  it("line 15 is a gap while Form 540NR line 19 still holds the military pay", () => {
+  it("line 15 takes Form 540NR line 19, which Schedule CA (540NR) line 1a column B takes the military pay out of", () => {
     const run = evaluate({ ...facts, [CA_MILITARY_PAY_KEY]: 80000 }, {}, RESIDENCY_CATEGORY);
-    expect(run.reason(SP("0.line.15_taxable_income"))).toContain("military pay");
-    expect(run.value(NR("2.line.71_alternative_minimum_tax"))).toBeUndefined();
+    expect(run.value("schedule-ca-540nr.0.line.1a_subtractions")).toBe(80000);
+    expect(run.reason(SP("0.line.15_taxable_income"))).toBeUndefined();
+    expect(run.value(SP("0.line.15_taxable_income"))).toBe(
+      run.value(NR("1.line.19_total_taxable_income")),
+    );
   });
 
   it("a stated pay of 0 changes nothing", () => {

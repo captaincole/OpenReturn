@@ -37,24 +37,30 @@ sentence of each item says "Done", or why the rest waits.
    business, Work as an employee ..., Casualty and theft losses resulting
    from a federally declared disaster, Moving expenses ..., or Rental
    property" (`general-instructions::b01`). The resolver cannot see the
-   lines. Default: a business loss (Schedule C, F, E or a K-1) or a casualty
-   files the form; with line 1 at 0 or more only line 1 prints (Step 2 of
-   `nol-steps::b01`: "If you do not have an NOL, stop here"). No dollars.
-   Checked again on 2026-12-01: the rule follows the instructions' list of
-   the losses that can make an NOL, so it stays. Employee expenses and moving
-   expenses are left out: they are "not deductible for most taxpayers for
-   2018 through 2025". A carryover alone does
-   not file the form; Schedule 1 line 8a still deducts it. The tax review
-   found that 18 committed scenarios now attach a Form 172 with only line 1
-   (tcb-us-005: line 1 $410,465), and only galina has an NOL. Not now: taking
-   the form off needs a "below 0" rule in `filesOnlyWithAmountOn` (Pattern
-   change, below), and no tax amount changes.
+   lines. Default: a business loss (Schedule C, F, E or a K-1, and Form 461's
+   list of the others: a Form 4797 or Form 4684 ordinary loss, a Form 4835
+   farm rental loss, a rental's prior-year unallowed loss), an employee
+   deduction Form 2106 still allows, an Armed Forces move (Form 3903) or a
+   casualty makes the return a candidate (`nolSources.ts`, 172-F1). The form
+   files only when its lines, figured on the settled return, show an NOL on
+   line 24, a carryover on line 23 or a carryback on Part II line 1, or wait or
+   have a gap (`whoFilesByLines.ts`, the spec's `filesWhenItsLines`): Form 172
+   figures "the amount of the NOL that is available for carrying back or
+   forward", and with line 1 at 0 or more "you don't have an NOL". Employee
+   and moving expenses count only where the engine still deducts them (Form
+   2106's reservists, performing artists, fee-basis officials and
+   impairment-related work expenses; Form 3903). A carryover alone does not
+   make a candidate; Schedule 1 line 8a still deducts it. Done (2026-12-03):
+   the 21 scenarios that attached a Form 172 with only line 1 no longer do.
 3. **The carryover on line 2.** Source: "Nonbusiness capital losses before
-   limitation" (the form). Default: the capital loss carryover (Schedule D
-   lines 6 and 14) is a nonbusiness capital loss. The form's arithmetic needs
-   it: line 16 includes it, and without it line 22 would not add back the
-   deduction it made. FTB 3805V reads it the same way. Changes dollars only
-   with a carryover. Done.
+   limitation" (the form) and the regulation: the carryover is business and
+   nonbusiness "in the same proportion" as the net capital loss of the year
+   it came from (`cfr-26-2025::sec::s1.172-3::b`). Default: the capital loss
+   carryover (Schedule D lines 6 and 14) is a nonbusiness capital loss but
+   for its stated business part (`nol.business_capital_loss_carryover`, asked
+   when an NOL is not ruled out), which goes on line 11 (172-F14). FTB 3805V
+   still reads all of it as nonbusiness. Changes dollars only with a
+   business part. Done.
 4. **Lines 2 and 3 from netted Schedule D lines.** A Schedule D line is the
    net of its rows. Default: line 2 adds the lines below 0 and the
    carryovers, line 3 the lines above 0 and line 13. Lines 4 and 5, and so the
@@ -92,10 +98,17 @@ sentence of each item says "Done", or why the rest waits.
     don't have an NOL". Default: blank. No dollars. Done.
 11. **The farming loss.** Source: the NOL "if only income and deductions from
     farming businesses ... were taken into account" (`when-to-use-an-nol::b02`).
-    Default: the net Schedule F loss on Schedule 1 line 6, capped by the NOL;
-    with a K-1 or a Form 4797 on the return it is a gap. Changes dollars when
-    a farm's SE tax deduction or a farm sale would count. Not now for the
-    gap: the text does not say how a K-1 farm item or a farm sale enters.
+    Default: the net Schedule F loss on Schedule 1 line 6, less the farms' own
+    deductions (172-F4, `farming.ts`): the self-employed health insurance of a
+    plan established under a farm (Schedule 1 line 17) and the farms' part of
+    the deductible part of SE tax (line 15), capped by the NOL. No text says
+    how to split line 15 among a person's businesses for an NOL; the engine
+    uses the gross-income share it uses for the same deduction in QBI
+    (`cfr-26-2025::sec::s1.199a-3::b-1-vi`). It changes dollars only when a
+    person has both a farm and another business on Schedule SE and the farms
+    have SE earnings. With a K-1 or a Form 4797 on the return it is a gap.
+    Not now for the gap: the text does not say how a K-1 farm item or a farm
+    sale enters.
 12. **Part II asks before it knows.** The resolver cannot see line 24. It
     asked the waiver on every return with a farm loss, also with no NOL
     (edarra: line 1 is +$91,250). Fixed on 2026-12-01: it asks only while
@@ -115,9 +128,11 @@ sentence of each item says "Done", or why the rest waits.
     asking from a line is a change to how forms are evaluated (Pattern
     change, below).
 13. **Line 26, "for any preceding tax year".** Default: the test runs per
-    column, and "had items based on AGI" is read as a line 6 amount other
-    than 0. The other refigure is a gap; so are gifts other than cash to 60%
-    organizations. Changes dollars only in the gap cases. Not now for the
+    column, and "had items based on AGI" is the year's answer (`agiItems`,
+    asked with a line 23 carryback) or a line 6 amount other than 0 (172-F21).
+    Line 26 refigures the cash gifts also when line 25 is 0 because AGI
+    allowed none, and is never below 0. The other refigure is a gap; so are
+    gifts other than cash to 60% organizations. Changes dollars only in the gap cases. Not now for the
     gaps: each needs the carryback year's full Schedule A, which no fact holds.
 14. **Lines 19 to 21.** Mortgage insurance premiums count "for tax years
     before 2022"; the carryback years are 2023 and 2024. Default: blank. No
@@ -127,9 +142,11 @@ sentence of each item says "Done", or why the rest waits.
     the NOL deduction is Form 1040 lines 1z to 7a, Schedule 1 line 10 without
     8a, less the adjustments and line 12e. A return with an item figured from
     AGI (itemized deductions, taxable social security, an IRA or student loan
-    deduction, Schedule 1-A, Forms 8582, 8815, 8839) makes line 8a a gap when
+    deduction, a qualified performing artist's expenses, Schedule 1-A, Forms
+    8582, 8815, 8839) makes line 8a a gap when
     a loss from 2018 on is carried. A loss before 2018 is deducted in full.
-    The engine does not check that an old loss has expired. Changes dollars on
+    A loss of 2004 or earlier has expired (20 years, section 172(b)(1)(A),
+    172-F5) and deducts nothing. Changes dollars on
     those gap returns only. Not now for the gap: it needs a second pass of
     the return (Pattern change, below).
 16. **The excess business loss worksheet.** Its line 1 reads "the amount from
@@ -148,7 +165,20 @@ sentence of each item says "Done", or why the rest waits.
     `tests/unit/state/ca/schedule-ca/line8a.test.ts`). Schedule CA (540NR)
     has no rules yet, so its line 8a waits with the rest of that form.
 
-18. **The fiscal-year and foreign-address spaces.** Source: "If you are a
+18. **The charitable carryover after a carryback (172-F34).** Source: "For
+    NOL carryover purposes, you must reduce any charitable contributions
+    carryover to the extent that the NOL carryover on line 10 is increased by
+    any adjustment to charitable contributions"
+    (`line-26-refigured-charitable-contributions::b01`; section 170(d)(1)(B)).
+    When line 27 is below 0, the carryback year's charitable carryover, and
+    so the stated `charitable.carryover` that Schedule A line 13 takes, is
+    too large. The engine does not reduce it: the reduction depends on line
+    10, line 10 on line 1, and line 1 on the 2025 Schedule A, so Schedule A
+    line 13 cannot read it in one pass. Changes dollars on such a return.
+    Needs a person: ask for the reduced carryover, or evaluate the return a
+    second time (Pattern change, below).
+
+19. **The fiscal-year and foreign-address spaces.** Source: "If you are a
     fiscal year filer ... enter the beginning and ending months of your
     fiscal year", and "If you have a foreign address ... also complete the
     spaces below that line" (`specific-instructions::b01`). Default: blank by
@@ -169,11 +199,6 @@ These are the proposals for a discussion.
   farming loss"), and the engine would add it to the pending inputs after the
   fixpoint. The bound and its gap would go.
 
-- **A form that files only with a loss.** Before: `filesOnlyWithAmountOn`
-  keeps a form only for an amount above 0, and a blank field of its own keeps
-  it too, so Form 172 stays on every return with a business loss, even with
-  no NOL. After: the spec could name a line that must be below 0 (Form 172
-  line 24), and Form 172 would file only with an NOL.
 - **Taxable income before the NOL deduction.** Before: line 8a is a gap for a
   loss from 2018 on when an item depends on AGI. After: the engine would
   evaluate the return a second time without line 8a and read taxable income
@@ -207,7 +232,7 @@ there is no NOL (doubts 2 and 10). Line 24 is blank in both.
 | Fields | Confidence |
 | --- | --- |
 | Header (name, SSN, address, phone, calendar year) | stated rule |
-| Header fiscal year and foreign address (5) | stated rule (blank by rule, doubt 18) |
+| Header fiscal year and foreign address (5) | stated rule (blank by rule, doubt 19) |
 | When Part II is asked (the wages bound) | own reading of a stated rule (doubt 12) |
 | Part I lines 1, 4, 5, 8–10, 13–15, 18–24 | published example with numbers (Pub. 536 (2022)) |
 | Part I lines 2, 3, 6, 7, 11, 12 (the sorting) | own reading of the named lists; gaps where unnamed |
