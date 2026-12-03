@@ -1,75 +1,36 @@
 import {
   ADJUSTMENT_KEYS,
   businessesOnReturn,
-  isDividendFactKey,
   ownerOf,
   type Section199AStatement,
 } from "../../facts/index.js";
-import { sum } from "../../money.js";
-import { factsInCategory, filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.js";
-import type { Unsupported } from "../../types.js";
+import { filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.js";
 import { FOREIGN_BUSINESS_QBI, ownersWithForeignBusiness } from "../2555/resolveInfo.js";
-import { isLossOrDeduction, isPortfolio } from "../passThrough/itemTypes.js";
-import { entityTitle, type PassThroughItem } from "../passThrough/items.js";
-import {
-  receivedOnReturn,
-  routedOnReturn,
-  withReceived,
-  type ReceivedItem,
-} from "../passThrough/receipts.js";
+import { entityTitle } from "../passThrough/items.js";
+import { receivedOnReturn, routedOnReturn } from "../passThrough/receipts.js";
 import type { RoutedEntity } from "../passThrough/routing.js";
 import { netProfit } from "../schedule-c/lines.js";
 import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
 import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
+import { farmRentalsWithoutQbiAnswer, qbiFarmRentals } from "./farmRentals.js";
 import { farmQbiBusiness, qbiFarms } from "./farms.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 import { withForm4797 } from "./form4797.js";
 import { withHealthPlanGaps } from "./healthInsurance.js";
+import { qbiIncomeMayExceedThreshold } from "./incomeBound.js";
+import { isBusinessLoss, lossTotal, reitPtpWithK1s } from "./reitPtpIncome.js";
 import { withSelfEmploymentShares } from "./selfEmploymentShares.js";
-
-/* 1099-DIV box 5, cents kept. Undefined with no 1099-DIV. */
-function form1099ReitDividends(inputs: ResolverInputs): number | undefined {
-  const divs = factsInCategory(inputs, "investment_income").filter((row) =>
-    isDividendFactKey(row.key),
-  );
-  return divs.length > 0
-    ? sum(...divs.map((row) => (row.value as { box5?: unknown }).box5))
-    : undefined;
-}
-
-/* A K-1 statement's section 199A dividends (irs-1041k1-inst-2025::sec::box-14-other-information::b05). */
-const statementReitDividends = ({ entity }: ReceivedItem) =>
-  entity.k1.section199A?.section199ADividends;
-
-/*
- * Qualified REIT dividends: 1099-DIV box 5 and each K-1 statement's section
- * 199A dividends (irs-1120sk1-inst-2025::sec::box-17-other-information::b13),
- * cents kept. Undefined with neither, and while a K-1 waits; the gap when a
- * K-1 is unsupported.
- */
-function reitDividendsWithK1s(inputs: ResolverInputs): number | Unsupported | undefined {
-  const own = form1099ReitDividends(inputs);
-  const receipt = receivedOnReturn(inputs, "qbi");
-  const withK1 = withReceived(own, receipt, statementReitDividends);
-  const anyK1 =
-    receipt.kind !== "received" ||
-    receipt.items.some((received) => (statementReitDividends(received) ?? 0) !== 0);
-  return anyK1 ? withK1 : own;
-}
-
-/* Qualified REIT dividends as a number, for the must-file and form-choice bounds. */
-export function qualifiedReitDividends(inputs: ResolverInputs): number | undefined {
-  const amount = reitDividendsWithK1s(inputs);
-  return typeof amount === "number" ? amount : form1099ReitDividends(inputs);
-}
+import { qbiStatutoryEmployees } from "./statutoryEmployees.js";
 
 /* The shared QBI slots, filled whichever QBI form files (Form 8995 or 8995-A). */
 export function resolveQbiInfo(inputs: ResolverInputs): QbiFilingInfo {
   const { businesses } = qbiBusinesses(inputs);
-  const reit = reitDividendsWithK1s(inputs);
+  // Line 6 / line 28: REIT dividends and qualified PTP income or loss (reitPtpIncome.ts).
+  const reit = reitPtpWithK1s(inputs);
   return {
     qualifiedReitDividends: typeof reit === "number" ? reit : undefined,
     qualifiedReitDividendsGap: typeof reit === "object" ? reit.reason : undefined,
+    qualifiedReitDividendsWaits: receivedOnReturn(inputs, "qbi").kind === "waiting" || undefined,
     qbiBusinesses: businesses.length > 0 ? businesses : undefined,
     qbiScheduleSEFiled: resolveScheduleSEInfo(inputs).mustFile?.["schedule-se"]?.value,
   };
@@ -104,15 +65,6 @@ function qbiRentals(inputs: ResolverInputs): QbiBusiness[] {
  */
 const TRUST_QBI_GAP = (name: string) =>
   `${name} (estate or trust K-1): QBI from an estate's or trust's trade or business on the section 199A statement is not modeled.`;
-
-/* A loss or deduction of the business itself: not portfolio, not a charitable contribution. */
-const isBusinessLoss = (item: PassThroughItem) =>
-  isLossOrDeduction(item.type, item.amount) &&
-  !isPortfolio(item.type) &&
-  item.type !== "charitable_contribution";
-
-const lossTotal = (items: PassThroughItem[]) =>
-  sum(...items.filter(isBusinessLoss).map((item) => Math.abs(item.amount ?? 0)));
 
 /*
  * The K-1's QBI this year. Losses a limit suspends are not QBI; "only the
@@ -260,11 +212,14 @@ function qbiPassThroughs(inputs: ResolverInputs): QbiBusiness[] {
     });
 }
 
-/* Rental properties whose QBI answer is missing: Cade asks for the property again. */
+/* Rental properties and farm rentals whose QBI answer is missing: Cade asks for the property again. */
 export function rentalsWithoutQbiAnswer(inputs: ResolverInputs): string[] {
-  return (resolveScheduleEInfo(inputs).rentalProperties ?? [])
-    .filter((property) => property.value.qualifiedBusiness === undefined)
-    .map((property) => property.factKey);
+  return [
+    ...(resolveScheduleEInfo(inputs).rentalProperties ?? [])
+      .filter((property) => property.value.qualifiedBusiness === undefined)
+      .map((property) => property.factKey),
+    ...farmRentalsWithoutQbiAnswer(inputs),
+  ];
 }
 
 /*
@@ -309,35 +264,45 @@ export function qbiBusinesses(inputs: ResolverInputs): {
   const sharedPlan = activities > 1 && (planDeduction ?? 0) > 0;
   const planGap = sharedPlan ? PLAN_DEDUCTION_GAP : undefined;
   const farmQbi = farms.map((farm) =>
-    farmQbiBusiness(farm, { activities, planDeduction, planGap }),
+    farmQbiBusiness(farm, {
+      activities,
+      planDeduction,
+      planGap,
+      incomeMayExceedThreshold: () => qbiIncomeMayExceedThreshold(inputs),
+    }),
   );
   return {
-    businesses: withForm4797(inputs, [
-      ...qbiRentals(inputs),
-      // MANUAL EDIT: a business whose health insurance deduction is a gap (healthInsurance.ts).
-      ...withHealthPlanGaps(
-        inputs,
-        withSelfEmploymentShares(inputs, [
-          ...withForeignBusinessGap(inputs, [
-            ...onReturn.map(({ key, value, owner }): QbiBusiness => ({
-              factKey: key,
-              kind: "business",
-              owner,
-              name: value.name ?? value.activity,
-              ein: value.ein,
-              specifiedService: value.specifiedService,
-              netProfit: netProfit(value, onReturnValues),
-              retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
-              qbiGap: planGap,
-              w2WagesPaid: value.w2WagesPaid,
-              qualifiedPropertyUbia: value.qualifiedPropertyUbia,
-            })),
-            ...farmQbi,
-            ...qbiPassThroughs(inputs),
+    businesses: [
+      ...withForm4797(inputs, [
+        ...qbiRentals(inputs),
+        ...qbiFarmRentals(inputs),
+        // MANUAL EDIT: a business whose health insurance deduction is a gap (healthInsurance.ts).
+        ...withHealthPlanGaps(
+          inputs,
+          withSelfEmploymentShares(inputs, [
+            ...withForeignBusinessGap(inputs, [
+              ...onReturn.map(({ key, value, owner }): QbiBusiness => ({
+                factKey: key,
+                kind: "business",
+                owner,
+                name: value.name ?? value.activity,
+                ein: value.ein,
+                specifiedService: value.specifiedService,
+                netProfit: netProfit(value, onReturnValues),
+                retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
+                qbiGap: planGap,
+                w2WagesPaid: value.w2WagesPaid,
+                qualifiedPropertyUbia: value.qualifiedPropertyUbia,
+              })),
+              ...farmQbi,
+              ...qbiPassThroughs(inputs),
+            ]),
           ]),
-        ]),
-      ),
-    ]),
+        ),
+      ]),
+      // MANUAL EDIT: a statutory employee's W-2 is a row whose QBI is a gap (statutoryEmployees.ts).
+      ...qbiStatutoryEmployees(inputs),
+    ],
     malformedKeys,
   };
 }

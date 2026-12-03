@@ -11,11 +11,13 @@ import {
   businessTin,
   qualifiedDividendsPlusNetCapitalGain,
   taxableIncomeBeforeQbi,
+  taxableIncomeBeforeQbiAmount,
 } from "../qbi/lines.js";
 import { namesOnReturn } from "../returnNames.js";
 import type { Form8995AFilingInfo } from "./filingInfo.js";
 import { aboveThreshold, needsScheduleA, partIBusinesses, qbiLimits } from "./lines.js";
-import { line29Carryforward, line30Combined, line40CarriedForward } from "./reitPtp.js";
+import { line30, line31, line32, line35, line36, line37, line39 } from "./partIV.js";
+import { line29Carryforward, line40CarriedForward } from "./reitPtp.js";
 import {
   AGGREGATION_GAP,
   isAggregated,
@@ -130,11 +132,14 @@ function line25(form: Read, info: Form8995AFilingInfo, column: Column): number |
 }
 
 /*
- * Line 2 without loss netting: a business's QBI (qbi/lines.ts businessQbi: Schedule
- * C line 31 less the deductible part of SE tax and the self-employed plan
- * deduction), or a rental's allowed income. No facts give SE health insurance; a
- * qualified loss carryforward files Schedule C (Form 8995-A), so line 2 here has
- * none. An SSTB in the phase-in range takes Schedule A (Form 8995-A) line 11.
+ * Line 2 without loss netting: a business's QBI (qbi/lines.ts businessQbi:
+ * Schedule C line 31 and Form 4797's ordinary amount, less the deductible part
+ * of SE tax, the self-employed plan deduction, the self-employed health
+ * insurance deduction of Form 7206 and the tips Schedule 1-A deducts), or a
+ * rental's allowed income. A qualified loss carryforward files Schedule C (Form
+ * 8995-A), and a K-1's carried loss with that schedule decided off is a gap
+ * (PRIOR_YEAR_QBI_LOSS_GAP), so line 2 here has none. An SSTB in the phase-in
+ * range takes Schedule A (Form 8995-A) line 11.
  */
 function qbiWithoutNetting(form: Read, info: Info, business: QbiBusiness): number | undefined {
   const qbi = needsScheduleA(form, info, business)
@@ -292,26 +297,16 @@ export function register(): void {
         info.qualifiedReitDividendsGap
           ? unsupported(info.qualifiedReitDividendsGap)
           : roundDollars(info.qualifiedReitDividends),
-      "1.line.31": (form) => {
-        const value = form["1.line.30"];
-        return typeof value === "number" ? roundDollars(value * 0.2) : undefined;
-      },
+      // MANUAL EDIT: lines 30 to 39 carry a gap or a wait of the lines they combine (partIV.ts).
+      "1.line.31": (form) => line31(form),
+      // A gap on Form 1040 line 11a, 12e or 13b is line 33's (law audit 8995-a-F5).
       "1.line.33": (form, info) => {
-        const income = taxableIncomeBeforeQbi(form, info);
-        return income === undefined ? undefined : atLeast(0, income);
+        const income = taxableIncomeBeforeQbiAmount(form, info);
+        return typeof income === "number" ? atLeast(0, income) : income;
       },
       "1.line.34": (form) => qualifiedDividendsPlusNetCapitalGain(form),
-      "1.line.36": (form) => {
-        const value = form["1.line.35"];
-        return typeof value === "number" ? roundDollars(value * 0.2) : undefined;
-      },
-      "1.line.37": (form) => {
-        const line32 = form["1.line.32"];
-        const line36 = form["1.line.36"];
-        return typeof line32 === "number" && typeof line36 === "number"
-          ? Math.min(line32, line36)
-          : undefined;
-      },
+      "1.line.36": (form) => line36(form),
+      "1.line.37": (form) => line37(form),
       // "Name(s) shown on return" (irs-8995a-face-2025::sec::face-header::b01): the shared rule.
       "0.header.name": (_, info) => namesOnReturn(info),
       "0.header.taxpayer_id": (_, info) => info.taxpayerSSN,
@@ -431,22 +426,12 @@ export function register(): void {
         return businesses.length > 0 ? num(form["0.line.16"]) : 0;
       },
       "1.line.29": (_, info) => line29Carryforward(info.reitPtpLossCarryforward),
-      "1.line.30": (form) => line30Combined(num(form["1.line.28"]), num(form["1.line.29"])),
-      "1.line.32": (form) =>
-        typeof form["1.line.27"] === "number"
-          ? sum(form["1.line.27"], form["1.line.31"])
-          : undefined,
-      "1.line.35": (form) =>
-        atLeast(
-          0,
-          sum(form["1.line.33"], form["1.line.34"] === undefined ? 0 : -form["1.line.34"]),
-        ),
+      "1.line.30": (form, info) => line30(form, info),
+      "1.line.32": (form) => line32(form),
+      "1.line.35": (form) => line35(form),
       "1.line.38": (form, info) => line38(form, info),
       // MANUAL EDIT: line 39 waits while a patron's box 6 answer (line 38) is open.
-      "1.line.39": (form, info) =>
-        typeof form["1.line.37"] === "number" && section199AgDeductions(info) !== undefined
-          ? sum(form["1.line.37"], form["1.line.38"])
-          : undefined,
+      "1.line.39": (form, info) => line39(form, section199AgDeductions(info) === undefined),
       // A K-1's unknown section 199A dividends leave line 28 a gap, and so the loss carried.
       "1.line.40": (form, info) =>
         info.qualifiedReitDividendsGap

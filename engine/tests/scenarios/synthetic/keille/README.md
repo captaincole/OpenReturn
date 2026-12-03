@@ -15,6 +15,7 @@ Forms that file: Form 1040, Schedule 1, Schedule E (page 2 only), Form 4835.
 | W-2, Marion Land Brokers | box 1 $112,000, box 2 $16,800 |
 | Real estate professional | yes |
 | Farm rental (stated from the farm's records) | hay shares $18,000; crop insurance $1,200; expenses $30,200 |
+| Farm rental a trade or business for the QBI deduction | no |
 
 ## Hand check
 
