@@ -109,9 +109,14 @@ function farmRentalScope(inputs: ResolverInputs): { triggers: string[]; waitingK
     };
   }
   const lossOrGap = (net: FarmRentalSummary["net"]) => net !== undefined && (isGap(net) || net < 0);
-  // A real estate professional's farm rental they materially participated in is not passive.
+  /*
+   * A real estate professional's farm rental is passive for California too:
+   * "Section 469(c)(7) of the Internal Revenue Code ... shall not apply"
+   * (ca-rtc-2025::sec::s17561::a; ca-3801-inst-2025::sec::material-participation-in-real-property-business-irc-section-469-c-7::b01),
+   * so the federal nonpassive mark does not keep it off (schedule-ca-F23).
+   */
   const triggers = info.farmRentals
-    .filter((farm) => lossOrGap(farm.net) && farm.nonpassive !== true)
+    .filter((farm) => lossOrGap(farm.net))
     .map((farm) => farm.factKey);
   const waits = info.farmRentals.some((farm) => farm.net === undefined);
   return { triggers, waitingKeys: waits ? [...(info.missingInputs?.["form-4835"] ?? [])] : [] };

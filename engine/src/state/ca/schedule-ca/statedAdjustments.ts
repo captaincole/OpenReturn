@@ -36,6 +36,8 @@ export interface ScheduleCaStatedInfo {
   /** Part II lines 19 and 20. */
   caUnreimbursedEmployeeExpenses?: number;
   caTaxPreparationFees?: number;
+  /** Part II line 21: the other expenses besides the investment fees (misc_deductions.other_expenses). */
+  caOtherExpenses?: number;
 }
 
 /* The box 3 total of every 1099-INT, in dollars. */
@@ -64,6 +66,7 @@ export function resolveStatedAdjustments(inputs: ResolverInputs): ScheduleCaStat
       CA_MISC_DEDUCTION_KEYS.unreimbursedEmployeeExpenses,
     ),
     caTaxPreparationFees: num(inputs, CA_MISC_DEDUCTION_KEYS.taxPreparationFees),
+    caOtherExpenses: num(inputs, CA_MISC_DEDUCTION_KEYS.otherExpenses),
   };
 }
 

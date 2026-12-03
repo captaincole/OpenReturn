@@ -26,4 +26,16 @@ export const CA_MISC_DEDUCTION_KEYS = {
    * (ca-540-sched-ca-inst-2025::sec::line-20-tax-preparation-fees::b01). Absent: none.
    */
   taxPreparationFees: "misc_deductions.tax_preparation_fees",
+  /*
+   * Line 21, the other expenses besides the investment fees: "the total amount
+   * you paid to produce or collect taxable income and manage or protect
+   * property held for earning income"
+   * (ca-540-sched-ca-inst-2025::sec::line-21-other-expenses::b01; IRC section
+   * 212(1) and (2)): certain legal and accounting fees, custodial fees (a
+   * trust account), a repayment of $3,000 or less under a claim of right of
+   * income California taxed (::b02), a convenience fee for paying tax by card.
+   * An expense connected with investment income goes in investmentFees, which
+   * FTB 3526 line 5 reads. Absent: none.
+   */
+  otherExpenses: "misc_deductions.other_expenses",
 } as const;
