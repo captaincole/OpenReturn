@@ -72,6 +72,7 @@ export function resolveQbiInfo(inputs: ResolverInputs): QbiFilingInfo {
   return {
     qualifiedReitDividends: typeof reit === "number" ? reit : undefined,
     qualifiedReitDividendsGap: typeof reit === "object" ? reit.reason : undefined,
+    qualifiedReitDividendsWaits: receivedOnReturn(inputs, "qbi").kind === "waiting" || undefined,
     qbiBusinesses: businesses.length > 0 ? businesses : undefined,
     qbiScheduleSEFiled: resolveScheduleSEInfo(inputs).mustFile?.["schedule-se"]?.value,
   };

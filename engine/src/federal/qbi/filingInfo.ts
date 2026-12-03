@@ -89,6 +89,8 @@ export interface QbiFilingInfo
   qualifiedReitDividends?: number;
   /** Why a K-1's section 199A dividends are not known (an unsupported K-1); lines 6 and 28 show it. */
   qualifiedReitDividendsGap?: string;
+  /** A K-1 with a section 199A item waits on an answer, so lines 6 and 28 wait too. */
+  qualifiedReitDividendsWaits?: boolean;
   /* The QBI rentals (Schedule E, then Form 4835), then the Schedule C businesses, then the K-1 statements, in fact order; undefined with none. */
   qbiBusinesses?: QbiBusiness[];
   /* Schedule SE must-file: false means no deductible SE tax. */
