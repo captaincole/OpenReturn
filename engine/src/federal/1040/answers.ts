@@ -8,13 +8,16 @@
  * line 1i election when a W-2 shows nontaxable combat pay.
  */
 
+import { bornBeforeJan2_1961 } from "../../birthDate.js";
 import {
+  BLINDNESS_KEYS,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
   CHILD_UNEARNED_INCOME_KEYS,
   EIC_KEYS,
   FEDERAL_RETURN_KEYS,
   RETURN_HEADER_KEYS,
   RETURN_PREPARER_KEY,
+  SPOUSE_KEYS,
   getRefundDepositFacts,
   hasDistributionCode,
   isRetirementDistributionFactKey,
@@ -27,7 +30,13 @@ import {
   type W2FactValue,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
-import { factsInCategory, num, text, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  factsInCategory,
+  filingStatusOf,
+  num,
+  text,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
 import type { Form1040Answers } from "./filingInfo.js";
 
 /* W-2 box 12 code Q: "Nontaxable combat pay" (irs-1040s8-inst-2025::sec::line-18b::b01). */
@@ -138,6 +147,8 @@ export function form1040Answers(inputs: ResolverInputs): Form1040Answers {
     ...incomeAnswers(inputs),
     ...claimable(inputs),
     dualStatusAlien: boolean(inputs, keys.dualStatusAlien),
+    separateSpouseNoIncome: boolean(inputs, SPOUSE_KEYS.noIncomeNoReturn),
+    deductionQuestions: deductionQuestions(inputs),
     formerSpouseSsn: text(inputs, keys.formerSpouseSsn),
     educationCreditRecapture: num(inputs, keys.educationCreditRecapture),
     declineAdditionalChildTaxCredit: boolean(inputs, keys.declineAdditionalChildTaxCredit),
@@ -168,7 +179,32 @@ export function askedAnswers(
       ? { [FEDERAL_RETURN_KEYS.combatPayElection]: found.combatPayElection }
       : {}),
     ...Object.fromEntries(found.qcdCodedOwners.map((owner) => [QCD_KEYS[owner], found.qcd[owner]])),
+    ...found.deductionQuestions,
   };
+}
+
+/*
+ * Line 12d on a separate return: the spouse's boxes count when the spouse had
+ * no income and files no return (irs-1040-inst-2025::sec::line-12d::b01). Asked
+ * only when the spouse does not itemize and could check a box (not known to be
+ * under 65, or blind); with a yes, the spouse's date of birth is asked too.
+ */
+function separateSpouseQuestions(inputs: ResolverInputs): Record<string, unknown> {
+  if (filingStatusOf(inputs) !== "married_filing_separately") return {};
+  if (inputs.factByKey.get(SPOUSE_KEYS.itemizesSeparately) !== false) return {};
+  const spouseDob = text(inputs, SPOUSE_KEYS.dob);
+  const spouseBlind = inputs.factByKey.get(BLINDNESS_KEYS.spouse) === true;
+  if (bornBeforeJan2_1961(spouseDob) === false && !spouseBlind) return {};
+  const noIncome = boolean(inputs, SPOUSE_KEYS.noIncomeNoReturn);
+  return {
+    [SPOUSE_KEYS.noIncomeNoReturn]: noIncome,
+    ...(noIncome === true ? { [SPOUSE_KEYS.dob]: spouseDob } : {}),
+  };
+}
+
+/* The answers lines 12c to 12e ask only when the return reaches them. */
+function deductionQuestions(inputs: ResolverInputs): Record<string, unknown> {
+  return { ...separateSpouseQuestions(inputs) };
 }
 
 const QCD_KEYS = {

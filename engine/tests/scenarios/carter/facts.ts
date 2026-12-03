@@ -119,6 +119,12 @@ export const carterFacts: TaxFactRow[] = [
     "IRS draft 1040: line 12b (spouse itemizes on a separate return) is unchecked.",
   ),
   fact(
+    "filing_status",
+    SPOUSE_KEYS.noIncomeNoReturn,
+    false,
+    "IRS draft 1040: line 12d's spouse boxes are unchecked on this separate return.",
+  ),
+  fact(
     "retirement",
     makeRetirementDistributionFactKey("liberty-trust-company", "code-q"),
     libertyTrust,

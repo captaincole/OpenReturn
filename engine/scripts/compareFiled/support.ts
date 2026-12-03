@@ -139,6 +139,7 @@ export const SIMPLE_FACT_KEYS = new Set<string>([
   SPOUSE_KEYS.livedApartLastSixMonths,
   SPOUSE_KEYS.legallySeparatedApartAtYearEnd,
   SPOUSE_KEYS.itemizesSeparately,
+  SPOUSE_KEYS.noIncomeNoReturn,
   makeTraditionalIraFactKey("taxpayer"),
   makeTraditionalIraFactKey("spouse"),
   "prior_year.ca_agi",

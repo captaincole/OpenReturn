@@ -1,3 +1,4 @@
+import { reached65ByDeath } from "../../birthDate.js";
 import {
   lookupAdditionalStandardDeduction,
   lookupStandardDeduction,
@@ -11,20 +12,18 @@ import type { Form1040 } from "./types.js";
 /*
  * 1040 inst. line 12e, Exception 2: MFS and the spouse itemizes → zero.
  * Exception 4 chart: one box per filer born before Jan 2, 1961, and one per
- * filer who is blind (irs-1040-inst-2025::sec::line-16::b04). MANUAL EDIT: the
- * spouse boxes count on joint returns only (irs-1040-inst-2025::sec::line-12d::b01);
- * the MFS case (a spouse with no income who files no return) is not modeled.
+ * filer who is blind (irs-1040-inst-2025::sec::line-16::b04). The spouse's
+ * boxes count on a joint return, and on a separate return when the spouse had
+ * no income and files no return (spouseBoxes). Undefined while an answer waits.
  */
 export function standardDeduction(info: Form1040FilingInfo): number | undefined {
   if (info.filingStatus === "married_filing_separately") {
     if (info.spouseItemizesSeparately === undefined) return undefined;
     if (info.spouseItemizesSeparately) return 0;
   }
-  if (!info.filingStatus || info.taxpayerBornBeforeJan2_1961 === undefined) return undefined;
-  const base = lookupStandardDeduction("federal", 2025, info.filingStatus);
-  const joint = info.filingStatus === "married_filing_jointly";
-  if (joint && info.spouseBornBeforeJan2_1961 === undefined) return undefined;
   const boxes = line12dBoxes(info);
+  if (!info.filingStatus || boxes === undefined) return undefined;
+  const base = lookupStandardDeduction("federal", 2025, info.filingStatus);
   const extra = lookupAdditionalStandardDeduction(2025, info.filingStatus);
   return base === undefined || extra === undefined ? undefined : base + boxes * extra;
 }
@@ -34,19 +33,76 @@ type BoxInputs = Pick<
   | "filingStatus"
   | "taxpayerBornBeforeJan2_1961"
   | "spouseBornBeforeJan2_1961"
+  | "taxpayerDateOfBirth"
+  | "spouseDateOfBirth"
   | "taxpayerBlind"
   | "spouseBlind"
+  | "datesOfDeath"
+  | "form1040Answers"
 >;
 
-/* The boxes checked on line 12d; the spouse's count on a joint return only. */
-function line12dBoxes(info: BoxInputs): number {
-  const joint = info.filingStatus === "married_filing_jointly";
+type Person = "taxpayer" | "spouse";
+
+/*
+ * Line 12d's age box for one person: born before January 2, 1961, unless the
+ * person died in 2025 before reaching 65. "If your spouse was born before
+ * January 2, 1961, but died in 2025 before reaching age 65, don't check the
+ * box" (irs-1040-inst-2025::sec::line-12d::b01); for a taxpayer who died,
+ * "consider the taxpayer to be 65 or older at the end of 2025 only if they
+ * were 65 or older at the time of death" (Pub. 501, Death of taxpayer, which
+ * line-12d::b02 points to). Undefined while the date of birth is missing.
+ */
+export function age65Box(info: BoxInputs, person: Person): boolean | undefined {
+  const taxpayer = person === "taxpayer";
+  const born = taxpayer ? info.taxpayerBornBeforeJan2_1961 : info.spouseBornBeforeJan2_1961;
+  const death = info.datesOfDeath?.[person];
+  if (born !== true || death === undefined) return born;
+  return reached65ByDeath(taxpayer ? info.taxpayerDateOfBirth : info.spouseDateOfBirth, death);
+}
+
+/*
+ * The spouse's boxes count on a joint return, and on a separate return "if
+ * your spouse had no income, isn't filing a return, and can't be claimed as a
+ * dependent on another person's return" (irs-1040-inst-2025::sec::line-12d::b01;
+ * section 63(f)(1)(B) with 151(b)). "Don't check any boxes for your spouse if
+ * your filing status is head of household" (same block).
+ */
+export function spouseBoxesCount(info: BoxInputs): boolean {
+  if (info.filingStatus === "married_filing_jointly") return true;
   return (
-    (info.taxpayerBornBeforeJan2_1961 ? 1 : 0) +
-    (joint && info.spouseBornBeforeJan2_1961 ? 1 : 0) +
-    (info.taxpayerBlind ? 1 : 0) +
-    (joint && info.spouseBlind ? 1 : 0)
+    info.filingStatus === "married_filing_separately" &&
+    info.form1040Answers?.separateSpouseNoIncome === true
   );
+}
+
+/*
+ * The spouse's boxes, 0 to 2. On a separate return the no-income answer
+ * waits only when the spouse could check a box: not known to be under 65, or
+ * blind. Undefined while an answer waits.
+ */
+function spouseBoxes(info: BoxInputs): number | undefined {
+  const status = info.filingStatus;
+  if (status !== "married_filing_jointly" && status !== "married_filing_separately") return 0;
+  const noBoxPossible = info.spouseBornBeforeJan2_1961 === false && !info.spouseBlind;
+  if (status === "married_filing_separately" && noBoxPossible) return 0;
+  if (
+    status === "married_filing_separately" &&
+    info.form1040Answers?.separateSpouseNoIncome === undefined
+  ) {
+    return undefined;
+  }
+  if (!spouseBoxesCount(info)) return 0;
+  const age = age65Box(info, "spouse");
+  if (age === undefined) return undefined;
+  return (age ? 1 : 0) + (info.spouseBlind ? 1 : 0);
+}
+
+/* The boxes checked on line 12d; undefined while an answer waits. */
+function line12dBoxes(info: BoxInputs): number | undefined {
+  const taxpayerAge = age65Box(info, "taxpayer");
+  const spouse = spouseBoxes(info);
+  if (taxpayerAge === undefined || spouse === undefined) return undefined;
+  return (taxpayerAge ? 1 : 0) + (info.taxpayerBlind ? 1 : 0) + spouse;
 }
 
 /* Line 12a: someone can claim the taxpayer, or on a joint return the spouse, as a dependent. */
@@ -95,12 +151,13 @@ export function standardDeductionOnReturn(
   const status = info.filingStatus;
   if (chart === undefined || chart === 0 || !claimableOnReturn(info) || !status) return chart;
   const base = lookupStandardDeduction("federal", 2025, status);
-  if (base === undefined) return undefined;
+  const boxes = line12dBoxes(info);
+  if (base === undefined || boxes === undefined) return undefined;
   return dependentStandardDeduction({
     earnedIncome: worksheetEarnedIncome(form),
     base,
     status,
-    boxes: line12dBoxes(info),
+    boxes,
   });
 }
 

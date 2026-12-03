@@ -9,7 +9,13 @@ import {
   puertoRicoStandardDeduction,
 } from "../schedule-8812/puertoRico.js";
 import { excessInclusionFloor } from "../schedule-e/excessInclusion.js";
-import { awaitsSchedule1A, dualStatusAlien, standardDeductionOnReturn } from "./deductions.js";
+import {
+  age65Box,
+  awaitsSchedule1A,
+  dualStatusAlien,
+  spouseBoxesCount,
+  standardDeductionOnReturn,
+} from "./deductions.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import type { Form1040 } from "./types.js";
 
@@ -54,28 +60,28 @@ export const line12bSpouseItemizesSeparate = (_: unknown, info: Form1040FilingIn
     ? true
     : undefined;
 
+// MANUAL EDIT: not for a taxpayer who died in 2025 before reaching 65 (deductions.ts).
 export const line12dYouBornBeforeJan2_1961 = (_: unknown, info: Form1040FilingInfo) =>
-  info.taxpayerBornBeforeJan2_1961 === true ? true : undefined;
+  age65Box(info, "taxpayer") === true ? true : undefined;
 
 /*
  * MANUAL EDIT: "were blind at the end of 2025, check the appropriate box(es)
- * on line 12d" (irs-1040-inst-2025::sec::line-12d::b01). The spouse box is
- * for a joint return only, as for the age box.
+ * on line 12d" (irs-1040-inst-2025::sec::line-12d::b01). The spouse boxes
+ * follow spouseBoxesCount (deductions.ts), as for the age box.
  */
 export const line12dYouBlind = (_: unknown, info: Form1040FilingInfo) =>
   info.taxpayerBlind ? true : undefined;
 
 /*
- * MANUAL EDIT: joint returns only. The MFS case (spouse had no income,
- * files no return) and a spouse's 2025 death are not modeled.
+ * MANUAL EDIT: a joint return, or a separate return whose spouse had no
+ * income and files no return; not for a spouse who died in 2025 before
+ * reaching 65 (deductions.ts).
  */
 export const line12dSpouseBornBeforeJan2_1961 = (_: unknown, info: Form1040FilingInfo) =>
-  info.filingStatus === "married_filing_jointly" && info.spouseBornBeforeJan2_1961 === true
-    ? true
-    : undefined;
+  spouseBoxesCount(info) && age65Box(info, "spouse") === true ? true : undefined;
 
 export const line12dSpouseBlind = (_: unknown, info: Form1040FilingInfo) =>
-  info.filingStatus === "married_filing_jointly" && info.spouseBlind ? true : undefined;
+  spouseBoxesCount(info) && info.spouseBlind ? true : undefined;
 
 /*
  * MANUAL EDIT: line 12e is the standard deduction, Schedule A line 17, or
