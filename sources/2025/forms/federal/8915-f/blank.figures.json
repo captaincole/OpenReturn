@@ -1,0 +1,68 @@
+{
+  "figures": [
+    {
+      "id": "chart-1",
+      "page": 1,
+      "title": "CHART 1: Use if you checked the box for coronavirus in item D above and you don’t have any disaster in item C.",
+      "start": "claimed",
+      "boxes": {
+        "claimed": "Did you claim coronavirus-related distributions on 2020 Form 8915-E?",
+        "year2021or2022": "In item A above, did you check the box for tax year 2021 or 2022?",
+        "year2023": "In item A, did you check the box for tax year 2023?",
+        "checkedBox": "Did you check the box on line 9 or 17 on 2020 Form 8915-E?",
+        "repaying": "Are you repaying coronavirus-related distributions?",
+        "incomeLines": "Complete lines 12 through 15 and lines 23 through 26, as applicable.",
+        "repaymentLines": "Complete lines 14 and 25, as applicable.",
+        "stop": "STOP! You can’t use Form 8915-F."
+      },
+      "arrows": [
+        { "from": "claimed", "answer": "Yes", "to": "year2021or2022" },
+        { "from": "claimed", "answer": "No", "to": "stop" },
+        { "from": "year2021or2022", "answer": "Yes", "to": "checkedBox" },
+        { "from": "year2021or2022", "answer": "No", "to": "year2023" },
+        { "from": "year2023", "answer": "Yes", "to": "repaying" },
+        { "from": "year2023", "answer": "No", "to": "stop" },
+        { "from": "checkedBox", "answer": "No", "to": "incomeLines" },
+        { "from": "checkedBox", "answer": "Yes", "to": "repaying" },
+        { "from": "repaying", "answer": "Yes", "to": "repaymentLines" },
+        { "from": "repaying", "answer": "No", "to": "stop" }
+      ]
+    },
+    {
+      "id": "chart-2",
+      "page": 1,
+      "title": "CHART 2: Use if CHART 1 doesn’t apply to you. See the instructions for specific details.",
+      "start": "distributionThisYear",
+      "boxes": {
+        "distributionThisYear": "Were qualified disaster distributions made to you this year for a disaster listed in item C above?",
+        "afterRepaymentYears": "Is the year in item A after the last year in which you can make repayments? See instructions.",
+        "allParts": "Complete Part I and, as applicable, Parts II, III, and IV.",
+        "claimedEarlier": "Did you claim qualified disaster distributions on a prior year’s Form 8915-F (or on 2020 Form 8915-E if you checked 2020 in item B above) for disasters listed in item C?",
+        "checkedBox": "Did you check the box on line 11 or 22 on that prior year’s Form 8915-F (or on line 9 or 17 of 2020 Form 8915-E if you checked 2020 in item B) for disasters listed in item C?",
+        "lastRepaymentYear": "Is this the last year for repayments?",
+        "repaying": "Are you repaying qualified disaster distributions?",
+        "homeDistribution": "Did you receive qualified distributions this year for the purchase or construction of a main home in the area of a disaster listed in item C?",
+        "incomeLines": "Complete lines 12 through 15 and lines 23 through 26, as applicable. Complete Part IV if applicable.",
+        "repaymentLines": "Complete lines 14 and 25, as applicable. Complete Part IV if applicable.",
+        "partIV": "Complete Part IV.",
+        "stop": "STOP! You can’t use Form 8915-F."
+      },
+      "arrows": [
+        { "from": "distributionThisYear", "answer": "Yes", "to": "allParts" },
+        { "from": "distributionThisYear", "answer": "No", "to": "afterRepaymentYears" },
+        { "from": "afterRepaymentYears", "answer": "Yes", "to": "stop" },
+        { "from": "afterRepaymentYears", "answer": "No", "to": "claimedEarlier" },
+        { "from": "claimedEarlier", "answer": "Yes", "to": "checkedBox" },
+        { "from": "claimedEarlier", "answer": "No", "to": "homeDistribution" },
+        { "from": "checkedBox", "answer": "No", "to": "lastRepaymentYear" },
+        { "from": "checkedBox", "answer": "Yes", "to": "repaying" },
+        { "from": "lastRepaymentYear", "answer": "No", "to": "incomeLines" },
+        { "from": "lastRepaymentYear", "answer": "Yes", "to": "repaying" },
+        { "from": "repaying", "answer": "Yes", "to": "repaymentLines" },
+        { "from": "repaying", "answer": "No", "to": "stop" },
+        { "from": "homeDistribution", "answer": "Yes", "to": "partIV" },
+        { "from": "homeDistribution", "answer": "No", "to": "stop" }
+      ]
+    }
+  ]
+}

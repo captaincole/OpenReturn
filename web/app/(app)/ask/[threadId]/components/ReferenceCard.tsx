@@ -2,6 +2,7 @@
 
 import { citationUrl, type AskCitation } from "@/lib/ask";
 import { cn } from "@/lib/cn";
+import { figureImageUrl } from "@/lib/figureImage";
 import { isLawBlockId } from "@/lib/law";
 import { useState } from "react";
 
@@ -30,6 +31,7 @@ export function ReferenceCard({
   const where = statute
     ? citation.documentTitle
     : [section && `§ ${section}`, !html && `p. ${citation.pageNum}`].filter(Boolean).join(" · ");
+  const figureUrl = figureImageUrl(citation);
   const linkText = statute
     ? "Read the statute ↗"
     : html
@@ -58,6 +60,16 @@ export function ReferenceCard({
           <div className="mt-0.5 truncate text-[11px] text-ink-muted">{where}</div>
         </div>
       </div>
+      {figureUrl && (
+        <a href={figureUrl} target="_blank" rel="noopener noreferrer" className="mt-2.5 block">
+          {/* The chart as the publisher drew it; the quote under it is its text. */}
+          <img
+            src={figureUrl}
+            alt={`${section ?? "Chart"}, page ${citation.pageNum}`}
+            className="w-full rounded border border-border-strong bg-white"
+          />
+        </a>
+      )}
       <blockquote
         onClick={() => setExpanded((prev) => !prev)}
         title={expanded ? "Show less" : "Show more"}

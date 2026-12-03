@@ -68,6 +68,7 @@ describe("the Canon proxy's routes", () => {
     expect(canonAllows("GET", "/app/refdocs")).toBe(true);
     expect(canonAllows("GET", "/app/refdocs/irs-1040-inst-2025/pdf")).toBe(true);
     expect(canonAllows("GET", "/app/refdocs/ca-540-inst-2025/html")).toBe(true);
+    expect(canonAllows("GET", "/app/refdocs/irs-8915f-face-2025/figures/chart-2")).toBe(true);
   });
 
   it("forwards the statute's two calls", () => {

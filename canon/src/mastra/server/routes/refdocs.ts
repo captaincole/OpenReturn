@@ -1,5 +1,5 @@
 import { registerApiRoute } from "@mastra/core/server";
-import { getDocumentSource } from "../../../db/corpusFiles";
+import { getDocumentSource, getFigureImage } from "../../../db/corpusFiles";
 import { getDocument } from "../../../db/corpusStore";
 import { listLibrary, listSections } from "../../../db/refLibrary";
 
@@ -26,6 +26,19 @@ export const refDocPdfRoute = registerApiRoute("/app/refdocs/:docId/pdf", {
     }
     return ctx.body(pdf, 200, {
       "content-type": "application/pdf",
+      "cache-control": "private, max-age=3600",
+    });
+  },
+});
+
+/* A chart of a document, cut from its page at ingest. The id is the section slug without "figure-". */
+export const refDocFigureRoute = registerApiRoute("/app/refdocs/:docId/figures/:figureId", {
+  method: "GET",
+  handler: async (ctx) => {
+    const image = await getFigureImage(ctx.req.param("docId"), ctx.req.param("figureId"));
+    if (!image) return ctx.json({ error: "not found" }, 404);
+    return ctx.body(image, 200, {
+      "content-type": "image/png",
       "cache-control": "private, max-age=3600",
     });
   },

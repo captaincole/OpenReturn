@@ -141,6 +141,14 @@ const LIBRARY_SCHEMA_DDL: string[] = [
            doc_id TEXT PRIMARY KEY REFERENCES ref_documents(doc_id) ON DELETE CASCADE,
            source BLOB NOT NULL
          )`,
+  // A chart cut from its page as a PNG: what a person sees for a `figure` block.
+  `CREATE TABLE IF NOT EXISTS ref_figures (
+           doc_id TEXT NOT NULL REFERENCES ref_documents(doc_id) ON DELETE CASCADE,
+           figure_id TEXT NOT NULL,
+           page_num INTEGER NOT NULL,
+           image BLOB NOT NULL,
+           PRIMARY KEY (doc_id, figure_id)
+         )`,
 ];
 
 /*
