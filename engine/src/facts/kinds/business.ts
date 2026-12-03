@@ -56,6 +56,14 @@ export interface BusinessVehicle {
   standardMileageRate: boolean;
   /* Business parking fees and tolls. Line 9 takes them on either method; expenses.carAndTruck leaves them out. */
   parkingAndTolls?: number;
+  /*
+   * Actual expenses only: true when the taxpayer owns the vehicle and claims
+   * depreciation on it for 2025; false when it is leased or fully depreciated
+   * (irs-1040sc-inst-2025::sec::line-9::b03). A depreciated vehicle is listed
+   * property on Form 4562 Part V, whatever year it was placed in service
+   * (line-9::b04, line-13::b01): business.depreciation lists it as an asset.
+   */
+  depreciated?: boolean;
   /* Line 45: the vehicle was available for personal use during off-duty hours. */
   availableForPersonalUse?: boolean;
   /* Line 46: another vehicle was available for personal use. */
@@ -128,6 +136,13 @@ export interface BusinessFactValue {
   otherExpenses?: BusinessOtherExpense[];
   /* Part IV and line 9. */
   vehicles?: BusinessVehicle[];
+  /*
+   * Asked when the business lists five or more vehicles and one is at the
+   * standard mileage rate: true when it used five or more vehicles at the same
+   * time (alternating vehicles is not at the same time). Then every vehicle
+   * takes actual expenses (irs-1040sc-inst-2025::sec::line-9::b01).
+   */
+  fiveOrMoreVehiclesAtOnce?: boolean;
   /* Line 30, simplified method. */
   homeOffice?: HomeOfficeSimplified;
   /* Line 30 by actual expenses (Form 8829). A business has homeOffice or homeOfficeActual, not both. */
@@ -213,10 +228,12 @@ const isVehicle = (entry: Record<string, unknown>) =>
   isAmount(entry.commutingMiles) &&
   isAmount(entry.otherMiles) &&
   isAmount(entry.parkingAndTolls) &&
-  typeof entry.standardMileageRate === "boolean";
+  typeof entry.standardMileageRate === "boolean" &&
+  isOptionalBoolean(entry.depreciated);
 
-const isOptionalBoolean = (value: unknown): boolean =>
-  value === undefined || typeof value === "boolean";
+function isOptionalBoolean(value: unknown): boolean {
+  return value === undefined || typeof value === "boolean";
+}
 
 const isHomeOffice = (value: unknown) =>
   value === undefined ||
@@ -248,6 +265,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     Object.values(expenses).every(isAmount) &&
     isListOf(fields.otherExpenses, isOtherExpense) &&
     isListOf(fields.vehicles, isVehicle) &&
+    isOptionalBoolean(fields.fiveOrMoreVehiclesAtOnce) &&
     isHomeOffice(fields.homeOffice) &&
     isHomeOfficeActual(fields.homeOfficeActual) &&
     // One method for line 30: the simplified method or Form 8829.

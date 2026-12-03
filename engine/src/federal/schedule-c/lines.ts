@@ -25,31 +25,14 @@ import {
 import { allowedBusinessLoss } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 import { costOfGoodsSold } from "./costOfGoodsSold.js";
+import { carAndTruckExpenses, carAndTruckHeld } from "./vehicles.js";
 
-// irs-1040sc-inst-2025::sec::what-s-new::b01: 70 cents per business mile for 2025.
-export const STANDARD_MILEAGE_RATE = 0.7;
+export { carAndTruckExpenses, STANDARD_MILEAGE_RATE } from "./vehicles.js";
+
 // irs-1040sc-inst-2025::sec::simplified-method-worksheet::b01: line 3a, $5 a square foot.
 export const SIMPLIFIED_METHOD_RATE = 5;
 // irs-1040sc-inst-2025::sec::line-2-2::b01: line 2 takes at most 300 square feet.
 export const SIMPLIFIED_METHOD_MAX_SQUARE_FEET = 300;
-
-/*
- * Line 9: actual expenses other than parking and tolls (expenses.carAndTruck),
- * plus every vehicle's parking fees and tolls, plus business miles × the rate for
- * each vehicle on the standard mileage rate. Parking and tolls count on either
- * method: an actual expense (irs-pub-463-2025::sec::actual-car-expenses::b01) and
- * an addition to the mileage amount (irs-1040sc-inst-2025::sec::line-9::b01).
- * The rule that five or more vehicles used at once must use actual expenses is
- * not checked. Cents are kept until the total.
- */
-export function carAndTruckExpenses(business: BusinessFactValue): number | undefined {
-  const vehicles = business.vehicles ?? [];
-  const mileage = vehicles
-    .filter((vehicle) => vehicle.standardMileageRate)
-    .map((vehicle) => vehicle.businessMiles * STANDARD_MILEAGE_RATE);
-  const parkingAndTolls = vehicles.map((vehicle) => vehicle.parkingAndTolls);
-  return roundDollars(sumOrBlank(business.expenses?.carAndTruck, ...mileage, ...parkingAndTolls));
-}
 
 /* Line 27b: the Part V total (line 48), each listed amount rounded, amortization included. */
 export function otherExpensesTotal(business: BusinessFactValue): number | undefined {
@@ -70,8 +53,9 @@ export function totalExpenses(business: BusinessFactValue): number | undefined {
     ([key]) => !FIGURED_LINES.includes(key as keyof BusinessExpenses),
   );
   const line13 = line13Depreciation(business);
-  // MANUAL EDIT: lines 16a and 16b held by Form 8990's limit hold the total too.
+  // MANUAL EDIT: lines 16a and 16b held by Form 8990's limit hold the total too, as does a held line 9.
   if (line13.kind !== "amount" || business.interestLimitHold !== undefined) return undefined;
+  if (carAndTruckHeld(business)) return undefined;
   return sumOrBlank(
     ...partII.map(([, amount]) => roundDollars(amount)),
     carAndTruckExpenses(business),
@@ -107,7 +91,7 @@ export function grossIncome(business: BusinessFactValue): number | undefined {
 export function tentativeProfit(business: BusinessFactValue): number | undefined {
   const line7 = grossIncome(business);
   if (line7 === undefined || line13Depreciation(business).kind !== "amount") return undefined;
-  if (business.interestLimitHold !== undefined) return undefined;
+  if (business.interestLimitHold !== undefined || carAndTruckHeld(business)) return undefined;
   return line7 - (totalExpenses(business) ?? 0);
 }
 

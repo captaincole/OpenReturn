@@ -27,6 +27,7 @@ import { businessNeedsForm6198, figureBusinessForm6198 } from "./atRisk.js";
 import { costOfGoodsSoldOpen } from "./costOfGoodsSold.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
 import { profitBeforeLossRules, tentativeProfit } from "./lines.js";
+import { vehicleAnswersOpen } from "./vehicles.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
 
@@ -88,6 +89,7 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 headerAnswerOpen(business.value) ||
                 business.value.materiallyParticipated === undefined ||
                 homeOfficeOpen(business.value.homeOffice) ||
+                vehicleAnswersOpen(business.value) ||
                 (business.value.homeOfficeActual !== undefined &&
                   homeOfficeActualOpen(business.value.homeOfficeActual)) ||
                 atRiskOpen(

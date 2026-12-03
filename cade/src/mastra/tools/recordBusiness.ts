@@ -64,6 +64,12 @@ const vehicle: { [K in keyof BusinessVehicle]-?: z.ZodType<BusinessVehicle[K]> }
   parkingAndTolls: amount
     .optional()
     .describe("Business parking fees and tolls, on either method; leave them out of carAndTruck"),
+  depreciated: z
+    .boolean()
+    .optional()
+    .describe(
+      "Actual expenses only: true when they own the vehicle and claim depreciation on it for 2025; false when it is leased or fully depreciated. When true, also record the vehicle as a listed property asset in depreciation",
+    ),
   availableForPersonalUse: z.boolean().optional().describe("Line 45"),
   anotherVehicleAvailable: z.boolean().optional().describe("Line 46"),
   hasEvidence: z.boolean().optional().describe("Line 47a"),
@@ -167,6 +173,12 @@ export const recordBusiness = createTool({
       .optional()
       .describe("Part V: each other expense with its description (line 27b)"),
     vehicles: z.array(z.object(vehicle)).optional().describe("Part IV and line 9"),
+    fiveOrMoreVehiclesAtOnce: z
+      .boolean()
+      .optional()
+      .describe(
+        "Ask when they list five or more vehicles and one uses the standard mileage rate: true when they used five or more vehicles at the same time (taking turns does not count). When true, every vehicle must use actual expenses",
+      ),
     homeOffice: z
       .object(homeOffice)
       .optional()
