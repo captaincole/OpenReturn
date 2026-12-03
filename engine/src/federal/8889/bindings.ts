@@ -55,7 +55,7 @@ export function register(): void {
     bindings: {
       ...(Object.fromEntries(FIELDS.map((field) => [field, line(field)])) as Bindings),
       // MANUAL EDIT: plus the prior-year excess Form 5329 line 43 absorbs (priorExcess.ts).
-      "0.line.13_hsa_deduction": (form, info) => line13OfCopy(form, info),
+      "0.line.13_hsa_deduction": (_, info) => line13OfCopy(info),
     },
     unsupported: {},
   });

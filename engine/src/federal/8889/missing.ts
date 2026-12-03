@@ -6,10 +6,10 @@
 
 import { HSA_FAMILY_LIMIT_SHARE_KEY, SPOUSE_KEYS, hsaKeysFor } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
-import type { HsaHolder } from "./filingInfo.js";
-import { partYear } from "./lines.js";
+import { asksDecemberCoverage, asksLastMonthRule, asksMedicare } from "./eligibility.js";
+import type { Form8889FilingInfo, HsaHolder } from "./filingInfo.js";
+import { excessEmployerOf } from "./otherIncome.js";
 import { line16Of } from "./partTwo.js";
-import { asksDecemberCoverage } from "./results.js";
 
 /* Line 6 on a separate return: a family month needs the stated split (::line-6::b01). */
 function hasFamilyMonth(holder: HsaHolder): boolean {
@@ -17,7 +17,17 @@ function hasFamilyMonth(holder: HsaHolder): boolean {
   return (holder.familyCoverageMonths ?? allOfType) > 0;
 }
 
-function oneHolder(holder: HsaHolder, inputs: ResolverInputs): Record<string, unknown> {
+/* Line 8z: an excess employer contribution asks whether W-2 box 1 holds it (otherIncome.ts). */
+function hasEmployerExcess(info: Form8889FilingInfo, holder: HsaHolder): boolean {
+  const excess = excessEmployerOf(info, holder);
+  return typeof excess === "number" && excess > 0;
+}
+
+function oneHolder(
+  holder: HsaHolder,
+  inputs: ResolverInputs,
+  info: Form8889FilingInfo,
+): Record<string, unknown> {
   const keys = hsaKeysFor(holder.owner);
   const dobKey = holder.owner === "taxpayer" ? "identity.dob" : SPOUSE_KEYS.dob;
   const line16 = line16Of(holder);
@@ -37,8 +47,10 @@ function oneHolder(holder: HsaHolder, inputs: ResolverInputs): Record<string, un
     ...(holder.distributionsAllQualified === false
       ? { [keys.qualifiedMedicalExpensesPaid]: holder.qualifiedMedicalExpensesPaid }
       : {}),
-    /* Line 3: fewer than 12 months asks whether the last-month rule applies (results.ts). */
-    ...(partYear(holder.coverageMonths)
+    /* Line 3: 65 or older asks for the Medicare months (eligibility.ts). */
+    ...(asksMedicare(holder) ? { [keys.medicareMonths]: holder.medicareMonths } : {}),
+    /* Line 3: fewer than 12 eligible months asks whether the last-month rule applies. */
+    ...(asksLastMonthRule(holder)
       ? { [keys.eligibleOnDecember1]: holder.eligibleOnDecember1 }
       : {}),
     /* Line 3: with a change of coverage, the coverage on December 1 (::line-3::b01, rule 4b). */
@@ -51,19 +63,23 @@ function oneHolder(holder: HsaHolder, inputs: ResolverInputs): Record<string, un
     ...(line16 > 0 && exceptionDuringYear
       ? { [keys.taxableBeforeException]: holder.taxableBeforeException }
       : {}),
+    ...(hasEmployerExcess(info, holder)
+      ? { [keys.excessEmployerInWages]: holder.excessEmployerInWages }
+      : {}),
   };
 }
 
 export function holderInputs(
-  holders: HsaHolder[],
   inputs: ResolverInputs,
-  share: number | undefined,
+  info: Form8889FilingInfo,
 ): Record<string, unknown> {
-  const separate =
-    inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_separately";
+  const holders = info.hsaHolders ?? [];
+  const separate = info.filingStatus === "married_filing_separately";
   return Object.assign(
     {},
-    ...holders.map((holder) => oneHolder(holder, inputs)),
-    separate && holders.some(hasFamilyMonth) ? { [HSA_FAMILY_LIMIT_SHARE_KEY]: share } : {},
+    ...holders.map((holder) => oneHolder(holder, inputs, info)),
+    separate && holders.some(hasFamilyMonth)
+      ? { [HSA_FAMILY_LIMIT_SHARE_KEY]: info.hsaFamilyLimitShare }
+      : {},
   );
 }
