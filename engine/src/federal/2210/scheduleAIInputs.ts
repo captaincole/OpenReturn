@@ -13,6 +13,7 @@ import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { taxWithoutScheduleJ } from "../1040/taxOnIncome.js";
 import { SECTION_1062_SHARE } from "../2210-f/lines.js";
 import { filesScheduleJ, scheduleJTax } from "../schedule-j/form.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import { lineFourteenTaxes } from "./annualizedTax.js";
 import { PERIOD_LAST_DAYS_2025 } from "./dates.js";
 import type { Form2210Answers, Form2210FilingInfo } from "./filingInfo.js";
@@ -25,7 +26,9 @@ import {
 } from "./scheduleAI.js";
 import { netEarningsFromProfit } from "./scheduleAIPartII.js";
 
-type Form2210Info = Form2210FilingInfo & Form1040FilingInfo;
+type Form2210Info = Form2210FilingInfo &
+  Form1040FilingInfo &
+  Pick<ScheduleSEFilingInfo, "scheduleSEPeople">;
 type Inputs = Omit<ScheduleAIInputs, "requiredAnnualPayment">;
 type Amount = number | Unsupported | undefined;
 
@@ -48,7 +51,18 @@ function line16Additions(form: ReturnAccessor, info: Form2210Info): Amount {
   return line16 - own;
 }
 
-function periodColumns(answers: Form2210Answers, standard: number): AnnualizedColumnInputs[] {
+/*
+ * Line 28 by "a separate Schedule SE as a worksheet" when Schedule SE line 1b
+ * takes out CRP payments (irs-2210-inst-2025::sec::line-28::b01).
+ */
+const netEarnings = (profit: number | undefined, conservationReserve: number | undefined) =>
+  netEarningsFromProfit((profit ?? 0) - (conservationReserve ?? 0));
+
+function periodColumns(
+  answers: Form2210Answers,
+  standard: number,
+  bothSpouses: boolean,
+): AnnualizedColumnInputs[] {
   return (answers.annualizedPeriods ?? []).map((period) => ({
     adjustedGrossIncome: period.adjustedGrossIncome,
     itemizedDeductions: period.itemizedDeductions ?? 0,
@@ -59,15 +73,18 @@ function periodColumns(answers: Form2210Answers, standard: number): AnnualizedCo
     otherTaxes: period.otherTaxes ?? 0,
     credits: period.credits ?? 0,
     selfEmployment: {
-      /*
-       * Line 28 by "a separate Schedule SE as a worksheet" when Schedule SE
-       * line 1b takes out CRP payments (irs-2210-inst-2025::sec::line-28::b01).
-       */
-      netEarnings: netEarningsFromProfit(
-        (period.selfEmploymentProfit ?? 0) - (period.conservationReservePayments ?? 0),
-      ),
+      netEarnings: netEarnings(period.selfEmploymentProfit, period.conservationReservePayments),
       socialSecurityWages: period.socialSecurityWages ?? 0,
     },
+    spouseSelfEmployment: bothSpouses
+      ? {
+          netEarnings: netEarnings(
+            period.spouseSelfEmploymentProfit,
+            period.spouseConservationReservePayments,
+          ),
+          socialSecurityWages: period.spouseSocialSecurityWages ?? 0,
+        }
+      : undefined,
   }));
 }
 
@@ -139,7 +156,8 @@ export function scheduleAIInputs(
       socialSecurityWages: year.socialSecurityWages,
     },
   };
-  const columns = [...periodColumns(answers, standard), yearColumn];
+  const bothSpouses = year.spouseSelfEmployment !== undefined;
+  const columns = [...periodColumns(answers, standard, bothSpouses), yearColumn];
   return withLineFourteen(form, info, answers, {
     columns,
     itemizes,

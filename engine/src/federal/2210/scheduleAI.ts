@@ -28,8 +28,13 @@ export interface AnnualizedColumnInputs {
   netCapitalGain: number;
   otherTaxes: number;
   credits: number;
-  /* Line 28 and line 30 (Part II). */
+  /* Line 28 and line 30 (Part II): the first Schedule SE filer's (the taxpayer's on a joint return). */
   selfEmployment: SelfEmploymentColumn;
+  /*
+   * The other spouse's Part II when both spouses file Schedule SE: "complete a
+   * separate Part II for each spouse" (irs-2210-inst-2025::sec::part-ii-annualized-self-employment-tax::b01).
+   */
+  spouseSelfEmployment?: SelfEmploymentColumn;
   /*
    * Line 14, the tax on line 13, when the caller figured it (annualizedTax.ts:
    * the Schedule D Tax Worksheet, Form 2555, Schedule J, a section 1062
@@ -75,6 +80,8 @@ export interface ScheduleAIColumn {
   line26: number;
   line27: number;
   partII?: ReturnType<typeof annualizedSelfEmploymentTax>;
+  /* The other spouse's Part II; the form prints the first, line 15 adds both. */
+  spousePartII?: ReturnType<typeof annualizedSelfEmploymentTax>;
 }
 
 /*
@@ -133,13 +140,21 @@ function annualizedTax(
   const partII = hasSelfEmployment
     ? annualizedSelfEmploymentTax(column.selfEmployment, index)
     : undefined;
-  const line15 = partII?.line36;
+  const spousePartII =
+    hasSelfEmployment && column.spouseSelfEmployment
+      ? annualizedSelfEmploymentTax(column.spouseSelfEmployment, index)
+      : undefined;
+  /* Line 15: "the combined amounts from line 36 of each spouse's Part II" (part-ii::b01). */
+  const line15 = partII && partII.line36 + (spousePartII?.line36 ?? 0);
   const line16 = roundDollars(column.otherTaxes);
   const line17 = line14 + (line15 ?? 0) + line16;
   const line18 = roundDollars(column.credits);
   const line19 = atLeast(0, line17 - line18);
   const line21 = roundDollars(line19 * APPLICABLE_PERCENTAGES[index]);
-  return { ...income, ...{ line14, line15, line16, line17, line18, line19, line21, partII } };
+  return {
+    ...income,
+    ...{ line14, line15, line16, line17, line18, line19, line21, partII, spousePartII },
+  };
 }
 
 /*
@@ -148,7 +163,10 @@ function annualizedTax(
  * line 10 (irs-2210-inst-2025::sec::part-i-annualized-income-installments::b01).
  */
 export function scheduleAILines(inputs: ScheduleAIInputs): ScheduleAIColumn[] {
-  const hasSelfEmployment = inputs.columns.some((column) => column.selfEmployment.netEarnings > 0);
+  const hasSelfEmployment = inputs.columns.some(
+    (column) =>
+      column.selfEmployment.netEarnings > 0 || (column.spouseSelfEmployment?.netEarnings ?? 0) > 0,
+  );
   const line24 = roundDollars(inputs.requiredAnnualPayment * REGULAR_INSTALLMENT_SHARE);
   const out: ScheduleAIColumn[] = [];
   inputs.columns.forEach((column, index) => {

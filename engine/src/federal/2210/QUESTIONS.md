@@ -109,6 +109,7 @@ Not now: each needs a fact the engine does not have (a section 965 election), an
 - Line 28 below $400 is tested on net earnings (profit × 92.35%), as Schedule SE line 4c does (line-28::b01). Changes dollars: no in practice.
 - "Line 8 (additional tax on distributions only)" (line-2::b01): the engine's Schedule 2 line 8 holds only Form 5329 Part I, so it is taken whole. Changes dollars: no today.
 - Schedule AI Part II prints all four columns when any period has net earnings from self-employment.
+- When both spouses file Schedule SE, the engine figures a separate Part II for each (the period fact's `spouseSelfEmploymentProfit`, `spouseConservationReservePayments` and `spouseSocialSecurityWages`; column (d) from each Schedule SE copy), and line 15 adds both line 36s (part-ii-annualized-self-employment-tax::b01; law audit 2210-F19). The form prints the first filer's Part II; the other spouse's Part II is an attachment the engine does not print.
 
 ## 15. No 2024 tax liability, and no 2024 return (kind 1)
 

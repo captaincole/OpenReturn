@@ -121,6 +121,15 @@ export interface AnnualizedPeriodFactValue {
   conservationReservePayments?: number;
   /* Line 30: wages in the period subject to social security tax. */
   socialSecurityWages?: number;
+  /*
+   * Lines 28 and 30 of the other spouse's Part II, when both spouses file
+   * Schedule SE on a joint return: "complete a separate Part II for each
+   * spouse" (irs-2210-inst-2025::sec::part-ii-annualized-self-employment-tax::b01).
+   * The three fields above are then the taxpayer's.
+   */
+  spouseSelfEmploymentProfit?: number;
+  spouseConservationReservePayments?: number;
+  spouseSocialSecurityWages?: number;
 }
 
 /* Schedule AI columns (a)–(c); column (d) is the year on the return. */

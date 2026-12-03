@@ -20,6 +20,7 @@ import {
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import { filersOf } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { SelfEmploymentColumn } from "./scheduleAIPartII.js";
 
 export type ReturnAccessor = { readonly [fieldId: string]: unknown };
 
@@ -197,14 +198,40 @@ export interface YearColumnAmounts {
   alternativeMinimumTax: number;
   /* Line 18 without Part I line 3: the nonrefundable credits Form 1040 line 22 used. */
   nonrefundableCredits: number;
+  /* Lines 28 and 30: the first Schedule SE filer's (copy 0, the taxpayer's on a joint return). */
   selfEmploymentNetEarnings: number;
   socialSecurityWages: number;
+  /* The other spouse's, when both spouses file Schedule SE (copies.ts). */
+  spouseSelfEmployment?: SelfEmploymentColumn;
+}
+
+type ScheduleSEInfo = Form1040FilingInfo & Pick<ScheduleSEFilingInfo, "scheduleSEPeople">;
+
+/*
+ * Line 30: the year's wages subject to social security tax, Schedule SE line
+ * 8d; with line 8a of $176,100 or more Schedule SE skips line 8d, and line 8a
+ * is the amount (irs-2210-face-2025::sec::face-part-ii-2::b01).
+ */
+const wagesOf = (line8d: unknown, line8a: unknown) => sum(numberOrBlank(line8d) ?? line8a);
+
+/*
+ * The second Schedule SE's lines 28 and 30: "complete a separate Part II for
+ * each spouse" (irs-2210-inst-2025::sec::part-ii-annualized-self-employment-tax::b01).
+ */
+function spouseSelfEmployment(info: ScheduleSEInfo): SelfEmploymentColumn | undefined {
+  const second = filersOf(info)[1];
+  if (!second) return undefined;
+  const lines = second.lines;
+  return {
+    netEarnings: sum(lines["0.line.6"]),
+    socialSecurityWages: wagesOf(lines["0.line.8d"], lines["0.line.8a"]),
+  };
 }
 
 /* Undefined while a Form 1040 line it needs waits. */
 export function yearColumnAmounts(
   form: ReturnAccessor,
-  info: Form1040FilingInfo,
+  info: ScheduleSEInfo,
 ): YearColumnAmounts | undefined {
   const agi = numberOrBlank(form["form-1040.line.11a"]);
   const line18 = numberOrBlank(form["form-1040.line.18"]);
@@ -219,30 +246,31 @@ export function yearColumnAmounts(
     alternativeMinimumTax: sum(form["schedule-2.0.line.2_alternative_minimum_tax"]),
     nonrefundableCredits: atLeast(0, line18 - line22),
     selfEmploymentNetEarnings: sum(form["schedule-se.0.line.6"]),
-    /*
-     * Line 30: the year's wages subject to social security tax, Schedule SE
-     * line 8d; with line 8a of $176,100 or more Schedule SE skips line 8d, and
-     * line 8a is the amount (irs-2210-face-2025::sec::face-part-ii-2::b01).
-     */
-    socialSecurityWages: sum(
-      numberOrBlank(form["schedule-se.0.line.8d"]) ?? form["schedule-se.0.line.8a"],
-    ),
+    socialSecurityWages: wagesOf(form["schedule-se.0.line.8d"], form["schedule-se.0.line.8a"]),
+    spouseSelfEmployment: spouseSelfEmployment(info),
   };
+}
+
+/* A Schedule SE line 6 that column (d) line 28 reads and the engine cannot compute. */
+function selfEmploymentGap(form: ReturnAccessor, info: ScheduleSEInfo): string | undefined {
+  const first = valueOrGap(form, "schedule-se.0.line.6");
+  const second = filersOf(info)[1]?.lines["0.line.6"];
+  const gap = [first, second].find(isUnsupported);
+  return (
+    gap &&
+    `Schedule AI column (d) line 28 reads Schedule SE line 6, which is not computed (${gap.reason}).`
+  );
 }
 
 /*
  * Why Schedule AI cannot be figured from the return, or undefined: the line 14
  * instructions allow other tax computations (Form 8615, a Schedule 1-A
  * deduction, a Form 4952 election), line 16 names no Schedule 2 line 1 tax,
- * and Part II is one Schedule SE's.
+ * and a Schedule SE line 6 is a gap.
  */
-export function scheduleAIGap(
-  form: ReturnAccessor,
-  info: Form1040FilingInfo & Pick<ScheduleSEFilingInfo, "scheduleSEPeople">,
-): string | undefined {
-  if (filersOf(info).length > 1) {
-    return "Both spouses file a Schedule SE: Schedule AI Part II is completed separately for each spouse and line 36 of both is combined (irs-2210-inst-2025::sec::part-ii-annualized-self-employment-tax::b01), and the engine figures Part II from one Schedule SE.";
-  }
+export function scheduleAIGap(form: ReturnAccessor, info: ScheduleSEInfo): string | undefined {
+  const selfEmployment = selfEmploymentGap(form, info);
+  if (selfEmployment) return selfEmployment;
   if (info.mustFile?.["form-8615"]?.value === true) {
     return "Schedule AI line 14 with Form 8615 (tax for a child's unearned income) is not figured by period.";
   }
