@@ -21,7 +21,7 @@ const FORM_IDS = ["form-1118-schedule-j", "form-1118", "form-1040"];
 export const narishmaScenario: Scenario = {
   name: "narishma",
   description:
-    "Single NV filer who prepares his corporation's Form 1118 Schedule J: a passive loss larger than the branch income reduces U.S. income and opens an overall foreign loss; nothing reaches his Form 1040.",
+    "Single NV filer who prepares his corporation's Form 1118 Schedule J: a passive loss larger than the branch income reduces U.S. income and opens an overall foreign loss; Form 1040 line 16 adds the section 962 tax, $0 here (box 3 “962 0”).",
   verification: "unverified",
   taxYear: NARISHMA_TAX_YEAR,
   userId: NARISHMA_USER_ID,

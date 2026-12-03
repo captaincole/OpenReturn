@@ -83,10 +83,10 @@ export function line13c(form: Accessor, info: BaseFilingInfo): Line | "waits" {
   return blankForZero(addCells(...PART_III_ROWS.map((row) => partIIIRowOf(rows, row.line)?.j)));
 }
 
-/* Line 13d: blank by rule, or the gap of a 2025 triggering event (resolvePartTwo.ts). */
+/* Line 13d: the deferred part of a 2025 triggered net 965 tax liability (resolvePartTwo.ts); blank with none. */
 export function line13d(info: BaseFilingInfo): Line {
   const gap = own(info).schedule3DeferredSection965Gap;
-  return gap === undefined ? undefined : unsupported(gap);
+  return gap === undefined ? own(info).schedule3DeferredSection965 : unsupported(gap);
 }
 
 const SECTION_960C_GAP =
@@ -148,7 +148,8 @@ export function line14(form: Accessor, info: BaseFilingInfo): Line | "waits" {
   if (
     electivePayment === "waits" ||
     otherPayments === "waits" ||
-    own(info).schedule3ClaimOfRightWaits === true
+    own(info).schedule3ClaimOfRightWaits === true ||
+    own(info).schedule3DeferredSection965Waits === true
   ) {
     return "waits";
   }

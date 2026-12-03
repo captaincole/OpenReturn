@@ -6,7 +6,7 @@ He is the tax director of Malkier Basin Energy Inc, a made-up domestic oil and g
 
 The packet is a test fixture, not a real filing. The corporation's forms go with its Form 1120. Schedule I sends nothing to his Form 1040.
 
-An individual attaches Form 1118 only with a section 962 election, so the engine treats this return as one with the election; it does not compute that tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election. The return has no Form 5471 or 8992 inclusion, so the election's tax is 21% of the Form 1118 section 78 amounts (Schedule A column 3(b)), less the Form 1118 credit, never below 0 (`federal/section962Tax.ts`; rows 1040-2 and 1040-3 of `federal/1040/DECISIONS.md`): no section 78 amount, so $0. Form 1040 line 16 is the tax on line 15 plus that part, with box 3 checked and "962 0" (`irs-1040-inst-2025::sec::line-16::b01`).
 
 Forms that file: Form 1040, Form 1118 (two copies), Schedule I (Form 1118) (two copies: the general category, then the foreign branch category). The scenario checks all three.
 
@@ -40,5 +40,6 @@ Form 1118 reads two amounts from Schedule I (`federal/1118/links.ts`): Schedule 
 | 1118 Part III lines 2, 4, 7, 10 | the two line 14 amounts; their sum, below Part II line 10 | 204,750; 285,000; 489,750; 489,750 |
 | 1040 lines 1a, 11a | W-2 box 1 | 195,000 |
 | 1040 line 15 | 195,000 − 15,750 | 179,250 |
-| 1040 line 16 | the section 962 tax is not computed | gap |
-| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |
+| 1040 line 16 | Tax Computation Worksheet, single: 179,250 × 24% − 7,153 = 35,867; section 962 part 0 (box 3 "962 0") | 35,867 |
+| 1040 lines 18, 22, 24 | no line 17 and no credits | 35,867 |
+| 1040 line 37 | 35,867 − 35,000 | 867 |

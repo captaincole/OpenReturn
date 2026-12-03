@@ -19,7 +19,7 @@ const FORM_IDS = ["form-1118-schedule-k", "form-1118", "form-1040"];
 export const sevannaScenario: Scenario = {
   name: "sevanna",
   description:
-    "Single WA filer who prepares her corporation's Form 1118 with three Schedules K: a carryover used, one carried back and one expired; nothing reaches her Form 1040.",
+    "Single WA filer who prepares her corporation's Form 1118 with three Schedules K: a carryover used, one carried back and one expired; Form 1040 line 16 adds the section 962 tax, $0 here (box 3 “962 0”).",
   verification: "unverified",
   taxYear: SEVANNA_TAX_YEAR,
   userId: SEVANNA_USER_ID,

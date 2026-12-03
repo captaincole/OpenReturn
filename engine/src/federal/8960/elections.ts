@@ -11,6 +11,7 @@ import { sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { form5471Line8n } from "../5471/receivers.js";
 import { form8992Line8o } from "../8992/receivers.js";
+import { hasSection962Election } from "../section962.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { NIIT_THRESHOLDS } from "./lines.js";
 
@@ -89,7 +90,9 @@ export function election1411gBox(_: unknown, info: Form8960FilingInfo): true | u
 /*
  * The CFC inclusions in AGI: Schedule 1 line 8n (section 951(a), Form 5471)
  * and line 8o (section 951A, Form 8992), read from their receivers so a gap
- * (a section 962 election) stays a gap. A blank line counts as 0.
+ * stays a gap. A blank line counts as 0. With a section 962 election both
+ * lines are blank (irs-1040-inst-2025::sec::line-8o::b01): the inclusions are
+ * not in AGI, so the MAGI worksheet takes nothing off for them.
  */
 export function cfcInclusions(info: Form8960FilingInfo): number | Unsupported {
   const line8n = form5471Line8n(info);
@@ -99,6 +102,9 @@ export function cfcInclusions(info: Form8960FilingInfo): number | Unsupported {
   return sum(line8n, line8o);
 }
 
+const ELECTION_962_NII_GAP =
+  "The return has a section 962 election and a section 1.1411-10(g) election: the CFC inclusions are taxed at corporate rates on Form 1040 line 16 and are not in AGI, and the Form 8960 instructions do not say how line 6 adds them to NII.";
+
 /*
  * Line 6, the CFC part: with a section 1.1411-10(g) election "you'll include
  * in NII any inclusions under section 951(a), 951A, or 1293(a) derived from the
@@ -107,7 +113,8 @@ export function cfcInclusions(info: Form8960FilingInfo): number | Unsupported {
  * Without it the inclusions are on no line of Form 8960, so 0.
  */
 export function cfcLine6(info: Form8960FilingInfo): number | Unsupported {
-  return info.cfcSection1411gElection === true ? cfcInclusions(info) : 0;
+  if (info.cfcSection1411gElection !== true) return 0;
+  return hasSection962Election(info) ? unsupported(ELECTION_962_NII_GAP) : cfcInclusions(info);
 }
 
 /*
