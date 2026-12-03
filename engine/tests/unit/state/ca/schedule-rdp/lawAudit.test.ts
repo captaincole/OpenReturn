@@ -10,6 +10,8 @@ import {
   FEDERAL_RETURN_KEYS,
   makeCommunityPropertyItemFactKey,
   isDividendFactKey,
+  isStudentLoanInterestFactKey,
+  STUDENT_LOAN_KEYS,
   makeBusinessFactKey,
   makeCanceledDebtFactKey,
   makeEmployeeBusinessExpensesFactKey,
@@ -283,5 +285,41 @@ describe("schedule-rdp-F19: line 17 with a self-employed health insurance deduct
     const run = evaluate([...base.facts, plan]);
     expect(run.pending).toContain(rdpAdjustmentKey("c17"));
     expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+});
+
+describe("schedule-rdp-F21: no couple's student loan deduction for a dependent", () => {
+  const LINE_21_D = "1.part1_section_c.21_student_loan_interest_col_d";
+  const partner = base.facts.find((each) => each.key === RDP_PARTNER_RETURN_KEY)!;
+  const partnerWith = (changes: Partial<RdpPartnerReturnValue>) => ({
+    ...partner,
+    value: { ...(partner.value as RdpPartnerReturnValue), ...changes },
+  });
+  // Annoura has no Form 1098-E; Alliandre paid $2,500.
+  const partnerPays = replaced(
+    base.facts.filter(
+      (each) =>
+        !isStudentLoanInterestFactKey(each.key) &&
+        each.key !== STUDENT_LOAN_KEYS.claimedAsDependent,
+    ),
+    partnerWith({ studentLoanInterestPaid: 2500 }),
+  );
+  it("asks whether this filing is someone's dependent when only the partner paid interest", () => {
+    const run = evaluate(partnerPays);
+    expect(run.pending).toContain(STUDENT_LOAN_KEYS.claimedAsDependent);
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+  // irs-1040-inst-2025::sec::line-21::b01: "You, or your spouse if filing jointly, aren't claimed as a dependent".
+  it("a dependent filer leaves the couple's line 21 at 0", () => {
+    const run = evaluate([...partnerPays, fact(STUDENT_LOAN_KEYS.claimedAsDependent, true, "education")]);
+    expect(run.value("schedule-rdp", LINE_21_D)).toBe(0);
+  });
+  it("asks whether the partner is someone's dependent, and a dependent partner leaves it at 0", () => {
+    const { claimedAsDependent: _asked, ...rest } = partner.value as RdpPartnerReturnValue;
+    const run = evaluate(replaced(base.facts, { ...partner, value: rest }));
+    expect(run.pending).toContain(RDP_PARTNER_RETURN_KEY);
+    const dependent = evaluate(replaced(base.facts, partnerWith({ claimedAsDependent: true })));
+    expect(dependent.value("schedule-rdp", LINE_21_D)).toBe(0);
+    expect(evaluate(base.facts).value("schedule-rdp", LINE_21_D)).toBe(2000);
   });
 });

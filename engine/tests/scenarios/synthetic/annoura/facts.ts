@@ -140,6 +140,8 @@ export const ALLIANDRE_RETURN: RdpPartnerReturnValue = {
   studentLoanInterestPaid: 0,
   // Nothing excluded on Forms 8815, 8839 or 4563: the couple's line 6b adds nothing back.
   exclusions: { savingsBondInterest: 0, adoptionBenefits: 0, americanSamoa: 0 },
+  // No one claims Alliandre as a dependent: the couple's line 21 is figured.
+  claimedAsDependent: false,
   lines: {
     "1a": 38000,
     "2a": 300,

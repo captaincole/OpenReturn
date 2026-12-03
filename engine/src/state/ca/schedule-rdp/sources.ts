@@ -28,9 +28,6 @@ const SOCIAL_SECURITY_WITH_EXCLUSIONS =
 const STUDENT_LOAN_WITH_EXCLUSIONS =
   "Student loan interest with a foreign earned income or housing exclusion on the couple's return: the deduction's modified AGI adds the Form 2555 exclusions back (Pub. 970), which the engine does not figure for the couple.";
 
-const STUDENT_LOAN_DEPENDENT =
-  "This filing is claimed as a dependent, so its own line 21 is blank; the couple's student loan interest deduction for a dependent is not figured.";
-
 /* A Form 2555 exclusion on either partner's return: this filing's Form 2555, or the partner's line 8d or 24j. */
 export function hasExclusion(info: ScheduleRdpFilingInfo): boolean {
   const partner = info.scheduleRdp?.partner?.lines;
@@ -70,7 +67,6 @@ function ownExclusions(
 
 function studentLoanGap(info: ScheduleRdpFilingInfo): string | undefined {
   if (info.studentLoanBox2Checked) return BOX_2_CHECKED;
-  if (info.studentLoanClaimedAsDependent === true) return STUDENT_LOAN_DEPENDENT;
   return hasExclusion(info) ? STUDENT_LOAN_WITH_EXCLUSIONS : undefined;
 }
 
@@ -109,6 +105,7 @@ export function worksheetInput(
     ownAgi: numberOrBlank(form["form-1040.line.11b"]),
     ownNetCapital: ownNetCapital(form, info, own["7a"]),
     ownStudentLoanInterest: info.studentLoanInterestPaid,
+    ownClaimedAsDependent: scope.ownClaimedAsDependent,
     ownExclusions: ownExclusions(form, info),
     ownPrincipalResidenceExcluded: (info as Form982FilingInfo).principalResidenceExclusion,
     partner: scope.partner,

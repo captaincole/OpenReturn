@@ -19,6 +19,7 @@ import {
   readRdpPartnerCalifornia,
   readRdpPartnerReturn,
   SPOUSE_KEYS,
+  STUDENT_LOAN_KEYS,
   studentLoanInterestForms,
   type RdpPartnerCaliforniaValue,
   type RdpPartnerReturnValue,
@@ -148,7 +149,8 @@ function completePartnerCalifornia(inputs: ResolverInputs): RdpPartnerCalifornia
  * The answers inside the partner's fact that a joint return needs. The
  * partner's exclusions, when the couple's line 6b or line 21 is figured: with
  * social security benefits or student loan interest on either return
- * (lines.ts, law audit schedule-rdp-F7).
+ * (lines.ts, law audit schedule-rdp-F7). Whether the partner is someone's
+ * dependent, when either paid student loan interest (law audit schedule-rdp-F21).
  */
 function partnerAsksOf(
   inputs: ResolverInputs,
@@ -162,7 +164,7 @@ function partnerAsksOf(
       ...studentLoanInterestForms(inputs.facts).map((form) => form.box1),
       partner?.studentLoanInterestPaid,
     ) > 0;
-  return { exclusions: benefits || interest };
+  return { exclusions: benefits || interest, claimedAsDependent: interest };
 }
 
 /*
@@ -183,6 +185,23 @@ function communityIncomeOf(
   return split ? "split" : "not_split";
 }
 
+/* The joint return's answers: the partner's two facts, and this filing's dependent answer for line 21. */
+function jointAnswers(
+  inputs: ResolverInputs,
+  partner: RdpPartnerReturnValue | undefined,
+  partnerAsks: PartnerAsks,
+  partnerCalifornia: RdpPartnerCaliforniaValue | undefined,
+): Record<string, unknown> {
+  // An incomplete partner fact is asked again, as a missing one is.
+  const partnerAnswer = partner && !partnerAnswersMissing(partner, partnerAsks) ? partner : undefined;
+  const dependent = inputs.factByKey.get(STUDENT_LOAN_KEYS.claimedAsDependent);
+  return {
+    [RDP_PARTNER_RETURN_KEY]: partnerAnswer,
+    [RDP_PARTNER_CALIFORNIA_KEY]: partnerCalifornia,
+    ...(partnerAsks.claimedAsDependent ? { [STUDENT_LOAN_KEYS.claimedAsDependent]: dependent } : {}),
+  };
+}
+
 export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilingInfo {
   const mustFile = scheduleRdpMustFile(inputs);
   if (mustFile.value !== true) return { mustFile: { "schedule-rdp": mustFile } };
@@ -192,19 +211,13 @@ export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilin
   const stated = readRdpAdjustments(inputs.facts);
   const required = requiredAdjustments(inputs, mode, partner);
   const partnerAsks = partnerAsksOf(inputs, partner);
-  // An incomplete partner fact is asked again, as a missing one is.
-  const partnerAnswer = partner && !partnerAnswersMissing(partner, partnerAsks) ? partner : undefined;
   const partnerCalifornia = mode === "joint" ? completePartnerCalifornia(inputs) : undefined;
+  const dependent = inputs.factByKey.get(STUDENT_LOAN_KEYS.claimedAsDependent);
   return {
     mustFile: { "schedule-rdp": mustFile },
     missingInputs: {
       "schedule-rdp": missingInputs({
-        ...(mode === "joint"
-          ? {
-              [RDP_PARTNER_RETURN_KEY]: partnerAnswer,
-              [RDP_PARTNER_CALIFORNIA_KEY]: partnerCalifornia,
-            }
-          : {}),
+        ...(mode === "joint" ? jointAnswers(inputs, partner, partnerAsks, partnerCalifornia) : {}),
         ...partnerIdentity(inputs),
         ...Object.fromEntries(required.map((line) => [rdpAdjustmentKey(line), stated[line]])),
         ...(communityIncome
@@ -216,6 +229,7 @@ export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilin
       mode,
       partner,
       partnerAsks,
+      ownClaimedAsDependent: typeof dependent === "boolean" ? dependent : undefined,
       stated,
       required,
       partnerCalifornia,

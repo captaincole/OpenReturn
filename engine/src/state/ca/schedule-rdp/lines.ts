@@ -47,6 +47,8 @@ export type RdpMode = "joint" | "separate";
 export interface PartnerAsks {
   /* Either partner has social security benefits or student loan interest. */
   exclusions: boolean;
+  /* Either partner paid student loan interest: whether each is someone's dependent. */
+  claimedAsDependent: boolean;
 }
 export type RdpColumn = "a" | "b" | "c" | "d";
 
@@ -111,6 +113,8 @@ export interface WorksheetInput {
   ownNetCapital: number | undefined;
   /* This filing's 1098-E interest, cents kept. */
   ownStudentLoanInterest: number | undefined;
+  /* Someone else claims this filing's taxpayer as a dependent (the 1098-E answer). */
+  ownClaimedAsDependent?: boolean;
   /* This filing's Form 982 line 1e part of line 2 (qualified principal residence debt), cents kept. */
   ownPrincipalResidenceExcluded?: number;
   /* This filing's Forms 8815, 8839 and 4563 exclusions (0 without the form); undefined while one waits. */
@@ -149,13 +153,14 @@ export type ColumnOf = (line: string) => number | undefined;
  */
 export function partnerAnswersMissing(
   partner: RdpPartnerReturnValue,
-  asks: PartnerAsks = { exclusions: false },
+  asks: PartnerAsks = { exclusions: false, claimedAsDependent: false },
 ): boolean {
   const limitedLoss = partner.lines["7a"] === -PARTNER_CAPITAL_LOSS_LIMIT;
   return (
     (limitedLoss && partner.scheduleDLine16 === undefined) ||
     partner.studentLoanInterestPaid === undefined ||
-    (asks.exclusions && partner.exclusions === undefined)
+    (asks.exclusions && partner.exclusions === undefined) ||
+    (asks.claimedAsDependent && partner.claimedAsDependent === undefined)
   );
 }
 
@@ -232,7 +237,8 @@ export function worksheetWaits(input: WorksheetInput): boolean {
   const partnerWaits =
     !input.partner ||
     partnerAnswersMissing(input.partner, input.partnerAsks) ||
-    input.ownExclusions === undefined;
+    input.ownExclusions === undefined ||
+    (input.partnerAsks?.claimedAsDependent === true && input.ownClaimedAsDependent === undefined);
   if (input.mode === "joint" && partnerWaits) return true;
   return input.required.some((line) => input.stated[line] === undefined);
 }
@@ -324,6 +330,8 @@ export function socialSecurityLine(input: WorksheetInput, columnD: ColumnOf): Li
 export function studentLoanLine(input: WorksheetInput, columnD: ColumnOf): LineAmount {
   const interestPaid = sum(input.ownStudentLoanInterest, input.partner?.studentLoanInterestPaid);
   if (interestPaid <= 0) return sumOrBlank(input.own.c21, input.partner?.lines.c21);
+  // "You, or your spouse if filing jointly, aren't claimed as a dependent" (law audit schedule-rdp-F21).
+  if (input.ownClaimedAsDependent === true || input.partner?.claimedAsDependent === true) return 0;
   if (input.studentLoanGap) return unsupported(input.studentLoanGap);
   return roundDollars(
     studentLoanInterestDeduction({

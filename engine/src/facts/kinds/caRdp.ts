@@ -171,6 +171,13 @@ export interface RdpPartnerReturnValue {
    */
   exclusions?: RdpPartnerExclusions;
   /*
+   * Someone else (a parent) claims the partner as a dependent on a 2025
+   * return. Asked on a joint return when either partner paid student loan
+   * interest: the couple deducts none if either is claimed
+   * (irs-1040-inst-2025::sec::line-21::b01, section 221(c)).
+   */
+  claimedAsDependent?: boolean;
+  /*
    * The dependents the partner claims on the partner's own federal return. A
    * joint California return claims them on Form 540 line 10, and this filing's
    * dependent facts do not hold them. 0 is an answer.
@@ -220,7 +227,8 @@ export function readRdpPartnerReturn(
     linesAreAmounts(value.lines) &&
     optionalNumber(value.scheduleDLine16) &&
     optionalNumber(value.studentLoanInterestPaid) &&
-    optionalExclusions(value.exclusions);
+    optionalExclusions(value.exclusions) &&
+    (value.claimedAsDependent === undefined || typeof value.claimedAsDependent === "boolean");
   return valid ? (value as unknown as RdpPartnerReturnValue) : undefined;
 }
 

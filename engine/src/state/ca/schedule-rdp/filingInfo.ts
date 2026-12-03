@@ -15,6 +15,8 @@ export interface ScheduleRdpScope {
   partner?: RdpPartnerReturnValue;
   /* The answers inside the partner's fact that this return needs. */
   partnerAsks?: PartnerAsks;
+  /* This filing's answer to "claimed as a dependent" (STUDENT_LOAN_KEYS.claimedAsDependent). */
+  ownClaimedAsDependent?: boolean;
   /* The column C adjustments the couple states. */
   stated: Partial<Record<RdpAdjustmentLine, number>>;
   /* The stated lines this filing must answer; column D waits for each. */
