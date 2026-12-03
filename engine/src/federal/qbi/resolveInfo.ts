@@ -26,6 +26,7 @@ import { farmQbiBusiness, qbiFarms } from "./farms.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 import { withForm4797 } from "./form4797.js";
 import { withHealthPlanGaps } from "./healthInsurance.js";
+import { qbiIncomeMayExceedThreshold } from "./incomeBound.js";
 import { withSelfEmploymentShares } from "./selfEmploymentShares.js";
 import { qbiStatutoryEmployees } from "./statutoryEmployees.js";
 
@@ -315,7 +316,12 @@ export function qbiBusinesses(inputs: ResolverInputs): {
   const sharedPlan = activities > 1 && (planDeduction ?? 0) > 0;
   const planGap = sharedPlan ? PLAN_DEDUCTION_GAP : undefined;
   const farmQbi = farms.map((farm) =>
-    farmQbiBusiness(farm, { activities, planDeduction, planGap }),
+    farmQbiBusiness(farm, {
+      activities,
+      planDeduction,
+      planGap,
+      incomeMayExceedThreshold: () => qbiIncomeMayExceedThreshold(inputs),
+    }),
   );
   return {
     businesses: [
