@@ -23,7 +23,6 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
-import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { repealedCreditsOffered } from "../3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../3540/filingInfo.js";
@@ -38,7 +37,7 @@ import { DISABLED_ACCESS_CREDIT_CODE, DISABLED_ACCESS_CREDIT_NAME } from "../354
 import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { NEW_EMPLOYMENT_CREDIT_CODE, NEW_EMPLOYMENT_CREDIT_NAME } from "../3554/lines.js";
-import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
+import { type CreditRow } from "../3804-cr/lines.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { meaCreditOffered } from "../3808/figures.js";
@@ -56,7 +55,13 @@ import type { Form3821FilingInfo } from "../3821/filingInfo.js";
 import { CANNABIS_EQUITY_CREDIT_CODE, CANNABIS_EQUITY_CREDIT_NAME } from "../3821/lines.js";
 import { homelessHiringCreditOffered } from "../3831/creditUsed.js";
 import { HOMELESS_HIRING_CREDIT_CODE, HOMELESS_HIRING_CREDIT_NAME } from "../3831/lines.js";
+import {
+  BUSINESS_USED_BEFORE_A2,
+  businessCreditRoom,
+  businessCreditRows,
+} from "./businessCreditLimit.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import { isGap, lastBalance } from "./gaps.js";
 import type { ScheduleP } from "./types.js";
 
 type Info = SchedulePFilingInfo &
@@ -100,16 +105,9 @@ const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.3_excess_tax_offset_by_credits_col_c",
 ];
 
-function balanceBeforeA2(form: Form): number | undefined {
-  for (const id of BALANCES_BEFORE_A2) {
-    const balance = numberOrBlank(form[id]);
-    if (balance !== undefined) return balance;
-  }
-  return undefined;
-}
-
-const isGap = (value: unknown): value is Unsupported =>
-  typeof value === "object" && value !== null && "unsupported" in value;
+/* A gap on line 5, 4 or 3 is this balance's gap (law audit schedule-p-F6). */
+const balanceBeforeA2 = (form: Form): number | Unsupported | undefined =>
+  lastBalance(form, BALANCES_BEFORE_A2);
 
 /* The film credits of Section A2, then the LAMBRA credit, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3821's, FTB 3820's, FTB 3808's, FTB 3548's and FTB 3547's credits when above 0. */
 function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
@@ -208,14 +206,13 @@ function disabledAccessA2Credit(form: Form, info: Info): A2Credit[] | Unsupporte
   ];
 }
 
+/* Each credit's row, within the business credit limitation that line 4 leaves (businessCreditLimit.ts). */
 function sectionA2Rows(form: Form, credits: A2Credit[]) {
-  let balance = balanceBeforeA2(form);
-  if (balance === undefined) return undefined;
-  return credits.map((credit) => {
-    const row = scheduleCreditRow(credit.available, balance as number);
-    balance = row.balance;
-    return { credit, row };
-  });
+  const balance = balanceBeforeA2(form);
+  if (balance === undefined || isGap(balance)) return balance;
+  const room = businessCreditRoom(form, BUSINESS_USED_BEFORE_A2);
+  if (isGap(room)) return room;
+  return businessCreditRows(credits, balance, room);
 }
 
 const column =
@@ -232,7 +229,7 @@ const column =
      */
     if (credits.length <= index) return undefined;
     const rows = sectionA2Rows(form, credits);
-    if (rows === undefined) return rows;
+    if (rows === undefined || isGap(rows)) return rows;
     return pick(rows[index].credit, rows[index].row);
   };
 

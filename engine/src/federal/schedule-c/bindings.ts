@@ -11,6 +11,7 @@ import type {
 import { roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
+import { heldByMethodChange } from "../3115/receivers.js";
 import { accrualCreditGap } from "../4136/receivers.js";
 import { homeOfficeActualGap, sharedHomeGap } from "../8829/lines.js";
 import { biodieselIncomeGap } from "../8864/receivers.js";
@@ -421,12 +422,15 @@ export function register(): void {
       /*
        * MANUAL EDIT: an accrual-method business's own Form 4136 credit is this year's income (federal/4136/receivers.ts).
        * MANUAL EDIT: so is Form 8864 line 9, added to the stated other income (federal/8864/receivers.ts).
+       * MANUAL EDIT: a Form 3115 change that waits for an answer holds the line (federal/3115/receivers.ts).
        */
       "0.line.6": (_, info) =>
         accrualCreditGap(info, info.businessKeys?.[info.scheduleCCopyIndex ?? 0]) ??
         biodieselIncomeGap(info, info.businessKeys?.[info.scheduleCCopyIndex ?? 0]) ??
         incomeUnsupported(info) ??
-        roundDollars(businessOf(info)?.otherIncome),
+        heldByMethodChange(businessOf(info)?.methodChangeHold, () =>
+          roundDollars(businessOf(info)?.otherIncome),
+        ),
       "0.line.7": (_, info) => incomeUnsupported(info) ?? partI(info, grossIncome),
       "0.line.8": (_, info) => expense(info, "advertising"),
       "0.line.9": (_, info) => vehicleUnsupported(info) ?? partII(info, carAndTruckExpenses),

@@ -99,6 +99,10 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     net_short_term_capital_gain: "schedule_d_line_5",
     // irs-1120sk1-inst-2025::sec::box-8a-net-long-term-capital-gain-loss::b01
     net_long_term_capital_gain: "schedule_d_line_12",
+    // irs-1120sk1-inst-2025::sec::box-8b-collectibles-28-gain-loss::b01: line 4 of the 28% Rate Gain Worksheet
+    collectibles_gain: "schedule_d_line_18",
+    // irs-1120sk1-inst-2025::sec::box-8c-unrecaptured-section-1250-gain::b01: the worksheet's line 5
+    unrecaptured_section_1250_gain: "schedule_d_line_19",
     // irs-1120sk1-inst-2025::sec::box-12-other-deductions::b06: code A on Schedule A line 11
     charitable_contribution: "schedule_a_line_11",
     // irs-1120sk1-inst-2025::sec::box-16-items-affecting-shareholder-basis::b01: code A on Form 1040 line 2a

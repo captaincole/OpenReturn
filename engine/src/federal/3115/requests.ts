@@ -12,7 +12,7 @@ import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { changeOf, fromChange, onlyWhen, yesNo, type Bindings } from "./cells.js";
 import type { Form3115FilingInfo } from "./filingInfo.js";
-import { YEAR_OF_CHANGE } from "./lines.js";
+import { YEAR_OF_CHANGE, examCategoryApplies } from "./lines.js";
 import type { Form3115 } from "./types.js";
 
 /* Line 1a has twelve DCN boxes. */
@@ -51,13 +51,15 @@ function lineOneBindings(): Bindings {
  * exam": the applicant is not under exam and audit protection applies.
  * "Audit protection at end of exam": "If the applicant does not fall into one
  * of the categories listed above for line 7b, this box should generally be
- * checked" (line-7b::b04), for an applicant under exam.
+ * checked" (line-7b::b04), for an applicant under exam. "Other" is one of
+ * the categories listed above it, so it rules the box out too.
  */
-const EXAM_CATEGORIES: ReadonlyArray<AuditProtectionCategory> = [
+const LISTED_CATEGORIES: ReadonlyArray<AuditProtectionCategory> = [
   "three_month_window",
   "120_day_window",
   "method_not_before_director",
   "negative_adjustment",
+  "other",
 ];
 
 const statesCategory = (
@@ -66,11 +68,11 @@ const statesCategory = (
 ) => (change.auditProtectionCategories ?? []).includes(category);
 
 const examBox = (category: AuditProtectionCategory) =>
-  fromChange((change) => protects(change) && underExam(change) && statesCategory(change, category));
+  fromChange((change) => examCategoryApplies(change, category));
 
 function endOfExamBox(change: AccountingMethodChangeFactValue): boolean {
   if (!protects(change) || !underExam(change)) return false;
-  return !EXAM_CATEGORIES.some((category) => statesCategory(change, category));
+  return !LISTED_CATEGORIES.some((category) => examCategoryApplies(change, category));
 }
 
 /* "MM/DD/YYYY" from a stated YYYY-MM-DD date. */
@@ -158,9 +160,7 @@ function examinationBindings(): Bindings {
     "1.line.7b_3_month_window": examBox("three_month_window"),
     "1.line.7b_120_day": examBox("120_day_window"),
     "1.line.7b_120_day_exam_ended_date": fromChange((change) =>
-      protects(change) && underExam(change) && statesCategory(change, "120_day_window")
-        ? usDate(change.examinationEndedOn)
-        : undefined,
+      examCategoryApplies(change, "120_day_window") ? usDate(change.examinationEndedOn) : undefined,
     ),
     "1.line.7b_method_not_before_director": examBox("method_not_before_director"),
     "1.line.7b_negative_adjustment": examBox("negative_adjustment"),

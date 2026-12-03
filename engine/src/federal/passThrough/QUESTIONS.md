@@ -24,7 +24,10 @@ Each question has its source and the default the code uses now.
    for a shareholder it means the stock was sold or the corporation ended,
    which needs the basis computation
    (irs-1040se-inst-2025::sec::line-28::b03). Default: a final K-1 from an S
-   corporation stops at the basis stage, as unsupported. A final partnership
+   corporation asks the holding's `disposedOfEntirely`; a disposal of all of
+   the stock goes through Form 7203 (`disposal.ts`, federal/7203/QUESTIONS.md
+   item 18), and stock still held (the S election ended) is an ordinary year.
+   A final partnership
    K-1 goes on when the holding records the disposition of the entire interest
    (`disposedOfEntirely`, item 32); without it, and for a partial sale (item
    J), it stops there.
@@ -69,7 +72,8 @@ Each question has its source and the default the code uses now.
    when Form 7203 files for the K-1 (`needsForm7203`); column (f) is checked
    when Form 6198 files for it (`k1sOnForm6198`), else No. A "PYA" row leaves
    both blank: the K-1's own row answers them. A
-   sale of stock stops at the basis stage. A partnership's row leaves column
+   sale of stock goes through Form 7203 (federal/7203/QUESTIONS.md items 16
+   to 18). A partnership's row leaves column
    (e) unchecked: the line 28 instructions ask for the basis computation from
    an S corporation's owner only (::line-28::b03). A partnership's item J
    sale answer stops the K-1 (item 3).

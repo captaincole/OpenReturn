@@ -212,7 +212,10 @@ export function partIII(inputs: PartIIIInputs): PartIIILines {
  * Step 1: the smaller of the depreciation (line 9) and the total gain (Form 4797
  * line 24: line 14 + line 12). Step 2: less the section 1250 recapture (line 12).
  * Step 3: this year's gain up to the part not yet reported; the gain reported in
- * earlier years is line 23 × line 19.
+ * earlier years is line 23 × line 19, less the gain of 1997–1999 payments the
+ * taxpayer chose not to treat as unrecaptured section 1250 gain ("use only the
+ * amount you chose to treat as unrecaptured section 1250 gain for those
+ * payments", line-4::b02, line-12::b02; 26 CFR 1.453-12(c)).
  */
 export function unrecapturedSection1250(inputs: {
   line9: number;
@@ -220,9 +223,14 @@ export function unrecapturedSection1250(inputs: {
   line14: number;
   line19: number;
   line23?: number;
+  gainNotTreatedEarlier?: number;
   gainThisYear: number;
 }): number {
   const total = atLeast(0, Math.min(inputs.line9, inputs.line14 + inputs.line12) - inputs.line12);
-  const reportedEarlier = roundDollars((inputs.line23 ?? 0) * inputs.line19);
+  const gainReportedEarlier = roundDollars((inputs.line23 ?? 0) * inputs.line19);
+  const reportedEarlier = atLeast(
+    0,
+    gainReportedEarlier - roundDollars(inputs.gainNotTreatedEarlier ?? 0),
+  );
   return Math.min(atLeast(0, inputs.gainThisYear), atLeast(0, total - reportedEarlier));
 }

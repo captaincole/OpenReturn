@@ -5,7 +5,7 @@
 
 import type { Form2106Vehicle } from "../../facts/index.js";
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
-import { sectionDLines, type SectionDLines } from "./depreciation.js";
+import { sectionDLines, type Convention, type SectionDLines } from "./depreciation.js";
 
 /* Line 22: "Multiply line 13 by 70¢ (0.70)" (irs-2106-inst-2025::sec::what-s-new::b01). */
 export const STANDARD_MILEAGE_RATE_2025 = 0.7;
@@ -15,6 +15,7 @@ const MONTHS_PER_YEAR = 12;
 const BUSINESS_USE_PLACES = 4;
 const PERCENT_HUNDREDTHS = 10_000;
 const HUNDREDTHS_PER_PERCENT = 100;
+const FIRST_DAY_OF_TAX_YEAR = "2025-01-01";
 /* "If you used more than two vehicles, complete and attach a second Form 2106, page 2" (section-a-general-information::b01). */
 export const VEHICLES_PER_PAGE = 2;
 
@@ -73,6 +74,20 @@ export function commutingMiles(vehicle: Form2106Vehicle): number | undefined {
   return vehicle.commutingDays * vehicle.averageDailyCommute;
 }
 
+/*
+ * "If you want to use the standard mileage rate for a vehicle you own, you
+ * must do so in the first year you place your vehicle in service"; a leased
+ * vehicle uses it "only if you use the rate for the entire lease period"
+ * (irs-2106-inst-2025::sec::section-b-standard-mileage-rate::b01). A vehicle
+ * placed in service before 2025 on the rate waits until the person says it
+ * qualifies; when it does not, its actual expenses are needed instead.
+ */
+export const standardMileageUnsettled = (vehicle: Form2106Vehicle): boolean =>
+  vehicle.method === "standard_mileage" &&
+  vehicle.ownership !== "employer_provided" &&
+  vehicle.placedInService < FIRST_DAY_OF_TAX_YEAR &&
+  vehicle.standardMileageSinceFirstYear !== true;
+
 /* Why a vehicle's column cannot be figured, or undefined. */
 export function vehicleGap(vehicle: Form2106Vehicle): string | undefined {
   if (!(vehicle.totalMiles > 0)) return "A vehicle states no total miles for line 12.";
@@ -122,8 +137,23 @@ export function sectionCLines(
   };
 }
 
+/*
+ * What the return decides for a vehicle: its section 179 deduction after the
+ * taxpayer's limits (section179.ts) and, placed in service in 2025, the
+ * convention of the mid-quarter test (midQuarter.ts).
+ */
+export interface VehicleScope {
+  section179?: number;
+  convention?: Convention;
+  /* The election out of the special allowance for the class (electionOut.ts). */
+  classElectedOut?: boolean;
+}
+
 /* One vehicle's column, or why it cannot be figured. */
-export function vehicleLines(vehicle: Form2106Vehicle, ownerWages: number): VehicleLines | string {
+export function vehicleLines(
+  vehicle: Form2106Vehicle,
+  scope: VehicleScope = {},
+): VehicleLines | string {
   const gap = vehicleGap(vehicle);
   if (gap) return gap;
   const businessUse = businessUseRatio(vehicle);
@@ -150,7 +180,7 @@ export function vehicleLines(vehicle: Form2106Vehicle, ownerWages: number): Vehi
       depreciation,
       placedInService: vehicle.placedInService,
       businessUse,
-      ownerWages,
+      ...scope,
     });
     if (typeof figured === "string") return figured;
     sectionD = figured;

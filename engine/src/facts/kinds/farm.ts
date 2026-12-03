@@ -13,6 +13,7 @@
 import { withMethodChangeAdjustments } from "../../federal/3115/placement.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
+import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
 import { differentialWageCreditByActivity } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
@@ -91,6 +92,8 @@ export interface FarmOtherExpense {
 }
 
 export interface FarmFactValue {
+  /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
+  methodChangeHold?: MethodChangeHold;
   owner?: "taxpayer" | "spouse";
   /* Line A: principal crop or activity. */
   activity: string;
