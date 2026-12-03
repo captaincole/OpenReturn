@@ -59,7 +59,13 @@ function periodColumns(answers: Form2210Answers, standard: number): AnnualizedCo
     otherTaxes: period.otherTaxes ?? 0,
     credits: period.credits ?? 0,
     selfEmployment: {
-      netEarnings: netEarningsFromProfit(period.selfEmploymentProfit ?? 0),
+      /*
+       * Line 28 by "a separate Schedule SE as a worksheet" when Schedule SE
+       * line 1b takes out CRP payments (irs-2210-inst-2025::sec::line-28::b01).
+       */
+      netEarnings: netEarningsFromProfit(
+        (period.selfEmploymentProfit ?? 0) - (period.conservationReservePayments ?? 0),
+      ),
       socialSecurityWages: period.socialSecurityWages ?? 0,
     },
   }));

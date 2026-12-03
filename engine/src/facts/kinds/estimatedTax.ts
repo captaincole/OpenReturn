@@ -112,6 +112,13 @@ export interface AnnualizedPeriodFactValue {
   credits?: number;
   /* Line 28: net profit from all trades or businesses in the period (before the 92.35%). */
   selfEmploymentProfit?: number;
+  /*
+   * Line 28: the Conservation Reserve Program payments in that profit that
+   * Schedule SE line 1b takes out (a recipient of social security retirement
+   * or disability benefits). The period's own Schedule SE worksheet takes them
+   * out too (irs-2210-inst-2025::sec::line-28::b01).
+   */
+  conservationReservePayments?: number;
   /* Line 30: wages in the period subject to social security tax. */
   socialSecurityWages?: number;
 }

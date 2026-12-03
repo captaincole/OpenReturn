@@ -206,3 +206,37 @@ describe("column (d) line 16 takes the other Form 1040 line 16 taxes (2210-F18)"
     expect(isUnsupported(inputs)).toBe(true);
   });
 });
+
+/*
+ * Law audit 2210-F20: "if ... you deducted Conservation Reserve Program
+ * payments on your Schedule SE, use a separate Schedule SE as a worksheet to
+ * calculate net earnings from self-employment for each period"
+ * (irs-2210-inst-2025::sec::line-28::b01). A retiree's $10,000 of first-period
+ * Schedule F profit is all CRP payments, so line 28 is 0, not $9,235.
+ */
+describe("Schedule AI line 28 less the period's CRP payments (2210-F20)", () => {
+  it("the period's CRP payments come off its profit before the 92.35%", () => {
+    const retiree = answers({
+      annualizedPeriods: [
+        {
+          adjustedGrossIncome: 10000,
+          selfEmploymentProfit: 10000,
+          conservationReservePayments: 10000,
+        },
+        {
+          adjustedGrossIncome: 20000,
+          selfEmploymentProfit: 12000,
+          conservationReservePayments: 10000,
+        },
+        { adjustedGrossIncome: 30000 },
+      ],
+    });
+    const inputs = scheduleAIInputs(yearReturn(0), single, retiree, {
+      line2: 0,
+      refundableCredits: 0,
+    });
+    if (typeof inputs !== "object" || isUnsupported(inputs)) throw new Error("inputs");
+    expect(inputs.columns[0].selfEmployment.netEarnings).toBe(0);
+    expect(inputs.columns[1].selfEmployment.netEarnings).toBe(1847);
+  });
+});
