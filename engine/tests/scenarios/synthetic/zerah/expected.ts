@@ -394,12 +394,14 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 16. To request a waiver, check the box on this line and provide an explanation below.
       "form-5805f.0.line.16_waiver_amount": 42,
     },
+    /*
+     * Line 13 ("04/06/2026") and the line 16 waiver box print only with a
+     * penalty, which reads the gap on Schedule CA line 6 column B (README.md):
+     * both are gaps now, so their checks wait for that line.
+     */
     renderedText: {
       "form-5805f.0.header.name": "Zerah Okonkwo-Hale",
-      // Line 13 — paid with the return on April 6, 2026, before April 15
-      "form-5805f.0.line.13_date_underpayment_paid": "04/06/2026",
     },
-    renderedChecked: ["form-5805f.0.line.16_waiver_request_checkbox"],
   },
 };
 

@@ -22,11 +22,24 @@ const FORM_IDS = [
   "form-1040",
 ];
 
+/*
+ * Form 1040 line 31 is a gap (README.md), so lines 33 and 37, which read it,
+ * are gaps too (gapsOnRead.ts). The hand-checked values hold when the excess
+ * social security credit is 0.
+ */
+const LINE_31_GAP =
+  "Reads the gap on Form 1040 line 31 (the excess social security credit): the value holds when the credit is 0.";
+const KNOWN_MISMATCHES = {
+  "form-1040.line.33": LINE_31_GAP,
+  "form-1040.line.37": LINE_31_GAP,
+};
+
 export const nestaScenario: Scenario = {
   name: "nesta",
   description:
     "Single TX minister (Form 4361, no Schedule SE) and former executive: Schedule 2 line 4 box 1, lines 13, 14, 15, 17a, 17g–17k, 17m and 17z, the total on Form 1040 line 23.",
   verification: "unverified",
+  knownMismatches: KNOWN_MISMATCHES,
   taxYear: NESTA_TAX_YEAR,
   userId: NESTA_USER_ID,
   facts: nestaFacts,

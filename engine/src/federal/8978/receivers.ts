@@ -122,8 +122,10 @@ export function line17zAdjustment(
   const total = reportingYearTax(info);
   if (total.kind === "gap") return unsupported(total.reason);
   const negative = negativeAmount(total);
+  // Line 18 is read only with a negative amount: without one its gap does not reach line 17z (gapsOnRead.ts).
+  if (negative === 0) return undefined;
   const line18 = numberOrBlank(form["form-1040.line.18"]);
-  if (negative === 0 || line18 === undefined || line18 >= negative) return undefined;
+  if (line18 === undefined || line18 >= negative) return undefined;
   const line2 = negative - line18;
   const line1 = sum(...CHAPTER_1_LINES.map((id) => form[id]), otherChapter1Tax);
   const adjustment = line1 > line2 ? line2 : line1;

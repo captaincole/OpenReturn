@@ -11,7 +11,7 @@
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
 import { numberOrBlank, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
 import type { ScheduleCa } from "./types.js";
@@ -73,10 +73,11 @@ function line1hIncomeType(form: FormAccessor<ScheduleCa>, info: ScheduleCaFiling
  */
 function line1hColumnC(info: ScheduleCaFilingInfo) {
   const stated = statedAddition(info, "1h");
-  if (!files3913(info)) return stated ?? unsupported(LINE_1H_ADDITIONS_GAP);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (!files3913(info)) return stated ?? assumedNone(LINE_1H_ADDITIONS_GAP);
   const excess = fromForm3913(info, info.caMovingReimbursementExcess);
   if (typeof excess === "object" || info.caMovingWaits) return excess;
-  if (excess === undefined && stated === undefined) return unsupported(LINE_1H_ADDITIONS_GAP);
+  if (excess === undefined && stated === undefined) return assumedNone(LINE_1H_ADDITIONS_GAP);
   return sumOrBlank(excess, stated);
 }
 
@@ -87,7 +88,8 @@ export const movingExpenseBindings: Bindings = {
   "2.line.c14_additions": (_, info) =>
     files3913(info)
       ? fromForm3913(info, info.caMovingExpenseDeduction)
-      : unsupported(LINE_14_ADDITIONS_GAP),
+      : // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
+        assumedNone(LINE_14_ADDITIONS_GAP),
   /*
    * Line 26 column C with an FTB 3913: the column C lines the engine figures
    * (line 14, line 21); the others have no facts and read as blank, as in column B.
@@ -96,5 +98,6 @@ export const movingExpenseBindings: Bindings = {
   "3.line.c26_additions": (form, info) =>
     files3913(info) || SECTION_C_ADDITIONS.some((id) => numberOrBlank(form[id]) !== undefined)
       ? sumOrBlank(...SECTION_C_ADDITIONS.map((id) => form[id]))
-      : unsupported(LINE_26_ADDITIONS_GAP),
+      : // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
+        assumedNone(LINE_26_ADDITIONS_GAP),
 };

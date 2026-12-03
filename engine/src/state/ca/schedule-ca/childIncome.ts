@@ -12,7 +12,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -62,7 +62,9 @@ function childColumn(pick: "subtraction" | "addition", noChild: string) {
   return (form: FormAccessor<ScheduleCa>, info: ScheduleCaFilingInfo) => {
     const line8z = childLine8z(form, info, noChild);
     if (line8z === "waits") return undefined;
-    if ("gap" in line8z) return unsupported(line8z.gap);
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+    if ("gap" in line8z)
+      return line8z.gap === noChild ? assumedNone(noChild) : unsupported(line8z.gap);
     return line8z[pick];
   };
 }
@@ -94,7 +96,8 @@ export const childIncomeBindings: Bindings = {
     const principalResidence = (info.principalResidenceExclusion ?? 0) > 0;
     const noChild = line8z !== "waits" && "gap" in line8z && line8z.gap === LINE_9A_ADDITIONS_GAP;
     if (line8z !== "waits" && "gap" in line8z && !(noChild && principalResidence)) {
-      return unsupported(LINE_9A_ADDITIONS_GAP);
+      // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+      return noChild ? assumedNone(LINE_9A_ADDITIONS_GAP) : unsupported(LINE_9A_ADDITIONS_GAP);
     }
     return sumOrBlank(...OTHER_INCOME_ADDITIONS.map((id) => form[id]));
   },

@@ -209,7 +209,8 @@ describe("gaps", () => {
     expect(run.reason("form-1040", "line.1f")).toMatch(/foreign child/);
   });
 
-  it("code T with two children and no split is unsupported in Part III only", () => {
+  // Line 31 is Form 1040 line 1f, so AGI and the credit's phase-out read its gap (gapsOnRead.ts).
+  it("code T with two children and no split is a gap in Part III and in the credit that reads AGI", () => {
     const facts = [
       ...plainFacts.filter((fact) => fact.key !== W2_KEY),
       withCodeT,
@@ -219,7 +220,9 @@ describe("gaps", () => {
     ];
     const run = evaluate(facts);
     expect(run.reason("form-8839", "1.line.31_taxable_benefits")).toMatch(/code T is one total/);
-    expect(run.value("form-8839", "0.line.13_refundable_adoption_credit")).toBe(2_000);
+    expect(run.reason("form-8839", "0.line.13_refundable_adoption_credit")).toMatch(
+      /because form-1040.line.1f is not: W-2 box 12 code T is one total/,
+    );
   });
 
   it("more than three children: the columns are unsupported, the totals count every child", () => {

@@ -21,7 +21,7 @@
  */
 
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
-import { unsupported, type Unsupported } from "../../../types.js";
+import { assumedNone, type Unsupported } from "../../../types.js";
 import {
   files3503,
   NATURAL_HERITAGE_CREDIT_CODE,
@@ -346,23 +346,26 @@ function otherCreditField<T>(slot: 0 | 1, pick: (credit: OtherCredit) => T, noFa
   };
 }
 
-/* With neither form filed: main's reasons, word for word. */
-const LINE_43_NAME_UNSUPPORTED = unsupported(
+/*
+ * With neither form filed: main's reasons, word for word. No input then says
+ * lines 43 to 45 apply, so a reader counts each gap as nothing (gapsOnRead.ts).
+ */
+const LINE_43_NAME_UNSUPPORTED = assumedNone(
   "Free-text credit name for an additional special credit on line 43. No ingestion path for user-supplied special credits (e.g., CA Competes, PTE, etc.) exists yet.",
 );
-const LINE_43_CODE_UNSUPPORTED = unsupported(
+const LINE_43_CODE_UNSUPPORTED = assumedNone(
   "Credit code for additional special credit on line 43. No ingestion path for user-supplied special credits exists yet.",
 );
-const LINE_43_AMOUNT_UNSUPPORTED = unsupported(
+const LINE_43_AMOUNT_UNSUPPORTED = assumedNone(
   "Credit amount for additional special credit on line 43. No ingestion path for user-supplied special credits (requires supporting schedules/FTB forms) exists yet.",
 );
-const LINE_44_NAME_UNSUPPORTED = unsupported(
+const LINE_44_NAME_UNSUPPORTED = assumedNone(
   "Free-text credit name for an additional special credit on line 44. No ingestion path for user-supplied special credits exists yet.",
 );
-const LINE_44_CODE_UNSUPPORTED = unsupported(
+const LINE_44_CODE_UNSUPPORTED = assumedNone(
   "Credit code for additional special credit on line 44. No ingestion path for user-supplied special credits exists yet.",
 );
-const LINE_44_AMOUNT_UNSUPPORTED = unsupported(
+const LINE_44_AMOUNT_UNSUPPORTED = assumedNone(
   "Credit amount for additional special credit on line 44. No ingestion path for user-supplied special credits (requires supporting schedules/FTB forms) exists yet.",
 );
 
@@ -402,7 +405,7 @@ export const line44CreditAmount: Form540Line<"line.44_credit_amount"> = otherCre
 );
 
 /* With no other credit form filed: main's reason, word for word. */
-const LINE_45_UNSUPPORTED = unsupported(
+const LINE_45_UNSUPPORTED = assumedNone(
   "Line 45 is for additional credits claimed via Schedule P (540). No ingestion path for Schedule P credits exists yet — would require a separate Schedule P catalog and credit data.",
 );
 
