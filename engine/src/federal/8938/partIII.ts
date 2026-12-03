@@ -255,11 +255,16 @@ export interface CategoryItems {
 const itemsWithAmount = (assets: ReadonlyArray<AssetTaxItems>): TaxItem[] =>
   TAX_ITEMS.filter((item) => assets.some((asset) => (asset.amounts[item] ?? 0) !== 0));
 
+/*
+ * A row prints when an asset reports the item, even when the assets' amounts
+ * net to 0: a gain and a loss that offset are both on the return, so the row
+ * gives $0 and where they are (part-iii::b01; 26 CFR 1.6038D-4(a)(8)).
+ */
 export function categoryItems(assets: ReadonlyArray<AssetTaxItems>): CategoryItems {
+  const reported = itemsWithAmount(assets);
   const totals: Partial<Record<TaxItem, number>> = {};
-  for (const item of TAX_ITEMS) {
-    const total = sumOrBlank(...assets.map((asset) => asset.amounts[item]));
-    if (total !== undefined && total !== 0) totals[item] = total;
+  for (const item of reported) {
+    totals[item] = sum(...assets.map((asset) => asset.amounts[item]));
   }
   return {
     totals,
