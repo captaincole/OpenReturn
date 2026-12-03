@@ -23,22 +23,23 @@ function resolve(items: EnergyImprovementItem[]) {
 }
 
 describe("Form 5695 must-file", () => {
-  it("files and asks the four home questions for a door", () => {
+  it("files and asks the five home questions for a door", () => {
     expect(resolve([{ kind: "exterior_door", qmid: "D1A2", cost: 800 }])).toEqual({
       mustFile: true,
       missing: [
         HOME_ENERGY_KEYS.mainHomeInUs,
         HOME_ENERGY_KEYS.originalUser,
+        HOME_ENERGY_KEYS.ownsMainHome,
         HOME_ENERGY_KEYS.lastsFiveYears,
         HOME_ENERGY_KEYS.newConstruction,
       ],
     });
   });
 
-  it("asks only lines 21a and 21b for Section B property", () => {
+  it("asks only the main home and line 21b for Section B property at the main home", () => {
     expect(resolve([{ kind: "heat_pump", qmid: "H7K2", cost: 6000 }]).missing).toEqual([
       HOME_ENERGY_KEYS.mainHomeInUs,
-      HOME_ENERGY_KEYS.originalUser,
+      HOME_ENERGY_KEYS.placedInServiceByYou,
     ]);
   });
 

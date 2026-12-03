@@ -3,18 +3,28 @@ import {
   getCleanEnergyPropertyFacts,
   HOME_ENERGY_KEYS,
   isEnergyInvoiceFactKey,
+  readBusinessFacts,
   type CleanEnergyPropertyFact,
   type EnergyInvoiceFactValue,
+  type EnergyItemKind,
 } from "../../facts/index.js";
 import {
   factsInCategory,
+  filingStatusOf,
   missingInputs,
   num,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import type { Form5695FilingInfo } from "./filingInfo.js";
-import { constructionAnswerWaits, hasEnablingProperty, hasSectionA, needsQmid } from "./partII.js";
+import { mainHomeViews, spouseHomeAddressWaits } from "./mainHomes.js";
+import {
+  hasEnablingProperty,
+  hasSectionA,
+  isEnergyProperty,
+  itemWaits,
+  residenceAnswerNeeded,
+} from "./partII.js";
 
 /*
  * A property fact waits while an answer inside it is missing: a battery's
@@ -28,16 +38,51 @@ function propertyWaits({ value }: CleanEnergyPropertyFact): boolean {
 }
 
 /*
- * An invoice waits while an item of specified property has no QMID: "you must
- * provide a valid QMID for each item" (irs-5695-inst-2025::sec::part-ii::b01).
- * With line 17e Yes, it also waits while an item of Section B property does not
- * say whether it is related to the construction of the home (decision 5695-2).
+ * An invoice waits while an item waits (itemWaits): specified property with no
+ * valid QMID ("you must provide a valid QMID for each item",
+ * irs-5695-inst-2025::sec::part-ii::b01); with a home office, an item with no
+ * nonbusiness share; with line 17e Yes, Section B property that does not say
+ * whether it is related to the construction of the home (decision 5695-2); for
+ * the spouse's separate main home, an invoice with no address.
  */
-function invoiceWaits(invoice: EnergyInvoiceFactValue, newConstruction: boolean): boolean {
-  return invoice.items.some(
-    (item) =>
-      (needsQmid(item.kind) && !item.qmid) || (newConstruction && constructionAnswerWaits(item)),
+const invoiceWaits = (info: Form5695FilingInfo, invoice: EnergyInvoiceFactValue): boolean =>
+  invoice.items.some((item) => itemWaits(info, item)) || spouseHomeAddressWaits(info, invoice);
+
+/* A business on the return uses part of the home: a home office by either method. */
+function homeHasBusinessUse(inputs: ResolverInputs): boolean {
+  return readBusinessFacts(inputs.facts).businesses.some(
+    ({ value }) => value.homeOffice !== undefined || value.homeOfficeActual !== undefined,
   );
+}
+
+/* The answers Part II needs, each only for the property that needs it, at either main home. */
+function partIIAnswers(info: Form5695FilingInfo): Record<string, boolean | undefined> {
+  const items = info.energyItems ?? [];
+  const has = (keep: (kind: EnergyItemKind) => boolean) => items.some((i) => keep(i.kind));
+  const anyHome = (test: (view: Form5695FilingInfo) => boolean) => mainHomeViews(info).some(test);
+  return {
+    ...(items.length > 0 ? { [HOME_ENERGY_KEYS.mainHomeInUs]: info.homeEnergyMainHomeInUs } : {}),
+    ...(anyHome(hasSectionA)
+      ? {
+          [HOME_ENERGY_KEYS.originalUser]: info.homeEnergyOriginalUser,
+          [HOME_ENERGY_KEYS.ownsMainHome]: info.homeEnergyOwnsMainHome,
+          [HOME_ENERGY_KEYS.lastsFiveYears]: info.homeEnergyLastsFiveYears,
+          [HOME_ENERGY_KEYS.newConstruction]: info.homeEnergyNewConstruction,
+        }
+      : {}),
+    ...(anyHome(residenceAnswerNeeded)
+      ? { [HOME_ENERGY_KEYS.residenceInUs]: info.homeEnergyResidenceInUs }
+      : {}),
+    ...(has(isEnergyProperty)
+      ? { [HOME_ENERGY_KEYS.placedInServiceByYou]: info.homeEnergyPlacedInServiceByYou }
+      : {}),
+    ...(anyHome(hasEnablingProperty)
+      ? { [HOME_ENERGY_KEYS.enablingBothIn2025]: info.homeEnergyEnablingBothIn2025 }
+      : {}),
+    ...(has((kind) => kind === "home_energy_audit")
+      ? { [HOME_ENERGY_KEYS.auditQualifies]: info.homeEnergyAuditQualifies }
+      : {}),
+  };
 }
 
 export function resolve5695Info(inputs: ResolverInputs): Form5695FilingInfo {
@@ -59,6 +104,11 @@ export function resolve5695Info(inputs: ResolverInputs): Form5695FilingInfo {
     energyInvoices: invoices.length > 0 ? invoices.map((row) => row.value) : undefined,
     homeEnergyMainHomeInUs: answer(HOME_ENERGY_KEYS.mainHomeInUs),
     homeEnergyOriginalUser: answer(HOME_ENERGY_KEYS.originalUser),
+    homeEnergyOwnsMainHome: answer(HOME_ENERGY_KEYS.ownsMainHome),
+    homeEnergyResidenceInUs: answer(HOME_ENERGY_KEYS.residenceInUs),
+    homeEnergyPlacedInServiceByYou: answer(HOME_ENERGY_KEYS.placedInServiceByYou),
+    homeEnergyAuditQualifies: answer(HOME_ENERGY_KEYS.auditQualifies),
+    homeEnergyBusinessUse: energyItems.length > 0 && homeHasBusinessUse(inputs),
     homeEnergyLastsFiveYears: answer(HOME_ENERGY_KEYS.lastsFiveYears),
     homeEnergyNewConstruction: answer(HOME_ENERGY_KEYS.newConstruction),
     homeEnergyEnablingBothIn2025: answer(HOME_ENERGY_KEYS.enablingBothIn2025),
@@ -87,26 +137,12 @@ export function resolve5695Info(inputs: ResolverInputs): Form5695FilingInfo {
       },
     ],
   });
+  // The form's own view with the filing status, which another resolver returns.
+  const view = { ...info, filingStatus: filingStatusOf(inputs) };
   const required = {
-    ...(energyItems.length === 0
-      ? {}
-      : {
-          [HOME_ENERGY_KEYS.mainHomeInUs]: info.homeEnergyMainHomeInUs,
-          [HOME_ENERGY_KEYS.originalUser]: info.homeEnergyOriginalUser,
-        }),
-    ...(hasSectionA(info)
-      ? {
-          [HOME_ENERGY_KEYS.lastsFiveYears]: info.homeEnergyLastsFiveYears,
-          [HOME_ENERGY_KEYS.newConstruction]: info.homeEnergyNewConstruction,
-        }
-      : {}),
-    ...(hasEnablingProperty(info)
-      ? { [HOME_ENERGY_KEYS.enablingBothIn2025]: info.homeEnergyEnablingBothIn2025 }
-      : {}),
+    ...partIIAnswers(view),
     ...Object.fromEntries(
-      invoices
-        .filter((row) => invoiceWaits(row.value, info.homeEnergyNewConstruction === true))
-        .map((row) => [row.key, undefined]),
+      invoices.filter((row) => invoiceWaits(view, row.value)).map((row) => [row.key, undefined]),
     ),
     ...Object.fromEntries(property.filter(propertyWaits).map((row) => [row.key, undefined])),
   };

@@ -80,15 +80,15 @@ Each item below is a default where no text conflicts. "Done" means the engine ap
 ### 9. Line 31 and a gap in a credit it subtracts
 
 - Text: the worksheet subtracts Schedule 3 lines 6l, 1, 2, 6d, 3 and 4 (`energy-efficient-home-improvement-credit-limit::b01`).
-- Default: line 31 counts a gap there as 0, as it did before; Forms 8396 and 8812 read line 32 in that case and their tests lock it. Line 14 (Part I) is new and is a gap when one of its credits is a gap.
-- Changes dollars: yes, when Form 1116 or another listed credit is a gap. Follow-up: make line 31 a gap too, with the 8396 and 8812 tests.
-- Now: not done, because the change rewrites the locked tests of Forms 8396 and 8812, which belong to those forms.
+- Default: a gap in lines 6l, 1, 2, 3 or 4 makes lines 31 and 32 a gap with its reason, as line 14 does (law audit 5695-F19). Schedule 3 line 5b still reads a line 32 gap as blank; that is Schedule 3's change to make.
+- Changes dollars: yes, when Form 1116 or another listed credit is a gap.
+- Now: done.
 
 ### 10. Line 26 with a No on line 21a or 21b
 
 - Text: "If you checked the 'No' box for line 21a or 21b ... Skip lines 22 through 25 and line 29. Go to line 26."
-- Default: an audit counts when the main home is in the United States (the line 17a and 21a answer), whatever line 21b says. Before, a No on line 21b also dropped the audit.
-- Changes dollars: yes, up to $150. No locked scenario has this case; a unit test has it.
+- Default: an audit counts when line 26a is Yes: the main home is in the United States and the stated answer `home_energy.audit_qualifies` says the audit had an inspection and a written report by a Qualified Home Energy Auditor (`line-26a::b01`). Lines 21a and 21b do not touch it.
+- Changes dollars: yes, up to $150. A unit test has it.
 - Now: done.
 
 ### 11. Line 25b codes
@@ -105,12 +105,19 @@ Each item below is a default where no text conflicts. "Done" means the engine ap
 - Changes dollars: no (a stated answer).
 - Now: done.
 
-### 14. One answer for lines 17a and 21a, and for lines 17b and 21b
+### 14. Lines 21a and 21b have their own answers
 
 - Text: line 17a asks about "your main home located in the United States"; line 21a asks about "a home located in the United States that you use as a residence". Line 17b asks for the "original user"; line 21b asks whether the property was "originally placed into service by you" (`irs-5695-face-2025::sec::face-part-ii::b01`, `b04`).
-- Default: one stated answer serves each pair (`home_energy.main_home_in_us`, `home_energy.original_user`). Section B property at a second home in the United States counts when the main home answer is Yes.
-- Changes dollars: only for a filer whose main home is outside the United States and who installs Section B property at a United States residence: the engine bars it. No scenario has this case.
-- Now: not done, because a second answer is a question Cade would ask every Section B filer for a rare case.
+- Default: line 21b is `home_energy.placed_in_service_by_you`, asked for Section B property. Line 21a is Yes without a question when all Section B property is at the main home in the United States; otherwise `home_energy.residence_in_us` is asked (law audit 5695-F4, F5).
+- Changes dollars: yes, for property at a second home or property placed in service by someone else.
+- Now: done.
+
+### 15. Section A needs an owned main home; an item's nonbusiness share; a valid QMID
+
+- Text: Section A components are installed "on or in your main home that you owned during 2025" (`section-a-qualified-energy-efficiency::b01`); "If less than 80% of the use of an item is for nonbusiness purposes, only that portion of the costs that is allocable to the nonbusiness use can be used" (`who-can-take-the-credits::b02`); a QMID is "four-character alphanumeric" (`what-s-new::b01`).
+- Default: `home_energy.owns_main_home` is asked for Section A property; the form has no box, so a No leaves lines 17d through 20d blank. With a home office on the return, each item's `nonbusinessUsePercent` is asked. A QMID that is not four letters or digits is asked again. While any of these is missing, every Part II amount line waits (law audit 5695-F1, F2, F3).
+- Changes dollars: yes.
+- Now: done.
 
 ### Other forms that read line 5a
 
@@ -122,7 +129,7 @@ Each item below is a default where no text conflicts. "Done" means the engine ap
 
 ### Proposals for a discussion
 
-- **Spouses with separate main homes.** "If you are filing a joint return ... Complete lines 17a through 30 of a separate Form 5695 for each main home ... enter the combined amount on line 30 of one of the forms" (`section-b-residential-energy-property::b03`). Before: the engine has no fact that says which spouse's main home an invoice serves, prints one copy, and puts all Part II property at one main home. After: an `owner` on each invoice for a joint return, and a copy of pages 2 to 4 for each main home, with line 30 combined on the first.
+- **Spouses with separate main homes.** Done (law audit 5695-F20): an invoice's `spouseMainHome` puts its property on a second copy of pages 2 to 4, with its own limits; line 30 of the first copy is the combined amount, and the second copy stops at line 30 (`mainHomes.ts`). Both copies use the same answers to lines 17a to 17e, 21a, 21b and 26a. The engine does not print "More than one main home" by line 30 (no field), and Cade's tool cannot record an invoice's `home`, which the spouse's invoice needs.
 
 ## Second opinions
 

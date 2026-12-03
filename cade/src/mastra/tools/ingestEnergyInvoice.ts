@@ -21,6 +21,22 @@ const ItemSchema = z.object({
     .describe(
       "Amount paid. Doors, windows, insulation: the product only, no installation labor. Other kinds: include installation labor.",
     ),
+  nonbusinessUsePercent: z
+    .number()
+    .min(0)
+    .max(100)
+    .optional()
+    .describe(
+      "Percent of the item's use that is personal, not for a business, 0 to 100. Give it when the taxpayer uses part of the home for a business, such as a home office. Leave it out when the home has no business use.",
+    ),
+});
+
+const HomeSchema = z.object({
+  street: z.string().describe("Number and street"),
+  apt: z.string().optional().describe("Unit number"),
+  city: z.string(),
+  state: z.string().describe("Two-letter state code"),
+  zip: z.string(),
 });
 
 /* Vendor alone is not unique: a second invoice from one vendor would replace the first. */
@@ -44,6 +60,15 @@ export const ingestEnergyInvoice = createTool({
     invoiceNumber: z.string().optional(),
     invoiceDate: z.string().optional().describe("MM/DD/YYYY"),
     items: z.array(ItemSchema).describe("One entry per qualifying item"),
+    home: HomeSchema.optional().describe(
+      "Address of the home where the property was installed. Give it when that home is not the main home on the return (such as a second home), and always when spouseMainHome is true (the spouse's main home). Leave it out when the property is at the main home on the return.",
+    ),
+    spouseMainHome: z
+      .boolean()
+      .optional()
+      .describe(
+        "Joint return only: true when the spouses owned and lived apart in separate main homes and this invoice is for the spouse's main home. Leave it out otherwise.",
+      ),
     sourceNote: z.string().default("Energy improvement invoice ingested via structured payload"),
   }),
   outputSchema: z.object({ factKey: z.string() }),
@@ -61,6 +86,8 @@ export const ingestEnergyInvoice = createTool({
       invoiceNumber: input.invoiceNumber,
       invoiceDate: input.invoiceDate,
       items: input.items,
+      home: input.home,
+      spouseMainHome: input.spouseMainHome,
     };
     const factKey = makeEnergyInvoiceFactKey(energyInvoiceSlug(input));
     await recordIngestFact(ctx, "home_energy", factKey, value);
