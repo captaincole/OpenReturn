@@ -367,6 +367,38 @@ describe("Part IV", () => {
     expect(run.line("0.line.4b_other_passive_prior_unallowed")).toBe(500);
   });
 
+  /*
+   * 3801-cr-F4: the basis goes up "by the amount of the original basis
+   * reduction of the property to the extent that the credit has not been
+   * allowed under the passive activity rules" (ca-3801cr-inst-2025::sec::dispositions::b01;
+   * usc-26-2025::sec::s469::j-9). A $5,000 reduction with $2,000 unallowed: $2,000.
+   */
+  it("line 21 is no more than the unallowed credit", () => {
+    const over = creditFact(leonin, "over", {
+      creditCode: "183",
+      column: "prior_year_unallowed",
+      amount: 2000,
+      activity: { name: "Old Lab LP", rentalRealEstate: false },
+      basisIncreaseElection: { propertyDescription: "Centrifuges", amount: 5000 },
+    });
+    const run = evaluate(leonin, [...leonin.facts, over]);
+    expect(run.line("1.line.21_unallowed_credit_reduced_basis")).toBe(2000);
+    expect(run.line("0.line.4b_other_passive_prior_unallowed")).toBeUndefined();
+  });
+
+  it("an election on an unallowed credit of 0 is not made: line 18 is unchecked", () => {
+    const none = creditFact(leonin, "none", {
+      creditCode: "183",
+      column: "prior_year_unallowed",
+      amount: 0,
+      activity: { name: "Old Lab LP", rentalRealEstate: false },
+      basisIncreaseElection: { propertyDescription: "Centrifuges", amount: 5000 },
+    });
+    const run = evaluate(leonin, [...leonin.facts, none]);
+    expect(run.line("1.line.18_elect_increase_basis_credit_property")).toBe(false);
+    expect(run.line("1.line.21_unallowed_credit_reduced_basis")).toBeUndefined();
+  });
+
   it("a second election is a gap; with none, line 18 is unchecked", () => {
     const run = evaluate(leonin, [...leonin.facts, election("a", "A LP"), election("b", "B LP")]);
     expect(isGap(run.field("form-3801-cr", "1.line.19_name_of_activity_disposed"))).toBe(true);
