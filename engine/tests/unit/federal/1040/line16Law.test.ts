@@ -140,3 +140,13 @@ describe("1040-F44: a gap on Schedule D line 18 is not taxed at 15%", () => {
     expect(run.field("form-1040", "line.16")).toMatchObject({ behindGap: expect.anything() });
   });
 });
+
+describe("1040-F5: lines 1f and 30 without Form 8839", () => {
+  it("are blank, not a gap, when no adoption fact files Form 8839", () => {
+    const run = evaluate(musenge, musenge.facts, musenge.decisions);
+    for (const line of ["line.30", "line.1f"]) {
+      expect(run.field("form-1040", line)).not.toMatchObject({ unsupported: true });
+      expect(run.value("form-1040", line)).toBeUndefined();
+    }
+  });
+});
