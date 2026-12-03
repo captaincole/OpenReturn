@@ -89,11 +89,43 @@ describe("Form 172 files for an Armed Forces move (Form 3903)", () => {
   });
 });
 
-describe("Form 172 files for a Form 4835 farm rental loss (Form 461's list)", () => {
-  it("files with keille's $11,000 farm rental loss", () => {
+describe("Form 172 files only when its lines show an NOL", () => {
+  /*
+   * The same $60,000 move, with $60,000 more of wages: AGI is $47,500 and line 1
+   * is $16,000, so there is no NOL and nothing carried: the form stays off.
+   */
+  const moreWages: TaxFactRow = {
+    ...wren.facts.find((fact) => fact.category === "wages")!,
+    id: "f-second-job",
+    key: makeW2FactKey("second-job"),
+    value: {
+      ...(wren.facts.find((fact) => fact.category === "wages")!.value as W2FactValue),
+      employerName: "Second Job LLC",
+      box1: 60000,
+    },
+  };
+
+  it("a $60,000 loss source with enough other income attaches no Form 172", () => {
+    const facts = [
+      ...wren.facts,
+      row(wren, "other", makeArmedForcesMoveFactKey("pcs"), {
+        description: "Permanent change of station",
+        certifiesRequirements: true,
+        governmentReimbursements: 0,
+        householdGoods: 60000,
+        travel: {},
+      }),
+      moreWages,
+    ];
+    const run = evaluate(wren, facts);
+    expect(run.value("schedule-1", "1.line.14")).toBe(60000);
+    expect(run.files).toBe(false);
+  });
+
+  it("keille's $11,000 Form 4835 farm rental loss leaves line 1 at $85,250: no Form 172", () => {
     const run = evaluate(keille, keille.facts);
     expect(run.value("schedule-e", "1.line.40_net_farm_rental_income")).toBe(-11000);
-    expect(run.files).toBe(true);
+    expect(run.files).toBe(false);
   });
 
   it("files no Form 172 when the farm rental makes no loss", () => {

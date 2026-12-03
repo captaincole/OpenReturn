@@ -15,7 +15,7 @@ import { mierinDecisions } from "./decisions.js";
 import { mierinExpected } from "./expected.js";
 import { MIERIN_TAX_YEAR, MIERIN_USER_ID, mierinFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8582", "schedule-e", "form-4797", "schedule-1", "form-1040", "form-172"];
+const FORM_IDS = ["form-8582", "schedule-e", "form-4797", "schedule-1", "form-1040"];
 
 export const mierinScenario: Scenario = {
   name: "mierin",

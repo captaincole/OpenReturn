@@ -41,19 +41,17 @@ sentence of each item says "Done", or why the rest waits.
    list of the others: a Form 4797 or Form 4684 ordinary loss, a Form 4835
    farm rental loss, a rental's prior-year unallowed loss), an employee
    deduction Form 2106 still allows, an Armed Forces move (Form 3903) or a
-   casualty files the form (`nolSources.ts`, 172-F1); with line 1 at 0 or more only line 1 prints (Step 2 of
-   `nol-steps::b01`: "If you do not have an NOL, stop here"). No dollars.
-   Checked again on 2026-12-01: the rule follows the instructions' list of
-   the losses that can make an NOL, so it stays. Employee expenses and moving
-   expenses count only where the engine still deducts them (Form 2106's
-   reservists, performing artists, fee-basis officials and impairment-related
-   work expenses; Form 3903): for the rest they are "not deductible for most
-   taxpayers for 2018 through 2025". A carryover alone does
-   not file the form; Schedule 1 line 8a still deducts it. The tax review
-   found that 18 committed scenarios now attach a Form 172 with only line 1
-   (tcb-us-005: line 1 $410,465), and only galina has an NOL. Not now: taking
-   the form off needs a "below 0" rule in `filesOnlyWithAmountOn` (Pattern
-   change, below), and no tax amount changes.
+   casualty makes the return a candidate (`nolSources.ts`, 172-F1). The form
+   files only when its lines, figured on the settled return, show an NOL on
+   line 24, a carryover on line 23 or a carryback on Part II line 1, or wait or
+   have a gap (`whoFilesByLines.ts`, the spec's `filesWhenItsLines`): Form 172
+   figures "the amount of the NOL that is available for carrying back or
+   forward", and with line 1 at 0 or more "you don't have an NOL". Employee
+   and moving expenses count only where the engine still deducts them (Form
+   2106's reservists, performing artists, fee-basis officials and
+   impairment-related work expenses; Form 3903). A carryover alone does not
+   make a candidate; Schedule 1 line 8a still deducts it. Done (2026-12-03):
+   the 21 scenarios that attached a Form 172 with only line 1 no longer do.
 3. **The carryover on line 2.** Source: "Nonbusiness capital losses before
    limitation" (the form) and the regulation: the carryover is business and
    nonbusiness "in the same proportion" as the net capital loss of the year
@@ -201,11 +199,6 @@ These are the proposals for a discussion.
   farming loss"), and the engine would add it to the pending inputs after the
   fixpoint. The bound and its gap would go.
 
-- **A form that files only with a loss.** Before: `filesOnlyWithAmountOn`
-  keeps a form only for an amount above 0, and a blank field of its own keeps
-  it too, so Form 172 stays on every return with a business loss, even with
-  no NOL. After: the spec could name a line that must be below 0 (Form 172
-  line 24), and Form 172 would file only with an NOL.
 - **Taxable income before the NOL deduction.** Before: line 8a is a gap for a
   loss from 2018 on when an item depends on AGI. After: the engine would
   evaluate the return a second time without line 8a and read taxable income

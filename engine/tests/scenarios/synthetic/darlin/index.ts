@@ -12,7 +12,7 @@ import { darlinDecisions } from "./decisions.js";
 import { darlinExpected } from "./expected.js";
 import { DARLIN_TAX_YEAR, DARLIN_USER_ID, darlinFacts } from "./facts.js";
 
-const FORM_IDS = ["form-172", "schedule-1", "form-1040", "schedule-f", "form-8995"];
+const FORM_IDS = ["schedule-1", "form-1040", "schedule-f", "form-8995"];
 
 export const darlinScenario: Scenario = {
   name: "darlin",
