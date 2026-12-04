@@ -17,7 +17,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-4547": {
     renderedText: {
       "form-4547.0.header.parent_first_name": "Taim",
-      "form-4547.0.header.parent_middle_name": "R",
+      "form-4547.0.header.parent_middle_name": "Rowan",
       "form-4547.0.header.parent_last_name": "Brenwick",
       "form-4547.0.header.parent_ssn": "400-00-4547",
       "form-4547.0.header.parent_home_address": "4120 Cottonwood Ridge Road",

@@ -1,29 +1,50 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
+import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import type { Form1310Copy, Form1310FilingInfo } from "./filingInfo.js";
-import { dateOfDeathText, noBoxOf, yesBoxOf, type PartOneLine, type PartTwo } from "./lines.js";
+import {
+  dateOfDeathText,
+  noBoxOf,
+  representativeMustFile,
+  yesBoxOf,
+  type PartOneLine,
+  type PartTwo,
+} from "./lines.js";
 import type { Form1310 } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof Form1310]: BindingFn<Form1310, Form1310FilingInfo, K> }>;
 
-/* The return's refund: line C attaches to it (irs-1040-inst-2025::sec::deposit-refund-into-multiple::b03). */
-const REFUND_FIELD = "form-1040.line.35a";
-/* Line B claims on Form 1040-X or Form 843, not on this return's line 35a (irs-1310-form-2025::sec::line-b::b01). */
-const LINE_B_FIELD = "form-1310.0.part1.line_b_personal_representative";
+const REPRESENTATIVE_MUST_FILE = unsupported(
+  'Part II line 2a or 2b is Yes: "the personal representative must file for the refund" (irs-1310-form-2025::sec::face-part-ii::b01), and line C is only for a claimant when "there is not a court-appointed or certified personal representative" (line-c::b01). The representative claims instead: on the original return with the court certificate and no Form 1310, or on line B.',
+);
 
 /* The copy this printed form shows; undefined when no claim files. */
 const copyOf = (info: Form1310FilingInfo): Form1310Copy | undefined =>
   info.form1310Copies?.[info.form1310CopyIndex ?? 0];
 
-/* MANUAL EDIT: one box of Part I. "Check only one box" (irs-1310-form-2025::sec::face-part-i::b01). */
-const partOneBox =
-  (line: PartOneLine) =>
-  (_: unknown, info: Form1310FilingInfo): boolean | undefined => {
-    const copy = copyOf(info);
-    return copy === undefined ? undefined : copy.line === line;
-  };
+/*
+ * A line C claim that Part II gives to the personal representative. The engine
+ * evaluates the first copy only (render/renderCopies.ts adds the later ones), so
+ * the first copy carries a later copy's gap too, and the return is not ready.
+ */
+function blockedLineC(info: Form1310FilingInfo): boolean {
+  const copies =
+    info.form1310CopyIndex === undefined ? (info.form1310Copies ?? []) : [copyOf(info)];
+  return copies.some((copy) => copy?.line === "C" && representativeMustFile(copy.partTwo));
+}
+
+/*
+ * MANUAL EDIT: one box of Part I. "Check only one box" (irs-1310-form-2025::sec::face-part-i::b01).
+ * Line C is a gap when Part II says the personal representative must file.
+ */
+const partOneBox = (line: PartOneLine) => (_: unknown, info: Form1310FilingInfo) => {
+  const copy = copyOf(info);
+  if (copy === undefined) return undefined;
+  if (line === "C" && blockedLineC(info)) return REPRESENTATIVE_MUST_FILE;
+  return copy.line === line;
+};
 
 /*
  * MANUAL EDIT: a Part II pair. "Complete this part only if you checked the box
@@ -103,6 +124,5 @@ export function register(): void {
       "0.header.decedent_ssn": formatSsn,
       "0.header.claimant_ssn": formatSsn,
     },
-    filesOnlyWithAmountOn: [REFUND_FIELD, LINE_B_FIELD],
   });
 }

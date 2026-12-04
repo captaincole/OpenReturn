@@ -97,10 +97,15 @@ export interface CaPriorYearAmtExclusionsFactValue {
   /* FTB 3510 line 12: 2024 Schedule P (540) Part II line 25. Needed for a 2024 Form 540. */
   regularTax?: number;
   /*
-   * FTB 3510 line 9: the filer's 2024 earned income when the filer was a
-   * certain child under age 24 in 2024 (ca-3510-inst-2025::sec::specific-line-instructions::b03).
-   * Absent: the filer was not such a child.
+   * FTB 3510 line 9 (ca-3510-inst-2025::sec::specific-line-instructions::b03),
+   * asked when the filer was under 24 at the end of 2024 and the 2024 return
+   * was not joint: true when at least one parent was alive at the end of 2024
+   * and the filer was under 18, or 18 with earned income not more than half of
+   * the filer's support, or a full-time student 19 to 23 with earned income not
+   * more than half of the filer's support.
    */
+  childLimitApplies?: boolean;
+  /* FTB 3510 line 9: the filer's 2024 earned income, asked when childLimitApplies. */
   childEarnedIncome?: number;
   /* Needed for a 2024 Form 540NR. */
   nonresident?: CaPriorYearAmtNonresidentLines;

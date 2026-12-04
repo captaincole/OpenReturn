@@ -8,22 +8,27 @@
 
 import {
   ageAtYearEnd,
+  type TrumpAccountAddress,
   type TrumpAccountElectionFactValue,
   type TrumpAccountElector,
 } from "../../facts/index.js";
-import type { SSN } from "../../values.js";
+import type { Phone, SSN } from "../../values.js";
 
 export const TAX_YEAR = 2025;
 
 /*
- * The year the election is made. The engine prepares the 2025 return, filed in
- * 2026, and the form files with it ("file Form 4547 with your current-year
- * e-filed tax return", irs-4547-inst-2025::sec::where-to-file::b01). The
- * instructions' example is this year: "for an election in 2026, the child must
- * have been born after December 31, 2008"
- * (irs-4547-inst-2025::sec::account-beneficiary::b01).
+ * The year the election is made when the filer states none. The engine
+ * prepares the 2025 return, due in 2026, and the form files with it ("file
+ * Form 4547 with your current-year e-filed tax return",
+ * irs-4547-inst-2025::sec::where-to-file::b01). The instructions' example is
+ * this year: "for an election in 2026, the child must have been born after
+ * December 31, 2008" (irs-4547-inst-2025::sec::account-beneficiary::b01).
  */
 export const ELECTION_YEAR = TAX_YEAR + 1;
+
+/* The year this election is made: the stated year of a late return, else 2026. */
+export const electionYearOf = (election: TrumpAccountElectionFactValue): number =>
+  election.electionYear ?? ELECTION_YEAR;
 
 /* "Is under age 18 at the end of the year in which the election was made" (account-beneficiary::b01). */
 export const ACCOUNT_AGE_LIMIT = 18;
@@ -87,7 +92,7 @@ export function birthYear(dob: string | undefined): number | undefined {
 export function accountEligible(child: Form4547Child): boolean | undefined {
   const ssn = hasSsn(child);
   if (ssn === false) return false;
-  const age = ageAtYearEnd(child.dob, ELECTION_YEAR);
+  const age = ageAtYearEnd(child.dob, electionYearOf(child.election));
   if (age === undefined) return undefined;
   if (age >= ACCOUNT_AGE_LIMIT) return false;
   return ssn;
@@ -119,6 +124,11 @@ function hasSsn(child: Form4547Child): boolean | undefined {
  * individual who anticipates that the child will be his or her qualifying
  * child" (::b03), the line 7 test, so a checked line 7 authorizes line 6.
  *
+ * A child who "Has not had a Trump account election filed on their behalf"
+ * (account-beneficiary::b01; "no prior Trump account election has been made
+ * for the child", authorized-individual::b01) is the only one an account can be
+ * opened for: a prior election unchecks line 6, and the answer is asked.
+ *
  * DECISION (2026-11-28, by the author, 4547-1): the line 6 instruction wins over
  * "The authorized individual must check the boxes on Form 4547, lines 6 and 7"
  * (irs-4547-inst-2025::sec::authorized-individual::b04) for a child whose
@@ -127,16 +137,16 @@ function hasSsn(child: Form4547Child): boolean | undefined {
  * contribution together.
  */
 export function line6(child: Form4547Child): Box {
-  const { openAccount, authorizedToOpen } = child.election;
+  const { openAccount, authorizedToOpen, priorAccountElection } = child.election;
   if (openAccount !== true) return openAccount;
   const eligible = accountEligible(child);
-  if (eligible === false) return false;
+  if (eligible === false || priorAccountElection === true) return false;
   const pilot = line7(child);
   const authorized = pilot === true ? true : authorizedToOpen;
   // Not authorized by the priority list: line 7 may still authorize it.
   if (authorized === false) return pilot === undefined ? undefined : false;
   if (eligible === undefined || authorized === undefined) return undefined;
-  return true;
+  return priorAccountElection === undefined ? undefined : true;
 }
 
 /* Born in 2025 through 2028; undefined while the date of birth is missing. */
@@ -219,12 +229,16 @@ export interface ChildAddressLines {
  * "complete lines 5g, 5h, and 5i" (irs-4547-inst-2025::sec::part-ii-child-s-information::b01,
  * irs-4547-face-2025::sec::face-part-ii::b01); lines 5d to 5f stay blank.
  */
+/* A foreign address names its country; an empty name is no country (a U.S. address). */
+const isForeign = (address: TrumpAccountAddress): boolean =>
+  address.foreignCountry !== undefined && address.foreignCountry.trim() !== "";
+
 export function childAddressLines(election: TrumpAccountElectionFactValue): ChildAddressLines {
   const sameAsPartI = election.livesWithYou;
   const address = election.address;
   if (sameAsPartI !== false || address === undefined) return { sameAsPartI };
   const shared = { sameAsPartI, street: address.street, apartment: address.apartment };
-  if (address.foreignCountry !== undefined) {
+  if (isForeign(address)) {
     return {
       ...shared,
       city: address.city,
@@ -262,9 +276,23 @@ export function childMissingKeys(child: Form4547Child): string[] {
   return [child.factKey, ...dobKey];
 }
 
+/*
+ * The elector's own name and contact lines of Part I (resolveInfo.ts): the
+ * full middle name "match[es] your social security card"
+ * (irs-4547-inst-2025::sec::specific-instructions::b01), and the phone and
+ * email are the responsible party's (irs-4547-face-2025::sec::face-part-i::b01).
+ */
+export interface Form4547Elector {
+  middleName?: string;
+  phone?: Phone;
+  email?: string;
+}
+
 /* One copy of the form: one elector in Part I and up to two children in Part II. */
 export interface Form4547Copy {
   elector: TrumpAccountElector;
+  /* Part I's own lines of the elector; set by the resolver. */
+  electorLines?: Form4547Elector;
   children: Form4547Child[];
   /* Why the copy cannot be printed (one sentence); every field is then a gap. */
   gap?: string;

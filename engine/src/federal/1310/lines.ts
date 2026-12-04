@@ -42,13 +42,19 @@ type ClaimRole = Pick<
  * personal representative must file for the refund" (face-part-ii::b01). The
  * engine follows the face: an other person claims on line C and answers 2a
  * Yes, because the form's own Part II is built to take that answer and tell
- * the IRS who must file.
+ * the IRS who must file. Both texts agree that this claimant cannot get the
+ * refund: "If you answered 'Yes' to 2a or 2b, the personal representative must
+ * file for the refund" (face-part-ii::b01), so the line C box is a gap with
+ * that reason (bindings.ts, law audit 1310-F5).
  *
  * Who files, and on which line; undefined when the claimant files no Form 1310
  * (irs-1310-form-2025::sec::who-must-file::b01).
- * - A surviving spouse on a joint return with the decedent files none ("filing
- *   an original or amended joint return"), except to have a refund check in both
- *   names reissued: line A (line-a::b01).
+ * - A surviving spouse who received a refund check in both names asks for its
+ *   reissue on line A, on any return: "Check the box on line A only if you
+ *   received a refund check in your name and your deceased spouse's name"
+ *   (line-a::b01).
+ * - Otherwise a surviving spouse on a joint return with the decedent files none
+ *   ("filing an original or amended joint return").
  * - A surviving spouse on any other return, with no personal representative,
  *   files on line C (irs-pub-559-2025::sec::filing-reminders::b03, item 5c;
  *   line-c::b01: "not a surviving spouse requesting reissuance").
@@ -61,8 +67,8 @@ type ClaimRole = Pick<
  */
 export function partOneLineOf(claim: ClaimRole, jointReturn: boolean): PartOneLine | undefined {
   if (claim.claimantRole === "surviving_spouse") {
-    if (!jointReturn) return "C";
-    return claim.jointNameCheckReceived === true ? "A" : undefined;
+    if (claim.jointNameCheckReceived === true) return "A";
+    return jointReturn ? undefined : "C";
   }
   if (claim.claimantRole === "personal_representative") {
     return (claim.claimOn ?? "original_return") === "original_return" ? undefined : "B";
@@ -101,6 +107,11 @@ export function partTwoOf(answers: PartTwoAnswers): PartTwo | undefined {
     line2b,
     line3: payOutUnderStateLaw,
   };
+}
+
+/* Line 2a or 2b Yes: "the personal representative must file for the refund" (face-part-ii::b01). */
+export function representativeMustFile(partTwo: PartTwo | undefined): boolean {
+  return partTwo?.line2a === true || partTwo?.line2b === true;
 }
 
 /* One line's Yes box and No box: the answer checks one, the other prints unchecked. */

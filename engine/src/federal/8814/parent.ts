@@ -57,7 +57,7 @@ function relationshipCondition(dependent: DependentFactValue): Condition {
   return notChild ? fails(PARENT_GAPS.notParent) : met;
 }
 
-/* An unmarried custodial parent qualifies, unless the other parent lived there all year and earned more. */
+/* An unmarried custodial parent qualifies, unless the other parent lived there during the year and earned more (general-instructions::b03). */
 function unmarriedCondition(
   factKey: string,
   income: ChildInvestmentIncomeFactValue,

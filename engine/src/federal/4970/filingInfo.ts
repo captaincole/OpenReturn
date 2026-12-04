@@ -16,13 +16,19 @@ export interface Form4970Lines {
 
 /*
  * One trust's Form 4970:
- * - figured: the lines are known; partIIGap names why lines 17 to 28 are not,
- *   line28Gap why line 28 is not;
+ * - figured: the lines are known; line13Gap names why lines 13 to 28 are not,
+ *   partIIGap why lines 17 to 28 are not, line28Gap why line 28 is not;
  * - waits: an answer is missing (missingInputs lists it);
  * - gap: the engine cannot figure the form (the reason).
  */
 export type Form4970Result =
-  | { kind: "figured"; lines: Form4970Lines; partIIGap?: string; line28Gap?: string }
+  | {
+      kind: "figured";
+      lines: Form4970Lines;
+      line13Gap?: string;
+      partIIGap?: string;
+      line28Gap?: string;
+    }
   | { kind: "waits"; missing: string[] }
   | { kind: "gap"; reason: string };
 
@@ -38,7 +44,7 @@ export interface Form4970FilingInfo extends BaseFilingInfo {
   form4970?: Form4970Copy;
   /* Why the printed form's lines are unsupported (more than one trust, a decision with no fact). */
   form4970Gap?: string;
-  /* Header G: the number of trusts whose Form 4970 files. */
+  /* Header G: the number of trusts with an accumulation distribution this year, domestic and foreign. */
   form4970TrustCount?: number;
   /* Schedule 2 line 17l: the partial tax of the Form 4970; undefined while it waits or has a gap. */
   form4970Tax?: number;

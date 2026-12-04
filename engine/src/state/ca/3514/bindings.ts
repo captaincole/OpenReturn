@@ -1,7 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank, roundDollars } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -84,9 +84,9 @@ function separatedSpouseBox(info: Form3514FilingInfo): boolean {
   return separate && apart && tableChildren(info) > 0;
 }
 
-const headerAndPartIBindings: Bindings = {
-  // "Name(s) as shown on tax return": both spouses on a joint return.
-  "0.header.names_on_return": (_, info) => namesOnReturn(info),
+export const headerAndPartIBindings: Bindings = {
+  // "Name(s) as shown on tax return": both spouses on a joint return, by the California filing status (RDPs too).
+  "0.header.names_on_return": (_, info) => namesOnCaliforniaReturn(info),
   // A nine-digit widget (maxLength 9): the SSN as digits, no formatter.
   "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
   "0.header.separated_spouse_eitc": (_, info) => separatedSpouseBox(info),

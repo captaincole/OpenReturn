@@ -9,6 +9,7 @@
 import {
   CA_MISC_DEDUCTION_KEYS,
   CA_PTE_CREDIT_CARRYOVER_KEY,
+  CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY,
   makeCaPteElectiveCreditFactKey,
   makeOtherStateTaxFactKey,
   makeW2FactKey,
@@ -154,4 +155,10 @@ export const domonFacts: TaxFactRow[] = [
     ),
   ),
   fact("other", CA_PTE_CREDIT_CARRYOVER_KEY, 2140, "His filed 2024 FTB 3804-CR, line 5."),
+  fact(
+    "other",
+    CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY,
+    false,
+    "His 2024 FTB 3804-CR: the credits came from entities he holds directly, none through a disregarded SMLLC.",
+  ),
 ];
