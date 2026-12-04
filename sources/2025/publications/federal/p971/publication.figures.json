@@ -1,0 +1,253 @@
+{
+  "figures": [
+    {
+      "id": "innocent-spouse-relief",
+      "page": 13,
+      "title": "Figure A. Do You Qualify for Innocent Spouse Relief?",
+      "notes": [
+        "1 Collection activities that may start the 2-year period are described earlier under How To Request Relief.",
+        "2 You may qualify for partial relief if, at the time you filed your return, you knew or had reason to know of only a portion of an erroneous item."
+      ],
+      "start": "jointReturn",
+      "boxes": {
+        "noCommunity": "You do not qualify for innocent spouse relief but you may qualify for relief from liability for tax attributable to an item of community income. See Community Property Laws, earlier.",
+        "jointReturn": "Did you file a joint return for the year you want relief?",
+        "form8857": "Will you file Form 8857 no later than 2 years after the first IRS attempt to collect the tax from you?1",
+        "noEquitable": "You do not qualify for innocent spouse relief but you may qualify for equitable relief. See Figure C.",
+        "understated": "Does your joint return have an understated tax due to erroneous items of your spouse?",
+        "knew": "At the time you signed the joint return, did you know or have reason to know that there was an understated tax?",
+        "unfair": "Are you able to show, based on the facts and circumstances, that it would be unfair to hold you liable for the understated tax?",
+        "figureB": "You do not qualify for innocent spouse relief; go to Figure B.",
+        "mayQualify": "You may qualify for innocent spouse relief."
+      },
+      "arrows": [
+        {
+          "from": "jointReturn",
+          "answer": "No",
+          "to": "noCommunity"
+        },
+        {
+          "from": "jointReturn",
+          "answer": "Yes",
+          "to": "form8857"
+        },
+        {
+          "from": "form8857",
+          "answer": "No",
+          "to": "noEquitable"
+        },
+        {
+          "from": "form8857",
+          "answer": "Yes",
+          "to": "understated"
+        },
+        {
+          "from": "understated",
+          "answer": "No",
+          "to": "figureB"
+        },
+        {
+          "from": "understated",
+          "answer": "Yes",
+          "to": "knew"
+        },
+        {
+          "from": "knew",
+          "answer": "Yes2",
+          "to": "figureB"
+        },
+        {
+          "from": "knew",
+          "answer": "No",
+          "to": "unfair"
+        },
+        {
+          "from": "unfair",
+          "answer": "No",
+          "to": "figureB"
+        },
+        {
+          "from": "unfair",
+          "answer": "Yes",
+          "to": "mayQualify"
+        }
+      ]
+    },
+    {
+      "id": "separation-of-liability-relief",
+      "page": 14,
+      "title": "Figure B. Do You Qualify for Separation of Liability Relief?",
+      "notes": [
+        "* Collection activities that may start the 2-year period are described earlier under How To Request Relief."
+      ],
+      "start": "jointReturn",
+      "boxes": {
+        "jointReturn": "Did you file a joint return for the year you want relief?",
+        "noCommunity": "You do not qualify for separation of liability relief but you may qualify for relief from liability for tax attributable to an item of community income. See Community Property Laws, earlier.",
+        "form8857": "Will you file Form 8857 no later than 2 years after the first IRS attempt to collect the tax from you *?",
+        "noEquitable": "You do not qualify for separation of liability relief but you may qualify for equitable relief. See Figure C.",
+        "understated": "Does your joint return have an understated tax?",
+        "stillMarried": "Are you still married to the spouse with whom you filed the joint return? (If that spouse is deceased, answer “No.”)",
+        "separated": "Are you legally separated from the spouse with whom you filed the joint return?",
+        "household": "Were you a member of the same household as the spouse with whom you filed the joint return at any time during the 12-month period ending on the date you file Form 8857?",
+        "figureC": "You do not qualify for separation of liability relief; go to Figure C.",
+        "mayQualify": "You may qualify for separation of liability relief."
+      },
+      "arrows": [
+        {
+          "from": "jointReturn",
+          "answer": "No",
+          "to": "noCommunity"
+        },
+        {
+          "from": "jointReturn",
+          "answer": "Yes",
+          "to": "form8857"
+        },
+        {
+          "from": "form8857",
+          "answer": "No",
+          "to": "noEquitable"
+        },
+        {
+          "from": "form8857",
+          "answer": "Yes",
+          "to": "understated"
+        },
+        {
+          "from": "understated",
+          "answer": "No",
+          "to": "figureC"
+        },
+        {
+          "from": "understated",
+          "answer": "Yes",
+          "to": "stillMarried"
+        },
+        {
+          "from": "stillMarried",
+          "answer": "No",
+          "to": "mayQualify"
+        },
+        {
+          "from": "stillMarried",
+          "answer": "Yes",
+          "to": "separated"
+        },
+        {
+          "from": "separated",
+          "answer": "Yes",
+          "to": "mayQualify"
+        },
+        {
+          "from": "separated",
+          "answer": "No",
+          "to": "household"
+        },
+        {
+          "from": "household",
+          "answer": "Yes",
+          "to": "figureC"
+        },
+        {
+          "from": "household",
+          "answer": "No",
+          "to": "mayQualify"
+        }
+      ]
+    },
+    {
+      "id": "equitable-relief",
+      "page": 15,
+      "title": "Figure C. Do You Qualify for Equitable Relief?",
+      "notes": [
+        "1 You may qualify for equitable relief if you meet any of the exceptions to condition (7) discussed earlier under Conditions for Getting Equitable Relief.",
+        "2 You must file Form 8857 by the filing deadlines explained earlier in Exception for equitable relief under How To Request Relief."
+      ],
+      "start": "eligible",
+      "boxes": {
+        "eligible": "Are you eligible for innocent spouse relief, separation of liability relief, or relief from liability for tax attributable to an item of community income?",
+        "understated": "Does your return have an understated or unpaid tax?",
+        "unfair": "Are you able to show it would be unfair to hold you liable for the understated or unpaid tax?",
+        "fraudulentScheme": "Did you and your spouse (or former spouse) transfer property to one another as part of a fraudulent scheme?",
+        "avoidTax": "Did your spouse (or former spouse) transfer property to you for the main purpose of avoiding tax or the payment of tax?",
+        "fraudulentReturn": "Did you knowingly participate in the filing of a fraudulent joint return?",
+        "spouseItem": "Is the income tax liability from which you seek relief due (in full or in part) to one of the following? • An item of your spouse (or former spouse) with whom you filed the joint return. • An unpaid tax resulting from your spouse’s (or former spouse’s) income.",
+        "notQualify": "You do not qualify for equitable relief.",
+        "mayQualify": "You may qualify for equitable relief.2"
+      },
+      "arrows": [
+        {
+          "from": "eligible",
+          "answer": "Yes",
+          "to": "notQualify"
+        },
+        {
+          "from": "eligible",
+          "answer": "No",
+          "to": "understated"
+        },
+        {
+          "from": "understated",
+          "answer": "No",
+          "to": "notQualify"
+        },
+        {
+          "from": "understated",
+          "answer": "Yes",
+          "to": "unfair"
+        },
+        {
+          "from": "unfair",
+          "answer": "No",
+          "to": "notQualify"
+        },
+        {
+          "from": "unfair",
+          "answer": "Yes",
+          "to": "fraudulentScheme"
+        },
+        {
+          "from": "fraudulentScheme",
+          "answer": "Yes",
+          "to": "notQualify"
+        },
+        {
+          "from": "fraudulentScheme",
+          "answer": "No",
+          "to": "avoidTax"
+        },
+        {
+          "from": "avoidTax",
+          "answer": "Yes",
+          "to": "notQualify"
+        },
+        {
+          "from": "avoidTax",
+          "answer": "No",
+          "to": "fraudulentReturn"
+        },
+        {
+          "from": "fraudulentReturn",
+          "answer": "Yes",
+          "to": "notQualify"
+        },
+        {
+          "from": "fraudulentReturn",
+          "answer": "No",
+          "to": "spouseItem"
+        },
+        {
+          "from": "spouseItem",
+          "answer": "No1",
+          "to": "notQualify"
+        },
+        {
+          "from": "spouseItem",
+          "answer": "Yes",
+          "to": "mayQualify"
+        }
+      ]
+    }
+  ]
+}

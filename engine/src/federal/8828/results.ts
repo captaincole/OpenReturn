@@ -11,9 +11,21 @@ type Fields = Readonly<Record<string, unknown>>;
 export const agiOf = (form: Fields): number | undefined =>
   numberOrBlank(form["form-1040.line.11b"]);
 
-/* Line 15 adds "Any tax-exempt interest that you received or accrued for the tax year" (line-15::b01). */
-export const taxExemptInterestOf = (form: Fields): number =>
-  numberOrBlank(form["form-1040.line.2a"]) ?? 0;
+/*
+ * Line 15 adds "Any tax-exempt interest that you received or accrued for the
+ * tax year" (line-15::b01; 26 U.S.C. 143(m)(5)(B)(i)): Form 1040 line 2a. A
+ * blank line 2a is 0, unless it waits for a Schedule K-1's tax-exempt interest
+ * (box 16 or 18 code A): then line 15 waits too. A gap on line 2a is read as
+ * one by the engine's rule (gapsOnRead.ts).
+ */
+export function taxExemptInterestOf(
+  form: Fields,
+  info: Pick<Form8828FilingInfo, "passThroughTaxExemptInterest">,
+): number | undefined {
+  const line2a = numberOrBlank(form["form-1040.line.2a"]);
+  if (line2a !== undefined) return line2a;
+  return info.passThroughTaxExemptInterest?.kind === "waiting" ? undefined : 0;
+}
 
 /*
  * Schedule 2 line 17b: "Tax. Enter the smaller of line 14 or line 22. Also,
@@ -37,7 +49,9 @@ export function recaptureTaxForSchedule2(
   const taxes: Array<number | undefined> = [];
   for (const lines of copies) {
     if (lines === undefined) return undefined;
-    taxes.push(partIILines(lines, agi, taxExemptInterestOf(form))?.line23);
+    const interest = taxExemptInterestOf(form, info);
+    if (interest === undefined) return undefined;
+    taxes.push(partIILines(lines, agi, interest)?.line23);
   }
   return sumOrBlank(...taxes);
 }

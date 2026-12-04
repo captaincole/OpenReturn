@@ -1,0 +1,31 @@
+{
+  "figures": [
+    {
+      "id": "roth-qualified-distribution",
+      "page": 34,
+      "title": "Figure 2-1. Is the Distribution From Your Roth IRA a Qualified Distribution?",
+      "start": "fiveYears",
+      "boxes": {
+        "fiveYears": "Has it been at least 5 years from the beginning of the year for which you first set up and contributed to a Roth IRA?",
+        "age": "Were you at least 591⁄2 years old at the time of the distribution?",
+        "firstHome": "Is the distribution being used to buy or rebuild a first home as explained in First home under Early Distributions in chapter 1?",
+        "disabled": "Is the distribution due to your being disabled (defined under Early Distributions in chapter 1)?",
+        "beneficiary": "Was the distribution made to the owner’s beneficiary or the owner’s estate?",
+        "qualified": "The distribution from the Roth IRA is a qualified distribution. It isn’t subject to tax.",
+        "notQualified": "The distribution from the Roth IRA isn’t a qualified distribution. The portion of the distribution allocable to earnings may be subject to tax and it may be subject to the 10% additional tax."
+      },
+      "arrows": [
+        { "from": "fiveYears", "answer": "Yes", "to": "age" },
+        { "from": "fiveYears", "answer": "No", "to": "notQualified" },
+        { "from": "age", "answer": "No", "to": "firstHome" },
+        { "from": "age", "answer": "Yes", "to": "qualified" },
+        { "from": "firstHome", "answer": "No", "to": "disabled" },
+        { "from": "firstHome", "answer": "Yes", "to": "qualified" },
+        { "from": "disabled", "answer": "No", "to": "beneficiary" },
+        { "from": "disabled", "answer": "Yes", "to": "qualified" },
+        { "from": "beneficiary", "answer": "Yes", "to": "qualified" },
+        { "from": "beneficiary", "answer": "No", "to": "notQualified" }
+      ]
+    }
+  ]
+}

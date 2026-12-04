@@ -60,6 +60,10 @@ export interface Attributes {
   farmLandBasis: number;
   otherQualifiedPropertyBasis: number;
   depreciableRealPropertyBasis: number;
+  /* The basis held immediately after the discharge; 0 when not asked (no basis to reduce). */
+  propertyBasisAfterDischarge: number;
+  /* The exempt property's basis in a title 11 case; 0 when not asked. */
+  exemptPropertyBasis: number;
   moneyAfterDischarge: number;
   liabilitiesAfterDischarge: number;
   electedDepreciableBasisReduction: number;
@@ -80,6 +84,8 @@ export const NO_ATTRIBUTES: Attributes = {
   farmLandBasis: 0,
   otherQualifiedPropertyBasis: 0,
   depreciableRealPropertyBasis: 0,
+  propertyBasisAfterDischarge: 0,
+  exemptPropertyBasis: 0,
   moneyAfterDischarge: 0,
   liabilitiesAfterDischarge: 0,
   electedDepreciableBasisReduction: 0,

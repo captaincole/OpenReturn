@@ -1,0 +1,204 @@
+{
+  "figures": [
+    {
+      "id": "mortgage-interest-fully-deductible",
+      "page": 3,
+      "title": "Figure A. Is My Home Mortgage Interest Fully Deductible?",
+      "notes": [
+        "(Instructions: Include balances of ALL mortgages secured by your main home and second home.)",
+        "\u001f You must itemize deductions on Schedule A (Form 1040). The loan must be a secured debt on a qualified home. See Part I, Home Mortgage Interest, earlier.",
+        "\u001d See Table 2 in Part II of this publication for where to deduct other types of interest payments.",
+        "\u001c A taxpayer who enters into a written binding contract before December 15, 2017, to close on the purchase of a principal residence before January 1, 2018, and who purchases such residence before April 1, 2018, is considered to have incurred the home acquisition debt prior to December 16, 2017, and may use the 2017 threshold amounts of $1,000,000 ($500,000 for married filing separately).",
+        "4 See Part II of this publication for more information about grandfathered debt and home acquisition debt."
+      ],
+      "start": "conditions",
+      "boxes": {
+        "conditions": "Do you meet the conditions\u001f to deduct home mortgage interest?",
+        "cantDeduct": "You can’t deduct the interest payments as home mortgage interest.2",
+        "before1987": "Were all of your home mortgages taken out on or before October 13, 1987?",
+        "fullyDeductible": "Your home mortgage interest is fully deductible. You don’t need to read Part II of this publication.",
+        "after1987": "Were all of your home mortgages taken out after October 13, 1987, used to buy, build, or substantially improve the main home secured by that main home mortgage or used to buy, build, or substantially improve the second home secured by that second home mortgage, or both?",
+        "partII": "Go to Part II of this publication to determine the limits on your deductible home mortgage interest.",
+        "balances": "Were your (or your spouse’s if married filing a joint return) mortgage balances $750,000 or less ($375,000 or less if married filing separately) (or $1 million or less ($500,000 if married filing separately) if all debt was incurred prior to December 16, 2017) at all times during the year?3",
+        "grandfathered": "Were your (or your spouse’s if married filing a joint return) grandfathered debt plus home acquisition debt balances $750,000 or less ($375,000 or less if4 married filing separately) (or $1 million or less ($500,000 if married filing separately) if all debt was incurred prior to December 16, 2017) at all times during the year?3"
+      },
+      "arrows": [
+        {
+          "from": "conditions",
+          "answer": "No",
+          "to": "cantDeduct"
+        },
+        {
+          "from": "conditions",
+          "answer": "Yes",
+          "to": "before1987"
+        },
+        {
+          "from": "before1987",
+          "answer": "Yes",
+          "to": "fullyDeductible"
+        },
+        {
+          "from": "before1987",
+          "answer": "No",
+          "to": "after1987"
+        },
+        {
+          "from": "after1987",
+          "answer": "No",
+          "to": "partII"
+        },
+        {
+          "from": "after1987",
+          "answer": "Yes",
+          "to": "balances"
+        },
+        {
+          "from": "balances",
+          "answer": "No",
+          "to": "grandfathered"
+        },
+        {
+          "from": "balances",
+          "answer": "Yes",
+          "to": "fullyDeductible"
+        },
+        {
+          "from": "grandfathered",
+          "answer": "No",
+          "to": "partII"
+        },
+        {
+          "from": "grandfathered",
+          "answer": "Yes",
+          "to": "fullyDeductible"
+        }
+      ]
+    },
+    {
+      "id": "points-fully-deductible",
+      "page": 7,
+      "title": "Figure B. Are My Points Fully Deductible This Year?",
+      "notes": [
+        "* The funds you provided are not required to have been applied to the points. They can include a down payment, an escrow deposit, earnest money, and other funds you paid at or before closing for any purpose."
+      ],
+      "start": "mainHome",
+      "boxes": {
+        "mainHome": "Is the loan secured by your main home?",
+        "practice": "Is the payment of points an established business practice in your area?",
+        "moreThanCharged": "Were the points paid more than the amount generally charged in your area?",
+        "cashMethod": "Do you use the cash method of accounting?",
+        "inPlaceOf": "Were the points paid in place of amounts that ordinarily are separately stated on the settlement sheet?",
+        "funds": "Were the funds you provided (other than those you borrowed from your lender or mortgage broker), plus any points the seller paid, at least as much as the points charged?*",
+        "improve": "Did you take out the loan to substantially improve your main home?",
+        "buyOrBuild": "Did you take out the loan to buy or build your main home?",
+        "percentage": "Were the points figured as a percentage of the principal amount of the mortgage?",
+        "shown": "Is the amount paid clearly shown as points on the settlement statement?",
+        "canDeduct": "You can fully deduct the points this year on Schedule A (Form 1040).",
+        "cannotDeduct": "You cannot fully deduct the points this year. See the discussion on Points, earlier."
+      },
+      "arrows": [
+        {
+          "from": "mainHome",
+          "answer": "Yes",
+          "to": "practice"
+        },
+        {
+          "from": "mainHome",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "practice",
+          "answer": "Yes",
+          "to": "moreThanCharged"
+        },
+        {
+          "from": "practice",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "moreThanCharged",
+          "answer": "No",
+          "to": "cashMethod"
+        },
+        {
+          "from": "moreThanCharged",
+          "answer": "Yes",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "cashMethod",
+          "answer": "Yes",
+          "to": "inPlaceOf"
+        },
+        {
+          "from": "cashMethod",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "inPlaceOf",
+          "answer": "No",
+          "to": "funds"
+        },
+        {
+          "from": "inPlaceOf",
+          "answer": "Yes",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "funds",
+          "answer": "Yes",
+          "to": "improve"
+        },
+        {
+          "from": "funds",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "improve",
+          "answer": "Yes",
+          "to": "canDeduct"
+        },
+        {
+          "from": "improve",
+          "answer": "No",
+          "to": "buyOrBuild"
+        },
+        {
+          "from": "buyOrBuild",
+          "answer": "Yes",
+          "to": "percentage"
+        },
+        {
+          "from": "buyOrBuild",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "percentage",
+          "answer": "Yes",
+          "to": "shown"
+        },
+        {
+          "from": "percentage",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "shown",
+          "answer": "Yes",
+          "to": "canDeduct"
+        },
+        {
+          "from": "shown",
+          "answer": "No",
+          "to": "cannotDeduct"
+        }
+      ]
+    }
+  ]
+}

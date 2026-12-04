@@ -93,6 +93,10 @@ stated rule or the author's reading.
 - A credit through a disregarded SMLLC makes line 4 unsupported. Schedule P
   line 21 columns (b) to (d) now share that gap, so the schedule never prints
   a credit used that line 4 cannot figure. Column (a) still prints line 3.
+- A 2024 carryover above 0 asks `prior_year.ca_pte_elective_credit_carryover_through_smllc`
+  (law audit 3804-cr-F1): "including any credit carryover from prior years"
+  (R&TC 17039(g)(2)). A yes is the same gap; line 4 and Schedule P line 21
+  columns (b) to (d) wait while the answer is missing.
 
 ### 11. Form 540 Box C (not now)
 
@@ -123,7 +127,7 @@ than two credits with no Schedule P).
 
 | Field | Case | Why |
 | --- | --- | --- |
-| Part II line 4 (and line 5); Schedule P line 21 (b) to (d) | a credit through a disregarded single member LLC | The limit is the tax with and without that LLC's income (`::e-limitations::b01`); the engine does not figure it. |
+| Part II line 4 (and line 5); Schedule P line 21 (b) to (d) | a credit or a 2024 carryover through a disregarded single member LLC | The limit is the tax with and without that LLC's income (`::e-limitations::b01`); the engine does not figure it. |
 | Part II line 4 (and line 5) | a Form 540NR return | Form 540NR and Schedule P (540NR) have no rules. |
 | Part II line 4 (and line 5) | no Form 540 (a Form 541 fiduciary) | Form 541 is not in the engine. |
 

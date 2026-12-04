@@ -21,6 +21,7 @@ const GAMBLING_LOSSES = "Gambling Losses";
 const IMPAIRMENT_RELATED = "Impairment-Related Work Expenses";
 const FORM_4684_INCOME_PRODUCING = "Form 4684, lines 32 and 38b";
 const FORM_4797_LINE_18A = "Form 4797, line 18a";
+const ESTATE_TAX_ON_IRD = "Federal Estate Tax on Income in Respect of a Decedent";
 const SALT_MAGI_WITH_FORM_2555 =
   "State and local taxes with Form 2555: the 2025 SALT worksheet's modified AGI adds back the excluded foreign income, and the engine does not model that worksheet line.";
 
@@ -36,7 +37,8 @@ interface Line16Item {
  * disaster loss (Form 4684 line 15), then the standard deduction with it
  * (other-itemized-deductions::b01) or, when itemizing, gambling losses up to
  * Schedule 1 line 8b (other-itemized-deductions-2::b01), and impairment-related
- * work expenses (::b03). The list's other expenses have no fact.
+ * work expenses (::b03), casualty losses of income-producing property, and the
+ * federal estate tax of a Form 4972 Part II alone. The list's other expenses have no fact.
  */
 function line16Items(
   form: FormAccessor<ScheduleA>,
@@ -55,11 +57,14 @@ function line16Items(
   const impairment = info.impairmentRelatedWorkExpenses ?? 0;
   const casualty = incomeProducingCasualty(form, info);
   if (casualty === undefined) return undefined;
+  // MANUAL EDIT: "Federal estate tax on income in respect of a decedent" (::b01), from Form 4972 Part II alone.
+  const estateTax = info.form4972EstateTaxDeduction ?? 0;
   return [
     ...disaster,
     ...(impairment > 0 ? [{ description: IMPAIRMENT_RELATED, amount: impairment }] : []),
     ...(gambling > 0 ? [{ description: GAMBLING_LOSSES, amount: gambling }] : []),
     ...casualty,
+    ...(estateTax > 0 ? [{ description: ESTATE_TAX_ON_IRD, amount: estateTax }] : []),
   ];
 }
 
@@ -113,6 +118,27 @@ function line8aGap(info: ScheduleAFilingInfo): string | undefined {
   return info.mixedUseGap ?? info.mortgageCreditGap;
 }
 
+/*
+ * Line 1: the stated medical and dental bills, plus "any medical insurance
+ * payments not deductible on Schedule 1 (Form 1040), line 17"
+ * (irs-7206-inst-2025::sec::general-instructions::b09): every plan's Form 7206
+ * line 3 (the premiums, long-term care within its age limit) less line 17.
+ * Read only with a plan, so another return reads nothing new; a line 17 that
+ * waits or is a gap leaves line 1 blank (behind the gap).
+ */
+function medicalLine1(
+  form: FormAccessor<ScheduleA>,
+  info: ScheduleAFilingInfo,
+): number | undefined {
+  const stated = info.medicalDentalExpenses;
+  const plans = info.form7206Plans ?? [];
+  if (stated === undefined || plans.length === 0) return stated;
+  const line17 = numberOrBlank(form["schedule-1.1.line.17"]);
+  if (line17 === undefined) return undefined;
+  const premiums = sum(...plans.map((plan) => sum(plan.premiums.line1, plan.premiums.line2)));
+  return sum(stated, atLeast(0, premiums - line17));
+}
+
 export function register(): void {
   defineForm<ScheduleA, ScheduleAFilingInfo>("schedule-a", {
     bindings: onlyWhenItemizing({
@@ -122,8 +148,8 @@ export function register(): void {
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
           : undefined,
       "0.header.ssn": (_, info) => info.taxpayerSSN,
-      // MANUAL EDIT: routed to a FilingInfo slot.
-      "0.line.1_medical_dental_expenses": (_, info) => info.medicalDentalExpenses,
+      // MANUAL EDIT: the stated bills, plus the self-employed premiums Schedule 1 line 17 does not take (medicalLine1).
+      "0.line.1_medical_dental_expenses": (form, info) => medicalLine1(form, info),
       // MANUAL EDIT: Schedule A inst.: "if line 1 is blank, skip lines 2 through 4."
       "0.line.2_agi_from_1040": (form) => {
         if (form["0.line.1_medical_dental_expenses"] === undefined) return undefined;

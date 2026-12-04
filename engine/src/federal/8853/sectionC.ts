@@ -15,8 +15,8 @@ import type { Form8853Lines } from "./filingInfo.js";
 import { perDiemLines } from "./lines.js";
 
 /*
- * Filing Requirements for Section C (irs-8853-inst-2025::sec::multiple-payees::b01,
- * ::start-here-2::b01): "all" of Section C for per diem payments under a qualified
+ * Filing Requirements for Section C (the chart,
+ * irs-8853-inst-2025::sec::figure-section-c-filing-requirements::b01): "all" of Section C for per diem payments under a qualified
  * contract or accelerated death benefits for a chronically ill insured; "terminal"
  * (lines 14a, 14b, 15, 16, 17 if applicable, and 26) when the only periodic
  * accelerated death benefits were for a terminally ill insured; "line17" (lines
@@ -32,9 +32,9 @@ export interface SectionCResult {
 }
 
 const MORE_THAN_ONE =
-  "The 1099-LTC facts name more than one insured or more than one policyholder: each needs its own Section C (irs-8853-inst-2025::sec::multiple-payees::b02), and the engine prints one.";
+  "The 1099-LTC facts name more than one insured or more than one policyholder: each needs its own Section C (irs-8853-inst-2025::sec::figure-section-c-filing-requirements::b01), and the engine prints one.";
 const MULTIPLE_PAYEES =
-  "Someone else also received per diem payments for the insured (line 15 Yes): the aggregate statement and the allocation of the per diem limitation (irs-8853-inst-2025::sec::start-here-2::b02) are not modeled.";
+  "Someone else also received per diem payments for the insured (line 15 Yes): the aggregate statement and the allocation of the per diem limitation (irs-8853-inst-2025::sec::multiple-payees::b02) are not modeled.";
 
 const SECTION_C_FIELDS = [
   "1.header.more_than_one_section_c",

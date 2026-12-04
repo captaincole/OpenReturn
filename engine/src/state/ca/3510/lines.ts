@@ -193,15 +193,21 @@ export function figureSectionB(
 }
 
 /*
- * Line 29: line 13, or Section B line 27 for a 2024 Form 540NR. With no 2024
- * AMT there is no AMT on exclusions: 0. Undefined while the Part I figures
- * wait, or when Section B has no rule (line 16 at 0 or less).
+ * Line 29: line 13, or Section B line 27 for a 2024 Form 540NR: "Net AMT on
+ * exclusions. Enter the amount from line 13." The form asks it whether or not
+ * the 2024 AMT was above 0, so a 2024 with no AMT and a positive AMT on
+ * exclusions (a deferral item that turned negative, as an ISO sale does)
+ * makes line 30 negative ("enter as a negative amount"), which lowers the
+ * carryover (R&TC 17063(b); section 53(d)(1)(B)(ii)). With no 2024 AMT and no
+ * carryover there is no credit to figure: 0. Undefined while the Part I
+ * figures wait, or when Section B has no rule (line 16 at 0 or less).
  */
 export function line29(
   amt: number,
+  carryover: number,
   answers: CaPriorYearAmtExclusionsFactValue | undefined,
 ): number | undefined {
-  if (amt <= 0) return 0;
+  if (amt <= 0 && carryover <= 0) return 0;
   if (answers === undefined) return undefined;
   const sectionA = figureSectionA(answers);
   if (answers.returnForm !== "540nr") return sectionA.line13;
@@ -219,7 +225,7 @@ export function line32FromAnswers(
   answers: CaPriorYearAmtExclusionsFactValue | undefined,
 ): number | undefined {
   if (amt === undefined || carryover === undefined) return undefined;
-  const exclusions = line29(atLeast(0, amt), answers);
+  const exclusions = line29(atLeast(0, amt), atLeast(0, carryover), answers);
   if (exclusions === undefined) return undefined;
   return figureCreditAvailable(atLeast(0, amt), exclusions, atLeast(0, carryover)).line32;
 }

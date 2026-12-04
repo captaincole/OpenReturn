@@ -52,6 +52,17 @@ const ANSWER_FIELDS = [
   "californiaEstimatedTaxPaid",
   "taxExemptInterestTaxedByCalifornia",
   "alaskaPermanentFundDividends",
+  "usObligationDividends",
+  "nomineeInterest",
+  "nomineeOrdinaryDividends",
+  "nomineeCapitalGainDistributions",
+  "notElectedOnForm8814",
+  "notElectedOnFtb3803",
+  "filesJointReturn",
+  "livedWithOtherParent",
+  "higherTaxableIncome",
+  "higherCaliforniaTaxableIncome",
+  "spouseIsOtherParent",
 ] as const;
 
 type AnswerField = (typeof ANSWER_FIELDS)[number];
@@ -227,6 +238,65 @@ export const recordChildInvestmentAnswers = createTool({
       .optional()
       .describe(
         "The part of the child's tax-exempt interest that California taxes: interest on another state's bonds",
+      ),
+    notElectedOnForm8814: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when the parents do not report this child's income on Form 8814 (the child files a return), though they report another child's",
+      ),
+    usObligationDividends: z
+      .number()
+      .optional()
+      .describe(
+        "The part of the child's ordinary dividends (1099-DIV box 1a) that a fund paid from U.S. government obligations and California exempts, from the fund's year-end statement",
+      ),
+    nomineeInterest: z
+      .number()
+      .optional()
+      .describe(
+        "The part of the child's taxable interest received as a nominee for another person",
+      ),
+    nomineeOrdinaryDividends: z
+      .number()
+      .optional()
+      .describe(
+        "The part of the child's ordinary dividends received as a nominee for another person",
+      ),
+    nomineeCapitalGainDistributions: z
+      .number()
+      .optional()
+      .describe(
+        "The part of the child's capital gain distributions received as a nominee for another person",
+      ),
+    notElectedOnFtb3803: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when the parents report another child's income on FTB 3803 but not this child's",
+      ),
+    filesJointReturn: z.boolean().optional().describe("The child files a joint return for 2025"),
+    livedWithOtherParent: z
+      .boolean()
+      .optional()
+      .describe(
+        "An unmarried parent: the child's other parent, not married to the user, lived with the user and the child during the year",
+      ),
+    higherTaxableIncome: z
+      .boolean()
+      .optional()
+      .describe(
+        "Form 8814: the user's federal taxable income is higher than that of the child's other parent (or of the user's spouse on a separate return)",
+      ),
+    spouseIsOtherParent: z
+      .boolean()
+      .optional()
+      .describe("On a joint return: the user's spouse is the child's other parent"),
+    higherCaliforniaTaxableIncome: z
+      .boolean()
+      .optional()
+      .describe(
+        "The user's California taxable income is higher than the spouse's or RDP's on a separate return, or than the other parent's when unmarried parents lived together with the child",
       ),
     sourceNote: z.string().default("Answers stated by the user"),
   }),

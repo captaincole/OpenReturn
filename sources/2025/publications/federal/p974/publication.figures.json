@@ -1,0 +1,64 @@
+{
+  "figures": [
+    {
+      "id": "can-you-take-the-ptc",
+      "page": 5,
+      "title": "Figure A. Can You Take the PTC?",
+      "notes": [
+        "This flowchart can help you determine whether you can take the PTC. But do not rely on this flowchart alone. Be sure you read Who Can Take the PTC, earlier, or in the Form 8962 instructions."
+      ],
+      "start": "enrolled",
+      "boxes": {
+        "enrolled": "Were any of the individuals included in your tax family enrolled in a qualified health plan through the Marketplace for at least 1 month during 2025?",
+        "anyMec": "Were any of these individuals eligible for MEC (other than individual market coverage) for the months they were enrolled in the qualified health plan? (See Minimum Essential Coverage, later.)",
+        "dependent": "Can someone else claim you as a dependent on another tax return for 2025?",
+        "allMec": "Were all of these individuals eligible for MEC for all of the months they were enrolled in the qualified health plan?",
+        "premiums": "Were the premiums paid by the due date of your tax return (not including extensions)? (A different due date applies in the case of a successful eligibility appeal. See Enrollment premiums.)",
+        "cannot": "You cannot take the PTC.",
+        "married": "Were you married at the end of 2025?",
+        "jointReturn": "Are you and your spouse filing a joint return?",
+        "liveApart": "Do you meet the requirements for Married persons who live apart under Head of Household in the Instructions for Form 1040, or Married Filing Separately under Filing Status in the Form 1040-NR instructions?",
+        "abuse": "Are you a victim of domestic abuse or spousal abandonment?",
+        "householdIncome": "Was your household income at least 100% of the federal poverty line for your family size? (See the Form 8962 instructions.)",
+        "marketplaceEstimate": "At the time of enrollment, did the Marketplace estimate that your household income would be at least 100% of the federal poverty line for your family size for 2025?",
+        "aptc": "Was APTC paid for 1 or more months during 2025?",
+        "citizen": "Was everyone in your tax family a U.S. citizen?",
+        "may": "You may be able to take the PTC.",
+        "lawfullyPresent": "Was at least one individual enrolled in a qualified health plan lawfully present in the United States?",
+        "medicaid": "Was at least one enrolled individual ineligible for Medicaid due to immigration status?"
+      },
+      "arrows": [
+        { "from": "enrolled", "answer": "No", "to": "cannot" },
+        { "from": "enrolled", "answer": "Yes", "to": "anyMec" },
+        { "from": "anyMec", "answer": "No", "to": "dependent" },
+        { "from": "anyMec", "answer": "Yes", "to": "allMec" },
+        { "from": "allMec", "answer": "No", "to": "dependent" },
+        { "from": "allMec", "answer": "Yes", "to": "cannot" },
+        { "from": "dependent", "answer": "No", "to": "premiums" },
+        { "from": "dependent", "answer": "Yes", "to": "cannot" },
+        { "from": "premiums", "answer": "No", "to": "cannot" },
+        { "from": "premiums", "answer": "Yes", "to": "married" },
+        { "from": "married", "answer": "No", "to": "householdIncome" },
+        { "from": "married", "answer": "Yes", "to": "jointReturn" },
+        { "from": "jointReturn", "answer": "Yes", "to": "householdIncome" },
+        { "from": "jointReturn", "answer": "No", "to": "liveApart" },
+        { "from": "liveApart", "answer": "Yes", "to": "householdIncome" },
+        { "from": "liveApart", "answer": "No", "to": "abuse" },
+        { "from": "abuse", "answer": "No", "to": "cannot" },
+        { "from": "abuse", "answer": "Yes", "to": "householdIncome" },
+        { "from": "householdIncome", "answer": "Yes", "to": "may" },
+        { "from": "householdIncome", "answer": "No", "to": "marketplaceEstimate" },
+        { "from": "marketplaceEstimate", "answer": "Yes", "to": "aptc" },
+        { "from": "marketplaceEstimate", "answer": "No", "to": "citizen" },
+        { "from": "aptc", "answer": "Yes", "to": "may" },
+        { "from": "aptc", "answer": "No", "to": "citizen" },
+        { "from": "citizen", "answer": "Yes", "to": "cannot" },
+        { "from": "citizen", "answer": "No", "to": "lawfullyPresent" },
+        { "from": "lawfullyPresent", "answer": "No", "to": "cannot" },
+        { "from": "lawfullyPresent", "answer": "Yes", "to": "medicaid" },
+        { "from": "medicaid", "answer": "No", "to": "cannot" },
+        { "from": "medicaid", "answer": "Yes", "to": "may" }
+      ]
+    }
+  ]
+}

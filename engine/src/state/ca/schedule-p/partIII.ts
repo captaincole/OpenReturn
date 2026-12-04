@@ -12,7 +12,12 @@
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
 import type { Unsupported as Gap } from "../../../types.js";
-import { PTE_CREDIT_AVAILABLE, files3804Cr, pteCreditGap } from "../3804-cr/creditUsed.js";
+import {
+  PTE_CREDIT_AVAILABLE,
+  files3804Cr,
+  pteCreditGap,
+  pteCreditWaits,
+} from "../3804-cr/creditUsed.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
@@ -196,6 +201,7 @@ const pteColumn =
     if (!files3804Cr(info)) return undefined;
     const gap = limited ? pteCreditGap(info) : undefined;
     if (gap !== undefined) return gap;
+    if (limited && pteCreditWaits(info)) return undefined;
     const credit = pteCreditRow(form, info);
     if (credit === undefined || isGap(credit)) return credit;
     return pick(credit);

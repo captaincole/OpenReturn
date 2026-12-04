@@ -22,6 +22,10 @@ const SEPARATE_RETURN_GAP = unsupported(
   "A married filing separately return cannot take an education credit (irs-8863-inst-2025::sec::who-can-claim-an-education-credit::b03).",
 );
 
+const DEPENDENT_GAP = unsupported(
+  "A filer claimed as a dependent on another person's return cannot take an education credit (irs-8863-inst-2025::sec::who-can-claim-an-education-credit::b03).",
+);
+
 /* The filer's SSN in the three boxes of each page's header. */
 const ssnPart = (info: Form8863FilingInfo, start: number, end: number) =>
   info.taxpayerSSN?.slice(start, end);
@@ -52,8 +56,9 @@ function statusLimit(part: "I" | "II"): Fn {
   return (_, info) => {
     const figured = info.form8863;
     const filled = part === "I" ? figured?.americanOpportunity : (figured?.line10 ?? 0) > 0;
-    if (!filled || figured?.studentsMissing || info.filingStatus === undefined) return undefined;
+    if (!filled || figured?.totalsWait || info.filingStatus === undefined) return undefined;
     if (info.filingStatus === "married_filing_separately") return SEPARATE_RETURN_GAP;
+    if (figured?.claimedAsDependent === true) return DEPENDENT_GAP;
     return magiLimit(info.filingStatus === "married_filing_jointly");
   };
 }
@@ -61,11 +66,11 @@ function statusLimit(part: "I" | "II"): Fn {
 const partIBindings: Record<string, Fn> = {
   // MANUAL EDIT: part-i-refundable-american::b01: the total of every line 30; blank with no such student.
   "0.line.1_total_part3_line_30": (_, info) =>
-    info.form8863?.americanOpportunity && !info.form8863.studentsMissing
+    info.form8863?.americanOpportunity && !info.form8863.totalsWait
       ? info.form8863.line1
       : undefined,
   "0.line.2_filing_status_limit": statusLimit("I"),
-  // MANUAL EDIT: line-3::b01: Form 1040 line 11b plus Form 4563 line 15; Form 2555 is a gap (credit.ts).
+  // MANUAL EDIT: line-3::b01: Form 1040 line 11b plus Form 4563 line 15 and Puerto Rico income; Form 2555 is a gap (credit.ts).
   "0.line.3_modified_agi": partI((lines) => lines.magi),
   // MANUAL EDIT: zero or less prints 0 and stops the part.
   "0.line.4_limit_minus_agi": partI((lines) => lines.room),
@@ -89,7 +94,7 @@ const partIBindings: Record<string, Fn> = {
 const partIIBindings: Record<string, Fn> = {
   // MANUAL EDIT: line-10::b01: the total of every line 31, 0 when none ("If zero, skip lines 11 through 17").
   "0.line.10_total_part3_line_31": (_, info) =>
-    info.form8863?.studentsMissing ? undefined : info.form8863?.line10,
+    info.form8863?.totalsWait ? undefined : info.form8863?.line10,
   "0.line.11_smaller_of_line_10_or_10000": partII((lines) => lines.line11),
   "0.line.12_tentative_lifetime_learning_credit": partII((lines) => lines.line12),
   "0.line.13_filing_status_limit": statusLimit("II"),

@@ -11,6 +11,7 @@
 import {
   CA_PRIOR_YEAR_AMT_KEYS,
   CA_PTE_CREDIT_CARRYOVER_KEY,
+  CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY,
   makeCaPteElectiveCreditFactKey,
   makeOtherStateTaxFactKey,
   makeW2FactKey,
@@ -150,4 +151,10 @@ export const teslynFacts: TaxFactRow[] = [
     ),
   ),
   fact("other", CA_PTE_CREDIT_CARRYOVER_KEY, 4000, "Her filed 2024 FTB 3804-CR, line 5."),
+  fact(
+    "other",
+    CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY,
+    false,
+    "Her 2024 FTB 3804-CR: the credits came from entities she holds directly, none through a disregarded SMLLC.",
+  ),
 ];

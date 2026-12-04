@@ -91,7 +91,7 @@ export function californiaCapitalFigures(
  * has no dollar amounts (incomeInDollars.ts): line 3 waits for the rate, or is
  * the rate's gap, and never counts it as 0.
  */
-function distributionsNotConverted(inputs: ResolverInputs) {
+export function distributionsNotConverted(inputs: ResolverInputs) {
   const dividends = inputs.facts.filter(
     (row) => row.category === "investment_income" && isDividendFactKey(row.key),
   );

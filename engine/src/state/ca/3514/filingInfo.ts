@@ -6,6 +6,8 @@
  */
 
 import type { DependentFact } from "../../../facts/index.js";
+import type { Form4797FilingInfo } from "../../../federal/4797/filingInfo.js";
+import type { Form8814FilingInfo } from "../../../federal/8814/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 
 /** The answers the steps read: the federal EIC's shared ones and FTB 3514's own. */
@@ -42,7 +44,12 @@ export interface CaEitcBusiness {
   code?: string;
 }
 
-export interface Form3514FilingInfo extends BaseFilingInfo {
+/* Worksheet 1 reads Form 8814's totals (lines 2 and 4) and Form 4797's gain (line 6). */
+export interface Form3514FilingInfo
+  extends
+    BaseFilingInfo,
+    Pick<Form8814FilingInfo, "form8814Totals">,
+    Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap"> {
   caEitcAnswers?: CaEitcAnswers;
   /** Part III's children: qualifying children with a valid SSN or ITIN, young children first. */
   caEitcChildren?: DependentFact[];
@@ -68,4 +75,6 @@ export interface Form3514FilingInfo extends BaseFilingInfo {
   caEitcStatutoryEmployee?: boolean;
   /** A farm is on the return: line 18 waits for Schedule 1 line 6, and lines 18a–18e are a gap. */
   caEitcHasFarm?: boolean;
+  /** Worksheet 3 line 3: Schedule K-1 (Form 1065) box 14 code A, added across the K-1s on the return. */
+  caEitcPartnerEarnings?: number;
 }

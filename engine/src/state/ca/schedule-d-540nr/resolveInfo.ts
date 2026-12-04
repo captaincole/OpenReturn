@@ -5,6 +5,7 @@ import { asFullYearResident, formOnly540Gap } from "../540nr/californiaForms.js"
 import { californiaK1Amount } from "../k1California.js";
 import type { CaliforniaSection1231Gain } from "../schedule-d-1/filingInfo.js";
 import { resolveScheduleD1Info } from "../schedule-d-1/resolveInfo.js";
+import { qofInclusionRows } from "../schedule-d-ca/qof.js";
 import { capitalFiguresWith, federalCapitalLossCarryover } from "../schedule-d-ca/resolveInfo.js";
 import type { ScheduleD540NRFilingInfo } from "./filingInfo.js";
 import { withSourceGaps, type ScheduleD540NRFigures } from "./lines.js";
@@ -37,19 +38,28 @@ function section1231AsResident(inputs: ResolverInputs): {
   return { gain: resident.californiaSection1231Gain, gap: undefined };
 }
 
-/* Lines 1 to 9 and 11, with the gap of an amount line 1 cannot carry. */
+/*
+ * Lines 1 to 9 and 11, with the gap of an amount line 1 cannot carry. A
+ * qualified opportunity fund gain included this year is a line 1 row when
+ * California did not tax it when it was realized, as on Schedule D (540)
+ * (ca-540nr-sched-d-inst-2025::sec::line-1::b04; schedule-d-ca/qof.ts; law
+ * audit schedule-d-540nr-F4). A deferral needs no row: the sale's row keeps
+ * its whole gain.
+ */
 function figuresOf(
   inputs: ResolverInputs,
   carryover: number | undefined,
   carryoverMissing: boolean,
 ): ScheduleD540NRFigures {
   const section1231 = section1231AsResident(inputs);
+  const qof = qofInclusionRows(inputs);
   const figures = capitalFiguresWith(
     inputs,
     carryover,
     carryoverMissing,
     section1231.gain,
     k1CapitalGain(inputs),
+    { rows: qof.rows, waits: qof.waitingKeys.length > 0 },
   );
   return withSourceGaps(figures, federalSourcesNotCarried(inputs) ?? section1231.gap);
 }
@@ -79,9 +89,11 @@ export function resolveScheduleD540NRInfo(inputs: ResolverInputs): ScheduleD540N
       : [];
   // Line 2: each K-1 holding with a federal capital gain states its California gain.
   const k1Asked = files ? k1CapitalGain(inputs).waitingKeys : [];
+  // Line 1: did California tax a fund gain included this year when it was realized?
+  const qofAsked = files ? qofInclusionRows(inputs).waitingKeys : [];
   const base = {
     mustFile: { "schedule-d-540nr": resolution },
-    missingInputs: { "schedule-d-540nr": [...asked, ...k1Asked] },
+    missingInputs: { "schedule-d-540nr": [...asked, ...k1Asked, ...qofAsked] },
   };
   if (!files) return base;
   return {
