@@ -185,6 +185,59 @@ describe("Part I limits", () => {
     expect(chain[1].allocation).toEqual({ kind: "allocated", bases: [12000] });
   });
 
+  /*
+   * Law audit 7217-F1: "This section shall not apply to the extent that a
+   * distribution is treated as a sale or exchange of property under section
+   * 751(b)" (usc-26-2025::sec::s732::e): the basis an exchange leaves comes
+   * from its own calculation, so a later date's line 4 is a gap.
+   */
+  it("a date after a section 751(b) exchange carries its gap from line 4 on", () => {
+    const fact = (date: string, section751bSale: boolean, basis: number) =>
+      ({
+        k1Key: "k1.partnership.p",
+        date,
+        completeLiquidation: false,
+        section751bSale,
+        properties: [
+          {
+            description: "Stock",
+            kind: "inventory",
+            partnershipBasis: basis,
+            fairMarketValue: basis,
+          },
+        ],
+      }) satisfies PropertyDistributionFactValue;
+    const chain = form7217Chain(50000, [
+      fact("2025-03-01", true, 20000),
+      fact("2025-09-01", false, 40000),
+    ]);
+    expect(chain[0].basisGap).toBeUndefined();
+    expect(chain[0].section751bGap).toBeDefined();
+    expect(chain[1].basisGap).toContain("2025-03-01");
+  });
+
+  it("money stated before a date comes off its line 4; money above the basis is a gain then", () => {
+    const fact = (moneyBefore: number) =>
+      ({
+        k1Key: "k1.partnership.p",
+        date: "2025-04-01",
+        completeLiquidation: false,
+        section751bSale: false,
+        moneyBefore,
+        properties: [
+          { description: "Land", kind: "other", partnershipBasis: 8000, fairMarketValue: 8000 },
+        ],
+      }) satisfies PropertyDistributionFactValue;
+    // The finding's case: $10,000 of basis less $6,000 paid in February leaves $4,000.
+    const [form] = form7217Chain(10000, [fact(6000)]);
+    expect(form.partI.line4).toBe(4000);
+    expect(form.partI.line10).toBe(4000);
+    expect(form.earlierGain).toBe(0);
+    const [above] = form7217Chain(10000, [fact(12000)]);
+    expect(above.partI.line4).toBe(0);
+    expect(above.earlierGain).toBe(2000);
+  });
+
   it("line 5b is the securities' value less the section 731(c)(3)(B) reduction (irs-7217-inst-2025::sec::line-5b::b01, irs-1065k1-inst-2025::sec::box-19-distributions::b01)", () => {
     // Land and securities worth 10,000 with a 2,000 reduction; no cash; basis 5,000.
     const [form] = form7217Chain(5000, [

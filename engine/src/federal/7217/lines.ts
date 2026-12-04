@@ -71,6 +71,10 @@ export interface Form7217Figures {
   allocation: AllocationOutcome;
   /* Set when part of the distribution is a sale or exchange under section 751(b): lines 6 to 10 and column (e) are a gap. */
   section751bGap?: string;
+  /* Set when an earlier date's section 751(b) exchange decides this line 4: line 4 and every line after it are a gap. */
+  basisGap?: string;
+  /* Money stated before this date (moneyBefore) above the basis then: a gain at that time, as line 7 is. */
+  earlierGain: number;
 }
 
 const SECTION_751B =
@@ -125,12 +129,19 @@ export function form7217Figures(
     partI,
     allocation: allocateBasis(partI.line10, distribution.properties),
     section751bGap: distribution.section751bSale ? SECTION_751B : undefined,
+    earlierGain: 0,
   };
 }
 
+const afterSection751b = (date: string) =>
+  `line 4 is the basis left by the distribution of ${date}, part of which was a sale or exchange under section 751(b): the basis after it comes from that statement's calculation (irs-7217-inst-2025::sec::line-2::b01; 26 U.S.C. 732(e), 26 CFR 1.751-1(b)), which the engine does not make.`;
+
 /*
  * The forms of one partnership in date order: the first takes the basis
- * before any distribution, each later one the basis the one before it left.
+ * before any distribution, each later one the basis the one before it left,
+ * less the money stated as paid between them (moneyBefore). After a date
+ * with a section 751(b) exchange, the basis it left is that calculation's,
+ * so every later date carries the gap.
  */
 export function form7217Chain(
   basisBefore: number,
@@ -138,10 +149,13 @@ export function form7217Chain(
 ): Form7217Figures[] {
   const figures: Form7217Figures[] = [];
   let basis = basisBefore;
+  let basisGap: string | undefined;
   for (const distribution of distributions) {
-    const form = form7217Figures(distribution, basis);
-    figures.push(form);
+    const moneyBefore = roundDollars(distribution.moneyBefore ?? 0);
+    const form = form7217Figures(distribution, atLeast(0, basis - moneyBefore));
+    figures.push({ ...form, basisGap, earlierGain: atLeast(0, moneyBefore - basis) });
     basis = basisAfterDistribution(form.partI, distribution.completeLiquidation);
+    if (distribution.section751bSale) basisGap ??= afterSection751b(distribution.date);
   }
   return figures;
 }
