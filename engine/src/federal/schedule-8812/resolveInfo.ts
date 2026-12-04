@@ -1,18 +1,25 @@
 import {
   FORM_8862_KEYS,
+  RAILROAD_EMPLOYEE_REPRESENTATIVE_KEY,
+  claimantMissingKeys,
+  claimantOf,
   dependentCredit,
   getClaimedDependentFacts,
   getPuertoRicoResidence,
+  getRailroadEmployeeRepresentativeFact,
   isW2FactKey,
   livedWithTaxpayerOverHalfYear,
+  type Claimant,
   type DependentCredit,
   type DependentFactValue,
   type PuertoRicoResidence,
+  type RailroadEmployeeRepresentativeFactValue,
   type W2FactValue,
 } from "../../facts/index.js";
 import { sum, type Money } from "../../money.js";
 import { factsInCategory, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { DependentRow, Schedule8812FilingInfo } from "./filingInfo.js";
+import { ct2TaxesStated, railroadTier1Of } from "./rrta.js";
 
 // irs-1040s8-inst-2025::sec::line-18b::b01: nontaxable combat pay is "shown in Form W-2, box 12, with code Q".
 const COMBAT_PAY_CODE = "Q";
@@ -25,8 +32,12 @@ const TAX_YEAR = 2025;
  * allowed to claim any of these credits for 2 years" (10 for fraud), so no
  * dependent's row (7) box is checked. An undecided credit stays undecided.
  */
-function creditOf(dependent: DependentFactValue, barred: boolean): DependentCredit | undefined {
-  const credit = dependentCredit(dependent, TAX_YEAR);
+function creditOf(
+  dependent: DependentFactValue,
+  barred: boolean,
+  claimant: Claimant,
+): DependentCredit | undefined {
+  const credit = dependentCredit(dependent, TAX_YEAR, claimant);
   return barred && credit !== undefined ? "none" : credit;
 }
 
@@ -34,6 +45,7 @@ function dependentRow(
   factKey: string,
   dependent: DependentFactValue,
   barred: boolean,
+  claimant: Claimant,
 ): DependentRow {
   const livedWithYouOverHalfYear = livedWithTaxpayerOverHalfYear(dependent, TAX_YEAR);
   return {
@@ -44,7 +56,7 @@ function dependentRow(
       livedWithYouOverHalfYear === undefined || dependent.livedInUs === undefined
         ? undefined
         : livedWithYouOverHalfYear && dependent.livedInUs,
-    credit: creditOf(dependent, barred),
+    credit: creditOf(dependent, barred, claimant),
   };
 }
 
@@ -64,8 +76,9 @@ function dependentRow(
  */
 export function resolveSchedule8812Info(inputs: ResolverInputs): Schedule8812FilingInfo {
   const barred = inputs.factByKey.get(FORM_8862_KEYS.ctcBarredByIrs) === true;
-  const dependents = getClaimedDependentFacts(inputs.facts, TAX_YEAR).map((fact) =>
-    dependentRow(fact.sourceFact.key, fact.dependent, barred),
+  const claimant = claimantOf(inputs);
+  const dependents = getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimant).map((fact) =>
+    dependentRow(fact.sourceFact.key, fact.dependent, barred, claimant),
   );
   const undecided = dependents.filter((row) => row.credit === undefined);
   const childTaxCreditCount = dependents.filter((row) => row.credit === "child_tax_credit").length;
@@ -88,10 +101,18 @@ export function resolveSchedule8812Info(inputs: ResolverInputs): Schedule8812Fil
     ],
   });
   const puertoRico = getPuertoRicoResidence(inputs.facts);
+  const representative = getRailroadEmployeeRepresentativeFact(inputs.facts);
+  const partIIB = childTaxCreditCount >= PART_II_B_CHILDREN || puertoRico !== undefined;
   return {
     mustFile: { "schedule-8812": resolution },
-    missingInputs: { "schedule-8812": missingKeys(undecided, puertoRico) },
+    missingInputs: {
+      "schedule-8812": [
+        ...missingKeys(undecided, puertoRico, claimant),
+        ...ct2Missing(representative, partIIB),
+      ],
+    },
     puertoRicoResidence: puertoRico,
+    schedule8812EmployeeRepresentative: representative,
     dependents,
     childTaxCreditCount: undecided.length > 0 ? undefined : childTaxCreditCount,
     otherDependentCount: undecided.length > 0 ? undefined : otherDependentCount,
@@ -108,13 +129,42 @@ const puertoRicoAmountsStated = (residence: PuertoRicoResidence): boolean =>
 
 /*
  * A dependent with an answer missing (date of birth, months, citizenship, Form
- * 8332) is asked again, and so is a Puerto Rico residence fact with an amount
- * missing (lines 2a and 21).
+ * 8332, gross income) is asked again, with the filers' dates of birth and
+ * numbers the tests read when they are missing, and so is a Puerto Rico
+ * residence fact with an amount missing (lines 2a and 21).
  */
-function missingKeys(undecided: DependentRow[], puertoRico: PuertoRicoResidence | undefined) {
+function missingKeys(
+  undecided: DependentRow[],
+  puertoRico: PuertoRicoResidence | undefined,
+  claimant: Claimant,
+) {
   const residenceOpen = puertoRico !== undefined && !puertoRicoAmountsStated(puertoRico);
-  return [...undecided.map((row) => row.factKey), ...(residenceOpen ? [puertoRico.key] : [])];
+  const filers = undecided.length > 0 ? claimantMissingKeys(claimant) : [];
+  return [
+    ...undecided.map((row) => row.factKey),
+    ...filers,
+    ...(residenceOpen ? [puertoRico.key] : []),
+  ];
 }
+
+/*
+ * Part II-B (and Credit Limit Worksheet B line 7) needs line 16b of $5,100 or
+ * more, three children at $1,700, or a bona fide resident of Puerto Rico
+ * (irs-1040s8-face-2025::sec::face-part-i::b03).
+ */
+const PART_II_B_CHILDREN = 3;
+
+/*
+ * The Form CT-2 tier 1 taxes (worksheet lines 12 and 13) are asked only when
+ * the worksheet can count toward the credit.
+ */
+const ct2Missing = (
+  representative: RailroadEmployeeRepresentativeFactValue | undefined,
+  partIIB: boolean,
+): string[] =>
+  partIIB && representative !== undefined && !ct2TaxesStated(representative)
+    ? [RAILROAD_EMPLOYEE_REPRESENTATIVE_KEY]
+    : [];
 
 // Every W-2 counts, a spouse's too: lines 18b and 21 include a joint filer's spouse.
 function w2Amounts(inputs: ResolverInputs): Partial<Schedule8812FilingInfo> {
@@ -128,6 +178,7 @@ function w2Amounts(inputs: ResolverInputs): Partial<Schedule8812FilingInfo> {
     w2NontaxableCombatPay:
       combatPay.length > 0 ? (sum(...combatPay.map((entry) => entry.amount)) as Money) : undefined,
     w2SocialSecurityTaxWithheld: sum(...w2s.map((w2) => w2.box4)) as Money,
-    w2MedicareTaxWithheld: sum(...w2s.map((w2) => w2.box6)) as Money,
+    schedule8812MedicareTaxWithheld: sum(...w2s.map((w2) => w2.box6)) as Money,
+    schedule8812RailroadTier1: railroadTier1Of(w2s),
   };
 }

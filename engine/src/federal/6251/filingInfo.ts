@@ -11,6 +11,7 @@ import type { ScheduleAFilingInfo } from "../schedule-a/filingInfo.js";
  * AMT_ADJUSTMENT_KEYS), each as stated; undefined while unstated.
  */
 export interface AmtStatedAdjustments {
+  gstTaxOnIncomeDistributions?: number;
   taxRefundsOnLine8z?: number;
   depletion?: number;
   atnolCarryover?: number;
@@ -73,4 +74,6 @@ export interface Form6251FilingInfo
   amtAdjustments?: AmtStatedAdjustments;
   /** Line 2j and Part III: the trust and estate K-1 box 12 items; undefined with none. */
   trustAmtItems?: TrustAmtItems;
+  /** Line 8: each category's AMT foreign tax credit carryover (amtForeignTaxCredit.ts); undefined while unstated. */
+  amtForeignTaxCarryover?: { passive?: number; general?: number };
 }

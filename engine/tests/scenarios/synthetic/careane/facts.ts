@@ -396,6 +396,12 @@ const IDENTITY: TaxFactRow[] = [
     false,
     `${STATED}: Davram takes the standard deduction.`,
   ),
+  fact(
+    "filing_status",
+    SPOUSE_KEYS.noIncomeNoReturn,
+    false,
+    `${STATED}: Davram files his own return.`,
+  ),
 ];
 
 const DOCUMENTS: TaxFactRow[] = [

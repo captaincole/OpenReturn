@@ -4,9 +4,9 @@ Moridin Tavrenhal is single and lives in Midland, Texas. Every name and amount h
 
 He is the tax director of Shayol Ridge Instruments Inc, a made-up domestic corporation, and has one W-2 from it. He prepares the corporation's Form 1118, its foreign tax credit. Form 1118 belongs to the corporation's Form 1120, which the engine does not prepare. The decision `decisions.scope.must_file_1118` files it. The return is federal only: Texas has no income tax.
 
-An individual files Form 1118 for himself only with a section 962 election. That return would use a few of these lines (Schedule A columns 3(a), 3(b) and 13(c), Schedules C and D). This scenario fills the corporation's form instead, so that most lines hold an amount. The packet is a test fixture, not a real filing: a real corporation's Form 1118 goes with its Form 1120 ("Attach to the corporation's tax return", `irs-1118-face-2025::sec::face-header::b01`). Form 1118 sends no amount to his Form 1040.
+An individual files Form 1118 for himself only with a section 962 election. That return would use a few of these lines (Schedule A columns 3(a), 3(b) and 13(c), Schedules C and D). This scenario fills the corporation's form instead, so that most lines hold an amount. The packet is a test fixture, not a real filing: a real corporation's Form 1118 goes with its Form 1120 ("Attach to the corporation's tax return", `irs-1118-face-2025::sec::face-header::b01`). Form 1118 adds $0 to his Form 1040 (below).
 
-The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election. The return has no Form 5471 or 8992 inclusion, so the election's tax is 21% of the Form 1118 section 78 amounts (Schedule A column 3(b)), less the Form 1118 credit, never below 0 (`federal/section962Tax.ts`; rows 1040-2 and 1040-3 of `federal/1040/DECISIONS.md`): 78,030 × 21% = 16,386, all taken by the Part III line 10 credit of 272,418, so $0. Form 1040 line 16 is the tax on line 15 plus that part, with box 3 checked and "962 0" (`irs-1040-inst-2025::sec::line-16::b01`).
 
 Forms that file: Form 1040, Form 1118 (two copies: the general category, then the section 951A category), Schedule K (Form 1118) (the general category).
 
@@ -50,5 +50,6 @@ Forms that file: Form 1040, Form 1118 (two copies: the general category, then th
 | Part III lines 1, 4, 7, 10 | 112,928 + 159,490 | 112,928; 159,490; 272,418; 272,418 |
 | 1040 lines 1a, 11a | W-2 box 1 | 185,000 |
 | 1040 line 15 | 185,000 − 15,750 | 169,250 |
-| 1040 line 16 | the section 962 tax is not computed | gap |
-| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |
+| 1040 line 16 | Tax Computation Worksheet, single: 169,250 × 24% − 7,153 = 33,467; section 962 part 0 (box 3 "962 0") | 33,467 |
+| 1040 lines 18, 22, 24 | no line 17 and no credits | 33,467 |
+| 1040 line 37 | 33,467 − 32,000 | 1,467 |

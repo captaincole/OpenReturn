@@ -16,6 +16,7 @@ import {
   medicalColumnC,
   partIIStatedBindings,
 } from "../../../../../src/state/ca/schedule-ca/partIIStated.js";
+import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { ottilieScenario } from "../../../../scenarios/synthetic/ottilie/index.js";
 import { jisao, run, stated, withFacts } from "./helpers.js";
 
@@ -107,9 +108,23 @@ describe("Schedule P (540) line 3 adds back line 6 column C (decision schedule-c
   const SCHEDULE_P_LINE_3 = "schedule-p.0.line.3_personal_real_property_taxes";
   const AMTI = "schedule-p.1.line.21_alternative_minimum_taxable_income";
   const foreignTax = caScheduleCaAdditionKey("p2_6");
+  /*
+   * jisao owes no AMT and has no adjustment on Part I line 4 or 7 to 13l, so
+   * Schedule P (540) does not file; the decision completes it to show line 3.
+   */
+  const completed = [
+    ...jisao.decisions,
+    decisionRow({
+      userId: jisao.userId,
+      taxYear: jisao.taxYear,
+      key: "decisions.scope.must_file_schedule_p",
+      decision: true,
+      rationale: "test",
+    }),
+  ];
 
   it("jisao: $8,400 of Alameda property tax plus $1,100 of foreign property tax is 9,500", () => {
-    const { value } = run(jisao.facts);
+    const { value } = run(jisao.facts, completed);
     expect(value("schedule-ca.4.page2.taxes_6_additions")).toBe(1100);
     expect(value(SCHEDULE_P_LINE_3)).toBe(9500);
     expect(value(AMTI)).toBe(159470);
@@ -117,7 +132,10 @@ describe("Schedule P (540) line 3 adds back line 6 column C (decision schedule-c
 
   it("without a column C amount, line 3 is lines 5b, 5c and 6 column A less column B", () => {
     // Taxable income rises by the $1,100 California no longer deducts; the AMTI stays the same.
-    const { value } = run(jisao.facts.filter((fact) => fact.key !== foreignTax));
+    const { value } = run(
+      jisao.facts.filter((fact) => fact.key !== foreignTax),
+      completed,
+    );
     expect(value(SCHEDULE_P_LINE_3)).toBe(8400);
     expect(value("schedule-p.0.line.15_taxable_income")).toBe(148160 + 1100);
     expect(value(AMTI)).toBe(159470);

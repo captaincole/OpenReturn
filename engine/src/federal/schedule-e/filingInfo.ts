@@ -1,6 +1,7 @@
 import type { RemicResidualInterestFact, RentalFactValue } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
+import type { Form4797FilingInfo } from "../4797/filingInfo.js";
 import type { Form4835FilingInfo } from "../4835/filingInfo.js";
 import type { PassiveK1Activities } from "../8582/activities.js";
 import type { PassThroughEntity } from "../passThrough/items.js";
@@ -20,12 +21,14 @@ export interface RentalProperty {
 
 /*
  * Line 22 reads Form 8582's parts; the MFS caution reads living apart (the 1040
- * resolver fills it). MANUAL EDIT: lines 40 to 43 read Form 4835's amounts.
+ * resolver fills it). MANUAL EDIT: lines 40 to 43 read Form 4835's amounts, and
+ * line 43 each rental's Form 4797 gain or loss (totals.ts).
  */
 export interface ScheduleEFilingInfo
   extends
     BaseFilingInfo,
     Pick<Form1040FilingInfo, "livedApartFromSpouseAllYear">,
+    Pick<Form4797FilingInfo, "form4797Activities">,
     Pick<
       Form4835FilingInfo,
       "farmRentalInUse" | "farmRentalNet" | "farmRentalGross" | "farmRentalLine43"

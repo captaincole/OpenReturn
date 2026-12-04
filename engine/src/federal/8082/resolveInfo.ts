@@ -16,17 +16,10 @@ import { entityTitle, passThroughEntitiesOnReturn } from "../passThrough/items.j
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import type { Form8082Copy, Form8082FilingInfo, Form8082Notice } from "./filingInfo.js";
 import { copyStartsOf } from "./lines.js";
+import { auditStatementOnReturn, whoMayNotFile } from "./whoMayNotFile.js";
 
 const NO_NOTICE =
   "Form 8082 files by decision, but no inconsistent treatment fact states the items it reports.";
-
-/*
- * "If you're a partner in a partnership with a tax year beginning after 2017
- * that has an election out of BBA in effect pursuant to section 6221(b)",
- * don't use Form 8082 (irs-8082-inst-2025::sec::who-may-not-file::b01).
- */
-const ELECTED_OUT =
-  "The partnership has an election out of the BBA rules in effect, and its partners may not file Form 8082 (who-may-not-file::b01).";
 
 const SPOUSE_K1 =
   "The K-1 this notice names is the spouse's, and the spouse files a separate return: the notice goes with that return.";
@@ -41,25 +34,49 @@ function entityTypeOfK1(k1: K1FactValue): InconsistentEntityType | undefined {
 
 type Entities = ReturnType<typeof passThroughEntitiesOnReturn>;
 
+/*
+ * Part III names the schedule not received (part-iii-explanations::b01): a
+ * trust with no K-1 named may have given a K-1 or a foreign trust statement,
+ * so that notice asks which.
+ */
+function needsDocuments(
+  value: InconsistentTreatmentFact["value"],
+  entityType: InconsistentEntityType | undefined,
+): boolean {
+  const ambiguous = entityType === "trust" && value.k1Key === undefined;
+  return ambiguous && value.k1Status === "not_received" && value.documentsNotReceived === undefined;
+}
+
 /* One notice with what the form reads from its K-1. */
-function noticeOf(fact: InconsistentTreatmentFact, entities: Entities): Form8082Notice {
+function noticeOf(
+  fact: InconsistentTreatmentFact,
+  entities: Entities,
+  facts: ResolverInputs["facts"],
+): Form8082Notice {
   const { key, value } = fact;
   const entity = entities.entities.find((each) => each.key === value.k1Key);
   const spouseOnly = value.k1Key !== undefined && entities.spouseKeys.includes(value.k1Key);
   const k1Waiting = value.k1Key !== undefined && entity === undefined && !spouseOnly;
   const entityType = (entity && entityTypeOfK1(entity.k1)) ?? value.entityType;
   const needsType = entityType === undefined && !k1Waiting && !fact.missing.includes("entityType");
-  const elected = entityType === "bba_partnership" && value.electedOutOfBba === true;
+  const entityEin = nineDigitsOf(entity ? entity.ein : value.entityEin);
+  const audit = auditStatementOnReturn(facts, entityEin, value.entityTaxYearEnd);
+  const bar = whoMayNotFile(value, entityType, audit);
   return {
     key,
     value,
-    missing: [...fact.missing, ...(needsType ? ["entityType"] : [])],
+    missing: [
+      ...fact.missing,
+      ...(needsType ? ["entityType"] : []),
+      ...(needsDocuments(value, entityType) ? ["documentsNotReceived"] : []),
+      ...bar.missing,
+    ],
     k1: entity && { title: entityTitle(entity), boxes: entity.k1.boxes },
     k1Waiting,
     entityType,
-    entityEin: nineDigitsOf(entity ? entity.ein : value.entityEin),
+    entityEin,
     spouseOwnsK1: entity?.holding?.owner === "spouse",
-    gap: spouseOnly ? SPOUSE_K1 : elected ? ELECTED_OUT : undefined,
+    gap: spouseOnly ? SPOUSE_K1 : bar.gap,
   };
 }
 
@@ -100,7 +117,7 @@ export function resolve8082Info(inputs: ResolverInputs): Form8082FilingInfo {
   const files = mustFile.value === true;
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const entities = passThroughEntitiesOnReturn(inputs.facts, joint);
-  const notices = files ? facts.map((fact) => noticeOf(fact, entities)) : [];
+  const notices = files ? facts.map((fact) => noticeOf(fact, entities, inputs.facts)) : [];
   const waiting = notices.flatMap(waitsOn);
   const copies: Form8082Copy[] = notices.flatMap((notice) =>
     copyStartsOf(notice.value.items.length).map((firstItem) => ({ notice, firstItem })),

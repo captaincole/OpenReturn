@@ -69,24 +69,33 @@ const added = (first: number, second: number) => first + second;
 
 /*
  * Line 26 (::line-26-refigured-charitable-contributions::b01): "Refigure your
- * charitable contributions using line 24 as your AGI unless" the year has an
- * amount on line 23 and items figured from AGI (taken as a line 6 adjustment
- * other than 0: QUESTIONS.md). Only cash gifts to 60% limit organizations are
- * refigured here.
+ * charitable contributions using line 24 as your AGI unless, for any preceding
+ * tax year: You entered an amount other than zero on line 23; and You had any
+ * items of income or deductions based on AGI, which are listed in the
+ * instructions for line 6 of Part II" (the year's answer, or a line 6 amount
+ * other than 0). Only cash gifts to 60% limit organizations are refigured
+ * here, also when line 25 is 0 because AGI allowed none; 60% of a line 24
+ * below 0 allows none.
  */
 export function refiguredGifts(year: NolCarrybackYearValue, line24: number): Amount {
   const deducted = whole(year.charitableContributions);
-  if (deducted === 0) return 0;
-  if (year.otherGifts === true) return unsupported(OTHER_GIFTS_GAP);
-  if (whole(year.nolDeducted) > 0 && whole(year.agiAdjustment) !== 0) {
-    return unsupported(ALTERNATE_AGI_GAP);
+  const cash = whole(year.cashGiftsTo60PercentOrganizations);
+  if (year.otherGifts === true) {
+    return deducted === 0 && cash === 0 ? 0 : unsupported(OTHER_GIFTS_GAP);
   }
-  const limit = roundDollars(CASH_GIFT_LIMIT_RATE * line24);
-  return Math.min(whole(year.cashGiftsTo60PercentOrganizations), limit);
+  if (deducted === 0 && cash === 0) return 0;
+  const agiItems = year.agiItems === true || whole(year.agiAdjustment) !== 0;
+  if (whole(year.nolCarrybackDeducted) > 0 && agiItems) return unsupported(ALTERNATE_AGI_GAP);
+  const limit = atLeast(0, roundDollars(CASH_GIFT_LIMIT_RATE * line24));
+  return Math.min(cash, limit);
 }
 
 /*
- * Lines 11 to 33 (the form). Line 13 = line 11 + line 12, modified AGI. Lines
+ * Lines 11 to 33 (the form). Line 13 = line 11 + line 12, modified AGI, which
+ * can be below 0 (line 11 is AGI, section 62(a)); the floors of lines 16 and
+ * 30 are then 0, as the deduction is of the expenses "to the extent that such
+ * expenses exceed 7.5 percent of adjusted gross income" (usc-26-2025::sec::s213::a)
+ * and never more than them. Lines
  * 19 to 21 stay blank: they take mortgage insurance premiums "for tax years
  * before 2022" (the form; ::line-20-refigured-mortgage-insurance::b01), and
  * the carryback years are 2023 and 2024. Line 33 combines lines 18, 21, 27
@@ -101,18 +110,18 @@ export function itemizedAdjustment(
   const line13 = line11 + line12;
   const line14 = whole(year.medicalAfterLimit);
   const line15 = whole(year.medicalBeforeLimit);
-  const line16 = roundDollars(MEDICAL_FLOOR_RATE * line13);
+  const line16 = atLeast(0, roundDollars(MEDICAL_FLOOR_RATE * line13));
   const line17 = atLeast(0, line15 - line16);
   const line18 = line14 - line17;
   const line22 = line13;
-  const line23 = whole(year.nolDeducted);
+  const line23 = whole(year.nolCarrybackDeducted);
   const line24 = line22 + line23;
   const line25 = whole(year.charitableContributions);
   const line26 = refiguredGifts(year, line24);
   const line27 = both(line25, line26, (claimed, refigured) => claimed - refigured);
   const line28 = whole(year.casualtyDeduction);
   const line29 = whole(year.casualtyBeforeLimit);
-  const line30 = roundDollars(CASUALTY_FLOOR_RATE * line22);
+  const line30 = atLeast(0, roundDollars(CASUALTY_FLOOR_RATE * line22));
   const line31 = atLeast(0, line29 - line30);
   const line32 = line28 - line31;
   const line33 = both(line27, line18 + line32, added);

@@ -17,7 +17,7 @@ Made by `generate-docs.ts` from the fund facts:
 - `docs/01-pfic-rhine-valley.pdf`, `docs/02-pfic-nordic-index.pdf`, `docs/04-pfic-pacific-rim-account.pdf`: each fund's year-end account statement (`tests/scenarios/documents/fundAccountStatement.ts`): the transactions and the holding at December 31, in the fund's currency. Rhine Valley and Nordic have no QEF election, so they send nothing more: no PFIC statement exists for them.
 - `docs/03-pfic-pacific-rim.pdf`: the QEF's PFIC Annual Information Statement (`tests/scenarios/documents/pficFundStatement.ts`). Its parts follow the statements fund companies publish: the notice to U.S. holders, then (1) the fund's tax year, (2) ordinary earnings and net capital gain per unit per day in U.S. dollars, (3) distributions per unit, (4) the promise to let the holder inspect the books, and an officer's signature. It names no holder.
 
-The basis, exchange rates, earlier distributions, unreversed inclusions, unit days and section 1294 elections are Leane's records, stated.
+The basis, exchange rates, earlier distributions, unreversed inclusions, unit days and section 1294 elections are Leane's records, stated. So is the Form 8960 answer that $2,044 of the QEF distribution comes out of the 2023 inclusion (`investment_income.niit_qef_earlier_inclusion_distributions`).
 
 Each fund prints its amounts in its own currency, and the fact holds them that way: the Rhine Valley fund in euros (the distributions, the tax withheld, the year-end value), the other two in U.S. dollars. Leane's rate for each date converts them (`yearEndUsdPerUnit`, each distribution's `usdPerUnit`). For example, the June distribution is EUR 6,000 × 1.15 = $6,900, and the year-end value is EUR 155,000 × 1.1742 = $182,001.
 
@@ -48,10 +48,11 @@ Each fund prints its amounts in its own currency, and the fact holds them that w
 | 1040 line 16 | tax on 326,388 ordinary (83,783.05) + 2,215 at 15% (332.25) = 84,115; + 1,305 (box 3, "1291TAX 1,305") | 85,420 |
 | Form 1116 lines 1a, 8, 35 | 4,632 + 1,015; tax 694.80 + 152.25 general-rules part | 5,647; 847; 847 |
 | Schedule 3 line 1; 1040 lines 20, 22 | 847; 85,420 − 847 | 847; 84,573 |
-| Form 8960 lines 2, 5a, 5b, 6 | 4,632; 2,215; −2,215; 22,650 + 6,948 | 4,632; 2,215; −2,215; 29,598 |
-| Form 8960 lines 8, 17 | 34,230; 3.8% of 34,230 | 34,230; 1,301 |
+| Form 8960 lines 2, 5a, 5b, 6 | 4,632; 2,215; −2,215; 22,650 + 6,948 + 8,100 (the QEF distribution: 6,056 out of 2025's inclusions, 2,044 out of the 2023 inclusion, a dividend for the NIIT without the section 1.1411-10(g) election) | 4,632; 2,215; −2,215; 37,698 |
+| Form 8960 line 13 | 344,353 − 6,056 (QEF lines 6c and 7c) + 6,948 − 1,015 (Rhine lines 15e(2) less 16b) + 8,100 | 352,330 |
+| Form 8960 lines 8, 17 | 42,330; 3.8% of 42,330 | 42,330; 1,609 |
 | Form 8959 line 18 | 0.9% × (310,000 − 200,000) | 990 |
 | Schedule 2 lines 17p, 17q, 17z | 16f; line 24; line 23 "1294DT" | 252; 119; 756 |
-| Schedule 2 lines 18, 21; 1040 line 23 | 252 + 119 + 756; 990 + 1,301 + 1,127 | 1,127; 3,418 |
-| 1040 line 24 | 84,573 + 3,418 | 87,991 |
-| 1040 lines 25a, 25c, 33, 37 | 64,000; 990; 64,990; 87,991 − 64,990 | 23,001 owed |
+| Schedule 2 lines 18, 21; 1040 line 23 | 252 + 119 + 756; 990 + 1,609 + 1,127 | 1,127; 3,726 |
+| 1040 line 24 | 84,573 + 3,726 | 88,299 |
+| 1040 lines 25a, 25c, 33, 37 | 64,000; 990; 64,990; 88,299 − 64,990 | 23,309 owed |

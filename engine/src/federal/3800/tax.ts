@@ -4,13 +4,17 @@
  * their full id.
  */
 
+import { sumWhenAllKnown } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { claimsByElection, foreignTaxCredit } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
+import { line5aFrom5695 } from "../5695/receivers.js";
+import type { AmtInfo } from "../6251/adjustments.js";
+import { amtForeignTaxCreditOf } from "../6251/amtForeignTaxCredit.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
+import type { Form6765FilingInfo } from "../6765/filingInfo.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
 import type { PassiveLimitInfo } from "../8582-cr/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
@@ -23,18 +27,21 @@ import { creditGap } from "../8880/credit.js";
 import { refuelingCreditGap, type Form8911CreditInfo } from "../8911/credit.js";
 import { cleanVehicleCreditGap } from "../8936/credit.js";
 import type { Form8936FilingInfo } from "../8936/filingInfo.js";
+import { line6lGap } from "../8978/receivers.js";
 import type { Cell } from "./cells.js";
 import type { Form3800FilingInfo } from "./filingInfo.js";
 import type { TaxInputs } from "./lines.js";
+import { form1040Line16Of, schedule2Line1zOf, type RegularTaxInfo } from "./regularTax.js";
 
 export type Accessor = { readonly [fieldId: string]: unknown };
 
 /* Every slot Form 3800 reads; the passive credits read Form 8582-CR's (federal/8582-cr/form.ts). */
 export type Form3800Info = Form3800FilingInfo &
+  Form6765FilingInfo &
   Form8911CreditInfo &
   Form8936FilingInfo &
   Pick<Form8621FilingInfo, "form8621Totals"> &
-  Pick<Form1040FilingInfo, "form1040Answers"> &
+  RegularTaxInfo &
   PassiveLimitInfo;
 
 const files = (info: Form3800Info, formId: string) => info.mustFile?.[formId]?.value === true;
@@ -43,20 +50,20 @@ const files = (info: Form3800Info, formId: string) => info.mustFile?.[formId]?.v
  * Line 7 (irs-3800-inst-2025::sec::line-7::b01): Form 1040 line 16 and Schedule
  * 2 line 1z. "Don’t include any recapture of an education credit, any tax from
  * Form 8621": its section 1291 tax and the stated education credit recapture
- * ("ECR") are in line 16 (1040/taxAndCredits.ts). The engine models no section
- * 965(i) amount.
+ * ("ECR") are in line 16 (1040/taxAndCredits.ts). Nor "any triggering event
+ * under section 965(i)": line 16's "965INC" amount (965-a/triggered.ts). The
+ * deferred part is on Schedule 3 line 13d, not in line 16 or 1z. A gap in
+ * either part is the gap here (regularTax.ts), never 0.
  */
 export function line7Of(form: Accessor, info: Form3800Info): number | Unsupported | undefined {
-  const line16 = numberOrBlank(form["form-1040.line.16"]);
-  if (line16 === undefined) return undefined;
+  const tax = sumWhenAllKnown(form1040Line16Of(form, info), schedule2Line1zOf(form, info));
+  if (typeof tax !== "number") return tax;
   const totals = info.form8621Totals;
   if (totals?.gap !== undefined) return unsupported(totals.gap);
   const pficTax = form8621Amount(totals, (amounts) => amounts.section1291Tax);
   const recapture = info.form1040Answers?.educationCreditRecapture;
-  return atLeast(
-    0,
-    line16 + sum(form["schedule-2.0.line.1z_total_lines_1a_through_1y"]) - sum(pficTax, recapture),
-  );
+  const triggered = info.section965Triggered?.tax;
+  return atLeast(0, tax - sum(pficTax, recapture, typeof triggered === "number" ? triggered : 0));
 }
 
 /* Line 8: Form 6251 line 11; blank when Form 6251 does not file. A gap in line 11 is a gap here. */
@@ -92,17 +99,12 @@ const LINE_10B_CREDITS = [
   "schedule-3.0.line.6z_amount",
 ] as const;
 
-/* Schedule 3 lines the engine does not compute while their form files (as Form 8911 line 6b). */
-const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-5695", "Schedule 3 line 5a (Form 5695 Part I, the residential clean energy credit)"],
-  ["form-8978", "Schedule 3 line 6l (Form 8978)"],
-];
-
+/* Why a credit line 10b adds is an engine gap; line 5a is Form 5695 line 15, a gap when its limit is one. */
 function otherCreditsGap(form: Accessor, info: Form3800Info): string | undefined {
-  const uncomputed = UNCOMPUTED_CREDITS.find(([formId]) => files(info, formId));
-  if (uncomputed) return `Line 10b adds ${uncomputed[1]}, which the engine does not compute.`;
   const adoption = line6cFrom8839(form, info)?.value;
+  const cleanEnergy = line5aFrom5695(form, info);
   const gaps = [
+    typeof cleanEnergy === "object" ? cleanEnergy.reason : undefined,
     dependentCareCreditGap(form, info),
     nonrefundableCreditGap(form, info)?.reason,
     creditGap(form, info)?.reason,
@@ -112,6 +114,7 @@ function otherCreditsGap(form: Accessor, info: Form3800Info): string | undefined
     homebuyerCreditGap(form, info),
     refuelingCreditGap(form, info),
     electricVehicleCreditGap(form, info),
+    line6lGap(info),
   ];
   const found = gaps.find((reason) => reason !== undefined);
   return found === undefined
@@ -128,8 +131,6 @@ export function line10bOf(form: Accessor, info: Form3800Info): Cell {
 const FORM_6251_LINE_7 = "form-6251.0.line.7_tax_on_line_6";
 const NO_FORM_6251 =
   "Line 14 is Form 6251 line 9, and Form 6251 does not file (decisions.scope.must_file_6251 is false, or no credit outside the specified credits files it).";
-const AMT_COPY_GAP =
-  "Form 1116 files: line 14 is Form 6251 line 7 less the AMT foreign tax credit, which is figured on a second set of Forms 1116 with AMT amounts (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01), and the engine does not figure that set.";
 
 /*
  * Line 14, the tentative minimum tax: Form 6251 line 7 less the AMT foreign tax
@@ -155,7 +156,11 @@ export function line14Of(form: Accessor, info: Form3800Info): Cell | "waiting" {
   if (isGap(credit)) return credit;
   if (info.foreignTax?.taxesWaiting === true) return "waiting";
   if (claimsByElection(info)) return atLeast(0, line7 - sum(credit));
-  return files(info, "form-1116") ? unsupported(AMT_COPY_GAP) : line7;
+  if (!files(info, "form-1116")) return line7;
+  // Form 6251 line 8: line 35 of the AMT Forms 1116, which Form 6251 figures (6251/amtForeignTaxCredit.ts).
+  const amtCredit = amtForeignTaxCreditOf(form, info as unknown as AmtInfo);
+  if (isGap(amtCredit)) return amtCredit;
+  return amtCredit === undefined ? "waiting" : atLeast(0, line7 - amtCredit);
 }
 
 const SEPARATE_RETURN_GAP =
@@ -170,13 +175,21 @@ const SEPARATE_RETURN_GAP =
 export const separateReturnGap = (status: Form3800Info["filingStatus"]): Unsupported | undefined =>
   status === "married_filing_separately" ? unsupported(SEPARATE_RETURN_GAP) : undefined;
 
-/* Lines 7, 8, 10a, 10b and 14, or undefined while one waits on the return. */
+const SEPARATE_LIABILITY_GAP =
+  "A carryover arose with another filing status or spouse, so on this joint return it is applied against the taxpayer's separate tax liability only: the joint tax times the taxpayer's share of the two spouses' taxes figured as separate returns (irs-3800-inst-2025::sec::change-in-filing-or-marital-status::b01, ::b02). The engine does not figure each spouse's separate return.";
+
+/* Lines 7, 8, 10a, 10b and 14, or undefined while one waits on the return (or on the filing status answer). */
 export function taxInputsOf(
   form: Accessor,
   info: Form3800Info,
 ): TaxInputs | Unsupported | undefined {
   const separate = separateReturnGap(info.filingStatus);
   if (separate) return separate;
+  // 3800-F13: a joint return's carryover from another filing status or spouse.
+  if (info.form3800FilingStatusChanged === true) return unsupported(SEPARATE_LIABILITY_GAP);
+  const joint = info.filingStatus === "married_filing_jointly";
+  const carryovers = (info.form3800Sources?.carryovers ?? []).length > 0;
+  if (joint && carryovers && info.form3800FilingStatusChanged === undefined) return undefined;
   const line7 = line7Of(form, info);
   if (typeof line7 !== "number") return line7;
   const line8 = line8Of(form, info);

@@ -7,6 +7,8 @@ import {
   ADJUSTMENT_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
   CA_MISC_DEDUCTION_KEYS,
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
+  FILER_ITIN_KEYS,
   GAMBLING_KEYS,
   INVESTMENT_INTEREST_KEYS,
   ITEMIZED_OTHER_KEYS,
@@ -350,6 +352,12 @@ const identity: TaxFactRow[] = [
   idFact("name.last", HOUSEHOLD.taxpayer.lastName),
   idFact("ssn", SSN),
   idFact("dob", "03/10/1982"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the child tax credit.",
+  ),
   idFact("address.street", HOUSEHOLD.street),
   idFact("address.city", HOUSEHOLD.city),
   idFact("address.state", HOUSEHOLD.state),
@@ -360,6 +368,12 @@ const identity: TaxFactRow[] = [
   fact("identity", SPOUSE_KEYS.ssn, SSN, "The key's 540 (SpouseRDPFilingSeparateName)."),
   fact("identity", SPOUSE_KEYS.dob, "09/22/1985", `${ANSWERS}: sp_date_of_birth.`),
   fact("filing_status", SPOUSE_KEYS.itemizesSeparately, true, `${ANSWERS}: mfs_deduction.`),
+  fact(
+    "filing_status",
+    CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes,
+    true,
+    `${ANSWERS}: mfs_deduction (one answer for both returns).`,
+  ),
   fact("filing_status", SPOUSE_KEYS.livedApartAllYear, true, `${ANSWERS}: livedApartFromSpouse.`),
   fact(
     "filing_status",
@@ -594,6 +608,12 @@ const scheduleAAnswers: TaxFactRow[] = [
     INVESTMENT_INTEREST_KEYS.disallowedCarryover,
     60,
     `${ANSWERS}: f4952.COfromBefore.`,
+  ),
+  fact(
+    "investment_income",
+    INVESTMENT_INTEREST_KEYS.amtDisallowedCarryover,
+    60,
+    "Not in the case: Form 6251 line 2c takes last year's AMT carryover equal to the regular one.",
   ),
   fact(
     "investment_income",

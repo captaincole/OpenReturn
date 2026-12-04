@@ -1,7 +1,8 @@
 /*
  * Line 10 is federal Form 1040 line 7a, so it holds every amount that reaches
  * federal Schedule D. Lines 1 to 3 carry the sales (with their California
- * basis), the capital gain distributions and a Form 4797 section 1231 gain. An
+ * basis), a Form 4797 section 1231 gain, the California Schedule K-1 gains and
+ * the capital gain distributions. An
  * amount from any other form is in line 10 and not in line 11, so lines 12a and
  * 12b would move it to Schedule CA (540NR) as a California difference. Each
  * such amount is a gap here: the engine has no California amount for it on a
@@ -15,12 +16,7 @@ import { form8621Feeds } from "../../../federal/8621/totals.js";
 import { resolve8814Info } from "../../../federal/8814/resolveInfo.js";
 import { sendsToScheduleD } from "../../../federal/8824/receivers.js";
 import { resolve8824Info } from "../../../federal/8824/resolveInfo.js";
-import { receivedAmounts, type Receipt } from "../../../federal/passThrough/receipts.js";
-import { resolveScheduleDInfo } from "../../../filingInfoResolvers.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
-
-export const K1_GAP =
-  "A Schedule K-1 sends federal Schedule D line 5 or 12 a capital gain or loss. Line 2 takes the net gain or loss on the California Schedule(s) K-1 (100S, 541, 565 and 568) (ca-540nr-sched-d-inst-2025::sec::line-2-net-gain-or-loss-shown-on-california-schedule-s-k-1-100s-541-565-and-568::b01), which is not a fact the engine has.";
 
 /* Each other form that sends federal Schedule D an amount, and why line 1 has no California amount for it. */
 const OTHER_SOURCES: ReadonlyArray<[sends: (inputs: ResolverInputs) => boolean, gap: string]> = [
@@ -56,18 +52,10 @@ const OTHER_SOURCES: ReadonlyArray<[sends: (inputs: ResolverInputs) => boolean, 
   ],
 ];
 
-/* A K-1 receipt that holds an amount, waits for one, or is a gap. */
-const k1Sends = (receipt: Receipt | undefined): boolean =>
-  receipt !== undefined && (receipt.kind !== "received" || receivedAmounts(receipt).length > 0);
-
-/* Line 2's gap, and the first gap of an amount line 1 or line 2 cannot carry. */
-export function federalSourcesNotCarried(inputs: ResolverInputs): {
-  line2Gap: string | undefined;
-  gap: string | undefined;
-} {
-  const federal = resolveScheduleDInfo(inputs);
-  const k1 = k1Sends(federal.passThroughShortTermGain) || k1Sends(federal.passThroughLongTermGain);
-  const line2Gap = k1 ? K1_GAP : undefined;
-  const other = OTHER_SOURCES.find(([sends]) => sends(inputs))?.[1];
-  return { line2Gap, gap: line2Gap ?? other };
+/*
+ * The first gap of an amount line 1 cannot carry. A Schedule K-1's gain is
+ * line 2's: the California Schedule K-1 amount (resolveInfo.ts).
+ */
+export function federalSourcesNotCarried(inputs: ResolverInputs): string | undefined {
+  return OTHER_SOURCES.find(([sends]) => sends(inputs))?.[1];
 }

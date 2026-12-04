@@ -15,7 +15,7 @@ import {
   TEN_YEAR_MULTIPLIER,
   completesPartII,
   decimalRatio,
-  estateTaxOnCapitalGain,
+  estateTaxRemainder,
   fullExclusion,
   scheduleTax,
   type DeathBenefitWorksheet,
@@ -165,8 +165,7 @@ export function partIII(context: PartIIIContext): PartIII {
   const line12 = line10 + line11;
   const allowance = minimumAllowance(line12);
   const line17 = line12 - (allowance?.line16 ?? 0);
-  const estateTax = roundDollars(atLeast(0, choices.federalEstateTax));
-  const remainingEstateTax = estateTax - estateTaxOnCapitalGain(choices, context.deathBenefit);
+  const remainingEstateTax = estateTaxRemainder(choices, context.deathBenefit);
   const line18 = remainingEstateTax > 0 ? remainingEstateTax : undefined;
   const line19 = atLeast(0, line17 - (line18 ?? 0));
   const annuity = annuityLines(line11, line12, allowance);

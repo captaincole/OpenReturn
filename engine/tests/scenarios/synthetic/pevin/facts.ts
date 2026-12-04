@@ -167,6 +167,12 @@ const documents: TaxFactRow[] = [
 const answers: TaxFactRow[] = [
   fact("other", AMT_KEYS.isoSharesHeldAtYearEnd, true, `${VERBAL}: she still holds the shares.`),
   fact(
+    "other",
+    AMT_KEYS.isoVestedNothingPaid,
+    true,
+    `${VERBAL}: the shares were vested when she exercised, and she paid nothing for the options.`,
+  ),
+  fact(
     "health_coverage",
     "health_coverage.full_year_mec",
     true,
@@ -189,6 +195,24 @@ const answers: TaxFactRow[] = [
   fact("charitable", "charitable.cash", 9000, `${VERBAL}: gifts by check to two food banks.`),
   fact("charitable", "charitable.noncash", 0, `${VERBAL}: no gifts of goods.`),
   fact("charitable", "charitable.carryover", 0, `${VERBAL}: no gifts carried over from 2024.`),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: no state or local estimated tax paid in 2025.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
+  ),
   fact(
     "other",
     CA_MISC_DEDUCTION_KEYS.investmentFees,

@@ -183,6 +183,18 @@ export function estateTaxOnCapitalGain(
   return roundDollars(choices.federalEstateTax * deathBenefit.lineC);
 }
 
+/*
+ * The rest of the federal estate tax, after the part on the capital gain: "Enter
+ * the remainder of the federal estate tax on line 18" (line-6::b02). 0 for none.
+ */
+export function estateTaxRemainder(
+  choices: LumpSumChoices,
+  deathBenefit: DeathBenefitWorksheet | undefined,
+): number {
+  const estateTax = roundDollars(atLeast(0, choices.federalEstateTax));
+  return atLeast(0, estateTax - estateTaxOnCapitalGain(choices, deathBenefit));
+}
+
 export interface PartII {
   line6: number;
   line7: number;

@@ -8,6 +8,7 @@ import {
   CA_BUSINESS_LOSS_LIMIT_KEYS,
   CA_EITC_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
+  CA_PAYMENT_KEYS,
   EIC_KEYS,
   makeBusinessFactKey,
   makeK1HoldingFactKey,
@@ -100,6 +101,8 @@ const makerK1: SCorporationK1FactValue = {
 
 /* He runs the company; all of his money in it is at risk. */
 const makerHolding: K1HoldingFactValue = {
+  // The California Schedule K-1 shows no adjustment on the Schedule E items (Schedule CA line 5).
+  californiaScheduleEAdjustment: 0,
   materiallyParticipated: true,
   allInvestmentAtRisk: true,
   stockBasisAtStart: 500000,
@@ -124,6 +127,12 @@ export const nisaoFacts: TaxFactRow[] = [
   idFact("occupation", "Surgeon"),
   idFact("phone", "408-555-3462"),
   fact("wages", makeW2FactKey("fal-dara-medical"), w2, "W-2 from Fal Dara Medical Center."),
+  fact(
+    "estimated_payments",
+    CA_PAYMENT_KEYS.k1EstimatedTax,
+    0,
+    "Verbal: the S corporation's Schedule K-1 (100S) shows no California estimated tax paid for him.",
+  ),
   fact(
     "self_employment",
     makeBusinessFactKey("merrow-surgical-advisors"),

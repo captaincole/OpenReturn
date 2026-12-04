@@ -41,6 +41,7 @@ Each fund prints its amounts in its own currency, and the fact holds them that w
 | 1040 lines 9, 11a, 15 | 280,000 + 1,200 + 836; − 31,500 | 282,036; 250,536 |
 | 1040 line 16 | tax on 249,336 ordinary (45,534.64) + 1,200 at 15% (180) = 45,715; + 2,503 (box 3) | 48,218 |
 | Form 8960 line 6, header box | −5,500 + 8,500 + 4,600; the (g) election | 7,600; checked |
+| Form 8960 line 13 | 282,036 + 8,500 − 1,736 (Cape lines 15f less 16b: the gain spread to 2022–2024 is in NII, not in gross income) | 288,800 |
 | Form 8960 lines 5a, 8, 17 | 1,200; 8,800; 3.8% of 8,800 | 1,200; 8,800; 334 |
 | Form 8959 line 18 | 0.9% × (280,000 − 250,000) | 270 |
 | Schedule 2 lines 17p, 18, 21 | 16f; 270 + 334 + 392 | 392; 392; 996 |

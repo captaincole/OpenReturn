@@ -1,17 +1,20 @@
 import { QBI_REIT_PTP_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
 import { missingInputs, num, type ResolverInputs } from "../../resolverInputs.js";
 import {
+  farmsWithoutQualifiedItemsAnswer,
   farmsWithoutQualifiedPaymentsAnswer,
   farmsWithoutSection199AgAnswer,
 } from "../qbi/farms.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
+import { qbiIncomeMayExceedThreshold } from "../qbi/incomeBound.js";
+import { nolWithoutExcessBusinessLossAnswer } from "../qbi/nolExcessBusinessLoss.js";
 import {
   k1sWithoutCarriedQbiAnswer,
   qbiBusinesses,
   rentalsWithUnmodeledQbi,
   rentalsWithoutQbiAnswer,
 } from "../qbi/resolveInfo.js";
-import { qbiIncomeMayExceedThreshold, qbiMustFile } from "../qbi/whichForm.js";
+import { qbiMustFile } from "../qbi/whichForm.js";
 import type { Form8995AFilingInfo } from "./filingInfo.js";
 
 /*
@@ -33,7 +36,9 @@ export function resolve8995AInfo(inputs: ResolverInputs): Form8995AFilingInfo {
         ...rentalsWithUnmodeledQbi(inputs),
         ...k1sWithoutCarriedQbiAnswer(inputs),
         ...farmsWithoutQualifiedPaymentsAnswer(inputs),
+        ...farmsWithoutQualifiedItemsAnswer(inputs),
         ...farmsWithoutSection199AgAnswer(inputs),
+        ...nolWithoutExcessBusinessLossAnswer(inputs),
       ],
     },
   };

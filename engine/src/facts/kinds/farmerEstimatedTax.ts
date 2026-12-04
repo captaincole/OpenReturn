@@ -25,9 +25,19 @@ export const FARMER_ESTIMATED_TAX_KEYS = {
   /*
    * Line 4: the applicable net tax liability of a qualified sale of qualified
    * farmland property to a qualified farmer, for which the taxpayer made the
-   * section 1062(a) election for 2025, a number. Line 4 includes 75% of it
-   * (irs-2210f-inst-2025::sec::line-4::b01–b02, Notice 2026-3). Recorded only
-   * with such an election; absent means none.
+   * section 1062(a) election for 2025 (Form 1062 line 14), a number. Line 4
+   * includes 75% of it (irs-2210f-inst-2025::sec::line-4::b01–b02, Notice
+   * 2026-3), and so does Schedule 3 line 13z, "1062NL"
+   * (irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01).
+   * Recorded only with such an election; absent means none.
    */
   section1062NetTaxLiability: "farmer_estimated_tax.section_1062_net_tax_liability",
+  /*
+   * "YYYY-MM-DD": the day the income from that qualified sale is included in
+   * income under the taxpayer's method of accounting. Form 2210 Schedule AI
+   * line 14 takes 75% of the applicable net tax liability off each column whose
+   * period includes it (irs-2210-inst-2025::sec::line-14::b02). Asked when the
+   * liability and the Schedule AI periods are both stated.
+   */
+  section1062IncomeDate: "farmer_estimated_tax.section_1062_income_date",
 } as const;

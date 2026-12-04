@@ -79,6 +79,7 @@ describe("Form 5329 Parts III–IX on a return", () => {
     const fields: Record<string, unknown> = {
       "form-1040.line.22": 1000,
       "form-1040.line.25d": 0,
+      "form-1040.line.33": 0,
       "schedule-2.0.line.8_additional_tax_iras_tax_favored_accounts": field(
         "schedule-2",
         "0.line.8_additional_tax_iras_tax_favored_accounts",
@@ -88,7 +89,7 @@ describe("Form 5329 Parts III–IX on a return", () => {
         "2.line.55_excess_accumulation_additional_tax",
       ),
     };
-    expect(partIReturnAmounts(fields)?.otherTaxesWithoutHousehold).toBe(0);
+    expect(partIReturnAmounts(fields, {})?.otherTaxesWithoutHousehold).toBe(0);
   });
 
   it("a Roth IRA contribution within the limit files Part IV with a tax of 0", () => {
@@ -131,6 +132,7 @@ describe("Form 5329 Parts III–IX on a return", () => {
       line2: field("form-8889", "0.line.2_hsa_contributions"),
       line8: field("form-8889", "0.line.8_add_lines_6_and_7"),
       line9: field("form-8889", "0.line.9_employer_contributions") ?? 0,
+      line10: field("form-8889", "0.line.10_qualified_hsa_funding_distributions") ?? 0,
       line12: field("form-8889", "0.line.12_subtract_line11_from_line8"),
       line16: field("form-8889", "0.line.16_taxable_hsa_distributions"),
     });

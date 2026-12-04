@@ -27,6 +27,8 @@ export interface Form2106Totals {
   impairment: number;
   /* Form 1040 line 1a: line 7 more than line 6 in column A. */
   excessReimbursement: number;
+  /* The part of excessReimbursement on the spouse's forms (Form 8379 line 13a splits line 1a by spouse). */
+  spouseExcessReimbursement?: number;
   /* A line 28 depreciation amount on any form (Schedule CA line 12 columns B and C). */
   depreciation: boolean;
 }

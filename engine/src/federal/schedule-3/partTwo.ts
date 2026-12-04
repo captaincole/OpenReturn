@@ -4,19 +4,20 @@
  * call partTwoTotal, so the two lines cannot differ. Lines 10 to 13b and 13d
  * come from the filing info, line 9 from Form 8962 only when that form files,
  * line 13c from Form 3800 only when it has an elective payment, and line 13z
- * from Form 8689 only when it files: a read of a Schedule 3 field from Form
+ * from Form 8689 only when it files and from the section 1062 answer: a read of a Schedule 3 field from Form
  * 1040 tripled the evaluation time of every return with a Schedule 3
  * (federal/4136/QUESTIONS.md, doubt 9).
  */
 
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { numberOrBlank, sumOrBlank } from "../../money.js";
-import { unsupported } from "../../types.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { addCells, blankForZero } from "../3800/cells.js";
 import { form3800RowsOf, partIIIRowOf } from "../3800/form.js";
 import { PART_III_ROWS } from "../3800/rows.js";
 import { line12From4136 } from "../4136/receivers.js";
-import { usviCreditOf } from "../8689/results.js";
+import { SCHEDULE_3_LINE_13Z_TEXT, usviCreditOf } from "../8689/results.js";
 import type { Schedule3FilingInfo } from "./filingInfo.js";
 import { line14Total, type Line } from "./lines.js";
 
@@ -82,30 +83,62 @@ export function line13c(form: Accessor, info: BaseFilingInfo): Line | "waits" {
   return blankForZero(addCells(...PART_III_ROWS.map((row) => partIIIRowOf(rows, row.line)?.j)));
 }
 
-/* Line 13d: blank by rule, or the gap of a 2025 triggering event (resolvePartTwo.ts). */
+/* Line 13d: the deferred part of a 2025 triggered net 965 tax liability (resolvePartTwo.ts); blank with none. */
 export function line13d(info: BaseFilingInfo): Line {
   const gap = own(info).schedule3DeferredSection965Gap;
-  return gap === undefined ? undefined : unsupported(gap);
+  return gap === undefined ? own(info).schedule3DeferredSection965 : unsupported(gap);
 }
 
 const SECTION_960C_GAP =
   "Form 5471 files: an increase in limitation under section 960(c) that is more than the U.S. income tax of Form 1116 Part III line 20 is a refundable credit on line 13z (irs-1040-inst-2025::sec::line-13z::b01), and Form 1116 line 22 is not figured.";
 
+/* Line 13z's words for the section 1062 deferral (virgin-islands-enter-form-8689-and::b01). */
+export const FARMLAND_LINE_13Z_TEXT = "1062NL";
+
+/* The 1062NL part of line 13z (resolvePartTwo.ts); Form 2210 adds it on its own line 3. */
+export const line13zFarmland = (info: BaseFilingInfo): number | undefined =>
+  own(info).schedule3FarmlandTaxDeferred;
+
+type Line13zItems = { usvi: number | undefined; farmland: number | undefined };
+
 /*
- * Line 13z: Form 8689's credit, "Enter 'Form 8689' and the amount paid"
- * (irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01;
- * federal/8689/results.ts), and the section 960(c) credit, an excess of Form
- * 1116 line 22 over line 20 (line-13z::b01): a gap while Form 1116 line 22 is
- * one. Blank without either, and for 0; "waits" while Form 8689 line 41 waits.
+ * Line 13z's items: Form 8689's credit, "Enter 'Form 8689' and the amount
+ * paid" (irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01;
+ * federal/8689/results.ts), and 75% of a section 1062 applicable net tax
+ * liability, "Identify as '1062NL'" (same block). The section 960(c) credit,
+ * an excess of Form 1116 line 22 over line 20 (line-13z::b01), is a gap while
+ * Form 1116 line 22 is one. "waits" while Form 8689 line 41 waits.
  */
-export function line13z(form: Accessor, info: BaseFilingInfo): Line | "waits" {
+function line13zItems(form: Accessor, info: BaseFilingInfo): Line13zItems | Unsupported | "waits" {
   if (files(info, "form-1116") && own(info).foreignTax?.line22Gap !== undefined) {
     return unsupported(SECTION_960C_GAP);
   }
   const credit = usviCreditOf(form, info);
-  if (credit === "none") return undefined;
   if (credit === undefined) return "waits";
-  return credit > 0 ? credit : undefined;
+  const usvi = credit !== "none" && credit > 0 ? credit : undefined;
+  return { usvi, farmland: line13zFarmland(info) };
+}
+
+/* Line 13z: the items added; blank without one, and for 0. */
+export function line13z(form: Accessor, info: BaseFilingInfo): Line | "waits" {
+  const items = line13zItems(form, info);
+  if (items === "waits" || isUnsupported(items)) return items;
+  return sumOrBlank(items.usvi, items.farmland);
+}
+
+/* Line 13z's words: each item's own, in the order of the instructions. */
+export function line13zText(
+  form: Accessor,
+  info: BaseFilingInfo,
+): string | Unsupported | undefined {
+  const items = line13zItems(form, info);
+  if (items === "waits") return undefined;
+  if (isUnsupported(items)) return items;
+  const words = [
+    items.usvi === undefined ? undefined : SCHEDULE_3_LINE_13Z_TEXT,
+    items.farmland === undefined ? undefined : FARMLAND_LINE_13Z_TEXT,
+  ].filter((word): word is string => word !== undefined);
+  return words.length > 0 ? words.join("; ") : undefined;
 }
 
 /* Line 14: "Add lines 13a through 13z" (lines.ts); "waits" while a line waits. */
@@ -115,7 +148,8 @@ export function line14(form: Accessor, info: BaseFilingInfo): Line | "waits" {
   if (
     electivePayment === "waits" ||
     otherPayments === "waits" ||
-    own(info).schedule3ClaimOfRightWaits === true
+    own(info).schedule3ClaimOfRightWaits === true ||
+    own(info).schedule3DeferredSection965Waits === true
   ) {
     return "waits";
   }

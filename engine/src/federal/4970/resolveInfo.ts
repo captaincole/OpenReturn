@@ -1,5 +1,5 @@
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { form4970Copies, hasForeignTrustDistribution } from "./copies.js";
+import { foreignTrustCount, form4970Copies } from "./copies.js";
 import type { Form4970Copy, Form4970FilingInfo } from "./filingInfo.js";
 
 const ONE_COPY =
@@ -22,7 +22,7 @@ function taxOf(
   const { result } = copies[0];
   if (result.kind === "gap") return { form4970TaxGap: result.reason };
   if (result.kind === "waits") return {};
-  const gap = result.partIIGap ?? result.line28Gap;
+  const gap = result.line13Gap ?? result.partIIGap ?? result.line28Gap;
   return gap === undefined ? { form4970Tax: result.lines.tax } : { form4970TaxGap: gap };
 }
 
@@ -36,7 +36,8 @@ function taxOf(
  */
 export function resolve4970Info(inputs: ResolverInputs): Form4970FilingInfo {
   const copies = form4970Copies(inputs);
-  const foreign = hasForeignTrustDistribution(inputs);
+  const foreignTrusts = foreignTrustCount(inputs);
+  const foreign = foreignTrusts > 0;
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_4970",
     fallbacks: [
@@ -58,7 +59,8 @@ export function resolve4970Info(inputs: ResolverInputs): Form4970FilingInfo {
     missingInputs: { "form-4970": [...new Set(missing)] },
     form4970: copies.length === 1 ? copies[0] : undefined,
     form4970Gap: copies.length > 1 ? ONE_COPY : copies.length === 0 ? NO_FACT : undefined,
-    form4970TrustCount: copies.length,
+    // Item G: "the number of trusts from which you received accumulation distributions in this tax year".
+    form4970TrustCount: copies.length + foreignTrusts,
     ...taxOf(copies, foreign),
   };
 }

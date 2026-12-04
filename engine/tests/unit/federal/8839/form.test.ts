@@ -7,8 +7,11 @@
 import { describe, expect, it } from "vitest";
 import {
   ADOPTION_KEYS,
+  PUERTO_RICO_RESIDENCE_KEY,
   makeAdoptionChildFactKey,
   makeDependentFactKey,
+  makeGovernmentPaymentsFactKey,
+  makeSCorporationK1FactKey,
   makeW2FactKey,
   type AdoptionChildFactValue,
   type W2FactValue,
@@ -82,7 +85,11 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const found = field(formId, id) as { unsupported?: boolean; reason?: string } | undefined;
     return found?.unsupported ? found.reason : undefined;
   };
-  return { files, value, reason, pending: pendingInputs(result) };
+  /* The gap a blank line is behind (gapsOnRead.ts). */
+  const behind = (formId: string, id: string) =>
+    (field(formId, id) as { behindGap?: { fieldId: string; reason: string } } | undefined)
+      ?.behindGap;
+  return { files, value, reason, behind, pending: pendingInputs(result) };
 }
 
 describe("no adoption facts: nothing changes", () => {
@@ -209,7 +216,8 @@ describe("gaps", () => {
     expect(run.reason("form-1040", "line.1f")).toMatch(/foreign child/);
   });
 
-  it("code T with two children and no split is unsupported in Part III only", () => {
+  // Line 31 is Form 1040 line 1f, so AGI and the credit's phase-out read its gap (gapsOnRead.ts).
+  it("code T with two children and no split is a gap in Part III, and the credit that reads AGI is blank behind it", () => {
     const facts = [
       ...plainFacts.filter((fact) => fact.key !== W2_KEY),
       withCodeT,
@@ -219,7 +227,11 @@ describe("gaps", () => {
     ];
     const run = evaluate(facts);
     expect(run.reason("form-8839", "1.line.31_taxable_benefits")).toMatch(/code T is one total/);
-    expect(run.value("form-8839", "0.line.13_refundable_adoption_credit")).toBe(2_000);
+    expect(run.value("form-8839", "0.line.13_refundable_adoption_credit")).toBeUndefined();
+    expect(run.reason("form-8839", "0.line.13_refundable_adoption_credit")).toBeUndefined();
+    expect(run.behind("form-8839", "0.line.13_refundable_adoption_credit")?.fieldId).toBe(
+      "form-1040.line.1f",
+    );
   });
 
   it("more than three children: the columns are unsupported, the totals count every child", () => {
@@ -311,5 +323,196 @@ describe("Worksheet B on a whole return (isolde plus a daughter under 17)", () =
     expect(typeof plain.value("schedule-8812", "0.line.13_credit_limit_worksheet_a")).toBe(
       "number",
     );
+  });
+});
+
+/*
+ * 8839-F1: line 17 is the Credit Limit Worksheet's line 5, which subtracts
+ * "the total of any amounts from Form 1040 or Form 1040-SR, line 19*;
+ * Schedule 3 (Form 1040), lines 1 through 4, 5b, 6d, 6f, 6g, 6l, and 6m"
+ * (irs-8839-inst-2025::sec::credit-limit-worksheet-line-17::b01). A credit
+ * that waits is not 0.
+ */
+describe("line 17 waits while a credit before it waits", () => {
+  /* A parent with no gross income stated: the credit for other dependents waits. */
+  const parent = row(makeDependentFactKey("mara"), {
+    firstName: "Mara",
+    lastName: "Albescu",
+    ssn: "400-00-4321",
+    relationship: "Mother",
+    dob: "03/14/1950",
+    monthsLivedWithYou: 12,
+    livedInUs: true,
+    usCitizenOrResident: true,
+  });
+
+  it("Form 1040 line 19 waits: lines 17 and 18 and Schedule 3 line 6c are blank", () => {
+    const run = evaluate([...plainFacts, carryforward(900), parent]);
+    expect(run.files("schedule-8812")).toBe(true);
+    expect(run.value("form-1040", "line.19")).toBeUndefined();
+    expect(run.value("form-8839", "0.line.17_credit_limit_worksheet_amount")).toBeUndefined();
+    expect(run.value("form-8839", "0.line.18_nonrefundable_adoption_credit")).toBeUndefined();
+    expect(run.value("schedule-3", "0.line.6c")).toBeUndefined();
+  });
+
+  it("with the answer, line 17 is figured again", () => {
+    const answered = row(makeDependentFactKey("mara"), {
+      ...(parent.value as object),
+      grossIncome: 0,
+    });
+    const run = evaluate([...plainFacts, carryforward(900), answered]);
+    expect(run.value("form-1040", "line.19")).toBe(500);
+    expect(run.value("form-8839", "0.line.17_credit_limit_worksheet_amount")).toBe(900);
+  });
+});
+
+/*
+ * 8839-F10: the MAGI Worksheet—Line 25 adds "the amount from Schedule 1
+ * (Form 1040), line 10" (irs-8839-inst-2025::sec::modified-adjusted-gross-income-magi-worksheet-line-25::b01).
+ * While Schedule 1 line 10 waits, line 25 waits; it is not figured with 0.
+ */
+describe("line 25 waits while Schedule 1 line 10 waits", () => {
+  /* A state refund with no answer about the 2024 itemized deduction: Schedule 1 line 10 waits. */
+  const refund = {
+    ...row(makeGovernmentPaymentsFactKey("state-tax-board", "2025"), {
+      payerName: "State Tax Board",
+      box2: 4_000,
+    }),
+    category: "other",
+  };
+  const facts = [
+    ...plainFacts.filter((fact) => fact.key !== W2_KEY),
+    withCodeT,
+    childFact("kit", { finalYear: 2025, expensesPaid2025: 0 }),
+    carryforward(0),
+    refund,
+  ];
+
+  it("lines 25 and 31 and Form 1040 line 1f are blank", () => {
+    const run = evaluate(facts);
+    expect(run.files("schedule-1")).toBe(true);
+    expect(run.value("schedule-1", "0.line.10")).toBeUndefined();
+    expect(run.value("form-8839", "1.line.25_modified_agi")).toBeUndefined();
+    expect(run.value("form-8839", "1.line.31_taxable_benefits")).toBeUndefined();
+    expect(run.value("form-1040", "line.1f")).toBeUndefined();
+  });
+});
+
+/*
+ * 8839-F8: line 7 is "Form 1040 ... line 11b, increased by the total of any:
+ * Exclusion of income from Puerto Rico" (irs-8839-inst-2025::sec::line-7::b01),
+ * and the MAGI Worksheet adds "Any exclusion of income from Puerto Rico"
+ * (::modified-adjusted-gross-income-magi-worksheet-line-25::b02).
+ */
+describe("the Puerto Rico exclusion on lines 7 and 25", () => {
+  const residence = (value: Record<string, unknown>) => ({
+    ...row(PUERTO_RICO_RESIDENCE_KEY, {
+      excludedGrossIncome: 50_000,
+      socialSecurityTaxWithheld: 0,
+      medicareTaxWithheld: 0,
+      ...value,
+    }),
+    category: "foreign",
+  });
+
+  it("line 7 adds the excluded income", () => {
+    const facts = [
+      ...plainFacts,
+      childFact("kit", { finalYear: 2025, expensesPaid2025: 4_000 }),
+      carryforward(0),
+    ];
+    const without = evaluate(facts);
+    const agi = without.value("form-1040", "line.11b") as number;
+    expect(without.value("form-8839", "0.line.7_modified_adjusted_gross_income")).toBe(agi);
+    const resident = evaluate([...facts, residence({ excludedIncome: 50_000 })]);
+    expect(resident.value("form-8839", "0.line.7_modified_adjusted_gross_income")).toBe(
+      (resident.value("form-1040", "line.11b") as number) + 50_000,
+    );
+  });
+
+  it("line 25 adds it, and waits while it is missing", () => {
+    const facts = [
+      ...plainFacts.filter((fact) => fact.key !== W2_KEY),
+      withCodeT,
+      childFact("kit", { finalYear: 2025, expensesPaid2025: 0 }),
+      carryforward(0),
+    ];
+    const without = evaluate(facts).value("form-8839", "1.line.25_modified_agi") as number;
+    const resident = evaluate([...facts, residence({ excludedIncome: 50_000 })]);
+    expect(resident.value("form-8839", "1.line.25_modified_agi")).toBe(without + 50_000);
+    const waiting = evaluate([...facts, residence({})]);
+    expect(waiting.value("form-8839", "1.line.25_modified_agi")).toBeUndefined();
+  });
+});
+
+/*
+ * 8839-F2: "You can't exclude employer-provided adoption benefits if your
+ * employer is an S corporation in which you own more than 2% of the stock"
+ * (irs-8839-inst-2025::sec::general-instructions::b03; DECISION 8839-1).
+ */
+describe("benefits from an S corporation owned more than 2%", () => {
+  const ownEin = (baseW2.value as W2FactValue).employerEin;
+  const k1 = (allocationPercent: number | undefined) => ({
+    ...row(makeSCorporationK1FactKey("larkspur"), {
+      form: "1120-S",
+      entityName: "Larkspur Biomedical Inc",
+      entityEin: ownEin,
+      boxes: [],
+      allocationPercent,
+    }),
+    category: "k1",
+  });
+  const facts = [
+    ...plainFacts.filter((fact) => fact.key !== W2_KEY),
+    withCodeT,
+    childFact("kit", { finalYear: 2025, expensesPaid2025: 0 }),
+    carryforward(0),
+  ];
+
+  it("a 100% shareholder excludes nothing: line 31 and Form 1040 line 1f are the benefits", () => {
+    const run = evaluate([...facts, k1(100)]);
+    expect(run.value("form-8839", "1.line.22_employer_benefits_received_child_1")).toBe(15_500);
+    expect(run.value("form-8839", "1.line.30_total_excluded_benefits")).toBe(0);
+    expect(run.value("form-8839", "1.line.31_taxable_benefits")).toBe(15_500);
+    expect(run.value("form-1040", "line.1f")).toBe(15_500);
+  });
+
+  it("a 2% shareholder excludes them; a missing percentage waits", () => {
+    expect(
+      evaluate([...facts, k1(2)]).value("form-8839", "1.line.30_total_excluded_benefits"),
+    ).toBe(15_500);
+    const waiting = evaluate([...facts, k1(undefined)]);
+    expect(waiting.pending.pendingFacts).toContain(makeSCorporationK1FactKey("larkspur"));
+    expect(waiting.value("form-8839", "1.line.30_total_excluded_benefits")).toBeUndefined();
+  });
+});
+
+/*
+ * 8839-F4: an eligible child is "Any child under age 18" or "Any disabled
+ * person" (irs-8839-inst-2025::sec::general-instructions::b05; section 23(d)(2)).
+ */
+describe("a child 18 or older all year", () => {
+  const adult = (value: Partial<AdoptionChildFactValue>) =>
+    childFact("kit", { birthYear: 2005, finalYear: 2025, expensesPaid2025: 10_000, ...value });
+
+  it("is no eligible child when not disabled: no credit", () => {
+    const run = evaluate([...plainFacts, adult({ disabled: false }), carryforward(0)]);
+    expect(run.value("form-8839", "0.line.5_qualified_adoption_expenses_child_1")).toBeUndefined();
+    expect(run.value("form-1040", "line.30")).toBeUndefined();
+    expect(run.value("schedule-3", "0.line.6c")).toBeUndefined();
+  });
+
+  it("waits for the disability answer, and a disabled adult is eligible", () => {
+    const waiting = evaluate([...plainFacts, adult({}), carryforward(0)]);
+    expect(waiting.pending.pendingFacts).toContain(makeAdoptionChildFactKey("kit"));
+    const disabled = evaluate([...plainFacts, adult({ disabled: true }), carryforward(0)]);
+    expect(disabled.value("form-8839", "0.line.5_qualified_adoption_expenses_child_1")).toBe(
+      10_000,
+    );
+  });
+
+  it("a child who turned 18 in 2025 is eligible for the amounts stated", () => {
+    const run = evaluate([...plainFacts, adult({ birthYear: 2007 }), carryforward(0)]);
+    expect(run.value("form-8839", "0.line.5_qualified_adoption_expenses_child_1")).toBe(10_000);
   });
 });

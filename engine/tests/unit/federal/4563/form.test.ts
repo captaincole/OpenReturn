@@ -152,7 +152,13 @@ describe("Form 4563 who files", () => {
 
   it("while the form waits, the shared deduction and both MAGI lines wait, not the full amounts", () => {
     const run = evaluate([...withoutExclusion, row("foreign", TAXPAYER_KEY, { interest: 500 })]);
-    expect(typeof run.value("form-1040", "line.11b")).toBe("number");
+    /*
+     * Line 6b waits too: with Form 4563, Pub. 915 Worksheet 1 line 5 adds its line 15
+     * (federal/1040/income.ts line6b). So lines 9 and 11b wait, not $0 for line 6b.
+     */
+    expect(run.field("form-1040", "line.6b")).toMatchObject({ ok: false });
+    expect(run.field("form-1040", "line.11b")).toMatchObject({ ok: false });
+    expect(run.field("form-1040", "line.11b")).not.toMatchObject(UNSUPPORTED);
     expect(run.field("form-1040", "line.12e")).toMatchObject({ ok: false });
     expect(run.field("form-1040", "line.12e")).not.toMatchObject(UNSUPPORTED);
     expect(run.value("schedule-1-a", "0.line.3_modified_agi")).toBeUndefined();
@@ -214,8 +220,18 @@ describe("No Form 4563 facts: nothing changes", () => {
     expect(run.value("schedule-1", "1.line.21")).toBe(1800);
   });
 
-  it("the main home box is checked for a U.S. address", () => {
-    expect(run.value("form-1040", "header.main_home_us_over_half_year")).toBe(true);
+  /*
+   * Law audit 1040-F2: her address is in American Samoa, and "The United States
+   * means the 50 states and the District of Columbia. It doesn't include Puerto
+   * Rico or U.S. territories" (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b12),
+   * so the box stays blank. The same return with a state address checks it.
+   */
+  it("the main home box is blank for an American Samoa address, checked for a U.S. one", () => {
+    expect(run.value("form-1040", "header.main_home_us_over_half_year")).toBeUndefined();
+    const inState = withoutExclusion.map((fact) =>
+      fact.key === "identity.address.state" ? { ...fact, value: "CA" } : fact,
+    );
+    expect(evaluate(inState).value("form-1040", "header.main_home_us_over_half_year")).toBe(true);
   });
 });
 

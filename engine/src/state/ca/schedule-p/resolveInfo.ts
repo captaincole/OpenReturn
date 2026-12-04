@@ -1,10 +1,7 @@
-import {
-  AMT_KEYS,
-  CA_PRIOR_YEAR_AMT_KEYS,
-  INVESTMENT_INTEREST_KEYS,
-} from "../../../facts/index.js";
+import { CA_PRIOR_YEAR_AMT_KEYS, INVESTMENT_INTEREST_KEYS } from "../../../facts/index.js";
 import { resolveIsoSpread } from "../../../isoSpread.js";
 import {
+  filesByItsLinesFallback,
   missingInputs,
   num,
   resolveMustFile,
@@ -24,42 +21,21 @@ import { cannabisEquitySectionA2Fallback } from "../3821/resolveInfo.js";
 import { homelessHiringSectionA2Fallback } from "../3831/resolveInfo.js";
 import { filmSectionA2Fallback, moreThanTwoCreditsFallback } from "./creditCount.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
-import {
-  statedAdjustmentFactKeys,
-  statedAnswersRequired,
-  statedSchedulePInfo,
-} from "./statedInputs.js";
+import { amtAnswersRequired, rentersAnswerRequired, statedSchedulePInfo } from "./statedInputs.js";
 
 /*
- * "Complete Schedule P (540) to see if AMT applies to you"
- * (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01): a stated Part I
- * adjustment, or the AMTI exclusion, is an entry on Part I, so the engine
- * completes the schedule and line 26 says whether AMT is owed.
- */
-function statedAdjustmentFallback(inputs: ResolverInputs, files540: boolean) {
-  const keys = statedAdjustmentFactKeys(inputs);
-  return {
-    rule: `fallback: Form 540 files (${files540}) with ${keys.length} stated Part I adjustment(s)`,
-    value: files540 && keys.length > 0,
-    triggeredByFactKeys: keys,
-    triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
-  };
-}
-
-/*
- * ca-540-sched-p-inst-2025::sec::b-who-must-file::b01: complete Schedule P (540)
- * to see if AMT applies; attach it when AMT is owed, when there are more than two
- * credits, or when there are adjustments on Part I lines 4 or 7–13 with AMTI over
- * the exemption. The engine completes the schedule when a stated preference
- * exists (the incentive stock option spread, line 10) or the return itemizes (the
- * Part I add-backs then come from Schedule CA): line 26 says whether AMT is owed.
- * It also attaches with a credit for prior year AMT or more than two credits
- * (creditCount.ts), and is completed with any stated Part I adjustment or the
- * AMTI exclusion (statedInputs.ts). A filer with none of these has no
- * adjustment the engine knows, so the schedule is not completed. The 540 instructions' Box C (CA AGI over the exemption
- * phase-out start, ca-540-inst-2025::sec::box-c::b01) is left out: with the
- * standard deduction and no adjustment, AMTI equals CA AGI and 7% of it less the
- * exemption never exceeds the regular tax, and Part III credits are not modeled.
+ * ca-540-sched-p-inst-2025::sec::b-who-must-file::b01: "Complete Schedule P
+ * (540) to see if AMT applies to you. Attach it to Form 540 only if any one of
+ * the following apply": AMT is owed, there are more than two credits, a credit
+ * is reported in Part III Section A1, A2 or C, or one of the two Part I
+ * adjustment tests holds. The tests that need the form's own lines (AMT owed,
+ * the Section A1 child and dependent care credit, and the adjustment tests)
+ * are the spec's filesWhenItsLines (whoFilesByLines.ts), and
+ * filesByItsLinesFallback files the form on the pass that adds it. The
+ * resolver files it from facts before any line is known: a credit for prior
+ * year AMT (Section A2), the prison inmate labor credit (Section A1), more
+ * than two credits (creditCount.ts), and each Section A2 or C credit. The
+ * explicit decision wins.
  */
 export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInfo {
   const iso = resolveIsoSpread(inputs);
@@ -68,21 +44,11 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
     inputs,
     INVESTMENT_INTEREST_KEYS.caAmtDisallowedCarryover,
   );
-  const itemizes = inputs.decisionByKey.get("decisions.itemize_vs_standard") === "itemized";
   const files540 = inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true;
   const prisonLabor = prisonLaborCreditFactKeys(inputs);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_schedule_p",
     fallbacks: [
-      {
-        rule: `fallback: Form 540 files (${files540}) with an ISO exercise on record (${iso.hasExercise}, spread $${iso.spread ?? 0}) or itemized deductions (${itemizes})`,
-        value: files540 && (iso.hasExercise || itemizes),
-        triggeredByFactKeys: [AMT_KEYS.isoExerciseSpread],
-        triggeredByDecisionKeys: [
-          "decisions.scope.must_file_ca_540",
-          "decisions.itemize_vs_standard",
-        ],
-      },
       /*
        * FTB 3510 reads Part II line 24 and takes its credit in Part III line 10
        * (ca-3510-inst-2025::sec::specific-line-instructions::b01), and a Section
@@ -105,7 +71,6 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
         triggeredByFactKeys: prisonLabor,
         triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
       },
-      statedAdjustmentFallback(inputs, files540),
       moreThanTwoCreditsFallback(inputs, files540),
       filmSectionA2Fallback(inputs, files540),
       lambraSectionA2Fallback(inputs, files540),
@@ -118,6 +83,7 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
       highRoadSectionA2Fallback(inputs, files540),
       meaSectionA2Fallback(inputs, files540),
       repealedCreditSectionA2Fallback(inputs, files540),
+      filesByItsLinesFallback(inputs, "schedule-p"),
     ],
   });
   const files = resolution.value === true;
@@ -127,21 +93,28 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
      * Line 7 needs last year's AMT carryover only when there was a regular one.
      * Line 10 needs what a recorded exercise waits for. An unstated spread is not
      * asked: Cade records it only for an exercise (Form 6251 does the same).
+     * Lines 20 and 22 need the AMT NOL carryover and the child's answers. These
+     * are listed whether or not the form files yet: a form that does not file
+     * asks nothing, and the lines that decide who files wait on them
+     * (filesWhenItsLines.ts asks them when only this form does). The renter's
+     * record (line 15) is asked once the form files.
      */
     missingInputs: {
       "schedule-p": [
-        ...(files && (caCarryover ?? 0) > 0
+        ...((caCarryover ?? 0) > 0
           ? missingInputs({
               [INVESTMENT_INTEREST_KEYS.caAmtDisallowedCarryover]: caAmtDisallowedInterestCarryover,
             })
           : []),
         ...(iso.hasExercise ? iso.missing : []),
-        ...(files ? missingInputs(statedAnswersRequired(inputs)) : []),
+        ...missingInputs(amtAnswersRequired(inputs)),
+        ...(files ? missingInputs(rentersAnswerRequired(inputs)) : []),
       ],
     },
     ...statedSchedulePInfo(inputs),
     isoExerciseSpread: iso.spread,
     isoSharesSoldInYear: iso.soldInYear,
     caAmtDisallowedInterestCarryover,
+    itemizesFederally: inputs.decisionByKey.get("decisions.itemize_vs_standard") === "itemized",
   };
 }

@@ -6,15 +6,11 @@
  * same unless a California field says otherwise.
  */
 
-import {
-  isAircraftAnswers,
-  isEmployerVehicleAnswers,
-  isListedPropertyType,
-  isVehicleUse,
-  type AircraftAnswers,
-  type EmployerVehicleAnswers,
-  type ListedPropertyType,
-  type VehicleUse,
+import type {
+  AircraftAnswers,
+  EmployerVehicleAnswers,
+  ListedPropertyType,
+  VehicleUse,
 } from "./listedProperty.js";
 
 export type {
@@ -51,6 +47,12 @@ export type DepreciationConvention = "HY" | "MQ" | "MM";
  */
 export type AdsUse = "required" | "elected";
 
+/* How an asset placed in service in 2025 left the business in 2025 (DepreciableAsset.sameYearExit). */
+export type SameYearExit = "disposed" | "converted_to_personal_use";
+
+/* How used property was acquired: whether it meets section 168(k)(2)(E)(ii) (DepreciableAsset.usedAcquisition). */
+export type UsedAcquisition = "qualifying" | "not_qualifying";
+
 /*
  * One asset placed in service during 2025 (Form 4562 Parts I–III, FTB 3885A
  * line 3), or listed property of any year (Part V).
@@ -68,12 +70,61 @@ export interface DepreciableAsset {
   convention: DepreciationConvention;
   /* Form 4562 line 6 column (c): the part of the cost elected as a section 179 expense. */
   section179Elected?: number;
+  /*
+   * Nonresidential real property with a section 179 election: it is qualified
+   * real property, a roof, heating, ventilation or air-conditioning property,
+   * fire protection and alarm systems or security systems added to the building
+   * after the building was first placed in service (section 179(e),
+   * irs-4562-inst-2025::sec::section-179-property::b03). Asked only for such an election.
+   */
+  qualifiedRealProperty?: boolean;
+  /*
+   * Used property, first used by someone else (line 14's original use test,
+   * section 168(k)(2)(A)(ii)): "qualifying" when the taxpayer bought it from an
+   * unrelated seller, with a cost basis, and had not used it before
+   * (section 168(k)(2)(E)(ii)); "not_qualifying" for other used property (from
+   * a related person, by gift or inheritance, with a basis carried over, or used
+   * by the taxpayer before). Absent: the asset's first use began with the
+   * taxpayer, also when it was bought new for personal use
+   * (cfr-26-2025::sec::s1.168(k)-2::b-3-ii-B-1).
+   */
+  usedAcquisition?: UsedAcquisition;
   /* Acquired after January 19, 2025 (the 100% special allowance). Asked only for an asset placed in service after that date. */
   acquiredAfterJanuary19?: boolean;
   /* The taxpayer elected out of the special depreciation allowance for this asset's class. */
   electedOutOfSpecialAllowance?: boolean;
-  /* For property acquired after January 19, 2025: the election to take 40% instead of 100%. */
+  /*
+   * The election to take 40% instead of 100% (60% for long production period
+   * property and certain aircraft). It is made for the tax year
+   * (usc-26-2025::sec::s168::k-10-A): an election on one asset covers all the
+   * return's qualified property acquired after January 19, 2025 (federal/4562/classElections.ts).
+   */
   elected40PercentAllowance?: boolean;
+  /*
+   * Property with a long production period (section 168(k)(2)(B): a recovery
+   * period of at least 10 years or transportation property, subject to section
+   * 263A, with a production period over 1 year and a cost over $1,000,000) or
+   * certain noncommercial aircraft (section 168(k)(2)(C)): its phased-down
+   * special allowance is 60%, not 40% (irs-4562-inst-2025::sec::line-14::b03).
+   * Absent: neither.
+   */
+  longProductionPeriodOrAircraft?: boolean;
+  /*
+   * Nonresidential real property: the part of its depreciable basis the
+   * taxpayer designates as qualified production property under section 168(n)
+   * (irs-4562-inst-2025::sec::qualified-production-property::b01): used as an
+   * integral part of manufacturing, production or refining, construction begun
+   * after January 19, 2025, placed in service after July 4, 2025. Absent: none.
+   */
+  qualifiedProductionPropertyBasis?: number;
+  /*
+   * The asset left the business in 2025, the year it was placed in service:
+   * sold or otherwise disposed of, or converted to personal use (treated as a
+   * disposition, cfr-26-2025::sec::s1.168(i)-4::c). No depreciation is allowed
+   * for it (cfr-26-2025::sec::s1.168(d)-1::b-3-ii) and it takes no special
+   * allowance (irs-4562-inst-2025::sec::line-14::b09). Absent: still in use.
+   */
+  sameYearExit?: SameYearExit;
   /* Depreciated under ADS (Form 4562 line 20, or line 27 for listed property used 50% or less). */
   ads?: AdsUse;
   /*
@@ -122,6 +173,15 @@ export interface AmortizedCost {
   periodMonths: number;
   /* FTB 3885A line 9 column (c): the California amortizable amount, when it differs. */
   californiaAmount?: number;
+  /*
+   * FTB 3885A line 9 column (e): the California amortization period in months,
+   * when it differs from periodMonths; "deducted" when California deducts the
+   * whole cost in 2025. Asked of every research or experimental cost (Code
+   * section 174 or 174A): California applies section 174 as it read on
+   * January 1, 2015 (ca-rtc-2025::sec::s17201.1::a), which allowed a deduction
+   * or a period of 60 months or more (state/ca/3885a/amortization.ts).
+   */
+  californiaPeriodMonths?: number | "deducted";
 }
 
 export interface ActivityDepreciation {
@@ -143,6 +203,24 @@ export interface ActivityDepreciation {
   spouseSection179Cost?: number;
   /* Married filing separately: this spouse's elected share of the line 5 limit, in percent; 50 when absent (line-5::b01). */
   section179LimitSharePercent?: number;
+  /*
+   * A rental that elects section 179: the owner, a lessor who is not a
+   * corporation, meets section 179(d)(5): the owner made the property, or each
+   * lease (renewals included) is shorter than half the property's class life
+   * and, in the first 12 months, the business deductions for the property
+   * (rent and reimbursed amounts left out) were more than 15% of its rental
+   * income (irs-4562-inst-2025::sec::specific-instructions::b01). Asked only
+   * for a rental that is a trade or business and elects section 179.
+   */
+  lessorSection179Exception?: boolean;
+  /*
+   * Two or more activities with a section 179 deduction or carryover: this
+   * activity's line 12, the part of the "Summary" Form 4562 line 12 the
+   * taxpayer allocates to it (irs-4562-inst-2025::sec::line-12::b01). Asked
+   * only when the Summary line 12 is less than the activities' elected costs
+   * and carryovers.
+   */
+  section179Allocation?: number;
   /* Form 4562 line 15: depreciation of property under a section 168(f)(1) election (a method not based on years). */
   section168f1Depreciation?: number;
   /* Form 4562 line 16: other depreciation (ACRS, property placed in service before 1981, income forecast, intangibles). */
@@ -161,6 +239,21 @@ export interface ActivityDepreciation {
   amortizedCosts?: AmortizedCost[];
   /* Form 4562 line 43: amortization of costs that began before 2025. */
   priorYearAmortization?: number;
+  /*
+   * The part of priorYearAmortization that is research or experimental
+   * expenditures (former section 174, section 174A, or the section 59(e)
+   * 10-year election): it must be reported on Form 4562 line 43 even when
+   * nothing else requires the form (irs-4562-inst-2025::sec::line-43::b01). Absent: none.
+   */
+  priorYearResearchAmortization?: number;
+  /*
+   * The activity is a trade or business of section 168(k)(9): a regulated
+   * public utility (section 163(j)(7)(A)(iv)), or a business with floor plan
+   * financing interest taken into account under section 163(j)(1)(C). Its
+   * property is not qualified property for the special allowance
+   * (irs-4562-inst-2025::sec::line-14::b09). Absent: neither.
+   */
+  section168k9Business?: boolean;
   /* FTB 3885A line 5: California depreciation for assets placed in service before 2025, when it differs from priorYearMacrs. */
   californiaPriorYearDepreciation?: number;
   /* FTB 3885A line 11: California amortization of costs that began before 2025, when it differs from priorYearAmortization. */
@@ -168,14 +261,93 @@ export interface ActivityDepreciation {
 }
 
 /*
+ * A 2025 asset as the engine reads it: the stated answers, plus the amounts
+ * other forms take off its basis (activitiesOnReturn.ts). Never stated.
+ */
+export interface ScopedAsset extends DepreciableAsset {
+  /*
+   * Credits and deductions of Forms 7205, 8882, 8900 and 8908 allocable to the
+   * asset: subtracted from the business-use basis, after the business-use
+   * percentage (irs-4562-inst-2025::sec::line-14::b10). Federal and California
+   * read it (businessBasis).
+   */
+  basisReduction?: number;
+  /*
+   * Federal only: the credit of the Form 3468 or Form 8911 property that names
+   * this asset, as section 50(c) or 30C(e)(1) lowers the basis (half of an
+   * energy or clean electricity investment credit; federal/4562/creditBasis.ts).
+   */
+  creditBasisReduction?: number;
+  /* Why the asset is not qualified property for the special allowance, from the activity (section 168(k)(9)). */
+  notQualifiedProperty?: string;
+}
+
+/*
+ * The asset a credit property is depreciated as: the business or rental fact
+ * and the 2025 asset's description, or "none" when no Form 4562 asset of the
+ * return holds it (federal/4562/creditBasis.ts).
+ */
+export type DepreciationAssetLink = { activityKey: string; asset: string } | "none";
+
+/* A vehicle Form 4562 does not depreciate: columns (a) to (c) of Section A and its Section B. */
+export interface VehicleOnOtherForm {
+  description?: string;
+  /* YYYY-MM-DD. */
+  placedInService?: string;
+  use?: VehicleUse;
+}
+
+/*
+ * The return's elections that cover a class of property, or the year
+ * (federal/4562/classElections.ts): every activity and Form 2106 vehicle.
+ */
+export interface ClassElections {
+  /* Classes elected out of the special allowance (section 168(k)(7)). */
+  electedOut: RecoveryClass[];
+  /* The section 168(k)(10) election to take 40% (or 60%) instead of 100%. */
+  elected40Percent: boolean;
+  /* Classes whose 2025 assets state different methods (section 168(b)(5)): the answers conflict. */
+  mixedMethods: RecoveryClass[];
+}
+
+/*
  * The engine's reading of an activity's answers: the stated ones, plus what
  * it adds from the rest of the return (activitiesOnReturn.ts). Never stated.
  */
 export interface ScopedDepreciation extends ActivityDepreciation {
+  assets?: ScopedAsset[];
+  /* The return's class and year elections; absent, the activity's own (classElections.ts). */
+  classElections?: ClassElections;
+  /*
+   * The Form 3468 and Form 8911 properties whose credit lowers an asset's
+   * basis (creditBasis.ts): the facts Form 4562 waits for (a link to an asset,
+   * or the credit), and why a credit cannot be placed.
+   */
+  creditBasis?: { waiting: string[]; gap?: string };
+  /*
+   * A deduction for vehicles reported on a form other than Schedule C (a
+   * farm's Schedule F line 10): Form 4562 files for them, with lines 24a and
+   * 24b, columns (a) to (c) of Section A and Section B
+   * (irs-4562-inst-2025::sec::who-must-file::b01; federal/4562/partV.ts). Present, even empty, when such a deduction exists.
+   */
+  vehiclesOnOtherForm?: VehicleOnOtherForm[];
+  /* Why the activity's stated depreciation cannot be placed on Form 4562's lines (a farm's line 14 with 2025 property). */
+  statedDepreciationGap?: string;
   /* Another activity on the return also places personal property in service in 2025: the mid-quarter test spans them. */
   personalPropertyInOtherActivities?: boolean;
-  /* Another activity on the return also has a section 179 election or carryover: Form 4562 Part I is a "Summary" form. */
-  section179InOtherActivities?: boolean;
+  /*
+   * Another activity on the return also has a section 179 election or
+   * carryover: Part I is a "Summary" Form 4562 (federal/4562/summary.ts), and
+   * this activity's line 12 is its part of the Summary line 12: undefined while
+   * an answer waits, or a gap with its reason.
+   */
+  section179Summary?: { line12: number | undefined; gap?: string };
+  /*
+   * A Schedule E rental: the owner is a lessor, and the rental's section 162
+   * answer (RentalFactValue.tradeOrBusiness); property held for investment is
+   * not section 179 property (irs-4562-inst-2025::sec::section-179-property::b02).
+   */
+  rental?: { tradeOrBusiness: boolean | undefined };
   /* Why the activity's Form 7205 deduction or its basis reduction cannot be placed (federal/7205/figures.ts): its depreciation lines are a gap. */
   section179dGap?: string;
   /* A Form 8594 purchase whose allocation the engine cannot carry to this activity's assets (federal/8594/figures.ts). */
@@ -192,154 +364,4 @@ export function placesPersonalProperty(depreciation: ActivityDepreciation | unde
   );
 }
 
-/* A section 179 election on a 2025 asset, or a carryover from 2024: Form 4562 Part I. */
-export function hasSection179(depreciation: ActivityDepreciation | undefined): boolean {
-  return (
-    (depreciation?.section179Carryover ?? 0) > 0 ||
-    (depreciation?.assets ?? []).some(
-      (asset) => (asset.section179Elected ?? 0) > 0 && asset.placedInService.startsWith("2025-"),
-    )
-  );
-}
-
-const RECOVERY_CLASSES: readonly string[] = [
-  "3_year",
-  "5_year",
-  "7_year",
-  "10_year",
-  "15_year",
-  "20_year",
-  "25_year",
-  "residential_rental",
-  "nonresidential_real",
-  "50_year",
-];
-const METHODS: readonly string[] = ["200DB", "150DB", "SL"];
-const CONVENTIONS: readonly string[] = ["HY", "MQ", "MM"];
-
-const isAmount = (value: unknown): boolean =>
-  value === undefined || (typeof value === "number" && Number.isFinite(value) && value >= 0);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const isDigits = (part: string, length: number): boolean =>
-  part.length === length && [...part].every((char) => char >= "0" && char <= "9");
-
-/* A YYYY-MM-DD date. */
-export function isIsoDate(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  const [year, month, day, ...rest] = value.split("-");
-  return (
-    rest.length === 0 &&
-    isDigits(year ?? "", 4) &&
-    isDigits(month ?? "", 2) &&
-    isDigits(day ?? "", 2) &&
-    Number(month) >= 1 &&
-    Number(month) <= 12 &&
-    Number(day) >= 1 &&
-    Number(day) <= 31
-  );
-}
-
-const isOptionalBoolean = (value: unknown): boolean =>
-  value === undefined || typeof value === "boolean";
-
-function isAsset(value: unknown): boolean {
-  if (!isRecord(value)) return false;
-  return (
-    typeof value.description === "string" &&
-    isIsoDate(value.placedInService) &&
-    typeof value.cost === "number" &&
-    isAmount(value.cost) &&
-    isAmount(value.businessUsePercent) &&
-    ((value.businessUsePercent as number | undefined) ?? 100) <= 100 &&
-    RECOVERY_CLASSES.includes(value.recoveryClass as string) &&
-    METHODS.includes(value.method as string) &&
-    CONVENTIONS.includes(value.convention as string) &&
-    isAmount(value.section179Elected) &&
-    isAmount(value.californiaBasis) &&
-    isAmount(value.californiaSection179Elected) &&
-    isOptionalBoolean(value.acquiredAfterJanuary19) &&
-    isOptionalBoolean(value.electedOutOfSpecialAllowance) &&
-    isOptionalBoolean(value.elected40PercentAllowance) &&
-    isOptionalBoolean(value.listedProperty) &&
-    isListedAnswers(value)
-  );
-}
-
-const ADS_USES: readonly string[] = ["required", "elected"];
-const isPercent = (value: unknown): boolean =>
-  isAmount(value) && ((value as number | undefined) ?? 0) <= 100;
-
-/* The ADS, section 263A and Part V answers of an asset. */
-function isListedAnswers(value: Record<string, unknown>): boolean {
-  const period = value.adsRecoveryPeriod;
-  return (
-    (value.ads === undefined || ADS_USES.includes(value.ads as string)) &&
-    (period === undefined || period === "no_class_life" || (isAmount(period) && period !== 0)) &&
-    isAmount(value.section263aInterest) &&
-    isAmount(value.section263aOther) &&
-    isListedPropertyType(value.listedPropertyType) &&
-    isPercent(value.investmentUsePercent) &&
-    isVehicleUse(value.vehicleUse) &&
-    isOptionalBoolean(value.providedToEmployees) &&
-    isAmount(value.priorSpecialAllowance) &&
-    isAmount(value.priorDepreciation) &&
-    isOptionalBoolean(value.qualifiedUseOver50InEarlierYear)
-  );
-}
-
-const isSignedAmount = (value: unknown): boolean =>
-  value === undefined || (typeof value === "number" && Number.isFinite(value));
-
-/* The activity's Part I, II and V answers beside its lists. */
-function isActivityAnswers(value: Record<string, unknown>): boolean {
-  return (
-    // Line 11's business income can be a loss; the form enters it as zero.
-    isSignedAmount(value.section179BusinessIncome) &&
-    isAmount(value.spouseSection179Cost) &&
-    isPercent(value.section179LimitSharePercent) &&
-    isAmount(value.section168f1Depreciation) &&
-    isAmount(value.otherDepreciation) &&
-    isOptionalBoolean(value.generalAssetAccountElection) &&
-    isOptionalBoolean(value.listedPropertyEvidence) &&
-    isOptionalBoolean(value.listedPropertyEvidenceWritten) &&
-    isAircraftAnswers(value.aircraft) &&
-    isEmployerVehicleAnswers(value.employerVehicleAnswers)
-  );
-}
-
-function isAmortizedCost(value: unknown): boolean {
-  if (!isRecord(value)) return false;
-  return (
-    typeof value.description === "string" &&
-    isIsoDate(value.beginsOn) &&
-    typeof value.amount === "number" &&
-    isAmount(value.amount) &&
-    typeof value.codeSection === "string" &&
-    typeof value.periodMonths === "number" &&
-    Number.isInteger(value.periodMonths) &&
-    value.periodMonths > 0 &&
-    isAmount(value.californiaAmount)
-  );
-}
-
-const isListOf = (value: unknown, check: (entry: unknown) => boolean): boolean =>
-  value === undefined || (Array.isArray(value) && value.every(check));
-
-/* Undefined, or an activity's depreciation answers whose amounts and dates are well formed. */
-export function isActivityDepreciation(value: unknown): boolean {
-  if (value === undefined) return true;
-  if (!isRecord(value)) return false;
-  return (
-    isListOf(value.assets, isAsset) &&
-    isListOf(value.amortizedCosts, isAmortizedCost) &&
-    isAmount(value.priorYearMacrs) &&
-    isAmount(value.section179Carryover) &&
-    isAmount(value.priorYearAmortization) &&
-    isAmount(value.californiaPriorYearDepreciation) &&
-    isAmount(value.californiaPriorYearAmortization) &&
-    isActivityAnswers(value)
-  );
-}
+export { isActivityDepreciation, isIsoDate } from "./depreciationChecks.js";

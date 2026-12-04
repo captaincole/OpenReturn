@@ -65,6 +65,22 @@ export interface TrumpAccountElectionFactValue {
    * child will be the filer's qualifying child (::b03).
    */
   authorizedToOpen?: boolean;
+  /*
+   * Line 6: a Trump account election was filed on the child's behalf before
+   * (by this filer or another authorized individual). Such a child cannot have
+   * another initial account: the child "Has not had a Trump account election
+   * filed on their behalf" (irs-4547-inst-2025::sec::account-beneficiary::b01).
+   * Asked when openAccount is true.
+   */
+  priorAccountElection?: boolean;
+  /*
+   * The year the election is made: the year Form 4547 is filed ("Form 4547 can
+   * be filed at any time", irs-4547-inst-2025::sec::when-to-file::b01). The
+   * child must be under 18 at the end of it (account-beneficiary::b01). Absent:
+   * 2026, the year the 2025 return is due; a late return filed in 2027 or later
+   * states its year.
+   */
+  electionYear?: number;
   /* Line 7: the filer wants the $1,000 pilot program contribution for the child. */
   pilotContribution?: boolean;
   /* Line 7 test: the child is a U.S. citizen (irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01). */

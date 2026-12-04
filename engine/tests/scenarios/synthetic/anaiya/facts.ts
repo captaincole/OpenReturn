@@ -258,6 +258,24 @@ export const anaiyaFacts: TaxFactRow[] = [
   fact("medical", "medical.expenses_total", 0, `${VERBAL}: none worth listing.`),
   fact("charitable", "charitable.cash", 2500, "Animal shelter giving statement."),
   fact("charitable", "charitable.carryover", 0, `${VERBAL}: none.`),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: no state or local estimated tax paid in 2025.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: every gift went to a public charity, church or government unit.",
+  ),
   fact("charitable", "charitable.noncash", 0, `${VERBAL}: no gifts of property.`),
   fact("health_coverage", "health_coverage.full_year_mec", true, `${VERBAL}: employer plan.`),
   fact(

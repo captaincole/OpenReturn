@@ -12,6 +12,7 @@ import {
   deductionOf,
   ITEMIZED_REFIGURE_GAP,
   itemizedAdjustment,
+  mtiOf,
   suspendedOf,
   type Info,
   type Read,
@@ -41,6 +42,8 @@ const ROWS: CaNolCarryoverRow[] = [
 const CAPITAL: ScheduleDCaFigures = {
   gap: undefined,
   line1: [],
+  line2Loss: undefined,
+  line2Gain: undefined,
   line3: 600,
   line4: 4600,
   line5: 9000,
@@ -250,9 +253,41 @@ describe("the suspension test", () => {
     expect(suspendedOf(read, info())).toBe(true);
   });
 
+  it("schedule-ca-F1: modified AGI adds back the federal NOL deduction (Schedule 1 line 8a)", () => {
+    // $1,100,000 of business income, a $200,000 federal NOL: federal AGI $900,000, modified AGI $1,100,000.
+    const read = {
+      "form-1040.line.11b": 900_000,
+      "schedule-1.0.line.8a": 200_000,
+      "schedule-ca.0.line.b3_federal": 1_100_000,
+    };
+    expect(suspendedOf(read, info())).toBe(true);
+  });
+
   it("a California adjustment on Schedule CA line 5 is a gap", () => {
     expect(
       gapOf(suspendedOf({ ...high, "schedule-ca.0.line.b5_subtractions": 10 }, info())),
     ).toMatch(/Schedule CA line 5/);
+  });
+});
+
+/*
+ * schedule-ca-F27: Part II line 1 is "Form 540, line 17" less line 18, and
+ * only lines 9b1 and 9b2 are added back (lines 3 and 4,
+ * ca-3805v-inst-2025::sec::part-ii-modified-taxable-income-mti::b01, ::b02):
+ * the FTB 3805Z, 3807 or 3809 deduction on line 9b3 stays out of the MTI.
+ */
+describe("the MTI after line 9b3 (schedule-ca-F27)", () => {
+  it("$100,000 of income all taken by a $100,000 enterprise zone NOL: MTI 0", () => {
+    const read: Read = {
+      "form-1040.line.11b": 100000,
+      "form-540.line.18_deductions": 0,
+      "schedule-ca.2.line.b9b3_subtractions": 100000,
+    };
+    expect(mtiOf(read, info())).toBe(0);
+  });
+
+  it("with no line 9b3: MTI is the $100,000", () => {
+    const read: Read = { "form-1040.line.11b": 100000, "form-540.line.18_deductions": 0 };
+    expect(mtiOf(read, info())).toBe(100000);
   });
 });

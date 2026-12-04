@@ -16,15 +16,7 @@ import { anaiyaExpected } from "./expected.js";
 import { ANAIYA_TAX_YEAR, ANAIYA_USER_ID, anaiyaFacts } from "./facts.js";
 
 /* Every form the engine files for these facts, upstreams first. */
-const FORM_IDS = [
-  "form-4684",
-  "form-4797",
-  "schedule-d",
-  "schedule-1",
-  "schedule-a",
-  "form-172",
-  "form-1040",
-];
+const FORM_IDS = ["form-4684", "form-4797", "schedule-d", "schedule-1", "schedule-a", "form-1040"];
 
 export const anaiyaScenario: Scenario = {
   name: "anaiya",

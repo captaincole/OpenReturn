@@ -19,7 +19,6 @@ import catalogJson from "../../../../src/federal/1118/catalog.json";
 import { form1118Figures, partIIILines } from "../../../../src/federal/1118/figures.js";
 import type { Form1118FilingInfo } from "../../../../src/federal/1118/filingInfo.js";
 import { FEDERAL_FORMS } from "../../../../src/federal/index.js";
-import { SECTION_962_TAX_REASON } from "../../../../src/federal/section962.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { catalog } from "../../../../src/registry.js";
 import {
@@ -71,15 +70,15 @@ const generalCopy = (run: ReturnType<typeof evaluate>) =>
     (copy) => copy.key === GENERAL_KEY,
   );
 
-/* Form 1040 line 16, its box 3 and the lines that read it: a gap or blank with the election (federal/section962.ts). */
-const SECTION_962_GAP_FIELDS = [
+/*
+ * Form 1040 line 16's box 3 with the election (federal/section962Tax.ts). The
+ * fixture has no Form 5471 or 8992 inclusion: the income taxed at 21% is the
+ * section 78 amount of Schedule A column 3(b), $78,030, and its $16,386 of tax
+ * is all taken by the Part III line 10 credit ($272,418), so line 16 is the same.
+ */
+const SECTION_962_BOX_FIELDS = [
   "form-1040.line.16_from_other_form",
   "form-1040.line.16_other_form_number",
-  "form-1040.line.16",
-  "form-1040.line.18",
-  "form-1040.line.22",
-  "form-1040.line.24",
-  "form-1040.line.37",
 ];
 
 /* Every form outside the Form 1118 family (its Schedules I to L go with it). */
@@ -243,14 +242,15 @@ describe("every field has a rule", () => {
 });
 
 describe("it sends no amount to the individual's return", () => {
-  it("every other form is the same with and without Form 1118, but for the section 962 gap on Form 1040 line 16", () => {
+  it('every other form is the same with and without Form 1118, but for box 3 of Form 1040 line 16: "962 0"', () => {
     const withForm = otherForms(evaluate());
     const run = evaluate(ownFacts, withoutDecision);
     expect(run.files).toBe(false);
     const without = otherForms(run);
     const changed = Object.keys(withForm).filter((key) => withForm[key] !== without[key]);
-    expect(changed).toEqual(SECTION_962_GAP_FIELDS);
-    expect(JSON.parse(withForm["form-1040.line.16"]!).reason).toBe(SECTION_962_TAX_REASON);
+    expect(changed).toEqual(SECTION_962_BOX_FIELDS);
+    expect(JSON.parse(withForm["form-1040.line.16_other_form_number"]!).value).toBe("962 0");
+    expect(JSON.parse(withForm["form-1040.line.16"]!).value).toBe(33467);
   });
 
   it("no Form 1116 and no Schedule 3 from the corporation's taxes", () => {

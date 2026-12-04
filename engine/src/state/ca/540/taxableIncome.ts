@@ -1,16 +1,20 @@
 /* Form 540 taxable income: lines 12 to 19. */
 
-import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { sumOfSentParts } from "../../../lineAmount.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported } from "../../../types.js";
+import type { ScheduleCaFilingInfo } from "../schedule-ca/filingInfo.js";
 import { partIIUnsupported } from "../schedule-ca/increasedStandard.js";
+import { partIWaits } from "../schedule-ca/partIWaits.js";
+import {
+  californiaStandardDeduction,
+  spouseItemizesSeparately,
+} from "../schedule-ca/standardDeduction.js";
 import { partnerPart } from "../schedule-rdp/partnerCalifornia.js";
 import { filesScheduleRdp, isRdpFiling } from "../schedule-rdp/rdpFiling.js";
 import { rdpFederalAgi } from "../schedule-rdp/results.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
-import { dependentStandardDeduction } from "./lines.js";
 
 /*
  * MANUAL EDIT: round the W-2 box 16 sum to the nearest dollar. On a joint
@@ -63,93 +67,106 @@ function adjustmentFromLine27(ownColumn: unknown, otherColumn: unknown): number 
  * ca-540-inst-2025::sec::line-14-california-adjustments-subtractions-from-schedule-ca-540-part-i-line-27-column-b::b01;
  * ca-540-inst-2025::sec::line-16-california-adjustments-additions-from-schedule-ca-540-part-i-line-27-column-c::b01).
  */
+/*
+ * Schedule CA files and a Part I line waits for an answer: line 27 is blank
+ * (schedule-ca/partIWaits.ts), and lines 14 and 16 wait with it. The filing
+ * info holds every form's slots, Schedule CA's among them.
+ */
+const scheduleCaWaits = (info: Form540FilingInfo) =>
+  info.mustFile?.["schedule-ca"]?.value === true &&
+  partIWaits(info as unknown as ScheduleCaFilingInfo);
+
 export const line14CaAdjustmentsSubtractions: Form540Line<"line.14_ca_adjustments_subtractions"> = (
   form,
+  info,
 ) =>
-  adjustmentFromLine27(
-    form["schedule-ca.3.line.c27_subtractions"],
-    form["schedule-ca.3.line.c27_additions"],
-  );
+  scheduleCaWaits(info)
+    ? undefined
+    : adjustmentFromLine27(
+        form["schedule-ca.3.line.c27_subtractions"],
+        form["schedule-ca.3.line.c27_additions"],
+      );
 
-export const line15CaAgiBeforeAdditions: Form540Line<"line.15_ca_agi_before_additions"> = (form) =>
-  sum(
-    form["line.13_federal_agi"],
-    form["line.14_ca_adjustments_subtractions"] === undefined
-      ? 0
-      : -form["line.14_ca_adjustments_subtractions"],
-  );
+// Waits while line 14 waits on Schedule CA; a line 14 blank because nothing applies counts 0.
+export const line15CaAgiBeforeAdditions: Form540Line<"line.15_ca_agi_before_additions"> = (
+  form,
+  info,
+) =>
+  scheduleCaWaits(info)
+    ? undefined
+    : sum(
+        form["line.13_federal_agi"],
+        form["line.14_ca_adjustments_subtractions"] === undefined
+          ? 0
+          : -form["line.14_ca_adjustments_subtractions"],
+      );
 
 export const line16CaAdjustmentsAdditions: Form540Line<"line.16_ca_adjustments_additions"> = (
   form,
+  info,
 ) =>
-  adjustmentFromLine27(
-    form["schedule-ca.3.line.c27_additions"],
-    form["schedule-ca.3.line.c27_subtractions"],
-  );
+  scheduleCaWaits(info)
+    ? undefined
+    : adjustmentFromLine27(
+        form["schedule-ca.3.line.c27_additions"],
+        form["schedule-ca.3.line.c27_subtractions"],
+      );
 
-export const line17CaAgi: Form540Line<"line.17_ca_agi"> = (form) =>
-  sum(form["line.15_ca_agi_before_additions"], form["line.16_ca_adjustments_additions"]);
-
-/*
- * The earned income of the federal Standard Deduction Worksheet for
- * Dependents: "Generally, your earned income is the total of the amount(s) you
- * reported on Form 1040 or 1040-SR, line 1z, and Schedule 1, lines 3, 6, 8r,
- * 8t, and 8u minus the amount, if any, on Schedule 1, line 15"
- * (irs-1040-inst-2025::sec::line-16::b04).
- */
-function earnedIncome(form: Form540Form): number {
-  return sum(
-    form["form-1040.line.1z"],
-    form["schedule-1.0.line.3"],
-    form["schedule-1.0.line.6"],
-    form["schedule-1.0.line.8r"],
-    form["schedule-1.0.line.8t"],
-    form["schedule-1.0.line.8u"],
-    -sum(form["schedule-1.1.line.15"]),
-  );
-}
-
-const lineSixChecked = (info: Form540FilingInfo) =>
-  info.form540Answers?.claimableTaxpayer === true ||
-  (info.californiaFilingStatus === "married_filing_jointly" &&
-    info.form540Answers?.claimableSpouse === true);
+// Waits while line 16 waits on Schedule CA; a line 16 blank because nothing applies counts 0.
+export const line17CaAgi: Form540Line<"line.17_ca_agi"> = (form, info) =>
+  scheduleCaWaits(info)
+    ? undefined
+    : sum(form["line.15_ca_agi_before_additions"], form["line.16_ca_adjustments_additions"]);
 
 /*
- * The standard deduction: the chart's for most people; with line 6 checked,
- * "If someone else can claim you as a dependent ... To figure your standard
- * deduction, use the California Standard Deduction Worksheet for Dependents"
- * (ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b02),
- * which is "only if your parent, or someone else, can claim you (or your
- * spouse/RDP) as a dependent" (::california-standard-deduction-worksheet-for-dependents::b01;
- * lines.ts).
+ * The standard deduction: the chart's, or with line 6 checked the California
+ * Standard Deduction Worksheet for Dependents
+ * (ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b02).
+ * Schedule CA line 30 reads the same rules (schedule-ca/standardDeduction.ts).
  */
 function standardDeduction(form: Form540Form, info: Form540FilingInfo): number | undefined {
   const status = info.californiaFilingStatus;
   if (status === undefined) return undefined;
-  return lineSixChecked(info)
-    ? dependentStandardDeduction(earnedIncome(form), status)
-    : lookupStandardDeduction("state-ca", 2025, status);
+  return californiaStandardDeduction(form, status, info.form540Answers);
+}
+
+// MANUAL EDIT: a person completes Schedule CA Part II, line 30 included; so line 18 too.
+const partIIOpen = (info: Form540FilingInfo) =>
+  info.increasedStandardDeduction !== false && info.mustFile?.["schedule-ca"]?.value === true;
+
+/*
+ * A separate return whose spouse/RDP itemizes: "you and your spouse/RDP must
+ * either both itemize your deductions (even if the itemized deductions of one
+ * spouse/RDP are less than the standard deduction) or both take the standard
+ * deduction" (::b01). The standard deduction is 0 then (standardDeduction.ts).
+ */
+const spouseItemizes = (info: Form540FilingInfo) =>
+  info.californiaFilingStatus !== undefined &&
+  spouseItemizesSeparately(info.californiaFilingStatus, info.form540Answers);
+
+/*
+ * Line 29, the California itemized deductions: 0 with none (no Schedule A),
+ * blank while Schedule A files and line 29 waits.
+ */
+function itemizedOnly(form: Form540Form, info: Form540FilingInfo) {
+  const line29 = numberOrBlank(form["schedule-ca.5.page2.total_itemized_29"]);
+  if (line29 !== undefined) return line29;
+  if (partIIOpen(info)) return partIIUnsupported(info);
+  return info.mustFile?.["schedule-a"]?.value === true ? undefined : 0;
 }
 
 /*
- * MANUAL EDIT: Schedule CA line 30 when filed, else the standard deduction
- * (same value for non-itemizers). Schedule CA line 30 is the larger of line 29
- * and the chart's standard deduction; with line 6 checked "you may claim the
- * greater of the standard deduction or your itemized deductions" (::b02), so
- * line 18 is the larger of line 29 and the worksheet's amount.
+ * MANUAL EDIT: Schedule CA line 30 when filed: it applies line 6 and the
+ * spouse who itemizes (schedule-ca/standardDeduction.ts), so the two lines
+ * agree. While Schedule CA files and line 30 waits (federal Schedule A waits),
+ * line 18 waits too. With no Schedule CA, the same rules on line 29 alone.
  */
 export const line18Deductions: Form540Line<"line.18_deductions"> = (form, info) => {
   const fromScheduleCA = form["schedule-ca.5.page2.total_itemized_30_standard_or_itemized"];
-  if (typeof fromScheduleCA === "number") {
-    if (!lineSixChecked(info)) return fromScheduleCA;
-    const standard = standardDeduction(form, info);
-    const itemized = numberOrBlank(form["schedule-ca.5.page2.total_itemized_29"]) ?? 0;
-    return standard === undefined || itemized > standard ? itemized : standard;
-  }
-  // MANUAL EDIT: a person completes Schedule CA Part II, line 30 included; so line 18 too.
-  const partIIOpen =
-    info.increasedStandardDeduction !== false && info.mustFile?.["schedule-ca"]?.value === true;
-  if (partIIOpen) return partIIUnsupported(info);
+  if (typeof fromScheduleCA === "number") return fromScheduleCA;
+  if (partIIOpen(info)) return partIIUnsupported(info);
+  if (info.mustFile?.["schedule-ca"]?.value === true) return undefined;
+  if (spouseItemizes(info)) return itemizedOnly(form, info);
   return standardDeduction(form, info);
 };
 

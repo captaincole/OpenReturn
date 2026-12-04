@@ -166,7 +166,12 @@ describe("line 9 cases the engine does not figure", () => {
     });
     expect(run.field("form-8815", LINE_14)).toMatchObject({ unsupported: true });
     expect(run.field("schedule-b", LINE_3)).toMatchObject({ unsupported: true });
-    expect(run.value("schedule-b", LINE_4)).toBe(14042);
+    // Line 4 subtracts line 3: its gap, not line 2 alone (schedule-b-F1).
+    expect(run.field("schedule-b", LINE_4)).toMatchObject({
+      unsupported: true,
+      reason: IRA_CONTRIBUTION_GAP,
+    });
+    expect(run.field("form-1040", "line.2b")).toMatchObject({ unsupported: true });
   });
 
   /* Single, the taxpayer's W-2 only, box 13 not checked: step 3 does not send her to Pub. 590-A. */

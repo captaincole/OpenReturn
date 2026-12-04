@@ -27,7 +27,11 @@ export interface TipsFactValue {
   tipsReported: number;
   /* Line 5: the part of column (c) in months under $20 from this employer, not reported. */
   tipsUnder20InAMonth?: number;
-  /* Line 10: the part of column (c) earned as a government employee whose pay owed only the 1.45% Medicare tax. */
+  /*
+   * Line 10: the part of column (c) earned as a government employee whose pay
+   * owed only the 1.45% Medicare tax. Form 4137 subtracts only the part in line 6
+   * (not reported, not in a month under $20): at most this row's unreported tips.
+   */
   medicareOnlyGovernmentTips?: number;
   /* Form 1040 line 1c only: tickets, passes and other noncash tips (not on Form 4137). */
   noncashTips?: number;

@@ -56,6 +56,9 @@ const gift = (overrides: Partial<NoncashGiftFactValue> = {}): NoncashGiftFactVal
   appraiser,
   doneeAcknowledgment: { ein: "00-0000002", dateReceived: "06/15/2025", signerTitle: "Registrar" },
   unrelatedUse: false,
+  preparedByDonor: false,
+  disposedWithoutCertification: false,
+  fiftyPercentOrganization: true,
   ...overrides,
 });
 
@@ -109,6 +112,7 @@ describe("the deduction: bargain sales and unrelated use", () => {
       fairMarketValue: 9000,
       costBasis: 3000,
       unrelatedUse: true,
+      depreciationRecapture: 0,
     });
     expect(giftDeduction(land)).toBe(9000);
   });

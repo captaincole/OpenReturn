@@ -2,6 +2,7 @@ import { CA_CAPITAL_LOSS_CARRYOVER_KEY } from "../../../facts/index.js";
 import { resolve4797Info } from "../../../federal/4797/resolveInfo.js";
 import { missingInputs, num, type ResolverInputs } from "../../../resolverInputs.js";
 import { asFullYearResident, formOnly540Gap } from "../540nr/californiaForms.js";
+import { californiaK1Amount } from "../k1California.js";
 import type { CaliforniaSection1231Gain } from "../schedule-d-1/filingInfo.js";
 import { resolveScheduleD1Info } from "../schedule-d-1/resolveInfo.js";
 import { capitalFiguresWith, federalCapitalLossCarryover } from "../schedule-d-ca/resolveInfo.js";
@@ -36,17 +37,31 @@ function section1231AsResident(inputs: ResolverInputs): {
   return { gain: resident.californiaSection1231Gain, gap: undefined };
 }
 
-/* Lines 1 to 9 and 11, with the gap of an amount the lines cannot carry. */
+/* Lines 1 to 9 and 11, with the gap of an amount line 1 cannot carry. */
 function figuresOf(
   inputs: ResolverInputs,
   carryover: number | undefined,
   carryoverMissing: boolean,
 ): ScheduleD540NRFigures {
-  const sources = federalSourcesNotCarried(inputs);
   const section1231 = section1231AsResident(inputs);
-  const figures = capitalFiguresWith(inputs, carryover, carryoverMissing, section1231.gain);
-  return withSourceGaps(figures, sources.gap ?? section1231.gap, sources.line2Gap);
+  const figures = capitalFiguresWith(
+    inputs,
+    carryover,
+    carryoverMissing,
+    section1231.gain,
+    k1CapitalGain(inputs),
+  );
+  return withSourceGaps(figures, federalSourcesNotCarried(inputs) ?? section1231.gap);
 }
+
+/*
+ * Line 2: "Combine gain(s) and loss(es) from all California Schedule(s) K-1"
+ * (ca-540nr-sched-d-inst-2025::sec::line-2-net-gain-or-loss-shown-on-california-schedule-s-k-1-100s-541-565-and-568::b01),
+ * the same amount Schedule D (540) line 2 takes: each K-1 holding whose federal
+ * net gain reaches federal Schedule D lines 5 and 12 states it.
+ */
+const k1CapitalGain = (inputs: ResolverInputs) =>
+  californiaK1Amount(inputs, ["schedule_d_line_5", "schedule_d_line_12"], "californiaCapitalGain");
 
 /*
  * Schedule D (540NR): who files (mustFile.ts), line 6's question, and lines 1
@@ -62,9 +77,11 @@ export function resolveScheduleD540NRInfo(inputs: ResolverInputs): ScheduleD540N
     files && federalCapitalLossCarryover(inputs) > 0
       ? missingInputs({ [CA_CAPITAL_LOSS_CARRYOVER_KEY]: californiaCarryover })
       : [];
+  // Line 2: each K-1 holding with a federal capital gain states its California gain.
+  const k1Asked = files ? k1CapitalGain(inputs).waitingKeys : [];
   const base = {
     mustFile: { "schedule-d-540nr": resolution },
-    missingInputs: { "schedule-d-540nr": asked },
+    missingInputs: { "schedule-d-540nr": [...asked, ...k1Asked] },
   };
   if (!files) return base;
   return {

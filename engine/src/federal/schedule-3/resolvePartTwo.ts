@@ -1,5 +1,5 @@
 /*
- * The resolver side of Schedule 3 lines 10, 11, 13a, 13b and 13d: the amounts
+ * The resolver side of Schedule 3 lines 10, 11, 13a, 13b, 13d and 13z's 1062NL: the amounts
  * in whole dollars, from the facts alone, so that Schedule 3 and Form 1040
  * line 31 both read them from the filing info (partTwo.ts).
  */
@@ -8,6 +8,7 @@ import {
   CLAIM_OF_RIGHT_KEYS,
   CLAIM_OF_RIGHT_METHODS,
   ESTIMATED_TAX_KEYS,
+  FARMER_ESTIMATED_TAX_KEYS,
   isW2FactKey,
   type ClaimOfRightMethod,
   type W2FactValue,
@@ -21,8 +22,9 @@ import {
   w2Owner,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import { TRIGGERED_THIS_YEAR } from "../965-a/liabilityLines.js";
+import { SECTION_1062_SHARE } from "../2210-f/lines.js";
 import { resolve965AInfo } from "../965-a/resolveInfo.js";
+import type { Section965Triggered } from "../965-a/triggered.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
 import { excessSocialSecurityOf, type ExcessSocialSecurity } from "./excessSocialSecurity.js";
 import type { Schedule3PartTwoInfo } from "./filingInfo.js";
@@ -30,9 +32,6 @@ import { claimOfRightCredit, repaymentTakesCredit } from "./lines.js";
 
 const UNPLACED_W2_GAP =
   "A W-2 on this joint return names neither spouse, and line 11 is figured separately for each spouse (irs-1040-inst-2025::sec::line-11-2::b01).";
-
-export const DEFERRED_965_GAP =
-  "Form 965-A has a 2025 triggering event of a deferred S corporation net 965 tax liability: with an installment election, line 13d takes the amount still to be paid in later years (irs-1040-inst-2025::sec::line-13d::b01), and the engine does not figure a triggered liability (federal/965-a/QUESTIONS.md, item 14).";
 
 const PEOPLE = ["taxpayer", "spouse"] as const;
 
@@ -127,26 +126,48 @@ function claimOfRight(inputs: ResolverInputs): {
 
 /*
  * Line 13d: "If you elected to pay your net 965 tax liability in installments,
- * report the deferred amount on line 13d" (irs-1040-inst-2025::sec::line-13d::b01).
+ * report the deferred amount on line 13d. Enter the amount of net 965 tax
+ * liability remaining to be paid in future years" (irs-1040-inst-2025::sec::line-13d::b01).
  * A net 965 tax liability arises in an inclusion year, and section 965 reaches
  * only "the last taxable year of a deferred foreign income corporation which
  * begins before January 1, 2018" (usc-26-2025::sec::s965::a), so a 2025
- * return has none of its own: the line is blank by rule. The one 2025 case is a
- * triggering event of a deferred S corporation liability on Form 965-A, which
- * the engine does not figure: the gap.
+ * return has none of its own. The one 2025 case is a triggering event of a
+ * deferred S corporation liability with an installment election: the part of
+ * it left after the year 1 installment (federal/965-a/triggered.ts).
  */
-function deferredSection965Gap(inputs: ResolverInputs): string | undefined {
-  const form = resolve965AInfo(inputs).form965A;
-  if (form === undefined) return undefined;
-  const triggered =
-    form.lines.some((line) => line?.gap === TRIGGERED_THIS_YEAR) ||
-    form.partIV.some((row) => row.gap === TRIGGERED_THIS_YEAR);
-  return triggered ? DEFERRED_965_GAP : undefined;
+function deferredSection965(inputs: ResolverInputs): Section965Triggered["deferred"] {
+  const triggered = resolve965AInfo(inputs).section965Triggered;
+  if (triggered === undefined) return 0;
+  return triggered.deferred;
+}
+
+/*
+ * Line 13z, "1062NL": "If you made the election to defer net income tax
+ * attributable to the gain on the sale or exchange of qualified farmland
+ * property, use Form 1062 to figure the amount of your applicable net tax
+ * liability. On line 13z, enter 75% of your applicable net tax liability from
+ * Form 1062, line 14" (irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01;
+ * 26 U.S.C. 1062(a), (b)(1): the first of four installments is due with this
+ * return). The answer states Form 1062 line 14, the one fact Forms 2210 and
+ * 2210-F read too; undefined with none. A calculated line: nearest dollar.
+ */
+function farmlandTaxDeferred(inputs: ResolverInputs): number | undefined {
+  const liability = num(inputs, FARMER_ESTIMATED_TAX_KEYS.section1062NetTaxLiability);
+  return liability !== undefined && liability > 0
+    ? roundDollars(SECTION_1062_SHARE * liability)
+    : undefined;
 }
 
 export interface Schedule3PartTwo extends Schedule3PartTwoInfo {
   /* The answers line 13b waits for; the resolver lists them while the schedule files. */
   claimOfRightMissing: string[];
+}
+
+/* Line 13d's slots: the amount above 0, the gap, or the wait. */
+function deferredSection965Slots(deferred: Section965Triggered["deferred"]) {
+  if (deferred === undefined) return { schedule3DeferredSection965Waits: true };
+  if (typeof deferred === "string") return { schedule3DeferredSection965Gap: deferred };
+  return { schedule3DeferredSection965: deferred > 0 ? deferred : undefined };
 }
 
 export function resolveSchedule3PartTwo(inputs: ResolverInputs): Schedule3PartTwo {
@@ -161,7 +182,8 @@ export function resolveSchedule3PartTwo(inputs: ResolverInputs): Schedule3PartTw
     schedule3ClaimOfRightCredit: repayment.credit,
     schedule3ClaimOfRightGap: repayment.gap,
     schedule3ClaimOfRightWaits: repayment.missing.length > 0 ? true : undefined,
-    schedule3DeferredSection965Gap: deferredSection965Gap(inputs),
+    ...deferredSection965Slots(deferredSection965(inputs)),
+    schedule3FarmlandTaxDeferred: farmlandTaxDeferred(inputs),
     claimOfRightMissing: repayment.missing,
   };
 }

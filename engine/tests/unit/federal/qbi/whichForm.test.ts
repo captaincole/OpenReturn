@@ -162,3 +162,53 @@ describe("the QBI forms by the bound", () => {
     ]);
   });
 });
+
+/*
+ * Law audit 8995-a-F1: "Use this form if your taxable income, before your
+ * qualified business income deduction, is above $197,300"
+ * (irs-8995a-face-2025::sec::face-header::b01). Schedule E Part I rents and a
+ * Form 4835 farm rental reach AGI through Schedule 1 line 5, so the bound
+ * counts them.
+ */
+describe("8995-a-F1: rents in the bound", () => {
+  const rental = (rentsReceived: number): Fact => ({
+    key: "rental.property.duplex",
+    category: "rental",
+    value: {
+      propertyType: "multi_family_residence",
+      fairRentalDays: 365,
+      personalUseDays: 0,
+      rentsReceived,
+      qualifiedBusiness: true,
+      specifiedService: false,
+    },
+  });
+  const farmRental = (productionIncome: number): Fact => ({
+    key: "farm_rental.north",
+    category: "rental",
+    value: { activelyParticipated: true, productionIncome, expenses: { taxes: 10000 } },
+  });
+
+  // 300,000 - 15,750 = 284,250, above 197,300.
+  it("a single landlord with $300,000 of rent files Form 8995-A", () => {
+    expect(qbiFormByIncome(inputs([rental(300000)], "single", "standard"))).toBe("form-8995-a");
+  });
+
+  // Line 7 300,000 less line 31 10,000 = 290,000; less 15,750 = 274,250.
+  it("a farm rental's net income counts: Form 8995-A", () => {
+    expect(
+      qbiFormByIncome(
+        inputs([w2(1000), business(15000), farmRental(300000)], "single", "standard"),
+      ),
+    ).toBe("form-8995-a");
+  });
+
+  // 1,000 + 15,000 + 190,000 - 10,000 = 196,000; less 15,750 = 180,250: Form 8995.
+  it("a farm rental's expenses come off: Form 8995 below the threshold", () => {
+    expect(
+      qbiFormByIncome(
+        inputs([w2(1000), business(15000), farmRental(190000)], "single", "standard"),
+      ),
+    ).toBe("form-8995");
+  });
+});

@@ -6,12 +6,15 @@
  * the same numbers with their own accessor.
  */
 
-import { atLeast, numberOrBlank, sum } from "../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { FilingStatus } from "../../values.js";
 import { computeQdcg, type QdcgBreakdown } from "../../worksheets/qdcg.js";
 import { qdcgInputsFromReturn } from "../1040/qdcgInputs.js";
+import { rowWaits, type BoxedTrade } from "../8949/copyPlan.js";
+import { columnH } from "../8949/lines.js";
 import { negativeReportingYearTax } from "../8978/receivers.js";
+import { section962Tax } from "../section962Tax.js";
 import type { Form1116FilingInfo } from "./filingInfo.js";
 
 export type Accessor = { readonly [fieldId: string]: unknown };
@@ -23,7 +26,7 @@ export interface ReturnAmounts {
   line3e: number;
   /* Schedule A line 8e when the return itemizes; 0 when it does not. */
   homeMortgageInterest: number;
-  /* Interest apportioned by the asset method: investment, student loan and car loan interest. */
+  /* Interest apportioned by the asset method: investment, business, passive activity, student loan and car loan interest. */
   otherInterestExpense: number;
   /* Line 18 before the worksheet: 1040 line 11b − line 14 + Schedule 1-A line 37 (may be below 0). */
   limitTaxableIncome: number;
@@ -74,17 +77,22 @@ function line3a(form: Accessor, info: Form1116FilingInfo): number | Unsupported 
 const line3b = (form: Accessor) =>
   atLeast(0, sum(form["schedule-1.1.line.26"]) - sum(form["schedule-1.1.line.21"]));
 
-const SCHEDULE_D_GAIN_LINES = [
+/* The Schedule D lines that report Form 8949's sales: each box's net (boxLines.ts), and lines 1a and 8a. */
+const SALE_LINES = [
   "0.line.1a_gain_loss",
   "0.line.1b_gain_loss",
   "0.line.2_gain_loss",
   "0.line.3_gain_loss",
-  "0.line.4_short_term_gain_other_forms",
-  "0.line.5_net_short_term_passthrough",
   "0.line.8a_gain_loss",
   "0.line.8b_gain_loss",
   "0.line.9_gain_loss",
   "0.line.10_gain_loss",
+];
+
+/* The other gain lines: amounts other forms and the K-1s report net, and capital gain distributions. */
+const OTHER_GAIN_LINES = [
+  "0.line.4_short_term_gain_other_forms",
+  "0.line.5_net_short_term_passthrough",
   "0.line.11_long_term_gain_other_forms",
   "0.line.12_net_long_term_passthrough",
   "0.line.13_capital_gain_distributions",
@@ -94,15 +102,43 @@ const OTHER_INCOME_LINES = ["8b", "8c", "8e", "8f", "8g", "8h", "8i", "8j", "8k"
   .concat(["8n", "8o", "8p", "8q", "8r", "8s", "8t", "8u", "8v", "8z"])
   .map((line) => `schedule-1.0.line.${line}`);
 
+/* Every sale on every copy of Form 8949. */
+const salesOf = (info: Form1116FilingInfo): BoxedTrade[] =>
+  (info.form8949Copies ?? []).flatMap((copy) => [
+    ...(copy.partI?.rows ?? []),
+    ...(copy.partII?.rows ?? []),
+  ]);
+
+/*
+ * One sale's gain: Form 8949 column (h) as the row prints it, the whole-dollar
+ * (d) less (e), plus (g) (8949/lines.ts columnH); 0 for a loss. A sale whose
+ * amounts wait or cannot be converted counts 0: Form 1040 line 7a waits or is
+ * a gap with it, and so does line 18.
+ */
+function saleGain(sale: BoxedTrade): number {
+  if (rowWaits(sale) || sale.rateGap !== undefined || sale.basis === undefined) return 0;
+  const proceeds = roundDollars(sale.trade.proceeds);
+  const basis = roundDollars(sale.basis);
+  return atLeast(0, columnH(proceeds, basis, sale.adjustment?.amount ?? 0));
+}
+
 /*
  * Capital and ordinary gains "before subtracting any losses"
- * (irs-1116-inst-2025::sec::lines-3d-and-3e::b01): each Schedule D line above
- * 0, carryovers left out; without Schedule D, Form 1040 line 7a. A line nets
- * its own sales; the engine does not split it (QUESTIONS.md).
+ * (irs-1116-inst-2025::sec::lines-3d-and-3e::b01). A Schedule D line nets its
+ * own sales, so the sales count one by one from Form 8949: each gain, cents
+ * kept. With no sale on Form 8949 the sale lines count when above 0 (lines 1a
+ * and 8a, which the engine leaves blank, schedule-d-1). The lines that other
+ * forms and the K-1s fill report net amounts, and count when above 0;
+ * carryovers are left out. Without Schedule D, Form 1040 line 7a.
  */
 function capitalGains(form: Accessor, info: Form1116FilingInfo): number {
   if (!files(info, "schedule-d")) return atLeast(0, form["form-1040.line.7a"]);
-  return sum(...SCHEDULE_D_GAIN_LINES.map((line) => atLeast(0, form[`schedule-d.${line}`])));
+  const sales = salesOf(info);
+  const saleGains =
+    sales.length > 0
+      ? sum(...sales.map(saleGain))
+      : sum(...SALE_LINES.map((line) => atLeast(0, form[`schedule-d.${line}`])));
+  return sum(saleGains, ...OTHER_GAIN_LINES.map((line) => atLeast(0, form[`schedule-d.${line}`])));
 }
 
 /* Schedule 1 Part I in gross: business gross income, rents and royalties received, the other income above 0. */
@@ -162,6 +198,16 @@ export function grossIncomeAllSources(
  * Schedule 2 line 1z, less any Form 4972 tax on line 16. A negative Form 8978
  * line 14 lowers it; a positive one is already in line 16; "If, after your
  * adjustment, the amount of your tax is zero or less, enter -0-" (::line-20::b02).
+ * The tax of a section 962 election on line 16 is left out: "Do not include
+ * in the amount of your total U.S. tax liability ... the amount of your U.S.
+ * tax liability computed with respect to amounts subject to section 962"
+ * (irs-pub-514-2025::sec::limit-on-the-credit::b02, ::b03), where the Form
+ * 1116 instructions send an elector ("see sections 960 and 962 and Pub. 514",
+ * irs-1116-inst-2025::sec::foreign-taxes-eligible-for-a-credit::b03); its
+ * credit is Form 1118's, "only against your separately computed U.S. tax
+ * liability" (irs-pub-514-2025::sec::limit-on-the-credit::b04). Line 16 holds
+ * that tax less the Form 1118 credit, so the part taken out is the amount line
+ * 16 holds (federal/section962Tax.ts).
  */
 export function regularTaxForCredit(
   form: Accessor,
@@ -171,8 +217,14 @@ export function regularTaxForCredit(
   if (typeof partnerReduction !== "number") return partnerReduction;
   const line16 = numberOrBlank(form["form-1040.line.16"]);
   if (line16 === undefined) return undefined;
+  const electionTax = section962Tax(info);
+  if (typeof electionTax !== "number") return electionTax;
   const form4972Tax = files(info, "form-4972") ? sum(info.form4972Tax) : 0;
-  const tax = line16 - form4972Tax + sum(form["schedule-2.0.line.1z_total_lines_1a_through_1y"]);
+  const tax =
+    line16 -
+    form4972Tax -
+    electionTax +
+    sum(form["schedule-2.0.line.1z_total_lines_1a_through_1y"]);
   return partnerReduction > 0 ? atLeast(0, tax - partnerReduction) : tax;
 }
 
@@ -183,6 +235,32 @@ function qdcgOf(form: Accessor, info: Form1116FilingInfo, filingStatus: FilingSt
   if (taxable === undefined) return undefined;
   const qualified = sum(form["form-1040.line.3a"]);
   return computeQdcg(qdcgInputsFromReturn(form, taxable, qualified, filingStatus)).breakdown;
+}
+
+/* Schedule E lines 12 and 13 of each property column (Part I has three). */
+const RENTAL_INTEREST_LINES = ["a", "b", "c"].flatMap((column) => [
+  `schedule-e.0.line.12_mortgage_interest_${column}`,
+  `schedule-e.0.line.13_other_interest_${column}`,
+]);
+
+/*
+ * Line 4b: "Other interest expense includes investment interest, interest
+ * incurred in a trade or business, passive activity interest, deductible
+ * student loan interest, and qualified passenger vehicle loan interest"
+ * (irs-1116-inst-2025::sec::line-4b::b01): Schedule A line 9, Schedule C lines
+ * 16a and 16b, Schedule E lines 12 and 13 (a rental is a business or passive
+ * activity: 26 CFR 1.861-9T(d)(1)(i), (iii), (iv)), Schedule 1 line 21 and
+ * Schedule 1-A line 30. More than one Schedule C is already a line 3e gap.
+ */
+function otherInterestExpense(form: Accessor, itemizes: boolean): number {
+  return sum(
+    itemizes ? form["schedule-a.0.line.9_investment_interest"] : 0,
+    form["schedule-c.0.line.16a"],
+    form["schedule-c.0.line.16b"],
+    ...RENTAL_INTEREST_LINES.map((line) => form[line]),
+    form["schedule-1.1.line.21"],
+    form["schedule-1-a.1.line.30_car_loan_interest_deduction"],
+  );
 }
 
 export function returnAmounts(
@@ -212,11 +290,7 @@ export function returnAmounts(
     homeMortgageInterest: itemizes
       ? sum(form["schedule-a.0.line.8e_total_mortgage_interest_points"])
       : 0,
-    otherInterestExpense: sum(
-      itemizes ? form["schedule-a.0.line.9_investment_interest"] : 0,
-      form["schedule-1.1.line.21"],
-      form["schedule-1-a.1.line.30_car_loan_interest_deduction"],
-    ),
+    otherInterestExpense: otherInterestExpense(form, itemizes),
     limitTaxableIncome:
       line11b - line14 + sum(form["schedule-1-a.1.line.37_enhanced_senior_deduction"]),
     qdcg: qdcg as QdcgBreakdown,

@@ -7,6 +7,8 @@
  */
 
 import {
+  FOREIGN_TAX_CREDIT_KEYS,
+  NET_INVESTMENT_INCOME_KEYS,
   PRIOR_YEAR_KEYS,
   makePficFundFactKey,
   makeW2FactKey,
@@ -133,6 +135,8 @@ export const pacificRim: PficFundFactValue = {
     perUnitPerDay: { ordinaryEarnings: 0.0087685388, netCapitalGain: 0.0050579909 },
     unitDays: 438000,
     distributionsPerUnit: [{ date: "2025-11-14", amountPerUnit: 6.75, units: 1200 }],
+    // The $2,044 beyond 2025's inclusions is the 2023 inclusion (below): not taxed again.
+    previouslyIncludedDistributions: 2044,
   },
   /*
    * The $8,100 distribution is first out of 2025's earnings ($6,056, lines 6c
@@ -184,6 +188,24 @@ export const leaneFacts: TaxFactRow[] = [
     pacificRim,
     "PFIC Annual Information Statement (docs/03-pfic-pacific-rim.pdf) and account statement (docs/04-pfic-pacific-rim-account.pdf); unit days and section 1294 elections from Leane's records and earlier Forms 8621.",
   ),
+  /*
+   * Form 8960 lines 6 and 13: the $8,100 distribution is $6,056 out of 2025's
+   * inclusions, then $2,044 out of the 2023 section 1293(a) inclusion (the
+   * 2023 section 1294 election's earnings). No section 1.1411-10(g) election:
+   * a dividend for the NIIT (Regulations section 1.1411-10(c)(1)(i)(A)).
+   */
+  fact(
+    "investment_income",
+    NET_INVESTMENT_INCOME_KEYS.qefEarlierInclusionDistributions,
+    2044,
+    "Leane's records: the 2023 Form 8621 inclusion, never taken into account as net investment income.",
+  ),
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0, "Verbal, 2026-11-23: none."),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, "Verbal, 2026-11-23: none."),
+  fact(
+    "foreign",
+    FOREIGN_TAX_CREDIT_KEYS.someTaxNotCreditable,
+    false,
+    "Verbal, 2026-11-23: all of the foreign tax is creditable (the common case).",
+  ),
 ];

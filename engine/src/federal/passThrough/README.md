@@ -57,7 +57,7 @@ layers, and each layer reads only the one before it.
 | --- | --- | --- | --- |
 | 1120-S | box 1 ordinary business income or allowed loss, nonpassive | `schedule_e_part_ii` | Schedule E line 28 (i) or (k); a carried loss allowed now on its own "PYA" row (`schedule-e/partII.ts`) |
 | 1120-S | box 4 interest, box 5a ordinary dividends, box 5b qualified dividends | `interest_list`, `dividend_list`, `qualified_dividends` | Schedule B payer rows; Form 1040 lines 2b, 3b, 3a |
-| 1120-S | box 7, box 8a net short-term and long-term gain or allowed loss | `schedule_d_line_5`, `schedule_d_line_12` | Schedule D lines 5 and 12 |
+| 1120-S | box 7, box 8a net short-term and long-term gain or allowed loss; boxes 8b, 8c | `schedule_d_line_5`, `schedule_d_line_12`; `schedule_d_line_18`, `schedule_d_line_19` | Schedule D lines 5 and 12; the 28% Rate Gain Worksheet line 4 and the Unrecaptured Section 1250 Gain Worksheet line 5 (lines 18 and 19) |
 | 1120-S | box 12 charitable contributions, allowed | `schedule_a_line_11` | Schedule A line 11 for code A (cash, 60%); any other code is unsupported there |
 | 1120-S | box 16 code A tax-exempt interest | `form_1040_line_2a` | Form 1040 line 2a |
 | 1120-S | box 16 codes B, C, D, E | `form_7203` | the basis computation only (Form 7203 lines 3k, 8a, 6, and Part II line 19); a gain on the repayment stops the K-1 |
@@ -68,7 +68,7 @@ layers, and each layer reads only the one before it.
 | 1065 | box 1, boxes 2 and 3 | `schedule_e_part_ii` | Schedule E line 28: (h) passive income, (g) the passive loss Form 8582 allows, (k) or (i) for a business the partner materially participated in; an entire disposition with an overall loss in (g), its carried passive loss on a "PYA" row |
 | 1065 | boxes 4a, 4b, 4c guaranteed payments | `schedule_e_part_ii` | column (k); box 4c only for the part above 4a and 4b. Rentals and guaranteed payments next to box 1 go on separate line 28 rows that follow it, described in column (a) (irs-1040se-inst-2025::sec::line-28::b01) |
 | 1065 | box 5, box 6a, box 6b | `interest_list`, `dividend_list`, `qualified_dividends` | Schedule B payer rows; Form 1040 lines 2b, 3b, 3a |
-| 1065 | box 8, box 9a; boxes 9b, 9c | `schedule_d_line_5`, `schedule_d_line_12`; `schedule_d_line_18`, `schedule_d_line_19` | Schedule D lines 5 and 12; lines 18 and 19 are unsupported there |
+| 1065 | box 8, box 9a; boxes 9b, 9c | `schedule_d_line_5`, `schedule_d_line_12`; `schedule_d_line_18`, `schedule_d_line_19` | Schedule D lines 5 and 12; the 28% Rate Gain Worksheet line 4 and the Unrecaptured Section 1250 Gain Worksheet line 5 (lines 18 and 19) |
 | 1065 | box 13 codes A to G | `schedule_a_line_11` | code A on line 11; the others are unsupported there |
 | 1065 | box 18 code A; codes B, C; box 19 | `form_1040_line_2a`; `partner_basis` | Form 1040 line 2a; the Partner's Basis Worksheet only (box 19 code C is line 8c, Form 7217 column (e) of each distribution fact, `federal/7217`; codes other than A and C are unsupported there) |
 | 1065 | box 20 code Z statement | `qbi` | one more business on Form 8995 or 8995-A, its QBI scaled to the allowed loss |
@@ -101,12 +101,16 @@ that do have a route still reach their lines. A test runs every row of the
 three tables through the limits and routes, and fails when a row is neither
 routed nor reported (`tests/unit/federal/passThrough/boxTables.test.ts`).
 
-**A K-1 reported differently stops.** A Form 8082 notice
-(`facts/kinds/inconsistentTreatment.ts`) that reports items of a received
-K-1 differently makes the K-1 unsupported with no item allowed: the engine
-has no override of a K-1 item, and the return must not use the printed
-amounts (`federal/8082/QUESTIONS.md`). With no K-1 by the due date, the K-1
-fact holds the owner's estimates and nothing stops.
+**A K-1 reported differently takes the owner's amounts.** A Form 8082
+notice (`facts/kinds/inconsistentTreatment.ts`) that reports a box of a
+received K-1 at another amount gives that box column (d) before the box
+tables (`k1AsReported` in `items.ts`), so every item, limit, route and
+credit form reads the owner's amount; the K-1 fact stays as printed for
+Form 8082's column (c). An item the engine cannot apply (a change of
+treatment, an item with no single K-1 box) makes the K-1 unsupported with
+no item allowed, so the return never uses the printed amounts
+(`federal/8082/QUESTIONS.md`). With no K-1 by the due date, the K-1 fact
+holds the owner's estimates and nothing changes.
 
 ## What this first step handles
 
@@ -129,7 +133,7 @@ fact holds the owner's estimates and nothing stops.
   own 1099 amounts (scenario `mat`). Losses and deductions of a trust K-1
   stay unsupported.
 - An S corporation shareholder with fewer shares at the end of the year than
-  at the start: the sale needs Form 7203, so the K-1 stops at the basis stage.
+  at the start: the sale needs Form 7203 (see the third step).
 - Guaranteed payments printed only as the box 4c total count in the income
   upper bound.
 
@@ -161,9 +165,17 @@ fact holds the owner's estimates and nothing stops.
   C), the section 1.1367-1(g) election, and the owner's stated adjustments
   for lines 3j, 3l, 3m, 8b, 8c and 13 (`stockBasis.ts`). A K-1 with a credit
   waits for the line 8c answer.
+- A disposal of stock (`disposal.ts`): part of it files two Forms 7203, the
+  first for the shares sold to the day of the sale (their share-days of each
+  item, the holding's `partialDisposal`), the second for every share to the
+  year end with the first form's line 15 on line 13; all of it loses the
+  losses the basis does not cover, unless the stock went to a spouse
+  (`disposedToSpouse`). The gain or loss on the sale is a Form 8949 row from
+  a trade fact. A box 16 amount printed "STMT", depletion, investment credit
+  property, Schedule K-3 and loans on item I wait for the Form 7203 answers
+  (`basisAnswers.ts`).
 - Not yet: the gain of a distribution above stock basis or of a loan
-  repayment (Form 8949, Form 4797), a sale of stock, and a carried loss on
-  Form 8995-A. Each is unsupported with a reason. With an excess business loss and two or more businesses
+  repayment (Form 8949, Form 4797), and a carried loss on Form 8995-A. Each is unsupported with a reason. With an excess business loss and two or more businesses
   with a loss on Form 461, a QBI line that adds a losing business is a gap;
   with one, the excess comes off that business's QBI loss
   (`qbi/excessBusinessLoss.ts`).

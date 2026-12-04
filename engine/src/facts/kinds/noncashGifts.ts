@@ -206,10 +206,71 @@ export interface NoncashGiftFactValue {
    * The donee uses, or is expected to use, the property for a purpose
    * unrelated to its exempt function (the Part V question). Tangible personal
    * property put to an unrelated use deducts at most its basis
-   * (irs-pub-526-2025::sec::capital-gain-property::b02, ::b04). Absent: no.
+   * (irs-pub-526-2025::sec::capital-gain-property::b02, ::b04). Asked of
+   * tangible personal property that may have gained in value, and of every
+   * Section B gift (the Part V question).
    */
   unrelatedUse?: boolean;
+  /*
+   * true when the donee is a 50% limit organization (Pub. 526's first
+   * category: a church, a school, a hospital, a publicly supported charity, a
+   * government unit, a private operating foundation, ...) and the gift is made
+   * "to" it; false for any other qualified organization (a private
+   * nonoperating foundation, a veterans' post, a fraternal society, a
+   * cemetery) or a gift "for the use of" one, held in trust for it
+   * (irs-pub-526-2025::sec::types-of-qualified-organizations-2::b01–b03).
+   * Read for the limits by percentage of AGI only when the answer
+   * `charitable.all_to_fifty_percent_organizations` is false.
+   */
+  fiftyPercentOrganization?: boolean;
   passThrough?: NoncashGiftPassThrough;
+  /*
+   * Held more than 1 year, as the taxpayer states it, when `dateAcquired` is
+   * missing or gives only the month (column (e) asks an approximate date).
+   * Read only when the dates do not settle it. Asked of a gift whose holding
+   * period changes its deduction (federal/8283/reductions.ts).
+   */
+  heldOverOneYear?: boolean;
+  /*
+   * The donor created the property (a painting, a manuscript, letters, a
+   * musical work), or received it from its creator with the creator's basis
+   * (usc-26-2025::sec::s1221::a-3); or it is taxidermy that the donor
+   * prepared, stuffed or mounted, or paid to have prepared (usc-26-2025::sec::s170::e-1-B-iv).
+   * Either way the deduction is at most the basis; for taxidermy the basis is
+   * only the cost of preparing, stuffing and mounting (irs-pub-526-2025::sec::taxidermy-property::b01).
+   * Asked of art, collectibles and other property that may have gained in value.
+   */
+  preparedByDonor?: boolean;
+  /*
+   * Business or rental property: the gain that would have been ordinary
+   * income because of depreciation (section 1245 or 1250 recapture) had the
+   * property been sold at its FMV on the date of the gift
+   * (irs-pub-526-2025::sec::ordinary-income-property::b01). 0 when the
+   * property was never depreciated. Asked of equipment and real estate that
+   * may have gained in value.
+   */
+  depreciationRecapture?: number;
+  /*
+   * The donee is a private nonoperating foundation that is not a 50% limit
+   * organization (irs-pub-526-2025::sec::capital-gain-property::b03). Asked
+   * when `fiftyPercentOrganization` is false and the gift is capital gain
+   * property other than publicly traded stock.
+   */
+  privateNonoperatingFoundation?: boolean;
+  /*
+   * Tangible personal property with a claimed value over $5,000 that the
+   * donee sold, traded or otherwise disposed of in the year of the gift,
+   * without certifying its exempt use (on Form 8282 Part IV): the deduction is
+   * at most the basis (usc-26-2025::sec::s170::e-1-B-i; irs-8283-inst-2025::sec::fair-market-value-fmv::b03).
+   */
+  disposedWithoutCertification?: boolean;
+  /*
+   * A gift of an earlier year whose deduction carries over to this return
+   * (`charitable.carryover`): Form 8283 lists it again for the carryover year
+   * (irs-8283-inst-2025::sec::when-to-file::b01), and Schedule A line 12 does
+   * not count it. The year of the gift.
+   */
+  carriedOverFromYear?: number;
 }
 
 export interface NoncashGiftFact {
@@ -217,6 +278,44 @@ export interface NoncashGiftFact {
   gift: NoncashGiftFactValue;
   factKey: string;
 }
+
+/*
+ * true when every gift of the year, in cash and in property, went "to" a 50%
+ * limit organization (irs-pub-526-2025::sec::types-of-qualified-organizations-2::b01–b03:
+ * churches, schools, hospitals, publicly supported charities, government
+ * units, private operating foundations, ...). A boolean.
+ */
+export const ALL_TO_FIFTY_PERCENT_ORGANIZATIONS = "charitable.all_to_fifty_percent_organizations";
+
+/*
+ * The election of usc-26-2025::sec::s170::b-1-C-iii: capital gain property
+ * given to 50% limit organizations deducts its basis, under the 50% limit
+ * instead of the 30% limit (irs-8283-inst-2025::sec::fair-market-value-fmv::b03).
+ * A decision; absent, the election is not made.
+ */
+export const CAPITAL_GAIN_FIFTY_PERCENT_ELECTION =
+  "decisions.charitable.capital_gain_fifty_percent_election";
+
+/*
+ * Not a question: the key clears when each noncash gift of the stated total
+ * `charitable.noncash` is recorded as its own gift fact. Listed while that
+ * total is over $500 with no gift facts, because a deduction over $500 needs
+ * Form 8283 (irs-1040sa-inst-2025::sec::line-12::b01).
+ */
+export const NONCASH_GIFT_FACTS_NEEDED = "charitable.noncash_gift_facts";
+
+/*
+ * A boolean, asked when `charitable.carryover` is above 0: the carryover
+ * includes a gift of property listed on a Form 8283 in the year of the gift.
+ * Form 8283 is filed again for each carryover year (irs-8283-inst-2025::sec::when-to-file::b01).
+ */
+export const CARRYOVER_FROM_FORM_8283_GIFT = "charitable.carryover_from_form_8283_gift";
+
+/*
+ * Not a question: the key clears when each gift of an earlier year behind the
+ * carryover is recorded as its own gift fact with `carriedOverFromYear`.
+ */
+export const CARRYOVER_GIFT_FACTS_NEEDED = "charitable.carryover_gift_facts";
 
 const NONCASH_GIFT_CATEGORY = "charitable";
 const NONCASH_GIFT_PREFIX = "charitable.noncash_gift.";

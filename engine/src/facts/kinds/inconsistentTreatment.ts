@@ -14,9 +14,10 @@
  * The K-1 fact is the boxes as printed. When no K-1 arrived by the due date,
  * the instructions say to report estimated amounts (lines-8-through-11-
  * inconsistent-treatment::b01): the K-1 fact then holds the estimates, and
- * `k1Status` says so. The engine has no override of a K-1 item, so a
- * received K-1 that this notice reports differently stops the K-1 on the
- * return (federal/passThrough/routing.ts, k1sReportedDifferently).
+ * `k1Status` says so. On a received K-1, an item that changes only a box's
+ * amount gives the return that box at the owner's amount
+ * (federal/passThrough/items.ts, k1sReportedDifferently); any other item
+ * stops the K-1 on the return (federal/passThrough/routing.ts).
  */
 
 import { datePartsOf, nineDigitsOf } from "./disclosureStatement.js";
@@ -40,6 +41,19 @@ export type InconsistentEntityType = (typeof INCONSISTENT_ENTITY_TYPES)[number];
  */
 export const K1_STATUSES = ["received", "not_received", "return_not_filed"] as const;
 export type K1Status = (typeof K1_STATUSES)[number];
+
+/*
+ * A schedule the entity did not give by the due date of the return
+ * (part-iii-explanations::b01): "Schedule K-1 (Schedule K-3, Schedule Q,
+ * and/or foreign trust statement) not received."
+ */
+export const NOT_RECEIVED_DOCUMENTS = [
+  "schedule_k1",
+  "schedule_k3",
+  "schedule_q",
+  "foreign_trust_statement",
+] as const;
+export type NotReceivedDocument = (typeof NOT_RECEIVED_DOCUMENTS)[number];
 
 /* A box of the K-1, as K1Box names it ("1"; "13" with code "A"). */
 export interface K1BoxRef {
@@ -86,8 +100,33 @@ export interface InconsistentTreatmentFactValue {
   items: InconsistentItem[];
   /* Part III for an item that is not a monetary amount ("the percentage shown as your ownership of capital"). */
   otherExplanations?: string[];
-  /* The partnership has an election out of the BBA rules in effect: it may not use Form 8082 (who-may-not-file::b01). */
+  /*
+   * The partnership (or the REMIC, treated as one: section 860F(e)) has an
+   * election out of the BBA rules in effect: no Form 8082 (who-may-not-file::b01, ::b03).
+   */
   electedOutOfBba?: boolean;
+  /*
+   * The schedules not received by the due date, for Part III. Absent: the
+   * entity's own schedule (Schedule Q for a REMIC, else Schedule K-1). Asked
+   * for a trust with no K-1 named: a K-1 or a foreign trust statement.
+   */
+  documentsNotReceived?: NotReceivedDocument[];
+  /*
+   * A BBA partnership: the IRS has mailed it a notice of administrative
+   * proceeding for this tax year, so no Form 8082 (who-may-not-file::b02).
+   */
+  noticeOfAdministrativeProceeding?: boolean;
+  /*
+   * A REMIC: it had no more than one residual interest holder at any one time
+   * during the tax year, so no Form 8082 (who-may-not-file::b03).
+   */
+  singleResidualHolder?: boolean;
+  /*
+   * Asked when the return holds a Form 8986 from a BBA audit of this entity
+   * and year: the notice reports an item that statement adjusts, which binds
+   * the partner (general-instructions::b01).
+   */
+  reportsAuditedItem?: boolean;
 }
 
 /* The answers as recorded; an answer of the wrong type is left out. */
@@ -103,6 +142,10 @@ export interface ParsedInconsistentTreatment {
   items: Array<Partial<InconsistentItem>>;
   otherExplanations: string[];
   electedOutOfBba?: boolean;
+  documentsNotReceived?: NotReceivedDocument[];
+  noticeOfAdministrativeProceeding?: boolean;
+  singleResidualHolder?: boolean;
+  reportsAuditedItem?: boolean;
 }
 
 export interface InconsistentTreatmentFact {
@@ -163,6 +206,14 @@ function itemOf(row: unknown): Partial<InconsistentItem> {
 const textsOf = (value: unknown): string[] =>
   Array.isArray(value) ? value.map(textOf).filter((text) => text !== undefined) : [];
 
+/* The schedules not received, each listed once; undefined unless every entry is one. */
+function documentsOf(value: unknown): NotReceivedDocument[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const documents = value.map((entry) => oneOf(NOT_RECEIVED_DOCUMENTS, entry));
+  if (documents.some((document) => document === undefined)) return undefined;
+  return NOT_RECEIVED_DOCUMENTS.filter((document) => documents.includes(document));
+}
+
 function noticeOf(raw: unknown): ParsedInconsistentTreatment {
   if (!isRecord(raw)) return { items: [], otherExplanations: [] };
   return {
@@ -177,6 +228,10 @@ function noticeOf(raw: unknown): ParsedInconsistentTreatment {
     items: Array.isArray(raw.items) ? raw.items.map(itemOf) : [],
     otherExplanations: textsOf(raw.otherExplanations),
     electedOutOfBba: flagOf(raw.electedOutOfBba),
+    documentsNotReceived: documentsOf(raw.documentsNotReceived),
+    noticeOfAdministrativeProceeding: flagOf(raw.noticeOfAdministrativeProceeding),
+    singleResidualHolder: flagOf(raw.singleResidualHolder),
+    reportsAuditedItem: flagOf(raw.reportsAuditedItem),
   };
 }
 
@@ -271,20 +326,61 @@ export function getInconsistentTreatmentFacts(
     });
 }
 
+/* One K-1 box the owner reports at another amount: column (d) in place of the box as printed. */
+export interface K1BoxAsReported {
+  box: string;
+  code?: string;
+  amount: number;
+  /* The schedule left the item out: the K-1 prints no such box. */
+  omitted: boolean;
+}
+
+/* What the notices of one received K-1 change on the return. */
+export interface K1ReportedDifferently {
+  /* The boxes the return takes at the owner's amount (passThrough/items.ts applies them). */
+  amounts: K1BoxAsReported[];
+  /* The Part II items the return cannot take from the notice: a change of treatment, no K-1 box, or no column (d) amount. */
+  others: number;
+}
+
+/*
+ * An item whose correct amount the return can take in place of the box: it
+ * names a K-1 box, checks "Amount of item" and not "Treatment of item", and
+ * states column (d) (lines-8-through-11-inconsistent-treatment::b02, ::b05).
+ */
+function boxAsReported(item: Partial<InconsistentItem>): K1BoxAsReported | undefined {
+  const amountOnly = (item.amountWrong === true || item.omitted === true) && !item.treatmentWrong;
+  if (!amountOnly || item.k1Box === undefined || item.amountReported === undefined) {
+    return undefined;
+  }
+  const { box, code } = item.k1Box;
+  return { box, code, amount: item.amountReported, omitted: item.omitted === true };
+}
+
 /*
  * The K-1s that a notice reports differently from a schedule that arrived,
- * by K-1 fact key, with the number of Part II items of each: the return reads
- * those K-1s' boxes as printed, so it does not show the taxpayer's treatment.
- * A notice with no Part II line (only a Part III explanation, such as a
- * capital percentage) changes nothing on the return.
+ * by K-1 fact key. The return must use "the treatment or amounts you
+ * determine are correct" (irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01),
+ * so an item that changes only a box's amount gives that box's amount as
+ * reported; every other Part II item is counted. A notice with no Part II
+ * line (only a Part III explanation, such as a capital percentage) changes
+ * nothing on the return.
  */
-export function k1sReportedDifferently(facts: ReadonlyArray<FactRow>): Map<string, number> {
-  const reported = new Map<string, number>();
+export function k1sReportedDifferently(
+  facts: ReadonlyArray<FactRow>,
+): Map<string, K1ReportedDifferently> {
+  const reported = new Map<string, K1ReportedDifferently>();
   for (const { value } of getInconsistentTreatmentFacts(facts)) {
     if (value.k1Key === undefined || !scheduleReceived(value) || value.items.length === 0) {
       continue;
     }
-    reported.set(value.k1Key, (reported.get(value.k1Key) ?? 0) + value.items.length);
+    const boxes = value.items.map(boxAsReported);
+    const amounts = boxes.filter((box) => box !== undefined);
+    const before = reported.get(value.k1Key) ?? { amounts: [], others: 0 };
+    reported.set(value.k1Key, {
+      amounts: [...before.amounts, ...amounts],
+      others: before.others + boxes.length - amounts.length,
+    });
   }
   return reported;
 }

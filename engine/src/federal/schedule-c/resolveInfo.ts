@@ -3,19 +3,17 @@ import {
   businessesOnReturn,
   type BusinessFactValue,
   type HomeOfficeSimplified,
-  isW2FactKey,
   unlinkedMiscIncomeKeys,
   unlinkedNonemployeeCompensationKeys,
   unlinkedPaymentTransactionsKeys,
-  type W2FactValue,
 } from "../../facts/index.js";
 import {
-  factsInCategory,
   filingStatusOf,
   missingInputs,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { withDeclinedBusinesses as withDeclinedMethodChanges } from "../3115/declined.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import {
   ITEMIZE_KEY,
@@ -27,6 +25,7 @@ import { businessNeedsForm6198, figureBusinessForm6198 } from "./atRisk.js";
 import { costOfGoodsSoldOpen } from "./costOfGoodsSold.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
 import { profitBeforeLossRules, tentativeProfit } from "./lines.js";
+import { vehicleAnswersOpen } from "./vehicles.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
 
@@ -41,18 +40,19 @@ const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
  * until it is linked to a business, even after a "no Schedule C" decision. A
  * 1099-NEC that names no business is open the same way: box 1 belongs on line 1
  * (irs-1040sc-inst-2025::sec::line-1::b01) only when it is business income.
- * Statutory employees (a W-2 with box 13 checked) get no Schedule C of their
- * own (bindings.ts, line 1's box) and qualified joint ventures have no facts yet. A spouse's
- * business is on this return only when filing jointly; an unknown status counts
- * it until it is known.
+ * A statutory employee's W-2 (box 13 checked) is a business of its own, a copy
+ * whose line 1 is box 1 (facts/kinds/statutoryEmployee.ts); until a business
+ * fact names the W-2, its key is missing here. Qualified joint ventures have
+ * no facts yet. A spouse's business is on this return only when filing
+ * jointly; an unknown status counts it until it is known.
  */
 export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInfo {
   const status = filingStatusOf(inputs);
   const joint = status === undefined || status === "married_filing_jointly";
   const onReturn = businessesOnReturn(inputs.facts, joint);
-  // MANUAL EDIT: a Form 7205 deduction the decision keeps off the return is a gap (7205/declined.ts).
+  // MANUAL EDIT: a Form 7205 deduction, or a Form 3115 adjustment, the decision keeps off the return is a gap (7205/declined.ts, 3115/declined.ts).
   const businesses = withDeductionChoiceHold(
-    withDeclinedBuildingGap(onReturn.businesses, inputs, joint),
+    withDeclinedMethodChanges(withDeclinedBuildingGap(onReturn.businesses, inputs, joint), inputs),
     inputs,
   );
   const { malformedKeys } = onReturn;
@@ -65,7 +65,12 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
   const businessFallback = {
     rule: "fallback: a sole-proprietor business fact",
     value: businesses.length > 0,
-    triggeredByFactKeys: businesses.map((business) => business.key),
+    // A statutory employee's W-2 that no business names yet triggers by its own key.
+    triggeredByFactKeys: businesses.map((business) =>
+      inputs.factByKey.has(business.key)
+        ? business.key
+        : (business.value.statutoryEmployeeW2 ?? business.key),
+    ),
   };
   return {
     mustFile: {
@@ -79,7 +84,7 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
         Object.fromEntries([
           ...malformedKeys.map((key) => [key, undefined]),
           ...unlinkedKeys.map((key) => [key, undefined]),
-          // MANUAL EDIT: line 5 waits for "sells goods" and Part III, line 31 for line G and a loss for line 32, line 30 for the home office.
+          // MANUAL EDIT: line 5 waits for "sells goods" and Part III, line 31 for line G (with line G No, the prior year passive loss) and a loss for line 32, line 30 for the home office.
           ...businesses
             .filter(
               (business) =>
@@ -87,7 +92,10 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 costOfGoodsSoldOpen(business.value) ||
                 headerAnswerOpen(business.value) ||
                 business.value.materiallyParticipated === undefined ||
+                (business.value.materiallyParticipated === false &&
+                  business.value.priorYearUnallowedLoss === undefined) ||
                 homeOfficeOpen(business.value.homeOffice) ||
+                vehicleAnswersOpen(business.value) ||
                 (business.value.homeOfficeActual !== undefined &&
                   homeOfficeActualOpen(business.value.homeOfficeActual)) ||
                 atRiskOpen(
@@ -110,9 +118,6 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
     },
     businesses: businesses.map((business) => business.value),
     businessKeys: businesses.map((business) => business.key),
-    statutoryEmployeeW2: factsInCategory(inputs, "wages")
-      .filter((row) => isW2FactKey(row.key))
-      .some((row) => (row.value as W2FactValue).box13?.statutoryEmployee === true),
   };
 }
 

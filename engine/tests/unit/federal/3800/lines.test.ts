@@ -207,3 +207,45 @@ describe("Form 3800 line 7", () => {
     expect(line7Of(form, info())).toBe(20_800);
   });
 });
+
+describe("Form 3800 line 7: a gap in Form 1040 line 16 or Schedule 2 line 1z", () => {
+  const files = (...formIds: string[]) =>
+    Object.fromEntries(formIds.map((formId) => [formId, { value: true }]));
+  // A cross-form read returns a gap as a blank: Schedule 2 line 1z reads as undefined.
+  const tax = { "form-1040.line.16": 10_000 };
+
+  it("a Form 4255 recapture the engine cannot figure (Schedule 2 lines 1d to 1y) is a gap, not 0", () => {
+    const info = {
+      mustFile: files("form-4255"),
+      form4255Gap: "Form 4255 test gap.",
+    } as unknown as Form3800Info;
+    expect(line7Of(tax, info)).toMatchObject({ unsupported: true, reason: "Form 4255 test gap." });
+  });
+
+  it("Form 8962 line 9 Yes (Schedule 2 line 1a, Parts IV and V) is a gap", () => {
+    const info = {
+      mustFile: files("form-8962"),
+      ptcAllocatesPolicyOrMarriageCalc: true,
+    } as unknown as Form3800Info;
+    expect(isGap(line7Of(tax, info))).toBe(true);
+  });
+
+  it("waits while Form 8962 has neither line 26 nor line 27", () => {
+    const info = { mustFile: files("form-8962") } as unknown as Form3800Info;
+    expect(line7Of(tax, info)).toBeUndefined();
+    const reconciled = { ...tax, "form-8962.0.line.27_excess_advance_ptc": 3_000 };
+    expect(
+      line7Of({ ...reconciled, "schedule-2.0.line.1z_total_lines_1a_through_1y": 3_000 }, info),
+    ).toBe(13_000);
+  });
+
+  it("a Form 1040 line 16 the engine cannot compute (a Form 1118 gap in a section 962 election) is a gap, not a blank", () => {
+    const info = {
+      filingStatus: "single",
+      mustFile: files("form-1118"),
+      form1118: { copies: [], summaryCells: {}, summaryGap: "Schedule H is expanded." },
+    } as unknown as Form3800Info;
+    const form = { "form-1040.line.15": 50_000 };
+    expect(isGap(line7Of(form, info))).toBe(true);
+  });
+});

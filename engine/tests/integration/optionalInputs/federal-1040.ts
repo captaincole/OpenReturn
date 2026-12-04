@@ -12,10 +12,14 @@ export const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [
     /^federal_return\.(household_employee_wages|medicaid_waiver_payments|qcd\.(taxpayer|spouse)|pso_premiums\.(taxpayer|spouse)|education_credit_recapture)$/,
-    "an amount Cade records only when the filer has it (lines 1b and 1d, a QCD, a retired public safety officer's premiums, an education credit recapture); none means none",
+    "an amount Cade records only when the filer has it (lines 1b and 1d, a QCD, a retired public safety officer's premiums, an education credit recapture, which is also asked when a Form 1098-T shows box 4); none means none",
   ],
   [
     /^federal_return\.(social_security_lump_sum_election|dual_status_alien|former_spouse_ssn|decline_additional_child_tax_credit)$/,
     "an election or a status only some filers have (line 6c, line 12c, line 26's former spouse, line 28's opt-out); no fact means the filer does not make it (federal/1040/QUESTIONS.md)",
+  ],
+  [
+    /^retirement\.plan_rollover\.[^.]+\.[^.]+$/,
+    "the part of an employer plan's 1099-R rolled over within 60 days (line 5b, federal/1040/pensionRows.ts); Cade records it only when the filer rolled money over, and none means none",
   ],
 ];

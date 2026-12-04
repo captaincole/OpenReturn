@@ -10,14 +10,18 @@ import {
   makeDividendFactKey,
   makeInterestFactKey,
   makeMiscIncomeFactKey,
+  makeSection1256StatementFactKey,
+  type ChildAssetIncome,
   type DividendFactValue,
   type Form8949Box,
   type InterestFactValue,
   type MiscIncomeFactValue,
+  type Section1256StatementFactValue,
 } from "../../facts/index.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
+import { aggregateProfitOrLoss } from "../6781/lines.js";
 
 export const TAX_ITEMS = [
   "interest",
@@ -43,6 +47,8 @@ export interface AssetTaxItems {
   scheduleDLines: string[];
   /* Why an item cannot be figured, by item. */
   gaps: Partial<Record<TaxItem, string>>;
+  /* A child's asset: its items are on Form 8814, not on the parent's own lines. */
+  onForm8814?: boolean;
 }
 
 /* The Schedule D line that takes each Form 8949 box's totals (the printed lines 1b to 10; schedule-d/bindings.ts BOX_LINES). */
@@ -62,6 +68,22 @@ const SCHEDULE_D_LINE: Record<Form8949Box, string> = {
 };
 /* Capital gain distributions (Form 1099-DIV box 2a) go on Schedule D line 13. */
 const DISTRIBUTIONS_LINE = "13";
+/*
+ * Form 6781 lines 8 and 9 go on Schedule D lines 4 and 11
+ * (irs-6781-form-2025::sec::line-8::b01, face-part-i::b01).
+ */
+const SECTION_1256_LINES = ["4", "11"];
+
+/*
+ * The account's section 1256 contracts: its 1099-B boxes 8 to 11, Form 6781
+ * line 1's row for the account, in whole dollars (federal/6781/lines.ts).
+ */
+function section1256Of(inputs: ResolverInputs, accountSlug: string) {
+  const key = makeSection1256StatementFactKey(accountSlug);
+  const statement = factValue<Section1256StatementFactValue>(inputs, key);
+  if (statement === undefined) return { gain: undefined, lines: [] };
+  return { gain: roundDollars(aggregateProfitOrLoss(statement)), lines: SECTION_1256_LINES };
+}
 
 const ROYALTIES_GAP =
   "A foreign asset's 1099-MISC box 2 royalties: the engine has no route for them to Schedule E, so Part III cannot name where they are reported.";
@@ -124,8 +146,9 @@ function miscItems(misc: MiscIncomeFactValue | undefined, gaps: AssetTaxItems["g
  * - interest: Schedule B line 1's amount for the payer, 1099-INT boxes 1 and 3;
  * - dividends: 1099-DIV box 1a (Schedule B line 5);
  * - royalties and other income: 1099-MISC boxes 2 and 3 (Schedule 1 line 8z for box 3);
- * - gains (losses): each Form 8949 row of the account's sales, and box 2a
- *   capital gain distributions (Schedule D line 13);
+ * - gains (losses): each Form 8949 row of the account's sales, box 2a
+ *   capital gain distributions (Schedule D line 13), and the account's section
+ *   1256 contracts (Form 6781, then Schedule D lines 4 and 11);
  * - deductions: 1099-INT box 2, the early withdrawal penalty (Schedule 1 line 18);
  * - credits: the foreign tax paid, 1099-INT box 6 and 1099-DIV box 7. The
  *   bindings print it only when Schedule 3 line 1 claims the credit.
@@ -139,20 +162,46 @@ export function assetTaxItems(inputs: ResolverInputs, accountSlug: string): Asse
   const sales = gainsOf(inputs, accountSlug);
   rateGaps(interest, dividends, sales.gap, gaps);
   const distributions = dividends?.box2a;
-  const scheduleDLines = [...sales.lines, ...(distributions ? [DISTRIBUTIONS_LINE] : [])];
+  const contracts = section1256Of(inputs, accountSlug);
+  const scheduleDLines = [
+    ...sales.lines,
+    ...contracts.lines,
+    ...(distributions ? [DISTRIBUTIONS_LINE] : []),
+  ];
   return {
     amounts: {
       interest: sumOrBlank(interest?.box1, interest?.box3),
       dividends: dividends?.box1a,
       royalties,
       otherIncome,
-      gains: sumOrBlank(...sales.rows, roundDollars(distributions)),
+      gains: sumOrBlank(...sales.rows, roundDollars(distributions), contracts.gain),
       deductions: interest?.box2,
       credits: sumOrBlank(interest?.box6, dividends?.box7),
     },
     waiting: waitingItems(sales.wait, interest, dividends),
     scheduleDLines: [...new Set(scheduleDLines)],
     gaps,
+  };
+}
+
+/* The items a child's asset reports on Form 8814: lines 1a, 2a and 3. */
+const FORM_8814_ITEMS: readonly TaxItem[] = ["interest", "dividends", "gains"];
+
+/*
+ * A child's asset on a Form 8814 return: its part of the child's Form 8814
+ * amounts (ChildAssetIncome). The items wait while that part is not stated.
+ */
+export function childAssetTaxItems(income: ChildAssetIncome | undefined): AssetTaxItems {
+  const common = { scheduleDLines: [], gaps: {}, onForm8814: true };
+  if (income === undefined) return { ...common, amounts: {}, waiting: [...FORM_8814_ITEMS] };
+  return {
+    ...common,
+    amounts: {
+      interest: income.interest,
+      dividends: income.ordinaryDividends,
+      gains: roundDollars(income.capitalGainDistributions),
+    },
+    waiting: [],
   };
 }
 
@@ -169,13 +218,25 @@ function waitingItems(
   return [...new Set(waiting)];
 }
 
+/* The items of the asset other than 0, with none waiting and no gap; undefined otherwise. */
+function settledItems(items: AssetTaxItems): TaxItem[] | undefined {
+  if (items.waiting.length > 0 || Object.keys(items.gaps).length > 0) return undefined;
+  return TAX_ITEMS.filter((item) => (items.amounts[item] ?? 0) !== 0);
+}
+
 /* "No tax item reported in Part III with respect to this asset" (lines 22d and 31d). */
 export function hasNoTaxItem(items: AssetTaxItems): boolean {
-  return (
-    items.waiting.length === 0 &&
-    TAX_ITEMS.every((item) => (items.amounts[item] ?? 0) === 0) &&
-    Object.keys(items.gaps).length === 0
-  );
+  return settledItems(items)?.length === 0;
+}
+
+/*
+ * The asset's only item is the foreign tax paid. Part III prints credits only
+ * when Schedule 3 line 1 claims the credit, so lines 22d and 31d then follow
+ * the claimed credit (pageTwo.ts).
+ */
+export function hasOnlyCredits(items: AssetTaxItems): boolean {
+  const settled = settledItems(items);
+  return settled?.length === 1 && settled[0] === "credits";
 }
 
 /* One category's line (13 or 14) for each item: the assets' amounts added, cents kept. */
@@ -184,18 +245,33 @@ export interface CategoryItems {
   waiting: TaxItem[];
   scheduleDLines: string[];
   gaps: Partial<Record<TaxItem, string>>;
+  /* The items with an amount from the parent's own assets (the return's own lines). */
+  ownItems: TaxItem[];
+  /* The items with an amount from a child's asset (Form 8814's lines). */
+  form8814Items: TaxItem[];
 }
 
+/* The items with an amount other than 0 in any of the assets. */
+const itemsWithAmount = (assets: ReadonlyArray<AssetTaxItems>): TaxItem[] =>
+  TAX_ITEMS.filter((item) => assets.some((asset) => (asset.amounts[item] ?? 0) !== 0));
+
+/*
+ * A row prints when an asset reports the item, even when the assets' amounts
+ * net to 0: a gain and a loss that offset are both on the return, so the row
+ * gives $0 and where they are (part-iii::b01; 26 CFR 1.6038D-4(a)(8)).
+ */
 export function categoryItems(assets: ReadonlyArray<AssetTaxItems>): CategoryItems {
+  const reported = itemsWithAmount(assets);
   const totals: Partial<Record<TaxItem, number>> = {};
-  for (const item of TAX_ITEMS) {
-    const total = sumOrBlank(...assets.map((asset) => asset.amounts[item]));
-    if (total !== undefined && total !== 0) totals[item] = total;
+  for (const item of reported) {
+    totals[item] = sum(...assets.map((asset) => asset.amounts[item]));
   }
   return {
     totals,
     waiting: [...new Set(assets.flatMap((asset) => asset.waiting))],
     scheduleDLines: [...new Set(assets.flatMap((asset) => asset.scheduleDLines))],
     gaps: Object.assign({}, ...assets.map((asset) => asset.gaps)),
+    ownItems: itemsWithAmount(assets.filter((asset) => asset.onForm8814 !== true)),
+    form8814Items: itemsWithAmount(assets.filter((asset) => asset.onForm8814 === true)),
   };
 }

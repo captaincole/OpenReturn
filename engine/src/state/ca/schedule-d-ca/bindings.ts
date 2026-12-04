@@ -104,15 +104,24 @@ function federalLine7a(
   return federalCapitalGain(form, info);
 }
 
-/* Federal Form 1040 line 7a, 0 with no federal Schedule D and no capital gain distributions. Schedule D (540NR) line 10 too. */
+/*
+ * Federal Form 1040 line 7a, read whatever sends it an amount: Schedule D,
+ * Exception 1's capital gain distributions, or a child's capital gain on Form
+ * 8814 line 10 (federal/1040/form8814Lines.ts). A line 7a that is a gap leaves
+ * line 10 blank behind it (gapsOnRead.ts). Blank with no federal Schedule D and
+ * no capital gain distributions is 0; blank with one of them waits.
+ * Schedule D (540NR) line 10 too.
+ */
 export function federalCapitalGain(
   form: Readonly<Record<string, unknown>>,
   info: Pick<ScheduleDCaFilingInfo, "mustFile" | "capitalGainDistributionsNoScheduleD">,
 ): number | undefined {
+  const line7a = numberOrBlank(form["form-1040.line.7a"]);
+  if (line7a !== undefined) return line7a;
   const federalHasCapitalGains =
     info.mustFile?.["schedule-d"]?.value === true ||
     info.capitalGainDistributionsNoScheduleD !== undefined;
-  return federalHasCapitalGains ? numberOrBlank(form["form-1040.line.7a"]) : 0;
+  return federalHasCapitalGains ? undefined : 0;
 }
 
 /*
@@ -162,12 +171,12 @@ export function register(): void {
       "0.header.ssn": (_, info) => (info.scheduleDCaFigures ? info.taxpayerSSN : undefined),
       ...line1Bindings(),
       /*
-       * MANUAL EDIT: line 2 (::line-2-…::b01) takes California Schedule K-1 gains and
-       * losses. The engine has no K-1 fact (the federal Schedule D lines 5 and 12
-       * are unsupported too), so no return it computes has one: the line is blank.
+       * MANUAL EDIT: line 2 (::line-2-…::b01) combines the California Schedules
+       * K-1: the net gain each K-1 holding states (k1California.ts), a loss in
+       * column (d), a gain in column (e).
        */
-      "3.line.2.loss": () => undefined,
-      "3.line.2.gain": () => undefined,
+      "3.line.2.loss": copy((figures) => figures.line2Loss),
+      "3.line.2.gain": copy((figures) => figures.line2Gain),
       // Line 3 (::line-3-capital-gain-distributions::b01): 1099-DIV box 2a; no Form 2439 amount.
       "3.line.3": copy((figures) => figures.line3),
       "3.line.4": total((figures) => figures.line4),

@@ -16,6 +16,9 @@ export interface QefTotals {
   netCapitalGain: number;
   ordinaryEarningsExcluded?: number;
   netCapitalGainExcluded?: number;
+  netCapitalGainRate28?: number;
+  netCapitalGainUnrecaptured1250?: number;
+  netCapitalGainAtHighestRate?: boolean;
   distributions?: number;
   disposedSharesIncome?: number;
 }
@@ -37,6 +40,7 @@ export function qefTotals(qef: PficQefAmounts): QefTotals | string {
   const rest = {
     distributions: distributionsOf(qef),
     disposedSharesIncome: qef.disposedSharesIncome,
+    netCapitalGainAtHighestRate: qef.netCapitalGainAtHighestRate,
   };
   const perDay = qef.perUnitPerDay;
   if (perDay !== undefined) {
@@ -50,6 +54,8 @@ export function qefTotals(qef: PficQefAmounts): QefTotals | string {
       netCapitalGain: perDay.netCapitalGain * unitDays,
       ordinaryEarningsExcluded: share(perDay.ordinaryEarningsExcluded),
       netCapitalGainExcluded: share(perDay.netCapitalGainExcluded),
+      netCapitalGainRate28: share(perDay.netCapitalGainRate28),
+      netCapitalGainUnrecaptured1250: share(perDay.netCapitalGainUnrecaptured1250),
     };
   }
   if (qef.ordinaryEarnings === undefined || qef.netCapitalGain === undefined) return NO_AMOUNTS;
@@ -59,5 +65,7 @@ export function qefTotals(qef: PficQefAmounts): QefTotals | string {
     netCapitalGain: qef.netCapitalGain,
     ordinaryEarningsExcluded: qef.ordinaryEarningsExcluded,
     netCapitalGainExcluded: qef.netCapitalGainExcluded,
+    netCapitalGainRate28: qef.netCapitalGainRate28,
+    netCapitalGainUnrecaptured1250: qef.netCapitalGainUnrecaptured1250,
   };
 }

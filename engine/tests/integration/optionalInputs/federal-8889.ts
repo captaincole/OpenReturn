@@ -25,6 +25,16 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "Form 8889 line 19, recorded only when the person failed a funding distribution's testing period in 2025",
   ],
   [
+    /^hsa\.(spouse\.)?employer_prior_year_contributions$/,
+    "Form 8889 line 9 (Employer Contribution Worksheet line 2), recorded only when the 2025 W-2 " +
+      "code W includes the employer's contributions for 2024; absent, none",
+  ],
+  [
+    /^hsa\.(spouse\.)?employer_contributions_paid_next_year$/,
+    "Form 8889 line 9 (Employer Contribution Worksheet line 4), recorded only when the employer " +
+      "made 2025 contributions in 2026; absent, none",
+  ],
+  [
     /^hsa\.family_limit_share$/,
     "Form 8889 line 6 on a joint return: absent, the spouses split the family limit equally " +
       "(irs-8889-inst-2025::sec::line-6::b01); a separate return with family coverage lists it as missing",

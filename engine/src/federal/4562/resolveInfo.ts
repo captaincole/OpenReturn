@@ -1,4 +1,11 @@
-import { businessesOnReturn, rentalsOnReturn } from "../../facts/index.js";
+import {
+  businessesOnReturn,
+  rentalsOnReturn,
+  statedFarmsOnReturn,
+  vehicleOnOtherForm,
+  type FarmFactValue,
+  type RentalFactValue,
+} from "../../facts/index.js";
 import type { ScopedDepreciation } from "../../facts/kinds/depreciation.js";
 import {
   filingStatusOf,
@@ -8,7 +15,8 @@ import {
 } from "../../resolverInputs.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
-import type { Form4562Activity, Form4562FilingInfo } from "./filingInfo.js";
+import { withRentalVehicles } from "../rentals/vehicles.js";
+import type { Form4562Activity, Form4562FarmActivity, Form4562FilingInfo } from "./filingInfo.js";
 import { awaitsAnswers, mustFile4562 } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_4562";
@@ -40,19 +48,87 @@ export function depreciationActivities(inputs: ResolverInputs): Form4562Activity
   );
   const rentals = declined(rentalsOnReturn(inputs.facts, joint).properties).flatMap(
     ({ key, value }): Form4562Activity[] =>
-      value.depreciation
-        ? [
-            {
-              factKey: key,
-              kind: "rental",
-              rental: value,
-              name: value.address?.street ?? "Rental property",
-              depreciation: value.depreciation,
-            },
-          ]
-        : [],
+      value.depreciation ? [rentalActivity(key, value, value.depreciation)] : [],
   );
   return [...businesses, ...rentals];
+}
+
+const rentalActivity = (
+  factKey: string,
+  rental: RentalFactValue,
+  depreciation: ScopedDepreciation,
+): Form4562Activity => ({
+  factKey,
+  kind: "rental",
+  rental,
+  name: rental.address?.street ?? "Rental property",
+  depreciation,
+});
+
+/*
+ * The activities, each rental that claims an auto expense with its vehicles
+ * for Part V (rentals/vehicles.ts): "A deduction for any vehicle reported on a
+ * form other than Schedule C" files the form (irs-4562-inst-2025::sec::who-must-file::b01).
+ * A rental with no depreciation answers gets a copy of its own.
+ */
+function withRentalVehicleCopies(
+  activities: Form4562Activity[],
+  inputs: ResolverInputs,
+): Form4562Activity[] {
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  const rentals = rentalsOnReturn(inputs.facts, joint).properties;
+  const withVehicles = activities.map((activity) => {
+    if (activity.kind !== "rental") return activity;
+    const depreciation = withRentalVehicles(activity.rental);
+    return depreciation ? { ...activity, depreciation } : activity;
+  });
+  const listed = new Set(activities.map((activity) => activity.factKey));
+  const added = rentals.flatMap(({ key, value }) => {
+    const depreciation = listed.has(key) ? undefined : withRentalVehicles(value);
+    return depreciation ? [rentalActivity(key, value, depreciation)] : [];
+  });
+  return [...withVehicles, ...added];
+}
+
+export const FARM_DEPRECIATION_GAP =
+  "The farm placed property in service in 2025, elected section 179 or began amortization: its Form 4562 needs the farm's depreciation answers, which the engine does not take for a farm (Schedule F line 14).";
+
+/* Schedule F line 10 has a vehicle deduction: vehicles listed, or actual expenses stated. */
+const deductsVehicles = (farm: FarmFactValue) =>
+  (farm.vehicles ?? []).length > 0 || (farm.expenses?.carAndTruck ?? 0) > 0;
+
+/*
+ * A farm's Form 4562: "A deduction for any vehicle reported on a form other
+ * than Schedule C" files it (irs-4562-inst-2025::sec::who-must-file::b01), with
+ * Part V for the vehicles. The farm states its depreciation as one amount
+ * (Schedule F line 14): with no 2025 property it is MACRS of earlier years,
+ * line 17; with 2025 property line 22 is a gap, as Schedule F line 14 is.
+ */
+function farmDepreciation(farm: FarmFactValue): Form4562FarmActivity["depreciation"] {
+  const stated = farm.expenses?.depreciation;
+  const newProperty = farm.newDepreciableProperty === true && (stated ?? 0) > 0;
+  return {
+    vehiclesOnOtherForm: (farm.vehicles ?? []).map(vehicleOnOtherForm),
+    listedPropertyEvidence: farm.vehicleEvidence,
+    listedPropertyEvidenceWritten: farm.vehicleEvidenceWritten,
+    ...(newProperty
+      ? { statedDepreciationGap: FARM_DEPRECIATION_GAP }
+      : { priorYearMacrs: stated }),
+  };
+}
+
+/* The farms of this return whose Schedule F deducts vehicle expenses. */
+export function farmCopies(inputs: ResolverInputs): Form4562FarmActivity[] {
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  return statedFarmsOnReturn(inputs.facts, joint)
+    .farms.filter(({ value }) => deductsVehicles(value))
+    .map(({ key, value }) => ({
+      factKey: key,
+      kind: "farm",
+      farm: value,
+      name: value.activity,
+      depreciation: farmDepreciation(value),
+    }));
 }
 
 /*
@@ -66,14 +142,17 @@ export function depreciationActivities(inputs: ResolverInputs): Form4562Activity
  * income) asks for its business or rental fact again.
  */
 export function resolve4562Info(inputs: ResolverInputs): Form4562FilingInfo {
-  const activities = depreciationActivities(inputs).filter((activity) =>
-    mustFile4562(activity.depreciation),
-  );
+  const activities = [
+    ...withRentalVehicleCopies(depreciationActivities(inputs), inputs).filter((activity) =>
+      mustFile4562(activity.depreciation),
+    ),
+    ...farmCopies(inputs),
+  ];
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: `fallback: ${activities.length} business or rental with 2025 assets, a section 179 carryover or amortization that begins in 2025`,
+        rule: `fallback: ${activities.length} business, rental or farm with 2025 assets, a section 179 carryover, amortization that begins in 2025, or a farm or rental vehicle deduction`,
         value: activities.length > 0,
         triggeredByFactKeys: activities.map((activity) => activity.factKey),
       },
@@ -82,12 +161,15 @@ export function resolve4562Info(inputs: ResolverInputs): Form4562FilingInfo {
   // MANUAL EDIT: every answer the form needs (lines.ts awaitsAnswers), asked again on the activity's fact.
   const separate = filingStatusOf(inputs) === "married_filing_separately";
   const waiting = activities.filter((activity) => awaitsAnswers(activity.depreciation, separate));
+  // A Form 3468 or Form 8911 property that names no asset, or whose credit waits, is asked on its own fact (creditBasis.ts).
+  const creditKeys = activities.flatMap(
+    (activity) => (activity.depreciation as ScopedDepreciation).creditBasis?.waiting ?? [],
+  );
+  const keys = [...waiting.map((activity) => activity.factKey), ...creditKeys];
   return {
     mustFile: { "form-4562": resolution },
     missingInputs: {
-      "form-4562": missingInputs(
-        Object.fromEntries(waiting.map((activity) => [activity.factKey, undefined])),
-      ),
+      "form-4562": missingInputs(Object.fromEntries(keys.map((key) => [key, undefined]))),
     },
     form4562Activities: activities,
   };

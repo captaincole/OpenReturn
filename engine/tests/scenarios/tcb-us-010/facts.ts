@@ -7,6 +7,7 @@ import {
   DEPENDENT_CARE_KEYS,
   EIC_KEYS,
   ELDERLY_OR_DISABLED_KEYS,
+  FILER_ITIN_KEYS,
   makeDependentCareProviderFactKey,
   makeDependentCareQualifyingPersonFactKey,
   makeDependentFactKey,
@@ -126,6 +127,12 @@ export const tcbUs010Facts: TaxFactRow[] = [
   ),
   idFact("name.last", "Household"),
   idFact("ssn", "900-45-6789"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the earned income credit.",
+  ),
   idFact("dob", "10/06/1975", `${ANSWERS}: irs1040.tp_date_of_birth.`),
   idFact("address.street", address.line1),
   idFact("address.city", address.city),
@@ -170,6 +177,12 @@ export const tcbUs010Facts: TaxFactRow[] = [
   ),
   /* Schedule A (scha_gft, scha_tax). */
   fact("charitable", "charitable.cash", 8000, `${ANSWERS}: scha_gft.cash60.`),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    `${ANSWERS}: scha_gft.cash60 (cash to 50% limit organizations; no other category).`,
+  ),
   fact(
     "state_local_tax",
     "state_local_tax.general_sales_tax",

@@ -12,14 +12,14 @@ Each place where the form and its instructions do not settle a rule. The engine 
 ## 2. Taking the adjustment exception
 
 - Text: "If you qualify for the adjustment exception, you can elect not to adjust" (`irs-1116-inst-2025::sec::individuals-who-completed-a-qualified-dividends::b01`).
-- Default: a filer who qualifies takes the exception. No decision overrides it. The AMT rule of Regulations section 1.904(b)-1(b)(3) is not read.
+- Default: a filer who qualifies takes the exception. No decision overrides it. Since law audit 1116-F5 the AMT rule of Regulations section 1.904(b)-1(b)(3) is read: a filer subject to the AMT with the exception's credit and with Form 6251 line 17 above $239,100 ($119,550 married filing separately) adjusts (decision 1116-1, `amtException.ts`).
 - Dollars: yes. The exception can give a smaller or larger credit.
 
 ## 3. The high-taxed income test
 
 - Text: high-taxed income is income whose foreign taxes "exceed the highest U.S. tax that can be imposed on the income" (`irs-1116-inst-2025::sec::categories-of-income::b03`).
-- The regulation groups the income item by item (Regulations section 1.904-4(c)); the form text does not.
-- Default: each passive country column is tested: its tax against 37% of line 3d less line 6, before the qualified dividend adjustment. A 15% withholding on adjusted dividends would always fail a test on the adjusted amount. A column that fails makes line 13 a gap on every copy.
+- The regulation groups the income by withholding rate across countries (Regulations section 1.904-4(c)(3): 15% or more, under 15%, none), which the instructions point to (`specific-instructions::b03`).
+- Default (law audit 1116-F13): the passive sources are grouped by their creditable tax over their gross income; each group's tax is tested against 37% (28% on the AMT copy) of its gross income before the qualified dividend adjustment, less its deductions: its own line 2 expenses and its column's lines 3g and 4a in proportion to gross income; a group's excess deductions reduce the others (c)(2)(ii). Own reading: a fund's statement gives one rate, and a stated tax counts as withheld. A group that fails makes line 13 a gap on every copy (the engine does not reclassify the income).
 - Dollars: yes (a gap instead of an amount, or the reverse).
 
 ## 4. Line 3b
@@ -31,7 +31,7 @@ Each place where the form and its instructions do not settle a rule. The engine 
 ## 5. Line 3e, gross income from all sources
 
 - Text: "gross receipts (reduced by cost of goods sold), total capital and ordinary gains (before subtracting any losses), and all other income (before subtracting any deductions)" (`irs-1116-inst-2025::sec::lines-3d-and-3e::b01`).
-- Default: Form 1040 lines 1z, 2b, 3b, 4b, 5b, 6b; each Schedule D gain line above 0 (carryovers left out; a line nets its own sales); Schedule C line 7; Schedule E lines 23a and 23b; Schedule 1 lines 1, 2a, 7 and 8b–8z above 0. More than one Schedule C, Schedule E Parts II–IV, Form 4797 or Schedule F make it a gap.
+- Default: Form 1040 lines 1z, 2b, 3b, 4b, 5b, 6b; each sale on Form 8949 with a gain (its column (h) as printed; law audit 1116-F12), and Schedule D lines 4, 5, 11, 12 and 13 above 0 (net amounts from other forms and K-1s; carryovers left out); Schedule C line 7; Schedule E lines 23a and 23b; Schedule 1 lines 1, 2a, 7 and 8b–8z above 0. More than one Schedule C, Schedule E Parts II–IV, Form 4797 or Schedule F make it a gap.
 - Dollars: yes.
 
 ## 6. Line 2 and Schedule A line 5a income taxes
@@ -93,10 +93,19 @@ Each place where the form and its instructions do not settle a rule. The engine 
 - Default: line 16 plus Schedule 2 line 1z, less Form 4972 tax (`returnAmounts.ts regularTaxForCredit`).
 - Dollars: yes, when Schedule 2 has lines 1b–1y and the regular tax is below the foreign tax.
 
+## 15a. Line 20 with a section 962 election
+
+- Text: line 20 is "Form 1040, 1040-SR, or 1040-NR, line 16, and Schedule 2 (Form 1040), Part I, line 1z, less any tax included on line 16 from Form 4972" (`line-20::b01`); for an elector the instructions send the reader to "sections 960 and 962 and Pub. 514" (`foreign-taxes-eligible-for-a-credit::b03`), and Pub. 514 says "Do not include in the amount of your total U.S. tax liability ... the amount of your U.S. tax liability computed with respect to amounts subject to section 962" (`irs-pub-514-2025::sec::limit-on-the-credit::b02`, `::b03`).
+- Done (2026-12-03): line 20 takes out the section 962 part of line 16 (`returnAmounts.ts regularTaxForCredit`, `federal/section962Tax.ts`). The inclusions are not on Schedule 1 lines 8n and 8o, so lines 17 and 18 leave them out too, as Pub. 514 says.
+- Dollars: yes, for an elector with a Form 1116 credit: line 20, and so the limit, is lower by the section 962 tax.
+
 ## 16. The election's conditions
 
 - Text: the Form 1040 instructions list five conditions (interest and dividends only, the 16-day holding period, no Form 4563, a legal tax liability, recognized countries) (`irs-1040-inst-2025::sec::specific-instructions-2::b01`). The Form 1116 instructions list three (passive income, a qualified payee statement, the $300/$600 limit) (`publications-see-pub-514-foreign-tax-credit-for::b01`, `b02`).
-- Default: the Form 1116 list. The holding period and creditability are taken as given by the payee statement. The limit test compares the unrounded total of the taxes.
+- Default: the Form 1116 list. The limit test compares the unrounded total of the creditable taxes. "All of your foreign source gross income" (b01; 26 U.S.C. 904(j)(2)) counts the foreign income the facts record with no tax: a PFIC's distributions (a source of their own, on no payee statement) and a CFC's section 951(a) or GILTI inclusion (Form 5471 Schedule I, Form 8992) end the election (law audit 1116-F2). Wages for days worked abroad with no Form 2555 and a foreign rental on Schedule E have no fact that says they are foreign, and no question asks: a return with one fund's 1099-DIV tax must not get a new question. The Form 1116 instructions keep two rules for the election: "You are still required to take into account the general rules for determining whether a tax is creditable" and "to reduce the taxes available for credit by any amount you would have entered on line 12" (`publications-see-pub-514-foreign-tax-credit-for::b03`). Since law audit schedule-3-F1, F4, F5 and F6 (`creditable.ts`):
+  - A sanctioned country: a 1099 or trust statement whose country is on Pub. 514's 2025 section 901(j) list (Iran, North Korea, Sudan, Syria; Libya's waiver) has section 901(j) category income, "a separate category ... check box e" (`irs-pub-514-2025::sec::taxes-for-which-you-can-only-take-an::b02`, `b03`). The election, which needs all income passive, does not apply; Form 1116 is the gap for a category other than passive and general. No answer. Own reading: the country is matched by its English name, as the 1099 instructions print it; a code or another spelling is not recognized.
+  - Excluded territory income (line 12): with Form 4563, a 1099 or trust K-1 whose country is American Samoa; with Puerto Rico income excluded (`puerto_rico.residence`, excluded gross income not 0), one whose country is Puerto Rico. Its tax comes off the election's total and its limit (26 U.S.C. 931(b), 933(1)). Every other payee statement's tax stays: excluded income is recorded on the Form 4563 or Puerto Rico fact, never as a 1099. Own reading: a tax paid to the territory is on income from there. Form 1116's line 12 stays a gap for both (Puerto Rico added).
+  - Every other exception no statement prints (a tax not legally owed or above the treaty rate, the 16-day holding period, related payments; `foreign-taxes-not-eligible-for-a-credit::b01`–`b03`): one answer, `foreign_tax_credit.some_tax_not_creditable`, asked whenever a credit is claimed: when every condition of the election but the limit holds, and when a tax files Form 1116 (law audit 1116-F11). False, the common case, takes each tax as reported; a person or Cade can record it as the default. True asks `foreign_tax_credit.tax_not_creditable.<fact key>` for each taxed source (a 1099, a trust K-1, a foreign account's own statement, a stated tax, a PFIC), the part of its tax that is not creditable, and takes it off on the election and on Form 1116 alike; Part II's foreign currency amount keeps the same proportion. While an asked answer is missing, Schedule 3 line 1 and Form 1116 wait.
 - Dollars: yes (the election, or Form 1116).
 
 ## 17. The election's total: rounded before the comparison
@@ -135,7 +144,7 @@ Each place where the form and its instructions do not settle a rule. The engine 
 | Worksheet for Line 18, line 1a factors, adjustment exception | stated rule (band split: own reading) |
 | Header, line i, Part II rows (q)–(u), (m)–(p), (l) | stated rule (line h, "Various": own reading) |
 | Lines 3a, 3b, 3d, 3e, 3g | stated rule (3b, 3e: own reading) |
-| Line 13 high-taxed test | own reading |
+| Line 13 high-taxed test | stated rule (grouping by rate; a fund's one rate: own reading) |
 | A trust K-1 as a source (passive, the trustee's statement) | stated rule (category, column (l): own reading) |
 | Line 2 with state income tax, 4b above $5,000, 3e with Schedule E Parts II–IV; Schedule K-3 | unsupported |
 | Categories other than passive and general; AMT Forms 1116 (Form 6251 line 8) | unsupported |

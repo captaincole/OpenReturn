@@ -37,6 +37,14 @@ them. The 1099-INT has no PDF.
 - Not covered here: the stops on lines 6 and 9, no 2024 return, the AGI limit
   on line 10, the exceptions, no waiver. The unit tests cover them.
 
+## California's depreciation
+
+The orchard deducts $12,500 of depreciation, and California's depreciation can
+differ (Schedule CA line 6, FTB 3885A). Zerah states California's amount on the
+farm fact (`californiaDepreciation`): $12,500, the federal amount, because the
+orchard took no special allowance and no section 179 deduction. So Schedule CA
+line 6 has no depreciation difference.
+
 ## Hand check
 
 | Line | Value | How |

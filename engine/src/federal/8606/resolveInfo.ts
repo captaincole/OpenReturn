@@ -1,6 +1,8 @@
 import {
   hasDistributionCode,
+  hsaKeysFor,
   isRetirementDistributionFactKey,
+  makeRothContributionFor2020OrEarlierKey,
   makeRothIraFactKey,
   makeTraditionalIraFactKey,
   readRothIraFact,
@@ -8,6 +10,7 @@ import {
   ROTH_IRA_CODES,
   type IraOwner,
   type RetirementDistributionFactValue,
+  type RothIraAnswers,
   type TraditionalIraFactValue,
 } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
@@ -15,15 +18,17 @@ import {
   factsInCategory,
   filingStatusOf,
   missingInputs,
+  num,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { rowTaxable } from "../1040/rowTaxable.js";
 import { qualifiedDisasterIra } from "../8915-f/figure.js";
 import { iraAnswers } from "../schedule-1/answers.js";
 import { contributionLimit, iraWorksheetGap } from "../schedule-1/iraDeduction.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
-import { line16Of, NONQUALIFIED_ROTH_CODES, partIIIFigures } from "./partIII.js";
+import { line16Of, line19Of, partIIIFigures, partIIIRows } from "./partIII.js";
 
 const OWNERS: IraOwner[] = ["taxpayer", "spouse"];
 const MUST_FILE_KEY = "decisions.scope.must_file_8606";
@@ -35,8 +40,42 @@ function ownRows(inputs: ResolverInputs, owner: IraOwner): RetirementDistributio
     .filter((row) => (row.owner ?? "taxpayer") === owner);
 }
 
-/* irs-8606-inst-2025::sec::line-7::b01: a qualified charitable distribution (code Y) is not on line 7. */
-const NOT_ON_FORM_8606 = [...ROTH_IRA_CODES, "Y"];
+/*
+ * irs-8606-inst-2025::sec::line-7::b01, "Don't include any of the following on
+ * line 7": a qualified charitable distribution (code Y); "Distributions that
+ * are treated as a return of contributions under Return of IRA Contributions"
+ * (code 8 for a 2025 contribution, code P for a 2024 one: "Don't report the
+ * contribution or distribution on Form 8606", return-of-ira-contributions::b01,
+ * b03); "Recharacterizations" (codes N and R, which a payer reports with the
+ * IRA box not checked, irs-1099r-inst-2025::sec::box-7-distribution-code-s::b01).
+ * An inherited IRA (code 4, a distribution to a beneficiary) is not on the
+ * person's own form either: "you can't combine this basis with any basis you
+ * have in your own traditional IRA(s)" (irs-pub-590b-2025::sec::traditional-iras::b05),
+ * and its own Form 8606 is "for the IRA from each decedent"
+ * (irs-8606-inst-2025::sec::specific-instructions::b01).
+ */
+const RETURNED_THIS_YEAR = "8";
+const INHERITED = "4";
+const QCD = "Y";
+const NOT_ON_FORM_8606 = [...ROTH_IRA_CODES, QCD, RETURNED_THIS_YEAR, "P", "N", "R", INHERITED];
+
+/*
+ * The taxable part of the rows above that Form 1040 line 4b still takes: a 2025
+ * contribution returned ("include the related earnings on your 2025 Form 1040
+ * ... line 4b", return-of-ira-contributions::b01) and an inherited IRA's
+ * distribution, box 2a as Form 1040 reads a row (rowTaxable). Line 4b adds it
+ * for a Part I filer, whose traditional rows it otherwise takes from line 15c
+ * (lines.ts). A code Y row keeps its own rule (the QCD, Form 1040 Exception 3).
+ */
+function offLine7Taxable(own: RetirementDistributionFactValue[]): number {
+  const kept = own.filter(
+    (row) =>
+      row.box7IraSepSimple &&
+      hasDistributionCode(row, [RETURNED_THIS_YEAR, INHERITED]) &&
+      !hasDistributionCode(row, [...ROTH_IRA_CODES, QCD]),
+  );
+  return sum(...kept.map((row) => rowTaxable(row) ?? row.box1));
+}
 
 /*
  * The Part I bullets on the form: nondeductible contributions, or basis with a
@@ -98,6 +137,20 @@ function worksheetLine1(
   };
 }
 
+/*
+ * A Roth IRA distribution files the form "other than a rollover,
+ * recharacterization, or return of certain contributions"
+ * (irs-8606-inst-2025::sec::who-must-file::b02): the answers leave all of it
+ * off line 19. Without the answers it still files, and they are asked.
+ */
+function rothDistributionToReport(
+  rows: RetirementDistributionFactValue[],
+  roth: RothIraAnswers | undefined,
+): boolean {
+  if (rows.length === 0) return false;
+  return roth === undefined || line19Of(rows, roth) > 0;
+}
+
 function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
   const own = ownRows(inputs, owner);
   // Roth IRA rows belong to Part III (partIII.ts); code Y rows are on no line.
@@ -105,10 +158,14 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
     (row) => row.box7IraSepSimple && !hasDistributionCode(row, NOT_ON_FORM_8606),
   );
   const ira = readTraditionalIraFact(inputs.factByKey, owner);
-  const rothRows = own.filter((row) => hasDistributionCode(row, NONQUALIFIED_ROTH_CODES));
+  const rothRows = partIIIRows(own, inputs.factByKey);
+  const roth = readRothIraFact(inputs.factByKey, owner);
   const gross = rows.length === 0 ? 0 : sum(...rows.map((row) => row.box1));
   const basis = (ira?.nondeductibleContributions ?? 0) + (ira?.basisPriorYears ?? 0);
-  const line7 = atLeast(0, gross - (ira?.rolledOver ?? 0) - (ira?.convertedToRoth ?? 0));
+  // "A one-time distribution to fund an HSA" (line-7::b01): Form 8889 line 10's amount.
+  const hsaFunding = num(inputs, hsaKeysFor(owner).fundingDistribution) ?? 0;
+  const off = sum(ira?.rolledOver, ira?.convertedToRoth, atLeast(0, hsaFunding));
+  const line7 = atLeast(0, gross - off);
   const worksheet = ira
     ? worksheetLine1(inputs, owner, ira, line7)
     : { line1FromWorksheet: false, worksheetWages: 0 };
@@ -119,11 +176,12 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
     iraDistributionsGross: gross,
     basis,
     line7,
+    offLine7Taxable: offLine7Taxable(own),
     partI: ira !== undefined && (partIApplies(ira, basis, line7) || worksheet.line1FromWorksheet),
     ...worksheet,
-    rothDistribution: rothRows.length > 0,
+    rothDistribution: rothDistributionToReport(rothRows, roth),
     rothRows,
-    roth: readRothIraFact(inputs.factByKey, owner),
+    roth,
     qualifiedDisasterTraditional: disaster.traditional,
     qualifiedDisasterRoth: disaster.roth,
   };
@@ -135,7 +193,10 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
  * distribution here); a Roth conversion; or a Roth IRA distribution (codes J,
  * T). Part III reads the Roth IRA answers (partIII.ts); their notOnLine19 holds a
  * Roth rollover or a return of contributions, the bullet's exceptions.
- * Inherited IRAs and divorce transfers have no facts yet.
+ * An inherited IRA (code 4) is not on the person's own form; an inherited IRA
+ * with the decedent's basis needs a Form 8606 of its own, which the engine
+ * does not make, and no fact says one has basis. Divorce transfers have no
+ * facts yet.
  */
 export function mustFile8606(holder: IraHolder): boolean {
   const ira = holder.ira ?? {};
@@ -171,6 +232,9 @@ function needsMoreAnswers(holder: IraHolder): boolean {
     ira.repayableDistributions === undefined;
   return needsYearEndValue || needsLine4 || needsRepayable;
 }
+
+const homebuyerExpensesStated = (holder: IraHolder) =>
+  (holder.roth?.firstTimeHomebuyerExpenses ?? 0) > 0;
 
 /* Part III needs line 22's basis once line 21 is above 0, and line 24's once line 23 is. */
 function rothAnswersComplete(holder: IraHolder): boolean {
@@ -217,6 +281,13 @@ export function resolve8606Info(inputs: ResolverInputs): Form8606FilingInfo {
             .map((holder) => [
               makeRothIraFactKey(holder.owner),
               holder.roth && rothAnswersComplete(holder) ? holder.roth : undefined,
+            ]),
+          // Line 20 with homebuyer expenses needs the answer on a Roth IRA contribution for 1998 through 2020.
+          ...filers
+            .filter((holder) => holder.rothDistribution && homebuyerExpensesStated(holder))
+            .map((holder) => [
+              makeRothContributionFor2020OrEarlierKey(holder.owner),
+              holder.roth?.contributionFor2020OrEarlier,
             ]),
           // The fact is there but a line it gives is not: ask for the same fact again.
           ...filers

@@ -138,6 +138,9 @@ export const ingest1099Div = formTool<DividendFactValue>({
     box10: z.number().optional(),
     box12: z.number().optional().describe("Exempt-interest dividends"),
     box13: z.number().optional(),
+    box14: z.string().optional().describe("State"),
+    box15: z.string().optional().describe("State identification number"),
+    box16: z.number().optional().describe("State tax withheld"),
   },
 });
 
@@ -154,6 +157,18 @@ export const ingest1099Misc = formTool<MiscIncomeFactValue>({
       .optional()
       .describe(
         "The businessId record-business returned, when the form reports income of that business (its amounts are in the business's gross receipts). Leave it out otherwise.",
+      ),
+    rentalPropertyId: z
+      .string()
+      .optional()
+      .describe(
+        "The propertyId record-rental returned, when box 1 rents or box 2 royalties belong to that rental or royalty property (its rents or royalties include them). Leave it out otherwise.",
+      ),
+    personalPropertyRental: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when box 1 is rent for personal property (equipment, not real estate) and the user is not in the business of renting it",
       ),
     box1: z.number().optional().describe("Rents"),
     box2: z.number().optional().describe("Royalties"),

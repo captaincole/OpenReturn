@@ -9,6 +9,7 @@ import type { Form8396FilingInfo } from "../8396/filingInfo.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
 import type { EicLineSlot } from "../schedule-eic/eicAnswers.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { RrtaInfo } from "./rrta.js";
 
 /*
  * One dependent with every derived Dependents-table answer decided in one
@@ -31,6 +32,7 @@ export interface Schedule8812FilingInfo
   extends
     BaseFilingInfo,
     EicLineSlot,
+    RrtaInfo,
     Pick<ScheduleSEFilingInfo, "scheduleCNetProfit">,
     Pick<Form8396FilingInfo, "mortgageCreditCertificate"> {
   /** Schedule E's resolver fills it (Pub. 596 Worksheet 1). */
@@ -46,7 +48,7 @@ export interface Schedule8812FilingInfo
   /** Line 21: W-2 box 4 (social security tax withheld) on every W-2. */
   w2SocialSecurityTaxWithheld?: Money;
   /** Line 21: W-2 box 6 (Medicare tax withheld) on every W-2. */
-  w2MedicareTaxWithheld?: Money;
+  schedule8812MedicareTaxWithheld?: Money;
   /** Lines 2a, 20 Next and 21: a bona fide resident of Puerto Rico; undefined without one. */
   puertoRicoResidence?: PuertoRicoResidence;
 }

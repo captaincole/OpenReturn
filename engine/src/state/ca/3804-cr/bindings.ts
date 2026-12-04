@@ -6,7 +6,7 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank } from "../../../money.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -115,9 +115,10 @@ const partII: Bindings = {
  * files with an SSN or ITIN; a disregarded SMLLC's owner enters the owner's own
  * name and number (ca-3804cr-inst-2025::sec::specific-line-instructions::b01).
  */
-const header: Bindings = {
+export const header: Bindings = {
   "0.header.id_number_type": () => "ssn_or_itin",
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  // The California filing status decides: a joint return of registered domestic partners names both.
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.ssn_itin_or_fein": (_, info) => info.taxpayerSSN,
 };
 

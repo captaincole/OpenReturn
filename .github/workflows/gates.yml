@@ -63,10 +63,15 @@ jobs:
       - run: npm ci
       - run: npm run test:pdf
 
+  # In three parts: one job ran close to its 30-minute limit and was cancelled there.
   unit-engine:
-    name: unit tests, engine
+    name: unit tests, engine, part ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -74,7 +79,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm -w @openreturn/engine run test:unit
+      - run: npx vitest run tests/unit --shard=${{ matrix.part }}/3
+        working-directory: engine
 
   unit-services:
     name: unit tests, Canon, Cade and web

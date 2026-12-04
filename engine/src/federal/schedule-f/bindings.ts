@@ -5,6 +5,7 @@ import { farmOwnerOf, type FarmFactValue } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
+import { heldByMethodChange } from "../3115/receivers.js";
 import { accrualCreditGap } from "../4136/receivers.js";
 import {
   carAndTruckExpenses,
@@ -222,7 +223,10 @@ function partIBindings(): Bindings {
     "0.line.6c_election_to_defer": cashLine(defersCropInsurance),
     "0.line.6d_amount_deferred_from_2024": cashLine((farm) => dollars(farm.cropInsuranceFrom2024)),
     "0.line.7_custom_hire_income": cashLine((farm) => dollars(farm.customHireIncome)),
-    "0.line.8_other_income": cashLine((farm) => dollars(farm.otherIncome)),
+    // MANUAL EDIT: a Form 3115 change holds lines 8 and 43 (federal/3115/receivers.ts).
+    "0.line.8_other_income": cashLine((farm) =>
+      heldByMethodChange(farm.methodChangeHold, () => dollars(farm.otherIncome)),
+    ),
     // Line 9: the cash lines added, or Part III line 50 (the form).
     "0.line.9_gross_income": (_, info) => line9(info, grossIncome),
   };
@@ -267,7 +271,9 @@ function partIIIBindings(): Bindings {
     // MANUAL EDIT: the farm's own Form 4136 credit is this year's income on the accrual method (federal/4136/receivers.ts).
     "1.line.43_other_income_accrual": (_, info) =>
       accrualCreditGap(info, factKeyOf(info)) ??
-      accrualLine((farm) => dollars(farm.otherIncome))(_, info),
+      accrualLine((farm) =>
+        heldByMethodChange(farm.methodChangeHold, () => dollars(farm.otherIncome)),
+      )(_, info),
     "1.line.44_total_income_accrual": accrualLine(line44),
     "1.line.45_inventory_beginning_of_year": accrualLine((farm) =>
       dollars(farm.inventory?.beginning),

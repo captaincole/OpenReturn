@@ -64,6 +64,12 @@ const vehicle: { [K in keyof BusinessVehicle]-?: z.ZodType<BusinessVehicle[K]> }
   parkingAndTolls: amount
     .optional()
     .describe("Business parking fees and tolls, on either method; leave them out of carAndTruck"),
+  depreciated: z
+    .boolean()
+    .optional()
+    .describe(
+      "Actual expenses only: true when they own the vehicle and claim depreciation on it for 2025; false when it is leased or fully depreciated. When true, also record the vehicle as a listed property asset in depreciation",
+    ),
   availableForPersonalUse: z.boolean().optional().describe("Line 45"),
   anotherVehicleAvailable: z.boolean().optional().describe("Line 46"),
   hasEvidence: z.boolean().optional().describe("Line 47a"),
@@ -89,6 +95,27 @@ const homeOffice: { [K in keyof HomeOfficeSimplified]-?: z.ZodType<HomeOfficeSim
     .optional()
     .describe(
       "True when all of the business's gross income is from its use of this home (no other place of business). When it is false, or two or more businesses of one owner have home offices that total more than 300 square feet, tell the user we do not handle that yet.",
+    ),
+  daycare: z
+    .object({
+      hoursUsed: amount.describe(
+        "Hours the area was used for daycare in 2025 (days used × hours a day)",
+      ),
+      daysAvailable: amount
+        .optional()
+        .describe(
+          "Days the home was available for daycare, only when the daycare started or stopped in 2025",
+        ),
+      someAreaUsedExclusively: z
+        .boolean()
+        .optional()
+        .describe(
+          "True when part of the area is used only for the daycare; tell the user we do not handle that yet",
+        ),
+    })
+    .optional()
+    .describe(
+      "Only for a home daycare whose area is also used for other things (not only for the business); leave it out when the area is used only for the business",
     ),
 };
 
@@ -143,6 +170,24 @@ export const recordBusiness = createTool({
       ),
     owner: z.enum(["taxpayer", "spouse"]).optional().describe("On a joint return, who runs it"),
     activity: z.string().describe("Line A: what the business does, e.g. 'Rideshare driver'"),
+    notaryPublic: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when this business is only fees for services as a notary public (no self-employment tax on them)",
+      ),
+    tradesFinancialInstruments: z
+      .boolean()
+      .optional()
+      .describe(
+        "True only when this business is trading stocks, securities, options or commodities for the user's own account as a trader (not an investor). Its trading income stays in net investment income (Form 8960)",
+      ),
+    statutoryEmployeeW2: z
+      .string()
+      .optional()
+      .describe(
+        "Only for a Form W-2 with box 13 'Statutory employee' checked: that W-2's fact key (employer.<slug>). This business is then the W-2's own Schedule C: line 1 is the W-2's box 1 (pass it as grossReceipts), the expenses are the ones related to that work, and there is no self-employment tax. Record other self-employment as a separate business. Use the businessId statutory-employee-<slug>",
+      ),
     code: z.string().optional().describe("Line B: six-digit code from the Schedule C instructions"),
     name: z.string().optional().describe("Line C: business name, if any"),
     ein: z.string().optional().describe("Line D: employer ID number, if any"),
@@ -152,6 +197,11 @@ export const recordBusiness = createTool({
       .describe("Line E: business address, if not the home address"),
     accountingMethod: z.enum(["cash", "accrual", "other"]).optional().describe("Line F"),
     materiallyParticipated: z.boolean().optional().describe("Line G"),
+    priorYearUnallowedLoss: amount
+      .optional()
+      .describe(
+        "Ask when line G is No: losses of this business from earlier years that the passive loss rules did not allow then (from the 2024 Form 8582 worksheets); 0 if none",
+      ),
     startedThisYear: z.boolean().optional().describe("Line H"),
     paymentsRequire1099: z.boolean().optional().describe("Line I"),
     sellsGoods: z
@@ -167,6 +217,12 @@ export const recordBusiness = createTool({
       .optional()
       .describe("Part V: each other expense with its description (line 27b)"),
     vehicles: z.array(z.object(vehicle)).optional().describe("Part IV and line 9"),
+    fiveOrMoreVehiclesAtOnce: z
+      .boolean()
+      .optional()
+      .describe(
+        "Ask when they list five or more vehicles and one uses the standard mileage rate: true when they used five or more vehicles at the same time (taking turns does not count). When true, every vehicle must use actual expenses",
+      ),
     homeOffice: z
       .object(homeOffice)
       .optional()
@@ -176,6 +232,11 @@ export const recordBusiness = createTool({
       .optional()
       .describe("Line 30 by actual expenses (Form 8829), for a home office by that method"),
     depreciation: depreciationSchema,
+    californiaDepreciation: amount
+      .optional()
+      .describe(
+        "California return, with line 13 given in expenses (not through depreciation): California's depreciation for the same property (FTB 3885A); the same amount when California's does not differ",
+      ),
     allInvestmentAtRisk: z
       .boolean()
       .optional()

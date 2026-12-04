@@ -13,10 +13,14 @@
 import { withMethodChangeAdjustments } from "../../federal/3115/placement.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
+import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
+import { isIsoDate, type VehicleOnOtherForm, type VehicleUse } from "./depreciation.js";
 import { differentialWageCreditByActivity } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
+import { isVehicleUse } from "./listedProperty.js";
 import { paidLeaveFigures } from "./paidFamilyLeave.js";
+import { withFarmRecapture } from "./section179Recapture.js";
 import { reducedExpenses, smallEmployerPlanReductions } from "./smallEmployerPlan.js";
 import { workOpportunityCreditByActivity } from "./workOpportunity.js";
 
@@ -57,13 +61,32 @@ export interface FarmExpenses {
   veterinaryBreedingMedicine?: number; // 31
 }
 
-/* A car or truck the farm used; line 10 takes its parking and tolls and its standard mileage amount. */
+/*
+ * A car or truck the farm used; line 10 takes its parking and tolls and its
+ * standard mileage amount. A vehicle deduction on Schedule F files Form 4562
+ * Part V (irs-4562-inst-2025::sec::who-must-file::b01): lines 24a and 24b,
+ * columns (a) to (c) of Section A and Section B for each vehicle
+ * (federal/4562/resolveInfo.ts farmCopies), so the farm is asked for them.
+ */
 export interface FarmVehicle {
   businessMiles: number;
   /* True when line 10 uses the standard mileage rate for this vehicle; false for actual expenses. */
   standardMileageRate: boolean;
   parkingAndTolls?: number;
+  /* Form 4562 line 26 or 27 column (a): "2022 Ford F-150". */
+  description?: string;
+  /* Column (b), YYYY-MM-DD: the date placed in service. */
+  placedInService?: string;
+  /* Lines 30 to 36 (Section B); its business miles are this vehicle's businessMiles. */
+  use?: Omit<VehicleUse, "businessMiles">;
 }
+
+/* The vehicle as Form 4562 Part V shows it: columns (a) to (c) and Section B (federal/4562/partV.ts). */
+export const vehicleOnOtherForm = (vehicle: FarmVehicle): VehicleOnOtherForm => ({
+  description: vehicle.description,
+  placedInService: vehicle.placedInService,
+  use: vehicle.use && { ...vehicle.use, businessMiles: vehicle.businessMiles },
+});
 
 /* Line 12: soil and water conservation expenses, at most 25% of gross income from farming. */
 export interface FarmConservation {
@@ -91,6 +114,8 @@ export interface FarmOtherExpense {
 }
 
 export interface FarmFactValue {
+  /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
+  methodChangeHold?: MethodChangeHold;
   owner?: "taxpayer" | "spouse";
   /* Line A: principal crop or activity. */
   activity: string;
@@ -123,6 +148,20 @@ export interface FarmFactValue {
    * amount; 0 when no form shows box 7.
    */
   cooperativeQualifiedPayments?: number;
+  /*
+   * The part of line 3b that the cooperatives report as qualified items of
+   * income on the Form 1099-PATR attachment, from a trade or business that is
+   * not a specified service trade or business. Only that part of line 3b is
+   * QBI (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b20). Asked
+   * when line 3a holds an amount; 0 when no attachment reports any.
+   */
+  cooperativeQualifiedItems?: number;
+  /*
+   * The part of line 3b reported as qualified items of income from a
+   * specified service trade or business: QBI only at or below the threshold
+   * (::b20). Asked with cooperativeQualifiedItems; 0 when none.
+   */
+  cooperativeSstbQualifiedItems?: number;
   /*
    * Schedule D (Form 8995-A) line 2, asked when cooperativeQualifiedPayments is
    * above 0: the farm's QBI properly allocable to those qualified payments,
@@ -180,6 +219,20 @@ export interface FarmFactValue {
   smallEmployerHealthCredit?: number;
   /* The farm placed property in service in 2025, elected section 179 or began amortization: Form 4562. */
   newDepreciableProperty?: boolean;
+  /* Form 4562 line 24a, for the farm's vehicles: evidence supports the business use claimed. */
+  vehicleEvidence?: boolean;
+  /* Form 4562 line 24b: the evidence is written. Asked after a Yes on line 24a. */
+  vehicleEvidenceWritten?: boolean;
+  /*
+   * FTB 3885A: California's depreciation and amortization for the amount in
+   * expenses.depreciation (line 14), when that amount is stated without the Form
+   * 4562 answers. California's can differ: it allows no special depreciation
+   * allowance and a smaller section 179 deduction
+   * (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01). Asked
+   * on a Form 540 return when the federal amount is above 0; the same amount
+   * when California's does not differ. Schedule CA (540) takes the difference.
+   */
+  californiaDepreciation?: number;
   otherExpenses?: FarmOtherExpense[];
   /* Line 32f: the preproductive period and other costs capitalized under section 263A, a positive amount. */
   section263ACapitalized?: number;
@@ -217,12 +270,15 @@ const isListOf = (value: unknown, check: (entry: Record<string, unknown>) => boo
   (Array.isArray(value) && value.every((entry) => isRecord(entry) && check(entry)));
 
 const AMOUNT_FIELDS = [
+  "californiaDepreciation",
   "purchasedItemSales",
   "purchasedItemBasis",
   "productSales",
   "cooperativeDistributions",
   "cooperativeDistributionsNotTaxable",
   "cooperativeQualifiedPayments",
+  "cooperativeQualifiedItems",
+  "cooperativeSstbQualifiedItems",
   "agriculturalProgramPayments",
   "marketGain",
   "costShareExclusion",
@@ -250,6 +306,8 @@ const BOOLEAN_FIELDS = [
   "cccLoanElection",
   "newDepreciableProperty",
   "allInvestmentAtRisk",
+  "vehicleEvidence",
+  "vehicleEvidenceWritten",
 ] as const;
 
 const INVENTORY_METHODS = ["cost", "lower_of_cost_or_market", "farm_price", "unit_livestock_price"];
@@ -272,11 +330,15 @@ const isConservation = (value: unknown) =>
     isAmount(value.carryover) &&
     isAmount(value.livestockGains));
 
-const isVehicle = (entry: Record<string, unknown>) =>
+/* A vehicle of a farm, or of a rental (rental.ts), that its fact may hold. */
+export const isFarmVehicle = (entry: Record<string, unknown>) =>
   isNumber(entry.businessMiles) &&
   isAmount(entry.businessMiles) &&
   typeof entry.standardMileageRate === "boolean" &&
-  isAmount(entry.parkingAndTolls);
+  isAmount(entry.parkingAndTolls) &&
+  (entry.description === undefined || typeof entry.description === "string") &&
+  (entry.placedInService === undefined || isIsoDate(entry.placedInService)) &&
+  (entry.use === undefined || isVehicleUse({ ...(entry.use as object), businessMiles: 0 }));
 
 const isOtherExpense = (entry: Record<string, unknown>) =>
   typeof entry.description === "string" && isNumber(entry.amount) && isAmount(entry.amount);
@@ -298,7 +360,7 @@ function isFarm(value: unknown): value is FarmFactValue {
     Object.values(expenses).every(isAmount) &&
     isInventory(value.inventory) &&
     isConservation(value.conservation) &&
-    isListOf(value.vehicles, isVehicle) &&
+    isListOf(value.vehicles, isFarmVehicle) &&
     isListOf(value.otherExpenses, isOtherExpense) &&
     isAtRiskAmounts(value.atRisk)
   );
@@ -435,8 +497,13 @@ export function farmsOnReturn(
   const stated = statedFarmsOnReturn(facts, joint);
   const withHealth = withHealthCredit(stated.farms, facts, joint);
   const onReturn = withLaborCredits(withHealth, facts, joint);
+  // Form 4797 line 35: a Part IV recapture the fact names this farm for, on line 8 (section179Recapture.ts).
+  const recaptured = withFarmRecapture(onReturn, facts);
   // Form 3115: the 2025 part of a section 481(a) adjustment, on line 8 or line 32 (federal/3115/placement.ts).
-  return { ...stated, farms: withMethodChangeAdjustments(withPlanCredits(onReturn, facts), facts) };
+  return {
+    ...stated,
+    farms: withMethodChangeAdjustments(withPlanCredits(recaptured, facts), facts),
+  };
 }
 
 /*

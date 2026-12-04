@@ -20,6 +20,7 @@ const FORM_IDS = [
   "schedule-ca",
   "form-3506",
   "form-540",
+  "schedule-p",
 ];
 
 export const ottilieScenario: Scenario = {

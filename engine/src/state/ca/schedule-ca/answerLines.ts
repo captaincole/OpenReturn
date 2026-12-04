@@ -5,7 +5,7 @@
  */
 
 import type { FormSpec } from "../../../defineForm.js";
-import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
 import { isUnsupportedResult } from "../3801/context.js";
@@ -71,7 +71,10 @@ function depreciationColumn(
  * (ca-3801-inst-2025::sec::individuals::b01; "Use form FTB 3801 to figure the
  * total adjustment for line 5", ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01).
  * Otherwise FTB 3885A line 8a/14a in column B, 8b/14b in column C
- * (ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01). Column C also adds
+ * (ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01), plus each K-1's
+ * California adjustment, column (c) of its California Schedule K-1 (565, 568,
+ * 100S or 541; ::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b02):
+ * more California income in column C, less in column B. Column C also adds
  * FTB 3547 line 3, FTB 3814 line 3 and FTB 3831 line 2, the K-1 credits that reduce the
  * entity's deduction (each deductionReduction.ts); with FTB 3801 filed that
  * amount is a gap.
@@ -132,9 +135,11 @@ export function line5Column(
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
   if (info.mustFile?.["form-3801"]?.value !== true) {
     const column = depreciationColumn(info.rentalDepreciationAdjustment, side);
-    if (credits.total === 0 || isUnsupportedResult(column)) return column;
-    if (info.rentalDepreciationAdjustment?.waits) return undefined;
-    return (column ?? 0) + credits.total;
+    if (isUnsupportedResult(column)) return column;
+    const k1 = info.caK1ScheduleEAdjustment;
+    if (info.rentalDepreciationAdjustment?.waits || k1 === "waits") return undefined;
+    const k1Column = side === "addition" ? atLeast(0, k1 ?? 0) : atLeast(0, -(k1 ?? 0));
+    return positive(sum(column, credits.total, k1Column));
   }
   if (credits.agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
   if (credits.freshFruit > 0) return unsupported(FRESH_FRUIT_WITH_3801_GAP);
@@ -219,11 +224,23 @@ function disabledAccessColumn(info: ScheduleCaFilingInfo, side: "subtraction" | 
  * credit" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05):
  * the federal expenses go in column C and the California expenses after the
  * California credit in column B (::b06). The California credit is FTB 3523's
- * (researchColumn); with no California research fact the credit is not
- * known, so line 3 is a gap.
+ * (researchColumn): 0 when FTB 3523 is decided not to file. With no California
+ * research fact and no such decision the credit is not known, so line 3 is a gap.
  */
 export const CA_RESEARCH_GAP =
-  "The federal research credit (Form 6765 line 28) reduced the Schedule C research expenses, and California reduces them by its own research credit instead (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05, ::b06); the California credit is figured on form FTB 3523, which the engine does not figure.";
+  "The federal research credit (Form 6765 line 28) reduced the Schedule C research expenses, and California reduces them by its own research credit instead (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05, ::b06); the return has no California research credit fact (ca_research_credit, FTB 3523) and no decision that FTB 3523 does not file, so the California credit is not known.";
+
+/*
+ * "Use form FTB 3801 ... to figure the total adjustment for line 3 if you have:
+ * One or more passive activities that produce a loss. One or more passive
+ * activities that produce a loss and any nonpassive activity reported on
+ * federal Schedule C" (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b02).
+ * A nonpassive business's FTB 3885A difference passes through FTB 3801 as it
+ * is. A passive Schedule C business is not on the engine's FTB 3801
+ * (3801/formScope.ts, PASSIVE_BUSINESS_GAP), so with FTB 3801 filed line 3 is a gap.
+ */
+const PASSIVE_BUSINESS_LINE_3_GAP =
+  "FTB 3801 files and a Schedule C business is passive (no material participation): line 3 takes its California amount from FTB 3801 (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b02), and the engine's FTB 3801 does not take a passive Schedule C business.";
 
 /*
  * DECISION (2026-11-28, by the author): Schedule CA (540) line 3 shows the
@@ -260,6 +277,9 @@ function researchColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addit
  * deductionReduction.ts).
  */
 export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
+  if (info.caPassiveBusiness && info.mustFile?.["form-3801"]?.value === true) {
+    return unsupported(PASSIVE_BUSINESS_LINE_3_GAP);
+  }
   const californiaCredit = info.caResearchCreditReduction;
   if (info.caFederalResearchReduction !== undefined && californiaCredit === undefined) {
     return unsupported(CA_RESEARCH_GAP);
@@ -290,9 +310,6 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   return positive(total);
 }
 
-const FARM_DEPRECIATION_GAP =
-  "A farm deducts depreciation on federal Schedule F line 14, and California's can differ (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01): FTB 3885A needs the farm's assets, and the farm fact holds only the federal amount.";
-
 /*
  * The federal wage credits reduce Schedule F lines 22 and 15, and Schedule CA
  * lists "Employer wage expense for the federal Work Opportunity Credit" and the
@@ -310,10 +327,11 @@ const FARM_WAGE_CREDIT_GAP =
  * Line 6 columns B and C: the adjustments "generally are necessary because of
  * the difference between California and federal law relating to depreciation
  * methods, special credits, NOLs, and accelerated write-offs"
- * (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01). A farm with
- * no depreciation and no federal wage credit has none of these on line 34:
- * blank. With depreciation or a stated wage credit the California amount is
- * not known (a gap). The labor hired that the Form 5884, Form 8844 and Form
+ * (ca-540-sched-ca-inst-2025::sec::line-6-farm-income-or-loss::b01). The
+ * depreciation difference is each farm's Schedule F line 14 against the
+ * California amount the farmer states (statedDepreciation.ts): federal more in
+ * column C, California more in column B; blank while one waits. With a stated
+ * wage credit the California amount is not known (a gap). The labor hired that the Form 5884, Form 8844 and Form
  * 8932 credits of the farms' own employees took off goes in column B, once
  * for all:"Enter the amount of the federal Work Opportunity Credit that reduced
  * the federal deduction for wages on Schedule CA (540), Part I ... line 3,
@@ -325,20 +343,22 @@ const FARM_WAGE_CREDIT_GAP =
  */
 export function line6Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
   const farms = info.farms ?? [];
-  if (farms.some((farm) => (farm.value.expenses?.depreciation ?? 0) > 0)) {
-    return unsupported(FARM_DEPRECIATION_GAP);
-  }
   const figured = info.caFarmLaborCredits;
   const employmentCredits = sum(...farms.map((farm) => farm.value.employmentCredits));
   const otherCredits =
     employmentCredits > (figured?.credit ?? 0) ||
     farms.some((farm) => (farm.value.smallEmployerHealthCredit ?? 0) > 0);
   if (otherCredits) return unsupported(FARM_WAGE_CREDIT_GAP);
-  if (side === "subtraction") return positive(figured?.reduction);
+  if (info.farmDepreciationAdjustment?.waits) return undefined;
+  const depreciation = info.farmDepreciationAdjustment?.[side] ?? 0;
+  // MANUAL EDIT: and the Form 8881 credit's reduction of the farm's deduction (farmPlanCredit.ts).
+  if (side === "subtraction") {
+    return positive(sum(figured?.reduction, depreciation, info.caFarmPlanCredit));
+  }
   // Column C: FTB 3547 and FTB 3814 line 2, FTB 3831 line 1, when deducted on Schedule F (each deductionReduction.ts).
   const credits = sameCostCredits(info, "line6");
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
-  return positive(credits.total);
+  return positive(credits.total + depreciation);
 }
 
 export function answerLines(): Bindings {

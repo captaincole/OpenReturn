@@ -19,6 +19,8 @@ the stock, so some investment is not at risk (box 36b).
 - Form 461 line 6, and an excess business loss of $27,000 on Schedule 1 line 8p.
 - Schedule CA (540) line 6 column A and FTB 3461 line 6.
 - The farm's QBI loss carried forward (Form 8995-A Schedule C).
+- Her Form 1099-PATR attachment reports all $2,000 of line 38b as qualified
+  items of income, so all of it is QBI.
 
 This is the second scenario for Schedule F: a loss, the accrual method and a
 California return exclude a profit on the cash method with Schedule SE (daise).

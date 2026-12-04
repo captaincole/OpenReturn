@@ -5,7 +5,7 @@
  * engine evaluates only the first copy.
  */
 
-import { atLeast, roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
 import type { IraHolder } from "./filingInfo.js";
 
 /* Line 10: "rounded to at least 3 places"; TaxCalcBench's key uses 5. */
@@ -84,7 +84,8 @@ export function line6Of(yearEndValue: number, repaymentsIn2025: number): number 
 /* Line 10 times RATIO_SCALE: line 5 / line 9, at most 1 (the form: "If the result is 1.000 or more, enter 1.000"). */
 export function scaledRatioOf(line5: Amount, line9: Amount): Amount {
   if (line5 === undefined || line9 === undefined || line9 <= 0) return undefined;
-  return Math.min(RATIO_SCALE, roundDollars((line5 / line9) * RATIO_SCALE));
+  // Rounded once (roundToPlaces), not to cents of the scaled ratio first.
+  return Math.min(RATIO_SCALE, roundToPlaces((line5 / line9) * RATIO_SCALE, 0));
 }
 
 const timesRatio = (amount: Amount, scaled: Amount): Amount =>
@@ -283,4 +284,16 @@ export function line4bOfFilers(
   if (gap) return gap;
   const amounts = parts.map((part) => (part && "amount" in part ? part.amount : undefined));
   return amounts.includes(undefined) ? undefined : { amount: sum(...amounts) };
+}
+
+/*
+ * The taxable part of each Part I filer's rows that are not on line 7: the
+ * earnings of a returned 2025 contribution (code 8) and an inherited IRA's
+ * distribution (code 4, resolveInfo.ts). Form 1040 takes a Part I filer's
+ * traditional rows from line 15c, so line 4b adds these here. A person
+ * without Part I keeps them in the rows' box 2a.
+ */
+export function offLine7TaxableOfPartIFilers(filers: readonly IraHolder[] | undefined): number {
+  const partI = (filers ?? []).filter((holder) => holder.partI);
+  return sum(...partI.map((holder) => holder.offLine7Taxable));
 }

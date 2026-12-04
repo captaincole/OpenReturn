@@ -154,6 +154,8 @@ describe("the box tables", () => {
       "1120-S box 5b (qualified_dividends)",
       "1120-S box 7 (net_short_term_capital_gain)",
       "1120-S box 8a (net_long_term_capital_gain)",
+      "1120-S box 8b (collectibles_gain)",
+      "1120-S box 8c (unrecaptured_section_1250_gain)",
       "1120-S box 12 code A (charitable_contribution)",
       "1120-S box 12 code B (charitable_contribution)",
       "1120-S box 12 code C (charitable_contribution)",

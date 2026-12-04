@@ -221,12 +221,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8995.0.line.16": 50360,
     },
   },
-  "form-172": {
-    engineFields: {
-      // Line 1 — Form 1040 line 11 less line 14 (38,703 - 15,750): positive, so no NOL
-      "form-172.0.part1.1_agi_less_deductions": 22953,
-    },
-  },
   "schedule-1": {
     engineFields: {
       // Line 5 — Rental real estate, royalties, partnerships, S corporations, trusts, etc. Attach

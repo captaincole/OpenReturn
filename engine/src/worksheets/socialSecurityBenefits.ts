@@ -1,4 +1,10 @@
-/* 1040 instructions (2025) p. 32, Social Security Benefits Worksheet. Not modeled: the lump-sum election and the Pub. 915 exceptions. */
+/*
+ * 1040 instructions (2025), Social Security Benefits Worksheet. Form 1040 line
+ * 6b (federal/1040/income.ts) handles the Pub. 915 exceptions before it calls
+ * this worksheet: it adds Form 4563 line 15 and takes Schedule B line 2 with
+ * Form 8815, and it is a gap for the lump-sum election, Form 8839, Form 2555
+ * and the Pub. 590-A worksheets.
+ */
 
 import { atLeast, roundDollars } from "../money.js";
 import type { FilingStatus } from "../values.js";
@@ -37,7 +43,26 @@ function bases(i: SocialSecurityInputs): { base: number; adjusted: number } | un
   return { base: 25000, adjusted: 9000 };
 }
 
+/*
+ * "You repaid any benefits in 2025 and your total repayments (box 4) were more
+ * than your total benefits for 2025 (box 3). None of your benefits are taxable
+ * for 2025" (irs-1040-inst-2025::sec::use-the-social-security-benefits::b01).
+ * Box 5 is then negative, and "a negative figure in box 5 of one form is used
+ * to offset a positive figure in box 5 of another form"
+ * (irs-pub-915-2025::sec::repayments-more-than-gross::b01): a net of 0 or less
+ * leaves nothing taxable, and the worksheet is not used.
+ */
+const NOTHING_TAXABLE: SocialSecurityBreakdown = {
+  line2: 0,
+  line5: 0,
+  line7: 0,
+  line16: 0,
+  line17: 0,
+  taxable: 0,
+};
+
 export function socialSecurityTaxable(i: SocialSecurityInputs): SocialSecurityBreakdown {
+  if (i.benefits <= 0) return NOTHING_TAXABLE;
   const line2 = roundDollars(i.benefits * 0.5);
   const line5 = line2 + i.otherIncome + i.taxExemptInterest;
   const line17 = roundDollars(i.benefits * 0.85);

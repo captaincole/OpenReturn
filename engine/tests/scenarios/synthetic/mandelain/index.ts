@@ -21,7 +21,7 @@ const FORM_IDS = ["form-1118-schedule-j", "form-1118", "form-1040"];
 export const mandelainScenario: Scenario = {
   name: "mandelain",
   description:
-    "Single TX filer who prepares her corporation's Form 1118 Schedule J: five categories, a branch loss, recapture of foreign and domestic losses and recharacterized income; nothing reaches her Form 1040.",
+    "Single TX filer who prepares her corporation's Form 1118 Schedule J: five categories, a branch loss, recapture of foreign and domestic losses and recharacterized income; Form 1040 line 16 adds the section 962 tax, $0 here (box 3 “962 0”).",
   verification: "unverified",
   taxYear: MANDELAIN_TAX_YEAR,
   userId: MANDELAIN_USER_ID,

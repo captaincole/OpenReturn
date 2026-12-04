@@ -194,10 +194,14 @@ describe("what the release moves", () => {
     const tobin = withRelease.info.dependents?.find((each) => each.factKey === TOBIN_KEY);
     expect(tobin?.credit).toBe("child_tax_credit");
     const noRelease = evaluate(
-      withDependent(ellorienFacts, TOBIN_KEY, { ...TOBIN, form8332Release: false }),
+      withDependent(ellorienFacts, TOBIN_KEY, {
+        ...TOBIN,
+        form8332Release: false,
+        qualifyingChildOfAnotherTaxpayer: true,
+      }),
     );
     expect(noRelease.value("schedule-8812", "0.line.4_qualifying_children_under_17")).toBe(1);
-    // Without the release Tobin is the other parent's qualifying child: no dependent here, no ODC.
+    // Without the release Tobin is the qualifying child of the other parent, who files: no dependent here, no ODC.
     expect(noRelease.info.dependents?.some((each) => each.factKey === TOBIN_KEY)).toBe(false);
     expect(noRelease.value("schedule-8812", "0.line.6_other_dependents")).toBe(0);
     expect(noRelease.info.form8332Copies?.map((copy) => copy.kind)).toEqual(["revocation"]);
@@ -238,7 +242,11 @@ describe("what the release moves", () => {
     expect(run.value("form-540", "line.10_dependent_exemption_count")).toBe(2);
     expect(run.value("form-540", "line.10_dependent_exemption_amount")).toBe(950);
     const noRelease = evaluate(
-      withDependent(ellorienFacts, TOBIN_KEY, { ...TOBIN, form8332Release: false }),
+      withDependent(ellorienFacts, TOBIN_KEY, {
+        ...TOBIN,
+        form8332Release: false,
+        qualifyingChildOfAnotherTaxpayer: true,
+      }),
       california,
     );
     expect(noRelease.value("form-540", "line.10_dependent_exemption_count")).toBe(1);
@@ -325,5 +333,69 @@ describe("no Form 8332 facts, nothing changes", () => {
     );
     expect(evaluate(facts).files("form-8332")).toBe(false);
     expect(SENNA.releasedToNoncustodialParent).toBeUndefined();
+  });
+});
+
+/*
+ * 8332-F1: "If the support of the child is determined under a multiple
+ * support agreement, this special rule does not apply, and this form should
+ * not be used" (irs-8332-form-2025::sec::special-rule-for-children-of::b03;
+ * section 152(e)(5)).
+ */
+describe("a release under a multiple support agreement", () => {
+  const underAgreement = { ...TOBIN, multipleSupportAgreement: true };
+
+  it("files no release copy, and the release gives no child tax credit", () => {
+    const run = evaluate(withDependent(ellorienFacts, TOBIN_KEY, underAgreement));
+    expect(run.info.form8332Copies?.map((copy) => copy.kind)).toEqual(["revocation"]);
+    const tobin = run.info.dependents?.find((each) => each.factKey === TOBIN_KEY);
+    expect(tobin?.credit).toBeUndefined();
+  });
+
+  it("the child of a parent who is a taxpayer is no dependent here", () => {
+    const run = evaluate(
+      withDependent(ellorienFacts, TOBIN_KEY, {
+        ...underAgreement,
+        qualifyingChildOfAnotherTaxpayer: true,
+      }),
+    );
+    expect(run.info.dependents?.map((each) => each.factKey)).toEqual([SENNA_KEY]);
+  });
+});
+
+/*
+ * 8332-F4: "The custodial parent is the parent with whom the child resides
+ * for the greater number of nights during the calendar year" (26 CFR
+ * 1.152-4(d)(1)); months do not show nights.
+ */
+describe("a release for a child the months say lived here more than half the year", () => {
+  it("still files the copy the noncustodial parent must attach", () => {
+    const run = evaluate(
+      withDependent(ellorienFacts, TOBIN_KEY, { ...TOBIN, monthsLivedWithYou: 7 }),
+    );
+    expect(run.info.form8332Copies?.map((copy) => [copy.kind, copy.dependentKey])).toEqual([
+      ["release", TOBIN_KEY],
+      ["revocation", SENNA_KEY],
+    ]);
+  });
+});
+
+/*
+ * 8332-F5: "you must attach a copy of the revocation to your tax return for
+ * each year you are claiming the exemption as a result of the revocation"
+ * (irs-8332-form-2025::sec::part-iii::b01).
+ */
+describe("a revocation for a child this return does not claim", () => {
+  it("files no Part III copy", () => {
+    const run = evaluate(
+      withDependent(ellorienFacts, SENNA_KEY, {
+        ...SENNA,
+        monthsLivedWithYou: 3,
+        form8332Release: false,
+        qualifyingChildOfAnotherTaxpayer: true,
+      }),
+    );
+    expect(run.info.dependents?.map((each) => each.factKey)).toEqual([TOBIN_KEY]);
+    expect(run.info.form8332Copies?.map((copy) => copy.kind)).toEqual(["release"]);
   });
 });

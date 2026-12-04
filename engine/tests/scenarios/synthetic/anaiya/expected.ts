@@ -194,12 +194,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
         "Form 4684, lines 32 and 38b 6,500; Form 4797, line 18a 10,750",
     },
   },
-  "form-172": {
-    engineFields: {
-      // Line 1 — For individuals, subtract your standard deduction or itemized deductions from you
-      "form-172.0.part1.1_agi_less_deductions": 140450,
-    },
-  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1

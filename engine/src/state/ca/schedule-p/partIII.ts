@@ -12,10 +12,16 @@
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
 import type { Unsupported as Gap } from "../../../types.js";
-import { PTE_CREDIT_AVAILABLE, files3804Cr, pteCreditGap } from "../3804-cr/creditUsed.js";
+import {
+  PTE_CREDIT_AVAILABLE,
+  files3804Cr,
+  pteCreditGap,
+  pteCreditWaits,
+} from "../3804-cr/creditUsed.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import { isGap, lastBalance } from "./gaps.js";
 import type { ScheduleP } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, SchedulePFilingInfo, K> }>;
@@ -28,15 +34,21 @@ type Form = FormAccessor<ScheduleP>;
  * that balance less column (b) (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01,
  * ::section-a1-instructions::b01). Line 3 at 0 leaves column (b) at 0: the
  * credit "may not" be taken (::section-a-instructions::b01). Blank with no credit.
+ * A gap on line 4 or 3 is the row's gap: the balance is not known (law audit
+ * schedule-p-F6).
  */
 const openingBalance = (form: Form) =>
-  numberOrBlank(form["1.part3.4_prison_inmate_labor_credit_col_c"]) ??
-  numberOrBlank(form["1.part3.3_excess_tax_offset_by_credits_col_c"]);
+  lastBalance(form, [
+    "1.part3.4_prison_inmate_labor_credit_col_c",
+    "1.part3.3_excess_tax_offset_by_credits_col_c",
+  ]);
 
-function creditUsed(form: Form): number | undefined {
+function creditUsed(form: Form): number | Gap | undefined {
   const credit = numberOrBlank(form["1.part3.5_child_dependent_care_credit_col_a"]);
+  if (credit === undefined) return undefined;
   const balance = openingBalance(form);
-  return credit === undefined || balance === undefined ? undefined : Math.min(credit, balance);
+  if (balance === undefined || isGap(balance)) return balance;
+  return Math.min(credit, balance);
 }
 
 export const childCareCreditRow: Bindings = {
@@ -47,8 +59,8 @@ export const childCareCreditRow: Bindings = {
   "1.part3.5_child_dependent_care_credit_col_b": (form) => creditUsed(form),
   "1.part3.5_child_dependent_care_credit_col_c": (form) => {
     const used = creditUsed(form);
-    const balance = openingBalance(form);
-    return used === undefined || balance === undefined ? undefined : balance - used;
+    if (used === undefined || isGap(used)) return used;
+    return (openingBalance(form) as number) - used;
   },
 };
 
@@ -87,10 +99,9 @@ export const priorYearAmtCreditRow: Bindings = {
   "2.part3.10_prior_year_amt_tax_balance_col_c": (form) => {
     const used = priorYearAmtCreditUsed(form);
     if (used === undefined) return undefined;
-    const balance = SECTION_A_BALANCES.map((id) => numberOrBlank(form[id])).find(
-      (amount) => amount !== undefined,
-    );
-    return balance === undefined ? undefined : balance - used;
+    const balance = lastBalance(form, SECTION_A_BALANCES);
+    if (balance === undefined || isGap(balance)) return balance;
+    return balance - used;
   },
   "2.part3.10_prior_year_amt_credit_carryover_col_d": (form) => {
     const credit = priorYearAmtCredit(form);
@@ -122,23 +133,21 @@ const SECTION_B_BALANCES: Array<keyof ScheduleP> = [
   "2.part3.11_tax_balance_col_c",
 ];
 
-function balanceBeforeLine20(form: Form): number | undefined {
-  for (const id of SECTION_B_BALANCES) {
-    const balance = numberOrBlank(form[id]);
-    if (balance !== undefined) return balance;
-  }
-  return undefined;
-}
+/* A gap on an earlier Section B row is this balance's gap (law audit schedule-p-F6). */
+const balanceBeforeLine20 = (form: Form): number | Gap | undefined =>
+  lastBalance(form, SECTION_B_BALANCES);
 
 function otherStateCredit(form: Form, info: SchedulePFilingInfo) {
   const total = otherStateCreditTotal((fieldId) => form[fieldId], info);
   return total === 0 ? undefined : total;
 }
 
-function otherStateCreditUsed(form: Form, info: SchedulePFilingInfo): number | undefined {
+function otherStateCreditUsed(form: Form, info: SchedulePFilingInfo): number | Gap | undefined {
   const credit = numberOrBlank(otherStateCredit(form, info));
+  if (credit === undefined) return undefined;
   const balance = balanceBeforeLine20(form);
-  return credit === undefined || balance === undefined ? undefined : Math.min(credit, balance);
+  if (balance === undefined || isGap(balance)) return balance;
+  return Math.min(credit, balance);
 }
 
 export const otherStateCreditRow: Bindings = {
@@ -149,8 +158,8 @@ export const otherStateCreditRow: Bindings = {
   "3.part3.20_other_state_tax_tax_balance_col_c": (form, info) => {
     if (!filesScheduleS(info)) return undefined;
     const used = otherStateCreditUsed(form, info);
-    const balance = balanceBeforeLine20(form);
-    return used === undefined || balance === undefined ? undefined : balance - used;
+    if (used === undefined || isGap(used)) return used;
+    return (balanceBeforeLine20(form) as number) - used;
   },
 };
 
@@ -164,20 +173,21 @@ export const otherStateCreditRow: Bindings = {
  * With no FTB 3804-CR, or line 3 at 0, it is blank (::to-complete-part-iii::b01).
  */
 
-function balanceBeforeLine21(form: Form, info: SchedulePFilingInfo): number | undefined {
+function balanceBeforeLine21(form: Form, info: SchedulePFilingInfo): number | Gap | undefined {
   if (filesScheduleS(info)) {
     const total = otherStateCreditTotal((fieldId) => form[fieldId], info);
-    if (typeof total !== "number") return undefined;
-    if (total > 0) return numberOrBlank(form["3.part3.20_other_state_tax_tax_balance_col_c"]);
+    if (typeof total !== "number") return isGap(total) ? total : undefined;
+    if (total > 0) return lastBalance(form, ["3.part3.20_other_state_tax_tax_balance_col_c"]);
   }
   return balanceBeforeLine20(form);
 }
 
-function pteCreditRow(form: Form, info: SchedulePFilingInfo) {
+function pteCreditRow(form: Form, info: SchedulePFilingInfo): CreditRow | Gap | undefined {
   const available = numberOrBlank(form[PTE_CREDIT_AVAILABLE]);
   if (available === undefined || available <= 0) return undefined;
   const balance = balanceBeforeLine21(form, info);
-  return balance === undefined ? undefined : scheduleCreditRow(available, balance);
+  if (balance === undefined || isGap(balance)) return balance;
+  return scheduleCreditRow(available, balance);
 }
 
 /*
@@ -191,8 +201,10 @@ const pteColumn =
     if (!files3804Cr(info)) return undefined;
     const gap = limited ? pteCreditGap(info) : undefined;
     if (gap !== undefined) return gap;
+    if (limited && pteCreditWaits(info)) return undefined;
     const credit = pteCreditRow(form, info);
-    return credit === undefined ? undefined : pick(credit);
+    if (credit === undefined || isGap(credit)) return credit;
+    return pick(credit);
   };
 
 export const pteCreditRowBindings: Bindings = {

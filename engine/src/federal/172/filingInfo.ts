@@ -15,6 +15,8 @@ export interface Form172Figures {
    * Part II's answers; an NOL on line 24 with a farming loss is then a gap.
    */
   nolRuledOut: boolean;
+  /* The Schedule F farms of the return: their part of Schedule 1 line 15 is a farming deduction (farming.ts). */
+  farmKeys: string[];
   /* A Schedule K-1 is on the return: its farming items cannot be told apart (the farming loss). */
   passThroughOnReturn: boolean;
   /*
@@ -22,6 +24,11 @@ export interface Form172Figures {
    * the taxpayer's trades or businesses, the Form 461 answer; 0 when not stated.
    */
   businessCapitalNet: number;
+  /*
+   * The business part of the capital loss carryover (nol.business_capital_loss_carryover);
+   * 0 with no carryover or when the wages rule an NOL out; undefined while it waits.
+   */
+  businessCapitalLossCarryover?: number;
 }
 
 export interface Form172FilingInfo extends BaseFilingInfo {
@@ -31,4 +38,6 @@ export interface Form172FilingInfo extends BaseFilingInfo {
   nolCarryovers?: NolCarryoverRow[];
   /* Why the carryover answer cannot be read. */
   nolCarryoverGap?: string;
+  /* The spouses were married to each other in every year involved (marital.ts); undefined when not stated. */
+  nolSpousesMarriedAllYears?: boolean;
 }

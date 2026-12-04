@@ -103,9 +103,12 @@ export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
 }
 
 function summarizeForm(form: EvaluatedForm<BaseFormField>): EvaluatedFormSummary {
-  /* Unsupported fields are engine gaps, not user-input gaps: they are not blockers. */
+  /*
+   * Unsupported fields are engine gaps, not user-input gaps: they are not
+   * blockers. Nor is a line blank behind a gap: its gap is named at its root.
+   */
   const blockers = form.fields
-    .filter((field) => !field.result.ok && !field.result.unsupported)
+    .filter((field) => !field.result.ok && !field.result.unsupported && !field.result.behindGap)
     .map((field) => {
       const blocked = field.result as Extract<typeof field.result, { ok: false }>;
       return {

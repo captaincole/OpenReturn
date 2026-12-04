@@ -60,7 +60,16 @@ export const recordDependent = createTool({
       .number()
       .min(0)
       .optional()
-      .describe("The person's own gross income for 2025 (FTB 3532 line 4); 0 for none"),
+      .describe(
+        "The person's own gross income for 2025 (FTB 3532 line 4); 0 for none. Needed for anyone who is not the user's qualifying child (a parent, an adult child, a child who lived elsewhere): such a person is a dependent only with gross income under $5,200",
+      ),
+    shelteredWorkshopIncome: z
+      .number()
+      .min(0)
+      .optional()
+      .describe(
+        "Only for a permanently and totally disabled person with gross income of $5,200 or more: the part of that income earned for services at a sheltered workshop, where medical care is the main reason the person is there. That part does not count toward the $5,200 limit",
+      ),
     daysLivedWithYou: z
       .number()
       .int()
@@ -88,6 +97,36 @@ export const recordDependent = createTool({
       .optional()
       .describe(
         "For a child who lived with the user half the year or less: the other parent released the claim on Form 8332",
+      ),
+    qualifyingChildOfAnotherTaxpayer: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only for a child who lived with the user half the year or less and has no Form 8332 release: true when the person the child lived with must file a 2025 return or files one for more than a refund of withholding (the child is that person's qualifying child); false when that person does not have to file and files no return, or files only for a refund",
+      ),
+    adoptedByCitizen: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only for a child who is not a U.S. citizen, national or resident alien and lived with the user all of 2025: true when the child is the user's adopted child (or was placed with the user for adoption) and the user is a U.S. citizen or U.S. national",
+      ),
+    residentOfCanadaOrMexico: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only for a person who is not a U.S. citizen, national or resident alien and is claimed under a multiple support agreement: true when the person lived in Canada or Mexico",
+      ),
+    filedJointReturn: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only for a person claimed under a multiple support agreement: true when the person filed a 2025 joint return with a spouse for more than a refund of withheld or estimated tax",
+      ),
+    relationshipViolatesLocalLaw: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only for a person who is not the user's relative, lived with the user all of 2025 and is claimed under a multiple support agreement: true when the relationship violated local law",
       ),
     sourceNote: z.string().default("Dependent answers stated by the user"),
   }),

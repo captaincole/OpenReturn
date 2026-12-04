@@ -85,8 +85,16 @@ describe("FTB 3801 with a farm rental", () => {
     expect(run.files3801).toBe(true);
   });
 
-  it("a professional's farm rental they materially participated in is not passive", () => {
+  /*
+   * schedule-ca-F23: "Section 469(c)(7) of the Internal Revenue Code ...
+   * shall not apply" (ca-rtc-2025::sec::s17561::a); "For California purposes,
+   * all rental activities are passive activities"
+   * (ca-3801-inst-2025::sec::material-participation-in-real-property-business-irc-section-469-c-7::b01).
+   */
+  it("a professional's farm rental loss is passive for California: FTB 3801 files with its farm gap", () => {
     const run = evaluate(keilleScenario, keilleScenario.facts);
-    expect(run.files3801).toBe(false);
+    expect(run.files3801).toBe(true);
+    expect(run.gapReason("schedule-ca", "0.line.b5_subtractions")).toBe(FARM_GAP);
+    expect(run.gapReason("schedule-ca", "0.line.b5_additions")).toBe(FARM_GAP);
   });
 });

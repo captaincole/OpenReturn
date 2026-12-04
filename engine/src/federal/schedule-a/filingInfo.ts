@@ -2,7 +2,9 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import type { Form4684FilingInfo } from "../4684/filingInfo.js";
 import type { Form4952FilingInfo } from "../4952/filingInfo.js";
+import type { Form4972FilingInfo } from "../4972/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
+import type { GiftLimitInputs } from "./giftCategories.js";
 
 /*
  * Line 9 reads Form 4952 line 8 through the form accessor; the 4952 answer
@@ -15,13 +17,16 @@ export interface ScheduleAFilingInfo
     BaseFilingInfo,
     Pick<Form4952FilingInfo, "investmentInterestPaid" | "noFormException">,
     Pick<Form4684FilingInfo, "form4684SectionB">,
+    Pick<Form4972FilingInfo, "form4972EstateTaxDeduction">,
     Pick<Form1040FilingInfo, "spouseItemizesSeparately" | "useItemizedDeductions"> {
   /** Line 1. */
   medicalDentalExpenses?: number;
 
   /**
-   * Line 5a, cash basis: W-2 box 17 + CA SDI (box 14) + state estimates +
-   * prior-year balance paid this year − last year's itemized refunds.
+   * Line 5a, cash basis (stateIncomeTax.ts): state and local income tax
+   * withheld (Forms W-2, W-2G and 1099), mandatory state disability fund
+   * contributions, estimated payments made in 2025 and a prior year's tax paid
+   * in 2025. A refund received is not subtracted.
    */
   stateLocalIncomeTaxPaid?: number;
 
@@ -78,6 +83,9 @@ export interface ScheduleAFilingInfo
 
   /** Line 13. */
   giftsCarryover?: number;
+
+  /** Lines 11 to 13 above 20% of AGI: the stated gifts sorted for Pub. 526 Worksheet 2, or why they cannot be. */
+  giftLimits?: GiftLimitInputs;
 
   /** Line 16: Form 4684 line 15 when it is a net qualified disaster loss; 0 with none; undefined while its totals wait. */
   netQualifiedDisasterLoss?: number;

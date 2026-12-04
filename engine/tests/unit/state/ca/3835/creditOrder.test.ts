@@ -13,6 +13,7 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
+import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { kariScenario } from "../../../../scenarios/synthetic/kari/index.js";
 import { nargScenario } from "../../../../scenarios/synthetic/narg/index.js";
 import type { Scenario } from "../../../../types.js";
@@ -96,10 +97,28 @@ describe("after the College Access Tax Credit (narg)", () => {
 });
 
 describe("before the natural heritage preservation credit (kari)", () => {
+  /*
+   * kari has two credits and no AMT, so Schedule P (540) files only by her
+   * choice: the decision files it, to show the order of lines 16 and 17.
+   */
+  const kari: Scenario = {
+    ...kariScenario,
+    decisions: [
+      ...kariScenario.decisions,
+      decisionRow({
+        userId: kariScenario.userId,
+        taxYear: kariScenario.taxYear,
+        key: "decisions.scope.must_file_schedule_p",
+        decision: true,
+        rationale: "test",
+      }),
+    ],
+  };
+
   it("takes line 16, and FTB 3503 takes the tax it leaves on line 17", () => {
-    const before = evaluate(kariScenario, kariScenario.facts);
+    const before = evaluate(kari, kari.facts);
     const heritageBefore = before.value("form-3503", "0.line.7a_credit_claimed") as number;
-    const run = evaluate(kariScenario, withCredit(kariScenario, 5000));
+    const run = evaluate(kari, withCredit(kari, 5000));
     expect(run.sectionB2(16, "credit_code")).toBe("243");
     expect(run.sectionB2(16, "credit_used_col_b")).toBe(5000);
     expect(run.sectionB2(17, "credit_code")).toBe("213");

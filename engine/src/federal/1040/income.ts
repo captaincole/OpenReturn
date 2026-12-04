@@ -6,6 +6,8 @@ import { unsupported } from "../../types.js";
 import { socialSecurityTaxable } from "../../worksheets/socialSecurityBenefits.js";
 import { files2555 } from "../2555/results.js";
 import { files4563, form4563Line15Total, incomeNotExcludedGap } from "../4563/results.js";
+import type { Form8606FilingInfo } from "../8606/filingInfo.js";
+import { offLine7TaxableOfPartIFilers } from "../8606/lines.js";
 import { line1fFrom8839, socialSecurityGapFrom8839 } from "../8839/receivers.js";
 import { expatriationIncomeGap } from "../8854/gaps.js";
 import { line4bWithFundingDistribution } from "../8889/receivers.js";
@@ -13,6 +15,11 @@ import { line4bWithForm8915F, line5bWithForm8915F } from "../8915-f/receivers.js
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { roundedWithReceived } from "../passThrough/receipts.js";
 import { PUB_590A_GAP } from "../schedule-1/pub590a.js";
+import {
+  savingsBondExclusionWaits,
+  taxableInterestGap,
+  taxableInterestWaits,
+} from "../schedule-b/interestLines.js";
 import { form1040Line7a } from "../schedule-d/lines.js";
 import type { Form1040FilingInfo, IraLine } from "./filingInfo.js";
 import { line3a, line7aWithoutScheduleD } from "./form8814Lines.js";
@@ -31,10 +38,14 @@ const PUB_915_WITH_FORM_2555 =
  * line 8; irs-2106-inst-2025::sec::general-instructions::b01).
  */
 export function line1a(_: unknown, info: Form1040FilingInfo) {
+  // MANUAL EDIT: a W-2 with box 11 waits for its nonqualified plan answer (wageLines.ts).
+  if (info.line1aWaits) return undefined;
   /*
    * MANUAL EDIT: wages earned as an inmate and a nonqualified plan's pension in
    * W-2 box 1 go on Schedule 1 lines 8u and 8t instead: "Do not report these
-   * wages on line 1a" (irs-1040-inst-2025::sec::line-1a::b01, b02).
+   * wages on line 1a" (irs-1040-inst-2025::sec::line-1a::b01, b02). A
+   * statutory employee's W-2 is not in w2WagesTotal: it is a Schedule C
+   * (wageLines.ts).
    */
   const wages =
     info.w2WagesTotal === undefined
@@ -43,6 +54,8 @@ export function line1a(_: unknown, info: Form1040FilingInfo) {
   const excess = info.form2106Totals?.excessReimbursement;
   if (!excess) {
     if (info.form2106TotalsGap) return unsupported(info.form2106TotalsGap);
+    // MANUAL EDIT: a Form 2106 that waits for an answer (its missing inputs) may hold an excess.
+    if ((info.missingInputs?.["form-2106"]?.length ?? 0) > 0) return undefined;
     return roundDollars(wages);
   }
   return roundDollars(sum(wages, excess));
@@ -86,8 +99,9 @@ export function line1f(form: Form, info: Form1040FilingInfo) {
 /*
  * MANUAL EDIT: line 1h holds the taxable amount of the disability pensions
  * received before the minimum retirement age (irs-1040-inst-2025::sec::line-1h::b02)
- * and of corrective distributions (code 8, ::line-1h::b03). Code P or B and
- * excess deferrals make it unsupported (line1hGaps.ts). Strike benefits have
+ * and of corrective distributions (code 8, ::line-1h::b03), and excess elective
+ * deferrals (::line-1h::b01, excessDeferrals.ts). Code P or B makes it
+ * unsupported (line1hGaps.ts). Strike benefits have
  * no fact, and a retired public safety officer's premium exclusion ("PSO",
  * irs-1040-inst-2025::sec::insurance-premiums-for-retired::b03) has no answer.
  * It also holds Form 3903 line 4 − line 3 when more than 0 (irs-3903-inst-2025::sec::line-5::b01).
@@ -100,6 +114,7 @@ export function line1hAmount(_: unknown, info: Form1040FilingInfo) {
     sumOrBlank(
       info.disabilityPensionWages,
       info.correctiveDistributionWages,
+      info.excessDeferralWages,
       info.movingReimbursementExcess,
     ),
   );
@@ -117,7 +132,10 @@ export const line1z = (form: Form) =>
     form["line.1h_amount"],
   );
 
-// MANUAL EDIT: 1099-INT box 8 sum, and a K-1's tax-exempt interest (box 16 code A).
+/*
+ * MANUAL EDIT: 1099-INT box 8 less box 13, 1099-DIV box 12 (taxExemptInterest.ts),
+ * and a K-1's tax-exempt interest (box 16 code A).
+ */
 export const line2a = (_: unknown, info: Form1040FilingInfo) =>
   roundedWithReceived(info.taxExemptInterestTotal, info.passThroughTaxExemptInterest);
 
@@ -125,10 +143,20 @@ export const line2a = (_: unknown, info: Form1040FilingInfo) =>
  * MANUAL EDIT: with Schedule B filed, lines 2b and 3b copy its lines 4
  * and 6, so its rounding choice carries through. Without it, line 2b adds a
  * K-1's interest (irs-1041k1-inst-2025::sec::box-1-interest-income::b01).
+ * Schedule B line 4 is "Enter the result here and on Form 1040 or 1040-SR,
+ * line 2b" (irs-1040sb-face-2025::sec::face-part-i::b01): its gap is line
+ * 2b's gap, and line 2b waits while it waits, never the 1099-INT total instead.
  */
-export const line2b = (form: Form, info: Form1040FilingInfo) =>
-  numberOrBlank(form["schedule-b.0.line.4_taxable_interest"]) ??
-  roundedWithReceived(info.taxableInterestTotal, info.passThroughInterest);
+export const line2b = (form: Form, info: Form1040FilingInfo) => {
+  const scheduleB = numberOrBlank(form["schedule-b.0.line.4_taxable_interest"]);
+  if (scheduleB !== undefined) return scheduleB;
+  if (info.mustFile?.["schedule-b"]?.value === true) {
+    const gap = taxableInterestGap(info);
+    if (gap !== undefined) return unsupported(gap);
+    if (taxableInterestWaits(info) || savingsBondExclusionWaits(form, info)) return undefined;
+  }
+  return roundedWithReceived(info.taxableInterestTotal, info.passThroughInterest);
+};
 
 // MANUAL EDIT: lines 3a–3c, 7a, 7b and 16 take Form 8814 amounts (form8814Lines.ts).
 export const line3aQualifiedDividends = (_: unknown, info: Form1040FilingInfo) => line3a(info);
@@ -156,12 +184,21 @@ export function line4b(form: Form, info: Form1040FilingInfo) {
   );
 }
 
+/*
+ * A Part I filer's returned 2025 contributions and inherited IRA distributions
+ * are not on Form 8606 line 7; their taxable part goes on line 4b (8606
+ * lines.ts). The full filing info carries Form 8606's filers.
+ */
+const offForm8606 = (info: Form1040FilingInfo) =>
+  offLine7TaxableOfPartIFilers((info as Form1040FilingInfo & Form8606FilingInfo).form8606Filers);
+
 function line4bFromRows(form: Form, info: Form1040FilingInfo) {
   const ira = info.iraDistributions;
   if (ira?.taxable === undefined) return undefined;
   if (ira.form8606Filers === 0) return roundDollars(ira.taxable);
+  const taxable = ira.taxable + offForm8606(info);
   // Only the first Form 8606 copy is evaluated, so two filers read both forms' figures.
-  if (ira.form8606Filers > 1) return line4bOfTwoFilers(ira.taxable, ira.form8606BothFilers);
+  if (ira.form8606Filers > 1) return line4bOfTwoFilers(taxable, ira.form8606BothFilers);
   if (ira.form8606PartI && ira.form8606Line1Gap) return unsupported(ira.form8606Line1Gap);
   const line15c = form["form-8606.1.line.15c_taxable_traditional_distributions"];
   const line16 = form["form-8606.1.line.16_net_amount_converted"];
@@ -170,7 +207,7 @@ function line4bFromRows(form: Form, info: Form1040FilingInfo) {
   if (typeof line16 === "number" && typeof line18 !== "number") return undefined;
   // 8606 inst. line 18: zero or less is not included on line 4b.
   const fromPartI = ira.form8606PartI ? line15c : 0;
-  return roundDollars(sum(ira.taxable, fromPartI, atLeast(0, line18 ?? 0)));
+  return roundDollars(sum(taxable, fromPartI, atLeast(0, line18 ?? 0)));
 }
 
 function line4bOfTwoFilers(taxable: number, both: IraLine["form8606BothFilers"]) {
@@ -191,7 +228,9 @@ export const line5a = (_: unknown, info: Form1040FilingInfo) =>
 // MANUAL EDIT: with a Form 8915-F, its line 15 and the plan part of line 32 (federal/8915-f/receivers.ts).
 export function line5b(_: unknown, info: Form1040FilingInfo) {
   if (info.pensionDistributionsGap) return unsupported(info.pensionDistributionsGap);
-  const rows = roundDollars(info.pensionDistributions?.taxable);
+  // MANUAL EDIT: a pension the Simplified Method does not cover takes the General Rule (federal/1040/pensionRows.ts).
+  const gap = info.pensionDistributions?.taxableGap;
+  const rows = gap ? unsupported(gap) : roundDollars(info.pensionDistributions?.taxable);
   const disaster = info.form8915FReturn;
   // MANUAL EDIT: a retired public safety officer's premium exclusion comes off line 5b (incomeAnswers.ts).
   if (!disaster) return line5bLessPso(rows, info);
@@ -292,9 +331,19 @@ export function line8(form: Form) {
 }
 
 /*
+ * A part of line 9 that waits: lines 4a, 5a or 6a hold an amount and the
+ * taxable line beside it is blank while an answer is asked (a code T Roth IRA,
+ * a pension's Simplified Method, the Roth IRA answers, an MFS filer's
+ * lived-apart answer).
+ */
+const waitsBeside = (form: Form, slot: unknown, line: "line.4b" | "line.5b" | "line.6b") =>
+  slot !== undefined && form[line] === undefined;
+
+/*
  * MANUAL EDIT: irs-1040-inst-2025::sec::instructions-for-schedule-1::b01. Line 8
  * is Schedule 1 line 10. While Schedule 1 is filed and line 10 is blank, line 9
- * waits: sum() would add 0 and give a total that looks complete. A gap while a
+ * waits: sum() would add 0 and give a total that looks complete. So does a
+ * taxable line 4b, 5b or 6b that waits (waitsBeside). A gap while a
  * Form 4563 fact holds income that no Form 4563 excludes (federal/4563/results.ts),
  * and while Form 8854 holds expatriation income the return does not carry
  * (federal/8854/gaps.ts).
@@ -302,7 +351,10 @@ export function line8(form: Form) {
 export const line9 = (form: Form, info: Form1040FilingInfo) =>
   incomeNotExcludedGap(info) ??
   expatriationIncomeGap(info) ??
-  (info.mustFile?.["schedule-1"]?.value === true && form["line.8"] === undefined
+  ((info.mustFile?.["schedule-1"]?.value === true && form["line.8"] === undefined) ||
+  waitsBeside(form, info.iraDistributions, "line.4b") ||
+  waitsBeside(form, info.pensionDistributions, "line.5b") ||
+  waitsBeside(form, info.socialSecurityBenefits, "line.6b")
     ? undefined
     : sum(
         form["line.1z"],

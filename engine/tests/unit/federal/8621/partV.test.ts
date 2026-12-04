@@ -26,6 +26,7 @@ const rhine: Line15Input = {
     { date: "2025-12-12", amount: 4000, usdPerUnit: 1.17, foreignTaxWithheld: 600 },
   ],
   precedingDistributions: 9600,
+  sales: [],
 };
 
 describe("Line 15: the excess distribution", () => {
@@ -97,7 +98,12 @@ describe("Line 15: the excess distribution", () => {
       holdingStart: start("2022-02-01"),
       currencyCode: "USD",
       distributions: [],
-      disposition: { date: "2025-09-30", amountRealized: 48000, adjustedBasis: 39500 },
+      sales: [
+        {
+          sale: { date: "2025-09-30", amountRealized: 48000, adjustedBasis: 39500 },
+          deemed: false,
+        },
+      ],
     });
     expect(gain).toMatchObject({ line15f: 8500 });
     expect(typeof gain === "string" ? [] : gain.events.map((event) => event.amountUsd)).toEqual([
@@ -107,7 +113,12 @@ describe("Line 15: the excess distribution", () => {
       holdingStart: start("2022-02-01"),
       currencyCode: "USD",
       distributions: [],
-      disposition: { date: "2025-09-30", amountRealized: 30000, adjustedBasis: 39500 },
+      sales: [
+        {
+          sale: { date: "2025-09-30", amountRealized: 30000, adjustedBasis: 39500 },
+          deemed: false,
+        },
+      ],
     });
     expect(loss).toMatchObject({ line15f: -9500, events: [] });
   });

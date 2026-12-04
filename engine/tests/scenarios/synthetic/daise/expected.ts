@@ -13,6 +13,38 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /*
+   * Added 2026-12-03 (law audit 4562-F1): a vehicle deduction on Schedule F
+   * files Form 4562 (irs-4562-inst-2025::sec::who-must-file::b01). Part V
+   * takes the pickup's columns (a) to (c) and Section B; line 17 takes the
+   * ranch's stated depreciation of earlier years.
+   */
+  "form-4562": {
+    engineFields: {
+      // Line 17 — MACRS deductions for assets placed in service in tax years beginning before 2025
+      "form-4562.0.line.17_macrs_prior_years": 18400,
+      // Line 22 — Total
+      "form-4562.1.line.22_total": 18400,
+      "form-4562.1.line.30_vehicle1_business_miles": 6200,
+      "form-4562.1.line.31_vehicle1_commuting_miles": 0,
+      "form-4562.1.line.32_vehicle1_personal_miles": 1800,
+      "form-4562.1.line.33_vehicle1_total_miles": 8000,
+    },
+    renderedText: {
+      "form-4562.0.header.business_or_activity": "Beef cattle and hay",
+      "form-4562.1.line.26_row1_type": "2021 Ram 2500 pickup",
+      "form-4562.1.line.26_row1_date_placed_in_service": "04/12/2021",
+      // 6,200 business miles of 8,000.
+      "form-4562.1.line.26_row1_business_use_percent": "77.5",
+    },
+    renderedChecked: [
+      "form-4562.1.line.24a_evidence_business_use_yes",
+      "form-4562.1.line.24b_evidence_written_yes",
+      "form-4562.1.line.34_vehicle1_yes",
+      "form-4562.1.line.35_vehicle1_yes",
+      "form-4562.1.line.36_vehicle1_yes",
+    ],
+  },
   "schedule-f": {
     engineFields: {
       // Line 1a — Sales of purchased livestock and other resale items

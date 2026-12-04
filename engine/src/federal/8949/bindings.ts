@@ -5,11 +5,13 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
-import { printsShareCount, type Form8949Box } from "../../facts/index.js";
+import { printsShareCount, printsUnitCount, type Form8949Box } from "../../facts/index.js";
 import { formatDollars, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { isDigitalAssetBox } from "./boxes.js";
 import {
   ROWS_PER_PAGE,
+  rowWaits,
   type BoxedTrade,
   type Form8949Copy,
   type Form8949Page,
@@ -42,16 +44,6 @@ const BOX_FIELDS: Record<Form8949Box, keyof Form8949> = {
   "partII.boxL": "1.part2.box_l_long_term_digital_not_on_1099da",
 };
 
-/* Boxes G to L: the digital asset boxes (irs-8949-inst-2025::sec::digital-assets::b02). */
-const DIGITAL_ASSET_BOXES: ReadonlySet<Form8949Box> = new Set<Form8949Box>([
-  "partI.boxG",
-  "partI.boxH",
-  "partI.boxI",
-  "partII.boxJ",
-  "partII.boxK",
-  "partII.boxL",
-]);
-
 /*
  * A qualified opportunity fund row is reported "in Part I with box C or box I
  * checked or Part II with box F or box L checked"
@@ -75,30 +67,34 @@ function pageOf(info: Form8949FilingInfo, part: PartKey): Form8949Page | undefin
  * (irs-8949-inst-2025::sec::part-ii::b15, "Column (a)—Description of Property").
  * Brokers often print the count in box 1a already ("91.207 sh SAMPLE INC").
  * "For a digital asset, include the full name or an abbreviated symbol of the
- * digital asset and the exact units sold" (same block): the units, not "sh".
- * Blank while the count is unknown, so the row waits for the taxpayer's answer.
+ * digital asset and the exact units sold" (same block): the units, not "sh",
+ * and a description that starts with them ("0.5 BTC") prints as it is.
+ * "For stock, include the number of shares": property that is not stock (a
+ * bond, real estate) prints its description alone. Blank while the count is
+ * unknown, so the row waits for the taxpayer's answer.
  */
 function describe(boxedTrade: BoxedTrade): string | undefined {
-  const { quantity, description } = boxedTrade.trade;
-  if (DIGITAL_ASSET_BOXES.has(boxedTrade.box)) {
+  const { quantity, description, noShareCount } = boxedTrade.trade;
+  if (isDigitalAssetBox(boxedTrade.box)) {
+    if (printsUnitCount(description)) return description;
     return quantity === undefined ? undefined : `${quantity} ${description}`;
   }
-  if (printsShareCount(description)) return description;
+  if (noShareCount === true || printsShareCount(description)) return description;
   return quantity === undefined ? undefined : `${quantity} sh ${description}`;
 }
 
-/* Empty rows return undefined so unused widgets do not render "0". */
+/*
+ * Empty rows return undefined so unused widgets do not render "0". A row with
+ * no basis waits (partitionTrades.ts asks for it); a blank column (g) is no
+ * adjustment.
+ */
 function rowGainLoss(
   proceeds: unknown,
   costBasis: unknown,
   adjustment: unknown,
 ): number | undefined {
-  if (typeof proceeds !== "number") return undefined;
-  return columnH(
-    proceeds,
-    typeof costBasis === "number" ? costBasis : 0,
-    typeof adjustment === "number" ? adjustment : 0,
-  );
+  if (typeof proceeds !== "number" || typeof costBasis !== "number") return undefined;
+  return columnH(proceeds, costBasis, typeof adjustment === "number" ? adjustment : 0);
 }
 
 /* The reason a row's amounts cannot print: its exchange rate, or its column (g). */
@@ -132,7 +128,7 @@ function boxBindings(): Record<string, Fn> {
 
 /*
  * One row's columns. IRS: if you round, round all amounts. A sale waiting for
- * a date of its exchange rate is blank; one that cannot be converted is
+ * a date of its exchange rate, or for its term or basis, is blank; one that cannot be converted is
  * unsupported, and so is a column (g) the sale's code cannot fill.
  */
 function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<string, Fn> {
@@ -140,7 +136,7 @@ function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<st
   const key = `${prefix}.row${rowNumber}`;
   const settled = (info: Form8949FilingInfo) => {
     const boxedTrade = row(info);
-    return boxedTrade?.waitsForRate === true ? undefined : boxedTrade;
+    return boxedTrade === undefined || rowWaits(boxedTrade) ? undefined : boxedTrade;
   };
   const amount =
     (pick: (boxedTrade: BoxedTrade) => number | undefined, gapOf: typeof rowAmountGap): Fn =>
@@ -159,7 +155,11 @@ function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<st
     [`${key}_date_acquired`]: (_, info) => row(info)?.trade.dateAcquired,
     [`${key}_date_sold`]: (_, info) => row(info)?.trade.dateSold,
     [`${key}_proceeds`]: amount((boxedTrade) => boxedTrade.trade.proceeds, rateGap),
-    [`${key}_cost_basis`]: amount((boxedTrade) => boxedTrade.basis, rateGap),
+    /* Column (e); blank for a row the instructions fill in (d) and (h) only (basisColumnBlank). */
+    [`${key}_cost_basis`]: amount(
+      (boxedTrade) => (boxedTrade.trade.basisColumnBlank === true ? undefined : boxedTrade.basis),
+      rateGap,
+    ),
     /* Column (f) (irs-8949-inst-2025::sec::part-ii::b28, b29); lines.ts columnFCode. */
     [`${key}_adjustment_code`]: (_, info) => {
       const adjustment = row(info)?.adjustment;
@@ -174,9 +174,10 @@ function rowBinding(prefix: string, part: PartKey, rowNumber: number): Record<st
     [`${key}_gain_loss`]: (form, info) => {
       const gap = rowAmountGap(row(info));
       if (gap !== undefined) return unsupported(gap);
+      const blankBasis = settled(info)?.trade.basisColumnBlank === true ? 0 : undefined;
       return rowGainLoss(
         form[`${key}_proceeds`],
-        form[`${key}_cost_basis`],
+        form[`${key}_cost_basis`] ?? blankBasis,
         form[`${key}_adjustment_amount`],
       );
     },
@@ -230,13 +231,13 @@ type SettledPage = { page: Form8949Page } | { blankOrGap: unknown };
  * with Schedule D.
  */
 function totalBindings(prefix: string, part: PartKey): Record<string, Fn> {
-  /* A page with no row is blank; a sale that waits for its rate leaves the totals blank. */
+  /* A page with no row is blank; a sale that waits (rowWaits) leaves the totals blank. */
   const settledPage = (info: Form8949FilingInfo): SettledPage => {
     const page = pageOf(info, part);
     if (page === undefined || page.rows.length === 0) return { blankOrGap: undefined };
     const gap = pageGap(page.rows);
     if (gap !== undefined) return { blankOrGap: unsupported(gap) };
-    const waits = page.rows.some((boxedTrade) => boxedTrade.waitsForRate === true);
+    const waits = page.rows.some(rowWaits);
     return waits ? { blankOrGap: undefined } : { page };
   };
   const total =

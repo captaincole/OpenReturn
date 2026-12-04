@@ -111,16 +111,19 @@ describe("Form 8995", () => {
     expect(["line.1v_b", "line.1v_c", "line.2"].map(form.value)).toEqual(["900456789", 50, 210]);
   });
 
-  it("leaves the totals blank while a business's QBI is not known", () => {
-    // Two businesses with Schedule SE: no rule splits line 13 between them.
+  it("shares Schedule SE line 13 between two businesses by gross income", () => {
+    /*
+     * Law audit 8995-F1 (cfr-26-2025::sec::s1.199a-3::b-1-vi): line 13 of 495
+     * goes 3/7 and 4/7, so the rows are 3,000 - 212.14 and 4,000 - 282.86.
+     */
     const form = form8995([
       business("design", { grossReceipts: 3000 }),
       business("tutoring", { grossReceipts: 4000 }),
     ]);
     expect(form.files).toBe(true);
-    expect(
-      ["line.1i_c", "line.2", "line.4", "line.10", "line.15", "line.16"].map(form.value),
-    ).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
+    expect(["line.1i_c", "line.1ii_c", "line.2", "line.4"].map(form.value)).toEqual([
+      2788, 3717, 6505, 6505,
+    ]);
   });
 
   // Line 3 (irs-8995-inst-2025::sec::line-3::b01): last year's line 16, a stated answer.

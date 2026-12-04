@@ -1,14 +1,14 @@
 /*
  * One fact per dependent the taxpayer claims (the 1040 Dependents table, Schedule
- * 8812 lines 4 and 6, CA 540 line 10). Recording the fact means the person is
- * claimed as a dependent: the Who Qualifies steps (1040 instructions) are Cade's
- * conversation, not the engine's. One exception: a child whose custodial parent
- * (this taxpayer) released the claim on Form 8332 (releasedToNoncustodialParent)
- * is recorded too, because the child still counts for head of household, the
- * earned income credit and the dependent care credit; that child is not claimed
- * (getClaimedDependentFacts leaves it out). A second exception: a child who lived
- * with the taxpayer half the year or less with no Form 8332 release is the other
- * parent's qualifying child, so getClaimedDependentFacts leaves that child out too.
+ * 8812 lines 4 and 6, CA 540 line 10). The engine checks the tests the fact
+ * answers (dependentStatus.ts): a qualifying child by relationship, age,
+ * "younger than you" and residency, else a qualifying relative by
+ * relationship and gross income. The support tests stay Cade's questions. A
+ * child whose custodial parent (this taxpayer) released the claim on Form 8332
+ * (releasedToNoncustodialParent) is recorded too, because the child still
+ * counts for head of household, the earned income credit and the dependent
+ * care credit; that child is not claimed (getClaimedDependentFacts leaves it
+ * out).
  */
 
 import type { TaxFactRow } from "../rows.js";
@@ -36,8 +36,21 @@ export interface DependentFactValue {
   usCitizenOrResident?: boolean;
   fullTimeStudent?: boolean;
   permanentlyDisabled?: boolean;
-  /* The person's gross income for the year (FTB 3532 line 4; the qualifying relative test). */
+  /*
+   * The person's gross income for the year (FTB 3532 line 4; the qualifying
+   * relative test: "Who had gross income of less than $5,200 in 2025",
+   * irs-1040-inst-2025::sec::is-your-qualifying-relative::b01). Asked when the
+   * person is not the taxpayer's qualifying child.
+   */
   grossIncome?: number;
+  /*
+   * Part of grossIncome earned for services at a sheltered workshop, which the
+   * gross income test leaves out for a permanently and totally disabled
+   * person (irs-pub-501-2025::sec::gross-income-test::b02; section 152(d)(4)).
+   * Asked only for a disabled qualifying relative with gross income of $5,200
+   * or more.
+   */
+  shelteredWorkshopIncome?: number;
   /*
    * Days the person lived with the taxpayer during the year, by the FTB 3532 line 5
    * rules (a married filer counts half the days the spouse also lived there).
@@ -62,9 +75,24 @@ export interface DependentFactValue {
    * A child who lived with the taxpayer half the year or less: true when the
    * custodial parent released the claim on Form 8332 (1040 instructions,
    * children of divorced or separated parents), which gives this parent the
-   * child tax credit.
+   * child tax credit. True also counts when the months say more than half:
+   * the custodial parent is the one with "the greater number of nights"
+   * (26 CFR 1.152-4(d)(1)), which months do not show. A release does not
+   * apply under a multiple support agreement (form8332ReleaseApplies).
    */
   form8332Release?: boolean;
+  /*
+   * A child by relationship and age who lived with the taxpayer half the year
+   * or less, with no Form 8332 release: true when the child is the qualifying
+   * child of the person the child lived with, who is a "taxpayer" (must file a
+   * return, or files one for more than a refund of withholding or estimated
+   * tax). False: "a person isn't a taxpayer if the person isn't required to
+   * file a U.S. income tax return and either doesn't file such a return or
+   * files only to get a refund" (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01),
+   * so the child can be this taxpayer's qualifying relative. Asked only then,
+   * and for such a child claimed under a multiple support agreement (Form 2120).
+   */
+  qualifyingChildOfAnotherTaxpayer?: boolean;
   /*
    * A child who lived with the taxpayer more than half the year: true when the
    * taxpayer, as the custodial parent, released the claim for 2025 to the other
@@ -86,6 +114,44 @@ export interface DependentFactValue {
    * support test, the taxpayer paid over half (irs-1040-inst-2025::sec::is-your-qualifying-relative::b02).
    */
   multipleSupportAgreement?: boolean;
+  /*
+   * A child who is not a U.S. citizen, national or resident alien and lived
+   * with the taxpayer all year: true when the child is the taxpayer's adopted
+   * child (or lawfully placed for adoption) and the taxpayer is a U.S. citizen
+   * or U.S. national. "If you are a U.S. citizen or U.S. national and your
+   * adopted child lived with you all year as a member of your household,
+   * that child meets the requirement to be a U.S. citizen"
+   * (irs-1040-inst-2025::sec::definitions-and-special-rules::b05; section
+   * 152(b)(3)(B)). Asked only then.
+   */
+  adoptedByCitizen?: boolean;
+  /*
+   * A person who is not a U.S. citizen, national or resident alien: true when
+   * the person was a resident of Canada or Mexico. "Was your qualifying
+   * relative a U.S. citizen, U.S. national, U.S. resident alien, or a resident
+   * of Canada or Mexico?" (irs-1040-inst-2025::sec::yes-continue-no-stop-4::b01;
+   * section 152(b)(3)). Asked for a relative claimed under a multiple support
+   * agreement (Form 2120, condition 4).
+   */
+  residentOfCanadaOrMexico?: boolean;
+  /*
+   * True when the person filed a 2025 joint return with a spouse for more than
+   * a refund of withholding or estimated tax: "An individual shall not be
+   * treated as a dependent of a taxpayer ... if such individual has made a
+   * joint return with the individual's spouse" (usc-26-2025::sec::s152::b-2;
+   * Pub 501, joint return test). Asked for a relative claimed under a multiple
+   * support agreement (Form 2120, condition 4).
+   */
+  filedJointReturn?: boolean;
+  /*
+   * A person who is no relative and lived with the taxpayer all year: true when
+   * the relationship violated local law ("An individual shall not be treated
+   * as a member of the taxpayer's household if ... the relationship between
+   * such individual and the taxpayer is in violation of local law",
+   * usc-26-2025::sec::s152::f-3). Asked for such a person claimed under a
+   * multiple support agreement (Form 2120, condition 4).
+   */
+  relationshipViolatesLocalLaw?: boolean;
 }
 
 export interface DependentFact {
@@ -124,26 +190,23 @@ export function getDependentFacts(facts: ReadonlyArray<FactRow>): DependentFact[
   return facts.map(parseDependentFact).filter((fact): fact is DependentFact => fact !== null);
 }
 
+/*
+ * The Form 8332 release this taxpayer received, as the rules read it: "This
+ * subsection shall not apply in any case where over one-half of the support
+ * of the child is treated as having been received from a taxpayer under the
+ * provision of subsection (d)(3)" (usc-26-2025::sec::s152::e-5; "If the
+ * support of the child is determined under a multiple support agreement, this
+ * special rule does not apply, and this form should not be used",
+ * irs-8332-form-2025::sec::special-rule-for-children-of::b03). So with
+ * multipleSupportAgreement the release is false; otherwise the answer.
+ */
+export function form8332ReleaseApplies(dependent: DependentFactValue): boolean | undefined {
+  return dependent.multipleSupportAgreement === true ? false : dependent.form8332Release;
+}
+
 /* A child the taxpayer released to the other parent is not the taxpayer's dependent. */
 export function isClaimedDependent(dependent: DependentFactValue): boolean {
   return dependent.releasedToNoncustodialParent !== true;
-}
-
-/*
- * The dependents the return claims, in the order recorded: every dependent fact
- * but a child released to the noncustodial parent and a child who is the other
- * parent's qualifying child ("The dependents you claim are those you list by
- * name and SSN in the Dependents section",
- * irs-1040-inst-2025::sec::head-of-household::b03).
- */
-export function getClaimedDependentFacts(
-  facts: ReadonlyArray<FactRow>,
-  taxYear: number,
-): DependentFact[] {
-  return getDependentFacts(facts).filter(
-    (fact) =>
-      isClaimedDependent(fact.dependent) && !isOtherParentsQualifyingChild(fact.dependent, taxYear),
-  );
 }
 
 /*
@@ -151,7 +214,7 @@ export function getClaimedDependentFacts(
  * Dependent, Step 1, irs-1040-inst-2025::sec::who-qualifies-as-your::b02):
  * "Under age 19 at the end of 2025", or "Under age 24 at the end of 2025, a
  * full-time student", or "Any age and permanently and totally disabled".
- * "Younger than you" is not checked: this fact holds no filer's date of birth.
+ * "Younger than you" needs the filers' dates of birth (dependentStatus.ts).
  * Undefined while the student or disability answer the test needs is missing.
  */
 export function passesQualifyingChildAgeTest(
@@ -165,32 +228,6 @@ export function passesQualifyingChildAgeTest(
   if (age < 24 && dependent.fullTimeStudent === true) return true;
   if (age < 24 && dependent.fullTimeStudent === undefined) return undefined;
   return dependent.permanentlyDisabled === undefined ? undefined : false;
-}
-
-/*
- * A child by relationship and by the qualifying child age test (not only the
- * child tax credit's under 17) who lived with the taxpayer half the year
- * or less, with no Form 8332 release (form8332Release false), is not this
- * taxpayer's dependent. The child fails the residency test of a qualifying
- * child, and a qualifying relative is a person "Who wasn't a qualifying child
- * (see Step 1) of any taxpayer for 2025"
- * (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01): the child is the
- * qualifying child of the parent the child lived with. Only the release moves
- * the claim: "A child will be treated as the qualifying child or qualifying
- * relative of the child's noncustodial parent (defined later) if all of the
- * following conditions apply" (irs-1040-inst-2025::sec::definitions-and-special-rules::b01),
- * condition 4 being the signed Form 8332 (::b02).
- */
-export function isOtherParentsQualifyingChild(
-  dependent: DependentFactValue,
-  taxYear: number,
-): boolean {
-  return (
-    dependent.form8332Release === false &&
-    passesQualifyingChildAgeTest(dependent, taxYear) === true &&
-    isQualifyingChildRelationship(dependent.relationship) &&
-    livedWithTaxpayerOverHalfYear(dependent, taxYear) === false
-  );
 }
 
 /*
@@ -288,56 +325,4 @@ export function livedWithTaxpayerOverHalfYear(
     Math.min(monthsFrom(born, taxYear), placed === undefined ? 12 : monthsFrom(placed, taxYear)) -
     monthsAfterDeath(dependent.dateOfDeath, taxYear);
   return dependent.monthsLivedWithYou > monthsInScope / 2;
-}
-
-/* "none": a dependent who earns neither credit (no TIN, or not a citizen or resident). */
-export type DependentCredit = "child_tax_credit" | "other_dependents" | "none";
-
-/*
- * Which box in row (7) of the 1040 Dependents table the engine checks, from
- * irs-1040s8-inst-2025 "Credits for Qualifying Children" and "Credit for Other
- * Dependents (ODC)": the child tax credit needs a qualifying child under 17 at
- * the end of the year with an SSN; any other dependent who is a U.S. citizen,
- * national or resident alien with an SSN, ITIN or ATIN gets the credit for other
- * dependents. Undefined while an answer the rule needs is unknown (the date of
- * birth, the months in the home, the citizenship, or the Form 8332 release for a
- * child who lived with the taxpayer half the year or less): the engine then waits
- * and asks, never assumes. The taxpayer's own SSN must also be valid for
- * employment; a taxpayer with only an ITIN has no fact yet. A child the
- * taxpayer released to the noncustodial parent earns neither credit here: only
- * the noncustodial parent claims them (irs-1040-inst-2025::sec::definitions-and-special-rules::b02).
- * Nor does a child who lived here half the year or less with no release
- * (isOtherParentsQualifyingChild): that child is no dependent of this taxpayer.
- */
-export function dependentCredit(
-  dependent: DependentFactValue,
-  taxYear: number,
-): DependentCredit | undefined {
-  if (!isClaimedDependent(dependent) || isOtherParentsQualifyingChild(dependent, taxYear)) {
-    return "none";
-  }
-  const age = ageAtYearEnd(dependent.dob, taxYear);
-  const livedOverHalfYear = livedWithTaxpayerOverHalfYear(dependent, taxYear);
-  if (
-    age === undefined ||
-    livedOverHalfYear === undefined ||
-    dependent.usCitizenOrResident === undefined
-  ) {
-    return undefined;
-  }
-  const citizenOrResident = dependent.usCitizenOrResident;
-  const hasTin = dependent.ssn !== undefined || dependent.tin !== undefined;
-  const childByRelationship = age < 17 && isQualifyingChildRelationship(dependent.relationship);
-  const otherParentsChildByAge =
-    isQualifyingChildRelationship(dependent.relationship) &&
-    passesQualifyingChildAgeTest(dependent, taxYear) !== false;
-  if (otherParentsChildByAge && !livedOverHalfYear && dependent.form8332Release === undefined) {
-    return undefined;
-  }
-  const qualifyingChild =
-    childByRelationship && (livedOverHalfYear || dependent.form8332Release === true);
-  if (qualifyingChild && citizenOrResident && dependent.ssn !== undefined) {
-    return "child_tax_credit";
-  }
-  return citizenOrResident && hasTin ? "other_dependents" : "none";
 }

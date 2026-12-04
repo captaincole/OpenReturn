@@ -24,6 +24,20 @@ export interface InterestBoxes {
   box17?: number; // State income tax withheld
 }
 
+/*
+ * A boolean: the taxpayer amortizes the premium on taxable bonds under section
+ * 171, by a choice made this year or in an earlier year. "In the case of bonds
+ * the interest on which is not excludible from gross income, this section
+ * shall apply only if the taxpayer has so elected" (usc-26-2025::sec::s171::c-1);
+ * the choice "is binding for the year you make it and for later tax years"
+ * (irs-pub-550-2025::sec::choosing-to-amortize::b02). Asked when a Form
+ * 1099-INT reports box 11 or box 12: the payer reports them "unless you were
+ * notified in writing that the holder did not want to amortize bond premium"
+ * (irs-1099int-inst-2025::sec::box-11-bond-premium::b01), which is not the
+ * taxpayer's election.
+ */
+export const BOND_PREMIUM_ELECTION_KEY = "interest.amortize_bond_premium";
+
 /* Amounts in U.S. dollars, or in the currency of `foreignCurrency` (foreignCurrency.ts). */
 export interface InterestFactValue extends InterestBoxes {
   foreignCurrency?: IncomeInForeignCurrency<AmountBox<InterestBoxes>>;

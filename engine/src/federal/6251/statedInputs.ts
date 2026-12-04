@@ -1,11 +1,12 @@
 /*
- * What the resolver reads for lines 2b, 2d, 2f, 2j to 2t and 3: the stated
+ * What the resolver reads for lines 2a, 2b, 2d, 2f, 2j to 2t and 3: the stated
  * adjustments (AMT_ADJUSTMENT_KEYS) and the trust and estate K-1 box 12 items.
  */
 
-import { AMT_ADJUSTMENT_KEYS, readAmtWellGroup } from "../../facts/index.js";
+import { AMT_ADJUSTMENT_KEYS, PRIOR_YEAR_KEYS, readAmtWellGroup } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { num, type ResolverInputs } from "../../resolverInputs.js";
+import { resolve1116Info } from "../1116/resolveInfo.js";
 import { k1ItemsWithRoute, receivedOnReturn } from "../passThrough/receipts.js";
 import type { AmtStatedAdjustments, TrustAmtItems } from "./filingInfo.js";
 
@@ -17,6 +18,7 @@ const PART_III_DETAIL = "part_of_code_a";
 const STATEMENT_DETAIL = "own_line";
 
 const NUMBER_KEYS = [
+  "gstTaxOnIncomeDistributions",
   "taxRefundsOnLine8z",
   "depletion",
   "atnolCarryover",
@@ -82,4 +84,31 @@ export function trustAmtItems(inputs: ResolverInputs): TrustAmtItems | undefined
     partIIIAmounts: ofDetail(PART_III_DETAIL).length > 0,
     statementCodes: ofDetail(STATEMENT_DETAIL).map(({ item }) => item.code ?? item.box),
   };
+}
+
+const AMT_CARRYOVER_KEY = {
+  passive: PRIOR_YEAR_KEYS.amtForeignTaxCarryoverPassive,
+  general: PRIOR_YEAR_KEYS.amtForeignTaxCarryoverGeneral,
+} as const;
+
+/*
+ * Line 8's AMT foreign tax credit carryovers (amtForeignTaxCredit.ts), and the
+ * ones to ask: only while Form 1116 files (the election allows no carryover,
+ * irs-6251-inst-2025::sec::amtftc-carryback-and-carryforward::b01) and the
+ * category's regular carryover is above 0.
+ */
+export function amtForeignTaxCarryovers(inputs: ResolverInputs) {
+  const carryovers = {
+    passive: num(inputs, AMT_CARRYOVER_KEY.passive),
+    general: num(inputs, AMT_CARRYOVER_KEY.general),
+  };
+  const info = resolve1116Info(inputs);
+  const files1116 = info.mustFile?.["form-1116"]?.value === true && !info.foreignTax?.election;
+  const asked = files1116
+    ? (info.foreignTax?.categories ?? []).filter((each) => (each.carryover ?? 0) > 0)
+    : [];
+  const missing = asked
+    .filter((each) => carryovers[each.category] === undefined)
+    .map((each) => AMT_CARRYOVER_KEY[each.category]);
+  return { carryovers, missing };
 }

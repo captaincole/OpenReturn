@@ -18,10 +18,12 @@ import {
   type ForeignIncomeKind,
 } from "../../facts/index.js";
 import type { TaxFactRow } from "../../facts/rows.js";
+import { foreignAccountStatementOf } from "../../incomeInDollars.js";
 import { sum } from "../../money.js";
 import { form8621Fund } from "../8621/fund.js";
 import { entityTitle, type PassThroughEntity } from "../passThrough/items.js";
 import { receivedAmounts, type Receipt } from "../passThrough/receipts.js";
+import { isSection901jCountry } from "./countries.js";
 
 export type { ForeignIncomeCategory, ForeignIncomeKind };
 
@@ -38,12 +40,18 @@ export interface ForeignTaxSource {
   /* The parts of grossIncome that are qualified dividends and capital gain distributions. */
   qualifiedDividends?: number;
   capitalGainDistributions?: number;
+  /*
+   * Worksheet A (worksheetA.ts): the part of capitalGainDistributions that
+   * line 1a takes after the U.S. capital loss adjustment; absent: all of it.
+   */
+  capitalGainShare?: number;
   /* Foreign tax paid, in U.S. dollars. */
   foreignTaxPaid: number;
   /*
    * Reported on a qualified payee statement (1099-DIV, 1099-INT, Schedule K-1
    * (Form 1041), Schedule K-3), the election's test
    * (irs-1116-inst-2025::sec::publications-see-pub-514-foreign-tax-credit-for::b01).
+   * A foreign account's own statement is not one (payeeStatementFields).
    */
   onPayeeStatement: boolean;
   /* The answer that states grossIncome, when it is missing (Cade asks for it). */
@@ -69,6 +77,53 @@ const positive = (amount: number | undefined) => typeof amount === "number" && a
 export const RIC_COUNTRY = "RIC";
 
 /*
+ * A payee statement's income is passive (interest, dividends,
+ * irs-pub-514-2025::sec::passive-category-income::b01), unless its country is
+ * on the section 901(j) list: that income "is a separate category of foreign
+ * income ... check box e" (irs-pub-514-2025::sec::taxes-for-which-you-can-only-take-an::b03),
+ * so the election, which needs all of it passive, does not apply.
+ */
+const categoryOf = (country: string | undefined): ForeignIncomeCategory =>
+  isSection901jCountry(country) ? "section_901j" : "passive";
+
+/* Column (l) for a foreign account's tax: its one date, else "Various", as partI.ts prints a row of several. */
+const datePaidOf = (dates: readonly string[]): string | undefined =>
+  dates.length === 0 ? undefined : new Set(dates).size === 1 ? dates[0] : "Various";
+
+/*
+ * A 1099 is a payee statement: one "required to be furnished" under the
+ * information return sections (26 U.S.C. 904(j)(3)(C), 6724(d)(2)), such as
+ * "Form 1099-DIV, Form 1099-INT ... or similar substitute statements"
+ * (irs-1116-inst-2025::sec::publications-see-pub-514-foreign-tax-credit-for::b02).
+ * A foreign account's own statement, which the fact records in the account's
+ * currency (a 1099 prints U.S. dollars), is not: the election does not apply,
+ * and Part II takes the tax in that currency with its dates
+ * (irs-1116-inst-2025::sec::part-ii-foreign-taxes-paid-or::b01).
+ */
+function payeeStatementFields(
+  value: unknown,
+): Pick<ForeignTaxSource, "onPayeeStatement" | "datePaid" | "foreignTaxInForeignCurrency"> {
+  const account = foreignAccountStatementOf(value);
+  if (account === undefined) return { onPayeeStatement: true };
+  return {
+    onPayeeStatement: false,
+    datePaid: datePaidOf(account.foreignTaxDates),
+    foreignTaxInForeignCurrency: account.foreignTax,
+  };
+}
+
+/*
+ * A payer with no foreign tax is still a source when its income is foreign:
+ * the foreign income statement says so, or the fact is a foreign account's own
+ * statement. Part I takes the category's gross foreign-source income, and the
+ * election needs "All the income" on a qualified payee statement
+ * (irs-1116-inst-2025::sec::publications-see-pub-514-foreign-tax-credit-for::b01;
+ * 26 U.S.C. 904(j)(2)(A)); Form 1116 asks for the account's foreign income.
+ */
+const foreignIncomeWithoutTax = (value: unknown, statement: unknown): boolean =>
+  statement !== undefined || foreignAccountStatementOf(value) !== undefined;
+
+/*
  * 1099-DIV: box 7 is the tax (irs-1099div-inst-2025::sec::box-7-foreign-tax-paid::b01).
  * The 1099-DIV fact does not hold box 8 (Cade's ingest tool does not read it):
  * the foreign income statement states a payer's country, and a payer with none
@@ -78,19 +133,21 @@ function dividendSources(facts: ReadonlyArray<FactRow>): ForeignTaxSource[] {
   return parsedRows(facts, parseDividendFact).flatMap(({ sourceFact, dividends }) => {
     const factKey = sourceFact.key;
     const statement = foreignIncomeStatementOf(facts, factKey);
-    if (!positive(dividends.box7) && statement === undefined) return [];
+    if (!positive(dividends.box7) && !foreignIncomeWithoutTax(sourceFact.value, statement)) {
+      return [];
+    }
     return [
       {
         factKey,
         payer: dividends.payerName,
         country: statement?.country ?? RIC_COUNTRY,
-        category: "passive",
+        category: categoryOf(statement?.country),
         incomeKind: "dividends",
         grossIncome: statement?.grossIncome,
         qualifiedDividends: statement?.qualifiedDividends,
         capitalGainDistributions: statement?.capitalGainDistributions,
         foreignTaxPaid: dividends.box7 ?? 0,
-        onPayeeStatement: true,
+        ...payeeStatementFields(sourceFact.value),
         grossIncomeKey: statement ? undefined : makeForeignIncomeStatementKey(factKey),
       },
     ];
@@ -105,17 +162,19 @@ function interestSources(facts: ReadonlyArray<FactRow>): ForeignTaxSource[] {
   return parsedRows(facts, parseInterestFact).flatMap(({ sourceFact, interest }) => {
     const factKey = sourceFact.key;
     const statement = foreignIncomeStatementOf(facts, factKey);
-    if (!positive(interest.box6) && statement === undefined) return [];
+    if (!positive(interest.box6) && !foreignIncomeWithoutTax(sourceFact.value, statement)) {
+      return [];
+    }
     return [
       {
         factKey,
         payer: interest.payerName,
         country: statement?.country ?? interest.box7,
-        category: "passive",
+        category: categoryOf(statement?.country ?? interest.box7),
         incomeKind: "interest",
         grossIncome: statement?.grossIncome,
         foreignTaxPaid: interest.box6 ?? 0,
-        onPayeeStatement: true,
+        ...payeeStatementFields(sourceFact.value),
         grossIncomeKey: statement ? undefined : makeForeignIncomeStatementKey(factKey),
       },
     ];
@@ -173,7 +232,7 @@ function trustSource(entity: PassThroughEntity, foreignTaxPaid: number): Foreign
     factKey: entity.key,
     payer: entity.name,
     country: statement?.country,
-    category: "passive",
+    category: categoryOf(statement?.country),
     incomeKind: statement?.incomeKind ?? "dividends",
     grossIncome: statement?.grossIncome,
     qualifiedDividends: statement?.qualifiedDividends,
@@ -237,12 +296,18 @@ export function foreignTaxSources(
  * distributions and on the excess distribution parts allocated to 2025 and
  * pre-PFIC years. Its income is those distributions, passive category
  * dividends (irs-pub-514-2025::sec::passive-category-income::b01). No payee
- * statement shows it, so the election without Form 1116 does not apply.
+ * statement shows it, so the election without Form 1116 does not apply, with
+ * or without a tax on it (law audit 1116-F2): the election needs all foreign
+ * income on a payee statement.
  */
 function pficSources(facts: ReadonlyArray<FactRow>): ForeignTaxSource[] {
   return getPficFundFacts(facts)
     .map(form8621Fund)
-    .filter((fund) => fund.gap === undefined && fund.results.foreignTaxUsd > 0)
+    .filter(
+      (fund) =>
+        fund.gap === undefined &&
+        (fund.results.foreignTaxUsd > 0 || fund.results.foreignIncomeUsd > 0),
+    )
     .map((fund) => {
       // Column (l): the date the tax was paid; "Various" for more than one, as galad states it.
       const dates = (fund.fact.section1291?.distributions ?? []).map((each) => each.date);

@@ -2,10 +2,13 @@ import {
   RENTAL_KEYS,
   SECTION_1231_KEYS,
   businessesOnReturn,
+  farmsOnReturn,
   getForm1099SFacts,
+  productionOfIncomePart,
   readBusinessPropertySaleFacts,
   readSection179RecaptureFacts,
   rentalsOnReturn,
+  section179RecaptureAmount,
   type BusinessPropertySaleFact,
   type BusinessPropertySaleFactValue,
   type Form1099SFactValue,
@@ -14,6 +17,7 @@ import {
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { sendsToForm4797, type Destination } from "../6252/totals.js";
+import { basisIncreasesBySale } from "../8582-cr/basisIncrease.js";
 import { resolve8582Info } from "../8582/resolveInfo.js";
 import { sellerSaleGap } from "../8594/figures.js";
 import { form4797Receipt, type Form4797Receipt } from "../8824/receivers.js";
@@ -28,6 +32,7 @@ import {
   section1231ByActivity,
   type LinkedExchange,
 } from "./activities.js";
+import { atRiskGap, isLossRow, passiveActivityGap } from "./activityLimits.js";
 import { casualtyFeeds, withCasualtyGap } from "./casualty.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
 import {
@@ -84,22 +89,40 @@ function section1231K1s(inputs: ResolverInputs, joint: boolean) {
   });
 }
 
-/* A Part I or Part II row with a loss. */
-const isLossRow = (each: PlacedProperty) => each.part !== "part_iii" && each.row.gainOrLoss < 0;
-
 const LINE_7_GAIN_GAP =
   "A passive rental's loss on line 2 goes on Form 4797 only as Form 8582 allows it (passiveLimit.ts), and with less of it allowed line 7 can be a gain, which goes to Schedule D line 11 (irs-4797-inst-2025::sec::line-7::b01). Schedule D, the line 8 answer and the Unrecaptured Section 1250 Gain Worksheet read Form 4797's lines before Form 8582 allocates the loss, so lines 7 to 18b are a gap.";
 
-const PASSIVE_BUSINESS_GAP =
-  "A Schedule C business the owner did not materially participate in sold property at a loss while Form 8582 files: its loss goes through Form 8582 first (irs-4797-inst-2025::sec::passive-loss-limitations::b01), and the engine does not put a passive business on Form 8582 (8582/QUESTIONS.md, Proposal C).";
-
-/* The rentals on the return that are, or may be, passive activities (Form 8582 Parts IV and V). */
-function passiveRentalKeys(inputs: ResolverInputs, joint: boolean): Set<string> {
+/*
+ * The rentals on the return that are, or may be, passive activities (Form 8582
+ * Parts IV and V); `certain` keeps only the ones that are.
+ */
+function passiveRentalKeys(inputs: ResolverInputs, joint: boolean, certain = false): Set<string> {
   const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));
+  const passive = (value: Parameters<typeof isPassiveActivity>[0]) => {
+    const answer = isPassiveActivity(value, professional);
+    return certain ? answer === true : answer !== false;
+  };
   return new Set(
     rentalsOnReturn(inputs.facts, joint)
-      .properties.filter((each) => isPassiveActivity(each.value, professional) !== false)
+      .properties.filter((each) => passive(each.value))
       .map((each) => each.key),
+  );
+}
+
+/* Why a loss row's activity limit cannot be figured: the at-risk rules, then the passive rules (activityLimits.ts). */
+function activityLimitGap(
+  inputs: ResolverInputs,
+  joint: boolean,
+  placed: PlacedProperty[],
+  activities: Array<string | undefined>,
+): string | undefined {
+  if (!placed.some(isLossRow)) return undefined;
+  return (
+    atRiskGap(inputs, joint, placed, activities) ??
+    passiveActivityGap(inputs, joint, placed, activities, {
+      passive: passiveRentalKeys(inputs, joint, true),
+      form8582Files: resolve8582Info(inputs).mustFile?.["form-8582"]?.value === true,
+    })
   );
 }
 
@@ -109,7 +132,8 @@ function passiveRentalKeys(inputs: ResolverInputs, joint: boolean): Set<string> 
  * use Form 8582 ... to see how much loss is allowed before entering it on Form 4797"
  * (irs-4797-inst-2025::sec::passive-loss-limitations::b01). A passive rental's
  * loss takes Form 8582's allowed loss at evaluation (passiveLimit.ts). A loss
- * whose activity is not answered waits; a passive business's loss is a gap.
+ * whose activity is not answered waits; a passive business's loss is a gap
+ * (activityLimitGap, before this).
  *
  * The limit can only shrink a loss. With each passive loss at 0, line 7 still
  * zero or a loss means line 7 stays a loss whatever Form 8582 allows: Schedule D
@@ -125,15 +149,7 @@ function passiveLimitOf(
 ): { limit?: PassiveLimit; gap?: string } {
   if (!placed.some(isLossRow)) return {};
   if (resolve8582Info(inputs).mustFile?.["form-8582"]?.value !== true) return {};
-  const passiveBusinesses = new Set(
-    businessesOnReturn(inputs.facts, joint)
-      .businesses.filter((each) => each.value.materiallyParticipated === false)
-      .map((each) => each.key),
-  );
   const losing = (index: number) => isLossRow(placed[index]);
-  if (activities.some((each, index) => losing(index) && passiveBusinesses.has(each ?? ""))) {
-    return { gap: PASSIVE_BUSINESS_GAP };
-  }
   const rentals = passiveRentalKeys(inputs, joint);
   const limited = activities.map((each, index) =>
     losing(index) && each !== undefined && rentals.has(each) ? each : undefined,
@@ -217,20 +233,64 @@ export function reportedProceeds(
   });
 }
 
-/* Line 35 reaches only a Schedule C business on this return; any other recapture is a gap for its column. */
-function partIVGaps(recaptures: Section179RecaptureFact[], businessIds: Set<string>) {
+/* The businessIds and farmIds of the Schedule C businesses and Schedule F farms on this return. */
+function scheduleIdsOnReturn(inputs: ResolverInputs, joint: boolean) {
+  const idOf = (key: string) => key.split(".")[1] ?? "";
+  return {
+    businessIds: new Set(
+      businessesOnReturn(inputs.facts, joint).businesses.map((each) => idOf(each.key)),
+    ),
+    farmIds: new Set(farmsOnReturn(inputs.facts, joint).farms.map((each) => idOf(each.key))),
+  };
+}
+
+/* Line 35 reaches a Schedule C business or a Schedule F farm on this return (section179Recapture.ts). */
+function reachesSchedule(
+  { value }: Section179RecaptureFact,
+  ids: ReturnType<typeof scheduleIdsOnReturn>,
+) {
+  return (
+    (value.businessId !== undefined && ids.businessIds.has(value.businessId)) ||
+    (value.farmId !== undefined && ids.farmIds.has(value.farmId))
+  );
+}
+
+/* Line 35 reaches only a Schedule C business or a Schedule F farm on this return; any other recapture is a gap for its column. */
+function partIVGaps(
+  recaptures: Section179RecaptureFact[],
+  ids: ReturnType<typeof scheduleIdsOnReturn>,
+) {
   const gapFor = (column: string) => {
     const lost = recaptures.filter(
-      ({ value }) =>
-        value.column === column &&
-        (value.businessId === undefined || !businessIds.has(value.businessId)),
+      (each) => each.value.column === column && !reachesSchedule(each, ids),
     );
     return lost.length === 0
       ? undefined
-      : `${lost.map(({ value }) => value.description).join(", ")}: line 35 goes on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01); the engine carries it only to a Schedule C business on this return.`;
+      : `${lost.map(({ value }) => value.description).join(", ")}: line 35 goes on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01); the engine carries it only to a Schedule C business or a Schedule F farm on this return.`;
   };
   const gaps = { section179: gapFor("section_179"), section280f: gapFor("section_280f") };
   return gaps.section179 || gaps.section280f ? gaps : undefined;
+}
+
+/*
+ * Why the return's income leaves out part of line 35: a recapture that reaches
+ * no schedule on this return, or the part of a property's recapture
+ * attributable to the production of income, which line 35 allocates "to the
+ * appropriate schedules" (irs-4797-inst-2025::sec::line-35::b01) and the engine
+ * carries to none. Schedule 1 line 4 shows it (receivers.ts), so total income
+ * is never figured without the recapture.
+ */
+function partIVIncomeGap(
+  recaptures: Section179RecaptureFact[],
+  ids: ReturnType<typeof scheduleIdsOnReturn>,
+): string | undefined {
+  const lost = recaptures.filter(
+    (each) =>
+      section179RecaptureAmount(each.value) > 0 &&
+      (!reachesSchedule(each, ids) || productionOfIncomePart(each.value) > 0),
+  );
+  if (lost.length === 0) return undefined;
+  return `Form 4797 line 35: ${lost.map(({ value }) => value.description).join(", ")}: the recapture, or its part attributable to the production of income, goes as other income on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01), and the engine carries it only to a Schedule C business or a Schedule F farm on this return. Total income would leave it out.`;
 }
 
 /*
@@ -242,10 +302,32 @@ function partIVGaps(recaptures: Section179RecaptureFact[], businessIds: Set<stri
  * (8824/receivers.ts), or the seller's Form 8594 of a business's assets
  * (8594/figures.ts). The explicit decision still wins.
  */
+/*
+ * The sales with the basis increase of a Form 8582-CR Part VI election: "increase
+ * the basis of the credit property immediately before the disposition"
+ * (irs-8582cr-inst-2025::sec::line-38::b01), so line 21 and column (f) take it.
+ */
+function withBasisIncreases(
+  read: ReturnType<typeof readBusinessPropertySaleFacts>,
+  facts: ResolverInputs["facts"],
+): ReturnType<typeof readBusinessPropertySaleFacts> {
+  const increases = basisIncreasesBySale(facts);
+  if (increases.size === 0) return read;
+  const sales = read.sales.map((sale) => {
+    const increase = increases.get(sale.key);
+    if (increase === undefined) return sale;
+    return {
+      ...sale,
+      value: { ...sale.value, costOrOtherBasis: sale.value.costOrOtherBasis + increase },
+    };
+  });
+  return { ...read, sales };
+}
+
 function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: string[]) {
   const seller = sellerSaleGap(inputs.facts);
   const sellerKeys = seller?.keys ?? [];
-  const sales = readBusinessPropertySaleFacts(inputs.facts);
+  const sales = withBasisIncreases(readBusinessPropertySaleFacts(inputs.facts), inputs.facts);
   const recaptures = readSection179RecaptureFacts(inputs.facts);
   const k1Keys = section1231K1s(inputs, joint).map(({ entity }) => entity.key);
   const installment = installmentFeeds(inputs);
@@ -449,15 +531,14 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   };
   const lines = form4797Lines(lineInputs);
   const passive = passiveLimitOf(inputs, joint, placed, activities, lineInputs);
-  const businessIds = new Set(
-    businessesOnReturn(inputs.facts, joint).businesses.map((each) => each.key.split(".")[1] ?? ""),
-  );
+  const scheduleIds = scheduleIdsOnReturn(inputs, joint);
   // A QOF deferral or inclusion of section 1231 gain is a line 2 row the engine does not print (8997).
   const summary =
     sellerGap ??
     summaryGap(inputs, joint, receipt.gap) ??
     installment.gap ??
     casualty.gap ??
+    activityLimitGap(inputs, joint, placed, activities) ??
     passive.gap ??
     qofSection1231GapOf(inputs);
   // A Form 6252 sale that waits is asked on Form 6252; line 8 is asked only for its own wait.
@@ -474,7 +555,8 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
       lines.line3 === undefined && lines.line14 === undefined ? undefined : casualty.amounts,
     ),
     form4797CasualtyGap: casualty.gap,
-    form4797PartIVGap: partIVGaps(recaptures.recaptures, businessIds),
+    form4797PartIVGap: partIVGaps(recaptures.recaptures, scheduleIds),
+    form4797IncomeGap: partIVIncomeGap(recaptures.recaptures, scheduleIds),
     form4797Section1250: section1250Properties(placed),
     missingInputs: {
       "form-4797": [...unanswered, ...(asksLine8 ? [SECTION_1231_KEYS.nonrecapturedLosses] : [])],

@@ -73,6 +73,8 @@ const orchard: FarmFactValue = {
     utilities: 4800,
   },
   newDepreciableProperty: false,
+  // California's depreciation of the orchard is the federal amount (README.md).
+  californiaDepreciation: 12500,
   w2WagesPaid: 30000,
   qualifiedPropertyUbia: 240000,
 };

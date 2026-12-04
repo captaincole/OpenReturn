@@ -22,12 +22,18 @@ She paid $66,000 of estimated tax.
 - Every expense line: the standard mileage rate (line 10), conservation
   expenses under the 25% limit (line 12), five other expenses and the section
   263A capitalization in parentheses on line 32f.
+- Form 4562 for the ranch: the pickup deducted on Schedule F line 10 files
+  it ("a deduction for any vehicle reported on a form other than Schedule
+  C"), with lines 24a and 24b, columns (a) to (c) of line 26 and Section B;
+  the ranch's depreciation of earlier years is line 17 and line 22.
 - The farm's line 34 on Schedule 1 line 6, Schedule SE line 1a, and $12,000 of
   CRP payments while on social security on Schedule SE line 1b.
 - The farm as her QBI business (Form 8995-A, above the threshold) and the
   nonpassive farm taken out of net investment income on Form 8960 line 4b.
   Her Forms 1099-PATR are from a farm supply cooperative with no qualified
-  payments (box 7), so Form 8995-A line 14 has no patron reduction.
+  payments (box 7), so Form 8995-A line 14 has no patron reduction. The
+  attachment reports all of line 3b as qualified items of income, so all of
+  it is QBI.
 
 ## Documents
 

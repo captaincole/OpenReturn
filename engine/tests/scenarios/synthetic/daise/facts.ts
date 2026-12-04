@@ -71,6 +71,9 @@ export const ranch: FarmFactValue = {
   cooperativeDistributionsNotTaxable: 600,
   // Her Forms 1099-PATR are from a farm supply cooperative: no box 7 qualified payments.
   cooperativeQualifiedPayments: 0,
+  // The Form 1099-PATR attachment reports all of line 3b as qualified items of income, none from an SSTB.
+  cooperativeQualifiedItems: 4200,
+  cooperativeSstbQualifiedItems: 0,
   agriculturalProgramPayments: 21300,
   marketGain: 1800,
   costShareExclusion: 1500,
@@ -84,7 +87,25 @@ export const ranch: FarmFactValue = {
   cropInsuranceFrom2024: 3250,
   customHireIncome: 6900,
   otherIncome: 1140,
-  vehicles: [{ businessMiles: 6200, standardMileageRate: true, parkingAndTolls: 85 }],
+  vehicles: [
+    {
+      businessMiles: 6200,
+      standardMileageRate: true,
+      parkingAndTolls: 85,
+      // Form 4562 Part V (a vehicle deducted on Schedule F): columns (a) to (c) and Section B, from her mileage log.
+      description: "2021 Ram 2500 pickup",
+      placedInService: "2021-04-12",
+      use: {
+        commutingMiles: 0,
+        personalMiles: 1800,
+        availableOffDuty: true,
+        usedByOwnerOrRelated: true,
+        anotherVehicleAvailable: true,
+      },
+    },
+  ],
+  vehicleEvidence: true,
+  vehicleEvidenceWritten: true,
   conservation: { expenses: 6500, carryover: 1000 },
   expenses: {
     chemicals: 3900,
@@ -160,7 +181,7 @@ export const daiseFacts: TaxFactRow[] = [
     "self_employment",
     makeFarmFactKey(FARM_ID),
     ranch,
-    `${VERBAL}: the ranch's books, with her Forms 1099-PATR, CCC-1099-G, 1099-A and 1099-MISC.`,
+    `${VERBAL}: the ranch's books and her pickup's mileage log, with her Forms 1099-PATR, CCC-1099-G, 1099-A and 1099-MISC.`,
   ),
   fact(
     "retirement",

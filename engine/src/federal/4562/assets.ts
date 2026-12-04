@@ -10,8 +10,9 @@ import type {
   DepreciationConvention,
   DepreciationMethod,
   RecoveryClass,
+  ScopedAsset,
 } from "../../facts/index.js";
-import { roundDollars, stepsOf } from "../../money.js";
+import { atLeast, roundDollars, stepsOf } from "../../money.js";
 
 export const TAX_YEAR_PREFIX = "2025-";
 /* The asset was placed in service in 2025 (listed property of an earlier year is on Part V only). */
@@ -73,6 +74,8 @@ const SPECIAL_ALLOWANCE_MAX_YEARS = 25;
 /* ::b02–b03: 100% for property acquired after January 19, 2025; 40% for earlier property or by election. */
 export const SPECIAL_ALLOWANCE_FULL = 1;
 export const SPECIAL_ALLOWANCE_PHASED_DOWN = 0.4;
+/* ::line-14::b03 and section 168(k)(10)(A)(ii): 60% for long production period property and certain aircraft. */
+export const SPECIAL_ALLOWANCE_PHASED_DOWN_LONG_PRODUCTION = 0.6;
 /* The first day an asset can have been acquired after January 19, 2025. */
 const FULL_ALLOWANCE_FROM = "2025-01-20";
 
@@ -126,9 +129,20 @@ export function assetGap(asset: DepreciableAsset): string | undefined {
   return undefined;
 }
 
-/* Column (c) before any deduction: the cost times the business or investment use. */
-export function businessBasis(asset: DepreciableAsset): number {
-  return (asset.cost * (asset.businessUsePercent ?? 100)) / 100;
+/*
+ * Column (c) before the section 179 deduction and the special allowance: the
+ * cost times the business or investment use, less the credits and deductions
+ * of other forms allocable to the asset (basisReduction). "To find the basis
+ * for depreciation, multiply the cost or other basis of the property by the
+ * percentage of business/investment use. From that result, subtract any
+ * credits and deductions allocable to the property"
+ * (irs-4562-inst-2025::sec::section-b::b08). Never below 0.
+ */
+export function businessBasis(asset: ScopedAsset): number {
+  return atLeast(
+    0,
+    (asset.cost * (asset.businessUsePercent ?? 100)) / 100 - (asset.basisReduction ?? 0),
+  );
 }
 
 /*
@@ -136,16 +150,50 @@ export function businessBasis(asset: DepreciableAsset): number {
  * is missing: an asset placed in service after January 19 needs whether it was
  * acquired after that date.
  */
-export function specialAllowanceRate(asset: DepreciableAsset): number | undefined {
+export function specialAllowanceRate(asset: ScopedAsset): number | undefined {
   if (asset.electedOutOfSpecialAllowance) return 0;
+  // ::line-14::b09: property placed in service and disposed of, or converted to personal use, in the same year; section 168(k)(9) property.
+  if (asset.sameYearExit !== undefined || asset.notQualifiedProperty !== undefined) return 0;
+  /*
+   * Qualified property is property "the original use of which begins with the
+   * taxpayer or the acquisition of which by the taxpayer meets the requirements
+   * of clause (i) of subparagraph (E)" (usc-26-2025::sec::s168::k-2-A-ii): used
+   * property qualifies only when the taxpayer had not used it and bought it
+   * from an unrelated seller with a cost basis (::k-2-E-i).
+   */
+  if (asset.usedAcquisition === "not_qualifying") return 0;
   // ::line-14::b09: property required to be depreciated under ADS is not qualified property; elected ADS is.
   if (asset.ads === "required") return 0;
   if (RECOVERY_YEARS[asset.recoveryClass] > SPECIAL_ALLOWANCE_MAX_YEARS) return 0;
-  if (asset.placedInService < FULL_ALLOWANCE_FROM) return SPECIAL_ALLOWANCE_PHASED_DOWN;
+  const phasedDown = asset.longProductionPeriodOrAircraft
+    ? SPECIAL_ALLOWANCE_PHASED_DOWN_LONG_PRODUCTION
+    : SPECIAL_ALLOWANCE_PHASED_DOWN;
+  if (asset.placedInService < FULL_ALLOWANCE_FROM) return phasedDown;
   if (asset.acquiredAfterJanuary19 === undefined) return undefined;
-  if (!asset.acquiredAfterJanuary19 || asset.elected40PercentAllowance)
-    return SPECIAL_ALLOWANCE_PHASED_DOWN;
+  if (!asset.acquiredAfterJanuary19 || asset.elected40PercentAllowance) return phasedDown;
   return SPECIAL_ALLOWANCE_FULL;
+}
+
+/* Section 168(n)(2)(B)(iii): placed in service after July 4, 2025. */
+const PRODUCTION_PROPERTY_FROM = "2025-07-05";
+
+/*
+ * The special allowance for qualified production property: 100% of the part
+ * of the depreciable basis the taxpayer designates
+ * (irs-4562-inst-2025::sec::qualified-production-property::b01;
+ * usc-26-2025::sec::s168::n-1). Only nonresidential real property placed in
+ * service after July 4, 2025, not required to use ADS and still in use at the
+ * end of the year (::b03) is eligible; a designation on other property is not
+ * allowed. Undefined with no allowed designation.
+ */
+export function productionPropertyAllowance(asset: ScopedAsset, basis: number): number | undefined {
+  const designated = asset.qualifiedProductionPropertyBasis ?? 0;
+  const eligible =
+    asset.recoveryClass === "nonresidential_real" &&
+    asset.placedInService >= PRODUCTION_PROPERTY_FROM &&
+    asset.ads !== "required" &&
+    asset.sameYearExit === undefined;
+  return designated > 0 && eligible ? Math.min(designated, basis) : undefined;
 }
 
 /* irs-4562-inst-2025::sec::recovery-period-for-most-property::b07: the placed-in-service decimal. */
@@ -173,11 +221,13 @@ export function firstYearRate(asset: DepreciableAsset, years = recoveryYearsOf(a
 }
 
 export interface FederalAssetFigures {
-  asset: DepreciableAsset;
+  asset: ScopedAsset;
   /* Line 6 column (b): the business-use cost. */
   cost: number;
   /* Line 6 column (c). */
   section179: number;
+  /* The depreciable basis before the special allowance: the cost less section 179 and the credits on the asset. */
+  depreciableBasis: number;
   /* Line 14's share; undefined while the acquisition answer is missing. */
   specialAllowance: number | undefined;
   /* Line 19 column (c): the basis left after section 179 and the special allowance. */
@@ -191,21 +241,27 @@ export interface FederalAssetFigures {
  * allowance is figured after section 179, and both come off the basis for
  * depreciation.
  */
-export function federalAssetFigures(asset: DepreciableAsset): FederalAssetFigures {
+export function federalAssetFigures(asset: ScopedAsset): FederalAssetFigures {
   const cost = businessBasis(asset);
-  const section179 = asset.section179Elected ?? 0;
+  // Never more than the business-use cost (eligibility.ts allows no more), so the basis left is not below 0.
+  const section179 = Math.min(asset.section179Elected ?? 0, cost);
+  // A Form 3468 or Form 8911 credit on the asset (creditBasis.ts), never more than the basis left.
+  const credits = Math.min(asset.creditBasisReduction ?? 0, cost - section179);
+  const depreciableBasis = cost - section179 - credits;
   const rate = specialAllowanceRate(asset);
-  const specialAllowance = rate === undefined ? undefined : (cost - section179) * rate;
+  const specialAllowance =
+    productionPropertyAllowance(asset, depreciableBasis) ??
+    (rate === undefined ? undefined : depreciableBasis * rate);
   const macrsBasis =
-    specialAllowance === undefined ? undefined : cost - section179 - specialAllowance;
-  return {
-    asset,
-    cost,
-    section179,
-    specialAllowance,
-    macrsBasis,
-    depreciation: macrsBasis === undefined ? undefined : firstYearDepreciation(asset, macrsBasis),
-  };
+    specialAllowance === undefined ? undefined : depreciableBasis - specialAllowance;
+  // cfr-26-2025::sec::s1.168(d)-1::b-3-ii: "No depreciation deduction is allowed for property placed in service and disposed of during the same taxable year."
+  const depreciation =
+    macrsBasis === undefined
+      ? undefined
+      : asset.sameYearExit !== undefined
+        ? 0
+        : firstYearDepreciation(asset, macrsBasis);
+  return { asset, cost, section179, depreciableBasis, specialAllowance, macrsBasis, depreciation };
 }
 
 /*

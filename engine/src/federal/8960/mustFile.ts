@@ -16,6 +16,7 @@ import {
   isRetirementDistributionFactKey,
   isSocialSecurityFactKey,
   readBusinessPropertySaleFacts,
+  statutoryEmployeeW2Rows,
   straddleGainUpperBound,
   type RetirementDistributionFactValue,
   type SocialSecurityFactValue,
@@ -35,7 +36,7 @@ import { form5471IncomeUpperBound } from "../5471/receivers.js";
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { form6252IncomeUpperBound, hasInvestmentInstallmentSale } from "../6252/upperBound.js";
 import { line1Row } from "../6781/lines.js";
-import { form8621IncomeUpperBound } from "../8621/totals.js";
+import { form8621IncomeUpperBound, form8621Totals } from "../8621/totals.js";
 import { form8814IncomeUpperBound } from "../8814/children.js";
 import { form8824GainUpperBound, form8824HasInvestmentIncome } from "../8824/upperBound.js";
 import { form8992IncomeUpperBound } from "../8992/receivers.js";
@@ -50,10 +51,14 @@ import type { Form8960FilingInfo } from "./filingInfo.js";
 import { installmentSalesWithoutTradeOrBusinessAnswer } from "./line5b.js";
 import { rentalsWithoutTradeOrBusinessAnswer } from "./lines.js";
 import {
+  farmRentalsIncomeUpperBound,
+  hasOtherRentIncome,
   hasRentalInvestmentIncome,
   rentalIncomeUpperBound,
   scheduleOneStatedIncomeUpperBound,
 } from "./otherIncome.js";
+import { pficMagiUpperBound } from "./pficMagi.js";
+import { tradingBusinessesOf, type TradingBusiness } from "./traders.js";
 
 /* Line 4b's rental answers, and line 5b's Form 6252 business sale answers (worksheet line 2(d)). */
 export function tradeOrBusinessAnswersMissing(
@@ -66,6 +71,30 @@ export function tradeOrBusinessAnswersMissing(
   ];
 }
 
+type BoxedTrade = ResolverInputs["trades"]["boxed"][number];
+
+/* The sales' net gain at least 0, a sale with no basis yet counted at a basis of $0. */
+const tradeGainOf = (trades: ReadonlyArray<BoxedTrade>): number =>
+  atLeast(
+    0,
+    sum(
+      ...trades.map(({ trade, basis }) =>
+        sum(trade.proceeds, -(basis ?? 0), trade.adjustmentAmount),
+      ),
+    ),
+  );
+
+/*
+ * How much the sales whose basis is still missing can add to the bound: a
+ * basis of $0 is the most they add. Form 8949 asks for each basis and the
+ * sale waits (federal/8949/partitionTrades.ts); Who Must File waits too while
+ * this amount decides it (resolveInfo.ts).
+ */
+export function missingBasisGain(inputs: ResolverInputs): number {
+  const known = inputs.trades.boxed.filter(({ basis }) => basis !== undefined);
+  return tradeGainOf(inputs.trades.boxed) - tradeGainOf(known);
+}
+
 /* 1040 line 6b: at most 85% of social security benefits is taxable. */
 const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
 
@@ -74,9 +103,11 @@ const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
  * (irs-8960-inst-2025::sec::who-must-file::b01). It adds every income item and
  * subtracts no adjustment (the SE tax deduction, HSA, IRA), and it counts a
  * business at line 29 (or line 3 plus line 6 while line 29 is open) and a sale
- * at proceeds less known basis. So it can file a Form 8960 that owes $0, but it
- * misses only income that has no fact. Schedule E Part I rents and royalties
- * and the stated Schedule 1 income are in otherIncome.ts.
+ * at proceeds less known basis (missingBasisGain). So it can start a Form 8960
+ * whose MAGI is not over the threshold, which then leaves the return when its
+ * line 15 is 0 (filesOnlyWithAmountOn, bindings.ts), but it misses only income
+ * that has no fact. Schedule E Part I rents and royalties,
+ * Form 4835 farm rentals and the stated Schedule 1 income are in otherIncome.ts.
  * MANUAL EDIT: a K-1's income items count at their amounts above 0
  * (passThrough/items.ts).
  */
@@ -91,24 +122,22 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
   const misc = factsInCategory(inputs, "other").filter((row) => isMiscIncomeFactKey(row.key));
   // Taxable HSA and MSA distributions reach AGI through Schedule 1 lines 8f and 8e (Forms 8889, 8853).
   const hsaDistributions = inputs.facts.filter((fact) => isHsaDistributionFactKey(fact.key));
-  const tradeGain = sum(
-    ...inputs.trades.boxed.map(({ trade, basis }) =>
-      sum(trade.proceeds, -(basis ?? 0), trade.adjustmentAmount),
-    ),
-  );
   // Form 6781 Part I reaches line 7a through Schedule D lines 4 and 11.
   const section1256Gain = sum(
     ...getSection1256Facts(inputs.facts).map((fact) => line1Row(fact).amount),
   );
+  // A statutory employee's W-2 box 1 is its Schedule C's line 1, counted with the businesses below.
+  const statutoryWages = statutoryEmployeeW2Rows(inputs.facts).map(({ value }) => value.box1);
   return sum(
     sumW2Box(inputs, "box1"),
+    -sum(...statutoryWages),
     // Unreported, allocated and noncash tips reach line 1z through 1040 line 1c.
     resolve4137Info(inputs).tipIncomeNotOnLine1a,
     sumInvestmentBox(inputs, "box1", isInterestFactKey),
     sumInvestmentBox(inputs, "box3", isInterestFactKey),
     sumInvestmentBox(inputs, "box1a", isDividendFactKey),
     sumInvestmentBox(inputs, "box2a", isDividendFactKey),
-    atLeast(0, tradeGain),
+    tradeGainOf(inputs.trades.boxed),
     atLeast(0, section1256Gain),
     // Form 6781 Part II gains reach line 7a the same way.
     straddleGainUpperBound(inputs.facts),
@@ -123,6 +152,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     ),
     // Schedule E Part I reaches AGI through Schedule 1 line 5.
     rentalIncomeUpperBound(inputs, joint),
+    // Form 4835 reaches it through Schedule E line 40.
+    farmRentalsIncomeUpperBound(inputs, joint),
     // Schedule 1 lines 1, 2a, 8c, 8g to 8m, 8q, 8r, 8t to 8v and 8z.
     scheduleOneStatedIncomeUpperBound(inputs),
     // MANUAL EDIT: a farm reaches AGI through Schedule 1 line 6.
@@ -148,6 +179,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     form8814IncomeUpperBound(inputs),
     // A PFIC's income reaches AGI through Schedule 1 line 8z, Schedule D line 11 and line 3b (Form 8621).
     form8621IncomeUpperBound(inputs),
+    // The MAGI Worksheet line 3 adds a fund's excess distributions not in AGI and a QEF's distributions.
+    pficMagiUpperBound(form8621Totals(inputs)?.funds ?? []),
     // A CFC's Schedule I income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
     form5471IncomeUpperBound(inputs),
     // A GILTI inclusion reaches AGI through Schedule 1 line 8o (Form 8992).
@@ -166,7 +199,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
  * section 1256 contract (Form 6781, the same way), a PFIC fund (Form 8621), a K-1's portfolio income,
  * passive activity income (a trust's boxes 6 to 8, any K-1 rental) or net
  * investment income adjustment, a Schedule E Part I rental or royalty that its
- * answers do not take out (otherIncome.ts), a business without line G "Yes" (passive), or
+ * answers do not take out, a Form 4835 farm rental or rent of personal property
+ * (otherIncome.ts), a business without line G "Yes" (passive), or
  * a Form 4797 sale that no business with line G "Yes" made (line 5b keeps it in),
  * an installment sale on Form 6252 (6252/upperBound.ts), or a Form 8824
  * exchange or Part IV sale the same way as a Form 4797 sale.
@@ -176,6 +210,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
  * Mixed businesses (some line G "No") need no per-business line 4b: a business
  * without "Yes" leaves Schedule C line 31, so Schedule 1 line 3 and line 4a, blank.
  * The keys of the businesses with "Yes" and a capital loss carried in go to line 5b.
+ * A business of trading in financial instruments is a section 1411 trade or
+ * business (traders.ts): a sign, and its Form 4797 sales stay in NII.
  */
 export function investmentSignals(
   inputs: ResolverInputs,
@@ -185,13 +221,16 @@ export function investmentSignals(
   hasInvestment: boolean;
   nonpassiveBusinessKeys: string[];
   capitalLossCarriedIn: boolean;
+  tradingBusinesses: TradingBusiness[];
 } {
   const { businesses } = businessesOnReturn(inputs.facts, joint);
   const scheduleCNonpassive =
     businesses.length > 0 && businesses.every(({ value }) => value.materiallyParticipated === true);
   const nonpassiveBusinessKeys = businesses
     .filter(({ value }) => value.materiallyParticipated === true)
+    .filter(({ value }) => value.tradesFinancialInstruments !== true)
     .map(({ key }) => key);
+  const trading = businesses.some(({ value }) => value.tradesFinancialInstruments === true);
   const carryover = Object.values(CAPITAL_LOSS_CARRYOVER_KEYS).some(
     (key) => (num(inputs, key) ?? 0) > 0,
   );
@@ -203,9 +242,11 @@ export function investmentSignals(
     form8814IncomeUpperBound(inputs) > 0 ||
     carryover ||
     form6781AmountFactKeys(inputs.facts).length > 0 ||
+    trading ||
     getPficFundFacts(inputs.facts).length > 0 ||
     passThroughHasInvestmentIncome(inputs.facts) ||
     hasRentalInvestmentIncome(inputs, joint) ||
+    hasOtherRentIncome(inputs, joint) ||
     (businesses.length > 0 && !scheduleCNonpassive) ||
     // MANUAL EDIT: a farm without line E "Yes" is passive.
     farmsOnReturn(inputs.facts, joint).farms.some(
@@ -219,5 +260,6 @@ export function investmentSignals(
     hasInvestment,
     nonpassiveBusinessKeys,
     capitalLossCarriedIn: carryover,
+    tradingBusinesses: tradingBusinessesOf(inputs, joint),
   };
 }

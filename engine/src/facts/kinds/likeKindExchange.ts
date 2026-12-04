@@ -72,9 +72,18 @@ export interface ExchangePropertyReceived {
   fairMarketValue: number;
   /* Lines 15 and 18: the liabilities on it that the taxpayer assumed. */
   liabilitiesAssumed?: number;
-  /* Lines 21 and 25a–25c: the fair market value of its section 1250, section 1245 (1252, 1254, 1255) and intangible parts. */
+  /* Lines 21 and 25a–25c: the fair market value of its section 1250, section 1245 and intangible parts. */
   section1250Value?: number;
   section1245Value?: number;
+  /*
+   * Line 25b: the fair market value of its section 1252, 1254 or 1255 parts that
+   * are not section 1245 property (farmland, a mineral interest). Line 25b takes
+   * their basis (irs-8824-inst-2025::sec::line-25b::b01); line 21's section 1245
+   * rule counts them as property that is not section 1245 property (26 U.S.C.
+   * 1245(b)(4)(B)). A part that is also section 1245 property is in
+   * section1245Value. Absent: none.
+   */
+  section1252To1255Value?: number;
   intangibleValue?: number;
 }
 
@@ -133,6 +142,8 @@ export interface LikeKindExchangeFactValue {
   otherPropertyReceived?: ExchangeOtherPropertyReceived;
   /* Lines 15 and 18: commissions, escrow, title and other costs of the exchange the taxpayer paid. */
   exchangeExpenses?: number;
+  /* The Form 1099-S (form1099S.ts) that reports the property given up, so Schedule D does not ask for it again. */
+  form1099SKey?: string;
   /*
    * A main home given up: the section 121 exclusion figured with Pub. 523
    * (irs-8824-inst-2025::sec::property-used-as-home::b01). Absent: none.
@@ -142,6 +153,15 @@ export interface LikeKindExchangeFactValue {
   usedPartlyAsHome?: boolean;
   /* The installment method applies to the gain (a note received): Form 6252 (irs-8824-inst-2025::sec::line-22::b01). */
   installmentMethod?: boolean;
+  /*
+   * Line 6: the return for the year of the transfer was filed on extension
+   * (Form 4868). The replacement property must be received by the earlier of
+   * the 180th day or "the due date (including extensions) of your tax return"
+   * (irs-8824-inst-2025::sec::line-6::b01; 26 U.S.C. 1031(a)(3)(B)). Asked only
+   * when the property was received after April 15 of the next year. Absent:
+   * not answered.
+   */
+  returnExtended?: boolean;
   relatedParty?: RelatedPartyExchange;
 }
 
@@ -242,9 +262,13 @@ function isReceived(value: unknown): boolean {
     (value.dateIdentified === undefined || isIsoDate(value.dateIdentified)) &&
     isIsoDate(value.dateReceived) &&
     isAmount(value.fairMarketValue) &&
-    ["liabilitiesAssumed", "section1250Value", "section1245Value", "intangibleValue"].every(
-      (field) => isOptionalAmount(value[field]),
-    )
+    [
+      "liabilitiesAssumed",
+      "section1250Value",
+      "section1245Value",
+      "section1252To1255Value",
+      "intangibleValue",
+    ].every((field) => isOptionalAmount(value[field]))
   );
 }
 
@@ -287,6 +311,7 @@ function isExchange(value: unknown): value is LikeKindExchangeFactValue {
     isOtherReceived(value.otherPropertyReceived) &&
     isOptionalFlag(value.usedPartlyAsHome) &&
     isOptionalFlag(value.installmentMethod) &&
+    isOptionalFlag(value.returnExtended) &&
     isRelatedParty(value.relatedParty)
   );
 }

@@ -9,6 +9,7 @@
 import { describe, expect, it } from "vitest";
 import {
   makeForm8949BoxDecisionKey,
+  makeReportedBasisFactKey,
   makeTradeFactKey,
   type Form8949Box,
   type TradeFactValue,
@@ -16,7 +17,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { form8949Spec } from "../../../../src/federal/8949/spec.js";
 import type { FilingInfo } from "../../../../src/filingInfo.js";
-import { evaluateScenario } from "../../../../src/index.js";
+import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { jonanScenario as base } from "../../../scenarios/synthetic/jonan/index.js";
 import { larelleScenario } from "../../../scenarios/synthetic/larelle/index.js";
@@ -213,6 +214,26 @@ describe("column (a) of a digital asset (irs-8949-inst-2025::sec::part-ii::b15)"
   });
 });
 
+/* Law audit 8949-F11: no "sh" on property that is not stock, nor on a digital asset's units. */
+describe("column (a) of property that is not stock (irs-8949-inst-2025::sec::part-ii::b15)", () => {
+  it("prints the description alone, and the sale asks for no count", () => {
+    const run = oneSale(
+      { description: "US TREASURY NOTE 4.25% 2027", quantity: 10000, noShareCount: true },
+      "partI.boxA",
+    );
+    expect(run.value("form-8949", "0.part1.row1_description")).toBe("US TREASURY NOTE 4.25% 2027");
+    expect(
+      pendingInputs(run.result).pendingFacts.filter((key) => key.endsWith(".quantity")),
+    ).toEqual([]);
+  });
+
+  it("prints a digital asset's description that starts with its units as it is", () => {
+    const run = oneSale({ description: "0.5 BTC", quantity: undefined }, "partI.boxG");
+    expect(run.value("form-8949", "0.part1.row1_description")).toBe("0.5 BTC");
+    expect(run.value("form-8949", "0.part1.row1_gain_loss")).toBe(-1000);
+  });
+});
+
 describe("a digital asset sale with no Form 1099-DA (irs-8949-inst-2025::sec::part-ii::b17)", () => {
   it("prints its net proceeds in (d), (f) and (g) blank, and Schedule D line 3 the same", () => {
     const run = oneSale(
@@ -257,5 +278,79 @@ describe("qualified opportunity fund rows (Form 8997) that Form 8949 does not pr
     // Schedule D line 3 adds the box C sale and the QOF rows: 32,000 − 12,000 + 0.
     expect(run.value("schedule-d", "0.line.3_adjustments")).toBe(0);
     expect(run.value("schedule-d", "0.line.3_gain_loss")).toBe(20000);
+  });
+});
+
+/*
+ * Column (g) reaches column (h) and Schedule D (law audit 8949-F1): "First,
+ * subtract the cost or other basis in column (e) from the proceeds (sales
+ * price) in column (d). Then take into account any adjustments in column (g)"
+ * (irs-8949-inst-2025::sec::part-ii::b40).
+ */
+describe("column (g) changes column (h) and Schedule D", () => {
+  it("a $2,000 wash sale loss disallowed (code W) leaves no loss", () => {
+    const run = oneSale({
+      proceeds: 5000,
+      costBasis: 7000,
+      adjustmentCode: "W",
+      adjustmentAmount: 2000,
+    });
+    expect(run.value("form-8949", "0.part1.row1_gain_loss")).toBe(0);
+    expect(run.value("form-8949", "0.part1.totals_gain_loss")).toBe(0);
+    expect(run.value("schedule-d", "0.line.1b_adjustments")).toBe(2000);
+    expect(run.value("schedule-d", "0.line.1b_gain_loss")).toBe(0);
+  });
+
+  it("a +$800 basis correction (code B, box A) on $1,000 proceeds and $900 basis gives $900", () => {
+    const run = oneSale({
+      proceeds: 1000,
+      costBasis: 900,
+      adjustmentCode: "B",
+      adjustmentAmount: 800,
+    });
+    expect(run.value("form-8949", "0.part1.row1_gain_loss")).toBe(900);
+    expect(run.value("schedule-d", "0.line.1b_gain_loss")).toBe(900);
+  });
+});
+
+/*
+ * A sale whose term or basis is not known waits (law audit 8949-F5, 8949-F6):
+ * its row and its box's totals are blank, Schedule D's line for the box is
+ * blank, and the engine asks for the answer.
+ */
+describe("a sale that waits for its term or its basis", () => {
+  const unboxed = (trade: Partial<TradeFactValue>) =>
+    evaluate([...otherFacts, tradeFact({ ...SALE, ...trade })], otherDecisions);
+
+  it("a VARIOUS acquisition date with no box asks for the box", () => {
+    const run = unboxed({ dateAcquired: "VARIOUS" });
+    const pending = pendingInputs(run.result);
+    expect(pending.pendingDecisions).toContain(makeForm8949BoxDecisionKey("s-1"));
+    expect(run.value("form-8949", "0.part1.row1_gain_loss")).toBeUndefined();
+    expect(run.value("form-8949", "0.part1.totals_gain_loss")).toBeUndefined();
+    expect(run.value("schedule-d", "0.line.1b_gain_loss")).toBeUndefined();
+  });
+
+  it("a sale with no basis asks for it; with the stated basis it prints", () => {
+    const noBasis = oneSale({ costBasis: undefined }, "partII.boxE");
+    const basisKey = makeReportedBasisFactKey("test-broker", "s-1");
+    expect(pendingInputs(noBasis.result).pendingFacts).toContain(basisKey);
+    expect(noBasis.value("form-8949", "1.part2.row1_cost_basis")).toBeUndefined();
+    expect(noBasis.value("form-8949", "1.part2.row1_gain_loss")).toBeUndefined();
+    expect(noBasis.value("schedule-d", "0.line.9_gain_loss")).toBeUndefined();
+    const reported: TaxFactRow = {
+      ...template,
+      id: "f-basis",
+      key: basisKey,
+      category: "capital_gains",
+      value: 4000,
+    };
+    const stated = evaluate(
+      [...otherFacts, tradeFact({ ...SALE, costBasis: undefined }), reported],
+      [...otherDecisions, decision(makeForm8949BoxDecisionKey("s-1"), "partII.boxE")],
+    );
+    expect(pendingInputs(stated.result).pendingFacts).not.toContain(basisKey);
+    expect(stated.value("form-8949", "1.part2.row1_gain_loss")).toBe(1000);
+    expect(stated.value("schedule-d", "0.line.9_gain_loss")).toBe(1000);
   });
 });

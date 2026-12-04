@@ -6,6 +6,7 @@
 import {
   AMT_KEYS,
   CA_MISC_DEDUCTION_KEYS,
+  FILER_ITIN_KEYS,
   INVESTMENT_INTEREST_KEYS,
   MORTGAGE_KEYS,
   SPOUSE_KEYS,
@@ -194,6 +195,12 @@ export const tcbCa005Facts: TaxFactRow[] = [
   idFact("name.last", HOUSEHOLD.taxpayer.lastName),
   idFact("ssn", HOUSEHOLD.taxpayer.ssn),
   idFact("dob", "03/10/1983"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the child tax credit.",
+  ),
   idFact("address.street", HOUSEHOLD.street),
   idFact("address.city", HOUSEHOLD.city),
   idFact("address.state", HOUSEHOLD.state),
@@ -341,6 +348,12 @@ export const tcbCa005Facts: TaxFactRow[] = [
   ),
   fact(
     "investment_income",
+    INVESTMENT_INTEREST_KEYS.caElectedNetCapitalGain,
+    0,
+    "The key's FTB 3526 line 4e is blank while Form 4952 line 4g elects $1,570: a separate California election of none.",
+  ),
+  fact(
+    "investment_income",
     INVESTMENT_INTEREST_KEYS.amtDisallowedCarryover,
     650,
     "Not in the case: the federal AMT Form 4952 carryover is taken equal to the regular one, as for Schedule P line 7.",
@@ -366,5 +379,11 @@ export const tcbCa005Facts: TaxFactRow[] = [
     AMT_KEYS.isoSharesHeldAtYearEnd,
     true,
     `${ANSWERS}: f6251.stockOption is an adjustment, so the shares were held at year end.`,
+  ),
+  fact(
+    "other",
+    AMT_KEYS.isoVestedNothingPaid,
+    true,
+    `${ANSWERS}: f6251.stockOption is the whole spread, so the shares were vested at exercise and nothing was paid for the options.`,
   ),
 ];

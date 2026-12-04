@@ -36,6 +36,9 @@ export interface RateBands {
   zeroRate: number;
   fifteenRate: number;
   twentyRate: number;
+  /* The AMT Form 1116 multiplies by 0.5357 and 0.7143 instead (federal/6251/amtForeignTaxCredit.ts). */
+  fifteenRateFactor?: number;
+  twentyRateFactor?: number;
 }
 
 /*
@@ -47,14 +50,21 @@ export interface RateBands {
 export function adjustedPreferential(amount: number, bands: RateBands): number {
   const total = bands.zeroRate + bands.fifteenRate + bands.twentyRate;
   if (total <= 0) return amount;
-  const factor =
-    (bands.fifteenRate * FIFTEEN_RATE_FACTOR + bands.twentyRate * TWENTY_RATE_FACTOR) / total;
+  const fifteen = bands.fifteenRateFactor ?? FIFTEEN_RATE_FACTOR;
+  const twenty = bands.twentyRateFactor ?? TWENTY_RATE_FACTOR;
+  const factor = (bands.fifteenRate * fifteen + bands.twentyRate * twenty) / total;
   return amount * factor;
 }
 
-/* A source's line 1a amount, cents kept: the gross, with its preferential part adjusted when it must be. */
+/*
+ * A source's line 1a amount, cents kept: the gross, less Worksheet A's U.S.
+ * capital loss adjustment of its capital gain distributions, with its
+ * preferential part adjusted when it must be.
+ */
 export function line1aAmount(source: ForeignTaxSource, bands: RateBands | undefined): number {
-  const gross = source.grossIncome ?? 0;
+  const usLossAdjustment =
+    sum(source.capitalGainDistributions) * (1 - (source.capitalGainShare ?? 1));
+  const gross = sum(source.grossIncome) - usLossAdjustment;
   if (bands === undefined) return gross;
   const preferential = sum(source.qualifiedDividends, source.capitalGainDistributions);
   return gross - preferential + adjustedPreferential(preferential, bands);
@@ -220,14 +230,94 @@ export function groupByCountry(sources: ReadonlyArray<ForeignTaxSource>): Foreig
 /*
  * High-taxed income: passive income whose foreign tax (after expenses) is more
  * than "the highest U.S. tax that can be imposed on the income"
- * (irs-1116-inst-2025::sec::categories-of-income::b03). The engine tests each
- * country column against the top 2025 rate (irs-1040-inst-2025::sec::2025-tax-computation-worksheet-line-16::b02)
- * on its gross income before the qualified dividend adjustment (line 3d) less
- * line 6, and does not reclassify the income (QUESTIONS.md).
+ * (irs-1116-inst-2025::sec::categories-of-income::b03), the top 2025 rate
+ * (irs-1040-inst-2025::sec::2025-tax-computation-worksheet-line-16::b02), on
+ * gross income before the qualified dividend adjustment (line 3d) less the
+ * deductions (line 6): the regulation's test is "made before taking into
+ * account any adjustments under section 904(b)" (cfr-26-2025::sec::s1.904-4::c-2-iii).
+ * The engine does not reclassify the income (QUESTIONS.md).
  */
 export const TOP_INDIVIDUAL_RATE_2025 = 0.37;
 
-export function isHighTaxed(column: PartIColumn, row: PartIIRow): boolean {
+/* One column's test, its tax against the rate on line 3d less line 6. The AMT Form 1116 tests at the AMT rate. */
+export function isHighTaxed(
+  column: PartIColumn,
+  row: PartIIRow,
+  rate: number = TOP_INDIVIDUAL_RATE_2025,
+): boolean {
   if (row.total <= 0) return false;
-  return row.total > TOP_INDIVIDUAL_RATE_2025 * atLeast(0, column.line3d - column.line6);
+  return row.total > rate * atLeast(0, column.line3d - column.line6);
+}
+
+/* The groups of cfr-26-2025::sec::s1.904-4::c-3-i to iii. */
+type TaxGroup = "fifteenOrMore" | "underFifteen" | "untaxed";
+const WITHHOLDING_GROUP_RATE = 0.15;
+
+/*
+ * A source's group by its rate of creditable tax on its gross income (own
+ * reading: a fund's statement gives one total, and a stated tax counts as
+ * withheld). A tax "disallowed in full" leaves the income untaxed (c-3, p2).
+ */
+function groupOf(source: ForeignTaxSource): TaxGroup {
+  const tax = source.foreignTaxPaid;
+  if (tax <= 0) return "untaxed";
+  const gross = source.grossIncome ?? 0;
+  return gross <= 0 || tax / gross >= WITHHOLDING_GROUP_RATE ? "fifteenOrMore" : "underFifteen";
+}
+
+interface GroupAmounts {
+  income: number;
+  tax: number;
+}
+
+/*
+ * Each source's income after deductions: its own definitely related expenses
+ * (line 2), and its column's other deductions (lines 3g and 4a) in proportion
+ * to its gross income, as the column apportions them on line 3f (c-2-i).
+ */
+function sourceAmounts(column: PartIColumn, sources: ReadonlyArray<ForeignTaxSource>) {
+  const apportioned = column.line6 - (column.line2 ?? 0);
+  const gross = sum(...sources.map((source) => source.grossIncome));
+  return sources.map((source) => {
+    const share = gross > 0 ? sum(source.grossIncome) / gross : 0;
+    const deductions = sum(source.definitelyRelatedExpenses) + apportioned * share;
+    return {
+      group: groupOf(source),
+      income: sum(source.grossIncome) - deductions,
+      tax: source.foreignTaxPaid,
+    };
+  });
+}
+
+/* c-2-ii: a group's deductions above its income "proportionately reduce income in the other groups (but not below zero)". */
+function afterLossGroups(groups: GroupAmounts[]): GroupAmounts[] {
+  const excess = sum(...groups.map((group) => atLeast(0, -group.income)));
+  const positive = sum(...groups.map((group) => atLeast(0, group.income)));
+  return groups.map((group) => {
+    if (group.income <= 0) return { ...group, income: 0 };
+    const reduction = positive > 0 ? (excess * group.income) / positive : 0;
+    return { ...group, income: atLeast(0, group.income - reduction) };
+  });
+}
+
+/*
+ * Some passive income is high-taxed. "All passive income received during the
+ * taxable year that is subject to a withholding tax of fifteen percent or
+ * greater shall be treated as one item of income" (cfr-26-2025::sec::s1.904-4::c-3-i),
+ * less than fifteen percent another (c-3-ii), and none another (c-3-iii),
+ * across every country column of the passive Form 1116 (law audit 1116-F13).
+ */
+export function highTaxedGroups(
+  columns: ReadonlyArray<{ column: PartIColumn; sources: ReadonlyArray<ForeignTaxSource> }>,
+  rate: number = TOP_INDIVIDUAL_RATE_2025,
+): boolean {
+  const amounts = columns.flatMap(({ column, sources }) => sourceAmounts(column, sources));
+  const groups = (["fifteenOrMore", "underFifteen", "untaxed"] as const).map((group) => {
+    const members = amounts.filter((each) => each.group === group);
+    return {
+      income: sum(...members.map((each) => each.income)),
+      tax: sum(...members.map((each) => each.tax)),
+    };
+  });
+  return afterLossGroups(groups).some((group) => group.tax > 0 && group.tax > rate * group.income);
 }

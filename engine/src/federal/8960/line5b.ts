@@ -14,14 +14,14 @@
  * its sales come out. A passive business's, a rental's and a sale with no
  * business's gain stays in NII. A rental that line 4b takes out as a
  * nonpassive trade or business is a gap: its sale is not modeled. Line 2(d)
- * takes a Form 6252 business sale's gain (form6252Line5b). Lines 2(c), 2(e) and
- * 2(g) have no facts. Lines 2(h) and 2(i) adjust a capital loss carryforward;
+ * takes a Form 6252 business sale's gain (form6252Line5b), and line 2(e) the
+ * stated gain attributable to NUA (nuaLine5b). Lines 2(c) and 2(g) have no facts. Lines 2(h) and 2(i) adjust a capital loss carryforward;
  * 2(h) is last year's line 2(i), which no fact gives, so a capital loss carried
  * in from 2024 makes the line a gap.
  */
 
 import type { FormAccessor } from "../../defineForm.js";
-import { sum, sumOrBlank } from "../../money.js";
+import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form4797Activities } from "../4797/activities.js";
 import type { SaleForm } from "../6252/sale.js";
@@ -115,6 +115,22 @@ export function form6252Line5b(
   return 0 - total;
 }
 
+/*
+ * Worksheet line 2(e): "Enter the net gain attributable to the net
+ * unrealized appreciation (NUA) in employer securities" (::b06), as a
+ * negative: such gain "is a distribution within the meaning of section
+ * 1411(c)(5) and isn't included in NII" (::b03; usc-26-2025::sec::s1411::c-5).
+ * The taxpayer states it (investment_income.niit_nua_gain); Form 8960 asks
+ * while a Form 1099-R shows NUA in box 6. A capital loss carried in is the
+ * same gap as the other parts' (worksheet line 2(h)).
+ */
+export function nuaLine5b(info: Form8960FilingInfo): number | Unsupported | undefined {
+  const gain = info.nuaGain;
+  if (gain === undefined || roundDollars(gain) === 0) return undefined;
+  if (info.capitalLossCarriedIn) return unsupported(CARRYOVER_GAP);
+  return 0 - roundDollars(gain);
+}
+
 /* Line 5b, and line 5d with it, waits while a Form 4797 sale's activity or a Form 6252 sale's answer is missing. */
 export function line5bWaits(info: Form8960FilingInfo): boolean {
   return info.form4797Activities?.waiting === true || form6252Line5b(info) === "waiting";
@@ -122,10 +138,10 @@ export function line5bWaits(info: Form8960FilingInfo): boolean {
 
 /*
  * The line: the Form 4797 part (worksheet lines 2(a) and 2(b)), the Form 6252
- * part (line 2(d)) and, with a fund fact, a QEF's line 7c (worksheet line 2(f),
- * pficLines.ts). Any part's gap makes the line a gap, the fund's first; the line
- * waits while Form 4797 or Form 6252 waits. With no fund fact the line is the
- * two sale parts.
+ * part (line 2(d)), the NUA part (line 2(e)) and, with a fund fact, a QEF's
+ * line 7c (worksheet line 2(f), pficLines.ts). Any part's gap makes the line a
+ * gap, the fund's first; the line waits while Form 4797 or Form 6252 waits.
+ * With no fund fact the line is the three other parts.
  */
 export function line5b(
   form: FormAccessor<Form8960>,
@@ -134,12 +150,9 @@ export function line5b(
   const form4797 = form4797Line5b(info);
   const form6252 = form6252Line5b(info);
   if (form4797 === "waiting" || form6252 === "waiting") return undefined;
-  const sales =
-    typeof form4797 === "object"
-      ? form4797
-      : typeof form6252 === "object"
-        ? form6252
-        : sumOrBlank(form4797, form6252);
+  const nua = nuaLine5b(info);
+  const gap = [form4797, form6252, nua].find((part) => typeof part === "object");
+  const sales = gap ?? sumOrBlank(form4797, form6252, nua);
   if (info.form8621Totals === undefined) return sales;
   const pfic = pficLine5b(form, info, info.form8621Totals);
   if (typeof pfic === "object") return pfic;

@@ -8,10 +8,12 @@
 import type { FormAccessor } from "../../defineForm.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
+import { form4797Files } from "../4797/receivers.js";
 import type { ScheduleEFilingInfo } from "../schedule-e/filingInfo.js";
-import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import { filersOf, withLaterCopies } from "../schedule-se/copies.js";
+import type { ScheduleSEFilingInfo, SelfEmployedPerson } from "../schedule-se/filingInfo.js";
 import { earnedIncomeCredit, type EicOutcome } from "./credit.js";
-import { worksheet1 } from "./worksheet1.js";
+import { worksheet1, type Worksheet1Info } from "./worksheet1.js";
 
 type Lines = FormAccessor<object>;
 
@@ -31,6 +33,7 @@ export type EicOutcomeInfo = Pick<
   | "spouseSSN"
   | "taxpayerDateOfBirth"
   | "spouseDateOfBirth"
+  | "datesOfDeath"
   | "earnedIncomeCredit"
   | "w2NontaxableCombatPay"
   | "scheduleCNetProfit"
@@ -42,8 +45,18 @@ export type EicOutcomeInfo = Pick<
   // MANUAL EDIT: Worksheet B Part 2 adds the farms (Schedule SE's resolver sums them).
   Pick<
     ScheduleSEFilingInfo,
-    "farmNetProfit" | "farmNetProfitGap" | "farmNetProfitWaits" | "scheduleCNetProfitWaits"
-  >;
+    | "farmNetProfit"
+    | "farmNetProfitGap"
+    | "farmNetProfitWaits"
+    | "scheduleCNetProfitWaits"
+    | "scheduleSEPeople"
+  > &
+  // Pub. 596 Worksheet 1 reads Forms 4797 and 4835 (worksheet1OtherForms.ts).
+  Worksheet1Info;
+
+/* Schedule SE line 5a of every copy: each spouse's church employee income on a joint return. */
+const churchWages = (form: Lines, info: EicOutcomeInfo): number =>
+  sum(withLaterCopies(form["schedule-se.0.line.5a"], info, "0.line.5a"));
 
 /* Schedule 1 line 8s: the nontaxable Medicaid waiver payments in Form 1040 line 1a. */
 const medicaidWaiver = (form: Lines): number => sum(form["schedule-1.0.line.8s"]);
@@ -62,16 +75,75 @@ const medicaidWaiver = (form: Lines): number => sum(form["schedule-1.0.line.8s"]
 function step5EarnedIncome(form: Lines, info: EicOutcomeInfo): number | undefined {
   if (info.w2NontaxableCombatPay !== undefined || medicaidWaiver(form) > 0) return undefined;
   const line1z = numberOrBlank(form["form-1040.line.1z"]);
-  return line1z === undefined ? undefined : line1z - sum(form["schedule-se.0.line.5a"]);
+  return line1z === undefined ? undefined : line1z - churchWages(form, info);
+}
+
+type PartTwoPerson = Partial<
+  Pick<
+    SelfEmployedPerson,
+    | "scheduleCNetProfit"
+    | "scheduleCNetProfitWaits"
+    | "farmNetProfit"
+    | "farmNetProfitGap"
+    | "farmNetProfitWaits"
+  >
+>;
+
+/*
+ * Part 2 for the people who file no Schedule SE: Schedule F line 34 (line 2a)
+ * and Schedule C line 31 (line 2b) (::bworksheet-2025-eic-line-27a::b02).
+ * Undefined while one waits; "none" with no business or farm.
+ */
+function partTwo(people: PartTwoPerson[]): number | "none" | undefined {
+  const waits = people.some(
+    (person) =>
+      person.farmNetProfitWaits === true ||
+      person.farmNetProfitGap !== undefined ||
+      person.scheduleCNetProfitWaits === true,
+  );
+  if (waits) return undefined;
+  const any = people.some(
+    (person) => person.scheduleCNetProfit !== undefined || person.farmNetProfit !== undefined,
+  );
+  if (!any) return "none";
+  return sum(
+    ...people.map(
+      (person) =>
+        roundDollars(person.scheduleCNetProfit ?? 0) + roundDollars(person.farmNetProfit ?? 0),
+    ),
+  );
+}
+
+/*
+ * Part 1 for the Schedule SE filers: SE line 3, plus lines 4b and 5a, less
+ * line 13, the first copy's fields and each later copy's lines (a joint
+ * return adds the spouse's). With only church employee income, Schedule SE
+ * skips line 3 and enters -0- on line 4c: line 1a is 0.
+ */
+function partOne(form: Lines, info: EicOutcomeInfo): number | undefined {
+  const seLine4c = numberOrBlank(form["schedule-se.0.line.4c"]);
+  const first =
+    numberOrBlank(form["schedule-se.0.line.3"]) ?? (seLine4c === undefined ? undefined : 0);
+  const line1d = numberOrBlank(form["schedule-se.0.line.13"]);
+  if (first === undefined || line1d === undefined) return undefined;
+  const later = filersOf(info)
+    .slice(1)
+    .map((person) => person.lines);
+  const laterLine1a = later.map((lines) => numberOrBlank(lines["0.line.3"]) ?? 0);
+  const laterLine1d = later.map((lines) => numberOrBlank(lines["0.line.13"]));
+  if (laterLine1d.some((value) => value === undefined)) return undefined;
+  const line1c =
+    sum(first, ...laterLine1a) +
+    sum(withLaterCopies(form["schedule-se.0.line.4b"], info, "0.line.4b")) +
+    churchWages(form, info);
+  return line1c - sum(line1d, ...laterLine1d);
 }
 
 /*
  * Worksheet B line 4b (irs-1040-inst-2025::sec::bworksheet-2025-eic-line-27a::b01
- * to ::b03). Part 1 for a Schedule SE filer: SE line 3, plus lines 4b and 5a,
- * less line 13. Part 2 for a business or farm that files no Schedule SE:
- * Schedule F line 34 (line 2a) and Schedule C line 31 (line 2b). Schedule K-1
- * box 14 and statutory employees (Part 3) are not modeled, so a statutory
- * employee is a gap.
+ * to ::b03). Part 1 for each Schedule SE filer, Part 2 for each person with a
+ * business or farm who files no Schedule SE. Schedule K-1 box 14 and
+ * statutory employees (Part 3) are not modeled, so a statutory employee is a gap.
  */
 function worksheetBEarnedIncome(
   form: Lines,
@@ -81,23 +153,15 @@ function worksheetBEarnedIncome(
   const seFiles = info.mustFile?.["schedule-se"]?.value;
   if (seFiles === undefined || line4a === undefined) return undefined;
   if (info.earnedIncomeCredit?.statutoryEmployee !== false) return undefined;
-  if (!seFiles) {
-    // MANUAL EDIT: line 2a takes Schedule F line 34, line 2b Schedule C line 31 (::bworksheet-2025-eic-line-27a::b02).
-    if (info.farmNetProfitWaits === true || info.farmNetProfitGap) return undefined;
-    if (info.scheduleCNetProfit === undefined && info.farmNetProfit === undefined) return undefined;
-    if (info.scheduleCNetProfitWaits === true) return undefined;
-    return (
-      roundDollars(info.scheduleCNetProfit ?? 0) + roundDollars(info.farmNetProfit ?? 0) + line4a
-    );
-  }
-  // MANUAL EDIT: with only church employee income, Schedule SE skips line 3 and enters -0- on line 4c: line 1a is 0.
-  const seLine4c = numberOrBlank(form["schedule-se.0.line.4c"]);
-  const line1a =
-    numberOrBlank(form["schedule-se.0.line.3"]) ?? (seLine4c === undefined ? undefined : 0);
-  const line1d = numberOrBlank(form["schedule-se.0.line.13"]);
-  if (line1a === undefined || line1d === undefined) return undefined;
-  const line1c = sum(line1a, form["schedule-se.0.line.4b"], form["schedule-se.0.line.5a"]);
-  return line1c - line1d + line4a;
+  // Without the people's slots, the taxpayer's own amounts; a filer's go in Part 1.
+  const people: PartTwoPerson[] = info.scheduleSEPeople ?? (seFiles ? [] : [info]);
+  const filers: PartTwoPerson[] = filersOf(info);
+  const part2 = partTwo(people.filter((person) => !filers.includes(person)));
+  if (part2 === undefined) return undefined;
+  if (!seFiles) return part2 === "none" ? undefined : part2 + line4a;
+  const part1 = partOne(form, info);
+  if (part1 === undefined) return undefined;
+  return part1 + (part2 === "none" ? 0 : part2) + line4a;
 }
 
 /* Why earned income cannot be figured: the combat pay election, the Medicaid waiver choice, or Worksheet B Part 3. */
@@ -129,21 +193,20 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
   const line1z = numberOrBlank(form["form-1040.line.1z"]);
   // MANUAL EDIT: less Schedule SE line 5a, as in step5EarnedIncome, so Worksheet B line 1b does not add it twice; less line 8s (Step 5 line 2).
   const lowestStep5 =
-    line1z === undefined
-      ? undefined
-      : line1z - sum(form["schedule-se.0.line.5a"]) - medicaidWaiver(form);
+    line1z === undefined ? undefined : line1z - churchWages(form, info) - medicaidWaiver(form);
   // Step 2: "If line 7a is a loss, enter -0-."
-  const investmentIncome = sum(
+  const lines2And3 = sum(
     form["form-1040.line.2a"],
     form["form-1040.line.2b"],
     form["form-1040.line.3b"],
-    atLeast(0, form["form-1040.line.7a"]),
   );
+  const investmentIncome = lines2And3 + atLeast(0, form["form-1040.line.7a"]);
   return earnedIncomeCredit(
     {
       filingStatus: info.filingStatus,
       agi: numberOrBlank(form["form-1040.line.11b"]),
-      investmentIncome,
+      // Worksheet 1 line 6 can take a Form 4797 gain off line 7a.
+      investmentIncome: form4797Files(info) ? lines2And3 : investmentIncome,
       worksheet1: worksheet1(form, info, investmentIncome),
       earnedIncome: earned(step5EarnedIncome(form, info)),
       earnedIncomeAtLeast: earned(lowestStep5),
@@ -153,6 +216,8 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
       spouseSsn: info.spouseSSN,
       taxpayerDob: info.taxpayerDateOfBirth,
       spouseDob: info.spouseDateOfBirth,
+      taxpayerDeath: info.datesOfDeath?.taxpayer,
+      spouseDeath: info.datesOfDeath?.spouse,
     },
     answers,
   );

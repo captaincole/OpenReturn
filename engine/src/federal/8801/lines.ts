@@ -108,12 +108,16 @@ export interface Lines1To10 {
  * "If zero or less, enter -0- here and on line 15 and go to Part II", so
  * lines 5–10 are blank. Line 7: "If zero or less, enter -0- here and on line 8."
  * Line 10: "If zero or less, enter -0- here and on line 15 and go to Part II."
+ * With a 2024 Form 1040-NR net gain on U.S. real property interests, "line 10
+ * can't be less than the smaller of that net gain or line 4"
+ * (irs-8801-inst-2025::sec::line-10::b01; 26 U.S.C. 897(a)(2)).
  */
 export function lines1To10(
   status: FilingStatus,
   line1: number,
   line2: number,
   line3: number | undefined,
+  realPropertyGain?: number,
 ): Lines1To10 {
   const combined = line1 + line2 - sum(line3);
   if (combined <= 0) return { line1, line2, line3, line4: 0 };
@@ -132,7 +136,7 @@ export function lines1To10(
     line7,
     line8,
     line9,
-    line10: atLeast(0, line4 - line9),
+    line10: Math.max(atLeast(0, line4 - line9), Math.min(atLeast(0, realPropertyGain), line4)),
   };
 }
 

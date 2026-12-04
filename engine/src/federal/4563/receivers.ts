@@ -12,9 +12,9 @@ import { files2555 } from "../2555/results.js";
 import type { Form8959FilingInfo } from "../8959/filingInfo.js";
 import { ADDITIONAL_MEDICARE_THRESHOLDS, SINGLE_W2_MEDICARE_WAGES_LIMIT } from "../8959/lines.js";
 import { resolve8959Info } from "../8959/resolveInfo.js";
+import { filersOf, selfEmploymentIncome } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
-import { resolveScheduleSEInfo, selfEmploymentIncome } from "../schedule-se/resolveInfo.js";
-import { spouseSelfEmploymentGap } from "../schedule-se/spouse.js";
+import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
 import type { Form4563FilingInfo } from "./filingInfo.js";
 import { allowableShare, excludedSelfEmployment, owesSelfEmploymentTax } from "./lines.js";
 import { resolve4563Info } from "./resolveInfo.js";
@@ -105,37 +105,39 @@ export const alimonyGap = (info: Form4563FilingInfo): Unsupported | undefined =>
 
 const filers = (info: Form4563FilingInfo) => (files4563(info) ? (info.form4563Filers ?? []) : []);
 
+/* The people who file a Schedule SE (federal/schedule-se/copies.ts). */
+const scheduleSEOwners = (info: Info) => new Set(filersOf(info).map((person) => person.owner));
+
 /*
  * Schedule 2 line 4: a gap when a person owes self-employment tax on excluded
- * income, or when excluded self-employment income meets the taxpayer's
+ * income, or when excluded self-employment income meets that person's
  * Schedule SE. With neither, the excluded income adds no tax.
  */
 export function selfEmploymentTaxGap(info: Info): Unsupported | undefined {
-  const scheduleSE = info.mustFile?.["schedule-se"]?.value === true;
+  const owners = scheduleSEOwners(info);
   const gap = filers(info).some((filer) => {
     const excluded = excludedSelfEmployment(filer.lines);
     if (excluded === 0) return false;
-    return owesSelfEmploymentTax(excluded) || (filer.owner === "taxpayer" && scheduleSE);
+    return owesSelfEmploymentTax(excluded) || owners.has(filer.owner);
   });
   return gap ? unsupported(SELF_EMPLOYMENT_GAP) : undefined;
 }
 
-/* Schedule 1 line 15: a gap when the taxpayer's excluded self-employment income meets a Schedule SE. */
+/* Schedule 1 line 15: a gap when a person's excluded self-employment income meets that person's Schedule SE. */
 export function selfEmploymentDeductionGap(info: Info): Unsupported | undefined {
-  if (info.mustFile?.["schedule-se"]?.value !== true) return undefined;
-  const taxpayer = filers(info).find((filer) => filer.owner === "taxpayer");
-  if (taxpayer === undefined || excludedSelfEmployment(taxpayer.lines) === 0) return undefined;
-  return unsupported(SELF_EMPLOYMENT_DEDUCTION_GAP);
+  const owners = scheduleSEOwners(info);
+  const gap = filers(info).some(
+    (filer) => owners.has(filer.owner) && excludedSelfEmployment(filer.lines) !== 0,
+  );
+  return gap ? unsupported(SELF_EMPLOYMENT_DEDUCTION_GAP) : undefined;
 }
 
 /*
  * Schedule 2 line 21 and Form 1040 lines 23 and 24: the first gap of lines 4
- * and 11, so the total tax is a gap too and never leaves out a tax. Line 4 is
- * also a gap when a joint return's spouse owes self-employment tax, which the
- * engine does not figure (federal/schedule-se/spouse.ts).
+ * and 11, so the total tax is a gap too and never leaves out a tax.
  */
 export const otherTaxesGap = (info: Info): Unsupported | undefined =>
-  selfEmploymentTaxGap(info) ?? spouseSelfEmploymentGap(info) ?? additionalMedicareGap(info);
+  selfEmploymentTaxGap(info) ?? additionalMedicareGap(info);
 
 /*
  * Schedule 2's must-file: it files when line 4 or line 11 is one of these

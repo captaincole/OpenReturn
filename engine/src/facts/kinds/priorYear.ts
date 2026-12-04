@@ -1,5 +1,3 @@
-/* The 2024 CA balance paid in 2025 is a 2025 payment (Schedule A line 5a), asked with the prior-year answers. */
-
 import type { FactsView } from "../../types.js";
 
 export const PRIOR_YEAR_KEYS = {
@@ -24,12 +22,29 @@ export const PRIOR_YEAR_KEYS = {
    */
   noTwelveMonthReturn: "prior_year.no_twelve_month_return",
   /*
+   * Asked only when prior_year.no_twelve_month_return is true: true when, for
+   * 2024, the filer had no federal tax liability, was a U.S. citizen or
+   * resident alien for the whole year, and the 2024 tax year was (or would
+   * have been, had a return been required) a full 12 months. On a 2025 joint
+   * return, both spouses. Then no estimated tax penalty applies and Form 2210
+   * does not file (irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01;
+   * 26 U.S.C. 6654(e)(2)). With a 12-month 2024 return, line 8 takes the
+   * stated 2024 tax instead, and a tax of 0 gives no penalty.
+   */
+  noLiabilityFullYearResident: "prior_year.no_liability_full_year_resident",
+  /*
    * The 2024 California tax as FTB 5805 line 5 and FTB 5805F line 9 take it:
    * 2024 Form 540 lines 48, 61 and 62 and any IRC Section 453A interest from
    * line 63, less the line 34 tax on lump-sum and accumulation distributions
    * (ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b01).
    */
   caTax: "prior_year.ca_tax",
+  /*
+   * The California AGI on the 2024 return (Form 540 line 17): FTB 5805 line 5
+   * takes 110% of the 2024 tax when it is more than $150,000 ($75,000 on a
+   * 2025 separate return) (ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b02).
+   */
+  caAgi: "prior_year.ca_agi",
   /*
    * FTB 5805F line 8: the 2024 Form 540 line 34 tax on lump-sum distributions
    * and accumulation distributions of trusts. Recorded only when there was one.
@@ -45,7 +60,6 @@ export const PRIOR_YEAR_KEYS = {
    * months: FTB 5805F lines 7 to 9 stay blank and line 10 is line 4.
    */
   caNoTwelveMonthReturn: "prior_year.ca_no_twelve_month_return",
-  caBalancePaidThisYear: "prior_year.ca_balance_paid_this_year",
   /*
    * Form 1116 line 10: unused foreign tax from earlier years that may be carried
    * to 2025 in the category, a number (0 when none). It is Schedule B (Form 1116)
@@ -53,6 +67,14 @@ export const PRIOR_YEAR_KEYS = {
    */
   foreignTaxCarryoverPassive: "prior_year.foreign_tax_carryover_passive",
   foreignTaxCarryoverGeneral: "prior_year.foreign_tax_carryover_general",
+  /*
+   * Form 6251 line 8: the AMT foreign tax credit carryover to 2025 in the
+   * category, line 10 of the AMT Form 1116 ("Use your AMTFTC carryover, if any,
+   * on line 10", irs-6251-inst-2025::sec::foreign-earned-income-tax-worksheet-line-7::b10).
+   * Asked only when the regular carryover of the category is above 0.
+   */
+  amtForeignTaxCarryoverPassive: "prior_year.amt_foreign_tax_carryover_passive",
+  amtForeignTaxCarryoverGeneral: "prior_year.amt_foreign_tax_carryover_general",
   /*
    * Form 1116 line 16: true when an earlier year left an overall foreign loss, a
    * separate limitation loss or an overall domestic loss account with a balance
@@ -65,7 +87,6 @@ export interface PriorYear {
   federalAgi?: number;
   federalTax?: number;
   caTax?: number;
-  caBalancePaidThisYear?: number;
   factKeys: string[];
 }
 
@@ -80,6 +101,5 @@ export function getPriorYear(facts: FactsView): PriorYear {
   out.federalAgi = read(PRIOR_YEAR_KEYS.federalAgi);
   out.federalTax = read(PRIOR_YEAR_KEYS.federalTax);
   out.caTax = read(PRIOR_YEAR_KEYS.caTax);
-  out.caBalancePaidThisYear = read(PRIOR_YEAR_KEYS.caBalancePaidThisYear);
   return out;
 }

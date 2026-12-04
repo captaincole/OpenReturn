@@ -37,14 +37,24 @@ const decision = (key: string, value: unknown): AIDecisionRow =>
     rationale: "test",
   });
 
-/* The facts with every California amount taken out: California equals federal. */
+/*
+ * The facts with every California amount taken out: California equals federal.
+ * A Part IV recapture takes its California amounts as the federal ones: a federal
+ * section 179 deduction above California's $25,000 limit cannot be California's
+ * (ca-rtc-2025::sec::s17255::a), and Schedule D-1 asks for it.
+ */
 const withoutCaliforniaAmounts = (facts: TaxFactRow[]) =>
   facts
     .filter((fact) => fact.key !== SECTION_1231_KEYS.californiaNonrecapturedLosses)
     .map((fact) => {
       if (!isForm4797Fact(fact) || typeof fact.value !== "object") return fact;
       const value = { ...(fact.value as Record<string, unknown>) };
+      value.priorDeductions = value.californiaPriorDeductions ?? value.priorDeductions;
+      value.recomputedDepreciation =
+        value.californiaRecomputedDepreciation ?? value.recomputedDepreciation;
       for (const field of CALIFORNIA_FIELDS) delete value[field];
+      if (value.priorDeductions === undefined) delete value.priorDeductions;
+      if (value.recomputedDepreciation === undefined) delete value.recomputedDepreciation;
       return { ...fact, value };
     });
 

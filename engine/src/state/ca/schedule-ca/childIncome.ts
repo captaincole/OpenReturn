@@ -12,7 +12,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -27,8 +27,8 @@ export const LINE_8Z_ADDITIONS_GAP =
 const LINE_9A_ADDITIONS_GAP =
   "Section B line 9a col C — aggregates other-income additions we don't model yet.";
 /* ::line-6::b01, last paragraph: "part or all" of the child's capital gain distributions go on Schedule D (540) instead. */
-const SCHEDULE_D_GAP =
-  "Schedule D (540) files and a child's capital gain distributions reach line 6 of FTB 3803 or Form 8814: the instructions move part or all of them to Schedule D (540) and do not say how much.";
+export const CHILD_CAPITAL_GAIN_GAP =
+  "Schedule D (540) or Schedule D (540NR) files and a child's capital gain distributions reach line 6 of FTB 3803 or Form 8814: the instructions move part or all of them to the Schedule D and do not say how much.";
 /* The label FTB asks for on line 8z (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b16). */
 const FTB_3803_LABEL = "FTB 3803";
 
@@ -40,6 +40,11 @@ const FTB_3803_LABEL = "FTB 3803";
 const otherLine8zItems = (form: FormAccessor<ScheduleCa>, federalLine12: number) =>
   sum(numberOrBlank(form["1.line.b8z_federal"])) !== federalLine12;
 
+/* Schedule D (540) files, or on Form 540NR Schedule D (540NR). */
+const filesCaliforniaScheduleD = (info: ScheduleCaFilingInfo) =>
+  info.mustFile?.["schedule-d-ca"]?.value === true ||
+  info.mustFile?.["schedule-d-540nr"]?.value === true;
+
 /*
  * The child's line 8z adjustment, or why the line cannot print it: the
  * earlier reason with no child or with another line 8z item, "waits" while an
@@ -50,8 +55,8 @@ function childLine8z(form: FormAccessor<ScheduleCa>, info: ScheduleCaFilingInfo,
   if (line8z === undefined) return { gap: noChild };
   if (line8z.kind === "waits") return "waits";
   if (line8z.kind === "unsupported") return { gap: line8z.reason };
-  if (line8z.childCapitalGainDistributions && info.mustFile?.["schedule-d-ca"]?.value === true) {
-    return { gap: SCHEDULE_D_GAP };
+  if (line8z.childCapitalGainDistributions && filesCaliforniaScheduleD(info)) {
+    return { gap: CHILD_CAPITAL_GAIN_GAP };
   }
   if (otherLine8zItems(form, line8z.federalLine12)) return { gap: noChild };
   return line8z;
@@ -62,12 +67,14 @@ function childColumn(pick: "subtraction" | "addition", noChild: string) {
   return (form: FormAccessor<ScheduleCa>, info: ScheduleCaFilingInfo) => {
     const line8z = childLine8z(form, info, noChild);
     if (line8z === "waits") return undefined;
-    if ("gap" in line8z) return unsupported(line8z.gap);
+    // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+    if ("gap" in line8z)
+      return line8z.gap === noChild ? assumedNone(noChild) : unsupported(line8z.gap);
     return line8z[pick];
   };
 }
 
-/* Line 9a col C: lines 8a through 8z, column C. Only line 8z has a column C rule. */
+/* Line 9a col C: lines 8a through 8z, column C: the lines below are the ones with a column C rule. */
 export const OTHER_INCOME_ADDITIONS = [
   "1.line.b8a_additions",
   "1.line.b8c_additions",
@@ -94,7 +101,8 @@ export const childIncomeBindings: Bindings = {
     const principalResidence = (info.principalResidenceExclusion ?? 0) > 0;
     const noChild = line8z !== "waits" && "gap" in line8z && line8z.gap === LINE_9A_ADDITIONS_GAP;
     if (line8z !== "waits" && "gap" in line8z && !(noChild && principalResidence)) {
-      return unsupported(LINE_9A_ADDITIONS_GAP);
+      // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+      return noChild ? assumedNone(LINE_9A_ADDITIONS_GAP) : unsupported(LINE_9A_ADDITIONS_GAP);
     }
     return sumOrBlank(...OTHER_INCOME_ADDITIONS.map((id) => form[id]));
   },

@@ -6,12 +6,14 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeElectiveDeferralKey,
   makeRetirementDistributionFactKey,
+  type ElectiveDeferralAnswer,
   type RetirementDistributionFactValue,
   type W2Box12Entry,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
-import { line1hGap } from "../../../../src/federal/1040/line1hGaps.js";
+import { excessDeferrals } from "../../../../src/federal/1040/excessDeferrals.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { tcbUs010Scenario as base } from "../../../scenarios/tcb-us-010/index.js";
@@ -24,33 +26,122 @@ const withBox12 = (box12: W2Box12Entry[], dob: string) =>
     return fact.key === "identity.dob" ? { ...fact, value: dob } : fact;
   });
 
-const gap = (facts: TaxFactRow[]) =>
-  line1hGap(makeResolverInputs({ facts, decisions: base.decisions }));
+const answer = (key: string, value: unknown): TaxFactRow => ({
+  ...base.facts[0]!,
+  id: `f-${key}`,
+  category: "retirement",
+  key,
+  value,
+});
 
+const deferrals = (facts: TaxFactRow[]) =>
+  excessDeferrals(makeResolverInputs({ facts, decisions: base.decisions }));
+
+const key = (name: ElectiveDeferralAnswer) => makeElectiveDeferralKey("taxpayer", name);
+
+/*
+ * Law audit 1040-F24: every excess over the limit is figured, not only one
+ * over the most generous limit. Before, $1,500 over the 403(b) limit, $500
+ * over the SIMPLE limit and $6,500 over the 457(b) limit put $0 on line 1h.
+ */
 describe("excess elective deferrals", () => {
   it.each([
-    ["under 50: $23,500", "06/01/1985", [{ code: "D", amount: 23500 }], false],
-    ["under 50: one dollar over", "06/01/1985", [{ code: "D", amount: 23501 }], true],
-    ["50 to 59: $7,500 catch-up", "06/01/1970", [{ code: "D", amount: 31000 }], false],
-    ["50 to 59: one dollar over", "06/01/1970", [{ code: "D", amount: 31001 }], true],
-    ["60 to 63: $11,250 catch-up", "06/01/1964", [{ code: "D", amount: 34750 }], false],
-    ["60 to 63: one dollar over", "06/01/1964", [{ code: "D", amount: 34751 }], true],
-    ["64: back to $7,500", "06/01/1961", [{ code: "D", amount: 31001 }], true],
-    ["403(b): the 15-year rule's $3,000", "06/01/1985", [{ code: "E", amount: 26500 }], false],
-    ["SIMPLE only: $17,600", "06/01/1985", [{ code: "S", amount: 17600 }], false],
-    ["SIMPLE only: one dollar over", "06/01/1985", [{ code: "S", amount: 17601 }], true],
+    ["under 50: 23,500", "06/01/1985", [{ code: "D", amount: 23500 }], 0],
+    ["under 50: one dollar over", "06/01/1985", [{ code: "D", amount: 23501 }], 1],
+    ["50 to 59: a 7,500 catch-up", "06/01/1970", [{ code: "D", amount: 31000 }], 0],
+    ["50 to 59: one dollar over", "06/01/1970", [{ code: "D", amount: 31001 }], 1],
+    ["60 to 63: an 11,250 catch-up", "06/01/1964", [{ code: "D", amount: 34750 }], 0],
+    ["60 to 63: one dollar over", "06/01/1964", [{ code: "D", amount: 34751 }], 1],
+    ["64: back to 7,500", "06/01/1961", [{ code: "D", amount: 31001 }], 1],
     [
-      "designated Roth contributions count toward the limit",
+      "a SIMPLE plan next to a 401(k): the 23,500 limit",
       "06/01/1985",
+      [
+        { code: "S", amount: 10000 },
+        { code: "D", amount: 13500 },
+      ],
+      0,
+    ],
+    [
+      "only designated Roth contributions: the excess stays off line 1h",
+      "06/01/1985",
+      [{ code: "AA", amount: 25000 }],
+      0,
+    ],
+  ] as Array<[string, string, W2Box12Entry[], number]>)("%s", (_, dob, box12, excess) => {
+    expect(deferrals(withBox12(box12, dob))).toEqual({ kind: "amount", amount: excess });
+  });
+
+  it("two 403(b) W-2s of $25,000: asks the 15-year increase, $1,500 without it", () => {
+    const facts = withBox12(
+      [
+        { code: "E", amount: 12500 },
+        { code: "E", amount: 12500 },
+      ],
+      "06/01/1985",
+    );
+    expect(deferrals(facts)).toEqual({
+      kind: "waits",
+      keys: [key("section_403b_15_year_increase")],
+    });
+    const none = [...facts, answer(key("section_403b_15_year_increase"), 0)];
+    expect(deferrals(none)).toEqual({ kind: "amount", amount: 1500 });
+    const full = [...facts, answer(key("section_403b_15_year_increase"), 3000)];
+    expect(deferrals(full)).toEqual({ kind: "amount", amount: 0 });
+  });
+
+  it("SIMPLE plans of $17,000: asks for the higher limit, $500 without it", () => {
+    const facts = withBox12([{ code: "S", amount: 17000 }], "06/01/1985");
+    expect(deferrals(facts)).toEqual({ kind: "waits", keys: [key("simple_higher_limit")] });
+    const regular = [...facts, answer(key("simple_higher_limit"), false)];
+    expect(deferrals(regular)).toEqual({ kind: "amount", amount: 500 });
+    const higher = [...facts, answer(key("simple_higher_limit"), true)];
+    expect(deferrals(higher)).toEqual({ kind: "amount", amount: 0 });
+  });
+
+  it("457(b) deferrals of $30,000: their own limit, $6,500 without the 3-year limit", () => {
+    const facts = withBox12([{ code: "G", amount: 30000 }], "06/01/1985");
+    expect(deferrals(facts)).toEqual({ kind: "waits", keys: [key("section_457b_special_limit")] });
+    const none = [...facts, answer(key("section_457b_special_limit"), 0)];
+    expect(deferrals(none)).toEqual({ kind: "amount", amount: 6500 });
+    const special = [...facts, answer(key("section_457b_special_limit"), 47000)];
+    expect(deferrals(special)).toEqual({ kind: "amount", amount: 0 });
+  });
+
+  it("457(b) and 401(k) deferrals of $23,500 each: no excess", () => {
+    const box12 = [
+      { code: "G", amount: 23500 },
+      { code: "D", amount: 23500 },
+    ];
+    expect(deferrals(withBox12(box12, "06/01/1985"))).toEqual({ kind: "amount", amount: 0 });
+  });
+
+  it("pre-tax and Roth deferrals over the limit: asks the Roth part of the excess", () => {
+    const facts = withBox12(
       [
         { code: "D", amount: 20000 },
         { code: "AA", amount: 5000 },
       ],
-      true,
-    ],
-    ["457(b) has its own limit", "06/01/1985", [{ code: "G", amount: 30000 }], false],
-  ] as Array<[string, string, W2Box12Entry[], boolean]>)("%s", (_, dob, box12, isGap) => {
-    expect(gap(withBox12(box12, dob)) !== undefined).toBe(isGap);
+      "06/01/1985",
+    );
+    expect(deferrals(facts)).toEqual({ kind: "waits", keys: [key("excess_roth_part")] });
+    const roth = [...facts, answer(key("excess_roth_part"), 1000)];
+    expect(deferrals(roth)).toEqual({ kind: "amount", amount: 500 });
+  });
+
+  it("puts the excess on line 1h next to the disability pension, and asks on Form 1040", () => {
+    const facts = withBox12([{ code: "D", amount: 25000 }], "06/01/1985");
+    expect(form1040(facts)("line.1h_amount")).toBe(11000 + 1500);
+    expect(form1040(facts)("line.1h_type")).toBe("Disability pension, Excess deferrals");
+    const asked = withBox12([{ code: "E", amount: 25000 }], "06/01/1985");
+    expect(form1040(asked)("line.1h_amount")).toBeUndefined();
+  });
+
+  it("with a code 8 corrective distribution, an excess is a gap: it may be the same", () => {
+    const facts = withBox12([{ code: "D", amount: 25000 }], "06/01/1985");
+    const corrective = withCorrective("8").filter((fact) => fact.key === PAYER_KEY);
+    const both = [...facts, ...corrective];
+    expect(form1040(both)("line.1h_amount")).toBe("unsupported");
   });
 });
 

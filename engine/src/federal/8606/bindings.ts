@@ -5,6 +5,7 @@ import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { nondeductibleLeftover, worksheetLine10 } from "../schedule-1/iraDeduction.js";
+import { withLaterCopies } from "../schedule-se/copies.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
 import {
   RATIO_PLACES,
@@ -37,8 +38,9 @@ function line1(form: Form, info: Form8606FilingInfo) {
   if (!holder.line1FromWorksheet) return roundDollars(holder.ira?.nondeductibleContributions ?? 0);
   const line12 = form["schedule-1.1.line.20"];
   if (typeof line12 !== "number") return undefined;
+  // The worksheet's line 9 takes each spouse's net earnings on a joint return (federal/schedule-se/copies.ts).
   const earnings =
-    sum(form["schedule-se.0.line.6"] as number | undefined) -
+    sum(withLaterCopies(form["schedule-se.0.line.6"], info, "0.line.6")) -
     sum(
       form["schedule-1.1.line.15"] as number | undefined,
       form["schedule-1.1.line.16"] as number | undefined,
@@ -80,7 +82,7 @@ const ratioDecimal = (scaled: number | undefined) =>
 /* MANUAL EDIT: Part III (irs-8606-inst-2025::sec::part-iii-distributions-from-roth-iras::b01), from partIII.ts. */
 function partIIIBindings() {
   const line =
-    (read: (figures: PartIIIFigures) => number | undefined) =>
+    (read: (figures: PartIIIFigures) => number | undefined, isLine19 = false) =>
     (_: unknown, info: Form8606FilingInfo) => {
       const holder = holderOf(info);
       if (!holder?.rothDistribution || !holder.roth) return undefined;
@@ -91,10 +93,12 @@ function partIIIBindings() {
         line16Of(holder.ira),
       );
       // A line 19 of 0: "don't complete Part III" (irs-8606-inst-2025::sec::line-19::b02).
-      return figures.line19 === 0 ? undefined : read(figures);
+      if (figures.line19 === 0) return undefined;
+      // Lines 20 through 25c wait for the line 20 answer (partIII.ts line20With).
+      return figures.line20Waits && !isLine19 ? undefined : read(figures);
     };
   return {
-    "1.line.19_nonqualified_roth_distributions": line((figures) => figures.line19),
+    "1.line.19_nonqualified_roth_distributions": line((figures) => figures.line19, true),
     "1.line.20_first_time_homebuyer_expenses": line((figures) =>
       figures.line20 > 0 ? figures.line20 : undefined,
     ),

@@ -24,4 +24,10 @@ export interface Form3800FilingInfo extends BaseFilingInfo {
   form3800Sources?: Form3800Sources;
   /* The copy rendered: Parts V and VI print 15 and 35 rows a copy (copies.ts). */
   form3800CopyIndex?: number;
+  /*
+   * A joint return whose carryover arose with another filing status or spouse
+   * (CARRYOVER_FILING_STATUS_CHANGED_KEY): true, false, or undefined while asked
+   * or not needed.
+   */
+  form3800FilingStatusChanged?: boolean;
 }

@@ -5,9 +5,10 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type {
-  Form8332ReleaseFactValue,
-  Form8332RevocationFactValue,
+import {
+  isForm8332Years,
+  type Form8332ReleaseFactValue,
+  type Form8332RevocationFactValue,
 } from "../../../../src/facts/index.js";
 import {
   ALL_FUTURE_YEARS_TEXT,
@@ -98,10 +99,26 @@ describe("Pub. 501, the years a release covers (irs-pub-501-2025::sec::residency
     expect(yearsText([2025, 2027])).toBe("2025 and 2027");
   });
 
-  it("all future years: every year after Part I's year", () => {
+  /*
+   * 8332-F3: "A written declaration that specifies all future years is treated
+   * as specifying the first taxable year after the taxable year of execution"
+   * (26 CFR 1.152-4(e)(1)(i)), not the year after Part I's.
+   */
+  it("all future years: every year after the year the form was signed", () => {
     const allFuture = release({ currentYear: 2023, futureYears: "all_future_years" });
-    expect(releaseCovers(allFuture, 2025)).toBe(true);
+    expect(releaseCovers({ ...allFuture, signedYear: 2024 }, 2025)).toBe(true);
     expect(yearsText("all_future_years")).toBe(ALL_FUTURE_YEARS_TEXT);
+  });
+
+  it("Part I for 2024 signed in February 2025: all future years start in 2026", () => {
+    const signed2025 = release({
+      currentYear: 2024,
+      futureYears: "all_future_years",
+      signedYear: 2025,
+    });
+    expect(releaseCovers(signed2025, 2025)).toBe(false);
+    expect(releaseCovers(signed2025, 2026)).toBe(true);
+    expect(releaseCovers({ ...signed2025, signedYear: undefined }, 2025)).toBeUndefined();
   });
 
   it("with no Part I year recorded, the release is for the return's year", () => {
@@ -172,7 +189,7 @@ describe("the copies", () => {
     const copy = releaseCopy({
       ...base,
       noncustodialParent: parent,
-      release: release({ currentYear: 2023, futureYears: "all_future_years" }),
+      release: release({ currentYear: 2023, futureYears: "all_future_years", signedYear: 2023 }),
     });
     expect(copy.partI?.years).toBe("23");
     expect(copy.partII?.years).toBe("all future years");
@@ -203,5 +220,40 @@ describe("the copies", () => {
       years: "all future years",
       custodialParentSsn: "400000100",
     });
+  });
+});
+
+/*
+ * 8332-F2: "Use Part I to release a claim to the exemption for the current
+ * year. Use Part II if you choose to release a claim to exemption for any
+ * future year(s)" (irs-8332-form-2025::sec::part-i-release-of-claim-to-exemption-for-current-year::b02).
+ */
+describe("a release in Part II only", () => {
+  const parent = { name: "Robin Example", ssn: ssn("400-00-0100") };
+  const base = {
+    dependentKey: "dependent.kit",
+    factKey: "form8332.release.kit",
+    childName: "Kit Example",
+    noncustodialParent: parent,
+  };
+
+  it("leaves Part I blank and covers the years Part II names", () => {
+    const copy = releaseCopy({
+      ...base,
+      release: release({ partIBlank: true, futureYears: [2025, 2027] }),
+    });
+    expect(copy.partI).toBeUndefined();
+    expect(copy.partII?.years).toBe("2025 and 2027");
+    expect(copy.gap).toBeUndefined();
+  });
+
+  it("is a gap when Part II does not name 2025", () => {
+    const only2026 = release({ partIBlank: true, futureYears: [2026] });
+    expect(releaseCovers(only2026, 2025)).toBe(false);
+    expect(releaseCopy({ ...base, release: only2026 }).gap).toBe(noReleaseForYear("Kit Example"));
+  });
+
+  it("an empty list of years names no year", () => {
+    expect(isForm8332Years([])).toBe(false);
   });
 });

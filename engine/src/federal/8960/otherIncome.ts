@@ -1,12 +1,13 @@
 /*
  * Who Must File's income that no other helper of mustFile.ts counts: Schedule E
- * Part I rents and royalties (Schedule 1 line 5) and the stated Schedule 1 Part I
+ * Part I rents and royalties and Form 4835 farm rentals (Schedule 1 line 5) and the stated Schedule 1 Part I
  * income (lines 1, 2a, 8c, 8g to 8m, 8q, 8r, 8t to 8v and 8z). Each reaches AGI,
  * and MAGI is AGI (irs-8960-inst-2025::sec::line-13-modified-adjusted-gross-income-magi::b01).
  */
 
 import {
   getCanceledDebtFacts,
+  getFarmRentalFacts,
   getForm1099CFacts,
   LAST_PRE_2019_AGREEMENT_DATE,
   OTHER_INCOME_KEYS,
@@ -18,6 +19,7 @@ import {
 } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
 import { num, text, type ResolverInputs } from "../../resolverInputs.js";
+import { farmRentalIncomeUpperBound } from "../4835/upperBound.js";
 import { booleanFact, isPassiveActivity, selfRentalState } from "../rentals/passive.js";
 import { stateRefundLine } from "../schedule-1/stateRefund.js";
 import { netIncomeOrLoss } from "../schedule-e/lines.js";
@@ -45,6 +47,14 @@ export function rentalIncomeUpperBound(inputs: ResolverInputs, joint: boolean): 
   return sum(...partIProperties(inputs, joint).map(propertyIncomeUpperBound));
 }
 
+/* Schedule E line 40: each Form 4835 on this return; a spouse's farm only on a joint return. */
+export function farmRentalsIncomeUpperBound(inputs: ResolverInputs, joint: boolean): number {
+  const farms = getFarmRentalFacts(inputs.facts).filter(
+    ({ value }) => joint || (value.owner ?? "taxpayer") !== "spouse",
+  );
+  return sum(...farms.map(({ value }) => farmRentalIncomeUpperBound(value)));
+}
+
 /*
  * A property whose income is not net investment income, known from its answers:
  * a nonpassive property that is a section 162 trade or business, which line 4b
@@ -56,7 +66,8 @@ export function rentalIncomeUpperBound(inputs: ResolverInputs, joint: boolean): 
 function excludedFromNii(value: RentalFactValue, professional: boolean | undefined): boolean {
   const passive = isPassiveActivity(value, professional);
   if (passive === false) return value.tradeOrBusiness === true;
-  return passive === true && selfRentalState(value, netIncomeOrLoss(value)) === "recharacterized";
+  const selfRental = selfRentalState(value, netIncomeOrLoss(value)) === "recharacterized";
+  return passive === true && selfRental && value.lesseeTradesFinancialInstruments !== true;
 }
 
 /*
@@ -69,6 +80,20 @@ function excludedFromNii(value: RentalFactValue, professional: boolean | undefin
 export function hasRentalInvestmentIncome(inputs: ResolverInputs, joint: boolean): boolean {
   const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));
   return partIProperties(inputs, joint).some((value) => !excludedFromNii(value, professional));
+}
+
+/*
+ * Rent that no Schedule E Part I property holds: a Form 4835 farm rental on
+ * this return (a spouse's only on a joint return), which line 4a takes in and
+ * no line 4b answer takes out, and the rental of personal property on
+ * Schedule 1 line 8l (Form 8960 line 7, modifications.ts). Both are rents
+ * (cfr-26-2025::sec::s1.1411-4::a).
+ */
+export function hasOtherRentIncome(inputs: ResolverInputs, joint: boolean): boolean {
+  const farms = getFarmRentalFacts(inputs.facts).filter(
+    ({ value }) => joint || (value.owner ?? "taxpayer") !== "spouse",
+  );
+  return farms.length > 0 || (num(inputs, OTHER_INCOME_KEYS.personalPropertyRental) ?? 0) > 0;
 }
 
 /*

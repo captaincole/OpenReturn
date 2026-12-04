@@ -6,9 +6,10 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { Form3510FilingInfo } from "./filingInfo.js";
+import { line34 } from "./line34.js";
 import { figureCreditAllowed, type CreditAllowedLines } from "./lines.js";
 import type { Form3510 } from "./types.js";
 
@@ -22,21 +23,6 @@ const NONRESIDENT_RETURN = unsupported(
 const NO_SCHEDULE_P = unsupported(
   "Line 36 needs the 2025 Schedule P (540) through line 24 (ca-3510-inst-2025::sec::specific-line-instructions::b01), and the return does not complete it.",
 );
-
-/*
- * Line 34, residents (ca-3510-inst-2025::sec::specific-line-instructions::b05):
- * the exemption credits on Form 540 line 32, and the other credits in Schedule
- * P (540) Section A1 and A2, column (b). The credit for prior year AMT is
- * Section A2 line 10 itself, so it is not one of the "other" credits.
- */
-const OTHER_SECTION_A_CREDITS = [
-  "schedule-p.1.part3.4_prison_inmate_labor_credit_col_b",
-  "schedule-p.1.part3.5_child_dependent_care_credit_col_b",
-  "schedule-p.2.part3.6_credit_used_col_b",
-  "schedule-p.2.part3.7_credit_used_col_b",
-  "schedule-p.2.part3.8_credit_used_col_b",
-  "schedule-p.2.part3.9_credit_used_col_b",
-];
 
 /* Line 32, when it is above 0; undefined otherwise or while it waits. */
 function line32(form: Form): number | undefined {
@@ -56,11 +42,9 @@ export function creditAllowed(
   const line33 = numberOrBlank(form["form-540.line.31_tax_amount"]);
   const line36 = numberOrBlank(form["schedule-p.1.line.24_tentative_minimum_tax"]);
   if (line33 === undefined || line36 === undefined) return undefined;
-  const line34 = sum(
-    form["form-540.line.32_exemption_credits"],
-    ...OTHER_SECTION_A_CREDITS.map((id) => form[id]),
-  );
-  return figureCreditAllowed(available, line33, line34, line36);
+  const credits = line34(form, info);
+  if (credits === undefined) return undefined;
+  return figureCreditAllowed(available, line33, credits, line36);
 }
 
 const fromAllowed =

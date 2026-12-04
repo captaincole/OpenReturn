@@ -50,11 +50,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 3 — Multiply line 2 by 7.5% (0.075)
       "schedule-a.0.line.3_agi_multiplied": 131250,
       // Line 5a — State and local income taxes or general sales taxes
-      "schedule-a.0.line.5a_state_local_income_or_sales_tax": 134820,
+      "schedule-a.0.line.5a_state_local_income_or_sales_tax": 146320,
       // Line 5b — State and local real estate taxes (see instructions)
       "schedule-a.0.line.5b_real_estate_taxes": 12000,
       // Line 5d — Add lines 5a through 5c
-      "schedule-a.0.line.5d_total_state_local_taxes": 146820,
+      "schedule-a.0.line.5d_total_state_local_taxes": 158320,
       // Line 5e — Enter the smaller of line 5d or $40,000 ($20,000 if married filing separately)
       "schedule-a.0.line.5e_salt_cap": 10000,
       // Line 7 — Add lines 5e and 6
@@ -126,25 +126,25 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 3. Multiply line 2 by 7.5% (0.075).
       "schedule-ca.4.page2.medical_agi_threshold": 131250,
       // Taxes You Paid. Line 5a. State and local income tax or general sales taxes. Column A. Fede
-      "schedule-ca.4.page2.taxes_5a_federal": 134820,
+      "schedule-ca.4.page2.taxes_5a_federal": 146320,
       // Line 5a. Column B. Subtractions.
-      "schedule-ca.4.page2.taxes_5a_subtractions": 134820,
+      "schedule-ca.4.page2.taxes_5a_subtractions": 146320,
       // Line 5b. State and local real estate taxes. Column A. Federal Amounts.
       "schedule-ca.4.page2.taxes_5b_federal": 12000,
       // Line 5d. Add line 5a through line 5c. Column A. Federal Amounts.
-      "schedule-ca.4.page2.taxes_5d_federal": 146820,
+      "schedule-ca.4.page2.taxes_5d_federal": 158320,
       // Line 5e. Enter the smaller of line 5d or $40,000 ($20,000 if married filing separately) in
       "schedule-ca.4.page2.taxes_5e_federal": 10000,
       // Line 5e. Column B. Subtractions.
-      "schedule-ca.4.page2.taxes_5e_subtractions": 134820,
+      "schedule-ca.4.page2.taxes_5e_subtractions": 146320,
       // Line 5e. Column C. Additions.
-      "schedule-ca.4.page2.taxes_5e_additions": 136820,
+      "schedule-ca.4.page2.taxes_5e_additions": 148320,
       // Line 7. Add line 5e and line 6. Column A. Federal Amounts.
       "schedule-ca.4.page2.taxes_7_federal": 10000,
       // Line 7. Column B. Subtractions.
-      "schedule-ca.4.page2.taxes_7_subtractions": 134820,
+      "schedule-ca.4.page2.taxes_7_subtractions": 146320,
       // Line 7. Column C. Additions.
-      "schedule-ca.4.page2.taxes_7_additions": 136820,
+      "schedule-ca.4.page2.taxes_7_additions": 148320,
       // Interest You Paid. Line 8a. Home mortgage interest and points reported to you on federal F
       "schedule-ca.4.page2.interest_8a_federal": 18000,
       // Line 8e. Add line 8a through line 8c. Column A. Federal Amounts.
@@ -158,9 +158,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 17. Add lines 4, 7, 10, 14, 15, and 16 in columns A, B, and C. Column A. Federal Amou
       "schedule-ca.5.page2.total_itemized_17_federal": 58000,
       // Line 17. Column B. Subtractions.
-      "schedule-ca.5.page2.total_itemized_17_subtractions": 134820,
+      "schedule-ca.5.page2.total_itemized_17_subtractions": 146320,
       // Line 17. Column C. Additions.
-      "schedule-ca.5.page2.total_itemized_17_additions": 136820,
+      "schedule-ca.5.page2.total_itemized_17_additions": 148320,
       // Line 18. Total. Combine line 17 column A less column B plus column C.
       "schedule-ca.5.page2.total_itemized_18_combined": 60000,
       // Line 23. Enter amount from federal Form 1040 or 1040-SR, line 11b .
@@ -205,42 +205,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-s.0.line.11_other_state_tax_on_double_taxed_income": 5200,
       // Line 12 . Other state tax credit. Enter the smaller of line 6 or line 11 . Use Credit Code
       "schedule-s.0.line.12_other_state_tax_credit": 5200,
-    },
-  },
-  "schedule-p": {
-    engineFields: {
-      // Line 3 . Personal property taxes and real property taxes. See instructions.
-      "schedule-p.0.line.3_personal_real_property_taxes": 12000,
-      // Line 14 . Total Adjustments and Preferences. Combine line 1 through line 13 .
-      "schedule-p.0.line.14_total_adjustments_preferences": 12000,
-      // Line 15 . Enter taxable income from Form 540, line 19 . See instructions.
-      "schedule-p.0.line.15_taxable_income": 1738000,
-      // Line 18 . If your federal adjusted gross income (A G I) is less than the amount for your f
-      "schedule-p.1.line.18_itemized_deductions_limitation": 48000,
-      // Line 19 . Combine line 14 through line 18 .
-      "schedule-p.1.line.19_combine_lines_14_through_18": 1702000,
-      // Line 21 . Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/Re
-      "schedule-p.1.line.21_alternative_minimum_taxable_income": 1702000,
-      // Line 23 . Subtract line 22 from line 21 . If zero or less, enter 0 . See instructions.
-      "schedule-p.1.line.23_amti_less_exemption": 1702000,
-      // Line 24 . Tentative Minimum Tax. Multiply line 23 by 7.0% (.07)
-      "schedule-p.1.line.24_tentative_minimum_tax": 119140,
-      // Line 25 . Regular tax before credits from Form 540, line 31 .
-      "schedule-p.1.line.25_regular_tax_before_credits": 194611,
-      // Part 3 . Line 1 . Enter the amount from Form 540, line 35 .
-      "schedule-p.1.part3.1_tax_from_form_540_line_35": 194611,
-      // Line 2 . Enter the tentative minimum tax from Part 2, line 24 .
-      "schedule-p.1.part3.2_tentative_minimum_tax": 119140,
-      // Section A. Line 3 . Subtract line 2 from line 1 . If zero or less enter 0 and see instruct
-      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 75471,
-      // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
-      "schedule-p.2.part3.11_tax_balance_col_c": 194611,
-      // Section B3 . Line 20 . Code: 187, Other state tax credit. Column A. Credit amount.
-      "schedule-p.3.part3.20_other_state_tax_credit_amount_col_a": 5200,
-      // Line 20. Column B*. Credit used this year. *If the taxpayer is subject to the business cre
-      "schedule-p.3.part3.20_other_state_tax_credit_used_col_b": 5200,
-      // Line 20 . Column C. Tax balance that may be offset by credits.
-      "schedule-p.3.part3.20_other_state_tax_tax_balance_col_c": 189411,
     },
   },
   "form-540": {

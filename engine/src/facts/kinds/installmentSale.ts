@@ -90,6 +90,15 @@ export interface InstallmentSaleFactValue {
    * A passive rental's property is false. Absent: Form 8960 line 5b waits for it.
    */
   nonSection1411TradeOrBusiness?: boolean;
+  /*
+   * Form 4952 only, for a code 1 sale (a timeshare or residential lot) of use
+   * "capital_asset": the property was held for investment, not for personal
+   * use. Its gain is then in Form 4952 line 4d; a personal-use one's is not
+   * (irs-4952-form-2025::sec::line-4d::b01). Code 2 is personal-use property and
+   * code 4 is not, so neither needs it. Absent on a code 1 capital asset: Form
+   * 4952 lines 4d–4f wait for it while Form 4952 files.
+   */
+  heldForInvestment?: boolean;
   /* Line 4: can the total selling price be determined by the end of the year of sale? */
   sellingPriceDeterminable: boolean;
   /*
@@ -137,6 +146,16 @@ export interface InstallmentSaleFactValue {
    * (line-25::b01). Absent: none.
    */
   remainingRecapture?: number;
+  /*
+   * Section 1250 property sold before August 24, 1999: the gain from payments
+   * received after May 6, 1997, and before August 24, 1999, that the taxpayer
+   * chose not to treat as unrecaptured section 1250 gain; 0 when all of it was
+   * (irs-1040sd-inst-2025::sec::line-4::b02; 26 CFR 1.453-12(c)). Needed for
+   * such a sale with depreciation (6252/transition1997.ts).
+   */
+  gainNotTreatedAsUnrecaptured1997To1999?: number;
+  /* The Form 1099-S (form1099S.ts) that reports this sale, so Schedule D does not ask for it again. */
+  form1099SKey?: string;
   /* Absent: the buyer is not a related party (line 3 "No"). */
   relatedParty?: InstallmentRelatedParty;
   /* FTB 3805E only: the California amounts that differ from the federal ones. Absent: none differ. */
@@ -161,6 +180,14 @@ export interface InstallmentSaleCaliforniaAmounts {
   recaptureIncome?: number;
   /* Line 15: the main home's excluded gain, using California amounts. */
   excludedGain?: number;
+  /*
+   * Line 29e: "It can be established to the satisfaction of the Franchise Tax
+   * Board that tax avoidance was not a principal purpose for either of the
+   * dispositions" (ca-3805e-face-2025::sec::face-part-iii::b01). Needed when
+   * the related party's resale states the federal exception no_tax_avoidance
+   * and FTB 3805E completes Part III; the federal answer is the IRS's.
+   */
+  noTaxAvoidanceEstablished?: boolean;
 }
 
 export interface InstallmentSaleFact {
@@ -209,6 +236,7 @@ const OPTIONAL_AMOUNTS = [
   "paymentsTreatedAsReceivedEarlier",
   "paymentsPriorYears",
   "remainingRecapture",
+  "gainNotTreatedAsUnrecaptured1997To1999",
 ] as const;
 
 function isSecondDisposition(value: unknown): boolean {
@@ -247,7 +275,10 @@ function isCaliforniaAmounts(value: unknown): boolean {
   if (value === undefined) return true;
   if (typeof value !== "object" || value === null) return false;
   const fields = value as Record<string, unknown>;
-  return CALIFORNIA_AMOUNTS.every((field) => isOptionalAmount(fields[field]));
+  return (
+    CALIFORNIA_AMOUNTS.every((field) => isOptionalAmount(fields[field])) &&
+    isOptionalBoolean(fields.noTaxAvoidanceEstablished)
+  );
 }
 
 function isSale(value: unknown): value is InstallmentSaleFactValue {
@@ -261,6 +292,7 @@ function isSale(value: unknown): value is InstallmentSaleFactValue {
     USES.includes(fields.use) &&
     isOptionalBoolean(fields.section1250) &&
     isOptionalBoolean(fields.nonSection1411TradeOrBusiness) &&
+    isOptionalBoolean(fields.heldForInvestment) &&
     typeof fields.sellingPriceDeterminable === "boolean" &&
     isAmount(fields.costOrOtherBasis) &&
     isAmount(fields.paymentsThisYear) &&

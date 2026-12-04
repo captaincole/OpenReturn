@@ -192,25 +192,25 @@ describe("Form 965-A: missing answers and gaps", () => {
     expect(line("1.part2.totals_net_965_tax_liability_col_k")).toBeUndefined();
   });
 
-  it("a 2025 triggering event is a gap on its Part II line, the totals and Schedule 2 line 20", () => {
+  it("a 2025 triggering event is installment year 1: 8% is paid, and Schedule 2 line 20 adds it", () => {
     const triggered = valueOf<Section965OtherLiabilityValue>(TRIGGERED);
     const facts = factsWith({
       [TRIGGERED]: { ...triggered, year: 2025, paidByInstallmentYear: undefined },
     });
     const { field, line } = evaluate(ferane, facts);
     expect(line("0.part1.6_net_965_liability_col_i")).toBe(12400);
-    expect(isGap(field("form-965-a", "1.part2.6_net_965_tax_liability_col_k"))).toBe(true);
-    expect(isGap(field("form-965-a", "1.part2.totals_net_965_tax_liability_col_k"))).toBe(true);
-    expect(isGap(field("schedule-2", LINE_20))).toBe(true);
+    expect(line("0.part2.6_liability_paid_col_b")).toBe(992);
+    expect(line("1.part2.6_net_965_tax_liability_col_j")).toBe(11408);
+    expect(isGap(field("schedule-2", LINE_20))).toBe(false);
   });
 
-  it("a Part IV amount triggered in 2025 is a gap on columns (f) and (i) and the total", () => {
+  it("a Part IV amount triggered in 2025 prints as a negative in column (f) and leaves column (i)", () => {
     const key = makeSection965DeferredFactKey("halvard-ridge");
     const facts = factsWith({ [key]: { ...valueOf<object>(key), triggeredThisYear: 3000 } });
-    const { field } = evaluate(ferane, facts);
-    expect(isGap(field("form-965-a", "2.part4.1_s_corp_liability_col_f"))).toBe(true);
-    expect(isGap(field("form-965-a", "2.part4.1_s_corp_liability_col_i"))).toBe(true);
-    expect(isGap(field("form-965-a", "2.part4.total_s_corp_liability_col_i"))).toBe(true);
+    const { line } = evaluate(ferane, facts);
+    expect(line("2.part4.1_s_corp_liability_col_f")).toBe(-3000);
+    // 18,500 − 3,000 − 6,000 transferred out.
+    expect(line("2.part4.1_s_corp_liability_col_i")).toBe(9500);
   });
 
   it("last year's payments that name 2025 are a gap on that line", () => {

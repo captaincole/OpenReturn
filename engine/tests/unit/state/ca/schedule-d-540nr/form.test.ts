@@ -12,11 +12,12 @@ import {
   SECTION_1231_KEYS,
   SPOUSE_KEYS,
   caCaliforniaAmountKey,
+  makeK1HoldingFactKey,
   makeSection1256StatementFactKey,
+  makeTrustK1FactKey,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
-import { K1_GAP } from "../../../../../src/state/ca/schedule-d-540nr/sources.js";
 import { SECTION_1231_ROW } from "../../../../../src/state/ca/schedule-d-ca/lines.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { nildraScenario as base } from "../../../../scenarios/synthetic/nildra/index.js";
@@ -32,8 +33,14 @@ const CALIFORNIA_SALE_FIELDS = [
   "californiaRecomputedDepreciation",
 ];
 
-/* Tylin's Form 4797 facts with every California amount taken out: California equals federal. */
-const withoutCaliforniaAmounts = (facts: TaxFactRow[]) =>
+/*
+ * Tylin's Form 4797 facts with every California amount taken out: California
+ * equals federal. Her Part IV recapture takes its California amounts as the
+ * federal ones: a federal section 179 deduction above California's $25,000
+ * limit cannot be California's (ca-rtc-2025::sec::s17255::a), and Schedule D-1
+ * then files to ask for it (`keepFederal179` keeps that case).
+ */
+const withoutCaliforniaAmounts = (facts: TaxFactRow[], keepFederal179 = false) =>
   facts
     .filter((fact) => fact.key !== SECTION_1231_KEYS.californiaNonrecapturedLosses)
     .map((fact) => {
@@ -42,7 +49,14 @@ const withoutCaliforniaAmounts = (facts: TaxFactRow[]) =>
         fact.key.startsWith("section_179_recapture.");
       if (!sale || typeof fact.value !== "object") return fact;
       const value = { ...(fact.value as Record<string, unknown>) };
+      if (!keepFederal179) {
+        value.priorDeductions = value.californiaPriorDeductions ?? value.priorDeductions;
+        value.recomputedDepreciation =
+          value.californiaRecomputedDepreciation ?? value.recomputedDepreciation;
+      }
       for (const field of CALIFORNIA_SALE_FIELDS) delete value[field];
+      if (value.priorDeductions === undefined) delete value.priorDeductions;
+      if (value.recomputedDepreciation === undefined) delete value.recomputedDepreciation;
       return { ...fact, value };
     });
 
@@ -262,10 +276,45 @@ describe("Schedule D (540NR) gaps", () => {
     const gain = same("0.line.1a.gain");
     expect(gain).toMatchObject({ ok: true });
     expect(same("0.line.10")).toMatchObject({ ok: true });
+    // A $40,000 federal section 179 deduction with no California amount: the resident's Schedule D-1 asks for it.
+    const unstated = run(withoutCaliforniaAmounts(tylin.facts, true));
+    expect(String((unstated("0.line.12a") as { reason?: string }).reason)).toContain(
+      "Schedule D-1",
+    );
+  });
+});
+
+describe("Schedule D (540NR) line 2 with a Schedule K-1's capital gain", () => {
+  /* A trust K-1 (Form 1041) with $5,000 of net long-term capital gain in box 4a. */
+  const trustK1 = numberFact("k1", makeTrustK1FactKey("heritage"), {
+    form: "1041",
+    entityName: "Heritage Trust",
+    entityEin: "00-0001041",
+    finalK1: false,
+    amendedK1: false,
+    isEstate: false,
+    boxes: [{ box: "4a", amount: 5000 }],
+  });
+  const holding = (californiaCapitalGain?: number) =>
+    numberFact("k1", makeK1HoldingFactKey("heritage"), {
+      owner: "taxpayer",
+      californiaCapitalGain,
+    });
+
+  it("asks for the California Schedule K-1 gain, and lines 2 to 12a wait for it", () => {
+    const run = evaluate([...base.facts, trustK1, holding()]);
+    expect(run.pending.pendingFacts).toContain(makeK1HoldingFactKey("heritage"));
+    expect(run.blank(SD, "0.line.2.gain")).toBe(true);
+    expect(run.blank(SD, "0.line.11")).toBe(true);
   });
 
-  it("names the California Schedule K-1 on line 2", () => {
-    expect(K1_GAP).toContain("California Schedule(s) K-1");
+  it("a stated $4,000 California gain prints on line 2 and adds to line 4's gains", () => {
+    const without = evaluate(base.facts);
+    const run = evaluate([...base.facts, trustK1, holding(4000)]);
+    expect(run.value(SD, "0.line.2.gain")).toBe(4000);
+    expect(run.value(SD, "0.line.2.loss")).toBeUndefined();
+    expect(run.value(SD, "0.line.4")).toBe(Number(without.value(SD, "0.line.4") ?? 0) + 4000);
+    expect(run.value(SD, "0.line.8")).toBe(Number(without.value(SD, "0.line.8")) + 4000);
   });
 });
 

@@ -1,15 +1,19 @@
 /* Form 540 other taxes: lines 61 to 64. */
 
+import { valueOrGap } from "../../../defineForm.js";
+import { sumOfSentParts } from "../../../lineAmount.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { competesRecaptureWaits } from "../3531/creditUsed.js";
 import { creditRecaptureWaits } from "../3540/recapture.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import type { Form3805pFilingInfo } from "../3805p/filingInfo.js";
-import { partIIGap as form3805pPartIIGap } from "../3805p/partII.js";
+import { form3805pTax } from "../3805p/taxTotal.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
+import { isGap } from "../schedule-p/gaps.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
+import { installmentInterest, nqdcTax, residentialLotInterest } from "./otherTaxAnswers.js";
 
 /* Line 62: taxable income over this amount is taxed at this rate (2025). */
 const BEHAVIORAL_HEALTH_TAX_FLOOR = 1_000_000;
@@ -30,7 +34,9 @@ const ADJUSTED_AMT = "schedule-p.3.part3.25_adjusted_amt_col_c";
 export const line61AlternativeMinimumTax: Form540Line<"line.61_alternative_minimum_tax"> = (
   form,
 ) => {
-  const amt = form[ADJUSTED_AMT];
+  // A gap on the schedule is this line's gap, not a blank (law audit schedule-p-F5).
+  const amt = valueOrGap(form, ADJUSTED_AMT);
+  if (isGap(amt)) return amt;
   return typeof amt === "number" && amt > 0 ? amt : undefined;
 };
 
@@ -76,8 +82,9 @@ export const line62BehavioralHealthServicesTax: Form540Line<
 /*
  * MANUAL EDIT: ca-540-inst-2025::sec::line-63-other-taxes-and-credit-recapture::b01:
  * the additional tax on early distributions from form FTB 3805P (its lines
- * 4, 8, 10b and 11). NQDC income and IRC 453A interest (::b02) have no
- * facts. Credit recapture: FTB 3554 line 27, "Form 540, line 63"
+ * 4, 8, 10b and 11), the 5% NQDC tax plus its stated interest, IRC
+ * Section 453A interest, and IRC Section 453 interest on a timeshare or
+ * residential lot (otherTaxAnswers.ts; ca-3805e-inst-2025::sec::how-to-report-the-interest::b01). Credit recapture: FTB 3554 line 27, "Form 540, line 63"
  * (ca-3554-booklet-2025::sec::part-iii-credit-recapture::b01; ::b02 lists FTB
  * 3554), FTB 3835 line 7, "If you are required to recapture the SHRTC,
  * enter the total on ... Form 540, California Resident Income Tax Return,
@@ -92,24 +99,29 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
   "line.63_other_taxes_credit_recapture"
 > = (form, info) => {
   /*
-   * MANUAL EDIT: FTB 3805P line 8 the engine cannot figure (a stated Coverdell
-   * ESA, QTP or ABLE amount) is a gap on line 63, not a 0: "include this
-   * amount in the total on Form 540, line 63"
-   * (ca-3805p-face-2025::sec::face-part-ii::b01). The accessor reads the gap
-   * on line 8 as blank, so line 63 asks FTB 3805P's rule.
+   * MANUAL EDIT: FTB 3805P's lines 4, 8, 10b and 11, "include this amount in
+   * the total on Form 540, line 63" (ca-3805p-face-2025::sec::face-part-i::b01).
+   * The accessor reads a gap as blank, so line 63 asks FTB 3805P for its tax:
+   * a part it cannot figure is a gap here, and a part that waits makes line 63
+   * wait, not a 0 (sumOfSentParts).
    */
-  const educationAbleGap = form3805pPartIIGap(info as Form3805pFilingInfo);
-  if (educationAbleGap !== undefined) return educationAbleGap;
-  return sumOrBlank(
-    form["form-3805p.0.part1.line_4_early_distribution_tax_due"],
-    form["form-3805p.0.part2.line_8_education_able_tax_due"],
-    form["form-3805p.0.part3.line_10b_archer_msa_tax_due"],
-    form["form-3805p.0.part3.line_11_medicare_advantage_msa_tax_due"],
+  const earlyDistributions = form3805pTax(info as Form3805pFilingInfo);
+  const recapture = sumOrBlank(
     form["form-3554.0.line.27_credit_recapture"],
     form["form-3835.0.line.7_credit_recapture"],
     form["form-3531.0.line.10b_previously_used_recaptured_credit"],
     form["form-3540.0.line.2a_fwhc_recapture_amount_col_c"],
     form["form-3540.0.line.2b_environmental_recapture_amount_col_c"],
+  );
+  const nqdc = nqdcTax(info.form540OtherTaxes);
+  const deferredTaxInterest = installmentInterest(info.form540OtherTaxes);
+  const lotInterest = residentialLotInterest(info.form540OtherTaxes);
+  return sumOfSentParts(
+    earlyDistributions,
+    recapture ?? "none",
+    nqdc,
+    deferredTaxInterest,
+    lotInterest,
   );
 };
 
@@ -143,6 +155,9 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
   if (historicRehabRecaptureWaits(info) || competesRecaptureWaits(info)) return undefined;
   // MANUAL EDIT: an FTB 3540 recapture stated with an answer still missing: the same.
   if (creditRecaptureWaits(info)) return undefined;
+  // The NQDC tax and the section 453(l)(3) interest wait for their stated interest: the same.
+  if (nqdcTax(info.form540OtherTaxes) === undefined) return undefined;
+  if (residentialLotInterest(info.form540OtherTaxes) === undefined) return undefined;
   if (typeof form["line.48_tax_after_credits"] !== "number") return undefined;
   return sum(
     form["line.48_tax_after_credits"],

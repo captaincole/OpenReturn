@@ -3,23 +3,15 @@ import {
   getGovernmentPaymentsFacts,
   getNonemployeeCompensationFacts,
   getPaymentTransactionsFacts,
-  hasDistributionCode,
-  isCorrectiveDistribution,
   isDividendFactKey,
   isMiscIncomeFactKey,
-  isRetirementDistributionFactKey,
   isSocialSecurityFactKey,
-  readRothIraFact,
-  readTraditionalIraFact,
-  ROTH_IRA_CODES,
   SPOUSE_KEYS,
-  type IraOwner,
   type MiscIncomeFactValue,
-  type RetirementDistributionFactValue,
   type SocialSecurityFactValue,
 } from "../../facts/index.js";
 import { resolveScheduleDInfo } from "../../filingInfoResolvers.js";
-import { atLeast, sum } from "../../money.js";
+import { sum } from "../../money.js";
 import {
   factsInCategory,
   filingStatusOf,
@@ -31,27 +23,17 @@ import {
   text,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import { pensionRowsAfterForm4972 } from "../4972/line5.js";
 import { hohChildNotDependent } from "../8332/headOfHousehold.js";
-import { line4bOfFilers } from "../8606/lines.js";
-import { line16Of, NONQUALIFIED_ROTH_CODES, partIIIFigures } from "../8606/partIII.js";
-import { form8606Filers } from "../8606/resolveInfo.js";
 import { receivedAt, routedOnReturn } from "../passThrough/receipts.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
 import { eicQuestions, resolveEicLineInfo } from "../schedule-eic/eicAnswers.js";
 import { askedAnswers, form1040Answers } from "./answers.js";
-import {
-  disabilityAnswersComplete,
-  disabilityPensions,
-  disabilityWages,
-} from "./disabilityPensions.js";
-import type { Form1040FilingInfo, IraLine } from "./filingInfo.js";
+import { disabilityPensions } from "./disabilityPensions.js";
+import type { Form1040FilingInfo } from "./filingInfo.js";
 import { dividendSlots, interestSlots } from "./investmentSlots.js";
-import { line1hGap } from "./line1hGaps.js";
-import { rowTaxable } from "./rowTaxable.js";
-
-const OWNERS: IraOwner[] = ["taxpayer", "spouse"];
+import { resolveRetirementSlots, retirementRows } from "./retirementSlots.js";
+import { line1aQuestions, line1aWaits, w2WagesForLine1a } from "./wageLines.js";
 
 /*
  * Line 2a takes an S corporation's tax-exempt interest
@@ -68,156 +50,6 @@ function resolvePassThroughSlots(inputs: ResolverInputs): Form1040FilingInfo {
     passThroughOrdinaryDividends: receivedAt(routed, "dividend_list"),
     passThroughQualifiedDividends: receivedAt(routed, "qualified_dividends"),
     passThroughTaxExemptInterest: receivedAt(routed, "form_1040_line_2a"),
-  };
-}
-
-/* A Roth IRA is an IRA (1040 inst., lines 4a/4b), so ROTH_IRA_CODES rows go on line 4. */
-const isRothIra = (row: RetirementDistributionFactValue) =>
-  hasDistributionCode(row, ROTH_IRA_CODES);
-const ROLLOVER_CODES = ["G", "H"];
-
-function retirementRows(inputs: ResolverInputs): RetirementDistributionFactValue[] {
-  return factsInCategory(inputs, "retirement")
-    .filter((row) => isRetirementDistributionFactKey(row.key))
-    .map((row) => row.value as RetirementDistributionFactValue);
-}
-
-/*
- * Exception 1: the part rolled over is not taxable. A code G row already shows
- * 0 in box 2a (1099-R inst.), so only the rollover beyond its box 1 comes off
- * the other rows. `rolledOver` counts direct rollovers, as Form 8606 line 7 does.
- */
-export function traditionalTaxable(
-  rows: RetirementDistributionFactValue[],
-  rolledOver: number,
-): number | undefined {
-  const isDirect = (row: RetirementDistributionFactValue) => row.box7.includes("G");
-  const direct = rows.filter(isDirect);
-  const others = rows.filter((row) => !isDirect(row));
-  const directTaxable = direct.map(rowTaxable);
-  const othersTaxable = others.map(rowTaxable);
-  if ([...directTaxable, ...othersTaxable].includes(undefined)) return undefined;
-  const indirect = atLeast(0, rolledOver - sum(...direct.map((row) => row.box1)));
-  return sum(...directTaxable) + atLeast(0, sum(...othersTaxable) - indirect);
-}
-
-/*
- * A person's Roth IRA rows: code Q is not taxable; codes J and T take Form 8606
- * line 25c (Part III, partIII.ts), once for all of them, when the Roth IRA
- * answers are there. Line 23 of zero means nothing is taxable.
- */
-function rothTaxable(
-  inputs: ResolverInputs,
-  owner: IraOwner,
-  rows: RetirementDistributionFactValue[],
-): Array<number | undefined> {
-  const qualified = rows.filter((row) => !hasDistributionCode(row, NONQUALIFIED_ROTH_CODES));
-  const partIII = rows.filter((row) => hasDistributionCode(row, NONQUALIFIED_ROTH_CODES));
-  if (partIII.length === 0) return qualified.map(rowTaxable);
-  const answers = readRothIraFact(inputs.factByKey, owner);
-  const converted = line16Of(readTraditionalIraFact(inputs.factByKey, owner));
-  const line25c = answers
-    ? partIIIFigures(partIII, answers, undefined, converted).line25c
-    : undefined;
-  return [...qualified.map(rowTaxable), line25c];
-}
-
-/*
- * Exception 2: a person who files Form 8606 takes the taxable part from it
- * (the line 4b binding): line 18 for a Roth conversion, and line 15c for the
- * other distributions when Part I applies. Without Part I there is no basis
- * to share out, so those distributions stay taxable as the 1099-Rs show.
- */
-function iraLine(inputs: ResolverInputs, rows: RetirementDistributionFactValue[]): IraLine {
-  const filers = form8606Filers(inputs);
-  const filerOf = (owner: IraOwner) => filers.find((holder) => holder.owner === owner);
-  const ownerTaxable = (owner: IraOwner): number | undefined => {
-    const own = rows.filter((row) => (row.owner ?? "taxpayer") === owner);
-    const roth = rothTaxable(inputs, owner, own.filter(isRothIra));
-    const ira = readTraditionalIraFact(inputs.factByKey, owner);
-    const filer = filerOf(owner);
-    // A conversion is taken off the rows here, because line 18 gives its taxable part.
-    const notOnRows = (ira?.rolledOver ?? 0) + (filer ? (ira?.convertedToRoth ?? 0) : 0);
-    const traditional = filer?.partI
-      ? 0
-      : traditionalTaxable(
-          own.filter((row) => !isRothIra(row)),
-          notOnRows,
-        );
-    if ([...roth, traditional].includes(undefined)) return undefined;
-    return sum(...roth, traditional);
-  };
-  const perOwner = OWNERS.map(ownerTaxable);
-  return {
-    gross: sum(...rows.map((distribution) => distribution.box1)),
-    taxable: perOwner.includes(undefined) ? undefined : sum(...perOwner),
-    rollover:
-      rows.some((distribution) => hasDistributionCode(distribution, ROLLOVER_CODES)) ||
-      OWNERS.some(
-        (owner) => (readTraditionalIraFact(inputs.factByKey, owner)?.rolledOver ?? 0) > 0,
-      ),
-    form8606Filers: filers.length,
-    // Part I without a distribution or a conversion leaves line 15c blank and adds nothing.
-    form8606PartI:
-      filers.length === 1 &&
-      filers[0].partI &&
-      (filers[0].line7 > 0 || (filers[0].ira?.convertedToRoth ?? 0) > 0),
-    form8606Line1Gap: filers.length === 1 ? filers[0].line1Gap : undefined,
-    form8606BothFilers: filers.length > 1 ? line4bOfFilers(filers) : undefined,
-  };
-}
-
-/*
- * A disability pension before the minimum retirement age goes on line 1h, not
- * line 5 (disabilityPensions.ts), and so does a corrective distribution
- * (isCorrectiveDistribution). While a pension's answer is missing, lines 1h and
- * 5a–5b wait. A Form 4972 takes its rows off line 5, or leaves their ordinary
- * income part (federal/4972/line5.ts).
- */
-function resolveRetirementSlots(inputs: ResolverInputs): Form1040FilingInfo {
-  const rows = retirementRows(inputs);
-  const isIra = (distribution: RetirementDistributionFactValue) =>
-    distribution.box7IraSepSimple || isRothIra(distribution);
-  const iraRows = rows.filter(isIra);
-  const disability = disabilityPensions(inputs);
-  const onLine1h = new Set(
-    disability
-      .filter((pension) => pension.beforeMinimumRetirementAge === true)
-      .map((pension) => pension.distribution),
-  );
-  const corrective = rows.filter(isCorrectiveDistribution);
-  const afterForm4972 = pensionRowsAfterForm4972(
-    inputs,
-    rows.filter((row) => !isIra(row) && !onLine1h.has(row) && !isCorrectiveDistribution(row)),
-  );
-  const pensionRows = afterForm4972.rows;
-  const taxable = pensionRows.map(rowTaxable);
-  const answered = disabilityAnswersComplete(disability);
-  const disabilityPensionWages = onLine1h.size === 0 ? undefined : disabilityWages(disability);
-  const correctiveTaxable = corrective.map(rowTaxable);
-  return {
-    iraDistributions: iraRows.length === 0 ? undefined : iraLine(inputs, iraRows),
-    disabilityPensionWages,
-    correctiveDistributionWages:
-      corrective.length === 0 || correctiveTaxable.includes(undefined)
-        ? undefined
-        : sum(...correctiveTaxable),
-    line1hWaits:
-      !answered ||
-      (onLine1h.size > 0 && disabilityPensionWages === undefined) ||
-      correctiveTaxable.includes(undefined),
-    line1hGap: line1hGap(inputs),
-    pensionDistributionsGap: afterForm4972.gap,
-    pensionDistributions:
-      pensionRows.length === 0 || !answered
-        ? undefined
-        : {
-            gross: sum(...pensionRows.map((distribution) => distribution.box1)),
-            taxable: taxable.includes(undefined) ? undefined : sum(...taxable),
-            rollover: pensionRows.some((distribution) =>
-              hasDistributionCode(distribution, ROLLOVER_CODES),
-            ),
-          },
   };
 }
 
@@ -295,6 +127,7 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
   const earnedIncomeCredit = resolveEicLineInfo(inputs);
   const hohChild = hohChildNotDependent(inputs);
   const answers = form1040Answers(inputs);
+  const retirement = resolveRetirementSlots(inputs);
   return {
     pub590aWorksheets: needsPub590AWorksheets(inputs),
     mustFile: { "form-1040": resolution },
@@ -346,10 +179,14 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
             pension.beforeMinimumRetirementAge,
           ]),
         ),
+        // Lines 4b and 5b: the Roth IRA and annuity answers a 1099-R needs (retirementSlots.ts).
+        ...retirement.questions,
         // Line 27a: asked only while the EIC is possible.
         ...eicQuestions(inputs, earnedIncomeCredit),
         // The head of household child's name: which child, when a released child is one choice.
         ...hohChild.question,
+        // Line 1a: a W-2 with box 11 (wageLines.ts).
+        ...line1aQuestions(inputs),
         // Line 36 and line 1i (answers.ts).
         ...askedAnswers(answers, refundFullOverpaymentFederal),
       }),
@@ -357,9 +194,8 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
     form1040Answers: answers,
     hohChildNotDependentName: hohChild.name,
     hasDigitalAssets,
-    w2WagesTotal: hasW2(inputs)
-      ? (sumW2Box(inputs, "box1") as Form1040FilingInfo["w2WagesTotal"])
-      : undefined,
+    w2WagesTotal: w2WagesForLine1a(inputs),
+    line1aWaits: line1aWaits(inputs),
     w2FederalWithholding: hasW2(inputs)
       ? (sumW2Box(inputs, "box2") as Form1040FilingInfo["w2FederalWithholding"])
       : undefined,
@@ -369,7 +205,7 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
     capitalGainDistributionsNoScheduleD: capitalGainDistributionsNoScheduleD(inputs),
     ...interestSlots(inputs),
     ...resolvePassThroughSlots(inputs),
-    ...resolveRetirementSlots(inputs),
+    ...retirement.slots,
     socialSecurityBenefits:
       ss.length > 0
         ? (sum(

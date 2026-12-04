@@ -38,3 +38,23 @@ Made by `generate-docs.ts` from the fact values (fake data): the two 1099-DIVs (
 | 1040 line 22 | 37,472 − 11,103 | 26,369 |
 
 Line 20 leaves out the net investment income tax (Form 8960, 915): it is not regular tax (`irs-1116-inst-2025::sec::line-20::b01`). The golden PDF of Form 1116 is copy 0, the general copy; the passive copy renders after it.
+
+## Form 6251 (added 2026-12-02)
+
+Form 6251 files by its own lines: line 7 ($27,568, through Part III) is more than line 10 ($26,369), statement 1 of who must file. Line 8, the AMT foreign tax credit, is line 35 of the AMT Forms 1116 (`irs-6251-inst-2025::sec::foreign-earned-income-tax-worksheet-line-7::b04`–`b13`), figured without the simplified limitation election (decision 6251-2):
+
+| AMT Form 1116 | Rule | Value |
+| --- | --- | --- |
+| Line 3a | no taxes for the AMT; Schedule A line 4 is 0 | 0 |
+| General line 6, 7 | 85 × 0.1896 + 3,125 mortgage interest; 42,500 − 3,141 | 3,141; 39,359 |
+| Passive col. A, B 1a | foreign qualified dividends at 15% × 0.5357 (Form 6251 line 30): 5,467.65 + 21,412.60 × 0.5357; 3,150 × 0.5357 | 16,938; 1,687 |
+| Passive line 7 | 22,905 − 2,536 | 20,369 |
+| Line 18 | AMT Worksheet for Line 18: 206,105 − 28,305 × 0.4643 (13,142) | 192,963 |
+| Line 20 | Form 6251 line 7 | 27,568 |
+| General line 21, 24 | 39,359 / 192,963 = 0.2040 × 27,568 | 5,624 |
+| Passive line 10 | the AMT carryover, stated 0 | 0 |
+| Passive line 21, 24 | 20,369 / 192,963 = 0.1056 × 27,568; smaller of 3,338 | 2,911 |
+| Line 35, Form 6251 line 8 | 5,624 + 2,911 | 8,535 |
+| Form 6251 line 9, 11 | 27,568 − 8,535 = 19,033, below line 10 | 19,033; 0 |
+
+The minimum tax is 0 after the credit, so Form 1040 keeps the values it had before Form 6251 filed (line 18 $37,472, line 22 $26,369, line 24 $27,284, line 34 $6,316). Line 17 and Schedule 2 lines 2 and 3 now print 0. The facts state no AMT foreign tax credit carryover (`prior_year.amt_foreign_tax_carryover_passive`, 0), since the regular passive carryover is above 0.

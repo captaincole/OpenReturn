@@ -13,7 +13,7 @@ A married person filing separately in Los Angeles, born 1982, who lived apart fr
 
 The answer key is the case's correct **California** return: the FTB e-file XML in the case's `output.xml`. `expected.ts` copies its values. The case has no federal key: the federal forms are evaluated as inputs to the CA return and not checked; their goldens are locked engine output.
 
-Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (the key's description and method are printed text, not checked). Forms evaluated: Forms 4562, 8829, 8606, 4952, 8995 and 1040, Schedules C (three copies), SE, E, 1, 2, A, 8812 and EIC, and Schedule P (540): every form the engine's must-file rules file.
+Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (the key's description and method are printed text, not checked). Forms evaluated: Forms 4562, 8829, 8606, 4952, 8995 and 1040, Schedules C (three copies), SE, E, 1, 2, A, 8812 and EIC: every form the engine's must-file rules file. Schedule P (540) does not file: its lines show no AMT and no reason to attach it.
 
 ## Inputs
 
@@ -41,6 +41,7 @@ Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (t
 - The amortization period ("1") is read as 12 months; with it the key's Schedule C total is exact.
 - The answers say `need_8829: "F"`: the home office is Form 8829 by actual expenses. The home is rented (rent is an indirect expense), so the facts say `ownsHome: false`.
 - Schedule P line 7 needs last year's AMT investment interest carryover: the facts take the regular $60. FTB 3526 line 4e takes $20, the key's California election.
+- Form 6251 line 2c needs the federal AMT carryover too: the facts take the regular $60 (`investment_interest.amt_disallowed_carryover`). Without it, the engine would ask for it before it can tell whether Form 6251 files. The case has no federal key, so Form 6251 is not listed.
 - The alimony agreements were not changed after 2018 (the answers do not say; the key counts the alimony).
 - The 1098-T and the dependent care, Marketplace and education answers feed federal credits only, so the facts leave them out.
 
@@ -60,7 +61,7 @@ Forms checked: Form 540, Schedule CA (540), FTB 3526, FTB 3805P and FTB 3885A (t
 ## Known gaps (for #126)
 
 - Form 8606 line 19 or line 21 of 0 leaves Form 1040 line 4b blank for a code J or T row, and nothing is asked.
-- California tax withheld on a 1099-DIV (box 16) or a 1099-OID (box 14) is not on Form 540 line 71: their facts have no state withholding box.
+- California tax withheld on a 1099-DIV (box 16) is on Form 540 line 71; a 1099-OID (box 14) is not, as the engine has no 1099-OID. This case has neither.
 - Schedule C Part IV reads whether line 13 has an amount, not whether Form 4562 is required.
 - Form 4562 Part I lines 11–13 (the section 179 business income limitation), lines 20a–20e (ADS) and Part V (listed property) are unsupported; so are FTB 3885A line 2 and a passive activity's difference (FTB 3801).
 - Form 8829 for an owned home, a daycare or a casualty loss; a rental's amortization on Schedule E line 19; Form 6198 (Schedule C box 32b).

@@ -18,7 +18,7 @@ import {
   inRatablePeriod,
   substantiallyRehabilitated,
 } from "../../../../src/federal/3468/rehabilitation.js";
-import { copyOf } from "./fixtures.js";
+import { copyOf, energy } from "./fixtures.js";
 
 describe("shared rates and ratios", () => {
   it("a percentage prints the number under its %", () => {
@@ -289,5 +289,36 @@ describe("Part VII, rehabilitation", () => {
       placedInService: "2026-03-01",
     });
     expect(copy.total).toMatchObject({ unsupported: true });
+  });
+});
+
+describe("a lessee's credit cannot be transferred (3800-F22)", () => {
+  /*
+   * "Energy credit, section 48, Form 3468, Part VI, but not including the
+   * credit under section 50(d)(5) and Regulations section 1.48-4"
+   * (irs-3800-inst-2025::sec::transfer-of-eligible-credits-under-section-6418::b01;
+   * 26 CFR 1.6418-2(a)(4)(iii)).
+   */
+  const lessee = {
+    lessorName: "Ridgeline Solar Leasing LLC",
+    lessorAddress: "100 Main St, Reno, NV 89501",
+    propertyDescription: "Rooftop solar array",
+    amountTreatedAsAcquired: 100_000,
+    incomeInclusion: 0,
+  };
+  const transfer = { direction: "sold" as const, amount: 30_000, registrationNumber: "REG-48" };
+
+  it("a lessee's section 48 credit with a transfer is a gap", () => {
+    const copy = copyOf(
+      energy({ section: "geothermal", basis: 100_000 }),
+      { lessee },
+      { transfer },
+    );
+    expect(copy.total).toMatchObject({ unsupported: true });
+  });
+
+  it("the owner's section 48 credit may be transferred", () => {
+    const copy = copyOf(energy({ section: "geothermal", basis: 100_000 }), {}, { transfer });
+    expect(typeof copy.total).toBe("number");
   });
 });

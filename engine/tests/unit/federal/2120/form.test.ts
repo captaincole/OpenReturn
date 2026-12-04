@@ -67,10 +67,14 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = hamanDecisio
   };
   const field = (formId: string, id: string) =>
     result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+  const value = (formId: string, id: string) => {
+    const found = field(formId, id);
+    return found?.ok ? found.value : undefined;
+  };
   const values = (formId: string) =>
     result.forms.get(formId)?.fields.map((each) => [each.fieldId, JSON.stringify(each.result)]);
   const info = result.filingInfo as Form2120FilingInfo;
-  return { files, field, values, info };
+  return { files, field, value, values, info };
 }
 
 const gapOf = (run: ReturnType<typeof evaluate>) => run.info.form2120Copies?.[0]?.gap;
@@ -189,18 +193,38 @@ describe("Form 2120 waits for an answer", () => {
   });
 });
 
-describe("Form 2120 gaps", () => {
-  it("a sibling who refused to sign: every field is a gap", () => {
+/*
+ * 2120-F1: over half of the support is "treated as received from the
+ * taxpayer" only when every condition holds (usc-26-2025::sec::s152::d-3); a
+ * failed agreement leaves no dependent, so no Form 2120 and no $500 credit for
+ * other dependents.
+ */
+describe("a failed agreement leaves no dependent", () => {
+  it("a sibling who refused to sign: Ilsabet is not claimed", () => {
     const others = ILSABET_SUPPORT.otherEligiblePersons.map((person, index) =>
       index === 1 ? { ...person, signedStatement: false } : person,
     );
     const run = evaluate(
       withFact(hamanFacts, SUPPORT_KEY, { ...ILSABET_SUPPORT, otherEligiblePersons: others }),
     );
-    expect(gapOf(run)).toContain("Osric Tallowmere");
-    expect(run.field("form-2120", "0.header.taxpayer_name")).toMatchObject({ ok: false });
+    expect(run.files("form-2120")).toBe(false);
+    expect(run.files("schedule-8812")).toBe(false);
+    expect(run.value("form-1040", "line.19")).toBeUndefined();
   });
 
+  it("Haman paid only 10%: Ilsabet is not claimed", () => {
+    const tenPercent = { ...ILSABET_SUPPORT, supportYouPaid: 2400 };
+    const run = evaluate(withFact(hamanFacts, SUPPORT_KEY, tenPercent));
+    expect(run.files("form-2120")).toBe(false);
+    expect(run.files("schedule-8812")).toBe(false);
+  });
+
+  it("the agreement holds: the $500 credit for other dependents stays", () => {
+    expect(evaluate(hamanFacts).value("form-1040", "line.19")).toBe(500);
+  });
+});
+
+describe("Form 2120 gaps", () => {
   it("the taxpayer paid over half: the usual test, a gap", () => {
     // $15,120 of $30,000 is over half; the siblings' $14,880 makes up the rest.
     const overHalf = { ...ILSABET_SUPPORT, totalSupport: 30000, supportYouPaid: 15120 };
@@ -208,14 +232,42 @@ describe("Form 2120 gaps", () => {
     expect(gapOf(run)).toContain("usual support test");
   });
 
-  it("gross income of $5,200 fails condition 4", () => {
+  /*
+   * A relative with gross income of $5,200 or more is no qualifying relative
+   * (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01), so the return
+   * does not claim her (facts/kinds/dependentStatus.ts) and files no Form 2120.
+   */
+  it("gross income of $5,200: no dependent, so no Form 2120", () => {
     const run = evaluate(withDependent(hamanFacts, { ...ILSABET, grossIncome: 5200 }));
-    expect(gapOf(run)).toContain("$5,200 or more");
+    expect(run.files("form-2120")).toBe(false);
   });
 
-  it("a child claimed through a Form 8332 release is not under a multiple support agreement", () => {
+  it("a Form 8332 release does not apply under a multiple support agreement", () => {
     const child = { ...ILSABET, relationship: "Son", dob: "02/02/2012", monthsLivedWithYou: 3 };
-    const run = evaluate(withDependent(hamanFacts, { ...child, form8332Release: true }));
-    expect(gapOf(run)).toContain("Form 8332 release");
+    const released = { ...child, form8332Release: true };
+    const waiting = evaluate(withDependent(hamanFacts, released));
+    expect(gapOf(waiting)).toBeUndefined();
+    expect(waiting.info.missingInputs?.["schedule-8812"]).toContain(DEPENDENT_KEY);
+    const theirs = { ...released, qualifyingChildOfAnotherTaxpayer: true };
+    expect(evaluate(withDependent(hamanFacts, theirs)).files("form-2120")).toBe(false);
+  });
+});
+
+/* 2120-F4 on a whole return: a failed test of condition 4 leaves no dependent and no $500 credit. */
+describe("condition 4 on the return", () => {
+  it("a mother who filed a joint return is not claimed", () => {
+    const run = evaluate(withDependent(hamanFacts, { ...ILSABET, filedJointReturn: true }));
+    expect(run.files("form-2120")).toBe(false);
+    expect(run.files("schedule-8812")).toBe(false);
+  });
+
+  it("a mother living outside the U.S., Canada and Mexico is not claimed", () => {
+    const abroad = { ...ILSABET, usCitizenOrResident: false, residentOfCanadaOrMexico: false };
+    expect(evaluate(withDependent(hamanFacts, abroad)).files("form-2120")).toBe(false);
+  });
+
+  it("the joint return answer missing waits on the dependent answer", () => {
+    const run = evaluate(withDependent(hamanFacts, { ...ILSABET, filedJointReturn: undefined }));
+    expect(run.info.missingInputs?.["form-2120"]).toContain(DEPENDENT_KEY);
   });
 });

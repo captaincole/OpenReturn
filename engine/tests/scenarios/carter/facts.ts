@@ -1,6 +1,7 @@
 /* Source: IRS ATS test scenario 8 (2025), moved from NV to CA. Changes: docs/RELOCATION.md. */
 
 import {
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   SPOUSE_KEYS,
   makeDividendFactKey,
   makeRetirementDistributionFactKey,
@@ -107,6 +108,12 @@ export const carterFacts: TaxFactRow[] = [
     "IRS draft 1040 header (docs/irs-ats-2025-scenario-8.pdf, page 2).",
   ),
   fact(
+    "identity",
+    SPOUSE_KEYS.dob,
+    "01/01/1955",
+    "Goes past the IRS package, which gives no spouse date of birth (RELOCATION.md): Form 540 prints it on a separate return. On this separate return it changes only that header box.",
+  ),
+  fact(
     "filing_status",
     SPOUSE_KEYS.livedApartAllYear,
     true,
@@ -117,6 +124,18 @@ export const carterFacts: TaxFactRow[] = [
     SPOUSE_KEYS.itemizesSeparately,
     false,
     "IRS draft 1040: line 12b (spouse itemizes on a separate return) is unchecked.",
+  ),
+  fact(
+    "filing_status",
+    CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes,
+    false,
+    "RELOCATION.md: the spouse takes the standard deduction in California too, as on the IRS draft 1040 (line 12b unchecked).",
+  ),
+  fact(
+    "filing_status",
+    SPOUSE_KEYS.noIncomeNoReturn,
+    false,
+    "IRS draft 1040: line 12d's spouse boxes are unchecked on this separate return.",
   ),
   fact(
     "retirement",

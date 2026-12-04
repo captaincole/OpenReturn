@@ -8,6 +8,7 @@ import {
   type CaNaturalHeritagePassThroughFactValue,
 } from "../../../facts/index.js";
 import { giftDeduction } from "../../../federal/8283/lines.js";
+import { giftTermsOf } from "../../../federal/8283/reductions.js";
 import { roundDollars } from "../../../money.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type {
@@ -54,7 +55,7 @@ function federalGiftDeductionOf(
   const credit = gift?.gift.stateTaxCredit;
   if (gift === undefined || credit === undefined) return undefined;
   if (!statesLine2(credit, fairMarketValue)) return undefined;
-  return roundDollars(giftDeduction(gift.gift));
+  return roundDollars(giftDeduction(gift.gift, giftTermsOf(inputs)));
 }
 
 function contributionOf(

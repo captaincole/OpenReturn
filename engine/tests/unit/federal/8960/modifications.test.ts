@@ -141,12 +141,14 @@ describe("Form 8960 CFC inclusions and the section 1.1411-10(g) election", () =>
     expect(election1411gBox(undefined, elected)).toBe(true);
   });
 
-  it("is a gap with a section 962 election (Form 1118 files)", () => {
+  it("with a section 962 election (Form 1118 files) the inclusion is not in AGI: MAGI takes nothing off", () => {
     const with962 = {
       ...gilti,
       mustFile: { ...gilti.mustFile, "form-1118": { value: true } as never },
     };
-    expect(isGap(cfcMagiAdjustment(with962))).toBe(true);
+    expect(cfcMagiAdjustment(with962)).toBe(0);
+    expect(cfcLine6(with962)).toBe(0);
+    expect(isGap(cfcLine6({ ...with962, cfcSection1411gElection: true }))).toBe(true);
   });
 
   it("leaves the box blank with no election and checks it for a QEF's", () => {

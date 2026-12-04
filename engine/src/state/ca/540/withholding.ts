@@ -1,23 +1,19 @@
 /*
- * Form 540 line 71 from the information returns other than the W-2
- * (ca-540-inst-2025::sec::line-71-california-income-tax-withheld::b01): W-2G box
- * 15, 1099-INT box 17, 1099-K box 8, 1099-MISC box 16, 1099-NEC box 5 and
- * 1099-R box 14.
- * Withholding by another state is left out: a form whose state box names a
- * state other than California does not count. 1099-DIV and 1099-OID have no
- * state withholding box in their facts.
+ * Form 540 line 71: "Enter the total California income tax withheld from the
+ * following federal forms and from any other federal Form 1099's that show
+ * California income tax withheld" and "Do not include city, local, or county
+ * tax withheld, tax withheld by other states"
+ * (ca-540-inst-2025::sec::line-71-california-income-tax-withheld::b01).
+ * The state taxes of the one list of tax withheld (federal/schedule-a/stateIncomeTax.ts)
+ * whose state box names California, or is blank: W-2 box 17, W-2G box 15,
+ * 1099-G box 11, 1099-DIV box 16, 1099-INT box 17, 1099-K box 8, 1099-MISC
+ * box 16, 1099-NEC box 5 and 1099-R box 14. The engine has no Form 1099-OID
+ * (its box 14), so none is read.
  */
 
-import {
-  getGamblingWinningsFacts,
-  getNonemployeeCompensationFacts,
-  getPaymentTransactionsFacts,
-  isInterestFactKey,
-  isMiscIncomeFactKey,
-  isRetirementDistributionFactKey,
-} from "../../../facts/index.js";
-import { sumOrBlank } from "../../../money.js";
-import { factsInCategory, type ResolverInputs } from "../../../resolverInputs.js";
+import { taxWithheld, type TaxWithheld } from "../../../federal/schedule-a/stateIncomeTax.js";
+import { sum, sumOrBlank } from "../../../money.js";
+import type { ResolverInputs } from "../../../resolverInputs.js";
 
 const CALIFORNIA = "CA";
 
@@ -27,32 +23,18 @@ const californiaOrUnstated = (state: unknown) =>
   state.trim() === "" ||
   state.trim().toUpperCase().startsWith(CALIFORNIA);
 
-type Box = Record<string, unknown>;
-
-function boxes(inputs: ResolverInputs, category: string, isKey: (key: string) => boolean): Box[] {
-  return factsInCategory(inputs, category)
-    .filter((row) => isKey(row.key))
-    .map((row) => row.value as Box);
+/* California's state tax on the W-2s, or on the other forms; each amount as printed. */
+function californiaAmounts(inputs: ResolverInputs, form: TaxWithheld["form"]): unknown[] {
+  return taxWithheld(inputs)
+    .filter((withheld) => withheld.form === form && withheld.level === "state")
+    .filter((withheld) => californiaOrUnstated(withheld.where))
+    .map((withheld) => withheld.amount);
 }
 
-/* The California tax withheld on those forms; undefined when none shows any. */
-export function californiaWithholdingOtherForms(inputs: ResolverInputs): number | undefined {
-  const withheld = (rows: Box[], amountBox: string, stateBox: string) =>
-    rows.filter((row) => californiaOrUnstated(row[stateBox])).map((row) => row[amountBox]);
-  return sumOrBlank(
-    ...withheld(getGamblingWinningsFacts(inputs.facts) as unknown as Box[], "box15", "box13"),
-    ...withheld(boxes(inputs, "investment_income", isInterestFactKey), "box17", "box15"),
-    ...withheld(boxes(inputs, "other", isMiscIncomeFactKey), "box16", "box17"),
-    ...withheld(
-      getPaymentTransactionsFacts(inputs.facts).map((form) => form.value as unknown as Box),
-      "box8",
-      "box6",
-    ),
-    ...withheld(
-      getNonemployeeCompensationFacts(inputs.facts).map((form) => form.value as unknown as Box),
-      "box5",
-      "box6",
-    ),
-    ...withheld(boxes(inputs, "retirement", isRetirementDistributionFactKey), "box14", "box15"),
-  );
-}
+/* The California tax withheld on the W-2s (box 17 with box 15 California or blank); 0 with none. */
+export const californiaW2Withholding = (inputs: ResolverInputs): number =>
+  sum(...californiaAmounts(inputs, "W-2"));
+
+/* The California tax withheld on the other forms; undefined when none shows any. */
+export const californiaWithholdingOtherForms = (inputs: ResolverInputs): number | undefined =>
+  sumOrBlank(...californiaAmounts(inputs, "other"));

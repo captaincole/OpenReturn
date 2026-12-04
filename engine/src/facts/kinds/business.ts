@@ -5,13 +5,20 @@
  * written by hand.
  */
 
+import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
 import {
   isBusinessCostOfGoodsSold,
   type BusinessCostOfGoodsSold,
 } from "./businessCostOfGoodsSold.js";
 import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
-import { isHomeOfficeActual, type HomeOfficeAnswers } from "./homeOffice.js";
+import {
+  isHomeDaycare,
+  isHomeOfficeActual,
+  type HomeDaycare,
+  type HomeOfficeAnswers,
+} from "./homeOffice.js";
+import { withStatutoryEmployees } from "./statutoryEmployee.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -56,6 +63,14 @@ export interface BusinessVehicle {
   standardMileageRate: boolean;
   /* Business parking fees and tolls. Line 9 takes them on either method; expenses.carAndTruck leaves them out. */
   parkingAndTolls?: number;
+  /*
+   * Actual expenses only: true when the taxpayer owns the vehicle and claims
+   * depreciation on it for 2025; false when it is leased or fully depreciated
+   * (irs-1040sc-inst-2025::sec::line-9::b03). A depreciated vehicle is listed
+   * property on Form 4562 Part V, whatever year it was placed in service
+   * (line-9::b04, line-13::b01): business.depreciation lists it as an asset.
+   */
+  depreciated?: boolean;
   /* Line 45: the vehicle was available for personal use during off-duty hours. */
   availableForPersonalUse?: boolean;
   /* Line 46: another vehicle was available for personal use. */
@@ -78,6 +93,13 @@ export interface HomeOfficeSimplified {
   averageMonthlySquareFeet?: number;
   /* True when all of the business's gross income is from this business use of the home (worksheet line 1). */
   allGrossIncomeFromHome?: boolean;
+  /*
+   * A daycare area used regularly, but not exclusively, for the business: the
+   * Daycare Facility Worksheet's hours, whose decimal is worksheet line 3b
+   * (irs-1040sc-inst-2025::sec::line-3b::b01). Absent: the area is used
+   * exclusively (line 3b is 1.0).
+   */
+  daycare?: HomeDaycare;
 }
 
 /* Part V: one other expense, with the taxpayer's description. */
@@ -90,6 +112,29 @@ export interface BusinessFactValue {
   owner?: "taxpayer" | "spouse";
   /* Line A: principal business or profession. */
   activity: string;
+  /*
+   * True when the business is fees for services as a notary public: not
+   * self-employment income, so its line 31 stays off Schedule SE
+   * (irs-1040sc-inst-2025::sec::line-31::b03; section 1402(c)(1)).
+   */
+  notaryPublic?: boolean;
+  /*
+   * True when the business is trading in financial instruments or commodities
+   * (section 475(e)(2)) as a trader for the taxpayer's own account. Its income
+   * is net investment income even when the taxpayer materially participates
+   * (usc-26-2025::sec::s1411::c-2: "a trade or business of trading in
+   * financial instruments or commodities"), and its expenses may reduce NII
+   * on Form 8960 line 10 (irs-8960-inst-2025::sec::line-10-additional-modifications::b01).
+   * Absent: not a trader.
+   */
+  tradesFinancialInstruments?: boolean;
+  /*
+   * The fact key of the Form W-2 with box 13 "Statutory employee" checked whose
+   * box 1 is this business's line 1 (line 1's box is checked); grossReceipts is
+   * then not read, and the profit stays off Schedule SE
+   * (irs-1040sc-inst-2025::sec::line-1::b01, ::line-31::b03; statutoryEmployee.ts).
+   */
+  statutoryEmployeeW2?: string;
   /* Line B: the six-digit code from the instructions. */
   code?: string;
   /* Line C. */
@@ -128,12 +173,36 @@ export interface BusinessFactValue {
   otherExpenses?: BusinessOtherExpense[];
   /* Part IV and line 9. */
   vehicles?: BusinessVehicle[];
+  /*
+   * Asked when the business lists five or more vehicles and one is at the
+   * standard mileage rate: true when it used five or more vehicles at the same
+   * time (alternating vehicles is not at the same time). Then every vehicle
+   * takes actual expenses (irs-1040sc-inst-2025::sec::line-9::b01).
+   */
+  fiveOrMoreVehiclesAtOnce?: boolean;
   /* Line 30, simplified method. */
   homeOffice?: HomeOfficeSimplified;
   /* Line 30 by actual expenses (Form 8829). A business has homeOffice or homeOfficeActual, not both. */
   homeOfficeActual?: HomeOfficeAnswers;
   /* Line 13 and Part V amortization through Form 4562; expenses.depreciation is then left out. */
   depreciation?: ActivityDepreciation;
+  /*
+   * FTB 3885A: California's depreciation and amortization for the amount in
+   * expenses.depreciation (line 13), when that amount is stated without the Form
+   * 4562 answers. California's can differ: it allows no special depreciation
+   * allowance and a smaller section 179 deduction
+   * (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b01). Asked
+   * on a Form 540 return when the federal amount is above 0; the same amount
+   * when California's does not differ. Schedule CA (540) takes the difference.
+   */
+  californiaDepreciation?: number;
+  /*
+   * Line G "No" (a passive activity): this business's passive activity losses
+   * from earlier years that were not allowed then (the 2024 Form 8582
+   * worksheets), as a positive amount; 0 when none. A profit with none goes on
+   * line 31 in full (irs-1040sc-inst-2025::sec::line-31::b01).
+   */
+  priorYearUnallowedLoss?: number;
   /* Line 32a (true) or 32b (false): all of the investment in the business is at risk. Asked for a loss. */
   allInvestmentAtRisk?: boolean;
   /* Form 6198's amounts at risk, asked for a loss with box 32b (atRisk.ts). */
@@ -150,6 +219,21 @@ export interface BusinessFactValue {
    * (federal/8990/reduction.ts sets it in businessesOnReturn).
    */
   interestLimitHold?: BusinessInterestHold;
+  /*
+   * Never stated: a line 6 amount from another form that the engine cannot add
+   * (federal/schedule-c/otherIncomeGap.ts sets it in businessesOnReturn). Line 7
+   * and every line after it carry this reason.
+   */
+  otherIncomeGap?: string;
+  /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
+  methodChangeHold?: MethodChangeHold;
+  /*
+   * Never stated: when a Form 4797 sale names this business, the most its
+   * sales can lose, and whether one is real property that can be the home
+   * (federal/schedule-c/homeOfficeSales.ts sets it in businessesOnReturn). The
+   * home office's gross income limit reads it.
+   */
+  form4797Sales?: { lossBound: number; homeGainPossible: boolean };
 }
 
 /* answer: the Form 8990 answers (business_interest.limit) are what is missing. */
@@ -213,10 +297,12 @@ const isVehicle = (entry: Record<string, unknown>) =>
   isAmount(entry.commutingMiles) &&
   isAmount(entry.otherMiles) &&
   isAmount(entry.parkingAndTolls) &&
-  typeof entry.standardMileageRate === "boolean";
+  typeof entry.standardMileageRate === "boolean" &&
+  isOptionalBoolean(entry.depreciated);
 
-const isOptionalBoolean = (value: unknown): boolean =>
-  value === undefined || typeof value === "boolean";
+function isOptionalBoolean(value: unknown): boolean {
+  return value === undefined || typeof value === "boolean";
+}
 
 const isHomeOffice = (value: unknown) =>
   value === undefined ||
@@ -227,7 +313,8 @@ const isHomeOffice = (value: unknown) =>
     isAmount(value.businessSquareFeet) &&
     isAmount(value.averageMonthlySquareFeet) &&
     isOptionalBoolean(value.sameAreaAllYear) &&
-    isOptionalBoolean(value.allGrossIncomeFromHome));
+    isOptionalBoolean(value.allGrossIncomeFromHome) &&
+    isHomeDaycare(value.daycare));
 
 const isOptionalText = (value: unknown): boolean =>
   value === undefined || typeof value === "string";
@@ -247,12 +334,18 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     typeof expenses === "object" &&
     Object.values(expenses).every(isAmount) &&
     isListOf(fields.otherExpenses, isOtherExpense) &&
+    isOptionalBoolean(fields.notaryPublic) &&
+    isOptionalBoolean(fields.tradesFinancialInstruments) &&
+    isOptionalText(fields.statutoryEmployeeW2) &&
     isListOf(fields.vehicles, isVehicle) &&
+    isOptionalBoolean(fields.fiveOrMoreVehiclesAtOnce) &&
     isHomeOffice(fields.homeOffice) &&
     isHomeOfficeActual(fields.homeOfficeActual) &&
     // One method for line 30: the simplified method or Form 8829.
     (fields.homeOffice === undefined || fields.homeOfficeActual === undefined) &&
     isActivityDepreciation(fields.depreciation) &&
+    isAmount(fields.californiaDepreciation) &&
+    isAmount(fields.priorYearUnallowedLoss) &&
     isOptionalBoolean(fields.allInvestmentAtRisk) &&
     isAtRiskAmounts(fields.atRisk) &&
     isOptionalText(fields.otherAccountingMethod) &&
@@ -298,7 +391,12 @@ export function statedBusinessesOnReturn(
   spouseKeys: string[];
   malformedKeys: string[];
 } {
-  const { businesses, malformedKeys } = readBusinessFacts(facts);
+  // A statutory employee's W-2 is a business of its own (statutoryEmployee.ts).
+  const { businesses, malformedKeys } = withStatutoryEmployees(
+    readBusinessFacts(facts),
+    facts,
+    joint,
+  );
   const offReturn = (business: { value: BusinessFactValue }) =>
     !joint && ownerOf(business.value) === "spouse";
   return {

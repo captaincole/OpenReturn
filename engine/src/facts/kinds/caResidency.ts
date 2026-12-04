@@ -77,6 +77,25 @@ export const CA_RESIDENCY_FACT_KEYS = {
 
 export type CaResidencyPerson = keyof typeof CA_RESIDENCY_FACT_KEYS;
 
+/*
+ * The active duty military pay of a servicemember domiciled outside
+ * California (a person whose Part I line 2b names a station and line 2a a
+ * domicile other than CA), in dollars, as a number; 0 when none. "Compensation
+ * for military service of a servicemember domiciled outside of California is
+ * exempt from California tax. It is excluded from AGI from all sources"
+ * (ca-540nr-sched-ca-inst-2025::sec::a-total-amount-from-federal-form-s-w-2-box-1::b01):
+ * the "MPA" on Schedule CA (540NR) line 1a column B. Schedule P (540NR) Part I
+ * subtracts it from federal AGI
+ * (ca-540nr-sched-p-inst-2025::sec::part-i-alternative-minimum-taxable-income::b01).
+ */
+export const CA_MILITARY_PAY_KEY = "ca_540nr.military_pay";
+
+/* A person on the return is a servicemember domiciled outside California. */
+export const isServicememberDomiciledOutsideCa = (person: CaResidencyFactValue | undefined) =>
+  person?.militaryStationState !== undefined &&
+  person.domicileState !== undefined &&
+  person.domicileState.trim().toUpperCase() !== "CA";
+
 /* The person's Part I answers; undefined when Cade has not recorded them. */
 export function readCaResidencyFact(
   facts: ReadonlyArray<FactRow>,

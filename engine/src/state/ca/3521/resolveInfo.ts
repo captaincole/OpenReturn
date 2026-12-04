@@ -6,7 +6,6 @@ import {
   getCaLowIncomeHousingBuildingFacts,
   getCaLowIncomeHousingPassThroughFacts,
   getCaPassiveCreditFacts,
-  RENTAL_KEYS,
   type CaHousingApplicablePercentage,
   type CaLowIncomeHousingBuildingFact,
   type CaLowIncomeHousingPassThroughFact,
@@ -40,8 +39,6 @@ const MUST_FILE_KEY = "decisions.scope.must_file_3521";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
 const MUST_FILE_540NR_KEY = "decisions.scope.must_file_540nr";
 
-const PROFESSIONAL_GAP =
-  "The owner is a real estate professional, so a low-income housing building the owner materially participated in is not a passive activity (irs-8582cr-inst-2025::sec::activities-that-aren-t-passive::b01, item 2, which FTB 3801-CR follows); the engine does not ask for material participation in the building, so line 5 is not known.";
 const STATED_TWICE_GAP =
   "A 2025 low-income housing credit (code 172) is stated as an FTB 3801-CR passive credit, and FTB 3521 figures the 2025 credit from its own buildings and K-1s: the engine cannot tell whether they are the same credit. State it once, as an FTB 3521 building or K-1.";
 
@@ -182,7 +179,14 @@ const statedAsPassiveCredit = (inputs: ResolverInputs) =>
       (amount(value.amount) ?? 0) > 0,
   );
 
-/* Line 5 and its gap, or undefined while the passive answers wait. */
+/*
+ * Line 5 and its gap, or undefined while the passive answers wait. A
+ * building the taxpayer owns is a rental activity, passive for California
+ * even for a real estate professional: "California did not conform to this
+ * provision. For California purposes, all rental activities are treated as
+ * passive activities" (ca-3801cr-inst-2025::sec::material-participation-in-real-property-business-irc-section-469-c-7::b01;
+ * "Section 469(c)(7) ... shall not apply", ca-rtc-2025::sec::s17561::a).
+ */
 function line5Of(
   inputs: ResolverInputs,
   buildings: HousingBuildingRow[],
@@ -190,10 +194,7 @@ function line5Of(
 ): { line5?: number; gap?: string } {
   if (statedAsPassiveCredit(inputs)) return { gap: STATED_TWICE_GAP };
   const owned = buildings.filter((row) => (row.credit ?? 0) > 0);
-  const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));
-  if (owned.length > 0 && professional === true) return { gap: PROFESSIONAL_GAP };
   const waits =
-    (owned.length > 0 && professional === undefined) ||
     buildings.some((row) => row.credit === undefined) ||
     rows.some((row) => row.passive === undefined || row.credit === undefined);
   if (waits) return {};
@@ -234,17 +235,11 @@ function missingOf(
   buildings: HousingBuildingRow[],
   rows: HousingPassThroughRow[],
 ): string[] {
-  const owned = buildings.some((row) => (row.credit ?? 0) > 0);
-  const professional = inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional);
   return [
     ...buildings.filter((row) => !buildingComplete(row)).map((row) => row.factKey),
     ...rows.filter((row) => !passThroughComplete(row)).map((row) => row.factKey),
     ...(num(inputs, CA_LOW_INCOME_HOUSING_KEYS.carryover) === undefined
       ? [CA_LOW_INCOME_HOUSING_KEYS.carryover]
-      : []),
-    // Line 5: a building the taxpayer owns is passive unless a real estate professional owns it.
-    ...(owned && booleanFact(professional) === undefined
-      ? [RENTAL_KEYS.realEstateProfessional]
       : []),
   ];
 }

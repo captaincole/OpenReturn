@@ -1,7 +1,10 @@
 import {
+  BUSINESS_INTEREST_LIMIT_KEY,
   RENTAL_KEYS,
   getRemicResidualInterestFacts,
+  miscRentsAndRoyaltiesByProperty,
   rentalsOnReturn,
+  unsettledMiscRentsAndRoyaltiesKeys,
   type RentalFactValue,
 } from "../../facts/index.js";
 import {
@@ -11,6 +14,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { resolve4835Info } from "../4835/resolveInfo.js";
+import { ITEMIZE_KEY } from "../8829/deductionChoice.js";
 import { form8582K1Activities } from "../passThrough/form8582Rows.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
 import type { LimitContext } from "../passThrough/limits.js";
@@ -23,9 +27,11 @@ import {
   selfRentalState,
   spousePropertiesOnReturn,
 } from "../rentals/passive.js";
-import { PROPERTY_COLUMNS, rentalColumnsOf } from "./columns.js";
+import { PROPERTY_COLUMNS, qualifiedJointVentureOpen, rentalColumnsOf } from "./columns.js";
 import type { ScheduleEFilingInfo } from "./filingInfo.js";
-import { netIncomeOrLoss, personalUseUnknown } from "./lines.js";
+import { deductionChoiceNeeded, netIncomeOrLoss, personalUseUnknown } from "./lines.js";
+import { homeCarryoversOpen } from "./personalUse.js";
+import { homeParticipation } from "./totals.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_e";
 
@@ -46,24 +52,49 @@ function missingPropertyAnswer(value: RentalFactValue): boolean {
 }
 
 /*
- * A property whose line 1a–2 answers or personal-use days are unstated, or whose
- * line 21 loss waits on the at-risk answer (irs-1040se-inst-2025::sec::line-21::b01):
+ * A property whose line 1a–2 answers (the QJV election's tests among them) or
+ * personal-use days are unstated, whose
+ * line 21 loss waits on the at-risk answer (irs-1040se-inst-2025::sec::line-21::b01),
+ * a home whose carryovers from last year are unstated (personalUse.ts), or a
+ * real estate professional's home with no participation answer (line 43, totals.ts):
  * ask for the fact again.
  */
 function openPropertyKeys(
   properties: Array<{ key: string; value: RentalFactValue }>,
   professional: boolean | undefined,
+  linked: ReturnType<typeof miscRentsAndRoyaltiesByProperty>,
+  status: string | undefined,
 ): string[] {
   return properties
     .filter(
-      ({ value }) =>
+      ({ key, value }) =>
         missingPropertyAnswer(value) ||
+        qualifiedJointVentureOpen(value, status) ||
+        missingMiscAmount(value, linked.get(key)) ||
         personalUseUnknown(value) ||
+        homeCarryoversOpen(value) ||
         (value.allInvestmentAtRisk === undefined && (netIncomeOrLoss(value) ?? 0) < 0) ||
         formerPassiveActivity(value, professional) ||
+        (professional === true && homeParticipation(value) === undefined) ||
         selfRentalIncomeOverPriorLoss(value),
     )
     .map((property) => property.key);
+}
+
+/*
+ * A property that a 1099-MISC names: line 3 includes its box 1 and line 4 its box
+ * 2 (irs-1040se-inst-2025::sec::line-3::b01, ::line-4::b01). The property fact
+ * states the line, so it must state the amount the form starts.
+ */
+function missingMiscAmount(
+  value: RentalFactValue,
+  misc: { rents: number; royalties: number } | undefined,
+): boolean {
+  if (!misc) return false;
+  return (
+    (misc.rents > 0 && value.rentsReceived === undefined) ||
+    (misc.royalties > 0 && value.royaltiesReceived === undefined)
+  );
 }
 
 /*
@@ -158,8 +189,10 @@ function remicsOnReturn(inputs: ResolverInputs) {
 /*
  * irs-1040se-inst-2025::sec::general-instructions::b01: Schedule E reports income
  * or loss from rental real estate and royalties (Part I), and from partnerships,
- * S corporations, estates, trusts and REMICs (Parts II–IV). The engine has facts
- * for Part I only: a rental or royalty property fact files the schedule. A fact
+ * S corporations, estates, trusts and REMICs (Parts II–IV). Each part has its
+ * facts: a rental or royalty property fact (Part I), a Schedule K-1 (Parts II
+ * and III), a REMIC residual interest (Part IV) and Form 4835 (line 40) each
+ * file the schedule. A fact
  * whose amounts are not numbers leaves the question open, so Cade asks again.
  * Line A asks every filer about payments that require Form 1099, line B only
  * after a yes (irs-1040se-inst-2025::sec::line-a::b01). A spouse's property is on
@@ -199,39 +232,48 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
    * fill (irs-1040se-inst-2025::sec::income-or-loss-from-rental-real::b01): it stays open.
    */
   const overflowKeys = properties.slice(PROPERTY_COLUMNS.length).map((property) => property.key);
+  // MANUAL EDIT: a 1099-MISC's rents or royalties with no place yet leave the schedule open (miscIncome.ts).
+  const miscOpen = unsettledMiscRentsAndRoyaltiesKeys(inputs.facts);
+  const open =
+    malformedKeys.length + k1.malformedKeys.length > 0 || (miscOpen.length > 0 && !files);
   return {
     mustFile: {
       "schedule-e": resolveMustFile(inputs.decisionByKey, {
         explicitKey: MUST_FILE_KEY,
-        fallbacks:
-          malformedKeys.length + k1.malformedKeys.length > 0
-            ? []
-            : [
-                {
-                  rule: "fallback: a rental real estate or royalty property fact, a Schedule K-1, Form 4835, or a REMIC residual interest",
-                  value: files,
-                  triggeredByDecisionKeys: farmRental
-                    ? (form4835?.derivation?.triggeredByDecisionKeys ?? [])
-                    : [],
-                  triggeredByFactKeys: [
-                    ...(farmRental ? (form4835?.derivation?.triggeredByFactKeys ?? []) : []),
-                    ...properties.map((property) => property.key),
-                    ...spouseKeys,
-                    ...k1Keys,
-                    ...k1.spouseKeys,
-                    ...remics.map((remic) => remic.key),
-                  ],
-                },
-              ],
+        fallbacks: open
+          ? []
+          : [
+              {
+                rule: "fallback: a rental real estate or royalty property fact, a Schedule K-1, Form 4835, or a REMIC residual interest",
+                value: files,
+                triggeredByDecisionKeys: farmRental
+                  ? (form4835?.derivation?.triggeredByDecisionKeys ?? [])
+                  : [],
+                triggeredByFactKeys: [
+                  ...(farmRental ? (form4835?.derivation?.triggeredByFactKeys ?? []) : []),
+                  ...properties.map((property) => property.key),
+                  ...spouseKeys,
+                  ...k1Keys,
+                  ...k1.spouseKeys,
+                  ...remics.map((remic) => remic.key),
+                ],
+              },
+            ],
       }),
     },
     missingInputs: {
       "schedule-e": missingInputs({
         ...Object.fromEntries([...malformedKeys, ...spouseKeys].map((key) => [key, undefined])),
         ...Object.fromEntries(
-          openPropertyKeys(columns, professional).map((key) => [key, undefined]),
+          openPropertyKeys(
+            columns,
+            professional,
+            miscRentsAndRoyaltiesByProperty(inputs.facts),
+            status,
+          ).map((key) => [key, undefined]),
         ),
         ...Object.fromEntries(overflowKeys.map((key) => [key, undefined])),
+        ...Object.fromEntries(miscOpen.map((key) => [key, undefined])),
         ...Object.fromEntries(passThroughOpenKeys(inputs).map((key) => [key, undefined])),
         ...Object.fromEntries(
           remics.filter((remic) => remic.missing.length > 0).map((remic) => [remic.key, undefined]),
@@ -239,6 +281,14 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
         ...(rentalFiles ? { [RENTAL_KEYS.paymentsRequire1099]: paymentsRequire1099 } : {}),
         ...passiveAnswers(columns, professional),
         ...(paymentsRequire1099 === true ? { [RENTAL_KEYS.filedRequired1099s]: filed1099s } : {}),
+        // A home's limit with interest or taxes waits on the deduction choice (personalUse.ts).
+        ...(columns.some(({ value }) => deductionChoiceNeeded(value))
+          ? { [ITEMIZE_KEY]: inputs.decisionByKey.get(ITEMIZE_KEY) }
+          : {}),
+        // Lines 12 and 13 of a rental business wait on the Form 8990 answers (rentals/interestLimit.ts).
+        ...(columns.some(({ value }) => value.interestLimitHold?.kind === "waits")
+          ? { [BUSINESS_INTEREST_LIMIT_KEY]: undefined }
+          : {}),
       }),
     },
     rentalProperties: rentalColumns.properties,

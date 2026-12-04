@@ -1,12 +1,16 @@
 /*
  * The current-year credits of Part III as the form enters them: the sources of
  * the resolver (sources.ts) with the lines the engine figures from its own
- * forms (Form 8911 line 3, Form 8936 lines 8 and 21), the research credit
- * limitation and the caps of lines 1e and 1k applied.
+ * forms (Form 8911 line 1, Form 8936 lines 6 and 19: the K-1 credits of their
+ * other lines are sources of their own), the research credit limitation and
+ * the caps of lines 1e and 1k applied.
  */
 
+import type { PassiveCreditActivity } from "../../facts/index.js";
 import { numberOrBlank, prorateDollars, roundDollars, sum } from "../../money.js";
-import { line3Of } from "../8911/credit.js";
+import { partIOf } from "../8911/credit.js";
+import type { VehicleOutcome } from "../8936-schedule-a/lines.js";
+import { outcomesOf } from "../8936/credit.js";
 import { gap, isGap, type Cell } from "./cells.js";
 import type { CurrentCredit } from "./credits.js";
 import type { CreditSource } from "./filingInfo.js";
@@ -21,16 +25,22 @@ const CAPS: ReadonlyArray<[line: string, cap: number]> = [
   ["1k", CHILDCARE_CAP],
 ];
 
-/* The cross-form lines that stand in for a K-1 credit (the K-1 detail and the source form's line). */
+/*
+ * The lines Form 8936 figures for the taxpayer's own vehicles: line 6 (line
+ * 1y) and line 19 (line 1aa). Lines 8 and 21 add the K-1 credits of lines 7
+ * and 20, which Form 3800 takes from the K-1s themselves.
+ */
 const FORM_8936_LINES = {
   new_clean_vehicle: {
     line: "1y",
-    fieldId: "form-8936.0.line.8_business_investment_use_credit",
+    total: "form-8936.0.line.8_business_investment_use_credit",
+    own: "form-8936.0.line.6_business_use_credit_schedule_a",
     k1: "newVehicleCodeAY",
   },
   commercial_clean_vehicle: {
     line: "1aa",
-    fieldId: "form-8936.0.line.21_commercial_vehicle_credit_total",
+    total: "form-8936.0.line.21_commercial_vehicle_credit_total",
+    own: "form-8936.0.line.19_commercial_vehicle_credit_schedule_a",
     k1: "commercialCodeAZ",
   },
 } as const;
@@ -42,31 +52,74 @@ const MISMATCH_GAP =
 const files = (info: Form3800Info, formId: string) => info.mustFile?.[formId]?.value === true;
 const fromDetail = (source: CreditSource, detail: string) => source.fromK1?.detail === detail;
 
-/* Line 1s: Form 8911 line 3, which already holds the K-1 code AO credits (its line 2). */
-function refuelingLine(
-  form: Accessor,
-  info: Form3800Info,
-  sources: CreditSource[],
-): CreditSource[] | undefined {
-  if (!files(info, "form-8911")) return sources;
-  const kept = sources.filter((source) => !fromDetail(source, "refueling_property"));
-  const value = line3Of(form, info);
-  if (value === undefined) return undefined;
-  if (isGap(value) || value > 0) {
-    return [...kept, { credit: { line: "1s", key: "form-8911", amount: value, passive: false } }];
-  }
-  return kept;
+/* The taxpayer's own part of a line as one source, when it holds a credit. */
+const ownSource = (line: string, key: string, amount: number | undefined): CreditSource[] =>
+  amount !== undefined && amount > 0 ? [{ credit: { line, key, amount, passive: false } }] : [];
+
+/* One vehicle's or charger's part of a line, with its passive answer (ownBusinessUse.ts). */
+interface OwnItem {
+  key: string;
+  amount: number | undefined;
+  passive?: boolean;
+  activity?: PassiveCreditActivity;
 }
-/* Lines 1y and 1aa: Form 8936 lines 8 and 21, which hold the K-1 credits Form 8936 states. */
+
+/*
+ * The own part of a line: each vehicle or charger whose business use is in a
+ * passive activity is a passive source of its own (column (d), Form
+ * 8582-CR); the rest stays one nonpassive source.
+ */
+function ownSources(line: string, key: string, total: number | undefined, items: OwnItem[]) {
+  if (total === undefined || total <= 0) return [];
+  const passive = items.filter((item) => item.passive === true && (item.amount ?? 0) > 0);
+  const passiveSources: CreditSource[] = passive.map((item) => ({
+    credit: {
+      line,
+      key: item.key,
+      amount: item.amount ?? 0,
+      passive: true,
+      activity: item.activity,
+    },
+  }));
+  const rest = total - sum(...passive.map((item) => item.amount));
+  return [...ownSource(line, key, rest), ...passiveSources];
+}
+
+/*
+ * Line 1s: Form 8911 line 3 is line 1 (the taxpayer's own properties) plus
+ * line 2 (the K-1 code AO credits). The K-1 credits stay sources of their own,
+ * with each entity's EIN and passive answer (sources.ts), so a passive one
+ * goes in column (d) and through Form 8582-CR ("Credits subject to the passive
+ * activity limit", irs-3800-face-2025::sec::face-part-i::b01); this adds line
+ * 1. Undefined while a Schedule A waits.
+ */
+function refuelingLine(info: Form3800Info, sources: CreditSource[]): CreditSource[] | undefined {
+  if (!files(info, "form-8911")) return sources;
+  const partI = partIOf(info);
+  if (partI === undefined) return undefined;
+  const chargers = (info.refuelingSchedulesA ?? []).map((sheet) => ({
+    key: sheet.factKey,
+    amount: sheet.lines.line16,
+    passive: sheet.property.passive,
+    activity: sheet.property.passiveActivity,
+  }));
+  return [...sources, ...ownSources("1s", "form-8911", partI.line1, chargers)];
+}
+
+/*
+ * Lines 1y and 1aa: Form 8936 lines 8 and 21. Line 6 (19) is the taxpayer's
+ * own vehicles; the K-1 credits of line 7 (20) stay sources of their own, as
+ * on line 1s, and must equal the amount Form 8936 states for them.
+ */
 function cleanVehicleLine(
   form: Accessor,
   info: Form3800Info,
   sources: CreditSource[],
   detail: keyof typeof FORM_8936_LINES,
 ): CreditSource[] {
-  const { line, fieldId, k1 } = FORM_8936_LINES[detail];
+  const { line, total, own, k1 } = FORM_8936_LINES[detail];
   const fromK1 = sources.filter((source) => fromDetail(source, detail));
-  const value = files(info, "form-8936") ? numberOrBlank(form[fieldId]) : undefined;
+  const value = files(info, "form-8936") ? numberOrBlank(form[total]) : undefined;
   if (value === undefined || value <= 0) {
     if (detail === "commercial_clean_vehicle") return sources;
     return sources.map((source) =>
@@ -75,10 +128,28 @@ function cleanVehicleLine(
   }
   const stated = info.cleanVehicleAnswers?.k1Credits?.[k1] ?? 0;
   const onK1s = sum(...fromK1.map((source) => source.credit.amount));
-  const amount: Cell =
-    fromK1.length > 0 && roundDollars(stated) !== onK1s ? gap(MISMATCH_GAP) : value;
-  const kept = sources.filter((source) => !fromDetail(source, detail));
-  return [...kept, { credit: { line, key: "form-8936", amount, passive: false } }];
+  const mismatch = fromK1.length > 0 && roundDollars(stated) !== onK1s;
+  const checked = sources.map((source) =>
+    mismatch && fromDetail(source, detail)
+      ? { ...source, credit: { ...source.credit, amount: gap(MISMATCH_GAP) } }
+      : source,
+  );
+  const outcomes = outcomesOf(form, info);
+  const vehicles = Array.isArray(outcomes)
+    ? (info.cleanVehicles ?? []).map((vehicle, index) => ({
+        key: vehicle.key,
+        amount: vehicleCredit(outcomes[index], detail),
+        passive: vehicle.value.passive,
+        activity: vehicle.value.passiveActivity,
+      }))
+    : [];
+  return [...checked, ...ownSources(line, "form-8936", numberOrBlank(form[own]), vehicles)];
+}
+
+/* A vehicle's part of line 6 (Schedule A line 11) or line 19 (Schedule A line 26). */
+function vehicleCredit(outcome: VehicleOutcome | undefined, detail: keyof typeof FORM_8936_LINES) {
+  if (detail === "new_clean_vehicle") return outcome?.kind === "new" ? outcome.line11 : undefined;
+  return outcome?.kind === "commercial" ? outcome.line26 : undefined;
 }
 
 /*
@@ -146,7 +217,7 @@ export function currentCreditsOf(
   line11: Cell,
 ): CurrentCredit[] | undefined {
   const sources = info.form3800Sources?.current ?? [];
-  const refueling = refuelingLine(form, info, sources);
+  const refueling = refuelingLine(info, sources);
   if (refueling === undefined) return undefined;
   const vehicles = cleanVehicleLine(
     form,

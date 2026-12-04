@@ -7,7 +7,7 @@
 
 import { isUnsupported } from "../../../lineAmount.js";
 import { atLeast, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone } from "../../../types.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRForm, type Form540NRLine } from "./form540NRBinding.js";
 import { line55Outcome } from "./householdCredits.js";
@@ -24,8 +24,8 @@ export const line50ChildDependentCareCredit: Form540NRLine<
 /*
  * Lines 58 to 60: the other special credits, by name and code, or Schedule P
  * (540NR) for more than two (ca-540nr-booklet-2025::sec::part-ii::b02). The
- * credit forms the engine has (FTB 3507, FTB 3510, FTB 3531, FTB 3541, FTB 3547, FTB
- * 3554, FTB 3801-CR, FTB 3804-CR, FTB 3814, FTB 3820, FTB 3821, FTB 3831, Schedule S) file with Form 540 only; the others have no facts. As
+ * credit forms the engine has (every credit of Form 540 lines 43 to 45,
+ * 540/credits.ts) are figured for Form 540 only; the others have no facts. As
  * on Form 540 lines 43 to 45, the lines are a gap: a blank could hide a
  * credit. Schedule P (540NR) has rules, but each of its credit rows takes one
  * of these forms (schedule-p-540nr/partIII.ts), so line 60 stays a gap.
@@ -44,13 +44,24 @@ const OTHER_CREDIT_FORMS = [
   "form-3821",
   "form-3820",
   "form-3804-cr",
+  "form-3503",
+  "form-3521",
+  "form-3523",
+  "form-3548",
+  "form-3592",
+  "form-3805z",
+  "form-3807",
+  "form-3808",
+  "form-3809",
+  "form-3835",
   "schedule-s",
 ];
 const OTHER_CREDITS_GAP =
   "Lines 58 to 60 take the other special credits of the Credit Chart; the engine figures none of them on Form 540NR yet.";
 
+// No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
 function otherCreditsGap(info: Parameters<typeof gapFor>[0]) {
-  return gapFor(info, ...OTHER_CREDIT_FORMS) ?? unsupported(OTHER_CREDITS_GAP);
+  return gapFor(info, ...OTHER_CREDIT_FORMS) ?? assumedNone(OTHER_CREDITS_GAP);
 }
 
 export const line58CreditName: Form540NRLine<"2.line.58_credit_name"> = (_, info) =>
@@ -66,7 +77,7 @@ export const line59CreditCode: Form540NRLine<"2.line.59_credit_code"> = (_, info
 export const line59CreditAmount: Form540NRLine<"2.line.59_credit_amount"> = (_, info) =>
   otherCreditsGap(info);
 export const line60SchedulePCredits: Form540NRLine<"2.line.60_schedule_p_credits"> = (_, info) =>
-  gapFor(info, ...OTHER_CREDIT_FORMS) ?? unsupported(OTHER_CREDITS_GAP);
+  otherCreditsGap(info);
 
 /*
  * The credit forms a credit line takes. With one of them needed the credits

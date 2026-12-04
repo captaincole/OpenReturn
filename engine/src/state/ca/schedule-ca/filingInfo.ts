@@ -11,9 +11,12 @@ import type { Schedule1FilingInfo } from "../../../federal/schedule-1/filingInfo
 import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
 import type { ScheduleFFilingInfo } from "../../../federal/schedule-f/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import type { Form3461FilingInfo } from "../3461/filingInfo.js";
 import type { Form3801FilingInfo } from "../3801/filingInfo.js";
 import type { Form3803FilingInfo } from "../3803/filingInfo.js";
 import type { Form3913FilingInfo } from "../3913/filingInfo.js";
+import type { Form540FilingInfo } from "../540/filingInfo.js";
+import type { Form540NRFilingInfo } from "../540nr/filingInfo.js";
 import type { Form5870AFilingInfo } from "../5870a/filingInfo.js";
 import type { ScheduleD1FilingInfo } from "../schedule-d-1/filingInfo.js";
 import type { ScheduleDCaFilingInfo } from "../schedule-d-ca/filingInfo.js";
@@ -32,8 +35,14 @@ export interface ScheduleCaFilingInfo
     Form3801FilingInfo,
     Pick<Form2106FilingInfo, "form2106Totals" | "form2106TotalsGap">,
     Pick<Form8889FilingInfo, "hsaEmployerContributions">,
-    // Line 29: the Itemized Deductions Worksheet takes the gambling losses out of line 16.
-    Pick<ScheduleAFilingInfo, "increasedStandardDeduction" | "disasterLossGap" | "gamblingLosses">,
+    /*
+     * Line 29: the Itemized Deductions Worksheet takes the gambling losses out of line 16.
+     * Line 12 column B: the gifts by limit, for California's 30% limit on conservation contributions.
+     */
+    Pick<
+      ScheduleAFilingInfo,
+      "increasedStandardDeduction" | "disasterLossGap" | "gamblingLosses" | "giftLimits"
+    >,
     Pick<ScheduleDCaFilingInfo, "scheduleDCaFigures">,
     Pick<Form3803FilingInfo, "childIncomeLine8z">,
     Pick<ScheduleFFilingInfo, "farms">,
@@ -46,6 +55,8 @@ export interface ScheduleCaFilingInfo
       | "caMovingTotalsGap"
     >,
     Pick<ScheduleG1FilingInfo, "scheduleG1CaSubtraction">,
+    // Lines 10 and 27 wait while FTB 3461 waits for an answer (partIWaits.ts).
+    Pick<Form3461FilingInfo, "form3461">,
     // Line 4 reads Form 4797 line 18b and Schedule D-1 line 21; line 3 the Part IV difference.
     Pick<
       Form4797FilingInfo,
@@ -67,7 +78,12 @@ export interface ScheduleCaFilingInfo
       | "alimonyPaidDeductible"
       | "alimonyPaidAgreementDate"
       | "alimonyRecipientSsn"
+      // Line 8z: a treaty exemption waits for its California answer (treatyAnswers.ts).
+      | "otherIncomeItems"
     >,
+    // Line 30: the answers that change the standard deduction (standardDeduction.ts).
+    Pick<Form540FilingInfo, "form540Answers">,
+    Pick<Form540NRFilingInfo, "form540NRAnswers">,
     // The columns B and C the taxpayer states, and lines 19, 20 and 27 of Part II.
     ScheduleCaStatedInfo {
   /** Part II line 21: investment fees (misc_deductions.investment_fees), a California-only deduction. */
@@ -86,7 +102,15 @@ export interface ScheduleCaFilingInfo
   caDisabledAccessCredit?: number | { gap: string } | { waits: true };
   /** Line 6 column B: the farms' Forms 5884 and 8844 credits and the labor hired they took off Schedule F line 22; undefined with none. */
   caFarmLaborCredits?: { credit: number; reduction: number };
+  /** Line 6 column B: what the federal Form 8881 credit took off the farms' expenses (farmPlanCredit.ts); undefined with none. */
+  caFarmPlanCredit?: number;
   /** Line 3 (businesses) and line 5 (rentals) columns B and C: the FTB 3885A differences. */
   businessDepreciationAdjustment?: DepreciationAdjustment;
   rentalDepreciationAdjustment?: DepreciationAdjustment;
+  /** Line 3: a Schedule C business the owner does not materially participate in (a passive activity). */
+  caPassiveBusiness?: boolean;
+  /** Line 5 columns B and C: the K-1s' California adjustments (column (c)) in total, signed; "waits" while one is not stated; undefined with no K-1. */
+  caK1ScheduleEAdjustment?: number | "waits";
+  /** Line 6 columns B and C: each farm's stated depreciation against its californiaDepreciation. */
+  farmDepreciationAdjustment?: DepreciationAdjustment;
 }

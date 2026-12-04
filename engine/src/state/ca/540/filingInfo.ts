@@ -24,6 +24,7 @@ import type { Form3853FilingInfo } from "../3853/filingInfo.js";
 import type { Form5870AFilingInfo } from "../5870a/filingInfo.js";
 import type { ScheduleRdpFilingInfo } from "../schedule-rdp/filingInfo.js";
 import type { ScheduleSFilingInfo } from "../schedule-s/filingInfo.js";
+import type { Form540OtherTaxInputs } from "./otherTaxAnswers.js";
 
 /**
  * Line 10's Dependents table reads Schedule 8812's `dependents` slot, and
@@ -53,7 +54,7 @@ export interface Form540FilingInfo
 
   /** W-2 Box 16 sum. */
   w2StateWages?: Money;
-  /** W-2 Box 17 sum. */
+  /** W-2 box 17 sum of the W-2s whose box 15 is California or blank (withholding.ts). */
   w2StateWithholding?: Money;
   /** Line 71: California tax withheld on the W-2G and the 1099s (withholding.ts), cents kept. */
   caWithholdingOtherForms?: number;
@@ -73,6 +74,8 @@ export interface Form540FilingInfo
   refundFullOverpaymentCA?: boolean;
   /** The stated answers the rest of the form reads (answers.ts); undefined when Form 540 does not file. */
   form540Answers?: Form540Answers;
+  /** Line 63's NQDC tax and section 453A interest inputs (otherTaxAnswers.ts); undefined when Form 540 does not file. */
+  form540OtherTaxes?: Form540OtherTaxInputs;
 }
 
 /* The yes/no choices on Sides 5 and 6 (facts/kinds/caReturnElections.ts). */
@@ -95,6 +98,8 @@ export interface Form540HeaderAnswers {
   foreignAddress?: ForeignAddressFactValue;
   principalResidence?: PrincipalResidenceFactValue;
   qualifyingSurvivingSpouseChildName?: string;
+  /* The county and residence section is completed only after a 2024 resident return (principalResidence.ts). */
+  filedPriorYearResidentReturn?: boolean;
 }
 
 export interface Form540Answers {
@@ -102,6 +107,9 @@ export interface Form540Answers {
   /* Line 6 (facts/kinds/caDependentOfAnother.ts); undefined when not stated. */
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
+  /* A separate return: the spouse/RDP itemizes (line 18), has no gross income (line 8) (facts/kinds/caSeparateReturnSpouse.ts). */
+  spouseItemizes?: boolean;
+  spouseNoGrossIncome?: boolean;
   /* Line 46: the Nonrefundable Renter's Credit Qualification Record. */
   rentersRecord?: CaRentersCreditFactValue;
   /* Line 73: Forms 592-B and 593, cents kept (facts/kinds/caReturnAmounts.ts). */

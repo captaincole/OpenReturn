@@ -3,7 +3,7 @@
 import { defineForm } from "../../defineForm.js";
 import { isUnsupported, sumWhenAllKnown } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
+import { assumedNone, unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
 import { scheduleOneLine4FromForm4684 } from "../4684/receivers.js";
 import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
@@ -13,7 +13,7 @@ import { files8853, form8853Total } from "../8853/results.js";
 import { line13OverCopies } from "../8889/priorExcess.js";
 import { sumOverCopies } from "../8889/results.js";
 import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
-import { spouseSelfEmploymentGap } from "../schedule-se/spouse.js";
+import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { answerBindings } from "./answerBindings.js";
 import { canceledDebtHold, line8c } from "./canceledDebt.js";
 import { line12 } from "./employeeBusinessExpenses.js";
@@ -53,7 +53,8 @@ export function register(): void {
         if (form4797Files(info)) return scheduleOneLine4(info, (fieldId) => form[fieldId]);
         const casualty = scheduleOneLine4FromForm4684(info);
         if (casualty.amount !== undefined || casualty.waits) return casualty.amount;
-        return unsupported(NO_FORM_4797_LINE_4);
+        // With neither form no input says the line applies: a reader counts the gap as nothing (gapsOnRead.ts).
+        return assumedNone(NO_FORM_4797_LINE_4);
       },
       "0.line.4_form_4797": (form, info) => {
         if (!form4797Files(info)) return unsupported(NO_FORM_4797_BOX);
@@ -75,18 +76,14 @@ export function register(): void {
         return typeof line41 === "number" ? line41 : undefined;
       },
       /*
-       * MANUAL EDIT: line 15 = Schedule SE line 13; blank when Schedule SE is not filed.
-       * A gap when Form 4563 excludes self-employment income next to it (federal/4563/receivers.ts),
-       * or when a joint return's spouse owes self-employment tax (federal/schedule-se/spouse.ts).
+       * MANUAL EDIT: line 15 = Schedule SE line 13, of each spouse's Schedule SE
+       * on a joint return (federal/schedule-se/copies.ts); blank when Schedule SE
+       * is not filed. A gap when Form 4563 excludes self-employment income next
+       * to it (federal/4563/receivers.ts).
        */
-      "1.line.15": (form, info) => {
-        const line13 = form["schedule-se.0.line.13"];
-        return (
-          selfEmploymentDeductionGap(info) ??
-          spouseSelfEmploymentGap(info) ??
-          (typeof line13 === "number" ? line13 : undefined)
-        );
-      },
+      "1.line.15": (form, info) =>
+        selfEmploymentDeductionGap(info) ??
+        withLaterScheduleSECopies(form["schedule-se.0.line.13"], info, "0.line.13"),
       // MANUAL EDIT: lines 2a, 2b, 8h, 8i, 8k, 8z, 16, 19a–20 and 24a–24i from the answers (answerBindings.ts).
       ...answerBindings(),
       // MANUAL EDIT: lines 1, 7's repayment, 8j–8v, 24b, 24c, 24g, 24k, 24z and the header (remainingBindings.ts).
@@ -153,12 +150,14 @@ export function register(): void {
               "0.line.12_taxable_medicare_advantage_distributions",
               "1.line.26_taxable_payments",
             ])
-          : unsupported(NO_FORM_8853_LINE_8E),
+          : // Without Form 8853 no input says the line applies: a reader counts the gap as nothing.
+            assumedNone(NO_FORM_8853_LINE_8E),
       // MANUAL EDIT: line 23 = Form 8853 line 5 (irs-1040-inst-2025::sec::line-23::b01; the 8853 form).
       "1.line.23": (_, info) =>
         files8853(info)
           ? form8853Total(info, ["0.line.5_archer_msa_deduction"])
-          : unsupported(NO_FORM_8853_LINE_23),
+          : // Without Form 8853 no input says the line applies: a reader counts the gap as nothing.
+            assumedNone(NO_FORM_8853_LINE_23),
       // MANUAL EDIT: Form 8889 lines 16 and 20 of each spouse's form (federal/8889/results.ts).
       "0.line.8f": (_, info) =>
         sumWhenAllKnown(
@@ -221,7 +220,7 @@ export function register(): void {
        * amount on Schedule 1 (Form 1040), line 13" (irs-8889-inst-2025::sec::how-to-complete-part-i::b01),
        * with the prior-year excess Form 5329 line 43 absorbs (8889/priorExcess.ts).
        */
-      "1.line.13": (form, info) => line13OverCopies(form, info),
+      "1.line.13": (_, info) => line13OverCopies(info),
       // MANUAL EDIT: line 14 and its storage-fees box (movingExpenses.ts).
       "1.line.14": line14,
       "1.line.14_storage_fees_only": storageFeesOnlyBox,

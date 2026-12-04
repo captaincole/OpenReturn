@@ -10,8 +10,9 @@
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
-import { numberOrBlank, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { employerExcessInFederalIncome } from "../../../federal/8889/otherIncome.js";
+import { atLeast, numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
 import type { ScheduleCa } from "./types.js";
@@ -19,14 +20,29 @@ import type { ScheduleCa } from "./types.js";
 type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
 
 const LINE_1H_ADDITIONS_GAP =
-  "CA additions for 'other earned income' (line 1h) depend on taxpayer-specific scenarios (e.g. employer HSA contributions) that have no ingested fact path yet.";
+  "Line 1h column C: no other earned income that California taxes is on the return (no employer HSA contribution in W-2 box 12 code W, no FTB 3913 excess reimbursement, no stated amount).";
 const LINE_14_ADDITIONS_GAP =
-  "CA moving expense addition (for non-military taxpayers who can deduct under CA but not federal) requires FTB 3913 data — no FTB 3913 ingestion path exists yet.";
+  "Line 14 column C: no FTB 3913 files on this return, so no California moving expense deduction applies.";
 const LINE_26_ADDITIONS_GAP =
-  "Line 26 col C — aggregates 11-23+25 col C; all upstream rows are unsupported.";
+  "Line 26 column C: no Section C line has a column C amount on this return.";
 
 /* Line 1h: "Identify the type of other earned income" (ca-540-sched-ca-inst-2025::sec::h-other-earned-income::b01). */
 const MOVING_EXCESS_TYPE = "FTB 3913 excess reimbursement";
+const EMPLOYER_HSA_TYPE = "Employer HSA contribution";
+
+/*
+ * California does not conform to HSAs: "Enter the amount of any employer HSA
+ * contribution from federal Form W-2 ... box 12, code W on line 1h, column C"
+ * (ca-540-sched-ca-inst-2025::sec::h-other-earned-income::b02). Rounded; blank with none.
+ * Less the excess employer contributions that federal income already holds
+ * (W-2 box 1 or Schedule 1 line 8z, 8889/otherIncome.ts): column A has them.
+ */
+function employerHsa(info: ScheduleCaFilingInfo): number | undefined {
+  const amount = info.hsaEmployerContributions;
+  if (amount === undefined || amount <= 0) return undefined;
+  const notFederal = atLeast(0, roundDollars(amount) - employerExcessInFederalIncome(info));
+  return notFederal > 0 ? notFederal : undefined;
+}
 
 /* Line 26 column C: "Add line 11 through line 23 and line 25" (line-11-through-line-25::b08). */
 const SECTION_C_ADDITIONS = [
@@ -58,6 +74,7 @@ function line1hIncomeType(form: FormAccessor<ScheduleCa>, info: ScheduleCaFiling
   const federal = form["form-1040.line.1h_type"];
   const types = [
     typeof federal === "string" ? federal : undefined,
+    employerHsa(info) === undefined ? undefined : EMPLOYER_HSA_TYPE,
     files3913(info) && info.caMovingReimbursementExcess !== undefined
       ? MOVING_EXCESS_TYPE
       : undefined,
@@ -67,17 +84,18 @@ function line1hIncomeType(form: FormAccessor<ScheduleCa>, info: ScheduleCaFiling
 }
 
 /*
- * Line 1h column C: the excess reimbursement of a non-military FTB 3913, plus
- * the other earned income California taxes as stated (statedAdjustments.ts).
- * With neither, the line keeps its reason.
+ * Line 1h column C: the employer HSA contribution, the excess reimbursement of
+ * a non-military FTB 3913, and the other earned income California taxes as
+ * stated (statedAdjustments.ts). With none, the line keeps its reason.
  */
 function line1hColumnC(info: ScheduleCaFilingInfo) {
-  const stated = statedAddition(info, "1h");
-  if (!files3913(info)) return stated ?? unsupported(LINE_1H_ADDITIONS_GAP);
+  const known = sumOrBlank(employerHsa(info), statedAddition(info, "1h"));
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (!files3913(info)) return known ?? assumedNone(LINE_1H_ADDITIONS_GAP);
   const excess = fromForm3913(info, info.caMovingReimbursementExcess);
   if (typeof excess === "object" || info.caMovingWaits) return excess;
-  if (excess === undefined && stated === undefined) return unsupported(LINE_1H_ADDITIONS_GAP);
-  return sumOrBlank(excess, stated);
+  if (excess === undefined && known === undefined) return assumedNone(LINE_1H_ADDITIONS_GAP);
+  return sumOrBlank(excess, known);
 }
 
 export const movingExpenseBindings: Bindings = {
@@ -87,14 +105,16 @@ export const movingExpenseBindings: Bindings = {
   "2.line.c14_additions": (_, info) =>
     files3913(info)
       ? fromForm3913(info, info.caMovingExpenseDeduction)
-      : unsupported(LINE_14_ADDITIONS_GAP),
+      : // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
+        assumedNone(LINE_14_ADDITIONS_GAP),
   /*
-   * Line 26 column C with an FTB 3913: the column C lines the engine figures
-   * (line 14, line 21); the others have no facts and read as blank, as in column B.
+   * Line 26 column C: the Section C lines with a column C rule (lines 12, 14,
+   * 19a, 20, 21 and 25); the others have no column C amount, as in column B.
    */
   // MANUAL EDIT: also with an amount on another column C line (alimony.ts, partIStated.ts).
   "3.line.c26_additions": (form, info) =>
     files3913(info) || SECTION_C_ADDITIONS.some((id) => numberOrBlank(form[id]) !== undefined)
       ? sumOrBlank(...SECTION_C_ADDITIONS.map((id) => form[id]))
-      : unsupported(LINE_26_ADDITIONS_GAP),
+      : // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts)
+        assumedNone(LINE_26_ADDITIONS_GAP),
 };

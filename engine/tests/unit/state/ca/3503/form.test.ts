@@ -195,8 +195,8 @@ describe("FTB 3503 lines", () => {
     expect(run.line("7b_total_credit_assigned")).toBe(0);
     expect(run.line("7c_credit_elected_refundable")).toBe(0);
     expect(run.line("8_credit_carryover_future_years")).toBe(93151 - tax);
-    expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("213");
-    expect(run.value("schedule-p", "3.part3.16_credit_used_col_b")).toBe(tax);
+    // One credit, no AMT: Schedule P (540) does not file (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).
+    expect(run.files("schedule-p")).toBe(false);
     expect(run.form540("43_credit_code")).toBe("213");
     expect(run.form540("43_credit_amount")).toBe(tax);
     expect(run.form540("48_tax_after_credits")).toBe(0);
@@ -267,9 +267,43 @@ describe("FTB 3503 gaps", () => {
   });
 
   it("gifts over 50% of federal AGI make Schedule CA line 12 column B a gap", () => {
-    const run = evaluate(facts({ add: [row("charitable", "charitable.cash", 100000)] }));
+    // Cash of $180,000 to 50% limit organizations: the federal 60% limit allows all of it, over half of AGI.
+    const run = evaluate(facts({ add: [row("charitable", "charitable.cash", 180000)] }));
     expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toMatch(
       /50% of federal AGI/,
+    );
+  });
+});
+
+/*
+ * schedule-ca-F44: "California law limits the amount of qualified conservation
+ * contribution deductions to no more than 30% of federal AGI"
+ * (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01).
+ * kari's $67,500 land is capital gain property at 30%; a conservation easement
+ * joins it there for California.
+ */
+describe("schedule-ca-F44: a conservation easement next to the FTB 3503 land", () => {
+  const easement = (fairMarketValue: number) =>
+    row("charitable", makeNoncashGiftFactKey("ridge-easement"), {
+      ...(baseFact(GIFT_KEY).value as Record<string, unknown>),
+      propertyType: "conservation",
+      description: "Conservation easement on 20 acres of ridge land",
+      costBasis: 5000,
+      fairMarketValue,
+      stateTaxCredit: undefined,
+    });
+
+  it("$20,000: $87,500 is under 30% of the $320,000 AGI, so column B stays the land's $67,500", () => {
+    const run = evaluate(facts({ add: [easement(20000)] }));
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(87500);
+    expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(67500);
+  });
+
+  it("$40,000: $107,500 is over $96,000, so California's 30% limit may bind: column B is a gap", () => {
+    const run = evaluate(facts({ add: [easement(40000)] }));
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(107500);
+    expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toMatch(
+      /30% of federal AGI/,
     );
   });
 });
@@ -286,7 +320,8 @@ describe("Schedule CA (540) and the federal deduction", () => {
     const gift = baseFact(GIFT_KEY);
     const { stateTaxCredit: _credit, ...withoutCredit } = gift.value as Record<string, unknown>;
     const run = evaluate(facts({ drop: isHeritageKey, add: [{ ...gift, value: withoutCredit }] }));
-    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(150000);
+    // The land at its full $150,000 is capital gain property: 30% of $320,000 AGI (Pub. 526 Worksheet 2).
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(96000);
     expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toBe(
       "Line 12 col B (the CA 50%-of-AGI contribution limit, conservation easements at 30%) needs the contribution limitation worksheet with CA percentages; not modeled.",
     );

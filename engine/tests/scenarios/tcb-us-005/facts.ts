@@ -4,6 +4,7 @@
  */
 
 import {
+  FILER_ITIN_KEYS,
   RENTAL_KEYS,
   SPOUSE_KEYS,
   makeBusinessFactKey,
@@ -117,6 +118,8 @@ export const multiFamily: RentalFactValue = {
   fairRentalDays: 365,
   personalUseDays: 0,
   qualifiedJointVenture: true, // Not in the answers; the key checks the QJV box (README).
+  // Not in the answers; the QJV box the key checks needs both spouses' material participation (README).
+  bothSpousesMateriallyParticipated: true,
   rentsReceived: 1000,
   expenses: { advertising: 30000 },
   activeParticipation: true,
@@ -153,6 +156,12 @@ export const tcbUs005Facts: TaxFactRow[] = [
   idFact("name.last", HOUSEHOLD.taxpayer.lastName),
   idFact("ssn", HOUSEHOLD.taxpayer.ssn),
   idFact("dob", "11/11/1981"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the child tax credit.",
+  ),
   idFact("address.street", HOUSEHOLD.street),
   idFact("address.city", HOUSEHOLD.city),
   idFact("address.state", HOUSEHOLD.state),

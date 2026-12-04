@@ -264,6 +264,18 @@ export const bashereFacts: TaxFactRow[] = [
   fact("charitable", "charitable.cash", 0, `${VERBAL}: no gifts to charity.`),
   fact("charitable", "charitable.noncash", 0, `${VERBAL}: no gifts to charity.`),
   fact("charitable", "charitable.carryover", 0, `${VERBAL}: no carryover from 2024.`),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: no state or local estimated tax paid in 2025.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
   fact("medical", "medical.expenses_total", 0, `${VERBAL}: small medical bills only.`),
   fact("state_local_tax", "state_local_tax.personal_property", 0, `${VERBAL}: none.`),
   fact("education", COLLEGE_1098T_KEY, college1098T, "1098-T (docs/01-mission-trail-1098-t.pdf)."),

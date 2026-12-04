@@ -21,7 +21,7 @@
 
 import type { BindingFn } from "../../../defineForm.js";
 import { numberOrBlank, sum } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { assumedNone } from "../../../types.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { carryoverDeductions, type Info as Form3805VInfo } from "../3805v/figures.js";
 import type { PriorYearLines } from "../3805v/partIII.js";
@@ -60,11 +60,9 @@ function federalNol(form: Record<string, unknown>): number | undefined {
 }
 
 /* With none of FTB 3805Z, FTB 3807 and FTB 3809: main's reason, word for word. */
-const LINE_9B3_UNSUPPORTED = unsupported(
+// No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+const LINE_9B3_UNSUPPORTED = assumedNone(
   "CA-specific NOL deduction from FTB Forms 3805Z, 3807, or 3809 — no ingestion path for these FTB enterprise-zone NOL forms exists yet.",
-);
-const TWO_NOL_DEDUCTIONS = unsupported(
-  "Line 9b3 with an FTB 3805V NOL deduction on line 9b2: FTB 3805V's modified taxable income does not take the LAMBRA NOL deduction off first, and no text sets the order of the two deductions; the engine does not figure both.",
 );
 
 /*
@@ -86,12 +84,12 @@ function enterpriseZoneNolDeduction(form: Record<string, unknown>, info: Info) {
  * FTB 3807 line 3b, the LAMBRA NOL deduction: the same sentence on the FTB
  * 3807 form face (ca-3807-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations::b04).
  * Figured from FTB 3807's Worksheet II (3807/figures.ts); 0 with no FTB 3807.
+ * Line 9b3 comes before the FTB 3805V deductions: FTB 3805V's MTI starts
+ * from Form 540 line 17, after line 9b3 (3805v/figures.ts, schedule-ca-F27).
  */
 function lambraLine3b(form: Record<string, unknown>, info: Info) {
   if (!files3807(info)) return 0;
-  const lambra = lambraNolDeduction((fieldId) => form[fieldId], info);
-  if (typeof lambra !== "number" || lambra <= 0) return lambra;
-  return (numberOrBlank(form["2.line.b9b2_subtractions"]) ?? 0) > 0 ? TWO_NOL_DEDUCTIONS : lambra;
+  return lambraNolDeduction((fieldId) => form[fieldId], info);
 }
 
 /*
@@ -110,7 +108,8 @@ function ttaLine3b(form: Record<string, unknown>, info: Info) {
  * forms: FTB 3805Z ... line 3b, FTB 3807 ... line 3b, FTB 3809 ... line 3b"
  * (ca-540-sched-ca-inst-2025::sec::line-9b3-nol-deduction-from-form-ftb-3805z-ftb-3807-or-ftb-3809::b01).
  * The three deductions add; each is limited by its own zone's income, so
- * none changes another. Blank when none deducts anything.
+ * none changes another, and FTB 3805V's MTI is figured after them, so lines
+ * 9b1 and 9b2 never deduct the same income again. Blank when none deducts anything.
  */
 function line9b3(form: Record<string, unknown>, info: Info) {
   if (!files3805Z(info) && !files3807(info) && !files3809(info)) return LINE_9B3_UNSUPPORTED;

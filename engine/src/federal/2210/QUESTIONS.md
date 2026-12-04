@@ -77,11 +77,12 @@ The Part III columns are not a limit (item 17).
 - Default: Schedule AI is unsupported with a Schedule 1-A deduction, Form 8615, a Form 4952 line 4g election, or an amount on Schedule 2 line 1z.
 - Changes dollars: not applicable (unsupported).
 - Not now: each case needs a per-period amount that no fact holds yet, and no scenario combines it with the annualized method.
+- Done (law audit 2210-F14 to F18, `annualizedTax.ts`, `scheduleAIInputs.ts`): line 14 of column (d) is Form 1040's own tax on income (the Schedule D Tax Worksheet, the Foreign Earned Income Tax Worksheet, Schedule J); columns (a)–(c) run the same worksheets on the period's annualized amounts, with the period fact's `twentyEightPercentRateGain`, `unrecapturedSection1250Gain`, `foreignExcludedIncome` and `electedFarmIncome` (absent: none). Line 14 takes 75% of a section 1062(a) liability off each column whose period includes the sale (`farmer_estimated_tax.section_1062_income_date`). Column (d) line 16 adds what Form 1040 line 16 adds to the tax on income (Forms 8814, 4972, 8621, 8978, an education credit recapture). A Schedule J election with a capital gain part (line 2b) is unsupported in a period that has elected farm income.
 
 ## 11. Schedule AI column (d) line 18 (kind 2, no work)
 
 - Source: "the same type of credits as allowed on Form 2210, Part I, lines 1 and 3" (line-18::b01).
-- Default: Form 1040 line 18 minus line 22 (the nonrefundable credits that line 22 used) plus Part I line 3.
+- Default: Form 1040 line 18 minus line 22 (the nonrefundable credits that line 22 used) plus Part I line 3 without its section 1062 part (line 14 takes that).
 - Changes dollars: no; it keeps column (d) line 19 equal to Part I line 4.
 
 ## 12. The 2024 AGI for the 110% test after a change to or from a joint return
@@ -99,23 +100,24 @@ The Part III columns are not a limit (item 17).
 
 ## 14. Smaller defaults (kind 2)
 
-Not now: each needs a fact the engine does not have (a payment date for a 2024 balance, a section 965 or 1062 election), and no scenario has one.
+Not now: each needs a fact the engine does not have (a section 965 election), and no scenario has one.
 
 
-- The 2024 overpayment applied always counts on April 15, 2025; the engine has no date for a 2024 balance paid later (table-1-estimated-tax-payments::b02). Changes dollars: rarely.
-- Section 965 net tax liability and section 1062(a) elections are not taken out or added (line-1::b01, line-3::b01): the engine has no facts for them. Changes dollars: only with those elections.
+- The 2024 overpayment applied counts on April 15, 2025, unless `estimated_tax.prior_year_overpayment_paid_on` states the later day of the payment that made it; it then counts on that day (table-1-estimated-tax-payments::b02; law audit 2210-F4).
+- Section 965 net tax liability is not taken out (line-1::b01): the engine has no fact for it. Changes dollars: only with that election. A section 1062(a) election is read from `farmer_estimated_tax.section_1062_net_tax_liability`: line 3 adds 75% of it (law audit 2210-F3).
+- The payment with the return counts on the day stated by `estimated_tax_penalty.return_filed_and_paid_on` (Form 1040 line 24 less line 33); filed and paid by January 31, 2026, line 11 column (d) takes it and the fourth installment owes no penalty (6654(h)). Absent, it counts on April 15, 2026, the latest day, so the penalty is never too low (law audit 2210-F5).
 - Line 28 below $400 is tested on net earnings (profit × 92.35%), as Schedule SE line 4c does (line-28::b01). Changes dollars: no in practice.
 - "Line 8 (additional tax on distributions only)" (line-2::b01): the engine's Schedule 2 line 8 holds only Form 5329 Part I, so it is taken whole. Changes dollars: no today.
 - Schedule AI Part II prints all four columns when any period has net earnings from self-employment.
+- When both spouses file Schedule SE, the engine figures a separate Part II for each (the period fact's `spouseSelfEmploymentProfit`, `spouseConservationReservePayments` and `spouseSocialSecurityWages`; column (d) from each Schedule SE copy), and line 15 adds both line 36s (part-ii-annualized-self-employment-tax::b01; law audit 2210-F19). The form prints the first filer's Part II; the other spouse's Part II is an attachment the engine does not print.
 
 ## 15. No 2024 tax liability, and no 2024 return (kind 1)
 
 - Text A: "You won't have to pay the penalty or file this form if ... You had no tax liability for 2024, you were a U.S. citizen or resident alien for the entire year ..., and your 2024 tax return was (or would have been had you been required to file) for a full 12 months" (exceptions-to-the-penalty::b01).
 - Text B, line 8: "If you didn't file a return for 2024 or your 2024 tax year was less than 12 months, don't complete line 8. Instead, enter the amount from line 5 on line 9" (line-19::b03).
 - The conflict: for a full-year citizen who did not file for 2024 because no tax was due, text A says no penalty, and text B makes line 9 equal to line 5, so a penalty can follow.
-- Default: the engine applies the exception only through line 8. A stated 2024 tax of 0 makes line 8 and line 9 zero, so line 9 is not more than line 6 and no penalty is figured. With `prior_year.no_twelve_month_return` true, line 9 is line 5 and the penalty is figured, even for a full-year citizen who did not file because the 2024 tax was zero. The engine has no fact for full-year citizenship or residence.
-- Other reading: a filer who was not required to file for 2024 and had no 2024 tax should record a 2024 tax of 0 (not "no 12-month return"), because the exception counts a return that "would have been" for 12 months. The blind fill raised this for its case 7 and kept the penalty, because the case did not say the 2024 tax was zero.
-- Changes dollars: yes. The whole penalty, for a 2024 non-filer with no tax liability whom Cade records as "no 12-month return".
+- Default (since the law audit, 2210-F2): the engine applies the exception, as 26 U.S.C. 6654(e)(2) does. With `prior_year.no_twelve_month_return` true, Cade asks `prior_year.no_liability_full_year_resident` (no 2024 tax liability, a U.S. citizen or resident alien all of 2024, a 12-month tax year); a yes takes Form 2210 off the return, a no leaves line 8 blank and line 9 equal to line 5. With a filed 12-month 2024 return, a stated 2024 tax of 0 makes line 8 and line 9 zero, so no penalty either; citizenship does not matter there, because the prior-year amount is the tax shown on that return (6654(d)(1)(B)(ii)).
+- Changes dollars: yes. The whole penalty, for a 2024 non-filer with no tax liability.
 
 ## 16. `filesOnlyWithAmountOn` takes several fields and a checked box (kind 3, pattern change)
 

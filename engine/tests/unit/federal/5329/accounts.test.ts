@@ -15,10 +15,7 @@ import {
   makeW2FactKey,
   type TaxFavoredAccountsFactValue,
 } from "../../../../src/facts/index.js";
-import {
-  EDUCATION_DISTRIBUTION_GAP,
-  SPOUSE_HSA_GAP,
-} from "../../../../src/federal/5329/accounts.js";
+import { EDUCATION_DISTRIBUTION_GAP } from "../../../../src/federal/5329/accounts.js";
 import type { PartRead } from "../../../../src/federal/5329/filingInfo.js";
 import { COMPENSATION_GAP, SPOUSAL_IRA_GAP } from "../../../../src/federal/5329/iraCompensation.js";
 import { IRA_BASIS_LINE_11_GAP } from "../../../../src/federal/5329/iraParts.js";
@@ -338,7 +335,7 @@ describe("Form 5329 Parts IV, VII from the facts", () => {
     expect(result.filers[1].accounts.partVII).toMatchObject({ kind: "lines" });
   });
 
-  it("the spouse's 2025 room that absorbs the prior excess is a gap: line 13 takes it on the taxpayer's form only", () => {
+  it("the spouse's 2025 room absorbs the prior excess: the spouse's Part VII is figured (line 13 takes it, 8889/priorExcess.ts)", () => {
     const spouseHsa = (key: string, value: unknown): Fact => ({
       key: key.replace("hsa.", "hsa.spouse."),
       category: "hsa",
@@ -355,6 +352,9 @@ describe("Form 5329 Parts IV, VII from the facts", () => {
       MFJ,
     );
     const spouse = result.filers.find((filer) => filer.owner === "spouse");
-    expect(spouse?.accounts.partVII).toEqual({ kind: "gap", reason: SPOUSE_HSA_GAP });
+    expect(spouse?.accounts.partVII).toMatchObject({
+      kind: "lines",
+      lines: { prior: 200, shortfall: 4300, absorbed: 4300, priorRemaining: 0, total: 0 },
+    });
   });
 });

@@ -99,6 +99,10 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     net_short_term_capital_gain: "schedule_d_line_5",
     // irs-1120sk1-inst-2025::sec::box-8a-net-long-term-capital-gain-loss::b01
     net_long_term_capital_gain: "schedule_d_line_12",
+    // irs-1120sk1-inst-2025::sec::box-8b-collectibles-28-gain-loss::b01: line 4 of the 28% Rate Gain Worksheet
+    collectibles_gain: "schedule_d_line_18",
+    // irs-1120sk1-inst-2025::sec::box-8c-unrecaptured-section-1250-gain::b01: the worksheet's line 5
+    unrecaptured_section_1250_gain: "schedule_d_line_19",
     // irs-1120sk1-inst-2025::sec::box-12-other-deductions::b06: code A on Schedule A line 11
     charitable_contribution: "schedule_a_line_11",
     // irs-1120sk1-inst-2025::sec::box-16-items-affecting-shareholder-basis::b01: code A on Form 1040 line 2a
@@ -248,15 +252,6 @@ function unroutedReason(entity: PassThroughEntity): string | undefined {
   return `${entityTitle(entity)}: ${unrouted.map(describeItem).join(", ")} has no route in the engine yet.`;
 }
 
-/* Statement amounts the QBI forms do not read from a K-1 yet. */
-function statementReason(entity: PassThroughEntity): string | undefined {
-  const statement = entity.k1.section199A;
-  if (!statement) return undefined;
-  return (statement.qualifiedPtpIncome ?? 0) !== 0
-    ? `${entityTitle(entity)}: qualified PTP income on the section 199A statement is not modeled.`
-    : undefined;
-}
-
 /* Header answers that bring items the boxes do not hold. */
 function headerReason(entity: PassThroughEntity): string | undefined {
   const k3 = entity.k1.form !== "1041" && entity.k1.scheduleK3Attached === true;
@@ -283,13 +278,15 @@ function partIIILossReason(entity: PassThroughEntity): string | undefined {
  * received. The return must use the owner's amounts and treatment
  * (irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01:
  * "prepare your return using the treatment or amounts you determine are
- * correct"), and the engine has no override of a K-1 item, so the K-1 stops
- * here rather than reach its lines as printed (federal/8082/QUESTIONS.md).
+ * correct"). An item that changes only a box's amount is in the items at the
+ * owner's amount (items.ts, k1AsReported); a change of treatment, or an item
+ * with no single K-1 box, is not, so the K-1 stops here rather than reach its
+ * lines as printed (federal/8082/QUESTIONS.md).
  */
 function reportedDifferentlyReason(entity: PassThroughEntity): string | undefined {
   const count = entity.reportedDifferently;
   if (count === undefined) return undefined;
-  return `${entityTitle(entity)}: Form 8082 reports ${count} item(s) differently from the K-1, and the return would still use the K-1's amounts as printed: the engine has no override of a K-1 item yet.`;
+  return `${entityTitle(entity)}: Form 8082 reports ${count} item(s) differently from the K-1 in a way the engine cannot apply to the return (a change of treatment, or an item with no single K-1 box and amount).`;
 }
 
 /* A statement box listed without its statement: the K-1 fact is asked again. */
@@ -312,7 +309,6 @@ export function routeEntities(
       limited.kind === "unsupported" ? limited.reason : undefined,
       unroutedReason(entity),
       headerReason(entity),
-      statementReason(entity),
       partIIILossReason(entity),
       treatedAsPaidReason(entity),
       reportedDifferentlyReason(entity),

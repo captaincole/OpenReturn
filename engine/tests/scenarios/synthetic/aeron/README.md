@@ -21,6 +21,7 @@ Forms that file: Form 1040 and two Forms 8606. The engine evaluates the first co
 | 1099-R, Black Mountain Brokerage (Ilvane) | box 1 $4,000, code T, Roth IRA |
 | Traditional IRA answers, Aeron | see above; year-end value $152,000 |
 | Traditional IRA answers, Ilvane | $7,000 nondeductible; year-end value $0 |
+| Roth IRA contribution for 2020 or earlier, Ilvane | no: her first was for 2022, so the code T distribution goes through Form 8606 Part III |
 | Roth IRA answers, Ilvane | contribution basis $3,000 + $1,500; conversion basis $6,000 before 2025 (line 24 would add her 2025 line 16; line 23 is 0, so it is blank) |
 
 ## Hand check

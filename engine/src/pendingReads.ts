@@ -26,14 +26,22 @@ export function isPendingResult(result: DerivationResult<unknown>): boolean {
   return pendingResults.has(result);
 }
 
+/* The lines a binding read, in order, and those it read with readPastGap() (gapsOnRead.ts). */
 export function trackPendingReads(
   ctx: EngineContext,
   formId: string,
-): { ctx: EngineContext; hadPendingRead: () => boolean; readIds: () => string[] } {
+): {
+  ctx: EngineContext;
+  hadPendingRead: () => boolean;
+  readIds: () => string[];
+  readPastGap: () => ReadonlySet<string>;
+} {
   let pending = false;
   const read = new Set<string>();
+  const pastGap = new Set<string>();
   const tracked: EngineContext = {
     ...ctx,
+    readPastGap: (id) => pastGap.add(id),
     fieldResult: (id) => {
       read.add(id);
       const result = ctx.fieldResult(id);
@@ -44,7 +52,12 @@ export function trackPendingReads(
       return result;
     },
   };
-  return { ctx: tracked, hadPendingRead: () => pending, readIds: () => [...read] };
+  return {
+    ctx: tracked,
+    hadPendingRead: () => pending,
+    readIds: () => [...read],
+    readPastGap: () => pastGap,
+  };
 }
 
 function isPendingSource(ctx: EngineContext, formId: string, fieldId: string): boolean {

@@ -28,6 +28,8 @@ const land = (overrides: Partial<NoncashGiftFactValue> = {}): NoncashGiftFactVal
   costBasis: 60000,
   fairMarketValue: 150000,
   valuationMethod: "Appraisal",
+  depreciationRecapture: 0,
+  fiftyPercentOrganization: true,
   ...overrides,
 });
 

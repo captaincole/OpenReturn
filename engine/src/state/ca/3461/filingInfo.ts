@@ -11,6 +11,21 @@ export interface Form3461Figures {
    * from a trade or business, and the Part I lines the engine cannot fill.
    */
   federal: Form461Figures;
+  /*
+   * Line 3's business part, the California net gain or loss from business
+   * capital assets (0 when none); undefined while the answer waits.
+   */
+  businessCapitalGain?: number;
+  /* Line 8, California's amount: null when none, undefined while the answer waits. */
+  otherBusinessIncome?: number | null;
+  /*
+   * The return states that California's capital gains are the federal ones
+   * (decisions.scope.must_file_schedule_d_ca is no), so Schedule CA line 7a
+   * has no column B or C amount.
+   */
+  noCapitalDifference: boolean;
+  /* Line 3 waits for that decision (it is in the missing inputs). */
+  capitalDifferenceAsked: boolean;
   /* Line 14b as a positive amount; 0 when none, undefined while the answer waits. */
   carryover?: number;
   /* Line 17's prior adjustments included as income; undefined when not asked or while it waits. */

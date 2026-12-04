@@ -6,6 +6,7 @@
  */
 
 import {
+  FILER_ITIN_KEYS,
   SPOUSE_KEYS,
   makeChildInvestmentIncomeFactKey,
   makeDependentFactKey,
@@ -130,6 +131,12 @@ const IDENTITY: TaxFactRow[] = [
   idFact("name.last", TAXPAYER.lastName),
   idFact("ssn", TAXPAYER.ssn),
   idFact("dob", "06/04/1982"),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    `${MADE_UP}: the made-up number is an SSN, not an ITIN.`,
+  ),
   idFact("address.street", HOME.line1),
   idFact("address.city", HOME.city),
   idFact("address.state", HOME.state),

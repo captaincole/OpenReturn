@@ -8,6 +8,7 @@ import type { DepreciationMethod } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { ISODate, isoDate } from "../../values.js";
+import { line42Costs } from "./amortization.js";
 import { METHOD_TEXT, recoveryYearsOf, type FederalAssetFigures } from "./assets.js";
 import type { Form4562FilingInfo } from "./filingInfo.js";
 import { amortizationThisYear, form4562Figures, type Line19Row } from "./lines.js";
@@ -38,6 +39,12 @@ function line19Row(info: Form4562FilingInfo, row: string): Line19Row | undefined
   return form4562Figures(activity.depreciation).line19.find((entry) => entry.row === row);
 }
 
+/* Why the activity's rows cannot be figured (an asset or the convention does not fit, lines.ts). */
+function rowsGap(info: Form4562FilingInfo): string | undefined {
+  const activity = activityOf(info);
+  return activity ? form4562Figures(activity.depreciation).rowsGap : undefined;
+}
+
 /* A row's single method and convention; undefined when its assets differ. */
 function sharedText(row: Line19Row, part: "method" | "convention"): string | undefined {
   const values = new Set(row.assets.map((figures) => figures.asset[part]));
@@ -62,7 +69,8 @@ function classRowBindings(row: string): Record<string, AnyBinding> {
     (_, info) => {
       const entry = line19Row(info, row);
       if (!entry) return undefined;
-      return (split(entry) ? unsupported(SPLIT_ROW) : read(entry)) as never;
+      const gap = rowsGap(info) ?? (split(entry) ? SPLIT_ROW : undefined);
+      return (gap ? unsupported(gap) : read(entry)) as never;
     };
   return {
     [`0.line.${row}_basis`]: cell((entry) => entry.basis),
@@ -89,6 +97,8 @@ function monthGroup(
 ): MonthGroup | Unsupported | undefined {
   const entry = line19Row(info, line);
   if (!entry) return undefined;
+  const gap = rowsGap(info);
+  if (gap) return unsupported(gap);
   const months = [
     ...new Set(entry.assets.map((figures) => monthYear(figures.asset.placedInService))),
   ];
@@ -177,7 +187,7 @@ export function line20Bindings(): Bindings {
   ) as Bindings;
 }
 
-/* Line 42: one row per cost whose amortization begins in 2025. */
+/* Line 42: one row per cost whose amortization begins in 2025 (a cost of another year is on line 43, amortization.ts). */
 export function line42Bindings(): Bindings {
   const out: Record<string, AnyBinding> = {};
   for (let index = 0; index < LINE_42_ROWS; index++) {
@@ -185,7 +195,7 @@ export function line42Bindings(): Bindings {
     const cell =
       (read: (cost: NonNullable<ReturnType<typeof costAt>>) => unknown): AnyBinding =>
       (_, info) => {
-        const costs = activityOf(info)?.depreciation.amortizedCosts ?? [];
+        const costs = line42Costs(activityOf(info)?.depreciation);
         if (costs.length > LINE_42_ROWS) return unsupported(MORE_THAN_TWO_COSTS) as never;
         const cost = costAt(info, index);
         return (cost ? read(cost) : undefined) as never;
@@ -201,5 +211,5 @@ export function line42Bindings(): Bindings {
 }
 
 function costAt(info: Form4562FilingInfo, index: number) {
-  return activityOf(info)?.depreciation.amortizedCosts?.[index];
+  return line42Costs(activityOf(info)?.depreciation)[index];
 }

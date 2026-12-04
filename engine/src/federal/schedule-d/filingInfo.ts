@@ -10,6 +10,7 @@ import type { Form8824FilingInfo } from "../8824/filingInfo.js";
 import type { Form8949FilingInfo } from "../8949/filingInfo.js";
 import type { Form8997FilingInfo } from "../8997/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
+import type { SaleDocuments } from "./saleDocuments.js";
 import type { SalesRate28 } from "./sales.js";
 
 /*
@@ -52,4 +53,6 @@ export interface ScheduleDFilingInfo
   salesRate28?: SalesRate28;
   // Stated: the collectibles part of Forms 6252 and 8824 (28% Rate Gain Worksheet line 3); Forms 4684 and 6781 figure theirs.
   collectiblesGainOtherForms?: number;
+  // Liquidation answers lines 7, 15 and 16 wait for, and Forms 1099-S no sale reports (a gap).
+  scheduleDSaleDocuments?: SaleDocuments;
 }

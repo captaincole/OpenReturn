@@ -4,7 +4,8 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../defineForm.js";
-import type { DependentCredit, DependentFactValue } from "../../facts/kinds/dependents.js";
+import type { DependentCredit } from "../../facts/kinds/dependentStatus.js";
+import type { DependentFactValue } from "../../facts/kinds/dependents.js";
 import { ssn } from "../../values.js";
 import { dayOf, monthOf, yearOf } from "../1310/lines.js";
 import { files4563 } from "../4563/results.js";
@@ -25,15 +26,31 @@ type RowBinding = (form: FormAccessor<Form1040>, info: Form1040FilingInfo) => un
  * "The United States means the 50 states and the District of Columbia. It
  * doesn't include Puerto Rico or U.S. territories"
  * (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b12). So does a
- * bona fide resident of Puerto Rico (the puerto_rico.residence fact).
+ * bona fide resident of Puerto Rico (the puerto_rico.residence fact), and a
+ * home address in Puerto Rico or a U.S. territory.
+ *
+ * The EIC's own question asks the same thing and says to check this box: "If
+ * your main home (and spouse's if filing a joint return) was in the United
+ * States for more than half of 2025, check the box to the right of the address
+ * block" (irs-1040-inst-2025::sec::yes-continue-no-stop-11::b01). A stated no
+ * (eic.main_home_in_us) leaves the box blank, and a stated yes checks it unless
+ * a fact above says the home was abroad; with no answer, a home address in a
+ * state or the District of Columbia checks it.
  */
 const HALF_OF_2025_DAYS = 182;
 
+const TERRITORY_CODES: ReadonlySet<string> = new Set(["PR", "VI", "GU", "AS", "MP"]);
+
+const homeAddressInStates = (state: string | undefined) =>
+  state !== undefined && state !== "" && !TERRITORY_CODES.has(state.toUpperCase());
+
 export const headerMainHomeUsOverHalfYear = (_: unknown, info: Form1040FilingInfo) => {
+  const stated = info.earnedIncomeCredit?.mainHomeInUs;
+  if (stated === false) return undefined;
   const abroad = (info.form2555Filers ?? []).some((filer) => filer.days > HALF_OF_2025_DAYS);
   if (abroad && info.mustFile?.["form-2555"]?.value === true) return undefined;
   if (files4563(info) || bonaFidePuertoRicoResident(info)) return undefined;
-  return info.homeAddressState ? true : undefined;
+  return stated === true || homeAddressInStates(info.homeAddressState) ? true : undefined;
 };
 
 // MANUAL EDIT: mandatory for every filer. Undefined fills neither box, so the gap shows.
@@ -43,8 +60,19 @@ export const headerDigitalAssetsYes = (_: unknown, info: Form1040FilingInfo) =>
 export const headerDigitalAssetsNo = (_: unknown, info: Form1040FilingInfo) =>
   info.hasDigitalAssets === false ? true : undefined;
 
-// No middle-initial fact; the first name fills this combined field.
-export const headerFirstNameMi = (_: unknown, info: Form1040FilingInfo) => info.taxpayerFirstName;
+/*
+ * MANUAL EDIT: "Your first name and middle initial" is one field
+ * (irs-1040-face-2025::sec::face-page-1::b01): the first name, then the middle
+ * initial when the identity facts state one.
+ */
+const firstAndInitial = (first: string | undefined, initial: string | undefined) =>
+  first !== undefined && initial ? `${first} ${initial}` : first;
+
+const fullName = (first: string, initial: string | undefined, last: string) =>
+  `${firstAndInitial(first, initial)} ${last}`;
+
+export const headerFirstNameMi = (_: unknown, info: Form1040FilingInfo) =>
+  firstAndInitial(info.taxpayerFirstName, info.taxpayerMiddleInitial);
 
 export const headerLastName = (_: unknown, info: Form1040FilingInfo) => info.taxpayerLastName;
 
@@ -126,12 +154,12 @@ export const filingStatusMfs = (_: unknown, info: Form1040FilingInfo) =>
  * names the spouse "below the filing status checkboxes instead of below your
  * name" (irs-1040-inst-2025::sec::name-and-address::b01), so it stays blank
  * there; a qualifying surviving spouse files alone. Like the taxpayer's field,
- * the first name fills this combined field and the middle initial is left out.
+ * the field holds the first name and the stated middle initial.
  */
 const joint = (info: Form1040FilingInfo) => info.filingStatus === "married_filing_jointly";
 
 export const headerSpouseFirstNameMi = (_: unknown, info: Form1040FilingInfo) =>
-  joint(info) ? info.spouseFirstName : undefined;
+  joint(info) ? firstAndInitial(info.spouseFirstName, info.spouseMiddleInitial) : undefined;
 
 export const headerSpouseLastName = (_: unknown, info: Form1040FilingInfo) =>
   joint(info) ? info.spouseLastName : undefined;
@@ -145,7 +173,7 @@ export const headerSpouseSsn = (_: unknown, info: Form1040FilingInfo) =>
 
 export const headerMfsSpouseFullName = (_: unknown, info: Form1040FilingInfo) =>
   info.filingStatus === "married_filing_separately" && info.spouseFirstName && info.spouseLastName
-    ? `${info.spouseFirstName} ${info.spouseLastName}`
+    ? fullName(info.spouseFirstName, info.spouseMiddleInitial, info.spouseLastName)
     : undefined;
 
 /*
@@ -166,7 +194,7 @@ export const headerNonresidentAlienSpouse = (_: unknown, info: Form1040FilingInf
 
 export const headerNonresidentAlienSpouseName = (_: unknown, info: Form1040FilingInfo) =>
   treatsSpouseAsResident(info) && info.spouseFirstName && info.spouseLastName
-    ? `${info.spouseFirstName} ${info.spouseLastName}`
+    ? fullName(info.spouseFirstName, info.spouseMiddleInitial, info.spouseLastName)
     : undefined;
 
 /*

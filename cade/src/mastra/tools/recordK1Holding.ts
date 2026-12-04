@@ -68,6 +68,18 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .boolean()
     .optional()
     .describe("A real estate professional who materially participated in the entity's rentals"),
+  interestAcquiredBefore1990: z
+    .boolean()
+    .optional()
+    .describe(
+      "K-1 with a passive low-income housing credit: the owner acquired the interest in the entity before 1990",
+    ),
+  tradesFinancialInstruments: z
+    .boolean()
+    .optional()
+    .describe(
+      "True only when the entity's business is trading stocks, securities, options or commodities (a trading partnership or fund); its income stays in net investment income (Form 8960)",
+    ),
   netIncomeSource: z
     .enum(K1_NET_INCOME_SOURCES)
     .optional()
@@ -115,11 +127,41 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .boolean()
     .optional()
     .describe("The owner sold or gave up the entire interest this year, or the trust ended"),
+  disposedToSpouse: z
+    .boolean()
+    .optional()
+    .describe(
+      "S corporation: all of the stock went to a spouse, or to a former spouse because of a divorce. Ask only when the owner gave up all of the stock this year",
+    ),
+  partialDisposal: z
+    .object({
+      date: z.string().describe("The day the shares were sold, redeemed or given away, YYYY-MM-DD"),
+      basisAtStart: amount.describe("The basis of those shares at the start of the year"),
+      distributions: amount.describe(
+        "Distributions the corporation paid on those shares before that day; 0 if none",
+      ),
+    })
+    .optional()
+    .describe(
+      "S corporation: the owner sold, redeemed or gave away part of the stock this year (the K-1 shows fewer shares at the end of the year)",
+    ),
   gainOnDisposition: z
     .number()
     .optional()
     .describe(
       "The gain on the sale of the entire interest, signed: a loss is negative. Only when the owner sold the whole interest in a partnership this year",
+    ),
+  californiaCapitalGain: z
+    .number()
+    .optional()
+    .describe(
+      "California return: the net capital gain on the entity's California Schedule K-1 (100S, 541, 565 or 568), signed: a loss is negative. Only when the federal K-1 has a capital gain or loss",
+    ),
+  californiaScheduleEAdjustment: z
+    .number()
+    .optional()
+    .describe(
+      "California return: the total California adjustment, column (c) of the California Schedule K-1, on the items that go on federal Schedule E (ordinary business income, rental income, guaranteed payments, section 179), signed: negative when California's amount is less income; 0 when none",
     ),
 };
 

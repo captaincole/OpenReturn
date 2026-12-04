@@ -8,9 +8,8 @@ import { standardDeduction } from "../1040/deductions.js";
 import { files2555 } from "../2555/results.js";
 import { scheduleAGap } from "../4563/receivers.js";
 import { scheduleALine16FromForm4684 } from "../4684/receivers.js";
-import { describeItem, entityTitle } from "../passThrough/items.js";
-import { receivedAmounts, roundedWithReceived } from "../passThrough/receipts.js";
 import type { ScheduleAFilingInfo } from "./filingInfo.js";
+import { giftBindings, giftGap } from "./giftLines.js";
 import { MEDICAL_FLOOR_RATE } from "./rates.js";
 import { saltCap } from "./saltCap.js";
 import type { ScheduleA } from "./types.js";
@@ -22,6 +21,7 @@ const GAMBLING_LOSSES = "Gambling Losses";
 const IMPAIRMENT_RELATED = "Impairment-Related Work Expenses";
 const FORM_4684_INCOME_PRODUCING = "Form 4684, lines 32 and 38b";
 const FORM_4797_LINE_18A = "Form 4797, line 18a";
+const ESTATE_TAX_ON_IRD = "Federal Estate Tax on Income in Respect of a Decedent";
 const SALT_MAGI_WITH_FORM_2555 =
   "State and local taxes with Form 2555: the 2025 SALT worksheet's modified AGI adds back the excluded foreign income, and the engine does not model that worksheet line.";
 
@@ -37,7 +37,8 @@ interface Line16Item {
  * disaster loss (Form 4684 line 15), then the standard deduction with it
  * (other-itemized-deductions::b01) or, when itemizing, gambling losses up to
  * Schedule 1 line 8b (other-itemized-deductions-2::b01), and impairment-related
- * work expenses (::b03). The list's other expenses have no fact.
+ * work expenses (::b03), casualty losses of income-producing property, and the
+ * federal estate tax of a Form 4972 Part II alone. The list's other expenses have no fact.
  */
 function line16Items(
   form: FormAccessor<ScheduleA>,
@@ -56,11 +57,14 @@ function line16Items(
   const impairment = info.impairmentRelatedWorkExpenses ?? 0;
   const casualty = incomeProducingCasualty(form, info);
   if (casualty === undefined) return undefined;
+  // MANUAL EDIT: "Federal estate tax on income in respect of a decedent" (::b01), from Form 4972 Part II alone.
+  const estateTax = info.form4972EstateTaxDeduction ?? 0;
   return [
     ...disaster,
     ...(impairment > 0 ? [{ description: IMPAIRMENT_RELATED, amount: impairment }] : []),
     ...(gambling > 0 ? [{ description: GAMBLING_LOSSES, amount: gambling }] : []),
     ...casualty,
+    ...(estateTax > 0 ? [{ description: ESTATE_TAX_ON_IRD, amount: estateTax }] : []),
   ];
 }
 
@@ -103,26 +107,6 @@ function onlyWhenItemizing(bindings: Bindings): Bindings {
             info.increasedStandardDeduction === false ? bind(form, info) : undefined,
     ]),
   ) as Bindings;
-}
-
-/*
- * MANUAL EDIT: line 11 adds a K-1's cash contributions to 60% organizations
- * (box 12 code A, irs-1120sk1-inst-2025::sec::box-12-other-deductions::b06)
- * that the basis limit allows. Any other K-1 contribution (30% cash, noncash,
- * capital gain property) has its own limit and line, not modeled: a gap. With
- * no K-1 contribution the line is the stated cash gifts, as before.
- */
-function line11(info: ScheduleAFilingInfo) {
-  const receipt = info.passThroughCharitable;
-  const other = receivedAmounts(receipt).filter(({ item }) => item.detail !== "cash_60");
-  if (other.length > 0) {
-    const named = other.map(({ entity, item }) => `${entityTitle(entity)}: ${describeItem(item)}`);
-    return unsupported(
-      `${named.join("; ")}: a K-1 contribution other than cash to a 60% organization is not modeled on Schedule A.`,
-    );
-  }
-  if (receipt?.kind === "received" && receipt.items.length === 0) return info.giftsCashCheck;
-  return roundedWithReceived(info.giftsCashCheck, receipt);
 }
 
 /*
@@ -281,21 +265,8 @@ export function register(): void {
         if (line8e === undefined && nine === undefined) return undefined;
         return sum(line8e, nine);
       },
-      // MANUAL EDIT: routed to FilingInfo slot.
-      "0.line.11_gifts_cash_check": (_, info) => line11(info),
-      // MANUAL EDIT: routed to FilingInfo slot.
-      "0.line.12_gifts_other_than_cash": (_, info) => info.giftsOtherThanCash,
-      // MANUAL EDIT: routed to FilingInfo slot.
-      "0.line.13_gifts_carryover": (_, info) => info.giftsCarryover,
-      "0.line.14_total_gifts": (form) => {
-        const eleven = form["0.line.11_gifts_cash_check"];
-        const twelve = form["0.line.12_gifts_other_than_cash"];
-        const thirteen = form["0.line.13_gifts_carryover"];
-        if (eleven === undefined && twelve === undefined && thirteen === undefined) {
-          return undefined;
-        }
-        return sum(eleven, twelve, thirteen);
-      },
+      // MANUAL EDIT: lines 11 to 14 with the limits by percentage of AGI (giftLines.ts).
+      ...giftBindings,
       // MANUAL EDIT: Form 4684 line 18 only (irs-1040sa-inst-2025::sec::casualty-and-theft-losses::b01).
       "0.line.15_casualty_theft_loss": (form) =>
         numberOrBlank(form["form-4684.0.line.18_deductible_loss"]),
@@ -322,6 +293,9 @@ export function register(): void {
         if (shared) return shared;
         const mortgageGap = line8aGap(info);
         if (mortgageGap) return unsupported(mortgageGap);
+        // MANUAL EDIT: the limits on gifts (giftLines.ts); line 14's gap would count as 0.
+        const gifts = giftGap(form, info);
+        if (gifts) return gifts;
         if (info.mortgageInterestWaits || info.netQualifiedDisasterLoss === undefined) {
           return undefined;
         }

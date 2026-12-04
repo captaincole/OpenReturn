@@ -23,21 +23,25 @@
  *   calculation(s) by first subtracting military compensation from federal AGI"
  *   (ftb-pub-1001-2025::sec::item-differences-between-federal::b02). Part II
  *   lines 24 (2% of federal AGI) and 29 (the worksheet over the AGI threshold)
- *   are gaps; line 4 column C is a gap already.
+ *   are gaps, and so are lines 11 and 12 column B when the gifts are above 30%
+ *   of the refigured AGI (schedule-ca-F8). Line 4 column C takes the medical
+ *   floor of the refigured AGI.
  *
  * The amounts count only when FTB 3504 files. With no member's certification
  * every line keeps its earlier rule.
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
-import { numberOrBlank, sum, sumOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
+import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
+import { assumedNone, unsupported } from "../../../types.js";
 import type { Form3504FilingInfo } from "../3504/filingInfo.js";
 import type { TribalExemptAmounts } from "../3504/lines.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { LINE_8Z_ADDITIONS_GAP, LINE_8Z_SUBTRACTIONS_GAP } from "./childIncome.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { LINE_29_FEDERAL_AGI_THRESHOLD } from "./itemizedWorksheet.js";
+import { CALIFORNIA_CONSERVATION_LIMIT_RATE } from "./naturalHeritage.js";
+import { line4ColumnCWithFloor, MEDICAL_FLOOR_RATE } from "./partIIStated.js";
 import type { ScheduleCa } from "./types.js";
 
 type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
@@ -81,6 +85,29 @@ function exemptOf(info: Info): TribalExemptAmounts | "waits" | undefined {
 }
 
 /*
+ * The federal amount of the per capita income on line 8z column A that FTB
+ * 3504 lists (the exempt part and the part received before the move); 0 when
+ * FTB 3504 does not file or waits. Another line 8z item's rule (an FTB 3461
+ * carryover, an FTB 5870A trust amount) counts line 8z column A as its own
+ * when this is all of it (excessBusinessLoss.ts, trustDistribution.ts).
+ */
+export function perCapitaOnLine8z(info: Pick<Info, "mustFile" | "tribalExemptIncome">): number {
+  const exempt = exemptOf(info as Info);
+  return typeof exempt === "object" ? exempt.line8zFederal : 0;
+}
+
+/*
+ * Line 8z column A holds no item whose California rule is not modeled: no
+ * child's amount (FTB 3803), and nothing besides FTB 3504's per capita income.
+ */
+export const line8zHoldsNoOtherItem = (
+  form: { readonly [fieldId: string]: unknown },
+  info: Pick<Info, "mustFile" | "tribalExemptIncome" | "childIncomeLine8z">,
+): boolean =>
+  info.childIncomeLine8z === undefined &&
+  sum(numberOrBlank(form["1.line.b8z_federal"])) === perCapitaOnLine8z(info);
+
+/*
  * The per capita sources are all of line 8z column A: the exempt part, plus the
  * part of a payment received before the member moved into the tribe's Indian
  * country, which stays taxed with no adjustment.
@@ -94,7 +121,8 @@ const genericGap = (result: unknown, reason: string) =>
 const line1aColumnB: Bind = (form, info) => {
   const exempt = exemptOf(info);
   if (exempt === "waits") return undefined;
-  if (exempt === undefined || exempt.line1a === 0) return unsupported(LINE_1A_SUBTRACTIONS_GAP);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (exempt === undefined || exempt.line1a === 0) return assumedNone(LINE_1A_SUBTRACTIONS_GAP);
   if (exempt.line1a > sum(numberOrBlank(form["0.line.1a_federal"]))) {
     return unsupported(MORE_THAN_WAGES_GAP);
   }
@@ -105,7 +133,8 @@ const line1zColumnB: Bind = (form, info) => {
   if (exemptOf(info) === "waits") return undefined;
   // MANUAL EDIT: a stated amount on lines 1b to 1h (partIStated.ts) also makes the rows add.
   const anyRow = LINE_1_SUBTRACTIONS.some((id) => numberOrBlank(form[id]) !== undefined);
-  if (!anyRow) return unsupported(LINE_1Z_SUBTRACTIONS_GAP);
+  // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
+  if (!anyRow) return assumedNone(LINE_1Z_SUBTRACTIONS_GAP);
   return sumOrBlank(...LINE_1_SUBTRACTIONS.map((id) => form[id]));
 };
 
@@ -174,6 +203,37 @@ const overLine29Threshold = (form: Form, info: Info) =>
   info.filingStatus !== undefined &&
   sum(numberOrBlank(form["form-1040.line.11b"])) > LINE_29_FEDERAL_AGI_THRESHOLD[info.filingStatus];
 
+/*
+ * Lines 11 and 12 column B test the gifts against federal AGI: California's
+ * 50% limit (collegeAccessGift.ts, naturalHeritage.ts) and its 30% limit on
+ * conservation contributions. Refigured AGI (federal AGI less the military
+ * pay) changes those tests only when the gifts are above 30% of it.
+ */
+const giftsOverRefiguredLimit = (form: Form, info: Info) => {
+  const exempt = exemptOf(info);
+  const military = typeof exempt === "object" ? exempt.military : 0;
+  const refiguredAgi = sum(numberOrBlank(form["form-1040.line.11b"])) - military;
+  const gifts = sum(numberOrBlank(form["schedule-a.0.line.14_total_gifts"]));
+  return gifts > refiguredAgi * CALIFORNIA_CONSERVATION_LIMIT_RATE;
+};
+
+/*
+ * Line 4 column C: the medical floor is 7.5% of federal AGI less the exempt
+ * military pay, so California allows more than the federal line 4 when there
+ * is such pay (partIIStated.ts figures the difference).
+ */
+const line4ColumnC =
+  (base: Bind | undefined): Bind =>
+  (form, info) => {
+    const exempt = exemptOf(info);
+    const military = typeof exempt === "object" ? exempt.military : 0;
+    if (military <= 0) return base?.(form, info);
+    const federalAgi = numberOrBlank(form["form-1040.line.11b"]);
+    if (federalAgi === undefined) return undefined;
+    const floor = roundDollars((federalAgi - military) * MEDICAL_FLOOR_RATE);
+    return line4ColumnCWithFloor(form, info, atLeast(0, floor));
+  };
+
 export function withTribalExemption(bindings: Bindings): Bindings {
   const base = (key: keyof ScheduleCa) => bindings[key] as Bind | undefined;
   const overrides: Record<string, Bind> = {
@@ -183,6 +243,15 @@ export function withTribalExemption(bindings: Bindings): Bindings {
     "1.line.b8z_additions": line8zColumnC(base("1.line.b8z_additions")),
     "1.line.b8z_income_type": line8zIncomeType(base("1.line.b8z_income_type")),
     "2.line.b10_subtractions": line10ColumnB(base("2.line.b10_subtractions")),
+    "4.page2.medical_line4_additions": line4ColumnC(base("4.page2.medical_line4_additions")),
+    "5.page2.charity_11_subtractions": refiguredWithMilitaryPay(
+      base("5.page2.charity_11_subtractions"),
+      giftsOverRefiguredLimit,
+    ),
+    "5.page2.charity_12_subtractions": refiguredWithMilitaryPay(
+      base("5.page2.charity_12_subtractions"),
+      giftsOverRefiguredLimit,
+    ),
     "5.page2.job_expenses_24_threshold": refiguredWithMilitaryPay(
       base("5.page2.job_expenses_24_threshold"),
       () => true,

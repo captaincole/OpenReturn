@@ -2,12 +2,11 @@
  * Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:.
  * MANUAL EDIT: written by hand. The arithmetic is lines.ts; the conditions of
  * the election are children.ts. A child whose form is not figured leaves every
- * line blank while an answer is missing, and unsupported with the gap's reason.
+ * line blank while an answer is missing; a child who fails a condition has no form.
  */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
-import { unsupported, type Unsupported } from "../../../types.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3803Child, Form3803FilingInfo } from "./filingInfo.js";
 import type { Form3803Lines, Form3803PartI } from "./lines.js";
@@ -18,12 +17,11 @@ type Bindings = Partial<{ [K in keyof Form3803]: BindingFn<Form3803, Form3803Fil
 const childOf = (info: Form3803FilingInfo): Form3803Child | undefined =>
   info.form3803Children?.[info.form3803CopyIndex ?? 0];
 
-/* A line of this child's form; blank while it waits, unsupported with the child's gap. */
+/* A line of this child's form; blank while it waits. */
 function line<V>(read: (lines: Form3803Lines) => V | undefined) {
-  return (_: unknown, info: Form3803FilingInfo): V | Unsupported | undefined => {
-    const child = childOf(info);
-    if (child?.gap !== undefined) return unsupported(child.gap);
-    return child?.lines === undefined ? undefined : read(child.lines);
+  return (_: unknown, info: Form3803FilingInfo): V | undefined => {
+    const lines = childOf(info)?.lines;
+    return lines === undefined ? undefined : read(lines);
   };
 }
 
@@ -31,9 +29,12 @@ function line<V>(read: (lines: Form3803Lines) => V | undefined) {
 const partILine = <V>(read: (partI: Form3803PartI) => V | undefined) =>
   line((lines) => (lines.partI === undefined ? undefined : read(lines.partI)));
 
-const headerBindings: Bindings = {
-  // ca-3803-inst-2025::sec::specific-line-instructions::b01: both names on a joint return, the first one's SSN or ITIN.
-  "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+export const headerBindings: Bindings = {
+  /*
+   * ca-3803-inst-2025::sec::specific-line-instructions::b01: both names on a joint return, the first one's SSN or ITIN.
+   * The California filing status decides: a joint return of registered domestic partners names both.
+   */
+  "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.ssn": (_, info) => info.taxpayerSSN,
   // The dependent fact has no middle initial.
   "0.header.child_name": (_, info) => childOf(info)?.name,
@@ -44,7 +45,7 @@ const headerBindings: Bindings = {
 };
 
 const partIBindings: Bindings = {
-  // ::line-1a::b01: interest taxable by California. Nominee amounts are out of scope (no fact holds them).
+  // ::line-1a::b01: interest taxable by California, less the child's nominee interest.
   "0.line.1a_child_taxable_interest": line((lines) => lines.line1a),
   // ::line-1b::b01: interest exempt from California tax, kept off line 1a.
   "0.line.1b_child_tax_exempt_interest": line((lines) => lines.line1b),

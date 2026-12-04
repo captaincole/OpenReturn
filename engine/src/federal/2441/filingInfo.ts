@@ -3,6 +3,8 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form2555FilingInfo } from "../2555/filingInfo.js";
 import type { QbiFilingInfo } from "../qbi/filingInfo.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { StatutoryEmployeeIncome } from "./statutoryEmployees.js";
 
 /*
  * Line 2: one qualifying person, with the name and SSN from the dependent fact
@@ -30,7 +32,8 @@ export interface Form2441FilingInfo
     BaseFilingInfo,
     Pick<Schedule1FilingInfo, "hasBusiness" | "hasFarm">,
     Pick<QbiFilingInfo, "qbiScheduleSEFiled">,
-    Pick<Form2555FilingInfo, "form2555Filers"> {
+    Pick<Form2555FilingInfo, "form2555Filers">,
+    Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   /** Line 1, in the order recorded. */
   dependentCareProviders?: DependentCareProviderFactValue[];
   /** Line 2, in the order recorded. */
@@ -47,6 +50,8 @@ export interface Form2441FilingInfo
   dependentCareSpouseDisabilityWages?: number;
   /** Lines 4, 5, 18 and 19 on a joint return: a business on the return is the spouse's. */
   dependentCareSpouseHasBusiness?: boolean;
+  /** Lines 4 and 5: a statutory employee's Schedule C (statutoryEmployees.ts); undefined with none. */
+  dependentCareStatutoryEmployee?: StatutoryEmployeeIncome;
   /** Line 9b. */
   dependentCarePriorYearExpensesPaid?: number;
   /** Line A (MFS). */

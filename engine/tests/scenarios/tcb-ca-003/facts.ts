@@ -7,6 +7,7 @@ import {
   CA_EITC_KEYS,
   DEPENDENT_CARE_KEYS,
   EIC_KEYS,
+  FILER_ITIN_KEYS,
   SPOUSE_KEYS,
   makeBusinessFactKey,
   makeDependentCareProviderFactKey,
@@ -160,6 +161,12 @@ const IDENTITY: TaxFactRow[] = [
   idFact("name.last", TAXPAYER.lastName),
   idFact("ssn", TAXPAYER.ssn),
   idFact("dob", "01/01/1972", `${ANSWERS}: irs1040.tp_date_of_birth.`),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.taxpayer,
+    false,
+    "TaxCalcBench input: the filer's placeholder number is an SSN, not an ITIN; the answer key allows the child tax credit.",
+  ),
   idFact("address.street", HOME.line1),
   idFact("address.city", HOME.city),
   idFact("address.state", HOME.state),
@@ -173,6 +180,12 @@ const IDENTITY: TaxFactRow[] = [
   ),
   fact("identity", SPOUSE_KEYS.lastName, SPOUSE.lastName, "W-2 from The Middle School (docs/02)."),
   fact("identity", SPOUSE_KEYS.ssn, SPOUSE.ssn, "W-2 from The Middle School (docs/02)."),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.spouse,
+    false,
+    "TaxCalcBench input: the spouse's placeholder number is an SSN, not an ITIN; the answer key allows the earned income credit.",
+  ),
   fact("identity", SPOUSE_KEYS.dob, "01/01/1974", `${ANSWERS}: irs1040.sp_date_of_birth.`),
 ];
 

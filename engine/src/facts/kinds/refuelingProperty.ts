@@ -11,6 +11,9 @@
  * AO) is not a fact of this kind: Form 8911 line 2 reads the K-1 fact.
  */
 
+import type { DepreciationAssetLink } from "./depreciation.js";
+import type { PassiveCreditActivity } from "./generalBusinessCredit.js";
+
 type FactRow = { key: string; value: unknown; category: string };
 
 /*
@@ -87,6 +90,25 @@ export interface RefuelingPropertyFactValue {
   meetsPwaRequirements?: boolean;
   /* Line 17: installed on property used as the taxpayer's main home. Needed when line 9 is below 100%. */
   mainHome?: boolean;
+  /*
+   * The Form 4562 asset that depreciates the business part: the business or
+   * rental fact and the 2025 asset's description, or "none" when no Form 4562
+   * asset of the return holds it. "You must reduce the basis of the property by
+   * the sum of the amounts entered on lines 16 and 21" (irs-8911-inst-2025::sec::basis-reduction::b01):
+   * the asset's basis goes down by line 16, the credit of the business part.
+   * Asked when the return has a 2025 asset it could be (federal/4562/creditBasis.ts).
+   */
+  depreciationAsset?: DepreciationAssetLink;
+  /*
+   * The business use is in a passive activity of the taxpayer (section 469): a
+   * trade or business without material participation, or a rental. The
+   * business credit then goes in Form 3800 column (d) and through Form
+   * 8582-CR (federal/3800/ownBusinessUse.ts). Asked for business use when the
+   * return has an activity that can be passive; absent otherwise (not passive).
+   */
+  passive?: boolean;
+  /* The passive activity, for the Form 8582-CR worksheets; asked when passive is true. */
+  passiveActivity?: PassiveCreditActivity;
 }
 
 export interface RefuelingPropertyFact {

@@ -35,6 +35,43 @@ const expenses: { [K in keyof RentalExpenses]-?: z.ZodType<RentalExpenses[K]> } 
   otherDescription: z.string().optional().describe("Line 19: what the other expenses are"),
 };
 
+/* A vehicle used for the rental: line 6 and Form 4562 Part V (the engine's FarmVehicle). */
+const vehicle = z.object({
+  businessMiles: amount.describe("Miles driven for the rental in 2025"),
+  standardMileageRate: z
+    .boolean()
+    .describe(
+      "True when line 6 uses the standard mileage rate for this vehicle; false for actual expenses (then give them in expenses.autoAndTravel)",
+    ),
+  parkingAndTolls: amount
+    .optional()
+    .describe("Parking fees and tolls for the rental; leave them out of expenses.autoAndTravel"),
+  description: z
+    .string()
+    .optional()
+    .describe("Form 4562 Part V: the vehicle, e.g. 2021 Toyota RAV4"),
+  placedInService: z
+    .string()
+    .optional()
+    .describe("Form 4562 Part V: the date the vehicle was first used for business, YYYY-MM-DD"),
+  use: z
+    .object({
+      commutingMiles: amount.describe("Line 31: commuting miles"),
+      personalMiles: amount.describe("Line 32: other personal miles"),
+      availableOffDuty: z
+        .boolean()
+        .describe("Line 34: available for personal use during off-duty hours"),
+      usedByOwnerOrRelated: z
+        .boolean()
+        .describe("Line 35: used primarily by a more than 5% owner or related person"),
+      anotherVehicleAvailable: z
+        .boolean()
+        .describe("Line 36: another vehicle is available for personal use"),
+    })
+    .optional()
+    .describe("Form 4562 Part V Section B: the vehicle's other use in 2025"),
+});
+
 export const recordRental = createTool({
   id: "record-rental",
   requestContextSchema: cadeRequestContextSchema,
@@ -71,14 +108,56 @@ export const recordRental = createTool({
       .describe("Line 1a: the property's address (a royalty may have none)"),
     fairRentalDays: days.optional().describe("Line 2: days rented at fair rental value"),
     personalUseDays: days.optional().describe("Line 2: days of personal use"),
+    personalUseOnRentalDays: days
+      .optional()
+      .describe(
+        "Days rented at a fair rental on which they also used the unit themselves; count these in fairRentalDays only, not in personalUseDays",
+      ),
+    mainHomeDays: days
+      .optional()
+      .describe(
+        "Of the personal-use days: days the unit was their main home before or after renting it for 12 months or more, or until they sold it",
+      ),
     qualifiedJointVenture: z
       .boolean()
       .optional()
-      .describe("Line 2: the spouses elected to treat the rental business as a QJV"),
+      .describe(
+        "Line 2: the spouses elected to treat the rental business as a QJV. Record each spouse's share as its own property (owner taxpayer, then spouse), each with this set",
+      ),
+    bothSpousesMateriallyParticipated: z
+      .boolean()
+      .optional()
+      .describe(
+        "With the QJV election: each spouse materially participated in the rental business through their own work, not only through the other spouse's",
+      ),
     rentsReceived: amount.optional().describe("Line 3: rents received"),
     royaltiesReceived: amount.optional().describe("Line 4: royalties received (1099-MISC box 2)"),
-    expenses: z.object(expenses).optional(),
+    expenses: z
+      .object(expenses)
+      .optional()
+      .describe(
+        "The property's whole expenses for the year. With personal-use days, give the totals; the engine takes the rental part",
+      ),
+    vehicles: z
+      .array(vehicle)
+      .optional()
+      .describe(
+        "Line 6: each vehicle driven for the rental. Asked when the rental has auto or travel expenses; an empty list when line 6 is travel with no vehicle",
+      ),
+    vehicleEvidence: z
+      .boolean()
+      .optional()
+      .describe("Form 4562 line 24a: they have evidence to support the vehicles' business use"),
+    vehicleEvidenceWritten: z
+      .boolean()
+      .optional()
+      .describe("Form 4562 line 24b: that evidence is written (a mileage log). Asked after a yes"),
     depreciation: depreciationSchema,
+    californiaDepreciation: amount
+      .optional()
+      .describe(
+        "California return, with line 18 given in expenses (not through depreciation): California's depreciation for the same property (FTB 3885A); the same amount when California's does not differ",
+      ),
     activeParticipation: z
       .boolean()
       .optional()
@@ -87,10 +166,26 @@ export const recordRental = createTool({
       .boolean()
       .optional()
       .describe("Materially participated (Form 8582 instructions, the seven tests)"),
+    lesseeTradesFinancialInstruments: z
+      .boolean()
+      .optional()
+      .describe(
+        "Self-rental only: true when the business that rents the property trades stocks, securities, options or commodities; its rent then stays in net investment income (Form 8960)",
+      ),
     allInvestmentAtRisk: z.boolean().optional().describe("All of the investment is at risk"),
     priorYearUnallowedLoss: amount
       .optional()
       .describe("Losses not allowed in earlier years (last year's Form 8582); 0 if none"),
+    priorYearHomeOperatingCarryover: amount
+      .optional()
+      .describe(
+        "A home with personal use: operating expenses carried over from last year (Pub. 527 Worksheet 5-1 line 7a); 0 if none",
+      ),
+    priorYearHomeDepreciationCarryover: amount
+      .optional()
+      .describe(
+        "A home with personal use: depreciation and casualty losses carried over from last year (Pub. 527 Worksheet 5-1 line 7b); 0 if none",
+      ),
     activeParticipationWhenLossArose: z
       .boolean()
       .optional()

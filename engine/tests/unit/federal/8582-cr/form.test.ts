@@ -6,10 +6,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeBusinessPropertySaleFactKey,
   makeCreditCarryoverFactKey,
+  makeElectricVehiclePassiveCreditFactKey,
   makeGeneralBusinessCreditFactKey,
   makeRentalFactKey,
   makeW2FactKey,
+  NO_BUSINESS,
   SPOUSE_KEYS,
   type CreditCarryoverFactValue,
   type GeneralBusinessCreditFactValue,
@@ -153,6 +156,7 @@ describe("the answers it asks", () => {
       row("filing_status", SPOUSE_KEYS.livedApartAllYear, false),
       row("filing_status", SPOUSE_KEYS.livedApartLastSixMonths, false),
       row("filing_status", SPOUSE_KEYS.itemizesSeparately, false),
+      row("filing_status", SPOUSE_KEYS.noIncomeNoReturn, false),
       row("identity", SPOUSE_KEYS.firstName, "Liandrin"),
       row("identity", SPOUSE_KEYS.lastName, "Thornwell"),
       row("identity", SPOUSE_KEYS.ssn, "400-00-8584"),
@@ -273,6 +277,7 @@ describe("Part VI, the election to increase basis (line-38::b01)", () => {
         propertyDescription:
           "Restored brick facade and roof of the 1911 Granary building on Avenue Q",
         amount: 1_200,
+        propertySaleKey: makeBusinessPropertySaleFactKey("granary"),
       },
     });
 
@@ -288,6 +293,73 @@ describe("Part VI, the election to increase basis (line-38::b01)", () => {
     );
     expect(run.line("1.line.41_unallowed_credit_reduced_basis")).toBe(1_200);
     expect(run.line("0.line.2b_rehab_pre_1990_prior_unallowed")).toBe(400 + 300);
+  });
+
+  /*
+   * 8582-cr-F13: the Granary building sold in 2025 for $180,000, bought for
+   * $200,000 with $50,000 of depreciation. The election raises its basis
+   * "immediately before the disposition" (line-38::b01), so Form 4797 line 21
+   * is $201,200, and line 41 is no more than the unallowed credit.
+   */
+  const SALE_KEY = makeBusinessPropertySaleFactKey("granary");
+  const sale = row("other", SALE_KEY, {
+    description: "Granary building",
+    kind: "section_1250",
+    dateAcquired: "2015-06-01",
+    dateSold: "2025-09-30",
+    grossSalesPrice: 180_000,
+    costOrOtherBasis: 200_000,
+    depreciationAllowed: 50_000,
+    businessId: NO_BUSINESS,
+  });
+  const linked = (amount: number, propertySaleKey: string | null = SALE_KEY) =>
+    carried("granary", {
+      sourceForm: "3468 Part VII",
+      line: "4k",
+      originYear: 2022,
+      amount: 1_500,
+      passive: true,
+      passiveActivity: { name: "Granary Lofts", rentalRealEstate: true },
+      basisIncreaseElection: {
+        propertyDescription: "Granary building",
+        amount,
+        ...(propertySaleKey === null ? {} : { propertySaleKey }),
+      },
+    });
+
+  it("raises the basis on Form 4797 by line 41 (8582-cr-F13)", () => {
+    const run = evaluate([...base.facts, linked(1_200), sale]);
+    expect(run.line("1.line.41_unallowed_credit_reduced_basis")).toBe(1_200);
+    expect(run.value("form-4797", "1.line.21_cost_basis_plus_expense_col_a")).toBe(201_200);
+  });
+
+  it("line 41 is no more than the unallowed credit (8582-cr-F13)", () => {
+    const run = evaluate([...base.facts, linked(5_000), sale]);
+    expect(run.line("1.line.41_unallowed_credit_reduced_basis")).toBe(1_500);
+    expect(run.value("form-4797", "1.line.21_cost_basis_plus_expense_col_a")).toBe(201_500);
+  });
+
+  it("an election that names no Form 4797 sale is asked again (8582-cr-F13)", () => {
+    const election = linked(1_200, null);
+    const run = evaluate([...base.facts, election, sale]);
+    expect(run.missing).toContain(election.key);
+    expect(run.line("1.line.41_unallowed_credit_reduced_basis")).toBeUndefined();
+  });
+
+  it("a Form 8834 carryover's election is Part VI too (8582-cr-F13)", () => {
+    const vehicle = row("other", makeElectricVehiclePassiveCreditFactKey("van"), {
+      amount: 900,
+      activity: { name: "Courier Route", rentalRealEstate: false },
+      basisIncreaseElection: {
+        propertyDescription: "Electric delivery van",
+        amount: 900,
+        propertySaleKey: SALE_KEY,
+      },
+    });
+    const run = evaluate([...base.facts, vehicle, sale]);
+    expect(run.line("1.line.39_passive_activity_disposed_name")).toBe("Courier Route");
+    expect(run.line("1.line.41_unallowed_credit_reduced_basis")).toBe(900);
+    expect(run.value("form-4797", "1.line.21_cost_basis_plus_expense_col_a")).toBe(200_900);
   });
 
   it("no election: line 38 unchecked and lines 39 to 41 blank", () => {

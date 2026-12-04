@@ -25,6 +25,7 @@ import {
 } from "../../resolverInputs.js";
 import { disabilityPensions, disabilityWages } from "../1040/disabilityPensions.js";
 import type { DependentCarePersonRow, Form2441FilingInfo } from "./filingInfo.js";
+import { statutoryEmployeeIncome } from "./statutoryEmployees.js";
 
 /* Resolvers see no tax year; the 1040 pins its age rules to 2025 the same way. */
 const TAX_YEAR = 2025;
@@ -203,6 +204,7 @@ export function resolve2441Info(inputs: ResolverInputs): Form2441FilingInfo {
     dependentCareTaxpayerDisabilityWages: joint ? disabilityWages(pensions, "taxpayer") : undefined,
     dependentCareSpouseDisabilityWages: joint ? disabilityWages(pensions, "spouse") : undefined,
     dependentCareSpouseHasBusiness: joint ? spouseHasBusiness(inputs) : undefined,
+    dependentCareStatutoryEmployee: statutoryEmployeeIncome(inputs),
     dependentCarePriorYearExpensesPaid: num(inputs, DEPENDENT_CARE_KEYS.priorYearExpensesPaid),
     dependentCareMfsTreatedAsUnmarried: answer(
       DEPENDENT_CARE_KEYS.marriedSeparatelyTreatedAsUnmarried,

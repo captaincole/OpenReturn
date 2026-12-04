@@ -9,9 +9,11 @@
  * at the start, contributions, loans, carried basis losses), the partner's
  * basis at the start, allInvestmentAtRisk, the passive answers (active
  * participation, real estate professional, the net income source),
- * carriedLosses, disposedOfEntirely and gainOnDisposition. stockAcquiredAs is
- * here for Form 7203's header.
+ * carriedLosses, disposedOfEntirely, disposedToSpouse, partialDisposal and
+ * gainOnDisposition. stockAcquiredAs is here for Form 7203's header.
  */
+
+import { isIsoDate } from "./depreciation.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -84,6 +86,26 @@ export const K1_NET_INCOME_SOURCES = [
 
 export type K1NetIncomeSource = (typeof K1_NET_INCOME_SOURCES)[number];
 
+/*
+ * A sale, redemption or other disposal of part of an S corporation
+ * shareholder's stock this year (Schedule K-1 item H: fewer shares at the end
+ * than at the start). The first Form 7203 figures the stock basis of the
+ * shares disposed of at the date of the sale (irs-7203-inst-2025::sec::line-13::b01,
+ * ::item-c::b01).
+ */
+export interface K1PartialDisposal {
+  /*
+   * The day of the disposal, YYYY-MM-DD. The shareholder holds the shares
+   * through that day (26 CFR 1.1377-1(a)(2)(ii)), so they take their share of
+   * the year's items for each day up to it.
+   */
+  date: string;
+  /* The basis at the start of the corporation's tax year of the shares disposed of: their part of Form 7203 line 1. */
+  basisAtStart: number;
+  /* The part of box 16 code D the corporation paid on those shares before the disposal; 0 if none. */
+  distributions: number;
+}
+
 export interface K1HoldingFactValue {
   /* On a joint return, whose K-1 it is: the shareholder, partner or beneficiary it names. */
   owner?: "taxpayer" | "spouse";
@@ -104,9 +126,27 @@ export interface K1HoldingFactValue {
   /*
    * The owner, or on a joint return the spouse, was a real estate professional
    * and materially participated in the entity's rental real estate (::b02):
-   * the rental is then nonpassive. Asked for a partnership K-1 with a rental item.
+   * the rental is then nonpassive. Asked for a partnership K-1 with a rental
+   * item, and for a K-1 with a rental real estate credit (box 15 codes C to F,
+   * federal/3800/sources.ts).
    */
   realEstateProfessional?: boolean;
+  /*
+   * The owner acquired the interest in the entity before 1990: a passive
+   * low-income housing credit then goes on Form 8582-CR Worksheet 2, Part III,
+   * "regardless of the date the property was placed in service"; else
+   * Worksheet 3 (irs-8582cr-inst-2025::sec::reporting-credits-from-the-activities::b02).
+   * Asked for a K-1 with a passive low-income housing credit.
+   */
+  interestAcquiredBefore1990?: boolean;
+  /*
+   * The entity's trade or business is trading in financial instruments or
+   * commodities (section 475(e)(2)): its business income stays in net
+   * investment income though the owner materially participates
+   * (usc-26-2025::sec::s1411::c-2; the test is made at the entity's level,
+   * cfr-26-2025::sec::s1.1411-4::b-2). Absent: not a trading business.
+   */
+  tradesFinancialInstruments?: boolean;
   /*
    * A partnership's passive activity whose net income is recharacterized as
    * nonpassive (irs-8582-inst-2025::sec::recharacterization-of-passive-income::b01;
@@ -178,7 +218,8 @@ export interface K1HoldingFactValue {
   carriedQualifiedBusinessLoss?: number;
   /*
    * The owner disposed of the entire interest this year: a sale of S corporation
-   * stock or of a partnership interest, or a trust that ended
+   * stock (a redemption or a liquidation of all of it included) or of a
+   * partnership interest, or a trust that ended
    * (irs-1120sk1-inst-2025::sec::sale-of-s-corporation-stock::b01). For a
    * partnership it means a fully taxable disposition to an unrelated person,
    * which releases the carried passive losses
@@ -186,12 +227,40 @@ export interface K1HoldingFactValue {
    */
   disposedOfEntirely?: boolean;
   /*
+   * S corporation: all of the stock went to a spouse, or to a former spouse
+   * incident to divorce (section 1041(a)). The losses the basis limit holds
+   * back then carry to the spouse (section 1366(d)(2)(B)); after any other
+   * disposal of all of the stock they are lost (26 CFR 1.1366-2(a)(6)).
+   * Asked when disposedOfEntirely is true and a loss is above the basis.
+   */
+  disposedToSpouse?: boolean;
+  /* S corporation: the disposal of part of the stock this year; asked when the K-1's item H shows fewer shares at the end. */
+  partialDisposal?: K1PartialDisposal;
+  /*
    * The gain (a loss negative) on that disposition, as the owner reports it on
    * Form 8949: it decides whether the activity has an overall gain or loss
    * (irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b01).
    * Asked for a partnership K-1 when disposedOfEntirely is true.
    */
   gainOnDisposition?: number;
+  /*
+   * California return: the net capital gain (a loss negative) on the entity's
+   * California Schedule K-1 (100S, 541, 565 or 568), which Schedule D (540)
+   * line 2 combines: "Combine gain(s) and loss(es) from all California
+   * Schedule(s) K-1" (ca-540-sched-d-inst-2025::sec::line-2-net-gain-or-loss-shown-on-california-schedule-s-k-1-100s-541-565-and-568::b01).
+   * Asked when the federal K-1 sends a capital gain or loss to Schedule D and
+   * Schedule D (540) or Schedule D (540NR) files (its line 2 is the same).
+   */
+  californiaCapitalGain?: number;
+  /*
+   * California return: the California adjustment, column (c) of the entity's
+   * California Schedule K-1, of the items the federal K-1 sends to Schedule E:
+   * positive when California's amount is more income, negative when less
+   * (Schedule CA (540) line 5 column C or B; ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01,
+   * ::b02). 0 when there is no difference. Asked when the K-1 has a Schedule E
+   * item and FTB 3801 does not file.
+   */
+  californiaScheduleEAdjustment?: number;
 }
 
 const HOLDING_PREFIX = "k1.holding.";
@@ -276,12 +345,24 @@ const ACQUIRED_AS: ReadonlyArray<unknown> = [
 ];
 
 const BOOLEAN_FIELDS = [
+  "disposedToSpouse",
   "materiallyParticipated",
   "activelyParticipated",
   "realEstateProfessional",
+  "interestAcquiredBefore1990",
+  "tradesFinancialInstruments",
   "allInvestmentAtRisk",
   "disposedOfEntirely",
 ] as const;
+
+const isPartialDisposal = (value: unknown): boolean =>
+  value === undefined ||
+  (isRecord(value) &&
+    isIsoDate(value.date) &&
+    typeof value.basisAtStart === "number" &&
+    isOptionalAmount(value.basisAtStart) &&
+    typeof value.distributions === "number" &&
+    isOptionalAmount(value.distributions));
 
 function isHolding(value: unknown): value is K1HoldingFactValue {
   if (!isRecord(value)) return false;
@@ -289,11 +370,14 @@ function isHolding(value: unknown): value is K1HoldingFactValue {
     (value.owner === undefined || value.owner === "taxpayer" || value.owner === "spouse") &&
     AMOUNT_FIELDS.every((field) => isOptionalAmount(value[field])) &&
     isOptionalSigned(value.gainOnDisposition) &&
+    isOptionalSigned(value.californiaCapitalGain) &&
+    isOptionalSigned(value.californiaScheduleEAdjustment) &&
     BOOLEAN_FIELDS.every((field) => isOptionalBoolean(value[field])) &&
     ACQUIRED_AS.includes(value.stockAcquiredAs) &&
     (value.netIncomeSource === undefined ||
       (K1_NET_INCOME_SOURCES as ReadonlyArray<unknown>).includes(value.netIncomeSource)) &&
-    isCarriedLosses(value.carriedLosses)
+    isCarriedLosses(value.carriedLosses) &&
+    isPartialDisposal(value.partialDisposal)
   );
 }
 

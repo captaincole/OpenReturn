@@ -30,7 +30,7 @@ function formInputs(
   info: Form2210FFilingInfo,
   answers: Form2210FAnswers,
 ): Form2210FInputs | undefined {
-  const amounts = partIReturnAmounts(form);
+  const amounts = partIReturnAmounts(form, info);
   if (!amounts || !info.filingStatus || waits(answers)) return undefined;
   return {
     taxAfterCredits: amounts.taxAfterCredits,
@@ -60,7 +60,7 @@ export function form2210FOutcome(
 ): Form2210FOutcome {
   if (info.mustFile?.["form-2210-f"]?.value !== true) return { kind: "not_filed" };
   if (info.form2210FGap) return { kind: "gap", reason: info.form2210FGap };
-  const gap = partIGap(form);
+  const gap = partIGap(form, info);
   if (gap) return { kind: "gap", reason: gap };
   if (!info.form2210F) return { kind: "waiting" };
   const inputs = formInputs(form, info, info.form2210F);
