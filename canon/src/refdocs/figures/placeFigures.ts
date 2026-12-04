@@ -33,7 +33,7 @@ const SAME_LINE_POINTS = 3;
 const LINE_HEIGHT_POINTS = 8;
 // How far outside the chart's own words an arrow word can sit.
 const ARROW_MARGIN_X = 30;
-const ARROW_MARGIN_Y = 16;
+const ARROW_MARGIN_Y = 20;
 
 const squash = (text: string): string => text.replace(/\s+/g, "");
 // "$" and a row of underscores: a blank to write an amount in, inside a box.
