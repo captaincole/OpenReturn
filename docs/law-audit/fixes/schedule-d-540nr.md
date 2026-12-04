@@ -1,0 +1,7 @@
+# Schedule D (540NR) — law audit fixes
+
+| Finding | Outcome | What changed | Test |
+| --- | --- | --- | --- |
+| schedule-d-540nr-F2 | fixed | The schedule also files when Schedule D-1, figured on the same facts as a resident's return, has a section 1231 gain that differs from the federal Form 4797 amount or waits for line 8. Land sold for $35,000 with a $40,000 federal and a $30,000 California basis: the schedule files and lines 4 to 12b and Schedule CA (540NR) line 7a are the Schedule D-1 gap, not blank with no Schedule D. | engine/tests/unit/state/ca/schedule-d-540nr/lawAudit.test.ts |
+| schedule-d-540nr-F3 | fixed | A sale in a foreign currency with no rate was already the rate's gap (schedule-d-ca-F5, shared code). New: a dividend statement that is not converted files the schedule, since its box 2a is unknown, and line 3 is the gap or waits; before, the schedule did not file. | engine/tests/unit/state/ca/schedule-d-540nr/lawAudit.test.ts |
+| schedule-d-540nr-F4 | fixed | A fund fact Form 8997 cannot read already leaves lines 10, 12a and 12b blank behind federal Schedule D's gap (the engine's read rule). New: a fund gain included this year asks whether California taxed it (`californiaTaxedGain`, as on Schedule D (540)) and is a line 1 row when it did not: a $5,000 inclusion California never taxed raises lines 4 and 8 by $5,000 instead of being subtracted on line 12a. | engine/tests/unit/state/ca/schedule-d-540nr/lawAudit.test.ts |
