@@ -13,6 +13,7 @@ import {
   renderHistory,
   type PromptContext,
 } from "./prompts";
+import { MAX_JUDGE_QUERIES, searchQueries } from "./searchQueries";
 import { statuteRound } from "./statute";
 import {
   askInputSchema,
@@ -32,8 +33,8 @@ import { NOT_COVERED_ANSWER, validateAnswer, type Passage } from "./validate";
  */
 
 const HITS_PER_QUERY = 6;
-const MAX_QUERIES = 3;
-const MAX_PASSAGES = 10;
+// Three passages for each of the four queries: the question and the judge's three.
+const MAX_PASSAGES = 12;
 const MAX_GAP_PASSAGES = 6;
 
 export interface AskStepLog {
@@ -123,7 +124,7 @@ async function fillGaps(
   const gaps = raw.gaps
     .map((gap) => gap.trim())
     .filter(Boolean)
-    .slice(0, MAX_QUERIES);
+    .slice(0, MAX_JUDGE_QUERIES);
   if (raw.coverage !== "partial" || gaps.length === 0) return { raw, passages };
 
   try {
@@ -205,16 +206,13 @@ export async function answerQuestion(
     () => judge(mastra.getAgent("askQueryFormulator"), formulatePrompt, askQueriesSchema),
     (out) => ({ prompt: formulatePrompt, output: out }),
   );
-  const queries = formulated.queries
-    .map((query) => query.trim())
-    .filter(Boolean)
-    .slice(0, MAX_QUERIES);
+  const queries = searchQueries(input.question, formulated.queries);
 
   await input.onStage?.("retrieving");
   const { passages } = await timed(
     steps,
     "retrieve",
-    () => retrieve(queries.length > 0 ? queries : [input.question], jurisdictions),
+    () => retrieve(queries, jurisdictions),
     (result) => ({ jurisdictions, queries: result.log }),
   );
   if (passages.length === 0) return notCovered(formulated.namedDocuments, jurisdictions, steps);
