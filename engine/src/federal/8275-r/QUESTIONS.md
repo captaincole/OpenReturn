@@ -27,7 +27,7 @@ None. No two official texts point different ways on this form, so there is no `D
 
 - Text: "the amount of the item(s) in column (f)" (`part-i::b02`).
 - The doubt: an item names an engine line (`amountFieldId`), and that line is blank, or blank because its own case is a gap. A form binding cannot tell the two apart.
-- Default: column (f) is blank. A gap on the named line shows on its own form. A name that is not an engine line, or a line that holds text, is a gap on column (f).
+- Default: column (f) is blank. A gap on the named line leaves column (f), and a Part IV row that holds the item, blank behind it (`gapsOnRead.ts`). A name that is not an engine line, a line that holds text, or a line of a form that is not on this return (law audit 8275-r-F3) is a gap on column (f).
 - Dollars: none.
 - Done.
 

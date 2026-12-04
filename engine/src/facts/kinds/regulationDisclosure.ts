@@ -19,7 +19,12 @@ type FactRow = { key: string; value: unknown; category: string };
 export interface RegulationDisclosureItem {
   /* Column (a): "the full citation", "1.482-7(d)(1)(iii)" (part-i::b01). */
   regulationSection: string;
-  /* Column (b): "Identify the item by name" (part-i::b01). */
+  /*
+   * Column (b): "Identify the item by name" (part-i::b01). On a disclosure with
+   * a pass-through entity the form labels each item "Pass-through item: "
+   * unless the name already says pass-through ("If any item you disclose is
+   * from a pass-through entity, you must identify the item as such").
+   */
   itemName: string;
   /* Column (c): "a complete description of the item(s)" (part-i::b01). */
   description: string;

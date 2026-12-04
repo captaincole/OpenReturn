@@ -33,18 +33,49 @@ const disclosureOf = (info: Form8275RFilingInfo): RegulationDisclosureAnswers | 
 
 /* A content line of this copy: a gap when the decision files the form with no disclosure. */
 function content<T>(
-  pick: (value: RegulationDisclosureAnswers, form: Accessor) => T | Unsupported | undefined,
+  pick: (
+    value: RegulationDisclosureAnswers,
+    form: Accessor,
+    info: Form8275RFilingInfo,
+  ) => T | Unsupported | undefined,
 ): Answer<T> {
   return (form, info) => {
     if (info.form8275RGap) return unsupported(info.form8275RGap);
     const value = disclosureOf(info);
-    return value === undefined ? undefined : pick(value, form);
+    return value === undefined ? undefined : pick(value, form, info);
   };
 }
 
-const layoutItem = (item: Partial<RegulationDisclosureItem>, amount?: number): LayoutItem => ({
+/* Whether a form is on this return, for a line that column (f) names. */
+const filesOf = (info: Form8275RFilingInfo) => (formId: string) =>
+  info.mustFile?.[formId]?.value === true;
+
+const PASS_THROUGH = "pass-through";
+const PASS_THROUGH_LABEL = "Pass-through item: ";
+
+/*
+ * Column (b): "Identify the item by name. If any item you disclose is from a
+ * pass-through entity, you must identify the item as such"
+ * (irs-8275r-inst-2025::sec::part-i::b01). On a copy with Part III every item
+ * is from the entity, so a name that does not say so takes the label; a name
+ * too long for the box continues in Part IV (lines.ts).
+ */
+function columnBName(
+  item: Partial<RegulationDisclosureItem>,
+  value: RegulationDisclosureAnswers,
+): string | undefined {
+  const name = item.itemName;
+  if (name === undefined || value.passThroughEntity === undefined) return name;
+  return name.toLowerCase().includes(PASS_THROUGH) ? name : `${PASS_THROUGH_LABEL}${name}`;
+}
+
+const layoutItem = (
+  item: Partial<RegulationDisclosureItem>,
+  value: RegulationDisclosureAnswers,
+  amount?: number,
+): LayoutItem => ({
   regulationSection: item.regulationSection,
-  itemName: item.itemName,
+  itemName: columnBName(item, value),
   description: item.description,
   formOrSchedule: item.formOrSchedule,
   lineNumber: item.lineNumber,
@@ -54,7 +85,7 @@ const layoutItem = (item: Partial<RegulationDisclosureItem>, amount?: number): L
 
 /* Line `line` (1 to 6) of Parts I and II; undefined past the last item. */
 const printedLine = (value: RegulationDisclosureAnswers, line: number): PrintedLine | undefined =>
-  layOut(value.items.map((item) => layoutItem(item))).lines[line - 1];
+  layOut(value.items.map((item) => layoutItem(item, value))).lines[line - 1];
 
 /* A text box of line `line`: blank past the last item. */
 const lineText = (
@@ -76,9 +107,9 @@ function partILine(line: number): Record<string, Answer<unknown>> {
     [`${prefix}form_or_schedule_col_d`]: lineText(line, (printed) => printed.columnD),
     [`${prefix}line_no_col_e`]: lineText(line, (printed) => printed.columnE),
     // Column (f): "the amount of the item(s)" (part-i::b02), stated or read (amount.ts).
-    [`${prefix}amount_col_f`]: content((value, form) => {
+    [`${prefix}amount_col_f`]: content((value, form, info) => {
       const item = value.items[line - 1];
-      return item === undefined ? undefined : itemAmount(form, item);
+      return item === undefined ? undefined : itemAmount(form, item, filesOf(info));
     }),
   };
 }
@@ -100,12 +131,12 @@ function partIILine(line: number): Record<string, Answer<unknown>> {
  * row a gap: the engine writes no continuation sheet (QUESTIONS.md item 2).
  */
 const partIVRow = (row: number): Answer<string> =>
-  content((value, form) => {
+  content((value, form, info) => {
     const items: LayoutItem[] = [];
     for (const [index, item] of value.items.entries()) {
-      const amount = index < PRINTED_LINES ? undefined : itemAmount(form, item);
+      const amount = index < PRINTED_LINES ? undefined : itemAmount(form, item, filesOf(info));
       if (isGap(amount)) return amount;
-      items.push(layoutItem(item, amount));
+      items.push(layoutItem(item, value, amount));
     }
     const partIV = layOut(items).partIV;
     if (partIV.kind === "overflow") {
