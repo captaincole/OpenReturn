@@ -232,6 +232,12 @@ export function netQualifiedDisasterLoss(
   return sectionATotals(events)?.netQualifiedDisasterLoss;
 }
 
+/*
+ * Line 17: 10% of the adjusted gross income, never below 0. The loss is
+ * allowed for "so much of such excess as exceeds 10 percent of the adjusted
+ * gross income" (usc-26-2025::sec::s165::h-2), a part of line 16, never more;
+ * a negative line 17 would make line 18 larger than line 16.
+ */
 export function line17(agi: number | undefined): number | undefined {
-  return agi === undefined ? undefined : roundDollars(agi * AGI_FLOOR_RATE);
+  return agi === undefined ? undefined : atLeast(0, roundDollars(agi * AGI_FLOOR_RATE));
 }
