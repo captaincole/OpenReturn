@@ -206,3 +206,38 @@ describe("8582-F5: line 6 with employer adoption benefits", () => {
     if (before?.ok && after?.ok) expect(after.value).toBe((before.value as number) + 5000);
   });
 });
+
+/*
+ * A Form 4835 farm rental a real estate professional materially participated
+ * in is not passive (irs-4835-inst-2025::sec::line-34::b01). Line 6 combines
+ * the amounts of AGI except "any rental real estate loss allowed to real
+ * estate professionals" (irs-8582-inst-2025::sec::line-6::b01): its income
+ * counts, its loss does not. A passive one's amounts stay out.
+ */
+describe("Form 8582 line 6 with a Form 4835 farm rental", () => {
+  const withFarm = (net: number | undefined, nonpassive: boolean | undefined) =>
+    modifiedAgi(
+      {
+        "form-1040.line.1z": 120000,
+        "schedule-e.1.line.40_net_farm_rental_income": net,
+      } as unknown as FormAccessor<Form8582>,
+      { farmRentals: [{ factKey: "farm_rental.north", net, nonpassive }] } as Form8582FilingInfo,
+    );
+
+  it("counts a real estate professional's farm rental income", () => {
+    expect(withFarm(8000, true)).toBe(128000);
+  });
+
+  it("leaves out a real estate professional's farm rental loss", () => {
+    expect(withFarm(-5000, true)).toBe(120000);
+  });
+
+  it("leaves out a passive farm rental", () => {
+    expect(withFarm(8000, false)).toBe(120000);
+  });
+
+  it("waits while the farm rental's net or its passive answer waits", () => {
+    expect(withFarm(undefined, true)).toBeUndefined();
+    expect(withFarm(8000, undefined)).toBeUndefined();
+  });
+});

@@ -12,8 +12,13 @@ import { describe, expect, it } from "vitest";
 import type { RentalFactValue } from "../../../../../src/facts/index.js";
 import { allocateLosses } from "../../../../../src/federal/8582/allocation.js";
 import type { RentalProperty } from "../../../../../src/federal/schedule-e/filingInfo.js";
-import { californiaAfterLimits, partsOf } from "../../../../../src/state/ca/3801/afterLimits.js";
 import {
+  californiaAfterLimits,
+  federalAfterLimits,
+  partsOf,
+} from "../../../../../src/state/ca/3801/afterLimits.js";
+import {
+  CALIFORNIA_AT_RISK_GAP,
   californiaPassive,
   californiaProperty,
   FORMER_PASSIVE_GAP,
@@ -21,6 +26,7 @@ import {
   type CaScheduleEActivity,
   type PlacementAnswers,
 } from "../../../../../src/state/ca/3801/californiaRentals.js";
+import type { Form3801FilingInfo } from "../../../../../src/state/ca/3801/filingInfo.js";
 import { form3801Lines } from "../../../../../src/state/ca/3801/lines.js";
 
 const house = (overrides: Partial<RentalFactValue> = {}): RentalFactValue => ({
@@ -198,6 +204,38 @@ describe("californiaProperty", () => {
     expect(outcome).toMatchObject({ kind: "gap", reason: FORMER_PASSIVE_GAP });
   });
 
+  /*
+   * 3801-F2: "Complete federal Form 6198 using California amounts before
+   * completing form FTB 3801" (ca-3801-inst-2025::sec::c-coordination-with-other-limitations::b01).
+   * Federal line 21 is $5,000 of income; FTB 3885A's -$10,000 makes a $5,000
+   * California loss, which the at-risk answer must clear first.
+   */
+  describe("a California loss with federal income (3801-F2)", () => {
+    const value = (allInvestmentAtRisk: boolean | undefined) =>
+      house({
+        rentsReceived: 20000,
+        expenses: { taxes: 2000, mortgageInterest: 6000 },
+        depreciation: { priorYearMacrs: 7000, californiaPriorYearDepreciation: 17000 },
+        allInvestmentAtRisk,
+      });
+
+    it("is a gap when some investment is not at risk (Form 6198 is not modeled)", () => {
+      const outcome = californiaProperty(property(value(false)), answers(0));
+      expect(outcome).toMatchObject({ kind: "gap", reason: CALIFORNIA_AT_RISK_GAP });
+    });
+
+    it("waits for the at-risk answer", () => {
+      const outcome = californiaProperty(property(value(undefined)), answers(0));
+      expect(outcome).toMatchObject({ kind: "waits", keys: ["rental.property.elm"] });
+    });
+
+    it("all at risk: the $5,000 California loss goes on Part IV", () => {
+      const activity = ready(californiaProperty(property(value(true)), answers(0)));
+      expect(activity).toMatchObject({ federalNet: 5000, californiaNet: -5000 });
+      expect(activity.rows[0]).toMatchObject({ part: "part4", netLoss: 5000 });
+    });
+  });
+
   it("waits while active participation is unanswered", () => {
     const outcome = californiaProperty(
       property(house({ activeParticipation: undefined })),
@@ -250,5 +288,42 @@ describe("Pub. 925, Terry, through Parts VII and VIII and the Schedule E workshe
     expect(afterLimits.reduce((total, amount) => total + amount, 0)).toBe(
       (lines.line10 ?? 0) - (lines.line11 ?? 0),
     );
+  });
+});
+
+/*
+ * 3801-F5: column (d) of the Schedule E worksheet for a federally passive
+ * royalty with $5,000 of income and no federal carryover. Form 8582 does not
+ * file (its line 3 is blank), and the royalty has no loss for it to allow, so
+ * column (d) is its line 21 (ca-3801-inst-2025::sec::step-4-figuring-the-california-adjustment::b03).
+ */
+describe("federalAfterLimits for a passive royalty with income (3801-F5)", () => {
+  const royalty: RentalFactValue = {
+    propertyType: "royalties",
+    royaltiesReceived: 5000,
+    royaltyActivity: "passive",
+  };
+  const info = {
+    rentalProperties: [
+      { factKey: "rental.property.oil", column: "a", value: royalty, passive: true },
+    ],
+    mustFile: { "form-8582": { value: false } },
+  } as unknown as Form3801FilingInfo;
+  const activity = {
+    factKey: "rental.property.oil",
+    column: "a",
+    royalty: true,
+  } as CaScheduleEActivity;
+  const read = (fieldId: string) =>
+    fieldId === "schedule-e.0.line.21_income_or_loss_a" ? 5000 : undefined;
+
+  it("is its line 21 income when Form 8582 does not file", () => {
+    expect(federalAfterLimits(read, info, activity)).toBe(5000);
+  });
+
+  it("still waits for Form 8582 when the royalty has a federal loss", () => {
+    const loss = (fieldId: string) =>
+      fieldId === "schedule-e.0.line.21_income_or_loss_a" ? -2000 : undefined;
+    expect(federalAfterLimits(loss, info, activity)).toBeUndefined();
   });
 });

@@ -10,10 +10,13 @@
  * With Form 8815, interest is Schedule B line 2, before the EE/I bond
  * exclusion (Pub. 925 MAGI is figured without it), so the two forms do not
  * read each other. The FDII/GILTI deduction is not modeled, so nothing is
- * added back for it.
+ * added back for it. A Form 4835 farm rental counts only when a real estate
+ * professional materially participated in it (nonpassiveFarmRentals).
  */
 
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
+import type { Form4835FilingInfo } from "../4835/filingInfo.js";
+import { isGap } from "../4835/lines.js";
 import { limitContextFrom } from "../passThrough/limits.js";
 import { isPassiveItem, releasedOnDisposition } from "../passThrough/passiveActivity.js";
 import { allowedWithRoute, routeEntities } from "../passThrough/routing.js";
@@ -37,7 +40,8 @@ export type MagiInfo = Pick<
   | "passThroughLimitContext"
   | "filingStatus"
   | "mustFile"
->;
+> &
+  Pick<Form4835FilingInfo, "farmRentals">;
 
 /* Form 1040 income lines with no passive activity amount; line 2b is interestBeforeExclusion. */
 const FORM_1040_INCOME = ["line.3b", "line.4b", "line.5b", "line.7a"];
@@ -61,6 +65,10 @@ const WAGES_WITHOUT_LINE_1F = [
  * to line 1z without line 1f (federal/8839/partIII.ts). Line 1f is not read:
  * Form 8839 line 31 reads Form 1040 line 11b, which this line feeds, and a
  * negative line 1f (benefits of an earlier year excluded now) is an exclusion too.
+ * Nor is Form 8839 line 30, the excluded part: its line 25 adds Schedule 1 line
+ * 10, which takes the passive losses that line 6 limits, so the two forms would
+ * read each other. Adding every benefit to the wages leaves the same amount
+ * out of the exclusion with no such loop.
  */
 function wagesWithoutAdoptionExclusion(form: MagiFields, info: MagiInfo): number {
   const benefits = info.adoptionBenefits ?? 0;
@@ -135,6 +143,27 @@ function nonpassiveScheduleE(form: MagiFields, info: MagiInfo) {
 }
 
 /*
+ * Form 4835 farm rentals a real estate professional materially participated
+ * in: not passive (irs-4835-inst-2025::sec::line-34::b01), so line 6 counts
+ * their income and, as for a rental, leaves out "any rental real estate loss
+ * allowed to real estate professionals" (line-6::b01). A passive farm rental
+ * stays out. Schedule E line 40 holds them, and is read so a gap there passes
+ * on to line 6 (gapsOnRead.ts). Undefined while a farm's net or answer waits.
+ */
+function nonpassiveFarmRentals(form: MagiFields, info: MagiInfo): number | undefined {
+  const farms = info.farmRentals ?? [];
+  if (farms.length === 0) return 0;
+  if (farms.some((farm) => farm.nonpassive === undefined)) return undefined;
+  const nonpassive = farms.filter((farm) => farm.nonpassive === true);
+  if (nonpassive.length === 0) return 0;
+  if (form["schedule-e.1.line.40_net_farm_rental_income"] === undefined) return undefined;
+  const nets = nonpassive.map((farm) =>
+    farm.net === undefined || isGap(farm.net) ? undefined : atLeast(0, farm.net),
+  );
+  return nets.includes(undefined) ? undefined : sum(...nets);
+}
+
+/*
  * The losses an entire disposition releases (Schedule E column (g), its own row
  * and its PYA row): line 6 takes "into account the overall loss from the
  * disposition" (irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b02);
@@ -194,7 +223,8 @@ export function modifiedAgiBeforeFloor(form: MagiFields, info: MagiInfo): number
   if (info.hasBusiness === true && form["schedule-1.0.line.3"] === undefined) return undefined;
   const scheduleE = nonpassiveScheduleE(form, info);
   const partII = nonpassivePartII(form, info);
-  if (scheduleE === undefined || partII === undefined) return undefined;
+  const farms = nonpassiveFarmRentals(form, info);
+  if (scheduleE === undefined || partII === undefined || farms === undefined) return undefined;
   /*
    * MANUAL EDIT: Form 2555 lines 45 and 50 stay subtracted (Schedule 1 lines 8d and 24j):
    * neither line-6::b01 nor Pub. 925 (rental-activities::b09, ::b10) lists the
@@ -207,6 +237,7 @@ export function modifiedAgiBeforeFloor(form: MagiFields, info: MagiInfo): number
     ...SCHEDULE_1_INCOME.map((line) => form[`schedule-1.${line}`]),
     scheduleE,
     partII,
+    farms,
   );
   const adjustments =
     sum(...SCHEDULE_1_ADJUSTMENTS.map((line) => form[`schedule-1.${line}`])) -

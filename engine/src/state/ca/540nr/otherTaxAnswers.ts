@@ -30,8 +30,10 @@ import { section409AIncome } from "../../../federal/schedule-2/resolveInfo.js";
 import type { PartAmount } from "../../../lineAmount.js";
 import { num, type ResolverInputs } from "../../../resolverInputs.js";
 import {
+  hasResidentialLotInterest,
   installmentInterest,
   nqdcTax,
+  residentialLotInterest,
   type Form540OtherTaxInputs,
 } from "../540/otherTaxAnswers.js";
 
@@ -56,6 +58,8 @@ export function form540NROtherTaxInputs(inputs: ResolverInputs): {
   const obligations = readDeferredTaxObligations(
     inputs.factByKey.get(CA_OTHER_TAX_KEYS.section453ACaliforniaObligations),
   );
+  const residentialLots = hasResidentialLotInterest(inputs);
+  const lotInterest = num(inputs, CA_OTHER_TAX_KEYS.section453LInterest);
   return {
     otherTaxes: {
       hasSection409AIncome,
@@ -64,6 +68,8 @@ export function form540NROtherTaxInputs(inputs: ResolverInputs): {
         section409AIncome: hasSection409AIncome ? californiaIncome : undefined,
         section409AInterest: interest,
         deferredTaxObligations: hasDeferredTaxObligations ? obligations : undefined,
+        hasResidentialLotInterest: residentialLots,
+        section453LInterest: lotInterest,
       },
     },
     asked: {
@@ -77,6 +83,8 @@ export function form540NROtherTaxInputs(inputs: ResolverInputs): {
       ...(hasDeferredTaxObligations
         ? { [CA_OTHER_TAX_KEYS.section453ACaliforniaObligations]: obligations }
         : {}),
+      // The interest on the California tax California's return figures (caOtherTaxes.ts).
+      ...(residentialLots ? { [CA_OTHER_TAX_KEYS.section453LInterest]: lotInterest } : {}),
     },
   };
 }
@@ -99,3 +107,8 @@ export function nonresidentInstallmentInterest(
   if (found.california.deferredTaxObligations === undefined) return undefined;
   return installmentInterest(found.california);
 }
+
+/* IRC Section 453 interest on a timeshare or residential lot: the stated California amount. */
+export const nonresidentResidentialLotInterest = (
+  found: Form540NROtherTaxInputs | undefined,
+): PartAmount => residentialLotInterest(found?.california);

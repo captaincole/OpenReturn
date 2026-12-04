@@ -2,7 +2,7 @@
 
 Haman Tallowmere is single and lives in Spokane, Washington, so the return is federal only. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form instructions, then locked (`verification: "unverified"`).
 
-His mother, Ilsabet (78), lives in her own apartment. Her support in 2025 was $24,000. No one paid over half of it:
+His mother, Ilsabet (78), is widowed, lives in her own apartment and files no return. Her support in 2025 was $24,000. No one paid over half of it:
 
 | Supporter | Paid | Share | Listed on Form 2120 |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ All are stated answers; there is no input document. The signed statements stay w
 | Input | Amounts |
 | --- | --- |
 | W-2, Inland Timberworks Mill | box 1 $64,000, box 2 $5,900 |
-| Dependent (answer) | Ilsabet, Mother, SSN, citizen, gross income $2,400, multiple support agreement |
+| Dependent (answer) | Ilsabet, Mother, SSN, citizen, gross income $2,400, multiple support agreement, no joint return |
 | Support (answer, `form2120.ilsabet-tallowmere`) | the table above, with each listed sibling's SSN and address |
 
 ## Hand check

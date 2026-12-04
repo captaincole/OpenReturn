@@ -59,21 +59,37 @@ export function yearsInclude(years: Form8332Years, year: number, writtenIn: numb
   return years === "all_future_years" ? year > writtenIn : years.includes(year);
 }
 
-/* Part I's year: the one the fact names, else the tax year (the release this return relies on). */
-export const partIYearOf = (release: Form8332ReleaseFactValue, taxYear = TAX_YEAR): number =>
-  release.currentYear ?? taxYear;
+/*
+ * Part I's year: the one the fact names, else the tax year (the release this
+ * return relies on); undefined when Part I is blank.
+ */
+export const partIYearOf = (
+  release: Form8332ReleaseFactValue,
+  taxYear = TAX_YEAR,
+): number | undefined =>
+  release.partIBlank === true ? undefined : (release.currentYear ?? taxYear);
 
 /*
  * A release counts for the year when Part I names it, or Part II does ("Use
  * Part I to release a claim to the exemption for the current year. Use Part II
  * if you choose to release a claim to exemption for any future year(s)",
  * irs-8332-form-2025::sec::part-i-release-of-claim-to-exemption-for-current-year::b02).
- * Part II's "all future years" are the years after Part I's.
+ * Part II's "all future years" are the years after the year the form was
+ * signed: "A written declaration that specifies all future years is treated as
+ * specifying the first taxable year after the taxable year of execution"
+ * (26 CFR 1.152-4(e)(1)(i)). Undefined while that year is missing.
  */
-export function releaseCovers(release: Form8332ReleaseFactValue, taxYear = TAX_YEAR): boolean {
-  const partIYear = partIYearOf(release, taxYear);
-  if (partIYear === taxYear) return true;
-  return release.futureYears !== undefined && yearsInclude(release.futureYears, taxYear, partIYear);
+export function releaseCovers(
+  release: Form8332ReleaseFactValue,
+  taxYear = TAX_YEAR,
+): boolean | undefined {
+  if (partIYearOf(release, taxYear) === taxYear) return true;
+  const future = release.futureYears;
+  if (future === undefined) return false;
+  if (future !== "all_future_years") return future.includes(taxYear);
+  return release.signedYear === undefined
+    ? undefined
+    : yearsInclude(future, taxYear, release.signedYear);
 }
 
 /*
@@ -161,16 +177,18 @@ export function releaseCopy(args: {
       partI: { childName, years: partIYearDigits(taxYear), custodialParentSsn: undefined },
     };
   }
-  if (!releaseCovers(release, taxYear))
-    return { ...base, gap: noReleaseForYear(childName, taxYear) };
+  const covers = releaseCovers(release, taxYear);
+  // While the signed year that decides "all future years" is missing, the copy waits.
+  if (covers === undefined) return base;
+  if (!covers) return { ...base, gap: noReleaseForYear(childName, taxYear) };
   const custodialParentSsn = ssnOf(release.custodialParentSsn);
+  const partIYear = partIYearOf(release, taxYear);
   return {
     ...base,
-    partI: {
-      childName,
-      years: partIYearDigits(partIYearOf(release, taxYear)),
-      custodialParentSsn,
-    },
+    partI:
+      partIYear === undefined
+        ? undefined
+        : { childName, years: partIYearDigits(partIYear), custodialParentSsn },
     partII:
       release.futureYears === undefined
         ? undefined

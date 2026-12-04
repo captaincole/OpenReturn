@@ -9,7 +9,11 @@ import { line63TaxAfterCredits } from "./credits.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRForm, type Form540NRLine } from "./form540NRBinding.js";
 import { behavioralHealthServicesTax } from "./lines.js";
-import { nonresidentInstallmentInterest, nonresidentNqdcTax } from "./otherTaxAnswers.js";
+import {
+  nonresidentInstallmentInterest,
+  nonresidentNqdcTax,
+  nonresidentResidentialLotInterest,
+} from "./otherTaxAnswers.js";
 
 const SCHEDULE_P_540NR = "schedule-p-540nr";
 const ADJUSTED_AMT = "schedule-p-540nr.2.part3.25_adjusted_amt_col_c";
@@ -57,7 +61,9 @@ function otherTaxParts(form: Form540NRForm, info: Form540NRFilingInfo): PartAmou
   );
   const nqdc = nonresidentNqdcTax(info.form540NROtherTaxes);
   const deferredTaxInterest = nonresidentInstallmentInterest(info.form540NROtherTaxes);
-  return [recapture ?? "none", nqdc, deferredTaxInterest];
+  // IRC Section 453 interest (ca-3805e-inst-2025::sec::how-to-report-the-interest::b01: "Form 540NR, line 73").
+  const lotInterest = nonresidentResidentialLotInterest(info.form540NROtherTaxes);
+  return [recapture ?? "none", nqdc, deferredTaxInterest, lotInterest];
 }
 
 /*

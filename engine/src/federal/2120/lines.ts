@@ -4,78 +4,32 @@
  * comparison of shares of the person's total support.
  */
 
-import type { MultipleSupportEligiblePerson, MultipleSupportFactValue } from "../../facts/index.js";
-import { sum } from "../../money.js";
+import {
+  multipleSupportTest,
+  type MultipleSupportEligiblePerson,
+  type MultipleSupportFactValue,
+} from "../../facts/index.js";
 import { ssnOf, type SSN } from "../../values.js";
 
 /* The return's tax year: "During the calendar year ____" (irs-2120-form-2025::sec::omb-no-1545-0074::b01). */
 export const TAX_YEAR = 2025;
 
-/* "over 10%": paid × 10 above the total, so exactly 10% is never over (irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01). */
-export const OVER_TEN_PERCENT_FACTOR = 10;
-
-/* "over half": paid × 2 above the total, so exactly half is never over (same block). */
-export const OVER_HALF_FACTOR = 2;
+/*
+ * The multiple support test lives with its fact (facts/kinds/multipleSupport.ts):
+ * the dependents rules read it too, so a failed agreement leaves no dependent.
+ */
+export {
+  multipleSupportTest,
+  OVER_HALF_FACTOR,
+  OVER_TEN_PERCENT_FACTOR,
+  paidOverHalf,
+  paidOverTenPercent,
+  type SupportShares,
+  type SupportTestResult,
+} from "../../facts/index.js";
 
 /* The form has four rows; "If there are more than four other eligible persons, attach a statement" (irs-2120-form-2025::sec::omb-no-1545-0074::b02). */
 export const FORM_ROWS = 4;
-
-export const paidOverTenPercent = (paid: number, total: number): boolean =>
-  paid * OVER_TEN_PERCENT_FACTOR > total;
-
-export const paidOverHalf = (paid: number, total: number): boolean =>
-  paid * OVER_HALF_FACTOR > total;
-
-/* The amounts the test compares; each other person is an eligible person. */
-export interface SupportShares {
-  totalSupport: number;
-  supportYouPaid: number;
-  otherSupportPaid: readonly number[];
-}
-
-export type SupportTestResult =
-  { meets: true; listed: number[] } | { meets: false; reason: string };
-
-/*
- * The multiple support test, conditions 1 to 3 of "Claiming a Qualifying
- * Relative" (irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01):
- * 1. you and the other eligible persons together paid over half;
- * 2. you paid over 10%;
- * 3. no one alone paid over half.
- * A supporter who is not eligible is in the total only; when the eligible
- * persons paid over half together, no one else can have paid over half, so
- * condition 3 reads the eligible persons only. `listed` holds the indexes of
- * the other persons who paid over 10%: the form lists them, and each must
- * sign (condition 5). Pub 501's Example 1 lists Sam (35%) and not Bobbi or
- * Dani (10% each) (irs-pub-501-2025::sec::multiple-support-agreement::b02).
- */
-export function multipleSupportTest(shares: SupportShares): SupportTestResult {
-  const { totalSupport: total, supportYouPaid: you, otherSupportPaid: others } = shares;
-  const eligibleTotal = sum(you, ...others);
-  if (eligibleTotal > total) {
-    return { meets: false, reason: "the amounts paid add to more than the total support" };
-  }
-  if (paidOverHalf(you, total)) {
-    return {
-      meets: false,
-      reason: "the taxpayer paid over half of the support, so the usual support test applies",
-    };
-  }
-  if (others.some((paid) => paidOverHalf(paid, total))) {
-    return { meets: false, reason: "another eligible person alone paid over half of the support" };
-  }
-  if (!paidOverTenPercent(you, total)) {
-    return { meets: false, reason: "the taxpayer did not pay over 10% of the support" };
-  }
-  if (!paidOverHalf(eligibleTotal, total)) {
-    return {
-      meets: false,
-      reason: "the eligible persons together did not pay over half of the support",
-    };
-  }
-  const listed = others.flatMap((paid, index) => (paidOverTenPercent(paid, total) ? [index] : []));
-  return { meets: true, listed };
-}
 
 /* One row: an eligible person's name, SSN and address. Undefined while an answer is missing. */
 export interface Form2120Row {
