@@ -280,6 +280,40 @@ describe("Form 8594 answers it asks for", () => {
   });
 });
 
+/*
+ * Law audit 8594-F3: "If an asset has been disposed of ... by the purchaser
+ * before the increase occurs, any amount allocated to that asset ... must be
+ * properly taken into account under principles of tax law applicable when
+ * part of the cost of an asset ... is paid after the asset has been disposed
+ * of" (irs-8594-inst-2025::sec::when-to-file::b10; 26 CFR 1.338-7(d)).
+ */
+describe("Form 8594 a purchaser's later change to Classes II and III", () => {
+  const withAnswer = (disposedBeforeChange: boolean | undefined) => ({
+    ...acquisition("later"),
+    value: { ...earnOut, supplemental: { ...earnOut.supplemental!, disposedBeforeChange } },
+  });
+
+  it("asks whether an asset it reaches was disposed of before the change", () => {
+    const run = evaluate([business(), withAnswer(undefined)]);
+    expect(run.pending).toContain(makeAssetAcquisitionFactKey("later"));
+  });
+
+  it("assets still held: the change is basis, and no 2025 line changes", () => {
+    const run = evaluate([business(), withAnswer(false)]);
+    expect(run.pending).not.toContain(makeAssetAcquisitionFactKey("later"));
+    expect(run.files("form-4797")).toBe(false);
+    expect(run.value("schedule-c", LINE_31)).toBe(144300);
+  });
+
+  it("an asset disposed of before the change: Form 4797 carries the named gap", () => {
+    const run = evaluate([business(), withAnswer(true)]);
+    expect(run.files("form-4797")).toBe(true);
+    expect(run.reason("form-4797", "0.line.7_net_section_1231_gain_loss")).toContain(
+      "disposed of before it",
+    );
+  });
+});
+
 describe("Form 8594 Part III and the year of the sale", () => {
   it("a supplemental statement fills Part III and leaves Part II blank", () => {
     const run = evaluate([business(), { ...acquisition("later"), value: earnOut }]);

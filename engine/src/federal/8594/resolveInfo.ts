@@ -21,7 +21,10 @@ const NO_FACTS =
  * hold an amount, the Schedule C business on this return that bought the
  * assets (their basis belongs to it). A purchaser's original statement with
  * an amount in Classes VI and VII also needs the part the anti-churning rules
- * exclude, 0 when none (usc-26-2025::sec::s197::f-9-A; figures.ts).
+ * exclude, 0 when none (usc-26-2025::sec::s197::f-9-A; figures.ts). A
+ * purchaser's supplemental statement that changes only Classes II and III
+ * needs whether an asset they reach was disposed of before the change
+ * (irs-8594-inst-2025::sec::when-to-file::b10, ::b11).
  */
 function unanswered(statement: Form8594Statement, businessKeys: Set<string>): boolean {
   const { fact } = statement;
@@ -35,6 +38,11 @@ function unanswered(statement: Form8594Statement, businessKeys: Set<string>): bo
   const business = fact.businessId === undefined ? undefined : makeBusinessFactKey(fact.businessId);
   if (fact.role !== "purchaser") return false;
   if (basis && (business === undefined || !businessKeys.has(business))) return true;
+  const change = statement.supplemental?.classChange;
+  const securitiesOrDebts = change !== undefined && (change.II !== 0 || change.III !== 0);
+  if (securitiesOrDebts && !basis && fact.supplemental?.disposedBeforeChange === undefined) {
+    return true;
+  }
   const intangibles = statement.original === undefined ? 0 : sum(amounts?.VI, amounts?.VII);
   const excluded = fact.antiChurningExcluded;
   return intangibles > 0 && (excluded === undefined || excluded > intangibles);

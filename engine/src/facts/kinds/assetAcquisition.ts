@@ -58,6 +58,16 @@ export interface AssetAcquisitionSupplemental {
   considerationChange: number;
   /* Line 9: the reason(s) for the increase or decrease. */
   reasons: string;
+  /*
+   * The purchaser's statement whose change reaches Class II or III: true when,
+   * before the change, the purchaser had sold, collected or otherwise disposed
+   * of an asset of a class the change reaches (or its basis was down to zero).
+   * Its part of the change is then a gain, loss or income item of 2025 under
+   * the rules for a cost paid or refunded after the asset is gone
+   * (irs-8594-inst-2025::sec::when-to-file::b10, ::b11; 26 CFR 1.338-7(d)),
+   * not a change of basis.
+   */
+  disposedBeforeChange?: boolean;
 }
 
 export interface AssetAcquisitionFactValue {
@@ -175,7 +185,8 @@ function isSupplemental(value: unknown): boolean {
     isClassAmounts(value.previouslyReported) &&
     typeof value.considerationChange === "number" &&
     Number.isFinite(value.considerationChange) &&
-    isText(value.reasons)
+    isText(value.reasons) &&
+    isOptionalBoolean(value.disposedBeforeChange)
   );
 }
 
