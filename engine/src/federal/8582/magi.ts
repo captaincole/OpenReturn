@@ -40,7 +40,34 @@ export type MagiInfo = Pick<
 >;
 
 /* Form 1040 income lines with no passive activity amount; line 2b is interestBeforeExclusion. */
-const FORM_1040_INCOME = ["line.1z", "line.3b", "line.4b", "line.5b", "line.7a"];
+const FORM_1040_INCOME = ["line.3b", "line.4b", "line.5b", "line.7a"];
+
+/* Line 1z's parts but line 1f, the taxable employer adoption benefits (Form 8839 line 31). */
+const WAGES_WITHOUT_LINE_1F = [
+  "line.1a",
+  "line.1b",
+  "line.1c",
+  "line.1d",
+  "line.1e",
+  "line.1g",
+  "line.1h_amount",
+];
+
+/*
+ * Wages without "the exclusion of amounts received under an employer's
+ * adoption assistance program" (irs-8582-inst-2025::sec::line-6::b01;
+ * usc-26-2025::sec::s469::i-3-E): line 1z with every W-2 box 12 code T benefit
+ * in it, taxable or excluded, as Form 8839's own MAGI worksheet adds line 23
+ * to line 1z without line 1f (federal/8839/partIII.ts). Line 1f is not read:
+ * Form 8839 line 31 reads Form 1040 line 11b, which this line feeds, and a
+ * negative line 1f (benefits of an earlier year excluded now) is an exclusion too.
+ */
+function wagesWithoutAdoptionExclusion(form: MagiFields, info: MagiInfo): number {
+  const benefits = info.adoptionBenefits ?? 0;
+  const adoption = benefits > 0 || info.mustFile?.["form-8839"]?.value === true;
+  if (!adoption) return sum(form["form-1040.line.1z"]);
+  return sum(...WAGES_WITHOUT_LINE_1F.map((line) => form[`form-1040.${line}`])) + benefits;
+}
 
 const interestBeforeExclusion = (form: MagiFields, info: MagiInfo) =>
   info.mustFile?.["form-8815"]?.value === true
@@ -163,8 +190,6 @@ export function modifiedAgi(form: MagiFields, info: MagiInfo): number | undefine
  * floor (federal/8582-cr/returnInputs.ts). Undefined while a part is unknown.
  */
 export function modifiedAgiBeforeFloor(form: MagiFields, info: MagiInfo): number | undefined {
-  // The excluded part of employer adoption benefits needs Form 8839, not modeled.
-  if ((info.adoptionBenefits ?? 0) > 0) return undefined;
   // As on Schedule 1 line 10: a business whose line 3 waits.
   if (info.hasBusiness === true && form["schedule-1.0.line.3"] === undefined) return undefined;
   const scheduleE = nonpassiveScheduleE(form, info);
@@ -176,6 +201,7 @@ export function modifiedAgiBeforeFloor(form: MagiFields, info: MagiInfo): number
    * foreign exclusions among the items left out.
    */
   const income = sum(
+    wagesWithoutAdoptionExclusion(form, info),
     ...FORM_1040_INCOME.map((line) => form[`form-1040.${line}`]),
     interestBeforeExclusion(form, info),
     ...SCHEDULE_1_INCOME.map((line) => form[`schedule-1.${line}`]),
