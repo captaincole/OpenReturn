@@ -43,8 +43,12 @@ const TAX_YEAR = "2025";
  * starting with the later of (a) the month the intangibles were acquired, or
  * (b) the month the trade or business ... begins" (irs-4562-inst-2025::sec::line-42::b07):
  * Form 4562 line 42 with code section 197. The business buys a going business,
- * so both months are the month of the purchase. Classes VI and VII are section
- * 197 intangibles (irs-8594-inst-2025::sec::when-to-file::b05, ::b07).
+ * so both months are the month of the purchase unless the fact states a later
+ * start (businessBeganOn). Class VI holds section 197 intangibles; Class VII
+ * holds goodwill and going concern value "whether or not [they qualify] as a
+ * section 197 intangible" (irs-8594-inst-2025::sec::when-to-file::b05, ::b07):
+ * the part the anti-churning rules exclude (antiChurningExcluded,
+ * usc-26-2025::sec::s197::f-9-A) is not amortized.
  */
 export const SECTION_197_MONTHS = 180;
 export const SECTION_197_CODE = "197";
@@ -120,6 +124,17 @@ const STATED_DEPRECIATION_GAP =
 const STATED_TWICE_GAP =
   "Form 8594 (the purchaser): the business states its own section 197 amortization beginning on the date of sale, and Classes VI and VII of Form 8594 give the same cost; the allocation would be counted twice.";
 
+const EXCLUDED_ABOVE_ALLOCATION =
+  "Form 8594 (the purchaser): the amount the anti-churning rules exclude from amortization is more than the Classes VI and VII allocation, so the fact cannot be right; Cade asks for it again.";
+
+/* "The later of (a) the month the intangibles were acquired, or (b) the month the trade or business ... begins" (line-42::b07). */
+function amortizationStart(fact: AssetAcquisitionFact["value"]): string {
+  const began = fact.businessBeganOn;
+  return began !== undefined && began.slice(0, 7) > fact.dateOfSale.slice(0, 7)
+    ? began
+    : fact.dateOfSale;
+}
+
 /* What one purchaser statement does to its business: a line 42 cost, a gap, or nothing. */
 function purchaserEffect(statement: Form8594Statement) {
   if (statement.gap !== undefined) return { gap: `Form 8594: ${statement.gap}` };
@@ -129,11 +144,16 @@ function purchaserEffect(statement: Form8594Statement) {
     return anyIn(amounts, ["IV", "V", "VI", "VII"]) ? { gap: LATER_CHANGE_GAP } : {};
   }
   if (anyIn(amounts, ["IV", "V"])) return { gap: BASIS_GAP };
-  const intangibles = sum(amounts.VI, amounts.VII);
+  const allocated = sum(amounts.VI, amounts.VII);
+  const excluded = statement.fact.antiChurningExcluded;
+  /* The answer waits (resolveInfo.ts asks the fact again), as the business does: no cost yet. */
+  if (allocated > 0 && excluded === undefined) return {};
+  if (excluded !== undefined && excluded > allocated) return { gap: EXCLUDED_ABOVE_ALLOCATION };
+  const intangibles = allocated - (excluded ?? 0);
   if (intangibles <= 0) return {};
   const cost: AmortizedCost = {
     description: INTANGIBLES_DESCRIPTION,
-    beginsOn: statement.fact.dateOfSale,
+    beginsOn: amortizationStart(statement.fact),
     amount: intangibles,
     codeSection: SECTION_197_CODE,
     periodMonths: SECTION_197_MONTHS,

@@ -80,7 +80,9 @@ export const PURCHASE_KEY = makeAssetAcquisitionFactKey("brightwater-practice");
  * Bookkeeping LLC. The agreement lists the fair market value of each class
  * and the allocation that follows from them; it states no value for the
  * goodwill. The seller kept its furniture and equipment, and the practice
- * has no inventory.
+ * has no inventory. Brightwater was founded in 2009 and Norine is not related
+ * to it, so the anti-churning rules exclude nothing, and she ran the practice
+ * from the month of the purchase.
  */
 export const purchase: AssetAcquisitionFactValue = {
   role: "purchaser",
@@ -97,6 +99,7 @@ export const purchase: AssetAcquisitionFactValue = {
   fairMarketValuesAgreed: true,
   licenseOrAgreementWithSeller: false,
   businessId: LEDGER_ID,
+  antiChurningExcluded: 0,
 };
 
 export const EARN_OUT_KEY = makeAssetAcquisitionFactKey("cedar-hollow-earn-out");

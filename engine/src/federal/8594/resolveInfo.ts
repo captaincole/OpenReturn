@@ -1,5 +1,6 @@
 import type { AssetClass } from "../../facts/kinds/assetAcquisition.js";
 import { makeBusinessFactKey, statedBusinessesOnReturn } from "../../facts/kinds/business.js";
+import { sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { form8594Statements, type Form8594Statement } from "./figures.js";
@@ -18,7 +19,9 @@ const NO_FACTS =
  * line 5 and line 6 questions of an original statement (the second line 5
  * question only after a yes), and, for a purchaser whose Classes IV to VII
  * hold an amount, the Schedule C business on this return that bought the
- * assets (their basis belongs to it).
+ * assets (their basis belongs to it). A purchaser's original statement with
+ * an amount in Classes VI and VII also needs the part the anti-churning rules
+ * exclude, 0 when none (usc-26-2025::sec::s197::f-9-A; figures.ts).
  */
 function unanswered(statement: Form8594Statement, businessKeys: Set<string>): boolean {
   const { fact } = statement;
@@ -30,9 +33,11 @@ function unanswered(statement: Form8594Statement, businessKeys: Set<string>): bo
   const amounts = statement.original?.classAllocation ?? statement.supplemental?.classChange;
   const basis = amounts !== undefined && BASIS_CLASSES.some((each) => amounts[each] !== 0);
   const business = fact.businessId === undefined ? undefined : makeBusinessFactKey(fact.businessId);
-  return (
-    fact.role === "purchaser" && basis && (business === undefined || !businessKeys.has(business))
-  );
+  if (fact.role !== "purchaser") return false;
+  if (basis && (business === undefined || !businessKeys.has(business))) return true;
+  const intangibles = statement.original === undefined ? 0 : sum(amounts?.VI, amounts?.VII);
+  const excluded = fact.antiChurningExcluded;
+  return intangibles > 0 && (excluded === undefined || excluded > intangibles);
 }
 
 /*
