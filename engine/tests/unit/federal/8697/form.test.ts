@@ -163,6 +163,70 @@ describe("the header", () => {
   });
 });
 
+/* A refund of interest (line 9a above 0), with the account stated. */
+const refundWith = (refundDeposit: RegularLookBackFactValue["refundDeposit"]) =>
+  lookBack({
+    priorYears: baseValue.priorYears.map((year) => ({
+      ...year,
+      taxOnAdjustedIncome: year.taxAsReported - 2_000,
+    })),
+    refundDeposit,
+  });
+
+const ACCOUNT = {
+  routingNumber: "321270742",
+  accountNumber: "55-1",
+  accountType: "savings",
+} as const;
+
+/* Law audit 8697-F1: "Include the apartment, suite, room, or other unit number after the street address" (::filing-year::b01). */
+describe("the address line names the unit", () => {
+  it("prints the apartment after the street", () => {
+    const apt = {
+      ...otherFacts[0]!,
+      id: "f-apt",
+      category: "identity",
+      key: "identity.address.apt",
+      value: "Unit 4B",
+    };
+    const run = evaluate([...otherFacts, apt, refundWith(ACCOUNT)]);
+    expect(run.value("form-8697", "0.header.street_address")).toBe("918 Harbor Light Lane Unit 4B");
+  });
+});
+
+/*
+ * Law audit 8697-F13: "The routing number must be nine digits. The first two
+ * digits must be 01 through 12 or 21 through 32" (::line-9b::b01); "Include
+ * hyphens but omit spaces and special symbols" (::line-9d::b01); no direct
+ * deposit to "a foreign bank or a foreign branch of a U.S. bank" (::line-9a::b02).
+ */
+describe("the direct deposit account", () => {
+  it("prints the account number without spaces and symbols", () => {
+    const run = evaluate([...otherFacts, refundWith({ ...ACCOUNT, accountNumber: "55 -1#" })]);
+    expect(run.value("form-8697", "0.part1.9d_account_number")).toBe("55-1");
+    expect(run.missing).toEqual([]);
+  });
+
+  it.each([
+    ["a routing number that starts 13", { ...ACCOUNT, routingNumber: "131270742" }],
+    ["an eight-digit routing number", { ...ACCOUNT, routingNumber: "32127074" }],
+    ["an account number of 18 characters", { ...ACCOUNT, accountNumber: "123456789012345678" }],
+  ])("%s: lines 9b to 9d stay blank and Cade asks again", (_, account) => {
+    const run = evaluate([...otherFacts, refundWith(account)]);
+    expect(run.value("form-8697", LINE_9A)).toBeGreaterThan(0);
+    expect(run.value("form-8697", "0.part1.9b_routing_number")).toBeUndefined();
+    expect(run.value("form-8697", "0.part1.9d_account_number")).toBeUndefined();
+    expect(run.missing).toEqual([LOOK_BACK_FACT_KEY]);
+  });
+
+  it("a foreign bank: no direct deposit, the refund comes by check", () => {
+    const run = evaluate([...otherFacts, refundWith({ ...ACCOUNT, foreignInstitution: true })]);
+    expect(run.value("form-8697", "0.part1.9b_routing_number")).toBeUndefined();
+    expect(run.value("form-8697", "0.part1.9c_account_type_savings")).toBeUndefined();
+    expect(run.missing).toEqual([]);
+  });
+});
+
 describe("gaps", () => {
   it("a negative line 3 (a look-back loss) stops the interest, not lines 1 to 6", () => {
     const run = evaluate([
