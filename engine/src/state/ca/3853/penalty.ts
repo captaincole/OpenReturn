@@ -48,9 +48,6 @@ const SURVIVING_SPOUSE_NO_DEPENDENT = unsupported(
 );
 export const TAX_EXEMPT_INTEREST_UNKNOWN =
   "California tax-exempt interest (Step 3 question 2) needs Schedule CA (540) line 2a and line 2b columns B and C, which the engine does not compute yet.";
-const FTB_3803_CHILD_GAP = unsupported(
-  "A child's FTB 3803 is not figured (ca-3803 gap), so the child's MAGI (Step 3 question 6) is not known.",
-);
 
 export interface HouseholdIncome {
   /* Exact, or a floor when California tax-exempt interest is not known (it is never below 0). */
@@ -91,8 +88,8 @@ export function memberIncome(
     const key = makeChildInvestmentIncomeFactKey(person.dependentSlug ?? "");
     const child = info.form3803Children?.find((each) => each.factKey === key);
     if (child !== undefined) {
-      if (child.lines === undefined)
-        return child.gap === undefined ? undefined : FTB_3803_CHILD_GAP;
+      // Blank while the child's FTB 3803 waits. A child the election does not reach is not in the list: its own coverage answers below.
+      if (child.lines === undefined) return undefined;
       const { magi, counted } = ftb3803ChildMagi(child.lines.line1b ?? 0, child.lines.line4);
       return { printed: magi, counted: counted ? magi : 0 };
     }

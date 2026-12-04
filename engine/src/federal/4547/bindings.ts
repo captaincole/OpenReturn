@@ -45,7 +45,7 @@ function fromCopy(pick: (copy: Form4547Copy, info: Form4547FilingInfo) => Value)
 const elector = (taxpayer: (info: Form4547FilingInfo) => Value, spouse: typeof taxpayer) =>
   fromCopy((copy, info) => (copy.elector === "spouse" ? spouse(info) : taxpayer(info)));
 
-/* The home address, phone and email of the return: a joint return has one of each. */
+/* The home address of the return: a joint return has one. */
 const household = (pick: (info: Form4547FilingInfo) => Value) => fromCopy((_, info) => pick(info));
 
 const NO_FOREIGN_ADDRESS =
@@ -65,11 +65,8 @@ const partIBindings: Record<string, Binding> = {
     (info) => info.taxpayerFirstName,
     (info) => info.spouseFirstName,
   ),
-  // The engine holds a middle initial, which the 1040 prints; the box asks for the middle name.
-  "0.header.parent_middle_name": elector(
-    (info) => info.taxpayerMiddleInitial,
-    (info) => info.spouseMiddleInitial,
-  ),
+  // The full middle name, as on the elector's social security card (specific-instructions::b01; resolveInfo.ts).
+  "0.header.parent_middle_name": fromCopy((copy) => copy.electorLines?.middleName),
   "0.header.parent_last_name": elector(
     (info) => info.taxpayerLastName,
     (info) => info.spouseLastName,
@@ -89,11 +86,12 @@ const partIBindings: Record<string, Binding> = {
   "0.header.parent_county": household((info) => info.homeAddressCounty),
   "0.header.parent_state": household((info) => info.homeAddressState),
   "0.header.parent_zip": household((info) => info.homeAddressZip),
-  "0.header.parent_phone": household((info) => info.taxpayerPhone),
+  // The responsible party's own phone and email (face-part-i::b01): the spouse's on a spouse's copy.
+  "0.header.parent_phone": fromCopy((copy) => copy.electorLines?.phone),
   "0.header.parent_foreign_country": foreignPartI,
   "0.header.parent_foreign_province": foreignPartI,
   "0.header.parent_foreign_postal_code": foreignPartI,
-  "0.header.parent_email": household((info) => info.taxpayerEmail),
+  "0.header.parent_email": fromCopy((copy) => copy.electorLines?.email),
 };
 
 /* A field of one child's column; blank when the copy has no child in that column. */

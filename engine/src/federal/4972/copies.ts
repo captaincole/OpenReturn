@@ -40,23 +40,46 @@ function rowsOf(inputs: ResolverInputs, answers: LumpSumDistributionFactValue) {
 }
 
 /* Part I says the form can be used (lines 1 to 5b); undefined while an answer it needs is missing. */
+/*
+ * An alternate payee is taxed "as if they were a plan participant"
+ * (irs-pub-575-2025::sec::w-4p-withholding-certificate-for-pension-or-annuity::b07),
+ * and "A distribution made during the first 5 tax years that the participant was
+ * in the plan, unless it was made because the participant died" does not
+ * qualify (irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b01).
+ * So the payee's distribution needs the participant's 5 years, as line 4(c) does.
+ */
 export function partIAllows(answers: LumpSumDistributionFactValue): boolean | undefined {
   if (!answers.entireBalance || answers.rolledOverAnyPart || !answers.participantBornBefore1936)
     return false;
-  if (answers.receivedAs === "participant") {
-    if (answers.participantFiveYears === undefined) return undefined;
-    return answers.participantFiveYears && !answers.priorElectionOwnPlan;
-  }
   if (answers.receivedAs === "beneficiary") {
     if (answers.priorElectionAsBeneficiary === undefined) return undefined;
     return !answers.priorElectionAsBeneficiary;
   }
-  return !answers.priorElectionOwnPlan;
+  if (answers.participantFiveYears === undefined) return undefined;
+  return answers.participantFiveYears && !answers.priorElectionOwnPlan;
 }
 
 /* "A distribution from an IRA" does not qualify (irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b01). */
 const fromIra = (row: RetirementDistributionFactValue) =>
   row.box7IraSepSimple || hasDistributionCode(row, ROTH_IRA_CODES);
+
+/*
+ * Form 1099-R box 7 codes of a corrective distribution: 8 and P (excess
+ * deferrals, excess contributions, excess aggregate contributions) and E (a
+ * section 415 excess annual additions distribution under EPCRS)
+ * (irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b01, b02;
+ * ::distributions-under-employee-plans::b01).
+ */
+const CORRECTIVE_CODES = ["8", "P", "E"] as const;
+
+/*
+ * "A corrective distribution of excess deferrals, excess contributions, excess
+ * aggregate contributions, or excess annual additions" does not qualify
+ * (irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b02). It stays
+ * on Form 1040 as its code sends it.
+ */
+export const isCorrective = (row: RetirementDistributionFactValue) =>
+  hasDistributionCode(row, CORRECTIVE_CODES);
 
 /* An election: Part II with an amount in box 3, or Part III. */
 function elects(answers: LumpSumDistributionFactValue, rows: RetirementDistributionFactValue[]) {
@@ -116,13 +139,19 @@ function resultOf(
   return { kind: "figured", lines: form4972Lines(amounts, choices) };
 }
 
-/* The copy of one fact, or undefined when it files no form (Part I says no, no election, an IRA). */
+/*
+ * The copy of one fact, or undefined when it files no form (Part I says no, no
+ * election, an IRA, only corrective distributions). A corrective 1099-R named
+ * with qualifying ones leaves the copy and stays on Form 1040.
+ */
 function copyOf(inputs: ResolverInputs, fact: LumpSumDistributionFact): Form4972Copy | undefined {
   const answers = fact.value;
   const found = rowsOf(inputs, answers);
-  const rows = found.filter((row): row is RetirementDistributionFactValue => row !== undefined);
+  const named = found.filter((row): row is RetirementDistributionFactValue => row !== undefined);
+  const rows = named.filter((row) => !isCorrective(row));
   const allows = partIAllows(answers);
-  if (allows === false || rows.some(fromIra)) return undefined;
+  if (allows === false || named.some(fromIra)) return undefined;
+  if (!found.includes(undefined) && named.length > 0 && rows.length === 0) return undefined;
   if (rows.length > 0 && !elects(answers, rows)) return undefined;
   const owners = new Set(rows.map((row) => row.owner ?? "taxpayer"));
   const recipient = owners.has("spouse") ? "spouse" : "taxpayer";

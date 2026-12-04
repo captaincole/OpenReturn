@@ -5,11 +5,18 @@
  * full-year resident only, so the federal test (lived with the taxpayer in the
  * United States more than half the year) is the California one. A child
  * counts in the EITC Table column only with a valid SSN or federal ITIN
- * (Step 1, question c); an ATIN does not count (::sec::valid-itin::b01).
+ * (Step 1, question c); an ATIN does not count (::sec::valid-itin::b01). "The
+ * child must have a valid SSN or ITIN ... unless the child was born and died
+ * in 2025" (::sec::line-7-ssn-or-itin::b01): such a child counts with no
+ * number, and line 7 reads "Died".
  */
 
 import { ageAtYearEnd, type DependentFact } from "../../../facts/index.js";
-import { eicQualifyingChildren, TAX_YEAR } from "../../../federal/schedule-eic/qualifyingChild.js";
+import {
+  birthYear,
+  eicQualifyingChildren,
+  TAX_YEAR,
+} from "../../../federal/schedule-eic/qualifyingChild.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 
 // An ATIN's middle two digits are 93 (IRS Form W-7A); an ITIN's never are.
@@ -21,6 +28,20 @@ export function childSsnOrItin(child: DependentFact): string | undefined {
   if (ssn !== undefined) return ssn;
   const digits = tin?.replaceAll("-", "");
   return digits?.length === 9 && digits.slice(3, 5) !== ATIN_GROUP ? tin : undefined;
+}
+
+/* Born and died in 2025: a date of birth and a date of death in the tax year. */
+export function bornAndDiedInTaxYear(child: DependentFact): boolean {
+  const { dob, dateOfDeath } = child.dependent;
+  return birthYear(dob) === String(TAX_YEAR) && birthYear(dateOfDeath) === String(TAX_YEAR);
+}
+
+/* Line 7: the SSN or ITIN, or "Died" for a child born and died in 2025 with neither. */
+export const DIED = "Died";
+export function line7Number(child: DependentFact): string | undefined {
+  const number = childSsnOrItin(child);
+  if (number !== undefined) return number;
+  return bornAndDiedInTaxYear(child) ? DIED : undefined;
 }
 
 /*
@@ -48,7 +69,7 @@ export interface CaEitcChildren {
  */
 export function caEitcChildren(inputs: ResolverInputs): CaEitcChildren {
   const { children, open } = eicQualifyingChildren(inputs);
-  const valid = children.filter((child) => childSsnOrItin(child) !== undefined);
+  const valid = children.filter((child) => line7Number(child) !== undefined);
   return {
     listed: [...valid.filter(isYoungChild), ...valid.filter((child) => !isYoungChild(child))],
     open,

@@ -29,4 +29,6 @@ export interface Form4972FilingInfo extends BaseFilingInfo {
   form4972Tax?: number;
   /* Why the Form 4972 tax cannot be figured. */
   form4972TaxGap?: string;
+  /* Schedule A line 16: the rest of the federal estate tax of each Part II-only copy (form.ts); undefined with none. */
+  form4972EstateTaxDeduction?: number;
 }

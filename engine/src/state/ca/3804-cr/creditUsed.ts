@@ -43,18 +43,25 @@ const NOT_FORM_540 = unsupported(
   "Line 4 is figured only against Form 540; a fiduciary return (Form 541) is not in the engine.",
 );
 const DISREGARDED_SMLLC = unsupported(
-  "A credit received through a disregarded single member LLC is limited to the tax on that LLC's income (ca-3804cr-inst-2025::sec::e-limitations::b01), which needs the tax figured with and without that income; the engine does not figure it.",
+  "A credit or a carryover received through a disregarded single member LLC is limited to the tax on that LLC's income (ca-3804cr-inst-2025::sec::e-limitations::b01; R&TC 17039(g)(2)), which needs the tax figured with and without that income; the engine does not figure it.",
 );
 
-/* A case line 4 does not handle, or undefined when it can be figured. */
+/*
+ * A case line 4 does not handle, or undefined when it can be figured. The
+ * SMLLC limit reaches "any credit carryover from prior years" too (R&TC
+ * 17039(g)(2)), so a carryover through a disregarded SMLLC is the same gap.
+ */
 export function pteCreditGap(info: Info): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  if ((info.pteCreditRows ?? []).some((row) => row.throughDisregardedSmllc)) {
-    return DISREGARDED_SMLLC;
-  }
+  const row = (info.pteCreditRows ?? []).some((each) => each.throughDisregardedSmllc);
+  if (row || info.pteCreditCarryoverThroughSmllc === true) return DISREGARDED_SMLLC;
   return undefined;
 }
+
+/* Line 4 (and Schedule P line 21) waits while the SMLLC answer for a carryover above 0 is missing. */
+export const pteCreditWaits = (info: Info) =>
+  (info.pteCreditCarryover ?? 0) > 0 && info.pteCreditCarryoverThroughSmllc === undefined;
 
 /*
  * DECISION (2026-11-24, by the author, not reviewed by a person): the credit
@@ -141,6 +148,7 @@ export function pteCreditClaimed(
   const gap = pteCreditGap(info);
   if (gap !== undefined) return gap;
   if (line3 <= 0) return 0;
+  if (pteCreditWaits(info)) return undefined;
   if (files(info, "schedule-p")) return numberOrBlank(read(SCHEDULE_P_PTE_CREDIT_USED));
   const taxLeft = taxBeforePteCredit(read, info);
   return typeof taxLeft === "number" ? creditClaimed(line3, taxLeft) : taxLeft;

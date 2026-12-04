@@ -17,9 +17,7 @@ Each item is a place where the form and its instructions do not settle a rule. T
 
 ## 3. California tax-exempt dividends on line 2
 
-- Source: line 1a and line 3 say "taxable by California"; line 2 says only "Enter ordinary dividends … federal Form 1099-DIV, box 1a" (::line-2::b01). The header points to the Schedule CA instructions for interest and dividends "taxable by California" (::specific-line-instructions::b01).
-- Default: line 2 is the federal ordinary dividends. A fund's U.S. obligation dividends that California exempts stay on line 2.
-- Changes dollars: yes, for a child with such dividends.
+- Settled (law audit 3803-F3, 2026-12-03): line 1b includes "any exempt-interest dividends" (::line-1b::b01), and R&TC section 17145(c) treats a qualifying fund's U.S. obligation dividends as excludable interest. The fact's `usObligationDividends` moves them from line 2 to line 1b.
 
 ## 4. A child's capital gain distributions with Schedule D (540)
 
@@ -30,15 +28,13 @@ Each item is a place where the form and its instructions do not settle a rule. T
 
 ## 5. One election for all children
 
-- Source: "You can make the election for one or more children and not for others." (::c-how-to-make-the-election::b01)
-- Default: one decision (`decisions.scope.must_file_3803`) covers every child with an investment income fact, as on Form 8814.
-- Changes dollars: yes, for parents who elect for one child only.
+- Settled (law audit 3803-F1, 2026-12-03): "You can make the election for one or more children and not for others." (::c-how-to-make-the-election::b01). The decision covers every child unless the child's fact says `notElectedOnFtb3803`. A child who fails a condition gets no form; the other children's forms and totals stand.
 
 ## 6. The parent's and the child's other conditions
 
-- Source: ::b-parents-who-qualify-to-make-the-election::b01, ::b02; "Does not file a joint return for 2025" (::a-purpose::b01).
-- Default: the decision holds these. The engine does not check them.
-- Changes dollars: no.
+- Settled (law audit 3803-F2, 2026-12-03), by the California filing status: a joint return qualifies; a separate return asks `higherCaliforniaTaxableIncome`; an unmarried filer must be the custodial parent (the child lived with the filer more than half the year), and one who lived with the other parent is asked `livedWithOtherParent`, then `higherCaliforniaTaxableIncome`. A child the return claims as a dependent files no joint return (section 152(b)(2)); any other child is asked `filesJointReturn`.
+- Open: a custodial parent who remarried and files separately from the new spouse also needs custody; the engine asks only the taxable income on a separate return. The filer's relationship to the child (a parent, not a grandparent) is not checked.
+- Changes dollars: yes, for a noncustodial remarried parent filing separately.
 
 ## 7. "Required to file" for the child
 
@@ -48,9 +44,7 @@ Each item is a place where the form and its instructions do not settle a rule. T
 
 ## 8. Nominee amounts
 
-- Source: ::line-1a::b01, ::line-2::b01, ::line-3::b01.
-- Default: no fact holds a nominee amount; the 1099 amounts go on the lines. The "ND" note on the dotted line does not print.
-- Changes dollars: yes, for a child who received amounts as a nominee.
+- Settled (law audit 3803-F4, 2026-12-03): the fact's `nomineeInterest`, `nomineeOrdinaryDividends` and `nomineeCapitalGainDistributions` leave lines 1a, 2 and 3 (::line-1a::b01, ::line-2::b01, ::line-3::b01). The "ND" note on the dotted line does not print (no field).
 
 ## 9. Line 9 rounding
 
@@ -93,7 +87,7 @@ A blind preparer filled 15 cases from the blank form and instructions only. Ever
 | --- | --- |
 | Header (names, SSNs, more-than-one box) | stated rule |
 | Lines 1a, 1b (California interest split) | stated rule; the fact's split is the input |
-| Line 2 | own reading (item 3) |
+| Line 2 | stated rule (item 3) |
 | Line 3 | stated rule |
 | Lines 4–9 arithmetic | stated rule; checked with the federal Fred example's inputs |
 | Conditions (age, income, limits) | stated rule; items 1, 2, 7 own reading |

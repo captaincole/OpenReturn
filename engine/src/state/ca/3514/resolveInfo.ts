@@ -15,6 +15,7 @@ import {
   text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { ssnOf } from "../../../values.js";
 import { files540TwoEZ } from "../540-2ez/mustFile.js";
 import { caEitcChildren, isYoungChild } from "./children.js";
 import {
@@ -23,6 +24,7 @@ import {
   largestBusiness,
   medicaidWaiverPayments,
   nonqualifiedPlanBox11,
+  partnerSelfEmploymentEarnings,
   wagesOutsideCalifornia,
 } from "./facts.js";
 import type { CaEitcAnswers, Form3514FilingInfo } from "./filingInfo.js";
@@ -72,7 +74,8 @@ function incomeTestsPass(inputs: ResolverInputs, joint: boolean): boolean {
 
 /*
  * Whether the EITC is still possible from facts alone, past the income tests:
- * - earned income: California W-2 wages, a business, nontaxable combat pay,
+ * - earned income: California W-2 wages, a business, a farm, a partner's
+ *   self-employment earnings (Worksheet 3 line 3), nontaxable combat pay,
  *   Medicaid waiver payments or a disability pension (line 13); with none,
  *   the EITC is 0 (worksheet line 1);
  * - California wages at or over $32,901 with no business (B Differences);
@@ -82,7 +85,10 @@ function caEitcMayApply(inputs: ResolverInputs, joint: boolean, children: number
   const wages = caEitcWages(inputs) ?? 0;
   const { businesses } = businessesOnReturn(inputs.facts, joint);
   // MANUAL EDIT: a farm is self-employment earned income too (line 18, Schedule 1 line 6).
-  const selfEmployed = businesses.length > 0 || farmsOnReturn(inputs.facts, joint).farms.length > 0;
+  const selfEmployed =
+    businesses.length > 0 ||
+    farmsOnReturn(inputs.facts, joint).farms.length > 0 ||
+    partnerSelfEmploymentEarnings(inputs, joint) !== 0;
   const other = combatPay(inputs) !== undefined || medicaidWaiverPayments(inputs) !== undefined;
   if (wages <= 0 && !selfEmployed && !other) return false;
   if (!selfEmployed && wages >= CA_EITC_INCOME_LIMIT) return false;
@@ -93,7 +99,9 @@ function caEitcMayApply(inputs: ResolverInputs, joint: boolean, children: number
 
 /*
  * The YCTC at zero earned income (Step 8, line 23a): a qualifying child under
- * six, and W-2 wages of $35,640 or less.
+ * six, and W-2 wages of $35,640 or less. A statutory employee's W-2 box 1
+ * counts here, but such a W-2 is a business, so caEitcMayApply already files
+ * the form.
  */
 function yctcWithoutEarnedIncomeMayApply(inputs: ResolverInputs, youngChild: boolean): boolean {
   return youngChild && sumW2Box(inputs, "box1") <= CA_YCTC_ZERO_INCOME_LIMIT;
@@ -120,7 +128,8 @@ function ruledOut(inputs: ResolverInputs, answers: CaEitcAnswers, children: numb
 }
 
 /*
- * The answers FTB 3514 waits on, asked once the form files: lines 1a and 1b,
+ * The answers FTB 3514 waits on, asked once the form files: each filer's SSN
+ * or ITIN (Step 1 b), lines 1a and 1b,
  * Step 1 f, Step 4 e and f (or the questionnaire's f with a child), Step 1 d's
  * separation for a married filer with a child, and Step 10's foster care test
  * and line 33's consent for each filer of age 18 to 25.
@@ -136,6 +145,9 @@ function caEitcQuestions(
   const fosterTaxpayer = fosterYouthAge(text(inputs, "identity.dob")) === true;
   const fosterSpouse = joint && fosterYouthAge(text(inputs, SPOUSE_KEYS.dob)) === true;
   return {
+    // Step 1 b: an SSN or ITIN for each filer (credit.ts waits for it).
+    "identity.ssn": ssnOf(text(inputs, "identity.ssn")),
+    ...(joint ? { [SPOUSE_KEYS.ssn]: ssnOf(text(inputs, SPOUSE_KEYS.ssn)) } : {}),
     [EIC_KEYS.deniedInEarlierYear]: answers.irsDisallowedEarlierYear,
     [CA_EITC_KEYS.ftbDisallowedEarlierYear]: answers.ftbDisallowedEarlierYear,
     [EIC_KEYS.nonresidentAlien]: answers.nonresidentAlien,
@@ -226,5 +238,6 @@ export function resolve3514Info(inputs: ResolverInputs): Form3514FilingInfo {
     caEitcHasBusiness: businessesOnReturn(inputs.facts, joint).businesses.length > 0,
     caEitcStatutoryEmployee: statutoryEmployeeW2Rows(inputs.facts).length > 0,
     caEitcHasFarm: farmsOnReturn(inputs.facts, joint).farms.length > 0,
+    caEitcPartnerEarnings: partnerSelfEmploymentEarnings(inputs, joint),
   };
 }

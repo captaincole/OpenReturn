@@ -23,6 +23,7 @@ import { ssn } from "../../../../src/values.js";
 
 const PILOT: TrumpAccountElectionFactValue = {
   openAccount: true,
+  priorAccountElection: false,
   pilotContribution: true,
   usCitizen: true,
   anticipatedQualifyingChild: true,
@@ -69,7 +70,12 @@ describe("the account: under 18 at the end of the election year, with an SSN", (
       relationship: undefined,
       dependentKey: undefined,
     };
-    const opening = { openAccount: true, authorizedToOpen: true, pilotContribution: false };
+    const opening = {
+      openAccount: true,
+      authorizedToOpen: true,
+      pilotContribution: false,
+      priorAccountElection: false,
+    };
     expect(accountEligible(child(opening, unknown))).toBeUndefined();
     expect(line6(child(opening, unknown))).toBeUndefined();
     expect(line7(child(PILOT, unknown))).toBeUndefined();
@@ -90,7 +96,12 @@ describe("the account: under 18 at the end of the election year, with an SSN", (
 
 describe("line 6: authorized to open the account", () => {
   it("checked for an authorized filer who opens the account", () => {
-    const opening = { openAccount: true, authorizedToOpen: true, pilotContribution: false };
+    const opening = {
+      openAccount: true,
+      authorizedToOpen: true,
+      pilotContribution: false,
+      priorAccountElection: false,
+    };
     expect(line6(child(opening, { dob: "08/09/2013" }))).toBe(true);
   });
 
@@ -116,7 +127,12 @@ describe("line 6: authorized to open the account", () => {
   });
 
   it("a child too old for an account: unchecked", () => {
-    const opening = { openAccount: true, authorizedToOpen: true, pilotContribution: false };
+    const opening = {
+      openAccount: true,
+      authorizedToOpen: true,
+      pilotContribution: false,
+      priorAccountElection: false,
+    };
     expect(line6(child(opening, { dob: "03/03/2007" }))).toBe(false);
   });
 
