@@ -1,4 +1,4 @@
-import type { Figure } from "./figureFile";
+import { startsOf, type Figure } from "./figureFile";
 
 /*
  * A chart is one passage: its title, its notes, then one row per box that an
@@ -7,8 +7,8 @@ import type { Figure } from "./figureFile";
  * it states its text. An arrow to any other box names that box by its label.
  */
 
-// "11. Is the item…", "A Were you employed…": the label a chart prints in a box.
-const PRINTED_LABEL_RE = /^(\d{1,2}|[A-Z])\.? /;
+// "11. Is the item…", "2a. Will your…", "A Were you employed…": the label a chart prints in a box.
+const PRINTED_LABEL_RE = /^(\d{1,2}[a-z]?|[A-Z])\.? /;
 
 function printedLabel(text: string): string | null {
   return PRINTED_LABEL_RE.exec(text)?.[1] ?? null;
@@ -39,7 +39,7 @@ export function figureRows(figure: Figure): string[] {
     return label ? `${lead}, go to box ${label}.` : `${lead}: ${figure.boxes[to]}`;
   };
   const boxRows = asking.map((name) => {
-    const start = name === figure.start;
+    const start = startsOf(figure).includes(name);
     const ours = `Box ${labels.get(name)}${start ? " (start here)" : ""}: `;
     const lead = ownLabels ? (start ? "Start here: " : "") : ours;
     const arrows = leaves(name).map((arrow) => arrowText(arrow.answer, arrow.to));

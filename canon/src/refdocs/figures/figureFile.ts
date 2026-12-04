@@ -25,8 +25,8 @@ const figureSchema = z.object({
   keepTitle: z.boolean().optional(),
   /** Text printed with the chart that is not a box: a line under the title, a footnote. Word for word. */
   notes: z.array(z.string().min(1)).optional(),
-  /** The box at "Start here". */
-  start: z.string(),
+  /** The box at "Start here"; a list when one figure prints two charts, each with its own start. */
+  start: z.union([z.string(), z.array(z.string()).min(1)]),
   /** Box name → the box's text, word for word. */
   boxes: z.record(z.string(), z.string().min(1)),
   arrows: z.array(arrowSchema),
@@ -42,12 +42,17 @@ export function figuresPathOf(sourcePath: string): string {
   return sourcePath.replace(/\.(pdf|html)$/i, ".figures.json");
 }
 
+/* The boxes a reader starts at: one, or one for each chart of the figure. */
+export function startsOf(figure: Figure): string[] {
+  return typeof figure.start === "string" ? [figure.start] : figure.start;
+}
+
 function checkBoxNames(figure: Figure): void {
   const names = new Set(Object.keys(figure.boxes));
-  const used = [figure.start, ...figure.arrows.flatMap((arrow) => [arrow.from, arrow.to])];
+  const used = [...startsOf(figure), ...figure.arrows.flatMap((arrow) => [arrow.from, arrow.to])];
   const unknown = used.find((name) => !names.has(name));
   if (unknown) throw new Error(`figure ${figure.id}: no box is named "${unknown}"`);
-  const reached = new Set([figure.start, ...figure.arrows.map((arrow) => arrow.to)]);
+  const reached = new Set([...startsOf(figure), ...figure.arrows.map((arrow) => arrow.to)]);
   const alone = [...names].find((name) => !reached.has(name));
   if (alone) throw new Error(`figure ${figure.id}: no arrow goes to box "${alone}"`);
 }

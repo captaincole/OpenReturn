@@ -1,0 +1,109 @@
+{
+  "figures": [
+    {
+      "id": "qualified-individual",
+      "page": 26,
+      "title": "Figure 5-A. Are You a Qualified Individual?",
+      "notes": [
+        "1 However, you may be able to claim this credit even if you lived with your spouse during the first 6 months of the tax year, as long as you qualify to file as head of household. You qualify to file as head of household if you are considered unmarried and meet certain other conditions. See Pub. 501 for more information.",
+        "2 If you were a nonresident alien at any time during the tax year and were married to a U.S. citizen or resident alien at the end of the tax year, see U.S. Citizen or Resident Alien under Qualified Individual. If you and your spouse choose to treat you as a U.S. resident alien, answer “Yes” to this question.",
+        "3 Mandatory retirement age is the age set by your employer at which you would have been required to retire, had you not become disabled."
+      ],
+      "start": "married",
+      "boxes": {
+        "married": "Were you married at the end of the tax year?",
+        "livedWithSpouse": "Did you live with your spouse at any time during the tax year?1",
+        "jointReturn": "Are you filing a joint return with your spouse?",
+        "citizen": "Are you a U.S. citizen or resident alien?2",
+        "age65": "Were you 65 or older at the end of the tax year?",
+        "disabled": "Are you retired on permanent and total disability?",
+        "retirementAge": "Did you reach mandatory retirement age before the tax year?3",
+        "disabilityBenefits": "Did you receive taxable disability benefits during the tax year?",
+        "qualified": "You are a qualified individual and may be able to take the credit for the elderly or the disabled unless your income exceeds the limits in Figure 5-B.",
+        "notQualified": "You aren’t a qualified individual and can’t take the credit for the elderly or the disabled."
+      },
+      "arrows": [
+        {
+          "from": "married",
+          "answer": "Yes",
+          "to": "livedWithSpouse"
+        },
+        {
+          "from": "married",
+          "answer": "No",
+          "to": "citizen"
+        },
+        {
+          "from": "livedWithSpouse",
+          "answer": "Yes",
+          "to": "jointReturn"
+        },
+        {
+          "from": "livedWithSpouse",
+          "answer": "No",
+          "to": "citizen"
+        },
+        {
+          "from": "jointReturn",
+          "answer": "Yes",
+          "to": "citizen"
+        },
+        {
+          "from": "jointReturn",
+          "answer": "No",
+          "to": "notQualified"
+        },
+        {
+          "from": "citizen",
+          "answer": "Yes",
+          "to": "age65"
+        },
+        {
+          "from": "citizen",
+          "answer": "No",
+          "to": "notQualified"
+        },
+        {
+          "from": "age65",
+          "answer": "Yes",
+          "to": "qualified"
+        },
+        {
+          "from": "age65",
+          "answer": "No",
+          "to": "disabled"
+        },
+        {
+          "from": "disabled",
+          "answer": "Yes",
+          "to": "retirementAge"
+        },
+        {
+          "from": "disabled",
+          "answer": "No",
+          "to": "notQualified"
+        },
+        {
+          "from": "retirementAge",
+          "answer": "Yes",
+          "to": "notQualified"
+        },
+        {
+          "from": "retirementAge",
+          "answer": "No",
+          "to": "disabilityBenefits"
+        },
+        {
+          "from": "disabilityBenefits",
+          "answer": "Yes",
+          "to": "qualified"
+        },
+        {
+          "from": "disabilityBenefits",
+          "answer": "No",
+          "to": "notQualified"
+        }
+      ]
+    }
+  ]
+}
