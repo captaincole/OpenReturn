@@ -1,5 +1,6 @@
 import type { PositionedText } from "../face/pageLines";
 import type { Figure } from "./figureFile";
+import { frameOf } from "./figureFrame";
 import { figureRows } from "./figureText";
 
 /*
@@ -14,7 +15,7 @@ export interface PlacedFigure {
   title: string;
   /** The chart as text: its title, then one row per box with its arrows. */
   rows: string[];
-  /** Where the chart's words and arrow words sit on the page, in PDF points (y goes up). */
+  /** The part of the page that shows the chart, in PDF points (y goes up). */
   region: FigureRegion;
 }
 
@@ -25,19 +26,19 @@ export interface FigureRegion {
   top: number;
 }
 
-// "Yes", "No", "Start here" and the arrowheads: the words on and around the arrows.
-const ARROW_WORD_RE = /^(?:yes|no|start|here|start here|[▶▲▼◀►◄➔→←↑↓]+)$/i;
+// "Yes", "No", "Start here:" and the arrowheads: the words on and around the arrows.
+const ARROW_WORD_RE = /^(?:yes|no|start|here:?|start here:?|[▶▲▼◀►◄➔→←↑↓]+)$/i;
 // Two items closer than this in y (PDF points) sit on one printed line.
 const SAME_LINE_POINTS = 3;
 // A text item's height above its baseline, about one line.
-const LINE_HEIGHT_POINTS = 8;
+export const LINE_HEIGHT_POINTS = 8;
 // How far outside the chart's own words an arrow word can sit.
 const ARROW_MARGIN_X = 30;
 const ARROW_MARGIN_Y = 20;
 
 const squash = (text: string): string => text.replace(/\s+/g, "");
-// "$" and a row of underscores: a blank to write an amount in, inside a box.
-const FILL_IN_MARK_RE = /^[$_\s]+$/;
+// "$" and a row of underscores: a blank to write an amount in, inside a box. A lone period is a stray mark.
+const FILL_IN_MARK_RE = /^[$_.\s]+$/;
 const isArrowWord = (item: PositionedText): boolean =>
   ARROW_WORD_RE.test(item.str.trim()) || FILL_IN_MARK_RE.test(item.str);
 
@@ -50,12 +51,25 @@ const MAX_GAP_ON_LINE_POINTS = 40;
 const MAX_LINE_STEP_POINTS = 40;
 // A footnote's raised number sits a little above and left of the footnote's first words.
 const RAISED_MARK_GAP_POINTS = 12;
+// A footnote mark in a sentence ("Did you1 have", "relief.2") is printed up to this far above its line.
+const RAISED_MARK_RISE_POINTS = 6;
+const RAISED_MARK_RE = /^[\d*]{1,2}$/;
+const isRaisedMark = (item: PositionedText): boolean => RAISED_MARK_RE.test(item.str.trim());
+
+/* True when `next` is on the printed line of `prev`; a footnote mark sits above its line. */
+function onOneLine(prev: PositionedText, next: PositionedText): boolean {
+  const down = prev.y - next.y;
+  if (Math.abs(down) <= SAME_LINE_POINTS) return true;
+  if (isRaisedMark(next)) return down < 0 && -down <= RAISED_MARK_RISE_POINTS;
+  if (isRaisedMark(prev)) return down > 0 && down <= RAISED_MARK_RISE_POINTS;
+  return false;
+}
 
 /* How far `next` is from `prev` in reading order: right on the same line, else below. Infinity when it does not follow. */
 function readingDistance(taken: readonly PositionedText[], next: PositionedText): number {
   const prev = taken[taken.length - 1];
   const down = prev.y - next.y;
-  if (Math.abs(down) <= SAME_LINE_POINTS) {
+  if (onOneLine(prev, next)) {
     const gap = next.x - (prev.x + prev.width);
     const follows = next.x >= prev.x && gap <= MAX_GAP_ON_LINE_POINTS;
     return follows ? (next.x - prev.x) / 1000 : Infinity;
@@ -200,13 +214,21 @@ export function placeFigures(
   const bottomUp = [...titled].sort((upper, lower) => upper.title[0].y - lower.title[0].y);
   const regions = new Map<string, FigureRegion>();
   for (const { figure, title } of bottomUp) regions.set(figure.id, placeOne(figure, title, pool));
+  const rest = items.filter((item) => pool.has(item));
+  const printed = rest
+    .filter((item) => squash(item.str).length > 0)
+    .map((item) => regionOf([item]));
+  const frame = (id: string): FigureRegion => {
+    const others = [...regions].filter(([other]) => other !== id).map(([, region]) => region);
+    return frameOf(regions.get(id)!, [...printed, ...others]);
+  };
   return {
-    rest: items.filter((item) => pool.has(item)),
+    rest,
     placed: figures.map((figure) => ({
       id: figure.id,
       title: figure.title,
       rows: figureRows(figure),
-      region: regions.get(figure.id)!,
+      region: frame(figure.id),
     })),
   };
 }

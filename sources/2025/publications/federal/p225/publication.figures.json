@@ -1,0 +1,171 @@
+{
+  "figures": [
+    {
+      "id": "optional-methods",
+      "page": 81,
+      "title": "Figure 12-1. Can I Use the Optional Methods?",
+      "notes": [
+        "*If you use both optional methods, see Using Both Optional Methods, later, for limits on the amount to report."
+      ],
+      "start": [
+        "nonfarmStart",
+        "farmStart"
+      ],
+      "boxes": {
+        "nonfarmStart": "START here to determine if you can use the nonfarm optional method.",
+        "nonfarmProfits": "Are your net nonfarm profits less than $7,840?",
+        "nonfarmPercent": "Are your net nonfarm profits less than 72.189% of your gross nonfarm income?",
+        "priorEarnings": "Were your actual net earnings from self-employment $400 or more in at least 2 of the 3 tax years before this year?",
+        "fiveYears": "Have you previously used this method less than 5 years? (Note: There is a 5-year lifetime limit.)",
+        "nonfarmCan": "You can use the nonfarm optional method.* See Pub. 334.",
+        "nonfarmCant": "You can’t use the nonfarm optional method.",
+        "farmStart": "START here to determine if you can use the farm optional method.",
+        "farmIncome": "Is your gross farm income $10,860 or less?",
+        "farmCan": "You can use the farm optional method.* See Table 12-1.",
+        "farmProfits": "Are your net farm profits less than $7,840?",
+        "farmCant": "You can’t use the farm optional method."
+      },
+      "arrows": [
+        {
+          "from": "nonfarmStart",
+          "to": "nonfarmProfits"
+        },
+        {
+          "from": "nonfarmProfits",
+          "answer": "Yes",
+          "to": "nonfarmPercent"
+        },
+        {
+          "from": "nonfarmProfits",
+          "answer": "No",
+          "to": "nonfarmCant"
+        },
+        {
+          "from": "nonfarmPercent",
+          "answer": "Yes",
+          "to": "priorEarnings"
+        },
+        {
+          "from": "nonfarmPercent",
+          "answer": "No",
+          "to": "nonfarmCant"
+        },
+        {
+          "from": "priorEarnings",
+          "answer": "Yes",
+          "to": "fiveYears"
+        },
+        {
+          "from": "priorEarnings",
+          "answer": "No",
+          "to": "nonfarmCant"
+        },
+        {
+          "from": "fiveYears",
+          "answer": "Yes",
+          "to": "nonfarmCan"
+        },
+        {
+          "from": "fiveYears",
+          "answer": "No",
+          "to": "nonfarmCant"
+        },
+        {
+          "from": "farmStart",
+          "to": "farmIncome"
+        },
+        {
+          "from": "farmIncome",
+          "answer": "Yes",
+          "to": "farmCan"
+        },
+        {
+          "from": "farmIncome",
+          "answer": "No",
+          "to": "farmProfits"
+        },
+        {
+          "from": "farmProfits",
+          "answer": "Yes",
+          "to": "farmCan"
+        },
+        {
+          "from": "farmProfits",
+          "answer": "No",
+          "to": "farmCant"
+        }
+      ]
+    },
+    {
+      "id": "farmers-estimated-tax",
+      "page": 92,
+      "title": "Figure 15-1. Estimated Tax for Farmers",
+      "notes": [
+        "Note. See Special Rules for Qualified Farmers, later, for a detailed description of the special estimated tax rules that apply to qualified farmers."
+      ],
+      "start": "owe",
+      "boxes": {
+        "owe": "Will you owe $1,000 or more after subtracting income tax withholding and refundable credits from your total tax? (Do not subtract any estimated tax payments.)",
+        "farming": "Was at least 66 2⁄3 % of all your gross income in 2024 or 2025 from farming?",
+        "general": "Follow the general estimated tax rules.",
+        "current": "Will your 2025 income tax withholding and credits be at least 66 2⁄3 % of the tax shown on your 2025 return?",
+        "prior": "Will your 2025 income tax withholding and credits be at least 100% of the tax shown on your 2024 return?",
+        "fileByMarch": "Will you file your income tax return and pay the tax in full by March 2, 2026?",
+        "mustPay": "You must pay your estimated tax (your required annual payment) by January 15, 2026.",
+        "notRequired": "You do not have to pay estimated tax."
+      },
+      "arrows": [
+        {
+          "from": "owe",
+          "answer": "Yes",
+          "to": "farming"
+        },
+        {
+          "from": "owe",
+          "answer": "No",
+          "to": "notRequired"
+        },
+        {
+          "from": "farming",
+          "answer": "Yes",
+          "to": "current"
+        },
+        {
+          "from": "farming",
+          "answer": "No",
+          "to": "general"
+        },
+        {
+          "from": "current",
+          "answer": "Yes",
+          "to": "notRequired"
+        },
+        {
+          "from": "current",
+          "answer": "No",
+          "to": "prior"
+        },
+        {
+          "from": "prior",
+          "answer": "Yes",
+          "to": "notRequired"
+        },
+        {
+          "from": "prior",
+          "answer": "No",
+          "to": "fileByMarch"
+        },
+        {
+          "from": "fileByMarch",
+          "answer": "Yes",
+          "to": "notRequired"
+        },
+        {
+          "from": "fileByMarch",
+          "answer": "No",
+          "to": "mustPay"
+        }
+      ]
+    }
+  ]
+}

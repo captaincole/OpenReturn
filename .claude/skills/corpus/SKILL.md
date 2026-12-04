@@ -56,9 +56,11 @@ A chart (Form 8915-F's "Which lines on this form should I use?", the QBI Flow Ch
 
 - `id` is short, with no "figure" in it: the section is `figure-<id>`.
 - Write the boxes in reading order. Write each box the page prints, also when two boxes have the same words (give them two names). Keep a label the chart prints in a box ("A Were you…", "11. Is the item…") and a footnote's number ("…tax year?1").
+- `start` is the box at "Start here". A figure that prints two charts under one title has a list: `"start": ["nonfarmStart", "farmStart"]`.
+- A box that holds a small table (Publication 505, Figure 1-A) cannot be checked word for word. Leave that chart out; its words stay in the page's text.
 - `answer` is the word on the arrow. "Yes" and "No" need no check; any other answer ("Family coverage") must be printed on the page. Leave `answer` out for an arrow with no word.
-- `keepTitle: true` when the title also heads other content of the page (a worksheet under the chart): the title then stays in the page's text. `notes` holds text printed with the chart that is not a box.
-- Ingest checks the words: a box, note or answer with a word the page does not print fails, and words inside the chart that the file leaves out fail. It cannot check an arrow.
+- `keepTitle: true` when the title also heads other content of the page (a worksheet under the chart): the title then stays in the page's text. `notes` holds text printed with the chart that is not a box. A sentence that runs on from the title on the title's own line is part of `title`.
+- Ingest checks the words: a box, note or answer with a word the page does not print fails, and words inside the chart that the file leaves out fail. It cannot check an arrow. Write a word as the PDF holds it: a word broken at a line end keeps its hyphen ("nondeduct-ible"), and a footnote mark sits where the text item puts it.
 - Ingest cuts the chart from the page as a PNG and stores it in corpus.db. After the first ingest, look at the picture and read each arrow of the file against it (`GET /app/refdocs/<docId>/figures/<id>` on Canon, or the `ref_figures` table).
 - The chart is one block of type `figure` in the section `figure-<id>`, after the document's own sections. Its words leave the page's text.
 - In instructions or a publication, the blocks around the chart change: the mixed words go away, and later blocks of the same section take lower numbers. Before the sync, list the document's block ids; after it, find each id that the code or the docs cite and that moved (`grep -rn "<docId>::sec::" engine docs`), and re-point it. A short citation (`::start-here::b01`) counts too.

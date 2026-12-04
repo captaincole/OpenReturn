@@ -11,6 +11,7 @@ import {
   parseFigureFile,
   type Figure,
 } from "../../../src/refdocs/figures/figureFile.js";
+import { frameOf } from "../../../src/refdocs/figures/figureFrame.js";
 import { renderFigureImage } from "../../../src/refdocs/figures/figureImage.js";
 import { figureRows } from "../../../src/refdocs/figures/figureText.js";
 import { placeFigures } from "../../../src/refdocs/figures/placeFigures.js";
@@ -289,5 +290,62 @@ describe("a chart taken out of a page of prose", () => {
     expect(doc.canonicalText.slice(doc.blocks[0].charStart, doc.blocks[0].charEnd)).toBe(
       doc.blocks[0].text,
     );
+  });
+});
+
+describe("what publications print in a chart", () => {
+  it('spells a footnote mark that sits above its line, and takes "Start Here:"', () => {
+    const marked = { ...CHART, boxes: { ...CHART.boxes, late: "Did you1 pay it late?" } };
+    const page = PAGE.flatMap((item) => {
+      if (item.str === "Start") return [at("Start Here:", 40, 482)];
+      if (item.str !== "Did you pay it late?") return [item];
+      return [at("Did you", 80, 440), at("1", 116, 444.5), at("pay it late?", 122, 440)];
+    });
+    const { rest } = placeFigures(page, [marked]);
+    expect(rest.map((item) => item.str)).toEqual([
+      "C",
+      "1 Enter the amount from line 4",
+      "2 Subtract line 1 from line 3",
+    ]);
+  });
+
+  it("marks each start of a figure that prints two charts", () => {
+    const two: Figure = {
+      ...CHART,
+      start: ["paid", "other"],
+      boxes: { ...CHART.boxes, other: "Did you pay another tax?" },
+      arrows: [...CHART.arrows, { from: "other", answer: "Yes", to: "stop" }],
+    };
+    const rows = figureRows(two);
+    expect(rows[1]).toMatch(/^Box 1 \(start here\): Did you pay the tax this year\?/);
+    expect(rows[3]).toBe(
+      "Box 3 (start here): Did you pay another tax? If Yes: STOP! You can’t use this form.",
+    );
+  });
+
+  it('uses a printed label with a letter ("2a.")', () => {
+    const lettered: Figure = {
+      ...CHART,
+      boxes: { ...CHART.boxes, paid: "1. Did you pay the tax?", late: "2a. Did you pay it late?" },
+    };
+    expect(figureRows(lettered)[1]).toBe(
+      "Start here: 1. Did you pay the tax? If Yes, go to box 2a. If No: STOP! You can’t use this form.",
+    );
+  });
+});
+
+describe("frameOf", () => {
+  const words = { left: 100, right: 300, bottom: 400, top: 500 };
+
+  it("takes more of the page than the words when nothing is near", () => {
+    expect(frameOf(words, [])).toEqual({ left: 52, right: 348, bottom: 340, top: 504 });
+  });
+
+  it("stops before the text beside and below the chart", () => {
+    const column = { left: 320, right: 560, bottom: 420, top: 428 };
+    const nextLine = { left: 100, right: 300, bottom: 372, top: 380 };
+    const frame = frameOf(words, [column, nextLine]);
+    expect(frame.right).toBe(318);
+    expect(frame.bottom).toBe(382);
   });
 });
