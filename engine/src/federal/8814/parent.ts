@@ -7,15 +7,16 @@
  */
 
 import {
-  isClaimedDependent,
   livedWithTaxpayerOverHalfYear,
   normalizeRelationship,
   QUALIFYING_CHILD_RELATIONSHIPS,
-  type ChildInvestmentIncomeFactValue,
+  type ChildInvestmentIncomeFact,
   type DependentFactValue,
 } from "../../facts/index.js";
+import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import type { FilingStatus } from "../../values.js";
 import { answerCondition, fails, met, waitsFor, type Condition } from "./condition.js";
+import { childJointReturn, unmarriedParent, type SharedOutcome } from "./sharedConditions.js";
 
 const TAX_YEAR = 2025;
 const FILING_STATUS_KEY = "decisions.scope.filing_status";
@@ -57,32 +58,23 @@ function relationshipCondition(dependent: DependentFactValue): Condition {
   return notChild ? fails(PARENT_GAPS.notParent) : met;
 }
 
-/* An unmarried custodial parent qualifies, unless the other parent lived there during the year and earned more (general-instructions::b03). */
-function unmarriedCondition(
-  factKey: string,
-  income: ChildInvestmentIncomeFactValue,
-  custodial: boolean,
-): Condition {
-  if (!custodial) return fails(PARENT_GAPS.notCustodialParent);
-  const together = income.livedWithOtherParent;
-  if (together === undefined) return waitsFor(factKey);
-  if (!together) return met;
-  return answerCondition(
-    income.higherTaxableIncome,
-    factKey,
-    false,
-    PARENT_GAPS.lowerTaxableIncome,
-  );
+/* A shared outcome (sharedConditions.ts) as this form's condition, with Form 8814's reasons. */
+function fromShared(outcome: SharedOutcome): Condition {
+  if (outcome.kind === "met") return met;
+  if (outcome.kind === "waits") return waitsFor(outcome.key);
+  if (outcome.kind === "jointReturn") return fails(PARENT_GAPS.childJointReturn);
+  if (outcome.kind === "notCustodial") return fails(PARENT_GAPS.notCustodialParent);
+  return fails(PARENT_GAPS.lowerTaxableIncome);
 }
 
 /* Which parent's return may elect, by filing status and custody. */
 function parentCondition(
   status: FilingStatus | undefined,
-  factKey: string,
+  child: ChildInvestmentIncomeFact,
   dependentKey: string,
   dependent: DependentFactValue,
-  income: ChildInvestmentIncomeFactValue,
 ): Condition {
+  const { factKey, income } = child;
   if (status === undefined) return waitsFor(FILING_STATUS_KEY);
   if (status === "married_filing_separately") {
     return answerCondition(
@@ -92,9 +84,11 @@ function parentCondition(
       PARENT_GAPS.lowerTaxableIncome,
     );
   }
+  if (status !== "married_filing_jointly") {
+    return fromShared(unmarriedParent(child, dependentKey, dependent, income.higherTaxableIncome));
+  }
   const custodial = livedWithTaxpayerOverHalfYear(dependent, TAX_YEAR);
   if (custodial === undefined) return waitsFor(dependentKey);
-  if (status !== "married_filing_jointly") return unmarriedCondition(factKey, income, custodial);
   if (custodial) return met;
   return answerCondition(
     income.spouseIsOtherParent,
@@ -104,28 +98,17 @@ function parentCondition(
   );
 }
 
-/* A child on this return's Dependents table has filed no joint return (152(b)(2)); another child answers. */
-function jointReturnCondition(
-  factKey: string,
-  dependent: DependentFactValue,
-  income: ChildInvestmentIncomeFactValue,
-): Condition {
-  if (isClaimedDependent(dependent)) return met;
-  return answerCondition(income.filesJointReturn, factKey, true, PARENT_GAPS.childJointReturn);
-}
-
 /* The parent's conditions and the child's joint return; none while the dependent fact is missing. */
 export function parentConditions(
-  status: FilingStatus | undefined,
-  factKey: string,
+  inputs: ResolverInputs,
+  child: ChildInvestmentIncomeFact,
   dependentKey: string,
   dependent: DependentFactValue | undefined,
-  income: ChildInvestmentIncomeFactValue,
 ): Condition[] {
   if (dependent === undefined) return [];
   return [
     relationshipCondition(dependent),
-    parentCondition(status, factKey, dependentKey, dependent, income),
-    jointReturnCondition(factKey, dependent, income),
+    parentCondition(filingStatusOf(inputs), child, dependentKey, dependent),
+    fromShared(childJointReturn(inputs, child, dependent)),
   ];
 }

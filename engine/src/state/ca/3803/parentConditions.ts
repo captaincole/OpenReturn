@@ -5,13 +5,12 @@
  * (::a-purpose::b01; section 1(g)(2)(C)).
  */
 
+import type { ChildInvestmentIncomeFact, DependentFactValue } from "../../../facts/index.js";
 import {
-  claimantOf,
-  getClaimedDependentFacts,
-  livedWithTaxpayerOverHalfYear,
-  type ChildInvestmentIncomeFact,
-  type DependentFactValue,
-} from "../../../facts/index.js";
+  childJointReturn,
+  unmarriedParent,
+  type SharedOutcome,
+} from "../../../federal/8814/sharedConditions.js";
 import { californiaFilingStatusOf, type ResolverInputs } from "../../../resolverInputs.js";
 import type { FilingStatus } from "../../../values.js";
 
@@ -68,37 +67,25 @@ export function parentCondition(
       fails(PARENT_GAPS.lowerIncomeSeparate),
     );
   }
-  const custodial = dependent && livedWithTaxpayerOverHalfYear(dependent, TAX_YEAR);
-  if (custodial === undefined) return waitsFor(dependentKey);
-  if (!custodial) return fails(PARENT_GAPS.notCustodial);
-  if (income.livedWithOtherParent === undefined) return waitsFor(factKey);
-  if (!income.livedWithOtherParent) return met;
-  return answer(
-    income.higherCaliforniaTaxableIncome,
-    factKey,
-    fails(PARENT_GAPS.lowerIncomeTogether),
+  return fromShared(
+    unmarriedParent(child, dependentKey, dependent, income.higherCaliforniaTaxableIncome),
   );
 }
 
-/*
- * "Does not file a joint return for 2025." A dependent the return claims
- * cannot have filed one: "An individual shall not be treated as a dependent ...
- * if such individual has made a joint return with the individual's spouse"
- * (section 152(b)(2)), and the refund-only exception does not reach a child
- * required to file, which the election needs. Any other child is asked, once
- * the dependent fact is in (the age condition waits for it).
- */
+/* A shared outcome (federal/8814/sharedConditions.ts) as this form's condition, with FTB 3803's reasons. */
+function fromShared(outcome: SharedOutcome): Condition {
+  if (outcome.kind === "met") return met;
+  if (outcome.kind === "waits") return waitsFor(outcome.key);
+  if (outcome.kind === "jointReturn") return fails(PARENT_GAPS.jointReturn);
+  if (outcome.kind === "notCustodial") return fails(PARENT_GAPS.notCustodial);
+  return fails(PARENT_GAPS.lowerIncomeTogether);
+}
+
+/* "Does not file a joint return for 2025": the rule Form 8814 shares (childJointReturn). */
 export function jointReturnCondition(
   inputs: ResolverInputs,
   child: ChildInvestmentIncomeFact,
   dependent: DependentFactValue | undefined,
 ): Condition {
-  if (dependent === undefined) return met;
-  const claimed = getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimantOf(inputs)).some(
-    (fact) => fact.dependentSlug === child.dependentSlug,
-  );
-  if (claimed) return met;
-  const joint = child.income.filesJointReturn;
-  if (joint === undefined) return waitsFor(child.factKey);
-  return joint ? fails(PARENT_GAPS.jointReturn) : met;
+  return fromShared(childJointReturn(inputs, child, dependent));
 }

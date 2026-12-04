@@ -211,3 +211,23 @@ describe("join with FTB 3803: nominee amounts", () => {
     expect(info.form8814Children?.[0]?.lines?.line3).toBe(500);
   });
 });
+
+describe("join with FTB 3803: the child's joint return", () => {
+  it("a child this return lists but does not claim (the qualifying child of a grandparent) is asked", () => {
+    const away = dependent("anna", {
+      monthsLivedWithYou: 5,
+      form8332Release: false,
+      qualifyingChildOfAnotherTaxpayer: true,
+      grossIncome: 3000,
+    });
+    const facts = [away, income("anna", { ...INTEREST_3000, spouseIsOtherParent: true })];
+    expect(resolve(facts).missingInputs?.["form-8814"]).toContain(
+      makeChildInvestmentIncomeFactKey("anna"),
+    );
+    const answered = [
+      away,
+      income("anna", { ...INTEREST_3000, spouseIsOtherParent: true, filesJointReturn: false }),
+    ];
+    expect(resolve(answered).form8814Totals).toMatchObject({ kind: "figured", line15: 135 });
+  });
+});

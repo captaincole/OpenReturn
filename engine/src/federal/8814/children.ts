@@ -22,7 +22,7 @@ import {
   type DependentFactValue,
 } from "../../facts/index.js";
 import { formatDollars, sum } from "../../money.js";
-import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
+import type { ResolverInputs } from "../../resolverInputs.js";
 import { ssnOf } from "../../values.js";
 import { answerCondition, engineGap, fails, met, waitsFor, type Condition } from "./condition.js";
 import type { Form8814Child } from "./filingInfo.js";
@@ -125,10 +125,9 @@ function childForm(
   const dependentKey = makeDependentFactKey(fact.dependentSlug);
   const dependent = inputs.factByKey.get(dependentKey) as DependentFactValue | undefined;
   const lines = form8814Lines(form8814InputsOf(fact.income), FORM_8814_AMOUNTS_2025);
-  const status = filingStatusOf(inputs);
   const conditions = [
     ageCondition(dependentKey, dependent),
-    ...parentConditions(status, fact.factKey, dependentKey, dependent, fact.income),
+    ...parentConditions(inputs, fact, dependentKey, dependent),
     ...answerConditions(fact.factKey, fact.income),
     ...lineConditions(lines, fact.income, FORM_8814_AMOUNTS_2025),
   ];
