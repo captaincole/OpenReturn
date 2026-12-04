@@ -21,6 +21,15 @@ export interface RailroadEmployeeRepresentativeFactValue {
   compensation: number;
   /* The total of line 3 of all Forms CT-2 filed for 2025: Additional Medicare Tax paid. Absent: none. */
   additionalMedicareTaxPaid?: number;
+  /*
+   * The total of the tier 1 tax on line 1 of all Forms CT-2 filed for 2025.
+   * Schedule 8812's Additional Medicare Tax and RRTA Tax Worksheet line 12
+   * takes half of it (irs-1040s8-inst-2025::sec::additional-medicare-tax-and-rrta-tax-worksheet::b03).
+   * Asked only while that worksheet counts toward the additional child tax credit.
+   */
+  tier1Tax?: number;
+  /* The total of the tier 1 Medicare tax on line 2 of all Forms CT-2 filed for 2025 (worksheet line 13, half of it). */
+  tier1MedicareTax?: number;
 }
 
 export const RAILROAD_EMPLOYEE_REPRESENTATIVE_KEY = "railroad.employee_representative_ct2";

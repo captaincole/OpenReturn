@@ -14,6 +14,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { eligibleAmounts } from "./eligibleChild.js";
 import type { AdoptionChildRow, Form8839FilingInfo, PartState } from "./filingInfo.js";
 import {
   finalityOf,
@@ -22,6 +23,7 @@ import {
   MAXIMUM_EXCLUSION_PER_CHILD,
   specialNeedsFinalThisYear,
 } from "./lines.js";
+import { shareholderBenefits, type ShareholderBenefits } from "./sCorporation.js";
 
 /* W-2 box 12 code T: employer adoption benefits, not in box 1 (irs-w2w3-inst-2025::sec::special-reporting-situations-for-form::b01). */
 const ADOPTION_BENEFITS_CODE = "T";
@@ -45,6 +47,8 @@ const GAP = {
     "W-2 box 12 code T shows adoption benefits, but no adoption child is recorded for Part I.",
   codeTSplit:
     "W-2 box 12 code T is one total: with more than one child, each child's line 22 amount is needed, and the amounts must add up to the code T total.",
+  shareholderSplit:
+    "Employer adoption benefits from an S corporation the taxpayer owns more than 2% of can't be excluded (irs-8839-inst-2025::sec::general-instructions::b03); with more than one child, each child's part of those benefits is needed.",
 } as const;
 
 /* Line 22 for each child: the child's stated amount, or code T for the only child. */
@@ -68,8 +72,10 @@ function rowOf(
   fact: AdoptionChildFact,
   line22: number,
   program: boolean | undefined,
+  notExcludable: number,
 ): AdoptionChildRow {
   const { child } = fact;
+  const eligible = eligibleAmounts(child, line22);
   const line3 = roundDollars(sum(child.priorYearCredit));
   return {
     factKey: fact.factKey,
@@ -77,12 +83,33 @@ function rowOf(
     line2: roundDollars(child.creditLimitShare ?? MAXIMUM_CREDIT_PER_CHILD),
     line3,
     priorCreditFiled: child.priorYearCredit !== undefined,
-    line5: line5Expenses(child, line3),
+    line5: line5Expenses(eligible.child, line3),
     line19: roundDollars(child.exclusionLimitShare ?? MAXIMUM_EXCLUSION_PER_CHILD),
     line20: roundDollars(sum(child.priorYearBenefits)),
     priorBenefitsFiled: child.priorYearBenefits !== undefined,
     line22,
-    takesLine21: specialNeedsFinalThisYear(child) ? program : false,
+    line22NotExcludable: eligible.benefitsNotExcludable ? line22 : Math.min(notExcludable, line22),
+    takesLine21: specialNeedsFinalThisYear(eligible.child) ? program : false,
+    eligibilityWaits: eligible.waits,
+  };
+}
+
+/*
+ * The program of a code T that comes only from an S corporation owned more
+ * than 2% does not reach the taxpayer, so line 24's special needs rule does
+ * not apply; one child takes the S corporation's benefits.
+ */
+function shareholderParts(
+  shareholder: ShareholderBenefits,
+  codeT: number,
+  children: AdoptionChildFact[],
+  program: boolean | undefined,
+) {
+  const onlyShareholder = shareholder.amount > 0 && shareholder.amount >= codeT;
+  return {
+    program: onlyShareholder ? false : program,
+    notExcludable: children.length === 1 ? shareholder.amount : 0,
+    gap: shareholder.amount > 0 && children.length > 1 ? GAP.shareholderSplit : undefined,
   };
 }
 
@@ -142,10 +169,17 @@ export function resolve8839Info(inputs: ResolverInputs): Form8839FilingInfo {
   const codeT = codeTTotal(inputs);
   const carryforward = num(inputs, ADOPTION_KEYS.creditCarryforward);
   const answers = answersRead(inputs, children, codeT);
-  const program =
-    codeT > 0 ? true : (answers[ADOPTION_KEYS.employerHasQualifiedProgram] as boolean | undefined);
+  const shareholder = shareholderBenefits(inputs);
+  const parts = shareholderParts(
+    shareholder,
+    codeT,
+    children,
+    codeT > 0 ? true : (answers[ADOPTION_KEYS.employerHasQualifiedProgram] as boolean | undefined),
+  );
   const line22 = line22Amounts(children, codeT);
-  const rows = children.map((fact, index) => rowOf(fact, line22.amounts[index] ?? 0, program));
+  const rows = children.map((fact, index) =>
+    rowOf(fact, line22.amounts[index] ?? 0, parts.program, parts.notExcludable),
+  );
   const priorForeign = children.some((each) => sum(each.child.foreignBenefitsBefore2025) > 0);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8839",
@@ -168,14 +202,22 @@ export function resolve8839Info(inputs: ResolverInputs): Form8839FilingInfo {
     answers[ADOPTION_KEYS.marriedSeparatelyTreatedAsUnmarried] === undefined &&
     ADOPTION_KEYS.marriedSeparatelyTreatedAsUnmarried in answers;
   const partIII = line22.gap === GAP.codeTNoChild ? "applies" : partIIIState(rows);
+  const ageWaits = rows.filter((each) => each.eligibilityWaits).map((each) => each.factKey);
+  const partIIIWaits = shareholder.missingKeys.length > 0 || ageWaits.length > 0;
   return {
     mustFile: { "form-8839": resolution },
-    missingInputs: { "form-8839": files ? missingInputs(answers) : [] },
+    missingInputs: {
+      "form-8839": files
+        ? [...missingInputs(answers), ...shareholder.missingKeys, ...ageWaits]
+        : [],
+    },
     adoptionChildren: rows,
     adoptionCarryforward: carryforward,
-    adoptionPartII: separateWaits ? "waits" : partIIState(rows, carryforward),
-    adoptionPartIII: separateWaits ? "waits" : partIII,
+    adoptionPartII:
+      separateWaits || ageWaits.length > 0 ? "waits" : partIIState(rows, carryforward),
+    adoptionPartIII: separateWaits || partIIIWaits ? "waits" : partIII,
     adoptionGap: wholeFormGap(inputs, children),
-    adoptionPartIIIGap: line22.gap ?? (priorForeign ? GAP.priorForeignBenefits : undefined),
+    adoptionPartIIIGap:
+      line22.gap ?? parts.gap ?? (priorForeign ? GAP.priorForeignBenefits : undefined),
   };
 }

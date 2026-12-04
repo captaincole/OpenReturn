@@ -52,7 +52,7 @@ export interface Form3521FilingInfo extends BaseFilingInfo {
     buildings: HousingBuildingRow[];
     passThroughRows: HousingPassThroughRow[];
     figures: HousingFigures;
-    /* Why line 5 cannot be figured: a real estate professional's building, or the credit stated twice. */
+    /* Why line 5 cannot be figured: the credit stated twice. */
     passiveGap?: string;
   };
 }
