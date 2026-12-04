@@ -29,6 +29,12 @@ const figureSchema = z.object({
   start: z.union([z.string(), z.array(z.string()).min(1)]),
   /** Box name → the box's text, word for word. */
   boxes: z.record(z.string(), z.string().min(1)),
+  /**
+   * Boxes whose text is not checked against the page: a box that holds a small
+   * table, which cannot be spelled as running text. Their text is as a person
+   * reads the box aloud.
+   */
+  uncheckedBoxes: z.array(z.string()).optional(),
   arrows: z.array(arrowSchema),
 });
 
@@ -49,7 +55,11 @@ export function startsOf(figure: Figure): string[] {
 
 function checkBoxNames(figure: Figure): void {
   const names = new Set(Object.keys(figure.boxes));
-  const used = [...startsOf(figure), ...figure.arrows.flatMap((arrow) => [arrow.from, arrow.to])];
+  const used = [
+    ...startsOf(figure),
+    ...(figure.uncheckedBoxes ?? []),
+    ...figure.arrows.flatMap((arrow) => [arrow.from, arrow.to]),
+  ];
   const unknown = used.find((name) => !names.has(name));
   if (unknown) throw new Error(`figure ${figure.id}: no box is named "${unknown}"`);
   const reached = new Set([...startsOf(figure), ...figure.arrows.map((arrow) => arrow.to)]);

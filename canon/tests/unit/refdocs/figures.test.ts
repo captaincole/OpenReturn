@@ -349,3 +349,37 @@ describe("frameOf", () => {
     expect(frame.bottom).toBe(382);
   });
 });
+
+describe("a box that is not checked against the page", () => {
+  // The box "late" holds a table on the page: a label, a wide gap, an amount.
+  const page = PAGE.flatMap((item) =>
+    item.str === "Did you pay it late?"
+      ? [at("Late by", 80, 440), at("Single", 84, 432), at("$100", 190, 432)]
+      : [item],
+  );
+  const loose: Figure = {
+    ...CHART,
+    uncheckedBoxes: ["late"],
+    boxes: { ...CHART.boxes, late: "Late by more than this amount? Single: $100." },
+  };
+
+  it("keeps the box's text as written, and takes its printed words off the page", () => {
+    const { rest, placed } = placeFigures(page, [loose]);
+    expect(rest.map((item) => item.str)).toEqual([
+      "C",
+      "1 Enter the amount from line 4",
+      "2 Subtract line 1 from line 3",
+    ]);
+    expect(placed[0].rows[2]).toMatch(/^Box 2: Late by more than this amount\? Single: \$100\. /);
+  });
+
+  it("still checks every other box", () => {
+    const wrong = { ...loose, boxes: { ...loose.boxes, use: "Complete Part II." } };
+    expect(() => placeFigures(page, [wrong])).toThrow(/box "use".*does not print/);
+  });
+
+  it("refuses a name that is not a box", () => {
+    const file = { figures: [{ ...CHART, uncheckedBoxes: ["missing"] }] };
+    expect(() => parseFigureFile(JSON.stringify(file))).toThrow(/no box is named "missing"/);
+  });
+});

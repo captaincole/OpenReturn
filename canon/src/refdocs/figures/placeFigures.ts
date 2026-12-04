@@ -164,7 +164,10 @@ function placeOne(
     for (const item of taken) pool.delete(item);
     used.push(...taken);
   };
-  for (const [name, text] of Object.entries(figure.boxes)) takeBelowTitle(text, `box "${name}"`);
+  const unchecked = new Set(figure.uncheckedBoxes ?? []);
+  for (const [name, text] of Object.entries(figure.boxes)) {
+    if (!unchecked.has(name)) takeBelowTitle(text, `box "${name}"`);
+  }
   // "Yes" and "No" sit on many arrows; any other answer is printed once, like a box.
   const answers = figure.arrows.flatMap((arrow) => (arrow.answer ? [arrow.answer] : []));
   const printedOnce = [...new Set(answers)].filter((answer) => !ARROW_WORD_RE.test(answer));
@@ -180,6 +183,12 @@ function placeOne(
         used.push(item);
       }
     } else if (inside(item, region)) {
+      // The words of an unchecked box: they leave the page with the chart.
+      if (unchecked.size > 0) {
+        pool.delete(item);
+        used.push(item);
+        continue;
+      }
       throw new Error(
         `figure ${figure.id}: page ${figure.page} prints "${item.str}" inside the chart, and no box has it`,
       );
