@@ -1,9 +1,9 @@
 # Law audit: findings
 
-This document indexes where the engine's form rules and the official texts do not agree, across **197 audited forms** so far (173 federal, 24 California — **76.7% of all 257 forms**, including **100% of all 65 Tier 1 forms** and **100% of Federal business & energy credits**). Full findings and rejected candidates for each audited form live in `docs/law-audit/forms/<form>.md`, linked from the summary table below. The audit itself changed nothing in the engine. The fixes that followed are recorded in [fixes/README.md](fixes/README.md): the state of each class 1 finding (fixed, already fixed, refuted, a named gap, or open), by form. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
+This document indexes where the engine's form rules and the official texts do not agree, across **219 audited forms** so far (**195 / 195 = 100% of Federal forms**, 24 / 62 California — **85.2% of all 257 forms**, including **100% of all 65 Tier 1 forms**). Full findings and rejected candidates for each audited form live in `docs/law-audit/forms/<form>.md`, linked from the summary table below. The audit itself changed nothing in the engine. The fixes that followed are recorded in [fixes/README.md](fixes/README.md): the state of each class 1 finding (fixed, already fixed, refuted, a named gap, or open), by form. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
 
-- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Waves 1–15 (113 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587); Waves 16–24 (68 forms) on 2026-12-03 (`main` after PR #753).
-- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,938 law sections read so far).
+- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Waves 1–15 (113 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587); Waves 16–27 (90 forms) on 2026-12-03 to 2026-12-04 (`main` after PR #753).
+- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (2,010 law sections read so far).
 
 ## How a finding was made
 
@@ -165,6 +165,9 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 5471-SCHEDULE-R](forms/5471-schedule-r.md) | 2 | 2 | 1 | 1 | 7 |
 | [Form 5695](forms/5695.md) | 8 | 7 | 9 | 0 | 2 |
 | [Form 5713](forms/5713.md) | 4 | 3 | 5 | 0 | 1 |
+| [Form 5713-SCHEDULE-A](forms/5713-schedule-a.md) | 3 | 1 | 3 | 0 | 1 |
+| [Form 5713-SCHEDULE-B](forms/5713-schedule-b.md) | 0 | 1 | 2 | 1 | 1 |
+| [Form 5713-SCHEDULE-C](forms/5713-schedule-c.md) | 4 | 2 | 3 | 0 | 0 |
 | [FTB 5805](forms/5805.md) | 9 | 1 | 1 | 0 | 1 |
 | [Form 5884](forms/5884.md) | 3 | 2 | 3 | 1 | 0 |
 | [Form 6198](forms/6198.md) | 3 | 3 | 9 | 2 | 7 |
@@ -174,6 +177,7 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 6765](forms/6765.md) | 3 | 2 | 5 | 1 | 0 |
 | [Form 6781](forms/6781.md) | 1 | 0 | 0 | 0 | 0 |
 | [Form 7203](forms/7203.md) | 6 | 3 | 6 | 0 | 0 |
+| [Form 7204](forms/7204.md) | 3 | 2 | 4 | 0 | 0 |
 | [Form 7205](forms/7205.md) | 0 | 5 | 4 | 1 | 0 |
 | [Form 7206](forms/7206.md) | 2 | 3 | 5 | 1 | 0 |
 | [Form 7207](forms/7207.md) | 5 | 4 | 9 | 0 | 5 |
@@ -198,6 +202,7 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 8611](forms/8611.md) | 4 | 3 | 6 | 0 | 0 |
 | [Form 8615](forms/8615.md) | 8 | 2 | 12 | 1 | 5 |
 | [Form 8621](forms/8621.md) | 10 | 5 | 12 | 0 | 0 |
+| [Form 8689](forms/8689.md) | 5 | 2 | 6 | 2 | 0 |
 | [Form 8697](forms/8697.md) | 2 | 6 | 6 | 0 | 1 |
 | [Form 8801](forms/8801.md) | 4 | 2 | 4 | 0 | 1 |
 | [Form 8814](forms/8814.md) | 3 | 3 | 2 | 0 | 1 |
@@ -208,18 +213,32 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 8826](forms/8826.md) | 1 | 1 | 3 | 1 | 0 |
 | [Form 8828](forms/8828.md) | 1 | 3 | 4 | 1 | 1 |
 | [Form 8829](forms/8829.md) | 2 | 1 | 1 | 0 | 5 |
+| [Form 8833](forms/8833.md) | 3 | 1 | 2 | 1 | 0 |
 | [Form 8834](forms/8834.md) | 2 | 1 | 2 | 0 | 0 |
 | [Form 8835](forms/8835.md) | 7 | 4 | 3 | 1 | 0 |
+| [Form 8838](forms/8838.md) | 0 | 1 | 3 | 0 | 0 |
+| [Form 8838-P](forms/8838-p.md) | 1 | 1 | 1 | 0 | 0 |
 | [Form 8839](forms/8839.md) | 5 | 2 | 5 | 0 | 6 |
+| [Form 8840](forms/8840.md) | 2 | 1 | 2 | 0 | 3 |
+| [Form 8843](forms/8843.md) | 3 | 2 | 9 | 2 | 0 |
 | [Form 8844](forms/8844.md) | 7 | 2 | 3 | 0 | 0 |
 | [Form 8846](forms/8846.md) | 3 | 0 | 2 | 0 | 1 |
 | [Form 8853](forms/8853.md) | 10 | 5 | 12 | 0 | 8 |
+| [Form 8854](forms/8854.md) | 5 | 5 | 6 | 3 | 2 |
+| [Form 8858](forms/8858.md) | 5 | 2 | 7 | 1 | 5 |
+| [Form 8858-SCHEDULE-M](forms/8858-schedule-m.md) | 1 | 0 | 6 | 0 | 2 |
 | [Form 8859](forms/8859.md) | 1 | 0 | 1 | 1 | 0 |
 | [Form 8862](forms/8862.md) | 4 | 2 | 5 | 0 | 3 |
 | [Form 8863](forms/8863.md) | 3 | 3 | 2 | 1 | 3 |
 | [Form 8864](forms/8864.md) | 4 | 2 | 5 | 0 | 0 |
+| [Form 8865](forms/8865.md) | 18 | 2 | 12 | 0 | 4 |
+| [Form 8865-SCHEDULE-G](forms/8865-schedule-g.md) | 4 | 3 | 7 | 0 | 1 |
+| [Form 8865-SCHEDULE-H](forms/8865-schedule-h.md) | 2 | 1 | 7 | 0 | 0 |
+| [Form 8865-SCHEDULE-O](forms/8865-schedule-o.md) | 7 | 1 | 4 | 1 | 2 |
+| [Form 8865-SCHEDULE-P](forms/8865-schedule-p.md) | 2 | 0 | 4 | 1 | 1 |
 | [Form 8866](forms/8866.md) | 3 | 3 | 1 | 0 | 0 |
 | [Form 8867](forms/8867.md) | 5 | 0 | 4 | 0 | 4 |
+| [Form 8873](forms/8873.md) | 2 | 0 | 3 | 1 | 1 |
 | [Form 8874](forms/8874.md) | 4 | 0 | 3 | 0 | 0 |
 | [Form 8880](forms/8880.md) | 5 | 1 | 3 | 0 | 1 |
 | [Form 8881](forms/8881.md) | 1 | 8 | 3 | 1 | 0 |
@@ -258,6 +277,9 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 8978](forms/8978.md) | 6 | 1 | 9 | 0 | 9 |
 | [Form 8978-SCHEDULE-A](forms/8978-schedule-a.md) | 4 | 0 | 3 | 0 | 7 |
 | [Form 8990](forms/8990.md) | 17 | 2 | 9 | 0 | 0 |
+| [Form 8992](forms/8992.md) | 2 | 1 | 1 | 1 | 0 |
+| [Form 8992-SCHEDULE-A](forms/8992-schedule-a.md) | 2 | 1 | 1 | 1 | 0 |
+| [Form 8993](forms/8993.md) | 2 | 1 | 5 | 1 | 0 |
 | [Form 8994](forms/8994.md) | 5 | 2 | 13 | 0 | 19 |
 | [Form 8995](forms/8995.md) | 3 | 0 | 2 | 2 | 0 |
 | [Form 8995-A](forms/8995-a.md) | 11 | 4 | 7 | 0 | 0 |
@@ -294,4 +316,4 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Schedule S (California)](forms/schedule-s.md) | 3 | 0 | 4 | 2 | 0 |
 | [Schedule SE](forms/schedule-se.md) | 3 | 2 | 1 | 1 | 0 |
 | [Form T-TIMBER](forms/t-timber.md) | 5 | 7 | 6 | 2 | 2 |
-| **All** | **1045** | **498** | **879** | **92** | **526** |
+| **All** | **1121** | **529** | **977** | **108** | **549** |
