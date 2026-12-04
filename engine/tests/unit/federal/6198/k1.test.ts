@@ -83,18 +83,21 @@ describe("the at-risk stage with amounts not at risk", () => {
     ]);
   });
 
-  it("passes portfolio items and gifts as they are: they are not from the activity", () => {
+  it("puts interest on line 3 and a gift on line 4 (irs-6198-inst-2025::sec::line-3::b01, ::line-4::b01)", () => {
     const entity = partnership([
       { box: "1", amount: -16000 },
       { box: "5", amount: 900 },
       { box: "13", code: "A", amount: 400 },
     ]);
+    const form = figureK1Form6198(entity, entity.items);
+    if (form.kind !== "figured") throw new Error("expected figured");
+    expect(form.figures.partI).toMatchObject({ line3: 900, line4: -400, line5: -15500 });
     const outcome = stage(entity);
     if (outcome?.kind !== "applied") throw new Error("expected applied");
     const types = outcome.allowed.map((item) => [item.type, item.amount]);
     expect(types).toContainEqual(["interest", 900]);
-    expect(types).toContainEqual(["charitable_contribution", 400]);
-    expect(types).toContainEqual(["ordinary_business_income", -10000]);
+    expect(types).toContainEqual(["charitable_contribution", 266]);
+    expect(types).toContainEqual(["ordinary_business_income", -10634]);
   });
 
   it("puts a section 179 deduction on line 4, prorated with the box 1 loss", () => {
@@ -274,15 +277,17 @@ describe("cases the stage does not figure", () => {
         { box: "13", code: "H", amount: 200 },
       ]),
     ],
-    [
-      "a carried at-risk capital loss, which has no Part I line here",
-      partnership([{ box: "1", amount: -500 }], {
-        ...OWNER,
-        carriedLosses: { atRisk: { netLongTermCapitalLoss: 300 } },
-      }),
-    ],
   ])("reports %s as unsupported", (_, entity) => {
     expect(figureK1Form6198(entity, entity.items).kind).toBe("unsupported");
+  });
+
+  it("puts a carried at-risk capital loss on line 2a", () => {
+    const entity = partnership([{ box: "1", amount: -500 }], {
+      ...OWNER,
+      carriedLosses: { atRisk: { netLongTermCapitalLoss: 300 } },
+    });
+    const outcome = figureK1Form6198(entity, entity.items);
+    expect(outcome.kind === "figured" && outcome.figures.partI.line2a).toBe(-300);
   });
 
   it("keeps a beneficiary's at-risk loss unsupported", () => {

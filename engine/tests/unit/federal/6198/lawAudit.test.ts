@@ -109,3 +109,70 @@ describe("6198-F1: a loss on lines 2a to 2c files Form 6198 with an ordinary pro
     expect(amountsOf(outcome.allowed)).toEqual([["ordinary_business_income", 1000]]);
   });
 });
+
+const NOTHING_AT_RISK = atRiskOf(0);
+
+const applied = (entity: PassThroughEntity) => {
+  const outcome = stage(entity);
+  if (outcome?.kind !== "applied") throw new Error(`expected applied, got ${outcome?.kind}`);
+  return { allowed: amountsOf(outcome.allowed), carried: amountsOf(outcome.carried) };
+};
+
+describe("6198-F2: a K-1's capital gains and losses go on line 2a", () => {
+  it("holds back a $10,000 long-term capital loss with nothing at risk", () => {
+    const entity = partnership([{ box: "9a", amount: -10000 }], NOTHING_AT_RISK);
+    expect(needsForm6198(entity, entity.items)).toBe(true);
+    const outcome = figureK1Form6198(entity, entity.items);
+    expect(outcome.kind === "figured" && outcome.figures.partI.line2a).toBe(-10000);
+    expect(applied(entity)).toEqual({
+      allowed: [],
+      carried: [["net_long_term_capital_gain", -10000]],
+    });
+  });
+
+  it("lets a $4,000 capital gain from the activity carry $4,000 of a box 1 loss", () => {
+    const entity = partnership(
+      [
+        { box: "1", amount: -10000 },
+        { box: "9a", amount: 4000 },
+      ],
+      NOTHING_AT_RISK,
+    );
+    expect(applied(entity)).toEqual({
+      allowed: [
+        ["ordinary_business_income", -4000],
+        ["net_long_term_capital_gain", 4000],
+      ],
+      carried: [["ordinary_business_income", -6000]],
+    });
+  });
+});
+
+describe("6198-F3: a K-1's other income goes on line 3, its other deductions on line 4", () => {
+  it("lets $2,000 of royalties carry $2,000 of a box 1 loss", () => {
+    const entity = partnership(
+      [
+        { box: "1", amount: -5000 },
+        { box: "7", amount: 2000 },
+      ],
+      NOTHING_AT_RISK,
+    );
+    const outcome = figureK1Form6198(entity, entity.items);
+    expect(outcome.kind === "figured" && outcome.figures.partI.line3).toBe(2000);
+    expect(applied(entity).allowed).toEqual([
+      ["ordinary_business_income", -2000],
+      ["royalties", 2000],
+    ]);
+  });
+
+  it("holds back a $2,000 charitable contribution with nothing at risk", () => {
+    const entity = partnership([{ box: "13", code: "A", amount: 2000 }], NOTHING_AT_RISK);
+    expect(needsForm6198(entity, entity.items)).toBe(true);
+    const outcome = figureK1Form6198(entity, entity.items);
+    expect(outcome.kind === "figured" && outcome.figures.partI.line4).toBe(-2000);
+    expect(applied(entity)).toEqual({
+      allowed: [],
+      carried: [["charitable_contribution", 2000]],
+    });
+  });
+});

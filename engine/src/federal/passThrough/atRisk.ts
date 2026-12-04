@@ -22,7 +22,7 @@ import {
   type AtRiskActivity,
   type Form6198Outcome,
 } from "../6198/figure.js";
-import type { PartIEntry, PartILine } from "../6198/lines.js";
+import { partILines, type PartIEntry, type PartILine } from "../6198/lines.js";
 import { withAmount } from "./basis.js";
 import {
   atRiskCarriedItemsOf,
@@ -41,6 +41,8 @@ import { passAll, perEntity, unsupportedFor } from "./stageHelpers.js";
  * A trust's excess deductions on termination that are section 67(e) expenses
  * are the trust's own costs, an adjustment to income on Schedule 1 line 24k
  * (irs-1041k1-inst-2025::sec::box-11-code-a-excess-deductions-on::b01), not from the activity either.
+ * The excess business loss limit counts these (limits.ts k1BusinessLosses); the
+ * at-risk limit counts more (atRiskLosses).
  */
 export const activityLosses = (items: PassThroughItem[]) =>
   items.filter(
@@ -48,6 +50,24 @@ export const activityLosses = (items: PassThroughItem[]) =>
       isLossOrDeduction(item.type, item.amount) &&
       !isPortfolio(item.type) &&
       item.type !== "charitable_contribution" &&
+      item.type !== "section_67e_termination_deduction",
+  );
+
+/*
+ * A loss or deduction the at-risk limit holds: every one the K-1 gives. The
+ * at-risk activity is one "carried on as a trade or business or for the
+ * production of income by the corporation"
+ * (irs-1120sk1-inst-2025::sec::at-risk-limitations::b01), so its capital
+ * losses go on line 2a (irs-6198-inst-2025::sec::lines-2a-2b-and-2c::b01) and
+ * "other deductions and losses from Schedule K-1" on line 4 (::line-4::b01),
+ * portfolio deductions and charitable contributions among them: "Deductions
+ * reported in box 12 may be limited" (irs-1120sk1-inst-2025::sec::box-12-other-deductions::b01).
+ * A trust's section 67(e) deduction stays out (a beneficiary files no Form 6198).
+ */
+const atRiskLosses = (items: PassThroughItem[]) =>
+  items.filter(
+    (item) =>
+      isLossOrDeduction(item.type, item.amount) &&
       item.type !== "section_67e_termination_deduction",
   );
 
@@ -84,7 +104,11 @@ export function needsForm6198(entity: PassThroughEntity, items: PassThroughItem[
  * (irs-6198-inst-2025::sec::who-must-file::b01).
  */
 const hasActivityLoss = (entity: PassThroughEntity, items: PassThroughItem[]) =>
-  activityLosses(items).length > 0 || hasDispositionLoss(entity.atRisk);
+  limitedOf(entity, items).length > 0 || hasDispositionLoss(entity.atRisk);
+
+/* A beneficiary keeps the narrower list: its at-risk limit is a gap (QUESTIONS.md item 11). */
+const limitedOf = (entity: PassThroughEntity, items: PassThroughItem[]) =>
+  entity.form === "1041" ? activityLosses(items) : atRiskLosses(items);
 
 /* Items whose place in the activity the instructions do not settle. */
 const UNSETTLED: ReadonlyArray<ItemType> = [
@@ -94,17 +118,22 @@ const UNSETTLED: ReadonlyArray<ItemType> = [
   "not_modeled",
 ];
 
+/* Capital gains and losses, reported on Schedule D: Form 6198 line 2a. */
+const CAPITAL: ReadonlyArray<ItemType> = ["net_short_term_capital_gain", "net_long_term_capital_gain"];
+
 /*
  * The Part I line of a K-1 item: box 1 on line 1 (irs-6198-inst-2025::sec::line-1::b01);
- * a section 1231 gain or loss, reported on Form 4797, on line 2b
- * (::lines-2a-2b-and-2c::b01); other income and gains on line 3 and other
- * deductions and losses on line 4 (::line-3::b01, ::line-4::b01). Portfolio
- * items and charitable contributions are not from the activity; credits,
- * basis items and information have no amount of income.
+ * a capital gain or loss, reported on Schedule D, on line 2a, and a section
+ * 1231 gain or loss, reported on Form 4797, on line 2b (::lines-2a-2b-and-2c::b01);
+ * "other income and gains from Schedule K-1 that you did not include on lines 1
+ * through 2c" on line 3, and its other deductions and losses on line 4
+ * (::line-3::b01, ::line-4::b01): portfolio income and deductions and
+ * charitable contributions too (atRiskLosses). Credits, basis items and
+ * information have no amount of income.
  */
 function partILineOf(item: PassThroughItem): PartILine | undefined {
-  if (isPortfolio(item.type) || item.type === "charitable_contribution") return undefined;
   if (item.type === "ordinary_business_income") return "1";
+  if (CAPITAL.includes(item.type)) return "2a";
   if (item.type === "net_section_1231_gain") return "2b";
   const role = roleOf(item.type);
   if (role === "deduction") return "4";
@@ -260,6 +289,19 @@ function profitYear(entity: PassThroughEntity, items: PassThroughItem[]): StageO
 }
 
 /*
+ * Whether the stage needs the holding's answer: a loss or deduction from the
+ * trade or business (as before), or a loss on line 5 once the K-1's portfolio
+ * items, gifts and capital items are in Part I. A portfolio loss or a gift
+ * next to a line 5 profit limits nothing (irs-6198-inst-2025::sec::line-5::b01),
+ * so it does not ask.
+ */
+function answerNeeded(entity: PassThroughEntity, items: PassThroughItem[]): boolean {
+  if (activityLosses(items).length > 0) return true;
+  const entries = [...entriesOf(items), ...dispositionEntries<PassThroughItem>(entity.atRisk)];
+  return partILines(entries).line5 < 0;
+}
+
+/*
  * At-risk: with no loss or deduction from the activity and no carried at-risk
  * loss, nothing is limited (profitYear checks for recapture). With all of the
  * investment at risk the limit does not reduce the loss; the stage waits while
@@ -267,13 +309,15 @@ function profitYear(entity: PassThroughEntity, items: PassThroughItem[]): StageO
  * (QUESTIONS.md item 11).
  */
 export const atRiskLimit: LimitStage = perEntity(({ entity, items }) => {
-  const limited = activityLosses(items);
+  const limited = limitedOf(entity, items);
   const carried = hasCarriedAtRiskLoss(entity);
   if (!hasActivityLoss(entity, items) && !carried) return profitYear(entity, items);
   const allAtRisk = entity.holding?.allInvestmentAtRisk;
   if (!carried && allAtRisk === true) return passAll(items);
   if (!carried && allAtRisk === undefined) {
-    return { kind: "waiting", factKeys: [entity.holdingKey] };
+    return answerNeeded(entity, items)
+      ? { kind: "waiting", factKeys: [entity.holdingKey] }
+      : passAll(items);
   }
   if (entity.form === "1041") {
     return unsupportedFor(
