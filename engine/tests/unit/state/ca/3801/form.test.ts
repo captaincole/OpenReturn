@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeCaPassiveCarryoverKey,
   makeRentalFactKey,
+  makeRetirementDistributionFactKey,
   makeW2FactKey,
   SPOUSE_KEYS,
 } from "../../../../../src/facts/index.js";
@@ -226,6 +227,27 @@ describe("FTB 3801 gaps", () => {
     const { result } = run(factsWith({ [W2]: { ...w2, box12: [{ code: "T", amount: 2000 }] } }));
     expect(result(LINE_6)).toMatchObject({ unsupported: true, reason: ADOPTION_GAP });
     expect(result("form-3801.0.line.4_smaller_of_1d_or_3_loss")?.ok).toBe(true);
+  });
+
+  /*
+   * 3801-F4: a Form 1040 income line that is a gap (line 1h, a code P
+   * corrective distribution) is not read as $0 on line 6: line 6 and the
+   * lines after it are blank behind it (gapsOnRead.ts), and so is Schedule CA line 5.
+   */
+  it("a gap on a Form 1040 income line leaves line 6 and Schedule CA line 5 blank behind it", () => {
+    const corrective: TaxFactRow = {
+      ...factOf(W2),
+      id: "f-corrective",
+      category: "retirement",
+      key: makeRetirementDistributionFactKey("plan", "code-p"),
+      value: { payerName: "Plan", box1: 500, box2a: 500, box7: "P", box7IraSepSimple: false },
+    };
+    const { result } = run(factsWith({}, [], [corrective]));
+    expect(result("form-1040.line.1h_amount")).toMatchObject({ unsupported: true });
+    for (const fieldId of [LINE_6, "form-3801.0.line.9_special_allowance", LINE_5_C]) {
+      expect(result(fieldId)?.ok).toBe(false);
+      expect(result(fieldId)).toMatchObject({ behindGap: { fieldId: "form-1040.line.1h_amount" } });
+    }
   });
 
   it("a nonresident return is a gap", () => {

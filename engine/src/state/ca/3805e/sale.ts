@@ -17,7 +17,7 @@ import {
   type PartIIILines,
   type PartILines,
 } from "../../../federal/6252/lines.js";
-import { partIIIAnswers } from "../../../federal/6252/relatedParty.js";
+import { partIIIAnswers, type PartIIIResult } from "../../../federal/6252/relatedParty.js";
 import {
   HOME_SALE_EXCLUSION_LIMIT,
   HOME_SALE_EXCLUSION_LIMIT_JOINT,
@@ -26,7 +26,7 @@ import {
   type SaleForm,
 } from "../../../federal/6252/sale.js";
 import { roundDollars } from "../../../money.js";
-import { californiaAmountsDiffer, californiaPartIAmounts } from "./lines.js";
+import { californiaAmountsDiffer, californiaPartIAmounts, soldToRelatedParty } from "./lines.js";
 
 const yearOf = (date: string): number => Number(date.slice(0, 4));
 
@@ -115,6 +115,34 @@ function figurePartIII(sale: InstallmentSaleFactValue, form: SaleForm): PartIIIL
   });
 }
 
+/*
+ * Line 29e on FTB 3805E: "It can be established to the satisfaction of the
+ * Franchise Tax Board that tax avoidance was not a principal purpose for
+ * either of the dispositions" (ca-3805e-face-2025::sec::face-part-iii::b01),
+ * the federal condition with "Franchise Tax Board" for "secretary"
+ * (ca-rtc-2025::sec::s17024.5::h-7). The federal answer does not decide it:
+ * the box waits for California's (InstallmentSaleCaliforniaAmounts), and
+ * without it lines 30 to 37 are completed. Box 29a comes first.
+ */
+function withCaliforniaLine29e(
+  sale: InstallmentSaleFactValue,
+  result: PartIIIResult,
+): PartIIIResult {
+  const answers = result.answers;
+  if (answers?.exception !== "no_tax_avoidance" || answers.box29aDate !== undefined) return result;
+  const established = sale.california?.noTaxAvoidanceEstablished;
+  if (established === true) return result;
+  const without = { ...answers, exception: undefined };
+  if (established === undefined) {
+    return {
+      ...result,
+      answers: { ...without, completeLines30To37: false },
+      waits: earlier(result.waits, { from: 29 }),
+    };
+  }
+  return { ...result, answers: { ...without, completeLines30To37: true } };
+}
+
 /* The first stop of two: the one that starts at the lower line. */
 const earlier = (first?: LineStop, second?: LineStop): LineStop | undefined =>
   first === undefined || (second !== undefined && second.from < first.from) ? second : first;
@@ -162,7 +190,10 @@ export function californiaSaleForm(
    * line 29a excludes "dispositions of marketable securities". The engine
    * follows Text B, the specific rule, the same way on both returns.
    */
-  const answers = partIIIAnswers(sale, finalPayment);
+  // Part III only with line 3 "Yes": a related party, in a sale after December 31, 1980 (the form).
+  const answers = soldToRelatedParty(sale)
+    ? withCaliforniaLine29e(sale, partIIIAnswers(sale, finalPayment))
+    : {};
   const withPartIII: SaleForm = { ...form, partIII: answers.answers };
   return {
     ...withPartIII,

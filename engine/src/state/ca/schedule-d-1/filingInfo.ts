@@ -33,4 +33,6 @@ export interface ScheduleD1FilingInfo extends BaseFilingInfo {
   californiaSection1231Gain?: CaliforniaSection1231Gain;
   /* Schedule CA line 3 columns B and C: federal line 35 less line 38, for Schedule C businesses. */
   scheduleD1Recapture?: CaliforniaDifference;
+  /* Why Part IV column (a) cannot be figured: a section 179 deduction above California's limit with no California amount stated (asked). */
+  scheduleD1Section179Gap?: string;
 }

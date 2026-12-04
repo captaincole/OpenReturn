@@ -18,8 +18,12 @@ export interface AdoptionChildRow {
   /* Employer benefits were received for this child in a prior year (the line 20 Yes box). */
   priorBenefitsFiled: boolean;
   line22: number;
+  /* The part of line 22 from an S corporation the taxpayer owns more than 2% of: never excluded (sCorporation.ts). */
+  line22NotExcludable: number;
   /* Line 24 takes line 21; undefined while the employer-program answer is missing. */
   takesLine21: boolean | undefined;
+  /* The child was 18 or older all of a year that holds an amount, and the disability answer is missing (eligibleChild.ts). */
+  eligibilityWaits?: boolean;
 }
 
 export interface Form8839FilingInfo extends BaseFilingInfo {

@@ -308,7 +308,8 @@ function partIIBBindings(): Bindings {
     /*
      * The Additional Medicare Tax and RRTA Tax Worksheet: W-2 boxes 4 and 6,
      * plus Form 8959 line 7, less Form 8959 line 22, plus half of Form 8959
-     * line 13. Without Form 8959 it is boxes 4 and 6. Tier 1 RRTA has no fact.
+     * line 13, plus the tier 1 railroad taxes (rrta.ts). Without Form 8959 or
+     * RRTA it is boxes 4 and 6.
      */
     "1.line.21_withheld_ss_medicare_taxes": (form, info) =>
       completesPartIIB(form, info) === true

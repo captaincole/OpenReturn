@@ -79,8 +79,9 @@ function evaluate(scenario: Scenario, facts = scenario.facts, decisions = scenar
     return form?.mustFile.ok ? form.mustFile.value : undefined;
   };
   const missing = result.forms.get("form-3521")?.missingInputs ?? [];
+  const missing3801Cr = result.forms.get("form-3801-cr")?.missingInputs ?? [];
   const ftb3521 = (id: string) => value("form-3521", id);
-  return { field, value, reason, files, missing, ftb3521 };
+  return { field, value, reason, files, missing, missing3801Cr, ftb3521 };
 }
 
 const passThrough = (
@@ -149,20 +150,19 @@ describe("who files", () => {
     expect(run.files("form-3801-cr")).toBe(false);
   });
 
-  it("asks for the carryover and the real estate professional answer", () => {
+  // 3801-cr-F2: section 469(c)(7) does not apply in California, so the professional answer is not asked.
+  it("asks for the carryover, not the real estate professional answer", () => {
     const facts = gitara.facts.filter(
       (fact) =>
         fact.key !== CA_LOW_INCOME_HOUSING_KEYS.carryover &&
         fact.key !== RENTAL_KEYS.realEstateProfessional,
     );
     const run = evaluate(gitara, facts);
-    expect(run.missing).toEqual(
-      expect.arrayContaining([
-        CA_LOW_INCOME_HOUSING_KEYS.carryover,
-        RENTAL_KEYS.realEstateProfessional,
-      ]),
+    expect(run.missing).toContain(CA_LOW_INCOME_HOUSING_KEYS.carryover);
+    expect(run.missing).not.toContain(RENTAL_KEYS.realEstateProfessional);
+    expect(run.ftb3521("0.line.5_credit_from_passive_activities")).toBe(
+      evaluate(gitara).ftb3521("0.line.5_credit_from_passive_activities"),
     );
-    expect(run.ftb3521("0.line.5_credit_from_passive_activities")).toBeUndefined();
     expect(run.ftb3521("0.line.8_credit_carryover_prior_year")).toBeUndefined();
   });
 
@@ -246,17 +246,51 @@ describe("gaps", () => {
     expect(run.reason("form-3521", "0.line.5_credit_from_passive_activities")).toContain("stated");
     expect(run.reason("form-3521", "1.line.12a_credit_claimed")).toContain("stated");
     expect(run.reason("form-540", "line.45_schedule_p_credits")).toContain("stated");
+    // 3801-cr-F2: FTB 3801-CR does not total its credits without FTB 3521's.
+    expect(run.field("form-3801-cr", "0.line.5_total_passive_credits")).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.reason("form-3801-cr", "0.line.5_total_passive_credits")).toContain("stated");
   });
 
-  it("a real estate professional's building leaves line 5 unknown", () => {
+  /*
+   * 3801-cr-F2: while FTB 3521 line 5 waits for a K-1 row's passive answer,
+   * FTB 3801-CR (filed for another passive credit) waits too and asks for it,
+   * instead of totaling the other credit alone.
+   */
+  it("FTB 3801-CR waits while FTB 3521 line 5 waits", () => {
+    const k1 = passThrough(gitara, "open-row", { entityType: "partnership", credit: 900 });
+    const other = row(gitara, "other", makeCaPassiveCreditFactKey("other"), {
+      creditCode: "183",
+      column: "current",
+      amount: 500,
+      activity: { name: "Other LP", rentalRealEstate: false },
+    });
+    const run = evaluate(gitara, [...gitara.facts, k1, other]);
+    expect(run.files("form-3801-cr")).toBe(true);
+    expect(run.value("form-3801-cr", "0.line.5_total_passive_credits")).toBeUndefined();
+    expect(run.missing3801Cr).toContain(k1.key);
+  });
+
+  /*
+   * 3801-cr-F2: "California did not conform to this provision. For California
+   * purposes, all rental activities are treated as passive activities"
+   * (ca-3801cr-inst-2025::sec::material-participation-in-real-property-business-irc-section-469-c-7::b01;
+   * ca-rtc-2025::sec::s17561::a). A real estate professional's building is
+   * passive: line 5 holds its credit and FTB 3801-CR limits it.
+   */
+  it("a real estate professional's building is still passive for California", () => {
     const facts = replacing(
       gitara.facts,
       row(gitara, "rental", RENTAL_KEYS.realEstateProfessional, true),
     );
     const run = evaluate(gitara, facts);
-    expect(run.reason("form-3521", "0.line.5_credit_from_passive_activities")).toContain(
-      "real estate professional",
+    const before = evaluate(gitara);
+    expect(run.ftb3521("0.line.5_credit_from_passive_activities")).toBe(
+      before.ftb3521("0.line.5_credit_from_passive_activities"),
     );
+    expect(run.ftb3521("0.line.5_credit_from_passive_activities")).toBeGreaterThan(0);
+    expect(run.files("form-3801-cr")).toBe(true);
     expect(run.ftb3521("0.line.4_current_year_housing_credit")).toBe(57600);
   });
 

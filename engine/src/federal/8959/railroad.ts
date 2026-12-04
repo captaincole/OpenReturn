@@ -37,7 +37,7 @@ export const MISSING_WITHHOLDING_GAP =
   "A W-2 shows RRTA compensation over $200,000 in box 14, on which the railroad employer must withhold Additional Medicare Tax, but no entry the engine reads as “Additional Medicare Tax”, the amount line 23 adds (irs-8959-inst-2025::sec::line-23::b01).";
 
 /* Upper case, letters, digits and single spaces: "Add'l  Medicare" reads "ADDL MEDICARE". */
-function normalizedLabel(label: unknown): string {
+export function normalizedLabel(label: unknown): string {
   const kept = Array.from(String(label ?? "").toUpperCase())
     .filter((char) => (char >= "A" && char <= "Z") || (char >= "0" && char <= "9") || char === " ")
     .join("");

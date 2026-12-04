@@ -17,6 +17,7 @@ import {
   sharedForms,
 } from "../../../federal/4797/resolveInfo.js";
 import { spousePropertiesOnReturn } from "../../../federal/rentals/passive.js";
+import { roundDollars } from "../../../money.js";
 import {
   filingStatusOf,
   num,
@@ -34,6 +35,7 @@ import {
   type CaliforniaDifference,
   type ScheduleD1Lines,
 } from "./lines.js";
+import { californiaPassiveGap } from "./passive.js";
 import {
   californiaExchanges,
   californiaInstallment,
@@ -89,25 +91,54 @@ function summaryGapOf(
   federal: Form4797FilingInfo,
   placed: PlacedProperty[],
   received: Received,
+  passiveGap: string | undefined,
 ): string | undefined {
   const receivedGap =
     received.casualtyGap ?? received.installment.gap ?? received.exchanges.receipt.gap;
   if (federal.form4797SummaryGap ?? receivedGap) return federal.form4797SummaryGap ?? receivedGap;
+  if (passiveGap) return passiveGap;
   const losses = placed.flatMap((each) =>
     each.part !== "part_iii" && each.row.gainOrLoss < 0 ? [each.row.description] : [],
   );
   if (losses.length === 0) return undefined;
-  if (resolve3801Info(inputs).mustFile?.["form-3801"]?.value !== true) return undefined;
+  if (!form3801Files(inputs)) return undefined;
   return `${losses.join(", ")}: a loss on line 2 or 10 while FTB 3801 files. FTB 3801 decides how much of a passive activity's loss is allowed before it goes on Schedule D-1 (b-special-rules::b07), and FTB 3801 reads no Schedule D-1 amount.`;
 }
 
+const form3801Files = (inputs: ResolverInputs): boolean =>
+  resolve3801Info(inputs).mustFile?.["form-3801"]?.value === true;
+
+const jointOf = (inputs: ResolverInputs) => spousePropertiesOnReturn(filingStatusOf(inputs));
+
 /* The Schedule C businesses on the return, by businessId. */
 function businessIdsOnReturn(inputs: ResolverInputs): Set<string> {
-  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   return new Set(
-    businessesOnReturn(inputs.facts, joint).businesses.map((each) => each.key.split(".")[1] ?? ""),
+    businessesOnReturn(inputs.facts, jointOf(inputs)).businesses.map(
+      (each) => each.key.split(".")[1] ?? "",
+    ),
   );
 }
+
+/*
+ * California's section 179 limit: "the aggregate cost which may be taken into
+ * account under Section 179(a) ... for any taxable year shall not exceed twenty-five
+ * thousand dollars ($25,000)" (ca-rtc-2025::sec::s17255::a). A federal deduction
+ * above it cannot be the California one, so line 36 column (a) needs the
+ * California amount (section179Recapture.ts californiaPriorDeductions).
+ */
+const CALIFORNIA_SECTION_179_LIMIT = 25000;
+
+/* The section 179 recaptures whose California deduction is not stated and cannot be the federal one. */
+const unstatedCaliforniaSection179 = (recaptures: Section179RecaptureFact[]) =>
+  recaptures.filter(
+    ({ value }) =>
+      value.column === "section_179" &&
+      value.californiaPriorDeductions === undefined &&
+      roundDollars(value.priorDeductions) > CALIFORNIA_SECTION_179_LIMIT,
+  );
+
+const UNSTATED_179_GAP =
+  "the federal section 179 deduction is above California's $25,000 limit (ca-rtc-2025::sec::s17255::a), so line 36 column (a) needs the section 179 expense claimed on the California return (ca-540-sched-d1-inst-2025::sec::part-iv::b01), which the fact does not state.";
 
 const LINE_38_GAP =
   "line 38's difference goes on the Schedule CA line of the business that took the deduction (ca-540-sched-d1-inst-2025::sec::part-iv::b03); the engine carries it only to a Schedule C business on this return (line 3).";
@@ -117,23 +148,37 @@ function recaptureFigures(inputs: ResolverInputs, recaptures: Section179Recaptur
   const ids = businessIdsOnReturn(inputs);
   const onReturn = (each: Section179RecaptureFact) =>
     each.value.businessId !== undefined && ids.has(each.value.businessId);
+  const unstated = unstatedCaliforniaSection179(recaptures);
   const gapFor = (column: string) => {
     const lost = recaptures.filter((each) => each.value.column === column && !onReturn(each));
-    return lost.length === 0
-      ? undefined
-      : `${lost.map(({ value }) => value.description).join(", ")}: ${LINE_38_GAP}`;
+    const open = unstated.filter((each) => each.value.column === column);
+    if (lost.length === 0 && open.length === 0) return undefined;
+    const lostReason =
+      lost.length === 0
+        ? undefined
+        : `${lost.map(({ value }) => value.description).join(", ")}: ${LINE_38_GAP}`;
+    const openReason =
+      open.length === 0
+        ? undefined
+        : `${open.map(({ value }) => value.description).join(", ")}: ${UNSTATED_179_GAP}`;
+    return [lostReason, openReason].filter(Boolean).join(" ");
   };
   const partIVGap = { section179: gapFor("section_179"), section280f: gapFor("section_280f") };
   const kept = recaptures.filter(onReturn).map((each) => each.value);
   const difference: CaliforniaDifference = recaptureDifference(kept, kept.map(californiaRecapture));
   const offReturn = recaptures.filter((each) => !onReturn(each)).map((each) => each.value);
   const lostDifference = recaptureDifference(offReturn, offReturn.map(californiaRecapture));
-  const lost = lostDifference.subtraction > 0 || lostDifference.addition > 0;
+  const lost = lostDifference.subtraction > 0 || lostDifference.addition > 0 || unstated.length > 0;
   return {
     partIVGap: partIVGap.section179 || partIVGap.section280f ? partIVGap : undefined,
     recapture: lost
       ? { ...difference, gap: partIVGap.section179 ?? partIVGap.section280f }
       : difference,
+    unstatedKeys: unstated.map((each) => each.key),
+    section179Gap:
+      unstated.length === 0
+        ? undefined
+        : `${unstated.map(({ value }) => value.description).join(", ")}: ${UNSTATED_179_GAP}`,
   };
 }
 
@@ -153,11 +198,14 @@ function wholeGap(
 interface Figured {
   keys: string[];
   files: boolean;
+  /* Facts whose California amounts the rules need and that state none: asked (F2, F16 of the law audit). */
+  asks: string[];
   gap?: string;
   summaryGap?: string;
   lines?: ScheduleD1Lines;
   partIVGap?: ScheduleD1FilingInfo["scheduleD1PartIVGap"];
   recapture?: CaliforniaDifference;
+  section179Gap?: string;
   received?: Received;
 }
 
@@ -184,11 +232,20 @@ function figure(inputs: ResolverInputs, federal: Form4797FilingInfo): Figured {
   const shared = sharedForms(sales);
   const prices = sales.map((sale) => priceOf(sale, forms, shared));
   const gap = wholeGap(federal, sales, prices);
+  const recapture = recaptureFigures(inputs, recaptures);
+  // A sale whose California additional depreciation cannot be the federal one: asked, and the schedule cannot be compared.
+  const unstatedSales = federal.form4797Gap
+    ? []
+    : sales.filter((sale) => californiaSaleGap(sale.value) !== undefined).map((sale) => sale.key);
+  const asks = [...unstatedSales, ...recapture.unstatedKeys];
   // Part IV reads only the recapture facts: Schedule CA line 3 takes its difference even with a gap.
-  if (gap) return { keys, files: keys.length > 0, gap, ...recaptureFigures(inputs, recaptures) };
+  if (gap) return { keys, files: keys.length > 0 || asks.length > 0, asks, gap, ...recapture };
   const placed = sales.map((sale, index) =>
     placeProperty(californiaSale(sale.value), prices[index] ?? 0),
   );
+  const passiveGap = form3801Files(inputs)
+    ? californiaPassiveGap(inputs.facts, jointOf(inputs), sales, placed)
+    : undefined;
   const { receipt } = received.exchanges;
   const lines = scheduleD1Lines({
     properties: placed,
@@ -207,10 +264,12 @@ function figure(inputs: ResolverInputs, federal: Form4797FilingInfo): Figured {
   const differs = comparable ? differsFromFederal(lines, federal.form4797!) : true;
   return {
     keys,
-    files: keys.length > 0 && differs,
+    // A passive activity's amount FTB 3801 cannot take, or an unstated amount, cannot be compared: it files.
+    files: (keys.length > 0 && differs) || passiveGap !== undefined || asks.length > 0,
+    asks,
     lines,
-    summaryGap: summaryGapOf(inputs, federal, placed, received),
-    ...recaptureFigures(inputs, recaptures),
+    summaryGap: summaryGapOf(inputs, federal, placed, received, passiveGap),
+    ...recapture,
     received,
   };
 }
@@ -229,6 +288,7 @@ function asksOf(figured: Figured | undefined): string[] {
   return [
     ...(line8 ? [SECTION_1231_KEYS.nonrecapturedLosses] : []),
     ...(received?.exchanges.waitingKeys ?? []),
+    ...(figured?.asks ?? []),
   ];
 }
 
@@ -292,5 +352,6 @@ export function resolveScheduleD1Info(inputs: ResolverInputs): ScheduleD1FilingI
     scheduleD1PartIVGap: figured?.partIVGap,
     californiaSection1231Gain,
     scheduleD1Recapture: figured?.recapture,
+    scheduleD1Section179Gap: figured?.section179Gap,
   };
 }

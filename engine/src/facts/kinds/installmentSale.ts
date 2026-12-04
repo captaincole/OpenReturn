@@ -180,6 +180,14 @@ export interface InstallmentSaleCaliforniaAmounts {
   recaptureIncome?: number;
   /* Line 15: the main home's excluded gain, using California amounts. */
   excludedGain?: number;
+  /*
+   * Line 29e: "It can be established to the satisfaction of the Franchise Tax
+   * Board that tax avoidance was not a principal purpose for either of the
+   * dispositions" (ca-3805e-face-2025::sec::face-part-iii::b01). Needed when
+   * the related party's resale states the federal exception no_tax_avoidance
+   * and FTB 3805E completes Part III; the federal answer is the IRS's.
+   */
+  noTaxAvoidanceEstablished?: boolean;
 }
 
 export interface InstallmentSaleFact {
@@ -267,7 +275,10 @@ function isCaliforniaAmounts(value: unknown): boolean {
   if (value === undefined) return true;
   if (typeof value !== "object" || value === null) return false;
   const fields = value as Record<string, unknown>;
-  return CALIFORNIA_AMOUNTS.every((field) => isOptionalAmount(fields[field]));
+  return (
+    CALIFORNIA_AMOUNTS.every((field) => isOptionalAmount(fields[field])) &&
+    isOptionalBoolean(fields.noTaxAvoidanceEstablished)
+  );
 }
 
 function isSale(value: unknown): value is InstallmentSaleFactValue {
