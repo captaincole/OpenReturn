@@ -88,7 +88,7 @@ export interface Form1040FilingInfo
     Pick<Form1310FilingInfo, "datesOfDeath">,
     Pick<ScheduleEFilingInfo, "remicResidualInterests">,
     Pick<Form8889FilingInfo, "hsaHolders">,
-    Pick<Schedule1FilingInfo, "w2WagesOnScheduleOne">,
+    Pick<Schedule1FilingInfo, "w2WagesOnScheduleOne" | "educatorExpenses">,
     Pick<Form8960FilingInfo, "nonresidentSpouseElection">,
     Pick<
       ScheduleBFilingInfo,

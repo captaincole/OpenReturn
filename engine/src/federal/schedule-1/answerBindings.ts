@@ -100,19 +100,22 @@ function line20(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo) {
   // Worksheet line 1a: not covered skips lines 2–6, so Form 1040 line 9 (Form 8815 reads line 20) is not read.
   const totalIncome = covered ? form["form-1040.line.9"] : 0;
   if (typeof totalIncome !== "number" || info.iraAge50OrOlder === undefined) return undefined;
-  const otherAdjustments = sum(
-    form["1.line.11"],
-    form["1.line.12"],
-    form["1.line.13"],
-    form["1.line.14"],
-    form["1.line.15"],
-    form["1.line.16"],
-    form["1.line.17"],
-    form["1.line.18"],
-    form["1.line.19a"],
-    form["1.line.23"],
-    form["1.line.25"],
-  );
+  // Lines 4 and 5 count only for a person covered by a plan; Form 8815 line 9 reads line 20, and line 11 reads Form 8815.
+  const otherAdjustments = !covered
+    ? 0
+    : sum(
+        form["1.line.11"],
+        form["1.line.12"],
+        form["1.line.13"],
+        form["1.line.14"],
+        form["1.line.15"],
+        form["1.line.16"],
+        form["1.line.17"],
+        form["1.line.18"],
+        form["1.line.19a"],
+        form["1.line.23"],
+        form["1.line.25"],
+      );
   // The worksheet's line 9: "your (and your spouse's if filing jointly) net earnings" (irs-1040-inst-2025::sec::ira-deduction-worksheet-continued::b02).
   const seLine6 = withLaterScheduleSECopies(form["schedule-se.0.line.6"], info, "0.line.6");
   const earnings = sum(seLine6) - sum(form["1.line.15"], form["1.line.16"]);

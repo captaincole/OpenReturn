@@ -34,7 +34,11 @@ import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
 import { farmsTotal } from "../schedule-f/totals.js";
 import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
 import { line24dFallback } from "../t-timber/receivers.js";
-import { earlyWithdrawalPenalty, educatorExpenseDeduction } from "./adjustments.js";
+import {
+  earlyWithdrawalPenalty,
+  educatorExpenseDeduction,
+  educatorExpensesPaid,
+} from "./adjustments.js";
 import { schedule1Answers } from "./answers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import { remainingLinesInfo } from "./statedLines.js";
@@ -202,6 +206,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
     miscOtherIncome,
     alaskaPermanentFundDividends,
     educatorExpenses,
+    educatorExpensesPaid: educatorExpensesPaid(inputs, jointReturn),
     earlyWithdrawalPenalty: savingsPenalty,
     ...studentLoan.info,
     armedForcesStorageFees: moving.storageFees,

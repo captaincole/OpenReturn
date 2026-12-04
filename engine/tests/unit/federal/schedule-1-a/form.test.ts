@@ -7,13 +7,14 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  ADDITIONAL_DEDUCTION_KEYS,
   makeBusinessQualifiedTipsFactKey,
   makeCarLoanFactKey,
   makeEmployeeQualifiedTipsFactKey,
   makeNonemployeeQualifiedOvertimeFactKey,
   makeW2FactKey,
+  PUERTO_RICO_RESIDENCE_KEY,
   SPOUSE_KEYS,
+  type PuertoRicoResidenceFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -27,7 +28,7 @@ const ADDITIONAL_KEYS = [
   ".qualified_tips",
   ".qualified_overtime",
   "car_loan.",
-  ADDITIONAL_DEDUCTION_KEYS.puertoRicoExcludedIncome,
+  PUERTO_RICO_RESIDENCE_KEY,
 ];
 const isAdditional = (fact: TaxFactRow) => ADDITIONAL_KEYS.some((part) => fact.key.includes(part));
 const template = base.facts[0]!;
@@ -268,11 +269,23 @@ describe("more than one tipped employer, and line 14b", () => {
 
 describe("line 2a and more than two vehicle loans", () => {
   it("excluded Puerto Rico income adds to line 3 (part-i::b01)", () => {
-    const answer = factRow("other", ADDITIONAL_DEDUCTION_KEYS.puertoRicoExcludedIncome, 12000.4);
+    const answer = factRow("foreign", PUERTO_RICO_RESIDENCE_KEY, {
+      excludedIncome: 12000.4,
+      excludedGrossIncome: 12000.4,
+      socialSecurityTaxWithheld: 0,
+      medicareTaxWithheld: 0,
+    } satisfies PuertoRicoResidenceFactValue);
     const run = evaluate([...base.facts, answer]);
     expect(run.value(FORM, "0.line.2a_puerto_rico_excluded_income")).toBe(12000);
     expect(run.value(FORM, "0.line.2e_total_excluded_income")).toBe(12000);
     expect(run.value(FORM, "0.line.3_modified_agi")).toBe(313605 + 12000);
+  });
+
+  it("a residence fact with no excluded income: lines 2a and 3 wait, and Schedule 1-A asks for it", () => {
+    const answer = factRow("foreign", PUERTO_RICO_RESIDENCE_KEY, { excludedGrossIncome: 0 });
+    const run = evaluate([...base.facts, answer]);
+    expect(run.missing).toContain(PUERTO_RICO_RESIDENCE_KEY);
+    expect(run.value(FORM, "0.line.3_modified_agi")).toBeUndefined();
   });
 
   it("a third VIN goes on a statement: lines 23, 30 and 38 are gaps, not a dropped deduction", () => {

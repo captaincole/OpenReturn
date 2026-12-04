@@ -2,6 +2,7 @@ import {
   CLEAN_VEHICLE_KEYS,
   PRIOR_YEAR_KEYS,
   getCleanVehicleFacts,
+  getPuertoRicoResidence,
   type CleanVehicleFact,
   type CleanVehicleK1Credits,
   type CleanVehiclePriorYearAdditions,
@@ -23,7 +24,8 @@ function answersOf(inputs: ResolverInputs): CleanVehicleAnswers {
     status2024: isFilingStatus(status) ? status : undefined,
     additions2024: inputs.factByKey.get(CLEAN_VEHICLE_KEYS.priorYearMagiAdditions) as
       CleanVehiclePriorYearAdditions | undefined,
-    puertoRicoExcluded2025: num(inputs, CLEAN_VEHICLE_KEYS.puertoRicoExcludedIncome),
+    // Line 1b: the Puerto Rico residence fact's excluded income, as Schedule 8812 line 2a reads it.
+    puertoRicoExcluded2025: getPuertoRicoResidence(inputs.facts)?.excludedIncome,
     claimableAsDependent: typeof dependent === "boolean" ? dependent : undefined,
     k1Credits: inputs.factByKey.get(CLEAN_VEHICLE_KEYS.k1Credits) as
       CleanVehicleK1Credits | undefined,

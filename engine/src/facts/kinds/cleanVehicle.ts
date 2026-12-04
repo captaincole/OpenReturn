@@ -109,8 +109,6 @@ export const CLEAN_VEHICLE_KEYS = {
   priorYearFilingStatus: "clean_vehicle_credit.prior_year_filing_status",
   /* Form 8936 lines 3b–3e (CleanVehiclePriorYearAdditions). */
   priorYearMagiAdditions: "clean_vehicle_credit.prior_year_magi_additions",
-  /* Form 8936 line 1b: income from Puerto Rico excluded in 2025, a number. */
-  puertoRicoExcludedIncome: "clean_vehicle_credit.puerto_rico_excluded_income",
   /* Schedule A line 13g: someone can claim the taxpayer as a dependent, a boolean. */
   claimableAsDependent: "clean_vehicle_credit.claimable_as_dependent",
   /* Form 8936 lines 7 and 20 (CleanVehicleK1Credits). */
