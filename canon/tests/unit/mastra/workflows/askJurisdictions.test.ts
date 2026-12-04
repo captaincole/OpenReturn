@@ -101,7 +101,8 @@ async function run(jurisdictions?: ("federal" | "CA")[], answers?: object[]) {
   const prompts = { formulate: [] as string[], answer: [] as string[] };
   const steps: AskStepLog[] = [];
   const result = await answerQuestion(fakeMastra(prompts, answers), {
-    question: "What is the standard deduction?",
+    // The judge's one query is the question itself, so each round is one search.
+    question: "q1",
     jurisdictions,
     steps,
   });
