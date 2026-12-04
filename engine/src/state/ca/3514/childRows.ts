@@ -13,7 +13,7 @@ import {
 } from "../../../federal/schedule-eic/qualifyingChild.js";
 import { unsupported } from "../../../types.js";
 import { ssnOf } from "../../../values.js";
-import { childSsnOrItin } from "./children.js";
+import { DIED, line7Number } from "./children.js";
 import type { Form3514FilingInfo } from "./filingInfo.js";
 import type { Form3514 } from "./types.js";
 
@@ -87,8 +87,11 @@ export function childRowBindings(): Bindings {
         return row === undefined ? undefined : read(row, info);
       };
     };
-    // A malformed number leaves the line blank, not an error (ssnOf).
-    const tin = (row: DependentFact) => ssnOf(childSsnOrItin(row));
+    // A malformed number leaves the line blank, not an error (ssnOf); "Died" prints as written (::line-7-ssn-or-itin::b01).
+    const tin = (row: DependentFact) => {
+      const number = line7Number(row);
+      return number === DIED ? DIED : ssnOf(number);
+    };
     bindings[`0.line.5_first_name_child_${column}`] = on((row) => row.dependent.firstName);
     bindings[`0.line.6_last_name_child_${column}`] = on((row) => row.dependent.lastName);
     bindings[`0.line.7_ssn_or_itin_child_${column}`] = on(tin);

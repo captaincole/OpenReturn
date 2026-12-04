@@ -1,7 +1,7 @@
 /* FTB 3510 rules, written by hand from ca-3510-inst-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { atLeast } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -26,10 +26,11 @@ const SECTION_B_NO_BASE = unsupported(
   "Line 21 divides line 20 by line 16, and line 16 is zero or less; the form does not say what to enter then.",
 );
 
-/* Part I is figured only with a 2024 AMT above 0; with none, line 29 is 0 and Part I is blank. */
+/* Part I is figured with a 2024 AMT or a carryover above 0 (line 29 takes line 13 either way); with neither it is blank. */
 function sectionA(info: Info): SectionALines | undefined {
   const answers = info.caPriorYearAmtExclusions;
-  if ((info.caPriorYearAmt ?? 0) <= 0 || answers === undefined) return undefined;
+  const credit = (info.caPriorYearAmt ?? 0) > 0 || (info.caPriorYearAmtCreditCarryover ?? 0) > 0;
+  if (!credit || answers === undefined) return undefined;
   return figureSectionA(answers);
 }
 
@@ -49,7 +50,7 @@ export function creditAvailable(info: Info): CreditAvailableLines | Unsupported 
   if (amt === undefined || carryover === undefined) return undefined;
   const nonresidentLines = sectionB(info);
   if (nonresidentLines !== undefined && "unsupported" in nonresidentLines) return nonresidentLines;
-  const exclusions = line29(atLeast(0, amt), info.caPriorYearAmtExclusions);
+  const exclusions = line29(atLeast(0, amt), atLeast(0, carryover), info.caPriorYearAmtExclusions);
   if (exclusions === undefined) return undefined;
   return figureCreditAvailable(atLeast(0, amt), exclusions, atLeast(0, carryover));
 }
@@ -116,7 +117,8 @@ const creditAvailableBindings: Bindings = {
 /* Every FTB 3510 binding; the unit tests evaluate them without the engine. */
 export function form3510Bindings(): Bindings {
   return {
-    "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+    // The California filing status decides: a joint return of registered domestic partners names both.
+    "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn_itin_fein": (_, info) => info.taxpayerSSN,
     ...sectionABindings,
     ...sectionBBindings,

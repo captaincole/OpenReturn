@@ -1,13 +1,12 @@
 /*
- * One FTB 3803 per child with an investment income fact, once the parents
- * elect (decisions.scope.must_file_3803). A child who fails a condition of the
- * election (ca-3803-inst-2025::sec::a-purpose::b01) gets no computed form: its
- * lines are unsupported with the condition as the reason.
- *
- * KNOWN GAPS (QUESTIONS.md): the election is made for every child with a fact
- * (not one child and not another, ::c-how-to-make-the-election::b01); the
- * conditions that the parent qualifies (::b-parents-who-qualify-to-make-the-election::b01)
- * and that the child files no joint return are the decision's, not checked here.
+ * One FTB 3803 per elected child, once the parents elect
+ * (decisions.scope.must_file_3803). "You can make the election for one or
+ * more children and not for others" (ca-3803-inst-2025::sec::c-how-to-make-the-election::b01):
+ * a child marked notElectedOnFtb3803 gets no form. A child who fails a
+ * condition of the election (::a-purpose::b01; the parent's,
+ * ::b-parents-who-qualify-to-make-the-election::b01, ::b02) gets no form
+ * either: the parents cannot report that child's income, and the other
+ * children's forms and totals stand. The reasons are in form3803NotElected.
  */
 
 import { bornBeforeJan2Of } from "../../../birthDate.js";
@@ -21,7 +20,7 @@ import {
 import { formatDollars, sum } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { ssnOf } from "../../../values.js";
-import type { Form3803Child, Form3803Totals } from "./filingInfo.js";
+import type { Form3803Child, Form3803NotElected, Form3803Totals } from "./filingInfo.js";
 import {
   FORM_3803_AMOUNTS_2025,
   form3803InputsOf,
@@ -30,6 +29,14 @@ import {
   type Form3803Amounts,
   type Form3803Lines,
 } from "./lines.js";
+import {
+  fails,
+  jointReturnCondition,
+  met,
+  parentCondition,
+  waitsFor,
+  type Condition,
+} from "./parentConditions.js";
 
 export const MUST_FILE_3803_KEY = "decisions.scope.must_file_3803";
 
@@ -55,16 +62,6 @@ export const grossIncomeGap = (amounts: Form3803Amounts) =>
 /* "Is required to file a 2025 income tax return": income "of more than $1,350" (ca-540-inst-2025::sec::line-31-tax::b01). */
 export const notRequiredToFileGap = (amounts: Form3803Amounts) =>
   `The child's interest and dividends (line 4) are $${formatDollars(amounts.amountNotTaxed)} or less, so the child is not required to file and the FTB 3803 election is not available.`;
-
-/* A condition's outcome: a gap, the answers it waits for, or neither. */
-interface Condition {
-  gap?: string;
-  missing: string[];
-}
-
-const met: Condition = { missing: [] };
-const fails = (gap: string): Condition => ({ gap, missing: [] });
-const waitsFor = (key: string): Condition => ({ missing: [key] });
 
 /* Age N or older at the end of the tax year; a January 1 birthday counts as the day before (::a-purpose::b01). */
 const reachedAge = (dob: string | undefined, age: number) =>
@@ -98,38 +95,59 @@ function lineConditions(lines: Form3803Lines, amounts: Form3803Amounts): Conditi
   ];
 }
 
-function childForm(inputs: ResolverInputs, fact: ChildInvestmentIncomeFact): Form3803Child {
+/* One child's form, or the reason the election does not reach the child. */
+type ChildOutcome = { child: Form3803Child } | { notElected: Form3803NotElected };
+
+function childForm(inputs: ResolverInputs, fact: ChildInvestmentIncomeFact): ChildOutcome {
   const dependentKey = makeDependentFactKey(fact.dependentSlug);
   const dependent = inputs.factByKey.get(dependentKey) as DependentFactValue | undefined;
   const lines = form3803Lines(form3803InputsOf(fact.income), FORM_3803_AMOUNTS_2025);
   const conditions = [
     ageCondition(dependentKey, dependent),
     ...answerConditions(fact.factKey, fact.income),
+    jointReturnCondition(inputs, fact, dependent),
+    parentCondition(inputs, fact, dependentKey, dependent),
     ...lineConditions(lines, FORM_3803_AMOUNTS_2025),
   ];
   const gap = conditions.find((condition) => condition.gap !== undefined)?.gap;
+  if (gap !== undefined) return { notElected: { factKey: fact.factKey, reason: gap } };
   const missing = [...new Set(conditions.flatMap((condition) => condition.missing))];
   return {
-    factKey: fact.factKey,
-    name: dependent ? `${dependent.firstName} ${dependent.lastName}` : undefined,
-    ssn: ssnOf(dependent?.ssn ?? dependent?.tin),
-    lines: gap === undefined && missing.length === 0 ? lines : undefined,
-    gap,
-    missing: gap === undefined ? missing : [],
+    child: {
+      factKey: fact.factKey,
+      name: dependent ? `${dependent.firstName} ${dependent.lastName}` : undefined,
+      ssn: ssnOf(dependent?.ssn ?? dependent?.tin),
+      lines: missing.length === 0 ? lines : undefined,
+      missing,
+    },
   };
 }
 
-/* Every child's FTB 3803 once the parents elect; none before. */
-export function form3803Children(inputs: ResolverInputs): Form3803Child[] {
-  if (inputs.decisionByKey.get(MUST_FILE_3803_KEY) !== true) return [];
-  return getChildInvestmentIncomeFacts(inputs.facts).map((fact) => childForm(inputs, fact));
+/* The parents' choice for each child: every child with a fact but one marked out. */
+const electedFacts = (inputs: ResolverInputs) =>
+  getChildInvestmentIncomeFacts(inputs.facts).filter(
+    (fact) => fact.income.notElectedOnFtb3803 !== true,
+  );
+
+/* Once the parents elect: each elected child's form, and the children the election does not reach. */
+export function form3803Children(inputs: ResolverInputs): {
+  children: Form3803Child[];
+  notElected: Form3803NotElected[];
+} {
+  if (inputs.decisionByKey.get(MUST_FILE_3803_KEY) !== true)
+    return { children: [], notElected: [] };
+  const outcomes = electedFacts(inputs).map((fact) => childForm(inputs, fact));
+  return {
+    children: outcomes.flatMap((outcome) => ("child" in outcome ? [outcome.child] : [])),
+    notElected: outcomes.flatMap((outcome) =>
+      "notElected" in outcome ? [outcome.notElected] : [],
+    ),
+  };
 }
 
-/* Undefined with no child; "waits" while a child's answer is missing; the first child's gap. */
+/* Undefined with no child; "waits" while a child's answer is missing; else lines 6 and 9 added. */
 export function form3803TotalsOf(children: Form3803Child[]): Form3803Totals | undefined {
   if (children.length === 0) return undefined;
-  const gap = children.find((child) => child.gap !== undefined)?.gap;
-  if (gap !== undefined) return { kind: "unsupported", reason: gap };
   const figured = children.flatMap((child) => (child.lines ? [child.lines] : []));
   if (figured.length < children.length) return { kind: "waits" };
   return {

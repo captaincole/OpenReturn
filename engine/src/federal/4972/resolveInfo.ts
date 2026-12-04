@@ -1,4 +1,4 @@
-import { sum } from "../../money.js";
+import { sum, sumOrBlank } from "../../money.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { form4972Copies, missingKeysOf } from "./copies.js";
 import type { Form4972Copy, Form4972FilingInfo } from "./filingInfo.js";
@@ -17,6 +17,15 @@ function taxOf(copies: Form4972Copy[]): Pick<Form4972FilingInfo, "form4972Tax" |
     copy.result.kind === "figured" ? copy.result.lines.tax : undefined,
   );
   return taxes.includes(undefined) ? {} : { form4972Tax: sum(...taxes) };
+}
+
+/* Schedule A line 16: each figured copy's estate tax that no line 18 takes (form.ts). */
+function estateTaxDeductionOf(copies: Form4972Copy[]): number | undefined {
+  return sumOrBlank(
+    ...copies.map((copy) =>
+      copy.result.kind === "figured" ? copy.result.lines.estateTaxDeduction : undefined,
+    ),
+  );
 }
 
 /*
@@ -49,5 +58,6 @@ export function resolve4972Info(inputs: ResolverInputs): Form4972FilingInfo {
     form4972: copies.length === 1 ? copies[0] : undefined,
     form4972Gap: copies.length > 1 ? ONE_COPY : copies.length === 0 ? NO_FACT : undefined,
     ...taxOf(copies),
+    form4972EstateTaxDeduction: estateTaxDeductionOf(copies),
   };
 }

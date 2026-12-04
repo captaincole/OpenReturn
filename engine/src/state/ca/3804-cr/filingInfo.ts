@@ -23,6 +23,8 @@ export interface Form3804CRFilingInfo extends BaseFilingInfo {
   pteCreditRows?: PteCreditRow[];
   /* Part II line 2: the carryover from 2024; undefined while it waits. */
   pteCreditCarryover?: number;
+  /* Some of the 2024 carryover came through a disregarded SMLLC; undefined while it waits or with no carryover. */
+  pteCreditCarryoverThroughSmllc?: boolean;
   /* The copy being evaluated: 0 is the first form, which holds Part II. */
   form3804CrCopyIndex?: number;
 }

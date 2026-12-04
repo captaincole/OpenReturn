@@ -9,6 +9,7 @@ import {
   type Decedent,
 } from "../../facts/index.js";
 import {
+  filesByItsLinesFallback,
   filingStatusOf,
   missingInputs,
   resolveMustFile,
@@ -68,24 +69,29 @@ function copyOf(
  * line A, B or C of the form applies (irs-1310-form-2025::sec::who-must-file::b01;
  * lines.ts partOneLineOf). A surviving spouse on a joint return, and a personal
  * representative on the original return with the court certificate attached,
- * file none. Line C attaches to the return that claims the refund, so the form
- * names Form 1040 line 35a in `filesOnlyWithAmountOn` (bindings.ts); line B
- * claims on Form 1040-X or Form 843, so its box keeps the form too. Both
- * spouses deceased on a joint return: one form for each (specific-instructions::b01),
- * the copies spec in federal/index.ts. The explicit decision wins.
+ * file none. Line A (a joint-name check to reissue) and line B (a claim on Form
+ * 1040-X or Form 843) need no refund on this return: any copy on either line
+ * files the form. Line C attaches to the return that claims the refund, so a
+ * return whose copies are all line C files by the form's lines: only with a
+ * refund on Form 1040 line 35a (whoFilesByLines.ts, filesByItsLinesFallback).
+ * Both spouses deceased on a joint return: one form for each
+ * (specific-instructions::b01), the copies spec in spec.ts. The explicit
+ * decision wins.
  */
 export function resolve1310Info(inputs: ResolverInputs): Form1310FilingInfo {
   const dates = datesOfDeathOf(inputs);
   const claims = getDeceasedRefundClaimFacts(inputs.factByKey);
   const filed = claims.flatMap((fact) => copyOf(inputs, fact, dates) ?? []);
+  const noRefundNeeded = filed.filter(({ copy }) => copy.line !== "C");
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_1310",
     fallbacks: [
       {
-        rule: `fallback: ${filed.length} refund claim(s) for a decedent that Form 1310 line A, B or C covers`,
-        value: filed.length > 0,
-        triggeredByFactKeys: filed.map(({ copy }) => copy.factKey),
+        rule: `fallback: ${noRefundNeeded.length} refund claim(s) for a decedent on Form 1310 line A or B`,
+        value: noRefundNeeded.length > 0,
+        triggeredByFactKeys: noRefundNeeded.map(({ copy }) => copy.factKey),
       },
+      filesByItsLinesFallback(inputs, "form-1310"),
     ],
   });
   // Filed by the decision with no claim that the form covers: the claim is the answer it waits on.
@@ -93,9 +99,11 @@ export function resolve1310Info(inputs: ResolverInputs): Form1310FilingInfo {
     filed.length > 0
       ? Object.assign({}, ...filed.map((entry) => entry.required))
       : { [makeDeceasedRefundClaimFactKey("taxpayer")]: undefined };
+  // Listed for a line C claim before its lines file it: a wait on its own answer files it (filesWhenItsLines.ts).
+  const asks = resolution.value === true || filed.length > 0;
   return {
     mustFile: { "form-1310": resolution },
-    missingInputs: { "form-1310": resolution.value === true ? missingInputs(required) : [] },
+    missingInputs: { "form-1310": asks ? missingInputs(required) : [] },
     datesOfDeath: dates,
     form1310Copies: filed.map(({ copy }) => copy),
   };
