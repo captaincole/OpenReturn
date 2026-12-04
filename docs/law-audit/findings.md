@@ -1,9 +1,9 @@
 # Law audit: findings
 
-This document indexes where the engine's form rules and the official texts do not agree, across **173 audited forms** so far (149 federal, 24 California — **67.3% of all 257 forms**, including **100% of all 65 Tier 1 forms** and **100% of Federal business & energy credits**). Full findings and rejected candidates for each audited form live in `docs/law-audit/forms/<form>.md`, linked from the summary table below. The audit itself changed nothing in the engine. The fixes that followed are recorded in [fixes/README.md](fixes/README.md): the state of each class 1 finding (fixed, already fixed, refuted, a named gap, or open), by form. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
+This document indexes where the engine's form rules and the official texts do not agree, across **197 audited forms** so far (173 federal, 24 California — **76.7% of all 257 forms**, including **100% of all 65 Tier 1 forms** and **100% of Federal business & energy credits**). Full findings and rejected candidates for each audited form live in `docs/law-audit/forms/<form>.md`, linked from the summary table below. The audit itself changed nothing in the engine. The fixes that followed are recorded in [fixes/README.md](fixes/README.md): the state of each class 1 finding (fixed, already fixed, refuted, a named gap, or open), by form. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
 
-- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Waves 1–15 (113 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587); Waves 16–21 (44 forms) on 2026-12-03 (`main` after PR #753).
-- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,751 law sections read so far).
+- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Waves 1–15 (113 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587); Waves 16–24 (68 forms) on 2026-12-03 (`main` after PR #753).
+- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,938 law sections read so far).
 
 ## How a finding was made
 
@@ -101,17 +101,27 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 461](forms/461.md) | 5 | 1 | 2 | 1 | 0 |
 | [FTB 540](forms/540.md) | 17 | 6 | 2 | 0 | 4 |
 | [FTB 540NR](forms/540nr.md) | 16 | 3 | 3 | 0 | 1 |
+| [Form 926](forms/926.md) | 5 | 8 | 7 | 0 | 0 |
+| [Form 965-A](forms/965-a.md) | 6 | 3 | 3 | 0 | 3 |
 | [Form 970](forms/970.md) | 2 | 1 | 2 | 0 | 0 |
 | [Form 982](forms/982.md) | 2 | 3 | 3 | 0 | 4 |
 | [Form 1040](forms/1040.md) | 34 | 11 | 8 | 0 | 9 |
 | [Form 1065-SCHEDULE-D](forms/1065-schedule-d.md) | 0 | 6 | 3 | 0 | 7 |
 | [Form 1116](forms/1116.md) | 8 | 2 | 4 | 1 | 6 |
+| [Form 1116-SCHEDULE-B](forms/1116-schedule-b.md) | 4 | 3 | 0 | 1 | 2 |
+| [Form 1116-SCHEDULE-C](forms/1116-schedule-c.md) | 7 | 2 | 1 | 1 | 1 |
+| [Form 1118](forms/1118.md) | 10 | 4 | 23 | 0 | 13 |
+| [Form 1118-SCHEDULE-I](forms/1118-schedule-i.md) | 0 | 4 | 5 | 0 | 0 |
+| [Form 1118-SCHEDULE-J](forms/1118-schedule-j.md) | 2 | 2 | 4 | 0 | 4 |
+| [Form 1118-SCHEDULE-K](forms/1118-schedule-k.md) | 0 | 6 | 2 | 0 | 2 |
+| [Form 1118-SCHEDULE-L](forms/1118-schedule-l.md) | 5 | 4 | 5 | 1 | 1 |
 | [Form 1310](forms/1310.md) | 5 | 1 | 0 | 0 | 2 |
 | [Form 2106](forms/2106.md) | 11 | 4 | 6 | 0 | 2 |
 | [Form 2120](forms/2120.md) | 4 | 0 | 3 | 1 | 5 |
 | [Form 2210](forms/2210.md) | 13 | 4 | 6 | 0 | 8 |
 | [Form 2210-F](forms/2210-f.md) | 2 | 2 | 2 | 0 | 0 |
 | [Form 2441](forms/2441.md) | 3 | 1 | 1 | 0 | 7 |
+| [Form 2555](forms/2555.md) | 11 | 7 | 7 | 1 | 3 |
 | [Form 3115](forms/3115.md) | 14 | 3 | 9 | 2 | 8 |
 | [FTB 3461](forms/3461.md) | 7 | 0 | 2 | 0 | 0 |
 | [Form 3468](forms/3468.md) | 17 | 13 | 24 | 3 | 1 |
@@ -133,14 +143,28 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 4255](forms/4255.md) | 1 | 4 | 8 | 0 | 7 |
 | [Form 4547](forms/4547.md) | 5 | 1 | 5 | 1 | 3 |
 | [Form 4562](forms/4562.md) | 18 | 8 | 15 | 0 | 2 |
+| [Form 4563](forms/4563.md) | 3 | 0 | 0 | 0 | 0 |
 | [Form 4684](forms/4684.md) | 3 | 1 | 3 | 1 | 4 |
 | [Form 4797](forms/4797.md) | 7 | 1 | 8 | 1 | 2 |
 | [Form 4835](forms/4835.md) | 1 | 0 | 3 | 2 | 0 |
 | [Form 4952](forms/4952.md) | 5 | 1 | 0 | 0 | 3 |
 | [Form 4970](forms/4970.md) | 3 | 8 | 6 | 0 | 0 |
 | [Form 4972](forms/4972.md) | 4 | 1 | 5 | 0 | 1 |
+| [Form 5074](forms/5074.md) | 5 | 2 | 8 | 0 | 0 |
 | [Form 5329](forms/5329.md) | 11 | 1 | 8 | 0 | 2 |
+| [Form 5471](forms/5471.md) | 9 | 9 | 22 | 1 | 21 |
+| [Form 5471-SCHEDULE-E](forms/5471-schedule-e.md) | 5 | 2 | 11 | 0 | 9 |
+| [Form 5471-SCHEDULE-G-1](forms/5471-schedule-g-1.md) | 1 | 1 | 1 | 0 | 3 |
+| [Form 5471-SCHEDULE-H](forms/5471-schedule-h.md) | 1 | 2 | 5 | 1 | 6 |
+| [Form 5471-SCHEDULE-I-1](forms/5471-schedule-i-1.md) | 3 | 0 | 6 | 1 | 7 |
+| [Form 5471-SCHEDULE-J](forms/5471-schedule-j.md) | 3 | 1 | 3 | 4 | 7 |
+| [Form 5471-SCHEDULE-M](forms/5471-schedule-m.md) | 2 | 2 | 3 | 1 | 4 |
+| [Form 5471-SCHEDULE-O](forms/5471-schedule-o.md) | 2 | 3 | 5 | 0 | 4 |
+| [Form 5471-SCHEDULE-P](forms/5471-schedule-p.md) | 2 | 1 | 1 | 1 | 6 |
+| [Form 5471-SCHEDULE-Q](forms/5471-schedule-q.md) | 1 | 1 | 4 | 1 | 8 |
+| [Form 5471-SCHEDULE-R](forms/5471-schedule-r.md) | 2 | 2 | 1 | 1 | 7 |
 | [Form 5695](forms/5695.md) | 8 | 7 | 9 | 0 | 2 |
+| [Form 5713](forms/5713.md) | 4 | 3 | 5 | 0 | 1 |
 | [FTB 5805](forms/5805.md) | 9 | 1 | 1 | 0 | 1 |
 | [Form 5884](forms/5884.md) | 3 | 2 | 3 | 1 | 0 |
 | [Form 6198](forms/6198.md) | 3 | 3 | 9 | 2 | 7 |
@@ -270,4 +294,4 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Schedule S (California)](forms/schedule-s.md) | 3 | 0 | 4 | 2 | 0 |
 | [Schedule SE](forms/schedule-se.md) | 3 | 2 | 1 | 1 | 0 |
 | [Form T-TIMBER](forms/t-timber.md) | 5 | 7 | 6 | 2 | 2 |
-| **All** | **952** | **426** | **747** | **77** | **414** |
+| **All** | **1045** | **498** | **879** | **92** | **526** |
