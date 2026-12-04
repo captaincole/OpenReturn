@@ -83,6 +83,8 @@ export const orchardLot: InstallmentSaleFactValue = {
     name: "Marisol Halloway",
     address: "9 Cedar Bluff Lane, Clovis CA 93619",
     identifyingNumber: "400-00-3808",
+    // Vacant land: not depreciable in the buyer's hands, so section 453(g) does not apply.
+    depreciableInBuyersHands: false,
     resoldThisYear: false,
   },
   california: { costOrOtherBasis: 150000 },
@@ -110,6 +112,6 @@ export const unoFacts: TaxFactRow[] = [
     "capital_gains",
     makeInstallmentSaleFactKey("orchard-gap-lot"),
     orchardLot,
-    "Sales contract of August 2023 and the buyer's payment record; California basis from his California records.",
+    "Sales contract of August 2023 (bare land) and the buyer's payment record; California basis from his California records.",
   ),
 ];

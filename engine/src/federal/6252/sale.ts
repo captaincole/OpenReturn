@@ -16,7 +16,7 @@ import {
   type PartIILines,
   type PartILines,
 } from "./lines.js";
-import { partIIIAnswers, type PartIIIAnswers } from "./relatedParty.js";
+import { depreciableSaleStop, partIIIAnswers, type PartIIIAnswers } from "./relatedParty.js";
 import { asksTransitionAnswer } from "./transition1997.js";
 
 /* The engine prepares 2025 returns. */
@@ -152,14 +152,16 @@ const earlier = (first?: LineStop, second?: LineStop): LineStop | undefined =>
 export function saleForm(key: string, sale: InstallmentSaleFactValue, joint: boolean): SaleForm {
   const yearOfSale = yearOf(sale.dateSold) === TAX_YEAR;
   const longTerm = heldMoreThanOneYear(sale.dateAcquired, sale.dateSold);
+  const depreciableToRelated = depreciableSaleStop(sale);
   const base: SaleForm = {
     key,
     sale,
     yearOfSale,
     longTerm,
-    waits: waitsFor(sale, yearOfSale),
+    waits: earlier(waitsFor(sale, yearOfSale), depreciableToRelated.waits),
     asksTransitionAnswer: asksTransitionAnswer(sale, longTerm),
   };
+  if (depreciableToRelated.gap) return { ...base, gap: depreciableToRelated.gap };
   const stop = partIGap(sale, yearOfSale);
   if (stop?.from === 5 || sale.sellingPrice === undefined) return { ...base, gap: stop };
   const lines = partI({ ...sale, sellingPrice: sale.sellingPrice });

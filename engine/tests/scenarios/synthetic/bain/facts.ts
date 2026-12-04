@@ -83,6 +83,9 @@ export const duplex: InstallmentSaleFactValue = {
     name: "Dorian Thornwell",
     address: "52 Pecos Trail, Midland TX 79701",
     identifyingNumber: "400-00-6253",
+    // A rental building is depreciable for the buyer, but a brother is not a section 1239(b) related person.
+    depreciableInBuyersHands: true,
+    section1239RelatedPerson: false,
     resoldThisYear: true,
     secondDisposition: { date: "2025-09-01", amountRealized: 520000 },
   },
@@ -147,7 +150,7 @@ export const bainFacts: TaxFactRow[] = [
     "capital_gains",
     makeInstallmentSaleFactKey("kelly-street-duplex"),
     duplex,
-    "Sales contract of 2024 and the 2024 Form 6252; 2025 payment and the brother's resale, verbal, 2026-11-24.",
+    "Sales contract of 2024 and the 2024 Form 6252; 2025 payment and the brother's resale, verbal, 2026-11-24; the brother rents the duplex out, verbal, 2026-12-03.",
   ),
   fact(
     "capital_gains",

@@ -60,6 +60,28 @@ export interface InstallmentRelatedParty {
   identifyingNumber: string;
   /* The property sold is marketable securities: line 29a's two-year exception does not apply. */
   marketableSecurities?: boolean;
+  /*
+   * Section 453(g): "if you sell depreciable property to a related person (as
+   * defined in section 453(g)(3)), you can't report the sale using the
+   * installment method" (irs-6252-form-2025::sec::sale-of-depreciable-property-to::b01).
+   * Is the property subject to depreciation in the buyer's hands? Asked for
+   * every related-party sale.
+   */
+  depreciableInBuyersHands?: boolean;
+  /*
+   * Asked when depreciableInBuyersHands is true: is the buyer a related person
+   * of section 1239(b) (section 453(g)(3)): an entity the seller controls (more
+   * than 50%), a trust the seller or the spouse is a beneficiary of, or the
+   * estate the seller is executor or beneficiary of; or two partnerships of
+   * section 707(b)(1)(B)? A relative alone is not.
+   */
+  section1239RelatedPerson?: boolean;
+  /*
+   * Asked when both answers above are true: has the seller shown "to the
+   * satisfaction of the IRS that avoidance of federal income taxes wasn't one
+   * of the principal purposes of the sale" (::b01; section 453(g)(2))?
+   */
+  depreciableSaleNoTaxAvoidance?: boolean;
   /* Line 28: did the related party resell or dispose of the property during this tax year? */
   resoldThisYear: boolean;
   /* Lines 29–30: required when resoldThisYear is true. */
@@ -259,6 +281,9 @@ function isRelatedParty(value: unknown): boolean {
     isText(fields.identifyingNumber) &&
     (fields.marketableSecurities === undefined ||
       typeof fields.marketableSecurities === "boolean") &&
+    isOptionalBoolean(fields.depreciableInBuyersHands) &&
+    isOptionalBoolean(fields.section1239RelatedPerson) &&
+    isOptionalBoolean(fields.depreciableSaleNoTaxAvoidance) &&
     typeof fields.resoldThisYear === "boolean" &&
     (fields.secondDisposition === undefined || isSecondDisposition(fields.secondDisposition))
   );
