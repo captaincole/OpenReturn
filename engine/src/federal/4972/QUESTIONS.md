@@ -73,14 +73,14 @@ default changes a dollar amount.
 
 ## 12. California
 
-- California has its own form, Schedule G-1 (`ca-540-sched-g1-inst-2025::sec::a-purpose::b01`). The engine has no rules for it.
-- A Form 4972 distribution leaves federal line 5b, so it leaves Schedule CA line 5b column A. Schedule CA line 5b column C and Form 540 line 34 stay unsupported, as they were.
-- Changes dollars: yes, for a California return. Not changed here.
+- California has its own form, Schedule G-1 (`ca-540-sched-g1-inst-2025::sec::a-purpose::b01`). The engine has its rules (`state/ca/schedule-g-1/`), and Form 540 line 34 takes its tax.
+- A Form 4972 distribution leaves federal line 5b, so it leaves Schedule CA line 5b column A. When federal Form 4972 also files, the California adjustment on Schedule CA line 5b is unsupported (`state/ca/schedule-ca/lumpSum.ts`).
+- Changes dollars: yes, for a California return with a federal Form 4972. (Updated 2026-12-02, law audit 4972-F4.)
 
 ## 13. Form 1116 line 20
 
 - Text: "the total of Form 1040 ... line 16, and Schedule 2 ... line 1z, less any tax included on line 16 from Form 4972" (`irs-1116-inst-2025::sec::line-20::b01`).
-- Form 1116 has no rules, and Schedule 3 line 1 is unsupported. Nothing changes.
+- Form 1116 has its rules: line 20 takes Form 1040 line 16 less the Form 4972 tax (`federal/1116/returnAmounts.ts`), and Schedule 3 line 1 takes the credit. (Updated 2026-12-02, law audit 4972-F4.)
 
 ## 14. Line 29 for a shared distribution with no annuity
 

@@ -35,6 +35,7 @@ const fact = (category: string, key: string, value: unknown, sourceNote: string)
 export const TAIM = {
   firstName: "Taim",
   middleInitial: "R",
+  middleName: "Rowan",
   lastName: "Brenwick",
   ssn: "400-00-4547",
   dob: "05/21/1988",
@@ -102,11 +103,12 @@ export const CORIN_SLUG = "corin-brenwick";
 /*
  * Nell: Taim opens her account and elects the $1,000 pilot program
  * contribution. She is a U.S. citizen, Taim expects her to be his qualifying
- * child for 2026, and no pilot election was made for her before.
+ * child for 2026, and no Trump account or pilot election was made for her before.
  */
 export const NELL_ELECTION: TrumpAccountElectionFactValue = {
   middleName: "Avery",
   openAccount: true,
+  priorAccountElection: false,
   pilotContribution: true,
   usCitizen: true,
   anticipatedQualifyingChild: true,
@@ -117,12 +119,13 @@ export const NELL_ELECTION: TrumpAccountElectionFactValue = {
 /*
  * Corin, 12, Taim's son from an earlier relationship, lives with his mother in
  * Temple and is her dependent, not Taim's. Taim is his parent and he has no
- * legal guardian, so Taim may open his account. Corin was born in 2013: no
- * pilot program contribution.
+ * legal guardian, so Taim may open his account; no Trump account election was
+ * filed for him before. Corin was born in 2013: no pilot program contribution.
  */
 export const CORIN_ELECTION: TrumpAccountElectionFactValue = {
   middleName: "Ashford",
   openAccount: true,
+  priorAccountElection: false,
   authorizedToOpen: true,
   pilotContribution: false,
   livesWithYou: false,
@@ -151,6 +154,8 @@ const STATED = "Stated by Taim.";
 export const taimFacts: TaxFactRow[] = [
   idFact("name.first", TAIM.firstName),
   idFact("name.middle_initial", TAIM.middleInitial),
+  // Form 4547 Part I prints the full middle name, as on his social security card.
+  idFact("name.middle", TAIM.middleName),
   idFact("name.last", TAIM.lastName),
   idFact("ssn", TAIM.ssn),
   idFact("dob", TAIM.dob),

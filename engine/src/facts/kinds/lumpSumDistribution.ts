@@ -32,7 +32,11 @@ export interface LumpSumDistributionFactValue {
   rolledOverAnyPart: boolean;
   /* Lines 3 and 4(b): the plan participant was born before January 2, 1936. */
   participantBornBefore1936: boolean;
-  /* Line 4(c): a participant in the plan for at least 5 years before the year of the distribution. Asked of a participant. */
+  /*
+   * Line 4(c): the participant was in the plan for at least 5 years before the
+   * year of the distribution. Asked of a participant and of an alternate payee
+   * (the participant's years: distributions-that-don-t-qualify-for::b01).
+   */
   participantFiveYears?: boolean;
   /* Line 5a: used Form 4972 after 1986 for a previous distribution from the recipient's own plan. */
   priorElectionOwnPlan: boolean;

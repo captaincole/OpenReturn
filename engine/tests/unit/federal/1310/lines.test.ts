@@ -63,9 +63,12 @@ describe("Form 1310 Part I (irs-1310-form-2025::sec::who-must-file::b01)", () =>
 
   it("Pub. 559 filing reminders 5c: a surviving spouse not on a joint return checks line C", () => {
     expect(partOneLineOf({ claimantRole: "surviving_spouse" }, false)).toBe("C");
+  });
+
+  it("a joint-name check is line A on any return (line-a::b01; law audit 1310-F3)", () => {
     expect(
       partOneLineOf({ claimantRole: "surviving_spouse", jointNameCheckReceived: true }, false),
-    ).toBe("C");
+    ).toBe("A");
   });
 
   it("checks exactly one line for every claim that files", () => {
