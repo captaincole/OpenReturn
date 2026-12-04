@@ -15,6 +15,8 @@ import {
   readCaLikeKindExchangeFacts,
   readLikeKindExchangeFacts,
 } from "../../../facts/index.js";
+import { waitsForExtension } from "../../../federal/8824/deadlines.js";
+import { waitsForSection1250Value } from "../../../federal/8824/exchange.js";
 import { yearOf } from "../../../federal/8824/lines.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import type { CaExchange } from "./exchange.js";
@@ -60,27 +62,45 @@ function pairs(inputs: ResolverInputs): { exchanges: CaExchange[]; malformedKeys
 }
 
 /*
+ * "This section shall apply to exchanges of property that occur in taxable
+ * years beginning on or after January 1, 2014" (ca-rtc-2025::sec::s18032::d;
+ * ca-3840-inst-2025::sec::general-information::b02): a calendar-year
+ * individual's exchange transferred in 2014 or later (law audit 3840-F1).
+ */
+const FIRST_EXCHANGE_YEAR = 2014;
+
+/*
  * One exchange files: California property given up for property outside
- * California, transferred by the end of 2025. With no California answers yet,
+ * California, transferred from 2014 to the end of 2025. With no California answers yet,
  * an exchange files while a California return files, so the form asks where
  * each property is (QUESTIONS.md).
  */
 function files(exchange: CaExchange, californiaReturn: boolean): boolean {
   const { federal, california } = exchange;
-  if (federal !== undefined && yearOf(federal.givenUp.dateTransferred) > TAX_YEAR) return false;
+  const year = federal === undefined ? undefined : yearOf(federal.givenUp.dateTransferred);
+  if (year !== undefined && (year > TAX_YEAR || year < FIRST_EXCHANGE_YEAR)) return false;
   if (california === undefined) return californiaReturn;
   return california.givenUp.inCalifornia && !california.received.inCalifornia;
 }
 
-/* The facts an exchange still needs: either fact, or the related party's number (line C). */
+/*
+ * The facts an exchange still needs: either fact, the related party's number
+ * (line C), or an answer Side 1 waits on as Form 8824 does: the extension of a
+ * return whose due date came before the receipt, or the FMV of the section 1250
+ * property received (exchange.ts side1Of).
+ */
 function missingOf(exchange: CaExchange): string[] {
-  const related = exchange.federal?.relatedParty;
+  const { federal } = exchange;
+  const related = federal?.relatedParty;
+  const side1Waits =
+    federal !== undefined && (waitsForExtension(federal) || waitsForSection1250Value(federal));
   return [
-    ...(exchange.federal === undefined ? [exchange.federalKey] : []),
+    ...(federal === undefined ? [exchange.federalKey] : []),
     ...(exchange.california === undefined ? [exchange.californiaKey] : []),
     ...(related !== undefined && related.identifyingNumber === undefined
       ? [exchange.federalKey]
       : []),
+    ...(side1Waits ? [exchange.federalKey] : []),
   ];
 }
 

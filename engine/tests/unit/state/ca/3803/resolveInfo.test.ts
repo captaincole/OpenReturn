@@ -24,6 +24,10 @@ const FEDERAL_ELECTION: Decision = {
   decision: true,
 };
 const FILES_540: Decision = { decisionKey: "decisions.scope.must_file_ca_540", decision: true };
+const JOINT: Decision = {
+  decisionKey: "decisions.scope.filing_status",
+  decision: "married_filing_jointly",
+};
 
 const dependent = (slug: string, value: Partial<DependentFactValue>): Fact => ({
   key: makeDependentFactKey(slug),
@@ -33,6 +37,7 @@ const dependent = (slug: string, value: Partial<DependentFactValue>): Fact => ({
     lastName: "Doe",
     relationship: "Daughter",
     ssn: "400000901",
+    monthsLivedWithYou: 12,
     ...value,
   },
 });
@@ -57,7 +62,9 @@ const ANA: ChildInvestmentIncomeFactValue = {
 };
 
 const resolve = (facts: Fact[], decisions: Decision[] = [CA_ELECTION, FILES_540]) =>
-  resolve3803Info(makeResolverInputs({ facts, decisions }));
+  resolve3803Info(makeResolverInputs({ facts, decisions: [JOINT, ...decisions] }));
+
+const reasonOf = (info: ReturnType<typeof resolve>) => info.form3803NotElected?.[0]?.reason;
 
 const ana = (dob: string, student?: boolean, value: ChildInvestmentIncomeFactValue = ANA) =>
   resolve([dependent("ana", { dob, fullTimeStudent: student }), income("ana", value)]);
@@ -94,15 +101,13 @@ describe("the election's conditions (::a-purpose::b01)", () => {
   });
 
   it("a child born January 1, 2007 is 19: only a full-time student qualifies", () => {
-    expect(ana("01/01/2007", false).form3803Children?.[0]?.gap).toBe(
-      FORM_3803_GAPS.age19NotStudent,
-    );
+    expect(reasonOf(ana("01/01/2007", false))).toBe(FORM_3803_GAPS.age19NotStudent);
     expect(ana("01/01/2007", true).form3803Totals?.kind).toBe("figured");
     expect(ana("01/02/2007", false).form3803Totals?.kind).toBe("figured");
   });
 
   it("a child born January 1, 2002 is 24: no election, student or not", () => {
-    expect(ana("01/01/2002", true).form3803Children?.[0]?.gap).toBe(FORM_3803_GAPS.age24);
+    expect(reasonOf(ana("01/01/2002", true))).toBe(FORM_3803_GAPS.age24);
     expect(ana("01/02/2002", true).form3803Totals?.kind).toBe("figured");
   });
 
@@ -122,7 +127,7 @@ describe("the election's conditions (::a-purpose::b01)", () => {
 
   it("other income, California estimated tax and California withholding each end the election", () => {
     const gapOf = (value: ChildInvestmentIncomeFactValue) =>
-      ana("06/15/2012", undefined, { ...ANA, ...value }).form3803Children?.[0]?.gap;
+      reasonOf(ana("06/15/2012", undefined, { ...ANA, ...value }));
     expect(gapOf({ hadOtherIncome: true })).toBe(FORM_3803_GAPS.otherIncome);
     expect(gapOf({ californiaEstimatedTaxPaid: true })).toBe(FORM_3803_GAPS.estimatedTax);
     expect(gapOf({ stateTaxWithheld: 12 })).toBe(FORM_3803_GAPS.withholding);
@@ -133,15 +138,16 @@ describe("the election's conditions (::a-purpose::b01)", () => {
   it("line 4 must be more than $1,350 and less than $13,500", () => {
     const at = (taxableInterest: number) =>
       ana("06/15/2012", undefined, { taxableInterest }).form3803Totals;
-    expect(at(1350)?.kind).toBe("unsupported");
+    expect(at(1350)).toBeUndefined();
     expect(at(1351)).toEqual({ kind: "figured", line6: 0, line9: 0 });
     expect(at(13_499)).toEqual({ kind: "figured", line6: 10_799, line9: 14 });
-    expect(at(13_500)?.kind).toBe("unsupported");
+    expect(at(13_500)).toBeUndefined();
   });
 
   it("measures line 4 with California amounts: Treasury interest does not count", () => {
     const info = ana("06/15/2012", undefined, { taxableInterest: 1500, usObligationInterest: 200 });
-    expect(info.form3803Totals?.kind).toBe("unsupported");
+    expect(info.form3803Totals).toBeUndefined();
+    expect(info.mustFile?.["form-3803"]?.value).toBe(false);
   });
 });
 
@@ -157,14 +163,15 @@ describe("two children: one form each, totals added", () => {
     expect(info.form3803Totals).toEqual({ kind: "figured", line6: 1000, line9: 18 });
   });
 
-  it("one child's gap makes the totals unsupported", () => {
+  it("a child who fails a condition gets no form; the other child's totals stand", () => {
     const info = resolve([
       dependent("ana", { dob: "06/15/2012" }),
       income("ana", ANA),
       dependent("ben", { dob: "03/03/2016" }),
       income("ben", { taxableInterest: 900 }),
     ]);
-    expect(info.form3803Totals?.kind).toBe("unsupported");
+    expect(info.form3803Children).toHaveLength(1);
+    expect(info.form3803Totals).toEqual({ kind: "figured", line6: 1000, line9: 14 });
   });
 });
 

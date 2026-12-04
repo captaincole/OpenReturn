@@ -25,7 +25,13 @@ const FRED = [
   {
     key: makeDependentFactKey("fred"),
     category: "dependents",
-    value: { firstName: "Fred", lastName: "Doe", relationship: "Son", dob: "06/15/2019" },
+    value: {
+      firstName: "Fred",
+      lastName: "Doe",
+      relationship: "Son",
+      dob: "06/15/2019",
+      monthsLivedWithYou: 12,
+    },
   },
   {
     key: makeChildInvestmentIncomeFactKey("fred"),
@@ -40,7 +46,11 @@ const FRED = [
   },
 ];
 
-const ELECTION = [{ decisionKey: "decisions.scope.must_file_8814", decision: true }];
+/* The parents' joint return elects (the parent conditions of parent.ts are met). */
+const ELECTION = [
+  { decisionKey: "decisions.scope.must_file_8814", decision: true },
+  { decisionKey: "decisions.scope.filing_status", decision: "married_filing_jointly" },
+];
 
 describe("Schedule B with Form 8814", () => {
   it("lists line 9 as a Form 8814 row and files when it and the parents' dividends pass $1,500", () => {

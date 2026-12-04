@@ -41,12 +41,14 @@ const RDP_WITHOUT_SCHEDULE_RDP =
  * MANUAL EDIT: an RDP filing takes "the amount from the California RDP
  * Adjustments Worksheet, line 27, column D"
  * (ca-540-inst-2025::sec::line-13-federal-adjusted-gross-income-agi-from-federal-form-1040-or-form-1040-sr-line-11b::b02);
- * every other return its Form 1040 line 11b.
+ * every other return its Form 1040 line 11b. A blank line 11b waits for an
+ * answer (a gap there blanks this line by the engine's own rule), so this line
+ * waits with it: sum() would read it as $0 of federal AGI.
  */
 export const line13FederalAgi: Form540Line<"line.13_federal_agi"> = (form, info) => {
   if (filesScheduleRdp(info)) return rdpFederalAgi(form, info);
   if (isRdpFiling(info)) return unsupported(RDP_WITHOUT_SCHEDULE_RDP);
-  return sum(form["form-1040.line.11b"]);
+  return numberOrBlank(form["form-1040.line.11b"]);
 };
 
 /*
@@ -87,12 +89,15 @@ export const line14CaAdjustmentsSubtractions: Form540Line<"line.14_ca_adjustment
         form["schedule-ca.3.line.c27_additions"],
       );
 
-// Waits while line 14 waits on Schedule CA; a line 14 blank because nothing applies counts 0.
+/*
+ * Waits while line 14 waits on Schedule CA, or while line 13 waits; a line 14
+ * blank because nothing applies counts 0.
+ */
 export const line15CaAgiBeforeAdditions: Form540Line<"line.15_ca_agi_before_additions"> = (
   form,
   info,
 ) =>
-  scheduleCaWaits(info)
+  scheduleCaWaits(info) || form["line.13_federal_agi"] === undefined
     ? undefined
     : sum(
         form["line.13_federal_agi"],
@@ -112,9 +117,9 @@ export const line16CaAdjustmentsAdditions: Form540Line<"line.16_ca_adjustments_a
         form["schedule-ca.3.line.c27_subtractions"],
       );
 
-// Waits while line 16 waits on Schedule CA; a line 16 blank because nothing applies counts 0.
+// Waits while line 16 waits on Schedule CA, or line 15 waits; a line 16 blank because nothing applies counts 0.
 export const line17CaAgi: Form540Line<"line.17_ca_agi"> = (form, info) =>
-  scheduleCaWaits(info)
+  scheduleCaWaits(info) || form["line.15_ca_agi_before_additions"] === undefined
     ? undefined
     : sum(form["line.15_ca_agi_before_additions"], form["line.16_ca_adjustments_additions"]);
 

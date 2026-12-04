@@ -64,7 +64,7 @@ import type { SchedulePFilingInfo } from "./filingInfo.js";
 import { isGap, lastBalance } from "./gaps.js";
 import type { ScheduleP } from "./types.js";
 
-type Info = SchedulePFilingInfo &
+export type SectionA2Info = SchedulePFilingInfo &
   Form3541FilingInfo &
   Form3807Info &
   Form3548FilingInfo &
@@ -73,6 +73,7 @@ type Info = SchedulePFilingInfo &
   Form3814FilingInfo &
   Form3821FilingInfo &
   Form3540FilingInfo;
+type Info = SectionA2Info;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
@@ -205,6 +206,13 @@ function disabledAccessA2Credit(form: Form, info: Info): A2Credit[] | Unsupporte
     { code: DISABLED_ACCESS_CREDIT_CODE, name: DISABLED_ACCESS_CREDIT_NAME, available: offered },
   ];
 }
+
+/*
+ * Whether a Section A2 credit's amount waits for an answer: lines 6 to 9 are
+ * blank then, as they are with no credit. FTB 3510 line 34 reads it.
+ */
+export const sectionA2CreditsWait = (form: FormAccessor<object>, info: Info): boolean =>
+  sectionA2Credits(form as Form, info) === undefined;
 
 /* Each credit's row, within the business credit limitation that line 4 leaves (businessCreditLimit.ts). */
 function sectionA2Rows(form: Form, credits: A2Credit[]) {

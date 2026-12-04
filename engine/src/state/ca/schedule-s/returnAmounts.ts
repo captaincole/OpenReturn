@@ -5,7 +5,7 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { atLeast, numberOrBlank, sum } from "../../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
@@ -37,13 +37,13 @@ export const NOT_FORM_540 = unsupported(
 );
 
 /*
- * The credits that Form 540 line 47 adds, other than this credit. The credit
- * for prior year AMT is read from its source, Schedule P (540) line 10 column
- * (b): Form 540 line 43 or 44 can hold this credit, so reading them would make
- * line 2 depend on its own credit. Line 45 is not read for the same reason: it
- * holds the total of three or more other credits, and the engine's other
- * credits are this credit, the credit for prior year AMT (read here) and the
- * PTE elective tax credit, which line 2 leaves out.
+ * The credits that Form 540 line 47 adds, other than this credit: lines 40 and
+ * 46 here, and each credit of lines 43 to 45 read from its own source in
+ * californiaTaxLiability below (the credit for prior year AMT from Schedule P
+ * (540) line 10 column (b), the passive, prison inmate labor, film, Section A2
+ * and Section B2 credits from their forms). Form 540 lines 43 to 45 can hold
+ * this credit, so reading them would make line 2 depend on its own credit. The
+ * PTE elective tax credit is the one credit line 2 leaves out.
  */
 const OTHER_CREDIT_LINES = [
   "form-540.line.40_child_dependent_care_credit",
@@ -179,6 +179,23 @@ export function californiaAdjustedGrossIncome(
 const isUnsupported = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
+/*
+ * Line 7 with a joint other-state return and separate California returns:
+ * the joint tax "in proportion to the income reported on each California tax
+ * return" (ca-540-sched-s-inst-2025::sec::b-application-of-the-credit::b01),
+ * this return's Form 540 line 17 over both returns' (QUESTIONS.md, item 7).
+ * Undefined while line 17 waits.
+ */
+function taxPaidShare(read: ReadField, input: OtherStateCreditInput, taxPaid: number) {
+  const spouseIncome = input.spouseCaliforniaIncome;
+  if (spouseIncome === undefined) return taxPaid;
+  const ownIncome = numberOrBlank(read("form-540.line.17_ca_agi"));
+  if (ownIncome === undefined) return undefined;
+  if (ownIncome <= 0) return 0;
+  const bothIncomes = ownIncome + atLeast(0, spouseIncome);
+  return roundDollars((taxPaid * ownIncome) / bothIncomes);
+}
+
 /* One copy's lines; undefined while a stated answer or a return amount waits. */
 export function copyLines(
   read: ReadField,
@@ -189,8 +206,10 @@ export function copyLines(
   const californiaAgi = californiaAdjustedGrossIncome(read, info);
   if (isUnsupported(californiaTax)) return californiaTax;
   if (isUnsupported(californiaAgi)) return californiaAgi;
-  const { items, taxPaid, otherStateAdjustedGrossIncome } = input;
+  const { items, otherStateAdjustedGrossIncome } = input;
   if (californiaTax === undefined || californiaAgi === undefined) return undefined;
+  if (input.answersMissing === true || input.taxPaid === undefined) return undefined;
+  const taxPaid = taxPaidShare(read, input, input.taxPaid);
   if (items === undefined || taxPaid === undefined || otherStateAdjustedGrossIncome === undefined) {
     return undefined;
   }

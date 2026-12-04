@@ -49,6 +49,17 @@ export interface CaPteElectiveCreditFact {
  */
 export const CA_PTE_CREDIT_CARRYOVER_KEY = "prior_year.ca_pte_elective_credit_carryover";
 
+/*
+ * A boolean, asked with a carryover above 0: some of the 2024 carryover came
+ * from a credit received through a disregarded single member LLC. "The amount
+ * of any credit otherwise allowed under this part, including any credit
+ * carryover from prior years," is then limited to the tax on that LLC's income
+ * (R&TC 17039(g)(2); ca-3804cr-inst-2025::sec::e-limitations::b01), as a 2025
+ * row's throughDisregardedSmllc is.
+ */
+export const CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY =
+  "prior_year.ca_pte_elective_credit_carryover_through_smllc";
+
 const PTE_CREDIT_CATEGORY = "state_local_tax";
 const PTE_CREDIT_PREFIX = "ca_pte_elective_credit.";
 

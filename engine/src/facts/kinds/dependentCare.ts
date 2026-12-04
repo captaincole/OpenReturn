@@ -33,6 +33,14 @@ export interface DependentCareProviderFactValue {
    * line 1b reads "See W-2" and line 1g stays blank (ca-3506-inst-2025::sec::line-1a-through-line-1c::b01).
    */
   employerProvided?: boolean;
+  /*
+   * The provider is one whose payments cannot count: the spouse, the parent of
+   * the qualifying child, a dependent of the taxpayer or spouse, or the
+   * taxpayer's child under 19 (irs-2441-inst-2025::sec::who-can-take-the-credit-or-exclude::b01;
+   * 26 U.S.C. 21(e)(6)). The engine finds the spouse and the dependents on the
+   * return by SSN; this answer names the others. Absent: not one of them.
+   */
+  barredRelative?: boolean;
 }
 
 export interface DependentCareQualifyingPersonFactValue {

@@ -122,7 +122,7 @@ describe("FTB 3510 who files", () => {
     expect(run.missing).toEqual([CA_PRIOR_YEAR_AMT_KEYS.exclusions]);
   });
 
-  it("a carryover alone files the form; Part I is blank and line 29 is 0", () => {
+  it("a carryover alone files the form and asks for Part I: line 29 is line 13 (law audit 3510-F1)", () => {
     const run = evaluate(
       factsWith({
         [CA_PRIOR_YEAR_AMT_KEYS.amt]: 0,
@@ -130,14 +130,9 @@ describe("FTB 3510 who files", () => {
       }),
     );
     expect(run.files("form-3510")).toBe(true);
-    expect(run.missing).toEqual([]);
-    expect(run.line("0.line.1_prior_year_schedule_p_amounts")).toBeUndefined();
-    expect([
-      run.line("0.line.28_prior_year_amt"),
-      run.line("0.line.29_net_amt_on_exclusions"),
-    ]).toEqual([0, 0]);
-    expect(run.line("0.line.38_prior_year_amt_credit")).toBe(1_200);
-    expect(run.value("form-540", "line.43_credit_amount")).toBe(1_200);
+    expect(run.missing).toEqual([CA_PRIOR_YEAR_AMT_KEYS.exclusions]);
+    expect(run.line("0.line.29_net_amt_on_exclusions")).toBeUndefined();
+    expect(run.value("form-540", "line.43_credit_amount")).toBeUndefined();
   });
 
   it("line 32 at 0 or less: the form leaves the return and Form 540 has no credit", () => {

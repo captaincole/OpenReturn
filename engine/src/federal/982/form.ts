@@ -107,11 +107,41 @@ function line10bOf(splits: readonly DebtSplit[]): number | string {
  * the shorter wording of the same limit. The basis after line 5 counts
  * (bankruptcy-and-insolvency::b10).
  */
-function basisLimitOf(attributes: Attributes, propertyBasis: number) {
+/*
+ * The basis in that limit is the basis "of the property held by the taxpayer
+ * immediately after the discharge" (26 U.S.C. 1017(b)(2)(A); Treas. Reg.
+ * 1.1017-1(b)(3)), stated on its own (propertyBasisAfterDischarge), not the
+ * basis held at the beginning of 2026 that line 10a reduces (1017(a)).
+ */
+function basisLimitOf(attributes: Attributes) {
   return (line5: number) =>
     amountOrZero(
-      propertyBasis - line5 + attributes.moneyAfterDischarge - attributes.liabilitiesAfterDischarge,
+      attributes.propertyBasisAfterDischarge -
+        line5 +
+        attributes.moneyAfterDischarge -
+        attributes.liabilitiesAfterDischarge,
     );
+}
+
+const EXEMPT_WITH_INSOLVENCY_GAP =
+  "A title 11 exclusion and an insolvency exclusion both reduce basis, and the debtor has exempt property: section 1017(c)(1) shields it from the title 11 amount only, and the engine does not order the two.";
+
+/*
+ * Line 10a's basis to reduce: the beginning-of-2026 basis less line 10b, and
+ * in a title 11 case less the property "which the debtor treats as exempt
+ * property under section 522 of title 11" (26 U.S.C. 1017(c)(1)).
+ */
+function reducibleBasis(
+  splits: readonly DebtSplit[],
+  attributes: Attributes,
+  propertyBasis: number,
+  line10b: number,
+): number | string {
+  const exempt = attributes.exemptPropertyBasis;
+  const title11 = sum(...splits.map((split) => split.title11)) > 0;
+  if (!title11 || exempt <= 0) return propertyBasis - line10b;
+  if (sum(...splits.map((split) => split.insolvency)) > 0) return EXEMPT_WITH_INSOLVENCY_GAP;
+  return amountOrZero(propertyBasis - line10b - exempt);
 }
 
 /* The two Part II passes, the farm amount, or the gap that stops them. */
@@ -121,11 +151,13 @@ function partTwo(splits: readonly DebtSplit[], attributes: Attributes, line10b: 
     attributes.realPropertyForSaleBasis +
     attributes.otherPropertyBasis;
   const firstAmount = sum(...splits.map((split) => split.title11 + split.insolvency));
+  const reducible = reducibleBasis(splits, attributes, propertyBasis, line10b);
+  if (typeof reducible === "string") return reducible;
   const first = generalPass(
     firstAmount,
     attributesLeft(attributes),
-    propertyBasis - line10b,
-    basisLimitOf(attributes, propertyBasis),
+    reducible,
+    basisLimitOf(attributes),
   );
   const farmCandidates = splits.map((split) => (split.debt.kind === "farm" ? split.rest : 0));
   if (sum(...farmCandidates) > 0 && first.lines.line10a > 0) return FARM_AFTER_BASIS_GAP;

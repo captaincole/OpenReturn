@@ -233,7 +233,10 @@ describe("Form 4972 and Form 1040", () => {
   });
 
   it("an alternate payee: Part I lines 3 to 5b are unsupported, the tax is figured", () => {
-    const run = evaluate([lumpSum({ ...PLAIN, receivedAs: "alternate_payee" }), distribution()]);
+    const run = evaluate([
+      lumpSum({ ...PLAIN, receivedAs: "alternate_payee", participantFiveYears: true }),
+      distribution(),
+    ]);
     expect(run.field("form-4972", "0.line.3_beneficiary_born_before_1936_yes")).toMatchObject(
       UNSUPPORTED,
     );

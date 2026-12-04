@@ -36,6 +36,8 @@ export interface StudentPartIII {
   line31?: number;
   /* An answer of line 22 is missing (the EIN, or line 22(2) with no Form 1098-T). */
   waits: boolean;
+  /* No Form 1098-T from any institution and no answer on why: lines 27–31 wait. */
+  form1098TWaits: boolean;
 }
 
 /* One printed page 2: a student, from one institution on. A continuation page stops at line 22. */
@@ -60,6 +62,23 @@ export interface Form8863Figured {
   studentsMissing: boolean;
   /* An IRS notice bars the AOTC this year (FORM_8862_KEYS.aotcBarredByIrs). */
   aotcBarred?: boolean;
+  /*
+   * The filer is claimed as a dependent on another person's return
+   * (STUDENT_LOAN_KEYS.claimedAsDependent): true bars every credit; "waits"
+   * while the answer is missing; undefined when the form does not ask.
+   */
+  claimedAsDependent?: boolean | "waits";
+  /*
+   * Lines 3 and 14 add "the amount of income you excluded" from Puerto Rico
+   * (line-3::b01): the excludedIncome of the puerto_rico.residence fact;
+   * "waits" while it is missing; undefined without the fact.
+   */
+  puertoRicoExcluded?: number | "waits";
+  /*
+   * An answer the totals need is missing (studentsMissing, the dependency
+   * answer, a student's Form 1098-T exception): lines 1–19 wait.
+   */
+  totalsWait: boolean;
 }
 
 /*

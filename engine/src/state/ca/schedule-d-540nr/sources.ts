@@ -6,7 +6,9 @@
  * amount from any other form is in line 10 and not in line 11, so lines 12a and
  * 12b would move it to Schedule CA (540NR) as a California difference. Each
  * such amount is a gap here: the engine has no California amount for it on a
- * Form 540NR return. Never a silent 0.
+ * Form 540NR return. Never a silent 0. A qualified opportunity fund needs no
+ * entry: a fact Form 8997 cannot read is federal Schedule D's gap, so line 10
+ * is blank behind it, and an inclusion is a line 1 row (resolveInfo.ts).
  */
 
 import { form6781AmountFactKeys } from "../../../facts/index.js";

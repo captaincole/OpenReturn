@@ -9,6 +9,8 @@ import type { FormAccessor } from "../../defineForm.js";
 import { numberOrBlank, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { foreignTaxCreditGap } from "../1116/credit.js";
+import { dependentCareCreditGap } from "../2441/creditGap.js";
+import type { Form2441FilingInfo } from "../2441/filingInfo.js";
 import { files2555 } from "../2555/results.js";
 import { cleanVehicleCreditGap } from "../8936/credit.js";
 import type { Form8936FilingInfo } from "../8936/filingInfo.js";
@@ -21,18 +23,32 @@ import { certificateCredit, creditLimit, type CreditLimit } from "./lines.js";
 type Lines = FormAccessor<object>;
 export type CreditLimitInfo = Form8396FilingInfo &
   WorksheetBInfo &
+  Form2441FilingInfo &
   Form8936FilingInfo &
   Pick<Form8978FilingInfo, "form8978">;
 
 export const isUnsupported = (value: object): value is Unsupported => "unsupported" in value;
 
 /*
- * Worksheet line 2 names Schedule 3 lines the engine does not compute yet. While
- * one of their forms files, the total would leave its credit out.
+ * Worksheet line 2's Schedule 3 lines whose form files but which are blank:
+ * the form waits for an answer (a gap there is read as one: gapsOnRead.ts), so
+ * the worksheet waits too rather than count the credit as $0. Schedule 3 line 3
+ * (Form 8863) and line 4 (Form 8880) hold a number whenever their form is
+ * figured; line 2 (Form 2441) is blank with no credit too, so it asks Form
+ * 2441's own test (dependentCareCreditGap).
  */
-const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-8880", "Schedule 3 line 4 (Form 8880)"],
+const FILED_CREDIT_LINES: ReadonlyArray<[formId: string, fieldId: string]> = [
+  ["form-8863", "schedule-3.0.line.3"],
+  ["form-8880", "schedule-3.0.line.4"],
 ];
+
+function creditWaits(form: Lines, info: CreditLimitInfo): boolean {
+  const blank = FILED_CREDIT_LINES.some(
+    ([formId, fieldId]) =>
+      info.mustFile?.[formId]?.value === true && numberOrBlank(form[fieldId]) === undefined,
+  );
+  return blank || dependentCareCreditGap(form, info) !== undefined;
+}
 
 /*
  * Worksheet line 2's first amount: Form 1040 line 19, or, with a qualifying
@@ -54,12 +70,6 @@ export function creditLimitOf(
   form: Lines,
   info: CreditLimitInfo,
 ): CreditLimit | Unsupported | undefined {
-  const missing = UNCOMPUTED_CREDITS.find(([formId]) => info.mustFile?.[formId]?.value === true);
-  if (missing) {
-    return unsupported(
-      `Line 2 of the Credit Limit Worksheet takes ${missing[1]}, which the engine does not compute yet.`,
-    );
-  }
   // Schedule 3 line 6l (Form 8978) is figured; a gap there is a gap here.
   const partnerGap = line6lGap(info);
   if (partnerGap !== undefined) {
@@ -77,6 +87,7 @@ export function creditLimitOf(
       `Line 2 of the Credit Limit Worksheet takes Schedule 3 line 6f or 6m: ${vehicleGap}`,
     );
   }
+  if (creditWaits(form, info)) return undefined;
   const child = childCredit(form, info);
   if (child === undefined || typeof child !== "number") return child;
   const line18 = numberOrBlank(form["form-1040.line.18"]);

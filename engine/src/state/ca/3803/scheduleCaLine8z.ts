@@ -24,7 +24,7 @@ type FederalSide =
 function federalSide(children: Form8814Child[]): FederalSide {
   const totals = form8814TotalsOf(children);
   if (totals === undefined) return { kind: "figured", line6: 0, line12: 0, capitalGain: false };
-  if (totals.kind !== "figured") return totals;
+  if (totals?.kind !== "figured") return totals;
   const line6 = sum(...children.map((child) => child.lines?.partI?.line6));
   return { kind: "figured", line6, line12: totals.line12, capitalGain: totals.line10 > 0 };
 }
@@ -44,11 +44,13 @@ export function childIncomeLine8z(
   totals: Form3803Totals | undefined,
 ): ChildIncomeLine8z | undefined {
   const federalChildren = form8814Children(inputs);
-  if (!elected && federalChildren.length === 0) return undefined;
+  // An election that reaches no child (each marked out or failing a condition) reports none.
+  const reports = elected === true && totals !== undefined;
+  if (!reports && federalChildren.length === 0) return undefined;
   if (elected === undefined) return { kind: "waits" };
   const federal = federalSide(federalChildren);
   if (federal.kind !== "figured") return federal;
-  if (!elected) {
+  if (!reports) {
     return {
       kind: "figured",
       ...scheduleCaLine8zColumns(0, federal.line6),
@@ -56,7 +58,7 @@ export function childIncomeLine8z(
       federalLine12: federal.line12,
     };
   }
-  if (totals === undefined || totals.kind !== "figured") return totals;
+  if (totals?.kind !== "figured") return totals;
   return {
     kind: "figured",
     ...scheduleCaLine8zColumns(totals.line6, federal.line6),

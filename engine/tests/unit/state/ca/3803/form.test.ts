@@ -133,16 +133,17 @@ describe("with no child's income, the lines are as before", () => {
 });
 
 describe("gaps and waits", () => {
-  it("a child's California withholding makes line 31 and line 8z unsupported", () => {
+  it("a child's California withholding ends that child's election only: the other form stands", () => {
     const facts = base.facts.map((fact) =>
       fact.key === CHILD_KEYS[1]
         ? { ...fact, value: { ...(fact.value as object), stateTaxWithheld: 20 } }
         : fact,
     );
     const run = evaluate(facts);
-    expect(run.gap("form-540", "line.31_tax_amount")).toBe(true);
-    expect(run.gap("schedule-ca", "1.line.b8z_additions")).toBe(true);
-    expect(run.gap("form-3803", "0.line.9_tax_on_first_2700")).toBe(false);
+    /* Noor's $4 leaves line 31: 7,761 + 14 (Lucia). Line 8z: Lucia's 3,050 against Form 8814's 2,450. */
+    expect(line31(run)).toBe(7775);
+    expect(ca(run, "1.line.b8z_additions")).toBe(600);
+    expect(run.value("form-3803", "0.line.9_tax_on_first_2700")).toBe(14);
   });
 
   it("line 31 waits for a child's missing answer", () => {

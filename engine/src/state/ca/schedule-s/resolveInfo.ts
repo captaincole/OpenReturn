@@ -1,7 +1,11 @@
 import { getOtherStateTaxFacts, type OtherStateTaxFact } from "../../../facts/index.js";
-import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import {
+  californiaFilingStatusOf,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../../resolverInputs.js";
 import type { OtherStateCreditInput, ScheduleSFilingInfo } from "./filingInfo.js";
-import { residentCreditAllowed } from "./lines.js";
+import { asksTaxKind, residentCreditAllowed } from "./lines.js";
 
 const finite = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) ? value : undefined;
@@ -19,30 +23,57 @@ function completeItems(fact: OtherStateTaxFact): OtherStateCreditInput["items"] 
   return complete ? items : undefined;
 }
 
-function creditInput(fact: OtherStateTaxFact): OtherStateCreditInput {
+/*
+ * "When a joint tax return is filed in the other state and separate
+ * California tax returns are filed, the credit is allowed in proportion to the
+ * income reported on each California tax return"
+ * (ca-540-sched-s-inst-2025::sec::b-application-of-the-credit::b01). On a
+ * separate California return the copy asks whether the other state's return is
+ * joint, and then the spouse's California income: the spouse's income, or
+ * "missing", or undefined when line 7 keeps the whole tax.
+ */
+function jointShareAnswer(
+  fact: OtherStateTaxFact,
+  separateReturn: boolean,
+): number | "missing" | undefined {
+  if (!separateReturn) return undefined;
+  const joint = fact.value.jointOtherStateReturn;
+  if (joint === undefined) return "missing";
+  if (!joint) return undefined;
+  return finite(fact.value.spouseCaliforniaIncome) ?? "missing";
+}
+
+function creditInput(fact: OtherStateTaxFact, separateReturn: boolean): OtherStateCreditInput {
+  const share = jointShareAnswer(fact, separateReturn);
+  const kindMissing = asksTaxKind(fact.value.state) && fact.value.taxKind === undefined;
   return {
     factKey: fact.key,
     state: fact.value.state.toUpperCase(),
     items: completeItems(fact),
     taxPaid: finite(fact.value.taxPaid),
     otherStateAdjustedGrossIncome: finite(fact.value.otherStateAdjustedGrossIncome),
+    answersMissing: kindMissing || share === "missing",
+    spouseCaliforniaIncome: typeof share === "number" ? share : undefined,
   };
 }
 
 const complete = (input: OtherStateCreditInput) =>
   input.items !== undefined &&
   input.taxPaid !== undefined &&
-  input.otherStateAdjustedGrossIncome !== undefined;
+  input.otherStateAdjustedGrossIncome !== undefined &&
+  input.answersMissing !== true;
 
 /*
  * The states California allows the credit for, with tax paid above 0 or not
  * stated yet: one copy each. Schedule P (540) counts the credit from them.
  */
-export const otherStateCreditInputs = (inputs: ResolverInputs): OtherStateCreditInput[] =>
-  getOtherStateTaxFacts(inputs.facts)
+export function otherStateCreditInputs(inputs: ResolverInputs): OtherStateCreditInput[] {
+  const separateReturn = californiaFilingStatusOf(inputs) === "married_filing_separately";
+  return getOtherStateTaxFacts(inputs.facts)
     .filter((fact) => typeof fact.value?.state === "string" && residentCreditAllowed(fact.value))
-    .map(creditInput)
+    .map((fact) => creditInput(fact, separateReturn))
     .filter((input) => input.taxPaid === undefined || input.taxPaid > 0);
+}
 
 /*
  * Who files (ca-540-sched-s-inst-2025::sec::a-purpose::b01, ::c-california-residents::b01–b02):

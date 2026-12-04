@@ -3,7 +3,9 @@ import {
   makeForeignEarnedIncomeFactKey,
   type ForeignEarnedIncomeFact,
 } from "../../facts/index.js";
+import { sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { resolve3903Info } from "../3903/resolveInfo.js";
 import type { Form2555FilingInfo } from "./filingInfo.js";
 import { form2555Filer, type Form2555Filer } from "./person.js";
 import { qualification } from "./qualifies.js";
@@ -62,9 +64,39 @@ export function ownersWithForeignBusiness(inputs: ResolverInputs): Set<"taxpayer
  * for a person who meets neither test files no form. A fact still missing an
  * answer files the form and lists the fact again. The decision still wins.
  */
+/*
+ * Line 44 and Form 3903: "report the full amount of your deductible moving
+ * expenses on Form 3903 and on Schedule 1 (Form 1040), line 14. Report the part
+ * of your moving expenses that is not allowed as a deduction because it is
+ * allocable to the excluded income on the appropriate line of Form 2555"
+ * (irs-3903-inst-2025::sec::filers-of-form-2555::b01; 26 CFR 1.911-6(b)). A
+ * move to the person's new place of work abroad makes the whole deduction a
+ * related deduction, and line 44 takes its excluded share (line 43 ÷ line 27,
+ * the regulation's fraction). Each filer answers movingExpensesRelated; line
+ * 44 waits for it.
+ */
+function withMovingExpenses(sorted: Sorted, moving: number): Sorted {
+  if (moving <= 0) return sorted;
+  const waiting = [...sorted.waiting];
+  const filers = sorted.filers.map((filer) => {
+    const exclusion = filer.exclusion;
+    if (exclusion === undefined) return filer;
+    const related = filer.answers.movingExpensesRelated;
+    if (related === undefined) {
+      waiting.push(filer.key);
+      return { ...filer, exclusion: { ...exclusion, relatedDeductionsWait: true } };
+    }
+    if (!related) return filer;
+    const relatedDeductions = sum(exclusion.relatedDeductions, moving);
+    return { ...filer, exclusion: { ...exclusion, relatedDeductions } };
+  });
+  return { filers, waiting };
+}
+
 export function resolve2555Info(inputs: ResolverInputs): Form2555FilingInfo {
   const facts = factsOnReturn(inputs);
-  const { filers, waiting } = sortFacts(facts);
+  const moving = resolve3903Info(inputs).movingExpenseDeduction ?? 0;
+  const { filers, waiting } = withMovingExpenses(sortFacts(facts), moving);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_2555",
     fallbacks: [

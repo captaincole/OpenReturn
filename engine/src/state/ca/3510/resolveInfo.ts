@@ -1,3 +1,4 @@
+import { bornBeforeJan2Of } from "../../../birthDate.js";
 import {
   CA_PRIOR_YEAR_AMT_KEYS,
   isCompleteCaPriorYearAmtExclusions,
@@ -7,16 +8,41 @@ import {
   missingInputs,
   num,
   resolveMustFile,
+  text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import type { Form3510FilingInfo } from "./filingInfo.js";
 import { line32FromAnswers } from "./lines.js";
 
-/* The Part I figures, when complete. */
+/* "If the child was born on January 1, 2001, the child is considered to be age 24 at the end of 2024." */
+const CHILD_LIMIT_BIRTH_YEAR = 2001;
+
+/*
+ * Line 9's child limit (ca-3510-inst-2025::sec::specific-line-instructions::b03):
+ * the 2024 earned income when the limit applies; "none" for a 2024 joint
+ * return or a filer 24 or older at the end of 2024; undefined while the date
+ * of birth or the answers wait.
+ */
+function childLimit(
+  inputs: ResolverInputs,
+  stated: CaPriorYearAmtExclusionsFactValue,
+): number | "none" | undefined {
+  if (stated.filingStatus === "married_filing_jointly") return "none";
+  const adult = bornBeforeJan2Of(text(inputs, "identity.dob"), CHILD_LIMIT_BIRTH_YEAR);
+  if (adult === undefined) return undefined;
+  if (adult || stated.childLimitApplies === false) return "none";
+  if (stated.childLimitApplies === undefined) return undefined;
+  return stated.childEarnedIncome;
+}
+
+/* The Part I figures, when complete; the child's earned income only when line 9's limit applies. */
 function exclusionsOf(inputs: ResolverInputs): CaPriorYearAmtExclusionsFactValue | undefined {
   const stated = inputs.factByKey.get(CA_PRIOR_YEAR_AMT_KEYS.exclusions) as
     CaPriorYearAmtExclusionsFactValue | undefined;
-  return isCompleteCaPriorYearAmtExclusions(stated) ? stated : undefined;
+  if (!isCompleteCaPriorYearAmtExclusions(stated)) return undefined;
+  const limit = childLimit(inputs, stated);
+  if (limit === undefined) return undefined;
+  return { ...stated, childEarnedIncome: limit === "none" ? undefined : limit };
 }
 
 /*
@@ -37,6 +63,23 @@ export function claimsCaPriorYearAmtCredit(inputs: ResolverInputs): boolean {
   if (!filesCalifornia || ((amt ?? 0) <= 0 && (carryover ?? 0) <= 0)) return false;
   const line32 = line32FromAnswers(amt, carryover, exclusionsOf(inputs));
   return line32 === undefined || line32 > 0;
+}
+
+/* Part I's answers: the figures, or the date of birth line 9's limit waits for. */
+function partIAnswers(
+  inputs: ResolverInputs,
+  exclusions: CaPriorYearAmtExclusionsFactValue | undefined,
+): Record<string, unknown> {
+  const stated = inputs.factByKey.get(CA_PRIOR_YEAR_AMT_KEYS.exclusions);
+  const dob = text(inputs, "identity.dob");
+  const waitsForDob =
+    exclusions === undefined &&
+    isCompleteCaPriorYearAmtExclusions(stated as CaPriorYearAmtExclusionsFactValue | undefined) &&
+    (stated as CaPriorYearAmtExclusionsFactValue).filingStatus !== "married_filing_jointly" &&
+    bornBeforeJan2Of(dob, CHILD_LIMIT_BIRTH_YEAR) === undefined;
+  return waitsForDob
+    ? { "identity.dob": dob }
+    : { [CA_PRIOR_YEAR_AMT_KEYS.exclusions]: exclusions };
 }
 
 export function resolve3510Info(inputs: ResolverInputs): Form3510FilingInfo {
@@ -60,13 +103,13 @@ export function resolve3510Info(inputs: ResolverInputs): Form3510FilingInfo {
   const files = resolution.value === true;
   return {
     mustFile: { "form-3510": resolution },
-    // Line 28 and line 31 always; Part I only with a 2024 AMT above 0 (line 29 is 0 without one).
+    // Line 28 and line 31 always; Part I with a 2024 AMT or a carryover above 0 (line 29 is line 13 either way).
     missingInputs: {
       "form-3510": files
         ? missingInputs({
             [CA_PRIOR_YEAR_AMT_KEYS.amt]: amt,
             [CA_PRIOR_YEAR_AMT_KEYS.creditCarryover]: carryover,
-            ...((amt ?? 0) > 0 ? { [CA_PRIOR_YEAR_AMT_KEYS.exclusions]: exclusions } : {}),
+            ...((amt ?? 0) > 0 || (carryover ?? 0) > 0 ? partIAnswers(inputs, exclusions) : {}),
           })
         : [],
     },

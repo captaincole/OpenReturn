@@ -4,7 +4,7 @@
  * Schedule 3 can call the gap tests with their own accessors.
  */
 
-import { numberOrBlank } from "../../money.js";
+import { numberOrBlank, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { foreignTaxCreditGap } from "../1116/credit.js";
 import { withForm4563Line15 } from "../4563/results.js";
@@ -34,6 +34,8 @@ const SEPARATE_RETURN_GAP =
  * determination. Whether the student's expenses then go to the lifetime
  * learning credit is not settled there (federal/8862/QUESTIONS.md).
  */
+const DEPENDENT_GAP =
+  "A filer claimed as a dependent on another person's return cannot take an education credit (irs-8863-inst-2025::sec::who-can-claim-an-education-credit::b03; 26 U.S.C. 25A(g)(3)); lines 2 and 13 have no amount for it.";
 const AOTC_BAN_GAP =
   "An IRS ban bars the American opportunity credit this year (irs-8863-inst-2025::sec::american-opportunity-credit::b01); moving the student's expenses to the lifetime learning credit is not modeled.";
 const MAGI_GAP =
@@ -44,22 +46,29 @@ const files = (info: Form8863FilingInfo, formId: string) => info.mustFile?.[form
 /* The return's figures, once the form files and the filing status is known. */
 function returnOf(info: Form8863FilingInfo): Result<{ figured: Form8863Figured; joint: boolean }> {
   const figured = info.form8863;
-  if (figured === undefined || figured.studentsMissing || info.filingStatus === undefined) {
+  if (figured === undefined || figured.totalsWait || info.filingStatus === undefined) {
     return undefined;
   }
   if (info.filingStatus === "married_filing_separately") return unsupported(SEPARATE_RETURN_GAP);
+  if (figured.claimedAsDependent === true) return unsupported(DEPENDENT_GAP);
   if (figured.aotcBarred === true && figured.americanOpportunity) return unsupported(AOTC_BAN_GAP);
   return { figured, joint: info.filingStatus === "married_filing_jointly" };
 }
 
 /*
- * Lines 3 and 14: Form 1040 line 11b, plus Form 4563 line 15 ("if you're
- * filing ... Form 4563 ... you must include on line 3 the amount of income
- * you excluded", irs-8863-inst-2025::sec::line-3::b01, line-14::b01); a gap with Form 2555.
+ * Lines 3 and 14: Form 1040 line 11b, plus Form 4563 line 15 and the income
+ * excluded from Puerto Rico ("if you're filing ... Form 4563, or are excluding
+ * income from Puerto Rico, you must include on line 3 the amount of income
+ * you excluded", irs-8863-inst-2025::sec::line-3::b01, line-14::b01; 26
+ * U.S.C. 25A(d)(3)); a gap with Form 2555. Waits while an amount is missing.
  */
 function magiOf(form: Accessor, info: Form8863FilingInfo): Result<number> {
   if (files(info, "form-2555")) return unsupported(MAGI_GAP);
-  return withForm4563Line15(numberOrBlank(form["form-1040.line.11b"]), info);
+  const puertoRico = info.form8863?.puertoRicoExcluded;
+  if (puertoRico === "waits") return undefined;
+  const withAmericanSamoa = withForm4563Line15(numberOrBlank(form["form-1040.line.11b"]), info);
+  if (withAmericanSamoa === undefined || puertoRico === undefined) return withAmericanSamoa;
+  return sum(withAmericanSamoa, puertoRico);
 }
 
 const isGap = (value: unknown): value is Unsupported =>

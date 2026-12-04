@@ -18,11 +18,20 @@ import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 type Fact = { key: string; category: string; value: unknown };
 
 const ELECTION = { decisionKey: "decisions.scope.must_file_8814", decision: true };
+/* The parents file jointly and the child lived with them (parent.ts; lawAudit.test.ts tests the rest). */
+const JOINT = { decisionKey: "decisions.scope.filing_status", decision: "married_filing_jointly" };
 
 const dependent = (slug: string, value: Partial<DependentFactValue>): Fact => ({
   key: makeDependentFactKey(slug),
   category: "dependents",
-  value: { firstName: "Fred", lastName: "Doe", relationship: "Son", ssn: "900111234", ...value },
+  value: {
+    firstName: "Fred",
+    lastName: "Doe",
+    relationship: "Son",
+    ssn: "900111234",
+    monthsLivedWithYou: 12,
+    ...value,
+  },
 });
 
 const income = (slug: string, value: ChildInvestmentIncomeFactValue): Fact => ({
@@ -39,7 +48,7 @@ const FRED_INCOME: ChildInvestmentIncomeFactValue = {
 };
 
 const resolve = (facts: Fact[], elected = true) =>
-  resolve8814Info(makeResolverInputs({ facts, decisions: elected ? [ELECTION] : [] }));
+  resolve8814Info(makeResolverInputs({ facts, decisions: elected ? [ELECTION, JOINT] : [JOINT] }));
 
 const fred = (
   dob: string,
@@ -83,7 +92,7 @@ describe("resolve8814Info", () => {
 
   describe("age at the end of 2025 (::b01, the January 1 rule in ::b02)", () => {
     it("a child born January 1, 2007 is 19: only a full-time student qualifies", () => {
-      expect(fred("01/01/2007", false).form8814Children?.[0]?.gap).toBe(
+      expect(fred("01/01/2007", false).form8814BarredChildren?.[0]?.reason).toBe(
         FORM_8814_GAPS.age19NotStudent,
       );
       expect(fred("01/01/2007", true).form8814Totals?.kind).toBe("figured");
@@ -94,7 +103,9 @@ describe("resolve8814Info", () => {
     });
 
     it("a child born January 1, 2002 is 24: no election, student or not", () => {
-      expect(fred("01/01/2002", true).form8814Children?.[0]?.gap).toBe(FORM_8814_GAPS.age24);
+      expect(fred("01/01/2002", true).form8814BarredChildren?.[0]?.reason).toBe(
+        FORM_8814_GAPS.age24,
+      );
       expect(fred("01/02/2002", true).form8814Totals?.kind).toBe("figured");
     });
 
@@ -121,7 +132,8 @@ describe("resolve8814Info", () => {
 
     it("other income, estimated tax or withholding stops the election", () => {
       const gapOf = (value: ChildInvestmentIncomeFactValue) =>
-        fred("06/15/2019", undefined, { ...FRED_INCOME, ...value }).form8814Children?.[0]?.gap;
+        fred("06/15/2019", undefined, { ...FRED_INCOME, ...value }).form8814BarredChildren?.[0]
+          ?.reason;
       expect(gapOf({ hadOtherIncome: true })).toBe(FORM_8814_GAPS.otherIncome);
       expect(gapOf({ estimatedTaxPaid: true })).toBe(FORM_8814_GAPS.estimatedTax);
       expect(gapOf({ federalTaxWithheld: 12 })).toBe(FORM_8814_GAPS.withholding);
@@ -131,16 +143,18 @@ describe("resolve8814Info", () => {
       expect(
         fred("06/15/2019", undefined, { taxableInterest: 13499 }).form8814Totals,
       ).toMatchObject({ kind: "figured", line12: 10799 });
-      expect(fred("06/15/2019", undefined, { taxableInterest: 13500 }).form8814Totals).toEqual({
-        kind: "unsupported",
-        reason:
-          "The child's interest and dividends (line 4) are $13,500 or more, so the child must file a return and Form 8814 is not filed.",
-      });
+      // A child who fails a condition gets no Form 8814: no totals, and the reason is kept.
+      const over = fred("06/15/2019", undefined, { taxableInterest: 13500 });
+      expect(over.form8814Totals).toBeUndefined();
+      expect(over.form8814BarredChildren?.[0]?.reason).toBe(
+        "The child's interest and dividends (line 4) are $13,500 or more, so the child must file a return and Form 8814 is not filed.",
+      );
     });
 
     it("a child with $1,350 or less is not required to file, so there is no election", () => {
       const at = fred("06/15/2019", undefined, { taxableInterest: 1350 });
-      expect(at.form8814Totals?.kind).toBe("unsupported");
+      expect(at.form8814Totals).toBeUndefined();
+      expect(at.form8814BarredChildren).toHaveLength(1);
       expect(fred("06/15/2019", undefined, { taxableInterest: 1351 }).form8814Totals).toMatchObject(
         {
           kind: "figured",

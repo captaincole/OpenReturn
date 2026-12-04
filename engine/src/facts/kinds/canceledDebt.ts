@@ -163,6 +163,22 @@ export interface TaxAttributesFactValue {
   otherQualifiedPropertyBasis?: number;
   /* Part of depreciableBasis: depreciable real property held immediately before the discharge (line 1d limit). */
   depreciableRealPropertyBasis?: number;
+  /*
+   * The aggregate basis of all property held immediately after the discharge,
+   * the home and other personal-use property included: the line 10a limit
+   * (irs-982-inst-2025::sec::line-10a::b01; 26 U.S.C. 1017(b)(2); Treas. Reg.
+   * 1.1017-1(b)(3)). Property sold or bought between the discharge and the end
+   * of 2025 makes it differ from the three beginning-of-2026 parts. Asked when
+   * a title 11 or insolvency exclusion can reduce basis.
+   */
+  propertyBasisAfterDischarge?: number;
+  /*
+   * In a title 11 case: the part of the beginning-of-2026 basis in property
+   * the debtor treats as exempt under section 522 of title 11, which line 10a
+   * does not reduce (26 U.S.C. 1017(c)(1); irs-982-inst-2025::sec::part-ii::b02).
+   * Asked when a title 11 exclusion can reduce basis.
+   */
+  exemptPropertyBasis?: number;
   /* Money held and all liabilities, immediately after the discharge (line 10a limit). */
   moneyAfterDischarge?: number;
   liabilitiesAfterDischarge?: number;

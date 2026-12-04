@@ -15,6 +15,7 @@ import {
   disabilityPensions,
   disabilityWages,
 } from "../../../federal/1040/disabilityPensions.js";
+import { passThroughEntitiesOnReturn } from "../../../federal/passThrough/items.js";
 import { netProfit } from "../../../federal/schedule-c/lines.js";
 import { sum } from "../../../money.js";
 import { factsInCategory, type ResolverInputs } from "../../../resolverInputs.js";
@@ -75,6 +76,20 @@ export const combatPay = (inputs: ResolverInputs) => box12Code(inputs, COMBAT_PA
 /* W-2 box 12 code II: Medicaid waiver payments excluded from income (lines 13 and 14). */
 export const medicaidWaiverPayments = (inputs: ResolverInputs) =>
   box12Code(inputs, MEDICAID_WAIVER_CODE);
+
+/*
+ * Worksheet 3 line 3: "the net profit (or loss) from federal Schedule K-1
+ * (Form 1065), box 14, code A", added across the K-1s on the return.
+ */
+export function partnerSelfEmploymentEarnings(inputs: ResolverInputs, joint: boolean): number {
+  return sum(
+    ...passThroughEntitiesOnReturn(inputs.facts, joint).entities.flatMap((entity) =>
+      entity.items
+        .filter((item) => item.type === "self_employment_earnings")
+        .map((item) => item.amount),
+    ),
+  );
+}
 
 /* Line 23a's "Wages not subject to California withholding": box 1 of the W-2s with no California box 15. */
 export function wagesOutsideCalifornia(inputs: ResolverInputs): number {

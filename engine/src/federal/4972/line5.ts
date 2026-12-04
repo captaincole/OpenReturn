@@ -10,7 +10,7 @@
 import type { RetirementDistributionFactValue } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
-import { choicesOf, form4972Copies } from "./copies.js";
+import { choicesOf, form4972Copies, isCorrective } from "./copies.js";
 import type { Form4972Copy } from "./filingInfo.js";
 import { resolve4972Info } from "./resolveInfo.js";
 
@@ -23,10 +23,13 @@ export interface PensionRowsAfterForm4972 {
   gap?: string;
 }
 
+/* The copy's Forms 1099-R; a corrective one is not on the form and stays on Form 1040 (copies.ts). */
 const rowsOfCopy = (inputs: ResolverInputs, copy: Form4972Copy) =>
-  copy.answers.distributionKeys.flatMap(
-    (key) => (inputs.factByKey.get(key) as RetirementDistributionFactValue | undefined) ?? [],
-  );
+  copy.answers.distributionKeys
+    .flatMap(
+      (key) => (inputs.factByKey.get(key) as RetirementDistributionFactValue | undefined) ?? [],
+    )
+    .filter((row) => !isCorrective(row));
 
 /* NUA Worksheet line F: ordinary income on line 5b when Part II goes alone (QUESTIONS.md). */
 const nuaOrdinaryOf = (copy: Form4972Copy) =>

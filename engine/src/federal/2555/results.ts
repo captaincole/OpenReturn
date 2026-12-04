@@ -62,7 +62,7 @@ export function line44Of(
   if (gap !== undefined) return unsupported(gap);
   const lines = filer.exclusion;
   if (lines?.line43 === undefined) return undefined;
-  if (lines.selfEmployment === "waiting") return undefined;
+  if (lines.selfEmployment === "waiting" || lines.relatedDeductionsWait) return undefined;
   if (lines.selfEmployment === "other") return unsupported(SELF_EMPLOYMENT_ELSEWHERE);
   if (lines.selfEmployment === "none") {
     return line44Amount(lines.line43, lines.line27, lines.relatedDeductions);
