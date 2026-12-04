@@ -15,6 +15,7 @@
 import { bornBeforeJan2Of } from "../../birthDate.js";
 import {
   getChildInvestmentIncomeFacts,
+  lessNomineeAmounts,
   makeDependentFactKey,
   type ChildInvestmentIncomeFact,
   type ChildInvestmentIncomeFactValue,
@@ -100,14 +101,20 @@ function lineConditions(
   ];
 }
 
-/* Lines 1a–3 from the fact, whole dollars, blank when none. */
+/*
+ * Lines 1a–3 from the fact, whole dollars, blank when none. Lines 1a, 2a and 3
+ * leave out what the child received as a nominee: "Do not include amounts
+ * received as a nominee in the total" (irs-8814-inst-2025::sec::line-1a::b01,
+ * ::line-2a::b01, ::line-3::b03), the rule FTB 3803 shares (lessNomineeAmounts).
+ */
 export function form8814InputsOf(income: ChildInvestmentIncomeFactValue) {
+  const own = lessNomineeAmounts(income);
   return {
-    line1a: wholeDollarsOrBlank(income.taxableInterest),
+    line1a: wholeDollarsOrBlank(own.taxableInterest),
     line1b: wholeDollarsOrBlank(income.taxExemptInterest),
-    line2a: wholeDollarsOrBlank(income.ordinaryDividends),
+    line2a: wholeDollarsOrBlank(own.ordinaryDividends),
     line2b: wholeDollarsOrBlank(income.qualifiedDividends),
-    line3: wholeDollarsOrBlank(income.capitalGainDistributions),
+    line3: wholeDollarsOrBlank(own.capitalGainDistributions),
   };
 }
 

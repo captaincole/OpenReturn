@@ -132,6 +132,29 @@ export interface ChildInvestmentIncomeFactValue {
   higherCaliforniaTaxableIncome?: boolean;
 }
 
+/*
+ * The child's own interest, ordinary dividends and capital gain distributions:
+ * the totals less what the child received as a nominee, which both Form 8814
+ * and FTB 3803 leave out (nomineeInterest above). Cents kept; undefined when
+ * the total is.
+ */
+export function lessNomineeAmounts(income: ChildInvestmentIncomeFactValue): {
+  taxableInterest?: number;
+  ordinaryDividends?: number;
+  capitalGainDistributions?: number;
+} {
+  const less = (total: number | undefined, nominee: number | undefined) =>
+    total === undefined ? undefined : total - (nominee ?? 0);
+  return {
+    taxableInterest: less(income.taxableInterest, income.nomineeInterest),
+    ordinaryDividends: less(income.ordinaryDividends, income.nomineeOrdinaryDividends),
+    capitalGainDistributions: less(
+      income.capitalGainDistributions,
+      income.nomineeCapitalGainDistributions,
+    ),
+  };
+}
+
 export interface ChildInvestmentIncomeFact {
   dependentSlug: string;
   income: ChildInvestmentIncomeFactValue;

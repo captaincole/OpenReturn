@@ -185,3 +185,29 @@ describe("8814-F3: the parent who may make the election", () => {
     expect(info.form8814BarredChildren?.[0]?.reason).toBe(FORM_8814_GAPS.notParent);
   });
 });
+
+describe("join with FTB 3803: nominee amounts", () => {
+  it("$500 of the child's $3,000 interest received as a nominee: line 1a is $2,500, so line 6 is $0", () => {
+    const info = resolve([
+      dependent("anna"),
+      income("anna", { ...INTEREST_3000, nomineeInterest: 500 }),
+    ]);
+    expect(info.form8814Children?.[0]?.lines?.line1a).toBe(2500);
+    expect(info.form8814Totals).toMatchObject({ kind: "figured", line12: 0 });
+  });
+
+  it("nominee dividends and capital gain distributions come off lines 2a and 3", () => {
+    const info = resolve([
+      dependent("anna"),
+      income("anna", {
+        ordinaryDividends: 3000,
+        qualifiedDividends: 2000,
+        capitalGainDistributions: 800,
+        nomineeOrdinaryDividends: 400,
+        nomineeCapitalGainDistributions: 300,
+      }),
+    ]);
+    expect(info.form8814Children?.[0]?.lines?.line2a).toBe(2600);
+    expect(info.form8814Children?.[0]?.lines?.line3).toBe(500);
+  });
+});
