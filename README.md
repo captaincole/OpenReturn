@@ -30,7 +30,7 @@ OpenReturn prepares your US federal and California return, or an estimate, on yo
 
 ## Have we solved taxes yet?
 
-Not yet. The table shows how far the form engine is.
+Provisionally, Yes! We are still validating our results, but we have a 100% complete Tax Engine for 2025.
 
 <!-- solved-table:start -->
 |  | Federal 2025 | California 2025 |
