@@ -26,9 +26,9 @@ export const PRIOR_YEAR_KEYS = {
    * 2024, the filer had no federal tax liability, was a U.S. citizen or
    * resident alien for the whole year, and the 2024 tax year was (or would
    * have been, had a return been required) a full 12 months. On a 2025 joint
-   * return, both spouses. Then no estimated tax penalty applies and Form 2210
-   * does not file (irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01;
-   * 26 U.S.C. 6654(e)(2)). With a 12-month 2024 return, line 8 takes the
+   * return, both spouses. Then no estimated tax penalty applies and neither
+   * Form 2210 nor Form 2210-F files (irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01;
+   * irs-2210f-inst-2025::sec::exceptions-to-the-penalty::b01; 26 U.S.C. 6654(e)(2)). With a 12-month 2024 return, line 8 takes the
    * stated 2024 tax instead, and a tax of 0 gives no penalty.
    */
   noLiabilityFullYearResident: "prior_year.no_liability_full_year_resident",

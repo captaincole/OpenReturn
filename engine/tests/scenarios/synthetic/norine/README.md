@@ -4,7 +4,7 @@ Norine Halloway is single and lives in Spokane, Washington, all year. Every name
 
 On April 1, 2025 she buys the practice of Brightwater Bookkeeping LLC for $140,000 and runs it on Schedule C. The purchase agreement lists each class's value: cash $5,000 (Class I), a certificate of deposit $20,000 (Class II), receivables $25,000 (Class III) and the customer list $60,000 (Class VI). It states no value for goodwill. The seller keeps its furniture, so Classes IV and V are 0.
 
-She also files a supplemental statement for a 2023 purchase: its earn-out added $5,000 to the price in 2025. The 2023 price was below the classes' value, so the increase goes to Class III.
+She also files a supplemental statement for a 2023 purchase: its earn-out added $5,000 to the price in 2025. The 2023 price was below the classes' value, so the increase goes to Class III, the agency's installment notes. She still holds every note, so the increase is basis, not a 2025 gain or loss.
 
 The scenario covers:
 

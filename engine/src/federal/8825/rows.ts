@@ -27,8 +27,25 @@ const OTHER_INFO_CODES: ReadonlySet<EntityRentalOtherInfoCode> = new Set([
 const isAmount = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
-const isDayCount = (value: unknown): boolean =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0;
+/* 2025 has 365 days: neither count, nor the two together, can pass it. */
+const DAYS_IN_YEAR = 365;
+
+const isDayCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= DAYS_IN_YEAR;
+
+function areDaysComplete(value: EntityRentalPropertyValue): boolean {
+  const { fairRentalDays, personalUseDays } = value;
+  if (!isDayCount(fairRentalDays) || !isDayCount(personalUseDays)) return false;
+  return fairRentalDays + personalUseDays <= DAYS_IN_YEAR;
+}
+
+/*
+ * With personal use, the expenses must be stated after any section 280A limit
+ * (facts/kinds/entityRental.ts): the engine never figures the entity's own
+ * return, so it asks rather than deduct a dwelling unit's whole expenses.
+ */
+const isPersonalUseAnswered = (value: EntityRentalPropertyValue): boolean =>
+  value.personalUseDays === 0 || value.expensesAfterSection280A === true;
 
 const hasText = (value: unknown): boolean => typeof value === "string" && value.trim() !== "";
 
@@ -41,8 +58,8 @@ export function isPropertyComplete(value: EntityRentalPropertyValue | undefined)
     hasText(value.address) &&
     isPropertyTypeComplete(value) &&
     codes.every((entry) => OTHER_INFO_CODES.has(entry.code)) &&
-    isDayCount(value.fairRentalDays) &&
-    isDayCount(value.personalUseDays) &&
+    areDaysComplete(value) &&
+    isPersonalUseAnswered(value) &&
     isAmount(value.grossRents) &&
     optionalAmounts.every((amount) => amount === undefined || isAmount(amount))
   );

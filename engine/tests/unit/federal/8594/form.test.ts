@@ -155,6 +155,57 @@ describe("Form 8594 the purchaser's Classes VI and VII (Form 4562 line 42)", () 
   });
 });
 
+/*
+ * Law audit 8594-F1: the anti-churning rules (usc-26-2025::sec::s197::f-9-A)
+ * keep goodwill held by the purchaser or a related person from July 25, 1991
+ * through August 10, 1993 from being amortized.
+ */
+describe("Form 8594 the anti-churning rules", () => {
+  it("leaves the excluded part off line 42", () => {
+    const run = evaluate([business(), acquisition("buy", { antiChurningExcluded: 30000 })]);
+    expect(run.value("form-4562", "2.line.42_row1_amortizable_amount")).toBe(60000);
+    // 60,000 ÷ 180 × 9 months.
+    expect(run.value("form-4562", LINE_42)).toBe(3000);
+  });
+
+  it("all of it excluded: no line 42, and Schedule C line 31 keeps the amount", () => {
+    const run = evaluate([business(), acquisition("buy", { antiChurningExcluded: 90000 })]);
+    expect(run.files("form-4562")).toBe(false);
+    expect(run.value("schedule-c", LINE_31)).toBe(144300);
+  });
+
+  it("asks the fact again while the answer is missing, and adds no cost", () => {
+    const run = evaluate([business(), acquisition("buy", { antiChurningExcluded: undefined })]);
+    expect(run.pending).toContain(makeAssetAcquisitionFactKey("buy"));
+    expect(run.files("form-4562")).toBe(false);
+  });
+
+  it("asks again when the excluded part is more than Classes VI and VII", () => {
+    const run = evaluate([business(), acquisition("buy", { antiChurningExcluded: 90001 })]);
+    expect(run.pending).toContain(makeAssetAcquisitionFactKey("buy"));
+    expect(run.reason("schedule-c", LINE_13)).toContain("anti-churning");
+  });
+});
+
+/*
+ * Law audit 8594-F2: amortization starts "with the later of (a) the month the
+ * intangibles were acquired, or (b) the month the trade or business ... begins"
+ * (irs-4562-inst-2025::sec::line-42::b07).
+ */
+describe("Form 8594 a business that begins after the purchase", () => {
+  it("starts the 180 months in the month the business begins", () => {
+    const run = evaluate([business(), acquisition("buy", { businessBeganOn: "2025-07-10" })]);
+    expect(run.value("form-4562", "2.line.42_row1_date_begins")).toBe("07/10/2025");
+    // 90,000 ÷ 180 × 6 months (July to December).
+    expect(run.value("form-4562", LINE_42)).toBe(3000);
+  });
+
+  it("a start in the month of the purchase changes nothing", () => {
+    const run = evaluate([business(), acquisition("buy", { businessBeganOn: "2025-04-20" })]);
+    expect(run.value("form-4562", LINE_42)).toBe(4500);
+  });
+});
+
 describe("Form 8594 gaps on the receiving lines", () => {
   it("the purchaser's Class V: Schedule C line 13 and what reads it are a named gap", () => {
     const run = evaluate([
@@ -226,6 +277,40 @@ describe("Form 8594 answers it asks for", () => {
       "attached statement",
     );
     expect(run.value("form-8594", "0.line.6_license_covenant_or_agreement_no")).toBeUndefined();
+  });
+});
+
+/*
+ * Law audit 8594-F3: "If an asset has been disposed of ... by the purchaser
+ * before the increase occurs, any amount allocated to that asset ... must be
+ * properly taken into account under principles of tax law applicable when
+ * part of the cost of an asset ... is paid after the asset has been disposed
+ * of" (irs-8594-inst-2025::sec::when-to-file::b10; 26 CFR 1.338-7(d)).
+ */
+describe("Form 8594 a purchaser's later change to Classes II and III", () => {
+  const withAnswer = (disposedBeforeChange: boolean | undefined) => ({
+    ...acquisition("later"),
+    value: { ...earnOut, supplemental: { ...earnOut.supplemental!, disposedBeforeChange } },
+  });
+
+  it("asks whether an asset it reaches was disposed of before the change", () => {
+    const run = evaluate([business(), withAnswer(undefined)]);
+    expect(run.pending).toContain(makeAssetAcquisitionFactKey("later"));
+  });
+
+  it("assets still held: the change is basis, and no 2025 line changes", () => {
+    const run = evaluate([business(), withAnswer(false)]);
+    expect(run.pending).not.toContain(makeAssetAcquisitionFactKey("later"));
+    expect(run.files("form-4797")).toBe(false);
+    expect(run.value("schedule-c", LINE_31)).toBe(144300);
+  });
+
+  it("an asset disposed of before the change: Form 4797 carries the named gap", () => {
+    const run = evaluate([business(), withAnswer(true)]);
+    expect(run.files("form-4797")).toBe(true);
+    expect(run.reason("form-4797", "0.line.7_net_section_1231_gain_loss")).toContain(
+      "disposed of before it",
+    );
   });
 });
 

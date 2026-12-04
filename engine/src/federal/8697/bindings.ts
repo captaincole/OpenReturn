@@ -135,8 +135,10 @@ const BINDINGS: Record<string, Binding> = {
   "0.header.filing_year_ending": planLine(() => FILING_YEAR_ENDING),
   "0.header.name": planLine((_, info) => namesOnReturn(info)),
   "0.header.a_identifying_number": planLine((_, info) => info.taxpayerSSN),
-  // MANUAL EDIT: the address only when the form is filed separately, for a refund (::filing-year::b01).
-  "0.header.street_address": addressLine((info) => info.homeAddressLine1),
+  // MANUAL EDIT: the address only when filed separately, for a refund, with the unit number after the street (::filing-year::b01).
+  "0.header.street_address": addressLine((info) =>
+    info.homeAddressApt ? `${info.homeAddressLine1} ${info.homeAddressApt}` : info.homeAddressLine1,
+  ),
   "0.header.city_or_town": addressLine((info) => info.homeAddressCity),
   "0.header.state_or_province": addressLine((info) => info.homeAddressState),
   "0.header.zip_or_postal_code": addressLine((info) => info.homeAddressZip),

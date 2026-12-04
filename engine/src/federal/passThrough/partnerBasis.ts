@@ -304,7 +304,11 @@ function allocate(basis: number, amounts: number[]): number[] {
  * the worksheet, the one place the partner's basis is figured, so that Form
  * 7217 and the loss limit read one number; the K-1 gives no income by date.
  * Cash on box 19 code A that no Form 7217 names is taken as a draw at year
- * end, after every Form 7217 (Form 7217 QUESTIONS.md).
+ * end, after every Form 7217 (Form 7217 QUESTIONS.md), unless a distribution
+ * fact states it as money paid before its date (moneyBefore; law audit
+ * 7217-F2). The regulation backs the year-end basis: "The determination of
+ * the adjusted basis of a partnership interest is ordinarily made as of the
+ * end of a partnership taxable year" (cfr-26-2025::sec::s1.705-1::a-1).
  */
 export type PartnerDistributionsOutcome =
   | { kind: "figured"; line7: number; forms: Form7217Figures[] }
@@ -407,9 +411,14 @@ export function partnerBasisGaps(
   const title = entityTitle(entity);
   const { lines, rows } = figures;
   const gaps: string[] = [];
+  const dateGain = distributionGain(entity);
   if (lines.line11b > 0) {
     gaps.push(
       `${title}: distributions and a decrease in liabilities of $${lines.line10} are more than the partner's basis of $${lines.line7}; the $${lines.line11b} above basis is a gain (the Partner's Basis Worksheet line 11b), which the engine does not add from a K-1.`,
+    );
+  } else if (dateGain > 0) {
+    gaps.push(
+      `${title}: money distributed, or deemed distributed under section 752(b), on a Form 7217 date was more than the partner's basis immediately before it; the $${dateGain} above basis is a gain on that date (Form 7217 line 7; 26 U.S.C. 731(a); irs-1065k1-inst-2025::sec::box-19-distributions::b02), even when later increases leave the worksheet's line 11b at 0, and the engine does not add it from a K-1.`,
     );
   }
   if (totalOf(entity.items, "nondeductible_expenses") > lines.line11a) {
@@ -430,6 +439,13 @@ export function partnerBasisGaps(
     );
   }
   return gaps;
+}
+
+/* The gain of the K-1's Forms 7217 on their dates: each line 7, and money stated before a date above the basis then. */
+function distributionGain(entity: PassThroughEntity): number {
+  const chain = partnerDistributions(entity);
+  if (chain.kind !== "figured") return 0;
+  return sum(...chain.forms.map((form) => form.partI.line7 + form.earlierGain));
 }
 
 /* A Form 7217 of the K-1 is in complete liquidation of the interest (its line 1). */

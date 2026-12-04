@@ -1,5 +1,6 @@
 import { getLookBackFact, LOOK_BACK_FACT_KEY } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { depositOf } from "./deposit.js";
 import type { Form8697FilingInfo } from "./filingInfo.js";
 import { planForm8697 } from "./plan.js";
 
@@ -28,7 +29,14 @@ export function resolve8697Info(inputs: ResolverInputs): Form8697FilingInfo {
   const filed = { mustFile: { "form-8697": mustFile } };
   if (mustFile.value !== true) return filed;
   if (fact === undefined) return { ...filed, missingInputs: { "form-8697": [LOOK_BACK_FACT_KEY] } };
-  return { ...filed, form8697: planForm8697(fact.value) };
+  const plan = planForm8697(fact.value);
+  const asksForAccount =
+    plan.totals?.net.refund !== undefined && depositOf(fact.value.refundDeposit) === "invalid";
+  return {
+    ...filed,
+    missingInputs: { "form-8697": asksForAccount ? [LOOK_BACK_FACT_KEY] : [] },
+    form8697: plan,
+  };
 }
 
 /*

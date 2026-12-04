@@ -66,9 +66,24 @@ export interface EntityRentalPropertyValue {
   otherTypeDescription?: string;
   /* Column (c): "only required for partnerships and S corporations that have a Schedule M-3 filing requirement" (::line-1::b02). Absent: blank. */
   otherInformation?: EntityRentalOtherInfo[];
-  /* Column (d): days rented at fair market value; column (e): days of personal use (::allowable-codes-for-other-information::b01). */
+  /*
+   * Column (d): days rented at fair market value; column (e): days of personal
+   * use (::allowable-codes-for-other-information::b01). Each at most 365, and
+   * together at most 365: 2025 has 365 days.
+   */
   fairRentalDays: number;
   personalUseDays: number;
+  /*
+   * Asked when column (e) is above 0: true when lines 3 to 17 are what the
+   * entity deducts after any section 280A limit ("For details, see section
+   * 280A", ::allowable-codes-for-other-information::b01). An S corporation
+   * deducts only the fair-rental share of a dwelling unit's expenses, and no
+   * more than the rent when it used the unit as a residence (26 U.S.C.
+   * 280A(c)(5), (e)); a partnership, which section 280A(a) does not name,
+   * states its expenses whole. The engine does not figure the entity's limit,
+   * so any other answer is asked again.
+   */
+  expensesAfterSection280A?: boolean;
   /* Line 2a, gross rents: 0 for a property with no rent in 2025. */
   grossRents: number;
   /* Line 2b, "other income related to rental real estate activity" (::line-2::b01). Absent: none. */

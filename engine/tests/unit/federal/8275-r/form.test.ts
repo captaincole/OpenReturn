@@ -205,6 +205,44 @@ describe("column (f)", () => {
     expect(run.value("0.part1.6_amount_col_f")).toBe(6500);
   });
 
+  /*
+   * Law audit 8275-r-F3: "Enter ... the amount of the item(s) in column (f)"
+   * (irs-8275r-inst-2025::sec::part-i::b02); "Be sure to provide all of the
+   * information requested" (::specific-instructions::b01).
+   */
+  const seventhNaming = (amountFieldId: string) => {
+    const short = { ...educationItem!, description: "Course", explanation: "Facts; invalid." };
+    const items = [...Array.from({ length: 6 }, () => short), { ...short, amountFieldId }];
+    return disclosure("many", { items });
+  };
+
+  it("a named line on a form that is not on the return is a gap, on lines 1 to 6 and in Part IV", () => {
+    const named = "schedule-f.0.line.9_gross_income";
+    const first = evaluate([...otherFacts, oneItem({ amountFieldId: named })]);
+    expect(first.files("schedule-f")).toBe(false);
+    expect(first.field(AMOUNT_1)).toMatchObject(UNSUPPORTED);
+    const seventh = evaluate([...otherFacts, seventhNaming(named)]);
+    expect(seventh.field("1.part4.explanations_row1")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("a named line that is a gap leaves the Part IV rows blank behind it, not printed without (f)", () => {
+    const facts = otherFacts.map((fact) =>
+      fact.key === "business.varrowmere-data"
+        ? {
+            ...fact,
+            value: { ...(fact.value as object), expenses: { depreciation: 500 }, depreciation: {} },
+          }
+        : fact,
+    );
+    const run = evaluate([...facts, seventhNaming("schedule-c.0.line.13")]);
+    expect(
+      run.result.forms
+        .get("schedule-c")
+        ?.fields.find((each) => each.fieldId === "schedule-c.0.line.13")?.result,
+    ).toMatchObject(UNSUPPORTED);
+    expect(run.field("1.part4.explanations_row1")?.ok).toBe(false);
+  });
+
   it("an explanation that needs more than 28 rows of Part IV makes every row a gap", () => {
     const long = Array.from({ length: 700 }, (_, index) => `word${index}`).join(" ");
     const run = evaluate([...otherFacts, oneItem({ explanation: long })]);
@@ -299,8 +337,28 @@ describe("Form 8275-R copies", () => {
     expect(forms).toHaveLength(2);
     expect(forms.map((form) => form.get(`${FORM}.0.part1.1_item_or_group_col_b`))).toEqual([
       "Interest",
-      "K-1 loss",
+      "See Part IV",
     ]);
+  });
+
+  /*
+   * Law audit 8275-r-F2: "If any item you disclose is from a pass-through
+   * entity, you must identify the item as such" (irs-8275r-inst-2025::sec::part-i::b01).
+   */
+  it("the partnership's copy names each item a pass-through item in column (b)", () => {
+    const second = copies(base.facts)[1]!;
+    expect(second.get(`${FORM}.1.part4.explanations_row1`)).toBe(
+      "Part I, line 1, column (b): Pass-through item: K-1 loss",
+    );
+  });
+
+  it("a name that already says pass-through is kept", () => {
+    const named = {
+      ...entityValue,
+      items: [{ ...entityValue.items[0]!, itemName: "Pass-through" }],
+    };
+    const facts = [...otherFacts, ownTemplate!, { ...entityTemplate!, value: named }];
+    expect(copies(facts)[1]!.get(`${FORM}.0.part1.1_item_or_group_col_b`)).toBe("Pass-through");
   });
 
   it("the partnership's copy prints Part III and reads Schedule E line 28", () => {

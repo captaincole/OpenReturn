@@ -58,6 +58,7 @@ function computed(read: (figures: Form7217Figures) => unknown, after751b = true)
     const outcome = copyOf(info)?.outcome;
     if (!outcome || outcome.kind === "waiting") return undefined;
     if (outcome.kind === "unsupported") return unsupported(outcome.reason);
+    if (outcome.figures.basisGap) return unsupported(outcome.figures.basisGap);
     const gap = outcome.figures.section751bGap;
     if (after751b && gap) return unsupported(gap);
     return read(outcome.figures);
