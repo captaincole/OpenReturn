@@ -17,6 +17,7 @@ Form 4970 figures the extra tax on trust income that a trust kept in earlier yea
 
 - Text: "Beneficiaries who received an accumulation distribution from certain domestic trusts that were created before March 1, 1984, must file Form 4970. For details, see section 665(c)." (`who-must-file::b01`)
 - Done: a domestic trust created before March 1, 1984, whose Schedule J Part IV shows a throwback year, files the form. "Certain" is not tested: the trustee issues Part IV only when the throwback rules apply to the trust.
+- Section 665(c)(2)(B) (law audit 4970-F2, 2026-12-02): such a trust is a qualified trust, with no throwback, when "it is established that the trust would not be aggregated with other trusts under section 643(f)". Done: the trust fact's `notAggregatedUnder643f: true` files no Form 4970. Absent means not established, as the statute puts it, so no new question; whether Cade should ask it is for a person (seaine states no other trust, and a Yes would take her Form 4970 off).
 - A domestic trust that used to be foreign: the text sends the reader to Rev. Rul. 91-6. Not now: the library does not hold the ruling, so the form is a gap.
 
 ### 3. No year left on line 8 (done)
@@ -52,7 +53,7 @@ Form 4970 figures the extra tax on trust income that a trust kept in earlier yea
 ### 9. The multiple trust rule (done, with a gap)
 
 - Text: "only count as trusts those trusts for which the sum of this accumulation distribution and any earlier accumulation distributions from the trust ... is $1,000 or more" (`line-4::b01`).
-- Done: the beneficiary states, for each throwback year, how many other trusts count. With two or more, that year's taxes leave line 4, and so lines 5, 7 and 27. The year still counts on line 8. The engine does not test the current trust against the $1,000.
+- Done: the beneficiary states, for each throwback year, how many other trusts count. With two or more, that year's taxes leave line 4, and so lines 5, 7 and 27. The year still counts on line 8. The current trust counts only when its column (a) and its earlier accumulation distributions considered made in the same year reach $1,000 (26 U.S.C. 667(c)(2); law audit 4970-F1): under $1,000 with two or more other trusts, the row's `earlierFromThisTrust` is asked.
 - Not now: line 2 says "if the multiple trust rule applies, see the instructions for line 4" (`line-2::b01`), and the line 4 text says nothing about line 2. A year before 21 under the rule is a gap.
 
 ### 10. Lines 20 and 22 are stated amounts (done)
@@ -79,6 +80,7 @@ Form 4970 figures the extra tax on trust income that a trust kept in earlier yea
 ### 14. More than one trust, estate taxes, foreign trusts (not now)
 
 - See "Proposals for a discussion". Each case is a gap on the form and on Schedule 2 line 17l, so the tax is never silently left off.
+- A foreign trust's distribution in the same year (law audit 4970-F3): item G counts it, and when its fact comes first (considered made first), lines 13 to 28 of the domestic trust's form are a gap: line 13 includes its amounts (`line-13::b01`).
 
 ## Pattern change
 

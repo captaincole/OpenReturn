@@ -36,6 +36,7 @@ const fact = (category: string, key: string, value: unknown, sourceNote: string)
 export const CHESA = {
   firstName: "Chesa",
   middleInitial: "L",
+  middleName: "Lenore",
   lastName: "Varrow",
   ssn: "400-00-4560",
   dob: "02/11/1994",
@@ -89,11 +90,12 @@ export const TOBIN_SLUG = "tobin-varrow";
 /*
  * Tobin: Chesa opens his account and elects the $1,000 pilot program
  * contribution. He is a U.S. citizen, Chesa expects him to be her qualifying
- * child for 2026, and no pilot election was made for him before.
+ * child for 2026, and no Trump account or pilot election was made for him before.
  */
 export const TOBIN_ELECTION: TrumpAccountElectionFactValue = {
   middleName: "Rhys",
   openAccount: true,
+  priorAccountElection: false,
   pilotContribution: true,
   usCitizen: true,
   anticipatedQualifyingChild: true,
@@ -120,6 +122,8 @@ const STATED = "Stated by Chesa.";
 export const chesaFacts: TaxFactRow[] = [
   idFact("name.first", CHESA.firstName),
   idFact("name.middle_initial", CHESA.middleInitial),
+  // Form 4547 Part I prints the full middle name, as on her social security card.
+  idFact("name.middle", CHESA.middleName),
   idFact("name.last", CHESA.lastName),
   idFact("ssn", CHESA.ssn),
   idFact("dob", CHESA.dob),

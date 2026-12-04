@@ -1,5 +1,6 @@
 import {
   CA_PTE_CREDIT_CARRYOVER_KEY,
+  CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY,
   getCaPteElectiveCreditFacts,
   type CaPteElectiveCreditFact,
 } from "../../../facts/index.js";
@@ -68,18 +69,23 @@ export function resolve3804CRInfo(inputs: ResolverInputs): Form3804CRFilingInfo 
     ],
   });
   const files = resolution.value === true;
+  const throughSmllc = inputs.factByKey.get(CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY);
+  const smllcAnswer = typeof throughSmllc === "boolean" ? throughSmllc : undefined;
+  const asksSmllc = (carryover ?? 0) > 0 && smllcAnswer === undefined;
   return {
     mustFile: { "form-3804-cr": resolution },
-    /* Each row while an answer inside it is missing, and line 2 always. */
+    /* Each row while an answer inside it is missing, line 2 always, and the SMLLC answer with a carryover. */
     missingInputs: {
       "form-3804-cr": files
         ? [
             ...rows.filter((row) => !complete(row)).map((row) => row.factKey),
             ...(carryover === undefined ? [CA_PTE_CREDIT_CARRYOVER_KEY] : []),
+            ...(asksSmllc ? [CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY] : []),
           ]
         : [],
     },
     pteCreditRows: files ? rows : [],
     pteCreditCarryover: files ? carryover : undefined,
+    pteCreditCarryoverThroughSmllc: files && (carryover ?? 0) > 0 ? smllcAnswer : undefined,
   };
 }

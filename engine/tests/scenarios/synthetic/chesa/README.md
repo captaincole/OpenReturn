@@ -21,7 +21,7 @@ Forms that file: Form 1040, Schedule 8812, Form 4547.
 
 | Line | Rule | Value |
 | --- | --- | --- |
-| 4547 Part I | Chesa, the elector: name, SSN, home address, date of birth, phone, email | Chesa L Varrow, 400-00-4560 |
+| 4547 Part I | Chesa, the elector: name (the full middle name, as on her social security card), SSN, home address, date of birth, phone, email | Chesa Lenore Varrow, 400-00-4560 |
 | 4547 lines 1a to 4, column (i) | the dependent fact; middle name from the election | Tobin Rhys Varrow, 400-00-4561, 06/03/2025, Son |
 | 4547 line 5 (i) | lives at the Part I address | checked; 5a to 5i blank |
 | 4547 line 6 (i) | opens the account; line 7 checked authorizes it | checked |

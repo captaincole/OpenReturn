@@ -23,8 +23,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 4. Railroad retirement (RRTA) compensation on line 8
 
 - Source: line 8 adds RRTA compensation subject to the 6.2% rate, up to $176,100 (irs-4137-form-2025::sec::line-8::b01).
-- Default: the engine has no RRTA facts, so line 8 is W-2 boxes 3 and 7 only (as Schedule SE line 8a does). Tips from RRTA work do not go on this form at all (what-s-new::b04).
-- Changes dollars: yes, for a filer with RRTA compensation. That filer is not modeled.
+- Settled (law audit 4137-F1, F2, 2026-12-02): line 8 adds the box 14 "RRTA compensation" of the person's railroad W-2s (read as Form 8959 reads it, `federal/8959/railroad.ts`), not more than $176,100. A railroad W-2 with no such entry makes line 8 wait and Cade is asked about the W-2. Tips from an employer whose W-2 is a railroad W-2 do not go on this form (what-s-new::b04); they stay on Form 1040 line 1c.
+- Changes dollars: yes, for a filer with RRTA compensation and tips from other work.
 
 ## 5. The "1.45% tips" note next to line 10
 

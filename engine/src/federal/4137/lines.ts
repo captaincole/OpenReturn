@@ -100,19 +100,35 @@ function medicareLines(rows: ReadonlyArray<TipRow>) {
 }
 
 /*
+ * The part of one row's government-employee tips that is in line 6: "If line 6
+ * includes tips you received for work you did as a federal, state, or local
+ * government employee ... subtract the amount of those tips"
+ * (irs-4137-form-2025::sec::line-10::b01). Tips the employee reported (column
+ * (d)) and tips of months under $20 (line 5) are not in line 6, so the row
+ * gives at most its own unreported tips of $20 months.
+ */
+function medicareOnlyInLine6(row: TipRow): number {
+  if (row.medicareOnly === undefined) return 0;
+  const inLine6 = atLeast(0, row.received - row.reported - sum(row.under20));
+  return Math.min(row.medicareOnly, inLine6);
+}
+
+/*
  * Line 10: the smaller of line 6 or line 9. Government-employee tips that owed
  * only the 1.45% Medicare tax come off line 6 "only for the purpose of
- * comparing lines 6 and 9" (irs-4137-form-2025::sec::line-10::b01).
+ * comparing lines 6 and 9" (irs-4137-form-2025::sec::line-10::b01). Each row
+ * gives only its tips in line 6; the cents are kept and the total rounded.
  */
 export function line10Of(line6: number, line9: number, rows: ReadonlyArray<TipRow>): number {
-  const medicareOnly = roundDollars(sum(...rows.map((row) => row.medicareOnly)));
+  const medicareOnly = roundDollars(sum(...rows.map(medicareOnlyInLine6)));
   return Math.min(atLeast(0, line6 - medicareOnly), line9);
 }
 
 /*
  * Lines 2 through 13 of one person's Form 4137, from every row (also rows the
- * form has no room for). Line 8 is the person's W-2 boxes 3 and 7 (a document
- * sum: cents kept, the total rounded); while it waits, lines 8 through 11 and
+ * form has no room for). Line 8 is the person's W-2 boxes 3 and 7 and RRTA
+ * compensation (a document sum: cents kept, the total rounded; resolveInfo.ts);
+ * while it waits, lines 8 through 11 and
  * 13 wait too. Lines 11 and 12 round to the nearest dollar.
  */
 export function form4137Lines(
