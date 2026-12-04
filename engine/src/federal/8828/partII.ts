@@ -12,10 +12,11 @@ export type PartII = RecaptureLines & { line15: number; line16: number };
 export function partIILines(
   lines: Form8828FactLines,
   agi: number | undefined,
-  taxExemptInterest: number,
+  taxExemptInterest: number | undefined,
 ): PartII | undefined {
   const { gain, line16, line19, line20, gainIncludedInIncome } = lines;
   if (gain.line14 === undefined || agi === undefined) return undefined;
+  if (taxExemptInterest === undefined) return undefined;
   if (line16 === undefined || line20 === undefined) return undefined;
   const line15 = modifiedAgi(agi, taxExemptInterest, gainIncludedInIncome);
   const recapture = recaptureLines({ line14: gain.line14, line15, line16, line19, line20 });
