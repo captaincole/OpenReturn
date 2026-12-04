@@ -76,6 +76,8 @@ export const ILSABET: DependentFactValue = {
   usCitizenOrResident: true,
   grossIncome: 2400,
   multipleSupportAgreement: true,
+  // Form 2120 condition 4, the joint return test: she is widowed and filed no 2025 return.
+  filedJointReturn: false,
 };
 
 export const ILSABET_SLUG = "ilsabet-tallowmere";

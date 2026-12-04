@@ -1,10 +1,12 @@
 import {
   SPOUSE_KEYS,
+  claimantOf,
+  dependentStatus,
+  form8332ReleaseApplies,
   getDependentFacts,
   getForm8332ReleaseFacts,
   getForm8332RevocationFacts,
   isClaimedDependent,
-  livedWithTaxpayerOverHalfYear,
   makeForm8332FactKey,
   type DependentFact,
   type Form8332Parent,
@@ -21,6 +23,7 @@ import type { Form8332FilingInfo } from "./filingInfo.js";
 import {
   TAX_YEAR,
   releaseCopy,
+  releaseCovers,
   revocationCopy,
   revocationEffectiveFor,
   type Form8332Copy,
@@ -51,15 +54,17 @@ interface ChildForm {
 
 /*
  * A noncustodial parent's copy: the custodial parent released the claim
- * (form8332Release) for a child who did not live with this filer more than
- * half the year. "The noncustodial parent must attach this form or similar
+ * (form8332Release). "The noncustodial parent must attach this form or similar
  * statement to his or her tax return each year the exemption is claimed"
  * (irs-8332-form-2025::sec::part-i-release-of-claim-to-exemption-for-current-year::b02).
+ * The release answer decides, not the months: the custodial parent is the one
+ * with "the greater number of nights" (26 CFR 1.152-4(d)(1)). No copy under a
+ * multiple support agreement: "this form should not be used"
+ * (irs-8332-form-2025::sec::special-rule-for-children-of::b03).
  */
 function releaseForm(inputs: ResolverInputs, fact: DependentFact, joint: boolean): ChildForm {
   const { dependent, dependentSlug } = fact;
-  const lived = livedWithTaxpayerOverHalfYear(dependent, TAX_YEAR);
-  if (dependent.form8332Release !== true || !isClaimedDependent(dependent) || lived === true) {
+  if (form8332ReleaseApplies(dependent) !== true || !isClaimedDependent(dependent)) {
     return { missing: [] };
   }
   const factKey = makeForm8332FactKey("release", dependentSlug);
@@ -73,10 +78,8 @@ function releaseForm(inputs: ResolverInputs, fact: DependentFact, joint: boolean
     noncustodialParent: parentOf(inputs, release?.parent),
     release,
   });
-  return {
-    copy: withSpouseGap(copy, release?.parent, joint),
-    missing: [...(lived === undefined ? [fact.sourceFact.key] : []), ...(release ? [] : [factKey])],
-  };
+  const waits = release === undefined || releaseCovers(release) === undefined;
+  return { copy: withSpouseGap(copy, release?.parent, joint), missing: waits ? [factKey] : [] };
 }
 
 /*
@@ -88,7 +91,11 @@ function releaseForm(inputs: ResolverInputs, fact: DependentFact, joint: boolean
  */
 function revocationForm(inputs: ResolverInputs, fact: DependentFact, joint: boolean): ChildForm {
   const { dependent, dependentSlug } = fact;
-  if (!isClaimedDependent(dependent) || dependent.form8332Release === true) return { missing: [] };
+  // A copy goes only with a child this return claims (26 CFR 1.152-4(e)(3)(iii)).
+  const claimed =
+    isClaimedDependent(dependent) &&
+    dependentStatus(dependent, TAX_YEAR, claimantOf(inputs)) !== "not_dependent";
+  if (!claimed || dependent.form8332Release === true) return { missing: [] };
   const factKey = makeForm8332FactKey("revocation", dependentSlug);
   const read = getForm8332RevocationFacts(inputs.facts);
   const childName = `${dependent.firstName} ${dependent.lastName}`;

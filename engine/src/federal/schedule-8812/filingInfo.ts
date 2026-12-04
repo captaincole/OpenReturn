@@ -9,6 +9,7 @@ import type { Form8396FilingInfo } from "../8396/filingInfo.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
 import type { EicLineSlot } from "../schedule-eic/eicAnswers.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { RrtaInfo } from "./rrta.js";
 
 /*
  * One dependent with every derived Dependents-table answer decided in one
@@ -31,6 +32,7 @@ export interface Schedule8812FilingInfo
   extends
     BaseFilingInfo,
     EicLineSlot,
+    RrtaInfo,
     Pick<ScheduleSEFilingInfo, "scheduleCNetProfit">,
     Pick<Form8396FilingInfo, "mortgageCreditCertificate"> {
   /** Schedule E's resolver fills it (Pub. 596 Worksheet 1). */

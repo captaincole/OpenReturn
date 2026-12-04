@@ -10,7 +10,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
-import { lowIncomeHousingPassiveFacts } from "../3521/passive.js";
+import { lowIncomeHousingHold, lowIncomeHousingPassiveFacts } from "../3521/passive.js";
 import { lowIncomeHousingCreditFactKeys, resolve3521Info } from "../3521/resolveInfo.js";
 import type { Form3801CRFilingInfo } from "./filingInfo.js";
 import { caPassiveSourceOf, hasCredit, type CaPassiveSource } from "./sources.js";
@@ -93,12 +93,16 @@ export function resolve3801CRInfo(inputs: ResolverInputs): Form3801CRFilingInfo 
   const asked = credits
     .filter((row) => row.source === undefined || worksheetOpen(row.source))
     .map((row) => row.key);
+  // FTB 3521's line 5 that is not known yet: the form shows its gap or waits on its facts.
+  const hold = files ? lowIncomeHousingHold(inputs) : undefined;
   return {
     mustFile: { "form-3801-cr": mustFile },
     missingInputs: {
       "form-3801-cr": files
         ? missingInputs({
-            ...Object.fromEntries(asked.map((key) => [key, undefined])),
+            ...Object.fromEntries(
+              [...asked, ...(hold?.waitingKeys ?? [])].map((key) => [key, undefined]),
+            ),
             // Line 9 and the worksheets: a separate return that lived with the spouse skips Part II (line-9::b01).
             ...(separate ? { [SPOUSE_KEYS.livedApartAllYear]: livedApart } : {}),
           })
@@ -107,5 +111,6 @@ export function resolve3801CRInfo(inputs: ResolverInputs): Form3801CRFilingInfo 
     caPassiveCreditSources: files
       ? rows.flatMap((row) => (row.source === undefined ? [] : [row.source]))
       : [],
+    caLowIncomeHousingHold: hold && { gap: hold.gap },
   };
 }

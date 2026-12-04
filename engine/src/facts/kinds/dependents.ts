@@ -75,7 +75,10 @@ export interface DependentFactValue {
    * A child who lived with the taxpayer half the year or less: true when the
    * custodial parent released the claim on Form 8332 (1040 instructions,
    * children of divorced or separated parents), which gives this parent the
-   * child tax credit.
+   * child tax credit. True also counts when the months say more than half:
+   * the custodial parent is the one with "the greater number of nights"
+   * (26 CFR 1.152-4(d)(1)), which months do not show. A release does not
+   * apply under a multiple support agreement (form8332ReleaseApplies).
    */
   form8332Release?: boolean;
   /*
@@ -86,7 +89,8 @@ export interface DependentFactValue {
    * tax). False: "a person isn't a taxpayer if the person isn't required to
    * file a U.S. income tax return and either doesn't file such a return or
    * files only to get a refund" (irs-1040-inst-2025::sec::is-your-qualifying-relative::b01),
-   * so the child can be this taxpayer's qualifying relative. Asked only then.
+   * so the child can be this taxpayer's qualifying relative. Asked only then,
+   * and for such a child claimed under a multiple support agreement (Form 2120).
    */
   qualifyingChildOfAnotherTaxpayer?: boolean;
   /*
@@ -110,6 +114,44 @@ export interface DependentFactValue {
    * support test, the taxpayer paid over half (irs-1040-inst-2025::sec::is-your-qualifying-relative::b02).
    */
   multipleSupportAgreement?: boolean;
+  /*
+   * A child who is not a U.S. citizen, national or resident alien and lived
+   * with the taxpayer all year: true when the child is the taxpayer's adopted
+   * child (or lawfully placed for adoption) and the taxpayer is a U.S. citizen
+   * or U.S. national. "If you are a U.S. citizen or U.S. national and your
+   * adopted child lived with you all year as a member of your household,
+   * that child meets the requirement to be a U.S. citizen"
+   * (irs-1040-inst-2025::sec::definitions-and-special-rules::b05; section
+   * 152(b)(3)(B)). Asked only then.
+   */
+  adoptedByCitizen?: boolean;
+  /*
+   * A person who is not a U.S. citizen, national or resident alien: true when
+   * the person was a resident of Canada or Mexico. "Was your qualifying
+   * relative a U.S. citizen, U.S. national, U.S. resident alien, or a resident
+   * of Canada or Mexico?" (irs-1040-inst-2025::sec::yes-continue-no-stop-4::b01;
+   * section 152(b)(3)). Asked for a relative claimed under a multiple support
+   * agreement (Form 2120, condition 4).
+   */
+  residentOfCanadaOrMexico?: boolean;
+  /*
+   * True when the person filed a 2025 joint return with a spouse for more than
+   * a refund of withholding or estimated tax: "An individual shall not be
+   * treated as a dependent of a taxpayer ... if such individual has made a
+   * joint return with the individual's spouse" (usc-26-2025::sec::s152::b-2;
+   * Pub 501, joint return test). Asked for a relative claimed under a multiple
+   * support agreement (Form 2120, condition 4).
+   */
+  filedJointReturn?: boolean;
+  /*
+   * A person who is no relative and lived with the taxpayer all year: true when
+   * the relationship violated local law ("An individual shall not be treated
+   * as a member of the taxpayer's household if ... the relationship between
+   * such individual and the taxpayer is in violation of local law",
+   * usc-26-2025::sec::s152::f-3). Asked for such a person claimed under a
+   * multiple support agreement (Form 2120, condition 4).
+   */
+  relationshipViolatesLocalLaw?: boolean;
 }
 
 export interface DependentFact {
@@ -146,6 +188,20 @@ export function parseDependentFact(fact: FactRow): DependentFact | null {
 /* Every dependent fact, in the order recorded: a released child too (the qualifying-child tests read them all). */
 export function getDependentFacts(facts: ReadonlyArray<FactRow>): DependentFact[] {
   return facts.map(parseDependentFact).filter((fact): fact is DependentFact => fact !== null);
+}
+
+/*
+ * The Form 8332 release this taxpayer received, as the rules read it: "This
+ * subsection shall not apply in any case where over one-half of the support
+ * of the child is treated as having been received from a taxpayer under the
+ * provision of subsection (d)(3)" (usc-26-2025::sec::s152::e-5; "If the
+ * support of the child is determined under a multiple support agreement, this
+ * special rule does not apply, and this form should not be used",
+ * irs-8332-form-2025::sec::special-rule-for-children-of::b03). So with
+ * multipleSupportAgreement the release is false; otherwise the answer.
+ */
+export function form8332ReleaseApplies(dependent: DependentFactValue): boolean | undefined {
+  return dependent.multipleSupportAgreement === true ? false : dependent.form8332Release;
 }
 
 /* A child the taxpayer released to the other parent is not the taxpayer's dependent. */

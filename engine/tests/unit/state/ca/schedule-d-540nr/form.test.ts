@@ -33,8 +33,14 @@ const CALIFORNIA_SALE_FIELDS = [
   "californiaRecomputedDepreciation",
 ];
 
-/* Tylin's Form 4797 facts with every California amount taken out: California equals federal. */
-const withoutCaliforniaAmounts = (facts: TaxFactRow[]) =>
+/*
+ * Tylin's Form 4797 facts with every California amount taken out: California
+ * equals federal. Her Part IV recapture takes its California amounts as the
+ * federal ones: a federal section 179 deduction above California's $25,000
+ * limit cannot be California's (ca-rtc-2025::sec::s17255::a), and Schedule D-1
+ * then files to ask for it (`keepFederal179` keeps that case).
+ */
+const withoutCaliforniaAmounts = (facts: TaxFactRow[], keepFederal179 = false) =>
   facts
     .filter((fact) => fact.key !== SECTION_1231_KEYS.californiaNonrecapturedLosses)
     .map((fact) => {
@@ -43,7 +49,14 @@ const withoutCaliforniaAmounts = (facts: TaxFactRow[]) =>
         fact.key.startsWith("section_179_recapture.");
       if (!sale || typeof fact.value !== "object") return fact;
       const value = { ...(fact.value as Record<string, unknown>) };
+      if (!keepFederal179) {
+        value.priorDeductions = value.californiaPriorDeductions ?? value.priorDeductions;
+        value.recomputedDepreciation =
+          value.californiaRecomputedDepreciation ?? value.recomputedDepreciation;
+      }
       for (const field of CALIFORNIA_SALE_FIELDS) delete value[field];
+      if (value.priorDeductions === undefined) delete value.priorDeductions;
+      if (value.recomputedDepreciation === undefined) delete value.recomputedDepreciation;
       return { ...fact, value };
     });
 
@@ -263,6 +276,11 @@ describe("Schedule D (540NR) gaps", () => {
     const gain = same("0.line.1a.gain");
     expect(gain).toMatchObject({ ok: true });
     expect(same("0.line.10")).toMatchObject({ ok: true });
+    // A $40,000 federal section 179 deduction with no California amount: the resident's Schedule D-1 asks for it.
+    const unstated = run(withoutCaliforniaAmounts(tylin.facts, true));
+    expect(String((unstated("0.line.12a") as { reason?: string }).reason)).toContain(
+      "Schedule D-1",
+    );
   });
 });
 

@@ -39,7 +39,15 @@ export interface Form540OtherTaxInputs {
   section409AInterest?: number;
   /* The stated section 453A obligations (additional_taxes.section_453a_obligations). */
   deferredTaxObligations?: readonly DeferredTaxObligation[];
+  /* The federal return states section 453(l)(3) interest (Schedule 2 line 14) above 0. */
+  hasResidentialLotInterest?: boolean;
+  /* The stated California section 453(l)(3) interest (facts/kinds/caOtherTaxes.ts). */
+  section453LInterest?: number;
 }
+
+/* The federal section 453(l)(3) interest is above 0: California's is asked. */
+export const hasResidentialLotInterest = (inputs: ResolverInputs): boolean =>
+  (readAdditionalTaxAnswers(inputs.facts).residentialLotInterest ?? 0) > 0;
 
 export function form540OtherTaxInputs(inputs: ResolverInputs): {
   otherTaxes: Form540OtherTaxInputs;
@@ -48,15 +56,22 @@ export function form540OtherTaxInputs(inputs: ResolverInputs): {
   const income = section409AIncome(inputs);
   const interest = num(inputs, CA_OTHER_TAX_KEYS.section409AInterest);
   const obligations = readAdditionalTaxAnswers(inputs.facts).deferredTaxObligations;
+  const residentialLots = hasResidentialLotInterest(inputs);
+  const lotInterest = num(inputs, CA_OTHER_TAX_KEYS.section453LInterest);
   return {
     otherTaxes: {
       section409AIncome: income.length > 0 ? sum(...income) : undefined,
       section409AInterest: interest,
       deferredTaxObligations:
         obligations !== undefined && obligations.length > 0 ? obligations : undefined,
+      hasResidentialLotInterest: residentialLots,
+      section453LInterest: lotInterest,
     },
-    // The interest is asked when there is section 409A income; 0 is an answer.
-    asked: income.length > 0 ? { [CA_OTHER_TAX_KEYS.section409AInterest]: interest } : {},
+    // Each interest is asked when its federal amount is there; 0 is an answer.
+    asked: {
+      ...(income.length > 0 ? { [CA_OTHER_TAX_KEYS.section409AInterest]: interest } : {}),
+      ...(residentialLots ? { [CA_OTHER_TAX_KEYS.section453LInterest]: lotInterest } : {}),
+    },
   };
 }
 
@@ -95,4 +110,17 @@ export function installmentInterest(found: Form540OtherTaxInputs | undefined): P
   );
   const total = roundDollars(sum(...interests));
   return total > 0 ? total : "none";
+}
+
+/*
+ * IRC Section 453 interest on a timeshare or residential lot's payments: the
+ * stated California amount (ca-rtc-2025::sec::s17560::d;
+ * ca-3805e-inst-2025::sec::how-to-report-the-interest::b01). "none" when the
+ * federal return has none; blank while it is not stated.
+ */
+export function residentialLotInterest(found: Form540OtherTaxInputs | undefined): PartAmount {
+  if (found?.hasResidentialLotInterest !== true) return "none";
+  const interest = found.section453LInterest;
+  if (interest === undefined) return undefined;
+  return interest > 0 ? roundDollars(interest) : "none";
 }

@@ -67,6 +67,8 @@ export function federalAfterLimits(
     return atLeast(0, net) - (line22 ?? 0);
   }
   if (property.passive !== true) return net;
+  // No federal loss and no federal carryover: Form 8582 has nothing to allow (schedule-e/totals.ts), and may not file.
+  if (net >= 0 && (property.value.priorYearUnallowedLoss ?? 0) === 0) return net;
   const allowed = allowedLossForColumn(read, info, column);
   if (allowed === undefined) return undefined;
   return allowed === null ? net : atLeast(0, net) - allowed;
