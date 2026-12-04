@@ -45,7 +45,7 @@ const income = (slug: string, value: Partial<ChildInvestmentIncomeFactValue> = {
 
 const INTEREST_3000 = { taxableInterest: 3000 };
 /* An unmarried custodial parent whose child's other parent did not live with them. */
-const ALONE = { otherParentLivedWithYou: false };
+const ALONE = { livedWithOtherParent: false };
 const DIVIDENDS_2700 = { ordinaryDividends: 2700, qualifiedDividends: 2700 };
 
 const resolve = (facts: Fact[], filingStatus = "married_filing_jointly") =>
@@ -68,7 +68,7 @@ describe("8814-F1: the election is made child by child", () => {
       dependent("anna"),
       income("anna", INTEREST_3000),
       dependent("ben"),
-      income("ben", { ...DIVIDENDS_2700, parentsElect: false }),
+      income("ben", { ...DIVIDENDS_2700, notElectedOnForm8814: true }),
     ]);
     expect(info.form8814Children?.map((child) => child.factKey)).toEqual([
       makeChildInvestmentIncomeFactKey("anna"),
@@ -88,12 +88,13 @@ describe("8814-F2: a child who files a joint return", () => {
     const asked = resolve([released, income("anna", INTEREST_3000)], "single");
     expect(asked.missingInputs?.["form-8814"]).toContain(makeChildInvestmentIncomeFactKey("anna"));
     const joint = resolve(
-      [released, income("anna", { ...INTEREST_3000, ...ALONE, childFilesJointReturn: true })],
+      [released, income("anna", { ...INTEREST_3000, ...ALONE, filesJointReturn: true })],
       "single",
     );
-    expect(joint.form8814Children?.[0]?.gap).toBe(FORM_8814_GAPS.childJointReturn);
+    expect(joint.form8814Children).toBeUndefined();
+    expect(joint.form8814BarredChildren?.[0]?.reason).toBe(FORM_8814_GAPS.childJointReturn);
     const separate = resolve(
-      [released, income("anna", { ...INTEREST_3000, ...ALONE, childFilesJointReturn: false })],
+      [released, income("anna", { ...INTEREST_3000, ...ALONE, filesJointReturn: false })],
       "single",
     );
     expect(separate.form8814Totals).toMatchObject({ kind: "figured", line15: 135 });
@@ -109,8 +110,9 @@ describe("8814-F3: the parent who may make the election", () => {
       ],
       "single",
     );
-    expect(info.form8814Children?.[0]?.gap).toBe(FORM_8814_GAPS.notCustodialParent);
-    expect(info.form8814Totals?.kind).toBe("unsupported");
+    expect(info.form8814Children).toBeUndefined();
+    expect(info.form8814BarredChildren?.[0]?.reason).toBe(FORM_8814_GAPS.notCustodialParent);
+    expect(info.form8814Totals).toBeUndefined();
   });
 
   it("a custodial unmarried parent qualifies unless the other parent lived there and earned more", () => {
@@ -118,7 +120,7 @@ describe("8814-F3: the parent who may make the election", () => {
     const asked = resolve([anna, income("anna", INTEREST_3000)], "head_of_household");
     expect(asked.missingInputs?.["form-8814"]).toContain(makeChildInvestmentIncomeFactKey("anna"));
     const alone = resolve(
-      [anna, income("anna", { ...INTEREST_3000, otherParentLivedWithYou: false })],
+      [anna, income("anna", { ...INTEREST_3000, livedWithOtherParent: false })],
       "head_of_household",
     );
     expect(alone.form8814Totals).toMatchObject({ kind: "figured", line15: 135 });
@@ -127,13 +129,14 @@ describe("8814-F3: the parent who may make the election", () => {
         anna,
         income("anna", {
           ...INTEREST_3000,
-          otherParentLivedWithYou: true,
+          livedWithOtherParent: true,
           higherTaxableIncome: false,
         }),
       ],
       "single",
     );
-    expect(together.form8814Children?.[0]?.gap).toBe(FORM_8814_GAPS.lowerTaxableIncome);
+    expect(together.form8814Children).toBeUndefined();
+    expect(together.form8814BarredChildren?.[0]?.reason).toBe(FORM_8814_GAPS.lowerTaxableIncome);
   });
 
   it("married filing separately: only the spouse with the higher taxable income", () => {
@@ -144,7 +147,8 @@ describe("8814-F3: the parent who may make the election", () => {
       [anna, income("anna", { ...INTEREST_3000, higherTaxableIncome: false })],
       "married_filing_separately",
     );
-    expect(lower.form8814Children?.[0]?.gap).toBe(FORM_8814_GAPS.lowerTaxableIncome);
+    expect(lower.form8814Children).toBeUndefined();
+    expect(lower.form8814BarredChildren?.[0]?.reason).toBe(FORM_8814_GAPS.lowerTaxableIncome);
     const higher = resolve(
       [anna, income("anna", { ...INTEREST_3000, higherTaxableIncome: true })],
       "married_filing_separately",
@@ -163,7 +167,8 @@ describe("8814-F3: the parent who may make the election", () => {
       away,
       income("anna", { ...INTEREST_3000, spouseIsOtherParent: false }),
     ]);
-    expect(stepparent.form8814Children?.[0]?.gap).toBe(FORM_8814_GAPS.notCustodialParent);
+    expect(stepparent.form8814Children).toBeUndefined();
+    expect(stepparent.form8814BarredChildren?.[0]?.reason).toBe(FORM_8814_GAPS.notCustodialParent);
     const parents = resolve([
       away,
       income("anna", { ...INTEREST_3000, spouseIsOtherParent: true }),
@@ -176,6 +181,7 @@ describe("8814-F3: the parent who may make the election", () => {
       dependent("anna", { relationship: "Granddaughter" }),
       income("anna", INTEREST_3000),
     ]);
-    expect(info.form8814Children?.[0]?.gap).toBe(FORM_8814_GAPS.notParent);
+    expect(info.form8814Children).toBeUndefined();
+    expect(info.form8814BarredChildren?.[0]?.reason).toBe(FORM_8814_GAPS.notParent);
   });
 });

@@ -103,7 +103,7 @@ describe("schedule-d-ca-F2 and F4: a child's capital gain on Form 8814", () => {
       capitalGainDistributions: 610,
       estimatedTaxPaid: false,
       hadOtherIncome: false,
-      otherParentLivedWithYou: false,
+      livedWithOtherParent: false,
     }),
   ];
 

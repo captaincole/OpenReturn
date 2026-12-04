@@ -52,9 +52,9 @@ const ANSWER_FIELDS = [
   "californiaEstimatedTaxPaid",
   "taxExemptInterestTaxedByCalifornia",
   "alaskaPermanentFundDividends",
-  "parentsElect",
-  "childFilesJointReturn",
-  "otherParentLivedWithYou",
+  "notElectedOnForm8814",
+  "filesJointReturn",
+  "livedWithOtherParent",
   "higherTaxableIncome",
   "spouseIsOtherParent",
 ] as const;
@@ -233,17 +233,14 @@ export const recordChildInvestmentAnswers = createTool({
       .describe(
         "The part of the child's tax-exempt interest that California taxes: interest on another state's bonds",
       ),
-    parentsElect: z
+    notElectedOnForm8814: z
       .boolean()
       .optional()
       .describe(
-        "False when the parents do not report this child's income on Form 8814 (the child files a return), though they report another child's",
+        "True when the parents do not report this child's income on Form 8814 (the child files a return), though they report another child's",
       ),
-    childFilesJointReturn: z
-      .boolean()
-      .optional()
-      .describe("The child files a joint return for 2025"),
-    otherParentLivedWithYou: z
+    filesJointReturn: z.boolean().optional().describe("The child files a joint return for 2025"),
+    livedWithOtherParent: z
       .boolean()
       .optional()
       .describe(

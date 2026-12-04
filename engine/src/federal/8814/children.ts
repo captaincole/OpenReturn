@@ -2,10 +2,11 @@
  * One Form 8814 per child with an investment income fact, once the parents
  * elect (decisions.scope.must_file_8814). A child who fails a condition of the
  * election (irs-8814-inst-2025::sec::general-instructions::b01, ::b02) gets no
- * computed form: its lines are unsupported with the condition as the reason.
+ * Form 8814: the child files a return, and form8814BarredChildren names the
+ * condition. A case the engine does not carry is a gap on that child's form.
  *
- * The election is made child by child: a child whose fact says parentsElect
- * false gets no form (::b02). The parent's conditions and the child's joint
+ * The election is made child by child: a child whose fact says
+ * notElectedOnForm8814 gets no form (::b02). The parent's conditions and the child's joint
  * return are parent.ts. KNOWN GAP: "required to file" is the single
  * dependent's test without blindness (irs-pub-501-2025::sec::residents-of-puerto-rico::b04:
  * unearned income more than $1,350), since no fact says a dependent is blind.
@@ -22,7 +23,7 @@ import {
 import { formatDollars, sum } from "../../money.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { ssnOf } from "../../values.js";
-import { answerCondition, fails, met, waitsFor, type Condition } from "./condition.js";
+import { answerCondition, engineGap, fails, met, waitsFor, type Condition } from "./condition.js";
 import type { Form8814Child } from "./filingInfo.js";
 import {
   FORM_8814_AMOUNTS_2025,
@@ -95,7 +96,7 @@ function lineConditions(
   return [
     lines.line4 >= amounts.grossIncomeLimit ? fails(grossIncomeGap(amounts)) : met,
     lines.line4 <= amounts.amountNotTaxed ? fails(notRequiredToFileGap(amounts)) : met,
-    parts.some((part) => (part ?? 0) > 0) ? fails(FORM_8814_GAPS.capitalGainParts) : met,
+    parts.some((part) => (part ?? 0) > 0) ? engineGap(FORM_8814_GAPS.capitalGainParts) : met,
   ];
 }
 
@@ -110,7 +111,10 @@ export function form8814InputsOf(income: ChildInvestmentIncomeFactValue) {
   };
 }
 
-function childForm(inputs: ResolverInputs, fact: ChildInvestmentIncomeFact): Form8814Child {
+function childForm(
+  inputs: ResolverInputs,
+  fact: ChildInvestmentIncomeFact,
+): Form8814Child & { barred?: string } {
   const dependentKey = makeDependentFactKey(fact.dependentSlug);
   const dependent = inputs.factByKey.get(dependentKey) as DependentFactValue | undefined;
   const lines = form8814Lines(form8814InputsOf(fact.income), FORM_8814_AMOUNTS_2025);
@@ -121,8 +125,10 @@ function childForm(inputs: ResolverInputs, fact: ChildInvestmentIncomeFact): For
     ...answerConditions(fact.factKey, fact.income),
     ...lineConditions(lines, fact.income, FORM_8814_AMOUNTS_2025),
   ];
+  const barred = conditions.find((condition) => condition.barred !== undefined)?.barred;
   const gap = conditions.find((condition) => condition.gap !== undefined)?.gap;
   const missing = [...new Set(conditions.flatMap((condition) => condition.missing))];
+  if (barred !== undefined) return { factKey: fact.factKey, barred, missing: [] };
   return {
     factKey: fact.factKey,
     name: dependent ? `${dependent.firstName} ${dependent.lastName}` : undefined,
@@ -150,17 +156,29 @@ export function form8814IncomeUpperBound(inputs: ResolverInputs): number {
 
 /*
  * The children the parents elect for: every child with a fact once they elect,
- * less a child whose fact says parentsElect false ("You can make the election
+ * less a child whose fact says notElectedOnForm8814 ("You can make the election
  * for one or more children and not for others", ::b02). None before the election.
  */
 function electedChildren(inputs: ResolverInputs): ChildInvestmentIncomeFact[] {
   if (inputs.decisionByKey.get(MUST_FILE_8814_KEY) !== true) return [];
   return getChildInvestmentIncomeFacts(inputs.facts).filter(
-    ({ income }) => income.parentsElect !== false,
+    ({ income }) => income.notElectedOnForm8814 !== true,
   );
 }
 
-/* Every elected child's Form 8814 once the parents elect; none before. */
+/* Every elected child's Form 8814 once the parents elect, less a child the election cannot cover; none before. */
 export function form8814Children(inputs: ResolverInputs): Form8814Child[] {
-  return electedChildren(inputs).map((fact) => childForm(inputs, fact));
+  return electedChildren(inputs)
+    .map((fact) => childForm(inputs, fact))
+    .filter((child) => child.barred === undefined);
+}
+
+/* The elected children the election cannot cover, each with the condition it fails. */
+export function form8814BarredChildren(
+  inputs: ResolverInputs,
+): Array<{ factKey: string; reason: string }> {
+  return electedChildren(inputs).flatMap((fact) => {
+    const { barred } = childForm(inputs, fact);
+    return barred === undefined ? [] : [{ factKey: fact.factKey, reason: barred }];
+  });
 }

@@ -64,7 +64,7 @@ function unmarriedCondition(
   custodial: boolean,
 ): Condition {
   if (!custodial) return fails(PARENT_GAPS.notCustodialParent);
-  const together = income.otherParentLivedWithYou;
+  const together = income.livedWithOtherParent;
   if (together === undefined) return waitsFor(factKey);
   if (!together) return met;
   return answerCondition(
@@ -111,7 +111,7 @@ function jointReturnCondition(
   income: ChildInvestmentIncomeFactValue,
 ): Condition {
   if (isClaimedDependent(dependent)) return met;
-  return answerCondition(income.childFilesJointReturn, factKey, true, PARENT_GAPS.childJointReturn);
+  return answerCondition(income.filesJointReturn, factKey, true, PARENT_GAPS.childJointReturn);
 }
 
 /* The parent's conditions and the child's joint return; none while the dependent fact is missing. */

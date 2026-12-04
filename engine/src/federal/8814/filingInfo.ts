@@ -52,4 +52,6 @@ export interface Form8814FilingInfo extends BaseFilingInfo {
   /* Which child this copy is for (renderCopies sets it); absent means the first. */
   form8814CopyIndex?: number;
   form8814Totals?: Form8814Totals;
+  /* Elected children the election cannot cover (a failed condition): no Form 8814, and the reason. */
+  form8814BarredChildren?: Array<{ factKey: string; reason: string }>;
 }
