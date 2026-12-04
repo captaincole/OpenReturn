@@ -46,9 +46,9 @@ export interface PropertyLines {
 }
 
 /*
- * Line 3 is more than line 2: a gain. Not modeled: the main-home exclusion that
- * reduces line 3 (irs-4684-inst-2025::sec::line-3::b03) and the election to
- * postpone the gain with replacement property (line-3::b04, Gain on Reimbursement).
+ * Line 3 is more than line 2: a gain. The part not taxed this year (a
+ * main-home exclusion, unscheduled home contents in a federally declared
+ * disaster, a postponement) comes off line 4 (gainNotRecognized).
  */
 export function hasGain(property: CasualtyPropertyValue): boolean {
   return roundDollars(property.reimbursement) > roundDollars(property.costBasis);
@@ -56,12 +56,25 @@ export function hasGain(property: CasualtyPropertyValue): boolean {
 
 /*
  * Line 4 is the 2025 receipts less line 2, not less than zero: coverage not
- * claimed, or received in a later year, is no gain now (line-4::b01).
+ * claimed, or received in a later year, is no gain now (line-4::b01). The part
+ * of the gain not taxed this year comes off too: "If the gain is more than you
+ * can exclude, reduce the insurance or other reimbursement by the amount of
+ * the exclusion" (line-3::b03), "No gain is recognized" on unscheduled home
+ * contents in a disaster (gains-realized-on-homes-in-disaster::b01), and a
+ * postponed gain is left out of the loss limit (irs-pub-547-2025::sec::business-part-personal-part::b04).
+ * Waits on both answers.
  */
 function line4Gain(property: CasualtyPropertyValue, line2: number): number | undefined {
-  if (property.reimbursementReceived === undefined) return undefined;
-  return atLeast(0, roundDollars(property.reimbursementReceived) - line2);
+  const received = property.reimbursementReceived;
+  const notRecognized = property.gainNotRecognized;
+  if (received === undefined || notRecognized === undefined) return undefined;
+  return atLeast(0, roundDollars(received) - line2 - roundDollars(notRecognized));
 }
+
+/* A gain property still missing an answer line 4 needs. */
+export const gainWaits = (property: CasualtyPropertyValue): boolean =>
+  hasGain(property) &&
+  (property.reimbursementReceived === undefined || property.gainNotRecognized === undefined);
 
 export function propertyLines(property: CasualtyPropertyValue): PropertyLines {
   const line2 = roundDollars(property.costBasis);
