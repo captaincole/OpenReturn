@@ -281,22 +281,27 @@ const partI: Bindings = {
     info.isoSharesSoldInYear
       ? unsupported(ISO_SOLD_IN_YEAR_UNSUPPORTED)
       : positiveOrBlank(numberOrBlank(info.isoExerciseSpread)),
-  // "Enter the total on line 13" (ca-540-sched-p-inst-2025::sec::line-13-other-adjustments-and-preferences::b01).
-  "0.line.13_other_adjustments_total": (form) =>
-    sumOrBlank(
-      form["0.line.13a_circulation_expenditures"],
-      form["0.line.13b_depletion"],
-      form["0.line.13c_installment_sales"],
-      form["0.line.13d_intangible_drilling_costs"],
-      form["0.line.13e_long_term_contracts"],
-      form["0.line.13f_loss_limitations"],
-      form["0.line.13g_mining_costs"],
-      form["0.line.13h_patrons_adjustment"],
-      form["0.line.13i_pollution_control_facilities"],
-      form["0.line.13j_research_experimental"],
-      form["0.line.13k_tax_shelter_farm_activities"],
-      form["0.line.13l_related_adjustments"],
-    ),
+  /*
+   * "Enter the total on line 13" (ca-540-sched-p-inst-2025::sec::line-13-other-adjustments-and-preferences::b01).
+   * The total waits while line 13c waits for its stated amount (installmentSales.ts).
+   */
+  "0.line.13_other_adjustments_total": (form, info) =>
+    info.installmentSalesWaits === true
+      ? undefined
+      : sumOrBlank(
+          form["0.line.13a_circulation_expenditures"],
+          form["0.line.13b_depletion"],
+          form["0.line.13c_installment_sales"],
+          form["0.line.13d_intangible_drilling_costs"],
+          form["0.line.13e_long_term_contracts"],
+          form["0.line.13f_loss_limitations"],
+          form["0.line.13g_mining_costs"],
+          form["0.line.13h_patrons_adjustment"],
+          form["0.line.13i_pollution_control_facilities"],
+          form["0.line.13j_research_experimental"],
+          form["0.line.13k_tax_shelter_farm_activities"],
+          form["0.line.13l_related_adjustments"],
+        ),
   /*
    * "Combine line 1 through line 13" (the form); line 6 prints in parentheses, so
    * it is taken away. A gap on any of them (line 10 for shares sold in the year
@@ -310,7 +315,7 @@ const partI: Bindings = {
       itemizesForCalifornia(form, info) === true &&
       numberOrBlank(form["form-3526.0.line.8_investment_interest_deduction"]) !== undefined &&
       form["0.line.7_investment_interest_adjustment"] === undefined;
-    if (line7Waits) return undefined;
+    if (line7Waits || info.installmentSalesWaits === true) return undefined;
     const refund = numberOrBlank(form["0.line.6_property_tax_refund"]);
     return sumOrBlank(
       form["0.line.1_standard_deduction"],
@@ -385,9 +390,11 @@ const partI: Bindings = {
       "1.line.18_itemized_deductions_limitation",
     );
     if (gap !== undefined) return gap;
-    // Line 14 waits (an unknown adjustment) while the return itemizes: so does AMTI.
+    // Line 14 waits (an unknown adjustment, or line 13c's amount): so does AMTI.
     const line14 = form["0.line.14_total_adjustments_preferences"];
-    if (line14 === undefined && itemizesForCalifornia(form, info) === true) return undefined;
+    const line14Waits =
+      itemizesForCalifornia(form, info) === true || info.installmentSalesWaits === true;
+    if (line14 === undefined && line14Waits) return undefined;
     const exclusion = numberOrBlank(form["0.line.17_amti_exclusion"]);
     const limitation = numberOrBlank(form["1.line.18_itemized_deductions_limitation"]);
     return sumOrBlank(
