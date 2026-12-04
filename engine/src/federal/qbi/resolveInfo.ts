@@ -13,6 +13,7 @@ import type { RoutedEntity } from "../passThrough/routing.js";
 import { netProfit } from "../schedule-c/lines.js";
 import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
 import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
+import { qualifiedPartAllowed } from "./carriedLoss.js";
 import { farmRentalsWithoutQbiAnswer, qbiFarmRentals } from "./farmRentals.js";
 import { farmQbiBusiness, qbiFarms } from "./farms.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
@@ -93,10 +94,10 @@ function allowedStatementQbi(routed: RoutedEntity, statementQbi: number) {
 /*
  * A basis loss carried from an earlier year and allowed now goes on Form 8995
  * line 3, not line 1 (irs-8995-inst-2025::sec::specific-instructions::b02,
- * ::line-3::b01): its qualified part, the allowed loss times the share of the
- * carried loss that is QBI (the holding's answer; the QBI Loss Tracking
- * Worksheet's column B, ::specific-instructions-2::b01). Undefined with none;
- * "waiting" while the holding does not give the qualified part.
+ * ::line-3::b01): its qualified part (the holding's answer; the QBI Loss
+ * Tracking Worksheet's column B, ::specific-instructions-2::b01), the oldest
+ * year's loss used first (carriedLoss.ts). Undefined with none; "waiting" while
+ * the holding does not give the qualified part, or the years a part allowance needs.
  */
 function priorYearQbiLossOf(routed: RoutedEntity): number | "waiting" | undefined {
   if (routed.kind !== "routed") return undefined;
@@ -109,10 +110,11 @@ function priorYearQbiLossOf(routed: RoutedEntity): number | "waiting" | undefine
     ),
   );
   if (allowed === 0) return undefined;
-  const qualified = routed.entity.holding?.carriedQualifiedBusinessLoss;
+  const holding = routed.entity.holding;
+  const qualified = holding?.carriedQualifiedBusinessLoss;
   if (qualified === undefined) return "waiting";
   const carried = lossTotal(routed.entity.priorYearItems);
-  return (allowed * qualified) / carried;
+  return qualifiedPartAllowed(allowed, carried, qualified, holding?.carriedLossYears);
 }
 
 /*
