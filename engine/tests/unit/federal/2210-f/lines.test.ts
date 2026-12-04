@@ -42,7 +42,7 @@ describe("the two-thirds gross income test (Pub. 225)", () => {
     expect(meetsFarmerGrossIncomeTest(149500, 105000)).toBe(true);
   });
 
-  it("Example 2: $120,000 of $164,500 is 73.2% (irs-pub-225-2025::sec::special-rules-for-qualified::b03)", () => {
+  it("Example 2: $120,000 of $164,500 is 73.2% (irs-pub-225-2025::sec::special-rules-for-qualified::b02)", () => {
     expect(meetsFarmerGrossIncomeTest(164500, 120000)).toBe(true);
   });
 

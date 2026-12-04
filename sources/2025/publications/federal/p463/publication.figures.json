@@ -1,0 +1,34 @@
+{
+  "figures": [
+    {
+      "id": "meals-50-percent-limit",
+      "page": 15,
+      "title": "Figure A. Does the 50% Limit Apply to Your Expenses?",
+      "notes": [
+        "There are exceptions to these rules. See Exceptions to the 50% Limit for Meals, later.",
+        "All employees and self-employed persons can use this chart."
+      ],
+      "start": "reimbursed",
+      "boxes": {
+        "reimbursed": "Were your meal and entertainment expenses reimbursed? (Count only reimbursements your employer didn’t include in box 1 of your Form W-2. If self-employed, count only reimbursements from clients or customers that aren’t included on Form 1099-MISC, Miscellaneous Income.)",
+        "accounted": "If an employee, did you adequately account to your employer under an accountable plan? If self-employed, did you provide the payer with adequate records? (See chapter 6.)",
+        "exceeded": "Did your expenses exceed the reimbursement?",
+        "amountReimbursed": "For the amount reimbursed...",
+        "excessAmount": "For the excess amount...",
+        "notSubject": "Your meal and entertainment expenses are NOT subject to the limitations. However, since the reimbursement wasn’t treated as wages or as other taxable income, you can’t deduct the expenses.",
+        "subject": "Your meal expenses ARE subject to the 50% limit. Your entertainment expenses are nondeduct-ible."
+      },
+      "arrows": [
+        { "from": "reimbursed", "answer": "Yes", "to": "accounted" },
+        { "from": "reimbursed", "answer": "No", "to": "subject" },
+        { "from": "accounted", "answer": "Yes", "to": "exceeded" },
+        { "from": "accounted", "answer": "No", "to": "subject" },
+        { "from": "exceeded", "answer": "No", "to": "notSubject" },
+        { "from": "exceeded", "answer": "Yes", "to": "amountReimbursed" },
+        { "from": "exceeded", "answer": "Yes", "to": "excessAmount" },
+        { "from": "amountReimbursed", "to": "notSubject" },
+        { "from": "excessAmount", "to": "subject" }
+      ]
+    }
+  ]
+}

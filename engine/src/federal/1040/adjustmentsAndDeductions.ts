@@ -1,6 +1,7 @@
 /* Form 1040 adjustments, AGI and deductions: lines 10 to 15. */
 
 import type { FormAccessor } from "../../defineForm.js";
+import { sumWhenAllKnown } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { deductionGap, standardDeductionShare } from "../4563/receivers.js";
 import { nonresidentAlienGap } from "../4563/results.js";
@@ -27,11 +28,18 @@ export function line10(form: Form) {
   return typeof value === "number" ? value : undefined;
 }
 
-// MANUAL EDIT: blank while line 9 is blank; sum() would leave only -line 10.
-export const line11a = (form: Form) =>
-  form["line.9"] === undefined
-    ? undefined
-    : sum(form["line.9"], form["line.10"] === undefined ? 0 : -form["line.10"]);
+/*
+ * MANUAL EDIT: line 9 less line 10, blank while either waits (sumWhenAllKnown).
+ * Line 10 waits while Schedule 1 files and its line 26 is blank; with no
+ * Schedule 1 there is nothing to subtract.
+ */
+export function line11a(form: Form, info: Form1040FilingInfo) {
+  const totalIncome = numberOrBlank(form["line.9"]);
+  const line10 = numberOrBlank(form["line.10"]);
+  const scheduleOne = info.mustFile?.["schedule-1"]?.value === true;
+  const adjustments = line10 ?? (scheduleOne ? undefined : 0);
+  return sumWhenAllKnown(totalIncome, adjustments === undefined ? undefined : -adjustments);
+}
 
 // MANUAL EDIT: a copy of line 11a, blank while it is blank.
 export const line11b = (form: Form) => form["line.11a"];

@@ -156,6 +156,8 @@ const attributes: TaxAttributesFactValue = {
   otherPropertyBasis: 290000,
   farmLandBasis: 12000,
   otherQualifiedPropertyBasis: 4000,
+  // Made up: no property was sold or bought after the discharge, so the basis then is the basis at the end of 2025.
+  propertyBasisAfterDischarge: 316000,
   moneyAfterDischarge: 3500,
   liabilitiesAfterDischarge: 375000,
   electedDepreciableBasisReduction: 4000,

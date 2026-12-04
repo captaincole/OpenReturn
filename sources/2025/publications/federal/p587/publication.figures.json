@@ -1,0 +1,82 @@
+{
+  "figures": [
+    {
+      "id": "business-use-of-home",
+      "page": 4,
+      "title": "Figure A. Can You Deduct Business Use of the Home Expenses? Do not use this chart if you use your home for the storage of inventory or product samples, or to operate a daycare facility. See Exceptions to Exclusive Use, earlier, and Daycare Facility, later.",
+      "start": "partOfHome",
+      "boxes": {
+        "partOfHome": "Is part of your home used in connection with a trade or business?",
+        "employee": "Are you using the part of your home as an employee?",
+        "regular": "Is the use regular and exclusive?",
+        "principal": "Is it your principal place of business?",
+        "meetPatients": "Do you meet patients, clients, or customers in your home?",
+        "separate": "Is it a separate structure?",
+        "allowed": "Deduction allowed",
+        "noDeduction": "No deduction"
+      },
+      "arrows": [
+        {
+          "from": "partOfHome",
+          "answer": "Yes",
+          "to": "employee"
+        },
+        {
+          "from": "partOfHome",
+          "answer": "No",
+          "to": "noDeduction"
+        },
+        {
+          "from": "employee",
+          "answer": "No",
+          "to": "regular"
+        },
+        {
+          "from": "employee",
+          "answer": "Yes",
+          "to": "noDeduction"
+        },
+        {
+          "from": "regular",
+          "answer": "Yes",
+          "to": "principal"
+        },
+        {
+          "from": "regular",
+          "answer": "No",
+          "to": "noDeduction"
+        },
+        {
+          "from": "principal",
+          "answer": "No",
+          "to": "meetPatients"
+        },
+        {
+          "from": "principal",
+          "answer": "Yes",
+          "to": "allowed"
+        },
+        {
+          "from": "meetPatients",
+          "answer": "No",
+          "to": "separate"
+        },
+        {
+          "from": "meetPatients",
+          "answer": "Yes",
+          "to": "allowed"
+        },
+        {
+          "from": "separate",
+          "answer": "Yes",
+          "to": "allowed"
+        },
+        {
+          "from": "separate",
+          "answer": "No",
+          "to": "noDeduction"
+        }
+      ]
+    }
+  ]
+}

@@ -189,3 +189,32 @@ export function planOf(ctx: PlanContext, fact: SelfEmployedHealthPlanFact): Self
     gap,
   };
 }
+
+/*
+ * One Form 7206 for each business: "Use a separate Form 7206 for each trade or
+ * business under which an insurance plan is established" (irs-7206-face-2025::sec::face-page-1::b01;
+ * irs-7206-inst-2025::sec::general-instructions::b06), and the limit is "the
+ * taxpayer's earned income ... derived ... from the trade or business with
+ * respect to which the plan ... is established" (26 U.S.C. 162(l)(2)(A)).
+ * Plans under the same business share one form: lines 1 and 2 add their
+ * premiums (line 2 already counts each person's age limit once across plans),
+ * and the business's lines 4 to 13 are the first plan's, as are its line 9
+ * and line 12 sources, which belong to the business. The first gap wins.
+ */
+export function plansByBusiness(
+  plans: ReadonlyArray<SelfEmployedHealthPlan>,
+): SelfEmployedHealthPlan[] {
+  const keys = [...new Set(plans.map((plan) => plan.businessKey))];
+  return keys.map((key) => {
+    const group = plans.filter((plan) => plan.businessKey === key);
+    const [first] = group as [SelfEmployedHealthPlan, ...SelfEmployedHealthPlan[]];
+    return {
+      ...first,
+      premiums: {
+        line1: sum(...group.map((plan) => plan.premiums.line1)),
+        line2: sum(...group.map((plan) => plan.premiums.line2)),
+      },
+      gap: group.find((plan) => plan.gap !== undefined)?.gap,
+    };
+  });
+}

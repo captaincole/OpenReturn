@@ -21,6 +21,7 @@ import { limitContextFrom } from "../passThrough/limits.js";
 import { isPassiveItem, releasedOnDisposition } from "../passThrough/passiveActivity.js";
 import { allowedWithRoute, routeEntities } from "../passThrough/routing.js";
 import { isRentalActivity, selfRentalState } from "../rentals/passive.js";
+import { educatorExpensesBeforeExclusion } from "../schedule-1/adjustments.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
 import type { Form8582FilingInfo } from "./filingInfo.js";
 
@@ -34,6 +35,7 @@ export type MagiFields = { readonly [fullFieldId: string]: unknown };
 export type MagiInfo = Pick<
   Form8582FilingInfo,
   | "adoptionBenefits"
+  | "educatorExpenses"
   | "hasBusiness"
   | "rentalProperties"
   | "passThroughEntities"
@@ -62,9 +64,11 @@ const SCHEDULE_1_INCOME = [
   "0.line.9",
 ];
 
-/* Schedule 1 Part II, less lines 15, 20 and 21; line 24f comes out of line 25 below. */
+/*
+ * Schedule 1 Part II, less lines 15, 20 and 21; line 24f comes out of line 25
+ * below. Line 11 is taken before Form 8815's exclusion (adjustmentsOf).
+ */
 const SCHEDULE_1_ADJUSTMENTS = [
-  "1.line.11",
   "1.line.12",
   "1.line.13",
   "1.line.14",
@@ -215,8 +219,11 @@ export function modifiedAgiBeforeFloor(form: MagiFields, info: MagiInfo): number
     partII,
     farms,
   );
+  // Line 11 before Form 8815's exclusion: AGI "determined without regard to" section 135 (usc-26-2025::sec::s469::i-3-E).
   const adjustments =
-    sum(...SCHEDULE_1_ADJUSTMENTS.map((line) => form[`schedule-1.${line}`])) -
-    sum(form["schedule-1.1.line.24f"]);
+    sum(
+      educatorExpensesBeforeExclusion(info),
+      ...SCHEDULE_1_ADJUSTMENTS.map((line) => form[`schedule-1.${line}`]),
+    ) - sum(form["schedule-1.1.line.24f"]);
   return income - adjustments;
 }

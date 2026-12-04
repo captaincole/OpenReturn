@@ -3,6 +3,7 @@ import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import type { Form4684FilingInfo } from "../4684/filingInfo.js";
 import type { Form4952FilingInfo } from "../4952/filingInfo.js";
 import type { Form4972FilingInfo } from "../4972/filingInfo.js";
+import type { Form7206FilingInfo } from "../7206/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { GiftLimitInputs } from "./giftCategories.js";
 
@@ -16,6 +17,7 @@ export interface ScheduleAFilingInfo
   extends
     BaseFilingInfo,
     Pick<Form4952FilingInfo, "investmentInterestPaid" | "noFormException">,
+    Pick<Form7206FilingInfo, "form7206Plans">,
     Pick<Form4684FilingInfo, "form4684SectionB">,
     Pick<Form4972FilingInfo, "form4972EstateTaxDeduction">,
     Pick<Form1040FilingInfo, "spouseItemizesSeparately" | "useItemizedDeductions"> {

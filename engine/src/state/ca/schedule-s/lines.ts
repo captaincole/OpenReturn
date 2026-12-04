@@ -4,7 +4,7 @@
  * example with numbers exists (QUESTIONS.md).
  */
 
-import type { OtherStateTaxItem } from "../../../facts/index.js";
+import type { OtherStateTaxItem, OtherStateTaxKind } from "../../../facts/index.js";
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../../money.js";
 
 /* Part I has three rows (the blank form). */
@@ -21,6 +21,8 @@ export const OTHER_STATE_CREDIT_NAME = "Other State Tax";
  * The states and U.S. possessions whose net income tax a California resident
  * may take a credit for (ca-540-sched-s-inst-2025::sec::c-california-residents::b01).
  * Virginia is in the list for dual residents only; it is in VIRGINIA below.
+ * The District of Columbia, New Hampshire and Tennessee are in it for certain
+ * taxes only (LIMITED_TAX_KINDS).
  */
 // prettier-ignore
 export const RESIDENT_CREDIT_STATES: ReadonlySet<string> = new Set([
@@ -41,12 +43,41 @@ export interface CreditStateAnswers {
   state: string;
   dualResident?: boolean;
   groupNonresidentReturn?: boolean;
+  taxKind?: OtherStateTaxKind;
 }
 
-/* Whether California allows a resident's credit for tax paid to this state (General Information C). */
+/*
+ * "District of Columbia (DC) (unincorporated business tax and income tax, the
+ * latter for dual residents only)", "New Hampshire (NH) (business profits
+ * tax)", "Tennessee (TN) (excise tax only)"
+ * (ca-540-sched-s-inst-2025::sec::c-california-residents::b01): the kinds of
+ * tax allowed, for a taxpayer who is a dual resident or not.
+ */
+type AllowedKinds = (dualResident: boolean) => OtherStateTaxKind[];
+const LIMITED_TAX_KINDS: ReadonlyMap<string, AllowedKinds> = new Map<string, AllowedKinds>([
+  ["DC", (dual) => (dual ? ["unincorporated_business", "income"] : ["unincorporated_business"])],
+  ["NH", () => ["business_profits"]],
+  ["TN", () => ["excise"]],
+]);
+
+/* The state allows the credit for certain kinds of tax only: its answer says which kind was paid. */
+export const asksTaxKind = (state: string) => LIMITED_TAX_KINDS.has(state.toUpperCase());
+
+/*
+ * Whether California allows a resident's credit for tax paid to this state
+ * (General Information C). For DC, NH and TN a kind of tax not yet stated
+ * counts as allowed, so it is asked (resolveInfo.ts).
+ */
 export function residentCreditAllowed(answers: CreditStateAnswers): boolean {
   const state = answers.state.toUpperCase();
   if (state === VIRGINIA && answers.dualResident === true) return true;
+  const kinds = LIMITED_TAX_KINDS.get(state);
+  if (kinds !== undefined) {
+    return (
+      answers.taxKind === undefined ||
+      kinds(answers.dualResident === true).includes(answers.taxKind)
+    );
+  }
   if (RESIDENT_CREDIT_STATES.has(state)) return true;
   return GROUP_RETURN_ONLY_STATES.has(state) && answers.groupNonresidentReturn === true;
 }

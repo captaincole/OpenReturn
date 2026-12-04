@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   EDUCATION_CREDIT_KEYS,
   makeEducationCreditStudentFactKey,
+  STUDENT_LOAN_KEYS,
   type EducationCreditStudentFactValue,
   type EducationRefundAnswersFactValue,
 } from "../../../../src/facts/index.js";
@@ -75,9 +76,17 @@ const LINE_9 = "0.line.9_nonrefundable_american_opportunity_credit";
 const LINE_19 = "0.line.19_nonrefundable_education_credits";
 const UNSUPPORTED = { ok: false, unsupported: true };
 
+/* No one claims Perrin as a dependent: the single filer's own answer (lawAudit.test.ts asks it). */
+const notClaimed: TaxFactRow = {
+  ...factAt(PERRIN_KEY),
+  id: "f-not-claimed",
+  key: STUDENT_LOAN_KEYS.claimedAsDependent,
+  value: false,
+};
+
 /* A single filer: Perrin alone, his W-2 only, the two Forms 1098-T and his student fact. */
 const single = (dob: string, extra: TaxFactRow[] = []) => {
-  const facts = base.facts
+  const facts = [...base.facts, notClaimed]
     .filter((fact) => !fact.key.startsWith("identity.spouse."))
     .filter((fact) => fact.key !== "employer.tularosa-basin")
     .filter((fact) => fact.key !== MARISOL_KEY && !fact.key.endsWith(".1098t.marisol"));

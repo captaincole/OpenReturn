@@ -31,12 +31,11 @@ Each item is a place where the form and its instructions do not settle a rule. E
 - When line 9 is an engine gap (this item, item 5, 8 or 9), Schedule 3 line 6g is unsupported with the same reason. Schedule 8812 line 13 then leaves 6g out, as Schedule 3 leaves out its other unsupported credits, so the child tax credit still prints.
 - Changes dollars: no, except in those gaps.
 
-## 5. Worksheet line 2 credits the engine does not compute
+## 5. Worksheet line 2 credits that are gaps or wait
 
 - Source: worksheet line 2 lists Schedule 3 lines 1 through 4, 6d, 6f, 6l and 6m (`line-8-credit-limit-worksheet::b01`).
-- Schedule 3 lines 1, 4, 6f, 6l and 6m are unsupported in the engine. Line 3 (Form 8863) is computed; a gap in Form 8863 reads as 0 here.
-- Default: while Form 1116, 8880, 8936 or 8978 files, lines 8 to 17 are unsupported.
-- Changes dollars: yes, for those filers only.
+- Every one of these lines is computed. A gap in one (Form 1116, 8936 or 8978 by their gap tests; Form 2441, 8863 or 8880 by the engine's own rule, gapsOnRead) leaves lines 8 to 17 unsupported or blank behind it. Since law audit 8396-F1 and F2, a Schedule 3 line 2, 3 or 4 that waits while its form files makes the worksheet wait too, not read as 0, and Form 8880 no longer stops the worksheet.
+- Changes dollars: no.
 
 ## 6. The outdated list in "Before you begin Part I"
 

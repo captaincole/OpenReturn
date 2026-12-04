@@ -1,0 +1,163 @@
+{
+  "figures": [
+    {
+      "id": "can-you-claim-the-credit",
+      "page": 5,
+      "title": "Figure A. Can You Claim the Credit?",
+      "notes": [
+        "1 This also applies to your spouse, unless your spouse was disabled or a full-time student.",
+        "2 If you had expenses that met the requirements for 2024, except that you didn’t pay them until 2025, you may be able to claim those expenses in 2025. See Expenses not paid until the following year under How To Figure the Credit."
+      ],
+      "start": "qualifyingPersons",
+      "boxes": {
+        "qualifyingPersons": "Was the care for one or more qualifying persons?",
+        "earnedIncome": "Did you1 have earned income during the year?",
+        "toWork": "Did you pay the expenses to allow you to work or look for work?",
+        "dependent": "Were your payments made to someone you or your spouse could claim as a dependent?",
+        "spouseOrParent": "Were your payments made to your spouse or to the parent of your qualifying person who is your qualifying child and under age 13?",
+        "childUnder19": "Were your payments made to your child who was under the age of 19 at the end of the year?",
+        "single": "Are you single?",
+        "joint": "Are you filing a joint return?",
+        "unmarried": "Do you meet the requirements to be considered unmarried?",
+        "provider": "Do you know the care provider’s name, address, and identifying number?",
+        "effort": "Did you make a reasonable effort to get this information? (See Due diligence.)",
+        "moreThanOne": "Did you have more than one qualifying person?",
+        "benefits": "Are you excluding or deducting at least $3,000 of dependent care benefits?",
+        "mayClaim": "You may be able to claim the child and dependent care credit. Fill out Form 2441.",
+        "cantClaim": "You CAN’T claim the child and dependent care credit.2"
+      },
+      "arrows": [
+        {
+          "from": "qualifyingPersons",
+          "answer": "Yes",
+          "to": "earnedIncome"
+        },
+        {
+          "from": "qualifyingPersons",
+          "answer": "No",
+          "to": "cantClaim"
+        },
+        {
+          "from": "earnedIncome",
+          "answer": "Yes",
+          "to": "toWork"
+        },
+        {
+          "from": "earnedIncome",
+          "answer": "No",
+          "to": "cantClaim"
+        },
+        {
+          "from": "toWork",
+          "answer": "Yes",
+          "to": "dependent"
+        },
+        {
+          "from": "toWork",
+          "answer": "No",
+          "to": "cantClaim"
+        },
+        {
+          "from": "dependent",
+          "answer": "Yes",
+          "to": "cantClaim"
+        },
+        {
+          "from": "dependent",
+          "answer": "No",
+          "to": "spouseOrParent"
+        },
+        {
+          "from": "spouseOrParent",
+          "answer": "Yes",
+          "to": "cantClaim"
+        },
+        {
+          "from": "spouseOrParent",
+          "answer": "No",
+          "to": "childUnder19"
+        },
+        {
+          "from": "childUnder19",
+          "answer": "Yes",
+          "to": "cantClaim"
+        },
+        {
+          "from": "childUnder19",
+          "answer": "No",
+          "to": "single"
+        },
+        {
+          "from": "single",
+          "answer": "Yes",
+          "to": "provider"
+        },
+        {
+          "from": "single",
+          "answer": "No",
+          "to": "joint"
+        },
+        {
+          "from": "joint",
+          "answer": "Yes",
+          "to": "provider"
+        },
+        {
+          "from": "joint",
+          "answer": "No",
+          "to": "unmarried"
+        },
+        {
+          "from": "unmarried",
+          "answer": "Yes",
+          "to": "provider"
+        },
+        {
+          "from": "unmarried",
+          "answer": "No",
+          "to": "cantClaim"
+        },
+        {
+          "from": "provider",
+          "answer": "Yes",
+          "to": "moreThanOne"
+        },
+        {
+          "from": "provider",
+          "answer": "No",
+          "to": "effort"
+        },
+        {
+          "from": "effort",
+          "answer": "Yes",
+          "to": "moreThanOne"
+        },
+        {
+          "from": "effort",
+          "answer": "No",
+          "to": "cantClaim"
+        },
+        {
+          "from": "moreThanOne",
+          "answer": "Yes",
+          "to": "mayClaim"
+        },
+        {
+          "from": "moreThanOne",
+          "answer": "No",
+          "to": "benefits"
+        },
+        {
+          "from": "benefits",
+          "answer": "Yes",
+          "to": "cantClaim"
+        },
+        {
+          "from": "benefits",
+          "answer": "No",
+          "to": "mayClaim"
+        }
+      ]
+    }
+  ]
+}

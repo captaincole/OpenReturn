@@ -1,5 +1,6 @@
 import type { MortgageSubsidyType } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Receipt } from "../passThrough/receipts.js";
 import type { GainLines, RepaymentWorksheet } from "./lines.js";
 
 /* The lines of Form 8828 that come from the facts alone: Part I and lines 9 to 14, 16, 19 and 20. */
@@ -27,6 +28,8 @@ export interface Form8828FactLines {
 }
 
 export interface Form8828FilingInfo extends BaseFilingInfo {
+  /* Form 1040 line 2a's Schedule K-1 part (1040/resolveInfo.ts): line 15 waits while it waits. */
+  passThroughTaxExemptInterest?: Receipt;
   /*
    * One Form 8828 for each sold home that files, in the order first recorded:
    * "figure the actual recapture tax separately" for each home. An entry is

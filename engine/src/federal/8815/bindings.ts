@@ -6,6 +6,8 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { withForm4563Line15 } from "../4563/results.js";
 import { namesOnReturn } from "../returnNames.js";
+import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
+import { partIIWaitsForForm8815 } from "../schedule-1/partIITotal.js";
 import type { Form8815FilingInfo, Line1Row, SavingsBondExclusion } from "./filingInfo.js";
 import {
   expenseLines,
@@ -96,7 +98,8 @@ const OTHER_INCOME = [
 
 /*
  * Schedule 1 lines 12 through 20, 23 and 25 (step-action::b03); not line 21,
- * student loan interest. Line 11 is educatorOf's.
+ * student loan interest. Line 11 is taken before this exclusion
+ * (line9EducatorExpenses): Schedule 1 line 11 subtracts line 14.
  */
 const ADJUSTMENTS = [
   "schedule-1.1.line.12",
@@ -122,14 +125,16 @@ const waitsBeside = (form: Form, gross: string, taxable: string) =>
  * A part of the Line 9 Worksheet that waits for an answer: the line it reads is
  * blank while its form files or the amount beside it holds one. sum() would
  * read it as 0 (8815-F4). Like Form 1040 line 9: Schedule 1 line 10 (Part I)
- * and line 26 (Part II), the taxable lines beside lines 4a, 5a and 6a, and
+ * and the Part II lines it reads, the taxable lines beside lines 4a, 5a and 6a, and
  * Schedule B line 2 and Schedule D line 16 while those forms file. A part that
  * is a gap leaves line 9 blank behind it by the engine's rule (gapsOnRead.ts).
  */
 function line9PartWaits(form: Form, info: Form8815FilingInfo): boolean {
+  // Part II: the lines line 9 reads, not line 26, which holds line 11 after this exclusion (partIITotal.ts).
   const scheduleOne =
     files(info, "schedule-1") &&
-    (form["schedule-1.0.line.10"] === undefined || form["schedule-1.1.line.26"] === undefined);
+    (form["schedule-1.0.line.10"] === undefined ||
+      partIIWaitsForForm8815((fieldId) => form[fieldId], info as Schedule1FilingInfo));
   return (
     scheduleOne ||
     (files(info, "schedule-b") && form["schedule-b.0.line.2_total_interest"] === undefined) ||
@@ -139,17 +144,6 @@ function line9PartWaits(form: Form, info: Form8815FilingInfo): boolean {
     waitsBeside(form, "form-1040.line.5a", "form-1040.line.5b") ||
     waitsBeside(form, "form-1040.line.6a", "form-1040.line.6b")
   );
-}
-
-/*
- * Schedule 1 line 11 on line 4, not reduced by line 14 (step-action::b02,
- * 8815-F2): figured from the stated amounts before this exclusion
- * (educatorExpenses.ts), waiting for them; line 11 itself with no educator.
- */
-function educatorOf(form: Form, exclusion: SavingsBondExclusion): unknown {
-  const educator = exclusion.line9Educator;
-  if (educator === undefined) return form["schedule-1.1.line.11"];
-  return educator.amount === undefined ? "waits" : educator.amount;
 }
 
 /*
@@ -166,14 +160,13 @@ function line9Of(form: Form, info: Form8815FilingInfo): Line9Worksheet | Unsuppo
   if (line9PartWaits(form, info)) return undefined;
   // An IRA deduction with no gap (line9Gaps.ts): wait for Schedule 1 line 20, never read it as 0.
   if (exclusion.readsIraDeduction && form["schedule-1.1.line.20"] === undefined) return undefined;
-  const educator = educatorOf(form, exclusion);
   const wages = wagesOf(form, exclusion);
-  if (educator === "waits" || wages === "waits") return undefined;
+  if (wages === "waits") return undefined;
   if (isUnsupported(wages)) return wages;
   const worksheet = line9Worksheet(
     sum(form["schedule-b.0.line.2_total_interest"]),
     sum(wages, ...OTHER_INCOME.map((id) => form[id])),
-    sum(educator, ...ADJUSTMENTS.map((id) => form[id])),
+    sum(exclusion.line9EducatorExpenses, ...ADJUSTMENTS.map((id) => form[id])),
   );
   // "Increase the amount on line 5 of this worksheet by ... Form 4563, line 15" (step-action::b03).
   const line5 = withForm4563Line15(worksheet.line5, info);

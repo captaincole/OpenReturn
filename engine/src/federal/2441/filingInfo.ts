@@ -4,6 +4,7 @@ import type { Form2555FilingInfo } from "../2555/filingInfo.js";
 import type { QbiFilingInfo } from "../qbi/filingInfo.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { CombatPay } from "./household.js";
 import type { StatutoryEmployeeIncome } from "./statutoryEmployees.js";
 
 /*
@@ -54,6 +55,10 @@ export interface Form2441FilingInfo
   dependentCareStatutoryEmployee?: StatutoryEmployeeIncome;
   /** Line 9b. */
   dependentCarePriorYearExpensesPaid?: number;
+  /* Each person's nontaxable combat pay, W-2 box 12 code Q (household.ts); undefined with none. */
+  dependentCareCombatPay?: CombatPay;
+  /* A barred provider's payments cannot be taken off one person's column (d) (household.ts). */
+  dependentCareBarredSplitGap?: boolean;
   /** Line A (MFS). */
   dependentCareMfsTreatedAsUnmarried?: boolean;
   /** Line B (MFJ): a spouse was a full-time student or unable to care for themselves. */

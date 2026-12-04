@@ -1,0 +1,29 @@
+{
+  "figures": [
+    {
+      "id": "pay-estimated-tax",
+      "page": 20,
+      "title": "Figure 2-A. Do You Have To Pay Estimated Tax?",
+      "notes": [
+        "* Use the refundable credits shown on the 2025 Estimated Tax Worksheet, line 11b.",
+        "** 110% if less than two-thirds of your gross income for 2024 or 2025 is from farming or fishing and your 2024 adjusted gross income was more than $150,000 ($75,000 if your filing status for 2025 is married filing a separate return)."
+      ],
+      "start": "owe",
+      "boxes": {
+        "owe": "1. Will you owe $1,000 or more for 2025 after subtracting income tax withholding and refundable credits* from your total tax? (Don’t subtract any estimated tax payments.)",
+        "currentYear": "2a. Will your income withholding and refundable credits* be at least 90% (66 2⁄3% for farming and fishing) of the tax shown on your 2025 tax return?",
+        "priorYear": "2b. Will your income tax withholding and refundable credits* be at least 100%** of the tax shown on your 2024 tax return? Note: Your 2024 return must have covered a 12-month period.",
+        "notRequired": "You are NOT required to pay estimated tax.",
+        "mustPay": "You MUST make estimated tax payment(s) by the required due date(s). See When To Pay Estimated Tax."
+      },
+      "arrows": [
+        { "from": "owe", "answer": "Yes", "to": "currentYear" },
+        { "from": "owe", "answer": "No", "to": "notRequired" },
+        { "from": "currentYear", "answer": "Yes", "to": "notRequired" },
+        { "from": "currentYear", "answer": "No", "to": "priorYear" },
+        { "from": "priorYear", "answer": "Yes", "to": "notRequired" },
+        { "from": "priorYear", "answer": "No", "to": "mustPay" }
+      ]
+    }
+  ]
+}

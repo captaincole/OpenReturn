@@ -1,0 +1,47 @@
+{
+  "figures": [
+    {
+      "id": "who-must-file",
+      "page": 1,
+      "title": "Who Must File Form 2106",
+      "notes": [
+        "Notes",
+        "• Armed Forces reservists, qualified performing artists, fee-basis state or local government officials, and individuals with disabilities should see the instructions for line 10 to find out where to deduct employee expenses.",
+        "• Form 2106 may be used only by Armed Forces reservists, qualified performing artists, fee-basis state or local government officials, and employees with impairment-related work expenses because of the elimination of miscellaneous itemized deductions subject to the 2% floor under section 67(a) by section 67(h)."
+      ],
+      "start": "a",
+      "boxes": {
+        "a": "A Were you employed during the tax year as an Armed Forces reservist, a qualified performing artist, a fee-basis state or local government official, or an individual with a disability claiming impairment-related work expenses? See the line 10 instructions for definitions.",
+        "aNo": "Don’t file Form 2106 (see Notes below).",
+        "b": "B Did you have job-related business expenses?",
+        "bNo": "Don’t file Form 2106.",
+        "c": "C Were you reimbursed for any of your business expenses (count only reimbursements your employer didn’t include in box 1 of your Form W-2)?",
+        "d": "D Are you claiming job-related vehicle, travel, transportation, meals, or entertainment expenses?",
+        "dYes": "File Form 2106 (see Notes below).",
+        "dNo": "Don’t file Form 2106.",
+        "e": "E Did you use a vehicle in your job during the tax year that you also used for business in a prior year?",
+        "f": "F Are your deductible expenses more than your reimbursements (count only reimbursements your employer didn’t include in box 1 of your Form W-2)? For rules covering employer reporting of reimbursed expenses, see the instructions for line 7.",
+        "fNo": "Don’t file Form 2106.",
+        "fYes": "File Form 2106.",
+        "g": "G Is either (1) or (2) true? 1. You owned this vehicle and used the actual expense method in the first year you used the vehicle for business. 2. You used a depreciation method other than straight line for this vehicle in a prior year.",
+        "gYes": "File Form 2106."
+      },
+      "arrows": [
+        { "from": "a", "answer": "No", "to": "aNo" },
+        { "from": "a", "answer": "Yes", "to": "b" },
+        { "from": "b", "answer": "No", "to": "bNo" },
+        { "from": "b", "answer": "Yes", "to": "c" },
+        { "from": "c", "answer": "No", "to": "d" },
+        { "from": "c", "answer": "Yes", "to": "e" },
+        { "from": "d", "answer": "Yes", "to": "dYes" },
+        { "from": "d", "answer": "No", "to": "dNo" },
+        { "from": "e", "answer": "No", "to": "f" },
+        { "from": "e", "answer": "Yes", "to": "g" },
+        { "from": "f", "answer": "No", "to": "fNo" },
+        { "from": "f", "answer": "Yes", "to": "fYes" },
+        { "from": "g", "answer": "No", "to": "f" },
+        { "from": "g", "answer": "Yes", "to": "gYes" }
+      ]
+    }
+  ]
+}

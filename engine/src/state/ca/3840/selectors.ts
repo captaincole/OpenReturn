@@ -68,8 +68,9 @@ export const recognizedLine = (
 export const scheduleALine = (pick: (lines: ScheduleALines) => number): LineFn<number> =>
   exchangeLine(({ federal, california }) => {
     if (federal === undefined || california === undefined) return undefined;
-    const gap = side1Of(federal).gap;
-    return gap ? unsupported(gap) : pick(scheduleAOf(federal, california));
+    const side1 = side1Of(federal);
+    if (side1.gap) return unsupported(side1.gap);
+    return side1.waits === true ? undefined : pick(scheduleAOf(federal, california));
   });
 
 /* Schedule A line 8, and line 10 column D for the one property received. */

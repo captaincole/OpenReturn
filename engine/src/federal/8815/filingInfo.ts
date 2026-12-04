@@ -1,5 +1,4 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
-import type { Line9Educator } from "./educatorExpenses.js";
 import type { AdoptionAddBack } from "./line9Gaps.js";
 import type { Line6Worksheet, PhaseOutLimits } from "./lines.js";
 
@@ -24,8 +23,12 @@ export interface SavingsBondExclusion {
   line9Gap?: string;
   /* A traditional IRA contribution with no gap: line 9 waits for Schedule 1 line 20. */
   readsIraDeduction?: boolean;
-  /* Line 9's educator expenses, before this exclusion; undefined when none is stated (educatorExpenses.ts). */
-  line9Educator?: Line9Educator;
+  /*
+   * Schedule 1 line 11 before this exclusion, whole dollars: "do not reduce
+   * your educator expenses, if any, by the amount on Form 8815, line 14"
+   * (irs-8815-form-2025::sec::step-action::b02). Undefined with none stated.
+   */
+  line9EducatorExpenses?: number;
   /* Form 8839 Part III's excluded benefits, added back on line 9 (line9Gaps.ts). */
   adoption?: AdoptionAddBack;
   /*

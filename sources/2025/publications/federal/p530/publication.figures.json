@@ -1,0 +1,129 @@
+{
+  "figures": [
+    {
+      "id": "points-fully-deductible",
+      "page": 9,
+      "title": "Figure A. Are My Points Fully Deductible This Year?",
+      "notes": [
+        "* The funds you provided are not required to have been applied to the points. They can include a down payment, an escrow deposit, earnest money, and other funds you paid at or before closing for any purpose."
+      ],
+      "start": "mainHome",
+      "boxes": {
+        "mainHome": "Is the loan secured by your main home?",
+        "established": "Is the payment of points an established business practice in your area?",
+        "paidMore": "Were the points paid more than the amount generally charged in your area?",
+        "cashMethod": "Do you use the cash method of accounting?",
+        "inPlaceOf": "Were the points paid in place of amounts that ordinarily are separately stated on the settlement sheet?",
+        "fundsProvided": "Were the funds you provided (other than those you borrowed from your lender or mortgage broker), plus any points the seller paid, at least as much as the points charged?*",
+        "improve": "Did you take out the loan to substantially improve your main home?",
+        "buyOrBuild": "Did you take out the loan to buy or build your main home?",
+        "percentage": "Were the points computed as a percentage of the principal amount of the mortgage?",
+        "clearlyShown": "Is the amount paid clearly shown as points on the settlement statement?",
+        "deduct": "You can fully deduct the points this year on Schedule A (Form 1040).",
+        "cannotDeduct": "You cannot fully deduct the points this year. See the discussion on Points, earlier."
+      },
+      "arrows": [
+        {
+          "from": "mainHome",
+          "answer": "Yes",
+          "to": "established"
+        },
+        {
+          "from": "mainHome",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "established",
+          "answer": "Yes",
+          "to": "paidMore"
+        },
+        {
+          "from": "established",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "paidMore",
+          "answer": "No",
+          "to": "cashMethod"
+        },
+        {
+          "from": "paidMore",
+          "answer": "Yes",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "cashMethod",
+          "answer": "Yes",
+          "to": "inPlaceOf"
+        },
+        {
+          "from": "cashMethod",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "inPlaceOf",
+          "answer": "No",
+          "to": "fundsProvided"
+        },
+        {
+          "from": "inPlaceOf",
+          "answer": "Yes",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "fundsProvided",
+          "answer": "Yes",
+          "to": "improve"
+        },
+        {
+          "from": "fundsProvided",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "improve",
+          "answer": "No",
+          "to": "buyOrBuild"
+        },
+        {
+          "from": "improve",
+          "answer": "Yes",
+          "to": "deduct"
+        },
+        {
+          "from": "buyOrBuild",
+          "answer": "Yes",
+          "to": "percentage"
+        },
+        {
+          "from": "buyOrBuild",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "percentage",
+          "answer": "Yes",
+          "to": "clearlyShown"
+        },
+        {
+          "from": "percentage",
+          "answer": "No",
+          "to": "cannotDeduct"
+        },
+        {
+          "from": "clearlyShown",
+          "answer": "Yes",
+          "to": "deduct"
+        },
+        {
+          "from": "clearlyShown",
+          "answer": "No",
+          "to": "cannotDeduct"
+        }
+      ]
+    }
+  ]
+}

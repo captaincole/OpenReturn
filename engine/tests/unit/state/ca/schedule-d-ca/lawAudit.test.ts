@@ -94,13 +94,16 @@ describe("schedule-d-ca-F2 and F4: a child's capital gain on Form 8814", () => {
       relationship: "Son",
       ssn: "900111234",
       dob: "06/15/2019",
+      monthsLivedWithYou: 12,
     }),
+    // Rosalind is single: the Form 8814 parent test asks whether Fred's other parent lived with her.
     factOf("dependents", makeChildInvestmentIncomeFactKey("fred"), {
       ordinaryDividends: 2190,
       qualifiedDividends: 2190,
       capitalGainDistributions: 610,
       estimatedTaxPaid: false,
       hadOtherIncome: false,
+      livedWithOtherParent: false,
     }),
   ];
 

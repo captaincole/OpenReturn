@@ -13,6 +13,7 @@ import type { Form8814FilingInfo } from "../8814/filingInfo.js";
 import type { Form8992FilingInfo } from "../8992/filingInfo.js";
 import type { Form982FilingInfo } from "../982/filingInfo.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { EducatorExpensesPaid } from "./adjustments.js";
 
 /*
  * Line 12 reads Form 2106's totals (federal/2106/resolveInfo.ts). Line 14 reads
@@ -101,8 +102,10 @@ export interface Schedule1FilingInfo
   livedApartAllYear?: boolean;
   /** Social Security with a traditional IRA contribution and a plan: Pub. 590-A figures line 20 (pub590a.ts). */
   pub590aWorksheets?: boolean;
-  /** Line 11: the educator expense deduction, at most $300 per eligible educator. */
+  /** Line 11: the educator expense deduction, at most $300 per eligible educator, before Form 8815's exclusion. */
   educatorExpenses?: number;
+  /** Line 11: each educator's stated expenses, which Form 8815 line 14 reduces (educatorExpenses.ts). */
+  educatorExpensesPaid?: EducatorExpensesPaid;
   /** Line 18: 1099-INT box 2 sum, cents kept. */
   earlyWithdrawalPenalty?: number;
   /** Line 21: Form 1098-E box 1 summed, cents kept; undefined with no Form 1098-E. */

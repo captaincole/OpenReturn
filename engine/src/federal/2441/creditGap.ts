@@ -24,7 +24,9 @@ export function dependentCareCreditGap(
   form: Accessor,
   info: Form2441FilingInfo,
 ): string | undefined {
-  if (info.mustFile?.["form-2441"]?.value !== true || claimsCredit(info) !== true) return undefined;
+  const priorYear = (info.dependentCarePriorYearExpensesPaid ?? 0) > 0;
+  if (info.mustFile?.["form-2441"]?.value !== true) return undefined;
+  if (claimsCredit(info) !== true && !priorYear) return undefined;
   if (numberOrBlank(form[LINE_11]) !== undefined) return undefined;
   if ((info.dependentCareProviders ?? []).length === 0) {
     return `${LINE_11_BLANK}: no care provider is recorded for line 1.`;

@@ -26,6 +26,10 @@ export interface OtherStateTaxItem {
   otherStateAmount: number;
 }
 
+/* The taxes of the District of Columbia, New Hampshire and Tennessee that the credit list names, and any other. */
+export type OtherStateTaxKind =
+  "income" | "unincorporated_business" | "business_profits" | "excise" | "other";
+
 export interface OtherStateTaxFactValue {
   /* The other state's or U.S. possession's two-letter abbreviation (line 7). */
   state: string;
@@ -43,11 +47,39 @@ export interface OtherStateTaxFactValue {
    */
   otherStateAdjustedGrossIncome: number;
   /*
-   * Resident under both California and Virginia law: Virginia allows the credit
-   * only then (ca-540-sched-s-inst-2025::sec::c-california-residents::b02).
+   * Resident under both California law and the other state's law: Virginia
+   * allows the credit only then, and the District of Columbia allows it for
+   * its income tax only then ("unincorporated business tax and income tax,
+   * the latter for dual residents only",
+   * ca-540-sched-s-inst-2025::sec::c-california-residents::b01, ::b02).
    * Absent: not a dual resident.
    */
   dualResident?: boolean;
+  /*
+   * The kind of tax paid, asked only for the three places the list limits to
+   * certain taxes (ca-540-sched-s-inst-2025::sec::c-california-residents::b01):
+   * the District of Columbia ("unincorporated business tax and income tax, the
+   * latter for dual residents only"), New Hampshire ("business profits tax")
+   * and Tennessee ("excise tax only"). "other" is any other tax of that place.
+   */
+  taxKind?: OtherStateTaxKind;
+  /*
+   * On a separate (married/RDP filing separately) California return: the
+   * other state's return is a joint return with the spouse/RDP. "When a joint
+   * tax return is filed in the other state and separate California tax
+   * returns are filed, the credit is allowed in proportion to the income
+   * reported on each California tax return"
+   * (ca-540-sched-s-inst-2025::sec::b-application-of-the-credit::b01). Asked
+   * only on a separate California return.
+   */
+  jointOtherStateReturn?: boolean;
+  /*
+   * With a joint other-state return and separate California returns: the
+   * California adjusted gross income on the spouse's/RDP's own separate
+   * California return (Form 540 line 17). Line 7 takes this return's share of
+   * taxPaid, the joint return's tax.
+   */
+  spouseCaliforniaIncome?: number;
   /*
    * The tax is the taxpayer's share of a group nonresident (composite) return,
    * which also allows Arizona, Oregon and Virginia

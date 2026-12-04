@@ -42,6 +42,7 @@ const student = (value: Partial<StudentPartIII>): StudentPartIII => ({
   line26: false,
   credit: "american_opportunity",
   waits: false,
+  form1098TWaits: false,
   ...value,
 });
 

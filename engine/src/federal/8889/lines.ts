@@ -56,10 +56,10 @@ const selfOnlyMonths = (year: CoverageYear) => atLeast(0, year.eligibleMonths - 
 /*
  * The chart's monthly amounts: self-only $4,300, $5,300 at 55; family $8,550,
  * $9,550 "If, at the end of 2025, you were unmarried and age 55 or older"
- * (::start-here::b01).
+ * (::figure-line-3-limitation-chart::b01).
  *
  * DECISION (2026-12-01, by the author, 8889-1): the chart gives $5,300 for a
- * self-only month at 55 with no word about marriage (::start-here::b01); the
+ * self-only month at 55 with no word about marriage (::figure-line-3-limitation-chart::b01); the
  * Note says "If you are married and had family coverage at any time during the
  * year, the additional contribution amount is figured on line 7 and is not
  * included on line 3" (::line-3::b03). The engine follows the chart: a married

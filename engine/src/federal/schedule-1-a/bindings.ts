@@ -2,6 +2,7 @@
 
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
+import { age65Box } from "../1040/deductions.js";
 import { exclusionTotal, files2555, housingDeductionTotal } from "../2555/results.js";
 import { form4563Line15Total, form4563Waits } from "../4563/results.js";
 import type { Schedule1AFilingInfo } from "./filingInfo.js";
@@ -27,19 +28,30 @@ interface SeniorClaims {
 
 /*
  * Lines 36a/36b: born before January 2, 1961 with a valid SSN; a married filer
- * must file jointly (part-v::b01). No fact says an SSN is "valid for
- * employment", so a present SSN counts as valid. Undefined while an answer is missing.
+ * must file jointly (part-v::b01). "If a taxpayer was born before January 2,
+ * 1961, but died in 2025 before reaching age 65, then the taxpayer doesn't
+ * qualify" (part-v::b01, ::b02): Form 1040 line 12d's age box (age65Box).
+ * "A valid SSN for purposes of the enhanced deduction for seniors is one that
+ * is valid for employment" (part-v::b02): an ITIN is not one, and a number
+ * that starts with 9 waits for the answer that says which (FILER_ITIN_KEYS).
+ * No fact says an SSN is valid for employment or when it was issued, so an SSN
+ * counts as valid, as for the child tax credit and the EIC. Undefined while an
+ * answer is missing.
  */
 function seniorClaims(info: Schedule1AFilingInfo): SeniorClaims | undefined {
   const status = info.filingStatus;
-  if (!status || info.taxpayerBornBeforeJan2_1961 === undefined) return undefined;
+  if (!status) return undefined;
   if (status === "married_filing_separately") return { you: false, spouse: false };
   const joint = status === "married_filing_jointly";
-  if (joint && info.spouseBornBeforeJan2_1961 === undefined) return undefined;
-  const you = info.taxpayerBornBeforeJan2_1961;
-  const spouse = joint && info.spouseBornBeforeJan2_1961 === true;
-  if ((you && !info.taxpayerSSN) || (spouse && !info.spouseSSN)) return undefined;
-  return { you, spouse };
+  const you = age65Box(info, "taxpayer");
+  const spouse = joint ? age65Box(info, "spouse") : false;
+  if (you === undefined || spouse === undefined) return undefined;
+  const numbers = info.seniorFilerNumbers ?? {};
+  const youNumber = you ? numbers.taxpayer : "ssn";
+  const spouseNumber = spouse ? numbers.spouse : "ssn";
+  const waits = [youNumber, spouseNumber].some((kind) => kind === undefined || kind === "ask");
+  if (waits) return undefined;
+  return { you: you && youNumber === "ssn", spouse: spouse && spouseNumber === "ssn" };
 }
 
 // Part V is filled only for a qualifying person (part-v::b01).
@@ -63,8 +75,9 @@ export function register(): void {
       },
       /*
        * Line 2a: "Enter any income from Puerto Rico that you excluded"
-       * (irs-1040s1a-face-2025::sec::face-part-i::b01), a stated answer of a bona
-       * fide resident (irs-1040-inst-2025::sec::part-i::b01); blank with none.
+       * (irs-1040s1a-face-2025::sec::face-part-i::b01), the excluded income of
+       * the Puerto Rico residence fact (irs-1040-inst-2025::sec::part-i::b01);
+       * blank with none.
        */
       "0.line.2a_puerto_rico_excluded_income": (_, info) => {
         const excluded = info.schedule1A?.puertoRicoExcludedIncome;
@@ -93,10 +106,11 @@ export function register(): void {
         ];
         return parts.some((part) => typeof part === "number") ? sum(...parts) : undefined;
       },
-      // Without exclusions, line 3 is Form 1040 line 11b and line 2e stays blank; it waits while Form 4563 waits.
+      // Without exclusions, line 3 is Form 1040 line 11b and line 2e stays blank; it waits while Form 4563 or line 2a waits.
       "0.line.3_modified_agi": (form, info) => {
         const line1 = form["0.line.1_agi_form_1040"];
         if (typeof line1 !== "number" || form4563Waits(info)) return undefined;
+        if (info.schedule1A?.puertoRicoWaits === true) return undefined;
         return sum(line1, form["0.line.2e_total_excluded_income"]);
       },
       ...partIIBindings(),

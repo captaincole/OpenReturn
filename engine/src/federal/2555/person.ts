@@ -46,6 +46,8 @@ export interface ExclusionLines {
   line43?: number;
   /* Line 44 before the self-employment tax share: the related deductions in dollars. */
   relatedDeductions: number;
+  /* The Form 3903 answer (movingExpensesRelated) is missing: line 44 waits. */
+  relatedDeductionsWait?: boolean;
   selfEmployment: SelfEmploymentShare;
   partIX?: PartIXLines;
 }

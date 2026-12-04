@@ -1,6 +1,6 @@
 import { getChildInvestmentIncomeFacts } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { form8814Children, MUST_FILE_8814_KEY } from "./children.js";
+import { form8814BarredChildren, form8814Children, MUST_FILE_8814_KEY } from "./children.js";
 import type { Form8814FilingInfo } from "./filingInfo.js";
 import { form8814TotalsOf } from "./totals.js";
 
@@ -14,6 +14,7 @@ import { form8814TotalsOf } from "./totals.js";
  */
 export function resolve8814Info(inputs: ResolverInputs): Form8814FilingInfo {
   const children = form8814Children(inputs);
+  const barred = form8814BarredChildren(inputs);
   const undecided =
     getChildInvestmentIncomeFacts(inputs.facts).length > 0 &&
     typeof inputs.decisionByKey.get(MUST_FILE_8814_KEY) !== "boolean";
@@ -29,5 +30,6 @@ export function resolve8814Info(inputs: ResolverInputs): Form8814FilingInfo {
     missingInputs: { "form-8814": [...new Set(children.flatMap((child) => child.missing))] },
     form8814Children: children.length > 0 ? children : undefined,
     form8814Totals: form8814TotalsOf(children),
+    form8814BarredChildren: barred.length > 0 ? barred : undefined,
   };
 }
