@@ -43,7 +43,7 @@ function partIILine<T extends Value>(line: number, pick: (lines: PartII) => T): 
   return (form, info) => {
     const fromFacts = factLinesFor(line, info);
     if (fromFacts === undefined || isGap(fromFacts)) return fromFacts;
-    const lines = partIILines(fromFacts, agiOf(form), taxExemptInterestOf(form));
+    const lines = partIILines(fromFacts, agiOf(form), taxExemptInterestOf(form, info));
     return lines === undefined ? undefined : pick(lines);
   };
 }

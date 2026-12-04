@@ -118,6 +118,27 @@ function line8aGap(info: ScheduleAFilingInfo): string | undefined {
   return info.mixedUseGap ?? info.mortgageCreditGap;
 }
 
+/*
+ * Line 1: the stated medical and dental bills, plus "any medical insurance
+ * payments not deductible on Schedule 1 (Form 1040), line 17"
+ * (irs-7206-inst-2025::sec::general-instructions::b09): every plan's Form 7206
+ * line 3 (the premiums, long-term care within its age limit) less line 17.
+ * Read only with a plan, so another return reads nothing new; a line 17 that
+ * waits or is a gap leaves line 1 blank (behind the gap).
+ */
+function medicalLine1(
+  form: FormAccessor<ScheduleA>,
+  info: ScheduleAFilingInfo,
+): number | undefined {
+  const stated = info.medicalDentalExpenses;
+  const plans = info.form7206Plans ?? [];
+  if (stated === undefined || plans.length === 0) return stated;
+  const line17 = numberOrBlank(form["schedule-1.1.line.17"]);
+  if (line17 === undefined) return undefined;
+  const premiums = sum(...plans.map((plan) => sum(plan.premiums.line1, plan.premiums.line2)));
+  return sum(stated, atLeast(0, premiums - line17));
+}
+
 export function register(): void {
   defineForm<ScheduleA, ScheduleAFilingInfo>("schedule-a", {
     bindings: onlyWhenItemizing({
@@ -127,8 +148,8 @@ export function register(): void {
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
           : undefined,
       "0.header.ssn": (_, info) => info.taxpayerSSN,
-      // MANUAL EDIT: routed to a FilingInfo slot.
-      "0.line.1_medical_dental_expenses": (_, info) => info.medicalDentalExpenses,
+      // MANUAL EDIT: the stated bills, plus the self-employed premiums Schedule 1 line 17 does not take (medicalLine1).
+      "0.line.1_medical_dental_expenses": (form, info) => medicalLine1(form, info),
       // MANUAL EDIT: Schedule A inst.: "if line 1 is blank, skip lines 2 through 4."
       "0.line.2_agi_from_1040": (form) => {
         if (form["0.line.1_medical_dental_expenses"] === undefined) return undefined;

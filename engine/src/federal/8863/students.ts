@@ -70,6 +70,29 @@ function questions(fact: EducationCreditStudentFact["value"]) {
   return { line23, line24, line25, line26, credit };
 }
 
+/*
+ * The Form 1098-T requirement: "To be eligible to claim the American
+ * opportunity credit or the lifetime learning credit, the law requires a
+ * taxpayer (or a dependent) to have received Form 1098-T"
+ * (irs-8863-inst-2025::sec::future-developments::b01; 26 U.S.C. 25A(g)(8)),
+ * unless the institution need not furnish one (b02) or the filer asked for it
+ * after January 31, 2026 (b03). Met when line 22(2) is Yes for any of the
+ * student's institutions (QUESTIONS.md item 7). With No for every one, the
+ * student's answer decides: "barred" means no qualified expenses for either
+ * credit; "waits" while the answer is missing.
+ */
+function form1098TRequirement(
+  fact: EducationCreditStudentFact["value"],
+  columns: ReadonlyArray<{ column: InstitutionColumn }>,
+): "met" | "barred" | "waits" {
+  const noneReceived =
+    columns.length > 0 && columns.every(({ column }) => column.received2025 === false);
+  if (!noneReceived) return "met";
+  const exception = fact.form1098TException;
+  if (exception === undefined) return "waits";
+  return exception === "neither" ? "barred" : "met";
+}
+
 export function studentPartIII(
   fact: EducationCreditStudentFact,
   factByKey: ReadonlyMap<string, unknown>,
@@ -78,7 +101,9 @@ export function studentPartIII(
   const columns = fact.value.institutions.map((institution) =>
     institutionColumn(institution, factByKey, answers.credit),
   );
-  const adjusted = adjustedExpenses(fact.value.academicPeriods, answers.credit);
+  const form1098T = form1098TRequirement(fact.value, columns);
+  const adjusted =
+    form1098T === "barred" ? 0 : adjustedExpenses(fact.value.academicPeriods, answers.credit);
   const american = answers.credit === "american_opportunity";
   return {
     factKey: fact.key,
@@ -88,7 +113,8 @@ export function studentPartIII(
     ...answers,
     americanOpportunity: american ? americanOpportunityLines(adjusted) : undefined,
     line31: american ? undefined : adjusted,
-    waits: columns.some((each) => each.waits),
+    waits: columns.some((each) => each.waits) || form1098T === "waits",
+    form1098TWaits: form1098T === "waits",
   };
 }
 

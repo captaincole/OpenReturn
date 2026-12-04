@@ -7,6 +7,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN, ssn } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import type { DependentCarePersonRow, Form2441FilingInfo } from "./filingInfo.js";
+import { BARRED_SPLIT_GAP, withCombatPay } from "./household.js";
 import {
   DEEMED_INCOME,
   claimsCredit,
@@ -143,8 +144,12 @@ function partII<T>(
  * line 3 copies line 31; else column (d) up to the dollar limit
  * (irs-pub-503-2025::sec::dollar-limit::b02: $6,000 with more than one qualifying person).
  */
-function line3(form: FormAccessor<Form2441>, info: Form2441FilingInfo): number | undefined {
+function line3(
+  form: FormAccessor<Form2441>,
+  info: Form2441FilingInfo,
+): number | Unsupported | undefined {
   if (hasBenefits(info)) return form["1.line.31_smaller_line_29_30"];
+  if (info.dependentCareBarredSplitGap === true) return unsupported(BARRED_SPLIT_GAP);
   const persons = info.dependentCarePersons ?? [];
   return Math.min(expensesPaid(info), expenseLimit(persons.length));
 }
@@ -157,7 +162,25 @@ function earnedIncomeLine(
 ): number | Unsupported | undefined {
   const income = lessForeignExclusion(earnedIncome(form, info), info);
   if (income === undefined || "unsupported" in income) return income;
-  return income[whose];
+  const line3 = form["0.line.3_qualified_expenses_total"];
+  const joint = info.filingStatus === "married_filing_jointly";
+  return withCombatPay(income, info.dependentCareCombatPay, line3, joint)[whose];
+}
+
+/*
+ * MANUAL EDIT: line 9b past the Part II stop. Line 29 "If zero or less, stop.
+ * You can't take the credit. Exception. If you paid 2024 expenses in 2025, see
+ * the instructions for line 9b" (irs-2441-face-2025::sec::face-part-iii::b03),
+ * and Part II: "If you paid 2024 expenses in 2025, complete Worksheet A"
+ * (face-part-ii::b02). So 2024 expenses paid in 2025 reach line 9b with no
+ * 2025 expense or with line 29 at 0, on any return that may take the credit
+ * (married filing separately only when treated as unmarried, line A).
+ */
+function priorYearCredit(info: Form2441FilingInfo): boolean {
+  if ((info.dependentCarePriorYearExpensesPaid ?? 0) <= 0) return false;
+  if (info.filingStatus === undefined) return false;
+  if (info.filingStatus !== "married_filing_separately") return true;
+  return info.dependentCareMfsTreatedAsUnmarried === true;
 }
 
 /* MANUAL EDIT: line-10::b01, the Credit Limit Worksheet. Zero or less: "stop; you can't take the credit". */
@@ -236,19 +259,20 @@ function creditBindings(): Bindings {
       if (line6 === undefined || agi === undefined) return undefined;
       return roundDollars((line6 * creditPercent(agi)) / 100);
     },
-    // MANUAL EDIT: line-9b::b01: Worksheet A applies only with 2024 expenses paid in 2025.
-    "0.line.9b_prior_year_expenses": (form, info) =>
-      partII(form, info, () => {
-        const paid = info.dependentCarePriorYearExpensesPaid;
-        if (paid === undefined) return undefined;
-        return paid > 0 ? unsupported(WORKSHEET_A) : 0;
-      }),
+    // MANUAL EDIT: line-9b::b01: Worksheet A applies only with 2024 expenses paid in 2025, even past the Part II stop.
+    "0.line.9b_prior_year_expenses": (form, info) => {
+      if (priorYearCredit(info)) return unsupported(WORKSHEET_A);
+      return partII(form, info, () =>
+        info.dependentCarePriorYearExpensesPaid === undefined ? undefined : 0,
+      );
+    },
     "0.line.9c_add_9a_9b": (form) => {
       const line9a = form["0.line.9a_line_6_times_line_8"];
       const line9b = form["0.line.9b_prior_year_expenses"];
       return line9a === undefined || line9b === undefined ? undefined : line9a + line9b;
     },
-    "0.line.10_tax_liability_limit": (form, info) => partII(form, info, () => line10(form)),
+    "0.line.10_tax_liability_limit": (form, info) =>
+      priorYearCredit(info) ? line10(form) : partII(form, info, () => line10(form)),
     "0.line.11_dependent_care_credit": (form) => {
       // Line 9c is read only past line 10's stop: with no limit its gap does not reach line 11 (gapsOnRead.ts).
       const limit = form["0.line.10_tax_liability_limit"];

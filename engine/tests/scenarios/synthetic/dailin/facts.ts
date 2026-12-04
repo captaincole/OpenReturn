@@ -84,6 +84,9 @@ const election: LifoElectionFactValue = {
     blsTable: "cpi_table_3",
     tenPercentMethod: false,
     representativeMonth: "December (one pool: general hardware)",
+    // A hardware store is a retailer, so CPI Table 3 is open to it; it values at cost, not by the retail method.
+    retailer: true,
+    retailMethod: false,
   },
   irsConsent: false,
 };

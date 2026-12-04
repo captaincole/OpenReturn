@@ -53,6 +53,12 @@ const inputSchema = z.object({
     .describe(
       "The taxpayer's answer: true when the employer furnished the care under its dependent care plan",
     ),
+  barredRelative: z
+    .boolean()
+    .optional()
+    .describe(
+      "The taxpayer's answer: true when the provider is the child's other parent, or the taxpayer's child under 19 whom no one on this return claims. Payments to them do not count. Leave it out otherwise; the spouse and the dependents on the return are found by their SSN.",
+    ),
   sourceNote: z.string().default("Care provider statement ingested via structured payload"),
 });
 
@@ -74,6 +80,7 @@ export function careProviderFact(input: Omit<CareProviderInput, "year" | "source
     providerType: input.providerType,
     careAddress: input.careAddress,
     employerProvided: input.employerProvided,
+    barredRelative: input.barredRelative,
   };
   const slug = input.providerSlug || slugify(input.name) || "provider";
   return { factKey: makeDependentCareProviderFactKey(slug), value };

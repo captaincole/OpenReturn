@@ -87,9 +87,9 @@ export interface EarnedIncome {
  * Lines 4 and 5 (irs-2441-inst-2025::sec::lines-4-and-5::b01): Form 1040 line 1z,
  * plus net earnings from self-employment (Schedule SE lines 3 and 4b, less
  * Schedule 1 line 15), plus a statutory employee's Schedule C line 1
- * (::lines-4-and-5::b02, statutoryEmployees.ts). Combat pay is unsupported on
- * the lines this reads. Form 2441 subtracts Form 2555 line 43 (lessForeignExclusion); FTB
- * 3506 reads this without it.
+ * (::lines-4-and-5::b02, statutoryEmployees.ts). Form 2441 adds the elected
+ * nontaxable combat pay (household.ts withCombatPay) and subtracts Form 2555
+ * line 43 (lessForeignExclusion); FTB 3506 reads this without either.
  */
 export function earnedIncome(
   form: OtherFormLines,

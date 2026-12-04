@@ -144,6 +144,8 @@ const insolvency: InsolvencyFactValue = { totalLiabilities: 512000, totalAssetsV
 // Only basis of personal-use property: her home ($520,000) and household goods ($8,000).
 const attributes: TaxAttributesFactValue = {
   otherPropertyBasis: 528000,
+  // Made up: no property was sold or bought after the discharge, so the basis then is the basis at the end of 2025.
+  propertyBasisAfterDischarge: 528000,
   moneyAfterDischarge: 2600,
   liabilitiesAfterDischarge: 508200,
 };
