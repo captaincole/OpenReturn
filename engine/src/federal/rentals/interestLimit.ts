@@ -19,11 +19,11 @@
 
 import type { BusinessInterestHold } from "../../facts/kinds/business.js";
 import { statedBusinessesOnReturn } from "../../facts/kinds/business.js";
-import type { FarmRentalFactValue } from "../../facts/kinds/farmRental.js";
 import {
   BUSINESS_INTEREST_LIMIT_KEY,
   readBusinessInterestLimitFact,
 } from "../../facts/kinds/businessInterestLimit.js";
+import type { FarmRentalFactValue } from "../../facts/kinds/farmRental.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "../../facts/kinds/rental.js";
 import { roundDollars, sum } from "../../money.js";
 import { GROSS_RECEIPTS_TEST_2025, isSmallBusinessTaxpayer } from "../8990/lines.js";
@@ -95,7 +95,7 @@ export function withRentalInterestLimit<T extends Rental>(
 }
 
 export const FARM_RENTAL_INTEREST_LIMIT_GAP =
-  "This farm rental is under the business interest limit: \"Your interest expense could be limited. See the Instructions for Form 8990\" (irs-4835-inst-2025::sec::lines-19a-and-19b::b01), and the engine does not figure a farm rental's part of adjusted taxable income or of the disallowed interest.";
+  'This farm rental is under the business interest limit: "Your interest expense could be limited. See the Instructions for Form 8990" (irs-4835-inst-2025::sec::lines-19a-and-19b::b01), and the engine does not figure a farm rental\'s part of adjusted taxable income or of the disallowed interest.';
 
 /*
  * A Form 4835 farm rental with interest on line 19a or 19b: the same hold as a

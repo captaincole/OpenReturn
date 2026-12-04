@@ -3,6 +3,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import type { CasualtyEventFactValue, CasualtyPropertyValue } from "../../../../src/facts/index.js";
 import {
   isBusinessCasualtyEventFactKey,
   isBusinessPropertySaleFactKey,
@@ -11,7 +12,6 @@ import {
   makeCasualtyEventFactKey,
 } from "../../../../src/facts/index.js";
 import { line17, propertyLines, sectionATotals } from "../../../../src/federal/4684/lines.js";
-import type { CasualtyEventFactValue, CasualtyPropertyValue } from "../../../../src/facts/index.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { anaiyaScenario as base } from "../../../scenarios/synthetic/anaiya/index.js";
 
@@ -38,8 +38,7 @@ describe("4684-F9: a net gain on line 15 with no other capital transaction", () 
   it("files Schedule D and puts the gain on Form 1040 line 7a", () => {
     const burglaryOnly = base.facts.filter(
       (fact) =>
-        !isCasualtyEventFactKey(fact.key) ||
-        fact.key === makeCasualtyEventFactKey("burglary"),
+        !isCasualtyEventFactKey(fact.key) || fact.key === makeCasualtyEventFactKey("burglary"),
     );
     const others = burglaryOnly.filter(
       (fact) =>

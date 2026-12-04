@@ -99,7 +99,7 @@ export function partIIIAnswers(
 }
 
 const DEPRECIABLE_TO_RELATED_PERSON =
-  "Depreciable property sold to a related person (section 453(g)): \"you can't report the sale using the installment method ... report the sale on Form 4797, Form 8949, or Schedule D, whichever applies. Treat all payments you will receive as if they were received in the year of sale\" (irs-6252-form-2025::sec::sale-of-depreciable-property-to::b01). Record the sale there instead of as an installment sale.";
+  'Depreciable property sold to a related person (section 453(g)): "you can\'t report the sale using the installment method ... report the sale on Form 4797, Form 8949, or Schedule D, whichever applies. Treat all payments you will receive as if they were received in the year of sale" (irs-6252-form-2025::sec::sale-of-depreciable-property-to::b01). Record the sale there instead of as an installment sale.';
 
 /*
  * Section 453(g): an installment sale of property depreciable in the buyer's

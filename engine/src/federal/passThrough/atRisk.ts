@@ -119,7 +119,10 @@ const UNSETTLED: ReadonlyArray<ItemType> = [
 ];
 
 /* Capital gains and losses, reported on Schedule D: Form 6198 line 2a. */
-const CAPITAL: ReadonlyArray<ItemType> = ["net_short_term_capital_gain", "net_long_term_capital_gain"];
+const CAPITAL: ReadonlyArray<ItemType> = [
+  "net_short_term_capital_gain",
+  "net_long_term_capital_gain",
+];
 
 /*
  * The Part I line of a K-1 item: box 1 on line 1 (irs-6198-inst-2025::sec::line-1::b01);

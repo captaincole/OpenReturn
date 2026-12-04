@@ -24,8 +24,8 @@ function run(facts: TaxFactRow[]) {
     authEmail: null,
   });
   const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)
-      ?.result as { ok?: boolean; value?: unknown; unsupported?: boolean } | undefined;
+    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result as
+      { ok?: boolean; value?: unknown; unsupported?: boolean } | undefined;
   return {
     field,
     missing: (formId: string) => result.forms.get(formId)?.missingInputs ?? [],

@@ -4,18 +4,9 @@
  * arithmetic on other lines uses their rounded values.
  */
 
-import {
-  INHERITED,
-  type BusinessPropertySaleFactValue,
-} from "../../facts/index.js";
+import { INHERITED, type BusinessPropertySaleFactValue } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
-import {
-  dayAfter,
-  fullMonthsHeld,
-  heldForSection1231Period,
-  heldMoreThanOneYear,
-  yearsBetween,
-} from "./dates.js";
+import { dayAfter, fullMonthsHeld, heldForSection1231Period, yearsBetween } from "./dates.js";
 
 /* "Elective partial dispositions ... include the words 'Partial Disposition Election' in the description" (partial-dispositions-of-macrs-property::b02). */
 export const PARTIAL_DISPOSITION_ELECTION = "Partial Disposition Election";
