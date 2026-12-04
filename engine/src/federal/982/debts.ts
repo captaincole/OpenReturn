@@ -165,6 +165,33 @@ const reducesAttributes = (debt: DebtInput) =>
     debt.kind === "farm" ||
     debt.kind === "real_property_business");
 
+/*
+ * The line 10a answers a basis reduction needs: with property basis to reduce
+ * and a title 11 or insolvency exclusion, the basis held immediately after the
+ * discharge (1017(b)(2)); in a title 11 case, the exempt property's basis too
+ * (1017(c)(1)). Each is a field of the tax attributes fact.
+ */
+function basisAnswersMissing(
+  debts: readonly DebtInput[],
+  attributes: Attributes,
+  raw: unknown,
+): boolean {
+  const basis =
+    attributes.depreciableBasis +
+    attributes.realPropertyForSaleBasis +
+    attributes.otherPropertyBasis;
+  if (basis <= 0) return false;
+  const stated = (field: string) => isAmount((raw as Record<string, unknown>)[field]);
+  const limited = debts.some(
+    (debt) => debt.income > 0 && (debt.title11Case || debt.insolventBefore),
+  );
+  const title11 = debts.some((debt) => debt.income > 0 && debt.title11Case);
+  return (
+    (limited && !stated("propertyBasisAfterDischarge")) ||
+    (title11 && !stated("exemptPropertyBasis"))
+  );
+}
+
 /* The dates of the insolvent debts that have one, from box 1 or the fact. */
 function insolventDates(
   facts: CanceledDebtFact[],
@@ -202,8 +229,10 @@ export function readDebts(
   if (debts.some((debt) => debt.insolventBefore && !debt.title11Case) && !worksheet) {
     missing.push(DEBT_RELIEF_KEYS.insolvency);
   }
-  const attributes = attributesOf(factByKey.get(DEBT_RELIEF_KEYS.taxAttributes));
-  if (debts.some(reducesAttributes) && !attributes) missing.push(DEBT_RELIEF_KEYS.taxAttributes);
+  const rawAttributes = factByKey.get(DEBT_RELIEF_KEYS.taxAttributes);
+  const attributes = attributesOf(rawAttributes);
+  const asked = !attributes || basisAnswersMissing(debts, attributes, rawAttributes);
+  if (debts.some(reducesAttributes) && asked) missing.push(DEBT_RELIEF_KEYS.taxAttributes);
   return {
     debts,
     unanswered1099C,

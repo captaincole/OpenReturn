@@ -84,6 +84,7 @@ describe("insolvency (line 1b)", () => {
       insolvencyAmount(14500, 11600),
       attrs({
         otherPropertyBasis: 5500,
+        propertyBasisAfterDischarge: 5500,
         moneyAfterDischarge: 600,
         liabilitiesAfterDischarge: 6000,
       }),
@@ -99,7 +100,11 @@ describe("insolvency (line 1b)", () => {
     const result = run(
       [debt({ income: 1500, insolventBefore: true })],
       2900,
-      attrs({ otherPropertyBasis: 5500, liabilitiesAfterDischarge: 6000 }),
+      attrs({
+        otherPropertyBasis: 5500,
+        propertyBasisAfterDischarge: 5500,
+        liabilitiesAfterDischarge: 6000,
+      }),
     );
     expect(result.form?.line10a).toBeUndefined();
   });
