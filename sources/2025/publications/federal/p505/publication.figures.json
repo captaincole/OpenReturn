@@ -1,6 +1,89 @@
 {
   "figures": [
     {
+      "id": "exemption-from-withholding",
+      "page": 7,
+      "title": "Figure 1-A. Exemption From Withholding on Form W-4",
+      "notes": [
+        "Note. Don’t use this chart if you are 65 or older or blind, or if you will itemize your deductions or claim tax credits. Instead, see the discussions in this chapter under Exemption From Withholding. If none of these situations apply to you, but you have adjustments to income, use the 2025 Estimated Tax Worksheet."
+      ],
+      "start": "refund",
+      "uncheckedBoxes": ["totalIncome"],
+      "boxes": {
+        "refund": "For 2024, did you have a right to a refund of ALL federal income tax withheld because you had NO tax liability?",
+        "cantNoRefund": "You CAN’T claim exemption from withholding.",
+        "dependent": "For 2025, will someone (such as your parent) be able to claim you as a dependent?",
+        "totalIncome": "Will your 2025 total income be more than the amount shown below for your filing status? Single: $15,000. Head of household: $22,500. Married filing separately for BOTH 2024 and 2025: $15,000. Other married status (include BOTH spouses’ income whether filing separately or jointly): $30,000. Qualifying surviving spouse: $30,000.",
+        "income1350": "Will your 2025 income be more than $1,350?",
+        "unearned": "Will your 2025 income include more than $450 of unearned income (interest, dividends, etc.)?",
+        "cantUnearned": "You CAN’T claim exemption from withholding.",
+        "can": "You CAN claim exemption from withholding.",
+        "total15000": "Will your 2025 total income be $15,000 or less?"
+      },
+      "arrows": [
+        {
+          "from": "refund",
+          "answer": "Yes",
+          "to": "dependent"
+        },
+        {
+          "from": "refund",
+          "answer": "No",
+          "to": "cantNoRefund"
+        },
+        {
+          "from": "dependent",
+          "answer": "Yes",
+          "to": "income1350"
+        },
+        {
+          "from": "dependent",
+          "answer": "No",
+          "to": "totalIncome"
+        },
+        {
+          "from": "totalIncome",
+          "answer": "Yes",
+          "to": "cantNoRefund"
+        },
+        {
+          "from": "totalIncome",
+          "answer": "No",
+          "to": "can"
+        },
+        {
+          "from": "income1350",
+          "answer": "Yes",
+          "to": "unearned"
+        },
+        {
+          "from": "income1350",
+          "answer": "No",
+          "to": "can"
+        },
+        {
+          "from": "unearned",
+          "answer": "Yes",
+          "to": "cantUnearned"
+        },
+        {
+          "from": "unearned",
+          "answer": "No",
+          "to": "total15000"
+        },
+        {
+          "from": "total15000",
+          "answer": "Yes",
+          "to": "can"
+        },
+        {
+          "from": "total15000",
+          "answer": "No",
+          "to": "cantUnearned"
+        }
+      ]
+    },
+    {
       "id": "pay-estimated-tax",
       "page": 20,
       "title": "Figure 2-A. Do You Have To Pay Estimated Tax?",
@@ -17,12 +100,36 @@
         "mustPay": "You MUST make estimated tax payment(s) by the required due date(s). See When To Pay Estimated Tax."
       },
       "arrows": [
-        { "from": "owe", "answer": "Yes", "to": "currentYear" },
-        { "from": "owe", "answer": "No", "to": "notRequired" },
-        { "from": "currentYear", "answer": "Yes", "to": "notRequired" },
-        { "from": "currentYear", "answer": "No", "to": "priorYear" },
-        { "from": "priorYear", "answer": "Yes", "to": "notRequired" },
-        { "from": "priorYear", "answer": "No", "to": "mustPay" }
+        {
+          "from": "owe",
+          "answer": "Yes",
+          "to": "currentYear"
+        },
+        {
+          "from": "owe",
+          "answer": "No",
+          "to": "notRequired"
+        },
+        {
+          "from": "currentYear",
+          "answer": "Yes",
+          "to": "notRequired"
+        },
+        {
+          "from": "currentYear",
+          "answer": "No",
+          "to": "priorYear"
+        },
+        {
+          "from": "priorYear",
+          "answer": "Yes",
+          "to": "notRequired"
+        },
+        {
+          "from": "priorYear",
+          "answer": "No",
+          "to": "mustPay"
+        }
       ]
     }
   ]
