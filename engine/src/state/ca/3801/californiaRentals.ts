@@ -72,6 +72,8 @@ export const UNMODELED_GAP =
   "A passive rental the engine does not model for the passive activity rules (an entire disposition, a type 8 property, a passive trade or business or land with net income) is on the return, so FTB 3801 cannot place it.";
 export const FORMER_PASSIVE_GAP =
   "A property that is not passive for California has a California prior year unallowed loss (a former passive activity), which FTB 3801 does not model.";
+export const CALIFORNIA_AT_RISK_GAP =
+  "Some of the investment in this rental is not at risk, and its California amount is a loss: Form 6198 limits it in California amounts before FTB 3801 (ca-3801-inst-2025::sec::c-coordination-with-other-limitations::b01). Form 6198 for a rental is not modeled.";
 export const SELF_RENTAL_CARRYOVER_GAP =
   "A self-rental's net income is more than its California prior year unallowed loss: the loss is then allowed outside FTB 3801, which the engine does not model.";
 
@@ -164,6 +166,25 @@ interface Amounts {
   carryover: number;
 }
 
+/*
+ * The at-risk rules come first, in California amounts: "Complete federal Form
+ * 6198 using California amounts before completing form FTB 3801"
+ * (ca-3801-inst-2025::sec::c-coordination-with-other-limitations::b01). Line
+ * 21 checks the answer only for a federal loss (schedule-e/lines.ts), so a
+ * California loss from federal income checks it here: it waits for the answer,
+ * and is a gap when some investment is not at risk.
+ */
+function californiaAtRisk(
+  property: RentalProperty,
+  federalNet: number,
+  californiaNet: number,
+): Exclude<PropertyOutcome, { kind: "ready" }> | undefined {
+  if (federalNet < 0 || californiaNet >= 0) return undefined;
+  const atRisk = property.value.allInvestmentAtRisk;
+  if (atRisk === undefined) return { kind: "waits", keys: [property.factKey] };
+  return atRisk ? undefined : { kind: "gap", reason: CALIFORNIA_AT_RISK_GAP };
+}
+
 /* Line 21, the FTB 3885A difference, the passive answer and the carryover; or why they wait. */
 function amountsOf(
   property: RentalProperty,
@@ -178,6 +199,8 @@ function amountsOf(
   const adjustment = depreciationDifference(value);
   if (typeof adjustment === "string") return { kind: "gap", reason: adjustment };
   if (adjustment === undefined) return { kind: "waits", keys: [factKey] };
+  const atRisk = californiaAtRisk(property, federalNet, federalNet + adjustment);
+  if (atRisk) return atRisk;
   const passive = californiaPassive(value);
   if (passive === undefined) return { kind: "waits", keys: [factKey] };
   const carryover = carryoverOf(property, passive, answers);

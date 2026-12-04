@@ -21,7 +21,7 @@ import {
 import { isGap, type Cell } from "../../../federal/3800/cells.js";
 import { allocate } from "../../../federal/8582-cr/allocation.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed, naturalHeritageSectionB2RowCount } from "../3503/creditUsed.js";
 import { files3521, lowIncomeHousingAvailable } from "../3521/available.js";
@@ -36,6 +36,7 @@ import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
 import { historicRehabCreditUsed, historicRehabSectionB2RowCount } from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
+import { BUSINESS_CREDIT_LIMIT } from "../schedule-p/businessCreditLimit.js";
 import type { Form3801CRInfo } from "./filingInfo.js";
 import { caPassiveEntriesOf } from "./form.js";
 import { lowIncomeHousingOffsetOf } from "./lines.js";
@@ -273,47 +274,56 @@ export function passiveCreditsUsed(
   return usedUpToTaxLeft(read, info, credits);
 }
 
-/* Without Schedule P (540): each credit in turn up to the tax left after the credits before it. */
+/*
+ * Without Schedule P (540): each credit in turn up to the tax left after the
+ * credits before it, and a business credit also up to what the $5,000,000
+ * limitation leaves: "the total of all business credits ... including the
+ * carryover of any business credit under a former provision of that chapter
+ * ... shall not reduce the 'net tax' ... by more than five million dollars"
+ * (ca-rtc-2025::sec::s17039.4::a). The low-income housing credit is not a
+ * business credit (::c-11). The Section B2 credits before these are business
+ * credits; the credits before Section B2 here are not (540/creditBalance.ts).
+ * The part the limitation disallows stays a carryover (::h), as Schedule P
+ * column (d) shows it (schedule-p/businessCreditLimit.ts).
+ */
 function usedUpToTaxLeft(
   read: ReadField,
   info: Form3801CRInfo,
   credits: PassiveCreditTaken[],
 ): PassiveCreditUsed[] | Unsupported | undefined {
-  const filmUsed = filmCreditsUsedTotal(read, info);
-  if (typeof filmUsed !== "number") return filmUsed;
-  const enterpriseZoneUsed = enterpriseZoneCreditUsed(read, info);
-  if (typeof enterpriseZoneUsed !== "number") return enterpriseZoneUsed;
-  const ttaUsed = ttaCreditUsed(read, info);
-  if (typeof ttaUsed !== "number") return ttaUsed;
-  const competesUsed = competesCreditOnReturn(read, info);
-  if (typeof competesUsed !== "number") return competesUsed;
-  const collegeAccessUsed = collegeAccessCreditUsed(read, info);
-  if (typeof collegeAccessUsed !== "number") return collegeAccessUsed;
-  const historicRehabUsed = historicRehabCreditUsed(read, info);
-  if (typeof historicRehabUsed !== "number") return historicRehabUsed;
-  const heritageUsed = naturalHeritageCreditUsed(read, info);
-  if (typeof heritageUsed !== "number") return heritageUsed;
-  const repealedUsed = repealedCreditsUsedTotal(read, info);
-  if (typeof repealedUsed !== "number") return repealedUsed;
+  const businessBefore = sectionB2UsedBefore(read, info);
+  if (typeof businessBefore !== "number") return businessBefore;
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  let balance =
-    before -
-    sum(
-      filmUsed,
-      enterpriseZoneUsed,
-      ttaUsed,
-      competesUsed,
-      collegeAccessUsed,
-      historicRehabUsed,
-      heritageUsed,
-      repealedUsed,
-    );
+  let balance = before - businessBefore;
+  let room = atLeast(0, BUSINESS_CREDIT_LIMIT - businessBefore);
   return credits.map((credit) => {
-    const used = Math.min(credit.allowed, balance as number);
-    balance = (balance as number) - used;
+    const business = credit.code !== CA_LOW_INCOME_HOUSING_CODE;
+    const used = Math.min(credit.allowed, balance, business ? room : credit.allowed);
+    balance -= used;
+    room -= business ? used : 0;
     return { ...credit, used };
   });
+}
+
+/* The Section B2 credits used before FTB 3801-CR's, with no Schedule P; a gap; undefined while one waits. */
+function sectionB2UsedBefore(
+  read: ReadField,
+  info: Form3801CRInfo,
+): number | Unsupported | undefined {
+  const used = [
+    filmCreditsUsedTotal(read, info),
+    enterpriseZoneCreditUsed(read, info),
+    ttaCreditUsed(read, info),
+    competesCreditOnReturn(read, info),
+    collegeAccessCreditUsed(read, info),
+    historicRehabCreditUsed(read, info),
+    naturalHeritageCreditUsed(read, info),
+    repealedCreditsUsedTotal(read, info),
+  ];
+  // The first that is not a number, in order: a gap, or undefined while it waits.
+  const first = used.findIndex((amount) => typeof amount !== "number");
+  return first < 0 ? sum(...used) : (used[first] as Unsupported | undefined);
 }
 
 /* The total taken: 0 with no FTB 3801-CR or FTB 3523; a gap; undefined while it waits. */

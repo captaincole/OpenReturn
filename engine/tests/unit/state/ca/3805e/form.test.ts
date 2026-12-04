@@ -243,3 +243,38 @@ describe("what FTB 3805E sends on", () => {
     expect(line("schedule-d-ca", "3.line.11")).toBe("unsupported");
   });
 });
+
+/*
+ * 3805e-F1: "California taxes installment gains that a nonresident received
+ * from the sale of property based on where the property is sourced"
+ * (ca-3805e-inst-2025::sec::general-information::b02), and line 26 goes to
+ * Schedule D (540 or 540NR) or Schedule D-1 (::line-26-and-line-37::b01). The
+ * engine figures FTB 3805E for Form 540 only, so on a Form 540NR return a line
+ * that takes it is a named gap, never a silent federal amount.
+ */
+describe("a Form 540NR return (3805e-F1)", () => {
+  const nonresident = [
+    ...base.decisions.filter(
+      (row) =>
+        row.decisionKey !== "decisions.scope.must_file_ca_540" &&
+        row.decisionKey !== "decisions.scope.must_file_540nr",
+    ),
+    decision("decisions.scope.must_file_ca_540", false),
+    decision("decisions.scope.must_file_540nr", true),
+  ];
+
+  it("a business sale with a California basis: Schedule CA (540NR) line 4 columns B and C are a gap", () => {
+    const business = { ...foothillLot, use: "business" as const, relatedParty: undefined };
+    const { line, files } = evaluate([...others, saleRow("shop", business)], nonresident);
+    expect(files("form-540nr")).toBe(true);
+    expect(files("form-3805e")).toBe(false);
+    expect(line("schedule-ca-540nr", "1.line.b4_subtractions")).toBe("unsupported");
+    expect(line("schedule-ca-540nr", "1.line.b4_additions")).toBe("unsupported");
+  });
+
+  it("a capital asset sale: Schedule D (540NR) lines 12a and 12b are a gap", () => {
+    const { line } = evaluate([...others, lot], nonresident);
+    expect(line("schedule-d-540nr", "0.line.12a")).toBe("unsupported");
+    expect(line("schedule-d-540nr", "0.line.12b")).toBe("unsupported");
+  });
+});
