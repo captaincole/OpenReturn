@@ -5,6 +5,7 @@ import {
   isWaiverRequest,
   PRIOR_YEAR_KEYS,
 } from "../../facts/index.js";
+import type { MustFileResolution } from "../../filingInfo.js";
 import { roundDollars, sum } from "../../money.js";
 import {
   filingStatusOf,
@@ -63,6 +64,50 @@ function resolveMustFile2210F(inputs: ResolverInputs) {
   });
 }
 
+function noLiabilityException(inputs: ResolverInputs): boolean | undefined {
+  const value = inputs.factByKey.get(PRIOR_YEAR_KEYS.noLiabilityFullYearResident);
+  return typeof value === "boolean" ? value : undefined;
+}
+
+/* The form stays off the return, by the engine's rule, whatever the decision says. */
+function notFiled(rule: string, triggeredByFactKeys: string[]): MustFileResolution {
+  return {
+    decisionKey: MUST_FILE_2210F_KEY,
+    value: false,
+    derivation: { decidedBy: "engine", rule, triggeredByFactKeys, triggeredByDecisionKeys: [] },
+  };
+}
+
+/*
+ * Two cases where the form does not file and no penalty is figured; each wins
+ * over the explicit decision, as the farmer test does for Form 2210.
+ * - "You won't have to pay the penalty or file this form if ... You had no tax
+ *   liability for 2024, you were a U.S. citizen or resident alien for the
+ *   entire year ..., and your 2024 return was (or would have been had you been
+ *   required to file) for a full 12 months"
+ *   (irs-2210f-inst-2025::sec::exceptions-to-the-penalty::b01; usc-26-2025::sec::s6654::e-2).
+ *   Asked only with no 12-month 2024 return: with one, line 10 takes the 2024
+ *   tax, and a tax of 0 gives no penalty.
+ * - "Don't file Form 2210-F if your underpayment was due to a federally
+ *   declared disaster"; the IRS applies the relief itself
+ *   (irs-2210f-inst-2025::sec::waiver-of-penalty::b03; usc-26-2025::sec::s7508a::a).
+ */
+function exceptionApplies(inputs: ResolverInputs): MustFileResolution | undefined {
+  const disaster = FARMER_ESTIMATED_TAX_KEYS.underpaymentDueToDisaster;
+  if (inputs.factByKey.get(disaster) === true) {
+    return notFiled(
+      "the underpayment was due to a federally declared disaster: the IRS applies the relief, and Form 2210-F does not file",
+      [disaster],
+    );
+  }
+  const noReturn = inputs.factByKey.get(PRIOR_YEAR_KEYS.noTwelveMonthReturn) === true;
+  if (!noReturn || noLiabilityException(inputs) !== true) return undefined;
+  return notFiled(
+    "no 2024 tax liability, a U.S. citizen or resident alien all of 2024, and a 12-month 2024 tax year: no penalty and no Form 2210-F",
+    [PRIOR_YEAR_KEYS.noTwelveMonthReturn, PRIOR_YEAR_KEYS.noLiabilityFullYearResident],
+  );
+}
+
 /* The estimated tax payments by January 15, 2026 and after it; undefined when a date cannot be read. */
 function payments(inputs: ResolverInputs) {
   const byDueDate: number[] = [];
@@ -90,6 +135,7 @@ function answersOf(inputs: ResolverInputs): Form2210FAnswers | undefined {
   const request = inputs.factByKey.get(ESTIMATED_TAX_KEYS.waiverRequest);
   return {
     noTwelveMonthReturn,
+    noLiabilityFullYearResident: noTwelveMonthReturn ? noLiabilityException(inputs) : undefined,
     priorYearTax: noTwelveMonthReturn || priorYearTax === undefined ? undefined : priorYearTax,
     jointReturn2024: typeof joint === "boolean" ? joint : undefined,
     waiver: isWaiverRequest(request)
@@ -110,7 +156,11 @@ function required(answers: Form2210FAnswers | undefined): string[] {
     [PRIOR_YEAR_KEYS.filedJointReturn]: answers.jointReturn2024,
     [FARMER_ESTIMATED_TAX_KEYS.filedAndPaidByMarch2]: answers.filedAndPaidByMarch2,
   };
-  if (!answers.noTwelveMonthReturn) asked[PRIOR_YEAR_KEYS.federalTax] = answers.priorYearTax;
+  if (answers.noTwelveMonthReturn) {
+    asked[PRIOR_YEAR_KEYS.noLiabilityFullYearResident] = answers.noLiabilityFullYearResident;
+  } else {
+    asked[PRIOR_YEAR_KEYS.federalTax] = answers.priorYearTax;
+  }
   if (answers.waiver?.request === "part") {
     asked[ESTIMATED_TAX_KEYS.waiverAmount] = answers.waiver.amount;
   }
@@ -122,7 +172,7 @@ function required(answers: Form2210FAnswers | undefined): string[] {
  * 16. Form 1040's lines come in through the bindings (outcome.ts).
  */
 export function resolve2210FInfo(inputs: ResolverInputs): Form2210FFilingInfo {
-  const mustFile = resolveMustFile2210F(inputs);
+  const mustFile = exceptionApplies(inputs) ?? resolveMustFile2210F(inputs);
   const answers = mustFile.value === true ? answersOf(inputs) : undefined;
   return {
     mustFile: { "form-2210-f": mustFile },

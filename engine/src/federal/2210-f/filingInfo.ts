@@ -10,6 +10,11 @@ import type { DatedPayment } from "../2210/penaltyWorksheet.js";
 export interface Form2210FAnswers {
   /* No 2024 return, or one for less than 12 months: line 10 stays blank. */
   noTwelveMonthReturn: boolean;
+  /*
+   * Asked only with no 12-month 2024 return: no 2024 tax, a U.S. citizen or
+   * resident alien all year, a 12-month year. true takes the form off the return.
+   */
+  noLiabilityFullYearResident?: boolean;
   /* Line 10: the 2024 tax (prior_year.federal_tax), whole dollars. */
   priorYearTax?: number;
   jointReturn2024?: boolean;

@@ -44,13 +44,15 @@ and a row in `docs/rule-decisions.md`.
    (`irs-2210f-inst-2025::sec::exceptions-to-the-penalty::b01`). Line 10: "If
    you didn't file a return for 2024 ... enter the amount from line 7 on line
    11. However, see Exceptions to the Penalty, earlier" (`line-10::b02`). The
-   engine applies the exception through line 10, as Form 2210 does (row 7): a
-   recorded 2024 tax of 0 gives no penalty, and
-   `prior_year.no_twelve_month_return` figures one from line 7. Changes
-   dollars: yes, the whole penalty. The blind fill (its case 6, "neither spouse
-   had to file") took the exception and owed nothing; the engine was given "no
-   12-month return" and figured $90. With a 2024 tax of 0 it also owes nothing.
-   The engine has no fact for full-year citizenship or residence.
+   engine applies the exception, as Form 2210 does (row 7): a recorded 2024
+   tax of 0 on a 12-month return gives no penalty; with
+   `prior_year.no_twelve_month_return`, Cade asks
+   `prior_year.no_liability_full_year_resident` (no 2024 tax, a citizen or
+   resident alien all year, a 12-month year), and a yes takes the form off
+   the return (law audit 2210-f-F1). Changes dollars: yes, the whole penalty.
+   The blind fill (its case 6, "neither spouse had to file") took the
+   exception and owed nothing; the engine now does the same once the answer
+   is yes.
 
 ## Should we do this now
 
@@ -142,8 +144,10 @@ Defaults with no conflicting text. Each says what the engine does, then
     the relief itself (`waiver-of-penalty::b03`). A waiver request with a
     reason figures the penalty less the amount asked, as for any casualty.
     Changes dollars: yes, for a filer in a covered area, whose whole penalty
-    the IRS waives. Not now: a fact for it would only tell Cade not to record a
-    waiver, which the IRS's own relief makes rare to need.
+    the IRS waives. Done (law audit 2210-f-F4): Cade records
+    `farmer_estimated_tax.underpayment_due_to_disaster` for a filer in a
+    covered area whose January 15 payment the IRS postponed; the form then
+    does not file and Form 1040 line 38 stays blank.
 
 15. **The 2024 overpayment applied to 2025.** The Form 2210-F instructions do
     not name it. The engine counts
