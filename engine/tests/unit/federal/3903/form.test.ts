@@ -18,6 +18,10 @@ import { tamsinScenario as base } from "../../../scenarios/synthetic/tamsin/inde
 
 const isMove = (fact: TaxFactRow) => fact.key.startsWith("armed_forces_move.");
 const otherFacts = base.facts.filter((fact) => !isMove(fact));
+/* The same return with no W-2 box 12 code P: code P with no move asks for the move (lawAudit.test.ts). */
+const withoutCodeP = otherFacts.map((fact) =>
+  fact.category === "wages" ? { ...fact, value: { ...(fact.value as object), box12: [] } } : fact,
+);
 const template = base.facts.find(isMove)!;
 const baseMove = template.value as ArmedForcesMoveFactValue;
 
@@ -45,10 +49,14 @@ const decision = (key: string, value: unknown): AIDecisionRow =>
     rationale: "test",
   });
 
-function evaluate(extra: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
+function evaluate(
+  extra: TaxFactRow[],
+  decisions: AIDecisionRow[] = base.decisions,
+  facts: TaxFactRow[] = otherFacts,
+) {
   const result = evaluateScenario({
     filing: { id: "form-3903-test", taxYear: base.taxYear },
-    facts: [...otherFacts, ...extra],
+    facts: [...facts, ...extra],
     decisions,
     authEmail: null,
   });
@@ -95,7 +103,7 @@ describe("Form 3903 who files", () => {
 
 describe("No move fact: nothing changes", () => {
   it("Form 3903 and Schedule 1 do not file; Form 1040 lines 1h and 10 stay blank", () => {
-    const run = evaluate([]);
+    const run = evaluate([], base.decisions, withoutCodeP);
     expect([run.files("form-3903"), run.files("schedule-1")]).toEqual([false, false]);
     expect(run.value("form-1040", "line.1h_amount")).toBeUndefined();
     expect(run.value("form-1040", "line.10")).toBeUndefined();
@@ -106,6 +114,7 @@ describe("No move fact: nothing changes", () => {
     const run = evaluate(
       [],
       [...base.decisions, decision("decisions.scope.must_file_schedule_1", true)],
+      withoutCodeP,
     );
     const line14 = run.field("schedule-1", LINE_14);
     expect(run.value("schedule-1", LINE_14)).toBeUndefined();
@@ -187,7 +196,7 @@ describe("Cases the engine does not print", () => {
 
 describe("Storage fees only", () => {
   it("go on Schedule 1 line 14 with the box checked and no Form 3903", () => {
-    const run = evaluate([storageFees(1820.6)]);
+    const run = evaluate([storageFees(1820.6)], base.decisions, withoutCodeP);
     expect([run.files("form-3903"), run.files("schedule-1")]).toEqual([false, true]);
     expect(run.value("schedule-1", LINE_14)).toBe(1821);
     expect(run.value("schedule-1", BOX_14)).toBe(true);
