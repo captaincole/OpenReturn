@@ -91,10 +91,12 @@ one amount, and Schedule P (540) line 10 holds the one credit.
 ## 8. Line 29 with no 2024 AMT
 
 - Source: line 28 "Enter the AMT from your 2024 Schedule P"; line 29 "Enter
-  the amount from line 13".
-- Default: with a carryover and no 2024 AMT, Part I is blank (not asked), and
-  lines 28 and 29 are 0.
-- Changes dollars: no.
+  the amount from line 13"; line 30 "If less than zero, enter as a negative
+  amount"; R&TC 17063(b) and section 53(d)(1)(B).
+- Settled (law audit 3510-F1, 2026-12-03): with a carryover and no 2024 AMT,
+  Part I is asked and line 29 is line 13, so line 30 can be negative and lower
+  line 32. With neither a 2024 AMT nor a carryover the form does not file.
+- Changes dollars: yes, for a filer whose 2024 deferral items were negative.
 
 ## 9. Line 32 at 0 or less, and who files
 

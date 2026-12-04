@@ -64,18 +64,38 @@ function wholeDollarsOrBlank(...amounts: Array<number | undefined>): number | un
  * so the federal taxable interest less U.S. obligation interest, plus the
  * tax-exempt interest California taxes.
  * Line 1b (::line-1b::b01): interest California exempts, U.S. savings bonds and
- * California bonds included, kept off line 1a.
- * Line 2 (::line-2::b01): ordinary dividends, 1099-DIV box 1a.
+ * California bonds included, kept off line 1a, and "any exempt-interest
+ * dividends": a fund's U.S. obligation dividends, which California treats as
+ * excludable interest (R&TC section 17145(c)).
+ * Line 2 (::line-2::b01): ordinary dividends, 1099-DIV box 1a, less those
+ * U.S. obligation dividends.
  * Line 3 (::line-3::b01): capital gain distributions, 1099-DIV box 2a.
+ * Lines 1a, 2 and 3 leave out what the child received as a nominee: "Do not
+ * include amounts received by your child as a nominee".
  */
 export function form3803InputsOf(income: ChildInvestmentIncomeFactValue): Form3803Inputs {
   const usObligations = income.usObligationInterest ?? 0;
+  const usObligationDividends = income.usObligationDividends ?? 0;
   const taxedByCalifornia = income.taxExemptInterestTaxedByCalifornia ?? 0;
+  const nomineeInterest = income.nomineeInterest ?? 0;
+  const nomineeDividends = income.nomineeOrdinaryDividends ?? 0;
+  const nomineeGains = income.nomineeCapitalGainDistributions ?? 0;
   return {
-    line1a: wholeDollarsOrBlank(income.taxableInterest, -usObligations, taxedByCalifornia),
-    line1b: wholeDollarsOrBlank(income.taxExemptInterest, -taxedByCalifornia, usObligations),
-    line2: wholeDollarsOrBlank(income.ordinaryDividends) ?? 0,
-    line3: wholeDollarsOrBlank(income.capitalGainDistributions),
+    line1a: wholeDollarsOrBlank(
+      income.taxableInterest,
+      -usObligations,
+      taxedByCalifornia,
+      -nomineeInterest,
+    ),
+    line1b: wholeDollarsOrBlank(
+      income.taxExemptInterest,
+      -taxedByCalifornia,
+      usObligations,
+      usObligationDividends,
+    ),
+    line2:
+      wholeDollarsOrBlank(income.ordinaryDividends, -usObligationDividends, -nomineeDividends) ?? 0,
+    line3: wholeDollarsOrBlank(income.capitalGainDistributions, -nomineeGains),
   };
 }
 
