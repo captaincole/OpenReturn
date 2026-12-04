@@ -155,6 +155,19 @@ export interface RentalFactValue {
   activeParticipationWhenLossArose?: boolean;
   /* Form 8582: the average period of customer use, in days (a stay of 7 days or less is not a rental activity). */
   averageCustomerUseDays?: number;
+  /*
+   * Form 8582 exception 1b, asked with an average customer use of 8 to 30
+   * days: significant personal services, performed by individuals, were
+   * provided in making the property available (daily cleaning, meals, a
+   * concierge; not the cleaning between stays). Then it is not a rental
+   * activity (irs-8582-inst-2025::sec::rental-activities::b01, b02).
+   */
+  significantPersonalServices?: boolean;
+  /*
+   * Form 8582 exceptions 2 to 5, when one applies: the property is not a rental
+   * activity (irs-8582-inst-2025::sec::rental-activities::b02–b05). Absent: none applies.
+   */
+  rentalActivityException?: RentalActivityException;
   /* Form 8582: the owner sold or disposed of the entire interest this year. */
   disposedOfEntirely?: boolean;
   /* Royalties only: how the royalty counts under the passive activity rules. */
@@ -198,6 +211,31 @@ export function makeRentalFactKey(propertyId: string): string {
   return `${PROPERTY_PREFIX}${propertyId}`;
 }
 
+/*
+ * Form 8582's exceptions 2 to 5 (irs-8582-inst-2025::sec::rental-activities::b02–b05):
+ * - extraordinary_services: extraordinary personal services, the customers' use
+ *   incidental to the services (a hospital room, a boarding school dormitory);
+ * - incidental: the rental is incidental to holding the property for investment
+ *   or to a trade or business (gross rent under 2% of the smaller of unadjusted
+ *   basis and fair market value, with the other tests of exception 3);
+ * - business_hours: made available during defined business hours for
+ *   nonexclusive use by various customers;
+ * - owner_capacity: provided to a nonrental activity of a partnership, S
+ *   corporation or joint venture in the owner's capacity as an owner.
+ */
+export type RentalActivityException =
+  "extraordinary_services" | "incidental" | "business_hours" | "owner_capacity";
+
+const RENTAL_ACTIVITY_EXCEPTIONS: readonly string[] = [
+  "extraordinary_services",
+  "incidental",
+  "business_hours",
+  "owner_capacity",
+];
+
+const isOptionalBoolean = (value: unknown): boolean =>
+  value === undefined || typeof value === "boolean";
+
 export function isRentalFactKey(key: string): boolean {
   return key.startsWith(PROPERTY_PREFIX) && key.split(".").length === 3;
 }
@@ -232,6 +270,9 @@ function isRental(value: unknown): value is RentalFactValue {
     isDays(fields.personalUseOnRentalDays) &&
     isDays(fields.mainHomeDays) &&
     isAmount(fields.averageCustomerUseDays) &&
+    isOptionalBoolean(fields.significantPersonalServices) &&
+    (fields.rentalActivityException === undefined ||
+      RENTAL_ACTIVITY_EXCEPTIONS.includes(String(fields.rentalActivityException))) &&
     typeof expenses === "object" &&
     (otherDescription === undefined || typeof otherDescription === "string") &&
     Object.values(expenseAmounts).every(isAmount) &&
