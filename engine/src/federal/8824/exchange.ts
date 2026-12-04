@@ -135,8 +135,9 @@ export function relatedPartyState(value: LikeKindExchangeFactValue) {
  * that split (lines-25a-25b-and-25c::b02). With section 1250 recapture on the
  * property given up and no section 1250 value stated, the exchange waits for
  * it (QUESTIONS.md, question 15); a stated 0 (land received) answers it.
+ * FTB 3840 Side 1 copies line 21, so it waits on the same answer.
  */
-const waitsForSection1250Value = (value: LikeKindExchangeFactValue): boolean =>
+export const waitsForSection1250Value = (value: LikeKindExchangeFactValue): boolean =>
   (value.givenUp.recapture?.section1250OrdinaryIfSold ?? 0) > 0 &&
   value.received.section1250Value === undefined;
 
