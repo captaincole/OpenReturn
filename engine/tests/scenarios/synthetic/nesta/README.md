@@ -61,8 +61,10 @@ The scenario covers Schedule 2 line 4 box 1, lines 13, 14, 15, 17a ("8882"), 17g
 | 1040 line 16 | 57,231 + 35% × (530,250 − 250,525) = 155,134.75 | 155,135 |
 | 1040 line 23 | Schedule 2 line 21 | 69,756 |
 | 1040 line 24 | 155,135 + 69,756 | 224,891 |
-| 1040 line 25a, 25b, 25c | W-2 box 2; 1099-R box 4; Form 8959 line 24 | 95,000; 12,000; 1,890 |
-| 1040 line 37 | 224,891 − 108,890 | 116,001 |
+| Form 8959 line 19 | W-2 box 6 plus box 12 code N (`irs-8959-inst-2025::sec::line-19::b01`): 7,835 + 28.16 | 7,863 |
+| Form 8959 lines 21, 22, 24 | 410,000 × 1.45%; 7,863 − 5,945; line 22 | 5,945; 1,918; 1,918 |
+| 1040 line 25a, 25b, 25c | W-2 box 2; 1099-R box 4; Form 8959 line 24 | 95,000; 12,000; 1,918 |
+| 1040 line 37 | 224,891 − 108,918 | 115,973 |
 
 The income side of lines 17j and 17h is already in the documents: the 1099-R holds the excess benefit, and W-2 box 1 holds the code Z income. The recaptured deduction is income on Schedule 1 line 8z.
 

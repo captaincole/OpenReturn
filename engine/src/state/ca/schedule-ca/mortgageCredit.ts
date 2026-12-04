@@ -22,7 +22,7 @@ import type { ScheduleCa } from "./types.js";
 type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
 
 const LINE_8A_WITHOUT_CREDIT =
-  "Line 8a col C holds the interest over the federal limit and the mortgage interest credit; federal Schedule A took all of the interest (Pub. 936 Table 1 did not apply) and no Form 8396 credit comes off it.";
+  "Line 8a col C holds the mortgage interest over the federal limit (Pub. 936 Table 1) and the federal mortgage interest credit; neither applies on this return.";
 const LINE_8E_WITHOUT_CREDIT =
   "Line 8e col C totals lines 8a–8c col C; line 8a col C (the federal limit) is not figured, and lines 8b and 8c col C hold no amount.";
 
