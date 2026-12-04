@@ -59,8 +59,12 @@ export interface DisclosureForeignEntity {
   name: string;
   /* "Employer identification number, if any": 9 digits. Absent: blank. */
   ein?: string;
-  /* The reference ID number entered on the information return (specific-instructions::b01). */
-  referenceId: string;
+  /*
+   * The reference ID number entered on the information return
+   * (specific-instructions::b01). Needed only with no EIN; with one, only when
+   * the information return shows a reference ID number too.
+   */
+  referenceId?: string;
 }
 
 export interface DisclosureStatementFactValue {
@@ -192,11 +196,19 @@ function missingPassThroughAnswers(entity: Partial<DisclosurePassThroughEntity>)
     .map(([name]) => `passThroughEntity.${name}`);
 }
 
+/*
+ * The reference ID number is needed only with no EIN: the information return
+ * requires one "only in cases where no EIN was entered"
+ * (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b03;
+ * irs-8865-inst-2025::sec::item-g2-b::b01), and Form 8275 repeats the one
+ * entered there (irs-8275-inst-2025::sec::specific-instructions::b01).
+ */
 function missingForeignEntityAnswers(entity: Partial<DisclosureForeignEntity>): string[] {
   const badEin = entity.ein !== undefined && nineDigitsOf(entity.ein) === undefined;
+  const hasEin = nineDigitsOf(entity.ein) !== undefined;
   const needed: Array<[string, unknown]> = [
     ["name", entity.name],
-    ["referenceId", entity.referenceId],
+    ["referenceId", hasEin ? "not needed" : entity.referenceId],
   ];
   return [
     ...needed.filter(([, answer]) => answer === undefined).map(([name]) => name),
