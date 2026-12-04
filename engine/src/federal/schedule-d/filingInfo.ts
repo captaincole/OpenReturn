@@ -30,7 +30,12 @@ export interface ScheduleDFilingInfo
     Pick<Form4684FilingInfo, "form4684CapitalGains">,
     Pick<
       Form8997FilingInfo,
-      "qofDisposal" | "qofScheduleDGaps" | "qofColumnG" | "qofSection1231Gap" | "form8997Gap"
+      | "qofDisposal"
+      | "qofScheduleDGaps"
+      | "qofColumnG"
+      | "qofSection1231Gap"
+      | "qofSection1256Gap"
+      | "form8997Gap"
     >,
     Pick<
       Form4797FilingInfo,
