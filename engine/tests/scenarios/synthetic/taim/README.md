@@ -22,7 +22,7 @@ Forms that file: Form 1040, Schedule 8812, Form 4547.
 
 | Line | Rule | Value |
 | --- | --- | --- |
-| 4547 Part I | Taim, the elector: name, SSN, home address, date of birth, phone, email | Taim R Brenwick, 400-00-4547 |
+| 4547 Part I | Taim, the elector: name (the full middle name, as on his social security card), SSN, home address, date of birth, phone, email | Taim Rowan Brenwick, 400-00-4547 |
 | 4547 Part I foreign boxes | a U.S. address | blank |
 | 4547 lines 1a to 4, column (i) | the dependent fact; middle name from the election | Nell Avery Brenwick, 400-00-4548, 04/17/2025, Daughter |
 | 4547 lines 1a to 4, column (ii) | the election fact's child details | Corin Ashford Brenwick, 400-00-4549, 08/09/2013, Son |

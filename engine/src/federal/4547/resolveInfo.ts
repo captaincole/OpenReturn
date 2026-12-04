@@ -12,7 +12,7 @@ import {
   text,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import { ssnOf } from "../../values.js";
+import { phone, ssnOf } from "../../values.js";
 import type { Form4547FilingInfo } from "./filingInfo.js";
 import {
   childIsOnForm,
@@ -20,6 +20,7 @@ import {
   copiesOf,
   type Form4547Child,
   type Form4547Copy,
+  type Form4547Elector,
 } from "./lines.js";
 import { preparerMissingKeys, preparerOf } from "./preparer.js";
 
@@ -46,14 +47,58 @@ function childOf(election: TrumpAccountElectionFact, dependents: DependentFact[]
   };
 }
 
-/* Part I's answers for one elector: the home address is the return's, the person is the elector. */
+/* The elector's own identity keys: Part I names the elector (face-part-i::b01). */
+const ELECTOR_KEYS = {
+  taxpayer: {
+    person: ["identity.name.first", "identity.name.last", "identity.ssn", "identity.dob"],
+    middleInitial: "identity.name.middle_initial",
+    middleName: "identity.name.middle",
+    phone: "identity.phone",
+    email: "identity.email",
+  },
+  spouse: {
+    person: [SPOUSE_KEYS.firstName, SPOUSE_KEYS.lastName, SPOUSE_KEYS.ssn, SPOUSE_KEYS.dob],
+    middleInitial: SPOUSE_KEYS.middleInitial,
+    middleName: SPOUSE_KEYS.middleName,
+    phone: SPOUSE_KEYS.phone,
+    email: SPOUSE_KEYS.email,
+  },
+} as const;
+
+/* A stated phone as its 10 digits; undefined when it is missing or not 10 digits. */
+function phoneOf(raw: string | undefined): Form4547Elector["phone"] {
+  try {
+    return raw ? phone(raw) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/* The elector's middle name, phone and email (lines.ts Form4547Elector). */
+function electorLinesOf(inputs: ResolverInputs, copy: Form4547Copy): Form4547Elector {
+  const keys = ELECTOR_KEYS[copy.elector];
+  return {
+    middleName: text(inputs, keys.middleName),
+    phone: phoneOf(text(inputs, keys.phone)),
+    email: text(inputs, keys.email),
+  };
+}
+
+/*
+ * Part I's answers for one elector: the home address is the return's, the
+ * person, phone and email are the elector's. The full middle name is asked
+ * when the elector has a middle initial: the name must "match your social
+ * security card" (specific-instructions::b01). No initial means no middle name.
+ */
 function partIInputs(inputs: ResolverInputs, copy: Form4547Copy): Record<string, unknown> {
-  const spouse = copy.elector === "spouse";
-  const person = spouse
-    ? [SPOUSE_KEYS.firstName, SPOUSE_KEYS.lastName, SPOUSE_KEYS.ssn, SPOUSE_KEYS.dob]
-    : ["identity.name.first", "identity.name.last", "identity.ssn", "identity.dob"];
-  const keys = [...person, "identity.address.county", "identity.phone"];
-  return Object.fromEntries(keys.map((key) => [key, text(inputs, key)]));
+  const keys = ELECTOR_KEYS[copy.elector];
+  const middle = text(inputs, keys.middleInitial) ? [keys.middleName] : [];
+  const asked = [...keys.person, ...middle, "identity.address.county"];
+  return {
+    ...Object.fromEntries(asked.map((key) => [key, text(inputs, key)])),
+    // A phone that is not 10 digits is asked again.
+    [keys.phone]: phoneOf(text(inputs, keys.phone)),
+  };
 }
 
 /* A spouse elector needs a joint return: the spouse is not on any other return. */
@@ -76,7 +121,10 @@ export function resolve4547Info(inputs: ResolverInputs): Form4547FilingInfo {
   const children = getTrumpAccountElectionFacts(inputs.facts)
     .map((election) => childOf(election, dependents))
     .filter(childIsOnForm);
-  const copies = copiesOf(children).map((copy) => withSpouseGap(copy, joint));
+  const copies = copiesOf(children).map((copy) => ({
+    ...withSpouseGap(copy, joint),
+    electorLines: electorLinesOf(inputs, copy),
+  }));
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_4547",
     fallbacks: [
