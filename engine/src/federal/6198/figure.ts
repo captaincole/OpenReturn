@@ -73,6 +73,14 @@ export function dispositionEntries<T>(amounts: AtRiskAmounts | undefined): PartI
   );
 }
 
+/*
+ * A loss on lines 2a to 2c: the activity "incurred a loss"
+ * (irs-6198-inst-2025::sec::who-must-file::b01) even with an ordinary profit
+ * on line 1, so Form 6198 files and the limit may reduce that loss.
+ */
+export const hasDispositionLoss = (amounts: AtRiskAmounts | undefined) =>
+  dispositionEntries(amounts).some((entry) => entry.amount < 0);
+
 /* Part II and Part III as the facts give them; a Part III with its starting amount missing waits. */
 function amountsAtRisk(amounts: AtRiskAmounts | undefined) {
   const partII = amounts?.simplified ? partIILines(amounts.simplified) : undefined;

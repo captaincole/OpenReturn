@@ -17,6 +17,7 @@ import { sum } from "../../money.js";
 import {
   dispositionEntries,
   figureForm6198,
+  hasDispositionLoss,
   profitYearRecapture,
   type AtRiskActivity,
   type Form6198Outcome,
@@ -74,8 +75,16 @@ const hasCarriedAtRiskLoss = (entity: PassThroughEntity) =>
 export function needsForm6198(entity: PassThroughEntity, items: PassThroughItem[]): boolean {
   if (entity.form === "1041") return false;
   if (hasCarriedAtRiskLoss(entity)) return true;
-  return entity.holding?.allInvestmentAtRisk === false && activityLosses(items).length > 0;
+  return entity.holding?.allInvestmentAtRisk === false && hasActivityLoss(entity, items);
 }
+
+/*
+ * A loss from the activity: an item, or a loss on lines 2a to 2c that the
+ * owner states (the at-risk fact), which counts with a box 1 profit too
+ * (irs-6198-inst-2025::sec::who-must-file::b01).
+ */
+const hasActivityLoss = (entity: PassThroughEntity, items: PassThroughItem[]) =>
+  activityLosses(items).length > 0 || hasDispositionLoss(entity.atRisk);
 
 /* Items whose place in the activity the instructions do not settle. */
 const UNSETTLED: ReadonlyArray<ItemType> = [
@@ -260,7 +269,7 @@ function profitYear(entity: PassThroughEntity, items: PassThroughItem[]): StageO
 export const atRiskLimit: LimitStage = perEntity(({ entity, items }) => {
   const limited = activityLosses(items);
   const carried = hasCarriedAtRiskLoss(entity);
-  if (limited.length === 0 && !carried) return profitYear(entity, items);
+  if (!hasActivityLoss(entity, items) && !carried) return profitYear(entity, items);
   const allAtRisk = entity.holding?.allInvestmentAtRisk;
   if (!carried && allAtRisk === true) return passAll(items);
   if (!carried && allAtRisk === undefined) {
