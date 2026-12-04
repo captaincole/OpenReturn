@@ -64,6 +64,22 @@ export interface LifoIpic {
   tenPercentMethod: boolean;
   /* Line 21: only when the taxpayer elects a representative month, "December" (line-21::b01). Absent: blank. */
   representativeMonth?: string;
+  /*
+   * Asked only with CPI Table 3 on line 19: the applicant is a retailer.
+   * "Manufacturers, processors, wholesalers, jobbers, and distributors must
+   * select BLS price indexes from Table 6 of the PPI Detailed Report ...
+   * Retailers can select ... from either Table 3 of the CPI Report or from
+   * Table 6" (irs-970-form-2025::sec::line-19::b01; 26 CFR 1.472-8(e)(3)(iii)(B)(2)).
+   */
+  retailer?: boolean;
+  /*
+   * Asked only with a representative month on line 21: the applicant is a
+   * retailer using the retail method, whose appropriate month "is the last
+   * month of the retailer's taxable year"; only "A taxpayer not using the retail
+   * method may ... make an election on Form 970 ... to use a representative
+   * appropriate month" (26 CFR 1.472-8(e)(3)(iii)(B)(3); line-21::b01).
+   */
+  retailMethod?: boolean;
 }
 
 export interface LifoElectionFactValue {
@@ -198,6 +214,8 @@ function ipicOf(row: unknown): Partial<LifoIpic> | undefined {
     blsTable: choiceOf(row.blsTable, BLS_TABLES),
     tenPercentMethod: flagOf(row.tenPercentMethod),
     representativeMonth: textOf(row.representativeMonth),
+    retailer: flagOf(row.retailer),
+    retailMethod: flagOf(row.retailMethod),
   };
 }
 
@@ -247,6 +265,24 @@ function missingRequiredParts(value: ParsedLifoElection): string[] {
   ]);
 }
 
+/*
+ * Line 19's CPI Table 3 is a retailer's choice only, and line 21's
+ * representative month is not for a retailer using the retail method
+ * (LifoIpic.retailer, retailMethod; 26 CFR 1.472-8(e)(3)(iii)(B)(2), (3)). The
+ * question waits while unanswered; a choice the regulation does not allow is
+ * listed again, so it is asked once more rather than printed.
+ */
+function ipicChoiceAnswers(ipic: Partial<LifoIpic>): string[] {
+  const cpi = ipic.blsTable === "cpi_table_3";
+  const month = ipic.representativeMonth !== undefined;
+  return [
+    ...(cpi && ipic.retailer === undefined ? ["ipic.retailer"] : []),
+    ...(cpi && ipic.retailer === false ? ["ipic.blsTable"] : []),
+    ...(month && ipic.retailMethod === undefined ? ["ipic.retailMethod"] : []),
+    ...(month && ipic.retailMethod === true ? ["ipic.representativeMonth"] : []),
+  ];
+}
+
 /* Parts III, IV and V, "as applicable" (how-to-use-form-970::b01): at least one method, each one whole. */
 function missingMethodParts(value: ParsedLifoElection): string[] {
   const { specificGoods, dollarValue, ipic } = value;
@@ -275,7 +311,7 @@ function missingMethodParts(value: ParsedLifoElection): string[] {
           ["ipic.method", ipic.method],
           ["ipic.blsTable", ipic.blsTable],
           ["ipic.tenPercentMethod", ipic.tenPercentMethod],
-        ])
+        ]).concat(ipicChoiceAnswers(ipic))
       : [];
   return [
     ...(noMethod ? ["specificGoods or dollarValue"] : []),

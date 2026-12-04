@@ -213,14 +213,21 @@ function partVBindings(): Record<string, Answer<unknown>> {
   return {
     // Line 18; Regulations section 1.472-8(e)(3)(iii)(E) (line-18::b01).
     ...boxes(IPIC_METHOD_BOXES, (ipic) => ipic.method),
-    // Line 19 (line-19::b01): the table the taxpayer states.
-    ...boxes(BLS_TABLE_BOXES, (ipic) => ipic.blsTable),
+    // Line 19 (line-19::b01): the table the taxpayer states; CPI Table 3 only for a retailer.
+    ...boxes(BLS_TABLE_BOXES, (ipic) =>
+      ipic.blsTable === "cpi_table_3" && ipic.retailer !== true ? undefined : ipic.blsTable,
+    ),
     // Line 20; Regulations section 1.472-8(e)(3)(iii)(C)(2) (line-20::b01).
     ...yesNoBindings("1.line.20_ten_percent_method", (value) => partVOf(value)?.tenPercentMethod),
-    // Line 21, "If the applicant elects to use a representative month" (face-part-v::b01): blank when not stated.
-    "1.line.21_representative_month": answer((value) =>
-      textBox("21", partVOf(value)?.representativeMonth, month, 0),
-    ),
+    /*
+     * Line 21, "If the applicant elects to use a representative month" (face-part-v::b01): blank when not
+     * stated, and blank until the applicant says it does not use the retail method (1.472-8(e)(3)(iii)(B)(3)).
+     */
+    "1.line.21_representative_month": answer((value) => {
+      const ipic = partVOf(value);
+      const allowed = ipic?.retailMethod === false ? ipic.representativeMonth : undefined;
+      return textBox("21", allowed, month, 0);
+    }),
   };
 }
 
