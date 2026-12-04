@@ -10,7 +10,7 @@ import { z } from "zod";
 
 const arrowSchema = z.object({
   from: z.string(),
-  /** The word on the arrow ("Yes", "No"); none for an arrow with no word. */
+  /** The words on the arrow ("Yes", "No", "Family coverage"), as printed; none for an arrow with no word. */
   answer: z.string().optional(),
   to: z.string(),
 });
@@ -21,6 +21,10 @@ const figureSchema = z.object({
   page: z.number().int().positive(),
   /** The chart's printed title, word for word. */
   title: z.string().min(1),
+  /** True when the title also heads other content of the page (a worksheet): it stays in the page's text. */
+  keepTitle: z.boolean().optional(),
+  /** Text printed with the chart that is not a box: a line under the title, a footnote. Word for word. */
+  notes: z.array(z.string().min(1)).optional(),
   /** The box at "Start here". */
   start: z.string(),
   /** Box name → the box's text, word for word. */

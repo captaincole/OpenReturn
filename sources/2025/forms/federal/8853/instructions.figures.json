@@ -1,0 +1,64 @@
+{
+  "figures": [
+    {
+      "id": "line-3-limitation-chart",
+      "page": 4,
+      "title": "Line 3 Limitation Chart and Worksheet",
+      "keepTitle": true,
+      "start": "medicare",
+      "boxes": {
+        "medicare": "Were you enrolled in Medicare for the month?",
+        "eligible": "Were you an eligible individual (see Eligible Individual, earlier) on the first day of the month?",
+        "coverage": "What type of coverage did your HDHP provide on the first day of the month? If you had more than one HDHP, see More than one HDHP, earlier.",
+        "selfOnlyDeductible": "Enter annual deductible (must be at least $2,850 but not more than $4,300).",
+        "familyDeductible": "Enter annual deductible (must be at least $5,700 but not more than $8,550).",
+        "selfOnlyAmount": "Enter 65% (0.65) of the annual deductible on the line below for the month.",
+        "familyAmount": "Enter 75% (0.75) of the annual deductible on the line below for the month. If married filing separately, see Married filing separately.",
+        "zero": "Enter -0- on the line below for the month."
+      },
+      "arrows": [
+        { "from": "medicare", "answer": "Yes", "to": "zero" },
+        { "from": "medicare", "answer": "No", "to": "eligible" },
+        { "from": "eligible", "answer": "No", "to": "zero" },
+        { "from": "eligible", "answer": "Yes", "to": "coverage" },
+        { "from": "coverage", "answer": "Self-only coverage", "to": "selfOnlyDeductible" },
+        { "from": "coverage", "answer": "Family coverage", "to": "familyDeductible" },
+        { "from": "selfOnlyDeductible", "to": "selfOnlyAmount" },
+        { "from": "familyDeductible", "to": "familyAmount" }
+      ]
+    },
+    {
+      "id": "section-c-filing-requirements",
+      "page": 9,
+      "title": "Filing Requirements for Section C",
+      "notes": [
+        "Go through this chart for each insured person for whom you received long-term care (LTC) payments. See Definitions, earlier."
+      ],
+      "start": "perDiemPayments",
+      "boxes": {
+        "perDiemPayments": "Did you (or your spouse, if filing jointly) receive payments in 2025 made on a per diem or other periodic basis under an LTC insurance contract?",
+        "qualifiedContract": "Were any of those payments made under a qualified LTC insurance contract?",
+        "allOfSectionC": "Complete all of Section C.",
+        "deathBenefitsOnly": "Did you (or your spouse, if filing jointly) receive any accelerated death benefits in 2025 from a life insurance policy that were made on a per diem or other periodic basis?",
+        "deathBenefitsToo": "Did you (or your spouse, if filing jointly) receive any accelerated death benefits in 2025 from a life insurance policy that were made on a per diem or other periodic basis?",
+        "lines14And17": "Complete only lines 14a, 14b, and 17 of Section C.",
+        "dontComplete": "Don’t complete Section C.",
+        "chronicallyIll": "Were any of the payments paid on behalf of a chronically ill (not terminally ill) individual?",
+        "lines14To26": "Complete only lines 14a, 14b, 15, 16, 17 (if applicable), and 26 of Section C.",
+        "allOfSectionCToo": "Complete all of Section C."
+      },
+      "arrows": [
+        { "from": "perDiemPayments", "answer": "Yes", "to": "qualifiedContract" },
+        { "from": "perDiemPayments", "answer": "No", "to": "deathBenefitsOnly" },
+        { "from": "qualifiedContract", "answer": "Yes", "to": "allOfSectionC" },
+        { "from": "qualifiedContract", "answer": "No", "to": "deathBenefitsToo" },
+        { "from": "deathBenefitsOnly", "answer": "No", "to": "dontComplete" },
+        { "from": "deathBenefitsOnly", "answer": "Yes", "to": "chronicallyIll" },
+        { "from": "deathBenefitsToo", "answer": "No", "to": "lines14And17" },
+        { "from": "deathBenefitsToo", "answer": "Yes", "to": "chronicallyIll" },
+        { "from": "chronicallyIll", "answer": "No", "to": "lines14To26" },
+        { "from": "chronicallyIll", "answer": "Yes", "to": "allOfSectionCToo" }
+      ]
+    }
+  ]
+}

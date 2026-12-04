@@ -14,6 +14,7 @@ import {
 import { renderFigureImage } from "../../../src/refdocs/figures/figureImage.js";
 import { figureRows } from "../../../src/refdocs/figures/figureText.js";
 import { placeFigures } from "../../../src/refdocs/figures/placeFigures.js";
+import { appendFigures, takeProseFigures } from "../../../src/refdocs/figures/proseFigures.js";
 
 const CHART: Figure = {
   id: "chart-a",
@@ -62,19 +63,37 @@ const PAGE: PositionedText[] = [
 ];
 
 describe("figureRows", () => {
-  it("makes the title row, then one row per box with where its arrows go", () => {
+  it("makes the title row, then one row per box that an arrow leaves, with each outcome in place", () => {
     expect(figureRows(CHART)).toEqual([
       "CHART A: Can you use this form?",
-      "Box 1 (start here): Did you pay the tax this year? If Yes, go to box 2. If No, go to box 4.",
-      "Box 2: Did you pay it late? If No, go to box 3. If Yes, go to box 4.",
-      "Box 3: Complete Part I.",
-      "Box 4: STOP! You can’t use this form.",
+      "Box 1 (start here): Did you pay the tax this year? If Yes, go to box 2. If No: STOP! You can’t use this form.",
+      "Box 2: Did you pay it late? If No: Complete Part I. If Yes: STOP! You can’t use this form.",
     ]);
   });
 
   it("writes an arrow with no word as a plain step", () => {
     const plain = { ...CHART, arrows: [...CHART.arrows, { from: "use", to: "stop" }] };
-    expect(figureRows(plain)[3]).toBe("Box 3: Complete Part I. Then go to box 4.");
+    expect(figureRows(plain)[3]).toBe(
+      "Box 3: Complete Part I. Then: STOP! You can’t use this form.",
+    );
+  });
+
+  it("uses the chart's own labels when each asking box prints one, and puts notes under the title", () => {
+    const lettered: Figure = {
+      ...CHART,
+      notes: ["Go through this chart once."],
+      boxes: {
+        ...CHART.boxes,
+        paid: "A Did you pay the tax this year?",
+        late: "B Did you pay it late?",
+      },
+    };
+    expect(figureRows(lettered)).toEqual([
+      "CHART A: Can you use this form?",
+      "Go through this chart once.",
+      "Start here: A Did you pay the tax this year? If Yes, go to box B. If No: STOP! You can’t use this form.",
+      "B Did you pay it late? If No: Complete Part I. If Yes: STOP! You can’t use this form.",
+    ]);
   });
 });
 
@@ -98,7 +117,7 @@ describe("placeFigures", () => {
       "1 Enter the amount from line 4",
       "2 Subtract line 1 from line 3",
     ]);
-    expect(placed[0].rows).toHaveLength(5);
+    expect(placed[0].rows).toHaveLength(3);
   });
 
   it("fails when a box has a word the page does not print", () => {
@@ -140,7 +159,7 @@ describe("the charts on Form 8915-F", () => {
     expect(charts[1].text).toMatch(
       /^CHART 2: .*\nBox 1 \(start here\): Were qualified disaster distributions/,
     );
-    expect(charts[1].text).toMatch(/\nBox 12: STOP! You can’t use Form 8915-F\.$/);
+    expect(charts[1].text).toMatch(/If No: STOP! You can’t use Form 8915-F\.$/);
 
     const printed = face.blocks.filter(
       (block) => block.blockType === "form_face" && block.pageNum === 1,
@@ -162,5 +181,113 @@ describe("the charts on Form 8915-F", () => {
     expect(chart2?.region.top).toBeLessThan(300);
     const png = await renderFigureImage(bytes, 1, chart2!.region);
     expect(Buffer.from(png.slice(1, 4)).toString("latin1")).toBe("PNG");
+  });
+});
+
+describe("a chart with a shared title, a printed arrow word and a note", () => {
+  const worksheet: Figure = {
+    id: "limit-chart",
+    page: 1,
+    title: "Limit Chart and Worksheet",
+    keepTitle: true,
+    notes: ["Go through this chart for each month."],
+    start: "coverage",
+    boxes: {
+      coverage: "What type of coverage did you have?",
+      selfOnly: "Enter $100.",
+      family: "Enter $200.",
+    },
+    arrows: [
+      { from: "coverage", answer: "Self-only coverage", to: "selfOnly" },
+      { from: "coverage", answer: "Family coverage", to: "family" },
+    ],
+  };
+  const page: PositionedText[] = [
+    at("Limit Chart and Worksheet", 40, 700),
+    at("Go through this chart for each month.", 40, 680),
+    at("Start Here", 40, 660),
+    at("What type of coverage did you have?", 40, 645),
+    at("Self-only coverage", 40, 625),
+    at("Family coverage", 200, 625),
+    at("Enter $100.", 40, 610),
+    at("Enter $200.", 200, 610),
+    at("$", 40, 600),
+    at("January", 40, 500),
+  ];
+
+  it("leaves the title and the worksheet on the page, and takes the rest", () => {
+    const { rest, placed } = placeFigures(page, [worksheet]);
+    expect(rest.map((item) => item.str)).toEqual(["Limit Chart and Worksheet", "January"]);
+    expect(placed[0].rows.at(-1)).toBe(
+      "Box 1 (start here): What type of coverage did you have? If Self-only coverage: Enter $100. If Family coverage: Enter $200.",
+    );
+  });
+
+  it("fails when the page does not print an arrow's words", () => {
+    const wrong = {
+      ...worksheet,
+      arrows: [worksheet.arrows[0], { from: "coverage", answer: "Other coverage", to: "family" }],
+    };
+    expect(() => placeFigures(page, [wrong])).toThrow(/the arrow word "Other coverage"/);
+  });
+
+  it("does not spell a box with words of the box beside it", () => {
+    const twoColumns: PositionedText[] = [
+      at("Two Boxes", 40, 700),
+      at("You must file", 40, 600),
+      at("You must", 300, 600),
+      at("page 1 only.", 40, 590),
+      at("figure your penalty.", 300, 590),
+    ];
+    const figure: Figure = {
+      id: "two",
+      page: 1,
+      title: "Two Boxes",
+      start: "right",
+      boxes: { right: "You must figure your penalty.", left: "You must file page 1 only." },
+      arrows: [{ from: "right", to: "left" }],
+    };
+    expect(placeFigures(twoColumns, [figure]).rest).toEqual([]);
+  });
+});
+
+describe("a chart taken out of a page of prose", () => {
+  // Form 2210 is a form, but its page 1 serves: the function reads any page the same way.
+  const blank = join(SOURCES_ROOT, "2025/forms/federal/2210/blank.pdf");
+
+  it("takes the chart's words out of its page's text and leaves every other page alone", async () => {
+    const extracted = await extractPdf(blank);
+    const texts = extracted.pages.map((page) =>
+      extracted.canonicalText.slice(page.charStart, page.charEnd),
+    );
+    const bytes = new Uint8Array(await readFile(blank));
+    const taken = await takeProseFigures(bytes, texts, await loadFigures(blank));
+
+    const pageText = (pageNum: number) => {
+      const page = taken.pages[pageNum - 1];
+      return taken.canonicalText.slice(page.charStart, page.charEnd);
+    };
+    expect(texts[0]).toContain("You must figure your penalty.");
+    expect(pageText(1)).not.toContain("You must figure your penalty.");
+    expect(pageText(1)).not.toContain("Do You Have To File Form 2210?");
+    expect(pageText(1)).toContain("Required Annual Payment");
+    expect(pageText(2)).toBe(texts[1]);
+    expect(taken.placed.map(({ pageNum, figure }) => [pageNum, figure.id])).toEqual([
+      [1, "do-you-have-to-file"],
+    ]);
+
+    const doc = appendFigures(
+      { canonicalText: taken.canonicalText, sections: [], blocks: [] },
+      "doc",
+      taken.placed,
+    );
+    expect(doc.sections[0].sectionId).toBe("doc::sec::figure-do-you-have-to-file");
+    expect(doc.sections[0].heading).toBe("Figure: Do You Have To File Form 2210?");
+    expect(doc.blocks[0].blockId).toBe("doc::sec::figure-do-you-have-to-file::b01");
+    expect(doc.blocks[0].blockType).toBe("figure");
+    expect(doc.blocks[0].text).toMatch(/^Do You Have To File Form 2210\?\nBox 1 \(start here\): /);
+    expect(doc.canonicalText.slice(doc.blocks[0].charStart, doc.blocks[0].charEnd)).toBe(
+      doc.blocks[0].text,
+    );
   });
 });

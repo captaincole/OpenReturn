@@ -19,7 +19,7 @@ export const FACE_SLUG_PREFIX = "face-";
 // "Part II Installment Sale Income. Complete…", "Part III—Related…"; not "Part I, line 27".
 const PART_ROW_RE = /^Part ([IVXL]+)(?=$|[\s—–]+[A-Z(])/;
 const SENTENCE_END_RE = /\.\s/;
-const MAX_HEADING_CHARS = 100;
+export const MAX_HEADING_CHARS = 100;
 
 /** A chart's section heading starts with this. */
 export const FIGURE_HEADING_PREFIX = "Figure: ";

@@ -13,6 +13,8 @@ const SCALE = 2;
 const BORDER_MARGIN_POINTS = 12;
 // The region's top already has one line of height above the title.
 const TOP_MARGIN_POINTS = 4;
+// A box around other boxes has its bottom border this far under the last words.
+const BOTTOM_MARGIN_POINTS = 20;
 
 /* The chart's region of page `pageNum`, as PNG bytes. */
 export async function renderFigureImage(
@@ -32,7 +34,7 @@ export async function renderFigureImage(
   const top = Math.max(0, page.height - (region.top + TOP_MARGIN_POINTS) * SCALE);
   const bottom = Math.min(
     page.height,
-    page.height - (region.bottom - BORDER_MARGIN_POINTS) * SCALE,
+    page.height - (region.bottom - BOTTOM_MARGIN_POINTS) * SCALE,
   );
   const width = Math.round(right - left);
   const height = Math.round(bottom - top);
