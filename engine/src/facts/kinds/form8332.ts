@@ -38,8 +38,23 @@ export interface Form8332ReleaseFactValue {
    * signed in an earlier year keeps that year (and names 2025 in Part II).
    */
   currentYear?: number;
+  /*
+   * True when Part I is blank: the custodial parent released only future
+   * years, in Part II ("Use Part II if you choose to release a claim to
+   * exemption for any future year(s)", irs-8332-form-2025::sec::part-i-release-of-claim-to-exemption-for-current-year::b02).
+   * Absent: Part I is filled (currentYear).
+   */
+  partIBlank?: boolean;
   /* Part II: the future years released. Absent: Part II is blank. */
   futureYears?: Form8332Years;
+  /*
+   * The year the custodial parent signed the form. "A written declaration
+   * that specifies all future years is treated as specifying the first
+   * taxable year after the taxable year of execution and all subsequent
+   * taxable years" (26 CFR 1.152-4(e)(1)(i)). Asked only when Part II's "all
+   * future years" decides whether the release covers 2025.
+   */
+  signedYear?: number;
   parent?: Form8332Parent;
 }
 
@@ -93,8 +108,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isYear = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value > 1900;
 
+/* "all future years", or one year or more: an empty list names no year and is an answer still missing. */
 export function isForm8332Years(value: unknown): value is Form8332Years {
-  return value === "all_future_years" || (Array.isArray(value) && value.every(isYear));
+  return (
+    value === "all_future_years" ||
+    (Array.isArray(value) && value.length > 0 && value.every(isYear))
+  );
 }
 
 const isParent = (value: unknown) =>
@@ -107,7 +126,9 @@ function isRelease(value: Record<string, unknown>): boolean {
   return (
     isSsn(value.custodialParentSsn) &&
     (value.currentYear === undefined || isYear(value.currentYear)) &&
+    (value.partIBlank === undefined || typeof value.partIBlank === "boolean") &&
     (value.futureYears === undefined || isForm8332Years(value.futureYears)) &&
+    (value.signedYear === undefined || isYear(value.signedYear)) &&
     isParent(value.parent)
   );
 }

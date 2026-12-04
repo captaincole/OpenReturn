@@ -8,12 +8,13 @@
 
 import type { PassiveActivities } from "../../../federal/8582/activities.js";
 import { allocateLosses, type LossAllocation } from "../../../federal/8582/allocation.js";
-import { modifiedAgi, type MagiFields } from "../../../federal/8582/magi.js";
+import type { MagiFields } from "../../../federal/8582/magi.js";
 import { MAGI_WITH_K1_GAP } from "../../../federal/8582/magiGap.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { partsOf } from "./afterLimits.js";
 import type { CaScheduleEActivity } from "./californiaRentals.js";
 import type { Form3801FilingInfo } from "./filingInfo.js";
+import { line6Magi } from "./lineSix.js";
 import { form3801Lines, partIIOpen, type FilerStatus, type Form3801Lines } from "./lines.js";
 
 export const ADOPTION_GAP =
@@ -52,7 +53,8 @@ export function filerOf(info: Form3801FilingInfo): FilerStatus {
  * The context, a gap that covers the whole form, or undefined while an answer
  * is missing. Line 6 is federal Form 8582 line 6 (ca-3801-inst-2025::sec::part-ii::b02),
  * figured by the federal rule (magi.ts) whether or not Form 8582 files
- * ("If you have not already done so, complete federal Form 8582", part-ii::b01).
+ * ("If you have not already done so, complete federal Form 8582", part-ii::b01),
+ * with federal net passive income kept in (lineSix.ts).
  */
 export function contextOf(form: MagiFields, info: Form3801FilingInfo): ContextResult {
   const figures = info.form3801Figures;
@@ -64,7 +66,7 @@ export function contextOf(form: MagiFields, info: Form3801FilingInfo): ContextRe
   const before = form3801Lines(parts, filer, undefined);
   const open = partIIOpen(before, filer);
   const magiGap = open ? lineSixGap(info) : undefined;
-  const magi = open && !magiGap ? modifiedAgi(form, info) : undefined;
+  const magi = open && !magiGap ? line6Magi(form, info) : undefined;
   const lines = open ? form3801Lines(parts, filer, magi) : before;
   const allocation = magiGap ? undefined : allocateLosses(parts, lines.line3, lines.line9);
   return { activities, parts, lines, magiGap, allocation };

@@ -6,6 +6,8 @@ import type { CaPassiveSource } from "./sources.js";
 export interface Form3801CRFilingInfo extends BaseFilingInfo {
   /* The worksheet rows, in the order of the facts; empty when the form does not file. */
   caPassiveCreditSources?: CaPassiveSource[];
+  /* FTB 3521 line 5 is a gap or waits (3521/passive.ts): every line shows the gap or waits. */
+  caLowIncomeHousingHold?: { gap?: string };
 }
 
 /*

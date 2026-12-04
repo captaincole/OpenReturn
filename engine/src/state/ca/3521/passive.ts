@@ -69,3 +69,28 @@ export function lowIncomeHousingPassiveFacts(inputs: ResolverInputs): CaPassiveC
   );
   return [...buildings, ...passThrough];
 }
+
+/* FTB 3521 line 5 while it is not a number: its gap, or the facts it waits on. */
+export interface LowIncomeHousingHold {
+  gap?: string;
+  waitingKeys: string[];
+}
+
+/*
+ * Why line 5's credits are not on FTB 3801-CR yet (lowIncomeHousingPassiveFacts
+ * gives none then): undefined when FTB 3521 does not file or line 5 is known.
+ * FTB 3801-CR shows the gap, or waits on the same facts, so its totals never
+ * leave the credit out.
+ */
+export function lowIncomeHousingHold(inputs: ResolverInputs): LowIncomeHousingHold | undefined {
+  const form = resolve3521Info(inputs).form3521;
+  if (form === undefined || form.figures.line5 !== undefined) return undefined;
+  if (form.passiveGap) return { gap: form.passiveGap, waitingKeys: [] };
+  const waitingKeys = [
+    ...form.buildings.filter((row) => row.credit === undefined).map((row) => row.factKey),
+    ...form.passThroughRows
+      .filter((row) => row.passive === undefined || row.credit === undefined)
+      .map((row) => row.factKey),
+  ];
+  return { waitingKeys };
+}

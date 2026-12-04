@@ -8,13 +8,14 @@ import { defineForm, type FormAccessor } from "../../../defineForm.js";
 import type { Carryover } from "../../../federal/3800/credits.js";
 import { splitDescription } from "../../../federal/8582-cr/bindings.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
-import { roundDollars } from "../../../money.js";
+import { roundDollars, sum } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3801CRInfo } from "./filingInfo.js";
 import { caPassiveCreditLimitOf } from "./form.js";
 import type { Form3801CRLines } from "./lines.js";
+import { hasCredit } from "./sources.js";
 import type { Form3801CR } from "./types.js";
 
 type Accessor = FormAccessor<Form3801CR>;
@@ -61,12 +62,27 @@ const lineRule =
 
 /*
  * Part IV: the column (b) credits with a basis increase election
- * (ca-3801cr-inst-2025::sec::part-iv-election-to-increase-basis-of-credit-property-2::b01).
+ * (ca-3801cr-inst-2025::sec::part-iv-election-to-increase-basis-of-credit-property-2::b01),
+ * and an unallowed credit to elect on: the basis goes up "to the extent that
+ * the credit has not been allowed" (ca-3801cr-inst-2025::sec::dispositions::b01).
  */
 const electionsOf = (info: Form3801CRInfo): Carryover[] =>
   (info.caPassiveCreditSources ?? []).flatMap((source) =>
-    "originYear" in source && source.basisIncreaseElection !== undefined ? [source] : [],
+    "originYear" in source && source.basisIncreaseElection !== undefined && hasCredit(source)
+      ? [source]
+      : [],
   );
+
+/*
+ * Line 21: "Amount of unallowed credit that reduced the property's basis for
+ * California purposes" (the face), "by the amount of the original basis
+ * reduction of the property to the extent that the credit has not been
+ * allowed under the passive activity rules" (::dispositions::b01;
+ * usc-26-2025::sec::s469::j-9): the election's amount, no more than the
+ * unallowed credit (column (b)), as federal Form 8582-CR line 41.
+ */
+const line21Of = (carryover: Carryover) =>
+  Math.min(roundDollars(sum(carryover.basisIncreaseElection?.amount)), sum(carryover.amount));
 
 const ONE_ELECTION_GAP =
   "Part IV has room for one election, and the instructions do not say how a second disposed activity is reported.";
@@ -94,9 +110,7 @@ const PART_IV: Record<string, Rule> = {
     (carryover) => description(carryover)[1],
   ),
   // "Amount of unallowed credit that reduced the property's basis for California purposes" (the face).
-  "1.line.21_unallowed_credit_reduced_basis": electionRule((carryover) =>
-    roundDollars(carryover.basisIncreaseElection?.amount),
-  ),
+  "1.line.21_unallowed_credit_reduced_basis": electionRule(line21Of),
 };
 
 export const form3801CRBindings = (): Record<string, Rule> => ({
