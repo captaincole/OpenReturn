@@ -3,7 +3,7 @@
  * the child's amounts and one year's printed amounts.
  */
 
-import type { ChildInvestmentIncomeFactValue } from "../../../facts/index.js";
+import { lessNomineeAmounts, type ChildInvestmentIncomeFactValue } from "../../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../../money.js";
 
 /* The amounts the form prints for a year; a test can pass another year's. */
@@ -77,25 +77,18 @@ export function form3803InputsOf(income: ChildInvestmentIncomeFactValue): Form38
   const usObligations = income.usObligationInterest ?? 0;
   const usObligationDividends = income.usObligationDividends ?? 0;
   const taxedByCalifornia = income.taxExemptInterestTaxedByCalifornia ?? 0;
-  const nomineeInterest = income.nomineeInterest ?? 0;
-  const nomineeDividends = income.nomineeOrdinaryDividends ?? 0;
-  const nomineeGains = income.nomineeCapitalGainDistributions ?? 0;
+  // The nominee amounts come off as Form 8814's do (lessNomineeAmounts).
+  const own = lessNomineeAmounts(income);
   return {
-    line1a: wholeDollarsOrBlank(
-      income.taxableInterest,
-      -usObligations,
-      taxedByCalifornia,
-      -nomineeInterest,
-    ),
+    line1a: wholeDollarsOrBlank(own.taxableInterest, -usObligations, taxedByCalifornia),
     line1b: wholeDollarsOrBlank(
       income.taxExemptInterest,
       -taxedByCalifornia,
       usObligations,
       usObligationDividends,
     ),
-    line2:
-      wholeDollarsOrBlank(income.ordinaryDividends, -usObligationDividends, -nomineeDividends) ?? 0,
-    line3: wholeDollarsOrBlank(income.capitalGainDistributions, -nomineeGains),
+    line2: wholeDollarsOrBlank(own.ordinaryDividends, -usObligationDividends) ?? 0,
+    line3: wholeDollarsOrBlank(own.capitalGainDistributions),
   };
 }
 

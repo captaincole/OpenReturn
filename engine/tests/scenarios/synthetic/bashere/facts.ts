@@ -10,6 +10,7 @@ import {
   ESTIMATED_TAX_KEYS,
   MORTGAGE_KEYS,
   PRIOR_YEAR_KEYS,
+  STUDENT_LOAN_KEYS,
   makeAnnualizedPeriodFactKey,
   makeBusinessFactKey,
   makeEducationCreditStudentFactKey,
@@ -284,6 +285,12 @@ export const bashereFacts: TaxFactRow[] = [
     makeEducationCreditStudentFactKey("bashere"),
     student,
     `${VERBAL}: degree program at least half-time, no AOC before, fall tuition paid in August.`,
+  ),
+  fact(
+    "education",
+    STUDENT_LOAN_KEYS.claimedAsDependent,
+    false,
+    `${VERBAL}: no one claims Bashere as a dependent (35, own home and business).`,
   ),
   ...estimatedTaxFacts,
 ];

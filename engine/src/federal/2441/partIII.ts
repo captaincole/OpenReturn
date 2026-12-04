@@ -10,6 +10,7 @@ import type { BindingFn, FormAccessor } from "../../defineForm.js";
 import { atLeast, roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form2441FilingInfo } from "./filingInfo.js";
+import { BARRED_SPLIT_GAP, withCombatPay } from "./household.js";
 import {
   claimsCredit,
   earnedIncomeWithoutBenefits,
@@ -23,9 +24,18 @@ import type { Form2441 } from "./types.js";
 type Bindings = Partial<{ [K in keyof Form2441]: BindingFn<Form2441, Form2441FilingInfo, K> }>;
 type Form = FormAccessor<Form2441>;
 
-/* Lines 18 and 19: earned income without the benefits, less Form 2555 line 43 (line-18::b01). */
-const earnedIncomeLine18 = (form: Form, info: Form2441FilingInfo) =>
-  lessForeignExclusion(earnedIncomeWithoutBenefits(form, info), info);
+/*
+ * Lines 18 and 19: earned income without the benefits, less Form 2555 line 43
+ * (line-18::b01), with each person's nontaxable combat pay elected when the
+ * other earned income is under line 17 (household.ts withCombatPay).
+ */
+function earnedIncomeLine18(form: Form, info: Form2441FilingInfo) {
+  const income = lessForeignExclusion(earnedIncomeWithoutBenefits(form, info), info);
+  if (income === undefined || "unsupported" in income) return income;
+  const line17 = form["1.line.17_smaller_line_15_16"];
+  const joint = info.filingStatus === "married_filing_jointly";
+  return withCombatPay(income, info.dependentCareCombatPay, line17, joint);
+}
 
 /* Line 21 (irs-2441-inst-2025::sec::line-21::b01): the most a plan can exclude. */
 const EXCLUSION_LIMIT = 5_000;
@@ -224,6 +234,7 @@ function creditLimitBindings(): Bindings {
       const line26 = form["1.line.26_taxable_benefits"];
       if (typeof line26 === "number" && line26 > 0)
         return unsupported(TAXABLE_BENEFITS_IN_COLUMN_D);
+      if (info.dependentCareBarredSplitGap === true) return unsupported(BARRED_SPLIT_GAP);
       return expensesPaid(info);
     },
     "1.line.31_smaller_line_29_30": (form) => {

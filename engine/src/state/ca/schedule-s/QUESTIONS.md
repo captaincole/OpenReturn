@@ -8,8 +8,9 @@ default named. A person decides whether to keep it.
 ## Sorted by kind
 
 1. **Two official texts give different numbers; a person decides:** item 11.
-2. **Work that could be done; not now:** items 4, 5, 6, 7 and 8 say why.
-   Items 1, 2, 3, 9, 10 and 12 are defaults that need no work.
+2. **Work that could be done; not now:** items 6 and 8 say why. Items 5 and
+   7 are applied; item 4 needs no work. Items 1, 2, 3, 9, 10 and 12 are
+   defaults that need no work.
 3. **Pattern change:** none. Form 540 lines 43 and 44 were unsupported; they
    now hold this credit and the credit for prior year AMT (item 13, applied).
 
@@ -44,11 +45,12 @@ default named. A person decides whether to keep it.
 
 - Source: "Form 540, line 48 (without other state tax credit and PTE elective
   tax credit)" (`ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01`).
-- Default: line 2 is line 35 less the credits on lines 40 and 46 and the
-  credit for prior year AMT. It never subtracts the PTE credit, so nothing is
-  added back. Form 540 line 45 is not read: it holds the total of three or more
-  other credits, and those are this credit, the prior year AMT credit (read
-  from Schedule P (540) line 10) and the PTE credit.
+- Default: line 2 is line 35 less the credits on lines 40 and 46 and every
+  other credit of lines 43 to 45, each read from its own form (the prior year
+  AMT credit from Schedule P (540) line 10; the passive, prison inmate labor,
+  film, LAMBRA, Section A2 and Section B2 credits from theirs). It never
+  subtracts the PTE credit, so nothing is added back. Form 540 lines 43 to 45
+  are not read: they can hold this credit.
 - Changes a dollar amount: no. FTB 3804-CR has rules now, and line 2 already
   leaves its credit out.
 
@@ -58,13 +60,10 @@ default named. A person decides whether to keep it.
   tax only)", "District of Columbia (DC) (unincorporated business tax and
   income tax, the latter for dual residents only)"
   (`ca-540-sched-s-inst-2025::sec::c-california-residents::b01`).
-- Default: the engine allows the three states and trusts the stated tax to be
-  the kind the list names. DC cannot tax a nonresident's personal income, so a
-  California resident's DC tax is the unincorporated business tax or a dual
-  resident's tax.
-- Changes a dollar amount: yes, if the taxpayer states a tax of another kind.
-- Not now: it needs a new answer (the kind of tax) and a question for Cade,
-  and no scenario has one of these states.
+- Applied (law audit schedule-s-F2): the fact's `taxKind` answer is asked for
+  these three places. DC allows the unincorporated business tax, and the
+  income tax only with `dualResident`; NH the business profits tax; TN the
+  excise tax. Another kind files no copy.
 
 ## 6. The group nonresident return exception
 
@@ -84,12 +83,15 @@ default named. A person decides whether to keep it.
   California tax returns are filed, the credit is allowed in proportion to the
   income reported on each California tax return"
   (`ca-540-sched-s-inst-2025::sec::b-application-of-the-credit::b01`).
-- Default: the engine takes the stated tax (line 7) as this return's share. It
-  does not prorate.
-- Changes a dollar amount: yes, for a married filer who files separately in
-  California and jointly in the other state.
-- Not now: the proration needs the spouse's separate California return, which
-  the engine does not have.
+- Applied (law audit schedule-s-F1): on a separate California return the fact
+  asks `jointOtherStateReturn`, and with a joint return `spouseCaliforniaIncome`
+  (the spouse's separate Form 540 line 17). Line 7 is the joint tax times this
+  return's line 17 over both returns' line 17.
+- Default: the proportion applies to line 7, the tax paid, so lines 10 and 11
+  limit this return's share as they would a separate return's tax. "Income
+  reported on each California tax return" is read as Form 540 line 17.
+- Changes a dollar amount: yes. $6,000 of joint tax, $95,000 and $63,333 of
+  California AGI: line 7 is $3,600, not $6,000.
 
 ## 8. More than three income items
 

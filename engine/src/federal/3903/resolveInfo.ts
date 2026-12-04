@@ -1,6 +1,7 @@
 import {
   getArmedForcesMoveFacts,
   isW2FactKey,
+  makeArmedForcesMoveFactKey,
   type ArmedForcesMoveFact,
   type W2FactValue,
 } from "../../facts/index.js";
@@ -54,30 +55,72 @@ function moveForm(move: ArmedForcesMoveFact, codeP: number | undefined): Form390
   });
 }
 
+const CODE_P_NO_MOVE =
+  "W-2 box 12 code P reports moving reimbursements, and no move fact states the move: Form 3903 line 5 and the reimbursements over the moving expenses on Form 1040 line 1h (irs-3903-inst-2025::sec::line-5::b01) wait for it.";
+
+/* The answer a return with code P and no move fact asks for: the move. */
+export const CODE_P_MOVE_KEY = makeArmedForcesMoveFactKey("move");
+
+/*
+ * Form 1040 line 1h for the moves the member does not certify: "there shall be
+ * included in gross income ... any amount received ... as a payment for or
+ * reimbursement of expenses of moving" (26 U.S.C. 82; Treas. Reg. 1.82-1(a)(1)),
+ * and the exclusion of section 132(a)(6) is only for a certified move
+ * (132(g)(2)). Each move's stated government reimbursements, or the code P
+ * total when it is the return's one move. A string when code P cannot be split.
+ */
+function uncertifiedIncome(
+  moves: ReadonlyArray<ArmedForcesMoveFact>,
+  codeP: number | undefined,
+): number | string {
+  const amounts = moves.map((move) => move.value.governmentReimbursements ?? codeP);
+  if (amounts.includes(undefined)) return SPLIT_CODE_P;
+  return sum(...amounts);
+}
+
+/* The certified moves' excess and the uncertified moves' income: blank when neither has an amount. */
+const withUncertified = (excess: number | undefined, extra: number) =>
+  extra > 0 ? sum(excess, extra) : excess;
+
 /*
  * Who files: a member of the Armed Forces on active duty who moves by a military
  * order because of a permanent change of station
  * (irs-3903-inst-2025::sec::purpose-of-form::b01). A move fact the member
- * certifies files the form; the explicit decision still wins.
+ * certifies files the form; so does W-2 box 12 code P with no move fact, which
+ * asks for the move (CODE_P_MOVE_KEY). The explicit decision still wins. A move
+ * the member does not certify files no form, and its reimbursements are line
+ * 1h income (uncertifiedIncome).
  */
 export function resolve3903Info(inputs: ResolverInputs): Form3903FilingInfo {
-  const moves = getArmedForcesMoveFacts(inputs.facts).filter(
-    (move) => move.value.certifiesRequirements === true,
-  );
+  const allMoves = getArmedForcesMoveFacts(inputs.facts);
+  const moves = allMoves.filter((move) => move.value.certifiesRequirements === true);
+  const uncertified = allMoves.filter((move) => move.value.certifiesRequirements !== true);
+  const codePOfOneMove = allMoves.length === 1 ? codePTotal(inputs) : undefined;
+  const codePWithoutMove = allMoves.length === 0 && codePTotal(inputs) > 0;
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_3903",
     fallbacks: [
       {
-        rule: `fallback: ${moves.length} certified Armed Forces move(s)`,
-        value: moves.length > 0,
+        rule: `fallback: ${moves.length} certified Armed Forces move(s); W-2 code P with no move fact: ${codePWithoutMove}`,
+        value: moves.length > 0 || codePWithoutMove,
         triggeredByFactKeys: moves.map((move) => move.key),
       },
     ],
   });
+  const extra = uncertifiedIncome(uncertified, codePOfOneMove);
   const filed = { mustFile: { "form-3903": mustFile } };
-  if (mustFile.value !== true || moves.length === 0) return filed;
-  const codeP = moves.length === 1 ? codePTotal(inputs) : undefined;
-  const forms = moves.map((move) => moveForm(move, codeP));
+  if (codePWithoutMove) {
+    const files = mustFile.value === true;
+    return {
+      ...filed,
+      missingInputs: { "form-3903": files ? [CODE_P_MOVE_KEY] : [] },
+      movingTotalsGap: CODE_P_NO_MOVE,
+    };
+  }
+  if (typeof extra === "string") return { ...filed, movingTotalsGap: extra };
+  const uncertifiedOnly = { ...filed, movingReimbursementExcess: extra > 0 ? extra : undefined };
+  if (mustFile.value !== true || moves.length === 0) return uncertifiedOnly;
+  const forms = moves.map((move) => moveForm(move, codePOfOneMove));
   const gap = forms.find((form): form is string => typeof form === "string");
   const figured = forms.filter((form): form is Form3903Lines => typeof form !== "string");
   const printed = moves.length === 1 ? figured[0] : undefined;
@@ -87,6 +130,8 @@ export function resolve3903Info(inputs: ResolverInputs): Form3903FilingInfo {
     form3903Gap: moves.length > 1 ? ONE_COPY : gap,
     movingTotalsGap: gap,
     movingExpenseDeduction: gap ? undefined : movingExpenseDeduction(figured),
-    movingReimbursementExcess: gap ? undefined : excessReimbursements(figured),
+    movingReimbursementExcess: gap
+      ? undefined
+      : withUncertified(excessReimbursements(figured), extra),
   };
 }

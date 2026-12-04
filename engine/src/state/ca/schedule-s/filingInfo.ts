@@ -15,6 +15,17 @@ export interface OtherStateCreditInput {
   taxPaid?: number;
   /* Line 9. */
   otherStateAdjustedGrossIncome?: number;
+  /*
+   * An answer the copy needs is missing: the kind of tax (DC, NH, TN), or on a
+   * separate California return whether the other state's return is joint and,
+   * if it is, the spouse's California income.
+   */
+  answersMissing?: boolean;
+  /*
+   * A joint other-state return with separate California returns: the
+   * spouse's/RDP's California AGI. Line 7 takes this return's share of the tax.
+   */
+  spouseCaliforniaIncome?: number;
 }
 
 /*

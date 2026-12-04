@@ -37,6 +37,7 @@ const dependent = (slug: string, value: Partial<DependentFactValue>): Fact => ({
     lastName: "Doe",
     relationship: "Daughter",
     ssn: "400000901",
+    monthsLivedWithYou: 12,
     ...value,
   },
 });

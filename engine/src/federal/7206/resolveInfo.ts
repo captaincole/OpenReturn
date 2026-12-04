@@ -13,7 +13,7 @@ import { resolve8962Info } from "../8962/resolveInfo.js";
 import { netProfit } from "../schedule-c/lines.js";
 import { netFarmProfit } from "../schedule-f/lines.js";
 import type { Form7206FilingInfo, SelfEmployedHealthPlan } from "./filingInfo.js";
-import { activityCount, planOf, type PlanContext } from "./plans.js";
+import { activityCount, planOf, plansByBusiness, type PlanContext } from "./plans.js";
 
 /* Schedule K-1 (Form 1065) box 14, code A: net earnings from self-employment. */
 const PARTNER_EARNINGS_BOX = { box: "14", code: "A" };
@@ -122,8 +122,9 @@ function mustUseForm(
 export function resolve7206Info(inputs: ResolverInputs): Form7206FilingInfo {
   const facts = getSelfEmployedHealthPlanFacts(inputs.facts);
   const ctx = contextOf(inputs);
-  const plans = facts.map((fact) => planOf(ctx, fact));
-  const required = facts.length > 0 && mustUseForm(ctx, plans, facts);
+  const planFacts = facts.map((fact) => planOf(ctx, fact));
+  const required = facts.length > 0 && mustUseForm(ctx, planFacts, facts);
+  const plans = plansByBusiness(planFacts);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_7206",
     fallbacks: [

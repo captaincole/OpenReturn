@@ -56,10 +56,13 @@ const ANSWER_FIELDS = [
   "nomineeInterest",
   "nomineeOrdinaryDividends",
   "nomineeCapitalGainDistributions",
+  "notElectedOnForm8814",
   "notElectedOnFtb3803",
   "filesJointReturn",
   "livedWithOtherParent",
+  "higherTaxableIncome",
   "higherCaliforniaTaxableIncome",
+  "spouseIsOtherParent",
 ] as const;
 
 type AnswerField = (typeof ANSWER_FIELDS)[number];
@@ -236,6 +239,12 @@ export const recordChildInvestmentAnswers = createTool({
       .describe(
         "The part of the child's tax-exempt interest that California taxes: interest on another state's bonds",
       ),
+    notElectedOnForm8814: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when the parents do not report this child's income on Form 8814 (the child files a return), though they report another child's",
+      ),
     usObligationDividends: z
       .number()
       .optional()
@@ -273,6 +282,16 @@ export const recordChildInvestmentAnswers = createTool({
       .describe(
         "An unmarried parent: the child's other parent, not married to the user, lived with the user and the child during the year",
       ),
+    higherTaxableIncome: z
+      .boolean()
+      .optional()
+      .describe(
+        "Form 8814: the user's federal taxable income is higher than that of the child's other parent (or of the user's spouse on a separate return)",
+      ),
+    spouseIsOtherParent: z
+      .boolean()
+      .optional()
+      .describe("On a joint return: the user's spouse is the child's other parent"),
     higherCaliforniaTaxableIncome: z
       .boolean()
       .optional()

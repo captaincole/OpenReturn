@@ -185,6 +185,16 @@ export interface ForeignEarnedIncomeFactValue {
    */
   otherRelatedDeductions?: number;
   /*
+   * Line 44: the Form 3903 move was to this person's new principal place of
+   * work in a foreign country, so the whole moving expense deduction is
+   * related to the foreign earned income ("If an individual's new principal
+   * place of work is in a foreign country, deductible moving expenses will be
+   * allocable to foreign earned income", 26 CFR 1.911-6(b)(1);
+   * irs-3903-inst-2025::sec::filers-of-form-2555::b01). Asked only when Form
+   * 3903 has a deduction.
+   */
+  movingExpensesRelated?: boolean;
+  /*
    * Line 44: every self-employment amount on Schedule SE of this return comes
    * from the business and partnership on this form, so the whole deductible
    * part of self-employment tax is definitely related to them. Asked only when

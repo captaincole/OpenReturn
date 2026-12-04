@@ -10,11 +10,13 @@ import type {
   CaLikeKindExchangeFactValue,
   LikeKindExchangeFactValue,
 } from "../../../facts/index.js";
+import { waitsForExtension } from "../../../federal/8824/deadlines.js";
 import {
   exchangeGap,
   partIII,
   realizedOf,
   relatedPartyState,
+  waitsForSection1250Value,
 } from "../../../federal/8824/exchange.js";
 import {
   recognizedLines,
@@ -41,15 +43,26 @@ export interface Side1 {
   gap?: string;
   /* Lines 16–20 cannot be figured (Form 8824 line 21). */
   line21Gap?: string;
+  /* Whether the exchange qualifies waits on the extension answer: no line 7–20 and no Schedule A line prints yet. */
+  waits?: boolean;
 }
 
+/*
+ * Side 1 waits where Form 8824 waits, on the same answers of the exchange fact
+ * (resolveInfo.ts asks them; exchanges.ts missingOf): whether the return was
+ * extended, when the property was received after its due date (deadlines.ts),
+ * and the FMV of the section 1250 property received, which line 21 (Side 1 line
+ * 16) needs (federal/8824/exchange.ts; law audit 3840-F4). A deadline missed
+ * with no extension is the exchange's gap (exchangeGap).
+ */
 export function side1Of(federal: LikeKindExchangeFactValue): Side1 {
   const gap = exchangeGap(federal);
   if (gap) return { gap };
+  if (waitsForExtension(federal)) return { waits: true };
   const part = partIII(federal);
-  return "line21Gap" in part
-    ? { realized: part.realized, line21Gap: part.line21Gap }
-    : { realized: part.realized, recognized: part.recognized };
+  if ("line21Gap" in part) return { realized: part.realized, line21Gap: part.line21Gap };
+  if (waitsForSection1250Value(federal)) return { realized: part.realized };
+  return { realized: part.realized, recognized: part.recognized };
 }
 
 export type FilingType = "initial" | "annual" | "final";
