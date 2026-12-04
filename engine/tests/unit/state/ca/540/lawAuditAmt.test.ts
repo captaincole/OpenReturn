@@ -22,6 +22,11 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
+import {
+  line13FederalAgi,
+  line15CaAgiBeforeAdditions,
+  line17CaAgi,
+} from "../../../../../src/state/ca/540/taxableIncome.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { alexScenario } from "../../../../scenarios/alex/index.js";
 import { jarnaScenario } from "../../../../scenarios/synthetic/jarna/index.js";
@@ -293,5 +298,38 @@ describe("540-F14: a child under 19 owes AMT (line-61-alternative-minimum-tax-am
     // 7% × ($50,000 − $9,750) = $2,818, less $1,193.
     expect(run.value("schedule-p", "1.line.24_tentative_minimum_tax")).toBe(2818);
     expect(run.line("line.61_alternative_minimum_tax")).toBe(1625);
+  });
+});
+
+describe("line 13 waits while Form 1040 line 11b waits (line-13-federal-adjusted-gross-income-agi-...::b01)", () => {
+  /*
+   * Line 13 is "the amount from federal Form 1040 ... line 11b". A blank line
+   * 11b is a wait (or blank behind a gap, which the engine handles on read),
+   * never $0 of federal AGI.
+   */
+  const info = {} as Parameters<typeof line13FederalAgi>[1];
+  const formWith = (line11b: number | undefined) =>
+    ({ "form-1040.line.11b": line11b }) as unknown as Parameters<typeof line13FederalAgi>[0];
+
+  it("is line 11b when it holds an amount", () => {
+    expect(line13FederalAgi(formWith(84000), info)).toBe(84000);
+    expect(line13FederalAgi(formWith(0), info)).toBe(0);
+  });
+
+  it("is blank, not $0, when line 11b is blank", () => {
+    expect(line13FederalAgi(formWith(undefined), info)).toBeUndefined();
+  });
+
+  it("makes lines 15 and 17 wait too, not $0 of California AGI", () => {
+    const form = {
+      "line.13_federal_agi": undefined,
+      "line.14_ca_adjustments_subtractions": undefined,
+    } as unknown as Parameters<typeof line15CaAgiBeforeAdditions>[0];
+    expect(line15CaAgiBeforeAdditions(form, info)).toBeUndefined();
+    const line17Form = {
+      "line.15_ca_agi_before_additions": undefined,
+      "line.16_ca_adjustments_additions": 0,
+    } as unknown as Parameters<typeof line17CaAgi>[0];
+    expect(line17CaAgi(line17Form, info)).toBeUndefined();
   });
 });
