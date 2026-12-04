@@ -13,7 +13,7 @@
  * an installment note (Form 8824), and a selling price reduced after the sale.
  */
 
-import { INHERITED } from "./businessPropertySale.js";
+import { INHERITED, LIVESTOCK_KINDS, type LivestockKind } from "./businessPropertySale.js";
 import { isIsoDate } from "./depreciation.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -97,6 +97,14 @@ export interface InstallmentSaleFactValue {
   /* Line 2b: YYYY-MM-DD, in the tax year or an earlier one. */
   dateSold: string;
   use: InstallmentPropertyUse;
+  /*
+   * Use "business" only: an animal held for draft, breeding, dairy or sporting
+   * purposes (businessPropertySale.ts animal). Line 26 goes to Form 4797 line 4
+   * only when it is section 1231 property: cattle and horses held 24 months or
+   * more, other livestock 12, poultry never (irs-4797-inst-2025::sec::part-i::b01;
+   * irs-6252-form-2025::sec::line-26::b01). Absent: not such an animal.
+   */
+  animal?: LivestockKind;
   /*
    * Section 1250 property (real property that was depreciated): the
    * Unrecaptured Section 1250 Gain Worksheet takes part of line 26
@@ -315,6 +323,7 @@ function isSale(value: unknown): value is InstallmentSaleFactValue {
     (fields.dateAcquired === INHERITED || isIsoDate(fields.dateAcquired)) &&
     isIsoDate(fields.dateSold) &&
     USES.includes(fields.use) &&
+    (fields.animal === undefined || LIVESTOCK_KINDS.includes(fields.animal as string)) &&
     isOptionalBoolean(fields.section1250) &&
     isOptionalBoolean(fields.nonSection1411TradeOrBusiness) &&
     isOptionalBoolean(fields.heldForInvestment) &&

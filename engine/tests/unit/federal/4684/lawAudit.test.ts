@@ -87,7 +87,6 @@ describe("4684-F3: a gain that is not recognized", () => {
     costBasis: 10000,
     reimbursement: 35000,
     reimbursementReceived: 35000,
-    gainNotRecognized: 0,
     fairMarketValueBefore: 12000,
     fairMarketValueAfter: 0,
     heldMoreThanOneYear: true,

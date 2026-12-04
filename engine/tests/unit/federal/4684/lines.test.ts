@@ -128,7 +128,6 @@ describe("Form 4684 lines 2–9", () => {
       reimbursement: 12000,
       reimbursementReceived: received,
       gainNotRecognized: 0,
-      gainNotRecognized: 0,
       fairMarketValueBefore: 20000,
       fairMarketValueAfter: 0,
     });

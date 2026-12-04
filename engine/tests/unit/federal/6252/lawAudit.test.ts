@@ -73,3 +73,28 @@ describe("6252-F1: depreciable property sold to a related person (section 453(g)
     expect(line24(notRelatedUnder1239)).toBe(9999);
   });
 });
+
+describe("livestock: the section 1231 holding period of Form 4797 (note to 6252)", () => {
+  /*
+   * Line 26: "For trade or business property held more than 1 year, enter this
+   * amount on Form 4797, line 4 ... you have an ordinary gain from the sale of
+   * a noncapital asset ... enter this amount on Form 4797, line 10"
+   * (irs-6252-form-2025::sec::line-26::b01); cattle and horses are section 1231
+   * property only when "held for 24 months or more" (irs-4797-inst-2025::sec::part-i::b01).
+   */
+  const herd = {
+    ...building,
+    description: "Breeding cattle",
+    dateAcquired: "2024-01-15",
+    dateSold: "2025-06-30",
+    relatedParty: undefined,
+  } as InstallmentSaleFactValue;
+
+  it("holds breeding cattle of 17 months short of section 1231", () => {
+    expect(saleForm("installment_sale.herd", herd, false).longTerm).toBe(true);
+    const cattle = { ...herd, animal: "cattle_or_horse" } as InstallmentSaleFactValue;
+    expect(saleForm("installment_sale.herd", cattle, false).longTerm).toBe(false);
+    const sheep = { ...herd, animal: "other_livestock" } as InstallmentSaleFactValue;
+    expect(saleForm("installment_sale.herd", sheep, false).longTerm).toBe(true);
+  });
+});

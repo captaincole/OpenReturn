@@ -5,7 +5,7 @@
 
 import type { InstallmentSaleFactValue } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
-import { heldMoreThanOneYear } from "../4797/dates.js";
+import { heldForSection1231Period, heldMoreThanOneYear } from "../4797/dates.js";
 import {
   grossProfitPercentage,
   partI,
@@ -149,9 +149,19 @@ function figurePartIII(sale: InstallmentSaleFactValue, form: SaleForm): PartIIIL
 const earlier = (first?: LineStop, second?: LineStop): LineStop | undefined =>
   first === undefined || (second !== undefined && second.from < first.from) ? second : first;
 
+/*
+ * Held long enough for line 26's long-term destination: a business sale needs
+ * the section 1231 period of Form 4797, an animal's months included
+ * (irs-6252-form-2025::sec::line-26::b01); any other sale more than 1 year.
+ */
+const longTermOf = (sale: InstallmentSaleFactValue): boolean =>
+  sale.use === "business"
+    ? heldForSection1231Period(sale.dateAcquired, sale.dateSold, sale.animal)
+    : heldMoreThanOneYear(sale.dateAcquired, sale.dateSold);
+
 export function saleForm(key: string, sale: InstallmentSaleFactValue, joint: boolean): SaleForm {
   const yearOfSale = yearOf(sale.dateSold) === TAX_YEAR;
-  const longTerm = heldMoreThanOneYear(sale.dateAcquired, sale.dateSold);
+  const longTerm = longTermOf(sale);
   const depreciableToRelated = depreciableSaleStop(sale);
   const base: SaleForm = {
     key,

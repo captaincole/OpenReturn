@@ -7,13 +7,12 @@
 import {
   INHERITED,
   type BusinessPropertySaleFactValue,
-  type LivestockKind,
 } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import {
   dayAfter,
   fullMonthsHeld,
-  heldAtLeastMonths,
+  heldForSection1231Period,
   heldMoreThanOneYear,
   yearsBetween,
 } from "./dates.js";
@@ -268,27 +267,9 @@ function farmlandWithNoRecapture(sale: BusinessPropertySaleFactValue): boolean {
   );
 }
 
-/*
- * The months an animal held for draft, breeding, dairy or sporting purposes is
- * held before its sale is a section 1231 transaction: cattle and horses "held
- * for 24 months or more from acquisition date", other livestock 12 months or
- * more (irs-4797-inst-2025::sec::part-i::b01). Poultry never: "Livestock does
- * not include poultry" (part-i::b02), and section 1231(b)(3): "Such term does
- * not include poultry".
- */
-const LIVESTOCK_MONTHS: Record<LivestockKind, number | undefined> = {
-  cattle_or_horse: 24,
-  other_livestock: 12,
-  poultry: undefined,
-};
-
-/* Held long enough for section 1231: more than 1 year, or an animal's months (an inherited one counts as more than 1 year). */
+/* Held long enough for section 1231: more than 1 year, or an animal's months (dates.ts heldForSection1231Period). */
 function heldForSection1231(sale: BusinessPropertySaleFactValue): boolean {
-  if (sale.animal === undefined) return heldMoreThanOneYear(sale.dateAcquired, sale.dateSold);
-  const months = LIVESTOCK_MONTHS[sale.animal];
-  if (months === undefined) return false;
-  if (sale.dateAcquired === INHERITED) return true;
-  return heldAtLeastMonths(sale.dateAcquired, sale.dateSold, months);
+  return heldForSection1231Period(sale.dateAcquired, sale.dateSold, sale.animal);
 }
 
 /*

@@ -272,7 +272,6 @@ describe("lines 4 and 11 with Form 4684", () => {
           reimbursement,
           reimbursementReceived: reimbursement,
           gainNotRecognized: 0,
-          gainNotRecognized: 0,
           fairMarketValueBefore: 3000,
           fairMarketValueAfter: 0,
         },
