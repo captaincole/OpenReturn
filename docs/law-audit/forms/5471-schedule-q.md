@@ -1,0 +1,100 @@
+# Form 5471-SCHEDULE-Q — Law Audit Findings
+
+Back to [findings index](../findings.md) | [tracking](../tracking.md)
+
+- **Form folder:** `5471-schedule-q`
+- **Audit date:** 2026-12-03
+- **Kept findings:** 1 Class 1 / 1 Class 2 / 4 Class 3 / 1 Class 4 (7 total)
+- **Worked examples in the instructions:** 8
+
+## Class 1: the texts agree and the engine does something else or less
+
+**5471-schedule-q-F4** (medium confidence). Line 1m column (i) falls back to sanctionedCountryCode without checking Line A is 901j and lets empty string override Line C.
+
+- Text, `irs-5471-schq-face-2025::sec::face-page-3::b01`: "m Section 901(j) income"
+- Text, `irs-5471-inst-2025::sec::codes-for-categories-of-income::b01`: "If code 901j is entered on line A, enter on line 1m, column (i), the country code for the sanctioned country using the two-letter code (from the list at IRS.gov/ CountryCodes)."
+- Engine: In statedCells (lines.ts:165-167), const sanctioned = line === "1m" ? stated.sanctionedCountryCode : undefined omits the stated.categoryCode === "901j" check used in statedHeader (copies.ts:75-76) and described in the comment at lines.ts:135-137; additionally, codesOf(row.countryCode ?? sanctioned) prefers an explicit empty string "" (or a conflicting code) on row.countryCode over Line C's sanctionedCountryCode.
+- Effect: No dollars; affects only the country code printed in line 1m, column (i) (can print a stray sanctionedCountryCode on a non-901j schedule or leave line 1m column (i) blank on a 901j schedule when section901jIncome.countryCode is "").
+- Who meets this: rare — occurs when a 901j schedule supplies an empty string or conflicting countryCode on line 1m, or when a non-901j schedule carries both a stale sanctionedCountryCode and a line 1m row without countryCode
+- Code: `engine/src/federal/5471-schedule-q/lines.ts:165`
+- Note from the check: Verified in lines.ts:132, 162-170 vs. copies.ts:67, 75-76 and foreignCorporationScheduleQ.ts:120, 129: statedCells computes `const sanctioned = line === "1m" ? stated.sanctionedCountryCode : undefined` without gating on `stated.categoryCode === "901j"` (unlike statedHeader for Line C), leaking a stray sanctionedCountryCode onto Line 1m col (i) on a GEN or PAS schedule while Line C stays blank. Conversely, on a 901j schedule, `codesOf(row.countryCode ?? sanctioned)` lets an explicit empty string `""` suppress the Line C fallback (leaving Line 1m col (i) blank) or lets a conflicting `row.countryCode` disagree with Line C, contrary to irs-5471-inst-2025::sec::codes-for-categories-of-income::b01. Consolidates merged-chunk duplicate 5471-schedule-q-F5 (covers 5471-schedule-q-R42, R47, and R87).
+
+## Class 2: two texts disagree and the engine follows one
+
+**5471-schedule-q-F6** (high confidence). Line 3 instructions sweep column (xii) into line 4 for GILTI high-tax exclusion, contradicting line 4 instructions and Reg. § 1.960-1(e).
+
+- Text, `irs-5471-inst-2025::sec::line-3-5::b01`: "If the GILTI high-tax exclusion applies with respect to any tested unit of the CFC, include the amounts reported for columns (ii) through (xiii) and (xvi) in the total reported on line 4."
+- Text, `irs-5471-inst-2025::sec::line-4-6::b03`: "On line 4, column (xii) should be blank because foreign tax on residual amounts is not creditable."
+- Text, `irs-5471-inst-2025::sec::line-1-5::b06`: "No amount is reported in column (xii) of line 4 because foreign income taxes attributable to high-tax exception or high-tax exclusion income are not creditable."
+- Text, `cfr-26-2025::sec::s1.960-1::e`: "Current year taxes paid or accrued by a controlled foreign corporation that are allocated and apportioned under paragraph (d)(3)(ii) of this section to a residual income group cannot be deemed paid under section 960 for any taxable year."
+- Engine: ROW_SHAPES.residualTotal sets `amounts: without("xii")` (layout.ts:105-110), so the engine follows line-4-6::b03, line-1-5::b06, the shaded cell on the Schedule Q PDF face, and Reg. § 1.960-1(e), omitting column (xii) from line 4 and excluding moved high-tax units' column (xii) taxes from line 5 column (xii).
+- Effect: In the instructions' p. 53 example (line 3(1) with $70 in column (xii) and column (xiv) checked), following line-3-5::b01 literally adds $70 to line 4 column (xii) and line 5 column (xii); the engine follows line-4-6::b03 and Reg. § 1.960-1(e) and reports $0 (blank) on line 4 column (xii). No amount flows to Form 1040 in the engine.
+- Who meets this: common for CFCs electing the GILTI high-tax exclusion on line 3.
+- Code: `engine/src/federal/5471-schedule-q/layout.ts:105`
+- Note from the check: Verified in corpus.db (irs-5471-inst-2025::sec::line-3-5::b01 vs. line-4-6::b03, line-1-5::b06), cfr-26-2025::sec::s1.960-1::e, types.ts (no white PDF cell for line 4 col (xii)), and layout.ts:105-110: line 3 instructions literally direct including columns (ii) through (xiii) and (xvi)—which sweeps in column (xii)—in the line 4 total for GILTI high-tax exclusion units, directly contradicting line 1 and line 4 instructions, the shaded cell on the blank PDF face, and 26 CFR § 1.960-1(e) (foreign taxes allocated to residual income cannot be deemed paid under section 960). Engine follows line 4 instructions, the form face, and Reg. § 1.960-1(e) via ROW_SHAPES.residualTotal (`amounts: without("xii")`).
+
+## Class 3: a text is unclear, in error, or not in the library
+
+**5471-schedule-q-F1** (high confidence). Form and instructions are silent on whether Line 5 adds Line 2 (recaptured subpart F income).
+
+- Text, `irs-5471-schq-face-2025::sec::face-page-3::b01`: "2 Recaptured Subpart F Income 3 Tested Income Group (Total) (1) Unit name: (2) Unit name: 4 Residual Income Group (Total) (1) Unit name: (2) Unit name: 5 Total"
+- Text, `irs-5471-inst-2025::sec::line-2-4::b01`: "Recaptured Subpart F Income Enter income that is recaptured as subpart F income in the current-year. See section 952(c)(2)."
+- Text, `usc-26-2025::sec::s952::c-2`: "If the subpart F income of any controlled foreign corporation for any taxable year was reduced by reason of paragraph (1)(A), any excess of the earnings and profits of such corporation for any subsequent taxable year over the subpart F income of such foreign corporation for such taxable year shall"
+- Engine: Per decision 5471-schedule-q-2, LINES_IN_TOTAL in layout.ts:166-174 includes line 2, so computeScheduleQ (lines.ts:267-272) adds line 2 columns (ii), (xi), (xv), and (xvi) into line 5 alongside lines 1a through 1m, 3, and 4.
+- Effect: For a CFC with 12,000 functional currency units of recaptured subpart F income on line 2 (0 loss allocation), line 5 columns (ii), (xi), and (xvi) are 12,000 units higher than if line 2 were excluded (potentially double-counting earnings whose gross income also appears on line 3 or line 4). No U.S. tax dollars change on Form 1040 because Schedule Q carries no amounts to Form 1040.
+- Who meets this: rare — CFCs with prior-year section 952(c)(1)(A) E&P-limited subpart F recapture accounts reporting on line 2
+- Code: `engine/src/federal/5471-schedule-q/layout.ts:166`
+- Note from the check: Verified in layout.ts:166-174, lines.ts:267-272, types.ts (line 2 white cells in cols (i), (ii), (xi), (xv), (xvi)), and DECISIONS.md (5471-schedule-q-2): Form 5471 instructions contain no instructions for Schedule Q line 5 and do not specify whether line 5 adds line 2 (section 952(c)(2) recaptured subpart F income, which recharacterizes current-year E&P that may already appear on line 3 or line 4) or excludes it. Engine follows the blank form layout by including line 2 in LINES_IN_TOTAL. Consolidates merged-chunk duplicate 5471-schedule-q-F7 (covers 5471-schedule-q-R43, R46, and R97).
+
+**5471-schedule-q-F2** (medium confidence). Instructions are silent on how a separate FOGEI/FORI Schedule Q aggregates into TOTAL and sets Line E on TOTAL.
+
+- Text, `irs-5471-schq-face-2025::sec::face-page-1::b01`: "Complete a separate Schedule Q for FOGEI or FORI income. E If this Schedule Q is being completed for FOGEI or FORI income, check this box"
+- Text, `irs-5471-inst-2025::sec::codes-for-passive-groups::b04`: "A separate Schedule Q is required for foreign oil and gas extraction income (FOGEI) and foreign oil related income (FORI). If the Schedule Q is being prepared to report the FOGEI or FORI of a CFC, check the box for line E. Indicate the amount of FOGEI and FORI in each income group."
+- Text, `irs-5471-inst-2025::sec::codes-for-categories-of-income::b01`: "if you have more than one of the categories of income referred to above, you must complete and file a separate Schedule Q using code "TOTAL" that aggregates all amounts listed for each line and column in all other Schedules Q."
+- Engine: In copies.ts:96 and copies.ts:122, corporationCopies merges every stated Schedule Q (including any Line-E FOGEI/FORI schedule) into the TOTAL Schedule Q, and totalHeader checks Line E on TOTAL only when every underlying stated schedule has oilAndGasIncome === true.
+- Effect: If a CFC has 300 functional currency units of FOGEI/FORI reported on a Line-E Schedule Q alongside a 1,000-unit regular GEN Schedule Q (that includes the 300) and a 200-unit PAS Schedule Q, TOTAL sums all three to 1,500 instead of 1,200 (whereas if the regular GEN schedule excludes FOGEI/FORI as 700, TOTAL is 1,200). No U.S. tax dollars change on Form 1040 because Schedule Q carries no amounts to Form 1040.
+- Who meets this: rare — CFCs with FOGEI or FORI income in multiple separate categories
+- Code: `engine/src/federal/5471-schedule-q/copies.ts:96`
+- Note from the check: Verified in copies.ts:91-98, 117-125, and corpus.db (irs-5471-inst-2025::sec::codes-for-categories-of-income::b01, codes-for-passive-groups::b04): instructions require a separate Line-E Schedule Q for FOGEI/FORI and a TOTAL Schedule Q aggregating all other Schedules Q when a CFC has multiple separate categories, but are silent on (1) whether a Line-E FOGEI/FORI Schedule Q is additive or a memo subset of the regular GEN/PAS schedules in TOTAL (risking double-counting FOGEI/FORI in TOTAL if also included in GEN/PAS) and (2) how Line E should be checked on TOTAL. Engine sums all stated schedules into TOTAL (copies.ts:122) and checks Line E on TOTAL only when every underlying schedule has oilAndGasIncome === true (copies.ts:96). Consolidates merged-chunk duplicate 5471-schedule-q-F8 (covers 5471-schedule-q-R28, R84, and R89).
+
+**5471-schedule-q-F10** (high confidence). Line 1f instructions cite outdated Reg. § 1.954-1(c)(1)(iii)(B) that omits section 954(c)(1)(F)-(H) passive FPHCI groups.
+
+- Text, `irs-5471-inst-2025::sec::line-1-5::b03`: "Enter the following passive category foreign personal holding company income of the CFC on line 1f (other foreign personal holding company income). • Income from notional principal contracts. • Payments in lieu of dividends. • Personal service contracts. See section 954(c)(1)(F) through (H)."
+- Text, `cfr-26-2025::sec::s1.954-1::c-1-iii-B`: "falls within a single group of passive income under the grouping rules of § 1.904-4(c)(3), (4) and (5) and a single category of foreign personal holding company income described in paragraphs (c)(1)(iii)(A)(1) (i) through (v)."
+- Engine: The instructions cite Reg. § 1.954-1(c)(1)(iii)(B) as authority for treating lines 1a-1f as separate subpart F income groups, but that regulation predates statutory section 954(c)(1)(F)-(H) and lists only the five categories in (i)-(v) (lines 1a-1e). The engine follows the form and instructions by modeling line 1f (`otherForeignPersonalHoldingCompanyIncome`) as its own subpart F income group with unit rows and totals (layout.ts:138).
+- Effect: no dollars
+- Who meets this: rare: CFCs with passive FPHCI from notional principal contracts, payments in lieu of dividends, or personal service contracts.
+- Code: `engine/src/federal/5471-schedule-q/layout.ts:138`
+- Note from the check: Verified in corpus.db (irs-5471-inst-2025::sec::line-1-5::b02-b03), cfr-26-2025::sec::s1.954-1::c-1-iii-B, and layout.ts:138: line 1 instructions cite outdated 26 CFR § 1.954-1(c)(1)(iii)(B) as authority for treating lines 1a through 1f as separate subpart F income groups, even though that regulation lists only paragraphs (c)(1)(iii)(A)(1)(i)-(v) (lines 1a-1e) and omits statutory IRC § 954(c)(1)(F)-(H) (notional principal contracts, payments in lieu of dividends, and personal service contracts). Engine follows the form and instructions by modeling line 1f (otherForeignPersonalHoldingCompanyIncome) as its own subpart F income group.
+
+**5471-schedule-q-F11** (high confidence). Schedule Q instructions inconsistently instruct CFCs to report by 'QBU' on lines 1a-1j and 4 versus 'tested unit' under Reg. § 1.904-4(c)(4).
+
+- Text, `irs-5471-inst-2025::sec::codes-for-passive-groups::b02`: "on lines (1), (2), etc., under each line 1a through 1j, enter the name of each unit of the foreign corporation (the relevant unit being each tested unit in the case of a CFC and each QBU in the case of a 10%-owned foreign corporation), including the foreign corporation itself,"
+- Text, `irs-5471-inst-2025::sec::line-1-5::b04`: "To figure the amounts to enter on lines 1a through 1j, on lines (1), (2), etc., under each line 1a through 1j, enter the name of each QBU of the CFC, including the CFC itself, and the information required in each column (i) through (xvi)"
+- Text, `irs-5471-inst-2025::sec::line-4-6::b01`: "Enter the name of each QBU and enter the information required for columns (i) through (xvi) for each QBU on lines 4(1), 4(2), etc., but do not enter amounts excluded from subpart F income under the subpart F high-tax exception (those amounts are reported on lines (1), (2), etc., under lines 1a"
+- Text, `cfr-26-2025::sec::s1.904-4::c-4-p2`: "The grouping rules of paragraphs (c)(3)(i) through (iv) of this section also apply separately to income attributable to each tested unit, as defined in § 1.951A-2(c)(7)(iv), of a controlled foreign corporation, and to each foreign QBU of a noncontrolled 10-percent owned foreign corporation"
+- Engine: The instructions contradict themselves between tested-unit reporting for CFCs (codes-for-passive-groups::b01-b03 and Reg. § 1.904-4(c)(4)) and outdated 'each QBU' wording (line-1-5::b04 and line-4-6::b01). The engine accepts filer-named units (`unitName`) on lines 1a-1j, 3, and 4 without validating tested-unit versus QBU boundaries (and mirrors the split wording in type comments at foreignCorporationScheduleQ.ts:72,86).
+- Effect: no dollars
+- Who meets this: common for CFCs owning foreign disregarded entities or branches whose tested-unit boundaries differ from section 989 QBUs.
+- Code: `engine/src/facts/kinds/foreignCorporationScheduleQ.ts:72`
+- Note from the check: Verified in corpus.db (irs-5471-inst-2025::sec::codes-for-passive-groups::b02 vs. line-1-5::b04 and line-4-6::b01), cfr-26-2025::sec::s1.904-4::c-4-p2, and foreignCorporationScheduleQ.ts:72, 86: Schedule Q instructions contradict themselves between tested-unit reporting for CFCs (codes-for-passive-groups::b02, matching Reg. § 1.904-4(c)(4)) and outdated 'each QBU' wording on lines 1a-1j (line-1-5::b04) and line 4 (line-4-6::b01). Engine accepts filer-stated unitName without validating tested-unit versus QBU boundaries and mirrors the split wording in type comments.
+
+## Class 4: a possible loophole
+
+**5471-schedule-q-F12** (medium confidence). Column (xiv) high-tax exception and exclusion flags are accepted without checking that the effective foreign tax rate exceeds 18.9%.
+
+- Text, `irs-5471-inst-2025::sec::line-4-6::b08`: "Check the box in column (xiv) of the line corresponding to any item of income with respect to which the subpart F high-tax exception applies."
+- Text, `usc-26-2025::sec::s954::b-4`: "if the taxpayer establishes to the satisfaction of the Secretary that such income was subject to an effective rate of income tax imposed by a foreign country greater than 90 percent of the maximum rate of tax specified in section 11."
+- Engine: lines.ts:145,152,232-240 accept `highTaxException: true` (lines 1a-1j) and `highTaxExclusion: true` (line 3) as unchecked booleans and move the unit out of lines 1a-1j or line 3 totals into line 4 even when the unit reports $0 foreign tax in columns (viii)-(x) and (xii) (0% effective rate vs. the statutory >18.9% threshold under section 954(b)(4)).
+- Effect: A unit with $100,000 gross income and $0 foreign tax that sets highTaxException: true is removed from line 1a (reducing line 1a net income by $100,000) and moved to line 4 residual income (no amount flows to Form 1040 in the engine).
+- Who meets this: rare unless a filer misstates the high-tax boolean on a low-taxed unit.
+- Code: `engine/src/federal/5471-schedule-q/lines.ts:232`
+- Note from the check: Verified in lines.ts:145, 152, 232-240 and rowBindings.ts:104: highTaxException (lines 1a-1j) and highTaxExclusion (line 3) booleans are accepted without checking that the unit's reported foreign taxes (cols. (viii)-(x), (xii)) and net income (col. (xi)) meet the statutory >18.9% effective foreign tax rate threshold (90% of section 11's 21% maximum rate under IRC § 954(b)(4) and 26 CFR §§ 1.954-1(d)(1), 1.951A-2(c)(7)), permitting a unit with $0 foreign taxes to remove income from subpart F or tested income totals into line 4 residual income.
+
+## Candidates the check rejected
+
+- **5471-schedule-q-F3**: Category 5b Schedule Q trigger follows Form 5471 downward-attribution instructions while codified § 958(b)(4) omits the post-2025 effective date. Rejected: Exact duplicate of already-kept 5471-schedule-e-F7 (Class 3, and 5471-schedule-h-F5 part 2): identical effective-date statutory library limit where usc-26-2025::sec::s958::b-4 prints P.L. 119-21's restored downward-attribution bar without its uncodified delayed effective date (tax years of foreign corporations beginning after Dec. 31, 2025) while Dec. 2025 Form 5471 instructions retain Category 5b/5c downward-attribution rules (also misclassified as Class 2 instead of Class 3). Schedule Q computes no stock attribution and merely reads stated categories from foreign_corporation.<slug> (copies.ts:25, 55-57; requirement R17 is marked 'other record').
+- **5471-schedule-q-F5**: Line 1m column (i) sanctioned country fallback is not gated on Line A being 901j and is overridden by empty or conflicting row countryCode. Rejected: Exact merged-chunk duplicate of 5471-schedule-q-F4 (same lines.ts:165-167 defect on Line 1m col (i) sanctionedCountryCode fallback and empty/conflicting row.countryCode override; requirement 5471-schedule-q-R87 is folded into F4's note).
+- **5471-schedule-q-F7**: Instructions are silent on Line 5 and whether it adds Line 2 recaptured subpart F income. Rejected: Exact merged-chunk duplicate of 5471-schedule-q-F1 (same layout.ts:166-174 / Decision 5471-schedule-q-2 silence on whether Line 5 adds Line 2 recaptured subpart F income; requirement 5471-schedule-q-R97 and claim C18 are folded into F1's note).
+- **5471-schedule-q-F8**: Instructions are silent on Line E (FOGEI/FORI) checkbox on TOTAL Schedule Q and whether a Line E schedule is additive or a memo subset in TOTAL. Rejected: Exact merged-chunk duplicate of 5471-schedule-q-F2 (same copies.ts:96, 122 silence on Line E checkbox on TOTAL and additive vs. memo-subset aggregation of a Line-E FOGEI/FORI Schedule Q into TOTAL; requirements 5471-schedule-q-R84 and R89 are folded into F2's note).
+- **5471-schedule-q-F9**: Schedule Q instructions cite wrong section 962 and section 951A provisions for individual deemed-paid FTC eligibility. Rejected: Exact duplicate of already-kept 5471-F42 and 5471-schedule-e-F27 (Class 3): identical wrong statutory and regulatory cross-references in irs-5471-inst-2025::sec::schedule-q::b01 (citing IRC §§ 962(b), 962(a)(1), 951A(f)(1)(A), and 26 CFR § 1.962-2(b) instead of §§ 962(a)(2), 951A(d)(1)(A), and 26 CFR § 1.962-1(a)(2)/(b)(2)(ii)). Schedule Q triggers for all Category 4, 5a, and 5b filers regardless of section 962 election and computes no section 960 credits (requirement R79 is marked 'other record').
