@@ -32,7 +32,10 @@ const otherFacts = base.facts.filter((fact) => !isAccount(fact));
 const accountTemplate = base.facts.find(isAccount)!;
 const w2Fact = base.facts.find((fact) => isW2FactKey(fact.key))!;
 
-const account = (position: number, value: Partial<RefundDepositAccountFactValue> = {}): TaxFactRow => ({
+const account = (
+  position: number,
+  value: Partial<RefundDepositAccountFactValue> = {},
+): TaxFactRow => ({
   ...accountTemplate,
   id: `f-account-${position}`,
   key: makeRefundDepositFactKey(position),
@@ -94,9 +97,7 @@ function evaluate(
 }
 
 /* Form 2210 gap: an unreadable overpayment date makes Form 1040 line 35a unsupported. */
-const form2210GapFacts = [
-  extraFact(ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn, "not-a-date"),
-];
+const form2210GapFacts = [extraFact(ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn, "not-a-date")];
 const form2210GapDecisions = withDecision("decisions.scope.must_file_2210", true);
 
 /* Partial refund election with no line 36 amount stated yet: line 35a waits. */
@@ -104,9 +105,7 @@ const partialRefundDecisions = withDecision(REFUND_ALL_KEY, false);
 
 /* Zero W-2 withholding: taxpayer owes tax (no overpayment on Form 1040 line 34). */
 const noOverpaymentBase = otherFacts.map((fact) =>
-  fact.key === w2Fact.key
-    ? { ...fact, value: { ...(fact.value as W2FactValue), box2: 0 } }
-    : fact,
+  fact.key === w2Fact.key ? { ...fact, value: { ...(fact.value as W2FactValue), box2: 0 } } : fact,
 );
 
 describe("8888-F2: Form 1040 line 35a gap keeps Form 8888 on the return", () => {
