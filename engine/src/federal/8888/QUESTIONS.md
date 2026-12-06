@@ -27,8 +27,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 
 - Source: line 5 must equal the refund (line-5::b01). The form files only to split a refund (general-instructions::b01).
 - Decided by a person (2026-11-22): the form does not file. With no refund, the taxpayer does not list accounts.
-- Rule: the form names Form 1040 line 35a in `filesOnlyWithAmountOn`. After the lines settle, the engine takes the form off the return when line 35a holds no amount above 0. An explicit decision to file does not change this.
-- Still open: with `decisions.refund.refund_full_overpayment_federal` not true (part of the overpayment goes to 2026 estimated tax), the engine leaves line 35a blank, so the form does not file. A part refund can be split; this waits for line 35a to handle a part refund.
+- Rule (law audit 8888-F2): the form files by its lines (`whoFilesByLines.ts`, `filesWhenItsLines`). It files with a refund on Form 1040 line 35a (including a partial refund when part of line 34 is applied to 2026 estimated tax on line 36), with a gap on line 35a (so the gap stays in sight via `gapsOnRead`), or while line 35a waits and Form 8888 asks an answer of its own. It does not file when line 35a settles with no refund ($0, no overpayment, or all overpayment applied to 2026). An explicit `decisions.scope.must_file_8888` is never overridden.
 - Changes dollars: no.
 
 ## 5. Injured spouse (Form 8379)
