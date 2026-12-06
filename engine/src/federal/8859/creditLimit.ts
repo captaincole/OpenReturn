@@ -130,8 +130,8 @@ export function line1Of(info: BaseFilingInfo): number | undefined {
 export function form8859LinesOf(form: Lines, info: BaseFilingInfo): Result<Form8859Lines> {
   const line1 = line1Of(info);
   const limit = taxLiabilityLimitOf(form, info);
-  if (line1 === undefined || limit === undefined) return undefined;
   if (isUnsupported(limit)) return limit;
+  if (line1 === undefined || limit === undefined) return undefined;
   return form8859Lines(line1, limit);
 }
 
