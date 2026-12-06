@@ -4,10 +4,10 @@ Each item is a place where the form and its instructions do not settle a rule. I
 
 ## 1. W-2 box 12 code G
 
-- Text: "These amounts may be shown in box 12 of your Form(s) W-2" (irs-8880-form-2025::sec::line-2::b01). Line 2 takes elective deferrals to a governmental 457(b) only.
-- The gap: code G holds deferrals and employer contributions to any 457(b) plan, governmental or not.
-- Default: all of code G counts on line 2.
-- Changes dollars: yes, when code G holds employer money or a non-governmental plan and line 5 is under $2,000.
+- Text: "These amounts may be shown in box 12 of your Form(s) W-2" (irs-8880-form-2025::sec::line-2::b01). Line 2 takes elective deferrals to a governmental 457(b) only (26 U.S.C. 25B(d)(1)(A)(ii), 457(e)(1)(A)).
+- The gap: code G holds elective deferrals and employer contributions to any 457(b) plan, governmental or nongovernmental (irs-w2w3-inst-2025::sec::specific-instructions-for-form-w-2::b29).
+- Rule (law audit 8880-F1): when a W-2 shows box 12 code G, `retirement.savers_credit.<owner>` asks for `governmental457bDeferrals` (capped at the code G total; 0 for nongovernmental plans or employer contributions), and the column waits until it is stated.
+- Changes dollars: no (this follows the text).
 
 ## 2. Which 1099-R codes stay off line 4
 
@@ -42,24 +42,23 @@ Each item is a place where the form and its instructions do not settle a rule. I
 - Default: the engine cannot un-file a form. Line 7 prints 0 and lines 8–12 stay blank. Line 9 prints 0 and lines 10–12 stay blank. Worksheet line 3 prints 0 when line 1 less line 2 is zero or less, and lines 11 and 12 stay blank. Schedule 3 line 4 is blank in each case.
 - Changes dollars: no.
 
-## 7. Who files: AGI from facts
+## 7. Who files: AGI from facts and settled line 11a
 
 - Text: no credit when line 11a "is more than $39,500 ($59,250 if head of household; $79,000 if married filing jointly)" (irs-8880-form-2025::sec::who-can-take-this-credit::b01).
-- The gap: a resolver cannot read line 11a.
-- Default: the form files when a person made a contribution and the least AGI the facts allow (`agiFloor`, the EIC's bound) is not over the limit. It can file a form that line 9 then stops (tcb-ca-007 does this, with no change to its values). When the facts give no least AGI (an open business, rental or HSA amount), the form does not file unless `decisions.scope.must_file_8880` is true. KNOWN GAP.
-- Changes dollars: yes, for a filer with no AGI floor who qualifies.
+- Rule (law audit 8880-F2): on the first pass, the form files when a person made a contribution (or has code G waiting) and the least AGI the facts allow (`agiFloor`, the EIC's bound) is not over the limit (it can file a form that line 9 then stops, as tcb-ca-007 does, with no change to its values). When `agiFloor` is undefined (an open business, rental or HSA amount) or above the limit because of Schedule 1 deductions or losses, `filesWhenItsLines` (`whoFilesByLines.ts`) checks settled Form 1040 line 11a against the filing-status limit and files the form when line 11a qualifies.
+- Changes dollars: no (this follows the text).
 
 ## 8. Line 8 add-backs
 
-- Text: "See Pub. 590-A ... for the amount to enter if you claim any exclusion or deduction for foreign earned income, foreign housing, income from Puerto Rico, or income from American Samoa" (irs-8880-form-2025::sec::face-page-1::b03).
-- Default: line 8 is Form 1040 line 11a. A Form 2555 makes line 8 unsupported. The engine has no facts for Puerto Rico or American Samoa income.
-- Changes dollars: yes, for those filers only.
+- Text: "See Pub. 590-A ... for the amount to enter if you claim any exclusion or deduction for foreign earned income, foreign housing, income from Puerto Rico, or income from American Samoa" (irs-8880-form-2025::sec::face-page-1::b03; 26 U.S.C. 25B(e)).
+- Rule (law audit 8880-F3, F5): line 8 starts from Form 1040 line 11a, adds Form 4563 line 15 (section 931 American Samoa, every copy) and the excluded income of `puerto_rico.residence` (section 933 Puerto Rico, waiting and asking for the fact while `excludedIncome` is missing). Form 2555 (section 911 foreign earned income/housing) makes line 8 unsupported.
+- Changes dollars: yes, for Form 2555 filers only.
 
-## 9. Worksheet line 2 credits the engine does not compute
+## 9. Worksheet line 2 credits
 
 - Text: line 2 adds "Schedule 3, lines 1 through 3, 6d, and 6l" (irs-8880-form-2025::sec::credit-limit-worksheet::b01).
-- Default: Schedule 3 lines 1 and 6l have no rules. Worksheet line 2, line 11, line 12 and Schedule 3 line 4 are unsupported when a 1099 shows foreign tax paid, or Form 1116 or 8978 files. Lines 2, 3 and 6d come from Form 2441, Form 8863 and Schedule R. A gap inside those forms reads as 0 here.
-- Changes dollars: yes, when Form 2441 or Schedule R has a gap.
+- Rule (law audit 8880-F4, F5): Schedule 3 lines 1 (Form 1116 or election), 2 (Form 2441), 3 (Form 8863), 6d (Schedule R) and 6l (Form 8978) are all computed and summed. A gap on any of those lines makes worksheet line 2, lines 11–12 and Schedule 3 line 4 unsupported with the upstream reason, and while any filed upstream credit waits on missing inputs, the worksheet waits instead of reading it as $0.
+- Changes dollars: no (this follows the text).
 
 ## 10. Line 1 traditional IRA contributions
 
@@ -82,7 +81,7 @@ Each item is a place where the form and its instructions do not settle a rule. I
     - Line 4: PolicyEngine subtracts only the current year's distributions. The form takes the whole testing period, after 2022 and before the due date (irs-8880-form-2025::sec::line-4::b01).
     - Age: PolicyEngine tests age 18 or more. The form says "born after January 1, 2008" (irs-8880-form-2025::sec::who-can-take-this-credit::b01). The engine follows the form.
     - Worksheet line 1: PolicyEngine uses regular tax plus AMT. The form says Form 1040 line 18 (irs-8880-form-2025::sec::credit-limit-worksheet::b01), which also holds the excess advance premium tax credit repayment. This is a source conflict between the statute and the form. The engine fills the form.
-    - Line 8: PolicyEngine adds back the section 911, 931 and 933 exclusions. The engine makes line 8 unsupported with Form 2555 (item 8). This is the same rule, with the engine's gap stated.
+    - Line 8: PolicyEngine adds back the section 911, 931 and 933 exclusions. The engine adds back Form 4563 line 15 (section 931) and `puerto_rico.residence` excluded income (section 933), and makes line 8 unsupported with Form 2555 (section 911; item 8). This is the same rule, with the Form 2555 gap stated.
     - Rounding: PolicyEngine does not round to whole dollars. The engine rounds by form line.
 - **IRS Direct File**: the repo names no checkout of it, so it was not compared.
 
@@ -91,11 +90,11 @@ Each item is a place where the form and its instructions do not settle a rule. I
 | Field group | Confidence |
 | --- | --- |
 | Header (name, SSN) | stated rule |
-| Lines 1–3 (contributions) | stated rule; code G is own reading (item 1) |
+| Lines 1–3 (contributions) | stated rule (item 1 asks for governmental 457(b) portion of code G) |
 | Line 4 (distributions) | published example with numbers (Exception example); code list is own reading (item 2) |
 | Lines 5–7 | stated rule |
-| Line 8 | stated rule; unsupported with Form 2555 |
+| Line 8 | stated rule (adds Form 4563 line 15 and Puerto Rico excluded income); unsupported with Form 2555 |
 | Line 9 (table) | stated rule (every row edge tested) |
 | Line 10 | published example with numbers (IRS page, Jill, 2021, same 2025 rate) |
-| Credit Limit Worksheet, line 11 | stated rule; unsupported with foreign tax, Form 1116 or 8978 |
+| Credit Limit Worksheet, line 11 | stated rule (sums Schedule 3 lines 1, 2, 3, 6d, 6l; surfaces upstream gaps and waits) |
 | Line 12, Schedule 3 line 4 | stated rule |

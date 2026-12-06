@@ -32,6 +32,16 @@ export interface SaversCreditFactValue {
   /* Line 2: voluntary after-tax employee contributions to a qualified plan (not in W-2 box 12). */
   voluntaryEmployeeContributions?: number;
   /*
+   * Line 2: the part of the person's W-2 box 12 code G amounts that is an
+   * elective deferral to a governmental section 457(b) plan (excluding
+   * nongovernmental 457(b) plans and employer nonelective/matching
+   * contributions; irs-8880-form-2025::sec::line-2::b01,
+   * usc-26-2025::sec::s25b::d-1, s457::e-1,
+   * irs-w2w3-inst-2025::sec::specific-instructions-for-form-w-2::b29).
+   * Asked only when a W-2 shows box 12 code G; 0 when none of it qualifies.
+   */
+  governmental457bDeferrals?: number;
+  /*
    * Line 4: the person's own distributions that count on line 4 and that no
    * 2025 Form 1099-R fact shows: those received in 2023, in 2024, and in 2026
    * before the due date of the 2025 return (with extensions), and 2025 ABLE
@@ -58,6 +68,7 @@ const AMOUNT_FIELDS: Array<keyof SaversCreditFactValue> = [
   "rothIraContributions",
   "ableContributions",
   "voluntaryEmployeeContributions",
+  "governmental457bDeferrals",
   "otherDistributionsInSeparateYears",
   "excluded2025Distributions",
 ];
