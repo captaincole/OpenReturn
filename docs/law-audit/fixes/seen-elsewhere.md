@@ -248,4 +248,13 @@ The lead of the fix work keeps this file by hand. Add to it when a fix reports a
 - FTB 3885A line 3 depreciates an asset placed in service and gone in the same year.
 - Schedule D (540) does not guard a Form 4684 amount; a real estate sale with codes E, H or L is a named gap there with stale text; the California basis of an opportunity fund interest without the step-up is not asked.
 - Form 8911 reads K-1 box code AO by box number, so it takes the printed amount after a Form 8082 notice; a credit item with a treatment change, read before the limits, takes its printed amount.
+
+## Seen by the fixes of 6 December (Forms 8866, 8888, 8880 — PRs #796, #797, #798)
+
+- Merged: PR #796 (Form 8866: F1–F3 fixed; F1 & F2 necessary, F3 defensive hygiene), PR #797 (Form 8888: F2 fixed; necessary to preserve gaps, `missingInputs`, and explicit `must_file_8888`), PR #798 (Form 8880: F1–F5 fixed; F1–F4 dollar-affecting, F5 stale comments).
+- Schedule 2 lines 18 and 21 only block on `householdEmploymentTaxesWait` and still commit partial totals when line 17h, line 17n, or Form 8611 is waiting alongside another Schedule 2 tax (seen by 8866-F1).
+- Single-field street + apartment formatting and direct-deposit routing/account validation are duplicated across refund forms (`8866-F2`/`F3` mirrored `8697-F1`/`F13`); centralizing shared helpers would prevent repeat drift.
+- Remaining cross-form `filesOnlyWithAmountOn` callers — California's FTB 3596 (on `form-3514.1.line.20_ca_eitc`) and Form 8911 (on `schedule-3.0.line.6j`) — risk silently dropping gaps, pending inputs, or explicit must-file decisions when `keepsFormOnReturn` returns false for non-ok foreign fields; audit for migration to `filesWhenItsLines` (seen by 8888-F2, same class as `1310-F1`).
+- Shared `agiFloor` (`engine/src/federal/schedule-eic/possible.ts`) omits many computed Schedule 1 deductions/losses and treats any `personalUseDays > 0` rental as unbounded, affecting `schedule-eic`, `schedule-r`, `form-8863`, `ca/3506`, and `ca/3514` until `agiFloor` is tightened or those forms adopt `filesWhenItsLines` (seen by 8880-F2).
+- Credit Limit Worksheets across downstream credits (including `engine/src/federal/8863/credit.ts`) silently sum waiting or unguarded upstream Schedule 3 credit lines as $0; a shared Schedule 3 credit-status helper returning `"amount" | "waits" | "gap" | "none"` would eliminate this bug class across credit forms (seen by 8880-F4).
 - On Form 8379 line 13a, Form W-2 box 1 wages that go on Schedule 1 (inmate pay, a nonqualified pension) have no owner.
