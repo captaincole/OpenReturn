@@ -14,6 +14,14 @@ export const TAX_RETURN_FORM = "Form 1040";
 /* Item B: "If the tax return has a calendar tax year, enter the year shown on the return" (item-b::b01). */
 export const FORM_TAX_YEAR = 2025;
 
+/*
+ * Line 1b is a 208.8-point box (f1_12): six comma-separated YYYY years
+ * (34 characters) fill about three quarters of the box, matching the
+ * description rows' fill margin. More distinct years need "See Additional List"
+ * and an attached list (irs-8886-inst-2025::sec::line-1b::b01).
+ */
+export const LINE_1B_MAX_YEARS = 6;
+
 /* Line 5 has two entity columns: "Attach additional sheets for more than two entities" (line-5::b01). */
 export const ENTITY_COLUMNS = 2;
 /* Line 6 has rows a and b: "(Attach additional sheets, if necessary.)" (irs-8886-face-2025::sec::face-page-1::b02). */
