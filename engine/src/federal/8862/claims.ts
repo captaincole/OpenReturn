@@ -11,7 +11,12 @@
 import type { FormAccessor } from "../../defineForm.js";
 import { numberOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { refundableCreditGap } from "../8863/credit.js";
+import {
+  LINE_19_ID,
+  LINE_8_ID,
+  nonrefundableCreditGap,
+  refundableCreditGap,
+} from "../8863/credit.js";
 import { eicOutcome } from "../schedule-eic/outcome.js";
 import type { Form8862FilingInfo } from "./filingInfo.js";
 
@@ -37,29 +42,46 @@ const LINE_27 = "schedule-8812.1.line.27_additional_child_tax_credit";
 
 /*
  * The CTC/ACTC/ODC box: Schedule 8812 line 14 (Form 1040 line 19) or line 27
- * (line 28) above 0. Part II-A applies only "If the amount on line 12 is more
- * than line 14", and line 16b of 0 stops it, so with line 14 at 0 a closed
- * Part II leaves the box unchecked (irs-1040s8-inst-2025::sec::part-ii-a-additional-child-tax-credit::b01).
+ * (line 28) above 0. Line 14 is checked before reading line 27 so a Part II-A
+ * gap (such as line 18a self-employment) cannot mask a positive line 14 CTC
+ * claim via gapsOnRead. A Form 2555 filer cannot claim ACTC
+ * (irs-1040s8-face-2025::sec::face-part-i::b03), so line 14 of 0 settles the
+ * box as false. Otherwise Part II-A applies only "If the amount on line 12 is
+ * more than line 14", and line 16b of 0 stops it
+ * (irs-1040s8-inst-2025::sec::part-ii-a-additional-child-tax-credit::b01).
  */
 export function ctcBox(form: Lines, info: Form8862FilingInfo): Box {
   if (info.form8862?.ctcNeeded !== true || !files(info, "schedule-8812")) return false;
   const line14 = numberOrBlank(form[LINE_14]);
-  const line27 = numberOrBlank(form[LINE_27]);
-  if (above0(line14) || above0(line27)) return true;
+  if (above0(line14)) return true;
   if (line14 === undefined) return undefined;
+  if (files(info, "form-2555")) return false;
+  const line27 = numberOrBlank(form[LINE_27]);
+  if (above0(line27)) return true;
   if (line27 !== undefined) return false;
   const line12 = numberOrBlank(form[LINE_12]);
   if (line12 !== undefined && line12 <= line14) return false;
   return numberOrBlank(form[LINE_16B]) === 0 ? false : undefined;
 }
 
+const LINE_4_AOTC = "form-8863.0.line.4_limit_minus_agi";
 const LINE_7 = "form-8863.0.line.7_tentative_american_opportunity_credit";
 
-/* The AOTC box: Form 8863 line 7, the credit after the phase-out, above 0; a gap in Part I stays a gap. */
+/*
+ * The AOTC box: claimed when Form 8863 line 8 (refundable AOTC) is above 0,
+ * or when tentative AOTC (line 7) is above 0 and line 19 (nonrefundable
+ * education credits) is above 0. Line 4 of 0 stops Part I at the MAGI limit.
+ * A gap in Part I or the Credit Limit Worksheet stays a gap.
+ */
 export function aotcBox(form: Lines, info: Form8862FilingInfo): Box {
   if (info.form8862?.aotcNeeded !== true || !files(info, "form-8863")) return false;
   if (info.form8863?.americanOpportunity === false) return false;
+  if (above0(numberOrBlank(form[LINE_8_ID]))) return true;
+  if (numberOrBlank(form[LINE_4_AOTC]) === 0) return false;
   const line7 = numberOrBlank(form[LINE_7]);
-  if (line7 !== undefined) return line7 > 0;
-  return refundableCreditGap(form, info);
+  if (line7 === undefined) return refundableCreditGap(form, info);
+  if (line7 <= 0) return false;
+  const line19 = numberOrBlank(form[LINE_19_ID]);
+  if (line19 === undefined) return nonrefundableCreditGap(form, info);
+  return line19 > 0;
 }

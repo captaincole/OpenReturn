@@ -5,7 +5,8 @@
  * (irs-8862-face-2025).
  */
 
-import { ageAtYearEnd, type DependentFactValue } from "../../facts/index.js";
+import { reachedAgeByDate } from "../../birthDate.js";
+import type { DateOfDeath, DependentFactValue } from "../../facts/index.js";
 import type { StudentPartIII } from "../8863/filingInfo.js";
 
 /* Line 1: "Enter the year for which you are filing this form ... Do not enter the year the credit(s) was disallowed" (line-1::b01). */
@@ -43,10 +44,9 @@ export interface MonthDay {
 function dateParts(
   date: string | undefined,
 ): { month: number; day: number; year: number } | undefined {
-  const parts = date?.trim().split("/").map(Number);
-  if (parts?.length !== 3 || parts.some((part) => !Number.isInteger(part))) return undefined;
-  const [month, day, year] = parts as [number, number, number];
-  return { month, day, year };
+  const match = date?.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!match) return undefined;
+  return { month: Number(match[1]), day: Number(match[2]), year: Number(match[3]) };
 }
 
 const twoDigits = (value: number): string => String(value).padStart(2, "0");
@@ -86,11 +86,26 @@ export function enoughDaysInUs(days: number): boolean {
 }
 
 /*
- * Line 10: "Enter your age at the end of the year on line 1": the year less
- * the birth year. Undefined without a readable date of birth.
+ * Line 10: age at the end of the year on line 1, or at the time of death when
+ * the person died during the year on line 1 (irs-8862-inst-2025::sec::line-10::b01,
+ * ::b02). The minimum age (25) is reached on the day before the 25th birthday
+ * (irs-pub-596-2025::sec::rule-11-you-must-meet-the::b01, ::b02), while age 65
+ * is reached on the 65th birthday. Undefined without a readable date of birth.
  */
-export function line10Age(dob: string | undefined, taxYear: number): number | undefined {
-  return ageAtYearEnd(dob, taxYear);
+export function line10Age(
+  dob: string | undefined,
+  taxYear: number,
+  death?: DateOfDeath,
+): number | undefined {
+  const trimmed = dob?.trim();
+  const born = dateParts(trimmed);
+  if (born === undefined) return undefined;
+  const asOf: DateOfDeath = death?.year === taxYear ? death : { year: taxYear, month: 12, day: 31 };
+  const hadBirthday =
+    asOf.month > born.month || (asOf.month === born.month && asOf.day >= born.day);
+  const chronological = asOf.year - born.year - (hadBirthday ? 0 : 1);
+  if (chronological === 24 && reachedAgeByDate(trimmed, 25, asOf) === true) return 25;
+  return chronological;
 }
 
 /*

@@ -5,7 +5,14 @@
  * and the EIC's own answers disagree (credit.ts, earlierDenial).
  */
 
-import { EIC_KEYS, FORM_8862_KEYS, SPOUSE_KEYS, type DependentFact } from "../../facts/index.js";
+import {
+  DATE_OF_DEATH_KEYS,
+  EIC_KEYS,
+  FORM_8862_KEYS,
+  readDateOfDeath,
+  SPOUSE_KEYS,
+  type DependentFact,
+} from "../../facts/index.js";
 import { filingStatusOf, text, type ResolverInputs } from "../../resolverInputs.js";
 import { eicQualifyingChildren, scheduleEicChildren } from "../schedule-eic/qualifyingChild.js";
 import {
@@ -48,8 +55,6 @@ export interface Form8862EicPart {
   line9b?: number;
   line10a?: number;
   line10b?: number;
-  /* The spouse died during 2025: line 10b takes the age at death, which no fact holds. */
-  spouseDiedThisYear: boolean;
   line11a?: boolean;
   line11b?: boolean;
 }
@@ -86,12 +91,12 @@ const days = (inputs: ResolverInputs, key: string) =>
  * return (QUESTIONS.md).
  */
 function statedLines(inputs: ResolverInputs, joint: boolean) {
-  const spouseDiedThisYear = text(inputs, SPOUSE_KEYS.yearOfDeath) === String(TAX_YEAR);
+  const taxpayerDeath = readDateOfDeath(inputs.factByKey.get(DATE_OF_DEATH_KEYS.taxpayer));
+  const spouseDeath = readDateOfDeath(inputs.factByKey.get(DATE_OF_DEATH_KEYS.spouse));
   return {
     line4: joint ? false : answer(inputs, EIC_KEYS.qualifyingChildOfAnother),
-    line10a: line10Age(text(inputs, "identity.dob"), TAX_YEAR),
-    line10b: joint ? line10Age(text(inputs, SPOUSE_KEYS.dob), TAX_YEAR) : undefined,
-    spouseDiedThisYear: joint && spouseDiedThisYear,
+    line10a: line10Age(text(inputs, "identity.dob"), TAX_YEAR, taxpayerDeath),
+    line10b: joint ? line10Age(text(inputs, SPOUSE_KEYS.dob), TAX_YEAR, spouseDeath) : undefined,
     line11a: joint ? false : answer(inputs, EIC_KEYS.claimableAsDependent),
     line11b: joint ? false : undefined,
   };
