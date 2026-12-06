@@ -3,6 +3,7 @@ import {
   INCOME_FORECAST_LOOK_BACK_FACT_KEY,
 } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { depositOf } from "../8697/deposit.js";
 import type { Form8866FilingInfo } from "./filingInfo.js";
 import { planForm8866 } from "./plan.js";
 
@@ -33,7 +34,14 @@ export function resolve8866Info(inputs: ResolverInputs): Form8866FilingInfo {
   if (mustFile.value !== true) return filed;
   if (fact === undefined)
     return { ...filed, missingInputs: { "form-8866": [INCOME_FORECAST_LOOK_BACK_FACT_KEY] } };
-  return { ...filed, form8866: planForm8866(fact.value) };
+  const plan = planForm8866(fact.value);
+  const asksForAccount =
+    plan.totals?.net.refund !== undefined && depositOf(fact.value.refundDeposit) === "invalid";
+  return {
+    ...filed,
+    missingInputs: { "form-8866": asksForAccount ? [INCOME_FORECAST_LOOK_BACK_FACT_KEY] : [] },
+    form8866: plan,
+  };
 }
 
 /*

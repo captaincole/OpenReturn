@@ -142,6 +142,44 @@ describe("Schedule 2 line 17n adds Form 8697 and Form 8866", () => {
       UNSUPPORTED,
     );
   });
+
+  // Law audit 8866-F1: a filing look-back form waiting for its fact holds line 17n blank instead of counting as $0.
+  it("Form 8697 owes interest while Form 8866 waits for its fact: line 17n waits (blank)", () => {
+    const run = evaluate(
+      [...otherFacts, contracts],
+      [...base.decisions, decision("decisions.scope.must_file_8866", true)],
+    );
+    expect(run.files("form-8697")).toBe(true);
+    expect(run.files("form-8866")).toBe(true);
+    expect(run.missing).toContain(INCOME_FORECAST_LOOK_BACK_FACT_KEY);
+    expect(run.value("schedule-2", LINE_17N)).toBeUndefined();
+    expect(run.value("schedule-2", "1.line.18_total_additional_taxes")).toBeUndefined();
+  });
+
+  it("Form 8866 owes interest while Form 8697 waits for its fact: line 17n waits (blank)", () => {
+    const run = evaluate(base.facts, [
+      ...base.decisions,
+      decision("decisions.scope.must_file_8697", true),
+    ]);
+    expect(run.files("form-8697")).toBe(true);
+    expect(run.files("form-8866")).toBe(true);
+    expect(run.value("schedule-2", LINE_17N)).toBeUndefined();
+    expect(run.value("schedule-2", "1.line.18_total_additional_taxes")).toBeUndefined();
+  });
+
+  it("Form 8697 owes interest while Form 8866 files with a net refund ($0 owed): line 17n is 1,291", () => {
+    const refund = lookBack({
+      priorYears: baseValue.priorYears.map((year) => ({
+        ...year,
+        taxOnAdjustedIncome: year.taxAsReported - 2_000,
+      })),
+    });
+    const run = evaluate([...otherFacts, refund, contracts]);
+    expect(run.files("form-8697")).toBe(true);
+    expect(run.files("form-8866")).toBe(true);
+    expect(run.value("form-8866", LINE_9A)).toBeGreaterThan(0);
+    expect(run.value("schedule-2", LINE_17N)).toBe(1_291);
+  });
 });
 
 describe("Schedule 2 files for look-back interest alone", () => {
@@ -281,6 +319,93 @@ describe("interest to be refunded", () => {
 
   it("the paid-preparer section stays blank", () => {
     expect(refund.value("form-8866", "0.signing.preparer_name")).toBeUndefined();
+  });
+});
+
+/* A refund of interest (line 9a above 0), with the account stated. */
+const refundWith = (refundDeposit: IncomeForecastLookBackFactValue["refundDeposit"]) =>
+  lookBack({
+    priorYears: baseValue.priorYears.map((year) => ({
+      ...year,
+      taxOnAdjustedIncome: year.taxAsReported - 2_000,
+    })),
+    refundDeposit,
+  });
+
+const ACCOUNT = {
+  routingNumber: "111000025",
+  accountNumber: "8866-01",
+  accountType: "checking",
+} as const;
+
+/* Law audit 8866-F2: "Include the apartment, suite, room, or other unit number after the street address" (::specific-instructions::b01). */
+describe("the address line names the unit", () => {
+  const apt: TaxFactRow = {
+    ...otherFacts[0]!,
+    id: "f-apt",
+    category: "identity",
+    key: "identity.address.apt",
+    value: "Apt 4B",
+  };
+
+  it("prints the apartment after the street when filing separately for a refund", () => {
+    const run = evaluate([...otherFacts, apt, refundWith(ACCOUNT)]);
+    expect(run.value("form-8866", "0.header.street_address")).toBe(
+      "2207 Pecan Hollow Drive Apt 4B",
+    );
+  });
+
+  it("stays blank when interest is owed, even with an apartment on file", () => {
+    const run = evaluate([...base.facts, apt]);
+    expect(run.value("form-8866", "0.header.street_address")).toBeUndefined();
+  });
+});
+
+/*
+ * Law audit 8866-F3: "The routing number must be nine digits. The first two
+ * digits must be 01 through 12 or 21 through 32" (::line-9b::b01); "The account
+ * number can be up to 17 characters (both numbers and letters). Include hyphens
+ * but omit spaces and special symbols" (::line-9d::b01).
+ */
+describe("the direct deposit account", () => {
+  it("prints the account number without spaces and special symbols", () => {
+    const run = evaluate([...otherFacts, refundWith({ ...ACCOUNT, accountNumber: "8866 -01#" })]);
+    expect(run.value("form-8866", "0.line.9b_routing_number")).toBe("111000025");
+    expect(run.value("form-8866", "0.line.9c_type_checking")).toBe(true);
+    expect(run.value("form-8866", "0.line.9d_account_number")).toBe("8866-01");
+    expect(run.missing).toEqual([]);
+  });
+
+  it("accepts routing prefix 21-32 and a 17-character alphanumeric-and-hyphen account number", () => {
+    const run = evaluate([
+      ...otherFacts,
+      refundWith({
+        routingNumber: "321270742",
+        accountNumber: "AB12-3456-7890-12",
+        accountType: "savings",
+      }),
+    ]);
+    expect(run.value("form-8866", "0.line.9b_routing_number")).toBe("321270742");
+    expect(run.value("form-8866", "0.line.9c_type_savings")).toBe(true);
+    expect(run.value("form-8866", "0.line.9d_account_number")).toBe("AB12-3456-7890-12");
+    expect(run.missing).toEqual([]);
+  });
+
+  it.each([
+    ["a routing number that starts 13", { ...ACCOUNT, routingNumber: "131000025" }],
+    ["a routing number that starts 00", { ...ACCOUNT, routingNumber: "001000025" }],
+    ["an eight-digit routing number", { ...ACCOUNT, routingNumber: "11100002" }],
+    ["a non-digit routing number", { ...ACCOUNT, routingNumber: "11100002A" }],
+    ["an account number of 18 characters", { ...ACCOUNT, accountNumber: "123456789012345678" }],
+    ["an account number with only spaces and symbols", { ...ACCOUNT, accountNumber: "   ###" }],
+  ])("%s: lines 9b to 9d stay blank and Cade asks again", (_, account) => {
+    const run = evaluate([...otherFacts, refundWith(account)]);
+    expect(run.value("form-8866", LINE_9A)).toBeGreaterThan(0);
+    expect(run.value("form-8866", "0.line.9b_routing_number")).toBeUndefined();
+    expect(run.value("form-8866", "0.line.9c_type_checking")).toBeUndefined();
+    expect(run.value("form-8866", "0.line.9c_type_savings")).toBeUndefined();
+    expect(run.value("form-8866", "0.line.9d_account_number")).toBeUndefined();
+    expect(run.missing).toEqual([INCOME_FORECAST_LOOK_BACK_FACT_KEY]);
   });
 });
 
