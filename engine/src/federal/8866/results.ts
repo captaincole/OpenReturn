@@ -33,7 +33,9 @@ export function incomeForecastInterestForSchedule2(info: Form8866FilingInfo): Re
 /*
  * Schedule 2 line 17n: Form 8697's net interest owed plus Form 8866's. With
  * neither form filing it keeps the reason it had (QUESTIONS.md, item 9); with
- * Form 8697 alone it is exactly Form 8697's amount, as before.
+ * Form 8697 alone it is exactly Form 8697's amount, as before. Waits (blank)
+ * while either filing form still awaits its look-back fact, rather than
+ * committing the other form's amount alone.
  */
 export function line17nFromLookBackForms(info: Form8697FilingInfo & Form8866FilingInfo): Received {
   const contracts = info.mustFile?.["form-8697"]?.value === true;
@@ -43,6 +45,8 @@ export function line17nFromLookBackForms(info: Form8697FilingInfo & Form8866Fili
   const fromForecast = forecast ? incomeForecastInterestForSchedule2(info) : undefined;
   if (isUnsupported(fromContracts)) return fromContracts;
   if (isUnsupported(fromForecast)) return fromForecast;
+  if ((contracts && info.form8697 === undefined) || (forecast && info.form8866 === undefined))
+    return undefined;
   if (fromContracts === undefined && fromForecast === undefined) return undefined;
   return sum(fromContracts, fromForecast);
 }
