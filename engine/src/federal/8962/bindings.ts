@@ -6,6 +6,7 @@ import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { files2555 } from "../2555/results.js";
 import type { Form8962FilingInfo } from "./filingInfo.js";
+import { highestPovertyLineState } from "./resolveInfo.js";
 
 const FORM_2555_MAGI =
   "Form 2555 files: Worksheet 1-1 line 3 adds its lines 45 and 50 to the modified AGI, and the engine does not model the premium tax credit with Form 2555.";
@@ -43,10 +44,15 @@ const BELOW_POVERTY_LINE =
 type Info = Form8962FilingInfo;
 type Form = FormAccessor<Form8962>;
 
-/* The Table 1 row for the state of residence. */
-function povertyTable(info: Info) {
-  if (info.homeAddressState === "AK") return POVERTY_LINE_ALASKA;
-  if (info.homeAddressState === "HI") return POVERTY_LINE_HAWAII;
+/* Highest-FPL state across home address, Form 1095-A states, and optional override (26 CFR 1.36B-1(h)). */
+function povertyLineState(info: Info): string | undefined {
+  return highestPovertyLineState([info.homeAddressState, info.ptcPovertyLineState]);
+}
+
+/* The Table 1 row for the highest-FPL state of residence. */
+function povertyTable(state: string) {
+  if (state === "AK") return POVERTY_LINE_ALASKA;
+  if (state === "HI") return POVERTY_LINE_HAWAII;
   return POVERTY_LINE_48_STATES_DC;
 }
 
@@ -62,7 +68,7 @@ function applicableFigure(percent: number): number {
   return TABLE_2_AT_CAP;
 }
 
-/* Lines 7–8b: the applicable figure in ten-thousandths; blank when skipped (an MFS filer without Exception 2). */
+/* Lines 7–8b: the applicable figure in ten-thousandths; blank when skipped (not an applicable taxpayer). */
 function contributionFigure(form: Form, info: Info) {
   const line5 = form["0.line.5_household_income_percent_fpl"];
   if (line5 === undefined || isApplicableTaxpayer(info) !== true) return undefined;
@@ -84,22 +90,38 @@ export function register(): void {
         if (info.filingStatus !== "married_filing_separately") return false;
         return info.ptcMfsException;
       },
-      // MANUAL EDIT: you, an MFJ spouse and each dependent; a filer someone can claim is not modeled (1040 line 12a).
+      /*
+       * MANUAL EDIT: you (if not claimable as another's dependent), an MFJ spouse
+       * (if not claimable), and each claimed dependent (irs-8962-inst-2025::sec::terms-you-may-need-to-know::b01).
+       */
       "0.line.1_tax_family_size": (_, info) => {
         if (info.filingStatus === undefined || info.dependentCount === undefined) return undefined;
-        const spouse = info.filingStatus === "married_filing_jointly" ? 1 : 0;
-        return 1 + spouse + info.dependentCount;
+        const taxpayer = info.claimableTaxpayer === true ? 0 : 1;
+        const spouse =
+          info.filingStatus === "married_filing_jointly" && info.claimableSpouse !== true ? 1 : 0;
+        return taxpayer + spouse + info.dependentCount;
       },
-      // MANUAL EDIT: Worksheet 1-1. Line 3 (Form 2555 lines 45 and 50) is 0 without Form 2555; with it, a gap.
+      /*
+       * MANUAL EDIT: Worksheet 1-1. Line 3 (Form 2555 lines 45 and 50) is 0 without
+       * Form 2555; with it, a gap. Waits while Form 1040 line 2a waits on a K-1's
+       * tax-exempt interest (gapsOnRead handles an unsupported line 2a).
+       */
       "0.line.2a_modified_agi": (form, info) => {
         if (files2555(info)) return unsupported(FORM_2555_MAGI);
         const agi = numberOrBlank(form["form-1040.line.11a"]);
         if (agi === undefined) return undefined;
+        const taxExemptInterest = numberOrBlank(form["form-1040.line.2a"]);
+        if (
+          taxExemptInterest === undefined &&
+          info.passThroughTaxExemptInterest?.kind === "waiting"
+        ) {
+          return undefined;
+        }
         const benefits = numberOrBlank(form["form-1040.line.6a"]);
         const taxable = numberOrBlank(form["form-1040.line.6b"]);
         if (benefits !== undefined && taxable === undefined) return undefined;
         const nontaxableBenefits = atLeast(0, sum(benefits) - sum(taxable));
-        return sum(agi, form["form-1040.line.2a"], nontaxableBenefits);
+        return sum(agi, taxExemptInterest, nontaxableBenefits);
       },
       "0.line.2b_dependents_modified_agi": (_, info) => {
         if (info.dependentCount === undefined || info.dependentCount === 0) return undefined;
@@ -112,20 +134,25 @@ export function register(): void {
         if (info.dependentCount > 0) return unsupported(DEPENDENTS_MAGI_NOT_ASKED);
         return atLeast(0, line2a);
       },
-      // MANUAL EDIT: the box follows the home address; a move or an MFJ spouse in another state is not modeled.
-      "0.line.4_alaska": (_, info) =>
-        info.homeAddressState === undefined ? undefined : info.homeAddressState === "AK",
-      "0.line.4_hawaii": (_, info) =>
-        info.homeAddressState === undefined ? undefined : info.homeAddressState === "HI",
-      "0.line.4_other_48_states_dc": (_, info) =>
-        info.homeAddressState === undefined
-          ? undefined
-          : info.homeAddressState !== "AK" && info.homeAddressState !== "HI",
+      // MANUAL EDIT: 26 CFR 1.36B-1(h) — highest FPL across home address, Form 1095-A states, and optional override.
+      "0.line.4_alaska": (_, info) => {
+        const state = povertyLineState(info);
+        return state === undefined ? undefined : state === "AK";
+      },
+      "0.line.4_hawaii": (_, info) => {
+        const state = povertyLineState(info);
+        return state === undefined ? undefined : state === "HI";
+      },
+      "0.line.4_other_48_states_dc": (_, info) => {
+        const state = povertyLineState(info);
+        return state === undefined ? undefined : state !== "AK" && state !== "HI";
+      },
       "0.line.4_federal_poverty_line": (form, info) => {
         const familySize = form["0.line.1_tax_family_size"];
-        if (familySize === undefined || info.homeAddressState === undefined) return undefined;
+        const state = povertyLineState(info);
+        if (familySize === undefined || state === undefined) return undefined;
         if (familySize < 1) return undefined;
-        const table = povertyTable(info);
+        const table = povertyTable(state);
         return table.base + table.perPerson * (familySize - 1);
       },
       // Worksheet 2: "Do not round"; drop the decimals. Below 100 still prints.

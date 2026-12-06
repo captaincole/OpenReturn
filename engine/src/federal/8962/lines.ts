@@ -31,14 +31,30 @@ const PARTS_IV_V =
   "Line 9 Yes needs Part IV (allocating policy amounts) or Part V (the year-of-marriage calculation), which the engine does not model.";
 const SLCSP_LOOKUP =
   "A blank or zero SLCSP premium on Form 1095-A column B means the taxpayer must look up the applicable SLCSP premium, which the engine does not do.";
+const NO_APTC_SLCSP =
+  "When no APTC was paid for a coverage month, Form 1095-A column B may be wrong and the taxpayer must determine the applicable SLCSP premium (Pub. 974; set health_coverage.ptc.applicable_slcsp_monthly).";
 const SEVERAL_STATEMENTS =
   "With more than one Form 1095-A covering the same month, column (b) depends on whether the policies are in the same state, which the engine does not ask.";
 const UNPAID_PREMIUM =
   "A -0- enrollment premium on Form 1095-A needs to know whether the premium was paid by the return's due date, which the engine does not ask.";
+const QSEHRA_NOT_MODELED =
+  "W-2 box 12 code FF reports a QSEHRA permitted benefit: column (e) depends on whether the QSEHRA is affordable for each month and must be reduced by any unaffordable monthly benefit (Pub. 974), which the engine does not model.";
+const STARTED_AFTER_FIRST_OF_MONTH =
+  "Form 1095-A shows coverage starting after the 1st of the month: no PTC is allowed for that month unless a birth, adoption, foster placement, or court-order exception applies (26 CFR 1.36B-3(c)), which the engine does not ask.";
 
-/* An MFS filer without Exception 2 is not an applicable taxpayer; undefined while unanswered. */
+function isFullyClaimable(info: Info): boolean {
+  return info.filingStatus === "married_filing_jointly"
+    ? info.claimableTaxpayer === true && info.claimableSpouse === true
+    : info.claimableTaxpayer === true;
+}
+
+/*
+ * An MFS filer without Exception 2 or a filer (or both MFJ spouses) claimable
+ * as another's dependent is not an applicable taxpayer; undefined while unanswered.
+ */
 export function isApplicableTaxpayer(info: Info): boolean | undefined {
   if (info.filingStatus === undefined) return undefined;
+  if (isFullyClaimable(info)) return false;
   if (info.filingStatus !== "married_filing_separately") return true;
   return info.ptcMfsException;
 }
@@ -58,35 +74,94 @@ function columnA(row: Row | undefined) {
   return roundDollars(row.enrollmentPremium);
 }
 
-function columnB(row: Row | undefined, statementCount: number | undefined) {
+interface ColumnBOptions {
+  row: Row | undefined;
+  statementCount: number | undefined;
+  slcspOverride: number | undefined;
+  noAptcNeedsSlcsp: boolean;
+}
+
+function columnB({ row, statementCount, slcspOverride, noAptcNeedsSlcsp }: ColumnBOptions) {
   if (!rowShowsCoverage(row)) return undefined;
   // An unpaid premium makes column (b) -0- (…::sec::lines-12-through-23-monthly-calculation::b04–b05).
   if (row?.enrollmentPremium === 0) return unsupported(UNPAID_PREMIUM);
+  if (noAptcNeedsSlcsp) return unsupported(NO_APTC_SLCSP);
+  if (slcspOverride !== undefined) return roundDollars(slcspOverride);
   if ((statementCount ?? 0) > 1) return unsupported(SEVERAL_STATEMENTS);
   if (!row?.slcspPremium) return unsupported(SLCSP_LOOKUP);
   return roundDollars(row.slcspPremium);
 }
 
+function annualSlcspOverride(info: Info): number | undefined {
+  const override = info.applicableSlcspMonthly;
+  if (!override) return undefined;
+  const monthly = info.marketplaceMonthlyTotals;
+  const values = Array.from(
+    { length: MARKETPLACE_MONTHS },
+    (_, index) => override[index] ?? monthly?.[index]?.slcspPremium,
+  );
+  return values.every((value) => value !== undefined) ? sum(...values) : undefined;
+}
+
+function annualNoAptcNeedsSlcsp(info: Info): boolean {
+  const monthly = info.marketplaceMonthlyTotals;
+  if (monthly) {
+    return monthly.some(
+      (month, index) =>
+        rowShowsCoverage(month) &&
+        (month.advancePayment ?? 0) === 0 &&
+        info.applicableSlcspMonthly?.[index] === undefined,
+    );
+  }
+  return (
+    rowShowsCoverage(info.marketplaceAnnualTotals) &&
+    (info.marketplaceAnnualTotals?.advancePayment ?? 0) === 0 &&
+    annualSlcspOverride(info) === undefined
+  );
+}
+
+interface RowSpec {
+  line: number;
+  row: (form: Form, info: Info) => Row | undefined;
+  statementCount: (info: Info) => number | undefined;
+  slcspOverride: (info: Info) => number | undefined;
+  noAptcNeedsSlcsp: (form: Form, info: Info) => boolean;
+  startedAfterFirst: (info: Info) => boolean;
+  contribution: keyof Form8962;
+  blankAdvanceIsZero: boolean;
+}
+
 /*
  * Columns (a)–(f) of line 11 or one of lines 12–23. Not an applicable
- * taxpayer: only (f). QSEHRA and not-lawfully-present entries are not modeled.
- * statementCount: the Forms 1095-A that cover the line's months (column (b)).
+ * taxpayer: only (f). Not-lawfully-present entries are not modeled; QSEHRA and
+ * after-the-1st start dates return unsupported on the affected columns.
  */
-function columnBindings(
-  line: number,
-  row: (form: Form, info: Info) => Row | undefined,
-  statementCount: (info: Info) => number | undefined,
-  contribution: keyof Form8962,
-  blankAdvanceIsZero: boolean,
-): Record<string, Fn> {
-  const key = `0.line.${line}_col_`;
+function columnBindings(spec: RowSpec): Record<string, Fn> {
+  const key = `0.line.${spec.line}_col_`;
   const taking = (form: Form, info: Info) =>
-    isApplicableTaxpayer(info) === true ? row(form, info) : undefined;
+    isApplicableTaxpayer(info) === true ? spec.row(form, info) : undefined;
+  const afterFirst = (form: Form, info: Info) => {
+    if (!spec.startedAfterFirst(info)) return false;
+    const amounts = taking(form, info);
+    const effectiveSlcsp = spec.slcspOverride(info) ?? amounts?.slcspPremium;
+    return (amounts?.enrollmentPremium ?? 0) > 0 && (effectiveSlcsp ?? 0) > 0;
+  };
   return {
-    [`${key}a`]: (form, info) => columnA(taking(form, info)),
-    [`${key}b`]: (form, info) => columnB(taking(form, info), statementCount(info)),
+    [`${key}a`]: (form, info) =>
+      afterFirst(form, info)
+        ? unsupported(STARTED_AFTER_FIRST_OF_MONTH)
+        : columnA(taking(form, info)),
+    [`${key}b`]: (form, info) =>
+      afterFirst(form, info)
+        ? unsupported(STARTED_AFTER_FIRST_OF_MONTH)
+        : columnB({
+            row: taking(form, info),
+            statementCount: spec.statementCount(info),
+            slcspOverride: spec.slcspOverride(info),
+            noAptcNeedsSlcsp: spec.noAptcNeedsSlcsp(form, info),
+          }),
     [`${key}c`]: (form, info) =>
-      rowShowsCoverage(taking(form, info)) ? numberOrBlank(form[contribution]) : undefined,
+      rowShowsCoverage(taking(form, info)) ? numberOrBlank(form[spec.contribution]) : undefined,
     [`${key}d`]: (form) => {
       const slcsp = numberOrBlank(form[`${key}b`]);
       const contributed = numberOrBlank(form[`${key}c`]);
@@ -94,18 +169,21 @@ function columnBindings(
         ? undefined
         : atLeast(0, slcsp - contributed);
     },
-    [`${key}e`]: (form) => {
+    [`${key}e`]: (form, info) => {
+      if (afterFirst(form, info)) return unsupported(STARTED_AFTER_FIRST_OF_MONTH);
       const premiums = numberOrBlank(form[`${key}a`]);
       const maximum = numberOrBlank(form[`${key}d`]);
-      return premiums === undefined || maximum === undefined
-        ? undefined
-        : Math.min(premiums, maximum);
+      if (premiums === undefined || maximum === undefined) return undefined;
+      if (info.hasQsehra === true && isApplicableTaxpayer(info) === true) {
+        return unsupported(QSEHRA_NOT_MODELED);
+      }
+      return Math.min(premiums, maximum);
     },
     [`${key}f`]: (form, info) => {
-      const amounts = row(form, info);
+      const amounts = spec.row(form, info);
       if (amounts === undefined) return undefined;
       return roundDollars(
-        blankAdvanceIsZero ? sum(amounts.advancePayment) : amounts.advancePayment,
+        spec.blankAdvanceIsZero ? sum(amounts.advancePayment) : amounts.advancePayment,
       );
     },
   };
@@ -116,24 +194,41 @@ function columnBindings(
  * Line 11's policies cover all 12 months, so its count is the year's.
  */
 function calculationBindings(): Record<string, Fn> {
-  const out = columnBindings(
-    11,
-    (form, info) =>
+  const out = columnBindings({
+    line: 11,
+    row: (form, info) =>
       form["0.line.10_use_annual_calc_yes"] === true ? info.marketplaceAnnualTotals : undefined,
-    (info) => info.marketplaceStatementCount,
-    "0.line.8a_annual_contribution_amount",
-    true,
-  );
+    statementCount: (info) => info.marketplaceStatementCount,
+    slcspOverride: annualSlcspOverride,
+    noAptcNeedsSlcsp: (_, info) => annualNoAptcNeedsSlcsp(info),
+    startedAfterFirst: () => false,
+    contribution: "0.line.8a_annual_contribution_amount",
+    blankAdvanceIsZero: true,
+  });
   for (let index = 0; index < MARKETPLACE_MONTHS; index++) {
     const month = (form: Form, info: Info) =>
       form["0.line.10_use_annual_calc_no"] === true
         ? info.marketplaceMonthlyTotals?.[index]
         : undefined;
-    const line = FIRST_MONTH_LINE + index;
-    const count = (info: Info) => info.marketplaceMonthlyStatementCounts?.[index];
     Object.assign(
       out,
-      columnBindings(line, month, count, "0.line.8b_monthly_contribution_amount", false),
+      columnBindings({
+        line: FIRST_MONTH_LINE + index,
+        row: month,
+        statementCount: (info) => info.marketplaceMonthlyStatementCounts?.[index],
+        slcspOverride: (info) => info.applicableSlcspMonthly?.[index],
+        noAptcNeedsSlcsp: (form, info) => {
+          const row = month(form, info);
+          return (
+            rowShowsCoverage(row) &&
+            (row?.advancePayment ?? 0) === 0 &&
+            info.applicableSlcspMonthly?.[index] === undefined
+          );
+        },
+        startedAfterFirst: (info) => info.marketplaceMonthStartedAfterFirst?.[index] === true,
+        contribution: "0.line.8b_monthly_contribution_amount",
+        blankAdvanceIsZero: false,
+      }),
     );
   }
   return out;
@@ -204,7 +299,7 @@ function reconciliationBindings(): Record<string, Fn> {
 const gated = (bindings: Record<string, Fn>): Record<string, Fn> =>
   Object.fromEntries(Object.entries(bindings).map(([key, fn]) => [key, afterLine9(fn)]));
 
-/* Lines 9–29. Line 10 does not model a missing or incorrect SLCSP premium (Pub. 974). */
+/* Lines 9–29. */
 export function partTwoBindings(): Bindings {
   const answer = (info: Info) => info.ptcAllocatesPolicyOrMarriageCalc;
   const sameEveryMonth = (info: Info) => info.marketplaceSameEveryMonth;
