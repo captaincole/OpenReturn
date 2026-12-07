@@ -17,6 +17,7 @@ import {
   listedText,
   partILines,
   partIVLines,
+  partIVPayments,
   ratioBoxes,
   usviCredit,
 } from "../../../../src/federal/8689/lines.js";
@@ -207,5 +208,16 @@ describe("Part IV", () => {
     for (const allocated of [0, 1, 1500, 3300, 9000]) {
       expect(usviCredit(partIVLines(paid, allocated))).toBeLessThanOrEqual(allocated);
     }
+  });
+
+  it("partIVPayments rounds lines 37 to 39 individually before summing line 40", () => {
+    const payments = partIVPayments(
+      answers({
+        incomeTaxWithheld: 100.4,
+        estimatedTaxPayments: 200.4,
+        extensionPayment: 50.4,
+      }),
+    );
+    expect(payments).toEqual({ line37: 100, line38: 200, line39: 50, line40: 350 });
   });
 });
