@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
+  makeContestedForeignTaxKey,
   makeDividendFactKey,
   makeForeignIncomeStatementKey,
   makeInterestFactKey,
@@ -263,6 +264,26 @@ describe("the gaps", () => {
     expect(
       base.facts.some((fact) => fact.key === makeStatedForeignTaxKey("uk-assignment-2025")),
     ).toBe(true);
+  });
+
+  it("cash-basis 2025 contest linking a non-2025 remittance makes Form 1116 a gap (7204-F1)", () => {
+    const ukKey = makeStatedForeignTaxKey("uk-assignment-2025");
+    const uk = base.facts.find((fact) => fact.key === ukKey)!;
+    const contest = row("foreign", makeContestedForeignTaxKey("uk-contest"), {
+      relationBackYearEnd: "12/31/2025",
+      foreignTaxKeys: [ukKey],
+      country: "UK",
+      currency: "GBP",
+      description: "UK tax contest",
+      payorName: "Galad",
+      payorIdNumber: "400-00-0001",
+    });
+    const run = evaluate([
+      ...replaced(ukKey, { ...(uk.value as object), datePaid: "02/10/2026" }),
+      contest,
+    ]);
+    expect(run.field(FORM, "1.line.35_foreign_tax_credit")).toMatchObject(UNSUPPORTED);
+    expect(run.field("schedule-3", "0.line.1")).toMatchObject(UNSUPPORTED);
   });
 });
 

@@ -1,6 +1,8 @@
+import { isoDayOf } from "../../currency/rates.js";
 import {
   FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
+  electedOnEarlierReturn,
   getContestedForeignTaxFacts,
   isDividendFactKey,
   isInterestFactKey,
@@ -200,6 +202,34 @@ function contestedWithoutElectionGap(
     : `${contest.key} is a contested foreign tax with no provisional credit election, so its stated foreign taxes cannot be claimed until the contest is resolved (irs-1116-inst-2025::sec::foreign-tax-redeterminations::b05), and the engine does not take them out of Part II.`;
 }
 
+const TAX_YEAR = 2025;
+
+/*
+ * Cash-basis taxpayers may make the provisional credit election only for the
+ * tax year in which the contested foreign income tax is remitted
+ * (irs-7204-inst-2025::sec::how-to-file::b01, line-1::b01; 26 CFR 1.905-1(c)(3)).
+ * A cash-basis 2025 contest that links a stated foreign tax remitted in another
+ * year cannot be claimed on the 2025 Form 1116.
+ */
+function contestedRemittanceYearGap(
+  inputs: ResolverInputs,
+  sources: ForeignTaxSource[],
+): string | undefined {
+  if (inputs.factByKey.get(FOREIGN_TAX_CREDIT_KEYS.claimAccrued) === true) return undefined;
+  const sourceByKey = new Map(sources.map((source) => [source.factKey, source]));
+  for (const contest of getContestedForeignTaxFacts(inputs.facts)) {
+    if (electedOnEarlierReturn(contest.value, TAX_YEAR)) continue;
+    for (const key of contest.value.foreignTaxKeys ?? []) {
+      const datePaid = sourceByKey.get(key)?.datePaid;
+      const isoDay = isoDayOf(datePaid);
+      if (isoDay !== undefined && Number(isoDay.slice(0, 4)) !== TAX_YEAR) {
+        return `${contest.key} names ${key} (remitted ${datePaid}), which is not a ${TAX_YEAR} remittance: for a cash-basis taxpayer, a ${TAX_YEAR} provisional credit election covers only contested foreign income taxes remitted in ${TAX_YEAR} (irs-7204-inst-2025::sec::how-to-file::b01, line-1::b01; 26 CFR § 1.905-1(c)(3)).`;
+      }
+    }
+  }
+  return undefined;
+}
+
 function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm: boolean) {
   const otherCategory = sources.some(
     (source) => source.category !== "passive" && source.category !== "general",
@@ -214,7 +244,8 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
       ? OTHER_CATEGORY_GAP
       : filesForm && sources.length === 0
         ? NO_SOURCE_GAP
-        : contestedWithoutElectionGap(inputs, sources),
+        : (contestedWithoutElectionGap(inputs, sources) ??
+          contestedRemittanceYearGap(inputs, sources)),
     line12Gap: excluded ? EXCLUDED_INCOME_GAP : undefined,
     line16Gap: lossAccounts ? LOSS_ACCOUNT_GAP : undefined,
     line22Gap: decidedToFile(inputs, "5471") ? FORM_5471_GAP : undefined,
