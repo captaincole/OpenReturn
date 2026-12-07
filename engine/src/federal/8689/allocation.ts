@@ -10,6 +10,8 @@ import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { files2555 } from "../2555/results.js";
+import type { Form4563FilingInfo } from "../4563/filingInfo.js";
+import { form4563Waits } from "../4563/results.js";
 import type { Form5329FilingInfo } from "../5329/filingInfo.js";
 import { form5329PartsIIIThroughIXTax } from "../5329/taxTotals.js";
 import { partIOf } from "../8863/credit.js";
@@ -19,6 +21,7 @@ import { worksheetLine10 } from "../schedule-1/iraDeduction.js";
 import type { Schedule3PartTwoInfo } from "../schedule-3/filingInfo.js";
 import { schedule8812Line18aGap } from "../schedule-8812/earnedIncomeGap.js";
 import type { Schedule8812FilingInfo } from "../schedule-8812/filingInfo.js";
+import { puertoRicoWaits } from "../schedule-8812/puertoRico.js";
 import { eicOutcome, type EicOutcomeInfo } from "../schedule-eic/outcome.js";
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import { returnLine3, withLaterCopies } from "../schedule-se/copies.js";
@@ -39,11 +42,12 @@ export type Accessor = { readonly [fieldId: string]: unknown };
 export type Info = Form8689FilingInfo &
   ScheduleSEFilingInfo &
   Schedule1FilingInfo &
+  Form4563FilingInfo &
   Form5329FilingInfo &
   Form8863FilingInfo &
   EicOutcomeInfo &
   Pick<Form1040FilingInfo, "form1040Answers"> &
-  Pick<Schedule8812FilingInfo, "dependents" | "childTaxCreditCount"> &
+  Pick<Schedule8812FilingInfo, "dependents" | "childTaxCreditCount" | "puertoRicoResidence"> &
   Pick<Schedule3PartTwoInfo, "schedule3ClaimOfRightWaits" | "schedule3DeferredSection965Waits">;
 export type Line = number | Unsupported | undefined;
 
@@ -186,7 +190,9 @@ function actcWaits(form: Accessor, info: Info): boolean {
       info.dependents?.some((row) => row.credit === undefined) === true ||
       (info.mustFile?.["schedule-8812"]?.value === true &&
         info.childTaxCreditCount !== 0 &&
-        numberOrBlank(form["form-1040.line.11b"]) === undefined)
+        (numberOrBlank(form["form-1040.line.11b"]) === undefined ||
+          form4563Waits(info) ||
+          puertoRicoWaits(info)))
     );
   }
   if (line14 === undefined) return true;

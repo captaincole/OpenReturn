@@ -546,4 +546,139 @@ describe("Form 8689: law audit fixes", () => {
     expect(line32Of(form, { ...info, schedule3DeferredSection965Waits: false })).toBe(1000);
     expect(line33Of(form, { ...info, schedule3DeferredSection965Waits: false })).toBe(4000);
   });
+
+  it("8689-F4: lines 32 and 33 wait while Schedule 8812 waits on Form 4563 or Puerto Rico exclusion", () => {
+    const form = {
+      "form-1040.line.11b": 40000,
+      "form-1040.line.24": 3000,
+      "schedule-2.0.line.4_self_employment_tax": 500,
+    };
+    const baseInfo = {
+      filingStatus: "single",
+      taxpayerSSN: "400-00-8689",
+      childTaxCreditCount: 1,
+      mustFile: {
+        "schedule-se": { value: false, rule: "test", triggeredByFactKeys: [] },
+        "schedule-8812": { value: true, rule: "test", triggeredByFactKeys: [] },
+      },
+      earnedIncomeCredit: {
+        qualifyingChildren: 0,
+        childrenWithSsn: 0,
+        childrenOpen: false,
+        openDependentKeys: [],
+        selfEmployed: false,
+        statutoryEmployee: false,
+        nonresidentAlien: false,
+        qualifyingChildOfAnother: false,
+        mainHomeInUs: false,
+        claimableAsDependent: false,
+        deniedInEarlierYear: false,
+        barredByIrs: false,
+      },
+    } as unknown as Info;
+    const waitingForPuertoRico = {
+      ...baseInfo,
+      puertoRicoResidence: { excludedIncome: undefined },
+    } as unknown as Info;
+    expect(line32Of(form, waitingForPuertoRico)).toBeUndefined();
+    expect(line33Of(form, waitingForPuertoRico)).toBeUndefined();
+
+    const waitingFor4563 = {
+      ...baseInfo,
+      mustFile: {
+        ...baseInfo.mustFile,
+        "form-4563": { value: true, rule: "test", triggeredByFactKeys: [] },
+      },
+      missingInputs: { "form-4563": ["american_samoa.exclusion"] },
+    } as unknown as Info;
+    expect(line32Of(form, waitingFor4563)).toBeUndefined();
+    expect(line33Of(form, waitingFor4563)).toBeUndefined();
+  });
+
+  it("8689-F2/F4: spouse Form 5329 Parts III-IX wait and gap propagate to lines 32 and 33", () => {
+    const form = {
+      "form-1040.line.11b": 100000,
+      "form-1040.line.24": 5000,
+    };
+    const blankAccounts = {
+      partII: { kind: "blank" },
+      partIII: { kind: "blank" },
+      partIV: { kind: "blank" },
+      partV: { kind: "blank" },
+      partVI: { kind: "blank" },
+      partVII: { kind: "blank" },
+      partVIII: { kind: "blank" },
+      partIX: { kind: "blank" },
+    } as const;
+    const baseInfo = {
+      filingStatus: "married_filing_jointly",
+      taxpayerSSN: "400-00-8689",
+      mustFile: { "schedule-se": { value: false, rule: "test", triggeredByFactKeys: [] } },
+      earnedIncomeCredit: {
+        qualifyingChildren: 0,
+        childrenWithSsn: 0,
+        childrenOpen: false,
+        openDependentKeys: [],
+        selfEmployed: false,
+        statutoryEmployee: false,
+        nonresidentAlien: false,
+        qualifyingChildOfAnother: false,
+        mainHomeInUs: false,
+        claimableAsDependent: false,
+        deniedInEarlierYear: false,
+        barredByIrs: false,
+      },
+    } as unknown as Info;
+    const spouseWaits = {
+      ...baseInfo,
+      form5329Filers: [
+        {
+          owner: "taxpayer",
+          accounts: {
+            ...blankAccounts,
+            partIX: { kind: "lines", lines: { line55: 300 } },
+          },
+        },
+        {
+          owner: "spouse",
+          accounts: {
+            ...blankAccounts,
+            partV: { kind: "waits", keys: ["tax_favored_accounts.spouse"] },
+          },
+        },
+      ],
+    } as unknown as Info;
+    expect(line32Of(form, spouseWaits)).toBeUndefined();
+    expect(line33Of(form, spouseWaits)).toBeUndefined();
+
+    const spouseGap = {
+      ...baseInfo,
+      form5329Filers: [
+        {
+          owner: "taxpayer",
+          accounts: {
+            ...blankAccounts,
+            partIX: { kind: "lines", lines: { line55: 300 } },
+          },
+        },
+        {
+          owner: "spouse",
+          accounts: {
+            ...blankAccounts,
+            partIII: { kind: "gap", reason: "spouse Part III gap" },
+          },
+        },
+      ],
+    } as unknown as Info;
+    expect(line32Of(form, spouseGap)).toMatchObject({
+      ok: false,
+      unsupported: true,
+      reason: "spouse Part III gap",
+    });
+    expect(line33Of(form, spouseGap)).toMatchObject({
+      ok: false,
+      unsupported: true,
+      reason: "spouse Part III gap",
+    });
+  });
 });
