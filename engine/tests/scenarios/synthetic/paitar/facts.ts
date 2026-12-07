@@ -6,8 +6,10 @@
 
 import {
   SPOUSE_KEYS,
+  makeForeignCorporationTransferFactKey,
   makeGainRecognitionAgreementFactKey,
   makeW2FactKey,
+  type ForeignCorporationTransferFactValue,
   type GainRecognitionAgreementFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -77,6 +79,44 @@ const agreement: GainRecognitionAgreementFactValue = {
   transfereeIdentifyingNumber: "EIN 98-0008838",
 };
 
+/* Form 926 reports the same section 351 stock transfer covered by the GRA (26 CFR 1.6038B-1(b)(2)(iv)). */
+const transfer: ForeignCorporationTransferFactValue = {
+  owner: "taxpayer",
+  transferee: {
+    name: agreement.transfereeName,
+    identifyingNumber: "98-0008838",
+    address: "14 Bishopsgate, London, United Kingdom",
+    countryCode: "UK",
+    foreignLawCharacterization: "Public limited company (plc)",
+    controlledForeignCorporation: false,
+    domesticCorporationIsUsShareholder: false,
+  },
+  property: [
+    {
+      kind: "stock_or_securities",
+      transferDate: agreement.transferDate,
+      description: "4,000 sh common stock, Cascadia Lidar Systems, Inc.",
+      fairMarketValue: 500000,
+      basis: 40000,
+      gainRecognized: 0,
+      issuerDescription:
+        "Cascadia Lidar Systems, Inc., a Delaware maker of lidar sensors (common stock)",
+    },
+  ],
+  foreignBranchAssetsTransferred: false,
+  interestBeforePercent: 0,
+  interestAfterPercent: 18,
+  nonrecognitionTransaction: "Section 351",
+  gainUnderSection904f3: false,
+  gainUnderSection904f5F: false,
+  exchangeGainUnderSection987: false,
+  entityClassificationChange: false,
+  transferDescription:
+    "share exchange of 4,000 common shares of Cascadia Lidar Systems, Inc. under section 351",
+  considerationDescription:
+    "2,250,000 ordinary shares of Harrowmere Sensing plc (18%), fair market value $500,000",
+};
+
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: PAITAR_USER_ID, taxYear: PAITAR_TAX_YEAR, suffix, value });
 
@@ -103,5 +143,11 @@ export const paitarFacts: TaxFactRow[] = [
     makeGainRecognitionAgreementFactKey("harrowmere-2025"),
     agreement,
     `${VERBAL}: he enters a gain recognition agreement for the March 14, 2025 share exchange.`,
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationTransferFactKey("harrowmere-2025"),
+    transfer,
+    `${VERBAL}: the share exchange agreement with Harrowmere Sensing plc for Form 926.`,
   ),
 ];
