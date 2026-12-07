@@ -1,7 +1,8 @@
 import { getGeneralBusinessCreditFacts } from "../../facts/index.js";
+import { lowSulfurDieselCreditFigures } from "../../facts/kinds/activitiesOnReturn.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
-import { lowSulfurDieselFigures, type LowSulfurDieselFigures } from "./figures.js";
+import type { LowSulfurDieselFigures } from "./figures.js";
 import type { Form8896FilingInfo, PassThroughLowSulfurCredits } from "./filingInfo.js";
 import { line7Of } from "./lines.js";
 
@@ -37,7 +38,21 @@ const K1_AMOUNT_GAP =
  * facility fact and which lowers a deduction (section 280C(d)).
  */
 export const STATED_OWN_GAP =
-  "A Form 3800 line 1m credit is stated with no pass-through entity. The taxpayer's own low sulfur diesel credit is figured on Form 8896 lines 1 to 6 from the facility (a low sulfur diesel fact), because it also lowers a deduction (section 280C(d)): state the facility instead, or the entity's EIN (passThroughEin) for a cooperative's notice.";
+  "A Form 3800 line 1m credit is stated with no pass-through entity. The taxpayer's own low sulfur diesel credit is figured on Form 8896 lines 1 to 6 from the facility (a low sulfur diesel fact), because it also lowers a deduction (section 280C(d)): state the facility instead.";
+
+/*
+ * A cooperative's apportioned credit is included in the patron's section 45H(a)
+ * credit (usc-26-2025::sec::s45h::f-2) and reduces the patron's deductions under
+ * section 280C(d) (unlike a partnership or S corporation K-1 credit, where the
+ * entity reduces its own deductions). A stated Form 3800 line 1m credit does
+ * not reduce a deduction, and if a non-spouse facility elected out under
+ * section 45H(g) for the taxable year no section 45H(a) credit is determined.
+ */
+export const COOP_DEDUCTION_GAP =
+  "A Form 3800 line 1m credit allocated by a cooperative (passThroughEin) is included in the patron's section 45H(a) credit (section 45H(f)(2)(B)) and must reduce the patron's deductions under section 280C(d), which a stated Form 3800 credit does not model.";
+
+export const COOP_ELECTED_OUT_GAP =
+  "A Form 3800 line 1m credit allocated by a cooperative (passThroughEin) cannot be claimed when a non-spouse low sulfur diesel facility elects not to claim the credit for the taxable year under section 45H(g), which bars any section 45H(a) credit including cooperative patron allocations under section 45H(f)(2)(B).";
 
 const OTHER_FORM_GAP =
   "A credit is stated on Form 3800 Part III line 1m with a source form other than Form 8896, and Form 3800 does not place it.";
@@ -47,9 +62,9 @@ export const isJointForBusinesses = (inputs: ResolverInputs) => {
   return status === undefined || status === "married_filing_jointly";
 };
 
-/* The return's own figures; every resolver that reads them calls this one function. */
+/* The return's own figures, placed after the credits before Form 8896; every resolver that reads them calls this one function. */
 export const lowSulfurDieselFiguresOf = (inputs: ResolverInputs): LowSulfurDieselFigures =>
-  lowSulfurDieselFigures(inputs.facts, isJointForBusinesses(inputs));
+  lowSulfurDieselCreditFigures(inputs.facts, isJointForBusinesses(inputs));
 
 /*
  * Line 7: "Enter total low sulfur diesel fuel production credits from:
@@ -85,8 +100,12 @@ export function passThroughLowSulfurCreditsOf(
   if (k1.some((amount) => amount === undefined)) return { gap: K1_AMOUNT_GAP };
   if (stated.some((value) => value.passThroughEin === undefined)) return { gap: STATED_OWN_GAP };
   if (stated.some((value) => value.sourceForm !== SOURCE_FORM)) return { gap: OTHER_FORM_GAP };
-  const amounts = [...k1.map((amount) => amount ?? 0), ...stated.map((value) => value.amount)];
-  return { amount: line7Of(amounts) };
+  if (stated.length > 0) {
+    return {
+      gap: lowSulfurDieselFiguresOf(inputs).electedOut ? COOP_ELECTED_OUT_GAP : COOP_DEDUCTION_GAP,
+    };
+  }
+  return { amount: line7Of(k1.map((amount) => amount ?? 0)) };
 }
 
 /*

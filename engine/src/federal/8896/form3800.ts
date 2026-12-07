@@ -12,15 +12,31 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
 import type { CreditSource } from "../3800/filingInfo.js";
 import {
+  COOP_DEDUCTION_GAP,
+  COOP_ELECTED_OUT_GAP,
   FORM_3800_LINE,
   STATED_OWN_GAP,
   lowSulfurDieselFiguresOf,
   resolve8896Info,
 } from "./resolveInfo.js";
 
-/* Why a stated Part III line 1m credit cannot be placed; undefined when it can (3800/sources.ts). */
-export const statedOwnLowSulfurGap = (value: GeneralBusinessCreditFactValue): string | undefined =>
-  value.line === FORM_3800_LINE && value.passThroughEin === undefined ? STATED_OWN_GAP : undefined;
+/*
+ * Why a stated Part III line 1m credit cannot be placed; undefined when it can
+ * (3800/sources.ts). Own production is figured on Form 8896 lines 1 to 6;
+ * cooperative patron allocations (passThroughEin) are included in the patron's
+ * section 45H(a) credit (section 45H(f)(2)(B)), so they are barred by any
+ * section 45H(g) opt-out and otherwise require a section 280C(d) reduction.
+ */
+export function statedOwnLowSulfurGap(
+  value: GeneralBusinessCreditFactValue,
+  inputs?: ResolverInputs,
+): string | undefined {
+  if (value.line !== FORM_3800_LINE) return undefined;
+  if (value.passThroughEin === undefined) return STATED_OWN_GAP;
+  return inputs !== undefined && lowSulfurDieselFiguresOf(inputs).electedOut
+    ? COOP_ELECTED_OUT_GAP
+    : COOP_DEDUCTION_GAP;
+}
 
 /*
  * A credit of a business the owner does not materially participate in is a
