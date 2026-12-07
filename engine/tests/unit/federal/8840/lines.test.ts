@@ -85,6 +85,28 @@ describe("who can claim the exception", () => {
     });
   });
 
+  it("line 12 No on a two-country claim files no form (26 CFR 301.7701(b)-2(e)(5))", () => {
+    expect(
+      claimOutcome({ ...claim, taxHomeChanged: true, subjectToResidentTax: false }),
+    ).toMatchObject({
+      files: false,
+      reason: "not_eligible",
+    });
+    expect(claimOutcome({ ...claim, taxHomeChanged: true, subjectToResidentTax: true })).toEqual({
+      files: true,
+    });
+    expect(claimOutcome({ ...claim, taxHomeChanged: false, subjectToResidentTax: false })).toEqual({
+      files: true,
+    });
+  });
+
+  it("a lawful permanent resident in 2025 files no form (general-instructions::b01)", () => {
+    expect(claimOutcome({ ...claim, lawfulPermanentResident: true })).toMatchObject({
+      files: false,
+      reason: "not_eligible",
+    });
+  });
+
   it("files while a year of days is missing, so the days are asked", () => {
     expect(claimOutcome({ daysPresent2025: 150, daysPresent2024: 120 })).toEqual({ files: true });
     expect(daysOf({ daysPresent2025: 150, daysPresent2024: 120 })).toBeUndefined();

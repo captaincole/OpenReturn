@@ -72,19 +72,32 @@ export type ClaimOutcome =
  * Who files, from the stated answers. A person who does not meet the test is
  * not a resident by it and needs no exception ("Even though you would
  * otherwise meet the substantial presence test", closer-connection-exception::b01).
- * A person who cannot claim it files no form: 183 days or more in 2025
- * (general-instructions::b01); "If you checked the 'Yes' box on line 6, do not
- * file Form 8840" (line-6::b01); "If you had a tax home in the United States at
- * any time during the year, do not file Form 8840" (parts-ii-and-iii::b01).
- * An answer the test needs that is missing files the form, so the missing
- * answer is asked.
+ * A person who cannot claim it files no form: a lawful permanent resident at
+ * any time in 2025 (general-instructions::b01; IRC § 7701(b)(1)(A)(i); 26 CFR
+ * § 301.7701(b)-1(b)(1)); 183 days or more in 2025 (general-instructions::b01);
+ * "If you checked the 'Yes' box on line 6, do not file Form 8840" (line-6::b01);
+ * "If you had a tax home in the United States at any time during the year, do
+ * not file Form 8840" (parts-ii-and-iii::b01); or Part III line 12 "No" on a
+ * two-country claim (26 CFR § 301.7701(b)-2(e)(5), condition 5 of
+ * closer-connection-to-two-foreign-countries::b01). An answer the test needs
+ * that is missing files the form, so the missing answer is asked.
  */
 export function claimOutcome(value: Partial<CloserConnectionFactValue>): ClaimOutcome {
+  if (value.lawfulPermanentResident === true) {
+    return { files: false, reason: "not_eligible", rule: "a lawful permanent resident in 2025" };
+  }
   if (value.appliedForGreenCard === true) {
     return { files: false, reason: "not_eligible", rule: "line 6 is Yes" };
   }
   if (value.taxHomeInUnitedStates === true) {
     return { files: false, reason: "not_eligible", rule: "a tax home in the United States" };
+  }
+  if (value.taxHomeChanged === true && value.subjectToResidentTax === false) {
+    return {
+      files: false,
+      reason: "not_eligible",
+      rule: "line 12 is No (two-country claim requires resident tax status)",
+    };
   }
   const days = daysOf(value);
   if (days === undefined) return { files: true };

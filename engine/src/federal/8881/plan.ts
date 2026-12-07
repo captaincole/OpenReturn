@@ -87,14 +87,24 @@ export function planOnReturn(inputs: ResolverInputs): PlanOnReturn {
 
 /* The plan's own lines (lines.ts), from its fact. */
 export function ownLinesOf(plan: SmallEmployerPlanFact): OwnPlanLines {
-  const { startupCosts, contributions, precedingYearEmployees } = plan.value;
+  const {
+    startupCosts,
+    contributions,
+    precedingYearEmployees,
+    autoEnrollmentCreditYear,
+    autoEnrollmentEmployeesBeforeFirstCreditYear,
+  } = plan.value;
   const employees = precedingYearEmployees ?? 0;
+  const autoEnrollmentEmployees =
+    autoEnrollmentCreditYear === 1
+      ? precedingYearEmployees
+      : autoEnrollmentEmployeesBeforeFirstCreditYear;
   return {
     section1: startupCosts ? section1Of(startupCosts) : undefined,
     section2: contributions
       ? section2Of({ ...contributions, precedingYearEmployees: employees })
       : undefined,
-    line9: line9Of(plan.value.autoEnrollmentCreditYear),
+    line9: line9Of(autoEnrollmentCreditYear, autoEnrollmentEmployees),
     part3: part3Of(plan.value.militarySpouses ?? [], employees),
   };
 }

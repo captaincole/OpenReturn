@@ -125,6 +125,7 @@ describe("Form 8881 who files", () => {
       name: gillPlan.name,
       activityKey: CATERING_KEY,
       autoEnrollmentCreditYear: 2,
+      autoEnrollmentEmployeesBeforeFirstCreditYear: 54,
     };
     const run = evaluate(gill, withPlan(gill, GILL_PLAN_KEY, partII), off);
     expect(run.files("form-8881")).toBe(false);
@@ -164,6 +165,7 @@ describe("Form 8881 who files", () => {
       name: gillPlan.name,
       activityKey: CATERING_KEY,
       autoEnrollmentCreditYear: 2,
+      autoEnrollmentEmployeesBeforeFirstCreditYear: 54,
     };
     const facts = withPlan(gill, GILL_PLAN_KEY, partII).filter((fact) => !isK1(fact));
     const run = evaluate(gill, facts);
@@ -173,6 +175,79 @@ describe("Form 8881 who files", () => {
     expect(run.line(LINE_8)).toBeUndefined();
     expect(run.line(LINE_15)).toBeUndefined();
     expect(run.value("schedule-c", PENSION)).toBe(catering.expenses?.pensionAndProfitSharing);
+  });
+
+  it("Part II disqualifies an employer with >100 preceding-year employees in credit year 1 (8881-F1)", () => {
+    const large: SmallEmployerPlanFactValue = {
+      name: gillPlan.name,
+      activityKey: CATERING_KEY,
+      precedingYearEmployees: 120,
+      autoEnrollmentCreditYear: 1,
+    };
+    const facts = withPlan(gill, GILL_PLAN_KEY, large).filter((fact) => !isK1(fact));
+    const run = evaluate(gill, facts);
+    expect(run.files("form-8881")).toBe(false);
+    expect(run.value("form-3800", ROW_1DD)).toBeUndefined();
+  });
+
+  it("Part II in credit years 2–3 uses the year-before-first-credit-year count so organic growth over 100 still qualifies", () => {
+    const grew: SmallEmployerPlanFactValue = {
+      name: gillPlan.name,
+      activityKey: CATERING_KEY,
+      precedingYearEmployees: 120,
+      autoEnrollmentCreditYear: 2,
+      autoEnrollmentEmployeesBeforeFirstCreditYear: 80,
+    };
+    const grewRun = evaluate(
+      gill,
+      withPlan(gill, GILL_PLAN_KEY, grew).filter((fact) => !isK1(fact)),
+    );
+    expect(grewRun.files("form-8881")).toBe(true);
+    expect(grewRun.line("0.line.9_auto_enrollment_credit")).toBe(500);
+    expect(grewRun.value("form-3800", ROW_1DD)).toBe(500);
+
+    const tooLargeBeforeYear1: SmallEmployerPlanFactValue = {
+      name: gillPlan.name,
+      activityKey: CATERING_KEY,
+      precedingYearEmployees: 80,
+      autoEnrollmentCreditYear: 2,
+      autoEnrollmentEmployeesBeforeFirstCreditYear: 101,
+    };
+    const deniedRun = evaluate(
+      gill,
+      withPlan(gill, GILL_PLAN_KEY, tooLargeBeforeYear1).filter((fact) => !isK1(fact)),
+    );
+    expect(deniedRun.files("form-8881")).toBe(false);
+    expect(deniedRun.value("form-3800", ROW_1DD)).toBeUndefined();
+  });
+
+  it("Part II without its required employee count is malformed and asks for the plan fact again", () => {
+    const year1Missing: SmallEmployerPlanFactValue = {
+      name: gillPlan.name,
+      activityKey: CATERING_KEY,
+      autoEnrollmentCreditYear: 1,
+    };
+    const run1 = evaluate(
+      gill,
+      withPlan(gill, GILL_PLAN_KEY, year1Missing).filter((fact) => !isK1(fact)),
+    );
+    expect(run1.files("form-8881")).toBe(true);
+    expect(run1.missing("form-8881")).toEqual([GILL_PLAN_KEY]);
+    expect(run1.line("0.line.9_auto_enrollment_credit")).toBeUndefined();
+
+    const year2Missing: SmallEmployerPlanFactValue = {
+      name: gillPlan.name,
+      activityKey: CATERING_KEY,
+      precedingYearEmployees: 58,
+      autoEnrollmentCreditYear: 2,
+    };
+    const run2 = evaluate(
+      gill,
+      withPlan(gill, GILL_PLAN_KEY, year2Missing).filter((fact) => !isK1(fact)),
+    );
+    expect(run2.files("form-8881")).toBe(true);
+    expect(run2.missing("form-8881")).toEqual([GILL_PLAN_KEY]);
+    expect(run2.line("0.line.9_auto_enrollment_credit")).toBeUndefined();
   });
 });
 

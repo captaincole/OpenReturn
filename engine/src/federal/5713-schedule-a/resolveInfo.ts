@@ -1,4 +1,7 @@
-import { readExtraterritorialIncomeFacts } from "../../facts/kinds/extraterritorialIncome.js";
+import {
+  hasEligibleEtiTransactionDates,
+  readExtraterritorialIncomeFacts,
+} from "../../facts/kinds/extraterritorialIncome.js";
 import {
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
   agreesToBoycott,
@@ -23,10 +26,10 @@ const MUST_FILE_KEY = "decisions.scope.must_file_5713_schedule_a";
 const NO_REPORT = `Schedule A (Form 5713) files by decision, but no well-formed ${INTERNATIONAL_BOYCOTT_REPORT_KEY} fact lists the operations whose purchases, sales and payroll it reports.`;
 const MALFORMED = `The ${INTERNATIONAL_BOYCOTT_FACTOR_KEY} fact is malformed: record it again with its schedules (each a boycotted country and the operations' purchases, sales and payroll) and lines 2a to 2c.`;
 
-/* A Form 8873 that claims the exclusion: only transactions before 2005 qualify in 2025 (federal/8873/resolveInfo.ts). */
+/* A Form 8873 that claims the exclusion: only transactions after September 30, 2000 and before 2005 qualify in 2025 (federal/8873/resolveInfo.ts). */
 const claimsExtraterritorialExclusion = (inputs: ResolverInputs) =>
-  readExtraterritorialIncomeFacts(inputs.facts).forms.some(
-    (form) => form.value.transactionsBefore2005,
+  readExtraterritorialIncomeFacts(inputs.facts).forms.some((form) =>
+    hasEligibleEtiTransactionDates(form.value),
   );
 
 /*

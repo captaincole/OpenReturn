@@ -181,9 +181,13 @@ describe("line 6e, the phase-in above 50 employees", () => {
 });
 
 describe("Part II, the auto-enrollment credit (line 9)", () => {
-  it("$500 in the first credit year and the 2 after it; blank otherwise", () => {
-    expect([1, 2, 3, 4].map(line9Of)).toEqual([500, 500, 500, undefined]);
-    expect(line9Of(undefined)).toBeUndefined();
+  it("$500 in the first credit year and the 2 after it for an eligible employer (<=100 employees); blank otherwise", () => {
+    expect([1, 2, 3, 4].map((year) => line9Of(year, 50))).toEqual([500, 500, 500, undefined]);
+    expect(line9Of(1, 100)).toBe(500);
+    expect(line9Of(1, 101)).toBeUndefined();
+    expect(line9Of(2, 120)).toBeUndefined();
+    expect(line9Of(1, undefined)).toBeUndefined();
+    expect(line9Of(undefined, 50)).toBeUndefined();
   });
 });
 

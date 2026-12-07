@@ -5,10 +5,10 @@
 The exclusion was repealed "generally for transactions after 2004, subject to transition rules"
 (`irs-8873-inst-2025::sec::eti-repeal::b01`). The binding contract exception was repealed "for tax years
 beginning after May 17, 2006" (`binding-contract-exception::b01`). So a 2025 return can claim the exclusion
-only for "transactions before 2005" (`transition-rule::b01`) whose receipts fall in 2025. No new
-transaction qualifies. The engine cannot test a transaction's date: the fact certifies it
-(`transactionsBefore2005`). A fact that does not certify it files no form and places nothing; with the
-decision true, every amount line is a gap. The instructions are Rev. September 2017 for the December 2010
+only for transactions after September 30, 2000 (`eligible-transactions::b01`) and before 2005 (`transition-rule::b01`) whose receipts fall in 2025. No new
+transaction qualifies. The engine cannot test a transaction's date: the fact certifies both cutoffs
+(`transactionsAfterSept302000` and `transactionsBefore2005`). A fact that does not certify both files no form and places nothing; with the
+decision true, lines 4a/4b and every amount line are a gap. The instructions are Rev. September 2017 for the December 2010
 form, and give no 2025 amount; the form uses no yearly amount.
 
 ## Two texts conflict
@@ -84,18 +84,18 @@ its own (`facts/kinds/extraterritorialIncome.ts`).
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header, lines 1, 2, 5a, 5b, 5c | stated rule |
-| Line 3 | stated rule (never for Form 1040) |
-| Lines 4a, 4b | stated rule; the yearly total is my own reading (item 1 above) |
-| Lines 6–16 | stated rule; line 14 decision 8873-2 |
-| Lines 17a–21 | stated rule (form arithmetic) |
-| Lines 22–36 (Part III) | stated rule (form arithmetic) |
-| Lines 28, 46 (decimals) | decision 8873-1 |
-| Lines 37–45 | stated rule; the alternative computation is stated by the taxpayer |
-| Lines 46–52 | stated rule; a line 52 below 0 is my own reading (item 7 above) |
-| Line 52 on Schedule C Part V and Schedule E line 19 | stated rule |
+| Field group                                         | Confidence                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------ |
+| Header, lines 1, 2, 5a, 5b, 5c                      | stated rule                                                        |
+| Line 3                                              | stated rule (never for Form 1040)                                  |
+| Lines 4a, 4b                                        | stated rule; the yearly total is my own reading (item 1 above)     |
+| Lines 6–16                                          | stated rule; line 14 decision 8873-2                               |
+| Lines 17a–21                                        | stated rule (form arithmetic)                                      |
+| Lines 22–36 (Part III)                              | stated rule (form arithmetic)                                      |
+| Lines 28, 46 (decimals)                             | decision 8873-1                                                    |
+| Lines 37–45                                         | stated rule; the alternative computation is stated by the taxpayer |
+| Lines 46–52                                         | stated rule; a line 52 below 0 is my own reading (item 7 above)    |
+| Line 52 on Schedule C Part V and Schedule E line 19 | stated rule                                                        |
 
 No published example with numbers exists for this form (corpus and irs.gov searched, 2026-11-28).
 

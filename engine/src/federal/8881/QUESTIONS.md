@@ -41,12 +41,14 @@ Each is decided by the author, with a `DECISION` comment and a row in
 4. **A stated deduction smaller than the credit.** Done: the reduction stops
    at 0, and a field the activity does not state is not reduced.
 5. **Eligibility the form does not print.** No plan for the same employees in
-   the 3 years before (`::section-1-small-employer-pension-plan::b01`), the
-   100-employee test of Part II (`::how-to-figure-the-credit::b01`) and a
+   the 3 years before (`::section-1-small-employer-pension-plan::b01`) and a
    military spouse's status (`::how-to-figure-the-credit-2::b03`) are the
    taxpayer's claim: the plan fact holds only the credits the plan qualifies
    for. Done for the counts the form prints (line A, line 3, line 6a, the
-   Part III caution). A plan with no non-highly compensated employee on line
+   Part III caution) and for the 100-employee test of Part II
+   (`::how-to-figure-the-credit::b01`: `precedingYearEmployees` in credit year 1
+   and `autoEnrollmentEmployeesBeforeFirstCreditYear` in credit years 2–3). A
+   plan with no non-highly compensated employee on line
    3 is not an eligible employer plan ("at least one employee eligible to
    participate who is not a highly compensated employee",
    `::section-1-small-employer-pension-plan::b02`), so an owner-only plan
@@ -142,14 +144,14 @@ employee of the employer shall not exceed $1,000"
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN) | stated rule |
-| Section 1, lines A to 5 | stated rule (form and instructions) |
-| Section 2, lines 6a to 6g | stated rule; decisions A111 and A112 |
-| Lines 7, 10 and 14 (K-1 codes AE, AF, AG) | stated rule |
-| Totals, lines 8, 11 and 15 | stated rule |
-| Part II, line 9 | stated rule |
-| Part III, lines 12 and 13 | stated rule |
-| Schedule C lines 17 and 19, Schedule F line 23 reductions | stated rule; the line is the fact's (item 3) |
-| No line is unsupported; a plan whose sponsor is not a business or farm of the return is a gap | own reading |
+| Field group                                                                                   | Confidence                                   |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Header (name, SSN)                                                                            | stated rule                                  |
+| Section 1, lines A to 5                                                                       | stated rule (form and instructions)          |
+| Section 2, lines 6a to 6g                                                                     | stated rule; decisions A111 and A112         |
+| Lines 7, 10 and 14 (K-1 codes AE, AF, AG)                                                     | stated rule                                  |
+| Totals, lines 8, 11 and 15                                                                    | stated rule                                  |
+| Part II, line 9                                                                               | stated rule                                  |
+| Part III, lines 12 and 13                                                                     | stated rule                                  |
+| Schedule C lines 17 and 19, Schedule F line 23 reductions                                     | stated rule; the line is the fact's (item 3) |
+| No line is unsupported; a plan whose sponsor is not a business or farm of the return is a gap | own reading                                  |
