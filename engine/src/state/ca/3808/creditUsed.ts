@@ -25,14 +25,14 @@ export { files3808, meaA2Count, meaCreditOffered };
 
 type Info = Form3808FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
 
-/* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
-const LAST_SECTION_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_SECTION_A2_LINE = 9;
 
 const NO_SCHEDULE_P = unsupported(
   "The MEA hiring credit carryover cannot reduce alternative minimum tax (ca-3808-booklet-2025::sec::other-limitations::b01), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "The Section A2 credits before it (FTB 3541's original and new credits, FTB 3807's, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3821's and FTB 3820's) fill Schedule P (540) lines 6 to 8, so code 211 goes on line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before it (FTB 3541's original and new credits, FTB 3807's, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3821's and FTB 3820's), so code 211 needs a continuation statement, which the engine does not write.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
