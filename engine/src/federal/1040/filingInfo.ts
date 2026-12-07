@@ -16,6 +16,7 @@ import type { Form3903FilingInfo } from "../3903/filingInfo.js";
 import type { Form4137FilingInfo } from "../4137/filingInfo.js";
 import type { Form4972FilingInfo } from "../4972/filingInfo.js";
 import type { Form5471FilingInfo } from "../5471/filingInfo.js";
+import type { Form5713ScheduleCFilingInfo } from "../5713-schedule-c/filingInfo.js";
 import type { Form8615FilingInfo } from "../8615/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
@@ -77,7 +78,8 @@ export interface Form1040FilingInfo
     >,
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
-    Pick<Form5471FilingInfo, "form5471">,
+    Pick<Form5471FilingInfo, "form5471" | "form5471BoycottSubpartFGap">,
+    Pick<Form5713ScheduleCFilingInfo, "icDiscBoycottDividendGap">,
     Pick<Form965AFilingInfo, "section965Triggered">,
     Pick<Form8978FilingInfo, "form8978">,
     Omit<Form8615FilingInfo, keyof BaseFilingInfo | "useItemizedDeductions">,

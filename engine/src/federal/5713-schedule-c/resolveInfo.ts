@@ -15,7 +15,7 @@ import { resolve1116Info } from "../1116/resolveInfo.js";
 import { anyControlledForeignCorporation, excludesExtraterritorialIncome } from "../5713/lines.js";
 import { resolve5713Info } from "../5713/resolveInfo.js";
 import { resolve8873Info } from "../8873/resolveInfo.js";
-import { boycottSchedulesOf, type BoycottSchedules } from "./family.js";
+import { boycottSchedulesOf, icDiscBoycottDividendGuard, type BoycottSchedules } from "./family.js";
 import type { BoycottBenefits, Form5713ScheduleCFilingInfo } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_5713_schedule_c";
@@ -101,7 +101,10 @@ export function resolve5713ScheduleCInfo(inputs: ResolverInputs): Form5713Schedu
       },
     ],
   });
-  const filed: Form5713ScheduleCFilingInfo = { mustFile: { [FORM_ID]: resolution } };
+  const filed: Form5713ScheduleCFilingInfo = {
+    mustFile: { [FORM_ID]: resolution },
+    icDiscBoycottDividendGap: icDiscBoycottDividendGuard(inputs),
+  };
   if (resolution.value !== true) return filed;
   const report = resolve5713Info(inputs).form5713?.value;
   if (report === undefined) return { ...filed, form5713ScheduleCGap: NO_REPORT };
