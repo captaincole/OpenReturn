@@ -156,6 +156,54 @@ describe("Form 8886 lines", () => {
     expect(run.value("1.line.8a_tax_exempt")).toBeUndefined();
     expect(run.value("1.line.8a_description_line_1")).toBe("Placed the order.");
   });
+
+  it("prohibited upon-request statements never print and leave the transaction pending", () => {
+    const run = one({
+      name: "Information provided upon request",
+      taxBenefits: ["other"],
+      otherTaxBenefit: "Available upon request",
+      description: "Details available upon request.",
+      parties: [{ name: "Broker", description: "Information will be provided upon request" }],
+    });
+    expect(run.pending).toContain(makeReportableTransactionFactKey("t"));
+    expect(run.value("0.line.1a_reportable_transaction_name")).toBeUndefined();
+    expect(run.value("1.line.7a_other_description")).toBeUndefined();
+    expect(run.value("1.line.7e_description_line_1")).toBeUndefined();
+    expect(run.value("1.line.8a_description_line_1")).toBeUndefined();
+  });
+
+  it("ordinary prose mentioning 'upon request' prints normally without waiting", () => {
+    const text = "The advisor refunds its fee upon request if the deferral is not sustained.";
+    const run = one({ description: text });
+    expect(run.pending).not.toContain(makeReportableTransactionFactKey("t"));
+    expect(run.value("1.line.7e_description_line_1")).toBe(text);
+  });
+
+  it("line 1b rejects non-YYYY initialYear values and flags the transaction pending", () => {
+    for (const bad of [25, 20250]) {
+      const run = one({ initialYear: bad });
+      expect(run.pending).toContain(makeReportableTransactionFactKey("t"));
+      expect(run.value("0.line.1b_initial_year_participated")).toBeUndefined();
+    }
+  });
+
+  it("line 1b prints comma-separated initialYears for grouped transactions and rejects multiple years when line 4 is 1", () => {
+    const grouped = one({ similarTransactions: 2, initialYears: [2024, 2022] });
+    expect(grouped.pending).not.toContain(makeReportableTransactionFactKey("t"));
+    expect(grouped.value("0.line.1b_initial_year_participated")).toBe("2022, 2024");
+
+    const maxFit = one({
+      similarTransactions: 6,
+      initialYears: [2020, 2021, 2022, 2023, 2024, 2025],
+    });
+    expect(maxFit.value("0.line.1b_initial_year_participated")).toBe(
+      "2020, 2021, 2022, 2023, 2024, 2025",
+    );
+
+    const singleConflict = one({ similarTransactions: 1, initialYears: [2022, 2024] });
+    expect(singleConflict.pending).toContain(makeReportableTransactionFactKey("t"));
+    expect(singleConflict.value("0.line.1b_initial_year_participated")).toBeUndefined();
+  });
 });
 
 describe("Form 8886 entries the paper has no room for", () => {
@@ -194,6 +242,15 @@ describe("Form 8886 entries the paper has no room for", () => {
     expect(run.field("1.line.7e_description_line_1")).toMatchObject(UNSUPPORTED);
     expect(run.value("1.line.8a_description_line_7")).toBe("Row 7.");
     expect(run.field("1.line.8b_description_line_1")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("more distinct initial years than line 1b holds makes line 1b a gap", () => {
+    const run = one({
+      similarTransactions: 7,
+      initialYears: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+    });
+    expect(run.field("0.line.1b_initial_year_participated")).toMatchObject(UNSUPPORTED);
+    expect(run.value("0.line.1a_reportable_transaction_name")).toBe(ANNUITY_WRAPPER.name);
   });
 });
 
