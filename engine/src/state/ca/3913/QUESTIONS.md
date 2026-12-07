@@ -55,7 +55,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 
 ## 9. Schedule CA (540NR)
 
-- Default: FTB 3913 files with Form 540NR, but Schedule CA (540NR) has no rules yet, so its lines 14 and 1h do not take the result.
+- Default: FTB 3913 files and computes on Form 540NR too, but Schedule CA (540NR) does not yet carry FTB 3913's result, so its lines 1h, 14, and 26 column C give a named gap when FTB 3913 is needed.
 - Changes dollars: yes for a 540NR filer (an engine limit).
 
 ## 10. Whole-dollar rounding
@@ -83,16 +83,16 @@ Each place where the form and its instructions do not settle a rule. Short answe
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header name and SSN | stated rule (the return's names and SSN) |
-| Military member Yes/No | stated rule |
-| Who files (distance test, time test) | published example with numbers (FTB distance test; Pub. 521 2017) |
-| Lines 1 and 2 | published example with numbers (Pub. 521 2017, at its 17-cent rate); stated rule for 21 cents |
-| Line 3 | published example with numbers |
-| Line 4 | published example with numbers; own reading for the box 1 question (question 1) |
-| Line 5 Yes/No and amount | published example with numbers (Yes); stated rule (No) |
-| Schedule CA (540) line 14 column C | stated rule |
-| Schedule CA (540) line 1h column C and type | stated rule; own reading for the other items (question 3) |
-| Schedule CA (540) line 26 column C | stated rule; own reading for the unbound lines (question 3) |
-| More than one move, both vehicle methods | unsupported |
+| Field group                                 | Confidence                                                                                    |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Header name and SSN                         | stated rule (the return's names and SSN)                                                      |
+| Military member Yes/No                      | stated rule                                                                                   |
+| Who files (distance test, time test)        | published example with numbers (FTB distance test; Pub. 521 2017)                             |
+| Lines 1 and 2                               | published example with numbers (Pub. 521 2017, at its 17-cent rate); stated rule for 21 cents |
+| Line 3                                      | published example with numbers                                                                |
+| Line 4                                      | published example with numbers; own reading for the box 1 question (question 1)               |
+| Line 5 Yes/No and amount                    | published example with numbers (Yes); stated rule (No)                                        |
+| Schedule CA (540) line 14 column C          | stated rule                                                                                   |
+| Schedule CA (540) line 1h column C and type | stated rule; own reading for the other items (question 3)                                     |
+| Schedule CA (540) line 26 column C          | stated rule; own reading for the unbound lines (question 3)                                   |
+| More than one move, both vehicle methods    | unsupported                                                                                   |

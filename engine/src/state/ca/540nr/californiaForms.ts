@@ -1,16 +1,18 @@
 /*
- * The California forms a Form 540NR return would need that the engine figures
- * for Form 540 only. Each form's resolver files it with Form 540
- * (decisions.scope.must_file_ca_540) and its lines read Form 540's lines, so on
- * a Form 540NR return it does not file. A line of Form 540NR or Schedule CA
- * (540NR) that takes one of them is a named gap when this return would need
- * the form, so the return never prints a silent wrong amount (issue #336,
- * point 4). Which forms: each resolver runs again as if the return were a
- * full-year resident's Form 540, and a form that would file there is listed.
- * A form whose credit and recapture the return can need apart says when its
- * credit lines need it (`needed`): the recapture of FTB 3835 and FTB 3554 is
- * figured on Form 540NR line 73 (otherTaxes.ts), so only a credit makes lines
- * 58 to 63 a gap; Schedule S takes a nonresident's list of states (otherStateCredit.ts).
+ * The California forms a Form 540NR return would need that Form 540NR or
+ * Schedule CA (540NR) does not yet carry. Most of the forms listed here file
+ * with Form 540 only (decisions.scope.must_file_ca_540) and read Form 540's
+ * lines, so on a Form 540NR return they do not file; FTB 3913 files with Form
+ * 540NR too, but Schedule CA (540NR) does not yet carry its result (and sets a
+ * custom `gap` below). A line of Form 540NR or Schedule CA (540NR) that takes
+ * one of them is a named gap when this return would need the form, so the
+ * return never prints a silent wrong amount (issue #336, point 4). Which forms:
+ * each resolver runs again as if the return were a full-year resident's Form
+ * 540, and a form that would file there is listed. A form whose credit and
+ * recapture the return can need apart says when its credit lines need it
+ * (`needed`): the recapture of FTB 3835 and FTB 3554 is figured on Form 540NR
+ * line 73 (otherTaxes.ts), so only a credit makes lines 58 to 63 a gap;
+ * Schedule S takes a nonresident's list of states (otherStateCredit.ts).
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
@@ -69,6 +71,8 @@ interface FormOnlyWith540 {
    * when it would file with Form 540.
    */
   needed?: (inputs: ResolverInputs, resident: ResolverInputs) => boolean;
+  /* Custom gap text when the form itself files on Form 540NR and only the reading line does not carry it yet. */
+  gap?: string;
 }
 
 export const FORMS_ONLY_WITH_540: ReadonlyArray<FormOnlyWith540> = [
@@ -132,7 +136,13 @@ export const FORMS_ONLY_WITH_540: ReadonlyArray<FormOnlyWith540> = [
   { formId: "form-3801", name: "FTB 3801", resolve: resolve3801Info },
   { formId: "form-3885a", name: "FTB 3885A", resolve: resolve3885AInfo },
   { formId: "form-3461", name: "FTB 3461", resolve: resolve3461Info },
-  { formId: "form-3913", name: "FTB 3913", resolve: resolve3913Info },
+  // FTB 3913 files and computes on Form 540NR too; Schedule CA (540NR) does not yet carry its result.
+  {
+    formId: "form-3913",
+    name: "FTB 3913",
+    resolve: resolve3913Info,
+    gap: "This return needs FTB 3913, which files with Form 540NR, but Schedule CA (540NR) does not yet carry its result.",
+  },
   { formId: "form-3805v", name: "FTB 3805V", resolve: resolve3805VInfo },
   { formId: "form-3526", name: "FTB 3526", resolve: resolve3526Info },
 ];
@@ -157,6 +167,8 @@ export function formsNeededOnly540(inputs: ResolverInputs): string[] {
 
 /* The gap a line gives when it takes a form that this return needs. */
 export function formOnly540Gap(formId: string): string {
-  const name = FORMS_ONLY_WITH_540.find((form) => form.formId === formId)?.name ?? formId;
+  const form = FORMS_ONLY_WITH_540.find((entry) => entry.formId === formId);
+  if (form?.gap !== undefined) return form.gap;
+  const name = form?.name ?? formId;
   return `This return needs ${name}, which the engine figures for Form 540 only, not yet for a Form 540NR return.`;
 }
