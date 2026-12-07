@@ -7,7 +7,7 @@
  */
 
 import type { CleanVehicleFactValue } from "../../facts/index.js";
-import { roundDollars, roundToPlaces } from "../../money.js";
+import { atLeast, roundDollars, roundToPlaces } from "../../money.js";
 import type { FilingStatus } from "../../values.js";
 
 /* "Taxpayers cannot claim clean vehicle credits for ... vehicles that they acquired after September 30, 2025" (irs-8936-inst-2025::sec::what-s-new::b01). */
@@ -18,6 +18,8 @@ export const FIRST_ACQUIRED_DATE = "2023-01-01";
 export const TAX_YEAR_PREFIX = "2025-";
 /* Line 13e: "Is the sales price of the vehicle more than $25,000?" */
 export const PREVIOUSLY_OWNED_PRICE_LIMIT = 25_000;
+/* IRC § 25E(c)(1)(A): model year must be at least 2 years earlier than the acquisition calendar year. */
+export const PREVIOUSLY_OWNED_MIN_AGE_YEARS = 2;
 /* Line 15: "Multiply line 14 by 30% (0.30)". */
 export const PREVIOUSLY_OWNED_RATE = 0.3;
 /* Line 16: "Maximum vehicle credit amount $4,000" (printed on the form). */
@@ -65,18 +67,23 @@ export type VehicleOutcome =
   | { kind: "repay"; schedule2Line: "1b" | "1c"; amount: number }
   /* The schedule stops with no credit and nothing to repay. */
   | { kind: "none"; why: string }
-  | { kind: "waits"; on: "line2" | "line4" | "dependent" }
+  | { kind: "waits"; on: "line2" | "line4" | "dependent" | "section179" }
   | { kind: "gap"; reason: string };
 
 /* Line 4a: a credit transferred to the dealer at the time of sale (irs-8936-inst-2025::sec::line-4::b01). */
 export const transferred = (vehicle: CleanVehicleFactValue) =>
   typeof vehicle.creditTransferredToDealer === "number" && vehicle.creditTransferredToDealer > 0;
 
-/* Lines 5–7: placed in service in 2025 and acquired before October 1, 2025 (after 2022 for lines 6 and 7). */
+/* Lines 5–7: placed in service in 2025 and acquired before October 1, 2025 (after 2022 for lines 6 and 7; model year >= 2 years earlier for line 6). */
 export function passesLines5To7(vehicle: CleanVehicleFactValue): boolean {
   const inYear = vehicle.placedInServiceDate.startsWith(TAX_YEAR_PREFIX);
   const early = vehicle.kind !== "new" && vehicle.acquiredDate < FIRST_ACQUIRED_DATE;
-  return inYear && !early && vehicle.acquiredDate <= LAST_ACQUIRED_DATE;
+  const acquisitionYear = Number(vehicle.acquiredDate.slice(0, 4));
+  const tooNewUsed =
+    vehicle.kind === "previously_owned" &&
+    (!Number.isFinite(acquisitionYear) ||
+      vehicle.modelYear > acquisitionYear - PREVIOUSLY_OWNED_MIN_AGE_YEARS);
+  return inYear && !early && !tooNewUsed && vehicle.acquiredDate <= LAST_ACQUIRED_DATE;
 }
 
 /*
@@ -117,7 +124,7 @@ export function commercialLines(inputs: {
   const line19 = roundDollars(inputs.basis);
   const line20 =
     inputs.section179Deduction === undefined ? undefined : roundDollars(inputs.section179Deduction);
-  const line21 = line19 - (line20 ?? 0);
+  const line21 = atLeast(0, line19 - (line20 ?? 0));
   const rate = inputs.poweredByGasOrDiesel
     ? COMMERCIAL_RATE_WITH_ENGINE
     : COMMERCIAL_RATE_WITHOUT_ENGINE;

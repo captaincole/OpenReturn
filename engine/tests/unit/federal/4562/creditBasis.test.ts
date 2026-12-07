@@ -8,10 +8,14 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CLEAN_VEHICLE_KEYS,
+  PRIOR_YEAR_KEYS,
   businessesOnReturn,
   makeBusinessFactKey,
+  makeCleanVehicleFactKey,
   makeRentalFactKey,
   type BusinessFactValue,
+  type CleanVehicleFactValue,
   type DepreciableAsset,
   type DepreciationAssetLink,
   type InvestmentCreditPropertyFactValue,
@@ -183,5 +187,253 @@ describe("4562-F29: a credit lowers the basis of the asset it names", () => {
     expect(creditGap(rental4562.form4562Activities?.[0]?.depreciation)).toContain(
       "decisions.scope.must_file_8911",
     );
+  });
+});
+
+describe("8936-F15 / 8936-schedule-a-F3: clean vehicle credits lower Form 4562 basis", () => {
+  const VEHICLE_KEY = makeCleanVehicleFactKey("cargo-van");
+  const evAsset = (overrides: Partial<DepreciableAsset> = {}): DepreciableAsset => ({
+    description: "Cargo EV",
+    placedInService: "2025-05-01",
+    cost: 50000,
+    recoveryClass: "5_year",
+    method: "200DB",
+    convention: "HY",
+    electedOutOfSpecialAllowance: true,
+    ...overrides,
+  });
+  const businessWith = (assets: DepreciableAsset[]): BusinessFactValue => ({
+    owner: "taxpayer",
+    activity: "Delivery",
+    grossReceipts: 200000,
+    sellsGoods: false,
+    materiallyParticipated: true,
+    depreciation: { assets, listedPropertyEvidence: true, listedPropertyEvidenceWritten: true },
+  });
+  const commercialEv = (link?: DepreciationAssetLink): CleanVehicleFactValue => ({
+    modelYear: 2025,
+    make: "Haulwell",
+    model: "Cargo E",
+    vin: "1HWCARGOE0S000001",
+    placedInServiceDate: "2025-05-01",
+    acquiredDate: "2025-04-20",
+    kind: "commercial",
+    acquiredForUse: true,
+    depreciable: true,
+    poweredByGasOrDiesel: false,
+    grossVehicleWeightRating: 9000,
+    basis: 50000,
+    incrementalCost: 7500,
+    depreciationAsset: link,
+  });
+  const newEv = (
+    link?: DepreciationAssetLink,
+    overrides: Partial<CleanVehicleFactValue> = {},
+  ): CleanVehicleFactValue => ({
+    modelYear: 2025,
+    make: "Aurelle",
+    model: "SUV",
+    vin: "7AUESUV00S0000002",
+    placedInServiceDate: "2025-05-01",
+    acquiredDate: "2025-04-20",
+    kind: "new",
+    resoldWithin30Days: false,
+    acquiredForUse: true,
+    tentativeCredit: 7500,
+    businessUsePercent: 100,
+    depreciationAsset: link,
+    ...overrides,
+  });
+  const usedEv = (
+    link?: DepreciationAssetLink,
+    overrides: Partial<CleanVehicleFactValue> = {},
+  ): CleanVehicleFactValue => ({
+    modelYear: 2022,
+    make: "Pellam",
+    model: "Strata EV",
+    vin: "3PLMSTEV0NN000003",
+    placedInServiceDate: "2025-05-01",
+    acquiredDate: "2025-04-20",
+    kind: "previously_owned",
+    resoldWithin30Days: false,
+    acquiredForUse: true,
+    salesPrice: 20000,
+    claimedUsedCreditInPrior3Years: false,
+    depreciationAsset: link,
+    ...overrides,
+  });
+
+  it("commercial § 45W credit reduces non-listed and listed Form 4562 basis by line 26 ($7,500 -> $42,500 -> $8,500 MACRS)", () => {
+    const facts = [
+      { key: BUSINESS_KEY, value: businessWith([evAsset()]), category: "self_employment" },
+      {
+        key: VEHICLE_KEY,
+        value: commercialEv({ activityKey: BUSINESS_KEY, asset: "Cargo EV" }),
+        category: "other",
+      },
+    ];
+    const figures = form4562Figures(
+      businessesOnReturn(facts, false).businesses[0]!.value.depreciation!,
+    );
+    expect(figures.line19.find((row) => row.row === "19b")?.deduction).toBe(8500);
+
+    // Same for listed heavy SUV (Part V line 26).
+    const listedFacts = [
+      {
+        key: BUSINESS_KEY,
+        value: businessWith([
+          evAsset({
+            listedProperty: true,
+            listedPropertyType: "heavy_suv",
+            vehicleUse: {
+              businessMiles: 10000,
+              commutingMiles: 0,
+              personalMiles: 0,
+              availableOffDuty: false,
+              usedByOwnerOrRelated: true,
+              anotherVehicleAvailable: true,
+            },
+          }),
+        ]),
+        category: "self_employment",
+      },
+      {
+        key: VEHICLE_KEY,
+        value: commercialEv({ activityKey: BUSINESS_KEY, asset: "Cargo EV" }),
+        category: "other",
+      },
+    ];
+    const listedFiguresResult = form4562Figures(
+      businessesOnReturn(listedFacts, false).businesses[0]!.value.depreciation!,
+    );
+    expect(listedFiguresResult.partV.rows26[0]?.basis).toBe(42500);
+    expect(listedFiguresResult.partV.rows26[0]?.depreciation).toBe(8500);
+  });
+
+  it("new § 30D credit (claimed or transferred) reduces basis when 2024 MAGI settles eligibility, and guards circularity when 2024 MAGI is over", () => {
+    const baseFacts = [
+      { key: BUSINESS_KEY, value: businessWith([evAsset()]), category: "self_employment" },
+      {
+        key: VEHICLE_KEY,
+        value: newEv({ activityKey: BUSINESS_KEY, asset: "Cargo EV" }),
+        category: "other",
+      },
+    ];
+    // 2024 MAGI under $150,000 single -> eligible regardless of 2025 AGI -> basis reduced by $7,500 -> $8,500 MACRS.
+    const eligibleFacts = [
+      ...baseFacts,
+      { key: PRIOR_YEAR_KEYS.federalAgi, value: 120000, category: "estimated_payments" },
+      { key: CLEAN_VEHICLE_KEYS.priorYearFilingStatus, value: "single", category: "other" },
+    ];
+    expect(
+      form4562Figures(
+        businessesOnReturn(eligibleFacts, false).businesses[0]!.value.depreciation!,
+      ).line19.find((row) => row.row === "19b")?.deduction,
+    ).toBe(8500);
+
+    // Transferred credit (40% business use): basis reduced by 40% * $7,500 = $3,000 -> ($20,000 - $3,000) * 20% = $3,400.
+    const transferredFacts = [
+      {
+        key: BUSINESS_KEY,
+        value: businessWith([evAsset({ businessUsePercent: 40 })]),
+        category: "self_employment",
+      },
+      {
+        key: VEHICLE_KEY,
+        value: newEv(
+          { activityKey: BUSINESS_KEY, asset: "Cargo EV" },
+          { businessUsePercent: 40, creditTransferredToDealer: 7500 },
+        ),
+        category: "other",
+      },
+      { key: PRIOR_YEAR_KEYS.federalAgi, value: 120000, category: "estimated_payments" },
+      { key: CLEAN_VEHICLE_KEYS.priorYearFilingStatus, value: "single", category: "other" },
+    ];
+    expect(
+      form4562Figures(
+        businessesOnReturn(transferredFacts, false).businesses[0]!.value.depreciation!,
+      ).line19.find((row) => row.row === "19b")?.deduction,
+    ).toBe(3400);
+
+    // 2024 MAGI over $150,000 -> eligibility depends on 2025 AGI (circular with Form 4562) -> creditBasis.gap.
+    const circularFacts = [
+      ...baseFacts,
+      { key: PRIOR_YEAR_KEYS.federalAgi, value: 180000, category: "estimated_payments" },
+      { key: CLEAN_VEHICLE_KEYS.priorYearFilingStatus, value: "single", category: "other" },
+    ];
+    const circular = form4562Figures(
+      businessesOnReturn(circularFacts, false).businesses[0]!.value.depreciation!,
+    );
+    expect(circular.gap).toContain("MAGI");
+  });
+
+  it("previously owned § 25E credit reduces linked asset basis when 2024 MAGI settles eligibility", () => {
+    const facts = [
+      {
+        key: BUSINESS_KEY,
+        value: businessWith([evAsset({ cost: 20000, businessUsePercent: 50 })]),
+        category: "self_employment",
+      },
+      {
+        key: VEHICLE_KEY,
+        value: usedEv({ activityKey: BUSINESS_KEY, asset: "Cargo EV" }),
+        category: "other",
+      },
+      { key: PRIOR_YEAR_KEYS.federalAgi, value: 60000, category: "estimated_payments" },
+      { key: CLEAN_VEHICLE_KEYS.priorYearFilingStatus, value: "single", category: "other" },
+      { key: CLEAN_VEHICLE_KEYS.claimableAsDependent, value: false, category: "other" },
+    ];
+    // Business basis = $10,000; 50% of $4,000 credit = $2,000 reduction -> $8,000 * 20% = $1,600.
+    expect(
+      form4562Figures(
+        businessesOnReturn(facts, false).businesses[0]!.value.depreciation!,
+      ).line19.find((row) => row.row === "19b")?.deduction,
+    ).toBe(1600);
+  });
+
+  it("guards unmodeled same-year disposition basis reduction and waits on an unlinked clean vehicle", () => {
+    // Same-year disposition on linked asset -> creditBasis.gap.
+    const disposedFacts = [
+      {
+        key: BUSINESS_KEY,
+        value: businessWith([evAsset({ sameYearExit: "disposed" })]),
+        category: "self_employment",
+      },
+      {
+        key: VEHICLE_KEY,
+        value: commercialEv({ activityKey: BUSINESS_KEY, asset: "Cargo EV" }),
+        category: "other",
+      },
+    ];
+    expect(
+      form4562Figures(businessesOnReturn(disposedFacts, false).businesses[0]!.value.depreciation!)
+        .gap,
+    ).toContain("basis");
+
+    // Unlinked commercial vehicle while a 2025 asset exists -> waits and asks for the vehicle fact.
+    const unlinkedFacts = [
+      { key: BUSINESS_KEY, value: businessWith([evAsset()]), category: "self_employment" },
+      { key: VEHICLE_KEY, value: commercialEv(), category: "other" },
+    ];
+    const unlinked = form4562Figures(
+      businessesOnReturn(unlinkedFacts, false).businesses[0]!.value.depreciation!,
+    );
+    expect(unlinked.waits).toBe(true);
+    expect(
+      resolve4562Info(makeResolverInputs({ facts: unlinkedFacts, decisions: [] })).missingInputs?.[
+        "form-4562"
+      ],
+    ).toContain(VEHICLE_KEY);
+
+    // depreciationAsset: "none" -> Form 4562 leaves the asset basis untouched.
+    const noneFacts = [
+      { key: BUSINESS_KEY, value: businessWith([evAsset()]), category: "self_employment" },
+      { key: VEHICLE_KEY, value: commercialEv("none"), category: "other" },
+    ];
+    expect(
+      form4562Figures(
+        businessesOnReturn(noneFacts, false).businesses[0]!.value.depreciation!,
+      ).line19.find((row) => row.row === "19b")?.deduction,
+    ).toBe(10000);
   });
 });

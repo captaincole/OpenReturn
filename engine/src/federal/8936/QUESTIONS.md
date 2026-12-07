@@ -12,7 +12,7 @@ Each item is a place where the form and the instructions do not settle a rule. T
 
 - Source: "Enter the total, if any, credits from Schedule 3 (Form 1040), lines 1 through 4, 5b, 6d, 6I, and 6m" (`line-11::b01`; line 16 the same without 6m, `part-iv-credit-for-previously-owned::b01`).
 - Default: "6I" is Schedule 3 line 6l (Form 8978). Schedule 3 has no line 6I.
-- Changes dollars: no today (line 6l is not computed; a filed Form 8978 makes line 11 unsupported).
+- Changes dollars: yes when Form 8978 produces a negative reporting-year tax on Schedule 3 line 6l (line 6l is computed and read by lines 11 and 16).
 
 ## 3. Lines 6 and 8 with personal use only
 
@@ -35,8 +35,8 @@ Each item is a place where the form and the instructions do not settle a rule. T
 ## 6. The business-use credit goes to Form 3800
 
 - Source: line 8 "report this amount on Form 3800, Part III, line 1y"; line 21 "... line 1aa".
-- Default: lines 6–8 and 19–21 are figured. Lines 8 and 21 reach Form 3800 lines 1y and 1aa, and the allowed credit Schedule 3 line 6a (`3800/currentCredits.ts`). The basis reduction for depreciation (Schedule A lines 9, 17, 26) is not applied on Form 4562.
-- Changes dollars: yes, for a return with business use: the basis reduction.
+- Default: lines 6–8 and 19–21 are figured. Lines 8 and 21 reach Form 3800 lines 1y and 1aa, and the allowed credit Schedule 3 line 6a (`3800/currentCredits.ts`). Form 4562 applies the basis reduction (Schedule A lines 9, 17, 26, or transferred amount on line 4a) via `depreciationAsset` (`4562/creditBasis.ts`, `4562/listed.ts`), guarding § 30D/§ 25E MAGI circularity and same-year dispositions.
+- Changes dollars: yes, for a return with business use: the basis reduction is applied on linked Form 4562 assets.
 
 ## 7. A transferred credit that lines 5–7 rule out
 
@@ -79,21 +79,21 @@ The blind doubts that change a dollar amount, and what settles each:
 
 ## Second opinions
 
-- PolicyEngine-US 2.152.16 (commit 794e17e6): it models the new and the previously owned credits (`variables/gov/irs/credits/clean_vehicle/`), not the commercial credit or the business-use part. Constants agree: the MAGI limits for both charts, 30% of the sales price, the $4,000 maximum and the $25,000 price limit. Logic agrees: either year's MAGI under its own year's status limit qualifies; the previously owned credit comes before the new one in the tax limit (Form 8936 line 11 adds line 6m). Its credits before the clean vehicle credits are Schedule 3 lines 1–4, 5b and 6d, without 6l (Form 8978): a scope difference, since the engine makes line 11 unsupported while Form 8978 files. Differences that are scope, not a rule: it allows both credits for all of 2025 and ends them from 2026, with no September 30 cutoff (its own note calls this an approximation); it figures the new credit from battery components, not the seller report; and it has no rule for a 2025 joint return after a 2024 return that was not joint (item 1). Nothing to change.
+- PolicyEngine-US 2.152.16 (commit 794e17e6): it models the new and the previously owned credits (`variables/gov/irs/credits/clean_vehicle/`), not the commercial credit or the business-use part. Constants agree: the MAGI limits for both charts, 30% of the sales price, the $4,000 maximum and the $25,000 price limit. Logic agrees: either year's MAGI under its own year's status limit qualifies; the previously owned credit comes before the new one in the tax limit (Form 8936 line 11 adds line 6m). Its credits before the clean vehicle credits are Schedule 3 lines 1–4, 5b and 6d, without 6l (Form 8978): a scope difference, since the engine computes Schedule 3 line 6l (Form 8978) and adds it on lines 11 and 16. Differences that are scope, not a rule: it allows both credits for all of 2025 and ends them from 2026, with no September 30 cutoff (its own note calls this an approximation); it figures the new credit from battery components, not the seller report; and it has no rule for a 2025 joint return after a 2024 return that was not joint (item 1). Nothing to change.
 - IRS Direct File (IRS-Public/direct-file): a code search finds no Form 8936 or clean vehicle credit. Nothing to compare.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN) | stated rule |
-| Part I lines 1a, 1b, 2, 3a–3e, 4, 5 | stated rule; the change-in-status rule has a published example (`lines-1a-and-3a::b03`) |
-| Lines 1c, 1d | unsupported while Form 2555 files; blank otherwise |
-| Line 1e | Form 4563 line 15, every copy; blank without the form |
-| Part II lines 6, 8 | stated rule (line 10's partial-year rule has a published example, `line-10::b02`); line 6 at 0 is own reading (3) |
-| Lines 7, 20 | own reading (4) |
-| Part III lines 9–13 | stated rule; "6I" is own reading (2) |
-| Part IV lines 14–18 | stated rule |
-| Part V lines 19, 21 | stated rule |
-| Schedule A (its own form, one copy per vehicle: `federal/8936-schedule-a/QUESTIONS.md`) | stated rule; the 2025 joint-return case is unsupported (1) |
-| Schedule 2 lines 1b, 1c; Schedule 3 lines 6f, 6m | stated rule (irs-1040-inst-2025 line-1b-2, line-1c-2, line-6f, line-6m) |
+| Field group                                                                             | Confidence                                                                                                        |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Header (name, SSN)                                                                      | stated rule                                                                                                       |
+| Part I lines 1a, 1b, 2, 3a–3e, 4, 5                                                     | stated rule; the change-in-status rule has a published example (`lines-1a-and-3a::b03`)                           |
+| Lines 1c, 1d                                                                            | unsupported while Form 2555 files; blank otherwise                                                                |
+| Line 1e                                                                                 | Form 4563 line 15, every copy; blank without the form                                                             |
+| Part II lines 6, 8                                                                      | stated rule (line 10's partial-year rule has a published example, `line-10::b02`); line 6 at 0 is own reading (3) |
+| Lines 7, 20                                                                             | own reading (4)                                                                                                   |
+| Part III lines 9–13                                                                     | stated rule; "6I" is own reading (2)                                                                              |
+| Part IV lines 14–18                                                                     | stated rule                                                                                                       |
+| Part V lines 19, 21                                                                     | stated rule                                                                                                       |
+| Schedule A (its own form, one copy per vehicle: `federal/8936-schedule-a/QUESTIONS.md`) | stated rule; the 2025 joint-return case is unsupported (1)                                                        |
+| Schedule 2 lines 1b, 1c; Schedule 3 lines 6f, 6m                                        | stated rule (irs-1040-inst-2025 line-1b-2, line-1c-2, line-6f, line-6m)                                           |

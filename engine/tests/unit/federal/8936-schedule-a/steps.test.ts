@@ -133,6 +133,49 @@ describe("Part I: lines 5–7", () => {
       true,
     );
   });
+
+  it("8936-F7 / 8936-schedule-a-F1: previously owned model year must be at least 2 years before acquisition year", () => {
+    // 2024 model year acquired in 2025 -> fails IRC § 25E(c)(1)(A); line 6 is No.
+    const tooNew = walkScheduleA(
+      { ...USED, modelYear: 2024, acquiredDate: "2025-05-01" },
+      UNDER,
+      false,
+    );
+    expect(tooNew.answers).toEqual({ "5": false, "6": false, "7": false });
+    expect(tooNew.outcome.kind).toBe("none");
+
+    // With a dealer transfer, an ineligible model year returns a gap (OUT_OF_RANGE_TRANSFER_GAP).
+    const tooNewTransfer = walkScheduleA(
+      { ...USED, modelYear: 2024, acquiredDate: "2025-05-01", creditTransferredToDealer: 4000 },
+      UNDER,
+      false,
+    );
+    expect(tooNewTransfer.answers).toEqual({ "5": false, "6": false, "7": false });
+    expect(tooNewTransfer.outcome.kind).toBe("gap");
+
+    // 2023 model year acquired in 2025 -> passes (2023 <= 2025 - 2).
+    const boundary = walkScheduleA(
+      { ...USED, modelYear: 2023, acquiredDate: "2025-05-01" },
+      UNDER,
+      false,
+    );
+    expect(boundary.answers["6"]).toBe(true);
+    expect(boundary.outcome.kind).toBe("previously_owned");
+  });
+
+  it("8936-schedule-a-F4: blank or whitespace VIN disallows credit (or gap when transferred)", () => {
+    for (const vin of ["", "   "]) {
+      expect(walkScheduleA({ ...NEW, vin }, UNDER).outcome.kind).toBe("none");
+      expect(walkScheduleA({ ...USED, vin }, UNDER, false).outcome.kind).toBe("none");
+      expect(walkScheduleA({ ...VAN, vin }, {}).outcome.kind).toBe("none");
+      expect(
+        walkScheduleA({ ...NEW, vin, creditTransferredToDealer: 7500 }, UNDER).outcome.kind,
+      ).toBe("gap");
+      expect(
+        walkScheduleA({ ...USED, vin, creditTransferredToDealer: 4000 }, UNDER, false).outcome.kind,
+      ).toBe("gap");
+    }
+  });
 });
 
 describe("Parts II and III: a new clean vehicle", () => {
@@ -157,6 +200,32 @@ describe("Parts II and III: a new clean vehicle", () => {
     const walk = walkScheduleA({ ...NEW, creditTransferredToDealer: 7500 }, UNDER);
     expect(walk.answers["8e"]).toBeUndefined();
     expect(walk.outcome.kind).toBe("none");
+  });
+
+  it("8936-schedule-a-F2: transferred new clean vehicle with >= 50% effective business use is a gap", () => {
+    expect(
+      walkScheduleA({ ...NEW, creditTransferredToDealer: 7500, businessUsePercent: 60 }, UNDER)
+        .outcome.kind,
+    ).toBe("gap");
+    expect(
+      walkScheduleA(
+        { ...NEW, creditTransferredToDealer: 7500, businessUsePercent: 50 },
+        OVER_THEN_UNDER,
+      ).outcome.kind,
+    ).toBe("gap");
+    // 100% for 6 months = 50% effective business use -> gap; 60% for 6 months = 30% -> eligible transfer.
+    expect(
+      walkScheduleA(
+        { ...NEW, creditTransferredToDealer: 7500, businessUsePercent: 100, businessUseMonths: 6 },
+        UNDER,
+      ).outcome.kind,
+    ).toBe("gap");
+    expect(
+      walkScheduleA(
+        { ...NEW, creditTransferredToDealer: 7500, businessUsePercent: 60, businessUseMonths: 6 },
+        UNDER,
+      ).outcome.kind,
+    ).toBe("none");
   });
 
   it("line 8d Yes stops; with a transfer it repays", () => {
@@ -278,6 +347,25 @@ describe("Part V: a qualified commercial clean vehicle", () => {
   it("a missing answer is a gap, and a transferred credit is a gap", () => {
     expect(walkScheduleA({ ...VAN, basis: undefined }, {}).outcome.kind).toBe("gap");
     expect(walkScheduleA({ ...VAN, creditTransferredToDealer: 7500 }, {}).outcome.kind).toBe("gap");
+  });
+
+  it("8936-schedule-a-F6: commercial line 21 floors at zero when section 179 exceeds basis", () => {
+    const lines = commercialLines({
+      basis: 30000,
+      section179Deduction: 40000,
+      poweredByGasOrDiesel: false,
+      incrementalCost: 7500,
+      grossVehicleWeightRating: 9000,
+    });
+    expect(lines).toMatchObject({
+      kind: "commercial",
+      line19: 30000,
+      line20: 40000,
+      line21: 0,
+      line22: 0,
+      line24: 0,
+      line26: 0,
+    });
   });
 });
 
