@@ -8,10 +8,16 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISABLED_ACCESS_KEYS,
+  CA_FILING_STATUS_KEY,
   CA_HOMELESS_HIRING_KEYS,
+  CA_LAMBRA_KEYS,
   CA_NEW_EMPLOYMENT_KEYS,
+  SPOUSE_KEYS,
   isCaHomelessHiringPassThroughFactKey,
   isOtherStateTaxFactKey,
+  makeCaFilmCreditFactKey,
+  makeCaHomelessHiringPassThroughFactKey,
+  type CaFilmCreditFactValue,
   type CaHomelessHiringBusinessFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
@@ -20,9 +26,12 @@ import {
   homelessHiringCreditOffered,
   homelessHiringReturnGap,
 } from "../../../../../src/state/ca/3831/creditUsed.js";
+import { homelessHiringDeductionReduction } from "../../../../../src/state/ca/3831/deductionReduction.js";
 import type { Form3831FilingInfo } from "../../../../../src/state/ca/3831/filingInfo.js";
+import { RDP_PARTNER_CALIFORNIA_AMOUNTS } from "../../../../../src/state/ca/schedule-rdp/rdpFiling.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { elyasScenario as elyas } from "../../../../scenarios/synthetic/elyas/index.js";
+import { shemerinScenario as shemerin } from "../../../../scenarios/synthetic/shemerin/index.js";
 import { vaninScenario as base } from "../../../../scenarios/synthetic/vanin/index.js";
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
@@ -99,9 +108,9 @@ describe("FTB 3831 on vanin's return", () => {
     );
   });
 
-  it("Schedule CA (540) column C takes line 1 off the Schedule C wages and line 2 on line 5", () => {
+  it("Schedule CA (540) column C takes line 1 off the Schedule C wages and adds nothing on line 5 (3831-F1)", () => {
     expect(run.scheduleCa("b3_additions")).toBe(30000);
-    expect(run.scheduleCa("b5_additions")).toBe(1251);
+    expect(run.scheduleCa("b5_additions")).toBeUndefined();
   });
 
   it("Form 540 line 43 takes the credit", () => {
@@ -156,7 +165,7 @@ describe("FTB 3831: who files and what it asks", () => {
     expect(run.line("1_credit_from_worksheet_1")).toBeUndefined();
     expect(run.line("4_total_available_credit")).toBe(1251 + 2000);
     expect(run.scheduleCa("b3_additions")).toBeUndefined();
-    expect(run.scheduleCa("b5_additions")).toBe(1251);
+    expect(run.scheduleCa("b5_additions")).toBeUndefined();
   });
 
   it("a business with no reservation answers No and stops; line 1 and the worksheet stay blank", () => {
@@ -217,8 +226,11 @@ describe("FTB 3831 in Schedule P (540) Section A2", () => {
     expect(run.line("5a_credit_claimed")).toBe(run.scheduleP("6_credit_used_col_b"));
   });
 
-  it("is a named gap on a Form 540NR return, from an SMLLC or a passive K-1, and above $5,000,000", () => {
-    const info = (mustFile: string[], passive = false): Form3831FilingInfo => ({
+  it("is a named gap on a Form 540NR return, from an SMLLC, and above $5,000,000; passive K-1 rows are allowed (3831-F2)", () => {
+    const info = (
+      mustFile: string[],
+      { passive = false, smllc = false } = {},
+    ): Form3831FilingInfo => ({
       mustFile: Object.fromEntries(
         mustFile.map((id) => [id, { decisionKey: "t", value: true, derivation: undefined }]),
       ),
@@ -230,7 +242,7 @@ describe("FTB 3831 in Schedule P (540) Section A2", () => {
             entityName: "E",
             entityId: "1",
             credit: 100,
-            throughDisregardedSmllc: false,
+            throughDisregardedSmllc: smllc,
             fromPassiveActivity: passive,
           },
         ],
@@ -240,14 +252,247 @@ describe("FTB 3831 in Schedule P (540) Section A2", () => {
     expect(homelessHiringReturnGap(info(["form-3831", "form-540nr"]))).toMatchObject({
       unsupported: true,
     });
-    expect(homelessHiringReturnGap(info(["form-3831", "form-540"], true))).toMatchObject({
-      unsupported: true,
-    });
+    expect(homelessHiringReturnGap(info(["form-3831", "form-540"], { smllc: true }))).toMatchObject(
+      {
+        unsupported: true,
+      },
+    );
+    const passiveFiled = info(["form-3831", "form-540"], { passive: true });
+    expect(homelessHiringReturnGap(passiveFiled)).toBeUndefined();
+    expect(homelessHiringCreditOffered(() => 10_000, passiveFiled)).toBe(100);
     const filed = info(["form-3831", "form-540"]);
     expect(homelessHiringCreditOffered(() => 6_000_000, filed)).toMatchObject({
       unsupported: true,
     });
     expect(homelessHiringCreditOffered(() => 10_000, filed)).toBe(100);
+  });
+
+  it("allows a passive K-1 HHTC on the whole return without an FTB 3801-CR gap (3831-F2)", () => {
+    const facts = [
+      ...without(
+        (key) =>
+          key === CA_HOMELESS_HIRING_KEYS.business || isCaHomelessHiringPassThroughFactKey(key),
+      ),
+      row("state_local_tax", makeCaHomelessHiringPassThroughFactKey("passive-lp"), {
+        entityName: "Passive Kitchen LP",
+        entityId: "84-2207719",
+        credit: 5000,
+        fromPassiveActivity: true,
+      }),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("2_pass_through_credit_k1")).toBe(5000);
+    expect(run.line("4_total_available_credit")).toBe(7000);
+    expect(run.scheduleP("6_credit_code")).toBe("244");
+    expect(run.line("5a_credit_claimed")).toBe(run.scheduleP("6_credit_used_col_b"));
+    expect(run.line("5a_credit_claimed")).toBeGreaterThan(0);
+    expect(run.form540("43_credit_amount")).toBe(run.line("5a_credit_claimed"));
+  });
+
+  it("places code 244 on Schedule P (540) Section A2 line 9 when two film credits and LAMBRA precede it (3831-F3)", () => {
+    const film = (
+      certificateNumber: number,
+      carryoverFromPriorYear: number,
+    ): CaFilmCreditFactValue => ({
+      certificateNumber,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear,
+    });
+    const lambraKeys = new Set<string>(Object.values(CA_LAMBRA_KEYS));
+    const lambraFacts = shemerin.facts
+      .filter((fact) => lambraKeys.has(fact.key))
+      .map((fact) => ({
+        ...fact,
+        userId: base.userId,
+        taxYear: base.taxYear,
+      }));
+    const facts = [
+      ...base.facts,
+      row("other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row("other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      ...lambraFacts,
+    ];
+    const run = evaluate(facts);
+    expect(run.scheduleP("6_credit_code")).toBe("223");
+    expect(run.scheduleP("7_credit_code")).toBe("237");
+    expect(run.scheduleP("8_credit_code")).toBe("198");
+    expect(run.scheduleP("9_credit_code")).toBe("244");
+    expect(run.line("5a_credit_claimed")).toBe(run.scheduleP("9_credit_used_col_b"));
+    expect(run.line("6_credit_carryover_future_years")).toBe(
+      run.scheduleP("9_credit_carryover_col_d"),
+    );
+  });
+});
+
+describe("law audit: 3831-F1, F4, F5, F6, F7", () => {
+  it("returns 0 for line5 deduction reduction and does not block Schedule CA line 5 when FTB 3801 files (3831-F1)", () => {
+    const info: Form3831FilingInfo = {
+      mustFile: { "form-3831": { decisionKey: "t", value: true, derivation: undefined } },
+      form3831: {
+        businessStated: false,
+        passThroughRows: [
+          {
+            factKey: "k",
+            entityName: "E",
+            entityId: "1",
+            credit: 10000,
+            throughDisregardedSmllc: false,
+            fromPassiveActivity: false,
+          },
+        ],
+        carryover: 0,
+      },
+    };
+    expect(homelessHiringDeductionReduction(info, "line5")).toBe(0);
+
+    const run = evaluate(base.facts, [
+      ...base.decisions,
+      decision("decisions.scope.must_file_3801", true),
+    ]);
+    const line5 = run.field("schedule-ca", "0.line.b5_additions");
+    if (line5 && !line5.ok && "unsupported" in line5) {
+      expect(line5.reason).not.toContain("FTB 3831");
+    }
+  });
+
+  it("disallows own credit and Schedule CA wage reduction when wage/withholding requirements fail (3831-F4)", () => {
+    const run = evaluate(
+      withBusiness({
+        owner: "taxpayer",
+        wagesDeductedOn: "schedule_c",
+        eligibleIndividuals: [
+          {
+            name: "Underpaid Worker",
+            hoursWorked: 1000,
+            tentativeCreditReservation: true,
+            hourlyWage: 19,
+          },
+        ],
+      }),
+    );
+    expect(run.header("a_tentative_credit_reservation")).toBe("no");
+    expect(run.line("1_credit_from_worksheet_1")).toBeUndefined();
+    expect(run.line("4_total_available_credit")).toBe(1251 + 2000);
+    expect(run.scheduleCa("b3_additions")).toBeUndefined();
+
+    const invalid = evaluate(
+      withBusiness({
+        owner: "taxpayer",
+        wagesDeductedOn: "schedule_c",
+        eligibleIndividuals: [
+          {
+            name: "Bad Wage",
+            hoursWorked: 1000,
+            tentativeCreditReservation: true,
+            hourlyWage: -5,
+          },
+        ],
+      }),
+    );
+    expect(invalid.missing).toContain(CA_HOMELESS_HIRING_KEYS.business);
+  });
+
+  it("excludes uncertified hires, caps mid-2025 expired certificates, and propagates gaps when unsplit (3831-F5)", () => {
+    const capped = evaluate(
+      withBusiness({
+        owner: "taxpayer",
+        wagesDeductedOn: "schedule_c",
+        eligibleIndividuals: [
+          {
+            name: "Mid-Year Expired",
+            hoursWorked: 1200,
+            tentativeCreditReservation: true,
+            certificateIssuedDate: "2024-06-15",
+            hoursWorkedWhileCertified: 600,
+          },
+          {
+            name: "No Certificate",
+            hoursWorked: 1000,
+            tentativeCreditReservation: true,
+            hasHhtcCertificate: false,
+          },
+        ],
+      }),
+    );
+    expect(capped.value("form-3831", "2.worksheet1.1_row1_hours_worked_col_b")).toBe(600);
+    expect(capped.value("form-3831", "2.worksheet1.1_row1_credit_amount_col_c")).toBe(2500);
+    expect(capped.line("1_credit_from_worksheet_1")).toBe(2500);
+    expect(capped.scheduleCa("b3_additions")).toBe(2500);
+
+    const unsplit = evaluate(
+      withBusiness({
+        owner: "taxpayer",
+        wagesDeductedOn: "schedule_c",
+        eligibleIndividuals: [
+          {
+            name: "Unsplit Mid-Year",
+            hoursWorked: 1200,
+            tentativeCreditReservation: true,
+            certificateIssuedDate: "2024-06-15",
+          },
+        ],
+      }),
+    );
+    expect(unsplit.field("form-3831", "0.header.a_tentative_credit_reservation")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-3831", "2.worksheet1.1_row1_hours_worked_col_b")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-3831", "2.worksheet1.2_total_hhtc")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-3831", "0.line.1_credit_from_worksheet_1")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-3831", "0.line.4_total_available_credit")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-3831", "0.line.5a_credit_claimed")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-3831", "0.line.5c_credit_elected_refundable")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-3831", "0.line.6_credit_carryover_future_years")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("schedule-ca", "0.line.b3_additions")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.scheduleCa("b5_additions")).toBeUndefined();
+    expect(unsplit.field("schedule-p", "2.part3.6_credit_used_col_b")).toMatchObject({
+      unsupported: true,
+    });
+    expect(unsplit.field("form-540", "line.43_credit_amount")).toMatchObject({
+      unsupported: true,
+    });
+  });
+
+  it("guards Question A on an RDP filing while keeping both partners' names on the header (3831-F6, 3831-F7)", () => {
+    const rdpFacts = [
+      ...base.facts,
+      row("identity", SPOUSE_KEYS.firstName, "Sera"),
+      row("identity", SPOUSE_KEYS.lastName, "Talmour"),
+      row("filing_status", CA_FILING_STATUS_KEY, "married_filing_jointly"),
+    ];
+    const rdpDecisions = [
+      ...base.decisions,
+      decision("decisions.scope.must_file_schedule_rdp", true),
+    ];
+    const run = evaluate(rdpFacts, rdpDecisions);
+    expect(run.header("name_on_return")).toBe("Vanin Talmour & Sera Talmour");
+    expect(run.field("form-3831", "0.header.a_tentative_credit_reservation")).toMatchObject({
+      unsupported: true,
+      reason: RDP_PARTNER_CALIFORNIA_AMOUNTS,
+    });
+    expect(run.field("form-3831", "0.line.1_credit_from_worksheet_1")).toMatchObject({
+      unsupported: true,
+      reason: RDP_PARTNER_CALIFORNIA_AMOUNTS,
+    });
   });
 });
 
@@ -270,10 +515,10 @@ describe("FTB 3831 and Schedule S (540) line 2", () => {
     const claimed = run.line("5a_credit_claimed") as number;
     expect(claimed).toBeGreaterThan(0);
     expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(line35 - claimed);
-    // Locked by hand: line 35 $13,700 less line 5a $6,685.
-    expect(line35).toBe(13700);
-    expect(claimed).toBe(6685);
-    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(7015);
+    // Locked by hand: line 35 $13,584 less line 5a $6,657.
+    expect(line35).toBe(13584);
+    expect(claimed).toBe(6657);
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(6927);
   });
 
   it("with the credit not claimed, line 2 is line 35", () => {

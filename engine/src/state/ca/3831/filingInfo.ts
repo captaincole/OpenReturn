@@ -9,6 +9,8 @@ export interface HomelessHiringBusiness {
   owner: "taxpayer" | "spouse";
   wagesDeductedOn: CaHomelessHiringWagesDeductedOn;
   throughDisregardedSmllc: boolean;
+  paysAtLeast120PercentMinimumWage?: boolean;
+  wagesSubjectToUicWithholding?: boolean;
   eligibleIndividuals: CaHomelessHiringIndividual[];
 }
 

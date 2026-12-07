@@ -21,6 +21,36 @@ const finite = (value: unknown) =>
 const filled = (value: unknown) =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 
+const DATE_PART_LENGTHS = [4, 2, 2] as const;
+const MONTHS_IN_YEAR = 12;
+const MAX_DAY = 31;
+
+/* A YYYY-MM-DD calendar date, checked part by part. */
+function isIsoDate(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const parts = value.split("-");
+  if (parts.length !== DATE_PART_LENGTHS.length) return false;
+  if (parts.some((part, index) => part.length !== DATE_PART_LENGTHS[index])) return false;
+  const [year, month, day] = parts.map(Number) as [number, number, number];
+  if (![year, month, day].every(Number.isInteger)) return false;
+  if (month < 1 || month > MONTHS_IN_YEAR || day < 1 || day > MAX_DAY) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+const optionalBoolean = (value: unknown): { ok: true; value?: boolean } | { ok: false } =>
+  value === undefined
+    ? { ok: true, value: undefined }
+    : typeof value === "boolean"
+      ? { ok: true, value }
+      : { ok: false };
+
+const optionalFinite = (value: unknown): { ok: true; value?: number } | { ok: false } => {
+  if (value === undefined) return { ok: true, value: undefined };
+  const parsed = finite(value);
+  return parsed === undefined ? { ok: false } : { ok: true, value: parsed };
+};
+
 /* A Worksheet 1 row with a name, the hours and the reservation answer, else undefined. */
 function individualOf(raw: unknown): CaHomelessHiringIndividual | undefined {
   if (typeof raw !== "object" || raw === null) return undefined;
@@ -29,7 +59,30 @@ function individualOf(raw: unknown): CaHomelessHiringIndividual | undefined {
   const hours = finite(value.hoursWorked);
   if (name === undefined || hours === undefined) return undefined;
   if (typeof value.tentativeCreditReservation !== "boolean") return undefined;
-  return { name, hoursWorked: hours, tentativeCreditReservation: value.tentativeCreditReservation };
+  const hourlyWage = optionalFinite(value.hourlyWage);
+  const uicWithholding = optionalBoolean(value.wagesSubjectToUicWithholding);
+  const hasCert = optionalBoolean(value.hasHhtcCertificate);
+  const certifiedHours = optionalFinite(value.hoursWorkedWhileCertified);
+  if (!hourlyWage.ok || !uicWithholding.ok || !hasCert.ok || !certifiedHours.ok) return undefined;
+  if (value.certificateIssuedDate !== undefined && !isIsoDate(value.certificateIssuedDate)) {
+    return undefined;
+  }
+  return {
+    name,
+    hoursWorked: hours,
+    tentativeCreditReservation: value.tentativeCreditReservation,
+    ...(hourlyWage.value !== undefined ? { hourlyWage: hourlyWage.value } : {}),
+    ...(uicWithholding.value !== undefined
+      ? { wagesSubjectToUicWithholding: uicWithholding.value }
+      : {}),
+    ...(hasCert.value !== undefined ? { hasHhtcCertificate: hasCert.value } : {}),
+    ...(value.certificateIssuedDate !== undefined
+      ? { certificateIssuedDate: value.certificateIssuedDate }
+      : {}),
+    ...(certifiedHours.value !== undefined
+      ? { hoursWorkedWhileCertified: certifiedHours.value }
+      : {}),
+  };
 }
 
 /* The business with every answer stated, else undefined (it waits). */
@@ -40,12 +93,19 @@ function businessOf(raw: unknown): HomelessHiringBusiness | undefined {
   const deductedOk =
     value.wagesDeductedOn === "schedule_c" || value.wagesDeductedOn === "schedule_f";
   if (!ownerOk || !deductedOk || !Array.isArray(value.eligibleIndividuals)) return undefined;
+  const minWage = optionalBoolean(value.paysAtLeast120PercentMinimumWage);
+  const uicWithholding = optionalBoolean(value.wagesSubjectToUicWithholding);
+  if (!minWage.ok || !uicWithholding.ok) return undefined;
   const individuals = value.eligibleIndividuals.map(individualOf);
   if (individuals.some((each) => each === undefined)) return undefined;
   return {
     owner: value.owner as HomelessHiringBusiness["owner"],
     wagesDeductedOn: value.wagesDeductedOn as HomelessHiringBusiness["wagesDeductedOn"],
     throughDisregardedSmllc: value.throughDisregardedSmllc === true,
+    ...(minWage.value !== undefined ? { paysAtLeast120PercentMinimumWage: minWage.value } : {}),
+    ...(uicWithholding.value !== undefined
+      ? { wagesSubjectToUicWithholding: uicWithholding.value }
+      : {}),
     eligibleIndividuals: individuals as CaHomelessHiringIndividual[],
   };
 }

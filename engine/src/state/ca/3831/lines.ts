@@ -23,6 +23,14 @@ export const CREDIT_BANDS: ReadonlyArray<{ fromHours: number; credit: number }> 
 /* Line 1 and Worksheet 1 line 2: "This credit amount is limited to $30,000" (the form; ::face-part-i::b01). */
 export const ANNUAL_CREDIT_LIMIT = 30_000;
 
+/*
+ * 2025 California statewide minimum wage ($16.50/hr) and the 120% statutory
+ * floor ($19.80/hr) required for an eligible employer / qualified taxpayer
+ * (R&TC 17053.80(b)(3)(B); ca-3831-form-2025::sec::page-2-ftb-3831-instructions::b01).
+ */
+export const CA_MINIMUM_WAGE_2025 = 16.5;
+export const MIN_QUALIFYING_HOURLY_WAGE = 19.8;
+
 /* "a $5,000,000 limitation on the application of business credits" (::credit-limitation::b01). */
 export const BUSINESS_CREDIT_LIMIT = 5_000_000;
 
