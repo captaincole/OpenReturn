@@ -4,6 +4,8 @@
  */
 
 import {
+  appliesGainDeferral,
+  hasRecognizedGainProperty,
   section721cDaysInMonth,
   type ParsedSection721cContribution,
   type Section721cDate,
@@ -160,9 +162,6 @@ export interface LineOne {
   recognizedGain?: Extension;
 }
 
-const hasProperty = (value: ParsedSection721cContribution, gainDeferral: boolean): boolean =>
-  value.properties.some((property) => property.gainDeferralMethod === gainDeferral);
-
 /*
  * The extensions this year's form for one contribution holds ("How To File",
  * irs-8838p-form-2025::sec::how-to-file::b01):
@@ -171,7 +170,9 @@ const hasProperty = (value: ParsedSection721cContribution, gainDeferral: boolean
  *   section 1.721(c)-6(b)(5)", that is, also for each tax year in which one of
  *   the three partnership years ends (allocationExtension, DECISION 8838-p-1);
  * - a contribution that is not a gain deferral contribution files "for the tax
- *   year in which the contribution is made".
+ *   year in which the contribution is made" only when it falls within five
+ *   partnership tax years following a partnership tax year that included a gain
+ *   deferral contribution (cfr-26-2025::sec::s1.721(c)-6::b-5-iii).
  * Undefined when the contribution files no form this year.
  */
 export function lineOne(
@@ -181,12 +182,15 @@ export function lineOne(
   const date = value.contributionDate;
   if (date === undefined || date.year > taxYear) return undefined;
   const madeThisYear = date.year === taxYear;
-  const deferral = hasProperty(value, true);
+  const deferral = appliesGainDeferral(value);
   const allocation =
     deferral && value.partnershipYearEnd !== undefined
       ? allocationExtension(date, value.partnershipYearEnd, taxYear)
       : undefined;
-  const recognizedGain = hasProperty(value, false) && madeThisYear;
+  const recognizedGain =
+    hasRecognizedGainProperty(value) &&
+    madeThisYear &&
+    value.withinFivePartnershipYearsOfPriorGainDeferral === true;
   const gainDeferralFiles = deferral && (madeThisYear || allocation !== undefined);
   if (!gainDeferralFiles && !recognizedGain) return undefined;
   return {
