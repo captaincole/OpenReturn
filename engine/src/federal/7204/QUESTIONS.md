@@ -57,7 +57,7 @@ Each place where the form and its instructions do not settle a rule. Form 7204 c
 ### 9a. Line 6c when the fact states a reference ID — done
 
 - Text: "The taxpayer must create and use a reference ID number that uniquely identifies each contested foreign income tax" (`line-6c::b01`); "The same reference ID number must be used consistently from tax year to tax year" (`line-6c::b02`).
-- A stated `referenceId` prints on line 6c as stated, so Schedule C Part V of the later years prints the same ID. With none stated, the engine builds one, and the counter skips a number that a stated ID of the same year, month and country uses. The engine does not check a stated ID against the format. No dollars change.
+- A stated `referenceId` prints on line 6c as stated, so Schedule C Part V of the later years prints the same ID. With none stated, the engine builds one, and the counter skips a number that a stated ID of the same year, month and country uses. A stated ID that is not 1 to 12 ASCII alphanumeric characters or that is shared by more than one contested tax makes line 6c a gap. No dollars change.
 
 ### 10. Signatures and attachments — not fields
 
