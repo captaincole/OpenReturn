@@ -135,6 +135,7 @@ export const PLANT: AdvancedManufacturingFacilityFactValue = {
     lithium_carbonate_hydroxide: 40000,
     nickel_sulphate: 25000,
   },
+  includesPurchasedMaterialCosts: false,
   passive: false,
   transfer: {
     direction: "sold",

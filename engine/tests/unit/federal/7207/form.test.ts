@@ -5,7 +5,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { makePartnershipK1FactKey } from "../../../../src/facts/index.js";
+import {
+  makeK1HoldingFactKey,
+  makePartnershipK1FactKey,
+  makeTrustK1FactKey,
+  type TrustK1FactValue,
+} from "../../../../src/facts/index.js";
 import { form7207Bindings } from "../../../../src/federal/7207/bindings.js";
 import catalogJson from "../../../../src/federal/7207/catalog.json";
 import { resolve7207Info } from "../../../../src/federal/7207/resolveInfo.js";
@@ -29,6 +34,15 @@ import {
 
 const WORKS = makePartnershipK1FactKey(WORKS_ID);
 const K1_CREDIT = 4_200;
+const trustFacts = (boxes: TrustK1FactValue["boxes"]) => [
+  row("k1", makeTrustK1FactKey("brannock-trust"), {
+    form: "1041",
+    entityName: "Brannock Family Trust",
+    entityEin: "00-0007214",
+    boxes,
+  }),
+  row("k1", makeK1HoldingFactKey("brannock-trust"), { owner: "taxpayer" }),
+];
 const withCodeV = (amount: number | undefined) =>
   renald.facts.map((fact) =>
     fact.key === WORKS
@@ -202,6 +216,24 @@ describe("credits from pass-through entities (line 7)", () => {
     const facts = [...bran.facts, stated];
     const info = resolve7207Info(makeResolverInputs({ facts, decisions: bran.decisions }));
     expect(info.form7207Copies?.[1]?.cells["1.line.7_credit_from_other_entities"]).toBe(1_235);
+  });
+
+  it("a statement-only Form 1041 K-1 box 13 code D credit is a gap on line 7 and line 8a", () => {
+    const facts = [...bran.facts, ...trustFacts([{ box: "13", code: "D" }])];
+    const info = resolve7207Info(makeResolverInputs({ facts, decisions: bran.decisions }));
+    expect(info.form7207Copies?.map((copy) => copy.key)).toEqual([PLANT_KEY, "pass-through"]);
+    const separate = info.form7207Copies?.[1]!;
+    const line7 = separate.cells["1.line.7_credit_from_other_entities"];
+    const line8a = separate.cells["1.line.8a_total_credit"];
+    expect(isGap(line7)).toBe(true);
+    expect(isGap(line8a)).toBe(true);
+    expect((line7 as { reason?: string }).reason).toContain("Brannock Family Trust");
+  });
+
+  it("a Form 1041 K-1 box 13 code D with explicit $0 does not create a pass-through copy", () => {
+    const facts = [...bran.facts, ...trustFacts([{ box: "13", code: "D", amount: 0 }])];
+    const info = resolve7207Info(makeResolverInputs({ facts, decisions: bran.decisions }));
+    expect(info.form7207Copies?.map((copy) => copy.key)).toEqual([PLANT_KEY]);
   });
 });
 
