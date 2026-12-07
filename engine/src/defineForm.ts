@@ -9,6 +9,7 @@ import { z } from "zod";
 import {
   _resetBindingRegistryForTests,
   bindField,
+  fileOnlyWith,
   fileOnlyWithAmountOn,
   UNSUPPORTED_RULE_NAME,
   type EngineContext,
@@ -33,6 +34,11 @@ export interface FormSpec<TForm extends object, TInfo extends BaseFilingInfo> {
    * or a checked box (Form 8888: Form 1040 line 35a; Form 2210: its Part II boxes).
    */
   filesOnlyWithAmountOn?: string | readonly string[];
+  /**
+   * The form files only when this parent form stays on the return (Schedule A
+   * (Form 8911): follows Form 8911 off when Form 8911 leaves with no credit).
+   */
+  filesOnlyWith?: string;
 }
 
 // Also indexable by a full cross-form field id ("form-1040.line.11b").
@@ -75,6 +81,7 @@ export function defineForm<TForm extends object, TInfo extends BaseFilingInfo>(
   });
 
   if (spec.filesOnlyWithAmountOn) fileOnlyWithAmountOn(formId, spec.filesOnlyWithAmountOn);
+  if (spec.filesOnlyWith) fileOnlyWith(formId, spec.filesOnlyWith);
 }
 
 function makeBindingRule(

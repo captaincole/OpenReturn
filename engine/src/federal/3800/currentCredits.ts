@@ -8,6 +8,11 @@
 
 import type { PassiveCreditActivity } from "../../facts/index.js";
 import { numberOrBlank, prorateDollars, roundDollars, sum } from "../../money.js";
+import {
+  isThirdPartyOwned,
+  REGISTRATION_ELECTION_GAP,
+  SELLER_EXCEPTION_GAP,
+} from "../8911-schedule-a/properties.js";
 import { partIOf } from "../8911/credit.js";
 import type { VehicleOutcome } from "../8936-schedule-a/lines.js";
 import { outcomesOf } from "../8936/credit.js";
@@ -95,9 +100,46 @@ function ownSources(line: string, key: string, total: number | undefined, items:
  */
 function refuelingLine(info: Form3800Info, sources: CreditSource[]): CreditSource[] | undefined {
   if (!files(info, "form-8911")) return sources;
+  const sheets = info.refuelingSchedulesA ?? [];
+  const seller = sheets.find(
+    (sheet) => sheet.property !== undefined && isThirdPartyOwned(sheet.property),
+  );
+  if (seller !== undefined) {
+    return [
+      ...sources,
+      {
+        credit: {
+          line: "1s",
+          key: seller.factKey,
+          amount: gap(SELLER_EXCEPTION_GAP(seller.factKey)),
+          passive: false,
+        },
+      },
+    ];
+  }
   const partI = partIOf(info);
   if (partI === undefined) return undefined;
-  const chargers = (info.refuelingSchedulesA ?? []).map((sheet) => ({
+  if ("unsupported" in partI) {
+    const key = sheets.find((sheet) => sheet.section179Gap !== undefined)?.factKey ?? "form-8911";
+    return [...sources, { credit: { line: "1s", key, amount: partI, passive: false } }];
+  }
+  const registered = sheets.find(
+    (sheet) => sheet.property?.registrationNumber !== undefined && (sheet.lines.line16 ?? 0) > 0,
+  );
+  if (registered !== undefined) {
+    return [
+      ...sources,
+      {
+        credit: {
+          line: "1s",
+          key: registered.factKey,
+          amount: gap(REGISTRATION_ELECTION_GAP(registered.factKey)),
+          passive: false,
+        },
+      },
+    ];
+  }
+  const chargers = sheets.map((sheet) => ({
     key: sheet.factKey,
     amount: sheet.lines.line16,
     passive: sheet.property.passive,

@@ -10,6 +10,7 @@ import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { withDeclinedRentals } from "../3115/declined.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { ITEMIZE_KEY } from "../8829/deductionChoice.js";
+import { withDeclinedRefuelingGap } from "../8911/declined.js";
 import { dwellingUseOf } from "../rentals/dwellingUse.js";
 import { booleanFact, isPassiveActivity, spousePropertiesOnReturn } from "../rentals/passive.js";
 import type { PropertyColumn, RentalProperty } from "./filingInfo.js";
@@ -71,10 +72,13 @@ export const qualifiedJointVentureOpen = (property: RentalFactValue, status: str
 
 export function rentalColumnsOf(inputs: ResolverInputs): RentalColumns {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  // MANUAL EDIT: a Form 7205 deduction, or a Form 3115 adjustment, the decision keeps off the return is a gap (7205/declined.ts, 3115/declined.ts).
+  // MANUAL EDIT: a Form 7205 deduction, Form 3115 adjustment, or Form 8911 basis cut the decision keeps off the return is a gap (7205/declined.ts, 3115/declined.ts, 8911/declined.ts).
   const properties = withDeductionChoice(
-    withDeclinedRentals(
-      withDeclinedBuildingGap(rentalsOnReturn(inputs.facts, joint).properties, inputs, joint),
+    withDeclinedRefuelingGap(
+      withDeclinedRentals(
+        withDeclinedBuildingGap(rentalsOnReturn(inputs.facts, joint).properties, inputs, joint),
+        inputs,
+      ),
       inputs,
     ),
     inputs,

@@ -10,14 +10,19 @@ import { describe, expect, it } from "vitest";
 import {
   businessesOnReturn,
   makeBusinessFactKey,
+  makeRentalFactKey,
   type BusinessFactValue,
   type DepreciableAsset,
   type DepreciationAssetLink,
   type InvestmentCreditPropertyFactValue,
   type RefuelingPropertyFactValue,
+  type RentalFactValue,
+  type ScopedDepreciation,
 } from "../../../../src/facts/index.js";
 import { form4562Figures } from "../../../../src/federal/4562/lines.js";
 import { resolve4562Info } from "../../../../src/federal/4562/resolveInfo.js";
+import { resolveScheduleCInfo } from "../../../../src/federal/schedule-c/resolveInfo.js";
+import { resolveScheduleEInfo } from "../../../../src/federal/schedule-e/resolveInfo.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
 const BUSINESS_KEY = makeBusinessFactKey("charging");
@@ -113,5 +118,70 @@ describe("4562-F29: a credit lowers the basis of the asset it names", () => {
   it('"none": no asset of the return holds the property, and the bases stay', () => {
     const facts = rows([{ key: CHARGER_KEY, value: charger("none") }]);
     expect(line19b(facts)).toBe(40000);
+  });
+
+  it("8911-F3: electOut: true leaves the linked asset basis untouched and never waits", () => {
+    const facts = rows([
+      {
+        key: CHARGER_KEY,
+        value: { ...charger({ activityKey: BUSINESS_KEY, asset: "EV charger" }), electOut: true },
+      },
+    ]);
+    expect(line19b(facts)).toBe(40000);
+    const unlinked = rows([{ key: CHARGER_KEY, value: { ...charger(), electOut: true } }]);
+    expect(form4562Figures(depreciationOf(unlinked)).waits).toBe(false);
+    expect(line19b(unlinked)).toBe(40000);
+  });
+
+  it("8911-F3: declined must_file_8911 or must_file_8911_schedule_a sets creditBasis.gap on Form 4562, Schedule C, and Schedule E", () => {
+    const businessFacts = rows([
+      { key: CHARGER_KEY, value: charger({ activityKey: BUSINESS_KEY, asset: "EV charger" }) },
+    ]);
+    const creditGap = (depreciation: unknown) =>
+      (depreciation as ScopedDepreciation | undefined)?.creditBasis?.gap;
+    for (const key of [
+      "decisions.scope.must_file_8911",
+      "decisions.scope.must_file_8911_schedule_a",
+    ]) {
+      const inputs = makeResolverInputs({
+        facts: businessFacts,
+        decisions: [{ decisionKey: key, decision: false }],
+      });
+      const form4562 = resolve4562Info(inputs);
+      expect(creditGap(form4562.form4562Activities?.[0]?.depreciation)).toContain(key);
+      const scheduleC = resolveScheduleCInfo(inputs);
+      expect(creditGap(scheduleC.businesses?.[0]?.depreciation)).toContain(key);
+    }
+
+    const rentalKey = makeRentalFactKey("lot-1");
+    const rental: RentalFactValue = {
+      owner: "taxpayer",
+      propertyType: "commercial",
+      address: { street: "1 Main St", city: "Spokane", state: "WA", zip: "99201" },
+      fairRentalDays: 365,
+      personalUseDays: 0,
+      rentsReceived: 50_000,
+      depreciation: { assets: [asset("EV charger")] },
+    };
+    const rentalFacts = [
+      { key: rentalKey, value: rental, category: "rental" },
+      {
+        key: CHARGER_KEY,
+        value: charger({ activityKey: rentalKey, asset: "EV charger" }),
+        category: "other",
+      },
+    ];
+    const rentalInputs = makeResolverInputs({
+      facts: rentalFacts,
+      decisions: [{ decisionKey: "decisions.scope.must_file_8911", decision: false }],
+    });
+    const scheduleE = resolveScheduleEInfo(rentalInputs);
+    expect(creditGap(scheduleE.rentalProperties?.[0]?.value.depreciation)).toContain(
+      "decisions.scope.must_file_8911",
+    );
+    const rental4562 = resolve4562Info(rentalInputs);
+    expect(creditGap(rental4562.form4562Activities?.[0]?.depreciation)).toContain(
+      "decisions.scope.must_file_8911",
+    );
   });
 });

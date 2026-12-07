@@ -197,6 +197,61 @@ describe("Form 8911 Part I: the business part goes through Form 3800", () => {
     expect(alone.files("form-8911")).toBe(false);
     expect(alone.files("form-3800")).toBe(true);
   });
+
+  it("8911-F4 / 8911-schedule-a-F3: registrationNumber on a business property emits a Form 3800 line 1s gap", () => {
+    const transferred: RefuelingPropertyFactValue = {
+      ...GARAGE_CHARGER,
+      businessUsePercent: 100,
+      meetsPwaRequirements: true,
+      registrationNumber: "TEST30C6418",
+    };
+    const run = evaluate(factsWith({ [GARAGE]: transferred }));
+    // Schedule A line 1 still prints the registration number and Form 8911 Part I figures the credit.
+    expect(run.value("form-8911-schedule-a", "0.line.1_irs_registration_number")).toBe(
+      "TEST30C6418",
+    );
+    expect(run.line("0.line.1_business_credit_from_schedule_a")).toBe(1245);
+    expect(run.files("form-3800")).toBe(true);
+    expect(isGap(run.field("form-3800", "2.part3.1s_form_8911_part_i_col_e"))).toBe(true);
+    expect(isGap(run.field("form-3800", "2.part3.1s_form_8911_part_i_col_g"))).toBe(true);
+    expect(isGap(run.field("form-3800", "1.line.38_credit_allowed_current_year"))).toBe(true);
+  });
+
+  it("8911-F5 / 8911-schedule-a-F5: seller exception (ownerName or ownerTin) emits unsupported on Schedule A, Form 8911, and Form 3800 line 1s", () => {
+    const sold: RefuelingPropertyFactValue = {
+      ...GARAGE_CHARGER,
+      businessUsePercent: 100,
+      meetsPwaRequirements: false,
+      ownerName: "City of Spokane",
+      ownerTin: "91-0000001",
+    };
+    const run = evaluate(factsWith({ [GARAGE]: sold }));
+    // Schedule A line 2b stays printable while credit lines and downstream totals are guarded.
+    expect(run.value("form-8911-schedule-a", "0.line.2b_i_owner_name")).toBe("City of Spokane");
+    expect(run.value("form-8911-schedule-a", "0.line.2b_ii_owner_tin")).toBe("91-0000001");
+    expect(isGap(run.field("form-8911-schedule-a", "0.line.14_tentative_business_credit"))).toBe(
+      true,
+    );
+    expect(isGap(run.field("form-8911-schedule-a", "0.line.16_business_use_credit"))).toBe(true);
+    expect(isGap(run.field("form-8911", "0.line.1_business_credit_from_schedule_a"))).toBe(true);
+    expect(isGap(run.field("form-8911", LINE_3))).toBe(true);
+    expect(run.files("form-3800")).toBe(true);
+    expect(isGap(run.field("form-3800", "2.part3.1s_form_8911_part_i_col_e"))).toBe(true);
+    expect(isGap(run.field("form-3800", "2.part3.1s_form_8911_part_i_col_g"))).toBe(true);
+
+    // ownerTin alone or businessUsePercent: 0 with ownerName is guarded the same way.
+    const tinOnly: RefuelingPropertyFactValue = {
+      ...GARAGE_CHARGER,
+      businessUsePercent: 0,
+      ownerTin: "91-0000001",
+    };
+    const runTin = evaluate(factsWith({ [GARAGE]: tinOnly, [DRIVEWAY]: undefined }));
+    expect(isGap(runTin.field("form-8911-schedule-a", "0.line.21_personal_use_credit"))).toBe(true);
+    expect(isGap(runTin.field("form-8911", LINE_4))).toBe(true);
+    expect(isGap(runTin.field("form-8911", LINE_3))).toBe(true);
+    expect(runTin.files("form-3800")).toBe(true);
+    expect(isGap(runTin.field("form-3800", "2.part3.1s_form_8911_part_i_col_e"))).toBe(true);
+  });
 });
 
 describe("Form 8911 Part II: the tax limit", () => {
