@@ -200,6 +200,65 @@ describe("Form 7204 gaps", () => {
     expect(run.field("0.line.6e_remittance_details_continued")).toMatchObject(UNSUPPORTED);
   });
 
+  it("an invalid calendar remittance date makes line 6e's dates a gap, not its total (7204-F1)", () => {
+    const marchKey = makeStatedForeignTaxKey("germany-assessment-march");
+    const march = base.facts.find((fact) => fact.key === marchKey)!;
+    const run = evaluate(
+      replaced(marchKey, { ...(march.value as object), datePaid: "13/45/2025" }),
+    );
+    expect(run.value("0.line.6e_amount_remitted_local_currency")).toBe("EUR 10,000.00");
+    expect(run.field("0.line.6e_remittance_details_continued")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("a cash-basis 2025 contest linking a non-2025 remittance makes Form 7204 item 6 and Form 1116 gaps (7204-F1)", () => {
+    const marchKey = makeStatedForeignTaxKey("germany-assessment-march");
+    const march = base.facts.find((fact) => fact.key === marchKey)!;
+    const nextYear = evaluate(
+      replaced(marchKey, { ...(march.value as object), datePaid: "01/15/2026" }),
+    );
+    expect(nextYear.field("0.line.6e_amount_remitted_local_currency")).toMatchObject(UNSUPPORTED);
+    expect(nextYear.field("0.line.6d_country_code")).toMatchObject(UNSUPPORTED);
+    expect(nextYear.field("1.line.35_foreign_tax_credit", "form-1116")).toMatchObject(UNSUPPORTED);
+    expect(nextYear.field("0.line.1", "schedule-3")).toMatchObject(UNSUPPORTED);
+
+    const priorYear = evaluate(
+      replaced(marchKey, { ...(march.value as object), datePaid: "12/15/2024" }),
+    );
+    expect(priorYear.field("0.line.6e_amount_remitted_local_currency")).toMatchObject(UNSUPPORTED);
+    expect(priorYear.field("1.line.35_foreign_tax_credit", "form-1116")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("an accrual-basis 2025 contest may link a remittance dated outside 2025 (7204-F1)", () => {
+    const marchKey = makeStatedForeignTaxKey("germany-assessment-march");
+    const march = base.facts.find((fact) => fact.key === marchKey)!;
+    const run = evaluate([
+      ...replaced(marchKey, { ...(march.value as object), datePaid: "01/15/2026" }),
+      row(FOREIGN_TAX_CREDIT_KEYS.claimAccrued, true),
+    ]);
+    expect(run.value("0.header.reason_accrual_basis")).toBe(true);
+    expect(run.value("0.line.6e_amount_remitted_local_currency")).toBe("EUR 10,000.00");
+    expect(run.value("0.line.6e_remittance_details_continued")).toBe(
+      "Remitted 01/15/2026 (EUR 6,000.00); 09/15/2025 (EUR 4,000.00)",
+    );
+    expect(run.value("1.line.35_foreign_tax_credit", "form-1116")).toBe(17276);
+  });
+
+  it("a remittance key listed twice in one contest is a gap, not double-counted (7204-F2)", () => {
+    const marchKey = makeStatedForeignTaxKey("germany-assessment-march");
+    const run = withGerman({ foreignTaxKeys: [marchKey, marchKey] });
+    expect(run.field("0.line.6e_amount_remitted_local_currency")).toMatchObject(UNSUPPORTED);
+    expect(run.field("0.line.6e_remittance_details_continued")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("an invalid stated referenceId makes line 6c a gap while keeping other lines (7204-F3)", () => {
+    for (const badId of ["202512-GM-01", "202512 GM001", "202512GM00001", " 202512GM001"]) {
+      const run = withGerman({ referenceId: badId });
+      expect(run.field("0.line.6c_contested_tax_reference_id")).toMatchObject(UNSUPPORTED);
+      expect(run.value("0.line.6b_payor_name")).toBe("Weilin Tamsworth");
+      expect(run.value("0.line.6d_country_code")).toBe("GM");
+    }
+  });
+
   it("a description longer than two rows", () => {
     const run = withGerman({ description: "Contest ".repeat(40) });
     expect(run.field("0.line.6a_contest_description_1")).toMatchObject(UNSUPPORTED);
@@ -222,8 +281,8 @@ describe("Form 7204 copies", () => {
     catalog = await loadFromFixtures([catalogPath(spec)]);
   });
 
-  /* Each copy's field values, evaluated as renderCopies does. */
-  function copies(facts: TaxFactRow[]) {
+  /* Each copy's field results, evaluated as renderCopies does. */
+  function copyResults(facts: TaxFactRow[]) {
     const filingInfo = resolveFilingInfo({
       facts: facts.map(({ key, value, category }) => ({ key, value, category })),
       decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
@@ -240,10 +299,16 @@ describe("Form 7204 copies", () => {
         },
         catalog,
       );
-      return new Map(
-        form.fields.map((each) => [each.fieldId, each.result.ok ? each.result.value : undefined]),
-      );
+      return new Map(form.fields.map((each) => [each.fieldId, each.result]));
     });
+  }
+
+  /* Each copy's field values, evaluated as renderCopies does. */
+  function copies(facts: TaxFactRow[]) {
+    return copyResults(facts).map(
+      (fields) =>
+        new Map([...fields.entries()].map(([id, res]) => [id, res.ok ? res.value : undefined])),
+    );
   }
 
   it("one copy for each contested tax, in the order recorded", () => {
@@ -277,6 +342,45 @@ describe("Form 7204 copies", () => {
     const forms = copies([...base.facts, twice]);
     expect(forms[2].get("form-7204.0.line.6d_country_code")).toBeUndefined();
     expect(forms[0].get("form-7204.0.line.6d_country_code")).toBe("GM");
+  });
+
+  it("two copies stating the same referenceId make line 6c a gap on the affected copies (7204-F3)", () => {
+    const withDuplicateIds = base.facts.map((fact) => {
+      if (fact.key === GERMAN_KEY) {
+        return { ...fact, value: { ...germanContest, referenceId: "202512GM0001" } };
+      }
+      if (fact.key === JAPAN_KEY) {
+        return {
+          ...fact,
+          value: { ...(fact.value as ContestedForeignTaxValue), referenceId: "202512gm0001" },
+        };
+      }
+      return fact;
+    });
+    const extra = row(makeContestedForeignTaxKey("germany-wage-tax"), {
+      ...germanContest,
+      foreignTaxKeys: [makeStatedForeignTaxKey("germany-wage-tax")],
+      referenceId: "202512GM0009",
+    });
+    const results = copyResults([...withDuplicateIds, extra]);
+    expect(results[0].get("form-7204.0.line.6c_contested_tax_reference_id")).toMatchObject(
+      UNSUPPORTED,
+    );
+    expect(results[1].get("form-7204.0.line.6c_contested_tax_reference_id")).toMatchObject(
+      UNSUPPORTED,
+    );
+    expect(results[0].get("form-7204.0.line.6d_country_code")).toMatchObject({
+      ok: true,
+      value: "GM",
+    });
+    expect(results[1].get("form-7204.0.line.6d_country_code")).toMatchObject({
+      ok: true,
+      value: "JA",
+    });
+    expect(results[2].get("form-7204.0.line.6c_contested_tax_reference_id")).toMatchObject({
+      ok: true,
+      value: "202512GM0009",
+    });
   });
 });
 

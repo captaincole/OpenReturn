@@ -105,4 +105,46 @@ describe("Form 8833 addresses", () => {
     expect(unitedStatesAddress({ ...home, zip: undefined })).toBeUndefined();
     expect(countryOfResidenceAddress({ ...home, street: "" })).toBeUndefined();
   });
+
+  it("a foreign address formats street, city, province/state/county, unabbreviated country, and postal code (8833-F1)", () => {
+    const foreign = {
+      street: "10 Downing St",
+      apt: "Flat 2",
+      city: "London",
+      foreign: {
+        country: "United Kingdom",
+        provinceStateCounty: "Greater London",
+        postalCode: "SW1A 2AA",
+      },
+    };
+    expect(countryOfResidenceAddress(foreign)).toBe(
+      "10 Downing St Flat 2\nLondon, Greater London, United Kingdom SW1A 2AA",
+    );
+    expect(unitedStatesAddress(foreign)).toBeUndefined();
+    expect(unitedStatesAddress({ ...home, foreign: foreign.foreign })).toBeUndefined();
+  });
+
+  it("a foreign address omits absent optional parts and requires street, city, and country (8833-F1)", () => {
+    expect(
+      countryOfResidenceAddress({
+        street: "10 Downing St",
+        city: "London",
+        foreign: { country: "United Kingdom" },
+      }),
+    ).toBe("10 Downing St\nLondon, United Kingdom");
+    expect(
+      countryOfResidenceAddress({
+        street: "10 Downing St",
+        city: "London",
+        foreign: { country: "  " },
+      }),
+    ).toBeUndefined();
+    expect(
+      countryOfResidenceAddress({
+        street: "10 Downing St",
+        city: undefined,
+        foreign: { country: "United Kingdom" },
+      }),
+    ).toBeUndefined();
+  });
 });

@@ -11,6 +11,7 @@ import {
   TAX_YEAR_END,
   cityLine,
   isRemittanceDate,
+  isValidReferenceId,
   line6aOf,
   line6eDates,
   line6eTotal,
@@ -43,6 +44,19 @@ describe("Form 7204 line 6c (irs-7204-inst-2025::sec::line-6c::b01)", () => {
 
   it("skips a counter whose reference ID is stated on another contested tax", () => {
     expect(referenceCounters(["GM", "GM", "JA"], new Set(["202512GM0001"]))).toEqual([2, 3, 1]);
+  });
+
+  it("stated reference IDs must be 1 to 12 ASCII alphanumeric characters (irs-7204-inst-2025::sec::line-6c::b01, b02)", () => {
+    expect(isValidReferenceId("202512GM0001")).toBe(true);
+    expect(isValidReferenceId("A")).toBe(true);
+    expect(isValidReferenceId("Abc123XYZ789")).toBe(true);
+    expect(isValidReferenceId("")).toBe(false);
+    expect(isValidReferenceId("202512GM00001")).toBe(false);
+    expect(isValidReferenceId("202512-GM-01")).toBe(false);
+    expect(isValidReferenceId("202512 GM001")).toBe(false);
+    expect(isValidReferenceId(" 202512GM001")).toBe(false);
+    expect(isValidReferenceId("202512GM001é")).toBe(false);
+    expect(isValidReferenceId(undefined)).toBe(false);
   });
 
   it("no contested tax gives no counter", () => {
@@ -78,8 +92,14 @@ describe("Form 7204 line 6a rows", () => {
 });
 
 describe("Form 7204 line 6e", () => {
-  it("dates are mm/dd/yyyy only (irs-7204-face-2025::sec::face-page-1::b06)", () => {
+  it("dates are valid calendar mm/dd/yyyy only (irs-7204-face-2025::sec::face-page-1::b06)", () => {
     expect(isRemittanceDate("03/14/2025")).toBe(true);
+    expect(isRemittanceDate("02/29/2024")).toBe(true);
+    expect(isRemittanceDate("13/45/2025")).toBe(false);
+    expect(isRemittanceDate("02/29/2025")).toBe(false);
+    expect(isRemittanceDate("04/31/2025")).toBe(false);
+    expect(isRemittanceDate("00/15/2025")).toBe(false);
+    expect(isRemittanceDate(" 03/14/2025 ")).toBe(false);
     expect(isRemittanceDate("Various")).toBe(false);
     expect(isRemittanceDate("2025-03-14")).toBe(false);
     expect(isRemittanceDate("3/14/2025")).toBe(false);

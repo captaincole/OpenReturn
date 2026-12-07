@@ -60,6 +60,7 @@ const homeAddress = (info: Form8833FilingInfo): HomeAddress => ({
   city: info.homeAddressCity,
   state: info.homeAddressState,
   zip: info.homeAddressZip,
+  foreign: info.form8833ForeignAddress,
 });
 
 /*

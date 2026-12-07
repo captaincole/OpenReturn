@@ -181,6 +181,10 @@ function recaptureColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addi
  *   The stated Forms 8932 and 8994 the same way: section 280C(a) is the rule
  *   that takes their credits off wages, for "sections 45A(a), 45P(a),
  *   45S(a)(1)(A), 51(a), and 1396(a)" (usc-26-2025::sec::s280c::a).
+ * - Form 8846: Cal. R&TC § 17201(a),(c) adopts IRC Subchapter B deductions
+ *   (not § 45B) and § 17024.5(b)(9) excludes federal tax credits, so IRC
+ *   § 45B(c)'s disallowance does not apply (ca-rtc-2025::sec::s17201::a, ::c,
+ *   ::s17024.5::b-9). Schedule C line 23's reduction comes back in column B.
  * - Form 8826: "California law conforms to this provision, but the maximum
  *   credit is $125" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04):
  *   no deduction for an amount the California credit (FTB 3548) allows. The

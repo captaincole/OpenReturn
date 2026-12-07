@@ -27,6 +27,11 @@ export const TEACHER_EXCEPTION_MOST_YEARS = 3;
 /* Line 12: "for any part of more than 5 calendar years" (face-part-iii::b01). */
 export const STUDENT_LIMIT_YEARS = 5;
 export const TAX_YEAR = 2025;
+/*
+ * Transition rule: stated periods of exempt status apply only to periods
+ * occurring after 1984 (26 CFR § 301.7701(b)-3(b)(7)(iv)).
+ */
+export const FIRST_EXEMPT_YEAR = 1985;
 
 export interface DaysOfPresence {
   daysPresent2025: number;
@@ -73,9 +78,9 @@ export function substantialPresence(days: DaysOfPresence): SubstantialPresence {
 export const weightedDays = (presence: SubstantialPresence): number =>
   presence.weightedSixths / SIXTHS_PER_DAY;
 
-/* The distinct calendar years before 2025 in the list. */
+/* The distinct calendar years after 1984 and before 2025 in the list (26 CFR § 301.7701(b)-3(b)(7)(iv)). */
 const priorYears = (years: readonly number[]): number[] =>
-  [...new Set(years)].filter((year) => year < TAX_YEAR);
+  [...new Set(years)].filter((year) => year >= FIRST_EXEMPT_YEAR && year < TAX_YEAR);
 
 /* The years of the list that fall in the 6 preceding calendar years, 2019 to 2024. */
 export const exemptPrecedingYears = (years: readonly number[]): number =>
@@ -134,6 +139,32 @@ export type Residency2025 = "resident_all_year" | "nonresident" | "dual_status";
 
 /* The residency starting date that makes a first year of residency a whole year. */
 export const FIRST_DAY_OF_TAX_YEAR = `${TAX_YEAR}-01-01`;
+const LAST_DAY_OF_PREVIOUS_YEAR = `${TAX_YEAR - 1}-12-31`;
+const LAST_DAY_OF_TAX_YEAR = `${TAX_YEAR}-12-31`;
+const MS_PER_DAY = 86_400_000;
+
+function utcDayMs(iso: string): number {
+  const [year, month, day] = iso.split("-").map(Number);
+  return Date.UTC(year!, month! - 1, day!);
+}
+
+/*
+ * Maximum 2025 days excludable for a medical condition: the days in
+ * (intendedDepartureDate, actualDepartureDate] ∩ [2025-01-01, 2025-12-31]
+ * (26 CFR § 301.7701(b)-3(c)(1), (c)(4) Examples 1–2).
+ */
+export function medicalMaxExcludedDays(
+  intendedDepartureDate: string,
+  actualDepartureDate: string,
+): number {
+  const start =
+    intendedDepartureDate > LAST_DAY_OF_PREVIOUS_YEAR
+      ? intendedDepartureDate
+      : LAST_DAY_OF_PREVIOUS_YEAR;
+  const end =
+    actualDepartureDate < LAST_DAY_OF_TAX_YEAR ? actualDepartureDate : LAST_DAY_OF_TAX_YEAR;
+  return Math.max(0, (utcDayMs(end) - utcDayMs(start)) / MS_PER_DAY);
+}
 
 /*
  * Which return the form goes with. Not met: a nonresident alien for 2025. Met:

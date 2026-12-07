@@ -4,18 +4,18 @@ The engine fills Form 8846 for an individual: a Schedule C business with tipped 
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header | Stated rule |
-| Line 1 | Stated rule (a stated payroll total) |
-| Line 2 | Published example with numbers; the cap at the month's tips is own reading (item 1) |
-| Line 3 | Stated rule |
-| Line 4 box | Stated rule (a stated answer) |
-| Line 4 | Published example with numbers without the box; stated rule with it (no example) |
-| Line 5 | Stated rule; rounding each K-1 is a decision of the author (item 4) |
-| Line 6 | Stated rule |
-| Schedule C line 23 reduction | Stated rule |
-| Form 3800 line 4f | Stated rule; the split into one source per business and per K-1 is own reading (item 5) |
+| Field group                  | Confidence                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Header                       | Stated rule                                                                             |
+| Line 1                       | Stated rule (a stated payroll total)                                                    |
+| Line 2                       | Published example with numbers; the cap at the month's tips is own reading (item 1)     |
+| Line 3                       | Stated rule                                                                             |
+| Line 4 box                   | Stated rule (a stated answer)                                                           |
+| Line 4                       | Published example with numbers without the box; stated rule with it (no example)        |
+| Line 5                       | Stated rule; rounding each K-1 is a decision of the author (item 4)                     |
+| Line 6                       | Stated rule                                                                             |
+| Schedule C line 23 reduction | Stated rule                                                                             |
+| Form 3800 line 4f            | Stated rule; the split into one source per business and per K-1 is own reading (item 5) |
 
 One decision has two texts that point different ways: the rounding of line 5 (item 4). It has a `DECISION` comment in `resolveInfo.ts` and row A96 in `docs/rule-decisions.md`.
 
@@ -76,10 +76,10 @@ The form has no rows to run out of: one Form 8846 adds every business and every 
 
 ### 8. California
 
-- Source: Schedule CA lists the federal credits whose reduced deductions differ for California, and this credit is not on the list (`ca-540-sched-ca-inst-2025::sec::business-deductions-related-to::b01`). FTB Pub. 1001 treats the federal Work Opportunity Credit's reduced wage expense as a column B subtraction (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b07`).
-- Default: no Schedule CA adjustment. California has no tip credit, so the federal reduction may be a California difference, but neither text names it.
+- Source: Cal. R&TC § 17201(a),(c) adopts IRC Subchapter B deductions (§§ 162, 164) and not Subchapter A Part IV (§ 45B), and § 17024.5(b)(9) excludes federal tax credits (`ca-rtc-2025::sec::s17201::a`, `::c`, `ca-rtc-2025::sec::s17024.5::b-9`), so IRC § 45B(c)'s deduction disallowance does not apply for California. Schedule CA lists other federal credits whose reduced deductions differ (`ca-540-sched-ca-inst-2025::sec::business-deductions-related-to::b01`), though Form 8846 is not named there.
+- Default: Schedule CA line 3, column B gives back the Schedule C line 23 reduction (`businessCreditAddBack` in `facts/kinds/activitiesOnReturn.ts`).
 - Changes dollars: yes for a California resident with this credit (Schedule CA line 3, column B, the amount of line 4).
-- Status: not now; no text names the adjustment, so it waits for a person (proposal below).
+- Status: done (`8846-F3`).
 
 ### 9. A passive business
 
@@ -115,6 +115,5 @@ The form has no rows to run out of: one Form 8846 adds every business and every 
 
 ## Proposals for a discussion
 
-- **California (item 8).** Add Form 8846 line 4 to Schedule CA line 3 column B for a California return, if a person agrees that California allows the full deduction.
 - **The facts layer reads a form's figures (item 12).** A person may prefer the arithmetic in the fact kind instead of an import from `federal/8846/`.
 - **The decision not to file reaches the deduction (item 6).** `businessesOnReturn` takes only facts, and about 25 resolvers call it. Passing the decisions to it would let `decisions.scope.must_file_8846` = false also restore Schedule C line 23, so the conflict gap is no longer needed.
