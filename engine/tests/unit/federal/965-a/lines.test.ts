@@ -161,3 +161,75 @@ describe("Form 965-A: when the schedule does not apply", () => {
     }
   });
 });
+
+describe("Form 965-A: negligence/fraud deficiency exception (965-a-F1, IRC § 965(h)(4))", () => {
+  it("excludes a non-proratable deficiency from 8-year proration and schedules it in full immediately", () => {
+    // $100,000 2020 inclusion ($40,000 paid in Years 1-5) + $50,000 negligence deficiency in Year 6.
+    const base = {
+      basis: "original" as const,
+      election: true,
+      liability: 150000,
+      nonProratableDeficiency: 50000,
+    };
+    const years1To5 = [8000, 8000, 8000, 8000, 8000];
+    // Year 6: 15% regular ($15,000) + $50,000 full deficiency = $65,000 (not 55% of $150,000 - $40,000 = $42,500).
+    expect(scheduledPayment({ ...base, paidBefore: years1To5, year: 6 })).toBe(65000);
+    // Years 7 and 8 resume the regular 20% ($20,000) and 25% ($25,000) of the $100,000 proratable liability.
+    expect(scheduledPayment({ ...base, paidBefore: [...years1To5, 65000], year: 7 })).toBe(20000);
+    expect(scheduledPayment({ ...base, paidBefore: [...years1To5, 65000, 20000], year: 8 })).toBe(
+      25000,
+    );
+  });
+
+  it("prorates a normal adjustment while keeping a concurrent negligence deficiency due immediately", () => {
+    // $100,000 original + $10,000 normal adjustment + $50,000 negligence deficiency = $160,000 total.
+    const due = scheduledPayment({
+      basis: "original",
+      election: true,
+      liability: 160000,
+      nonProratableDeficiency: 50000,
+      paidBefore: [8000, 8000, 8000, 8000, 8000],
+      year: 6,
+    });
+    // 55% of $110,000 ($60,500) + $50,000 - $40,000 = $70,500.
+    expect(due).toBe(70500);
+  });
+});
+
+describe("Form 965-A: acceleration on death (965-a-F2, IRC § 965(h)(3))", () => {
+  it("accelerates all remaining unpaid installments when accelerated is true", () => {
+    const due = scheduledPayment({
+      basis: "original",
+      election: true,
+      liability: 100000,
+      paidBefore: [8000, 8000, 8000, 8000, 8000],
+      year: 6,
+      accelerated: true,
+    });
+    expect(due).toBe(60000);
+  });
+
+  it("returns nothing due when already fully paid even if accelerated", () => {
+    const due = scheduledPayment({
+      basis: "original",
+      election: true,
+      liability: 100000,
+      paidBefore: [8000, 8000, 8000, 8000, 8000, 15000, 20000, 25000],
+      year: 8,
+      accelerated: true,
+    });
+    expect(due).toBeUndefined();
+  });
+
+  it("returns the acceleration gap string when accelerated is a gap reason", () => {
+    const due = scheduledPayment({
+      basis: "original",
+      election: true,
+      liability: 100000,
+      paidBefore: [8000, 8000, 8000, 8000, 8000],
+      year: 6,
+      accelerated: "ambiguous death acceleration",
+    });
+    expect(due).toBe("ambiguous death acceleration");
+  });
+});

@@ -1,17 +1,25 @@
 import {
+  DATE_OF_DEATH_KEYS,
   getSection965DeferredFacts,
   getSection965InclusionFacts,
   getSection965OtherLiabilityFacts,
   getSection965SCorporationFacts,
   makeSection965InclusionFactKey,
+  readDateOfDeath,
   SECTION_965_INCLUSION_YEARS,
   type Section965InclusionValue,
   type Section965SCorporationValue,
 } from "../../facts/index.js";
 import { sumOrBlank } from "../../money.js";
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form965AFilingInfo, Form965AInputs, PartIITotals } from "./filingInfo.js";
-import { inclusionLine, otherLine, type Form965ALine } from "./liabilityLines.js";
+import {
+  inclusionLine,
+  otherLine,
+  type Form965ALine,
+  type Section965DeathContext,
+} from "./liabilityLines.js";
+import { REPORTING_YEAR } from "./lines.js";
 import { partIIIYear, partIVRow, partIVTotal, type PartIIIYear } from "./sCorporations.js";
 import { section965Triggered } from "./triggered.js";
 
@@ -53,8 +61,22 @@ function totalsOf(lines: ReadonlyArray<Form965ALine | undefined>, waiting: boole
   };
 }
 
+const diedInReportingYear = (inputs: ResolverInputs, key: string): boolean =>
+  readDateOfDeath(inputs.factByKey.get(key))?.year === REPORTING_YEAR;
+
+function deathContextOf(inputs: ResolverInputs): Section965DeathContext {
+  return {
+    joint: filingStatusOf(inputs) === "married_filing_jointly",
+    taxpayerDied: diedInReportingYear(inputs, DATE_OF_DEATH_KEYS.taxpayer),
+    spouseDied: diedInReportingYear(inputs, DATE_OF_DEATH_KEYS.spouse),
+  };
+}
+
 /* The printed form from the facts, and the answers it still waits for. */
-function form965AOf(facts: Facts): { form: Form965AInputs; missing: string[] } {
+function form965AOf(
+  facts: Facts,
+  death: Section965DeathContext,
+): { form: Form965AInputs; missing: string[] } {
   const partIII: Array<PartIIIYear | undefined> = SECTION_965_INCLUSION_YEARS.map((year) => {
     const rows = sCorporationsOf(facts, year);
     return rows.length === 0
@@ -66,9 +88,9 @@ function form965AOf(facts: Facts): { form: Form965AInputs; missing: string[] } {
   ).map(makeSection965InclusionFactKey);
   const inclusionLines = SECTION_965_INCLUSION_YEARS.map((year, index) => {
     const value = inclusionOf(facts, year);
-    return value && inclusionLine(year, value, partIII[index]?.totalDeferred);
+    return value && inclusionLine(year, value, partIII[index]?.totalDeferred, death);
   });
-  const otherLines = facts.others.map((fact) => otherLine(fact.value));
+  const otherLines = facts.others.map((fact) => otherLine(fact.value, death));
   facts.others.forEach((fact, index) => {
     if (otherLines[index] === undefined) missing.push(fact.key);
   });
@@ -122,11 +144,12 @@ export function resolve965AInfo(inputs: ResolverInputs): Form965AFilingInfo {
     ],
   });
   if (mustFile.value !== true) return { mustFile: { "form-965-a": mustFile } };
+  const death = deathContextOf(inputs);
   const filed = {
     mustFile: { "form-965-a": mustFile },
-    section965Triggered: section965Triggered(facts.others, facts.deferred),
+    section965Triggered: section965Triggered(facts.others, facts.deferred, death),
   };
   if (overflows(facts)) return { ...filed, form965AGap: MORE_THAN_ONE_FORM };
-  const { form, missing } = form965AOf(facts);
+  const { form, missing } = form965AOf(facts, death);
   return { ...filed, missingInputs: { "form-965-a": missing }, form965A: form };
 }
