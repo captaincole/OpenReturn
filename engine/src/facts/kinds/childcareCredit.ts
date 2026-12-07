@@ -97,6 +97,15 @@ export interface ChildcareExpenditureFactValue {
   deductedOn?: ChildcareDeductionLine | typeof OTHER_EXPENSE;
   /* With deductedOn "other_expense": the description of the Part V expense that holds it. */
   otherExpense?: string;
+  /*
+   * True when the employer is a member of a controlled group of corporations
+   * (section 52(a)) or a group of businesses under common control (section
+   * 52(b)): all members are treated as a single taxpayer and each figures its
+   * proportionate share of the group's credit on lines 2 and 4 with an
+   * attached statement (irs-8882-form-2025::sec::member-of-controlled-group-or-business::b01;
+   * usc-26-2025::sec::s45f::e). Absent: not a member.
+   */
+  memberOfControlledGroup?: boolean;
 }
 
 export interface ChildcareExpenditureFact {
@@ -145,7 +154,9 @@ function isExpenditure(value: unknown): value is ChildcareExpenditureFactValue {
     CHILDCARE_EXPENDITURE_KINDS.includes(value.kind as ChildcareExpenditureKind) &&
     typeof value.description === "string" &&
     isAmount(value.amount) &&
-    placesItsAmount(value)
+    placesItsAmount(value) &&
+    (value.memberOfControlledGroup === undefined ||
+      typeof value.memberOfControlledGroup === "boolean")
   );
 }
 
