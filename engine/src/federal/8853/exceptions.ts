@@ -26,6 +26,19 @@ export const holderOf = (distribution: HsaDistributionFactValue): AccountHolder 
 export const distributionCode = (distribution: HsaDistributionFactValue): string =>
   String(distribution.box3 ?? "").trim();
 
+/*
+ * Post-year-of-death Medicare Advantage MSA inherited by a surviving spouse is
+ * treated as a regular Archer MSA under Section A (IRC § 138(d);
+ * irs-8853-inst-2025::sec::death-of-account-holder-2::b01;
+ * irs-1099sa-inst-2025::sec::death-of-account-holder::b02: box 3 code 1 and box 4 FMV).
+ */
+export function isInheritedMaMsaSurvivingSpouse(row: HsaDistributionFactValue): boolean {
+  if (row.box5 !== "MA MSA") return false;
+  if (row.inheritedBySurvivingSpouse === true) return true;
+  if (row.inheritedBySurvivingSpouse === false) return false;
+  return distributionCode(row) === "1" && (row.box4 ?? 0) > 0;
+}
+
 type Status = "excepted" | "not" | "unknown";
 
 function combine(statuses: ReadonlyArray<Status>): ExceptionRule {

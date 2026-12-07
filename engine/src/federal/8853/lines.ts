@@ -17,13 +17,14 @@ export const MONTHS_IN_YEAR = 12;
 /* Married filing separately with family coverage: 37.5%, one-half of 75% (::amount-from::b02). */
 export const MFS_FAMILY_DEFAULT_SHARE = 0.5;
 
-/* 2025 HDHP annual deductible limits (irs-8853-inst-2025::sec::high-deductible-health-plan-hdhp::b01). */
-export const HDHP_DEDUCTIBLE_RANGE: Readonly<
-  Record<ArcherMsaCoverage, { minimum: number; maximum: number }>
+/* 2025 HDHP annual deductible and out-of-pocket limits (irs-8853-inst-2025::sec::high-deductible-health-plan-hdhp::b01; IRC § 220(c)(2)(A)). */
+export const HDHP_LIMITS: Readonly<
+  Record<ArcherMsaCoverage, { minimum: number; maximum: number; maxOutOfPocket: number }>
 > = {
-  "self-only": { minimum: 2850, maximum: 4300 },
-  family: { minimum: 5700, maximum: 8550 },
+  "self-only": { minimum: 2850, maximum: 4300, maxOutOfPocket: 5700 },
+  family: { minimum: 5700, maximum: 8550, maxOutOfPocket: 10500 },
 };
+export const HDHP_DEDUCTIBLE_RANGE = HDHP_LIMITS;
 
 /* Line 9b: 20% (irs-8853-inst-2025::sec::lines-9a-and-9b::b01). Line 13b: 50% (::lines-13a-and-13b::b01). */
 export const ARCHER_ADDITIONAL_TAX_RATE = 0.2;
@@ -35,16 +36,22 @@ export const MEDICARE_ADVANTAGE_DEDUCTIBLE_SHARE = 0.6;
 export const PER_DIEM_LIMIT_PER_DAY = 420;
 
 /*
- * One month's chart amount. A plan whose deductible is outside the range is not
- * an HDHP, so the holder is not an eligible individual that month: -0-.
- * familyShare is the married-filing-separately share of the 75% amount.
+ * One month's chart amount. A plan whose deductible is outside the range or
+ * whose out-of-pocket max exceeds the statutory cap is not an HDHP, so the
+ * holder is not an eligible individual that month: -0-.
+ * familyShare is the married-filing-separately share of the 75% amount, clamped to [0, 1].
  */
 export function monthlyLimitation(period: ArcherMsaCoveragePeriod, familyShare = 1): number {
-  const range = HDHP_DEDUCTIBLE_RANGE[period.coverage];
+  const limits = HDHP_LIMITS[period.coverage];
   const deductible = period.annualDeductible;
-  if (deductible < range.minimum || deductible > range.maximum) return 0;
+  if (deductible < limits.minimum || deductible > limits.maximum) return 0;
+  const oop = period.annualOutOfPocketMax;
+  if (oop !== undefined && (!Number.isFinite(oop) || oop < 0 || oop > limits.maxOutOfPocket)) {
+    return 0;
+  }
   if (period.coverage === "self-only") return deductible * SELF_ONLY_LIMIT_RATE;
-  return deductible * FAMILY_LIMIT_RATE * familyShare;
+  const share = Math.min(1, atLeast(0, familyShare));
+  return deductible * FAMILY_LIMIT_RATE * share;
 }
 
 /* Line 3: "Total for all months ... Divide the total by 12", nearest dollar. */
@@ -85,7 +92,13 @@ export function partI(input: {
   const line3 = roundDollars(input.limitation);
   const line4 = roundDollars(input.compensation);
   const known = line2 !== undefined && line3 !== undefined && line4 !== undefined;
-  return { line1, line2, line3, line4, line5: known ? Math.min(line2, line3, line4) : undefined };
+  return {
+    line1,
+    line2,
+    line3,
+    line4,
+    line5: known ? atLeast(0, Math.min(line2, line3, line4)) : undefined,
+  };
 }
 
 export interface DistributionLines {

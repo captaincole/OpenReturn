@@ -9,7 +9,7 @@ import {
   type HsaDistributionFactValue,
   type W2FactValue,
 } from "../../facts/index.js";
-import { roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import {
   factsInCategory,
   filingStatusOf,
@@ -48,6 +48,12 @@ export interface SectionResult {
   subjectToTax?: number;
   /* Part I is only the spouse's self-only Archer MSA, which leaves the taxpayer's HSA limit alone. */
   spouseSelfOnly?: boolean;
+  /* Part I has positive employer or own Archer MSA contributions. */
+  hasContributions?: boolean;
+  /* Hidden Part I limit (smaller of line 3 and line 4, floored at 0) when line 1 > 0. */
+  employerLimit?: number;
+  /* Whether W-2 box 1 already includes excess employer Archer MSA contributions. */
+  excessEmployerInWages?: boolean;
 }
 
 /* W-2 box 12 code R: employer contributions to an Archer MSA (irs-8853-inst-2025::sec::line-1::b01). */
@@ -62,7 +68,7 @@ function employerContributions(inputs: ResolverInputs): {
   for (const row of factsInCategory(inputs, "wages").filter((fact) => isW2FactKey(fact.key))) {
     const w2 = row.value as W2FactValue;
     const amounts = (w2.box12 ?? [])
-      .filter((entry) => entry.code.toUpperCase() === EMPLOYER_ARCHER_CODE)
+      .filter((entry) => entry.code.toUpperCase() === EMPLOYER_ARCHER_CODE && entry.amount > 0)
       .map((entry) => entry.amount);
     if (amounts.length === 0) continue;
     total = sum(total, ...amounts);
@@ -106,19 +112,29 @@ function coverageGap(
   return undefined;
 }
 
-/* Married filing separately with family coverage: one-half of 75% unless the spouses agree otherwise. */
+/* Married filing separately with family coverage: one-half of 75% unless the spouses agree otherwise, clamped to [0, 1]. */
 function familyShare(inputs: ResolverInputs, periods: ReadonlyArray<ArcherMsaCoveragePeriod>) {
   const separate = filingStatusOf(inputs) === "married_filing_separately";
   if (!separate || !hasFamily(periods)) return undefined;
-  return numberAnswer(inputs.facts, ARCHER_MSA_KEYS.familyLimitShare) ?? MFS_FAMILY_DEFAULT_SHARE;
+  const raw =
+    numberAnswer(inputs.facts, ARCHER_MSA_KEYS.familyLimitShare) ?? MFS_FAMILY_DEFAULT_SHARE;
+  return Math.min(1, atLeast(0, raw));
 }
 
 function partILines(inputs: ResolverInputs): SectionResult {
   const employer = employerContributions(inputs);
   const own = numberAnswer(inputs.facts, ARCHER_MSA_KEYS.ownContributions);
   const periods = archerMsaCoverage(inputs.facts);
-  if (employer.total === undefined && own === undefined && periods === undefined) {
-    return { lines: {}, required: {}, holders: [] };
+  if (!((employer.total ?? 0) > 0 || (own ?? 0) > 0)) {
+    /* Coverage stated without an own-contribution answer: still ask own_contributions so dropping it is reported. */
+    return {
+      lines: {},
+      required:
+        periods !== undefined && own === undefined
+          ? { [ARCHER_MSA_KEYS.ownContributions]: undefined }
+          : {},
+      holders: [],
+    };
   }
   const holders = [
     ...employer.holders,
@@ -127,17 +143,42 @@ function partILines(inputs: ResolverInputs): SectionResult {
   const gap = periods === undefined ? undefined : coverageGap(periods, employer.holders);
   if (gap !== undefined) {
     const lines = Object.fromEntries(PART_I_FIELDS.map((field) => [field, unsupported(gap)]));
-    return { lines, required: {}, holders };
+    return { lines, required: {}, holders, hasContributions: true };
   }
   const barred = (employer.total ?? 0) > 0;
+  const limitation =
+    periods === undefined ? undefined : line3Limitation(periods, familyShare(inputs, periods));
   const compensation = numberAnswer(inputs.facts, ARCHER_MSA_KEYS.compensation);
   const result = partI({
     employerContributions: employer.total,
     ownContributions: own,
-    limitation:
-      periods === undefined ? undefined : line3Limitation(periods, familyShare(inputs, periods)),
+    limitation,
     compensation,
   });
+  const waitJointCoverage =
+    barred &&
+    periods === undefined &&
+    filingStatusOf(inputs) === "married_filing_jointly" &&
+    own !== 0;
+  const line5 = waitJointCoverage ? undefined : result.line5;
+  /*
+   * DECISION (2026-12-06, by the author, 8853-1): excess employer Archer MSA
+   * contributions are employer contributions over the smaller of line 3
+   * (limitation) and line 4 (compensation), following Form 8853 instructions
+   * and Pub. 969 (irs-8853-inst-2025::sec::excess-employer-contributions::b01)
+   * rather than IRC § 106(b)(1) without the § 220(b)(4) compensation cap
+   * (8853-F9). Printed lines 3 and 4 stay blank when line 1 > 0.
+   */
+  const employerLimit =
+    barred && limitation !== undefined && compensation !== undefined
+      ? atLeast(0, Math.min(roundDollars(limitation), roundDollars(compensation)))
+      : undefined;
+  const employerExcess =
+    barred && result.line1 !== undefined && employerLimit !== undefined
+      ? atLeast(0, result.line1 - employerLimit)
+      : undefined;
+  const rawInWages = inputs.factByKey.get(ARCHER_MSA_KEYS.excessEmployerInWages);
+  const excessEmployerInWages = typeof rawInWages === "boolean" ? rawInWages : undefined;
   return {
     expected: ["0.line.2_archer_msa_contributions", "0.line.5_archer_msa_deduction"],
     lines: {
@@ -145,19 +186,24 @@ function partILines(inputs: ResolverInputs): SectionResult {
       "0.line.2_archer_msa_contributions": result.line2,
       "0.line.3_limitation": result.line3,
       "0.line.4_compensation": result.line4,
-      "0.line.5_archer_msa_deduction": result.line5,
+      "0.line.5_archer_msa_deduction": line5,
     },
     required: {
       [ARCHER_MSA_KEYS.ownContributions]: own,
-      ...(barred
-        ? {}
-        : { [ARCHER_MSA_KEYS.coverage]: periods, [ARCHER_MSA_KEYS.compensation]: compensation }),
+      [ARCHER_MSA_KEYS.coverage]: periods,
+      [ARCHER_MSA_KEYS.compensation]: compensation,
+      ...(employerExcess !== undefined && employerExcess > 0
+        ? { [ARCHER_MSA_KEYS.excessEmployerInWages]: excessEmployerInWages }
+        : {}),
     },
     holders,
     spouseSelfOnly:
       periods !== undefined &&
       !hasFamily(periods) &&
       holders.every((holder) => holder === "spouse"),
+    hasContributions: true,
+    employerLimit,
+    excessEmployerInWages,
   };
 }
 
@@ -268,5 +314,8 @@ export function sectionA(
     expected: [...(one.expected ?? []), ...(two.expected ?? [])],
     subjectToTax: two.subjectToTax,
     spouseSelfOnly: one.spouseSelfOnly,
+    hasContributions: one.hasContributions,
+    employerLimit: one.employerLimit,
+    excessEmployerInWages: one.excessEmployerInWages,
   };
 }

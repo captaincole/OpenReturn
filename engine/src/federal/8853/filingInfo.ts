@@ -20,4 +20,14 @@ export interface Form8853FilingInfo extends BaseFilingInfo {
   form8853ArcherSubjectToTax?: number;
   /* Part I is only the spouse's Archer MSA, self-only all year: Form 8889 line 4 leaves it out. */
   form8853ArcherSpouseSelfOnly?: boolean;
+  /*
+   * Hidden Part I contribution limit (smaller of line 3 and line 4, floored at 0)
+   * when an employer contributed and printed lines 3–4 are left blank
+   * (irs-8853-inst-2025::sec::excess-employer-contributions::b01; decision 8853-1).
+   */
+  form8853EmployerLimit?: number;
+  /* Whether W-2 box 1 already includes excess employer Archer MSA contributions. */
+  form8853ExcessEmployerInWages?: boolean;
+  /* Form 1099-SA box 2 (earnings on withdrawn excess Archer MSA contributions), cents kept. */
+  form8853ExcessEarnings?: number;
 }

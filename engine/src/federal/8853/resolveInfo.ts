@@ -2,10 +2,12 @@ import {
   ARCHER_MSA_KEYS,
   getLtcBenefitsFacts,
   isHsaDistributionFactKey,
+  numberAnswer,
   type HsaDistributionFactValue,
 } from "../../facts/index.js";
+import { sum } from "../../money.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import type { AccountHolder } from "./exceptions.js";
+import { isInheritedMaMsaSurvivingSpouse, type AccountHolder } from "./exceptions.js";
 import type { Form8853FilingInfo } from "./filingInfo.js";
 import { sectionA } from "./sectionA.js";
 import { sectionB } from "./sectionB.js";
@@ -16,15 +18,23 @@ export interface Form8853Inputs {
   medicareAdvantage: HsaDistributionFactValue[];
 }
 
-/* Form 1099-SA box 5 sorts each distribution: Section A (Archer MSA) or Section B (MA MSA). */
+/* Form 1099-SA box 5 sorts each distribution: Section A (Archer MSA, or surviving spouse's inherited MA MSA) or Section B (MA MSA). */
 export function msaDistributions(inputs: ResolverInputs): Form8853Inputs {
   const all = inputs.facts
     .filter((fact) => fact.category === "hsa" && isHsaDistributionFactKey(fact.key))
     .map((fact) => fact.value as HsaDistributionFactValue);
   return {
-    archer: all.filter((row) => row.box5 === "Archer MSA"),
-    medicareAdvantage: all.filter((row) => row.box5 === "MA MSA"),
+    archer: all.filter((row) => row.box5 === "Archer MSA" || isInheritedMaMsaSurvivingSpouse(row)),
+    medicareAdvantage: all.filter(
+      (row) => row.box5 === "MA MSA" && !isInheritedMaMsaSurvivingSpouse(row),
+    ),
   };
+}
+
+/* Form 1099-SA box 2 (earnings on withdrawn excess Archer MSA contributions), cents kept; undefined with none. */
+function excessEarningsOf(rows: ReadonlyArray<HsaDistributionFactValue>): number | undefined {
+  const earnings = rows.map((row) => row.box2).filter((box2) => (box2 ?? 0) > 0);
+  return earnings.length > 0 ? sum(...earnings) : undefined;
 }
 
 /* "If both spouses have MSAs", the SSN shown first on the return (irs-8853-inst-2025::sec::specific-instructions::b01). */
@@ -45,14 +55,14 @@ export function resolve8853Info(inputs: ResolverInputs): Form8853FilingInfo {
   const archerMsa = sectionA(inputs, archer);
   const medicareMsa = sectionB(inputs, medicareAdvantage);
   const longTermCare = sectionC(inputs);
-  const contributions =
-    archerMsa.lines["0.line.1_employer_contributions"] !== undefined ||
-    inputs.factByKey.get(ARCHER_MSA_KEYS.ownContributions) !== undefined;
+  const own = numberAnswer(inputs.facts, ARCHER_MSA_KEYS.ownContributions);
+  const hasOwn = (own ?? 0) > 0;
+  const contributions = archerMsa.hasContributions === true || hasOwn;
   const ltc = getLtcBenefitsFacts(inputs.facts).filter((fact) => fact.value.box3 === "per_diem");
   const triggers = inputs.facts
     .filter(
       (fact) =>
-        fact.key === ARCHER_MSA_KEYS.ownContributions ||
+        (hasOwn && fact.key === ARCHER_MSA_KEYS.ownContributions) ||
         (fact.category === "hsa" &&
           isHsaDistributionFactKey(fact.key) &&
           (fact.value as HsaDistributionFactValue).box5 !== "HSA"),
@@ -92,5 +102,8 @@ export function resolve8853Info(inputs: ResolverInputs): Form8853FilingInfo {
     form8853MsaHolders: [...new Set([...archerMsa.holders, ...medicareMsa.holders])],
     form8853ArcherSubjectToTax: archerMsa.subjectToTax,
     form8853ArcherSpouseSelfOnly: archerMsa.spouseSelfOnly,
+    form8853EmployerLimit: archerMsa.employerLimit,
+    form8853ExcessEmployerInWages: archerMsa.excessEmployerInWages,
+    form8853ExcessEarnings: excessEarningsOf(archer),
   };
 }
