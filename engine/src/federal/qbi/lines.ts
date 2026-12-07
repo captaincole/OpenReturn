@@ -219,8 +219,13 @@ export function qbiBeforeExcessBusinessLoss(
   info: QbiInfo,
   business: QbiBusiness,
 ): number | undefined {
+  if (business.qbiGap) return undefined;
   if (business.kind === "business") return businessQbi(form, info, business);
-  if (business.kind === "passThrough") return business.statementQbi;
+  if (business.kind === "passThrough") {
+    return business.statementQbi === undefined
+      ? undefined
+      : business.statementQbi - (business.retirementPlanDeduction ?? 0);
+  }
   if (business.form4797Waits) return undefined;
   if (isFarmRental(business)) return business.farmRentalQbi;
   if (business.scheduleEColumn === undefined) return undefined;
