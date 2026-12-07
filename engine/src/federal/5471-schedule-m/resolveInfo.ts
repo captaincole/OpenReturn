@@ -7,8 +7,9 @@ import {
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { digitsOf } from "../5471/copy.js";
 import { form5471Totals, type Form5471Copy } from "../5471/corporations.js";
+import { scheduleMRate } from "./averageRate.js";
 import type { Form5471ScheduleMCopy, Form5471ScheduleMFilingInfo } from "./filingInfo.js";
-import { SCHEDULE_M_CATEGORIES } from "./lines.js";
+import { SCHEDULE_M_CATEGORIES, scheduleMLines } from "./lines.js";
 
 const normalizedId = (value: string | undefined) => (value ?? "").trim().toUpperCase();
 const normalizedDigits = (value: string | undefined) =>
@@ -86,12 +87,26 @@ export function resolve5471ScheduleMInfo(inputs: ResolverInputs): Form5471Schedu
   const fdes = getForeignDisregardedEntityFacts(inputs.facts);
   const copies: Form5471ScheduleMCopy[] = (totals?.copies ?? [])
     .filter(requiresScheduleM)
-    .map((corporation) => ({
-      key: makeForeignCorporationTransactionsFactKey(corporation.slug),
-      corporation,
-      transactions: stated.find((fact) => fact.slug === corporation.slug)?.value,
-      passThroughGap: passThroughGapOf(corporation, fdes),
-    }));
+    .map((corporation) => {
+      const transactions = stated.find((fact) => fact.slug === corporation.slug)?.value;
+      const passThroughGap = passThroughGapOf(corporation, fdes);
+      const rate = scheduleMRate(corporation.fact);
+      const lines =
+        transactions === undefined
+          ? undefined
+          : scheduleMLines(
+              transactions,
+              passThroughGap === undefined && rate.ok ? rate.rate : undefined,
+            );
+      return {
+        key: makeForeignCorporationTransactionsFactKey(corporation.slug),
+        corporation,
+        transactions,
+        passThroughGap,
+        rate,
+        lines,
+      };
+    });
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_5471_schedule_m",
     fallbacks: [

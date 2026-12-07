@@ -9,14 +9,12 @@
 import { defineForm, type BindingFn } from "../../defineForm.js";
 import { unsupported } from "../../types.js";
 import { filerName, filerSsn } from "../5471/printed.js";
-import { scheduleMRate } from "./averageRate.js";
 import type { Form5471ScheduleMCopy, Form5471ScheduleMFilingInfo } from "./filingInfo.js";
 import {
   PAYMENTS_TOTAL_LINE,
   RECEIPTS_TOTAL_LINE,
   SCHEDULE_M_COLUMNS,
   SCHEDULE_M_ROWS,
-  scheduleMLines,
   type ScheduleMColumn,
 } from "./lines.js";
 import type { Form5471ScheduleM } from "./types.js";
@@ -44,8 +42,7 @@ const fromCopy =
  * the currency code and the rate by the divide-by convention, "CAD 1.3980".
  */
 function currencyAndRate(copy: Form5471ScheduleMCopy) {
-  const rate = scheduleMRate(copy.corporation.fact);
-  return rate.ok ? `${rate.code} ${rate.printed}` : unsupported(rate.gap);
+  return copy.rate.ok ? `${copy.rate.code} ${copy.rate.printed}` : unsupported(copy.rate.gap);
 }
 
 /*
@@ -57,18 +54,16 @@ const amountBox =
   (line: number, column: ScheduleMColumn): Fn =>
   (_, info) => {
     const copy = copyOf(info);
-    if (copy?.transactions === undefined) return undefined;
+    if (copy?.transactions === undefined || copy.lines === undefined) return undefined;
+    const value = copy.lines[line]?.[column];
     if (copy.passThroughGap !== undefined) {
-      const stated = scheduleMLines(copy.transactions, undefined)[line]?.[column];
       const isTotal = line === RECEIPTS_TOTAL_LINE || line === PAYMENTS_TOTAL_LINE;
-      return stated !== undefined || isTotal ? unsupported(copy.passThroughGap) : undefined;
+      return value !== undefined || isTotal ? unsupported(copy.passThroughGap) : undefined;
     }
-    const rate = scheduleMRate(copy.corporation.fact);
-    if (!rate.ok) {
-      const stated = scheduleMLines(copy.transactions, undefined)[line]?.[column];
-      return stated === undefined ? undefined : unsupported(rate.gap);
+    if (!copy.rate.ok) {
+      return value === undefined ? undefined : unsupported(copy.rate.gap);
     }
-    return scheduleMLines(copy.transactions, rate.rate)[line]?.[column];
+    return value;
   };
 
 /* Lines 1 to 30 are on page 1, lines 31 to 34 on page 2. */
