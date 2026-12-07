@@ -21,7 +21,7 @@ const LINE_2_FIELD = "0.part1.2_facility_placed_in_service_date";
 /* The comb boxes of line 4: 2 for the latitude's degrees, 3 for the longitude's, 6 after the point. */
 const LATITUDE_DIGITS = 2;
 const LONGITUDE_DIGITS = 3;
-const COORDINATE_PLACES = 6;
+export const COORDINATE_PLACES = 6;
 
 /* Line 4 (line-4::b01, "Enter the coordinates of the facility"): the sign box, the whole degrees, the digits after the point. */
 function coordinate(prefix: string, degrees: number, wholeDigits: number): Cells {

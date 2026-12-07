@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   GUAM_CNMI_ALLOCATION_KEY,
+  makeTraditionalIraFactKey,
   makeW2FactKey,
   type GuamCnmiAllocationFactValue,
   type W2FactValue,
@@ -148,6 +149,78 @@ describe("Form 5074 who files", () => {
     expect(run.files(FORM)).toBe(true);
     expect(run.missing()).toEqual([GUAM_CNMI_ALLOCATION_KEY]);
   });
+
+  it("waits when residency holds, neither territory meets $5,000, and a net-income entry omits grossIncome", () => {
+    for (const entry of [
+      { business: { amount: 2000 }, selfEmploymentIncome: 2000 },
+      { capitalGain: { amount: 1500 } },
+      { otherGains: { amount: -500 } },
+      { rentalAndPassThrough: { amount: 1000 } },
+      { farm: { amount: -1000 }, selfEmploymentIncome: -1000 },
+    ]) {
+      const run = evaluate(withAllocation({ guam: entry, cnmi: undefined }));
+      expect(run.files(FORM)).toBe(true);
+      expect(run.missing()).toEqual([GUAM_CNMI_ALLOCATION_KEY]);
+      expect(run.value("0.line.6_business_income_col_a")).toBeUndefined();
+      expect(run.value("0.line.7_capital_gain_col_a")).toBeUndefined();
+      expect(run.value("0.line.8_other_gains_col_a")).toBeUndefined();
+      expect(run.value("0.line.11_rental_royalties_col_a")).toBeUndefined();
+      expect(run.value("0.line.12_farm_income_col_a")).toBeUndefined();
+    }
+  });
+
+  it("an explicit must_file_5074 decision overrides waiting for omitted grossIncome", () => {
+    const facts = withAllocation({
+      guam: { business: { amount: 2000 }, selfEmploymentIncome: 2000 },
+      cnmi: undefined,
+    });
+    const filed = evaluate(facts, [
+      ...beraDecisions,
+      decision("decisions.scope.must_file_5074", true),
+    ]);
+    expect(filed.files(FORM)).toBe(true);
+    expect(filed.missing()).toEqual([]);
+    expect(filed.value("0.line.6_business_income_col_a")).toBe(2000);
+
+    const off = evaluate(facts, [
+      ...beraDecisions,
+      decision("decisions.scope.must_file_5074", false),
+    ]);
+    expect(off.files(FORM)).toBe(false);
+    expect(off.missing()).toEqual([]);
+  });
+
+  it("does not wait for omitted grossIncome when residency excludes filing or the other territory meets $5,000", () => {
+    const bonaFide = evaluate(
+      withAllocation({
+        bonaFideResidentAllYear: true,
+        guam: { business: { amount: 2000 }, selfEmploymentIncome: 2000 },
+        cnmi: undefined,
+      }),
+    );
+    expect(bonaFide.files(FORM)).toBe(false);
+    expect(bonaFide.missing()).toEqual([]);
+
+    const otherMeets = evaluate(
+      withAllocation({
+        guam: { wages: 5000 },
+        cnmi: { capitalGain: { amount: 1000 } },
+      }),
+    );
+    expect(otherMeets.files(FORM)).toBe(true);
+    expect(otherMeets.missing()).toEqual([]);
+    expect(otherMeets.value("0.line.1_wages_col_a")).toBe(5000);
+    expect(otherMeets.value("0.line.7_capital_gain_col_b")).toBe(1000);
+
+    const underThreshold = evaluate(
+      withAllocation({
+        guam: { business: { amount: 2000, grossIncome: 4999 }, selfEmploymentIncome: 2000 },
+        cnmi: undefined,
+      }),
+    );
+    expect(underThreshold.files(FORM)).toBe(false);
+    expect(underThreshold.missing()).toEqual([]);
+  });
 });
 
 describe("Form 5074 no facts, nothing changes", () => {
@@ -210,5 +283,41 @@ describe("Form 5074 waits and gaps", () => {
     const guam = { ...beraAllocation.guam, educatorExpenses: 300 };
     const run = evaluate(withAllocation({ guam }));
     expect(run.field("0.line.17_educator_expenses_col_a")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("taxable refunds on line 4 more than Schedule 1 line 1 are a gap", () => {
+    const guam = { ...beraAllocation.guam, taxableRefunds: 500 };
+    const run = evaluate(withAllocation({ guam }));
+    expect(run.field("0.line.4_taxable_refunds_col_a")).toMatchObject(UNSUPPORTED);
+    expect(run.field("0.line.16_total_income_col_a")).toMatchObject(UNSUPPORTED);
+    expect(run.field("0.line.30_adjusted_gross_income_col_a")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("spouse-only traditional IRA contributions on a joint return make line 25 a gap", () => {
+    const taxpayerIraKey = makeTraditionalIraFactKey("taxpayer");
+    const spouseIraFact: TaxFactRow = {
+      id: "f-spouse-ira",
+      userId: BERA_USER_ID,
+      taxYear: BERA_TAX_YEAR,
+      category: "retirement",
+      key: makeTraditionalIraFactKey("spouse"),
+      value: { contributions: 7000 },
+      sourceNote: "test",
+      createdAt: "2026-11-28T00:00:00Z",
+    };
+    const facts = [...beraFacts.filter((fact) => fact.key !== taxpayerIraKey), spouseIraFact];
+    const jointDecisions = beraDecisions.map((row) =>
+      row.decisionKey === "decisions.scope.filing_status"
+        ? { ...row, decision: "married_filing_jointly" }
+        : row,
+    );
+    const run = evaluate(facts, jointDecisions);
+    expect(run.field("0.line.25_ira_deduction_col_a")).toMatchObject(UNSUPPORTED);
+    expect(run.field("0.line.29_total_adjustments_col_a")).toMatchObject(UNSUPPORTED);
+    expect(run.field("0.line.30_adjusted_gross_income_col_a")).toMatchObject(UNSUPPORTED);
+
+    // On a single return, a spouse IRA fact does not apply and line 25 stays blank.
+    const singleRun = evaluate(facts, beraDecisions);
+    expect(singleRun.value("0.line.25_ira_deduction_col_a")).toBeUndefined();
   });
 });

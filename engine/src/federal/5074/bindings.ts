@@ -42,15 +42,14 @@ const partIOf = (key: keyof Form5074PartI, returnLine: string): ColumnLine =>
 
 /*
  * Lines 1 to 15 (irs-5074-form-2025::sec::face-part-i::b01), with the return
- * line that holds each amount whole. Lines 4, 6 to 8, 11, 12 and 15 have
- * none: a gain or a loss can be more than the net line, and the engine has no
- * Schedule 1 line 1 (QUESTIONS.md).
+ * line that holds each amount whole. Lines 6 to 8, 11, 12 and 15 have none:
+ * a gain or a loss can be more than the net line (QUESTIONS.md).
  */
 const PART_I_LINES: ReadonlyArray<[string, ColumnLine]> = [
   ["1_wages", partIOf("line1", "form-1040.line.1z")],
   ["2_taxable_interest", partIOf("line2", "form-1040.line.2b")],
   ["3_ordinary_dividends", partIOf("line3", "form-1040.line.3b")],
-  ["4_taxable_refunds", fromPartI("line4")],
+  ["4_taxable_refunds", partIOf("line4", "schedule-1.0.line.1")],
   ["5_alimony_received", partIOf("line5", "schedule-1.0.line.2a")],
   ["6_business_income", fromPartI("line6")],
   ["7_capital_gain", fromPartI("line7")],

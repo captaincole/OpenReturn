@@ -36,12 +36,16 @@ export const withPlant = (value: AdvancedManufacturingFacilityFactValue) =>
 export const decision = (key: string, value: unknown): AIDecisionRow =>
   decisionRow({ userId: bran.userId, taxYear: 2025, key, decision: value, rationale: "test" });
 
-/* A section 48C project (Form 3468 Part III) at an address. */
-export function section48cProperty(address?: string): TaxFactRow {
+/* A section 48C project (Form 3468 Part III) at an address and/or coordinates. */
+export function section48cProperty(
+  address?: string,
+  coordinates?: { latitude: number; longitude: number },
+): TaxFactRow {
   const value: InvestmentCreditPropertyFactValue = {
     facility: {
       propertyType: "Advanced energy project",
       address,
+      coordinates,
       constructionBegan: "2024-06-01",
       placedInService: "2025-06-01",
       netOutputUnder1Mw: "no",
