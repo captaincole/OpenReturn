@@ -23,6 +23,8 @@ export interface Form3547FilingInfo extends BaseFilingInfo {
   agTransportDeductedOn?: CaAgTransportDeductedOn;
   /* The costs were paid through a disregarded single member LLC. */
   agTransportThroughSmllc?: boolean;
+  /* A prior-year carryover on line 5 came from a disregarded single member LLC (R&TC 17039(g)(2)). */
+  agTransportCarryoverThroughSmllc?: boolean;
   /* Line 3, one entry per entity with a credit above 0 or not stated yet; empty when the form does not file. */
   agTransportPassThroughRows?: AgTransportPassThroughRow[];
   /* Line 5: the carryover from 2024; undefined while it waits. */
