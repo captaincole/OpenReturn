@@ -30,6 +30,7 @@ export interface CompetesCarryover {
   yearEarned: number;
   /* As stated, with cents; above 0. */
   amount: number;
+  throughDisregardedSmllc: boolean;
 }
 
 /* Part III, checked: line 10b is at most line 10a. */
