@@ -15,9 +15,7 @@ export const FORM_8867_KEYS = {
    * The header: "the paid tax return preparer who determined the taxpayer's
    * eligibility ... even if the preparer is not the tax return preparer
    * signing the tax return" (irs-8867-inst-2025::sec::specific-instructions::b01).
-   * A Form8867PreparerFactValue. When it is not stated, the header reads the
-   * name and PTIN of FTB 3596's preparer (CA_EITC_DUE_DILIGENCE_KEYS.preparer),
-   * so a preparer of both returns is stated once.
+   * A Form8867PreparerFactValue.
    */
   preparer: "form_8867.preparer",
   /* Lines 1 to 15: the preparer's answers. A Form8867AnswersFactValue. */

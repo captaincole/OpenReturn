@@ -4,7 +4,7 @@
  * resolver asks for the fact again.
  */
 
-import { CA_EITC_DUE_DILIGENCE_KEYS, FORM_8867_KEYS } from "../../facts/index.js";
+import { FORM_8867_KEYS } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { NOT_APPLICABLE, type Answers, type Preparer } from "./lines.js";
 
@@ -29,13 +29,11 @@ function rawOf(inputs: ResolverInputs, key: string): Raw | undefined {
 }
 
 /*
- * The header's preparer: Form 8867's own fact, else the name and PTIN of FTB
- * 3596's preparer, who determined the California EITC on the same return.
- * Undefined while neither fact is stated.
+ * The header's preparer: Form 8867's own fact, undefined while it is not
+ * stated.
  */
 export function preparerOf(inputs: ResolverInputs): Preparer | undefined {
-  const raw =
-    rawOf(inputs, FORM_8867_KEYS.preparer) ?? rawOf(inputs, CA_EITC_DUE_DILIGENCE_KEYS.preparer);
+  const raw = rawOf(inputs, FORM_8867_KEYS.preparer);
   if (raw === undefined) return undefined;
   return { name: filled(raw.name), ptin: filled(raw.ptin) };
 }

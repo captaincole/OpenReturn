@@ -9,11 +9,10 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
-import { claimOf, claimsOf, form8862Attached, hohClaim } from "./claims.js";
+import { claimOf, form8862Attached, hohClaim, onlyHohClaim } from "./claims.js";
 import type { Form8867Figured, Form8867FilingInfo } from "./filingInfo.js";
 import {
   TAX_YEAR_DIGITS,
-  claimsOnlyHoh,
   creditQuestionLine,
   ctcResidencyLine,
   documentsLine,
@@ -73,7 +72,7 @@ const inPart = (claim: keyof Claims, rule: Rule) =>
   );
 
 /* Lines 2 and 7 (and 7a after a denial): N/A for a return that claims only head of household. */
-const onlyHohOf = ({ form, info }: Question) => claimsOnlyHoh(claimsOf(form, info));
+const onlyHohOf = ({ form, info }: Question) => onlyHohClaim(form, info);
 
 /*
  * One question's boxes: the box of the choice is checked and the others are
