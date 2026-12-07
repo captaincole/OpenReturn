@@ -98,6 +98,7 @@ export const CAPROCK_SOLAR: CleanElectricityFacilityFactValue = {
   coordinates: { latitude: 32.718342, longitude: -100.917226 },
   constructionBegan: "2024-09-16",
   placedInService: "2025-03-10",
+  locatedInUsOrTerritory: true,
   netOutputUnder1Mw: true,
   prevailingWageAndApprenticeship: false,
   energyCommunity: true,

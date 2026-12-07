@@ -11,8 +11,10 @@ import {
   makeInvestmentCreditPropertyFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makeTrustK1FactKey,
   type CleanElectricityFacilityFactValue,
   type PartnershipK1FactValue,
+  type TrustK1FactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { form7211Bindings } from "../../../../src/federal/7211/bindings.js";
@@ -70,6 +72,17 @@ const windFacts = [
     allInvestmentAtRisk: true,
     partnershipBasisAtStart: 40000,
   }),
+];
+
+const trustK1 = (boxes: TrustK1FactValue["boxes"]): TrustK1FactValue => ({
+  form: "1041",
+  entityName: "Brannock Family Trust",
+  entityEin: "00-0007214",
+  boxes,
+});
+const trustFacts = (boxes: TrustK1FactValue["boxes"]) => [
+  row("k1", makeTrustK1FactKey("brannock-trust"), trustK1(boxes)),
+  row("k1", makeK1HoldingFactKey("brannock-trust"), { owner: "taxpayer" }),
 ];
 
 function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = tad.decisions) {
@@ -278,6 +291,41 @@ describe("waits and gaps", () => {
       passive: false,
     });
     const run = evaluate([...tad.facts, stated]);
+    expect(isGap(run.field("form-3800", `${LINE_1GG}_col_e`))).toBe(true);
+  });
+
+  it("a statement-only Form 1041 K-1 box 13 code E credit: line 10 and line 11 are gaps", () => {
+    const facts = [...tad.facts, ...trustFacts([{ box: "13", code: "E" }])];
+    const info = infoOf(facts);
+    expect(info.form7211Copies?.map((copy) => copy.key)).toEqual([
+      FACILITY_KEY,
+      "pass_through_credits",
+    ]);
+    const bindings = form7211Bindings();
+    const second = { ...info, form7211CopyIndex: 1 };
+    const line10 = bindings["1.part2.10_passthrough_credit"]!({}, second);
+    const line11 = bindings["1.part2.11_add_lines_9_10"]!({}, second);
+    expect(isGap(line10)).toBe(true);
+    expect(isGap(line11)).toBe(true);
+    expect((line10 as { reason?: string }).reason).toContain("Brannock Family Trust");
+  });
+
+  it("a Form 1041 K-1 box 13 code E with explicit $0 does not create a pass-through copy", () => {
+    const facts = [...tad.facts, ...trustFacts([{ box: "13", code: "E", amount: 0 }])];
+    expect(infoOf(facts).form7211Copies?.map((copy) => copy.key)).toEqual([FACILITY_KEY]);
+  });
+
+  it("missing locatedInUsOrTerritory: the facility waits on Form 7211 and Form 3800", () => {
+    const facts = withFacility({ locatedInUsOrTerritory: undefined as unknown as boolean });
+    const run = evaluate(facts);
+    expect(run.missing("form-7211")).toEqual([FACILITY_KEY]);
+    expect(run.missing("form-3800")).toContain(FACILITY_KEY);
+  });
+
+  it("facility outside the United States and U.S. territories: line 11 and Form 3800 line 1gg are gaps", () => {
+    const facts = withFacility({ locatedInUsOrTerritory: false });
+    const run = evaluate(facts);
+    expect(isGap(run.field("form-7211", "1.part2.11_add_lines_9_10"))).toBe(true);
     expect(isGap(run.field("form-3800", `${LINE_1GG}_col_e`))).toBe(true);
   });
 });
