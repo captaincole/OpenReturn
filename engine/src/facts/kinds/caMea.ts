@@ -109,8 +109,9 @@ export interface CaMeaIncomeRow {
    * worked in the former MEA, ::part-i-individual-income-and-expense-items::b01)
    * and for a pass-through entity (the entity's MEA apportionment percentage,
    * ::part-ii-pass-through-income-or-loss::b02), as a decimal from 0 to 1. The
-   * trade or business lines take Section A line 4 instead
-   * (::part-iii-taxpayer-s-trade-or-business::b02), so they leave it out.
+   * trade or business lines take Section A line 4 when omitted
+   * (::part-iii-taxpayer-s-trade-or-business::b02), or 1 when that activity or
+   * asset was conducted or used entirely within the former MEA (::b01).
    */
   percentage?: number;
 }
@@ -127,6 +128,15 @@ export const CA_MEA_KEYS = {
    * A number; 0 when none.
    */
   hiringCreditCarryover: "prior_year.ca_mea_hiring_credit_carryover",
+  /*
+   * A boolean: a prior-year carryover on Schedule Z line 6B column (b)
+   * includes a credit generated before January 1, 2016. The 10-year carryover
+   * period (::expired-mea-credits-carryover-period::b01, ::credit-limitations::b01)
+   * means 2014-or-earlier credits expired before 2025 (unless extended by
+   * prior $5,000,000 limitation years) and 2015-vintage credits expire after
+   * 2025. Absent: the carryover is from 2016 or 2017.
+   */
+  carryoverPre2016: "ca_mea.carryover_pre_2016",
 } as const;
 
 export const CA_MEA_CATEGORY = "other";

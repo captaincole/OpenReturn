@@ -71,9 +71,9 @@ function businessOf(inputs: ResolverInputs): MeaBusiness | undefined {
   };
 }
 
-/* A row's column (b): its own share, or Section A line 4 for a trade or business line. */
+/* A row's column (b): its own share, or Section A line 4 for a trade or business line that omits it. */
 const percentageOf = (row: CaMeaIncomeRow, apportionment: number | undefined) =>
-  TRADE_LINES.has(row.line) ? apportionment : share(row.percentage);
+  TRADE_LINES.has(row.line) ? (share(row.percentage) ?? apportionment) : share(row.percentage);
 
 /*
  * The rows wait on an answer: they are not stated, or a wage, employee
@@ -115,7 +115,8 @@ function businessComplete(business: MeaBusiness, rows: CaMeaIncomeRow[] | undefi
     business.totalAssets,
   ];
   const needsSectionA =
-    business.operatesBusiness || (rows ?? []).some((row) => TRADE_LINES.has(row.line));
+    business.operatesBusiness ||
+    (rows ?? []).some((row) => TRADE_LINES.has(row.line) && share(row.percentage) === undefined);
   return (
     named.every((each) => each !== undefined) &&
     (!business.operatesBusiness || operator.every((each) => each !== undefined)) &&
@@ -181,6 +182,7 @@ export function resolve3808Info(inputs: ResolverInputs): Form3808FilingInfo {
   const business = businessOf(inputs);
   const rows = getCaMeaIncomeRows(inputs.facts);
   const hiring = num(inputs, CA_MEA_KEYS.hiringCreditCarryover);
+  const hasCarryover = (hiring ?? 0) > 0;
   return {
     mustFile: { "form-3808": resolution },
     /* The business while it is missing or not complete, the income rows, and the carryover. */
@@ -196,5 +198,7 @@ export function resolve3808Info(inputs: ResolverInputs): Form3808FilingInfo {
     meaBusiness: business,
     meaBusinessIncome: businessIncomeOf(rows, business),
     meaHiringCarryover: hiring === undefined ? undefined : Math.max(0, hiring),
+    meaCarryoverPre2016:
+      hasCarryover && inputs.factByKey.get(CA_MEA_KEYS.carryoverPre2016) === true,
   };
 }

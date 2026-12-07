@@ -46,13 +46,16 @@ folder's `DECISIONS.md`.
 
 ## Should we do this now
 
-3. **Carryover periods are not checked.** The fact holds one total with no
-   year of origin. A part from 2014 or earlier ran out by 2024, and a part
-   from 2015 to 2017 is still good (above). The engine takes the carryover as
-   last year's line 6B column (g) states it, as FTB 3807 and FTB 3809 do.
-   Not now: checking it needs the year of each part, which is pattern change
-   3. Dollars: yes, for a part whose ten years are over, unless the taxpayer
-   left it off last year's form.
+3. **Carryover periods are guarded.** The carryover fact holds one total with no
+   year of origin. A part from 2014 or earlier ran out by 2024 (unless
+   extended by prior $5,000,000 limitation years), and a part from 2015
+   expires after 2025; parts from 2016 or 2017 can still be carried to 2026
+   (above). An optional boolean (`ca_mea.carryover_pre_2016`) flags a carryover
+   that includes a credit generated before January 1, 2016, returning an
+   unsupported gap in `hiringCarryoverOf` (`figures.ts`) because the engine
+   does not track origination years or extensions and repealed R&TC 17053.47
+   is absent from the library. Absent that flag, the engine takes the carryover
+   as last year's line 6B column (g) states it.
 4. **Line 1b is blank, not 0, below $5,000,000.** "If you make this election
    on form FTB 3870, enter the amount of credit that would have otherwise been
    available to reduce tax in this tax year but for the $5,000,000 credit
@@ -90,13 +93,15 @@ folder's `DECISIONS.md`.
    table). The engine keeps one rule with FTB 3807. Dollars: under $1 for each
    $10,000 of income, more tax only when the lines fall in different table
    rows.
-8. **The SIC code is printed, not checked.** "Only taxpayers with
+8. **Non-qualifying 1987 SIC codes are guarded.** "Only taxpayers with
    establishments in these industry codes qualify for the MEA hiring credit"
    (SIC 0211 to 0291, 0723, 2011 to 3999,
    `::standard-industrial-classification-manual-1987-edition-partial-listing::b03`).
-   Not now: the credit qualified in the year it arose, so the engine prints
-   the stated code and does not test it. Dollars: none for a carryover that
-   was allowed.
+   Repealed R&TC 17053.47 is absent from the library to confirm whether a
+   non-qualifying current-year SIC code disallows a prior-year carryover, so
+   `meaReturnGap` (`figures.ts`) checks `isQualifyingMeaSicCode` and returns an
+   unsupported gap whenever a stated `sicCode` is outside those four-digit
+   ranges while still printing the stated code on the header.
 9. **Items E to H for an operator only.** "Investors of pass-through entities,
    complete items A through D" (`::form-ftb-3808-instructions-for-items-a-through-h::b01`).
    Done: the SIC code sits above item A and is printed for both. Items E to H
@@ -155,9 +160,9 @@ Proposals for a discussion.
   cannot hold a second one, so nothing is dropped.
 - Worksheet I, Section B takes any number of income rows; the form prints only
   the total on Schedule Z lines 1 and 3.
-- Schedule P (540) Section A2: the engine fills lines 6 to 8. When the credits
-  before code 211 fill all three, code 211 would go on line 9, and the credit
-  is unsupported (`NO_SECTION_A2_LINE`, `creditUsed.ts`).
+- Schedule P (540) Section A2: the engine fills lines 6 to 9. When four credits
+  before code 211 fill lines 6 to 9, code 211 needs a continuation statement,
+  which the engine does not write (`NO_SECTION_A2_LINE`, `creditUsed.ts`).
 
 ## Second opinions
 

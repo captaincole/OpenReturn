@@ -36,6 +36,18 @@ export const BUSINESS_CREDIT_LIMIT = 5_000_000;
 export const WHOLLY_WITHIN_MEA = 1;
 
 /*
+ * Qualifying 1987 SIC codes for the MEA hiring credit: 0211 through 0291,
+ * 0723, or 2011 through 3999
+ * (ca-3808-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03).
+ */
+export function isQualifyingMeaSicCode(sicCode: string): boolean {
+  const trimmed = sicCode.trim();
+  if (!/^\d{4}$/.test(trimmed)) return false;
+  const code = Number(trimmed);
+  return (code >= 211 && code <= 291) || code === 723 || (code >= 2011 && code <= 3999);
+}
+
+/*
  * Worksheet I, Section A line 4 is FTB 3807's rule word for word: "1/2 of
  * line 3", each factor "column (b) ÷ column (a)", and "Factors with zero
  * balances in the totals of column (a) will not be included"

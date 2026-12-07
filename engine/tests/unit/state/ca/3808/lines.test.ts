@@ -13,6 +13,7 @@ import {
   apportioned,
   averageApportionment,
   creditOffered,
+  isQualifyingMeaSicCode,
   meaBusinessIncome,
   scheduleZPartI,
   scheduleZPartII,
@@ -142,5 +143,27 @@ describe("Schedule Z Part II limits", () => {
 
   it("the business credit limit is $5,000,000", () => {
     expect(BUSINESS_CREDIT_LIMIT).toBe(5_000_000);
+  });
+
+  it("validates qualifying 1987 SIC codes (0211-0291, 0723, 2011-3999)", () => {
+    for (const valid of ["0211", "0251", "0291", "0723", "2011", "3441", "3999"]) {
+      expect(isQualifyingMeaSicCode(valid)).toBe(true);
+    }
+    for (const invalid of [
+      "0210",
+      "0292",
+      "0722",
+      "0724",
+      "2010",
+      "4000",
+      "5812",
+      "7371",
+      "211",
+      "34410",
+      "abcd",
+      "",
+    ]) {
+      expect(isQualifyingMeaSicCode(invalid)).toBe(false);
+    }
   });
 });
