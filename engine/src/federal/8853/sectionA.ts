@@ -126,7 +126,15 @@ function partILines(inputs: ResolverInputs): SectionResult {
   const own = numberAnswer(inputs.facts, ARCHER_MSA_KEYS.ownContributions);
   const periods = archerMsaCoverage(inputs.facts);
   if (!((employer.total ?? 0) > 0 || (own ?? 0) > 0)) {
-    return { lines: {}, required: {}, holders: [] };
+    /* Coverage stated without an own-contribution answer: still ask own_contributions so dropping it is reported. */
+    return {
+      lines: {},
+      required:
+        periods !== undefined && own === undefined
+          ? { [ARCHER_MSA_KEYS.ownContributions]: undefined }
+          : {},
+      holders: [],
+    };
   }
   const holders = [
     ...employer.holders,

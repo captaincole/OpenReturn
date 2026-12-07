@@ -369,6 +369,20 @@ describe("8853-F7: zero-dollar Archer MSA contribution inputs do not trigger For
     const neg = evaluate([w2([{ code: "R", amount: -100 }])], [SINGLE]);
     expect(neg.files(FORM)).toBe(false);
   });
+
+  it("reports missing own_contributions when coverage is stated on a filing Form 8853, but not when own_contributions = 0", () => {
+    const coverage = answer(ARCHER_MSA_KEYS.coverage, [
+      { months: 12, coverage: "self-only", annualDeductible: 3500 },
+    ]);
+    const dist = [sa("d", { box1: 500 }), answer(ARCHER_MSA_KEYS.qualifiedMedicalExpenses, 500)];
+    const missingOwn = evaluate([wagesNoCodeR, coverage, ...dist], [SINGLE]);
+    expect(missingOwn.missing()).toContain(ARCHER_MSA_KEYS.ownContributions);
+    const zeroOwn = evaluate(
+      [wagesNoCodeR, coverage, answer(ARCHER_MSA_KEYS.ownContributions, 0), ...dist],
+      [SINGLE],
+    );
+    expect(zeroOwn.missing()).not.toContain(ARCHER_MSA_KEYS.ownContributions);
+  });
 });
 
 describe("8853-F8: MFS family limit share is clamped to [0, 1]", () => {
