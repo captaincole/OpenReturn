@@ -18,6 +18,7 @@ import {
   DIFFERENTIAL_WAGE_SOURCE_FORM,
   differentialWageCreditByActivity,
   getGeneralBusinessCreditFacts,
+  underReemploymentOrderOf,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
@@ -53,33 +54,62 @@ const source = (key: string, amount: Cell, activity?: EmployerActivity): CreditS
 const none = { sources: [] as CreditSource[], missing: [] as string[] };
 
 /*
- * Line 2 as Form 3800 sources, and the answers they wait on (the material
- * participation of each employer). None while Form 8932 does not file, and
- * a gap while the decision and the reduction disagree.
+ * Form 8932's side of Form 3800 Part III line 1w:
+ * - When on-return employee facts exist alongside a stated own-employee Form
+ *   8932 credit, the stated credit becomes STATED_TWICE_GAP regardless of
+ *   mustFile or USERRA final-order status so no stated own credit bypasses
+ *   Form 8932.
+ * - Without employee facts, a stated own-employee Form 8932 credit is
+ *   disallowed (dropped) when underReemploymentOrder is true (IRC § 45P(d));
+ *   pass-through credits stay (decision A138). Without employee facts and with
+ *   underReemploymentOrder false or omitted, the stated credit passes through
+ *   as already figured on the source form (preserving jon and stated-credit
+ *   callers).
+ * - Otherwise, emits Form 8932 line 2 as Form 3800 sources (and any material
+ *   participation answers they wait on), or DECISION_CONFLICT_GAP when the
+ *   explicit decision declines Form 8932 while wages are reduced.
  */
-export function differentialWageSourcesOf(inputs: ResolverInputs): {
-  sources: CreditSource[];
-  missing: string[];
-} {
+export function withForm8932(
+  inputs: ResolverInputs,
+  stated: CreditSource[],
+): { stated: CreditSource[]; sources: CreditSource[]; missing: string[] } {
+  const { employees, unplacedKeys, malformedKeys } = employeesOnReturn(inputs);
+  const hasEmployees = employees.length > 0 || unplacedKeys.length > 0 || malformedKeys.length > 0;
+  const ownStatedKeys = new Set(
+    getGeneralBusinessCreditFacts(inputs.facts)
+      .filter(
+        ({ value }) =>
+          value.line === PART_III_LINE &&
+          value.sourceForm === DIFFERENTIAL_WAGE_SOURCE_FORM &&
+          value.passThroughEin === undefined,
+      )
+      .map(({ key }) => key),
+  );
+  if (hasEmployees && ownStatedKeys.size > 0) {
+    const kept = stated.map((each) =>
+      ownStatedKeys.has(each.credit.key)
+        ? { ...each, credit: { ...each.credit, amount: gap(STATED_TWICE_GAP) } }
+        : each,
+    );
+    return { stated: kept, ...none };
+  }
+  if (!hasEmployees && underReemploymentOrderOf(inputs.facts) === true && ownStatedKeys.size > 0) {
+    const kept = stated.filter((each) => !ownStatedKeys.has(each.credit.key));
+    return { stated: kept, ...none };
+  }
   const info = resolve8932Info(inputs);
-  const { employees, unplacedKeys } = employeesOnReturn(inputs);
   const firstKey = employees[0]?.key ?? unplacedKeys[0] ?? "";
   if (info.mustFile?.["form-8932"]?.value !== true) {
     const byActivity = differentialWageCreditByActivity(inputs.facts, isJointForActivities(inputs));
     const reduced = sum(...byActivity.values()) > 0;
     return reduced
-      ? { sources: [source(firstKey, gap(DECISION_CONFLICT_GAP(firstKey)))], missing: [] }
-      : none;
+      ? { stated, sources: [source(firstKey, gap(DECISION_CONFLICT_GAP(firstKey)))], missing: [] }
+      : { stated, ...none };
   }
   const lines = info.differentialWage?.lines;
-  if (lines === undefined) return none;
-  if (isGap(lines)) return { sources: [source(firstKey, lines)], missing: [] };
-  const statedTwice = getGeneralBusinessCreditFacts(inputs.facts).some(
-    ({ value }) =>
-      value.sourceForm === DIFFERENTIAL_WAGE_SOURCE_FORM && value.passThroughEin === undefined,
-  );
-  if (statedTwice) return { sources: [source(firstKey, gap(STATED_TWICE_GAP))], missing: [] };
-  return placedSources(inputs, employees);
+  if (lines === undefined) return { stated, ...none };
+  if (isGap(lines)) return { stated, sources: [source(firstKey, lines)], missing: [] };
+  return { stated, ...placedSources(inputs, employees) };
 }
 
 /* The nonpassive activities' part of line 2 as one source, and each passive activity's as its own. */

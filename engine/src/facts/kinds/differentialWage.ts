@@ -24,8 +24,6 @@
  */
 
 import { line2ByActivity, lines1To2, type EmployeePayments } from "../../federal/8932/lines.js";
-import { sum } from "../../money.js";
-import { statedWageCreditsByBusiness } from "./generalBusinessCredit.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -34,6 +32,19 @@ export interface DifferentialWageEmployeeFactValue extends EmployeePayments {
   name: string;
   /* The fact key of the business ("business.<id>") or farm ("farm.<id>") that pays the wages. */
   activityKey: string;
+  /*
+   * True when any of the employee's eligible differential wage payments were
+   * capitalized (for example, into cost of goods sold, depreciable property
+   * basis, or section 263A costs) rather than deducted on Schedule C line 26 or
+   * Schedule F line 22 (IRC § 280C(a); 26 CFR § 1.280C-1; irs-8932-form-2025::sec::line-2::b01).
+   */
+  wagesCapitalized?: boolean;
+  /*
+   * True when the employer is treated as a single employer with another person
+   * under IRC § 414(b), (c), (m), or (o) (IRC § 45P(b)(1), (3);
+   * irs-8932-form-2025::sec::controlled-groups::b01).
+   */
+  controlledGroup?: boolean;
 }
 
 export interface DifferentialWageEmployeeFact {
@@ -72,6 +83,9 @@ export function isDifferentialWageEmployeeFactKey(key: string): boolean {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
+const isOptionalBoolean = (value: unknown): boolean =>
+  value === undefined || typeof value === "boolean";
+
 function isEmployee(value: unknown): value is DifferentialWageEmployeeFactValue {
   if (!isRecord(value)) return false;
   return (
@@ -80,7 +94,9 @@ function isEmployee(value: unknown): value is DifferentialWageEmployeeFactValue 
     typeof value.differentialWagePayments === "number" &&
     Number.isFinite(value.differentialWagePayments) &&
     value.differentialWagePayments >= 0 &&
-    typeof value.employedPrior91Days === "boolean"
+    typeof value.employedPrior91Days === "boolean" &&
+    isOptionalBoolean(value.wagesCapitalized) &&
+    isOptionalBoolean(value.controlledGroup)
   );
 }
 
@@ -158,40 +174,4 @@ export function differentialWageCreditOf(
   const { line1, line2 } = lines1To2(values);
   if (order) return { disallowed: true, line1, line2, byActivity: new Map() };
   return { disallowed: false, line1, line2, byActivity: line2ByActivity(values) };
-}
-
-/* Line 2 by activity, for the wage deductions it lowers; empty while the form waits or the credit is disallowed. */
-export function differentialWageCreditByActivity(
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
-): ReadonlyMap<string, number> {
-  const credit = differentialWageCreditOf(facts, joint);
-  return credit === undefined || "waitingOn" in credit ? new Map() : credit.byActivity;
-}
-
-/*
- * The wage credits of each Schedule C business, one entry of the credits that
- * lower a deduction (activitiesOnReturn.ts): the stated Form 8994 credits, and
- * Form 8932 line 2 by business. With an employee fact on the return (well
- * formed or not), Form 8932 figures the credit, and a stated Form 8932 credit
- * lowers nothing: it is a named gap on Form 3800 line 1w
- * (federal/8932/form3800.ts), so no dollar is taken twice. Without one, a
- * stated Form 8932 credit lowers its business's wages as before.
- * figuredElsewhere names the other source forms that another form figures on
- * this return, whose stated credits lower nothing here (paidFamilyLeave.ts).
- */
-export function wageCreditsByBusiness(
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
-  figuredElsewhere: ReadonlyArray<string> = [],
-): Map<string, number> {
-  const figured = differentialWageCreditOf(facts, joint) !== undefined;
-  const out = statedWageCreditsByBusiness(facts, [
-    ...figuredElsewhere,
-    ...(figured ? [DIFFERENTIAL_WAGE_SOURCE_FORM] : []),
-  ]);
-  for (const [key, amount] of differentialWageCreditByActivity(facts, joint)) {
-    if (amount > 0) out.set(key, sum(out.get(key), amount));
-  }
-  return out;
 }

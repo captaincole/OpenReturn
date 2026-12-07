@@ -20,7 +20,7 @@ import type { MethodChangeHold } from "./accountingMethodChange.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
 import type { BusinessInterestHold } from "./business.js";
 import { isFarmVehicle, vehicleOnOtherForm, type FarmVehicle } from "./depreciation.js";
-import { differentialWageCreditByActivity } from "./differentialWage.js";
+import { differentialWageCreditByActivity } from "./differentialWageGap.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { paidLeaveFigures } from "./paidFamilyLeave.js";
 import { withFarmRecapture } from "./section179Recapture.js";
