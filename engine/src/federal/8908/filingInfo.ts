@@ -16,6 +16,8 @@ export interface Form8908Figures {
   certifiers: CertifierRow[];
   /* Line 7: undefined with no K-1 credit of this kind. */
   k1Credits?: K1EnergyEfficientHomeCredits;
+  /* Why a claimed home cannot take the credit (section 45L(f) overlap with Form 3468). */
+  gap?: string;
 }
 
 export interface Form8908FilingInfo extends BaseFilingInfo {

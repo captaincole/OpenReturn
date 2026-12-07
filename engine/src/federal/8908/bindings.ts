@@ -62,6 +62,7 @@ function line8(info: Form8908FilingInfo): Value {
   if (typeof seven === "object") return seven;
   const figures = info.form8908;
   if (figures === undefined || stopped(info)) return undefined;
+  if (figures.gap !== undefined) return unsupported(figures.gap);
   if (figures.claimed.length > 0) return figures.rows ? line8Of(figures.rows, seven) : undefined;
   return sumOrBlank(seven);
 }

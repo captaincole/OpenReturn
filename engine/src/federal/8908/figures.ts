@@ -9,15 +9,17 @@
  */
 
 import type { BusinessCreditReduction } from "../../facts/kinds/activitiesOnReturn.js";
-import { statedBusinessesOnReturn } from "../../facts/kinds/business.js";
-import type { DepreciableAsset } from "../../facts/kinds/depreciation.js";
+import { statedBusinessesOnReturn, type BusinessFactValue } from "../../facts/kinds/business.js";
+import type { ScopedAsset } from "../../facts/kinds/depreciation.js";
 import {
   readEnergyEfficientHomeFacts,
   type EnergyEfficientHomeFact,
   type HomeCostIn,
 } from "../../facts/kinds/energyEfficientHome.js";
+import { getInvestmentCreditPropertyFacts } from "../../facts/kinds/investmentCredit.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
-import { sum } from "../../money.js";
+import { atLeast, sum } from "../../money.js";
+import { withRentalShares } from "../rentals/dwellingUse.js";
 import { creditOfHome, itemAnswersOf, type Item } from "./lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -106,21 +108,62 @@ const NO_ASSET_GAP = (key: string, activityKey: string, asset: string) =>
   `The home ${key} names the asset "${asset}" of ${activityKey}, which has no 2025 asset with that description: the credit lowers the cost of the home, its basis for depreciation (irs-8908-inst-2025::sec::part-i-information-about-your::b01).`;
 
 const ABOVE_COST_GAP = (activityKey: string, asset: string, amount: number) =>
-  `The credits of the homes in the asset "${asset}" of ${activityKey} ($${amount}) are more than its stated cost: the credit lowers the construction cost of each home (irs-8908-inst-2025::sec::part-i-information-about-your::b01).`;
+  `The credits of the homes in the asset "${asset}" of ${activityKey} ($${amount}) are more than its remaining business-use basis: the credit lowers the construction cost of each home (irs-8908-inst-2025::sec::part-i-information-about-your::b01; usc-26-2025::sec::s45l::e).`;
+
+const OVERLAPPING_INVESTMENT_PARTS: ReadonlySet<string> = new Set(["rehabilitation", "energy"]);
+
+const INVESTMENT_CREDIT_OVERLAP_GAP = (
+  homeKey: string,
+  propertyKey: string,
+  activityKey: string,
+  asset: string,
+) =>
+  `The home ${homeKey} and Form 3468 property ${propertyKey} both link to the asset "${asset}" of ${activityKey}: expenditures taken into account for the section 47 rehabilitation credit or section 48(a) energy credit cannot be taken into account for Form 8908 (usc-26-2025::sec::s45l::f; irs-8908-inst-2025::sec::part-i-information-about-your::b01).`;
+
+/*
+ * Why a claimed home cannot take the credit because a Form 3468 section 47
+ * rehabilitation or section 48(a) energy property links to the same asset.
+ */
+export function investmentCreditOverlapGap(
+  home: HomeOnReturn,
+  facts: ReadonlyArray<FactRow>,
+): string | undefined {
+  const { costIn } = home.value;
+  if (!home.claimed || costIn.kind === "inventory") return undefined;
+  const activityKey = activityKeyOf(costIn);
+  const overlapping = getInvestmentCreditPropertyFacts(facts).find(
+    (property) =>
+      OVERLAPPING_INVESTMENT_PARTS.has(property.value.credit.part) &&
+      property.value.depreciationAsset !== undefined &&
+      property.value.depreciationAsset !== "none" &&
+      property.value.depreciationAsset.activityKey === activityKey &&
+      property.value.depreciationAsset.asset === costIn.asset,
+  );
+  return overlapping === undefined
+    ? undefined
+    : INVESTMENT_CREDIT_OVERLAP_GAP(home.key, overlapping.key, activityKey, costIn.asset);
+}
 
 /* The activity's 2025 assets, by the activity key; undefined when it is not on the return. */
-function assetsOf(facts: ReadonlyArray<FactRow>, joint: boolean, costIn: AssetCostIn) {
+function assetsOf(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+  costIn: AssetCostIn,
+  scopedBusinesses?: ReadonlyArray<{ key: string; value: BusinessFactValue }>,
+): ReadonlyArray<ScopedAsset> | undefined {
   const activities =
     costIn.kind === "rental"
-      ? statedRentalsOnReturn(facts, joint).properties
-      : statedBusinessesOnReturn(facts, joint).businesses;
+      ? withRentalShares(statedRentalsOnReturn(facts, joint).properties)
+      : (scopedBusinesses ?? statedBusinessesOnReturn(facts, joint).businesses);
   const activity = activities.find((each) => each.key === activityKeyOf(costIn));
   return activity === undefined ? undefined : (activity.value.depreciation?.assets ?? []);
 }
 
 /* The first asset with the description, the one the reduction lowers (activitiesOnReturn.ts lessOnAsset). */
-const namedAsset = (assets: ReadonlyArray<DepreciableAsset>, description: string) =>
+const namedAsset = (assets: ReadonlyArray<ScopedAsset>, description: string) =>
   assets.find((asset) => asset.description === description);
+
+const PERCENT = 100;
 
 /*
  * Why the credit of a claimed home cannot lower its cost on this return;
@@ -131,11 +174,14 @@ export function costPlacementGap(
   home: HomeOnReturn,
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  scopedBusinesses?: ReadonlyArray<{ key: string; value: BusinessFactValue }>,
 ): string | undefined {
+  const overlapGap = investmentCreditOverlapGap(home, facts);
+  if (overlapGap !== undefined) return overlapGap;
   const { costIn } = home.value;
   if (costIn.kind === "inventory") return INVENTORY_GAP(home.key, costIn.businessKey);
   const activityKey = activityKeyOf(costIn);
-  const assets = assetsOf(facts, joint, costIn);
+  const assets = assetsOf(facts, joint, costIn, scopedBusinesses);
   if (assets === undefined) return NOT_ON_RETURN_GAP(home.key, activityKey);
   const asset = namedAsset(assets, costIn.asset);
   if (asset === undefined) return NO_ASSET_GAP(home.key, activityKey, costIn.asset);
@@ -143,5 +189,9 @@ export function costPlacementGap(
     (each) => each.activityKey === activityKey && each.asset === costIn.asset,
   );
   const amount = sum(onAsset?.amount);
-  return amount > asset.cost ? ABOVE_COST_GAP(activityKey, costIn.asset, amount) : undefined;
+  const remainingBasis = atLeast(
+    0,
+    (asset.cost * (asset.businessUsePercent ?? PERCENT)) / PERCENT - (asset.basisReduction ?? 0),
+  );
+  return amount > remainingBasis ? ABOVE_COST_GAP(activityKey, costIn.asset, amount) : undefined;
 }

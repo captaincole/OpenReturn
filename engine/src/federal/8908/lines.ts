@@ -144,6 +144,9 @@ export const UNITED_STATES: ReadonlySet<string> = new Set([
   ..."SD TN TX UT VT VA WA WV WI WY DC".split(" "),
 ]);
 
+/* "whose construction is substantially completed after August 8, 2005" (qualified-new-energy-efficient-home::b01; usc-26-2025::sec::s45l::b-2-B). */
+export const SUBSTANTIALLY_COMPLETED_AFTER = "2005-08-08";
+
 /*
  * "You can't claim the credit for qualified new energy efficient homes
  * acquired after June 30, 2026" (what-s-new::b01; usc-26-2025::sec::s45l::h).
@@ -172,16 +175,20 @@ export type Item = "A" | "B" | "C";
  * point to:
  * - A: an eligible contractor that "built or produced a qualified new energy
  *   efficient home" (specific-instructions::b01): a home in the United States,
- *   acquired on or before June 30, 2026 (qualified-new-energy-efficient-home::b01).
+ *   substantially completed after August 8, 2005, and acquired on or before
+ *   June 30, 2026 (qualified-new-energy-efficient-home::b01).
  * - B: a basis "before it was acquired by a person for use as a residence
  *   during the tax year" (specific-instructions::b01): acquired in 2025.
  * - C: the certification came before the home was acquired.
  */
 export function itemAnswersOf(
-  home: ItemAnswers & Pick<EnergyEfficientHomeFactValue, "address" | "acquiredOn">,
+  home: ItemAnswers &
+    Pick<EnergyEfficientHomeFactValue, "address" | "substantiallyCompletedOn" | "acquiredOn">,
 ) {
   const qualified =
-    UNITED_STATES.has(home.address.state) && home.acquiredOn <= LAST_ACQUISITION_DATE;
+    UNITED_STATES.has(home.address.state) &&
+    home.substantiallyCompletedOn > SUBSTANTIALLY_COMPLETED_AFTER &&
+    home.acquiredOn <= LAST_ACQUISITION_DATE;
   return {
     A: home.eligibleContractor && qualified,
     B: home.basisDuringConstruction && acquiredDuringTaxYear(home.acquiredOn),

@@ -19,8 +19,8 @@ Block ids are in `irs-8908-inst-2025` unless they name another document. The two
 10. **Line 7 after a STOP.** When no home is claimed, lines 7 and 8 stay blank, and Form 3800 takes the K-1 credit directly, as for a taxpayer whose only source is a K-1 (`line-7::b01`). Done; no dollars.
 11. **A K-1 alone does not file the form** (`purpose-of-form::b01`: "aren't required to complete or file this form"). The decision `decisions.scope.must_file_8908` true files it with line 7 only. Done.
 12. **The passive answer is stated on each home**, as for the other credit facts (nuclear facility, clean fuel facility). Not derived now: a leased home is a rental activity, passive unless the taxpayer is a real estate professional who materially participates, and Cade asks it with the home. **Changes dollars** when the answer is wrong: Form 8582-CR limits a passive credit.
-13. **Substantially completed after August 8, 2005** (`qualified-new-energy-efficient-home::b01`): not asked, because every home built for a 2025 sale meets it.
-14. **Section 45L(f), coordination with the investment credit** (`part-i-information-about-your::b01`). Nothing to do: the credit is a fixed amount for each home, so the engine has no expenditure to remove.
+13. **Substantially completed after August 8, 2005** (`qualified-new-energy-efficient-home::b01`): Done (`substantiallyCompletedOn > "2005-08-08"` checked in `itemAnswersOf` on Item A).
+14. **Section 45L(f), coordination with the investment credit** (`part-i-information-about-your::b01`): Done (`investmentCreditOverlapGap` emits a gap on Form 8908 line 8 and Form 3800 line 1p when a Form 3468 `rehabilitation` or `energy` property links via `depreciationAsset` to the same `(activityKey, asset)` as a claimed home).
 15. **Form 7220** for lines 3b and 4b (`part-iii::b01`, `line-3::b01`, `line-4::b01`). Not now: the engine has no Form 7220. The home fact states the prevailing wage answer, as Forms 7213 and 8911 do. **Changes dollars** when the answer is wrong: $2,500 or $5,000 a home in place of $500 or $1,000.
 16. **Where the credit lowers the basis.** "You must reduce the expenses incurred in the construction of each new home by the amount of the credit when figuring your basis in the property" (`part-i-information-about-your::b01`; `usc-26-2025::sec::s45l::e`). Done for a leased home: the 2025 asset of its Schedule E property or Schedule C business (`facts/kinds/activitiesOnReturn.ts`). Not now for a sold home: its cost is in the cost of goods sold of Schedule C Part III, which is not modeled, so Form 3800 line 1p is a gap with the reason (see the pattern change below). An asset that is not on the return, or whose cost is less than its homes' credits, is a gap on line 1p too. **Changes dollars**: the depreciation, or the gross profit of a sold home.
 17. **The section 42 exception** ("do not reduce the expenses ... for purposes of the low-income housing credit"). Nothing to do: Form 8609-A reads the building's eligible basis from its own fact, so the reduction does not reach it.
@@ -44,14 +44,14 @@ Block ids are in `irs-8908-inst-2025` unless they name another document. The two
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Lines 1a–6b (count times the printed amount) | stated rule (form face and instructions; no published example with numbers) |
-| Line 7 (K-1 code AM) | stated rule; rounding decided (A145) |
-| Line 8 and Form 3800 line 1p | stated rule |
-| Items A–C | stated rule; a failing home decided (A146) |
-| Items D and E | stated rule; D by name is own reading |
-| Part II columns (a)–(d) | stated rule; column (d) 0 is own reading |
-| Part III | stated rule |
-| Part II beyond 38 certifiers | unsupported (no continuation in the instructions) |
+| Field group                                      | Confidence                                                                                   |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Lines 1a–6b (count times the printed amount)     | stated rule (form face and instructions; no published example with numbers)                  |
+| Line 7 (K-1 code AM)                             | stated rule; rounding decided (A145)                                                         |
+| Line 8 and Form 3800 line 1p                     | stated rule                                                                                  |
+| Items A–C                                        | stated rule; a failing home decided (A146)                                                   |
+| Items D and E                                    | stated rule; D by name is own reading                                                        |
+| Part II columns (a)–(d)                          | stated rule; column (d) 0 is own reading                                                     |
+| Part III                                         | stated rule                                                                                  |
+| Part II beyond 38 certifiers                     | unsupported (no continuation in the instructions)                                            |
 | The basis reduction (rental and business assets) | stated rule; the cost of goods sold of a sold home is unsupported (gap on Form 3800 line 1p) |
