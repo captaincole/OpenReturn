@@ -158,6 +158,18 @@ export const ingest1099Misc = formTool<MiscIncomeFactValue>({
       .describe(
         "The businessId record-business returned, when the form reports income of that business (its amounts are in the business's gross receipts). Leave it out otherwise.",
       ),
+    farmId: z
+      .string()
+      .optional()
+      .describe(
+        "The farmId of the Schedule F farm whose line 6a / 41 cropInsurance includes box 9 crop insurance proceeds. Leave it out otherwise.",
+      ),
+    farmRentalId: z
+      .string()
+      .optional()
+      .describe(
+        "The farmId of the Form 4835 crop-share farm rental whose line 5a includes box 9 crop insurance proceeds. Leave it out otherwise.",
+      ),
     rentalPropertyId: z
       .string()
       .optional()
