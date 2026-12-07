@@ -10,6 +10,7 @@ import {
   line12Yes,
   line4b,
   line8Yes,
+  medicalMaxExcludedDays,
   residency2025,
   studentMayExclude,
   substantialPresence,
@@ -131,6 +132,13 @@ describe("line 12 and the student limit", () => {
   it("counts every earlier year, also those before 2019", () => {
     expect(line12Yes([2016, 2017, 2018, 2023, 2024])).toBe(true);
   });
+
+  it("26 CFR 301.7701(b)-3(b)(7)(iv): pre-1985 exempt years do not count toward the 5-year limit", () => {
+    const pre1985 = [1982, 1983, 1984, 2023, 2024];
+    expect(line12Yes(pre1985)).toBe(false);
+    expect(studentMayExclude(pre1985, undefined)).toBe(true);
+    expect(line12Yes([1985, 2021, 2022, 2023, 2024])).toBe(true);
+  });
 });
 
 describe("line 4b and the return the form goes with", () => {
@@ -155,5 +163,18 @@ describe("line 4b and the return the form goes with", () => {
     expect(residency2025(true, false, false)).toBeUndefined();
     expect(residency2025(true, false, true)).toBe("dual_status");
     expect(residency2025(true, undefined, false)).toBeUndefined();
+  });
+});
+
+describe("medical condition departure window", () => {
+  it("counts 2025 days in (intendedDepartureDate, actualDepartureDate]", () => {
+    expect(medicalMaxExcludedDays("2025-04-05", "2025-05-20")).toBe(45);
+    expect(medicalMaxExcludedDays("2025-05-31", "2025-05-31")).toBe(0);
+    expect(medicalMaxExcludedDays("2025-06-01", "2025-05-31")).toBe(0);
+    expect(medicalMaxExcludedDays("2024-12-20", "2025-01-10")).toBe(10);
+    expect(medicalMaxExcludedDays("2025-12-01", "2026-01-15")).toBe(30);
+    expect(medicalMaxExcludedDays("2024-12-20", "2026-01-10")).toBe(365);
+    expect(medicalMaxExcludedDays("2024-05-01", "2024-06-01")).toBe(0);
+    expect(medicalMaxExcludedDays("2026-01-05", "2026-01-20")).toBe(0);
   });
 });
