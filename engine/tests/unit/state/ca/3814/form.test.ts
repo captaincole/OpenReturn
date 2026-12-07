@@ -8,12 +8,22 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_AG_TRANSPORT_KEYS,
+  CA_FILING_STATUS_KEY,
   CA_FRESH_FRUIT_KEYS,
+  CA_HOMELESS_HIRING_KEYS,
+  CA_NEW_EMPLOYMENT_KEYS,
+  SPOUSE_KEYS,
   isCaFreshFruitDonationFactKey,
   isCaFreshFruitPassThroughFactKey,
+  makeCaFilmCreditFactKey,
   makeCaFreshFruitDonationFactKey,
   makeCaFreshFruitPassThroughFactKey,
+  makeK1HoldingFactKey,
+  makePartnershipK1FactKey,
+  type CaFilmCreditFactValue,
   type CaFreshFruitDonationFactValue,
+  type K1HoldingFactValue,
+  type PartnershipK1FactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -21,6 +31,7 @@ import { donationsOnCopy, form3814CopyCount } from "../../../../../src/state/ca/
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { graendalScenario as base } from "../../../../scenarios/synthetic/graendal/index.js";
 import { haviarScenario } from "../../../../scenarios/synthetic/haviar/index.js";
+import { kirunaScenario } from "../../../../scenarios/synthetic/kiruna/index.js";
 import type { Scenario } from "../../../../types.js";
 
 const row = (category: string, key: string, value: unknown): TaxFactRow => ({
@@ -42,6 +53,7 @@ const withDecision = (key: string, value: unknown): AIDecisionRow[] => [
 const isFreshFruitKey = (key: string) =>
   key === CA_FRESH_FRUIT_KEYS.deduction ||
   key === CA_FRESH_FRUIT_KEYS.carryover ||
+  key === CA_FRESH_FRUIT_KEYS.carryoverPre2019 ||
   isCaFreshFruitDonationFactKey(key) ||
   isCaFreshFruitPassThroughFactKey(key);
 const withoutFreshFruit = (facts: TaxFactRow[]) =>
@@ -61,9 +73,13 @@ const DONATION: CaFreshFruitDonationFactValue = {
 const donation = (slug: string, value: Partial<CaFreshFruitDonationFactValue>) =>
   row("self_employment", makeCaFreshFruitDonationFactKey(slug), { ...DONATION, ...value });
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
+function evaluate(
+  facts: TaxFactRow[],
+  decisions: AIDecisionRow[] = base.decisions,
+  scenario: Scenario = base,
+) {
   const result = evaluateScenario({
-    filing: { id: "form-3814-test", taxYear: base.taxYear },
+    filing: { id: "form-3814-test", taxYear: scenario.taxYear },
     facts,
     decisions,
     authEmail: null,
@@ -219,12 +235,12 @@ describe("FTB 3814 Part II and Schedule P (540)", () => {
     const run = evaluate(base.facts);
     expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("238");
     expect(run.value("schedule-p", "2.part3.6_credit_amount_col_a")).toBe(5810);
-    expect(run.line("0.part2.6a_credit_claimed")).toBe(4913);
+    expect(run.line("0.part2.6a_credit_claimed")).toBe(4899);
     expect(run.line("0.part2.6b_total_credit_assigned")).toBe(0);
     expect(run.line("0.part2.6c_credit_elected_refundable")).toBe(0);
-    expect(run.line("0.part2.7_credit_carryover_future_years")).toBe(897);
+    expect(run.line("0.part2.7_credit_carryover_future_years")).toBe(911);
     expect(run.value("form-540", "line.43_credit_code")).toBe("238");
-    expect(run.value("form-540", "line.43_credit_amount")).toBe(4913);
+    expect(run.value("form-540", "line.43_credit_amount")).toBe(4899);
   });
 
   it("with Schedule P (540) decided off, line 6a is a gap", () => {
@@ -270,11 +286,11 @@ describe("FTB 3814 Part II and Schedule P (540)", () => {
 });
 
 describe("FTB 3814 and the deduction for the same items", () => {
-  it("Schedule F: Schedule CA line 6 column C takes line 2; line 5 column C the K-1 credit", () => {
+  it("Schedule F: Schedule CA line 6 column C takes line 2; line 5 column C leaves out K-1 line 3", () => {
     const run = evaluate(base.facts);
     expect(run.value("schedule-ca", "0.line.b6_additions")).toBe(3748);
-    expect(run.value("schedule-ca", "0.line.b5_additions")).toBe(612);
-    expect(run.value("form-540", "line.16_ca_adjustments_additions")).toBe(4360);
+    expect(run.value("schedule-ca", "0.line.b5_additions")).toBeUndefined();
+    expect(run.value("form-540", "line.16_ca_adjustments_additions")).toBe(3748);
   });
 
   it("the carryover does not reduce this year's deduction (the DECISION)", () => {
@@ -286,7 +302,7 @@ describe("FTB 3814 and the deduction for the same items", () => {
   it("not deducted: no column C amount for line 2", () => {
     const run = evaluate(replaced(CA_FRESH_FRUIT_KEYS.deduction, { deductedOn: "not_deducted" }));
     expect(run.value("schedule-ca", "0.line.b6_additions")).toBeUndefined();
-    expect(run.value("schedule-ca", "0.line.b5_additions")).toBe(612);
+    expect(run.value("schedule-ca", "0.line.b5_additions")).toBeUndefined();
   });
 
   it("a charitable deduction (Schedule A): Schedule CA line 12 column B is a named gap", () => {
@@ -329,5 +345,189 @@ describe("FTB 3814 and Schedule S (haviar)", () => {
     expect(value("form-540", "line.35_total_tax_after_credits")).toBe(5232);
     expect(value("form-3814", "0.part2.6a_credit_claimed")).toBe(4289);
     expect(value("schedule-s", "0.line.2_california_tax_liability")).toBe(943);
+  });
+});
+
+describe("law audit: 3814-F1 (Schedule P Section A2 line 9)", () => {
+  const film = (
+    certificateNumber: number,
+    carryoverFromPriorYear: number,
+  ): CaFilmCreditFactValue => ({
+    certificateNumber,
+    yearIssued: 2023,
+    copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+    source: "generated",
+    credit: 0,
+    carryoverFromPriorYear,
+  });
+
+  it("places code 238 on Schedule P (540) Section A2 line 9 when three Section A2 credits precede it", () => {
+    const facts = [
+      ...base.facts,
+      row("other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row("other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row("other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("223");
+    expect(run.value("schedule-p", "2.part3.7_credit_code")).toBe("237");
+    expect(run.value("schedule-p", "2.part3.8_credit_code")).toBe("244");
+    expect(run.value("schedule-p", "2.part3.9_credit_code")).toBe("238");
+    expect(run.value("schedule-p", "2.part3.9_credit_amount_col_a")).toBe(5810);
+    expect(run.value("schedule-p", "2.part3.9_credit_used_col_b")).toBe(4299);
+    expect(run.value("schedule-p", "2.part3.9_credit_carryover_col_d")).toBe(1511);
+    expect(run.line("0.part2.6a_credit_claimed")).toBe(4299);
+    expect(run.line("0.part2.7_credit_carryover_future_years")).toBe(1511);
+    expect(run.value("form-540", "line.45_schedule_p_credits")).toBe(100 + 200 + 300 + 4299);
+  });
+
+  it("reports a continuation-statement gap when four Section A2 credits precede code 238", () => {
+    const facts = [
+      ...base.facts,
+      row("other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row("other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row("other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+      row("other", CA_NEW_EMPLOYMENT_KEYS.carryover, 400),
+    ];
+    const run = evaluate(facts);
+    const claimed = run.field("form-3814", "0.part2.6a_credit_claimed");
+    expect(isGap(claimed)).toBe(true);
+    expect(reasonOf(claimed)).toContain("lines 6 to 9");
+  });
+});
+
+describe("law audit: 3814-F2 (7-year carryover expiration guard)", () => {
+  it("blocks line 4 and downstream credit fields on pre-2019 carryover while keeping Part I, lines 1-3, and Schedule CA computable", () => {
+    const facts = [...base.facts, row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true)];
+    const run = evaluate(facts);
+    expect(run.line("0.part1.2_total_qualified_value")).toBe(24986);
+    expect(run.line("0.part2.1_qualified_donation_value")).toBe(24986);
+    expect(run.line("0.part2.2_credit_at_15_percent")).toBe(3748);
+    expect(run.line("0.part2.3_pass_through_credit")).toBe(612);
+    expect(run.value("schedule-ca", "0.line.b6_additions")).toBe(3748);
+
+    const line4 = run.field("form-3814", "0.part2.4_credit_carryover_prior_year");
+    expect(isGap(line4)).toBe(true);
+    expect(reasonOf(line4)).toContain("s17053.88.5::f");
+    expect(isGap(run.field("form-3814", "0.part2.5_total_available_credit"))).toBe(true);
+    expect(isGap(run.field("form-3814", "0.part2.6a_credit_claimed"))).toBe(true);
+    expect(isGap(run.field("form-3814", "0.part2.6c_credit_elected_refundable"))).toBe(true);
+    expect(isGap(run.field("form-3814", "0.part2.7_credit_carryover_future_years"))).toBe(true);
+    expect(isGap(run.field("schedule-p", "2.part3.6_credit_used_col_b"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+  });
+
+  it("keeps Schedule CA line 3 computable and blocks Schedule S line 2 on a pre-2019 carryover (haviar)", () => {
+    const facts = [
+      ...haviarScenario.facts.filter((each) => each.key !== CA_FRESH_FRUIT_KEYS.carryover),
+      row("other", CA_FRESH_FRUIT_KEYS.carryover, 1000),
+      row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true),
+    ];
+    const run = evaluate(facts, haviarScenario.decisions, haviarScenario);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(4289);
+    expect(isGap(run.field("form-3814", "0.part2.4_credit_carryover_prior_year"))).toBe(true);
+    expect(isGap(run.field("schedule-s", "0.line.2_california_tax_liability"))).toBe(true);
+  });
+
+  it("allows carryover when carryoverPre2019 is false and ignores the flag when carryover is 0", () => {
+    const allowed = evaluate([
+      ...base.facts,
+      row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, false),
+    ]);
+    expect(allowed.missing).toEqual([]);
+    expect(allowed.line("0.part2.4_credit_carryover_prior_year")).toBe(1450);
+
+    const zero = evaluate([
+      ...replaced(CA_FRESH_FRUIT_KEYS.carryover, 0),
+      row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true),
+    ]);
+    expect(zero.line("0.part2.4_credit_carryover_prior_year")).toBe(0);
+    expect(zero.line("0.part2.5_total_available_credit")).toBe(4360);
+  });
+});
+
+describe("law audit: 3814-F3 (California header name on RDP joint return)", () => {
+  it("prints both partners' names on a joint California RDP return filed Single federally", () => {
+    const facts = [
+      ...base.facts,
+      row("filing_status", CA_FILING_STATUS_KEY, "married_filing_jointly"),
+      row("identity", SPOUSE_KEYS.firstName, "Aiel"),
+      row("identity", SPOUSE_KEYS.lastName, "Sorvane"),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("form-3814", "0.header.name_on_return")).toBe(
+      "Graendal Sorvane & Aiel Sorvane",
+    );
+    expect(isGap(run.field("form-3814", "0.part2.1_qualified_donation_value"))).toBe(true);
+  });
+});
+
+describe("law audit: 3814-F4 (Schedule CA deduction reduction capped at deductedCost)", () => {
+  it("caps Schedule CA line 6 col C at actual deductedCost when provided", () => {
+    const run = evaluate(
+      replaced(CA_FRESH_FRUIT_KEYS.deduction, {
+        deductedOn: "schedule_f",
+        deductedCost: 2000,
+      }),
+    );
+    expect(run.line("0.part2.2_credit_at_15_percent")).toBe(3748);
+    expect(run.value("schedule-ca", "0.line.b6_additions")).toBe(2000);
+  });
+
+  it("caps Schedule CA line 3 col C at actual deductedCost on a Schedule C return (haviar)", () => {
+    const facts = haviarScenario.facts.map((each) =>
+      each.key === CA_FRESH_FRUIT_KEYS.deduction
+        ? { ...each, value: { deductedOn: "schedule_c", deductedCost: 1200 } }
+        : each,
+    );
+    const run = evaluate(facts, haviarScenario.decisions, haviarScenario);
+    expect(run.line("0.part2.2_credit_at_15_percent")).toBe(4289);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(1200);
+  });
+});
+
+describe("law audit: 3814-F9 (no Schedule CA line 5 double-count for pass-through K-1 credit)", () => {
+  it("does not double-count line 3 on Schedule CA line 5 col C when California K-1 col (c) is stated", () => {
+    const k1: PartnershipK1FactValue = {
+      form: "1065",
+      entityName: "Kings Canyon Packers LP",
+      entityEin: "94-7654321",
+      partnerType: "general",
+      boxes: [{ box: "1", amount: 20000 }],
+    };
+    const holding: K1HoldingFactValue = {
+      materiallyParticipated: true,
+      californiaScheduleEAdjustment: 612,
+    };
+    const facts = [
+      ...withoutFreshFruit(base.facts),
+      row("state_local_tax", makeCaFreshFruitPassThroughFactKey("kings-canyon-packers"), {
+        entityName: "Kings Canyon Packers LP",
+        entityId: "202310449126",
+        credit: 612.35,
+      }),
+      row("other", CA_FRESH_FRUIT_KEYS.carryover, 0),
+      row("k1", makePartnershipK1FactKey("kings-canyon-packers"), k1),
+      row("k1", makeK1HoldingFactKey("kings-canyon-packers"), holding),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("0.part2.3_pass_through_credit")).toBe(612);
+    expect(run.value("schedule-ca", "0.line.b5_additions")).toBe(612);
+  });
+
+  it("does not block Schedule CA line 5 on an FTB 3801 return with a pass-through K-1 credit (kiruna)", () => {
+    const facts = [
+      ...kirunaScenario.facts,
+      row("state_local_tax", makeCaFreshFruitPassThroughFactKey("passive-packers"), {
+        entityName: "Passive Packers LP",
+        entityId: "202310449127",
+        credit: 500,
+      }),
+      row("other", CA_FRESH_FRUIT_KEYS.carryover, 0),
+    ];
+    const run = evaluate(facts, kirunaScenario.decisions, kirunaScenario);
+    expect(run.files("form-3801")).toBe(true);
+    expect(run.files("form-3814")).toBe(true);
+    expect(isGap(run.field("schedule-ca", "0.line.b5_additions"))).toBe(false);
   });
 });

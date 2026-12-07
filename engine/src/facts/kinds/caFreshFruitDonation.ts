@@ -12,8 +12,10 @@
  * federal return deducted the cost of the donated items (the deduction the
  * credit reduces), one fact per entity that passed a credit through on a
  * Schedule K-1 (100S, 541, 565 or 568) (Part II line 3), and last year's
- * carryover (Part II line 4). The California K-1 itself is not in the engine:
- * the credit is stated as the K-1 prints it.
+ * carryover (Part II line 4). The credit is stated as the K-1 prints it; the
+ * entity reduces its own California deduction at the entity level (R&TC
+ * 17039(f), 17053.88.5(c)), and any Schedule E K-1 California adjustment is
+ * stated on k1.holding.<entityId> (californiaScheduleEAdjustment).
  */
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -81,6 +83,14 @@ export type CaFreshFruitDeductedOn = "schedule_f" | "schedule_c" | "schedule_a" 
 export interface CaFreshFruitDeductionFactValue {
   deductedOn: CaFreshFruitDeductedOn;
   /*
+   * Actual cost deducted on the federal return for the donated items, when
+   * known; the Schedule CA deduction reduction cannot exceed the deduction
+   * otherwise allowed for those costs (ca-rtc-2025::sec::s17053.88.5::c;
+   * ca-3814-inst-2025::sec::line-1::b01). Absent: the full Part II line 2
+   * credit is used.
+   */
+  deductedCost?: number;
+  /*
    * The items were grown or processed by a single member LLC that is
    * disregarded for tax purposes. The credit's use is then limited to the tax
    * on that LLC's income (ca-3814-inst-2025::sec::d-limitations::b03), which
@@ -114,6 +124,15 @@ export const CA_FRESH_FRUIT_KEYS = {
   deduction: "ca_fresh_fruit.deduction",
   /* Part II line 4: the 2024 FTB 3814 line 7, "Credit carryover from prior year" (the form). A number; 0 when none. */
   carryover: "prior_year.ca_fresh_fruit_credit_carryover",
+  /*
+   * A boolean: a prior-year carryover on Part II line 4 includes a credit
+   * generated before January 1, 2019, which carries over for seven years
+   * (ca-3814-inst-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.88.5::f)
+   * — so 2017 credits expired after 2024 and 2018 credits expire after 2025 —
+   * unless extended by prior $5,000,000 limitation years (R&TC 17039.4(i)).
+   * Absent: the carryover is from 2019 or later.
+   */
+  carryoverPre2019: "ca_fresh_fruit.carryover_pre_2019",
 } as const;
 
 const DONATION_CATEGORY = "self_employment";

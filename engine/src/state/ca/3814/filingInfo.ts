@@ -36,12 +36,16 @@ export interface Form3814FilingInfo extends BaseFilingInfo {
   freshFruitDonations?: FreshFruitDonationRow[];
   /* Where the federal return deducted the cost of the donated items; undefined while it waits. */
   freshFruitDeductedOn?: CaFreshFruitDeductedOn;
+  /* Actual cost deducted on the federal return for the donated items, when stated; undefined when absent. */
+  freshFruitDeductedCost?: number;
   /* The items were donated through a disregarded single member LLC. */
   freshFruitThroughSmllc?: boolean;
   /* Part II line 3, one entry per entity with a credit above 0 or not stated yet; empty when the form does not file. */
   freshFruitPassThroughRows?: FreshFruitPassThroughRow[];
   /* Part II line 4: the carryover from 2024; undefined while it waits. */
   freshFruitCarryover?: number;
+  /* The prior-year carryover includes a credit generated before January 1, 2019 (R&TC 17053.88.5(f)). */
+  freshFruitCarryoverPre2019?: boolean;
   /* The copy being filled (copies.ts); undefined is the first. */
   form3814CopyIndex?: number;
 }
