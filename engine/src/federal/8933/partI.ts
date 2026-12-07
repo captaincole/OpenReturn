@@ -176,12 +176,16 @@ function sectionFour(facility: CarbonOxideFacilityFactValue, electsForOthers: bo
  * or utilizes any or contracts for it (line 26), line 4 with a Schedule E,
  * lines 6 to 8 with each election.
  */
-function partII(facility: CarbonOxideFacilityFactValue, electsForOthers: boolean): Cells {
+function partII(
+  facility: CarbonOxideFacilityFactValue,
+  electsForOthers: boolean,
+  lcaApproved: boolean,
+): Cells {
   const ownUse = [facility.disposal, facility.injection, facility.utilization].some(
     (tons) => tons !== undefined && tons.byYou > 0,
   );
   return {
-    "1_lca_approved_by_irs": facility.utilization !== undefined,
+    "1_lca_approved_by_irs": lcaApproved,
     "2_ensured_capture": true,
     "3_ensured_disposal_or_use": ownUse || facility.contractingParties,
     "4_elected_allow_another_taxpayer": electsForOthers,
@@ -195,10 +199,11 @@ function partII(facility: CarbonOxideFacilityFactValue, electsForOthers: boolean
 export function facilityPartsIAndII(
   facility: CarbonOxideFacilityFactValue,
   electsForOthers: boolean,
+  lcaApproved = facility.utilization !== undefined,
 ): Cells {
   return {
     ...withPrefix(PAGE_1, { ...sectionOne(facility), ...sectionTwo(facility) }),
     ...withPrefix(PAGE_2, { ...sectionThree(facility), ...sectionFour(facility, electsForOthers) }),
-    ...withPrefix(PART_II, partII(facility, electsForOthers)),
+    ...withPrefix(PART_II, partII(facility, electsForOthers, lcaApproved)),
   };
 }

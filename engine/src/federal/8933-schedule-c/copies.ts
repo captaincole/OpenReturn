@@ -8,14 +8,33 @@
  * 10 and 12 as the face says (irs-8933-schc-face-2025::sec::face-part-ii::b02).
  */
 
-import { getCarbonOxideOperatorFacts, type EorOperatorFactValue } from "../../facts/index.js";
+import type { EorOperatorFactValue } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
-import { monthYear, usDate, withPrefix, yesNo, type Cells, type FormCopy } from "../8933/cells.js";
+import { unsupported } from "../../types.js";
+import {
+  gapCells,
+  monthYear,
+  usDate,
+  withPrefix,
+  yesNo,
+  type Cells,
+  type FormCopy,
+} from "../8933/cells.js";
+import {
+  eorOperatorGap,
+  eorOperatorWaits,
+  filedOperatorFacts,
+  hasNegativeStorageDelivery,
+  NEGATIVE_STORED_RECAPTURE_GAP,
+} from "../8933/certifications.js";
+import { recaptureEvents } from "../8933/recapture.js";
 import {
   OWNER_ROWS,
   siteOwnerRows,
   SUPPLIER_COLUMNS,
   supplierGridCells,
+  totalRowKeys,
+  usedTotalKeys,
   type GridKeys,
 } from "../8933/supplierGrid.js";
 
@@ -45,10 +64,11 @@ function supplierRows(value: EorOperatorFactValue): Cells {
   return withPrefix("1.line.19_", cells);
 }
 
-/* Lines 12 to 16: the Class VI wells, or with Yes to line 10 and No to 12, the storage basis. */
+/* Lines 12 to 16: suppressed when line 10 is No; otherwise Class VI wells, or with No to 12, the storage basis. */
 function storageCells(value: EorOperatorFactValue): Cells {
+  if (!value.wellsPermitted) return {};
   const classVi = value.classVi;
-  const basis = value.wellsPermitted && classVi === undefined ? value.storageBasis : undefined;
+  const basis = classVi === undefined ? value.storageBasis : undefined;
   return {
     ...yesNo("12_epa_class_vi_wells", classVi !== undefined),
     "13_figures_consistent_with_epa_mrv": classVi?.consistentWithMrv,
@@ -61,7 +81,7 @@ function storageCells(value: EorOperatorFactValue): Cells {
   };
 }
 
-function scheduleCCells(value: EorOperatorFactValue): Cells {
+function scheduleCCells(inputs: ResolverInputs, value: EorOperatorFactValue): Cells {
   const section43 = value.section43;
   const project: Cells = {
     "2_eor_project_name_location": value.nameAndLocation,
@@ -76,29 +96,48 @@ function scheduleCCells(value: EorOperatorFactValue): Cells {
     ...yesNo("10_injection_wells_permitted", value.wellsPermitted),
     ...storageCells(value),
   };
+  const grid = supplierGridCells(
+    SCHEDULE_C_GRID,
+    value.suppliers.map((supplier) => supplier.name),
+    value.owners,
+  );
+  const certGap = eorOperatorGap(value);
+  const negativeGap =
+    hasNegativeStorageDelivery(value.owners) && recaptureEvents(inputs).length === 0
+      ? NEGATIVE_STORED_RECAPTURE_GAP
+      : undefined;
+  if (certGap !== undefined) {
+    for (const key of totalRowKeys(SCHEDULE_C_GRID)) {
+      if (typeof grid[key] !== "object") grid[key] = unsupported(certGap);
+    }
+  } else if (negativeGap !== undefined) {
+    Object.assign(
+      grid,
+      gapCells(
+        usedTotalKeys(SCHEDULE_C_GRID, value.owners, (delivery) => delivery.used < 0),
+        unsupported(negativeGap),
+      ),
+    );
+  }
   return {
     ...siteOwnerRows(`${PAGE_1}1_`, "eor_project_owner", value.owners),
     ...withPrefix(PAGE_1, project),
     ...supplierRows(value),
-    ...supplierGridCells(
-      SCHEDULE_C_GRID,
-      value.suppliers.map((supplier) => supplier.name),
-      value.owners,
-    ),
+    ...grid,
     "1.line.21_attest_epa_iso_conformity": value.attestsConformity,
   };
 }
 
-/* Every Schedule C, in the order the facts were recorded. */
+/* Every Schedule C with qualified injection, in the order the facts were recorded. */
 export function scheduleCCopies(inputs: ResolverInputs): FormCopy[] {
-  return getCarbonOxideOperatorFacts(inputs.facts).flatMap(({ key, value }) =>
+  return filedOperatorFacts(inputs).flatMap(({ key, value }) =>
     value.site === "enhanced_oil_recovery"
-      ? [{ key, cells: scheduleCCells(value), waiting: false }]
+      ? [{ key, cells: scheduleCCells(inputs, value), waiting: eorOperatorWaits(value) }]
       : [],
   );
 }
 
 export const scheduleCFactKeys = (inputs: ResolverInputs) =>
-  getCarbonOxideOperatorFacts(inputs.facts)
+  filedOperatorFacts(inputs)
     .filter(({ value }) => value.site === "enhanced_oil_recovery")
     .map((fact) => fact.key);

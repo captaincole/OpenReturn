@@ -56,6 +56,8 @@ export const AFTER_JULY_4_2025_FROM = "2025-07-05";
 
 const OLD_EQUIPMENT_GAP =
   "The credit for carbon capture equipment placed in service before February 9, 2018, applies only to carbon oxide captured before January 1, 2023 (irs-8933-inst-2025::sec::application-of-section-45q-for-certain::b01), and the form has no 2025 rate for it: check the date, or make the section 45Q(f)(6) election for an applicable facility (line 29).";
+const F6_DATE_GAP =
+  "The section 45Q(f)(6) election applies only to an applicable facility placed in service before February 9, 2018 (IRC § 45Q(f)(6)(B)(i); 26 CFR § 1.45Q-2(g)(4)(i)), and this facility's placed-in-service date is on or after February 9, 2018.";
 
 export interface RateInputs {
   placedInService: string;
@@ -86,6 +88,9 @@ export interface RateInputs {
  * leave 2023 with no rate. docs/rule-decisions.md, "Decided by the author".
  */
 export function rateTierOf(inputs: RateInputs): RateTier | { gap: string } {
+  if (inputs.section45QF6Election && inputs.placedInService >= NEW_EQUIPMENT_FROM) {
+    return { gap: F6_DATE_GAP };
+  }
   const placed = inputs.section45QF6Election ? NEW_EQUIPMENT_FROM : inputs.placedInService;
   if (placed < NEW_EQUIPMENT_FROM) return { gap: OLD_EQUIPMENT_GAP };
   if (inputs.section45QB3Election) return "old_equipment";

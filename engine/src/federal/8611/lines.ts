@@ -10,6 +10,9 @@ import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
 /* Decimals on this form are carried to 3 places (lines 4 and 6, face-page-1::b01, b02). */
 export const DECIMAL_PLACES = 3;
 export const THOUSANDTHS = 1000;
+/* Form 8609-A line 14 step 1 requires at least 4 places (irs-8609a-inst-2025::sec::line-14::b01). */
+export const LINE_E_DECIMAL_PLACES = 4;
+export const TEN_THOUSANDTHS = 10000;
 /* "Enter 1.000 on line 6" (line-6::b01). */
 export const FULL_RECAPTURE = THOUSANDTHS;
 
@@ -39,9 +42,19 @@ export function thousandthsOf(decimal: number): number {
   return roundDollars(roundToPlaces(decimal, DECIMAL_PLACES) * THOUSANDTHS);
 }
 
+/* A decimal rounded to 4 places, in ten-thousandths (Form 8609-A line 14 step 1). */
+export function tenThousandthsOf(decimal: number): number {
+  return roundDollars(roundToPlaces(decimal, LINE_E_DECIMAL_PLACES) * TEN_THOUSANDTHS);
+}
+
 /* "Multiply line N by line M": an amount times a printed decimal, nearest dollar. */
 export function timesDecimal(amount: number, thousandths: number): number {
   return roundDollars((amount * thousandths) / THOUSANDTHS);
+}
+
+/* An amount times a 4-place printed decimal, nearest dollar. */
+export function timesTenThousandths(amount: number, tenThousandths: number): number {
+  return roundDollars((amount * tenThousandths) / TEN_THOUSANDTHS);
 }
 
 /*
@@ -54,24 +67,112 @@ export function timesDecimal(amount: number, thousandths: number): number {
  * of docs/rule-decisions.md.
  *
  * Line 6 (line-6::b01): 1.000 for a disposition that does not avoid recapture or
- * a fall below the minimum set-aside. Otherwise the decrease this year, measured
- * against the qualified basis of the first year of the credit period, both
- * "without regard to any additions to qualified basis after the first year":
- * a decrease first uses up the additions, so only the part of the first-year
- * basis lost counts. The prior-year example (Form 8611, Rev. 1-2006, Line 7
- * example) enters .3 for a building at 70% of its first-year basis in year 4.
- * 0 when the basis did not fall this year or stays at the first-year amount.
+ * a fall below the minimum set-aside. Otherwise the percentage decrease in
+ * qualified basis during the current year, figuring qualified basis "without
+ * regard to any additions to qualified basis after the first year of the credit
+ * period": both prior year-end and current year-end non-addition basis are
+ * capped at first-year qualified basis, so a decrease first uses up additions
+ * and a subsequent decrease measures only the current-year drop over prior
+ * year-end non-addition basis. 0 when the basis did not fall this year or stays
+ * at or above the first-year amount.
  */
 export function basisDecreasePercentage(change: LowIncomeHousingBasisChange): number {
   if (change.kind !== "decrease") return FULL_RECAPTURE;
   const { firstYearQualifiedBasis, priorYearEndQualifiedBasis, yearEndQualifiedBasis } = change;
   if (yearEndQualifiedBasis >= priorYearEndQualifiedBasis || firstYearQualifiedBasis <= 0) return 0;
-  const lost = atLeast(0, firstYearQualifiedBasis - yearEndQualifiedBasis);
-  if (lost >= firstYearQualifiedBasis) return FULL_RECAPTURE;
-  return thousandthsOf(lost / firstYearQualifiedBasis);
+  const priorNonAddition = Math.min(
+    firstYearQualifiedBasis,
+    atLeast(0, priorYearEndQualifiedBasis),
+  );
+  const currentNonAddition = Math.min(firstYearQualifiedBasis, atLeast(0, yearEndQualifiedBasis));
+  const drop = atLeast(0, priorNonAddition - currentNonAddition);
+  if (drop <= 0 || priorNonAddition <= 0) return 0;
+  if (drop >= priorNonAddition) return FULL_RECAPTURE;
+  return thousandthsOf(drop / priorNonAddition);
 }
 
-/* One Line 2 Worksheet (part-i::b01); e and h in thousandths. */
+/* One prior year's non-addition credit and total year-end qualified basis for per-year line 7. */
+export interface PriorYearRecaptureInput {
+  taxYear: number;
+  netCredit: number;
+  qualifiedBasis?: number;
+}
+
+export type SubsequentPartialDecrease =
+  | { kind: "not_applicable" }
+  | { kind: "missing_basis" }
+  | {
+      kind: "figured";
+      line7: number;
+      perYearWeights: ReadonlyArray<{ taxYear: number; weight: number }>;
+    };
+
+/*
+ * IRC §§ 42(j)(2) and 42(j)(4)(B) per-year recapture on a subsequent partial
+ * decrease: when a building already had a prior basis decrease or prior
+ * recapture across multiple years, intervening years' credits were already
+ * figured on a smaller basis, so multiplying all prior credits by a cumulative
+ * Year-1 percentage and subtracting earlier recapture overstates line 7.
+ *
+ * Walking backwards from the latest prior year, each prior year's remaining
+ * unrecaptured non-addition basis is the minimum non-addition basis reached
+ * from that year through the prior year-end; only the newly lost slice below
+ * that minimum is recaptured on that year's credit.
+ */
+export function subsequentPartialDecreaseRecapture(
+  change: LowIncomeHousingBasisChange,
+  priorYears: readonly PriorYearRecaptureInput[],
+  line4: number,
+  acceleratedPortionRecapturedEarlier: number,
+): SubsequentPartialDecrease {
+  if (change.kind !== "decrease" || change.yearEndQualifiedBasis <= 0) {
+    return { kind: "not_applicable" };
+  }
+  if (basisDecreasePercentage(change) <= 0) return { kind: "not_applicable" };
+  const isSubsequent =
+    change.priorYearEndQualifiedBasis < change.firstYearQualifiedBasis ||
+    (acceleratedPortionRecapturedEarlier > 0 && priorYears.length > 1);
+  if (!isSubsequent) return { kind: "not_applicable" };
+
+  const hasPerYearBasis =
+    priorYears.length > 0 &&
+    priorYears.every(
+      (year) =>
+        year.qualifiedBasis !== undefined &&
+        year.qualifiedBasis >= 0 &&
+        (year.qualifiedBasis > 0 || year.netCredit <= 0),
+    );
+  const priorDipVisible =
+    change.priorYearEndQualifiedBasis < change.firstYearQualifiedBasis ||
+    priorYears.some((year) => (year.qualifiedBasis ?? Infinity) < change.firstYearQualifiedBasis);
+  if (!hasPerYearBasis || (acceleratedPortionRecapturedEarlier > 0 && !priorDipVisible)) {
+    return { kind: "missing_basis" };
+  }
+
+  const first = change.firstYearQualifiedBasis;
+  const priorNonAddition = Math.min(first, atLeast(0, change.priorYearEndQualifiedBasis));
+  const currentNonAddition = Math.min(first, atLeast(0, change.yearEndQualifiedBasis));
+  const sorted = [...priorYears].sort((left, right) => left.taxYear - right.taxYear);
+
+  let lowestAfter = priorNonAddition;
+  const perYearWeights = new Array<{ taxYear: number; weight: number }>(sorted.length);
+  for (let index = sorted.length - 1; index >= 0; index -= 1) {
+    const year = sorted[index];
+    const yearNonAddition = Math.min(first, year.qualifiedBasis!);
+    lowestAfter = Math.min(lowestAfter, yearNonAddition);
+    const lostBasis = atLeast(0, lowestAfter - currentNonAddition);
+    const recapturedCredit =
+      yearNonAddition > 0 ? (atLeast(0, year.netCredit) * lostBasis) / yearNonAddition : 0;
+    perYearWeights[index] = {
+      taxYear: year.taxYear,
+      weight: (recapturedCredit * line4) / THOUSANDTHS,
+    };
+  }
+  const line7 = roundDollars(sum(...perYearWeights.map((entry) => entry.weight)));
+  return { kind: "figured", line7, perYearWeights };
+}
+
+/* One Line 2 Worksheet (part-i::b01); e in ten-thousandths (4 places), h in thousandths (3 places). */
 export interface Line2Worksheet {
   lineA: number;
   lineB: number;
@@ -87,16 +188,17 @@ export interface Line2Worksheet {
 /*
  * The Line 2 Worksheet for one prior year (part-i::b01, line-2::b01): a and c
  * from Form 8609-A lines 10 and 11, e the step 1 decimal of its line 14
- * instructions (0 when line 14 does not apply), h line 16 divided by line 15.
- * Each amount in whole dollars, each decimal to 3 places (QUESTIONS.md).
+ * instructions (0 when line 14 does not apply, carried to 4 places per
+ * irs-8609a-inst-2025::sec::line-14::b01), h line 16 divided by line 15 (3
+ * places). Each amount in whole dollars (QUESTIONS.md).
  */
 export function line2Worksheet(amounts: Form8609AAdditionsAmounts): Line2Worksheet {
   const lineA = roundDollars(amounts.line10);
   const lineB = lineA * 2;
   const lineC = roundDollars(amounts.line11);
   const lineD = lineB - lineC;
-  const lineE = thousandthsOf(amounts.line14Step1Decimal);
-  const lineF = timesDecimal(lineD, lineE);
+  const lineE = tenThousandthsOf(amounts.line14Step1Decimal);
+  const lineF = timesTenThousandths(lineD, lineE);
   const lineG = lineD - lineF;
   const lineH = amounts.line15 > 0 ? thousandthsOf(amounts.line16 / amounts.line15) : 0;
   const lineI = timesDecimal(lineG, lineH);
@@ -121,6 +223,8 @@ export interface OwnPartInputs {
   line4: number;
   line6: number;
   acceleratedPortionRecapturedEarlier: number;
+  /* Per-year section 42(j)(2)/(j)(4)(B) line 7 override on a subsequent partial decrease. */
+  line7Override?: number;
 }
 
 /*
@@ -128,17 +232,20 @@ export interface OwnPartInputs {
  * (line-1::b01). Line 2: the i amounts of every Line 2 Worksheet (part-i::b01).
  * Line 3 = 1 − 2, line 5 = 3 × 4, line 7 = 5 × 6, less the accelerated portion
  * recaptured earlier: "do not recapture that amount again" (line-7::b01; the
- * Rev. 1-2006 example: $27 less the $18 of year 2 is $9), never below 0.
+ * Rev. 1-2006 example: $27 less the $18 of year 2 is $9), never below 0, or the
+ * per-year section 42(j)(2)/(j)(4)(B) amount on a subsequent partial decrease.
  */
 export function ownPartLines(inputs: OwnPartInputs): OwnPartLines {
   const line1 = roundDollars(sum(...inputs.credits));
   const line2 = sum(...inputs.worksheets.map((worksheet) => worksheet.lineI));
   const line3 = line1 - line2;
   const line5 = timesDecimal(line3, inputs.line4);
-  const line7 = atLeast(
-    0,
-    timesDecimal(line5, inputs.line6) - roundDollars(inputs.acceleratedPortionRecapturedEarlier),
-  );
+  const line7 =
+    inputs.line7Override ??
+    atLeast(
+      0,
+      timesDecimal(line5, inputs.line6) - roundDollars(inputs.acceleratedPortionRecapturedEarlier),
+    );
   return { line1, line2, line3, line4: inputs.line4, line5, line6: inputs.line6, line7 };
 }
 
@@ -196,17 +303,21 @@ export function recaptureLines(
   };
 }
 
-/* A decimal in thousandths as the form prints it around its point: "", "333"; "1", "000". */
-export function decimalDigits(thousandths: number): { whole: string; decimal: string } {
-  const whole = (thousandths - (thousandths % THOUSANDTHS)) / THOUSANDTHS;
+/* A scaled integer decimal as the form prints it around its point: "", "333"; "1", "000". */
+export function decimalDigits(
+  scaled: number,
+  places = DECIMAL_PLACES,
+): { whole: string; decimal: string } {
+  const scale = 10 ** places;
+  const whole = (scaled - (scaled % scale)) / scale;
   return {
     whole: whole === 0 ? "" : String(whole),
-    decimal: String(thousandths % THOUSANDTHS).padStart(DECIMAL_PLACES, "0"),
+    decimal: String(scaled % scale).padStart(places, "0"),
   };
 }
 
-/* A decimal in thousandths as one text: ".250", "1.000". */
-export function decimalText(thousandths: number): string {
-  const { whole, decimal } = decimalDigits(thousandths);
+/* A scaled integer decimal as one text: ".250", ".0625", "1.000". */
+export function decimalText(scaled: number, places = DECIMAL_PLACES): string {
+  const { whole, decimal } = decimalDigits(scaled, places);
   return `${whole}.${decimal}`;
 }

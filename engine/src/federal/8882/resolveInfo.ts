@@ -1,8 +1,9 @@
 import { getGeneralBusinessCreditFacts } from "../../facts/index.js";
+import { childcareCreditFiguresOnReturn } from "../../facts/kinds/activitiesOnReturn.js";
 import { roundDollars, sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
-import { childcareCreditFigures, type ChildcareCreditFigures } from "./figures.js";
+import type { ChildcareCreditFigures } from "./figures.js";
 import type { Form8882FilingInfo, PassThroughChildcareCredits } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8882";
@@ -23,9 +24,9 @@ const isJoint = (inputs: ResolverInputs) => {
   return status === undefined || status === "married_filing_jointly";
 };
 
-/* The return's own figures; every resolver that reads them calls this one function. */
+/* The return's own figures, placed after the credits before Form 8882; every resolver that reads them calls this one function. */
 export const childcareFiguresOf = (inputs: ResolverInputs): ChildcareCreditFigures =>
-  childcareCreditFigures(inputs.facts, isJoint(inputs));
+  childcareCreditFiguresOnReturn(inputs.facts, isJoint(inputs));
 
 /*
  * Line 5: "Credit for employer-provided childcare facilities and services from

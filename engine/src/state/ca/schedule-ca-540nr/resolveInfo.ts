@@ -38,6 +38,7 @@ import {
 } from "../../../resolverInputs.js";
 import { asFullYearResident } from "../540nr/californiaForms.js";
 import { files540NR } from "../540nr/mustFile.js";
+import { untaxedDistributions } from "../5870a/copies.js";
 import { resolveScheduleD540NRInfo } from "../schedule-d-540nr/resolveInfo.js";
 import { militaryPayAnswer } from "../schedule-p-540nr/returnAnswers.js";
 import { nonresidentAllYear } from "./figuredColumnE.js";
@@ -125,6 +126,7 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
     readCaResidencyFact(inputs.facts, "spouse"),
     filingStatusOf(inputs) === "married_filing_jointly",
   );
+  const untaxedTrust = untaxedDistributions(inputs);
   const asked: Array<[CaStatedAmountLine, boolean]> = [
     ["1a", wagesOnLine1a(inputs)],
     // Line 1e: dependent care benefits in W-2 box 10 (Form 2441 line 26).
@@ -151,6 +153,8 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
     ["b6", files(resolveScheduleFInfo(inputs), "schedule-f")],
     // Section B lines 8g to 8v: a stated amount on the Schedule 1 line.
     ...statedOtherIncome(inputs),
+    // Section B line 8z: an untaxed trust accumulation distribution (FTB 5870A Purpose).
+    ["b8z", !Array.isArray(untaxedTrust) && untaxedTrust.amount > 0],
     // Section C line 18: a 1099-INT box 2 penalty, charged while a resident or not.
     ["c18", !nonresident && sumInvestmentBox(inputs, "box2", isInterestFactKey) > 0],
   ];

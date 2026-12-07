@@ -5,12 +5,15 @@
  */
 
 import { SPOUSE_KEYS, type ThrowbackYearRow } from "../../../facts/index.js";
-import { ageTwentyOne } from "../../../federal/4970/copies.js";
+import {
+  ageTwentyOne,
+  GAP_FORMERLY_FOREIGN,
+  multipleTrustRuleOf,
+} from "../../../federal/4970/copies.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import type { Column, Form5870AResult } from "./filingInfo.js";
 import {
   computationYearIndexes,
-  MULTIPLE_TRUST_MINIMUM,
   NO_YEAR_TOTALS,
   partISectionA,
   partITotals,
@@ -29,6 +32,7 @@ import {
 } from "./years.js";
 
 const TAXPAYER_DOB_KEY = "identity.dob";
+const WAITS = "waits";
 
 const GAP_AGE_21_YEAR =
   "The beneficiary reached 21 during a throwback year: the federal rule leaves out the income accumulated before age 21 (irs-4970-form-2025::sec::line-2::b01), and the instructions do not say how to split that year.";
@@ -62,7 +66,8 @@ function throwbackInputs(
   for (const row of rows) {
     const age = dob === undefined ? "after" : ageTwentyOne(dob, row.year);
     if (age === "split" || age === undefined) return GAP_AGE_21_YEAR;
-    const multipleTrustRule = (row.otherTrustsCounted ?? 0) >= MULTIPLE_TRUST_MINIMUM;
+    const multipleTrustRule = multipleTrustRuleOf(row);
+    if (multipleTrustRule === undefined) return WAITS;
     if (age === "before" && multipleTrustRule) return GAP_AGE_21_MULTIPLE;
     if (age === "before") continue;
     inputs.push({
@@ -80,7 +85,7 @@ function throwbackInputs(
 function keptColumn(fact: CaYear, share: number): Column | string {
   if (fact.residency !== "resident") return { year: fact.year, gap: GAP_NONRESIDENT_YEAR };
   const answered = answeredYear(fact);
-  return answered === undefined ? fact.key : columnOf(answered, share);
+  return answered === undefined ? fact.key : columnOf(answered, share, { floorAtZero: true });
 }
 
 /* The beneficiary's date of birth, or its key while it is missing. */
@@ -93,19 +98,22 @@ function birthDate(
   return typeof dob === "string" ? { dob } : { missing: key };
 }
 
-/* Part I, or what it waits for. trustKey is listed while Schedule J (541) has no year. */
+/* Part I, or what it waits for. trustKey is listed while Schedule J (541) or earlierFromThisTrust is missing. */
 export function partIResult(
   inputs: ResolverInputs,
   rows: readonly ThrowbackYearRow[] | undefined,
   trustKey: string,
   beneficiary: "taxpayer" | "spouse",
   trustType: "domestic" | "foreign",
+  formerlyForeign?: boolean,
 ): Form5870AResult {
+  if (formerlyForeign === true) return { kind: "gap", reason: GAP_FORMERLY_FOREIGN };
   if (rows === undefined || rows.length === 0) return { kind: "waits", missing: [trustKey] };
   // The age-21 rule is for a domestic trust only (line-2::b01), so a foreign trust needs no date of birth.
   const born = trustType === "foreign" ? { dob: undefined } : birthDate(inputs, beneficiary);
   if ("missing" in born) return { kind: "waits", missing: [born.missing] };
   const counted = throwbackInputs(rows, born.dob);
+  if (counted === WAITS) return { kind: "waits", missing: [trustKey] };
   if (typeof counted === "string") return { kind: "gap", reason: counted };
   const sectionA = partISectionA(counted);
   if (counted.length === 0) {
