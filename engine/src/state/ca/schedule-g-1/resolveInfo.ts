@@ -1,6 +1,7 @@
 import {
   CA_LUMP_SUM_OWN_KEY,
   getCaLumpSumDistributionFacts,
+  hasDistributionCode,
   isCompleteCaLumpSumDistribution,
   isCorrectiveDistribution,
   isDisabilityPension,
@@ -11,7 +12,7 @@ import {
   type CaLumpSumDistributionFactValue,
   type RetirementDistributionFactValue,
 } from "../../../facts/index.js";
-import { sum } from "../../../money.js";
+import { atLeast, sum } from "../../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { ScheduleG1Figures, ScheduleG1FilingInfo } from "./filingInfo.js";
@@ -28,9 +29,42 @@ const WHOLE = 100;
 const ONE_SCHEDULE = unsupported(
   "Each plan participant files a separate Schedule G-1 (ca-540-sched-g1-inst-2025::sec::d-how-often-you-can-choose::b01), and spouses who each received one file one each (::specific-line-instructions::b01); the engine fills one schedule.",
 );
-const NOT_QUALIFIED_PLAN = unsupported(
-  "A named Form 1099-R is from an IRA or is a corrective distribution, which is not a qualified lump-sum distribution (irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b01, b02).",
+const DOES_NOT_QUALIFY = unsupported(
+  "Part I answers or elections do not qualify for Schedule G-1 (ca-540-sched-g1-face-2025::sec::face-part-i::b01; ca-540-sched-g1-inst-2025::sec::b-who-can-use-the-form::b01): lines 1 to 5 must qualify and at least one election must be made.",
 );
+const NOT_QUALIFIED_PLAN = unsupported(
+  "A named Form 1099-R carries a disqualifying box 7 code (IRA, corrective, rollover, nonqualified annuity, deemed loan, or other non-lump-sum code) and is not a qualified lump-sum distribution (irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b01, b02).",
+);
+
+/*
+ * Form 1099-R box 7 codes that cannot be a qualified lump-sum distribution
+ * (irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b01, b02;
+ * irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b02):
+ * nonqualified annuities, life insurance, 1035 exchanges, LTC and gift annuities
+ * (6, 9, C, D, F, W), EPCRS corrective (E), rollovers (G, H), deemed loans (L),
+ * ESOP section 404(k) dividends (U), and IRA-only codes (5, K, N, R, S, Y).
+ * Codes 8, P, J, Q, T are already rejected by isEmployerPlanDistribution and
+ * isCorrectiveDistribution.
+ */
+const DISQUALIFYING_BOX7_CODES = [
+  "5",
+  "6",
+  "9",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "K",
+  "L",
+  "N",
+  "R",
+  "S",
+  "U",
+  "W",
+  "Y",
+] as const;
 const NO_TAXABLE_AMOUNT = unsupported(
   "Form 1099-R box 2a is blank: the taxable amount must be figured first by Pub. 575 (irs-4972-form-2025::sec::line-8::b01), which the engine does not model.",
 );
@@ -57,15 +91,27 @@ function inputsOf(
   answers: CaLumpSumDistributionFactValue,
   rows: RetirementDistributionFactValue[],
 ): ScheduleG1Inputs | Unsupported {
-  if (!rows.every(isEmployerPlanDistribution) || rows.some(isCorrectiveDistribution)) {
+  if (
+    !rows.every(isEmployerPlanDistribution) ||
+    rows.some(isCorrectiveDistribution) ||
+    rows.some((row) => hasDistributionCode(row, DISQUALIFYING_BOX7_CODES))
+  ) {
     return NOT_QUALIFIED_PLAN;
   }
   if (rows.some((row) => row.box2a === undefined)) return NO_TAXABLE_AMOUNT;
   const annuityPercent = sharedPercent(rows.map((row) => row.box8Percent));
   const distributionPercent = sharedPercent(rows.map((row) => row.box9a));
   if (annuityPercent === undefined || distributionPercent === undefined) return PERCENTS_DIFFER;
-  const exclusion = answers.deathBenefitExclusion;
-  const worksheets = answers.includeNua === true || exclusion !== undefined;
+  const maxExclusion = Math.min(
+    DEATH_BENEFIT_EXCLUSION_LIMIT,
+    (DEATH_BENEFIT_EXCLUSION_LIMIT * distributionPercent) / WHOLE,
+  );
+  const rawExclusion =
+    answers.beneficiaryOfParticipantBornBefore1936 && answers.deathBenefitExclusion !== undefined
+      ? Math.min(atLeast(0, answers.deathBenefitExclusion), maxExclusion)
+      : 0;
+  const deathBenefitExclusion = rawExclusion > 0 ? rawExclusion : undefined;
+  const worksheets = answers.includeNua === true || deathBenefitExclusion !== undefined;
   if (answers.californiaTaxableAmount !== undefined && worksheets) return BASIS_WITH_WORKSHEETS;
   const annuities = rows.filter((row) => row.box8 !== undefined);
   return {
@@ -78,8 +124,7 @@ function inputsOf(
     annuityValue: annuities.length === 0 ? undefined : sum(...annuities.map((row) => row.box8)),
     annuityPercent,
     distributionPercent,
-    deathBenefitExclusion:
-      exclusion === undefined ? undefined : Math.min(exclusion, DEATH_BENEFIT_EXCLUSION_LIMIT),
+    deathBenefitExclusion,
     californiaTaxableAmount: answers.californiaTaxableAmount,
   };
 }
@@ -93,6 +138,12 @@ interface Resolved {
 /* The one schedule's figures, or the answers it waits for. */
 function resolveOne(inputs: ResolverInputs, fact: CaLumpSumDistributionFact): Resolved {
   if (!isCompleteCaLumpSumDistribution(fact.value)) return { missing: [fact.key], rows: [] };
+  if (
+    !qualifiesForScheduleG1(fact.value) ||
+    !(fact.value.capitalGainElection || fact.value.tenYearAveraging)
+  ) {
+    return { figures: DOES_NOT_QUALIFY, missing: [], rows: [] };
+  }
   const keys = fact.value.distributions.map((ref) =>
     makeRetirementDistributionFactKey(ref.payerSlug, ref.distributionId),
   );
