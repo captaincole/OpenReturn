@@ -100,6 +100,7 @@ const ZONE_FACTS: Record<string, unknown> = {
   [ZONE_SHOP_KEY]: zoneShop,
   [CA_ENTERPRISE_ZONE_KEYS.business]: zoneBusiness,
   [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: undefined,
+  [CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear]: undefined,
   [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: undefined,
   [CA_ENTERPRISE_ZONE_KEYS.nolCarryovers]: undefined,
 };

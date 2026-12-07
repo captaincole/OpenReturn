@@ -3,8 +3,10 @@
  * works for, and owns shares of, an S corporation whose plant is in the former
  * Harbor Gateway Communities enterprise zone. Every name, number and address
  * is invented. She invests in the business, so FTB 3805Z takes items A to D
- * only and no Worksheet I, Section A. Her credit carryovers came to her from
- * the S corporation before the zone was repealed. She also paid Utah tax and
+ * only and no Worksheet I, Section A. Her hiring credit carryover came to her
+ * from the S corporation for 2017 wages of employees hired before the zone was
+ * repealed (her pre-2014 sales or use tax credit ran out after its 10-year
+ * period). She also paid Utah tax and
  * has a PTE elective tax credit, so Schedule P (540) takes three credits. The
  * K-1s and the Utah return are not in the engine: their amounts are her
  * answers, and the S corporation had no income for 2025.
@@ -141,13 +143,19 @@ export const seonidFacts: TaxFactRow[] = [
     "other",
     CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover,
     30000,
-    `${LAST_YEAR}, Schedule Z line 8B column (g).`,
+    `${LAST_YEAR}, Schedule Z line 8B column (g): 2017 hiring credit passed through from the S corporation.`,
+  ),
+  fact(
+    "other",
+    CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear,
+    2017,
+    `${LAST_YEAR} and 2017 FTB 3805Z: earliest origination year of the hiring credit carryover.`,
   ),
   fact(
     "other",
     CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover,
-    5000,
-    `${LAST_YEAR}, Schedule Z line 9B column (g).`,
+    0,
+    `${LAST_YEAR}, Schedule Z line 9B column (g): none; her pre-2014 sales or use tax credit ran out after its 10-year period.`,
   ),
   fact("other", CA_ENTERPRISE_ZONE_KEYS.nolCarryovers, [], `${LAST_YEAR}: no EZ NOL carryover.`),
 ];
