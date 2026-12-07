@@ -154,3 +154,44 @@ describe("FTB 3820 limits", () => {
     expect(creditYearOpen(2028)).toBe(false);
   });
 });
+
+describe("law audit: 3820-F2 (full-time 35 hr/wk, salaried Labor Code § 515, and CA withholding)", () => {
+  it("excludes hourly rows averaging under 35 hours/week over the period", () => {
+    // 20 hours/week for a 52-week year at $30/hr -> $31,200 wages, but part-time.
+    const partTime = worksheetIRow({ ...row(1040, 31200), periodWeeks: 52 }, 2025);
+    expect(partTime.allowedHourly).toBe(0);
+    expect(partTime.qualified).toBe(0);
+
+    // 1,819 hours over 52 weeks (34.98 hr/wk) fails; 1,820 hours (35.00 hr/wk) passes.
+    const justUnder = worksheetIRow({ ...row(1819, 1819 * 30), periodWeeks: 52 }, 2025);
+    expect(justUnder.qualified).toBe(0);
+
+    const exact35 = worksheetIRow(
+      { ...row(1820, 60000, { healthInsurance: 6000, retirement: 3000 }), periodWeeks: 52 },
+      2025,
+    );
+    expect(exact35.qualified).toBe(69000);
+  });
+
+  it("allows salaried full-time employees (Labor Code § 515) even below 35 hours/week", () => {
+    const salaried = worksheetIRow(
+      { ...row(1560, 62400), periodWeeks: 52, salariedFullTime: true },
+      2025,
+    );
+    expect(salaried.qualified).toBe(62400);
+  });
+
+  it("excludes rows not subject to California withholding (UIC Div. 6), even if salaried full-time", () => {
+    const noWithholding = worksheetIRow(
+      {
+        ...row(2080, 62400),
+        periodWeeks: 52,
+        salariedFullTime: true,
+        subjectToCaliforniaWithholding: false,
+      },
+      2025,
+    );
+    expect(noWithholding.allowedHourly).toBe(0);
+    expect(noWithholding.qualified).toBe(0);
+  });
+});

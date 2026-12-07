@@ -11,7 +11,7 @@ import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { scheduleEAdjustment } from "../3801/worksheetBindings.js";
 import { freshFruitDeductionReduction } from "../3814/deductionReduction.js";
-import { highRoadDeductionReduction, highRoadWith3801Gap } from "../3820/deductionReduction.js";
+import { highRoadDeductionReduction } from "../3820/deductionReduction.js";
 import { homelessHiringDeductionReduction } from "../3831/deductionReduction.js";
 import type { DepreciationAdjustment } from "./activities.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
@@ -76,8 +76,8 @@ function depreciationColumn(
  * 100S or 541; ::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b02):
  * more California income in column C, less in column B. Column C also adds
  * FTB 3547 line 3 (only when no California K-1 column (c) adjustment is
- * stated, so it is not double-counted on top of k1Column) and FTB 3820 line 7
- * (each deductionReduction.ts); with FTB 3801 filed that amount is a gap.
+ * stated, so it is not double-counted on top of k1Column;
+ * 3547/deductionReduction.ts); with FTB 3801 filed that amount is a gap.
  */
 /*
  * "Section 179D of the Internal Revenue Code, relating to energy efficient
@@ -137,7 +137,6 @@ export function line5Column(
     return positive(sum(column, credits.total, k1Column));
   }
   if (credits.agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
-  if (credits.highRoad > 0) return highRoadWith3801Gap();
   const adjustment = scheduleEAdjustment(form, info);
   if (adjustment === undefined || isUnsupportedResult(adjustment)) return adjustment;
   const amount = side === "subtraction" ? -adjustment : adjustment;

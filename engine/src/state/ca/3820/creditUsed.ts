@@ -9,14 +9,18 @@
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import type { Form3507FilingInfo } from "../3507/filingInfo.js";
+import type { Form3523FilingInfo } from "../3523/filingInfo.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
+import type { Form3548FilingInfo } from "../3548/filingInfo.js";
 import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
 import { cannabisEquityA2Count } from "../3821/creditUsed.js";
 import { homelessHiringA2Count } from "../3831/creditUsed.js";
+import type { Form3831FilingInfo } from "../3831/filingInfo.js";
 import type { Form3820FilingInfo, HighRoadOwnForm } from "./filingInfo.js";
 import {
   BUSINESS_CREDIT_LIMIT,
@@ -35,7 +39,14 @@ import {
 export { HIGH_ROAD_CREDIT_CODE, HIGH_ROAD_CREDIT_NAME } from "./lines.js";
 
 export type ReadField = (fieldId: string) => unknown;
-export type Info = Form3820FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
+export type Info = Form3820FilingInfo &
+  Form3541FilingInfo &
+  Form3807Info &
+  Form3554FilingInfo &
+  Form3831FilingInfo &
+  Form3523FilingInfo &
+  Form3507FilingInfo &
+  Form3548FilingInfo;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
 /* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
@@ -56,12 +67,10 @@ const NOT_FORM_540 = unsupported(
 const DISREGARDED_SMLLC = unsupported(
   "A credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3820-inst-2025::sec::e-limitations::b02), which needs the tax figured twice; the engine does not figure it.",
 );
-const PASSIVE_K1 = unsupported(
-  "A Schedule K-1 high-road cannabis credit from a passive activity is limited by FTB 3801-CR, and the engine does not take code 246 there.",
-);
-const SAME_EXPENDITURE_CREDIT = unsupported(
-  'FTB 3554\'s New Employment Credit is on the return too, and "any deduction or credit otherwise allowed for any qualified expenditure must be reduced by the amount of HRCTC credit allowed" (ca-3820-inst-2025::sec::e-limitations::b01); no fact says which wages both credits count, so the engine does not figure the reduction.',
-);
+const sameExpenditureCreditGap = (forms: readonly string[]) =>
+  unsupported(
+    `${forms.join(", ")} is on the return alongside own-business HRCTC expenditures, and "any deduction or credit otherwise allowed for any qualified expenditure must be reduced by the amount of HRCTC credit allowed" (ca-3820-inst-2025::sec::e-limitations::b01; R&TC 17053.64(h)); no fact says which expenditures both credits count, so the engine does not figure the reduction.`,
+  );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3820-inst-2025::sec::general-information::b02, ::line-10c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply; the engine does not figure the limit across every business credit.",
 );
@@ -104,7 +113,11 @@ export function worksheetQualified(own: HighRoadOwnForm): number[] | Unsupported
   return qualified;
 }
 
-/* Lines 1 to 6 of the own form: 0 when the business does not qualify or only a carryover files it. */
+/*
+ * Lines 1 to 6 of the own form: 0 when the business does not qualify (no TCR,
+ * no health/retirement benefits, or no qualifying full-time employment
+ * compensation under R&TC 17053.64(b)(4)(A)) or only a carryover files it.
+ */
 function ownCreditLines(own: HighRoadOwnForm) {
   if (own.factKey === undefined || own.qualified === false) return NOT_QUALIFIED;
   if (own.qualified === undefined || own.safety === undefined || own.workforce === undefined) {
@@ -112,11 +125,13 @@ function ownCreditLines(own: HighRoadOwnForm) {
   }
   const qualified = worksheetQualified(own);
   if (qualified === undefined || isGap(qualified)) return qualified;
-  const amounts = { line1: line1(qualified), line2: statedLine(own.safety) };
+  const employment = line1(qualified);
+  if (employment <= 0) return NOT_QUALIFIED;
+  const line2 = statedLine(own.safety);
   const line3 = statedLine(own.workforce);
-  const total = line4(amounts.line1, amounts.line2, line3);
+  const total = line4(employment, line2, line3);
   const fifth = line5(total);
-  return { ...amounts, line3, line4: total, line5: fifth, line6: line6(fifth) };
+  return { line1: employment, line2, line3, line4: total, line5: fifth, line6: line6(fifth) };
 }
 
 /* Every form's lines 1 to 9, the own form first; undefined while an amount waits. */
@@ -142,15 +157,38 @@ export function highRoadFormLines(
   return lines;
 }
 
+/* Current-year own credits that can overlap own HRCTC wages or safety expenditures (R&TC 17053.64(h)). */
+function overlappingCreditForms(info: Info): string[] {
+  const own = info.highRoadOwn;
+  if (own === undefined || own.qualified === false) return [];
+  const hasOwnWages = own.rows.length > 0;
+  const hasOwnSafety = (own.safety ?? 0) > 0;
+  const overlaps: string[] = [];
+  if (hasOwnWages && files(info, "form-3554") && info.form3554?.businessStated === true) {
+    overlaps.push("FTB 3554 (New Employment Credit)");
+  }
+  if (hasOwnWages && files(info, "form-3831") && info.form3831?.businessStated === true) {
+    overlaps.push("FTB 3831 (Homeless Hiring Tax Credit)");
+  }
+  if (hasOwnWages && files(info, "form-3523") && info.caResearch?.own !== undefined) {
+    overlaps.push("FTB 3523 (Research Credit)");
+  }
+  if (hasOwnWages && files(info, "form-3507") && (info.prisonLaborWages ?? 0) > 0) {
+    overlaps.push("FTB 3507 (Prison Inmate Labor Credit)");
+  }
+  if (hasOwnSafety && files(info, "form-3548") && info.form3548?.hasOwnExpenditures === true) {
+    overlaps.push("FTB 3548 (Disabled Access Credit)");
+  }
+  return overlaps;
+}
+
 /* A case of the whole return the engine does not handle, else undefined. */
 export function highRoadReturnGap(info: Info): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
   if (info.highRoadOwn?.throughSmllc === true) return DISREGARDED_SMLLC;
-  if ((info.highRoadPassThrough ?? []).some((k1) => k1.passive)) return PASSIVE_K1;
-  if ((info.highRoadOwn?.rows.length ?? 0) > 0 && files(info, "form-3554")) {
-    return SAME_EXPENDITURE_CREDIT;
-  }
+  const overlaps = overlappingCreditForms(info);
+  if (overlaps.length > 0) return sameExpenditureCreditGap(overlaps);
   return undefined;
 }
 

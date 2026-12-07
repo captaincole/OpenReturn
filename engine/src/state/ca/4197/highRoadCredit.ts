@@ -16,6 +16,7 @@ import { atLeast } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { highRoadClaimedByForm, highRoadFormLines } from "../3820/creditUsed.js";
+import { CAPITALIZED_SAFETY_GAP } from "../3820/deductionReduction.js";
 import { resolve3820Info } from "../3820/resolveInfo.js";
 import type { Figure4197 } from "./filingInfo.js";
 import { gapOf, isGap4197 } from "./lines.js";
@@ -44,8 +45,17 @@ export function highRoadGenerated(inputs: ResolverInputs): Figure4197 {
  */
 export function deductionsLessHighRoad(deductions: Figure4197, inputs: ResolverInputs): Figure4197 {
   if (deductions === undefined || isGap4197(deductions)) return deductions;
+  const info = resolve3820Info(inputs);
+  if (info.highRoadOwn === undefined) return deductions;
   const credit = highRoadGenerated(inputs);
   if (credit === undefined || isGap4197(credit)) return credit;
+  if (
+    credit > 0 &&
+    info.highRoadOwn.safetyIncludesCapitalized === true &&
+    (info.highRoadOwn.safety ?? 0) > 0
+  ) {
+    return gapOf(CAPITALIZED_SAFETY_GAP);
+  }
   return atLeast(0, deductions - credit);
 }
 
