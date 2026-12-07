@@ -6,8 +6,9 @@
  */
 
 import type { ScheduleOOfficerOrDirector, ScheduleOShareholderFiling } from "../../facts/index.js";
+import { unsupported } from "../../types.js";
 import { usDate } from "../5471/printed.js";
-import { tableBindings, type Bindings, type Table } from "./copy.js";
+import { copyOf, tableBindings, type Bindings, type Table } from "./copy.js";
 import { SECTION_ROWS } from "./lines.js";
 import { nameAddressAndNumber, printedPerson } from "./people.js";
 
@@ -21,7 +22,7 @@ const SECTION_A: Table<ScheduleOShareholderFiling> = {
   what: "shareholders in Section A",
 };
 
-export const sectionABindings: Bindings = tableBindings(SECTION_A, {
+const sectionARows: Bindings = tableBindings(SECTION_A, {
   "0.part2_section_a.row_#_col_a": (entry, copy, info) =>
     nameAddressAndNumber(printedPerson(entry.shareholder, copy, info)),
   "0.part2_section_a.row_#_col_b_1": (entry) => entry.latestReturnForm,
@@ -30,6 +31,28 @@ export const sectionABindings: Bindings = tableBindings(SECTION_A, {
     entry.latestReturnEFiled ? E_FILED : entry.latestReturnServiceCenter,
   "0.part2_section_a.row_#_col_c": (entry) => usDate(entry.lastSection6046ReturnOn),
 });
+
+/*
+ * Part II Note: when Schedule O is required because one or more shareholders
+ * became U.S. persons, an attached list showing their names and dates is
+ * required (irs-5471-scho-face-2025::sec::face-part-ii::b01; 26 CFR
+ * 1.6046-1(c)(4)(ii)(b)). The engine writes no attachment, so report a gap.
+ */
+const BECAME_US_PERSON_GAP =
+  "Schedule O Part II Note requires attaching a list of shareholders who became U.S. persons and the date each became a U.S. person (irs-5471-scho-face-2025::sec::face-part-ii::b01; 26 CFR 1.6046-1(c)(4)(ii)(b)), which the engine cannot generate.";
+
+const baseSectionARow1ColA = sectionARows["0.part2_section_a.row_1_col_a"]!;
+
+export const sectionABindings: Bindings = {
+  ...sectionARows,
+  "0.part2_section_a.row_1_col_a": (facts, info) => {
+    const copy = copyOf(info);
+    if (copy?.partII && copy.answers?.becameUsPerson === true) {
+      return unsupported(BECAME_US_PERSON_GAP);
+    }
+    return baseSectionARow1ColA(facts, info);
+  },
+};
 
 const SECTION_B: Table<ScheduleOOfficerOrDirector> = {
   part: "partII",

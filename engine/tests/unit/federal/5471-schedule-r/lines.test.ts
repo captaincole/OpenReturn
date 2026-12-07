@@ -123,8 +123,24 @@ describe("column (c): money plus FMV, less liabilities, not below zero (::b02, :
     expect(unsettledRow(rows)).toBe(rows[0]);
   });
 
-  it("drops a distribution of 0 with no parts", () => {
+  it("drops a cash distribution of 0 with no parts", () => {
     expect(scheduleRRows({ distributions: [cash(0, [])] })).toEqual([ZERO_ROW]);
+  });
+
+  it("keeps a noncash distribution floored to 0 by liabilities with empty parts so the noncash guard still fires", () => {
+    const rows = scheduleRRows({
+      distributions: [{ ...cash(0, []), property, liabilities: 45000 }],
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toEqual({
+      treatment: undefined,
+      description: undefined,
+      date: "06-30-2025",
+      amount: 0,
+      earningsAndProfits: 0,
+      noncash: true,
+    });
+    expect(unsettledRow(rows)).toBeUndefined();
   });
 });
 
@@ -143,8 +159,8 @@ describe("limits", () => {
     expect(row?.earningsAndProfits).toBe(1001);
   });
 
-  it("takes another code section's words and E&P answer as stated", () => {
-    const [row] = distributionRows(
+  it("takes another code section's words and E&P answer as stated and counts PTEP other rows in ptepDistributed", () => {
+    const rows = distributionRows(
       cash(500, [
         {
           treatment: "other",
@@ -154,8 +170,9 @@ describe("limits", () => {
         },
       ]),
     );
-    expect(row?.description).toBe("Nontaxable cash distribution of PTEP under section 959(b)");
-    expect(row?.earningsAndProfits).toBe(500);
+    expect(rows[0]?.description).toBe("Nontaxable cash distribution of PTEP under section 959(b)");
+    expect(rows[0]?.earningsAndProfits).toBe(500);
+    expect(ptepDistributed(rows)).toBe(500);
   });
 });
 

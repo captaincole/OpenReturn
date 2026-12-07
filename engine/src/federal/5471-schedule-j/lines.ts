@@ -19,6 +19,10 @@ import { unsupported, type Unsupported } from "../../types.js";
 
 export type Cell = number | undefined | Unsupported;
 
+/* Internal sentinel distinguishing a line waiting on an upstream schedule from an intentionally blank cell. */
+export const WAITING = Symbol("waiting");
+export type EntryCell = Cell | typeof WAITING;
+
 /* The amount columns, in form order; column (f) is figured. */
 export const AMOUNT_COLUMNS: readonly ScheduleJColumn[] = [
   "a",
@@ -138,6 +142,7 @@ const SIGN_RULES: readonly SignRule[] = [
   { line: "2a", columns: COLUMN_F_TERMS, sign: "negative", block: "line-2a-3::b01" },
   { line: "2b", columns: ["d"], sign: "negative", block: "line-2b-3::b01" },
   { line: "4", columns: AMOUNT_COLUMNS, sign: "positive", block: "line-4-5::b01" },
+  { line: "5a", columns: ["d"], sign: "negative", block: "line-5a-2::b01" },
   { line: "5b", columns: ["a", "b", "c"], sign: "positive", block: "line-5b-3::b01" },
   { line: "8", columns: ["a", "b", "c"], sign: "negative", block: "line-8-3::b01" },
   { line: "8", columns: SECTION_959C2_GROUPS, sign: "positive", block: "line-8-3::b01" },
@@ -149,7 +154,7 @@ const SIGN_RULES: readonly SignRule[] = [
   { line: "13", columns: ["a", "b"], sign: "negative", block: "line-13-2::b01" },
 ];
 
-const isGap = (cell: Cell): cell is Unsupported => typeof cell === "object";
+const isGap = (cell: EntryCell): cell is Unsupported => typeof cell === "object";
 
 /* The cells added: the first gap, else blank when every cell is blank, else the sum. */
 export function sumCells(cells: readonly Cell[]): Cell {
@@ -157,7 +162,15 @@ export function sumCells(cells: readonly Cell[]): Cell {
   return gap ?? sumOrBlank(...cells);
 }
 
-const negated = (cell: Cell): Cell => (typeof cell === "number" ? 0 - cell : cell);
+/* Entry cells added: the first gap, else WAITING if any term waits, else blank or the sum. */
+function sumEntryCells(cells: readonly EntryCell[]): EntryCell {
+  const gap = cells.find(isGap);
+  if (gap !== undefined) return gap;
+  if (cells.includes(WAITING)) return WAITING;
+  return sumOrBlank(...(cells as readonly (number | undefined)[]));
+}
+
+const negated = (cell: EntryCell): EntryCell => (typeof cell === "number" ? 0 - cell : cell);
 
 const columnLabel = (column: ScheduleJColumn) =>
   column.startsWith("e_") ? `(e)(${column.slice(2)})` : `(${column})`;
@@ -192,10 +205,10 @@ export function checkedCell(
   return signGap(line, column, amount);
 }
 
-export type LineCells = Record<ScheduleJColumn, Cell>;
+export type LineCells = Record<ScheduleJColumn, EntryCell>;
 export type EntryGrid = Record<ScheduleJEntryLine, LineCells>;
 
-function gridOf(cell: (line: ScheduleJEntryLine, column: ScheduleJColumn) => Cell): EntryGrid {
+function gridOf(cell: (line: ScheduleJEntryLine, column: ScheduleJColumn) => EntryCell): EntryGrid {
   const lineCells = (line: ScheduleJEntryLine) =>
     Object.fromEntries(AMOUNT_COLUMNS.map((column) => [column, cell(line, column)])) as LineCells;
   return Object.fromEntries(ENTRY_LINES.map((line) => [line, lineCells(line)])) as EntryGrid;
@@ -210,7 +223,7 @@ export function categoryEntries(category: ScheduleJCategory): EntryGrid {
  * A category's lines with line 3 from separate Schedule H (sources.ts): the
  * amount in column (a) only. The stated line 3 is not read.
  */
-export function withLine3FromScheduleH(entries: EntryGrid, columnA: Cell): EntryGrid {
+export function withLine3FromScheduleH(entries: EntryGrid, columnA: EntryCell): EntryGrid {
   const blank = Object.fromEntries(AMOUNT_COLUMNS.map((column) => [column, undefined]));
   return { ...entries, "3": { ...(blank as LineCells), a: columnA } };
 }
@@ -221,7 +234,7 @@ export function withLine3FromScheduleH(entries: EntryGrid, columnA: Cell): Entry
  * other Schedules J" (irs-5471-inst-2025::sec::schedule-j::b03).
  */
 export function totalEntries(grids: readonly EntryGrid[]): EntryGrid {
-  return gridOf((line, column) => sumCells(grids.map((grid) => grid[line][column])));
+  return gridOf((line, column) => sumEntryCells(grids.map((grid) => grid[line][column])));
 }
 
 export type PrintedColumn = ScheduleJColumn | "f";
@@ -230,14 +243,16 @@ export type PartIGrid = Record<ScheduleJLine, Record<PrintedColumn, Cell>>;
 function withColumnD(line: ScheduleJEntryLine, cells: LineCells): LineCells {
   const opposite = FIGURED_COLUMN_D[line];
   if (opposite === undefined) return cells;
-  return { ...cells, d: negated(sumCells(opposite.map((column) => cells[column]))) };
+  return { ...cells, d: negated(sumEntryCells(opposite.map((column) => cells[column]))) };
 }
 
 function combined(lines: Partial<Record<ScheduleJLine, LineCells>>, line: FiguredLine): LineCells {
   const terms = FIGURED_LINE_TERMS[line];
-  const column = (each: ScheduleJColumn) => sumCells(terms.map((term) => lines[term]?.[each]));
+  const column = (each: ScheduleJColumn) => sumEntryCells(terms.map((term) => lines[term]?.[each]));
   return Object.fromEntries(AMOUNT_COLUMNS.map((each) => [each, column(each)])) as LineCells;
 }
+
+const settledCell = (cell: EntryCell): Cell => (cell === WAITING ? undefined : cell);
 
 /*
  * DECISION (2026-11-29, by the author, 5471-schedule-j-1): column (f) prints
@@ -255,17 +270,33 @@ function combined(lines: Partial<Record<ScheduleJLine, LineCells>>, line: Figure
  * prints 0 with nothing to add: the closing balance, and "When a schedule is
  * required but all amounts are zero, the schedule should still be filed with
  * one or more zero amounts" (irs-5471-inst-2025::sec::who-must-file::b01).
+ * A line waiting on an upstream schedule stays blank instead of printing 0.
  */
 function withColumnF(line: ScheduleJLine, cells: LineCells): Record<PrintedColumn, Cell> {
-  const total = sumCells(COLUMN_F_TERMS.map((column) => cells[column]));
-  return { ...cells, f: line === "14" && total === undefined ? 0 : total };
+  const total = sumEntryCells(COLUMN_F_TERMS.map((column) => cells[column]));
+  const printed = Object.fromEntries(
+    AMOUNT_COLUMNS.map((column) => [column, settledCell(cells[column])]),
+  ) as Record<ScheduleJColumn, Cell>;
+  const columnF: Cell =
+    total === WAITING ? undefined : line === "14" && total === undefined ? 0 : total;
+  return { ...printed, f: columnF };
 }
 
 /* Part I as printed: the stated lines, the figured column (d) cells, lines 1c, 7 and 14, and column (f). */
 export function partIGrid(entries: EntryGrid): PartIGrid {
   const lines: Partial<Record<ScheduleJLine, LineCells>> = {};
   for (const line of ENTRY_LINES) lines[line] = withColumnD(line, entries[line]);
-  lines["1c"] = combined(lines, "1c");
+  const line1c = combined(lines, "1c");
+  // "These lines of column (d) account for the balance of prior-year hovering deficits and suspended taxes ... reported as negative numbers" (::lines-1a-through-1c::b01).
+  lines["1c"] =
+    typeof line1c.d === "number" && line1c.d > 0
+      ? {
+          ...line1c,
+          d: unsupported(
+            `Line 1c, column (d): the instructions report hovering deficits and suspended taxes as negative numbers (irs-5471-inst-2025::sec::lines-1a-through-1c::b01), and combined lines 1a and 1b equal ${line1c.d}.`,
+          ),
+        }
+      : line1c;
   lines["7"] = combined(lines, "7");
   lines["14"] = combined(lines, "14");
   const printed = PART_I_LINES.map((line) => [line, withColumnF(line, lines[line] as LineCells)]);
@@ -294,6 +325,18 @@ export function line9ColumnFWithScheduleR(
   return unsupported(
     `Line 9, column (f): Schedule R's column (d) adds to ${scheduleRTotal}, so this line is ${fromScheduleR} (irs-5471-inst-2025::sec::line-9-3::b01), but the stated line 9 cells add to ${own ?? 0}. The distributions on Schedule J and Schedule R need to agree.`,
   );
+}
+
+/* Line 14, column (f), carries line 9 column (f)'s Schedule R gap or waits while Schedule R waits. */
+export function line14ColumnFWithScheduleR(
+  own14F: Cell,
+  line9ColumnF: Cell,
+  scheduleRTotal: number | Unsupported | undefined,
+): Cell {
+  if (isGap(own14F)) return own14F;
+  if (scheduleRTotal === undefined) return undefined;
+  if (isGap(line9ColumnF)) return line9ColumnF;
+  return own14F;
 }
 
 export interface PartIILines {

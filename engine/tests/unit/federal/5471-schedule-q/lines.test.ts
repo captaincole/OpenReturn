@@ -304,7 +304,7 @@ describe("the TOTAL Schedule Q (irs-5471-inst-2025::sec::codes-for-categories-of
 });
 
 describe("line 1m on a 901j Schedule Q", () => {
-  it("column (i) is the sanctioned country of line C when the row names none (::codes-for-categories-of-income::b01)", () => {
+  it("column (i) is the sanctioned country of line C when the row names none or empty string (::codes-for-categories-of-income::b01)", () => {
     const schedule = compute({
       ...base,
       categoryCode: "901j",
@@ -312,5 +312,33 @@ describe("line 1m on a 901j Schedule Q", () => {
       section901jIncome: { grossIncome: 100 },
     });
     expect(schedule.singles["1m"]?.countryCodes).toEqual(["SY"]);
+
+    const emptyCode = compute({
+      ...base,
+      categoryCode: "901j",
+      sanctionedCountryCode: "SY",
+      section901jIncome: { countryCode: "", grossIncome: 100 },
+    });
+    expect(emptyCode.singles["1m"]?.countryCodes).toEqual(["SY"]);
+  });
+
+  it("does not fall back to sanctionedCountryCode when line A is not 901j", () => {
+    const schedule = compute({
+      ...base,
+      categoryCode: "GEN",
+      sanctionedCountryCode: "SY",
+      section901jIncome: { grossIncome: 100 },
+    });
+    expect(schedule.singles["1m"]?.countryCodes).toEqual([]);
+  });
+
+  it("keeps both codes when a 901j schedule's line 1m countryCode conflicts with line C", () => {
+    const schedule = compute({
+      ...base,
+      categoryCode: "901j",
+      sanctionedCountryCode: "SY",
+      section901jIncome: { countryCode: "IR", grossIncome: 100 },
+    });
+    expect(schedule.singles["1m"]?.countryCodes).toEqual(["SY", "IR"]);
   });
 });

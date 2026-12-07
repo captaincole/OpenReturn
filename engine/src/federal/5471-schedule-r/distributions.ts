@@ -17,6 +17,7 @@ import {
   completesScheduleR,
   earningsAndProfitsDistributed,
   partsGapReason,
+  ptepDistributed,
   scheduleRPages,
   scheduleRRows,
   unsettledRow,
@@ -95,6 +96,13 @@ function columnDTotal(rows: readonly ScheduleRRow[]): number | Unsupported {
   return earningsAndProfitsDistributed(rows);
 }
 
+/* Column (d) of the PTEP rows added, or the gap of a distribution whose parts do not settle its amount. */
+function ptepTotal(rows: readonly ScheduleRRow[]): number | Unsupported {
+  const unsettled = unsettledRow(rows)?.partsDifference;
+  if (unsettled) return unsupported(partsGapReason(unsettled));
+  return ptepDistributed(rows);
+}
+
 /* Schedule R's own decision: an explicit no files no Schedule R, so Schedule J keeps its own line 9. */
 const SCHEDULE_R_DECISION = "decisions.scope.must_file_5471_schedule_r";
 
@@ -115,4 +123,23 @@ export function scheduleRColumnDFor(
   );
   if (entry === undefined) return undefined;
   return { total: entry.rows === undefined ? undefined : columnDTotal(entry.rows) };
+}
+
+/*
+ * Schedule P's source for Part I line 8 PTEP reconciliation of one corporation
+ * (separate Schedule P's copies.ts): undefined when no Schedule R files for it,
+ * else its column (d) PTEP total (including section 959(a) and other PTEP rows).
+ * Undefined while the Schedule R fact is missing; a gap while a distribution's
+ * parts do not settle its amount.
+ */
+export function scheduleRPtepFor(
+  inputs: ResolverInputs,
+  slug: string,
+): { total: number | Unsupported | undefined } | undefined {
+  if (inputs.decisionByKey.get(SCHEDULE_R_DECISION) === false) return undefined;
+  const entry = form5471ScheduleRTotals(inputs)?.corporations.find(
+    (each) => each.corporation.slug === slug,
+  );
+  if (entry === undefined) return undefined;
+  return { total: entry.rows === undefined ? undefined : ptepTotal(entry.rows) };
 }

@@ -252,6 +252,42 @@ describe("Section F item (b)", () => {
   });
 });
 
+describe("required Part II attachments (irs-5471-scho-face-2025::sec::face-part-ii::b01, ::b03)", () => {
+  it("becameUsPerson reports a gap on Part II Section A row 1 (Part II Note)", () => {
+    const { field } = evaluate(factsWith({}, { becameUsPerson: true }));
+    expect(isGap(field("0.part2_section_a.row_1_col_a"))).toBe(true);
+    // Also fires even if shareholdersFiling is empty.
+    const empty = evaluate(factsWith({}, { becameUsPerson: true, shareholdersFiling: [] }));
+    expect(isGap(empty.field("0.part2_section_a.row_1_col_a"))).toBe(true);
+    // Category 2 only (Part I) does not trigger Part II attachment gaps.
+    const cat2Only = evaluate(factsWith({ categories: ["2"] }, { becameUsPerson: true }));
+    expect(isGap(cat2Only.field("0.part2_section_a.row_1_col_a"))).toBe(false);
+  });
+
+  it("Section F(a) 3-year U.S. return statement reports a gap via filedUsReturnLast3Years or foreign_corporation.usIncomeTaxReturn", () => {
+    const byFlag = evaluate(factsWith({}, { filedUsReturnLast3Years: true }));
+    expect(isGap(byFlag.field("1.part2_section_f.b_reorganization_date"))).toBe(true);
+
+    const byMainFact = evaluate(
+      factsWith(
+        {
+          usIncomeTaxReturn: {
+            taxableIncomeOrLoss: 12000,
+            incomeTaxPaid: 2520,
+          },
+        },
+        {},
+      ),
+    );
+    expect(isGap(byMainFact.field("1.part2_section_f.b_reorganization_date"))).toBe(true);
+  });
+
+  it("Section F(c) chain-of-ownership chart reports a gap via memberOfOwnershipChain", () => {
+    const { field } = evaluate(factsWith({}, { memberOfOwnershipChain: true }));
+    expect(isGap(field("1.part2_section_f.b_reorganization_date"))).toBe(true);
+  });
+});
+
 describe("copies", () => {
   it("one copy for each corporation that completes a part, in order", () => {
     const second = row(makeForeignCorporationFactKey("second"), {

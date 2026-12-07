@@ -21,6 +21,7 @@ import {
   sumOrBlank,
   type UnitsPerDollar,
 } from "../../money.js";
+import { unsupported, type Unsupported } from "../../types.js";
 
 /* The lines of a part, in form order; 1c, 6 and 12 are figured and line 8 comes from the distributions. */
 export const SCHEDULE_P_LINES = [
@@ -155,6 +156,47 @@ export function aggregatedLines(parts: readonly StatedLines[]): StatedLines {
     out[line] = addedRows(...parts.map((part) => part[line]));
   }
   return out;
+}
+
+/* Section 959(c)(1) groups (columns (a)-(e)) must be exhausted before section 959(c)(2) groups (columns (f)-(j)). */
+export const SECTION_959C1_GROUPS: readonly PtepGroup[] = ["a", "b", "c", "d", "e"];
+export const SECTION_959C2_GROUPS: readonly PtepGroup[] = ["f", "g", "h", "i", "j"];
+
+/*
+ * Check IRC 959(c)(1)-before-(c)(2) statutory ordering and available functional-currency
+ * balances (line 6 + line 7) against line 8 distributions (usc-26-2025::sec::s959::c-1,
+ * ::c-2; cfr-26-2025::sec::s1.959-3::b-1, ::b-2).
+ */
+export function distributionOrderGaps(partI: PartLines): Partial<Record<PtepGroup, Unsupported>> {
+  const gaps: Partial<Record<PtepGroup, Unsupported>> = {};
+  const available = (group: PtepGroup) => (partI["6"][group] ?? 0) + (partI["7"][group] ?? 0);
+  const distributed = (group: PtepGroup) => -(partI["8"][group] ?? 0);
+
+  for (const group of PTEP_GROUPS) {
+    const paid = distributed(group);
+    if (paid <= 0) continue;
+    const avail = Math.max(0, available(group));
+    if (paid > avail) {
+      gaps[group] = unsupported(
+        `Part I line 8, column (${group}): PTEP distribution of ${paid} exceeds the available balance of ${avail} on lines 6 and 7 (26 U.S.C. 959(c); 26 CFR 1.959-3(b)).`,
+      );
+    }
+  }
+
+  const unexhaustedC1 = SECTION_959C1_GROUPS.find((group) => {
+    const avail = available(group);
+    return avail > 0 && distributed(group) < avail;
+  });
+  if (unexhaustedC1 !== undefined) {
+    for (const group of SECTION_959C2_GROUPS) {
+      if (distributed(group) > 0 && gaps[group] === undefined) {
+        gaps[group] = unsupported(
+          `Part I line 8, column (${group}): a distribution cannot be sourced from section 959(c)(2) PTEP (columns (f)-(j)) while positive section 959(c)(1) PTEP remains unexhausted in column (${unexhaustedC1}) (26 U.S.C. 959(c)(1)-(2); 26 CFR 1.959-3(b)).`,
+        );
+      }
+    }
+  }
+  return gaps;
 }
 
 /*
