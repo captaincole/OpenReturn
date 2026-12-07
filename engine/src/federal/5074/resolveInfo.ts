@@ -2,12 +2,19 @@ import {
   GUAM_CNMI_ALLOCATION_KEY,
   GUAM_CNMI_TERRITORIES,
   getGuamCnmiAllocationFact,
+  readTraditionalIraFact,
   type GuamCnmiAllocationFactValue,
   type TerritorySourceAmounts,
 } from "../../facts/index.js";
-import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  filingStatusOf,
+  missingInputs,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
 import type { Form5074Column, Form5074FilingInfo } from "./filingInfo.js";
 import {
+  hasOmittedGrossIncome,
   hasSelfEmploymentLines,
   meetsGrossIncomeTest,
   partIIILines,
@@ -53,15 +60,36 @@ function factsFile(value: GuamCnmiAllocationFactValue): boolean {
 }
 
 /*
+ * True when residency criteria hold, neither territory already meets $5,000,
+ * and a net-income entry omits grossIncome: net income under $5,000 cannot
+ * settle that gross income is under $5,000.
+ */
+function waitsForGrossIncome(value: GuamCnmiAllocationFactValue): boolean {
+  if (!value.usCitizenOrResident || value.bonaFideResidentAllYear) return false;
+  if (factsFile(value)) return false;
+  return GUAM_CNMI_TERRITORIES.some((territory) => {
+    const amounts = value[territory];
+    return amounts !== undefined && hasOmittedGrossIncome(amounts);
+  });
+}
+
+function hasSpouseIraContributions(inputs: ResolverInputs): boolean {
+  if (filingStatusOf(inputs) !== "married_filing_jointly") return false;
+  return (readTraditionalIraFact(inputs.factByKey, "spouse")?.contributions ?? 0) > 0;
+}
+
+/*
  * Who files (irs-5074-form-2025::sec::future-developments::b01): see
- * factsFile. A fact that lacks the residence answers files the form and is
- * listed again; a column with a business or farm amount and no stated
+ * factsFile. A fact that lacks the residence answers, or omits grossIncome on
+ * a net-income entry when neither territory already meets $5,000, waits as
+ * incomplete; a column with a business or farm amount and no stated
  * self-employment income lists the fact too. The explicit decision still wins.
  */
 export function resolve5074Info(inputs: ResolverInputs): Form5074FilingInfo {
   const fact = getGuamCnmiAllocationFact(inputs.facts);
   const value = fact.value;
-  const fromFacts = fact.incomplete || (value !== undefined && factsFile(value));
+  const waitingGross = value !== undefined && waitsForGrossIncome(value);
+  const fromFacts = fact.incomplete || waitingGross || (value !== undefined && factsFile(value));
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: EXPLICIT_KEY,
     fallbacks: [
@@ -73,10 +101,12 @@ export function resolve5074Info(inputs: ResolverInputs): Form5074FilingInfo {
     ],
   });
   const files = mustFile.value === true;
+  const explicit = typeof inputs.decisionByKey.get(EXPLICIT_KEY) === "boolean";
   const guam = columnOf(value?.guam);
   const cnmi = columnOf(value?.cnmi);
   const waits =
     value === undefined ||
+    (!explicit && waitingGross) ||
     guam?.waitsForSelfEmploymentIncome === true ||
     cnmi?.waitsForSelfEmploymentIncome === true;
   const missing = files && waits ? { [GUAM_CNMI_ALLOCATION_KEY]: undefined } : {};
@@ -84,8 +114,13 @@ export function resolve5074Info(inputs: ResolverInputs): Form5074FilingInfo {
     mustFile: { "form-5074": mustFile },
     missingInputs: { "form-5074": missingInputs(missing) },
     form5074:
-      files && value !== undefined
-        ? { guam, cnmi, checksAgi: typeof inputs.decisionByKey.get(EXPLICIT_KEY) !== "boolean" }
+      files && value !== undefined && (explicit || !waitingGross)
+        ? {
+            guam,
+            cnmi,
+            checksAgi: !explicit,
+            hasSpouseIraContributions: hasSpouseIraContributions(inputs),
+          }
         : undefined,
   };
 }

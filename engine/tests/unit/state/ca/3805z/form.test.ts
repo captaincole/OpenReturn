@@ -111,6 +111,7 @@ describe("what it asks", () => {
   it("asks for each answer it reads once it files", () => {
     for (const key of [
       CA_ENTERPRISE_ZONE_KEYS.business,
+      CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear,
       CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover,
       CA_ENTERPRISE_ZONE_KEYS.nolCarryovers,
     ]) {
@@ -159,7 +160,7 @@ describe("the limitation based on EZ business income", () => {
     expect(run.value(ezField("1.line.7_ez_income_limitation"))).toBe(line6b);
   });
 
-  it("a loss from the zone uses no credit and no NOL, and both credits carry in full", () => {
+  it("a loss from the zone uses no credit and no NOL, and the hiring credit carries in full", () => {
     const loss = {
       ...sareneBusiness,
       incomeItems: [{ line: "schedule_c", amount: -20_000 }],
@@ -168,8 +169,8 @@ describe("the limitation based on EZ business income", () => {
     expect(run.value(ezField("1.line.1_trade_or_business_income"))).toBe(-14_030);
     expect(run.value(ezField("1.line.7_ez_income_limitation"))).toBe(0);
     expect(run.value(ezField("0.line.1c_total_credit_carryover"))).toBe(0);
-    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(1_400);
-    expect(run.value(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toBe(2_600);
+    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(4_000);
+    expect(run.value(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toBe(0);
     expect(run.value(ezField("0.line.3c_ez_nol_carryover_future_years"))).toBe(15_000);
     expect(run.value("schedule-ca.2.line.b9b3_subtractions")).toBeUndefined();
     expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
@@ -235,7 +236,7 @@ describe("gaps", () => {
     expect(run.value("schedule-ca.2.line.b9b3_subtractions")).toBe(15_000);
   });
 
-  it("a credit available above $5,000,000 is a gap", () => {
+  it("Form 540 line 35 above $5,000,000 is a gap", () => {
     const info = { enterpriseZone: {} };
     expect(enterpriseZoneCreditGap(info, 5_000_001)?.reason).toMatch(/\$5,000,000/);
     expect(enterpriseZoneCreditGap(info, 5_000_000)).toBeUndefined();

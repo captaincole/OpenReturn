@@ -100,8 +100,13 @@ function deductionOf(inputs: ResolverInputs) {
   const raw = inputs.factByKey.get(CA_FRESH_FRUIT_KEYS.deduction) as
     Partial<CaFreshFruitDeductionFactValue> | undefined;
   const value = typeof raw === "object" && raw !== null ? raw : {};
+  const deductedCost =
+    typeof value.deductedCost === "number" && Number.isFinite(value.deductedCost)
+      ? atLeast(0, value.deductedCost)
+      : undefined;
   return {
     deductedOn: DEDUCTED_ON.find((each) => each === value.deductedOn),
+    deductedCost,
     throughSmllc: value.throughDisregardedSmllc === true,
   };
 }
@@ -174,6 +179,7 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
   const rows = passThroughRowsOf(inputs);
   const deduction = deductionOf(inputs);
   const carryover = num(inputs, CA_FRESH_FRUIT_KEYS.carryover);
+  const hasCarryover = (carryover ?? 0) > 0;
   const ownDonations = donations.some(counts);
   return {
     mustFile: { "form-3814": resolution },
@@ -192,8 +198,11 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
     },
     freshFruitDonations: files ? donations : [],
     freshFruitDeductedOn: files && ownDonations ? deduction.deductedOn : undefined,
+    freshFruitDeductedCost: files && ownDonations ? deduction.deductedCost : undefined,
     freshFruitThroughSmllc: files && deduction.throughSmllc,
     freshFruitPassThroughRows: files ? rows : [],
     freshFruitCarryover: files && carryover !== undefined ? atLeast(0, carryover) : undefined,
+    freshFruitCarryoverPre2019:
+      files && hasCarryover && inputs.factByKey.get(CA_FRESH_FRUIT_KEYS.carryoverPre2019) === true,
   };
 }
