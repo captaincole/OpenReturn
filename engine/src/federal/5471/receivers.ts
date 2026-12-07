@@ -19,7 +19,11 @@
  *   fact, so the engine does not add them: Form 1040 line 3b names the gap.
  */
 
-import { SPOUSE_KEYS, type ForeignCorporationShareholderIncome } from "../../facts/index.js";
+import {
+  INTERNATIONAL_BOYCOTT_REPORT_KEY,
+  SPOUSE_KEYS,
+  type ForeignCorporationShareholderIncome,
+} from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import {
@@ -162,10 +166,10 @@ export function form5471Section951aInclusion(info: Info): number | Unsupported |
   if (withoutCopy) return withoutCopy;
   const { copies, waits } = scheduleICopies(info.form5471);
   if (waits) return "waits";
+  if (info.form5471BoycottSubpartFGap !== undefined) return info.form5471BoycottSubpartFGap;
   if (copies.length === 0) return 0;
   const gap = spouseInItemHGap(copies, info, "section 951(a) inclusion");
   if (gap) return gap;
-  if (info.form5471BoycottSubpartFGap !== undefined) return info.form5471BoycottSubpartFGap;
   return sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
 }
 
@@ -262,7 +266,7 @@ export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
   const spouseGap =
     (!has962 && spouseInItemHFromInputs(copies, inputs) !== undefined) ||
     spouseInItemHFromInputs(pCopies, inputs) !== undefined;
-  const boycottGap = !has962 && copies.length > 0 && cfcBoycottSubpartFGuard(inputs) !== undefined;
+  const boycottGap = !has962 && cfcBoycottSubpartFGuard(inputs) !== undefined;
   const value =
     waits || line8n !== 0 || line6Triggered || withoutCopy.length > 0 || spouseGap || boycottGap;
   const triggerKeys = [
@@ -270,6 +274,7 @@ export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
       ...copies.map((copy) => copy.key),
       ...pCopies.map((copy) => copy.key),
       ...withoutCopy,
+      ...(boycottGap ? [INTERNATIONAL_BOYCOTT_REPORT_KEY] : []),
     ]),
   ];
   return {

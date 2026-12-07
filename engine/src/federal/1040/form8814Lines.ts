@@ -42,6 +42,7 @@ export function line3a(info: Form1040FilingInfo) {
 export function line3b(form: Form, info: Form1040FilingInfo) {
   const foreignCorporationDividends = form5471DividendGap(info.form5471, info);
   if (foreignCorporationDividends) return foreignCorporationDividends;
+  if (info.icDiscBoycottDividendGap !== undefined) return info.icDiscBoycottDividendGap;
   const scheduleB = numberOrBlank(form["schedule-b.0.line.6_total_ordinary_dividends"]);
   if (scheduleB !== undefined) return withForm8814(info.form8814Totals, scheduleB, () => 0);
   if (info.ordinaryDividendsGap !== undefined) {

@@ -9,12 +9,16 @@ import type { BoycottPerson } from "../../facts/kinds/internationalBoycott.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import type { Form1116FilingInfo } from "../1116/filingInfo.js";
+import type { Form1118FilingInfo } from "../1118/filingInfo.js";
 import type { Form8873FilingInfo } from "../8873/filingInfo.js";
 import type { Form5713FilingInfo, Form5713Report } from "./filingInfo.js";
 import { identifyingNumberText, type RowActivity } from "./lines.js";
 
-/* Line 6a and line 7d read Form 1116's slots; line 6e and line 7j read Form 8873's. */
-export type Info = Form5713FilingInfo & Form1116FilingInfo & Form8873FilingInfo;
+/* Line 6a and line 7d read Form 1116's and Form 1118's slots; line 6e and line 7j read Form 8873's. */
+export type Info = Form5713FilingInfo &
+  Form1116FilingInfo &
+  Form1118FilingInfo &
+  Form8873FilingInfo;
 export type Rule = (form: FormAccessor<unknown>, info: Info) => unknown;
 
 /* The PDF limit (QUESTIONS.md, "Proposals for a discussion"). */

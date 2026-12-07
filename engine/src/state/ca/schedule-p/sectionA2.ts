@@ -80,9 +80,9 @@ type Form = FormAccessor<ScheduleP>;
 /*
  * The four coded lines of Section A2 (the form; line 10 is the prior year AMT
  * credit, partIII.ts). Line 9 takes the fourth credit. FTB 3547, FTB 3548,
- * FTB 3814 and FTB 3821 read lines 6 to 9; other credit forms that place their
- * own credit (3540/scheduleLine.ts and the others) still name line 8 as the
- * last line they read: QUESTIONS.md.
+ * FTB 3554, FTB 3814 and FTB 3821 read lines 6 to 9; other credit forms that
+ * place their own credit (3540/scheduleLine.ts and the others) still name line
+ * 8 as the last line they read: QUESTIONS.md.
  */
 const SECTION_A2_LINES = [6, 7, 8, 9] as const;
 type A2Line = (typeof SECTION_A2_LINES)[number];
