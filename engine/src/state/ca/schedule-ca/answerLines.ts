@@ -185,6 +185,10 @@ function recaptureColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addi
  *   (not § 45B) and § 17024.5(b)(9) excludes federal tax credits, so IRC
  *   § 45B(c)'s disallowance does not apply (ca-rtc-2025::sec::s17201::a, ::c,
  *   ::s17024.5::b-9). Schedule C line 23's reduction comes back in column B.
+ * - Form 8896: Cal. R&TC § 17201(c) adopts IRC Part IX except as otherwise
+ *   provided and § 17024.5(b)(9) excludes references to federal tax credits, so
+ *   IRC § 280C(d)'s reduction does not apply (ca-rtc-2025::sec::s17201::c,
+ *   ::s17024.5::b-9). The Schedule C reduction comes back in column B.
  * - Form 8826: "California law conforms to this provision, but the maximum
  *   credit is $125" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04):
  *   no deduction for an amount the California credit (FTB 3548) allows. The
