@@ -120,7 +120,7 @@ function activityWagesShortfallGap(
   const leave = paidLeaveFigures(facts, joint).creditByEmployer;
   const stated8994 = statedWageCreditsByBusiness(facts, [
     DIFFERENTIAL_WAGE_SOURCE_FORM,
-    ...(form8994Figures(facts) ? [FORM_8994] : []),
+    ...(form8994Figures(facts, joint) ? [FORM_8994] : []),
   ]);
   for (const [activityKey, { info, employees: group }] of byActivity) {
     const eligible = sum(...group.map(eligiblePaymentsOf));
@@ -245,5 +245,5 @@ export function wageCreditsBesideForm8994(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): Map<string, number> {
-  return wageCreditsByBusiness(facts, joint, form8994Figures(facts) ? [FORM_8994] : []);
+  return wageCreditsByBusiness(facts, joint, form8994Figures(facts, joint) ? [FORM_8994] : []);
 }

@@ -33,11 +33,7 @@ import {
 import { differentialWageGap } from "../../facts/kinds/differentialWageGap.js";
 import { empowermentZoneFigures } from "../../facts/kinds/empowermentZone.js";
 import { statedWageCreditsByBusiness } from "../../facts/kinds/generalBusinessCredit.js";
-import {
-  FORM_8994,
-  paidLeaveFigures,
-  readPaidLeaveEmployees,
-} from "../../facts/kinds/paidFamilyLeave.js";
+import { FORM_8994, form8994Figures, paidLeaveFigures } from "../../facts/kinds/paidFamilyLeave.js";
 import { readResearchCreditFact } from "../../facts/kinds/researchCredit.js";
 import { readSmallEmployerPlans } from "../../facts/kinds/smallEmployerPlan.js";
 import {
@@ -151,13 +147,11 @@ function otherCreditExpensesByLine(
   }
 
   // Stated Form 8932 / 8994 credits when not figured from employee facts.
-  const rawLeave = readPaidLeaveEmployees(facts);
-  const hasLeaveEmployees = rawLeave.employees.length > 0 || rawLeave.malformedKeys.length > 0;
   const figuredForms = [
     ...(diffCredit !== undefined || underReemploymentOrderOf(facts) === true
       ? [DIFFERENTIAL_WAGE_SOURCE_FORM]
       : []),
-    ...(hasLeaveEmployees && !paidLeave.stopped ? [FORM_8994] : []),
+    ...(form8994Figures(facts, joint) ? [FORM_8994] : []),
   ];
   for (const [businessKey, amount] of statedWageCreditsByBusiness(facts, figuredForms)) {
     addExpense(totals, lineKeyOf(businessKey, "wages"), amount);
