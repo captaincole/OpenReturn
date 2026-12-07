@@ -9,10 +9,16 @@ import { describe, expect, it } from "vitest";
 import { evaluateForm, type EvaluateFormSharedState } from "../../../../../src/engine.js";
 import {
   CA_CANNABIS_EQUITY_KEYS,
+  CA_FILING_STATUS_KEY,
+  CA_HOMELESS_HIRING_KEYS,
+  CA_PRISON_INMATE_LABOR_KEYS,
   isCaCannabisEquityPassThroughFactKey,
   makeCaCannabisActivityFactKey,
   makeCaCannabisEquityPassThroughFactKey,
+  makeCaFilmCreditFactKey,
   makeOtherStateTaxFactKey,
+  SPOUSE_KEYS,
+  type CaFilmCreditFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -295,5 +301,92 @@ describe("Schedule S line 2 with FTB 3821", () => {
     expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(
       run.value("form-540", "line.35_total_tax_after_credits"),
     );
+  });
+});
+
+describe("law audit: 3821-F1 (RDP joint-return header name)", () => {
+  it("prints both partners' names on a joint California RDP return filed single federally", () => {
+    const facts: TaxFactRow[] = [
+      ...base.facts,
+      row("filing_status", CA_FILING_STATUS_KEY, "married_filing_jointly"),
+      row("identity", SPOUSE_KEYS.firstName, "Morgan"),
+      row("identity", SPOUSE_KEYS.lastName, "Quillfeather"),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("form-3821", "0.header.name_on_return")).toBe(
+      "Rolan Quillfeather & Morgan Quillfeather",
+    );
+    expect(isGap(run.field("form-3821", "0.line.1_credit_amount"))).toBe(true);
+  });
+});
+
+describe("law audit: 3821-F2 (Schedule P Section A2 line 9)", () => {
+  it("claims code 247 on Schedule P (540) Section A2 line 9 when three credits precede it", () => {
+    const film = (
+      certificateNumber: number,
+      carryoverFromPriorYear: number,
+    ): CaFilmCreditFactValue => ({
+      certificateNumber,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear,
+    });
+    const facts: TaxFactRow[] = [
+      ...base.facts,
+      row("other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row("other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row("other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("223");
+    expect(run.value("schedule-p", "2.part3.7_credit_code")).toBe("237");
+    expect(run.value("schedule-p", "2.part3.8_credit_code")).toBe("244");
+    expect(run.value("schedule-p", "2.part3.9_credit_code")).toBe("247");
+    expect(run.value("schedule-p", "2.part3.9_credit_amount_col_a")).toBe(14700);
+    expect(run.value("schedule-p", "2.part3.9_credit_used_col_b")).toBe(5687);
+    expect(run.line("5a_credit_claimed")).toBe(5687);
+    expect(run.line("6_credit_carryover_future_years")).toBe(6113);
+    expect(run.value("form-540", "line.45_schedule_p_credits")).toBe(6287);
+  });
+});
+
+describe("law audit: 3821-F3 ($5,000,000 business credit limitation)", () => {
+  const portW2 = base.facts.find((fact) => fact.category === "wages")!;
+  const highIncomeFacts: TaxFactRow[] = base.facts.map((fact) =>
+    fact === portW2
+      ? { ...portW2, value: { ...(portW2.value as object), box1: 150_000_000, box16: 150_000_000 } }
+      : fact,
+  );
+
+  it("claims code 247 with line 5c = 0 when Form 540 line 35 exceeds $5,000,000 but the cap does not bind", () => {
+    const run = evaluate(highIncomeFacts);
+    expect(run.value("form-540", "line.35_total_tax_after_credits")).toBeGreaterThan(5_000_000);
+    expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("247");
+    expect(run.value("schedule-p", "2.part3.6_credit_used_col_b")).toBe(14700);
+    expect(run.line("5a_credit_claimed")).toBe(11800);
+    expect(run.line("5c_credit_elected_refundable")).toBe(0);
+    expect(run.line("6_credit_carryover_future_years")).toBe(0);
+    const second = copyLines(run, 1);
+    expect(second("line.5a_credit_claimed")).toBe(2900);
+    expect(second("line.5c_credit_elected_refundable")).toBe(0);
+    expect(second("line.6_credit_carryover_future_years")).toBe(0);
+    expect(run.value("form-540", "line.43_credit_amount")).toBe(14700);
+  });
+
+  it("reports line 5c as a gap only when Schedule P disallows code 247 under the $5,000,000 cap", () => {
+    const bindingFacts: TaxFactRow[] = [
+      ...highIncomeFacts,
+      row("state_local_tax", CA_PRISON_INMATE_LABOR_KEYS.carryover, 5_000_000),
+      row("state_local_tax", CA_PRISON_INMATE_LABOR_KEYS.qualifyingWages, { wages: 0 }),
+    ];
+    const run = evaluate(bindingFacts);
+    expect(run.value("schedule-p", "1.part3.4_prison_inmate_labor_credit_col_b")).toBe(5_000_000);
+    expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("247");
+    expect(run.value("schedule-p", "2.part3.6_credit_used_col_b")).toBe(0);
+    expect(run.line("5a_credit_claimed")).toBe(0);
+    expect(isGap(run.field("form-3821", "0.line.5c_credit_elected_refundable"))).toBe(true);
+    expect(isGap(run.field("form-3821", "0.line.6_credit_carryover_future_years"))).toBe(true);
   });
 });
