@@ -1,5 +1,6 @@
 import {
   CA_TRIBAL_MEMBER_KEYS,
+  RETURN_HEADER_KEYS,
   getCaTribalMemberFacts,
   type CaTribalExemptIncome,
   type CaTribalIncomeType,
@@ -7,6 +8,7 @@ import {
   type CaTribalMemberFactValue,
   type CaTribalProperty,
   type CaTribalResidence,
+  type PrincipalResidenceFactValue,
 } from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type { Form3504Copy, Form3504FilingInfo, Form3504Row } from "./filingInfo.js";
@@ -69,10 +71,18 @@ function federalAmountIsWellFormed(row: Partial<CaTribalExemptIncome>): boolean 
 const listOf = <T>(value: unknown): Array<Partial<T>> | undefined =>
   Array.isArray(value) ? (value as Array<Partial<T>>) : undefined;
 
-/* Line 4 waits: the list is not stated, or a row is not complete. */
+/* Line 4 waits: eligibility flags, residences, or exempt income rows are unstated or incomplete. */
 function line4Waits(value: Partial<CaTribalMemberFactValue>): boolean {
+  const residences = listOf<CaTribalResidence>(value.residences);
   const rows = listOf<CaTribalExemptIncome>(value.exemptIncome);
-  return rows === undefined || !rows.every(rowIsComplete);
+  return (
+    value.federallyRecognizedCaliforniaTribe !== true ||
+    typeof value.residesInOwnTribesIndianCountry !== "boolean" ||
+    residences === undefined ||
+    !residences.every(residenceIsComplete) ||
+    rows === undefined ||
+    !rows.every(rowIsComplete)
+  );
 }
 
 /* Every answer of the certification is stated and well formed. */
@@ -95,8 +105,11 @@ function memberIsComplete(value: Partial<CaTribalMemberFactValue>): boolean {
   );
 }
 
-/* Line 4's exempt rows: complete rows that are exempt for this member. */
+/* Line 4's exempt rows: complete rows that are exempt for an eligible member residing in CA Indian country. */
 function exemptRowsOf(value: Partial<CaTribalMemberFactValue>): Form3504Row[] {
+  if (value.federallyRecognizedCaliforniaTribe !== true) return [];
+  const residences = listOf<CaTribalResidence>(value.residences);
+  if (residences === undefined || !residences.some(residenceIsComplete)) return [];
   const resides = value.residesInOwnTribesIndianCountry === true;
   return (listOf<CaTribalExemptIncome>(value.exemptIncome) ?? [])
     .filter(rowIsComplete)
@@ -148,6 +161,22 @@ function membersOf(inputs: ResolverInputs): CaTribalMemberFact[] {
   );
 }
 
+function principalResidenceOf(inputs: ResolverInputs): PrincipalResidenceFactValue | undefined {
+  const raw = inputs.factByKey.get(RETURN_HEADER_KEYS.principalResidence);
+  if (typeof raw !== "object" || raw === null) return undefined;
+  const record = raw as Partial<PrincipalResidenceFactValue>;
+  const street = filled(record.street);
+  const city = filled(record.city);
+  if (street === undefined || city === undefined) return undefined;
+  return {
+    street,
+    apt: filled(record.apt),
+    city,
+    state: filled(record.state),
+    zip: filled(record.zip),
+  };
+}
+
 /*
  * Who files: "File form FTB 3504 with your California Form 540 ... or 540NR
  * ... if you meet the exemption requirements and also have income from other
@@ -178,20 +207,33 @@ export function resolve3504Info(inputs: ResolverInputs): Form3504FilingInfo {
   if (resolution.value !== true) {
     return { mustFile: { "form-3504": resolution }, missingInputs: { "form-3504": [] } };
   }
+  const mailingSame = inputs.decisionByKey.get(
+    "decisions.scope.mailing_same_as_principal_residence",
+  );
+  const form3504MailingSameAsResidence = typeof mailingSame === "boolean" ? mailingSame : undefined;
+  const form3504PrincipalResidence =
+    form3504MailingSameAsResidence === false ? principalResidenceOf(inputs) : undefined;
   const waits = members.some((member) => line4Waits(member.value));
   const rows = members.flatMap((member) => exemptRowsOf(member.value));
+  const missingMembers =
+    members.length === 0
+      ? [CA_TRIBAL_MEMBER_KEYS.taxpayer]
+      : members.filter((member) => !memberIsComplete(member.value)).map((each) => each.key);
+  const missingResidence =
+    form3504MailingSameAsResidence === false && form3504PrincipalResidence === undefined
+      ? [RETURN_HEADER_KEYS.principalResidence]
+      : [];
   return {
     mustFile: { "form-3504": resolution },
-    /* Each member whose certification is not complete; the taxpayer's when the decision files a form with none. */
+    /* Each member whose certification is not complete, plus principal residence when mailing differs. */
     missingInputs: {
-      "form-3504":
-        members.length === 0
-          ? [CA_TRIBAL_MEMBER_KEYS.taxpayer]
-          : members.filter((member) => !memberIsComplete(member.value)).map((each) => each.key),
+      "form-3504": [...missingMembers, ...missingResidence],
     },
     form3504Copies: members.map(copyOf),
     tribalExemptIncome: waits
       ? { kind: "waits" }
       : { kind: "figured", amounts: scheduleCaAmounts(rows) },
+    form3504MailingSameAsResidence,
+    form3504PrincipalResidence,
   };
 }

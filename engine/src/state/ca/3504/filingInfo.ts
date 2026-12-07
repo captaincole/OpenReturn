@@ -4,6 +4,7 @@ import type {
   CaTribalPerson,
   CaTribalProperty,
   CaTribalResidence,
+  PrincipalResidenceFactValue,
 } from "../../../facts/index.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { TribalExemptAmounts } from "./lines.js";
@@ -47,4 +48,8 @@ export interface Form3504FilingInfo extends BaseFilingInfo {
   form3504CopyIndex?: number;
   /* The amounts Schedule CA takes off; undefined when the form does not file. */
   tribalExemptIncome?: TribalExemptIncome;
+  /* decisions.scope.mailing_same_as_principal_residence, for 0.header.physical_*. */
+  form3504MailingSameAsResidence?: boolean;
+  /* identity.principal_residence, used on 0.header.physical_* when mailing differs. */
+  form3504PrincipalResidence?: PrincipalResidenceFactValue;
 }

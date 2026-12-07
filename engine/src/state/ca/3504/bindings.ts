@@ -56,21 +56,57 @@ const fullName: CopyField = (copy, info) => {
 };
 
 /*
- * The street address: the home address facts. "Enter the complete physical
- * address where you resided during the tax year ... A post office box is not
- * acceptable" (ca-3504-inst-2025::sec::specific-line-instructions::b01): the
- * home address is where the member lives, so both address rows print it.
+ * Mailing and physical addresses. "Enter the complete physical address where
+ * you resided during the tax year in the spaces provided. A post office box is
+ * not acceptable" (ca-3504-inst-2025::sec::specific-line-instructions::b01).
+ * Mailing uses identity.address.*; physical uses identity.principal_residence
+ * when mailing_same_as_principal_residence is false, and rejects a PO box.
  */
-const street: CopyField = (_, info) =>
-  info.homeAddressLine1 && info.homeAddressApt
-    ? `${info.homeAddressLine1} ${info.homeAddressApt}`
-    : info.homeAddressLine1;
-const addressRow = (prefix: "mailing" | "physical"): Bindings => ({
-  [`0.header.${prefix}_address`]: ofCopy(street),
-  [`0.header.${prefix}_city`]: ofCopy((_, info) => info.homeAddressCity),
-  [`0.header.${prefix}_state`]: ofCopy((_, info) => info.homeAddressState),
-  [`0.header.${prefix}_zip`]: ofCopy((_, info) => info.homeAddressZip),
-});
+const NO_PO_BOX =
+  "FTB 3504 requires a physical street address, not a post office box (ca-3504-inst-2025::sec::specific-line-instructions::b01).";
+const PO_BOX_PATTERN =
+  /(?:^|\W)(?:p\.?\s*o\.?\s*box|post\s+office\s+box|p\.?\s*o\.?\s*b)(?=\W|\d|$)/i;
+
+const joinStreet = (line1?: string, apt?: string): string | undefined =>
+  line1 && apt ? `${line1} ${apt}` : line1;
+
+function physicalAddress(info: Info) {
+  if (info.form3504MailingSameAsResidence === false) {
+    const residence = info.form3504PrincipalResidence;
+    return {
+      street: joinStreet(residence?.street, residence?.apt),
+      city: residence?.city,
+      state: residence?.state,
+      zip: residence?.zip,
+    };
+  }
+  return {
+    street: joinStreet(info.homeAddressLine1, info.homeAddressApt),
+    city: info.homeAddressCity,
+    state: info.homeAddressState,
+    zip: info.homeAddressZip,
+  };
+}
+
+const MAILING_ADDRESS_BINDINGS: Bindings = {
+  "0.header.mailing_address": ofCopy((_, info) =>
+    joinStreet(info.homeAddressLine1, info.homeAddressApt),
+  ),
+  "0.header.mailing_city": ofCopy((_, info) => info.homeAddressCity),
+  "0.header.mailing_state": ofCopy((_, info) => info.homeAddressState),
+  "0.header.mailing_zip": ofCopy((_, info) => info.homeAddressZip),
+};
+
+const PHYSICAL_ADDRESS_BINDINGS: Bindings = {
+  "0.header.physical_address": ofCopy((_, info) => {
+    const street = physicalAddress(info).street;
+    if (street === undefined) return undefined;
+    return PO_BOX_PATTERN.test(street) ? unsupported(NO_PO_BOX) : street;
+  }),
+  "0.header.physical_city": ofCopy((_, info) => physicalAddress(info).city),
+  "0.header.physical_state": ofCopy((_, info) => physicalAddress(info).state),
+  "0.header.physical_zip": ofCopy((_, info) => physicalAddress(info).zip),
+};
 
 /* A row of a line: the row's entry, blank past the stated rows, a gap when they do not fit. */
 function rowOf<T>(
@@ -140,8 +176,8 @@ const FORM_3504_BINDINGS: Bindings = {
   ),
   "0.header.last_name": ofCopy(lastName),
   "0.header.ssn": ofCopy((copy, info) => (isTaxpayer(copy) ? info.taxpayerSSN : info.spouseSSN)),
-  ...addressRow("mailing"),
-  ...addressRow("physical"),
+  ...MAILING_ADDRESS_BINDINGS,
+  ...PHYSICAL_ADDRESS_BINDINGS,
   // Line 1: the tribe and the enrollment number "provided by your tribal government".
   "0.line.1_enrolled_tribe_name": ofCopy((copy) => copy.tribeName),
   "0.line.1_tribal_enrollment_number": ofCopy((copy) => copy.enrollmentNumber),
