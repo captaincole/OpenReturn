@@ -110,6 +110,8 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
     form["form-3554.0.line.27_credit_recapture"],
     form["form-3835.0.line.7_credit_recapture"],
     form["form-3531.0.line.10b_previously_used_recaptured_credit"],
+  );
+  const ftb3540Recapture = sumOrBlank(
     form["form-3540.0.line.2a_fwhc_recapture_amount_col_c"],
     form["form-3540.0.line.2b_environmental_recapture_amount_col_c"],
   );
@@ -119,6 +121,7 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
   return sumOfSentParts(
     earlyDistributions,
     recapture ?? "none",
+    creditRecaptureWaits(info) ? undefined : (ftb3540Recapture ?? "none"),
     nqdc,
     deferredTaxInterest,
     lotInterest,

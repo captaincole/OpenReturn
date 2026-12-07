@@ -8,6 +8,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { Form3531FilingInfo } from "../3531/filingInfo.js";
+import { claimsRepealedCredits } from "../3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { repealedCreditOf } from "../3540/repealedCredits.js";
 import type { Form3805ZFilingInfo } from "../3805z/filingInfo.js";
@@ -123,7 +124,7 @@ function claimsHistoricRehabCredit(info: BaseFilingInfo & Partial<Form3835Filing
 function claimsRepealedSectionB2Credit(
   info: BaseFilingInfo & Partial<Form3540FilingInfo>,
 ): boolean {
-  if (!files(info, "form-3540")) return false;
+  if (!claimsRepealedCredits(info)) return false;
   return (info.repealedCredits ?? []).some(
     (row) =>
       repealedCreditOf(row.code)?.section === "B2" &&

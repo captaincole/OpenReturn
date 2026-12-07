@@ -13,6 +13,8 @@ import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
+  expiredCarryoverGapForCode,
+  repealedCreditCarryoverGap,
   repealedCreditColumnC,
   repealedCreditsOffered,
   repealedCreditsUsed,
@@ -79,7 +81,8 @@ function columnGOf(line: PartILine, form: Form, info: Form3540FilingInfo): Cell 
   if (isGap(used)) return used;
   if (isGap(elected)) return elected;
   if (used === undefined || elected === undefined) return undefined;
-  return columnG(credit.available, used, ASSIGNED_CREDIT_OF_AN_INDIVIDUAL, elected);
+  const carryover = columnG(credit.available, used, ASSIGNED_CREDIT_OF_AN_INDIVIDUAL, elected);
+  return repealedCreditCarryoverGap(info, credit.code, carryover) ?? carryover;
 }
 
 function partILine(line: PartILine): Bindings {
@@ -91,8 +94,11 @@ function partILine(line: PartILine): Bindings {
     [key("repealed_credit_name_col_b")]: (_: Form, info: Form3540FilingInfo) =>
       creditOn(line, info)?.name,
     // Column (c): the carryover from last year's return (::column-a::b01).
-    [key("carryover_from_prior_years_col_c")]: (_: Form, info: Form3540FilingInfo) =>
-      creditOn(line, info)?.available,
+    [key("carryover_from_prior_years_col_c")]: (_: Form, info: Form3540FilingInfo) => {
+      const credit = creditOn(line, info);
+      if (credit === undefined) return undefined;
+      return expiredCarryoverGapForCode(info, credit.code) ?? credit.available;
+    },
     [key("carryover_used_this_year_col_d")]: (form: Form, info: Form3540FilingInfo) =>
       columnD(line, form, info),
     // Column (e): "If you are not a corporation, enter 0" (::column-a::b02).
