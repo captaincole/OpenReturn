@@ -3,7 +3,11 @@
 import { defineForm } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
+import {
+  isRdpFiling,
+  RDP_PARTNER_CALIFORNIA_AMOUNTS,
+  withRdpPartnerGaps,
+} from "../schedule-rdp/rdpFiling.js";
 import type { Form3913FilingInfo } from "./filingInfo.js";
 import type { Form3913Lines } from "./lines.js";
 import type { Form3913 } from "./types.js";
@@ -28,10 +32,14 @@ export function register(): void {
       /*
        * MANUAL EDIT: "Before you begin: Are you a military member?" Yes for a
        * certified Armed Forces move (ca-3913-inst-2025::sec::members-of-the-armed-forces::b01),
-       * No for a work move that meets the distance and time tests (non-military-members::b01).
-       * With more than one move, each copy has its own answer: unsupported.
+       * No for a work move that meets the distance, time, and time-and-place
+       * tests (non-military-members::b01). With more than one move, each copy
+       * has its own answer: unsupported. On an RDP filing, this is a
+       * move-level eligibility field (not taxpayer identity), so it shares the
+       * RDP partner gap with lines 1–5.
        */
       "0.header.military_member": (_, info) => {
+        if (isRdpFiling(info)) return unsupported(RDP_PARTNER_CALIFORNIA_AMOUNTS);
         if (info.form3913Military === undefined) {
           return info.form3913Gap ? unsupported(info.form3913Gap) : undefined;
         }

@@ -28,8 +28,9 @@ const COLUMN_D = "_total_ca_law";
 const COLUMN_E = "_ca_amounts";
 
 /*
- * Columns B and C whose Schedule CA (540) rule takes a California form that
- * files with Form 540 only (540nr/californiaForms.ts): a named gap when this
+ * Columns B and C whose Schedule CA (540) rule takes a California form listed
+ * in 540nr/californiaForms.ts (forms figured for Form 540 only, or FTB 3913
+ * whose result Schedule CA (540NR) does not yet carry): a named gap when this
  * return needs the form, else Schedule CA (540)'s rule.
  */
 const TAKES_FORM_540_FORM: Readonly<Record<string, readonly string[]>> = {
