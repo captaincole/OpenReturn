@@ -113,3 +113,160 @@ describe("FTB 3831 line 1 limit and totals", () => {
     expect(carryoverToFutureYears(5000, 6000, 0, 0)).toBe(0);
   });
 });
+
+describe("law audit: 3831-F4 (120% California minimum wage and Division 6 UIC withholding)", () => {
+  it("disallows the whole business when the employer fails the 120% minimum wage or UIC withholding test", () => {
+    const lowWageEmployer = {
+      ...business([["Alice", 2000, true]]),
+      paysAtLeast120PercentMinimumWage: false,
+    };
+    expect(ownCreditLines(lowWageEmployer)).toEqual({ lineA: "no", rows: [] });
+
+    const noWithholdingEmployer = {
+      ...business([["Alice", 2000, true]]),
+      wagesSubjectToUicWithholding: false,
+    };
+    expect(ownCreditLines(noWithholdingEmployer)).toEqual({ lineA: "no", rows: [] });
+  });
+
+  it("checks the $19.80/hr 2025 wage floor (120% of $16.50) and UIC withholding per individual", () => {
+    const result = ownCreditLines({
+      owner: "taxpayer",
+      wagesDeductedOn: "schedule_c",
+      throughDisregardedSmllc: false,
+      eligibleIndividuals: [
+        {
+          name: "Below Floor",
+          hoursWorked: 1000,
+          tentativeCreditReservation: true,
+          hourlyWage: 19.79,
+        },
+        {
+          name: "At Floor",
+          hoursWorked: 1000,
+          tentativeCreditReservation: true,
+          hourlyWage: 19.8,
+          wagesSubjectToUicWithholding: true,
+        },
+        {
+          name: "No UIC Withholding",
+          hoursWorked: 1500,
+          tentativeCreditReservation: true,
+          hourlyWage: 24,
+          wagesSubjectToUicWithholding: false,
+        },
+      ],
+    });
+    expect(result.lineA).toBe("yes");
+    expect(result.rows).toEqual([{ individual: "At Floor", hours: 1000, credit: 5000 }]);
+    expect(result.line1).toBe(5000);
+  });
+
+  it("stops with lineA = no when every reserved individual fails wage or withholding eligibility", () => {
+    const result = ownCreditLines({
+      owner: "taxpayer",
+      wagesDeductedOn: "schedule_c",
+      throughDisregardedSmllc: false,
+      eligibleIndividuals: [
+        {
+          name: "Low Wage",
+          hoursWorked: 1000,
+          tentativeCreditReservation: true,
+          hourlyWage: 19,
+        },
+      ],
+    });
+    expect(result).toEqual({ lineA: "no", rows: [] });
+  });
+});
+
+describe("law audit: 3831-F5 (HHTC certificate validity and one-year expiration)", () => {
+  it("excludes an individual without an HHTC certificate or whose certificate expired before 2025", () => {
+    const result = ownCreditLines({
+      owner: "taxpayer",
+      wagesDeductedOn: "schedule_c",
+      throughDisregardedSmllc: false,
+      eligibleIndividuals: [
+        {
+          name: "Uncertified",
+          hoursWorked: 1000,
+          tentativeCreditReservation: true,
+          hasHhtcCertificate: false,
+        },
+        {
+          name: "Expired 2023",
+          hoursWorked: 2000,
+          tentativeCreditReservation: true,
+          certificateIssuedDate: "2023-12-31",
+        },
+        {
+          name: "Expired Jan 1 2025",
+          hoursWorked: 2000,
+          tentativeCreditReservation: true,
+          certificateIssuedDate: "2024-01-01",
+        },
+        {
+          name: "Future Cert 2026",
+          hoursWorked: 1000,
+          tentativeCreditReservation: true,
+          certificateIssuedDate: "2026-01-15",
+        },
+      ],
+    });
+    expect(result).toEqual({ lineA: "no", rows: [] });
+  });
+
+  it("counts all 2025 hours for a 2025 certificate and caps mid-2025 expired certificates to certified hours", () => {
+    const result = ownCreditLines({
+      owner: "taxpayer",
+      wagesDeductedOn: "schedule_c",
+      throughDisregardedSmllc: false,
+      eligibleIndividuals: [
+        {
+          name: "Valid All Year",
+          hoursWorked: 1500,
+          tentativeCreditReservation: true,
+          hasHhtcCertificate: true,
+          certificateIssuedDate: "2025-02-01",
+        },
+        {
+          name: "Expired Mid 2025",
+          hoursWorked: 1200,
+          tentativeCreditReservation: true,
+          certificateIssuedDate: "2024-06-15",
+          hoursWorkedWhileCertified: 600,
+        },
+        {
+          name: "Zero Certified Hours",
+          hoursWorked: 1000,
+          tentativeCreditReservation: true,
+          certificateIssuedDate: "2024-06-15",
+          hoursWorkedWhileCertified: 0,
+        },
+      ],
+    });
+    expect(result.lineA).toBe("yes");
+    expect(result.rows).toEqual([
+      { individual: "Valid All Year", hours: 1500, credit: 7500 },
+      { individual: "Expired Mid 2025", hours: 600, credit: 2500 },
+    ]);
+    expect(result.line1).toBe(10000);
+  });
+
+  it("returns an unsupported gap when a 2024 certificate expired mid-2025 without certified hours stated", () => {
+    const result = ownCreditLines({
+      owner: "taxpayer",
+      wagesDeductedOn: "schedule_c",
+      throughDisregardedSmllc: false,
+      eligibleIndividuals: [
+        {
+          name: "Unsplit Mid-Year Expiration",
+          hoursWorked: 1200,
+          tentativeCreditReservation: true,
+          certificateIssuedDate: "2024-06-15",
+        },
+      ],
+    });
+    expect(result.gap).toMatchObject({ unsupported: true });
+  });
+});

@@ -5,9 +5,9 @@
  * $30,000 limit cuts line 1; line 2 adds a partnership's K-1 credit and line
  * 3 a 2024 carryover. Schedule P (540) Section A2 line 6 uses part of it, and
  * line 6 carries the rest. Schedule CA (540) line 3 column C takes line 1 off
- * the Schedule C wages and line 5 column C the K-1 credit. Form 540 line 43
- * takes the credit. No answer key: the expected values are hand-checked,
- * locked engine output.
+ * the Schedule C wages (line 2 reduces the partnership's own wage deduction at
+ * the entity level). Form 540 line 43 takes the credit. No answer key: the
+ * expected values are hand-checked, locked engine output.
  */
 
 import { lockedGoldenPath } from "../../../helpers/scenarioPdfName.js";
@@ -33,7 +33,7 @@ const FORM_IDS = [
 export const vaninScenario: Scenario = {
   name: "vanin",
   description:
-    "Single Oakland bakery owner with the Homeless Hiring Tax Credit (six eligible individuals with a reservation, the $30,000 limit, a K-1 credit, a 2024 carryover): FTB 3831 line 5a from Schedule P (540) Section A2 line 6, a carryover on line 6, Schedule CA (540) lines 3 and 5 column C, Form 540 line 43.",
+    "Single Oakland bakery owner with the Homeless Hiring Tax Credit (six eligible individuals with a reservation, the $30,000 limit, a K-1 credit, a 2024 carryover): FTB 3831 line 5a from Schedule P (540) Section A2 line 6, a carryover on line 6, Schedule CA (540) line 3 column C, Form 540 line 43.",
   taxYear: VANIN_TAX_YEAR,
   userId: VANIN_USER_ID,
   verification: "unverified",

@@ -76,9 +76,8 @@ function depreciationColumn(
  * 100S or 541; ::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b02):
  * more California income in column C, less in column B. Column C also adds
  * FTB 3547 line 3 (only when no California K-1 column (c) adjustment is
- * stated, so it is not double-counted on top of k1Column) and FTB 3831 line 2,
- * the K-1 credits that reduce the entity's deduction (each
- * deductionReduction.ts); with FTB 3801 filed that amount is a gap.
+ * stated, so it is not double-counted on top of k1Column) and FTB 3820 line 7
+ * (each deductionReduction.ts); with FTB 3801 filed that amount is a gap.
  */
 /*
  * "Section 179D of the Internal Revenue Code, relating to energy efficient
@@ -93,9 +92,6 @@ const CA_SECTION_179D_GAP =
 const AG_TRANSPORT_WITH_3801_GAP =
   "FTB 3547 line 3 (a K-1 donated agricultural products transportation credit) reduces the entity's deduction for the same costs (ca-3547-form-2025::sec::d-definitions::b04), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
 
-const HOMELESS_HIRING_WITH_3801_GAP =
-  "FTB 3831 line 2 (a K-1 Homeless Hiring Tax Credit) reduces the entity's wage deduction (ca-3831-form-2025::sec::f-limitations::b01), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
-
 /*
  * Column C: the credits that reduce the deduction for the same costs, FTB
  * 3547's, FTB 3814's, FTB 3831's and FTB 3820's (each deductionReduction.ts).
@@ -106,6 +102,7 @@ function sameCostCredits(info: ScheduleCaFilingInfo, line: "line3" | "line5" | "
   const freshFruit = freshFruitDeductionReduction(info, line);
   // FTB 3831: the wages paid to the eligible individuals (3831/deductionReduction.ts).
   const homelessHiring = homelessHiringDeductionReduction(info, line);
+  if (isUnsupportedResult(homelessHiring)) return homelessHiring;
   const highRoad = highRoadDeductionReduction(info, line);
   if (isUnsupportedResult(highRoad)) return highRoad;
   if (
@@ -140,7 +137,6 @@ export function line5Column(
     return positive(sum(column, credits.total, k1Column));
   }
   if (credits.agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
-  if (credits.homelessHiring > 0) return unsupported(HOMELESS_HIRING_WITH_3801_GAP);
   if (credits.highRoad > 0) return highRoadWith3801Gap();
   const adjustment = scheduleEAdjustment(form, info);
   if (adjustment === undefined || isUnsupportedResult(adjustment)) return adjustment;

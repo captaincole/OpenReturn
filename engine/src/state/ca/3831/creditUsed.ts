@@ -43,9 +43,6 @@ const NOT_FORM_540 = unsupported(
 const DISREGARDED_SMLLC = unsupported(
   "A Homeless Hiring Tax Credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3831-form-2025::sec::f-limitations::b02), which needs the tax figured twice; the engine does not figure it.",
 );
-const PASSIVE_CREDIT = unsupported(
-  "A Homeless Hiring Tax Credit from a passive activity is limited by FTB 3801-CR, which the engine does not take for code 244.",
-);
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3831-form-2025::sec::credit-limitation::b01, ::line-5c::b01) can apply; the engine does not figure the limit across every business credit.",
 );
@@ -64,7 +61,6 @@ export function homelessHiringReturnGap(info: Form3831FilingInfo): Unsupported |
   const rows = inputs?.passThroughRows ?? [];
   const smllcRow = rows.some((row) => row.throughDisregardedSmllc);
   if (inputs?.business?.throughDisregardedSmllc === true || smllcRow) return DISREGARDED_SMLLC;
-  if (rows.some((row) => row.fromPassiveActivity)) return PASSIVE_CREDIT;
   return undefined;
 }
 
@@ -79,7 +75,7 @@ export interface HomelessHiringLines {
   own?: OwnCreditLines;
   line2?: number;
   line3: number;
-  line4: number;
+  line4: number | Unsupported;
 }
 
 /* Lines 1 to 4, or undefined while an answer waits. Line 2 is blank with no K-1 credit. */
@@ -92,7 +88,8 @@ export function homelessHiringLines(info: Form3831FilingInfo): HomelessHiringLin
   const own = inputs.business === undefined ? undefined : ownCreditLines(inputs.business);
   const line2 = credits.length > 0 ? passThroughTotal(credits) : undefined;
   const line3 = priorYearCarryover(inputs.carryover);
-  return { own, line2, line3, line4: totalAvailable(own?.line1, line2, line3) };
+  const line4 = own?.gap !== undefined ? own.gap : totalAvailable(own?.line1, line2, line3);
+  return { own, line2, line3, line4 };
 }
 
 /*
@@ -108,6 +105,7 @@ export function homelessHiringCreditOffered(
   const form = info as Form3831FilingInfo;
   const lines = homelessHiringLines(form);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line4)) return lines.line4;
   if (lines.line4 <= 0) return 0;
   const gap = homelessHiringReturnGap(form);
   if (gap !== undefined) return gap;

@@ -22,13 +22,13 @@ const MORE_ROWS_THAN_THE_WORKSHEET = unsupported(
   "Worksheet 1 has 20 rows and the business claims more than 20 eligible individuals; the engine does not print a second sheet for the 20th and later rows. Line 2 and Part I line 1 add every row.",
 );
 
-const rowsOf = (info: Form3831FilingInfo) => homelessHiringLines(info)?.own?.rows ?? [];
-
-/* One column of a row (1 to 20); the last row is a gap when more rows than the worksheet holds. */
+/* One column of a row (1 to 20); row 1 carries an own-credit gap and row 20 carries overflow. */
 const cell =
   <T>(rowNumber: number, pick: (row: WorksheetRow) => T) =>
   (_: unknown, info: Form3831FilingInfo) => {
-    const rows = rowsOf(info);
+    const own = homelessHiringLines(info)?.own;
+    if (own?.gap !== undefined) return rowNumber === 1 ? own.gap : undefined;
+    const rows = own?.rows ?? [];
     if (rowNumber === WORKSHEET_ROWS && rows.length > WORKSHEET_ROWS) {
       return MORE_ROWS_THAN_THE_WORKSHEET;
     }
@@ -49,7 +49,10 @@ const ROW_NUMBERS = Array.from({ length: WORKSHEET_ROWS }, (_, index) => index +
 
 // Line 2: the same amount as Part I line 1 (ownCredit.ts).
 const total: Bindings = {
-  "2.worksheet1.2_total_hhtc": (_, info) => homelessHiringLines(info)?.own?.line1,
+  "2.worksheet1.2_total_hhtc": (_, info) => {
+    const own = homelessHiringLines(info)?.own;
+    return own?.gap ?? own?.line1;
+  },
 };
 
 export const worksheet: Bindings = Object.assign({}, ...ROW_NUMBERS.map(rowBindings), total);
