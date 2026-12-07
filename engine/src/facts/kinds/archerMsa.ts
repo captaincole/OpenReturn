@@ -20,6 +20,12 @@ export interface ArcherMsaCoveragePeriod {
   months: number;
   coverage: ArcherMsaCoverage;
   annualDeductible: number;
+  /*
+   * Maximum annual out-of-pocket expenses (other than for premiums): $5,700
+   * self-only, $10,500 family (irs-8853-inst-2025::sec::high-deductible-health-plan-hdhp::b01;
+   * IRC § 220(c)(2)(A)(iii)). Absent means within the cap.
+   */
+  annualOutOfPocketMax?: number;
   /* Whose HDHP on a joint return; absent means the taxpayer's. */
   owner?: "taxpayer" | "spouse";
 }
@@ -37,6 +43,13 @@ export const ARCHER_MSA_KEYS = {
   ownContributions: "hsa.archer_msa.own_contributions",
   /* Line 4: compensation from the employer that maintains the HDHP (or self-employment earned income). */
   compensation: "hsa.archer_msa.compensation",
+  /*
+   * Schedule 1 line 8z: when employer contributions (line 1) exceed the smaller
+   * of line 3 and line 4, whether W-2 box 1 already includes the excess
+   * (irs-8853-inst-2025::sec::excess-employer-contributions::b01). Asked only
+   * when there is such an excess.
+   */
+  excessEmployerInWages: "hsa.archer_msa.excess_employer_in_wages",
   /* Line 6b: distributions rolled over, and excess contributions withdrawn by the due date. */
   rolledOverOrExcessWithdrawn: "hsa.archer_msa.distributions_rolled_over",
   /* Line 7: unreimbursed qualified medical expenses paid with the distributions. */

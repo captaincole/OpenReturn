@@ -9,6 +9,7 @@ import { scheduleOneLine4FromForm4684 } from "../4684/receivers.js";
 import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
 import { form5471Line8n } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
+import { archerMsaOtherIncome } from "../8853/otherIncome.js";
 import { files8853, form8853Total } from "../8853/results.js";
 import { line13OverCopies } from "../8889/priorExcess.js";
 import { sumOverCopies } from "../8889/results.js";
@@ -113,8 +114,8 @@ export function register(): void {
           form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
-        // Line 8s waits on the part of a W-2 box 12 code II in box 1 (statedLines.ts): line 9 waits with it.
-        if (info.medicaidWaiverWaits) return undefined;
+        // Line 8s waits on the part of a W-2 box 12 code II in box 1 (statedLines.ts), and line 8z waits on Archer MSA excess employer income: line 9 waits with them.
+        if (info.medicaidWaiverWaits || archerMsaOtherIncome(info) === undefined) return undefined;
         return (
           sum(
             form["0.line.8b"],

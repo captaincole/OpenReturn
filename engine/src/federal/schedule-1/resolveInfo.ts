@@ -24,6 +24,7 @@ import { resolve4797Info } from "../4797/resolveInfo.js";
 import { form5471ScheduleOneFallback } from "../5471/receivers.js";
 import { form8621Totals } from "../8621/totals.js";
 import { figuredForm8814, form8814Totals } from "../8814/totals.js";
+import { form8853OtherIncomeReaches } from "../8853/otherIncome.js";
 import { resolve8853Info } from "../8853/resolveInfo.js";
 import { form8853Reaches, SCHEDULE_1_LINES } from "../8853/results.js";
 import { resolve8889Info } from "../8889/resolveInfo.js";
@@ -62,8 +63,10 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
     line8lFromMisc && num(inputs, OTHER_INCOME_KEYS.personalPropertyRental) === undefined;
   // Form 8889 lines 13 and 16 reach the 1040 only through Schedule 1.
   const form8889 = resolve8889Info(inputs).mustFile?.["form-8889"]?.value === true;
-  // Form 8853 lines 8, 12 and 26 (line 8e) and line 5 (line 23).
-  const form8853 = form8853Reaches(resolve8853Info(inputs), SCHEDULE_1_LINES);
+  // Form 8853 lines 8, 12 and 26 (line 8e), line 5 (line 23), and Archer MSA excess employer income / box 2 earnings (line 8z).
+  const form8853Info = resolve8853Info(inputs);
+  const form8853 =
+    form8853Reaches(form8853Info, SCHEDULE_1_LINES) || form8853OtherIncomeReaches(form8853Info);
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
   const onReturn = businessesOnReturn(inputs.facts, jointReturn);
   const hasBusiness =
