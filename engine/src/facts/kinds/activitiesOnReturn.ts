@@ -60,8 +60,9 @@ import {
   withHomeCredits,
   withRentalBuildingDeductions,
 } from "./depreciationScope.js";
+import { wageCreditsBesideForm8994 } from "./differentialWageGap.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
-import { paidLeaveFigures, wageCreditsBesideForm8994 } from "./paidFamilyLeave.js";
+import { paidLeaveFigures } from "./paidFamilyLeave.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "./rental.js";
 import { readResearchCreditFact } from "./researchCredit.js";
 import { section179RecaptureByBusiness } from "./section179Recapture.js";

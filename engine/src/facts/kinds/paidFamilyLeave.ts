@@ -26,7 +26,7 @@ import {
   type LeavePeriod,
 } from "../../federal/8994/lines.js";
 import { sum } from "../../money.js";
-import { differentialWageEmployeesOnReturn, wageCreditsByBusiness } from "./differentialWage.js";
+import { differentialWageEmployeesOnReturn, underReemploymentOrderOf } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { getGeneralBusinessCreditFacts, isOwnStatedWageCredit } from "./generalBusinessCredit.js";
 import { readOrphanDrugCreditFact } from "./orphanDrugCredit.js";
@@ -193,13 +193,15 @@ function employersWithOtherWageCredits(facts: ReadonlyArray<FactRow>, joint: boo
   };
   add(workOpportunityCreditByActivity(facts, joint));
   add(empowermentZoneFigures(facts, joint).creditByEmployer);
-  for (const { value } of getGeneralBusinessCreditFacts(facts)) {
-    if (value.sourceForm === "8932" && isOwnStatedWageCredit(value) && value.businessKey) {
-      keys.add(value.businessKey);
+  if (underReemploymentOrderOf(facts) !== true) {
+    for (const { value } of getGeneralBusinessCreditFacts(facts)) {
+      if (value.sourceForm === "8932" && isOwnStatedWageCredit(value) && value.businessKey) {
+        keys.add(value.businessKey);
+      }
     }
-  }
-  for (const { value } of differentialWageEmployeesOnReturn(facts, joint).employees) {
-    if (value.differentialWagePayments > 0) keys.add(value.activityKey);
+    for (const { value } of differentialWageEmployeesOnReturn(facts, joint).employees) {
+      if (value.differentialWagePayments > 0) keys.add(value.activityKey);
+    }
   }
   const research = readResearchCreditFact(facts).fact?.value;
   if (research && sum(research.expenses?.wages) > 0) keys.add(research.businessKey);
@@ -295,24 +297,9 @@ export function paidLeaveFigures(facts: ReadonlyArray<FactRow>, joint: boolean):
  * fact is on the return (well formed or not), and no "No" to question A, B or
  * D stops the form.
  */
-function form8994Figures(facts: ReadonlyArray<FactRow>): boolean {
+export function form8994Figures(facts: ReadonlyArray<FactRow>): boolean {
   const figured = readPaidLeaveEmployees(facts);
   const anyEmployee = figured.employees.length > 0 || figured.malformedKeys.length > 0;
   const { policy } = readPaidLeavePolicy(facts);
   return anyEmployee && !(policy !== undefined && policyStops(policy));
-}
-
-/*
- * The stated Form 8932 and 8994 credits and Form 8932 line 2 that lower wages,
- * by business (wageCreditsByBusiness), without a stated Form 8994 credit of
- * the taxpayer's own employees while Form 8994 figures one: a stated one next
- * to it is a gap on Form 3800 line 4j (federal/8994/form3800.ts), so the
- * wages are not lowered twice. Form 8994 line 1 is its own entry of the
- * credits that lower a deduction (activitiesOnReturn.ts).
- */
-export function wageCreditsBesideForm8994(
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
-): Map<string, number> {
-  return wageCreditsByBusiness(facts, joint, form8994Figures(facts) ? [FORM_8994] : []);
 }

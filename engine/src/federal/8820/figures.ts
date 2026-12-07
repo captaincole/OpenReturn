@@ -14,7 +14,9 @@ import { statedBusinessesOnReturn, type BusinessFactValue } from "../../facts/ki
 import {
   DIFFERENTIAL_WAGE_SOURCE_FORM,
   differentialWageCreditOf,
+  underReemploymentOrderOf,
 } from "../../facts/kinds/differentialWage.js";
+import { differentialWageGap } from "../../facts/kinds/differentialWageGap.js";
 import { getGeneralBusinessCreditFacts } from "../../facts/kinds/generalBusinessCredit.js";
 import {
   readOrphanDrugCreditFact,
@@ -58,9 +60,12 @@ function ownDifferentialWageCredit(
   const figured = differentialWageCreditOf(facts, joint);
   if (figured !== undefined) {
     if ("waitingOn" in figured) return { waitingOn: figured.waitingOn };
+    if (differentialWageGap(facts, joint) !== undefined)
+      return { amount: undefined, waitingOn: [] };
     const part = figured.byActivity.get(businessKey);
     return { amount: part === undefined || part === 0 ? undefined : part, waitingOn: [] };
   }
+  if (underReemploymentOrderOf(facts) === true) return { amount: undefined, waitingOn: [] };
   const own = getGeneralBusinessCreditFacts(facts).filter(
     ({ value }) =>
       value.sourceForm === DIFFERENTIAL_WAGE_SOURCE_FORM && value.passThroughEin === undefined,

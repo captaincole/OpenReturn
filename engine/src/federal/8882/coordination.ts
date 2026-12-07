@@ -28,7 +28,9 @@ import {
   DIFFERENTIAL_WAGE_SOURCE_FORM,
   differentialWageCreditOf,
   differentialWageEmployeesOnReturn,
+  underReemploymentOrderOf,
 } from "../../facts/kinds/differentialWage.js";
+import { differentialWageGap } from "../../facts/kinds/differentialWageGap.js";
 import { empowermentZoneFigures } from "../../facts/kinds/empowermentZone.js";
 import { statedWageCreditsByBusiness } from "../../facts/kinds/generalBusinessCredit.js";
 import {
@@ -126,9 +128,14 @@ function otherCreditExpensesByLine(
     }
   }
 
-  // Form 8932 (Differential Wage Payments): eligible payments on line 26.
+  // Form 8932 (Differential Wage Payments): eligible payments on line 26, when active.
   const diffCredit = differentialWageCreditOf(facts, joint);
-  if (diffCredit !== undefined && !("waitingOn" in diffCredit) && !diffCredit.disallowed) {
+  if (
+    diffCredit !== undefined &&
+    !("waitingOn" in diffCredit) &&
+    !diffCredit.disallowed &&
+    differentialWageGap(facts, joint) === undefined
+  ) {
     for (const { value } of differentialWageEmployeesOnReturn(facts, joint).employees) {
       addExpense(totals, lineKeyOf(value.activityKey, "wages"), eligiblePaymentsOf(value));
     }
@@ -147,7 +154,9 @@ function otherCreditExpensesByLine(
   const rawLeave = readPaidLeaveEmployees(facts);
   const hasLeaveEmployees = rawLeave.employees.length > 0 || rawLeave.malformedKeys.length > 0;
   const figuredForms = [
-    ...(diffCredit !== undefined ? [DIFFERENTIAL_WAGE_SOURCE_FORM] : []),
+    ...(diffCredit !== undefined || underReemploymentOrderOf(facts) === true
+      ? [DIFFERENTIAL_WAGE_SOURCE_FORM]
+      : []),
     ...(hasLeaveEmployees && !paidLeave.stopped ? [FORM_8994] : []),
   ];
   for (const [businessKey, amount] of statedWageCreditsByBusiness(facts, figuredForms)) {

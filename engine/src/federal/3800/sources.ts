@@ -42,7 +42,7 @@ import { lowSulfurDieselSourcesOf, statedOwnLowSulfurGap } from "../8896/form380
 import { trackMaintenanceSourcesOf } from "../8900/form3800.js";
 import { distilledSpiritsSourcesOf } from "../8906/form3800.js";
 import { energyEfficientHomeSources } from "../8908/form3800.js";
-import { differentialWageSourcesOf } from "../8932/form3800.js";
+import { withForm8932 } from "../8932/form3800.js";
 import { carbonOxideSourcesOf, statedOwnCarbonOxideGap } from "../8933/form3800.js";
 import { smallEmployerHealthSourcesOf } from "../8941/form3800.js";
 import { paidLeaveCreditSourcesOf } from "../8994/form3800.js";
@@ -304,6 +304,7 @@ function laterFormSources(
 ): { stated: CreditSource[]; sources: CreditSource[]; missing: string[] } {
   const cleanFuel = withForm7218(inputs, stated);
   const biodiesel = withForm8864(inputs, cleanFuel.stated);
+  const differentialWage = withForm8932(inputs, biodiesel.stated);
   const forms = [
     cleanHydrogenSourcesOf(inputs),
     biodiesel,
@@ -316,7 +317,7 @@ function laterFormSources(
     newMarketsCreditSourcesOf(inputs),
     trackMaintenanceSourcesOf(inputs),
     smallEmployerHealthSourcesOf(inputs),
-    differentialWageSourcesOf(inputs),
+    differentialWage,
     paidLeaveCreditSourcesOf(inputs),
     lowSulfurDieselSourcesOf(inputs),
     distilledSpiritsSourcesOf(inputs),
@@ -324,7 +325,7 @@ function laterFormSources(
     carbonOxideSourcesOf(inputs),
   ];
   return {
-    stated: biodiesel.stated,
+    stated: differentialWage.stated,
     sources: forms.flatMap((form) => form.sources),
     missing: forms.flatMap((form) => form.missing),
   };
