@@ -14,9 +14,12 @@
 import {
   getGeneralBusinessCreditFacts,
   isK1BiodieselCreditAnswer,
+  isStatedBiodieselCreditAnswer,
   makeK1BiodieselCreditKey,
+  makeStatedBiodieselCreditKey,
   type GeneralBusinessCreditFact,
   type K1BiodieselCreditAnswer,
+  type StatedBiodieselCreditAnswer,
 } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { k1EntitiesWithRoute, type ReceivedItem } from "../passThrough/receipts.js";
@@ -50,12 +53,36 @@ export function k1BiodieselCreditsOf(inputs: ResolverInputs): K1BiodieselCredit[
     });
 }
 
+export interface StatedPassThroughDieselCredit {
+  fact: GeneralBusinessCreditFact;
+  answerKey: string;
+  /* Undefined while the companion agri-biodiesel statement answer is missing or malformed. */
+  answer?: StatedBiodieselCreditAnswer;
+}
+
 /* The stated Form 3800 line 1l and 1ff credits from a cooperative, an estate or a trust (with its EIN). */
 export function statedPassThroughCredits(inputs: ResolverInputs): GeneralBusinessCreditFact[] {
   return getGeneralBusinessCreditFacts(inputs.facts).filter(
     ({ value }) =>
       (value.line === DIESEL_LINE || value.line === SAF_LINE) && value.passThroughEin !== undefined,
   );
+}
+
+/* Each stated pass-through line 1l credit with its companion agri-biodiesel statement answer. */
+export function statedPassThroughDieselCreditsOf(
+  inputs: ResolverInputs,
+): StatedPassThroughDieselCredit[] {
+  return statedPassThroughCredits(inputs)
+    .filter(({ value }) => value.line === DIESEL_LINE)
+    .map((fact) => {
+      const answerKey = makeStatedBiodieselCreditKey(fact.key);
+      const value = inputs.factByKey.get(answerKey);
+      return {
+        fact,
+        answerKey,
+        answer: isStatedBiodieselCreditAnswer(value) ? value : undefined,
+      };
+    });
 }
 
 /* The stated line 1l credits with no EIN: the taxpayer's own credit, entered on Form 3800 directly. */

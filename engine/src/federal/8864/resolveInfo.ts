@@ -1,8 +1,13 @@
 import { roundDollars } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { agriBiodieselFigures, type AgriBiodieselFigures } from "./figures.js";
+import { COMBINED_LIMIT_GAP, agriBiodieselFigures, type AgriBiodieselFigures } from "./figures.js";
 import type { AmountOrGap, Form8864FilingInfo } from "./filingInfo.js";
-import { K1_STATEMENT_GAP, k1BiodieselCreditsOf, statedPassThroughCredits } from "./k1.js";
+import {
+  K1_STATEMENT_GAP,
+  k1BiodieselCreditsOf,
+  statedPassThroughCredits,
+  statedPassThroughDieselCreditsOf,
+} from "./k1.js";
 import { line10Of } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8864";
@@ -16,9 +21,6 @@ const isJoint = (inputs: ResolverInputs) => {
 export const agriBiodieselFiguresOf = (inputs: ResolverInputs): AgriBiodieselFigures =>
   agriBiodieselFigures(inputs.facts, isJoint(inputs));
 
-const LIMITS_GAP =
-  "A K-1 statement's agri-biodiesel and the return's other sources together pass a limit the engine cannot apply (see Form 8864 line 9).";
-
 /* Line 10: every K-1 code AC credit and every stated cooperative, estate or trust credit. */
 export function line10Figure(inputs: ResolverInputs): AmountOrGap | undefined {
   const k1 = k1BiodieselCreditsOf(inputs);
@@ -26,9 +28,14 @@ export function line10Figure(inputs: ResolverInputs): AmountOrGap | undefined {
   if (k1.length === 0 && stated.length === 0) return undefined;
   const statementOnly = k1.find(({ received }) => received.item.amount === undefined);
   if (statementOnly) return { gap: K1_STATEMENT_GAP(statementOnly.received.entity.name) };
-  const withStatement = k1.some(({ answer }) => answer?.agriBiodiesel !== undefined);
-  if (withStatement && agriBiodieselFiguresOf(inputs).combinedLimitsExceeded) {
-    return { gap: LIMITS_GAP };
+  const statedDiesel = statedPassThroughDieselCreditsOf(inputs);
+  if (statedDiesel.some(({ answer }) => answer === undefined)) return undefined;
+  const withStatement =
+    k1.some(({ answer }) => answer?.agriBiodiesel !== undefined) ||
+    statedDiesel.some(({ answer }) => answer?.agriBiodiesel !== undefined);
+  const figures = agriBiodieselFiguresOf(inputs);
+  if (withStatement && figures.combinedLimitsExceeded) {
+    return { gap: figures.passThroughLimitsGap ?? COMBINED_LIMIT_GAP };
   }
   const amounts = [
     ...k1.map(({ received }) => received.item.amount ?? 0),
@@ -106,10 +113,17 @@ export function resolve8864Info(inputs: ResolverInputs): Form8864FilingInfo {
   };
   if (mustFile.value !== true) return { ...always, missingInputs: { "form-8864": [] } };
   const answers = k1BiodieselCreditsOf(inputs).filter(({ answer }) => answer === undefined);
+  const statedAnswers = statedPassThroughDieselCreditsOf(inputs).filter(
+    ({ answer }) => answer === undefined,
+  );
   return {
     ...always,
     missingInputs: {
-      "form-8864": [...figures.malformedKeys, ...answers.map(({ answerKey }) => answerKey)],
+      "form-8864": [
+        ...figures.malformedKeys,
+        ...answers.map(({ answerKey }) => answerKey),
+        ...statedAnswers.map(({ answerKey }) => answerKey),
+      ],
     },
     form8864: {
       lines: figures.lines,

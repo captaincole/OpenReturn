@@ -97,9 +97,12 @@ describe("the limits of more than one source", () => {
     productiveCapacityGallons,
   });
 
-  it("one source is held to its own limits, so the combined test passes", () => {
-    expect(withinCombinedLimits([source(20_000_000, 70_000_000)])).toBe(true);
+  it("enforces the 15M and 60M limits on a single source as well as empty input", () => {
     expect(withinCombinedLimits([])).toBe(true);
+    expect(withinCombinedLimits([source(15_000_000, 60_000_000)])).toBe(true);
+    expect(withinCombinedLimits([source(15_000_001, 60_000_000)])).toBe(false);
+    expect(withinCombinedLimits([source(15_000_000, 60_000_001)])).toBe(false);
+    expect(withinCombinedLimits([source(20_000_000, 70_000_000)])).toBe(false);
   });
 
   it("two sources pass at exactly 15 million gallons and 60 million of capacity", () => {

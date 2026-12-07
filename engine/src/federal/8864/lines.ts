@@ -59,16 +59,15 @@ export function line9Shares(line9: number, credits: readonly number[]): number[]
 
 /*
  * The 15 million and 60 million gallon limits "are applied at both the entity
- * level and at the partner or similar level" (qualified-agri-biodiesel-production::b02),
- * and a partner is "subject to" both (irs-8864-inst-2025::sec::line-10::b01).
- * With one source, its own limits are the limits. With more than one, the
- * engine can confirm the limits only when the sums stay within them: then every
- * way of counting the sources agrees. True when they do.
+ * level and at the partner or similar level" (qualified-agri-biodiesel-production::b02;
+ * section 40A(e)(3)), and a partner, shareholder, beneficiary, or patron is
+ * "subject to" both (irs-8864-inst-2025::sec::line-10::b01). Every source (one
+ * or more) must stay within both limits together; true when the sums do.
  */
 export function withinCombinedLimits(
   sources: ReadonlyArray<{ gallons: number; productiveCapacityGallons: number }>,
 ): boolean {
-  if (sources.length < 2) return true;
+  if (sources.length === 0) return true;
   const gallons = sum(...sources.map((source) => source.gallons));
   const capacity = sum(...sources.map((source) => source.productiveCapacityGallons));
   return (
