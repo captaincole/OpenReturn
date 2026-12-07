@@ -8,8 +8,10 @@ import { describe, expect, it } from "vitest";
 import {
   isForm8986FactKey,
   isPartnerAdjustmentYearFactKey,
+  makeInconsistentTreatmentFactKey,
   makePartnerAdjustmentYearFactKey,
   type Form8986FactValue,
+  type InconsistentTreatmentFactValue,
   type PartnerAdjustmentYearFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -123,6 +125,14 @@ describe("Form 8978 asks for each answer it needs", () => {
     const run = evaluate(vandeneScenario, factsWith(vandeneScenario, { [YEAR_2021]: changed }));
     expect(run.missing).toEqual([YEAR_2021]);
   });
+
+  it("asks for penalties on an intervening year with positive tax when an earlier same-source Form 8986 lists penalties (8978-F3)", () => {
+    const year2024Key = makePartnerAdjustmentYearFactKey(2024);
+    const year2024 = valueOf<PartnerAdjustmentYearFactValue>(vandeneScenario, year2024Key);
+    const changed = { ...year2024, bbaAudit: { ...year2024.bbaAudit!, penalties: undefined } };
+    const run = evaluate(vandeneScenario, factsWith(vandeneScenario, { [year2024Key]: changed }));
+    expect(run.missing).toContain(year2024Key);
+  });
 });
 
 describe("Form 8978 line 14 on the return", () => {
@@ -221,6 +231,66 @@ describe("Form 8978 gaps", () => {
     ).toBe(true);
     expect(isGap(run.field("form-1040", "line.16"))).toBe(true);
     expect(run.value("form-1040", "line.24")).toBeUndefined();
+  });
+
+  it("an unparseable or blank Form 8986 dateFurnished is a gap on Form 8978 and Form 1040 line 16 (8978-F1)", () => {
+    const copperline = valueOf<Form8986FactValue>(vandeneScenario, COPPERLINE);
+    for (const dateFurnished of ["", "06/15/2024"]) {
+      const bad = { ...copperline, dateFurnished };
+      const run = evaluate(vandeneScenario, factsWith(vandeneScenario, { [COPPERLINE]: bad }));
+      expect(run.files("form-8978")).toBe(true);
+      expect(
+        isGap(run.field("form-8978", "0.line.14_total_increase_decrease_reporting_year_tax")),
+      ).toBe(true);
+      expect(isGap(run.field("form-1040", "line.16"))).toBe(true);
+    }
+  });
+
+  it("a Form 8082 notice matching an AAR Form 8986 entity and year is a gap on Form 8978 and Form 1040 line 16 (8978-F17)", () => {
+    const noticeValue: InconsistentTreatmentFactValue = {
+      entityType: "bba_partnership",
+      k1Status: "received",
+      entityEin: "00-0008981",
+      entityNameAndAddress: "Fernhollow Orchards LLC\n6120 Orchard Bluff Road\nWenatchee, WA 98801",
+      irsCenter: "Ogden, UT",
+      entityTaxYearBegin: "2022-01-01",
+      entityTaxYearEnd: "2022-12-31",
+      items: [
+        {
+          description: "Schedule K-1, line 1, Ordinary business income",
+          amountWrong: true,
+          amountShown: -40_000,
+          amountReported: -25_000,
+          explanation: "Partner contests AAR adjustment under IRC 6222(c).",
+        },
+      ],
+    };
+    const noticeFact: TaxFactRow = {
+      id: "f-inconsistent-fernhollow",
+      userId: harineScenario.userId,
+      taxYear: harineScenario.taxYear,
+      category: "k1",
+      key: makeInconsistentTreatmentFactKey("fernhollow-2022"),
+      value: noticeValue,
+      sourceNote: "Form 8082 contesting AAR Form 8986.",
+      createdAt: "2026-12-01T00:00:00Z",
+    };
+    const run = evaluate(harineScenario, [...harineScenario.facts, noticeFact]);
+    expect(run.files("form-8978")).toBe(true);
+    expect(
+      isGap(run.field("form-8978", "0.line.14_total_increase_decrease_reporting_year_tax")),
+    ).toBe(true);
+    expect(isGap(run.field("form-1040", "line.16"))).toBe(true);
+
+    // A notice for a different year does not block Form 8978.
+    const otherYearNotice: TaxFactRow = {
+      ...noticeFact,
+      value: { ...noticeValue, entityTaxYearBegin: "2023-01-01", entityTaxYearEnd: "2023-12-31" },
+    };
+    const clean = evaluate(harineScenario, [...harineScenario.facts, otherYearNotice]);
+    expect(
+      isGap(clean.field("form-8978", "0.line.14_total_increase_decrease_reporting_year_tax")),
+    ).toBe(false);
   });
 });
 

@@ -53,7 +53,8 @@ const PARTNERSHIP_LINES: Readonly<Record<string, RowPlace>> = {
   "5": INCOME,
   "6a": INCOME,
   "6b": NONE,
-  "6c": INCOME,
+  // Dividend equivalents are not reported on Form 1040 (irs-1065k1-inst-2025::sec::box-6c-dividend-equivalents::b01).
+  "6c": NONE,
   "7": INCOME,
   "8": INCOME,
   "9a": INCOME,

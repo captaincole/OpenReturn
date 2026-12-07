@@ -80,6 +80,14 @@ describe("Form 8978 reporting year (irs-8978-inst-2025::sec::purpose-of-this-for
     };
     expect(reportingYearOf(fact)).toBe(2024);
   });
+
+  it("unparseable, blank, or non-string dateFurnished returns undefined and is a gap in placeStatement (8978-F1)", () => {
+    for (const bad of ["", "06/15/2024", undefined as unknown as string]) {
+      const fact = { key: "k", value: statement({ dateFurnished: bad }) };
+      expect(reportingYearOf(fact)).toBeUndefined();
+      expect(typeof placeStatement(fact)).toBe("string");
+    }
+  });
 });
 
 describe("Form 8978 columns: which years show", () => {
@@ -115,6 +123,77 @@ describe("Form 8978 columns: which years show", () => {
     const plan = planForms([placed({})], new Map());
     expect(plan.waitingKeys).toEqual(["form_8978_year.2021"]);
     expect(plan.copies[0]?.totals).toBeUndefined();
+  });
+
+  it("an intervening year with positive tax waits for penalties when an earlier same-source Form 8986 lists penalties (8978-F3)", () => {
+    const auditWithPenalty = placed({
+      reviewYearEnded: "2021-12-31",
+      adjustments: [{ lineNumber: "1", lineTitle: "Ordinary", netAdjustment: 10_000 }],
+      penalties: [
+        {
+          codeSection: "6662(a)",
+          description: "Substantial understatement",
+          ratePercent: 20,
+          lineNumbers: "1",
+        },
+      ],
+    });
+    const year2021 = year({
+      taxYear: 2021,
+      totalIncomeTax: 10_000,
+      returnExtended: false,
+      bbaAudit: { incomeTax: 12_000, penalties: 400 },
+    });
+    const interveningOmitted = year({
+      taxYear: 2022,
+      totalIncomeTax: 10_000,
+      bbaAudit: { incomeTax: 20_000 },
+    });
+    const waitingPlan = planForms([auditWithPenalty], yearsOf(year2021, interveningOmitted));
+    expect(waitingPlan.waitingKeys).toEqual(["form_8978_year.2022"]);
+    expect(waitingPlan.copies[0]?.totals).toBeUndefined();
+
+    const interveningZero = year({
+      taxYear: 2022,
+      totalIncomeTax: 10_000,
+      bbaAudit: { incomeTax: 20_000, penalties: 0 },
+    });
+    const resolvedPlan = planForms([auditWithPenalty], yearsOf(year2021, interveningZero));
+    expect(resolvedPlan.waitingKeys).toEqual([]);
+    expect(resolvedPlan.copies[0]?.columns[1]?.lines?.line15).toBe(0);
+
+    // A decrease on line 13 in an intervening year does not wait for penalties.
+    const interveningDecrease = year({
+      taxYear: 2022,
+      totalIncomeTax: 10_000,
+      bbaAudit: { incomeTax: 9_000 },
+    });
+    const decreasePlan = planForms([auditWithPenalty], yearsOf(year2021, interveningDecrease));
+    expect(decreasePlan.waitingKeys).toEqual([]);
+  });
+
+  it("a penalty listed on a BBA audit statement does not make an AAR column wait (8978-F3)", () => {
+    const auditWithPenalty = placed({
+      reviewYearEnded: "2021-12-31",
+      penalties: [
+        { codeSection: "6662(a)", description: "Penalty", ratePercent: 20, lineNumbers: "1" },
+      ],
+    });
+    const aar = placed({
+      submitter: "aar_partnership",
+      reviewYearEnded: "2022-12-31",
+    });
+    const years = yearsOf(
+      year({
+        taxYear: 2021,
+        totalIncomeTax: 10_000,
+        returnExtended: false,
+        bbaAudit: { incomeTax: 11_000, penalties: 200 },
+      }),
+      year({ taxYear: 2022, totalIncomeTax: 10_000, aar: { incomeTax: 12_000 } }),
+    );
+    const plan = planForms([auditWithPenalty, aar], years);
+    expect(plan.waitingKeys).toEqual([]);
   });
 });
 
@@ -215,6 +294,37 @@ describe("Schedule A totals", () => {
     expect(
       typeof placeStatement({ key: "k", value: statement({ reviewYearEnded: "2025-12-31" }) }),
     ).toBe("string");
+  });
+
+  it("an AAR Form 8986 with non-zero approvedModifications is a gap (8978-schedule-a-F3)", () => {
+    const row = {
+      lineNumber: "1",
+      lineTitle: "Ordinary",
+      approvedModifications: 4_000,
+      netAdjustment: 16_000,
+    };
+    expect(
+      typeof placeStatement({
+        key: "k",
+        value: statement({ submitter: "aar_partnership", adjustments: [row] }),
+      }),
+    ).toBe("string");
+    expect(
+      typeof placeStatement({
+        key: "k",
+        value: statement({ submitter: "pass_through_of_aar", adjustments: [row] }),
+      }),
+    ).toBe("string");
+    // Zero or omitted approvedModifications on an AAR statement is allowed.
+    expect(
+      typeof placeStatement({
+        key: "k",
+        value: statement({
+          submitter: "aar_partnership",
+          adjustments: [{ ...row, approvedModifications: 0 }],
+        }),
+      }),
+    ).toBe("object");
   });
 });
 
@@ -344,5 +454,149 @@ describe("Form 8978 line 17 interest (irs-8978-inst-2025::sec::line-17::b01)", (
     expect(extendedDueDate(2021).toISOString().slice(0, 10)).toBe("2022-10-15");
     expect(extended).toBeCloseTo(handInterest(1_000, "2022-10-15", "2026-04-15", 0.02), 6);
     expect(extended).toBeLessThan(columnInterest(lines, "bba_audit", false)!);
+  });
+
+  it("paymentDate runs tax and penalty interest to the date paid, including through Q2 2026 (8978-F2)", () => {
+    const lines = { ...withLine13(10_000), taxYear: 2022 };
+    const early = columnInterest(lines, "bba_audit", false, {
+      paymentDate: "2026-02-15",
+    })!;
+    expect(early).toBeCloseTo(
+      handInterest(10_000, "2023-04-15", "2026-02-15", AUDIT_ADDED_RATE),
+      6,
+    );
+    expect(Math.round(early)).toBe(3_073);
+
+    const extendedPay = columnInterest(lines, "bba_audit", false, {
+      paymentDate: "2026-06-30",
+    })!;
+    expect(extendedPay).toBeCloseTo(
+      handInterest(10_000, "2023-04-15", "2026-06-30", AUDIT_ADDED_RATE),
+      6,
+    );
+
+    const withPenalty = { ...withLine13(10_000, 2_000), taxYear: 2022 };
+    const separateDates = columnInterest(withPenalty, "bba_audit", false, {
+      paymentDate: "2026-02-15",
+      penaltyPaymentDate: "2026-03-15",
+    })!;
+    expect(separateDates).toBeCloseTo(
+      handInterest(10_000, "2023-04-15", "2026-02-15", AUDIT_ADDED_RATE) +
+        handInterest(2_000, "2023-04-15", "2026-03-15", AUDIT_ADDED_RATE),
+      6,
+    );
+
+    // Omitting penaltyPaymentDate falls back to paymentDate.
+    const sameDate = columnInterest(withPenalty, "bba_audit", false, {
+      paymentDate: "2026-02-15",
+    })!;
+    expect(sameDate).toBeCloseTo(
+      handInterest(10_000, "2023-04-15", "2026-02-15", AUDIT_ADDED_RATE) +
+        handInterest(2_000, "2023-04-15", "2026-02-15", AUDIT_ADDED_RATE),
+      6,
+    );
+  });
+
+  it("unparseable paymentDate or paymentDate past Q2 2026 produces a gap in planForms (8978-F2)", () => {
+    const audit = placed({ reviewYearEnded: "2022-12-31" });
+    const badDatePlan = planForms(
+      [audit],
+      yearsOf(
+        year({
+          taxYear: 2022,
+          totalIncomeTax: 10_000,
+          bbaAudit: { incomeTax: 20_000, paymentDate: "02/15/2026" },
+        }),
+      ),
+    );
+    expect(badDatePlan.gap).toBeDefined();
+
+    const pastTablePlan = planForms(
+      [audit],
+      yearsOf(
+        year({
+          taxYear: 2022,
+          totalIncomeTax: 10_000,
+          bbaAudit: { incomeTax: 20_000, paymentDate: "2026-07-01" },
+        }),
+      ),
+    );
+    expect(pastTablePlan.gap).toBeDefined();
+  });
+
+  it("section 6603 deposits suspend BBA audit tax interest on deposited principal as of deposit date (8978-F15)", () => {
+    const lines = { ...withLine13(20_000), taxYear: 2021 };
+    const fullDeposit = columnInterest(lines, "bba_audit", false, {
+      section6603Deposits: [{ date: "2024-04-15", amount: 20_000 }],
+    })!;
+    expect(fullDeposit).toBeCloseTo(
+      handInterest(20_000, "2022-04-15", "2024-04-15", AUDIT_ADDED_RATE),
+      6,
+    );
+    expect(fullDeposit).toBeLessThan(columnInterest(lines, "bba_audit", false)!);
+
+    // Partial deposits in unsorted order: earliest deposit applies first, remainder runs to paymentDate.
+    const partialDeposits = columnInterest(lines, "bba_audit", false, {
+      paymentDate: "2026-04-15",
+      section6603Deposits: [
+        { date: "2025-04-15", amount: 8_000 },
+        { date: "2024-04-15", amount: 5_000 },
+      ],
+    })!;
+    expect(partialDeposits).toBeCloseTo(
+      handInterest(5_000, "2022-04-15", "2024-04-15", AUDIT_ADDED_RATE) +
+        handInterest(8_000, "2022-04-15", "2025-04-15", AUDIT_ADDED_RATE) +
+        handInterest(7_000, "2022-04-15", "2026-04-15", AUDIT_ADDED_RATE),
+      6,
+    );
+  });
+
+  it("invalid section 6603 deposit date, non-positive amount, or AAR deposit produces a gap (8978-F15)", () => {
+    const audit = placed({ reviewYearEnded: "2021-12-31" });
+    const badDate = planForms(
+      [audit],
+      yearsOf(
+        year({
+          taxYear: 2021,
+          totalIncomeTax: 10_000,
+          bbaAudit: {
+            incomeTax: 20_000,
+            section6603Deposits: [{ date: "04/15/2024", amount: 5_000 }],
+          },
+        }),
+      ),
+    );
+    expect(badDate.gap).toBeDefined();
+
+    const badAmount = planForms(
+      [audit],
+      yearsOf(
+        year({
+          taxYear: 2021,
+          totalIncomeTax: 10_000,
+          bbaAudit: {
+            incomeTax: 20_000,
+            section6603Deposits: [{ date: "2024-04-15", amount: -100 }],
+          },
+        }),
+      ),
+    );
+    expect(badAmount.gap).toBeDefined();
+
+    const aar = placed({ submitter: "aar_partnership", reviewYearEnded: "2021-12-31" });
+    const aarDeposit = planForms(
+      [aar],
+      yearsOf(
+        year({
+          taxYear: 2021,
+          totalIncomeTax: 10_000,
+          aar: {
+            incomeTax: 20_000,
+            section6603Deposits: [{ date: "2024-04-15", amount: 5_000 }],
+          },
+        }),
+      ),
+    );
+    expect(aarDeposit.gap).toBeDefined();
   });
 });
