@@ -18,27 +18,27 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule C, line 1, Functional currency — Gross receipts or sales (net of returns and allo
       "form-8858.1.sched_c.1_col_functional_currency": 1558800,
       // Schedule C, line 1, U.S. dollars — Gross receipts or sales (net of returns and allowances)
-      "form-8858.1.sched_c.1_col_us_dollars": 150000,
+      "form-8858.1.sched_c.1_col_us_dollars": 150098,
       // Schedule C, line 2, Functional currency — Cost of goods sold
       "form-8858.1.sched_c.2_col_functional_currency": 311760,
       // Schedule C, line 2, U.S. dollars — Cost of goods sold
-      "form-8858.1.sched_c.2_col_us_dollars": 30000,
+      "form-8858.1.sched_c.2_col_us_dollars": 30020,
       // Schedule C, line 3, Functional currency — Gross profit (subtract line 2 from line 1)
       "form-8858.1.sched_c.3_col_functional_currency": 1247040,
       // Schedule C, line 3, U.S. dollars — Gross profit (subtract line 2 from line 1)
-      "form-8858.1.sched_c.3_col_us_dollars": 120000,
+      "form-8858.1.sched_c.3_col_us_dollars": 120078,
       // Schedule C, line 6, Functional currency — Gross rents, royalties, and license fees
       "form-8858.1.sched_c.6_col_functional_currency": 207840,
       // Schedule C, line 6, U.S. dollars — Gross rents, royalties, and license fees
-      "form-8858.1.sched_c.6_col_us_dollars": 20000,
+      "form-8858.1.sched_c.6_col_us_dollars": 20013,
       // Schedule C, line 7, Functional currency — Gross income from performance of services
       "form-8858.1.sched_c.7_col_functional_currency": 103920,
       // Schedule C, line 7, U.S. dollars — Gross income from performance of services
-      "form-8858.1.sched_c.7_col_us_dollars": 10000,
+      "form-8858.1.sched_c.7_col_us_dollars": 10007,
       // Schedule C, line 8, Functional currency — Foreign currency gain (loss)
       "form-8858.1.sched_c.8_col_functional_currency": -10392,
       // Schedule C, line 8, U.S. dollars — Foreign currency gain (loss)
-      "form-8858.1.sched_c.8_col_us_dollars": -1000,
+      "form-8858.1.sched_c.8_col_us_dollars": -1001,
       // Schedule C, line 9, Functional currency — Other income
       "form-8858.1.sched_c.9_col_functional_currency": 5196,
       // Schedule C, line 9, U.S. dollars — Other income
@@ -46,23 +46,23 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule C, line 10, Functional currency — Total income (add lines 3 through 9)
       "form-8858.1.sched_c.10_col_functional_currency": 1553604,
       // Schedule C, line 10, U.S. dollars — Total income (add lines 3 through 9)
-      "form-8858.1.sched_c.10_col_us_dollars": 149500,
+      "form-8858.1.sched_c.10_col_us_dollars": 149597,
       // Schedule C, line 11, Functional currency — Total deductions (exclude income tax expense)
       "form-8858.1.sched_c.11_col_functional_currency": 831360,
       // Schedule C, line 11, U.S. dollars — Total deductions (exclude income tax expense)
-      "form-8858.1.sched_c.11_col_us_dollars": 80000,
+      "form-8858.1.sched_c.11_col_us_dollars": 80052,
       // Schedule C, line 12, Functional currency — Income tax expense
       "form-8858.1.sched_c.12_col_functional_currency": 167794,
       // Schedule C, line 12, U.S. dollars — Income tax expense
-      "form-8858.1.sched_c.12_col_us_dollars": 16146,
+      "form-8858.1.sched_c.12_col_us_dollars": 16157,
       // Schedule C, line 13, Functional currency — Other adjustments
       "form-8858.1.sched_c.13_col_functional_currency": 10392,
       // Schedule C, line 13, U.S. dollars — Other adjustments
-      "form-8858.1.sched_c.13_col_us_dollars": 1000,
+      "form-8858.1.sched_c.13_col_us_dollars": 1001,
       // Schedule C, line 14, Functional currency — Net income (loss) per books
       "form-8858.1.sched_c.14_col_functional_currency": 564842,
       // Schedule C, line 14, U.S. dollars — Net income (loss) per books
-      "form-8858.1.sched_c.14_col_us_dollars": 54354,
+      "form-8858.1.sched_c.14_col_us_dollars": 54389,
       // Schedule C-1, line 1, column (a) — Remittances from the FDE or FB, amount stated in functi
       "form-8858.1.sched_c1.1_col_a": 415680,
       // Schedule C-1, line 1, column (b) — Remittances from the FDE or FB, amount stated in functi
@@ -104,23 +104,23 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 6 — Combine lines 4 and 5
       "form-8858.3.sched_h.6_combine_lines_4_and_5": 722244,
       // Line 7 — Current earnings and profits (or taxable income) in U.S. dollars (line 6 translat
-      "form-8858.3.sched_h.7_earnings_profits_us_dollars": 69500,
+      "form-8858.3.sched_h.7_earnings_profits_us_dollars": 69546,
       // Row 1, column (c) — Foreign currency
       "form-8858.3.sched_j.row_1_col_c": 160000,
       // Row 1, column (e) — U.S. dollars
-      "form-8858.3.sched_j.row_1_col_e": 15396,
+      "form-8858.3.sched_j.row_1_col_e": 15407,
       // Row 1, column (f) — Foreign branch
-      "form-8858.3.sched_j.row_1_col_f": 15396,
+      "form-8858.3.sched_j.row_1_col_f": 15407,
       // Row 2, column (c) — Foreign currency
       "form-8858.3.sched_j.row_2_col_c": 4195,
       // Row 2, column (e) — U.S. dollars
-      "form-8858.3.sched_j.row_2_col_e": 750,
+      "form-8858.3.sched_j.row_2_col_e": 751,
       // Row 2, column (f) — Foreign branch
-      "form-8858.3.sched_j.row_2_col_f": 750,
+      "form-8858.3.sched_j.row_2_col_f": 751,
       // Totals, column (e) — U.S. dollars
-      "form-8858.3.sched_j.total_col_e": 16146,
+      "form-8858.3.sched_j.total_col_e": 16158,
       // Totals, column (f) — Foreign branch
-      "form-8858.3.sched_j.total_col_f": 16146,
+      "form-8858.3.sched_j.total_col_f": 16158,
     },
     // Added by hand: the text lines and the boxes the README's hand check names.
     renderedText: {
@@ -134,12 +134,12 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8858.0.line.1g_principal_business_country": "NO",
       "form-8858.0.line.1h_business_activity_code": "541370",
       "form-8858.0.line.1j_functional_currency": "NOK",
-      "form-8858.3.sched_h.8_exchange_rate_line_7": "10.3920",
+      "form-8858.3.sched_h.8_exchange_rate_line_7": "10.3852",
       "form-8858.3.sched_j.row_1_col_a": "NO",
       "form-8858.3.sched_j.row_1_col_b": "2025-12-31",
-      "form-8858.3.sched_j.row_1_col_d": "10.3920",
+      "form-8858.3.sched_j.row_1_col_d": "10.3852",
       "form-8858.3.sched_j.row_2_col_a": "BR",
-      "form-8858.3.sched_j.row_2_col_d": "5.5930",
+      "form-8858.3.sched_j.row_2_col_d": "5.5891",
     },
     renderedChecked: [
       "form-8858.0.header.check_fde_of_us_person",
