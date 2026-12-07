@@ -27,7 +27,7 @@ Doubts with no conflicting text, and the cases the engine leaves unsupported.
 9. **Line 7 with no allocation for the additions.** "You may claim a credit for an addition to qualified basis only if the credit amounts have been allocated by the housing credit agency to cover these additions" (`line-6::b02`). Done for a whole-year owner: line 15's limit (Form 8609 line 1b) holds the credit to the allocation. Not now for a part-year owner (reviewer finding, 2026-11-27): lines 4 and 8 already count the days owned, so line 1b, a whole year's credit, never binds. Two readings give different dollars and the instructions settle neither: limit line 3 to line 3a, or prorate line 1b by the days owned. The engine makes lines 7 to 18 unsupported when a part-year owner's line 3 is above Form 8609 line 3a (`ADDITIONS_PART_YEAR` in `creditYear.ts`). A person decides. Example: line 3 $1,975,000, line 3a and 8a $1,750,000, line 1b $70,000, 60% owned for 214 days: $26,042 with no limit, $23,984 with line 3 limited to line 3a, $24,625 with line 1b prorated.
 10. **Line 3's limit to Form 8609 line 3a** applies only "If that is the case" (`line-3-2::b01`): the agency used only the eligible basis the credit needed. Done: the owner states it (`limitedToMaximumQualifiedBasis`). Always limiting would erase covered additions in a later year.
 11. **Line 5's minimum.** The block says "don't enter less than 4% on line 2" (`line-5::b03`) under the line 5 instructions; it means the credit percentage. Done: the engine raises line 5 to the stated minimum (4% or 9%); the owner states which one applies.
-12. **Years 12 to 15 with item E "Yes".** The stop is written for "No" (`specific-instructions::b02`). Done: with no additions, Part II is blank whatever item E says; no credit is left.
+12. **Years 12 to 15 with item E "Yes".** Done. The stop is written for item E "No" (`specific-instructions::b02`). With no additions in years 12 to 15, Part II is blank only when item E is "No" (and `imputedZero` is false); when `imputedZero` is true or `basis.line3 === 0` with item E "Yes", lines 1–3 and 16 (`0`) print, and when item E is "Yes" with positive basis, lines 1–3 print the reduced qualified basis while lines 4–18 stay blank so the credit remains $0 (`copies.ts`).
 13. **Line 16 weighs an interest change by exact days**, not by the rounded percentages of the example (74.79% + 10.08%, `line-16::b04`). Done; under $1 on most credits.
 14. **The date of a sale is the seller's last day.** Done. The month rule (`line-4::b01`) compares the days each owner held in the month. The examples (May 25: seller 151 days) fit this reading.
 15. **Line 1 is Form 8609 line 7** ("Generally", `line-1::b01`). Done. A later change to eligible basis (an audit, a grant) is not modeled; a grant goes on line 14 as the instructions say.
@@ -57,24 +57,24 @@ Doubts with no conflicting text, and the cases the engine leaves unsupported.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header, item A | stated rule |
-| Item B | stated rule |
-| Items C, D, E | stated rule (printing: "Yes" only) |
-| Line 1 | stated rule |
-| Line 2 (year end; first-year average) | published example with numbers |
-| Line 3 (with the line 3a limit and the zero-basis cases) | published example with numbers (ATG); stated rule |
-| Line 4 and line 8 (month rule) | published example with numbers |
-| Line 5 | published example with numbers (format); stated rule (minimums) |
-| Line 6 | published example with numbers (ATG) |
-| Line 7, line 9, line 10 | published example with numbers (ATG ch. 17; line 9 example); unsupported for a part-year owner above line 3a (item 9) |
-| Line 11 (worksheet) | published example with numbers (worksheet line 4; ATG ch. 17); own reading in year 2 (A107) |
-| Lines 12, 13 | stated rule (form arithmetic) |
-| Line 14 | published example with numbers (step 1) |
-| Line 15 | published example with numbers (ATG ch. 15) |
-| Line 16 | published example with numbers |
-| Line 17 | published example with numbers (ATG); own reading against the instructions' example (A106) |
-| Line 18 | stated rule |
-| Cents boxes | own reading |
-| Years 11 to 15 | own reading (A105); unsupported with additions |
+| Field group                                              | Confidence                                                                                                            |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Header, item A                                           | stated rule                                                                                                           |
+| Item B                                                   | stated rule                                                                                                           |
+| Items C, D, E                                            | stated rule (printing: "Yes" only)                                                                                    |
+| Line 1                                                   | stated rule                                                                                                           |
+| Line 2 (year end; first-year average)                    | published example with numbers                                                                                        |
+| Line 3 (with the line 3a limit and the zero-basis cases) | published example with numbers (ATG); stated rule                                                                     |
+| Line 4 and line 8 (month rule)                           | published example with numbers                                                                                        |
+| Line 5                                                   | published example with numbers (format); stated rule (minimums)                                                       |
+| Line 6                                                   | published example with numbers (ATG)                                                                                  |
+| Line 7, line 9, line 10                                  | published example with numbers (ATG ch. 17; line 9 example); unsupported for a part-year owner above line 3a (item 9) |
+| Line 11 (worksheet)                                      | published example with numbers (worksheet line 4; ATG ch. 17); own reading in year 2 (A107)                           |
+| Lines 12, 13                                             | stated rule (form arithmetic)                                                                                         |
+| Line 14                                                  | published example with numbers (step 1)                                                                               |
+| Line 15                                                  | published example with numbers (ATG ch. 15)                                                                           |
+| Line 16                                                  | published example with numbers                                                                                        |
+| Line 17                                                  | published example with numbers (ATG); own reading against the instructions' example (A106)                            |
+| Line 18                                                  | stated rule                                                                                                           |
+| Cents boxes                                              | own reading                                                                                                           |
+| Years 11 to 15                                           | own reading (A105); unsupported with additions                                                                        |

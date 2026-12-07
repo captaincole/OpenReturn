@@ -118,6 +118,7 @@ function eleventhYear(
       yearEndPortion: tenThousandthsOf(value.firstYear.yearEndPortion),
     },
     maximumQualifiedBasis(value),
+    value.form8609.maximumCreditAmount,
   );
   return { partII: { ...partII, line17, line18: line17 } };
 }
@@ -130,15 +131,19 @@ function partTwo(key: string, value: LowIncomeHousingBuildingFactValue): Built {
   if (basis === undefined) return { partII: {}, waitingOn: [key] };
   const additions =
     year >= 2 ? additionsToQualifiedBasis(basis.line3, value.form8609.originalQualifiedBasis) : 0;
-  if (year > DEFERRED_CREDIT_YEAR) {
-    // "If 'No,' and the entire credit has been claimed in prior tax years ... do not complete Part II" (::b02).
-    if (additions <= 0) return { partII: {} };
+  if (year > DEFERRED_CREDIT_YEAR && additions > 0) {
     return { partII: {}, gap: { fromLine: LINE_1, reason: ADDITIONS_AFTER_CREDIT_PERIOD } };
   }
   const zero = imputedZero(value);
   if (zero === undefined) return { partII: {}, waitingOn: [key] };
+  // "If 'No,' and the entire credit has been claimed in prior tax years ... do not complete Part II" (::b02).
+  if (year > DEFERRED_CREDIT_YEAR && !zero && !value.qualifiedBasisDecreased) {
+    return { partII: {} };
+  }
   // "You must enter zero on lines 3 and 16, and skip lines 4 through 15, 17, and 18" (line-3-2::b03).
   if (zero || basis.line3 === 0) return { partII: { ...basis, line3: 0, line16: 0 } };
+  // Item E "Yes" in years 12 to 15: populate lines 1 to 3 and leave lines 4 to 18 blank (specific-instructions::b01).
+  if (year > DEFERRED_CREDIT_YEAR) return { partII: basis };
   if (year === DEFERRED_CREDIT_YEAR && additions > 0)
     return { partII: basis, gap: { fromLine: LINE_7, reason: ADDITIONS_AFTER_CREDIT_PERIOD } };
   if (year === DEFERRED_CREDIT_YEAR) return eleventhYear(key, value, basis);
