@@ -235,6 +235,30 @@ describe("the years of the compliance period", () => {
     expect(line(FIELD[17])).toBe(53325);
   });
 
+  it("year 11 caps year-1 credits at Form 8609 line 1b even when line 3a is not limiting", () => {
+    const form8609 = {
+      ...MARROW.form8609,
+      eligibleBasis: 1300000,
+      originalQualifiedBasis: 1300000,
+      maximumCreditAmount: 90000,
+    };
+    const { line, credits } = evaluate([
+      ...otherFacts,
+      building(
+        "m",
+        {
+          form8609,
+          limitedToMaximumQualifiedBasis: false,
+          firstYear: { modifiedPortion: 0.25, yearEndPortion: 1.0 },
+        },
+        MARROW,
+      ),
+    ]);
+    expect(line(FIELD[17])).toBe(60750);
+    expect(line(FIELD[18])).toBe(60750);
+    expect(credits[0].credit).toBe(60750);
+  });
+
   it("year 11 for part of the building: line 17 is unsupported", () => {
     const { gap, line } = evaluate([
       ...otherFacts,
@@ -254,12 +278,88 @@ describe("the years of the compliance period", () => {
     expect(typeof twelfth.credits[0].credit).toBe("object");
   });
 
-  it("years 12 to 15 with no additions: Part II is blank", () => {
+  it("years 12 to 15 with no additions: Part II is blank when item E is No", () => {
     const facts = [...otherFacts, building("m", withYear(2013, MARROW), MARROW)];
     const { files, line, credits } = evaluate(facts);
     expect(files).toBe(true);
     expect(line(FIELD[1])).toBeUndefined();
     expect(credits[0].credit).toBe(0);
+  });
+
+  it("years 12 to 15 with item E Yes: Part II lines 1 to 3 show reduced qualified basis, lines 4 to 18 blank", () => {
+    const yearEnd = { ...MARROW.yearEnd, lowIncomeUnits: 20 };
+    const facts = [
+      ...otherFacts,
+      building(
+        "m",
+        {
+          ...withYear(2013, MARROW),
+          qualifiedBasisDecreased: true,
+          yearEnd,
+        },
+        MARROW,
+      ),
+    ];
+    const { files, line, credits } = evaluate(facts);
+    expect(files).toBe(true);
+    expect(line(FIELD.e)).toBe(true);
+    expect(line(FIELD[1])).toBe(1200000);
+    expect(line("0.line.2_low_income_portion_decimal")).toBe("6667");
+    expect(line(FIELD[3])).toBe(800040);
+    expect([
+      line(FIELD[4]),
+      line(FIELD[6]),
+      line(FIELD[15]),
+      line(FIELD[16]),
+      line(FIELD[18]),
+    ]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    expect(credits[0]).toMatchObject({ qualifiedBasisDecreased: true, credit: 0 });
+  });
+
+  it("years 12 to 15 with imputed zero or zero units: lines 3 and 16 are 0", () => {
+    const zeroUnits = evaluate([
+      ...otherFacts,
+      building(
+        "m",
+        {
+          ...withYear(2013, MARROW),
+          qualifiedBasisDecreased: true,
+          yearEnd: { ...MARROW.yearEnd, lowIncomeUnits: 0 },
+        },
+        MARROW,
+      ),
+    ]);
+    expect([zeroUnits.line(FIELD[3]), zeroUnits.line(FIELD[16])]).toEqual([0, 0]);
+    expect(zeroUnits.credits[0].credit).toBe(0);
+
+    const violated = evaluate([
+      ...otherFacts,
+      building(
+        "m",
+        {
+          ...withYear(2013, MARROW),
+          deepRentSkewed: "violated",
+        },
+        MARROW,
+      ),
+    ]);
+    expect([violated.line(FIELD[3]), violated.line(FIELD[16])]).toEqual([0, 0]);
+    expect(violated.credits[0].credit).toBe(0);
+
+    const waiting = evaluate([
+      ...otherFacts,
+      building(
+        "m",
+        {
+          ...withYear(2013, MARROW),
+          ownership: { share: 1, disposedOn: "2025-06-30" },
+        },
+        MARROW,
+      ),
+    ]);
+    expect(waiting.line(FIELD[3])).toBeUndefined();
+    expect(waiting.credits[0].credit).toBeUndefined();
+    expect(pendingInputs(waiting.result).pendingFacts).toContain("low_income_housing_building.m");
   });
 });
 

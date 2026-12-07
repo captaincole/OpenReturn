@@ -215,6 +215,29 @@ describe("Form 7213: gaps and answers that wait", () => {
     expect(kept.cells[PART_II_TOTAL]).toBe(46800);
   });
 
+  it("a Part I facility outside its 8-year credit period receives $0 credit (IRC 45J(a)(2)(A))", () => {
+    for (const placedInService of ["2016-01-01", "2017-01-01", "2026-01-01"]) {
+      const facts = factsWith({
+        [ADVANCED_KEY]: reactor({ placedInService, kwhProducedAndSold: 10_000_000 }),
+      });
+      const copy = copiesOf(facts).find((each) => each.key === ADVANCED_KEY)!;
+      expect(copy.cells["0.part1_sec2.4_kwh_produced_and_sold"]).toBe(0);
+      expect(copy.cells["0.part1_sec2.5a_qualifying_electricity_production_kwh"]).toBe(0);
+      expect(copy.cells["0.part1_sec2.5b_tentative_credit"]).toBe(0);
+      expect(copy.cells["0.part1_sec2.7_smaller_of_5b_or_6b"]).toBe(0);
+      expect(copy.cells[PART_I_TOTAL]).toBe(0);
+      const source = nuclearProductionSources(inputsOf(facts)).sources.find(
+        (each) => each.credit.key === ADVANCED_KEY,
+      )!;
+      expect(source.credit.amount).toBe(0);
+    }
+    for (const placedInService of ["2017-01-02", "2025-12-31"]) {
+      const facts = factsWith({ [ADVANCED_KEY]: reactor({ placedInService }) });
+      const copy = copiesOf(facts).find((each) => each.key === ADVANCED_KEY)!;
+      expect(copy.cells[PART_I_TOTAL]).toBe(50_000);
+    }
+  });
+
   it("an elective payment election is a gap on line 13: an individual is not an applicable entity", () => {
     const electivePayment = { amount: 46800, registrationNumber: "N2505721300002" };
     const facts = factsWith({
