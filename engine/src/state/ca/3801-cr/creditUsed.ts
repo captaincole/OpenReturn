@@ -51,6 +51,14 @@ export interface PassiveCreditTaken {
   allowed: number;
 }
 
+/* One passive credit source's allowance under FTB 3801-CR (Worksheet 9 column (c)). */
+export interface PassiveSourceAllowed {
+  key: string;
+  code: CaPassiveCreditCode;
+  activityName: string;
+  allowed: number;
+}
+
 export const files3801Cr = (info: BaseFilingInfo) =>
   info.mustFile?.["form-3801-cr"]?.value === true;
 
@@ -99,14 +107,15 @@ const ORDER_OF_USE: ReadonlyArray<CaPassiveCreditCode> = [
 ];
 
 /*
- * The credit FTB 3801-CR allows for each code under the passive rules alone,
- * in the order of use, above 0; [] with no FTB 3801-CR; a gap; undefined while
- * a line waits. FTB 3523 line 36 reads the research credit here.
+ * Each source's credit allowed by FTB 3801-CR under the passive rules alone
+ * (Worksheet 9 column (c)), in the order of the facts; [] with no FTB 3801-CR;
+ * a gap; undefined while a line waits. FTB 3523 line 36 reads the code 183
+ * sources here so each activity takes its own IRC section 41(g) limit.
  */
-export function passiveCreditsOn3801Cr(
+export function passiveSourcesOn3801Cr(
   read: ReadField,
   info: Form3801CRInfo,
-): PassiveCreditTaken[] | Unsupported | undefined {
+): PassiveSourceAllowed[] | Unsupported | undefined {
   if (!files3801Cr(info)) return [];
   const entries = caPassiveEntriesOf(info);
   if (entries === undefined) return undefined;
@@ -120,12 +129,30 @@ export function passiveCreditsOn3801Cr(
   // Worksheets 6 and 7 share the low-income housing offset of line 17 (lines.ts).
   const housing = lowIncomeHousingOffsetOf({ line2c, line3c, line7, line16 });
   const allocation = allocate(entries.entries, { line5, line16, ...housing, line37: line17 });
+  return entries.entries.map((entry) => {
+    const source = entry.source as CaPassiveSource;
+    return {
+      key: source.key,
+      code: source.code,
+      activityName: source.activity?.name ?? "",
+      allowed: allocation.allowed.get(source) ?? 0,
+    };
+  });
+}
+
+/*
+ * The credit FTB 3801-CR allows for each code under the passive rules alone,
+ * in the order of use, above 0; [] with no FTB 3801-CR; a gap; undefined while
+ * a line waits.
+ */
+export function passiveCreditsOn3801Cr(
+  read: ReadField,
+  info: Form3801CRInfo,
+): PassiveCreditTaken[] | Unsupported | undefined {
+  const sources = passiveSourcesOn3801Cr(read, info);
+  if (sources === undefined || isGap(sources)) return sources;
   const allowedOf = (code: CaPassiveCreditCode) =>
-    sum(
-      ...entries.entries
-        .filter((entry) => (entry.source as CaPassiveSource).code === code)
-        .map((entry) => allocation.allowed.get(entry.source) ?? 0),
-    );
+    sum(...sources.filter((source) => source.code === code).map((source) => source.allowed));
   return ORDER_OF_USE.map((code) => ({
     code,
     name: CA_PASSIVE_CREDIT_NAMES[code],
