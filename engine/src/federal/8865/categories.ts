@@ -50,9 +50,23 @@ function isCategory2(partnership: ForeignPartnershipFactValue, category1: boolea
 }
 
 /*
+ * A U.S. transferor making a section 721(c) gain deferral contribution this year
+ * (26 CFR 1.6038B-2(a)(1)(iii), 1.721(c)-6(b)(2)(v)): Category 3 regardless of
+ * the 10% and $100,000 thresholds.
+ */
+export function isGainDeferralContribution(partnership: ForeignPartnershipFactValue): boolean {
+  return (
+    partnership.interest?.section721cTransferor === true &&
+    partnership.section721cPartnership &&
+    partnership.gainDeferral?.contributionThisYear === true
+  );
+}
+
+/*
  * Category 3: a section 721 transfer after which the filer owned at least a
  * 10% interest, or whose property, with the property contributed in the 12
- * months before, "exceeds $100,000" (who-must-file::b04); also a person whose
+ * months before, "exceeds $100,000" (who-must-file::b04); a section 721(c)
+ * gain deferral contribution (26 CFR 1.6038B-2(a)(1)(iii)); or a person whose
  * earlier contributed appreciated property the partnership disposed of
  * (schedule-k-partners-distributive-share-items::b02).
  */
@@ -62,7 +76,11 @@ function isCategory3(partnership: ForeignPartnershipFactValue): boolean {
     contribution !== undefined &&
     (contribution.percentAfter >= TEN_PERCENT ||
       contribution.valueInDollars > CONTRIBUTION_VALUE_LIMIT);
-  return contributed || partnership.disposedOfContributedProperty === true;
+  return (
+    contributed ||
+    partnership.disposedOfContributedProperty === true ||
+    isGainDeferralContribution(partnership)
+  );
 }
 
 /*
@@ -99,14 +117,42 @@ export function categoriesOf(partnership: ForeignPartnershipFactValue): FilerCat
 export function categoriesFiled(partnership: ForeignPartnershipFactValue): FilerCategories {
   const categories = categoriesOf(partnership);
   const exception = partnership.filingException;
+  /*
+   * Constructive owners exception applies only when the indirect partner owns
+   * no direct interest and is required to file solely by constructive ownership
+   * from U.S. persons (26 CFR 1.6038-3(c)(2)(i)).
+   */
+  const constructiveFromForeign = (partnership.constructiveOwnership ?? []).some(
+    (person) => person.foreignPerson === true,
+  );
   const byConstructiveOwnership =
-    exception === "constructive_owners" && !partnership.interest.ownsDirectInterest;
-  const category1Excepted = exception === "multiple_category_1_filers" || byConstructiveOwnership;
+    exception === "constructive_owners" &&
+    !partnership.interest.ownsDirectInterest &&
+    !constructiveFromForeign;
+  /*
+   * Neither exception excuses a section 721(c) U.S. transferor's annual
+   * Form 8865 / Schedule G reporting (26 CFR 1.721(c)-6(b)(3);
+   * irs-8865-inst-2025::sec::exceptions-to-filing::b02–b03).
+   */
+  const category1Excepted =
+    (exception === "multiple_category_1_filers" || byConstructiveOwnership) &&
+    partnership.interest.section721cTransferor !== true;
   return {
     ...categories,
     category1: categories.category1 && !category1Excepted,
     category2: categories.category2 && !byConstructiveOwnership,
   };
+}
+
+/*
+ * True when a filing exception removed Category 1 or Category 2 from the form,
+ * requiring a mandatory "Controlled Foreign Partnership Reporting" statement
+ * under 26 CFR 1.6038-3(c)(1)(ii)(B) or (c)(2)(ii).
+ */
+export function filingExceptionApplied(partnership: ForeignPartnershipFactValue): boolean {
+  const before = categoriesOf(partnership);
+  const after = categoriesFiled(partnership);
+  return (before.category1 && !after.category1) || (before.category2 && !after.category2);
 }
 
 /* A partnership whose filer is in a category after the exceptions files a Form 8865. */
@@ -166,7 +212,7 @@ export function schedulesCompleted(
   partnership: ForeignPartnershipFactValue,
   filed: FilerCategories,
 ): SchedulesCompleted {
-  const { category1, category2, category3 } = filed;
+  const { category1, category2, category3, category4 } = filed;
   const contribution = partnership.contribution;
   const cashOnlyBelowTenPercent =
     contribution !== undefined &&
@@ -175,8 +221,8 @@ export function schedulesCompleted(
     partnership.disposedOfContributedProperty !== true;
   const gainDeferral = partnership.gainDeferral;
   return {
-    // "Category 1 and 2 filers must list ..."; "Category 3 filers must list ..." (schedule-a-constructive-ownership::b01).
-    constructiveOwnershipList: category1 || category2 || category3,
+    // Schedule A: all categories with box b checked list constructively owned persons (26 CFR 1.6046A-1(c)(2)).
+    constructiveOwnershipList: category1 || category2 || category3 || category4,
     scheduleA1: category1 || (category3 && !cashOnlyBelowTenPercent),
     scheduleA2:
       partnership.section721cPartnership &&

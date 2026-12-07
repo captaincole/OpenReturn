@@ -122,9 +122,19 @@ export function remainingAtEnd(
   accelerationGain: number | undefined,
   section367Gain: number | undefined,
   deferralEnds: boolean,
+  section734BasisAdjustment?: number,
 ): number {
   if (deferralEnds) return 0;
-  return atLeast(0, start - decrease - sum(accelerationGain) - sum(section367Gain));
+  /*
+   * Under 26 CFR 1.721(c)-1(b)(13) and 1.721(c)-5(d)(3), a positive section 734
+   * basis adjustment reduces the book-tax difference by the full adjustment even
+   * when section 731(a) gain reduces the acceleration gain recognized in col (d).
+   */
+  const accelerationReduction = Math.max(
+    sum(accelerationGain),
+    roundDollars(atLeast(0, section734BasisAdjustment)),
+  );
+  return atLeast(0, start - decrease - accelerationReduction - sum(section367Gain));
 }
 
 /*
@@ -167,8 +177,16 @@ export function propertyLines(property: ScheduleGProperty): PropertyLines {
   const basis = roundDollars(property.basis);
   const builtIn = builtInGain(fairMarketValue, basis);
   const start = remainingAtStart(property, builtIn);
-  const accelerationGain = roundDollars(property.accelerationGain);
-  const section367Gain = roundDollars(property.section367Gain);
+  const accelerationGain =
+    property.events?.acceleration === true ? roundDollars(property.accelerationGain) : undefined;
+  const section734BasisAdjustment =
+    property.events?.acceleration === true
+      ? roundDollars(atLeast(0, property.section734BasisAdjustment))
+      : undefined;
+  const section367Gain =
+    property.events?.section367Transfer === true
+      ? roundDollars(property.section367Gain)
+      : undefined;
   const decrease = roundDollars(differenceDecrease(property.costRecovery));
   const wholeInterest = remainingAtEnd(
     start,
@@ -176,6 +194,7 @@ export function propertyLines(property: ScheduleGProperty): PropertyLines {
     accelerationGain,
     section367Gain,
     methodEnds(property),
+    section734BasisAdjustment,
   );
   const disposedPercent =
     property.events?.taxDisposition === true ? property.interestDisposedPercent : undefined;

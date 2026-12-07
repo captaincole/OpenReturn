@@ -11,6 +11,8 @@ import type { Form8606FilingInfo } from "../8606/filingInfo.js";
 import { offLine7TaxableOfPartIFilers } from "../8606/lines.js";
 import { line1fFrom8839, socialSecurityGapFrom8839 } from "../8839/receivers.js";
 import { expatriationIncomeGap } from "../8854/gaps.js";
+import { scheduleHRecognizedGainGap } from "../8865-schedule-h/gaps.js";
+import { scheduleORecognizedGainGap } from "../8865-schedule-o/gaps.js";
 import { line4bWithFundingDistribution } from "../8889/receivers.js";
 import { line4bWithForm8915F, line5bWithForm8915F } from "../8915-f/receivers.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
@@ -370,11 +372,17 @@ const line7aWaits = (info: Form1040FilingInfo) =>
  * (sumWhenAllKnown): Schedule 1 filed with line 10 blank, a taxable line 4b, 5b
  * or 6b blank beside an amount on 4a, 5a or 6a, and lines 1z, 2b, 3b and 7a
  * (each wait above). A gap while a Form 4563 fact holds income that no Form
- * 4563 excludes (federal/4563/results.ts), and while Form 8854 holds
- * expatriation income the return does not carry (federal/8854/gaps.ts).
+ * 4563 excludes (federal/4563/results.ts), while Form 8854 holds expatriation
+ * income the return does not carry (federal/8854/gaps.ts), or while Form 8865
+ * Schedule H or Schedule O reports recognized gain not linked to a recorded
+ * disposition (federal/8865-schedule-h/gaps.ts, federal/8865-schedule-o/gaps.ts).
  */
 export function line9(form: Form, info: Form1040FilingInfo) {
-  const gap = incomeNotExcludedGap(info) ?? expatriationIncomeGap(info);
+  const gap =
+    incomeNotExcludedGap(info) ??
+    expatriationIncomeGap(info) ??
+    scheduleHRecognizedGainGap(info) ??
+    scheduleORecognizedGainGap(info);
   if (gap) return gap;
   const wages = line1zWaits(info) ? undefined : partOf(form["line.1z"], false);
   const interest = partOf(form["line.2b"], line2bWaits(form, info));

@@ -14,6 +14,7 @@ import {
   makeForeignPartnershipStatementsKey,
   makeForeignPartnershipTransferKey,
   makeK1HoldingFactKey,
+  makePartnershipCapitalGainsFactKey,
   makePartnershipK1FactKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
@@ -21,6 +22,7 @@ import {
   type ForeignPartnershipStatementsFactValue,
   type ForeignPartnershipTransferFactValue,
   type K1HoldingFactValue,
+  type PartnershipCapitalGainsFactValue,
   type PartnershipK1FactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -217,6 +219,23 @@ const montebrisaK1: PartnershipK1FactValue = {
   foreignPartnership: true,
   boxes: [],
 };
+/*
+ * Montebrisa's own Schedule D (Form 1065) totals, required with Category 1
+ * Form 8865 when Schedule K reports capital gains or losses (lines 8, 9a–9c;
+ * 8865-F23): -1,320 EUR -> -$1,490 short-term; 12,800 EUR -> $14,447 long-term.
+ */
+const montebrisaCapitalGains: PartnershipCapitalGainsFactValue = {
+  partnershipName: "Montebrisa Vineyards S.a.s.",
+  ein: "00-0008865",
+  disposedQofInvestment: false,
+  shortTerm: {
+    boxCOrI: { proceeds: 18510, cost: 20000 },
+  },
+  longTerm: {
+    boxFOrL: { proceeds: 44447, cost: 30000 },
+  },
+};
+
 const montebrisaHolding: K1HoldingFactValue = { owner: "taxpayer" };
 
 const idFact = (suffix: string, value: string) =>
@@ -298,5 +317,11 @@ export const bryneFacts: TaxFactRow[] = [
     makeK1HoldingFactKey("montebrisa"),
     montebrisaHolding,
     "Verbal, 2026-11-29: Bryne's own interest.",
+  ),
+  fact(
+    "other",
+    makePartnershipCapitalGainsFactKey("montebrisa"),
+    montebrisaCapitalGains,
+    "Montebrisa Vineyards' 2025 capital gain/loss totals for Schedule D (Form 1065).",
   ),
 ];

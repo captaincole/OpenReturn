@@ -4,15 +4,24 @@ import {
   readForeignPartnershipFacts,
   type ForeignPartnershipFact,
 } from "../../facts/index.js";
+import { formatDollars, sum } from "../../money.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { categoriesFiled } from "../8865/categories.js";
-import { missingAnswers } from "./answers.js";
+import { hasRecordedSaleFact, isOwnedOnReturn } from "../8865/ownership.js";
+import { missingAnswers, partnershipAnswersOf } from "./answers.js";
 import type { Form8865ScheduleOFilingInfo, ScheduleOCopy } from "./filingInfo.js";
+import { partIOf, type Transfer } from "./lines.js";
+import { gainRulesOf } from "./plan.js";
 
 const DECISION_KEY = "decisions.scope.must_file_8865_schedule_o";
 
 const NO_FILER =
   "Schedule O (Form 8865) files by decision, but no foreign_partnership fact makes the filer a Category 3 filer.";
+
+const unlinkedGainGap = (amount: number): string =>
+  `Schedule O (Form 8865) recognizes $${formatDollars(amount)} of gain in Part I column (g) ` +
+  "with no linked Form 4797 or Form 8949 sale fact (reportedOnSaleKey): Form 1040 total income " +
+  "cannot be figured without silently omitting that taxable gain.";
 
 function copyOf(
   partnership: ForeignPartnershipFact,
@@ -30,6 +39,29 @@ function copyOf(
   };
 }
 
+function incomeGapOf(
+  copies: readonly ScheduleOCopy[],
+  facts: ResolverInputs["facts"],
+): string | undefined {
+  let unlinked = 0;
+  for (const copy of copies) {
+    if (copy.answers === undefined || copy.missing.length > 0) continue;
+    const transfers = copy.answers.transfers as Transfer[];
+    if (transfers.length === 0) continue;
+    const owner = partnershipAnswersOf(copy.partnership);
+    const rules = gainRulesOf(copy.answers, owner);
+    const { gains, foreignLossGap } = partIOf(transfers, rules);
+    if (foreignLossGap !== undefined) return foreignLossGap;
+    unlinked += sum(
+      ...transfers.map((transfer, index) => {
+        const gain = gains[index] ?? 0;
+        return gain > 0 && !hasRecordedSaleFact(facts, transfer.reportedOnSaleKey) ? gain : 0;
+      }),
+    );
+  }
+  return unlinked > 0 ? unlinkedGainGap(unlinked) : undefined;
+}
+
 /*
  * Who files: "Category 3 filers must complete Schedule O"
  * (irs-8865-inst-2025::sec::schedule-o-form-8865-transfer-of::b01), one with
@@ -43,13 +75,10 @@ function copyOf(
  * Schedule O fact foreign_partnership.<slug>.schedule_o. A copy whose Schedule
  * O fact is absent, or lacks an answer its rows call for, prints its header,
  * leaves the rest blank and lists the fact as a missing input.
- *
- * What it sends: nothing. A gain recognized on a transfer is reported where a
- * sale is reported (Form 4797, Form 8949), from that form's own fact; Schedule
- * O is not a second source of it (QUESTIONS.md, "What it sends").
  */
 export function resolve8865ScheduleOInfo(inputs: ResolverInputs): Form8865ScheduleOFilingInfo {
-  const { partnerships } = readForeignPartnershipFacts(inputs.facts);
+  const { partnerships: allPartnerships } = readForeignPartnershipFacts(inputs.facts);
+  const partnerships = allPartnerships.filter((fact) => isOwnedOnReturn(fact.value.owner, inputs));
   const filing = partnerships.filter((fact) => categoriesFiled(fact.value).category3);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: DECISION_KEY,
@@ -66,6 +95,7 @@ export function resolve8865ScheduleOInfo(inputs: ResolverInputs): Form8865Schedu
   if (filing.length === 0) return { ...filed, form8865ScheduleOGap: NO_FILER };
   const copies = filing.map((fact) => copyOf(fact, inputs.facts));
   const waiting = copies.filter((copy) => copy.missing.length > 0);
+  const incomeGap = incomeGapOf(copies, inputs.facts);
   return {
     ...filed,
     form8865ScheduleOCopies: copies,
@@ -74,5 +104,6 @@ export function resolve8865ScheduleOInfo(inputs: ResolverInputs): Form8865Schedu
         Object.fromEntries(waiting.map((copy) => [copy.transferKey, undefined])),
       ),
     },
+    ...(incomeGap !== undefined ? { form8865ScheduleOIncomeGap: incomeGap } : {}),
   };
 }

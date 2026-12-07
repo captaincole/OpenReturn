@@ -144,6 +144,7 @@ export function statementsInDollars(
   statements: ForeignPartnershipStatementsFactValue,
   rate: UnitsPerDollar | undefined,
   completes: SchedulesCompleted,
+  translated = true,
 ): Form8865Statements {
   const share = statements.distributiveShare ?? {};
   const scheduleB = scheduleBLines(recordInDollars(statements.incomeStatement, rate));
@@ -176,10 +177,9 @@ export function statementsInDollars(
     scheduleM,
     ...reconciliationOf(statements, rate),
     scheduleN: scheduleNLines(statements.relatedTransactions, rate, completes.scheduleNColumnD),
-    smallPartnership: isSmallPartnership(
-      receipts,
-      balanceSheetStated ? sum(scheduleL.end.net["14"]) : undefined,
-    ),
+    smallPartnership: translated
+      ? isSmallPartnership(receipts, balanceSheetStated ? sum(scheduleL.end.net["14"]) : undefined)
+      : undefined,
     balanceSheetStated,
   };
 }
@@ -219,7 +219,7 @@ export function form8865CopyOf(
     ),
     statements:
       needsStatements(completes) && statements !== undefined
-        ? statementsInDollars(statements, rate, completes)
+        ? statementsInDollars(statements, rate, completes, translation.ok)
         : undefined,
   };
 }

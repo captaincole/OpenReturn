@@ -10,7 +10,13 @@
 import type { ForeignPartnershipTransferAnswers, ScheduleOInterests } from "../../facts/index.js";
 import { formatDollars, roundToPlaces, sum } from "../../money.js";
 import type { PartnershipAnswers } from "./answers.js";
-import { PART_I_ROWS, type PartI, type PartIRow, type Transfer } from "./lines.js";
+import {
+  PART_I_ROWS,
+  gainDeferralAppliesToTransfer,
+  type PartI,
+  type PartIRow,
+  type Transfer,
+} from "./lines.js";
 
 /* Four lines of 540 points at the form's 8-point font: about 120 characters each. */
 export const SUPPLEMENTAL_LINE_CHARACTERS = 120;
@@ -67,18 +73,41 @@ function descriptionEntries(rows: PartI, transfers: Transfer[]): string[] {
 /*
  * "describe any section 721(c) property contributed to a section 721(c)
  * partnership and identify whether the gain deferral method is applied"
- * (line-3::b02).
+ * (line-3::b02; 26 CFR 1.721(c)-3(b), 1.721(c)-6(b)(3)(iv)). Deferred and
+ * non-deferred properties are reported separately.
  */
 function section721cEntry(rows: PartI, transfers: Transfer[], owner: PartnershipAnswers): string[] {
   if (!owner.section721cPartnership) return [];
-  const labels = numberedRows(rows).flatMap(({ row, number }) =>
-    row.transferIndexes.some((index) => transfers[index].section721cProperty === true)
-      ? [rowLabel(number)]
-      : [],
-  );
-  if (labels.length === 0) return [];
-  const method = owner.gainDeferralApplied ? "is applied" : "is not applied";
-  return [`Section 721(c) property: ${labels.join(", ")}; the gain deferral method ${method}`];
+  const deferred: string[] = [];
+  const notDeferred: string[] = [];
+  for (const { row, number } of numberedRows(rows)) {
+    const matching = row.transferIndexes
+      .map((index) => transfers[index])
+      .filter((transfer) => transfer.section721cProperty === true);
+    if (matching.length === 0) continue;
+    const label = rowLabel(number);
+    if (
+      matching.some((transfer) =>
+        gainDeferralAppliesToTransfer(transfer, owner.gainDeferralApplied),
+      )
+    ) {
+      deferred.push(label);
+    } else {
+      notDeferred.push(label);
+    }
+  }
+  const entries: string[] = [];
+  if (deferred.length > 0) {
+    entries.push(
+      `Section 721(c) property: ${deferred.join(", ")}; the gain deferral method is applied`,
+    );
+  }
+  if (notDeferred.length > 0) {
+    entries.push(
+      `Section 721(c) property: ${notDeferred.join(", ")}; the gain deferral method is not applied`,
+    );
+  }
+  return entries;
 }
 
 /*

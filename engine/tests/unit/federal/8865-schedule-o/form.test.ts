@@ -10,8 +10,10 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm } from "../../../../src/engine.js";
 import {
+  makeBusinessPropertySaleFactKey,
   makeForeignPartnershipFactKey,
   makeForeignPartnershipTransferKey,
+  type BusinessPropertySaleFactValue,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipTransferFactValue,
 } from "../../../../src/facts/index.js";
@@ -236,9 +238,111 @@ describe("Schedule O lines on the return", () => {
     expect(run.value("0.part1.total_col_c")).toBeUndefined();
   });
 
-  it("a spouse's interest names the spouse", () => {
-    const run = evaluate(withPartnership({ owner: "spouse" }));
-    expect(run.value("0.header.name_of_transferor")).toBeUndefined();
+  it("a spouse's interest is excluded on a non-joint return and names the spouse on a joint return (8865-F18)", () => {
+    const singleRun = evaluate(withPartnership({ owner: "spouse" }));
+    expect(singleRun.files).toBe(false);
+
+    const jointFacts: TaxFactRow[] = [
+      ...withPartnership({ owner: "spouse" }),
+      {
+        ...partnershipRow,
+        id: "f-spouse-first",
+        category: "identity",
+        key: "identity.spouse.name.first",
+        value: "Rowan",
+      },
+      {
+        ...partnershipRow,
+        id: "f-spouse-last",
+        category: "identity",
+        key: "identity.spouse.name.last",
+        value: "Corvanne",
+      },
+    ];
+    const jointDecisions: AIDecisionRow[] = base.decisions.map((decision) =>
+      decision.decisionKey === "decisions.scope.filing_status"
+        ? { ...decision, decision: "married_filing_jointly" }
+        : decision,
+    );
+    const jointRun = evaluate(jointFacts, jointDecisions);
+    expect(jointRun.files).toBe(true);
+    expect(jointRun.value("0.header.name_of_transferor")).toBe("Rowan Corvanne");
+  });
+
+  it("reports deferred and non-deferred section 721(c) properties separately in Supplemental Information (8865-schedule-o-F2)", () => {
+    const facts = [
+      ...withPartnership({
+        section721cPartnership: true,
+        gainDeferral: { contributionThisYear: true, methodAppliedThisYear: true },
+      }).filter((fact) => fact.key !== TRANSFER_KEY),
+      {
+        ...transferRow,
+        value: {
+          ...transferValue,
+          deMinimisException: false,
+          foreignLossBalance: 0,
+          transfers: [
+            {
+              kind: "intangible_other",
+              transferDate: "2025-03-28",
+              description: "Deferred patent",
+              generalDescription: "Patent A",
+              fairMarketValue: 500000,
+              basis: 100000,
+              section704cMethod: "remedial",
+              section721cProperty: true,
+              gainDeferralApplied: true,
+              usedPredominantlyAbroad: false,
+            },
+            {
+              kind: "tangible_business_property",
+              transferDate: "2025-03-28",
+              description: "Non-deferred machine",
+              generalDescription: "Machine B",
+              fairMarketValue: 300000,
+              basis: 100000,
+              section704cMethod: "remedial",
+              section721cProperty: true,
+              gainDeferralApplied: false,
+              usedPredominantlyAbroad: false,
+            },
+          ],
+        },
+      },
+    ];
+    const run = evaluate(facts);
+    expect(run.value("0.part1.row_18_col_g")).toBe(0);
+    expect(run.value("0.part1.row_10_col_g")).toBe(200000);
+    const supplemental = [1, 2, 3, 4]
+      .map((line) => String(run.value(`0.part1.supplemental_info_line_${line}`) ?? ""))
+      .join(" | ");
+    expect(supplemental).toContain("row 18; the gain deferral method is applied");
+    expect(supplemental).toContain("row 10; the gain deferral method is not applied");
+  });
+
+  it("Part II emits unsupported on cols (a)-(b) for substituted basis property and col (h) for section 1254 recapture (8865-schedule-o-F19, F21)", () => {
+    const run = evaluate(
+      withTransfer({
+        dispositions: [
+          {
+            propertyDescription: "Mineral tract",
+            dispositionDate: "2025-09-15",
+            manner: "Sale",
+            partnershipGain: 26580,
+            partnershipRecapture: 0,
+            gainAllocated: 26580,
+            substitutedBasisProperty: true,
+            section1254Recapture: true,
+          },
+        ],
+      }),
+    );
+    expect(run.pending).toEqual([]);
+    expect(run.field("0.part2.row_1_col_a")).toMatchObject({ ok: false, unsupported: true });
+    expect(run.field("0.part2.row_1_col_b")).toMatchObject({ ok: false, unsupported: true });
+    expect(run.value("0.part2.row_1_col_c")).toBe("09/15/2025");
+    expect(run.value("0.part2.row_1_col_g")).toBe(30000);
+    expect(run.field("0.part2.row_1_col_h")).toMatchObject({ ok: false, unsupported: true });
   });
 });
 
@@ -295,9 +399,50 @@ describe("Schedule O fields and copies", () => {
   });
 });
 
-describe("Schedule O changes nothing else", () => {
-  it("removing the Schedule O fact leaves every other form's values as they were", () => {
-    const withIt = evaluate(base.facts).result;
+describe("Schedule O recognized gain guard on Form 1040 (8865-schedule-o-F11)", () => {
+  it("unlinked positive col (g) gain guards Form 1040 line 9 and propagates behindGap", () => {
+    const run = evaluate(base.facts);
+    const line9 = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
+    expect(line9).toMatchObject({ ok: false, unsupported: true });
+    const line11a = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.11a")?.result;
+    expect(line11a).toMatchObject({ ok: false, behindGap: { fieldId: "form-1040.line.9" } });
+  });
+
+  it("linking every positive col (g) transfer to a recorded sale fact clears the Form 1040 guard", () => {
+    const saleKey = makeBusinessPropertySaleFactKey("aldenmoor-904f3-gain");
+    const saleFact: TaxFactRow = {
+      ...transferRow,
+      id: "f-aldenmoor-sale",
+      category: "other",
+      key: saleKey,
+      value: {
+        description: "CNC grinder section 904(f)(3) recognized gain",
+        kind: "section_1245",
+        dateAcquired: "2021-01-10",
+        dateSold: "2025-03-28",
+        grossSalesPrice: 135000,
+        costOrOtherBasis: 95000,
+      } satisfies BusinessPropertySaleFactValue,
+    };
+    const linked = withTransfer({
+      transfers: transferValue.transfers!.map((each) =>
+        each.description === "CNC grinder" ? { ...each, reportedOnSaleKey: saleKey } : each,
+      ),
+    });
+    const run = evaluate([...linked, saleFact]);
+    const line9 = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
+    expect(line9).toMatchObject({ ok: true });
+  });
+
+  it("with zero recognized gain, removing the Schedule O fact leaves every other form unchanged", () => {
+    const zeroGain = withTransfer({ foreignLossBalance: 0 });
+    const withIt = evaluate(zeroGain).result;
     const without = evaluate(withoutTransfer).result;
     for (const [formId, form] of without.forms) {
       if (formId === FORM) continue;

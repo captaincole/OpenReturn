@@ -81,6 +81,21 @@ describe("Form 8865 waits for the filer's own Schedule K-1 (schedule-k-1::b01)",
     const unnamed = partnership({ ...category2, k1Key: undefined });
     expect(pending([...withoutPartnership, unnamed])).toContain(PARTNERSHIP_KEY);
   });
+
+  it("a named K-1 that lacks foreignPartnership: true or is malformed keeps Form 8865 waiting (8865-F27)", () => {
+    const k1Row = base.facts.find((fact) => fact.key === K1_KEY)!;
+    const domesticK1: TaxFactRow = {
+      ...k1Row,
+      value: { ...(k1Row.value as Record<string, unknown>), foreignPartnership: false },
+    };
+    expect(pending([...withoutK1(base.facts), domesticK1])).toContain(K1_KEY);
+
+    const malformedK1: TaxFactRow = {
+      ...k1Row,
+      value: { form: "1065", foreignPartnership: true },
+    };
+    expect(pending([...withoutK1(base.facts), malformedK1])).toContain(K1_KEY);
+  });
 });
 
 describe("the filers the instructions do not ask for a Schedule K-1", () => {
@@ -104,6 +119,7 @@ describe("the filers the instructions do not ask for a Schedule K-1", () => {
 
   it("a Category 1 filer excepted because another Category 1 filer files (exceptions-to-filing::b01)", () => {
     const excepted = partnership({
+      interest: { ...baseValue.interest, section721cTransferor: false },
       filingException: "multiple_category_1_filers",
       k1Key: undefined,
     });
