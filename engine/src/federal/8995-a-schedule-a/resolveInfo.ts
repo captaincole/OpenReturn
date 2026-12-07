@@ -1,6 +1,5 @@
 import { isK1FactKey, type K1FactValue } from "../../facts/index.js";
 import { factsInCategory, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { qbiIncomeMayExceedThreshold } from "../qbi/incomeBound.js";
 import { qbiBusinesses } from "../qbi/resolveInfo.js";
 import { qbiMustFile } from "../qbi/whichForm.js";
 import type { Form8995AScheduleAFilingInfo } from "./filingInfo.js";
@@ -26,18 +25,18 @@ function k1sWithPtpIncome(inputs: ResolverInputs): string[] {
 /*
  * Who files: a Form 8995-A filer with an SSTB whose taxable income is in the
  * phase-in range (::specified-service::b01). The resolver cannot read taxable
- * income, so it tests the upper bound Form 8995-A uses (qbiIncomeMayExceedThreshold):
- * an SSTB and a bound above the threshold file it. When the income ends up outside
- * the range, line 5 is 0 and the schedule leaves the return (filesOnlyWithAmountOn
- * in bindings.ts). An unanswered specified-service question does not file it; the
- * answer does. While Form 8995-A's own answer waits, so does this one.
+ * income, so Form 8995-A filing and at least one SSTB file it. When actual
+ * taxable income ends up outside the phase-in range, line 5 is 0 and the
+ * schedule leaves the return (filesOnlyWithAmountOn in bindings.ts). An
+ * unanswered specified-service question does not file it; the answer does.
+ * While Form 8995-A's own answer waits, so does this one.
  */
 export function resolve8995AScheduleAInfo(inputs: ResolverInputs): Form8995AScheduleAFilingInfo {
   const form8995A = qbiMustFile(inputs, "form-8995-a").value;
   const sstbs = qbiBusinesses(inputs).businesses.filter(
     (business) => business.specifiedService === true,
   );
-  const candidate = sstbs.length > 0 && qbiIncomeMayExceedThreshold(inputs);
+  const candidate = sstbs.length > 0;
   const ptp = k1sWithPtpIncome(inputs);
   return {
     mustFile: {
@@ -48,7 +47,7 @@ export function resolve8995AScheduleAInfo(inputs: ResolverInputs): Form8995ASche
             ? []
             : [
                 {
-                  rule: "fallback: Form 8995-A files, an SSTB, and taxable income that may exceed the threshold",
+                  rule: "fallback: Form 8995-A files and the return has an SSTB",
                   value: candidate && form8995A === true,
                   triggeredByFactKeys: sstbs.map((business) => business.factKey),
                 },
