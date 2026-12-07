@@ -36,6 +36,7 @@ function infoWith(forms: string[], income: number, hiring: number): Form3809Fili
       },
       incomeItems: [{ line: "schedule_c", description: "Bakery", amount: income }],
       hiringCarryover: hiring,
+      hiringCreditOriginationYear: hiring > 0 ? 2016 : undefined,
       salesCarryover: 0,
       nolRows: [],
     },

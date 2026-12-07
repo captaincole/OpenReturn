@@ -34,6 +34,7 @@ import {
 import type { Form3809FilingInfo } from "./filingInfo.js";
 import {
   creditAvailableToOffsetTax,
+  FIRST_UNEXPIRED_HIRING_YEAR,
   limitCanBind,
   TTA_CREDIT_CODE,
   TTA_CREDIT_NAME,
@@ -69,15 +70,30 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
 const SALES_CREDIT_PAST_ITS_PERIOD = unsupported(
   "A TTA sales or use tax credit carries over only 10 years from 2014 (ca-3809-booklet-2025::sec::targeted-tax-area-tta-credits-carryover-period::b01), so it reaches 2025 only when an earlier year's $5,000,000 limitation extended its period (::general-information::b03); the engine has no fact for that extension.",
 );
+const HIRING_CREDIT_PAST_ITS_PERIOD = unsupported(
+  "A TTA hiring credit generated before 2015 carries over only 10 taxable years (ca-3809-booklet-2025::sec::targeted-tax-area-tta-credits-carryover-period::b01, ::credit-limitations::b01), so it reaches 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b03); the engine does not track that extension.",
+);
+export const HIRING_CREDIT_EXPIRES_AFTER_2025 = unsupported(
+  "A TTA hiring credit generated in 2015 reaches the end of its 10-year carryover period in 2025 (ca-3809-booklet-2025::sec::targeted-tax-area-tta-credits-carryover-period::b01, ::credit-limitations::b01), so unused credit carries past 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b03); the engine does not track that extension.",
+);
 const TOO_MANY_B2_CREDITS = unsupported(
   "The motion picture credits (FTB 3541) and the enterprise zone credit (FTB 3805Z) fill Schedule P (540) lines 16 to 19, so the TTA credit needs a continuation statement, which the engine does not write.",
 );
+
+/* True when a positive hiring carryover is waiting on its earliest origination year. */
+export const hiringOriginationYearWaits = (info: Form3809FilingInfo): boolean =>
+  (info.tta?.hiringCarryover ?? 0) > 0 && info.tta?.hiringCreditOriginationYear === undefined;
 
 /* A case the credit lines do not handle, or undefined. */
 export function ttaCreditGap(info: Form3809FilingInfo): Unsupported | undefined {
   const gap = returnGap(info);
   if (gap !== undefined) return gap;
   if ((info.tta?.salesCarryover ?? 0) > 0) return SALES_CREDIT_PAST_ITS_PERIOD;
+  const hiring = info.tta?.hiringCarryover ?? 0;
+  const originYear = info.tta?.hiringCreditOriginationYear;
+  if (hiring > 0 && originYear !== undefined && originYear < FIRST_UNEXPIRED_HIRING_YEAR) {
+    return HIRING_CREDIT_PAST_ITS_PERIOD;
+  }
   return info.tta?.business?.throughDisregardedEntity === true ? DISREGARDED_ENTITY : undefined;
 }
 
@@ -90,6 +106,9 @@ export function ttaCreditAvailable(read: ReadField, info: Info): number | Unsupp
   if (!files3809(info)) return 0;
   const has = hasCreditCarryover(info);
   if (has !== true) return has === undefined ? undefined : 0;
+  const wholeReturnGap = returnGap(info);
+  if (wholeReturnGap !== undefined) return wholeReturnGap;
+  if (hiringOriginationYearWaits(info)) return undefined;
   const gap = ttaCreditGap(info);
   if (gap !== undefined) return gap;
   const lines = scheduleZ(recordOf(read), info);

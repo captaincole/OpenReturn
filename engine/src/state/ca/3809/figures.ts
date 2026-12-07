@@ -8,14 +8,20 @@
  */
 
 import { isGap } from "../../../federal/3800/cells.js";
+import type { Form4684FilingInfo } from "../../../federal/4684/filingInfo.js";
+import { sectionBSendsOf } from "../../../federal/4684/receivers.js";
+import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank } from "../../../money.js";
+import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { suspendedOf, type Info as Form3805VInfo } from "../3805v/figures.js";
+import { caAmount, suspendedOf, type Info as Form3805VInfo } from "../3805v/figures.js";
 import { caTaxOnTaxableIncome } from "../540/tax.js";
+import type { ScheduleCaFilingInfo } from "../schedule-ca/filingInfo.js";
 import type { Form3809FilingInfo, TtaInputs } from "./filingInfo.js";
 import {
   averageApportionment,
+  FIRST_20_YEAR_NOL_YEAR,
+  isQualifyingTtaSicCode,
   line14,
   scheduleZPartI,
   ttaShare,
@@ -24,7 +30,18 @@ import {
   type WorksheetII,
 } from "./lines.js";
 
-export type Info = Form3809FilingInfo & Form3805VInfo;
+export type Info = Form3809FilingInfo &
+  Form3805VInfo &
+  Pick<
+    ScheduleAFilingInfo,
+    | "netQualifiedDisasterLoss"
+    | "disasterLossGap"
+    | "form4684SectionB"
+    | "impairmentRelatedWorkExpenses"
+    | "impairmentGap"
+  > &
+  Pick<Form4684FilingInfo, "businessCasualtyEvents"> &
+  Pick<ScheduleCaFilingInfo, "caStatedAmounts" | "caUnreimbursedEmployeeExpenses">;
 export type Read = Record<string, unknown>;
 
 /*
@@ -44,14 +61,22 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "FTB 3809 is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const TWO_NOL_FORMS = unsupported(
-  "The return also deducts a California NOL on FTB 3805V; which carryover deduction applies first, and how FTB 3805V's modified taxable income takes the TTA deduction, is not settled (QUESTIONS.md).",
+const NON_QUALIFYING_SIC = unsupported(
+  "The stated SIC code is outside the qualifying 1987 SIC codes for the TTA tax incentives (2000–2099, 2200–3999, 4200–4299, 4500–4599, or 4700–5199; ca-3809-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03); repealed former R&TC §§ 17053.33, 17053.34, and 17276.6 are absent from the library to confirm whether a non-qualifying current-year SIC disallows prior-year carryovers.",
+);
+const PRE_2008_NOL = unsupported(
+  "A TTA NOL from before 2008 had a 15-year carryover period (ca-3809-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05) and expired before 2025 unless prior-year NOL suspensions extended it (R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)); the engine does not track prior-year suspension extensions.",
+);
+const WORKSHEET_II_ITEMIZED_DEDUCTIONS_GAP = unsupported(
+  "Worksheet II line 1 requires Form 540 filers to include Schedule A / Schedule CA Part II casualty losses, disaster losses, and itemized business deductions (ca-3809-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b01; IRC § 172(d)(4)(C)); the engine does not adjust Worksheet II line 1 for those deductions.",
 );
 
 /* A case of the whole return the form does not handle, else undefined. */
-export function returnGap(info: BaseFilingInfo): Unsupported | undefined {
+export function returnGap(info: Form3809FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
+  const sicCode = info.tta?.business?.sicCode;
+  if (sicCode !== undefined && !isQualifyingTtaSicCode(sicCode)) return NON_QUALIFYING_SIC;
   return undefined;
 }
 
@@ -104,6 +129,64 @@ export function hasNolCarryover(info: Form3809FilingInfo): boolean | undefined {
 }
 
 /*
+ * Worksheet II line 1 requires Form 540 filers to include casualty losses,
+ * disaster losses, and itemized business deductions reported on federal
+ * Schedule A / Schedule CA Part II
+ * (ca-3809-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b01;
+ * IRC § 172(d)(4)(C)). Reading these federal/Part II lines creates no cycle
+ * with Schedule CA line 9b3, and non-filing forms stay inert (gapsOnRead.ts).
+ */
+function hasWorksheetIIItemizedBusinessOrCasualtyDeduction(form: Read, info: Info): boolean {
+  const scheduleAFiles = files(info, "schedule-a");
+  const federalCasualty15 = scheduleAFiles
+    ? sum(form["schedule-a.0.line.15_casualty_theft_loss"])
+    : 0;
+  const hasCaCasualtyAdjustment =
+    (info.caStatedAmounts?.subtractions.p2_15 ?? 0) > 0 ||
+    (info.caStatedAmounts?.additions.p2_15 ?? 0) > 0;
+  const caCasualty15 =
+    scheduleAFiles && hasCaCasualtyAdjustment
+      ? caAmount(form, "5.page2.casualty_15")
+      : federalCasualty15;
+  if (caCasualty15 > 0) return true;
+  if (
+    (info.netQualifiedDisasterLoss ?? 0) > 0 ||
+    info.disasterLossGap !== undefined ||
+    info.increasedStandardDeduction === true
+  ) {
+    return true;
+  }
+  const sectionB = sectionBSendsOf(info);
+  if (scheduleAFiles && ((sectionB?.incomeProducingLoss ?? 0) > 0 || sectionB?.gap !== undefined)) {
+    return true;
+  }
+  if (
+    files(info, "form-4684") &&
+    (sectionB?.ordinary ?? 0) < 0 &&
+    (info.businessCasualtyEvents ?? []).some((fact) => fact.event.federallyDeclaredDisaster)
+  ) {
+    return true;
+  }
+  if (scheduleAFiles && sum(form["form-4797.0.line.18a_loss_form_4684_income_producing"]) > 0) {
+    return true;
+  }
+  if (
+    scheduleAFiles &&
+    ((info.impairmentRelatedWorkExpenses ?? 0) > 0 || info.impairmentGap !== undefined)
+  ) {
+    return true;
+  }
+  if (
+    scheduleAFiles &&
+    ((info.caUnreimbursedEmployeeExpenses ?? 0) > 0 ||
+      sum(form["schedule-ca.5.page2.job_expenses_19"]) > 0)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/*
  * Worksheet II, with the suspension test of FTB 3805V: "For taxable years
  * beginning on or after January 1, 2024, and before January 1, 2027,
  * California has suspended the NOL carryover deduction ... taxpayers with ...
@@ -114,14 +197,19 @@ export function hasNolCarryover(info: Form3809FilingInfo): boolean | undefined {
  * TTA NOL carryover.
  */
 export function nolWorksheet(form: Read, info: Info): WorksheetII | Unsupported | undefined {
-  const gap = returnGap(info);
-  if (gap !== undefined) return gap;
   const rows = inputsOf(info).nolRows;
   if (rows === undefined || rows.length === 0) return undefined;
-  if (files(info, "form-3805v")) return TWO_NOL_FORMS;
+  const gap = returnGap(info);
+  if (gap !== undefined) return gap;
+  if (rows.some((row) => row.carryover > 0 && row.lossYear < FIRST_20_YEAR_NOL_YEAR)) {
+    return PRE_2008_NOL;
+  }
   const income = businessIncome(info);
   if (income === undefined) return undefined;
   if (income <= 0) return worksheetII(income, rows, false);
+  if (hasWorksheetIIItemizedBusinessOrCasualtyDeduction(form, info)) {
+    return WORKSHEET_II_ITEMIZED_DEDUCTIONS_GAP;
+  }
   const suspended = suspendedOf(form, info);
   if (suspended === undefined || isGap(suspended)) return suspended;
   return worksheetII(income, rows, suspended);
@@ -129,11 +217,11 @@ export function nolWorksheet(form: Read, info: Info): WorksheetII | Unsupported 
 
 /* Line 3b and Schedule Z line 4: 0 with no TTA NOL carryover; a gap; undefined while it waits. */
 export function nolDeduction(form: Read, info: Info): number | Unsupported | undefined {
-  const gap = returnGap(info);
-  if (gap !== undefined) return gap;
   const has = hasNolCarryover(info);
   if (has === undefined) return undefined;
   if (!has) return 0;
+  const gap = returnGap(info);
+  if (gap !== undefined) return gap;
   const worksheet = nolWorksheet(form, info);
   if (worksheet === undefined || isGap(worksheet)) return worksheet;
   return worksheet.totalDeducted;
