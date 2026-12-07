@@ -11,6 +11,8 @@
  * (realEstateSales.ts). A Form 1099-S that no fact names waits for its sale.
  */
 
+import { getNewMarketsInvestmentFacts } from "../../facts/index.js";
+import { TAX_YEAR } from "../8874/lines.js";
 import { distributionSales, mergeDocumentSales, type DocumentSales } from "./distributionSales.js";
 import { giftAnnuityFormKeys, giftAnnuityGap, giftAnnuitySales } from "./giftAnnuitySales.js";
 import { realEstateSales, unnamedForms1099S } from "./realEstateSales.js";
@@ -28,6 +30,8 @@ export interface SaleDocuments {
   giftAnnuityForms: string[];
   /* The main home sales with depreciation after May 6, 1997 (realEstateSales.ts). */
   homeDepreciationSales: string[];
+  /* Form 8874 investments disposed of in 2025, requiring section 45D(h) basis reduction. */
+  newMarketsDispositions: string[];
 }
 
 /* Every Form 8949 row that a document other than Form 1099-B or 1099-DA gives (resolverInputs.ts). */
@@ -42,7 +46,18 @@ export function documentSales(
   ]);
 }
 
-export function saleDocuments(facts: ReadonlyArray<FactRow>): SaleDocuments {
+function newMarketsDispositionKeys(facts: ReadonlyArray<FactRow>, joint: boolean): string[] {
+  return getNewMarketsInvestmentFacts(facts)
+    .filter(
+      ({ value }) =>
+        (joint || value.owner !== "spouse") &&
+        value.disposedOn !== undefined &&
+        value.disposedOn.startsWith(`${TAX_YEAR}-`),
+    )
+    .map((fact) => fact.key);
+}
+
+export function saleDocuments(facts: ReadonlyArray<FactRow>, joint = true): SaleDocuments {
   const distributions = distributionSales(facts);
   const homes = realEstateSales(facts);
   const unnamed = unnamedForms1099S(facts);
@@ -56,6 +71,7 @@ export function saleDocuments(facts: ReadonlyArray<FactRow>): SaleDocuments {
     unreportedForms1099S: unnamed.map(([formKey]) => formKey),
     giftAnnuityForms: giftAnnuityFormKeys(facts),
     homeDepreciationSales: homes.depreciationGaps,
+    newMarketsDispositions: newMarketsDispositionKeys(facts, joint),
   };
 }
 
@@ -72,14 +88,29 @@ export function homeDepreciationGap(documents: SaleDocuments | undefined): strin
 }
 
 /*
+ * Section 45D(h) and Regulations section 1.45D-1(f)(1) require reducing basis
+ * in a qualified equity investment by the new markets credits determined; the
+ * engine does not link Form 8949 trades to Form 8874 investments yet.
+ */
+export function newMarketsDispositionGap(factKeys: readonly string[]): string {
+  return `${factKeys.join(", ")}: a qualified equity investment disposed of in ${TAX_YEAR} requires reducing basis by the new markets credits determined (section 45D(h), Regulations section 1.45D-1(f)(1), irs-8874-form-2025::sec::basis-reduction::b01); the engine does not figure the basis reduction on Form 8949.`;
+}
+
+/*
  * Lines 7, 15 and 16 while a document's sale is not settled: a gap for a
- * charitable gift annuity (line 5b), blank while an answer is missing (it is
+ * charitable gift annuity (line 5b) or a 2025 Form 8874 QEI disposition
+ * (section 45D(h) basis reduction), blank while an answer is missing (it is
  * asked). Undefined when nothing holds them.
  */
 export function saleDocumentHold(
   documents: SaleDocuments | undefined,
 ): { gap: string } | { waits: true } | undefined {
   const giftAnnuities = documents?.giftAnnuityForms ?? [];
-  if (giftAnnuities.length > 0) return { gap: giftAnnuityGap(giftAnnuities) };
+  const newMarkets = documents?.newMarketsDispositions ?? [];
+  const gaps = [
+    ...(giftAnnuities.length > 0 ? [giftAnnuityGap(giftAnnuities)] : []),
+    ...(newMarkets.length > 0 ? [newMarketsDispositionGap(newMarkets)] : []),
+  ];
+  if (gaps.length > 0) return { gap: gaps.join(" ") };
   return (documents?.waitingFor.length ?? 0) > 0 ? { waits: true } : undefined;
 }

@@ -24,11 +24,11 @@ Form 8874 (Rev. November 2021) holds its own instructions (`irs-8874-form-2025`)
 
 8. **Column (a) address.** Done: a stated answer. Form 8874-A prints no CDE address, and column (a) asks for "Name and address". The address is the holder's answer (`cdeAddress`); while it is missing, column (a) prints the name and the form lists the fact.
 
-9. **Investment acquired from an earlier holder.** Done. The credit goes to a holder who bought "from a taxpayer for whom the investment was a qualified equity investment" (`qualified-equity-investment::b01`), on the dates counted from the original issue. The fact's box 7 date is the original issue date in either case. Changes dollars: no.
+9. **Investment acquired from an earlier holder.** Done. The credit goes to a holder who bought "from a taxpayer for whom the investment was a qualified equity investment" (`qualified-equity-investment::b01`), on the dates counted from the original issue. The fact's box 7 date is the original issue date in either case; `acquiredOn` records when a subsequent purchaser acquired the investment, and `rowOf` awards no 2025 credit when `acquiredOn` is after the 2025 credit allowance date or in a later year (law audit `8874-F2`). Changes dollars: yes, when acquired after the 2025 credit allowance date.
 
-10. **Partial sale.** Not now: no scenario has one, and it is rare. A sale of part of an investment is not modeled: `disposedOn` ends the whole investment. Changes dollars: yes, for a partial sale before a credit allowance date.
+10. **Partial sale.** Guarded (law audit `8874-F3`): a sale of part of an investment is not modeled, so `partialDisposition: true` with `disposedOn` before the 2025 credit allowance date (including an earlier year) or omitted emits a named `unsupported` gap on column (f) instead of dropping or overstating the credit. Changes dollars: yes, for a partial sale before a credit allowance date.
 
-11. **Basis reduction.** Not now: no fact links a sale to an investment (see "Pattern change"). "You must reduce your basis in your qualified equity investment by the amount of the new markets credits allowed (even if part or all of the credit is not allowed for the current year and is carried forward)" (`basis-reduction::b01`; section 45D(h), `usc-26-2025::sec::s45d::h`, says "determined"). The reduction matters only when the investment is sold. A sale goes on Form 8949 from a trade fact (`facts/kinds/trade.ts`): its basis is box 1e, or a taxpayer-reported basis fact when box 1e is blank, with an adjustment in column (g). No fact links a trade to an investment, and no fact holds the credits of earlier years. So the engine does not reduce the basis. Today the taxpayer states the reduced basis on the trade (the taxpayer-reported basis), or Cade records the adjustment.
+11. **Basis reduction.** Guarded on Schedule D (law audit `8874-F1`): no fact links a Form 8949 trade to an investment (see "Pattern change"). "You must reduce your basis in your qualified equity investment by the amount of the new markets credits allowed (even if part or all of the credit is not allowed for the current year and is carried forward)" (`basis-reduction::b01`; section 45D(h), `usc-26-2025::sec::s45d::h`, says "determined"). Because no fact links a trade to an investment or holds earlier years' credits, any on-return investment fact with a 2025 `disposedOn` forces Schedule D to file and holds Schedule D lines 7, 15 and 16 with a named `unsupported` gap (`schedule-d/saleDocuments.ts`), propagating to Form 1040 via `gapsOnRead`.
 
 ## Pattern change
 
@@ -43,15 +43,15 @@ Form 8874 (Rev. November 2021) holds its own instructions (`irs-8874-form-2025`)
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, identifying number) | stated rule |
-| Line 1 columns (a) to (c) | stated rule |
-| Line 1 column (d) | stated rule |
-| Line 1 column (e), rate 5 or 6 | published example with numbers (ATG Examples 1 and 2) |
-| Line 1 column (f) | published example with numbers (ATG Examples 1 and 2) |
-| Row 6 with more than six investments | unsupported (no statement) |
-| A recapture event in 2025 | unsupported (Schedule 2 line 17a) |
-| Line 2 (K-1 code AD) | stated rule; rounding is decision A133 |
-| Line 3 | stated rule |
-| Passive answer | own reading (stated by the holder) |
+| Field group                          | Confidence                                            |
+| ------------------------------------ | ----------------------------------------------------- |
+| Header (name, identifying number)    | stated rule                                           |
+| Line 1 columns (a) to (c)            | stated rule                                           |
+| Line 1 column (d)                    | stated rule                                           |
+| Line 1 column (e), rate 5 or 6       | published example with numbers (ATG Examples 1 and 2) |
+| Line 1 column (f)                    | published example with numbers (ATG Examples 1 and 2) |
+| Row 6 with more than six investments | unsupported (no statement)                            |
+| A recapture event in 2025            | unsupported (Schedule 2 line 17a)                     |
+| Line 2 (K-1 code AD)                 | stated rule; rounding is decision A133                |
+| Line 3                               | stated rule                                           |
+| Passive answer                       | own reading (stated by the holder)                    |
