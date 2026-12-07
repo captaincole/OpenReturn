@@ -167,6 +167,17 @@ describe("rows and totals", () => {
     expect(schedule.rows[1].allocationRatio).toBeUndefined();
   });
 
+  it("line 6 of 0 is a tested loss CFC (26 CFR 1.951A-2(b)(2)): column (h) prints tested loss QBAI while (c)-(f) stay blank", () => {
+    const schedule = computeScheduleA([
+      cfc(50000),
+      cfc(0, { proRataShare: undefined, proRataShareOfTestedLossQbai: 10000 }),
+    ]);
+    expect(schedule.rows[1].amounts).toEqual({ h: 10000 });
+    expect(schedule.totals.amounts.h).toBe(10000);
+    expect(schedule.totals.amounts.g).toBeUndefined();
+    expect(schedule.form8992.partII?.line2).toBe(0);
+  });
+
   it("the column (l) total equals line 5 when the ratios add to 1.0000", () => {
     const schedule = computeScheduleA([cfc(100000), cfc(300000), cfc(600000)]);
     expect(schedule.totals.allocationRatio).toBe(1);

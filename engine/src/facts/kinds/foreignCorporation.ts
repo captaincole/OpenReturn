@@ -74,6 +74,13 @@ export interface ForeignCorporationFactValue {
    * Both 4 and 5a: the form checks 4 only (::item-b-category-of-filer::b01).
    */
   categories: ForeignCorporationFilerCategory[];
+  /*
+   * Whether the filer owns stock of the corporation within the meaning of
+   * section 958(a) (directly or indirectly), rather than solely constructively
+   * under section 958(b). Required for Form 8992 under 26 CFR § 1.6038-5(d).
+   * Absent: true.
+   */
+  ownsSection958aStock?: boolean;
   /* Item C: the percentage of the voting stock owned at the end of the corporation's annual accounting period: 100 for all of it. */
   votingStockPercentage: number;
   /* The annual accounting period: the tax year that ends with or within 2025 (::identifying-information::b01), as YYYY-MM-DD. */

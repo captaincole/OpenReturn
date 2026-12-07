@@ -19,8 +19,8 @@ const WITHOUT_SCHEDULE_A =
  * (irs-8992-inst-2025::sec::general-instructions::b01; ::who-must-file::b01).
  * The filer here is an individual. It files by its decision; else when a CFC's
  * tested items are stated (cfc_tested_item.*, one Schedule A row each), or
- * its Schedule I-1 answers with the filer in Category 5a or 5b, a U.S.
- * shareholder who owns section 958(a) stock (8992-schedule-a/sources.ts); else
+ * its Schedule I-1 answers with the filer in Category 4, 5a or 5b owning
+ * section 958(a) stock (8992-schedule-a/sources.ts); else
  * when Schedule A files by its own decision, since "Form 8992 and Schedule A
  * (Form 8992)" are attached together (::when-and-where-to-file::b01).
  *
@@ -33,7 +33,7 @@ export function resolve8992Info(inputs: ResolverInputs): Form8992FilingInfo {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: "a U.S. shareholder states a CFC's tested items, or a Category 5a or 5b filer its Schedule I-1 answers: Form 8992 figures the GILTI inclusion (general-instructions::b01, who-must-file::b01)",
+        rule: "a U.S. shareholder states a CFC's tested items, or a Category 4, 5a or 5b filer owning section 958(a) stock its Schedule I-1 answers: Form 8992 figures the GILTI inclusion (general-instructions::b01, who-must-file::b01)",
         value: rows.length > 0,
         triggeredByFactKeys: rows.flatMap((row) => row.triggerKeys),
       },

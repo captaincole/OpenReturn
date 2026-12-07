@@ -155,10 +155,11 @@ describe("a CFC with no Schedule I-1 answers keeps its fact as the source", () =
 });
 
 /*
- * Schedule I-1 answers and no cfc_tested_item fact: a Category 5a or 5b filer
- * is a U.S. shareholder who owns section 958(a) stock of the CFC
- * (irs-5471-inst-2025::sec::category-5-filers::b01, ::b04), so Form 8992 files
- * (irs-8992-inst-2025::sec::who-must-file::b01) and the shares are asked.
+ * Schedule I-1 answers and no cfc_tested_item fact: a Category 4, 5a, or 5b
+ * filer who owns section 958(a) stock of the CFC is a U.S. shareholder
+ * (irs-5471-inst-2025::sec::category-5-filers::b01, ::b04; ::item-b-category-of-filer::b01;
+ * 26 U.S.C. § 957(a)), so Form 8992 files (irs-8992-inst-2025::sec::who-must-file::b01)
+ * and the shares are asked.
  */
 describe("Schedule I-1 answers alone (irs-8992-inst-2025::sec::who-must-file::b01)", () => {
   const noShares = withFact(SHARES, null);
@@ -219,10 +220,28 @@ describe("Schedule I-1 answers alone (irs-8992-inst-2025::sec::who-must-file::b0
     expect(missing).toEqual([]);
   });
 
-  it("Category 4 alone is control, not a CFC's U.S. shareholder (::category-4-filer::b01): no row", () => {
+  it("Category 4 filer owning section 958(a) stock files Form 8992 and Schedule A (::item-b-category-of-filer::b01, usc-26-2025::sec::s957::a)", () => {
     const control = { ...corporation, categories: ["4" as const] };
-    const { files } = evaluate(withFact(CORPORATION, control, noShares));
-    expect(files("form-8992")).toBe(false);
+    const { value, missing, files, pending } = evaluate(withFact(CORPORATION, control, noShares));
+    expect(files(FORM)).toBe(true);
+    expect(files("form-8992")).toBe(true);
+    expect(missing).toEqual([SHARES]);
+    expect(pending).toContain(SHARES);
+    expect(value(FORM, "0.line.row_1_col_c")).toBe(1151242);
+  });
+
+  it("Category 5a or 4 filer with constructive-only ownership (ownsSection958aStock: false) is exempt (26 CFR 1.6038-5(d)): no row", () => {
+    for (const category of ["5a", "4"] as const) {
+      const constructiveOnly = {
+        ...corporation,
+        categories: [category],
+        ownsSection958aStock: false,
+      };
+      const { files, missing } = evaluate(withFact(CORPORATION, constructiveOnly, noShares));
+      expect(files(FORM)).toBe(false);
+      expect(files("form-8992")).toBe(false);
+      expect(missing).toEqual([]);
+    }
   });
 
   it("Schedule I-1 with no rate for its year: the gap, and nothing waits", () => {
