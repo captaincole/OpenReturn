@@ -7,7 +7,6 @@
 
 import {
   ADDITIONAL_TAX_KEYS,
-  getNewMarketsInvestmentFacts,
   getNonemployeeCompensationFacts,
   isMiscIncomeFactKey,
   isW2FactKey,
@@ -20,6 +19,7 @@ import {
 import { roundDollars, sum } from "../../money.js";
 import { factsInCategory, missingInputs, type ResolverInputs } from "../../resolverInputs.js";
 import { inRecapturePeriod, TAX_YEAR } from "../8874/lines.js";
+import { newMarketsFactsOf } from "../8874/resolveInfo.js";
 import { lineFourExemptions, type LineFourExemptions } from "./lineFour.js";
 import {
   deferredTaxInterest,
@@ -103,7 +103,7 @@ function form1099NecBox3(inputs: ResolverInputs): number[] {
  * a 2025 event within the 7 years as a gap (federal/8874/lines.ts).
  */
 function newMarketsRecapture(inputs: ResolverInputs): boolean {
-  return getNewMarketsInvestmentFacts(inputs.facts).some(({ value }) => {
+  return newMarketsFactsOf(inputs).some(({ value }) => {
     const event = value.recaptureEventOn;
     return (
       event !== undefined &&
