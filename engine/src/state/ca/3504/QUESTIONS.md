@@ -26,10 +26,7 @@ member states it. Schedule CA (540) takes the amounts off federal income
    (`ftb-pub-1001-2025::sec::item-differences-between-federal::b02`). Wages and
    military pay go on line 1a, per capita income on line 8z. Changes no total.
 
-3. **The physical address.** Not now: the header asks for "Physical address
-   (not a PO box)" (`ca-3504-inst-2025::sec::specific-line-instructions::b01`),
-   and no fact tells a PO box from a street. The engine prints the home address
-   on both rows. Changes no dollars.
+3. **The physical address.** Done: `mailing_*` reads `identity.address.*`, and `physical_*` reads `identity.principal_residence` when `decisions.scope.mailing_same_as_principal_residence` is `false` (and asks for it while absent), returning `unsupported` if the resolved physical street is a PO box (`ca-3504-inst-2025::sec::specific-line-instructions::b01`). Changes no dollars.
 
 4. **The signature dates.** Done. The designee "must print their name and
    title, sign, and date" (`::part-ii-residency-verification::b01`), and the
@@ -137,18 +134,18 @@ member states it. Schedule CA (540) takes the amounts off federal income
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN, addresses) | stated rule |
-| Line 1, line 2 | stated rule |
-| Part II name and title | stated rule (the member names the designee) |
-| Part II date, signature date | unsupported (written by hand) |
-| Line 4 columns (a) to (d) | stated rule |
-| Line 5 | stated rule |
-| Print name | own reading (doubt 4) |
-| Schedule CA lines 1a, 1z, 8z column B | stated rule |
-| Schedule CA line 8z column C blank, label "FTB 3504" | stated rule |
-| Schedule CA line 10 gap (other income), Part II gaps (military) | own reading (doubts 8, 9) |
+| Field group                                                     | Confidence                                  |
+| --------------------------------------------------------------- | ------------------------------------------- |
+| Header (name, SSN, addresses)                                   | stated rule                                 |
+| Line 1, line 2                                                  | stated rule                                 |
+| Part II name and title                                          | stated rule (the member names the designee) |
+| Part II date, signature date                                    | unsupported (written by hand)               |
+| Line 4 columns (a) to (d)                                       | stated rule                                 |
+| Line 5                                                          | stated rule                                 |
+| Print name                                                      | own reading (doubt 4)                       |
+| Schedule CA lines 1a, 1z, 8z column B                           | stated rule                                 |
+| Schedule CA line 8z column C blank, label "FTB 3504"            | stated rule                                 |
+| Schedule CA line 10 gap (other income), Part II gaps (military) | own reading (doubts 8, 9)                   |
 
 ## Proposals for a discussion
 
