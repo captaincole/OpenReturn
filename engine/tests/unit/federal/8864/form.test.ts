@@ -12,6 +12,7 @@ import {
   makeGeneralBusinessCreditFactKey,
   makeK1BiodieselCreditKey,
   makeK1HoldingFactKey,
+  makeStatedBiodieselCreditKey,
   type AgriBiodieselProductionFactValue,
   type BusinessFactValue,
   type CleanFuelFacilityFactValue,
@@ -228,17 +229,46 @@ describe("the lines", () => {
     expect(out.value("form-3800", DIESEL_F)).toBeUndefined();
   });
 
-  it("a cooperative's stated credit with its EIN adds to line 10", () => {
-    const coop = row("other", makeGeneralBusinessCreditFactKey("plains-coop"), {
+  it("a cooperative's stated line 1l credit waits on its agri-biodiesel statement and adds when within limits", () => {
+    const coopKey = makeGeneralBusinessCreditFactKey("plains-coop");
+    const coop = row("other", coopKey, {
       sourceForm: "8864 diesel",
       line: "1l",
       amount: 640,
       passive: false,
       passThroughEin: "00-0001864",
     });
-    const out = evaluate(factsWith({}, [coop]));
-    expect(out.line(L10)).toBe(4180 + 640);
-    expect(out.line(L11)).toBe(20991 + 4180 + 640);
+    const waiting = evaluate(factsWith({}, [coop]));
+    expect(waiting.missing("form-8864")).toContain(makeStatedBiodieselCreditKey(coopKey));
+    expect(waiting.missing("form-3800")).toContain(makeStatedBiodieselCreditKey(coopKey));
+    expect(waiting.line(L10)).toBeUndefined();
+    expect(waiting.value("form-3800", DIESEL_E)).toBe(20991 + 2880);
+
+    const stmt = row("other", makeStatedBiodieselCreditKey(coopKey), {
+      agriBiodiesel: { gallons: 3200, productiveCapacityGallons: 500_000 },
+    });
+    const answered = evaluate(factsWith({}, [coop, stmt]));
+    expect(answered.missing("form-8864")).not.toContain(makeStatedBiodieselCreditKey(coopKey));
+    expect(answered.missing("form-3800")).not.toContain(makeStatedBiodieselCreditKey(coopKey));
+    expect(answered.line(L10)).toBe(4180 + 640);
+    expect(answered.line(L11)).toBe(20991 + 4180 + 640);
+    expect(answered.value("form-3800", DIESEL_E)).toBe(20991 + 2880 + 640);
+  });
+
+  it("a cooperative's stated line 1ff (SAF) credit adds directly without an agri-biodiesel statement", () => {
+    const safCoop = row("other", makeGeneralBusinessCreditFactKey("plains-saf-coop"), {
+      sourceForm: "8864 SAF",
+      line: "1ff",
+      amount: 500,
+      passive: false,
+      passThroughEin: "00-0001864",
+    });
+    const out = evaluate(factsWith({}, [safCoop]));
+    expect(out.missing("form-8864")).toEqual([]);
+    expect(out.missing("form-3800")).toEqual([]);
+    expect(out.line(L10)).toBe(4180 + 500);
+    expect(out.line(L11)).toBe(20991 + 4180 + 500);
+    expect(out.value("form-3800", SAF_E)).toBe(1300 + 500);
   });
 });
 
@@ -329,6 +359,233 @@ describe("the gaps", () => {
   it("a SAF part larger than the code AC amount", () => {
     const out = evaluate(factsWith(answer({ safCredit: 5000 })));
     expect(isGap(out.field("form-3800", DIESEL_E))).toBe(true);
+  });
+});
+
+describe("taxpayer-level 60M capacity across all own businesses (8864-F1)", () => {
+  const secondId = "second-bio";
+  const secondBizKey = makeBusinessFactKey(secondId);
+  const secondBusiness = row("self_employment", secondBizKey, {
+    ...hauling,
+    name: "Second Bio Yard",
+  });
+  const secondProduction = (value: Partial<AgriBiodieselProductionFactValue>) =>
+    row("self_employment", makeAgriBiodieselFactKey(secondId), {
+      ...yardProduction,
+      businessKey: secondBizKey,
+      transfer: undefined,
+      ...value,
+    });
+
+  it("an over-60M own business disqualifies the taxpayer's other registered Schedule C business", () => {
+    const out = evaluate(
+      factsWith(
+        {
+          ...noK1,
+          ...production({
+            productiveCapacityGallons: 70_000_000,
+            gallonsBeforeJuly: 0,
+            gallonsAfterJune: 0,
+            transfer: undefined,
+          }),
+        },
+        [
+          secondBusiness,
+          secondProduction({
+            productiveCapacityGallons: 30_000_000,
+            gallonsBeforeJuly: 0,
+            gallonsAfterJune: 1_000_000,
+            registeredOnForm637: true,
+          }),
+        ],
+      ),
+    );
+    expect(out.files("form-8864")).toBe(false);
+    expect(out.value("schedule-c", SCHEDULE_C_6)).toBeUndefined();
+    expect(out.value("form-3800", DIESEL_E)).toBeUndefined();
+  });
+
+  it("an unregistered own business's capacity counts toward the 60M taxpayer-level limit", () => {
+    const out = evaluate(
+      factsWith(
+        {
+          ...noK1,
+          ...production({
+            registeredOnForm637: false,
+            productiveCapacityGallons: 40_000_000,
+            gallonsBeforeJuly: 0,
+            gallonsAfterJune: 0,
+            transfer: undefined,
+          }),
+        },
+        [
+          secondBusiness,
+          secondProduction({
+            registeredOnForm637: true,
+            productiveCapacityGallons: 30_000_000,
+            gallonsBeforeJuly: 0,
+            gallonsAfterJune: 1_000_000,
+          }),
+        ],
+      ),
+    );
+    expect(out.files("form-8864")).toBe(false);
+    expect(out.value("form-3800", DIESEL_E)).toBeUndefined();
+  });
+
+  it("an unregistered own business within 60M combined capacity does not add its gallons to the 15M limit", () => {
+    const out = evaluate(
+      factsWith(
+        {
+          ...noK1,
+          ...production({
+            registeredOnForm637: false,
+            productiveCapacityGallons: 40_000_000,
+            gallonsBeforeJuly: 0,
+            gallonsAfterJune: 10_000_000,
+            transfer: undefined,
+          }),
+        },
+        [
+          secondBusiness,
+          secondProduction({
+            registeredOnForm637: true,
+            productiveCapacityGallons: 20_000_000,
+            gallonsBeforeJuly: 0,
+            gallonsAfterJune: 10_000_000,
+          }),
+        ],
+      ),
+    );
+    expect(out.files("form-8864")).toBe(true);
+    expect(out.line(L8C)).toBe(2_000_000);
+    expect(out.line(L9)).toBe(2_000_000);
+  });
+
+  it("an ineligible over-60M own business flags a K-1 agri-biodiesel statement on Form 3800 and Form 8864", () => {
+    const facts = factsWith(
+      production({ productiveCapacityGallons: 70_000_000, transfer: undefined }),
+    );
+    const out = evaluate(facts);
+    expect(out.files("form-8864")).toBe(false);
+    expect(isGap(out.field("form-3800", DIESEL_E))).toBe(true);
+
+    const forced = evaluate(facts, [...base.decisions, decision(MUST_FILE, true)]);
+    expect(forced.files("form-8864")).toBe(true);
+    expect(isGap(forced.field("form-8864", L10))).toBe(true);
+    expect(isGap(forced.field("form-8864", L11))).toBe(true);
+  });
+
+  it("an unregistered own business plus a K-1 statement over 60M combined capacity flags Form 3800 line 1l", () => {
+    const out = evaluate(
+      factsWith({
+        ...production({ registeredOnForm637: false, productiveCapacityGallons: 40_000_000 }),
+        ...answer({ agriBiodiesel: { gallons: 14_400, productiveCapacityGallons: 25_000_000 } }),
+      }),
+    );
+    expect(out.files("form-8864")).toBe(false);
+    expect(isGap(out.field("form-3800", DIESEL_E))).toBe(true);
+  });
+});
+
+describe("stated pass-through line 1l limits (8864-F2)", () => {
+  const coopKey = makeGeneralBusinessCreditFactKey("plains-coop");
+  const coop = row("other", coopKey, {
+    sourceForm: "8864 diesel",
+    line: "1l",
+    amount: 1_600_000,
+    passive: false,
+    passThroughEin: "00-0001864",
+  });
+  const stmt = (value: unknown) => row("other", makeStatedBiodieselCreditKey(coopKey), value);
+
+  it("own production plus a stated cooperative line 1l credit over 15M/60M flags both Form 8864 and Form 3800", () => {
+    const out = evaluate(
+      factsWith(
+        {
+          ...noK1,
+          ...production({
+            gallonsBeforeJuly: 0,
+            gallonsAfterJune: 10_000_000,
+            productiveCapacityGallons: 40_000_000,
+            transfer: undefined,
+          }),
+        },
+        [
+          coop,
+          stmt({ agriBiodiesel: { gallons: 8_000_000, productiveCapacityGallons: 30_000_000 } }),
+        ],
+      ),
+    );
+    expect(isGap(out.field("form-8864", L9))).toBe(true);
+    expect(isGap(out.field("form-8864", L10))).toBe(true);
+    expect(isGap(out.field("form-8864", L11))).toBe(true);
+    expect(isGap(out.field("schedule-c", SCHEDULE_C_6))).toBe(true);
+    expect(isGap(out.field("form-6251", AMT_3))).toBe(true);
+    expect(isGap(out.field("form-3800", DIESEL_E))).toBe(true);
+  });
+
+  it("a pass-through-only stated line 1l credit waits when unanswered and flags when over 15M or 60M", () => {
+    const passThroughOnly = { [PRODUCTION_KEY]: undefined, ...noK1 };
+    const waiting = evaluate(factsWith(passThroughOnly, [coop]));
+    expect(waiting.files("form-8864")).toBe(false);
+    expect(waiting.missing("form-3800")).toContain(makeStatedBiodieselCreditKey(coopKey));
+    expect(waiting.value("form-3800", DIESEL_E)).toBeUndefined();
+
+    const overCap = evaluate(
+      factsWith(passThroughOnly, [
+        coop,
+        stmt({ agriBiodiesel: { gallons: 1_000_000, productiveCapacityGallons: 60_000_001 } }),
+      ]),
+    );
+    expect(isGap(overCap.field("form-3800", DIESEL_E))).toBe(true);
+
+    const noProducerCredit = evaluate(factsWith(passThroughOnly, [coop, stmt({})]));
+    expect(noProducerCredit.value("form-3800", DIESEL_E)).toBe(1_600_000);
+  });
+});
+
+describe("single K-1 agri-biodiesel limits (8864-F3)", () => {
+  const gapReason = (result: unknown) => (result as { reason?: string } | undefined)?.reason;
+
+  it("a single K-1 statement over 15M gallons flags Form 3800 line 1l and Form 8864 line 10", () => {
+    const facts = factsWith({
+      [PRODUCTION_KEY]: undefined,
+      ...answer({ agriBiodiesel: { gallons: 20_000_000, productiveCapacityGallons: 10_000_000 } }),
+    });
+    const out = evaluate(facts);
+    expect(out.files("form-8864")).toBe(false);
+    expect(isGap(out.field("form-3800", DIESEL_E))).toBe(true);
+    expect(gapReason(out.field("form-3800", DIESEL_E))).not.toContain("more than one source");
+
+    const forced = evaluate(facts, [...base.decisions, decision(MUST_FILE, true)]);
+    expect(isGap(forced.field("form-8864", L10))).toBe(true);
+    expect(isGap(forced.field("form-8864", L11))).toBe(true);
+    expect(gapReason(forced.field("form-8864", L10))).not.toContain("line 9");
+  });
+
+  it("a single K-1 statement over 60M capacity flags Form 3800 line 1l and Form 8864 line 10", () => {
+    const facts = factsWith({
+      [PRODUCTION_KEY]: undefined,
+      ...answer({ agriBiodiesel: { gallons: 1_000_000, productiveCapacityGallons: 70_000_000 } }),
+    });
+    const out = evaluate(facts);
+    expect(isGap(out.field("form-3800", DIESEL_E))).toBe(true);
+
+    const forced = evaluate(facts, [...base.decisions, decision(MUST_FILE, true)]);
+    expect(isGap(forced.field("form-8864", L10))).toBe(true);
+  });
+
+  it("a single K-1 statement at exactly 15M gallons and 60M capacity is allowed", () => {
+    const out = evaluate(
+      factsWith({
+        [PRODUCTION_KEY]: undefined,
+        ...answer({
+          agriBiodiesel: { gallons: 15_000_000, productiveCapacityGallons: 60_000_000 },
+        }),
+      }),
+    );
+    expect(out.value("form-3800", DIESEL_E)).toBe(2880);
   });
 });
 

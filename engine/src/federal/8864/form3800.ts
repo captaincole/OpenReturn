@@ -27,6 +27,7 @@ import {
   k1BiodieselCreditsOf,
   SAF_LINE,
   statedOwnCredits,
+  statedPassThroughDieselCreditsOf,
   type K1BiodieselCredit,
 } from "./k1.js";
 import { columnC, RATE_AFTER_JUNE } from "./lines.js";
@@ -132,7 +133,7 @@ const SAF_OVER_AMOUNT_GAP = (name: string) =>
   `The sustainable aviation fuel credit stated for the K-1 from ${name} is more than its box 15 (or box 13) code AC amount, which includes it.`;
 
 /* One K-1's sources: the credit less its SAF part on line 1l, the SAF part on line 1ff. */
-function k1Sources(credit: K1BiodieselCredit, limitsExceeded: boolean): Found {
+function k1Sources(credit: K1BiodieselCredit, limitsGap: string | undefined): Found {
   const { entity, item } = credit.received;
   const participated = entity.holding?.materiallyParticipated;
   const missing = [
@@ -143,8 +144,8 @@ function k1Sources(credit: K1BiodieselCredit, limitsExceeded: boolean): Found {
     return { sources: [gapSource(entity.key, K1_STATEMENT_GAP(entity.name))], missing: [] };
   }
   if (missing.length > 0 || credit.answer === undefined) return { sources: [], missing };
-  if (limitsExceeded && credit.answer.agriBiodiesel !== undefined) {
-    return { sources: [gapSource(entity.key, COMBINED_LIMIT_GAP)], missing: [] };
+  if (limitsGap !== undefined && credit.answer.agriBiodiesel !== undefined) {
+    return { sources: [gapSource(entity.key, limitsGap)], missing: [] };
   }
   const amount = roundDollars(item.amount);
   const saf = roundDollars(credit.answer.safCredit);
@@ -163,13 +164,60 @@ function k1Sources(credit: K1BiodieselCredit, limitsExceeded: boolean): Found {
   return { sources, missing: [] };
 }
 
-/* Every Form 8864 source of Form 3800 lines 1l and 1ff, and the answers they wait on (fact keys). */
-export function biodieselCreditSourcesOf(inputs: ResolverInputs): Found {
+/*
+ * Check stated pass-through line 1l credits (cooperatives, estates, trusts)
+ * against their companion agri-biodiesel statement answers and the 15M/60M
+ * limits (section 40A(e)(3)). SAF-only line 1ff credits stay untouched.
+ */
+function guardStatedPassThroughDiesel(
+  inputs: ResolverInputs,
+  stated: CreditSource[],
+  limitsGap: string | undefined,
+): { stated: CreditSource[]; missing: string[] } {
+  const byKey = new Map(
+    statedPassThroughDieselCreditsOf(inputs).map((entry) => [entry.fact.key, entry]),
+  );
+  if (byKey.size === 0) return { stated, missing: [] };
+  const kept: CreditSource[] = [];
+  const missing: string[] = [];
+  for (const source of stated) {
+    const entry = byKey.get(source.credit.key);
+    if (entry === undefined || typeof source.credit.amount !== "number") {
+      kept.push(source);
+      continue;
+    }
+    if (entry.answer === undefined) {
+      missing.push(entry.answerKey);
+      continue;
+    }
+    if (limitsGap !== undefined && entry.answer.agriBiodiesel !== undefined) {
+      kept.push({ ...source, credit: { ...source.credit, amount: unsupported(limitsGap) } });
+      continue;
+    }
+    kept.push(source);
+  }
+  return { stated: kept, missing };
+}
+
+/*
+ * Every Form 8864 source of Form 3800 lines 1l and 1ff, the stated Form 3800
+ * sources with pass-through line 1l credits checked against section 40A(e)(3),
+ * and the answers they wait on (fact keys).
+ */
+export function withForm8864(
+  inputs: ResolverInputs,
+  stated: CreditSource[],
+): { stated: CreditSource[]; sources: CreditSource[]; missing: string[] } {
   const own = ownSourcesOf(inputs);
-  const limitsExceeded = agriBiodieselFiguresOf(inputs).combinedLimitsExceeded;
-  const k1 = k1BiodieselCreditsOf(inputs).map((credit) => k1Sources(credit, limitsExceeded));
+  const figures = agriBiodieselFiguresOf(inputs);
+  const limitsGap = figures.combinedLimitsExceeded
+    ? (figures.passThroughLimitsGap ?? COMBINED_LIMIT_GAP)
+    : undefined;
+  const k1 = k1BiodieselCreditsOf(inputs).map((credit) => k1Sources(credit, limitsGap));
+  const guarded = guardStatedPassThroughDiesel(inputs, stated, limitsGap);
   return {
+    stated: guarded.stated,
     sources: [...own.sources, ...k1.flatMap((found) => found.sources)],
-    missing: [...own.missing, ...k1.flatMap((found) => found.missing)],
+    missing: [...own.missing, ...k1.flatMap((found) => found.missing), ...guarded.missing],
   };
 }

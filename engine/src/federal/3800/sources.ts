@@ -33,7 +33,7 @@ import { disabledAccessSourcesOf } from "../8826/form3800.js";
 import { renewableElectricitySourcesOf } from "../8835/form3800.js";
 import { withForm8844 } from "../8844/sources.js";
 import { tipCreditSourcesOf } from "../8846/form3800.js";
-import { biodieselCreditSourcesOf } from "../8864/form3800.js";
+import { withForm8864 } from "../8864/form3800.js";
 import { isBiodieselK1Credit } from "../8864/k1.js";
 import { newMarketsCreditSourcesOf } from "../8874/form3800.js";
 import { smallEmployerPlanSources } from "../8881/sources.js";
@@ -297,9 +297,10 @@ function laterFormSources(
   stated: CreditSource[],
 ): { stated: CreditSource[]; sources: CreditSource[]; missing: string[] } {
   const cleanFuel = withForm7218(inputs, stated);
+  const biodiesel = withForm8864(inputs, cleanFuel.stated);
   const forms = [
     cleanHydrogenSourcesOf(inputs),
-    biodieselCreditSourcesOf(inputs),
+    biodiesel,
     orphanDrugCreditSourcesOf(inputs),
     cleanElectricitySources(inputs),
     renewableElectricitySourcesOf(inputs),
@@ -317,7 +318,7 @@ function laterFormSources(
     carbonOxideSourcesOf(inputs),
   ];
   return {
-    stated: cleanFuel.stated,
+    stated: biodiesel.stated,
     sources: forms.flatMap((form) => form.sources),
     missing: forms.flatMap((form) => form.missing),
   };

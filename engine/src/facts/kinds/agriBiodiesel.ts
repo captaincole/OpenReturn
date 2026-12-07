@@ -14,6 +14,8 @@
  * (federal/passThrough), with one answer of its own (K1BiodieselCreditAnswer).
  */
 
+import { getGeneralBusinessCreditFacts } from "./generalBusinessCredit.js";
+
 type FactRow = { key: string; value: unknown; category: string };
 
 /*
@@ -143,18 +145,20 @@ const K1_ANSWER_PREFIX = "k1_biodiesel_credit.";
 /* The code AC answer of one K-1, by the K-1 fact key; category k1. */
 export const makeK1BiodieselCreditKey = (k1Key: string): string => `${K1_ANSWER_PREFIX}${k1Key}`;
 
+function isAgriBiodieselStatement(
+  value: unknown,
+): value is { gallons: number; productiveCapacityGallons: number } {
+  if (typeof value !== "object" || value === null) return false;
+  const statement = value as Record<string, unknown>;
+  return isAmount(statement.gallons) && isAmount(statement.productiveCapacityGallons);
+}
+
 export function isK1BiodieselCreditAnswer(value: unknown): value is K1BiodieselCreditAnswer {
   if (typeof value !== "object" || value === null) return false;
   const answer = value as Record<string, unknown>;
   if (!isAmount(answer.safCredit)) return false;
   if (answer.agriBiodiesel === undefined) return true;
-  const statement = answer.agriBiodiesel as Record<string, unknown> | null;
-  return (
-    typeof statement === "object" &&
-    statement !== null &&
-    isAmount(statement.gallons) &&
-    isAmount(statement.productiveCapacityGallons)
-  );
+  return isAgriBiodieselStatement(answer.agriBiodiesel);
 }
 
 /* The agri-biodiesel statements of the K-1 answers recorded, by K-1 key (a malformed answer has none). */
@@ -168,5 +172,51 @@ export function k1AgriBiodieselStatements(
     if (!k1Keys.has(k1Key) || !isK1BiodieselCreditAnswer(row.value)) return [];
     const statement = row.value.agriBiodiesel;
     return statement === undefined ? [] : [{ k1Key, ...statement }];
+  });
+}
+
+/*
+ * The owner's answer for a stated Form 3800 line 1l credit from a cooperative,
+ * estate, or trust (passThroughEin set), from the statement the entity provides:
+ * "If you are allocated a small agri-biodiesel producer credit from a
+ * pass-through entity, the entity must tell you the number of gallons for which
+ * it claimed the credit and its productive capacity for agri-biodiesel"
+ * (irs-8864-inst-2025::sec::line-10::b01; section 40A(e)(3)).
+ */
+export interface StatedBiodieselCreditAnswer {
+  /* The statement for the small agri-biodiesel producer credit; absent when the allocation has none. */
+  agriBiodiesel?: { gallons: number; productiveCapacityGallons: number };
+}
+
+const STATED_ANSWER_PREFIX = "stated_biodiesel_credit.";
+
+/* The agri-biodiesel statement answer of one stated pass-through line 1l credit, by its fact key; category other. */
+export const makeStatedBiodieselCreditKey = (creditKey: string): string =>
+  `${STATED_ANSWER_PREFIX}${creditKey}`;
+
+export function isStatedBiodieselCreditAnswer(
+  value: unknown,
+): value is StatedBiodieselCreditAnswer {
+  if (typeof value !== "object" || value === null) return false;
+  const answer = value as Record<string, unknown>;
+  if (answer.agriBiodiesel === undefined) return true;
+  return isAgriBiodieselStatement(answer.agriBiodiesel);
+}
+
+/* The agri-biodiesel statements of stated pass-through line 1l credits recorded, by credit key. */
+export function statedAgriBiodieselStatements(
+  facts: ReadonlyArray<FactRow>,
+): Array<{ creditKey: string; gallons: number; productiveCapacityGallons: number }> {
+  const creditKeys = new Set(
+    getGeneralBusinessCreditFacts(facts)
+      .filter(({ value }) => value.line === "1l" && value.passThroughEin !== undefined)
+      .map(({ key }) => key),
+  );
+  return facts.flatMap((row) => {
+    if (row.category !== "other" || !row.key.startsWith(STATED_ANSWER_PREFIX)) return [];
+    const creditKey = row.key.slice(STATED_ANSWER_PREFIX.length);
+    if (!creditKeys.has(creditKey) || !isStatedBiodieselCreditAnswer(row.value)) return [];
+    const statement = row.value.agriBiodiesel;
+    return statement === undefined ? [] : [{ creditKey, ...statement }];
   });
 }
