@@ -6,9 +6,15 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  RENTAL_KEYS,
   SPOUSE_KEYS,
   makeAmericanSamoaExclusionFactKey,
   makeBusinessFactKey,
+  makeBusinessPropertySaleFactKey,
+  makeFarmFactKey,
+  makeRentalFactKey,
+  makeTipsFactKey,
+  makeUncollectedWagesFactKey,
   type AmericanSamoaExclusionFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -342,5 +348,197 @@ describe("Form 4563 and the other taxes", () => {
       unsupported: true,
     });
     expect(alimonyGap({ mustFile: files, form4563Filers: [] })).toBeUndefined();
+  });
+});
+
+describe("Form 4563 law audit fixes", () => {
+  it("4563-F1: zero-net Schedule C raises the gross-income gap on Form 1040 line 12e", () => {
+    const business = row("self_employment", makeBusinessFactKey("zero-net-craft"), {
+      owner: "taxpayer",
+      activity: "Craft sales",
+      name: "Zero Net Craft",
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 300,
+      expenses: { supplies: 300 },
+    });
+    const run = evaluate([...beryllaFacts, business]);
+    expect(run.files("schedule-c")).toBe(true);
+    expect(run.value("schedule-1", "0.line.3")).toBe(0);
+    expect(run.field("form-1040", "line.12e")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("4563-F1: Schedule E rental whose loss is disallowed by Form 8582 (net $0) raises the gross-income gap", () => {
+    const rentalFacts = [
+      row("rental", RENTAL_KEYS.paymentsRequire1099, false),
+      row("rental", RENTAL_KEYS.realEstateProfessional, false),
+      row("rental", makeRentalFactKey("hilo-cottage"), {
+        owner: "taxpayer",
+        propertyType: "single_family",
+        address: { street: "1 Banyan Dr", city: "Hilo", state: "HI", zip: "96720" },
+        fairRentalDays: 365,
+        personalUseDays: 0,
+        rentsReceived: 40000,
+        expenses: { repairs: 45000 },
+        allInvestmentAtRisk: true,
+        activeParticipation: false,
+      }),
+    ];
+    const run = evaluate([...beryllaFacts, ...rentalFacts]);
+    expect(run.files("schedule-e")).toBe(true);
+    expect(run.value("schedule-1", "0.line.5")).toBe(0);
+    expect(run.field("form-1040", "line.12e")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("4563-F1: zero-net Schedule F raises the gross-income gap on Form 1040 line 12e", () => {
+    const farm = row("self_employment", makeFarmFactKey("kona-coffee"), {
+      owner: "taxpayer",
+      activity: "Coffee",
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      paymentsRequire1099: false,
+      productSales: 500,
+      expenses: { supplies: 500 },
+    });
+    const run = evaluate([...beryllaFacts, farm]);
+    expect(run.files("schedule-f")).toBe(true);
+    expect(run.value("schedule-1", "0.line.6")).toBe(0);
+    expect(run.field("form-1040", "line.12e")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("4563-F1: zero-net Form 4797 raises the gross-income gap on Form 1040 line 12e", () => {
+    const sale = row("other", makeBusinessPropertySaleFactKey("tractor"), {
+      description: "Tractor",
+      kind: "section_1245",
+      dateAcquired: "2024-08-01",
+      dateSold: "2025-05-01",
+      grossSalesPrice: 1000,
+      costOrOtherBasis: 1000,
+    });
+    const run = evaluate([...beryllaFacts, sale]);
+    expect(run.files("form-4797")).toBe(true);
+    expect(run.value("schedule-1", "0.line.4")).toBe(0);
+    expect(run.field("form-1040", "line.12e")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("4563-F2: sub-threshold excluded SE profit plus sub-threshold U.S. Schedule C reaching $400 net triggers SE tax and deduction gaps", () => {
+    const usBusiness = row("self_employment", makeBusinessFactKey("hilo-consult"), {
+      owner: "taxpayer",
+      activity: "Consulting",
+      name: "Hilo Consult",
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 400,
+      expenses: { supplies: 100 },
+    });
+    const run = evaluate([
+      ...withoutExclusion,
+      exclusion({ business: { amount: 300, grossIncome: 1000 }, farm: undefined }),
+      usBusiness,
+    ]);
+    expect(run.files("schedule-se")).toBe(false);
+    expect(run.files("schedule-2")).toBe(true);
+    expect(run.field("schedule-2", "0.line.4_self_employment_tax")).toMatchObject(UNSUPPORTED);
+    expect(run.field("schedule-2", "1.line.21_total_other_taxes")).toMatchObject(UNSUPPORTED);
+    expect(run.field("form-1040", "line.23")).toMatchObject(UNSUPPORTED);
+    expect(run.field("form-1040", "line.24")).toMatchObject(UNSUPPORTED);
+    expect(run.field("schedule-1", "1.line.15")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("4563-F2: sub-threshold excluded SE plus sub-threshold U.S. Schedule C still under $400 net raises no gap", () => {
+    const usBusiness = row("self_employment", makeBusinessFactKey("hilo-consult"), {
+      owner: "taxpayer",
+      activity: "Consulting",
+      name: "Hilo Consult",
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 200,
+      expenses: {},
+    });
+    const run = evaluate([
+      ...withoutExclusion,
+      exclusion({ business: { amount: 200, grossIncome: 800 }, farm: undefined }),
+      usBusiness,
+    ]);
+    expect(run.files("schedule-se")).toBe(false);
+    expect(run.files("schedule-2")).toBe(false);
+    expect(run.value("schedule-1", "1.line.15")).toBeUndefined();
+  });
+
+  it("4563-F3: W-2AS Medicare wages plus Form 4137 line 6 tips over $200,000 triggers Additional Medicare Tax gap", () => {
+    const tips = row("wages", makeTipsFactKey("harbor-cafe"), {
+      employerName: "Harbor Cafe",
+      employerEin: "00-0000001",
+      tipsReceived: 20000,
+      tipsReported: 0,
+    });
+    const run = evaluate([
+      ...withoutExclusion,
+      exclusion({ wages: { amount: 190000, medicareWages: 190000 } }),
+      tips,
+    ]);
+    expect(run.files("form-4137")).toBe(true);
+    expect(run.files("form-8959")).toBe(false);
+    expect(run.files("schedule-2")).toBe(true);
+    expect(run.field("schedule-2", "0.line.11_additional_medicare_tax")).toMatchObject(UNSUPPORTED);
+    expect(run.field("schedule-2", "1.line.21_total_other_taxes")).toMatchObject(UNSUPPORTED);
+    expect(run.field("form-1040", "line.23")).toMatchObject(UNSUPPORTED);
+    expect(run.field("form-1040", "line.24")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("4563-F3: W-2AS Medicare wages plus Form 8919 line 6 wages over $200,000 triggers Additional Medicare Tax gap", () => {
+    const firm = row("wages", makeUncollectedWagesFactKey("pacific-ops"), {
+      firmName: "Pacific Ops LLC",
+      firmTin: "00-0000002",
+      reasonCode: "G",
+      received1099: false,
+      wages: 20000,
+    });
+    const run = evaluate([
+      ...withoutExclusion,
+      exclusion({ wages: { amount: 190000, medicareWages: 190000 } }),
+      firm,
+    ]);
+    expect(run.files("form-8919")).toBe(true);
+    expect(run.files("form-8959")).toBe(false);
+    expect(run.files("schedule-2")).toBe(true);
+    expect(run.field("schedule-2", "0.line.11_additional_medicare_tax")).toMatchObject(UNSUPPORTED);
+    expect(run.field("schedule-2", "1.line.21_total_other_taxes")).toMatchObject(UNSUPPORTED);
+    expect(run.field("form-1040", "line.23")).toMatchObject(UNSUPPORTED);
+    expect(run.field("form-1040", "line.24")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("4563-F3: W-2AS Medicare wages plus Form 4137 tips and Form 8919 wages under $200,000 raises no gap", () => {
+    const tips = row("wages", makeTipsFactKey("harbor-cafe"), {
+      employerName: "Harbor Cafe",
+      employerEin: "00-0000001",
+      tipsReceived: 10000,
+      tipsReported: 0,
+    });
+    const firm = row("wages", makeUncollectedWagesFactKey("pacific-ops"), {
+      firmName: "Pacific Ops LLC",
+      firmTin: "00-0000002",
+      reasonCode: "G",
+      received1099: false,
+      wages: 5000,
+    });
+    const run = evaluate([
+      ...withoutExclusion,
+      exclusion({ wages: { amount: 180000, medicareWages: 180000 } }),
+      tips,
+      firm,
+    ]);
+    expect(run.field("schedule-2", "0.line.11_additional_medicare_tax")).not.toMatchObject(
+      UNSUPPORTED,
+    );
   });
 });

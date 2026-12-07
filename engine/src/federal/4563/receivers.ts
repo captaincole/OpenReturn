@@ -9,6 +9,10 @@ import { numberOrBlank, sum } from "../../money.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { files2555 } from "../2555/results.js";
+import type { Form4137FilingInfo } from "../4137/filingInfo.js";
+import { resolve4137Info } from "../4137/resolveInfo.js";
+import type { Form8919FilingInfo } from "../8919/filingInfo.js";
+import { resolve8919Info } from "../8919/resolveInfo.js";
 import type { Form8959FilingInfo } from "../8959/filingInfo.js";
 import { ADDITIONAL_MEDICARE_THRESHOLDS, SINGLE_W2_MEDICARE_WAGES_LIMIT } from "../8959/lines.js";
 import { resolve8959Info } from "../8959/resolveInfo.js";
@@ -23,7 +27,11 @@ import { excludedGrossIncomeTotal, excludesIncome, files4563, form4563Waits } fr
 /* Any form's accessor: full field ids ("form-1040.line.1z") resolve from every form. */
 export type ReturnAccessor = { readonly [fieldId: string]: unknown };
 type Result = number | Unsupported | undefined;
-type Info = Form4563FilingInfo & ScheduleSEFilingInfo & Form8959FilingInfo;
+type Info = Form4563FilingInfo &
+  ScheduleSEFilingInfo &
+  Form8959FilingInfo &
+  Pick<Form4137FilingInfo, "tipsSubjectToMedicareTotal"> &
+  Pick<Form8919FilingInfo, "uncollectedWagesTotal">;
 
 const GROSS_INCOME_GAP =
   "Form 4563 excludes income, so the standard deduction is shared by gross income (Pub. 570, chapter 4, Standard Deduction), and this return has income whose gross income the engine does not figure: a business, rental, farm or Form 4797 amount, a Schedule D, a net operating loss, or Form 2555.";
@@ -40,6 +48,8 @@ const SELF_EMPLOYMENT_DEDUCTION_GAP =
 const ADDITIONAL_MEDICARE_GAP =
   "Form 4563 excludes wages from Form W-2AS, whose Medicare wages count on Form 8959 (irs-8959-inst-2025::sec::future-developments::b01), and with them the Medicare wages and self-employment income pass the threshold, or one W-2AS has more than $200,000 of Medicare wages, so Form 8959 files and its withholding is a payment (irs-8959-inst-2025::sec::who-must-file::b01); the engine does not add excluded wages or their withholding to Form 8959.";
 
+/* Forms whose gross income differs from the net amount on Form 1040 or Schedule 1. */
+const NET_FORMS = ["schedule-d", "schedule-c", "schedule-e", "schedule-f", "form-4797"] as const;
 /* Schedule 1 lines whose gross income differs from the amount: business, Form 4797, rental, farm, NOL. */
 const NET_LINES = [
   "schedule-1.0.line.3",
@@ -63,12 +73,13 @@ const GROSS_LINES = [
 /*
  * Gross income subject to U.S. income tax: Form 1040 lines 1z to 8 when each
  * is gross income as it prints. Not with a Schedule D ("Gross income includes
- * gains, but not losses"), a business, rental or farm amount ("Gross income
- * from a business means ... Schedule C, line 7"), a negative line or Form 2555.
+ * gains, but not losses"), a business, rental, farm or Form 4797 (even when it
+ * nets to $0), an NOL, a negative line, or Form 2555.
  */
 export function usGrossIncome(form: ReturnAccessor, info: Form4563FilingInfo): Result {
   const netLine = NET_LINES.some((id) => (numberOrBlank(form[id]) ?? 0) !== 0);
-  if (files2555(info) || info.mustFile?.["schedule-d"]?.value === true || netLine) {
+  const netForm = NET_FORMS.some((formId) => info.mustFile?.[formId]?.value === true);
+  if (files2555(info) || netForm || netLine) {
     return unsupported(GROSS_INCOME_GAP);
   }
   const lines = GROSS_LINES.map((id) => numberOrBlank(form[id]));
@@ -107,28 +118,40 @@ const filers = (info: Form4563FilingInfo) => (files4563(info) ? (info.form4563Fi
 
 /* The people who file a Schedule SE (federal/schedule-se/copies.ts). */
 const scheduleSEOwners = (info: Info) => new Set(filersOf(info).map((person) => person.owner));
+const personOf = (info: Info, owner: "taxpayer" | "spouse") =>
+  info.scheduleSEPeople?.find((person) => person.owner === owner);
 
 /*
- * Schedule 2 line 4: a gap when a person owes self-employment tax on excluded
- * income, or when excluded self-employment income meets that person's
- * Schedule SE. With neither, the excluded income adds no tax.
+ * Schedule 2 line 4: a gap when a person's combined self-employment income
+ * (excluded plus U.S. Schedule C/F line 3) reaches $400 net earnings, or when
+ * excluded self-employment income meets that person's Schedule SE. With
+ * neither, the excluded income adds no tax.
  */
 export function selfEmploymentTaxGap(info: Info): Unsupported | undefined {
   const owners = scheduleSEOwners(info);
   const gap = filers(info).some((filer) => {
     const excluded = excludedSelfEmployment(filer.lines);
     if (excluded === 0) return false;
-    return owesSelfEmploymentTax(excluded) || owners.has(filer.owner);
+    const person = personOf(info, filer.owner);
+    return owners.has(filer.owner) || owesSelfEmploymentTax(sum(excluded, person?.line3));
   });
   return gap ? unsupported(SELF_EMPLOYMENT_GAP) : undefined;
 }
 
-/* Schedule 1 line 15: a gap when a person's excluded self-employment income meets that person's Schedule SE. */
+/*
+ * Schedule 1 line 15: a gap when a person's excluded self-employment income
+ * meets that person's Schedule SE, or combines with positive U.S. Schedule
+ * C/F profit to reach $400 net earnings (the U.S. share is deductible).
+ */
 export function selfEmploymentDeductionGap(info: Info): Unsupported | undefined {
   const owners = scheduleSEOwners(info);
-  const gap = filers(info).some(
-    (filer) => owners.has(filer.owner) && excludedSelfEmployment(filer.lines) !== 0,
-  );
+  const gap = filers(info).some((filer) => {
+    const excluded = excludedSelfEmployment(filer.lines);
+    if (excluded === 0) return false;
+    if (owners.has(filer.owner)) return true;
+    const line3 = personOf(info, filer.owner)?.line3;
+    return (line3 ?? 0) > 0 && owesSelfEmploymentTax(sum(excluded, line3));
+  });
   return gap ? unsupported(SELF_EMPLOYMENT_DEDUCTION_GAP) : undefined;
 }
 
@@ -146,10 +169,14 @@ export const otherTaxesGap = (info: Info): Unsupported | undefined =>
 export function form4563ReachesSchedule2(inputs: ResolverInputs): boolean {
   const form4563 = resolve4563Info(inputs);
   const form8959 = resolve8959Info(inputs);
+  const form4137 = resolve4137Info(inputs);
+  const form8919 = resolve8919Info(inputs);
   const scheduleSE = resolveScheduleSEInfo(inputs);
   const info: Info = {
     ...form8959,
     ...scheduleSE,
+    tipsSubjectToMedicareTotal: form4137.tipsSubjectToMedicareTotal,
+    uncollectedWagesTotal: form8919.uncollectedWagesTotal,
     form4563Filers: form4563.form4563Filers,
     mustFile: { ...form8959.mustFile, ...scheduleSE.mustFile, ...form4563.mustFile },
     filingStatus: filingStatusOf(inputs),
@@ -185,6 +212,12 @@ export function additionalMedicareGap(info: Info): Unsupported | undefined {
     return unsupported(ADDITIONAL_MEDICARE_GAP);
   }
   const threshold = ADDITIONAL_MEDICARE_THRESHOLDS[info.filingStatus];
-  const total = sum(excluded, info.w2MedicareWagesTotal, selfEmploymentIncome(info));
+  const total = sum(
+    excluded,
+    info.w2MedicareWagesTotal,
+    info.tipsSubjectToMedicareTotal,
+    info.uncollectedWagesTotal,
+    selfEmploymentIncome(info),
+  );
   return total > threshold ? unsupported(ADDITIONAL_MEDICARE_GAP) : undefined;
 }
