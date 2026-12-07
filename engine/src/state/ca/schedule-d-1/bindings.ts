@@ -4,7 +4,7 @@ import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { printedDate } from "../../../federal/4797/dates.js";
 import type { PartIVColumn } from "../../../federal/4797/lines.js";
 import type { PartIIIColumn, SaleRow } from "../../../federal/4797/properties.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -275,7 +275,7 @@ export function register(): void {
       ...partIVBindings(),
       ...PART_I_AND_II,
       "0.header.taxpayer_name": (_, info) =>
-        info.scheduleD1 || info.scheduleD1Gap ? namesOnReturn(info) : undefined,
+        info.scheduleD1 || info.scheduleD1Gap ? namesOnCaliforniaReturn(info) : undefined,
       "0.header.taxpayer_id_number": (_, info) =>
         info.scheduleD1 || info.scheduleD1Gap ? info.taxpayerSSN : undefined,
     }),

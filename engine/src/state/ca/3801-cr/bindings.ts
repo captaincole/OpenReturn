@@ -7,7 +7,7 @@
 import { defineForm, type FormAccessor } from "../../../defineForm.js";
 import type { Carryover } from "../../../federal/3800/credits.js";
 import { splitDescription } from "../../../federal/8582-cr/bindings.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { roundDollars, sum } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
@@ -114,7 +114,7 @@ const PART_IV: Record<string, Rule> = {
 };
 
 export const form3801CRBindings = (): Record<string, Rule> => ({
-  "0.header.name": (_, info) => namesOnReturn(info),
+  "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
   // A joint return shows the SSN listed first on Form 540, the taxpayer's.
   "0.header.taxpayer_id_number": (_, info) => info.taxpayerSSN,
   ...Object.fromEntries(LINE_FIELDS.map(([fieldId, line]) => [fieldId, lineRule(line)])),

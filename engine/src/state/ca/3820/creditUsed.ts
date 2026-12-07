@@ -38,8 +38,8 @@ export type ReadField = (fieldId: string) => unknown;
 export type Info = Form3820FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
-/* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
-const LAST_SECTION_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_SECTION_A2_LINE = 9;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3820 = (info: BaseFilingInfo) => files(info, "form-3820");
@@ -69,7 +69,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3820-inst-2025::sec::e-limitations::b03), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "The Section A2 credits that come before code 246 fill Schedule P (540) lines 6 to 8, so code 246 goes on line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before code 246, so code 246 needs a continuation statement, which the engine does not write.",
 );
 const PERIOD_OUTSIDE_TAX_YEAR = unsupported(
   "A Worksheet I period is not inside calendar year 2025; the engine figures a calendar-year 2025 return, and a period that spans two years has two minimum wages (ca-3820-inst-2025::sec::instructions-for-worksheet-i-qualified-employment-compensation-expenditures::b03).",

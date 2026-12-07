@@ -1,7 +1,7 @@
 /* Schedule G-1 rules, written by hand from ca-540-sched-g1-inst-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -63,7 +63,7 @@ export function ratioText(value: number): string {
 /* Every Schedule G-1 binding; the unit tests evaluate them without the engine. */
 export function scheduleG1Bindings(): Bindings {
   return {
-    "0.header.name": (_, info) => namesOnReturn(info),
+    "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn_itin_or_fein": (_, info) => info.taxpayerSSN,
     // Part I, from the taxpayer's answers (the blank form, lines 1 to 5).
     "0.line.1_entire_balance_distribution": answer((answers) => answers.entireBalance),

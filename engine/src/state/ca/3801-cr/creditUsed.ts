@@ -7,7 +7,7 @@
  * (ca-3801cr-inst-2025::sec::e-passive-activity-credit-carryovers::b01):
  * Schedule P (540) Section B2 for codes 172, 183 and 185
  * (ca-540-sched-p-inst-2025::sec::credit-table::b02, ::b03, ::b06). Form 540
- * lines 43 to 45, Schedule P (540) lines 16 to 18, Schedule S line 2 and FTB
+ * lines 43 to 45, Schedule P (540) lines 16 to 19, Schedule S line 2 and FTB
  * 3804-CR read them here. When FTB 3523 files, the research credit's row is
  * its line 38; while FTB 3521 files, the low-income housing credit's amount is
  * its line 11 (passiveCreditsAllowed). `read` takes a full field id.
@@ -72,11 +72,11 @@ export const LINE_16 = "form-3801-cr.0.line.16_smaller_of_8_or_15";
 export const LINE_17 = "form-3801-cr.1.line.17_passive_activity_credits_allowed";
 
 /* Schedule P (540) Section B2 rows the passive credits fill, one code each. */
-export const SECTION_B2_LINES = [16, 17, 18] as const;
+export const SECTION_B2_LINES = [16, 17, 18, 19] as const;
 
-/* Schedule P (540) has lines 16 to 18 for these credits; line 19 is not modeled. */
+/* Schedule P (540) has four coded lines (16 to 19) for these credits; no continuation statement is modeled. */
 export const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture credits (FTB 3541) and the passive credits need more than the three Section B2 lines 16 to 18 the engine fills.",
+  "The Section B2 credits need more than the four coded lines 16 to 19 on Schedule P (540); the engine writes no continuation statement for the rest.",
 );
 
 const PUBLICLY_TRADED_GAP = unsupported(
@@ -248,7 +248,7 @@ export interface PassiveCreditUsed extends PassiveCreditTaken {
 export const sectionB2UsedField = (line: number) => `schedule-p.3.part3.${line}_credit_used_col_b`;
 
 /*
- * The credits taken. With Schedule P (540), column (b) of lines 16 to 18
+ * The credits taken. With Schedule P (540), column (b) of lines 16 to 19
  * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01). Without it,
  * each credit in turn up to the tax left after the credits before Section B2:
  * the same column (b) rule (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01).

@@ -8,7 +8,7 @@
  */
 
 import { defineForm, type FormSpec } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { SSN } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { fromContext } from "./context.js";
@@ -62,7 +62,7 @@ function side1Bindings(): Record<string, Fn> {
 /* Every FTB 3801 binding; the unit tests evaluate them without the engine. */
 export function form3801Bindings(): Bindings {
   const bindings: Record<string, Fn> = {
-    "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+    "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
     // A joint return shows the SSN listed first on the return, the taxpayer's.
     "0.header.ssn": (_, info) => info.taxpayerSSN,
     ...side1Bindings(),

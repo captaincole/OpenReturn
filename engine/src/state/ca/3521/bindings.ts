@@ -10,7 +10,7 @@
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { isGap, type Cell } from "../../../federal/3800/cells.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import {
   lowIncomeHousingAllowedByPassiveRules,
   passiveCreditsUsed,
@@ -135,7 +135,7 @@ const partII: Bindings = {
  */
 const header: Bindings = {
   "0.header.id_number_type": (_, info) => (info.form3521 ? "ssn_or_itin" : undefined),
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.id_number": (_, info) => info.taxpayerSSN,
   "0.header.building_identification_number": (_, info) => headerBuildingNumber(info),
   "0.header.sos_file_number": () => undefined,

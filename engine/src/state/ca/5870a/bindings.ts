@@ -1,7 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { ein } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
@@ -34,7 +34,7 @@ function feinOf(raw: string): string | undefined {
 /* MANUAL EDIT: the header (ca-5870a-face-2025::sec::face-header::b01). */
 function headerBindings(): Bindings {
   return {
-    "0.header.name": (_, info) => namesOnReturn(info),
+    "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
     // The beneficiary's number, the spouse's when the spouse is the beneficiary (QUESTIONS.md).
     "0.header.ssn_or_itin": answerOf((copy, info) =>
       copy.beneficiary === "spouse" ? info.spouseSSN : info.taxpayerSSN,

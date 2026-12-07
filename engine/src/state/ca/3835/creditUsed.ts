@@ -2,7 +2,7 @@
  * The State Historic Rehabilitation Tax Credit the return takes: FTB 3835
  * line 5a, code 243 in Schedule P (540) Section B2 ("Offset Tax in Section:
  * B2", ca-540-sched-p-inst-2025::sec::credit-table::b03). Form 540 lines 43 to
- * 45, Schedule P (540) lines 16 to 18, Schedule S line 2, FTB 3503, FTB
+ * 45, Schedule P (540) lines 16 to 19, Schedule S line 2, FTB 3503, FTB
  * 3801-CR and FTB 3804-CR read it here. `read` takes a full field id.
  *
  * In Section B2 the credit comes after FTB 3592's College Access Tax Credit
@@ -60,8 +60,8 @@ export type Info = Form3835FilingInfo & Form3592Info;
 
 export { HISTORIC_REHAB_CREDIT_CODE, HISTORIC_REHAB_CREDIT_NAME };
 
-/* Schedule P (540) Section B2 has lines 16 to 18 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
-const SECTION_B2_LAST_LINE = 18;
+/* Schedule P (540) Section B2 has four coded lines: lines 16 to 19 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
+const SECTION_B2_LAST_LINE = 19;
 const LINE_35 = "form-540.line.35_total_tax_after_credits";
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
@@ -86,7 +86,7 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3835-inst-2025::sec::general-information::b01, ::line-5c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the State Historic Rehabilitation Tax Credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture, enterprise zone, TTA and College Access credits fill Schedule P (540) lines 16 to 18, so the State Historic Rehabilitation Tax Credit needs line 19, which the engine does not fill.",
+  "The motion picture, enterprise zone, TTA, California Competes and College Access credits fill Schedule P (540) lines 16 to 19, so the State Historic Rehabilitation Tax Credit needs a continuation statement, which the engine does not write.",
 );
 
 /* A second confirmation number requires a separate FTB 3835 regardless of this form's line 4. */
@@ -324,7 +324,7 @@ export function historicRehabScheduleLine(
   if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
   const before = collegeAccessScheduleLine(read, info);
   if (before === undefined) return undefined;
-  // A gap of the College Access line means lines 16 to 18 are full before it.
+  // A gap of the College Access line means lines 16 to 19 are full before it.
   if (isGap(before)) return TOO_MANY_B2_CREDITS;
   const line = before + collegeAccess;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;

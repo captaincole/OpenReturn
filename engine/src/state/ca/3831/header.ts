@@ -14,7 +14,7 @@
  */
 
 import type { BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Form3831FilingInfo } from "./filingInfo.js";
 import type { Form3831 } from "./types.js";
 
@@ -60,7 +60,7 @@ function generatorOf(info: Info): Generator | undefined {
 export const header: Bindings = {
   "0.header.id_number_type": (_, info) => (info.form3831 ? "ssn_or_itin" : undefined),
   "0.header.id_number": (_, info) => info.taxpayerSSN,
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
   "0.header.generating_taxpayer_id_number_type": (_, info) => generatorOf(info)?.idType,
   "0.header.generating_taxpayer_id_number": (_, info) => generatorOf(info)?.id,

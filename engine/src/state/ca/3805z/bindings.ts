@@ -10,7 +10,7 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { isUnsupportedResult } from "../3801/context.js";
@@ -68,7 +68,7 @@ const operatorItem = <T>(pick: (business: EnterpriseZoneBusiness) => T | undefin
 const header: Bindings = {
   "0.header.identification_number_type": () => "ssn_or_itin",
   "0.header.identification_number": (_, info) => info.taxpayerSSN,
-  "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+  "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
   "0.header.a_entity_type": (_, info) => enterpriseZoneReturnGap(info) ?? "individual",
   "0.header.b_ez_business_name": fromBusiness((business) => business.name),

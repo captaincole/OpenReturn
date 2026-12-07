@@ -158,7 +158,7 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * the DECISION in 3808/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
  * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
  * 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's Section A2
- * credits (the DECISION in 3540/repealedCredits.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
+ * credits (the DECISION in 3540/repealedCredits.ts), line 10 (prior year AMT), lines 16 to 19 (FTB 3541's
  * other film credits, FTB 3805Z's enterprise zone credit, FTB 3809's TTA
  * credit, FTB 3531's California Competes Tax Credit, code 233, FTB 3592's
  * College Access Tax Credit, code 235, FTB 3835's State

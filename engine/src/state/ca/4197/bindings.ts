@@ -5,7 +5,7 @@
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { CA_CANNABIS_CODE } from "../../../facts/index.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
 import { cannabisEquityClaimedOwn } from "../3821/creditUsed.js";
@@ -111,7 +111,7 @@ export function form4197Bindings(): Bindings {
     "0.header.id_number_type": (_, info) =>
       info.taxpayerSSN === undefined ? undefined : "ssn_or_itin",
     "0.header.id_number": (_, info) => info.taxpayerSSN,
-    "0.header.name_on_return": (_, info) => namesOnReturn(info),
+    "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.sos_file_number": () => undefined,
     ...(partIBindings() as Bindings),
     ...(partIIBindings() as Bindings),
