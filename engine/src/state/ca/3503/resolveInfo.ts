@@ -184,6 +184,7 @@ export function resolve3503Info(inputs: ResolverInputs): Form3503FilingInfo {
   );
   const rows = passThroughRowsOf(inputs);
   const carryover = num(inputs, CA_NATURAL_HERITAGE_KEYS.carryover);
+  const hasCarryover = (carryover ?? 0) > 0;
   return {
     mustFile: { "form-3503": resolution },
     missingInputs: { "form-3503": missingOf(contributions, rows, carryover) },
@@ -191,6 +192,11 @@ export function resolve3503Info(inputs: ResolverInputs): Form3503FilingInfo {
       contributions,
       passThroughRows: rows,
       carryover: carryover === undefined ? undefined : Math.max(0, carryover),
+      carryoverThroughDisregardedEntity:
+        hasCarryover &&
+        inputs.factByKey.get(CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity) === true,
+      carryoverPre2015:
+        hasCarryover && inputs.factByKey.get(CA_NATURAL_HERITAGE_KEYS.carryoverPre2015) === true,
     },
   };
 }

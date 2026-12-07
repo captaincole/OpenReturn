@@ -16,8 +16,11 @@ import {
   type CaNaturalHeritageContributionFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
+import { isGap } from "../../../../../src/federal/3800/cells.js";
 import { evaluateScenario } from "../../../../../src/index.js";
+import { LINE_12_SUBTRACTIONS_GAP } from "../../../../../src/state/ca/schedule-ca/naturalHeritage.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { annouraScenario } from "../../../../scenarios/synthetic/annoura/index.js";
 import { kariScenario as base } from "../../../../scenarios/synthetic/kari/index.js";
 
 const GIFT_KEY = makeNoncashGiftFactKey("deer-creek-parcel");
@@ -273,6 +276,88 @@ describe("FTB 3503 gaps", () => {
       /50% of federal AGI/,
     );
   });
+
+  it("a prior-year carryover from a disregarded entity makes line 7a a gap (3503-F2)", () => {
+    const gapRun = evaluate([
+      ...facts({ drop: isHeritageKey }),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 10_000),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity, true),
+    ]);
+    expect(gapRun.line("5_credit_carryover_prior_year")).toBe(10_000);
+    expect(gapRun.line("6_total_available_credit")).toBe(10_000);
+    expect(isGap(gapRun.field("form-3503", "0.line.7a_credit_claimed"))).toBe(true);
+    expect(reasonOf(gapRun.field("form-3503", "0.line.7a_credit_claimed"))).toContain(
+      "s17039::g-2",
+    );
+    expect(isGap(gapRun.field("form-3503", "0.line.8_credit_carryover_future_years"))).toBe(true);
+    expect(isGap(gapRun.field("form-540", "line.43_credit_amount"))).toBe(true);
+
+    const directRun = evaluate([
+      ...facts({ drop: isHeritageKey }),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 10_000),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity, false),
+    ]);
+    expect(directRun.missing).toEqual([]);
+    expect(directRun.line("7a_credit_claimed")).toBe(10_000);
+  });
+
+  it("a pre-2015 prior-year carryover makes lines 5 to 8 gaps (3503-F3)", () => {
+    const pre2015Run = evaluate([
+      ...facts({ drop: isHeritageKey }),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 5_000),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverPre2015, true),
+    ]);
+    expect(isGap(pre2015Run.field("form-3503", "0.line.5_credit_carryover_prior_year"))).toBe(true);
+    expect(
+      reasonOf(pre2015Run.field("form-3503", "0.line.5_credit_carryover_prior_year")),
+    ).toContain("s17053.30::d");
+    expect(isGap(pre2015Run.field("form-3503", "0.line.6_total_available_credit"))).toBe(true);
+    expect(isGap(pre2015Run.field("form-3503", "0.line.7a_credit_claimed"))).toBe(true);
+    expect(isGap(pre2015Run.field("form-3503", "0.line.7c_credit_elected_refundable"))).toBe(true);
+    expect(isGap(pre2015Run.field("form-3503", "0.line.8_credit_carryover_future_years"))).toBe(
+      true,
+    );
+    expect(isGap(pre2015Run.field("form-540", "line.43_credit_amount"))).toBe(true);
+
+    const post2015Run = evaluate([
+      ...facts({ drop: isHeritageKey }),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 5_000),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverPre2015, false),
+    ]);
+    expect(post2015Run.missing).toEqual([]);
+    expect(post2015Run.line("5_credit_carryover_prior_year")).toBe(5_000);
+    expect(post2015Run.line("7a_credit_claimed")).toBe(5_000);
+
+    const zeroCarryover = evaluate(
+      facts({
+        add: [
+          row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 0),
+          row("other", CA_NATURAL_HERITAGE_KEYS.carryoverPre2015, true),
+        ],
+      }),
+    );
+    expect(zeroCarryover.line("5_credit_carryover_prior_year")).toBe(0);
+  });
+});
+
+describe("FTB 3503 header", () => {
+  it("names both partners on a joint California return of registered domestic partners (3503-F4)", () => {
+    const run = evaluate(
+      [
+        ...annouraScenario.facts,
+        {
+          ...row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 1000),
+          userId: annouraScenario.userId,
+          taxYear: annouraScenario.taxYear,
+        },
+      ],
+      annouraScenario.decisions,
+    );
+    expect(run.files("form-3503")).toBe(true);
+    expect(run.value("form-3503", "0.header.name_on_return")).toBe(
+      "Annoura Selwyn & Alliandre Tremaine",
+    );
+  });
 });
 
 /*
@@ -314,6 +399,67 @@ describe("Schedule CA (540) and the federal deduction", () => {
     expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(67500);
     expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(67500);
     expect(run.value("schedule-ca", "5.page2.charity_14_subtractions")).toBe(67500);
+  });
+
+  it("federal 30% limit capping Schedule A line 12 with other noncash gifts makes Schedule CA lines 12 and 14 column B a gap (3503-F1)", () => {
+    const w2 = base.facts.find((fact) => fact.category === "wages") as TaxFactRow;
+    const w2100k = {
+      ...w2,
+      value: { ...(w2.value as Record<string, unknown>), box1: 100_000, box16: 100_000 },
+    };
+    const gift = baseFact(GIFT_KEY);
+    const wcbLand100k = {
+      ...gift,
+      value: {
+        ...(gift.value as Record<string, unknown>),
+        costBasis: 20_000,
+        fairMarketValue: 100_000,
+        stateTaxCredit: 55_000,
+      },
+    };
+    const stock20k = row("charitable", makeNoncashGiftFactKey("public-stock"), {
+      ...(gift.value as Record<string, unknown>),
+      propertyType: "publicly_traded_security",
+      description: "Appreciated public stock",
+      costBasis: 5_000,
+      fairMarketValue: 20_000,
+      dateAcquired: "01/15/2020",
+      fiftyPercentOrganization: true,
+      stateTaxCredit: undefined,
+    });
+    const run = evaluate(
+      facts({
+        add: [
+          w2100k,
+          wcbLand100k,
+          stock20k,
+          contribution({ fairMarketValue: 100_000 }),
+          row("charitable", "charitable.cash", 0),
+        ],
+      }),
+    );
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(30_000);
+    expect(run.value("schedule-a", "0.line.14_total_gifts")).toBe(30_000);
+    const line12ColB = run.field("schedule-ca", "5.page2.charity_12_subtractions");
+    const line14ColB = run.field("schedule-ca", "5.page2.charity_14_subtractions");
+    expect(isGap(line12ColB)).toBe(true);
+    expect(reasonOf(line12ColB)).not.toBe(LINE_12_SUBTRACTIONS_GAP);
+    expect(isGap(line14ColB)).toBe(true);
+    expect(reasonOf(line14ColB)).toBe(reasonOf(line12ColB));
+
+    // With no other noncash gifts, capping Schedule A line 12 at $30,000 still leaves $0 for CA.
+    const wcbOnly = evaluate(
+      facts({
+        add: [
+          w2100k,
+          wcbLand100k,
+          contribution({ fairMarketValue: 100_000 }),
+          row("charitable", "charitable.cash", 0),
+        ],
+      }),
+    );
+    expect(wcbOnly.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(30_000);
+    expect(wcbOnly.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(30_000);
   });
 
   it("no FTB 3503 facts, nothing changes: main's reasons and the full deduction", () => {

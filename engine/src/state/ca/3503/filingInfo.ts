@@ -38,6 +38,10 @@ export interface NaturalHeritageInputs {
   passThroughRows: NaturalHeritagePassThroughRow[];
   /* Line 5; undefined while it waits. */
   carryover?: number;
+  /* The prior-year carryover came from a disregarded entity (R&TC 17039(g)(2)). */
+  carryoverThroughDisregardedEntity: boolean;
+  /* The prior-year carryover includes a credit generated before January 1, 2015 (R&TC 17053.30(d)). */
+  carryoverPre2015: boolean;
 }
 
 /*

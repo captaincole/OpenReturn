@@ -41,7 +41,11 @@ export interface ScheduleCaFilingInfo
      */
     Pick<
       ScheduleAFilingInfo,
-      "increasedStandardDeduction" | "disasterLossGap" | "gamblingLosses" | "giftLimits"
+      | "increasedStandardDeduction"
+      | "disasterLossGap"
+      | "gamblingLosses"
+      | "giftLimits"
+      | "giftsOtherThanCash"
     >,
     Pick<ScheduleDCaFilingInfo, "scheduleDCaFigures">,
     Pick<Form3803FilingInfo, "childIncomeLine8z">,
