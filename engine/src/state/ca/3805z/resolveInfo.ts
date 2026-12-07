@@ -23,6 +23,10 @@ const countOf = (value: unknown) => {
   const amount = amountOf(value);
   return amount !== undefined && amount >= 0 ? amount : undefined;
 };
+const originationYearOf = (value: unknown) => {
+  const year = amountOf(value);
+  return year !== undefined && Number.isInteger(year) && year > 0 && year < 2025 ? year : undefined;
+};
 const filled = (value: unknown) =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 const isShare = (value: unknown) => {
@@ -169,15 +173,29 @@ export function resolve3805ZInfo(inputs: ResolverInputs): Form3805ZFilingInfo {
   if (resolution.value !== true) {
     return { mustFile: { "form-3805z": resolution }, missingInputs: { "form-3805z": [] } };
   }
+  const hiringCarryover = countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover));
+  const hasHiringCarryover = hiringCarryover !== undefined && hiringCarryover > 0;
+  const hiringCreditOriginationYear = hasHiringCarryover
+    ? originationYearOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear))
+    : undefined;
   const inputsOfForm = {
     business: businessOf(inputs.factByKey.get(CA_ENTERPRISE_ZONE_KEYS.business)),
-    hiringCarryover: countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover)),
+    hiringCarryover,
+    hiringCreditOriginationYear,
     salesTaxCarryover: countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover)),
     nolCarryovers: nolCarryoversOf(inputs),
   };
   const missing: Array<[unknown, string]> = [
     [inputsOfForm.business, CA_ENTERPRISE_ZONE_KEYS.business],
     [inputsOfForm.hiringCarryover, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover],
+    ...(hasHiringCarryover
+      ? [
+          [
+            inputsOfForm.hiringCreditOriginationYear,
+            CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear,
+          ] as [unknown, string],
+        ]
+      : []),
     [inputsOfForm.salesTaxCarryover, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover],
     [inputsOfForm.nolCarryovers, CA_ENTERPRISE_ZONE_KEYS.nolCarryovers],
   ];
