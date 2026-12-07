@@ -7,6 +7,7 @@
 import {
   getTrustAccumulationDistributionFacts,
   type TrustAccumulationDistributionFact,
+  type TrustAccumulationDistributionFactValue,
 } from "../../../facts/index.js";
 import { roundDollars, sum } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
@@ -15,13 +16,29 @@ import { partIResult } from "./partI.js";
 import { partIIResult } from "./partII.js";
 
 /*
- * A trust fact that files FTB 5870A: a California answer other than "untaxed",
- * or a federal throwback year with the California answers still to come.
+ * Part I adopts IRC § 665(c) (ca-5870a-inst-2025::sec::general-information::b02):
+ * foreign trusts, domestic trusts that used to be foreign, and domestic trusts
+ * created before March 1, 1984 unless established not aggregated under § 643(f).
+ */
+function partIAppliesToTrust(value: TrustAccumulationDistributionFactValue): boolean {
+  return (
+    value.trustType === "foreign" ||
+    value.formerlyForeign === true ||
+    (value.createdBeforeMarch1984 && value.notAggregatedUnder643f !== true)
+  );
+}
+
+/*
+ * A trust fact that files FTB 5870A: Part I when IRC § 665(c) applies (or
+ * federal throwback years exist with California answers still to come), Part II
+ * for any contingent beneficiary, and never for an "untaxed" distribution.
  */
 export function filesForm5870A(fact: TrustAccumulationDistributionFact): boolean {
   const { california, throwbackYears } = fact.value;
-  if (california === undefined) return throwbackYears.length > 0;
-  return california.beneficiaryInterest !== "untaxed";
+  if (california === undefined) return throwbackYears.length > 0 && partIAppliesToTrust(fact.value);
+  if (california.beneficiaryInterest === "untaxed") return false;
+  if (california.beneficiaryInterest === "schedule_j") return partIAppliesToTrust(fact.value);
+  return true;
 }
 
 function resultOf(
@@ -36,9 +53,16 @@ function resultOf(
    * Section 17745 and Part II only" (purpose::b01): the beneficiary's interest
    * names one part.
    */
-  const { beneficiary, trustType } = fact.value;
+  const { beneficiary, trustType, formerlyForeign } = fact.value;
   return california.beneficiaryInterest === "schedule_j"
-    ? partIResult(inputs, california.throwbackYears, fact.key, beneficiary ?? "taxpayer", trustType)
+    ? partIResult(
+        inputs,
+        california.throwbackYears,
+        fact.key,
+        beneficiary ?? "taxpayer",
+        trustType,
+        formerlyForeign,
+      )
     : partIIResult(inputs, california, fact.key);
 }
 

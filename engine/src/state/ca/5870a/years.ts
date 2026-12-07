@@ -9,6 +9,7 @@ import {
   makeCaEarlierYearReturnFactKey,
   type CaEarlierYearReturnFactValue,
 } from "../../../facts/index.js";
+import { roundDollars } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import type { FilingStatus } from "../../../values.js";
 import type { Column } from "./filingInfo.js";
@@ -54,15 +55,22 @@ export function answeredYear(fact: CaYear): AnsweredYear | undefined {
 }
 
 /*
- * One column: the year's taxable income (not less than zero), the share of
- * the distribution, and the tax at the year's rates unless a gap applies.
+ * One column: the year's taxable income (floored at zero in Part I per IRC
+ * § 667(b)(2), unfloored in Part II per R&TC §§ 17779 and 17745(d)), the share
+ * of the distribution, and the tax at the year's rates unless a gap applies.
  */
-export function columnOf(fact: AnsweredYear, share: number, formGap?: string): Column {
+export function columnOf(
+  fact: AnsweredYear,
+  share: number,
+  options: { floorAtZero: boolean; formGap?: string },
+): Column {
   const gap =
-    formGap ?? (fact.netOperatingLossChanges === true ? GAP_NET_OPERATING_LOSS : undefined);
+    options.formGap ?? (fact.netOperatingLossChanges === true ? GAP_NET_OPERATING_LOSS : undefined);
   const lines = yearColumn({
     year: fact.year,
-    taxableIncome: taxableIncomeAmount(fact.taxableIncome),
+    taxableIncome: options.floorAtZero
+      ? taxableIncomeAmount(fact.taxableIncome)
+      : roundDollars(fact.taxableIncome),
     share,
     taxOn: (income) =>
       gap === undefined ? caEarlierYearTax(fact.year, fact.filingStatus, income) : undefined,
