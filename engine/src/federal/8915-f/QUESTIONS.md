@@ -20,7 +20,7 @@ Defaults with no conflicting text. Each one is done unless it says why not.
 3. **Column (a) holds every 1099-R of the person.** Done. "Enter the amounts from box 1 of all your Forms 1099-R on lines 2 through 4 in column (a)" (`line-1e::b06`). The engine includes direct rollovers and other distributions too. It changes line 7 only; line 7 is information.
 4. **Worksheet 1B only when required.** Done. "You can choose to use Worksheet 1B" (`worksheet-1b::b01`). Where it is a choice, it gives the same total as lines 1a–1e. No dollars change.
 5. **A named distribution outside every period is ordinary.** Done. Requirement 1: "The distribution was made ... within the disaster's qualified disaster distribution period" (`qualified-disaster-distribution-requirements::b01`). It stays on line 5a and line 7. The same for a Part IV distribution outside the window (`qualified-distribution-requirements::b02`).
-6. **Part IV with no ending date.** Done. FEMA shows some incidents as continuing; the engine then sets no end to the window "no later than 30 days after the last day of the disaster". The 2021 rule "the first day of the disaster can be no earlier than January 26, 2021" (`qualified-distribution-requirements::b02`) is not checked: a 2021 disaster cannot have a 2025 Part IV distribution unless its incident ran into 2025.
+6. **Part IV with no ending date.** Done. FEMA shows some incidents as continuing; the engine then sets no end to the window "no later than 30 days after the last day of the disaster". The 2021 rule "the first day of the disaster can be no earlier than January 26, 2021" (`qualified-distribution-requirements::b02`) is enforced in `periods.ts` (`inHomePurchaseWindow`).
 7. **Line 31 counts a repayment up to the taxable part.** Done. "Don't include ... any repayments of nontaxable amounts" (`line-31::b01`). Line 32 never goes below 0.
 8. **Lines that say "if any" are blank at 0:** lines 9, 12, 14, 18, 19, 20, 23, 25 and 29, 31. Done. Lines 15 and 26 print 0 ("If zero or less, enter -0-"). Lines 2 to 4 print 0 in both columns when Part I is completed, as the filled-in worksheets do. Lines 12 to 15 stay blank when Part II has no plan amount, no earlier income and no repayment (line 8 No sends the reader to line 12 with nothing to enter). No dollars change.
 9. **Lines 8 and 16 are answered only when Part I is completed.** Done. With income from an earlier year only, Appendix A Part II says "Complete lines 12 through 15" (`part-ii::b01`): the questions stay blank. No dollars change.
@@ -31,7 +31,7 @@ Defaults with no conflicting text. Each one is done unless it says why not.
 14. **A repaid Part IV distribution that has a cost.** Done. The engine treats a repayment as taxable amounts first, up to the taxable part (item 7). A split in proportion would change line 31 (blind case 9: $7,600, not $8,000; line 32 $11,400, not $11,000).
 15. **A Roth IRA qualified disaster distribution within the contribution basis.** Done. Form 8606 line 23 is 0, which skips lines 24 and 25, and line 19 takes "the amount, if any, from this year's Form 8606, line 25b" (`irs-8915f-face-2025::sec::face-part-iii::b01`): 0. Form 1040 line 4b keeps the other IRA amounts (`partIII.ts` `form8606Line25b`).
 16. **The decision that Form 8915-F does not file.** Done. Form 8606 lines 15b and 25b then take no qualified disaster distribution, because the form "must be filed with the relevant original or amended return" (`qualified-disaster-distribution-requirements::b01`) and "If you have no qualified disaster distributions in 2025 from a traditional IRA, enter -0- on line 15b" (`irs-8606-inst-2025::sec::line-15b::b01`).
-17. **The deceased taxpayer rule.** Not now: "The remainder of the distribution must be reported on the return of the deceased taxpayer" (`line-11::b01`) has no fact, and no scenario has a final return. A final return with spread income from an earlier year needs the remaining two thirds stated on the earlier form's lines.
+17. **The deceased taxpayer rule.** Guarded (`figure.ts`). `DATE_OF_DEATH_KEYS[owner]` is read via `readDateOfDeath`; when the owner died in or before 2025 with an un-elected current-year spread or a 2024 `lastYearForm` spread (whose remaining two thirds are not recorded on `EarlierForm8915F`, which lacks prior-year lines 10/21), the form returns a gap (`unsupported`) instead of continuing to spread income past death (IRC § 408A(d)(3)(E)(ii); `qualified-disaster-distribution::b01`). Returns where `electNotToSpread` is true and no 2024 spread exists, or where only a 2023 `formTwoYearsAgo` third-year spread remains, figure normally.
 18. **California.** Not now: the engine sends Form 8915-F's amounts into Form 1040 lines 4b and 5b, which California's Schedule CA starts from, but whether California follows the 3-year spread needs FTB guidance the corpus was not searched for. Agelmar and sorilea live in states with no income tax.
 
 ## Pattern change
@@ -53,23 +53,23 @@ Item C has six places, and the Part I and Part IV tables have two rows each. Pas
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header: name, SSN, items A, B, C | stated rule |
-| Item D, the other item A and B boxes | own reading (never checked on a 2025 form) |
-| Part I table and dates | stated rule |
-| Lines 1a–1e | published example with numbers |
-| Worksheet 1B (lines 2–5b column (b) with more than one disaster) | published example with numbers |
-| Lines 2–5b, the allocation in date order | stated rule, decided (A24, A25) |
-| Lines 6 and 7 | published example with numbers |
-| Line 8, 10, 13, 15 | stated rule |
-| Line 9, line 29 (cost share) | own reading (item 1) |
-| Lines 11 and 22 | published example with numbers |
-| Lines 12 and 23 (Worksheets 2 and 4) | stated rule (the tables) |
-| Lines 14 and 25 (Worksheets 3 and 5) | published example with numbers |
-| Lines 16, 17, 20, 21, 24, 26 | stated rule |
-| Lines 18 and 19 (Form 8606 lines 15b and 25b) | published example with numbers |
-| Part IV table, dates, lines 27, 28, 30, 31, 32 | stated rule |
-| Line 32 write-in | stated rule (used only for a second form's Part I, which is unsupported) |
-| Form 1040 lines 4b and 5b | stated rule (the form's lines 15, 26, 32) |
-| Form 5329 line 1 | stated rule |
+| Field group                                                      | Confidence                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Header: name, SSN, items A, B, C                                 | stated rule                                                              |
+| Item D, the other item A and B boxes                             | own reading (never checked on a 2025 form)                               |
+| Part I table and dates                                           | stated rule                                                              |
+| Lines 1a–1e                                                      | published example with numbers                                           |
+| Worksheet 1B (lines 2–5b column (b) with more than one disaster) | published example with numbers                                           |
+| Lines 2–5b, the allocation in date order                         | stated rule, decided (A24, A25)                                          |
+| Lines 6 and 7                                                    | published example with numbers                                           |
+| Line 8, 10, 13, 15                                               | stated rule                                                              |
+| Line 9, line 29 (cost share)                                     | own reading (item 1)                                                     |
+| Lines 11 and 22                                                  | published example with numbers                                           |
+| Lines 12 and 23 (Worksheets 2 and 4)                             | stated rule (the tables)                                                 |
+| Lines 14 and 25 (Worksheets 3 and 5)                             | published example with numbers                                           |
+| Lines 16, 17, 20, 21, 24, 26                                     | stated rule                                                              |
+| Lines 18 and 19 (Form 8606 lines 15b and 25b)                    | published example with numbers                                           |
+| Part IV table, dates, lines 27, 28, 30, 31, 32                   | stated rule                                                              |
+| Line 32 write-in                                                 | stated rule (used only for a second form's Part I, which is unsupported) |
+| Form 1040 lines 4b and 5b                                        | stated rule (the form's lines 15, 26, 32)                                |
+| Form 5329 line 1                                                 | stated rule                                                              |

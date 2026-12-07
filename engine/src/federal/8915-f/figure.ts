@@ -5,8 +5,11 @@
  */
 
 import {
+  DATE_OF_DEATH_KEYS,
   DISASTER_YEARS_FOR_2025,
   getDisasterRetirementFacts,
+  readDateOfDeath,
+  readTraditionalIraFact,
   type DisasterRetirementFact,
   type IraOwner,
   type QualifiedDisaster,
@@ -38,7 +41,13 @@ import {
   type PartIColumns,
 } from "./lines.js";
 import { partIILines, partIVLines, type PartIILines, type PartIVLines } from "./parts.js";
-import { distributionPeriodEnd, inDistributionPeriod, inHomePurchaseWindow } from "./periods.js";
+import {
+  distributionPeriodEnd,
+  inDistributionPeriod,
+  inHomePurchaseWindow,
+  isQualifiedDisaster,
+  repaymentPeriodEnd,
+} from "./periods.js";
 import {
   priorYearIncome,
   totalRepayment,
@@ -86,13 +95,29 @@ export type FigureResult =
 
 const YEAR_GAP =
   "Item B is not a year a 2025 Form 8915-F can check: 2020 disasters have no 2025 lines (Appendix A), and a later year than 2026 cannot have a 2025 distribution.";
+const DECEASED_SPREAD_GAP =
+  "A taxpayer who died before the end of a 3-year spread period must report all remaining qualified disaster distribution income on their final return (IRC § 408A(d)(3)(E)(ii); qualified-disaster-distribution::b01), which the engine does not figure without prior-year lines 10/21 or line 13/24 acceleration.";
 
-const limitDisaster = (disaster: QualifiedDisaster): LimitDisaster => ({
-  onEarlierForm: disaster.onEarlierForm8915F === true,
-  earlier: roundDollars(disaster.earlierQualifiedDisasterDistributions ?? 0),
-  periodStart: disaster.beginningDate,
-  periodEnd: distributionPeriodEnd(disaster),
-});
+export const SAME_YEAR_GAP =
+  "Two Form 8915-F facts for one person and one item B year: the disasters of a year go on one form.";
+export const TWO_PART_I_GAP =
+  "One person completes Part I, or Parts I and IV, on more than one Form 8915-F: the later form's available distributions are what the earlier form leaves (section-601-of-the-secure-2-0-act-of-2022::b02–b03, line-7::b02–b03), which the engine does not figure.";
+export const FORM_8606_GAP =
+  "Lines 18 and 19 read Form 8606, and the engine figures them for one Form 8915-F on the return whose owner has the first Form 8606.";
+export const HOME_PURCHASE_8606_GAP =
+  "A Part IV distribution from an IRA reported on Form 8606: Form 8606 leaves out the part repaid (irs-8606-inst-2025::sec::line-7::b02, line-19::b02), which the engine does not do.";
+export const INDIRECT_ROLLOVER_GAP =
+  "A traditional IRA qualified disaster distribution next to an indirect rollover of the same person: the engine does not tell which distribution was rolled over.";
+
+const limitDisaster = (disaster: QualifiedDisaster): LimitDisaster => {
+  const earlier = roundDollars(disaster.earlierQualifiedDisasterDistributions ?? 0);
+  return {
+    onEarlierForm: disaster.onEarlierForm8915F === true || earlier > 0,
+    earlier,
+    periodStart: disaster.beginningDate,
+    periodEnd: distributionPeriodEnd(disaster),
+  };
+};
 
 /* The disasters with a named piece in their period, and those pieces. */
 function withPieces(disasters: readonly QualifiedDisaster[], named: readonly NamedPiece[]) {
@@ -152,6 +177,28 @@ function partIFigure(
   };
 }
 
+/*
+ * A Part IV repayment counts only if it can be (and, when repaymentDate is
+ * given, was) made during a matching disaster's qualified distribution
+ * repayment period (qualified-distribution-repayment-period::b01; IRC § 72(t)(8)(F)(iii)).
+ */
+function timelyPartIVRepayment(
+  disasters: readonly QualifiedDisaster[],
+  piece: NamedPiece,
+): boolean {
+  return disasters.some((disaster) => {
+    if (!inHomePurchaseWindow(disaster, piece.date)) return false;
+    const end = repaymentPeriodEnd(disaster);
+    if (piece.date > end) return false;
+    if (piece.repaymentDate === undefined) return true;
+    return (
+      piece.repaymentDate >= piece.date &&
+      piece.repaymentDate >= disaster.beginningDate &&
+      piece.repaymentDate <= end
+    );
+  });
+}
+
 /* Part IV: the home purchase pieces received in a disaster's window (qualified-distribution-requirements::b02–b03). */
 function partIVFigure(
   disasters: readonly QualifiedDisaster[],
@@ -160,10 +207,15 @@ function partIVFigure(
   const partIVDisasters = disasters.filter((disaster) =>
     named.some((piece) => inHomePurchaseWindow(disaster, piece.date)),
   );
-  const pieces = named.filter((piece) =>
+  const rawPieces = named.filter((piece) =>
     partIVDisasters.some((disaster) => inHomePurchaseWindow(disaster, piece.date)),
   );
-  if (pieces.length === 0) return undefined;
+  if (rawPieces.length === 0) return undefined;
+  const pieces = rawPieces.map((piece) =>
+    piece.repaid > 0 && !timelyPartIVRepayment(partIVDisasters, piece)
+      ? { ...piece, repaid: 0 }
+      : piece,
+  );
   const lines = partIVLines(
     pieces.map((piece) => ({
       amount: piece.amount,
@@ -234,15 +286,26 @@ export function figureForm(
     return { key: fact.key, owner, gap: gap as string };
   const overNamed = overNamedGap([...partIPieces, ...partIVPieces]);
   if (overNamed) return { key: fact.key, owner, gap: overNamed };
-  const partIV = partIVFigure(value.disasters, partIVPieces);
+  const disasters = value.disasters.filter(isQualifiedDisaster);
+  const partIV = partIVFigure(disasters, partIVPieces);
   const partI = partIFigure(
-    value.disasters,
+    disasters,
     partIPieces,
     columnA(rows, owner),
     partIV?.lines.line28 ?? 0,
   );
   const sheets = worksheets(fact);
   const electNotToSpread = value.electNotToSpread === true;
+  const death = readDateOfDeath(inputs.factByKey.get(DATE_OF_DEATH_KEYS[owner]));
+  if (
+    death !== undefined &&
+    death.year <= FORM_YEAR &&
+    ((partI !== undefined && partI.columns.line6 > 0 && !electNotToSpread) ||
+      sheets.worksheet2.line1 > 0 ||
+      sheets.worksheet4.line1 > 0)
+  ) {
+    return { key: fact.key, owner, gap: DECEASED_SPREAD_GAP };
+  }
   const partII = partIILines({
     partICompleted: partI !== undefined,
     line2ColumnB: partI?.columns.columnB?.plan,
@@ -264,7 +327,7 @@ export function figureForm(
     key: fact.key,
     owner,
     disasterYear: value.disasterYear,
-    disasters: value.disasters,
+    disasters,
     electNotToSpread,
     partI,
     partII,
@@ -286,23 +349,77 @@ export function figureForms(inputs: ResolverInputs): FigureResult[] {
 export const MUST_FILE_8915_F_KEY = "decisions.scope.must_file_8915_f";
 
 /*
+ * Cross-form checks for one owner that do not depend on Form 8606: duplicate
+ * item B year, multiple Part I / mixed Part I+IV copies, cross-form 1099-R
+ * over-naming (face-part-iv-2::b02), and indirect IRA rollover split. Shared by
+ * resolveInfo.ts and qualifiedDisasterIra so Form 8606 sees every gap without
+ * creating an import cycle.
+ */
+export function ownerReturnGap(
+  inputs: ResolverInputs,
+  owner: IraOwner,
+  own: readonly Form8915FFigure[],
+): string | undefined {
+  const years = new Set(own.map((figure) => figure.disasterYear));
+  if (years.size < own.length) return SAME_YEAR_GAP;
+  const withPartI = own.filter((figure) => figure.partI !== undefined);
+  const withPartIV = own.filter((figure) => figure.partIV !== undefined);
+  const mixed = withPartI.some((figure) => withPartIV.some((other) => other !== figure));
+  if (withPartI.length > 1 || mixed) return TWO_PART_I_GAP;
+  const crossFormOverNamed = overNamedGap(
+    own.flatMap((figure) => [...(figure.partI?.pieces ?? []), ...(figure.partIV?.pieces ?? [])]),
+  );
+  if (crossFormOverNamed) return crossFormOverNamed;
+  const hasTraditional = own.some(
+    (figure) => figure.partI?.pieces.some((piece) => piece.line === "traditional") === true,
+  );
+  const rolledOver = readTraditionalIraFact(inputs.factByKey, owner)?.rolledOver ?? 0;
+  return hasTraditional && rolledOver > 0 ? INDIRECT_ROLLOVER_GAP : undefined;
+}
+
+export interface QualifiedDisasterIraResult {
+  traditional?: number;
+  roth?: number;
+  gap?: string;
+}
+
+/*
  * Part I column (b) of the person's IRAs: traditional, and the Roth IRAs Form
  * 8606 Part III takes. With the decision that Form 8915-F does not file, there
  * are none: the form "must be filed with the relevant original or amended
  * return" for a distribution to count
  * (irs-8915f-inst-2025::sec::qualified-disaster-distribution-requirements::b01),
  * so Form 8606 lines 15b and 25b are 0 (irs-8606-inst-2025::sec::line-15b::b01).
+ * Any Form 8915-F gap for the owner propagates as `gap` so Form 8606 lines 15b,
+ * 15c, 25b and 25c report unsupported instead of reading unguarded totals.
  */
 export function qualifiedDisasterIra(
   inputs: ResolverInputs,
   owner: IraOwner,
-): { traditional?: number; roth?: number } {
+  options: { partI?: boolean } = {},
+): QualifiedDisasterIraResult {
   if (inputs.decisionByKey.get(MUST_FILE_8915_F_KEY) === false) return {};
-  const figured = figureForms(inputs).flatMap((result) =>
-    "figure" in result && result.figure.owner === owner && result.figure.partI
-      ? [result.figure.partI]
-      : [],
+  const results = figureForms(inputs);
+  const filed = results.filter((result) => !("figure" in result) || result.figure.files);
+  const ownFiled = filed.filter(
+    (result) => ("figure" in result ? result.figure.owner : result.owner) === owner,
   );
+  if (ownFiled.length === 0) return {};
+  const factGap = ownFiled.find((result) => !("figure" in result));
+  if (factGap && "gap" in factGap) return { gap: factGap.gap };
+  const ownFigures = ownFiled.flatMap((result) => ("figure" in result ? [result.figure] : []));
+  const gap =
+    ownerReturnGap(inputs, owner, ownFigures) ??
+    ownFigures
+      .map((figure) => {
+        const homeIra = figure.partIV?.pieces.filter((piece) => piece.line !== "plan") ?? [];
+        return homeIra.some((piece) => piece.line === "roth" || options.partI === true)
+          ? HOME_PURCHASE_8606_GAP
+          : undefined;
+      })
+      .find(Boolean);
+  if (gap) return { gap };
+  const figured = ownFigures.flatMap((figure) => (figure.partI ? [figure.partI] : []));
   const total = (pick: (piece: NamedPiece) => boolean) => {
     const amounts = figured.flatMap((partI) =>
       partI.pieces.map((piece, index) => (pick(piece) ? partI.qualified[index] : 0)),
@@ -310,8 +427,9 @@ export function qualifiedDisasterIra(
     const amount = sum(...amounts);
     return amount > 0 ? amount : undefined;
   };
-  return {
-    traditional: total((piece) => piece.line === "traditional"),
-    roth: total(isRothOnForm8606),
-  };
+  const traditional = total((piece) => piece.line === "traditional");
+  const roth = total(isRothOnForm8606);
+  const reads8606 = (options.partI === true && traditional !== undefined) || roth !== undefined;
+  if (reads8606 && filed.length > 1) return { gap: FORM_8606_GAP };
+  return { traditional, roth };
 }

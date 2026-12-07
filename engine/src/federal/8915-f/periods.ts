@@ -6,6 +6,23 @@
 
 import type { QualifiedDisaster } from "../../facts/index.js";
 
+/* IRC § 72(t)(11)(E): major disaster declared after December 27, 2020 ("DR" in capital letters). */
+export const QUALIFIED_DECLARATION_AFTER = "2020-12-27";
+const MAJOR_DISASTER_RE = /(?:^|-)DR(?:-|$)/;
+
+/*
+ * A qualified disaster is a presidentially declared major disaster ("DR" in
+ * capital letters) declared after December 27, 2020
+ * (irs-8915f-inst-2025::sec::disaster-virginia-severe-winter-storm-and-snowstorm::b06;
+ * usc-26-2025::sec::s72::t-11-E).
+ */
+export function isQualifiedDisaster(disaster: QualifiedDisaster): boolean {
+  return (
+    MAJOR_DISASTER_RE.test(disaster.femaNumber.trim()) &&
+    disaster.declarationDate > QUALIFIED_DECLARATION_AFTER
+  );
+}
+
 /* The SECURE 2.0 Act of 2022 was enacted on this day (qualified-disaster-distribution-requirements::b04). */
 export const SECURE_2_0_ENACTED = "2022-12-29";
 
@@ -65,10 +82,17 @@ export function inDistributionPeriod(disaster: QualifiedDisaster, date: string):
 }
 
 /*
+ * For qualified 2021 disasters, "the first day of the disaster can be no
+ * earlier than January 26, 2021" (irs-8915f-inst-2025::sec::qualified-distribution-requirements::b02).
+ */
+export const HOME_PURCHASE_EARLIEST_BEGINNING = "2021-01-26";
+
+/*
  * A home purchase distribution received inside the Part IV window. With no
  * ending date (FEMA shows the incident continuing) the window has no end yet.
  */
 export function inHomePurchaseWindow(disaster: QualifiedDisaster, date: string): boolean {
+  if (disaster.beginningDate < HOME_PURCHASE_EARLIEST_BEGINNING) return false;
   if (date < daysAfter(disaster.beginningDate, -HOME_PURCHASE_DAYS_BEFORE)) return false;
   if (disaster.endingDate === undefined) return true;
   return date <= daysAfter(disaster.endingDate, HOME_PURCHASE_DAYS_AFTER);

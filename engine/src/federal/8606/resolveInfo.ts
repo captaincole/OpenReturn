@@ -169,7 +169,9 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
   const worksheet = ira
     ? worksheetLine1(inputs, owner, ira, line7)
     : { line1FromWorksheet: false, worksheetWages: 0 };
-  const disaster = qualifiedDisasterIra(inputs, owner);
+  const partI =
+    ira !== undefined && (partIApplies(ira, basis, line7) || worksheet.line1FromWorksheet);
+  const disaster = qualifiedDisasterIra(inputs, owner, { partI });
   return {
     owner,
     ira,
@@ -177,13 +179,14 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
     basis,
     line7,
     offLine7Taxable: offLine7Taxable(own),
-    partI: ira !== undefined && (partIApplies(ira, basis, line7) || worksheet.line1FromWorksheet),
+    partI,
     ...worksheet,
     rothDistribution: rothDistributionToReport(rothRows, roth),
     rothRows,
     roth,
     qualifiedDisasterTraditional: disaster.traditional,
     qualifiedDisasterRoth: disaster.roth,
+    qualifiedDisasterGap: disaster.gap,
   };
 }
 

@@ -64,6 +64,12 @@ export interface HomePurchaseDistribution extends DisasterDistributionPart {
    * amounts. Absent: none.
    */
   repaid?: number;
+  /*
+   * Optional date the repayment was made, YYYY-MM-DD. When stated, it must fall
+   * on or after the distribution date and within the disaster's qualified
+   * distribution repayment period (beginningDate through repaymentPeriodEnd).
+   */
+  repaymentDate?: string;
 }
 
 /* The lines of an earlier year's Form 8915-F for the same disasters (Worksheets 2 to 5). */
