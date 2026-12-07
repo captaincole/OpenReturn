@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEPENDENT_CARE_KEYS,
   EDUCATOR_EXPENSE_KEYS,
+  EIC_KEYS,
   ELDERLY_OR_DISABLED_KEYS,
   FORM_8862_KEYS,
   PUERTO_RICO_RESIDENCE_KEY,
@@ -459,7 +460,10 @@ describe("8880-F4: Credit Limit Worksheet line 2 handles upstream credit gaps an
   it("Schedule R stopped at line 19 <= 0 does not block Form 8880", () => {
     const run = singleFiler(16500, [{ code: "D", amount: 2000 }], {
       dob: "05/10/1955",
-      extraFacts: [fact("retirement", ELDERLY_OR_DISABLED_KEYS.nontaxablePensions, 10000)],
+      extraFacts: [
+        fact("other", EIC_KEYS.nonresidentAlien, false),
+        fact("retirement", ELDERLY_OR_DISABLED_KEYS.nontaxablePensions, 10000),
+      ],
       extraDecisions: [decision("decisions.itemize_vs_standard", "itemized")],
     });
     expect(run.files("schedule-r")).toBe(true);
