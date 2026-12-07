@@ -10,7 +10,7 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -59,7 +59,7 @@ const item =
 const header: Bindings = {
   "0.header.id_number_type": () => "ssn_or_itin",
   "0.header.id_number": (_, info) => info.taxpayerSSN,
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
   "0.header.a_entity_type": () => "individual",
   "0.header.b_lambra_business_name": item((business) => business.businessName),

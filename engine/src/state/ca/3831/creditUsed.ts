@@ -25,8 +25,8 @@ export type ReadField = (fieldId: string) => unknown;
 export type Info = Form3831FilingInfo & Form3541FilingInfo & Form3807Info;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
-/* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
-const LAST_SECTION_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_SECTION_A2_LINE = 9;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3831 = (info: BaseFilingInfo) => files(info, "form-3831");
@@ -53,7 +53,7 @@ const NO_SCHEDULE_P = unsupported(
   "The Homeless Hiring Tax Credit cannot reduce regular tax below tentative minimum tax (ca-3831-form-2025::sec::f-limitations::b02), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits and FTB 3807's LAMBRA credit fill Schedule P (540) Section A2 lines 6 to 8, so code 244 goes on line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before code 244, so code 244 needs a continuation statement, which the engine does not write.",
 );
 
 /* A case of the whole return the engine does not handle, else undefined. */

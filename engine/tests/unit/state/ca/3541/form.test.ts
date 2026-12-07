@@ -229,13 +229,13 @@ describe("FTB 3541 gaps", () => {
     expect(isGap(run.field("form-3541", "1.line.12a_credit_claimed"))).toBe(true);
   });
 
-  it("a fourth Section B2 credit fills line 19 on Schedule P (540), and Form 540 line 45 is a gap (kiruna's three passive credits and a film credit)", () => {
+  it("a fourth Section B2 credit fills line 19 on Schedule P (540) and flows to Form 540 line 45 (kiruna's three passive credits and a film credit)", () => {
     const facts = withFilm(kirunaScenario, PROGRAM_30);
     const run = evaluate(facts, kirunaScenario.decisions);
     expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("239");
     expect(run.value("schedule-p", "3.part3.19_credit_code")).toBe("172");
-    // FTB 3541 still names line 18 as the last Section B2 line (schedule-p/QUESTIONS.md).
-    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(false);
+    expect(typeof run.value("form-540", "line.45_schedule_p_credits")).toBe("number");
   });
 });
 

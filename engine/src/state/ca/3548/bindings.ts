@@ -8,7 +8,7 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -150,7 +150,7 @@ const facility = (info: Info) => {
 const header: Bindings = {
   "0.header.id_number_type": (_, info) => (info.form3548 ? "ssn_or_itin" : undefined),
   "0.header.id_number": (_, info) => info.taxpayerSSN,
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
   "0.header.facility_address": (_, info) => facility(info)?.street,
   "0.header.facility_city": (_, info) => facility(info)?.city,

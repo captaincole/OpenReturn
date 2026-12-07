@@ -83,7 +83,7 @@ export const pteCreditWaits = (info: Info) =>
  * With no Schedule P (540): Form 540 line 35 less the credits applied before
  * this one, in Schedule P (540) Part III order: line 40 (Section A1), the
  * credit for prior year AMT (Section A2 line 10), the renter's credit (line 46,
- * Section B1), FTB 3801-CR's passive credits (Section B2 lines 16 to 18) and
+ * Section B1), FTB 3801-CR's passive credits (Section B2 lines 16 to 19) and
  * the other state tax credit (Section B3 line 20). This credit
  * is Section B4 line 21, the last (ca-540-sched-p-inst-2025::sec::credit-table::b01,
  * ::pass-through-entity-pte-elective-tax-credit::b01). It "can reduce regular

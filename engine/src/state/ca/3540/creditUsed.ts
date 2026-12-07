@@ -3,7 +3,7 @@
  * Schedule P (540) section the Credit Table gives (repealedCredits.ts):
  * Section A2, where a credit "cannot reduce ... the alternative minimum tax"
  * (ca-3540-inst-2025::sec::d-limitations::b01) nor regular tax below TMT, or
- * Section B2. Schedule P (540) lines 6 to 8 and 16 to 18, Form 540 lines 43
+ * Section B2. Schedule P (540) lines 6 to 9 and 16 to 19, Form 540 lines 43
  * to 45, Schedule S line 2, FTB 3801-CR and FTB 3804-CR read them here.
  * `read` takes a full field id.
  */

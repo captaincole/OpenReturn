@@ -2,7 +2,7 @@
  * The California Competes Tax Credit the return takes: FTB 3531 line 8a,
  * code 233 in Schedule P (540) Section B2 ("Offset Tax in Section: B2",
  * ca-540-sched-p-inst-2025::sec::credit-table::b01). Form 540 lines 43 to 45
- * and 63, Schedule P (540) lines 16 to 18, Schedule S line 2, FTB 3592, FTB
+ * and 63, Schedule P (540) lines 16 to 19, Schedule S line 2, FTB 3592, FTB
  * 3835, FTB 3503, FTB 3540, FTB 3801-CR and FTB 3804-CR read it here. `read`
  * takes a full field id.
  *
@@ -44,8 +44,8 @@ export type Info = Form3531FilingInfo & Parameters<typeof ttaSectionB2RowCount>[
 
 export { COMPETES_CREDIT_CODE, COMPETES_CREDIT_NAME };
 
-/* Schedule P (540) Section B2 has lines 16 to 18 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
-const SECTION_B2_LAST_LINE = 18;
+/* Schedule P (540) Section B2 has four coded lines: lines 16 to 19 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
+const SECTION_B2_LAST_LINE = 19;
 const LINE_35 = "form-540.line.35_total_tax_after_credits";
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
@@ -64,7 +64,7 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3531-inst-2025::sec::general-information::b01, ::line-8c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the California Competes Tax Credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture, enterprise zone and TTA credits fill Schedule P (540) lines 16 to 18, so the California Competes Tax Credit needs line 19, which the engine does not fill.",
+  "The motion picture, enterprise zone and TTA credits fill Schedule P (540) lines 16 to 19, so the California Competes Tax Credit needs a continuation statement, which the engine does not write.",
 );
 const MORE_THAN_TWO_AGREEMENTS = unsupported(
   "The taxpayer has more than two credit agreements of their own; FTB 3531 Part I has only lines 1a and 1b, and the instructions do not say where a third goes.",

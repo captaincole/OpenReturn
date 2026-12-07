@@ -4,7 +4,7 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -110,7 +110,7 @@ const fromWaiver = <T>(pick: (line16: number, explanation: string) => T | undefi
 
 export function form5805FBindings(): Bindings {
   return {
-    "0.header.name": (_, info) => namesOnReturn(info),
+    "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
     // Part I (ca-5805f-face-2025::sec::face-part-i::b01).
     "0.line.1_current_year_tax_after_credits": fromLines("current", (lines) => lines.line1),

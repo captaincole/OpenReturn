@@ -237,7 +237,7 @@ describe("FTB 3540 Part I with Schedule P (540): alviarin", () => {
     expect(run.form540("64_total_tax")).toBe(21500);
   });
 
-  it("is a gap with a fourth Section A2 credit: the engine fills lines 6 to 8 only", () => {
+  it("fills line 9 with a fourth Section A2 credit and reports a gap on a fifth", () => {
     const four = evaluate(
       with3540(base, [
         ["240", 3200],
@@ -246,10 +246,22 @@ describe("FTB 3540 Part I with Schedule P (540): alviarin", () => {
         ["161", 300],
       ]),
     );
-    expect(reasonOf(four.field("form-3540", "0.line.1a_carryover_used_this_year_col_d"))).toContain(
-      "lines 6 to 8",
+    expect(four.value("schedule-p", "2.part3.9_credit_code")).toBe("161");
+    expect(typeof four.form540("45_schedule_p_credits")).toBe("number");
+
+    const five = evaluate(
+      with3540(base, [
+        ["240", 3200],
+        ["203", 4500],
+        ["189", 6000],
+        ["161", 300],
+        ["175", 200],
+      ]),
     );
-    expect(four.form540("45_schedule_p_credits")).toBeUndefined();
+    expect(reasonOf(five.field("form-3540", "0.line.1a_carryover_used_this_year_col_d"))).toContain(
+      "lines 6 to 9",
+    );
+    expect(five.form540("45_schedule_p_credits")).toBeUndefined();
   });
 
   it("is a gap for a Section A2 credit when the decision says Schedule P does not file", () => {

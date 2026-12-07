@@ -288,12 +288,13 @@ describe("FTB 3809 gaps", () => {
     expect(typeof amti).toBe("number");
   });
 
-  it("a fourth Section B2 credit takes line 19; FTB 3801-CR still reads lines 16 to 18 only", () => {
+  it("a fourth Section B2 credit takes line 19 and flows to Form 540 line 45", () => {
     const facts = [...kirunaScenario.facts, ...ttaFactsFor(kirunaScenario)];
     const run = evaluate(facts, kirunaScenario.decisions);
     expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("210");
-    expect(typeof run.value("schedule-p", "3.part3.19_credit_code")).toBe("string");
-    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
+    expect(run.value("schedule-p", "3.part3.19_credit_code")).toBe("172");
+    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(false);
+    expect(typeof run.value("form-540", "line.45_schedule_p_credits")).toBe("number");
   });
 });
 

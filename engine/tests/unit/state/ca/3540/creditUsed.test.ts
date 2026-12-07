@@ -77,19 +77,26 @@ describe("FTB 3540 column (d) with Schedule P (540)", () => {
     expect(repealedCreditsUsedTotal(read, info)).toBe(16800);
   });
 
-  it("waits while a Schedule P line is not figured, and is a gap with no line left", () => {
+  it("waits while a Schedule P line is not figured, fills line 9 for a fourth credit, and is a gap on a fifth", () => {
     expect(repealedCreditsUsed(reader({ [LINE_35]: 30000 }), info)).toBeUndefined();
     const four = infoWith(
       ["240", "241", "203", "189"].map((code) => [code, 100]),
       ["form-540", "form-3540", "schedule-p"],
     );
-    const read = reader({
+    const readFour = reader({
       [LINE_35]: 30000,
       "schedule-p.2.part3.6_credit_used_col_b": 100,
       "schedule-p.2.part3.7_credit_used_col_b": 100,
       "schedule-p.2.part3.8_credit_used_col_b": 100,
+      "schedule-p.2.part3.9_credit_used_col_b": 100,
     });
-    expect(reasonOf(repealedCreditsUsed(read, four))).toContain("line 9");
+    expect(repealedCreditsUsedTotal(readFour, four)).toBe(400);
+
+    const five = infoWith(
+      ["240", "241", "203", "189", "161"].map((code) => [code, 100]),
+      ["form-540", "form-3540", "schedule-p"],
+    );
+    expect(reasonOf(repealedCreditsUsed(readFour, five))).toContain("lines 6 to 9");
   });
 
   it("takes the Section B2 part of a solar energy credit; Section C's part reduces AMT", () => {

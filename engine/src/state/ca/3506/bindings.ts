@@ -2,7 +2,7 @@
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
 import type { CaHouseholdFundsEntry } from "../../../facts/index.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { roundDollars, sum } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { Phone } from "../../../values.js";
@@ -167,7 +167,7 @@ function personBindings(): Bindings {
 /* Every FTB 3506 binding; the unit tests evaluate them without the engine. */
 export function form3506Bindings(): Bindings {
   return {
-    "0.header.name": (_, info) => namesOnReturn(info),
+    "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn": (_, info) => info.taxpayerSSN,
     ...partIBindings(),
     ...providerBindings(),

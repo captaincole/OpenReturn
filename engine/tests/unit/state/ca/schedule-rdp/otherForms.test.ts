@@ -128,6 +128,26 @@ describe("the other California forms on an RDP filing", () => {
     expect(header?.result).toMatchObject({ ok: true, value: "400000731" });
   });
 
+  it("shows both RDP partners on headers that use namesOnCaliforniaReturn", () => {
+    const expectedName = "Annoura Selwyn & Alliandre Tremaine";
+    const checks: Array<[string, string]> = [
+      ["form-3540", "0.header.name_on_return"],
+      ["form-3521", "0.header.name_on_return"],
+      ["form-3807", "0.header.name_on_return"],
+      ["form-3809", "0.header.name_shown_on_return"],
+      ["form-3820", "0.header.name_on_return"],
+      ["form-3831", "0.header.name_on_return"],
+      ["schedule-g-1", "0.header.name"],
+      ["schedule-r-ca", "0.header.name"],
+    ];
+    for (const [formId, fieldKey] of checks) {
+      const found = result.forms
+        .get(formId)
+        ?.fields.find((field) => field.fieldId === `${formId}.${fieldKey}`)?.result;
+      expect(found, `${formId}.${fieldKey}`).toMatchObject({ ok: true, value: expectedName });
+    }
+  });
+
   it("shows the couple's California side of the deductions comparison", () => {
     // Annoura's Schedule A holds only California income tax and SDI, which California takes out.
     const comparison = evaluate(annoura).deductions.comparison;

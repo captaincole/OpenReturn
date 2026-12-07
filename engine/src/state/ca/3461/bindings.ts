@@ -1,7 +1,7 @@
 /* FTB 3461 rules, written by hand from ca-3461-inst-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
@@ -42,7 +42,7 @@ const partIIEntry = (lines: Form3461Lines, amount: number) =>
   lines.line10 === 0 && lines.line11 === 0 ? undefined : amount;
 
 const form3461Bindings: Bindings = {
-  "0.header.name_shown_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_shown_on_return": (_, info) => namesOnCaliforniaReturn(info),
   // Joint returns: "Complete one form FTB 3461 containing all the information for both spouses/RDPs" (specific-line-instructions::b01).
   "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
   // Part I: each Schedule CA (540) line, column A minus column B plus column C (the form; partI.ts).

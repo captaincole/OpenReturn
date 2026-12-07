@@ -1,7 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import {
   isRdpFiling,
@@ -27,7 +27,7 @@ function lineOf<T extends number | string>(
 export function register(): void {
   defineForm<Form3913, Form3913FilingInfo>("form-3913", {
     bindings: withRdpPartnerGaps("form-3913", {
-      "0.header.names_on_return": (_, info) => namesOnReturn(info),
+      "0.header.names_on_return": (_, info) => namesOnCaliforniaReturn(info),
       "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
       /*
        * MANUAL EDIT: "Before you begin: Are you a military member?" Yes for a

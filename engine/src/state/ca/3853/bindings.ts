@@ -1,7 +1,7 @@
 /* FTB 3853 rules, written by hand from ca-3853-inst-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN, ssnOf } from "../../../values.js";
@@ -187,7 +187,7 @@ function idFormatters(): Record<string, (value: unknown) => string> {
 export function register(): void {
   defineForm<Form3853, Info>("form-3853", {
     bindings: withRdpPartnerGaps("form-3853", {
-      "0.header.name": (_, info) => namesOnReturn(info),
+      "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
       "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
       ...rowBindings(),
       "0.part2.1_income_below_filing_threshold": (form, info) => partIIBox(reader(form), info),

@@ -1,8 +1,8 @@
 /*
  * The College Access Tax Credit next to the other Schedule P (540) Section B2
  * credits: after FTB 3809's TTA credit (toveine), before FTB 3801-CR's
- * passive credits (leonin), and a gap when the three lines 16 to 18 are full
- * (kiruna). The DECISION in state/ca/3592/creditUsed.ts sets the order.
+ * passive credits (leonin), line 19 with four Section B2 credits (kiruna),
+ * and a gap when lines 16 to 19 are full. The DECISION in state/ca/3592/creditUsed.ts sets the order.
  */
 
 import { describe, expect, it } from "vitest";
@@ -194,9 +194,42 @@ describe("with three Section B2 credits before code 235 (toveine, 3592-F2)", () 
   });
 });
 
-describe("with lines 16 to 18 full (kiruna)", () => {
-  it("is a named gap, never a dropped credit", () => {
+describe("with four Section B2 credits (kiruna)", () => {
+  it("fills lines 16 to 19 and flows to Form 540 line 45", () => {
     const run = evaluate(kirunaScenario, withCarryover(kirunaScenario, 500));
+    expect(run.sectionB2(16, "credit_code")).toBe("235");
+    expect(run.sectionB2(19, "credit_code")).toBe("172");
+    const line45 = run.field("form-540", "line.45_schedule_p_credits") as {
+      ok?: boolean;
+      unsupported?: boolean;
+    };
+    expect(line45.unsupported).not.toBe(true);
+    expect(typeof run.value("form-540", "line.45_schedule_p_credits")).toBe("number");
+  });
+
+  it("is a named gap with a fifth Section B2 credit, never a dropped credit", () => {
+    const film: CaFilmCreditFactValue = {
+      certificateNumber: 7501,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: "PAu-7501",
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear: 1000,
+    };
+    const facts = [
+      ...withCarryover(kirunaScenario, 500),
+      {
+        id: "f-film-5th",
+        userId: kirunaScenario.userId,
+        taxYear: kirunaScenario.taxYear,
+        category: "other",
+        key: makeCaFilmCreditFactKey("film1"),
+        value: film,
+        sourceNote: "test",
+        createdAt: "2026-11-28T00:00:00Z",
+      },
+    ];
+    const run = evaluate(kirunaScenario, facts);
     const line45 = run.field("form-540", "line.45_schedule_p_credits") as { unsupported?: boolean };
     expect(line45.unsupported).toBe(true);
   });
