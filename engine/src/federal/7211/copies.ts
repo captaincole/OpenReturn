@@ -45,6 +45,8 @@ export interface Form7211Copy {
 
 export const PASS_THROUGH_COPY = "pass_through_credits";
 
+const OUTSIDE_US =
+  "The clean electricity production credit applies only to electricity produced at a qualified facility within the United States (section 638(1)) or a U.S. territory (section 638(2)) (irs-7211-inst-2025::sec::how-to-claim-the-credit::b01; 26 U.S.C. § 45Y(g)(1); 26 CFR § 1.45Y-4(a)).";
 const BEFORE_2025 =
   "A qualified facility is placed in service after 2024; one placed in service earlier qualifies only for a new unit or an addition of capacity placed in service after 2024, to the extent of its increased output (irs-7211-inst-2025::sec::applicable-amount::b04), which the engine does not model.";
 const AFTER_2025 =
@@ -59,6 +61,7 @@ const ELECTIVE_GAP =
 /* The answers a copy reads; a fact that lacks one waits (resolveInfo.ts lists it). */
 export function answered(value: Partial<CleanElectricityFacilityFactValue>): boolean {
   const flags = [
+    value.locatedInUsOrTerritory,
     value.netOutputUnder1Mw,
     value.prevailingWageAndApprenticeship,
     value.energyCommunity,
@@ -101,6 +104,7 @@ function claimedOnForm3468(inputs: ResolverInputs, value: CleanElectricityFacili
 
 /* Why line 11 cannot reach Form 3800 as figured; undefined when it can. */
 function facilityGap(inputs: ResolverInputs, value: CleanElectricityFacilityFactValue) {
+  if (!value.locatedInUsOrTerritory) return OUTSIDE_US;
   if (value.placedInService < FIRST_DAY_2025) return BEFORE_2025;
   if (value.placedInService >= FIRST_DAY_2026) return AFTER_2025;
   if (value.otherCreditClaimed) return OTHER_CREDIT;
