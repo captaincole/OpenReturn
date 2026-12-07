@@ -13,10 +13,12 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import type { Form1116ScheduleCFilingInfo } from "./filingInfo.js";
+import type { Subtotal } from "./lines.js";
 import {
   isGap,
   type Gap,
   type PartIIIRow,
+  type PartIVRow,
   type PartVRow,
   type PayorRow,
   type ScheduleCCopy,
@@ -173,10 +175,11 @@ function payorBindings(part: PayorColumns): Record<string, Binding> {
     const base = `${part.id}.${part.prefix}${letter}`;
     out[`${base}_${part.year}`] = partField(part.partOf, (blocks) => block(blocks)?.yearEnd);
     const [col10, col11, col12] = part.subtotal;
-    const subtotal = (pick: (total: NonNullable<YearBlock["subtotal"]>) => number) =>
+    const subtotal = (pick: (total: Subtotal) => number) =>
       partField(part.partOf, (blocks) => {
         const total = block(blocks)?.subtotal;
-        return total === undefined ? undefined : pick(total);
+        if (total === undefined) return undefined;
+        return isGap(total) ? unsupported(total.gap) : pick(total);
       });
     out[`${base}_subtotal_${col10}`] = subtotal((total) => total.col10);
     out[`${base}_subtotal_${col11}`] = subtotal((total) => total.col11);
@@ -185,7 +188,8 @@ function payorBindings(part: PayorColumns): Record<string, Binding> {
       for (const [suffix, pick] of Object.entries(part.row)) {
         out[`${base}${number}_${suffix}`] = partField(part.partOf, (blocks) => {
           const row = block(blocks)?.rows[rowIndex];
-          return row === undefined ? undefined : pick(row);
+          if (row === undefined) return undefined;
+          return row.gap ? unsupported(row.gap.gap) : pick(row);
         });
       }
     });
@@ -193,7 +197,7 @@ function payorBindings(part: PayorColumns): Record<string, Binding> {
   return out;
 }
 
-/* Parts III and IV: one row for each relation back year (part-iii::b01, part-iv::b01). */
+/* Parts III and IV: Part III for relation back years, Part IV for relation back and other affected years. */
 function changeBindings(): Record<string, Binding> {
   const out: Record<string, Binding> = {};
   YEAR_LETTERS.forEach((letter, index) => {
@@ -214,13 +218,18 @@ function changeBindings(): Record<string, Binding> {
       dollars(each.original?.creditOnOriginalReturn),
     );
     out[`${III}_5_ftc_after_redetermination`] = row(() => unsupported(CREDIT_AFTER_GAP));
+    const rowIV = (pick: (each: PartIVRow) => Value | Unsupported): Binding =>
+      partField(
+        (copy) => copy.partIV,
+        (rows) => (rows[index] === undefined ? undefined : pick(rows[index])),
+      );
     const IV = `1.part4.row_${letter}`;
-    out[`${IV}_1_tax_year`] = row((each) => each.yearEnd);
-    out[`${IV}_2_redetermined_us_tax`] = row(() => unsupported(US_TAX_GAP));
-    out[`${IV}_3_us_tax_original_return`] = row((each) =>
+    out[`${IV}_1_tax_year`] = rowIV((each) => each.yearEnd);
+    out[`${IV}_2_redetermined_us_tax`] = rowIV(() => unsupported(US_TAX_GAP));
+    out[`${IV}_3_us_tax_original_return`] = rowIV((each) =>
       dollars(each.original?.usTaxOnOriginalReturn),
     );
-    out[`${IV}_4_difference`] = row(() => unsupported(US_TAX_GAP));
+    out[`${IV}_4_difference`] = rowIV(() => unsupported(US_TAX_GAP));
   });
   return out;
 }

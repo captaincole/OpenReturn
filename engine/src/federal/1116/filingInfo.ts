@@ -4,6 +4,7 @@ import type { BoycottCreditReduction } from "../5713-schedule-c/family.js";
 import type { Form8949FilingInfo } from "../8949/filingInfo.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
 import type { Section962Info } from "../section962Tax.js";
+import type { Value } from "./lines.js";
 import type { ForeignTaxSource } from "./sources.js";
 
 /* The categories the engine figures a Form 1116 for. */
@@ -12,8 +13,8 @@ export type Form1116Category = "passive" | "general";
 export interface Form1116CategoryInfo {
   category: Form1116Category;
   sources: ForeignTaxSource[];
-  /* Line 10: the stated carryover; undefined while the answer is missing. */
-  carryover: number | undefined;
+  /* Line 10: the stated carryover or Schedule B gap; undefined while the answer is missing. */
+  carryover: Value;
 }
 
 export interface ForeignTaxInfo {

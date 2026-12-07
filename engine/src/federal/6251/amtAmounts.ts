@@ -13,7 +13,12 @@ import type { FilingStatus } from "../../values.js";
 import type { AmountsOf } from "../1116/copies.js";
 import type { Form1116CategoryInfo, Form1116FilingInfo } from "../1116/filingInfo.js";
 import { foreignPreferential, type Limitation } from "../1116/limitation.js";
-import { qualifiesForAdjustmentException, worksheetForLine18 } from "../1116/lines.js";
+import {
+  isGap,
+  qualifiesForAdjustmentException,
+  worksheetForLine18,
+  type Value,
+} from "../1116/lines.js";
 import { returnAmounts, type Accessor } from "../1116/returnAmounts.js";
 import type { ForeignTaxSource } from "../1116/sources.js";
 import { capitalGainSharesOf } from "../1116/worksheetA.js";
@@ -156,8 +161,8 @@ function amtLimitation(
  * and asked only when the regular one is above 0 (resolveInfo.ts). Undefined
  * while either waits.
  */
-export function amtCarryoverOf(each: Form1116CategoryInfo, info: AmtInfo): number | undefined {
-  if (each.carryover === undefined) return undefined;
+export function amtCarryoverOf(each: Form1116CategoryInfo, info: AmtInfo): Value {
+  if (each.carryover === undefined || isGap(each.carryover)) return each.carryover;
   if (each.carryover <= 0) return 0;
   return info.amtForeignTaxCarryover?.[each.category];
 }

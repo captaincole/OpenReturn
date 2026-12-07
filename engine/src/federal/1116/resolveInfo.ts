@@ -33,7 +33,7 @@ import {
 import { receivedOnReturn } from "../passThrough/receipts.js";
 import { creditableSources, excludedIncomeTax, excludesPuertoRicoIncome } from "./creditable.js";
 import type { ForeignTaxInfo, Form1116CategoryInfo, Form1116FilingInfo } from "./filingInfo.js";
-import { electionLimit } from "./lines.js";
+import { electionLimit, isGap, type Value } from "./lines.js";
 import { cfcInclusionOnReturn } from "./otherForeignIncome.js";
 import {
   foreignTaxSources,
@@ -49,8 +49,8 @@ const CARRYOVER_KEY = {
   general: PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral,
 } as const;
 
-/* Line 10: Schedule B line 3 column (xiv) when a per-year answer is stated, else the one stated carryover. */
-const carryoverOf = (inputs: ResolverInputs, category: keyof typeof CARRYOVER_KEY) =>
+/* Line 10: Schedule B line 3 column (xiv) (or its gap) when a per-year answer is stated, else the one stated carryover. */
+const carryoverOf = (inputs: ResolverInputs, category: keyof typeof CARRYOVER_KEY): Value =>
   scheduleBCarryover(inputs.facts, category) ?? num(inputs, CARRYOVER_KEY[category]);
 
 const OTHER_CATEGORY_GAP =
@@ -82,12 +82,14 @@ function decidedToFile(inputs: ResolverInputs, shortId: string): boolean {
  * Open: every condition but the limit, which needs the creditable taxes.
  */
 function electionOpen(sources: ForeignTaxSource[], inputs: ResolverInputs): boolean {
+  const passiveCarryover = carryoverOf(inputs, "passive");
   return (
     sources.some((source) => source.foreignTaxPaid > 0) &&
     sources.every((source) => source.category === "passive" && source.onPayeeStatement) &&
     !decidedToFile(inputs, "2555") &&
     !cfcInclusionOnReturn(inputs) &&
-    (carryoverOf(inputs, "passive") ?? 0) <= 0
+    !isGap(passiveCarryover) &&
+    (passiveCarryover ?? 0) <= 0
   );
 }
 
@@ -149,7 +151,7 @@ function requiredAnswers(categories: Form1116CategoryInfo[], inputs: ResolverInp
     ),
   };
   for (const each of categories) {
-    required[CARRYOVER_KEY[each.category]] = each.carryover;
+    if (!isGap(each.carryover)) required[CARRYOVER_KEY[each.category]] = each.carryover;
     for (const source of each.sources) {
       if (source.grossIncomeKey) required[source.grossIncomeKey] = undefined;
     }

@@ -19,13 +19,17 @@ import {
 } from "../../../../src/federal/1116-schedule-c/lines.js";
 import {
   CASH_BASIS_GAP,
+  TWO_YEAR_RULE_CASH_BASIS_GAP,
+  hasPartVAnswers,
   isGap,
   partIIIRows,
+  partIVRows,
   partVRows,
   reportsContest,
   scheduleCCopies,
   yearBlocks,
   type PartIIIRow,
+  type PartIVRow,
   type PartVContestFact,
   type PartVRow,
   type PlanInputs,
@@ -127,6 +131,15 @@ describe("one payor row", () => {
     expect(rowAmounts({ ...local, payorFunctionalCurrency: "local" })?.col8).toBe(880);
     expect(rowAmounts(local)?.col8).toBe(1124);
     expect(rowAmounts({ ...local, amountInFunctionalCurrency: 1010.4 })?.col8).toBe(1010);
+  });
+
+  it("column 6 translates payor income from local currency to U.S. dollars via column 9 (1116-schedule-c-F1)", () => {
+    expect(
+      rowAmounts(input({ payorIncomeSubjectToTax: 6800000, originalExchangeRate: "151.4" }))?.col6,
+    ).toBe(44914);
+    expect(
+      rowAmounts(input({ payorIncomeSubjectToTax: 118400, originalExchangeRate: "0.9243" }))?.col6,
+    ).toBe(128097);
   });
 
   it("a column 9 that is not a rate above 0 leaves the amounts blank", () => {
@@ -238,6 +251,60 @@ describe("what each part prints", () => {
     const [partIII] = copy!.partIII as Array<{ redetermined: unknown }>;
     expect(partIII!.redetermined).toEqual(CASH_BASIS_GAP);
   });
+
+  it("Part IV includes otherAffectedYears separately from Part III and enforces its own >2-year gap (1116-schedule-c-F2)", () => {
+    const withCarryover = row({
+      relationBackYearEnd: "12/31/2023",
+      otherAffectedYears: ["12/31/2024"],
+    });
+    const [copy] = scheduleCCopies([withCarryover], [], plan());
+    const partIII = copy!.partIII as PartIIIRow[];
+    expect(partIII.map((each) => each.yearEnd)).toEqual(["12/31/2023"]);
+    const partIV = copy!.partIV as PartIVRow[];
+    expect(partIV.map((each) => each.yearEnd)).toEqual(["12/31/2024", "12/31/2023"]);
+    expect(
+      (partIVRows("general", [withCarryover], plan()) as PartIVRow[]).map((each) => each.yearEnd),
+    ).toEqual(["12/31/2024", "12/31/2023"]);
+
+    const [threeAffected] = scheduleCCopies(
+      [
+        row({
+          relationBackYearEnd: "12/31/2023",
+          otherAffectedYears: ["12/31/2022"],
+        }),
+        row({ relationBackYearEnd: "12/31/2024" }),
+      ],
+      [],
+      plan(),
+    );
+    expect(isGap(threeAffected!.partIII)).toBe(false);
+    expect(isGap(threeAffected!.partIV)).toBe(true);
+  });
+
+  it("a Part II 2-year-rule deemed refund for a cash-basis taxpayer is a gap on that row, its subtotal, and its Part III row without blocking a cash refund in another year (1116-schedule-c-F7)", () => {
+    const [copy] = scheduleCCopies(
+      [
+        row({ change: "decrease", relationBackYearEnd: "12/31/2024", date: "11/12/2025" }),
+        row({
+          change: "decrease",
+          relationBackYearEnd: "12/31/2023",
+          date: undefined,
+          twoYearRule: true,
+        }),
+      ],
+      [],
+      plan({ claimAccrued: false }),
+    );
+    expect(isGap(copy!.partII)).toBe(false);
+    const [block2024, block2023] = copy!.partII as YearBlock[];
+    expect(block2024!.rows[0]!.gap).toBeUndefined();
+    expect(isGap(block2024!.subtotal)).toBe(false);
+    expect(block2023!.rows[0]!.gap).toEqual(TWO_YEAR_RULE_CASH_BASIS_GAP);
+    expect(block2023!.subtotal).toEqual(TWO_YEAR_RULE_CASH_BASIS_GAP);
+    const [partIII2024, partIII2023] = copy!.partIII as PartIIIRow[];
+    expect(typeof partIII2024!.redetermined).toBe("number");
+    expect(partIII2023!.redetermined).toEqual(TWO_YEAR_RULE_CASH_BASIS_GAP);
+  });
 });
 
 const contest = (value: Partial<PartVContestFact["value"]> = {}): PartVContestFact => ({
@@ -297,6 +364,59 @@ describe("Part V", () => {
   it("six contested taxes are a gap: the form prints five", () => {
     expect(isGap(partVRows([1, 2, 3, 4, 5].map(() => contest())))).toBe(false);
     expect(isGap(partVRows([1, 2, 3, 4, 5, 6].map(() => contest())))).toBe(true);
+  });
+
+  it("uses electionYear when present so a 2025 accrual-basis election for an earlier relation-back year starts in 2026 (1116-schedule-c-F4)", () => {
+    const accrual2025 = contest({
+      relationBackYearEnd: "12/31/2023",
+      electionYear: 2025,
+    });
+    expect(reportsContest(accrual2025, 2025)).toBe(false);
+    expect(reportsContest(accrual2025, 2026)).toBe(true);
+    const accrual2024 = contest({
+      relationBackYearEnd: "12/31/2023",
+      electionYear: 2024,
+    });
+    expect(reportsContest(accrual2024, 2025)).toBe(true);
+  });
+
+  it("treats a contest resolved after taxYear as ongoing on taxYear's Part V (1116-schedule-c-F5)", () => {
+    const resolved2026 = contest({
+      resolved: true,
+      dateResolved: "02/15/2026",
+      taxRefunded: 400,
+      additionalTaxPaid: 100,
+    });
+    expect(reportsContest(resolved2026, 2025)).toBe(true);
+    const [in2025] = partVRows([resolved2026], 2025) as PartVRow[];
+    expect(in2025).toMatchObject({
+      resolved: false,
+      dateResolved: undefined,
+      taxRefunded: undefined,
+      additionalTaxPaid: undefined,
+    });
+    const [in2026] = partVRows([resolved2026], 2026) as PartVRow[];
+    expect(in2026).toMatchObject({
+      resolved: true,
+      dateResolved: "02/15/2026",
+      taxRefunded: 400,
+      additionalTaxPaid: 100,
+    });
+  });
+
+  it("requires categoryCountry for section_901j and treaty_resourced contests (1116-schedule-c-F6)", () => {
+    expect(hasPartVAnswers(contest({ category: "section_901j", categoryCountry: undefined }))).toBe(
+      false,
+    );
+    expect(hasPartVAnswers(contest({ category: "section_901j", categoryCountry: "IR" }))).toBe(
+      true,
+    );
+    expect(
+      hasPartVAnswers(contest({ category: "treaty_resourced", categoryCountry: undefined })),
+    ).toBe(false);
+    expect(hasPartVAnswers(contest({ category: "treaty_resourced", categoryCountry: "GM" }))).toBe(
+      true,
+    );
   });
 });
 

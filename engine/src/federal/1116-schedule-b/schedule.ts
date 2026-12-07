@@ -28,15 +28,16 @@ const NO_FORM_1116 =
   "Schedule B files by decision, but no Form 1116 files: each Schedule B attaches to the Form 1116 of its category (irs-1116-schb-inst-2025::sec::specific-instructions::b01).";
 
 /*
- * The current year's excess: Form 1116 line 23 less the sum of lines 9, 12
- * and 13 (irs-1116-schb-inst-2025::sec::who-must-file::b01, "Definitions").
- * Above 0 it is an excess limitation, below 0 excess foreign taxes. Line 9 is
- * line 8 (copies.ts).
+ * The current year's excess: Form 1116 line 23 less current-year creditable
+ * foreign taxes (lines 9, 12, and 13 combined; irs-1116-schb-inst-2025::sec::who-must-file::b01).
+ * Line 9 is line 8 (copies.ts), and Form 1116 stores line 12 as a non-negative
+ * reduction subtracted on line 14 (1116/lines.ts: eleven - twelve + thirteen).
+ * Above 0 it is an excess limitation, below 0 excess foreign taxes.
  */
 export function currentYearExcess(copy: CopyLines): Value {
   return figured(
     [copy.line23, copy.line8, copy.line12, copy.line13],
-    ([line23, line9, line12, line13]) => roundDollars(line23 - (line9 + line12 + line13)),
+    ([line23, line9, line12, line13]) => roundDollars(line23 - (line9 - line12 + line13)),
   );
 }
 
@@ -46,6 +47,7 @@ function currentOf(
   copy: ScheduleBCategoryInfo,
   prior: PriorYearLines,
 ): CurrentYearLines | Unsupported | undefined {
+  if (info.foreignTax?.boycottGap !== undefined) return unsupported(info.foreignTax.boycottGap);
   const set = form1116Set(form, info);
   if (set === undefined || isGap(set)) return set;
   const form1116 = set.copies.find((each) => each.category === copy.category);

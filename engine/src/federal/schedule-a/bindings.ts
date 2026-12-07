@@ -43,7 +43,11 @@ function boycottForeignTaxDeductionGap(info: ScheduleAFilingInfo): Unsupported |
   if (reduction.method === "boycott_factor") {
     const hasTaxes =
       foreignTax.sources.some((source) => source.foreignTaxPaid > 0) ||
-      foreignTax.categories.some((category) => (category.carryover ?? 0) > 0);
+      foreignTax.categories.some((category) =>
+        typeof category.carryover === "number"
+          ? category.carryover > 0
+          : category.carryover !== undefined,
+      );
     return reduction.factor > 0 && hasTaxes
       ? unsupported(BOYCOTT_FOREIGN_TAX_DEDUCTION_GAP)
       : undefined;
