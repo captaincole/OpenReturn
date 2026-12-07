@@ -30,7 +30,7 @@ import {
   withLine19Exclusion,
   withPartVExclusion,
 } from "../../federal/8873/placement.js";
-import { childcareCreditReductions } from "../../federal/8882/figures.js";
+import { childcareCreditFigures, childcareCreditReductions } from "../../federal/8882/figures.js";
 import { lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
 import { energyEfficientHomeBusinessReductions } from "../../federal/8908/figures.js";
@@ -495,6 +495,15 @@ export function disabledAccessCreditFigures(facts: ReadonlyArray<FactRow>, joint
 /* Form 8820's figures, its reduction placed on the business as the credits before it left it. */
 export function orphanDrugCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean) {
   return orphanDrugFigures(facts, joint, businessesBefore(orphanDrugReductions, facts, joint));
+}
+
+/* Form 8882's figures, placed on the businesses as the credits before it left them. */
+export function childcareCreditFiguresOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return childcareCreditFigures(
+    facts,
+    joint,
+    businessesBefore(childcareCreditReductions, facts, joint),
+  );
 }
 
 /* The research expenses line 28 takes off the business's Schedule C lines (Schedule CA line 3 gap); 0 with none. */
