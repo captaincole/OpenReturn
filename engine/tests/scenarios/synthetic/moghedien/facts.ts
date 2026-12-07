@@ -11,6 +11,7 @@ import {
   makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
   type W2FactValue,
@@ -199,5 +200,17 @@ export const moghedienFacts: TaxFactRow[] = [
     makeCfcTestedItemFactKey(BRIGHTWATER),
     BRIGHTWATER_SCHEDULE_A_SHARES,
     "Stated by Moghedien from her adviser's 2025 pro rata share computation for Brightwater Lens Works.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(KESTREL),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Moghedien: no PTEP distributions from Kestrel Instruments in 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(BRIGHTWATER),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Moghedien: no PTEP distributions from Brightwater Lens Works in 2025.",
   ),
 ];

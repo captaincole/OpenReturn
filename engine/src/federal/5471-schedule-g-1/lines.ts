@@ -76,6 +76,26 @@ export function platformContributionShare(presentValue: number, rabShare: number
   return roundDollars(shareOf(presentValue, rabShare));
 }
 
+/* True when the arrangement applied more than one distinct RAB share during the tax year. */
+export function hasMultipleRabShares(periods: readonly CostSharingPeriod[]): boolean {
+  return new Set(periods.map((period) => period.rabSharePercentage)).size > 1;
+}
+
+/* True when any period states its own PCT-date platform contributions present value. */
+export function hasPerPeriodPlatformContributions(periods: readonly CostSharingPeriod[]): boolean {
+  return periods.some((period) => period.platformContributionsPresentValue !== undefined);
+}
+
+/* Line 5b from per-period platform contributions, each multiplied by its own period's RAB share (26 CFR 1.482-7(e)(1)(i)). */
+export function platformContributionShareFromPeriods(
+  periods: readonly CostSharingPeriod[],
+): number {
+  const shares = periods.map((period) =>
+    shareOf(period.platformContributionsPresentValue ?? 0, period.rabSharePercentage),
+  );
+  return roundDollars(sum(...shares));
+}
+
 /* The answers an arrangement still needs before its schedule is complete; an empty list when none. */
 export function missingAnswers(arrangement: CostSharingArrangement): string[] {
   const missing: string[] = [];
@@ -85,7 +105,12 @@ export function missingAnswers(arrangement: CostSharingArrangement): string[] {
   if ((arrangement.periods ?? []).length === 0) missing.push("lines 4 and 7: RAB shares and IDCs");
   if (typeof arrangement.platformContributions !== "boolean") missing.push("line 5a");
   if (arrangement.platformContributions === true) {
-    if (arrangement.platformContributionsPresentValue === undefined) missing.push("line 5b");
+    if (
+      arrangement.platformContributionsPresentValue === undefined &&
+      !hasPerPeriodPlatformContributions(arrangement.periods ?? [])
+    ) {
+      missing.push("line 5b");
+    }
     if ((arrangement.pricingMethods ?? []).length === 0) missing.push("line 5c");
   }
   if (typeof arrangement.identifiedStockCompensation !== "number") missing.push("line 6b");

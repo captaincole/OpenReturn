@@ -11,6 +11,7 @@ import {
   makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
   type W2FactValue,
@@ -141,5 +142,11 @@ export const alliandreFacts: TaxFactRow[] = [
     makeCfcTestedItemFactKey(SLUG),
     KAASVELD_SCHEDULE_A_SHARES,
     "Stated by Alliandre from her adviser's pro rata share computation for 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(SLUG),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Alliandre: no PTEP distributions from Kaasveld Precisie B.V. in 2025.",
   ),
 ];

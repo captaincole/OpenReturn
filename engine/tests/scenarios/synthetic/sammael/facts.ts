@@ -9,6 +9,7 @@
 import {
   makeCostSharingFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -87,5 +88,11 @@ export const sammaelFacts: TaxFactRow[] = [
     makeCostSharingFactKey(BRENNOCK_SLUG),
     BRENNOCK_COST_SHARING,
     "Stated by Sammael from Brennock's 2025 cost sharing records for its two arrangements.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(BRENNOCK_SLUG),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Sammael: no PTEP distributions from Brennock Vision Labs Limited in 2025.",
   ),
 ];

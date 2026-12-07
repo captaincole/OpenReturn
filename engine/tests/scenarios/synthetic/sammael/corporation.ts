@@ -113,6 +113,7 @@ export const BRENNOCK_COST_SHARING: CostSharingFactValue = {
       ],
       platformContributions: true,
       platformContributionsPresentValue: 2750000,
+      platformContributionsRabSharePercentage: 40,
       pricingMethods: ["income", "unspecified"],
       identifiedStockCompensation: 186400,
       unidentifiedStockCompensation: false,

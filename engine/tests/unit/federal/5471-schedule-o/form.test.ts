@@ -118,6 +118,16 @@ describe("who files", () => {
     expect(evaluate(base.facts, off).files).toBe(false);
   });
 
+  it("a non-dormant final return (Item D checked) triggers Schedule O Part II even for Category 4/5a (5471-F1)", () => {
+    const finalCat4 = evaluate(factsWith({ categories: ["4", "5a"], finalReturn: true }, null));
+    expect(finalCat4.files).toBe(true);
+    expect(finalCat4.missing).toEqual([PART]);
+    const finalDormant = evaluate(
+      factsWith({ categories: ["4", "5a"], finalReturn: true, dormantSummaryFiling: true }, null),
+    );
+    expect(finalDormant.files).toBe(false);
+  });
+
   it("Form 5471 decided off takes its Schedule O with it", () => {
     const off = [...base.decisions, decision("decisions.scope.must_file_5471", false)];
     expect(evaluate(base.facts, off).files).toBe(false);

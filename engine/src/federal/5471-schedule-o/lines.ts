@@ -28,14 +28,20 @@ export interface ScheduleOParts {
  * corporation "will satisfy the reporting requirements of sections 6038 and
  * 6046" with page 1 of Form 5471 only (::dormant-foreign-corporations::b01),
  * and Schedule O is the section 6046 return, so it completes neither part.
+ * When Item D (final return) is checked on a non-dormant Form 5471, Schedule O
+ * Part II is required even outside Category 3 (::item-d-final-year::b01).
  */
 export function scheduleOParts(
   categories: readonly ForeignCorporationFilerCategory[],
   dormantSummaryFiling: boolean,
+  finalReturn = false,
 ): ScheduleOParts {
   const any = (completers: readonly ForeignCorporationFilerCategory[]) =>
     !dormantSummaryFiling && categories.some((category) => completers.includes(category));
-  return { partI: any(PART_I_CATEGORIES), partII: any(PART_II_CATEGORIES) };
+  return {
+    partI: any(PART_I_CATEGORIES),
+    partII: !dormantSummaryFiling && (any(PART_II_CATEGORIES) || finalReturn),
+  };
 }
 
 /* The rows the form prints: Part I has 4, each section of Part II has 3 (irs-5471-scho-face-2025). */

@@ -158,11 +158,11 @@ export const BRENNHOLZ_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
 /*
  * Schedule A (Form 8992): his pro rata shares (Regulations section
  * 1.951A-1(d)). He owns all of the stock for the whole year, so each share is
- * 100% of the Schedule I-1 dollars: line 6 $102,218, line 8 $228,213 and
- * line 9d $6,095.
+ * 100% of the Schedule I-1 dollars: line 6 $102,195, line 8 $228,162 and
+ * line 9d $6,093.
  */
 export const BRENNHOLZ_SCHEDULE_A_SHARES: CfcTestedItemValue = {
-  proRataShare: 102218,
-  proRataShareOfQbai: 228213,
-  proRataShareOfTestedInterestExpense: 6095,
+  proRataShare: 102195,
+  proRataShareOfQbai: 228162,
+  proRataShareOfTestedInterestExpense: 6093,
 };

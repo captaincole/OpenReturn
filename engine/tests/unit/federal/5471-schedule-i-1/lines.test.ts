@@ -253,10 +253,13 @@ describe("the conversion rate", () => {
       ...over,
     }) as ForeignCorporationFactValue;
 
-  it("a calendar-year 2025 corporation takes the IRS yearly average, printed to four places (decision 5471-schedule-i-1-1)", () => {
-    const found = conversionFor(corporation({}));
-    expect(found.ok && found.printed).toBe("0.8860");
-    expect(found.ok && found.rate).toBe(0.886);
+  it("a calendar-year 2025 corporation takes the H.10 business-day simple average, printed to four places (5471-schedule-i-1-F3, 26 CFR 1.989(b)-1)", () => {
+    const eur = conversionFor(corporation({}));
+    expect(eur.ok && eur.printed).toBe("0.8862");
+    expect(eur.ok && eur.rate).toBe(0.8862);
+    const sgd = conversionFor(corporation({ functionalCurrency: "SGD" }));
+    expect(sgd.ok && sgd.printed).toBe("1.3065");
+    expect(sgd.ok && sgd.rate).toBe(1.3065);
   });
 
   it("a U.S. dollar corporation prints 1.0000 and needs no table, whatever its year", () => {
@@ -266,11 +269,18 @@ describe("the conversion rate", () => {
     expect(found).toEqual({ ok: true, rate: undefined, printed: "1.0000" });
   });
 
-  it("a tax year that is not the 2025 calendar year is a gap (decision 5471-schedule-i-1-2)", () => {
+  it("a non-calendar fiscal year covered by H.10 computes the business-day average over that period (5471-schedule-i-1-F3)", () => {
     const found = conversionFor(
       corporation({ periodBeginning: "2024-12-01", periodEnding: "2025-11-30" }),
     );
-    expect(found.ok).toBe(false);
+    expect(found.ok).toBe(true);
+    expect(found.ok && found.printed).toMatch(/^\d+\.\d{4}$/);
+  });
+
+  it("a tax year with invalid dates or outside H.10 coverage is a gap", () => {
+    expect(
+      conversionFor(corporation({ periodBeginning: "1960-01-01", periodEnding: "1960-12-31" })).ok,
+    ).toBe(false);
   });
 
   it("a currency the engine does not support is a gap", () => {

@@ -81,6 +81,8 @@ function itemsOf(corporation: Corporation, figures: TestedIncomeFigures): CfcTes
   };
   if (!figures.conversion.ok)
     return { ok: false, ...ids, gap: figures.conversion.gap, answersStated };
+  if (figures.line7Gap !== undefined)
+    return { ok: false, ...ids, gap: figures.line7Gap, answersStated };
   const dollars = figures.dollars;
   if (dollars === undefined) return { ok: false, ...ids, gap: NO_ANSWERS, answersStated };
   return {

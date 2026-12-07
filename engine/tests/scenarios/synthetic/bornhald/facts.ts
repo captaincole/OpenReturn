@@ -11,6 +11,7 @@ import {
   makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeForeignCorporationTransactionsFactKey,
   makeW2FactKey,
   type W2FactValue,
@@ -149,5 +150,17 @@ export const bornhaldFacts: TaxFactRow[] = [
     makeCfcTestedItemFactKey(HONG_KONG_SLUG),
     HONG_KONG_SCHEDULE_A_SHARES,
     "Stated by Bornhald from her accountant's pro rata share computation for 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(CASCADIA_SLUG),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Bornhald: no PTEP distributions from Cascadia Rigging Ltd. in 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(HONG_KONG_SLUG),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Bornhald: no PTEP distributions from Ashcombe Trading (Hong Kong) Limited in 2025.",
   ),
 ];

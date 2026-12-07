@@ -199,6 +199,55 @@ describe("the lines", () => {
       true,
     );
   });
+
+  it("line 5b guards differing mid-year RAB shares when no PCT-date or per-period share is stated, and uses PCT-date or per-period shares when stated (5471-schedule-g-1-F2)", () => {
+    const differingNoPctShare = withFirst({
+      periods: [
+        { rabSharePercentage: 30, intangibleDevelopmentCosts: 500000 },
+        { rabSharePercentage: 50, intangibleDevelopmentCosts: 500000 },
+      ],
+      platformContributions: true,
+      platformContributionsPresentValue: 1000000,
+      platformContributionsRabSharePercentage: undefined,
+    });
+    expect(
+      evaluate(differingNoPctShare).isGap("line.5b_platform_contributions_present_value"),
+    ).toBe(true);
+
+    const withPctDateShare = withFirst({
+      periods: [
+        { rabSharePercentage: 30, intangibleDevelopmentCosts: 500000 },
+        { rabSharePercentage: 50, intangibleDevelopmentCosts: 500000 },
+      ],
+      platformContributions: true,
+      platformContributionsPresentValue: 1000000,
+      platformContributionsRabSharePercentage: 30,
+    });
+    expect(evaluate(withPctDateShare).line("line.5b_platform_contributions_present_value")).toBe(
+      300000,
+    );
+
+    const withPerPeriod = withFirst({
+      periods: [
+        {
+          rabSharePercentage: 30,
+          intangibleDevelopmentCosts: 500000,
+          platformContributionsPresentValue: 1000000,
+        },
+        {
+          rabSharePercentage: 50,
+          intangibleDevelopmentCosts: 500000,
+          platformContributionsPresentValue: 400000,
+        },
+      ],
+      platformContributions: true,
+      platformContributionsPresentValue: undefined,
+      platformContributionsRabSharePercentage: undefined,
+    });
+    expect(evaluate(withPerPeriod).line("line.5b_platform_contributions_present_value")).toBe(
+      500000,
+    );
+  });
 });
 
 describe("the second copy", () => {

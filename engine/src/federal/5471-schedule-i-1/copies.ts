@@ -9,16 +9,20 @@
 
 import {
   FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  getForeignCorporationScheduleEFacts,
   getForeignCorporationTestedIncomeFacts,
   makeForeignCorporationPartFactKey,
   type ForeignCorporationFactValue,
   type ForeignCorporationFilerCategory,
+  type ForeignCorporationScheduleEValue,
   type ForeignCorporationTestedIncomeValue,
 } from "../../facts/index.js";
+import { roundDollars } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import type { Form5471Copy, Form5471Totals } from "../5471/corporations.js";
 import { conversionFor, type Conversion } from "./conversion.js";
 import {
+  hasTestedIncome,
   scheduleI1Dollars,
   scheduleI1Lines,
   type ScheduleI1DollarLines,
@@ -41,6 +45,30 @@ export interface TestedIncomeFigures {
   conversion: Conversion;
   /* Undefined with no answers, or when the rate is a gap. */
   dollars?: ScheduleI1DollarLines;
+  /* Set when line 7 tested foreign income taxes are subject to an IRC section 986(a) spot-rate exception (5471-schedule-i-1-F4). */
+  line7Gap?: string;
+}
+
+const LINE_7_SPOT_RATE_GAP =
+  "Schedule I-1 line 7 tested foreign income taxes include a tax subject to an IRC section 986(a)(1)(B)-(D) or (a)(2)(A) spot-rate translation rule (paid before the year, paid >2 years after, cash basis, inflationary currency, or section 986(a)(1)(D) election on nonfunctional currency tax); the engine cannot translate line 7 at the CFC yearly average rate (irs-5471-inst-2025::sec::line-7-2::b01).";
+
+function scheduleEHasTestedSpotRateException(
+  scheduleE: ForeignCorporationScheduleEValue | undefined,
+  functionalCurrency: string,
+): boolean {
+  if (scheduleE === undefined) return false;
+  return scheduleE.categories.some((category) =>
+    (category.directTaxes ?? []).some((row) => {
+      if (row.group !== "tested" || roundDollars(row.taxInLocalCurrency) === 0) return false;
+      if (row.rateException !== undefined) return true;
+      return (
+        scheduleE.exchangeRateElection === true &&
+        row.localCurrency !== functionalCurrency &&
+        (scheduleE.exchangeRateElectionScope !== "dollar_qbu_only" ||
+          row.attributableToDollarQbu === true)
+      );
+    }),
+  );
 }
 
 export interface ScheduleI1Copy extends TestedIncomeFigures {
@@ -67,7 +95,16 @@ export function testedIncomeFigures(
   if (answers === undefined) return { key, conversion };
   const lines = scheduleI1Lines(answers);
   const dollars = conversion.ok ? scheduleI1Dollars(lines, conversion.rate) : undefined;
-  return { key, answers, lines, conversion, dollars };
+  const scheduleE = getForeignCorporationScheduleEFacts(inputs.facts).find(
+    (fact) => fact.slug === slug,
+  )?.value;
+  const line7Gap =
+    hasTestedIncome(lines.line6) &&
+    (answers.testedTaxesSpotRateException === true ||
+      scheduleEHasTestedSpotRateException(scheduleE, corporation.functionalCurrency))
+      ? LINE_7_SPOT_RATE_GAP
+      : undefined;
+  return { key, answers, lines, conversion, dollars, line7Gap };
 }
 
 /*
