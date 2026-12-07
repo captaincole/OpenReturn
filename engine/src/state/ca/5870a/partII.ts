@@ -90,7 +90,7 @@ export function partIIResult(
   if (unanswered.length > 0) return { kind: "waits", missing: unanswered.map((fact) => fact.key) };
   const formGap = california.capitalGain === true ? GAP_CAPITAL_GAIN : undefined;
   const columns: Column[] = answered.flatMap((fact) =>
-    fact === undefined ? [] : [columnOf(fact, section.share, formGap)],
+    fact === undefined ? [] : [columnOf(fact, section.share, { floorAtZero: false, formGap })],
   );
   const lines = columns.flatMap((entry) => (entry.lines ? [entry.lines] : []));
   const taxGap = columns.find((entry) => entry.gap)?.gap;
