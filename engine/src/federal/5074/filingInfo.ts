@@ -20,6 +20,8 @@ export interface Form5074 {
    * file the form; an explicit decision files it whatever the AGI.
    */
   checksAgi: boolean;
+  /* Joint return where the spouse made traditional IRA contributions (Schedule 1 line 20 omits them). */
+  hasSpouseIraContributions?: boolean;
 }
 
 export interface Form5074FilingInfo extends BaseFilingInfo {
