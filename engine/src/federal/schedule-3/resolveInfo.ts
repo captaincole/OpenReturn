@@ -3,7 +3,11 @@ import {
   ESTIMATED_TAX_KEYS,
   FARMER_ESTIMATED_TAX_KEYS,
 } from "../../facts/index.js";
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  filesByItsLinesFallback,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
 import { resolve1116Info } from "../1116/resolveInfo.js";
 import { resolve2441Info } from "../2441/resolveInfo.js";
 import { resolve3800Info } from "../3800/resolveInfo.js";
@@ -169,6 +173,8 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
           partTwo.schedule3DeferredSection965Gap !== undefined ||
           partTwo.schedule3DeferredSection965Waits === true,
       },
+      /* Form 8962 line 26 net PTC > 0 (line 9), figured on the settled return (spec.ts). */
+      filesByItsLinesFallback(inputs, "schedule-3"),
     ],
   });
   // The election's creditability answers (Form 1116 lists them when it files instead).

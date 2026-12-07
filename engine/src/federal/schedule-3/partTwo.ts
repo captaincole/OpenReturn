@@ -156,6 +156,15 @@ export function line14(form: Accessor, info: BaseFilingInfo): Line | "waits" {
   return line14Total([line13a(info), line13b(info), electivePayment, line13d(info), otherPayments]);
 }
 
+/* True while Form 8962 files and neither line 26 (net PTC or 0) nor line 27 (excess APTC) is figured. */
+function form8962Waits(form: Accessor, info: BaseFilingInfo): boolean {
+  if (!files(info, "form-8962")) return false;
+  return (
+    numberOrBlank(form[NET_PTC_ID]) === undefined &&
+    numberOrBlank(form[EXCESS_ADVANCE_PTC_ID]) === undefined
+  );
+}
+
 /*
  * A line that files and is still blank while it waits: Form 4136 line 17
  * waiting for a registration number, a line 13 amount (line14), or Form 8962
@@ -166,11 +175,18 @@ function partTwoWaits(form: Accessor, info: BaseFilingInfo, own14: Line | "waits
   const fuel = line12From4136(info);
   if (fuel !== undefined && fuel.value === undefined) return true;
   if (own14 === "waits") return true;
-  if (!files(info, "form-8962")) return false;
-  return (
-    numberOrBlank(form[NET_PTC_ID]) === undefined &&
-    numberOrBlank(form[EXCESS_ADVANCE_PTC_ID]) === undefined
-  );
+  return form8962Waits(form, info);
+}
+
+/*
+ * True while Form 1040 line 31 is waiting: Schedule 3 Part II waits, or Form
+ * 8962 files with neither line 26 nor line 27 figured yet (so Schedule 3 may
+ * still file for a net PTC). Form 1040 lines 32–33 wait with it instead of
+ * counting line 31 as 0.
+ */
+export function line31Waits(form: Accessor, info: BaseFilingInfo): boolean {
+  if (files(info, "schedule-3")) return partTwoWaits(form, info, line14(form, info));
+  return form8962Waits(form, info);
 }
 
 /*

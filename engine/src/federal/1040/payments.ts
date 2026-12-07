@@ -4,7 +4,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { penaltyOnReturn } from "../2210/receivers.js";
 import { line30From8839 } from "../8839/receivers.js";
 import { LINE_8_ID, refundableCreditGap } from "../8863/credit.js";
-import { line9From8962, partTwoTotal } from "../schedule-3/partTwo.js";
+import { line31Waits, line9From8962, partTwoTotal } from "../schedule-3/partTwo.js";
 import { schedule8812Line18aGap } from "../schedule-8812/earnedIncomeGap.js";
 import { eicOutcome } from "../schedule-eic/outcome.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
@@ -32,11 +32,24 @@ function partIIMayOpen(form: FormAccessor<Form1040>, info: Form1040FilingInfo): 
   return line12 > line14 && line16b !== 0;
 }
 
+function actcFinal(
+  form: FormAccessor<Form1040>,
+  info: Form1040FilingInfo,
+): true | Unsupported | undefined {
+  if (typeof form["line.28"] === "number") return true;
+  // MANUAL EDIT: a filer who declines the ACTC leaves line 28 blank for good (refund.ts).
+  if (declinesAdditionalChildTaxCredit(info)) return true;
+  const line18aGap = schedule8812Line18aGap(form, info);
+  if (line18aGap !== undefined) return unsupported(line18aGap);
+  return partIIMayOpen(form, info) ? undefined : true;
+}
+
 /*
- * MANUAL EDIT: line 32 adds lines 27a and 28 only once both are final: a blank
- * line counts as 0 only when the credit is none. true when both are final;
- * undefined while one waits; the EIC's gap when line 27a is unsupported, and
- * Schedule 8812 line 18a's gap when line 28 is blank for it.
+ * MANUAL EDIT: line 32 adds lines 27a through 31 only once all are final: a
+ * blank line counts as 0 only when the credit is none. true when all are final;
+ * undefined while EIC, ACTC, Schedule 3 Part II, or Form 8962 waits; the EIC's
+ * gap when line 27a is unsupported, and Schedule 8812 line 18a's gap when line
+ * 28 is blank for it.
  */
 export function refundableCreditsFinal(
   form: FormAccessor<Form1040>,
@@ -46,12 +59,9 @@ export function refundableCreditsFinal(
   if (eic.kind === "unsupported") return unsupported(eic.reason);
   if (eic.kind === "waiting") return undefined;
   if (eic.kind === "credit" && typeof form["line.27a"] !== "number") return undefined;
-  if (typeof form["line.28"] === "number") return true;
-  // MANUAL EDIT: a filer who declines the ACTC leaves line 28 blank for good (refund.ts).
-  if (declinesAdditionalChildTaxCredit(info)) return true;
-  const line18aGap = schedule8812Line18aGap(form, info);
-  if (line18aGap !== undefined) return unsupported(line18aGap);
-  return partIIMayOpen(form, info) ? undefined : true;
+  const actc = actcFinal(form, info);
+  if (actc !== true) return actc;
+  return line31Waits(form, info) ? undefined : true;
 }
 
 export const line25a = (_: unknown, info: Form1040FilingInfo) =>
