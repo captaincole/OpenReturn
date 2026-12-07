@@ -77,8 +77,9 @@ export function testedIncomeColumns(line6: number): ColumnAmounts {
 /*
  * The stated amounts in their columns, before rounding (schedule-a::b03 to ::b05):
  * line 6 above 0 goes in (c) with its share in (e) and its QBAI in (g); below 0
- * in (d) with its share in (f) and its tested loss QBAI amount in (h). Line 6
- * of 0 is neither: "tested income, if any" (::b03). Columns (i) and (j) are for
+ * in (d) with its share in (f). Line 6 of 0 has neither tested income nor
+ * tested loss in (c)-(f), yet is a tested loss CFC under 26 CFR § 1.951A-2(b)(2),
+ * so its tested loss QBAI amount goes in (h). Columns (i) and (j) are for
  * "each CFC" (::b05).
  */
 export function statedColumns(value: ScheduleARowValue): ColumnAmounts {
@@ -90,7 +91,7 @@ export function statedColumns(value: ScheduleARowValue): ColumnAmounts {
     e: income ? value.proRataShare : undefined,
     f: loss ? value.proRataShare : undefined,
     g: income ? value.proRataShareOfQbai : undefined,
-    h: loss ? value.proRataShareOfTestedLossQbai : undefined,
+    h: !income ? value.proRataShareOfTestedLossQbai : undefined,
     i: value.proRataShareOfTestedInterestIncome,
     j: value.proRataShareOfTestedInterestExpense,
   };

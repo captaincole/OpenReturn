@@ -88,7 +88,7 @@ function figuresOf(facts: CompleteRow[]): Form8992ScheduleAFigures {
  * the filer here is an individual. It files by its own decision; else when Form
  * 8992 files by its decision; else when a CFC's tested items are stated
  * (cfc_tested_item.*), or a CFC's Schedule I-1 answers whose filer is in
- * Category 5a or 5b (sources.ts), unless Form 8992 is decided off. A CFC with
+ * Category 4, 5a or 5b and owns section 958(a) stock (sources.ts), unless Form 8992 is decided off. A CFC with
  * Schedule I-1 answers on this return takes line 6 and its name from there,
  * and with no cfc_tested_item fact it waits for that fact: the shares. Form 8992 files from
  * the same facts, so the schedule no longer waits for Form 8992's decision. It
@@ -108,7 +108,7 @@ export function resolve8992ScheduleAInfo(inputs: ResolverInputs): Form8992Schedu
         triggeredByDecisionKeys: [FORM_8992_MUST_FILE_KEY],
       },
       {
-        rule: "a U.S. shareholder states a CFC's tested items, or a Category 5a or 5b filer its Schedule I-1 answers, for Schedule A (schedule-a::b01)",
+        rule: "a U.S. shareholder states a CFC's tested items, or a Category 4, 5a or 5b filer owning section 958(a) stock its Schedule I-1 answers, for Schedule A (schedule-a::b01)",
         value: facts.length > 0 && form8992Decision !== false,
         triggeredByFactKeys: facts.flatMap((fact) => fact.triggerKeys),
       },
