@@ -131,10 +131,14 @@ export function resolve3592Info(inputs: ResolverInputs): Form3592FilingInfo {
   if (resolution.value !== true) {
     return { mustFile: { "form-3592": resolution }, missingInputs: { "form-3592": [] } };
   }
+  const carryover = finite(num(inputs, CA_COLLEGE_ACCESS_KEYS.carryover));
   const collegeAccess: CollegeAccessInputs = {
     certificate: certificateOf(inputs),
     passThroughRows: passThroughRowsOf(inputs),
-    carryover: finite(num(inputs, CA_COLLEGE_ACCESS_KEYS.carryover)),
+    carryover,
+    carryoverThroughDisregardedSmllc:
+      (carryover ?? 0) > 0 &&
+      inputs.factByKey.get(CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc) === true,
   };
   if (asksDeduction(inputs, collegeAccess)) {
     collegeAccess.federalCashGiftDeducted = finite(

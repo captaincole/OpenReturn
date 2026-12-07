@@ -15,6 +15,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { annouraScenario } from "../../../../scenarios/synthetic/annoura/index.js";
 import { nargScenario as base } from "../../../../scenarios/synthetic/narg/index.js";
 import { odrinScenario } from "../../../../scenarios/synthetic/odrin/index.js";
 
@@ -217,6 +218,29 @@ describe("FTB 3592 gaps", () => {
     expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
   });
 
+  it("is a gap for a prior-year carryover from a disregarded single member LLC (3592-F1)", () => {
+    const facts = [
+      ...withoutCollege(base.facts),
+      carryover(10_000),
+      row("other", CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc, true),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("4_credit_carryover_prior_year")).toBe(10_000);
+    expect(run.line("5_total_available_credit")).toBe(10_000);
+    expect(isGap(run.field("form-3592", "0.line.6a_credit_claimed"))).toBe(true);
+    expect(reasonOf(run.field("form-3592", "0.line.6a_credit_claimed"))).toContain("s17039::g-2");
+    expect(isGap(run.field("form-3592", "0.line.7_credit_carryover_future_years"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+
+    const direct = evaluate([
+      ...withoutCollege(base.facts),
+      carryover(10_000),
+      row("other", CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc, false),
+    ]);
+    expect(direct.missing).toEqual([]);
+    expect(direct.line("6a_credit_claimed")).toBe(10_000);
+  });
+
   it("is a gap on a Form 540NR return", () => {
     const decisions = withDecision(
       withDecision(odrinScenario.decisions, "decisions.scope.must_file_ca_540", false),
@@ -226,6 +250,26 @@ describe("FTB 3592 gaps", () => {
     const run = evaluate(odrinScenario.facts, decisions);
     expect(run.files("form-3592")).toBe(true);
     expect(reasonOf(run.field("form-3592", "0.line.6a_credit_claimed"))).toContain("540NR");
+  });
+});
+
+describe("FTB 3592 header", () => {
+  it("names both partners on a joint California return of registered domestic partners (3592-F3)", () => {
+    const run = evaluate(
+      [
+        ...annouraScenario.facts,
+        {
+          ...carryover(1000),
+          userId: annouraScenario.userId,
+          taxYear: annouraScenario.taxYear,
+        },
+      ],
+      annouraScenario.decisions,
+    );
+    expect(run.files("form-3592")).toBe(true);
+    expect(run.value("form-3592", "0.header.name_on_return")).toBe(
+      "Annoura Selwyn & Alliandre Tremaine",
+    );
   });
 });
 

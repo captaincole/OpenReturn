@@ -2,7 +2,7 @@
  * The College Access Tax Credit the return takes: FTB 3592 line 6a, code 235
  * in Schedule P (540) Section B2 ("Offset Tax in Section: B2",
  * ca-540-sched-p-inst-2025::sec::credit-table::b01). Form 540 lines 43 to 45,
- * Schedule P (540) lines 16 to 18, Schedule S line 2, FTB 3801-CR and FTB
+ * Schedule P (540) lines 16 to 19, Schedule S line 2, FTB 3801-CR and FTB
  * 3804-CR read it here. `read` takes a full field id.
  *
  * In Section B2 the credit comes after FTB 3541's motion picture credits, FTB
@@ -43,8 +43,8 @@ export type Info = Form3592FilingInfo & Parameters<typeof ttaSectionB2RowCount>[
 
 export { COLLEGE_ACCESS_CREDIT_CODE, COLLEGE_ACCESS_CREDIT_NAME };
 
-/* Schedule P (540) Section B2 has lines 16 to 18 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
-const SECTION_B2_LAST_LINE = 18;
+/* Schedule P (540) Section B2 has four coded lines: lines 16 to 19 (schedule-p/sectionB2.ts). */
+const SECTION_B2_LAST_LINE = 19;
 const LINE_35 = "form-540.line.35_total_tax_after_credits";
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
@@ -57,13 +57,13 @@ const NOT_FORM_540 = unsupported(
   "FTB 3592 is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_ENTITY = unsupported(
-  "A College Access Tax Credit from a disregarded business entity is limited to the regular tax with the entity's income less the regular tax without it (ca-3592-form-2025::sec::d-limitations::b01), which needs the tax figured twice; the engine does not figure it.",
+  "A College Access Tax Credit or prior-year carryover from a disregarded business entity is limited to the regular tax with the entity's income less the regular tax without it (ca-3592-form-2025::sec::d-limitations::b01; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 export const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3592-form-2025::sec::credit-limitation::b01, ::line-6c::b01) can apply to the College Access Tax Credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture, enterprise zone, TTA and California Competes credits fill Schedule P (540) lines 16 to 18, so the College Access Tax Credit needs line 19, which the engine does not fill.",
+  "The motion picture, enterprise zone, TTA and California Competes credits fill Schedule P (540) lines 16 to 19, so the College Access Tax Credit needs a continuation statement, which the engine does not write.",
 );
 
 /* A case of the whole return the credit lines do not handle, or undefined. */
@@ -72,7 +72,14 @@ export function collegeAccessReturnGap(info: Form3592FilingInfo): Unsupported | 
   if (!files(info, "form-540")) return NOT_FORM_540;
   const college = info.collegeAccess;
   const smllcRow = (college?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  if (college?.certificate?.throughDisregardedSmllc === true || smllcRow) return DISREGARDED_ENTITY;
+  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
+  if (
+    college?.certificate?.throughDisregardedSmllc === true ||
+    college?.carryoverThroughDisregardedSmllc === true ||
+    smllcRow
+  ) {
+    return DISREGARDED_ENTITY;
+  }
   return undefined;
 }
 
