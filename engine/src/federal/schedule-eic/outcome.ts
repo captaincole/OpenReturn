@@ -39,6 +39,11 @@ export type EicOutcomeInfo = Pick<
   | "scheduleCNetProfit"
   | "rentalProperties"
   | "form8814Totals"
+  | "passThroughTaxExemptInterest"
+  | "taxableInterestWaits"
+  | "taxableInterestGap"
+  | "ordinaryDividendsWaits"
+  | "ordinaryDividendsGap"
 > &
   // MANUAL EDIT: Worksheet 1 adds Schedule E's K-1s (worksheet1.ts).
   Pick<ScheduleEFilingInfo, "passThroughEntities" | "partIInUse"> &
@@ -187,7 +192,10 @@ function earnedIncomeGap(
 export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
   const answers = info.earnedIncomeCredit;
   if (answers === undefined) return { kind: "waiting" };
-  const worksheetB = answers.selfEmployed || info.mustFile?.["schedule-se"]?.value !== false;
+  const worksheetB =
+    answers.selfEmployed ||
+    answers.statutoryEmployee ||
+    info.mustFile?.["schedule-se"]?.value !== false;
   const earned = (step5: number | undefined) =>
     worksheetB ? worksheetBEarnedIncome(form, info, step5) : step5;
   const line1z = numberOrBlank(form["form-1040.line.1z"]);
@@ -201,12 +209,19 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
     form["form-1040.line.3b"],
   );
   const investmentIncome = lines2And3 + atLeast(0, form["form-1040.line.7a"]);
+  const investmentIncomeWaits =
+    info.passThroughTaxExemptInterest?.kind === "waiting" ||
+    info.taxableInterestWaits === true ||
+    info.taxableInterestGap !== undefined ||
+    info.ordinaryDividendsWaits === true ||
+    info.ordinaryDividendsGap !== undefined;
   return earnedIncomeCredit(
     {
       filingStatus: info.filingStatus,
       agi: numberOrBlank(form["form-1040.line.11b"]),
       // Worksheet 1 line 6 can take a Form 4797 gain off line 7a.
       investmentIncome: form4797Files(info) ? lines2And3 : investmentIncome,
+      investmentIncomeWaits,
       worksheet1: worksheet1(form, info, investmentIncome),
       earnedIncome: earned(step5EarnedIncome(form, info)),
       earnedIncomeAtLeast: earned(lowestStep5),

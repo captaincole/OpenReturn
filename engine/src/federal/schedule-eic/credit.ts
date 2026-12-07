@@ -76,6 +76,8 @@ export interface EicAnswers {
   /** A dependent's qualifying-child tests still wait on an answer. */
   childrenOpen: boolean;
   nonresidentAlien?: boolean;
+  /** MFJ with a nonresident alien spouse: a section 6013(g) or (h) election is in effect (header checkbox). */
+  nonresidentSpouseElection?: boolean;
   qualifyingChildOfAnother?: boolean;
   mainHomeInUs?: boolean;
   claimableAsDependent?: boolean;
@@ -106,6 +108,8 @@ export interface EicReturn {
    * Worksheet 1 line 6 can take line 7a's amount off.
    */
   investmentIncome: number;
+  /** Step 2: a line in investment income (line 2a, 2b or 3b) still waits for an answer or exchange rate. */
+  investmentIncomeWaits?: boolean;
   /** Step 2, question 4: Pub. 596 Worksheet 1 (worksheet1.ts); undefined when the answer is no. */
   worksheet1?: Worksheet1;
   /** Step 5 line 5, or Worksheet B line 4b for a self-employed filer. */
@@ -176,8 +180,10 @@ function step1(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
   const numbers = filersHaveSsn(ret, answers, joint);
   if (numbers) return numbers;
   if (answers.nonresidentAlien === undefined) return WAITING;
-  // "Nonresident aliens": a joint return that treats the spouse as a resident goes on.
-  if (answers.nonresidentAlien && !joint) return none(true);
+  // "Nonresident aliens" (section 32(c)(1)(D)): a joint return goes on only with a section 6013(g) or (h) election.
+  if (answers.nonresidentAlien && !(joint && answers.nonresidentSpouseElection === true)) {
+    return none(true);
+  }
   return undefined;
 }
 
@@ -200,6 +206,7 @@ function investmentIncomeOverLimit(ret: EicReturn): boolean {
  */
 function step2(ret: EicReturn): Step {
   if (investmentIncomeOverLimit(ret)) return none(false);
+  if (ret.investmentIncomeWaits === true) return WAITING;
   return ret.worksheet1?.kind === "line14" ? undefined : ret.worksheet1;
 }
 
@@ -344,6 +351,13 @@ function noChildStop(ret: EicReturn, answers: EicAnswers, joint: boolean): Step 
  */
 function definiteStop(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
   if (investmentIncomeOverLimit(ret)) return none(false);
+  // Step 3, questions 4–5 for MFS: failing the separated-spouse test stops EIC even when Schedule EIC answers are not asked.
+  if (
+    ret.filingStatus === "married_filing_separately" &&
+    separatedSpouse(answers)?.kind === "none"
+  ) {
+    return none(false);
+  }
   const noChild = noChildStop(ret, answers, joint);
   if (noChild?.kind === "none") return noChild;
   const atLimit = earnedIncomeStop(ret, answers, joint);
