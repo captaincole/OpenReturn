@@ -132,6 +132,11 @@ export interface ExemptIndividualFactValue {
   intendedDepartureDate?: string;
   /* Line 17c: the date the person actually left, YYYY-MM-DD. */
   actualDepartureDate?: string;
+  /*
+   * Part V: whether the medical condition existed before arrival in the United
+   * States and the person was aware of it (26 CFR § 301.7701(b)-3(c)(3)).
+   */
+  knownPreexistingCondition?: boolean;
 }
 
 export interface ExemptIndividualFact {
@@ -226,6 +231,7 @@ function answersOf(row: Record<string, unknown>): Partial<ExemptIndividualFactVa
     medicalCondition: textOf(row.medicalCondition),
     intendedDepartureDate: dateOf(row.intendedDepartureDate),
     actualDepartureDate: dateOf(row.actualDepartureDate),
+    knownPreexistingCondition: flagOf(row.knownPreexistingCondition),
   };
 }
 
