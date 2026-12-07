@@ -32,8 +32,8 @@ export type Info = Form3547FilingInfo &
   Form3554FilingInfo;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
-/* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
-const LAST_SECTION_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_SECTION_A2_LINE = 9;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3547 = (info: BaseFilingInfo) => files(info, "form-3547");
@@ -45,7 +45,7 @@ const NOT_FORM_540 = unsupported(
   "Line 7a is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_SMLLC = unsupported(
-  "A credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3547-form-2025::sec::d-definitions::b03), which needs the tax figured twice; the engine does not figure it.",
+  "A credit or prior-year carryover from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3547-form-2025::sec::d-definitions::b03; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3547-form-2025::sec::credit-limitation::b01, ::line-7c::b01) can apply; the engine does not figure the limit across every business credit.",
@@ -54,7 +54,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3547-form-2025::sec::d-definitions::b04), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit, FTB 3554's New Employment Credit, FTB 3814's, FTB 3821's, FTB 3820's and FTB 3808's credits and FTB 3548's disabled access credit fill Schedule P (540) Section A2 lines 6 to 8, so code 204 goes on line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before it (FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit, FTB 3554's New Employment Credit, FTB 3814's, FTB 3821's, FTB 3820's and FTB 3808's credits and FTB 3548's disabled access credit), so code 204 needs a continuation statement, which the engine does not write.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -64,7 +64,10 @@ const isGap = (value: unknown): value is Unsupported =>
 export function agTransportReturnGap(info: Form3547FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  if (info.agTransportThroughSmllc === true) return DISREGARDED_SMLLC;
+  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
+  if (info.agTransportThroughSmllc === true || info.agTransportCarryoverThroughSmllc === true) {
+    return DISREGARDED_SMLLC;
+  }
   return undefined;
 }
 

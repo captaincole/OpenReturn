@@ -75,9 +75,10 @@ function depreciationColumn(
  * California adjustment, column (c) of its California Schedule K-1 (565, 568,
  * 100S or 541; ::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b02):
  * more California income in column C, less in column B. Column C also adds
- * FTB 3547 line 3, FTB 3814 line 3 and FTB 3831 line 2, the K-1 credits that reduce the
- * entity's deduction (each deductionReduction.ts); with FTB 3801 filed that
- * amount is a gap.
+ * FTB 3547 line 3 (only when no California K-1 column (c) adjustment is
+ * stated, so it is not double-counted on top of k1Column), FTB 3814 line 3 and
+ * FTB 3831 line 2, the K-1 credits that reduce the entity's deduction (each
+ * deductionReduction.ts); with FTB 3801 filed that amount is a gap.
  */
 /*
  * "Section 179D of the Internal Revenue Code, relating to energy efficient
