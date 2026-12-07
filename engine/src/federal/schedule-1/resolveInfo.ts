@@ -22,6 +22,10 @@ import { sectionBSendsOf } from "../4684/receivers.js";
 import { resolve4684Info } from "../4684/resolveInfo.js";
 import { resolve4797Info } from "../4797/resolveInfo.js";
 import { form5471ScheduleOneFallback } from "../5471/receivers.js";
+import {
+  withDeclinedWorkOpportunityBusinesses,
+  withDeclinedWorkOpportunityFarms,
+} from "../5884/declined.js";
 import { form8621Totals } from "../8621/totals.js";
 import { figuredForm8814, form8814Totals } from "../8814/totals.js";
 import { form8853OtherIncomeReaches } from "../8853/otherIncome.js";
@@ -68,11 +72,19 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
   const form8853 =
     form8853Reaches(form8853Info, SCHEDULE_1_LINES) || form8853OtherIncomeReaches(form8853Info);
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
-  const onReturn = businessesOnReturn(inputs.facts, jointReturn);
+  const onReturnRaw = businessesOnReturn(inputs.facts, jointReturn);
+  const onReturn = {
+    ...onReturnRaw,
+    businesses: withDeclinedWorkOpportunityBusinesses(onReturnRaw.businesses, inputs, jointReturn),
+  };
   const hasBusiness =
     onReturn.businesses.length + onReturn.spouseKeys.length + onReturn.malformedKeys.length > 0;
   const businessIncome = scheduleCTotal(onReturn);
-  const farms = farmsOnReturn(inputs.facts, jointReturn);
+  const farmsRaw = farmsOnReturn(inputs.facts, jointReturn);
+  const farms = {
+    ...farmsRaw,
+    farms: withDeclinedWorkOpportunityFarms(farmsRaw.farms, inputs, jointReturn),
+  };
   const hasFarm = farms.farms.length + farms.malformedKeys.length > 0;
   const farmTotal = farmsTotal(farms.farms);
   const w2gs = getGamblingWinningsFacts(inputs.facts);

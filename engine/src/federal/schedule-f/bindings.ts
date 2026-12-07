@@ -281,7 +281,9 @@ function partIIBindings(): Bindings {
     // MANUAL EDIT: Form 8990's section 163(j) limit holds lines 21a and 21b (interestLimit.ts).
     "0.line.21a_interest_mortgage": (_, info) => farmInterestLine(info, "mortgageInterest"),
     "0.line.21b_interest_other": (_, info) => farmInterestLine(info, "otherInterest"),
-    "0.line.22_labor_hired": line(laborHired),
+    "0.line.22_labor_hired": line((farm) =>
+      farm.wageCreditGap ? unsupported(farm.wageCreditGap) : laborHired(farm),
+    ),
     ...statedBindings(),
     ...otherExpenseBindings(),
     "0.line.33_total_expenses": (_, info) => line33(info),

@@ -80,7 +80,11 @@ export const interestLimitWaits = (farm: FarmFactValue) => farm.interestLimitHol
 
 /* Lines 33 and 34 cannot be figured. */
 export const farmGap = (farm: FarmFactValue) =>
-  farmIncomeGap(farm) ?? conservationGap(farm) ?? depreciationGap(farm) ?? interestLimitGap(farm);
+  farmIncomeGap(farm) ??
+  conservationGap(farm) ??
+  depreciationGap(farm) ??
+  interestLimitGap(farm) ??
+  farm.wageCreditGap;
 
 /*
  * Line 9 less line 33, the profit or loss before the at-risk and passive loss

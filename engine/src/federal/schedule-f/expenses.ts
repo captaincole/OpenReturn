@@ -169,6 +169,7 @@ export function otherExpenseRow(farm: FarmFactValue, row: number): FarmOtherExpe
 export function totalExpenses(farm: FarmFactValue): number | undefined {
   if (
     farm.interestLimitHold !== undefined ||
+    farm.wageCreditGap !== undefined ||
     conservationWaits(farm) ||
     farm.conservationScope?.kind === "gap"
   ) {

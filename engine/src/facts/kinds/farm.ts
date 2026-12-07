@@ -106,6 +106,8 @@ export interface FarmFactValue {
   conservationScope?: FarmConservationScope;
   /* Never stated: Form 8990's limit holds lines 21a, 21b, 33 and 34 (federal/schedule-f/interestLimit.ts). */
   interestLimitHold?: BusinessInterestHold;
+  /* Never stated: a declined wage-credit form (Form 5884) holds line 22 and lines that sum it (federal/5884/declined.ts). */
+  wageCreditGap?: string;
   owner?: "taxpayer" | "spouse";
   /* Line A: principal crop or activity. */
   activity: string;
@@ -372,7 +374,7 @@ export function farmOwnerOf(farm: FarmFactValue): FarmOwner {
 const FARM_LABOR_CREDITS: ReadonlyArray<
   (facts: ReadonlyArray<FactRow>, joint: boolean) => ReadonlyMap<string, number>
 > = [
-  (facts) => workOpportunityCreditByActivity(facts),
+  (facts, joint) => workOpportunityCreditByActivity(facts, joint),
   (facts, joint) => empowermentZoneFigures(facts, joint).creditByEmployer,
   differentialWageCreditByActivity,
   (facts, joint) => paidLeaveFigures(facts, joint).creditByEmployer,

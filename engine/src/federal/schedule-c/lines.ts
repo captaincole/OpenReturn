@@ -57,8 +57,14 @@ export function totalExpenses(business: BusinessFactValue): number | undefined {
     ([key]) => !FIGURED_LINES.includes(key as keyof BusinessExpenses),
   );
   const line13 = line13Depreciation(business);
-  // MANUAL EDIT: lines 16a and 16b held by Form 8990's limit hold the total too, as does a held line 9.
-  if (line13.kind !== "amount" || business.interestLimitHold !== undefined) return undefined;
+  // MANUAL EDIT: lines 16a and 16b held by Form 8990's limit hold the total too, as does a held line 9 or line 26.
+  if (
+    line13.kind !== "amount" ||
+    business.interestLimitHold !== undefined ||
+    business.wageCreditGap !== undefined
+  ) {
+    return undefined;
+  }
   if (carAndTruckHeld(business)) return undefined;
   return sumOrBlank(
     ...partII.map(([, amount]) => roundDollars(amount)),
@@ -97,7 +103,13 @@ export function grossIncome(business: BusinessFactValue): number | undefined {
 export function tentativeProfit(business: BusinessFactValue): number | undefined {
   const line7 = grossIncome(business);
   if (line7 === undefined || line13Depreciation(business).kind !== "amount") return undefined;
-  if (business.interestLimitHold !== undefined || carAndTruckHeld(business)) return undefined;
+  if (
+    business.interestLimitHold !== undefined ||
+    business.wageCreditGap !== undefined ||
+    carAndTruckHeld(business)
+  ) {
+    return undefined;
+  }
   return line7 - (totalExpenses(business) ?? 0);
 }
 
