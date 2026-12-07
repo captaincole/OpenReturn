@@ -27,14 +27,17 @@ export function fourPlaces(rate: number): string {
 }
 
 /*
- * DECISION (2026-12-06, revised from 2026-11-29, 5471-schedule-i-1-1 and
- * 5471-schedule-i-1-2): the average exchange rate for lines 6 through 10c is
- * the simple average of the Federal Reserve H.10 business-day daily rates over
- * the CFC's own annual accounting period (periodBeginning to periodEnding), in
- * units of functional currency per U.S. dollar, rounded to four decimal places
- * (26 CFR 1.6038-2(h), 26 CFR 1.989(b)-1, matching 5471-schedule-h-1/2 and
- * Form 8858 translation.ts). This replaces the 3-decimal IRS yearly average
- * table and also supports non-calendar CFC tax years covered by H.10.
+ * DECISION (2026-12-06, revised from 2026-11-29, 5471-schedule-i-1-1): the
+ * average exchange rate for lines 6 through 10c is the simple average of the
+ * Federal Reserve H.10 business-day daily rates over the CFC's own annual
+ * accounting period (periodBeginning to periodEnding), in units of functional
+ * currency per U.S. dollar, rounded to four decimal places (26 CFR 1.6038-2(h),
+ * 26 CFR 1.989(b)-1, matching 5471-schedule-h-1/2 and Form 8858
+ * translation.ts), replacing the 3-decimal IRS yearly average table.
+ *
+ * DECISION (2026-12-06, revised from 2026-11-29, 5471-schedule-i-1-2):
+ * non-calendar CFC tax years use the same H.10 business-day simple average
+ * over periodBeginning to periodEnding whenever H.10 covers the period.
  */
 export function conversionFor(fact: ForeignCorporationFactValue): Conversion {
   if (fact.functionalCurrency === US_DOLLAR_CODE) {
