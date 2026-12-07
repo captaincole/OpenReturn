@@ -39,18 +39,22 @@ Both are decided and logged in `DECISIONS.md`, each with a `DECISION` comment.
 - Default: line 6, the credit figured on this year's expenditures, comes off
   Schedule CA (540) line 3 column C (a Schedule C business) or line 6 column C
   (a Schedule F farm), as decision A173 reads "the credit figured for the
-  current taxable year" for FTB 3814. Line 7, a K-1's credit, comes off line 5
-  column C, as FTB 3814 line 3 does. Line 8 is last year's credit, whose
-  deduction fell last year. FTB 4197 Part I column (b), the deductions "using
-  California amounts", takes line 6 off the same business's deductions
-  (`state/ca/4197/highRoadCredit.ts`).
-- Not modeled: safety equipment that is capitalized and depreciated. The
-  reduction then lowers the California basis (FTB 3885A), not this year's
-  deduction. The engine takes the whole reduction this year.
+  current taxable year" for FTB 3814. Line 7, a K-1's credit, reduces the
+  pass-through entity's deduction at the entity level (R&TC 17053.64(h)) and
+  reaches the owner on California Schedule K-1 column (c), so Schedule CA line
+  5 column C adds 0 for line 7 (matching FTB 3814 and FTB 3831). Line 8 is last
+  year's credit, whose deduction fell last year. FTB 4197 Part I column (b),
+  the deductions "using California amounts", takes line 6 off the same
+  business's deductions (`state/ca/4197/highRoadCredit.ts`).
+- Guarded gap: safety equipment that is capitalized and depreciated. When
+  `safetyIncludesCapitalized` is true and `safetyExpenditures > 0`, the credit
+  reduces California depreciable basis on FTB 3885A rather than year-1
+  deductions, so `highRoadDeductionReduction` and `deductionsLessHighRoad` emit
+  a named unsupported gap.
 - Changes dollars: yes, when equipment is capitalized, or when "allowed" means
   line 10a (the credit used) instead of line 6.
-- Now: not the capitalized case; it needs a link from the credit to one asset
-  on FTB 3885A, and no fact names the asset.
+- Now: guarded via `safetyIncludesCapitalized`; full basis adjustment still
+  needs a link from the credit to one asset on FTB 3885A.
 
 ### 3. Line 10a with more than one FTB 3820
 
@@ -77,12 +81,15 @@ Both are decided and logged in `DECISIONS.md`, each with a `DECISION` comment.
 
 - Source: "Enter the name of each full-time employee" (Worksheet I column (a));
   full-time is "not less than an average of 35 hours per week", or a salaried
-  full-time employee (`::wages-and-benefits-for-the-full-time-employees-of-the-business::b01`).
-- Default: a Worksheet I row is stated only for a full-time employee. The
-  engine does not test the 35 hours: a period's weeks are not a stated fact.
-- Changes dollars: yes, if a part-time employee is stated.
-- Now: no; Cade asks only for full-time employees, and a weeks fact would add
-  a question to every row for an edge case.
+  full-time employee under Labor Code § 515, paid wages subject to California
+  withholding under UIC Div. 6 (`ca-rtc-2025::sec::s17053.64::b-1`;
+  `::wages-and-benefits-for-the-full-time-employees-of-the-business::b01`).
+- Default: `resolveInfo.ts` derives period weeks from `periodStart` and
+  `periodEnd` using the 52-week full-year convention (`Math.min(52, days / 7)`),
+  and `worksheetIRow` zeroes any row with `subjectToCaliforniaWithholding ===
+false` or (unless `salariedFullTime === true`) averaging `< 35` hours/week.
+- Changes dollars: yes, excludes part-time and non-withheld rows.
+- Now: done (`lines.ts`, `resolveInfo.ts`).
 
 ### 6. A period outside calendar year 2025
 
@@ -103,9 +110,10 @@ Both are decided and logged in `DECISIONS.md`, each with a `DECISION` comment.
   licensee (`ca-3821-inst-2025::sec::general-information::b01`;
   `ca-rtc-2025::sec::s17053.82::a`). It counts no expenditure, so the rule
   does not reduce it, and the two credits can both be claimed.
-- Gap: FTB 3554's New Employment Credit counts wages too. With Worksheet I rows
-  and FTB 3554 on one return, the high-road credit is a named gap: no fact says
-  which wages both credits count.
+- Gap: current-year own wage/research credits (FTB 3554, FTB 3831, FTB 3523,
+  FTB 3507) alongside Worksheet I rows, or FTB 3548 own expenditures alongside
+  own `safetyExpenditures > 0`, produce a named gap: no fact says which
+  expenditures both credits count. Carryover-only coexistence is preserved.
 - Changes dollars: yes, when both credits count the same wages.
 - Now: no; a fact that ties one employee's wages to both credits is a question
   for the rare store that claims both.
@@ -122,10 +130,12 @@ Both are decided and logged in `DECISIONS.md`, each with a `DECISION` comment.
 ### 9. A business that does not qualify
 
 - Source: item D, "If no, you do not qualify for the credit" (the form); a
-  qualified taxpayer gives full-time employees group health insurance and
-  retirement benefits (`::b-qualified-taxpayer::b01`).
-- Default: with no TCR or without those benefits, lines 1 to 6 are 0. The form
-  still files with a carryover from 2024.
+  qualified taxpayer provides full-time employees qualifying employment
+  compensation, group health insurance, and retirement benefits
+  (`ca-rtc-2025::sec::s17053.64::b-4`; `::b-qualified-taxpayer::b01`).
+- Default: with no TCR, without those benefits, or when line 1 qualifying
+  employment compensation is $0, lines 1 to 6 are 0. The form still files with
+  a carryover from 2024.
 - Changes dollars: no.
 - Now: done.
 

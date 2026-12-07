@@ -30,6 +30,8 @@ export interface HighRoadOwnForm {
   rows: HighRoadCompensationRow[];
   /* Lines 2 and 3 as stated, with cents; undefined while they wait. */
   safety?: number;
+  /* Line 2 includes capitalized safety equipment requiring an FTB 3885A basis adjustment. */
+  safetyIncludesCapitalized?: boolean;
   workforce?: number;
   /* The business is a disregarded single member LLC. */
   throughSmllc: boolean;

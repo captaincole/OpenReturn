@@ -55,13 +55,29 @@ export const HOURLY_LIMITS: Readonly<Record<number, { floor: number; cap: number
   2026: { floor: 25.35, cap: 59.15 },
 };
 
-/* One Worksheet I row: columns (c) to (g). */
+/*
+ * R&TC 17053.64(b)(1): a full-time employee is paid wages subject to
+ * California withholding (UIC Div. 6) for services averaging at least 35 hours
+ * per week, or is a salaried full-time employee under Labor Code § 515.
+ * General Information H Example 4 treats a full calendar year as 52 weeks
+ * (1,820 hours = 35 hours/week).
+ */
+export const FULL_TIME_HOURS_PER_WEEK = 35;
+export const WEEKS_PER_YEAR = 52;
+
+/* One Worksheet I row: columns (c) to (g), plus full-time and withholding tests. */
 export interface WorksheetIInput {
   hours: number;
   wages: number;
   healthInsurance: number;
   childcare: number;
   retirement: number;
+  /* Period length in weeks (52-week full-year convention); undefined skips the 35 hr/wk check. */
+  periodWeeks?: number;
+  /* Salaried employee paid for full-time employment (Labor Code § 515; R&TC 17053.64(b)(1)(B)). */
+  salariedFullTime?: boolean;
+  /* Wages subject to California withholding (UIC Div. 6; R&TC 17053.64(b)(1)). Absent: true. */
+  subjectToCaliforniaWithholding?: boolean;
 }
 
 /* Columns (h) to (k) of one row, with their cents. */
@@ -105,7 +121,12 @@ export function worksheetIRow(input: WorksheetIInput, periodYear: number): Works
   );
   const perHour = totalCompensation / input.hours;
   const hourlyWage = input.wages / input.hours;
-  if (hourlyWage > limits.cap || perHour < limits.floor) {
+  const failsWithholding = input.subjectToCaliforniaWithholding === false;
+  const failsFullTime =
+    input.salariedFullTime !== true &&
+    input.periodWeeks !== undefined &&
+    input.hours / input.periodWeeks < FULL_TIME_HOURS_PER_WEEK - 1e-9;
+  if (failsWithholding || failsFullTime || hourlyWage > limits.cap || perHour < limits.floor) {
     return { totalCompensation, perHour, allowedHourly: 0, qualified: 0 };
   }
   if (perHour <= limits.cap) {
