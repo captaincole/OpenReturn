@@ -2,7 +2,9 @@
  * Schedule X rules, written by hand from ca-540-sched-x-inst-2025 (no answer
  * key: QUESTIONS.md). Part I reconciles the corrected return that this engine
  * run computes with the original return's results the taxpayer states; Part II
- * prints the stated reasons. Nothing goes back to Form 540.
+ * prints the stated reasons. When Schedule X files, Forms 540, 540 2EZ, and
+ * 540NR check their AMENDED box, carry Schedule X line 11 to direct deposit,
+ * and clear estimated-tax application on Form 540 line 98 / Form 540NR line 102.
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
@@ -11,7 +13,7 @@ import {
   type CaAmendedReturnFactValue,
   type CaAmendedReturnReason,
 } from "../../../facts/index.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { atLeast, numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
@@ -194,7 +196,7 @@ function partIIBindings(): Bindings {
 /* Every Schedule X binding; the unit tests evaluate them without the engine. */
 export function scheduleXBindings(): Bindings {
   return {
-    "0.header.name": (_, info) => namesOnReturn(info),
+    "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
     ...partIBindings(),
     ...partIIBindings(),
