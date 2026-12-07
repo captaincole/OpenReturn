@@ -6,6 +6,7 @@
 
 import { yearlyAverageRate } from "../../currency/rates.js";
 import type {
+  Form1118FilerValue,
   Form1118ScheduleCRow,
   Form1118ScheduleD,
   Form1118ScheduleE,
@@ -126,9 +127,68 @@ export function scheduleDLines(schedule: Form1118ScheduleD): ScheduleDLines {
   };
 }
 
+/*
+ * Section 960(d)(4) disallows 10% of foreign income taxes paid, accrued, or
+ * deemed paid under section 960(b)(1) on distributions of section 951A PTEP
+ * (groups "951A" and "R951A") from U.S. shareholder inclusion years ending
+ * after June 28, 2025 (usc-26-2025::sec::s960::d-4;
+ * irs-1118-inst-2025::sec::what-s-new::b01).
+ */
+const SECTION_960D4_GROUPS = new Set(["951A", "R951A"]);
+const SECTION_960D4_RATE = 0.1;
+const SECTION_960D4_CUTOFF = "2025-06-28";
+
+function inclusionYearEnd(
+  annualAccount: string,
+  fiscalYear: Form1118FilerValue["fiscalYear"],
+): string | undefined {
+  const trimmed = annualAccount.trim();
+  if (!/^\d{4}$/.test(trimmed)) return undefined;
+  const accountYear = Number(trimmed);
+  if (fiscalYear === undefined) return `${trimmed}-12-31`;
+  const beginYear = Number(fiscalYear.beginning.slice(0, 4));
+  const endYear = Number(fiscalYear.ending.slice(0, 4));
+  const endMonthDay = fiscalYear.ending.slice(5, 10);
+  if (
+    !Number.isInteger(beginYear) ||
+    !Number.isInteger(endYear) ||
+    !/^\d{2}-\d{2}$/.test(endMonthDay)
+  ) {
+    return undefined;
+  }
+  return `${String(accountYear + (endYear - beginYear)).padStart(4, "0")}-${endMonthDay}`;
+}
+
+function appliesSection960d4(
+  row: Form1118ScheduleEDistribution,
+  fiscalYear: Form1118FilerValue["fiscalYear"],
+): boolean {
+  if (!SECTION_960D4_GROUPS.has(row.ptepGroup.trim())) return false;
+  const end = inclusionYearEnd(row.annualAccount, fiscalYear);
+  return end !== undefined && end > SECTION_960D4_CUTOFF;
+}
+
 /* One Schedule E, Part I line: column 10 is 9 over 7, column 11 is 8 times 10 (irs-1118-inst-2025::sec::part-i-taxes-paid-accrued-and-deemed-paid::b04; examples in ::column-entry-8::b01 and later). */
-function distributionLine(row: Form1118ScheduleEDistribution): Row {
+function distributionLine(
+  row: Form1118ScheduleEDistribution,
+  fiscalYear?: Form1118FilerValue["fiscalYear"],
+): Row {
   const ratio = threePlaceRatio(row.distribution, row.groupPtep);
+  const col11 = timesRatio(row.groupTaxes, ratio);
+  const col14 = dollars(row.withholdingTaxes);
+  const subjectTo960d4 = appliesSection960d4(row, fiscalYear);
+  const col13 =
+    row.section960d4DeemedPaid !== undefined
+      ? dollars(row.section960d4DeemedPaid)
+      : subjectTo960d4 && col11 !== undefined && col11 > 0
+        ? roundDollars(col11 * SECTION_960D4_RATE)
+        : undefined;
+  const col16 =
+    row.section960d4Paid !== undefined
+      ? dollars(row.section960d4Paid)
+      : subjectTo960d4 && col14 !== undefined && col14 > 0
+        ? roundDollars(col14 * SECTION_960D4_RATE)
+        : undefined;
   return {
     ...identityCells(row),
     "4": row.currency,
@@ -138,12 +198,12 @@ function distributionLine(row: Form1118ScheduleEDistribution): Row {
     "8": dollars(row.groupTaxes),
     "9": dollars(row.distribution),
     "10": ratioText(ratio),
-    "11": timesRatio(row.groupTaxes, ratio),
+    "11": col11,
     "12": dollars(row.section965gDeemedPaid),
-    "13": dollars(row.section960d4DeemedPaid),
-    "14": dollars(row.withholdingTaxes),
+    "13": col13,
+    "14": col14,
     "15": dollars(row.section965gPaid),
-    "16": dollars(row.section960d4Paid),
+    "16": col16,
   };
 }
 
@@ -186,8 +246,11 @@ export interface ScheduleELines {
  * deemed paid and the amounts disallowed from them is no amount any other
  * line reads.
  */
-export function scheduleELines(schedule: Form1118ScheduleE): ScheduleELines {
-  const partI = schedule.distributions.map(distributionLine);
+export function scheduleELines(
+  schedule: Form1118ScheduleE,
+  fiscalYear?: Form1118FilerValue["fiscalYear"],
+): ScheduleELines {
+  const partI = schedule.distributions.map((row) => distributionLine(row, fiscalYear));
   const totals: Row = { cols_11_through_16: columnTotal(partI, "11") };
   for (const column of ["12", "13", "14", "15", "16"]) totals[column] = columnTotal(partI, column);
   return { partI, totals, partII: (schedule.tiers ?? []).map(tierLine) };

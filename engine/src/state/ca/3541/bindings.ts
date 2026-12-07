@@ -8,9 +8,15 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
-import type { Unsupported } from "../../../types.js";
-import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../../money.js";
+import { unsupported, type Unsupported } from "../../../types.js";
+import type { Form3870FilingInfo } from "../3870/filingInfo.js";
+import {
+  gapsOnRdpFiling,
+  RDP_PARTNER_CALIFORNIA_AMOUNTS,
+  withRdpPartnerGaps,
+} from "../schedule-rdp/rdpFiling.js";
 import {
   carryoverPastPeriod,
   certificateFigures,
@@ -19,9 +25,20 @@ import {
   statedPartI,
   type CertificateFigures,
 } from "./certificate.js";
-import { certificateCreditClaimed } from "./creditUsed.js";
+import {
+  allCertificateFigures,
+  certificateCreditClaimed,
+  filmCreditsUsed,
+  scheduleColumn,
+} from "./creditUsed.js";
 import type { FilmCertificate, Form3541FilingInfo } from "./filingInfo.js";
-import { FILM_PROGRAMS, line13, LINE_12B_INDIVIDUAL, type PartILines } from "./lines.js";
+import {
+  BUSINESS_CREDIT_LIMIT,
+  FILM_PROGRAMS,
+  line13,
+  LINE_12B_INDIVIDUAL,
+  type PartILines,
+} from "./lines.js";
 import { partIVOf, type PartIVResult } from "./partIV.js";
 import type { Form3541 } from "./types.js";
 
@@ -47,7 +64,7 @@ const header: Bindings = {
   // An individual files with an SSN or ITIN (the header's first box).
   "0.header.taxpayer_id_type": (_, info) => (rowOf(info) ? "ssn_or_itin" : undefined),
   "0.header.taxpayer_id_number": (_, info) => (rowOf(info) ? info.taxpayerSSN : undefined),
-  "0.header.name_on_return": (_, info) => (rowOf(info) ? namesOnReturn(info) : undefined),
+  "0.header.name_on_return": (_, info) => (rowOf(info) ? namesOnCaliforniaReturn(info) : undefined),
   // An individual has no Secretary of State file number: blank.
   "0.header.sos_file_number": () => undefined,
   "0.header.credit_owner_name": (_, info) => {
@@ -153,20 +170,105 @@ function line12d(form: Form, info: Info): number | Unsupported | undefined {
   return lines !== null && lines.line22 > 0 ? lines.line22 : undefined;
 }
 
+const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
+const files = (info: Info, formId: string) => info.mustFile?.[formId]?.value === true;
+
+const ELECTED_UNDER_LIMIT = unsupported(
+  "A film credit is stated as elected refundable on FTB 3870, but Form 540 line 35 is $5,000,000 or less, so the business credit limitation disallows nothing.",
+);
+const ELECTED_NEEDS_STATED = unsupported(
+  "FTB 3870 files on the return and the $5,000,000 business credit limitation disallows part of this film credit, so line 12c needs a stated ca_refundable_credit_election fact for this credit code.",
+);
+const ELECTED_MULTIPLE_CERTIFICATES = unsupported(
+  "More than one FTB 3541 certificate shares this credit code with an FTB 3870 election; ca_refundable_credit_election names only the credit code, so the engine cannot split line 12c between certificates.",
+);
+const ELECTED_BOTH_PART_IV_AND_3870 = unsupported(
+  "A Program 4.0 credit cannot elect both Part IV refundability and FTB 3870 refundability on the same certificate.",
+);
+const ELECTED_EXCEEDS_DISALLOWED = unsupported(
+  "The FTB 3870 elected amount for this film credit exceeds the credit disallowed by the $5,000,000 limitation (ca-3541-inst-2025::sec::part-ii-carryover-computation::b02).",
+);
+
+/*
+ * Part II line 12c: credit disallowed by the $5,000,000 business credit
+ * limitation and elected refundable on FTB 3870
+ * (ca-3541-inst-2025::sec::part-ii-carryover-computation::b02). Returns null
+ * when blank, undefined while waiting, a gap on an invalid/ambiguous election
+ * or a line 12a gap, or the elected amount.
+ */
+function electedRefundable3870(form: Form, info: Info): number | null | Unsupported | undefined {
+  const row = rowOf(info);
+  if (row === undefined) return null;
+  const claimed = line12a(form, info);
+  if (isGap(claimed)) return claimed;
+  if (!files(info, "form-3870")) return null;
+  const figures = certificateFigures(row);
+  if (figures === undefined || isGap(figures)) return figures;
+  if (claimed === undefined) return undefined;
+  const stated = (info as Partial<Form3870FilingInfo>).statedElectedCredits ?? [];
+  if (stated.some((credit) => credit.creditCode === undefined || credit.amount === undefined)) {
+    return undefined;
+  }
+  const matching = stated.filter(
+    (credit) => !credit.assigned && credit.creditCode === figures.program.code,
+  );
+  const electedAmount = roundDollars(sum(...matching.map((credit) => credit.amount as number)));
+  const tax = numberOrBlank(form[FORM_540_LINE_35]);
+  if (tax === undefined) return undefined;
+  if (tax <= BUSINESS_CREDIT_LIMIT) return electedAmount > 0 ? ELECTED_UNDER_LIMIT : null;
+
+  let disallowedByLimit = 0;
+  if (files(info, "schedule-p")) {
+    const used = filmCreditsUsed((id) => form[id], info);
+    if (used === undefined || !Array.isArray(used)) return used;
+    const codeRow = used.find((credit) => credit.program.code === figures.program.code);
+    if (codeRow !== undefined) {
+      const colC = numberOrBlank(form[scheduleColumn(codeRow, "tax_balance_col_c")]);
+      if (colC === undefined) return undefined;
+      const balanceBefore = codeRow.used + colC;
+      disallowedByLimit = atLeast(0, Math.min(codeRow.available, balanceBefore) - codeRow.used);
+    }
+  }
+
+  if (matching.length === 0) return disallowedByLimit > 0 ? ELECTED_NEEDS_STATED : null;
+  if (electedAmount === 0) return null;
+  const allFigures = allCertificateFigures(info);
+  if (allFigures === undefined || !Array.isArray(allFigures)) return allFigures;
+  const sameCodeCount = allFigures.filter(
+    (each) => each.program.code === figures.program.code,
+  ).length;
+  if (sameCodeCount > 1) return ELECTED_MULTIPLE_CERTIFICATES;
+  const iv = partIV(form, info);
+  if (iv === undefined || isGap(iv)) return iv;
+  if (iv !== null && iv.line22 > 0) return ELECTED_BOTH_PART_IV_AND_3870;
+  if (electedAmount > disallowedByLimit || electedAmount > figures.partI.line11 - claimed) {
+    return ELECTED_EXCEEDS_DISALLOWED;
+  }
+  return electedAmount;
+}
+
 const partII: Bindings = {
   "1.line.12a_credit_claimed": line12a,
   "1.line.12b_total_credit_assigned": figured(() => LINE_12B_INDIVIDUAL),
-  // Line 12c: only with an FTB 3870 election for credit the $5,000,000 limit disallows; the limit is a gap in creditUsed.ts.
-  "1.line.12c_credit_elected_refundable_future": () => undefined,
+  "1.line.12c_credit_elected_refundable_future": (form, info) => {
+    const elected = electedRefundable3870(form, info);
+    return elected === null ? undefined : elected;
+  },
   "1.line.12d_program_4_credit_elected_refundable": line12d,
   "1.line.13_credit_carryover_future_years": (form, info) => {
     const figures = figured((each) => each.partI.line11)(form, info);
     const claimed = line12a(form, info);
+    const elected = electedRefundable3870(form, info);
     const refundable = line12d(form, info);
-    for (const value of [figures, claimed, refundable]) if (isGap(value)) return value;
+    for (const value of [figures, claimed, elected, refundable]) if (isGap(value)) return value;
     if (typeof figures !== "number" || typeof claimed !== "number") return undefined;
-    if (partIV(form, info) === undefined) return undefined;
-    return line13(figures, claimed, refundable as number | undefined);
+    if (elected === undefined || partIV(form, info) === undefined) return undefined;
+    return line13(
+      figures,
+      claimed,
+      (elected ?? undefined) as number | undefined,
+      refundable as number | undefined,
+    );
   },
 };
 
@@ -203,8 +305,8 @@ export function register(): void {
   defineForm<Form3541, Form3541FilingInfo>("form-3541", {
     bindings: withRdpPartnerGaps("form-3541", {
       ...header,
-      ...programBoxes,
-      ...electionBox,
+      ...gapsOnRdpFiling(programBoxes, RDP_PARTNER_CALIFORNIA_AMOUNTS),
+      ...gapsOnRdpFiling(electionBox, RDP_PARTNER_CALIFORNIA_AMOUNTS),
       ...partI,
       ...partII,
       ...partIII,

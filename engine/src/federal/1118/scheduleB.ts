@@ -4,6 +4,7 @@
  */
 
 import type {
+  Form1118CategoryCode,
   Form1118FilerValue,
   Form1118Reductions,
   Form1118RowTaxes,
@@ -88,6 +89,7 @@ export function scheduleGLines(
   reductions: Form1118Reductions | undefined,
   scheduleETotals: Row | undefined,
   oilAndGasReduction?: { value: Cell },
+  boycottReduction?: { value: Cell },
 ): Row {
   const stated = reductions ?? {};
   const fromE = (columns: string[]) =>
@@ -98,7 +100,7 @@ export function scheduleGLines(
       oilAndGasReduction === undefined
         ? dollars(stated.foreignOilAndGas)
         : oilAndGasReduction.value,
-    C: dollars(stated.boycott),
+    C: boycottReduction === undefined ? dollars(stated.boycott) : boycottReduction.value,
     D: dollars(stated.section6038c),
     E: dollars(stated.section909Suspended),
     // Line F: "should correspond to the total amounts reported from Schedule E, Part I, columns 12 and 15" (::b02).
@@ -114,8 +116,28 @@ export function scheduleGLines(
   return lines;
 }
 
+/* Categories where section 904(c) carryovers are disallowed (usc-26-2025::sec::s904::c-p2; cfr-26-2025::sec::s1.904-2::a). */
+const NO_CARRYOVER_CODES: ReadonlySet<string> = new Set(["951A", "RBT 951A"]);
+export const allowsCarryover = (code: string | undefined): boolean =>
+  code === undefined || !NO_CARRYOVER_CODES.has(code);
+
+/* Lines 8a, 8b, and 8c: shared by Schedule B, Part II and Schedule J, Part I, line 1. */
+export function adjustedTaxableIncomeOf(
+  filer: Form1118FilerValue,
+  section245AExpenses: number | undefined,
+) {
+  const line8a = roundDollars(filer.taxableIncome);
+  // Line 8b: the Schedule H expenses of section 245A dividends go in "as a negative amount" (irs-1118-face-2025::sec::face-part-ii-5::b01; ::line-8b::b01).
+  const line8b = sumOrBlank(
+    dollars(filer.taxableIncomeAdjustments),
+    section245AExpenses === undefined ? undefined : -section245AExpenses,
+  );
+  return { line8a, line8b, line8c: line8a - sum(line8b) };
+}
+
 /* The stated lines of Part II for one category. */
 export interface PartIIInputs {
+  code?: Form1118CategoryCode;
   releasedSuspendedTaxes?: number;
   highTaxKickout?: number;
   carryover?: number;
@@ -166,7 +188,11 @@ export function partIILines(
   const line2 = roundDollars(sum(figures.deemedPaid));
   const line3 = figures.reductions;
   const line4 = dollars(stated.highTaxKickout);
-  const line5 = links.carryover === undefined ? dollars(stated.carryover) : links.carryover.value;
+  const line5 = !allowsCarryover(stated.code)
+    ? undefined
+    : links.carryover === undefined
+      ? dollars(stated.carryover)
+      : links.carryover.value;
   const sum6 = line1a + sum(line1b) + line2 - sum(line3) + sum(line4) + sum(line5);
   const line6 = gapOf(line3, line5) ?? (links.carryoverWaits === true ? undefined : sum6);
   // Line 7: Schedule J, Part I, line 11, when Schedule J is required; else the totals line of Schedule A, column 17 (::line-7::b01).
@@ -174,15 +200,9 @@ export function partIILines(
     links.scheduleJIncome === undefined
       ? (dollars(stated.scheduleJIncome) ?? roundDollars(sum(figures.foreignIncome)))
       : links.scheduleJIncome.value;
-  const line8a = roundDollars(filer.taxableIncome);
-  // Line 8b: the Schedule H expenses of section 245A dividends go in "as a negative amount" (irs-1118-face-2025::sec::face-part-ii-5::b01; ::line-8b::b01).
-  const line8b = sumOrBlank(
-    dollars(filer.taxableIncomeAdjustments),
-    figures.section245AExpenses === undefined ? undefined : -figures.section245AExpenses,
-  );
-  const line8c = line8a - sum(line8b);
+  const { line8a, line8b, line8c } = adjustedTaxableIncomeOf(filer, figures.section245AExpenses);
   const fraction = limitationFraction(sum(line7), line8c);
-  const line10 = roundDollars(filer.usIncomeTax);
+  const line10 = roundDollars(filer.usIncomeTax ?? 0);
   const line11 = roundDollars(fraction.value * line10);
   const line12 = dollars(stated.limitationIncrease);
   const line13 = line11 + sum(line12);

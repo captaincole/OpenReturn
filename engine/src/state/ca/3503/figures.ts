@@ -30,7 +30,10 @@ const NOT_FORM_540 = unsupported(
   "FTB 3503's credit is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_ENTITY = unsupported(
-  "A credit received from a disregarded entity can be used only up to the regular tax with the entity's income less the regular tax without it, and not at all when the entity has a loss (ca-3503-form-2025::sec::d-limitations::b02, ::b03), which needs the tax figured twice; the engine does not figure it.",
+  "A credit or prior-year carryover received from a disregarded entity can be used only up to the regular tax with the entity's income less the regular tax without it, and not at all when the entity has a loss (ca-3503-form-2025::sec::d-limitations::b02, ::b03; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
+);
+const PRE_2015_CARRYOVER = unsupported(
+  "The prior-year carryover on FTB 3503 line 5 includes a credit generated before January 1, 2015, which carries over for eight years rather than 15 (ca-3503-form-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.30::d) and may also have been extended by prior $5,000,000 business credit limitation years; the engine does not track carryover origination years or extensions.",
 );
 const MORE_THAN_ONE_CONTRIBUTION = unsupported(
   '"If you have more than one qualified contribution, figure each contribution on a separate form FTB 3503" (ca-3503-form-2025::sec::specific-line-instructions::b01); the engine fills one copy of the form.',
@@ -40,16 +43,22 @@ const OTHER_YEAR = unsupported(
 );
 
 const inputsOf = (info: Info): NaturalHeritageInputs =>
-  info.naturalHeritage ?? { contributions: [], passThroughRows: [] };
+  info.naturalHeritage ?? {
+    contributions: [],
+    passThroughRows: [],
+    carryoverThroughDisregardedEntity: false,
+    carryoverPre2015: false,
+  };
 
 /* A case of the whole return the credit does not handle, else undefined. */
 export function naturalHeritageReturnGap(info: Info): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const { contributions, passThroughRows } = inputsOf(info);
-  const disregarded = [...contributions, ...passThroughRows].some(
-    (row) => row.throughDisregardedEntity,
-  );
+  const { contributions, passThroughRows, carryoverThroughDisregardedEntity } = inputsOf(info);
+  // R&TC 17039(g)(2) applies the disregarded-entity limit to both current-year credits and prior-year carryovers.
+  const disregarded =
+    carryoverThroughDisregardedEntity ||
+    [...contributions, ...passThroughRows].some((row) => row.throughDisregardedEntity);
   return disregarded ? DISREGARDED_ENTITY : undefined;
 }
 
@@ -113,13 +122,17 @@ export function line4Of(info: Info): number | Unsupported | undefined {
   return passThrough === undefined ? undefined : line4(current, passThrough);
 }
 
-/* Line 5 as stated; undefined while it waits. */
-export const carryoverOf = (info: Info): number | undefined => inputsOf(info).carryover;
+/* Line 5 as stated, or a gap when it includes a pre-2015 credit; undefined while it waits. */
+export function carryoverOf(info: Info): number | Unsupported | undefined {
+  const inputs = inputsOf(info);
+  if (inputs.carryoverPre2015 && (inputs.carryover ?? 0) > 0) return PRE_2015_CARRYOVER;
+  return inputs.carryover;
+}
 
 /* Line 6: lines 4 and 5; a gap; undefined while one waits. */
 export function line6Of(info: Info): number | Unsupported | undefined {
   const total = line4Of(info);
   if (typeof total !== "number") return total;
   const carryover = carryoverOf(info);
-  return carryover === undefined ? undefined : line6(total, carryover);
+  return typeof carryover !== "number" ? carryover : line6(total, carryover);
 }

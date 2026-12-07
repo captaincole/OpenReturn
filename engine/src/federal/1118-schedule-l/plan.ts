@@ -25,7 +25,6 @@ import {
   rowAmounts,
   subtotalOf,
   twoYearRuleDate,
-  yearOf,
   type RowAmounts,
   type Subtotal,
 } from "./lines.js";
@@ -60,7 +59,7 @@ export interface YearBlock {
   subtotal: Subtotal | Gap | undefined;
 }
 
-/* One relation back year of Parts III and IV. */
+/* One relation back year of Part III. */
 export interface ChangeRow {
   yearEnd: string;
   original: Form1118EarlierReturn | undefined;
@@ -72,6 +71,12 @@ export interface ChangeRow {
    * say whose tax changed, or how.
    */
   foreignCorporationChanged: boolean | undefined;
+}
+
+/* One row of Part IV: a relation back year or another affected tax year (part-iv::b01). */
+export interface PartIVRow {
+  yearEnd: string;
+  usTaxLiability: number | undefined;
 }
 
 export interface ContestRow {
@@ -97,10 +102,14 @@ export interface Header {
 
 export interface ScheduleLPlan {
   header: Header;
+  /* Whole-schedule gap (e.g., reportable items across multiple separate categories). */
+  gap?: string;
   partI: Slot<YearBlock>[] | Gap;
   partII: Slot<YearBlock>[];
-  /* Parts III and IV share their rows: each relation back year of Parts I and II. */
+  /* Part III: each relation back year of Parts I and II. */
   changes: Slot<ChangeRow>[];
+  /* Part IV: each relation back year and any other affected tax year, most recent first. */
+  partIV: Slot<PartIVRow>[];
   partV: Slot<ContestRow>[];
 }
 
@@ -194,14 +203,21 @@ function dollarsOf(rows: readonly Form1118RedeterminationRow[]): number[] | unde
 const cashBasisIncrease = (row: Form1118RedeterminationRow, accrued: boolean) =>
   !accrued && row.change === "increase" && row.whoseTax === "filer";
 
-/* Parts III and IV: one row for each relation back year of Parts I and II (part-iii::b01, part-iv::b01). */
+/* Whether two "MM/DD/YYYY" dates represent the same calendar day. */
+export function sameIsoDay(first: string, second: string): boolean {
+  const firstDay = isoDayOf(first);
+  const secondDay = isoDayOf(second);
+  return firstDay !== undefined && firstDay === secondDay;
+}
+
+/* Part III: one row for each relation back year of Parts I and II (part-iii::b01). */
 export function changeRows(value: Form1118ScheduleLValue, accrued: boolean): Slot<ChangeRow>[] {
   const years = yearsOf(value.redeterminations);
   const rows = years.map((yearEnd): ChangeRow => {
     const ofYear = value.redeterminations.filter((row) => row.relationBackYearEnd === yearEnd);
     const own = ofYear.filter((row) => row.whoseTax === "filer");
-    const original = value.earlierReturns.find(
-      (entry) => yearOf(entry.relationBackYearEnd) === yearOf(yearEnd),
+    const original = value.earlierReturns.find((entry) =>
+      sameIsoDay(entry.relationBackYearEnd, yearEnd),
     );
     const classified = ofYear.every(isClassified);
     const up = dollarsOf(own.filter((row) => row.change === "increase"));
@@ -216,10 +232,42 @@ export function changeRows(value: Form1118ScheduleLValue, accrued: boolean): Slo
       : undefined;
     return { yearEnd, original, directTaxes, foreignCorporationChanged };
   });
+  return fitted(rows, YEARS_PRINTED, expandGap("Part III", `${years.length} relation back years`));
+}
+
+/* Part IV: each relation back year and any other affected tax year (e.g., carryover/carryback year), most recent first (part-iv::b01). */
+export function partIVRows(value: Form1118ScheduleLValue): Slot<PartIVRow>[] {
+  const byDay = new Map<string, PartIVRow>();
+  for (const yearEnd of yearsOf(value.redeterminations)) {
+    const key = isoDayOf(yearEnd) ?? yearEnd;
+    if (byDay.has(key)) continue;
+    const original = value.earlierReturns.find((entry) =>
+      sameIsoDay(entry.relationBackYearEnd, yearEnd),
+    );
+    byDay.set(key, { yearEnd, usTaxLiability: original?.usTaxLiability });
+  }
+  for (const entry of value.earlierReturns) {
+    const key = isoDayOf(entry.relationBackYearEnd) ?? entry.relationBackYearEnd;
+    if (!byDay.has(key)) {
+      byDay.set(key, {
+        yearEnd: entry.relationBackYearEnd,
+        usTaxLiability: entry.usTaxLiability,
+      });
+    }
+  }
+  for (const affected of value.otherAffectedYears ?? []) {
+    const key = isoDayOf(affected.yearEnd) ?? affected.yearEnd;
+    if (!byDay.has(key)) {
+      byDay.set(key, { yearEnd: affected.yearEnd, usTaxLiability: affected.usTaxLiability });
+    }
+  }
+  const rows = [...byDay.values()].sort((first, second) =>
+    byYearDescending(first.yearEnd, second.yearEnd),
+  );
   return fitted(
     rows,
     YEARS_PRINTED,
-    expandGap("Parts III and IV", `${years.length} relation back years`),
+    expandGap("Part IV", `${rows.length} relation back and other affected years`),
   );
 }
 
@@ -227,15 +275,21 @@ export function changeRows(value: Form1118ScheduleLValue, accrued: boolean): Slo
  * Whether Part V reports the contest this year: Schedule L is filed "for each
  * subsequent tax year up to and including the tax year in which the contest is
  * resolved" (irs-1118-inst-2025::sec::election-to-claim-a-provisional-credit-for::b01,
- * ::b03). A contest whose column 1 is this year is on this year's Form 7204,
- * not in Part V; a contest resolved before this year is not reported.
+ * ::b03). A contest whose column 1 falls in or after this tax year's beginning
+ * is on this year's Form 7204, not in Part V; a contest resolved before this
+ * tax year began is not reported.
  */
-export function reportsContest(contest: Form1118ContestedTax, taxYear: number): boolean {
-  const year = yearOf(contest.relationBackYearEnd);
-  if (year === undefined || Number(year) >= taxYear) return false;
+export function reportsContest(
+  contest: Form1118ContestedTax,
+  taxYear: number,
+  fiscalYear?: { beginning: string; ending: string },
+): boolean {
+  const taxYearBeginning = fiscalYear?.beginning ?? `${taxYear}-01-01`;
+  const relationBackDay = isoDayOf(contest.relationBackYearEnd);
+  if (relationBackDay === undefined || relationBackDay >= taxYearBeginning) return false;
   if (!contest.resolved) return true;
-  const resolvedIn = yearOf(contest.dateResolved ?? "");
-  return resolvedIn === undefined || Number(resolvedIn) >= taxYear;
+  const resolvedDay = isoDayOf(contest.dateResolved ?? "");
+  return resolvedDay === undefined || resolvedDay >= taxYearBeginning;
 }
 
 const positiveDollars = (amount: number | undefined) =>
@@ -268,7 +322,7 @@ export function scheduleLPlan(value: Form1118ScheduleLValue, inputs: PlanInputs)
   const increases = value.redeterminations.filter((row) => row.change === "increase");
   const decreases = value.redeterminations.filter((row) => row.change === "decrease");
   const contests = (value.contests ?? []).filter((contest) =>
-    reportsContest(contest, inputs.taxYear),
+    reportsContest(contest, inputs.taxYear, inputs.header.fiscalYear),
   );
   return {
     header: inputs.header,
@@ -277,6 +331,7 @@ export function scheduleLPlan(value: Form1118ScheduleLValue, inputs: PlanInputs)
       : yearBlocks("Part I", increases),
     partII: yearBlocks("Part II", decreases),
     changes: changeRows(value, inputs.accrued),
+    partIV: partIVRows(value),
     partV: contestRows(contests),
   };
 }

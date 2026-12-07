@@ -119,6 +119,13 @@ export interface Form1118ContestedTax {
   additionalTaxPaid?: number;
 }
 
+export interface Form1118AffectedTaxYear {
+  /* Part IV column 1: the last day of the other affected U.S. tax year ("MM/DD/YYYY"). */
+  yearEnd: string;
+  /* Part IV column 3: the total U.S. tax liability reported on that year's original or previously amended return. */
+  usTaxLiability: number;
+}
+
 export interface Form1118ScheduleLValue {
   /* Line a: the separate category code, as on the Form 1118 this schedule relates to. */
   code: Form1118CategoryCode;
@@ -127,21 +134,48 @@ export interface Form1118ScheduleLValue {
   /* Line d: the election under Regulations section 1.905-5(e) has been or is being made. */
   poolingYearElection?: boolean;
   redeterminations: Form1118RedeterminationRow[];
-  /* One for each relation back year of the redeterminations. */
+  /* One for each relation back year of the redeterminations (and optionally other affected years). */
   earlierReturns: Form1118EarlierReturn[];
+  /* Other affected tax years (e.g., carryover/carryback years) for Part IV. Absent: none. */
+  otherAffectedYears?: Form1118AffectedTaxYear[];
   /* Absent: none. */
   contests?: Form1118ContestedTax[];
 }
 
+export interface Form1118ScheduleLFact {
+  key: string;
+  value: Form1118ScheduleLValue;
+}
+
 const CATEGORY = "foreign";
+const SCHEDULE_L_PREFIX = "corporate_ftc.schedule_l.";
 
 export const FORM_1118_SCHEDULE_L_KEY = "corporate_ftc.schedule_l";
 
-/* The latest value of the key, or undefined. */
+export function makeForm1118ScheduleLFactKey(slug: string): string {
+  return `${SCHEDULE_L_PREFIX}${slug}`;
+}
+
+export function isForm1118ScheduleLFactKey(key: string): boolean {
+  if (key === FORM_1118_SCHEDULE_L_KEY) return true;
+  const parts = key.split(".");
+  return parts.length === 3 && key.startsWith(SCHEDULE_L_PREFIX) && parts[2] !== "";
+}
+
+/* The latest value of the unkeyed key, or undefined. */
 export function getForm1118ScheduleLFact(
   facts: ReadonlyArray<FactRow>,
 ): Form1118ScheduleLValue | undefined {
   return facts
     .filter((row) => row.category === CATEGORY && row.key === FORM_1118_SCHEDULE_L_KEY)
     .at(-1)?.value as Form1118ScheduleLValue | undefined;
+}
+
+/* Every Schedule L fact (unkeyed or keyed by slug), preserving .at(-1) updates per key. */
+export function getForm1118ScheduleLFacts(facts: ReadonlyArray<FactRow>): Form1118ScheduleLFact[] {
+  const latest = new Map<string, Form1118ScheduleLValue>();
+  facts
+    .filter((row) => row.category === CATEGORY && isForm1118ScheduleLFactKey(row.key))
+    .forEach((row) => latest.set(row.key, row.value as Form1118ScheduleLValue));
+  return [...latest].map(([key, value]) => ({ key, value }));
 }

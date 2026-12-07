@@ -287,6 +287,44 @@ describe("Part V: which contests it reports (irs-1118-inst-2025::sec::election-t
     );
   });
 
+  it("1118-schedule-l-F4: compares against filer fiscalYear beginning rather than calendar year", () => {
+    const fiscalYear = { beginning: "2025-07-01", ending: "2026-06-30" };
+    // Prior fiscal year ending 06/30/2025 (< 2025-07-01) is reportable while ongoing
+    expect(
+      reportsContest({ ...contest, relationBackYearEnd: "06/30/2025" }, 2025, fiscalYear),
+    ).toBe(true);
+    // Current fiscal year ending 06/30/2026 (>= 2025-07-01) belongs on Form 7204, not Part V
+    expect(
+      reportsContest({ ...contest, relationBackYearEnd: "06/30/2026" }, 2025, fiscalYear),
+    ).toBe(false);
+    // Resolved 04/15/2025 (during prior fiscal year, < 2025-07-01) is NOT re-reported in 2025
+    expect(
+      reportsContest(
+        {
+          ...contest,
+          relationBackYearEnd: "06/30/2024",
+          resolved: true,
+          dateResolved: "04/15/2025",
+        },
+        2025,
+        fiscalYear,
+      ),
+    ).toBe(false);
+    // Resolved 09/15/2025 (during current fiscal year, >= 2025-07-01) IS reported
+    expect(
+      reportsContest(
+        {
+          ...contest,
+          relationBackYearEnd: "06/30/2024",
+          resolved: true,
+          dateResolved: "09/15/2025",
+        },
+        2025,
+        fiscalYear,
+      ),
+    ).toBe(true);
+  });
+
   it("columns 8 to 10 print only for a resolved contest, and an amount of 0 is blank", () => {
     const [open, done] = contestRows([
       { ...contest, taxRefunded: 500 },
@@ -350,5 +388,71 @@ describe("a filer that credits taxes when paid", () => {
     const value = { ...VALUE, redeterminations: [row({ whoseTax: "foreign_corporation" })] };
     const plan = scheduleLPlan(value, { header: HEADER, accrued: false, taxYear: 2025 });
     expect(isGap(plan.partI)).toBe(false);
+  });
+});
+
+describe("law-audit Class 1 fixes on Schedule L plan", () => {
+  it("1118-schedule-l-F5: matches earlierReturns by full year-end date rather than 4-digit calendar year", () => {
+    const value: Form1118ScheduleLValue = {
+      ...VALUE,
+      redeterminations: [row({ relationBackYearEnd: "12/31/2023", amountInLocalCurrency: 5_000 })],
+      earlierReturns: [
+        {
+          relationBackYearEnd: "06/30/2023",
+          directTaxes: 10_000,
+          creditClaimed: 5_000,
+          usTaxLiability: 100_000,
+        },
+        {
+          relationBackYearEnd: "12/31/2023",
+          directTaxes: 80_000,
+          creditClaimed: 40_000,
+          usTaxLiability: 400_000,
+        },
+      ],
+    };
+    const [change] = changeRows(value, true) as ChangeRow[];
+    expect(change!.original?.directTaxes).toBe(80_000);
+    expect(change!.directTaxes).toBe(85_000);
+  });
+
+  it("1118-schedule-l-F3: Part IV includes other affected tax years sorted descending and gates >2 combined years", () => {
+    const value: Form1118ScheduleLValue = {
+      ...VALUE,
+      redeterminations: [row({ relationBackYearEnd: "12/31/2022" })],
+      earlierReturns: [
+        {
+          relationBackYearEnd: "12/31/2022",
+          directTaxes: 50_000,
+          creditClaimed: 50_000,
+          usTaxLiability: 150_000,
+        },
+        // Extra carryover-affected year not in redeterminations
+        {
+          relationBackYearEnd: "12/31/2024",
+          directTaxes: 0,
+          creditClaimed: 0,
+          usTaxLiability: 200_000,
+        },
+      ],
+    };
+    const plan = scheduleLPlan(value, { header: HEADER, accrued: true, taxYear: 2025 });
+    expect(plan.changes).toHaveLength(1);
+    expect(plan.partIV).toEqual([
+      { yearEnd: "12/31/2024", usTaxLiability: 200_000 },
+      { yearEnd: "12/31/2022", usTaxLiability: 150_000 },
+    ]);
+
+    // Adding a third affected year produces an expansion gap on Part IV row 2 while Part III still fits
+    const withThree = scheduleLPlan(
+      {
+        ...value,
+        otherAffectedYears: [{ yearEnd: "12/31/2023", usTaxLiability: 175_000 }],
+      },
+      { header: HEADER, accrued: true, taxYear: 2025 },
+    );
+    expect(withThree.changes).toHaveLength(1);
+    expect(isGap(withThree.partIV[0])).toBe(false);
+    expect(isGap(withThree.partIV[1])).toBe(true);
   });
 });

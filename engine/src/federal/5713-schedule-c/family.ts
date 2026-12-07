@@ -236,3 +236,53 @@ export function cfcBoycottSubpartFGuard(inputs: ResolverInputs): Unsupported | u
     ? unsupported(BOYCOTT_SUBPART_F_GAP)
     : undefined;
 }
+
+const BOYCOTT_FORM_1118_FACTOR_GAP =
+  "Schedule C (Form 5713) files with an international boycott factor (or undetermined method/factor) that reduces Form 1118, Schedule B, Part III, line 9 (IRC section 908(a); irs-1118-inst-2025::sec::line-9-2::b01); the engine does not compute Form 1118 Part III line 9 from Schedule C (Form 5713).";
+const BOYCOTT_FORM_1118_SPECIFIC_GAP =
+  "Schedule C (Form 5713) files with specifically attributable international boycott foreign taxes (line 2b, IRC section 908(a); irs-1118-inst-2025::sec::schedule-g::b01) or an undetermined method/total; the engine does not allocate Schedule C (Form 5713) line 2b across Form 1118 categories on Schedule G, line C.";
+
+export interface Form1118BoycottGuards {
+  /* Schedule G, line C (specific attribution: Schedule C (Form 5713), line 2b). */
+  scheduleGLineC?: Unsupported;
+  /* Schedule B, Part III, lines 9–10 (boycott factor: Schedule C (Form 5713), line 2a(3)). */
+  partIIILine9?: Unsupported;
+}
+
+/*
+ * Form 1118 boycott guards (1118-F17 and 1118-F28): returns unsupported()
+ * guards for Part III lines 9–10 (boycott_factor) and Schedule G line C
+ * (specific_attribution) whenever Schedule C (Form 5713) files with a boycott
+ * agreement (or undetermined report/method/factor/totals). Pure over
+ * ResolverInputs using only the Form 5713 family so there is no import cycle.
+ */
+export function form1118BoycottGuards(inputs: ResolverInputs): Form1118BoycottGuards {
+  const schedules = boycottSchedulesOf(inputs);
+  const files = schedules.scheduleAFiles || schedules.scheduleBFiles;
+  const resolution = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: "decisions.scope.must_file_5713_schedule_c",
+    fallbacks: [{ rule: "fallback: Schedule A or B (Form 5713) files", value: files }],
+  });
+  if (resolution.value !== true) return {};
+  const report = resolve5713Info(inputs).form5713?.value;
+  if (report !== undefined && !agreesToBoycott(report)) return {};
+  if (report === undefined || schedules.method === undefined) {
+    return {
+      scheduleGLineC: unsupported(BOYCOTT_FORM_1118_SPECIFIC_GAP),
+      partIIILine9: unsupported(BOYCOTT_FORM_1118_FACTOR_GAP),
+    };
+  }
+  if (schedules.method === "boycott_factor") {
+    if (typeof schedules.factor !== "number" || schedules.factor > 0) {
+      return { partIIILine9: unsupported(BOYCOTT_FORM_1118_FACTOR_GAP) };
+    }
+    return {};
+  }
+  if (schedules.totals === undefined || typeof schedules.totals === "string") {
+    return { scheduleGLineC: unsupported(BOYCOTT_FORM_1118_SPECIFIC_GAP) };
+  }
+  if (roundDollars(schedules.totals.foreignTaxes ?? 0) > 0) {
+    return { scheduleGLineC: unsupported(BOYCOTT_FORM_1118_SPECIFIC_GAP) };
+  }
+  return {};
+}

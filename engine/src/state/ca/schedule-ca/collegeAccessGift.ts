@@ -16,6 +16,7 @@ import { isGap } from "../../../federal/3800/cells.js";
 import { numberOrBlank, sumOrBlank } from "../../../money.js";
 import { assumedNone, unsupported, type Unsupported } from "../../../types.js";
 import type { Form3503FilingInfo } from "../3503/filingInfo.js";
+import { agTransportCharitableGap } from "../3547/deductionReduction.js";
 import { files3592 } from "../3592/creditUsed.js";
 import type { Form3592FilingInfo } from "../3592/filingInfo.js";
 import { caContributionLimitCanBind, deductedContribution } from "../3592/lines.js";
@@ -75,6 +76,8 @@ function collegeAccessPart(form: Form, info: Info): number | Unsupported | undef
 }
 
 function line11Subtraction(form: Form, info: Info) {
+  const agTransport = agTransportCharitableGap(info);
+  if (agTransport !== undefined) return agTransport;
   const part = collegeAccessPart(form, info);
   // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
   return part === null ? assumedNone(LINE_11_REASON) : part;
@@ -82,11 +85,14 @@ function line11Subtraction(form: Form, info: Info) {
 
 /*
  * Line 14: "Add lines 11 through 13" (the form). Line 11 holds the College
- * Access part and line 12 the FTB 3503 property's deduction
+ * Access part (or FTB 3547's blocking gap when own costs were deducted on
+ * Schedule A) and line 12 the FTB 3503 property's deduction
  * (naturalHeritage.ts); line 13 column B stays unsupported and reads as
  * blank, as line 17 reads it. With neither, main's reason stays.
  */
 function line14Subtraction(form: Form, info: Info) {
+  const agTransport = agTransportCharitableGap(info);
+  if (agTransport !== undefined) return agTransport;
   const part = collegeAccessPart(form, info);
   type HeritageForm = Parameters<typeof naturalHeritageLine12Subtraction>[0];
   const heritage = naturalHeritageLine12Subtraction(form as HeritageForm, info);

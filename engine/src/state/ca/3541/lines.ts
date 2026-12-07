@@ -159,8 +159,12 @@ export function partILines(input: PartIInputs): PartILines {
 export const LINE_12B_INDIVIDUAL = 0;
 
 /* Line 13: "Add lines 12a, 12b, 12c, and 12d, subtract the result from line 11" (the form). */
-export const line13 = (line11: number, line12a: number, line12d: number | undefined): number =>
-  line11 - sum(line12a, LINE_12B_INDIVIDUAL, line12d);
+export const line13 = (
+  line11: number,
+  line12a: number,
+  line12c: number | undefined,
+  line12d: number | undefined,
+): number => line11 - sum(line12a, LINE_12B_INDIVIDUAL, line12c, line12d);
 
 export interface PartIVLines {
   line20: number;

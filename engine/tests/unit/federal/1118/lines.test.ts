@@ -6,7 +6,11 @@
 
 import { describe, expect, it } from "vitest";
 import type { Form1118FilerValue, Form1118ProductLine } from "../../../../src/facts/index.js";
-import { scheduleDLines } from "../../../../src/federal/1118/deemedPaid.js";
+import {
+  scheduleCLine,
+  scheduleDLines,
+  scheduleELines,
+} from "../../../../src/federal/1118/deemedPaid.js";
 import {
   decimalText,
   limitationFraction,
@@ -104,6 +108,33 @@ describe("the ratio rules", () => {
 
   it("a divisor of 0 leaves the ratio blank", () => {
     expect(threePlaceRatio(5, 0)).toBeUndefined();
+  });
+
+  it("caps ratios above 1 at 1.000 and floors negative numerators at 0 (1118-F26)", () => {
+    expect(threePlaceRatio(120_000, 100_000)).toBe(1);
+    expect(ratioText(threePlaceRatio(120_000, 100_000))).toBe("1.000");
+    expect(threePlaceRatio(-10_000, 100_000)).toBe(0);
+    expect(ratioText(threePlaceRatio(-10_000, 100_000))).toBe("0.000");
+
+    const cOver = scheduleCLine({
+      ...cfc("A"),
+      subpartFGroup: "FBCSA",
+      netIncome: 100_000,
+      eligibleTaxes: 20_000,
+      inclusion: 120_000,
+    });
+    expect(cOver.row["9"]).toBe("1.000");
+    expect(cOver.deemedPaid).toBe(20_000);
+
+    const cNeg = scheduleCLine({
+      ...cfc("A"),
+      subpartFGroup: "FBCSA",
+      netIncome: 100_000,
+      eligibleTaxes: 20_000,
+      inclusion: -10_000,
+    });
+    expect(cNeg.row["9"]).toBe("0.000");
+    expect(cNeg.deemedPaid).toBe(0);
   });
 
   it("line 9 takes as many places as line 8c has digits", () => {
@@ -221,5 +252,120 @@ describe("Schedule H, Part I: the 50% exclusive apportionment (::line-1-3::b01)"
     const { cells } = researchLines([product("neither")], groupings);
     expect(cells["7.sched_h_part1.3_col_a_iii"]).toBe(100);
     expect(cells["7.sched_h_part1.2a_col_a_iii"]).toBeUndefined();
+  });
+
+  it("abroad with $0 foreign gross receipts and one foreign GII grouping allocates 100% of line 2b to it (1118-F39)", () => {
+    const royaltyOnly: Form1118ProductLine = {
+      sicCode: "1000",
+      worldwide: {
+        grossIntangibleIncome: 200_000,
+        grossReceipts: 1_000_000,
+        researchDeductions: 100_000,
+      },
+      performedMostly: "abroad",
+      usSource: parties(1_000_000),
+      byGrouping: [
+        { taxpayer: pair(200_000, 0), controlled: pair(0, 0), uncontrolled: pair(0, 0) },
+        parties(0),
+      ],
+    };
+    const { cells, byGrouping } = researchLines([royaltyOnly], groupings);
+    expect(cells["7.sched_h_part1.2b_col_a_iii"]).toBe(50_000);
+    expect(cells["8.sched_h_part1.6a6_col_a_iii"]).toBe(50_000);
+    expect(cells["8.sched_h_part1.6b6_col_a_iii"]).toBeUndefined();
+    expect(byGrouping).toEqual([50_000, 0]);
+  });
+
+  it("abroad with $0 foreign gross receipts and multiple foreign GII groupings emits a gap (1118-F39)", () => {
+    const multiRoyalty: Form1118ProductLine = {
+      sicCode: "1000",
+      worldwide: {
+        grossIntangibleIncome: 300_000,
+        grossReceipts: 1_000_000,
+        researchDeductions: 100_000,
+      },
+      performedMostly: "abroad",
+      usSource: parties(1_000_000),
+      byGrouping: [
+        { taxpayer: pair(200_000, 0), controlled: pair(0, 0), uncontrolled: pair(0, 0) },
+        { taxpayer: pair(100_000, 0), controlled: pair(0, 0), uncontrolled: pair(0, 0) },
+      ],
+    };
+    const res = researchLines([multiRoyalty], groupings);
+    expect(res.gap).toBeDefined();
+    expect(res.cells["8.sched_h_part1.6a6_col_a_iii"]).toMatchObject({ unsupported: true });
+  });
+});
+
+describe("Schedule E section 960(d)(4) 10% disallowance (1118-F1)", () => {
+  const baseDist = {
+    ...cfc("CFC1"),
+    ptepGroup: "951A",
+    annualAccount: "2025",
+    groupPtep: 100_000,
+    groupTaxes: 20_000,
+    distribution: 50_000,
+    withholdingTaxes: 5_000,
+  };
+
+  it("defaults omitted cols 13 and 16 to 10% for calendar 2025 951A/R951A PTEP", () => {
+    const res = scheduleELines({ distributions: [baseDist, { ...baseDist, ptepGroup: "R951A" }] });
+    // col11 = 10,000 -> col13 = 1,000; col14 = 5,000 -> col16 = 500
+    expect(res.partI[0]["13"]).toBe(1_000);
+    expect(res.partI[0]["16"]).toBe(500);
+    expect(res.partI[1]["13"]).toBe(1_000);
+    expect(res.partI[1]["16"]).toBe(500);
+    expect(res.totals["13"]).toBe(2_000);
+    expect(res.totals["16"]).toBe(1_000);
+  });
+
+  it("does not apply to pre-June-28-2025 years or non-951A groups, and preserves explicit stated values", () => {
+    const res = scheduleELines({
+      distributions: [
+        { ...baseDist, annualAccount: "2024" },
+        { ...baseDist, ptepGroup: "951a1A" },
+        { ...baseDist, section960d4DeemedPaid: 0, section960d4Paid: 123 },
+      ],
+    });
+    expect([res.partI[0]["13"], res.partI[0]["16"]]).toEqual([undefined, undefined]);
+    expect([res.partI[1]["13"], res.partI[1]["16"]]).toEqual([undefined, undefined]);
+    expect([res.partI[2]["13"], res.partI[2]["16"]]).toEqual([0, 123]);
+  });
+
+  it("accounts for filer fiscalYear when determining if annualAccount ends after June 28, 2025", () => {
+    // Fiscal year 07/01/2025-06/30/2026 -> 2024 account ended 06/30/2025 (> 06/28/2025)
+    const juneEnd = scheduleELines(
+      { distributions: [{ ...baseDist, annualAccount: "2024" }] },
+      { beginning: "2025-07-01", ending: "2026-06-30" },
+    );
+    expect([juneEnd.partI[0]["13"], juneEnd.partI[0]["16"]]).toEqual([1_000, 500]);
+
+    // Fiscal year 04/01/2025-03/31/2026 -> 2024 account ended 03/31/2025 (<= 06/28/2025)
+    const marchEnd = scheduleELines(
+      { distributions: [{ ...baseDist, annualAccount: "2024" }] },
+      { beginning: "2025-04-01", ending: "2026-03-31" },
+    );
+    expect([marchEnd.partI[0]["13"], marchEnd.partI[0]["16"]]).toEqual([undefined, undefined]);
+  });
+});
+
+describe("Part II line 5 disallows 951A and RBT 951A carryovers (1118-F9)", () => {
+  it("ignores stated carryover on 951A and RBT 951A categories in standalone partIILines", () => {
+    for (const code of ["951A", "RBT 951A"] as const) {
+      const lines = partIILines(
+        { code, carryover: 5_000 },
+        {
+          taxesPaid: 0,
+          deemedPaid: 10_000,
+          reductions: undefined,
+          foreignIncome: 100_000,
+          section245AExpenses: undefined,
+        },
+        FILER,
+      );
+      expect(lines["5"]).toBeUndefined();
+      expect(lines["6"]).toBe(10_000);
+      expect(lines["14"]).toBe(10_000);
+    }
   });
 });

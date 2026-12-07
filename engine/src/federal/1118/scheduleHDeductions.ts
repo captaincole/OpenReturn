@@ -11,6 +11,7 @@ import type {
   Form1118Grouping,
   Form1118OtherDeductionRow,
   Form1118OtherDeductions,
+  Form1118ScheduleHValue,
 } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { dollars, totalOf, type Cell } from "./lines.js";
@@ -190,6 +191,30 @@ function otherLines(
   const line3 = totalOf([...shares.map((share) => share.dividends), residual.dividends]);
   cells[otherId("3", "f")] = line3;
   return { byGrouping: shares.map((share) => share.other), line3: line3 as number | undefined };
+}
+
+/*
+ * Categories that cannot hold section 245A dividend assets or deductions
+ * (irs-1118-inst-2025::sec::lines-3a-through-3f::b01; 26 CFR sections
+ * 1.904-4(f)(1)(iv), 1.861-13(a)(5)(v)): FB, 951A, 901j, and RBT* codes.
+ */
+const forbidsSection245A = (code: string) =>
+  code === "FB" || code === "951A" || code === "901j" || code.startsWith("RBT");
+
+const hasNonZeroEntry = (row: Form1118AssetRow | Form1118OtherDeductionRow | undefined): boolean =>
+  row !== undefined && Object.values(row).some((value) => typeof value === "number" && value !== 0);
+
+export function section245AGap(schedule: Form1118ScheduleHValue): string | undefined {
+  for (let index = 0; index < schedule.groupings.length; index++) {
+    const grouping = schedule.groupings[index];
+    if (!forbidsSection245A(grouping.code)) continue;
+    const hasAssets = hasNonZeroEntry(schedule.assets?.byGrouping[index]?.section245A);
+    const hasOther = hasNonZeroEntry(schedule.otherDeductions?.byGrouping[index]?.section245A);
+    if (hasAssets || hasOther) {
+      return `Schedule H section 245A dividend entries are not permitted in the ${grouping.code} category (irs-1118-inst-2025::sec::lines-3a-through-3f::b01; 26 CFR sections 1.904-4(f)(1)(iv), 1.861-13(a)(5)(v)).`;
+    }
+  }
+  return undefined;
 }
 
 /* Parts II and III together: each grouping's share for Schedule A column 14, and the section 245A expenses for line 8b. */

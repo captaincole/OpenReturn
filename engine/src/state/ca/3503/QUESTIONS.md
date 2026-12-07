@@ -70,18 +70,19 @@ none. The tests are limit tests and the made-up taxpayer `kari`.
    line 3. Dollars: none.
 9. **Line 7b.** Done. "If you are not a corporation, enter 0" (the form):
    always 0 for a Form 540 filer.
-10. **Expired carryover.** Not now: a carryover lasts 8 years (gifts before
-    2015) or 15 years (`::f-carryover::b01`), and no fact holds the year of
-    each part. The engine takes line 5 as stated. Dollars: none when the
-    stated amount is still within its period.
+10. **Expired carryover.** Guarded: a carryover lasts 8 years (gifts before 2015) or 15 years (`::f-carryover::b01`; R&TC 17053.30(d)). Post-2015
+    credits cannot expire before 2030. An optional boolean
+    (`ca_natural_heritage.carryover_pre_2015`) flags pre-2015 carryovers,
+    which may also have been extended by prior $5,000,000 limitation years;
+    when set, line 5 and lines 6–8 return an unsupported gap.
 11. **Line 3 with K-1 credits in cents.** Done. "add the amounts and enter
     the total on line 3" (`::part-ii-available-credit::b01`). No California
     text gives a rounding rule. The engine adds with the cents and rounds
     only the total, as the federal rule says ("include cents when adding the
     amounts and round off only the total",
     `irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). Dollars: $1,200.40
-    + $800.30 gives $2,001 (rounding each K-1 gives $2,000). The blind fill
-    chose the same.
+    - $800.30 gives $2,001 (rounding each K-1 gives $2,000). The blind fill
+      chose the same.
 12. **Line 1 with cents.** Done. Part I asks for the "Approved fair market
     value amount" (`::specific-line-instructions::b01`), and line 1 prints
     "00" for cents. Line 1 is the value rounded to the dollar, and line 2 is
@@ -110,14 +111,19 @@ Gaps (unsupported, by design):
 - Form 540NR: the credit goes on Form 540NR lines 58 to 60 with Schedule P
   (540NR) (`ca-540nr-booklet-2025::sec::natural-heritage-preservation::b01`),
   which the engine does not fill for this credit. Lines 7a, 7c and 8.
-- A contribution or a K-1 credit through a disregarded entity
-  (`::d-limitations::b02`, `::b03`): the tax figured twice. Lines 7a, 7c, 8.
+- A contribution, a K-1 credit, or a prior-year carryover through a
+  disregarded entity (`::d-limitations::b02`, `::b03`; R&TC 17039(g)(2)):
+  the tax figured twice. Lines 7a, 7c, 8.
+- A prior-year carryover that includes a pre-2015 credit (item 10). Lines 5–8.
 - More than one contribution (item 14).
 - Form 540 line 35 above $5,000,000: the business credit limit and FTB 3870.
-- Schedule P (540) Section B2 past line 18 (with three other Section B2
-  credits).
+- Schedule P (540) Section B2 past line 19 (with four other Section B2
+  credits before FTB 3503; the engine writes no continuation statement).
 - Schedule CA line 12 column B when Schedule A line 14 is above 50% of
-  federal AGI (California's contribution limit worksheet is not modeled).
+  federal AGI, when conservation plus capital gain gifts exceed 30% of
+  federal AGI, or when federal AGI limits reduced Schedule A line 12 while
+  other noncash gifts exist (California's contribution limit worksheet is not
+  modeled).
 - A carryover with no current form goes on FTB 3540 for repealed credits;
   this credit is current, so FTB 3503 takes a carryover alone (line 5).
 
@@ -129,18 +135,18 @@ neither changes how facts or forms work.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header, Part I | stated rule (copied from the certificate) |
-| Lines 1, 2, 4, 6 | stated rule (the form's arithmetic) |
-| Line 3 | stated rule; item 2 |
-| Line 5 | stated rule (as stated) |
-| Line 7a | stated rule (Schedule P (540) column (b)); order of Section B2 is the author's decision (A147) |
-| Line 7b | stated rule |
-| Line 7c | own reading (item 7) |
-| Line 8 | stated rule |
-| Schedule CA line 12 and 14 column B | stated rule (FTB 3503); own reading for where (item 3) |
-| Federal Schedule A line 12 reduction | stated rule (Pub. 526) with a published example |
+| Field group                          | Confidence                                                                                     |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Header, Part I                       | stated rule (copied from the certificate)                                                      |
+| Lines 1, 2, 4, 6                     | stated rule (the form's arithmetic)                                                            |
+| Line 3                               | stated rule; item 2                                                                            |
+| Line 5                               | stated rule (as stated)                                                                        |
+| Line 7a                              | stated rule (Schedule P (540) column (b)); order of Section B2 is the author's decision (A147) |
+| Line 7b                              | stated rule                                                                                    |
+| Line 7c                              | own reading (item 7)                                                                           |
+| Line 8                               | stated rule                                                                                    |
+| Schedule CA line 12 and 14 column B  | stated rule (FTB 3503); own reading for where (item 3)                                         |
+| Federal Schedule A line 12 reduction | stated rule (Pub. 526) with a published example                                                |
 
 ## Second opinions
 

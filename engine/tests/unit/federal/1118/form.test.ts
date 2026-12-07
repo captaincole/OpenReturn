@@ -10,8 +10,11 @@ import { evaluateForm } from "../../../../src/engine.js";
 import {
   FORM_1118_FILER_KEY,
   FORM_1118_SCHEDULE_H_KEY,
+  FORM_1118_SCHEDULE_J_KEY,
+  INTERNATIONAL_BOYCOTT_METHOD_KEY,
   makeForm1118CategoryFactKey,
   type Form1118CategoryValue,
+  type Form1118ScheduleJValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { ALWAYS_BLANK } from "../../../../src/federal/1118/bindings.js";
@@ -21,6 +24,8 @@ import type { Form1118FilingInfo } from "../../../../src/federal/1118/filingInfo
 import { FEDERAL_FORMS } from "../../../../src/federal/index.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { catalog } from "../../../../src/registry.js";
+import { falionScenario } from "../../../scenarios/synthetic/falion/index.js";
+import { marillinScenario } from "../../../scenarios/synthetic/marillin/index.js";
 import {
   FILER,
   GENERAL,
@@ -267,5 +272,253 @@ describe("it sends no amount to the individual's return", () => {
     const run = evaluate(facts);
     expect(run.value("form-1118.0.header.a_separate_category_code")).toBe(GLOBAL_INTANGIBLE.code);
     expect(run.value(LINE_14)).toBe(112_928);
+  });
+});
+
+describe("law-audit Class 1 fixes on Form 1118", () => {
+  const boycottFactsOf = (scenario: typeof falionScenario) =>
+    scenario.facts.filter((fact) => fact.key.startsWith("international_boycott."));
+
+  it("1118-F1: defaults omitted section 960(d)(4) cols 13/16 and Schedule G line H to 10% for post-June-28-2025 951A PTEP", () => {
+    const dist = GLOBAL_INTANGIBLE.scheduleE!.distributions[0];
+    const omitted = {
+      ...GLOBAL_INTANGIBLE,
+      scheduleE: {
+        distributions: [
+          {
+            ...dist,
+            section960d4DeemedPaid: undefined,
+            section960d4Paid: undefined,
+          },
+        ],
+      },
+    };
+    const key951A = makeForm1118CategoryFactKey("gilti");
+    const run = evaluate(replacing(key951A, omitted));
+    const copy951A = (run.result.filingInfo as Form1118FilingInfo).form1118?.copies.find(
+      (copy) => copy.key === key951A,
+    );
+    expect(copy951A?.cells["4.sched_e_part1.row_1_col_13"]).toBe(2_000);
+    expect(copy951A?.cells["4.sched_e_part1.row_1_col_16"]).toBe(350);
+    expect(copy951A?.cells["6.sched_g_part1.h_section_960d4_disallowed"]).toBe(2_350);
+  });
+
+  it("1118-F2: corporate_ftc.schedule_j triggers Form 1118 + Schedule J in non-credit mode without section 962 election", () => {
+    const scheduleJ: Form1118ScheduleJValue = {
+      overallForeignLossAccounts: { general: { beginning: 50_000 } },
+    };
+    const scheduleJFact: TaxFactRow = {
+      ...template,
+      id: "f-schj",
+      key: FORM_1118_SCHEDULE_J_KEY,
+      value: scheduleJ,
+    };
+    const nonCreditFiler = {
+      name: FILER.name,
+      identifyingNumber: FILER.identifyingNumber,
+      taxableIncome: 1_000_000,
+    };
+    const facts = [
+      ...ownFacts,
+      { ...template, id: "f-filer", key: FORM_1118_FILER_KEY, value: nonCreditFiler },
+      categoryFact("general", {
+        code: "GEN",
+        rows: [{ country: "CA", services: 200_000, taxes: { services: 20_000 } }],
+      }),
+      scheduleJFact,
+    ];
+    const run = evaluate(facts, withoutDecision);
+    expect(run.files).toBe(true);
+    expect(run.missing).toEqual([]);
+    expect(run.result.forms.get("form-1118-schedule-j")?.mustFile).toMatchObject({
+      ok: true,
+      value: true,
+    });
+    // Schedule A prints; Schedule B Parts I-III are suppressed
+    expect(run.value("form-1118.0.sched_a.total_col_17")).toBe(200_000);
+    expect(run.value("form-1118.1.sched_b_part1.total_col_2j")).toBeUndefined();
+    expect(run.value(LINE_14)).toBeUndefined();
+    expect(run.value(PART_III_10)).toBeUndefined();
+    // Section 962 election does NOT trigger on Form 1040
+    const line16Other = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.16_other_form_number")?.result;
+    expect(line16Other?.ok ? line16Other.value : undefined).toBeUndefined();
+  });
+
+  it("1118-F2: explicit must_file_1118 with electsCredit: false suppresses Schedule B and section 962 election", () => {
+    const facts = [
+      ...ownFacts,
+      {
+        ...template,
+        id: "f-filer",
+        key: FORM_1118_FILER_KEY,
+        value: {
+          name: FILER.name,
+          identifyingNumber: FILER.identifyingNumber,
+          taxableIncome: 1_000_000,
+          electsCredit: false,
+        },
+      },
+      categoryFact("general", {
+        code: "GEN",
+        rows: [{ country: "CA", services: 200_000, taxes: { services: 20_000 } }],
+      }),
+    ];
+    const run = evaluate(facts, base.decisions);
+    expect(run.files).toBe(true);
+    expect(run.missing).toEqual([]);
+    expect(run.value("form-1118.0.sched_a.total_col_17")).toBe(200_000);
+    expect(run.value(LINE_14)).toBeUndefined();
+    expect(run.value(PART_III_10)).toBeUndefined();
+    const line16Other = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.16_other_form_number")?.result;
+    expect(line16Other?.ok ? line16Other.value : undefined).toBeUndefined();
+  });
+
+  it("1118-F9: disallows stated carryovers on 951A and RBT 951A categories on a full return", () => {
+    const facts = [
+      ...ownFacts,
+      {
+        ...template,
+        id: "f-filer",
+        key: FORM_1118_FILER_KEY,
+        value: {
+          ...FILER,
+          taxableIncome: 200_000,
+          taxableIncomeAdjustments: 0,
+          usIncomeTax: 42_000,
+        },
+      },
+      categoryFact("gilti", {
+        code: "951A",
+        rows: [{ aggregateCode: "951A", inclusions: 100_000 }],
+        carryover: 5_000,
+        releasedSuspendedTaxes: 10_000,
+      }),
+      categoryFact("rbt-gilti", {
+        code: "RBT 951A",
+        country: "UK",
+        rows: [{ country: "UK", inclusions: 50_000 }],
+        carryover: 3_000,
+        releasedSuspendedTaxes: 4_000,
+      }),
+    ];
+    const run = evaluate(facts);
+    const info = run.result.filingInfo as Form1118FilingInfo;
+    for (const copy of info.form1118?.copies ?? []) {
+      expect(copy.cells["1.sched_b_part2.5_carryover_of_foreign_taxes"]).toBeUndefined();
+    }
+    const giltiCopy = info.form1118?.copies.find((copy) => copy.code === "951A");
+    expect(giltiCopy?.cells["1.sched_b_part2.6_total_foreign_taxes"]).toBe(10_000);
+    expect(giltiCopy?.line14).toBe(10_000);
+  });
+
+  it("1118-F16: auto-files Schedule J on current-year category loss and reduces Part II line 7", () => {
+    const facts = [
+      ...ownFacts,
+      {
+        ...template,
+        id: "f-filer",
+        key: FORM_1118_FILER_KEY,
+        value: {
+          ...FILER,
+          taxableIncome: 200_000,
+          taxableIncomeAdjustments: 0,
+          usIncomeTax: 42_000,
+        },
+      },
+      categoryFact("general", {
+        code: "GEN",
+        rows: [{ country: "CA", services: 100_000, taxes: { services: 21_000 } }],
+      }),
+      categoryFact("passive", {
+        code: "PAS",
+        rows: [{ country: "UK", interest: 10_000, deductions: { other: 50_000 } }],
+      }),
+    ];
+    const run = evaluate(facts);
+    expect(run.result.forms.get("form-1118-schedule-j")?.mustFile).toMatchObject({
+      ok: true,
+      value: true,
+    });
+    const info = run.result.filingInfo as Form1118FilingInfo;
+    const gen = info.form1118?.copies.find((copy) => copy.code === "GEN");
+    // $100,000 General reduced by $40,000 Passive SLL -> $60,000 line 7 -> 60k/200k * 42k = $12,600
+    expect(gen?.cells["1.sched_b_part2.7_schedule_j_or_a_income"]).toBe(60_000);
+    expect(gen?.line14).toBe(12_600);
+  });
+
+  it("1118-F17: guards Part III lines 9-10 via summaryGap when Schedule C (Form 5713) files with boycott_factor", () => {
+    const facts = [...base.facts, ...boycottFactsOf(falionScenario)];
+    const run = evaluate(facts);
+    expect(run.field("form-1118.2.sched_b_part3.9_boycott_reduction")).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.field(PART_III_10)).toMatchObject({ unsupported: true });
+    // Schedule G line C is not gapped under boycott_factor
+    expect(generalCopy(run)?.cells["6.sched_g_part1.c_boycott_reduction"]).toBe(700);
+  });
+
+  it("1118-F28: guards Schedule G line C and Part II/III when Schedule C (Form 5713) files with specific_attribution", () => {
+    const facts = [...base.facts, ...boycottFactsOf(marillinScenario)];
+    const run = evaluate(facts);
+    expect(generalCopy(run)?.cells["6.sched_g_part1.c_boycott_reduction"]).toMatchObject({
+      unsupported: true,
+    });
+    expect(generalCopy(run)?.cells["1.sched_b_part2.3_reductions_of_taxes"]).toMatchObject({
+      unsupported: true,
+    });
+    expect(generalCopy(run)?.cells["1.sched_b_part2.14_separate_foreign_tax_credit"]).toMatchObject(
+      { unsupported: true },
+    );
+    expect(run.field(PART_III_10)).toMatchObject({ unsupported: true });
+  });
+
+  it("1118-F17 & F28: guards both Schedule G line C and Part III when Form 5713 boycott method is undetermined", () => {
+    const withoutMethod = boycottFactsOf(falionScenario).filter(
+      (fact) => fact.key !== INTERNATIONAL_BOYCOTT_METHOD_KEY,
+    );
+    const run = evaluate([...base.facts, ...withoutMethod]);
+    expect(generalCopy(run)?.cells["6.sched_g_part1.c_boycott_reduction"]).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.field(PART_III_10)).toMatchObject({ unsupported: true });
+  });
+
+  it("1118-F40: guards non-zero section 245A entries in prohibited Schedule H groupings (FB, 951A, 901j, RBT)", () => {
+    const badAssets = {
+      ...SCHEDULE_H,
+      assets: {
+        ...SCHEDULE_H.assets!,
+        byGrouping: [
+          SCHEDULE_H.assets!.byGrouping[0],
+          {
+            section245A: { nonfinancialAssets: 400_000 },
+            other: SCHEDULE_H.assets!.byGrouping[1].other,
+          },
+        ],
+      },
+    };
+    const run = evaluate(replacing(FORM_1118_SCHEDULE_H_KEY, badAssets));
+    expect(run.field(LINE_14)).toMatchObject({ unsupported: true });
+    expect(run.field(PART_III_10)).toMatchObject({ unsupported: true });
+
+    const badOther = {
+      ...SCHEDULE_H,
+      otherDeductions: {
+        ...SCHEDULE_H.otherDeductions!,
+        byGrouping: [
+          SCHEDULE_H.otherDeductions!.byGrouping[0],
+          {
+            section245A: { other: 5_000 },
+            other: SCHEDULE_H.otherDeductions!.byGrouping[1].other,
+          },
+        ],
+      },
+    };
+    const runOther = evaluate(replacing(FORM_1118_SCHEDULE_H_KEY, badOther));
+    expect(runOther.field(LINE_14)).toMatchObject({ unsupported: true });
   });
 });

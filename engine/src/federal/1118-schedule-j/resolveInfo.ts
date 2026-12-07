@@ -8,8 +8,13 @@ import {
   type Form1118ScheduleJValue,
 } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { isCategoryComplete, isFilerComplete } from "../1118/complete.js";
-import { scheduleJFigures } from "./figures.js";
+import {
+  hasScheduleJActivity,
+  isCategoryComplete,
+  isCreditElection,
+  isFilerComplete,
+} from "../1118/complete.js";
+import { hasCurrentYearLoss, scheduleJFigures } from "./figures.js";
 import type { Form1118ScheduleJFilingInfo } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_1118_schedule_j";
@@ -59,7 +64,23 @@ export function isScheduleJComplete(answers: Form1118ScheduleJValue | undefined)
  */
 export function resolve1118ScheduleJInfo(inputs: ResolverInputs): Form1118ScheduleJFilingInfo {
   const answers = getForm1118ScheduleJFact(inputs.facts);
-  const withForm1118 = inputs.decisionByKey.get(FORM_1118_MUST_FILE_KEY) === true;
+  const explicit1118 = inputs.decisionByKey.get(FORM_1118_MUST_FILE_KEY);
+  const decided1118 = explicit1118 === true;
+  const scheduleJActivity = hasScheduleJActivity(answers);
+  const withForm1118 = decided1118 || (explicit1118 !== false && scheduleJActivity);
+  const filer = getForm1118FilerFact(inputs.facts);
+  const categories = getForm1118CategoryFacts(inputs.facts);
+  const scheduleH = getForm1118ScheduleHFact(inputs.facts);
+  const electsCredit = isCreditElection(filer, decided1118);
+  const form1118Ready =
+    isFilerComplete(filer, electsCredit) &&
+    categories.length > 0 &&
+    categories.every((fact) => isCategoryComplete(fact.value));
+  const currentYearLoss =
+    withForm1118 &&
+    answers === undefined &&
+    form1118Ready &&
+    hasCurrentYearLoss(filer, categories, scheduleH, electsCredit);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
@@ -67,28 +88,45 @@ export function resolve1118ScheduleJInfo(inputs: ResolverInputs): Form1118Schedu
         rule: "Form 1118 files and the Schedule J (Form 1118) fact is stated",
         value: withForm1118 && answers !== undefined,
         triggeredByFactKeys: [FORM_1118_SCHEDULE_J_KEY],
-        triggeredByDecisionKeys: [FORM_1118_MUST_FILE_KEY],
+        triggeredByDecisionKeys: decided1118 ? [FORM_1118_MUST_FILE_KEY] : [],
+      },
+      {
+        rule: "Form 1118 has a current-year separate limitation loss, overall foreign loss, or overall domestic loss",
+        value: currentYearLoss,
+        triggeredByFactKeys: currentYearLoss
+          ? [FORM_1118_FILER_KEY, ...categories.map((fact) => fact.key)]
+          : [],
+        triggeredByDecisionKeys: decided1118 ? [FORM_1118_MUST_FILE_KEY] : [],
       },
     ],
   });
   const filed = { mustFile: { "form-1118-schedule-j": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-1118-schedule-j": [] } };
-  const filer = getForm1118FilerFact(inputs.facts);
-  const categories = getForm1118CategoryFacts(inputs.facts);
+  const explicitScheduleJ = inputs.decisionByKey.get(MUST_FILE_KEY) === true;
+  const effectiveAnswers = answers ?? (!explicitScheduleJ && currentYearLoss ? {} : undefined);
   const waiting = [
-    ...(isFilerComplete(filer) ? [] : [FORM_1118_FILER_KEY]),
+    ...(isFilerComplete(filer, electsCredit) ? [] : [FORM_1118_FILER_KEY]),
     ...(categories.length === 0 ? [ANY_CATEGORY_KEY] : []),
     ...categories.filter((fact) => !isCategoryComplete(fact.value)).map((fact) => fact.key),
-    ...(isScheduleJComplete(answers) ? [] : [FORM_1118_SCHEDULE_J_KEY]),
+    ...(isScheduleJComplete(effectiveAnswers) ? [] : [FORM_1118_SCHEDULE_J_KEY]),
   ];
   const missingInputs = { "form-1118-schedule-j": waiting };
-  if (waiting.length > 0 || !isFilerComplete(filer) || answers === undefined) {
+  if (
+    waiting.length > 0 ||
+    !isFilerComplete(filer, electsCredit) ||
+    effectiveAnswers === undefined
+  ) {
     return { ...filed, missingInputs };
   }
-  const scheduleH = getForm1118ScheduleHFact(inputs.facts);
   return {
     ...filed,
     missingInputs,
-    form1118ScheduleJ: scheduleJFigures(filer, categories, scheduleH, answers),
+    form1118ScheduleJ: scheduleJFigures(
+      filer,
+      categories,
+      scheduleH,
+      effectiveAnswers,
+      electsCredit,
+    ),
   };
 }

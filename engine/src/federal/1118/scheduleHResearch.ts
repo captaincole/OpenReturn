@@ -11,6 +11,7 @@ import type {
   Form1118ReceiptsByParty,
 } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
+import { unsupported } from "../../types.js";
 import { EXCLUSIVE_APPORTIONMENT, dollars, totalOf, type Cell } from "./lines.js";
 
 type Cells = Record<string, Cell>;
@@ -85,6 +86,28 @@ interface ProductResult {
   /* Line 6x(7), column (iii) or (vi), for each grouping. */
   byGrouping: (number | undefined)[];
   line4d: number | undefined;
+  gap?: string;
+}
+
+const ZERO_FOREIGN_RECEIPTS_GAP =
+  "Schedule H, Part I, line 2b exclusive foreign R&E apportionment has $0 foreign-source gross receipts and cannot be allocated ratably when multiple (or zero) separate categories have foreign-source gross intangible income (26 CFR section 1.861-17(c)).";
+
+/* Whether any product line has a line 2b > 0 with $0 foreign gross receipts and != 1 foreign GII grouping. */
+export function researchLine2bGap(products: readonly Form1118ProductLine[]): string | undefined {
+  for (const product of products) {
+    if (product.performedMostly !== "abroad") continue;
+    const line2b = roundDollars(
+      roundDollars(product.worldwide.researchDeductions) * EXCLUSIVE_APPORTIONMENT,
+    );
+    if (line2b <= 0) continue;
+    const foreign = addPairs(partiesOf(foreignTotal(product)));
+    if (foreign.grossReceipts > 0) continue;
+    const giiGroupings = product.byGrouping.filter(
+      (byParty) => addPairs(partiesOf(byParty)).grossIntangibleIncome > 0,
+    ).length;
+    if (giiGroupings !== 1) return ZERO_FOREIGN_RECEIPTS_GAP;
+  }
+  return undefined;
 }
 
 /* Lines 1 to 3 of one product line (::line-1-3::b01). */
@@ -117,30 +140,50 @@ function productLines(cells: Cells, product: Form1118ProductLine, columns: Colum
     columns,
   );
   cells[id(PAGE_ONE, "5d", columns.deductions)] = shareOf(line3, foreign.grossReceipts, worldwide);
-  const byGrouping = product.byGrouping.map((byParty, index) => {
+  const groupingTotals = product.byGrouping.map((byParty, index) => {
     const page = pageOfGrouping(index);
     const letter = GROUPING_LETTERS[index];
     const lines = [1, 2, 3, 4].map((line) => `6${letter}${line}`);
-    const total = partyLines(cells, page, lines, byParty, columns);
+    return partyLines(cells, page, lines, byParty, columns);
+  });
+  const zeroForeignReceipts = line2b !== undefined && line2b > 0 && foreign.grossReceipts <= 0;
+  const foreignGiiIndexes = groupingTotals.flatMap((total, index) =>
+    total.grossIntangibleIncome > 0 ? [index] : [],
+  );
+  const gap =
+    zeroForeignReceipts && foreignGiiIndexes.length !== 1 ? ZERO_FOREIGN_RECEIPTS_GAP : undefined;
+  const byGrouping = groupingTotals.map((total, index) => {
+    const page = pageOfGrouping(index);
+    const letter = GROUPING_LETTERS[index];
     const line5 = shareOf(line3, total.grossReceipts, worldwide);
-    // "the line 2b amount is apportioned ratably based on the relative amounts of gross receipts" (::lines-6a-6-6b-6-6c-6-6d-6-and-6e-6::b01).
-    const line6 =
+    /*
+     * "the line 2b amount is apportioned ratably based on the relative amounts of gross receipts" (::lines-6a-6-6b-6-6c-6-6d-6-and-6e-6::b01).
+     * When foreign gross receipts are $0, 26 CFR § 1.861-17(c) apportions 100% of line 2b to the sole grouping with foreign GII.
+     */
+    const line6: Cell =
       line2b === undefined
         ? undefined
-        : shareOf(line2b, total.grossReceipts, foreign.grossReceipts);
-    const line7 = sumOrBlank(line5, line6);
+        : zeroForeignReceipts
+          ? gap !== undefined
+            ? unsupported(gap)
+            : index === foreignGiiIndexes[0]
+              ? line2b
+              : undefined
+          : shareOf(line2b, total.grossReceipts, foreign.grossReceipts);
+    const line7: Cell = gap !== undefined ? unsupported(gap) : sumOrBlank(line5, line6);
     cells[id(page, `6${letter}5`, columns.deductions)] = line5;
     cells[id(page, `6${letter}6`, columns.deductions)] = line6;
     cells[id(page, `6${letter}7`, columns.deductions)] = line7;
-    return line7;
+    return typeof line7 === "number" ? line7 : undefined;
   });
-  return { line2a, line2b, byGrouping, line4d };
+  return { line2a, line2b, byGrouping, line4d, gap };
 }
 
 export interface ResearchLines {
   cells: Cells;
   /* Line 6x(7), column (b), for each grouping: the part of Schedule A column 14 (::lines-6a-7-6b-7-6c-7-6d-7-and-6e-7::b01). */
   byGrouping: (number | undefined)[];
+  gap?: string;
 }
 
 /* Column (b): the sum of the "R&E Deductions" columns (::line-1-4::b01, ::lines-2a-and-4d::b01). */
@@ -182,5 +225,6 @@ export function researchLines(
   PRODUCT_COLUMNS.slice(0, products.length).forEach((columns, index) => {
     cells[id(9, "7", columns.deductions)] = totalOf(results[index].byGrouping);
   });
-  return { cells, byGrouping: columnB(cells, groupings) };
+  const gap = results.find((result) => result.gap !== undefined)?.gap;
+  return { cells, byGrouping: columnB(cells, groupings), ...(gap !== undefined && { gap }) };
 }

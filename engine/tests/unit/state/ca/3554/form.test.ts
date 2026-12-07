@@ -7,9 +7,14 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISABLED_ACCESS_KEYS,
+  CA_HOMELESS_HIRING_KEYS,
+  CA_LAMBRA_KEYS,
   CA_NEW_EMPLOYMENT_KEYS,
   isCaNewEmploymentPassThroughFactKey,
   isOtherStateTaxFactKey,
+  makeCaFilmCreditFactKey,
+  type CaFilmCreditFactValue,
+  type CaNewEmploymentBusinessFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -21,6 +26,7 @@ import type { Form3554FilingInfo } from "../../../../../src/state/ca/3554/filing
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { bodewhinScenario as base } from "../../../../scenarios/synthetic/bodewhin/index.js";
 import { elyasScenario as elyas } from "../../../../scenarios/synthetic/elyas/index.js";
+import { shemerinScenario as shemerin } from "../../../../scenarios/synthetic/shemerin/index.js";
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
   decisionRow({ userId: base.userId, taxYear: base.taxYear, key, decision: value, rationale: "t" });
@@ -42,6 +48,18 @@ const isNewEmploymentKey = (key: string) =>
 
 const without = (test: (key: string) => boolean, facts = base.facts) =>
   facts.filter((fact) => !test(fact.key));
+
+const isGap = (result: unknown) =>
+  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
+const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason ?? "";
+
+const baseBusiness = base.facts.find((fact) => fact.key === CA_NEW_EMPLOYMENT_KEYS.business)
+  ?.value as CaNewEmploymentBusinessFactValue;
+
+const withBusiness = (patch: Partial<CaNewEmploymentBusinessFactValue>) => [
+  ...without((key) => key === CA_NEW_EMPLOYMENT_KEYS.business),
+  row("self_employment", CA_NEW_EMPLOYMENT_KEYS.business, { ...baseBusiness, ...patch }),
+];
 
 function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({
@@ -193,6 +211,224 @@ describe("FTB 3554 in Schedule P (540) Section A2", () => {
     const offered = newEmploymentCreditOffered(() => 6_000_000, info(["form-3554", "form-540"]));
     expect(offered).toMatchObject({ unsupported: true });
     expect(newEmploymentCreditOffered(() => 10_000, info(["form-3554", "form-540"]))).toBe(100);
+  });
+
+  const film = (
+    certificateNumber: number,
+    carryoverFromPriorYear: number,
+  ): CaFilmCreditFactValue => ({
+    certificateNumber,
+    yearIssued: 2023,
+    copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+    source: "generated",
+    credit: 0,
+    carryoverFromPriorYear,
+  });
+
+  it("places code 234 on Schedule P (540) Section A2 line 9 when three credits precede it (3554-F1)", () => {
+    const facts = [
+      ...base.facts,
+      row("other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row("other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row("other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+    ];
+    const run = evaluate(facts);
+    expect(run.scheduleP("6_credit_code")).toBe("223");
+    expect(run.scheduleP("7_credit_code")).toBe("237");
+    expect(run.scheduleP("8_credit_code")).toBe("244");
+    expect(run.scheduleP("9_credit_code")).toBe("234");
+    expect(run.scheduleP("9_credit_amount_col_a")).toBe(8818);
+    // Excess tax over TMT is 5,881; lines 6–8 use 100 + 200 + 300 = 600, leaving 5,281 for line 9.
+    expect(run.scheduleP("9_credit_used_col_b")).toBe(5281);
+    expect(run.scheduleP("9_credit_carryover_col_d")).toBe(8818 - 5281);
+    expect(run.line("25a_credit_claimed")).toBe(5281);
+    expect(run.line("26_credit_carryover_future_years")).toBe(8818 - 5281);
+    expect(run.form540("45_schedule_p_credits")).toBe(100 + 200 + 300 + 5281);
+  });
+
+  it("returns a continuation-statement gap when four credits precede code 234 (3554-F1)", () => {
+    const lambraKeys = new Set<string>(Object.values(CA_LAMBRA_KEYS));
+    const lambraFacts = shemerin.facts
+      .filter((fact) => lambraKeys.has(fact.key))
+      .map((fact) => ({
+        ...fact,
+        userId: base.userId,
+        taxYear: base.taxYear,
+        value: fact.key === CA_LAMBRA_KEYS.nolCarryovers ? [] : fact.value,
+      }));
+    const facts = [
+      ...base.facts,
+      row("other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row("other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      ...lambraFacts,
+      row("other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+    ];
+    const run = evaluate(facts);
+    const claimed = run.field("form-3554", "0.line.25a_credit_claimed");
+    expect(isGap(claimed)).toBe(true);
+    expect(reasonOf(claimed)).toContain("continuation statement");
+    expect(isGap(run.field("form-3554", "0.line.26_credit_carryover_future_years"))).toBe(true);
+    expect(isGap(run.field("schedule-p", "2.part3.6_credit_used_col_b"))).toBe(true);
+    expect(run.field("form-540", "line.45_schedule_p_credits")).toMatchObject({
+      ok: false,
+      behindGap: { fieldId: "schedule-p.2.part3.6_credit_used_col_b" },
+    });
+  });
+});
+
+describe("FTB 3554 law-audit eligibility and SMLLC guards", () => {
+  it("requires gross receipts for PBA roll-up codes without non-excluded naicsCode and emits a gap at >= $2M (3554-F2)", () => {
+    // Missing priorYearGrossReceipts on roll-up 561300 without naicsCode waits.
+    const waits = evaluate(withBusiness({ principalBusinessActivityCode: "561300" }));
+    expect(waits.missing).toContain(CA_NEW_EMPLOYMENT_KEYS.business);
+    expect(waits.line("21_credit_generated")).toBeUndefined();
+    expect(waits.line("24_total_available_credit")).toBeUndefined();
+
+    // Non-excluded naicsCode (561311) resolves roll-up without requiring priorYearGrossReceipts.
+    const allowed = evaluate(
+      withBusiness({ principalBusinessActivityCode: "561300", naicsCode: "561311" }),
+    );
+    expect(allowed.missing).toEqual([]);
+    expect(allowed.line("21_credit_generated")).toBe(6506);
+
+    // Excluded naicsCode (561320) with >= $2M stops own credit; K-1 + carryover remain.
+    const excluded = evaluate(
+      withBusiness({
+        principalBusinessActivityCode: "561300",
+        naicsCode: "561320",
+        priorYearGrossReceipts: 5_000_000,
+      }),
+    );
+    expect(excluded.missing).toEqual([]);
+    expect(excluded.line("21_credit_generated")).toBeUndefined();
+    expect(excluded.line("24_total_available_credit")).toBe(812 + 1500);
+
+    // Roll-up 561300 with >= $2M and no naicsCode propagates a named gap through Part II, Schedule P, and Form 540.
+    const gapRun = evaluate(
+      withBusiness({
+        principalBusinessActivityCode: "561300",
+        priorYearGrossReceipts: 5_000_000,
+      }),
+    );
+    expect(gapRun.missing).toEqual([]);
+    expect(gapRun.header("c_principal_business_activity_code")).toBe("561300");
+    expect(gapRun.line("22_pass_through_credit_k1")).toBe(812);
+    expect(gapRun.line("23_credit_carryover_prior_year")).toBe(1500);
+    for (const id of [
+      "17_net_increase_full_time_employees",
+      "18_total_qualified_full_time_employees",
+      "19_applicable_percentage",
+      "20_tentative_credit",
+      "21_credit_generated",
+      "24_total_available_credit",
+      "25a_credit_claimed",
+      "25c_credit_elected_refundable",
+      "26_credit_carryover_future_years",
+    ]) {
+      expect(isGap(gapRun.field("form-3554", `0.line.${id}`))).toBe(true);
+    }
+    expect(isGap(gapRun.field("schedule-p", "2.part3.6_credit_code"))).toBe(true);
+    expect(isGap(gapRun.field("form-540", "line.43_credit_amount"))).toBe(true);
+
+    // Roll-up 561300 with < $2M and no naicsCode qualifies under small-business exception.
+    const small = evaluate(
+      withBusiness({
+        principalBusinessActivityCode: "561300",
+        priorYearGrossReceipts: 1_500_000,
+      }),
+    );
+    expect(small.missing).toEqual([]);
+    expect(small.line("21_credit_generated")).toBe(6506);
+  });
+
+  it("stops own credit for a sexually oriented business without requiring gross receipts (3554-F3)", () => {
+    const noReceipts = evaluate(
+      withBusiness({
+        principalBusinessActivityCode: "722410",
+        sexuallyOrientedBusiness: true,
+      }),
+    );
+    expect(noReceipts.missing).toEqual([]);
+    expect(noReceipts.line("21_credit_generated")).toBeUndefined();
+    expect(noReceipts.line("24_total_available_credit")).toBe(812 + 1500);
+
+    const smallReceipts = evaluate(
+      withBusiness({
+        principalBusinessActivityCode: "722410",
+        priorYearGrossReceipts: 1_200_000,
+        sexuallyOrientedBusiness: true,
+      }),
+    );
+    expect(smallReceipts.missing).toEqual([]);
+    expect(smallReceipts.line("21_credit_generated")).toBeUndefined();
+    expect(smallReceipts.line("24_total_available_credit")).toBe(812 + 1500);
+  });
+
+  it("guards relocating non-small, non-SEAL businesses without comparable written offers (3554-F4)", () => {
+    // Non-SEAL without gross receipts waits.
+    const waits = evaluate(withBusiness({ relocatedToDgaWithoutComparableOffers: true }));
+    expect(waits.missing).toContain(CA_NEW_EMPLOYMENT_KEYS.business);
+    expect(waits.line("21_credit_generated")).toBeUndefined();
+
+    // Non-SEAL with >= $2M gross receipts disallows own credit.
+    const disallowed = evaluate(
+      withBusiness({
+        priorYearGrossReceipts: 3_000_000,
+        relocatedToDgaWithoutComparableOffers: true,
+      }),
+    );
+    expect(disallowed.missing).toEqual([]);
+    expect(disallowed.line("21_credit_generated")).toBeUndefined();
+    expect(disallowed.line("24_total_available_credit")).toBe(812 + 1500);
+
+    // Non-SEAL small business (< $2M) stays exempt.
+    const small = evaluate(
+      withBusiness({
+        priorYearGrossReceipts: 1_500_000,
+        relocatedToDgaWithoutComparableOffers: true,
+      }),
+    );
+    expect(small.missing).toEqual([]);
+    expect(small.line("21_credit_generated")).toBe(6506);
+
+    // SEAL business stays exempt even without gross receipts.
+    const seal = evaluate(
+      withBusiness({
+        sealIndustry: true,
+        principalBusinessActivityCode: "334413",
+        relocatedToDgaWithoutComparableOffers: true,
+      }),
+    );
+    expect(seal.missing).toEqual([]);
+    expect(seal.line("21_credit_generated")).toBeGreaterThan(0);
+  });
+
+  it("guards a carryover-only return whose prior-year carryover came from a disregarded SMLLC (3554-F5)", () => {
+    const carryoverOnly = without(
+      (key) => key === CA_NEW_EMPLOYMENT_KEYS.business || isCaNewEmploymentPassThroughFactKey(key),
+    );
+    const run = evaluate([
+      ...carryoverOnly,
+      row("other", CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc, true),
+    ]);
+    expect(run.line("23_credit_carryover_prior_year")).toBe(1500);
+    expect(run.line("24_total_available_credit")).toBe(1500);
+    const claimed = run.field("form-3554", "0.line.25a_credit_claimed");
+    expect(isGap(claimed)).toBe(true);
+    expect(reasonOf(claimed)).toContain("single member LLC");
+    expect(reasonOf(claimed)).toContain("17039");
+    expect(isGap(run.field("form-3554", "0.line.26_credit_carryover_future_years"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+
+    // With $0 carryover, the SMLLC carryover flag does not block a recapture-only return.
+    const zeroCarryover = evaluate([
+      ...without(isNewEmploymentKey),
+      row("other", CA_NEW_EMPLOYMENT_KEYS.carryover, 0),
+      row("other", CA_NEW_EMPLOYMENT_KEYS.recapture, 900),
+      row("other", CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc, true),
+    ]);
+    expect(zeroCarryover.line("25a_credit_claimed")).toBe(0);
+    expect(zeroCarryover.line("27_credit_recapture")).toBe(900);
   });
 });
 

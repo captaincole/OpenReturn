@@ -19,7 +19,11 @@ import { scheduleJNumeratorOf } from "../../../../src/federal/1118-schedule-j/fi
 import type { Form1118ScheduleJFilingInfo } from "../../../../src/federal/1118-schedule-j/filingInfo.js";
 import type { Form1118FilingInfo } from "../../../../src/federal/1118/filingInfo.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
-import { SCHEDULE_J } from "../../../scenarios/synthetic/mandelain/form1118.js";
+import {
+  FILER,
+  FOREIGN_BRANCH,
+  SCHEDULE_J,
+} from "../../../scenarios/synthetic/mandelain/form1118.js";
 import { mandelainScenario as base } from "../../../scenarios/synthetic/mandelain/index.js";
 import { narishmaScenario } from "../../../scenarios/synthetic/narishma/index.js";
 import { tigraineScenario } from "../../../scenarios/synthetic/tigraine/index.js";
@@ -57,15 +61,29 @@ function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] =
   return { result, form, field, value, files, pending: pendingInputs(result) };
 }
 
+const noLossFacts = (facts: TaxFactRow[] = base.facts) =>
+  facts.map((fact) =>
+    fact.key === makeForm1118CategoryFactKey("branch")
+      ? {
+          ...fact,
+          value: {
+            ...FOREIGN_BRANCH,
+            rows: [{ ...FOREIGN_BRANCH.rows[0], sales: 240_000 }],
+          },
+        }
+      : fact,
+  );
+
 describe("who files Schedule J (Form 1118)", () => {
   it("files when Form 1118 files and the Schedule J fact is stated", () => {
     expect(evaluate().files).toBe(true);
   });
 
-  it("does not file without its fact, and no form outside Form 1118 changes", () => {
-    const without = evaluate(base.facts.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
+  it("does not file without its fact when Form 1118 has no losses, and no form outside Form 1118 changes", () => {
+    const profitable = noLossFacts();
+    const without = evaluate(profitable.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
     expect(without.files).toBe(false);
-    const withIt = evaluate();
+    const withIt = evaluate(profitable);
     // Form 1118 line 7 takes Schedule J's line 11 only while Schedule J files (below).
     const otherForms = (run: ReturnType<typeof evaluate>) =>
       JSON.stringify(
@@ -78,6 +96,35 @@ describe("who files Schedule J (Form 1118)", () => {
           ]),
       );
     expect(otherForms(without)).toBe(otherForms(withIt));
+  });
+
+  it("1118-schedule-j-F1: auto-files on current-year category loss without corporate_ftc.schedule_j fact", () => {
+    // mandelain's foreignBranch category has a -$60,000 current-year loss.
+    const run = evaluate(base.facts.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
+    expect(run.files).toBe(true);
+    expect(run.pending.pendingFacts).toEqual([]);
+    expect(run.value("0.part1.1_col_ii")).toBe(-60_000);
+    // The -$60,000 loss is allocated proportionally to positive categories, leaving column (ii) at 0.
+    expect(run.value("0.part1.11_col_ii")).toBe(0);
+    const info = run.result.filingInfo as Form1118ScheduleJFilingInfo & Form1118FilingInfo;
+    const fbCopy = info.form1118?.copies.find((each) => each.code === "FB");
+    expect(fbCopy?.cells[LINE_7]).toBe(0);
+  });
+
+  it("1118-schedule-j-F1: auto-files on current-year U.S.-source loss (ODL) without corporate_ftc.schedule_j fact", () => {
+    // Profitable foreign categories sum to $1,040,000; set worldwide taxableIncome to $900,000 -> U.S. loss = -$140,000.
+    const odlFacts = noLossFacts()
+      .filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY)
+      .map((fact) =>
+        fact.key === FORM_1118_FILER_KEY
+          ? { ...fact, value: { ...FILER, taxableIncome: 900_000 } }
+          : fact,
+      );
+    const run = evaluate(odlFacts);
+    expect(run.files).toBe(true);
+    expect(run.pending.pendingFacts).toEqual([]);
+    expect(run.value("0.part1.1_col_vi")).toBe(-140_000);
+    expect(run.value("0.part1.5_col_vi")).toBe(140_000);
   });
 
   it("does not file when Form 1118 does not file", () => {
@@ -200,8 +247,9 @@ describe("every field and the link to Form 1118", () => {
     },
   );
 
-  it("without Schedule J, Form 1118 line 7 is the Schedule A total (irs-1118-face-2025::sec::face-part-ii::b01)", () => {
-    const run = evaluate(base.facts.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
+  it("without Schedule J (no losses and no fact), Form 1118 line 7 is the Schedule A total (irs-1118-face-2025::sec::face-part-ii::b01)", () => {
+    const run = evaluate(noLossFacts().filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
+    expect(run.files).toBe(false);
     const info = run.result.filingInfo as Form1118FilingInfo;
     for (const copy of info.form1118?.copies ?? []) {
       expect(copy.cells[LINE_7]).toBe(copy.cells["0.sched_a.total_col_17"]);

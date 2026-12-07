@@ -8,13 +8,19 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_COLLEGE_ACCESS_KEYS,
+  CA_COMPETES_KEYS,
   CA_NATURAL_HERITAGE_KEYS,
+  makeCaCompetesPassThroughFactKey,
+  makeCaFilmCreditFactKey,
   makeOtherStateTaxFactKey,
+  type CaFilmCreditFactValue,
 } from "../../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { domonScenario as domon } from "../../../../scenarios/synthetic/domon/index.js";
 import { leoninScenario as leonin } from "../../../../scenarios/synthetic/leonin/index.js";
+import { toveineScenario as toveine } from "../../../../scenarios/synthetic/toveine/index.js";
 import type { Scenario } from "../../../../types.js";
 
 const row = (base: Scenario, category: string, key: string, value: unknown): TaxFactRow => ({
@@ -47,10 +53,10 @@ function evaluate(base: Scenario, facts: TaxFactRow[]) {
     decisions: base.decisions,
     authEmail: null,
   });
+  const field = (formId: string, id: string) =>
+    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
   const value = (formId: string, id: string) => {
-    const found = result.forms
-      .get(formId)
-      ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+    const found = field(formId, id);
     return found?.ok ? found.value : undefined;
   };
   const files = (formId: string) => {
@@ -59,7 +65,7 @@ function evaluate(base: Scenario, facts: TaxFactRow[]) {
   };
   const sectionB2 = (line: number, column: string) =>
     value("schedule-p", `3.part3.${line}_${column}`);
-  return { value, files, sectionB2 };
+  return { field, value, files, sectionB2 };
 }
 
 const SCHEDULE_S_LINE_2 = "0.line.2_california_tax_liability";
@@ -112,5 +118,73 @@ describe("FTB 3503 with FTB 3801-CR: leonin", () => {
     // 4,684 − 300 − 1,200 − 2,400.
     expect(run.value("schedule-s", SCHEDULE_S_LINE_2)).toBe(784);
     expect(run.value("form-540", "line.45_schedule_p_credits")).toBe(300 + 1200 + 2400 + 163);
+  });
+});
+
+describe("with three Section B2 credits before code 213 (toveine, 3503-F5)", () => {
+  const film = (certificateNumber: number, carryoverFromPriorYear: number): TaxFactRow => ({
+    id: `f-film-${certificateNumber}`,
+    userId: toveine.userId,
+    taxYear: toveine.taxYear,
+    category: "other",
+    key: makeCaFilmCreditFactKey(`film-${certificateNumber}`),
+    value: {
+      certificateNumber,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear,
+    } satisfies CaFilmCreditFactValue,
+    sourceNote: "test",
+    createdAt: "2026-11-28T00:00:00Z",
+  });
+
+  const competes = (credit: number): TaxFactRow[] => [
+    row(toveine, "state_local_tax", makeCaCompetesPassThroughFactKey("k1"), {
+      entityName: "Delta Breeze Robotics LP",
+      entityIdType: "fein",
+      entityId: "843531907",
+      agreementNumber: "240918-0001",
+      yearEarned: 2025,
+      credit,
+    }),
+    row(toveine, "state_local_tax", CA_COMPETES_KEYS.carryovers, []),
+  ];
+
+  it("places code 213 on Schedule P (540) Section B2 line 19", () => {
+    const run = evaluate(toveine, [
+      ...toveine.facts,
+      film(7500, 500),
+      ...competes(600),
+      carryover(toveine, 2000),
+    ]);
+    expect(run.sectionB2(16, "credit_code")).toBe("239");
+    expect(run.sectionB2(17, "credit_code")).toBe("210");
+    expect(run.sectionB2(18, "credit_code")).toBe("233");
+    expect(run.sectionB2(19, "credit_code")).toBe("213");
+    expect(run.sectionB2(19, "credit_amount_col_a")).toBe(2000);
+    expect(run.sectionB2(19, "credit_used_col_b")).toBe(1625);
+    expect(run.sectionB2(19, "credit_carryover_col_d")).toBe(375);
+    expect(run.value("form-3503", "0.line.7a_credit_claimed")).toBe(1625);
+    expect(run.value("form-3503", "0.line.8_credit_carryover_future_years")).toBe(375);
+    expect(run.value("form-540", "line.45_schedule_p_credits")).toBe(15476);
+  });
+
+  it("is a named gap when four Section B2 credits fill lines 16 to 19 before code 213", () => {
+    const run = evaluate(toveine, [
+      ...toveine.facts,
+      film(7500, 500),
+      ...competes(600),
+      row(toveine, "other", CA_COLLEGE_ACCESS_KEYS.carryover, 300),
+      carryover(toveine, 2000),
+    ]);
+    const claimed = run.field("form-3503", "0.line.7a_credit_claimed") as {
+      unsupported?: boolean;
+      reason?: string;
+    };
+    expect(claimed.unsupported).toBe(true);
+    expect(claimed.reason).toContain("FTB 3531");
+    expect(claimed.reason).toContain("continuation statement");
   });
 });

@@ -118,9 +118,10 @@ describe("Part I", () => {
 
 describe("Part II and the share of a code", () => {
   it("line 13 is line 11 less lines 12a to 12d: the parts add to line 11", () => {
-    expect(line13(55_000, 28_000, 27_000)).toBe(0);
-    expect(line13(25_000, 15_835, undefined)).toBe(9_165);
-    expect(line13(25_000, 15_835, undefined) + 15_835).toBe(25_000);
+    expect(line13(55_000, 28_000, undefined, 27_000)).toBe(0);
+    expect(line13(25_000, 15_835, undefined, undefined)).toBe(9_165);
+    expect(line13(25_000, 15_835, undefined, undefined) + 15_835).toBe(25_000);
+    expect(line13(2_000_000, 1_000_000, 1_000_000, undefined)).toBe(0);
   });
 
   it("shares the credit taken oldest first, each up to its line 11", () => {

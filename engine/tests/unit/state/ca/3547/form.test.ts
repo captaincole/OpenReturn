@@ -8,10 +8,20 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_AG_TRANSPORT_KEYS,
+  CA_DISABLED_ACCESS_KEYS,
+  CA_FILING_STATUS_KEY,
+  CA_HOMELESS_HIRING_KEYS,
+  SPOUSE_KEYS,
   isCaAgTransportPassThroughFactKey,
   makeCaAgTransportPassThroughFactKey,
+  makeCaFilmCreditFactKey,
+  makeK1HoldingFactKey,
+  makePartnershipK1FactKey,
   type CaAgTransportCostsFactValue,
   type CaAgTransportPassThroughFactValue,
+  type CaFilmCreditFactValue,
+  type K1HoldingFactValue,
+  type PartnershipK1FactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -52,6 +62,7 @@ const row = (scenario: Scenario, category: string, key: string, value: unknown):
 const isAgKey = (key: string) =>
   key === CA_AG_TRANSPORT_KEYS.costs ||
   key === CA_AG_TRANSPORT_KEYS.carryover ||
+  key === CA_AG_TRANSPORT_KEYS.carryoverDisregardedSmllc ||
   isCaAgTransportPassThroughFactKey(key);
 const withoutAg = (facts: TaxFactRow[]) => facts.filter((fact) => !isAgKey(fact.key));
 
@@ -109,6 +120,8 @@ function evaluate(
 
 const isGap = (result: unknown) =>
   (result as { unsupported?: boolean } | undefined)?.unsupported === true;
+const isBlockingGap = (result: unknown) =>
+  isGap(result) && (result as { assumedNone?: boolean } | undefined)?.assumedNone !== true;
 const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason ?? "";
 
 describe("FTB 3547 who files", () => {
@@ -121,7 +134,14 @@ describe("FTB 3547 who files", () => {
 
   it("files with costs alone, a K-1 credit alone, or a carryover alone", () => {
     const costs = evaluate(
-      withAg({ costs: { method: "mileage", miles: 1000, deductedOn: "not_deducted" } }),
+      withAg({
+        costs: {
+          method: "mileage",
+          miles: 1000,
+          deductedOn: "not_deducted",
+          hasDoneeCertificate: true,
+        },
+      }),
     );
     expect(costs.files("form-3547")).toBe(true);
     expect([
@@ -211,7 +231,12 @@ describe("FTB 3547 line 7a and Schedule P (540) Section A2", () => {
   });
 
   it("takes the Section A2 line after the LAMBRA credit (shemerin)", () => {
-    const costs = { method: "actual", actualCosts: 2000, deductedOn: "not_deducted" } as const;
+    const costs = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "not_deducted",
+      hasDoneeCertificate: true,
+    } as const;
     const facts = withAg({ scenario: shemerinScenario, costs });
     const run = evaluate(facts, shemerinScenario.decisions, shemerinScenario);
     expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("198");
@@ -223,7 +248,12 @@ describe("FTB 3547 line 7a and Schedule P (540) Section A2", () => {
   });
 
   it("takes the Section A2 line after FTB 3541's two credits (lyrelle)", () => {
-    const costs = { method: "actual", actualCosts: 2000, deductedOn: "not_deducted" } as const;
+    const costs = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "not_deducted",
+      hasDoneeCertificate: true,
+    } as const;
     const facts = withAg({ scenario: lyrelleScenario, costs });
     const run = evaluate(facts, lyrelleScenario.decisions, lyrelleScenario);
     expect(run.value("schedule-p", "2.part3.8_credit_code")).toBe("204");
@@ -239,6 +269,7 @@ describe("FTB 3547 gaps", () => {
       method: "actual",
       actualCosts: 14800,
       deductedOn: "schedule_c",
+      hasDoneeCertificate: true,
       throughDisregardedSmllc: true,
     } as const;
     const run = evaluate(withAg({ costs, carryover: 0 }));
@@ -276,7 +307,12 @@ describe("Schedule CA (540) column C: the deduction for the same costs", () => {
   });
 
   it("costs that were not deducted change no Schedule CA line", () => {
-    const costs = { method: "actual", actualCosts: 14800, deductedOn: "not_deducted" } as const;
+    const costs = {
+      method: "actual",
+      actualCosts: 14800,
+      deductedOn: "not_deducted",
+      hasDoneeCertificate: true,
+    } as const;
     const run = evaluate(withAg({ costs, carryover: 0 }));
     expect(run.line("2_current_year_credit")).toBe(7400);
     expect(run.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
@@ -297,7 +333,12 @@ describe("Schedule CA (540) column C: the deduction for the same costs", () => {
 describe("Schedule S line 2 leaves the credit out (domon)", () => {
   it("is Form 540 line 35 less the credit taken", () => {
     const before = evaluate(domonScenario.facts, domonScenario.decisions, domonScenario);
-    const costs = { method: "actual", actualCosts: 2000, deductedOn: "not_deducted" } as const;
+    const costs = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "not_deducted",
+      hasDoneeCertificate: true,
+    } as const;
     const facts = withAg({ scenario: domonScenario, costs });
     const after = evaluate(facts, domonScenario.decisions, domonScenario);
     const used = after.line("7a_credit_claimed") as number;
@@ -327,5 +368,210 @@ describe("FTB 3547: no facts, nothing changes", () => {
     expect(reasonOf(run.field("form-540", "line.43_credit_amount"))).toContain(
       "No ingestion path for user-supplied special credits",
     );
+  });
+});
+
+describe("law audit: 3547-F1 (California header name on RDP joint return)", () => {
+  it("prints both partners' names on a joint California RDP return filed Single federally", () => {
+    const facts = [
+      ...base.facts,
+      row(base, "filing_status", CA_FILING_STATUS_KEY, "married_filing_jointly"),
+      row(base, "identity", SPOUSE_KEYS.firstName, "Morgan"),
+      row(base, "identity", SPOUSE_KEYS.lastName, "Vellacourt"),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("form-3547", "0.header.name_on_return")).toBe(
+      "Padan Vellacourt & Morgan Vellacourt",
+    );
+    expect(isGap(run.field("form-3547", "0.line.1_eligible_transportation_costs"))).toBe(true);
+  });
+});
+
+describe("law audit: 3547-F2 (Schedule P Section A2 line 9)", () => {
+  const film = (
+    certificateNumber: number,
+    carryoverFromPriorYear: number,
+  ): CaFilmCreditFactValue => ({
+    certificateNumber,
+    yearIssued: 2023,
+    copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+    source: "generated",
+    credit: 0,
+    carryoverFromPriorYear,
+  });
+
+  it("places code 204 on Schedule P (540) Section A2 line 9 when three Section A2 credits precede it", () => {
+    const facts = [
+      ...withAg({ carryover: 1000 }),
+      row(base, "other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row(base, "other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row(base, "other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("223");
+    expect(run.value("schedule-p", "2.part3.7_credit_code")).toBe("237");
+    expect(run.value("schedule-p", "2.part3.8_credit_code")).toBe("244");
+    expect(run.value("schedule-p", "2.part3.9_credit_code")).toBe("204");
+    expect(run.value("schedule-p", "2.part3.9_credit_amount_col_a")).toBe(1000);
+    expect(run.value("schedule-p", "2.part3.9_credit_used_col_b")).toBe(1000);
+    expect(run.value("schedule-p", "2.part3.9_credit_carryover_col_d")).toBe(0);
+    expect(run.line("7a_credit_claimed")).toBe(1000);
+    expect(run.line("8_credit_carryover_future_years")).toBe(0);
+    expect(run.form540("45_schedule_p_credits")).toBe(100 + 200 + 300 + 1000);
+  });
+
+  it("reports a continuation-statement gap when four Section A2 credits precede code 204", () => {
+    const facts = [
+      ...withAg({ carryover: 1000 }),
+      row(base, "other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row(base, "other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row(base, "other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+      row(base, "other", CA_DISABLED_ACCESS_KEYS.carryover, 50),
+    ];
+    const run = evaluate(facts);
+    const claimed = run.field("form-3547", "0.line.7a_credit_claimed");
+    expect(isGap(claimed)).toBe(true);
+    expect(reasonOf(claimed)).toContain("lines 6 to 9");
+  });
+});
+
+describe("law audit: 3547-F3 (Schedule CA line 5 K-1 double-count and Schedule A blocking guard)", () => {
+  const k1Facts = (californiaScheduleEAdjustment: number): TaxFactRow[] => {
+    const k1: PartnershipK1FactValue = {
+      form: "1065",
+      entityName: "Kings River Packing LP",
+      entityEin: "94-1234567",
+      partnerType: "general",
+      boxes: [{ box: "1", amount: 20000 }],
+    };
+    const holding: K1HoldingFactValue = {
+      materiallyParticipated: true,
+      californiaScheduleEAdjustment,
+    };
+    return [
+      row(base, "k1", makePartnershipK1FactKey("kings-river-packing"), k1),
+      row(base, "k1", makeK1HoldingFactKey("kings-river-packing"), holding),
+    ];
+  };
+
+  it("does not double-count line 3 on Schedule CA line 5 col C when California K-1 col (c) is stated", () => {
+    const facts = [
+      ...withAg({ rows: [["kings-river-packing", { ...K1, credit: 1000 }]] }),
+      ...k1Facts(1000),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("3_pass_through_credit_k1")).toBe(1000);
+    expect(run.value("schedule-ca", "0.line.b5_additions")).toBe(1000);
+  });
+
+  it("adds nothing on Schedule CA line 5 col C when California K-1 col (c) is stated as 0", () => {
+    const facts = [
+      ...withAg({ rows: [["kings-river-packing", { ...K1, credit: 1000 }]] }),
+      ...k1Facts(0),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("schedule-ca", "0.line.b5_additions")).toBeUndefined();
+  });
+
+  it("blocks Schedule CA Part II lines 11 and 14 col B when own costs were deducted on Schedule A", () => {
+    const costs: CaAgTransportCostsFactValue = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "schedule_a",
+      hasDoneeCertificate: true,
+    };
+    const run = evaluate(withAg({ costs, carryover: 0 }));
+    expect(run.line("2_current_year_credit")).toBe(1000);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
+    expect(run.value("schedule-ca", "0.line.b6_additions")).toBeUndefined();
+    const line11 = run.field("schedule-ca", "5.page2.charity_11_subtractions");
+    const line14 = run.field("schedule-ca", "5.page2.charity_14_subtractions");
+    const line17 = run.field("schedule-ca", "5.page2.total_itemized_17_subtractions");
+    expect(isBlockingGap(line11)).toBe(true);
+    expect(reasonOf(line11)).toContain("FTB 3547");
+    expect(isBlockingGap(line14)).toBe(true);
+    expect(reasonOf(line14)).toContain("FTB 3547");
+    expect((line17 as { behindGap?: { fieldId?: string } } | undefined)?.behindGap?.fieldId).toBe(
+      "schedule-ca.5.page2.charity_14_subtractions",
+    );
+  });
+});
+
+describe("law audit: 3547-F4 (prior-year carryover from a disregarded SMLLC)", () => {
+  it("blocks line 7a, line 8 and Form 540 when a prior-year carryover came from a disregarded SMLLC", () => {
+    const facts = [
+      ...withAg({ carryover: 2000 }),
+      row(base, "other", CA_AG_TRANSPORT_KEYS.carryoverDisregardedSmllc, true),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("5_credit_carryover_prior_year")).toBe(2000);
+    expect(run.line("6_total_available_credit")).toBe(2000);
+    const claimed = run.field("form-3547", "0.line.7a_credit_claimed");
+    expect(isGap(claimed)).toBe(true);
+    expect(reasonOf(claimed)).toContain("single member LLC");
+    expect(reasonOf(claimed)).toContain("s17039::g-2");
+    expect(isGap(run.field("form-3547", "0.line.8_credit_carryover_future_years"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+  });
+
+  it("ignores the SMLLC carryover flag when line 5 carryover is 0", () => {
+    const costs: CaAgTransportCostsFactValue = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "not_deducted",
+      hasDoneeCertificate: true,
+    };
+    const facts = [
+      ...withAg({ costs, carryover: 0 }),
+      row(base, "other", CA_AG_TRANSPORT_KEYS.carryoverDisregardedSmllc, true),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("7a_credit_claimed")).toBe(1000);
+  });
+});
+
+describe("law audit: 3547-F5 (donee nonprofit certificate required for line 1)", () => {
+  it("waits and asks for ca_ag_transport.costs when own costs > 0 and hasDoneeCertificate is omitted", () => {
+    const costs = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "schedule_c",
+    } as const;
+    const run = evaluate(withAg({ costs, carryover: 0 }));
+    expect(run.files("form-3547")).toBe(true);
+    expect(run.missing).toContain(CA_AG_TRANSPORT_KEYS.costs);
+    expect(run.line("1_eligible_transportation_costs")).toBeUndefined();
+    expect(run.line("2_current_year_credit")).toBeUndefined();
+    expect(run.line("7a_credit_claimed")).toBeUndefined();
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
+  });
+
+  it("does not file on uncertified own costs alone when hasDoneeCertificate is false", () => {
+    const costs: CaAgTransportCostsFactValue = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "schedule_c",
+      hasDoneeCertificate: false,
+    };
+    const run = evaluate(withAg({ costs, carryover: 0 }));
+    expect(run.files("form-3547")).toBe(false);
+    expect(run.files("schedule-p")).toBe(false);
+    expect(run.missing).toEqual([]);
+  });
+
+  it("disallows line 1 to 0 when hasDoneeCertificate is false and another credit input files the form", () => {
+    const costs: CaAgTransportCostsFactValue = {
+      method: "actual",
+      actualCosts: 2000,
+      deductedOn: "schedule_c",
+      hasDoneeCertificate: false,
+    };
+    const run = evaluate(withAg({ costs, carryover: 800 }));
+    expect(run.files("form-3547")).toBe(true);
+    expect(run.missing).toEqual([]);
+    expect(run.line("1_eligible_transportation_costs")).toBe(0);
+    expect(run.line("2_current_year_credit")).toBe(0);
+    expect(run.line("6_total_available_credit")).toBe(800);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
   });
 });
