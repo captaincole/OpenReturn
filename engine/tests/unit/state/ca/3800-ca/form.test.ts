@@ -168,7 +168,7 @@ describe("FTB 3800 who files (ca-3800-inst-2025::sec::purpose::b01)", () => {
     expect(priced.value(LINE_31)).toBe(1_147);
   });
 
-  it("a sale alone does not file the form for a 20-year-old who has not answered the student and support questions", () => {
+  it("a sale alone files the form for a 20-year-old and asks the student and support questions (law audit 3800-ca-F1)", () => {
     const sales = { "decisions.scope.has_reportable_sales": true };
     const run = evaluate(
       {
@@ -179,9 +179,11 @@ describe("FTB 3800 who files (ca-3800-inst-2025::sec::purpose::b01)", () => {
       },
       sales,
     );
-    expect(run.files(FORM)).toBe(false);
-    // Federal Form 8615 files on its line 1 and asks those questions (law audit 8615-F1).
+    expect(run.files(FORM)).toBe(true);
     expect(run.files("form-8615")).toBe(true);
+    expect(run.pending.pendingFacts).toEqual(
+      expect.arrayContaining([KEYS.earnedIncomeOverHalfOfSupport, KEYS.fullTimeStudent]),
+    );
   });
 });
 
@@ -214,11 +216,14 @@ describe("FTB 3800 answers", () => {
     expect(run.value("form-3800-ca.0.header.parent_filing_status")).toBe("single");
   });
 
-  it("someone can claim the child: every line and Form 540 line 31 are unsupported", () => {
+  it("someone can claim the child: FTB 3800 and Form 540 line 31 compute with the dependent standard deduction (law audit 3800-ca-F5)", () => {
     const run = evaluate({ [KEYS.claimableAsDependent]: true });
     expect(run.files(FORM)).toBe(true);
-    expect(run.field(LINE("1_child_unearned_income"))).toMatchObject(UNSUPPORTED);
-    expect(run.field(LINE_31)).toMatchObject(UNSUPPORTED);
+    expect(run.value("form-540.header.claimed_as_dependent")).toBe(true);
+    // Karede's wages ($18,000) cap the California dependent standard deduction at $5,706.
+    expect(run.value(LINE("1_child_unearned_income"))).toBe(13_000);
+    expect(run.value(LINE("18_child_tax"))).toBe(1_147);
+    expect(run.value(LINE_31)).toBe(1_147);
   });
 
   it("a part-year resident: the Form 540NR worksheets are unsupported", () => {
