@@ -40,9 +40,21 @@ Done (defaults the engine applies):
   its missing answers stay in sight, and the return is not ready to file
   until they are in. The draft shows $475 that the answers can still remove.
 - **The explicit decision `decisions.scope.must_file_3568` false** keeps the
-  form off. Line 10 still writes "no id" and counts the dependent. Source:
-  none; the decision wins for the form, as on every form. It can change $475
-  if the form is not attached.
+  form off and leaves claimed no-ID dependents off Form 540 and Form 540NR
+  line 10 (no `"no id"` and no $475 dependent exemption credit), matching Cal.
+  Rev. & Tax. Code 17054(d)(2)(A)(ii) and
+  `ca-3568-inst-2025::sec::dependent-exemption-credit-with-no-id::b01`.
+- **Supporting documentation eligibility rules (checkable from stated facts).**
+  The engine checks pre-2026 expiration dates, under-18 civil birth
+  certificate or passport, foreign-status documentation (rejecting
+  `drivers_license` alone), photographs unless under age 14 (under age 18 if a
+  student), medical records (under age 6), and school records (student under
+  age 24) (`::c-supporting-documentation-requirements::b01`,
+  `::supporting-documentation::b01`, `::b02`). A failure marks the copy's line
+  7 document fields and Form 540 / Form 540NR line 10 as a gap and asks for
+  the `ca_no_id_dependent` fact so invalid documentation cannot claim `"no id"`
+  and $475. Exact filing-date expiration checks within 2026 and document
+  authenticity/foreign-origin content remain outside the engine.
 - **Line 5, the U.S. mailing address.** "Enter your dependent's complete
   mailing address on this line" (`::line-5::b01`). A dependent who lives in
   Mexico or Canada may have none. Default: optional; blank when not stated.
@@ -85,15 +97,12 @@ Not now:
   `::line-7::b02`) is not written, because the engine writes no attached
   statement for any form (see "Pattern change"). The boxes still show every
   document type. No dollars.
-- **The documentation rules are not checked.** The engine does not test that a
-  document has a photograph (under 14, or under 18 for a student, need none),
-  that a birth certificate is attached for a dependent under 18 with no
-  passport, that medical records are for a child under 6 or school records for
-  a dependent under 24, or that a document is not expired on the filing date
-  (`::c-supporting-documentation-requirements::b01`,
-  `::supporting-documentation::b01` to `::b03`). The engine does not know the
-  filing date, and the documents are copies it never reads; Cade checks them
-  with the taxpayer. The FTB can deny the credit when they fail.
+- **Document content and filing-date checks.** The engine checks the
+  supporting-documentation rules derivable from stated facts (see "Done"
+  above), but it does not know the postmark filing date within 2026 and never
+  reads the attached copies (authenticity, photo quality, or whether a civil
+  birth certificate / medical / school record is foreign-issued). Cade checks
+  those with the taxpayer. The FTB can deny the credit when they fail.
 - **Form 540 2EZ.** The form files with a 540 2EZ decision too, but Form 540
   2EZ has no rules yet, so its line 8 does not print "no id". That waits for
   Form 540 2EZ's own rules.
@@ -127,9 +136,8 @@ here: the box for a national identification card or a foreign voter card,
 several documents of one type (one box), and a birth certificate alone for
 an adult (no photograph: "At least one document must contain your
 dependent's photograph, unless your dependent is under age 14 (under age 18
-if a student)", `::c-supporting-documentation-requirements::b01`). The
-engine does not check that rule (see "The documentation rules are not
-checked"), so the $475 stays on line 10; the FTB can deny it.
+if a student)", `::c-supporting-documentation-requirements::b01`), which the
+engine now checks and blocks as a gap on FTB 3568 and Form 540/540NR line 10.
 
 ## Second opinions
 

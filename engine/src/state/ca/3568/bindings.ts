@@ -8,7 +8,8 @@
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
 import type { CaNoIdDependentFactValue, CaNoIdDocumentType } from "../../../facts/index.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
+import { unsupported, type Unsupported } from "../../../types.js";
 import type { Form3568Dependent, Form3568FilingInfo } from "./filingInfo.js";
 import {
   citizenshipLine,
@@ -24,12 +25,24 @@ import type { Form3568 } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof Form3568]: BindingFn<Form3568, Form3568FilingInfo, K> }>;
 /* A line's method, typed by the value it prints: text for most lines, a box for line 7's documents. */
-type Line<T> = (form: unknown, info: Form3568FilingInfo) => T | undefined;
+type Line<T> = (form: unknown, info: Form3568FilingInfo) => T | Unsupported | undefined;
 type Answers = Partial<CaNoIdDependentFactValue>;
 
 /* The dependent this copy identifies; undefined on a copy with no dependent. */
 const copyOf = (info: Form3568FilingInfo): Form3568Dependent | undefined =>
   info.form3568Dependents?.[info.form3568CopyIndex ?? 0];
+
+const copyDocumentGap = (info: Form3568FilingInfo): string | undefined => {
+  const key = copyOf(info)?.dependentFactKey;
+  return key === undefined ? undefined : info.form3568DocumentGaps?.[key];
+};
+
+const withDocumentCheck =
+  <T>(read: Line<T>): Line<T> =>
+  (form, info) => {
+    const gap = copyDocumentGap(info);
+    return gap !== undefined ? unsupported(gap) : read(form, info);
+  };
 
 /* A line read from the stated FTB 3568 answers; blank while they are missing. */
 const fromAnswers =
@@ -44,12 +57,11 @@ const answerText = (read: (answers: Answers) => string | undefined): Line<string
   fromAnswers((answers) => filledText(read(answers)));
 
 /* Line 7's box for one document type: checked when a document of that type is attached. */
-const documentBox =
-  (type: CaNoIdDocumentType): Line<boolean> =>
-  (_, info) => {
+const documentBox = (type: CaNoIdDocumentType): Line<boolean> =>
+  withDocumentCheck((_, info) => {
     const documents = copyOf(info)?.answers?.documents;
     return documents === undefined ? undefined : documentBoxChecked(documents, type);
-  };
+  });
 
 /* Line 4: the name at birth prints only when it is not line 3's name. */
 const birthNameLine =
@@ -81,7 +93,7 @@ const DATED_WHEN_SIGNED = (): undefined => undefined;
 export function form3568Bindings(): Bindings {
   return {
     "0.header.taxable_year": (_, info) => (copyOf(info) ? TAXABLE_YEAR_2025 : undefined),
-    "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+    "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn": (_, info) => info.taxpayerSSN,
     // Part I (ca-3568-inst-2025::sec::line-1::b01, ::line-2a::b01, ::line-2b::b01).
     "0.line.1_dependent_relationship": (_, info) =>
@@ -132,10 +144,14 @@ export function form3568Bindings(): Bindings {
     "0.line.7_id_document_birth_certificate": documentBox("birth_certificate"),
     "0.line.7_id_document_uscis": documentBox("uscis"),
     "0.line.7_id_document_other": documentBox("other"),
-    "0.line.7_id_document_issued_by": answerText((fact) => firstDocument(fact.documents)?.issuedBy),
-    "0.line.7_id_document_number": answerText((fact) => firstDocument(fact.documents)?.number),
-    "0.line.7_id_document_expiration_date": answerText(
-      (fact) => firstDocument(fact.documents)?.expirationDate,
+    "0.line.7_id_document_issued_by": withDocumentCheck(
+      answerText((fact) => firstDocument(fact.documents)?.issuedBy),
+    ),
+    "0.line.7_id_document_number": withDocumentCheck(
+      answerText((fact) => firstDocument(fact.documents)?.number),
+    ),
+    "0.line.7_id_document_expiration_date": withDocumentCheck(
+      answerText((fact) => firstDocument(fact.documents)?.expirationDate),
     ),
     // The school the dependent attends, or the company in the U.S. (::school-college-university::b01, ::company::b01).
     "0.line.7_school_or_company_name": answerText((fact) => fact.schoolOrCompany?.name),
