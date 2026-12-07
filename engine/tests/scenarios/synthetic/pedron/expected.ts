@@ -24,19 +24,19 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 5 — Accelerated portion of credit. Multiply line 3 by line 4
       "form-8611.0.line.5_accelerated_portion_of_credit": 27233,
       // Line 7 — Amount of accelerated portion recaptured. Multiply line 5 by line 6
-      "form-8611.0.line.7_accelerated_portion_recaptured": 4366,
+      "form-8611.0.line.7_accelerated_portion_recaptured": 4766,
       // Line 9 — Enter the unused portion of the accelerated amount from line 7
       "form-8611.0.line.9_unused_portion_accelerated_amount": 163,
       // Line 10 — Net recapture. Subtract line 9 from line 7 or line 8. If less than zero, enter -
-      "form-8611.0.line.10_net_recapture": 4203,
+      "form-8611.0.line.10_net_recapture": 4603,
       // Line 11 — Enter interest on the line 10 recapture amount
-      "form-8611.0.line.11_interest_on_line_10_recapture": 1205,
+      "form-8611.0.line.11_interest_on_line_10_recapture": 1320,
       // Line 12 — Total amount subject to recapture. Add lines 10 and 11
-      "form-8611.0.line.12_total_amount_subject_to_recapture": 5408,
+      "form-8611.0.line.12_total_amount_subject_to_recapture": 5923,
       // Line 13 — Unused credits attributable to this building reduced by the accelerated portion
       "form-8611.0.line.13_unused_credits_this_building": 2837,
       // Line 14 — Recapture tax. Subtract line 13 from line 12. If zero or less, enter -0-
-      "form-8611.0.line.14_recapture_tax": 2571,
+      "form-8611.0.line.14_recapture_tax": 3086,
       // Line 15 — Carryforward. Line 12 is more than line 13: 0, checked by hand.
       "form-8611.0.line.15_carryforward_low_income_housing_credit": 0,
       // Line 2 Worksheet, line a — Enter the amount from line 10 of Form 8609-A (or predecessor, S
@@ -68,7 +68,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8611.0.line.4_credit_recapture_percentage_decimal": "333",
       // (2,400,000 − 1,980,000) / 2,400,000 = .175.
       "form-8611.0.line.6_percentage_decrease_qualified_basis_decimal": "175",
-      "form-8611.1.line2_worksheet.e_line_14_decimal_amount": ".250",
+      "form-8611.1.line2_worksheet.e_line_14_decimal_amount": ".2500",
       // 9 / 12.
       "form-8611.1.line2_worksheet.h_line_16_divided_by_line_15": ".750",
     },
@@ -85,9 +85,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "schedule-2": {
     engineFields: {
       // Line 16 — Recapture of low-income housing credit. Attach Form 8611
-      "schedule-2.0.line.16_recapture_low_income_housing_credit": 2571,
+      "schedule-2.0.line.16_recapture_low_income_housing_credit": 3086,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
-      "schedule-2.1.line.21_total_other_taxes": 2571,
+      "schedule-2.1.line.21_total_other_taxes": 3086,
     },
   },
   "form-1040": {
@@ -115,9 +115,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
       "form-1040.line.22": 33467,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
-      "form-1040.line.23": 2571,
+      "form-1040.line.23": 3086,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 36038,
+      "form-1040.line.24": 36553,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 36000,
       // Line 25d — Add lines 25a through 25c
@@ -125,7 +125,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 36000,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 38,
+      "form-1040.line.37": 553,
     },
   },
 };

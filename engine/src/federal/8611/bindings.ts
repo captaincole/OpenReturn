@@ -7,6 +7,7 @@ import { monthDayYear } from "../8621/fundLine.js";
 import { namesOnReturn } from "../returnNames.js";
 import type { Form8611Copy, Form8611FilingInfo } from "./filingInfo.js";
 import {
+  LINE_E_DECIMAL_PLACES,
   decimalDigits,
   decimalText,
   type Line2Worksheet,
@@ -131,7 +132,7 @@ function partTwoBindings(): Bindings {
     "1.line2_worksheet.c_form_8609a_line_11": worksheetLine((worksheet) => worksheet.lineC),
     "1.line2_worksheet.d_line_b_minus_c": worksheetLine((worksheet) => worksheet.lineD),
     "1.line2_worksheet.e_line_14_decimal_amount": worksheetLine((worksheet) =>
-      decimalText(worksheet.lineE),
+      decimalText(worksheet.lineE, LINE_E_DECIMAL_PLACES),
     ),
     "1.line2_worksheet.f_line_d_times_e": worksheetLine((worksheet) => worksheet.lineF),
     "1.line2_worksheet.g_line_d_minus_f": worksheetLine((worksheet) => worksheet.lineG),

@@ -7,11 +7,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  INVALID_FILED_AND_PAID_ON,
   NO_PRIOR_YEAR_CREDIT,
   PAST_RATE_TABLE,
   recaptureInterest,
 } from "../../../../src/federal/8611/interest.js";
 import {
+  LINE_E_DECIMAL_PLACES,
   basisDecreasePercentage,
   decimalDigits,
   decimalText,
@@ -20,6 +22,7 @@ import {
   ownPartLines,
   recaptureLines,
   recapturePercentage,
+  subsequentPartialDecreaseRecapture,
   timesDecimal,
   unusedAcceleratedPortion,
   yearOfCompliancePeriod,
@@ -56,16 +59,16 @@ describe("Form 8611 (Rev. 1-2006), Line 7 example: $270 of Year 1 credit", () =>
     expect(lines).toMatchObject({ line5: 90, line6: 300, line7: 9 });
   });
 
-  it("takes the earlier recapture off line 5 × line 6, not off line 5 (QUESTIONS.md doubt 2)", () => {
+  it("takes the earlier recapture off line 5 × line 6 on a full disposition", () => {
     const lines = ownPartLines({
-      credits: Array.from({ length: 9 }, () => 3000),
+      credits: [90000, 63000],
       worksheets: [],
-      line4: recapturePercentage(10)!,
-      line6: basisDecreasePercentage(decrease(800000, 800000, 720000)),
-      acceleratedPortionRecapturedEarlier: 1000,
+      line4: recapturePercentage(3)!,
+      line6: basisDecreasePercentage({ kind: "disposition" }),
+      acceleratedPortionRecapturedEarlier: 8991,
     });
-    // $8,991 × .100 = $899, less the $1,000 recaptured earlier: 0, not ($8,991 − $1,000) × .100 = $799.
-    expect(lines).toMatchObject({ line5: 8991, line6: 100, line7: 0 });
+    // Year 1 $90k + Year 2 $63k = $153k; line 5 = $50,949; full disposition less $8,991 Year 2 recapture = $41,958.
+    expect(lines).toMatchObject({ line5: 50949, line6: 1000, line7: 41958 });
   });
 });
 
@@ -123,6 +126,13 @@ describe("line 6: the percentage decrease (line-6::b01)", () => {
   it("is never more than 1.000", () => {
     expect(basisDecreasePercentage(decrease(1000, 1000, 0))).toBe(1000);
   });
+
+  it("measures a subsequent partial decrease against prior year-end non-addition basis, not Year 1 cumulatively (8611-F1)", () => {
+    // Year 1 $1,000,000 -> Year 2 $700,000 -> Year 3 $600,000: current-year drop is $100k / $700k = .143, not $400k / $1M = .400.
+    expect(basisDecreasePercentage(decrease(1000000, 700000, 600000))).toBe(143);
+    // Dropping all remaining basis ($700k -> $0) is a 1.000 decrease during the current year.
+    expect(basisDecreasePercentage(decrease(1000000, 700000, 0))).toBe(1000);
+  });
 });
 
 describe("the Line 2 Worksheet (part-i::b01)", () => {
@@ -139,11 +149,29 @@ describe("the Line 2 Worksheet (part-i::b01)", () => {
       lineB: 1400,
       lineC: 300,
       lineD: 1100,
-      lineE: 250,
+      lineE: 2500,
       lineF: 275,
       lineG: 825,
       lineH: 750,
       lineI: 619,
+    });
+  });
+
+  it("carries line e to 4 decimal places per Form 8609-A line 14 step 1 (8611-F2)", () => {
+    const worksheet = line2Worksheet({
+      line10: 50000,
+      line11: 0,
+      line14Step1Decimal: 0.0625,
+      line15: 1,
+      line16: 1,
+    });
+    expect(worksheet).toMatchObject({
+      lineD: 100000,
+      lineE: 625,
+      lineF: 6250,
+      lineG: 93750,
+      lineH: 1000,
+      lineI: 93750,
     });
   });
 
@@ -219,6 +247,101 @@ describe("lines 1 to 7", () => {
   });
 });
 
+describe("subsequent partial decreases: IRC §§ 42(j)(2) and 42(j)(4)(B) (8611-F1)", () => {
+  it("computes per-year recapture on a second monotonic basis drop without overstating Year 2", () => {
+    const result = subsequentPartialDecreaseRecapture(
+      decrease(1000000, 700000, 600000),
+      [
+        { taxYear: 2023, netCredit: 90000, qualifiedBasis: 1000000 },
+        { taxYear: 2024, netCredit: 63000, qualifiedBasis: 700000 },
+      ],
+      333,
+      8991,
+    );
+    expect(result).toEqual({
+      kind: "figured",
+      line7: 5994,
+      perYearWeights: [
+        { taxYear: 2023, weight: 2997 },
+        { taxYear: 2024, weight: 2997 },
+      ],
+    });
+  });
+
+  it("never double-recaptures a dip-and-recovery year on a deeper subsequent drop", () => {
+    /*
+     * Year 1: $1M ($90k), Year 2 dipped to $800k ($72k, recaptured 20% of Y1), Year 3 recovered to $1M ($90k), Year 4 drops to $700k.
+     * Y1 loses $800k->$700k (10% = $2,997); Y2 loses $800k->$700k (12.5% = $2,997); Y3 loses $1M->$700k (30% = $8,991).
+     */
+    const result = subsequentPartialDecreaseRecapture(
+      decrease(1000000, 1000000, 700000),
+      [
+        { taxYear: 2022, netCredit: 90000, qualifiedBasis: 1000000 },
+        { taxYear: 2023, netCredit: 72000, qualifiedBasis: 800000 },
+        { taxYear: 2024, netCredit: 90000, qualifiedBasis: 1000000 },
+      ],
+      333,
+      5994,
+    );
+    expect(result).toEqual({
+      kind: "figured",
+      line7: 14985,
+      perYearWeights: [
+        { taxYear: 2022, weight: 2997 },
+        { taxYear: 2023, weight: 2997 },
+        { taxYear: 2024, weight: 8991 },
+      ],
+    });
+  });
+
+  it("reports missing_basis when per-year basis is absent on a subsequent partial decrease", () => {
+    expect(
+      subsequentPartialDecreaseRecapture(
+        decrease(1000000, 700000, 600000),
+        [
+          { taxYear: 2023, netCredit: 90000 },
+          { taxYear: 2024, netCredit: 63000 },
+        ],
+        333,
+        0,
+      ),
+    ).toEqual({ kind: "missing_basis" });
+    expect(
+      subsequentPartialDecreaseRecapture(
+        decrease(1000000, 1000000, 800000),
+        [
+          { taxYear: 2023, netCredit: 90000 },
+          { taxYear: 2024, netCredit: 90000 },
+        ],
+        333,
+        500,
+      ),
+    ).toEqual({ kind: "missing_basis" });
+  });
+
+  it("returns not_applicable for a first decrease or a full disposition", () => {
+    expect(
+      subsequentPartialDecreaseRecapture(
+        decrease(1000000, 1000000, 700000),
+        [{ taxYear: 2024, netCredit: 90000 }],
+        333,
+        0,
+      ),
+    ).toEqual({ kind: "not_applicable" });
+    expect(
+      subsequentPartialDecreaseRecapture(
+        { kind: "disposition" },
+        [
+          { taxYear: 2023, netCredit: 90000 },
+          { taxYear: 2024, netCredit: 63000 },
+        ],
+        333,
+        8991,
+      ),
+    ).toEqual({ kind: "not_applicable" });
+  });
+});
+
 describe("lines 9 to 15 (line-9::b01, line-13::b01)", () => {
   it("line 9 takes the unused credits less those from additions, times lines 4 and 6", () => {
     expect(unusedAcceleratedPortion(3000, 200, 333, 175)).toBe(163);
@@ -283,6 +406,27 @@ describe("line 11: the interest (line-11::b01)", () => {
       reason: PAST_RATE_TABLE,
     });
   });
+
+  it("stops interest on an earlier filed-and-paid date, prong (b) of line 11 (8611-F3)", () => {
+    const years = [{ taxYear: 2024, weight: 1 }];
+    // Through April 15, 2026: $721.
+    expect(recaptureInterest(10000, years, 2025)).toEqual({ kind: "figured", amount: 721 });
+    // Filed and fully paid on February 15, 2026: $604 ($117 less).
+    expect(recaptureInterest(10000, years, 2025, "2026-02-15")).toEqual({
+      kind: "figured",
+      amount: 604,
+    });
+    // After the due date still stops at April 15, 2026.
+    expect(recaptureInterest(10000, years, 2025, "2026-06-01")).toEqual({
+      kind: "figured",
+      amount: 721,
+    });
+    // Malformed date returns a named gap.
+    expect(recaptureInterest(10000, years, 2025, "not-a-date")).toEqual({
+      kind: "gap",
+      reason: INVALID_FILED_AND_PAID_ON,
+    });
+  });
 });
 
 describe("printing a decimal", () => {
@@ -291,6 +435,8 @@ describe("printing a decimal", () => {
     expect(decimalDigits(67)).toEqual({ whole: "", decimal: "067" });
     expect(decimalDigits(1000)).toEqual({ whole: "1", decimal: "000" });
     expect(decimalText(250)).toBe(".250");
+    expect(decimalText(625, LINE_E_DECIMAL_PLACES)).toBe(".0625");
+    expect(decimalText(2500, LINE_E_DECIMAL_PLACES)).toBe(".2500");
   });
 
   it("an amount times a printed decimal rounds to the nearest dollar", () => {
