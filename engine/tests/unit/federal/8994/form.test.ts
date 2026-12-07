@@ -8,12 +8,15 @@
 import { describe, expect, it } from "vitest";
 import {
   PAID_LEAVE_POLICY_KEY,
+  RESEARCH_CREDIT_KEY,
   businessCreditAddBack,
+  makeBusinessFactKey,
   makeGeneralBusinessCreditFactKey,
   makeK1HoldingFactKey,
   makePaidLeaveEmployeeFactKey,
   makeWorkOpportunityEmployeeFactKey,
   type PaidLeaveEmployeeFactValue,
+  type ResearchCreditFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolve3800Info } from "../../../../src/federal/3800/resolveInfo.js";
@@ -231,6 +234,89 @@ describe("Form 8994 and other credits", () => {
     expect(run.value("form-3800", PART_III_4J_E)).toBe(1650);
   });
 
+  it("an MFS excluded spouse employee does not suppress the Schedule C reduction for a stated own Form 8994 credit (8994-F1)", () => {
+    const spouseBizKey = makeBusinessFactKey("spouse-shop");
+    const ownShop = base.facts.find((fact) => fact.key === BUSINESS_KEY)!;
+    const spouseShop = row("self_employment", spouseBizKey, {
+      ...(ownShop.value as object),
+      owner: "spouse",
+      name: "Spouse Shop",
+    });
+    const spouseEmployee = row("self_employment", makePaidLeaveEmployeeFactKey("spouse-worker"), {
+      ...EMPLOYEES["mara-holloway"]!,
+      employerKey: spouseBizKey,
+    });
+    const run = evaluate(
+      [...withoutLeave(base), spouseShop, spouseEmployee, statedLeave({ amount: 2000 })],
+      [
+        decision("decisions.scope.filing_status", "married_filing_separately"),
+        ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      ],
+    );
+    expect(run.files("form-8994")).toBe(false);
+    expect(run.value("form-3800", PART_III_4J_E)).toBe(2650);
+    expect(run.value("schedule-c", WAGES)).toBe(210000 - 2000);
+  });
+
+  it("a $0-credit employee fact does not suppress the Schedule C reduction for a stated own Form 8994 credit (8994-F1)", () => {
+    const zeroCreditEmployee = row(
+      "self_employment",
+      makePaidLeaveEmployeeFactKey("garrick-dunmore"),
+      EMPLOYEES["garrick-dunmore"]!,
+    );
+    const run = evaluate([
+      ...withoutLeave(base),
+      row("self_employment", PAID_LEAVE_POLICY_KEY, POLICY),
+      zeroCreditEmployee,
+      statedLeave({ amount: 2000 }),
+    ]);
+    expect(run.files("form-8994")).toBe(false);
+    expect(run.value("form-3800", PART_III_4J_E)).toBe(2650);
+    expect(run.value("schedule-c", WAGES)).toBe(210000 - 2000);
+  });
+
+  it("waits for each counted employee's other credit wages when the business uses Form 6765 Section G (8994-F12)", () => {
+    const researchSectionG = row("self_employment", RESEARCH_CREDIT_KEY, {
+      businessKey: BUSINESS_KEY,
+      reducedCreditElection: true,
+      controlledGroup: false,
+      method: "alternative_simplified",
+      businessComponents: [
+        {
+          name: "Press automation",
+          type: "process",
+          directResearchWages: 12000,
+          directSupervisionWages: 4000,
+          directSupportWages: 2000,
+        },
+      ],
+      businessComponentCount: 1,
+      grossReceiptsPriorYears: [300000, 320000, 350000],
+      priorThreeYearsQres: [10000, 12000, 14000],
+      acquiredOrDisposed: false,
+      newExpenseCategories: false,
+    } satisfies ResearchCreditFactValue);
+    const waiting = evaluate([...base.facts, researchSectionG]);
+    expect(waiting.missing("form-8994")).toContain(MARA);
+    expect(waiting.line(LINE_1)).toBeUndefined();
+    expect(waiting.value("schedule-c", WAGES)).toBe(210000);
+
+    const stated = Object.fromEntries(
+      Object.entries(EMPLOYEES).map(([slug, value]) => [
+        makePaidLeaveEmployeeFactKey(slug),
+        {
+          ...value,
+          leave: value.leave.map((each) => ({
+            ...each,
+            otherCreditWages: slug === "mara-holloway" ? 2000 : 0,
+          })),
+        } satisfies PaidLeaveEmployeeFactValue,
+      ]),
+    );
+    const resolved = evaluate([...factsWith(base, stated), researchSectionG]);
+    expect(resolved.line(LINE_1)).toBe(4221 - 500);
+  });
+
   it("waits for each counted employee's other credit wages when the business has a Form 8932 credit", () => {
     const differential = row("other", makeGeneralBusinessCreditFactKey("form-8932"), {
       sourceForm: "8932",
@@ -287,17 +373,19 @@ describe("Form 8994 and other credits", () => {
 });
 
 describe("Form 8994 gaps", () => {
-  it("an employee whose employer is no business or farm of the return is a gap", () => {
+  it("an employee whose employer is no business or farm of the return is a gap, and suppresses wage reductions (8994-F14)", () => {
     const stray = row("self_employment", makePaidLeaveEmployeeFactKey("stray"), {
       ...EMPLOYEES["petra-voss"]!,
       employerKey: "business.not-here",
     });
     const run = evaluate([...base.facts, stray]);
     expect(isGap(run.field("form-8994", LINE_1))).toBe(true);
+    expect(isGap(run.field("form-8994", LINE_3))).toBe(true);
     expect(isGap(run.field("form-3800", PART_III_4J_E))).toBe(true);
+    expect(run.value("schedule-c", WAGES)).toBe(210000);
   });
 
-  it("leave wages above the wages the business deducts are a gap", () => {
+  it("leave wages above the wages the business deducts are a gap, and suppress wage reductions (8994-F14)", () => {
     const shop = base.facts.find((fact) => fact.key === BUSINESS_KEY)!;
     const value = shop.value as { expenses: Record<string, number> };
     const run = evaluate(
@@ -306,6 +394,115 @@ describe("Form 8994 gaps", () => {
       }),
     );
     expect(isGap(run.field("form-8994", LINE_1))).toBe(true);
+    expect(isGap(run.field("form-8994", LINE_3))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_4J_E))).toBe(true);
+    expect(run.value("schedule-c", WAGES)).toBe(10000);
+  });
+
+  it("leave wages above farm labor hired are a gap, and suppress Schedule F wage reductions (8994-F14)", () => {
+    const farmKey = farmBase.facts.find((fact) => fact.key.startsWith("farm."))!.key;
+    const farm = farmBase.facts.find((fact) => fact.key === farmKey)!;
+    const value = farm.value as { expenses: Record<string, number> };
+    const run = evaluate(
+      factsWith(farmBase, {
+        [farmKey]: { ...value, expenses: { ...value.expenses, laborHired: 2000 } },
+      }),
+      farmBase.decisions,
+    );
+    expect(isGap(run.field("form-8994", LINE_1))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_4J_E))).toBe(true);
+    expect(run.value("schedule-f", "0.line.22_labor_hired")).toBe(2000);
+  });
+
+  it("gaps lines 1, 3, and Form 3800 line 4j and suppresses wage reduction when wagesCapitalized is true on positive counted wages (8994-F14)", () => {
+    const run = evaluate(
+      factsWith(base, {
+        [MARA]: { ...EMPLOYEES["mara-holloway"]!, wagesCapitalized: true },
+      }),
+    );
+    expect(isGap(run.field("form-8994", LINE_1))).toBe(true);
+    expect(isGap(run.field("form-8994", LINE_3))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_4J_E))).toBe(true);
+    expect(run.value("schedule-c", WAGES)).toBe(210000);
+  });
+
+  it("ignores wagesCapitalized on an employee with zero counted wages (8994-F14)", () => {
+    const run = evaluate(
+      factsWith(base, {
+        [makePaidLeaveEmployeeFactKey("garrick-dunmore")]: {
+          ...EMPLOYEES["garrick-dunmore"]!,
+          wagesCapitalized: true,
+        },
+      }),
+    );
+    expect(run.line(LINE_1)).toBe(4221);
+    expect(run.value("schedule-c", WAGES)).toBe(210000 - 4221);
+  });
+
+  it("treats non-boolean wagesCapitalized as malformed and asks again (8994-F14)", () => {
+    const run = evaluate(
+      factsWith(base, {
+        [MARA]: { ...EMPLOYEES["mara-holloway"]!, wagesCapitalized: "yes" },
+      }),
+    );
+    expect(run.missing("form-8994")).toContain(MARA);
+    expect(run.line(LINE_1)).toBeUndefined();
+    expect(run.value("schedule-c", WAGES)).toBe(210000);
+  });
+
+  it.each([true, false])(
+    "multi-employer paid leave employees emit an unsupported gap and suppress wage reductions when policy stops=%s (8994-F4)",
+    (providesTwoWeeks) => {
+      const spouseBizKey = makeBusinessFactKey("spouse-shop");
+      const ownShop = base.facts.find((fact) => fact.key === BUSINESS_KEY)!;
+      const spouseShop = row("self_employment", spouseBizKey, {
+        ...(ownShop.value as object),
+        owner: "spouse",
+        name: "Spouse Shop",
+      });
+      const spouseEmployee = row("self_employment", makePaidLeaveEmployeeFactKey("spouse-worker"), {
+        ...EMPLOYEES["petra-voss"]!,
+        employerKey: spouseBizKey,
+      });
+      const run = evaluate(
+        factsWith(base, { [PAID_LEAVE_POLICY_KEY]: { ...POLICY, providesTwoWeeks } }, [
+          spouseShop,
+          spouseEmployee,
+        ]),
+        [
+          decision("decisions.scope.filing_status", "married_filing_jointly"),
+          ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+        ],
+      );
+      expect(run.files("form-8994")).toBe(true);
+      expect(isGap(run.field("form-8994", LINE_1))).toBe(true);
+      expect(isGap(run.field("form-8994", LINE_3))).toBe(true);
+      expect(isGap(run.field("form-3800", PART_III_4J_E))).toBe(true);
+      expect(run.value("schedule-c", WAGES)).toBe(210000);
+    },
+  );
+
+  it("MFS excludes spouse business employees so they do not trigger the multi-employer policy gap (8994-F4)", () => {
+    const spouseBizKey = makeBusinessFactKey("spouse-shop");
+    const ownShop = base.facts.find((fact) => fact.key === BUSINESS_KEY)!;
+    const spouseShop = row("self_employment", spouseBizKey, {
+      ...(ownShop.value as object),
+      owner: "spouse",
+      name: "Spouse Shop",
+    });
+    const spouseEmployee = row("self_employment", makePaidLeaveEmployeeFactKey("spouse-worker"), {
+      ...EMPLOYEES["petra-voss"]!,
+      employerKey: spouseBizKey,
+    });
+    const run = evaluate(
+      [...base.facts, spouseShop, spouseEmployee],
+      [
+        decision("decisions.scope.filing_status", "married_filing_separately"),
+        ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      ],
+    );
+    expect(run.line(LINE_1)).toBe(4221);
+    expect(run.value("schedule-c", WAGES)).toBe(210000 - 4221);
   });
 
   it("a malformed employee fact is asked again, and line 1 waits", () => {

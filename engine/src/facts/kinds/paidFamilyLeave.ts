@@ -16,7 +16,9 @@
  * an S corporation is a K-1 box (code BB), not these facts.
  */
 
+import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import {
+  countedPeriodsOf,
   creditByEmployer,
   employeeCreditOf,
   givesCredit,
@@ -70,6 +72,13 @@ export interface PaidLeaveEmployeeFactValue extends LeaveEmployee {
    * period's wages are in it.
    */
   leave: LeavePeriod[];
+  /*
+   * True when any of the employee's paid leave wages were capitalized (for
+   * example, into cost of goods sold, depreciable property basis, or section
+   * 263A costs) rather than deducted on Schedule C line 26 or Schedule F line
+   * 22 (IRC § 280C(a); 26 CFR § 1.280C-1; irs-8994-inst-2025::sec::line-1::b01).
+   */
+  wagesCapitalized?: boolean;
 }
 
 export interface PaidLeaveEmployeeFact {
@@ -83,6 +92,15 @@ export const FORM_8994 = "8994";
 export const PAID_LEAVE_POLICY_KEY = "paid_family_leave.policy";
 const EMPLOYEE_PREFIX = "paid_leave_employee.";
 const EMPLOYER_PREFIXES = ["business.", "farm."];
+
+export const PAID_LEAVE_UNKNOWN_EMPLOYER_GAP =
+  "A paid leave employee fact names no Schedule C business or Schedule F farm of the return (employerKey), and the engine lowers the wage deduction only there (irs-8994-inst-2025::sec::line-1::b01).";
+export const PAID_LEAVE_MULTI_EMPLOYER_POLICY_GAP =
+  "Paid leave employee facts span more than one Schedule C business or Schedule F farm on the return, and the engine holds one return-wide written policy fact (paid_family_leave.policy) instead of a separate policy per employer (irs-8994-inst-2025::sec::eligible-employer::b01; 26 U.S.C. § 45S(c)(1)).";
+export const PAID_LEAVE_CAPITALIZED_WAGES_GAP =
+  "Paid family and medical leave wages for Form 8994 were capitalized (such as into cost of goods sold, depreciable property basis, or section 263A costs): the amount capitalized must be reduced by the attributable credit (26 CFR § 1.280C-1; irs-8994-inst-2025::sec::line-1::b01), which the engine does not reduce.";
+export const PAID_LEAVE_WAGES_ABOVE_DEDUCTION_GAP =
+  "The family and medical leave wages of a business or farm are more than the wages it deducts (Schedule C line 26 or Schedule F line 22): part of them is capitalized or not deducted, and the instructions reduce the amount capitalized by the credit on those costs (irs-8994-inst-2025::sec::line-1::b01), which the engine does not figure.";
 
 export function makePaidLeaveEmployeeFactKey(slug: string): string {
   return `${EMPLOYEE_PREFIX}${slug}`;
@@ -100,6 +118,12 @@ const isAmount = (value: unknown): boolean =>
   typeof value === "number" && Number.isFinite(value) && value >= 0;
 
 const isOptionalAmount = (value: unknown): boolean => value === undefined || isAmount(value);
+
+const isOptionalBoolean = (value: unknown): boolean =>
+  value === undefined || typeof value === "boolean";
+
+const finiteNonNeg = (value: unknown): number | undefined =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
 
 function isPeriod(value: unknown): value is LeavePeriod {
   if (!isRecord(value)) return false;
@@ -123,7 +147,8 @@ function isEmployee(value: unknown): value is PaidLeaveEmployeeFactValue {
     isAmount(value.normalHourlyWage) &&
     Array.isArray(value.leave) &&
     value.leave.length > 0 &&
-    value.leave.every(isPeriod)
+    value.leave.every(isPeriod) &&
+    isOptionalBoolean(value.wagesCapitalized)
   );
 }
 
@@ -204,7 +229,9 @@ function employersWithOtherWageCredits(facts: ReadonlyArray<FactRow>, joint: boo
     }
   }
   const research = readResearchCreditFact(facts).fact?.value;
-  if (research && sum(research.expenses?.wages) > 0) keys.add(research.businessKey);
+  if (research && paidByCategory(research.expenses, research.businessComponents).wages > 0) {
+    keys.add(research.businessKey);
+  }
   const orphanDrug = readOrphanDrugCreditFact(facts).fact?.value;
   if (orphanDrug && sum(orphanDrug.expenses.wages) > 0) keys.add(orphanDrug.businessKey);
   return keys;
@@ -244,12 +271,71 @@ export interface PaidLeaveFigures {
   policyMissing: boolean;
   /* A "No" to question A, B or D: no credit. */
   stopped: boolean;
+  /* Named unsupported gap stopping Form 8994; undefined when none. */
+  gap?: string;
   /* Column (d) of each employee, with cents, by fact key. */
   employeeCredits: Map<string, number>;
-  /* Line 1; undefined while an answer waits or the policy stops the form. */
+  /* Line 1; undefined while an answer waits, a gap stops Form 8994, or the policy stops the form. */
   line1?: number;
   /* Line 1 split among the businesses and farms that paid the wages; empty while line 1 is undefined. */
   creditByEmployer: Map<string, number>;
+}
+
+/* The wages the activity deducts: Schedule C line 26 or Schedule F line 22, before the credits. */
+function deductedWagesOf(facts: ReadonlyArray<FactRow>, key: string): number {
+  const row = facts.find((fact) => fact.category === LEAVE_CATEGORY && fact.key === key);
+  if (row === undefined || !isRecord(row.value)) return 0;
+  const expenses = isRecord(row.value.expenses) ? row.value.expenses : undefined;
+  return (
+    (key.startsWith("business.")
+      ? finiteNonNeg(expenses?.wages)
+      : finiteNonNeg(expenses?.laborHired)) ?? 0
+  );
+}
+
+const countedWagesOf = (employee: LeaveEmployee): number =>
+  sum(...countedPeriodsOf(employee).map((period) => period.wages));
+
+function hasWagesAboveDeduction(
+  facts: ReadonlyArray<FactRow>,
+  employees: ReadonlyArray<PaidLeaveEmployeeFact>,
+): boolean {
+  const employers = new Set(employees.map((each) => each.value.employerKey));
+  return [...employers].some((key) => {
+    const counted = sum(
+      ...employees
+        .filter((employee) => employee.value.employerKey === key)
+        .map((employee) => countedWagesOf(employee.value)),
+    );
+    return counted > deductedWagesOf(facts, key);
+  });
+}
+
+function paidLeaveGapReason(
+  facts: ReadonlyArray<FactRow>,
+  placed: ReturnType<typeof placedEmployees>,
+  waitingKeys: ReadonlyArray<string>,
+  policyMissing: boolean,
+  stopped: boolean,
+): string | undefined {
+  const distinctEmployers = new Set(placed.employees.map((each) => each.value.employerKey));
+  if (distinctEmployers.size > 1) return PAID_LEAVE_MULTI_EMPLOYER_POLICY_GAP;
+  if (stopped) return undefined;
+  if (placed.unknownEmployerKeys.length > 0) return PAID_LEAVE_UNKNOWN_EMPLOYER_GAP;
+  if (placed.malformedKeys.length > 0 || policyMissing || waitingKeys.length > 0) {
+    return undefined;
+  }
+  if (
+    placed.employees.some(
+      ({ value }) => value.wagesCapitalized === true && countedWagesOf(value) > 0,
+    )
+  ) {
+    return PAID_LEAVE_CAPITALIZED_WAGES_GAP;
+  }
+  if (hasWagesAboveDeduction(facts, placed.employees)) {
+    return PAID_LEAVE_WAGES_ABOVE_DEDUCTION_GAP;
+  }
+  return undefined;
 }
 
 function placedEmployees(facts: ReadonlyArray<FactRow>, joint: boolean) {
@@ -270,17 +356,21 @@ export function paidLeaveFigures(facts: ReadonlyArray<FactRow>, joint: boolean):
   const employeeCredits = new Map(
     placed.employees.map((each) => [each.key, employeeCreditOf(each.value)]),
   );
+  const waitingKeys = waitingOnOtherCredits(facts, joint, placed.employees);
+  const policyMissing = placed.employees.length > 0 && policy === undefined;
+  const stopped = policy !== undefined && policyStops(policy);
+  const gap = paidLeaveGapReason(facts, placed, waitingKeys, policyMissing, stopped);
   const figures: PaidLeaveFigures = {
     ...placed,
-    waitingKeys: waitingOnOtherCredits(facts, joint, placed.employees),
-    policyMissing: placed.employees.length > 0 && policy === undefined,
-    stopped: policy !== undefined && policyStops(policy),
+    waitingKeys,
+    policyMissing,
+    stopped,
+    gap,
     employeeCredits,
     creditByEmployer: new Map(),
   };
-  const waits =
-    figures.waitingKeys.length > 0 || figures.policyMissing || placed.malformedKeys.length > 0;
-  if (waits || figures.stopped) return figures;
+  const waits = waitingKeys.length > 0 || policyMissing || placed.malformedKeys.length > 0;
+  if (gap !== undefined || waits || stopped) return figures;
   const line1 = line1Of([...employeeCredits.values()]);
   const byEmployer = new Map<string, number>();
   for (const { key, value } of placed.employees) {
@@ -293,13 +383,10 @@ export function paidLeaveFigures(facts: ReadonlyArray<FactRow>, joint: boolean):
 }
 
 /*
- * Form 8994 figures the credit of the taxpayer's own employees: an employee
- * fact is on the return (well formed or not), and no "No" to question A, B or
- * D stops the form.
+ * Form 8994 figures a positive credit for the taxpayer's own employees on
+ * this return without a stopping gap.
  */
-export function form8994Figures(facts: ReadonlyArray<FactRow>): boolean {
-  const figured = readPaidLeaveEmployees(facts);
-  const anyEmployee = figured.employees.length > 0 || figured.malformedKeys.length > 0;
-  const { policy } = readPaidLeavePolicy(facts);
-  return anyEmployee && !(policy !== undefined && policyStops(policy));
+export function form8994Figures(facts: ReadonlyArray<FactRow>, joint = true): boolean {
+  const figures = paidLeaveFigures(facts, joint);
+  return figures.gap === undefined && (figures.line1 ?? 0) > 0;
 }

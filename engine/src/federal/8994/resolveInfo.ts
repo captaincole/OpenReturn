@@ -7,16 +7,11 @@ import {
   type PaidLeaveFigures,
 } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { unsupported, type Unsupported } from "../../types.js";
+import { unsupported } from "../../types.js";
 import type { Form8994Employer, Form8994Figures, Form8994FilingInfo } from "./filingInfo.js";
-import { countedPeriodsOf, paidQualifyingLeave } from "./lines.js";
+import { paidQualifyingLeave } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8994";
-
-const UNKNOWN_EMPLOYER_GAP =
-  "A paid leave employee fact names no Schedule C business or Schedule F farm of the return (employerKey), and the engine lowers the wage deduction only there (irs-8994-inst-2025::sec::line-1::b01).";
-const WAGES_ABOVE_DEDUCTION_GAP =
-  "The family and medical leave wages of a business or farm are more than the wages it deducts (Schedule C line 26 or Schedule F line 22): part of them is capitalized or not deducted, and the instructions reduce the amount capitalized by the credit on those costs (irs-8994-inst-2025::sec::line-1::b01), which the engine does not figure.";
 
 const joint = (inputs: ResolverInputs) => {
   const status = filingStatusOf(inputs);
@@ -29,37 +24,12 @@ function activityOf(inputs: ResolverInputs, key: string): BusinessFactValue | Fa
   return row?.value as BusinessFactValue | FarmFactValue;
 }
 
-/* The wages the activity deducts: Schedule C line 26 or Schedule F line 22, before the credits. */
-function deductedWagesOf(activity: BusinessFactValue | FarmFactValue): number {
-  const expenses = activity.expenses as { wages?: number; laborHired?: number } | undefined;
-  return ("grossReceipts" in activity ? expenses?.wages : expenses?.laborHired) ?? 0;
-}
-
-/* An employer whose counted leave wages are more than the wages it deducts. */
-function wagesAboveDeduction(inputs: ResolverInputs, figures: PaidLeaveFigures): boolean {
-  const employers = new Set(figures.employees.map((each) => each.value.employerKey));
-  return [...employers].some((key) => {
-    const counted = figures.employees
-      .filter((employee) => employee.value.employerKey === key)
-      .flatMap((employee) => countedPeriodsOf(employee.value))
-      .reduce((total, period) => total + period.wages, 0);
-    return counted > deductedWagesOf(activityOf(inputs, key));
-  });
-}
-
 function employersOf(inputs: ResolverInputs, figures: PaidLeaveFigures): Form8994Employer[] {
   return [...figures.creditByEmployer].map(([key, credit]) => {
     const activity = activityOf(inputs, key);
     const name = ("name" in activity && activity.name) || activity.activity;
     return { key, name, credit, passive: activity.materiallyParticipated === false };
   });
-}
-
-/* Why the engine cannot figure line 1; undefined when it can. */
-function gapOf(inputs: ResolverInputs, figures: PaidLeaveFigures): Unsupported | undefined {
-  if (figures.unknownEmployerKeys.length > 0) return unsupported(UNKNOWN_EMPLOYER_GAP);
-  if (wagesAboveDeduction(inputs, figures)) return unsupported(WAGES_ABOVE_DEDUCTION_GAP);
-  return undefined;
 }
 
 /* The return's paid leave figures (facts/kinds/paidFamilyLeave.ts). */
@@ -73,14 +43,14 @@ export function form8994FiguresOf(inputs: ResolverInputs): Form8994Figures {
     policy: readPaidLeavePolicy(inputs.facts).policy,
     paidQualifyingLeave: figures.employees.some((each) => paidQualifyingLeave(each.value)),
   };
-  const gap = gapOf(inputs, figures);
-  if (gap) return { ...base, line1: gap, employers: [] };
+  if (figures.gap !== undefined) return { ...base, line1: unsupported(figures.gap), employers: [] };
   if (figures.line1 === undefined) return { ...base, employers: [] };
   return { ...base, line1: figures.line1, employers: employersOf(inputs, figures) };
 }
 
 /* The answers line 1 waits on: the policy, an employee's other credit wages, a fact to record again. */
 function waitingOn(figures: PaidLeaveFigures): string[] {
+  if (figures.gap !== undefined) return [...figures.malformedKeys];
   return [
     ...(figures.policyMissing ? [PAID_LEAVE_POLICY_KEY] : []),
     ...figures.waitingKeys,
@@ -96,8 +66,9 @@ function waitingOn(figures: PaidLeaveFigures): string[] {
  */
 export function claimsOwnCredit(inputs: ResolverInputs): boolean {
   const figures = leaveFiguresOf(inputs);
+  if (figures.gap !== undefined) return true;
   if (figures.stopped) return false;
-  if (figures.malformedKeys.length > 0 || figures.unknownEmployerKeys.length > 0) return true;
+  if (figures.malformedKeys.length > 0) return true;
   if (!figures.employees.some((each) => paidQualifyingLeave(each.value))) return false;
   const line1 = form8994FiguresOf(inputs).line1;
   return typeof line1 !== "number" || line1 > 0;
