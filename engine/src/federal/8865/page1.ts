@@ -51,6 +51,10 @@ function filerName(copy: Form8865Copy, info: Form8865FilingInfo): string | undef
 const filerId = (copy: Form8865Copy, info: Form8865FilingInfo) =>
   copy.partnership.owner === "spouse" ? info.spouseSSN : info.taxpayerSSN;
 
+/* "Filer's address (if you aren't filing this form with your tax return)" (face-page-1::b01). */
+const filerAddress = (pick: (info: Form8865FilingInfo) => string | undefined): Binding =>
+  fromCopy((_, info) => (info.mustFile?.["form-1040"]?.value === false ? pick(info) : undefined));
+
 const header: Record<string, Binding> = {
   // "the tax year of the foreign partnership that ended with or within the tax year of the person filing" (tax-year::b01).
   "0.header.tax_year_beginning": fromCopy((copy) => monthAndDay(partnershipYear(copy).begins)),
@@ -58,13 +62,12 @@ const header: Record<string, Binding> = {
   "0.header.tax_year_ending_year": fromCopy((copy) => yearAfterTwenty(partnershipYear(copy).ends)),
   "0.header.filer_name": fromCopy(filerName),
   "0.header.filer_identification_number": fromCopy(filerId),
-  // "Filer's address (if you aren't filing this form with your tax return)": the engine files it with Form 1040.
-  "0.header.filer_address_street": blankForAnIndividual,
-  "0.header.filer_address_apt": blankForAnIndividual,
-  "0.header.filer_address_city": blankForAnIndividual,
-  "0.header.filer_address_state": blankForAnIndividual,
+  "0.header.filer_address_street": filerAddress((info) => info.homeAddressLine1),
+  "0.header.filer_address_apt": filerAddress((info) => info.homeAddressApt),
+  "0.header.filer_address_city": filerAddress((info) => info.homeAddressCity),
+  "0.header.filer_address_state": filerAddress((info) => info.homeAddressState),
   "0.header.filer_address_country": blankForAnIndividual,
-  "0.header.filer_address_zip": blankForAnIndividual,
+  "0.header.filer_address_zip": filerAddress((info) => info.homeAddressZip),
 };
 
 const itemsAToE: Record<string, Binding> = {
@@ -94,10 +97,34 @@ const itemsAToE: Record<string, Binding> = {
   ),
 };
 
+const MULTIPLE_CATEGORY_1_FILER_GAP =
+  "Item F reports another Category 1 filer under the multiple Category 1 filers exception: " +
+  "26 CFR 1.6038-3(c)(1)(ii)(A) requires separate Schedules N, K-1 (and K-3 if applicable), " +
+  "and Items B-D / Schedule A statements for each non-filing Category 1 partner, which the engine does not write.";
+
 /* Item F, two rows: the persons reported under the multiple Category 1 filers exception (item-f::b01). */
 function itemFRow(index: number): Record<string, Binding> {
-  const row = (pick: (filer: ForeignPartnershipOtherFiler) => string | boolean | undefined) =>
-    rowOf((copy) => copy.partnership.otherFilers, index, 2, "Item F", pick);
+  const row = (
+    pick: (filer: ForeignPartnershipOtherFiler) => string | boolean | undefined,
+  ): Binding => {
+    const cell = rowOf(
+      (copy) => (copy.categories.category1 ? copy.partnership.otherFilers : undefined),
+      index,
+      2,
+      "Item F",
+      pick,
+    );
+    return (form, info) =>
+      fromCopy((copy) => {
+        if (
+          copy.categories.category1 &&
+          (copy.partnership.otherFilers ?? []).some((filer) => filer.category === 1)
+        ) {
+          return unsupported(MULTIPLE_CATEGORY_1_FILER_GAP);
+        }
+        return cell(form, info);
+      })(form, info);
+  };
   const prefix = `0.line.f_row_${index + 1}`;
   return {
     [`${prefix}_col_1`]: row((filer) => filer.name),

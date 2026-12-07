@@ -56,6 +56,8 @@ export interface AccelerationEvent {
   /* partial_section_734: the positive basis adjustment to the property, and the transferor's section 731(a) gain. */
   section734Adjustment?: number;
   section731Gain?: number;
+  /* The Form 4797 (business_property_sale.<slug>) or Form 8949 (account.<slug>.trades.<id>) fact reporting the recognized gain. */
+  reportedOnSaleKey?: string;
 }
 
 /* Part II: the paragraph of 26 CFR 1.721(c)-5(b) that names the termination event. */
@@ -121,6 +123,8 @@ export interface Section367Transfer {
    */
   portionOutside367Percent: number;
   transferee: GainDeferralCounterparty;
+  /* The Form 4797 (business_property_sale.<slug>) or Form 8949 (account.<slug>.trades.<id>) fact reporting the recognized gain. */
+  reportedOnSaleKey?: string;
 }
 
 export interface ForeignPartnershipScheduleHFactValue {
@@ -185,6 +189,7 @@ const isCounterparty = (value: unknown): boolean =>
 
 function isAcceleration(row: unknown): boolean {
   if (!isRecord(row) || !isPropertyEvent(row) || !isNumber(row.remainingBuiltInGain)) return false;
+  if (row.reportedOnSaleKey !== undefined && !isText(row.reportedOnSaleKey)) return false;
   if (row.kind === "partial_regulatory_allocation") return isNumber(row.regulatoryAllocation);
   if (row.kind === "partial_section_734") return isNumber(row.section734Adjustment);
   return ACCELERATION_KINDS.includes(row.kind as string);
@@ -218,7 +223,8 @@ const isSection367 = (row: unknown): boolean =>
   typeof row.indirect === "boolean" &&
   isNumber(row.remainingBuiltInGain) &&
   isPercent(row.portionOutside367Percent) &&
-  isCounterparty(row.transferee);
+  isCounterparty(row.transferee) &&
+  (row.reportedOnSaleKey === undefined || isText(row.reportedOnSaleKey));
 
 const listOf = (value: unknown, isRow: (row: unknown) => boolean): boolean =>
   value === undefined || (Array.isArray(value) && value.every(isRow));

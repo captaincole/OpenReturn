@@ -82,6 +82,12 @@ export interface ScheduleGProperty {
   /* Part II (c), (d), (e). */
   remedialIncome: number;
   accelerationGain?: number;
+  /*
+   * Positive section 734 basis adjustment on a partial acceleration event
+   * (26 CFR 1.721(c)-5(d)(3)): reduces year-end remaining built-in gain by the
+   * full adjustment even when section 731(a) gain reduces column (d).
+   */
+  section734BasisAdjustment?: number;
   section367Gain?: number;
   /*
    * The gain deferral method stops applying to the property during the year.
@@ -191,6 +197,14 @@ function missingPropertyAnswers(row: unknown, index: number, taxYear: number): s
       ["remainingGainAtStart", !contributedEarlier || isNumber(property.remainingGainAtStart)],
       ["costRecovery", !hasRecovery || (isNumber(recovery?.book) && isNumber(recovery?.tax))],
       ["remedialIncome", isNumber(property.remedialIncome)],
+      ["deferralEnds", events.acceleration !== true || isFlag(property.deferralEnds)],
+      ["accelerationGain", events.acceleration !== true || isNumber(property.accelerationGain)],
+      [
+        "section734BasisAdjustment",
+        property.section734BasisAdjustment === undefined ||
+          isNumber(property.section734BasisAdjustment),
+      ],
+      ["section367Gain", events.section367Transfer !== true || isNumber(property.section367Gain)],
       ["interestDisposedPercent", events.taxDisposition !== true || disposedIsShare],
     ]),
     ...missingItemAnswers(prefix, property),

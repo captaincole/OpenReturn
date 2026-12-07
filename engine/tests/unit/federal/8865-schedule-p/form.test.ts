@@ -197,9 +197,83 @@ describe("header (acquisitions-dispositions-and::b01; identifying-numbers-and-ad
     });
   });
 
-  it("a spouse's interest with no spouse on the return leaves the filer's name blank", () => {
-    const run = evaluate([...otherFacts, partnership({ owner: "spouse" }), schedulePRow]);
-    expect(run.field("0.header.1_filer_name")).not.toMatchObject({ ok: true });
+  it("a spouse's interest is excluded on a non-joint return and names the spouse on a joint return (8865-F18)", () => {
+    const singleRun = evaluate([...otherFacts, partnership({ owner: "spouse" }), schedulePRow]);
+    expect(singleRun.files(FORM)).toBe(false);
+
+    const jointFacts: TaxFactRow[] = [
+      ...otherFacts,
+      partnership({ owner: "spouse" }),
+      schedulePRow,
+      {
+        ...partnershipRow,
+        id: "f-spouse-first",
+        category: "identity",
+        key: "identity.spouse.name.first",
+        value: "Lucia",
+      },
+      {
+        ...partnershipRow,
+        id: "f-spouse-last",
+        category: "identity",
+        key: "identity.spouse.name.last",
+        value: "Ferrandell",
+      },
+    ];
+    const jointDecisions: AIDecisionRow[] = base.decisions.map((decision) =>
+      decision.decisionKey === "decisions.scope.filing_status"
+        ? { ...decision, decision: "married_filing_jointly" }
+        : decision,
+    );
+    const jointRun = evaluate(jointFacts, jointDecisions);
+    expect(jointRun.files(FORM)).toBe(true);
+    expect(jointRun.field("0.header.1_filer_name")).toMatchObject({
+      ok: true,
+      value: "Lucia Ferrandell",
+    });
+  });
+
+  it("allows proportional-interest acquisitions without from, non-withdrawal decreases without to, and guards 10%-crossing Part III changes (8865-schedule-p-F2)", () => {
+    const proportional = scheduleP({
+      acquisitions: [
+        {
+          date: "03/15/2025",
+          fairMarketValue: 120000,
+          basis: 100000,
+          percentBefore: 8,
+          percentAfter: 15,
+        },
+      ],
+      dispositions: [
+        {
+          date: "07/15/2025",
+          fairMarketValue: 90000,
+          basis: 80000,
+          percentBefore: 15,
+          percentAfter: 8,
+          section751Statement: false,
+        },
+      ],
+      changes: [
+        {
+          description: "Other partner withdrew",
+          date: "08/15/2025",
+          fairMarketValue: 120000,
+          basis: 100000,
+          percentBefore: 8,
+          percentAfter: 15,
+        },
+      ],
+    });
+    const run = evaluate([...withoutScheduleP, proportional]);
+    expect(run.field("0.part1.row_1_col_c")).toMatchObject({ ok: true, value: 120000 });
+    expect(run.field("0.part1.row_1_col_a")?.ok).toBe(false);
+    expect(run.field("0.part1.row_1_col_a")).not.toMatchObject({ unsupported: true });
+    expect(run.field("0.part2.row_1_col_c")).toMatchObject({ ok: true, value: 90000 });
+    expect(run.field("0.part2.row_1_col_a")?.ok).toBe(false);
+    expect(run.field("0.part2.row_1_col_a")).not.toMatchObject({ unsupported: true });
+    expect(run.field("0.part3.row_1_col_a")).toMatchObject({ ok: false, unsupported: true });
+    expect(run.field("0.part3.row_1_col_c")).toMatchObject({ ok: false, unsupported: true });
   });
 });
 

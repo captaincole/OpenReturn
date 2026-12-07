@@ -145,6 +145,18 @@ describe("Category 3: a 10% interest after, or more than $100,000 (who-must-file
       true,
     );
   });
+
+  it("a section 721(c) gain deferral contribution makes Category 3 even below 10% and $100,000 (8865-F1)", () => {
+    const partner = withInterest(
+      { largestPercent: 5, section721cTransferor: true },
+      {
+        section721cPartnership: true,
+        gainDeferral: { contributionThisYear: true, methodAppliedThisYear: true },
+        contribution: { percentAfter: 5, valueInDollars: 50000, cashOnly: false },
+      },
+    );
+    expect(categoriesOf(partner).category3).toBe(true);
+  });
 });
 
 describe("filing exceptions (exceptions-to-filing::b01–b04)", () => {
@@ -160,12 +172,50 @@ describe("filing exceptions (exceptions-to-filing::b01–b04)", () => {
     expect(filesForm8865(partner)).toBe(true);
   });
 
+  it("multiple Category 1 filers and constructive-owners exceptions preserve Category 1 for a section 721(c) transferor (8865-F2)", () => {
+    const multi = withInterest(
+      { largestPercent: 60, section721cTransferor: true },
+      {
+        section721cPartnership: true,
+        gainDeferral: { contributionThisYear: false, methodAppliedThisYear: true },
+        filingException: "multiple_category_1_filers",
+      },
+    );
+    expect(categoriesFiled(multi).category1).toBe(true);
+    expect(filesForm8865(multi)).toBe(true);
+
+    const constructive = withInterest(
+      { largestPercent: 60, ownsDirectInterest: false, section721cTransferor: true },
+      {
+        section721cPartnership: true,
+        gainDeferral: { contributionThisYear: false, methodAppliedThisYear: true },
+        filingException: "constructive_owners",
+      },
+    );
+    expect(categoriesFiled(constructive).category1).toBe(true);
+    expect(filesForm8865(constructive)).toBe(true);
+  });
+
   it("a constructive owner with no direct interest files nothing", () => {
     const partner = withInterest(
       { largestPercent: 60, ownsDirectInterest: false },
       { filingException: "constructive_owners" },
     );
     expect(filesForm8865(partner)).toBe(false);
+  });
+
+  it("constructive_owners does not apply when any constructively owned person is a foreign person (8865-F3)", () => {
+    const partner = withInterest(
+      { largestPercent: 60, ownsDirectInterest: false },
+      {
+        filingException: "constructive_owners",
+        constructiveOwnership: [
+          { name: "Nonresident Brother", address: "Lyon, France", foreignPerson: true },
+        ],
+      },
+    );
+    expect(categoriesFiled(partner).category1).toBe(true);
+    expect(filesForm8865(partner)).toBe(true);
   });
 
   it("the constructive owners exception does not reach a partner with a direct interest", () => {
@@ -239,11 +289,13 @@ describe("the schedules each category completes (filing-requirements-for-categor
     expect(completesOf(cash).scheduleA1).toBe(false);
   });
 
-  it("Category 4 alone completes Schedule A without its list, and no other schedule", () => {
+  it("Category 4 alone completes Schedule A with its list, and no other schedule (8865-F9)", () => {
     const completes = completesOf(
       withInterest({}, { section6046AEvent: { byContribution: false } }),
     );
-    expect(Object.values(completes).every((value) => value === false)).toBe(true);
+    expect(completes.constructiveOwnershipList).toBe(true);
+    const { constructiveOwnershipList: _, ...rest } = completes;
+    expect(Object.values(rest).every((value) => value === false)).toBe(true);
   });
 
   it("Schedule A-2 follows H6 and a gain deferral answer, in any category (decision 8865-2)", () => {

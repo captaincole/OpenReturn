@@ -10,6 +10,7 @@ import type {
   PartnershipScheduleOTransfer,
   ScheduleODisposition,
 } from "../../facts/index.js";
+import { isGainDeferralContribution } from "../8865/categories.js";
 import { anyIntangible, isAppreciated, isReportedSeparately } from "./lines.js";
 
 /* Line 1a and line 1b, from the partnership's own fact (items H6 and the gain deferral answers). */
@@ -37,19 +38,25 @@ export function partnershipAnswersOf(partnership: ForeignPartnershipFactValue): 
 
 const TRANSFER_BASE = ["kind", "transferDate", "fairMarketValue"] as const;
 const NON_CASH = ["description", "basis"] as const;
-const DISPOSITION_ANSWERS = [
+const DISPOSITION_BASE = [
   "propertyDescription",
-  "originalTransferDate",
   "dispositionDate",
   "manner",
   "partnershipGain",
   "partnershipRecapture",
   "gainAllocated",
-  "recaptureAllocated",
 ] as const;
 
 const absent = <T extends object>(row: Partial<T>, answers: readonly (keyof T)[]): (keyof T)[] =>
   answers.filter((answer) => row[answer] === undefined);
+
+/* Part II answers needed for one disposition: substituted basis relaxes col (b), section 1254 relaxes col (h). */
+function dispositionNeeds(row: Partial<ScheduleODisposition>): Array<keyof ScheduleODisposition> {
+  const needs: Array<keyof ScheduleODisposition> = [...DISPOSITION_BASE];
+  if (row.substitutedBasisProperty !== true) needs.push("originalTransferDate");
+  if (row.section1254Recapture !== true) needs.push("recaptureAllocated");
+  return absent<ScheduleODisposition>(row, needs);
+}
 
 /* The answers one property needs, from its kind and its amounts. */
 function transferNeeds(
@@ -89,7 +96,7 @@ function factNeeds(
     [
       appreciated.some((transfer) => transfer.usedPredominantlyAbroad === true),
       "foreignLossBalance",
-      answers.foreignLossBalance,
+      answers.foreignLossBalance ?? answers.foreignLossBalancesByCategory,
     ],
   ];
   return needs.flatMap(([asked, name, value]) => (asked && value === undefined ? [name] : []));
@@ -110,12 +117,13 @@ export function missingAnswers(
     transferNeeds(transfer, owner).map((answer) => `transfers[${index}].${String(answer)}`),
   );
   const dispositions = answers.dispositions.flatMap((row, index) =>
-    absent<ScheduleODisposition>(row, DISPOSITION_ANSWERS).map(
-      (answer) => `dispositions[${index}].${answer}`,
-    ),
+    dispositionNeeds(row).map((answer) => `dispositions[${index}].${answer}`),
   );
   const noTransfers =
-    partnership.contribution !== undefined && answers.transfers.length === 0 ? ["transfers"] : [];
+    (partnership.contribution !== undefined || isGainDeferralContribution(partnership)) &&
+    answers.transfers.length === 0
+      ? ["transfers"]
+      : [];
   const noDispositions =
     partnership.disposedOfContributedProperty === true && answers.dispositions.length === 0
       ? ["dispositions"]

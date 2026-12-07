@@ -13,6 +13,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { categoriesFiled } from "../8865/categories.js";
+import { isOwnedOnReturn } from "../8865/ownership.js";
 import type {
   Form8865SchedulePCopy,
   Form8865SchedulePFilingInfo,
@@ -61,11 +62,12 @@ function copyOf(
 function strayCopies(
   inputs: ResolverInputs,
   filing: ForeignPartnershipFact[],
+  excludedSlugs: ReadonlySet<string>,
 ): Form8865SchedulePGapCopy[] {
   const { partnerships } = readForeignPartnershipFacts(inputs.facts);
   const filingSlugs = new Set(filing.map((fact) => fact.slug));
   return schedulePSlugs(inputs.facts)
-    .filter((slug) => !filingSlugs.has(slug))
+    .filter((slug) => !filingSlugs.has(slug) && !excludedSlugs.has(slug))
     .map((slug) => {
       const key = makeForeignPartnershipSchedulePKey(slug);
       const known = partnerships.some((fact) => fact.slug === slug);
@@ -91,8 +93,16 @@ function strayCopies(
  * disposition reaches the return through the sale's own facts.
  */
 export function resolve8865SchedulePInfo(inputs: ResolverInputs): Form8865SchedulePFilingInfo {
-  const filing = readForeignPartnershipFacts(inputs.facts).partnerships.filter(isCategory4);
-  const strays = strayCopies(inputs, filing);
+  const allPartnerships = readForeignPartnershipFacts(inputs.facts).partnerships;
+  const excludedSlugs = new Set(
+    allPartnerships
+      .filter((fact) => !isOwnedOnReturn(fact.value.owner, inputs))
+      .map((fact) => fact.slug),
+  );
+  const filing = allPartnerships
+    .filter((fact) => isOwnedOnReturn(fact.value.owner, inputs))
+    .filter(isCategory4);
+  const strays = strayCopies(inputs, filing, excludedSlugs);
   const signalKeys = [...filing.map((fact) => fact.key), ...strays.map((copy) => copy.key)];
   const fallbacks: MustFileFallback[] = [
     {
