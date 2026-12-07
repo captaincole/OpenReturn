@@ -1,14 +1,17 @@
 /*
- * Form 8883 on a whole return: only the decision files it, the answers it asks
- * for, the year rules, the supplemental copy, and that it changes no other
- * line. The synthetic jahar scenario is the base.
+ * Form 8883 on a whole return: who files (section 338 facts and the explicit
+ * scope decision), Form 5471 linkage and fiscal-year periods, the answers it
+ * asks for, the year rules, the supplemental copy, and that it changes no
+ * other line. The synthetic jahar scenario is the base.
  */
 
 import { describe, expect, it } from "vitest";
 import {
   SPOUSE_KEYS,
   isSection338AllocationFactKey,
+  makeForeignCorporationFactKey,
   makeSection338AllocationFactKey,
+  type ForeignCorporationFactValue,
   type Section338AllocationFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -29,6 +32,33 @@ const allocation = (slug: string, value: Partial<Section338AllocationFactValue> 
   id: `f-${slug}`,
   key: makeSection338AllocationFactKey(slug),
   value: { ...brenmoor, ...value },
+});
+
+const foreignCorp = (
+  slug: string,
+  overrides: Partial<ForeignCorporationFactValue> = {},
+): TaxFactRow => ({
+  ...template,
+  id: `f-fc-${slug}`,
+  category: "foreign",
+  key: makeForeignCorporationFactKey(slug),
+  value: {
+    owner: "taxpayer",
+    categories: ["4"],
+    votingStockPercentage: 100,
+    periodBeginning: "2024-10-01",
+    periodEnding: "2025-09-30",
+    name: "Brenmoor NewCo GmbH",
+    address: "Industriestrasse 14, 70565 Stuttgart, Germany",
+    ein: "98-0008889",
+    country: "GM",
+    incorporationDate: "2024-10-01",
+    principalPlaceOfBusiness: "Germany",
+    businessActivityCode: "334510",
+    businessActivity: "Instruments manufacturing",
+    functionalCurrency: "USD",
+    ...overrides,
+  } satisfies ForeignCorporationFactValue,
 });
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
@@ -61,7 +91,15 @@ function evaluate(extra: TaxFactRow[], decisions: AIDecisionRow[] = FILE) {
     return found && !found.ok && "unsupported" in found ? found.reason : undefined;
   };
   const files = form?.mustFile.ok ? form.mustFile.value : undefined;
-  return { result, files, value, reason, pending: pendingInputs(result).pendingFacts };
+  const triggeredByFactKeys = form?.mustFile.ok ? form.mustFile.supportingFactKeys : undefined;
+  return {
+    result,
+    files,
+    triggeredByFactKeys,
+    value,
+    reason,
+    pending: pendingInputs(result).pendingFacts,
+  };
 }
 
 const fieldsOf = (result: ReturnType<typeof evaluate>["result"], formId: string) =>
@@ -81,8 +119,21 @@ describe("Form 8883 who files", () => {
     expect(run.pending).toEqual([]);
   });
 
-  it("does not file for a fact alone: whether the return carries it is Cade's question", () => {
-    expect(evaluate([allocation("one")], otherDecisions).files).toBe(false);
+  it("files for a section 338 fact alone without an explicit scope decision", () => {
+    const run = evaluate([allocation("one")], otherDecisions);
+    expect(run.files).toBe(true);
+    expect(run.triggeredByFactKeys).toEqual([makeSection338AllocationFactKey("one")]);
+    expect(run.value("0.line.5d_agub_adsp")).toBe(9330000);
+    expect(run.value("1.line.9_total_col_b")).toBe(9330000);
+  });
+
+  it("does not file when no section 338 fact and no explicit decision are present", () => {
+    expect(evaluate([], otherDecisions).files).toBe(false);
+  });
+
+  it("explicit decisions.scope.must_file_8883 = false opts out even when facts exist", () => {
+    const optOut = [...otherDecisions, decision(MUST_FILE, false)];
+    expect(evaluate([allocation("one")], optOut).files).toBe(false);
   });
 
   it("files by the decision with no fact: every line is a named gap", () => {
@@ -91,9 +142,12 @@ describe("Form 8883 who files", () => {
     expect(run.reason("0.line.5d_agub_adsp")).toMatch(/no section 338 fact/);
   });
 
-  it("a malformed fact is a gap and is asked again", () => {
-    const run = evaluate([allocation("bad", { recentlyPurchasedPercent: 0 })]);
+  it("a malformed fact triggers filing, is a gap, and is asked again", () => {
+    const run = evaluate([allocation("bad", { recentlyPurchasedPercent: 0 })], otherDecisions);
+    expect(run.files).toBe(true);
+    expect(run.triggeredByFactKeys).toEqual([makeSection338AllocationFactKey("bad")]);
     expect(run.reason("1.line.9_total_col_b")).toMatch(/Malformed/);
+    expect(run.pending).toContain(makeSection338AllocationFactKey("bad"));
   });
 });
 
@@ -187,6 +241,82 @@ describe("Form 8883 year rules and copies", () => {
   it("a supplemental statement for a 2025 deemed sale is a gap: the change belongs on line 5d", () => {
     const run = evaluate([allocation("k", { ...kestrel, acquisitionDate: "2025-03-31" })]);
     expect(run.reason("1.line.11_total_col_c")).toMatch(/Part VI is for an increase/);
+  });
+
+  it("a new target linked to a fiscal-year Form 5471 uses its periodEnding year", () => {
+    const linked = {
+      ...brenmoor,
+      targetRole: "new_target" as const,
+      acquisitionDate: "2024-09-30",
+      nonrecentlyPurchasedPercent: 0,
+      foreignCorporationSlug: "brenmoor-new",
+    };
+    expect(
+      deemedSaleYear(linked, { periodBeginning: "2024-10-01", periodEnding: "2025-09-30" }),
+    ).toBe(2025);
+    const run = evaluate([foreignCorp("brenmoor-new"), allocation("one", linked)], otherDecisions);
+    expect(run.files).toBe(true);
+    expect(run.reason("1.line.9_total_col_b")).toBeUndefined();
+    expect(run.value("1.line.9_total_col_b")).toBe(8000000 + 120000 + 1450000);
+  });
+
+  it("a new target linked to a Form 5471 whose first period ends in 2026 is a post-2025 gap", () => {
+    const run = evaluate(
+      [
+        foreignCorp("brenmoor-next", {
+          periodBeginning: "2025-08-01",
+          periodEnding: "2026-07-31",
+        }),
+        allocation("one", {
+          targetRole: "new_target",
+          acquisitionDate: "2025-07-31",
+          nonrecentlyPurchasedPercent: 0,
+          foreignCorporationSlug: "brenmoor-next",
+        }),
+      ],
+      otherDecisions,
+    );
+    expect(run.reason("1.line.9_total_col_b")).toMatch(/2026 return, after 2025/);
+  });
+
+  it("a linked original statement is a gap when Form 5471 is missing or explicitly decided off", () => {
+    const linked = allocation("one", {
+      targetRole: "new_target",
+      acquisitionDate: "2024-09-30",
+      nonrecentlyPurchasedPercent: 0,
+      foreignCorporationSlug: "brenmoor-new",
+    });
+    const missing = evaluate([linked], otherDecisions);
+    expect(missing.files).toBe(true);
+    expect(missing.reason("1.line.9_total_col_b")).toMatch(/no Form 5471/);
+
+    const noCategory = evaluate(
+      [foreignCorp("brenmoor-new", { categories: [] }), linked],
+      otherDecisions,
+    );
+    expect(noCategory.reason("1.line.9_total_col_b")).toMatch(/no Form 5471/);
+
+    const decidedOff = evaluate(
+      [foreignCorp("brenmoor-new"), linked],
+      [...otherDecisions, decision("decisions.scope.must_file_5471", false)],
+    );
+    expect(decidedOff.reason("1.line.9_total_col_b")).toMatch(/must_file_5471/);
+  });
+
+  it("a prior-year supplemental statement linked to a 2025 Form 5471 still computes Part VI", () => {
+    const run = evaluate(
+      [
+        foreignCorp("kestrel-corp", {
+          periodBeginning: "2024-04-01",
+          periodEnding: "2025-03-31",
+        }),
+        allocation("k", { ...kestrel, foreignCorporationSlug: "kestrel-corp" }),
+      ],
+      otherDecisions,
+    );
+    expect(run.files).toBe(true);
+    expect(run.reason("1.line.11_total_col_c")).toBeUndefined();
+    expect(run.value("1.line.11_total_col_c")).toBe(3645000);
   });
 });
 
