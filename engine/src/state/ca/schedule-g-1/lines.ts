@@ -116,6 +116,7 @@ export function tenYearScheduleTax(amount: number): number {
 
 /* Line 21: carried to four places, then rounded to three (.4434 is .443, .4445 is .445). */
 export function line21Ratio(line11: number, line12: number): number {
+  if (line11 <= 0 || line12 <= 0) return 0;
   const scale = 10 ** LINE_21_CARRIED_PLACES;
   const carried = wholePart((line11 / line12) * scale + FLOAT_TOLERANCE) / scale;
   return roundToPlaces(carried, RATIO_PLACES);
@@ -157,7 +158,7 @@ export function deathBenefitWorksheet(inputs: ScheduleG1Inputs) {
   const { lineA, lineB } = capitalGainAndTaxable(inputs);
   const lineD = inputs.deathBenefitExclusion ?? 0;
   const lineE = lineD * ratio(lineA, lineB);
-  return { lineA, lineB, lineD, lineE, lineF: lineA - lineE };
+  return { lineA, lineB, lineD, lineE, lineF: atLeast(0, lineA - lineE) };
 }
 
 /*
@@ -187,11 +188,12 @@ export function line8(inputs: ScheduleG1Inputs): number {
   return roundDollars((ordinary * PERCENT) / inputs.distributionPercent);
 }
 
-/* Line 9 (::line-8-…::b02): the exclusion, less line E of the worksheet when Part II used part of it. */
+/* Line 9 (::line-8-…::b02): the exclusion, less line E of the worksheet when Part II used part of it, capped at line 8. */
 export function line9(inputs: ScheduleG1Inputs): number | undefined {
   if (inputs.deathBenefitExclusion === undefined) return undefined;
   const used = inputs.capitalGainElection ? deathBenefitWorksheet(inputs).lineE : 0;
-  return roundDollars(inputs.deathBenefitExclusion - used);
+  const remaining = atLeast(0, roundDollars(inputs.deathBenefitExclusion - used));
+  return Math.min(remaining, atLeast(0, line8(inputs)));
 }
 
 /* Line 11 (::line-8-…::b02): box 8 divided by the percentage shown next to it. */
@@ -203,17 +205,17 @@ export function line11(inputs: ScheduleG1Inputs): number | undefined {
 /* Lines 13 to 16, the minimum distribution allowance; skipped at $70,000 or more. */
 export function minimumDistributionAllowance(line12: number) {
   if (line12 >= ALLOWANCE_CUTOFF) return undefined;
-  const line13 = roundDollars(Math.min(line12 * ALLOWANCE_RATE, ALLOWANCE_LIMIT));
+  const line13 = atLeast(0, roundDollars(Math.min(line12 * ALLOWANCE_RATE, ALLOWANCE_LIMIT)));
   const line14 = atLeast(0, line12 - ALLOWANCE_PHASE_OUT_START);
   const line15 = roundDollars(line14 * ALLOWANCE_PHASE_OUT_RATE);
-  return { line13, line14, line15, line16: line13 - line15 };
+  return { line13, line14, line15, line16: atLeast(0, line13 - line15) };
 }
 
 /* Lines 21 to 26: the part of the tax that belongs to the annuity. */
 export function annuityLines(line11: number, line12: number, line16: number): AnnuityLines {
   const line21 = line21Ratio(line11, line12);
   const line22 = roundDollars(line16 * line21);
-  const line23 = line11 - line22;
+  const line23 = atLeast(0, line11 - line22);
   const line24 = roundDollars(line23 * ONE_TENTH);
   const line25 = roundDollars(tenYearScheduleTax(line24));
   return { line21, line22, line23, line24, line25, line26: line25 * TEN_YEARS };
@@ -231,17 +233,17 @@ export function line28(line27: number, line7: number, distributionPercent: numbe
 export function partIIILines(inputs: ScheduleG1Inputs, line7: number): PartIIILines {
   const eight = line8(inputs);
   const nine = line9(inputs);
-  const line10 = eight - (nine ?? 0);
+  const line10 = atLeast(0, eight - (nine ?? 0));
   const eleven = line11(inputs);
   const line12 = line10 + (eleven ?? 0);
   const allowance = minimumDistributionAllowance(line12);
   const line16 = allowance?.line16 ?? 0;
-  const line17 = line12 - line16;
+  const line17 = atLeast(0, line12 - line16);
   const line18 = roundDollars(line17 * ONE_TENTH);
   const line19 = roundDollars(tenYearScheduleTax(line18));
   const line20 = line19 * TEN_YEARS;
   const annuity = eleven === undefined ? undefined : annuityLines(eleven, line12, line16);
-  const line27 = line20 - (annuity?.line26 ?? 0);
+  const line27 = atLeast(0, line20 - (annuity?.line26 ?? 0));
   return {
     line8: eight,
     line9: nine,

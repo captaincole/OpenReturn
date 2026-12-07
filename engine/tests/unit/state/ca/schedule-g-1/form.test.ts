@@ -153,8 +153,14 @@ describe("Schedule G-1 lines that feed other forms", () => {
     expect(run.value("schedule-ca", CA_5B)).toBe(6000);
   });
 
-  it("caps the death benefit exclusion at $5,000", () => {
-    const run = evaluate(withLumpSum({ deathBenefitExclusion: 7000 }));
+  it("caps a beneficiary's death benefit exclusion at $5,000", () => {
+    const run = evaluate(
+      withLumpSum({
+        beneficiaryOfParticipantBornBefore1936: true,
+        participantBornBefore1936FiveYears: false,
+        deathBenefitExclusion: 7000,
+      }),
+    );
     // A 6,000; B 52,000; C .115; E 575; F 5,425.
     expect(run.line("0.line.6_capital_gain_1099r_box_3")).toBe(5425);
     expect(run.line("0.line.9_death_benefit_exclusion")).toBe(4425);
