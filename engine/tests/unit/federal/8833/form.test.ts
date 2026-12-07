@@ -9,8 +9,11 @@ import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm } from "../../../../src/engine.js";
 import {
   OTHER_INCOME_KEYS,
+  RETURN_HEADER_KEYS,
   isTreatyPositionFactKey,
   makeTreatyPositionFactKey,
+  missingTreatyPositionAnswers,
+  type ForeignAddressFactValue,
   type TreatyPositionFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -25,7 +28,13 @@ import { irellaScenario as base } from "../../../scenarios/synthetic/irella/inde
 /* Each case evaluates whole returns synchronously; yield to the event loop so the worker can report (requiredInputs.test.ts). */
 beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
 
-const otherFacts = base.facts.filter((fact) => !isTreatyPositionFactKey(fact.key));
+const otherFacts = base.facts
+  .filter((fact) => !isTreatyPositionFactKey(fact.key))
+  .map((fact) =>
+    fact.key === OTHER_INCOME_KEYS.otherItems
+      ? { ...fact, value: [{ description: "Excluded payments", amount: -5000 }] }
+      : fact,
+  );
 const template = base.facts.find((fact) => isTreatyPositionFactKey(fact.key))!;
 const baseValue = template.value as TreatyPositionFactValue;
 
@@ -67,7 +76,14 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const found = field(id, formId);
     return found?.ok ? found.value : undefined;
   };
-  return { result, files, field, value, pending: pendingInputs(result).pendingFacts };
+  return {
+    result,
+    files,
+    field,
+    value,
+    pending: pendingInputs(result).pendingFacts,
+    pendingDecisions: pendingInputs(result).pendingDecisions,
+  };
 }
 
 const ROW = (row: number) => `0.line.6_treaty_position_explanation_row_${row}`;
@@ -125,6 +141,48 @@ describe("Form 8833 who files", () => {
   it("the scenario's complete position waits for nothing", () => {
     expect(evaluate(base.facts).pending.filter(isTreatyPositionFactKey)).toEqual([]);
   });
+
+  it("a dual-resident position still files and checks answers even when reportingWaived is true (8833-F3)", () => {
+    const waivedDual = position("p", { reportingWaived: true, dualResidentDisclosure: true });
+    const run = evaluate([...otherFacts, waivedDual]);
+    expect(run.files("form-8833")).toBe(true);
+    expect(run.field("0.header.dual_resident_disclosing_under_7701b")).toMatchObject(UNSUPPORTED);
+    expect(
+      missingTreatyPositionAnswers({ reportingWaived: true, dualResidentDisclosure: true }),
+    ).toContain("treatyCountry");
+  });
+
+  it("a nonzero treatyExempt line 8z item with no on-return treaty position blocks mustFile on decisions.scope.must_file_8833 (8833-F4)", () => {
+    const withExemptionOnly = base.facts.filter((fact) => !isTreatyPositionFactKey(fact.key));
+    const blocked = evaluate(withExemptionOnly);
+    expect(blocked.files("form-8833")).toBeUndefined();
+    expect(blocked.pendingDecisions).toContain("decisions.scope.must_file_8833");
+
+    // A spouse position on a single return is not an on-return position.
+    const spouse = position("s", { owner: "spouse" });
+    const spouseRun = evaluate([...withExemptionOnly, spouse]);
+    expect(spouseRun.files("form-8833")).toBeUndefined();
+    expect(spouseRun.pendingDecisions).toContain("decisions.scope.must_file_8833");
+
+    // An on-return waived position already answers whether disclosure is required.
+    const waived = position("p", { reportingWaived: true });
+    expect(evaluate([...withExemptionOnly, waived]).files("form-8833")).toBe(false);
+
+    // A $0 treatyExempt item does not trigger Form 8833 or block.
+    const zeroExemption = otherFacts.map((fact) =>
+      fact.key === OTHER_INCOME_KEYS.otherItems
+        ? { ...fact, value: [{ description: "Zero exemption", amount: 0, treatyExempt: true }] }
+        : fact,
+    );
+    expect(evaluate(zeroExemption).files("form-8833")).toBe(false);
+
+    // An explicit decision still overrides.
+    expect(
+      evaluate(withExemptionOnly, withDecision("decisions.scope.must_file_8833", false)).files(
+        "form-8833",
+      ),
+    ).toBe(false);
+  });
 });
 
 describe("Form 8833 lines", () => {
@@ -171,6 +229,54 @@ describe("Form 8833 lines", () => {
     const run = evaluate(base.facts);
     expect(run.value("0.header.reference_id_number")).toBeUndefined();
     expect(run.value("0.header.us_citizen_or_resident")).toBe(true);
+  });
+
+  it("a foreign home address prints in country of residence and leaves the U.S. address blank (8833-F1)", () => {
+    const foreign: ForeignAddressFactValue = {
+      country: "United Kingdom",
+      provinceStateCounty: "Greater London",
+      postalCode: "SW1A 2AA",
+    };
+    const foreignFacts = [
+      ...otherFacts.filter(
+        (fact) =>
+          ![
+            "identity.address.street",
+            "identity.address.apt",
+            "identity.address.city",
+            "identity.address.state",
+            "identity.address.zip",
+          ].includes(fact.key),
+      ),
+      identityFact({
+        userId: base.userId,
+        taxYear: base.taxYear,
+        suffix: "address.street",
+        value: "10 Downing St",
+      }),
+      identityFact({
+        userId: base.userId,
+        taxYear: base.taxYear,
+        suffix: "address.city",
+        value: "London",
+      }),
+      {
+        id: "f-foreign-addr",
+        userId: base.userId,
+        taxYear: base.taxYear,
+        category: "identity",
+        key: RETURN_HEADER_KEYS.foreignAddress,
+        value: foreign,
+        sourceNote: "test",
+        createdAt: "2026-11-26T00:00:00Z",
+      },
+      position("p"),
+    ];
+    const run = evaluate(foreignFacts);
+    expect(run.value("0.header.address_country_of_residence")).toBe(
+      "10 Downing St\nLondon, Greater London, United Kingdom SW1A 2AA",
+    );
+    expect(run.value("0.header.address_united_states")).toBeUndefined();
   });
 });
 
