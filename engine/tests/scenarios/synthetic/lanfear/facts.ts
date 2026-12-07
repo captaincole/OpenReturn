@@ -10,6 +10,7 @@ import {
   makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   SCHEDULE_E_PART,
   type ForeignCorporationFactValue,
@@ -159,5 +160,11 @@ export const lanfearFacts: TaxFactRow[] = [
     makeCfcTestedItemFactKey(KESTREL_SLUG),
     KESTREL_SCHEDULE_A_SHARES,
     "Stated by Lanfear from her adviser's pro rata share computation for 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(KESTREL_SLUG),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Lanfear: no PTEP distributions from Kestrel Marine Components B.V. in 2025.",
   ),
 ];

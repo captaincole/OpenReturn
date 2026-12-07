@@ -56,6 +56,7 @@ export function scheduleOTotals(inputs: ResolverInputs): ScheduleOTotals | undef
     const parts = scheduleOParts(
       corporation.fact.categories,
       corporation.fact.dormantSummaryFiling === true,
+      corporation.fact.finalReturn === true,
     );
     if (!parts.partI && !parts.partII) return [];
     const answers = answersBySlug.get(corporation.slug);

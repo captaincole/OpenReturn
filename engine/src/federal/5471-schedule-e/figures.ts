@@ -5,8 +5,16 @@
  */
 
 import type { ScheduleECategory } from "../../facts/index.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { combine, isWaiting, opposite, total, type Cell } from "./cells.js";
-import { addTo, earningsTable, totalTable, type E1Row, type E1Table } from "./earnings.js";
+import {
+  addTo,
+  earningsTable,
+  INCOME_GROUPS,
+  totalTable,
+  type E1Row,
+  type E1Table,
+} from "./earnings.js";
 import {
   deemedPaidFigures,
   directTaxFigures,
@@ -72,22 +80,47 @@ function rowsOnEarnings(direct: DirectTaxFigures[], deemedPaid: DeemedPaidFigure
 
 const anyWaits = (cells: readonly Cell[]) => cells.some(isWaiting);
 
+/* "A foreign corporation may accrue or pay taxes properly attributable to an income group within the general category, passive category, or section 901(j) category" (::instructions-for-separate-schedules::b03; 26 CFR 1.960-1(d)(2)(ii)). */
+export const INCOME_GROUP_CATEGORY_CODES: readonly string[] = ["GEN", "PAS", "901j"];
+
+function incomeGroupGapFor(code: string): Unsupported | undefined {
+  if (INCOME_GROUP_CATEGORY_CODES.includes(code)) return undefined;
+  return unsupported(
+    `Category "${code}" cannot hold non-PTEP income-group taxes (subpart F, tested, or residual): a foreign corporation may report income-group taxes only on GEN, PAS, or 901j Schedules E (irs-5471-inst-2025::sec::instructions-for-separate-schedules::b03; 26 CFR 1.960-1(d)(2)(ii)).`,
+  );
+}
+
 /* The figures of one separate category. */
 export function categoryFigures(
   category: ScheduleECategory,
   terms: CorporationTerms,
 ): ScheduleEFigures {
-  const directTaxes = (category.directTaxes ?? []).map((row) => directTaxFigures(row, terms));
+  const incomeGroupGap = incomeGroupGapFor(category.code);
+  const directTaxes = (category.directTaxes ?? []).map((row) => {
+    const figured = directTaxFigures(row, terms);
+    if (incomeGroupGap !== undefined && INCOME_GROUPS.includes(row.group)) {
+      return {
+        ...figured,
+        taxInDollars: incomeGroupGap,
+        taxInFunctionalCurrency: incomeGroupGap,
+      };
+    }
+    return figured;
+  });
   const deemedPaidTaxes = (category.deemedPaidTaxes ?? []).map(deemedPaidFigures);
   const disallowedTaxes = (category.disallowedTaxes ?? []).map(disallowedFigures);
   const averageOfYear = averageRate(terms.functionalCurrency, terms.period);
   const part3Line3 = combine(...disallowedTaxes.map((figures) => figures.total));
   const suspended = combine(...disallowedTaxes.map((figures) => figures.amounts.suspended));
-  const earnings = earningsTable(category.earningsTaxes ?? {}, {
-    ...rowsOnEarnings(directTaxes, deemedPaidTaxes),
-    // Line 3b column (d): "Such taxes are also reported on Schedule E, Part III, column (g)" (::line-3b::b01).
-    suspendedThisYear: dollarsAtAverage(suspended, averageOfYear),
-  });
+  const earnings = earningsTable(
+    category.earningsTaxes ?? {},
+    {
+      ...rowsOnEarnings(directTaxes, deemedPaidTaxes),
+      // Line 3b column (d): "Such taxes are also reported on Schedule E, Part III, column (g)" (::line-3b::b01).
+      suspendedThisYear: dollarsAtAverage(suspended, averageOfYear),
+    },
+    incomeGroupGap,
+  );
   const section1Line5 = total(...directTaxes.map((figures) => figures.taxInDollars));
   const section1Line6 = total(...directTaxes.map((figures) => figures.taxInFunctionalCurrency));
   return {

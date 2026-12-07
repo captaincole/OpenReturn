@@ -73,7 +73,7 @@ describe("a CFC with Schedule I-1 answers (irs-8992-inst-2025::sec::schedule-a::
     expect(missing).toEqual([]);
     expect(value(FORM, "0.line.row_1_col_a")).toBe("Kaasveld Precisie B.V.");
     expect(value(FORM, "0.line.row_1_col_b")).toBe("KAASVELD2016");
-    expect(value(FORM, "0.line.row_1_col_c")).toBe(1151242);
+    expect(value(FORM, "0.line.row_1_col_c")).toBe(1150982);
     expect(value(FORM, "0.line.row_1_col_e")).toBe(172686);
     expect(value("schedule-1", "0.line.8o")).toBe(149322);
   });
@@ -89,15 +89,15 @@ describe("a CFC with Schedule I-1 answers (irs-8992-inst-2025::sec::schedule-a::
     const loss = { ...testedIncome, allocableDeductions: 4300000 };
     const facts = withFact(SCHEDULE_I_1, loss, withFact(SHARES, { proRataShare: 16930 }));
     const { value } = evaluate(facts);
-    // 4,200,000 − 4,300,000 = −100,000 euros; ÷ 0.886 = −112,867.
+    // 4,200,000 − 4,300,000 = −100,000 euros; ÷ H.10 average (0.8862) = −112,841.
     expect(value(FORM, "0.line.row_1_col_c")).toBeUndefined();
-    expect(value(FORM, "0.line.row_1_col_d")).toBe(112867);
+    expect(value(FORM, "0.line.row_1_col_d")).toBe(112841);
     expect(value(FORM, "0.line.row_1_col_f")).toBe(16930);
   });
 
   it("line 6 stated in the fact and equal to Schedule I-1 to the dollar: Schedule I-1 is read", () => {
-    const { value } = evaluate(withFact(SHARES, { ...shares, testedIncomeOrLoss: 1151241.6 }));
-    expect(value(FORM, "0.line.row_1_col_c")).toBe(1151242);
+    const { value } = evaluate(withFact(SHARES, { ...shares, testedIncomeOrLoss: 1150981.6 }));
+    expect(value(FORM, "0.line.row_1_col_c")).toBe(1150982);
     expect(value("schedule-1", "0.line.8o")).toBe(149322);
   });
 
@@ -120,8 +120,8 @@ describe("a CFC with Schedule I-1 answers (irs-8992-inst-2025::sec::schedule-a::
   });
 
   it("Schedule I-1 with no rate for its year: Schedule A shows the gap", () => {
-    const fiscal = { ...corporation, periodBeginning: "2024-12-01", periodEnding: "2025-11-30" };
-    const { isGap } = evaluate(withFact(CORPORATION, fiscal));
+    const unsupported = { ...corporation, functionalCurrency: "PLN" };
+    const { isGap } = evaluate(withFact(CORPORATION, unsupported));
     expect(isGap(FORM, "0.line.row_1_col_c")).toBe(true);
   });
 });
@@ -173,7 +173,7 @@ describe("Schedule I-1 answers alone (irs-8992-inst-2025::sec::who-must-file::b0
     expect(value(FORM, "0.header.name_us_shareholder")).toBe("Alliandre Marivaine");
     expect(value(FORM, "0.line.row_1_col_a")).toBe("Kaasveld Precisie B.V.");
     expect(value(FORM, "0.line.row_1_col_b")).toBe("KAASVELD2016");
-    expect(value(FORM, "0.line.row_1_col_c")).toBe(1151242);
+    expect(value(FORM, "0.line.row_1_col_c")).toBe(1150982);
     expect(value(FORM, "0.line.row_1_col_e")).toBeUndefined();
     expect(value(FORM, "0.line.total_col_c")).toBeUndefined();
   });
@@ -227,7 +227,7 @@ describe("Schedule I-1 answers alone (irs-8992-inst-2025::sec::who-must-file::b0
     expect(files("form-8992")).toBe(true);
     expect(missing).toEqual([SHARES]);
     expect(pending).toContain(SHARES);
-    expect(value(FORM, "0.line.row_1_col_c")).toBe(1151242);
+    expect(value(FORM, "0.line.row_1_col_c")).toBe(1150982);
   });
 
   it("Category 5a or 4 filer with constructive-only ownership (ownsSection958aStock: false) is exempt (26 CFR 1.6038-5(d)): no row", () => {
@@ -245,8 +245,8 @@ describe("Schedule I-1 answers alone (irs-8992-inst-2025::sec::who-must-file::b0
   });
 
   it("Schedule I-1 with no rate for its year: the gap, and nothing waits", () => {
-    const fiscal = { ...corporation, periodBeginning: "2024-12-01", periodEnding: "2025-11-30" };
-    const { isGap, missing } = evaluate(withFact(CORPORATION, fiscal, noShares));
+    const unsupported = { ...corporation, functionalCurrency: "PLN" };
+    const { isGap, missing } = evaluate(withFact(CORPORATION, unsupported, noShares));
     expect(missing).toEqual([]);
     expect(isGap(FORM, "0.line.row_1_col_c")).toBe(true);
     expect(isGap("schedule-1", "0.line.8o")).toBe(true);
@@ -281,7 +281,7 @@ describe("a tested loss CFC from Schedule I-1 (moghedien: Brightwater)", () => {
     expect(value("0.line.row_2_col_a")).toBe("Brightwater Lens Works Ltd");
     expect(value("0.line.row_2_col_b")).toBe("BRIGHTWATER2022");
     expect(value("0.line.row_2_col_c")).toBeUndefined();
-    expect(value("0.line.row_2_col_d")).toBe(151515);
+    expect(value("0.line.row_2_col_d")).toBe(151575);
     expect(value("0.line.row_2_col_f")).toBeUndefined();
   });
 

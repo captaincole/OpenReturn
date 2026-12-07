@@ -180,12 +180,57 @@ describe("Part I", () => {
     expect(undated.taxInDollars).toEqual(WAITING);
   });
 
-  it("the Part II election takes the payment date for every tax", () => {
-    const figures = directTaxFigures(
+  it("the Part II section 986(a)(1)(D) election applies only to nonfunctional-currency taxes, supports provisional year-end spot rate and dollar-QBU-only scope (5471-schedule-e-F2)", () => {
+    // Functional-currency tax (EUR for EUR CFC) still uses the average rate even when Part II election is true.
+    const functional = directTaxFigures(
       tax({ localCurrency: "EUR", taxInLocalCurrency: 24000, paidOn: "2024-12-16" }),
       { ...EURO_TERMS, exchangeRateElection: true },
     );
-    expect(figures.rate).toBe("0.9513");
+    expect(functional.rate).toBe("0.8860");
+
+    // Nonfunctional-currency tax (CHF for EUR CFC) uses the payment-date spot rate.
+    const nonfunctionalPaid = directTaxFigures(
+      tax({ localCurrency: "CHF", taxInLocalCurrency: 21000, paidOn: "2024-12-16" }),
+      { ...EURO_TERMS, exchangeRateElection: true },
+    );
+    expect(nonfunctionalPaid.rate).toBe("0.8934");
+
+    // Accrued-but-unpaid nonfunctional tax with useProvisionalYearEndRate uses the year-end spot rate (2025-12-31).
+    const provisional = directTaxFigures(
+      tax({
+        localCurrency: "CHF",
+        taxInLocalCurrency: 21000,
+        useProvisionalYearEndRate: true,
+      }),
+      { ...EURO_TERMS, exchangeRateElection: true },
+    );
+    expect(provisional.rate).toMatch(/^\d+\.\d{4}$/);
+    expect(provisional.rate).not.toBe("0.8310");
+
+    // Dollar-QBU-only scope applies only when attributableToDollarQbu is true.
+    const otherQbu = directTaxFigures(
+      tax({ localCurrency: "CHF", taxInLocalCurrency: 21000, paidOn: "2024-12-16" }),
+      {
+        ...EURO_TERMS,
+        exchangeRateElection: true,
+        exchangeRateElectionScope: "dollar_qbu_only",
+      },
+    );
+    expect(otherQbu.rate).toBe("0.8310");
+    const dollarQbu = directTaxFigures(
+      tax({
+        localCurrency: "CHF",
+        taxInLocalCurrency: 21000,
+        paidOn: "2024-12-16",
+        attributableToDollarQbu: true,
+      }),
+      {
+        ...EURO_TERMS,
+        exchangeRateElection: true,
+        exchangeRateElectionScope: "dollar_qbu_only",
+      },
+    );
+    expect(dollarQbu.rate).toBe("0.8934");
   });
 
   it("a fiscal year or an unsupported currency is a gap, never a guess", () => {
@@ -204,11 +249,14 @@ describe("Part I", () => {
     });
   });
 
-  it("Section 2 column (i) is (f / g) x (h), rounded; a 0 in column (g) next to a distribution is a gap", () => {
+  it("Section 2 column (i) is min(1, f / g) x (h), rounded, and 0 whenever f <= 0 or g <= 0 (5471-schedule-e-F3, 26 CFR 1.960-3(b)(4))", () => {
     expect(deemedPaidTaxes(450000, 1200000, 36000)).toBe(13500);
     expect(deemedPaidTaxes(1, 3, 100)).toBe(33);
     expect(deemedPaidTaxes(0, 0, 100)).toBe(0);
-    expect(deemedPaidTaxes(5, 0, 100)).toMatchObject({ unsupported: true });
+    expect(deemedPaidTaxes(5, 0, 100)).toBe(0);
+    expect(deemedPaidTaxes(120, 100, 10000)).toBe(10000);
+    expect(deemedPaidTaxes(50, -100, 10000)).toBe(0);
+    expect(deemedPaidTaxes(-50, 100, 10000)).toBe(0);
   });
 });
 

@@ -73,7 +73,9 @@ const section1: Bindings = {
   ...column(SECTION_1, "l", (tax) => cellOf(tax.taxInDollars)),
   ...column(SECTION_1, "m", (tax) => cellOf(tax.taxInFunctionalCurrency)),
   // Line 5: "Report the total of the amounts listed in column (l)" (::line-5::b01); line 6 column (m) (::line-6-3::b01).
-  "0.part1_section1.5_col_l": fromFigures((figures) => cellOf(figures.section1Line5)),
+  "0.part1_section1.5_col_l": fromFigures(
+    (figures, copy) => copy.unaccountedFdeTaxGap ?? cellOf(figures.section1Line5),
+  ),
   "0.part1_section1.6_col_m": fromFigures((figures) => cellOf(figures.section1Line6)),
 };
 

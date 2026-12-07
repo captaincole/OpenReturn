@@ -22,7 +22,11 @@
 import type { ForeignCorporationAmount, ForeignCorporationBalance } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
 import { completedCopy, type Bindings, type Fn } from "./copy.js";
-import { usesUsDollar, type Form5471Copy, type Form5471Need } from "./corporations.js";
+import {
+  needsScheduleCFunctionalCurrency,
+  type Form5471Copy,
+  type Form5471Need,
+} from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
 import {
   ASSET_LINES,
@@ -88,7 +92,7 @@ const COLUMNS: readonly CurrencyColumn[] = [
     suffix: "functional_currency",
     need: "schedule_c_functional_currency",
     amount: (line) => line.functionalCurrency,
-    printsFor: (copy) => !usesUsDollar(copy.fact),
+    printsFor: (copy) => needsScheduleCFunctionalCurrency(copy.fact, copy.usesDastm),
   },
   {
     suffix: "us_dollars",

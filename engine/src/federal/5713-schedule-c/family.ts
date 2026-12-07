@@ -7,6 +7,7 @@
  * Schedule C's or Form 1116's, so no resolver calls itself.
  */
 
+import { agreesToBoycott } from "../../facts/kinds/internationalBoycott.js";
 import {
   INTERNATIONAL_BOYCOTT_METHOD_KEY,
   readInternationalBoycottMethod,
@@ -17,8 +18,8 @@ import {
   readInternationalBoycottTaxEffect,
 } from "../../facts/kinds/internationalBoycottTaxEffect.js";
 import { roundDollars, roundToPlaces, sum } from "../../money.js";
-import type { ResolverInputs } from "../../resolverInputs.js";
-import type { Unsupported } from "../../types.js";
+import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import {
   internationalBoycottFactors,
   type InternationalBoycottFactorOfSchedule,
@@ -30,7 +31,9 @@ import {
   specificallyAttributableTotals,
   type ScheduleBColumnTotals,
 } from "../5713-schedule-b/totals.js";
+import { anyControlledForeignCorporation } from "../5713/lines.js";
 import { resolve5713Info } from "../5713/resolveInfo.js";
+import { subpartFLines } from "./lines.js";
 
 const SCHEDULE_A = "form-5713-schedule-a";
 const SCHEDULE_B = "form-5713-schedule-b";
@@ -188,4 +191,48 @@ export function boycottCreditReductionOf(
   if (totals !== undefined) return taxesByCategory(totals.foreignTaxes ?? 0, claimed, inputs);
   if (!schedules.scheduleBFiles) return { gap: NO_SCHEDULE("Schedule B (Form 5713)") };
   return { waitingFor: schedules.waitingFor };
+}
+
+const BOYCOTT_SUBPART_F_GAP =
+  "Schedule C (Form 5713) reports or waits for CFC international boycott subpart F income (line 3a(5) or 3b, IRC section 952(a)(3)), which is an aggregate across CFCs without per-CFC attribution and may overlap stated Form 5471 Schedule I line 1h; the engine does not allocate or combine it automatically.";
+
+/*
+ * Form 5471 Schedule I line 1h / Schedule 1 line 8n guard (5471-F27): returns
+ * unsupported() whenever Schedule C (Form 5713) files with CFC international
+ * boycott subpart F income (line 3a(5) or 3b > 0, waiting, or gapped). Pure
+ * over ResolverInputs using only the Form 5713 family (never Form 1116 or
+ * Schedule C's own resolver) so there is no import cycle with Form 5471.
+ */
+export function cfcBoycottSubpartFGuard(inputs: ResolverInputs): Unsupported | undefined {
+  const schedules = boycottSchedulesOf(inputs);
+  const files = schedules.scheduleAFiles || schedules.scheduleBFiles;
+  const resolution = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: "decisions.scope.must_file_5713_schedule_c",
+    fallbacks: [{ rule: "fallback: Schedule A or B (Form 5713) files", value: files }],
+  });
+  if (resolution.value !== true) return undefined;
+  const report = resolve5713Info(inputs).form5713?.value;
+  if (report === undefined) return unsupported(BOYCOTT_SUBPART_F_GAP);
+  if (!agreesToBoycott(report)) return undefined;
+  const cfc = anyControlledForeignCorporation(report);
+  if (cfc === false) return undefined;
+  if (cfc === undefined) return unsupported(BOYCOTT_SUBPART_F_GAP);
+  const { taxEffect, malformedKey } = readInternationalBoycottTaxEffect(inputs.facts);
+  if (malformedKey !== undefined) return unsupported(BOYCOTT_SUBPART_F_GAP);
+  if (schedules.method === undefined) return unsupported(BOYCOTT_SUBPART_F_GAP);
+  if (schedules.method === "boycott_factor") {
+    if (typeof schedules.factor !== "number") return unsupported(BOYCOTT_SUBPART_F_GAP);
+    const total = taxEffect?.value.cfcTotalIncomeShare;
+    const included = taxEffect?.value.cfcIncludedIncomeShare;
+    if (total === undefined || included === undefined) return unsupported(BOYCOTT_SUBPART_F_GAP);
+    return subpartFLines(total, included, schedules.factor).line3a5 > 0
+      ? unsupported(BOYCOTT_SUBPART_F_GAP)
+      : undefined;
+  }
+  if (schedules.totals === undefined || typeof schedules.totals === "string") {
+    return unsupported(BOYCOTT_SUBPART_F_GAP);
+  }
+  return roundDollars(schedules.totals.subpartFIncome ?? 0) > 0
+    ? unsupported(BOYCOTT_SUBPART_F_GAP)
+    : undefined;
 }

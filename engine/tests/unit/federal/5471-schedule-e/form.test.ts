@@ -9,9 +9,11 @@ import { describe, expect, it } from "vitest";
 import {
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
+  makeForeignDisregardedEntityFactKey,
   SCHEDULE_E_PART,
   type ForeignCorporationFactValue,
   type ForeignCorporationScheduleEValue,
+  type ForeignDisregardedEntityFactValue,
   type ScheduleEDirectTax,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -100,6 +102,16 @@ describe("who files", () => {
     expect(evaluate(factsWith({ categories: ["1b"] }, answers)).files).toBe(false);
     expect(evaluate(factsWith({ categories: ["5b"] }, answers)).files).toBe(false);
     expect(evaluate(factsWith({ dormantSummaryFiling: true }, answers)).files).toBe(false);
+  });
+
+  it("Categories 1b and 5b file Schedule E and Schedule E-1 when claiming section 960 deemed-paid credits on Form 1118 (5471-schedule-e-F1)", () => {
+    const with1118 = [...base.decisions, decision("decisions.scope.must_file_1118", true)];
+    for (const category of ["1b", "5b"] as const) {
+      const { files, box } = evaluate(factsWith({ categories: [category] }, answers), with1118);
+      expect(files).toBe(true);
+      expect(box(0, "0.part1_section1.5_col_l")).toBe(464374);
+      expect(box(0, "1.sched_e1.4_col_b")).toBe(431603);
+    }
   });
 
   it("no foreign corporation: no Schedule E", () => {
@@ -226,5 +238,122 @@ describe("the rest of the return", () => {
     for (const formId of ["form-5471", "schedule-1", "form-1040"]) {
       expect(without.values(formId)).toEqual(withAnswers.values(formId));
     }
+  });
+});
+
+describe("category code validation and non-PTEP income-group guards (5471-schedule-e-F13)", () => {
+  it("rejects prohibited 951A and FB category codes on line a", () => {
+    for (const badCode of ["951A", "FB", "UNKNOWN"]) {
+      const scheduleE: ForeignCorporationScheduleEValue = {
+        exchangeRateElection: false,
+        categories: [{ code: badCode }],
+      };
+      const { box } = evaluate(factsWith({}, scheduleE));
+      expect(isGap(box(0, "0.header.a_separate_category_code"))).toBe(true);
+    }
+  });
+
+  it("guards non-PTEP income-group taxes (subpart_f, tested, residual) outside GEN, PAS, and 901j", () => {
+    const directRow: ScheduleEDirectTax = {
+      ...answers.categories[0]!.directTaxes![0]!,
+      group: "tested",
+    };
+    const rbtDirect: ForeignCorporationScheduleEValue = {
+      exchangeRateElection: false,
+      categories: [{ code: "RBT GEN", treatyCountry: "NL", directTaxes: [directRow] }],
+    };
+    const { box: directBox } = evaluate(factsWith({}, rbtDirect));
+    expect(directBox(0, "0.header.a_separate_category_code")).toBe("RBT GEN");
+    expect(isGap(directBox(0, "0.part1_section1.5_col_l"))).toBe(true);
+    expect(isGap(directBox(0, "1.sched_e1.4_col_b"))).toBe(true);
+
+    const rbtE1: ForeignCorporationScheduleEValue = {
+      exchangeRateElection: false,
+      categories: [
+        {
+          code: "RBT PAS",
+          treatyCountry: "NL",
+          earningsTaxes: { otherAdjustments: { subpart_f: 500 } },
+        },
+      ],
+    };
+    const { box: e1Box } = evaluate(factsWith({}, rbtE1));
+    expect(isGap(e1Box(0, "1.sched_e1.7_col_a"))).toBe(true);
+    expect(isGap(e1Box(0, "1.sched_e1.8_col_a"))).toBe(true);
+  });
+});
+
+describe("CFC-owned Form 8858 Schedule J tax cross-check (5471-schedule-e-F11)", () => {
+  const fdeFact = (overrides: Partial<ForeignDisregardedEntityFactValue> = {}): TaxFactRow => ({
+    ...base.facts[0]!,
+    id: "f-fde-kestrel-sub",
+    category: "foreign",
+    key: makeForeignDisregardedEntityFactKey("kestrel-gmbh"),
+    value: {
+      unit: "disregarded_entity",
+      nameAndAddress: "Kestrel Sub GmbH, Hamburg, Germany",
+      referenceId: "KESTRELSUB2025",
+      countryAndEntityType: "DE GmbH",
+      principalBusinessCountry: "DE",
+      activityCode: "333618",
+      activity: "Marine parts",
+      functionalCurrency: "EUR",
+      booksCustodian: "Finance Office, Rotterdam",
+      taxOwner: {
+        kind: "cfc",
+        party: {
+          nameAndAddress: `${kestrel.name}, ${kestrel.address}`,
+          referenceId: kestrel.referenceId,
+          countryOrganized: "NL",
+          functionalCurrency: kestrel.functionalCurrency,
+        },
+        accountingPeriod: { begin: kestrel.periodBeginning, end: kestrel.periodEnding },
+        form5471Category: 4,
+      },
+      incomeTaxes: [
+        {
+          country: "DE",
+          foreignTaxYearEnd: "2025-12-31",
+          currency: "EUR",
+          amount: 10000,
+          category: "general",
+        },
+      ],
+      ...overrides,
+    } satisfies ForeignDisregardedEntityFactValue,
+  });
+
+  it("guards Schedule E Part I line 5 when a CFC-owned Form 8858 has Schedule J taxes missing from Schedule E directTaxes", () => {
+    const facts = [...base.facts, fdeFact()];
+    const { box } = evaluate(facts);
+    expect(isGap(box(0, "0.part1_section1.5_col_l"))).toBe(true);
+  });
+
+  it("does not guard when the CFC-owned FDE is already accounted for in Schedule E directTaxes", () => {
+    const withFdeRow: ForeignCorporationScheduleEValue = {
+      ...answers,
+      categories: [
+        {
+          ...answers.categories[0]!,
+          directTaxes: [
+            ...(answers.categories[0]!.directTaxes ?? []),
+            {
+              payorName: "Kestrel Sub GmbH",
+              payorId: "KESTRELSUB2025",
+              country: "DE",
+              foreignTaxYearEnd: "2025-12-31",
+              incomeSubjectToTax: 40000,
+              localCurrency: "EUR",
+              taxInLocalCurrency: 10000,
+              group: "tested",
+            },
+          ],
+        },
+        ...answers.categories.slice(1),
+      ],
+    };
+    const facts = [...factsWith({}, withFdeRow), fdeFact()];
+    const { box } = evaluate(facts);
+    expect(isGap(box(0, "0.part1_section1.5_col_l"))).toBe(false);
   });
 });

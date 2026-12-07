@@ -150,6 +150,26 @@ describe("who files", () => {
     expect(missing).toEqual([]);
   });
 
+  it("an Item H shareholder on a Category 1a/1b/4/5a/5b copy guards Schedule P with unsupported() (5471-F7)", () => {
+    const otherFilers = [
+      {
+        name: "Bryn Harrow",
+        address: "Seattle, WA",
+        identifyingNumber: "400-00-9999",
+        shareholder: true,
+      },
+    ];
+    const { files, field } = evaluate(factsWith({ categories: ["1a"], otherFilers }));
+    expect(files).toBe(true);
+    expect(isGap(field("0.header.shareholder_name"))).toBe(true);
+  });
+
+  it("a withoutCopy corporation carrying Schedule P data files Schedule P with an unsupported() guard (5471-F7)", () => {
+    const { files, field } = evaluate(factsWith({ categories: [] }));
+    expect(files).toBe(true);
+    expect(isGap(field("0.header.shareholder_name"))).toBe(true);
+  });
+
   it.each([["1a"], ["1b"], ["5b"]])("Category %s files it", (category) => {
     expect(evaluate(factsWith({ categories: [category as "1a"] })).files).toBe(true);
   });

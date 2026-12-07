@@ -30,6 +30,11 @@ describe("which parts a category completes (irs-5471-inst-2025::sec::schedule-o:
   });
   it("a dormant corporation's summary filing completes neither (::dormant-foreign-corporations::b01)", () => {
     expect(scheduleOParts(["2", "3"], true)).toEqual({ partI: false, partII: false });
+    expect(scheduleOParts(["4", "5a"], true, true)).toEqual({ partI: false, partII: false });
+  });
+  it("Item D final return requires Part II even outside Categories 2 and 3 (5471-F1, ::item-d-final-year::b01)", () => {
+    expect(scheduleOParts(["4", "5a"], false, true)).toEqual({ partI: false, partII: true });
+    expect(scheduleOParts(["2"], false, true)).toEqual({ partI: true, partII: true });
   });
 });
 

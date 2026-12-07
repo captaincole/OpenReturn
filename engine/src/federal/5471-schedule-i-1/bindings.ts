@@ -21,10 +21,13 @@ function copyOf(info: Form5471ScheduleI1FilingInfo): ScheduleI1Copy | undefined 
   return info.form5471ScheduleI1?.[info.form5471ScheduleI1CopyIndex ?? 0];
 }
 
-/* A field of the copy: blank with no copy. */
+/* A field of the copy: form-wide gap when attached Form 5471 is declined, else blank with no copy. */
 const fromCopy =
   (pick: (copy: ScheduleI1Copy, info: Form5471ScheduleI1FilingInfo) => unknown): Fn =>
   (_, info) => {
+    if (info.form5471ScheduleI1Gap !== undefined) {
+      return unsupported(info.form5471ScheduleI1Gap) as never;
+    }
     const copy = copyOf(info);
     return copy === undefined ? undefined : (pick(copy, info) as never);
   };
@@ -81,8 +84,17 @@ const bindings: Record<string, Fn> = {
   "0.line.7_tested_foreign_income_taxes_col_functional_currency": functional(
     (lines) => lines.line7,
   ),
-  "0.line.7_tested_foreign_income_taxes_col_conversion_rate": rate,
-  "0.line.7_tested_foreign_income_taxes_col_us_dollars": dollars((lines) => lines.line7),
+  "0.line.7_tested_foreign_income_taxes_col_conversion_rate": fromCopy((copy) => {
+    if (copy.lines === undefined) return undefined;
+    if (copy.line7Gap !== undefined) return unsupported(copy.line7Gap);
+    return copy.conversion.ok ? copy.conversion.printed : unsupported(copy.conversion.gap);
+  }),
+  "0.line.7_tested_foreign_income_taxes_col_us_dollars": fromCopy((copy) => {
+    if (copy.lines === undefined) return undefined;
+    if (copy.line7Gap !== undefined) return unsupported(copy.line7Gap);
+    if (!copy.conversion.ok) return unsupported(copy.conversion.gap);
+    return copy.dollars === undefined ? undefined : copy.dollars.line7;
+  }),
   "0.line.8_qbai_col_functional_currency": functional((lines) => lines.line8),
   "0.line.8_qbai_col_conversion_rate": rate,
   "0.line.8_qbai_col_us_dollars": dollars((lines) => lines.line8),

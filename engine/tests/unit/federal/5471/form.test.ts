@@ -6,18 +6,26 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
   makeCfcTestedItemFactKey,
+  makeDividendFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationScheduleHFactKey,
+  makeForeignCorporationSchedulePFactKey,
   SPOUSE_KEYS,
   type ForeignCorporationFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { copyOf } from "../../../../src/federal/5471/copy.js";
 import type { Form5471FilingInfo } from "../../../../src/federal/5471/filingInfo.js";
+import { form5471IncomeUpperBound } from "../../../../src/federal/5471/receivers.js";
 import { form5471Spec } from "../../../../src/federal/5471/spec.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { aeldraScenario as base } from "../../../scenarios/synthetic/aeldra/index.js";
+import { falionScenario } from "../../../scenarios/synthetic/falion/index.js";
+import { marillinScenario } from "../../../scenarios/synthetic/marillin/index.js";
 
 const CORRIB = makeForeignCorporationFactKey("corrib-outdoor-supply");
 const CORRIB_FORM_8992_ROW = makeCfcTestedItemFactKey("corrib-outdoor-supply");
@@ -374,5 +382,384 @@ describe("the other spouse in item H on a joint return", () => {
     const { field, line } = evaluate(factsWith({ otherFilers }, spouse), joint);
     expect(line("0.header.h_row1_name_col_1")).toBe("Rand Thornwick");
     expect(isGap(field("schedule-1", "0.line.8n"))).toBe(true);
+  });
+
+  it("triggers Schedule 1 and guards lines 8n, 8z, and Form 1040 line 3b even when own Schedule I is $0 (5471-F6, 5471-F7)", () => {
+    const joint = [
+      ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      decision("decisions.scope.filing_status", "married_filing_jointly"),
+      decision("decisions.scope.must_file_8992", false),
+    ];
+    const spouse = [
+      row("identity", SPOUSE_KEYS.firstName, "Rand"),
+      row("identity", SPOUSE_KEYS.lastName, "Thornwick"),
+      row("identity", SPOUSE_KEYS.occupation, "Teacher"),
+      row("identity", SPOUSE_KEYS.ssn, "400-00-5472"),
+    ];
+    const otherFilers = [
+      {
+        name: "Rand Thornwick",
+        address: "Austin, TX",
+        identifyingNumber: "400-00-5472",
+        shareholder: true,
+      },
+    ];
+    const zeroIncome = {
+      incomeBlocked: false,
+      incomeUnblocked: false,
+      hasExtraordinaryDispositionAccount: false,
+    };
+    const noDistributionsP = row(
+      "foreign",
+      makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
+      {
+        categories: [{ code: "GEN" }],
+      },
+    );
+    const facts = factsWith({ shareholderIncome: zeroIncome, otherFilers }, spouse)
+      .filter((fact) => fact.key !== `${CORRIB}.schedule_p`)
+      .concat(noDistributionsP);
+    const { files, field } = evaluate(facts, joint);
+    expect(files("schedule-1")).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.8z"))).toBe(true);
+    expect(isGap(field("form-1040", "line.3b"))).toBe(true);
+  });
+
+  it("Category 1a copy naming the other spouse in item H as shareholder triggers Schedule 1 and guards line 8z (5471-F7)", () => {
+    const joint = [
+      ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      decision("decisions.scope.filing_status", "married_filing_jointly"),
+      decision("decisions.scope.must_file_8992", false),
+    ];
+    const spouse = [
+      row("identity", SPOUSE_KEYS.firstName, "Rand"),
+      row("identity", SPOUSE_KEYS.lastName, "Thornwick"),
+      row("identity", SPOUSE_KEYS.occupation, "Teacher"),
+      row("identity", SPOUSE_KEYS.ssn, "400-00-5472"),
+    ];
+    const otherFilers = [
+      {
+        name: "Rand Thornwick",
+        address: "Austin, TX",
+        identifyingNumber: "400-00-5472",
+        shareholder: true,
+      },
+    ];
+    const noDistributionsP = row(
+      "foreign",
+      makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
+      {
+        categories: [{ code: "GEN" }],
+      },
+    );
+    const facts = factsWith(
+      { categories: ["1a"], shareholderIncome: undefined, otherFilers },
+      spouse,
+    )
+      .filter((fact) => fact.key !== `${CORRIB}.schedule_p`)
+      .concat(noDistributionsP);
+    const { files, field } = evaluate(facts, joint);
+    expect(files("schedule-1")).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.8z"))).toBe(true);
+  });
+
+  it("non-spouse Item H shareholder on Category 4/5a/5b guards Form 5471 Schedule I with unsupported() (5471-F6)", () => {
+    const otherFilers = [
+      {
+        name: "Gawyn Trakand",
+        address: "Boston, MA",
+        identifyingNumber: "400-00-8888",
+        shareholder: true,
+      },
+    ];
+    const { field } = evaluate(factsWith({ otherFilers }));
+    expect(isGap(field("form-5471", "5.schedule_i.us_shareholder_name"))).toBe(true);
+
+    const officerOnly = [
+      {
+        name: "Gawyn Trakand",
+        address: "Boston, MA",
+        identifyingNumber: "400-00-8888",
+        officer: true,
+      },
+    ];
+    expect(
+      isGap(
+        evaluate(factsWith({ otherFilers: officerOnly })).field(
+          "form-5471",
+          "5.schedule_i.us_shareholder_name",
+        ),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("Schedule 1 fallback, holds, and Category 1a/1b line 6 (5471-F3, 5471-F47)", () => {
+  const no8992 = [...base.decisions, decision("decisions.scope.must_file_8992", false)];
+  const zeroIncome = {
+    incomeBlocked: false,
+    incomeUnblocked: false,
+    hasExtraordinaryDispositionAccount: false,
+  };
+
+  it("when lines 1-4 are $0 and Schedule P is waiting, Schedule 1 still files and lines 8z, 9, 10 wait (5471-F3)", () => {
+    const facts = factsWith({ shareholderIncome: zeroIncome }).filter(
+      (fact) => fact.key !== `${CORRIB}.schedule_p`,
+    );
+    const { files, value } = evaluate(facts, no8992);
+    expect(files("schedule-1")).toBe(true);
+    expect(value("schedule-1", "0.line.8z")).toBeUndefined();
+    expect(value("schedule-1", "0.line.9")).toBeUndefined();
+    expect(value("schedule-1", "0.line.10")).toBeUndefined();
+    expect(value("form-1040", "line.8")).toBeUndefined();
+    expect(value("form-1040", "line.9")).toBeUndefined();
+  });
+
+  it("when lines 1-4 are $0 and Schedule P line 6 is unsupported, Schedule 1 still files and surfaces the gap (5471-F3)", () => {
+    const facts = factsWith({ functionalCurrency: "ARS", shareholderIncome: zeroIncome });
+    const { files, field } = evaluate(facts, no8992);
+    expect(files("schedule-1")).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.8z"))).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.9"))).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.10"))).toBe(true);
+  });
+
+  it("Category 1a and 1b filers' Schedule P section 986(c) exchange gain reaches Schedule 1 line 8z (5471-F47)", () => {
+    for (const category of ["1a", "1b"] as const) {
+      const facts = factsWith({ categories: [category], shareholderIncome: undefined });
+      const { files, value } = evaluate(facts, no8992);
+      expect(files("schedule-1")).toBe(true);
+      expect(value("schedule-1", "0.line.8z")).toBe(640);
+      expect(value("schedule-1", "0.line.9")).toBe(640);
+      expect(value("form-1040", "line.8")).toBe(640);
+    }
+  });
+});
+
+describe("Form 8960 MAGI upper bound (5471-F5, 5471-F47)", () => {
+  const no8992 = [...base.decisions, decision("decisions.scope.must_file_8992", false)];
+  const zeroIncome = {
+    incomeBlocked: false,
+    incomeUnblocked: false,
+    hasExtraordinaryDispositionAccount: false,
+  };
+  const withWagesAndDividends = (facts: TaxFactRow[]) => [
+    ...facts.map((fact) =>
+      fact.category === "wages"
+        ? { ...fact, value: { ...(fact.value as Record<string, unknown>), box1: 180000 } }
+        : fact,
+    ),
+    row("investment_income", makeDividendFactKey("vanguard"), {
+      owner: "taxpayer",
+      payerName: "Vanguard",
+      box1a: 15000,
+      box1b: 15000,
+    }),
+  ];
+
+  it("does not suppress Form 8960 when Schedule P line 6 is waiting or unsupported (5471-F5)", () => {
+    const waitingFacts = withWagesAndDividends(
+      factsWith({ shareholderIncome: zeroIncome }).filter(
+        (fact) => fact.key !== `${CORRIB}.schedule_p`,
+      ),
+    );
+    expect(evaluate(waitingFacts, no8992).files("form-8960")).toBe(true);
+
+    const unsupportedFacts = withWagesAndDividends(
+      factsWith({ functionalCurrency: "ARS", shareholderIncome: zeroIncome }),
+    );
+    expect(evaluate(unsupportedFacts, no8992).files("form-8960")).toBe(true);
+  });
+
+  it("includes withoutCopy Schedule I amounts and floors negative dividends at 0 (5471-F5)", () => {
+    const withoutCopyFacts = withWagesAndDividends(
+      factsWith({
+        categories: [],
+        shareholderIncome: { ...zeroIncome, otherSubpartFIncome: 30000 },
+      }),
+    );
+    expect(
+      form5471IncomeUpperBound(makeResolverInputs({ facts: withoutCopyFacts, decisions: no8992 })),
+    ).toBeGreaterThanOrEqual(30000);
+    expect(evaluate(withoutCopyFacts, no8992).files("form-8960")).toBe(true);
+
+    const negDivFacts = factsWith({
+      shareholderIncome: { ...zeroIncome, otherSubpartFIncome: 10000, otherDividends: -20000 },
+    });
+    expect(
+      form5471IncomeUpperBound(
+        makeResolverInputs({ facts: negDivFacts, decisions: withoutScheduleP }),
+      ),
+    ).toBe(10000);
+  });
+
+  it("includes Category 1a/1b Schedule P exchange gain in Form 8960 MAGI upper bound (5471-F5, 5471-F47)", () => {
+    const cat1aFacts = factsWith({ categories: ["1a"], shareholderIncome: undefined });
+    expect(
+      form5471IncomeUpperBound(makeResolverInputs({ facts: cat1aFacts, decisions: no8992 })),
+    ).toBe(640);
+  });
+});
+
+describe("items 1b(1)–1b(3) identifier validation (5471-F8)", () => {
+  it("treats blank or whitespace-only EIN and reference ID as missing reference_id", () => {
+    const { missing, line } = evaluate(factsWith({ ein: "   ", referenceId: "  " }));
+    expect(missing).toContain(CORRIB);
+    expect(line("0.line.1b1_foreign_corporation_ein")).toBeUndefined();
+    expect(line("0.line.1b2_reference_id_number")).toBeUndefined();
+  });
+
+  it("rejects FOREIGNUS, APPLIED FOR, non-alphanumeric characters/spaces, and >50 char reference IDs", () => {
+    expect(
+      isGap(
+        evaluate(factsWith({ ein: "FOREIGNUS" })).field(
+          "form-5471",
+          "0.line.1b1_foreign_corporation_ein",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isGap(
+        evaluate(factsWith({ ein: "APPLIED FOR" })).field(
+          "form-5471",
+          "0.line.1b1_foreign_corporation_ein",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isGap(
+        evaluate(factsWith({ referenceId: "FOREIGNUS" })).field(
+          "form-5471",
+          "0.line.1b2_reference_id_number",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isGap(
+        evaluate(factsWith({ referenceId: "APPLIED FOR" })).field(
+          "form-5471",
+          "0.line.1b2_reference_id_number",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isGap(
+        evaluate(factsWith({ referenceId: "CORRIB-2023" })).field(
+          "form-5471",
+          "0.line.1b2_reference_id_number",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isGap(
+        evaluate(factsWith({ referenceId: "CORRIB 2023" })).field(
+          "form-5471",
+          "0.line.1b2_reference_id_number",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isGap(
+        evaluate(factsWith({ referenceId: "A".repeat(51) })).field(
+          "form-5471",
+          "0.line.1b2_reference_id_number",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isGap(
+        evaluate(factsWith({ previousReferenceIds: ["VALID1", "BAD-ID"] })).field(
+          "form-5471",
+          "0.line.1b3_previous_reference_id_numbers",
+        ),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("Schedule C functional currency column under DASTM (5471-F9)", () => {
+  it("prints and requires Schedule C functional currency column when functionalCurrency is USD and usesDastm is true", () => {
+    const withFlag = evaluate(factsWith({ functionalCurrency: "USD", usesDastm: true }));
+    expect(withFlag.line("2.schedule_c.1a_gross_receipts_sales_functional_currency")).toBe(640000);
+
+    const missingFunctional = evaluate(
+      factsWith({
+        functionalCurrency: "USD",
+        usesDastm: true,
+        incomeStatement: { grossReceipts: { usDollars: 723200 } },
+      }),
+    );
+    expect(missingFunctional.missing).toContain(CORRIB);
+    expect(
+      missingFunctional.line("2.schedule_c.1a_gross_receipts_sales_functional_currency"),
+    ).toBeUndefined();
+
+    const viaScheduleH = evaluate(
+      factsWith({ functionalCurrency: "USD" }).map((fact) =>
+        fact.key === makeForeignCorporationScheduleHFactKey("corrib-outdoor-supply")
+          ? { ...fact, value: { ...(fact.value as Record<string, unknown>), usesDastm: true } }
+          : fact,
+      ),
+    );
+    expect(viaScheduleH.line("2.schedule_c.1a_gross_receipts_sales_functional_currency")).toBe(
+      640000,
+    );
+  });
+});
+
+describe("Form 5713 Schedule C CFC international boycott subpart F guard (5471-F27)", () => {
+  const falionBoycottFacts = (taxEffect?: Record<string, unknown>) =>
+    falionScenario.facts
+      .filter((fact) => fact.key.startsWith("international_boycott."))
+      .map((fact) =>
+        taxEffect !== undefined && fact.key === INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY
+          ? { ...fact, value: taxEffect }
+          : fact,
+      );
+
+  const marillinBoycottFacts = () =>
+    marillinScenario.facts.filter((fact) => fact.key.startsWith("international_boycott."));
+
+  it("guards Schedule I line 1h, line 8n, and Schedule 1 fallback when Form 5713 Schedule C has CFC boycott income (factor method)", () => {
+    const no8992 = [...base.decisions, decision("decisions.scope.must_file_8992", false)];
+    const zeroIncome = {
+      incomeBlocked: false,
+      incomeUnblocked: false,
+      hasExtraordinaryDispositionAccount: false,
+    };
+    const noDistributionsP = row(
+      "foreign",
+      makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
+      { categories: [{ code: "GEN" }] },
+    );
+    const facts = factsWith({ shareholderIncome: zeroIncome }, falionBoycottFacts())
+      .filter((fact) => fact.key !== `${CORRIB}.schedule_p`)
+      .concat(noDistributionsP);
+
+    const { files, field } = evaluate(facts, no8992);
+    expect(files("form-5713-schedule-c")).toBe(true);
+    expect(isGap(field("form-5471", "5.schedule_i.1h_other_subpart_f_income"))).toBe(true);
+    expect(files("schedule-1")).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(true);
+  });
+
+  it("guards Schedule I line 1h and line 8n under specific attribution method (line 3b > 0)", () => {
+    const facts = factsWith({}, marillinBoycottFacts());
+    const { files, field } = evaluate(facts);
+    expect(files("form-5713-schedule-c")).toBe(true);
+    expect(isGap(field("form-5471", "5.schedule_i.1h_other_subpart_f_income"))).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(true);
+  });
+
+  it("does not guard when Form 5713 Schedule C CFC boycott income is $0", () => {
+    const facts = factsWith(
+      {},
+      falionBoycottFacts({ cfcTotalIncomeShare: 100000, cfcIncludedIncomeShare: 100000 }),
+    );
+    const { files, field } = evaluate(facts);
+    expect(files("form-5713-schedule-c")).toBe(true);
+    expect(isGap(field("form-5471", "5.schedule_i.1h_other_subpart_f_income"))).toBe(false);
+    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(false);
   });
 });

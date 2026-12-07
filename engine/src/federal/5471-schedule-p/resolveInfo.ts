@@ -13,13 +13,17 @@ import type { Form5471SchedulePFilingInfo } from "./filingInfo.js";
 export function resolve5471SchedulePInfo(inputs: ResolverInputs): Form5471SchedulePFilingInfo {
   const totals = schedulePTotals(inputs);
   const corporations = totals?.corporations ?? [];
+  const hasWithoutCopyGap = totals?.withoutCopyGap !== undefined;
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_5471_schedule_p",
     fallbacks: [
       {
-        rule: `fallback: ${corporations.length} Form 5471 copy(ies) of a Category 1a, 1b, 4, 5a or 5b filer`,
-        value: corporations.length > 0,
-        triggeredByFactKeys: corporations.map((each) => each.factKey),
+        rule: `fallback: ${corporations.length} Form 5471 copy(ies) of a Category 1a, 1b, 4, 5a or 5b filer${hasWithoutCopyGap ? " (or withoutCopy PTEP data)" : ""}`,
+        value: corporations.length > 0 || hasWithoutCopyGap,
+        triggeredByFactKeys: [
+          ...corporations.map((each) => each.factKey),
+          ...(totals?.withoutCopyKeys ?? []),
+        ],
       },
     ],
   });

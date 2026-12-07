@@ -112,6 +112,14 @@ export interface ForeignCorporationFactValue {
   businessActivity: string;
   /* ISO 4217: "EUR", "USD" (::item-h-person-s-on-whose-behalf-this::b08). */
   functionalCurrency: string;
+  /*
+   * The dollar approximate separate transactions method (26 CFR 1.985-3): even
+   * when functionalCurrency is "USD", Schedule C still requires local
+   * hyperinflationary currency amounts in its Functional Currency column
+   * (irs-5471-inst-2025::sec::schedule-c::b01). Absent: no (Schedule H's own
+   * usesDastm flag is also checked).
+   */
+  usesDastm?: boolean;
 
   /* Line 2a, if any: name, address and identifying number of the U.S. branch office or agent. */
   usBranchOrAgent?: string;

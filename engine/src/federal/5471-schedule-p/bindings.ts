@@ -54,10 +54,20 @@ const SANCTIONED_COUNTRY_CODE = "901j";
 const headerBindings: Record<string, Fn> = {
   "0.header.filer_name": fromCopy((copy, info) => filerName(copy.corporation, info)),
   "0.header.filer_identifying_number": fromCopy((copy, info) => filerSsn(copy.corporation, info)),
-  "0.header.shareholder_name": fromCopy((copy, info) => filerName(copy.corporation, info)),
-  "0.header.shareholder_identifying_number": fromCopy((copy, info) =>
-    filerSsn(copy.corporation, info),
-  ),
+  "0.header.shareholder_name": (_, info) => {
+    const copy = copyOf(info);
+    if (copy === undefined) return info.form5471ScheduleP?.withoutCopyGap as never;
+    return (copy.itemHGap ??
+      info.form5471ScheduleP?.withoutCopyGap ??
+      filerName(copy.corporation, info)) as never;
+  },
+  "0.header.shareholder_identifying_number": (_, info) => {
+    const copy = copyOf(info);
+    if (copy === undefined) return info.form5471ScheduleP?.withoutCopyGap as never;
+    return (copy.itemHGap ??
+      info.form5471ScheduleP?.withoutCopyGap ??
+      filerSsn(copy.corporation, info)) as never;
+  },
   "0.header.foreign_corporation_name": fromCopy((copy) => copy.corporation.fact.name),
   "0.header.foreign_corporation_ein": fromCopy((copy) => copy.corporation.fact.ein),
   "0.header.reference_id_number": fromCopy((copy) => copy.corporation.fact.referenceId),

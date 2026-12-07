@@ -30,23 +30,23 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 6, Functional currency column — Tested income (loss) (line 4 minus line 5)
       "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_functional_currency": 220750,
       // Line 6, U.S. dollars column — Tested income (loss) (line 4 minus line 5)
-      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 290843,
+      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 290958,
       // Line 7, Functional currency column — Tested foreign income taxes
       "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_functional_currency": 31250,
       // Line 7, U.S. dollars column — Tested foreign income taxes
-      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars": 41173,
+      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars": 41189,
       // Line 9a — Interest expense included on line 5
       "form-5471-schedule-i-1.0.line.9a_interest_expense_on_line_5": 18000,
       // Line 9d, Functional currency column — Tested interest expense (line 9a minus the sum of li
       "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_functional_currency": 18000,
       // Line 9d, U.S. dollars column — Tested interest expense (line 9a minus the sum of line 9b a
-      "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars": 23715,
+      "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars": 23725,
     },
   },
   "form-8992-schedule-a": {
     engineFields: {
       // Row 1, column (c) — Tested Income
-      "form-8992-schedule-a.0.line.row_1_col_c": 290843,
+      "form-8992-schedule-a.0.line.row_1_col_c": 290958,
       // Row 1, column (e) — Pro Rata Share of Tested Income
       "form-8992-schedule-a.0.line.row_1_col_e": 34901,
       // Row 1, column (j) — Pro Rata Share of Tested Interest Expense
@@ -54,7 +54,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Row 1, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Li
       "form-8992-schedule-a.0.line.row_1_col_l": 34901,
       // Line 1, column (c) — Totals: Tested Income
-      "form-8992-schedule-a.0.line.total_col_c": 290843,
+      "form-8992-schedule-a.0.line.total_col_c": 290958,
       // Line 1, column (e) — Totals: Pro Rata Share of Tested Income
       "form-8992-schedule-a.0.line.total_col_e": 34901,
       // Line 1, column (j) — Totals: Pro Rata Share of Tested Interest Expense

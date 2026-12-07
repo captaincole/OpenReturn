@@ -6,6 +6,7 @@
  */
 
 import { filerName, filerSsn, usDate } from "../5471/printed.js";
+import { codeGap } from "./copies.js";
 import { checked, fromCopy, type Bindings } from "./copy.js";
 
 /* The category codes of the Form 1118 instructions (irs-1118-inst-2025::sec::code-category-of-income::b01). */
@@ -18,7 +19,9 @@ function corporationBindings(page: number): Bindings {
     [`${page}.header.foreign_corporation_name`]: fromCopy((copy) => copy.corporation.fact.name),
     [`${page}.header.foreign_corporation_ein`]: fromCopy((copy) => copy.corporation.fact.ein),
     [`${page}.header.reference_id_number`]: fromCopy((copy) => copy.corporation.fact.referenceId),
-    [`${page}.header.a_separate_category_code`]: fromCopy((copy) => copy.heading?.code),
+    [`${page}.header.a_separate_category_code`]: fromCopy(
+      (copy) => codeGap(copy.heading?.code) ?? copy.heading?.code,
+    ),
     // Line b only with code 901j, line c only with an RBT code (::instructions-for-separate-schedules::b04).
     [`${page}.header.b_sanctioned_country_code`]: fromCopy((copy) =>
       copy.heading?.code === SANCTIONED_CODE ? copy.heading.sanctionedCountry : undefined,

@@ -7,7 +7,7 @@ import { assumedNone, unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
 import { scheduleOneLine4FromForm4684 } from "../4684/receivers.js";
 import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
-import { form5471Line8n } from "../5471/receivers.js";
+import { form5471Line8n, form5471Line9Hold } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
 import { archerMsaOtherIncome } from "../8853/otherIncome.js";
 import { files8853, form8853Total } from "../8853/results.js";
@@ -111,6 +111,7 @@ export function register(): void {
           line8pHold(form, info) ??
           foreignExclusionHold(form, info) ??
           canceledDebtHold(info) ??
+          form5471Line9Hold(info) ??
           form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
@@ -182,6 +183,7 @@ export function register(): void {
           line8pHold(form, info) ??
           foreignExclusionHold(form, info) ??
           canceledDebtHold(info) ??
+          form5471Line9Hold(info) ??
           form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
