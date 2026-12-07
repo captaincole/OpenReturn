@@ -32,7 +32,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 ### 3. Code 162 uses the limit first
 
 - Source: "Business credits should be applied against 'net tax' before other credits" (`::credit-limitation::b01`). Line 4 is the first row of Schedule P (540) Part III.
-- Done: no other business credit has used the limit before code 162. A later business credit (FTB 3801-CR's research credit, Section B2) does not count this credit against the limit: that is the open item 8 of `3801-cr/QUESTIONS.md`.
+- Done: no other business credit has used the limit before code 162. Schedule P (540) counts line 4 column (b) against the shared $5,000,000 limitation before Section A2 and Section B2 business credits, including FTB 3801-CR's research credit (`schedule-p/businessCreditLimit.ts`, `schedule-p/sectionA2.ts`, `schedule-p/sectionB2.ts`; `3801-cr/QUESTIONS.md` item 8).
 - Dollars: only when the business credits together are above $5,000,000.
 
 ### 4. The FTB 3870 election is one answer for the return
