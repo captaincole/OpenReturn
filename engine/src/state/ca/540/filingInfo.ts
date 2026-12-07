@@ -40,7 +40,10 @@ export interface Form540FilingInfo
   extends
     BaseFilingInfo,
     Pick<Schedule8812FilingInfo, "dependents">,
-    Pick<Form3568FilingInfo, "form3568NoIdDependentKeys" | "form3568IneligibleDependentKeys">,
+    Pick<
+      Form3568FilingInfo,
+      "form3568NoIdDependentKeys" | "form3568IneligibleDependentKeys" | "form3568DocumentGaps"
+    >,
     Pick<ScheduleAFilingInfo, "increasedStandardDeduction" | "disasterLossGap">,
     Omit<Form3514FilingInfo, keyof BaseFilingInfo>,
     Pick<Form3803FilingInfo, "form3803Totals">,

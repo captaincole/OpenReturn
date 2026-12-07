@@ -3,6 +3,7 @@
 import type { BindingFn } from "../../../defineForm.js";
 import type { DependentFactValue } from "../../../facts/kinds/dependents.js";
 import { sum } from "../../../money.js";
+import { unsupported } from "../../../types.js";
 import { SSN, ssn } from "../../../values.js";
 import { bornAndDiedIn } from "../3568/lines.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
@@ -180,12 +181,14 @@ function dependentTin(dep: DependentFactValue | undefined) {
   return raw === undefined ? undefined : ssn(raw);
 }
 
-/* The SSN or ITIN; "Died" or "no id" without one; blank while FTB 3568's answers are missing. */
+/* The SSN or ITIN; "Died" or "no id" without one; gap on invalid FTB 3568 documentation; blank while answers wait. */
 function dependentIdCell(row: DependentRow, info: Form540FilingInfo) {
   const found = dependentRowOf(row, info);
   const tin = dependentTin(found?.dependent);
   if (tin !== undefined || found === undefined) return tin;
   if (bornAndDiedIn(found.dependent, TAX_YEAR)) return DIED;
+  const docGap = info.form3568DocumentGaps?.[found.factKey];
+  if (docGap !== undefined) return unsupported(docGap);
   return info.form3568NoIdDependentKeys?.includes(found.factKey) ? NO_ID : undefined;
 }
 
@@ -221,8 +224,12 @@ export const line10DependentExemptionCount: Form540Line<"line.10_dependent_exemp
   _,
   info,
 ) => {
-  const listed = californiaDependents(info).length;
-  return listed > 0 ? listed : undefined;
+  const listed = californiaDependents(info);
+  const docGap = listed
+    .map((row) => info.form3568DocumentGaps?.[row.factKey])
+    .find((reason) => reason !== undefined);
+  if (docGap !== undefined) return unsupported(docGap);
+  return listed.length > 0 ? listed.length : undefined;
 };
 
 export const line10DependentExemptionAmount: Form540Line<"line.10_dependent_exemption_amount"> = (

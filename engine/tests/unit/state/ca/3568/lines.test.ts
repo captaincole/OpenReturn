@@ -11,6 +11,7 @@ import {
   bornAndDiedIn,
   citizenshipLine,
   documentBoxChecked,
+  documentEligibilityError,
   firstDocument,
   nameAtBirthLine,
   qualifiesForForm3568,
@@ -167,5 +168,127 @@ describe("FTB 3568 answers a filed form needs", () => {
         schoolOrCompany: undefined,
       }),
     ).toBe(true);
+  });
+});
+
+describe("FTB 3568 supporting documentation eligibility (3568-F4)", () => {
+  const adult = { dob: "04/22/1999", fullTimeStudent: false };
+  const teenNonStudent = { dob: "05/15/2009", fullTimeStudent: false }; // age 16
+  const teenStudent = { dob: "05/15/2009", fullTimeStudent: true }; // age 16
+  const child10 = { dob: "05/15/2015", fullTimeStudent: false }; // age 10
+  const child5 = { dob: "05/15/2020", fullTimeStudent: false }; // age 5
+  const child6 = { dob: "05/15/2019", fullTimeStudent: false }; // age 6
+  const college23 = { dob: "05/15/2002", fullTimeStudent: true }; // age 23
+  const student24 = { dob: "05/15/2001", fullTimeStudent: true }; // age 24
+
+  it("accepts valid documentation combinations", () => {
+    expect(
+      documentEligibilityError(adult, [
+        { type: "passport", issuedBy: "Mexico", expirationDate: "01/01/2026" },
+      ]),
+    ).toBeUndefined();
+    expect(
+      documentEligibilityError(adult, [{ type: "uscis", issuedBy: "USCIS", number: "A012345678" }]),
+    ).toBeUndefined();
+    expect(
+      documentEligibilityError(adult, [
+        { type: "birth_certificate", issuedBy: "Mexico" },
+        { type: "drivers_license", issuedBy: "Baja California, Mexico" },
+      ]),
+    ).toBeUndefined();
+    expect(
+      documentEligibilityError(child10, [{ type: "birth_certificate", issuedBy: "Mexico" }]),
+    ).toBeUndefined();
+    expect(
+      documentEligibilityError(teenStudent, [{ type: "birth_certificate", issuedBy: "Mexico" }]),
+    ).toBeUndefined();
+    expect(
+      documentEligibilityError(teenNonStudent, [
+        { type: "birth_certificate", issuedBy: "Mexico" },
+        { type: "drivers_license", issuedBy: "Baja California, Mexico" },
+      ]),
+    ).toBeUndefined();
+    expect(
+      documentEligibilityError(child5, [
+        { type: "birth_certificate", issuedBy: "Mexico" },
+        { type: "other", subtype: "medical_records", issuedBy: "Hospital General, Tijuana" },
+      ]),
+    ).toBeUndefined();
+    expect(
+      documentEligibilityError(college23, [
+        { type: "other", subtype: "school_records", issuedBy: "UABC, Tijuana" },
+        { type: "drivers_license", issuedBy: "Baja California, Mexico" },
+      ]),
+    ).toBeUndefined();
+  });
+
+  it("rejects documents with pre-2026 expiration dates", () => {
+    expect(
+      documentEligibilityError(adult, [
+        { type: "passport", issuedBy: "Mexico", expirationDate: "06/15/2020" },
+      ]),
+    ).toContain("expired before 2026");
+    expect(
+      documentEligibilityError(adult, [
+        { type: "passport", issuedBy: "Mexico", expirationDate: "12/31/2025" },
+      ]),
+    ).toContain("expired before 2026");
+  });
+
+  it("rejects driver's license alone (identity only, never foreign status)", () => {
+    expect(
+      documentEligibilityError(adult, [{ type: "drivers_license", issuedBy: "California" }]),
+    ).toContain("foreign status");
+    expect(
+      documentEligibilityError(child10, [
+        { type: "drivers_license", issuedBy: "Baja California, Mexico" },
+      ]),
+    ).toContain("foreign status");
+  });
+
+  it("requires a passport or civil birth certificate for dependents under age 18", () => {
+    expect(documentEligibilityError(child10, [{ type: "uscis", issuedBy: "USCIS" }])).toContain(
+      "under age 18",
+    );
+    expect(
+      documentEligibilityError(child5, [
+        { type: "other", subtype: "medical_records", issuedBy: "Hospital General, Tijuana" },
+      ]),
+    ).toContain("under age 18");
+  });
+
+  it("requires a photograph unless under age 14, or under age 18 if a student", () => {
+    expect(
+      documentEligibilityError(adult, [{ type: "birth_certificate", issuedBy: "Mexico" }]),
+    ).toContain("photograph");
+    expect(
+      documentEligibilityError(teenNonStudent, [{ type: "birth_certificate", issuedBy: "Mexico" }]),
+    ).toContain("photograph");
+    expect(
+      documentEligibilityError(college23, [
+        { type: "other", subtype: "school_records", issuedBy: "UABC, Tijuana" },
+      ]),
+    ).toContain("photograph");
+  });
+
+  it("enforces age and student limits on medical records (< 6) and school records (< 24 student)", () => {
+    expect(
+      documentEligibilityError(child6, [
+        { type: "birth_certificate", issuedBy: "Mexico" },
+        { type: "other", subtype: "medical_records", issuedBy: "Hospital General, Tijuana" },
+      ]),
+    ).toContain("under age 6");
+    expect(
+      documentEligibilityError(student24, [
+        { type: "other", subtype: "school_records", issuedBy: "UABC, Tijuana" },
+        { type: "drivers_license", issuedBy: "Baja California, Mexico" },
+      ]),
+    ).toContain("under age 24");
+    expect(
+      documentEligibilityError({ dob: "05/15/2005", fullTimeStudent: false }, [
+        { type: "other", subtype: "school_records", issuedBy: "UABC, Tijuana" },
+        { type: "drivers_license", issuedBy: "Baja California, Mexico" },
+      ]),
+    ).toContain("student under age 24");
   });
 });
