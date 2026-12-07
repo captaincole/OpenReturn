@@ -133,7 +133,24 @@ export const CA_ENTERPRISE_ZONE_KEYS = {
    * A number; 0 when none.
    */
   hiringCreditCarryover: "prior_year.ca_enterprise_zone_hiring_credit_carryover",
-  /* Schedule Z line 9B column (b), last year's line 9B column (g). A number; 0 when none. */
+  /*
+   * Earliest taxable year in which any portion of the prior-year hiring credit
+   * carryover was generated (an integer year before 2025, e.g. 2016). Required
+   * whenever hiringCreditCarryover > 0 to check the 10-year carryover period
+   * (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01): pre-2015
+   * carryovers expired before 2025 absent prior $5,000,000-limit extensions,
+   * and 2015 carryovers reach their final year in 2025 and cannot carry past
+   * 2025 on Schedule Z line 8B column (g).
+   */
+  hiringCreditOriginationYear: "prior_year.ca_enterprise_zone_hiring_credit_origination_year",
+  /*
+   * Schedule Z line 9B column (b), last year's line 9B column (g). A number; 0
+   * when none. All EZs were repealed as of January 1, 2014 and no sales or use
+   * tax credit could be generated after 2013
+   * (ca-3805z-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01),
+   * so any positive carryover in 2025 is past its 10-year period absent prior
+   * $5,000,000-limit extensions (::ez-credits-carryover-period::b01).
+   */
   salesTaxCreditCarryover: "prior_year.ca_enterprise_zone_sales_tax_credit_carryover",
   /* Worksheet II column (b): a list of CaEnterpriseZoneNolCarryover. An empty list: none. */
   nolCarryovers: "prior_year.ca_enterprise_zone_nol_carryovers",

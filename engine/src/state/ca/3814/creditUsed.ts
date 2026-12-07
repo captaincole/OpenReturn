@@ -22,8 +22,8 @@ export type ReadField = (fieldId: string) => unknown;
 export type Info = Form3814FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
-/* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
-const LAST_SECTION_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_SECTION_A2_LINE = 9;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3814 = (info: BaseFilingInfo) => files(info, "form-3814");
@@ -44,7 +44,10 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3814-inst-2025::sec::d-limitations::b03), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit and FTB 3554's New Employment Credit fill Schedule P (540) Section A2 lines 6 to 8, so code 238 goes on line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before it (FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit and FTB 3554's New Employment Credit), so code 238 needs a continuation statement, which the engine does not write.",
+);
+const PRE_2019_CARRYOVER = unsupported(
+  "The prior-year carryover on FTB 3814 Part II line 4 includes a credit generated before January 1, 2019, which carries over for seven years (ca-3814-inst-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.88.5::f) — so 2017 credits expired after 2024 and 2018 credits expire after 2025 — and may also have been extended by prior $5,000,000 business credit limitation years (ca-rtc-2025::sec::s17039.4::i); the engine does not track carryover origination years or extensions.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -79,6 +82,14 @@ export interface FreshFruitLines {
   line5: number;
 }
 
+/* Part II line 4 as stated, or a gap when it includes a pre-2019 credit; undefined while it waits. */
+export function freshFruitCarryover(info: Form3814FilingInfo): number | Unsupported | undefined {
+  const carryover = info.freshFruitCarryover;
+  if (carryover === undefined) return undefined;
+  if (info.freshFruitCarryoverPre2019 === true && carryover > 0) return PRE_2019_CARRYOVER;
+  return line4(carryover);
+}
+
 /*
  * Undefined while an amount waits. Line 1 adds every donation, those on later
  * copies of the form too (copies.ts).
@@ -88,12 +99,12 @@ export function freshFruitLines(
 ): FreshFruitLines | Unsupported | undefined {
   const values = donationValues(info);
   const credits = passThroughCredits(info);
-  const carryover = info.freshFruitCarryover;
-  if (values === undefined || credits === undefined || carryover === undefined) return undefined;
+  const prior = freshFruitCarryover(info);
+  if (values === undefined || credits === undefined || prior === undefined) return undefined;
+  if (isGap(prior)) return prior;
   const line1 = partILine2(values);
   const own = line2(line1);
   const passThrough = line3(credits);
-  const prior = line4(carryover);
   return {
     line1,
     line2: own,

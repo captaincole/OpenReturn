@@ -10,6 +10,7 @@ import {
 } from "../../facts/index.js";
 import {
   agreesToBoycott,
+  controlledCorporationCooperated,
   readInternationalBoycottReport,
 } from "../../facts/kinds/internationalBoycott.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
@@ -264,6 +265,9 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
 const BOYCOTT_GAP = (waitingFor: readonly string[]) =>
   `The international boycott report (Form 5713 line 12) shows a boycott agreement, so the foreign tax credit must be reduced by the international boycott factor or by the taxes attributable to the boycott (irs-1116-inst-2025::sec::line-12-2::b04, b05), figured on Schedules A or B and C (Form 5713), and they wait for ${waitingFor.length > 0 ? waitingFor.join(", ") : "their answers"}.`;
 
+const CONTROLLED_CORP_BOYCOTT_GAP =
+  "Form 5713 line 7e reports that a section 304(c)-controlled corporation outside this report participated in or cooperated with an international boycott, which is presumed to be participation or cooperation by the controlling person under IRC § 999(e)(1) and requires reducing the foreign tax credit under IRC § 908(a); the engine has no fact for rebuttal or that corporation's boycott operations.";
+
 const attributableGap = (category: string) =>
   `Schedule B (Form 5713) attributes ${category} category foreign taxes to the boycott that are more than the ${category} category foreign taxes the return claims, so line 12 cannot take them (irs-5713-schc-form-2025::sec::line-2b::b01).`;
 
@@ -307,7 +311,12 @@ function boycottOf(
   filesForm: boolean,
 ): Pick<ForeignTaxInfo, "boycottGap" | "boycottReduction" | "boycottWaitingFor"> {
   const { report } = readInternationalBoycottReport(inputs.facts);
-  if (report === undefined || !agreesToBoycott(report.value)) return {};
+  if (report === undefined) return {};
+  if (!agreesToBoycott(report.value)) {
+    return controlledCorporationCooperated(report.value)
+      ? { boycottGap: CONTROLLED_CORP_BOYCOTT_GAP }
+      : {};
+  }
   const outcome = boycottCreditReductionOf(inputs, claimedCategories(sources, filesForm));
   if ("gap" in outcome) return { boycottGap: outcome.gap };
   if ("waitingFor" in outcome) {

@@ -206,4 +206,66 @@ describe("Schedule A schedules: one per boycott, joined to the report by operati
       ]),
     ).toContain("one boycotted country");
   });
+
+  it("5713-schedule-a-F3: waits for unlisted line 10 (other_boycott) operations when a non-Israel schedule files", () => {
+    const twoOther: InternationalBoycottReportValue = {
+      ...report,
+      operations: [...report.operations, operation("az-2", "other_boycott", "Azerbaijan")],
+    };
+    const waiting = scheduleACopies(twoOther, {
+      schedules: [{ boycottedCountry: "Armenia", operations: [amounts("az", 10, 20, 30)] }],
+      ...denominator,
+    });
+    expect(waiting).toEqual({ waitingFor: ["az-2"] });
+
+    const rebutted = scheduleACopies(twoOther, {
+      schedules: [
+        {
+          boycottedCountry: "Armenia",
+          operations: [amounts("az", 10, 20, 30), { operationId: "az-2", rebutted: true }],
+        },
+      ],
+      ...denominator,
+    });
+    expect("copies" in rebutted).toBe(true);
+  });
+
+  it("5713-schedule-a-F4: excludes outsideBoycottingCountry operations from presumption while allowing explicit inclusion", () => {
+    const withOutside: InternationalBoycottReportValue = {
+      entities: [],
+      operations: [
+        operation("sa", "listed_israel", "Saudi Arabia"),
+        { ...operation("uk-rel", "listed_israel", "Saudi Arabia"), outsideBoycottingCountry: true },
+        operation("az", "other_boycott", "Azerbaijan"),
+        { ...operation("fr-rel", "other_boycott", "Azerbaijan"), outsideBoycottingCountry: true },
+      ],
+      requests: [],
+    };
+    const omitted = scheduleACopies(withOutside, {
+      schedules: [
+        { boycottedCountry: "Israel", operations: [amounts("sa", 10, 0, 0)] },
+        { boycottedCountry: "Armenia", operations: [amounts("az", 5, 0, 0)] },
+      ],
+      ...denominator,
+    });
+    expect("copies" in omitted).toBe(true);
+    if (!("copies" in omitted)) return;
+    expect(omitted.copies[0].rows.map((row) => row.operationId)).toEqual(["sa"]);
+    expect(omitted.copies[1].rows.map((row) => row.operationId)).toEqual(["az"]);
+
+    // Explicitly including a boycott-connected outside operation still works
+    const included = scheduleACopies(withOutside, {
+      schedules: [
+        {
+          boycottedCountry: "Israel",
+          operations: [amounts("sa", 10, 0, 0), amounts("uk-rel", 20, 0, 0)],
+        },
+      ],
+      ...denominator,
+    });
+    expect("copies" in included).toBe(true);
+    if (!("copies" in included)) return;
+    expect(included.copies[0].rows.map((row) => row.operationId)).toEqual(["sa", "uk-rel"]);
+    expect(included.copies[0].lines.line1).toBe(30);
+  });
 });

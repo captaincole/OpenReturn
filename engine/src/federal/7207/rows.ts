@@ -41,6 +41,9 @@ const MORE_VESSELS_GAP = `More than ${VESSEL_ROWS} related offshore wind vessels
 const INVERTER_GAP = (component: string, watts: number) =>
   `An inverter of ${watts} watts (ac) is not a ${component.split("_").join(" ")} by its capacity (irs-7207-inst-2025::sec::line-3-2::b01, ::b02): state it on the line its capacity fits.`;
 
+const APPENDIX_C_GAP =
+  "Purchased direct or indirect material costs for electrode active materials (line 4a) or applicable critical minerals (line 6a) require attached signed Appendix C supplier certifications with supplier EINs (26 CFR sections 1.45X-3(e)(2)(iv)(C), 1.45X-4(c)(4)), which the engine does not generate.";
+
 /* The first group whose capacity is outside its inverter line's range (components.ts), or undefined. */
 function misplacedInverter(
   component: CapacityComponent,
@@ -72,10 +75,27 @@ function vesselTotal(facility: Facility): ColumnD {
   return dollarTotal(vessels.map((vessel) => vessel.salesPrice));
 }
 
+/* Line 4a column (d); blank with no electrode active material costs. */
+function electrodeTotal(facility: Facility): ColumnD {
+  const costs = facility.electrodeActiveMaterialCosts;
+  if (costs === undefined) return undefined;
+  if (costs > 0 && facility.includesPurchasedMaterialCosts === true) {
+    return unsupported(APPENDIX_C_GAP);
+  }
+  return roundDollars(costs);
+}
+
 /* Part IV line 74, line 6a column (d); blank with no mineral. */
 function mineralTotal(facility: Facility): ColumnD {
   const costs = Object.values(facility.criticalMineralCosts ?? {});
-  return costs.length === 0 ? undefined : dollarTotal(costs);
+  if (costs.length === 0) return undefined;
+  if (
+    costs.some((cost) => cost !== undefined && cost > 0) &&
+    facility.includesPurchasedMaterialCosts === true
+  ) {
+    return unsupported(APPENDIX_C_GAP);
+  }
+  return dollarTotal(costs);
 }
 
 function columnDOf(row: ComponentRow, facility: Facility): ColumnD {
@@ -95,7 +115,7 @@ function columnDOf(row: ComponentRow, facility: Facility): ColumnD {
     case "vessels":
       return vesselTotal(facility);
     case "electrode_costs":
-      return roundDollars(facility.electrodeActiveMaterialCosts);
+      return electrodeTotal(facility);
     case "critical_minerals":
       return mineralTotal(facility);
     case "metallurgical_coal":

@@ -7,9 +7,11 @@
 import { describe, expect, it } from "vitest";
 import {
   freshFruitA2Count,
+  freshFruitCarryover,
   freshFruitCreditOffered,
   freshFruitCreditUsed,
   freshFruitLines,
+  freshFruitScheduleLine,
   type Info,
 } from "../../../../../src/state/ca/3814/creditUsed.js";
 import {
@@ -82,6 +84,85 @@ describe("FTB 3814 credit used", () => {
   it("is a gap when Schedule P (540) does not file", () => {
     expect(reasonOf(freshFruitCreditUsed(taxOf(9000), info()))).toContain("Schedule P (540)");
   });
+
+  it("places code 238 on Schedule P (540) Section A2 line 9 when three credits precede it (3814-F1)", () => {
+    const threePreceding = {
+      ...info({}, ["form-3814", "form-540", "schedule-p", "form-3541", "form-3831"]),
+      filmCertificates: [
+        {
+          factKey: "film-1",
+          certificateNumber: 2500,
+          yearIssued: 2023,
+          copyrightRegistrationNumber: "PAu-2500",
+          source: "generated",
+          credit: 0,
+          carryover: 100,
+          appliedToSalesAndUseTax: 0,
+          soldToOthers: 0,
+          throughDisregardedEntity: false,
+          refundableElection: false,
+        },
+        {
+          factKey: "film-2",
+          certificateNumber: 5500,
+          yearIssued: 2023,
+          copyrightRegistrationNumber: "PAu-5500",
+          source: "generated",
+          credit: 0,
+          carryover: 200,
+          appliedToSalesAndUseTax: 0,
+          soldToOthers: 0,
+          throughDisregardedEntity: false,
+          refundableElection: false,
+        },
+      ],
+      form3831: { businessStated: false, passThroughRows: [], carryover: 300 },
+    } as unknown as Info;
+    const read = (fieldId: string) =>
+      fieldId === "schedule-p.2.part3.9_credit_used_col_b" ? 1500 : taxOf(9000)(fieldId);
+    expect(freshFruitScheduleLine(read, threePreceding)).toBe(9);
+    expect(freshFruitCreditUsed(read, threePreceding)).toBe(1500);
+  });
+
+  it("reports a continuation-statement gap when four Section A2 credits precede code 238 (3814-F1)", () => {
+    const fourPreceding = {
+      ...info({}, ["form-3814", "form-540", "schedule-p", "form-3541", "form-3831", "form-3554"]),
+      filmCertificates: [
+        {
+          factKey: "film-1",
+          certificateNumber: 2500,
+          yearIssued: 2023,
+          copyrightRegistrationNumber: "PAu-2500",
+          source: "generated",
+          credit: 0,
+          carryover: 100,
+          appliedToSalesAndUseTax: 0,
+          soldToOthers: 0,
+          throughDisregardedEntity: false,
+          refundableElection: false,
+        },
+        {
+          factKey: "film-2",
+          certificateNumber: 5500,
+          yearIssued: 2023,
+          copyrightRegistrationNumber: "PAu-5500",
+          source: "generated",
+          credit: 0,
+          carryover: 200,
+          appliedToSalesAndUseTax: 0,
+          soldToOthers: 0,
+          throughDisregardedEntity: false,
+          refundableElection: false,
+        },
+      ],
+      form3831: { businessStated: false, passThroughRows: [], carryover: 300 },
+      form3554: { businessStated: false, passThroughRows: [], carryover: 400 },
+    } as unknown as Info;
+    expect(reasonOf(freshFruitScheduleLine(taxOf(9000), fourPreceding))).toContain("lines 6 to 9");
+    expect(reasonOf(freshFruitCreditUsed(taxOf(9000), fourPreceding))).toContain(
+      "continuation statement",
+    );
+  });
 });
 
 describe("FTB 3814 lines from the filing info", () => {
@@ -102,17 +183,45 @@ describe("FTB 3814 lines from the filing info", () => {
   it("waits while a row's value waits", () => {
     expect(freshFruitLines(info({ freshFruitDonations: [{ factKey: "a" }] }))).toBeUndefined();
   });
+
+  it("blocks line 4 and line 5 with a pre-2019 carryover while keeping deduction reduction computable (3814-F2)", () => {
+    const pre2019 = info({
+      freshFruitCarryover: 2000,
+      freshFruitCarryoverPre2019: true,
+    });
+    expect(reasonOf(freshFruitCarryover(pre2019))).toContain("s17053.88.5::f");
+    expect(reasonOf(freshFruitLines(pre2019))).toContain("s17039.4::i");
+    expect(reasonOf(freshFruitCreditOffered(taxOf(9000), pre2019))).toContain("2019");
+    expect(freshFruitDeductionReduction(pre2019, "line6")).toBe(1500);
+    expect(
+      freshFruitCarryover(info({ freshFruitCarryover: 0, freshFruitCarryoverPre2019: true })),
+    ).toBe(0);
+  });
 });
 
 describe("FTB 3814 deduction reduction", () => {
-  it("Schedule F reduces line 6 by line 2; Schedule C line 3; the K-1 credit line 5", () => {
+  it("Schedule F reduces line 6 by line 2; Schedule C line 3; K-1 line 3 returns 0 on line 5 (3814-F9)", () => {
     const farm = info({ freshFruitPassThroughRows: [{ factKey: "k", credit: 80 }] });
     expect(freshFruitDeductionReduction(farm, "line6")).toBe(1500);
     expect(freshFruitDeductionReduction(farm, "line3")).toBe(0);
-    expect(freshFruitDeductionReduction(farm, "line5")).toBe(80);
+    expect(freshFruitDeductionReduction(farm, "line5")).toBe(0);
     const business = info({ freshFruitDeductedOn: "schedule_c" });
     expect(freshFruitDeductionReduction(business, "line3")).toBe(1500);
     expect(freshFruitDeductionReduction(business, "line6")).toBe(0);
+  });
+
+  it("caps the Schedule C/F reduction at actual deducted cost when provided (3814-F4)", () => {
+    const cappedFarm = info({ freshFruitDeductedCost: 900 });
+    expect(freshFruitDeductionReduction(cappedFarm, "line6")).toBe(900);
+    const cappedBusiness = info({
+      freshFruitDeductedOn: "schedule_c",
+      freshFruitDeductedCost: 900.4,
+    });
+    expect(freshFruitDeductionReduction(cappedBusiness, "line3")).toBe(900);
+    expect(freshFruitDeductionReduction(info({ freshFruitDeductedCost: 2000 }), "line6")).toBe(
+      1500,
+    );
+    expect(freshFruitDeductionReduction(info({ freshFruitDeductedCost: 0 }), "line6")).toBe(0);
   });
 
   it("is 0 with no FTB 3814, and waits while the deduction waits", () => {

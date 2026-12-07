@@ -10,12 +10,14 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { ISODate, isoDate } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { donationsOnCopy } from "./copies.js";
 import {
+  donationValues,
+  freshFruitCarryover,
   freshFruitCreditOffered,
   freshFruitCreditUsed,
   freshFruitLines,
@@ -27,6 +29,7 @@ import type { Form3814FilingInfo, FreshFruitDonationRow } from "./filingInfo.js"
 import {
   ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
   columnE,
+  line2,
   line3,
   line7,
   partILine2,
@@ -130,13 +133,19 @@ const onFirstCopy =
 const partII: Bindings = {
   // "Add the amounts in column (e). Enter total here and on Part II, line 1" (the form).
   "0.part1.2_total_qualified_value": partITotal,
-  "0.part2.1_qualified_donation_value": lineOf((lines) => lines.line1),
-  "0.part2.2_credit_at_15_percent": lineOf((lines) => lines.line2),
+  "0.part2.1_qualified_donation_value": onFirstCopy((_, info) => {
+    const values = donationValues(info);
+    return values === undefined ? undefined : partILine2(values);
+  }),
+  "0.part2.2_credit_at_15_percent": onFirstCopy((_, info) => {
+    const values = donationValues(info);
+    return values === undefined ? undefined : line2(partILine2(values));
+  }),
   "0.part2.3_pass_through_credit": onFirstCopy((_, info) => {
     const credits = passThroughCredits(info);
     return credits === undefined ? undefined : line3(credits);
   }),
-  "0.part2.4_credit_carryover_prior_year": lineOf((lines) => lines.line4),
+  "0.part2.4_credit_carryover_prior_year": onFirstCopy((_, info) => freshFruitCarryover(info)),
   "0.part2.5_total_available_credit": lineOf((lines) => lines.line5),
   "0.part2.6a_credit_claimed": onFirstCopy(claimed),
   // "If you are not a corporation, enter 0" (the form; ca-3814-inst-2025::sec::line-6b::b01).
@@ -163,7 +172,7 @@ const partII: Bindings = {
 const header: Bindings = {
   "0.header.id_number_type": () => "ssn_or_itin",
   "0.header.id_number": (_, info) => info.taxpayerSSN,
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
 };
 

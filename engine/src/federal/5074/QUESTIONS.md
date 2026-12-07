@@ -40,14 +40,14 @@ The items are in three groups: two official texts that conflict (decided, with a
 ### 4. Line 25 on a joint return
 
 - Text: "Enter the total of your and your spouse's IRA deductions ... Figure the amount of your spouse's IRA deduction the same way" (irs-5074-form-2025::sec::line-25::b01).
-- Default: the engine figures Schedule 1 line 20 for one person only (a joint return's worksheet is a gap there), so line 25 is a gap on a joint return with IRA contributions. Lines 21 to 23 use the return's totals: Schedule SE has one copy in the engine.
+- Default: the engine figures Schedule 1 line 20 for the taxpayer only (a joint return's worksheet is a gap there), so line 25 is a gap on a joint return with taxpayer or spouse IRA contributions. Lines 21 to 23 sum both spouses' Schedule SE copies via `withLaterCopies`.
 - Changes dollars: no; the line is a gap.
 - Now: not done. It waits for Schedule 1 line 20 on a joint return, which belongs to that form.
 
 ### 5. A stated part more than the return's line
 
 - The gap: the instructions do not say that a territory's part of an amount cannot be more than the amount. It follows from what the form is.
-- Default: lines 1, 2, 3, 5, 9, 10, 13 and 14 of both columns cannot be more than Form 1040 lines 1z, 2b, 3b, 4b and 5b, 6b, and Schedule 1 lines 2a and 7. Lines 17 to 20, 24 and 26 cannot be more than Schedule 1 lines 11 to 14, 18 and 21, and line 29's other deductions not more than Schedule 1 line 25. A part that is more is a gap. Lines 4, 6 to 8, 11, 12 and 15 have no check: a gain or loss of a territory can be more than the net line, and the engine has no Schedule 1 line 1.
+- Default: lines 1, 2, 3, 4, 5, 9, 10, 13 and 14 of both columns cannot be more than Form 1040 lines 1z, 2b, 3b, 4b, 5b and 6b, and Schedule 1 lines 1, 2a and 7. Lines 17 to 20, 24 and 26 cannot be more than Schedule 1 lines 11 to 14, 18 and 21, and line 29's other deductions not more than Schedule 1 line 25. A part that is more is a gap. Lines 6 to 8, 11, 12 and 15 have no check: a gain or loss of a territory can be more than the net line.
 - With both columns, the check allows $1. Each column rounds its own part, and the return's line keeps the cents while adding and rounds only the total (irs-1040-inst-2025::sec::rounding-off-to-whole::b01). So interest of $640.50 from Guam and $210.50 from the CNMI prints 641 and 211 against a line 2b of 851, and that return is right. One column alone is never more than its rounded line, so it has no allowance.
 - A blank or a gap on the return's line counts as 0, because another form's gap reads as blank.
 - Changes dollars: no; it turns a wrong answer into a gap.
@@ -78,9 +78,9 @@ The items are in three groups: two official texts that conflict (decided, with a
 ### 9. The gross income of a business or a sale for the $5,000 test
 
 - Text: "At least $5,000 of the gross income on your return is from either Guam or CNMI sources" (future-developments::b01). The text does not say what the gross income of a business, a farm or a sale is.
-- Default: a business, farm, sale or rental amount counts its stated `grossIncome`, else its net amount above 0. The blind fill took gross receipts the same way (its cases 6 and 13).
+- Default: a business, farm, sale or rental amount counts its stated `grossIncome`, else its net amount above 0 (`grossOf`). When residency criteria hold, neither territory already meets $5,000, and any net-income entry (`business`, `capitalGain`, `otherGains`, `rentalAndPassThrough`, `farm`) omits `grossIncome`, the resolver treats `guam_cnmi_allocation` as waiting (`mustFile` stays true with `guam_cnmi_allocation` in `missingInputs` and `form5074` left undefined unless `decisions.scope.must_file_5074` overrides). The blind fill took gross receipts the same way (its cases 6 and 13).
 - Changes dollars: yes, whether the form files, when the stated gross income is missing and the net amount is under $5,000.
-- Now: done as the default.
+- Now: done; omitted `grossIncome` waits instead of resolving `mustFile = false`.
 
 ### 10. More text than line 15 holds
 

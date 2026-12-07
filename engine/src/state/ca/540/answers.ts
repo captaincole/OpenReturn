@@ -18,6 +18,7 @@ import {
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
   caContributionAmount,
   caRefundDepositAccount,
+  CHILD_UNEARNED_INCOME_KEYS,
   getDependentFacts,
   isClaimedDependent,
   K1_CATEGORY,
@@ -108,11 +109,20 @@ function contributions(inputs: ResolverInputs): Form540Answers["contributions"] 
   );
 }
 
+/* A yes to any of the answers is a yes; no yes and one no is a no (as in federal/1040/answers.ts). */
+function anyYes(answers: Array<boolean | undefined>): boolean | undefined {
+  if (answers.includes(true)) return true;
+  return answers.includes(false) ? false : undefined;
+}
+
 /* The stated answers; Form 540NR reads the same ones (state/ca/540nr/answers.ts). */
 export function statedForm540Answers(inputs: ResolverInputs): Form540Answers {
   return {
     header: headerAnswers(inputs),
-    claimableTaxpayer: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
+    claimableTaxpayer: anyYes([
+      boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
+      boolean(inputs, CHILD_UNEARNED_INCOME_KEYS.claimableAsDependent),
+    ]),
     claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
     spouseItemizes: boolean(inputs, CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes),
     spouseNoGrossIncome: boolean(inputs, CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseNoGrossIncome),

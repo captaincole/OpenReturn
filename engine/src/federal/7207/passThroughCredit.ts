@@ -43,7 +43,7 @@ function trustsWithCredit(inputs: ResolverInputs): string[] {
       (entity) =>
         entity.form === "1041" &&
         entity.items.some(
-          (item) => item.detail === ADVANCED_MANUFACTURING_DETAIL && (item.amount ?? 0) !== 0,
+          (item) => item.detail === ADVANCED_MANUFACTURING_DETAIL && item.amount !== 0,
         ),
     )
     .map((entity) => entity.name);

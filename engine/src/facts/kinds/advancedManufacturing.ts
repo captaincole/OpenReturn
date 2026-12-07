@@ -118,6 +118,12 @@ export interface AdvancedManufacturingFacilityFactValue {
   address?: string;
   /* Line 3b: only when the owner is not the filer. */
   owner?: { name: string; tin: string };
+  /*
+   * Whether the credit is claimed under a contract manufacturing designation
+   * (26 CFR § 1.45X-1(c)(3)), which requires Appendix A multi-party
+   * certifications; false for a non-contract-manufacturing leased facility.
+   */
+  contractManufacturing?: boolean;
   /* Line 4: decimal degrees, north and east positive. */
   coordinates?: { latitude: number; longitude: number };
   /* Line 5: the section 45X(a)(3)(B) election to treat sales to related persons as sales to unrelated persons. */
@@ -138,6 +144,13 @@ export interface AdvancedManufacturingFacilityFactValue {
   vessels?: OffshoreWindVessel[];
   /* Part IV lines 1 to 73, line 6a. */
   criticalMineralCosts?: Partial<Record<CriticalMineral, number>>;
+  /*
+   * Whether electrodeActiveMaterialCosts or criticalMineralCosts include
+   * purchased direct or indirect material costs requiring attached signed
+   * Appendix C supplier certifications (26 CFR §§ 1.45X-3(e)(2)(iv)(C),
+   * 1.45X-4(c)(4)); required when either cost is positive.
+   */
+  includesPurchasedMaterialCosts?: boolean;
   /* From an activity that is passive for the taxpayer: Form 3800 column (d), Form 8582-CR. */
   passive: boolean;
   passiveActivity?: PassiveCreditActivity;
@@ -200,13 +213,26 @@ const isGroups =
   (value: unknown): boolean =>
     isListOf(value, each);
 
+const hasPositiveMaterialOrMineralCosts = (value: Record<string, unknown>): boolean =>
+  (typeof value.electrodeActiveMaterialCosts === "number" &&
+    value.electrodeActiveMaterialCosts > 0) ||
+  (isRecord(value.criticalMineralCosts) &&
+    Object.values(value.criticalMineralCosts).some((cost) => typeof cost === "number" && cost > 0));
+
 function isFacility(value: unknown): value is AdvancedManufacturingFacilityFactValue {
   if (!isRecord(value)) return false;
+  const materialFlagValid = hasPositiveMaterialOrMineralCosts(value)
+    ? typeof value.includesPurchasedMaterialCosts === "boolean"
+    : value.includesPurchasedMaterialCosts === undefined ||
+      typeof value.includesPurchasedMaterialCosts === "boolean";
   return (
     typeof value.placedInService === "string" &&
     typeof value.relatedPersonElection === "boolean" &&
     typeof value.section48cProperty === "boolean" &&
     typeof value.passive === "boolean" &&
+    (value.contractManufacturing === undefined ||
+      typeof value.contractManufacturing === "boolean") &&
+    materialFlagValid &&
     isMapOf(value.capacitySales, isGroups(isComponentGroup)) &&
     isMapOf(value.unitSales, isAmount) &&
     isMapOf(value.batterySales, isGroups(isBatteryGroup)) &&

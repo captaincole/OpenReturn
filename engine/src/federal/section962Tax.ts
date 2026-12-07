@@ -39,7 +39,7 @@ import type { Form8993FilingInfo } from "./8993/filingInfo.js";
 import { hasSection962Election } from "./section962.js";
 
 export type Section962Info = BaseFilingInfo &
-  Pick<Form5471FilingInfo, "form5471"> &
+  Pick<Form5471FilingInfo, "form5471" | "form5471BoycottSubpartFGap"> &
   Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap"> &
   Pick<Form1118FilingInfo, "form1118"> &
   Pick<Form8993FilingInfo, "form8993">;

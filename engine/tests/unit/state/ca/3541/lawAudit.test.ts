@@ -364,7 +364,7 @@ describe("3541-F2: $5,000,000 business credit limit counts non-film credits on P
     expect(result).toMatchObject({ line24: 450_000, line25: 450_000, line26: 0 });
   });
 
-  it("without Schedule P, aggregate FTB 3541 + FTB 3805Z credits claimed are capped at $5,000,000", () => {
+  it("without Schedule P, aggregate FTB 3541 + FTB 3805Z credits cannot exceed $5,000,000", () => {
     const studioW2 = lyrelleScenario.facts.find((fact) => fact.category === "wages")!;
     const facts: TaxFactRow[] = [
       ...withoutFilm(lyrelleScenario.facts).filter((fact) => fact !== studioW2),
@@ -388,6 +388,7 @@ describe("3541-F2: $5,000,000 business credit limit counts non-film credits on P
         ],
       }),
       makeRow(lyrelleScenario, "other", CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover, 3_000_000),
+      makeRow(lyrelleScenario, "other", CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear, 2016),
       makeRow(lyrelleScenario, "other", CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover, 0),
       makeRow(lyrelleScenario, "other", CA_ENTERPRISE_ZONE_KEYS.nolCarryovers, []),
     ];
@@ -396,8 +397,15 @@ describe("3541-F2: $5,000,000 business credit limit counts non-film credits on P
     expect(run.files("form-3541")).toBe(true);
     expect(run.files("form-3805z")).toBe(true);
     expect(run.value("form-3541", "1.line.12a_credit_claimed")).toBe(3_000_000);
-    expect(run.value("form-3805z", "0.line.1c_total_credit_carryover")).toBe(2_000_000);
-    expect(run.value("form-540", "line.47_total_credits")).toBe(5_000_000);
+    /*
+     * 3805z-F1 guards Form 540 line 35 > $5,000,000 with OVER_BUSINESS_CREDIT_LIMIT rather than
+     * allowing an uncapped $6,000,000 combined credit on Form 540 line 47.
+     */
+    expect(isGap(run.field("form-3805z", "0.line.1c_total_credit_carryover"))).toBe(true);
+    expect(reasonOf(run.field("form-3805z", "0.line.1c_total_credit_carryover"))).toContain(
+      "5,000,000",
+    );
+    expect(run.value("form-540", "line.47_total_credits")).toBeUndefined();
   });
 });
 

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   AGI_THRESHOLD,
   TERRITORY_GROSS_INCOME_THRESHOLD,
+  hasOmittedGrossIncome,
   hasSelfEmploymentLines,
   line29,
   line30,
@@ -113,6 +114,21 @@ describe("Form 5074 who files: the two tests", () => {
     expect(hasSelfEmploymentLines({ business: { amount: 100 } })).toBe(true);
     expect(hasSelfEmploymentLines({ farm: { amount: -100 } })).toBe(true);
     expect(hasSelfEmploymentLines({ wages: 100 })).toBe(false);
+  });
+
+  it("detects omitted grossIncome on any net-income entry", () => {
+    expect(hasOmittedGrossIncome({ business: { amount: 2000 } })).toBe(true);
+    expect(hasOmittedGrossIncome({ capitalGain: { amount: 500 } })).toBe(true);
+    expect(hasOmittedGrossIncome({ otherGains: { amount: -200 } })).toBe(true);
+    expect(hasOmittedGrossIncome({ rentalAndPassThrough: { amount: 1000 } })).toBe(true);
+    expect(hasOmittedGrossIncome({ farm: { amount: 0 } })).toBe(true);
+    expect(
+      hasOmittedGrossIncome({
+        wages: 3000,
+        business: { amount: 2000, grossIncome: 4000 },
+        capitalGain: { amount: -500, grossIncome: 0 },
+      }),
+    ).toBe(false);
   });
 });
 

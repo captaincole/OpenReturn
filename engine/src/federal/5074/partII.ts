@@ -49,6 +49,8 @@ const IRA_GAP =
   "Line 25 takes the territory's part of the IRA deduction (irs-5074-form-2025::sec::line-25::b01), and Schedule 1 line 20 has no amount the engine figures (a joint return's worksheet, or an answer it waits for).";
 const ARCHER_MSA_GAP =
   "Line 29 takes the territory's part of the Archer MSA deduction (irs-5074-form-2025::sec::line-29::b01), and Schedule 1 line 23 has no amount the engine figures.";
+const ARCHER_MSA_JOINT_GAP =
+  "Line 29 allocates an Archer MSA deduction on a joint return per spouse like an IRA deduction (irs-5074-form-2025::sec::line-29::b01, ::line-25::b01), and the engine does not split territory compensation between spouses.";
 
 const other = (territory: GuamCnmiTerritory): GuamCnmiTerritory =>
   territory === "guam" ? "cnmi" : "guam";
@@ -186,7 +188,9 @@ export const iraShare: ColumnLine = (form, info, territory) => {
   if (columnOf(info, territory) === undefined) return undefined;
   const deduction = numberOrBlank(form["schedule-1.1.line.20"]);
   if (deduction === undefined) {
-    return (info.iraContributions ?? 0) > 0 ? unsupported(IRA_GAP) : undefined;
+    return (info.iraContributions ?? 0) > 0 || info.form5074?.hasSpouseIraContributions === true
+      ? unsupported(IRA_GAP)
+      : undefined;
   }
   return compensationShare(deduction, form, info, territory);
 };
@@ -197,10 +201,15 @@ export const iraShare: ColumnLine = (form, info, territory) => {
  * an IRA deduction" (irs-5074-form-2025::sec::line-29::b01). Schedule 1 line
  * 23 has an amount only when Form 8853 files.
  */
-const archerMsaShare: ColumnLine = (form, info, territory) => {
+export const archerMsaShare: ColumnLine = (form, info, territory) => {
+  if (columnOf(info, territory) === undefined) return undefined;
   if (!files8853(info)) return undefined;
   const deduction = numberOrBlank(form["schedule-1.1.line.23"]);
   if (deduction === undefined) return unsupported(ARCHER_MSA_GAP);
+  if (deduction <= 0) return undefined;
+  if (info.filingStatus === "married_filing_jointly") {
+    return unsupported(ARCHER_MSA_JOINT_GAP);
+  }
   return compensationShare(deduction, form, info, territory);
 };
 

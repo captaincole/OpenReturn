@@ -7,6 +7,7 @@
  */
 
 import {
+  activeBoycottRequests,
   boycottEntityOf,
   boycottOperationsIn,
   type BoycottCooperationCode,
@@ -109,7 +110,7 @@ export function operationRows(
  */
 export function requestRows(report: InternationalBoycottReportValue): RequestRow[] {
   const rows = new Map<string, RequestRow>();
-  for (const request of report.requests) {
+  for (const request of activeBoycottRequests(report)) {
     const key = `${personInCountry(request)}|${request.code}`;
     const row = rows.get(key);
     if (row !== undefined) {
@@ -128,7 +129,7 @@ export function requestRows(report: InternationalBoycottReportValue): RequestRow
       agreements: request.agreements,
     });
   }
-  return [...rows.values()].filter((row) => row.requests > 0 || row.agreements > 0);
+  return [...rows.values()];
 }
 
 /* Line 11: "Were you requested to participate in or cooperate with an international boycott?" */
@@ -156,7 +157,7 @@ export function line13a(
 /* The entities the operations and requests name: the ones whose boycott information this report carries. */
 export function reportedEntities(report: InternationalBoycottReportValue): BoycottEntity[] {
   const named = new Set(
-    [...report.operations, ...report.requests].map((activity) => activity.entityId),
+    [...report.operations, ...activeBoycottRequests(report)].map((activity) => activity.entityId),
   );
   return report.entities.filter((entity) => named.has(entity.id));
 }

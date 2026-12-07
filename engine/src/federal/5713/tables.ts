@@ -6,6 +6,7 @@
 
 import {
   BOYCOTT_COOPERATION_CODES,
+  controlledCorporationCooperated,
   type BoycottTable,
 } from "../../facts/kinds/internationalBoycott.js";
 import { unsupported } from "../../types.js";
@@ -22,6 +23,9 @@ import {
   type RequestRow,
   type RowActivity,
 } from "./lines.js";
+
+const CONTROLLED_CORP_BOYCOTT_PRESUMPTION =
+  "Line 7e reports that a section 304(c)-controlled corporation outside this report participated in or cooperated with an international boycott, which is presumed to be participation or cooperation by the controlling person under IRC § 999(e)(1); the engine has no fact for whether the presumption was rebutted or for that corporation's boycott operations.";
 
 const ROW_LETTERS = "abcdefghijklmnop".split("");
 
@@ -117,9 +121,13 @@ export function partIBindings(): Record<string, Rule> {
   out["2.part1.11_requested_to_participate"] = reported((report) =>
     yesNo("11", anyRequest(report.line13bRows)),
   );
-  out["2.part1.12_participated_in_boycott"] = reported((report) =>
-    yesNo("12", anyAgreement(report.line13bRows)),
-  );
+  out["2.part1.12_participated_in_boycott"] = reported((report) => {
+    if (anyAgreement(report.line13bRows)) return true;
+    if (controlledCorporationCooperated(report.value)) {
+      return unsupported(CONTROLLED_CORP_BOYCOTT_PRESUMPTION);
+    }
+    return yesNo("12", false);
+  });
   return out;
 }
 

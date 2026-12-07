@@ -8,7 +8,7 @@ import {
   type CaNewEmploymentWagePeriod,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
-import { isExcludedCode } from "./creditLines.js";
+import { isSealCode, needsGrossReceiptsForExclusion } from "./creditLines.js";
 import type {
   Form3554FilingInfo,
   NewEmploymentBusiness,
@@ -95,9 +95,16 @@ function itemsOf(value: Partial<CaNewEmploymentBusinessFactValue>) {
   if (!ownerOk || !answered || code === undefined || baseYear?.length !== YEAR_LENGTH) {
     return undefined;
   }
+  const naicsCode = filled(value.naicsCode);
+  const sexuallyOriented = value.sexuallyOrientedBusiness === true;
+  const relocatedWithoutOffers = value.relocatedToDgaWithoutComparableOffers === true;
+  const seal = value.sealIndustry === true && isSealCode(code);
   const receipts = finite(value.priorYearGrossReceipts);
-  if (isExcludedCode(code) && receipts === undefined) return undefined;
-  return { code, baseYear, receipts };
+  const needsReceipts =
+    !sexuallyOriented &&
+    (needsGrossReceiptsForExclusion(code, naicsCode) || (relocatedWithoutOffers && !seal));
+  if (needsReceipts && receipts === undefined) return undefined;
+  return { code, naicsCode, baseYear, receipts, sexuallyOriented, relocatedWithoutOffers };
 }
 
 /* The business with every answer stated, else undefined (it waits). */
@@ -116,7 +123,10 @@ function businessOf(raw: unknown): NewEmploymentBusiness | undefined {
     tentativeCreditReservationForAll: value.tentativeCreditReservationForAll === true,
     sealIndustry: value.sealIndustry === true,
     principalBusinessActivityCode: items.code,
+    naicsCode: items.naicsCode,
     priorYearGrossReceipts: items.receipts,
+    sexuallyOrientedBusiness: items.sexuallyOriented,
+    relocatedToDgaWithoutComparableOffers: items.relocatedWithoutOffers,
     throughDisregardedSmllc: value.throughDisregardedSmllc === true,
     baseYear: items.baseYear,
     firstCommencedInCaliforniaThisYear: firstCommenced,
@@ -240,6 +250,9 @@ export function resolve3554Info(inputs: ResolverInputs): Form3554FilingInfo {
       business,
       passThroughRows: rows,
       carryover: carryover === undefined ? undefined : Math.max(0, carryover),
+      carryoverThroughSmllc:
+        (carryover ?? 0) > 0 &&
+        inputs.factByKey.get(CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc) === true,
       recapture: recapture === undefined ? undefined : Math.max(0, recapture),
     },
   };
