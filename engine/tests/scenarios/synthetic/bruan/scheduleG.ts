@@ -128,7 +128,7 @@ const properties: ScheduleGProperty[] = [
       tax: 40000,
       events: { acceleration: true },
     },
-    { accelerationGain: 83250, deferralEnds: false },
+    { accelerationGain: 83250, section734BasisAdjustment: 95500, deferralEnds: false },
   ),
   property(
     {

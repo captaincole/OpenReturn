@@ -8,9 +8,12 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm } from "../../../../src/engine.js";
 import {
+  makeBusinessPropertySaleFactKey,
   makeForeignPartnershipFactKey,
   makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipScheduleHKey,
+  type BusinessPropertySaleFactValue,
+  type ForeignPartnershipFactValue,
   type ForeignPartnershipScheduleGFactValue,
   type ForeignPartnershipScheduleHFactValue,
 } from "../../../../src/facts/index.js";
@@ -85,24 +88,57 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
 const withEvents = (value: Partial<ForeignPartnershipScheduleHFactValue>) =>
   evaluate([...otherFacts, scheduleH({ ...halvrenEvents, ...value })]);
 
+const scheduleGNoEvents: ForeignPartnershipScheduleGFactValue = {
+  ...halvrenScheduleG,
+  properties: halvrenScheduleG.properties.map((property) => ({
+    ...property,
+    events: undefined,
+    interestDisposedPercent: undefined,
+  })),
+};
+const noEventFacts = otherFacts.map((fact) =>
+  fact.key === SCHEDULE_G_KEY ? { ...fact, value: scheduleGNoEvents } : fact,
+);
+
 describe("Schedule H who files", () => {
   it("a Schedule H fact with an event files the form", () => {
     expect(evaluate(base.facts).files()).toBe(true);
   });
 
-  it("no Schedule H fact: the form does not file", () => {
-    expect(evaluate(otherFacts).files()).toBe(false);
+  it("no Schedule H fact and no Schedule G events: the form does not file", () => {
+    expect(evaluate(noEventFacts).files()).toBe(false);
   });
 
-  it("a fact that states no event files no form", () => {
+  it("a fact that states no event and no Schedule G events files no form", () => {
     expect(
-      evaluate([...otherFacts, scheduleH({ supplementalInformation: ["Note"] })]).files(),
+      evaluate([...noEventFacts, scheduleH({ supplementalInformation: ["Note"] })]).files(),
     ).toBe(false);
+  });
+
+  it("Schedule G checked column 7 events without a schedule_h fact trigger Schedule H and wait on it (8865-schedule-h-F2)", () => {
+    const run = evaluate(otherFacts);
+    expect(run.files()).toBe(true);
+    expect(run.pending).toContain(SCHEDULE_KEY);
+  });
+
+  it("omitting a Schedule H part checked on Schedule G lists schedule_h as missing (8865-schedule-h-F2)", () => {
+    const run = withEvents({ terminationEvents: [] });
+    expect(run.files()).toBe(true);
+    expect(run.pending).toContain(SCHEDULE_KEY);
+  });
+
+  it("excludes a spouse-owned foreign partnership on a non-joint return (8865-F18)", () => {
+    const spouseFacts = base.facts.map((fact) =>
+      fact.key === PARTNERSHIP_KEY
+        ? { ...fact, value: { ...(fact.value as ForeignPartnershipFactValue), owner: "spouse" } }
+        : fact,
+    );
+    expect(evaluate(spouseFacts).files()).toBe(false);
   });
 
   it("the decision wins both ways; with no event to print, every field is a gap", () => {
     expect(evaluate(base.facts, withDecision(false)).files()).toBe(false);
-    const on = evaluate(otherFacts, withDecision(true));
+    const on = evaluate(noEventFacts, withDecision(true));
     expect(on.files()).toBe(true);
     expect(on.field("0.header.name_of_filer")).toMatchObject({ ok: false, unsupported: true });
   });
@@ -285,13 +321,56 @@ describe("Schedule H rows", () => {
   });
 });
 
-describe("Schedule H with no facts changes nothing else", () => {
-  it("every other form keeps every value", () => {
-    const withSchedule = evaluate(base.facts);
-    const without = evaluate(otherFacts);
-    for (const formId of ["form-1040", "form-8865", "schedule-2", "form-8959"]) {
-      expect(withSchedule.valuesOf(formId)).toEqual(without.valuesOf(formId));
+describe("Schedule H recognized gain guard on Form 1040 (8865-schedule-h-F1)", () => {
+  it("unlinked positive recognized gain in Part I or Part V guards Form 1040 line 9 and propagates behindGap", () => {
+    const run = evaluate(base.facts);
+    const line9 = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
+    expect(line9).toMatchObject({ ok: false, unsupported: true });
+    const line11a = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.11a")?.result;
+    expect(line11a).toMatchObject({ ok: false, behindGap: { fieldId: "form-1040.line.9" } });
+    // Other unrelated forms keep their values.
+    const without = evaluate(noEventFacts);
+    for (const formId of ["form-8865", "schedule-2", "form-8959"]) {
+      expect(run.valuesOf(formId)).toEqual(without.valuesOf(formId));
     }
+  });
+
+  it("linking every positive recognized gain event to a recorded sale fact clears the Form 1040 guard", () => {
+    const saleKey = makeBusinessPropertySaleFactKey("halvren-721c-gain");
+    const saleFact: TaxFactRow = {
+      ...template,
+      id: "f-halvren-sale",
+      category: "other",
+      key: saleKey,
+      value: {
+        description: "Section 721(c) recognized gain",
+        kind: "ordinary",
+        dateAcquired: "2023-02-14",
+        dateSold: "2025-06-30",
+        grossSalesPrice: 685264,
+        costOrOtherBasis: 0,
+      } satisfies BusinessPropertySaleFactValue,
+    };
+    const linkedEvents: ForeignPartnershipScheduleHFactValue = {
+      ...halvrenEvents,
+      accelerationEvents: halvrenEvents.accelerationEvents?.map((event) => ({
+        ...event,
+        reportedOnSaleKey: saleKey,
+      })),
+      section367Transfers: halvrenEvents.section367Transfers?.map((transfer) => ({
+        ...transfer,
+        reportedOnSaleKey: saleKey,
+      })),
+    };
+    const run = evaluate([...otherFacts, scheduleH(linkedEvents), saleFact]);
+    const line9 = run.result.forms
+      .get("form-1040")
+      ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
+    expect(line9).toMatchObject({ ok: true });
   });
 });
 

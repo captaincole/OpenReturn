@@ -6,18 +6,18 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN) | Stated rule |
-| Line 1 (gallons), line 2 | Stated rule |
-| Line 3 (percentage of qualified costs) | Published example with numbers |
-| Lines 4, 5, 6 | Stated rule; line 5 never below 0 is own reading (item 3) |
-| Line 7 (K-1s, cooperative notices) | Stated rule; the K-1 code is a DECISION (item 1); rounding is a DECISION (item 2a, rows A96 and A142) |
-| Line 8 | Stated rule (the form's arithmetic) |
-| Lines 9 and 10 (cooperatives) | Stated rule: blank on an individual's return |
-| Deduction lowered by line 6 (Schedule C) | Own reading of two texts (item 2, a DECISION) |
-| Form 3800 Part III line 1m | Stated rule |
-| Who files | Stated rule |
+| Field group                              | Confidence                                                                                            |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Header (name, SSN)                       | Stated rule                                                                                           |
+| Line 1 (gallons), line 2                 | Stated rule                                                                                           |
+| Line 3 (percentage of qualified costs)   | Published example with numbers                                                                        |
+| Lines 4, 5, 6                            | Stated rule; line 5 never below 0 is own reading (item 3)                                             |
+| Line 7 (K-1s, cooperative notices)       | Stated rule; the K-1 code is a DECISION (item 1); rounding is a DECISION (item 2a, rows A96 and A142) |
+| Line 8                                   | Stated rule (the form's arithmetic)                                                                   |
+| Lines 9 and 10 (cooperatives)            | Stated rule: blank on an individual's return                                                          |
+| Deduction lowered by line 6 (Schedule C) | Own reading of two texts (item 2, a DECISION)                                                         |
+| Form 3800 Part III line 1m               | Stated rule                                                                                           |
+| Who files                                | Stated rule                                                                                           |
 
 ## Two texts conflict
 
@@ -81,18 +81,18 @@ Each item below is a doubt with no conflicting text. Each is done as its Default
 ### 8. The election not to take the credit
 
 - Source: "Unless you elect not to take this credit" (`qualified-costs::b02`); section 45H(g).
-- Default: `electNotToClaim` on the fact. The form does not file for the facility and the deduction stays whole. A must-file decision of false while the fact claims the credit makes Form 3800 line 1m a gap (`form3800.ts`), as Forms 8846, 8826 and 8820 do: the deduction is lowered from the fact alone, so the return never loses both.
+- Default: `electNotToClaim` on the fact. Because section 45H(g) applies to the entire taxable year, mixing `electNotToClaim` with claimed non-spouse facilities is a gap, and electing out on a non-spouse facility also bars cooperative patron credits under section 45H(f)(2)(B). When all facilities elect out, Form 8896 does not file and the deduction stays whole. A must-file decision of false while the fact claims the credit makes Form 3800 line 1m a gap (`form3800.ts`), as Forms 8846, 8826 and 8820 do: the deduction is lowered from the fact alone, so the return never loses both.
 
 ### 9. A cooperative's notice and Form 1099-PATR
 
 - Source: line 7 lists "Form 1099-PATR ... box 12 ..., or other notice of credit allocation" (`line-7::b01`).
-- Default: the engine reads no Form 1099-PATR. A cooperative's allocation is a stated Form 3800 line 1m credit with the cooperative's EIN; it counts on line 7 and on Form 3800. A stated line 1m credit with no EIN is a gap on both (`STATED_OWN_GAP`): it can only be the taxpayer's own production, which also lowers a deduction.
+- Default: the engine reads no Form 1099-PATR. Under sections 45H(f)(2)(B) and 280C(d), a cooperative's apportioned credit is included in the patron's section 45H(a) credit and reduces the patron's deductions, which a stated Form 3800 line 1m credit (`passThroughEin`) does not model, so both Form 8896 line 7 and Form 3800 line 1m report it as a gap (and as a section 45H(g) gap if a non-spouse facility elected out). A stated line 1m credit with no EIN is a gap on both (`STATED_OWN_GAP`): it can only be the taxpayer's own production, which also lowers a deduction.
 - Not now: Form 1099-PATR as an input document is a new document family for every cooperative credit, not a rule of this form.
 
 ### 10. California
 
-- Source: section 17270 of California's code sets aside section 280C(a) and part of 280C(c) (`ca-rtc-2025::sec::s17270::b`), and no California text names 280C(d).
-- Default: Schedule CA gives nothing back (`californiaAddsBack: false`), as for Forms 8881 and 8882. The scenario is federal only.
+- Source: Cal. R&TC § 17201(c) adopts IRC Part IX except as otherwise provided (`ca-rtc-2025::sec::s17201::c`), and § 17024.5(b)(9) excludes references to federal tax credits (`::s17024.5::b-9`), so IRC § 280C(d)'s deduction reduction does not apply for California.
+- Default: Schedule CA (540) line 3 column B gives back the Schedule C section 280C(d) reduction (`californiaAddsBack: true` in `facts/kinds/activitiesOnReturn.ts`), as for Forms 5884, 8844, 8846, 8826, 8820 and 8941.
 
 ### 11. A passive refinery business
 

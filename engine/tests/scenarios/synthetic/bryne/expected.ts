@@ -453,12 +453,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-p.0.part1.row_1_col_b": "09/12/2025",
       "form-8865-schedule-p.0.part1.row_1_col_e": "45%",
       "form-8865-schedule-p.0.part1.row_1_col_f": "60%",
+      "form-8865-schedule-p.0.part4.row_1":
+        "Part I, row 1, column (c): converted from EUR at 1.1714 (Federal Reserve H.10, 2025-09-12)",
     },
     renderedBlank: [
-      // No disposition, no change by other partners, nothing for Part IV.
+      // No disposition, no change by other partners.
       "form-8865-schedule-p.0.part2.row_1_col_a",
       "form-8865-schedule-p.0.part3.row_1_col_a",
-      "form-8865-schedule-p.0.part4.row_1",
     ],
   },
   /*

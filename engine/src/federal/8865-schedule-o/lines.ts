@@ -6,6 +6,7 @@
  */
 
 import type {
+  ForeignIncomeCategory,
   PartnershipScheduleOTransfer,
   ScheduleOPropertyKind,
   Section704cMethod,
@@ -60,6 +61,8 @@ export interface GainRules {
   investmentCompanyPartnership: boolean;
   /* Section 904(f)(3) and (f)(5)(F): the losses not yet recaptured, in dollars. */
   foreignLossBalance: number;
+  /* Section 904(f)(3) and (f)(5)(F) unrecaptured loss balances by section 904(d) FTC basket, in dollars. */
+  foreignLossBalancesByCategory?: Partial<Record<ForeignIncomeCategory, number>>;
 }
 
 const isIntangible = (kind: ScheduleOPropertyKind): boolean =>
@@ -86,43 +89,153 @@ export const realizedGain = (transfer: Transfer): number =>
     : atLeast(0, roundDollars(transfer.fairMarketValue) - roundDollars(transfer.basis ?? 0));
 
 /*
+ * Gain deferral applies property-by-property (26 CFR 1.721(c)-3(b)) and
+ * requires the remedial section 704(c) method or the ECI/treaty-waiver
+ * alternative (26 CFR 1.721(c)-3(b)(1)(i)(A), (b)(1)(ii)).
+ */
+export function gainDeferralAppliesToTransfer(
+  transfer: Transfer,
+  partnershipApplied: boolean,
+): boolean {
+  const elected = transfer.gainDeferralApplied ?? partnershipApplied;
+  return (
+    elected &&
+    (transfer.section704cMethod === "remedial" || transfer.effectivelyConnectedException === true)
+  );
+}
+
+/*
  * Column (g): "See sections 721(b) and 904(f)(3), and Regulations section
  * 1.721(c)-2" (part-i-4::b02). Section 721(a) does not apply to gain realized
  * on a transfer to a partnership that "would be treated as an investment
  * company" if it were incorporated (section 721(b)). It does not apply to a
  * contribution of section 721(c) property to a section 721(c) partnership
  * (cfr-26-2025::sec::s1.721(c)-2::b) "unless the gain deferral method ... is
- * applied" (schedule-o-form-8865-transfer-of::b02), or the de minimis exception
- * of $1 million holds (cfr-26-2025::sec::s1.721(c)-2::c).
+ * applied" (schedule-o-form-8865-transfer-of::b02) for that property under
+ * section 1.721(c)-3(b), or the de minimis exception of $1 million holds.
  */
 export function nonrecognitionOverridden(transfer: Transfer, rules: GainRules): boolean {
   if (rules.investmentCompanyPartnership) return true;
   return (
     transfer.section721cProperty === true &&
     rules.section721cPartnership &&
-    !rules.gainDeferralApplied &&
+    !gainDeferralAppliesToTransfer(transfer, rules.gainDeferralApplied) &&
     !rules.deMinimisException
   );
 }
 
-/*
- * Section 904(f)(3): a disposition (a transfer "whether or not gain or loss is
- * recognized", usc-26-2025::sec::s904::f-3-B) of property used predominantly
- * abroad recognizes "the lesser of the excess of the fair market value of such
- * property over the taxpayer's adjusted basis in such property or the
- * remaining amount of the overall foreign losses" (usc-26-2025::sec::s904::f-3-A).
- * The balance is used row by row in the order recorded (QUESTIONS.md, item 5).
- */
-export function foreignLossGains(transfers: Transfer[], balance: number): number[] {
-  const gains: number[] = [];
+/* Apply section 904(f)(3)/(f)(5)(F) recapture within one FTC basket (26 CFR 1.904(f)-2(d)(3), (d)(4)(iv)). */
+function applyForeignLossBasket(
+  abroad: Array<{ transfer: Transfer; index: number }>,
+  rules: GainRules,
+  balance: number,
+  gains: number[],
+): void {
   let remaining = atLeast(0, roundDollars(balance));
-  for (const transfer of transfers) {
-    const applies = transfer.usedPredominantlyAbroad === true && isAppreciated(transfer);
-    const gain = applies ? Math.min(realizedGain(transfer), remaining) : 0;
-    remaining -= gain;
-    gains.push(gain);
+  if (remaining === 0 || abroad.length === 0) return;
+  // (d)(3) & (d)(4)(i)(A): reduce balance first by already-recognized gains without recording (d)(4) gain.
+  const nonrec: Array<{ transfer: Transfer; index: number }> = [];
+  for (const entry of abroad) {
+    if (nonrecognitionOverridden(entry.transfer, rules)) {
+      remaining = atLeast(0, remaining - realizedGain(entry.transfer));
+    } else {
+      nonrec.push(entry);
+    }
   }
-  return gains;
+  if (remaining === 0 || nonrec.length === 0) return;
+  // (d)(4)(iv): earliest transferDate first; simultaneous same-date transfers pro rata by realizedGain.
+  const dates = [...new Set(nonrec.map((entry) => entry.transfer.transferDate))].sort();
+  for (const date of dates) {
+    if (remaining <= 0) break;
+    const group = nonrec.filter((entry) => entry.transfer.transferDate === date);
+    const groupGain = sum(...group.map((entry) => realizedGain(entry.transfer)));
+    if (groupGain <= 0) continue;
+    if (remaining >= groupGain) {
+      for (const entry of group) {
+        gains[entry.index] = realizedGain(entry.transfer);
+      }
+      remaining -= groupGain;
+    } else {
+      let allocated = 0;
+      const shares = group.map((entry) => {
+        const exact = (remaining * realizedGain(entry.transfer)) / groupGain;
+        const rounded = roundDollars(exact);
+        allocated += rounded;
+        return { entry, exact, rounded };
+      });
+      let diff = remaining - allocated;
+      if (diff !== 0) {
+        const ordered = [...shares].sort((first, second) =>
+          diff > 0
+            ? second.exact - second.rounded - (first.exact - first.rounded)
+            : first.exact - first.rounded - (second.exact - second.rounded),
+        );
+        for (const item of ordered) {
+          if (diff === 0) break;
+          item.rounded += diff > 0 ? 1 : -1;
+          diff += diff > 0 ? -1 : 1;
+        }
+      }
+      for (const item of shares) {
+        gains[item.entry.index] = item.rounded;
+      }
+      remaining = 0;
+    }
+  }
+}
+
+/*
+ * Section 904(f)(3) and (f)(5)(F): deemed gain recognition on nonrecognition
+ * transfers of appreciated property used predominantly abroad, computed
+ * independently per section 904(d) FTC basket with (d)(3) priority, ascending
+ * transferDate order, and simultaneous pro-rata allocation (26 CFR 1.904(f)-2(d)).
+ */
+export function foreignLossGains(
+  transfers: Transfer[],
+  rules: GainRules,
+): { gains: number[]; gap?: string } {
+  const gains = transfers.map(() => 0);
+  const abroad = transfers
+    .map((transfer, index) => ({ transfer, index }))
+    .filter(({ transfer }) => transfer.usedPredominantlyAbroad === true && isAppreciated(transfer));
+  if (abroad.length === 0) return { gains };
+  const byCategory = rules.foreignLossBalancesByCategory;
+  if (byCategory !== undefined) {
+    const positiveCategories = (
+      Object.entries(byCategory) as Array<[ForeignIncomeCategory, number | undefined]>
+    ).filter(([, amount]) => (amount ?? 0) > 0);
+    if (
+      positiveCategories.length > 0 &&
+      abroad.some(({ transfer }) => transfer.foreignTaxCreditCategory === undefined)
+    ) {
+      return {
+        gains,
+        gap:
+          "Section 904(f)(3)/(f)(5)(F) recapture requires each predominantly-abroad transfer to " +
+          "state its section 904(d) foreignTaxCreditCategory when foreignLossBalancesByCategory is positive.",
+      };
+    }
+    for (const [category, balance] of positiveCategories) {
+      const basket = abroad.filter(
+        ({ transfer }) => transfer.foreignTaxCreditCategory === category,
+      );
+      applyForeignLossBasket(basket, rules, balance ?? 0, gains);
+    }
+    return { gains };
+  }
+  const unbucketed = atLeast(0, roundDollars(rules.foreignLossBalance));
+  if (unbucketed > 0) {
+    if (abroad.some(({ transfer }) => transfer.foreignTaxCreditCategory !== undefined)) {
+      return {
+        gains,
+        gap:
+          "Section 904(f)(3)/(f)(5)(F) recapture cannot apply an unbucketed foreignLossBalance " +
+          "to transfers with a section 904(d) foreignTaxCreditCategory; state foreignLossBalancesByCategory.",
+      };
+    }
+    applyForeignLossBasket(abroad, rules, unbucketed, gains);
+  }
+  return { gains };
 }
 
 /* Column (g) of one property: the whole realized gain when section 721(a) does not apply, else the section 904(f) gain. */
@@ -213,9 +326,12 @@ function rowsOfKind(
   return aggregated.length === 0 ? rows : [...rows, aggregateRow(transfers, aggregated)];
 }
 
-/* Part I: the rows of each kind, and column (g) of each property. */
-export function partIOf(transfers: Transfer[], rules: GainRules): { rows: PartI; gains: number[] } {
-  const foreignLoss = foreignLossGains(transfers, rules.foreignLossBalance);
+/* Part I: the rows of each kind, column (g) of each property, and the section 904(f) deemed gains. */
+export function partIOf(
+  transfers: Transfer[],
+  rules: GainRules,
+): { rows: PartI; gains: number[]; foreignLoss: number[]; foreignLossGap?: string } {
+  const { gains: foreignLoss, gap: foreignLossGap } = foreignLossGains(transfers, rules);
   const gains = transfers.map((transfer, index) =>
     gainRecognized(transfer, rules, foreignLoss[index]),
   );
@@ -223,7 +339,7 @@ export function partIOf(transfers: Transfer[], rules: GainRules): { rows: PartI;
   const rows = Object.fromEntries(
     kinds.map((kind) => [kind, rowsOfKind(kind, transfers, gains)]),
   ) as PartI;
-  return { rows, gains };
+  return { rows, gains, foreignLoss, foreignLossGap };
 }
 
 /* Totals: the sum of each printed column; the cash row has no column (d) or (g), so cash alone leaves them blank. */
@@ -237,8 +353,8 @@ export function partITotals(rows: PartI) {
 }
 
 /* Part III: "If gain recognition was required for any transfer reported in Part I under section 904(f)(3) or (f)(5)(F)" (part-iii-3::b01). */
-export const partIIIYes = (transfers: Transfer[], balance: number): boolean =>
-  foreignLossGains(transfers, balance).some((gain) => gain > 0);
+export const partIIIYes = (transfers: Transfer[], rules: GainRules): boolean =>
+  foreignLossGains(transfers, rules).gains.some((gain) => gain > 0);
 
 /* Line 2: asked only about intangible property ("Was any intangible property transferred ..."). */
 export const anyIntangible = (transfers: Transfer[]): boolean =>

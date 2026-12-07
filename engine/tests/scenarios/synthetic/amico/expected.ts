@@ -66,18 +66,22 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-p.0.part3.row_2_col_a":
         "Admission of a new partner for a cash contribution",
       "form-8865-schedule-p.0.part4.row_1":
+        "Part I, row 1, column (c): converted from EUR at 1.0312 (Federal Reserve H.10, 2025-02-10)",
+      "form-8865-schedule-p.0.part4.row_2":
         "Part I, row 3, column (f): capital 34%, profits 34%, losses 40%, deductions 40%",
       "form-8865-schedule-p.0.part4.row_4":
+        "Part II, row 1, column (c): converted from EUR at 1.1638 (Federal Reserve H.10, 2025-10-15)",
+      "form-8865-schedule-p.0.part4.row_6":
         "Part II, row 2: a statement under Regulations section 1.751-1(a)(3) is required",
       // No gain or loss was recognized, so Part IV states none (part-ii-5::b02); his own notes say why.
-      "form-8865-schedule-p.0.part4.row_6":
+      "form-8865-schedule-p.0.part4.row_8":
         "Part II, row 1, column (c): a gift; no gain or loss recognized",
-      "form-8865-schedule-p.0.part4.row_10":
-        "Part III, row 1, column (c): value from the appraisal used for the redemption price",
     },
     renderedBlank: [
       // A withdrawal names no person who acquired the interest (part-ii-5::b01).
       "form-8865-schedule-p.0.part2.row_2_col_a",
+      // 12 Part IV lines exceed the 10 lines on the face, so row 10 is an overflow gap.
+      "form-8865-schedule-p.0.part4.row_10",
     ],
   },
   "form-1040": {

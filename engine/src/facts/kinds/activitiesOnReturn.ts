@@ -31,7 +31,7 @@ import {
   withPartVExclusion,
 } from "../../federal/8873/placement.js";
 import { childcareCreditFigures, childcareCreditReductions } from "../../federal/8882/figures.js";
-import { lowSulfurDieselReductions } from "../../federal/8896/figures.js";
+import { lowSulfurDieselFigures, lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
 import { energyEfficientHomeBusinessReductions } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
@@ -296,10 +296,12 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * Form 8896 line 6 comes off the refinery business's deduction the fact
    * names: "your deductions will be reduced by the amount of your credit. For
    * details, see section 280C(d)" (irs-8896-form-2025::sec::qualified-costs::b02;
-   * federal/8896/figures.ts). No California text names this credit
-   * (federal/8896/QUESTIONS.md).
+   * federal/8896/figures.ts). California gives it back: Cal. R&TC § 17201(c)
+   * adopts IRC Part IX except as otherwise provided and § 17024.5(b)(9)
+   * excludes references to federal tax credits, so IRC § 280C(d)'s reduction
+   * does not apply (ca-rtc-2025::sec::s17201::c, ::s17024.5::b-9).
    */
-  { reductionsOf: lowSulfurDieselReductions, californiaAddsBack: false },
+  { reductionsOf: lowSulfurDieselReductions, californiaAddsBack: true },
   /*
    * Form 8820 without the reduced credit election: "reduce your otherwise
    * allowable deduction for qualified clinical testing expenses by the amount
@@ -505,6 +507,15 @@ export function childcareCreditFiguresOnReturn(facts: ReadonlyArray<FactRow>, jo
     facts,
     joint,
     businessesBefore(childcareCreditReductions, facts, joint),
+  );
+}
+
+/* Form 8896's figures, placed on the business as the credits before it left it. */
+export function lowSulfurDieselCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return lowSulfurDieselFigures(
+    facts,
+    joint,
+    businessesBefore(lowSulfurDieselReductions, facts, joint),
   );
 }
 

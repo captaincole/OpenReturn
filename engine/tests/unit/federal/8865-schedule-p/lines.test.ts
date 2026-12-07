@@ -71,7 +71,7 @@ describe("column (c), the fair market value (part-i-5::b02, decision 8865-schedu
     expect(fairMarketValueInDollars({ ...event, currency: "USD" })).toEqual({ dollars: 50000 });
   });
 
-  it("a value in euros converts at the H.10 rate of its date, not the yearly average", () => {
+  it("a value in euros converts at the H.10 rate of its date, not the yearly average, and returns rate details (8865-schedule-p-F9)", () => {
     // H.10, 2025-02-10: 1.0312 dollars for one euro; 96,000 x 1.0312 = 98,995.20.
     const converted = fairMarketValueInDollars({
       ...event,
@@ -79,9 +79,35 @@ describe("column (c), the fair market value (part-i-5::b02, decision 8865-schedu
       fairMarketValue: 96000,
       currency: "EUR",
     });
-    expect(converted).toEqual({ dollars: 98995 });
+    expect(converted).toEqual({
+      dollars: 98995,
+      rate: {
+        currency: "EUR",
+        printed: "1.0312",
+        day: "2025-02-10",
+        source: "Federal Reserve H.10, 2025-02-10",
+      },
+    });
     // The 2025 yearly average (0.886) would give 108,352.
-    expect(converted).not.toEqual({ dollars: 108352 });
+    expect(converted).not.toMatchObject({ dollars: 108352 });
+  });
+
+  it("emits a Part IV exchange-rate line for every translated foreign-currency row (8865-schedule-p-F9)", () => {
+    const printed = schedulePPrinted({
+      acquisitions: [
+        {
+          date: "02/10/2025",
+          fairMarketValue: 96000,
+          currency: "EUR",
+          basis: 98995,
+          percentBefore: 0,
+          percentAfter: 12,
+        },
+      ],
+    });
+    expect(printed.part4.rows).toEqual([
+      "Part I, row 1, column (c): converted from EUR at 1.0312 (Federal Reserve H.10, 2025-02-10)",
+    ]);
   });
 
   it("a date that is not MM/DD/YYYY, or a currency with no rate, is a gap", () => {
@@ -92,8 +118,28 @@ describe("column (c), the fair market value (part-i-5::b02, decision 8865-schedu
   });
 
   it("the basis is in dollars and rounds to the dollar", () => {
-    const printed = schedulePPrinted({ changes: [{ ...event, description: "Admission" }] });
+    const printed = schedulePPrinted({
+      changes: [{ ...event, percentBefore: 12, percentAfter: 25, description: "Admission" }],
+    });
     expect(printed.part3.rows[0]?.d).toBe(41000);
+    expect(printed.part3.rows[0]?.rowGap).toBeUndefined();
+  });
+
+  it("allows blank column (a) for non-transferor acquisitions and non-withdrawal proportional decreases, and guards 10%-crossing Part III changes (8865-schedule-p-F2)", () => {
+    const printed = schedulePPrinted({
+      acquisitions: [{ ...event, percentBefore: 8, percentAfter: 15 }],
+      dispositions: [
+        disposition({ to: undefined, withdrawal: false, percentBefore: 15, percentAfter: 8 }),
+      ],
+      changes: [
+        { ...event, percentBefore: 8, percentAfter: 15, description: "Partner withdrew" },
+        { ...event, percentBefore: 15, percentAfter: 8, description: "New partner admitted" },
+      ],
+    });
+    expect(printed.part1.rows[0]?.a).toBeUndefined();
+    expect(printed.part2.rows[0]?.a).toBeUndefined();
+    expect(printed.part3.rows[0]?.rowGap).toBeDefined();
+    expect(printed.part3.rows[1]?.rowGap).toBeDefined();
   });
 });
 

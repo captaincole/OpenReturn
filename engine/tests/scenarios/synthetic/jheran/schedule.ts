@@ -112,6 +112,7 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
       fairMarketValue: 1500000,
       basis: 300000,
       events: { acceleration: true, taxDisposition: true },
+      deferralEnds: false,
       interestDisposedPercent: 10,
       costRecovery: { book: 80000, tax: 20000 },
       remedialIncome: 18000,

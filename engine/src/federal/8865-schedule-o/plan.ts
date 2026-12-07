@@ -18,7 +18,7 @@ import {
   PART_II_ROW_COUNT,
   PART_I_ROWS,
   anyIntangible,
-  foreignLossGains,
+  isAppreciated,
   partIOf,
   partITotals,
   type GainRules,
@@ -71,10 +71,22 @@ function headerLines(
   };
 }
 
-function rowValues(prefix: string, row: PartIRow, cash: boolean): Values {
+function rowValues(
+  prefix: string,
+  row: PartIRow,
+  cash: boolean,
+  transfers: Transfer[],
+  foreignLossGap: string | undefined,
+): Values {
   const date = { [`${prefix}a`]: dateText(row.transferDate) };
   if (cash) return { ...date, [`${prefix}c`]: row.fairMarketValue };
   const method = row.section704cMethod;
+  const abroadAffected =
+    foreignLossGap !== undefined &&
+    row.transferIndexes.some(
+      (index) =>
+        transfers[index].usedPredominantlyAbroad === true && isAppreciated(transfers[index]),
+    );
   return {
     ...date,
     [`${prefix}b`]: row.description,
@@ -82,7 +94,7 @@ function rowValues(prefix: string, row: PartIRow, cash: boolean): Values {
     [`${prefix}d`]: row.basis,
     [`${prefix}e`]: row.recoveryPeriod,
     [`${prefix}f`]: method === undefined ? undefined : METHOD_NAMES[method],
-    [`${prefix}g`]: row.gain,
+    [`${prefix}g`]: abroadAffected ? unsupported(foreignLossGap) : row.gain,
   };
 }
 
@@ -102,7 +114,7 @@ function overflow(kind: ScheduleOPropertyKind, count: number): Values {
   );
 }
 
-function partIRows(rows: PartI): Values {
+function partIRows(rows: PartI, transfers: Transfer[], foreignLossGap: string | undefined): Values {
   const kinds = Object.keys(PART_I_ROWS) as ScheduleOPropertyKind[];
   return Object.assign(
     {},
@@ -112,7 +124,13 @@ function partIRows(rows: PartI): Values {
         : Object.assign(
             {},
             ...rows[kind].map((row, index) =>
-              rowValues(`0.part1.row_${PART_I_ROWS[kind][index]}_col_`, row, kind === "cash"),
+              rowValues(
+                `0.part1.row_${PART_I_ROWS[kind][index]}_col_`,
+                row,
+                kind === "cash",
+                transfers,
+                foreignLossGap,
+              ),
             ),
           ),
     ),
@@ -129,7 +147,13 @@ function partIRows(rows: PartI): Values {
  */
 const PART_III_NO: Values = yesNo("0.part3.904f3_gain_recognition", false);
 
-function partIII(rows: PartI, foreignLoss: number[]): Values {
+function partIII(rows: PartI, foreignLoss: number[], foreignLossGap: string | undefined): Values {
+  if (foreignLossGap !== undefined) {
+    return {
+      "0.part3.904f3_gain_recognition_yes": unsupported(foreignLossGap),
+      "0.part3.904f3_gain_recognition_no": unsupported(foreignLossGap),
+    };
+  }
   const recognized = foreignLossRows(rows, foreignLoss);
   if (recognized.length === 0) return PART_III_NO;
   return {
@@ -141,18 +165,25 @@ function partIII(rows: PartI, foreignLoss: number[]): Values {
   };
 }
 
-function partI(answers: ForeignPartnershipTransferAnswers, owner: PartnershipAnswers): Values {
-  const transfers = answers.transfers as Transfer[];
-  if (transfers.length === 0) return PART_III_NO;
-  const rules: GainRules = {
+export function gainRulesOf(
+  answers: ForeignPartnershipTransferAnswers,
+  owner: PartnershipAnswers,
+): GainRules {
+  return {
     ...owner,
     deMinimisException: answers.deMinimisException === true,
     investmentCompanyPartnership: answers.investmentCompanyPartnership === true,
     foreignLossBalance: answers.foreignLossBalance ?? 0,
+    foreignLossBalancesByCategory: answers.foreignLossBalancesByCategory,
   };
-  const { rows } = partIOf(transfers, rules);
+}
+
+function partI(answers: ForeignPartnershipTransferAnswers, owner: PartnershipAnswers): Values {
+  const transfers = answers.transfers as Transfer[];
+  if (transfers.length === 0) return PART_III_NO;
+  const rules = gainRulesOf(answers, owner);
+  const { rows, foreignLoss, foreignLossGap } = partIOf(transfers, rules);
   const totals = partITotals(rows);
-  const foreignLoss = foreignLossGains(transfers, rules.foreignLossBalance);
   const lines = supplementalLines(supplementalEntries(answers, rows, owner));
   const supplemental = Array.from({ length: SUPPLEMENTAL_LINE_COUNT }, (_, index) => [
     `0.part1.supplemental_info_line_${index + 1}`,
@@ -163,14 +194,14 @@ function partI(answers: ForeignPartnershipTransferAnswers, owner: PartnershipAns
       : lines[index],
   ]);
   return {
-    ...partIRows(rows),
+    ...partIRows(rows, transfers, foreignLossGap),
     "0.part1.total_col_c": totals.fairMarketValue,
     "0.part1.total_col_d": totals.basis,
-    "0.part1.total_col_g": totals.gain,
+    "0.part1.total_col_g": foreignLossGap !== undefined ? unsupported(foreignLossGap) : totals.gain,
     "0.part1.3a_percent_before_transfer": percentText(answers.interestsBefore?.capital ?? 0),
     "0.part1.3b_percent_after_transfer": percentText(answers.interestsAfter?.capital ?? 0),
     ...Object.fromEntries(supplemental),
-    ...partIII(rows, foreignLoss),
+    ...partIII(rows, foreignLoss, foreignLossGap),
   };
 }
 
@@ -180,6 +211,17 @@ const PART_II_AMOUNTS = [
   ["g", "gainAllocated"],
   ["h", "recaptureAllocated"],
 ] as const;
+
+const SUBSTITUTED_BASIS_GAP =
+  'Part II columns (a) and (b) for substituted basis property require entering "See Attached" ' +
+  "and attaching statements describing both the contributed property and substituted basis " +
+  "property with original transfer and nonrecognition exchange dates " +
+  "(irs-8865-inst-2025::sec::part-ii-4::b01; 26 CFR 1.6038B-2(a)(4)(ii)), which the engine does not write.";
+
+const SECTION_1254_RECAPTURE_GAP =
+  'Part II column (h) for section 1254 natural resource recapture requires entering "See Attached" ' +
+  "and attaching a partner-level recapture statement (irs-8865-inst-2025::sec::part-ii-4::b02; " +
+  "26 CFR 1.1254-5(b)(1)), which the engine does not write.";
 
 /* Part II: the partnership's amounts, translated as Form 8865 translates them (federal/8865/translate.ts, decision 8865-1). */
 function partII(dispositions: ScheduleODisposition[], partnership: ForeignPartnershipFactValue) {
@@ -205,12 +247,23 @@ function partII(dispositions: ScheduleODisposition[], partnership: ForeignPartne
     ...dispositions.map((row, index) => {
       const prefix = `0.part2.row_${index + 1}_col_`;
       return {
-        [`${prefix}a`]: row.propertyDescription,
-        [`${prefix}b`]: dateText(row.originalTransferDate),
+        [`${prefix}a`]:
+          row.substitutedBasisProperty === true
+            ? unsupported(SUBSTITUTED_BASIS_GAP)
+            : row.propertyDescription,
+        [`${prefix}b`]:
+          row.substitutedBasisProperty === true
+            ? unsupported(SUBSTITUTED_BASIS_GAP)
+            : dateText(row.originalTransferDate!),
         [`${prefix}c`]: dateText(row.dispositionDate),
         [`${prefix}d`]: row.manner,
         ...Object.fromEntries(
-          PART_II_AMOUNTS.map(([column, answer]) => [`${prefix}${column}`, amount(row[answer])]),
+          PART_II_AMOUNTS.map(([column, answer]) => [
+            `${prefix}${column}`,
+            column === "h" && row.section1254Recapture === true
+              ? unsupported(SECTION_1254_RECAPTURE_GAP)
+              : amount(row[answer]!),
+          ]),
         ),
       };
     }),

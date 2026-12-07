@@ -25,17 +25,27 @@ export const SEE_BELOW = "See Below";
 
 const US_DOLLAR = "USD";
 
-/* An amount in whole dollars, or why the engine cannot convert it. */
-export type Amount = { dollars: number } | { gap: string };
+/* Exchange-rate details for a foreign-currency column (c) conversion (26 CFR § 1.6046A-1(f)(2)). */
+export interface ExchangeRateUsed {
+  currency: string;
+  printed: string;
+  day: string;
+  source: string;
+}
+
+/* An amount in whole dollars (with optional rate metadata), or why the engine cannot convert it. */
+export type Amount = { dollars: number; rate?: ExchangeRateUsed } | { gap: string };
 
 export interface PrintedRow {
-  /* Column (a); undefined for a withdrawal in Part II (part-ii-5::b01). */
+  /* Column (a); undefined when no transferor/transferee applies (withdrawal or proportional change). */
   a: string | undefined;
   b: string;
   c: Amount;
   d: number;
   e: string;
   f: string;
+  /* Why this row cannot print cleanly (e.g., a Part III proportional change crossing 10%). */
+  rowGap?: string;
 }
 
 export interface PrintedTable<Row> {
@@ -112,10 +122,40 @@ export function fairMarketValueInDollars(event: ScheduleP6046AEvent): Amount {
   }
   const found = dailyRate(currency, isoDay);
   if (!found.ok) return { gap: `${found.gap} Column (c) converts at the rate of its date.` };
-  return { dollars: roundDollars(dollarsFromForeign(event.fairMarketValue, found.rate)) };
+  return {
+    dollars: roundDollars(dollarsFromForeign(event.fairMarketValue, found.rate)),
+    rate: {
+      currency,
+      printed: found.printed,
+      day: found.day,
+      source: found.source,
+    },
+  };
 }
 
-function printedRow(event: ScheduleP6046AEvent, columnA: string | undefined): PrintedRow {
+const maxPercent = (percent: DirectPercent): number =>
+  typeof percent === "number"
+    ? percent
+    : Math.max(percent.capital, percent.profits, percent.losses, percent.deductions);
+
+/*
+ * 26 CFR § 1.6046A-1(b)(1)(i)-(ii), (b)(7) Ex. 4: a proportional change that
+ * crosses the 10% ownership threshold (<10% to >=10%, or >=10% to <10%) is an
+ * acquisition (Part I) or disposition (Part II), not a Part III change.
+ */
+const crossesTenPercentThreshold = (before: DirectPercent, after: DirectPercent): boolean =>
+  maxPercent(before) >= 10 !== maxPercent(after) >= 10;
+
+const PART_III_CROSSES_TEN_PERCENT =
+  "A proportional interest change that crosses the 10% ownership threshold is a reportable " +
+  "acquisition (Part I) or disposition (Part II), not a Part III change (26 CFR " +
+  "§ 1.6046A-1(b)(1)(i)-(ii), (b)(7) Ex. 4); move this event to Part I or Part II.";
+
+function printedRow(
+  event: ScheduleP6046AEvent,
+  columnA: string | undefined,
+  rowGap?: string,
+): PrintedRow {
   return {
     a: columnA,
     b: event.date,
@@ -123,7 +163,18 @@ function printedRow(event: ScheduleP6046AEvent, columnA: string | undefined): Pr
     d: roundDollars(event.basis),
     e: percentText(event.percentBefore),
     f: percentText(event.percentAfter),
+    ...(rowGap === undefined ? {} : { rowGap }),
   };
+}
+
+/* Part IV exchange-rate disclosure for a foreign-currency column (c) amount (26 CFR § 1.6046A-1(f)(2)). */
+function exchangeRateLine(part: string, row: number, event: ScheduleP6046AEvent): string[] {
+  const amount = fairMarketValueInDollars(event);
+  if ("gap" in amount || amount.rate === undefined) return [];
+  const { currency, printed, source } = amount.rate;
+  return [
+    `Part ${part}, row ${row}, column (c): converted from ${currency} at ${printed} (${source})`,
+  ];
 }
 
 const partsText = (parts: InterestPercentages): string =>
@@ -164,6 +215,7 @@ const section751Line = (row: number, required: boolean): string =>
 
 function dispositionLines(row: number, disposition: SchedulePDisposition): string[] {
   return [
+    ...exchangeRateLine("II", row, disposition),
     ...percentLines("II", row, disposition),
     ...gainLine(row, disposition.gainOrLoss),
     section751Line(row, disposition.section751Statement),
@@ -189,9 +241,15 @@ export function partIVLines(
     changes: ScheduleP6046AEvent[];
   },
 ): string[] {
-  const partI = printed.acquisitions.flatMap((event, index) => percentLines("I", index + 1, event));
+  const partI = printed.acquisitions.flatMap((event, index) => [
+    ...exchangeRateLine("I", index + 1, event),
+    ...percentLines("I", index + 1, event),
+  ]);
   const partII = printed.dispositions.flatMap((event, index) => dispositionLines(index + 1, event));
-  const partIII = printed.changes.flatMap((event, index) => percentLines("III", index + 1, event));
+  const partIII = printed.changes.flatMap((event, index) => [
+    ...exchangeRateLine("III", index + 1, event),
+    ...percentLines("III", index + 1, event),
+  ]);
   return [
     ...partI,
     ...notesOf(answers.notes, "I"),
@@ -214,7 +272,9 @@ export function schedulePPrinted(answers: ForeignPartnershipSchedulePFactValue):
   });
   return {
     part1: {
-      rows: acquisitions.rows.map((row) => printedRow(row, personText(row.from))),
+      rows: acquisitions.rows.map((row) =>
+        printedRow(row, row.from === undefined ? undefined : personText(row.from)),
+      ),
       overflowGap: acquisitions.overflowGap,
     },
     part2: {
@@ -228,7 +288,15 @@ export function schedulePPrinted(answers: ForeignPartnershipSchedulePFactValue):
       overflowGap: dispositions.overflowGap,
     },
     part3: {
-      rows: changes.rows.map((row) => printedRow(row, row.description)),
+      rows: changes.rows.map((row) =>
+        printedRow(
+          row,
+          row.description,
+          crossesTenPercentThreshold(row.percentBefore, row.percentAfter)
+            ? PART_III_CROSSES_TEN_PERCENT
+            : undefined,
+        ),
+      ),
       overflowGap: changes.overflowGap,
     },
     part4: printedRows(lines, PART_IV_LINES, "Part IV"),

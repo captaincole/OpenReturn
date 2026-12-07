@@ -67,7 +67,10 @@ export const CARRYFORWARD_YEARS = 20;
 const OTHER_LINE = "1zz";
 
 /* Why a stated credit cannot be placed on its line; undefined when it can. */
-function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefined {
+function statedGap(
+  value: GeneralBusinessCreditFact["value"],
+  inputs: ResolverInputs,
+): string | undefined {
   const row = partIIIRow(value.line);
   if (row === undefined) return `Line ${value.line} is not a line of Form 3800 Part III.`;
   if (row.source !== value.sourceForm) {
@@ -81,8 +84,8 @@ function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefine
   // Line 4c: no 2025 biofuel producer credit of the taxpayer's own production (6478/form3800.ts).
   const ownBiofuel = statedOwnBiofuelGap(value);
   if (ownBiofuel) return ownBiofuel;
-  // Line 1m: the taxpayer's own low sulfur diesel credit is figured on Form 8896 (8896/form3800.ts).
-  const ownLowSulfur = statedOwnLowSulfurGap(value);
+  // Line 1m: the taxpayer's own low sulfur diesel credit is figured on Form 8896, and cooperative allocations carry section 45H(g)/280C(d) limits (8896/form3800.ts).
+  const ownLowSulfur = statedOwnLowSulfurGap(value, inputs);
   if (ownLowSulfur) return ownLowSulfur;
   const ownCarbonOxide = statedOwnCarbonOxideGap(value);
   if (ownCarbonOxide) return ownCarbonOxide;
@@ -101,8 +104,11 @@ function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefine
   return undefined;
 }
 
-function statedSource({ key, value }: GeneralBusinessCreditFact): CreditSource {
-  const reason = statedGap(value);
+function statedSource(
+  { key, value }: GeneralBusinessCreditFact,
+  inputs: ResolverInputs,
+): CreditSource {
+  const reason = statedGap(value, inputs);
   const line = partIIIRow(value.line) ? value.line : OTHER_LINE;
   const amount: Cell = reason ? gap(reason) : roundDollars(value.amount);
   return {
@@ -328,7 +334,9 @@ export function form3800SourcesOf(inputs: ResolverInputs): {
   sources: Form3800Sources;
   missing: string[];
 } {
-  const stated = getGeneralBusinessCreditFacts(inputs.facts).map(statedSource);
+  const stated = getGeneralBusinessCreditFacts(inputs.facts).map((fact) =>
+    statedSource(fact, inputs),
+  );
   const k1 = k1EntitiesWithRoute(inputs, "form_3800")
     .filter((received) => !figuredOnForm3468(inputs, received))
     .filter((received) => !isBiodieselK1Credit(received))

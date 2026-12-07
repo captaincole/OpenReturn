@@ -10,9 +10,11 @@ import {
   makeGeneralBusinessCreditFactKey,
   makeLowSulfurDieselFactKey,
   makePartnershipK1FactKey,
+  makeWorkOpportunityEmployeeFactKey,
   type BusinessFactValue,
   type LowSulfurDieselFactValue,
   type PartnershipK1FactValue,
+  type WorkOpportunityEmployeeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
@@ -185,6 +187,37 @@ describe("who files", () => {
     expect(isGap(out.field("form-3800", COL_E))).toBe(true);
   });
 
+  it("a spouse's separate-return electNotToClaim does not mix with the taxpayer's claimed credit (8896-F1)", () => {
+    const spouseId = "spouse-unit";
+    const spouseBizKey = makeBusinessFactKey(spouseId);
+    const spouseBiz: BusinessFactValue = {
+      ...refinery,
+      owner: "spouse",
+      name: "Spouse Refinery",
+    };
+    const spouseFacility: LowSulfurDieselFactValue = {
+      ...hydrotreater,
+      businessKey: spouseBizKey,
+      electNotToClaim: true,
+    };
+    const mfsDecisions = base.decisions.map((entry) =>
+      entry.decisionKey === "decisions.scope.filing_status"
+        ? { ...entry, decision: "married_filing_separately" }
+        : entry,
+    );
+    const out = evaluate(
+      factsWith({}, [
+        row("self_employment", spouseBizKey, spouseBiz),
+        row("self_employment", makeLowSulfurDieselFactKey(spouseId), spouseFacility),
+      ]),
+      mfsDecisions,
+    );
+    expect(out.files("form-8896")).toBe(true);
+    expect(out.line(L6)).toBe(40_000);
+    expect(out.value("schedule-c", SUPPLIES)).toBe(STATED_SUPPLIES - 40_000);
+    expect(out.value("form-3800", COL_E)).toBe(43_000);
+  });
+
   it("no IRS certification: no credit, no form, no reduction", () => {
     const out = evaluate(factsWith(facility({ certifiedByIrs: false })));
     expect(out.files("form-8896")).toBe(false);
@@ -258,6 +291,71 @@ describe("gaps", () => {
     expect(out.value("schedule-c", SUPPLIES)).toBe(STATED_SUPPLIES);
   });
 
+  it("mixing electNotToClaim across non-spouse facilities is a gap under section 45H(g) (8896-F1)", () => {
+    const second = row("self_employment", makeLowSulfurDieselFactKey("second-unit"), {
+      ...hydrotreater,
+      electNotToClaim: true,
+    });
+    const out = evaluate(factsWith({}, [second]));
+    expect(out.files("form-8896")).toBe(true);
+    expect(isGap(out.field("form-8896", L1))).toBe(true);
+    expect(isGap(out.field("form-8896", L6))).toBe(true);
+    expect(isGap(out.field("form-8896", L8))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(out.value("schedule-c", SUPPLIES)).toBe(STATED_SUPPLIES);
+  });
+
+  it("line 6 exceeding remaining deduction after an earlier business credit is a gap, never silently floored (8896-F2)", () => {
+    /*
+     * $15,000 wages, Form 5884 LTFA second-year credit $6,000 ($12,000 qualified wages <= $15,000)
+     * leaving $9,000 of wages; Form 8896 line 6 is $10,000 (200,000 gallons * $0.05) <= $15,000 stated
+     * but > $9,000 remaining.
+     */
+    const wotc = [
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-1"), {
+        name: "A",
+        activityKey: REFINERY_KEY,
+        targetedGroup: "long_term_family_assistance",
+        hoursWorked: 500,
+        secondYearWages: 6_000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-2"), {
+        name: "B",
+        activityKey: REFINERY_KEY,
+        targetedGroup: "long_term_family_assistance",
+        hoursWorked: 500,
+        secondYearWages: 6_000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+    ];
+    const gapped = evaluate(
+      factsWith(
+        {
+          ...business({ expenses: { ...refinery.expenses, wages: 15_000 } }),
+          ...facility({ gallonsProduced: 200_000, deductionReducedOn: "wages" }),
+        },
+        wotc,
+      ),
+    );
+    expect(isGap(gapped.field("form-8896", L6))).toBe(true);
+    expect(isGap(gapped.field("form-8896", L8))).toBe(true);
+    expect(isGap(gapped.field("form-3800", COL_E))).toBe(true);
+    expect(gapped.value("schedule-c", "0.line.26")).toBe(9_000);
+
+    // With $16,000 wages ($16,000 - $6,000 = $10,000 left >= $10,000), both credits apply cleanly.
+    const ok = evaluate(
+      factsWith(
+        {
+          ...business({ expenses: { ...refinery.expenses, wages: 16_000 } }),
+          ...facility({ gallonsProduced: 200_000, deductionReducedOn: "wages" }),
+        },
+        wotc,
+      ),
+    );
+    expect(ok.line(L6)).toBe(10_000);
+    expect(ok.value("schedule-c", "0.line.26")).toBe(0);
+    expect(ok.value("form-3800", COL_E)).toBe(13_000);
+  });
+
   it("a facility that names no business on the return", () => {
     const out = evaluate(factsWith(facility({ businessKey: makeBusinessFactKey("elsewhere") })));
     expect(isGap(out.field("form-8896", L6))).toBe(true);
@@ -289,16 +387,72 @@ describe("stated Form 3800 line 1m credits", () => {
       ...value,
     });
 
-  it("a cooperative's notice with its EIN counts on line 7 and on Form 3800", () => {
+  it("a cooperative's notice with its EIN is a gap on line 7 and Form 3800 under sections 45H(f)(2)(B) and 280C(d) (8896-F3)", () => {
     const out = evaluate(factsWith({}, [stated({ passThroughEin: "00-0000896" })]));
-    expect(out.line(L7)).toBe(4_500);
-    expect(out.line(L8)).toBe(44_500);
-    expect(out.value("form-3800", COL_E)).toBe(44_500);
+    expect(isGap(out.field("form-8896", L7))).toBe(true);
+    expect(isGap(out.field("form-8896", L8))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+
+    const standalone = evaluate(
+      factsWith({ [FACILITY_KEY]: undefined, [K1_KEY]: noK1Credit }, [
+        stated({ passThroughEin: "00-0000896" }),
+      ]),
+    );
+    expect(standalone.files("form-8896")).toBe(false);
+    expect(isGap(standalone.field("form-3800", COL_E))).toBe(true);
+  });
+
+  it("a cooperative's notice with its EIN is a gap under section 45H(g) when a non-spouse facility elects out (8896-F1)", () => {
+    const out = evaluate(
+      factsWith(facility({ electNotToClaim: true }), [stated({ passThroughEin: "00-0000896" })]),
+    );
+    expect(out.files("form-8896")).toBe(false);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    const msg = (out.field("form-3800", COL_E) as { reason?: string } | undefined)?.reason;
+    expect(msg).toMatch(/45H\(g\)/);
+
+    const filed = evaluate(
+      factsWith(facility({ electNotToClaim: true }), [stated({ passThroughEin: "00-0000896" })]),
+      [...base.decisions, decision("decisions.scope.must_file_8896", true)],
+    );
+    expect(filed.files("form-8896")).toBe(true);
+    expect(isGap(filed.field("form-8896", L7))).toBe(true);
+    expect(isGap(filed.field("form-8896", L8))).toBe(true);
+    expect(isGap(filed.field("form-3800", COL_E))).toBe(true);
   });
 
   it("a stated credit with no entity is a gap on line 7 and on Form 3800", () => {
     const out = evaluate(factsWith({}, [stated({})]));
     expect(isGap(out.field("form-8896", L7))).toBe(true);
     expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+  });
+});
+
+describe("California", () => {
+  const caDecisions = [
+    ...base.decisions.filter(
+      (entry) =>
+        entry.decisionKey !== "decisions.scope.must_file_ca_540" &&
+        entry.decisionKey !== "decisions.scope.ca_residency",
+    ),
+    decision("decisions.scope.must_file_ca_540", true),
+    decision("decisions.scope.ca_residency", "full_year"),
+  ];
+
+  it("Schedule CA (540) line 3 column B gives back the Schedule C section 280C(d) reduction (8896-F4)", () => {
+    const out = evaluate(factsWith({ "identity.address.state": "CA" }), caDecisions);
+    expect(out.line(L6)).toBe(40_000);
+    expect(out.value("schedule-c", SUPPLIES)).toBe(STATED_SUPPLIES - 40_000);
+    expect(out.value("schedule-ca", "0.line.b3_subtractions")).toBe(40_000);
+  });
+
+  it("with electNotToClaim, Schedule CA (540) line 3 column B is blank (8896-F4)", () => {
+    const out = evaluate(
+      factsWith({ "identity.address.state": "CA", ...facility({ electNotToClaim: true }) }),
+      caDecisions,
+    );
+    expect(out.files("form-8896")).toBe(false);
+    expect(out.value("schedule-c", SUPPLIES)).toBe(STATED_SUPPLIES);
+    expect(out.value("schedule-ca", "0.line.b3_subtractions")).toBeUndefined();
   });
 });
