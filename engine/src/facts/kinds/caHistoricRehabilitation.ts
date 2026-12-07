@@ -47,6 +47,15 @@ export interface CaHistoricRehabAllocationFactValue {
    */
   qualifiedResidence: boolean;
   /*
+   * Whether the taxpayer was already allowed a qualified residence State
+   * Historic Rehabilitation Tax Credit in any of the nine preceding taxable
+   * years (2022–2024 for TY 2025): the qualified residence credit is allowed
+   * "once every ten taxable years" (ca-3835-inst-2025::sec::important-information::b02;
+   * R&TC section 17053.91(a)(3)(A)). Asked only for an own qualified residence
+   * allocation with a current-year credit above 0.
+   */
+  priorResidenceCreditInLastNineYears?: boolean;
+  /*
    * The structure is used in a trade or business or held for rent (a
    * certified historic structure the taxpayer owns directly). Asked only for
    * an allocation of the taxpayer's own that is not a qualified residence.
@@ -82,7 +91,8 @@ export const CA_HISTORIC_REHAB_KEYS = {
    * Line 3: "Enter the amount of credit carryover from prior years"
    * (::line-3-credit-carryover-from-prior-years::b01), last year's line 6 for
    * the same confirmation number, the part still inside its eight years
-   * (::e-carryover::b01). A number; 0 when none.
+   * (::e-carryover::b01), before any current-year disposition recapture
+   * adjustment under IRC section 50(a)(5). A number; 0 when none.
    */
   carryover: "prior_year.ca_historic_rehab_credit_carryover",
   /* A CaHistoricRehabRecaptureFactValue. Absent: no recapture event in 2025. */
