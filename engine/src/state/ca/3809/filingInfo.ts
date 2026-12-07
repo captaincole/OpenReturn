@@ -14,6 +14,8 @@ export interface TtaInputs {
   incomeItems?: CaTtaIncomeItem[];
   /* Schedule Z line 8B column (b). */
   hiringCarryover?: number;
+  /* Earliest origination year of the hiring credit carryover (asked when hiringCarryover > 0). */
+  hiringCreditOriginationYear?: number;
   /* Schedule Z line 9B column (b). */
   salesCarryover?: number;
   /* Worksheet II column (b), the rows above 0. */

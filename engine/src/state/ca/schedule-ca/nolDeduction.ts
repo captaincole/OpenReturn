@@ -32,16 +32,15 @@ import {
   type Info as Form3805ZInfo,
 } from "../3805z/figures.js";
 import { files3807, lambraNolDeduction, type Info as Form3807Info } from "../3807/figures.js";
-import { files3809, nolDeduction as ttaNolDeductionOf } from "../3809/figures.js";
-import type { Form3809FilingInfo } from "../3809/filingInfo.js";
+import {
+  files3809,
+  nolDeduction as ttaNolDeductionOf,
+  type Info as Form3809Info,
+} from "../3809/figures.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
-type Info = ScheduleCaFilingInfo &
-  Form3805VInfo &
-  Form3805ZInfo &
-  Form3807Info &
-  Form3809FilingInfo;
+type Info = ScheduleCaFilingInfo & Form3805VInfo & Form3805ZInfo & Form3807Info & Form3809Info;
 type Bindings = Partial<{ [K in keyof ScheduleCa]: BindingFn<ScheduleCa, Info, K> }>;
 
 function deduction(pick: (lines: PriorYearLines) => number) {

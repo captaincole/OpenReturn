@@ -247,6 +247,7 @@ const TTA_FACTS: Record<string, unknown> = {
     items: [{ line: "schedule_c", description: "Arandell Precision Machining", amount: 23500 }],
   },
   [CA_TTA_KEYS.hiringCreditCarryover]: undefined,
+  [CA_TTA_KEYS.hiringCreditOriginationYear]: undefined,
   [CA_TTA_KEYS.salesUseTaxCreditCarryover]: undefined,
   [CA_TTA_KEYS.nolCarryovers]: ttaNol,
 };

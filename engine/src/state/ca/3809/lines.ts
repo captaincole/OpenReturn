@@ -278,6 +278,42 @@ export const BUSINESS_CREDIT_LIMIT = 5_000_000;
 export const limitCanBind = (form540Line35: number): boolean =>
   form540Line35 > BUSINESS_CREDIT_LIMIT;
 
+/*
+ * 10-year carryover period for TTA credits remaining on or after January 1,
+ * 2014 (ca-3809-booklet-2025::sec::targeted-tax-area-tta-credits-carryover-period::b01).
+ * For tax year 2025, credits generated before 2015 have expired absent prior
+ * $5,000,000-limit extensions, and 2015 credits reach their final year in 2025.
+ */
+export const TAX_YEAR = 2025;
+export const CREDIT_CARRYOVER_YEARS = 10;
+export const FIRST_UNEXPIRED_HIRING_YEAR = TAX_YEAR - CREDIT_CARRYOVER_YEARS;
+
+/*
+ * TTA NOLs incurred before 2008 carried forward 15 years (expiring 2016–2022
+ * unless extended by prior-year NOL suspensions); TTA NOLs from 2008 on carry
+ * forward 20 years
+ * (ca-3809-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05).
+ */
+export const FIRST_20_YEAR_NOL_YEAR = 2008;
+
+/*
+ * Qualifying 1987 SIC codes for the TTA tax incentives: 2000–2099, 2200–3999,
+ * 4200–4299, 4500–4599, or 4700–5199
+ * (ca-3809-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03).
+ */
+export function isQualifyingTtaSicCode(sicCode: string): boolean {
+  const trimmed = sicCode.trim();
+  if (!/^\d{4}$/.test(trimmed)) return false;
+  const code = Number(trimmed);
+  return (
+    (code >= 2000 && code <= 2099) ||
+    (code >= 2200 && code <= 3999) ||
+    (code >= 4200 && code <= 4299) ||
+    (code >= 4500 && code <= 4599) ||
+    (code >= 4700 && code <= 5199)
+  );
+}
+
 /* "Use credit code 210 to claim the TTA hiring credit and sales or use tax credit carryover" (ca-3809-booklet-2025::sec::credit-code::b01). */
 export const TTA_CREDIT_CODE = "210";
 /*

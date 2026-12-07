@@ -15,12 +15,12 @@ Source: `ca-3809-booklet-2025`. Block ids below are in that document unless they
 3. **Who files with no TTA income this year.** "To claim any TTA NOL carryover deduction or credit carryover, attach a completed form FTB 3809" (`::how-to-claim-deductions-and-credit-carryovers::b01`). Default: the form files with any carryover above 0, also when nothing can be used, so the carryover is carried on. Done; no dollars.
 4. **Expired carryovers.** A TTA credit carries "only to the succeeding 10 taxable years" from 2014 (`::targeted-tax-area-tta-credits-carryover-period::b01`), and a TTA NOL 15 or 20 years, extended by each suspension (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b03` to `::b05`). The form has no line for the year a credit arose.
    - The sales or use tax credit arose only for property placed in service by 2012 (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so its 10 years ended before 2025; only an earlier year's $5,000,000 limitation could extend it (`::general-information::b03`). Done (tax review, 2026-11-26): a stated sales or use tax carryover above 0 is unsupported on lines 1a to 1c, Schedule Z Part II and the credit on Form 540, as FTB 3541 does for a carryover past its period (`3541/QUESTIONS.md` item 10). `toveine` now carries a hiring credit only.
-   - A hiring credit could arise until 2017 (60 months of wages for an employee hired by 2012) and carries 10 years from then, so part of a stated hiring carryover may still be good. Not now: the engine takes it as stated, because the form does not record the year each part arose and a part left from before 2014 has run out only if the taxpayer kept it on the form.
-   - A TTA NOL: the rows carry their loss year, but the engine does not drop a row past its period. Not now: the period depends on the suspension years of each row, and a stated carryover from last year's form already leaves out an expired row.
+   - A hiring credit could arise until 2017 (60 months of wages for an employee hired by 2012) and carries 10 years from then. Done (`3809-F1`): `prior_year.ca_tta_hiring_credit_origination_year` is required whenever the hiring credit carryover is above 0; pre-2015 carryovers are guarded as unsupported (`HIRING_CREDIT_PAST_ITS_PERIOD`), and a 2015 carryover is allowed in 2025 while any unused balance on Schedule Z line 8B column (g) is guarded as unsupported (`HIRING_CREDIT_EXPIRES_AFTER_2025`).
+   - A TTA NOL: pre-2008 15-year TTA NOLs expired before 2025 absent untracked prior-year NOL suspension extensions (`3809-F12`). Done: any positive row with `lossYear < 2008` is guarded as unsupported (`PRE_2008_NOL`), leaving 2008–2012 20-year TTA NOLs supported.
 5. **The NOL suspension test.** The booklet says taxpayers with "net business income or modified adjusted gross income (individuals) of less than $1,000,000" are not affected (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b01`). Default: the engine reads it as FTB 3805V does (`3805v/lines.ts`, `nolSuspended`: suspended only when both are $1,000,000 or more). Done; one rule for both NOL forms.
 6. **Line 6a for an individual.** "Compute the tax as if the former TTA taxable income represented all of your taxable income" with "the tax table or tax rate schedule" (`::part-i-computation-of-credit-limitations::b02`, `::individuals::b01`). Default: the Form 540 line 31 tax on line 5, with no exemption credits, no Schedule G-1 tax and no behavioral health tax. Done; line 7 is up to the exemption credits higher than a reading that subtracts them.
 7. **Hiring before sales or use tax.** Line 9A column (e) is "line 8A, column (e)" less "line 8B, column (e)" (`::part-ii-limitation-of-credits-for-corporations-individuals-estates-and-trusts::b03`), so the hiring credit uses the limit first. When the tax left is below line 7, the engine also gives the tax left to the hiring credit first. Done; it changes which carryover is left, not the total. With item 4, no 2025 return uses both.
-8. **Items E to H for an operator.** The engine prints them as stated in the business fact (the PBA code, employees, gross receipts, asset value); it does not take them from Schedule C. Done; no tax.
+8. **Items E to H for an operator.** The resolver requires them in `ca_tta.business` when `role === "operator"` (`3809-F3`), and the engine prints them as stated in the business fact (the PBA code, employees, gross receipts, asset value); it does not take them from Schedule C. Done; no tax.
 9. **Line 1d.** Below $5,000,000 of net tax nothing is "disallowed due to the $5,000,000 credit limitation" (`::line-1d-credit-amount-to-be-elected-as-refundable-in-future-years::b01`), so the line is blank. Above it the credit lines are a gap (pattern change 2). Done.
 10. **Section B order with the other zone forms.** FTB 3805Z (enterprise zone, also Section B2) and FTB 3807 (Section A2) were written at the same time on other branches. Done at the merge: the LAMBRA credit is in Section A2, before every Section B2 credit, and the TTA credit takes the Section B2 line after the enterprise zone credit (item 3 above, decision A92).
 11. **Employee business expenses on Worksheet I, Section B, line 2.** The line says only "Employee business expenses". The Anderson example applies the time share to the Schedule A amount with no 2% floor (`::corporations-and-s-corporations::b02`). Default: the fact holds the amount as stated, and the engine applies the share to it. Done; dollars change if the amount should be the part above the floor.
@@ -32,7 +32,7 @@ Source: `ca-3809-booklet-2025`. Block ids below are in that document unless they
 
 1. **More than one TTA business.** Before: "Attach a separate form FTB 3809 for each business you operate or invest in" (`::how-to-claim-deductions-and-credit-carryovers::b01`), but the facts are single keys, so the engine holds one business. After: repeating copies of the form (issue #174) and one credit line that adds the copies.
 2. **The $5,000,000 business credit limit.** Before: the engine makes the TTA credit a gap when Form 540 line 35 is above $5,000,000, as each credit form checks its own credits. After: one function in `540/creditBalance.ts` applies the shared limit, after the order of Schedule P, for every business credit, and fills line 1d.
-3. **FTB 3805V and FTB 3809 on one return.** Before: line 3b is a gap when FTB 3805V files, because the two NOL deductions share California income and FTB 3805V's modified taxable income does not subtract the TTA deduction (`schedule-ca/line10.ts`). After: an order of the two deductions, and FTB 3805V reads line 9b3.
+3. **FTB 3805V and FTB 3809 on one return.** Done (`3809-F4`, `schedule-ca/nolDeduction.ts`, `3805v/figures.ts`). Schedule CA (540) computes FTB 3809 line 3b on line 9b3 and FTB 3805V's NOL deduction on line 9b2 together: line 9b3 applies first, and FTB 3805V's modified taxable income starts from Form 540 line 17 after line 9b3 (adding back only lines 9b1 and 9b2, per `schedule-ca-F27`), so both deductions never offset the same income twice.
 4. **Form 540NR and entity returns.** Before: a nonresident's claim on Form 540NR lines 58 to 60 and Schedule CA (540NR) line 9b3 is a gap. After: the 540NR credit and NOL lines read this form as Form 540 does.
 5. **AMT NOL carryovers.** Before: Schedule P line 20 has no facts, so any NOL on line 16 makes AMTI a gap (item 14). After: a fact holds each AMT NOL carryover (FTB 3805V's and FTB 3809's, refigured with AMT amounts), and line 20 takes the smaller of the carryover and 90% of line 19 (`ca-540-sched-p-inst-2025::sec::step-3-amt-nol-deduction-for-the-current-year::b01`).
 
@@ -40,7 +40,7 @@ Source: `ca-3809-booklet-2025`. Block ids below are in that document unless they
 
 - One business per form; a second business is pattern change 1. The facts cannot hold a second one, so nothing is dropped.
 - Worksheet II takes any number of NOL rows (one per loss year); the form prints only the totals on lines 3a to 3c.
-- Schedule P (540) Section B2: the engine fills lines 16 to 18. With FTB 3541's, FTB 3805Z's and FTB 3801-CR's credits, a fourth Section B2 credit is unsupported (`TOO_MANY_B2_CREDITS`; `form.test.ts`).
+- Schedule P (540) Section B2: the engine fills lines 16 to 19. When FTB 3541's and FTB 3805Z's credits already fill lines 16 to 19, a fifth Section B2 credit is unsupported (`TOO_MANY_B2_CREDITS`).
 
 ## Second opinions
 
@@ -50,17 +50,17 @@ Source: `ca-3809-booklet-2025`. Block ids below are in that document unless they
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header, items A to D | stated rule |
-| Items E to H | stated rule (own reading: from the fact, item 8) |
-| Line 2 (Worksheet I, Section A) | published example with numbers (`::corporations-filing-a-combined-report::b03`) |
-| Schedule Z line 1, 3 (Worksheet I, Section B) | published example with numbers (`::corporations-and-s-corporations::b02`, `::part-ii-pass-through-income-or-loss::b02`); never below 0 (item 13) |
-| Schedule Z line 2, column (c) of lines 8B and 9B | stated rule (blank for an individual) |
-| Schedule Z line 4, lines 3a to 3c (Worksheet II) | published example with numbers (`::example-2::b01`) |
-| Schedule Z lines 5 to 7 | stated rule; line 6a own reading (item 6) |
-| Schedule Z Part II, lines 1a to 1c | published example with numbers (`::example-part-ii::b01`); a sales or use tax carryover is a gap (item 4) |
-| Line 1d | stated rule; unsupported above $5,000,000 of net tax |
-| Schedule Z Parts III and IV | stated rule (blank for an individual) |
-| Schedule P (540) code 210 line, Form 540 lines 43 to 45 | own reading (decisions A90, A91, A92) |
-| Schedule CA (540) line 9b3 | stated rule; Schedule P line 21 is a gap with it (item 14) |
+| Field group                                             | Confidence                                                                                                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Header, items A to D                                    | stated rule                                                                                                                                      |
+| Items E to H                                            | stated rule (own reading: from the fact, item 8)                                                                                                 |
+| Line 2 (Worksheet I, Section A)                         | published example with numbers (`::corporations-filing-a-combined-report::b03`)                                                                  |
+| Schedule Z line 1, 3 (Worksheet I, Section B)           | published example with numbers (`::corporations-and-s-corporations::b02`, `::part-ii-pass-through-income-or-loss::b02`); never below 0 (item 13) |
+| Schedule Z line 2, column (c) of lines 8B and 9B        | stated rule (blank for an individual)                                                                                                            |
+| Schedule Z line 4, lines 3a to 3c (Worksheet II)        | published example with numbers (`::example-2::b01`)                                                                                              |
+| Schedule Z lines 5 to 7                                 | stated rule; line 6a own reading (item 6)                                                                                                        |
+| Schedule Z Part II, lines 1a to 1c                      | published example with numbers (`::example-part-ii::b01`); a sales or use tax carryover is a gap (item 4)                                        |
+| Line 1d                                                 | stated rule; unsupported above $5,000,000 of net tax                                                                                             |
+| Schedule Z Parts III and IV                             | stated rule (blank for an individual)                                                                                                            |
+| Schedule P (540) code 210 line, Form 540 lines 43 to 45 | own reading (decisions A90, A91, A92)                                                                                                            |
+| Schedule CA (540) line 9b3                              | stated rule; Schedule P line 21 is a gap with it (item 14)                                                                                       |
