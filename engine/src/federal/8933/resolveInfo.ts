@@ -1,16 +1,15 @@
 import {
   getCarbonOxideElectionFacts,
   getCarbonOxideFacilityFacts,
-  getCarbonOxideOperatorFacts,
   getCarbonOxideRecaptureFacts,
   getCarbonOxideStorageOwnerFacts,
-  getCarbonOxideUtilizationFacts,
   makeCreditRecaptureLineFactKey,
   type CreditRecaptureLineFactValue,
 } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { FormCopy } from "./cells.js";
+import { filedOperatorFacts, filedUtilizationFacts } from "./certifications.js";
 import { form8933Copies, LINE_10, passThroughCopy } from "./copies.js";
 import type { Form8933FilingInfo } from "./filingInfo.js";
 import { PAGE_4 } from "./partIII.js";
@@ -26,8 +25,8 @@ function carbonOxideFactKeys(inputs: ResolverInputs): string[] {
     ...getCarbonOxideElectionFacts(facts),
     ...getCarbonOxideRecaptureFacts(facts),
     ...getCarbonOxideStorageOwnerFacts(facts),
-    ...getCarbonOxideOperatorFacts(facts),
-    ...getCarbonOxideUtilizationFacts(facts),
+    ...filedOperatorFacts(inputs),
+    ...filedUtilizationFacts(inputs),
   ].map((fact) => fact.key);
 }
 

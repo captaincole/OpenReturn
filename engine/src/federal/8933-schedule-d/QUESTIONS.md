@@ -14,17 +14,17 @@ See `../8933/QUESTIONS.md`.
 4. **Rows A to C are 2024, 2023 and 2022**, the 1st to 3rd previous tax years. Done.
 5. **Line 8G on the taxpayer's own line 10.** Done. "The supplier must add this amount to its Form 8933, Part III, line 10" (`face-part-iii::b03`). When the supplier's EIN is the taxpayer's own, the engine adds line 8G to the taxpayer's line 10 too.
 6. **No schedule without a recapture event**: "Don't complete this schedule if a recapture event didn't occur" (`face-part-ii::b01`). Done.
-7. **Column (f) when only part of a year is recaptured.** Not now: column (f) is "Metric tons of carbon oxide for which the supplier elected to allow you to claim the carbon oxide sequestration credit" (`face-part-iii::b02`), with no rule for a year whose tons are only partly in column (d), and no text to choose between the full and a pro rata amount. The engine prints the stated tons. Example: the supplier elected 500 of a year's 4,000 tons, and 2,000 are recaptured. The full 500 gives column (h) 1,500; a pro rata 250 gives 1,750 and moves dollars from line 8E to line 8G. A stated column (f) above column (d) makes column (h) negative. (Blind fill doubt 5.)
+7. **Column (f) when only part of a year is recaptured.** Done (guarded). Under 26 CFR § 1.45Q-5(g)(4)(i), recapture among taxpayers who claimed section 45Q credits under a section 45Q(f)(3)(B) election must be allocated on a pro rata basis (`cfr-26-2025::sec::s1.45q-5::g-4-i`). The taxpayer states the pro rata column (f) tons; column (h) is floored at zero and any year with `electedTons > yourTons` or `electedTons < 0` emits an unsupported gap on Part III line 8 totals and Form 8933 line 10.
 8. **More owners than the form has.** Done. Line 1 has four owner rows and line 9 five owner columns; more go on an attached schedule (`irs-8933-inst-2025::sec::instructions-for-schedules-a::b01`) that the engine does not write, so the column (i) totals of line 9 are named gaps. Line 10 does not depend on them.
 
 ## Pattern change
 
 None.
 
-| Field group | Confidence |
-| --- | --- |
-| Part I | stated rule |
-| Part II lines 1 to 5, 7 | stated rule |
-| Line 9 column (c), 9D | published example (Regulations 1.45Q-5(g)(6), Example 2) |
-| Line 9E | own reading (decision A163) |
-| Part III line 8 | stated rule; the example's totals |
+| Field group             | Confidence                                               |
+| ----------------------- | -------------------------------------------------------- |
+| Part I                  | stated rule                                              |
+| Part II lines 1 to 5, 7 | stated rule                                              |
+| Line 9 column (c), 9D   | published example (Regulations 1.45Q-5(g)(6), Example 2) |
+| Line 9E                 | own reading (decision A163)                              |
+| Part III line 8         | stated rule; the example's totals                        |

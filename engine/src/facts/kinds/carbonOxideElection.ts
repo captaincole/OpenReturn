@@ -1,6 +1,6 @@
 /*
  * Schedule E (Form 8933), the section 45Q(f)(3)(B) election. The owner of the
- * capture facility "elect[s] under section 45Q(f)(3)(B) to allow the credit
+ * carbon capture equipment "elect[s] under section 45Q(f)(3)(B) to allow the credit
  * to that person", one schedule "for each credit claimant", and "must provide
  * each credit claimant with a copy" (irs-8933-inst-2025::sec::schedule-e-election-certification::b01,
  * section-45q-f-3-b-election::b03). One fact is one Schedule E:
