@@ -212,6 +212,71 @@ describe("DASTM (schedule-h-current-earnings-and::b01; line-7::b01)", () => {
     expect(outcome.line("3.sched_h.7_earnings_profits_us_dollars")).toBe(30000 - 1500);
     expect(outcome.line("1.sched_c.1_col_functional_currency")).toBe(9000000);
   });
+
+  it("hyperinflationary FDE of a non-USD CFC is guarded with unsupported gaps and does not wait for usDollars (26 CFR 1.985-1(b)(2)(ii)(B)(1))", () => {
+    const eurCfcParty: ForeignEntityParty = { ...cfcParty, functionalCurrency: "EUR" };
+    const nonUsdDastm = with8858({
+      functionalCurrency: "EUR",
+      usesDastm: true,
+      taxOwner: {
+        kind: "cfc",
+        party: eurCfcParty,
+        accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
+        form5471Category: 4,
+      },
+      incomeStatement: {
+        functionalCurrency: { grossReceipts: 9000000, deductions: 6000000 },
+        translation: "gaap",
+      },
+      otherInformation: {
+        ...nordlys.otherInformation!,
+        baseErosionReceived: { any: false },
+        baseErosionPaid: { any: false },
+        intracompanyTransactions: false,
+      },
+      earnings: { booksInUsGaap: false, dastmGainLoss: -1500 },
+    });
+    expect(nonUsdDastm.missing).toEqual([]);
+    expect(nonUsdDastm.line("1.sched_c.1_col_functional_currency")).toBe(9000000);
+    expect(nonUsdDastm.isGap("1.sched_c.1_col_us_dollars")).toBe(true);
+    expect(nonUsdDastm.isGap("1.sched_c.14_col_us_dollars")).toBe(true);
+    for (const id of [
+      "3.sched_h.1_net_income_loss_foreign_books",
+      "3.sched_h.2_total_net_additions",
+      "3.sched_h.3_total_net_subtractions",
+      "3.sched_h.4_current_earnings_and_profits",
+      "3.sched_h.5_dastm_gain_loss",
+      "3.sched_h.6_combine_lines_4_and_5",
+      "3.sched_h.7_earnings_profits_us_dollars",
+      "3.sched_h.8_exchange_rate_line_7",
+    ]) {
+      expect(nonUsdDastm.isGap(id)).toBe(true);
+    }
+
+    // Even if functionalCurrency is set to USD under a non-USD CFC tax owner, DASTM is guarded.
+    const usdUnderNonUsdCfc = with8858({
+      functionalCurrency: "USD",
+      usesDastm: true,
+      taxOwner: {
+        kind: "cfc",
+        party: eurCfcParty,
+        accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
+        form5471Category: 5,
+      },
+      incomeStatement: undefined,
+      otherInformation: {
+        ...nordlys.otherInformation!,
+        baseErosionReceived: { any: false },
+        baseErosionPaid: { any: false },
+        intracompanyTransactions: false,
+      },
+      earnings: { booksInUsGaap: false, dastmGainLoss: -500 },
+    });
+    expect(usdUnderNonUsdCfc.missing).toEqual([]);
+    expect(usdUnderNonUsdCfc.isGap("3.sched_h.1_net_income_loss_foreign_books")).toBe(true);
+    expect(usdUnderNonUsdCfc.isGap("3.sched_h.7_earnings_profits_us_dollars")).toBe(true);
+    expect(usdUnderNonUsdCfc.isGap("3.sched_h.8_exchange_rate_line_7")).toBe(true);
+  });
 });
 
 describe("Schedule H line 1 from the foreign books (lines-2-and-3::b01)", () => {
@@ -220,7 +285,8 @@ describe("Schedule H line 1 from the foreign books (lines-2-and-3::b01)", () => 
       earnings: { booksInUsGaap: false, netIncomePerForeignBooks: 519600 },
     });
     expect(outcome.line("3.sched_h.1_net_income_loss_foreign_books")).toBe(519600);
-    expect(outcome.line("3.sched_h.7_earnings_profits_us_dollars")).toBe(50000);
+    // 519,600 / 10.3852 = 50,032.74 -> 50,033.
+    expect(outcome.line("3.sched_h.7_earnings_profits_us_dollars")).toBe(50033);
   });
 
   it("no foreign books amount: the copy waits", () => {
@@ -230,7 +296,7 @@ describe("Schedule H line 1 from the foreign books (lines-2-and-3::b01)", () => 
 });
 
 describe("Schedule G", () => {
-  it("line 3 is asked when the election took effect this year (face-page-2::b03)", () => {
+  it("line 3 is asked when the election was made during the entity's period (face-page-2::b03; 26 CFR 301.7701-3(c)(1)(iii))", () => {
     const waiting = with8858({ effectiveAsFdeOn: "2025-02-01" });
     expect(waiting.missing).toContain(ENTITY_KEY);
     const answered = with8858({
@@ -238,6 +304,63 @@ describe("Schedule G", () => {
       otherInformation: { ...nordlys.otherInformation!, lossClaimedOnElection: false },
     });
     expect(answered.line("1.sched_g.3_no")).toBe(true);
+
+    // Retroactive 2024 effective date, but Form 8832 election made in 2025: line 3 IS asked.
+    const retroactive = with8858({
+      effectiveAsFdeOn: "2024-11-15",
+      electionMadeOn: "2025-01-10",
+    });
+    expect(retroactive.missing).toContain(ENTITY_KEY);
+    const retroactiveAnswered = with8858({
+      effectiveAsFdeOn: "2024-11-15",
+      electionMadeOn: "2025-01-10",
+      otherInformation: { ...nordlys.otherInformation!, lossClaimedOnElection: true },
+    });
+    expect(retroactiveAnswered.line("1.sched_g.3_yes")).toBe(true);
+
+    // Prospective 2025 effective date, but election made in 2024: line 3 is NOT asked.
+    const prospective = with8858({
+      effectiveAsFdeOn: "2025-01-01",
+      electionMadeOn: "2024-11-15",
+      otherInformation: { ...nordlys.otherInformation!, lossClaimedOnElection: true },
+    });
+    expect(prospective.missing).toEqual([]);
+    expect(prospective.line("1.sched_g.3_yes")).toBeUndefined();
+
+    // Fiscal-year CFC tax owner (2024-07-01 to 2025-06-30): 2024-10-01 is in period, 2025-09-01 is not.
+    const fiscalOwner = {
+      kind: "cfc" as const,
+      party: cfcParty,
+      accountingPeriod: { begin: "2024-07-01", end: "2025-06-30" },
+      form5471Category: 4 as const,
+    };
+    const cfcOtherInfo = {
+      ...nordlys.otherInformation!,
+      baseErosionReceived: { any: false },
+      baseErosionPaid: { any: false },
+      intracompanyTransactions: false,
+    };
+    expect(
+      with8858({
+        taxOwner: fiscalOwner,
+        effectiveAsFdeOn: "2024-10-01",
+        otherInformation: cfcOtherInfo,
+      }).missing,
+    ).toContain(ENTITY_KEY);
+    expect(
+      with8858({
+        taxOwner: fiscalOwner,
+        effectiveAsFdeOn: "2024-10-01",
+        otherInformation: { ...cfcOtherInfo, lossClaimedOnElection: false },
+      }).line("1.sched_g.3_no"),
+    ).toBe(true);
+    const afterFiscal = with8858({
+      taxOwner: fiscalOwner,
+      effectiveAsFdeOn: "2025-09-01",
+      otherInformation: { ...cfcOtherInfo, lossClaimedOnElection: true },
+    });
+    expect(afterFiscal.missing).toEqual([]);
+    expect(afterFiscal.line("1.sched_g.3_yes")).toBeUndefined();
   });
 
   it("lines 7 to 13 stay blank for an individual who owns the entity directly", () => {
@@ -310,14 +433,61 @@ describe("a CFC tax owner (category 3)", () => {
     expect(outcome.line("1.sched_f.1_col_a")).toBeUndefined();
     expect(outcome.line("1.sched_c1.5_no")).toBeUndefined();
     expect(outcome.line("3.sched_h.4_current_earnings_and_profits")).toBe(722244);
-    expect(outcome.line("3.sched_j.total_col_e")).toBe(16146);
+    // 160,000 / 10.3852 = 15,407 + 4,195 / 5.5891 = 751 -> 16,158.
+    expect(outcome.line("3.sched_j.total_col_e")).toBe(16158);
   });
 
-  it("an accounting period that is not the calendar year: the translated lines are gaps", () => {
+  it("a fiscal-year accounting period covered by H.10 translates at that period's average rate", () => {
     const outcome = cfc(4, { begin: "2024-12-01", end: "2025-11-30" });
     expect(outcome.line("0.header.period_beginning_month_day")).toBe("12/01");
+    expect(outcome.line("3.sched_h.8_exchange_rate_line_7")).toBe("10.4802");
+    expect(outcome.line("3.sched_h.7_earnings_profits_us_dollars")).toBe(68915);
+    expect(outcome.line("3.sched_j.row_1_col_d")).toBe("10.4802");
+  });
+
+  it("an accounting period outside H.10 coverage: the translated lines are gaps", () => {
+    const outcome = cfc(4, { begin: "2026-01-01", end: "2026-12-31" });
     expect(outcome.isGap("3.sched_h.7_earnings_profits_us_dollars")).toBe(true);
     expect(outcome.isGap("3.sched_j.row_1_col_e")).toBe(true);
+  });
+
+  it("non-filer tax owner with neither U.S. identifying number nor reference ID waits on line 3c (line-3b::b01)", () => {
+    const noIdParty: ForeignEntityParty = {
+      nameAndAddress: cfcParty.nameAndAddress,
+      countryOrganized: cfcParty.countryOrganized,
+      functionalCurrency: cfcParty.functionalCurrency,
+    };
+    const outcome = with8858({
+      taxOwner: {
+        kind: "cfc",
+        party: noIdParty,
+        accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
+        form5471Category: 4,
+      },
+      otherInformation: {
+        ...nordlys.otherInformation!,
+        baseErosionReceived: { any: false },
+        baseErosionPaid: { any: false },
+        intracompanyTransactions: false,
+      },
+    });
+    expect(outcome.missing).toContain(ENTITY_KEY);
+
+    const withEin = with8858({
+      taxOwner: {
+        kind: "cfc",
+        party: { ...noIdParty, usIdentifyingNumber: "98-0001234" },
+        accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
+        form5471Category: 4,
+      },
+      otherInformation: {
+        ...nordlys.otherInformation!,
+        baseErosionReceived: { any: false },
+        baseErosionPaid: { any: false },
+        intracompanyTransactions: false,
+      },
+    });
+    expect(withEin.missing).toEqual([]);
   });
 });
 

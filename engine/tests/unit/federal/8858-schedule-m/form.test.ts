@@ -214,8 +214,9 @@ describe("column headings (schedule-m-form::b02, b04)", () => {
     );
     expect(outcome.line("0.header.column_set_controlled_foreign_corporation")).toBe(true);
     for (const column of ["b", "c", "d", "e", "f"]) {
-      expect(outcome.line(`0.line.1_col_${column}`)).toBe(1000);
-      expect(outcome.line(`0.line.10_col_${column}`)).toBe(1000);
+      // 1,398 / 1.3973 = 1,000.50 -> 1,001.
+      expect(outcome.line(`0.line.1_col_${column}`)).toBe(1001);
+      expect(outcome.line(`0.line.10_col_${column}`)).toBe(1001);
     }
     expect(outcome.line("0.header.6_tax_owner_name")).toBe(party.nameAndAddress);
     expect(outcome.line("0.header.7_tax_owner_us_identifying_number")).toBe("98-0001234");
@@ -234,9 +235,9 @@ describe("column headings (schedule-m-form::b02, b04)", () => {
       columns: { b: { salesOfInventory: 1398 }, e: { interestPaid: 2796 } },
     });
     expect(filled.line("0.header.column_set_controlled_foreign_partnership")).toBe(true);
-    expect(filled.line("0.line.1_col_b")).toBe(1000);
-    expect(filled.line("0.line.17_col_e")).toBe(2000);
-    expect(filled.line("0.line.19_col_e")).toBe(2000);
+    expect(filled.line("0.line.1_col_b")).toBe(1001);
+    expect(filled.line("0.line.17_col_e")).toBe(2001);
+    expect(filled.line("0.line.19_col_e")).toBe(2001);
     expect(withEntity(owner, everyColumn(1398)).missing).toEqual([SCHEDULE_M_KEY]);
   });
 });
@@ -258,10 +259,10 @@ describe("answers that wait", () => {
   });
 });
 
-describe("translation (schedule-m-form::b01)", () => {
-  it("the header names the currency and the IRS 2025 average, divide-by", () => {
+describe("translation (schedule-m-form::b01; 26 CFR 1.989(b)-1)", () => {
+  it("the header names the currency and the H.10 business-day simple average, divide-by", () => {
     expect(evaluate(base.facts).line("0.header.8_functional_currency_exchange_rate")).toBe(
-      "CAD 1.3980",
+      "CAD 1.3973",
     );
   });
 
@@ -274,13 +275,30 @@ describe("translation (schedule-m-form::b01)", () => {
     expect(outcome.line("0.line.7_col_d")).toBe(2500);
   });
 
-  it("an accounting period that is not the calendar year: the amounts are a gap", () => {
+  it("a fiscal-year accounting period covered by H.10 translates at that period's average rate", () => {
     const outcome = withEntity(
       {
         taxOwner: {
           kind: "cfc",
           party,
           accountingPeriod: { begin: "2024-07-01", end: "2025-06-30" },
+          form5471Category: 4,
+        },
+      },
+      { columns: { c: { salesOfInventory: 13951 } } },
+    );
+    expect(outcome.files).toBe(true);
+    expect(outcome.line("0.header.8_functional_currency_exchange_rate")).toBe("CAD 1.3951");
+    expect(outcome.line("0.line.1_col_c")).toBe(10000);
+  });
+
+  it("an accounting period outside H.10 coverage: the amounts are a gap", () => {
+    const outcome = withEntity(
+      {
+        taxOwner: {
+          kind: "cfc",
+          party,
+          accountingPeriod: { begin: "2026-01-01", end: "2026-12-31" },
           form5471Category: 4,
         },
       },
@@ -310,7 +328,7 @@ describe("copies (irs-8858-inst-2025::sec::schedule-m-form::b01; face-page-1::b0
     expect(form8858ScheduleMSpec.copies?.select(outcome.info, 1)?.form8858ScheduleMCopyIndex).toBe(
       1,
     );
-    expect(copies[1].columns?.c?.[17]).toBe(1000);
+    expect(copies[1].columns?.c?.[17]).toBe(1001);
   });
 
   it("an entity with no transactions adds no copy", () => {

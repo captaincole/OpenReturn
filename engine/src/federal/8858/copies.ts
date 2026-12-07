@@ -96,7 +96,7 @@ function copyOf(
     parts,
     event,
     period,
-    missing: missingAnswers(entity, parts),
+    missing: missingAnswers(entity, parts, period),
     scheduleC: parts.scheduleC ? scheduleCFigures(entity, rate) : undefined,
     scheduleF: parts.scheduleF ? scheduleFFigures(entity) : undefined,
     scheduleH: parts.scheduleH ? scheduleHFigures(entity, rate) : undefined,
