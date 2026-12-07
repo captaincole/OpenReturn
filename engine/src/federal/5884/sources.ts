@@ -18,10 +18,11 @@
  */
 
 import { getGeneralBusinessCreditFacts } from "../../facts/index.js";
-import type { ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { gap, isGap } from "../3800/cells.js";
 import type { CurrentCredit } from "../3800/credits.js";
 import type { CreditSource } from "../3800/filingInfo.js";
+import { DECISION_CONFLICT_GAP, declinedWorkOpportunityActivities } from "./declined.js";
 import { employeesOnReturn, type EmployeeOnReturn } from "./employees.js";
 import { lines1To2 } from "./lines.js";
 import { resolve5884Info } from "./resolveInfo.js";
@@ -59,10 +60,6 @@ export function workOpportunitySources(inputs: ResolverInputs): {
   missing: string[];
 } {
   const info = resolve5884Info(inputs);
-  const lines = info.workOpportunity?.lines;
-  if (info.mustFile?.["form-5884"]?.value !== true || lines === undefined) {
-    return { sources: [], missing: [] };
-  }
   const { employees, unplacedKeys } = employeesOnReturn(inputs);
   const nonpassiveEmployees = employees.filter((each) => !isPassive(each));
   // The source's key is a fact it came from: the first employer with material participation.
@@ -70,6 +67,16 @@ export function workOpportunitySources(inputs: ResolverInputs): {
   const own = (amount: CurrentCredit["amount"]) => [
     sourceOf({ line: PART_III_LINE, key, amount, passive: false }),
   ];
+  if (info.mustFile?.["form-5884"]?.value !== true) {
+    const status = filingStatusOf(inputs);
+    const joint = status === undefined || status === "married_filing_jointly";
+    const declined = declinedWorkOpportunityActivities(inputs, joint);
+    return declined.size > 0
+      ? { sources: own(gap(DECISION_CONFLICT_GAP)), missing: [] }
+      : { sources: [], missing: [] };
+  }
+  const lines = info.workOpportunity?.lines;
+  if (lines === undefined) return { sources: [], missing: [] };
   if (isGap(lines)) return { sources: own(lines), missing: [] };
   const statedTwice = getGeneralBusinessCreditFacts(inputs.facts).some(
     ({ value }) => value.line === PART_III_LINE && value.passThroughEin === undefined,

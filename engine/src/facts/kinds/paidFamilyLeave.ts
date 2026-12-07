@@ -191,7 +191,7 @@ function employersWithOtherWageCredits(facts: ReadonlyArray<FactRow>, joint: boo
   const add = (byEmployer: ReadonlyMap<string, number>) => {
     for (const [key, amount] of byEmployer) if (amount > 0) keys.add(key);
   };
-  add(workOpportunityCreditByActivity(facts));
+  add(workOpportunityCreditByActivity(facts, joint));
   add(empowermentZoneFigures(facts, joint).creditByEmployer);
   for (const { value } of getGeneralBusinessCreditFacts(facts)) {
     if (value.sourceForm === "8932" && isOwnStatedWageCredit(value) && value.businessKey) {

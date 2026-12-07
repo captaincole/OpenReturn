@@ -259,32 +259,49 @@ describe("a business with the work opportunity, zone, tip and disabled access cr
 /*
  * Two credits on one small line:
  * - Form 8826 ($4,250 of expenditures, $2,000 credit) alongside Form 5884 ($4,000
- *   credit on $12,400 qualified wages) on $4,250 of wages: Form 8826 hits a gap
- *   (exceeds remaining wages and overlaps Form 5884 wages, IRC § 44(d)(7)(A)),
- *   so Schedule C line 26 takes only Form 5884's $4,000 ($250 left) and
- *   California gives back $4,000.
- * - Form 5884 ($4,000) and Form 8844 ($5,940) on $4,250 of wages: line 26 floors
- *   at $0, and California gives back only the $4,250 taken off.
+ *   credit on $12,400 qualified wages) on $14,000 of wages: Form 5884's qualified
+ *   wages fit ($12,400 <= $14,000), while Form 8826 hits an overlap gap ($12,400 +
+ *   $4,250 > $14,000, IRC § 44(d)(7)(A)), so Schedule C line 26 takes only Form
+ *   5884's $4,000 ($10,000 left) and California gives back $4,000.
+ * - On $4,250 of wages (< $12,400 Form 5884 qualified wages), Form 5884 itself
+ *   hits its IRC § 280C(a) shortfall gap and suppresses its Schedule C wage
+ *   reduction (5884-F2); with Form 8844 ($5,940) also present, line 26 still
+ *   floors at $0 and California gives back at most the $4,250 taken off.
  */
 describe("credits larger than the line they lower", () => {
+  const overlap = { ...salon, expenses: { ...salon.expenses, wages: 14_000 } };
   const small = { ...salon, expenses: { ...salon.expenses, wages: 4250 } };
 
-  it("Form 8826 is a gap when earlier credits leave too little of the line, and Schedule C keeps only the earlier reduction", () => {
+  it("Form 8826 is a gap when earlier credits overlap on the line, and Schedule C keeps only the earlier reduction", () => {
     const facts = ALL_FOUR.filter((each) => !zoneOfTheSalon.includes(each)).map((each) =>
-      each.key === SALON_KEY ? { ...each, value: small } : each,
+      each.key === SALON_KEY ? { ...each, value: overlap } : each,
     );
     const out = evaluate(facts);
+    expect(out.value("form-5884", "0.line.2_add_lines")).toBe(4000);
     expect(out.value("form-8826", "0.line.6_multiply_5_by_50_percent_dollars")).toBeUndefined();
-    expect(out.value("schedule-c", "0.line.26")).toBe(250);
+    expect(out.value("schedule-c", "0.line.26")).toBe(10_000);
     const california = inCalifornia(natti, facts);
     const run = evaluate(california.facts, california.decisions);
     expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(4000);
+  });
+
+  it("Form 5884 gaps and suppresses its reduction when wages are below its qualified wages (5884-F2)", () => {
+    const facts = [...natti.facts, ...employeesOfTheSalon].map((each) =>
+      each.key === SALON_KEY ? { ...each, value: small } : each,
+    );
+    const out = evaluate(facts);
+    expect(out.value("form-5884", "0.line.2_add_lines")).toBeUndefined();
+    expect(out.value("schedule-c", "0.line.26")).toBe(4250);
+    const california = inCalifornia(natti, facts);
+    const run = evaluate(california.facts, california.decisions);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBeUndefined();
   });
 
   it("the line does not go below 0, and no dollar is given back twice", () => {
     const facts = ALL_THREE.map((each) =>
       each.key === SALON_KEY ? { ...each, value: small } : each,
     );
+    expect(evaluate(facts).value("form-5884", "0.line.2_add_lines")).toBeUndefined();
     expect(evaluate(facts).value("schedule-c", "0.line.26")).toBe(0);
     const california = inCalifornia(natti, facts);
     const run = evaluate(california.facts, california.decisions);

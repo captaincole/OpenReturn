@@ -59,7 +59,7 @@ const NOT_A_BUSINESS = (fact: ChildcareExpenditureFact) =>
  */
 function otherCredits(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const wages = [
-    workOpportunityCreditByActivity(facts),
+    workOpportunityCreditByActivity(facts, joint),
     empowermentZoneFigures(facts, joint).creditByEmployer,
     paidLeaveFigures(facts, joint).creditByEmployer,
   ];

@@ -212,7 +212,7 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * California gives both back (state/ca/schedule-ca/answerLines.ts).
    */
   {
-    reductionsOf: onLine("wages", (facts) => workOpportunityCreditByActivity(facts)),
+    reductionsOf: onLine("wages", (facts, joint) => workOpportunityCreditByActivity(facts, joint)),
     californiaAddsBack: true,
   },
   {

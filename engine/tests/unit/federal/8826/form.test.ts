@@ -420,25 +420,26 @@ describe("gaps", () => {
 
   it("line 6 exceeding remaining expenses after an earlier credit is a gap, never silently floored (8826-F1)", () => {
     /*
-     * $7,000 wages, Form 5884 credit $4,000 ($10,000 qualified wages capped to $6,000 + $4,000) -> $3,000 left;
+     * $7,000 wages, Form 5884 LTFA second-year credit $3,000 ($6,000 qualified wages <= $7,000)
+     * plus stated Form 8932 credit $1,000 -> $4,000 earlier reductions -> $3,000 left;
      * Form 8826 on $7,000 wages would give $3,375 credit > $3,000 remaining.
      */
     const smallGym = { ...gym, expenses: { ...gym.expenses, wages: 7000 } };
-    const wotc = [
+    const earlier = [
       row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-1"), {
         name: "A",
         activityKey: GYM_KEY,
-        targetedGroup: "snap",
+        targetedGroup: "long_term_family_assistance",
         hoursWorked: 500,
-        firstYearWages: 6000,
+        secondYearWages: 6000,
       } satisfies WorkOpportunityEmployeeFactValue),
-      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-2"), {
-        name: "B",
-        activityKey: GYM_KEY,
-        targetedGroup: "snap",
-        hoursWorked: 500,
-        firstYearWages: 4000,
-      } satisfies WorkOpportunityEmployeeFactValue),
+      row("other", makeGeneralBusinessCreditFactKey("form-8932"), {
+        sourceForm: "8932",
+        line: "1w",
+        amount: 1000,
+        passive: false,
+        businessKey: GYM_KEY,
+      }),
     ];
     const out = evaluate(
       factsWith(
@@ -447,7 +448,7 @@ describe("gaps", () => {
           [INTERPRETER_KEY]: undefined,
           ...ramp({ expenditures: 7000, deductedOn: "wages" }),
         },
-        wotc,
+        earlier,
       ),
     );
     expect(isGap(out.field("form-8826", L6))).toBe(true);
