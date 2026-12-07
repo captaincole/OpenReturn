@@ -3,15 +3,29 @@ import {
   SECTION_250_DEDUCTION_FACT_KEY,
   type Section250DeductionFactValue,
 } from "../../facts/index.js";
+import { isUnsupported } from "../../lineAmount.js";
+import { numberOrBlank, sum } from "../../money.js";
 import {
   resolveMustFile,
   type MustFileFallback,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { unsupported } from "../../types.js";
+import { resolve1118Info } from "../1118/resolveInfo.js";
+import { form8992Gilti } from "../8992/receivers.js";
 import { resolve8992Info } from "../8992/resolveInfo.js";
 import { form8993PartIII } from "./deduction.js";
-import type { Form8993FilingInfo, Form8993Lines } from "./filingInfo.js";
+import type { Form8993FilingInfo, Form8993Lines, Form8993Upstream } from "./filingInfo.js";
 import { form8993PartI, form8993PartII } from "./lines.js";
+
+/* Form 1118 Schedule A column 3(b) totals line (irs-8993-inst-2025::sec::line-29::b01). */
+const FORM_1118_GROSS_UP_TOTAL = "0.sched_a.total_col_3b";
+const GILTI_CATEGORY_CODES = new Set(["951A", "RBT 951A"]);
+
+type ResolvedAmount = number | Form8993Upstream;
+
+const isUpstream = (value: ResolvedAmount | undefined): value is Form8993Upstream =>
+  value === "waits" || isUnsupported(value);
 
 /* Every line of the form from the stated amounts: Part I, Part II, then Part III from their results. */
 export function form8993Lines(stated: Section250DeductionFactValue): Form8993Lines {
@@ -92,7 +106,49 @@ export function resolve8993Info(inputs: ResolverInputs): Form8993FilingInfo {
   const fact = getSection250DeductionFact(inputs.facts);
   if (fact === undefined)
     return { ...filed, missingInputs: { "form-8993": [SECTION_250_DEDUCTION_FACT_KEY] } };
-  return { ...filed, form8993: form8993IndividualLines(fact.value) };
+  const from8992 = form8992Line22(inputs);
+  const from1118 = form1118Line29Section78(inputs);
+  const giltiUpstream = isUpstream(from8992) ? from8992 : undefined;
+  const section78Upstream = isUpstream(from1118) ? from1118 : undefined;
+  const merged: Section250DeductionFactValue = {
+    ...fact.value,
+    giltiInclusion:
+      from8992 === undefined ? fact.value.giltiInclusion : isUpstream(from8992) ? 0 : from8992,
+    section78GrossUpOnGilti:
+      from1118 === undefined
+        ? fact.value.section78GrossUpOnGilti
+        : isUpstream(from1118)
+          ? 0
+          : from1118,
+  };
+  const lines = form8993IndividualLines(merged);
+  return {
+    ...filed,
+    form8993: {
+      ...lines,
+      ...(giltiUpstream !== undefined ? { giltiUpstream } : {}),
+      ...(section78Upstream !== undefined ? { section78Upstream } : {}),
+    },
+  };
+}
+
+/* Line 22: Form 8992 Part II line 5 when Form 8992 files; undefined otherwise (stated fallback). */
+function form8992Line22(inputs: ResolverInputs): ResolvedAmount | undefined {
+  const info8992 = resolve8992Info(inputs);
+  if (info8992.mustFile?.["form-8992"]?.value !== true) return undefined;
+  return form8992Gilti(info8992);
+}
+
+/* Line 29 section 78: sum of Form 1118 Schedule A col 3(b) across "951A" / "RBT 951A" copies when Form 1118 files. */
+function form1118Line29Section78(inputs: ResolverInputs): ResolvedAmount | undefined {
+  const info1118 = resolve1118Info(inputs);
+  if (info1118.mustFile?.["form-1118"]?.value !== true) return undefined;
+  const figures = info1118.form1118;
+  if (figures === undefined) return "waits";
+  const giltiCopies = figures.copies.filter((copy) => GILTI_CATEGORY_CODES.has(copy.code));
+  const gap = giltiCopies.find((copy) => copy.gap !== undefined)?.gap;
+  if (gap !== undefined) return unsupported(gap);
+  return sum(...giltiCopies.map((copy) => numberOrBlank(copy.cells[FORM_1118_GROSS_UP_TOTAL])));
 }
 
 /* The fallback: Form 1118 files by its decision and Form 8992 Part II line 5 is above 0. */

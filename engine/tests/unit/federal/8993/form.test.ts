@@ -7,7 +7,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  FORM_1118_FILER_KEY,
   SECTION_250_DEDUCTION_FACT_KEY,
+  makeCfcTestedItemFactKey,
+  makeForm1118CategoryFactKey,
+  type CfcTestedItemValue,
+  type Form1118CategoryValue,
+  type Form1118FilerValue,
   type Section250DeductionFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -40,15 +46,17 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const found = form(formId);
     return found?.mustFile.ok ? found.mustFile.value : undefined;
   };
+  const field = (formId: string, id: string) =>
+    form(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
   const value = (formId: string, id: string) => {
-    const found = form(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+    const found = field(formId, id);
     return found?.ok ? found.value : undefined;
   };
   const fields1040 = (): Record<string, string> =>
     Object.fromEntries(
       (form("form-1040")?.fields ?? []).map((each) => [each.fieldId, JSON.stringify(each.result)]),
     );
-  return { files, value, missing: form("form-8993")?.missingInputs, fields1040 };
+  return { files, field, value, missing: form("form-8993")?.missingInputs, fields1040 };
 }
 
 describe("Form 8993 who files", () => {
@@ -167,5 +175,183 @@ describe("Form 8993 and the section 962 tax on Form 1040 line 16", () => {
     expect(valueOf(after, "line.16_other_form_number")).toBe("962 56,700");
     expect(valueOf(before, "line.34")).toBe(533);
     expect(valueOf(after, "line.37")).toBe(90167 - 34000);
+  });
+});
+
+describe("Form 8993 links to Form 8992 (line 22) and Form 1118 (line 29)", () => {
+  const factRow = (category: string, key: string, value: unknown): TaxFactRow => ({
+    ...base.facts[0]!,
+    id: `f-${key}`,
+    category,
+    key,
+    value,
+  });
+
+  const cfcTested: CfcTestedItemValue = {
+    name: "Quillfeather Overseas Ltd",
+    referenceId: "QF-CFC-01",
+    testedIncomeOrLoss: 100_000,
+    proRataShare: 100_000,
+    proRataShareOfQbai: 0,
+    proRataShareOfTestedInterestExpense: 0,
+  };
+
+  const filer1118: Form1118FilerValue = {
+    name: "Tamra Quillfeather",
+    identifyingNumber: "400-00-8993",
+    method: "accrued",
+    taxableIncome: 200_000,
+    usIncomeTax: 42_000,
+  };
+
+  const cfcInfo = {
+    name: "Quillfeather Overseas Ltd",
+    identifyingNumber: "QF-CFC-01",
+    taxYearEnd: "202512",
+    country: "NL",
+    currency: "EUR",
+  };
+
+  const giltiCategory = (
+    code: "951A" | "RBT 951A",
+    testedTaxes: number,
+  ): Form1118CategoryValue => ({
+    code,
+    ...(code === "RBT 951A" ? { country: "NL" } : {}),
+    rows: [{ aggregateCode: "951A", inclusions: 100_000 }],
+    scheduleD: {
+      corporations: [
+        {
+          ...cfcInfo,
+          proRataTestedIncome: 100_000,
+          testedIncome: 100_000,
+          testedForeignIncomeTaxes: testedTaxes,
+        },
+      ],
+      inclusions: [100_000],
+    },
+  });
+
+  const generalCategory: Form1118CategoryValue = {
+    code: "GEN",
+    rows: [{ identifyingNumber: cfcInfo.identifyingNumber, country: "NL", inclusions: 100_000 }],
+    scheduleC: [
+      {
+        ...cfcInfo,
+        subpartFGroup: "FBCSA",
+        netIncome: 100_000,
+        eligibleTaxes: 40_000,
+        inclusion: 100_000,
+      },
+    ],
+  };
+
+  const withStated = (value: Section250DeductionFactValue) =>
+    base.facts.map((fact) => (isSection250(fact) ? { ...fact, value } : fact));
+
+  it("reads Form 8992 Part II line 5 for line 22 and sums Form 1118 951A and RBT 951A col 3(b) for line 29, ignoring GEN", () => {
+    const facts = [
+      ...withStated({ giltiInclusion: 60_000, taxableIncome: 200_000 }),
+      factRow("foreign", makeCfcTestedItemFactKey("cfc1"), cfcTested),
+      factRow("foreign", FORM_1118_FILER_KEY, filer1118),
+      factRow("foreign", makeForm1118CategoryFactKey("gilti"), giltiCategory("951A", 15_000)),
+      factRow(
+        "foreign",
+        makeForm1118CategoryFactKey("rbt-gilti"),
+        giltiCategory("RBT 951A", 5_000),
+      ),
+      factRow("foreign", makeForm1118CategoryFactKey("general"), generalCategory),
+    ];
+    const decisions = [...base.decisions, decision("decisions.scope.must_file_1118", true)];
+    const run = evaluate(facts, decisions);
+    expect(run.files("form-8992")).toBe(true);
+    expect(run.files("form-1118")).toBe(true);
+    // Line 22 = $100,000 from Form 8992 (not stated $60,000); line 29 = 50% × ($100,000 + $15,000 + $5,000) = $60,000.
+    expect(run.value("form-8993", "0.part3.22_gilti_inclusion")).toBe(100_000);
+    expect(run.value("form-8993", "0.part3.23_total_fdii_and_gilti")).toBe(100_000);
+    expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBe(60_000);
+  });
+
+  it("uses $0 section 78 gross-up when Form 1118 files with no 951A or RBT 951A copy", () => {
+    const facts = [
+      ...withStated({
+        giltiInclusion: 100_000,
+        taxableIncome: 200_000,
+        section78GrossUpOnGilti: 50_000,
+      }),
+      factRow("foreign", FORM_1118_FILER_KEY, filer1118),
+      factRow("foreign", makeForm1118CategoryFactKey("general"), generalCategory),
+    ];
+    const decisions = [...base.decisions, decision("decisions.scope.must_file_1118", true)];
+    const run = evaluate(facts, decisions);
+    expect(run.value("form-8993", "0.part3.22_gilti_inclusion")).toBe(100_000);
+    expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBe(50_000);
+  });
+
+  it("waits on lines 22, 23, 25–27, 29 and Form 1040 line 16 while Form 8992 waits", () => {
+    const incompleteCfc = { ...cfcTested, proRataShare: undefined };
+    const facts = [
+      ...base.facts,
+      factRow("foreign", makeCfcTestedItemFactKey("cfc1"), incompleteCfc),
+    ];
+    const run = evaluate(facts);
+    expect(run.files("form-8992")).toBe(true);
+    expect(run.value("form-8993", "0.part3.24_taxable_income")).toBe(420_000);
+    expect(run.value("form-8993", "0.part3.22_gilti_inclusion")).toBeUndefined();
+    expect(run.value("form-8993", "0.part3.23_total_fdii_and_gilti")).toBeUndefined();
+    expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBeUndefined();
+    expect(run.value("form-1040", "line.16")).toBeUndefined();
+  });
+
+  it("propagates a Form 8992 gap to lines 22, 23, 25–27, 29 and Form 1040 line 16", () => {
+    const decisions = [
+      ...base.decisions,
+      decision("decisions.scope.must_file_8992", true),
+      decision("decisions.scope.must_file_8992_schedule_a", false),
+    ];
+    const run = evaluate(base.facts, decisions);
+    expect(run.value("form-8993", "0.part3.24_taxable_income")).toBe(420_000);
+    for (const id of [
+      "0.part3.22_gilti_inclusion",
+      "0.part3.23_total_fdii_and_gilti",
+      "0.part3.25_excess_over_taxable_income",
+      "0.part3.26_fdii_reduction",
+      "0.part3.27_gilti_reduction",
+      "0.part3.29_gilti_deduction",
+    ]) {
+      expect(run.field("form-8993", id)?.ok).toBe(false);
+    }
+    expect(run.field("form-1040", "line.16")?.ok).toBe(false);
+  });
+
+  it("waits on line 29 and Form 1040 line 16 while Form 1118 waits", () => {
+    const decisions = [...base.decisions, decision("decisions.scope.must_file_1118", true)];
+    const run = evaluate(base.facts, decisions);
+    expect(run.value("form-8993", "0.part3.22_gilti_inclusion")).toBe(250_000);
+    expect(run.value("form-8993", "0.part3.24_taxable_income")).toBe(420_000);
+    expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBeUndefined();
+    expect(run.value("form-1040", "line.16")).toBeUndefined();
+  });
+
+  it("propagates a Form 1118 951A copy gap to line 29 and Form 1040 line 16", () => {
+    const tooManyRows: Form1118CategoryValue = {
+      code: "951A",
+      rows: [
+        { aggregateCode: "951A", inclusions: 25_000 },
+        { aggregateCode: "951A", inclusions: 25_000 },
+        { aggregateCode: "951A", inclusions: 25_000 },
+        { aggregateCode: "951A", inclusions: 25_000 },
+      ],
+    };
+    const facts = [
+      ...base.facts,
+      factRow("foreign", FORM_1118_FILER_KEY, filer1118),
+      factRow("foreign", makeForm1118CategoryFactKey("gilti"), tooManyRows),
+    ];
+    const decisions = [...base.decisions, decision("decisions.scope.must_file_1118", true)];
+    const run = evaluate(facts, decisions);
+    expect(run.value("form-8993", "0.part3.22_gilti_inclusion")).toBe(250_000);
+    expect(run.field("form-8993", "0.part3.29_gilti_deduction")?.ok).toBe(false);
+    expect(run.field("form-1040", "line.16")?.ok).toBe(false);
   });
 });

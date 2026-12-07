@@ -37,16 +37,14 @@ Each is decided and has a row in `DECISIONS.md` and a `DECISION` comment.
   conflict: the instructions are silent on a decrease, and the face covers it.
 - Changes dollars: yes, only when the FTB lowered the refund.
 
-### 2. A corrected-return line that is a gap — not now
+### 2. A corrected-return line that is a gap — done
 
 - Source: Part I lines 1 and 4 read the corrected return's amount owed and
   refund (`bindings.ts`, `CORRECTED_RETURNS`).
-- A cross-form read sees a gap on another form as blank. Schedule X cannot
-  tell a Form 540 line that waits from one the engine cannot compute.
-- Default: while both lines are blank, Part I is blank. The gap shows on
-  Form 540 itself.
-- Not now: a gap-aware read changes how every form reads another form (see
-  "Pattern change"). Changes dollars: no. Nothing prints that is not computed.
+- Done: `withGapsOnRead` (`gapsOnRead.ts`, applied in `engine.ts`) intercepts
+  cross-form reads so an unsupported line on Form 540, 540 2EZ, or 540NR
+  propagates as a gap on Schedule X Part I instead of reading as blank.
+- Changes dollars: no. Nothing prints that is not computed.
 
 ### 3. Line 11, the refund — done
 
@@ -108,19 +106,20 @@ Each is decided and has a row in `DECISIONS.md` and a `DECISION` comment.
   (0 included); lines 7 and 9 print only when their condition holds.
 - Changes dollars: no.
 
-### 10. Form 540 line 98 and the direct deposit lines — done on Form 540
+### 10. Amended-return boxes, estimated-tax application, and direct deposit — done
 
 - Source: "Enter zero on amended Form 540NR, line 102 and get the
   instructions for Schedule X for the actual amount you want applied"
   (`ca-540nr-booklet-2025::sec::amount-you-want-applied-to-your-2026-estimated-tax::b01`);
   "The amount from Schedule X, line 11 ... will be entered on line 116 and
   line 117" (`ca-540-inst-2025::sec::line-116-and-line-117-direct-deposit-of-refund::b02`).
-- Done on Form 540: when Schedule X files, the "AMENDED return" box is
-  checked (`540/headerAnswers.ts`), line 98 is blank, so it never reduces the
-  refund that line 4 reads (`540/refundOrAmountDue.ts`), and lines 116 and
-  117 split Schedule X line 11 (`540/directDeposit.ts`).
-- Not now: Form 540NR line 102 is unsupported (no fact), and the AMENDED box
-  of Forms 540NR and 540 2EZ stays unsupported. Changes dollars: no.
+- Done on Forms 540, 540 2EZ, and 540NR: when Schedule X files, all three
+  forms check their AMENDED box (`540/headerAnswers.ts`,
+  `540-2ez/headerAnswerLines.ts`, `540nr/header.ts`), carry Schedule X
+  line 11 to their direct deposit lines (`540/directDeposit.ts`,
+  `540-2ez/refund.ts`, `540nr/directDeposit.ts`), leave Form 540 line 98
+  blank (`540/refundOrAmountDue.ts`), and enter 0 on Form 540NR line 102
+  (`540nr/refundOrAmountDue.ts`). Changes dollars: no.
 
 ### 11. Voluntary contributions — done
 
@@ -133,29 +132,29 @@ Each is decided and has a row in `DECISIONS.md` and a `DECISION` comment.
 
 ## Pattern change
 
-- **A return that is "the amended one".** Before: the engine computes one
-  return, and only a decision files Schedule X; Form 540 reads that decision
-  (item 10). After: one decision marks the return as amended, and Forms 540NR
-  and 540 2EZ read it too (the AMENDED box, 0 on line 102).
-- **A gap-aware cross-form read.** Before: a gap on Form 540 reads as blank
-  on Schedule X. After: the read passes the gap on, so Part I shows a gap
-  where the corrected return has one.
+- **A return that is "the amended one".** Done for the California returns:
+  Forms 540, 540 2EZ, and 540NR all read `must_file_schedule_x` to check
+  their AMENDED box, clear line 98 / set line 102 to 0, and carry Schedule X
+  line 11 to direct deposit.
+- **A gap-aware cross-form read.** Done: `withGapsOnRead` (`gapsOnRead.ts`,
+  `engine.ts`) passes upstream gaps across cross-form reads engine-wide, so
+  Part I shows a gap where the corrected return has one.
 - **Attached statements.** Before: no form writes a statement, so a penalty
   on line 8a and a long explanation are gaps. After: the engine prints an
   attached sheet with the name and SSN, and those lines fill.
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN) | stated rule |
+| Field group                      | Confidence                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| Header (name, SSN)               | stated rule                                                                       |
 | Lines 1 and 4 (corrected return) | stated rule (Form 540 and 2EZ tested; Form 540NR read but not computed in a test) |
-| Lines 2 and 5 (original return) | stated rule |
-| Lines 3, 6, 7, 9 | stated rule (the form's arithmetic) |
-| Lines 8a, 8b, 8c | stated rule; 8a with a penalty is unsupported |
-| Line 10 | stated rule |
-| Line 11 | own reading |
-| Part II boxes and explanation | stated rule; a long explanation is unsupported |
+| Lines 2 and 5 (original return)  | stated rule                                                                       |
+| Lines 3, 6, 7, 9                 | stated rule (the form's arithmetic)                                               |
+| Lines 8a, 8b, 8c                 | stated rule; 8a with a penalty is unsupported                                     |
+| Line 10                          | stated rule                                                                       |
+| Line 11                          | own reading                                                                       |
+| Part II boxes and explanation    | stated rule; a long explanation is unsupported                                    |
 
 No line has a published example with numbers.
 
@@ -180,15 +179,13 @@ the original return) follow the same readings as items 4 and 9 above.
 
 Real amended-return support would need:
 
-- A state for the return: "original" or "amended", one decision that the
-  forms read. Form 540, 540NR and 540 2EZ would then check their AMENDED box,
-  enter 0 on line 98 (line 102), and take Schedule X line 11 on lines 116
-  and 117.
+- A full amended-return state beyond `must_file_schedule_x` (Forms 540,
+  540NR, and 540 2EZ already check their AMENDED box, handle line 98 / line
+  102, and carry Schedule X line 11 to direct deposit, and `withGapsOnRead`
+  already propagates corrected-return gaps to Schedule X).
 - The original return as data: its lines as filed (and as the FTB adjusted
   them), so line 2 and line 5 come from the original return and the FTB's
   notices, not from the taxpayer's memory, and Part II can list the lines
   that changed.
-- A gap-aware cross-form read, so a corrected-return line the engine cannot
-  compute makes Schedule X lines gaps, not blanks.
 - An attached-statement output (penalty statements for line 8a, a long
   explanation), which no form writes today.
