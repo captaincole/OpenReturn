@@ -34,8 +34,10 @@ export interface Form3548FilingInfo extends BaseFilingInfo {
     hasOwnExpenditures: boolean;
     /* Why lines 1 to 4 cannot be figured. */
     gap?: string;
-    /* The own business is a disregarded single member LLC. */
+    /* The own business (with current-year expenditures or a carryover) is a disregarded single member LLC. */
     ownThroughSmllc: boolean;
+    /* A prior-year carryover on line 7 came from a disregarded single member LLC (R&TC 17039(g)(2)). */
+    carryoverThroughSmllc?: boolean;
     /* Line 5, one entry per entity with a credit above 0 or not stated yet. */
     passThroughRows: DisabledAccessPassThroughRow[];
     /* Line 7: the carryover from 2024; undefined while it waits. */

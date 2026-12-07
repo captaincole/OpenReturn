@@ -26,8 +26,8 @@ export type ReadField = (fieldId: string) => unknown;
 type Info = Form3548FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
-/* Section A2 has lines 6 to 9; the engine fills lines 6 to 8 (schedule-p/sectionA2.ts). */
-const LAST_FILLED_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_FILLED_A2_LINE = 9;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3548 = (info: BaseFilingInfo) => files(info, "form-3548");
@@ -42,7 +42,7 @@ const NOT_FORM_540 = unsupported(
   "FTB 3548 line 9a is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_SMLLC = unsupported(
-  "A disabled access credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3548-form-2025::sec::f-limitations::b02), which needs the tax figured twice; the engine does not figure it.",
+  "A disabled access credit or prior-year carryover from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3548-form-2025::sec::f-limitations::b02; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3548-form-2025::sec::credit-limitation::b01, ::line-9c::b01) can apply to the disabled access credit; the engine does not figure them.",
@@ -51,7 +51,7 @@ const NO_SCHEDULE_P = unsupported(
   "The disabled access credit cannot reduce regular tax below tentative minimum tax (ca-3548-form-2025::sec::f-limitations::b03), which Schedule P (540) Section A2 figures (ca-540-sched-p-inst-2025::sec::credit-table::b01); the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (::b-who-must-file::b01).",
 );
 const NO_A2_LINE = unsupported(
-  "Schedule P (540) Section A2 lines 6 to 8 already hold the credits that come before it (the motion picture, LAMBRA, FTB 3831, New Employment, FTB 3814, FTB 3821, FTB 3820 and FTB 3808 credits), so the disabled access credit would take line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before it (the motion picture, LAMBRA, FTB 3831, New Employment, FTB 3814, FTB 3821, FTB 3820 and FTB 3808 credits), so the disabled access credit needs a continuation statement, which the engine does not write.",
 );
 
 /* Lines 1 to 8; lines 1 to 4 are undefined with no expenditures of the taxpayer's own business. */
@@ -96,7 +96,10 @@ export function disabledAccessReturnGap(info: Form3548FilingInfo): Unsupported |
   if (!files(info, "form-540")) return NOT_FORM_540;
   const form = info.form3548;
   const smllcRow = (form?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  if (form?.ownThroughSmllc === true || smllcRow) return DISREGARDED_SMLLC;
+  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
+  if (form?.ownThroughSmllc === true || form?.carryoverThroughSmllc === true || smllcRow) {
+    return DISREGARDED_SMLLC;
+  }
   return undefined;
 }
 

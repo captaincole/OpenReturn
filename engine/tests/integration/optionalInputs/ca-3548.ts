@@ -12,4 +12,9 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "recorded only when the business that paid the expenditures is a disregarded single member " +
       "LLC (FTB 3548 line 9a's limit); absent, the taxpayer runs the business directly",
   ],
+  [
+    /^ca_disabled_access\.carryover_disregarded_smllc$/,
+    "recorded only when a prior-year carryover on FTB 3548 line 7 came from a disregarded " +
+      "single member LLC (R&TC 17039(g)(2)); absent, the carryover did not come from an SMLLC",
+  ],
 ];

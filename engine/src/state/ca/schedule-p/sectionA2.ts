@@ -79,9 +79,9 @@ type Form = FormAccessor<ScheduleP>;
 
 /*
  * The four coded lines of Section A2 (the form; line 10 is the prior year AMT
- * credit, partIII.ts). Line 9 takes the fourth credit. Each credit form that
- * places its own credit (3548/creditUsed.ts, 3540/scheduleLine.ts and the
- * others) still names line 8 as the last line it reads: QUESTIONS.md.
+ * credit, partIII.ts). Line 9 takes the fourth credit. FTB 3548 reads lines 6
+ * to 9; other credit forms that place their own credit (3540/scheduleLine.ts
+ * and the others) still name line 8 as the last line they read: QUESTIONS.md.
  */
 const SECTION_A2_LINES = [6, 7, 8, 9] as const;
 type A2Line = (typeof SECTION_A2_LINES)[number];
@@ -192,8 +192,8 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
 /*
  * FTB 3548's disabled access credit (205), after the LAMBRA credit and before
  * FTB 3547's credit (the DECISION in 3548/creditUsed.ts); none with no credit.
- * On line 9 the credit is a gap: FTB 3548 still names line 8 as the last
- * line it reads (disabledAccessScheduleLine).
+ * When four or more preceding credits fill lines 6 to 9, disabledAccessScheduleLine
+ * returns a gap because Section A2 has no fifth coded line.
  */
 function disabledAccessA2Credit(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const read = (fieldId: string) => form[fieldId];

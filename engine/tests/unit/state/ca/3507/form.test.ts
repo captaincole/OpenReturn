@@ -152,6 +152,16 @@ describe("FTB 3507 who files", () => {
     expect(run.line("5_total_available_credit")).toBeUndefined();
     expect(run.line("6a_credit_claimed")).toBeUndefined();
   });
+
+  it("rejects a negative prior-year carryover as missing instead of reducing lines 4, 5 and 6a (3507-F4)", () => {
+    const run = evaluate(withPrison({ wages: { wages: 10000 }, carryover: -500 }));
+    expect(run.files("form-3507")).toBe(true);
+    expect(run.missing).toEqual([CA_PRISON_INMATE_LABOR_KEYS.carryover]);
+    expect(run.line("2_current_year_credit")).toBe(1000);
+    expect(run.line("4_credit_carryover_prior_year")).toBeUndefined();
+    expect(run.line("5_total_available_credit")).toBeUndefined();
+    expect(run.line("6a_credit_claimed")).toBeUndefined();
+  });
 });
 
 describe("FTB 3507 line 6a and Schedule P (540) line 4", () => {

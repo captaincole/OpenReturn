@@ -36,8 +36,8 @@ export const line2 = (wages: number): number => roundDollars(line1(wages) * CRED
  */
 export const line3 = (credits: readonly number[]): number => roundDollars(sum(...credits));
 
-/* Line 4: last year's line 7 in whole dollars (ca-3507-form-2025::sec::line-4::b01). */
-export const line4 = (carryover: number): number => roundDollars(carryover);
+/* Line 4: last year's line 7 in whole dollars, never negative (ca-3507-form-2025::sec::line-4::b01). */
+export const line4 = (carryover: number): number => roundDollars(atLeast(0, carryover));
 
 /* Line 5: "Add line 2, line 3, and line 4" (the form). */
 export const line5 = (wages: number, passThrough: readonly number[], carryover: number): number =>
