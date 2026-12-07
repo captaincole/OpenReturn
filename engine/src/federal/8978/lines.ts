@@ -9,7 +9,7 @@
 
 import type { PartnerAdjustmentSource, PartnerCorrectedYear } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
-import { compoundedInterest, returnDueDate } from "../8621/interest.js";
+import { compoundedInterest, returnDueDate, utcDate } from "../8621/interest.js";
 import type { ScheduleAColumn } from "../8978-schedule-a/rows.js";
 
 /* The partner's reporting year: the tax year of this return. */
@@ -146,29 +146,132 @@ export const correctedAmounts = (lines: ColumnLines): PreviousAmounts => ({
 export const extendedDueDate = (taxYear: number): Date =>
   new Date(Date.UTC(taxYear + 1, EXTENDED_DUE_MONTH, EXTENDED_DUE_DAY));
 
+/* Payment dates and IRC section 6603 deposits affecting line 17 interest. */
+export type ColumnInterestOptions = Pick<
+  PartnerCorrectedYear,
+  "paymentDate" | "penaltyPaymentDate" | "section6603Deposits"
+>;
+
+const parseIsoDate = (raw: unknown): Date | undefined =>
+  typeof raw === "string" ? utcDate(raw) : undefined;
+
+/*
+ * Validates optional payment dates and section 6603 deposits for a column.
+ * Returns a gap reason if any date or deposit is invalid, or undefined when valid.
+ */
+export function interestInputGap(
+  taxYear: number,
+  source: PartnerAdjustmentSource,
+  options: ColumnInterestOptions | undefined,
+): string | undefined {
+  if (options === undefined) return undefined;
+  if (options.paymentDate !== undefined && parseIsoDate(options.paymentDate) === undefined) {
+    return `The Form 8978 statement for ${taxYear} has no valid payment date.`;
+  }
+  if (
+    options.penaltyPaymentDate !== undefined &&
+    parseIsoDate(options.penaltyPaymentDate) === undefined
+  ) {
+    return `The Form 8978 statement for ${taxYear} has no valid penalty payment date.`;
+  }
+  const deposits = options.section6603Deposits;
+  if (deposits !== undefined && deposits.length > 0) {
+    if (source !== "bba_audit") {
+      return `IRC section 6603 deposits on ${taxYear} apply only to BBA audit adjustments, not AAR filings.`;
+    }
+    for (const deposit of deposits) {
+      if (parseIsoDate(deposit.date) === undefined) {
+        return `An IRC section 6603 deposit for ${taxYear} has no valid date.`;
+      }
+      if (
+        typeof deposit.amount !== "number" ||
+        !Number.isFinite(deposit.amount) ||
+        deposit.amount <= 0
+      ) {
+        return `An IRC section 6603 deposit for ${taxYear} must have a positive dollar amount.`;
+      }
+    }
+  }
+  return undefined;
+}
+
+/*
+ * Tax interest for a positive line 13, applying any BBA audit section 6603
+ * deposits chronologically so deposited principal stops accruing interest as
+ * of each deposit date (IRC 6233(c), 6603(b)).
+ */
+function taxIncreaseInterest(
+  principal: number,
+  start: Date,
+  end: Date,
+  addedRate: number,
+  source: PartnerAdjustmentSource,
+  deposits: ColumnInterestOptions["section6603Deposits"],
+): number | undefined {
+  let remaining = principal;
+  let total = 0;
+  if (source === "bba_audit" && deposits !== undefined && deposits.length > 0) {
+    const ordered = deposits
+      .map((deposit) => ({ date: parseIsoDate(deposit.date)!, amount: deposit.amount }))
+      .sort((first, second) => first.date.getTime() - second.date.getTime());
+    for (const { date, amount } of ordered) {
+      if (remaining <= 0) break;
+      const applied = Math.min(remaining, amount);
+      const stop = date.getTime() < end.getTime() ? date : end;
+      const part = compoundedInterest(applied, start, stop, addedRate);
+      if (part === undefined) return undefined;
+      total += part;
+      remaining -= applied;
+    }
+  }
+  if (remaining > 0) {
+    const part = compoundedInterest(remaining, start, end, addedRate);
+    if (part === undefined) return undefined;
+    total += part;
+  }
+  return total;
+}
+
 /*
  * Line 17 of one column, cents kept: interest on an increase in tax (line 13
- * above 0) from the original due date of that year's return, and interest on
- * the penalty (line 15) from the due date "including any valid extensions",
- * both up to the due date of the 2025 return (QUESTIONS.md). "Interest should
- * not be calculated on any decreases in tax on line 13"
- * (irs-8978-inst-2025::sec::line-17::b01). Undefined past the rate table.
+ * above 0) from the original due date of that year's return to the payment
+ * date (default April 15, 2026), and interest on the penalty (line 15) from
+ * the due date "including any valid extensions" to the penalty payment date
+ * (defaulting to paymentDate, else April 15, 2026) (26 CFR 301.6226-3(c)(1)-(2);
+ * IRC 6601(e)(2)). Prior IRC section 6603 deposits suspend BBA audit tax
+ * interest on deposited principal as of each deposit date (IRC 6233(c),
+ * 6603(b)). "Interest should not be calculated on any decreases in tax on
+ * line 13" (irs-8978-inst-2025::sec::line-17::b01). Undefined when inputs are
+ * invalid or interest runs past the rate table.
  */
 export function columnInterest(
   lines: ColumnLines,
   source: PartnerAdjustmentSource,
   returnExtended: boolean | undefined,
+  options?: ColumnInterestOptions,
 ): number | undefined {
+  if (interestInputGap(lines.taxYear, source, options) !== undefined) return undefined;
   const addedRate = source === "bba_audit" ? AUDIT_ADDED_RATE : 0;
-  const end = returnDueDate(REPORTING_YEAR);
+  const defaultEnd = returnDueDate(REPORTING_YEAR);
+  const taxEnd =
+    options?.paymentDate !== undefined ? parseIsoDate(options.paymentDate)! : defaultEnd;
+  const penaltyEnd =
+    options?.penaltyPaymentDate !== undefined ? parseIsoDate(options.penaltyPaymentDate)! : taxEnd;
   const onTax =
     lines.line13 > 0
-      ? compoundedInterest(lines.line13, returnDueDate(lines.taxYear), end, addedRate)
+      ? taxIncreaseInterest(
+          lines.line13,
+          returnDueDate(lines.taxYear),
+          taxEnd,
+          addedRate,
+          source,
+          options?.section6603Deposits,
+        )
       : 0;
   const penaltyFrom =
     returnExtended === true ? extendedDueDate(lines.taxYear) : returnDueDate(lines.taxYear);
   const onPenalty =
-    lines.line15 > 0 ? compoundedInterest(lines.line15, penaltyFrom, end, addedRate) : 0;
+    lines.line15 > 0 ? compoundedInterest(lines.line15, penaltyFrom, penaltyEnd, addedRate) : 0;
   if (onTax === undefined || onPenalty === undefined) return undefined;
   return onTax + onPenalty;
 }

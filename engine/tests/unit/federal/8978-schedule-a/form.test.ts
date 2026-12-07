@@ -11,7 +11,10 @@ import { evaluateForm } from "../../../../src/engine.js";
 import {
   isForm8986FactKey,
   isPartnerAdjustmentYearFactKey,
+  makeInconsistentTreatmentFactKey,
   makePartnerAdjustmentYearFactKey,
+  type Form8986FactValue,
+  type InconsistentTreatmentFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolveFilingInfo } from "../../../../src/filingInfo.js";
@@ -141,6 +144,65 @@ describe("Schedule A (Form 8978) who files", () => {
     );
     const run = evaluate(maighdinScenario, facts);
     expect(isGap(run.field(SCHEDULE, "0.line.6_total_credit_adjustments_col_a"))).toBe(true);
+  });
+
+  it("an unparseable Form 8986 dateFurnished is a gap on Schedule A (8978-schedule-a-F1)", () => {
+    const facts = maighdinScenario.facts.map((fact) =>
+      fact.key === "form_8986.ridgecrest-mining-2021"
+        ? { ...fact, value: { ...(fact.value as object), dateFurnished: "05/14/2024" } }
+        : fact,
+    );
+    const run = evaluate(maighdinScenario, facts);
+    expect(isGap(run.field(SCHEDULE, "0.line.2_total_income_adjustments_col_a"))).toBe(true);
+  });
+
+  it("an AAR Form 8986 with non-zero approvedModifications is a gap on Schedule A (8978-schedule-a-F3)", () => {
+    const facts = harineScenario.facts.map((fact) => {
+      if (!isForm8986FactKey(fact.key)) return fact;
+      const value = fact.value as Form8986FactValue;
+      return {
+        ...fact,
+        value: {
+          ...value,
+          adjustments: [{ ...value.adjustments[0]!, approvedModifications: 4_000 }],
+        },
+      };
+    });
+    const run = evaluate(harineScenario, facts);
+    expect(isGap(run.field(SCHEDULE, "0.line.2_total_income_adjustments_col_a"))).toBe(true);
+  });
+
+  it("a matching Form 8082 notice on an AAR Form 8986 is a gap on Schedule A (8978-schedule-a-F4)", () => {
+    const noticeValue: InconsistentTreatmentFactValue = {
+      entityType: "bba_partnership",
+      k1Status: "received",
+      entityEin: "00-0008981",
+      entityNameAndAddress: "Fernhollow Orchards LLC\nWenatchee, WA 98801",
+      irsCenter: "Ogden, UT",
+      entityTaxYearBegin: "2022-01-01",
+      entityTaxYearEnd: "2022-12-31",
+      items: [
+        {
+          description: "Schedule K-1, line 1, Ordinary business income",
+          amountWrong: true,
+          amountShown: -40_000,
+          amountReported: -25_000,
+          explanation: "Contested under IRC 6222(c).",
+        },
+      ],
+    };
+    const noticeFact: TaxFactRow = {
+      id: "f-inconsistent-fernhollow",
+      userId: harineScenario.userId,
+      taxYear: harineScenario.taxYear,
+      category: "k1",
+      key: makeInconsistentTreatmentFactKey("fernhollow-2022"),
+      value: noticeValue,
+      sourceNote: "Form 8082 contesting AAR Form 8986.",
+      createdAt: "2026-12-01T00:00:00Z",
+    };
+    const run = evaluate(harineScenario, [...harineScenario.facts, noticeFact]);
+    expect(isGap(run.field(SCHEDULE, "0.line.2_total_income_adjustments_col_a"))).toBe(true);
   });
 
   it("a missing year fact: the schedule asks for it, and that column's totals are blank", () => {

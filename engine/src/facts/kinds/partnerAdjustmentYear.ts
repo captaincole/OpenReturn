@@ -35,6 +35,18 @@ export interface PartnerAttributeAdjustment {
 }
 
 /*
+ * An IRC section 6603 deposit made by a partner of a BBA audited partnership
+ * to suspend underpayment interest on potential tax increases
+ * (IRC 6233(c), 6603(b); irs-8978-inst-2025::sec::line-17::b02).
+ */
+export interface Section6603Deposit {
+  /* ISO date (YYYY-MM-DD) the deposit was made. */
+  date: string;
+  /* Positive dollar amount of the deposit. */
+  amount: number;
+}
+
+/*
  * The separate statement for one source in this year: how the corrected tax
  * was figured (irs-8978-inst-2025::sec::line-6-income-tax-include-a-separate-statement-showing::b01,
  * ::line-7-alternative-minimum-tax-amt-if-amt-applies::b01).
@@ -54,6 +66,23 @@ export interface PartnerCorrectedYear {
    * 0 when the statement shows none is due.
    */
   penalties?: number;
+  /*
+   * ISO date (YYYY-MM-DD) the additional tax for this year is paid; defaults to
+   * April 15, 2026 (the reporting-year return due date) when omitted
+   * (26 CFR 301.6226-3(c)(1)).
+   */
+  paymentDate?: string;
+  /*
+   * ISO date (YYYY-MM-DD) the penalties for this year are paid; defaults to
+   * paymentDate when set, else April 15, 2026 (26 CFR 301.6226-3(c)(2);
+   * IRC 6601(e)(2)).
+   */
+  penaltyPaymentDate?: string;
+  /*
+   * Prior IRC section 6603 deposits suspending BBA audit underpayment interest
+   * on deposited principal as of each deposit date (IRC 6233(c), 6603(b)).
+   */
+  section6603Deposits?: Section6603Deposit[];
 }
 
 export interface PartnerAdjustmentYearFactValue {

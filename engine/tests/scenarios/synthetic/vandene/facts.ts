@@ -232,7 +232,7 @@ const year2023: PartnerAdjustmentYearFactValue = {
       amount: -1000,
     },
   ],
-  bbaAudit: { incomeTax: 34956 },
+  bbaAudit: { incomeTax: 34956, penalties: 0 },
 };
 
 /* 2024, an intervening year: the higher 2023 passive income left less passive loss to carry. */
@@ -250,7 +250,7 @@ const year2024: PartnerAdjustmentYearFactValue = {
       amount: 1800,
     },
   ],
-  bbaAudit: { incomeTax: 35571 },
+  bbaAudit: { incomeTax: 35571, penalties: 0 },
 };
 
 const idFact = (suffix: string, value: string) =>
