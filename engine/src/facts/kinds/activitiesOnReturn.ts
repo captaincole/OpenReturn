@@ -12,6 +12,10 @@ import {
   withRentalMethodChanges,
 } from "../../federal/3115/placement.js";
 import { section179Scope } from "../../federal/4562/summary.js";
+import {
+  capitalizedResearchReductionGap,
+  wotcAndResearchOverlapGap,
+} from "../../federal/6765/coordination.js";
 import { deductionReductionOf } from "../../federal/6765/figures.js";
 import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import { placeReduction, REDUCTION_ORDER } from "../../federal/6765/reduction.js";
@@ -342,8 +346,9 @@ type Business = { key: string; value: BusinessFactValue };
 
 /*
  * The research business's expenses less Form 6765 line 28; undefined with no
- * reduction, placed undefined when the business is not on the return or its
- * clinical testing may be in the research expenses (federal/8820/coordination.ts).
+ * reduction, placed undefined when the business is not on the return, its
+ * clinical testing (8820/coordination.ts) or WOTC wages (6765/coordination.ts)
+ * may be in the research expenses, or it has 2025 capitalized research costs.
  */
 function researchPlacement(
   businesses: ReadonlyArray<Business>,
@@ -356,7 +361,12 @@ function researchPlacement(
   if (reduction === undefined) return undefined;
   const { businessKey, expenses, businessComponents } = fact.value;
   const business = businesses.find((each) => each.key === businessKey);
-  if (business === undefined || clinicalAndResearchOverlapGap(facts, joint) !== undefined)
+  if (
+    business === undefined ||
+    clinicalAndResearchOverlapGap(facts, joint) !== undefined ||
+    wotcAndResearchOverlapGap(facts, joint) !== undefined ||
+    capitalizedResearchReductionGap(facts, joint) !== undefined
+  )
     return { businessKey, reduction, placed: undefined };
   const paid = paidByCategory(expenses, businessComponents);
   const placed = placeReduction(business.value.expenses, reduction, paid);
