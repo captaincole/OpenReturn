@@ -58,6 +58,11 @@ const amountBox =
   (_, info) => {
     const copy = copyOf(info);
     if (copy?.transactions === undefined) return undefined;
+    if (copy.passThroughGap !== undefined) {
+      const stated = scheduleMLines(copy.transactions, undefined)[line]?.[column];
+      const isTotal = line === RECEIPTS_TOTAL_LINE || line === PAYMENTS_TOTAL_LINE;
+      return stated !== undefined || isTotal ? unsupported(copy.passThroughGap) : undefined;
+    }
     const rate = scheduleMRate(copy.corporation.fact);
     if (!rate.ok) {
       const stated = scheduleMLines(copy.transactions, undefined)[line]?.[column];

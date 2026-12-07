@@ -150,10 +150,10 @@ const corporation = (over: Partial<ForeignCorporationFactValue>): ForeignCorpora
     ...over,
   }) as ForeignCorporationFactValue;
 
-describe("the average rate", () => {
-  it("a calendar-year 2025 corporation takes the IRS yearly average", () => {
+describe("the average rate (26 CFR 1.6038-2(h), 1.989(b)-1)", () => {
+  it("a calendar-year 2025 corporation takes the H.10 business-day average rounded to four places", () => {
     const found = scheduleMRate(corporation({}));
-    expect(found).toMatchObject({ ok: true, code: "CAD", printed: "1.3980" });
+    expect(found).toMatchObject({ ok: true, code: "CAD", rate: 1.3973, printed: "1.3973" });
   });
 
   it("a U.S. dollar corporation translates nothing, whatever its tax year", () => {
@@ -163,13 +163,24 @@ describe("the average rate", () => {
     expect(found).toEqual({ ok: true, code: "USD", rate: undefined, printed: "1.0000" });
   });
 
-  it("another tax year is a gap: the IRS table is for the calendar year", () => {
+  it("a fiscal or short tax year covered by H.10 averages its own business days", () => {
     const fiscal = scheduleMRate(
       corporation({ periodBeginning: "2024-07-01", periodEnding: "2025-06-30" }),
     );
-    expect(fiscal.ok).toBe(false);
+    expect(fiscal.ok).toBe(true);
     const short = scheduleMRate(corporation({ periodBeginning: "2025-03-15" }));
-    expect(short.ok).toBe(false);
+    expect(short.ok).toBe(true);
+  });
+
+  it("a tax year outside the H.10 table or with reversed dates is a gap", () => {
+    const early = scheduleMRate(
+      corporation({ periodBeginning: "1960-01-01", periodEnding: "1960-12-31" }),
+    );
+    expect(early.ok).toBe(false);
+    const reversed = scheduleMRate(
+      corporation({ periodBeginning: "2025-12-31", periodEnding: "2025-01-01" }),
+    );
+    expect(reversed.ok).toBe(false);
   });
 
   it("a currency the engine lacks is a gap", () => {

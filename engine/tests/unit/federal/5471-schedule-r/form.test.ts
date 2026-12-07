@@ -185,6 +185,29 @@ describe("the gaps", () => {
     expect(run.value("0.line.1_col_d")).toBe(36000);
   });
 
+  it("a noncash distribution floored to 0 by liabilities with empty parts prints its date and 0 amounts and still flags column (a) with the noncash gap", () => {
+    const run = evaluate(
+      factsWith(
+        {},
+        {
+          distributions: [
+            {
+              date: "2025-05-01",
+              money: 0,
+              property: [{ description: "Equipment", fairMarketValue: 100000, taxBasis: 40000 }],
+              liabilities: 120000,
+              parts: [],
+            },
+          ],
+        },
+      ),
+    );
+    expect(run.isGap("0.line.1_col_a")).toBe(true);
+    expect(run.value("0.line.1_col_b")).toBe("05-01-2025");
+    expect(run.value("0.line.1_col_c")).toBe(0);
+    expect(run.value("0.line.1_col_d")).toBe(0);
+  });
+
   it("parts that do not add up make columns (c) and (d) a gap", () => {
     const wrong = { ...cash("2025-05-01", 100), money: 150 };
     const run = evaluate(factsWith({}, { distributions: [wrong] }));

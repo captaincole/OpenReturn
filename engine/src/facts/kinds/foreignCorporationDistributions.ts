@@ -59,6 +59,8 @@ export type ForeignCorporationDistributionPart =
       description: string;
       /* Whether the part is out of earnings and profits (column (d)). */
       fromEarningsAndProfits: boolean;
+      /* Whether the part is a distribution of previously taxed E&P (e.g., section 959(b)), included in Schedule P line 8 reconciliation. */
+      isPtep?: boolean;
     };
 
 /* Property the corporation distributed: the statement a noncash distribution needs (::b02). */

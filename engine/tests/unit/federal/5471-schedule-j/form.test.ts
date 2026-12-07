@@ -369,10 +369,43 @@ describe("line 3 from separate Schedule H line 5c (irs-5471-inst-2025::sec::line
     expect(copyValues(facts, 0).get("0.part1.14_col_a")).toBe(1432000 + 25000);
   });
 
-  it("while Schedule H waits for its answers, line 3 waits too", () => {
+  it("while Schedule H waits for its answers, line 3 and dependent totals (lines 7 and 14 col (a), col (f), and TOTAL) wait too", () => {
     const facts = withFact(base.facts, SCHEDULE_H, null);
-    expect(copyValues(facts, 0).get("0.part1.3_col_a")).toBeUndefined();
+    const general = copyValues(facts, 0);
+    const total = copyValues(facts, 2);
+    expect(general.get("0.part1.3_col_a")).toBeUndefined();
+    expect(general.get("0.part1.7_col_a")).toBeUndefined();
+    expect(general.get("1.part1.7_col_f")).toBeUndefined();
+    expect(general.get("0.part1.14_col_a")).toBeUndefined();
+    expect(general.get("1.part1.14_col_f")).toBeUndefined();
+    expect(total.get("0.part1.7_col_a")).toBeUndefined();
+    expect(total.get("1.part1.7_col_f")).toBeUndefined();
+    expect(total.get("0.part1.14_col_a")).toBeUndefined();
+    expect(total.get("1.part1.14_col_f")).toBeUndefined();
+    // Columns independent of line 3 col (a) still compute.
+    expect(general.get("0.part1.14_col_b")).toBeDefined();
     expect(evaluate(facts).missing).toEqual([]);
+  });
+
+  it("while Schedule H waits with an otherwise blank Schedule J, line 14 col (f) stays blank rather than printing 0", () => {
+    const blankJ: ForeignCorporationScheduleJValue = { categories: [{ code: "GEN", lines: {} }] };
+    const facts = withFact(withFact(factsWith({ answers: blankJ }), SCHEDULE_H, null), SCHEDULE_R, {
+      distributions: [],
+    });
+    expect(copyValues(facts, 0).get("1.part1.14_col_f")).toBeUndefined();
+  });
+
+  it("an RBT category reports its line 3 gap even while Schedule H waits", () => {
+    const reSourced = { ...answers.categories[0]!, code: "RBT GEN" as const };
+    const facts = withFact(
+      factsWith({ answers: { ...answers, categories: [...answers.categories, reSourced] } }),
+      SCHEDULE_H,
+      null,
+    );
+    const gap = (index: number) =>
+      (copyValues(facts, index).get("0.part1.3_col_a") as { unsupported?: boolean })?.unsupported;
+    expect([gap(0), gap(2)]).toEqual([true, true]);
+    expect(copyValues(facts, 1).get("0.part1.3_col_a")).toBeUndefined();
   });
 
   it("no Schedule H for a Category 1a filer: the stated line 3 stays the source", () => {
@@ -408,7 +441,7 @@ describe("line 9 column (f) and separate Schedule R column (d) (irs-5471-inst-20
     expect(copyValues(base.facts, 2).get("1.part1.9_col_f")).toBe(-170000);
   });
 
-  it("a Schedule R total that differs from the stated line 9 cells is a gap on the TOTAL copy only", () => {
+  it("a Schedule R total that differs from the stated line 9 cells is a gap on the TOTAL copy's lines 9(f) and 14(f)", () => {
     const fewer = {
       distributions: [
         {
@@ -420,17 +453,35 @@ describe("line 9 column (f) and separate Schedule R column (d) (irs-5471-inst-20
     };
     const facts = withFact(base.facts, SCHEDULE_R, fewer);
     expect(isGapValue(copyValues(facts, 2).get("1.part1.9_col_f"))).toBe(true);
+    expect(isGapValue(copyValues(facts, 2).get("1.part1.14_col_f"))).toBe(true);
     expect(copyValues(facts, 0).get("1.part1.9_col_f")).toBe(-100000);
   });
 
-  it("one category: its only copy is checked", () => {
-    const facts = factsWith({ answers: { ...answers, categories: [answers.categories[0]!] } });
-    expect(isGapValue(copyValues(facts, 0).get("1.part1.9_col_f"))).toBe(true);
+  it("an unsettled Schedule R gap propagates to lines 9(f) and 14(f) of the TOTAL copy", () => {
+    const unsettled = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 170000,
+          parts: [{ treatment: "dividend_section_301c1", amount: 100000 }],
+        },
+      ],
+    };
+    const facts = withFact(base.facts, SCHEDULE_R, unsettled);
+    expect(isGapValue(copyValues(facts, 2).get("1.part1.9_col_f"))).toBe(true);
+    expect(isGapValue(copyValues(facts, 2).get("1.part1.14_col_f"))).toBe(true);
   });
 
-  it("while Schedule R waits for its answers, line 9 column (f) of the TOTAL copy waits", () => {
+  it("one category: its only copy is checked on lines 9(f) and 14(f)", () => {
+    const facts = factsWith({ answers: { ...answers, categories: [answers.categories[0]!] } });
+    expect(isGapValue(copyValues(facts, 0).get("1.part1.9_col_f"))).toBe(true);
+    expect(isGapValue(copyValues(facts, 0).get("1.part1.14_col_f"))).toBe(true);
+  });
+
+  it("while Schedule R waits for its answers, lines 9(f) and 14(f) of the TOTAL copy wait", () => {
     const facts = withFact(base.facts, SCHEDULE_R, null);
     expect(copyValues(facts, 2).get("1.part1.9_col_f")).toBeUndefined();
+    expect(copyValues(facts, 2).get("1.part1.14_col_f")).toBeUndefined();
   });
 
   it("no Schedule R for a Category 1a filer: column (f) adds the stated cells", () => {

@@ -19,7 +19,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { scheduleHCopyFor, type ScheduleHCopy } from "../5471-schedule-h/corporations.js";
 import { categoryLine, type ScheduleHLines } from "../5471-schedule-h/lines.js";
 import { scheduleRColumnDFor } from "../5471-schedule-r/distributions.js";
-import type { Cell } from "./lines.js";
+import { WAITING, type EntryCell } from "./lines.js";
 
 export interface ScheduleJSources {
   /* The corporation's separate Schedule H, when one files: line 3 reads its line 5c. */
@@ -75,8 +75,7 @@ export function line3FromScheduleH(
   scheduleH: ScheduleHCopy,
   category: ScheduleJCategory,
   categories: readonly ScheduleJCategory[],
-): Cell {
-  if (scheduleH.lines === undefined) return undefined;
+): EntryCell {
   const reSourced = categories.find((each) => {
     const base = RE_SOURCED[each.code];
     return base !== undefined && (each === category || base === category.code);
@@ -86,6 +85,7 @@ export function line3FromScheduleH(
       `Line 3 comes from separate Schedule H line 5c (irs-5471-inst-2025::sec::line-3-4::b01), which has no line for income re-sourced by treaty (${reSourced.code}): its line 5c(i) or 5c(ii) holds that income with the rest of the category, so neither Schedule J's amount is known.`,
     );
   }
+  if (scheduleH.lines === undefined) return WAITING;
   const amount = line5cOf(scheduleH.lines, category);
   return amount === undefined ? undefined : categoryLine(amount);
 }

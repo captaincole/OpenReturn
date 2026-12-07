@@ -8,6 +8,9 @@ import { describe, expect, it } from "vitest";
 import {
   makeForeignCorporationFactKey,
   makeForeignCorporationTransactionsFactKey,
+  makeForeignDisregardedEntityFactKey,
+  type ForeignCorporationFactValue,
+  type ForeignDisregardedEntityFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import type { Form5471ScheduleMFilingInfo } from "../../../../src/federal/5471-schedule-m/filingInfo.js";
@@ -117,21 +120,21 @@ describe("the copies", () => {
     );
   });
 
-  it("the first copy prints Cascadia's header and the Canadian rate", () => {
+  it("the first copy prints Cascadia's header and the H.10 Canadian average rate", () => {
     const { value } = evaluate(base.facts);
     expect(value("0.header.foreign_corporation_name")).toBe("Cascadia Rigging Ltd.");
     expect(value("0.header.reference_id_number")).toBe("CASCADIA2016");
-    expect(value("0.header.functional_currency_exchange_rate")).toBe("CAD 1.3980");
+    expect(value("0.header.functional_currency_exchange_rate")).toBe("CAD 1.3973");
     expect(value("0.header.filer_name")).toBe("Bornhald Ashcombe");
     expect(value("1.header.filer_identifying_number")).toBe("400-00-6038");
   });
 
-  it("Cascadia's amounts are its Canadian dollars at 1.398", () => {
+  it("Cascadia's amounts are its Canadian dollars at the H.10 average 1.3973", () => {
     const { value } = evaluate(base.facts);
-    // 1,860,000 / 1.398 = 1,330,472.10.
-    expect(value("0.line.1_col_c")).toBe(1330472);
-    // 300,000 / 1.398 = 214,592.27.
-    expect(value("1.line.34_col_d")).toBe(214592);
+    // 1,860,000 / 1.3973 = 1,331,138.62.
+    expect(value("0.line.1_col_c")).toBe(1331139);
+    // 300,000 / 1.3973 = 214,699.78.
+    expect(value("1.line.34_col_d")).toBe(214700);
   });
 });
 
@@ -157,9 +160,18 @@ describe("the answers it waits for", () => {
 });
 
 describe("the gaps", () => {
-  it("a tax year other than calendar 2025: each stated box and the rate are gaps, the empty boxes stay blank", () => {
+  it("a fiscal tax year covered by H.10 computes its business-day average rate and translates amounts", () => {
     const { field, value } = evaluate(
       factsWith({ [CASCADIA]: { periodBeginning: "2024-10-01", periodEnding: "2025-09-30" } }),
+    );
+    expect(isGap(field("0.header.functional_currency_exchange_rate"))).toBe(false);
+    expect(typeof value("0.header.functional_currency_exchange_rate")).toBe("string");
+    expect(typeof value("0.line.1_col_c")).toBe("number");
+  });
+
+  it("a tax year outside the H.10 table: each stated box and the rate are gaps, the empty boxes stay blank", () => {
+    const { field, value } = evaluate(
+      factsWith({ [CASCADIA]: { periodBeginning: "1960-01-01", periodEnding: "1960-12-31" } }),
     );
     expect(isGap(field("0.header.functional_currency_exchange_rate"))).toBe(true);
     expect(isGap(field("0.line.1_col_c"))).toBe(true);
@@ -171,6 +183,77 @@ describe("the gaps", () => {
   it("a currency the engine lacks is a gap", () => {
     const { field } = evaluate(factsWith({ [CASCADIA]: { functionalCurrency: "CZK" } }));
     expect(isGap(field("0.line.1_col_c"))).toBe(true);
+  });
+
+  it("Schedule G line 3a (CFC owns FDE or foreign branch) reports a gap on Schedule M amounts and totals (::foreign-disregarded-entities-and-branches::b01)", () => {
+    const cascadia = base.facts.find((fact) => fact.key === CASCADIA)!
+      .value as ForeignCorporationFactValue;
+    const { field } = evaluate(
+      factsWith({
+        [CASCADIA]: {
+          otherInformation: {
+            ...cascadia.otherInformation!,
+            ownsDisregardedEntitiesOrBranches: true,
+          },
+        },
+      }),
+    );
+    expect(isGap(field("0.line.1_col_c"))).toBe(true);
+    expect(isGap(field("0.line.15_col_c"))).toBe(true);
+    expect(isGap(field("0.line.30_col_c"))).toBe(true);
+  });
+
+  it("Schedule G line 1 (CFC owns foreign partnership interest) reports a gap on Schedule M amounts and totals", () => {
+    const cascadia = base.facts.find((fact) => fact.key === CASCADIA)!
+      .value as ForeignCorporationFactValue;
+    const { field } = evaluate(
+      factsWith({
+        [CASCADIA]: {
+          otherInformation: {
+            ...cascadia.otherInformation!,
+            ownsForeignPartnershipInterest: true,
+          },
+        },
+      }),
+    );
+    expect(isGap(field("0.line.1_col_c"))).toBe(true);
+    expect(isGap(field("0.line.15_col_b"))).toBe(true);
+    expect(isGap(field("0.line.30_col_b"))).toBe(true);
+  });
+
+  it("a matching CFC-owned Form 8858 entity reports a gap on Schedule M even if Schedule G line 3a is false", () => {
+    const fdeValue: ForeignDisregardedEntityFactValue = {
+      unit: "disregarded_entity",
+      owner: "taxpayer",
+      nameAndAddress: "Cascadia Branch GmbH, Hamburg, Germany",
+      referenceId: "CASCADIA-FDE-1",
+      principalBusinessCountry: "GM",
+      activityCode: "332510",
+      activity: "Marine hardware",
+      functionalCurrency: "EUR",
+      booksCustodian: "Cascadia Branch GmbH, Hamburg, Germany",
+      taxOwner: {
+        kind: "cfc",
+        form5471Category: 4,
+        accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
+        party: {
+          nameAndAddress: "Cascadia Rigging Ltd., Vancouver, BC, Canada",
+          referenceId: "CASCADIA2016",
+          countryOrganized: "Canada",
+          functionalCurrency: "CAD",
+        },
+      },
+    };
+    const fdeRow: TaxFactRow = {
+      ...base.facts.find((fact) => fact.key === CASCADIA)!,
+      id: "f-cascadia-fde",
+      key: makeForeignDisregardedEntityFactKey("cascadia-branch-gmbh"),
+      value: fdeValue,
+    };
+    const { field } = evaluate([...base.facts, fdeRow]);
+    expect(isGap(field("0.line.1_col_c"))).toBe(true);
+    expect(isGap(field("0.line.15_col_c"))).toBe(true);
+    expect(isGap(field("0.line.30_col_c"))).toBe(true);
   });
 });
 

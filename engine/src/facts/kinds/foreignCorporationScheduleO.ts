@@ -131,6 +131,24 @@ export interface ForeignCorporationScheduleOValue {
    * to print (federal/5471-schedule-o/lines.ts). Absent: none.
    */
   reorganizationDates?: string[];
+  /*
+   * Part II Note: true when the return is required because one or more
+   * shareholders became U.S. persons (requires an attached list of names and
+   * dates; irs-5471-scho-face-2025::sec::face-part-ii::b01).
+   */
+  becameUsPerson?: boolean;
+  /*
+   * Section F item (a): true when the foreign corporation or a predecessor
+   * U.S. corporation filed (or joined in) a U.S. income tax return for any of
+   * the last 3 years (requires an attached statement; ::face-part-ii::b03).
+   */
+  filedUsReturnLast3Years?: boolean;
+  /*
+   * Section F item (c): true when the foreign corporation is a member of a
+   * group constituting a chain of ownership (requires an attached chart;
+   * ::face-part-ii::b03).
+   */
+  memberOfOwnershipChain?: boolean;
 }
 
 export interface ForeignCorporationScheduleOFact {

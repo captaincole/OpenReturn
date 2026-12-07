@@ -3,18 +3,13 @@
  * functional currency to U.S. dollars, use the average exchange rate for the
  * foreign corporation's tax year. See section 989(b). Report the exchange rate
  * in the entry space provided at the top of Schedule M using the 'divide-by
- * convention'" (irs-5471-inst-2025::sec::schedule-m::b01).
+ * convention'" (irs-5471-inst-2025::sec::schedule-m::b01; 26 CFR 1.6038-2(h)).
  */
 
-import { yearlyAverageRate } from "../../currency/rates.js";
 import type { ForeignCorporationFactValue } from "../../facts/index.js";
 import type { UnitsPerDollar } from "../../money.js";
+import { averageRate, printedRate } from "../5471-schedule-h/averageRate.js";
 import { US_DOLLAR_CODE } from "../5471/corporations.js";
-
-/* The engine prepares 2025 returns; the IRS yearly average is for the calendar year. */
-const TAX_YEAR = 2025;
-const CALENDAR_YEAR_BEGINNING = "2025-01-01";
-const CALENDAR_YEAR_ENDING = "2025-12-31";
 
 /*
  * "The exchange rate must be reported as the units of foreign currency that
@@ -35,34 +30,28 @@ export function withFourPlaces(printed: string): string {
   return `${whole}${DECIMAL_POINT}${fraction.padEnd(RATE_PLACES, "0")}`;
 }
 
-const isCalendarYear2025 = (fact: ForeignCorporationFactValue) =>
-  fact.periodBeginning === CALENDAR_YEAR_BEGINNING && fact.periodEnding === CALENDAR_YEAR_ENDING;
-
 /*
- * DECISION (2026-11-29, by the author, 5471-schedule-m-1): the average rate is
- * the IRS yearly average for 2025, for a corporation whose tax year is the
- * calendar year 2025. Texts: the instructions say "use the average exchange
- * rate for the foreign corporation's tax year. See section 989(b)"
- * (irs-5471-inst-2025::sec::schedule-m::b01) and name no source; the
- * regulation defines the weighted average rate as "the simple average of the
- * daily exchange rates ... excluding weekends, holidays and any other
- * nonbusiness days for the taxable year" (cfr-26-2025::sec::s1.989(b)-1::text).
- * The engine uses the IRS table, because the engine's yearly average comes
- * from that one source for every form (docs/rule-decisions.md rows 9 to 11).
- * Another tax year has no IRS table, so its amounts are a gap.
+ * DECISION (2026-12-07, revised from 2026-11-29, 5471-schedule-m-1): the
+ * average exchange rate is the simple average of the Federal Reserve H.10
+ * business-day daily rates over the foreign corporation's tax year, in units
+ * of foreign currency per U.S. dollar, rounded and printed to four places
+ * (matching 5471-schedule-h-1, 5471-schedule-h-2, and 8858-1). Texts: the
+ * instructions say "use the average exchange rate for the foreign corporation's
+ * tax year. See section 989(b)" (irs-5471-inst-2025::sec::schedule-m::b01);
+ * 26 CFR 1.6038-2(h) requires translating Schedule M amounts at the weighted
+ * average exchange rate defined in 26 CFR 1.989(b)-1 ("the simple average of
+ * the daily exchange rates (determined by reference to a qualified source of
+ * exchange rates described in § 1.988-1(d)(1)), excluding weekends, holidays
+ * and any other nonbusiness days for the taxable year"). The engine uses the
+ * H.10 business-day average, which also handles fiscal and short tax years
+ * covered by H.10.
  */
 export function scheduleMRate(fact: ForeignCorporationFactValue): ScheduleMRate {
   const code = fact.functionalCurrency;
   if (code === US_DOLLAR_CODE) {
-    return { ok: true, code, rate: undefined, printed: withFourPlaces("1") };
+    return { ok: true, code, rate: undefined, printed: printedRate(1) };
   }
-  if (!isCalendarYear2025(fact)) {
-    return {
-      ok: false,
-      gap: `The corporation's tax year runs from ${fact.periodBeginning} to ${fact.periodEnding}: Schedule M translates at the average exchange rate for that tax year (irs-5471-inst-2025::sec::schedule-m::b01), and the engine's only yearly average is the IRS table for calendar year ${TAX_YEAR}.`,
-    };
-  }
-  const found = yearlyAverageRate(code, TAX_YEAR);
+  const found = averageRate(code, fact.periodBeginning, fact.periodEnding);
   if (!found.ok) return { ok: false, gap: found.gap };
-  return { ok: true, code, rate: found.rate, printed: withFourPlaces(found.printed) };
+  return { ok: true, code, rate: found.rate, printed: printedRate(found.rate) };
 }

@@ -8,6 +8,8 @@ export interface Form5471ScheduleMCopy {
   key: string;
   corporation: Form5471Copy;
   transactions: ForeignCorporationTransactionsFactValue | undefined;
+  /* Set when the CFC owns an FDE/FB or foreign partnership whose Schedule M / K-1 / K-3 amounts must be folded into Form 5471 Schedule M (5471-schedule-m-F7). */
+  passThroughGap?: string;
 }
 
 export interface Form5471ScheduleMFilingInfo extends BaseFilingInfo {

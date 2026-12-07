@@ -162,9 +162,17 @@ export function statedCells(stated: ScheduleQStated): ScheduleQCells {
   for (const { line, entry } of SINGLE_ROW_LINES) {
     const row = stated[entry];
     if (row === undefined) continue;
-    const sanctioned = line === "1m" ? stated.sanctionedCountryCode : undefined;
+    const sanctioned =
+      line === "1m" && stated.categoryCode === "901j"
+        ? stated.sanctionedCountryCode?.trim() || undefined
+        : undefined;
+    const rowCode = row.countryCode?.trim() || undefined;
+    const countryCodes =
+      sanctioned !== undefined && rowCode !== undefined && rowCode !== sanctioned
+        ? [sanctioned, rowCode]
+        : codesOf(rowCode ?? sanctioned);
     singles[line] = {
-      countryCodes: codesOf(row.countryCode ?? sanctioned),
+      countryCodes,
       cells: cellsOf(row, "single"),
     };
   }
