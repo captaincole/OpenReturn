@@ -71,7 +71,10 @@ export interface Form1040FilingInfo
     Pick<Schedule8812FilingInfo, "dependents" | "w2NontaxableCombatPay" | "puertoRicoResidence">,
     Pick<ScheduleSEFilingInfo, "scheduleCNetProfit">,
     Pick<ScheduleAFilingInfo, "increasedStandardDeduction">,
-    Pick<Form4137FilingInfo, "tipIncomeNotOnLine1a" | "employeeCashTips">,
+    Pick<
+      Form4137FilingInfo,
+      "tipIncomeNotOnLine1a" | "employeeCashTips" | "tipsSubjectToMedicareTotal"
+    >,
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form5471FilingInfo, "form5471">,
@@ -79,7 +82,7 @@ export interface Form1040FilingInfo
     Pick<Form8978FilingInfo, "form8978">,
     Omit<Form8615FilingInfo, keyof BaseFilingInfo | "useItemizedDeductions">,
     Pick<Form8863FilingInfo, "form8863">,
-    Pick<Form8919FilingInfo, "form8919Filers">,
+    Pick<Form8919FilingInfo, "form8919Filers" | "uncollectedWagesTotal">,
     Pick<Form8915FFilingInfo, "form8915FReturn">,
     Pick<Form4972FilingInfo, "form4972Tax" | "form4972TaxGap">,
     Pick<Form2210FilingInfo, "estimatedTaxPaid" | "form2210" | "form2210Gap">,
