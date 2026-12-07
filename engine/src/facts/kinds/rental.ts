@@ -9,8 +9,12 @@
 import { isExcludedHome } from "../../federal/rentals/dwellingUse.js";
 import type { MethodChangeHold } from "./accountingMethodChange.js";
 import type { BusinessInterestHold } from "./business.js";
-import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
-import { isFarmVehicle, type FarmVehicle } from "./farm.js";
+import {
+  isActivityDepreciation,
+  isFarmVehicle,
+  type ActivityDepreciation,
+  type FarmVehicle,
+} from "./depreciation.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 

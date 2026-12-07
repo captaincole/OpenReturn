@@ -23,6 +23,18 @@ export const ingest1099G = createTool({
         "Stable id for this form. Defaults to the account number, or to the box 1 cents. Pass the returned formId when you correct the form.",
       ),
     accountNumber: z.string().optional(),
+    farmId: z
+      .string()
+      .optional()
+      .describe(
+        "The farmId of the Schedule F farm whose totals include box 7 agriculture payments or box 9 market gain. Leave it out otherwise.",
+      ),
+    farmRentalId: z
+      .string()
+      .optional()
+      .describe(
+        "The farmId of the Form 4835 crop-share farm rental whose totals include box 7 agriculture payments or box 9 market gain. Leave it out otherwise.",
+      ),
     box1: z.number().optional().describe("Unemployment compensation"),
     box2: z.number().optional().describe("State or local income tax refunds, credits, or offsets"),
     box3: z.string().optional().describe("Box 2 amount is for tax year"),

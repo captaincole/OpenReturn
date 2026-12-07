@@ -7,8 +7,14 @@
 
 import type { FarmFactValue } from "../../facts/index.js";
 import { sum } from "../../money.js";
-import { farmNeedsForm6198, figureFarmForm6198, SCHEDULE_F_LOSS } from "./atRisk.js";
-import { depreciationWaits, totalExpenses } from "./expenses.js";
+import { profitYearRecapture } from "../6198/figure.js";
+import {
+  farmAtRiskActivity,
+  farmNeedsForm6198,
+  figureFarmForm6198,
+  SCHEDULE_F_LOSS,
+} from "./atRisk.js";
+import { conservationWaits, depreciationWaits, totalExpenses } from "./expenses.js";
 import { grossIncome, grossIncomeWaits, isAccrual } from "./income.js";
 
 /* Line 34 as a result: an amount, waiting for an answer, or a case the engine does not handle. */
@@ -19,7 +25,7 @@ export const FARM_GAPS = {
   passive:
     "Line E is No: the farm is a passive activity. Its loss needs Form 8582 (irs-1040sf-inst-2025::sec::line-e::b02), and a profit may free prior-year passive losses and is net investment income; the engine does not figure a passive farm.",
   form4562:
-    "The farm placed property in service in 2025, elected section 179 or began amortization: line 14 needs Form 4562 (irs-1040sf-inst-2025::sec::line-14::b02), which the engine does not fill for a farm.",
+    "The farm placed property in service in 2025, claimed a section 179 deduction or prior-year carryover, depreciated a vehicle or other listed property, or began amortization in 2025: it needs Form 4562 (irs-1040sf-inst-2025::sec::line-14::b02; irs-4562-inst-2025::sec::who-must-file::b01), which the engine does not fill for a farm's depreciation or amortization.",
   accrualBasis:
     "Under the accrual method the cost of items bought for resale goes through inventory (line 46), not line 1b; the fact states a line 1b basis.",
   accrualDeferral:
@@ -38,6 +44,8 @@ const over = (part: number | undefined, whole: number | undefined) => (part ?? 0
 export function farmIncomeGap(farm: FarmFactValue): string | undefined {
   // A Form 3115 change whose form does not file (federal/3115/declined.ts).
   if (farm.methodChangeHold?.kind === "gap") return farm.methodChangeHold.reason;
+  // An accrual-method line 43 amount from another form (schedule-f/otherIncomeGap.ts).
+  if (farm.otherIncomeGap !== undefined) return farm.otherIncomeGap;
   if (isAccrual(farm) && (farm.purchasedItemBasis ?? 0) > 0) return FARM_GAPS.accrualBasis;
   const deferral = (farm.cropInsuranceDeferred ?? 0) > 0 || (farm.cropInsuranceFrom2024 ?? 0) > 0;
   if (isAccrual(farm) && deferral) return FARM_GAPS.accrualDeferral;
@@ -56,22 +64,39 @@ export function farmIncomeGap(farm: FarmFactValue): string | undefined {
   return undefined;
 }
 
-/* Line 14 is a gap: the depreciation needs Form 4562. */
+/* Line 12 is a gap: shared 25% conservation limit across farming activities (conservationScope.ts). */
+export const conservationGap = (farm: FarmFactValue) =>
+  farm.conservationScope?.kind === "gap" ? farm.conservationScope.reason : undefined;
+
+/* Line 14 (or line 32 amortization) is a gap: the farm needs Form 4562. */
 export const depreciationGap = (farm: FarmFactValue) =>
-  farm.newDepreciableProperty === true && (farm.expenses?.depreciation ?? 0) > 0
-    ? FARM_GAPS.form4562
-    : undefined;
+  farm.newDepreciableProperty === true ? FARM_GAPS.form4562 : undefined;
+
+/* Lines 21a and 21b are a gap or wait under Form 8990's section 163(j) limit (interestLimit.ts). */
+export const interestLimitGap = (farm: FarmFactValue) =>
+  farm.interestLimitHold?.kind === "gap" ? farm.interestLimitHold.reason : undefined;
+
+export const interestLimitWaits = (farm: FarmFactValue) => farm.interestLimitHold?.kind === "waits";
 
 /* Lines 33 and 34 cannot be figured. */
-export const farmGap = (farm: FarmFactValue) => farmIncomeGap(farm) ?? depreciationGap(farm);
+export const farmGap = (farm: FarmFactValue) =>
+  farmIncomeGap(farm) ?? conservationGap(farm) ?? depreciationGap(farm) ?? interestLimitGap(farm);
 
 /*
  * Line 9 less line 33, the profit or loss before the at-risk and passive loss
  * rules: Form 6198 line 1 for a farm with box 36b. A blank line counts as 0.
- * Undefined while line 9 or line 14 waits, or for a gap.
+ * Undefined while line 9, line 12, line 14 or lines 21a/21b wait, or for a gap.
  */
 export function profitBeforeLossRules(farm: FarmFactValue): number | undefined {
-  if (farmGap(farm) || grossIncomeWaits(farm) || depreciationWaits(farm)) return undefined;
+  if (
+    farmGap(farm) ||
+    grossIncomeWaits(farm) ||
+    conservationWaits(farm) ||
+    depreciationWaits(farm) ||
+    interestLimitWaits(farm)
+  ) {
+    return undefined;
+  }
   return sum(grossIncome(farm)) - sum(totalExpenses(farm));
 }
 
@@ -106,10 +131,17 @@ export function netFarmProfit(farm: FarmFactValue, factKey?: string): FarmResult
   const before = profitBeforeLossRules(farm);
   if (before === undefined || farm.materiallyParticipated === undefined) return { kind: "waits" };
   if (!farm.materiallyParticipated) return { kind: "gap", reason: FARM_GAPS.passive };
-  if (farm.allInvestmentAtRisk === false) return atRiskResult(farm, before, factKey);
-  if (!isLoss(before) || farm.allInvestmentAtRisk === true)
-    return { kind: "amount", amount: before };
-  return { kind: "waits" };
+  if (isLoss(before)) {
+    if (farm.allInvestmentAtRisk === false) return atRiskResult(farm, before, factKey);
+    if (farm.allInvestmentAtRisk === true) return { kind: "amount", amount: before };
+    return { kind: "waits" };
+  }
+  if (farm.allInvestmentAtRisk === false) {
+    const recapture = profitYearRecapture(farmAtRiskActivity(farm, before, factKey));
+    if (recapture?.kind === "unsupported") return { kind: "gap", reason: recapture.reason };
+    if (recapture?.kind === "waiting") return { kind: "waits" };
+  }
+  return { kind: "amount", amount: before };
 }
 
 /* Line 34 as a number, or undefined while it waits or is a gap. */

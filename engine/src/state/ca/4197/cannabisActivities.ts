@@ -28,11 +28,12 @@ import {
   totalExpenses,
 } from "../../../federal/schedule-c/lines.js";
 import {
+  conservationWaits,
   depreciationWaits,
   totalExpenses as farmExpenses,
 } from "../../../federal/schedule-f/expenses.js";
 import { grossIncomeWaits } from "../../../federal/schedule-f/income.js";
-import { farmGap } from "../../../federal/schedule-f/lines.js";
+import { farmGap, interestLimitWaits } from "../../../federal/schedule-f/lines.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { californiaAdjustment, form3885AFigures } from "../3885a/lines.js";
 import type { Figure4197 } from "./filingInfo.js";
@@ -119,7 +120,14 @@ function farmDeductions(farm: FarmFactValue): Figure4197 {
   if (gap) return gapOf(gap);
   const credits = (farm.employmentCredits ?? 0) > 0 || (farm.smallEmployerHealthCredit ?? 0) > 0;
   if ((farm.expenses?.depreciation ?? 0) > 0 || credits) return gapOf(FARM_CALIFORNIA_GAP);
-  if (depreciationWaits(farm) || grossIncomeWaits(farm)) return undefined;
+  if (
+    depreciationWaits(farm) ||
+    grossIncomeWaits(farm) ||
+    conservationWaits(farm) ||
+    interestLimitWaits(farm)
+  ) {
+    return undefined;
+  }
   return farmExpenses(farm) ?? 0;
 }
 

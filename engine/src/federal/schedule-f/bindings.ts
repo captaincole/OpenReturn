@@ -10,6 +10,7 @@ import { accrualCreditGap } from "../4136/receivers.js";
 import {
   carAndTruckExpenses,
   conservationDeduction,
+  conservationWaits,
   depreciationWaits,
   employeeBenefits,
   laborHired,
@@ -38,9 +39,12 @@ import {
   line50,
 } from "./income.js";
 import {
+  conservationGap,
   depreciationGap,
   farmGap,
   farmIncomeGap,
+  interestLimitGap,
+  interestLimitWaits,
   isLoss,
   netFarmProfit,
   profitBeforeLossRules,
@@ -128,13 +132,27 @@ function line14(info: Info) {
   return depreciationWaits(farm) ? undefined : dollars(farm.expenses?.depreciation);
 }
 
-/* Line 33: waits with line 9 (line 12's limit reads it) and line 14. */
+/* Lines 21a and 21b: stated interest, held or a gap under Form 8990's section 163(j) limit (interestLimit.ts). */
+function farmInterestLine(info: Info, key: "mortgageInterest" | "otherInterest") {
+  const farm = farmOf(info);
+  if (!farm) return undefined;
+  const gap = interestLimitGap(farm);
+  if (gap) return unsupported(gap);
+  return interestLimitWaits(farm) ? undefined : dollars(farm.expenses?.[key]);
+}
+
+/* Line 33: waits with line 9 (line 12's limit reads it), line 12, line 14 and lines 21a/21b. */
 function line33(info: Info) {
   const farm = farmOf(info);
   if (!farm) return undefined;
   const gap = farmGap(farm);
   if (gap) return unsupported(gap);
-  return depreciationWaits(farm) || grossIncomeWaits(farm) ? undefined : totalExpenses(farm);
+  return depreciationWaits(farm) ||
+    grossIncomeWaits(farm) ||
+    conservationWaits(farm) ||
+    interestLimitWaits(farm)
+    ? undefined
+    : totalExpenses(farm);
 }
 
 function line34(info: Info) {
@@ -153,7 +171,7 @@ function line36(info: Info, box: "all" | "some") {
   return box === "all" ? farm.allInvestmentAtRisk : !farm.allInvestmentAtRisk;
 }
 
-/* Lines 32a to 32f: each row's description and amount; the rows are a gap when they do not fit. */
+/* Lines 32a to 32f: each row's description and amount; the rows are a gap when they do not fit or need Form 4562. */
 function otherExpenseBindings(): Bindings {
   const bindings: Record<string, unknown> = {};
   const letters = ["a", "b", "c", "d", "e", "f"].slice(0, OTHER_EXPENSE_ROWS);
@@ -163,7 +181,15 @@ function otherExpenseBindings(): Bindings {
       const farm = farmOf(info);
       if (!farm) return undefined;
       if (otherExpensesOverflow(farm)) return unsupported(OVERFLOW);
-      return row(farm)?.[pick];
+      const item = row(farm);
+      if (item === undefined) return undefined;
+      // MANUAL EDIT: 2025 amortization on line 32 when depreciation is 0/absent still needs Form 4562.
+      if ((farm.expenses?.depreciation ?? 0) === 0) {
+        const gap = depreciationGap(farm);
+        if (gap) return unsupported(gap);
+        if (depreciationWaits(farm)) return undefined;
+      }
+      return item[pick];
     };
     bindings[`0.line.32${letter}_other_expenses_description`] = cell("description");
     bindings[`0.line.32${letter}_other_expenses_amount`] = cell("amount");
@@ -171,9 +197,15 @@ function otherExpenseBindings(): Bindings {
   return bindings as Bindings;
 }
 
-/* Lines 11, 13, 14 and 16 to 31 (line 14 has its own rule): the amount the farm fact states. */
+const CUSTOM_STATED_FIELDS = new Set([
+  "0.line.14_depreciation_section_179",
+  "0.line.21a_interest_mortgage",
+  "0.line.21b_interest_other",
+]);
+
+/* Lines 11, 13, and 16 to 31 (lines 14, 21a and 21b have their own rules): the amount the farm fact states. */
 function statedBindings(): Bindings {
-  const entries = STATED_LINES.filter(([field]) => field !== "0.line.14_depreciation_section_179");
+  const entries = STATED_LINES.filter(([field]) => !CUSTOM_STATED_FIELDS.has(field));
   return Object.fromEntries(
     entries.map(([field, key]) => [field, line((farm) => dollars(farm.expenses?.[key]))]),
   ) as Bindings;
@@ -235,11 +267,20 @@ function partIBindings(): Bindings {
 function partIIBindings(): Bindings {
   return {
     "0.line.10_car_truck_expenses": line(carAndTruckExpenses),
-    "0.line.12_conservation_expenses": line((farm) =>
-      grossIncomeWaits(farm) || farmIncomeGap(farm) ? undefined : conservationDeduction(farm),
-    ),
+    // MANUAL EDIT: propagate income and return-wide conservation gaps to line 12 when conservation is claimed.
+    "0.line.12_conservation_expenses": line((farm) => {
+      if (farm.conservation === undefined) return undefined;
+      const gap = farmIncomeGap(farm) ?? conservationGap(farm);
+      if (gap) return unsupported(gap);
+      return grossIncomeWaits(farm) || conservationWaits(farm)
+        ? undefined
+        : conservationDeduction(farm);
+    }),
     "0.line.14_depreciation_section_179": (_, info) => line14(info),
     "0.line.15_employee_benefit_programs": line(employeeBenefits),
+    // MANUAL EDIT: Form 8990's section 163(j) limit holds lines 21a and 21b (interestLimit.ts).
+    "0.line.21a_interest_mortgage": (_, info) => farmInterestLine(info, "mortgageInterest"),
+    "0.line.21b_interest_other": (_, info) => farmInterestLine(info, "otherInterest"),
     "0.line.22_labor_hired": line(laborHired),
     ...statedBindings(),
     ...otherExpenseBindings(),
@@ -274,7 +315,9 @@ function partIIIBindings(): Bindings {
       accrualLine((farm) =>
         heldByMethodChange(farm.methodChangeHold, () => dollars(farm.otherIncome)),
       )(_, info),
-    "1.line.44_total_income_accrual": accrualLine(line44),
+    // MANUAL EDIT: line 44 sums line 43, so carry farmIncomeGap (including accrual Form 4136 credit gap).
+    "1.line.44_total_income_accrual": (_, info) =>
+      farmOf(info) && isAccrual(farmOf(info)!) ? line9(info, line44) : undefined,
     "1.line.45_inventory_beginning_of_year": accrualLine((farm) =>
       dollars(farm.inventory?.beginning),
     ),

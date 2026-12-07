@@ -54,17 +54,27 @@ export function vehicleExpenses(
   return sumOrBlank(actual, ...mileage, ...parkingAndTolls);
 }
 
+/* Line 12 waits on another Schedule F farm's gross income (conservationScope.ts). */
+export const conservationWaits = (farm: FarmFactValue) =>
+  farm.conservation !== undefined && farm.conservationScope?.kind === "waits";
+
 /*
  * Line 12: this year's conservation expenses plus the carryover, at most 25% of
  * gross income from farming: line 9 plus the Form 4797 gains from draft,
  * breeding or dairy livestock (Pub. 225's example: $85,000 + $15,000 gives a
- * $25,000 limit). Undefined while line 9 waits.
+ * $25,000 limit), aggregated across all Schedule F farms when more than one is
+ * on the return (conservationScope.ts). Undefined while line 9 or another farm waits.
  */
 export function conservationDeduction(farm: FarmFactValue): number | undefined {
   const conservation = farm.conservation;
   if (conservation === undefined || grossIncomeWaits(farm)) return undefined;
-  const line9 = grossIncome(farm);
-  const grossFromFarming = sum(line9, conservation.livestockGains);
+  if (farm.conservationScope?.kind === "waits" || farm.conservationScope?.kind === "gap") {
+    return undefined;
+  }
+  const grossFromFarming =
+    farm.conservationScope?.kind === "amount"
+      ? farm.conservationScope.grossFromFarming
+      : sum(grossIncome(farm), conservation.livestockGains);
   const limit = atLeast(0, grossFromFarming * CONSERVATION_LIMIT_RATE);
   return roundDollars(Math.min(sum(conservation.expenses, conservation.carryover), limit));
 }
@@ -91,9 +101,10 @@ export function laborHired(farm: FarmFactValue): number | undefined {
   return roundDollars(atLeast(0, stated - sum(farm.employmentCredits)));
 }
 
-/* Line 14 waits for whether Form 4562 is needed; with new property it is a gap (lines.ts). */
+/* Line 14 (or line 32 amortization) waits for whether Form 4562 is needed; when true it is a gap (lines.ts). */
 export const depreciationWaits = (farm: FarmFactValue) =>
-  (farm.expenses?.depreciation ?? 0) > 0 && farm.newDepreciableProperty === undefined;
+  ((farm.expenses?.depreciation ?? 0) > 0 || (farm.otherExpenses?.length ?? 0) > 0) &&
+  farm.newDepreciableProperty === undefined;
 
 /* The lines that take a stated amount as it is, by catalog field. */
 export const STATED_LINES: ReadonlyArray<[string, keyof FarmExpenses]> = [
@@ -156,6 +167,13 @@ export function otherExpenseRow(farm: FarmFactValue, row: number): FarmOtherExpe
  * which adding the negative row does. Blank when the farm states no expense.
  */
 export function totalExpenses(farm: FarmFactValue): number | undefined {
+  if (
+    farm.interestLimitHold !== undefined ||
+    conservationWaits(farm) ||
+    farm.conservationScope?.kind === "gap"
+  ) {
+    return undefined;
+  }
   return sumOrBlank(
     carAndTruckExpenses(farm),
     conservationDeduction(farm),
