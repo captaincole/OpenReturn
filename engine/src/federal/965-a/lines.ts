@@ -49,10 +49,23 @@ export interface InstallmentInputs {
   election: boolean;
   /* Column (f) plus column (j) (original), or column (j) alone (assumed). */
   liability: number;
+  /*
+   * Positive portion of liability that is a deficiency due to negligence,
+   * intentional disregard, or fraud (IRC § 965(h)(4); 26 CFR § 1.965-7(b)(1)(ii)(C)):
+   * excluded from 8-year proration and due in full immediately.
+   */
+  nonProratableDeficiency?: number;
   /* Part II columns (b) to (i) before the reporting year. */
   paidBefore: InstallmentPayments;
   /* The installment year the reporting year is. */
   year: number;
+  /*
+   * Acceleration event in the reporting year (e.g., obligor's 2025 death,
+   * IRC § 965(h)(3); 26 CFR § 1.965-7(b)(3)(ii)(B)): true accelerates all
+   * remaining unpaid installments; a string is a gap (e.g. single-spouse
+   * 2025 death on MFJ with unstated liability owner).
+   */
+  accelerated?: boolean | string;
 }
 
 export const PAST_SCHEDULE =
@@ -61,6 +74,8 @@ export const UNPAID_WITHOUT_ELECTION =
   "This net 965 tax liability had no installment election and is not fully paid after year 1; the instructions give no schedule for the rest (irs-965a-inst-2025::sec::line-1::b03).";
 export const BEFORE_YEAR_ONE =
   "The line's year is after 2025, so 2025 is not one of its installment years.";
+export const AMBIGUOUS_DEATH_ACCELERATION =
+  "One spouse died in 2025 on a joint return and this section 965 liability does not state which spouse owns it; death accelerates all remaining installments of the decedent's liability (IRC § 965(h)(3); 26 CFR § 1.965-7(b)(3)(ii)(B)).";
 
 /*
  * The scheduled payment for the reporting year, whole dollars; undefined when
@@ -70,9 +85,11 @@ export const BEFORE_YEAR_ONE =
  * generally be prorated over all the installment payments. For the part of the
  * adjustment prorated to installments whose payment date has already arrived,
  * adjust the payment for the reporting year" (line-1::b04, b05). So the
- * payment is the share due through this year of the adjusted liability, less
- * what was paid before: the audit example of lines-1-through-8::b10 ($8 + $20 in
- * year 5, $22.50, $30, $37.50 after it).
+ * payment is the share due through this year of the proratable liability, plus
+ * any non-proratable deficiency due to negligence, intentional disregard, or
+ * fraud (IRC § 965(h)(4); 26 CFR § 1.965-7(b)(1)(ii)(C)), less what was paid
+ * before: the audit example of lines-1-through-8::b10 ($8 + $20 in year 5,
+ * $22.50, $30, $37.50 after it).
  *
  * Assumed liability: the transferee pays "in the same manner as if the taxpayer
  * were the transferor" (lines-1-through-8::b02); the line shows only the
@@ -87,13 +104,21 @@ export function scheduledPayment(inputs: InstallmentInputs): number | string | u
   if (inputs.year > INSTALLMENT_YEARS) return PAST_SCHEDULE;
   if (!inputs.election)
     return inputs.year === 1 ? roundDollars(remaining) : UNPAID_WITHOUT_ELECTION;
+  if (typeof inputs.accelerated === "string") return inputs.accelerated;
+  if (inputs.accelerated) return roundDollars(remaining);
+  const nonProratable = Math.min(
+    atLeast(0, inputs.liability),
+    atLeast(0, roundDollars(inputs.nonProratableDeficiency) ?? 0),
+  );
   const due =
     inputs.basis === "assumed"
       ? roundDollars(
-          (remaining * INSTALLMENT_PERCENTS[inputs.year - 1]!) /
+          (atLeast(0, remaining - nonProratable) * INSTALLMENT_PERCENTS[inputs.year - 1]!) /
             (WHOLE - percentThrough(inputs.year - 1)),
-        )
-      : roundDollars((inputs.liability * percentThrough(inputs.year)) / WHOLE) - paid;
+        ) + nonProratable
+      : roundDollars(((inputs.liability - nonProratable) * percentThrough(inputs.year)) / WHOLE) +
+        nonProratable -
+        paid;
   const payment = Math.min(remaining, atLeast(0, due));
   return payment > 0 ? payment : undefined;
 }

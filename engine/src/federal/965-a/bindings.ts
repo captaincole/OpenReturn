@@ -137,8 +137,6 @@ function partIVRowBindings(slot: number): Record<string, Fn> {
       const found = form.partIV[slot];
       return found === undefined ? undefined : pick(found);
     });
-  const withGap = (pick: (row: PartIVRow) => unknown) =>
-    row((found) => (found.gap === undefined ? pick(found) : unsupported(found.gap)));
   const prefix = `2.part4.${slot + 1}_s_corp_liability_col_`;
   return {
     [`${prefix}a`]: row((found) => String(found.year)),
@@ -146,17 +144,17 @@ function partIVRowBindings(slot: number): Record<string, Fn> {
     [`${prefix}c`]: row((found) => found.ein),
     [`${prefix}d`]: row((found) => found.beginning),
     // Column (f): a 2025 triggering event, as a negative number (sCorporations.ts).
-    [`${prefix}f`]: withGap((found) => found.triggered),
+    [`${prefix}f`]: row((found) => found.triggered),
     [`${prefix}g`]: row((found) => found.transfer),
     [`${prefix}h`]: row((found) => found.counterpartyTin),
-    [`${prefix}i`]: withGap((found) => found.ending),
+    [`${prefix}i`]: row((found) => found.ending),
   };
 }
 
 function partIVBindings(): Record<string, Fn> {
   const out: Record<string, Fn> = {};
   for (let slot = 0; slot < PART_IV_ROWS; slot++) Object.assign(out, partIVRowBindings(slot));
-  out["2.part4.total_s_corp_liability_col_i"] = ofForm((form) => totalOf(form.partIVTotal));
+  out["2.part4.total_s_corp_liability_col_i"] = ofForm((form) => form.partIVTotal);
   return out;
 }
 

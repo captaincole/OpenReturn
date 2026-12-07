@@ -16,7 +16,7 @@ export interface Form965AInputs {
   /* Part III, lines 1 to 4 (2017 to 2020). */
   partIII: ReadonlyArray<PartIIIYear | undefined>;
   partIV: ReadonlyArray<PartIVRow>;
-  partIVTotal?: number | string;
+  partIVTotal?: number;
   totals: PartIITotals;
 }
 

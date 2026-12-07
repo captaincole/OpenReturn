@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  DATE_OF_DEATH_KEYS,
   makeSection965DeferredFactKey,
   makeSection965InclusionFactKey,
   makeSection965OtherLiabilityFactKey,
@@ -14,8 +15,13 @@ import {
   type Section965OtherLiabilityValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { PAST_SCHEDULE } from "../../../../src/federal/965-a/lines.js";
+import {
+  AMBIGUOUS_DEATH_ACCELERATION,
+  PAST_SCHEDULE,
+  UNPAID_WITHOUT_ELECTION,
+} from "../../../../src/federal/965-a/lines.js";
 import { MORE_THAN_ONE_FORM } from "../../../../src/federal/965-a/resolveInfo.js";
+import { partIVRow, partIVTotal } from "../../../../src/federal/965-a/sCorporations.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { bainScenario as bain } from "../../../scenarios/synthetic/bain/index.js";
@@ -248,5 +254,264 @@ describe("Form 965-A: missing answers and gaps", () => {
     const cell = field("form-965-a", "0.part1.1_net_965_liability_col_b");
     expect(reasonOf(cell)).toBe(MORE_THAN_ONE_FORM);
     expect(isGap(field("schedule-2", LINE_20))).toBe(true);
+  });
+});
+
+describe("Form 965-A: law-audit Class 1 fixes", () => {
+  const inclusion2020 = (overrides: Partial<Section965InclusionValue> = {}): TaxFactRow =>
+    row(KEY_2020, {
+      netTaxWithAll965: 200000,
+      netTaxWithout965: 100000,
+      installmentElection: true,
+      paidByInstallmentYear: { 1: 8000, 2: 8000, 3: 8000, 4: 8000, 5: 8000 },
+      ...overrides,
+    });
+
+  const identityRow = (key: string, value: string): TaxFactRow => ({
+    ...wren.facts[0]!,
+    id: `f-${key}`,
+    category: "identity",
+    key,
+    value,
+  });
+
+  const withFilingStatus = (base: Base, status: string): AIDecisionRow[] =>
+    base.decisions.map((decision) =>
+      decision.decisionKey === "decisions.scope.filing_status"
+        ? { ...decision, decision: status }
+        : decision,
+    );
+
+  it("965-a-F1: a negligence/fraud deficiency is scheduled immediately rather than prorated", () => {
+    const facts = [
+      ...wren.facts,
+      inclusion2020({ transfersAndAdjustments: 50000, nonProratableDeficiency: 50000 }),
+    ];
+    const { line, value } = evaluate(wren, facts);
+    expect(line("1.part2.4_net_965_tax_liability_col_g")).toBe(65000);
+    expect(line("1.part2.4_net_965_tax_liability_col_k")).toBe(65000);
+    expect(line("1.part2.4_net_965_tax_liability_col_j")).toBe(45000);
+    expect(value("schedule-2", LINE_20)).toBe(65000);
+  });
+
+  it("965-a-F2: single taxpayer death in 2025 accelerates all remaining unpaid installments", () => {
+    const facts = [
+      ...wren.facts,
+      inclusion2020(),
+      identityRow(DATE_OF_DEATH_KEYS.taxpayer, "06/15/2025"),
+    ];
+    const { line, value } = evaluate(wren, facts, withFilingStatus(wren, "single"));
+    expect(line("1.part2.4_net_965_tax_liability_col_g")).toBe(60000);
+    expect(line("1.part2.4_net_965_tax_liability_col_k")).toBe(60000);
+    expect(line("1.part2.4_net_965_tax_liability_col_j")).toBe(0);
+    expect(value("schedule-2", LINE_20)).toBe(60000);
+  });
+
+  it("965-a-F2: taxpayer death in 2026 does not accelerate the 2025 installment", () => {
+    const facts = [
+      ...wren.facts,
+      inclusion2020(),
+      identityRow(DATE_OF_DEATH_KEYS.taxpayer, "02/10/2026"),
+    ];
+    const { line, value } = evaluate(wren, facts, withFilingStatus(wren, "single"));
+    expect(line("1.part2.4_net_965_tax_liability_col_g")).toBe(15000);
+    expect(line("1.part2.4_net_965_tax_liability_col_j")).toBe(45000);
+    expect(value("schedule-2", LINE_20)).toBe(15000);
+  });
+
+  it("965-a-F2: MFJ single-spouse 2025 death gaps when owner is unstated, and follows owner when stated", () => {
+    const decisions = withFilingStatus(wren, "married_filing_jointly");
+    const death = identityRow(DATE_OF_DEATH_KEYS.taxpayer, "08/01/2025");
+
+    const unstated = evaluate(wren, [...wren.facts, inclusion2020(), death], decisions);
+    expect(reasonOf(unstated.field("form-965-a", "1.part2.4_net_965_tax_liability_col_g"))).toBe(
+      AMBIGUOUS_DEATH_ACCELERATION,
+    );
+    expect(reasonOf(unstated.field("schedule-2", LINE_20))).toBe(AMBIGUOUS_DEATH_ACCELERATION);
+
+    const decedentOwned = evaluate(
+      wren,
+      [...wren.facts, inclusion2020({ owner: "taxpayer" }), death],
+      decisions,
+    );
+    expect(decedentOwned.line("1.part2.4_net_965_tax_liability_col_g")).toBe(60000);
+    expect(decedentOwned.line("1.part2.4_net_965_tax_liability_col_j")).toBe(0);
+
+    const survivorOwned = evaluate(
+      wren,
+      [...wren.facts, inclusion2020({ owner: "spouse" }), death],
+      decisions,
+    );
+    expect(survivorOwned.line("1.part2.4_net_965_tax_liability_col_g")).toBe(15000);
+    expect(survivorOwned.line("1.part2.4_net_965_tax_liability_col_j")).toBe(45000);
+
+    const bothDied = evaluate(
+      wren,
+      [...wren.facts, inclusion2020(), death, identityRow(DATE_OF_DEATH_KEYS.spouse, "09/15/2025")],
+      decisions,
+    );
+    expect(bothDied.line("1.part2.4_net_965_tax_liability_col_g")).toBe(60000);
+    expect(bothDied.line("1.part2.4_net_965_tax_liability_col_j")).toBe(0);
+  });
+
+  it("965-a-F3: stating paidThisYear in Years 2-8 without an installment election returns UNPAID_WITHOUT_ELECTION", () => {
+    const unpaid = row(KEY_2020, {
+      netTaxWithAll965: 110000,
+      netTaxWithout965: 100000,
+      installmentElection: false,
+      paidByInstallmentYear: {},
+      paidThisYear: 5000,
+    });
+    const run = evaluate(wren, [...wren.facts, unpaid]);
+    expect(reasonOf(run.field("form-965-a", "1.part2.4_net_965_tax_liability_col_g"))).toBe(
+      UNPAID_WITHOUT_ELECTION,
+    );
+    expect(reasonOf(run.field("form-965-a", "1.part2.4_net_965_tax_liability_col_k"))).toBe(
+      UNPAID_WITHOUT_ELECTION,
+    );
+    expect(reasonOf(run.field("schedule-2", LINE_20))).toBe(UNPAID_WITHOUT_ELECTION);
+
+    // Unpaid balance with paidThisYear: 0 still returns UNPAID_WITHOUT_ELECTION.
+    const zeroStated = row(KEY_2020, {
+      netTaxWithAll965: 110000,
+      netTaxWithout965: 100000,
+      installmentElection: false,
+      paidByInstallmentYear: {},
+      paidThisYear: 0,
+    });
+    expect(
+      reasonOf(
+        evaluate(wren, [...wren.facts, zeroStated]).field(
+          "form-965-a",
+          "1.part2.4_net_965_tax_liability_col_j",
+        ),
+      ),
+    ).toBe(UNPAID_WITHOUT_ELECTION);
+
+    // Fully paid in Year 1 with a non-zero paidThisYear in Year 6 also gaps.
+    const extraPayment = row(KEY_2020, {
+      netTaxWithAll965: 110000,
+      netTaxWithout965: 100000,
+      installmentElection: false,
+      paidByInstallmentYear: { 1: 10000 },
+      paidThisYear: 500,
+    });
+    expect(
+      reasonOf(
+        evaluate(wren, [...wren.facts, extraPayment]).field(
+          "form-965-a",
+          "1.part2.4_net_965_tax_liability_col_g",
+        ),
+      ),
+    ).toBe(UNPAID_WITHOUT_ELECTION);
+
+    // Fully paid in Year 1 with paidThisYear: 0 leaves columns (c)-(i) blank and col (j) = 0.
+    const paidFullZero = row(KEY_2020, {
+      netTaxWithAll965: 110000,
+      netTaxWithout965: 100000,
+      installmentElection: false,
+      paidByInstallmentYear: { 1: 10000 },
+      paidThisYear: 0,
+    });
+    const okRun = evaluate(wren, [...wren.facts, paidFullZero]);
+    expect(okRun.line("0.part2.4_liability_paid_col_b")).toBe(10000);
+    expect(okRun.line("1.part2.4_net_965_tax_liability_col_g")).toBeUndefined();
+    expect(okRun.line("1.part2.4_net_965_tax_liability_col_j")).toBe(0);
+    expect(okRun.files("schedule-2")).toBe(false);
+  });
+
+  it("965-a-F5: IRC § 965(i)(2)(A)(ii) triggered event requires Commissioner consent for installment election", () => {
+    const triggered = valueOf<Section965OtherLiabilityValue>(TRIGGERED);
+
+    // Without consent: forces column (g) No and column (h) = eligible, full Year 1 payment.
+    const noConsent = evaluate(
+      ferane,
+      factsWith({
+        [TRIGGERED]: {
+          ...triggered,
+          year: 2025,
+          triggeredLiability: 100000,
+          installmentElection: true,
+          triggeringEvent: "liquidation_or_asset_sale",
+          commissionerConsent: false,
+          paidByInstallmentYear: undefined,
+        },
+      }),
+    );
+    expect(noConsent.line("0.part1.6_net_965_liability_col_g_yes")).toBeUndefined();
+    expect(noConsent.line("0.part1.6_net_965_liability_col_g_no")).toBe(true);
+    expect(noConsent.line("0.part1.6_net_965_liability_col_h")).toBe(100000);
+    expect(noConsent.line("0.part1.6_net_965_liability_col_i")).toBeUndefined();
+    expect(noConsent.line("0.part2.6_liability_paid_col_b")).toBe(100000);
+    expect(noConsent.line("1.part2.6_net_965_tax_liability_col_j")).toBe(0);
+
+    // With consent: honors column (g) Yes and column (i) = eligible, 8% Year 1 payment.
+    const withConsent = evaluate(
+      ferane,
+      factsWith({
+        [TRIGGERED]: {
+          ...triggered,
+          year: 2025,
+          triggeredLiability: 100000,
+          installmentElection: true,
+          triggeringEvent: "liquidation_or_asset_sale",
+          commissionerConsent: true,
+          paidByInstallmentYear: undefined,
+        },
+      }),
+    );
+    expect(withConsent.line("0.part1.6_net_965_liability_col_g_yes")).toBe(true);
+    expect(withConsent.line("0.part1.6_net_965_liability_col_i")).toBe(100000);
+    expect(withConsent.line("0.part2.6_liability_paid_col_b")).toBe(8000);
+
+    // Unstated consent on liquidation/asset sale with election: reports missing input and waits.
+    const unstatedConsent = evaluate(
+      ferane,
+      factsWith({
+        [TRIGGERED]: {
+          ...triggered,
+          year: 2025,
+          triggeredLiability: 100000,
+          installmentElection: true,
+          triggeringEvent: "liquidation_or_asset_sale",
+          paidByInstallmentYear: undefined,
+        },
+      }),
+    );
+    expect(unstatedConsent.missing).toContain(TRIGGERED);
+    expect(unstatedConsent.line("1.part2.totals_net_965_tax_liability_col_k")).toBeUndefined();
+
+    // Non-(ii) triggering event (e.g., ceased_s_corp) does not require Commissioner consent.
+    const ceasedSCorp = evaluate(
+      ferane,
+      factsWith({
+        [TRIGGERED]: {
+          ...triggered,
+          year: 2025,
+          triggeredLiability: 100000,
+          installmentElection: true,
+          triggeringEvent: "ceased_s_corp",
+          paidByInstallmentYear: undefined,
+        },
+      }),
+    );
+    expect(ceasedSCorp.missing).not.toContain(TRIGGERED);
+    expect(ceasedSCorp.line("0.part1.6_net_965_liability_col_g_yes")).toBe(true);
+    expect(ceasedSCorp.line("0.part2.6_liability_paid_col_b")).toBe(8000);
+  });
+
+  it("965-a-F9: Part IV rows and total compute numeric endings with no dead gap property", () => {
+    const rowOut = partIVRow({
+      electionOrTransferYear: 2018,
+      name: "Example S Corp",
+      ein: "00-0000001",
+      beginningDeferred: 10000,
+      triggeredThisYear: 4000,
+    });
+    expect(rowOut.triggered).toBe(-4000);
+    expect(rowOut.ending).toBe(6000);
+    expect("gap" in rowOut).toBe(false);
+    expect(partIVTotal([rowOut])).toBe(6000);
+    expect(partIVTotal([])).toBeUndefined();
   });
 });
