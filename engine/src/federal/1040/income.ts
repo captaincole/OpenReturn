@@ -157,6 +157,8 @@ export const line2b = (form: Form, info: Form1040FilingInfo) => {
     if (gap !== undefined) return unsupported(gap);
     if (taxableInterestWaits(info) || savingsBondExclusionWaits(form, info)) return undefined;
   }
+  if (info.taxableInterestGap !== undefined) return unsupported(info.taxableInterestGap);
+  if (info.taxableInterestWaits === true) return undefined;
   return roundedWithReceived(info.taxableInterestTotal, info.passThroughInterest);
 };
 
@@ -345,15 +347,18 @@ const line1zWaits = (info: Form1040FilingInfo) =>
     !info.form2106TotalsGap &&
     (info.missingInputs?.["form-2106"]?.length ?? 0) > 0);
 
-/* Line 2b waits with Schedule B line 4 or a K-1's interest (line2b). */
+/* Line 2b waits with Schedule B line 4, an unconverted 1099-INT, a held tax credit bond, or a K-1's interest. */
 const line2bWaits = (form: Form, info: Form1040FilingInfo) =>
+  info.taxableInterestWaits === true ||
   info.passThroughInterest?.kind === "waiting" ||
   (info.mustFile?.["schedule-b"]?.value === true &&
     (taxableInterestWaits(info) || savingsBondExclusionWaits(form, info)));
 
-/* Line 3b waits with a K-1's dividends or Form 8814 (form8814Lines.ts). */
+/* Line 3b waits with an unconverted 1099-DIV, a K-1's dividends, or Form 8814 (form8814Lines.ts). */
 const line3bWaits = (info: Form1040FilingInfo) =>
-  info.passThroughOrdinaryDividends?.kind === "waiting" || info.form8814Totals?.kind === "waits";
+  info.ordinaryDividendsWaits === true ||
+  info.passThroughOrdinaryDividends?.kind === "waiting" ||
+  info.form8814Totals?.kind === "waits";
 
 /* Line 7a waits while Schedule D files and its line 16 is blank, or Form 8814 waits. */
 const line7aWaits = (info: Form1040FilingInfo) =>

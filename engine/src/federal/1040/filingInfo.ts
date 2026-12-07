@@ -109,6 +109,10 @@ export interface Form1040FilingInfo
   w2FederalWithholding?: Money;
   ordinaryDividends?: Money;
   qualifiedDividends?: Money;
+  /** Lines 2a and 3b wait: a foreign-currency 1099-DIV lacks its rate date (investmentSlots.ts). */
+  ordinaryDividendsWaits?: boolean;
+  /** Lines 2a and 3b: why a foreign-currency 1099-DIV could not be converted (investmentSlots.ts). */
+  ordinaryDividendsGap?: string;
   /** Line 25b. */
   form1099FederalWithholding?: Money;
   /** Line 25c: W-2G box 4 sum, not rounded. */
@@ -116,6 +120,10 @@ export interface Form1040FilingInfo
   capitalGainDistributionsNoScheduleD?: Money;
   taxableInterestTotal?: Money;
   taxExemptInterestTotal?: Money;
+  /** Lines 2a and 2b wait: a foreign-currency 1099-INT lacks its rate date, or a tax credit bond waits (investmentSlots.ts). */
+  taxableInterestWaits?: boolean;
+  /** Lines 2a and 2b: why a foreign-currency 1099-INT could not be converted (investmentSlots.ts). */
+  taxableInterestGap?: string;
   /** Lines 2b, 3b and 3a: what the K-1s send there (passThrough/receipts.ts); undefined with no K-1. */
   passThroughInterest?: Receipt;
   passThroughOrdinaryDividends?: Receipt;

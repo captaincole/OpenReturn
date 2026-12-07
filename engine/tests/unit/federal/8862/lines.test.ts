@@ -125,11 +125,11 @@ describe("line 14, lived with you or an exception", () => {
 });
 
 describe("the half-year test with a death during the year", () => {
-  it("1040 instructions: a child who died counts the months alive", () => {
-    // Born in March, died in June: four months alive, three in the home is more than half.
-    const short = child({ dob: "03/02/2025", dateOfDeath: "06/10/2025", monthsLivedWithYou: 3 });
+  it("1040 instructions: a child who died counts the days alive (schedule-eic-F4)", () => {
+    // Born March 2, died June 10: 101 days alive (half = 50.5); 2 months (~61 days) > 50.5, 1 month (~30 days) < 50.5.
+    const short = child({ dob: "03/02/2025", dateOfDeath: "06/10/2025", monthsLivedWithYou: 2 });
     expect(livedWithTaxpayerOverHalfYear(short, 2025)).toBe(true);
-    expect(livedWithTaxpayerOverHalfYear({ ...short, monthsLivedWithYou: 2 }, 2025)).toBe(false);
+    expect(livedWithTaxpayerOverHalfYear({ ...short, monthsLivedWithYou: 1 }, 2025)).toBe(false);
     // A death in an earlier year leaves the full year in scope.
     const earlier = child({ dateOfDeath: "06/10/2024", monthsLivedWithYou: 6 });
     expect(livedWithTaxpayerOverHalfYear(earlier, 2025)).toBe(false);

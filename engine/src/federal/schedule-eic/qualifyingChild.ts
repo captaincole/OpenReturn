@@ -9,6 +9,7 @@
  * the taxpayer claims. Undefined while an answer the test needs is missing.
  */
 
+import { birthMonthIn } from "../../birthDate.js";
 import {
   SPOUSE_KEYS,
   ageAtYearEnd,
@@ -57,6 +58,25 @@ function youngerThanAFiler(
   return answers.includes(undefined) ? undefined : false;
 }
 
+/*
+ * Schedule EIC line 2: a child born and died in the tax year without an SSN
+ * satisfies the SSN requirement ("enter 'Died' on this line", section 32(c)(3)(D)(ii),
+ * irs-1040seic-face-2025::sec::face-page-1::b02). Matches dependentStatus.ts.
+ */
+export function bornAndDiedInTaxYear(
+  child: DependentFactValue,
+  taxYear: number = TAX_YEAR,
+): boolean {
+  return (
+    birthMonthIn(child.dob, taxYear) !== undefined &&
+    birthMonthIn(child.dateOfDeath, taxYear) !== undefined
+  );
+}
+
+export function hasEicChildSsn(child: DependentFactValue, taxYear: number = TAX_YEAR): boolean {
+  return child.ssn !== undefined || bornAndDiedInTaxYear(child, taxYear);
+}
+
 function passesAgeTest(
   child: DependentFactValue,
   filerDobs: ReadonlyArray<string | undefined>,
@@ -66,9 +86,15 @@ function passesAgeTest(
   const age = ageAtYearEnd(child.dob, taxYear);
   if (age === undefined) return undefined;
   const younger = youngerThanAFiler(child.dob, filerDobs);
-  if (age < 19) return younger;
-  if (age < 24 && child.fullTimeStudent === undefined) return undefined;
-  if (age < 24 && child.fullTimeStudent) return younger;
+  /*
+   * Section 152(c)(3)(B): permanent and total disability overrides age and "younger than you",
+   * so when younger === false fall through to check permanentlyDisabled instead of returning false.
+   */
+  if (age < 19 && younger !== false) return younger;
+  if (age >= 19 && age < 24 && younger !== false) {
+    if (child.fullTimeStudent === undefined) return undefined;
+    if (child.fullTimeStudent) return younger;
+  }
   return child.permanentlyDisabled === undefined ? undefined : false;
 }
 
@@ -115,7 +141,7 @@ export function eicQualifyingChildren(inputs: ResolverInputs): EicQualifyingChil
   const open = tests.filter((test) => test.qualifies === undefined).map((test) => test.fact);
   return {
     children,
-    withSsn: children.filter((child) => child.dependent.ssn !== undefined),
+    withSsn: children.filter((child) => hasEicChildSsn(child.dependent, TAX_YEAR)),
     open,
     childrenOpen: open.length > 0,
   };
@@ -126,13 +152,14 @@ const SCHEDULE_EIC_COLUMNS = 3;
 
 /*
  * The children Schedule EIC lists, in the order recorded. Line 2: the child must
- * have an SSN "unless … you are claiming the self-only EIC"; page 2: for the
- * self-only EIC, "Complete line 1 and lines 2 through 6 for Child 1." So the
- * children with SSNs (up to three) when any has one, else one child.
+ * have an SSN "unless the child was born and died in 2025 or you are claiming
+ * the self-only EIC"; page 2: for the self-only EIC, "Complete line 1 and lines
+ * 2 through 6 for Child 1." So the children with SSNs (or born and died in
+ * 2025, up to three) when any qualifies, else one child.
  */
 export function scheduleEicChildren<T extends { dependent: DependentFactValue }>(
   children: readonly T[],
 ): T[] {
-  const withSsn = children.filter((child) => child.dependent.ssn !== undefined);
+  const withSsn = children.filter((child) => hasEicChildSsn(child.dependent, TAX_YEAR));
   return withSsn.length > 0 ? withSsn.slice(0, SCHEDULE_EIC_COLUMNS) : children.slice(0, 1);
 }
