@@ -86,6 +86,12 @@ export type EtiAlternativeLine = 33 | 36 | 38 | 42 | 44;
 export interface ExtraterritorialIncomeFactValue {
   activity: ExclusionActivity;
   /*
+   * Every transaction on this form occurred after September 30, 2000
+   * (irs-8873-inst-2025::sec::eligible-transactions::b01). Transactions on or
+   * before September 30, 2000 do not qualify for the ETI exclusion.
+   */
+  transactionsAfterSept302000: boolean;
+  /*
    * Every transaction on this form was entered into before January 1, 2005
    * (transition-rule::b01). A form whose transactions are later claims nothing.
    */
@@ -157,10 +163,19 @@ function hasColumns(value: Record<string, unknown>): boolean {
   return columnsOk && amountsOnly(value.otherExpenses) && amountsOnly(value.marginalCosting);
 }
 
+/*
+ * In 2025, only transactions after September 30, 2000 (eligible-transactions::b01)
+ * and before January 1, 2005 (transition-rule::b01) qualify for the ETI exclusion.
+ */
+export function hasEligibleEtiTransactionDates(value: ExtraterritorialIncomeFactValue): boolean {
+  return value.transactionsAfterSept302000 && value.transactionsBefore2005;
+}
+
 function isFactValue(value: unknown): value is ExtraterritorialIncomeFactValue {
   if (!isRecord(value)) return false;
   return (
     isActivity(value.activity) &&
+    typeof value.transactionsAfterSept302000 === "boolean" &&
     typeof value.transactionsBefore2005 === "boolean" &&
     typeof value.businessActivityCode === "string" &&
     (value.reportingBasis === "aggregate_on_form" ||

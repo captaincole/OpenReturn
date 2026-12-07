@@ -9,10 +9,12 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm } from "../../../../src/engine.js";
 import {
+  EXPATRIATION_GENERAL_KEY,
   SPOUSE_KEYS,
   isCloserConnectionFactKey,
   makeCloserConnectionFactKey,
   type CloserConnectionFactValue,
+  type ExpatriationGeneralValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolveFilingInfo } from "../../../../src/filingInfo.js";
@@ -94,14 +96,53 @@ describe("Form 8840 who files", () => {
     expect(evaluate(otherFacts).files).toBe(false);
   });
 
-  it("files nothing for line 6 Yes, a U.S. tax home, 183 days, or the test not met", () => {
+  it("files nothing for line 6 Yes, LPR status, a U.S. tax home, 183 days, or the test not met", () => {
     expect(evaluate(withClaim({ appliedForGreenCard: true })).files).toBe(false);
+    expect(evaluate(withClaim({ lawfulPermanentResident: true })).files).toBe(false);
     expect(evaluate(withClaim({ taxHomeInUnitedStates: true })).files).toBe(false);
     expect(evaluate(withClaim({ daysPresent2025: 183 })).files).toBe(false);
     expect(
       evaluate(withClaim({ daysPresent2025: 120, daysPresent2024: 120, daysPresent2023: 120 }))
         .files,
     ).toBe(false);
+  });
+
+  it("files nothing when expatriation.general shows LPR status during 2025, but allows pre-2025 relinquishment or other spouse", () => {
+    const expatFact = (value: ExpatriationGeneralValue): TaxFactRow => ({
+      ...template,
+      id: "f-expat",
+      category: "foreign",
+      key: EXPATRIATION_GENERAL_KEY,
+      value,
+    });
+    const lprBase: ExpatriationGeneralValue = {
+      status: "long_term_resident",
+      expatriationDate: "2025-04-15",
+      mailingAddress: ["100 King St, Toronto, ON"],
+      citizenships: [{ country: "Canada", date: "1971-07-14" }],
+      lawfulPermanentResidentDate: "2015-01-10",
+      greenCardRelinquishedDate: "2025-04-15",
+    };
+    expect(evaluate([...base.facts, expatFact(lprBase)]).files).toBe(false);
+    expect(
+      evaluate([
+        ...base.facts,
+        expatFact({
+          ...lprBase,
+          expatriationDate: "2023-06-01",
+          greenCardRelinquishedDate: "2023-06-01",
+        }),
+      ]).files,
+    ).toBe(true);
+    expect(evaluate([...base.facts, expatFact({ ...lprBase, person: "spouse" })]).files).toBe(true);
+  });
+
+  it("a missing lawfulPermanentResident answer files the form and asks for the claim again", () => {
+    const withoutLpr = { ...baseValue } as Record<string, unknown>;
+    delete withoutLpr.lawfulPermanentResident;
+    const run = evaluate([...otherFacts, { ...template, value: withoutLpr }]);
+    expect(run.files).toBe(true);
+    expect(run.form?.missingInputs).toEqual([TAXPAYER_KEY]);
   });
 
   it("the decision wins both ways", () => {
@@ -187,13 +228,19 @@ describe("Form 8840 Parts II and III", () => {
 
   const explanation = "Mexico taxes her only as a nonresident; she files no Mexican return.";
 
-  it("line 12 No prints the explanation; lines 12 and 13 Yes leave it blank", () => {
-    const no12 = evaluate(
+  it("line 12 No disqualifies a two-country claim, but prints the explanation when forced; lines 12 and 13 Yes leave it blank", () => {
+    const disqualified = evaluate(
       withClaim({ subjectToResidentTax: false, foreignTaxExplanation: explanation }),
     );
-    expect(no12.value("0.line.12_subject_to_resident_tax_no")).toBe(true);
-    expect(no12.value("0.line.13_filed_tax_returns_yes")).toBe(true);
-    expect(no12.value("0.line.13_explanation")).toBe(explanation);
+    expect(disqualified.files).toBe(false);
+    const forced = evaluate(
+      withClaim({ subjectToResidentTax: false, foreignTaxExplanation: explanation }),
+      withDecision("decisions.scope.must_file_8840", true),
+    );
+    expect(forced.files).toBe(true);
+    expect(forced.value("0.line.12_subject_to_resident_tax_no")).toBe(true);
+    expect(forced.value("0.line.13_filed_tax_returns_yes")).toBe(true);
+    expect(forced.value("0.line.13_explanation")).toBe(explanation);
     const bothYes = evaluate(withClaim({ foreignTaxExplanation: explanation }));
     expect(bothYes.value("0.line.13_filed_tax_returns_yes")).toBe(true);
     expect(bothYes.value("0.line.13_explanation")).toBeUndefined();

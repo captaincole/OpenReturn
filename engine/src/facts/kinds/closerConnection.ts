@@ -52,6 +52,13 @@ export interface CloserConnectionFactValue {
   /* Line 6: applied for, or took steps toward, lawful permanent resident status in 2025. */
   appliedForGreenCard: boolean;
   /*
+   * "You are not eligible for the closer connection exception if ... You are a
+   * lawful permanent resident of the United States (that is, you are a green
+   * card holder)" (general-instructions::b01; IRC § 7701(b)(1)(A)(i), 26 CFR
+   * § 301.7701(b)-1(b)(1): at any time during 2025). Not printed.
+   */
+  lawfulPermanentResident: boolean;
+  /*
    * "If you had a tax home in the United States at any time during the year,
    * do not file Form 8840" (parts-ii-and-iii::b01). Not printed.
    */
@@ -191,6 +198,7 @@ const TEXT_ANSWERS = [
 
 const FLAG_ANSWERS = [
   "appliedForGreenCard",
+  "lawfulPermanentResident",
   "taxHomeInUnitedStates",
   "taxHomeChanged",
   "closerConnectionToEach",
@@ -237,6 +245,7 @@ const ALWAYS_NEEDED = [
   "passportNumbers",
   ...DAY_ANSWERS,
   "appliedForGreenCard",
+  "lawfulPermanentResident",
   "taxHomeInUnitedStates",
   "taxHomeChanged",
   "permanentHome",

@@ -200,9 +200,21 @@ export function line6e2Text(hundredths: number): string {
   return `${whole}.${String(hundredths % HUNDREDTHS).padStart(2, "0")}`;
 }
 
-/* Line 9: $500 in the first credit year and the 2 years after it; blank otherwise. */
-export const line9Of = (creditYear: number | undefined): number | undefined =>
-  creditYear !== undefined && inPeriod(creditYear, AUTO_ENROLLMENT_CREDIT_YEARS)
+/*
+ * Line 9: $500 in the first credit year and the 2 years after it for an
+ * eligible employer ("no more than 100 employees during the tax year preceding
+ * the first credit year who received at least $5,000 of compensation",
+ * irs-8881-inst-2025::sec::how-to-figure-the-credit::b01; IRC §§ 45T(c),
+ * 408(p)(2)(C)(i)); blank otherwise.
+ */
+export const line9Of = (
+  creditYear: number | undefined,
+  employeesBeforeFirstCreditYear: number | undefined,
+): number | undefined =>
+  creditYear !== undefined &&
+  inPeriod(creditYear, AUTO_ENROLLMENT_CREDIT_YEARS) &&
+  employeesBeforeFirstCreditYear !== undefined &&
+  employeesBeforeFirstCreditYear <= SMALL_EMPLOYER_LIMIT
     ? AUTO_ENROLLMENT_CREDIT
     : undefined;
 

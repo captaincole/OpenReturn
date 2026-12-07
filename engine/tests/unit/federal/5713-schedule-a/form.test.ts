@@ -97,6 +97,7 @@ describe("who files Schedule A (irs-5713-scha-form-2025::sec::who-must-file::b01
   it("files with the Schedule B method when a Form 8873 claims the exclusion (decision 5713-schedule-a-1)", () => {
     const eti = row(makeExtraterritorialIncomeFactKey("pumps"), {
       activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: true,
       transactionsBefore2005: true,
       businessActivityCode: "333914",
       reportingBasis: "aggregate_on_form",
@@ -106,6 +107,21 @@ describe("who files Schedule A (irs-5713-scha-form-2025::sec::who-must-file::b01
       { ...eti, category: "foreign" },
     ]);
     expect(evaluate(facts).files).toBe(true);
+  });
+
+  it("does not file with the Schedule B method when Form 8873 is for pre-October 1, 2000 transactions", () => {
+    const eti = row(makeExtraterritorialIncomeFactKey("pumps"), {
+      activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: false,
+      transactionsBefore2005: true,
+      businessActivityCode: "333914",
+      reportingBasis: "aggregate_on_form",
+      receipts: {},
+    });
+    const facts = factsWith({ [INTERNATIONAL_BOYCOTT_METHOD_KEY]: "specific_attribution" }, [
+      { ...eti, category: "foreign" },
+    ]);
+    expect(evaluate(facts).files).toBe(false);
   });
 
   it("does not file, nor ask the method, with requests and no agreement", () => {

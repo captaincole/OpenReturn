@@ -1,4 +1,7 @@
-import { makeExtraterritorialIncomeFactKey } from "../../facts/kinds/extraterritorialIncome.js";
+import {
+  hasEligibleEtiTransactionDates,
+  makeExtraterritorialIncomeFactKey,
+} from "../../facts/kinds/extraterritorialIncome.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -32,16 +35,17 @@ function conflict(): MustFileResolution {
 /*
  * Who files: "Attach the form to your income tax return" to exclude
  * extraterritorial income (irs-8873-inst-2025::sec::general-instructions::b01).
- * In 2025 only transactions before 2005 can still qualify
- * (transition-rule::b01; binding-contract-exception::b01: that exception ended
- * for tax years beginning after May 17, 2006), so a fact files the form only
- * when it certifies them. The explicit decision still wins.
+ * In 2025 only transactions after September 30, 2000 (eligible-transactions::b01)
+ * and before 2005 (transition-rule::b01; binding-contract-exception::b01: that
+ * exception ended for tax years beginning after May 17, 2006) can still qualify,
+ * so a fact files the form only when it certifies both cutoffs. The explicit
+ * decision still wins.
  */
 export function resolve8873Info(inputs: ResolverInputs): Form8873FilingInfo {
   const status = filingStatusOf(inputs);
   const joint = status === undefined || status === "married_filing_jointly";
   const { copies, malformedKeys } = form8873Copies(inputs.facts, joint);
-  const claiming = copies.filter((copy) => copy.fact.transactionsBefore2005);
+  const claiming = copies.filter((copy) => hasEligibleEtiTransactionDates(copy.fact));
   const declined = inputs.decisionByKey.get(MUST_FILE_8873_KEY) === false;
   const mustFile =
     declined && exclusionsByActivity(inputs.facts, joint).size > 0
@@ -50,7 +54,7 @@ export function resolve8873Info(inputs: ResolverInputs): Form8873FilingInfo {
           explicitKey: MUST_FILE_8873_KEY,
           fallbacks: [
             {
-              rule: `fallback: ${claiming.length} Form 8873 fact(s) certifying transactions before 2005`,
+              rule: `fallback: ${claiming.length} Form 8873 fact(s) certifying transactions after September 30, 2000 and before 2005`,
               value: claiming.length > 0,
               triggeredByFactKeys: claiming.map((copy) => copy.key),
             },

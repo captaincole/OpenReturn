@@ -7,6 +7,12 @@
 
 import { statedBusinessesOnReturn } from "../../facts/kinds/business.js";
 import {
+  DATE_OF_DEATH_KEYS,
+  readDateOfDeath,
+  type DateOfDeath,
+} from "../../facts/kinds/deceasedTaxpayer.js";
+import {
+  hasEligibleEtiTransactionDates,
   readExtraterritorialIncomeFacts,
   type ExtraterritorialIncomeFact,
 } from "../../facts/kinds/extraterritorialIncome.js";
@@ -51,6 +57,10 @@ export interface Form8873Copy {
 
 const NOT_BEFORE_2005 = (key: string) =>
   `${key} does not certify that its transactions were entered into before 2005: the exclusion was repealed "for transactions after 2004" (irs-8873-inst-2025::sec::eti-repeal::b01), and the binding contract exception ended "for tax years beginning after May 17, 2006" (binding-contract-exception::b01), so nothing on this form can qualify in 2025.`;
+const NOT_AFTER_SEPT_30_2000 = (key: string) =>
+  `${key} does not certify that its transactions occurred after September 30, 2000: the ETI exclusion applies only "with respect to transactions after September 30, 2000" (irs-8873-inst-2025::sec::eligible-transactions::b01), so nothing on this form can qualify.`;
+const SHORT_YEAR_ANNUALIZATION =
+  'A decedent\'s 2025 return includes a short tax year of less than 12 months (IRC § 443(a)(2); 26 CFR §§ 1.443-1(a)(2), 1.6013-1(d)(1)), and the $5 million foreign economic process exception "is determined on an annualized basis" (irs-8873-inst-2025::sec::foreign-economic::b03). Because annualized receipts could exceed $5,000,000 and the 2025 Form 8873 instructions omit a days-vs-months and related-person annualization formula, the engine cannot determine line 4a or the exclusion.';
 const PART_OF_LINE = (key: string, part: number, whole: number) =>
   `${key} states more on line ${part} than on line ${whole}: line ${part} is "the amount from line ${whole}, column (a), attributable to the sale of property formerly leased" (irs-8873-face-2025::sec::face-part-ii::b01).`;
 const LINE_14_OVER = (key: string) =>
@@ -64,9 +74,89 @@ const GROUP_LEASING = (key: string) =>
 const UNPLACED = (key: string, activity: string) =>
   `${key} names ${activity}, which is not on this return: line 52 goes on the "Other" expense line of that activity's Schedule C or Schedule E (irs-8873-inst-2025::sec::line-52::b01).`;
 
-/* The facts that claim receipts this year: certified as transactions before 2005. */
+const TAX_YEAR = 2025;
+const DAYS_IN_TAX_YEAR = 365;
+const MONTHS_IN_YEAR = 12;
+const DAYS_IN_MONTH_2025 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+interface ShortPeriod {
+  days: number;
+  completedMonths: number;
+}
+
+function deathDateOf(facts: ReadonlyArray<FactRow>, key: string): DateOfDeath | undefined {
+  const row = facts.filter((fact) => fact.key === key).slice(-1)[0];
+  return readDateOfDeath(row?.value);
+}
+
+function shortPeriod2025(death: DateOfDeath | undefined): ShortPeriod | undefined {
+  if (death === undefined || death.year !== TAX_YEAR) return undefined;
+  const monthLength = DAYS_IN_MONTH_2025[death.month - 1];
+  if (monthLength === undefined) return undefined;
+  const day = Math.min(death.day, monthLength);
+  const priorDays = DAYS_IN_MONTH_2025.slice(0, death.month - 1).reduce(
+    (sum, monthDays) => sum + monthDays,
+    0,
+  );
+  const days = priorDays + day;
+  if (days >= DAYS_IN_TAX_YEAR) return undefined;
+  const completedMonths = death.month - 1 + (day === monthLength ? 1 : 0);
+  return { days, completedMonths };
+}
+
+/*
+ * IRC § 443(a)(2), 26 CFR § 1.443-1(a)(2), and 26 CFR § 1.6013-1(d)(1):
+ * a decedent's final taxable year ends on the date of death (< 12 months).
+ * On a non-joint return, inspect the taxpayer; on MFJ, inspect either/both spouses.
+ */
+function shortestDecedentPeriod(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+): ShortPeriod | undefined {
+  const keys = joint
+    ? [DATE_OF_DEATH_KEYS.taxpayer, DATE_OF_DEATH_KEYS.spouse]
+    : [DATE_OF_DEATH_KEYS.taxpayer];
+  const periods = keys
+    .map((key) => shortPeriod2025(deathDateOf(facts, key)))
+    .filter((period): period is ShortPeriod => period !== undefined);
+  if (periods.length === 0) return undefined;
+  return periods.reduce((shortest, next) => (next.days < shortest.days ? next : shortest));
+}
+
+function couldExceedLimitWhenAnnualized(total: number, period: ShortPeriod): boolean {
+  if (total <= 0) return false;
+  if (total * DAYS_IN_TAX_YEAR > ECONOMIC_PROCESS_EXCEPTION_LIMIT * period.days) return true;
+  if (
+    period.completedMonths > 0 &&
+    total * MONTHS_IN_YEAR > ECONOMIC_PROCESS_EXCEPTION_LIMIT * period.completedMonths
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function shortYearGapOf(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+  unannualizedTotal: number,
+): string | undefined {
+  if (unannualizedTotal > ECONOMIC_PROCESS_EXCEPTION_LIMIT) return undefined;
+  const period = shortestDecedentPeriod(facts, joint);
+  if (period === undefined) return undefined;
+  return couldExceedLimitWhenAnnualized(unannualizedTotal, period)
+    ? SHORT_YEAR_ANNUALIZATION
+    : undefined;
+}
+
+function dateGap(form: ExtraterritorialIncomeFact): string | undefined {
+  if (!form.value.transactionsBefore2005) return NOT_BEFORE_2005(form.key);
+  if (!form.value.transactionsAfterSept302000) return NOT_AFTER_SEPT_30_2000(form.key);
+  return undefined;
+}
+
+/* The facts that claim receipts this year: certified as transactions after September 30, 2000 and before 2005. */
 function certified(forms: ReadonlyArray<ExtraterritorialIncomeFact>) {
-  return forms.filter((form) => form.value.transactionsBefore2005);
+  return forms.filter((form) => hasEligibleEtiTransactionDates(form.value));
 }
 
 /* The return's totals for the tests that read the whole tax year. */
@@ -146,11 +236,14 @@ export function form8873Copies(
 ): { copies: Form8873Copy[]; malformedKeys: string[] } {
   const { forms, malformedKeys } = readExtraterritorialIncomeFacts(facts);
   const totals = yearTotals(forms);
-  const excepted = totals.receipts + totals.related <= ECONOMIC_PROCESS_EXCEPTION_LIMIT;
+  const unannualizedTotal = totals.receipts + totals.related;
+  const excepted = unannualizedTotal <= ECONOMIC_PROCESS_EXCEPTION_LIMIT;
+  const shortYearGap = shortYearGapOf(facts, joint, unannualizedTotal);
   const copies = forms.map((form): Form8873Copy => {
     const base = { key: form.key, fact: form.value, excepted, waits: false };
     const gap =
-      (form.value.transactionsBefore2005 ? undefined : NOT_BEFORE_2005(form.key)) ??
+      dateGap(form) ??
+      shortYearGap ??
       receiptsGap(form) ??
       groupGap(form, totals.receipts) ??
       managerialGap(form, totals);

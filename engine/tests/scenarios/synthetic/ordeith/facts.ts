@@ -87,6 +87,7 @@ const royalty: RentalFactValue = {
 /* Form 8873 for the firm: leases and services under contracts signed in 2004. */
 const firmForm: ExtraterritorialIncomeFactValue = {
   activity: { kind: "business", businessKey: BUSINESS_KEY },
+  transactionsAfterSept302000: true,
   transactionsBefore2005: true,
   elects942a3: true,
   electsFscTransactions: true,
@@ -107,6 +108,7 @@ const firmForm: ExtraterritorialIncomeFactValue = {
 /* Form 8873 for the software royalty: a license signed in 2003. */
 const royaltyForm: ExtraterritorialIncomeFactValue = {
   activity: { kind: "rental", rentalKey: ROYALTY_KEY },
+  transactionsAfterSept302000: true,
   transactionsBefore2005: true,
   businessActivityCode: "533110",
   reportingBasis: "aggregate_on_form",
