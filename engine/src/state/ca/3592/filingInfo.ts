@@ -30,6 +30,8 @@ export interface CollegeAccessInputs {
   passThroughRows: CollegeAccessPassThroughRow[];
   /* Line 4: last year's carryover; undefined while it waits. */
   carryover?: number;
+  /* The prior-year carryover came from a disregarded single member LLC (R&TC 17039(g)(2)). */
+  carryoverThroughDisregardedSmllc: boolean;
   /* Schedule CA (540) line 11 column B; undefined while it waits or when it is not asked. */
   federalCashGiftDeducted?: number;
 }

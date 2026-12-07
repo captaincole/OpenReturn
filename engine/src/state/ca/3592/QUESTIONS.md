@@ -100,10 +100,11 @@ Each is done as a default, or not done for the reason given.
     Section A1, A2 or C credit (`ca-540-sched-p-inst-2025::sec::b-who-must-file::b01`).
 11. **Other gaps. Not now.** Each is unsupported with a reason: a fiduciary
     or entity return (Form 541, 100, 100S, 565, 568), which the engine does
-    not figure; a credit through a disregarded single member LLC (the limit
-    needs the tax figured with and without the LLC's income,
-    `::d-limitations::b01`; see the proposals below); more Section B2 credits
-    than lines 16 to 18 (line 19 is not filled, as for the other B2 credits).
+    not figure; a credit through a disregarded single member LLC or a
+    prior-year carryover from one (the limit needs the tax figured with and
+    without the LLC's income, `::d-limitations::b01` and R&TC 17039(g)(2);
+    see the proposals below); more Section B2 credits than lines 16 to 19
+    (no continuation statement is written).
 
 ## Pattern change
 
@@ -143,14 +144,14 @@ against 0 (item 2 above).
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (taxpayer) | stated rule |
-| Credit owner | own reading (item 1) |
-| Lines 1a, 1b, 2, 3, 4, 5 | stated rule |
-| Line 6a | stated rule (Schedule P column (b), or the tax left) |
-| Line 6b | stated rule ("If you are not a corporation, enter -0-") |
-| Line 6c | stated rule under the limit; unsupported above it |
-| Line 7 | stated rule (the form's arithmetic) |
-| Section B2 order | own reading (the DECISION in `creditUsed.ts`) |
+| Field group                  | Confidence                                                       |
+| ---------------------------- | ---------------------------------------------------------------- |
+| Header (taxpayer)            | stated rule                                                      |
+| Credit owner                 | own reading (item 1)                                             |
+| Lines 1a, 1b, 2, 3, 4, 5     | stated rule                                                      |
+| Line 6a                      | stated rule (Schedule P column (b), or the tax left)             |
+| Line 6b                      | stated rule ("If you are not a corporation, enter -0-")          |
+| Line 6c                      | stated rule under the limit; unsupported above it                |
+| Line 7                       | stated rule (the form's arithmetic)                              |
+| Section B2 order             | own reading (the DECISION in `creditUsed.ts`)                    |
 | Schedule CA line 11 column B | own reading (the DECISION in `schedule-ca/collegeAccessGift.ts`) |
