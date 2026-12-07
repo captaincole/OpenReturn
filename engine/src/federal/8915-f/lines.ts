@@ -61,7 +61,9 @@ export interface Line1 {
  * disasters on no earlier form (line-1d::b01), 1e = 1c + 1d.
  */
 export function line1(disasters: readonly LimitDisaster[]): Line1 {
-  const earlier = disasters.filter((disaster) => disaster.onEarlierForm).length;
+  const earlier = disasters.filter(
+    (disaster) => disaster.onEarlierForm || disaster.earlier > 0,
+  ).length;
   if (earlier === 0) return { line1e: QUALIFIED_DISASTER_LIMIT * disasters.length };
   const line1a = QUALIFIED_DISASTER_LIMIT * earlier;
   const line1b = sum(...disasters.map((disaster) => disaster.earlier));

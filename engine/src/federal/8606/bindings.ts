@@ -108,13 +108,41 @@ function partIIIBindings() {
     "1.line.24_basis_roth_conversions_rollovers": line((figures) => figures.line24),
     "1.line.25a_line_23_minus_line_24": line((figures) => figures.line25a),
     // Without a Form 8915-F Roth IRA distribution line 25b stays blank (QUESTIONS.md 1).
-    "1.line.25b_roth_qualified_disaster_distributions": line((figures) =>
-      figures.line23 === 0 ? undefined : figures.line25b,
-    ),
+    "1.line.25b_roth_qualified_disaster_distributions": (_: unknown, info: Form8606FilingInfo) => {
+      const holder = holderOf(info);
+      if (!holder?.rothDistribution || !holder.roth) return undefined;
+      const figures = partIIIFigures(
+        holder.rothRows,
+        holder.roth,
+        holder.qualifiedDisasterRoth,
+        line16Of(holder.ira),
+      );
+      if (figures.line19 === 0 || figures.line20Waits || figures.line23 === 0) return undefined;
+      if (figures.line25a !== undefined && figures.line25a > 0 && holder.qualifiedDisasterGap)
+        return unsupported(holder.qualifiedDisasterGap);
+      return figures.line25b;
+    },
     // Line 23 of zero skips lines 24 and 25; line 25a of zero skips 25b and 25c (the form's text).
-    "1.line.25c_taxable_roth_distributions": line((figures) =>
-      figures.line23 === 0 || figures.line25a === 0 ? undefined : figures.line25c,
-    ),
+    "1.line.25c_taxable_roth_distributions": (_: unknown, info: Form8606FilingInfo) => {
+      const holder = holderOf(info);
+      if (!holder?.rothDistribution || !holder.roth) return undefined;
+      const figures = partIIIFigures(
+        holder.rothRows,
+        holder.roth,
+        holder.qualifiedDisasterRoth,
+        line16Of(holder.ira),
+      );
+      if (
+        figures.line19 === 0 ||
+        figures.line20Waits ||
+        figures.line23 === 0 ||
+        figures.line25a === 0
+      )
+        return undefined;
+      if (figures.line25a !== undefined && holder.qualifiedDisasterGap)
+        return unsupported(holder.qualifiedDisasterGap);
+      return figures.line25c;
+    },
   };
 }
 
@@ -187,8 +215,18 @@ export function register(): void {
       "0.line.13_total_nontaxable_distributions": partI((lines) => lines.line13),
       "0.line.14_total_traditional_basis_end": partI((lines) => lines.line14),
       "1.line.15a_line_7_minus_line_12": partI((lines) => lines.line15a),
-      "1.line.15b_qualified_disaster_distributions": partI((lines) => lines.line15b),
-      "1.line.15c_taxable_traditional_distributions": partI((lines) => lines.line15c),
+      "1.line.15b_qualified_disaster_distributions": (form, info) => {
+        const holder = holderOf(info);
+        if (holder?.partI && holder.line7 > 0 && holder.qualifiedDisasterGap)
+          return unsupported(holder.qualifiedDisasterGap);
+        return partI((lines) => lines.line15b)(form, info);
+      },
+      "1.line.15c_taxable_traditional_distributions": (form, info) => {
+        const holder = holderOf(info);
+        if (holder?.partI && holder.line7 > 0 && holder.qualifiedDisasterGap)
+          return unsupported(holder.qualifiedDisasterGap);
+        return partI((lines) => lines.line15c)(form, info);
+      },
       "1.line.16_net_amount_converted": partII((lines) => lines.line16),
       "1.line.17_basis_in_conversion": partII((lines) => lines.line17),
       "1.line.18_taxable_conversion_amount": partII((lines) => lines.line18),

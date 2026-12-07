@@ -41,6 +41,8 @@ export interface IraHolder {
    */
   qualifiedDisasterTraditional?: number;
   qualifiedDisasterRoth?: number;
+  /* Why Form 8915-F's IRA distributions for this person cannot be figured (lines 15b, 15c, 25b, 25c). */
+  qualifiedDisasterGap?: string;
 }
 
 export interface Form8606FilingInfo extends BaseFilingInfo {
