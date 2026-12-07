@@ -52,10 +52,15 @@ export function columnTotal(rows: readonly Row[], column: string): number | unde
   return totalOf(rows.map((row) => row[column]));
 }
 
-/* A ratio column (DECISION 1118-1): three places, blank when the divisor is not above 0. */
+/*
+ * A ratio column (DECISION 1118-1): three places, blank when the divisor is
+ * not above 0. Capped at 1 and floored at 0 for non-positive numerators per
+ * 26 CFR sections 1.960-2(b)(3)(i), 1.960-2(c)(5), and 1.960-3(b)(4).
+ */
 export function threePlaceRatio(numerator: number | undefined, divisor: number | undefined) {
   if (numerator === undefined || divisor === undefined || divisor <= 0) return undefined;
-  return roundToPlaces(numerator / divisor, RATIO_PLACES);
+  if (numerator <= 0) return 0;
+  return Math.min(1, roundToPlaces(numerator / divisor, RATIO_PLACES));
 }
 
 /* An amount times a printed ratio, to the nearest dollar. */

@@ -241,4 +241,56 @@ describe("Parts III and IV", () => {
     const us = (lines.line8.us ?? 0) + (lines.line10.us ?? 0);
     expect(foreignTotal + us).toBe(70 - 33 + 41 + 97 + 12 + 777);
   });
+
+  it("1118-schedule-j-F3: preRecaptureAdditions increase recapturable balance above beginning; otherAdditions do not offset reductions", () => {
+    // Joining consolidated member OFL account: beginning 0, preRecaptureAdditions 1,000, $2,000 general income -> recaptures $1,000.
+    const joining = scheduleJLines(
+      inputs({
+        line1: { columns: { general: 2_000 }, us: 0 },
+        foreignLossAccounts: { general: { beginning: 0, preRecaptureAdditions: 1_000 } },
+      }),
+    );
+    expect(joining.line7).toEqual({ columns: { general: -1_000 }, us: 1_000 });
+    expect(joining.partIII.general).toMatchObject({ "1": 0, "2": 1_000, "4": 1_000, "5": 0 });
+
+    // End-of-year addition (otherAdditions 400) does not offset pre-recapture reduction (400): recapturable is 1,000 - 400 = 600.
+    const carryback = scheduleJLines(
+      inputs({
+        line1: { columns: { general: 1_000, passive: 1_000 }, us: 0 },
+        foreignLossAccounts: {
+          general: { beginning: 1_000, otherAdditions: 400, reductions: 400 },
+        },
+      }),
+    );
+    expect(carryback.line7).toEqual({ columns: { general: -600 }, us: 600 });
+    expect(carryback.partIII.general).toMatchObject({
+      "1": 1_000,
+      "2": 400,
+      "3": 400,
+      "4": 600,
+      "5": 400,
+    });
+
+    // Part IV ODL accounts follow the same rule.
+    const odl = scheduleJLines(
+      inputs({
+        line1: { columns: { general: 0 }, us: 2_000 },
+        domesticLossAccounts: {
+          general: { beginning: 0, preRecaptureAdditions: 500 },
+          passive: { beginning: 1_000, otherAdditions: 300, reductions: 600 },
+        },
+      }),
+    );
+    // General recapturable = 500, Passive recapturable = 400 (total 900 <= 50% of 2,000 = 1,000).
+    expect(odl.line10).toEqual({ columns: { general: 500, passive: 400 }, us: -900 });
+    expect(odl.partIV.general).toMatchObject({ "1": 0, "2": 500, "4": 500, "5": 500, "6": 0 });
+    expect(odl.partIV.passive).toMatchObject({
+      "1": 1_000,
+      "2": 300,
+      "3": 600,
+      "4": 700,
+      "5": 400,
+      "6": 300,
+    });
+  });
 });

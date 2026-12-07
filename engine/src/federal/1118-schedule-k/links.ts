@@ -35,10 +35,11 @@ export function scheduleKLine3ColumnXiv(stated: Form1118ScheduleKValue): number 
 /*
  * The Schedule K part of Form 1118, Schedule B, Part II, line 5, for one
  * category:
- * - stated: Schedule K does not file for the category (a section 951A
- *   category, or the schedule's decision of false), so Form 1118's own
- *   `carryover` answer stays the part;
- * - amount: line 3, column (xiv), or the gap of a copy the engine cannot compute;
+ * - stated: Schedule K does not file for the category (its decision is false),
+ *   so Form 1118's own `carryover` answer stays the part;
+ * - amount: line 3, column (xiv), undefined for section 951A / RBT 951A
+ *   categories where section 904(c) carryovers are disallowed (26 CFR section
+ *   1.904-2(a)), or the gap of a copy the engine cannot compute;
  * - waits: the category's answers are missing or not well formed, or Form
  *   1118 states a carryover with no history (filing.ts), so Form 1118 waits;
  * - waitsIfExcess: no answers and no stated carryover; the schedule asks for
@@ -60,7 +61,8 @@ export function scheduleKPartOf(
   category: Form1118CategoryFact,
 ): ScheduleKPart {
   const decision = decisionByKey.get(SCHEDULE_K_MUST_FILE_KEY);
-  if (!canCarryOver(category) || decision === false) return { kind: "stated" };
+  if (!canCarryOver(category)) return { kind: "amount", value: undefined };
+  if (decision === false) return { kind: "stated" };
   const all = getForm1118ScheduleKFacts(facts);
   const fact = all.find((each) => each.categoryKey === category.key);
   if (fact !== undefined) {
