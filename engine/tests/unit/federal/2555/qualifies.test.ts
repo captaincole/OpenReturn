@@ -83,12 +83,20 @@ describe("the physical presence test (irs-2555-inst-2025::sec::line-16::b01)", (
 });
 
 describe("the bona fide residence test (::part-ii-taxpayers-qualifying-under::b01)", () => {
-  it("line 13a Yes with line 13b No does not qualify (the form, face-part-ii::b01)", () => {
+  it("line 13a Yes with line 13b No does not qualify; 13a Yes with 13b Yes requires adverse determination (26 CFR 1.911-2(c)(2))", () => {
     const value = withResidence({ nonresidentStatement: true, foreignIncomeTaxRequired: false });
     expect(qualification(value)).toMatchObject({ qualifies: false });
-    expect(qualification(withResidence({ nonresidentStatement: true }))).toMatchObject({
-      qualifies: true,
-    });
+    expect(qualification(withResidence({ nonresidentStatement: true }))).toHaveProperty("waiting");
+    expect(
+      qualification(
+        withResidence({ nonresidentStatement: true, adverseNonresidentDetermination: false }),
+      ),
+    ).toMatchObject({ qualifies: false });
+    expect(
+      qualification(
+        withResidence({ nonresidentStatement: true, adverseNonresidentDetermination: true }),
+      ),
+    ).toMatchObject({ qualifies: true });
   });
 
   it("a residence must include an entire tax year; one that continues is taken as stated", () => {
@@ -98,12 +106,12 @@ describe("the bona fide residence test (::part-ii-taxpayers-qualifying-under::b0
     expect(coversWholeYear("08/14/2025", undefined)).toBe(true);
   });
 
-  it("the qualifying period starts no earlier than the first tax home", () => {
+  it("a foreign tax home established after bona fide residence began disqualifies (26 CFR 1.911-2(a)(1)(i))", () => {
     const value = {
       ...withResidence(),
       taxHomes: [{ location: "x", established: "07/01/2025" }],
     };
-    expect(qualifyingDays(value)).toBe(184);
+    expect(qualification(value)).toMatchObject({ qualifies: false });
   });
 
   it("a period that ends before 2025 has no day in 2025", () => {

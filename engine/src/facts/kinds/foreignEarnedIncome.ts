@@ -12,15 +12,35 @@
  * to Form 1040.
  *
  * Each amount is in U.S. dollars, or in a foreign currency as
- * { amount, currency }. The engine converts a foreign amount at the IRS yearly
- * average of 2025 (federal/2555/person.ts): the fact holds no exchange rate.
- * Dates are "MM/DD/YYYY", as the foreign currency facts write them.
+ * { amount, currency, date?, byDate? }. Dated amounts convert at the Federal
+ * Reserve H.10 daily rate for the receipt/payment date; undated amounts convert
+ * at the IRS yearly average of 2025 (federal/2555/person.ts): the fact holds no
+ * exchange rate. Dates are "MM/DD/YYYY", as the foreign currency facts write them.
  */
 
 type FactRow = { key: string; value: unknown; category: string };
 
-/* An amount in dollars, or in the currency it was paid in (ISO 4217: "EUR"). */
-export type ForeignAmount = number | { amount: number; currency: string };
+/* A single dated receipt or expense in the currency of a ForeignAmount ("MM/DD/YYYY"). */
+export interface DatedForeignAmount {
+  date: string;
+  amount: number;
+}
+
+/*
+ * An amount in dollars, or in the currency it was paid or received in (ISO 4217: "EUR").
+ * A dated amount (`date`, or `byDate` for multiple dates) uses the H.10 daily rate;
+ * an undated amount (or any undated remainder past `byDate`) uses the 2025 IRS yearly average.
+ */
+export type ForeignAmount =
+  | number
+  | {
+      amount: number;
+      currency: string;
+      /* "MM/DD/YYYY": the day received or paid (H.10 daily rate). */
+      date?: string;
+      /* Multiple dated receipts or payments within `amount`; any remainder uses the yearly average. */
+      byDate?: ReadonlyArray<DatedForeignAmount>;
+    };
 
 /* Line 5: what the employer is; the form says "check any that apply". */
 export type Form2555EmployerType =
@@ -74,6 +94,12 @@ export interface BonaFideResidence {
   nonresidentStatement: boolean;
   /* Line 13b: the country requires income tax from the taxpayer. */
   foreignIncomeTaxRequired: boolean;
+  /*
+   * Lines 13a and 13b: when both are Yes, whether foreign authorities have made
+   * an adverse determination of the taxpayer's nonresident status
+   * (irs-2555-inst-2025::sec::lines-13a-and-13b::b01; 26 CFR 1.911-2(c)(2)).
+   */
+  adverseNonresidentDetermination?: boolean;
   /* Line 14, one entry per stay. */
   usVisits?: UsVisit[];
   /* Line 15a. */
@@ -134,6 +160,10 @@ export interface ForeignEarnedIncomeFactValue {
   lastYearFiled?: number;
   /* Line 6d: the exclusion revoked and the year; absent answers No on line 6c. */
   revocation?: string;
+  /* The tax year for which the exclusion was revoked; parsed from revocation when absent. */
+  revocationYear?: number;
+  /* Whether the IRS consented to re-electing the exclusion within the 5-year bar (IRC section 911(e)(2)). */
+  revocationIrsConsent?: boolean;
   /* Line 7. */
   citizenship: string;
   /* Line 8b: a second foreign household kept for the family because of adverse conditions. */
@@ -175,6 +205,14 @@ export interface ForeignEarnedIncomeFactValue {
     expenses: ForeignAmount;
     /* Line 29a: the location, only when Notice 2025-16 lists it. */
     listedLocation?: string;
+    /*
+     * Joint return where both spouses claim Part VI housing: true only when the
+     * spouses maintained separate foreign households whose tax homes were not
+     * within reasonable commuting distance of each other and neither household
+     * was within reasonable commuting distance of the other spouse's tax home
+     * (26 CFR 1.911-5(a)(3)(ii); irs-2555-inst-2025::sec::line-28::b04).
+     */
+    separateHouseholdOutsideCommutingDistance?: boolean;
   };
   /* Part VII. Absent: the taxpayer claims the foreign earned income exclusion. */
   claimsIncomeExclusion?: boolean;
@@ -233,13 +271,14 @@ export function isForeignEarnedIncomeFactKey(key: string): boolean {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/* The answers every Form 2555 needs: Part I's text and the tax homes. */
+/* The answers every Form 2555 needs: Part I's text and at least one tax home. */
 function hasPartI(value: Record<string, unknown>): boolean {
   return (
     typeof value.foreignAddress === "string" &&
     typeof value.occupation === "string" &&
     typeof value.citizenship === "string" &&
-    Array.isArray(value.taxHomes)
+    Array.isArray(value.taxHomes) &&
+    value.taxHomes.length > 0
   );
 }
 

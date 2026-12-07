@@ -24,8 +24,11 @@ interface Sorted {
   waiting: string[];
 }
 
+const JOINT_HOUSING_COMMUTING_GAP =
+  "Both spouses on a joint return claim Part VI housing expenses without confirming separate foreign households outside reasonable commuting distance: under 26 CFR section 1.911-5(a)(3)(ii) and Form 2555 line 28 instructions (irs-2555-inst-2025::sec::line-28::b04), both spouses may claim housing expenses only if their tax homes and households were not within reasonable commuting distance of each other.";
+
 /* Each fact that claims an exclusion: a filer when the person qualifies or the engine cannot tell why not. */
-function sortFacts(facts: ForeignEarnedIncomeFact[]): Sorted {
+function sortFacts(facts: ForeignEarnedIncomeFact[], joint: boolean): Sorted {
   const sorted: Sorted = { filers: [], waiting: [] };
   for (const fact of facts) {
     const result = qualification(fact.value);
@@ -36,7 +39,24 @@ function sortFacts(facts: ForeignEarnedIncomeFact[]): Sorted {
     } else if (result.qualifies) {
       const filer = form2555Filer(fact);
       sorted.filers.push(filer);
-      if (filer.exclusion?.selfEmployment === "waiting") sorted.waiting.push(fact.key);
+      if (filer.waitingForRate || filer.exclusion?.selfEmployment === "waiting") {
+        sorted.waiting.push(fact.key);
+      }
+    }
+  }
+  if (joint) {
+    const housingFilers = sorted.filers.filter((filer) => filer.answers.housing !== undefined);
+    if (
+      housingFilers.length > 1 &&
+      !housingFilers.every(
+        (filer) => filer.answers.housing?.separateHouseholdOutsideCommutingDistance === true,
+      )
+    ) {
+      sorted.filers = sorted.filers.map((filer) =>
+        filer.answers.housing === undefined
+          ? filer
+          : { ...filer, exclusionGap: filer.exclusionGap ?? JOINT_HOUSING_COMMUTING_GAP },
+      );
     }
   }
   return sorted;
@@ -94,9 +114,10 @@ function withMovingExpenses(sorted: Sorted, moving: number): Sorted {
 }
 
 export function resolve2555Info(inputs: ResolverInputs): Form2555FilingInfo {
+  const joint = filingStatusOf(inputs) === "married_filing_jointly";
   const facts = factsOnReturn(inputs);
   const moving = resolve3903Info(inputs).movingExpenseDeduction ?? 0;
-  const { filers, waiting } = withMovingExpenses(sortFacts(facts), moving);
+  const { filers, waiting } = withMovingExpenses(sortFacts(facts, joint), moving);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_2555",
     fallbacks: [

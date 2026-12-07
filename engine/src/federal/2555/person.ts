@@ -4,14 +4,14 @@
  * deduction needs Schedule SE, so results.ts adds it after the forms settle.
  */
 
-import { yearlyAverageRate } from "../../currency/rates.js";
+import { dailyRate, isoDayOf, yearlyAverageRate } from "../../currency/rates.js";
 import type {
   ForeignAmount,
   ForeignEarnedIncomeFact,
   ForeignEarnedIncomeFactValue,
   ForeignEarnedIncomeOwner,
 } from "../../facts/index.js";
-import { dollarsFromForeign, roundDollars, sum } from "../../money.js";
+import { dollarsFromForeign, roundDollars, roundToPlaces, sum } from "../../money.js";
 import { qualifyingDays } from "./dates.js";
 import {
   partIVLines,
@@ -66,39 +66,87 @@ export interface Form2555Filer {
   usBusinessIncome: Array<number | undefined>;
   /* Lines 31 and 38. */
   days: number;
+  /* A dated foreign-currency amount had an invalid date or byDate exceeding its total. */
+  waitingForRate?: boolean;
 }
 
-type Dollars = { dollars: number | undefined } | { gap: string };
+type Dollars = { dollars: number | undefined } | { gap: string } | { waiting: true };
+
+const HALF_CENT = 0.005;
+const CENT_PLACES = 2;
+const sameAmount = (left: number, right: number) => Math.abs(left - right) < HALF_CENT;
+
+function convertDated(
+  currency: string,
+  entries: ReadonlyArray<{ date: string; amount: number }>,
+): { dollars: number } | { gap: string } | { waiting: true } {
+  const parts: number[] = [];
+  for (const entry of entries) {
+    const day = isoDayOf(entry.date);
+    if (day === undefined) return { waiting: true };
+    const found = dailyRate(currency, day);
+    if (!found.ok) return { gap: found.gap };
+    parts.push(dollarsFromForeign(entry.amount, found.rate));
+  }
+  return { dollars: sum(...parts) };
+}
 
 /*
- * A foreign amount at the IRS yearly average of 2025: the fact names no day,
- * and decision row 10 of docs/rule-decisions.md takes the average for an
- * amount with no date (incomeInDollars.ts). Part IV asks for "the exchange
- * rates in effect when you actually or constructively received the income"
- * (irs-2555-face-2025::sec::face-part-iv::b01); see QUESTIONS.md.
+ * Convert a foreign amount to U.S. dollars: dated amounts (`date` or `byDate`)
+ * use the Federal Reserve H.10 daily rate for the receipt/payment date
+ * (irs-2555-face-2025::sec::face-part-iv::b01); undated amounts (or any undated
+ * remainder past `byDate`) take the 2025 IRS yearly average per decision row 10
+ * (incomeInDollars.ts).
  */
 function dollarsOf(amount: ForeignAmount | undefined): Dollars {
   if (amount === undefined) return { dollars: undefined };
   if (typeof amount === "number") return { dollars: amount };
-  const found = yearlyAverageRate(amount.currency, TAX_YEAR);
-  return found.ok ? { dollars: dollarsFromForeign(amount.amount, found.rate) } : { gap: found.gap };
+  if (amount.date !== undefined && (amount.byDate?.length ?? 0) > 0) {
+    return { waiting: true };
+  }
+  if (amount.date !== undefined) {
+    return convertDated(amount.currency, [{ date: amount.date, amount: amount.amount }]);
+  }
+  const byDate = amount.byDate ?? [];
+  if (byDate.length === 0) {
+    const found = yearlyAverageRate(amount.currency, TAX_YEAR);
+    return found.ok
+      ? { dollars: dollarsFromForeign(amount.amount, found.rate) }
+      : { gap: found.gap };
+  }
+  const datedTotal = sum(...byDate.map((entry) => entry.amount));
+  if (Math.abs(datedTotal) > Math.abs(amount.amount) + HALF_CENT) return { waiting: true };
+  const atDays = convertDated(amount.currency, byDate);
+  if (!("dollars" in atDays)) return atDays;
+  const undated = roundToPlaces(amount.amount - datedTotal, CENT_PLACES);
+  if (sameAmount(undated, 0)) return atDays;
+  const atAverage = yearlyAverageRate(amount.currency, TAX_YEAR);
+  if (!atAverage.ok) return { gap: atAverage.gap };
+  return { dollars: sum(atDays.dollars, dollarsFromForeign(undated, atAverage.rate)) };
 }
 
-/* Each named amount in dollars, or the first gap. */
+/* Each named amount in dollars, or the first gap, else waiting. */
 function convertAll<Key extends string>(
   amounts: Record<Key, ForeignAmount | undefined>,
-): Record<Key, number | undefined> | { gap: string } {
+): Record<Key, number | undefined> | { gap: string } | { waiting: true } {
   const out = {} as Record<Key, number | undefined>;
+  let waiting = false;
   for (const [name, amount] of Object.entries(amounts) as Array<[Key, ForeignAmount | undefined]>) {
     const converted = dollarsOf(amount);
     if ("gap" in converted) return converted;
+    if ("waiting" in converted) {
+      waiting = true;
+      continue;
+    }
     out[name] = converted.dollars;
   }
-  return out;
+  return waiting ? { waiting: true } : out;
 }
 
 /* Part IV's amounts from the fact (lines 19 to 25). */
-function partIVAmounts(value: ForeignEarnedIncomeFactValue): PartIVAmounts | { gap: string } {
+function partIVAmounts(
+  value: ForeignEarnedIncomeFactValue,
+): PartIVAmounts | { gap: string } | { waiting: true } {
   if (value.business?.capitalMaterial || value.partnership?.capitalMaterial) {
     return { gap: CAPITAL_MATERIAL };
   }
@@ -121,9 +169,13 @@ function partIVAmounts(value: ForeignEarnedIncomeFactValue): PartIVAmounts | { g
   });
 }
 
-/* Line 44's self-employment tax share: asked only when line 20a or 20b has an amount. */
-function selfEmploymentShare(value: ForeignEarnedIncomeFactValue, partIV: PartIVLines) {
-  if (sum(partIV.line20a, partIV.line20b) <= 0) return "none";
+/* Line 44's self-employment tax share: asked only when line 43 is claimed and line 20a or 20b has an amount. */
+function selfEmploymentShare(
+  value: ForeignEarnedIncomeFactValue,
+  partIV: PartIVLines,
+  line43: number | undefined,
+) {
+  if (line43 === undefined || sum(partIV.line20a, partIV.line20b) <= 0) return "none";
   if (value.allSelfEmploymentOnForm === undefined) return "waiting";
   return value.allSelfEmploymentOnForm ? "included" : "other";
 }
@@ -139,11 +191,11 @@ function partVIOf(
   value: ForeignEarnedIncomeFactValue,
   partIV: PartIVLines,
   days: number,
-): PartVILines | { gap: string } | undefined {
+): PartVILines | { gap: string } | { waiting: true } | undefined {
   if (value.housing === undefined) return undefined;
   if (value.housing.listedLocation !== undefined) return { gap: LISTED_LOCATION };
   const expenses = dollarsOf(value.housing.expenses);
-  if ("gap" in expenses) return expenses;
+  if ("gap" in expenses || "waiting" in expenses) return expenses;
   return partVILines({
     line27: partIV.line26,
     expenses: sum(expenses.dollars),
@@ -158,28 +210,29 @@ function exclusionLines(
   value: ForeignEarnedIncomeFactValue,
   partIV: PartIVLines,
   days: number,
-): ExclusionLines | { gap: string } {
+): ExclusionLines | { gap: string } | { waiting: true } {
   const partVI = partVIOf(value, partIV, days);
-  if (partVI !== undefined && "gap" in partVI) return partVI;
+  if (partVI !== undefined && ("gap" in partVI || "waiting" in partVI)) return partVI;
   const deductions = convertAll({
     business: value.business?.expenses,
     partnership: value.partnership?.expenses,
   });
-  if ("gap" in deductions) return deductions;
+  if ("gap" in deductions || "waiting" in deductions) return deductions;
   const line27 = partIV.line26;
   const line36 = partVI?.line36;
   const partVII =
     value.claimsIncomeExclusion === false ? undefined : partVIILines(line27, line36, days);
   const claimed = partVII !== undefined || (line36 ?? 0) > 0;
   const line43 = claimed ? sum(line36, partVII?.line42) : undefined;
+  // IRC section 911(c)(4)(A), 26 CFR 1.911-7(a)(3): housing deduction does not require electing an exclusion.
   const partIX =
-    partVI === undefined || line43 === undefined
+    partVI === undefined
       ? undefined
       : partIXLines({
           line27,
           line33: partVI.line33,
           line36: sum(line36),
-          line43,
+          line43: line43 ?? 0,
           prior: value.priorYearHousing,
         });
   return {
@@ -193,7 +246,7 @@ function exclusionLines(
       deductions.partnership,
       value.otherRelatedDeductions,
     ),
-    selfEmployment: selfEmploymentShare(value, partIV),
+    selfEmployment: selfEmploymentShare(value, partIV, line43),
     partIX,
   };
 }
@@ -205,7 +258,7 @@ function usBusinessIncomeOf(value: ForeignEarnedIncomeFactValue): Array<number |
     : (value.physicalPresence?.stays ?? []).map((stay) => stay.usBusinessIncome);
   return rows.map((amount) => {
     const converted = dollarsOf(amount);
-    return "gap" in converted ? undefined : roundDollars(converted.dollars);
+    return "dollars" in converted ? roundDollars(converted.dollars) : undefined;
   });
 }
 
@@ -221,9 +274,10 @@ export function form2555Filer(fact: ForeignEarnedIncomeFact): Form2555Filer {
   };
   const amounts = partIVAmounts(fact.value);
   if ("gap" in amounts) return { ...base, partIVGap: amounts.gap };
+  if ("waiting" in amounts) return { ...base, waitingForRate: true };
   const partIV = partIVLines(amounts);
   const exclusion = exclusionLines(fact.value, partIV, days);
-  return "gap" in exclusion
-    ? { ...base, partIV, exclusionGap: exclusion.gap }
-    : { ...base, partIV, exclusion };
+  if ("gap" in exclusion) return { ...base, partIV, exclusionGap: exclusion.gap };
+  if ("waiting" in exclusion) return { ...base, partIV, waitingForRate: true };
+  return { ...base, partIV, exclusion };
 }
