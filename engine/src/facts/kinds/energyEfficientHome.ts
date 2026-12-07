@@ -56,6 +56,8 @@ export interface EnergyEfficientHomeFactValue {
    * Asked only for a multifamily home; Form 7220 is filed with it.
    */
   prevailingWage?: boolean;
+  /* YYYY-MM-DD: the day construction of the home was substantially completed (after August 8, 2005). */
+  substantiallyCompletedOn: string;
   /* YYYY-MM-DD: the day another person bought or leased the home for use as a residence. */
   acquiredOn: string;
   /* Item A: the taxpayer is the home's eligible contractor and took part in its Energy Star program. */
@@ -125,6 +127,7 @@ function isEnergyEfficientHome(value: unknown): value is EnergyEfficientHomeFact
     PROGRAMS.includes(value.program as EnergyStarProgram) &&
     CERTIFICATIONS.includes(value.certification as HomeCertification) &&
     isOptionalBoolean(value.prevailingWage) &&
+    isIsoDate(value.substantiallyCompletedOn) &&
     isIsoDate(value.acquiredOn) &&
     hasItems(value) &&
     hasTexts(value.certifier, ["name", "state"]) &&

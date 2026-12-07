@@ -1,7 +1,7 @@
 import { roundDollars, sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
-import { energyEfficientHomes, type HomeOnReturn } from "./figures.js";
+import { energyEfficientHomes, investmentCreditOverlapGap, type HomeOnReturn } from "./figures.js";
 import type { Form8908FilingInfo, K1EnergyEfficientHomeCredits } from "./filingInfo.js";
 import { certifierRowsOf, partIRows, waitsOnPrevailingWage, type Item } from "./lines.js";
 
@@ -91,6 +91,9 @@ export function resolve8908Info(inputs: ResolverInputs): Form8908FilingInfo {
   const filed = { mustFile: { "form-8908": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8908": [] } };
   const ready = claimed.length > 0 && waiting.length === 0;
+  const gap = claimed
+    .map((home) => investmentCreditOverlapGap(home, inputs.facts))
+    .find((each) => each !== undefined);
   return {
     ...filed,
     missingInputs: { "form-8908": [...malformedKeys, ...waiting.map((home) => home.key)] },
@@ -100,6 +103,7 @@ export function resolve8908Info(inputs: ResolverInputs): Form8908FilingInfo {
       rows: ready ? partIRows(claimed.map((home) => home.value)) : undefined,
       certifiers: certifierRowsOf(claimed.map((home) => home.value)),
       k1Credits: k1EnergyEfficientHomeCreditsOf(inputs),
+      gap,
     },
   };
 }

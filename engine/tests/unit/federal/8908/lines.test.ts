@@ -131,6 +131,7 @@ describe("Part I lines a and b", () => {
 
 const home = (changes: Partial<EnergyEfficientHomeFactValue>) => ({
   address: { street: "1 Test Way", city: "Austin", state: "TX", zip: "78701" },
+  substantiallyCompletedOn: "2025-05-01",
   acquiredOn: "2025-06-01",
   eligibleContractor: true,
   basisDuringConstruction: true,
@@ -165,6 +166,11 @@ describe("items A to C (specific-instructions::b01)", () => {
     expect(itemAnswersOf(home({ eligibleContractor: false })).A).toBe(false);
     expect(itemAnswersOf(home({ basisDuringConstruction: false })).B).toBe(false);
     expect(itemAnswersOf(home({ certifiedBeforeAcquisition: false })).C).toBe(false);
+  });
+
+  it("8908-F4: a home must be substantially completed after August 8, 2005 (qualified-new-energy-efficient-home::b01)", () => {
+    expect(itemAnswersOf(home({ substantiallyCompletedOn: "2005-08-08" })).A).toBe(false);
+    expect(itemAnswersOf(home({ substantiallyCompletedOn: "2005-08-09" })).A).toBe(true);
   });
 });
 

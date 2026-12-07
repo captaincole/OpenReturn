@@ -334,10 +334,7 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * home's cost is in Part III, which the engine does not model: a gap on Form
    * 3800 line 1p (federal/8908/form3800.ts). California: federal/8908/QUESTIONS.md.
    */
-  {
-    reductionsOf: (facts) => energyEfficientHomeBusinessReductions(facts),
-    californiaAddsBack: false,
-  },
+  { reductionsOf: homeBusinessReductions, californiaAddsBack: false },
   /*
    * Form 6765 without the reduced credit election: the research expenses the
    * business deducts go down by line 28, on the lines the credits above left
@@ -348,6 +345,11 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
 ];
 
 type Business = { key: string; value: BusinessFactValue };
+
+/* Form 8908's asset reductions on Schedule C businesses, named so businessesBefore can slice before it. */
+function homeBusinessReductions(facts: ReadonlyArray<FactRow>): ReductionsByBusiness {
+  return energyEfficientHomeBusinessReductions(facts);
+}
 
 /*
  * The research business's expenses less Form 6765 line 28; undefined with no
@@ -516,6 +518,11 @@ export function lowSulfurDieselCreditFigures(facts: ReadonlyArray<FactRow>, join
     joint,
     businessesBefore(lowSulfurDieselReductions, facts, joint),
   );
+}
+
+/* The stated businesses as the credits before Form 8908 leave them (federal/8908/form3800.ts). */
+export function businessesBeforeHomeCredits(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return businessesBefore(homeBusinessReductions, facts, joint);
 }
 
 /* The research expenses line 28 takes off the business's Schedule C lines (Schedule CA line 3 gap); 0 with none. */

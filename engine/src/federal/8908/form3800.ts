@@ -14,6 +14,7 @@
  * with a cost the credit should have lowered.
  */
 
+import { businessesBeforeHomeCredits } from "../../facts/kinds/activitiesOnReturn.js";
 import { sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
@@ -77,8 +78,9 @@ export function energyEfficientHomeSources(inputs: ResolverInputs): {
   if (info.form8908?.rows === undefined || claimed.length === 0)
     return { sources: [], missing: [] };
   const joint = isJointForBusinesses(inputs);
+  const scopedBusinesses = businessesBeforeHomeCredits(inputs.facts, joint);
   const placement = claimed
-    .map((home) => ({ home, gap: costPlacementGap(home, inputs.facts, joint) }))
+    .map((home) => ({ home, gap: costPlacementGap(home, inputs.facts, joint, scopedBusinesses) }))
     .find((each) => each.gap !== undefined);
   if (placement?.gap !== undefined) {
     return { sources: [gapSource(placement.home.key, placement.gap)], missing: [] };
