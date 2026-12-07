@@ -83,18 +83,28 @@ function buildingRowOf(fact: CaLowIncomeHousingBuildingFact): HousingBuildingRow
     buildingIdentificationNumber: filled(value.buildingIdentificationNumber),
     placedInService: placed !== undefined && yearOfMonth(placed) !== undefined ? placed : undefined,
     eligibleBasisDecreased: decreased,
+    throughDisregardedSmllc: value.throughDisregardedSmllc === true,
   };
   const certificate = amount(value.certificateCredit);
   const taxpayerCertification = amount(value.taxpayerCertificationCredit);
+  const preliminaryReservationCap = amount(value.preliminaryReservationCreditCap);
   if (decreased === undefined) return row;
   if (!decreased)
-    return { ...row, credit: buildingCreditOf({ certificate, taxpayerCertification }) };
+    return {
+      ...row,
+      credit: buildingCreditOf({ certificate, taxpayerCertification, preliminaryReservationCap }),
+    };
   const basis = amount(value.eligibleBasis);
   const yearEnd = fractionsOf(value.yearEnd);
   const percentage = applicablePercentage(value.applicablePercentage);
   if (basis === undefined || yearEnd === undefined || percentage === undefined) return row;
   const partIII = partIIIColumnOf(basis, lowIncomePortionOf(yearEnd), percentage);
-  const credit = buildingCreditOf({ certificate, taxpayerCertification, line20: partIII.line20 });
+  const credit = buildingCreditOf({
+    certificate,
+    taxpayerCertification,
+    preliminaryReservationCap,
+    line20: partIII.line20,
+  });
   return { ...row, partIII, credit };
 }
 
@@ -157,9 +167,28 @@ const passThroughRowsOf = (inputs: ResolverInputs) =>
     .filter((row) => row.credit === undefined || row.credit > 0);
 
 /*
+ * Prior-year unallowed passive code 172 credits on FTB 3801-CR column (b).
+ * Included when no current-year code 172 credit is stated the legacy way on
+ * FTB 3801-CR column (a), so FTB 3521 files to compute lines 7, 12a and 13
+ * (ca-3801cr-inst-2025::sec::line-17::b01; law audit 3521-F4).
+ */
+const priorYearPassiveHousingFactKeys = (inputs: ResolverInputs): string[] =>
+  statedAsPassiveCredit(inputs)
+    ? []
+    : getCaPassiveCreditFacts(inputs.facts)
+        .filter(
+          ({ value }) =>
+            value?.creditCode === CA_LOW_INCOME_HOUSING_CODE &&
+            value.column === "prior_year_unallowed" &&
+            (amount(value.amount) ?? 0) > 0,
+        )
+        .map(({ key }) => key);
+
+/*
  * The fact keys that put a California low-income housing credit on the
- * return: a building the taxpayer owns, a pass-through credit row, or a 2024
- * carryover above 0.
+ * return: a building the taxpayer owns, a pass-through credit row, a 2024
+ * carryover above 0, or a prior-year unallowed passive code 172 credit on
+ * FTB 3801-CR column (b) (when not using the legacy column (a) path).
  */
 export function lowIncomeHousingCreditFactKeys(inputs: ResolverInputs): string[] {
   const carryover = (num(inputs, CA_LOW_INCOME_HOUSING_KEYS.carryover) ?? 0) > 0;
@@ -167,6 +196,7 @@ export function lowIncomeHousingCreditFactKeys(inputs: ResolverInputs): string[]
     ...buildingsOf(inputs).map((row) => row.factKey),
     ...passThroughRowsOf(inputs).map((row) => row.factKey),
     ...(carryover ? [CA_LOW_INCOME_HOUSING_KEYS.carryover] : []),
+    ...priorYearPassiveHousingFactKeys(inputs),
   ];
 }
 
@@ -279,9 +309,18 @@ export function resolve3521Info(inputs: ResolverInputs): Form3521FilingInfo {
   const buildings = buildingsOf(inputs);
   const rows = passThroughRowsOf(inputs);
   const { figures, passiveGap } = figuresOf(inputs, buildings, rows);
+  const carryoverThroughDisregardedSmllc =
+    (figures.line8 ?? 0) > 0 &&
+    inputs.factByKey.get(CA_LOW_INCOME_HOUSING_KEYS.carryoverThroughDisregardedSmllc) === true;
   return {
     mustFile: { "form-3521": resolution },
     missingInputs: { "form-3521": missingOf(inputs, buildings, rows) },
-    form3521: { buildings, passThroughRows: rows, figures, passiveGap },
+    form3521: {
+      buildings,
+      passThroughRows: rows,
+      figures,
+      passiveGap,
+      carryoverThroughDisregardedSmllc,
+    },
   };
 }

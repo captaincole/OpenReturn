@@ -13,6 +13,7 @@ export interface HousingBuildingRow {
   partIII?: PartIIIColumn;
   /* The building's share of line 2. */
   credit?: number;
+  throughDisregardedSmllc: boolean;
 }
 
 /* One line 3 entity. A field is undefined while its answer waits. */
@@ -54,5 +55,7 @@ export interface Form3521FilingInfo extends BaseFilingInfo {
     figures: HousingFigures;
     /* Why line 5 cannot be figured: the credit stated twice. */
     passiveGap?: string;
+    /* A positive line 8 carryover came from a disregarded SMLLC (R&TC 17039(g)(2)). */
+    carryoverThroughDisregardedSmllc: boolean;
   };
 }
