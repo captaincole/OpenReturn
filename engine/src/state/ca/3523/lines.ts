@@ -248,6 +248,36 @@ export function passThroughShare(
   return { credit, line32, line37 };
 }
 
+/*
+ * Passive research credits (code 183) grouped by activity/entity interest:
+ * each interest's credits share one IRC section 41(g) limit
+ * (ca-3523-inst-2025::sec::line-32::b03, ::b04; R&TC section 17052.12(j)).
+ */
+export function passiveResearchLimited(
+  items: ReadonlyArray<{
+    activityName: string;
+    amount: number;
+    attributableTaxableIncome: number;
+  }>,
+  tax: ReturnTax,
+): number {
+  const byActivity = new Map<string, { amount: number; limit: number }>();
+  for (const item of items) {
+    const key = item.activityName.trim().toLowerCase();
+    const limit = section41gLimit(item.attributableTaxableIncome, tax);
+    const prev = byActivity.get(key);
+    if (prev === undefined) {
+      byActivity.set(key, { amount: roundDollars(item.amount), limit });
+    } else {
+      byActivity.set(key, {
+        amount: sum(prev.amount, roundDollars(item.amount)),
+        limit: Math.min(prev.limit, limit),
+      });
+    }
+  }
+  return sum(...[...byActivity.values()].map((entry) => Math.min(entry.amount, entry.limit)));
+}
+
 /* Line 35: "Subtract line 34 from line 33". */
 export const line35 = (line33: number, line34: number): number => atLeast(0, line33 - line34);
 

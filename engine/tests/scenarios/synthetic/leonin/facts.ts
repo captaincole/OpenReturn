@@ -101,7 +101,13 @@ export const CREDITS: Array<[slug: string, value: CaPassiveCreditFactValue, sour
   ],
   [
     "kings-river-research",
-    { creditCode: "183", column: "current", amount: 1200, activity: KINGS_RIVER },
+    {
+      creditCode: "183",
+      column: "current",
+      amount: 1200,
+      activity: KINGS_RIVER,
+      attributableTaxableIncome: 25000,
+    },
     "Verbal, 2026-11-26: the FTB 3523 amount.",
   ],
 ];

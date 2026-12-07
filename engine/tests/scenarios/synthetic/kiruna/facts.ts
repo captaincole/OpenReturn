@@ -115,12 +115,24 @@ const LAST_YEAR = "Verbal, 2026-11-26: 2024 FTB 3801-CR, Worksheet 9 column (b)"
 export const CREDITS: Array<[slug: string, value: CaPassiveCreditFactValue, source: string]> = [
   [
     "almaden-research",
-    { creditCode: "183", column: "current", amount: 1200, activity: DUPLEX_ACTIVITY },
+    {
+      creditCode: "183",
+      column: "current",
+      amount: 1200,
+      activity: DUPLEX_ACTIVITY,
+      attributableTaxableIncome: 28000,
+    },
     `${CURRENT} (FTB 3523).`,
   ],
   [
     "almaden-research-2024",
-    { creditCode: "183", column: "prior_year_unallowed", amount: 300, activity: DUPLEX_ACTIVITY },
+    {
+      creditCode: "183",
+      column: "prior_year_unallowed",
+      amount: 300,
+      activity: DUPLEX_ACTIVITY,
+      attributableTaxableIncome: 28000,
+    },
     `${LAST_YEAR}.`,
   ],
   [
@@ -135,7 +147,13 @@ export const CREDITS: Array<[slug: string, value: CaPassiveCreditFactValue, sour
   ],
   [
     "alviso-research",
-    { creditCode: "183", column: "current", amount: 2500, activity: ALVISO_ROBOTICS },
+    {
+      creditCode: "183",
+      column: "current",
+      amount: 2500,
+      activity: ALVISO_ROBOTICS,
+      attributableTaxableIncome: 40000,
+    },
     `${CURRENT} (FTB 3523).`,
   ],
   [

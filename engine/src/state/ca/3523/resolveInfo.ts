@@ -5,12 +5,12 @@ import {
   readCaResearchCreditFact,
   type CaResearchPassThroughFact,
 } from "../../../facts/index.js";
-import { sum } from "../../../money.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import { caPassiveSourceOf, hasCredit } from "../3801-cr/sources.js";
 import { ownResearchCreditOf } from "./figures.js";
 import type {
   CaResearchInputs,
+  CaResearchPassiveRow,
   CaResearchPassThroughRow,
   Form3523FilingInfo,
 } from "./filingInfo.js";
@@ -58,11 +58,19 @@ const passThroughRowsOf = (inputs: ResolverInputs) =>
     );
 
 /* The stated passive research credits (code 183) above 0: column (a) and column (b) of FTB 3801-CR. */
-function passiveResearchOf(inputs: ResolverInputs) {
+function passiveResearchOf(inputs: ResolverInputs): CaResearchPassiveRow[] {
   return getCaPassiveCreditFacts(inputs.facts).flatMap((fact) => {
     const source = caPassiveSourceOf(fact);
     return source !== undefined && source.code === RESEARCH_CREDIT_CODE && hasCredit(source)
-      ? [{ key: fact.key, amount: source.amount as number, current: !("originYear" in source) }]
+      ? [
+          {
+            factKey: fact.key,
+            activityName: (source.activity?.name ?? "").trim(),
+            amount: source.amount as number,
+            current: !("originYear" in source),
+            attributableTaxableIncome: anyNumber(fact.value?.attributableTaxableIncome),
+          },
+        ]
       : [];
   });
 }
@@ -86,7 +94,7 @@ export function nonPassiveResearchFactKeys(inputs: ResolverInputs): string[] {
 export function researchCreditFactKeys(inputs: ResolverInputs): string[] {
   return [
     ...nonPassiveResearchFactKeys(inputs),
-    ...passiveResearchOf(inputs).map((each) => each.key),
+    ...passiveResearchOf(inputs).map((each) => each.factKey),
   ];
 }
 
@@ -95,6 +103,9 @@ function missingOf(research: CaResearchInputs): string[] {
   return [
     ...(research.own === "waits" ? [CA_RESEARCH_CREDIT_KEYS.ownResearch] : []),
     ...research.passThroughRows.filter((row) => !rowComplete(row)).map((row) => row.factKey),
+    ...research.passiveRows
+      .filter((row) => row.attributableTaxableIncome === undefined)
+      .map((row) => row.factKey),
     ...(research.carryover === undefined ? [CA_RESEARCH_CREDIT_KEYS.carryover] : []),
   ];
 }
@@ -133,7 +144,7 @@ export function resolve3523Info(inputs: ResolverInputs): Form3523FilingInfo {
   const caResearch: CaResearchInputs = {
     own: ownResearchCreditOf(inputs),
     passThroughRows: passThroughRowsOf(inputs),
-    passiveCurrent: sum(...passive.filter((each) => each.current).map((each) => each.amount)),
+    passiveRows: passive,
     carryover: finite(num(inputs, CA_RESEARCH_CREDIT_KEYS.carryover)),
   };
   return {

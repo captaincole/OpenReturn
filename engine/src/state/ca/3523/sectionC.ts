@@ -10,10 +10,10 @@
 import { isGap } from "../../../federal/3800/cells.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { passiveCreditsOn3801Cr, passiveCreditsUsed } from "../3801-cr/creditUsed.js";
+import { passiveCreditsUsed, passiveSourcesOn3801Cr } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
 import { files540NR, OVER_BUSINESS_CREDIT_LIMIT } from "./creditUsed.js";
-import { ownCreditOnLine33 } from "./figures.js";
+import { ownCreditOnLine33, SEPARATE_RETURN_GAP } from "./figures.js";
 import type { CaResearchPassThroughRow, Form3523FilingInfo } from "./filingInfo.js";
 import {
   ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
@@ -22,6 +22,7 @@ import {
   line35,
   line38,
   line42,
+  passiveResearchLimited,
   passThroughShare,
   RESEARCH_CREDIT_CODE,
   section41gLimit,
@@ -42,13 +43,16 @@ const NOT_FORM_540 = unsupported(
 const DISREGARDED_ENTITY = unsupported(
   "A research credit from a disregarded business entity is limited to the regular tax with the entity's income less the regular tax without it (ca-3523-inst-2025::sec::c-limitations::b03), which needs the tax figured twice; the engine does not figure it.",
 );
+const SEPARATE_RETURN = unsupported(SEPARATE_RETURN_GAP);
 
 const files = (info: Info, formId: string) => info.mustFile?.[formId]?.value === true;
 
 /* A case of the whole return Section C does not handle, or undefined. */
 function returnGap(info: Info): Unsupported | undefined {
   if (files540NR(info)) return NONRESIDENT_RETURN;
-  return files(info, "form-540") ? undefined : NOT_FORM_540;
+  if (!files(info, "form-540")) return NOT_FORM_540;
+  if (info.californiaFilingStatus === "married_filing_separately") return SEPARATE_RETURN;
+  return undefined;
 }
 
 /* Form 540 lines 19, 35 and 61; undefined while one waits. A blank line 61 is no AMT. */
@@ -91,12 +95,35 @@ export function passThroughShares(read: ReadField, info: Info): PassThroughShare
   );
 }
 
-/* Line 32: the K-1 credits under their limits plus the stated passive credits; blank with neither. */
+/* Current-year passive research credits (code 183) after each activity's 41(g) limit; 0 with none; undefined while waiting. */
+function passiveCurrentLimited(read: ReadField, info: Info): Cell {
+  const research = info.caResearch;
+  if (research === undefined) return undefined;
+  const gap = returnGap(info);
+  if (gap) return gap;
+  const currentRows = research.passiveRows.filter((row) => row.current);
+  if (currentRows.length === 0) return 0;
+  if (currentRows.some((row) => row.attributableTaxableIncome === undefined)) return undefined;
+  const tax = returnTaxOf(read);
+  if (tax === undefined) return undefined;
+  return passiveResearchLimited(
+    currentRows.map((row) => ({
+      activityName: row.activityName,
+      amount: row.amount,
+      attributableTaxableIncome: row.attributableTaxableIncome as number,
+    })),
+    tax,
+  );
+}
+
+/* Line 32: the K-1 credits (non-passive and current-year passive), each under its 41(g) limit; blank with neither. */
 export function line32(read: ReadField, info: Info): Cell {
   const shares = passThroughShares(read, info);
   if (!Array.isArray(shares)) return shares;
-  const passive = info.caResearch?.passiveCurrent ?? 0;
-  if (shares.length === 0 && passive <= 0) return undefined;
+  const passive = passiveCurrentLimited(read, info);
+  if (typeof passive !== "number") return passive;
+  const hasCurrentPassive = info.caResearch?.passiveRows.some((row) => row.current) ?? false;
+  if (shares.length === 0 && !hasCurrentPassive) return undefined;
   return sum(...shares.map((share) => share.line32), passive);
 }
 
@@ -117,23 +144,24 @@ export function line32(read: ReadField, info: Info): Cell {
  */
 export function line33(read: ReadField, info: Info): Cell {
   const research = info.caResearch;
-  if (research === undefined || research.own === "waits") return undefined;
+  if (research === undefined) return undefined;
   const gap = returnGap(info);
   if (gap) return gap;
+  if (research.own === "waits") return undefined;
   const own = research.own;
   if (own?.passiveGap !== undefined) return unsupported(own.passiveGap);
   const ownCredit = own === undefined ? 0 : ownCreditOnLine33(own);
   if (typeof ownCredit !== "number") return unsupported(ownCredit.gap);
   const shares = passThroughShares(read, info);
   if (!Array.isArray(shares)) return shares;
-  return sum(ownCredit, ...shares.map((share) => share.line32), research.passiveCurrent);
+  const passive = passiveCurrentLimited(read, info);
+  if (typeof passive !== "number") return passive;
+  return sum(ownCredit, ...shares.map((share) => share.line32), passive);
 }
 
 /* Line 34: "If none of the amount on line 33 is from passive activities, enter -0-". */
-export function line34(_read: ReadField, info: Info): Cell {
-  const research = info.caResearch;
-  if (research === undefined) return undefined;
-  return returnGap(info) ?? research.passiveCurrent;
+export function line34(read: ReadField, info: Info): Cell {
+  return passiveCurrentLimited(read, info);
 }
 
 export function line35Cell(read: ReadField, info: Info): Cell {
@@ -144,20 +172,53 @@ export function line35Cell(read: ReadField, info: Info): Cell {
   return line35(thirtyThree, thirtyFour);
 }
 
-/* Line 36: the research credit FTB 3801-CR allows, its current and prior-year credits (::line-36::b01, ::line-37::b01). */
+/*
+ * Line 36: the research credit FTB 3801-CR allows (current and prior-year
+ * passive credits, ::line-36::b01, ::line-37::b01), with each activity/entity's
+ * combined allowance capped by its IRC section 41(g) limit
+ * (R&TC section 17052.12(j); ca-3801cr-inst-2025::sec::e-passive-activity-credit-carryovers::b01).
+ */
 export function line36(read: ReadField, info: Info): Cell {
-  if (info.caResearch === undefined) return undefined;
+  const research = info.caResearch;
+  if (research === undefined) return undefined;
   const gap = returnGap(info);
   if (gap) return gap;
-  const passive = passiveCreditsOn3801Cr(read, info);
-  if (passive === undefined || isGap(passive)) return passive;
-  return passive.find((credit) => credit.code === RESEARCH_CREDIT_CODE)?.allowed ?? 0;
+  const sources = passiveSourcesOn3801Cr(read, info);
+  if (sources === undefined || isGap(sources)) return sources;
+  if (research.passiveRows.some((row) => row.attributableTaxableIncome === undefined)) {
+    return undefined;
+  }
+  const researchSources = sources.filter(
+    (source) => source.code === RESEARCH_CREDIT_CODE && source.allowed > 0,
+  );
+  if (researchSources.length === 0) return 0;
+  const tax = returnTaxOf(read);
+  if (tax === undefined) return undefined;
+  const rowByKey = new Map(research.passiveRows.map((row) => [row.factKey, row]));
+  const items: Array<{
+    activityName: string;
+    amount: number;
+    attributableTaxableIncome: number;
+  }> = [];
+  for (const source of researchSources) {
+    const row = rowByKey.get(source.key);
+    if (row?.attributableTaxableIncome === undefined) return undefined;
+    items.push({
+      activityName: row.activityName,
+      amount: source.allowed,
+      attributableTaxableIncome: row.attributableTaxableIncome,
+    });
+  }
+  return passiveResearchLimited(items, tax);
 }
 
 /* Line 37: last year's non-passive carryover, the K-1 parts under the 41(g) limit that is left. */
 export function line37(read: ReadField, info: Info): Cell {
   const research = info.caResearch;
-  if (research === undefined || research.carryover === undefined) return undefined;
+  if (research === undefined) return undefined;
+  const gap = returnGap(info);
+  if (gap) return gap;
+  if (research.carryover === undefined) return undefined;
   const shares = passThroughShares(read, info);
   if (!Array.isArray(shares)) return shares;
   return sum(research.carryover, ...shares.map((share) => share.line37));

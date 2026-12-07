@@ -29,14 +29,27 @@ export interface CaResearchPassThroughRow {
   throughDisregardedSmllc: boolean;
 }
 
+/* One passive research credit fact (ca_passive_credit.*, code 183) with an amount above 0. */
+export interface CaResearchPassiveRow {
+  factKey: string;
+  /* Activity/entity name from the passive credit fact (groups rows of the same interest). */
+  activityName: string;
+  /* Whole dollars, before the passive activity and IRC section 41(g) limits. */
+  amount: number;
+  /* True for column (a) (2025 credit); false for column (b) (prior-year unallowed). */
+  current: boolean;
+  /* California taxable income attributable to the taxpayer's interest; undefined while it waits. */
+  attributableTaxableIncome?: number;
+}
+
 /* The stated inputs of FTB 3523, checked. */
 export interface CaResearchInputs {
   /* The own credit; "waits" while the research fact misses an answer; undefined with no own research. */
   own?: CaOwnResearchCredit | "waits";
   /* Line 32's non-passive entities with a credit above 0, or not stated yet. */
   passThroughRows: CaResearchPassThroughRow[];
-  /* Line 34: the stated 2025 passive research credits (FTB 3801-CR column (a), code 183). */
-  passiveCurrent: number;
+  /* Passive research credits (code 183) above 0: current (lines 32, 34) and prior-year (line 36). */
+  passiveRows: CaResearchPassiveRow[];
   /* Line 37's own part: last year's non-passive carryover; undefined while it waits. */
   carryover?: number;
 }
