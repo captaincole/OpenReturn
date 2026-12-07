@@ -18,10 +18,10 @@ Each point is a reading with no conflicting text. Each is done as stated, unless
 3. **The short coverage gap.** "A gap in coverage of 3 continuous months or less" (`federal-poverty-line::b01`). The engine counts a gap as continuous months with no coverage, no stated exemption, no birth month and no code A. A month with another exemption ends the gap. The text does not say this. Can change dollars when an exemption month sits inside a gap.
 4. **"The first gap."** "If an individual had more than one short coverage gap during the year, the individual is exempt only for the month(s) in the first gap" (`federal-poverty-line::b01`). The engine reads this as the first short gap: a long gap before it does not use up the exemption. Can change dollars.
 5. **A gap that continues into 2026.** The instructions count 2024 months for a gap that starts in January (`example-2-4::b01`), and say nothing about 2026. The engine ends a gap at December. Can change dollars.
-6. **Code I from a 2025 birth.** "The months before and including the month that an individual was added to your applicable household by birth" (`coverage-exemption-granted-by::b02`). The engine fills I through the birth month from the date of birth. An adoption is a stated code I. No dollar change against the text.
+6. **Code I from a 2025 birth or adoption and code J from a 2025 death.** "The months before and including the month that an individual was added to your applicable household by birth or adoption" (`coverage-exemption-granted-by::b02`). The engine fills I through the birth month (`dob`) and adoption/placement month (`placedWithYou`), and fills J from a 2025 death date (`identity.date_of_death`, `identity.spouse.date_of_death`, `dependent.dateOfDeath`) for every month the person was not alive the full month (`part-iii::b02`, `example-3-2::b02`, and 26 CFR § 1.5000A-1(a): months after the death month plus the death month when the death occurred before its last day, noting that the summary chart in `coverage-exemption-granted-by::b03` says "months after the month"). No dollar change against the text.
 7. **Code B covers the year.** "Enter code 'B' in Part III, column (a)" (`example-2-2::b02`). The engine applies a stated B to all 12 months. No dollar change.
 8. **Age 18 by month.** "An individual is considered 18 for an entire month if they turn 18 on the first day of the month" (`step-2-flat-dollar-amount::b01`). The engine counts a person as 18 from the month after the 18th birthday, or from the birthday's month when it is the first day. No dollar change against the text.
-9. **California tax-exempt interest.** Step 3 question 2 uses Schedule CA (540) line 2a and line 2b columns B and C. The engine does not compute those lines yet. With no tax-exempt interest and no U.S. obligation interest, the amount is 0. Otherwise the household income is a floor (the amount is at least 0). The floor settles the penalty only when the bronze amount caps it; else the penalty and Part I line 1 are unsupported. Changes dollars only through the unsupported case.
+9. **California tax-exempt interest.** Step 3 question 2 computes `Schedule CA (540) line 2a + line 2b column B − line 2b column C` (never below 0), waiting while 1099-INT exchange rates or K-1 tax-exempt interest wait, and falling back to Form 1040 line 2a when Schedule CA does not file. Any upstream gap on Form 1040 line 2a propagates through `gapsOnRead.ts`. No dollar change against the instructions.
 10. **Gross income for Part II.** Gross income is a stated answer. The engine asks it only when the household income holds amounts that gross income does not (tax-exempt interest, a claimed dependent's own MAGI) and the California wages are not over the threshold. Gross income is at least Form 540 line 17, so the test fails when line 17 is over the threshold. No dollar change.
 11. **Part I MAGI of a member who does not file.** "Enter the MAGI for each person" (`modified-adjusted-gross-income-magi::b01`). The engine prints a stated MAGI, an FTB 3803 child's MAGI, or nothing. No dollar change.
 12. **Parts I and III with Part II checked.** The form's Part I heading says "List all members of your applicable household whether or not they have an exemption". Part II line 1 says "If you check the box in Part II, line 1, you do not have to complete Part III" (`line-1-applicable-household-income-or-gross::b01`). The engine fills Part I, with its Modified AGI, and leaves Part III blank. The corpus block `part-i::b01` ends "you will need to complete": the parser read the sentence's last words, "Part III", as the next section heading (`part-iii::b01` follows it). The first rules left Part I blank on that cut text; the blind fill found it (cases 4, 5, 13). Changes the printed Part I line 1 amount, not the penalty.
@@ -40,15 +40,13 @@ Each point is a reading with no conflicting text. Each is done as stated, unless
 
 ## Unsupported
 
-| Field or case | Why |
-| --- | --- |
+| Field or case                                                      | Why                                                                                               |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Line 1, Part II and Part III for a married filer filing separately | The chart combines both spouses' income; the threshold for one spouse's household is not settled. |
-| Line 1 for a Form 540NR filer | Form 540NR has no rules in the engine. |
-| Line 1 and Part I line 1 MAGI with tax-exempt or U.S. obligation interest | Schedule CA (540) line 2a and line 2b columns B and C are not computed (point 9), unless the bronze amount caps the penalty. |
-| Codes with an affordability test and tax-exempt interest | Code A compares a contribution with the exact household income. |
-| Part I ECN 3 with more than three ECNs | The other ECNs go on a statement that is not modeled. |
-| Row 12 with more than 12 members | The instructions give no continuation statement. |
-| A qualifying surviving spouse with no dependents | The chart has no column for it. |
+| Line 1 for a Form 540NR filer                                      | Form 540NR has no rules in the engine.                                                            |
+| Part I ECN 3 with more than three ECNs                             | The other ECNs go on a statement that is not modeled.                                             |
+| Row 12 with more than 12 members                                   | The instructions give no continuation statement.                                                  |
+| A qualifying surviving spouse with no dependents                   | The chart has no column for it.                                                                   |
 
 ## Second opinions
 
@@ -59,21 +57,20 @@ Each point is a reading with no conflicting text. Each is done as stated, unless
 
 ## Confidence by field group
 
-| Fields | Confidence |
-| --- | --- |
-| Header (name, SSN) | stated rule |
-| Part I names, SSN, date of birth, ECNs | stated rule |
-| Part I Modified AGI | published example with numbers (Lisa and Jason, Jake's FTB 3803 MAGI); blind fill (15 cases) agrees |
-| Part II box | published example with numbers (Lisa and Jason); own reading for the threshold (decided) |
-| Part III codes Z, X, stated codes | stated rule |
-| Part III code C | published examples (Chris, Roger, Sam) |
-| Part III code A | published examples with numbers (Jackie, Sharon, Ethan, April) |
-| Part III code I | stated rule; own reading for the birth month (point 6) |
-| Part IV line 1, no Worksheet A | published example with numbers (ftb.ca.gov page: 2,375 and 3,457) |
-| Part IV line 1, Worksheets A and B | stated rule; no published example; limit tests; blind fill (15 cases) agrees |
-| Form 540 lines 92, 96, 114 | stated rule |
+| Fields                                 | Confidence                                                                                          |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Header (name, SSN)                     | stated rule                                                                                         |
+| Part I names, SSN, date of birth, ECNs | stated rule                                                                                         |
+| Part I Modified AGI                    | published example with numbers (Lisa and Jason, Jake's FTB 3803 MAGI); blind fill (15 cases) agrees |
+| Part II box                            | published example with numbers (Lisa and Jason); own reading for the threshold (decided)            |
+| Part III codes Z, X, stated codes      | stated rule                                                                                         |
+| Part III code C                        | published examples (Chris, Roger, Sam)                                                              |
+| Part III code A                        | published examples with numbers (Jackie, Sharon, Ethan, April)                                      |
+| Part III code I                        | stated rule; own reading for the birth month (point 6)                                              |
+| Part IV line 1, no Worksheet A         | published example with numbers (ftb.ca.gov page: 2,375 and 3,457)                                   |
+| Part IV line 1, Worksheets A and B     | stated rule; no published example; limit tests; blind fill (15 cases) agrees                        |
+| Form 540 lines 92, 96, 114             | stated rule                                                                                         |
 
 ## Proposals for a discussion
 
-- **Schedule CA (540) line 2 interest.** Computing line 2a and line 2b columns B and C (U.S. obligation interest, other states' bonds) would make California tax-exempt interest exact. It needs the state of each tax-exempt bond on the 1099-INT fact. That is a change to Schedule CA, not to this form.
 - **Coverage documents.** Forms 1095-A, 1095-B and 1095-C show the months of coverage. Today the months are a stated answer. Reading the documents would be a new family of input documents.

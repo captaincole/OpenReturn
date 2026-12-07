@@ -11,9 +11,9 @@ import {
   type CaAffordabilityTest,
 } from "../../../facts/index.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { monthCodes } from "./codes.js";
+import { missingRequiredEcn, monthCodes, testFor } from "./codes.js";
 import type { Ca3853Member, Form3853FilingInfo } from "./filingInfo.js";
 import {
   MONTHS_IN_YEAR,
@@ -29,7 +29,11 @@ import {
 } from "./lines.js";
 
 export type ReadField = (fieldId: string) => unknown;
-export type Ca3853Info = BaseFilingInfo & Pick<Form3853FilingInfo, "ca3853" | "form3803Children">;
+export type Ca3853Info = BaseFilingInfo &
+  Pick<
+    Form3853FilingInfo,
+    "ca3853" | "form3803Children" | "caTreasuryInterest" | "passThroughTaxExemptInterest"
+  >;
 type Result<T> = T | Unsupported | undefined;
 
 export const isGap = (value: unknown): value is Unsupported =>
@@ -46,16 +50,12 @@ const MARRIED_SEPARATELY = unsupported(
 const SURVIVING_SPOUSE_NO_DEPENDENT = unsupported(
   "The Do I Have to File? chart has no qualifying surviving spouse column with no dependents (ca-3853-inst-2025::sec::california-gross-income::b01).",
 );
-export const TAX_EXEMPT_INTEREST_UNKNOWN =
-  "California tax-exempt interest (Step 3 question 2) needs Schedule CA (540) line 2a and line 2b columns B and C, which the engine does not compute yet.";
 
 export interface HouseholdIncome {
-  /* Exact, or a floor when California tax-exempt interest is not known (it is never below 0). */
   amount: number;
-  exact: boolean;
   caAgi: number;
-  /* Part I line 1: Form 540 line 17 plus California tax-exempt interest; undefined when not exact. */
-  returnMagi?: number;
+  /* Part I line 1: Form 540 line 17 plus California tax-exempt interest. */
+  returnMagi: number;
 }
 
 /*
@@ -111,10 +111,22 @@ export function memberIncome(
 const countsSocialSecurity = ({ kind, coverage }: Ca3853Member) =>
   kind === "dependent" && coverage?.requiredToFile === true;
 
-/* Step 3 question 2: 0 with no tax-exempt or U.S. obligation interest; undefined (not known) otherwise. */
+/*
+ * Step 3 question 2 (step-2-flat-dollar-amount::b01–b02): Schedule CA (540)
+ * line 2a plus line 2b column B less line 2b column C, never below 0. Falls
+ * back to Form 1040 line 2a when Schedule CA does not file; waits while
+ * 1099-INT exchange rates or K-1 tax-exempt interest wait.
+ */
 function caTaxExemptInterest(read: ReadField, info: Ca3853Info): number | undefined {
-  const federal = numberOrBlank(read("form-1040.line.2a")) ?? 0;
-  return federal > 0 || (info.ca3853?.usObligationInterest ?? 0) > 0 ? undefined : 0;
+  if (info.passThroughTaxExemptInterest?.kind === "waiting") return undefined;
+  if (info.mustFile?.["schedule-ca"]?.value === true) {
+    if (info.caTreasuryInterest === "waits") return undefined;
+    const line2a = numberOrBlank(read("schedule-ca.0.line.2a_federal")) ?? 0;
+    const columnB = numberOrBlank(read("schedule-ca.0.line.2b_subtractions")) ?? 0;
+    const columnC = numberOrBlank(read("schedule-ca.0.line.2b_additions")) ?? 0;
+    return atLeast(0, line2a + columnB - columnC);
+  }
+  return numberOrBlank(read("form-1040.line.2a")) ?? 0;
 }
 
 export function householdIncome(read: ReadField, info: Ca3853Info): Result<HouseholdIncome> {
@@ -126,16 +138,16 @@ export function householdIncome(read: ReadField, info: Ca3853Info): Result<House
   if (gap !== undefined) return gap;
   if (incomes.some((income) => income === undefined)) return undefined;
   const exempt = caTaxExemptInterest(read, info);
+  if (exempt === undefined) return undefined;
   const amount = applicableHouseholdIncome({
     caAgi,
-    caTaxExemptInterest: exempt ?? 0,
+    caTaxExemptInterest: exempt,
     membersMagi: incomes.map((income) => (income as { counted: number }).counted),
   });
   return {
     amount,
-    exact: exempt !== undefined,
     caAgi,
-    returnMagi: exempt === undefined ? undefined : caAgi + exempt,
+    returnMagi: caAgi + exempt,
   };
 }
 
@@ -172,19 +184,13 @@ export function partIIBox(read: ReadField, info: Ca3853Info): Result<boolean> {
   if (thresholds === undefined || isGap(thresholds)) return thresholds;
   const income = householdIncome(read, info);
   if (income === undefined || isGap(income)) return income;
-  if (income.amount <= thresholds.grossIncome) {
-    return income.exact ? true : unsupported(TAX_EXEMPT_INTEREST_UNKNOWN);
-  }
+  if (income.amount <= thresholds.grossIncome) return true;
   // Gross income is at least Form 540 line 17, so it is over the threshold when line 17 is.
   if (income.caAgi > thresholds.grossIncome) return false;
   const stated = info.ca3853?.grossIncome;
   if (stated !== undefined) return stated < thresholds.grossIncome;
   return info.ca3853?.grossIncomeAsked ? undefined : false;
 }
-
-/* The first test that covers the month (the Affordability Worksheet's first situation that applies). */
-const testFor = (tests: readonly CaAffordabilityTest[], month: number) =>
-  tests.find((test) => test.months.includes(month));
 
 /* (B) for one test: the annualized employer contribution or the Marketplace worksheet's line 13. */
 function requiredContribution(
@@ -235,19 +241,18 @@ function unaffordableMonths(
   });
 }
 
-/* A member's codes, January first. Code A needs the exact household income. */
+/* A member's codes, January first. Waits while a required ECN or affordability inputs wait. */
 export function memberCodes(
   person: Ca3853Member,
   read: ReadField,
   info: Ca3853Info,
 ): Result<string[][]> {
-  if (person.codeInputs === undefined) return undefined;
+  if (person.codeInputs === undefined || missingRequiredEcn(person.coverage)) return undefined;
   const tests = person.coverage?.affordabilityTests ?? [];
   let unaffordable = Array.from({ length: MONTHS_IN_YEAR }, () => false);
   if (tests.length > 0) {
     const income = householdIncome(read, info);
     if (income === undefined || isGap(income)) return income;
-    if (!income.exact) return unsupported(TAX_EXEMPT_INTEREST_UNKNOWN);
     const months = unaffordableMonths(person, income, read, info);
     if (months === undefined) return undefined;
     unaffordable = months;

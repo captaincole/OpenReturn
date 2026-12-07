@@ -7,7 +7,7 @@
  * the household income is at or under the threshold (Part II).
  */
 
-import { unsupported, type Unsupported } from "../../../types.js";
+import type { Unsupported } from "../../../types.js";
 import { NO_COVERAGE } from "./codes.js";
 import type { Ca3853Member } from "./filingInfo.js";
 import {
@@ -20,7 +20,6 @@ import {
 } from "./lines.js";
 import {
   NOT_FORM_540,
-  TAX_EXEMPT_INTEREST_UNKNOWN,
   files3853,
   householdIncome,
   isGap,
@@ -92,7 +91,5 @@ export function isrPenalty(read: ReadField, info: Ca3853Info): Result<number> {
   const sheet = skipsWorksheetA(household.members, codes)
     ? penaltyWithoutWorksheetA(january.adults, january.children, percentage)
     : penaltyWithWorksheetA(months, percentage);
-  // A floor of the household income settles the penalty only when the bronze amount caps it.
-  if (!income.exact && sheet.line3 < sheet.line4) return unsupported(TAX_EXEMPT_INTEREST_UNKNOWN);
   return sheet.line5;
 }
