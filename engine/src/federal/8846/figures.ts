@@ -78,11 +78,32 @@ function factGap(fact: TipCreditFact, business: BusinessFactValue | undefined): 
 }
 
 /* Why a business's part of line 4 cannot come off its stated taxes; undefined when it can. */
-function taxesGap(credit: TipCreditOfBusiness): string | undefined {
-  const taxes = credit.business.expenses?.taxesAndLicenses ?? 0;
-  if ((credit.share ?? 0) <= roundDollars(taxes)) return undefined;
-  return `The credit of ${credit.businessKey} ($${credit.share}) is more than its stated taxes and licenses ($${roundDollars(taxes)}), which hold the employer social security and Medicare taxes the credit reduces (irs-1040sc-inst-2025::sec::line-23::b01).`;
+function taxesGap(
+  businessKey: string,
+  business: BusinessFactValue,
+  share: number,
+): string | undefined {
+  const taxes = roundDollars(business.expenses?.taxesAndLicenses ?? 0);
+  if (share <= taxes) return undefined;
+  return `The credit of ${businessKey} ($${share}) is more than its stated taxes and licenses ($${taxes}), which hold the employer social security and Medicare taxes the credit reduces (irs-1040sc-inst-2025::sec::line-23::b01).`;
 }
+
+function shareByBusiness(
+  credits: ReadonlyArray<TipCreditOfBusiness>,
+): Map<string, { business: BusinessFactValue; share: number }> {
+  const out = new Map<string, { business: BusinessFactValue; share: number }>();
+  for (const credit of credits) {
+    const prior = out.get(credit.businessKey);
+    out.set(credit.businessKey, {
+      business: credit.business,
+      share: sum(prior?.share, credit.share),
+    });
+  }
+  return out;
+}
+
+const ELECTION_MIX_GAP =
+  "Some tip credit facts on this return elect not to claim the credit while others claim it: under section 45B(d), the election not to claim applies to the entire section for the tax year, so every business on the return must make the same election (usc-26-2025::sec::s45b::d).";
 
 const claimed = (fact: TipCreditFact) => fact.value.electNotToClaim !== true;
 
@@ -94,9 +115,10 @@ const claimed = (fact: TipCreditFact) => fact.value.electNotToClaim !== true;
 export function tipCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean): TipCreditFigures {
   const { credits: all, malformedKeys } = readTipCreditFacts(facts);
   const { businesses, spouseKeys } = statedBusinessesOnReturn(facts, joint);
-  const onReturn = all.filter(
-    (fact) => claimed(fact) && !spouseKeys.includes(fact.value.businessKey),
-  );
+  const nonSpouse = all.filter((fact) => !spouseKeys.includes(fact.value.businessKey));
+  const onReturn = nonSpouse.filter(claimed);
+  const electionGap =
+    onReturn.length > 0 && nonSpouse.some((fact) => !claimed(fact)) ? ELECTION_MIX_GAP : undefined;
   const businessOf = (fact: TipCreditFact) =>
     businesses.find((each) => each.key === fact.value.businessKey)?.value;
   const missing = onReturn
@@ -113,7 +135,7 @@ export function tipCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean):
     const business = businessOf(fact);
     return business ? [{ key: fact.key, businessKey: fact.value.businessKey, business }] : [];
   });
-  const gap = onReturn.map((fact) => factGap(fact, businessOf(fact))).find(Boolean);
+  const gap = electionGap ?? onReturn.map((fact) => factGap(fact, businessOf(fact))).find(Boolean);
   if (gap !== undefined) return { ...base, credits, gap };
   if (missing.length > 0) return { ...base, credits };
   const lines = creditLines(
@@ -126,7 +148,9 @@ export function tipCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean):
   );
   const shares = prorateDollars(lines.line4, own);
   const withShares = credits.map((credit, index) => ({ ...credit, share: shares[index] }));
-  const taxes = withShares.map(taxesGap).find(Boolean);
+  const taxes = [...shareByBusiness(withShares)]
+    .map(([businessKey, { business, share }]) => taxesGap(businessKey, business, share))
+    .find(Boolean);
   if (taxes !== undefined) return { ...base, credits, gap: taxes };
   return { ...base, credits: withShares, lines };
 }

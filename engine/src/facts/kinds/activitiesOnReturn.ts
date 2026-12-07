@@ -247,10 +247,12 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
   /*
    * Line 23: "Reduce your deduction by the amount shown on Form 8846, line 4"
    * (irs-1040sc-inst-2025::sec::line-23::b01). The stated taxesAndLicenses hold
-   * the employer taxes before the credit. California's treatment is an open
-   * question (federal/8846/QUESTIONS.md).
+   * the employer taxes before the credit. California gives it back: Cal. R&TC
+   * § 17201(a),(c) adopts IRC Subchapter B deductions (not § 45B) and
+   * § 17024.5(b)(9) excludes federal tax credits, so IRC § 45B(c)'s
+   * disallowance does not apply (ca-rtc-2025::sec::s17201::a, ::c, ::s17024.5::b-9).
    */
-  { reductionsOf: onLine("taxesAndLicenses", tipCreditReductions), californiaAddsBack: false },
+  { reductionsOf: onLine("taxesAndLicenses", tipCreditReductions), californiaAddsBack: true },
   /*
    * Form 8826 line 6 comes off the expense line or the Part V entry that holds
    * the expenditures: "To the extent of the credit shown on line 6, the
