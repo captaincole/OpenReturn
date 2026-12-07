@@ -21,12 +21,15 @@ function evaluate(facts: TaxFactRow[]) {
     decisions: base.decisions,
     authEmail: null,
   });
-  const value = (id: string) => {
+  const field = (id: string) => {
     const [formId] = id.split(".");
-    const found = result.forms.get(formId!)?.fields.find((each) => each.fieldId === id)?.result;
+    return result.forms.get(formId!)?.fields.find((each) => each.fieldId === id)?.result;
+  };
+  const value = (id: string) => {
+    const found = field(id);
     return found?.ok ? found.value : undefined;
   };
-  return { value };
+  return { field, value };
 }
 
 const rehabRows = (keep: (key: string) => boolean): TaxFactRow[] =>
@@ -65,5 +68,45 @@ describe("FTB 3835 recapture on Form 540NR", () => {
     ];
     const run = evaluate(facts);
     expect(run.value("form-540nr.2.line.74_total_tax")).toBeUndefined();
+  });
+
+  it("flags Form 540NR credits and recapture when line 4 is $0 but hasOtherConfirmationNumbers is true (3835-F3)", () => {
+    const facts = [
+      ...base.facts,
+      ...rehabRows((key) => key !== CA_HISTORIC_REHAB_KEYS.allocation),
+      ...rehabRows((key) => key === CA_HISTORIC_REHAB_KEYS.allocation).map((fact) => ({
+        ...fact,
+        value: {
+          ...(fact.value as Record<string, unknown>),
+          hasOtherConfirmationNumbers: true,
+        },
+      })),
+    ];
+    const run = evaluate(facts);
+    for (const line of [
+      "form-3835.0.line.5a_credit_claimed",
+      "form-3835.0.line.5c_credit_elected_refundable",
+      "form-3835.0.line.6_credit_carryover_future_years",
+      "form-3835.0.line.7_credit_recapture",
+    ]) {
+      expect(run.field(line), line).toMatchObject({
+        unsupported: true,
+        reason: expect.stringContaining("separate form FTB 3835"),
+      });
+    }
+    expect(run.field("form-540nr.2.line.62_total_credits")).toMatchObject({
+      unsupported: true,
+      reason: expect.stringContaining("FTB 3835"),
+    });
+    expect(run.field("form-540nr.2.line.63_tax_after_credits")).toMatchObject({
+      unsupported: true,
+      reason: expect.stringContaining("FTB 3835"),
+    });
+    expect(run.field("form-540nr.2.line.73_other_taxes_credit_recapture")).toMatchObject({
+      ok: false,
+      behindGap: expect.objectContaining({
+        fieldId: "form-3835.0.line.7_credit_recapture",
+      }),
+    });
   });
 });

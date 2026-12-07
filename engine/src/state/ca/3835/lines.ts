@@ -22,6 +22,13 @@ export const RESIDENCE_CREDIT_MINIMUM = 5_000;
 export const RESIDENCE_CREDIT_MAXIMUM = 25_000;
 
 /*
+ * R&TC section 17053.91(b)(2): a qualified residence must be owned and
+ * occupied by an individual taxpayer with IRC section 86(b)(2) modified
+ * adjusted gross income of $200,000 or less (ca-3835-inst-2025::sec::b-definitions::b01).
+ */
+export const RESIDENCE_MAGI_LIMIT = 200_000;
+
+/*
  * "there is a $5,000,000 limitation on the application of business credits"
  * for taxable years 2024 to 2026 (ca-3835-inst-2025::sec::general-information::b01).
  */
@@ -45,6 +52,44 @@ export const ELECTED_REFUNDABLE_UNDER_THE_LIMIT = 0;
 /* A qualified residence allocation inside the $5,000 to $25,000 range the instructions allow. */
 export const residenceCreditInRange = (credit: number): boolean =>
   credit >= RESIDENCE_CREDIT_MINIMUM && credit <= RESIDENCE_CREDIT_MAXIMUM;
+
+/* Qualified residence eligibility under the $200,000 IRC section 86(b)(2) MAGI ceiling. */
+export const residenceMagiEligible = (magi: number): boolean => magi <= RESIDENCE_MAGI_LIMIT;
+
+export interface Section86MagiInputs {
+  federalAgi: number;
+  taxableSocialSecurity?: number;
+  taxExemptInterest?: number;
+  studentLoanInterest?: number;
+  savingsBondExclusion?: number;
+  educatorExpenseReduction?: number;
+  adoptionBenefitsExcluded?: number;
+  foreignExcluded?: number;
+  americanSamoaExcluded?: number;
+  puertoRicoExcluded?: number;
+}
+
+/*
+ * IRC section 86(b)(2) modified adjusted gross income: federal AGI determined
+ * without sections 86 (taxable social security), 135 (savings bond interest,
+ * plus its section 62(d)(2) reduction of educator expenses), 137 (employer
+ * adoption benefits), 221 (student loan interest), 911 (Form 2555), 931 (Form
+ * 4563), and 933 (Puerto Rico), increased by tax-exempt interest (1040 line 2a).
+ */
+export function section86Magi(inputs: Section86MagiInputs): number {
+  return (
+    inputs.federalAgi -
+    (inputs.taxableSocialSecurity ?? 0) +
+    (inputs.taxExemptInterest ?? 0) +
+    (inputs.studentLoanInterest ?? 0) +
+    (inputs.savingsBondExclusion ?? 0) -
+    (inputs.educatorExpenseReduction ?? 0) +
+    (inputs.adoptionBenefitsExcluded ?? 0) +
+    (inputs.foreignExcluded ?? 0) +
+    (inputs.americanSamoaExcluded ?? 0) +
+    (inputs.puertoRicoExcluded ?? 0)
+  );
+}
 
 /* Lines 1 and 2: the stated credit in whole dollars. */
 export const wholeCredit = (credit: number): number => roundDollars(credit);
@@ -90,6 +135,27 @@ export const line6 = (
  */
 export const residenceRecapture = (creditAllowed: number): number => roundDollars(creditAllowed);
 
+/* IRC section 50(a)(1)(B) recapture percentage by full years since the first of the month placed in service. */
+export const dispositionRecapturePercent = (placedInService: string, eventDate: string): number =>
+  recapturePercent(fullYearsBetween(firstOfMonth(placedInService), eventDate));
+
+/*
+ * IRC section 50(a)(5) (via R&TC section 17053.91(k)): on a disposition
+ * recapture, reduce remaining carryovers by the same section 50(a)(1)(B)
+ * recapture percentage (irs-4255-inst-2025::sec::carryover-adjustment-on-recapture::b01).
+ */
+export function carryoverAfterDisposition(
+  carryover: number,
+  placedInService: string,
+  eventDate: string,
+): number {
+  const rounded = roundDollars(carryover);
+  if (rounded <= 0) return rounded;
+  const percent = dispositionRecapturePercent(placedInService, eventDate);
+  const reduction = roundDollars((rounded * percent) / 100);
+  return atLeast(0, rounded - reduction);
+}
+
 /*
  * Line 7 for a building disposed of or that stopped qualifying: "refer to IRC
  * Section 50(a)" (::line-7-credit-recapture::b01). The recapture percentage
@@ -105,6 +171,6 @@ export function dispositionRecapture(
   placedInService: string,
   eventDate: string,
 ): number {
-  const percent = recapturePercent(fullYearsBetween(firstOfMonth(placedInService), eventDate));
+  const percent = dispositionRecapturePercent(placedInService, eventDate);
   return roundDollars((creditAllowed * percent) / 100);
 }

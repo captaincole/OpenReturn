@@ -67,6 +67,7 @@ const allocation: CaHistoricRehabAllocationFactValue = {
   generatedBy: "taxpayer",
   currentYearCredit: 22000,
   qualifiedResidence: true,
+  priorResidenceCreditInLastNineYears: false,
 };
 
 export const kumiraFacts: TaxFactRow[] = [
