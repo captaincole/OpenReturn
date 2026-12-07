@@ -6,7 +6,7 @@
  * read the return's fields.
  */
 
-import { type LineAmount, sumWhenAllKnown } from "../../lineAmount.js";
+import { type LineAmount, type PartAmount, sumWhenAllKnown } from "../../lineAmount.js";
 import { numberOrBlank, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { excessPartLines, type ExcessPartLines } from "./excessParts.js";
@@ -73,10 +73,22 @@ function partTax<T>(read: PartRead<T>, taxOf: (lines: T) => number | undefined):
 
 const excessTaxOf = (lines: { tax: number | undefined }) => lines.tax;
 
-/* Lines 8, 17, 25, 33, 41, 49, 51 and 55 of one form, added. */
-export function otherPartsTax(filer: Form5329Filer, form: ReturnFields): LineAmount {
+const PARTS_III_TO_IX = [
+  "partIII",
+  "partIV",
+  "partV",
+  "partVI",
+  "partVII",
+  "partVIII",
+  "partIX",
+] as const;
+
+/*
+ * Lines 17, 25, 33, 41, 49, 51 and 55 of one form (Parts III–IX: excess
+ * contributions and excess accumulation, excluding Parts I and II).
+ */
+export function partsIIIThroughIXTax(filer: Form5329Filer, form: ReturnFields): LineAmount {
   const parts = filer.accounts;
-  const line8 = partTax(parts.partII, () => undefined);
   const line17 = partTax(parts.partIII, excessTaxOf);
   const line25 = partTax(parts.partIV, (inputs) => rothLinesOf(inputs, form)?.tax);
   const line33 = partTax(parts.partV, excessTaxOf);
@@ -84,7 +96,30 @@ export function otherPartsTax(filer: Form5329Filer, form: ReturnFields): LineAmo
   const line49 = partTax(parts.partVII, excessTaxOf);
   const line51 = partTax(parts.partVIII, excessTaxOf);
   const line55 = partTax(parts.partIX, (lines) => lines.line55);
-  return sumWhenAllKnown(line8, line17, line25, line33, line41, line49, line51, line55);
+  return sumWhenAllKnown(line17, line25, line33, line41, line49, line51, line55);
+}
+
+/*
+ * Form 5329 Parts III–IX taxes across every person's Form 5329 (excluding
+ * Parts I and II). Returns "none" when no filer has a Part III–IX entry,
+ * undefined while any part waits, the first gap when a part is unsupported,
+ * or the combined tax.
+ */
+export function form5329PartsIIIThroughIXTax(
+  form: ReturnFields,
+  info: Form5329FilingInfo,
+): PartAmount {
+  const filers = (info.form5329Filers ?? []).filter((filer) =>
+    PARTS_III_TO_IX.some((part) => filer.accounts[part].kind !== "blank"),
+  );
+  if (filers.length === 0) return "none";
+  return sumWhenAllKnown(...filers.map((filer) => partsIIIThroughIXTax(filer, form)));
+}
+
+/* Lines 8, 17, 25, 33, 41, 49, 51 and 55 of one form, added. */
+export function otherPartsTax(filer: Form5329Filer, form: ReturnFields): LineAmount {
+  const line8 = partTax(filer.accounts.partII, () => undefined);
+  return sumWhenAllKnown(line8, partsIIIThroughIXTax(filer, form));
 }
 
 /*

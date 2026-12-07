@@ -6,12 +6,25 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  ARCHER_MSA_KEYS,
+  CLAIM_OF_RIGHT_KEYS,
+  EIC_KEYS,
   PRIOR_YEAR_KEYS,
   USVI_INCOME_ALLOCATION_KEY,
+  makeBusinessFactKey,
+  makeDependentFactKey,
+  makeForm1098TFactKey,
+  makeRetirementDistributionFactKey,
+  makeTaxFavoredAccountsFactKey,
+  makeTraditionalIraFactKey,
   makeW2FactKey,
+  type RetirementDistributionFactValue,
+  type TaxFavoredAccountsFactValue,
   type UsviIncomeAllocationFactValue,
+  type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { line32Of, line33Of, type Info } from "../../../../src/federal/8689/allocation.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { fainDecisions } from "../../../scenarios/synthetic/fain/decisions.js";
@@ -225,5 +238,312 @@ describe("Form 8689: no facts, nothing changes", () => {
     expect(run.value("form-1040", "line.24")).toBe(
       evaluate(fainFacts).value("form-1040", "line.24"),
     );
+  });
+});
+
+const extraFact = (category: string, key: string, value: unknown): TaxFactRow => ({
+  id: `f-test-${key}`,
+  userId: FAIN_USER_ID,
+  taxYear: FAIN_TAX_YEAR,
+  category,
+  key,
+  value,
+  sourceNote: "test",
+  createdAt: "2026-12-07T00:00:00Z",
+});
+
+const jointDecisions = fainDecisions.map((row) =>
+  row.decisionKey === "decisions.scope.filing_status"
+    ? { ...row, decision: "married_filing_jointly" }
+    : row,
+);
+
+const jointBaseFacts = fainFacts.filter(
+  (fact) => fact.key !== makeTraditionalIraFactKey("taxpayer"),
+);
+
+const spouseW2: W2FactValue = {
+  owner: "spouse",
+  employerName: "St. John Marine Systems LLC",
+  employerEin: "00-0008699",
+  employerAddress: { line1: "10 Cruz Bay", city: "St. John", state: "VI", zip: "00830" },
+  employee: {
+    firstName: "Nora",
+    lastName: "Kessaly",
+    ssn: "400-00-8699",
+    address: { line1: "2214 Bayshore Palms Court", city: "Tampa", state: "FL", zip: "33629" },
+  },
+  box1: 80000,
+  box2: 12000,
+  box3: 80000,
+  box4: 4960,
+  box5: 80000,
+  box6: 1160,
+};
+
+describe("Form 8689: law audit fixes", () => {
+  it("8689-F1: joint return with a positive Archer MSA deduction marks line 29 and downstream lines unsupported", () => {
+    const facts: TaxFactRow[] = [
+      ...jointBaseFacts,
+      extraFact("identity", "identity.spouse.name.first", "Nora"),
+      extraFact("identity", "identity.spouse.name.last", "Kessaly"),
+      extraFact("identity", "identity.spouse.ssn", "400-00-8699"),
+      extraFact("identity", "identity.spouse.dob", "03/14/1988"),
+      extraFact("wages", makeW2FactKey("st-john-marine"), spouseW2),
+      extraFact("medical", ARCHER_MSA_KEYS.coverage, [
+        { months: 12, coverage: "self-only", annualDeductible: 4000, owner: "spouse" },
+      ]),
+      extraFact("medical", ARCHER_MSA_KEYS.ownContributions, 2600),
+      extraFact("medical", ARCHER_MSA_KEYS.compensation, 80000),
+    ];
+    const run = evaluate(facts, jointDecisions);
+    expect(run.value("schedule-1", "1.line.23")).toBe(2600);
+    expect(run.field("form-8689", "0.line.29_total_adjustments")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field("form-8689", "0.line.30_usvi_agi")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field("form-8689", "0.line.36_tax_allocated_to_usvi")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field("form-8689", "0.line.41_smaller_of_36_or_40")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("8689-F1: single return with a positive Archer MSA deduction still apportions line 29", () => {
+    const facts: TaxFactRow[] = [
+      ...fainFacts,
+      extraFact("medical", ARCHER_MSA_KEYS.coverage, [
+        { months: 12, coverage: "self-only", annualDeductible: 4000 },
+      ]),
+      extraFact("medical", ARCHER_MSA_KEYS.ownContributions, 2600),
+      extraFact("medical", ARCHER_MSA_KEYS.compensation, 52000),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("schedule-1", "1.line.23")).toBe(2600);
+    expect(typeof run.value("form-8689", "0.line.29_total_adjustments")).toBe("number");
+  });
+
+  it("8689-F2: line 32 includes both spouses' Form 5329 Parts III-IX taxes on a joint return", () => {
+    const taxpayerAccounts: TaxFavoredAccountsFactValue = {
+      minimumRequiredOther: 1200,
+      distributedOther: 0,
+    };
+    const spouseAccounts: TaxFavoredAccountsFactValue = {
+      minimumRequiredOther: 4000,
+      distributedOther: 0,
+    };
+    const earlyDistribution: RetirementDistributionFactValue = {
+      owner: "taxpayer",
+      payerName: "Harbor Trust",
+      box1: 5000,
+      box2a: 5000,
+      box7: "1",
+      box7IraSepSimple: true,
+    };
+    const facts: TaxFactRow[] = [
+      ...jointBaseFacts,
+      extraFact("identity", "identity.spouse.name.first", "Nora"),
+      extraFact("identity", "identity.spouse.name.last", "Kessaly"),
+      extraFact("identity", "identity.spouse.ssn", "400-00-8699"),
+      extraFact("identity", "identity.spouse.dob", "03/14/1988"),
+      extraFact(
+        "retirement",
+        makeRetirementDistributionFactKey("harbor-trust", "1"),
+        earlyDistribution,
+      ),
+      extraFact("retirement", makeTaxFavoredAccountsFactKey("taxpayer"), taxpayerAccounts),
+      extraFact("retirement", makeTaxFavoredAccountsFactKey("spouse"), spouseAccounts),
+    ];
+    const run = evaluate(facts, jointDecisions);
+    const seTax = run.value("schedule-2", "0.line.4_self_employment_tax") as number;
+    // Schedule 2 line 8 has Part I ($500) + taxpayer Part IX ($300) + spouse Part IX ($1,000) = $1,800.
+    expect(run.value("schedule-2", "0.line.8_additional_tax_iras_tax_favored_accounts")).toBe(1800);
+    // Line 32 includes both spouses' Parts III-IX ($300 + $1,000) and excludes Part I ($500).
+    expect(run.value("form-8689", "0.line.32_certain_amounts")).toBe(seTax + 1300);
+  });
+
+  it("8689-F3: lines 37-39 round to whole dollars and line 40 sums the rounded amounts", () => {
+    const run = evaluate(
+      withUsvi({
+        incomeTaxWithheld: 100.4,
+        estimatedTaxPayments: 200.4,
+        extensionPayment: undefined,
+      }),
+    );
+    expect(run.value("form-8689", "0.line.37_usvi_income_tax_withheld")).toBe(100);
+    expect(run.value("form-8689", "0.line.38_estimated_tax_payments")).toBe(200);
+    expect(run.value("form-8689", "0.line.40_total_payments_to_usvi")).toBe(300);
+    expect(run.value("form-8689", "0.line.41_smaller_of_36_or_40")).toBe(300);
+    const line36 = run.value("form-8689", "0.line.36_tax_allocated_to_usvi") as number;
+    expect(run.value("form-8689", "0.line.45_amount_you_owe_usvi")).toBe(line36 - 300);
+  });
+
+  it("8689-F4: lines 32 and 33 wait while EIC is waiting for an answer", () => {
+    // Low-income single filer: line 24 commits, while EIC waits on mainHomeInUs (and Form 1040 line 33 waits).
+    const lowWageFacts: TaxFactRow[] = [
+      ...withoutUsvi.filter(
+        (fact) =>
+          fact.key !== makeW2FactKey("gulfport-vessel-design") &&
+          fact.key !== makeW2FactKey("crown-bay-marine") &&
+          fact.key !== makeBusinessFactKey("kessaly-surveys") &&
+          fact.key !== makeTraditionalIraFactKey("taxpayer"),
+      ),
+      extraFact("wages", makeW2FactKey("low-wage"), {
+        owner: "taxpayer",
+        employerName: "Tampa Bay Dock LLC",
+        employerEin: "00-0008695",
+        employerAddress: { line1: "1 Pier Rd", city: "Tampa", state: "FL", zip: "33602" },
+        employee: {
+          firstName: "Fain",
+          lastName: "Kessaly",
+          ssn: "400-00-8689",
+          address: { line1: "2214 Bayshore Palms Court", city: "Tampa", state: "FL", zip: "33629" },
+        },
+        box1: 16500,
+        box2: 500,
+        box3: 16500,
+        box4: 1023,
+        box5: 16500,
+        box6: 239,
+      }),
+      usviFact({
+        bonaFideResidentAllYear: false,
+        paysBalanceWithReturn: true,
+        wages: 8000,
+        incomeTaxWithheld: 100,
+      }),
+    ];
+    const run = evaluate(lowWageFacts);
+    expect(typeof run.value("form-1040", "line.24")).toBe("number");
+    expect(run.value("form-1040", "line.27a")).toBeUndefined();
+    expect(run.value("form-1040", "line.33")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.32_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.33_tax_after_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.36_tax_allocated_to_usvi")).toBeUndefined();
+
+    // Once the missing EIC answers arrive, Form 8689 resolves cleanly with no cycle.
+    const resolved = evaluate([
+      ...lowWageFacts,
+      extraFact("credits", EIC_KEYS.nonresidentAlien, false),
+      extraFact("credits", EIC_KEYS.qualifyingChildOfAnother, false),
+      extraFact("credits", EIC_KEYS.mainHomeInUs, true),
+      extraFact("credits", EIC_KEYS.claimableAsDependent, false),
+      extraFact("credits", EIC_KEYS.deniedInEarlierYear, false),
+      extraFact("credits", EIC_KEYS.barredByIrs, false),
+    ]);
+    expect(typeof resolved.value("form-1040", "line.27a")).toBe("number");
+    expect(resolved.value("form-8689", "0.line.32_certain_amounts")).toBe(
+      resolved.value("form-1040", "line.27a"),
+    );
+    expect(typeof resolved.value("form-8689", "0.line.33_tax_after_certain_amounts")).toBe(
+      "number",
+    );
+    expect(typeof resolved.value("form-8689", "0.line.36_tax_allocated_to_usvi")).toBe("number");
+  });
+
+  it("8689-F4: lines 32 and 33 wait while ACTC is waiting on an undecided dependent", () => {
+    const facts: TaxFactRow[] = [
+      ...fainFacts,
+      extraFact("dependents", makeDependentFactKey("child-1"), {
+        firstName: "Tali",
+        lastName: "Kessaly",
+        ssn: "400-00-8698",
+        relationship: "daughter",
+        dateOfBirth: "2018-04-01",
+        // monthsLivedWithTaxpayer omitted so dependent.credit is undecided
+      }),
+    ];
+    const run = evaluate(facts);
+    expect(typeof run.value("form-1040", "line.24")).toBe("number");
+    expect(run.value("form-1040", "line.28")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.32_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.33_tax_after_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.36_tax_allocated_to_usvi")).toBeUndefined();
+  });
+
+  it("8689-F4: lines 32 and 33 wait while Form 8863 Part I (AOTC) is waiting", () => {
+    // A Form 1098-T with no student fact makes Form 8863 file with totalsWait = true.
+    const facts: TaxFactRow[] = [
+      ...fainFacts,
+      extraFact("education", makeForm1098TFactKey("usf", "fain"), {
+        institutionName: "University of South Florida",
+        studentName: "Fain Kessaly",
+        box1: 4000,
+      }),
+    ];
+    const run = evaluate(facts);
+    expect(run.files("form-8863")).toBe(true);
+    expect(typeof run.value("form-1040", "line.24")).toBe("number");
+    expect(run.value("form-8689", "0.line.32_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.33_tax_after_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.36_tax_allocated_to_usvi")).toBeUndefined();
+  });
+
+  it("8689-F4: lines 32 and 33 wait while Schedule 3 line 13b (section 1341) is waiting", () => {
+    const facts: TaxFactRow[] = [
+      ...fainFacts,
+      extraFact("other", CLAIM_OF_RIGHT_KEYS.repaid, 5000),
+      extraFact("other", CLAIM_OF_RIGHT_KEYS.method, "credit"),
+    ];
+    const run = evaluate(facts);
+    expect(typeof run.value("form-1040", "line.24")).toBe("number");
+    expect(run.value("form-8689", "0.line.32_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.33_tax_after_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.36_tax_allocated_to_usvi")).toBeUndefined();
+  });
+
+  it("8689-F4: lines 32 and 33 wait while Form 5329 Parts III-IX waits for year-end value", () => {
+    const waitingAccounts: TaxFavoredAccountsFactValue = {
+      coverdellContributions: 3000,
+      // coverdellYearEndValue omitted: Part V tax waits
+    };
+    const facts: TaxFactRow[] = [
+      ...fainFacts,
+      extraFact("retirement", makeTaxFavoredAccountsFactKey("taxpayer"), waitingAccounts),
+    ];
+    const run = evaluate(facts);
+    expect(run.files("form-5329")).toBe(true);
+    expect(run.value("form-8689", "0.line.32_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.33_tax_after_certain_amounts")).toBeUndefined();
+    expect(run.value("form-8689", "0.line.36_tax_allocated_to_usvi")).toBeUndefined();
+  });
+
+  it("8689-F4: lines 32 and 33 wait while Schedule 3 line 13d (deferred section 965) is waiting", () => {
+    const form = {
+      "form-1040.line.11b": 100000,
+      "form-1040.line.24": 5000,
+      "schedule-2.0.line.4_self_employment_tax": 1000,
+    };
+    const info = {
+      filingStatus: "single",
+      taxpayerSSN: "400-00-8689",
+      mustFile: { "schedule-se": { value: false, rule: "test", triggeredByFactKeys: [] } },
+      earnedIncomeCredit: {
+        qualifyingChildren: 0,
+        childrenWithSsn: 0,
+        childrenOpen: false,
+        openDependentKeys: [],
+        selfEmployed: false,
+        statutoryEmployee: false,
+        nonresidentAlien: false,
+        qualifyingChildOfAnother: false,
+        mainHomeInUs: false,
+        claimableAsDependent: false,
+        deniedInEarlierYear: false,
+        barredByIrs: false,
+      },
+      schedule3DeferredSection965Waits: true,
+    } as unknown as Info;
+    expect(line32Of(form, info)).toBeUndefined();
+    expect(line33Of(form, info)).toBeUndefined();
+    expect(line32Of(form, { ...info, schedule3DeferredSection965Waits: false })).toBe(1000);
+    expect(line33Of(form, { ...info, schedule3DeferredSection965Waits: false })).toBe(4000);
   });
 });

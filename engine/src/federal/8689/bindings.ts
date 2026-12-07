@@ -4,7 +4,6 @@
  */
 
 import { defineForm, type FormSpec } from "../../defineForm.js";
-import { sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
@@ -23,7 +22,14 @@ import {
   type Info,
   type Line,
 } from "./allocation.js";
-import { listedText, ratioBoxes, type Form8689PartI, type Form8689PartIV } from "./lines.js";
+import {
+  listedText,
+  partIVPayments,
+  ratioBoxes,
+  type Form8689PartI,
+  type Form8689PartIV,
+  type Form8689PartIVPayments,
+} from "./lines.js";
 import type { Form8689 } from "./types.js";
 
 type Bindings = FormSpec<Form8689, Info>["bindings"];
@@ -59,10 +65,10 @@ const ratioBox =
     return ratioBoxes(ratio)[box];
   };
 
-const answer =
-  (pick: (info: Info) => number | undefined): Binding =>
+const payment =
+  (pick: (payments: Form8689PartIVPayments) => number | undefined): Binding =>
   (_, info) =>
-    info.form8689Answers === undefined ? undefined : pick(info);
+    info.form8689Answers === undefined ? undefined : pick(partIVPayments(info.form8689Answers));
 
 function partIBindings(): Record<string, Binding> {
   return {
@@ -114,8 +120,8 @@ function partIIIBindings(): Record<string, Binding> {
   return {
     // "Enter the amount from the total tax line on your tax return": Form 1040 line 24.
     "0.line.31_total_tax": (form) => form["form-1040.line.24"] as number | undefined,
-    "0.line.32_certain_amounts": (form) => line32Of(form),
-    "0.line.33_tax_after_certain_amounts": (form) => line33Of(form),
+    "0.line.32_certain_amounts": line32Of,
+    "0.line.33_tax_after_certain_amounts": line33Of,
     // "Enter the amount from the adjusted gross income line on your tax return": Form 1040 line 11a.
     "0.line.34_total_agi": (form) => form["form-1040.line.11a"] as number | undefined,
     "0.line.35_usvi_ratio_whole": ratioBox("whole"),
@@ -126,19 +132,11 @@ function partIIIBindings(): Record<string, Binding> {
 
 function partIVBindings(): Record<string, Binding> {
   return {
-    // Lines 37 to 40: the payments to the USVI, as stated (line-37::b01).
-    "0.line.37_usvi_income_tax_withheld": answer((info) => info.form8689Answers?.incomeTaxWithheld),
-    "0.line.38_estimated_tax_payments": answer(
-      (info) => info.form8689Answers?.estimatedTaxPayments,
-    ),
-    "0.line.39_form_4868_payment": answer((info) => info.form8689Answers?.extensionPayment),
-    "0.line.40_total_payments_to_usvi": answer((info) =>
-      sum(
-        info.form8689Answers?.incomeTaxWithheld,
-        info.form8689Answers?.estimatedTaxPayments,
-        info.form8689Answers?.extensionPayment,
-      ),
-    ),
+    // Lines 37 to 40: the payments to the USVI, each rounded to whole dollars and summed (line-37::b01).
+    "0.line.37_usvi_income_tax_withheld": payment((lines) => lines.line37),
+    "0.line.38_estimated_tax_payments": payment((lines) => lines.line38),
+    "0.line.39_form_4868_payment": payment((lines) => lines.line39),
+    "0.line.40_total_payments_to_usvi": payment((lines) => lines.line40),
     "0.line.41_smaller_of_36_or_40": partIV((lines) => lines.line41),
     "0.line.42_overpayment_to_usvi": partIV((lines) => lines.line42),
     "0.line.43_refunded_to_you": partIV((lines) => lines.line43),
