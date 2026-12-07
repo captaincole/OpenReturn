@@ -252,7 +252,11 @@ describe("Form 8933: gaps", () => {
     expect(firstCopy(factsWith({ [FACILITY_KEY]: aggregated })).cells[`${P3}1g_credit_rate`]).toBe(
       17,
     );
-    const annualized = facilityWith({ ...small, annualizedCapture: 13000 });
+    const annualized = facilityWith({
+      ...small,
+      placedInService: "2025-07-01",
+      annualizedCapture: 13000,
+    });
     expect(firstCopy(factsWith({ [FACILITY_KEY]: annualized })).cells[`${P3}1g_credit_rate`]).toBe(
       17,
     );
@@ -361,5 +365,327 @@ describe("Form 8933 → Form 3800 Part III line 1x", () => {
       amount: 100000,
       registrationNumber: "T25-8933-0001",
     });
+  });
+});
+
+describe("Form 8933 & Schedule E law-audit Class 1 rules", () => {
+  const baseIndustrial = {
+    electricityGenerating: false,
+    nature: "ethanol production",
+    emissions: { total: 25000, carbonDioxide: 25000, carbonMonoxide: 0 },
+    aggregated: false,
+  };
+
+  it("8933-F1: electricity generating facility requires 75% capture design capacity confirmation on Form 8933 and made Schedule E", () => {
+    const powerUnverified = facilityWith({
+      directAirCapture: false,
+      industrial: { ...baseIndustrial, electricityGenerating: true },
+      captured: { total: 20000, carbonDioxide: 20000, carbonMonoxide: 0 },
+    });
+    const unverifiedFacts = factsWith({ [FACILITY_KEY]: powerUnverified });
+    expect(isGap(firstCopy(unverifiedFacts).cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(
+      isGap(
+        resolve8933ScheduleEInfo(inputsOf(unverifiedFacts)).form8933ScheduleECopies![0]!.cells[
+          "1.part2.6_credit_allowed_to_claimant"
+        ],
+      ),
+    ).toBe(true);
+
+    const powerVerified = facilityWith({
+      ...powerUnverified,
+      industrial: {
+        ...baseIndustrial,
+        electricityGenerating: true,
+        meets75PercentCaptureDesignCapacity: true,
+      },
+    });
+    const verifiedFacts = factsWith({ [FACILITY_KEY]: powerVerified });
+    expect(firstCopy(verifiedFacts).cells[`${P3}1g_credit_rate`]).toBe(17);
+    expect(
+      resolve8933ScheduleEInfo(inputsOf(verifiedFacts)).form8933ScheduleECopies![0]!.cells[
+        "1.part2.6_credit_allowed_to_claimant"
+      ],
+    ).toBe(1700);
+  });
+
+  it("8933-F2 & 8933-schedule-e-F13: section 45Q(f)(6) requires pre-Feb 9, 2018 placedInService and >= 500,000 MT captured", () => {
+    const lowCaptureF6 = facilityWith({
+      directAirCapture: false,
+      industrial: baseIndustrial,
+      placedInService: "2016-06-01",
+      constructionBegan: "2015-01-01",
+      section45QF6Election: true,
+      captured: { total: 20000, carbonDioxide: 20000, carbonMonoxide: 0 },
+      financing: undefined,
+    });
+    const lowFacts = factsWith({ [FACILITY_KEY]: lowCaptureF6 });
+    expect(isGap(firstCopy(lowFacts).cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(
+      isGap(
+        resolve8933ScheduleEInfo(inputsOf(lowFacts)).form8933ScheduleECopies![0]!.cells[
+          "1.part2.6_credit_allowed_to_claimant"
+        ],
+      ),
+    ).toBe(true);
+
+    const post2018F6 = facilityWith({
+      ...lowCaptureF6,
+      placedInService: "2024-06-01",
+      captured: { total: 500000, carbonDioxide: 500000, carbonMonoxide: 0 },
+    });
+    const postFacts = factsWith({ [FACILITY_KEY]: post2018F6 });
+    expect(isGap(firstCopy(postFacts).cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(
+      isGap(
+        resolve8933ScheduleEInfo(inputsOf(postFacts)).form8933ScheduleECopies![0]!.cells[
+          "1.part2.6_credit_allowed_to_claimant"
+        ],
+      ),
+    ).toBe(true);
+
+    const validF6 = facilityWith({
+      ...lowCaptureF6,
+      captured: { total: 500000, carbonDioxide: 500000, carbonMonoxide: 0 },
+    });
+    const validFacts = factsWith({ [FACILITY_KEY]: validF6 });
+    expect(firstCopy(validFacts).cells[`${P3}1g_credit_rate`]).toBe(46.96);
+    expect(
+      resolve8933ScheduleEInfo(inputsOf(validFacts)).form8933ScheduleECopies![0]!.cells[
+        "1.part2.6_credit_allowed_to_claimant"
+      ],
+    ).toBe(4696);
+  });
+
+  it("8933-F3: underground CO2 production well without both exception and engineer letter guards Part III and made Schedule E", () => {
+    const uncertifiedWell = facilityWith({
+      directAirCapture: false,
+      industrial: {
+        ...baseIndustrial,
+        undergroundDeposits: {
+          productionWell: true,
+          commerciallyViableException: true,
+          engineerLetterAttached: false,
+        },
+      },
+      captured: { total: 20000, carbonDioxide: 20000, carbonMonoxide: 0 },
+    });
+    const uncertFacts = factsWith({ [FACILITY_KEY]: uncertifiedWell });
+    expect(isGap(firstCopy(uncertFacts).cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(
+      isGap(
+        resolve8933ScheduleEInfo(inputsOf(uncertFacts)).form8933ScheduleECopies![0]!.cells[
+          "1.part2.6_credit_allowed_to_claimant"
+        ],
+      ),
+    ).toBe(true);
+
+    const certifiedWell = facilityWith({
+      ...uncertifiedWell,
+      industrial: {
+        ...baseIndustrial,
+        undergroundDeposits: {
+          productionWell: true,
+          commerciallyViableException: true,
+          engineerLetterAttached: true,
+        },
+      },
+    });
+    expect(
+      firstCopy(factsWith({ [FACILITY_KEY]: certifiedWell })).cells[`${P3}1g_credit_rate`],
+    ).toBe(17);
+  });
+
+  it("8933-F4: byAnother tons without contractingParties guards that path's credit lines", () => {
+    const noContract = facilityWith({
+      contractingParties: false,
+      disposal: { measured: 1200, byYou: 0, byAnother: 1200 },
+      injection: undefined,
+      utilization: undefined,
+    });
+    const copy = firstCopy(factsWith({ [FACILITY_KEY]: noContract }));
+    expect(copy.cells["2.part2.3_ensured_disposal_or_use"]).toBe(false);
+    expect(isGap(copy.cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(isGap(copy.cells[`${P4}9_add_lines_6_7f_8`])).toBe(true);
+  });
+
+  it("8933-F5: made election tons exceeding byAnother guards Part III credit lines and floors line 1f at zero", () => {
+    const salineFact = base.facts.find((fact) => fact.key === SALINE_ELECTION_KEY)!;
+    const facts = factsWith({
+      [FACILITY_KEY]: facilityWith({ disposal: { measured: 1000, byYou: 900, byAnother: 50 } }),
+      [SALINE_ELECTION_KEY]: {
+        ...(salineFact.value as object),
+        claimantTons: 1200,
+        tonsAllowed: 1100,
+      },
+    });
+    const copy = firstCopy(facts);
+    expect(copy.cells[`${P3}1f_net_tons_stored`]).toBe("0");
+    expect(isGap(copy.cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(isGap(copy.cells[`${P4}9_add_lines_6_7f_8`])).toBe(true);
+    expect(isGap(carbonOxideSourcesOf(inputsOf(facts)).sources[0]?.credit.amount)).toBe(true);
+  });
+
+  it("8933-F6: 80/20 rule fails when preexisting FMV exceeds 20% of total (not subtracting pipelineInvestment) or figures missing", () => {
+    const failed8020 = facilityWith({
+      additionalEquipment: {
+        eightyTwentyRule: true,
+        newEquipmentInvestment: 500000,
+        preexistingEquipmentValue: 500000,
+      },
+    });
+    const failedFacts = factsWith({ [FACILITY_KEY]: failed8020 });
+    expect(isGap(firstCopy(failedFacts).cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(
+      isGap(
+        resolve8933ScheduleEInfo(inputsOf(failedFacts)).form8933ScheduleECopies![0]!.cells[
+          "1.part2.6_credit_allowed_to_claimant"
+        ],
+      ),
+    ).toBe(true);
+
+    const missing8020 = facilityWith({
+      additionalEquipment: { eightyTwentyRule: true },
+    });
+    expect(
+      isGap(firstCopy(factsWith({ [FACILITY_KEY]: missing8020 })).cells[`${P3}1h_tons_times_rate`]),
+    ).toBe(true);
+
+    const passingWithPipeline = facilityWith({
+      additionalEquipment: {
+        eightyTwentyRule: true,
+        newEquipmentInvestment: 800000,
+        preexistingEquipmentValue: 200000,
+        pipelineInvestment: 300000,
+      },
+    });
+    expect(
+      firstCopy(factsWith({ [FACILITY_KEY]: passingWithPipeline })).cells[`${P3}1g_credit_rate`],
+    ).toBe(36);
+  });
+
+  it("8933-F7: annualizedCapture does not bypass capture minimum when placedInService is before 2025", () => {
+    const priorYear = facilityWith({
+      directAirCapture: false,
+      industrial: baseIndustrial,
+      placedInService: "2023-06-01",
+      captured: { total: 6000, carbonDioxide: 6000, carbonMonoxide: 0 },
+      annualizedCapture: 15000,
+    });
+    expect(
+      isGap(firstCopy(factsWith({ [FACILITY_KEY]: priorYear })).cells[`${P3}1g_credit_rate`]),
+    ).toBe(true);
+  });
+
+  it("8933-F8: subcontractor or zero-ton made election does not answer Yes on Part I line 27 or Part II box 4", () => {
+    const salineFact = base.facts.find((fact) => fact.key === SALINE_ELECTION_KEY)!;
+    const subFacts = factsWith({
+      [ALGAE_ELECTION_KEY]: undefined,
+      [SALINE_ELECTION_KEY]: { ...(salineFact.value as object), claimantNotSubcontractor: false },
+    });
+    const subCopy = firstCopy(subFacts);
+    expect(subCopy.cells["1.line.27_elect_parties_claim_credit_no"]).toBe(true);
+    expect(subCopy.cells["1.line.27_elect_parties_claim_credit_yes"]).toBeUndefined();
+    expect(subCopy.cells["2.part2.4_elected_allow_another_taxpayer"]).toBe(false);
+
+    const zeroFacts = factsWith({
+      [ALGAE_ELECTION_KEY]: undefined,
+      [SALINE_ELECTION_KEY]: { ...(salineFact.value as object), tonsAllowed: 0 },
+    });
+    const zeroCopy = firstCopy(zeroFacts);
+    expect(zeroCopy.cells["1.line.27_elect_parties_claim_credit_no"]).toBe(true);
+    expect(zeroCopy.cells["2.part2.4_elected_allow_another_taxpayer"]).toBe(false);
+  });
+
+  it("8933-F18: Form 8933 Part III line 3h caps utilized displaced tons at facility.captured.total", () => {
+    const overUtilized = facilityWith({
+      directAirCapture: false,
+      industrial: baseIndustrial,
+      captured: { total: 15000, carbonDioxide: 15000, carbonMonoxide: 0 },
+      disposal: undefined,
+      injection: undefined,
+      utilization: { measured: 20000, byYou: 0, byAnother: 20000, displacementFactor: 0.9 },
+      financing: undefined,
+    });
+    const facts = factsWith({
+      [FACILITY_KEY]: overUtilized,
+      [SALINE_ELECTION_KEY]: undefined,
+      [ALGAE_ELECTION_KEY]: undefined,
+    });
+    const copy = firstCopy(facts);
+    expect(copy.cells[`${P4}3h_multiply_3f_by_3g`]).toBe("15,000");
+    expect(copy.cells[`${P4}3j_multiply_3h_by_3i`]).toBe(180000);
+    expect(copy.cells[`${P4}3k_increased_credit_amount`]).toBe(900000);
+  });
+
+  it("8933-schedule-e-F1: tonsAllowed exceeding claimantTons (or < 0) guards Schedule E Part II lines 4-8", () => {
+    const salineFact = base.facts.find((fact) => fact.key === SALINE_ELECTION_KEY)!;
+    const overFacts = factsWith({
+      [SALINE_ELECTION_KEY]: {
+        ...(salineFact.value as object),
+        claimantTons: 300,
+        tonsAllowed: 400,
+      },
+    });
+    const copy = resolve8933ScheduleEInfo(inputsOf(overFacts)).form8933ScheduleECopies![0]!;
+    expect(isGap(copy.cells["1.part2.4_tons_allowed_to_claimant"])).toBe(true);
+    expect(isGap(copy.cells["1.part2.6_credit_allowed_to_claimant"])).toBe(true);
+    expect(isGap(copy.cells["1.part2.7_tons_not_allowed_to_claimant"])).toBe(true);
+    expect(isGap(copy.cells["1.part2.8_credit_retained_by_electing_taxpayer"])).toBe(true);
+
+    const negFacts = factsWith({
+      [SALINE_ELECTION_KEY]: { ...(salineFact.value as object), tonsAllowed: -10 },
+    });
+    const negCopy = resolve8933ScheduleEInfo(inputsOf(negFacts)).form8933ScheduleECopies![0]!;
+    expect(isGap(negCopy.cells["1.part2.6_credit_allowed_to_claimant"])).toBe(true);
+  });
+
+  it("8933-schedule-e-F2: made Schedule E checks captureMinimumGap on linked facility", () => {
+    const belowMin = facilityWith({
+      directAirCapture: false,
+      industrial: baseIndustrial,
+      captured: { total: 5000, carbonDioxide: 5000, carbonMonoxide: 0 },
+    });
+    const copy = resolve8933ScheduleEInfo(inputsOf(factsWith({ [FACILITY_KEY]: belowMin })))
+      .form8933ScheduleECopies![0]!;
+    expect(isGap(copy.cells["1.part2.6_credit_allowed_to_claimant"])).toBe(true);
+    expect(isGap(copy.cells["1.part2.8_credit_retained_by_electing_taxpayer"])).toBe(true);
+  });
+
+  it("8933-schedule-e-F3: made Schedule E falls back to facility coordinates and waits if both address and coordinates are absent", () => {
+    const coordOnly = facilityWith({
+      address: undefined,
+      coordinates: { latitude: 31.9973, longitude: -102.0779 },
+    });
+    const coordInfo = resolve8933ScheduleEInfo(inputsOf(factsWith({ [FACILITY_KEY]: coordOnly })));
+    expect(
+      coordInfo.form8933ScheduleECopies![0]!.cells["0.part1.4_capture_facility_location"],
+    ).toBe("31.9973, -102.0779");
+    expect(coordInfo.missingInputs?.["form-8933-schedule-e"]).toEqual([]);
+
+    const noLoc = facilityWith({ address: undefined, coordinates: undefined });
+    const waitInfo = resolve8933ScheduleEInfo(inputsOf(factsWith({ [FACILITY_KEY]: noLoc })));
+    expect(waitInfo.missingInputs?.["form-8933-schedule-e"]).toContain(SALINE_ELECTION_KEY);
+  });
+
+  it("8933-schedule-e-F17: made election with ownsEquipment: false guards Schedule E Part II and is excluded from tonsAllowedToOthers", () => {
+    const nonOwner = facilityWith({ ownsEquipment: false, authorityForClaiming: "Operator" });
+    const facts = factsWith({ [FACILITY_KEY]: nonOwner });
+    const schedE = resolve8933ScheduleEInfo(inputsOf(facts)).form8933ScheduleECopies![0]!;
+    expect(isGap(schedE.cells["1.part2.6_credit_allowed_to_claimant"])).toBe(true);
+    expect(firstCopy(facts).cells[`${P3}1e_tons_credit_allowed_to_another`]).toBeUndefined();
+  });
+
+  it("8933-schedule-e-F19: made utilization election exceeding own.captured.total guards Schedule E Part II", () => {
+    const algaeFact = base.facts.find((fact) => fact.key === ALGAE_ELECTION_KEY)!;
+    const facts = factsWith({
+      [ALGAE_ELECTION_KEY]: {
+        ...(algaeFact.value as object),
+        claimantTons: 2000,
+        tonsAllowed: 1700,
+      },
+    });
+    const [, algae] = resolve8933ScheduleEInfo(inputsOf(facts)).form8933ScheduleECopies!;
+    expect(isGap(algae!.cells["1.part2.6_credit_allowed_to_claimant"])).toBe(true);
   });
 });

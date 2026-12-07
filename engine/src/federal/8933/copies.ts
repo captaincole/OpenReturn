@@ -18,9 +18,7 @@
 import {
   getCarbonOxideElectionFacts,
   getCarbonOxideFacilityFacts,
-  getCarbonOxideOperatorFacts,
   getCarbonOxideStorageOwnerFacts,
-  getCarbonOxideUtilizationFacts,
   type CarbonOxideFacilityFact,
 } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
@@ -36,12 +34,20 @@ import {
   type CellValue,
   type FormCopy,
 } from "./cells.js";
+import {
+  facilityLcaApproved,
+  filedOperatorFacts,
+  filedUtilizationFacts,
+  hasCompleteApprovedScheduleF,
+  hasUnreportedNegativeStorage,
+  NEGATIVE_STORED_RECAPTURE_GAP,
+} from "./certifications.js";
 import { electionFigures, receivedElections } from "./election.js";
 import { electedCreditLines, type ElectionRow } from "./lines.js";
 import { facilityPartsIAndII, waitsForPwa } from "./partI.js";
 import { facilityPartIII, PAGE_4 } from "./partIII.js";
 import { AFTER_2022_FROM } from "./rates.js";
-import { recaptureEvents, recaptureOnLine10 } from "./recapture.js";
+import { activeRecaptureEvents, recaptureGapOf, recaptureOnLine10 } from "./recapture.js";
 
 export const CLAIMANT_COPY = "claimant";
 export const PASS_THROUGH_COPY = "pass_through";
@@ -59,18 +65,26 @@ const STATEMENT_GAP =
   "The K-1 prints STMT for the carbon oxide sequestration credit, and the K-1 fact does not hold the amount.";
 
 /* Line 10 of a facility: what site owners reported to the taxpayer as supplier, and the taxpayer's own Schedules D for it. */
-function facilityRecapture(inputs: ResolverInputs, fact: CarbonOxideFacilityFact) {
+function facilityRecapture(inputs: ResolverInputs, fact: CarbonOxideFacilityFact): CellValue {
   const reported = (fact.value.recapturesReported ?? []).map((each) => each.amount);
-  const own = recaptureEvents(inputs)
-    .filter(({ value }) => value.facilityKey === fact.key)
-    .map(({ value }) => recaptureOnLine10(value));
+  const ownEvents = activeRecaptureEvents(inputs).filter(
+    ({ value }) => value.facilityKey === fact.key,
+  );
+  for (const { value } of ownEvents) {
+    const gap = recaptureGapOf(value);
+    if (gap !== undefined) return unsupported(gap);
+  }
+  if (!claimantCopyFiles(inputs) && hasUnreportedNegativeStorage(inputs)) {
+    return unsupported(NEGATIVE_STORED_RECAPTURE_GAP);
+  }
+  const own = ownEvents.map(({ value }) => recaptureOnLine10(value));
   return roundDollars(sumOrBlank(...reported, ...own));
 }
 
 /* One facility's Form 8933. */
 export function facilityCopy(inputs: ResolverInputs, fact: CarbonOxideFacilityFact): FormCopy {
   const { key, value } = fact;
-  const electsForOthers = electsForOthersAt(inputs, key);
+  const electsForOthers = electsForOthersAt(inputs, key, value.ownsEquipment);
   const partIII = facilityPartIII(inputs, key, value);
   const electiveTooEarly =
     value.electivePayment !== undefined && value.placedInService < AFTER_2022_FROM;
@@ -81,7 +95,7 @@ export function facilityCopy(inputs: ResolverInputs, fact: CarbonOxideFacilityFa
   return {
     key,
     cells: {
-      ...facilityPartsIAndII(value, electsForOthers),
+      ...facilityPartsIAndII(value, electsForOthers, facilityLcaApproved(inputs, value)),
       ...partIII.cells,
       ...withPrefix(PAGE_4, lines),
     },
@@ -89,10 +103,19 @@ export function facilityCopy(inputs: ResolverInputs, fact: CarbonOxideFacilityFa
   };
 }
 
-/* The taxpayer made a Schedule E for the facility (line 27). */
-const electsForOthersAt = (inputs: ResolverInputs, facilityKey: string): boolean =>
+/* The taxpayer made a valid Schedule E for the facility (line 27). */
+const electsForOthersAt = (
+  inputs: ResolverInputs,
+  facilityKey: string,
+  ownsEquipment: boolean,
+): boolean =>
+  ownsEquipment &&
   getCarbonOxideElectionFacts(inputs.facts).some(
-    ({ value }) => value.role === "made" && value.facilityKey === facilityKey,
+    ({ value }) =>
+      value.role === "made" &&
+      value.facilityKey === facilityKey &&
+      value.claimantNotSubcontractor &&
+      value.tonsAllowed > 0,
   );
 
 /* The rows of line 7 from the received copies; a gap for a copy with no rate. */
@@ -149,32 +172,47 @@ function line7Cells(inputs: ResolverInputs): { cells: Cells; line7f: CellValue }
 /* The claimant copy files for received elections, for the recapture of credits that came by election, or for a schedule with no facility copy. */
 function claimantCopyFiles(inputs: ResolverInputs): boolean {
   if (receivedElections(inputs).length > 0) return true;
-  if (recaptureEvents(inputs).some(({ value }) => value.facilityKey === undefined)) return true;
+  if (activeRecaptureEvents(inputs).some(({ value }) => value.facilityKey === undefined)) {
+    return true;
+  }
   if (getCarbonOxideFacilityFacts(inputs.facts).length > 0) return false;
   return (
     getCarbonOxideStorageOwnerFacts(inputs.facts).length > 0 ||
-    getCarbonOxideOperatorFacts(inputs.facts).length > 0 ||
-    getCarbonOxideUtilizationFacts(inputs.facts).length > 0
+    filedOperatorFacts(inputs).length > 0 ||
+    filedUtilizationFacts(inputs).length > 0
   );
+}
+
+/* Line 10 of the claimant copy: Schedules D without a facilityKey, or gap on invalid recapture / unreported negative storage. */
+function claimantRecapture(inputs: ResolverInputs): CellValue {
+  const events = activeRecaptureEvents(inputs).filter(
+    ({ value }) => value.facilityKey === undefined,
+  );
+  for (const { value } of events) {
+    const gap = recaptureGapOf(value);
+    if (gap !== undefined) return unsupported(gap);
+  }
+  if (hasUnreportedNegativeStorage(inputs)) {
+    return unsupported(NEGATIVE_STORED_RECAPTURE_GAP);
+  }
+  const amounts = events.map(({ value }) => recaptureOnLine10(value));
+  return roundDollars(sumOrBlank(...amounts));
 }
 
 /* The claimant copy: Part II, lines 7 to 10. */
 export function claimantCopy(inputs: ResolverInputs): FormCopy | undefined {
   if (!claimantCopyFiles(inputs)) return undefined;
   const line7 = line7Cells(inputs);
-  const recapture = recaptureEvents(inputs)
-    .filter(({ value }) => value.facilityKey === undefined)
-    .map(({ value }) => recaptureOnLine10(value));
   const partII: Cells = {
-    // Line 1: a utilization facility files Schedule F only with its LCA approval letter (irs-8933-schf-face-2025::sec::face-part-i-2::b03, line 10).
-    "1_lca_approved_by_irs": getCarbonOxideUtilizationFacts(inputs.facts).length > 0,
+    // Line 1: a utilization facility files Schedule F only with its IRS LCA approval letter and complete certifications.
+    "1_lca_approved_by_irs": hasCompleteApprovedScheduleF(inputs),
     "3_ensured_disposal_or_use": true,
     "5_another_taxpayer_elected_allow_you": receivedElections(inputs).length > 0,
   };
   const lines: Cells = {
     ...line7.cells,
     [LINE_9]: typeof line7.line7f === "object" ? line7.line7f : sumOrBlank(line7.line7f),
-    [LINE_10]: roundDollars(sumOrBlank(...recapture)),
+    [LINE_10]: claimantRecapture(inputs),
   };
   return {
     key: CLAIMANT_COPY,

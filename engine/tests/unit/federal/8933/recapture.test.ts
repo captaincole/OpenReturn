@@ -108,4 +108,27 @@ describe("Schedule D look-back edges", () => {
     expect(figures.line8E).toBe(601400);
     expect(recaptureOnLine10(value)).toBe(601400);
   });
+
+  it("8933-schedule-d-F1: recaptureOnLine10 normalizes TIN hyphens when matching supplier EIN to owner TIN", () => {
+    const value = event(0, 190000, [90000, 100000, 100000], "000000020");
+    expect(recaptureOnLine10(value)).toBe(5467300);
+  });
+
+  it("8933-schedule-d-F2: supplierRecapture floors column (h) otherTons at 0 so row 8A never reduces row 8B in line 8G", () => {
+    const value = event(0, 300, [4000, 0, 0], "00-0000010");
+    value.suppliers[0]!.years[0] = { yourTons: 300, rate: 30, electedTons: 500 };
+    const figures = supplierRecapture(recapturePartII(value), value, value.suppliers[0]!);
+    expect(figures.rows[0]!.otherTons).toBe(0);
+    expect(figures.rows[0]!.otherCredit).toBe(0);
+    // Row 8B has 100,000 * $27.61 = $2,761,000; row 8A must not reduce it below $2,761,000.
+    expect(figures.line8G).toBe(2761000);
+  });
+
+  it("8933-schedule-d-F3: recaptureEventOccurred is false when monitoring ended, limited exception applies, or no prior credit was claimed", () => {
+    const baseEvent = event(0, 10000, [90000, 100000, 100000], "00-0000010");
+    expect(recaptureEventOccurred(baseEvent)).toBe(true);
+    expect(recaptureEventOccurred({ ...baseEvent, monitoringEnded: true })).toBe(false);
+    expect(recaptureEventOccurred({ ...baseEvent, limitedException: true })).toBe(false);
+    expect(recaptureEventOccurred({ ...baseEvent, priorCreditClaimed: false })).toBe(false);
+  });
 });

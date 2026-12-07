@@ -55,8 +55,8 @@ export interface CarbonOxideStorageOwnerFactValue {
   };
   /* Line 8: the supplier's EIN is the owner's. */
   ownerWasSupplier: boolean;
-  /* Lines 9 and 10, unless line 8: the binding written contract and its date (YYYY-MM-DD). */
-  bindingContract?: { attested: boolean; date: string };
+  /* Lines 9 and 10, unless line 8: the binding written contract and its date (YYYY-MM-DD, when attested). */
+  bindingContract?: { attested: boolean; date?: string };
   /* Lines 11 and 12: qualified carbon oxide received from the supplier, and stored. */
   qualifiedReceived: number;
   qualifiedStored: number;
@@ -143,8 +143,8 @@ export interface UtilizationSupplierCertification {
   };
   /* Line 8. */
   ownerWasSupplier: boolean;
-  /* Lines 9 and 10, unless line 8. */
-  bindingContract?: { attested: boolean; date: string };
+  /* Lines 9 and 10, unless line 8 (date required when attested). */
+  bindingContract?: { attested: boolean; date?: string };
   /* Lines 11 to 13, metric tons. */
   qualifiedReceived: number;
   qualifiedUtilized: number;

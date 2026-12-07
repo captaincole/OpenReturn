@@ -39,6 +39,13 @@ export interface CarbonOxideUtilizationTonnage extends CarbonOxideTonnage {
 export interface CarbonOxideIndustrialFacility {
   /* Line 9. */
   electricityGenerating: boolean;
+  /*
+   * IRC § 45Q(d)(2)(B)(ii): for an electricity generating facility, the carbon
+   * capture equipment for the applicable electric generating unit has a capture
+   * design capacity of not less than 75% of the baseline carbon oxide
+   * production of the unit.
+   */
+  meets75PercentCaptureDesignCapacity?: boolean;
   /* Line 11: the nature of a facility that is neither electricity generating nor DAC ("ethanol production"). */
   nature?: string;
   /*

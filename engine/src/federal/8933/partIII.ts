@@ -20,6 +20,7 @@ import {
   type Cells,
   type CellValue,
 } from "./cells.js";
+import { ownPathCertificationGap } from "./certifications.js";
 import { tonsAllowedToOthers } from "./election.js";
 import {
   bondReduction,
@@ -30,7 +31,10 @@ import {
   type PathLines,
 } from "./lines.js";
 import { meetsIncreasedAmount } from "./partI.js";
+import { captureMinimumGap, facilityQualificationGap } from "./qualification.js";
 import { AFTER_2022_FROM, rateOf, rateTierOf } from "./rates.js";
+
+export { captureMinimumGap };
 
 export const PAGE_3 = "2.part3.";
 export const PAGE_4 = "3.part3.";
@@ -88,30 +92,11 @@ export const LINE_6 = "6_subtract_5d_from_4";
 const PRE_2023_BOND_GAP =
   "For a facility placed in service before 2023, tax-exempt bond financing reduces the credit under the section 142 coordination rule, by up to 50% (irs-8933-inst-2025::sec::coordination-with-section-142-bond::b01), and the form has no line for it.";
 
-/*
- * A qualified facility "captures not less than" 1,000 metric tons a year (a
- * DAC facility), 18,750 (an electricity generating facility) or 12,500 (any
- * other facility) (irs-8933-inst-2025::sec::how-to-figure-the-credit::b13).
- */
-const CAPTURE_MINIMUM = { directAirCapture: 1000, electricityGenerating: 18750, other: 12500 };
+const NO_CONTRACTING_PARTIES_GAP =
+  "Carbon oxide disposed of, injected, or utilized by another person qualifies for the credit only if the taxpayer contractually ensures it under a binding written contract (Part I line 26; IRC § 45Q(f)(3)(A)(ii); 26 CFR § 1.45Q-1(h)(1)-(2)).";
 
-/*
- * The gap of a facility that captured fewer tons than its minimum. Line 15's
- * aggregation of several facilities meets the threshold together
- * (irs-8933-face-2025::sec::face-part-i::b03), and line 25a's annualized
- * first-year amount stands for the year's capture (face-part-i::b05).
- */
-function captureMinimumGap(facility: CarbonOxideFacilityFactValue): string | undefined {
-  if (facility.industrial?.aggregated === true) return undefined;
-  const minimum = facility.directAirCapture
-    ? CAPTURE_MINIMUM.directAirCapture
-    : facility.industrial?.electricityGenerating === true
-      ? CAPTURE_MINIMUM.electricityGenerating
-      : CAPTURE_MINIMUM.other;
-  const captured = facility.annualizedCapture ?? facility.captured.total;
-  if (captured >= minimum) return undefined;
-  return `The facility captured ${captured} metric tons, fewer than the ${minimum} a qualified facility of its type captures during the tax year (irs-8933-inst-2025::sec::how-to-figure-the-credit::b13), so no credit is allowed unless the facility is aggregated with others (line 15) or its first-year amount is annualized (line 25a).`;
-}
+const EXCESS_ELECTED_TONS_GAP =
+  "Metric tons elected to other parties (lines 1e, 2e, or 3e) cannot exceed metric tons disposed of, injected, or utilized by another person (lines 1c, 2c, or 3c) or total metric tons (lines 1d, 2d, or 3d) (IRC § 45Q(f)(3)(B)).";
 
 /* The tons of lines a to f, printed. */
 function tonCells(keys: string[], lines: PathLines): Cells {
@@ -139,6 +124,7 @@ interface PathFigures {
 
 /* One path's lines, the rate's gap on its rate and credit lines, blank credit lines while line 33 waits. */
 function pathCells(
+  inputs: ResolverInputs,
   facility: CarbonOxideFacilityFactValue,
   path: CarbonOxidePath,
   tons: CarbonOxideTonnage,
@@ -156,11 +142,19 @@ function pathCells(
           facility.utilization.displacementFactor,
           rate,
           increased === true,
+          facility.captured.total,
         )
       : storagePathLines(tons, allowed, rate, increased === true);
   const cells = tonCells(keys, lines);
   const rateKeys = path === "utilization" ? keys.slice(9) : keys.slice(6);
-  const gap = typeof tier === "object" ? tier.gap : captureMinimumGap(facility);
+  const gap =
+    (typeof tier === "object" ? tier.gap : undefined) ??
+    facilityQualificationGap(facility) ??
+    (tons.byAnother > 0 && !facility.contractingParties ? NO_CONTRACTING_PARTIES_GAP : undefined) ??
+    (allowed !== undefined && (allowed < 0 || allowed > tons.byAnother || allowed > lines.d)
+      ? EXCESS_ELECTED_TONS_GAP
+      : undefined) ??
+    ownPathCertificationGap(inputs, path, tons);
   if (gap !== undefined) {
     return {
       cells: { ...cells, ...gapCells(rateKeys, unsupported(gap)) },
@@ -226,7 +220,7 @@ export function facilityPartIII(
   const figured = paths.flatMap(([path, tons]) =>
     tons === undefined
       ? []
-      : [pathCells(facility, path, tons, tonsAllowedToOthers(inputs, key, path))],
+      : [pathCells(inputs, facility, path, tons, tonsAllowedToOthers(inputs, key, path))],
   );
   const page3: Cells = {};
   const page4: Cells = {};
