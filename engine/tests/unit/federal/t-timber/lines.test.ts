@@ -20,6 +20,7 @@ import {
 } from "../../../../src/federal/t-timber/format.js";
 import { LAND_BELOW_ZERO, landLines } from "../../../../src/federal/t-timber/land.js";
 import {
+  DEPLETION_NO_FMV_DECREASE,
   DEPLETION_NO_QUANTITY,
   DEPLETION_TOO_MUCH,
   depletionLines,
@@ -28,6 +29,7 @@ import {
   standSplit,
   type DepletionLines,
 } from "../../../../src/federal/t-timber/lines.js";
+import { reforestationLines } from "../../../../src/federal/t-timber/reforestation.js";
 import { saleLines, type SaleLines } from "../../../../src/federal/t-timber/sales.js";
 import { roundDollars } from "../../../../src/money.js";
 
@@ -109,6 +111,7 @@ describe("Part II limits", () => {
       cut: 100,
       disposed: 200,
       lost: 50,
+      fmvDecrease: 5000,
     });
     expect(lines.line15a).toBe(350);
     expect([lines.line10, lines.line12, lines.line14]).toEqual([10000, 20000, 5000]);
@@ -135,6 +138,12 @@ describe("Part II limits", () => {
     );
   });
 
+  it("losing timber without a stated FMV decrease is a gap", () => {
+    expect(depletionLines({ priorQuantity: 1000, priorBasis: 100000, lost: 50 })).toBe(
+      DEPLETION_NO_FMV_DECREASE,
+    );
+  });
+
   it("an account with nothing removed has no line 8 when it has no quantity, and 0 removed", () => {
     const lines = figured({ priorQuantity: 0, priorBasis: 0 });
     expect(lines.line8).toBeUndefined();
@@ -144,11 +153,11 @@ describe("Part II limits", () => {
 
 describe("Part II line 14 (irs-t-timber-inst-2025::sec::lines-1-through-6::b01)", () => {
   it("is the decrease in FMV when it is less than the basis of the timber lost (t-timber-4)", () => {
-    expect(line14(4600, 3000, 100000)).toBe(3000);
+    expect(line14(3000, 100000)).toBe(3000);
   });
 
-  it("is the basis of the timber lost when no decrease in FMV is stated", () => {
-    expect(line14(4600, undefined, 100000)).toBe(4600);
+  it("is 0 when no decrease in FMV is stated", () => {
+    expect(line14(undefined, 100000)).toBe(0);
   });
 
   it("a smaller decrease leaves the rest of the basis in the account (t-timber-4)", () => {
@@ -157,12 +166,12 @@ describe("Part II line 14 (irs-t-timber-inst-2025::sec::lines-1-through-6::b01)"
   });
 
   it("is the decrease in FMV when it is more than the basis of the timber lost", () => {
-    expect(line14(4600, 6500, 100000)).toBe(6500);
+    expect(line14(6500, 100000)).toBe(6500);
   });
 
   it("is never more than the block's basis left", () => {
-    expect(line14(4600, 90000, 20000)).toBe(20000);
-    expect(line14(4600, undefined, -5)).toBe(0);
+    expect(line14(90000, 20000)).toBe(20000);
+    expect(line14(undefined, -5)).toBe(0);
   });
 });
 
@@ -199,6 +208,25 @@ describe("Part IV split (irs-t-timber-inst-2025::sec::line-4a::b01)", () => {
   it("a property that elects neither capitalizes, on neither line", () => {
     expect(standSplit(stand(14000, false, false), 10000)).toEqual({ expensed: 0, amortized: 0 });
     expect(standSplit(stand(14000, true, false), 10000)).toEqual({ expensed: 10000, amortized: 0 });
+  });
+
+  it("unknown filing status still computes lines 4a and 4b for 194(a)-only and capitalized-only stands", () => {
+    const amortOnly = {
+      standId: "QTP-A",
+      heldFor: "investment" as const,
+      activities: [{ kind: "Planting", acres: 20, expenditures: 15000, reforestation: true }],
+      elects194bDeduction: false,
+      elects194aAmortization: true,
+    };
+    expect(reforestationLines([amortOnly], undefined)).toMatchObject({
+      line4a: 0,
+      line4b: 15000,
+    });
+    const capOnly = { ...amortOnly, elects194aAmortization: false };
+    expect(reforestationLines([capOnly], undefined)).toMatchObject({
+      line4a: 0,
+      line4b: 0,
+    });
   });
 });
 

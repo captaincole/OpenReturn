@@ -25,7 +25,7 @@ export interface ReforestationLines {
   line2Expenditures: number;
   line3Acres: number;
   line3Expenses: number;
-  /* Lines 4a and 4b: undefined while the filing status is unknown (the $5,000 limit). */
+  /* Lines 4a and 4b: undefined while a section 194(b) property waits for the filing status. */
   line4a?: number;
   line4b?: number;
   /* Each property's split, in the order of the facts. */
@@ -73,8 +73,8 @@ export function reforestationLines(
     line3Acres: sum(...reforestationRows.map((activity) => activity.acres)),
     line3Expenses: sum(...stands.map(reforestationOf)),
   };
-  if (marriedFilingSeparately === undefined) return totals;
-  const limit = section194bLimit(marriedFilingSeparately);
+  if (marriedFilingSeparately === undefined && needsFilingStatus(stands)) return totals;
+  const limit = section194bLimit(marriedFilingSeparately ?? false);
   const splits = stands.map((stand) =>
     standSplit(
       {
