@@ -16,6 +16,7 @@ import {
   CA_AMT_KEYS,
   CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
   CA_ENTERPRISE_ZONE_KEYS,
+  CA_PRISON_INMATE_LABOR_KEYS,
   makeCaFilmCreditFactKey,
   makeCaRefundableCreditElectionFactKey,
   makeOtherStateTaxFactKey,
@@ -260,7 +261,50 @@ describe("3805z-F2: line 1d and Schedule Z col. (g) guard on Schedule P + FTB 38
     expect(run.reason(ezField("0.line.1d_credit_elected_refundable"))).toMatch(/\$5,000,000/);
     expect(run.isGap(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(true);
     expect(run.reason(ezField("1.line.8_hiring_credit_row_b_col_g"))).toMatch(/\$5,000,000/);
-    // FTB 3870 sees line 1d's gap rather than reading a hardcoded 0 (no silent omission or figuredAndStated error).
+    // FTB 3870 sees 3805Z's OVER_BUSINESS_CREDIT_LIMIT gap rather than reading a hardcoded 0 (no silent omission or figuredAndStated error).
+    expect(run.value("form-3870.0.line.2_election_refundable_credit_amount")).toBeUndefined();
+    expect(run.reason("form-3870.0.line.2_election_refundable_credit_amount")).toMatch(
+      /ca-3805z-booklet-2025::sec::general-information::b02/,
+    );
+  });
+
+  it("without FTB 3541, FTB 3870 directly cites form-3805z line 1d as its gap", () => {
+    const utah = factOf(seonidScenario.facts, makeOtherStateTaxFactKey("ut"))!;
+    const facts = highTaxBaseFacts([
+      utah,
+      row(
+        "state_local_tax",
+        CA_PRISON_INMATE_LABOR_KEYS.carryover,
+        4_000_000,
+        seonidScenario.userId,
+        seonidScenario.taxYear,
+      ),
+      row(
+        "state_local_tax",
+        CA_PRISON_INMATE_LABOR_KEYS.qualifyingWages,
+        { wages: 0 },
+        seonidScenario.userId,
+        seonidScenario.taxYear,
+      ),
+      row(
+        "state_local_tax",
+        CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
+        true,
+        seonidScenario.userId,
+        seonidScenario.taxYear,
+      ),
+      row(
+        "state_local_tax",
+        makeCaRefundableCreditElectionFactKey("ez-176"),
+        { creditCode: "176", amount: 1_000_000 },
+        seonidScenario.userId,
+        seonidScenario.taxYear,
+      ),
+    ]);
+    const run = evaluate(facts, seonidScenario.decisions, "3805z-f2-3870-direct");
+    expect(run.files("schedule-p")).toBe(true);
+    expect(run.files("form-3870")).toBe(true);
+    expect(run.files("form-3541")).toBe(false);
     expect(run.value("form-3870.0.line.2_election_refundable_credit_amount")).toBeUndefined();
     expect(run.reason("form-3870.0.line.2_election_refundable_credit_amount")).toMatch(
       /form-3805z\.0\.line\.1d_credit_elected_refundable/,

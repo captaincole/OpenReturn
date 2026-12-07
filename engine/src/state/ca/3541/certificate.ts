@@ -21,6 +21,9 @@ export const CREDIT_SOLD = unsupported(
 export const BOUGHT_BELOW_CREDIT = unsupported(
   "A credit bought for less than its amount makes the buyer report the difference as income (ca-3541-inst-2025::sec::important-information::b06); the engine does not add that income, so the credit is not claimed.",
 );
+export const PURCHASED_CARRYOVER = unsupported(
+  "A prior-year carryover of a purchased film credit requires knowing the original certificate amount and prior-year basis recovery to check whether the buyer must report discount income as credit is claimed (ca-3541-inst-2025::sec::important-information::b06); the engine does not track that basis.",
+);
 
 /*
  * A carryover stated after its period: "carried over for six years for the
@@ -76,7 +79,8 @@ export function certificateFigures(
   if (partI === undefined) return undefined;
   if (row.source === "purchased") {
     if (row.purchasePrice === undefined) return undefined;
-    if (row.purchasePrice < (row.credit ?? 0)) return BOUGHT_BELOW_CREDIT;
+    if (row.purchasePrice < (row.credit ?? 0) + (row.carryover ?? 0)) return BOUGHT_BELOW_CREDIT;
+    if ((row.carryover ?? 0) > 0) return PURCHASED_CARRYOVER;
   }
   return { program, partI };
 }
