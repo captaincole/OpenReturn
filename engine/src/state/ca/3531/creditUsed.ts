@@ -58,7 +58,7 @@ const NOT_FORM_540 = unsupported(
   "FTB 3531 is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_ENTITY = unsupported(
-  "A California Competes Tax Credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3531-inst-2025::sec::d-limitations::b01), which needs the tax figured twice; the engine does not figure it.",
+  "A California Competes Tax Credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3531-inst-2025::sec::d-limitations::b01; R&TC § 17039(g)(2)), which needs the tax figured twice; the engine does not figure it.",
 );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3531-inst-2025::sec::general-information::b01, ::line-8c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the California Competes Tax Credit; the engine does not figure them.",
@@ -70,7 +70,7 @@ const MORE_THAN_TWO_AGREEMENTS = unsupported(
   "The taxpayer has more than two credit agreements of their own; FTB 3531 Part I has only lines 1a and 1b, and the instructions do not say where a third goes.",
 );
 const CARRYOVER_PAST_SIX_YEARS = unsupported(
-  "A carryover row was earned before 2019, past the six years of ca-3531-inst-2025::sec::f-carryover::b01; only the extension for credit the $5,000,000 limitation disallowed (::general-information::b02) keeps it, and the engine does not track that extension.",
+  "A carryover or pass-through credit was earned before 2019, past the six years of ca-3531-inst-2025::sec::f-carryover::b01 (R&TC § 17059.2(e)); only the extension for credit the $5,000,000 limitation disallowed (::general-information::b02) keeps it, and the engine does not track that extension.",
 );
 
 /* A case of the whole return the credit lines do not handle, or undefined. */
@@ -80,7 +80,8 @@ export function competesReturnGap(info: Form3531FilingInfo): Unsupported | undef
   const competes = info.competes;
   const smllcAgreement = (competes?.agreements ?? []).some((row) => row.throughDisregardedSmllc);
   const smllcRow = (competes?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  return smllcAgreement || smllcRow ? DISREGARDED_ENTITY : undefined;
+  const smllcCarryover = (competes?.carryovers ?? []).some((row) => row.throughDisregardedSmllc);
+  return smllcAgreement || smllcRow || smllcCarryover ? DISREGARDED_ENTITY : undefined;
 }
 
 /* Lines 1a to 7. A line is undefined when the form leaves it blank. */
@@ -109,10 +110,15 @@ export function competesLines(info: Form3531FilingInfo): CompetesLines | Unsuppo
   if (competes.agreements.length > OWN_AGREEMENT_LINES) return MORE_THAN_TWO_AGREEMENTS;
   const earned = competes.agreements.map((row) => row.creditEarned);
   const credits = competes.passThroughRows.map((row) => row.credit);
+  const passThroughYears = competes.passThroughRows.map((row) => row.yearEarned);
   if (earned.some((amount) => amount === undefined)) return undefined;
   if (credits.some((amount) => amount === undefined)) return undefined;
+  if (passThroughYears.some((year) => year === undefined)) return undefined;
   const carryovers = competes.carryovers;
-  if (carryovers.some((row) => row.yearEarned < EARLIEST_CARRYOVER_YEAR)) {
+  if (
+    carryovers.some((row) => row.yearEarned < EARLIEST_CARRYOVER_YEAR) ||
+    (passThroughYears as number[]).some((year) => year < EARLIEST_CARRYOVER_YEAR)
+  ) {
     return CARRYOVER_PAST_SIX_YEARS;
   }
   const [first, second] = (earned as number[]).map(wholeDollars);

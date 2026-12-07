@@ -59,6 +59,8 @@ export interface CaCompetesCarryoverRow {
   yearEarned: number;
   /* The amount still unused, after any credit the Committee recaptured. */
   amount: number;
+  /* The credit came through a disregarded single member LLC (the same limit as an agreement, R&TC § 17039(g)(2)). */
+  throughDisregardedSmllc?: boolean;
 }
 
 /* Part III: a recapture "by California Competes Tax Credit Committee" in 2025 (::line-10a-credit-recapture::b01). */
