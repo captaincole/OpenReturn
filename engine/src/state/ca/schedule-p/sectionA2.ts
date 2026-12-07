@@ -24,7 +24,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { repealedCreditsOffered } from "../3540/creditUsed.js";
+import { repealedCreditCarryoverGap, repealedCreditsOffered } from "../3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmCreditsAvailable } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
@@ -223,7 +223,7 @@ function sectionA2Rows(form: Form, credits: A2Credit[]) {
 }
 
 const column =
-  (line: A2Line, pick: (credit: A2Credit, row: CreditRow) => unknown) =>
+  (line: A2Line, pick: (credit: A2Credit, row: CreditRow, info: Info) => unknown) =>
   (form: Form, info: Info) => {
     const index = SECTION_A2_LINES.indexOf(line);
     const credits = sectionA2Credits(form, info);
@@ -237,7 +237,7 @@ const column =
     if (credits.length <= index) return undefined;
     const rows = sectionA2Rows(form, credits);
     if (rows === undefined || isGap(rows)) return rows;
-    return pick(rows[index].credit, rows[index].row);
+    return pick(rows[index].credit, rows[index].row, info);
   };
 
 function lineBindings(line: A2Line): Bindings {
@@ -248,7 +248,11 @@ function lineBindings(line: A2Line): Bindings {
     [key("credit_amount_col_a")]: column(line, (_, row) => row.available),
     [key("credit_used_col_b")]: column(line, (_, row) => row.used),
     [key("tax_balance_col_c")]: column(line, (_, row) => row.balance),
-    [key("credit_carryover_col_d")]: column(line, (_, row) => row.carryover),
+    [key("credit_carryover_col_d")]: column(
+      line,
+      (credit, row, info) =>
+        repealedCreditCarryoverGap(info, credit.code, row.carryover) ?? row.carryover,
+    ),
   } as Bindings;
 }
 

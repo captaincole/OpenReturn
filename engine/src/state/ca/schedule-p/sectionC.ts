@@ -19,6 +19,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { claimsRepealedCredits } from "../3540/creditUsed.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { isGap, lastBalance } from "./gaps.js";
 import { sectionB2Rows, type SectionB2Info } from "./sectionB2.js";
@@ -43,7 +44,9 @@ function carryoverAfterSectionB2(
   info: SectionB2Info,
   code: string,
 ): number | null | Unsupported | undefined {
-  const onFtb3540 = (info.repealedCredits ?? []).some((credit) => credit.code === code);
+  const onFtb3540 =
+    claimsRepealedCredits(info) &&
+    (info.repealedCredits ?? []).some((credit) => credit.code === code);
   if (!onFtb3540) return null;
   if (info.mustFile?.["form-540nr"]?.value === true) return NONRESIDENT_RETURN;
   const rows = sectionB2Rows(form, info);

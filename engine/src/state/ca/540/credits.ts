@@ -40,7 +40,7 @@ import {
   competesCreditOnReturn,
   files3531,
 } from "../3531/creditUsed.js";
-import { files3540, repealedCreditsOnReturn } from "../3540/creditUsed.js";
+import { claimsRepealedCredits, repealedCreditsOnReturn } from "../3540/creditUsed.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
 import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
@@ -326,7 +326,7 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3821(info) ||
   files3820(info) ||
   files3835(info) ||
-  files3540(info) ||
+  claimsRepealedCredits(info) ||
   claimsHouseholdCredit(info);
 
 /*

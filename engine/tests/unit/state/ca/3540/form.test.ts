@@ -11,6 +11,7 @@ import {
   CA_CREDIT_RECAPTURE_KEYS,
   isCaRepealedCreditCarryoverFactKey,
   makeCaRepealedCreditCarryoverFactKey,
+  makeCaRepealedCreditCarryoverOriginFactKey,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -311,10 +312,16 @@ describe("FTB 3540 next to the other California credit forms", () => {
   });
 
   it("orders two FTB 3540 credits after FTB 3547's, the shorter carryover limit first", () => {
-    const facts = with3540(padanScenario, [
-      ["203", 2000],
-      ["224", 100],
-    ]);
+    const facts = [
+      ...with3540(padanScenario, [
+        ["203", 2000],
+        ["224", 100],
+      ]),
+      // Code 224 expired after TY 2023 unless extended by prior limitation years (3540-F5).
+      row(padanScenario, makeCaRepealedCreditCarryoverOriginFactKey("224"), {
+        extendedThroughYear: 2026,
+      }),
+    ];
     const run = evaluate(facts, padanScenario.decisions, padanScenario);
     expect(run.value("schedule-p", "2.part3.6_credit_code")).toBe("204");
     expect(run.value("schedule-p", "2.part3.7_credit_code")).toBe("224");
