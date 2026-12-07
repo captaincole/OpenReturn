@@ -161,6 +161,26 @@ export interface ForeignCorporationTransferFactValue {
   transferDescription: string;
   /* Supplemental: the consideration received, its fair market value, and for stock its class and amount (supplemental-part-iii::b01). */
   considerationDescription: string;
+  /*
+   * Exception 1 (exceptions-to-filing::b01; 26 CFR 1.6038B-1(b)(1)(i)): stock
+   * exchanged under section 354 or 356 in a section 368(a)(1)(E)
+   * recapitalization or a non-indirect section 368(a)(1)(C), (D), or (F) asset
+   * reorganization.
+   */
+  section354Or356ReorganizationException?: boolean;
+  /*
+   * Exception 3a/3b (exceptions-to-filing::b02, b03; 26 CFR 1.6038B-1(b)(2)(i)(A)(2),
+   * (B)(3)): taxable transfer of stock or securities whose income is properly
+   * reported on the transferor's timely filed (including extensions) federal
+   * income tax return.
+   */
+  taxableStockTransferProperlyReported?: boolean;
+  /*
+   * Exception 3 (exceptions-to-filing::b03; 26 CFR 1.6038B-1(b)(2)(i)(A)(3),
+   * (B)(4)): transfer considered to be to a foreign corporation solely by reason
+   * of Regulations section 1.83-6(d)(1) (excepted when stock FMV <= $100,000).
+   */
+  section83DeemedTransfer?: boolean;
 }
 
 export interface ForeignCorporationTransferFact {
@@ -320,6 +340,9 @@ export function readForeignCorporationTransfer(value: unknown): ForeignCorporati
     entityClassificationChange: flagOf(row.entityClassificationChange),
     transferDescription: textOf(row.transferDescription),
     considerationDescription: textOf(row.considerationDescription),
+    section354Or356ReorganizationException: flagOf(row.section354Or356ReorganizationException),
+    taxableStockTransferProperlyReported: flagOf(row.taxableStockTransferProperlyReported),
+    section83DeemedTransfer: flagOf(row.section83DeemedTransfer),
   };
 }
 

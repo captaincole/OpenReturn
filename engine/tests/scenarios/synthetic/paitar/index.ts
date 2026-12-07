@@ -12,7 +12,7 @@ import { paitarDecisions } from "./decisions.js";
 import { paitarExpected } from "./expected.js";
 import { PAITAR_TAX_YEAR, PAITAR_USER_ID, paitarFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8838", "form-1040"];
+const FORM_IDS = ["form-926", "form-8838", "form-1040"];
 
 export const paitarScenario: Scenario = {
   name: "paitar",

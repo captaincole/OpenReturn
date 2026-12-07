@@ -10,6 +10,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { RETURN_TAX_YEAR } from "../8838/lines.js";
 import { missingTransferAnswers } from "./answers.js";
 import type { Form926Copy, Form926FilingInfo } from "./filingInfo.js";
 import { isReportable } from "./reportable.js";
@@ -75,37 +76,75 @@ function copyOf(
   };
 }
 
+/* A current-year or undated GRA triggers Form 926 for this return; a prior-year successor GRA does not. */
+function isCurrentYearOrUndated(agreement: GainRecognitionAgreementFact): boolean {
+  const date = agreement.value.transferDate;
+  return date === undefined || Number(date.slice(0, 4)) === RETURN_TAX_YEAR;
+}
+
+/*
+ * An unmatched current-year/undated GRA files Form 926 (special-rules::b02;
+ * 26 CFR 1.6038B-1(b)(2)(iv)) with every content line as a gap until a
+ * matching foreign_corporation_transfer fact states the transfer.
+ */
+function agreementCopyOf(agreement: GainRecognitionAgreementFact): Form926Copy {
+  const transferee = agreement.value.transfereeName ? ` for ${agreement.value.transfereeName}` : "";
+  return {
+    owner: agreement.owner,
+    gainRecognitionAgreementKeys: [agreement.key],
+    missing: [],
+    gap:
+      `Gain recognition agreement "${agreement.key}"${transferee} requires Form 926 ` +
+      "(irs-926-inst-2025::sec::special-rules::b02; 26 CFR 1.6038B-1(b)(2)(iv)), " +
+      "but no matching foreign_corporation_transfer fact states the transfer it reports.",
+  };
+}
+
 /*
  * Who files: "a U.S. citizen or resident ... must complete and file Form 926
  * to report certain transfers of property to a foreign corporation"
- * (irs-926-inst-2025::sec::who-must-file::b01), with the return "for the tax
- * year that includes the date of the transfer" (when-and-how-to-file::b01).
- * One form for each transferee corporation whose transfer is reported
- * (reportable.ts). A spouse's transfer belongs on a joint return only. A
- * transfer that is missing an answer files the form and is listed again. The
- * decision still wins, both ways.
+ * (irs-926-inst-2025::sec::who-must-file::b01), with the rule that Form 926
+ * must be filed "in all cases in which a GRA is filed" (special-rules::b02;
+ * 26 CFR 1.6038B-1(b)(2)(iv)), with the return "for the tax year that includes
+ * the date of the transfer" (when-and-how-to-file::b01). One form for each
+ * transferee corporation whose transfer is reported (reportable.ts), plus a
+ * gap copy for each unmatched current-year or undated eligible GRA. A spouse's
+ * transfer or agreement belongs on a joint return only. A transfer that is
+ * missing an answer files the form and is listed again. The decision still
+ * wins, both ways.
  */
 export function resolve926Info(inputs: ResolverInputs): Form926FilingInfo {
   const joint = filingStatusOf(inputs) === "married_filing_jointly";
   const agreements = getGainRecognitionAgreementFacts(inputs.facts).filter(
     (agreement) => agreement.owner === "taxpayer" || joint,
   );
-  const copies = getForeignCorporationTransferFacts(inputs.facts)
+  const transferCopies = getForeignCorporationTransferFacts(inputs.facts)
     .filter((transfer) => transfer.owner !== "spouse" || joint)
     .map((transfer) => copyOf(transfer, agreements, joint))
     .filter((copy) => isReportable(copy.answers, copy.gainRecognitionAgreementKeys.length > 0));
+  const matchedAgreementKeys = new Set(
+    transferCopies.flatMap((copy) => copy.gainRecognitionAgreementKeys),
+  );
+  const unmatchedAgreements = agreements.filter(
+    (agreement) => !matchedAgreementKeys.has(agreement.key) && isCurrentYearOrUndated(agreement),
+  );
+  const copies: Form926Copy[] = [...transferCopies, ...unmatchedAgreements.map(agreementCopyOf)];
+  const triggeredByFactKeys = [
+    ...transferCopies.map((copy) => copy.key),
+    ...unmatchedAgreements.map((agreement) => agreement.key),
+  ];
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_926",
     fallbacks: [
       {
-        rule: `fallback: ${copies.length} reported transfer(s) to a foreign corporation`,
+        rule: `fallback: ${copies.length} reported transfer(s) or gain recognition agreement(s) for a foreign corporation`,
         value: copies.length > 0,
-        triggeredByFactKeys: copies.map((copy) => copy.key),
+        triggeredByFactKeys,
       },
     ],
   });
   const files = mustFile.value === true;
-  const waiting = files ? copies.filter((copy) => copy.missing.length > 0) : [];
+  const waiting = files ? transferCopies.filter((copy) => copy.missing.length > 0) : [];
   const filed: Form926Copy[] = copies.length > 0 ? copies : [DECIDED_COPY];
   return {
     mustFile: { "form-926": mustFile },

@@ -14,6 +14,49 @@ import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   /*
+   * Form 926 reports the same section 351 stock transfer covered by Form 8838
+   * (26 CFR 1.6038B-1(b)(2)(iv)); the GRA defers the $460,000 gain.
+   */
+  "form-926": {
+    engineFields: {
+      "form-926.1.part3_section_b.row_1_col_c": 500000,
+      "form-926.1.part3_section_b.row_1_col_d": 40000,
+      "form-926.1.part3_section_b.row_1_col_e": 0,
+      "form-926.1.part3_section_b.total_col_c": 500000,
+      "form-926.1.part3_section_b.total_col_d": 40000,
+      "form-926.1.part3_section_b.total_col_e": 0,
+    },
+    renderedText: {
+      "form-926.0.header.name_of_transferor": "Paitar Corrimond",
+      "form-926.0.header.identifying_number": "400-00-8838",
+      "form-926.0.part2.4_transferee_name":
+        "Harrowmere Sensing plc, a company organized in England and Wales",
+      "form-926.0.part2.5a_identifying_number": "98-0008838",
+      "form-926.0.part2.7_country_code": "UK",
+      "form-926.1.part3_section_b.row_1_col_a": "03/14/2025",
+      "form-926.1.part3_section_b.row_1_col_b":
+        "4,000 sh common stock, Cascadia Lidar Systems, Inc.",
+      "form-926.2.part4.16a_interest_before": "0",
+      "form-926.2.part4.16b_interest_after": "18",
+      "form-926.2.part4.17_nonrecognition_type": "Section 351",
+    },
+    renderedChecked: [
+      "form-926.0.part1.1_specified_10pct_not_cfc_no",
+      "form-926.0.part1.9_transferee_is_cfc_no",
+      "form-926.1.part3_section_a.10_cash_only_property_no",
+      "form-926.1.part3_section_b.11_gain_recognition_agreement_yes",
+      "form-926.1.part3_section_b.12a_foreign_branch_assets_no",
+      "form-926.1.part3_section_b.13_property_367d4_no",
+      "form-926.2.part4.18a_gain_904f3_no",
+      "form-926.2.part4.18b_gain_904f5f_no",
+      "form-926.2.part4.18c_recapture_1503d_no",
+      "form-926.2.part4.18d_exchange_gain_987_no",
+      "form-926.2.part4.19_entity_classification_change_no",
+      "form-926.2.part4.20a_367e2_distribution_no",
+      "form-926.2.part4.21_355_distribution_cfc_no",
+    ],
+  },
+  /*
    * Form 8838 has no amounts: the header comes from the return, line 1 from
    * the date of the transfer (federal/8838/lines.ts), item 5 from the stated
    * agreement (facts.ts). Checked by hand against the rendered PDF (README.md).
