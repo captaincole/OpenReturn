@@ -126,6 +126,21 @@ describe("column (c) basis (line-2-3::b02)", () => {
       }),
     ).toBe(8000);
   });
+
+  // 8854-F10: IRC § 877A(h)(2) applies only to alien first-residency dates, not U.S. citizens by birth.
+  it("ignores fmvWhenFirstResident for a U.S. citizen by birth", () => {
+    expect(columnCBasis({ fmv: 1500000, basis: 100000, fmvWhenFirstResident: 400000 }, true)).toBe(
+      100000,
+    );
+    const rows = deemedSaleRows(
+      [{ fmv: 1500000, basis: 100000, fmvWhenFirstResident: 400000 }],
+      EXCLUSION_AMOUNT_2025,
+      true,
+    );
+    expect(rows).toEqual([
+      { columnB: 1500000, columnC: 100000, columnD: 1400000, columnE: 510000 },
+    ]);
+  });
 });
 
 describe("who is a covered expatriate (who-must-file::b05 to b07)", () => {
@@ -178,6 +193,22 @@ describe("who is a covered expatriate (who-must-file::b05 to b07)", () => {
     expect(
       isCoveredExpatriate(tests({ minorWithTenYearsOrLess: true }), [0, 0, 0, 0, 0], 5000000),
     ).toBe(false);
+  });
+
+  // 8854-F1: omitting line 5 when line 4 is Yes leaves covered status undetermined if above thresholds.
+  it("returns undefined when line 4 is Yes, line 5 is omitted, and a threshold is met", () => {
+    const omitted = tests({ dualCitizenAtBirth: true, residentNotMoreThan10Of15Years: undefined });
+    expect(isCoveredExpatriate(omitted, [0, 0, 0, 0, 0], 3000000)).toBeUndefined();
+    expect(
+      isCoveredExpatriate(omitted, [300000, 300000, 300000, 300000, 300000], 0),
+    ).toBeUndefined();
+    expect(isCoveredExpatriate(omitted, [0, 0, 0, 0, 0], 1000000)).toBe(false);
+    expect(
+      isCoveredExpatriate({ ...omitted, minorWithTenYearsOrLess: true }, [0, 0, 0, 0, 0], 3000000),
+    ).toBe(false);
+    expect(
+      isCoveredExpatriate({ ...omitted, certifiesCompliance: false }, [0, 0, 0, 0, 0], 3000000),
+    ).toBe(true);
   });
 });
 

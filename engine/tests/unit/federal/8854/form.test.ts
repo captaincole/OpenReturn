@@ -11,6 +11,7 @@ import {
   EXPATRIATION_EXCEPTED_ITEMS_KEY,
   EXPATRIATION_GENERAL_KEY,
   EXPATRIATION_TESTS_KEY,
+  RETURN_PREPARER_KEY,
   isExpatriationPropertyFactKey,
   makeExpatriationPropertyFactKey,
   type ExpatriationAnnualValue,
@@ -18,6 +19,7 @@ import {
   type ExpatriationGeneralValue,
   type ExpatriationPropertyValue,
   type ExpatriationTestsValue,
+  type ReturnPreparerFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
@@ -172,6 +174,38 @@ describe("what the form waits for", () => {
       ishara.decisions,
     );
     expect(result.missing).toEqual([EXPATRIATION_ANNUAL_KEY]);
+  });
+
+  // 8854-F1: dualCitizenAtBirth = true without residentNotMoreThan10Of15Years waits on line 5.
+  it("lists Section A when line 4 is Yes and line 5 is omitted, and Sections C–D wait", () => {
+    const omittedLine5 = { ...garenTests, dualCitizenAtBirth: true };
+    const result = evaluate(
+      factsWith(garen, { [EXPATRIATION_TESTS_KEY]: omittedLine5 }),
+      garen.decisions,
+    );
+    expect(result.missing).toEqual([EXPATRIATION_TESTS_KEY]);
+    expect(result.line("0.part2_seca.5_us_resident_10_of_15_yes")).toBeUndefined();
+    expect(result.line("0.part2_seca.5_us_resident_10_of_15_no")).toBeUndefined();
+    expect(result.line("2.part2_secc.2_row1_gain_loss_col_d")).toBeUndefined();
+    expect(result.line("3.part2_secd.1_elect_defer_tax_no")).toBeUndefined();
+    expect(result.value("form-1040", "line.9")).toBe(410000);
+  });
+
+  it("still lists Section A when line 4 is Yes, line 5 is omitted, and thresholds are not met", () => {
+    const omittedLine5 = {
+      ...garenTests,
+      taxLiabilities: [0, 0, 0, 0, 0] as [number, number, number, number, number],
+      dualCitizenAtBirth: true,
+    };
+    const lowBalanceSheet = { assets: { cash: { fmv: 100000, basis: 100000 } } };
+    const result = evaluate(
+      factsWith(garen, {
+        [EXPATRIATION_TESTS_KEY]: omittedLine5,
+        [EXPATRIATION_BALANCE_SHEET_KEY]: lowBalanceSheet,
+      }),
+      garen.decisions,
+    );
+    expect(result.missing).toEqual([EXPATRIATION_TESTS_KEY]);
   });
 });
 
@@ -338,6 +372,168 @@ describe("a covered expatriate", () => {
     );
     expect(result.gap("2.part2_secc.2_row5_basis_col_c")).toBe(true);
     expect(result.line("0.part1.7_citizen_by_birth")).toBe(true);
+  });
+
+  // 8854-F2: non-excepted pensions, deferred compensation, or trust interests trigger deemedSalesGap.
+  it("with Section B trust interest and No on Section C line 1d (and no rows), Section C and line 9 are gaps", () => {
+    const items: ExpatriationExceptedItemsValue = {
+      eligibleDeferredCompensation: false,
+      ineligibleDeferredCompensation: false,
+      specifiedTaxDeferredAccount: false,
+      nongrantorTrustBeneficiary: false,
+    };
+    const balanceSheet = { assets: { trustBeneficialInterests: { fmv: 2500000 } } };
+    const facts = factsWith(garen, {
+      ...noProperties(garen),
+      [EXPATRIATION_EXCEPTED_ITEMS_KEY]: items,
+      [EXPATRIATION_BALANCE_SHEET_KEY]: balanceSheet,
+    });
+    const result = evaluate(facts, garen.decisions);
+    expect(result.gap("2.part2_secc.2_row1_description_col_a")).toBe(true);
+    expect(result.gap("2.part2_secc.3_total_gain_loss_col_d")).toBe(true);
+    expect(isGap(result.field("form-1040", "line.9"))).toBe(true);
+  });
+
+  it("with Section B pensions/deferred comp and No on Section C lines 1a–1c (and no rows), Section C and line 9 are gaps", () => {
+    const items: ExpatriationExceptedItemsValue = {
+      eligibleDeferredCompensation: false,
+      ineligibleDeferredCompensation: false,
+      specifiedTaxDeferredAccount: false,
+      nongrantorTrustBeneficiary: false,
+    };
+    const balanceSheet = { assets: { pensions: { fmv: 2500000, basis: 0 } } };
+    const facts = factsWith(garen, {
+      ...noProperties(garen),
+      [EXPATRIATION_EXCEPTED_ITEMS_KEY]: items,
+      [EXPATRIATION_BALANCE_SHEET_KEY]: balanceSheet,
+    });
+    const result = evaluate(facts, garen.decisions);
+    expect(result.gap("2.part2_secc.2_row1_description_col_a")).toBe(true);
+    expect(isGap(result.field("form-1040", "line.9"))).toBe(true);
+  });
+
+  // 8854-F10: a U.S. citizen by birth does not receive the § 877A(h)(2) residency-date basis floor.
+  it("a citizen by birth uses stated basis without fmvWhenFirstResident step-up", () => {
+    const general = { ...garenGeneral, becameCitizenBy: "birth" as const };
+    const items = {
+      ...garenItems,
+      specifiedTaxDeferredAccount: false,
+      electsTrustValueTreatment: false,
+    };
+    const facts = factsWith(
+      garen,
+      {
+        ...noProperties(garen),
+        [EXPATRIATION_GENERAL_KEY]: general,
+        [EXPATRIATION_EXCEPTED_ITEMS_KEY]: items,
+      },
+      [
+        property("stock", {
+          description: "Stock",
+          fmv: 1500000,
+          basis: 100000,
+          fmvWhenFirstResident: 400000,
+          reportedOn: "form_8949",
+        }),
+      ],
+    );
+    const result = evaluate(facts, garen.decisions);
+    expect(result.line("2.part2_secc.2_row1_basis_col_c")).toBe(100000);
+    expect(result.line("2.part2_secc.2_row1_gain_loss_col_d")).toBe(1400000);
+    expect(result.line("2.part2_secc.2_row1_gain_after_exclusion_col_e")).toBe(510000);
+  });
+
+  // 8854-F11: column (f) accepts other schedules/forms or blank (e.g. cash).
+  it("prints other reporting forms in column (f) and leaves omitted or blank values empty", () => {
+    const items = {
+      ...garenItems,
+      specifiedTaxDeferredAccount: false,
+      electsTrustValueTreatment: false,
+    };
+    const facts = factsWith(
+      garen,
+      { ...noProperties(garen), [EXPATRIATION_EXCEPTED_ITEMS_KEY]: items },
+      [
+        property("cash", { description: "Cash", fmv: 10000, basis: 10000 }),
+        property("futures", {
+          description: "Section 1256 contracts",
+          fmv: 50000,
+          basis: 20000,
+          reportedOn: "  Form 6781  ",
+        }),
+        property("blank-form", {
+          description: "Bank deposit",
+          fmv: 5000,
+          basis: 5000,
+          reportedOn: "   ",
+        }),
+        property("rental", {
+          description: "Rental",
+          fmv: 200000,
+          basis: 150000,
+          reportedOn: "form_4797",
+        }),
+      ],
+    );
+    const result = evaluate(facts, garen.decisions);
+    expect(result.line("2.part2_secc.2_row1_form_or_schedule_col_f")).toBeUndefined();
+    expect(result.line("2.part2_secc.2_row2_form_or_schedule_col_f")).toBe("Form 6781");
+    expect(result.line("2.part2_secc.2_row3_form_or_schedule_col_f")).toBeUndefined();
+    expect(result.line("2.part2_secc.2_row4_form_or_schedule_col_f")).toBe("Form 4797");
+  });
+});
+
+// 8854-F20: Paid Preparer Use Only block populates from return_preparer.paid_preparer.
+describe("Paid Preparer Use Only", () => {
+  const preparerFact = (value: ReturnPreparerFactValue): TaxFactRow => ({
+    ...garen.facts[0]!,
+    id: "f-paid-preparer",
+    category: "other",
+    key: RETURN_PREPARER_KEY,
+    value,
+  });
+
+  it("prints all seven paid preparer fields when return_preparer.paid_preparer is present", () => {
+    const facts = factsWith(garen, {}, [
+      preparerFact({
+        name: "Nalishebo Phiri",
+        ptin: "P00104010",
+        firmName: "Phiri Tax Works LLC",
+        firmEin: "123456789",
+        firmAddress: "100 Congress Ave, Austin TX 78701",
+        phone: "(512) 555-0199",
+        selfEmployed: true,
+      }),
+    ]);
+    const result = evaluate(facts, garen.decisions);
+    expect(result.line("4.signing.preparer_self_employed")).toBe(true);
+    expect(result.line("4.signing.preparer_name")).toBe("Nalishebo Phiri");
+    expect(result.line("4.signing.preparer_ptin")).toBe("P00104010");
+    expect(result.line("4.signing.firm_name")).toBe("Phiri Tax Works LLC");
+    expect(result.line("4.signing.firm_ein")).toBe("12-3456789");
+    expect(result.line("4.signing.firm_address")).toBe("100 Congress Ave, Austin TX 78701");
+    expect(result.line("4.signing.firm_phone")).toBe("5125550199");
+  });
+
+  it("falls back to preparer name for firm name when firmName is omitted, and stays blank when absent", () => {
+    const selfEmployed = evaluate(
+      factsWith(garen, {}, [
+        preparerFact({
+          name: "Lorin Haddix",
+          ptin: "P01234521",
+          selfEmployed: false,
+        }),
+      ]),
+      garen.decisions,
+    );
+    expect(selfEmployed.line("4.signing.preparer_self_employed")).toBeUndefined();
+    expect(selfEmployed.line("4.signing.firm_name")).toBe("Lorin Haddix");
+    expect(selfEmployed.line("4.signing.firm_ein")).toBeUndefined();
+    expect(selfEmployed.line("4.signing.firm_phone")).toBeUndefined();
+
+    const selfPrepared = evaluate(garen.facts, garen.decisions);
+    expect(selfPrepared.line("4.signing.preparer_name")).toBeUndefined();
+    expect(selfPrepared.line("4.signing.preparer_ptin")).toBeUndefined();
   });
 });
 

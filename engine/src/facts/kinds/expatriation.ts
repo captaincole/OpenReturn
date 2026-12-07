@@ -152,9 +152,11 @@ export interface ExpatriationPropertyValue {
   /*
    * Column (f): Form 4797 for business or depreciated rental property, Form
    * 8949 for personal property such as stock or a residence
-   * (asset-a-1-800-000-801-000-999-000::b03).
+   * (asset-a-1-800-000-801-000-999-000::b03), or another schedule or form
+   * ("for example, Form 4797 or Form 8949", ::b01); omitted when none applies
+   * (such as cash with zero gain or loss).
    */
-  reportedOn: "form_8949" | "form_4797";
+  reportedOn?: "form_8949" | "form_4797" | (string & {});
   /* The irrevocable election to defer the tax on this property (Section D). */
   defersTax?: boolean;
 }
