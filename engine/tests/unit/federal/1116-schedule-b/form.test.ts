@@ -243,6 +243,9 @@ describe("answers that wait or cannot be read", () => {
 
   it("a Form 5713 boycott gap propagates to Schedule B lines 4 to 8 while lines 1 to 3 remain figured (1116-schedule-b-F4)", () => {
     const boycottReport = row("foreign", INTERNATIONAL_BOYCOTT_REPORT_KEY, {
+      serviceCenter: "e-file",
+      ownsIcDiscStock: false,
+      controlsCorporation: false,
       entities: [],
       operations: [
         {
@@ -280,6 +283,9 @@ describe("answers that wait or cannot be read", () => {
   it("a Form 5713 specific-attribution boycott reduction on Form 1116 line 12 reduces current-year taxes on Schedule B (1116-schedule-b-F1)", () => {
     const boycottFacts = [
       row("foreign", INTERNATIONAL_BOYCOTT_REPORT_KEY, {
+        serviceCenter: "e-file",
+        ownsIcDiscStock: false,
+        controlsCorporation: false,
         entities: [],
         operations: [
           {
