@@ -2,6 +2,7 @@ import {
   ADJUSTMENT_KEYS,
   businessesOnReturn,
   isStatutoryEmployeeBusiness,
+  k1FormOfKey,
   ownerOf,
   type Section199AStatement,
 } from "../../facts/index.js";
@@ -258,6 +259,9 @@ export function qbiBusinesses(inputs: ResolverInputs): {
   const onReturn = businesses.map((business) => ({ ...business, owner: ownerOf(business.value) }));
   // MANUAL EDIT: a farm is a trade or business too (Schedule F line 34); it counts with the businesses.
   const farms = qbiFarms(inputs);
+  const passThroughs = qbiPassThroughs(inputs);
+  const isPartnershipK1 = (business: QbiBusiness) => k1FormOfKey(business.factKey) === "1065";
+  const partnershipK1s = passThroughs.filter(isPartnershipK1);
   const onReturnValues = businesses.map((business) => business.value);
   const planDeduction = num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction);
   /*
@@ -265,11 +269,13 @@ export function qbiBusinesses(inputs: ResolverInputs): {
    * 'Statutory Employees' where Form W-2, box 13, is checked)",
    * irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15), but its
    * income is not self-employment earnings, so no self-employed plan is its.
+   * Form 1065 partnership K-1s are self-employed businesses and count with
+   * Schedule C and F for Schedule 1 line 16 (26 CFR 1.199A-3(b)(1)(vi)).
    */
   const planBusinesses = onReturn.filter(
     (business) => !isStatutoryEmployeeBusiness(business.value),
   );
-  const activities = planBusinesses.length + farms.length;
+  const activities = planBusinesses.length + farms.length + partnershipK1s.length;
   const sharedPlan = activities > 1 && (planDeduction ?? 0) > 0;
   const planGap = sharedPlan ? PLAN_DEDUCTION_GAP : undefined;
   const farmQbi = farms.map((farm) =>
@@ -279,6 +285,15 @@ export function qbiBusinesses(inputs: ResolverInputs): {
       planGap,
       incomeMayExceedThreshold: () => qbiIncomeMayExceedThreshold(inputs),
     }),
+  );
+  const passThroughQbi = passThroughs.map((business) =>
+    isPartnershipK1(business)
+      ? {
+          ...business,
+          retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
+          qbiGap: business.qbiGap ?? planGap,
+        }
+      : business,
   );
   return {
     businesses: [
@@ -307,7 +322,7 @@ export function qbiBusinesses(inputs: ResolverInputs): {
                 qualifiedPropertyUbia: value.qualifiedPropertyUbia,
               })),
               ...farmQbi,
-              ...qbiPassThroughs(inputs),
+              ...passThroughQbi,
             ]),
           ]),
         ),

@@ -19,28 +19,39 @@ export function qbiFarms(inputs: ResolverInputs): FarmOnReturn[] {
 }
 
 /* Schedule F line 3a holds cooperative distributions: the farmer is a cooperative's patron. */
-const isPatron = (farm: FarmFactValue) => (farm.cooperativeDistributions ?? 0) > 0;
+const hasCoopDistributions = (farm: FarmFactValue) => (farm.cooperativeDistributions ?? 0) > 0;
 
-/* Form 1099-PATR box 7 qualified payments: 0 for a farm with nothing on line 3a, undefined while unanswered. */
+/*
+ * Form 1099-PATR box 7 qualified payments: stated amount when given (even when
+ * Schedule F line 3a is 0 or omitted), undefined while a line 3a patron has not
+ * answered box 7, and 0 otherwise.
+ */
 const qualifiedPaymentsOf = (farm: FarmFactValue) =>
-  isPatron(farm) ? farm.cooperativeQualifiedPayments : 0;
+  farm.cooperativeQualifiedPayments ?? (hasCoopDistributions(farm) ? undefined : 0);
 
 /*
  * irs-8995-inst-2025::sec::who-can-take-the-deduction::b01: Form 8995 only if
  * "You aren't a patron in a specified agricultural or horticultural
  * cooperative." A farm's line 3a comes from Forms 1099-PATR, and the farm fact
  * does not say whether the cooperative is a specified one, so any line 3a
- * amount takes the deduction to Form 8995-A, which at or below the threshold
- * gives the Form 8995 result (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b01).
+ * amount or stated box 7 qualified payments takes the deduction to Form 8995-A,
+ * which at or below the threshold gives the Form 8995 result
+ * (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b01).
  */
 export function hasCooperativePatronFarm(inputs: ResolverInputs): boolean {
-  return qbiFarms(inputs).some((farm) => isPatron(farm.value));
+  return qbiFarms(inputs).some(
+    (farm) =>
+      hasCoopDistributions(farm.value) || (farm.value.cooperativeQualifiedPayments ?? 0) > 0,
+  );
 }
 
 /* The patron farms whose qualified payments (Form 1099-PATR box 7) are not stated: Cade asks. */
 export function farmsWithoutQualifiedPaymentsAnswer(inputs: ResolverInputs): string[] {
   return qbiFarms(inputs)
-    .filter((farm) => isPatron(farm.value) && farm.value.cooperativeQualifiedPayments === undefined)
+    .filter(
+      (farm) =>
+        hasCoopDistributions(farm.value) && farm.value.cooperativeQualifiedPayments === undefined,
+    )
     .map((farm) => farm.key);
 }
 
@@ -49,7 +60,7 @@ export function farmsWithoutQualifiedItemsAnswer(inputs: ResolverInputs): string
   return qbiFarms(inputs)
     .filter(
       (farm) =>
-        isPatron(farm.value) &&
+        hasCoopDistributions(farm.value) &&
         (farm.value.cooperativeQualifiedItems === undefined ||
           farm.value.cooperativeSstbQualifiedItems === undefined),
     )
@@ -71,7 +82,7 @@ function cooperativeNotQbi(
   farm: FarmFactValue,
   incomeMayExceedThreshold: () => boolean,
 ): number | { gap: string } | undefined {
-  if (!isPatron(farm)) return 0;
+  if (!hasCoopDistributions(farm)) return 0;
   const items = farm.cooperativeQualifiedItems;
   const sstbItems = farm.cooperativeSstbQualifiedItems;
   if (items === undefined || sstbItems === undefined) return undefined;
