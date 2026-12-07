@@ -426,6 +426,44 @@ describe("Form 4255 Part I limits", () => {
     expect(partOneRow("1a", { ...electing, creditClaimed: 9000 }, [])).toMatch(/do not add up/);
   });
 
+  it("stops: recapture increase exceeds column (e), (c), or (d), or carryover reduction exceeds (f) (4255-F1)", () => {
+    // Non-EPE with column (e) = 0 and column (f) = 100,000: cannot place tax in column (j).
+    expect(
+      partOneRow("1j", { creditClaimed: 100000, nonElectiveCreditAppliedToTax: 0 }, [
+        { increaseInTax: 20000, carryoverReduction: 0 },
+      ]),
+    ).toMatch(/column|exceeds/i);
+    // Non-EPE with increase > column (e).
+    expect(
+      partOneRow("1j", { creditClaimed: 100000, nonElectiveCreditAppliedToTax: 15000 }, [
+        { increaseInTax: 20000, carryoverReduction: 0 },
+      ]),
+    ).toMatch(/\(j\).*\(e\)/);
+    // Gross EPE applied to tax only (column (c)): increase > column (c).
+    expect(
+      partOneRow(
+        "1d",
+        {
+          creditClaimed: 10000,
+          grossElectivePayment: 10000,
+          grossElectivePaymentAppliedToTax: 10000,
+          nonElectiveCreditAppliedToTax: 0,
+        },
+        [{ increaseInTax: 12000, carryoverReduction: 0 }],
+      ),
+    ).toMatch(/\(k\).*\(c\)/);
+    // Net EPE only (column (d)): increase > column (d).
+    expect(partOneRow("1d", electing, [{ increaseInTax: 12000, carryoverReduction: 0 }])).toMatch(
+      /\(l\).*\(d\)/,
+    );
+    // Carryover reduction in column (i) > column (f).
+    expect(
+      partOneRow("1b", { creditClaimed: 10000, nonElectiveCreditAppliedToTax: 8000 }, [
+        { increaseInTax: 1000, carryoverReduction: 3000 },
+      ]),
+    ).toMatch(/\(i\).*\(f\)/);
+  });
+
   it("line 3 totals each column; blank where no line prints", () => {
     const totals = partOneTotals([
       row("1b", { creditClaimed: 1000, nonElectiveCreditAppliedToTax: 400 }, [

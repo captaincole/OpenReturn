@@ -8,7 +8,9 @@ import { describe, expect, it } from "vitest";
 import {
   makeCreditRecaptureLineFactKey,
   makeCreditRecapturePropertyFactKey,
+  makeEmissionsTierRecaptureFactKey,
   type CreditRecaptureLineFactValue,
+  type EmissionsTierRecaptureFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
@@ -177,5 +179,109 @@ describe("Form 4255 on a return", () => {
     expect(value("form-4255", "2.part1.1n_form_8908_col_o3")).toBe(700);
     expect(value("schedule-2", "1.line.17z_other_taxes_amount")).toBe(700);
     expect(value("schedule-2", "1.line.17z_other_taxes_description")).toBe("NPWA");
+  });
+
+  it("Worksheet 3 prevailing wage recapture with a column (f) carryover is a gap (4255-F1)", () => {
+    const pwaOnlyCarryover: CreditRecaptureLineFactValue = {
+      creditClaimed: 100000,
+      nonElectiveCreditAppliedToTax: 0,
+      prevailingWageRecaptures: [
+        {
+          description: "Solar project",
+          credit: 100000,
+          placedInService: "2024-01-15",
+          failedOn: "2025-06-01",
+        },
+      ],
+    };
+    const allCarryover = evaluate([
+      ...withoutRecapture,
+      row(makeCreditRecaptureLineFactKey("1j"), pwaOnlyCarryover),
+    ]);
+    expect(allCarryover.files("form-4255")).toBe(true);
+    expect(isGap(allCarryover.field("form-4255", "1.part1.1j_form_3468_part_vi_col_j"))).toBe(true);
+    expect(
+      isGap(allCarryover.field("schedule-2", "1.line.17a_recapture_other_credits_amount")),
+    ).toBe(true);
+
+    // Partial carryover (e = 40,000, f = 60,000) with year-3 60% failure (recapture = 48,000) or small recapture also gaps.
+    const partialCarryover = evaluate([
+      ...withoutRecapture,
+      row(makeCreditRecaptureLineFactKey("1j"), {
+        ...pwaOnlyCarryover,
+        nonElectiveCreditAppliedToTax: 80000,
+      }),
+    ]);
+    expect(isGap(partialCarryover.field("form-4255", "1.part1.1j_form_3468_part_vi_col_j"))).toBe(
+      true,
+    );
+
+    // Zero recapture (>= 5 full years) with column (f) carryover is not a gap.
+    const zeroRecapture = evaluate([
+      ...withoutRecapture,
+      row(makeCreditRecaptureLineFactKey("1j"), {
+        creditClaimed: 100000,
+        nonElectiveCreditAppliedToTax: 40000,
+        prevailingWageRecaptures: [
+          {
+            description: "Old solar project",
+            credit: 100000,
+            placedInService: "2020-01-01",
+            failedOn: "2025-06-01",
+          },
+        ],
+      }),
+    ]);
+    expect(zeroRecapture.files("form-4255")).toBe(false);
+  });
+
+  it("Part III emissions tier recapture with a column (f) carryover is a gap (4255-F1)", () => {
+    const facility: EmissionsTierRecaptureFactValue = {
+      designedEmissionsRate: "0.40 kg CO2e/kg H2",
+      basis: 1000000,
+      energyPercentage: 0.1,
+    };
+    const withCarryover = evaluate([
+      ...withoutRecapture,
+      row(makeCreditRecaptureLineFactKey("1j"), {
+        creditClaimed: 100000,
+        nonElectiveCreditAppliedToTax: 0,
+      } satisfies CreditRecaptureLineFactValue),
+      row(makeEmissionsTierRecaptureFactKey("h2-plant"), facility),
+    ]);
+    expect(withCarryover.files("form-4255")).toBe(true);
+    expect(isGap(withCarryover.field("form-4255", "1.part1.1j_form_3468_part_vi_col_j"))).toBe(
+      true,
+    );
+    expect(
+      isGap(withCarryover.field("schedule-2", "1.line.17a_recapture_other_credits_amount")),
+    ).toBe(true);
+
+    // Partial carryover even when Part III line 9 (20,000) <= column (e) (50,000) still gaps.
+    const partialCarryover = evaluate([
+      ...withoutRecapture,
+      row(makeCreditRecaptureLineFactKey("1j"), {
+        creditClaimed: 100000,
+        nonElectiveCreditAppliedToTax: 50000,
+      } satisfies CreditRecaptureLineFactValue),
+      row(makeEmissionsTierRecaptureFactKey("h2-plant"), facility),
+    ]);
+    expect(isGap(partialCarryover.field("form-4255", "1.part1.1j_form_3468_part_vi_col_j"))).toBe(
+      true,
+    );
+
+    // No carryover (f = 0) and line 9 <= column (e) computes normally.
+    const noCarryover = evaluate([
+      ...withoutRecapture,
+      row(makeCreditRecaptureLineFactKey("1j"), {
+        creditClaimed: 100000,
+        nonElectiveCreditAppliedToTax: 100000,
+      } satisfies CreditRecaptureLineFactValue),
+      row(makeEmissionsTierRecaptureFactKey("h2-plant"), facility),
+    ]);
+    expect(noCarryover.value("form-4255", "1.part1.1j_form_3468_part_vi_col_j")).toBe(20000);
+    expect(noCarryover.value("schedule-2", "1.line.17a_recapture_other_credits_amount")).toBe(
+      20000,
+    );
   });
 });
