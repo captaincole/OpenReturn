@@ -33,6 +33,7 @@ describe("jointBox", () => {
 const SINGLE_DISABLED: ScheduleRFilingInfo = {
   filingStatus: "qualifying_surviving_spouse",
   taxpayerBornBeforeJan2_1961: false,
+  scheduleRNonresidentAlien: false,
   scheduleRTaxpayerDisabilityIncome: 11000,
   scheduleRTaxpayerRetiredOnDisability: true,
 };
@@ -40,7 +41,13 @@ const SINGLE_DISABLED: ScheduleRFilingInfo = {
 describe("partIBox", () => {
   it("single, HOH or QSS: box 1 at 65, box 2 retired on disability", () => {
     expect(partIBox(SINGLE_DISABLED)).toBe(2);
-    expect(partIBox({ filingStatus: "single", taxpayerBornBeforeJan2_1961: true })).toBe(1);
+    expect(
+      partIBox({
+        filingStatus: "single",
+        taxpayerBornBeforeJan2_1961: true,
+        scheduleRNonresidentAlien: false,
+      }),
+    ).toBe(1);
   });
 
   it("no box when no one qualifies, undefined while an answer is missing", () => {
@@ -49,12 +56,37 @@ describe("partIBox", () => {
       partIBox({ ...SINGLE_DISABLED, scheduleRTaxpayerRetiredOnDisability: undefined }),
     ).toBeUndefined();
     expect(partIBox({ ...SINGLE_DISABLED, filingStatus: undefined })).toBeUndefined();
+    expect(partIBox({ ...SINGLE_DISABLED, scheduleRNonresidentAlien: true })).toBeNull();
+    expect(partIBox({ ...SINGLE_DISABLED, scheduleRNonresidentAlien: undefined })).toBeUndefined();
+  });
+
+  it("respects date-of-death-aware scheduleRTaxpayerOver65 / scheduleRSpouseOver65 over BaseFilingInfo", () => {
+    expect(
+      partIBox({
+        filingStatus: "single",
+        taxpayerBornBeforeJan2_1961: true,
+        scheduleRTaxpayerOver65: false,
+        scheduleRTaxpayerDisabilityIncome: 0,
+        scheduleRNonresidentAlien: false,
+      }),
+    ).toBeNull();
+    expect(
+      partIBox({
+        filingStatus: "married_filing_jointly",
+        taxpayerBornBeforeJan2_1961: true,
+        spouseBornBeforeJan2_1961: true,
+        scheduleRTaxpayerOver65: true,
+        scheduleRSpouseOver65: false,
+        scheduleRSpouseDisabilityIncome: 0,
+      }),
+    ).toBe(7);
   });
 
   it("married filing separately: boxes 8 and 9 only after living apart all year", () => {
     const separate: ScheduleRFilingInfo = {
       filingStatus: "married_filing_separately",
       taxpayerBornBeforeJan2_1961: true,
+      scheduleRNonresidentAlien: false,
     };
     expect(partIBox({ ...separate, livedApartFromSpouseAllYear: true })).toBe(8);
     expect(partIBox({ ...separate, livedApartFromSpouseAllYear: false })).toBeNull();
