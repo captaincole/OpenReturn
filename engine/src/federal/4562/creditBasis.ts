@@ -32,13 +32,26 @@ import type {
   RefuelingPropertyFact,
 } from "../../facts/index.js";
 import { getInvestmentCreditPropertyFacts } from "../../facts/kinds/investmentCredit.js";
+import { isRentalFactKey } from "../../facts/kinds/rental.js";
+import { atLeast } from "../../money.js";
 import { placedIn2025 as facilityPlacedIn2025, WAITING } from "../3468/lines.js";
 import { electionGap, partResult } from "../3468/propertyResult.js";
-import { hasBusinessPart, propertiesClaiming, scheduleAOf } from "../8911-schedule-a/properties.js";
+import {
+  hasBusinessPart,
+  isThirdPartyOwned,
+  line9Of,
+  propertiesClaiming,
+  scheduleAOf,
+} from "../8911-schedule-a/properties.js";
 import { businessBasis, placedIn2025 } from "./assets.js";
+import { withAllowedSection179 } from "./eligibility.js";
+import { linkedRefuelingSection179 } from "./refuelingSection179.js";
 
 type FactRow = { key: string; value: unknown; category: string };
-type Activity = { key: string; value: { depreciation?: ActivityDepreciation } };
+type Activity = {
+  key: string;
+  value: { depreciation?: ActivityDepreciation; tradeOrBusiness?: boolean };
+};
 
 /* The credit one property takes off its asset: dollars, waiting for an answer, or a gap. */
 type CreditAmount = number | typeof WAITING | { gap: string };
@@ -69,22 +82,38 @@ function investmentCredit(fact: InvestmentCreditPropertyFact): PropertyCredit {
   return { factKey: fact.key, link, amount: result.total * share };
 }
 
-/* A Schedule A's line 16; waiting while line 13 waits. */
-function refuelingCredit(fact: RefuelingPropertyFact): PropertyCredit {
-  const scheduleA = scheduleAOf(fact);
+/* A Schedule A's line 16 after Form 4562 section 179 coordination; waiting while line 13 or Part I waits. */
+function refuelingCredit(
+  fact: RefuelingPropertyFact,
+  activities: readonly Activity[],
+): PropertyCredit {
+  const section179 = linkedRefuelingSection179(
+    fact.key,
+    fact.value,
+    line9Of(fact.value),
+    activities,
+  );
+  const link = fact.value.depreciationAsset;
+  if (section179.kind === "gap")
+    return { factKey: fact.key, link, amount: { gap: section179.reason } };
+  if (section179.kind === "waits") return { factKey: fact.key, link, amount: WAITING };
+  const scheduleA = scheduleAOf(fact, section179);
   const line16 = scheduleA.lines.line16;
   const amount = line16 ?? (scheduleA.amountsWait ? WAITING : 0);
-  return { factKey: fact.key, link: fact.value.depreciationAsset, amount };
+  return { factKey: fact.key, link, amount };
 }
 
 /* The return's credit properties that lower the basis of the taxpayer's own depreciable property. */
-function propertyCredits(facts: ReadonlyArray<FactRow>): PropertyCredit[] {
+function propertyCredits(
+  facts: ReadonlyArray<FactRow>,
+  activities: readonly Activity[],
+): PropertyCredit[] {
   const investment = getInvestmentCreditPropertyFacts(facts)
     .filter(ownedInvestmentProperty)
     .map(investmentCredit);
   const refueling = propertiesClaiming(facts)
-    .filter((fact) => hasBusinessPart(fact.value) && fact.value.ownerName === undefined)
-    .map(refuelingCredit);
+    .filter((fact) => hasBusinessPart(fact.value) && !isThirdPartyOwned(fact.value))
+    .map((fact) => refuelingCredit(fact, activities));
   return [...investment, ...refueling].filter((credit) => credit.amount !== 0);
 }
 
@@ -113,6 +142,19 @@ function linkedAsset(activities: readonly Activity[], link: DepreciationAssetLin
   return activity && asset ? { activity, asset } : undefined;
 }
 
+/* The allowed section 179 election on one linked 2025 asset (eligibility.ts). */
+function allowedSection179OnAsset(activity: Activity, description: string): number {
+  const depreciation = activity.value.depreciation;
+  if (depreciation === undefined) return 0;
+  const scoped = isRentalFactKey(activity.key)
+    ? { ...depreciation, rental: { tradeOrBusiness: activity.value.tradeOrBusiness } }
+    : depreciation;
+  const asset = withAllowedSection179(scoped).assets?.find(
+    (each) => placedIn2025(each) && each.description === description,
+  );
+  return asset?.section179Elected ?? 0;
+}
+
 /* Where each credit of the return lowers a basis, over the return's businesses and rentals. */
 export function creditBasisScope(
   facts: ReadonlyArray<FactRow>,
@@ -120,7 +162,7 @@ export function creditBasisScope(
 ): CreditBasisScope {
   const scope: CreditBasisScope = { reductions: new Map(), waiting: new Map(), gaps: new Map() };
   const candidates = activities.filter((activity) => assetsOf2025(activity).length > 0);
-  for (const credit of propertyCredits(facts)) {
+  for (const credit of propertyCredits(facts, activities)) {
     if (credit.link === "none") continue;
     const linked = linkedAsset(activities, credit.link);
     if (linked === undefined) {
@@ -135,8 +177,11 @@ export function creditBasisScope(
     else {
       const onAsset = scope.reductions.get(key) ?? new Map<string, number>();
       const total = (onAsset.get(description) ?? 0) + credit.amount;
-      if (total > businessBasis(linked.asset))
-        scope.gaps.set(key, ABOVE_BASIS_GAP(credit.factKey, description));
+      const basisAfter179 = atLeast(
+        0,
+        businessBasis(linked.asset) - allowedSection179OnAsset(linked.activity, description),
+      );
+      if (total > basisAfter179) scope.gaps.set(key, ABOVE_BASIS_GAP(credit.factKey, description));
       scope.reductions.set(key, onAsset.set(description, total));
     }
   }

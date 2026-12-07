@@ -2,24 +2,24 @@
 
 Schedule A is the one source of each property's lines. Form 8911 reads the schedules (`refuelingSchedulesA`) for item A and lines 1 and 4. The instructions have no example with numbers; two IRS publications do (Publication 6027, a home charger; Publication 6029, 60 business ports). Both are unit tests in `tests/unit/federal/8911-schedule-a/lines.test.ts`.
 
-No field is unsupported. The two made-up taxpayers are `doesine` (a business part and a personal part, two copies) and `pevara` (two personal chargers, two copies).
+No field is unsupported in general. These cases are gaps (`unsupported` with a reason): credit lines when `ownerName` or `ownerTin` is set on line 2b (IRC § 30C(e)(2) seller exception), and lines 11, 12, 14, and 16 when section 179 is claimed with 50% or less business use, conflicts with the linked Form 4562 asset's allowed election, or is cut by Form 4562 Part I limits. The two made-up taxpayers are `doesine` (a business part and a personal part, two copies) and `pevara` (two personal chargers, two copies).
 
 ## Confidence by field group
 
-| Fields | Confidence |
-| --- | --- |
-| Header (name, SSN) | Stated rule |
+| Fields                       | Confidence                                                      |
+| ---------------------------- | --------------------------------------------------------------- |
+| Header (name, SSN)           | Stated rule                                                     |
 | Line 1 (registration number) | Stated rule (specific-instructions-for-schedule-a::b01); item 6 |
-| Lines 2a, 2b | Stated rule (the form face); item 7 for 2b |
-| Lines 3a, 3b (location) | Stated rule; own reading for the boxes (items 2, 5) |
-| Lines 4, 5 (dates) | Stated rule (line-4::b01, line-5::b01) |
-| Lines 6a, 6b (census tract) | Stated rule (line-6::b01); item 1 |
-| Line 7 (permit) | Stated rule (line-7::b01); item 4 |
-| Lines 8, 10, 12, 14, 16 | Published example with numbers (Pub. 6029); 6% a stated rule |
-| Line 9 | Stated rule (line-9::b01); own reading for the places (item 3) |
-| Line 11 | Stated rule (line-11::b01); items 8 and 11 |
-| Line 13 | Stated rule (the form face); item 9 |
-| Lines 17–21 | Published example with numbers (Pub. 6027) |
+| Lines 2a, 2b                 | Stated rule (the form face); item 7 for 2b                      |
+| Lines 3a, 3b (location)      | Stated rule; own reading for the boxes (items 2, 5)             |
+| Lines 4, 5 (dates)           | Stated rule (line-4::b01, line-5::b01)                          |
+| Lines 6a, 6b (census tract)  | Stated rule (line-6::b01); item 1                               |
+| Line 7 (permit)              | Stated rule (line-7::b01); item 4                               |
+| Lines 8, 10, 12, 14, 16      | Published example with numbers (Pub. 6029); 6% a stated rule    |
+| Line 9                       | Stated rule (line-9::b01); own reading for the places (item 3)  |
+| Line 11                      | Stated rule (line-11::b01); items 8 and 11                      |
+| Line 13                      | Stated rule (the form face); item 9                             |
+| Lines 17–21                  | Published example with numbers (Pub. 6027)                      |
 
 ## Two texts conflict
 
@@ -56,17 +56,17 @@ None. No two official texts conflict on this form, so there is no `DECISION` com
 ### 6. Line 1 and the elections
 
 - Text: line 1 is for "an elective payment election or transfer election" (face-part-i::b01; specific-instructions-for-schedule-a::b01).
-- Done: the fact states the number when there is an election, and the line is blank otherwise. Not now for the elections themselves: the engine does not model them on Form 3800, and a person who makes one is outside the target return. No dollars on this form.
+- Done: the fact states the number when there is an election, and line 1 prints it (blank otherwise). Because Form 3800 does not model section 6418 transfers or elective payments from Form 8911, `refuelingLine` (`3800/currentCredits.ts`) emits a named `gap(...)` source on Form 3800 Part III line 1s whenever a claiming Schedule A sets `registrationNumber` with a business credit.
 
 ### 7. Line 2b on a joint return
 
 - Text: "If different than filer, enter: (i) Owner's name (ii) Owner's TIN".
-- Done: on a joint return both spouses are the filer, so a spouse's property leaves 2b blank. The fact states a different owner only for a third party. No dollars.
+- Done: on a joint return both spouses are the filer, so a spouse's property leaves 2b blank. The fact states a different owner only for a third party (an IRC § 30C(e)(2) seller claim). Line 2b still prints `ownerName` and `ownerTin`, while the credit lines on Schedule A, Form 8911, and Form 3800 line 1s emit a named `unsupported(...)` gap because the engine does not model the seller's COGS reduction or written purchaser disclosure.
 
 ### 8. Line 11 and Form 4562
 
 - Text: "Enter any section 179 expense deduction you took for the property from Part I of Form 4562" (line-11::b01).
-- Not now: the property fact states it, and the engine cannot check it against Form 4562, because no depreciation fact names the charger (Form 8911 QUESTIONS.md item 5). Dollars: yes, when the two differ.
+- Done: when `depreciationAsset` links the property to a 2025 Form 4562 asset, line 11 derives from and cross-checks against the asset's allowed Form 4562 Part I section 179 election (`4562/refuelingSection179.ts`, `8911-schedule-a/schedules.ts`, `4562/creditBasis.ts`), emitting a gap on mismatch or when Form 4562 Part I limits reduce the allowable deduction.
 
 ### 9. Line 13 and Form 7220
 
@@ -105,14 +105,13 @@ None. No two official texts conflict on this form, so there is no `DECISION` com
 
 ### 16. Line 11 with business use of 50% or less
 
-- Text: "Enter any section 179 expense deduction you took for the property from Part I of Form 4562" (line-11::b01). Section 179 property generally needs business use above 50% (a Form 4562 rule, not on this form).
-- Done: line 11 takes the stated deduction, also at 25% business use. Not now for the test of the deduction: that is Form 4562's rule (item 8). Dollars: yes. At 25% use on an $8,000 charger with $500 stated, line 14 is $90 in place of $120.
+- Text: "Enter any section 179 expense deduction you took for the property from Part I of Form 4562" (line-11::b01). Section 179 property requires predominant (>50%) business use (IRC § 179(d)(1); cfr-26-2025::sec::s1.179-1::d-1).
+- Done: `scheduleALines` stays pure arithmetic, while `properties.ts` / `4562/refuelingSection179.ts` guards `section179Deduction > 0` with `line9 <= 50%` as `unsupported` on Schedule A lines 11, 12, 14, and 16, Form 8911 Part I, and Form 3800 line 1s.
 
-### 17. Schedule A stays when Form 8911 leaves (KNOWN GAP)
+### 17. Schedule A leaves when Form 8911 leaves
 
 - Text: Form 8911 lines 7 and 9: "If zero or less, enter -0- and stop here; do not file this form unless you are claiming a credit on line 3" (irs-8911-face-2025::sec::face-part-ii::b01). Schedule A line 21: "Include this credit amount on line 4 in Part II of Form 8911" (face-part-iii::b01).
-- Engine today: Schedule A files from Form 8911's resolver, which runs before Form 8911's check on line 3 and Schedule 3 line 6j. A personal-use charger with no regular tax left after the tentative minimum tax takes Form 8911 off the return, and its Schedule A still prints line 21 (unit test "no credit claimed on Form 8911" in `form.test.ts`).
-- Not now: naming Form 8911's line 3 and Schedule 3 line 6j for Schedule A would also take the schedule off while a line 13 or line 17 answer waits, because another form's blank line never keeps a form. The fix needs the change under "Pattern change" below. No tax amount changes: only an extra page prints.
+- Done: Schedule A declares `filesOnlyWith: "form-8911"` (`bindings.ts`), handled in `engine.ts` (`takeOffFormsWithNoAmount`), so Schedule A leaves the return and clears its `missingInputs` whenever Form 8911 leaves with no credit while staying whenever Form 8911 stays (including while waiting on line 13 or 17).
 
 ### 18. Rows past the form's limit
 
@@ -124,9 +123,9 @@ None. No two official texts conflict on this form, so there is no `DECISION` com
 
 The two proposals of Form 8911 still stand and belong to Schedule A's property (Form 8911 QUESTIONS.md, "Proposals for a discussion"):
 
-- **Basis reduction.** Done (law audit 4562-F29, 2026-12-03): the property fact names its Form 4562 asset (`depreciationAsset`: the business or rental fact and the asset's description, or "none"), and Form 4562 lowers that asset's basis by line 16, the credit of the business part (`federal/4562/creditBasis.ts`; section 30C(e)(1)). A property that names no asset while the return has a 2025 asset makes Form 4562 ask for the property fact. Line 21 lowers the basis of the personal part, which no form depreciates.
-- **Recapture.** Before: no fact holds a recapture for property that no longer qualifies. After: a new fact kind and a Schedule 2 line 1y rule add it.
-- **A form that files only with another form.** Before: `filesOnlyWithAmountOn` keeps a form only with an amount on another form's line, so a schedule cannot follow its parent form off the return (item 17). After: a spec option such as `filesOnlyWith: "form-8911"` takes Schedule A off the return after its parent's amount check removes the parent, and keeps it whenever the parent stays (also while a line waits).
+- **Basis reduction.** Done (law audit 4562-F29, 2026-12-03; updated for 8911-F3): the property fact names its Form 4562 asset (`depreciationAsset`: the business or rental fact and the asset's description, or "none"), and Form 4562 lowers that asset's basis by line 16, the credit of the business part (`federal/4562/creditBasis.ts`; section 30C(e)(1)). `electOut: true` opts out per property under IRC § 30C(e)(4), and declining Form 8911 or Schedule A by decision while a claiming property reduces a Form 4562 asset's basis sets `creditBasis.gap` (`8911/declined.ts`). A property that names no asset while the return has a 2025 asset makes Form 4562 ask for the property fact. Line 21 lowers the basis of the personal part, which no form depreciates.
+- **Recapture.** Done: Form 4255 line 2b (`facts/kinds/creditRecapture.ts`, `4255/schedule2.ts`) models stated Form 8911 recapture onto Schedule 2 line 1y as `"ARPCR"`.
+- **A form that files only with another form.** Done: `FormSpec.filesOnlyWith` (`defineForm.ts`, `engine.ts`) lets Schedule A declare `filesOnlyWith: "form-8911"`, so it leaves the return whenever Form 8911 leaves with no credit and stays whenever Form 8911 stays (including while a line waits).
 
 ## Second opinions
 
