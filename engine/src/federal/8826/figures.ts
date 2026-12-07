@@ -17,9 +17,11 @@ import {
   type DisabledAccessFact,
 } from "../../facts/kinds/disabledAccess.js";
 import { prorateDollars, roundDollars, sum } from "../../money.js";
+import { disabledAccessOverlapGap } from "./coordination.js";
 import { creditLines, eligibleSmallBusiness, type CreditLines } from "./lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
+type Business = { key: string; value: BusinessFactValue };
 
 /* One business's disabled access expenditures on this return. */
 export interface DisabledAccessOfBusiness {
@@ -30,6 +32,8 @@ export interface DisabledAccessOfBusiness {
   deductedOn: DisabledAccessDeductedOn;
   /* The Part V entry's description, when deductedOn is "otherExpenses". */
   otherExpense?: string;
+  /* The stated eligible access expenditures of this fact. */
+  expenditures: number;
   /* Its whole-dollar part of line 6; undefined while the form waits or has a gap. */
   share?: number;
 }
@@ -76,13 +80,13 @@ export function namedOtherExpense(business: BusinessFactValue, description: stri
   return (business.otherExpenses ?? []).find((entry) => entry.description === description);
 }
 
-/* The stated amount of the expense line that holds the expenditures. */
-function statedExpense(credit: DisabledAccessOfBusiness): number {
+/* The amount of the expense line that holds the expenditures on the given business. */
+function expenseOn(business: BusinessFactValue, credit: DisabledAccessOfBusiness): number {
   if (credit.deductedOn === "capitalized") return 0;
   if (credit.deductedOn === "otherExpenses") {
-    return namedOtherExpense(credit.business, credit.otherExpense)?.amount ?? 0;
+    return namedOtherExpense(business, credit.otherExpense)?.amount ?? 0;
   }
-  return credit.business.expenses?.[credit.deductedOn] ?? 0;
+  return business.expenses?.[credit.deductedOn] ?? 0;
 }
 
 /* The expense line a credit comes off, as one name: the line, and the Part V entry. */
@@ -96,14 +100,25 @@ const lineName = (credit: DisabledAccessOfBusiness) =>
     ? `other expense "${credit.otherExpense}"`
     : credit.deductedOn;
 
-/* Why the parts of line 6 cannot come off their expense lines; undefined when they can. */
-function expenseGap(credits: DisabledAccessOfBusiness[]): string | undefined {
+/* Why the parts of line 6 cannot come off their expense lines as earlier credits left them; undefined when they can. */
+function expenseGap(
+  credits: DisabledAccessOfBusiness[],
+  placedOn?: ReadonlyArray<Business>,
+): string | undefined {
   for (const line of new Set(credits.map(lineOf))) {
     const onLine = credits.filter((credit) => lineOf(credit) === line);
+    const first = onLine[0];
     const reduction = sum(...onLine.map((credit) => credit.share));
-    const stated = roundDollars(statedExpense(onLine[0]));
-    if (reduction > stated) {
-      return `The disabled access credit of ${onLine[0].businessKey} ($${reduction}) is more than its stated ${lineName(onLine[0])} ($${stated}), the expense line that holds the expenditures the credit reduces (irs-8826-form-2025::sec::line-6::b01).`;
+    const lowered =
+      placedOn?.find((each) => each.key === first.businessKey)?.value ?? first.business;
+    const available = roundDollars(expenseOn(lowered, first));
+    if (reduction > available) {
+      const stated = roundDollars(expenseOn(first.business, first));
+      const detail =
+        available < stated
+          ? ` remaining after earlier business credits (from $${stated} stated)`
+          : "";
+      return `The disabled access credit of ${first.businessKey} ($${reduction}) is more than its stated ${lineName(first)} ($${available}${detail}), the expense line that holds the expenditures the credit reduces (irs-8826-form-2025::sec::line-6::b01).`;
     }
   }
   return undefined;
@@ -124,11 +139,14 @@ function eligibilityOf(facts: ReadonlyArray<FactRow>) {
  * The figures of the return. Expenditures of a spouse's business on a
  * separate return are not on this return, like the business. Each business's
  * part of line 6 is line 6 prorated by its expenditures, so the parts add to
- * line 6.
+ * line 6. The reduction is checked against the business as placedOn holds it
+ * (the credits before Form 8826 applied); without it, against the stated
+ * business.
  */
 export function disabledAccessFigures(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  placedOn?: ReadonlyArray<Business>,
 ): DisabledAccessFigures {
   const { expenditures: all, malformedKeys } = readDisabledAccessFacts(facts);
   const { businesses, spouseKeys } = statedBusinessesOnReturn(facts, joint);
@@ -140,8 +158,8 @@ export function disabledAccessFigures(
   const credits = onReturn.flatMap((fact) => {
     const business = businessOf(fact);
     if (business === undefined) return [];
-    const { businessKey, deductedOn, otherExpense } = fact.value;
-    return [{ key: fact.key, businessKey, business, deductedOn, otherExpense }];
+    const { businessKey, deductedOn, otherExpense, expenditures } = fact.value;
+    return [{ key: fact.key, businessKey, business, deductedOn, otherExpense, expenditures }];
   });
   const { eligible, missing } = eligibilityOf(facts);
   const known = { ...base, credits, eligible, missing };
@@ -153,7 +171,8 @@ export function disabledAccessFigures(
   const lines = creditLines(amounts);
   const shares = prorateDollars(lines.line6, amounts);
   const withShares = credits.map((credit, index) => ({ ...credit, share: shares[index] }));
-  const expense = expenseGap(withShares);
+  const expense =
+    expenseGap(withShares, placedOn) ?? disabledAccessOverlapGap(facts, joint, withShares);
   if (expense !== undefined) return { ...known, gap: expense };
   return { ...known, credits: withShares, lines };
 }
@@ -181,8 +200,9 @@ export function disabledAccessFigures(
 export function disabledAccessReductions(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  businesses?: ReadonlyArray<Business>,
 ): Map<string, BusinessCreditReduction[]> {
-  const figures = disabledAccessFigures(facts, joint);
+  const figures = disabledAccessFigures(facts, joint, businesses);
   const out = new Map<string, BusinessCreditReduction[]>();
   if (figures.lines === undefined) return out;
   for (const line of new Set(figures.credits.map(lineOf))) {

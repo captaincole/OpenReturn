@@ -6,9 +6,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CLEAN_ENERGY_CARRYFORWARD_KEY,
+  DC_HOMEBUYER_CREDIT_KEYS,
+  HOME_ENERGY_KEYS,
   makeCreditCarryoverFactKey,
   makeDependentFactKey,
   makeElectricVehiclePassiveCreditFactKey,
+  makeEnergyInvoiceFactKey,
   makeGeneralBusinessCreditFactKey,
   makePartnershipK1FactKey,
   type CreditCarryoverFactValue,
@@ -274,5 +278,53 @@ describe("Form 8834 lines 2 to 7: the tax limit", () => {
     expect(isGap(run.field("form-8834", "0.line.5_tentative_minimum_tax"))).toBe(true);
     expect(isGap(run.field("form-8834", LINE_7))).toBe(true);
     expect(run.line("0.line.4_net_regular_tax")).toBe(26385);
+  });
+
+  it("line 3b adds Form 5695 Part I (Schedule 3 line 5a) instead of blocking as uncomputed (8834-F1)", () => {
+    const cleanEnergy = row("home_energy", CLEAN_ENERGY_CARRYFORWARD_KEY, 1500);
+    const run = evaluate(factsWith({}, [cleanEnergy]));
+    expect(run.files("form-5695")).toBe(true);
+    expect(run.value("schedule-3", "0.line.5a")).toBe(1500);
+    // Base line 3b is $2,200 (1 child); plus $1,500 on Schedule 3 line 5a = $3,700.
+    expect(run.line("0.line.3b_certain_allowable_credits")).toBe(3700);
+    expect(run.line("0.line.4_net_regular_tax")).toBe(24885);
+    expect(run.line(LINE_6)).toBe(6528);
+    expect(run.line(LINE_7)).toBe(2400);
+    expect(run.value("schedule-3", "0.line.6i")).toBe(2400);
+  });
+
+  it("line 3b adds Form 5695 Part II (Schedule 3 line 5b) without blocking (8834-F1)", () => {
+    const energyAnswers = [
+      row("home_energy", HOME_ENERGY_KEYS.mainHomeInUs, true),
+      row("home_energy", HOME_ENERGY_KEYS.originalUser, true),
+      row("home_energy", HOME_ENERGY_KEYS.ownsMainHome, true),
+      row("home_energy", HOME_ENERGY_KEYS.lastsFiveYears, true),
+      row("home_energy", HOME_ENERGY_KEYS.newConstruction, false),
+      row("home_energy", HOME_ENERGY_KEYS.placedInServiceByYou, true),
+      row("home_energy", HOME_ENERGY_KEYS.auditQualifies, true),
+      row("home_energy", makeEnergyInvoiceFactKey("insulation"), {
+        vendorName: "Insulation Co",
+        items: [{ kind: "insulation", cost: 2000 }],
+      }),
+    ];
+    const run = evaluate(factsWith({}, energyAnswers));
+    expect(run.files("form-5695")).toBe(true);
+    expect(run.value("schedule-3", "0.line.5b")).toBe(600);
+    expect(run.line("0.line.3b_certain_allowable_credits")).toBe(2800);
+    expect(run.line(LINE_7)).toBe(2400);
+    expect(run.value("schedule-3", "0.line.6i")).toBe(2400);
+  });
+
+  it("line 3b adds Form 8859 (Schedule 3 line 6h) instead of blocking as uncomputed (8834-F1)", () => {
+    const dcCredit = row("other", DC_HOMEBUYER_CREDIT_KEYS.carryforwardFrom2024, 1200);
+    const run = evaluate(factsWith({}, [dcCredit]));
+    expect(run.files("form-8859")).toBe(true);
+    expect(run.value("schedule-3", "0.line.6h")).toBe(1200);
+    // Base line 3b is $2,200; plus $1,200 on Schedule 3 line 6h = $3,400.
+    expect(run.line("0.line.3b_certain_allowable_credits")).toBe(3400);
+    expect(run.line("0.line.4_net_regular_tax")).toBe(25185);
+    expect(run.line(LINE_6)).toBe(6828);
+    expect(run.line(LINE_7)).toBe(2400);
+    expect(run.value("schedule-3", "0.line.6i")).toBe(2400);
   });
 });

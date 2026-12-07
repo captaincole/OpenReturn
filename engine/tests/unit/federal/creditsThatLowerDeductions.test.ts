@@ -257,18 +257,34 @@ describe("a business with the work opportunity, zone, tip and disabled access cr
 });
 
 /*
- * Two credits on one small line: the interpreter's $4,250 is the business's
- * only wages, and the Form 5884 employees ($4,000 of credit) are on them too.
- * Line 26 is $4,250 − $4,000 − $2,000, not below 0: $0. California gives back
- * only the $4,250 taken off.
+ * Two credits on one small line:
+ * - Form 8826 ($4,250 of expenditures, $2,000 credit) alongside Form 5884 ($4,000
+ *   credit on $12,400 qualified wages) on $4,250 of wages: Form 8826 hits a gap
+ *   (exceeds remaining wages and overlaps Form 5884 wages, IRC § 44(d)(7)(A)),
+ *   so Schedule C line 26 takes only Form 5884's $4,000 ($250 left) and
+ *   California gives back $4,000.
+ * - Form 5884 ($4,000) and Form 8844 ($5,940) on $4,250 of wages: line 26 floors
+ *   at $0, and California gives back only the $4,250 taken off.
  */
 describe("credits larger than the line they lower", () => {
   const small = { ...salon, expenses: { ...salon.expenses, wages: 4250 } };
-  const facts = ALL_FOUR.filter((each) => !zoneOfTheSalon.includes(each)).map((each) =>
-    each.key === SALON_KEY ? { ...each, value: small } : each,
-  );
+
+  it("Form 8826 is a gap when earlier credits leave too little of the line, and Schedule C keeps only the earlier reduction", () => {
+    const facts = ALL_FOUR.filter((each) => !zoneOfTheSalon.includes(each)).map((each) =>
+      each.key === SALON_KEY ? { ...each, value: small } : each,
+    );
+    const out = evaluate(facts);
+    expect(out.value("form-8826", "0.line.6_multiply_5_by_50_percent_dollars")).toBeUndefined();
+    expect(out.value("schedule-c", "0.line.26")).toBe(250);
+    const california = inCalifornia(natti, facts);
+    const run = evaluate(california.facts, california.decisions);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(4000);
+  });
 
   it("the line does not go below 0, and no dollar is given back twice", () => {
+    const facts = ALL_THREE.map((each) =>
+      each.key === SALON_KEY ? { ...each, value: small } : each,
+    );
     expect(evaluate(facts).value("schedule-c", "0.line.26")).toBe(0);
     const california = inCalifornia(natti, facts);
     const run = evaluate(california.facts, california.decisions);

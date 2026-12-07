@@ -14,12 +14,14 @@ import type { Form2441FilingInfo } from "../2441/filingInfo.js";
 import { addCells, isGap, type Cell } from "../3800/cells.js";
 import { needsPassiveLimit } from "../3800/credits.js";
 import type { Form3800FilingInfo } from "../3800/filingInfo.js";
+import { line5aFrom5695 } from "../5695/receivers.js";
 import type { AmtInfo } from "../6251/adjustments.js";
 import { amtForeignTaxCreditOf } from "../6251/amtForeignTaxCredit.js";
 import { mortgageCreditGap, type CreditLimitInfo } from "../8396/creditGap.js";
 import type { PassiveLimitInfo } from "../8582-cr/filingInfo.js";
 import { allowedForSource, passiveCreditLimitOf } from "../8582-cr/form.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
+import { homebuyerCreditGap } from "../8859/creditLimit.js";
 import { nonrefundableCreditGap } from "../8863/credit.js";
 import type { Form8863FilingInfo } from "../8863/filingInfo.js";
 import { creditGap } from "../8880/credit.js";
@@ -106,24 +108,22 @@ const LINE_3B_CREDITS = [
   "schedule-3.0.line.6z_amount",
 ] as const;
 
-/* Schedule 3 lines line 3b adds that the engine does not compute while their form files. */
-const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-5695", "Schedule 3 line 5a (Form 5695 Part I, the residential clean energy credit)"],
-  ["form-8859", "Schedule 3 line 6h (Form 8859)"],
-];
-
-/* Why a credit line 3b adds is an engine gap; undefined when each is a number or blank. */
+/*
+ * Why a credit line 3b adds is an engine gap; undefined when each is a number or
+ * blank. Line 5a is Form 5695 line 15, a gap when its tax limit is one.
+ */
 function otherCreditsGap(form: Accessor, info: Form8834CreditInfo): string | undefined {
-  const uncomputed = UNCOMPUTED_CREDITS.find(([formId]) => files(info, formId));
-  if (uncomputed) return `Line 3b adds ${uncomputed[1]}, which the engine does not compute.`;
   const adoption = line6cFrom8839(form, info)?.value;
+  const cleanEnergy = line5aFrom5695(form, info);
   const gaps = [
+    typeof cleanEnergy === "object" ? cleanEnergy.reason : undefined,
     dependentCareCreditGap(form, info),
     nonrefundableCreditGap(form, info)?.reason,
     creditGap(form, info)?.reason,
     typeof adoption === "object" ? adoption.reason : undefined,
     cleanVehicleCreditGap(form, info),
     mortgageCreditGap(form, info),
+    homebuyerCreditGap(form, info),
     line6lGap(info),
   ];
   const gap = gaps.find((reason) => reason !== undefined);

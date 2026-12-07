@@ -8,12 +8,16 @@ import { describe, expect, it } from "vitest";
 import {
   DISABLED_ACCESS_KEYS,
   makeBusinessFactKey,
+  makeChildcareExpenditureFactKey,
   makeDisabledAccessFactKey,
   makeGeneralBusinessCreditFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makeWorkOpportunityEmployeeFactKey,
   type BusinessFactValue,
+  type ChildcareExpenditureFactValue,
   type DisabledAccessFactValue,
+  type WorkOpportunityEmployeeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
@@ -412,6 +416,120 @@ describe("gaps", () => {
     });
     const out = evaluate(factsWith({}, [stated]));
     expect(isGap(out.field("form-3800", COL_G))).toBe(true);
+  });
+
+  it("line 6 exceeding remaining expenses after an earlier credit is a gap, never silently floored (8826-F1)", () => {
+    /*
+     * $7,000 wages, Form 5884 credit $4,000 ($10,000 qualified wages capped to $6,000 + $4,000) -> $3,000 left;
+     * Form 8826 on $7,000 wages would give $3,375 credit > $3,000 remaining.
+     */
+    const smallGym = { ...gym, expenses: { ...gym.expenses, wages: 7000 } };
+    const wotc = [
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-1"), {
+        name: "A",
+        activityKey: GYM_KEY,
+        targetedGroup: "snap",
+        hoursWorked: 500,
+        firstYearWages: 6000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-2"), {
+        name: "B",
+        activityKey: GYM_KEY,
+        targetedGroup: "snap",
+        hoursWorked: 500,
+        firstYearWages: 4000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+    ];
+    const out = evaluate(
+      factsWith(
+        {
+          [GYM_KEY]: smallGym,
+          [INTERPRETER_KEY]: undefined,
+          ...ramp({ expenditures: 7000, deductedOn: "wages" }),
+        },
+        wotc,
+      ),
+    );
+    expect(isGap(out.field("form-8826", L6))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(out.value("schedule-c", "0.line.26")).toBe(3000);
+  });
+
+  it("double-counted expenses across another business credit on the same line are a gap even when remaining deduction covers line 6 (8826-F1)", () => {
+    /*
+     * $15,000 wages, Form 5884 qualified wages $10,000 (credit $4,000 -> $11,000 left),
+     * Form 8826 expenditures $7,000 on wages (credit $3,375 <= $11,000, but $10,000 + $7,000 > $15,000).
+     */
+    const smallGym = { ...gym, expenses: { ...gym.expenses, wages: 15000 } };
+    const wotc = [
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-1"), {
+        name: "A",
+        activityKey: GYM_KEY,
+        targetedGroup: "snap",
+        hoursWorked: 500,
+        firstYearWages: 6000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-2"), {
+        name: "B",
+        activityKey: GYM_KEY,
+        targetedGroup: "snap",
+        hoursWorked: 500,
+        firstYearWages: 4000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+    ];
+    const out = evaluate(
+      factsWith(
+        {
+          [GYM_KEY]: smallGym,
+          [INTERPRETER_KEY]: undefined,
+          ...ramp({ expenditures: 7000, deductedOn: "wages" }),
+        },
+        wotc,
+      ),
+    );
+    expect(isGap(out.field("form-8826", L6))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(out.value("schedule-c", "0.line.26")).toBe(11000);
+
+    // With $17,000 wages ($10,000 + $7,000 <= $17,000), both credits compute cleanly.
+    const enoughGym = { ...gym, expenses: { ...gym.expenses, wages: 17000 } };
+    const ok = evaluate(
+      factsWith(
+        {
+          [GYM_KEY]: enoughGym,
+          [INTERPRETER_KEY]: undefined,
+          ...ramp({ expenditures: 7000, deductedOn: "wages" }),
+        },
+        wotc,
+      ),
+    );
+    expect(ok.line(L6)).toBe(3375);
+    expect(ok.value("schedule-c", "0.line.26")).toBe(17000 - 4000 - 3375);
+  });
+
+  it("double-counted expenses with Form 8882 on the same line are a gap on Form 8826 (8826-F1)", () => {
+    // $15,000 wages, Form 8826 expenditures $10,250 ($5,000 credit) + Form 8882 $8,000 ($2,000 credit) > $15,000.
+    const smallGym = { ...gym, expenses: { ...gym.expenses, wages: 15000 } };
+    const childcare = row("self_employment", makeChildcareExpenditureFactKey("staff"), {
+      businessKey: GYM_KEY,
+      kind: "facility_operating",
+      description: "Childcare staff",
+      amount: 8000,
+      deductedOn: "wages",
+    } satisfies ChildcareExpenditureFactValue);
+    const out = evaluate(
+      factsWith(
+        {
+          [GYM_KEY]: smallGym,
+          [INTERPRETER_KEY]: undefined,
+          ...ramp({ expenditures: 10250, deductedOn: "wages" }),
+        },
+        [childcare],
+      ),
+    );
+    expect(isGap(out.field("form-8826", L6))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(out.value("schedule-c", "0.line.26")).toBe(15000 - 2000);
   });
 });
 

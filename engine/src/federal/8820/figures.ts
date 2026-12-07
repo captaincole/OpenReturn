@@ -96,6 +96,23 @@ function missingOf(fact: OrphanDrugCreditFact, credit8932: number | undefined): 
   return needsDrugs || needs2b ? [fact.key] : [];
 }
 
+const TAX_YEAR_END = "2025-12-31";
+
+/*
+ * Qualified clinical testing must occur "after the date the drug is designated
+ * under Act section 526" (irs-8820-form-2025::sec::purpose-of-form::b02;
+ * usc-26-2025::sec::s45c::b-2; cfr-26-2025::sec::s1.28-1::c-1-ii). A drug
+ * designated on or after 2025-12-31 cannot have clinical testing occurring
+ * after designation during calendar year 2025.
+ */
+function designationDateGap(fact: OrphanDrugCreditFact): string | undefined {
+  if (sum(...Object.values(fact.value.expenses)) <= 0) return undefined;
+  const late = fact.value.drugs.filter((drug) => drug.dateDesignated >= TAX_YEAR_END);
+  if (late.length === 0) return undefined;
+  const listed = late.map((drug) => `${drug.name} (${drug.dateDesignated})`).join(", ");
+  return `Part II lists orphan drug(s) designated on or after ${TAX_YEAR_END}: ${listed}. Qualified clinical testing must occur after the drug is designated under Act section 526 (irs-8820-form-2025::sec::purpose-of-form::b02; usc-26-2025::sec::s45c::b-2; cfr-26-2025::sec::s1.28-1::c-1-ii), so no 2025 clinical testing can qualify after designation.`;
+}
+
 const placementGap = (left: number) =>
   `The Schedule C lines that hold the clinical testing expenses (wages, supplies, machinery rent, contract labor) cannot take $${roundDollars(left)} of the line 2a reduction: each line gives up at most what the credits before this one left of it and the expenses of its kind (irs-8820-form-2025::sec::line-2a::b02; reduction.ts). Capitalized expenses reduce the capital account instead, which the engine does not figure.`;
 
@@ -125,7 +142,7 @@ export function orphanDrugFigures(
   const own8932 = ownDifferentialWageCredit(facts, joint, fact.value.businessKey);
   if (own8932.waitingOn.length > 0) return { ...base, missing: own8932.waitingOn };
   const credit8932 = own8932.amount;
-  const gap = line2bGap(fact, credit8932);
+  const gap = line2bGap(fact, credit8932) ?? designationDateGap(fact);
   if (gap !== undefined) return { ...base, gap };
   const missing = missingOf(fact, credit8932);
   if (missing.length > 0) return { ...base, missing };
