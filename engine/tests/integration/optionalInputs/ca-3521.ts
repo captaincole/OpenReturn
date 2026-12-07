@@ -18,4 +18,9 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "an answer Cade records only when the user carries a low-income housing credit from the " +
       "2024 FTB 3521; above 0 it files FTB 3521, which asks for it whenever it files",
   ],
+  [
+    /^ca_low_income_housing\.carryover_through_disregarded_smllc$/,
+    "recorded only when a prior-year carryover on FTB 3521 line 8 came from a disregarded " +
+      "single member LLC (R&TC 17039(g)(2)); absent, the carryover did not come from a disregarded entity",
+  ],
 ];

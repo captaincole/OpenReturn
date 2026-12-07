@@ -7,17 +7,26 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
   CA_LOW_INCOME_HOUSING_KEYS,
+  CA_RENTERS_CREDIT_KEY,
   isCaLowIncomeHousingBuildingFactKey,
   isCaLowIncomeHousingPassThroughFactKey,
+  isW2FactKey,
+  makeCaFilmCreditFactKey,
+  makeCaLowIncomeHousingBuildingFactKey,
   makeCaLowIncomeHousingPassThroughFactKey,
   makeCaPassiveCreditFactKey,
   RENTAL_KEYS,
+  type CaFilmCreditFactValue,
+  type CaLowIncomeHousingBuildingFactValue,
   type CaLowIncomeHousingPassThroughFactValue,
+  type W2FactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { annouraScenario } from "../../../../scenarios/synthetic/annoura/index.js";
 import { gitaraScenario as gitara } from "../../../../scenarios/synthetic/gitara/index.js";
 import { kirunaScenario } from "../../../../scenarios/synthetic/kiruna/index.js";
 import { leoninScenario } from "../../../../scenarios/synthetic/leonin/index.js";
@@ -362,5 +371,223 @@ describe("the tables", () => {
   it("line 1 is Yes with a decreased basis, and blank with no building of the taxpayer's own", () => {
     expect(evaluate(gitara).ftb3521("0.line.1_eligible_basis_decreased")).toBe("yes");
     expect(evaluate(tiana).ftb3521("0.line.1_eligible_basis_decreased")).toBeUndefined();
+  });
+});
+
+describe("law-audit findings (3521-F2 through 3521-F9)", () => {
+  const elmViewFact = gitara.facts.find(
+    (fact) => fact.key === makeCaLowIncomeHousingBuildingFactKey("elm-view"),
+  ) as TaxFactRow;
+  const elmView = elmViewFact.value as CaLowIncomeHousingBuildingFactValue;
+
+  // 3521-F2: decreased eligible basis with Part III inputs still requires CTCAC 3521A or taxpayer certification.
+  it("waits and flags missing building fact when Part III inputs exist without certificate or taxpayer certification (3521-F2)", () => {
+    const noCert = row(tiana, "rental", makeCaLowIncomeHousingBuildingFactKey("no-cert"), {
+      ...elmView,
+      certificateCredit: undefined,
+      taxpayerCertificationCredit: undefined,
+    });
+    const run = evaluate(tiana, [...tiana.facts, noCert]);
+    expect(run.ftb3521("1.line.20_qualified_basis_times_percentage_col_a")).toBe(33749);
+    expect(run.ftb3521("0.line.2_current_year_credit")).toBeUndefined();
+    expect(run.ftb3521("0.line.5_credit_from_passive_activities")).toBeUndefined();
+    expect(run.missing).toContain(noCert.key);
+  });
+
+  // 3521-F3: taxpayer certification without CTCAC 3521A waits for and enforces the preliminary-reservation cap.
+  it("requires and caps taxpayer certification credit by preliminary-reservation limit (3521-F3)", () => {
+    const baseBuilding = {
+      buildingIdentificationNumber: "CA-24-00055",
+      placedInService: "2024-06",
+      taxpayerCertificationCredit: 120000,
+      eligibleBasisDecreased: false,
+    };
+    const key = makeCaLowIncomeHousingBuildingFactKey("cert-only");
+    const uncappedRun = evaluate(tiana, [...tiana.facts, row(tiana, "rental", key, baseBuilding)]);
+    expect(uncappedRun.ftb3521("0.line.2_current_year_credit")).toBeUndefined();
+    expect(uncappedRun.missing).toContain(key);
+
+    const cappedRun = evaluate(tiana, [
+      ...tiana.facts,
+      row(tiana, "rental", key, {
+        ...baseBuilding,
+        preliminaryReservationCreditCap: 100000,
+      }),
+    ]);
+    expect(cappedRun.missing).not.toContain(key);
+    expect(cappedRun.ftb3521("0.line.2_current_year_credit")).toBe(100000);
+  });
+
+  // 3521-F4: prior-year unallowed passive code 172 on FTB 3801-CR column (b) alone triggers FTB 3521.
+  it("files FTB 3521 and computes line 13 carryover for prior-year unallowed passive code 172 alone (3521-F4)", () => {
+    const baseFacts = tiana.facts
+      .filter((fact) => !isHousingKey(fact.key))
+      .map((fact) =>
+        isW2FactKey(fact.key)
+          ? {
+              ...fact,
+              value: {
+                ...(fact.value as W2FactValue),
+                box1: 110000,
+                box3: 110000,
+                box5: 110000,
+                box16: 110000,
+              },
+            }
+          : fact,
+      );
+    const priorPassive = row(tiana, "other", makeCaPassiveCreditFactKey("prior-housing"), {
+      creditCode: "172",
+      column: "prior_year_unallowed",
+      amount: 10000,
+      activity: { name: "Prior Housing LP", rentalRealEstate: true, before1990: false },
+    });
+    const zeroCarryover = row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0);
+    const run = evaluate(tiana, [...baseFacts, priorPassive, zeroCarryover]);
+    const tax = run.value("form-540", "line.35_total_tax_after_credits") as number;
+    expect(tax).toBeGreaterThan(0);
+    expect(tax).toBeLessThan(10000);
+    expect(run.files("schedule-p")).toBe(false);
+    expect(run.files("form-3801-cr")).toBe(true);
+    expect(run.files("form-3521")).toBe(true);
+    expect(run.ftb3521("0.line.7_allowable_passive_credit")).toBe(10000);
+    expect(run.ftb3521("0.line.11_total_available_credit")).toBe(10000);
+    expect(run.ftb3521("1.line.12a_credit_claimed")).toBe(tax);
+    expect(run.ftb3521("1.line.13_credit_carryover_future_years")).toBe(10000 - tax);
+  });
+
+  // 3521-F5: disregarded SMLLC limitation applies to directly owned buildings and positive carryovers too.
+  it("guards directly owned buildings and positive carryovers from a disregarded SMLLC (3521-F5)", () => {
+    const smllcBuilding = row(tiana, "rental", makeCaLowIncomeHousingBuildingFactKey("smllc-b"), {
+      buildingIdentificationNumber: "CA-24-00077",
+      placedInService: "2024-03",
+      certificateCredit: 5000,
+      eligibleBasisDecreased: false,
+      throughDisregardedSmllc: true,
+    });
+    const buildingRun = evaluate(tiana, [
+      ...tiana.facts.filter((fact) => !isHousingKey(fact.key)),
+      row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0),
+      smllcBuilding,
+    ]);
+    expect(buildingRun.reason("form-3521", "1.line.12a_credit_claimed")).toContain("disregarded");
+    expect(buildingRun.reason("form-3521", "1.line.13_credit_carryover_future_years")).toContain(
+      "disregarded",
+    );
+
+    const carryoverKey = CA_LOW_INCOME_HOUSING_KEYS.carryoverThroughDisregardedSmllc;
+    const carryoverGapRun = evaluate(tiana, [
+      ...tiana.facts.filter((fact) => !isHousingKey(fact.key)),
+      row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 10000),
+      row(tiana, "other", carryoverKey, true),
+    ]);
+    expect(carryoverGapRun.ftb3521("0.line.11_total_available_credit")).toBe(10000);
+    expect(carryoverGapRun.reason("form-3521", "1.line.12a_credit_claimed")).toContain(
+      "disregarded",
+    );
+    expect(
+      carryoverGapRun.reason("form-3521", "1.line.13_credit_carryover_future_years"),
+    ).toContain("disregarded");
+
+    // Flag on a $0 carryover does not block another non-SMLLC credit.
+    const zeroCarryoverRun = evaluate(tiana, [
+      ...replacing(tiana.facts, row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0)),
+      row(tiana, "other", carryoverKey, true),
+    ]);
+    expect(zeroCarryoverRun.ftb3521("1.line.12a_credit_claimed")).toBe(2500);
+  });
+
+  // 3521-F6: without Schedule P, FTB 3521 lines 12a and 13 wait while an incomplete renter's credit record waits.
+  it("waits on lines 12a and 13 when Form 540 line 46 renter's credit is waiting (3521-F6)", () => {
+    const lowWageFacts = tiana.facts.map((fact) =>
+      isW2FactKey(fact.key)
+        ? {
+            ...fact,
+            value: {
+              ...(fact.value as W2FactValue),
+              box1: 40000,
+              box3: 40000,
+              box5: 40000,
+              box16: 40000,
+            },
+          }
+        : fact,
+    );
+    const notDependent = row(tiana, "other", CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer, false);
+    const waitingRun = evaluate(tiana, [
+      ...lowWageFacts,
+      notDependent,
+      row(tiana, "other", CA_RENTERS_CREDIT_KEY, { paidRentHalfYear: true }),
+    ]);
+    expect(waitingRun.files("schedule-p")).toBe(false);
+    expect(waitingRun.value("form-540", "line.46_renters_credit")).toBeUndefined();
+    expect(waitingRun.ftb3521("0.line.11_total_available_credit")).toBe(5500);
+    expect(waitingRun.ftb3521("1.line.12a_credit_claimed")).toBeUndefined();
+    expect(waitingRun.ftb3521("1.line.13_credit_carryover_future_years")).toBeUndefined();
+
+    const completedRun = evaluate(tiana, [
+      ...lowWageFacts,
+      notDependent,
+      row(tiana, "other", CA_RENTERS_CREDIT_KEY, {
+        paidRentHalfYear: true,
+        exemptPropertyHalfYear: false,
+        homeownersExemption: "none",
+      }),
+    ]);
+    const tax = completedRun.value("form-540", "line.35_total_tax_after_credits") as number;
+    expect(completedRun.value("form-540", "line.46_renters_credit")).toBe(60);
+    expect(completedRun.ftb3521("1.line.12a_credit_claimed")).toBe(tax - 60);
+    expect(completedRun.ftb3521("1.line.13_credit_carryover_future_years")).toBe(5500 - (tax - 60));
+  });
+
+  // 3521-F7 (locking): Schedule P line 19 supports a 4th Section B2 credit (LIHC code 172).
+  it("claims LIHC on Schedule P line 19 when three Section B2 credits precede it (3521-F7)", () => {
+    const film: TaxFactRow = row(gitara, "other", makeCaFilmCreditFactKey("film-1"), {
+      certificateNumber: 7500,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: "PAu-7500",
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear: 500,
+    } satisfies CaFilmCreditFactValue);
+    const run = evaluate(gitara, [...gitara.facts, film]);
+    expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("239");
+    expect(run.value("schedule-p", "3.part3.17_credit_code")).toBe("235");
+    expect(run.value("schedule-p", "3.part3.18_credit_code")).toBe("213");
+    expect(run.value("schedule-p", "3.part3.19_credit_code")).toBe("172");
+    expect(run.ftb3521("1.line.12a_credit_claimed")).toBe(
+      run.value("schedule-p", "3.part3.19_credit_used_col_b"),
+    );
+    expect(run.ftb3521("1.line.13_credit_carryover_future_years")).toBe(
+      run.value("schedule-p", "3.part3.19_credit_carryover_col_d"),
+    );
+  });
+
+  // 3521-F8 (locking): header name_on_return uses California filing status on joint RDP returns.
+  it("prints both partners' names on a joint California RDP return (3521-F8)", () => {
+    const run = evaluate(
+      annouraScenario,
+      [
+        ...annouraScenario.facts,
+        row(annouraScenario, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 1000),
+      ],
+      annouraScenario.decisions,
+    );
+    expect(run.files("form-3521")).toBe(true);
+    expect(run.ftb3521("0.header.name_on_return")).toBe("Annoura Selwyn & Alliandre Tremaine");
+  });
+
+  // 3521-F9: Part III line 14 stays blank/waiting when placedInService is missing or malformed.
+  it("leaves Part III line 14 undefined instead of 'undefined/' when placedInService is missing or malformed (3521-F9)", () => {
+    for (const badDate of [undefined, "", "June 2023"]) {
+      const key = makeCaLowIncomeHousingBuildingFactKey("bad-date");
+      const bad = row(tiana, "rental", key, {
+        ...elmView,
+        placedInService: badDate,
+      });
+      const run = evaluate(tiana, [...tiana.facts, bad]);
+      expect(run.ftb3521("1.line.14_date_placed_in_service_col_a")).toBeUndefined();
+      expect(run.missing).toContain(key);
+    }
   });
 });
