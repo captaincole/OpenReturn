@@ -16,6 +16,7 @@ import {
   type ChangeRow,
   type ContestRow,
   type Gap,
+  type PartIVRow,
   type PayorRow,
   type ScheduleLPlan,
   type Slot,
@@ -53,7 +54,7 @@ const planOf = (info: Info): ScheduleLPlan | undefined => info.form1118ScheduleL
 const yes = (value: boolean) => (value ? true : undefined);
 const dollars = (amount: number | undefined) => roundDollars(amount);
 
-/* A field of one slot: unsupported when the part or the slot is a gap, blank with no plan or no row. */
+/* A field of one slot: unsupported when the whole schedule, part, or slot is a gap; blank with no plan or no row. */
 function slotField<T>(
   slotOf: (plan: ScheduleLPlan) => Slot<T> | Gap | undefined,
   pick: (row: T) => Value | Unsupported,
@@ -61,6 +62,7 @@ function slotField<T>(
   return (_, info) => {
     const plan = planOf(info);
     if (plan === undefined) return undefined;
+    if (plan.gap !== undefined) return unsupported(plan.gap);
     const slot = slotOf(plan);
     if (slot === undefined) return undefined;
     return isGap(slot) ? unsupported(slot.gap) : pick(slot);
@@ -73,30 +75,42 @@ const twoDigitYear = (date: string) => date.slice(2, 4);
 
 /* The header of page 1 (specific-instructions::b01, b02) and the name and EIN of every page. */
 function headerBindings(): Record<string, Binding> {
-  const header = (pick: (plan: ScheduleLPlan) => Value): Binding => slotField((plan) => plan, pick);
+  const filerHeader =
+    (pick: (plan: ScheduleLPlan) => Value): Binding =>
+    (_, info) => {
+      const plan = planOf(info);
+      return plan === undefined ? undefined : pick(plan);
+    };
+  const categoryHeader =
+    (pick: (plan: ScheduleLPlan) => Value): Binding =>
+    (_, info) => {
+      const plan = planOf(info);
+      if (plan === undefined) return undefined;
+      return plan.gap !== undefined ? unsupported(plan.gap) : pick(plan);
+    };
   const fiscal = (pick: (year: { beginning: string; ending: string }) => string): Binding =>
-    header((plan) => (plan.header.fiscalYear ? pick(plan.header.fiscalYear) : undefined));
+    filerHeader((plan) => (plan.header.fiscalYear ? pick(plan.header.fiscalYear) : undefined));
   const pages = PAGES.flatMap((page) => [
-    [`${page}.header.name_of_corporation`, header((plan) => plan.header.name || undefined)],
-    [`${page}.header.ein`, header((plan) => plan.header.identifyingNumber || undefined)],
+    [`${page}.header.name_of_corporation`, filerHeader((plan) => plan.header.name || undefined)],
+    [`${page}.header.ein`, filerHeader((plan) => plan.header.identifyingNumber || undefined)],
   ]);
   return {
     ...Object.fromEntries(pages),
-    "0.header.calendar_year": header((plan) =>
+    "0.header.calendar_year": filerHeader((plan) =>
       plan.header.fiscalYear ? undefined : CALENDAR_YEAR_LAST_TWO_DIGITS,
     ),
     "0.header.tax_year_beginning": fiscal((year) => monthDay(year.beginning)),
     "0.header.tax_year_beginning_year": fiscal((year) => twoDigitYear(year.beginning)),
     "0.header.tax_year_ending": fiscal((year) => monthDay(year.ending)),
     "0.header.tax_year_ending_year": fiscal((year) => twoDigitYear(year.ending)),
-    "0.header.a_separate_category": header((plan) => plan.header.code),
-    "0.header.b_sanctioned_country_code": header((plan) =>
+    "0.header.a_separate_category": categoryHeader((plan) => plan.header.code),
+    "0.header.b_sanctioned_country_code": categoryHeader((plan) =>
       plan.header.code === "901j" ? plan.header.country : undefined,
     ),
-    "0.header.c_treaty_country_code": header((plan) =>
+    "0.header.c_treaty_country_code": categoryHeader((plan) =>
       plan.header.code.startsWith("RBT") ? plan.header.country : undefined,
     ),
-    "0.header.d_pre_2018_election": header((plan) => yes(plan.header.poolingYearElection)),
+    "0.header.d_pre_2018_election": categoryHeader((plan) => yes(plan.header.poolingYearElection)),
   };
 }
 
@@ -222,23 +236,24 @@ const PART_III_COLUMNS: Record<string, (row: ChangeRow) => Value | Unsupported> 
 };
 
 /* Part IV columns 1 to 4 (part-iv::b01). */
-const PART_IV_COLUMNS: Record<string, (row: ChangeRow) => Value | Unsupported> = {
+const PART_IV_COLUMNS: Record<string, (row: PartIVRow) => Value | Unsupported> = {
   col_1: (row) => row.yearEnd,
   col_2: () => unsupported(US_TAX_GAP),
-  col_3: reported((entry) => entry.usTaxLiability),
+  col_3: (row) => dollars(row.usTaxLiability),
   col_4: () => unsupported(US_TAX_GAP),
 };
 
-/* Parts III and IV: one row for each relation back year. */
+/* Part III (relation back years) and Part IV (relation back years + other affected years). */
 function changeBindings(): Record<string, Binding> {
   const out: Record<string, Binding> = {};
   CHANGE_NUMBERS.forEach((number, index) => {
-    const row = (plan: ScheduleLPlan) => plan.changes[index];
+    const part3Row = (plan: ScheduleLPlan) => plan.changes[index];
+    const part4Row = (plan: ScheduleLPlan) => plan.partIV[index];
     for (const [suffix, pick] of Object.entries(PART_III_COLUMNS)) {
-      out[`2.part3.row_${number}_${suffix}`] = slotField(row, pick);
+      out[`2.part3.row_${number}_${suffix}`] = slotField(part3Row, pick);
     }
     for (const [suffix, pick] of Object.entries(PART_IV_COLUMNS)) {
-      out[`2.part4.row_${number}_${suffix}`] = slotField(row, pick);
+      out[`2.part4.row_${number}_${suffix}`] = slotField(part4Row, pick);
     }
   });
   return out;

@@ -1,9 +1,11 @@
+import { isoDayOf } from "../../currency/rates.js";
 import {
   FORM_1118_CATEGORY_CODES,
   FORM_1118_FILER_KEY,
   FORM_1118_SCHEDULE_L_KEY,
   getForm1118FilerFact,
-  getForm1118ScheduleLFact,
+  getForm1118ScheduleLFacts,
+  type Form1118AffectedTaxYear,
   type Form1118ContestedTax,
   type Form1118EarlierReturn,
   type Form1118FilerValue,
@@ -24,8 +26,6 @@ import {
 
 const FORM_ID = "form-1118-schedule-l";
 const MUST_FILE_KEY = "decisions.scope.must_file_1118_schedule_l";
-/* Form 1118 files only by this decision (federal/1118/resolveInfo.ts). */
-const FORM_1118_MUST_FILE_KEY = "decisions.scope.must_file_1118";
 export const TAX_YEAR = 2025;
 
 const isText = (value: unknown) => typeof value === "string" && value.trim() !== "";
@@ -57,6 +57,9 @@ const earlierReturnIncomplete = (entry: Form1118EarlierReturn) =>
   !isDate(entry.relationBackYearEnd) ||
   ![entry.directTaxes, entry.creditClaimed, entry.usTaxLiability].every(isAmount);
 
+const affectedYearIncomplete = (entry: Form1118AffectedTaxYear) =>
+  !isDate(entry.yearEnd) || !isAmount(entry.usTaxLiability);
+
 const contestIncomplete = (contest: Form1118ContestedTax) =>
   ![contest.payorName, contest.referenceId, contest.country].every(isText) ||
   !isAmount(contest.provisionalCredit) ||
@@ -66,20 +69,32 @@ const contestIncomplete = (contest: Form1118ContestedTax) =>
 /* Line b (901j) or line c (an RBT code) names a country (irs-1118-schl-inst-2025::sec::specific-instructions::b01). */
 const namesCountry = (code: string) => code === "901j" || code.startsWith("RBT");
 
-const isShaped = (value: Form1118ScheduleLValue) =>
-  Array.isArray(value.redeterminations) && Array.isArray(value.earlierReturns);
+const categoryIdentity = (value: Form1118ScheduleLValue) =>
+  namesCountry(value.code) ? `${value.code} (${(value.country ?? "").trim()})` : value.code;
 
-function factIncomplete(value: Form1118ScheduleLValue): boolean {
+const isShaped = (value: Form1118ScheduleLValue) =>
+  value !== null &&
+  typeof value === "object" &&
+  Array.isArray(value.redeterminations) &&
+  Array.isArray(value.earlierReturns);
+
+function factIncomplete(
+  value: Form1118ScheduleLValue,
+  fiscalYear: Form1118FilerValue["fiscalYear"],
+): boolean {
   const codes: readonly string[] = FORM_1118_CATEGORY_CODES;
-  const years = yearsOf(value.redeterminations).map(yearOf);
-  const onFile = new Set(value.earlierReturns.map((entry) => yearOf(entry.relationBackYearEnd)));
-  const contests = (value.contests ?? []).filter((contest) => reportsContest(contest, TAX_YEAR));
+  const days = yearsOf(value.redeterminations).map(isoDayOf);
+  const onFile = new Set(value.earlierReturns.map((entry) => isoDayOf(entry.relationBackYearEnd)));
+  const contests = (value.contests ?? []).filter((contest) =>
+    reportsContest(contest, TAX_YEAR, fiscalYear),
+  );
   return (
     !codes.includes(value.code) ||
     (namesCountry(value.code) && !isText(value.country)) ||
     value.redeterminations.some(rowIncomplete) ||
     value.earlierReturns.some(earlierReturnIncomplete) ||
-    years.some((year) => !onFile.has(year)) ||
+    (value.otherAffectedYears ?? []).some(affectedYearIncomplete) ||
+    days.some((day) => day === undefined || !onFile.has(day)) ||
     contests.some(contestIncomplete)
   );
 }
@@ -102,11 +117,17 @@ function headerOf(value: Form1118ScheduleLValue, filer: Form1118FilerValue | und
 }
 
 /* Something to report: a redetermination, or a contest Part V reports this year. */
-const hasReport = (value: Form1118ScheduleLValue | undefined) =>
+const hasReport = (
+  value: Form1118ScheduleLValue | undefined,
+  fiscalYear: Form1118FilerValue["fiscalYear"],
+) =>
   value !== undefined &&
   isShaped(value) &&
   (value.redeterminations.length > 0 ||
-    (value.contests ?? []).some((contest) => reportsContest(contest, TAX_YEAR)));
+    (value.contests ?? []).some((contest) => reportsContest(contest, TAX_YEAR, fiscalYear)));
+
+const multiCategoryGap = (categories: readonly string[]) =>
+  `Schedule L (Form 1118) has reportable items in multiple separate categories (${categories.join(", ")}). A separate Schedule L is required for each category plus a TOTAL Schedule L carrying Part IV (irs-1118-schl-inst-2025::sec::computer-generated-schedule-l::b01), which the engine does not print (single-copy limit per DECISION 1118-schedule-l-1).`;
 
 /*
  * Who files: "Any taxpayer that has a foreign tax redetermination under
@@ -115,31 +136,67 @@ const hasReport = (value: Form1118ScheduleLValue | undefined) =>
  * irrespective of whether the foreign tax redetermination changed the
  * taxpayer's U.S. tax liability" (irs-1118-schl-inst-2025::sec::who-must-file::b01);
  * and each year after a provisional credit election through the year the
- * contest is resolved (irs-1118-inst-2025::sec::election-to-claim-a-provisional-credit-for::b01).
- * "Attach to Form 1118" (the face): the schedule files when Form 1118 files
- * (its decision) and the schedule's fact has something to report, or by its
- * own explicit decision, which still wins.
+ * contest is resolved (irs-1118-inst-2025::sec::election-to-claim-a-provisional-credit-for::b01;
+ * 26 CFR sections 1.905-4(b)(1)(v), 1.905-1(d)(4)(iv)). Schedule L files
+ * whenever any Schedule L fact reports a redetermination or reportable contest
+ * — even when Form 1118 is not filed in 2025 — or by its own explicit decision,
+ * which still wins.
  */
 export function resolve1118ScheduleLInfo(inputs: ResolverInputs): Form1118ScheduleLFilingInfo {
-  const value = getForm1118ScheduleLFact(inputs.facts);
-  const form1118Files = inputs.decisionByKey.get(FORM_1118_MUST_FILE_KEY) === true;
+  const filer = getForm1118FilerFact(inputs.facts);
+  const allFacts = getForm1118ScheduleLFacts(inputs.facts);
+  const reportable = allFacts.filter((fact) => hasReport(fact.value, filer?.fiscalYear));
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: "fallback: Form 1118 files and the Schedule L fact reports a redetermination or a contested tax",
-        value: form1118Files && hasReport(value),
-        triggeredByFactKeys: [FORM_1118_SCHEDULE_L_KEY],
-        triggeredByDecisionKeys: [FORM_1118_MUST_FILE_KEY],
+        rule: "fallback: a Schedule L fact reports a foreign tax redetermination or a contested tax",
+        value: reportable.length > 0,
+        triggeredByFactKeys: reportable.map((fact) => fact.key),
       },
     ],
   });
   const filed = { mustFile: { [FORM_ID]: mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { [FORM_ID]: [] } };
-  const filer = getForm1118FilerFact(inputs.facts);
+  const active = reportable.length > 0 ? reportable : allFacts;
+  const distinctCategories = [
+    ...new Set(
+      active.filter((fact) => isShaped(fact.value)).map((fact) => categoryIdentity(fact.value)),
+    ),
+  ];
+  if (distinctCategories.length > 1 || reportable.length > 1) {
+    const missingInputs = { [FORM_ID]: filerIncomplete(filer) ? [FORM_1118_FILER_KEY] : [] };
+    const labels =
+      distinctCategories.length > 1
+        ? distinctCategories
+        : reportable.map((fact) => `${categoryIdentity(fact.value)} (${fact.key})`);
+    return {
+      ...filed,
+      missingInputs,
+      form1118ScheduleL: {
+        header: {
+          name: filer?.name?.trim() ?? "",
+          identifyingNumber: filer?.identifyingNumber?.trim() ?? "",
+          fiscalYear: filer?.fiscalYear,
+          code: "",
+          country: undefined,
+          poolingYearElection: false,
+        },
+        gap: multiCategoryGap(labels),
+        partI: [],
+        partII: [],
+        changes: [],
+        partIV: [],
+        partV: [],
+      },
+    };
+  }
+  const selected = active[0];
+  const value = selected?.value;
+  const key = selected?.key ?? FORM_1118_SCHEDULE_L_KEY;
   const shaped = value !== undefined && isShaped(value);
   const missing = [
-    ...(!shaped || factIncomplete(value) ? [FORM_1118_SCHEDULE_L_KEY] : []),
+    ...(!shaped || factIncomplete(value, filer?.fiscalYear) ? [key] : []),
     ...(filerIncomplete(filer) ? [FORM_1118_FILER_KEY] : []),
   ];
   const missingInputs = { [FORM_ID]: missing };

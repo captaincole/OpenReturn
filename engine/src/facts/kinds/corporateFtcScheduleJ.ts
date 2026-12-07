@@ -28,10 +28,19 @@ export interface Form1118LossAccount {
   /* Line 1: "Enter the ending balances from last year's schedule" (irs-1118-schj-inst-2025::sec::line-1-2::b01). Absent: none. */
   beginning?: number;
   /*
-   * Line 2, apart from this year's own losses (Part I line 4 or line 5, which
-   * the engine adds): an addition the regulations list, such as a loss
-   * allocated from another member of a consolidated group (Regulations section
-   * 1.904(f)-1(d), 1.904(g)-1(d)). A positive amount. Absent: none.
+   * Line 2, pre-recapture additions that increase the balance available for
+   * current-year recapture, such as a joining consolidated group member's
+   * account added upon joining (Regulations section 1.1502-9(c)(1), (b)(5)) or
+   * a trust beneficiary allocation (Regulations section 1.904(f)-5(c)). A
+   * positive amount. Absent: none.
+   */
+  preRecaptureAdditions?: number;
+  /*
+   * Line 2, end-of-year additions apart from this year's own losses (Part I
+   * line 4 or line 5, which the engine adds), such as carryback additions
+   * (Regulations sections 1.904(f)-1(d)(1), 1.904(g)-1(b)(2), (d)(1)): summed
+   * into Part III/IV line 2 but excluded from current-year recapture. A
+   * positive amount. Absent: none.
    */
   otherAdditions?: number;
   /* Line 3: a reduction other than recapture (Regulations section 1.904(f)-1(e), 1.904(g)-1(e)). A positive amount. Absent: none. */
