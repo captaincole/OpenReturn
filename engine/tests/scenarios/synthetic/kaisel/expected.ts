@@ -16,7 +16,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-1116-schedule-c": {
     engineFields: {
       // Part I, relation back year A, row (1) — 6. Payor's income subject to tax in the foreign ju
-      "form-1116-schedule-c.0.part1.a1_col_6_payor_income": 118400,
+      "form-1116-schedule-c.0.part1.a1_col_6_payor_income": 128097,
       // Part I, relation back year A, row (1) — 7. Additional tax accrued in local currency in whi
       "form-1116-schedule-c.0.part1.a1_col_7_tax_local_currency": 3150,
       // Part I, relation back year A, row (1) — 8. Additional tax accrued in functional currency o
@@ -28,7 +28,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part I, relation back year A, row (1) — 12. Revised tax accrued (add column 10 and column
       "form-1116-schedule-c.0.part1.a1_col_12_revised_tax_accrued": 31268,
       // Part I, relation back year A, row (2) — 6. Payor's income subject to tax in the foreign ju
-      "form-1116-schedule-c.0.part1.a2_col_6_payor_income": 42000,
+      "form-1116-schedule-c.0.part1.a2_col_6_payor_income": 53660,
       // Part I, relation back year A, row (2) — 7. Additional tax accrued in local currency in whi
       "form-1116-schedule-c.0.part1.a2_col_7_tax_local_currency": 880,
       // Part I, relation back year A, row (2) — 8. Additional tax accrued in functional currency o
@@ -40,7 +40,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part I, relation back year A, row (2) — 12. Revised tax accrued (add column 10 and column
       "form-1116-schedule-c.0.part1.a2_col_12_revised_tax_accrued": 7334,
       // Part I, relation back year A, row (3) — 6. Payor's income subject to tax in the foreign ju
-      "form-1116-schedule-c.0.part1.a3_col_6_payor_income": 6800000,
+      "form-1116-schedule-c.0.part1.a3_col_6_payor_income": 44914,
       // Part I, relation back year A, row (3) — 7. Additional tax accrued in local currency in whi
       "form-1116-schedule-c.0.part1.a3_col_7_tax_local_currency": 270000,
       // Part I, relation back year A, row (3) — 8. Additional tax accrued in functional currency o
@@ -58,7 +58,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part I, relation back year A — Subtotal by relation back year of taxpayer, column 12, revi
       "form-1116-schedule-c.0.part1.a_subtotal_col_12_revised_tax_accrued": 44335,
       // Part I, relation back year B, row (1) — 6. Payor's income subject to tax in the foreign ju
-      "form-1116-schedule-c.0.part1.b1_col_6_payor_income": 109000,
+      "form-1116-schedule-c.0.part1.b1_col_6_payor_income": 117863,
       // Part I, relation back year B, row (1) — 7. Additional tax accrued in local currency in whi
       "form-1116-schedule-c.0.part1.b1_col_7_tax_local_currency": 1640,
       // Part I, relation back year B, row (1) — 8. Additional tax accrued in functional currency o
@@ -70,7 +70,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part I, relation back year B, row (1) — 12. Revised tax accrued (add column 10 and column
       "form-1116-schedule-c.0.part1.b1_col_12_revised_tax_accrued": 26693,
       // Part I, relation back year B, row (2) — 6. Payor's income subject to tax in the foreign ju
-      "form-1116-schedule-c.0.part1.b2_col_6_payor_income": 39500,
+      "form-1116-schedule-c.0.part1.b2_col_6_payor_income": 49129,
       // Part I, relation back year B, row (2) — 7. Additional tax accrued in local currency in whi
       "form-1116-schedule-c.0.part1.b2_col_7_tax_local_currency": 410,
       // Part I, relation back year B, row (2) — 8. Additional tax accrued in functional currency o
@@ -88,7 +88,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part I, relation back year B — Subtotal by relation back year of taxpayer, column 12, revi
       "form-1116-schedule-c.0.part1.b_subtotal_col_12_revised_tax_accrued": 32683,
       // Row A(1) — Column 6 — Payor's income subject to tax in the foreign jurisdiction
-      "form-1116-schedule-c.1.part2.row_a1_6_payor_income_subject_to_tax": 42000,
+      "form-1116-schedule-c.1.part2.row_a1_6_payor_income_subject_to_tax": 53660,
       // Row A(1) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax i
       "form-1116-schedule-c.1.part2.row_a1_7_tax_refunded_local_currency": 300,
       // Row A(1) — Column 8 — Refunded amount in functional currency of payor
@@ -106,7 +106,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Row A — Subtotal by relation back year of taxpayer, column 12
       "form-1116-schedule-c.1.part2.row_a_subtotal_col_12_revised_tax_paid": 5827,
       // Row B(1) — Column 6 — Payor's income subject to tax in the foreign jurisdiction
-      "form-1116-schedule-c.1.part2.row_b1_6_payor_income_subject_to_tax": 109000,
+      "form-1116-schedule-c.1.part2.row_b1_6_payor_income_subject_to_tax": 117863,
       // Row B(1) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax i
       "form-1116-schedule-c.1.part2.row_b1_7_tax_refunded_local_currency": 520,
       // Row B(1) — Column 8 — Refunded amount in functional currency of payor

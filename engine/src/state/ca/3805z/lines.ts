@@ -30,6 +30,16 @@ const FLOAT_TOLERANCE = 1e-9;
  */
 export const BUSINESS_CREDIT_LIMIT = 5_000_000;
 
+/*
+ * 10-year carryover period for EZ credits remaining on or after January 1,
+ * 2014 (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01). For tax
+ * year 2025, credits generated before 2015 have expired absent prior
+ * $5,000,000-limit extensions, and 2015 credits reach their final year in 2025.
+ */
+export const TAX_YEAR = 2025;
+export const CREDIT_CARRYOVER_YEARS = 10;
+export const FIRST_UNEXPIRED_HIRING_YEAR = TAX_YEAR - CREDIT_CARRYOVER_YEARS;
+
 /* "Use credit code 176 to claim the EZ hiring credit carryover and sales or use tax credit carryover" (ca-3805z-booklet-2025::sec::credit-code::b01). */
 export const ENTERPRISE_ZONE_CREDIT_CODE = "176";
 /* The Credit Table names code 176 "Enterprise Zone Hiring" and "Enterprise Zone Sales or Use Tax" (ca-540-sched-p-inst-2025::sec::credit-table::b06); one line takes both. */

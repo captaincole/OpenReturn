@@ -10,6 +10,7 @@ import {
 } from "../../facts/index.js";
 import {
   agreesToBoycott,
+  controlledCorporationCooperated,
   readInternationalBoycottReport,
 } from "../../facts/kinds/internationalBoycott.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
@@ -32,7 +33,7 @@ import {
 import { receivedOnReturn } from "../passThrough/receipts.js";
 import { creditableSources, excludedIncomeTax, excludesPuertoRicoIncome } from "./creditable.js";
 import type { ForeignTaxInfo, Form1116CategoryInfo, Form1116FilingInfo } from "./filingInfo.js";
-import { electionLimit } from "./lines.js";
+import { electionLimit, isGap, type Value } from "./lines.js";
 import { cfcInclusionOnReturn } from "./otherForeignIncome.js";
 import {
   foreignTaxSources,
@@ -48,8 +49,8 @@ const CARRYOVER_KEY = {
   general: PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral,
 } as const;
 
-/* Line 10: Schedule B line 3 column (xiv) when a per-year answer is stated, else the one stated carryover. */
-const carryoverOf = (inputs: ResolverInputs, category: keyof typeof CARRYOVER_KEY) =>
+/* Line 10: Schedule B line 3 column (xiv) (or its gap) when a per-year answer is stated, else the one stated carryover. */
+const carryoverOf = (inputs: ResolverInputs, category: keyof typeof CARRYOVER_KEY): Value =>
   scheduleBCarryover(inputs.facts, category) ?? num(inputs, CARRYOVER_KEY[category]);
 
 const OTHER_CATEGORY_GAP =
@@ -81,12 +82,14 @@ function decidedToFile(inputs: ResolverInputs, shortId: string): boolean {
  * Open: every condition but the limit, which needs the creditable taxes.
  */
 function electionOpen(sources: ForeignTaxSource[], inputs: ResolverInputs): boolean {
+  const passiveCarryover = carryoverOf(inputs, "passive");
   return (
     sources.some((source) => source.foreignTaxPaid > 0) &&
     sources.every((source) => source.category === "passive" && source.onPayeeStatement) &&
     !decidedToFile(inputs, "2555") &&
     !cfcInclusionOnReturn(inputs) &&
-    (carryoverOf(inputs, "passive") ?? 0) <= 0
+    !isGap(passiveCarryover) &&
+    (passiveCarryover ?? 0) <= 0
   );
 }
 
@@ -148,7 +151,7 @@ function requiredAnswers(categories: Form1116CategoryInfo[], inputs: ResolverInp
     ),
   };
   for (const each of categories) {
-    required[CARRYOVER_KEY[each.category]] = each.carryover;
+    if (!isGap(each.carryover)) required[CARRYOVER_KEY[each.category]] = each.carryover;
     for (const source of each.sources) {
       if (source.grossIncomeKey) required[source.grossIncomeKey] = undefined;
     }
@@ -264,6 +267,9 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
 const BOYCOTT_GAP = (waitingFor: readonly string[]) =>
   `The international boycott report (Form 5713 line 12) shows a boycott agreement, so the foreign tax credit must be reduced by the international boycott factor or by the taxes attributable to the boycott (irs-1116-inst-2025::sec::line-12-2::b04, b05), figured on Schedules A or B and C (Form 5713), and they wait for ${waitingFor.length > 0 ? waitingFor.join(", ") : "their answers"}.`;
 
+const CONTROLLED_CORP_BOYCOTT_GAP =
+  "Form 5713 line 7e reports that a section 304(c)-controlled corporation outside this report participated in or cooperated with an international boycott, which is presumed to be participation or cooperation by the controlling person under IRC § 999(e)(1) and requires reducing the foreign tax credit under IRC § 908(a); the engine has no fact for rebuttal or that corporation's boycott operations.";
+
 const attributableGap = (category: string) =>
   `Schedule B (Form 5713) attributes ${category} category foreign taxes to the boycott that are more than the ${category} category foreign taxes the return claims, so line 12 cannot take them (irs-5713-schc-form-2025::sec::line-2b::b01).`;
 
@@ -307,7 +313,12 @@ function boycottOf(
   filesForm: boolean,
 ): Pick<ForeignTaxInfo, "boycottGap" | "boycottReduction" | "boycottWaitingFor"> {
   const { report } = readInternationalBoycottReport(inputs.facts);
-  if (report === undefined || !agreesToBoycott(report.value)) return {};
+  if (report === undefined) return {};
+  if (!agreesToBoycott(report.value)) {
+    return controlledCorporationCooperated(report.value)
+      ? { boycottGap: CONTROLLED_CORP_BOYCOTT_GAP }
+      : {};
+  }
   const outcome = boycottCreditReductionOf(inputs, claimedCategories(sources, filesForm));
   if ("gap" in outcome) return { boycottGap: outcome.gap };
   if ("waitingFor" in outcome) {

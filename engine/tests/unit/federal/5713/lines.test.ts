@@ -157,6 +157,30 @@ describe("Form 5713 line 7 from the entities (irs-5713-inst-2025::sec::lines-8-t
     expect(reportsForKind(viaRequest, "foreign_corporation")).toBe(true);
   });
 
+  it("ignores zero-count request entries in reportedEntities and line 7a/7b/7g/7h (5713-F3)", () => {
+    const zeroOnly = report({
+      entities: [
+        {
+          id: "cfc",
+          kind: "foreign_corporation",
+          name: "Idle CFC Ltd",
+          controlledForeignCorporation: true,
+        },
+        { id: "lp", kind: "partnership", name: "Idle LP" },
+        { id: "tr", kind: "trust", name: "Idle Trust" },
+      ],
+      requests: [
+        request({ entityId: "cfc", requests: 0, agreements: 0 }),
+        request({ entityId: "lp", requests: 0, agreements: 0 }),
+        request({ entityId: "tr", requests: 0, agreements: 0 }),
+      ],
+    });
+    expect(reportsForKind(zeroOnly, "foreign_corporation")).toBe(false);
+    expect(reportsForKind(zeroOnly, "partnership")).toBe(false);
+    expect(reportsForKind(zeroOnly, "trust")).toBe(false);
+    expect(anyControlledForeignCorporation(zeroOnly)).toBe(false);
+  });
+
   it("answers line 7b Yes with one CFC, No with none, and waits while one is unanswered", () => {
     const corporation = (cfc: boolean | undefined) =>
       report({

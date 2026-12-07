@@ -68,6 +68,12 @@ export interface BoycottOperation {
   activityCode: string;
   /* Column (4): a brief description of that activity. */
   activityDescription: string;
+  /*
+   * Operation takes place outside boycotting countries and is merely related to
+   * them: reportable on Form 5713 lines 8–10, but the Schedule A boycott
+   * presumption does not apply (IRC § 999(b)(1); irs-5713-scha-form-2025::sec::boycott-operations::b01, b02).
+   */
+  outsideBoycottingCountry?: boolean;
 }
 
 /* One kind of request or agreement, by one person in one country (irs-5713-inst-2025::sec::line-13b::b01). */
@@ -159,7 +165,8 @@ function isOperation(value: unknown, entityIds: Set<unknown>): boolean {
     isRecord(value) &&
     isText(value.id) &&
     isOneOf(BOYCOTT_TABLES, value.table) &&
-    isActivity(value, entityIds)
+    isActivity(value, entityIds) &&
+    isOptionalBoolean(value.outsideBoycottingCountry)
   );
 }
 
@@ -219,12 +226,28 @@ export function boycottEntityOf(
 }
 
 /*
+ * Requests that report at least one request received or agreement made
+ * (Form 5713 line 13b; zero-count entries report nothing).
+ */
+export function activeBoycottRequests(report: InternationalBoycottReportValue): BoycottRequest[] {
+  return report.requests.filter((request) => request.requests > 0 || request.agreements > 0);
+}
+
+/*
  * An agreement to take part in or cooperate with a boycott, entered into or in
  * effect in the year (Form 5713 line 12; irs-5713-inst-2025::sec::line-12::b01).
  * It reduces the foreign tax credit (irs-1116-inst-2025::sec::line-12-2::b04).
  */
 export const agreesToBoycott = (report: InternationalBoycottReportValue): boolean =>
   report.requests.some((request) => request.agreements > 0);
+
+/*
+ * Line 7e (IRC § 999(e)(1)): a section 304(c)-controlled corporation outside
+ * this report participated in or cooperated with an international boycott,
+ * presumed to be participation or cooperation by the controlling person.
+ */
+export const controlledCorporationCooperated = (report: InternationalBoycottReportValue): boolean =>
+  report.controlsCorporation === true && report.controlledCorporationCooperated === true;
 
 /* The operations of one Part I table, in the order recorded. */
 export function boycottOperationsIn(

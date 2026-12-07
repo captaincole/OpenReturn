@@ -24,7 +24,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 - Text A: "Any deduction allowed for these same costs must be reduced by the amount of credit figured for the current taxable year (the amount shown on line 5)" (`ca-3814-inst-2025::sec::line-1::b01`). Line 5 includes line 4, last year's carryover.
 - Text B: R&TC 17053.88.5(c), "reduced by the amount of the credit provided in subdivision (a)" (`ca-rtc-2025::sec::s17053.88.5::c`).
-- Done: line 2 reduces the deduction for the taxpayer's own costs, and line 3 (the K-1 credits) goes on Schedule CA line 5 column C, as FTB 3547 does (`3547/QUESTIONS.md` item 2). Line 4 reduces nothing. The `DECISION` comment is above `freshFruitDeductionReduction` in `deductionReduction.ts`.
+- Done: line 2 reduces the deduction for the taxpayer's own costs (Schedule CA line 3 or line 6 column C). Line 3 (the pass-through K-1 credits) adds 0 on Schedule CA line 5 column C: the pass-through entity reduces its own California deduction at the entity level (R&TC 17039(f), 17053.88.5(c)) and reports the difference on California Schedule K-1 column (c). Line 4 reduces nothing. The `DECISION` comment is above `freshFruitDeductionReduction` in `deductionReduction.ts`.
 - Dollars: yes with a carryover ($1,450 in `graendal`).
 - For `docs/law-findings.md`: the instruction (`ca-3814-inst-2025::sec::line-1::b01`) names line 5; the statute (`ca-rtc-2025::sec::s17053.88.5::c`) names the credit of subdivision (a).
 
@@ -43,9 +43,9 @@ points. Each says "Done" or why not now.
 
 - Source: "Any deduction allowed for these same costs" (`::line-1::b01`); statute: the deduction "for that amount of the cost paid or incurred by the qualified taxpayer that is eligible for the credit" (`ca-rtc-2025::sec::s17053.88.5::c`).
 - Done: a fact says where the federal return deducted the cost of the donated items: Schedule F (farm costs of growing, Schedule CA line 6 column C), Schedule C (a processor's costs, line 3 column C), Schedule A (a charitable deduction for the food), or nowhere.
-- Doubt: the reduction is the credit (line 2), not capped by the costs actually deducted. The credit is 15% of a wholesale value, so it is usually less than the growing costs; the engine does not compare them.
+- Done (3814-F4): when `ca_fresh_fruit.deduction.deductedCost` is provided, the reduction is capped at `Math.min(line 2, roundDollars(atLeast(0, deductedCost)))`; when omitted, line 2 is used.
 - Schedule A is a named gap on Schedule CA Part II line 12 column B: that column is a gap on every return without FTB 3503 already, and no text says how California treats the federal enhanced deduction for food inventory (`irs-pub-526-2025::sec::food-inventory::b01`).
-- Doubt: whether the K-1 credit's reduction belongs on line 5 column C at all, as for FTB 3547 (`3547/QUESTIONS.md` item 2). A California entity may have reduced its own deduction already.
+- Done (3814-F9): Part II line 3 (pass-through K-1 credits) adds 0 on Schedule CA line 5 column C because the pass-through entity reduces its own California deduction at the entity level (R&TC 17039(f), 17053.88.5(c)), reflected on California Schedule K-1 column (c).
 
 ### 5. The qualified value of a row
 
@@ -92,7 +92,7 @@ points. Each says "Done" or why not now.
 - The items qualify (fruits, vegetables, nuts and the listed foods, `::b-description::b01`); stated.
 - A shared donation, or spouses filing separately ("the credit may be taken by either spouse/RDP or divided equally", `::d-limitations::b02`): the facts hold the share on this return.
 - A timely filed original return (`::a-purpose::b01`): assumed.
-- The carryover: last year's line 7 as stated. The engine does not track the seven years (`::f-carryover::b01`) or the years added by the $5,000,000 limit (`::credit-limitation::b02`).
+- The carryover: last year's line 7 as stated. The engine does not track the seven years (`::f-carryover::b01`) or the years added by the $5,000,000 limit (`::credit-limitation::b02`); an optional guard fact (`ca_fresh_fruit.carryover_pre_2019`) marks carryovers that include credits from before January 1, 2019 as unsupported on line 4 and downstream credit lines.
 
 ### 11. The name on Form 540 line 43 and Schedule P (540)
 
@@ -106,8 +106,8 @@ Each is an `unsupported` reason.
 - Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 6a is a gap, and Form 540NR lines 58 to 60 name FTB 3814 (`540nr/californiaForms.ts`, `540nr/credits.ts`), as for FTB 3547.
 - Form 541, 100, 100S, 565, 568: entity returns are not in the engine (out of scope).
 - Form 540 line 35 above $5,000,000 (item 8).
-- A fourth Section A2 credit: Schedule P (540) Section A2 line 9 is not filled.
-- A K-1 credit on a return that files FTB 3801: Schedule CA line 5 column C goes through FTB 3801's Schedule E worksheet, which does not take it.
+- A fifth Section A2 credit: Schedule P (540) has four coded Section A2 rows (lines 6 to 9), which the engine fills. When four preceding Section A2 credits fill lines 6 to 9, code 238 needs a continuation statement, which the engine does not write.
+- A pre-2019 prior-year carryover (`ca_fresh_fruit.carryover_pre_2019`): 2017 credits expired after 2024 and 2018 credits expire after 2025 unless extended by prior $5,000,000 limitation years (R&TC 17053.88.5(f), 17039.4(i)); the engine does not track carryover origination years or extensions, blocking line 4 and downstream credit lines while keeping Part I, Part II lines 1 to 3, and Schedule CA lines 3 and 6 computable.
 - A charitable deduction for the food (item 4).
 - Not a gap: the repealed Donated Fresh Fruits or Vegetables credit (code 224, FTB 3540) is a different credit.
 
@@ -127,15 +127,15 @@ Each is an `unsupported` reason.
 
 ## Confidence by field group
 
-| Fields | Confidence |
-| --- | --- |
-| Header | stated rule |
-| Part I columns (a) to (d) | stated rule (stated answers) |
-| Part I column (e) | stated rule (the three valuation methods) |
-| Part I line 2, Part II lines 1 to 5 | stated rule (the form's arithmetic) |
-| Line 6a | stated rule (Schedule P (540) Section A2 column (b)); the line order is the author's decision (item 1) |
-| Line 6b | stated rule |
-| Line 6c | stated rule up to $5,000,000; unsupported above |
-| Line 7 | stated rule |
-| Schedule CA lines 3, 5, 6 column C | own reading of a stated rule (items 2 and 4) |
-| Schedule CA line 12 column B (charitable deduction) | unsupported |
+| Fields                                              | Confidence                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Header                                              | stated rule                                                                                            |
+| Part I columns (a) to (d)                           | stated rule (stated answers)                                                                           |
+| Part I column (e)                                   | stated rule (the three valuation methods)                                                              |
+| Part I line 2, Part II lines 1 to 5                 | stated rule (the form's arithmetic)                                                                    |
+| Line 6a                                             | stated rule (Schedule P (540) Section A2 column (b)); the line order is the author's decision (item 1) |
+| Line 6b                                             | stated rule                                                                                            |
+| Line 6c                                             | stated rule up to $5,000,000; unsupported above                                                        |
+| Line 7                                              | stated rule                                                                                            |
+| Schedule CA lines 3, 6 column C                     | own reading of a stated rule (items 2 and 4)                                                           |
+| Schedule CA line 12 column B (charitable deduction) | unsupported                                                                                            |
