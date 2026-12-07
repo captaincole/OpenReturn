@@ -15,11 +15,10 @@ import { section179Scope } from "../../federal/4562/summary.js";
 import { deductionReductionOf } from "../../federal/6765/figures.js";
 import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import { placeReduction, REDUCTION_ORDER } from "../../federal/6765/reduction.js";
-import { buildingDeductionsByActivity } from "../../federal/7205/figures.js";
 import { withAssetAcquisitions } from "../../federal/8594/figures.js";
 import { clinicalAndResearchOverlapGap } from "../../federal/8820/coordination.js";
 import { orphanDrugFigures, orphanDrugReductions } from "../../federal/8820/figures.js";
-import { disabledAccessReductions } from "../../federal/8826/figures.js";
+import { disabledAccessFigures, disabledAccessReductions } from "../../federal/8826/figures.js";
 import { tipCreditReductions } from "../../federal/8846/figures.js";
 import { agriBiodieselIncomeByBusiness } from "../../federal/8864/figures.js";
 import {
@@ -35,7 +34,6 @@ import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
 import { withRentalShares } from "../../federal/rentals/dwellingUse.js";
 import { withRentalInterestLimit } from "../../federal/rentals/interestLimit.js";
-import { statedWithoutForm7205 } from "../../federal/schedule-c/buildingDeduction.js";
 import { withForm4797Sales } from "../../federal/schedule-c/homeOfficeSales.js";
 import { withOtherIncomeGap } from "../../federal/schedule-c/otherIncomeGap.js";
 import { atLeast, sum } from "../../money.js";
@@ -50,10 +48,13 @@ import {
   type ScopedDepreciation,
 } from "./depreciation.js";
 import {
+  BUILDING_DEDUCTION_DESCRIPTION,
   classElectionsOfReturn,
   lessOnAsset,
+  withBusinessBuildingDeductions,
   withCredits3468And8911,
   withHomeCredits,
+  withRentalBuildingDeductions,
 } from "./depreciationScope.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { paidLeaveFigures, wageCreditsBesideForm8994 } from "./paidFamilyLeave.js";
@@ -470,6 +471,15 @@ export function researchCreditPlacement(facts: ReadonlyArray<FactRow>, joint: bo
   return researchPlacement(businessesBefore(researchReductions, facts, joint), facts, joint);
 }
 
+/* Form 8826's figures, placed on the businesses as the credits before it left them. */
+export function disabledAccessCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return disabledAccessFigures(
+    facts,
+    joint,
+    businessesBefore(disabledAccessReductions, facts, joint),
+  );
+}
+
 /* Form 8820's figures, its reduction placed on the business as the credits before it left it. */
 export function orphanDrugCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean) {
   return orphanDrugFigures(facts, joint, businessesBefore(orphanDrugReductions, facts, joint));
@@ -515,7 +525,7 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   const businesses = withAssetAcquisitions(withIncomeGaps, facts);
   const credited = withCredits(businesses, facts, joint).businesses;
   const deducted = withCredits3468And8911(
-    withBuildingDeductions(credited, facts, joint, onLine27a),
+    withBusinessBuildingDeductions(credited, facts, joint),
     facts,
     joint,
   );
@@ -526,60 +536,7 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   };
 }
 
-/* Schedule E line 19 lists the deduction by this name next to the property's other expenses. */
-export const BUILDING_DEDUCTION_DESCRIPTION =
-  "Energy efficient commercial buildings deduction (Form 7205)";
-
-/* Schedule C line 27a holds the business's Form 7205 deduction (figures.ts checks it states none). */
-const onLine27a = (value: BusinessFactValue, amount: number): BusinessFactValue => ({
-  ...value,
-  expenses: { ...value.expenses, energyEfficientBuildings: amount },
-});
-
-/* Schedule E line 19, other expenses, adds the property's Form 7205 deduction to its stated ones. */
-function onLine19(value: RentalFactValue, amount: number): RentalFactValue {
-  const stated = value.expenses;
-  const statesOther = (stated?.other ?? 0) > 0;
-  const otherDescription = !statesOther
-    ? BUILDING_DEDUCTION_DESCRIPTION
-    : stated?.otherDescription && `${stated.otherDescription}; ${BUILDING_DEDUCTION_DESCRIPTION}`;
-  return { ...value, expenses: { ...stated, other: sum(stated?.other, amount), otherDescription } };
-}
-
-/*
- * Form 7205 line 3 goes on the schedule of the activity each building fact
- * names (federal/7205/figures.ts), and an owner's EECBP cost goes down by it:
- * the 2025 asset the fact names, its basis for depreciation on Form 4562. A
- * gap marks the activity's depreciation (section179dGap), so every line that
- * reads it is unsupported and nothing is deducted twice or dropped.
- */
-function withBuildingDeductions<V extends BusinessFactValue | RentalFactValue>(
-  activities: Array<{ key: string; value: V }>,
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
-  onSchedule: (value: V, amount: number) => V,
-): Array<{ key: string; value: V }> {
-  const byActivity = buildingDeductionsByActivity(facts, joint);
-  return activities.map((activity) => {
-    const placed = byActivity.get(activity.key);
-    // A line 27a amount stated with no building fact is a gap too (statedWithoutForm7205).
-    const gap = placed === undefined ? statedWithoutForm7205(activity) : placed.gap;
-    if (gap !== undefined) {
-      const depreciation = {
-        ...activity.value.depreciation,
-        section179dGap: gap,
-      } satisfies ScopedDepreciation;
-      return { ...activity, value: { ...activity.value, depreciation } };
-    }
-    if (placed === undefined) return activity;
-    const lowered = placed.assets.reduce(
-      (value, reduction) => lessOnAsset(value, reduction).value,
-      activity.value,
-    );
-    const value = placed.deduction > 0 ? onSchedule(lowered, placed.deduction) : lowered;
-    return { ...activity, value };
-  });
-}
+export { BUILDING_DEDUCTION_DESCRIPTION };
 
 /* businessesBeforeInterestLimit, with lines 16a and 16b after Form 8990's limit (federal/8990/reduction.ts). */
 export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
@@ -605,7 +562,7 @@ export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   );
   const credited = withHomeCredits(changed, facts);
   const deducted = withCredits3468And8911(
-    withBuildingDeductions(credited, facts, joint, onLine19),
+    withRentalBuildingDeductions(credited, facts, joint),
     facts,
     joint,
   );

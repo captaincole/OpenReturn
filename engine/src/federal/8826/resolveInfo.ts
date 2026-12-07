@@ -1,8 +1,9 @@
+import { disabledAccessCreditFigures } from "../../facts/kinds/activitiesOnReturn.js";
 import { roundDollars, sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { isJointForBusinesses } from "../8846/resolveInfo.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
-import { disabledAccessFigures, type DisabledAccessFigures } from "./figures.js";
+import type { DisabledAccessFigures } from "./figures.js";
 import type { Form8826FilingInfo, K1DisabledAccessCredits } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8826";
@@ -13,9 +14,9 @@ export const K1_DISABLED_ACCESS_DETAIL = "disabled_access";
 const K1_AMOUNT_GAP =
   "A K-1 reports the disabled access credit (code K) with no amount; the entity's statement gives it.";
 
-/* The return's own figures; every resolver that reads them calls this one function. */
+/* The return's own figures, placed after the credits before Form 8826; every resolver that reads them calls this one function. */
 export const disabledAccessFiguresOf = (inputs: ResolverInputs): DisabledAccessFigures =>
-  disabledAccessFigures(inputs.facts, isJointForBusinesses(inputs));
+  disabledAccessCreditFigures(inputs.facts, isJointForBusinesses(inputs));
 
 /*
  * Line 7: "Disabled access credit from partnerships and S corporations"

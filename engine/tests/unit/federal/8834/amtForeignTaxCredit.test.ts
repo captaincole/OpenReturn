@@ -30,4 +30,11 @@ describe("Form 8834 line 5 with Form 1116", () => {
       14_600,
     );
   });
+
+  it("floors line 5 at 0 when the AMT foreign tax credit exceeds Form 6251 line 7 (8834-F2)", () => {
+    const smallTmt = { ...form, "form-6251.0.line.7_tax_on_line_6": 250 };
+    expect(
+      taxLimitLine(smallTmt, info, (lines) => ("line5" in lines ? lines.line5 : undefined)),
+    ).toBe(0);
+  });
 });
