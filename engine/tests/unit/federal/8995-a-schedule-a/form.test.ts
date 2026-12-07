@@ -6,13 +6,17 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  FEDERAL_RETURN_KEYS,
   makeBusinessFactKey,
   makeSCorporationK1FactKey,
+  makeW2FactKey,
   type BusinessFactValue,
   type SCorporationK1FactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { qbiIncomeMayExceedThreshold } from "../../../../src/federal/qbi/incomeBound.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { ADVISORY_KEY, WEALTH_ID } from "../../../scenarios/synthetic/fera/facts.js";
 import { feraScenario as fera } from "../../../scenarios/synthetic/fera/index.js";
@@ -183,5 +187,87 @@ describe("no SSTB, nothing changes", () => {
     expect(run.value("form-8995-a.0.line.4_a")).toBe(52000);
     expect(run.value("form-8995-a.0.line.7_b")).toBe(210000);
     expect(run.value("form-8995-a.0.part1.business_b_aggregation")).toBe(false);
+  });
+});
+
+describe("8995-a-schedule-a-F1: actual taxable income in the phase-in range while the bound is below", () => {
+  const file8995ADecisions: AIDecisionRow[] = [
+    ...fera.decisions,
+    decisionRow({
+      userId: fera.userId,
+      taxYear: fera.taxYear,
+      key: "decisions.scope.must_file_8995_a",
+      decision: true,
+      rationale: "test",
+    }),
+  ];
+
+  const fact = (category: string, key: string, value: unknown): TaxFactRow => ({
+    id: `f-${key}`,
+    userId: fera.userId,
+    taxYear: fera.taxYear,
+    category,
+    key,
+    value,
+    sourceNote: "test",
+    createdAt: "2026-11-28T00:00:00Z",
+  });
+
+  const resolverInputs = (facts: TaxFactRow[]) =>
+    makeResolverInputs({
+      facts: facts.map(({ key, value, category }) => ({ key, value, category })),
+      decisions: file8995ADecisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
+    });
+
+  // $140k W-2 + $15k Schedule C + $51k K-1 = $206k MAGI; less $15,750 standard = $190,250 <= $197,300.
+  const belowBoundFacts: TaxFactRow[] = [
+    ...withAdvisory({ grossReceipts: 220_000 }),
+    fact("wages", makeW2FactKey("employer"), {
+      employerName: "Employer",
+      employerEin: "00-0000001",
+      box1: 140_000,
+      box2: 0,
+      box3: 140_000,
+    }),
+  ];
+
+  it("householdEmployeeWages pushing actual taxable income into the phase-in range files Schedule A", () => {
+    const facts: TaxFactRow[] = [
+      ...belowBoundFacts,
+      fact("other", FEDERAL_RETURN_KEYS.householdEmployeeWages, 20_000),
+    ];
+    expect(qbiIncomeMayExceedThreshold(resolverInputs(facts))).toBe(false);
+    const run = evaluate(facts, file8995ADecisions);
+    expect(run.value("form-8995-a.1.line.33")).toBeGreaterThan(197300);
+    expect(run.value("form-8995-a.1.line.33")).toBeLessThanOrEqual(247300);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.value("form-8995-a.0.line.2_a")).toBeDefined();
+    expect(run.value("form-8995-a.0.line.2_a")).toBe(
+      run.value(`${FORM}.0.line.11_applicable_pct_qbi_col_a`),
+    );
+  });
+
+  it("dualStatusAlien removing standard deduction into the phase-in range files Schedule A", () => {
+    const facts: TaxFactRow[] = [
+      ...belowBoundFacts,
+      fact("other", FEDERAL_RETURN_KEYS.dualStatusAlien, true),
+    ];
+    expect(qbiIncomeMayExceedThreshold(resolverInputs(facts))).toBe(false);
+    const run = evaluate(facts, file8995ADecisions);
+    expect(run.value("form-8995-a.1.line.33")).toBeGreaterThan(197300);
+    expect(run.value("form-8995-a.1.line.33")).toBeLessThanOrEqual(247300);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.value("form-8995-a.0.line.2_a")).toBeDefined();
+    expect(run.value("form-8995-a.0.line.2_a")).toBe(
+      run.value(`${FORM}.0.line.11_applicable_pct_qbi_col_a`),
+    );
+  });
+
+  it("still drops Schedule A when actual taxable income is at or below the threshold even with Form 8995-A filing", () => {
+    expect(qbiIncomeMayExceedThreshold(resolverInputs(belowBoundFacts))).toBe(false);
+    const run = evaluate(belowBoundFacts, file8995ADecisions);
+    expect(run.value("form-8995-a.1.line.33")).toBeLessThanOrEqual(197300);
+    expect(run.files(FORM)).toBe(false);
+    expect(run.value("form-8995-a.0.line.2_b")).toBe(38400);
   });
 });

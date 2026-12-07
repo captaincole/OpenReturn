@@ -56,6 +56,8 @@ export const DEPLETION_NO_QUANTITY =
   "Part II line 7 has no quantity, so line 8 (line 7b ÷ line 7a) has no rate for the timber cut, sold or lost.";
 export const DEPLETION_TOO_MUCH =
   "Part II lines 9, 11 and 13 take out more timber than line 7 holds; check the quantities of the account.";
+export const DEPLETION_NO_FMV_DECREASE =
+  "Part II line 13 reports timber lost by casualty, so line 14 requires the decrease in the block's fair market value (casualtyFmvDecrease) to compute the loss (irs-t-timber-inst-2025::sec::lines-1-through-6::b01; 26 CFR 1.165-7(b)(1)).";
 
 /*
  * Lines 10, 12 and 14 before the cap: a quantity times line 8. The engine
@@ -80,17 +82,14 @@ const basisOf = (line7b: number, line7a: number, quantity: number): number =>
  * the decrease in FMV and the adjusted basis); the face states only the case of
  * a larger decrease.
  *
- * With no stated decrease, line 14 is the basis of the timber lost (line 8
- * times line 13), the face's "allowable basis of loss" (QUESTIONS.md, question
- * 14). The block basis left is line 7b less lines 10 and 12.
+ * When timber is lost (line 13 > 0) with no stated decrease in FMV,
+ * depletionLines() returns DEPLETION_NO_FMV_DECREASE instead of falling back to
+ * the standard depletion basis (QUESTIONS.md, question 14). The block basis left
+ * is line 7b less lines 10 and 12.
  */
-export function line14(
-  standard: number,
-  fmvDecrease: number | undefined,
-  basisLeft: number,
-): number {
-  const loss = fmvDecrease === undefined ? standard : roundDollars(fmvDecrease);
-  return Math.min(loss, atLeast(0, basisLeft));
+export function line14(fmvDecrease: number | undefined, basisLeft: number): number {
+  if (fmvDecrease === undefined) return 0;
+  return Math.min(roundDollars(fmvDecrease), atLeast(0, basisLeft));
 }
 
 /*
@@ -126,11 +125,13 @@ export function depletionLines(inputs: DepletionInputs): DepletionLines | string
   const removed = sum(inputs.cut, inputs.disposed, inputs.lost);
   if (removed > 0 && line7a <= 0) return DEPLETION_NO_QUANTITY;
   if (removed > line7a) return DEPLETION_TOO_MUCH;
+  if ((inputs.lost ?? 0) > 0 && inputs.fmvDecrease === undefined) {
+    return DEPLETION_NO_FMV_DECREASE;
+  }
   // Line 10: "Multiply line 8 by line 9"; line 12: "Multiply line 8 by line 11".
   const line10 = basisOf(line7b, line7a, inputs.cut ?? 0);
   const line12 = basisOf(line7b, line7a, inputs.disposed ?? 0);
-  const standardLoss = basisOf(line7b, line7a, inputs.lost ?? 0);
-  const loss = line14(standardLoss, inputs.fmvDecrease, line7b - line10 - line12);
+  const loss = line14(inputs.fmvDecrease, line7b - line10 - line12);
   const line15a = removed;
   const line15b = line10 + line12 + loss;
   return {
