@@ -145,9 +145,18 @@ export interface ResearchCreditFactValue {
   /*
    * Gross receipts, less returns and allowances, of the preceding tax years,
    * oldest first, at most 4 (annualized for a short year): line 7 averages
-   * them, and the eligible small business test the last 3.
+   * them (section 41(c)(6) / Reg. § 1.41-3(c), which exclude capital-asset and
+   * section 1221(2) sale receipts).
    */
   grossReceiptsPriorYears: number[];
+  /*
+   * Section 448(c) gross receipts of the preceding tax years (at most 3, oldest
+   * first) for the $50 million eligible small business test (section 38(c)(5)
+   * / section 448(c)(3) / Reg. § 1.448-1T(f)(2)(iv), which include investment
+   * income and net gains from capital-asset and section 1221(2) sales), when
+   * they differ from grossReceiptsPriorYears. Absent: uses grossReceiptsPriorYears.
+   */
+  section448cGrossReceiptsPriorYears?: number[];
   /* Section B, line 21: the QREs of each of the 3 preceding tax years. */
   priorThreeYearsQres?: number[];
   /* Line 27: the part of Form 8932 line 2 for wages also in this credit. */
@@ -169,6 +178,7 @@ export interface ResearchCreditFact {
 export const RESEARCH_CREDIT_KEY = "research_credit";
 const RESEARCH_CATEGORY = "self_employment";
 const ASC_PRIOR_YEARS = 3;
+const SECTION_448C_PRIOR_YEARS = 3;
 const MAX_PRIOR_YEARS = 4;
 
 const isAmount = (value: unknown): boolean =>
@@ -271,6 +281,8 @@ function isResearchCredit(value: unknown): value is ResearchCreditFactValue {
     Number.isInteger(value.businessComponentCount) &&
     (value.businessComponentCount as number) >= 0 &&
     isAmountList(value.grossReceiptsPriorYears, 1, MAX_PRIOR_YEARS) &&
+    (value.section448cGrossReceiptsPriorYears === undefined ||
+      isAmountList(value.section448cGrossReceiptsPriorYears, 1, SECTION_448C_PRIOR_YEARS)) &&
     isAmount(value.differentialWageCreditPortion) &&
     typeof value.acquiredOrDisposed === "boolean" &&
     typeof value.newExpenseCategories === "boolean" &&

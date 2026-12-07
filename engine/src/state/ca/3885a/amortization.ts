@@ -23,6 +23,7 @@ import {
   amortizationIn2025,
   amortizationThisYear,
   beginsIn2025,
+  normalizedCodeSection,
 } from "../../../federal/4562/amortization.js";
 import { roundDollars, sum } from "../../../money.js";
 
@@ -50,20 +51,10 @@ export const CA_RESEARCH_DEDUCTED_GAP =
   "California deducts these research or experimental expenditures in 2025 (section 174(a) as it read on January 1, 2015, ca-rtc-2025::sec::s17201.1::a) while the federal return amortizes them; no FTB instruction says where that deduction goes, and the engine does not figure it.";
 
 const RESEARCH_SECTIONS: ReadonlyArray<string> = ["174", "174A"];
-const PREFIXES: ReadonlyArray<string> = ["IRC", "SECTION", "SEC"];
-
-/* The Code section as letters and digits only, upper case, without "IRC" or "Sec.": "§ 174(a)" is "174A". */
-function sectionOf(codeSection: string): string {
-  const letters = [...codeSection.toUpperCase()]
-    .filter((char) => (char >= "0" && char <= "9") || (char >= "A" && char <= "Z"))
-    .join("");
-  const prefix = PREFIXES.find((each) => letters.startsWith(each));
-  return prefix ? letters.slice(prefix.length) : letters;
-}
 
 /* A cost of research or experimental expenditures (section 174 or 174A). */
 export const isResearchCost = (cost: AmortizedCost) =>
-  RESEARCH_SECTIONS.includes(sectionOf(cost.codeSection));
+  RESEARCH_SECTIONS.includes(normalizedCodeSection(cost.codeSection));
 
 /* The California period in months; undefined while a research cost's is not stated. */
 function californiaPeriod(cost: AmortizedCost): number | "deducted" | undefined {
