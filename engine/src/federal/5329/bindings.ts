@@ -1,6 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import type { ExcessPartLines } from "./excessParts.js";
@@ -42,14 +43,18 @@ function partILine<T>(line: (rows: readonly EarlyDistributionRow[]) => T) {
 /* A line of Parts II–IX: blank when the part is blank or waits, its gap, or the line's value. */
 function partLine<T>(
   part: (accounts: Form5329Accounts) => PartRead<T>,
-  value: (lines: T, form: ReturnFields) => number | undefined,
+  value: (
+    lines: T,
+    form: ReturnFields,
+    info: Form5329FilingInfo,
+  ) => number | Unsupported | undefined,
 ): Binding {
   return (form, info) => {
     const filer = filerOf(info);
     if (!filer) return undefined;
     const read = part(filer.accounts);
     if (read.kind === "gap") return unsupported(read.reason);
-    return read.kind === "lines" ? value(read.lines, form) : undefined;
+    return read.kind === "lines" ? value(read.lines, form, info) : undefined;
   };
 }
 
@@ -68,7 +73,10 @@ function excessLines<K extends keyof Form5329>(
 const rothLine = (key: ExcessKey): Binding =>
   partLine(
     (accounts) => accounts.partIV,
-    (inputs, form) => rothLinesOf(inputs, form)?.[key],
+    (inputs, form, info) => {
+      const lines = rothLinesOf(inputs, form, info);
+      return lines === undefined || isUnsupported(lines) ? lines : lines[key];
+    },
   );
 
 const partIXLine = (key: keyof PartIXLines): Binding =>

@@ -1,5 +1,6 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form1116FilingInfo } from "../1116/filingInfo.js";
+import type { Form2555FilingInfo } from "../2555/filingInfo.js";
 import type { Form4137FilingInfo } from "../4137/filingInfo.js";
 import type { Form4255FilingInfo } from "../4255/filingInfo.js";
 import type { Form4970FilingInfo } from "../4970/filingInfo.js";
@@ -48,6 +49,7 @@ export interface Schedule2FilingInfo
     Pick<Form4255FilingInfo, "form4255" | "form4255Gap">,
     Pick<Form965AFilingInfo, "form965A" | "form965AGap">,
     Pick<ScheduleSEFilingInfo, "scheduleSEPeople">,
+    Pick<Form2555FilingInfo, "form2555Filers">,
     Pick<
       Form5329FilingInfo,
       "earlyDistributionPeople" | "earlyDistributionTaxWithoutForm" | "form5329Filers"
