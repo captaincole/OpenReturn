@@ -29,10 +29,15 @@ const line1b = itemAnswer((items) => items.ineligibleDeferredCompensation);
 const line1c = itemAnswer((items) => items.specifiedTaxDeferredAccount);
 const line1d = itemAnswer((items) => items.nongrantorTrustBeneficiary);
 
-const FORM_NAMES: Record<ExpatriationPropertyValue["reportedOn"], string> = {
-  form_8949: "Form 8949",
-  form_4797: "Form 4797",
-};
+function reportedFormOrSchedule(
+  reportedOn: ExpatriationPropertyValue["reportedOn"],
+): string | undefined {
+  const trimmed = reportedOn?.trim();
+  if (!trimmed) return undefined;
+  if (trimmed === "form_8949") return "Form 8949";
+  if (trimmed === "form_4797") return "Form 4797";
+  return trimmed;
+}
 
 const DEFERRAL =
   "The tax deferred comes from Section D line 4, line 24 of two hypothetical returns with and without the section 877A(a) gain and loss (irs-8854-inst-2025::sec::section-d-deferral-of-tax::b01, b02; line-2-4::b01; line-3-3::b01): the engine prepares one return, and it does not carry the deemed sales into it.";
@@ -57,7 +62,7 @@ const COLUMNS: Record<string, (sale: DeemedSale) => Value> = {
   basis_col_c: (sale) => sale.row.columnC,
   gain_loss_col_d: (sale) => sale.row.columnD,
   gain_after_exclusion_col_e: (sale) => sale.row.columnE,
-  form_or_schedule_col_f: (sale) => FORM_NAMES[sale.value.reportedOn],
+  form_or_schedule_col_f: (sale) => reportedFormOrSchedule(sale.value.reportedOn),
   tax_deferred_col_g: deferredTax,
 };
 
