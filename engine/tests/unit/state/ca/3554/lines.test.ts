@@ -209,6 +209,107 @@ describe("FTB 3554 limits", () => {
     expect(ownCreditLines({ ...retail, priorYearGrossReceipts: 1_999_999 }).line21).toBe(1750);
   });
 
+  it("PBA chart roll-up codes 561300, 711100 and 713200 evaluate naicsCode or emit a gap at >= $2M (3554-F2)", () => {
+    for (const [rollup, excludedNaics, allowedNaics] of [
+      ["561300", "561320", "561311"],
+      ["711100", "711110", "711130"],
+      ["713200", "713210", "713290"],
+    ] as const) {
+      const baseRollup = { ...abc(108), principalBusinessActivityCode: rollup };
+      // Without naicsCode and >= $2M gross receipts: named unsupported gap.
+      const unresolved = ownCreditLines({ ...baseRollup, priorYearGrossReceipts: 5_000_000 });
+      expect(unresolved.gap).toMatchObject({ unsupported: true });
+      expect(unresolved.line21).toBeUndefined();
+      expect(unresolved.generated).toBe(0);
+
+      // Without naicsCode and < $2M gross receipts: small business qualifies with no gap.
+      const small = ownCreditLines({ ...baseRollup, priorYearGrossReceipts: 1_999_999 });
+      expect(small.gap).toBeUndefined();
+      expect(small.line21).toBe(1750);
+
+      // With excluded naicsCode and >= $2M: stopped as excluded_business (not a gap).
+      const excluded = ownCreditLines({
+        ...baseRollup,
+        naicsCode: excludedNaics,
+        priorYearGrossReceipts: 5_000_000,
+      });
+      expect(excluded.gap).toBeUndefined();
+      expect(excluded.stop).toBe("excluded_business");
+      expect(excluded.generated).toBe(0);
+
+      // With excluded naicsCode and < $2M: small business qualifies.
+      const smallExcluded = ownCreditLines({
+        ...baseRollup,
+        naicsCode: excludedNaics,
+        priorYearGrossReceipts: 1_999_999,
+      });
+      expect(smallExcluded.line21).toBe(1750);
+
+      // With non-excluded naicsCode and >= $2M: qualifies.
+      const allowed = ownCreditLines({
+        ...baseRollup,
+        naicsCode: allowedNaics,
+        priorYearGrossReceipts: 5_000_000,
+      });
+      expect(allowed.gap).toBeUndefined();
+      expect(allowed.line21).toBe(1750);
+    }
+  });
+
+  it("a sexually oriented business never qualifies, even as a small business (3554-F3)", () => {
+    const nonExcluded = ownCreditLines({
+      ...abc(108),
+      principalBusinessActivityCode: "713990",
+      sexuallyOrientedBusiness: true,
+    });
+    expect(nonExcluded.stop).toBe("excluded_business");
+    expect(nonExcluded.line21).toBeUndefined();
+    expect(nonExcluded.generated).toBe(0);
+
+    const smallBar = ownCreditLines({
+      ...abc(108),
+      principalBusinessActivityCode: "722410",
+      priorYearGrossReceipts: 1_200_000,
+      sexuallyOrientedBusiness: true,
+    });
+    expect(smallBar.stop).toBe("excluded_business");
+    expect(smallBar.line21).toBeUndefined();
+    expect(smallBar.generated).toBe(0);
+  });
+
+  it("a non-small, non-SEAL business relocating without comparable written offers is disallowed (3554-F4)", () => {
+    const nonSmall = ownCreditLines({
+      ...abc(108),
+      priorYearGrossReceipts: 3_000_000,
+      relocatedToDgaWithoutComparableOffers: true,
+    });
+    expect(nonSmall.stop).toBe("relocated_without_offers");
+    expect(nonSmall.line21).toBeUndefined();
+    expect(nonSmall.generated).toBe(0);
+
+    // Small business (< $2M) is exempt under R&TC 17053.73(a)(4)(C).
+    const small = ownCreditLines({
+      ...abc(108),
+      priorYearGrossReceipts: 1_999_999,
+      relocatedToDgaWithoutComparableOffers: true,
+    });
+    expect(small.stop).toBeUndefined();
+    expect(small.line21).toBe(1750);
+
+    // SEAL business is exempt regardless of gross receipts.
+    const seal = ownCreditLines({
+      ...abc(5),
+      sealIndustry: true,
+      principalBusinessActivityCode: "334413",
+      firstCommencedInCaliforniaThisYear: true,
+      baseYearHeadCount: undefined,
+      priorYearGrossReceipts: 5_000_000,
+      relocatedToDgaWithoutComparableOffers: true,
+    });
+    expect(seal.stop).toBeUndefined();
+    expect(seal.line21).toBeGreaterThan(0);
+  });
+
   it("with no employee whose wages count, line 18 is 0 and the form stops", () => {
     const lines = ownCreditLines({ ...abc(108), qualifiedEmployees: [] });
     expect(lines.line18).toBe(0);
