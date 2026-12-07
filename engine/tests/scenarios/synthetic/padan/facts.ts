@@ -84,6 +84,7 @@ const costs: CaAgTransportCostsFactValue = {
   method: "actual",
   actualCosts: 14800,
   deductedOn: "schedule_c",
+  hasDoneeCertificate: true,
 };
 
 /* Line 3: a packing partnership she owns part of also hauled donated produce and passed its credit through. */

@@ -31,11 +31,11 @@ points. Each says "Done" or why not now.
 ### 2. Which deduction line 2 and line 3 reduce
 
 - Source: "This credit is taken in lieu of any deduction otherwise allowable for the same eligible transportation costs. Any deduction allowed for these same costs must be reduced by the amount of credit figured for the current taxable year (the amount shown on line 4)" (`ca-3547-form-2025::sec::d-definitions::b04`).
-- Done: federal law has no such credit, so the federal deduction stays whole and the California deduction is smaller: a Schedule CA (540) column C addition. Line 2 (the taxpayer's own costs) goes on line 3 when the costs were deducted on Schedule C, line 6 when on Schedule F, nowhere when they were not deducted (the costs fact says which). Line 3 (the K-1 credits) goes on line 5: the entity reduced its own deduction, and the engine reads the federal K-1 amounts, so the California difference is the partner's share of the credit. Together they are line 4, the amount the instructions name.
-- Doubt: line 5 assumes the K-1 credit and the K-1 deduction are shared in the same proportion. A partnership with a special allocation could differ. The engine has no California K-1 amounts to check it.
+- Done: federal law has no such credit, so the federal deduction stays whole and the California deduction is smaller: a Schedule CA (540) column C addition. Line 2 (the taxpayer's own costs) goes on line 3 when the costs were deducted on Schedule C, line 6 when on Schedule F, nowhere when they were not deducted, and blocks Schedule CA Part II lines 11 and 14 column B when deducted on Schedule A (the costs fact says which). Line 3 (the K-1 credits) goes on line 5 only when no California Schedule K-1 column (c) adjustment (`caK1ScheduleEAdjustment`) is stated; when California K-1 column (c) is stated on a non-FTB 3801 return, the entity already reduced its California deduction before reporting column (c), so line 3 is not added again.
+- Doubt: when no California K-1 column (c) adjustment is stated (as in `padan`), line 5 assumes the K-1 credit and the K-1 deduction are shared in the same proportion; a partnership with a special allocation could differ.
 - Doubt: the reduction never exceeds the deduction it reduces. The engine takes the stated deduction to be at least the credit; it does not compare the credit with the Schedule C or F line. With the mileage method the credit uses $.14 a mile while the deduction is the fuel or the standard mileage amount, so the two are not the same figure; the engine reduces by line 2 and does not cap it.
 - Doubt: the amount. FTB Pub. 1001 says "Under California law, deductions are not allowed for the portion of expenses equal to the credit" (`ftb-pub-1001-2025::sec::alternative-depreciation::b15`), which agrees with line 4. Its "what to do" column says to enter "the portion of the deduction claimed on your federal return that was used to claim the California credit" (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b01`), which could be read as the whole deducted cost (for example $14,800 of costs instead of a $7,400 credit). The engine follows the form's own instructions (line 4); the publication's first sentence says the same.
-- Doubt: the K-1 part. Another reading is that a California entity already reduced its own deduction on its California K-1, so line 5 column C takes nothing for line 3. The engine reads the federal K-1 amounts, so it adds line 3 on line 5. That reading would change line 5 column C to blank when a K-1 credit is present.
+- Doubt: the K-1 part. When a California K-1 column (c) adjustment is stated on a Schedule E K-1 holding, it already reflects the entity's California deduction reduction, so line 5 column C adds nothing on top of `caK1ScheduleEAdjustment` for line 3. Without a California K-1 holding (e.g., `padan`), line 5 column C still adds line 3.
 - Dollars: yes, the whole column C amount (padan: $8,550 of California AGI).
 
 ### 3. The credit figured, or the credit used
@@ -89,13 +89,13 @@ points. Each says "Done" or why not now.
 
 Each is an `unsupported` reason. Not now: each needs a computation the engine does not have yet, named in the item.
 
-- A credit through a disregarded single member LLC: the limit is the regular tax with that LLC's income less the regular tax without it (`::d-definitions::b03`). Line 7a and line 8 are a gap: the engine has no second tax run without one business.
+- A credit or prior-year carryover through a disregarded single member LLC: the limit is the regular tax with that LLC's income less the regular tax without it (`::d-definitions::b03`, `ca-rtc-2025::sec::s17039::g-2`). Line 7a and line 8 are a gap (whether from current-year `throughDisregardedSmllc` or a prior-year carryover flagged via `ca_ag_transport.carryover_disregarded_smllc`): the engine has no second tax run without one business.
 - Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 7a is a gap, and Form 540NR lines 58 to 63 name FTB 3547 (`540nr/californiaForms.ts`). The model forms (FTB 3807, FTB 3809) do the same.
 - Form 541, 100, 100S, 565, 568: entity returns are not in the engine (out of scope).
 - Form 540 line 35 above $5,000,000 (item 5): the limit runs across every business credit, and no form figures it yet.
-- A fourth Section A2 credit: any three of FTB 3541's two Section A2 credits, the LAMBRA credit and FTB 3548's disabled access credit fill lines 6 to 8, and the engine does not fill line 9. Code 204 and the Section A2 rows are then a gap. Schedule P (540) has four Section A2 rows; a fifth credit needs an attached statement, which no form has yet.
+- A fifth Section A2 credit: Schedule P (540) has four coded Section A2 rows (lines 6 to 9), which the engine fills. When four preceding Section A2 credits fill lines 6 to 9, code 204 needs a continuation statement, which no form writes yet, so code 204 and the Section A2 rows are a gap.
 - A K-1 credit on a return that files FTB 3801: Schedule CA line 5 column C goes through FTB 3801's Schedule E worksheet, which does not take it.
-- A charitable deduction for the costs (Schedule A): the costs fact has no such choice. The credit is for a business "engaged in the business of processing, distributing, or selling agricultural products" (`::c-qualifications::b01`), whose costs are a Schedule C or F expense. Schedule CA Part II line 12 column B is a gap on every return already.
+- A charitable deduction for the costs (Schedule A): `deductedOn: "schedule_a"` returns a blocking `unsupported` gap on Schedule CA (540) Part II lines 11 and 14 column B (`collegeAccessGift.ts`), because the engine does not figure Schedule CA Part II line 11 column B for FTB 3547.
 - Not a gap: a carryover with no current FTB 3547 is still FTB 3547 line 5. The credit is current, not a repealed credit of FTB 3540 (code 175 there is the former agricultural products credit of 1989 to 1991).
 
 ## Pattern change
@@ -113,13 +113,13 @@ A preparer filled 13 cases by hand from the form and the instructions only (2026
 
 ## Confidence by field group
 
-| Fields | Confidence |
-| --- | --- |
-| Header | stated rule |
-| Line 1 (mileage or actual) | stated rule |
-| Lines 2 to 6 | stated rule (the form's arithmetic) |
-| Line 7a | stated rule (Schedule P (540) Section A2 column (b)); the line order is the author's decision (item 1) |
-| Line 7b | stated rule |
-| Line 7c | stated rule up to $5,000,000; unsupported above |
-| Line 8 | stated rule |
-| Schedule CA lines 3, 5, 6 column C | own reading of a stated rule (items 2 and 3) |
+| Fields                             | Confidence                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Header                             | stated rule                                                                                            |
+| Line 1 (mileage or actual)         | stated rule                                                                                            |
+| Lines 2 to 6                       | stated rule (the form's arithmetic)                                                                    |
+| Line 7a                            | stated rule (Schedule P (540) Section A2 column (b)); the line order is the author's decision (item 1) |
+| Line 7b                            | stated rule                                                                                            |
+| Line 7c                            | stated rule up to $5,000,000; unsupported above                                                        |
+| Line 8                             | stated rule                                                                                            |
+| Schedule CA lines 3, 5, 6 column C | own reading of a stated rule (items 2 and 3)                                                           |

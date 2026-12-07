@@ -252,6 +252,7 @@ describe("FTB 3814 Part II and Schedule P (540)", () => {
         method: "actual",
         actualCosts: 1000,
         deductedOn: "schedule_f",
+        hasDoneeCertificate: true,
       }),
       row("other", CA_AG_TRANSPORT_KEYS.carryover, 0),
     ];

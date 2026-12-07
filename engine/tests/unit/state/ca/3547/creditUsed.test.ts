@@ -9,7 +9,10 @@ import {
   agTransportCreditOffered,
   agTransportReturnGap,
 } from "../../../../../src/state/ca/3547/creditUsed.js";
-import { agTransportDeductionReduction } from "../../../../../src/state/ca/3547/deductionReduction.js";
+import {
+  agTransportCharitableGap,
+  agTransportDeductionReduction,
+} from "../../../../../src/state/ca/3547/deductionReduction.js";
 import type { Form3547FilingInfo } from "../../../../../src/state/ca/3547/filingInfo.js";
 
 const ok = (value: boolean) => ({ ok: true as const, value, rule: "t", triggeredByFactKeys: [] });
@@ -105,5 +108,36 @@ describe("FTB 3547 deduction reduction on Schedule CA (540) column C", () => {
       (agTransportDeductionReduction(info, "line5") ?? 0) +
       (agTransportDeductionReduction(info, "line6") ?? 0);
     expect(total).toBe(8550);
+  });
+
+  it("returns 0 on line 5 when California K-1 col (c) is stated on a non-FTB 3801 return (3547-F3)", () => {
+    const withK1 = { ...infoOf(), caK1ScheduleEAdjustment: 1150 } as Form3547FilingInfo;
+    expect(agTransportDeductionReduction(withK1, "line5")).toBe(0);
+    const withZeroK1 = { ...infoOf(), caK1ScheduleEAdjustment: 0 } as Form3547FilingInfo;
+    expect(agTransportDeductionReduction(withZeroK1, "line5")).toBe(0);
+    const withNegativeK1 = { ...infoOf(), caK1ScheduleEAdjustment: -500 } as Form3547FilingInfo;
+    expect(agTransportDeductionReduction(withNegativeK1, "line5")).toBe(0);
+  });
+
+  it("returns 0 on lines 3 and 6 and reports a charitable gap when own costs were deducted on Schedule A (3547-F3)", () => {
+    const onA = infoOf({ agTransportDeductedOn: "schedule_a" });
+    expect(agTransportDeductionReduction(onA, "line3")).toBe(0);
+    expect(agTransportDeductionReduction(onA, "line6")).toBe(0);
+    const gap = agTransportCharitableGap(onA);
+    expect(gap?.unsupported).toBe(true);
+    expect(gap?.assumedNone).toBeUndefined();
+    expect(reasonOf(gap)).toContain("FTB 3547");
+    expect(
+      agTransportCharitableGap(
+        infoOf({ agTransportDeductedOn: "schedule_a", agTransportCosts: 0 }),
+      ),
+    ).toBeUndefined();
+    expect(agTransportCharitableGap(infoOf())).toBeUndefined();
+  });
+
+  it("flags a prior-year SMLLC carryover as a return gap citing R&TC 17039(g)(2) (3547-F4)", () => {
+    const gap = agTransportReturnGap(infoOf({ agTransportCarryoverThroughSmllc: true }));
+    expect(reasonOf(gap)).toContain("single member LLC");
+    expect(reasonOf(gap)).toContain("s17039::g-2");
   });
 });

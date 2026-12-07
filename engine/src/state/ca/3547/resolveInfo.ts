@@ -16,6 +16,7 @@ const MUST_FILE_540NR_KEY = "decisions.scope.must_file_540nr";
 const DEDUCTED_ON: ReadonlyArray<CaAgTransportDeductedOn> = [
   "schedule_c",
   "schedule_f",
+  "schedule_a",
   "not_deducted",
 ];
 
@@ -62,10 +63,28 @@ function costsOf(inputs: ResolverInputs) {
     Partial<CaAgTransportCostsFactValue> | undefined;
   const stated = raw !== undefined && typeof raw === "object" && raw !== null;
   const value = stated ? raw : {};
+  const rawLine1 = line1Of(value);
+  const certified =
+    typeof value.hasDoneeCertificate === "boolean" ? value.hasDoneeCertificate : undefined;
+  /*
+   * R&TC 17053.12(c) and FTB 3547 instructions (c-qualifications::b01,
+   * line-1::b01): line 1 includes only eligible transportation costs for which
+   * the taxpayer received a signed, dated certificate from the donee nonprofit
+   * charitable organization. Positive own costs wait until certification is
+   * answered and are disallowed to 0 when no certificate was received.
+   */
+  const line1 =
+    rawLine1 === undefined || rawLine1 === 0
+      ? rawLine1
+      : certified === true
+        ? rawLine1
+        : certified === false
+          ? 0
+          : undefined;
   const deductedOn = DEDUCTED_ON.find((each) => each === value.deductedOn);
   return {
     stated,
-    line1: line1Of(value),
+    line1,
     deductedOn,
     throughSmllc: value.throughDisregardedSmllc === true,
   };
@@ -148,6 +167,10 @@ export function resolve3547Info(inputs: ResolverInputs): Form3547FilingInfo {
     agTransportCosts: files ? costs.line1 : undefined,
     agTransportDeductedOn: files ? costs.deductedOn : undefined,
     agTransportThroughSmllc: files && costs.throughSmllc,
+    agTransportCarryoverThroughSmllc:
+      files &&
+      (carryover ?? 0) > 0 &&
+      inputs.factByKey.get(CA_AG_TRANSPORT_KEYS.carryoverDisregardedSmllc) === true,
     agTransportPassThroughRows: files ? rows : [],
     agTransportCarryover: files && carryover !== undefined ? Math.max(0, carryover) : undefined,
   };
