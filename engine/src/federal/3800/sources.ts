@@ -20,7 +20,7 @@ import { roundDollars } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { figuredOnForm3468, form3468CreditSources } from "../3468/credit.js";
 import { workOpportunitySources } from "../5884/sources.js";
-import { statedOwnBiofuelGap } from "../6478/form3800.js";
+import { biofuelCarryoverGap, statedOwnBiofuelGap } from "../6478/form3800.js";
 import { researchCreditSources } from "../6765/form3800.js";
 import { form7207CreditSources } from "../7207/form3800.js";
 import { cleanHydrogenSourcesOf } from "../7210/form3800.js";
@@ -137,6 +137,8 @@ function carryoverGap(value: CreditCarryoverFact["value"]): string | undefined {
   if (value.originYear < TAX_YEAR - CARRYFORWARD_YEARS) {
     return `A credit from ${value.originYear} is past the 20-year carryforward period (carryback-and-carryforward-of::b02).`;
   }
+  const expiredBiofuel = biofuelCarryoverGap(value);
+  if (expiredBiofuel) return expiredBiofuel;
   if (value.originYear > TAX_YEAR && value.line.startsWith("2")) {
     return "Lines 2a through 2zz take carryforwards only (line-2-3::b01).";
   }

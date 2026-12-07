@@ -50,9 +50,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 1j — Form 3468, Part VI — (a) Credit or deduction claimed in prior year(s) (as adjust
       "form-4255.0.part1.1j_form_3468_part_vi_col_a": 132000,
       // Line 1j — Form 3468, Part VI — (e) Non-EPE credit (excess of column (a) over column (b)) t
-      "form-4255.0.part1.1j_form_3468_part_vi_col_e": 97000,
+      "form-4255.0.part1.1j_form_3468_part_vi_col_e": 132000,
       // Line 1j — Form 3468, Part VI — (f) Carryover. Subtract the sum of columns (b) and (e) from
-      "form-4255.0.part1.1j_form_3468_part_vi_col_f": 35000,
+      "form-4255.0.part1.1j_form_3468_part_vi_col_f": 0,
       // Line 1j — Form 3468, Part VI — (h) Amount of column (a) recaptured, including reduction of
       "form-4255.0.part1.1j_form_3468_part_vi_col_h": 27350,
       // Line 2a — Form 8933 — (a) Credit or deduction claimed in prior year(s) (as adjusted, if ap
@@ -80,9 +80,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 3 — Total — (d) Net EPE amount. Subtract column (c) from column (b)
       "form-4255.0.part1.3_total_col_d": 83000,
       // Line 3 — Total — (e) Non-EPE credit (excess of column (a) over column (b)) that was applie
-      "form-4255.0.part1.3_total_col_e": 139000,
+      "form-4255.0.part1.3_total_col_e": 174000,
       // Line 3 — Total — (f) Carryover. Subtract the sum of columns (b) and (e) from column (a)
-      "form-4255.0.part1.3_total_col_f": 53000,
+      "form-4255.0.part1.3_total_col_f": 18000,
       // Line 3 — Total — (h) Amount of column (a) recaptured, including reduction of carryover
       "form-4255.0.part1.3_total_col_h": 69150,
       // Line 3 — Total — (i) Portion of column (h) reducing credit carryover in column (f)

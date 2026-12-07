@@ -360,3 +360,47 @@ describe("a joint return with a carryover after a change in filing status (3800-
     expect(typeof run.line(LINE_38)).toBe("number");
   });
 });
+
+describe("Form 6478 carryforwards past section 40(e)(2) expiration (6478-F1)", () => {
+  const biofuelCarryover = (originYear: number, passive = false) =>
+    carried(`biofuel-${originYear}-${passive ? "p" : "n"}`, {
+      sourceForm: "6478",
+      line: "4c",
+      originYear,
+      amount: 1_000,
+      passive,
+      ...(passive
+        ? { passiveActivity: { name: "Ethanol LP", rentalRealEstate: false } }
+        : undefined),
+    });
+
+  it("nonpassive 2005-2008 Form 6478 carryforwards expired after 2014 and are a gap", () => {
+    for (const year of [2005, 2007, 2008]) {
+      const run = evaluate(factsWith({}, [biofuelCarryover(year)]));
+      expect(isGap(run.field("form-3800", "6.part4.4c_form_6478_col_f"))).toBe(true);
+      expect(isGap(run.field("form-3800", LINE_38))).toBe(true);
+    }
+  });
+
+  it("nonpassive 2009-2011 Form 6478 carryforwards are ambiguous between section 40(a)(1)-(3) and 40(a)(4) and are a gap", () => {
+    for (const year of [2009, 2010, 2011]) {
+      const run = evaluate(factsWith({}, [biofuelCarryover(year)]));
+      expect(isGap(run.field("form-3800", "6.part4.4c_form_6478_col_f"))).toBe(true);
+      expect(isGap(run.field("form-3800", LINE_38))).toBe(true);
+    }
+  });
+
+  it("nonpassive 2012-2024 Form 6478 carryforwards remain valid on a 2025 return", () => {
+    for (const year of [2012, 2024]) {
+      const run = evaluate(factsWith({}, [biofuelCarryover(year)]));
+      expect(isGap(run.field("form-3800", "6.part4.4c_form_6478_col_f"))).toBe(false);
+      expect(run.line("6.part4.4c_form_6478_col_f")).toBe(1_000);
+    }
+  });
+
+  it("a passive 2007 Form 6478 carryover is a section 469(b) prior-year unallowed credit, not cut off by section 40(e)(2)", () => {
+    const run = evaluate(factsWith({}, [biofuelCarryover(2007, true)]));
+    expect(isGap(run.field("form-3800", "6.part4.4c_form_6478_col_d"))).toBe(false);
+    expect(run.line("6.part4.4c_form_6478_col_d")).toBe(1_000);
+  });
+});

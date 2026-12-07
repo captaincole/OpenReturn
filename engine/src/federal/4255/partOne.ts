@@ -17,6 +17,8 @@ export interface RecaptureEvent {
   increaseInTax: number;
   carryoverReduction: number;
   percent?: number;
+  /* Part III or Worksheet 3: computes gross recapture without separating column (i) carryover reduction. */
+  unadjustedForCarryover?: boolean;
 }
 
 /*
@@ -62,15 +64,23 @@ function splitIncrease(
   prior: PriorYear,
 ): Pick<PartOneRow, "j" | "k" | "l"> | string {
   if (increase === 0) return {};
-  if ((prior.b ?? 0) === 0) return { j: increase };
   const kinds = (
     [
-      ["j", prior.e],
-      ["k", prior.c ?? 0],
-      ["l", prior.d ?? 0],
+      ["j", prior.e, "(e)"],
+      ["k", prior.c ?? 0, "(c)"],
+      ["l", prior.d ?? 0, "(d)"],
     ] as const
   ).filter(([, used]) => used > 0);
-  if (kinds.length === 1) return { [kinds[0][0]]: increase };
+  if (kinds.length === 0) {
+    return `the recapture increase in tax (${increase}) exceeds the prior-year credit applied against tax or paid as an elective payment (columns (c), (d) and (e) are 0)`;
+  }
+  if (kinds.length === 1) {
+    const [column, used, priorColumn] = kinds[0];
+    if (increase > used) {
+      return `the recapture increase in tax in column (${column}) (${increase}) exceeds the prior-year credit in column ${priorColumn} (${used})`;
+    }
+    return { [column]: increase };
+  }
   return "the credit was used in more than one way (columns (c), (d) and (e)), and the instructions do not say how the recapture splits among columns (j), (k) and (l)";
 }
 
@@ -84,8 +94,17 @@ function percentColumn(events: ReadonlyArray<RecaptureEvent>): string | undefine
 /* Columns (g) to (l): column (h) is the increase in tax plus the carryover reduction (column (i)). */
 function recapture(events: ReadonlyArray<RecaptureEvent>, prior: PriorYear): PartOneRow | string {
   if (events.length === 0) return {};
+  if (
+    prior.f > 0 &&
+    events.some((event) => event.unadjustedForCarryover === true && event.increaseInTax > 0)
+  ) {
+    return "Part III or Worksheet 3 recapture on a line with a prior-year credit carryover in column (f): the engine does not adjust section 39 carryovers between column (i) and column (j) (26 CFR §§ 1.48-13(c)(4)(ii)(C), 1.48-15(f)(4)(ii))";
+  }
   const increase = sum(...events.map((event) => event.increaseInTax));
   const i = sum(...events.map((event) => event.carryoverReduction));
+  if (i > prior.f) {
+    return `the carryover reduction in column (i) (${i}) exceeds the credit carryover in column (f) (${prior.f})`;
+  }
   const split = splitIncrease(increase, prior);
   if (typeof split === "string") return split;
   return { g: percentColumn(events), h: increase + i, i: positive(i), ...split };
