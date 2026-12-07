@@ -218,6 +218,7 @@ describe("Schedule P (540) Section A2 order (decision 3808-1)", () => {
       { line: "pass_through", description: "Legacy Partners", amount: 50_000, percentage: 1 },
     ]),
     row(CA_LAMBRA_KEYS.hiringCreditCarryover, 1_000),
+    row(CA_LAMBRA_KEYS.hiringCreditOriginationYear, 2016),
     row(CA_LAMBRA_KEYS.salesUseTaxCreditCarryover, 0),
     row(CA_LAMBRA_KEYS.nolCarryovers, []),
   ];
@@ -403,6 +404,7 @@ describe("law audit: 3808-F3 (Schedule P Section A2 line 9)", () => {
         { line: "pass_through", description: "Legacy Partners", amount: 50_000, percentage: 1 },
       ]),
       row(CA_LAMBRA_KEYS.hiringCreditCarryover, 400),
+      row(CA_LAMBRA_KEYS.hiringCreditOriginationYear, 2016),
       row(CA_LAMBRA_KEYS.salesUseTaxCreditCarryover, 0),
       row(CA_LAMBRA_KEYS.nolCarryovers, []),
     ]);

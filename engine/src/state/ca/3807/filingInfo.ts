@@ -14,6 +14,8 @@ export interface LambraBusiness {
   totalAssets?: number;
   /* Worksheet I, Section A line 4 (FTB 3807 line 2); undefined when no Section A is stated. */
   apportionment?: number;
+  /* True when the business is a disregarded business entity (SMLLC), triggering R&TC § 17039(g)(2). */
+  throughDisregardedEntity?: boolean;
 }
 
 /* One Worksheet I, Section B row with its column (b) settled. */
@@ -31,12 +33,18 @@ export interface LambraIncomeRow {
 export interface Form3807FilingInfo extends BaseFilingInfo {
   /* The business; undefined while it waits or when the form does not file. */
   lambraBusiness?: LambraBusiness;
+  /* True when multiple LAMBRA businesses are stated or flagged on the return. */
+  lambraMultipleBusinesses?: boolean;
   /* Worksheet I, Section B line 14; undefined while a row or Section A waits. */
   lambraBusinessIncome?: number;
   /* Schedule Z line 8B column (b), as stated; undefined while it waits. */
   lambraHiringCarryover?: number;
+  /* Earliest origination year of the hiring credit carryover (required when carryover > 0). */
+  lambraHiringCreditOriginationYear?: number;
   /* Schedule Z line 9B column (b), as stated; undefined while it waits. */
   lambraSalesUseCarryover?: number;
   /* Worksheet II lines 8a to 8m, as stated; undefined while it waits. */
   lambraNolCarryovers?: CaLambraNolCarryover[];
+  /* Loss years of positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryovers on the return. */
+  lambraOtherNolYears?: number[];
 }

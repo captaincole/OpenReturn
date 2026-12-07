@@ -246,17 +246,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line H. Total asset value of the business.
       "form-3807.0.header.h_total_asset_value": 410000,
       // Part I, Line 1a. Hiring credit carryover from Schedule Z, line 8A, column (f) or line 10,
-      "form-3807.0.line.1a_hiring_credit_carryover": 2000,
+      "form-3807.0.line.1a_hiring_credit_carryover": 6095,
       // Line 1b. Sales or use tax credit carryover from Schedule Z, line 9A, column (f) or line 11
-      "form-3807.0.line.1b_sales_use_tax_credit_carryover": 4095,
+      "form-3807.0.line.1b_sales_use_tax_credit_carryover": 0,
       // Line 1c. Add line 1a and line 1b.
       "form-3807.0.line.1c_total_credit_carryover": 6095,
       // Line 1d: a verified zero. Line 35 is under $5,000,000, so the limit disallows nothing.
       "form-3807.0.line.1d_credit_elected_refundable": 0,
       // Schedule Z line 4: a verified zero. She has no LAMBRA NOL carryover.
       "form-3807.1.line.4_lambra_nol_deduction": 0,
-      // Line 8B (g): a verified zero. The hiring credit is used in full.
-      "form-3807.1.line.8b_hiring_credit_carryover_col_g": 0,
+      // Line 8B (g): 11,000 − 6,095 = 4,905 carried forward to 2026.
+      "form-3807.1.line.8b_hiring_credit_carryover_col_g": 4905,
       // Schedule Z, Part I, Line 1. Trade or business income. Individuals: Enter the amount from W
       "form-3807.1.line.1_trade_or_business_income": 124000,
       // Line 3. Multiply line 1 by line 2.
@@ -272,25 +272,25 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part II, Line 8. Hiring credit carryover (A), (e) Limitation based on L A M B R A business
       "form-3807.1.line.8a_hiring_credit_carryover_col_e": 7971,
       // Line 8. Hiring credit carryover (A), (f) Credit carryover used on Schedule P can never be
-      "form-3807.1.line.8a_hiring_credit_carryover_col_f": 2000,
+      "form-3807.1.line.8a_hiring_credit_carryover_col_f": 6095,
       // Line 8. Hiring credit carryover (B), (b) Total prior year carryover.
-      "form-3807.1.line.8b_hiring_credit_carryover_col_b": 2000,
+      "form-3807.1.line.8b_hiring_credit_carryover_col_b": 11000,
       // Line 8. Hiring credit carryover (B), (d) Total credit column (b) minus column (c).
-      "form-3807.1.line.8b_hiring_credit_carryover_col_d": 2000,
+      "form-3807.1.line.8b_hiring_credit_carryover_col_d": 11000,
       // Line 8. Hiring credit carryover (B), (e) Limitation based on L A M B R A business income.
-      "form-3807.1.line.8b_hiring_credit_carryover_col_e": 2000,
+      "form-3807.1.line.8b_hiring_credit_carryover_col_e": 6095,
       // Line 9. Sales or use tax credit carryover (A), (e) Limitation based on L A M B R A busines
-      "form-3807.1.line.9a_sales_use_tax_credit_carryover_col_e": 5971,
+      "form-3807.1.line.9a_sales_use_tax_credit_carryover_col_e": 1876,
       // Line 9. Sales or use tax credit carryover (A), (f) Credit carryover used on Schedule P can
-      "form-3807.1.line.9a_sales_use_tax_credit_carryover_col_f": 4095,
+      "form-3807.1.line.9a_sales_use_tax_credit_carryover_col_f": 0,
       // Line 9. Sales or use tax credit carryover (B), (b) Total prior year carryover.
-      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_b": 9000,
+      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_b": 0,
       // Line 9. Sales or use tax credit carryover (B), (d) Total credit column (b) minus column (c
-      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_d": 9000,
+      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_d": 0,
       // Line 9. Sales or use tax credit carryover (B), (e) Limitation based on L A M B R A busines
-      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_e": 4095,
+      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_e": 0,
       // Line 9. Sales or use tax credit carryover (B), (g) Total credit carryover column (d) minus
-      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_g": 4905,
+      "form-3807.1.line.9b_sales_use_tax_credit_carryover_col_g": 0,
     },
   },
   "form-540": {
