@@ -2,9 +2,11 @@
  * A made-up taxpayer (README.md): every name, number and address is invented.
  * Shemerin Calloway runs a machine shop with one site at Tustin Legacy (the
  * former Tustin Marine Corps Air Station LAMBRA) and one in Irvine. Her 2024
- * FTB 3807 carried a LAMBRA hiring credit and a sales or use tax credit to
- * 2025. No input documents: the facts are her shop's books, her property and
- * payroll records for Worksheet I, her 2024 return and her answers.
+ * FTB 3807 carried a LAMBRA hiring credit (originating in 2016 for an employee
+ * hired before 2014; her pre-2014 sales or use tax credit ran out after its
+ * 10-year carryover period) to 2025. No input documents: the facts are her
+ * shop's books, her property and payroll records for Worksheet I, her 2024
+ * return and her answers.
  */
 
 import {
@@ -161,14 +163,20 @@ export const shemerinFacts: TaxFactRow[] = [
   fact(
     CA_LAMBRA_CATEGORY,
     CA_LAMBRA_KEYS.hiringCreditCarryover,
-    2000,
-    `${LAST_YEAR}, line 8B, column (g).`,
+    11000,
+    `${LAST_YEAR}, line 8B, column (g): 2016 hiring credit for an employee hired before 2014.`,
+  ),
+  fact(
+    CA_LAMBRA_CATEGORY,
+    CA_LAMBRA_KEYS.hiringCreditOriginationYear,
+    2016,
+    `${LAST_YEAR} and 2016 FTB 3807: earliest origination year of the hiring credit carryover.`,
   ),
   fact(
     CA_LAMBRA_CATEGORY,
     CA_LAMBRA_KEYS.salesUseTaxCreditCarryover,
-    9000,
-    `${LAST_YEAR}, line 9B, column (g).`,
+    0,
+    `${LAST_YEAR}, line 9B, column (g): none; her pre-2014 sales or use tax credit ran out after its 10-year carryover period.`,
   ),
   fact(
     CA_LAMBRA_CATEGORY,

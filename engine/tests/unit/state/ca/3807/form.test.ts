@@ -278,18 +278,18 @@ describe("FTB 3807 credits through Schedule P (540)", () => {
       line(both, 8, "credit_carryover_col_d"),
     ]).toEqual(["198", 7_971, 4_095, 0, 3_876]);
     expect(both.form("0.line.1c_total_credit_carryover")).toBe(4_095);
-    expect(both.form("1.line.9b_sales_use_tax_credit_carryover_col_g")).toBeGreaterThan(0);
+    expect(both.form("1.line.8b_hiring_credit_carryover_col_g")).toBeGreaterThan(0);
   });
 
   it("never uses more than line 7, nor more than the carryovers", () => {
     const small = evaluate(
       withLambra({
-        [CA_LAMBRA_KEYS.hiringCreditCarryover]: 300,
-        [CA_LAMBRA_KEYS.salesUseTaxCreditCarryover]: 400,
+        [CA_LAMBRA_KEYS.hiringCreditCarryover]: 700,
+        [CA_LAMBRA_KEYS.salesUseTaxCreditCarryover]: 0,
       }),
     );
     expect(small.form("0.line.1c_total_credit_carryover")).toBe(700);
-    expect(small.form("1.line.9b_sales_use_tax_credit_carryover_col_g")).toBe(0);
+    expect(small.form("1.line.8b_hiring_credit_carryover_col_g")).toBe(0);
     const lowIncome = evaluate(
       withLambra({
         [CA_LAMBRA_KEYS.businessIncome]: [
@@ -313,7 +313,7 @@ describe("FTB 3807 credits through Schedule P (540)", () => {
     expect(run.form("1.line.1_trade_or_business_income")).toBe(0);
     expect(run.form("1.line.7_lambra_income_limitation")).toBe(0);
     expect(run.form("0.line.1c_total_credit_carryover")).toBe(0);
-    expect(run.form("1.line.9b_sales_use_tax_credit_carryover_col_g")).toBe(9_000);
+    expect(run.form("1.line.8b_hiring_credit_carryover_col_g")).toBe(11_000);
     expect(run.form540("43_credit_name")).toBe("Other State Tax");
   });
 
