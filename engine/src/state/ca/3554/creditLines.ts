@@ -9,6 +9,7 @@ import type {
   CaNewEmploymentHeadCount,
   CaNewEmploymentWagePeriod,
 } from "../../../facts/index.js";
+import { unsupported, type Unsupported } from "../../../types.js";
 import type { NewEmploymentBusiness } from "./filingInfo.js";
 import {
   applicablePercentage,
@@ -17,6 +18,7 @@ import {
   EARLIEST_HIRE_DATE,
   EXCLUDED_CODE_PREFIXES,
   EXCLUDED_CODES,
+  EXCLUDED_ROLLUP_PBA_CODES,
   fullTimeEquivalents,
   hourlyEquivalents,
   netIncrease,
@@ -49,7 +51,11 @@ export interface HeadCountLines {
 
 /* Where the own credit stops, when it does. */
 export type OwnCreditStop =
-  "no_reservation" | "excluded_business" | "no_net_increase" | "no_qualified_employee";
+  | "no_reservation"
+  | "excluded_business"
+  | "relocated_without_offers"
+  | "no_net_increase"
+  | "no_qualified_employee";
 
 /* One Worksheet 1 row: one employee at one rate of pay. */
 export interface WorksheetRow {
@@ -79,6 +85,8 @@ export interface OwnCreditLines {
   line21?: number;
   worksheet: WorksheetRow[];
   stop?: OwnCreditStop;
+  /* Set when the own credit cannot be determined (e.g., unresolved PBA roll-up code at >= $2,000,000). */
+  gap?: Unsupported;
   /* Line 21, or 0 when the form stops. */
   generated: number;
 }
@@ -103,26 +111,69 @@ export function headCountLines(count: CaNewEmploymentHeadCount): HeadCountLines 
 const startsWithAny = (code: string, prefixes: readonly string[]) =>
   prefixes.some((prefix) => code.startsWith(prefix));
 
+/* A SEAL NAICS/PBA code (the form; ::seal-industries::b02). */
+export const isSealCode = (code: string): boolean =>
+  startsWithAny(code, SEAL_CODE_PREFIXES) || (SEAL_CODES as readonly string[]).includes(code);
+
 /* Line B: "Yes" for a business that says it is in a SEAL industry and has a SEAL code (the form). */
 export const isSealBusiness = (business: NewEmploymentBusiness): boolean =>
-  business.sealIndustry &&
-  (startsWithAny(business.principalBusinessActivityCode, SEAL_CODE_PREFIXES) ||
-    (SEAL_CODES as readonly string[]).includes(business.principalBusinessActivityCode));
+  business.sealIndustry && isSealCode(business.principalBusinessActivityCode);
 
-/* An excluded code (ca-3554-booklet-2025::sec::g-excluded-businesses::b02). */
+/* An excluded NAICS/PBA code (ca-3554-booklet-2025::sec::g-excluded-businesses::b02). */
 export const isExcludedCode = (code: string): boolean =>
   (EXCLUDED_CODES as readonly string[]).includes(code) ||
   startsWithAny(code, EXCLUDED_CODE_PREFIXES);
 
+/* An FTB 3554 PBA chart roll-up code that mixes excluded and non-excluded NAICS codes. */
+export const isExcludedRollupCode = (code: string): boolean =>
+  (EXCLUDED_ROLLUP_PBA_CODES as readonly string[]).includes(code);
+
 /*
- * "These otherwise disqualified businesses may be qualified if they are
- * considered a small business" (::g-excluded-businesses::b01): gross receipts
- * of less than $2,000,000 in 2024 (::small-business-gross-receipts::b01).
+ * Whether the small-business gross receipts test is needed to evaluate industry
+ * exclusion: true for exact excluded codes, or for roll-up PBA codes without a
+ * non-excluded six-digit NAICS code.
  */
-export const isQualifiedTaxpayer = (business: NewEmploymentBusiness): boolean =>
-  !isExcludedCode(business.principalBusinessActivityCode) ||
+export const needsGrossReceiptsForExclusion = (code: string, naicsCode?: string): boolean =>
+  isExcludedCode(code) ||
+  (naicsCode !== undefined
+    ? isExcludedCode(naicsCode) || isExcludedRollupCode(naicsCode)
+    : isExcludedRollupCode(code));
+
+const isExcludedBusiness = (business: NewEmploymentBusiness): boolean =>
+  isExcludedCode(business.principalBusinessActivityCode) ||
+  (business.naicsCode !== undefined && isExcludedCode(business.naicsCode));
+
+const isUnresolvedRollupCode = (business: NewEmploymentBusiness): boolean =>
+  !isExcludedBusiness(business) &&
+  isExcludedRollupCode(business.naicsCode ?? business.principalBusinessActivityCode);
+
+/*
+ * Small business: prior-year California gross receipts < $2,000,000
+ * (::small-business-gross-receipts::b01; R&TC 17053.73(b)(18)(A)). Never
+ * includes a sexually oriented business (R&TC 17053.73(b)(18)(C)(i)).
+ */
+const isSmallBusiness = (business: NewEmploymentBusiness): boolean =>
+  business.sexuallyOrientedBusiness !== true &&
   (business.priorYearGrossReceipts ?? SMALL_BUSINESS_GROSS_RECEIPTS) <
     SMALL_BUSINESS_GROSS_RECEIPTS;
+
+const UNRESOLVED_ROLLUP_CODE = unsupported(
+  "FTB 3554 line C uses an FTB PBA chart roll-up code (561300, 711100, or 713200) that includes both excluded NAICS codes (561320, 711110, 713210; R&TC 17053.73(b)(14)(C)(i), (iii), (iv)) and non-excluded industries, and prior-year gross receipts are $2,000,000 or more without a specific six-digit NAICS code (naicsCode); the engine cannot determine whether the business is excluded.",
+);
+
+/*
+ * "No sexually oriented businesses may be a qualified taxpayer regardless of
+ * their status as a small business" (::g-excluded-businesses::b03; R&TC
+ * 17053.73(b)(14)(C)(v)(I), (b)(18)(C)(i)). "These otherwise disqualified
+ * businesses may be qualified if they are considered a small business"
+ * (::g-excluded-businesses::b01): gross receipts of less than $2,000,000 in
+ * 2024 (::small-business-gross-receipts::b01).
+ */
+export const isQualifiedTaxpayer = (business: NewEmploymentBusiness): boolean => {
+  if (business.sexuallyOrientedBusiness === true) return false;
+  if (!isExcludedBusiness(business)) return true;
+  return isSmallBusiness(business);
+};
 
 /*
  * DECISION (2026-11-28, by the author): a salaried employee's hourly wage is
@@ -206,6 +257,22 @@ export function ownCreditLines(business: NewEmploymentBusiness): OwnCreditLines 
   };
   if (!isQualifiedTaxpayer(business)) {
     return { ...items, worksheet: [], stop: "excluded_business", generated: 0 };
+  }
+  /*
+   * Relocating business: non-small, non-SEAL businesses must provide each
+   * employee at previous California location(s) a comparable written offer of
+   * employment at the new DGA location (R&TC 17053.73(a)(4);
+   * ca-3554-booklet-2025::sec::relocating-businesses::b01).
+   */
+  if (
+    business.relocatedToDgaWithoutComparableOffers === true &&
+    !seal &&
+    !isSmallBusiness(business)
+  ) {
+    return { ...items, worksheet: [], stop: "relocated_without_offers", generated: 0 };
+  }
+  if (isUnresolvedRollupCode(business) && !isSmallBusiness(business)) {
+    return { ...items, worksheet: [], gap: UNRESOLVED_ROLLUP_CODE, generated: 0 };
   }
   const part = { ...items, baseYear: business.baseYear, ...partI(business) };
   if (part.line17 <= 0) return { ...part, worksheet: [], stop: "no_net_increase", generated: 0 };

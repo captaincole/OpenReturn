@@ -33,12 +33,21 @@ const isGap = (value: unknown): value is Unsupported =>
 const read = (form: Form) => (fieldId: string) => form[fieldId];
 const files = (info: Form3554FilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 
-/* One of items A to C or lines 8 and 16 to 21 of the own credit; blank with no business. */
+/* One of items A to C or Part I lines of the own credit; blank with no business. */
 const own =
   <T>(pick: (lines: OwnCreditLines) => T | undefined) =>
   (_: Form, info: Form3554FilingInfo): T | undefined => {
     const lines = newEmploymentLines(info)?.own;
     return lines === undefined ? undefined : pick(lines);
+  };
+
+/* One of Part II lines 17 to 21: propagates own.gap explicitly (gapsOnRead only tracks field reads). */
+const ownOrGap =
+  <T>(pick: (lines: OwnCreditLines) => T | undefined) =>
+  (_: Form, info: Form3554FilingInfo): T | Unsupported | undefined => {
+    const lines = newEmploymentLines(info)?.own;
+    if (lines === undefined) return undefined;
+    return lines.gap ?? pick(lines);
   };
 
 /*
@@ -83,6 +92,7 @@ const partI: Bindings = {
 function line25a(form: Form, info: Form3554FilingInfo): Value {
   const lines = newEmploymentLines(info);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line24)) return lines.line24;
   if (lines.line24 <= 0) return 0;
   return newEmploymentCreditUsed(read(form), info as Info);
 }
@@ -104,6 +114,7 @@ const NOT_FORM_540 = unsupported(
 function line25c(form: Form, info: Form3554FilingInfo): Value {
   const lines = newEmploymentLines(info);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line24)) return lines.line24;
   if (lines.line24 <= 0) return 0;
   if (files(info, "form-540nr") || !files(info, "form-540")) return NOT_FORM_540;
   const line35 = numberOrBlank(form["form-540.line.35_total_tax_after_credits"]);
@@ -115,6 +126,7 @@ function line25c(form: Form, info: Form3554FilingInfo): Value {
 function line26(form: Form, info: Form3554FilingInfo): Value {
   const lines = newEmploymentLines(info);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line24)) return lines.line24;
   const claimed = line25a(form, info);
   const refundable = line25c(form, info);
   if (isGap(claimed) || claimed === undefined) return claimed;
@@ -128,11 +140,11 @@ function line26(form: Form, info: Form3554FilingInfo): Value {
 }
 
 const partII: Bindings = {
-  "0.line.17_net_increase_full_time_employees": own((lines) => lines.line17),
-  "0.line.18_total_qualified_full_time_employees": own((lines) => lines.line18),
-  "0.line.19_applicable_percentage": own((lines) => lines.line19),
-  "0.line.20_tentative_credit": own((lines) => lines.line20),
-  "0.line.21_credit_generated": own((lines) => lines.line21),
+  "0.line.17_net_increase_full_time_employees": ownOrGap((lines) => lines.line17),
+  "0.line.18_total_qualified_full_time_employees": ownOrGap((lines) => lines.line18),
+  "0.line.19_applicable_percentage": ownOrGap((lines) => lines.line19),
+  "0.line.20_tentative_credit": ownOrGap((lines) => lines.line20),
+  "0.line.21_credit_generated": ownOrGap((lines) => lines.line21),
   "0.line.22_pass_through_credit_k1": (_, info) => newEmploymentLines(info)?.line22,
   "0.line.23_credit_carryover_prior_year": (_, info) => newEmploymentLines(info)?.line23,
   "0.line.24_total_available_credit": (_, info) => newEmploymentLines(info)?.line24,
