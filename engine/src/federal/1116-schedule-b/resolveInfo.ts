@@ -8,6 +8,7 @@ import {
 import { missingInputs, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { isGap } from "../1116/lines.js";
 import { resolve1116Info } from "../1116/resolveInfo.js";
+import { NOT_WELL_FORMED } from "./carryover.js";
 import type { Form1116ScheduleBFilingInfo, ScheduleBCategoryInfo } from "./filingInfo.js";
 import { noPriorYearCarryover, priorYearLines } from "./lines.js";
 
@@ -17,9 +18,6 @@ const STATED_CARRYOVER_KEY = {
   passive: PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive,
   general: PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral,
 } as const;
-
-const NOT_WELL_FORMED =
-  "The foreign tax carryover by year is not well formed: each year must be 2015 to 2024, each carryover at least 0, each adjustment a number, and each other adjustment must have a description.";
 
 /*
  * One Schedule B. With no per-year answer, the copy files only by the

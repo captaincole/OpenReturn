@@ -8,6 +8,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm, type EvaluateFormSharedState } from "../../../../src/engine.js";
+import {
+  makeForeignTaxOriginalReturnKey,
+  makeProvisionalCreditElectionKey,
+} from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { getFormSpec } from "../../../../src/registry.js";
@@ -116,6 +120,41 @@ describe("Schedule C (Form 1116) who files", () => {
       );
     expect(files(evaluate(old), FORM)).toBe(false);
   });
+
+  it("a prior-year contested tax with provisional_credit_election=false does not file Schedule C or print in Part V (1116-schedule-c-F3)", () => {
+    const contestKey = "contested_foreign_tax.japan-2024";
+    const template = base.facts.find((fact) => fact.key === contestKey)!;
+    const declined: TaxFactRow = {
+      ...template,
+      id: "f-declined-election",
+      key: makeProvisionalCreditElectionKey(contestKey),
+      value: false,
+    };
+    const onlyDeclined = [
+      ...base.facts.filter((fact) => !isScheduleCFact(fact) || fact.key === contestKey),
+      declined,
+    ];
+    expect(files(evaluate(onlyDeclined), FORM)).toBe(false);
+
+    // When Schedule C files for redeterminations, the declined contest is omitted from Part V.
+    const withDeclined = [...base.facts, declined];
+    const run = evaluate(withDeclined);
+    expect(files(run, FORM)).toBe(true);
+    expect(value(run, FORM, "2.part5.row1_reference_id_number")).toBe("TA7204UK0007");
+    expect(value(run, FORM, "2.part5.row2_reference_id_number")).toBe("KT7204GM0002");
+    expect(value(run, FORM, "2.part5.row3_reference_id_number")).toBeUndefined();
+  });
+
+  it("an accrual-basis 2025 election for an earlier relation-back year (electionYear=2025) does not file 2025 Schedule C (1116-schedule-c-F4)", () => {
+    const accrual2025 = base.facts
+      .filter((fact) => !isScheduleCFact(fact) || fact.key === "contested_foreign_tax.germany-2023")
+      .map((fact) =>
+        fact.key === "contested_foreign_tax.germany-2023"
+          ? { ...fact, value: { ...(fact.value as object), electionYear: 2025 } }
+          : fact,
+      );
+    expect(files(evaluate(accrual2025), FORM)).toBe(false);
+  });
 });
 
 describe("No Schedule C fact: nothing changes", () => {
@@ -164,6 +203,91 @@ describe("the answers it waits for", () => {
   it("the scenario lists nothing", () => {
     expect(evaluate().filingInfo?.missingInputs?.[FORM]).toEqual([]);
   });
+
+  it("lists a Part V treaty_resourced contest missing categoryCountry and does not split a blank-country copy (1116-schedule-c-F6)", () => {
+    const template = base.facts.find((fact) => fact.key === "contested_foreign_tax.germany-2023")!;
+    const badContest: TaxFactRow = {
+      ...template,
+      id: "f-bad-treaty-contest",
+      key: "contested_foreign_tax.treaty-missing-country",
+      value: {
+        ...(template.value as object),
+        category: "treaty_resourced",
+        categoryCountry: undefined,
+      },
+    };
+    const run = evaluate([...base.facts, badContest]);
+    expect(run.filingInfo?.missingInputs?.[FORM]).toContain(badContest.key);
+    expect(run.filingInfo?.form1116ScheduleC?.map((each) => each.copyId)).toEqual([
+      "general",
+      "treaty_resourced_gm",
+    ]);
+  });
+
+  it("Part IV reports otherAffectedYears, lists their missing original returns, and guards >2 affected years independently of Part III (1116-schedule-c-F2)", () => {
+    const only2023 = base.facts
+      .filter(
+        (fact) =>
+          !isScheduleCFact(fact) ||
+          fact.key === "foreign_tax_redetermination.germany-2023-assessment" ||
+          fact.key === "foreign_tax_original_return.general.2023",
+      )
+      .map((fact) =>
+        fact.key === "foreign_tax_redetermination.germany-2023-assessment"
+          ? { ...fact, value: { ...(fact.value as object), otherAffectedYears: ["12/31/2024"] } }
+          : fact,
+      );
+    const missing2024 = evaluate(only2023);
+    expect(missing2024.filingInfo?.missingInputs?.[FORM]).toContain(
+      makeForeignTaxOriginalReturnKey("general", "2024"),
+    );
+
+    const orig2024 = base.facts.find(
+      (fact) => fact.key === "foreign_tax_original_return.general.2024",
+    )!;
+    const complete = evaluate([...only2023, orig2024]);
+    expect(complete.filingInfo?.missingInputs?.[FORM]).toEqual([]);
+    expect(value(complete, FORM, "1.part3.row_a_1_relation_back_year")).toBe("12/31/2023");
+    expect(value(complete, FORM, "1.part3.row_b_1_relation_back_year")).toBeUndefined();
+    expect(value(complete, FORM, "1.part4.row_a_1_tax_year")).toBe("12/31/2024");
+    expect(value(complete, FORM, "1.part4.row_a_3_us_tax_original_return")).toBe(41250);
+    expect(value(complete, FORM, "1.part4.row_b_1_tax_year")).toBe("12/31/2023");
+    expect(value(complete, FORM, "1.part4.row_b_3_us_tax_original_return")).toBe(36780);
+
+    // Adding a third affected year (2022) to kaisel makes Part IV unsupported while Part III stays figured.
+    const threeAffected = base.facts.map((fact) =>
+      fact.key === "foreign_tax_redetermination.germany-2023-assessment"
+        ? { ...fact, value: { ...(fact.value as object), otherAffectedYears: ["12/31/2022"] } }
+        : fact,
+    );
+    const overflow = evaluate(threeAffected);
+    expect(value(overflow, FORM, "1.part3.row_a_2_redetermined_foreign_taxes")).toBe(43952);
+    expect(isUnsupported(overflow, "1.part4.row_a_1_tax_year")).toBe(true);
+    expect(isUnsupported(overflow, "1.part4.row_a_3_us_tax_original_return")).toBe(true);
+  });
+
+  it("a contest resolved in 2026 prints as ongoing on 2025 Schedule C Part V with columns 8 to 10 blank (1116-schedule-c-F5)", () => {
+    const facts = base.facts.map((fact) =>
+      fact.key === "contested_foreign_tax.japan-2024"
+        ? {
+            ...fact,
+            value: {
+              ...(fact.value as object),
+              resolved: true,
+              dateResolved: "02/15/2026",
+              taxRefunded: 400,
+              additionalTaxPaid: 1783,
+            },
+          }
+        : fact,
+    );
+    const run = evaluate(facts);
+    expect(value(run, FORM, "2.part5.row1_contest_ongoing")).toBe(true);
+    expect(value(run, FORM, "2.part5.row1_contest_resolved")).toBeUndefined();
+    expect(value(run, FORM, "2.part5.row1_date_contest_resolved")).toBeUndefined();
+    expect(value(run, FORM, "2.part5.row1_tax_refunded")).toBeUndefined();
+    expect(value(run, FORM, "2.part5.row1_additional_tax_paid")).toBeUndefined();
+  });
 });
 
 describe("the gaps", () => {
@@ -178,13 +302,31 @@ describe("the gaps", () => {
     }
   });
 
-  it("a taxpayer who credits taxes when paid has Part I unsupported", () => {
+  it("a taxpayer who credits taxes when paid has Part I and any Part II 2-year-rule deemed refund unsupported while keeping cash refunds (1116-schedule-c-F7)", () => {
     const run = evaluate(
       base.facts.filter((fact) => fact.key !== "foreign_tax_credit.claim_accrued"),
     );
     expect(isUnsupported(run, "0.part1.a1_col_10_tax_usd")).toBe(true);
     expect(isUnsupported(run, "1.part3.row_a_2_redetermined_foreign_taxes")).toBe(true);
     expect(value(run, FORM, "1.part2.row_a1_10_refund_us_dollars")).toBe(383);
+    expect(isUnsupported(run, "1.part2.row_b1_10_refund_us_dollars")).toBe(true);
+    expect(isUnsupported(run, "1.part2.row_b1_13_two_year_rule")).toBe(true);
+    expect(isUnsupported(run, "1.part2.row_b_subtotal_col_10_refund_us_dollars")).toBe(true);
+    expect(isUnsupported(run, "1.part3.row_b_2_redetermined_foreign_taxes")).toBe(true);
+
+    // Cash-basis taxpayer with only a 2-year-rule deemed refund (no Part I increases).
+    const onlyTwoYear = base.facts.filter(
+      (fact) =>
+        fact.key !== "foreign_tax_credit.claim_accrued" &&
+        (!isScheduleCFact(fact) ||
+          fact.key === "foreign_tax_redetermination.germany-2023-unpaid" ||
+          fact.key === "foreign_tax_original_return.general.2023"),
+    );
+    const runOnly = evaluate(onlyTwoYear);
+    expect(isUnsupported(runOnly, "1.part2.row_a1_10_refund_us_dollars")).toBe(true);
+    expect(isUnsupported(runOnly, "1.part2.row_a1_13_two_year_rule")).toBe(true);
+    expect(isUnsupported(runOnly, "1.part2.row_a_subtotal_col_10_refund_us_dollars")).toBe(true);
+    expect(isUnsupported(runOnly, "1.part3.row_a_2_redetermined_foreign_taxes")).toBe(true);
   });
 });
 

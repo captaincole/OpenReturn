@@ -8,6 +8,10 @@ import { describe, expect, it } from "vitest";
 import {
   FOREIGN_TAX_CARRYOVER_KEYS,
   FOREIGN_TAX_CREDIT_KEYS,
+  INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY,
+  INTERNATIONAL_BOYCOTT_METHOD_KEY,
+  INTERNATIONAL_BOYCOTT_REPORT_KEY,
+  INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
   PRIOR_YEAR_KEYS,
   makeDividendFactKey,
 } from "../../../../src/facts/index.js";
@@ -199,11 +203,114 @@ describe("answers that wait or cannot be read", () => {
     expect(run.value("1.line.4_carryover_used_current_year_col_xiv")).toBeUndefined();
   });
 
-  it("an answer that is not well formed is a gap on Schedule B, and Form 1116 asks for the stated carryover", () => {
+  it("an answer that is not well formed is a gap on Schedule B and propagates to Form 1116 line 10+ (1116-schedule-b-F3)", () => {
     const run = evaluate(factsWith({ [BY_YEAR.passive]: { carryover: { "2010": 50 } } }));
     expect(run.files).toBe(true);
     expect(run.field("0.line.1_prior_year_carryover_col_i")).toMatchObject({ unsupported: true });
-    expect(run.line10("passive")).toBeUndefined();
+    expect(run.line10("passive")).toMatchObject({ unsupported: true });
+  });
+
+  it("a Schedule B gap (more than five other adjustments) blocks fallback to the single-amount carryover on Form 1116 (1116-schedule-b-F3)", () => {
+    const six = Array.from({ length: 6 }, (_, i) => ({
+      description: `adj ${i + 1}`,
+      amounts: { "2020": 10 },
+    }));
+    const facts = factsWith(
+      { [BY_YEAR.passive]: { carryover: { "2020": 100 }, otherAdjustments: six } },
+      [row("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0)],
+    );
+    const run = evaluate(facts);
+    expect(run.files).toBe(true);
+    expect(run.field("0.line.1_prior_year_carryover_col_i")).toMatchObject({ unsupported: true });
+    expect(run.line10("passive")).toMatchObject({ unsupported: true });
+  });
+
+  it("a Form 5713 boycott gap propagates to Schedule B lines 4 to 8 while lines 1 to 3 remain figured (1116-schedule-b-F4)", () => {
+    const boycottReport = row("foreign", INTERNATIONAL_BOYCOTT_REPORT_KEY, {
+      entities: [],
+      operations: [
+        {
+          id: "op-1",
+          table: "listed_israel",
+          country: "Kuwait",
+          person: "taxpayer",
+          activityCode: "541330",
+          activityDescription: "Engineering",
+        },
+      ],
+      requests: [
+        {
+          country: "Kuwait",
+          person: "taxpayer",
+          activityCode: "541330",
+          activityDescription: "Engineering",
+          code: "01",
+          requests: 1,
+          agreements: 1,
+        },
+      ],
+    });
+    const run = evaluate(factsWith({}, [boycottReport]));
+    expect(run.info.foreignTax?.boycottGap).toBeDefined();
+    expect(run.value("1.line.3_adjusted_prior_year_carryover_col_xiv")).toBe(1620);
+    expect(run.field("1.line.4_carryover_used_current_year_col_xiv")).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.field("1.line.8_carryover_to_following_year_col_xiv")).toMatchObject({
+      unsupported: true,
+    });
+  });
+
+  it("a Form 5713 specific-attribution boycott reduction on Form 1116 line 12 reduces current-year taxes on Schedule B (1116-schedule-b-F1)", () => {
+    const boycottFacts = [
+      row("foreign", INTERNATIONAL_BOYCOTT_REPORT_KEY, {
+        entities: [],
+        operations: [
+          {
+            id: "op-1",
+            table: "listed_israel",
+            country: "Kuwait",
+            person: "taxpayer",
+            activityCode: "541330",
+            activityDescription: "Engineering",
+          },
+        ],
+        requests: [
+          {
+            country: "Kuwait",
+            person: "taxpayer",
+            activityCode: "541330",
+            activityDescription: "Engineering",
+            code: "01",
+            requests: 1,
+            agreements: 1,
+          },
+        ],
+      }),
+      row("foreign", INTERNATIONAL_BOYCOTT_METHOD_KEY, "specific_attribution"),
+      row("foreign", INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY, {
+        operations: [
+          {
+            operationId: "op-1",
+            boycottOperation: true,
+            foreignTaxes: 1000,
+          },
+        ],
+      }),
+      row("foreign", INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY, {
+        attributableForeignTaxes: { passive: 0, general: 1000 },
+      }),
+    ];
+    const run = evaluate(factsWith({}, boycottFacts));
+    /*
+     * General copy: line 9 = 12,000, line 12 = 1,000 -> creditable current-year taxes = 11,000.
+     * With line 23 = 7,020, excess foreign taxes (line 6) = 11,000 - 7,020 = 3,980 (not 5,980).
+     */
+    const general = scheduleBCopy(run.values, run.info, 1) as unknown as {
+      current: Record<string, { current?: number }>;
+    };
+    expect(general.current.line6.current).toBe(3980);
+    expect(general.current.line8.current).toBe(3980);
   });
 
   it("a stated carryback above line 6 is a gap on lines 4 to 8", () => {
@@ -264,5 +371,21 @@ describe("the election", () => {
     expect(run.info.foreignTax?.election).toBe(false);
     expect(run.files).toBe(true);
     expect(run.line10("passive")).toBe(1620);
+  });
+
+  it("does not apply when the per-year carryover is a gap (1116-schedule-b-F3)", () => {
+    const six = Array.from({ length: 6 }, (_, i) => ({
+      description: `adj ${i + 1}`,
+      amounts: { "2020": 10 },
+    }));
+    const run = evaluate([
+      ...onlyDividend,
+      row("foreign", BY_YEAR.passive, { carryover: { "2020": 1000 }, otherAdjustments: six }),
+      row("foreign", CARRYBACK.passive, 0),
+    ]);
+    expect(run.info.foreignTax?.election).toBe(false);
+    expect(run.files).toBe(true);
+    expect(run.field("0.line.1_prior_year_carryover_col_i")).toMatchObject({ unsupported: true });
+    expect(run.line10("passive")).toMatchObject({ unsupported: true });
   });
 });

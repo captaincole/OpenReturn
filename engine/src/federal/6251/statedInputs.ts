@@ -105,7 +105,9 @@ export function amtForeignTaxCarryovers(inputs: ResolverInputs) {
   const info = resolve1116Info(inputs);
   const files1116 = info.mustFile?.["form-1116"]?.value === true && !info.foreignTax?.election;
   const asked = files1116
-    ? (info.foreignTax?.categories ?? []).filter((each) => (each.carryover ?? 0) > 0)
+    ? (info.foreignTax?.categories ?? []).filter(
+        (each) => typeof each.carryover === "number" && each.carryover > 0,
+      )
     : [];
   const missing = asked
     .filter((each) => carryovers[each.category] === undefined)
