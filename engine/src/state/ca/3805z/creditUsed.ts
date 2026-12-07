@@ -177,7 +177,8 @@ export function enterpriseZoneCreditUsed(
   if (typeof film !== "number") return film;
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  return Math.min(credit.allowed, atLeast(0, before - film));
+  const room = atLeast(0, BUSINESS_CREDIT_LIMIT - film);
+  return Math.min(credit.allowed, atLeast(0, before - film), room);
 }
 
 /* The count of Section B2 lines the credit takes (0 or 1); a gap; undefined while it waits. */
