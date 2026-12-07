@@ -7,14 +7,10 @@
  * to Section A. Otherwise, go to Section B").
  */
 
-import { unsupported } from "../../types.js";
 import type { EicChildColumn, Form8862EicPart } from "./eicPart.js";
 import type { Form8862FilingInfo } from "./filingInfo.js";
 import { EIC_CHILD_COLUMNS } from "./lines.js";
 import { columns, yesNo, type Binding, type Bindings, type Form } from "./pairs.js";
-
-const SPOUSE_DIED_GAP =
-  "Line 10b: a spouse who died during 2025 meets the age test by the age at death (irs-8862-inst-2025::sec::line-10::b01), and no fact holds the date of death.";
 
 /* Part II, when line 2 claims the EIC. */
 function claimed(form: Form, info: Form8862FilingInfo): Form8862EicPart | undefined {
@@ -51,13 +47,6 @@ function childBindings(column: number): Record<string, Binding> {
   };
 }
 
-/* Line 10b: the spouse's age; a spouse who died in 2025 is a gap. */
-function line10b(form: Form, info: Form8862FilingInfo) {
-  const part = sectionB(form, info);
-  if (part?.spouseDiedThisYear) return unsupported(SPOUSE_DIED_GAP);
-  return part?.line10b;
-}
-
 export function partIIBindings(): Bindings {
   const bindings: Record<string, Binding> = {
     ...yesNo(
@@ -80,7 +69,7 @@ export function partIIBindings(): Bindings {
     "1.line.9a_days_main_home_us": (form, info) => sectionB(form, info)?.line9a,
     "1.line.9b_spouse_days_main_home_us": (form, info) => sectionB(form, info)?.line9b,
     "1.line.10a_your_age_year_end": (form, info) => sectionB(form, info)?.line10a,
-    "1.line.10b_spouse_age_year_end": line10b,
+    "1.line.10b_spouse_age_year_end": (form, info) => sectionB(form, info)?.line10b,
     ...yesNo(
       "1.line.11a_you_claimed_as_dependent_yes",
       "1.line.11a_you_claimed_as_dependent_no",
