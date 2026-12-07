@@ -204,24 +204,26 @@ describe("the answers it waits for", () => {
     expect(evaluate().filingInfo?.missingInputs?.[FORM]).toEqual([]);
   });
 
-  it("lists a Part V treaty_resourced contest missing categoryCountry and does not split a blank-country copy (1116-schedule-c-F6)", () => {
+  it("lists a Part V section_901j or treaty_resourced contest missing categoryCountry and does not split a blank-country copy (1116-schedule-c-F6)", () => {
     const template = base.facts.find((fact) => fact.key === "contested_foreign_tax.germany-2023")!;
-    const badContest: TaxFactRow = {
-      ...template,
-      id: "f-bad-treaty-contest",
-      key: "contested_foreign_tax.treaty-missing-country",
-      value: {
-        ...(template.value as object),
-        category: "treaty_resourced",
-        categoryCountry: undefined,
-      },
-    };
-    const run = evaluate([...base.facts, badContest]);
-    expect(run.filingInfo?.missingInputs?.[FORM]).toContain(badContest.key);
-    expect(run.filingInfo?.form1116ScheduleC?.map((each) => each.copyId)).toEqual([
-      "general",
-      "treaty_resourced_gm",
-    ]);
+    for (const category of ["treaty_resourced", "section_901j"] as const) {
+      const badContest: TaxFactRow = {
+        ...template,
+        id: `f-bad-${category}-contest`,
+        key: `contested_foreign_tax.${category}-missing-country`,
+        value: {
+          ...(template.value as object),
+          category,
+          categoryCountry: undefined,
+        },
+      };
+      const run = evaluate([...base.facts, badContest]);
+      expect(run.filingInfo?.missingInputs?.[FORM]).toContain(badContest.key);
+      expect(run.filingInfo?.form1116ScheduleC?.map((each) => each.copyId)).toEqual([
+        "general",
+        "treaty_resourced_gm",
+      ]);
+    }
   });
 
   it("Part IV reports otherAffectedYears, lists their missing original returns, and guards >2 affected years independently of Part III (1116-schedule-c-F2)", () => {
@@ -264,6 +266,16 @@ describe("the answers it waits for", () => {
     expect(value(overflow, FORM, "1.part3.row_a_2_redetermined_foreign_taxes")).toBe(43952);
     expect(isUnsupported(overflow, "1.part4.row_a_1_tax_year")).toBe(true);
     expect(isUnsupported(overflow, "1.part4.row_a_3_us_tax_original_return")).toBe(true);
+
+    // An invalid date in otherAffectedYears is flagged in missingInputs.
+    const badAffectedDate = base.facts.map((fact) =>
+      fact.key === "foreign_tax_redetermination.germany-2023-assessment"
+        ? { ...fact, value: { ...(fact.value as object), otherAffectedYears: ["2022"] } }
+        : fact,
+    );
+    expect(evaluate(badAffectedDate).filingInfo?.missingInputs?.[FORM]).toContain(
+      "foreign_tax_redetermination.germany-2023-assessment",
+    );
   });
 
   it("a contest resolved in 2026 prints as ongoing on 2025 Schedule C Part V with columns 8 to 10 blank (1116-schedule-c-F5)", () => {

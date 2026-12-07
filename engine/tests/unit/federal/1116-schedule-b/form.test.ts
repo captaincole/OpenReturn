@@ -225,6 +225,22 @@ describe("answers that wait or cannot be read", () => {
     expect(run.line10("passive")).toMatchObject({ unsupported: true });
   });
 
+  it("a Schedule B gap (negative carryover on line 3) blocks fallback to the single-amount carryover on Form 1116 (1116-schedule-b-F3)", () => {
+    const facts = factsWith(
+      {
+        [BY_YEAR.passive]: {
+          carryover: { "2020": 50 },
+          redeterminations: { "2020": -80 },
+        },
+      },
+      [row("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive, 0)],
+    );
+    const run = evaluate(facts);
+    expect(run.files).toBe(true);
+    expect(run.field("0.line.1_prior_year_carryover_col_i")).toMatchObject({ unsupported: true });
+    expect(run.line10("passive")).toMatchObject({ unsupported: true });
+  });
+
   it("a Form 5713 boycott gap propagates to Schedule B lines 4 to 8 while lines 1 to 3 remain figured (1116-schedule-b-F4)", () => {
     const boycottReport = row("foreign", INTERNATIONAL_BOYCOTT_REPORT_KEY, {
       entities: [],
@@ -293,15 +309,22 @@ describe("answers that wait or cannot be read", () => {
           {
             operationId: "op-1",
             boycottOperation: true,
-            foreignTaxes: 1000,
+            foreignTaxes: 1100,
           },
         ],
       }),
       row("foreign", INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY, {
-        attributableForeignTaxes: { passive: 0, general: 1000 },
+        attributableForeignTaxes: { passive: 100, general: 1000 },
       }),
     ];
     const run = evaluate(factsWith({}, boycottFacts));
+    /*
+     * Passive copy: line 9 = 380, line 12 = 100 -> creditable current-year taxes = 280.
+     * With line 23 = 1,669, excess limitation = 1,669 - 280 = 1,389 (not 1,189),
+     * so line 4 col (xiv) = -1,389 and line 8 col (xiv) = 1,620 - 1,389 = 231.
+     */
+    expect(run.value("1.line.4_carryover_used_current_year_col_xiv")).toBe(-1389);
+    expect(run.value("1.line.8_carryover_to_following_year_col_xiv")).toBe(231);
     /*
      * General copy: line 9 = 12,000, line 12 = 1,000 -> creditable current-year taxes = 11,000.
      * With line 23 = 7,020, excess foreign taxes (line 6) = 11,000 - 7,020 = 3,980 (not 5,980).
@@ -387,5 +410,22 @@ describe("the election", () => {
     expect(run.files).toBe(true);
     expect(run.field("0.line.1_prior_year_carryover_col_i")).toMatchObject({ unsupported: true });
     expect(run.line10("passive")).toMatchObject({ unsupported: true });
+  });
+
+  it("does not apply when the per-year carryover is malformed or negative on line 3 (1116-schedule-b-F3)", () => {
+    for (const badCarryover of [
+      { carryover: { "2010": 50 } },
+      { carryover: { "2020": 50 }, redeterminations: { "2020": -80 } },
+    ]) {
+      const run = evaluate([
+        ...onlyDividend,
+        row("foreign", BY_YEAR.passive, badCarryover),
+        row("foreign", CARRYBACK.passive, 0),
+      ]);
+      expect(run.info.foreignTax?.election).toBe(false);
+      expect(run.files).toBe(true);
+      expect(run.field("0.line.1_prior_year_carryover_col_i")).toMatchObject({ unsupported: true });
+      expect(run.line10("passive")).toMatchObject({ unsupported: true });
+    }
   });
 });
