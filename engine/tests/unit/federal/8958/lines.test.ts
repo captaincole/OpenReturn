@@ -199,7 +199,7 @@ describe("Form 8958, stated rules", () => {
     ]).toEqual([0, 8000]);
   });
 
-  it("spouses: self-employment tax is the spouse's who carries on the business; RDPs split it", () => {
+  it("spouses: sole-prop self-employment tax is the operating spouse's; RDPs require taxpayerAmount for community SE tax", () => {
     const seTax = item({
       line: "self_employment_tax",
       amount: 4239,
@@ -208,7 +208,100 @@ describe("Form 8958, stated rules", () => {
     });
     expect(yours(seTax, married("CA"))).toBe(4239);
     expect(yours({ ...seTax, owner: "spouse" }, married("CA"))).toBe(0);
-    expect(yours(seTax, partners("CA"))).toBe(2120);
+    // 8958-F3: RDPs split SE income and figure SE tax separately, so community SE tax never defaults to 50/50.
+    expect(splitOf(seTax, partners("CA"))).toEqual({ missing: true });
+    expect(splitOf({ ...seTax, basis: "part_community" }, partners("CA"))).toEqual({
+      missing: true,
+    });
+    // Separate SE tax for an RDP still goes to the owner without needing taxpayerAmount.
+    expect(yours({ ...seTax, basis: "separate" }, partners("CA"))).toBe(4239);
+    // 8958-F3 OASDI example: RDP A ($200k W-2) owes $1,339 Medicare SE tax; RDP B owes $7,065 ($8,404 total).
+    const rdpSeTax = item({
+      line: "self_employment_tax",
+      amount: 8404,
+      basis: "community",
+      taxpayerAmount: 1339,
+    });
+    const rdpSplit = splitOf(rdpSeTax, partners("CA"));
+    expect("fraction" in rdpSplit && rowOf("Shop", 8404, rdpSplit.fraction)).toEqual({
+      description: "Shop",
+      a: 8404,
+      b: 1339,
+      c: 7065,
+    });
+    expect(
+      "fraction" in rdpSplit &&
+        deductibleSeTaxRow({ description: "Shop", amount: 8404, fraction: rdpSplit.fraction }),
+    ).toEqual({
+      description: "Shop",
+      a: 4202,
+      b: 670,
+      c: 3532,
+    });
+    expect(splitOf({ ...rdpSeTax, taxpayerAmount: 9000 }, partners("CA"))).toHaveProperty("gap");
+    expect(splitOf({ ...rdpSeTax, taxpayerAmount: -1 }, partners("CA"))).toHaveProperty("gap");
+    expect(splitOf({ ...rdpSeTax, amount: 0, taxpayerAmount: 0 }, partners("CA"))).toHaveProperty(
+      "gap",
+    );
+  });
+
+  // 8958-F2: married partnership SE tax allocates by distributive share when both spouses are partners.
+  it("married partnership self-employment tax allocates by distributive share when both spouses are partners", () => {
+    const partnershipSeTax = item({
+      line: "self_employment_tax",
+      amount: 14000,
+      basis: "community",
+      kind: "partnership",
+      owner: "taxpayer",
+      taxpayerDistributiveShare: 0.5,
+    });
+    const split = splitOf(partnershipSeTax, married("TX"));
+    expect("fraction" in split && rowOf("Partnership", 14000, split.fraction)).toEqual({
+      description: "Partnership",
+      a: 14000,
+      b: 7000,
+      c: 7000,
+    });
+    expect(
+      "fraction" in split &&
+        deductibleSeTaxRow({ description: "Partnership", amount: 14000, fraction: split.fraction }),
+    ).toEqual({
+      description: "Partnership",
+      a: 7000,
+      b: 3500,
+      c: 3500,
+    });
+    // Unequal shares, dollar taxpayerAmount, and living-apart rules still follow the distributive share.
+    expect(yours({ ...partnershipSeTax, taxpayerDistributiveShare: 0.4 }, married("TX"))).toBe(
+      5600,
+    );
+    expect(yours(partnershipSeTax, married("TX", true))).toBe(7000);
+    expect(
+      yours(
+        { ...partnershipSeTax, taxpayerDistributiveShare: undefined, taxpayerAmount: 5000 },
+        married("TX"),
+      ),
+    ).toBe(5000);
+    // Single-partner married partnership (no distributive share) still goes 100% to the partner.
+    expect(
+      yours(
+        { ...partnershipSeTax, taxpayerDistributiveShare: undefined, owner: "spouse" },
+        married("TX"),
+      ),
+    ).toBe(0);
+    // Out-of-bounds distributive share or taxpayerAmount is a gap.
+    expect(
+      splitOf({ ...partnershipSeTax, taxpayerDistributiveShare: 1.1 }, married("TX")),
+    ).toHaveProperty("gap");
+    expect(
+      splitOf({ ...partnershipSeTax, taxpayerDistributiveShare: -0.1 }, married("TX")),
+    ).toHaveProperty("gap");
+    expect(
+      splitOf(
+        { ...partnershipSeTax, taxpayerDistributiveShare: undefined, taxpayerAmount: 15000 },
+        married("TX"),
+      ),
+    ).toHaveProperty("gap");
   });
 
   it("line 9 follows line 10: half the tax, split only when the tax is split", () => {
@@ -261,6 +354,68 @@ describe("Form 8958, stated rules", () => {
     expect(yours(gain, married("TX"))).toBe(5000);
   });
 
+  // 8958-F8: separate-property income on line 12 (other) and line 5 (SE income) is community in ID/LA/TX/WI.
+  it("separate-property income on line 12 and line 5 is community in ID, LA, TX and WI", () => {
+    const otherIncome = item({
+      line: "other",
+      amount: 10000,
+      basis: "separate_property",
+      owner: "taxpayer",
+    });
+    const seIncome = item({
+      line: "self_employment_income",
+      amount: 10000,
+      basis: "separate_property",
+      owner: "spouse",
+    });
+    for (const state of ["ID", "LA", "TX", "WI"]) {
+      expect(yours(otherIncome, married(state))).toBe(5000);
+      expect(yours(seIncome, married(state))).toBe(5000);
+    }
+    expect(yours(otherIncome, married("CA"))).toBe(10000);
+    expect(yours(seIncome, married("CA"))).toBe(0);
+    // Living-apart rules still attribute separate-property income to its owner.
+    expect(yours(otherIncome, married("TX", true))).toBe(10000);
+    expect(yours(seIncome, married("TX", true))).toBe(0);
+  });
+
+  // 8958-F5: living-apart rules attribute trade-or-business related deductions on line 12 to the operating spouse.
+  it("living apart: trade-or-business related deductions on line 12 belong to the operating spouse", () => {
+    const deduction = item({
+      line: "other",
+      amount: 10000,
+      basis: "community",
+      kind: "trade_or_business_deduction",
+      owner: "taxpayer",
+    });
+    expect(yours(deduction, married("TX", true))).toBe(10000);
+    expect(yours({ ...deduction, owner: "spouse" }, married("TX", true))).toBe(0);
+    expect(splitOf({ ...deduction, owner: undefined }, married("TX", true))).toEqual({
+      missing: true,
+    });
+    // Ordinarily (or for RDPs), community business deductions split 50/50.
+    expect(yours(deduction, married("TX", false))).toBe(5000);
+    expect(yours(deduction, partners("CA", true))).toBe(5000);
+  });
+
+  // 8958-F7: IRA contribution deductions on line 12 cannot be split between spouses or RDPs (IRC § 219(f)(2)).
+  it("IRA contribution deductions on line 12 belong to the contributing spouse or RDP", () => {
+    const iraDeduction = item({
+      line: "other",
+      amount: 7000,
+      basis: "community",
+      kind: "ira_deduction",
+      owner: "taxpayer",
+    });
+    expect(yours(iraDeduction, married("TX"))).toBe(7000);
+    expect(yours({ ...iraDeduction, owner: "spouse" }, married("TX"))).toBe(0);
+    expect(yours(iraDeduction, partners("CA"))).toBe(7000);
+    expect(yours({ ...iraDeduction, basis: undefined }, married("CA"))).toBe(7000);
+    expect(splitOf({ ...iraDeduction, owner: undefined }, married("CA"))).toEqual({
+      missing: true,
+    });
+  });
+
   it("the living-apart rules do not apply to RDPs", () => {
     const wages = item({ line: "wages", amount: 40000, basis: "community", owner: "spouse" });
     expect([yours(wages, married("CA", true)), yours(wages, partners("CA", true))]).toEqual([
@@ -281,7 +436,7 @@ describe("Form 8958, stated rules", () => {
     expect([yours(benefits, context), yours(interest, context)]).toEqual([18000, 400]);
   });
 
-  it("joint estimated tax: the agreed part, else the ratio of the separate returns' tax", () => {
+  it("joint estimated tax: the agreed part, else the ratio of the separate returns' tax; guarded for RDPs", () => {
     const paid = item({ line: "other", amount: 6000, kind: "joint_estimated_tax_payments" });
     expect(yours({ ...paid, agreedTaxpayerAmount: 2500 }, married("TX"))).toBe(2500);
     expect(
@@ -291,6 +446,12 @@ describe("Form 8958, stated rules", () => {
       splitOf({ ...paid, taxOnSeparateReturns: { taxpayer: 0, spouse: 0 } }, married("TX")),
     ).toHaveProperty("gap");
     expect(splitOf(paid, married("TX"))).toEqual({ missing: true });
+    // 8958-F6: RDPs must pay estimated tax separately (Pub. 555; 26 CFR § 1.6654-2(e)(5)(ii)(A)).
+    expect(splitOf({ ...paid, agreedTaxpayerAmount: 2500 }, partners("CA"))).toHaveProperty("gap");
+    expect(
+      splitOf({ ...paid, taxOnSeparateReturns: { taxpayer: 9000, spouse: 3000 } }, partners("CA")),
+    ).toHaveProperty("gap");
+    expect(splitOf(paid, partners("CA"))).toHaveProperty("gap");
   });
 });
 

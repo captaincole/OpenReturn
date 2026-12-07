@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_FILING_STATUS_KEY,
   COMMUNITY_PROPERTY_KEYS,
   makeCommunityPropertyItemFactKey,
   SPOUSE_KEYS,
@@ -99,25 +100,116 @@ describe("Form 8958 who files", () => {
     );
   });
 
-  it("does not file when the domicile has no community property law", () => {
-    const facts = [
-      ...base.facts.filter((fact) => fact.key !== COMMUNITY_PROPERTY_KEYS.domicileState),
-      domicile("OR"),
-    ];
+  it("does not file in a non-CP U.S. state when no item is a CP-earned pension or part-community", () => {
+    const facts = [...otherFacts, domicile("OR"), wages("or-wages", "taxpayer", 50000)];
     expect(evaluate(facts).files("form-8958")).toBe(false);
   });
 
-  it("an RDP files as single in California, not in Texas", () => {
-    const items = communityFacts.filter(
-      (fact) => fact.key !== COMMUNITY_PROPERTY_KEYS.domicileState,
+  // 8958-F4: retirees in a non-CP state with a CP-earned pension, and foreign/possession domiciles.
+  it("files in a non-CP U.S. state for a retiree with a pension earned while domiciled in a CP state", () => {
+    const pension = itemFact("csrs-pension", {
+      line: "pension",
+      description: "Civil service annuity",
+      amount: 12000,
+      basis: "part_community",
+      communityMonths: 180,
+      participationMonths: 360,
+      owner: "taxpayer",
+    });
+    const run = evaluate([...otherFacts, domicile("FL"), pension]);
+    expect(run.files("form-8958")).toBe(true);
+    expect(run.value("0.line.7_pension_income_row_1_col_b")).toBe(9000);
+    expect(run.value("0.line.7_pension_income_row_1_col_c")).toBe(3000);
+    // Also works for a pension earned wholly in a CP state (basis: "community") and when forced via must_file_8958.
+    const fullCpPension = itemFact("full-cp-pension", {
+      line: "pension",
+      description: "CA pension",
+      amount: 12000,
+      basis: "community",
+      owner: "taxpayer",
+    });
+    const forced = evaluate(
+      [...otherFacts, domicile("FL"), fullCpPension],
+      [...base.decisions, decision("decisions.scope.must_file_8958", true)],
     );
+    expect(forced.files("form-8958")).toBe(true);
+    expect(forced.value("0.line.7_pension_income_row_1_col_b")).toBe(6000);
+    expect(forced.value("0.line.7_pension_income_row_1_col_c")).toBe(6000);
+  });
+
+  it("files with a named gap for unmodeled foreign country or U.S. possession domiciles (PR, FR)", () => {
+    for (const code of ["PR", "FR"]) {
+      const run = evaluate([...otherFacts, domicile(code), wages("wages-1", "taxpayer", 100000)]);
+      expect(run.files("form-8958")).toBe(true);
+      expect(run.field(`${ROW_1}_col_b`)).toMatchObject(UNSUPPORTED);
+    }
+  });
+
+  // 8958-F9: single or HOH without married_during_year (or HOH lived-apart / CA RDP status) waits instead of defaulting to RDP.
+  it("a single or HOH filer without married_during_year waits in any CP state and asks for it", () => {
+    const txSingle = evaluate(base.facts, withStatus("single"));
+    expect(txSingle.files("form-8958")).toBe(true);
+    expect(txSingle.pending()).toContain(COMMUNITY_PROPERTY_KEYS.marriedDuringYear);
+    expect(txSingle.value(`${ROW_1}_col_b`)).toBeUndefined();
+
+    const txHoh = evaluate(base.facts, withStatus("head_of_household"));
+    expect(txHoh.files("form-8958")).toBe(true);
+    expect(txHoh.pending()).toContain(COMMUNITY_PROPERTY_KEYS.marriedDuringYear);
+    expect(txHoh.value(`${ROW_1}_col_b`)).toBeUndefined();
+
+    const caItems = [
+      ...otherFacts,
+      domicile("CA"),
+      wages("ca-wages", "taxpayer", 40000),
+      itemFact("ca-se-tax", {
+        line: "self_employment_tax",
+        description: "Shop",
+        amount: 4238,
+        basis: "community",
+        owner: "taxpayer",
+      }),
+    ];
+    const caSingle = evaluate(caItems, withStatus("single"));
+    expect(caSingle.files("form-8958")).toBe(true);
+    expect(caSingle.pending()).toContain(COMMUNITY_PROPERTY_KEYS.marriedDuringYear);
+    expect(caSingle.value(SE_TAX_ROW_1_B)).toBeUndefined();
+  });
+
+  it("a confirmed RDP (married_during_year = false) files as single in California, not in Texas", () => {
+    const notMarried: TaxFactRow = {
+      ...template,
+      id: "f-not-married",
+      key: COMMUNITY_PROPERTY_KEYS.marriedDuringYear,
+      value: false,
+    };
     const single = withStatus("single");
-    expect(evaluate([...otherFacts, ...items, domicile("CA")], single).files("form-8958")).toBe(
-      true,
+    const wageItems = [wages("w1", "taxpayer", 40000), wages("w2", "spouse", 20000)];
+    const ca = evaluate([...otherFacts, ...wageItems, domicile("CA"), notMarried], single);
+    expect(ca.files("form-8958")).toBe(true);
+    expect(ca.pending()).not.toContain(COMMUNITY_PROPERTY_KEYS.marriedDuringYear);
+    expect(ca.value(`${ROW_1}_col_b`)).toBe(20000);
+    expect(
+      evaluate([...otherFacts, ...wageItems, domicile("TX"), notMarried], single).files(
+        "form-8958",
+      ),
+    ).toBe(false);
+  });
+
+  it("a CA RDP identified by filing_status.california does not wait for married_during_year", () => {
+    const caRdpStatus: TaxFactRow = {
+      ...template,
+      id: "f-ca-status",
+      key: CA_FILING_STATUS_KEY,
+      category: "filing_status",
+      value: "married_filing_separately",
+    };
+    const run = evaluate(
+      [...otherFacts, domicile("CA"), wages("w1", "taxpayer", 40000), caRdpStatus],
+      withStatus("single"),
     );
-    expect(evaluate([...otherFacts, ...items, domicile("TX")], single).files("form-8958")).toBe(
-      false,
-    );
+    expect(run.files("form-8958")).toBe(true);
+    expect(run.pending()).not.toContain(COMMUNITY_PROPERTY_KEYS.marriedDuringYear);
+    expect(run.value(`${ROW_1}_col_b`)).toBe(20000);
   });
 
   it("a married head of household living apart is a spouse, not an RDP", () => {
@@ -132,6 +224,7 @@ describe("Form 8958 who files", () => {
     const notApart = (fact: TaxFactRow) => fact.key !== SPOUSE_KEYS.livedApartLastSixMonths;
     const texas = evaluate([...base.facts.filter(notApart), apartLastSix], hoh);
     expect(texas.files("form-8958")).toBe(true);
+    expect(texas.pending()).not.toContain(COMMUNITY_PROPERTY_KEYS.marriedDuringYear);
     expect([texas.value(`${ROW_1}_col_b`), texas.value(`${ROW_1}_col_c`)]).toEqual([36000, 36000]);
     const california = [
       ...otherFacts.filter(notApart),
@@ -147,7 +240,7 @@ describe("Form 8958 who files", () => {
     ]);
   });
 
-  it("a single filer married during the year is a spouse", () => {
+  it("a single filer married during the year is a spouse in TX and in CA", () => {
     const married: TaxFactRow = {
       ...template,
       id: "f-married",
@@ -155,10 +248,29 @@ describe("Form 8958 who files", () => {
       value: true,
     };
     const single = withStatus("single");
-    expect(evaluate(base.facts, single).files("form-8958")).toBe(false);
     const run = evaluate([...base.facts, married], single);
     expect(run.files("form-8958")).toBe(true);
+    expect(run.pending()).not.toContain(COMMUNITY_PROPERTY_KEYS.marriedDuringYear);
     expect(run.value(`${ROW_1}_col_b`)).toBe(36000);
+    // In CA, a mid-year-divorced spouse gets spouse SE tax treatment (100% owner), not RDP split.
+    const caDivorced = evaluate(
+      [
+        ...otherFacts,
+        domicile("CA"),
+        married,
+        itemFact("se-tax", {
+          line: "self_employment_tax",
+          description: "Sole prop",
+          amount: 10000,
+          basis: "community",
+          owner: "taxpayer",
+        }),
+      ],
+      single,
+    );
+    expect([caDivorced.value(SE_TAX_ROW_1_B), caDivorced.value(SE_TAX_ROW_1_C)]).toEqual([
+      10000, 0,
+    ]);
   });
 
   it("files while the domicile is missing, and asks for it", () => {
@@ -247,5 +359,61 @@ describe("Form 8958 rows", () => {
     ]).toEqual([450, 450]);
     const two = evaluate([...base.facts, refund("az-refund"), refund("nm-refund")]);
     expect(two.field("0.line.4_state_income_tax_refund_col_a")).toMatchObject(UNSUPPORTED);
+  });
+
+  // 8958-F2: married partnership Line 10 + Line 9 allocate by distributive share on the form.
+  it("married partnership line 10 and line 9 allocate by taxpayerDistributiveShare", () => {
+    const partnershipSe = itemFact("partnership-se", {
+      line: "self_employment_tax",
+      description: "Vellacott & Co LLP",
+      amount: 14000,
+      basis: "community",
+      kind: "partnership",
+      taxpayerDistributiveShare: 0.5,
+    });
+    const run = evaluate([...otherFacts, domicile("TX"), partnershipSe]);
+    expect([run.value(SE_TAX_ROW_1_B), run.value(SE_TAX_ROW_1_C)]).toEqual([7000, 7000]);
+    expect([
+      run.value("1.line.9_deductible_se_tax_row_1_col_b"),
+      run.value("1.line.9_deductible_se_tax_row_1_col_c"),
+    ]).toEqual([3500, 3500]);
+  });
+
+  // 8958-F3: RDP community SE tax waits for taxpayerAmount, then fills line 10 and line 9.
+  it("RDP community self-employment tax waits for taxpayerAmount and allocates line 10 and line 9", () => {
+    const notMarried: TaxFactRow = {
+      ...template,
+      id: "f-not-married",
+      key: COMMUNITY_PROPERTY_KEYS.marriedDuringYear,
+      value: false,
+    };
+    const seBase = {
+      line: "self_employment_tax" as const,
+      description: "Pacific Design Studio",
+      amount: 8404,
+      basis: "community" as const,
+    };
+    const waiting = evaluate(
+      [...otherFacts, domicile("CA"), notMarried, itemFact("rdp-se", seBase)],
+      withStatus("single"),
+    );
+    expect(waiting.pending()).toContain(makeCommunityPropertyItemFactKey("rdp-se"));
+    expect(waiting.value(SE_TAX_ROW_1_B)).toBeUndefined();
+    expect(waiting.value("1.line.9_deductible_se_tax_row_1_col_b")).toBeUndefined();
+
+    const answered = evaluate(
+      [
+        ...otherFacts,
+        domicile("CA"),
+        notMarried,
+        itemFact("rdp-se", { ...seBase, taxpayerAmount: 1339 }),
+      ],
+      withStatus("single"),
+    );
+    expect([answered.value(SE_TAX_ROW_1_B), answered.value(SE_TAX_ROW_1_C)]).toEqual([1339, 7065]);
+    expect([
+      answered.value("1.line.9_deductible_se_tax_row_1_col_b"),
+      answered.value("1.line.9_deductible_se_tax_row_1_col_c"),
+    ]).toEqual([670, 3532]);
   });
 });
