@@ -10,7 +10,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank } from "../../../money.js";
-import type { Unsupported } from "../../../types.js";
+import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { prisonLaborCreditClaimed, SCHEDULE_P_EXCESS_TAX } from "./creditUsed.js";
 import type { Form3507FilingInfo } from "./filingInfo.js";
@@ -70,6 +70,10 @@ function disallowed(form: Form, info: Info): number | Unsupported | undefined {
   return excess === undefined ? undefined : disallowedByLimit(credit, excess);
 }
 
+const AMENDED_REFUNDABLE_ELECTION = unsupported(
+  "An amended Form 540 (Schedule X filing): the irrevocable FTB 3870 refundable credit election must be made on an original, timely filed return (R&TC § 17039.5(d)(2); ca-3870-inst-2025::sec::general-information::b02), and the engine lacks original-return election state (§ 17039.5(e)(1)(C)) and filing-date inputs.",
+);
+
 /*
  * Line 6c: with the FTB 3870 election, the disallowed part. The election is
  * asked only when line 5 is above the limit; below it nothing is disallowed.
@@ -79,7 +83,9 @@ function refundable(form: Form, info: Info): number | Unsupported | undefined {
   if (typeof part !== "number") return part;
   if (part <= 0) return 0;
   const elects = info.businessCreditRefundableElection;
-  return elects === undefined ? undefined : line6c(part, elects);
+  if (elects === undefined) return undefined;
+  if (elects && info.mustFile?.["schedule-x"]?.value === true) return AMENDED_REFUNDABLE_ELECTION;
+  return line6c(part, elects);
 }
 
 const lines: Bindings = {

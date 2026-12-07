@@ -8,6 +8,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
+  CA_FILING_STATUS_KEY,
+  SPOUSE_KEYS,
   makeCaRefundableCreditElectionFactKey,
   type CaRefundableCreditElectionFactValue,
 } from "../../../../../src/facts/index.js";
@@ -194,5 +196,92 @@ describe("FTB 3870 no facts, nothing changes", () => {
       "form-3507.0.line.6c_credit_elected_refundable",
       "form-3507.0.line.7_disallowed_credit_carryover",
     ]);
+  });
+});
+
+describe("FTB 3870 law audit fixes", () => {
+  const isGap = (result: unknown) =>
+    (result as { ok?: boolean; unsupported?: boolean } | undefined)?.unsupported === true;
+  const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason ?? "";
+
+  it("3870-F1: amended Form 540 (Schedule X filing) is a named gap on FTB 3870 lines 1-3", () => {
+    const amendedDecisions = [
+      ...base.decisions,
+      decisionRow({
+        userId: base.userId,
+        taxYear: base.taxYear,
+        key: "decisions.scope.must_file_schedule_x",
+        decision: true,
+        rationale: "t",
+      }),
+    ];
+    const run = evaluate(base.facts, amendedDecisions);
+    expect(run.files("schedule-x")).toBe(true);
+    expect(run.files("form-3870")).toBe(true);
+    const colC = run.field("form-3870", "0.line.1a_refundable_credit_amount_col_c");
+    const line2 = run.field("form-3870", "0.line.2_election_refundable_credit_amount");
+    const line3 = run.field("form-3870", "0.line.3_annual_refundable_credit_amount");
+    expect(isGap(colC)).toBe(true);
+    expect(isGap(line2)).toBe(true);
+    expect(isGap(line3)).toBe(true);
+    expect(reasonOf(line2)).toContain("amended");
+  });
+
+  it("3870-F2: stated credits pushing line 2 past Form 540 line 35 minus $5,000,000 are a gap", () => {
+    // yoeli Form 540 line 35 is 14,740,135 -> ceiling is 9,740,135; FTB 3507 uses 1,340,135.
+    const atCeiling = evaluate([
+      ...base.facts,
+      statedCredit("competes", { creditCode: "233", amount: 8_400_000 }),
+    ]);
+    expect(atCeiling.line("2_election_refundable_credit_amount")).toBe(9_740_135);
+
+    const overCeiling = evaluate([
+      ...base.facts,
+      statedCredit("competes", { creditCode: "233", amount: 8_400_001 }),
+    ]);
+    const line2 = overCeiling.field("form-3870", "0.line.2_election_refundable_credit_amount");
+    const line3 = overCeiling.field("form-3870", "0.line.3_annual_refundable_credit_amount");
+    expect(isGap(line2)).toBe(true);
+    expect(isGap(line3)).toBe(true);
+    expect(reasonOf(line2)).toContain("5,000,000");
+  });
+
+  it("3870-F3: header name_on_return follows California filing status when federal and CA differ", () => {
+    const spouseFacts = [
+      row("identity", SPOUSE_KEYS.firstName, "Morgan"),
+      row("identity", SPOUSE_KEYS.lastName, "Marrowdene"),
+    ];
+    // Federal single, California married/RDP filing jointly -> both names.
+    const rdpJoint = evaluate([
+      ...base.facts,
+      ...spouseFacts,
+      row("other", CA_FILING_STATUS_KEY, "married_filing_jointly"),
+    ]);
+    expect(rdpJoint.value("form-3870", "0.header.name_on_return")).toBe(
+      "Yoeli Marrowdene & Morgan Marrowdene",
+    );
+    expect(isGap(rdpJoint.field("form-3870", "0.line.2_election_refundable_credit_amount"))).toBe(
+      true,
+    );
+
+    // Federal married filing jointly, California married filing separately -> taxpayer only.
+    const caSeparate = evaluate(
+      [
+        ...base.facts,
+        ...spouseFacts,
+        row("other", CA_FILING_STATUS_KEY, "married_filing_separately"),
+      ],
+      [
+        ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+        decisionRow({
+          userId: base.userId,
+          taxYear: base.taxYear,
+          key: "decisions.scope.filing_status",
+          decision: "married_filing_jointly",
+          rationale: "t",
+        }),
+      ],
+    );
+    expect(caSeparate.value("form-3870", "0.header.name_on_return")).toBe("Yoeli Marrowdene");
   });
 });
