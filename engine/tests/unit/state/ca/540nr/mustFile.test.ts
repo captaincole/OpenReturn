@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   CA_COMPETES_KEYS,
   CA_HISTORIC_REHAB_KEYS,
+  makeCaApportioningBusinessKey,
   makeGamblingWinningsFactKey,
   makeInterestFactKey,
   makeMiscIncomeFactKey,
@@ -135,6 +136,56 @@ describe("a nonresident who owes a credit recapture", () => {
       value: { recaptured: 2000, previouslyUsed: 0 },
     };
     expect(mustFile([recapture])).toBe(false);
+  });
+});
+
+describe("a nonresident's apportioning business (Schedule R)", () => {
+  const apportioning = (value: unknown): Fact => ({
+    key: makeCaApportioningBusinessKey("survey"),
+    category: "state_local_tax",
+    value,
+  });
+
+  it("positive California sales ask Cade for Form 540NR", () => {
+    const biz = apportioning({
+      businessIncome: 200_000,
+      qualifiedBusinessActivity: false,
+      sales: { otherReceiptsEverywhere: 500_000, servicesCalifornia: 250_000 },
+    });
+    expect(mustFile([biz])).toBeUndefined();
+  });
+
+  it("a three-factor business with California payroll or property and positive income asks Cade", () => {
+    const biz = apportioning({
+      businessIncome: 100_000,
+      qualifiedBusinessActivity: true,
+      sales: { tangibleEverywhere: 400_000 },
+      property: {},
+      payroll: { everywhere: 100_000, california: 50_000 },
+    });
+    expect(mustFile([biz])).toBeUndefined();
+  });
+
+  it("an apportioning business with unstated amounts asks Cade", () => {
+    expect(mustFile([apportioning({ businessId: "survey" })])).toBeUndefined();
+  });
+
+  it("a complete apportioning business with no California receipts or factors does not file", () => {
+    const biz = apportioning({
+      businessIncome: 200_000,
+      qualifiedBusinessActivity: false,
+      sales: { otherReceiptsEverywhere: 500_000, servicesCalifornia: 0 },
+    });
+    expect(mustFile([biz])).toBe(false);
+  });
+
+  it("a full-year resident with an apportioning business is not asked for Form 540NR", () => {
+    const biz = apportioning({
+      businessIncome: 200_000,
+      qualifiedBusinessActivity: false,
+      sales: { otherReceiptsEverywhere: 500_000, servicesCalifornia: 250_000 },
+    });
+    expect(mustFile([biz], "full_year")).toBe(false);
   });
 });
 

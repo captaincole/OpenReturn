@@ -11,6 +11,7 @@ import {
   CA_HISTORIC_REHAB_KEYS,
   CA_RESIDENCY,
   CA_RESIDENCY_DECISION_KEY,
+  getCaApportioningBusinessFacts,
   getGamblingWinningsFacts,
   getNonemployeeCompensationFacts,
   getPaymentTransactionsFacts,
@@ -79,18 +80,94 @@ function californiaForms(inputs: ResolverInputs): Array<[Boxes[], StateBoxes]> {
   ];
 }
 
+const CALIFORNIA_SALES_FIELDS = [
+  "shippedFromOutsideToCalifornia",
+  "shippedFromWithinToCalifornia",
+  "shippedFromCaliforniaToUsGovernment",
+  "shippedFromCaliforniaToUntaxedState",
+  "servicesCalifornia",
+  "intangiblesCalifornia",
+  "rentalLeasingCalifornia",
+  "otherReceiptsCalifornia",
+  "partnershipCalifornia",
+] as const;
+
+const EVERYWHERE_SALES_FIELDS = [
+  "tangibleEverywhere",
+  "otherReceiptsEverywhere",
+  "partnershipEverywhere",
+] as const;
+
+const OWNED_PROPERTY_FIELDS = [
+  "inventory",
+  "buildings",
+  "machineryAndEquipment",
+  "furnitureAndFixtures",
+  "land",
+  "otherTangible",
+] as const;
+
+const isRecord = (value: unknown): value is Boxes => typeof value === "object" && value !== null;
+
+function hasPropertyIn(property: Boxes, column: "california" | "everywhere"): boolean {
+  const rent = property.rentedNetAnnualRent;
+  if (isRecord(rent) && aboveZero(rent[column])) return true;
+  return OWNED_PROPERTY_FIELDS.some((name) => {
+    const row = property[name];
+    return (
+      isRecord(row) &&
+      isRecord(row[column]) &&
+      (aboveZero(row[column].beginning) || aboveZero(row[column].end))
+    );
+  });
+}
+
+/*
+ * A nonresident's apportioning business (ca_schedule_r.business.*) has
+ * California-source income in sight when it states positive California
+ * receipts, positive California property/payroll with positive business income
+ * under the three-factor formula, or unstated amounts (ca-100-sched-r-inst-2025::sec::b-individuals::b01,
+ * R&TC 17951(a)). Kept pure of form imports so Form 540 can read mustFile.ts.
+ */
+function apportioningBusinessHasCaliforniaIncome(value: unknown): boolean {
+  if (!isRecord(value)) return true;
+  if (typeof value.businessIncome !== "number" || !Number.isFinite(value.businessIncome)) {
+    return true;
+  }
+  if (typeof value.qualifiedBusinessActivity !== "boolean") return true;
+  if (!isRecord(value.sales)) return true;
+  const sales = value.sales;
+  if (CALIFORNIA_SALES_FIELDS.some((field) => aboveZero(sales[field]))) return true;
+  const hasEverywhereSales = EVERYWHERE_SALES_FIELDS.some((field) => aboveZero(sales[field]));
+  if (!value.qualifiedBusinessActivity) return !hasEverywhereSales;
+  if (!isRecord(value.property) || !isRecord(value.payroll)) return true;
+  if (aboveZero(value.payroll.california) || hasPropertyIn(value.property, "california")) {
+    return value.businessIncome > 0;
+  }
+  const hasAnyFactor =
+    hasEverywhereSales ||
+    aboveZero(value.payroll.everywhere) ||
+    hasPropertyIn(value.property, "everywhere");
+  return !hasAnyFactor;
+}
+
 /*
  * A nonresident has California-source income in sight when a stated
- * California amount is above 0, or a W-2 or an information return names
- * California with California income or California tax withheld: "If you are
- * a nonresident of California and received income in 2025 with sources in
+ * California amount is above 0, an apportioning business has California
+ * receipts/income (or unstated amounts), or a W-2 or an information return
+ * names California with California income or California tax withheld: "If you
+ * are a nonresident of California and received income in 2025 with sources in
  * California, go to Step 1" (ca-540nr-booklet-2025::sec::do-i-have-to-file::b01).
- * The forms matter because column E is asked only once Form 540NR files.
+ * The forms and businesses matter because column E is asked only once Form 540NR files.
  */
 function hasCaliforniaIncome(inputs: ResolverInputs): boolean {
   const stated = Object.values(readCaCaliforniaAmounts(inputs.facts)).some(aboveZero);
+  const apportioning = getCaApportioningBusinessFacts(inputs.facts).some(({ value }) =>
+    apportioningBusinessHasCaliforniaIncome(value),
+  );
   return (
     stated ||
+    apportioning ||
     californiaForms(inputs).some(([forms, boxes]) =>
       forms.some((form) => showsCaliforniaAmount(form, boxes)),
     )

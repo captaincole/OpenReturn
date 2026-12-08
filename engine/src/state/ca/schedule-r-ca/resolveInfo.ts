@@ -3,6 +3,7 @@ import {
   CA_RESIDENCY_DECISION_KEY,
   getCaApportioningBusinessFacts,
   makeBusinessFactKey,
+  readCaResidencyFact,
   statedBusinessesOnReturn,
   type CaApportioningBusinessFactValue,
   type CaApportionmentQuestionnaire,
@@ -11,11 +12,17 @@ import {
 import { sum } from "../../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import { files540NR, form540MustFile, MUST_FILE_540NR_KEY } from "../540nr/mustFile.js";
-import type { ScheduleRCaBusiness, ScheduleRCaFilingInfo } from "./filingInfo.js";
+import { resolveScheduleSInfo } from "../schedule-s/resolveInfo.js";
+import type {
+  ScheduleRCaBusiness,
+  ScheduleRCaColumnELine,
+  ScheduleRCaFilingInfo,
+} from "./filingInfo.js";
 import { scheduleRFigures } from "./lines.js";
 
 const EXPLICIT_KEY = "decisions.scope.must_file_schedule_r_ca";
 const FORM_540_KEY = "decisions.scope.must_file_ca_540";
+const SCHEDULE_S_KEY = "decisions.scope.must_file_schedule_s";
 
 const isAmount = (value: unknown) => typeof value === "number" && Number.isFinite(value);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -35,14 +42,15 @@ const stated = (text: unknown) => typeof text === "string" && text.trim() !== ""
 const answered = (answer: unknown, explainWhen: boolean, explanation: unknown) =>
   typeof answer === "boolean" && (answer !== explainWhen || stated(explanation));
 
-/* Schedule R-2: every question the form asks (line 5b only after a "Yes" on line 5a, ::line-5b::b01). */
+/* Schedule R-2: every question the form asks, including line 5b regardless of line 5a (::line-5b::b01). */
 type Question = keyof CaApportionmentQuestionnaire;
 
-/* Lines 3, 4, 5a, 6, 7, 8 and 9: the answer, the answer that needs an explanation, and the explanation. */
+/* Lines 3, 4, 5a, 5b, 6, 7, 8 and 9: the answer, the answer that needs an explanation, and the explanation. */
 const QUESTIONS: Array<[Question, boolean, Question]> = [
   ["usGovernmentSalesIncluded", false, "usGovernmentExplanation"],
   ["untaxedStateSalesIncluded", false, "untaxedStatesExplanation"],
   ["reasonableApproximationUsed", true, "approximationDescription"],
+  ["approximationMethodChanged", true, "newMethodDescription"],
   ["itemsTreatedConsistently", false, "consistencyExplanation"],
   ["apportionmentMethodChanged", true, "methodChangeExplanation"],
   ["californiaDestinationSalesIncluded", false, "immuneSalesExplanation"],
@@ -51,14 +59,8 @@ const QUESTIONS: Array<[Question, boolean, Question]> = [
 
 function questionnaireComplete(answers: CaApportionmentQuestionnaire | undefined): boolean {
   if (answers === undefined || !stated(answers.californiaActivities)) return false;
-  const lineFiveB =
-    answers.reasonableApproximationUsed !== true ||
-    answered(answers.approximationMethodChanged, true, answers.newMethodDescription);
-  return (
-    lineFiveB &&
-    QUESTIONS.every(([answer, explainWhen, explanation]) =>
-      answered(answers[answer], explainWhen, answers[explanation]),
-    )
+  return QUESTIONS.every(([answer, explainWhen, explanation]) =>
+    answered(answers[answer], explainWhen, answers[explanation]),
   );
 }
 
@@ -90,35 +92,112 @@ function businessesOfReturn(inputs: ResolverInputs) {
 }
 
 /*
- * DECISION (2026-11-29, by the author, schedule-r-ca-3): Schedule CA (540NR)
- * line 3 column E is checked against Schedule R only when it can hold nothing
- * else. The Schedule R instructions: "Nonresidents or part-year residents
- * should enter the amount from line 18b on Schedule CA (540NR), Part II,
- * Section B, line 3 or line 5, column E" (ca-100-sched-r-inst-2025::sec::b-individuals::b01).
- * Schedule CA (540NR): column E of line 3 is "the total amount of profits or
- * losses ... from all businesses sourced to California while a nonresident"
- * (ca-540nr-sched-ca-inst-2025::sec::line-3-business-income-or-loss-2::b01),
- * and for a part-year resident it adds the businesses "conducted while a
- * California resident". The return takes column E as stated (decided
- * 2026-11-26). So the check runs for a nonresident all year on line 3 when
- * every Schedule C of the return has a Schedule R: then the line is the total
- * of the lines 18b. Line 5 also holds rents, royalties and K-1s, so it is not checked.
+ * DECISION (2026-12-07, by the author, schedule-r-ca-3): Schedule R line 18b
+ * feeds or guards Schedule CA (540NR) Part II, Section B, line 3 (businessId
+ * set) or line 5 (businessId omitted), column E. The Schedule R instructions:
+ * "Nonresidents or part-year residents should enter the amount from line 18b on
+ * Schedule CA (540NR), Part II, Section B, line 3 or line 5, column E"
+ * (ca-100-sched-r-inst-2025::sec::b-individuals::b01). Schedule CA (540NR)
+ * line 3 column E is "the total amount of profits or losses ... from all
+ * businesses sourced to California while a nonresident", and for a part-year
+ * resident adds businesses "conducted while a California resident"
+ * (ca-540nr-sched-ca-inst-2025::sec::line-3-business-income-or-loss-2::b01).
+ * Any Schedule R line 18b gap or incomplete state propagates to its target line
+ * (b3 or b5) regardless of residency or other businesses. For a full-year
+ * nonresident on line 3 when every Schedule C on the return has a Schedule R,
+ * line 18b transfers directly to column E (and reconciles against any stated
+ * amount, emitting a gap naming both if they differ). When column E cannot be
+ * verified solely from line 18b (a part-year resident, line 5 Schedule E, or a
+ * mixed Schedule C return with another Schedule C lacking Schedule R), column E
+ * emits a named gap naming line 18b rather than accepting an unverified amount.
  */
+function isFullYearNonresident(inputs: ResolverInputs): boolean {
+  if (inputs.decisionByKey.get(CA_RESIDENCY_DECISION_KEY) !== CA_RESIDENCY.nonresident) {
+    return false;
+  }
+  const joint = filingStatusOf(inputs) === "married_filing_jointly";
+  const taxpayer = readCaResidencyFact(inputs.facts, "taxpayer")?.residency;
+  const spouse = readCaResidencyFact(inputs.facts, "spouse")?.residency;
+  return (
+    (taxpayer === undefined || taxpayer === "nonresident") &&
+    (!joint || spouse === undefined || spouse === "nonresident")
+  );
+}
+
+function columnEEntry(
+  line: "b3" | "b5",
+  lineRows: ScheduleRCaBusiness[],
+  hasFirstCopy: boolean,
+  nonresident: boolean,
+  covered: boolean,
+  unknownKeys: readonly string[],
+): ScheduleRCaColumnELine | undefined {
+  if (lineRows.length === 0) return undefined;
+  const gapRow = lineRows.find((row) => row.figures?.apportionment.kind === "gap");
+  if (gapRow?.figures?.apportionment.kind === "gap") {
+    return {
+      kind: "gap",
+      reason: `Schedule R (California) line 18b (${gapRow.factKey}): ${gapRow.figures.apportionment.reason}`,
+      hasFirstCopy,
+    };
+  }
+  if (lineRows.some((row) => row.figures === undefined || unknownKeys.includes(row.factKey))) {
+    return { kind: "waits", hasFirstCopy };
+  }
+  const total = sum(...lineRows.map((row) => row.figures?.apportioned));
+  if (line === "b5") {
+    return {
+      kind: "gap",
+      reason: `Schedule R (California) line 18b apportions ${total} of Schedule E business income to California (ca-100-sched-r-inst-2025::sec::b-individuals::b01), but Schedule CA (540NR) line 5 column E also holds rents, royalties, and pass-through items, so column E cannot be verified against line 18b.`,
+      hasFirstCopy,
+    };
+  }
+  if (!nonresident) {
+    return {
+      kind: "gap",
+      reason: `Schedule R (California) line 18b apportions ${total} of nonresident-period business income to California (ca-100-sched-r-inst-2025::sec::b-individuals::b01), but for a part-year resident Schedule CA (540NR) line 3 column E also includes income earned while a California resident, so column E cannot be verified against line 18b.`,
+      hasFirstCopy,
+    };
+  }
+  if (!covered) {
+    return {
+      kind: "gap",
+      reason: `Schedule R (California) line 18b apportions ${total} of business income to California (ca-100-sched-r-inst-2025::sec::b-individuals::b01), but the return also has a Schedule C business without a Schedule R, so Schedule CA (540NR) line 3 column E cannot be verified against line 18b.`,
+      hasFirstCopy,
+    };
+  }
+  return { kind: "amount", value: total, hasFirstCopy };
+}
+
 function columnECheck(
   inputs: ResolverInputs,
   rows: ScheduleRCaBusiness[],
   scheduleCKeys: string[],
-): Partial<Record<CaStatedAmountLine, number>> | undefined {
-  const nonresident =
-    inputs.decisionByKey.get(CA_RESIDENCY_DECISION_KEY) === CA_RESIDENCY.nonresident;
-  if (!nonresident || !files540NR(inputs)) return undefined;
+  unknownKeys: readonly string[],
+): Partial<Record<CaStatedAmountLine, ScheduleRCaColumnELine>> | undefined {
+  if (!files540NR(inputs) || rows.length === 0) return undefined;
+  const firstCopyLine = typeof rows[0].value.businessId === "string" ? "b3" : "b5";
   const lineThree = rows.filter((row) => typeof row.value.businessId === "string");
-  const covered = scheduleCKeys.every((key) =>
-    lineThree.some((row) => makeBusinessFactKey(row.value.businessId as string) === key),
+  const lineFive = rows.filter((row) => typeof row.value.businessId !== "string");
+  const nonresident = isFullYearNonresident(inputs);
+  const covered =
+    scheduleCKeys.length > 0 &&
+    scheduleCKeys.every((key) =>
+      lineThree.some((row) => makeBusinessFactKey(row.value.businessId as string) === key),
+    );
+  const b3 = columnEEntry(
+    "b3",
+    lineThree,
+    firstCopyLine === "b3",
+    nonresident,
+    covered,
+    unknownKeys,
   );
-  const amounts = lineThree.map((row) => row.figures?.apportioned);
-  if (lineThree.length === 0 || !covered || amounts.includes(undefined)) return undefined;
-  return { b3: sum(...amounts) };
+  const b5 = columnEEntry("b5", lineFive, firstCopyLine === "b5", nonresident, false, unknownKeys);
+  const entries: Partial<Record<CaStatedAmountLine, ScheduleRCaColumnELine>> = {};
+  if (b3 !== undefined) entries.b3 = b3;
+  if (b5 !== undefined) entries.b5 = b5;
+  return Object.keys(entries).length > 0 ? entries : undefined;
 }
 
 /*
@@ -126,20 +205,27 @@ function columnECheck(
  * apportion business income" (ca-100-sched-r-inst-2025::sec::general-information::b01);
  * for an individual, a nonresident or a resident eligible for the other state
  * tax credit with a trade or business conducted within and outside California
- * (::b-individuals::b01). The taxpayer states each such business; the
- * schedule files with the California return (Form 540 or Form 540NR).
+ * (::b-individuals::b01; R&TC 18001(c)). The taxpayer states each such
+ * business; the schedule files with Form 540NR, or with Form 540 when the
+ * resident is eligible for the other state tax credit (Schedule S).
  */
 export function resolveScheduleRCaInfo(inputs: ResolverInputs): ScheduleRCaFilingInfo {
   const { rows, unknownKeys, scheduleCKeys } = businessesOfReturn(inputs);
-  const californiaReturn = files540NR(inputs) || form540MustFile(inputs).value === true;
+  const files540 = form540MustFile(inputs).value === true;
+  const scheduleS = resolveScheduleSInfo(inputs).mustFile?.["schedule-s"];
+  const residentEligibleForOstc = files540 && scheduleS?.value === true;
+  const californiaReturn = files540NR(inputs) || residentEligibleForOstc;
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: EXPLICIT_KEY,
     fallbacks: [
       {
-        rule: `fallback: ${rows.length} apportioning business(es) stated, and a California return files (${californiaReturn})`,
+        rule: `fallback: ${rows.length} apportioning business(es) stated, and a qualifying California return files (${californiaReturn})`,
         value: rows.length > 0 && californiaReturn,
-        triggeredByFactKeys: rows.map((row) => row.factKey),
-        triggeredByDecisionKeys: [MUST_FILE_540NR_KEY, FORM_540_KEY],
+        triggeredByFactKeys: [
+          ...rows.map((row) => row.factKey),
+          ...(scheduleS?.derivation?.triggeredByFactKeys ?? []),
+        ],
+        triggeredByDecisionKeys: [MUST_FILE_540NR_KEY, FORM_540_KEY, SCHEDULE_S_KEY],
       },
     ],
   });
@@ -154,6 +240,8 @@ export function resolveScheduleRCaInfo(inputs: ResolverInputs): ScheduleRCaFilin
     },
     scheduleRCaBusinesses: rows,
     scheduleRCaColumnE:
-      resolution.value === true ? columnECheck(inputs, rows, scheduleCKeys) : undefined,
+      resolution.value === true
+        ? columnECheck(inputs, rows, scheduleCKeys, unknownKeys)
+        : undefined,
   };
 }

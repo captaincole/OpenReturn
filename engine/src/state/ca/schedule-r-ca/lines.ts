@@ -224,21 +224,15 @@ export type PartBResult =
   { kind: "percent"; totalPercent: number; percent: number } | { kind: "gap"; reason: string };
 
 /*
- * Part B's denominator. For 2025 an individual reaches Part B only for an
- * agricultural or extractive business (R&TC 25128(c)(2),
- * ca-rtc-2025::sec::s25128::c), and "For agricultural and extractive business
- * activities, the denominator is three (property, payroll, and sales)"
- * (ca-100-sched-r-inst-2025::sec::h-computation-of-apportionment-percentage::b01),
- * as the form says ("Divide line 4 by 3") and R&TC 25128(b) ("the denominator
- * of which is three"). The instructions' "zero balances ... will not be
- * included" rule is for the other three-factor businesses.
- */
-export const PART_B_FACTORS = 3;
-
-/*
- * Line 4: "Add the percentages in column (c)." Line 5: "Divide line 4 by 3"
- * (the form). A factor with nothing in either column has no column (c) and
- * adds nothing to line 4, but it still counts in the denominator.
+ * Line 4: "Add the percentages in column (c)." Line 5: "divide the total
+ * percent on line 4 by the number of factors that have amounts in column (a)
+ * ... Those factors with zero balances in the totals of both column (a) and
+ * column (b) will not be included in the fraction. For example, if the
+ * corporation has no payroll then the average apportionment percentage would
+ * be computed by entering 1/2 of line 4 instead of 1/3 of line 4"
+ * (ca-100-sched-r-inst-2025::sec::h-computation-of-apportionment-percentage::b01;
+ * form face line 5 "See General Information H"; R&TC 25137(b),
+ * ca-rtc-2025::sec::s25137::b).
  */
 export function partBPercent(rows: readonly FactorRow[]): PartBResult {
   const gap = rows.find((row) => row.share.kind === "gap")?.share;
@@ -254,7 +248,7 @@ export function partBPercent(rows: readonly FactorRow[]): PartBResult {
   return {
     kind: "percent",
     totalPercent,
-    percent: roundToPlaces(totalPercent / PART_B_FACTORS, PERCENT_PLACES),
+    percent: roundToPlaces(totalPercent / percents.length, PERCENT_PLACES),
   };
 }
 

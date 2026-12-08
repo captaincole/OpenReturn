@@ -18,7 +18,7 @@ export interface ScheduleCa540NRFilingInfo
     Pick<Form540NRFilingInfo, "formsNeededOnly540" | "caResidencyStatus">,
     // Line 7a columns B and C: Schedule D (540NR) lines 12a and 12b, and its gap.
     Pick<ScheduleD540NRFilingInfo, "scheduleD540NRFigures">,
-    // Column E of line 3: the total of Schedule R line 18b it must equal (decision schedule-r-ca-3).
+    // Column E of lines 3 and 5: Schedule R line 18b transfer, gaps and reconciliation (decision schedule-r-ca-3).
     Pick<ScheduleRCaFilingInfo, "scheduleRCaColumnE">,
     // Line 1a column B and the AGI limits: a servicemember domiciled outside California and the pay (militaryPay.ts).
     Pick<ScheduleP540NRFilingInfo, "caServicememberOutsideCa" | "caMilitaryPay">,
