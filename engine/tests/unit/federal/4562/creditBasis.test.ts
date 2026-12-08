@@ -110,6 +110,82 @@ describe("4562-F29: a credit lowers the basis of the asset it names", () => {
     expect(line19b(facts)).toBe(37000);
   });
 
+  it("3468-F2: Form 3468 credit basis exceeding post-section-179 asset basis sets creditBasis.gap on Form 4562", () => {
+    /*
+     * $100,000 asset with $50,000 section 179 election and $100,000 Form 3468 basis:
+     * credit reduction is $15,000 (<= $50,000 remaining basis), yet credit basis ($100,000) exceeds $50,000 remaining basis.
+     */
+    const partial179Business: BusinessFactValue = {
+      ...business,
+      depreciation: {
+        assets: [{ ...asset("Solar array"), section179Elected: 50000 }],
+      },
+    };
+    const facts = [
+      { key: BUSINESS_KEY, value: partial179Business, category: "self_employment" },
+      {
+        key: SOLAR_KEY,
+        value: solar({ activityKey: BUSINESS_KEY, asset: "Solar array" }),
+        category: "other",
+      },
+    ];
+    const figures = form4562Figures(
+      businessesOnReturn(facts, false).businesses[0]!.value.depreciation!,
+    );
+    expect(figures.gap).toContain("section 179");
+  });
+
+  it("3468-F59: Form 3468 Part VII rehabilitation reduces Form 4562 basis by the full 20% credit determined, not 4%", () => {
+    // 26 CFR § 1.47-7(e)(2) example: $200,000 QREs on a 39-year nonresidential building placed in service Jan 2025.
+    const building: DepreciableAsset = {
+      description: "Historic warehouse",
+      placedInService: "2025-01-15",
+      cost: 200000,
+      recoveryClass: "nonresidential_real",
+      method: "SL",
+      convention: "MM",
+      electedOutOfSpecialAllowance: true,
+    };
+    const rehab: InvestmentCreditPropertyFactValue = {
+      facility: {
+        propertyType: "Rehabilitation",
+        constructionBegan: "2024-01-01",
+        placedInService: "2025-01-15",
+      },
+      credit: {
+        part: "rehabilitation",
+        investment: {
+          priorConservationDeduction: false,
+          measuringPeriod: { begin: "2024-01-01", end: "2025-01-15" },
+          adjustedBasis: 100000,
+          expendituresInMeasuringPeriod: 200000,
+          qualifiedExpenditures: 200000,
+        },
+      },
+      passive: false,
+      depreciationAsset: { activityKey: BUSINESS_KEY, asset: "Historic warehouse" },
+    };
+    const facts = [
+      {
+        key: BUSINESS_KEY,
+        value: { ...business, depreciation: { assets: [building] } },
+        category: "self_employment",
+      },
+      {
+        key: "investment_credit.property.warehouse-rehab",
+        value: rehab,
+        category: "other",
+      },
+    ];
+    const scoped = businessesOnReturn(facts, false).businesses[0]!.value
+      .depreciation as ScopedDepreciation;
+    // Full 20% credit determined = $40,000 (not 4% Year-1 share of $8,000).
+    expect(scoped.assets?.[0]?.creditBasisReduction).toBe(40000);
+    const figures = form4562Figures(scoped);
+    // Depreciable basis = $200,000 - $40,000 = $160,000 on line 19j (nonresidential real property).
+    expect(figures.line19.find((row) => row.row === "19j")?.basis).toBe(160000);
+  });
+
   it("a property that names no asset: the business waits and the property fact is asked", () => {
     const facts = rows([{ key: CHARGER_KEY, value: charger() }]);
     const figures = form4562Figures(depreciationOf(facts));

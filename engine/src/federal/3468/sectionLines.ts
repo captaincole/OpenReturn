@@ -22,8 +22,8 @@ import {
 
 export type Lines = Record<string, CellValue>;
 
-/* A section's lines and its total line, or the wait for an answer. */
-export type SectionResult = { lines: Lines; total: number } | Waiting;
+/* A section's lines and its total line, or the wait for an answer; `gap` when the engine cannot figure the total. */
+export type SectionResult = { lines: Lines; total: number; gap?: string } | Waiting;
 
 /* "Enter …%" then "Multiply line …a by line …b": the rate line and its product. */
 export function rateAndProduct(
