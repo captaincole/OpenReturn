@@ -1,10 +1,13 @@
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
-import { SMALL_EMPLOYER_HEALTH_CREDIT_KEY } from "../../facts/kinds/smallEmployerHealthCredit.js";
 import { roundDollars, sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
-import { healthCreditFigures, type HealthCreditFigures } from "./figures.js";
-import type { Form8941FilingInfo, K1HealthCredits } from "./filingInfo.js";
+import {
+  healthCreditReturnFigures,
+  type HealthCreditCopyFigures,
+  type HealthCreditReturnFigures,
+} from "./figures.js";
+import type { Form8941Figures, Form8941FilingInfo, K1HealthCredits } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8941";
 
@@ -20,10 +23,11 @@ const isJointForBusinesses = (inputs: ResolverInputs) => {
   return status === undefined || status === "married_filing_jointly";
 };
 
-/* The return's own figures; every resolver that reads them calls this one function. */
-export function healthCreditFiguresOf(inputs: ResolverInputs): HealthCreditFigures {
+/* All employer-group Form 8941 figures on this return; every resolver that reads them calls this one function. */
+export function healthCreditReturnFiguresOf(inputs: ResolverInputs): HealthCreditReturnFigures {
   const joint = isJointForBusinesses(inputs);
-  return healthCreditFigures(inputs.facts, joint, statedFarmsOnReturn(inputs.facts, joint).farms);
+  const statedFarms = statedFarmsOnReturn(inputs.facts, joint);
+  return healthCreditReturnFigures(inputs.facts, joint, statedFarms.farms, statedFarms.spouseKeys);
 }
 
 /*
@@ -52,59 +56,78 @@ export function k1HealthCreditsOf(inputs: ResolverInputs): K1HealthCredits | und
   return { amount: sum(...items.map(({ item }) => roundDollars(item.amount))) };
 }
 
-/* Why the fact files no form: the rule of the must-file fallback. */
-function fallbackRule(figures: HealthCreditFigures): string {
-  if (figures.malformed) return "fallback: a small employer health credit fact to record again";
-  if (figures.fact === undefined) return "fallback: no small employer health credit fact";
-  if (!figures.fact.value.shopCoverage)
-    return "fallback: line A is No (Stop. Do not file Form 8941)";
-  if (figures.fact.value.creditClaimedBefore2024)
+/* Why the fact(s) file or do not file the form: the rule of the must-file fallback. */
+function fallbackRule(
+  copies: ReadonlyArray<HealthCreditCopyFigures>,
+  malformedKeys: ReadonlyArray<string>,
+): string {
+  if (malformedKeys.length > 0)
+    return "fallback: a small employer health credit fact to record again";
+  if (copies.length === 0) return "fallback: no small employer health credit fact";
+  const active = copies.filter((copy) => copy.claimsCredit || copy.waits);
+  if (active.length > 0) {
+    return active.some((copy) => copy.waits)
+      ? "fallback: a small employer health credit fact waiting for qualifying arrangement confirmation"
+      : "fallback: a small employer health credit fact of the taxpayer's own employees";
+  }
+  const first = copies[0]!.fact.value;
+  if (!first.shopCoverage) return "fallback: line A is No (Stop. Do not file Form 8941)";
+  if (first.creditClaimedBefore2024)
     return "fallback: line C is Yes, the 2-year credit period is over (Stop. Do not file Form 8941)";
-  return "fallback: a small employer health credit fact of the taxpayer's own employees";
+  return "fallback: no qualifying arrangement (IRC section 45R(d)(4), Treas. Reg. section 1.45R-4(a))";
 }
 
 /*
  * Who files: an eligible small employer that paid premiums for coverage
- * through a SHOP Marketplace (line A "Yes") and whose 2-year credit period has
- * not ended (line C "No"); "No. Stop. Do not file Form 8941" and "Yes. Stop. Do
- * not file Form 8941" (irs-8941-face-2025::sec::face-page-1::b01, ::b02;
+ * through a SHOP Marketplace (line A "Yes") under a qualifying arrangement
+ * (IRC section 45R(d)(4)) and whose 2-year credit period has not ended (line C
+ * "No"); "No. Stop. Do not file Form 8941" and "Yes. Stop. Do not file Form
+ * 8941" (irs-8941-face-2025::sec::face-page-1::b01, ::b02;
  * irs-8941-inst-2025::sec::credit-period::b01). A taxpayer whose only source is
  * a partnership or S corporation "must not complete or file this form" and
  * reports the credit "directly on line 4h in Part III of Form 3800"
  * (general-instructions::b02): a K-1 alone does not file it. The explicit
- * decision still wins; with it true, line 15 holds the K-1 credits.
+ * decision still wins; with it true, copy 0's line 15 holds the K-1 credits.
  */
 export function resolve8941Info(inputs: ResolverInputs): Form8941FilingInfo {
-  const figures = healthCreditFiguresOf(inputs);
-  const files = figures.malformed || figures.claimsCredit;
+  const { copies, malformedKeys } = healthCreditReturnFiguresOf(inputs);
+  const active = copies.filter((copy) => copy.claimsCredit || copy.waits);
+  const files = malformedKeys.length > 0 || active.length > 0;
+  const triggeredByFactKeys = [...copies.map((copy) => copy.fact.key), ...malformedKeys];
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: fallbackRule(figures),
+        rule: fallbackRule(copies, malformedKeys),
         value: files,
-        triggeredByFactKeys:
-          figures.fact || figures.malformed ? [SMALL_EMPLOYER_HEALTH_CREDIT_KEY] : [],
+        triggeredByFactKeys,
       },
     ],
   });
   const filed = { mustFile: { "form-8941": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8941": [] } };
-  const value = figures.fact?.value;
+  const waitingKeys = copies.filter((copy) => copy.waits).map((copy) => copy.fact.key);
+  const k1Credits = k1HealthCreditsOf(inputs);
+  const printed = active.length > 0 ? active : copies.slice(0, 1);
+  const form8941Copies: Form8941Figures[] =
+    printed.length > 0
+      ? printed.map((copy, index) => ({
+          answers: {
+            shopCoverage: copy.fact.value.shopCoverage,
+            marketplaceIdentifier: copy.fact.value.marketplaceIdentifier,
+            employmentTaxEin: copy.fact.value.employmentTaxEin,
+            creditClaimedBefore2024: copy.fact.value.creditClaimedBefore2024,
+          },
+          claimsCredit: copy.claimsCredit,
+          lines: copy.lines,
+          gap: copy.gap,
+          // Place K-1 Line 15 once on copy 0 so multiple copies never duplicate it.
+          k1Credits: index === 0 ? k1Credits : undefined,
+        }))
+      : [{ claimsCredit: false, k1Credits }];
   return {
     ...filed,
-    missingInputs: { "form-8941": figures.malformed ? [SMALL_EMPLOYER_HEALTH_CREDIT_KEY] : [] },
-    form8941: {
-      answers: value && {
-        shopCoverage: value.shopCoverage,
-        marketplaceIdentifier: value.marketplaceIdentifier,
-        employmentTaxEin: value.employmentTaxEin,
-        creditClaimedBefore2024: value.creditClaimedBefore2024,
-      },
-      claimsCredit: figures.claimsCredit,
-      lines: figures.lines,
-      gap: figures.gap,
-      k1Credits: k1HealthCreditsOf(inputs),
-    },
+    missingInputs: { "form-8941": [...malformedKeys, ...waitingKeys] },
+    form8941Copies,
   };
 }

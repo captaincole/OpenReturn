@@ -29,7 +29,7 @@ import { statedWageCreditsByBusiness } from "../../facts/kinds/generalBusinessCr
 import { readOrphanDrugCreditFact } from "../../facts/kinds/orphanDrugCredit.js";
 import { FORM_8994, form8994Figures, paidLeaveFigures } from "../../facts/kinds/paidFamilyLeave.js";
 import { readResearchCreditFact } from "../../facts/kinds/researchCredit.js";
-import { readSmallEmployerHealthCreditFact } from "../../facts/kinds/smallEmployerHealthCredit.js";
+import { readSmallEmployerHealthCreditFacts } from "../../facts/kinds/smallEmployerHealthCredit.js";
 import { readSmallEmployerPlans } from "../../facts/kinds/smallEmployerPlan.js";
 import { readWorkOpportunityEmployees } from "../../facts/kinds/workOpportunity.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
@@ -211,17 +211,26 @@ function otherCreditExpensesByLine(
     );
   }
 
-  // Form 8941 (Small Employer Health Insurance Premiums): premiums on line 14.
-  const health = readSmallEmployerHealthCreditFact(facts).fact?.value;
-  if (health !== undefined && health.shopCoverage && !health.creditClaimedBefore2024) {
-    const premiums = sum(
-      ...health.employees.flatMap((employee) =>
-        (employee.coverage ?? []).map((plan) =>
+  // Form 8941 (Small Employer Health Insurance Premiums): business premiums on line 14 (household excluded).
+  for (const { value: health } of readSmallEmployerHealthCreditFacts(facts).facts) {
+    if (
+      !health.shopCoverage ||
+      health.creditClaimedBefore2024 ||
+      health.qualifyingArrangement !== true
+    ) {
+      continue;
+    }
+    for (const employee of health.employees) {
+      if (employee.household === true) continue;
+      const activityKey = employee.activityKey ?? health.activityKey;
+      if (activityKey === undefined) continue;
+      const premiums = sum(
+        ...(employee.coverage ?? []).map((plan) =>
           sum(plan.employerPremiumsPaid, plan.stateSubsidyPaidToInsurer),
         ),
-      ),
-    );
-    addExpense(totals, lineKeyOf(health.activityKey, "employeeBenefitPrograms"), premiums);
+      );
+      addExpense(totals, lineKeyOf(activityKey, "employeeBenefitPrograms"), premiums);
+    }
   }
 
   // Form 6765 (Research Credit): qualified research expenses by category.

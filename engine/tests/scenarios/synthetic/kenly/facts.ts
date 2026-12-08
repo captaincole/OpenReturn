@@ -107,6 +107,7 @@ export const employees: HealthCreditEmployee[] = [
 export const healthCredit: SmallEmployerHealthCreditFactValue = {
   activityKey: SHOP_KEY,
   shopCoverage: true,
+  qualifyingArrangement: true,
   creditClaimedBefore2024: false,
   employees,
   // Sacramento County, California (irs-8941-inst-2025::sec::line-19::b08).
