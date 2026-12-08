@@ -1,6 +1,9 @@
 import {
+  claimantOf,
   HEAD_OF_HOUSEHOLD_KEYS,
   isCaHohMaritalStatus,
+  isTaxpayersQualifyingChild,
+  passesGrossIncomeTest,
   type LivedWithSpousePeriod,
 } from "../../../facts/index.js";
 import {
@@ -17,6 +20,8 @@ import {
   daysLivedWithTaxpayer,
   findQualifyingPerson,
   fullTimeStudentUnder24,
+  qualifyingPersonGap,
+  TAX_YEAR,
   type QualifyingPerson,
 } from "./qualifyingPerson.js";
 
@@ -56,15 +61,28 @@ export function resolve3532Info(inputs: ResolverInputs): Form3532FilingInfo {
   const status = inputs.factByKey.get(HEAD_OF_HOUSEHOLD_KEYS.caMaritalStatus);
   const hohMaritalStatus = isCaHohMaritalStatus(status) ? status : undefined;
   const periods = inputs.factByKey.get(HEAD_OF_HOUSEHOLD_KEYS.livedWithSpousePeriods);
-  const livedWithSpousePeriods = Array.isArray(periods)
-    ? (periods as LivedWithSpousePeriod[])
-    : undefined;
+  const livedWithSpousePeriods =
+    Array.isArray(periods) && periods.length > 0 ? (periods as LivedWithSpousePeriod[]) : undefined;
   const qualifying = findQualifyingPerson(inputs);
+  const claimant = claimantOf(inputs);
+  const person: QualifyingPerson | undefined = qualifying.person
+    ? {
+        ...qualifying.person,
+        isQualifyingChild: isTaxpayersQualifyingChild(
+          qualifying.person.dependent,
+          TAX_YEAR,
+          claimant,
+        ),
+      }
+    : undefined;
+  const eligibilityGap = person
+    ? qualifyingPersonGap(person.dependent, hohMaritalStatus, inputs)
+    : undefined;
   const info: Form3532FilingInfo = {
     hohMaritalStatus,
     livedWithSpousePeriods,
-    hohQualifyingPerson: qualifying.person,
-    hohQualifyingPersonGap: qualifying.gap,
+    hohQualifyingPerson: person,
+    hohQualifyingPersonGap: qualifying.gap ?? eligibilityGap,
   };
   return {
     mustFile: { "form-3532": resolution },
@@ -90,12 +108,14 @@ function missingAnswers(info: Form3532FilingInfo, personWaits: boolean): string[
         : {}),
       ...(personWaits ? { [HEAD_OF_HOUSEHOLD_KEYS.qualifyingPerson]: undefined } : {}),
     }),
-    ...(person && personAnswersMissing(person, info) ? [person.factKey] : []),
+    ...(person && !info.hohQualifyingPersonGap && personAnswersMissing(person, info)
+      ? [person.factKey]
+      : []),
   ];
 }
 
 function personAnswersMissing(person: QualifyingPerson, info: Form3532FilingInfo): boolean {
-  const { dependent } = person;
+  const { dependent, isQualifyingChild } = person;
   const asks3a3b = asksLines3aAnd3b(dependent);
   return (
     asks3a3b === undefined ||
@@ -103,6 +123,7 @@ function personAnswersMissing(person: QualifyingPerson, info: Form3532FilingInfo
       (fullTimeStudentUnder24(dependent) === undefined ||
         dependent.permanentlyDisabled === undefined)) ||
     dependent.grossIncome === undefined ||
+    (isQualifyingChild === false && passesGrossIncomeTest(dependent) === undefined) ||
     (info.hohMaritalStatus !== undefined &&
       daysLivedWithTaxpayer(dependent, info.hohMaritalStatus) === undefined)
   );
