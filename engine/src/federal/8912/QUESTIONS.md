@@ -69,8 +69,8 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 ### A bond sold between credit allowance dates
 
-- Text: "part of the sales price is treated as accrued interest to the date of the sale and must be reported as interest income" (`line-20::b01`).
-- Not now: a broker reports that interest on Form 1099-INT, and a direct sale goes on Form 8949 from its own facts. The engine adds no interest for the sale.
+- Text: "part of the sales price is treated as accrued interest to the date of the sale and must be reported as interest income" (`line-20::b01`; 26 CFR §§ 1.1397E-1(l), 1.61-7(d)).
+- Done: when `creditOnForm1099Int` is `false` and `disposal` is `"sold"` on a 2025 date (other than the day immediately after a quarterly credit allowance date for non-BABs, and on any 2025 date for BABs), `bondCreditInterest` makes the Schedule B row unsupported (even if line 20 is $0), so Schedule B files and flags the gap rather than omitting accrued deemed interest.
 
 ### A build America bond sold during the year
 
@@ -108,17 +108,17 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
+| Field group                                     | Confidence                                                              |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
 | Line 18 column (e), 25% per date and prorations | published example with numbers (Examples 1 and 2, and the 2011 example) |
-| Line 18 columns (b), (c), (d), (f); line 19 | stated rule (the form's arithmetic) |
-| Line 20, the 70% for a new CREB or QECB | stated rule; own reading for a pass-through credit (rule decision) |
-| Lines 13 and 14 (Part III) | stated rule |
-| Lines 15a to 17 | stated rule |
-| Lines 1 to 4 | stated rule |
-| Lines 5 and 6 | stated rule (estates and trusts only; blank) |
-| Lines 7 to 11 | stated rule |
-| Line 12 and the pass-through formula | stated rule; own reading for grouping by entity |
-| Schedule B row and Form 1040 line 2b | own reading (rule decision) |
-| Schedule 3 line 6k | stated rule |
-| Headers | stated rule |
+| Line 18 columns (b), (c), (d), (f); line 19     | stated rule (the form's arithmetic)                                     |
+| Line 20, the 70% for a new CREB or QECB         | stated rule; own reading for a pass-through credit (rule decision)      |
+| Lines 13 and 14 (Part III)                      | stated rule                                                             |
+| Lines 15a to 17                                 | stated rule                                                             |
+| Lines 1 to 4                                    | stated rule                                                             |
+| Lines 5 and 6                                   | stated rule (estates and trusts only; blank)                            |
+| Lines 7 to 11                                   | stated rule                                                             |
+| Line 12 and the pass-through formula            | stated rule; own reading for grouping by entity                         |
+| Schedule B row and Form 1040 line 2b            | own reading (rule decision)                                             |
+| Schedule 3 line 6k                              | stated rule                                                             |
+| Headers                                         | stated rule                                                             |

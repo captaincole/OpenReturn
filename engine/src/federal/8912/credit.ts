@@ -7,11 +7,19 @@ import { numberOrBlank, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { foreignTaxCreditGap } from "../1116/credit.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
-import { generalBusinessCreditGap } from "../3800/receivers.js";
+import { generalBusinessCreditGap, line6aFrom3800 } from "../3800/receivers.js";
+import { line5aFrom5695 } from "../5695/receivers.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
-import { line6bFrom8801, type Form8801CreditInfo } from "../8801/credit.js";
+import {
+  line21Of,
+  line6bFrom8801,
+  lines24To26Of,
+  type Form8801CreditInfo,
+} from "../8801/credit.js";
+import { electricVehicleCreditGap } from "../8834/credit.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
+import { homebuyerCreditGap } from "../8859/creditLimit.js";
 import { nonrefundableCreditGap } from "../8863/credit.js";
 import { creditGap } from "../8880/credit.js";
 import { refuelingCreditGap } from "../8911/credit.js";
@@ -55,23 +63,13 @@ export function partIOf(info: Form8912FilingInfo): PartILines | undefined {
   return partI(lines14, lines20 as number[], inputs.carryforward);
 }
 
-/*
- * Schedule 3 lines the engine has no rules for: while the form that feeds one
- * files, line 10b would leave it out. Line 5a is Form 5695 Part I.
- */
-const UNCOMPUTED_CREDITS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-5695", "Schedule 3 line 5a (Form 5695 Part I, the residential clean energy credit)"],
-  ["form-8859", "Schedule 3 line 6h (Form 8859)"],
-  ["form-8834", "Schedule 3 line 6i (Form 8834)"],
-];
-
 /* Why a credit lines 10a to 10d add is an engine gap; undefined when each is a number or blank. */
 function creditsBeforeGap(form: Accessor, info: Form8912CreditInfo): string | undefined {
-  const uncomputed = UNCOMPUTED_CREDITS.find(([formId]) => files(info, formId));
-  if (uncomputed) return `Line 10b adds ${uncomputed[1]}, which the engine does not compute.`;
   const adoption = line6cFrom8839(form, info)?.value;
+  const cleanEnergy = line5aFrom5695(form, info);
   const priorYearMinimumTax = line6bFrom8801(form, info)?.value;
   const gaps = [
+    typeof cleanEnergy === "object" ? cleanEnergy.reason : undefined,
     foreignTaxCreditGap(form, info),
     dependentCareCreditGap(form, info),
     nonrefundableCreditGap(form, info)?.reason,
@@ -79,7 +77,9 @@ function creditsBeforeGap(form: Accessor, info: Form8912CreditInfo): string | un
     typeof adoption === "object" ? adoption.reason : undefined,
     cleanVehicleCreditGap(form, info),
     mortgageCreditGap(form, info),
+    homebuyerCreditGap(form, info),
     refuelingCreditGap(form, info),
+    electricVehicleCreditGap(form, info),
     generalBusinessCreditGap(form, info),
     typeof priorYearMinimumTax === "object" ? priorYearMinimumTax.reason : undefined,
     line6lGap(info),
@@ -88,6 +88,48 @@ function creditsBeforeGap(form: Accessor, info: Form8912CreditInfo): string | un
   return gap === undefined
     ? undefined
     : `Lines 10a to 10d add a credit the engine cannot figure: ${gap}`;
+}
+
+/*
+ * Each credit on lines 10a and 10b, with the form that sends it. While that
+ * form files with an answer missing and the line is blank, Part II waits
+ * instead of reading the credit as $0 (matching Form 8801's creditsWait).
+ */
+const CREDIT_SOURCES: ReadonlyArray<[fieldId: string, formId: string]> = [
+  ["form-1040.line.19", "schedule-8812"],
+  ["schedule-3.0.line.1", "form-1116"],
+  ["schedule-3.0.line.2", "form-2441"],
+  ["schedule-3.0.line.3", "form-8863"],
+  ["schedule-3.0.line.4", "form-8880"],
+  ["schedule-3.0.line.5a", "form-5695"],
+  ["schedule-3.0.line.5b", "form-5695"],
+  ["schedule-3.0.line.6c", "form-8839"],
+  ["schedule-3.0.line.6d", "schedule-r"],
+  ["schedule-3.0.line.6f", "form-8936"],
+  ["schedule-3.0.line.6g", "form-8396"],
+  ["schedule-3.0.line.6h", "form-8859"],
+  ["schedule-3.0.line.6i", "form-8834"],
+  ["schedule-3.0.line.6j", "form-8911"],
+  ["schedule-3.0.line.6l", "form-8978"],
+  ["schedule-3.0.line.6m", "form-8936"],
+];
+
+function creditsWait(form: Accessor, info: Form8912CreditInfo): boolean {
+  if (info.foreignTax?.taxesWaiting === true) return true;
+  if (files(info, "form-3800") && line6aFrom3800(form, info)?.value === undefined) return true;
+  if (files(info, "form-8801")) {
+    const line21 = line21Of(info);
+    if (line21 === undefined) return true;
+    if (typeof line21 === "number" && line21 > 0 && lines24To26Of(form, info) === undefined) {
+      return true;
+    }
+  }
+  return CREDIT_SOURCES.some(
+    ([fieldId, formId]) =>
+      numberOrBlank(form[fieldId]) === undefined &&
+      files(info, formId) &&
+      (info.missingInputs?.[formId]?.length ?? 0) > 0,
+  );
 }
 
 /*
@@ -142,6 +184,7 @@ export function partIIOf(form: Accessor, info: Form8912CreditInfo): PartIILines 
   if (line7 === undefined) return undefined;
   const line8 = line8Of(form, info);
   if (line8 === "waits" || typeof line8 === "object") return line8 === "waits" ? undefined : line8;
+  if (creditsWait(form, info)) return undefined;
   return partII(line7, line8, {
     line10a: numberOrBlank(form["schedule-3.0.line.1"]),
     line10b: sumOrBlank(...LINE_10B_CREDITS.map((id) => form[id])),
@@ -186,7 +229,13 @@ export function line12Of(form: Accessor, info: Form8912CreditInfo): Value {
   if (interests === undefined) return undefined;
   const taxableIncome = numberOrBlank(form["form-1040.line.15"]);
   if (interests.length > 0 && taxableIncome === undefined) return undefined;
-  return line12(part1.line4, part2.line11, interests, taxableIncome ?? 0);
+  return line12(
+    part1.line4,
+    part2.line11,
+    interests,
+    taxableIncome ?? 0,
+    info.form8912?.nonPassThroughCrebCredit,
+  );
 }
 
 /*

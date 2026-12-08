@@ -11,8 +11,9 @@ import {
   type BondTaxCreditStatementValue,
   type TaxCreditBondFact,
   type TaxCreditBondFactValue,
+  type TaxCreditBondType,
 } from "../../facts/index.js";
-import { roundDollars } from "../../money.js";
+import { roundDollars, sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import type { PartIIIRow, PartIVForm, PartIVLines, PartIVRow } from "./filingInfo.js";
 import {
@@ -40,7 +41,7 @@ export const CREB_BOND_TYPE_CODE = "101";
  * (irs-8912-inst-2025::sec::who-can-claim-the-credits::b01). An individual
  * holding one directly claims nothing.
  */
-function isEarlyQzab(bond: TaxCreditBondFactValue): boolean {
+export function isEarlyQzab(bond: TaxCreditBondFactValue): boolean {
   if (bond.bondType === "qzab_before_october_4_2008") return true;
   return (
     bond.bondType === "qzab" &&
@@ -49,10 +50,46 @@ function isEarlyQzab(bond: TaxCreditBondFactValue): boolean {
   );
 }
 
-/* A Part IV the form takes: never a bond issued after 2017 ("Don't enter any bond credits for bonds issued after 2017"). */
+/*
+ * Statutory issuance windows per bond type (irs-8912-inst-2025::sec::who-can-claim-the-credits).
+ * QZABs issued before October 4, 2008 are checked by isEarlyQzab.
+ */
+const ISSUE_DATE_WINDOWS: Record<TaxCreditBondType, { min?: string; max: string }> = {
+  creb: { min: "2006-01-01", max: "2009-12-31" },
+  bab: { min: "2009-02-18", max: "2010-12-31" },
+  ncreb: { min: FIRST_QUALIFIED_QZAB_DATE, max: LAST_ISSUE_DATE },
+  qecb: { min: FIRST_QUALIFIED_QZAB_DATE, max: LAST_ISSUE_DATE },
+  qscb: { min: "2009-02-18", max: LAST_ISSUE_DATE },
+  qzab_before_october_4_2008: { max: "2008-10-03" },
+  qzab: { max: LAST_ISSUE_DATE },
+};
+
+function withinIssueWindow(bond: TaxCreditBondFactValue): boolean {
+  if (bond.issueDate === undefined) return true;
+  const { min, max } = ISSUE_DATE_WINDOWS[bond.bondType];
+  if (min !== undefined && bond.issueDate < min) return false;
+  return bond.issueDate <= max;
+}
+
+/* A bond that matured or was redeemed before 2025 has no 2025 credit allowance date. */
+function endedBeforeTaxYear(bond: TaxCreditBondFactValue): boolean {
+  if (bond.maturityDate !== undefined && bond.maturityDate < CALENDAR_2025.yearStart) return true;
+  return (
+    bond.disposal === "redeemed" &&
+    bond.disposedDate !== undefined &&
+    bond.disposedDate < CALENDAR_2025.yearStart
+  );
+}
+
+/*
+ * A Part IV the form takes: within the bond type's statutory issuance window,
+ * not matured or redeemed before 2025, and for a pre-October 4, 2008 QZAB only
+ * through an eligible-taxpayer S corporation (waiting while unanswered).
+ */
 export function claimsCredit(bond: TaxCreditBondFactValue): boolean {
-  if (bond.issueDate !== undefined && bond.issueDate > LAST_ISSUE_DATE) return false;
-  return bond.source === "pass_through" || !isEarlyQzab(bond);
+  if (!withinIssueWindow(bond) || endedBeforeTaxYear(bond)) return false;
+  if (!isEarlyQzab(bond)) return true;
+  return bond.source === "pass_through" && bond.fromEligibleSCorp !== false;
 }
 
 export const claimingBonds = (inputs: ResolverInputs): TaxCreditBondFact[] =>
@@ -129,6 +166,7 @@ function heldBondLines(bond: TaxCreditBondFactValue): PartIVLines | undefined {
  * The entity's amount is already the credit, so a second 70% would cut it twice.
  */
 function passThroughLines(bond: TaxCreditBondFactValue): PartIVLines | undefined {
+  if (isEarlyQzab(bond) && bond.fromEligibleSCorp !== true) return undefined;
   if (bond.passThroughCredit === undefined) return undefined;
   const columnF = roundDollars(bond.passThroughCredit);
   return { rows: [{ f: columnF }], line19: columnF, line20: line20(columnF, false) };
@@ -167,6 +205,12 @@ interface CrebEntry {
   attributableTaxableIncome: number | undefined;
 }
 
+const isPassThroughCrebStatement = (value: BondTaxCreditStatementValue): boolean =>
+  value.box3BondType === CREB_BOND_TYPE_CODE && fromPassThrough(value) === true;
+
+const isPassThroughCrebBond = (bond: TaxCreditBondFactValue): boolean =>
+  bond.source === "pass_through" && bond.bondType === "creb";
+
 function crebEntries(
   statements: readonly BondTaxCreditStatementFact[],
   bonds: readonly TaxCreditBondFact[],
@@ -176,16 +220,17 @@ function crebEntries(
     ({ value }) => value.box3BondType === CREB_BOND_TYPE_CODE,
   );
   if (crebStatements.some(({ value }) => fromPassThrough(value) === undefined)) return undefined;
+  // Keep 1097-BTC cents unrounded while grouping per entity; passThroughCrebs rounds once per entity.
   const fromStatements = crebStatements
     .filter(({ value }) => fromPassThrough(value) === true)
     .map(({ value }) => ({
       entity: value.filerTin ?? value.filerName,
-      credit: roundDollars(value.box1Total),
+      credit: value.box1Total,
       attributableTaxableIncome: value.attributableTaxableIncome,
     }));
   const fromBonds = bonds
     .map((fact, index) => ({ bond: fact.value, lines: partIV[index]?.lines }))
-    .filter(({ bond }) => bond.source === "pass_through" && bond.bondType === "creb")
+    .filter(({ bond }) => isPassThroughCrebBond(bond))
     .map(({ bond, lines }) => ({
       entity: bond.issuerEin,
       credit: lines?.line20,
@@ -198,7 +243,8 @@ function crebEntries(
  * The interests of the line 12 formula: "Figure the credit limitation
  * separately for each interest in a pass-through entity"
  * (irs-8912-inst-2025::sec::line-12::b02). Entries with the same entity
- * (its identifying number) are one interest. Undefined while one waits.
+ * (its identifying number) are one interest, summed before rounding to whole
+ * dollars. Undefined while one waits.
  */
 export function passThroughCrebs(
   statements: readonly BondTaxCreditStatementFact[],
@@ -223,5 +269,41 @@ export function passThroughCrebs(
         known?.attributableTaxableIncome ?? entry.attributableTaxableIncome ?? 0,
     });
   }
-  return [...byEntity.values()];
+  return [...byEntity.values()].map((interest) => ({
+    credit: roundDollars(interest.credit),
+    attributableTaxableIncome: interest.attributableTaxableIncome,
+  }));
+}
+
+/*
+ * The portion of line 4 not attributable to any pass-through CREB interest
+ * (irs-8912-inst-2025::sec::line-12::b02): computed directly from the non-CREB
+ * or non-pass-through statements, Part IV credits, and carryforward so rounding
+ * differences across pass-through CREB 1097-BTC statements never leak into or
+ * subtract from it.
+ */
+export function nonPassThroughCrebCredit(
+  statements: readonly BondTaxCreditStatementFact[],
+  bonds: readonly TaxCreditBondFact[],
+  partIV: readonly PartIVForm[],
+  carryforward: number | undefined,
+): number | undefined {
+  if (
+    statements.some(
+      ({ value }) =>
+        value.box3BondType === CREB_BOND_TYPE_CODE && fromPassThrough(value) === undefined,
+    )
+  ) {
+    return undefined;
+  }
+  const otherPartIV = bonds
+    .map((fact, index) => ({ bond: fact.value, lines: partIV[index]?.lines }))
+    .filter(({ bond }) => !isPassThroughCrebBond(bond));
+  if (otherPartIV.some(({ lines }) => lines === undefined)) return undefined;
+  const otherStatements = statements
+    .filter(({ value }) => !isPassThroughCrebStatement(value))
+    .map(({ value }) => value.box1Total);
+  const partIIICredit = otherStatements.length === 0 ? 0 : roundDollars(sum(...otherStatements));
+  const partIVCredit = sum(...otherPartIV.map(({ lines }) => lines?.line20));
+  return partIIICredit + partIVCredit + (roundDollars(carryforward) ?? 0);
 }
