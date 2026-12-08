@@ -7,6 +7,7 @@
 
 import type { CleanVehicleFactValue } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
+import type { CleanVehicleSection179Result } from "../4562/cleanVehicleSection179.js";
 import { overMagiLimit, type LimitChart } from "../8936/lines.js";
 import {
   PREVIOUSLY_OWNED_PRICE_LIMIT,
@@ -132,8 +133,20 @@ function magiTest(
 
 const isWalk = (value: object): value is ScheduleAWalk => "outcome" in value;
 
+const BUSINESS_USE_TRANSFER_LIMIT = 50;
+const NEW_BUSINESS_TRANSFER_GAP =
+  "A new clean vehicle with 50% or more business use is a section 38 general business credit and cannot be transferred to the dealer at the time of sale (26 CFR §§ 1.30D-1(b)(1), 1.30D-5(d)).";
+
 /* Part II (lines 8a–11) and Part III (line 12): a new clean vehicle. */
 function newVehicle(vehicle: CleanVehicleFactValue, magi: MagiAnswers, start: ScheduleAAnswers) {
+  if (
+    transferred(vehicle) &&
+    vehicle.businessUsePercent !== undefined &&
+    businessUsePercent(vehicle.businessUsePercent, vehicle.businessUseMonths) >=
+      BUSINESS_USE_TRANSFER_LIMIT
+  ) {
+    return stopper(start)({ kind: "gap", reason: NEW_BUSINESS_TRANSFER_GAP });
+  }
   if (vehicle.resoldWithin30Days === undefined) {
     return stopper(start)({ kind: "gap", reason: missing("line 8a") });
   }
@@ -210,7 +223,11 @@ const COMMERCIAL_TRANSFER_GAP =
   "A qualified commercial clean vehicle with a credit transferred to the dealer: Schedule A has no transfer step in Part V.";
 
 /* Part V (lines 18b–26): a qualified commercial clean vehicle. Line 18a is blank (bindings.ts). */
-function commercial(vehicle: CleanVehicleFactValue, start: ScheduleAAnswers): ScheduleAWalk {
+function commercial(
+  vehicle: CleanVehicleFactValue,
+  start: ScheduleAAnswers,
+  section179?: CleanVehicleSection179Result,
+): ScheduleAWalk {
   if (transferred(vehicle)) return stopper(start)({ kind: "gap", reason: COMMERCIAL_TRANSFER_GAP });
   if (vehicle.depreciable === undefined) {
     return stopper(start)({ kind: "gap", reason: missing("line 18b") });
@@ -222,6 +239,12 @@ function commercial(vehicle: CleanVehicleFactValue, start: ScheduleAAnswers): Sc
   const after18c = { ...after18b, "18c": vehicle.acquiredForUse };
   if (!vehicle.acquiredForUse)
     return stopper(after18c)({ kind: "none", why: "not acquired for use" });
+  if (section179?.kind === "gap") {
+    return stopper(after18c)({ kind: "gap", reason: section179.reason });
+  }
+  if (section179?.kind === "waits") {
+    return stopper(after18c)({ kind: "waits", on: "section179" });
+  }
   const { basis, poweredByGasOrDiesel, incrementalCost, grossVehicleWeightRating } = vehicle;
   if (
     basis === undefined ||
@@ -231,9 +254,11 @@ function commercial(vehicle: CleanVehicleFactValue, start: ScheduleAAnswers): Sc
   ) {
     return stopper(after18c)({ kind: "gap", reason: missing("lines 18d, 18e, 19 and 23") });
   }
+  const section179Deduction =
+    section179?.kind === "amount" ? section179.amount : vehicle.section179Deduction;
   const outcome = commercialLines({
     basis,
-    section179Deduction: vehicle.section179Deduction,
+    section179Deduction,
     poweredByGasOrDiesel,
     incrementalCost,
     grossVehicleWeightRating,
@@ -241,8 +266,11 @@ function commercial(vehicle: CleanVehicleFactValue, start: ScheduleAAnswers): Sc
   return stopper({ ...after18c, "18d": poweredByGasOrDiesel })(outcome);
 }
 
+const MISSING_VIN_TRANSFER_GAP =
+  "A credit transferred to the dealer for a vehicle with no VIN on Schedule A (Form 8936) line 2: IRC §§ 30D(f)(9) and 25E(d) require the VIN on the return, and Schedule A has no repayment step for a missing VIN.";
+
 const OUT_OF_RANGE_TRANSFER_GAP =
-  "A credit transferred to the dealer for a vehicle that lines 5–7 rule out (acquired after September 30, 2025, or not placed in service in 2025): Schedule A stops at line 7 and says nothing about repayment.";
+  "A credit transferred to the dealer for a vehicle that lines 5–7 rule out (acquired after September 30, 2025, not placed in service in 2025, or ineligible model year for line 6): Schedule A stops at line 7 and says nothing about repayment.";
 
 /*
  * Lines 5–7: the first "Yes" sends the vehicle to its part; three "No"s stop
@@ -262,7 +290,16 @@ export function walkScheduleA(
   vehicle: CleanVehicleFactValue,
   magi: MagiAnswers,
   claimableAsDependent?: boolean,
+  section179?: CleanVehicleSection179Result,
 ): ScheduleAWalk {
+  if (!vehicle.vin.trim()) {
+    return transferred(vehicle)
+      ? stopper({})({ kind: "gap", reason: MISSING_VIN_TRANSFER_GAP })
+      : stopper({})({
+          kind: "none",
+          why: "no VIN included on the return (IRC §§ 30D(f)(9), 25E(d), 45W(e))",
+        });
+  }
   const start = linesFiveToSeven(vehicle);
   if (start["7"] === false) {
     return transferred(vehicle)
@@ -273,7 +310,7 @@ export function walkScheduleA(
   if (vehicle.kind === "previously_owned") {
     return previouslyOwned(vehicle, magi, claimableAsDependent, start);
   }
-  return commercial(vehicle, start);
+  return commercial(vehicle, start, section179);
 }
 
 /* One vehicle's Schedule A as Form 8936 reads it: how far Part I goes, and the outcome. */
@@ -281,7 +318,8 @@ export function scheduleA(
   vehicle: CleanVehicleFactValue,
   magi: MagiAnswers,
   claimableAsDependent?: boolean,
+  section179?: CleanVehicleSection179Result,
 ): ScheduleAResult {
-  const { reach, outcome } = walkScheduleA(vehicle, magi, claimableAsDependent);
+  const { reach, outcome } = walkScheduleA(vehicle, magi, claimableAsDependent, section179);
   return { reach, outcome };
 }

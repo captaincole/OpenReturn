@@ -6,7 +6,7 @@
  * form's lines round them, as on line 19.
  */
 
-import type { DepreciableAsset } from "../../facts/index.js";
+import type { DepreciableAsset, ScopedAsset } from "../../facts/index.js";
 import { atLeast, roundDollars } from "../../money.js";
 import {
   businessBasis,
@@ -118,15 +118,17 @@ interface RawRow {
   gap?: string;
 }
 
-/* A 2025 asset: section 179, then the special allowance, then MACRS on what is left (::section-a-2::b01). */
-function firstYearRow(asset: DepreciableAsset, over50: boolean): RawRow {
+/* A 2025 asset: section 179, credit basis reduction, special allowance, then MACRS on what is left (::section-a-2::b01, ::section-b::b08). */
+function firstYearRow(asset: ScopedAsset, over50: boolean): RawRow {
   const business = businessBasis(asset);
   if (!over50) {
+    const credits = Math.min(asset.creditBasisReduction ?? 0, business);
+    const basis = business - credits;
     const years = adsYears(asset);
     const ads = { ...asset, ads: asset.ads ?? "required", method: "SL" } as const;
-    const depreciation = firstYearDepreciation(ads, business, years);
+    const depreciation = firstYearDepreciation(ads, basis, years);
     return {
-      basis: roundDollars(business),
+      basis: roundDollars(basis),
       years,
       specialAllowance: 0,
       depreciation,
@@ -135,11 +137,13 @@ function firstYearRow(asset: DepreciableAsset, over50: boolean): RawRow {
     };
   }
   const section179 = asset.section179Elected ?? 0;
+  const credits = Math.min(asset.creditBasisReduction ?? 0, atLeast(0, business - section179));
+  const depreciableBasis = atLeast(0, business - section179 - credits);
   const rate = specialAllowanceRate(asset);
   if (rate === undefined)
     return { ...EMPTY_ROW, years: recoveryYearsOf(asset), section179, waits: true };
-  const specialAllowance = (business - section179) * rate;
-  const basis = business - section179 - specialAllowance;
+  const specialAllowance = depreciableBasis * rate;
+  const basis = depreciableBasis - specialAllowance;
   const depreciation = firstYearDepreciation(asset, basis);
   return {
     basis: roundDollars(basis),
@@ -232,7 +236,7 @@ function limited(asset: DepreciableAsset, row: RawRow): RawRow {
 }
 
 /* One listed asset's Part V row. */
-export function listedFigures(asset: DepreciableAsset): ListedFigures {
+export function listedFigures(asset: ScopedAsset): ListedFigures {
   const over50 = qualifiedUseOver50(asset);
   const gap = rowGap(asset, over50);
   const raw = placedIn2025(asset) ? firstYearRow(asset, over50) : laterYearRow(asset, over50);

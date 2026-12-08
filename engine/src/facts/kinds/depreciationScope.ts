@@ -30,13 +30,13 @@ export const classElectionsOfReturn = (facts: ReadonlyArray<FactRow>, joint: boo
     vehicleElections(facts),
   );
 
-/* The Form 3468 and Form 8911 credits on each activity's assets (federal/4562/creditBasis.ts). */
+/* The Form 3468, Form 8911 and Form 8936 credits on each activity's assets (federal/4562/creditBasis.ts). */
 export function withCredits3468And8911<T extends Activity>(
   activities: T[],
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): T[] {
-  const scope = creditBasisScope(facts, statedActivities(facts, joint));
+  const scope = creditBasisScope(facts, statedActivities(facts, joint), joint);
   return activities.map((activity) => withCreditBasis(activity, scope) as T);
 }
 

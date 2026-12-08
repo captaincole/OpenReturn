@@ -7,12 +7,20 @@
 import { describe, expect, it } from "vitest";
 import {
   CLEAN_VEHICLE_KEYS,
+  DEPENDENT_CARE_KEYS,
+  FORM_8862_KEYS,
   PRIOR_YEAR_KEYS,
   PUERTO_RICO_RESIDENCE_KEY,
   isCleanVehicleFactKey,
+  makeBusinessFactKey,
   makeCleanVehicleFactKey,
+  makeDependentCareQualifyingPersonFactKey,
+  makeEducationCreditStudentFactKey,
   makeW2FactKey,
+  type BusinessFactValue,
   type CleanVehicleFactValue,
+  type DependentCareQualifyingPersonFactValue,
+  type EducationCreditStudentFactValue,
   type PuertoRicoResidenceFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -199,6 +207,29 @@ describe("Form 8936 Parts I, III and IV", () => {
     expect(run.line("0.line.4_2024_magi")).toBe(143000);
   });
 
+  it("8936-F1: Puerto Rico excluded income pushes 2025 MAGI over the limit and disallows credit", () => {
+    const run = evaluate(
+      factsWith(
+        {
+          [USED_KEY]: undefined,
+          [PRIOR_YEAR_KEYS.federalAgi]: 310000,
+        },
+        [
+          row("foreign", PUERTO_RICO_RESIDENCE_KEY, {
+            excludedIncome: 150000,
+            excludedGrossIncome: 150000,
+            socialSecurityTaxWithheld: 0,
+            medicareTaxWithheld: 0,
+          } satisfies PuertoRicoResidenceFactValue),
+        ],
+      ),
+    );
+    expect(run.line("0.line.1b_2025_puerto_rico_income_excluded")).toBe(150000);
+    expect(run.line("0.line.2_2025_magi")).toBe(308400);
+    expect(run.line("0.line.9_personal_use_credit_schedule_a")).toBeUndefined();
+    expect(run.value("schedule-3", "0.line.6f")).toBeUndefined();
+  });
+
   it("2024 over the Part IV limit too: no Part IV credit, Schedule 3 line 6m blank", () => {
     const run = evaluate(factsWith({ [PRIOR_YEAR_KEYS.federalAgi]: 151000 }));
     expect(run.line("0.line.14_previously_owned_credit_schedule_a")).toBeUndefined();
@@ -289,13 +320,234 @@ describe("Form 8936 gaps", () => {
     expect(isGap(run.field("schedule-3", "0.line.6f"))).toBe(true);
   });
 
-  it("Form 8863 files: line 11 is a gap", () => {
-    const run = evaluate(base.facts, [
-      ...base.decisions,
-      decision("decisions.scope.must_file_8863", true),
+  it("8936-F5: Form 8863 credit flows into line 11 instead of blocking with a stale gap, and a Form 8863 gap propagates", () => {
+    const student: EducationCreditStudentFactValue = {
+      studentName: "Elayne Marwick",
+      studentSsn: "400-00-8936",
+      institutions: [
+        {
+          name: "Texas State",
+          address: "601 University Dr, San Marcos, TX 78666",
+          ein: "00-0001098",
+          received2025Form1098T: true,
+          received2024Form1098TBox7: false,
+        },
+      ],
+      aocClaimedFourPriorYears: false,
+      enrolledHalfTimeInProgram: true,
+      completedFirstFourYears: true,
+      felonyDrugConviction: false,
+      academicPeriods: [
+        { description: "Fall 2025", tuitionAndFeesPaid: 5000, taxFreeAssistance: 0 },
+      ],
+    };
+    // Low enough MAGI for LLC (< $160,000 MFJ): $5,000 * 20% = $1,000 on Schedule 3 line 3.
+    const facts = factsWith({ [W2_ELAYNE]: { ...w2Of(W2_ELAYNE), box1: 70000 } }, [
+      row("education", makeEducationCreditStudentFactKey("elayne"), student),
     ]);
-    expect(isGap(run.field("form-8936", "0.line.11_personal_credits_form_1040"))).toBe(true);
+    const run = evaluate(facts);
+    expect(run.value("schedule-3", "0.line.3")).toBe(1000);
+    expect(isGap(run.field("form-8936", "0.line.11_personal_credits_form_1040"))).toBe(false);
+    // Part IV (line 16) adds Schedule 3 line 3 ($1,000); Part III (line 11) adds line 3 ($1,000) + line 6m ($4,000) = $5,000.
+    expect(run.line("0.line.16_personal_credits_form_1040")).toBe(1000);
+    expect(run.line("0.line.11_personal_credits_form_1040")).toBe(5000);
     expect(run.line("0.line.9_personal_use_credit_schedule_a")).toBe(7500);
+
+    // When Form 8863 itself has a gap (IRS ban on AOTC), line 11 propagates it.
+    const aocStudent: EducationCreditStudentFactValue = {
+      ...student,
+      completedFirstFourYears: false,
+    };
+    const gapped = evaluate(
+      factsWith({ [W2_ELAYNE]: { ...w2Of(W2_ELAYNE), box1: 70000 } }, [
+        row("education", makeEducationCreditStudentFactKey("elayne"), aocStudent),
+        row("other", FORM_8862_KEYS.aotcBarredByIrs, true),
+      ]),
+    );
+    expect(isGap(gapped.field("form-8936", "0.line.11_personal_credits_form_1040"))).toBe(true);
+
+    // When Form 8863 waits (no 1098-T and missing exception answer), Form 8936 line 11 waits rather than counting line 3 as $0.
+    const waitingStudent: EducationCreditStudentFactValue = {
+      ...student,
+      institutions: [{ ...student.institutions[0]!, received2025Form1098T: false }],
+    };
+    const waiting = evaluate(
+      factsWith({ [W2_ELAYNE]: { ...w2Of(W2_ELAYNE), box1: 70000 } }, [
+        row("education", makeEducationCreditStudentFactKey("elayne"), waitingStudent),
+      ]),
+    );
+    expect(isGap(waiting.field("form-8936", "0.line.11_personal_credits_form_1040"))).toBe(false);
+    expect(waiting.line("0.line.11_personal_credits_form_1040")).toBeUndefined();
+    expect(waiting.line("0.line.13_personal_use_credit")).toBeUndefined();
+  });
+
+  it("8936-F4: Form 2441 waiting or missing a provider does not silently count as $0 on lines 11 and 16", () => {
+    const child: DependentCareQualifyingPersonFactValue = {
+      firstName: "Lini",
+      lastName: "Marwick",
+      ssn: "400-00-2441",
+      dob: "05/01/2020",
+      expensesPaid: 3000,
+    };
+    // Waiting: missing priorYearExpensesPaid and studentOrDisabledSpouse -> lines 11/13 and 16/18 wait (undefined).
+    const waiting = evaluate([
+      ...base.facts,
+      row("dependents", makeDependentCareQualifyingPersonFactKey("lini"), child),
+    ]);
+    expect(waiting.files("form-2441")).toBe(true);
+    expect(isGap(waiting.field("form-8936", "0.line.11_personal_credits_form_1040"))).toBe(false);
+    expect(waiting.line("0.line.11_personal_credits_form_1040")).toBeUndefined();
+    expect(waiting.line("0.line.13_personal_use_credit")).toBeUndefined();
+    expect(waiting.line("0.line.16_personal_credits_form_1040")).toBeUndefined();
+    expect(waiting.line("0.line.18_previously_owned_vehicle_credit")).toBeUndefined();
+
+    // No provider recorded, all missingInputs supplied -> dependentCareCreditGap makes lines 11 and 16 unsupported.
+    const noProvider = evaluate([
+      ...base.facts,
+      row("dependents", makeDependentCareQualifyingPersonFactKey("lini"), child),
+      row("dependents", DEPENDENT_CARE_KEYS.priorYearExpensesPaid, 0),
+      row("dependents", DEPENDENT_CARE_KEYS.studentOrDisabledSpouse, false),
+    ]);
+    expect(isGap(noProvider.field("form-8936", "0.line.11_personal_credits_form_1040"))).toBe(true);
+    expect(isGap(noProvider.field("form-8936", "0.line.16_personal_credits_form_1040"))).toBe(true);
+  });
+
+  it("8936-F3: stated clean_vehicle_credit.k1_credits with no K-1 fact emits a mismatch gap on Form 3800", () => {
+    const commercial: CleanVehicleFactValue = {
+      modelYear: 2025,
+      make: "Haulwell",
+      model: "Cargo E",
+      vin: "1HWCARGOE0S000001",
+      placedInServiceDate: "2025-05-01",
+      acquiredDate: "2025-04-20",
+      kind: "commercial",
+      acquiredForUse: true,
+      depreciable: true,
+      poweredByGasOrDiesel: false,
+      grossVehicleWeightRating: 9000,
+      basis: 52000,
+      incrementalCost: 7500,
+    };
+    // Own new business vehicle + stated code AY with no K-1 fact -> Form 3800 line 1y is a gap.
+    const newRun = evaluate(
+      factsWith({ [NEW_KEY]: { ...ELAYNE_NEW_VEHICLE, businessUsePercent: 30 } }, [
+        row("other", CLEAN_VEHICLE_KEYS.k1Credits, { newVehicleCodeAY: 1000 }),
+      ]),
+    );
+    expect(isGap(newRun.field("form-3800", "2.part3.1y_form_8936_part_ii_col_e"))).toBe(true);
+
+    // Own commercial vehicle + stated code AZ with no K-1 fact -> Form 3800 line 1aa is a gap.
+    const commercialRun = evaluate(
+      factsWith(noVehicles, [
+        row("other", makeCleanVehicleFactKey("haulwell"), commercial),
+        row("other", CLEAN_VEHICLE_KEYS.k1Credits, { commercialCodeAZ: 500 }),
+      ]),
+    );
+    expect(isGap(commercialRun.field("form-3800", "2.part3.1aa_form_8936_part_v_col_e"))).toBe(
+      true,
+    );
+
+    // No own vehicles (Form 8936 does not file), stated code AY or AZ with no K-1 fact -> Form 3800 still flags gap.
+    const k1OnlyRun = evaluate(
+      factsWith(noVehicles, [
+        row("other", CLEAN_VEHICLE_KEYS.k1Credits, {
+          newVehicleCodeAY: 1000,
+          commercialCodeAZ: 500,
+        }),
+      ]),
+    );
+    expect(k1OnlyRun.files("form-8936")).toBe(false);
+    expect(k1OnlyRun.files("form-3800")).toBe(true);
+    expect(isGap(k1OnlyRun.field("form-3800", "2.part3.1y_form_8936_part_ii_col_e"))).toBe(true);
+    expect(isGap(k1OnlyRun.field("form-3800", "2.part3.1aa_form_8936_part_v_col_e"))).toBe(true);
+  });
+
+  it("8936-schedule-a-F5: duplicate VIN across clean vehicle facts is a gap on Form 8936", () => {
+    const duplicateCommercial: CleanVehicleFactValue = {
+      modelYear: 2025,
+      make: "Aurelle",
+      model: "Ridgeline E4",
+      vin: ` ${ELAYNE_NEW_VEHICLE.vin.toLowerCase()} `,
+      placedInServiceDate: "2025-03-14",
+      acquiredDate: "2025-03-10",
+      kind: "commercial",
+      acquiredForUse: true,
+      depreciable: true,
+      poweredByGasOrDiesel: false,
+      grossVehicleWeightRating: 6500,
+      basis: 50000,
+      incrementalCost: 7500,
+    };
+    const run = evaluate(
+      factsWith({ [USED_KEY]: undefined }, [
+        row("other", makeCleanVehicleFactKey("dup-commercial"), duplicateCommercial),
+      ]),
+    );
+    expect(isGap(run.field("form-8936", "0.line.9_personal_use_credit_schedule_a"))).toBe(true);
+    expect(isGap(run.field("form-8936", "0.line.19_commercial_vehicle_credit_schedule_a"))).toBe(
+      true,
+    );
+  });
+
+  it("8936-F31: unlinked commercial vehicle omitting section179Deduction is a gap when Form 4562 elects section 179", () => {
+    const biz: BusinessFactValue = {
+      owner: "taxpayer",
+      activity: "Delivery",
+      grossReceipts: 200000,
+      sellsGoods: false,
+      materiallyParticipated: true,
+      depreciation: {
+        section179BusinessIncome: 150000,
+        assets: [
+          {
+            description: "Cargo Van",
+            placedInService: "2025-05-01",
+            cost: 60000,
+            recoveryClass: "5_year",
+            method: "200DB",
+            convention: "HY",
+            section179Elected: 20000,
+            electedOutOfSpecialAllowance: true,
+          },
+        ],
+      },
+    };
+    const commercial: CleanVehicleFactValue = {
+      modelYear: 2025,
+      make: "Haulwell",
+      model: "Cargo E",
+      vin: "1HWCARGOE0S000001",
+      placedInServiceDate: "2025-05-01",
+      acquiredDate: "2025-04-20",
+      kind: "commercial",
+      acquiredForUse: true,
+      depreciable: true,
+      poweredByGasOrDiesel: false,
+      grossVehicleWeightRating: 14500,
+      basis: 60000,
+      incrementalCost: 40000,
+    };
+    const unlinked = evaluate(
+      factsWith(noVehicles, [
+        row("self_employment", makeBusinessFactKey("delivery"), biz),
+        row("other", makeCleanVehicleFactKey("haulwell"), commercial),
+      ]),
+    );
+    expect(
+      isGap(unlinked.field("form-8936", "0.line.19_commercial_vehicle_credit_schedule_a")),
+    ).toBe(true);
+
+    // Linked to the Form 4562 asset: line 20 reads $20,000 -> line 21 = $40,000 -> 30% = $12,000.
+    const linked = evaluate(
+      factsWith(noVehicles, [
+        row("self_employment", makeBusinessFactKey("delivery"), biz),
+        row("other", makeCleanVehicleFactKey("haulwell"), {
+          ...commercial,
+          depreciationAsset: { activityKey: makeBusinessFactKey("delivery"), asset: "Cargo Van" },
+        }),
+      ]),
+    );
+    expect(linked.line("0.line.19_commercial_vehicle_credit_schedule_a")).toBe(12000);
   });
 
   it("a vehicle fact without line 9 is a gap on the totals", () => {
@@ -312,6 +564,15 @@ describe("Form 8936 gaps", () => {
         "form-8863": { value: true },
       },
       filingStatus: "married_filing_jointly",
+      form8863: {
+        americanOpportunity: false,
+        line1: 0,
+        line10: 5000,
+        totalsWait: false,
+        claimedAsDependent: true,
+        refund: { kind: "not_needed" },
+        students: [],
+      },
       cleanVehicles: [{ key: NEW_KEY, value: ELAYNE_NEW_VEHICLE }],
       cleanVehicleAnswers: {},
     } as unknown as Form8936FilingInfo;

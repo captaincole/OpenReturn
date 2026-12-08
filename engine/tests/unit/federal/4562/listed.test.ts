@@ -250,4 +250,30 @@ describe("Part V totals and Sections A to C", () => {
     const suv = car({ listedPropertyType: "heavy_suv", cost: 80000, section179Elected: 40000 });
     expect(listedFigures(suv).gap).toContain("$31,300");
   });
+
+  it("8936-F15: firstYearRow subtracts creditBasisReduction on both line 26 and line 27", () => {
+    const suv = {
+      ...car({ listedPropertyType: "heavy_suv", cost: 50000 }),
+      creditBasisReduction: 7500,
+    };
+    const row26 = listedFigures(suv);
+    expect(row26.line).toBe("26");
+    expect(row26.basis).toBe(42500);
+    expect(row26.depreciation).toBe(8500);
+
+    // Line 27 (<= 50% business use): 40% of $50,000 = $20,000 less $3,000 credit = $17,000; 10% ADS HY = $1,700.
+    const mixed = {
+      ...car({
+        listedPropertyType: "heavy_suv",
+        cost: 50000,
+        businessUsePercent: 40,
+        adsRecoveryPeriod: 5,
+      }),
+      creditBasisReduction: 3000,
+    };
+    const row27 = listedFigures(mixed);
+    expect(row27.line).toBe("27");
+    expect(row27.basis).toBe(17000);
+    expect(row27.depreciation).toBe(1700);
+  });
 });

@@ -4,6 +4,7 @@ import type {
   CleanVehiclePriorYearAdditions,
 } from "../../facts/index.js";
 import type { FilingStatus } from "../../values.js";
+import type { CleanVehicleSection179Result } from "../4562/cleanVehicleSection179.js";
 import type { Form8880FilingInfo } from "../8880/filingInfo.js";
 
 /* The answers for the whole return that Form 8936 reads, as stated. */
@@ -29,4 +30,6 @@ export interface Form8936FilingInfo extends Form8880FilingInfo {
   /* The vehicles placed in service in 2025, one Schedule A each; undefined when the form does not file. */
   cleanVehicles?: CleanVehicleFact[];
   cleanVehicleAnswers?: CleanVehicleAnswers;
+  /* Per-vehicle Form 4562 Part I section 179 coordination for commercial vehicles, keyed by vehicle fact key. */
+  cleanVehicleSection179?: Record<string, CleanVehicleSection179Result>;
 }
