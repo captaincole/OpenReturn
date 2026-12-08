@@ -114,6 +114,15 @@ export function birthMonthIn(dob: string | undefined, year: number): number | un
   return parts && parts[0] === year ? parts[1] : undefined;
 }
 
+/* The month and day of `year` for an MM/DD/YYYY or YYYY-MM-DD date; undefined for another year or unreadable. */
+export function monthDayIn(
+  raw: string | undefined,
+  year: number,
+): { month: number; day: number } | undefined {
+  const parts = birthDateParts(raw);
+  return parts && parts[0] === year ? { month: parts[1], day: parts[2] } : undefined;
+}
+
 /* One date as a number that sorts by date: 1965-07-01 is 19650701. */
 const dateNumber = (year: number, month: number, day: number) => year * 10000 + month * 100 + day;
 

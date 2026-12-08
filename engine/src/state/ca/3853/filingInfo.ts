@@ -1,6 +1,8 @@
 import type { CaCoverageMemberKind, CaHealthCoverageFactValue } from "../../../facts/index.js";
+import type { Form1040FilingInfo } from "../../../federal/1040/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { Form3803FilingInfo } from "../3803/filingInfo.js";
+import type { ScheduleCaStatedInfo } from "../schedule-ca/statedAdjustments.js";
 import type { CodeInputs } from "./codes.js";
 
 /* One member of the applicable household, in the order of Parts I and III (lines-1-12::b01). */
@@ -33,18 +35,21 @@ export interface Ca3853Household {
   /* The household income holds amounts that gross income does not, so the Part II test asks gross income. */
   grossIncomeAsked: boolean;
   salaryReductionPremiums?: number;
-  /* 1099-INT box 3: interest California exempts that the engine's Schedule CA line 2b column B does not yet subtract. */
-  usObligationInterest: number;
   /* The filers 65 or older on December 31, 2025 (the chart's rows); undefined while a date of birth waits. */
   people65OrOlder?: number;
   dependentsClaimed: number;
 }
 
 /*
- * FTB 3853 reads the FTB 3803 children for Step 3 question 6. Form 540 line
- * 92 reads the same household (penalty.ts).
+ * FTB 3853 reads the FTB 3803 children for Step 3 question 6, and Schedule CA
+ * line 2 / Form 1040 line 2a waits for Step 3 question 2. Form 540 line 92
+ * reads the same household (penalty.ts).
  */
 export interface Form3853FilingInfo
-  extends BaseFilingInfo, Pick<Form3803FilingInfo, "form3803Children"> {
+  extends
+    BaseFilingInfo,
+    Pick<Form1040FilingInfo, "passThroughTaxExemptInterest">,
+    Pick<Form3803FilingInfo, "form3803Children">,
+    Pick<ScheduleCaStatedInfo, "caTreasuryInterest"> {
   ca3853?: Ca3853Household;
 }
