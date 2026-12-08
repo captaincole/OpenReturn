@@ -17,6 +17,15 @@ import {
 } from "../../../facts/index.js";
 import { filingStatusOf, text, type ResolverInputs } from "../../../resolverInputs.js";
 import type { Form540HeaderAnswers } from "../540/filingInfo.js";
+import {
+  completesResidenceSection,
+  type PrincipalResidenceInputs,
+} from "../540/principalResidence.js";
+
+const boolean = (inputs: ResolverInputs, key: string) => {
+  const value = inputs.factByKey.get(key);
+  return typeof value === "boolean" ? value : undefined;
+};
 
 const record = <T>(inputs: ResolverInputs, key: string): T | undefined => {
   const value = inputs.factByKey.get(key);
@@ -40,6 +49,27 @@ export function headerAnswers(inputs: ResolverInputs): Form540HeaderAnswers {
       inputs,
       RETURN_HEADER_KEYS.qualifyingSurvivingSpouseChildName,
     ),
+    filedPriorYearResidentReturn: boolean(
+      inputs,
+      RETURN_HEADER_KEYS.filedPriorYearCaResidentReturn,
+    ),
+  };
+}
+
+/* What the county and principal residence section reads (540/principalResidence.ts). */
+export function residenceInputsFromResolver(
+  inputs: ResolverInputs,
+  header: Form540HeaderAnswers,
+): PrincipalResidenceInputs {
+  const mailingSame = inputs.decisionByKey.get(
+    "decisions.scope.mailing_same_as_principal_residence",
+  );
+  return {
+    dateOfBirth: text(inputs, "identity.dob"),
+    filedPriorYearResidentReturn: header.filedPriorYearResidentReturn,
+    mailingSameAsResidence: typeof mailingSame === "boolean" ? mailingSame : undefined,
+    foreignAddress: header.foreignAddress,
+    principalResidence: header.principalResidence,
   };
 }
 
@@ -61,7 +91,8 @@ export function askedHeaderAnswers(
   header: Form540HeaderAnswers,
 ): Record<string, unknown> {
   const residenceDiffers =
-    inputs.decisionByKey.get("decisions.scope.mailing_same_as_principal_residence") === false;
+    inputs.decisionByKey.get("decisions.scope.mailing_same_as_principal_residence") === false &&
+    completesResidenceSection(residenceInputsFromResolver(inputs, header));
   const noDependent =
     getDependentFacts(inputs.facts).filter((fact) => isClaimedDependent(fact.dependent)).length ===
     0;
