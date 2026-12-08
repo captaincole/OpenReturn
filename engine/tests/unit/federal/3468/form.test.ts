@@ -6,9 +6,11 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeBusinessFactKey,
   makeCooperativeInvestmentCreditFactKey,
   makeInvestmentCreditPropertyFactKey,
   makePartnershipK1FactKey,
+  type BusinessFactValue,
   type InvestmentCreditPropertyFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -22,6 +24,8 @@ import { MILL, SOLAR } from "../../../scenarios/synthetic/aram/facts.js";
 import { aramScenario as aram } from "../../../scenarios/synthetic/aram/index.js";
 import { WORKS_ID, worksK1 } from "../../../scenarios/synthetic/renald/facts.js";
 import { renaldScenario as renald } from "../../../scenarios/synthetic/renald/index.js";
+import { dacFacility } from "../../../scenarios/synthetic/talene/facts.js";
+import { taleneScenario as talene } from "../../../scenarios/synthetic/talene/index.js";
 import { COVERAGE_PROPERTIES } from "./coverage.js";
 
 const SOLAR_KEY = makeInvestmentCreditPropertyFactKey("mill-solar");
@@ -196,5 +200,92 @@ describe("cooperatives and K-1s", () => {
     ];
     const run = evaluate(facts, renald.decisions);
     expect(run.value("form-3800", "3.part3.4k_form_3468_part_vii_col_d")).toBe(10_000);
+  });
+});
+
+describe("3468-F2: section 179 expensing on linked Form 4562 asset cannot overlap Form 3468 credit basis", () => {
+  const JOINERY_KEY = makeBusinessFactKey("joinery");
+
+  function withSolarAsset(section179Elected: number, solarBasis: number) {
+    const solarAsset = {
+      description: "Rooftop solar",
+      placedInService: "2025-04-22",
+      cost: 120_000,
+      recoveryClass: "5_year" as const,
+      method: "200DB" as const,
+      convention: "HY" as const,
+      electedOutOfSpecialAllowance: true,
+      section179Elected,
+    };
+    const linkedSolar: InvestmentCreditPropertyFactValue = {
+      ...SOLAR,
+      credit: {
+        part: "energy",
+        investment: {
+          property: {
+            section: "solar",
+            basis: solarBasis,
+            kind: "electricity_or_heat",
+            allocatedCapacityKwDc: 45,
+          },
+        },
+      },
+      depreciationAsset: { activityKey: JOINERY_KEY, asset: "Rooftop solar" },
+    };
+    return aram.facts.map((fact) => {
+      if (fact.key === JOINERY_KEY) {
+        const business = fact.value as BusinessFactValue;
+        return { ...fact, value: { ...business, depreciation: { assets: [solarAsset] } } };
+      }
+      if (fact.key === SOLAR_KEY) return { ...fact, value: linkedSolar };
+      return fact;
+    });
+  }
+
+  it("credit basis exceeding post-section-179 asset basis is a gap on Form 3468 and Form 3800", () => {
+    const run = evaluate(withSolarAsset(60_000, 120_000));
+    expect(isGap(run.field("form-3468", "10.part6.32_total_energy_credit"))).toBe(true);
+    expect(isGap(run.field("form-3800", "3.part3.4a_form_3468_part_vi_col_e"))).toBe(true);
+  });
+
+  it("credit basis within remaining post-section-179 asset basis succeeds", () => {
+    const run = evaluate(withSolarAsset(60_000, 60_000));
+    expect(isGap(run.field("form-3468", "10.part6.32_total_energy_credit"))).toBe(false);
+    expect(typeof run.value("form-3468", "10.part6.32_total_energy_credit")).toBe("number");
+  });
+});
+
+describe("3468-F46: Part VI Section M clean hydrogen guards simultaneous Form 8933 credit at same facility", () => {
+  function hydrogenAt(overrides: Partial<InvestmentCreditPropertyFactValue["facility"]>) {
+    const value: InvestmentCreditPropertyFactValue = {
+      facility: {
+        propertyType: "Clean hydrogen",
+        constructionBegan: "2023-01-15",
+        placedInService: "2025-03-01",
+        prevailingWage: "no",
+        ...overrides,
+      },
+      credit: {
+        part: "energy",
+        investment: { property: { section: "clean_hydrogen", basis: 100_000, tier: "d" } },
+      },
+      passive: false,
+    };
+    return row(talene.facts[0]!, "other", makeInvestmentCreditPropertyFactKey("h2-overlap"), value);
+  }
+
+  it("same-address Form 3468 Section M facility makes Form 8933 line 6/9 and Form 3800 line 1x gaps", () => {
+    const h2 = hydrogenAt({ address: `  ${dacFacility.address!.toUpperCase()}  ` });
+    const run = evaluate([...talene.facts, h2], talene.decisions);
+    expect(isGap(run.field("form-8933", "3.part3.6_subtract_5d_from_4"))).toBe(true);
+    expect(isGap(run.field("form-8933", "3.part3.9_add_lines_6_7f_8"))).toBe(true);
+    expect(isGap(run.field("form-3800", "2.part3.1x_form_8933_col_e"))).toBe(true);
+  });
+
+  it("distinct-address Form 3468 Section M facility leaves Form 8933 unaffected", () => {
+    const h2 = hydrogenAt({ address: "999 Other Road, Odessa, TX 79761" });
+    const run = evaluate([...talene.facts, h2], talene.decisions);
+    expect(isGap(run.field("form-8933", "3.part3.6_subtract_5d_from_4"))).toBe(false);
+    expect(typeof run.value("form-8933", "3.part3.9_add_lines_6_7f_8")).toBe("number");
   });
 });

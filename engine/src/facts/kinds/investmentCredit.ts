@@ -167,6 +167,10 @@ export type EnergyProperty =
       section: "combined_heat_and_power";
       basis: number;
       capacity: { megawatts: number } | { horsepower: number };
+      /* IRC § 48(c)(3)(D): system designed to use biomass for at least 90% of its energy source. */
+      biomass90Percent?: boolean;
+      /* Energy efficiency percentage (0–100); scales a >= 90% biomass CHP credit by efficiency / 60 when < 60. */
+      energyEfficiencyPercent?: number;
     }
   | { section: "small_wind"; basis: number; allocatedCapacityKw?: number }
   | { section: "waste_energy_recovery"; basis: number }
@@ -206,6 +210,8 @@ export interface RehabilitationInvestment {
   priorNpsNumber?: string;
   /* Line 1c: the section 47(d)(5) progress expenditure election. */
   progressExpenditureElection?: boolean;
+  /* IRC § 47(c)(1)(B)(ii): phased rehabilitation with completed architectural plans (60-month measuring period instead of 24-month). */
+  phasedRehabilitation?: boolean;
   /* Line 1d, YYYY-MM-DD. */
   measuringPeriod: { begin: string; end: string };
   /* Line 1e. */

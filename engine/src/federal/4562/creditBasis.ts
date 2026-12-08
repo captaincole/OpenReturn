@@ -71,6 +71,7 @@ import {
 import { businessBasis, placedIn2025 } from "./assets.js";
 import { linkedCleanVehicleSection179 } from "./cleanVehicleSection179.js";
 import { withAllowedSection179 } from "./eligibility.js";
+import { investmentCreditSection179Gap } from "./investmentCreditSection179.js";
 import { linkedRefuelingSection179 } from "./refuelingSection179.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -97,6 +98,8 @@ interface PropertyCredit {
 /* usc-26-2025::sec::s50::c-3: "only 50 percent of such credit shall be taken into account". */
 const HALF_BASIS_PARTS: ReadonlyArray<string> = ["energy", "clean_electricity"];
 const HALF = 0.5;
+/* IRC § 50(c)(1) and 26 CFR § 1.47-7(c)-(e): full 20% rehabilitation credit determined in placed-in-service year. */
+const REHABILITATION_FULL_RATE = 0.2;
 
 /* A Form 3468 property placed in service in 2025 that the taxpayer owns and depreciates. */
 const ownedInvestmentProperty = (fact: InvestmentCreditPropertyFact) =>
@@ -104,12 +107,24 @@ const ownedInvestmentProperty = (fact: InvestmentCreditPropertyFact) =>
   fact.value.facility.lessee === undefined &&
   facilityPlacedIn2025(fact.value.facility);
 
-function investmentCredit(fact: InvestmentCreditPropertyFact): PropertyCredit {
+function investmentCredit(
+  fact: InvestmentCreditPropertyFact,
+  activities: readonly Activity[],
+): PropertyCredit {
   const result = partResult(fact);
   const link = fact.value.depreciationAsset;
   if (result === WAITING) return { factKey: fact.key, link, amount: WAITING };
-  const gap = electionGap(fact) ?? result.gap;
+  const gap = electionGap(fact) ?? result.gap ?? investmentCreditSection179Gap(fact, activities);
   if (gap !== undefined) return { factKey: fact.key, link, amount: { gap } };
+  if (fact.value.credit.part === "rehabilitation") {
+    const amount =
+      result.total > 0
+        ? roundDollars(
+            fact.value.credit.investment.qualifiedExpenditures * REHABILITATION_FULL_RATE,
+          )
+        : 0;
+    return { factKey: fact.key, link, amount };
+  }
   const share = HALF_BASIS_PARTS.includes(fact.value.credit.part) ? HALF : 1;
   return { factKey: fact.key, link, amount: result.total * share };
 }
@@ -431,7 +446,7 @@ function propertyCredits(
 ): PropertyCredit[] {
   const investment = getInvestmentCreditPropertyFacts(facts)
     .filter(ownedInvestmentProperty)
-    .map(investmentCredit);
+    .map((fact) => investmentCredit(fact, activities));
   const refueling = propertiesClaiming(facts)
     .filter((fact) => hasBusinessPart(fact.value) && !isThirdPartyOwned(fact.value))
     .map((fact) => refuelingCredit(fact, activities));
