@@ -23,6 +23,7 @@ import {
 /* The tax year of Examples 1 and 2: December 1, 2017 to November 30, 2018. */
 const FISCAL_2018: AllowanceCalendar = {
   previous: "2017-09-15",
+  yearStart: "2017-12-01",
   dates: ["2017-12-15", "2018-03-15", "2018-06-15", "2018-09-15"],
   next: "2018-12-15",
   yearEnd: "2018-11-30",
@@ -31,6 +32,7 @@ const FISCAL_2018: AllowanceCalendar = {
 /* The tax year of the 2011 instructions' example: December 1, 2011 to November 30, 2012. */
 const FISCAL_2012: AllowanceCalendar = {
   previous: "2011-09-15",
+  yearStart: "2011-12-01",
   dates: ["2011-12-15", "2012-03-15", "2012-06-15", "2012-09-15"],
   next: "2012-12-15",
   yearEnd: "2012-11-30",

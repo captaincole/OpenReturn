@@ -59,6 +59,11 @@ export interface Form8912Inputs {
    * answer whether its Form 1097-BTC came from a pass-through entity.
    */
   passThroughCrebs?: PassThroughCreb[];
+  /*
+   * The portion of line 4 not attributable to any pass-through CREB interest;
+   * undefined while a Part IV or a CREB statement's pass-through answer waits.
+   */
+  nonPassThroughCrebCredit?: number;
 }
 
 export interface Form8912FilingInfo extends BaseFilingInfo {
