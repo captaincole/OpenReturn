@@ -13,6 +13,7 @@
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
+import { hasBenefits } from "../../../federal/2441/lines.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { assumedNone } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
@@ -38,8 +39,41 @@ const LINE_3B_SUBTRACTIONS_NOT_STATED =
 const LINE_3B_ADDITIONS_NOT_STATED =
   "Line 3 column C: no California difference is stated for the ordinary dividends (CFC dividends, RIC capital gains, pre-1987 S corporation earnings, FTB 3803 dividends).";
 
-/* Lines 1b to 1g and 1h, column B and column C, as stated. */
-const SECTION_A_STATED_LINES = ["1b", "1c", "1d", "1e", "1f", "1g", "1h"] as const;
+/* Lines 1b to 1h (except 1e, wired to FTB 3506 line 27 below), column B and column C, as stated. */
+const SECTION_A_STATED_LINES = ["1b", "1c", "1d", "1f", "1g", "1h"] as const;
+
+/*
+ * Line 1e columns B and C: when FTB 3506 files with dependent care benefits,
+ * compare FTB 3506 line 27 (California taxable benefits) against Form 1040
+ * line 1e (federal Form 2441 line 26). CA < federal is a column B subtraction
+ * (e.g., Form 2555 or employer HSA); CA > federal is a column C addition
+ * (e.g., FTB 3504 tribal wages). Waits while either side waits.
+ */
+function line1eTaxableBenefitDiff(form: Form, info: ScheduleCaFilingInfo): number | undefined {
+  if (info.mustFile?.["form-3506"]?.value !== true || !hasBenefits(info)) return 0;
+  const california = numberOrBlank(form["form-3506.1.line.27_taxable_benefits"]);
+  if (california === undefined) return undefined;
+  const line1e = numberOrBlank(form["form-1040.line.1e"]);
+  const federal =
+    line1e ??
+    (numberOrBlank(form["form-2441.1.line.26_taxable_benefits"]) === undefined ? undefined : 0);
+  if (federal === undefined) return undefined;
+  return california - federal;
+}
+
+function line1eSubtraction(form: Form, info: ScheduleCaFilingInfo): number | undefined {
+  const diff = line1eTaxableBenefitDiff(form, info);
+  if (diff === undefined) return undefined;
+  const subtraction = atLeast(0, -diff);
+  return sumOrBlank(subtraction > 0 ? subtraction : undefined, statedSubtraction(info, "1e"));
+}
+
+function line1eAddition(form: Form, info: ScheduleCaFilingInfo): number | undefined {
+  const diff = line1eTaxableBenefitDiff(form, info);
+  if (diff === undefined) return undefined;
+  const addition = atLeast(0, diff);
+  return sumOrBlank(addition > 0 ? addition : undefined, statedAddition(info, "1e"));
+}
 
 function sectionAStated(): Bindings {
   const bindings: Record<string, unknown> = {};
@@ -127,6 +161,8 @@ export const partIStatedBindings: Bindings = {
   "0.line.1b_federal": copied("form-1040.line.1b"),
   "0.line.1d_federal": copied("form-1040.line.1d"),
   "0.line.1e_federal": copied("form-1040.line.1e"),
+  "0.line.1e_subtractions": line1eSubtraction,
+  "0.line.1e_additions": line1eAddition,
   "0.line.1h_federal": copied("form-1040.line.1h_amount"),
   "0.line.2a_federal": copied("form-1040.line.2a"),
   // Line 1i column C: combat pay excluded for the Sinai Peninsula (::i-nontaxable-combat-pay-election::b01).
