@@ -73,16 +73,17 @@ function planLimit(info: Form2441FilingInfo): number | Unsupported | undefined {
   const limit = roundDollars(info.dependentCarePlanExclusionLimit);
   if (limit === undefined) return undefined;
   if (limit >= EXCLUSION_LIMIT) return EXCLUSION_LIMIT;
-  const plans = (info.dependentCareBenefitsByW2 ?? []).length;
+  const plans =
+    (info.dependentCareBenefitsByW2 ?? []).length +
+    ((info.dependentCareOwnBusinessBenefits ?? 0) > 0 ? 1 : 0);
   return plans > 1 ? unsupported(PLAN_LIMIT_OF_SEVERAL_PLANS) : limit;
 }
 
 /*
  * MANUAL EDIT: line 12 (irs-2441-inst-2025::sec::line-12::b01) reads W-2 box 10
- * only; no fact records benefits from the taxpayer's own sole proprietorship
- * or partnership. Each employer puts its box 10 over its plan's limit in box 1
- * (irs-pub-503-2025::sec::dependent-care-benefits::b03), so each W-2 is tested
- * on its own; the total over $5,000 is line 21's to cap.
+ * and partnership K-1 (1065) box 13 code O benefits. Each employer puts its
+ * box 10 over its plan's limit in box 1 (irs-pub-503-2025::sec::dependent-care-benefits::b03),
+ * so each W-2 is tested on its own; the total over $5,000 is line 21's to cap.
  */
 export function benefitsReceived(info: Form2441FilingInfo): number | Unsupported {
   const limit = planLimit(info) ?? EXCLUSION_LIMIT;
@@ -179,10 +180,13 @@ function exclusionBindings(): Bindings {
       return lines === undefined ? undefined : atLeast(0, Math.min(...lines));
     },
     "1.line.21_maximum_exclusion": (_, info) => partIII(info, () => maximumExclusion(info)),
-    // MANUAL EDIT: line 12 reads only W-2s (employer plans), so nothing on it is from the taxpayer's own business.
-    "1.line.22_no": (_, info) => partIII(info, () => true),
-    "1.line.22_yes": (_, info) => partIII(info, () => false),
-    "1.line.22_amount": (_, info) => partIII(info, () => 0),
+    // MANUAL EDIT: line 22 reads partnership K-1 (1065) box 13 code O benefits from own business.
+    "1.line.22_no": (_, info) =>
+      partIII(info, () => roundDollars(info.dependentCareOwnBusinessBenefits ?? 0) <= 0),
+    "1.line.22_yes": (_, info) =>
+      partIII(info, () => roundDollars(info.dependentCareOwnBusinessBenefits ?? 0) > 0),
+    "1.line.22_amount": (_, info) =>
+      partIII(info, () => roundDollars(info.dependentCareOwnBusinessBenefits ?? 0)),
     "1.line.23_line_15_minus_22": (form) => {
       const lines = filledLines(form["1.line.15_combined_benefits"], form["1.line.22_amount"]);
       return lines === undefined ? undefined : lines[0] - lines[1];

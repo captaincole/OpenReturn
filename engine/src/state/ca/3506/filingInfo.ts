@@ -3,7 +3,9 @@ import type {
   CaPriorYearDependentCareFactValue,
 } from "../../../facts/index.js";
 import type { Form2441FilingInfo } from "../../../federal/2441/filingInfo.js";
+import type { Form8889FilingInfo } from "../../../federal/8889/filingInfo.js";
 import type { Phone, SSN } from "../../../values.js";
+import type { Form3504FilingInfo } from "../3504/filingInfo.js";
 
 /* Part II line 1: one care provider whose care was given in California (or whose place is not known yet). */
 export interface CaCareProviderRow {
@@ -46,9 +48,23 @@ export interface CaCarePersonRow {
  * answer, the earned income inputs) and these. Lines 4, 5, 19 and 20 read
  * Form 1040, Schedule SE and Schedule 1 through the federal earned income rule.
  */
-export interface Form3506FilingInfo extends Form2441FilingInfo {
+export interface Form3506FilingInfo
+  extends
+    Form2441FilingInfo,
+    Pick<Form3504FilingInfo, "form3504Copies" | "tribalExemptIncome">,
+    Pick<
+      Form8889FilingInfo,
+      | "hsaHolders"
+      | "hsaEmployerContributions"
+      | "hsaFamilyLimitShare"
+      | "form8853Lines"
+      | "form8853Expected"
+      | "form8853ArcherSpouseSelfOnly"
+    > {
   caCareProviders?: CaCareProviderRow[];
   caCarePersons?: CaCarePersonRow[];
+  /* A barred CA provider's payments cannot be taken off one person's column (e) (2+ persons). */
+  caBarredSplitGap?: boolean;
   /* Worksheet line 2; 0 when no 2024 expenses for care in California were paid in 2025. */
   caPriorYearExpensesPaid?: number;
   caPriorYearWorksheet?: CaPriorYearDependentCareFactValue;

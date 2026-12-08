@@ -39,10 +39,12 @@ export interface Form2441FilingInfo
   dependentCareProviders?: DependentCareProviderFactValue[];
   /** Line 2, in the order recorded. */
   dependentCarePersons?: DependentCarePersonRow[];
-  /** Line 12: W-2 box 10, every W-2 on the return. */
+  /** Line 12: W-2 box 10 and partnership K-1 (1065) box 13 code O, every source on the return. */
   dependentCareBenefits?: number;
   /** Line 12: each W-2's box 10 above zero, one plan each. */
   dependentCareBenefitsByW2?: number[];
+  /** Line 22 (FTB 3506 line 23): benefits from a sole proprietorship or partnership (K-1 1065 box 13 code O). */
+  dependentCareOwnBusinessBenefits?: number;
   /** Lines 4 and 5 on a joint return: each spouse's W-2 box 1; undefined while a W-2 cannot be placed. */
   dependentCareTaxpayerW2Wages?: number;
   dependentCareSpouseW2Wages?: number;

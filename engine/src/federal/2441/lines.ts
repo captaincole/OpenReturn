@@ -41,6 +41,8 @@ export const DEEMED_INCOME =
   "Deemed earned income of $250 or $500 a month for a spouse who was a student or disabled (line B) is not modeled.";
 const JOINT_OTHER_EARNED_INCOME =
   "On a joint return only W-2 wages and line 1h disability pensions are split by spouse; another Form 1040 line 1 amount is not.";
+const JOINT_W2_LINE_1A_MISMATCH =
+  "On a joint return the spouses' W-2 wages do not equal Form 1040 line 1a (e.g., an unattributable nonqualified pension, inmate wages, or Form 2106 excess reimbursement).";
 
 /* The line 8 table's percent for an AGI (line 7). */
 export function creditPercent(agi: number): number {
@@ -60,9 +62,13 @@ export function expensesPaid(info: Form2441FilingInfo): number {
   );
 }
 
-/* Part III applies with W-2 box 10 dependent care benefits. */
+/* Part III applies with W-2 box 10, partnership K-1 box 13 code O, or grace-period carryover benefits. */
 export function hasBenefits(info: Form2441FilingInfo): boolean {
-  return (info.dependentCareBenefits ?? 0) > 0;
+  return (
+    (info.dependentCareBenefits ?? 0) > 0 ||
+    (info.dependentCareOwnBusinessBenefits ?? 0) > 0 ||
+    (info.dependentCareGracePeriodCarryover ?? 0) > 0
+  );
 }
 
 /*
@@ -224,6 +230,9 @@ function jointEarnedIncome(
   ];
   if (amounts.includes(undefined)) return undefined;
   const [yourWages, yourPensions, spouseWages, spousePensions] = amounts;
+  if (roundDollars(sum(yourWages, spouseWages)) !== sum(form["form-1040.line.1a"])) {
+    return unsupported(JOINT_W2_LINE_1A_MISMATCH);
+  }
   return {
     yours: roundDollars(sum(yourWages, yourPensions)) + selfEmployment,
     spouse: roundDollars(sum(spouseWages, spousePensions)) + spouseSelfEmployment,
