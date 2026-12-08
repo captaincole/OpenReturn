@@ -168,11 +168,13 @@ const ownFormFiled = (inputs: ResolverInputs) =>
  * FTB 4197's CBIS row, column (c): the credit the taxpayer's own license
  * generated this year, FTB 3821 line 1 (ca-4197-inst-2025::sec::column-a::b02:
  * "the total credits generated this year from the trade or business
- * activity"). 0 while FTB 3821 does not file or no own credit is generated.
+ * activity"). 0 while FTB 3821 does not file or no own credit is generated;
+ * undefined while the own license's fee-relief approval answer waits.
  */
-export function cannabisEquityGenerated(inputs: ResolverInputs): number {
+export function cannabisEquityGenerated(inputs: ResolverInputs): number | undefined {
   const own = ownFormFiled(inputs);
   if (own === undefined) return 0;
+  if (own.approvalPending === true) return undefined;
   return formLines({ qualified: own.qualified, carryover: 0 }).line1 ?? 0;
 }
 

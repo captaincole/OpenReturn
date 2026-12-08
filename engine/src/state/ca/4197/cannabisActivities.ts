@@ -20,13 +20,20 @@ import {
   type CaCannabisActivityFactValue,
   type FarmFactValue,
 } from "../../../facts/index.js";
+import {
+  withDeclinedWorkOpportunityBusinesses,
+  withDeclinedWorkOpportunityFarms,
+} from "../../../federal/5884/declined.js";
+import { buildingDeductionKinds } from "../../../federal/7205/figures.js";
 import { homeOfficeActualGap, sharedHomeGap } from "../../../federal/8829/lines.js";
+import { businessInterestGap } from "../../../federal/8990/receivers.js";
 import { line13Depreciation } from "../../../federal/schedule-c/attachments.js";
 import {
   homeOfficeExpenses,
   homeOfficeGap,
   totalExpenses,
 } from "../../../federal/schedule-c/lines.js";
+import { carAndTruckGap, fleetRateNotAllowed } from "../../../federal/schedule-c/vehicles.js";
 import {
   conservationWaits,
   depreciationWaits,
@@ -34,8 +41,19 @@ import {
 } from "../../../federal/schedule-f/expenses.js";
 import { grossIncomeWaits } from "../../../federal/schedule-f/income.js";
 import { farmGap, interestLimitWaits } from "../../../federal/schedule-f/lines.js";
+import { roundDollars } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
+import { caResearchDeductionReduction } from "../3523/figures.js";
+import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
+import { resolve3547Info } from "../3547/resolveInfo.js";
+import { californiaDisabledAccessCredit } from "../3548/resolveInfo.js";
+import { freshFruitDeductionReduction } from "../3814/deductionReduction.js";
+import { resolve3814Info } from "../3814/resolveInfo.js";
+import { homelessHiringDeductionReduction } from "../3831/deductionReduction.js";
+import { resolve3831Info } from "../3831/resolveInfo.js";
 import { californiaAdjustment, form3885AFigures } from "../3885a/lines.js";
+import { farmPlanCreditReduction } from "../schedule-ca/farmPlanCredit.js";
+import { statedDifference } from "../schedule-ca/statedDepreciation.js";
 import type { Figure4197 } from "./filingInfo.js";
 import { californiaScheduleCDeductions, gapOf } from "./lines.js";
 
@@ -56,14 +74,95 @@ const OFFICE_GAPS = {
     "A Form 4797 sale of the business could change the home office's gross income limit, so Schedule C line 30 is not known.",
 } as const;
 
+type WideStatus = { kind: "ok" } | { kind: "waits" } | { kind: "gap"; reason: string };
+
+/*
+ * California credit deduction reductions that Schedule CA (540) applies at the
+ * schedule level (line 3 or line 6) without naming one business or farm:
+ * FTB 3831, FTB 3547, and FTB 3814.
+ */
+function sameCostCreditStatus(
+  inputs: ResolverInputs,
+  line: "line3" | "line6",
+  gapReason: string,
+): WideStatus {
+  let waits = false;
+
+  const homeless = homelessHiringDeductionReduction(resolve3831Info(inputs), line);
+  if (homeless === undefined) {
+    waits = true;
+  } else if (typeof homeless !== "number") {
+    return { kind: "gap", reason: homeless.reason };
+  } else if (homeless > 0) {
+    return { kind: "gap", reason: gapReason };
+  }
+
+  const agTransport = agTransportDeductionReduction(resolve3547Info(inputs), line);
+  if (agTransport === undefined) {
+    waits = true;
+  } else if (agTransport > 0) {
+    return { kind: "gap", reason: gapReason };
+  }
+
+  const freshFruit = freshFruitDeductionReduction(resolve3814Info(inputs), line);
+  if (freshFruit === undefined) {
+    waits = true;
+  } else if (freshFruit > 0) {
+    return { kind: "gap", reason: gapReason };
+  }
+
+  return waits ? { kind: "waits" } : { kind: "ok" };
+}
+
 /* The return-wide Schedule CA line 3 amounts that no one business carries. */
-function returnWideGap(inputs: ResolverInputs, joint: boolean): string | undefined {
+function returnWideBusinessStatus(inputs: ResolverInputs, joint: boolean): WideStatus {
   const reclassified = inputs.factByKey.get(CA_EMPLOYEE_CLASSIFICATION_KEYS.classifiedAsEmployee);
-  const differs =
+  if (
     businessCreditAddBack(inputs.facts, joint) > 0 ||
     researchCreditDeductionReduction(inputs.facts, joint) > 0 ||
-    reclassified === true;
-  return differs ? RETURN_WIDE_ADJUSTMENT_GAP : undefined;
+    reclassified === true ||
+    buildingDeductionKinds(inputs.facts).business
+  ) {
+    return { kind: "gap", reason: RETURN_WIDE_ADJUSTMENT_GAP };
+  }
+
+  let waits = false;
+
+  const caResearch = caResearchDeductionReduction(inputs);
+  if (caResearch !== undefined) {
+    if (typeof caResearch === "number") {
+      if (caResearch > 0) return { kind: "gap", reason: RETURN_WIDE_ADJUSTMENT_GAP };
+    } else if ("gap" in caResearch) {
+      return { kind: "gap", reason: caResearch.gap };
+    } else {
+      waits = true;
+    }
+  }
+
+  const caDisabled = californiaDisabledAccessCredit(inputs);
+  if (caDisabled !== undefined) {
+    if (typeof caDisabled === "number") {
+      if (caDisabled > 0) return { kind: "gap", reason: RETURN_WIDE_ADJUSTMENT_GAP };
+    } else if ("gap" in caDisabled) {
+      return { kind: "gap", reason: caDisabled.gap };
+    } else {
+      waits = true;
+    }
+  }
+
+  const sameCost = sameCostCreditStatus(inputs, "line3", RETURN_WIDE_ADJUSTMENT_GAP);
+  if (sameCost.kind === "gap") return sameCost;
+  if (sameCost.kind === "waits") waits = true;
+
+  return waits ? { kind: "waits" } : { kind: "ok" };
+}
+
+/* The return-wide Schedule CA line 6 amounts that no one farm carries. */
+function returnWideFarmStatus(inputs: ResolverInputs, joint: boolean): WideStatus {
+  if (farmPlanCreditReduction(inputs.facts, joint) > 0) {
+    return { kind: "gap", reason: FARM_CALIFORNIA_GAP };
+  }
+  return sameCostCreditStatus(inputs, "line6", FARM_CALIFORNIA_GAP);
 }
 
 /*
@@ -74,6 +173,11 @@ function returnWideGap(inputs: ResolverInputs, joint: boolean): string | undefin
 function scheduleCGap(business: BusinessFactValue, onReturn: readonly BusinessFactValue[]) {
   const line13 = line13Depreciation(business);
   if (line13.kind === "gap") return line13.reason;
+  const interest = businessInterestGap(business);
+  if (interest !== undefined && interest !== "waits") return interest.reason;
+  const vehicle = carAndTruckGap(business);
+  if (vehicle) return vehicle;
+  if (business.wageCreditGap) return business.wageCreditGap;
   if (business.homeOfficeActual) {
     const gap = homeOfficeActualGap(business.homeOfficeActual) ?? sharedHomeGap(business, onReturn);
     if (gap) return gap;
@@ -84,6 +188,31 @@ function scheduleCGap(business: BusinessFactValue, onReturn: readonly BusinessFa
   return figures?.gap;
 }
 
+/*
+ * California depreciation adjustment for a Schedule C business: FTB 3885A when
+ * Form 4562 asset rows are present, or the stated californiaDepreciation
+ * difference (schedule-ca/statedDepreciation.ts) when expenses.depreciation > 0.
+ * Undefined while a required California amount waits.
+ */
+function businessDepreciationAdjustment(
+  business: BusinessFactValue,
+): { subtraction: number; addition: number } | undefined {
+  if (business.depreciation !== undefined) return californiaAdjustment(business.depreciation);
+  const federal = business.expenses?.depreciation;
+  if (federal === undefined || federal <= 0) return { subtraction: 0, addition: 0 };
+  if (business.californiaDepreciation === undefined) return undefined;
+  const difference = statedDifference({
+    kind: "business",
+    factKey: "",
+    federal,
+    california: business.californiaDepreciation,
+  });
+  return {
+    subtraction: roundDollars(difference.subtraction),
+    addition: roundDollars(difference.addition),
+  };
+}
+
 /* Schedule C line 28 plus line 30, California amounts; undefined while a line waits. */
 function businessDeductions(
   business: BusinessFactValue,
@@ -91,13 +220,18 @@ function businessDeductions(
 ): Figure4197 {
   const gap = scheduleCGap(business, onReturn);
   if (gap) return gapOf(gap);
-  if (business.sellsGoods === undefined || line13Depreciation(business).kind !== "amount") {
+  if (
+    business.sellsGoods === undefined ||
+    line13Depreciation(business).kind !== "amount" ||
+    businessInterestGap(business) === "waits" ||
+    fleetRateNotAllowed(business)
+  ) {
     return undefined;
   }
   const line30 = homeOfficeExpenses(business, onReturn);
   const hasOffice = business.homeOffice !== undefined || business.homeOfficeActual !== undefined;
   if (hasOffice && line30 === undefined) return undefined;
-  const depreciation = californiaAdjustment(business.depreciation);
+  const depreciation = businessDepreciationAdjustment(business);
   if (depreciation === undefined) return undefined;
   return californiaScheduleCDeductions(totalExpenses(business), line30, depreciation);
 }
@@ -144,19 +278,40 @@ export function cannabisActivityDeductions(
   joint: boolean,
   activities: ReadonlyArray<{ key: string; value: CaCannabisActivityFactValue }>,
 ): CannabisActivityFigures {
-  const businesses = businessesOnReturn(inputs.facts, joint).businesses;
-  const farms = farmsOnReturn(inputs.facts, joint).farms;
+  const businesses = withDeclinedWorkOpportunityBusinesses(
+    businessesOnReturn(inputs.facts, joint).businesses,
+    inputs,
+    joint,
+  );
+  const farms = withDeclinedWorkOpportunityFarms(
+    farmsOnReturn(inputs.facts, joint).farms,
+    inputs,
+    joint,
+  );
   const onReturn = businesses.map((business) => business.value);
-  const wide = returnWideGap(inputs, joint);
+  const wideBusiness = returnWideBusinessStatus(inputs, joint);
+  const wideFarm = returnWideFarmStatus(inputs, joint);
   const deductions: Figure4197[] = [];
   const unlinkedKeys: string[] = [];
   for (const activity of activities) {
     const business = businesses.find((each) => each.key === activity.value.businessKey);
     const farm = farms.find((each) => each.key === activity.value.farmKey);
     if (business && !farm) {
-      deductions.push(wide ? gapOf(wide) : businessDeductions(business.value, onReturn));
+      if (wideBusiness.kind === "gap") {
+        deductions.push(gapOf(wideBusiness.reason));
+      } else if (wideBusiness.kind === "waits") {
+        deductions.push(undefined);
+      } else {
+        deductions.push(businessDeductions(business.value, onReturn));
+      }
     } else if (farm && !business) {
-      deductions.push(farmDeductions(farm.value));
+      if (wideFarm.kind === "gap") {
+        deductions.push(gapOf(wideFarm.reason));
+      } else if (wideFarm.kind === "waits") {
+        deductions.push(undefined);
+      } else {
+        deductions.push(farmDeductions(farm.value));
+      }
     } else {
       unlinkedKeys.push(activity.key);
     }
