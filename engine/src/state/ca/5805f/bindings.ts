@@ -7,6 +7,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { installmentInterest } from "../540/otherTaxAnswers.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form5805FAnswers, Form5805FFilingInfo } from "./filingInfo.js";
 import {
@@ -27,9 +28,16 @@ type Bindings = Partial<{
 const NO_FORM_540 =
   "FTB 5805F is modeled for Form 540 filers only; the Form 540NR and Form 541 lines are not read.";
 
+/* ca-5805f-inst-2025::sec::f-amended-tax-returns::b01: original-return amounts apply after the original due date. */
+const AMENDED_RETURN =
+  "FTB 5805F on an amended return (Schedule X) depends on whether the return is filed by the original due date and, after it, on the original Form 540 line amounts, neither of which the engine models.";
+
 /* ca-5805f-inst-2025::sec::e-waiver-of-the-penalty::b01: "If you need more space, attach a statement." */
 const LONG_EXPLANATION =
   "The waiver explanation is longer than the two rows below line 16; the instructions ask for an attached statement, which the engine does not print.";
+
+/* Schedule P (540) Part III line 25, which Form 540 line 61 takes. */
+const ADJUSTED_AMT = "schedule-p.3.part3.25_adjusted_amt_col_c";
 
 /* How far the answers reach: each stage needs every answer of the stages before it. */
 const STAGES = ["none", "current", "prior", "partI", "all"] as const;
@@ -37,30 +45,65 @@ type Stage = (typeof STAGES)[number];
 
 const reaches = (stage: Stage, needed: Stage) => STAGES.indexOf(stage) >= STAGES.indexOf(needed);
 
+/*
+ * Line 1's upstream parts that Form 540 leaves blank while they are unknown:
+ * line 61 while Schedule P files with its AMT still waiting, and FTB 5870A
+ * Part III BHST on line 62 while it waits or is a gap (540/otherTaxes.ts,
+ * 5805/outcome.ts).
+ */
+function line1NotReady(
+  form: Accessor,
+  info: Form5805FFilingInfo,
+): "waiting" | Unsupported | undefined {
+  if (info.mustFile?.["form-5870a"]?.value === true) {
+    const bhst = info.form5870ABehavioralHealthTax;
+    if (bhst === "waits") return "waiting";
+    if (bhst !== undefined && "gap" in bhst) return unsupported(bhst.gap);
+  }
+  if (
+    info.mustFile?.["schedule-p"]?.value === true &&
+    numberOrBlank(form[ADJUSTED_AMT]) === undefined
+  ) {
+    return "waiting";
+  }
+  return undefined;
+}
+
 /* The last stage whose answers are all in. */
 function stageOf(form: Accessor, answers: Form5805FAnswers): Stage {
   if (typeof form["form-540.line.48_tax_after_credits"] !== "number") return "none";
   if (answers.priorYear === undefined) return "current";
   if (answers.paymentsByDueDate === undefined) return "prior";
   if (typeof form["form-540.line.17_ca_agi"] !== "number") return "prior";
-  if (answers.filedAndPaidByMarch2 === undefined || answers.priorYearWithholdingWaits) {
+  if (
+    answers.filedAndPaidByMarch2 === undefined ||
+    answers.priorYearWithholdingWaits ||
+    (answers.priorYear === "no_twelve_month_return" &&
+      answers.priorYearNoLiability === undefined) ||
+    answers.waiverWaits
+  ) {
     return "partI";
   }
   return "all";
 }
 
 /*
- * Line 1 adds "any IRC Section 453A interest from line 63"; the engine's Form
- * 540 line 63 holds only FTB 3805P taxes (540/otherTaxes.ts), so that part is 0.
+ * Line 1 adds Form 540 lines 48, 61, 62, and any IRC Section 453A interest
+ * from line 63 (computed from info.form540OtherTaxes in 540/otherTaxAnswers.ts).
  */
-function linesOf(form: Accessor, answers: Form5805FAnswers): Form5805FLines {
+function linesOf(
+  form: Accessor,
+  info: Form5805FFilingInfo,
+  answers: Form5805FAnswers,
+): Form5805FLines {
   const paidOn = answers.underpaymentPaidOn;
+  const section453A = installmentInterest(info.form540OtherTaxes);
   return form5805FLines({
     taxAfterCredits: numberOrBlank(form["form-540.line.48_tax_after_credits"]) ?? 0,
     alternativeMinimumTax: numberOrBlank(form["form-540.line.61_alternative_minimum_tax"]) ?? 0,
     behavioralHealthTax:
       numberOrBlank(form["form-540.line.62_behavioral_health_services_tax"]) ?? 0,
-    installmentSaleInterest: 0,
+    installmentSaleInterest: typeof section453A === "number" ? section453A : 0,
     lumpSumTax: numberOrBlank(form["form-540.line.34_tax_amount"]),
     withholding: sum(
       form["form-540.line.71_ca_income_tax_withheld"],
@@ -69,6 +112,7 @@ function linesOf(form: Accessor, answers: Form5805FAnswers): Form5805FLines {
     separateReturn: answers.separateReturn,
     caAgi: numberOrBlank(form["form-540.line.17_ca_agi"]) ?? 0,
     priorYear: answers.priorYear === "no_twelve_month_return" ? undefined : answers.priorYear,
+    noPriorYearTaxLiability: answers.priorYearNoLiability === true,
     paymentsByDueDate: answers.paymentsByDueDate ?? 0,
     filedAndPaidByMarch2: answers.filedAndPaidByMarch2 === true,
     underpaymentPaidOn: typeof paidOn === "number" ? paidOn : undefined,
@@ -82,8 +126,12 @@ function fromLines<T>(needed: Stage, pick: (lines: Form5805FLines) => T | undefi
     const answers = info.form5805F;
     if (answers === undefined) return undefined;
     if (!answers.files540) return unsupported(NO_FORM_540);
+    if (info.mustFile?.["schedule-x"]?.value === true) return unsupported(AMENDED_RETURN);
+    const notReady = line1NotReady(form, info);
+    if (notReady === "waiting") return undefined;
+    if (notReady !== undefined) return notReady;
     if (!reaches(stageOf(form, answers), needed)) return undefined;
-    return pick(linesOf(form, answers));
+    return pick(linesOf(form, info, answers));
   };
 }
 

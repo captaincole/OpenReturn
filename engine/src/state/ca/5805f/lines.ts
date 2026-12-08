@@ -77,7 +77,9 @@ export interface Form5805FInputs {
   caAgi: number;
   /* Undefined: no 2024 return, or one for less than 12 months. */
   priorYear?: PriorYearInputs;
-  /* Line 11 less line 5: estimated tax paid on or before January 15, 2026, and the 2024 overpayment applied. */
+  /* Exception 4: no 2024 CA tax liability and a full 12-month 2024 tax year (when priorYear is undefined). */
+  noPriorYearTaxLiability?: boolean;
+  /* Line 11 less line 5: estimated tax paid on or before January 15, 2026, applied 2024 overpayment, and K-1 estimated tax. */
   paymentsByDueDate: number;
   filedAndPaidByMarch2: boolean;
   /* Line 13: the day the underpayment was paid; undefined means April 15, 2026. */
@@ -99,6 +101,7 @@ export type NoPenaltyReason =
   | "line_9_under_limit"
   | "no_underpayment"
   | "filed_and_paid_by_march_2"
+  | "no_prior_year_tax_liability"
   | "prior_year_tax_less_withholding_under_limit";
 
 export interface Form5805FLines {
@@ -158,8 +161,10 @@ function requiredPayment(inputs: Form5805FInputs, line4: number, line9: number |
 }
 
 /*
- * Exceptions 1 and 2 (ca-5805f-inst-2025::sec::d-exceptions-to-the-penalty::b01).
- * Exception 3 is line 9's stop; exception 4 (no 2024 tax) is a line 9 of 0.
+ * Exceptions 1, 2 and 4 (ca-5805f-inst-2025::sec::d-exceptions-to-the-penalty::b01).
+ * Exception 3 is line 9's stop; exception 4 (no 2024 tax liability for a full
+ * 12-month 2024 tax year) applies either through line 9 = 0 when a 2024 return
+ * was filed, or through noPriorYearTaxLiability when none was filed.
  *
  * DECISION (2026-11-26, by the author): exception 1's last day. The FTB 5805F
  * instructions: "You file your 2025 tax return and pay the full amount of tax
@@ -171,6 +176,7 @@ function requiredPayment(inputs: Form5805FInputs, line4: number, line9: number |
  */
 function exceptionOf(inputs: Form5805FInputs): NoPenaltyReason | undefined {
   if (inputs.filedAndPaidByMarch2) return "filed_and_paid_by_march_2";
+  if (inputs.noPriorYearTaxLiability) return "no_prior_year_tax_liability";
   const prior = inputs.priorYear;
   if (prior?.withholding === undefined) return undefined;
   return prior.taxLessLumpSum - prior.withholding < limitOf(inputs)

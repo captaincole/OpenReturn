@@ -61,6 +61,15 @@ export const PRIOR_YEAR_KEYS = {
    */
   caNoTwelveMonthReturn: "prior_year.ca_no_twelve_month_return",
   /*
+   * Asked only when prior_year.ca_no_twelve_month_return is true: true when,
+   * for 2024, the filer had no California tax liability and the 2024 tax year
+   * was (or would have been, had a return been required) a full 12 months
+   * (ca-5805f-inst-2025::sec::d-exceptions-to-the-penalty::b01, Exception 4;
+   * R&TC 19136(c)(2)). Unlike federal prior_year.no_liability_full_year_resident,
+   * there is no U.S. citizenship or residency prong.
+   */
+  caNoLiabilityFullYear: "prior_year.ca_no_liability_full_year",
+  /*
    * Form 1116 line 10: unused foreign tax from earlier years that may be carried
    * to 2025 in the category, a number (0 when none). It is Schedule B (Form 1116)
    * line 3, column (xiv) (irs-1116-inst-2025::sec::part-iii-figuring-the-credit::b01).
