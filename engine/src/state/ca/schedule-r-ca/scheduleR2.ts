@@ -62,12 +62,6 @@ const methodChange =
     return typeof text === "string" ? splitAtSpace(text)[part] : undefined;
   };
 
-/* Line 5b is asked after a "Yes" on line 5a (ca-100-sched-r-inst-2025::sec::line-5b::b01). */
-const afterApproximation =
-  (rule: Rule): Rule =>
-  (form, info) =>
-    answers(info)?.reasonableApproximationUsed === true ? rule(form, info) : undefined;
-
 /* A box at the end of a question line with room for a word: the text goes on the full line below it. */
 const blank: Rule = () => undefined;
 
@@ -93,9 +87,11 @@ export const SCHEDULE_R2 = {
     true,
     "approximationDescription",
   ),
-  "3.r2.5b_approximation_method_changed": afterApproximation(box("approximationMethodChanged")),
-  "3.r2.5b_new_method_description": afterApproximation(
-    explanation("approximationMethodChanged", true, "newMethodDescription"),
+  "3.r2.5b_approximation_method_changed": box("approximationMethodChanged"),
+  "3.r2.5b_new_method_description": explanation(
+    "approximationMethodChanged",
+    true,
+    "newMethodDescription",
   ),
   "3.r2.6_items_treated_consistently": box("itemsTreatedConsistently"),
   "3.r2.6_consistency_explanation": explanation(

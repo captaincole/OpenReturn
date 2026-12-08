@@ -102,7 +102,8 @@ const contextOf = (form: Form, info: Info): ColumnEContext => ({
 
 /*
  * A line of the taxpayer's amounts: the figure the instructions give for it
- * in this case (figuredColumnE.ts), else the stated amount. With none, a line
+ * in this case (figuredColumnE.ts), then Schedule R line 18b when Schedule R
+ * targets the line (fromScheduleR), else the stated amount. With none, a line
  * with no column D amount is blank; a line the form asks for waits for its
  * answer; any other line is a gap, because a blank would read as no
  * California income.
@@ -110,8 +111,10 @@ const contextOf = (form: Form, info: Info): ColumnEContext => ({
 function statedLine(form: Form, info: Info, line: CaStatedAmountLine): ColumnE {
   const figured = figuredColumnE(line, contextOf(form, info));
   if (figured !== undefined) return figured;
+  const scheduleR = fromScheduleR(form, info, line);
+  if (scheduleR !== undefined) return scheduleR;
   const stated = info.californiaAmounts?.[line];
-  if (stated !== undefined) return checkedAgainstScheduleR(info, line, roundDollars(stated));
+  if (stated !== undefined) return { kind: "amount", value: roundDollars(stated) };
   const total = columnDOf(form, line);
   if (total === undefined || total === 0) return { kind: "blank" };
   if (info.californiaAmountLinesAsked?.includes(line)) return { kind: "waits" };
@@ -123,21 +126,35 @@ function statedLine(form: Form, info: Info, line: CaStatedAmountLine): ColumnE {
   };
 }
 
+const SCHEDULE_R_LINE_18B = "schedule-r-ca.0.line.18b_business_income_apportioned_ca";
+
 /*
- * A stated amount that Schedule R also figures: "Nonresidents or part-year
+ * A line that Schedule R (California) targets: "Nonresidents or part-year
  * residents should enter the amount from line 18b on Schedule CA (540NR),
  * Part II, Section B, line 3 or line 5, column E"
- * (ca-100-sched-r-inst-2025::sec::b-individuals::b01). When the two differ,
- * the line is a gap that names both (decision schedule-r-ca-3, in
- * schedule-r-ca/resolveInfo.ts, says when the check runs).
+ * (ca-100-sched-r-inst-2025::sec::b-individuals::b01). Reads Schedule R copy 0
+ * line 18b through the form accessor when copy 0 targets this line (so
+ * gapsOnRead carries form-level gaps too), propagates any gap or incomplete
+ * state regardless of residency or other businesses, transfers line 18b onto
+ * line 3 when every Schedule C on a nonresident return has a Schedule R, and
+ * emits a named gap when column E disagrees or cannot be verified against
+ * line 18b (decision schedule-r-ca-3, in schedule-r-ca/resolveInfo.ts).
  */
-function checkedAgainstScheduleR(info: Info, line: CaStatedAmountLine, stated: number): ColumnE {
-  const apportioned = info.scheduleRCaColumnE?.[line];
-  if (apportioned === undefined || apportioned === stated) return { kind: "amount", value: stated };
+function fromScheduleR(form: Form, info: Info, line: CaStatedAmountLine): ColumnE | undefined {
+  const entry = info.scheduleRCaColumnE?.[line];
+  if (entry === undefined) return undefined;
+  const firstCopy = entry.hasFirstCopy ? form[SCHEDULE_R_LINE_18B] : undefined;
+  if (entry.kind === "gap") return { kind: "gap", gap: unsupported(entry.reason) };
+  if (entry.kind === "waits") return { kind: "waits" };
+  if (entry.hasFirstCopy && typeof firstCopy !== "number") return { kind: "waits" };
+  const stated = info.californiaAmounts?.[line];
+  if (stated === undefined) return { kind: "amount", value: entry.value };
+  const rounded = roundDollars(stated);
+  if (rounded === entry.value) return { kind: "amount", value: entry.value };
   return {
     kind: "gap",
     gap: unsupported(
-      `Column E of line ${line} is stated as ${stated} (fact ${caCaliforniaAmountKey(line)}), but Schedule R (California) line 18b apportions ${apportioned} of the business income to California; the two must agree.`,
+      `Column E of line ${line} is stated as ${rounded} (fact ${caCaliforniaAmountKey(line)}), but Schedule R (California) line 18b apportions ${entry.value} of the business income to California; the two must agree.`,
     ),
   };
 }

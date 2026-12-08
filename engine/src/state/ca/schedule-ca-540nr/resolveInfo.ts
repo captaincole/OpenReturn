@@ -41,6 +41,7 @@ import { files540NR } from "../540nr/mustFile.js";
 import { untaxedDistributions } from "../5870a/copies.js";
 import { resolveScheduleD540NRInfo } from "../schedule-d-540nr/resolveInfo.js";
 import { militaryPayAnswer } from "../schedule-p-540nr/returnAnswers.js";
+import { resolveScheduleRCaInfo } from "../schedule-r-ca/resolveInfo.js";
 import { nonresidentAllYear } from "./figuredColumnE.js";
 import type { ScheduleCa540NRFilingInfo } from "./filingInfo.js";
 
@@ -127,6 +128,7 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
     filingStatusOf(inputs) === "married_filing_jointly",
   );
   const untaxedTrust = untaxedDistributions(inputs);
+  const scheduleRColumnE = resolveScheduleRCaInfo(inputs).scheduleRCaColumnE;
   const asked: Array<[CaStatedAmountLine, boolean]> = [
     ["1a", wagesOnLine1a(inputs)],
     // Line 1e: dependent care benefits in W-2 box 10 (Form 2441 line 26).
@@ -147,7 +149,10 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
         sumInvestmentBox(inputs, "box2a", isDividendFactKey) > 0 ||
         files(resolveScheduleD540NRInfo(inputs), "schedule-d-540nr"),
     ],
-    ["b3", files(resolveScheduleCInfo(inputs), "schedule-c")],
+    [
+      "b3",
+      files(resolveScheduleCInfo(inputs), "schedule-c") && scheduleRColumnE?.b3?.kind !== "amount",
+    ],
     ["b4", files(resolve4797Info(inputs), "form-4797")],
     ["b5", files(resolveScheduleEInfo(inputs), "schedule-e")],
     ["b6", files(resolveScheduleFInfo(inputs), "schedule-f")],
