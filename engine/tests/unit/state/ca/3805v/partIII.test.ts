@@ -76,6 +76,37 @@ describe("prior year rows", () => {
     const lines = priorYearLines([GEN_2020, second], 68500, false);
     expect(lines.rows.map((row) => row.used)).toEqual([68000, 500]);
   });
+  it("3805v-F11: suspended return disallows footnote ** disaster codes 47, 48, and 52 (Rim Fire)", () => {
+    for (const [yearOfLoss, code] of [
+      [2011, "47"],
+      [2011, "48"],
+      [2013, "52"],
+    ] as const) {
+      const row: CaNolCarryoverRow = {
+        yearOfLoss,
+        code,
+        type: "DIS",
+        initialLoss: 50000,
+        carryoverFrom2024: 50000,
+      };
+      const lines = priorYearLines([row], 500000, true);
+      expect(lines.disasterUsed).toBe(0);
+      expect(lines.rows[0]).toMatchObject({ used: 0, balance: 500000, carryForward: 50000 });
+    }
+  });
+
+  it("3805v-F11: non-suspended return still allows footnote ** disaster codes", () => {
+    const rimFire: CaNolCarryoverRow = {
+      yearOfLoss: 2013,
+      code: "52",
+      type: "DIS",
+      initialLoss: 50000,
+      carryoverFrom2024: 50000,
+    };
+    const lines = priorYearLines([rimFire], 500000, false);
+    expect(lines.disasterUsed).toBe(50000);
+    expect(lines.rows[0]).toMatchObject({ used: 50000, balance: 450000, carryForward: 0 });
+  });
 });
 
 describe("rows the engine cannot use", () => {
@@ -88,6 +119,35 @@ describe("rows the engine cannot use", () => {
     [{ ...GEN_2020, yearOfLoss: 2025 }, NOT_PRIOR_YEAR_GAP],
   ])("%o", (row, gap) => {
     expect(carryoverRowGap(row)).toBe(gap);
+  });
+
+  it("3805v-F11: gaps uncoded 2011–2013 DIS rows and Code 49 (R&TC § 17207.7)", () => {
+    expect(
+      carryoverRowGap({
+        yearOfLoss: 2012,
+        type: "DIS",
+        initialLoss: 20000,
+        carryoverFrom2024: 20000,
+      }),
+    ).toBeDefined();
+    expect(
+      carryoverRowGap({
+        yearOfLoss: 2011,
+        code: "49",
+        type: "DIS",
+        initialLoss: 20000,
+        carryoverFrom2024: 20000,
+      }),
+    ).toBeDefined();
+    // 2014+ DIS row without a code is still allowed (all 2014+ declared disasters have R&TC § 17207.14(c) exemption).
+    expect(
+      carryoverRowGap({
+        yearOfLoss: 2018,
+        type: "DIS",
+        initialLoss: 20000,
+        carryoverFrom2024: 20000,
+      }),
+    ).toBeUndefined();
   });
 });
 
