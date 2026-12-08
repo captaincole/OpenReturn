@@ -24,6 +24,10 @@ import { gapOf, isGap4197 } from "./lines.js";
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
+/* The own FTB 3820 files, so FTB 4197's CBIS row reports its line 6 and line 10a. */
+export const highRoadOwnFormFiles = (inputs: ResolverInputs): boolean =>
+  resolve3820Info(inputs).highRoadOwn !== undefined;
+
 /* The own form's line 6; 0 with no own FTB 3820, undefined while it waits. */
 export function highRoadGenerated(inputs: ResolverInputs): Figure4197 {
   const info = resolve3820Info(inputs);

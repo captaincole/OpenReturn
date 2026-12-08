@@ -375,6 +375,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-4197.0.part1.1_credits_generated_col_c": 74121,
       // Line 1. (d) Credits claimed/used this year.
       "form-4197.0.part1.1_credits_claimed_used_col_d": 11160,
+      // Part II, Line 1. (d) Credits from PTE (Harbor Light Dispensary LP, FTB 3820 copy 1).
+      "form-4197.0.part2.1_credits_from_pte_col_d": 3413,
+      // Part II, Line 1. (e) Credits claimed/used this year.
+      "form-4197.0.part2.1_credits_claimed_used_col_e": 0,
+    },
+    renderedText: {
+      "form-4197.0.part2.1_pte_code_col_a": "CBIS",
     },
   },
 };

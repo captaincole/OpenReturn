@@ -11,10 +11,21 @@ import {
 import { spousePropertiesOnReturn } from "../../../federal/rentals/passive.js";
 import { sum } from "../../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
-import { cannabisEquityGenerated, cannabisEquityOwnFormFiles } from "../3821/resolveInfo.js";
+import { highRoadCreditFactKeys, resolve3820Info } from "../3820/resolveInfo.js";
+import {
+  cannabisEquityCreditFactKeys,
+  cannabisEquityGenerated,
+  cannabisEquityOwnFormFiles,
+  resolve3821Info,
+} from "../3821/resolveInfo.js";
 import { cannabisActivityDeductions } from "./cannabisActivities.js";
 import type { Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
-import { deductionsLessHighRoad, highRoadGenerated, withHighRoad } from "./highRoadCredit.js";
+import {
+  deductionsLessHighRoad,
+  highRoadGenerated,
+  highRoadOwnFormFiles,
+  withHighRoad,
+} from "./highRoadCredit.js";
 import {
   cannabisDeductionsTotal,
   creditsClaimedUsed,
@@ -27,6 +38,8 @@ import {
 const MUST_FILE_KEY = "decisions.scope.must_file_4197";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
 const MUST_FILE_540NR_KEY = "decisions.scope.must_file_540nr";
+const MUST_FILE_3820_KEY = "decisions.scope.must_file_3820";
+const MUST_FILE_3821_KEY = "decisions.scope.must_file_3821";
 
 const isAmount = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
@@ -54,7 +67,11 @@ function cannabisRow(
   joint: boolean,
   activities: Array<CaTaxExpenditureFact<CaCannabisActivityFactValue>>,
 ) {
-  if (activities.length === 0) return { row: undefined, unlinkedKeys: [] };
+  const hasOwnEquity = cannabisEquityOwnFormFiles(inputs);
+  const hasOwnHighRoad = highRoadOwnFormFiles(inputs);
+  if (activities.length === 0 && !hasOwnEquity && !hasOwnHighRoad) {
+    return { row: undefined, unlinkedKeys: [] };
+  }
   const figures = cannabisActivityDeductions(inputs, joint, activities);
   const generated = statedDollars(sum(...activities.map((each) => each.value.creditsGenerated)));
   const used = statedDollars(sum(...activities.map((each) => each.value.creditsClaimedUsed)));
@@ -65,20 +82,33 @@ function cannabisRow(
    */
   const row: Omit<PartIRow, "code"> = {
     deductions: deductionsLessHighRoad(cannabisDeductionsTotal(figures.deductions), inputs),
-    creditsGenerated: withHighRoad(generated + equity, highRoadGenerated(inputs)),
+    creditsGenerated: withHighRoad(
+      equity === undefined ? undefined : generated + equity,
+      highRoadGenerated(inputs),
+    ),
     creditsClaimedUsed: creditsClaimedUsed(generated, used),
-    ...(cannabisEquityOwnFormFiles(inputs) ? { claimedIsCannabisEquity: true } : {}),
+    ...(hasOwnEquity ? { claimedIsCannabisEquity: true } : {}),
   };
   return { row, unlinkedKeys: figures.unlinkedKeys };
 }
 
-/* One Part II row for each pass-through entity, in the order recorded. */
-function passThroughRows(entities: Array<CaTaxExpenditureFact<CaCannabisPassThroughFactValue>>): {
+const slugOf = (key: string) => key.slice(key.indexOf(".") + 1);
+const normalizeName = (name: string | undefined) => name?.trim().toLowerCase();
+
+/*
+ * One Part II row for each pass-through entity, in the order recorded, plus
+ * any unlinked FTB 3821 or FTB 3820 pass-through credit form whose entity is
+ * not already recorded as a ca_cannabis_pass_through.* fact.
+ */
+function passThroughRows(
+  inputs: ResolverInputs,
+  entities: Array<CaTaxExpenditureFact<CaCannabisPassThroughFactValue>>,
+): {
   rows: PartIIRow[];
   malformedKeys: string[];
 } {
   const valid = entities.filter((entity) => isAmount(entity.value?.deductionsFromPte));
-  const rows = valid.map(({ value }) => {
+  const statedRows: PartIIRow[] = valid.map(({ value }) => {
     const deductions = statedDollars(value.deductionsFromPte);
     const credits = statedDollars(value.creditsFromPte);
     return {
@@ -89,10 +119,51 @@ function passThroughRows(entities: Array<CaTaxExpenditureFact<CaCannabisPassThro
       creditsClaimedUsed: creditsClaimedUsed(credits, statedDollars(value.creditsClaimedUsed)),
     };
   });
+  const coveredSlugs = new Set(entities.map((entity) => slugOf(entity.key)));
+  const coveredNames = new Set(
+    entities
+      .map((entity) => normalizeName(entity.value?.entityName))
+      .filter((name): name is string => name !== undefined && name !== ""),
+  );
+  const isCovered = (factKey: string, name: string | undefined) => {
+    if (coveredSlugs.has(slugOf(factKey))) return true;
+    const normalized = normalizeName(name);
+    return normalized !== undefined && coveredNames.has(normalized);
+  };
+  const equityInfo = resolve3821Info(inputs);
+  const equityRows: PartIIRow[] = (equityInfo.cannabisEquityForms ?? []).flatMap(
+    (form, formIndex) => {
+      if (form.kind !== "pass_through" || isCovered(form.factKey, form.licenseeName)) return [];
+      return [
+        {
+          code: CA_CANNABIS_CODE,
+          creditsFromPte:
+            form.passThroughCredit === undefined
+              ? undefined
+              : statedDollars(form.passThroughCredit),
+          claimedFrom: { kind: "3821", formIndex },
+        },
+      ];
+    },
+  );
+  const highRoadInfo = resolve3820Info(inputs);
+  const highRoadOffset = highRoadInfo.highRoadOwn !== undefined ? 1 : 0;
+  const highRoadRows: PartIIRow[] = (highRoadInfo.highRoadPassThrough ?? []).flatMap(
+    (form, index) => {
+      if (isCovered(form.factKey, form.entityName)) return [];
+      return [
+        {
+          code: CA_CANNABIS_CODE,
+          creditsFromPte: form.credit === undefined ? undefined : statedDollars(form.credit),
+          claimedFrom: { kind: "3820", formIndex: highRoadOffset + index },
+        },
+      ];
+    },
+  );
   const malformedKeys = entities
     .filter((entity) => !valid.includes(entity))
     .map((entity) => entity.key);
-  return { rows, malformedKeys };
+  return { rows: [...statedRows, ...equityRows, ...highRoadRows], malformedKeys };
 }
 
 /*
@@ -116,12 +187,22 @@ export function resolve4197Info(inputs: ResolverInputs): Form4197FilingInfo {
   const exclusionPart = exclusionRows(exclusions.items);
   const activities = getCaCannabisActivityFacts(inputs.facts);
   const entities = getCaCannabisPassThroughFacts(inputs.facts);
+  const equityTriggers =
+    resolve3821Info(inputs).mustFile?.["form-3821"]?.value === true
+      ? cannabisEquityCreditFactKeys(inputs)
+      : [];
+  const highRoadTriggers =
+    resolve3820Info(inputs).mustFile?.["form-3820"]?.value === true
+      ? highRoadCreditFactKeys(inputs)
+      : [];
   const triggers = [
     ...getCaTaxExpenditureExclusionFacts(inputs.facts)
       .filter((fact) => isAmount(fact.value?.amount) && fact.value.amount > 0)
       .map((fact) => fact.key),
     ...activities.map((fact) => fact.key),
     ...entities.map((fact) => fact.key),
+    ...equityTriggers,
+    ...highRoadTriggers,
   ];
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
@@ -130,7 +211,12 @@ export function resolve4197Info(inputs: ResolverInputs): Form4197FilingInfo {
         rule: `fallback: a California return (${filesCalifornia}) with ${triggers.length} tax expenditure item(s)`,
         value: filesCalifornia && triggers.length > 0,
         triggeredByFactKeys: triggers,
-        triggeredByDecisionKeys: [MUST_FILE_540_KEY, MUST_FILE_540NR_KEY],
+        triggeredByDecisionKeys: [
+          MUST_FILE_540_KEY,
+          MUST_FILE_540NR_KEY,
+          MUST_FILE_3821_KEY,
+          MUST_FILE_3820_KEY,
+        ],
       },
     ],
   });
@@ -138,7 +224,7 @@ export function resolve4197Info(inputs: ResolverInputs): Form4197FilingInfo {
     return { mustFile: { "form-4197": resolution }, missingInputs: { "form-4197": [] } };
   }
   const cannabis = cannabisRow(inputs, joint, activities);
-  const passThrough = passThroughRows(entities);
+  const passThrough = passThroughRows(inputs, entities);
   return {
     mustFile: { "form-4197": resolution },
     /* A fact that cannot be read, or a cannabis activity that names no business or farm on the return. */

@@ -6,15 +6,35 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  BUSINESS_INTEREST_LIMIT_KEY,
+  CA_AG_TRANSPORT_KEYS,
+  CA_CANNABIS_EQUITY_KEYS,
+  CA_DISABLED_ACCESS_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
+  CA_FILING_STATUS_KEY,
+  CA_FRESH_FRUIT_KEYS,
+  CA_HIGH_ROAD_CANNABIS_KEYS,
+  CA_HOMELESS_HIRING_KEYS,
+  CA_RESEARCH_CREDIT_KEYS,
+  DISABLED_ACCESS_KEYS,
+  makeBusinessFactKey,
   makeCaCannabisActivityFactKey,
+  makeCaCannabisEquityPassThroughFactKey,
   makeCaCannabisPassThroughFactKey,
+  makeCaFreshFruitDonationFactKey,
+  makeCaHighRoadCannabisPassThroughFactKey,
   makeCaTaxExpenditureExclusionFactKey,
+  makeDisabledAccessFactKey,
+  makeEnergyEfficientBuildingFactKey,
   makeFarmFactKey,
+  makeSmallEmployerPlanFactKey,
+  makeWorkOpportunityEmployeeFactKey,
+  SPOUSE_KEYS,
   type BusinessFactValue,
   type FarmFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
+import { EVIDENCE_SPLIT_GAP } from "../../../../../src/federal/schedule-c/vehicles.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { getFormSpec } from "../../../../../src/registry.js";
 import { form4197Bindings } from "../../../../../src/state/ca/4197/bindings.js";
@@ -80,10 +100,10 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const form = result.forms.get(formId);
     return form?.mustFile.ok ? form.mustFile.value : undefined;
   };
-  const field = (id: string) =>
-    result.forms.get(FORM)?.fields.find((each) => each.fieldId === `${FORM}.${id}`)?.result;
-  const value = (id: string) => {
-    const found = field(id);
+  const field = (id: string, formId = FORM) =>
+    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+  const value = (id: string, formId = FORM) => {
+    const found = field(id, formId);
     return found?.ok ? found.value : undefined;
   };
   const missing = result.forms.get(FORM)?.missingInputs ?? [];
@@ -100,6 +120,8 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
   return { files, field, value, missing, others, info: result.filingInfo };
 }
 
+const isGap = (result: unknown) =>
+  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason;
 
 describe("FTB 4197 who files", () => {
@@ -279,5 +301,492 @@ describe("FTB 4197 Part II", () => {
     const run = evaluate(withFacts({ [ASSAY_KEY]: { entityName: "Delta Assay Partners" } }));
     expect(run.missing).toContain(ASSAY_KEY);
     expect(run.value("0.part2.1_deductions_from_pte_col_b")).toBe(23500);
+  });
+});
+
+describe("law audit: 4197-F1 (RDP joint-return header name)", () => {
+  it("prints both partners' names on a joint California RDP return filed single federally", () => {
+    const facts: TaxFactRow[] = [
+      ...base.facts,
+      row(CA_FILING_STATUS_KEY, "married_filing_jointly", "filing_status"),
+      row(SPOUSE_KEYS.firstName, "Darin", "identity"),
+      row(SPOUSE_KEYS.lastName, "Taborwin", "identity"),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("0.header.name_on_return")).toBe("Weiramon Taborwin & Darin Taborwin");
+  });
+});
+
+describe("law audit: 4197-F2 (FTB 3821/3820 facts trigger FTB 4197 and populate Part I / Part II)", () => {
+  const without4197 = base.facts.filter((fact) => !is4197Fact(fact.key));
+
+  it("triggers FTB 4197 and emits a Part I CBIS row for an own FTB 3821 without a cannabis activity fact", () => {
+    const run = evaluate([
+      ...without4197,
+      row(
+        CA_CANNABIS_EQUITY_KEYS.licensee,
+        {
+          licenseeName: "Taborwin Analytical Lab",
+          licenseNumber: "C8-0004197-LIC",
+          feeReliefApprovedForPeriod: true,
+        },
+        "state_local_tax",
+      ),
+      row(CA_CANNABIS_EQUITY_KEYS.carryover, 0),
+    ]);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.value("0.part1.1_expenditure_code_col_a")).toBe("CBIS");
+    expect(run.value("0.part1.1_deductions_claimed_col_b")).toBeUndefined();
+    expect(run.value("0.part1.1_credits_generated_col_c")).toBe(10000);
+    expect(run.value("0.part1.1_credits_claimed_used_col_d")).toBe(
+      run.value("0.line.5a_credit_claimed", "form-3821"),
+    );
+  });
+
+  it("triggers FTB 4197 and emits a Part I CBIS row for an own FTB 3820 carryover without a cannabis activity fact", () => {
+    const run = evaluate([...without4197, row(CA_HIGH_ROAD_CANNABIS_KEYS.carryover, 4200)]);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.value("0.part1.1_expenditure_code_col_a")).toBe("CBIS");
+    expect(run.value("0.part1.1_deductions_claimed_col_b")).toBeUndefined();
+    expect(run.value("0.part1.1_credits_generated_col_c")).toBe(0);
+    expect(run.value("0.part1.1_credits_claimed_used_col_d")).toBe(
+      run.value("0.line.10a_credit_claimed", "form-3820"),
+    );
+  });
+
+  it("triggers FTB 4197 and emits a Part II row for an unlinked FTB 3821 pass-through credit fact", () => {
+    const run = evaluate([
+      ...without4197,
+      row(
+        makeCaCannabisEquityPassThroughFactKey("emerald-tide"),
+        {
+          licenseeName: "Emerald Tide Collective LP",
+          licenseNumber: "C11-0000821-LIC",
+          credit: 2500,
+          carryover: 0,
+        },
+        "state_local_tax",
+      ),
+    ]);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.value("0.part1.1_expenditure_code_col_a")).toBeUndefined();
+    expect(run.value("0.part2.1_pte_code_col_a")).toBe("CBIS");
+    expect(run.value("0.part2.1_deductions_from_pte_col_b")).toBeUndefined();
+    expect(run.value("0.part2.1_deductions_claimed_col_c")).toBeUndefined();
+    expect(run.value("0.part2.1_credits_from_pte_col_d")).toBe(2500);
+    expect(run.value("0.part2.1_credits_claimed_used_col_e")).toBe(
+      run.value("0.line.5a_credit_claimed", "form-3821"),
+    );
+  });
+
+  it("triggers FTB 4197 and emits a Part II row for an unlinked FTB 3820 pass-through credit fact", () => {
+    const run = evaluate([
+      ...without4197,
+      row(
+        makeCaHighRoadCannabisPassThroughFactKey("harbor-light"),
+        {
+          entityName: "Harbor Light Dispensary LP",
+          entityId: "202210738820",
+          licenseNumber: "C10-0007310-LIC",
+          tcrConfirmationNumber: "38207310",
+          credit: 3412.6,
+          carryover: 0,
+        },
+        "state_local_tax",
+      ),
+    ]);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.value("0.part1.1_expenditure_code_col_a")).toBeUndefined();
+    expect(run.value("0.part2.1_pte_code_col_a")).toBe("CBIS");
+    expect(run.value("0.part2.1_deductions_from_pte_col_b")).toBeUndefined();
+    expect(run.value("0.part2.1_deductions_claimed_col_c")).toBeUndefined();
+    expect(run.value("0.part2.1_credits_from_pte_col_d")).toBe(3413);
+    expect(run.value("0.part2.1_credits_claimed_used_col_e")).toBe(
+      run.value("0.line.10a_credit_claimed", "form-3820"),
+    );
+  });
+
+  it("does not duplicate a Part II row when a ca_cannabis_pass_through fact already covers the entity", () => {
+    const run = evaluate([
+      ...base.facts,
+      row(
+        makeCaCannabisEquityPassThroughFactKey(ASSAY_ID),
+        {
+          licenseeName: "Delta Assay Partners",
+          licenseNumber: "C11-0000419-LIC",
+          credit: 2500,
+          carryover: 0,
+        },
+        "state_local_tax",
+      ),
+    ]);
+    expect(run.value("0.part2.1_pte_code_col_a")).toBe("CBIS");
+    expect(run.value("0.part2.2_pte_code_col_a")).toBe("CBIS");
+    expect(run.value("0.part2.3_pte_code_col_a")).toBeUndefined();
+  });
+});
+
+describe("law audit: 4197-F3 (held Schedule C line 28 propagates gap or waits instead of $0)", () => {
+  const secondLabKey = makeBusinessFactKey("second-lab");
+  const secondLabActivityKey = makeCaCannabisActivityFactKey("second-lab");
+  const secondLab: BusinessFactValue = {
+    ...LAB,
+    name: "Second Lab",
+    expenses: { supplies: 5000 },
+  };
+  const twoLabs = [
+    ...base.facts,
+    row(secondLabKey, secondLab, "self_employment"),
+    row(secondLabActivityKey, { businessKey: secondLabKey, creditsGenerated: 0 }),
+  ];
+
+  it("propagates a Form 8990 business interest gap on column (b) instead of coercing line 28 to $0", () => {
+    const run = evaluate([
+      ...twoLabs,
+      row(BUSINESS_INTEREST_LIMIT_KEY, {
+        averageAnnualGrossReceipts: 500000,
+        taxShelter: false,
+        priorYearCarryforward: 1000,
+        carryforwardBusinessKey: "business.nonexistent",
+      }),
+    ]);
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+    expect(reasonOf(run.field("0.part1.1_deductions_claimed_col_b"))).toContain("Form 8990");
+  });
+
+  it("waits on column (b) while a Form 8990 business interest hold waits instead of coercing line 28 to $0", () => {
+    const largeLab: BusinessFactValue = {
+      ...LAB,
+      grossReceipts: 35_000_000,
+      expenses: { ...LAB.expenses, otherInterest: 10000 },
+    };
+    const run = evaluate(withFacts({ [LAB_KEY]: largeLab }, twoLabs));
+    expect(run.value("0.part1.1_deductions_claimed_col_b")).toBeUndefined();
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(false);
+  });
+
+  it("propagates carAndTruckGap (split substantiation evidence) on column (b) instead of coercing line 28 to $0", () => {
+    const splitVehicles: BusinessFactValue = {
+      ...LAB,
+      expenses: { ...LAB.expenses, carAndTruck: 5000 },
+      vehicles: [
+        {
+          placedInService: "2024-01-15",
+          businessMiles: 3000,
+          commutingMiles: 0,
+          otherMiles: 500,
+          standardMileageRate: false,
+          depreciated: false,
+          hasEvidence: true,
+          evidenceIsWritten: true,
+        },
+        {
+          placedInService: "2024-03-01",
+          businessMiles: 2000,
+          commutingMiles: 0,
+          otherMiles: 200,
+          standardMileageRate: false,
+          depreciated: false,
+          hasEvidence: false,
+        },
+      ],
+    };
+    const run = evaluate(withFacts({ [LAB_KEY]: splitVehicles }, twoLabs));
+    expect(reasonOf(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(EVIDENCE_SPLIT_GAP);
+  });
+
+  it("waits on column (b) when fleetRateNotAllowed holds line 9 instead of coercing line 28 to $0", () => {
+    const vehicle = {
+      placedInService: "2024-01-15",
+      businessMiles: 1000,
+      commutingMiles: 0,
+      otherMiles: 0,
+      standardMileageRate: true,
+      hasEvidence: true,
+      evidenceIsWritten: true,
+    };
+    const fleetLab: BusinessFactValue = {
+      ...LAB,
+      vehicles: [vehicle, vehicle, vehicle, vehicle, vehicle],
+      fiveOrMoreVehiclesAtOnce: true,
+    };
+    const run = evaluate(withFacts({ [LAB_KEY]: fleetLab }, twoLabs));
+    expect(run.value("0.part1.1_deductions_claimed_col_b")).toBeUndefined();
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(false);
+  });
+
+  it("propagates business.wageCreditGap on column (b) when Form 5884 is declined with targeted employee facts", () => {
+    const withWages: BusinessFactValue = {
+      ...LAB,
+      expenses: { ...LAB.expenses, wages: 20000 },
+    };
+    const facts = [
+      ...withFacts({ [LAB_KEY]: withWages }, twoLabs),
+      row(
+        makeWorkOpportunityEmployeeFactKey("emp1"),
+        {
+          name: "Alex Hire",
+          activityKey: LAB_KEY,
+          targetedGroup: "tanf",
+          hoursWorked: 500,
+          firstYearWages: 6000,
+        },
+        "self_employment",
+      ),
+    ];
+    const run = evaluate(facts, withDecision("decisions.scope.must_file_5884", false));
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+  });
+});
+
+describe("law audit: 4197-F4 (Schedule C stated californiaDepreciation)", () => {
+  it("applies business.californiaDepreciation when depreciation is stated via expenses.depreciation", () => {
+    const lowerCa = evaluate(
+      withFacts({
+        [LAB_KEY]: {
+          ...LAB,
+          expenses: { ...LAB.expenses, depreciation: 10000 },
+          californiaDepreciation: 6000,
+        },
+      }),
+    );
+    expect(lowerCa.value("0.part1.1_deductions_claimed_col_b")).toBe(78000 + 6000);
+
+    const higherCa = evaluate(
+      withFacts({
+        [LAB_KEY]: {
+          ...LAB,
+          expenses: { ...LAB.expenses, depreciation: 10000 },
+          californiaDepreciation: 12000,
+        },
+      }),
+    );
+    expect(higherCa.value("0.part1.1_deductions_claimed_col_b")).toBe(78000 + 12000);
+  });
+
+  it("waits on column (b) when expenses.depreciation > 0 and californiaDepreciation is omitted", () => {
+    const run = evaluate(
+      withFacts({
+        [LAB_KEY]: {
+          ...LAB,
+          expenses: { ...LAB.expenses, depreciation: 10000 },
+        },
+      }),
+    );
+    expect(run.value("0.part1.1_deductions_claimed_col_b")).toBeUndefined();
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(false);
+  });
+});
+
+describe("law audit: 4197-F5 (Schedule CA lines 3 and 6 deduction adjustments guarded)", () => {
+  const farmKey = makeFarmFactKey("cannabis-farm");
+  const baseFarm: Partial<FarmFactValue> = {
+    owner: "taxpayer",
+    activity: "Cannabis nursery",
+    accountingMethod: "cash",
+    materiallyParticipated: true,
+    productSales: 30000,
+    expenses: { seedsAndPlants: 2000, supplies: 5000, pensionAndProfitSharing: 4000 },
+  };
+  const farmFacts = withFacts({ [farmKey]: baseFarm, [ACTIVITY_KEY]: { farmKey } });
+
+  it("guards FTB 3831 Homeless Hiring Tax Credit deduction reduction on Schedule C and Schedule F", () => {
+    const hhtcBusiness = (wagesDeductedOn: "schedule_c" | "schedule_f") => [
+      row(
+        CA_HOMELESS_HIRING_KEYS.business,
+        {
+          owner: "taxpayer",
+          wagesDeductedOn,
+          eligibleIndividuals: [
+            { name: "Sam Worker", hoursWorked: 600, tentativeCreditReservation: true },
+          ],
+        },
+        "self_employment",
+      ),
+      row(CA_HOMELESS_HIRING_KEYS.carryover, 0),
+    ];
+    const onC = evaluate([...base.facts, ...hhtcBusiness("schedule_c")]);
+    expect(isGap(onC.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+
+    const onF = evaluate([...farmFacts, ...hhtcBusiness("schedule_f")]);
+    expect(isGap(onF.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+
+    const waitingC = evaluate([
+      ...base.facts,
+      row(
+        CA_HOMELESS_HIRING_KEYS.business,
+        { owner: "taxpayer", wagesDeductedOn: "schedule_c", eligibleIndividuals: [] },
+        "self_employment",
+      ),
+    ]);
+    expect(waitingC.value("0.part1.1_deductions_claimed_col_b")).toBeUndefined();
+    expect(isGap(waitingC.field("0.part1.1_deductions_claimed_col_b"))).toBe(false);
+  });
+
+  it("guards FTB 3547 Donated Ag Products Transportation Credit deduction reduction on Schedule C and Schedule F", () => {
+    const agTransport = (deductedOn: "schedule_c" | "schedule_f") => [
+      row(
+        CA_AG_TRANSPORT_KEYS.costs,
+        { method: "actual", actualCosts: 1000, hasDoneeCertificate: true, deductedOn },
+        "self_employment",
+      ),
+      row(CA_AG_TRANSPORT_KEYS.carryover, 0),
+    ];
+    const onC = evaluate([...base.facts, ...agTransport("schedule_c")]);
+    expect(isGap(onC.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+
+    const onF = evaluate([...farmFacts, ...agTransport("schedule_f")]);
+    expect(isGap(onF.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+  });
+
+  it("guards FTB 3814 New Donated Fresh Fruits or Vegetables Credit deduction reduction on Schedule C and Schedule F", () => {
+    const freshFruit = (deductedOn: "schedule_c" | "schedule_f") => [
+      row(
+        makeCaFreshFruitDonationFactKey("lot-1"),
+        {
+          date: "2025-07-01",
+          productType: "Produce",
+          quantity: 100,
+          unit: "pounds",
+          county: "Sacramento",
+          valuation: { method: "usda_market_price", marketPricePerUnit: 10 },
+        },
+        "self_employment",
+      ),
+      row(CA_FRESH_FRUIT_KEYS.deduction, { deductedOn }, "self_employment"),
+      row(CA_FRESH_FRUIT_KEYS.carryover, 0),
+    ];
+    const onC = evaluate([...base.facts, ...freshFruit("schedule_c")]);
+    expect(isGap(onC.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+
+    const onF = evaluate([...farmFacts, ...freshFruit("schedule_f")]);
+    expect(isGap(onF.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+  });
+
+  it("guards CA-only FTB 3523 Research Credit deduction reduction without a federal Form 6765", () => {
+    const run = evaluate([
+      ...base.facts,
+      row(
+        CA_RESEARCH_CREDIT_KEYS.ownResearch,
+        {
+          method: "alternative_simplified",
+          reducedCreditElection: false,
+          businessKey: LAB_KEY,
+          controlledGroup: false,
+          expenses: { supplies: 20000 },
+          priorThreeYearsQres: [0, 0, 0],
+        },
+        "self_employment",
+      ),
+      row(CA_RESEARCH_CREDIT_KEYS.carryover, 0),
+    ]);
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+  });
+
+  it("guards CA-only FTB 3548 Disabled Access Credit reduction when federal Form 8826 credit is $0", () => {
+    const run = evaluate([
+      ...base.facts,
+      row(
+        makeDisabledAccessFactKey("ramp"),
+        {
+          businessKey: LAB_KEY,
+          expenditures: 200,
+          deductedOn: "supplies",
+        },
+        "self_employment",
+      ),
+      row(DISABLED_ACCESS_KEYS.priorYearGrossReceipts, 500000),
+      row(CA_DISABLED_ACCESS_KEYS.carryover, 0),
+    ]);
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+  });
+
+  it("guards Form 7205 IRC section 179D building deduction nonconformity on Schedule C", () => {
+    const run = evaluate([
+      ...base.facts,
+      row(makeEnergyEfficientBuildingFactKey("bldg-1"), {
+        claimant: "designer",
+        building: {
+          name: "Civic Center",
+          street: "100 Main St",
+          city: "Sacramento",
+          state: "CA",
+          zip: "95814",
+        },
+        placedInService: "2025-05-01",
+        retrofitPlan: false,
+        savingsPercent: 30,
+        increasedAmountCriteriaMet: false,
+        squareFootage: 10000,
+        priorDeductions: 0,
+        cost: 50000,
+        certifier: {
+          name: "Pat Engineer",
+          date: "2025-06-01",
+          employer: "CertCo",
+          address: "200 Oak St, Sacramento, CA 95814",
+        },
+        allocation: {
+          identifiedOwner: "City of Sacramento",
+          date: "2025-06-15",
+          representativeName: "J. Smith",
+          representativeAddress: "300 I St, Sacramento, CA 95814",
+          amount: 5000,
+        },
+        deductionOn: { kind: "business", businessKey: LAB_KEY },
+      }),
+    ]);
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+  });
+
+  it("guards Schedule F Form 8881 startup-cost credit add-back (farmPlanCreditReduction)", () => {
+    const run = evaluate([
+      ...farmFacts,
+      row(
+        makeSmallEmployerPlanFactKey("farm-plan"),
+        {
+          name: "Nursery 401(k)",
+          activityKey: farmKey,
+          precedingYearEmployees: 5,
+          startupCosts: {
+            creditYear: 1,
+            employeesBeforeFirstCreditYear: 5,
+            qualifiedCosts: 2000,
+            eligibleNonHighlyCompensated: 3,
+            deductedOn: "pensionAndProfitSharing",
+          },
+        },
+        "self_employment",
+      ),
+    ]);
+    expect(isGap(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(true);
+  });
+});
+
+describe("law audit: 4197-F6 (pending FTB 3821 approval waits on Part I column (c))", () => {
+  it("waits on Part I column (c) when own ca_cannabis_equity.licensee omits feeReliefApprovedForPeriod", () => {
+    const pendingLicensee = row(
+      CA_CANNABIS_EQUITY_KEYS.licensee,
+      {
+        licenseeName: "Taborwin Analytical Lab",
+        licenseNumber: "C8-0004197-LIC",
+      },
+      "state_local_tax",
+    );
+    const run = evaluate([
+      ...base.facts,
+      pendingLicensee,
+      row(CA_CANNABIS_EQUITY_KEYS.carryover, 0),
+    ]);
+    expect(run.value("0.part1.1_credits_generated_col_c")).toBeUndefined();
+    expect(run.value("0.part1.1_credits_claimed_used_col_d")).toBeUndefined();
+
+    // Even when another credit is stated on the activity fact, column (c) still waits.
+    const withOther = evaluate([
+      ...withFacts({ [ACTIVITY_KEY]: { businessKey: LAB_KEY, creditsGenerated: 500 } }),
+      pendingLicensee,
+      row(CA_CANNABIS_EQUITY_KEYS.carryover, 0),
+    ]);
+    expect(withOther.value("0.part1.1_credits_generated_col_c")).toBeUndefined();
   });
 });
