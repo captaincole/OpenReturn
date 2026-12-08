@@ -42,8 +42,21 @@ export interface RenewableElectricityFacilityFactValue {
   resource: RenewableResource;
   /* Line 2a: "a technical description of the facility" (lines-2a-and-2b::b01); absent prints the resource. */
   description?: string;
-  /* Line 2b: only when the owner is not the filer (a biomass lessee or operator). */
+  /* Line 2b: only when the owner is not the filer (a biomass lessee or operator, or a disregarded entity). */
   owner?: { name: string; tin: string };
+  /*
+   * IRC section 45(d)(2)(A)(ii) and (d)(2)(C): when `owner` is stated on a
+   * closed-loop biomass facility, confirms the facility was modified to co-fire
+   * with coal, other biomass, or both, so a lessee or operator is eligible
+   * (irs-8835-inst-2025::sec::who-can-take-the-credit::b01).
+   */
+  closedLoopBiomassCofiring?: boolean;
+  /*
+   * When `owner` is stated on Part I line 2b, confirms the named owner is a
+   * disregarded entity owned by the filer so the filer is the federal tax owner
+   * (IRC sections 45(d)(1)-(11)).
+   */
+  ownerIsDisregardedEntity?: boolean;
   /* Line 3a. */
   address?: string;
   /* Line 3b: decimal degrees, north and east positive. */
@@ -54,6 +67,14 @@ export interface RenewableElectricityFacilityFactValue {
   placedInService: string;
   /* Line 6, closed-loop or open-loop biomass only: an expansion of an existing biomass facility. */
   biomassExpansion?: boolean;
+  /*
+   * IRC section 45(d)(3)(A)(i)(II): for an open-loop biomass facility whose
+   * nameplate capacity (capacity.otherAcKw) is below 150 kW or omitted, whether
+   * the facility uses agricultural livestock waste nutrients (which requires a
+   * nameplate capacity rating of at least 150 kW;
+   * irs-8835-inst-2025::sec::qualified-facilities::b02).
+   */
+  agriculturalLivestockWasteNutrients?: boolean;
   /* Line 8a: maximum net output under 1 megawatt (ac). Asked when line 8b does not apply. */
   netOutputUnder1Mw?: boolean;
   /* Line 8c: the prevailing wage and apprenticeship requirements are met (Form 7220 attached). */
@@ -85,6 +106,15 @@ export interface RenewableElectricityFacilityFactValue {
    * (coordination-with-department-of-treasury::b01). Such a facility files no Form 8835.
    */
   section1603Grant?: boolean;
+  /*
+   * IRC section 45(e)(12): whether the facility produces electricity from gas
+   * produced by qualified biogas property (section 48(c)(7)) for which a
+   * section 48 credit is allowed for the tax year or any prior tax year
+   * (irs-8835-inst-2025::sec::qualified-facilities::b04). Explicit `false`
+   * clears the guard when a Form 3468 Part VI Section J biogas property is on
+   * the return; `true` bars the facility on its own.
+   */
+  usesSection48Biogas?: boolean;
   /* From an activity that is passive for the taxpayer: Form 3800 column (d), Form 8582-CR. */
   passive: boolean;
   passiveActivity?: PassiveCreditActivity;
