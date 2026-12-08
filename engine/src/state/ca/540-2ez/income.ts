@@ -63,7 +63,13 @@ export const line12PensionTaxable: Form540TwoEZLine<"1.line.12_taxable_pension_a
   whenQualified(
     form,
     info,
-    () => roundDollars(sumOrBlank(form["form-1040.line.4b"], form["form-1040.line.5b"])),
+    () => {
+      const ira = numberOrBlank(form["form-1040.line.4b"]);
+      const pension = numberOrBlank(form["form-1040.line.5b"]);
+      if (info.iraDistributions !== undefined && ira === undefined) return undefined;
+      if (info.pensionDistributions !== undefined && pension === undefined) return undefined;
+      return roundDollars(sumOrBlank(ira, pension));
+    },
     true,
   );
 
@@ -78,14 +84,17 @@ export const line16TotalIncomeLine: Form540TwoEZLine<"1.line.16_total_income"> =
   whenQualified(
     form,
     info,
-    () =>
-      line16TotalIncome(
+    () => {
+      const line12 = numberOrBlank(form["1.line.12_taxable_pension_amount"]);
+      if (info.ca2EZ?.pensionGross !== undefined && line12 === undefined) return undefined;
+      return line16TotalIncome(
         numberOrBlank(form["1.line.9_total_wages"]),
         numberOrBlank(form["1.line.10_total_interest_income"]),
         numberOrBlank(form["1.line.11_total_dividend_income"]),
-        numberOrBlank(form["1.line.12_taxable_pension_amount"]),
+        line12,
         numberOrBlank(form["1.line.13_capital_gains_distributions"]),
-      ),
+      );
+    },
     true,
   );
 

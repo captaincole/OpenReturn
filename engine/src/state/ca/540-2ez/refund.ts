@@ -5,21 +5,31 @@
  */
 
 import { CA_CONTRIBUTION_CODES, type CaContributionCode } from "../../../facts/index.js";
-import { numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
+import { refundAccountOf } from "../../../federal/8888/accounts.js";
+import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { estimatedUseTax } from "../540/lines.js";
 import { balances, depositAmounts, type Balances } from "./balances.js";
 import { ftb3514Gap } from "./credits.js";
 import type { Form540TwoEZFilingInfo } from "./filingInfo.js";
 import type { Form540TwoEZForm, Form540TwoEZLine } from "./form540TwoEZBinding.js";
 import { whenQualified } from "./income.js";
+import { line18SeniorExemption } from "./lines.js";
 
 /*
  * Line 26: "You are required to enter a number on this line. If the amount due
- * is zero, you must check the applicable box" (line-26-use-tax::b01). The
- * stated use tax; 0 when the answer is the zero box's reason alone.
+ * is zero, you must check the applicable box" (line-26-use-tax::b01). When the
+ * Estimated Use Tax Lookup Table is elected, adds the lookup table amount for
+ * line 16 to any stated worksheet use tax (estimated-use-tax-lookup-table::b02).
+ * Otherwise, the stated use tax; 0 when the answer is the zero box's reason alone.
  */
 export const line26UseTax: Form540TwoEZLine<"1.line.26_use_tax"> = (form, info) =>
   whenQualified(form, info, () => {
+    if (info.ca2EZ?.useTaxLookupTable === true) {
+      const line16 = numberOrBlank(form["1.line.16_total_income"]);
+      if (line16 === undefined) return undefined;
+      return sum(roundDollars(info.useTaxOwed), estimatedUseTax(line16));
+    }
     if (typeof info.useTaxOwed === "number") return roundDollars(info.useTaxOwed);
     return info.useTaxZeroReason === undefined ? undefined : 0;
   });
@@ -94,15 +104,39 @@ export const line33: Form540TwoEZLine<"2.line.33_tax_due"> = balanceLine("line33
 export const line35: Form540TwoEZLine<"3.line.35_amount_you_owe"> = balanceLine("line35");
 export const line36: Form540TwoEZLine<"3.line.36_refund_or_no_amount_due"> = balanceLine("line36");
 
-/* Codes 400 to 449: the amount the taxpayer gives to the fund (caContributions.ts); blank with none. */
+/*
+ * Codes 400 to 449: the amount the taxpayer gives to the fund (caContributions.ts);
+ * blank with none. Code 400 (California Seniors Special Fund) requires age 65+
+ * and Senior Exemption Credit eligibility, capped at $153 per eligible senior
+ * ($306 combined, R&TC § 18771(a)-(b)).
+ */
+function contributionAmount(
+  code: CaContributionCode,
+  form: Form540TwoEZForm,
+  info: Form540TwoEZFilingInfo,
+): number | undefined {
+  const stated = roundDollars(info.ca2EZ?.contributions[code]);
+  if (stated === undefined || stated <= 0) return undefined;
+  if (code !== 400) return stated;
+  const claimed = form["0.header.claimed_as_dependent"];
+  if (claimed === undefined) return undefined;
+  const limit = line18SeniorExemption(
+    numberOrBlank(form["1.line.7_senior_exemption_count"]) ?? 0,
+    claimed === true,
+  );
+  if (limit === undefined) return undefined;
+  const amount = stated < limit ? stated : limit;
+  return amount > 0 ? amount : undefined;
+}
+
 export const contribution =
   (code: CaContributionCode) =>
-  (_: Form540TwoEZForm, info: Form540TwoEZFilingInfo): number | undefined =>
-    roundDollars(info.ca2EZ?.contributions[code]);
+  (form: Form540TwoEZForm, info: Form540TwoEZFilingInfo): number | undefined =>
+    contributionAmount(code, form, info);
 
 /* Line 34: "Add amounts in code 400 through code 449" (line-34-total-contributions::b01); blank with none. */
-export const line34: Form540TwoEZLine<"3.line.34_total_contributions"> = (_, info) =>
-  sumOrBlank(...CA_CONTRIBUTION_CODES.map((code) => roundDollars(info.ca2EZ?.contributions[code])));
+export const line34: Form540TwoEZLine<"3.line.34_total_contributions"> = (form, info) =>
+  sumOrBlank(...CA_CONTRIBUTION_CODES.map((code) => contributionAmount(code, form, info)));
 
 /*
  * The refund to deposit, when there is one: direct deposit is for a refund
@@ -124,9 +158,9 @@ const refundOf = (form: Form540TwoEZForm, info: Form540TwoEZFilingInfo) => {
 
 const depositOf = (form: Form540TwoEZForm, info: Form540TwoEZFilingInfo) => {
   const refund = refundOf(form, info);
-  const first = info.ca2EZ?.depositAccount1;
+  const first = refundAccountOf(info.ca2EZ?.depositAccount1);
   if (refund === undefined || first === undefined) return undefined;
-  const second = info.ca2EZ?.depositAccount2;
+  const second = refundAccountOf(info.ca2EZ?.depositAccount2);
   return { first, second, ...depositAmounts(refund, first.amount, second !== undefined) };
 };
 
