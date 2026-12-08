@@ -7,16 +7,21 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { evaluateForm } from "../../../../src/engine.js";
 import {
   SMALL_EMPLOYER_HEALTH_CREDIT_KEY,
+  makeBusinessFactKey,
+  makeDisabledAccessFactKey,
   makeFarmFactKey,
   makePartnershipK1FactKey,
+  type BusinessFactValue,
   type FarmFactValue,
   type SmallEmployerHealthCreditFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { catalog, getFormSpec } from "../../../../src/registry.js";
+import { decisionRow, identityFact } from "../../../helpers/fixtureBuilders.js";
 import { FARM_ID, ranch } from "../../../scenarios/synthetic/daise/facts.js";
 import { daiseScenario as daise } from "../../../scenarios/synthetic/daise/index.js";
 import {
@@ -74,7 +79,23 @@ function evaluate(
   };
   const line = (id: string) => value("form-8941", id);
   const missing = (formId: string) => result.forms.get(formId)?.missingInputs ?? [];
-  return { files, field, value, line, missing };
+  const copyCount = (formId: string) => {
+    const spec = getFormSpec(formId);
+    return Math.max(1, spec.copies?.count(result.filingInfo) ?? 1);
+  };
+  const copyField = (formId: string, copyIndex: number, id: string) => {
+    const spec = getFormSpec(formId);
+    const selected = spec.copies
+      ? spec.copies.select(result.filingInfo, copyIndex)
+      : result.filingInfo;
+    const copyForm = evaluateForm(formId, { ...result.ctx, filingInfo: selected }, catalog);
+    return copyForm.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+  };
+  const copyValue = (formId: string, copyIndex: number, id: string) => {
+    const found = copyField(formId, copyIndex, id);
+    return found?.ok ? found.value : undefined;
+  };
+  return { result, files, field, value, line, missing, copyCount, copyField, copyValue };
 }
 
 const LINES = {
@@ -349,5 +370,538 @@ describe("a farm", () => {
     );
     expect(none.files("form-8941")).not.toBe(true);
     expect(none.value("schedule-f", "0.line.15_employee_benefit_programs")).toBe(24_800);
+  });
+});
+
+describe("law-audit Class 1 findings", () => {
+  const factRow = (base: Scenario, key: string, value: unknown): TaxFactRow => ({
+    ...base.facts[0]!,
+    id: `f-${key}`,
+    category: "self_employment",
+    key,
+    value,
+  });
+
+  const SECOND_KEY = makeBusinessFactKey("second-biz");
+  const secondBiz: BusinessFactValue = {
+    ...company,
+    name: "Second Venture LLC",
+    ein: "00-0008942",
+    expenses: { ...company.expenses, employeeBenefitPrograms: 10_000 },
+  };
+
+  describe("8941-F1: aggregated multi-business sole proprietor", () => {
+    it("prorates Line 12 across each Schedule C's premiums, checks deductionGap per activity, and checks material participation on each activity", () => {
+      const bizA: BusinessFactValue = {
+        ...company,
+        expenses: { ...company.expenses, employeeBenefitPrograms: 8_000 },
+      };
+      const bizB: BusinessFactValue = {
+        ...secondBiz,
+        expenses: { ...secondBiz.expenses, employeeBenefitPrograms: 10_000 },
+      };
+      /*
+       * Business A has $8,000 premiums ($4,000 credit); Business B has $10,000 ($5,000 credit).
+       * Combined Line 12 = $9,000 > Business A's $8,000 line 14, so single-activity deductionGap would falsely fail.
+       */
+      const multi = {
+        ...healthCredit,
+        qualifyingArrangement: true,
+        activityKey: COMPANY_KEY,
+        stateSubsidiesAndCredits: 0,
+        averagePremium: { employeeOnly: 12_000, family: 24_000 },
+        employees: [
+          {
+            name: "Worker A",
+            hoursOfService: 2_080,
+            wages: 30_000,
+            activityKey: COMPANY_KEY,
+            coverage: [
+              {
+                tier: "employee_only" as const,
+                employerPremiumsPaid: 8_000,
+                annualPremium: 10_000,
+              },
+            ],
+          },
+          {
+            name: "Worker B",
+            hoursOfService: 2_080,
+            wages: 30_000,
+            activityKey: SECOND_KEY,
+            coverage: [
+              {
+                tier: "employee_only" as const,
+                employerPremiumsPaid: 10_000,
+                annualPremium: 12_000,
+              },
+            ],
+          },
+        ],
+      };
+      const out = evaluate(
+        jaim,
+        factsWith(jaim, { [COMPANY_KEY]: bizA, [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: multi }, [
+          factRow(jaim, SECOND_KEY, bizB),
+        ]),
+      );
+      expect(out.line(LINES.l12)).toBe(9_000);
+      expect(out.copyValue("schedule-c", 0, LINE_14)).toBe(8_000 - 4_000);
+      expect(out.copyValue("schedule-c", 1, LINE_14)).toBe(10_000 - 5_000);
+      // Form 3800 line 4h receives $9,000 own + $1,850 K-1 = $10,850.
+      expect(out.value("form-3800", COL_E)).toBe(10_850);
+
+      // If Business B is passive (materiallyParticipated: false), Form 3800 line 4h must be a passive gap.
+      const passiveB = evaluate(
+        jaim,
+        factsWith(jaim, { [COMPANY_KEY]: bizA, [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: multi }, [
+          factRow(jaim, SECOND_KEY, { ...bizB, materiallyParticipated: false }),
+        ]),
+      );
+      expect(isGap(passiveB.field("form-3800", COL_E))).toBe(true);
+
+      // If Business B's materiallyParticipated is unknown, Form 3800 waits on SECOND_KEY.
+      const { materiallyParticipated: _, ...unknownBizB } = bizB;
+      const unknownB = evaluate(
+        jaim,
+        factsWith(jaim, { [COMPANY_KEY]: bizA, [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: multi }, [
+          factRow(jaim, SECOND_KEY, unknownBizB),
+        ]),
+      );
+      expect(unknownB.missing("form-3800")).toContain(SECOND_KEY);
+
+      // Form 8826 coordination sees each business's own premiums (not 100% on Business A).
+      const accessKey = makeDisabledAccessFactKey("biz-a-access");
+      const accessRow: TaxFactRow = {
+        ...jaim.facts[0]!,
+        id: "f-access",
+        category: "self_employment",
+        key: accessKey,
+        value: {
+          businessKey: COMPANY_KEY,
+          priorYearGrossReceipts: 500_000,
+          priorYearFullTimeEmployees: 5,
+          expenditures: 2_000,
+          deductedOn: "employeeBenefitPrograms",
+        },
+      };
+      // Business A has $10,000 stated employeeBenefitPrograms = $8,000 health premiums + $2,000 disabled access -> no overlap!
+      const withAccess = evaluate(
+        jaim,
+        factsWith(
+          jaim,
+          {
+            [COMPANY_KEY]: {
+              ...bizA,
+              expenses: { ...bizA.expenses, employeeBenefitPrograms: 10_000 },
+            },
+            [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: multi,
+          },
+          [factRow(jaim, SECOND_KEY, bizB), accessRow],
+        ),
+      );
+      expect(isGap(withAccess.field("form-8826", "0.line.6_current_year_credit"))).toBe(false);
+    });
+
+    it("prorates Line 12 across a combined Schedule C business and Schedule F farm", () => {
+      const FARM_KEY = makeFarmFactKey(FARM_ID);
+      const bizA: BusinessFactValue = {
+        ...company,
+        expenses: { ...company.expenses, employeeBenefitPrograms: 10_000 },
+      };
+      const farmB: FarmFactValue = {
+        ...ranch,
+        expenses: { ...ranch.expenses, employeeBenefitPrograms: 10_000 },
+      };
+      const combined = {
+        ...healthCredit,
+        qualifyingArrangement: true,
+        activityKey: COMPANY_KEY,
+        stateSubsidiesAndCredits: 0,
+        averagePremium: { employeeOnly: 12_000, family: 24_000 },
+        employees: [
+          {
+            name: "Shop Worker",
+            hoursOfService: 2_080,
+            wages: 30_000,
+            activityKey: COMPANY_KEY,
+            coverage: [
+              {
+                tier: "employee_only" as const,
+                employerPremiumsPaid: 10_000,
+                annualPremium: 12_000,
+              },
+            ],
+          },
+          {
+            name: "Farm Worker",
+            hoursOfService: 2_080,
+            wages: 30_000,
+            activityKey: FARM_KEY,
+            coverage: [
+              {
+                tier: "employee_only" as const,
+                employerPremiumsPaid: 6_000,
+                annualPremium: 10_000,
+              },
+            ],
+          },
+        ],
+      };
+      const out = evaluate(
+        jaim,
+        factsWith(jaim, { [COMPANY_KEY]: bizA, [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: combined }, [
+          factRow(jaim, FARM_KEY, farmB),
+        ]),
+      );
+      expect(out.line(LINES.l12)).toBe(8_000);
+      expect(out.value("schedule-c", LINE_14)).toBe(10_000 - 5_000);
+      expect(out.value("schedule-f", "0.line.15_employee_benefit_programs")).toBe(10_000 - 3_000);
+      expect(out.value("form-3800", COL_E)).toBe(8_000 + 1_850);
+    });
+  });
+
+  describe("8941-F2: MFJ spousal separate-businesses exception", () => {
+    const SPOUSE_BIZ_KEY = makeBusinessFactKey("spouse-biz");
+    const SPOUSE_CREDIT_KEY = "small_employer_health_credit.spouse";
+    const spouseBiz: BusinessFactValue = {
+      ...company,
+      owner: "spouse",
+      name: "Spouse Studio",
+      ein: "00-0008949",
+      expenses: { ...company.expenses, employeeBenefitPrograms: 25_000 },
+    };
+    const mfjDecisions = (base: Scenario) => [
+      ...base.decisions.filter((item) => item.decisionKey !== "decisions.scope.filing_status"),
+      decision(base, "decisions.scope.filing_status", "married_filing_jointly"),
+    ];
+    const spouseIdFacts = [
+      identityFact({
+        userId: jaim.userId,
+        taxYear: jaim.taxYear,
+        suffix: "spouse.name.first",
+        value: "Sera",
+      }),
+      identityFact({
+        userId: jaim.userId,
+        taxYear: jaim.taxYear,
+        suffix: "spouse.name.last",
+        value: "Tavren",
+      }),
+      identityFact({
+        userId: jaim.userId,
+        taxYear: jaim.taxYear,
+        suffix: "spouse.ssn",
+        value: "400-00-8949",
+      }),
+      identityFact({
+        userId: jaim.userId,
+        taxYear: jaim.taxYear,
+        suffix: "spouse.dob",
+        value: "05/12/1980",
+      }),
+    ];
+    const groupOf = (activityKey: string, ein: string) => ({
+      activityKey,
+      shopCoverage: true,
+      qualifyingArrangement: true,
+      employmentTaxEin: ein,
+      creditClaimedBefore2024: false,
+      averagePremium: { employeeOnly: 10_000, family: 20_000 },
+      stateSubsidiesAndCredits: 0,
+      employees: Array.from({ length: 8 }, (_, idx) => ({
+        name: `Emp ${idx + 1}`,
+        hoursOfService: 2_080,
+        wages: 30_000,
+        coverage: [
+          { tier: "employee_only" as const, employerPremiumsPaid: 2_500, annualPremium: 4_000 },
+        ],
+      })),
+    });
+
+    it("files two Forms 8941 on MFJ, places K-1 Line 15 once on copy 0, and sends both credits to Form 3800", () => {
+      const taxpayerGroup = groupOf(COMPANY_KEY, "00-0008941");
+      const spouseGroup = groupOf(SPOUSE_BIZ_KEY, "00-0008949");
+      const out = evaluate(
+        jaim,
+        factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: taxpayerGroup }, [
+          ...spouseIdFacts,
+          factRow(jaim, SPOUSE_BIZ_KEY, spouseBiz),
+          factRow(jaim, SPOUSE_CREDIT_KEY, spouseGroup),
+        ]),
+        mfjDecisions(jaim),
+      );
+      expect(out.files("form-8941")).toBe(true);
+      expect(out.copyCount("form-8941")).toBe(2);
+      // Each spouse has 8 FTEs ($20,000 premiums -> $10,000 Line 12 credit, no FTE phaseout).
+      expect(out.copyValue("form-8941", 0, LINES.l12)).toBe(10_000);
+      expect(out.copyValue("form-8941", 0, LINES.l15)).toBe(1_850);
+      expect(out.copyValue("form-8941", 0, LINES.l16)).toBe(11_850);
+      expect(out.copyValue("form-8941", 1, LINES.l12)).toBe(10_000);
+      // K-1 Line 15 is placed once on copy 0, not duplicated on copy 1.
+      expect(out.copyValue("form-8941", 1, LINES.l15)).toBeUndefined();
+      expect(out.copyValue("form-8941", 1, LINES.l16)).toBe(10_000);
+      // Both Schedule C businesses reduce line 14 by $10,000.
+      expect(out.copyValue("schedule-c", 0, LINE_14)).toBe(STATED_LINE_14 - 10_000);
+      expect(out.copyValue("schedule-c", 1, LINE_14)).toBe(25_000 - 10_000);
+      // Form 3800 line 4h gets $10,000 + $10,000 + $1,850 K-1 = $21,850.
+      expect(out.value("form-3800", COL_E)).toBe(21_850);
+    });
+
+    it("reports a gap for multiple Forms 8941 on a non-MFJ return or for the same spouse on MFJ", () => {
+      const group1 = groupOf(COMPANY_KEY, "00-0008941");
+      const group2 = groupOf(SECOND_KEY, "00-0008942");
+      // Single filer with 2 facts -> gap.
+      const singleOut = evaluate(
+        jaim,
+        factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: group1 }, [
+          factRow(jaim, SECOND_KEY, secondBiz),
+          factRow(jaim, "small_employer_health_credit.two", group2),
+        ]),
+      );
+      expect(isGap(singleOut.field("form-8941", LINES.l12))).toBe(true);
+      expect(isGap(singleOut.field("form-3800", COL_E))).toBe(true);
+      // MFJ with 2 facts both belonging to taxpayer (same spouse) -> gap.
+      const sameSpouseOut = evaluate(
+        jaim,
+        factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: group1 }, [
+          ...spouseIdFacts,
+          factRow(jaim, SECOND_KEY, secondBiz),
+          factRow(jaim, "small_employer_health_credit.two", group2),
+        ]),
+        mfjDecisions(jaim),
+      );
+      expect(isGap(sameSpouseOut.field("form-8941", LINES.l12))).toBe(true);
+      expect(isGap(sameSpouseOut.field("form-3800", COL_E))).toBe(true);
+      // MFJ with >2 facts -> gap.
+      const threeCopiesOut = evaluate(
+        jaim,
+        factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: group1 }, [
+          ...spouseIdFacts,
+          factRow(jaim, SECOND_KEY, secondBiz),
+          factRow(jaim, SPOUSE_BIZ_KEY, spouseBiz),
+          factRow(jaim, "small_employer_health_credit.two", group2),
+          factRow(jaim, SPOUSE_CREDIT_KEY, groupOf(SPOUSE_BIZ_KEY, "00-0008949")),
+        ]),
+        mfjDecisions(jaim),
+      );
+      expect(isGap(threeCopiesOut.field("form-8941", LINES.l12))).toBe(true);
+      expect(isGap(threeCopiesOut.field("form-3800", COL_E))).toBe(true);
+    });
+  });
+
+  describe("8941-F3: qualifying arrangement confirmation", () => {
+    it("qualifyingArrangement: false claims no credit, files no Form 8941, and leaves Schedule C line 14 unreduced", () => {
+      const out = evaluate(
+        jaim,
+        factsWith(
+          jaim,
+          credit({ qualifyingArrangement: false } as Partial<SmallEmployerHealthCreditFactValue>),
+        ),
+      );
+      expect(out.files("form-8941")).toBe(false);
+      expect(out.value("schedule-c", LINE_14)).toBe(STATED_LINE_14);
+      // Form 3800 gets only the K-1 credit ($1,850), not the employer's credit.
+      expect(out.value("form-3800", COL_E)).toBe(1_850);
+    });
+
+    it("omitted qualifyingArrangement waits on the fact and does not silently claim a credit", () => {
+      const { qualifyingArrangement: _, ...omitted } =
+        healthCredit as SmallEmployerHealthCreditFactValue & {
+          qualifyingArrangement?: boolean;
+        };
+      const out = evaluate(jaim, factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: omitted }));
+      expect(out.files("form-8941")).toBe(true);
+      expect(out.missing("form-8941")).toContain(SMALL_EMPLOYER_HEALTH_CREDIT_KEY);
+      expect(out.line(LINES.l12)).toBeUndefined();
+      expect(out.value("schedule-c", LINE_14)).toBe(STATED_LINE_14);
+      expect(out.value("form-3800", COL_E)).toBe(1_850);
+    });
+  });
+
+  describe("8941-F4: household and nonbusiness employees", () => {
+    it("includes household employees in Form 8941 lines 1-14, excludes their credit share from Schedule C line 14 reduction, and routes their share as non-passive to Form 3800", () => {
+      const mixed = {
+        ...healthCredit,
+        qualifyingArrangement: true,
+        activityKey: COMPANY_KEY,
+        stateSubsidiesAndCredits: 0,
+        averagePremium: { employeeOnly: 12_000, family: 24_000 },
+        employees: [
+          {
+            name: "Business Employee",
+            hoursOfService: 2_080,
+            wages: 30_000,
+            coverage: [
+              {
+                tier: "employee_only" as const,
+                employerPremiumsPaid: 10_000,
+                annualPremium: 12_000,
+              },
+            ],
+          },
+          {
+            name: "Household Nanny",
+            hoursOfService: 2_080,
+            wages: 30_000,
+            household: true,
+            coverage: [
+              {
+                tier: "employee_only" as const,
+                employerPremiumsPaid: 6_000,
+                annualPremium: 10_000,
+              },
+            ],
+          },
+        ],
+      };
+      const biz = {
+        ...company,
+        expenses: { ...company.expenses, employeeBenefitPrograms: 10_000 },
+      };
+      const out = evaluate(
+        jaim,
+        factsWith(jaim, { [COMPANY_KEY]: biz, [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: mixed }),
+      );
+      // Total premiums $16,000 -> Line 12 = $8,000 ($5,000 business + $3,000 household).
+      expect(out.line(LINES.l1)).toBe(2);
+      expect(out.line(LINES.l2)).toBe(2);
+      expect(out.line(LINES.l12)).toBe(8_000);
+      expect(out.line(LINES.l13)).toBe(2);
+      // Schedule C line 14 is reduced ONLY by the business's $5,000 share (to $5,000), not $8,000!
+      expect(out.value("schedule-c", LINE_14)).toBe(10_000 - 5_000);
+      // Form 3800 line 4h receives the full $8,000 own credit + $1,850 K-1 = $9,850.
+      expect(out.value("form-3800", COL_E)).toBe(9_850);
+    });
+
+    it("supports a household-only employer with no Schedule C or Schedule F activity", () => {
+      const householdOnly = {
+        shopCoverage: true,
+        qualifyingArrangement: true,
+        creditClaimedBefore2024: false,
+        averagePremium: { employeeOnly: 10_000, family: 20_000 },
+        stateSubsidiesAndCredits: 0,
+        employees: [
+          {
+            name: "Household Caregiver",
+            hoursOfService: 2_080,
+            wages: 28_000,
+            household: true,
+            coverage: [
+              { tier: "employee_only" as const, employerPremiumsPaid: 6_000, annualPremium: 8_000 },
+            ],
+          },
+        ],
+      };
+      const out = evaluate(
+        jaim,
+        factsWith(jaim, {
+          [COMPANY_KEY]: undefined,
+          [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: householdOnly,
+        }),
+      );
+      expect(out.files("form-8941")).toBe(true);
+      expect(out.line(LINES.l12)).toBe(3_000);
+      // Form 3800 line 4h receives $3,000 non-passive household credit + $1,850 K-1 = $4,850.
+      expect(out.value("form-3800", COL_E)).toBe(4_850);
+    });
+  });
+
+  describe("8941-F6: $0-premium coverage entries excluded from lines 13 and 14", () => {
+    it("does not count an employee with employerPremiumsPaid: 0 and no insurer subsidy on lines 13 or 14", () => {
+      const withZero = {
+        ...healthCredit,
+        qualifyingArrangement: true,
+        stateSubsidiesAndCredits: 0,
+        averagePremium: { employeeOnly: 10_000, family: 20_000 },
+        employees: [
+          {
+            name: "Paid Emp",
+            hoursOfService: 2_080,
+            wages: 25_000,
+            coverage: [
+              { tier: "employee_only" as const, employerPremiumsPaid: 5_000, annualPremium: 8_000 },
+            ],
+          },
+          {
+            name: "Zero Employer Paid Emp",
+            hoursOfService: 2_080,
+            wages: 25_000,
+            coverage: [{ tier: "family" as const, employerPremiumsPaid: 0, annualPremium: 12_000 }],
+          },
+        ],
+      };
+      const out = evaluate(jaim, factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: withZero }));
+      expect(out.line(LINES.l1)).toBe(2);
+      expect(out.line(LINES.l2)).toBe(2);
+      expect(out.line(LINES.l12)).toBe(2_500);
+      expect(out.line(LINES.l13)).toBe(1);
+      expect(out.line("0.line.14_ftes_for_line_13_employees")).toBe(1);
+    });
+  });
+
+  describe("8941-F18: per-employee / per-plan rating-area averagePremium", () => {
+    it("uses per-employee averagePremium override for multi-SHOP rating areas", () => {
+      // County A average $7,000; County B average $9,000. Each pays 100% of an $8,000 plan -> Line 4 = $16,000, Line 5 = $16,000, Line 12 = $8,000.
+      const multiShop = {
+        ...healthCredit,
+        qualifyingArrangement: true,
+        stateSubsidiesAndCredits: 0,
+        averagePremium: { employeeOnly: 7_000, family: 18_000 },
+        employees: [
+          {
+            name: "County A Emp",
+            hoursOfService: 2_080,
+            wages: 25_000,
+            coverage: [
+              { tier: "employee_only" as const, employerPremiumsPaid: 8_000, annualPremium: 8_000 },
+            ],
+          },
+          {
+            name: "County B Emp",
+            hoursOfService: 2_080,
+            wages: 25_000,
+            averagePremium: { employeeOnly: 9_000, family: 22_000 },
+            coverage: [
+              { tier: "employee_only" as const, employerPremiumsPaid: 8_000, annualPremium: 8_000 },
+            ],
+          },
+        ],
+      };
+      const out = evaluate(
+        jaim,
+        factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: multiShop }),
+      );
+      expect(out.line("0.line.4_premiums_paid_qualifying_arrangement")).toBe(16_000);
+      expect(out.line("0.line.5_premiums_at_average_premium")).toBe(16_000);
+      expect(out.line(LINES.l12)).toBe(8_000);
+
+      // Per-plan averagePremium override on coverage takes precedence over employee/fact defaults.
+      const perPlan = {
+        ...multiShop,
+        employees: [
+          multiShop.employees[0]!,
+          {
+            name: "Plan Override Emp",
+            hoursOfService: 2_080,
+            wages: 25_000,
+            coverage: [
+              {
+                tier: "employee_only" as const,
+                employerPremiumsPaid: 8_000,
+                annualPremium: 8_000,
+                averagePremium: { employeeOnly: 9_000, family: 22_000 },
+              },
+            ],
+          },
+        ],
+      };
+      const planOut = evaluate(
+        jaim,
+        factsWith(jaim, { [SMALL_EMPLOYER_HEALTH_CREDIT_KEY]: perPlan }),
+      );
+      expect(planOut.line("0.line.5_premiums_at_average_premium")).toBe(16_000);
+      expect(planOut.line(LINES.l12)).toBe(8_000);
+    });
   });
 });

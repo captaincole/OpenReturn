@@ -50,18 +50,22 @@ function line16Value(figures: Form8941Figures | undefined): Value {
   return line16Of(line12, line15);
 }
 
+/* The copy being evaluated (spec.ts copies.select); absent means copy 0. */
+const figuresOf = (info: Form8941FilingInfo): Form8941Figures | undefined =>
+  info.form8941Copies?.[info.form8941CopyIndex ?? 0];
+
 /* A header answer; blank with no fact of the taxpayer's own employees. */
 const answer =
   <T>(pick: (answers: NonNullable<Form8941Figures["answers"]>) => T) =>
   (_: unknown, info: Form8941FilingInfo): T | undefined => {
-    const answers = info.form8941?.answers;
+    const answers = figuresOf(info)?.answers;
     return answers === undefined ? undefined : pick(answers);
   };
 
 const line =
   (key: keyof CreditLines) =>
   (_: unknown, info: Form8941FilingInfo): Value =>
-    ownLine(info.form8941, key);
+    ownLine(figuresOf(info), key);
 
 export function register(): void {
   defineForm<Form8941, Form8941FilingInfo>("form-8941", {
@@ -98,8 +102,8 @@ export function register(): void {
       "0.line.12_smaller_of_9_or_11": line("line12"),
       "0.line.13_employees_with_premiums_paid": line("line13"),
       "0.line.14_ftes_for_line_13_employees": line("line14"),
-      "0.line.15_credit_from_pass_through_entities": (_, info) => line15Of(info.form8941),
-      "0.line.16_add_lines_12_and_15": (_, info) => line16Value(info.form8941),
+      "0.line.15_credit_from_pass_through_entities": (_, info) => line15Of(figuresOf(info)),
+      "0.line.16_add_lines_12_and_15": (_, info) => line16Value(figuresOf(info)),
       /*
        * Lines 17 and 18: "Cooperatives, estates, and trusts"; lines 19 and 20:
        * "Tax-exempt small employers" (irs-8941-face-2025::sec::face-page-1::b04).

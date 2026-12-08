@@ -34,7 +34,6 @@ import { childcareCreditFigures, childcareCreditReductions } from "../../federal
 import { lowSulfurDieselFigures, lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
 import { energyEfficientHomeBusinessReductions } from "../../federal/8908/figures.js";
-import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
 import { withRentalShares } from "../../federal/rentals/dwellingUse.js";
 import { withRentalInterestLimit } from "../../federal/rentals/interestLimit.js";
@@ -62,6 +61,7 @@ import {
 } from "./depreciationScope.js";
 import { wageCreditsBesideForm8994 } from "./differentialWageGap.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
+import { businessHealthCreditReductions } from "./farm.js";
 import { paidLeaveFigures } from "./paidFamilyLeave.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "./rental.js";
 import { readResearchCreditFact } from "./researchCredit.js";
@@ -321,9 +321,7 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * (::enter-on-schedule-ca-540-part-i-or-10::b01).
    */
   {
-    reductionsOf: onLine("employeeBenefitPrograms", (facts, joint) =>
-      healthCreditReductions(facts, joint, "business"),
-    ),
+    reductionsOf: onLine("employeeBenefitPrograms", businessHealthCreditReductions),
     californiaAddsBack: true,
   },
   /*
