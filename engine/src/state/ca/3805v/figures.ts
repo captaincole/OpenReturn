@@ -5,21 +5,35 @@
  * while a line waits.
  */
 
-import { sum } from "../../../money.js";
+import type { Form4684FilingInfo } from "../../../federal/4684/filingInfo.js";
+import type { ScheduleEFilingInfo } from "../../../federal/schedule-e/filingInfo.js";
+import { atLeast, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { isUnsupportedResult } from "../3801/context.js";
+import type { Form3805ZFilingInfo } from "../3805z/filingInfo.js";
+import type { Form3807FilingInfo } from "../3807/filingInfo.js";
+import type { Form3809FilingInfo } from "../3809/filingInfo.js";
 import type { ScheduleCaFilingInfo } from "../schedule-ca/filingInfo.js";
 import { partIIUnsupported } from "../schedule-ca/increasedStandard.js";
 import { LINE_29_FEDERAL_AGI_THRESHOLD } from "../schedule-ca/itemizedWorksheet.js";
 import { LINE_10_SUBTRACTIONS_BEFORE_NOL } from "../schedule-ca/line10.js";
+import { partIWaits } from "../schedule-ca/partIWaits.js";
 import type { ScheduleDCaFilingInfo } from "../schedule-d-ca/filingInfo.js";
 import type { Form3805VFigures, Form3805VFilingInfo } from "./filingInfo.js";
 import { modifiedTaxableIncome, nolSuspended, SUSPENSION_THRESHOLD, type Amount } from "./lines.js";
 import { carryoverRowGap, priorYearLines, type PriorYearLines } from "./partIII.js";
 
 export type Info = Form3805VFilingInfo &
-  Pick<ScheduleCaFilingInfo, "increasedStandardDeduction" | "disasterLossGap"> &
-  Pick<ScheduleDCaFilingInfo, "californiaSection1231Gain">;
+  ScheduleCaFilingInfo &
+  Pick<ScheduleDCaFilingInfo, "californiaSection1231Gain"> &
+  Pick<Form4684FilingInfo, "form4684SectionB"> &
+  Pick<
+    ScheduleEFilingInfo,
+    "partIInUse" | "passThroughEntities" | "farmRentalInUse" | "rentalProperties"
+  > &
+  Pick<Form3805ZFilingInfo, "enterpriseZone"> &
+  Pick<Form3807FilingInfo, "lambraNolCarryovers"> &
+  Pick<Form3809FilingInfo, "tta">;
 export type Read = Record<string, unknown>;
 
 const SCHEDULE_CA = "schedule-ca.";
@@ -48,6 +62,43 @@ export function caAmount(form: Read, line: string): number {
   return sum(column("federal")) - sum(column("subtractions")) + sum(column("additions"));
 }
 
+/* True when a filing 9b3 zone-NOL form (FTB 3805Z, 3807, or 3809) is still waiting on its deduction. */
+function zoneNolWaits(form: Read, info: Info): boolean {
+  if (info.mustFile?.["form-3805z"]?.value === true) {
+    if (
+      info.enterpriseZone?.business === undefined ||
+      info.enterpriseZone?.nolCarryovers === undefined
+    ) {
+      return true;
+    }
+    if (
+      info.enterpriseZone.nolCarryovers.some((row) => row.amount > 0) &&
+      typeof form["form-3805z.0.line.3b_ez_nol_deduction_current_year"] !== "number"
+    ) {
+      return true;
+    }
+  }
+  if (info.mustFile?.["form-3807"]?.value === true) {
+    if (info.lambraNolCarryovers === undefined) return true;
+    if (
+      info.lambraNolCarryovers.some((row) => row.carryover > 0) &&
+      typeof form["form-3807.0.line.3b_nol_deduction_current_year"] !== "number"
+    ) {
+      return true;
+    }
+  }
+  if (info.mustFile?.["form-3809"]?.value === true) {
+    if (info.tta?.nolRows === undefined) return true;
+    if (
+      info.tta.nolRows.length > 0 &&
+      typeof form["form-3809.0.line.3b_nol_deduction_current_year"] !== "number"
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /*
  * California AGI before Schedule CA lines 9b1 and 9b2: federal AGI less line
  * 27 column B without those lines, plus line 27 column C (Form 540 lines 13 to
@@ -55,11 +106,14 @@ export function caAmount(form: Read, line: string): number {
  * 3807 and 3809 NOL deductions) stays in: Part II line 1 starts from Form 540
  * line 17 and lines 3 and 4 add back only lines 9b1 and 9b2
  * (ca-3805v-inst-2025::sec::part-ii-modified-taxable-income-mti::b01, ::b02;
- * schedule-ca-F27). Undefined while federal AGI waits.
+ * schedule-ca-F27). Undefined while federal AGI, Schedule CA Part I, or a
+ * filing 9b3 zone-NOL line waits.
  */
-function agiBeforeCarryovers(form: Read): number | undefined {
+function agiBeforeCarryovers(form: Read, info: Info): number | undefined {
   const federalAgi = form[FEDERAL_AGI];
-  if (typeof federalAgi !== "number") return undefined;
+  if (typeof federalAgi !== "number" || partIWaits(info) || zoneNolWaits(form, info)) {
+    return undefined;
+  }
   const line10 = sum(
     ...LINE_10_SUBTRACTIONS_BEFORE_NOL.map((id) => form[`${SCHEDULE_CA}${id}`]),
     form[`${SCHEDULE_CA}2.line.b9b3_subtractions`],
@@ -90,9 +144,10 @@ export function itemizes(form: Read, deduction: number): boolean {
  * Part II line 5: "the adjustments to itemized deductions, used to figure your
  * federal NOL carryover" (::part-ii-modified-taxable-income-mti::b02). California
  * itemized deductions follow federal AGI, which the California carryovers do not
- * change; only the capital loss deduction (line 2) does. 0 with no itemized
- * deductions or no capital loss deduction, or when no itemized deduction depends
- * on AGI; else the gap (QUESTIONS.md).
+ * change; only the capital loss deduction (line 2) or a federal NOL deduction on
+ * Schedule 1 line 8a changes federal AGI. 0 with no itemized deductions or no
+ * federal AGI modification, or when no itemized deduction depends on AGI; else
+ * the gap (QUESTIONS.md).
  */
 export function itemizedAdjustment(
   form: Read,
@@ -100,22 +155,34 @@ export function itemizedAdjustment(
   deduction: number,
   capitalLossDeduction: number,
 ): Amount {
-  if (capitalLossDeduction === 0 || !itemizes(form, deduction)) return 0;
+  const federalNol = sum(form[FEDERAL_NOL_DEDUCTION]);
+  if ((capitalLossDeduction === 0 && federalNol === 0) || !itemizes(form, deduction)) return 0;
   const federalAgi = sum(form[FEDERAL_AGI]);
   const status = info.filingStatus;
+  const caCharityFederal = form[`${SCHEDULE_CA}5.page2.charity_14_federal`];
+  const federalCharity =
+    typeof caCharityFederal === "number"
+      ? caCharityFederal
+      : sum(form["schedule-a.0.line.14_total_gifts"]);
+  const charity =
+    federalCharity -
+    sum(form[`${SCHEDULE_CA}5.page2.charity_14_subtractions`]) +
+    sum(form[`${SCHEDULE_CA}5.page2.charity_14_additions`]);
   const dependsOnAgi = [
     sum(form["schedule-a.0.line.4_net_medical_dental"]) > 0,
+    sum(form[`${SCHEDULE_CA}4.page2.medical_line4_additions`]) > 0,
     sum(form[`${SCHEDULE_CA}5.page2.job_expenses_22_total`]) > 0,
+    caAmount(form, "5.page2.casualty_15") > 0,
     status !== undefined &&
-      federalAgi + capitalLossDeduction > LINE_29_FEDERAL_AGI_THRESHOLD[status],
-    sum(form["schedule-a.0.line.14_total_gifts"]) > federalAgi * LOWEST_GIFT_LIMIT_RATE,
+      federalAgi + capitalLossDeduction + federalNol > LINE_29_FEDERAL_AGI_THRESHOLD[status],
+    charity > 0 && charity >= atLeast(0, roundDollars(federalAgi * LOWEST_GIFT_LIMIT_RATE)),
   ];
   return dependsOnAgi.includes(true) ? unsupported(ITEMIZED_REFIGURE_GAP) : 0;
 }
 
 /* Part II line 6, figured before the carryover deductions (lines.ts). */
 export function mtiOf(form: Read, info: Info): Amount | undefined {
-  const agi = agiBeforeCarryovers(form);
+  const agi = agiBeforeCarryovers(form, info);
   const deduction = deductionOf(form, info);
   if (deduction === undefined || isUnsupportedResult(deduction)) return deduction;
   if (agi === undefined) return undefined;
@@ -145,6 +212,28 @@ function modifiedAgiOf(form: Read): number | undefined {
   return federalAgi + sum(form[FEDERAL_NOL_DEDUCTION]);
 }
 
+/* True when any active Schedule E line read by the suspension test (26, 32, or 40) is waiting. */
+function scheduleEBusinessWaits(form: Read, info: Info): boolean {
+  if (info.mustFile?.["schedule-e"]?.value !== true) return false;
+  if (info.partIInUse && typeof form["schedule-e.0.line.26_total_income_or_loss"] !== "number") {
+    return true;
+  }
+  const hasPartII = (info.passThroughEntities ?? []).some((entity) => entity.form !== "1041");
+  if (
+    hasPartII &&
+    typeof form["schedule-e.1.line.32_total_partnership_s_corp_income"] !== "number"
+  ) {
+    return true;
+  }
+  if (
+    info.farmRentalInUse &&
+    typeof form["schedule-e.1.line.40_net_farm_rental_income"] !== "number"
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /*
  * The suspension test (::part-iii-limitations::b02): net business income is
  * Schedule CA Section B lines 3, 4 and 6 in California amounts, Schedule E
@@ -156,10 +245,13 @@ export function suspendedOf(form: Read, info: Info): boolean | Unsupported | und
   const modifiedAgi = modifiedAgiOf(form);
   if (modifiedAgi === undefined) return undefined;
   if (modifiedAgi < SUSPENSION_THRESHOLD) return false;
-  if (sum(form[`${SCHEDULE_CA}0.line.b5_subtractions`], form[`${SCHEDULE_CA}0.line.b5_additions`]))
-    return unsupported(NET_BUSINESS_INCOME_GAP);
+  if (partIWaits(info)) return undefined;
   const section1231 = info.californiaSection1231Gain;
   if (section1231?.gap) return unsupported(`Schedule D-1: ${section1231.gap}`);
+  if (section1231?.waits) return undefined;
+  if (sum(form[`${SCHEDULE_CA}0.line.b5_subtractions`], form[`${SCHEDULE_CA}0.line.b5_additions`]))
+    return unsupported(NET_BUSINESS_INCOME_GAP);
+  if (scheduleEBusinessWaits(form, info)) return undefined;
   const netBusinessIncome =
     caAmount(form, "0.line.b3") +
     caAmount(form, "0.line.b4") +
