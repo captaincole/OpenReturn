@@ -90,8 +90,13 @@ export interface HomeOfficeActualMore {
   mortgageInterest?: number;
   /* An owner: the 2025 real estate taxes paid on the home. */
   realEstateTaxes?: number;
-  /* An owner: Part III. */
-  homeDepreciation?: HomeDepreciation;
+  /*
+   * An owner: Part III. Null states explicitly that no home depreciation is
+   * claimed for the year (leaving Part III and line 30 blank; basis still
+   * adjusts for allowable depreciation on disposition under IRC § 1016(a)(2),
+   * irs-pub-587-2025::sec::depreciating-your-home::b01, b03). Undefined waits.
+   */
+  homeDepreciation?: HomeDepreciation | null;
   /* Lines 9, 29 and 35. */
   casualty?: HomeCasualty;
   /* Never stated (see HomeDeductionChoiceHold). */
@@ -133,6 +138,7 @@ const isMonth = (value: unknown) =>
 
 const isHomeDepreciation = (value: unknown) =>
   value === undefined ||
+  value === null ||
   (isRecord(value) &&
     typeof value.basisOrValue === "number" &&
     isAmount(value.basisOrValue) &&

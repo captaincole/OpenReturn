@@ -106,6 +106,17 @@ describe("Form 8829 on the return", () => {
     expect(run.value("form-8829", "0.line.17_excess_real_estate_taxes_col_b")).toBeUndefined();
   });
 
+  it("an owner with homeDepreciation: null leaves Part III blank and carries line 36 to Schedule C", () => {
+    const run = evaluate(withOffice({ homeDepreciation: null }));
+    expect(run.missing("form-8829")).toEqual([]);
+    expect(run.value("form-8829", "0.line.30_home_depreciation")).toBeUndefined();
+    expect(run.value("form-8829", "0.line.37_home_basis_or_fmv")).toBeUndefined();
+    expect(run.value("form-8829", "0.line.42_depreciation_allowable")).toBeUndefined();
+    // Line 27 ($5,567) + line 31 carryover ($2,100), under the $8,350 line 8 limit.
+    expect(run.value("form-8829", "0.line.36_allowable_expenses")).toBe(7667);
+    expect(run.value("schedule-c", "0.line.30")).toBe(7667);
+  });
+
   it("a casualty loss: line 29 is figured, line 35 is a gap (Form 4684 Section B)", () => {
     const run = evaluate(
       withOffice({ casualty: { indirect: 10000, federallyDeclaredDisaster: false } }),

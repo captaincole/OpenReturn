@@ -194,6 +194,17 @@ describe("Form 8829 answers and gaps", () => {
     expect(homeOfficeActualOpen({ ...owner, homeDepreciation: undefined })).toBe(true);
   });
 
+  it("an owner with homeDepreciation: null leaves Part III blank and does not wait", () => {
+    const noDep: HomeOfficeAnswers = { ...owner, homeDepreciation: null };
+    expect(homeOfficeActualOpen(noDep)).toBe(false);
+    expect(homeOfficeActualGap(noDep)).toBeUndefined();
+    const figures = form8829Figures(noDep, 40000);
+    expect(figures.partIII).toBeUndefined();
+    expect(figures.line30).toBeUndefined();
+    expect(figures.line32).toBe(0);
+    expect(figures.line36).toBe(1700);
+  });
+
   it("a renter does not need the owner's answers", () => {
     const renter: HomeOfficeAnswers = { ...owner, ownsHome: false, homeDepreciation: undefined };
     expect(homeOfficeActualOpen({ ...renter, mortgageInterest: undefined })).toBe(false);
