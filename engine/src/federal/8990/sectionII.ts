@@ -78,6 +78,55 @@ const asFiled = (figures: BusinessInterestFigures, partI: Figured) =>
 
 const number = (value: unknown) => (typeof value === "number" ? value : undefined);
 
+/*
+ * K-1 losses that tentative taxable income takes only in part (8990-F22):
+ * "Do not include amounts that were not taken into account in tentative
+ * taxable income on line 6" (irs-8990-inst-2025::sec::additions-lines-7-through-16::b01).
+ * A K-1 capital loss when Form 1040 line 7a is a loss nets with the
+ * taxpayer's own sales and the $3,000 limit, and a K-1 loss when Form 461 adds
+ * an excess business loss back (Schedule 1 line 8p) shares that limit with the
+ * other businesses; no text says which part of each is the K-1's.
+ */
+function passThroughLimited(
+  form: Form,
+  passThrough: Form8990FilingInfo["form8990PassThrough"],
+): string | undefined {
+  const capitalLosses = passThrough?.capitalLossItems ?? 0;
+  if (capitalLosses > 0 && (number(form["form-1040.line.7a"]) ?? 0) < 0)
+    return "A K-1 capital loss nets with the taxpayer's own sales before the $3,000 limit on Form 1040 line 7a; the part tentative taxable income took (lines 7 and 12) is not split by any text, and the engine does not split it.";
+  if ((passThrough?.lossItems ?? 0) > 0 && (number(form["schedule-1.0.line.8p"]) ?? 0) > 0)
+    return "Form 461 adds an excess business loss back (Schedule 1 line 8p) that a K-1 loss shares with the other businesses; the part of the K-1 loss tentative taxable income took (line 12) is not modeled.";
+  return undefined;
+}
+
+const lossOf = (amount: number | undefined) => -Math.min(0, amount ?? 0);
+
+/*
+ * Line 7's losses and deductions of the activities outside the limit, which
+ * line 17 would otherwise net against nonbusiness income (law audit 8990-F24;
+ * line-7::b01: "including the taxpayer's loss or deduction from any excepted
+ * trades or businesses"): the excepted Schedule C businesses' net loss
+ * (Schedule 1 line 3 less the businesses under the limit), a farm loss
+ * (Schedule 1 line 6), the rental and royalty losses (Schedule E line 25), the
+ * foreign earned income and Medicaid waiver exclusions (Schedule 1 lines 8d
+ * and 8s), and the part of the self-employment tax deduction line 22 does not
+ * take. Every other activity is under the limit, and Part I is a gap for it.
+ */
+function outsideLosses(form: Form, partI: Figured): number {
+  const limitedProfit = sum(...partI.parts.map((part) => part.tentativeProfit));
+  const scheduleC = number(form["schedule-1.0.line.3"]);
+  const excepted = scheduleC === undefined ? 0 : lossOf(scheduleC - limitedProfit);
+  const deduction = number(form["schedule-1.1.line.15"]) ?? 0;
+  return sum(
+    excepted,
+    lossOf(number(form["schedule-1.0.line.6"])),
+    number(form["schedule-e.0.line.25_losses"]),
+    number(form["schedule-1.0.line.8d"]),
+    number(form["schedule-1.0.line.8s"]),
+    Math.max(0, deduction - partI.selfEmploymentDeduction),
+  );
+}
+
 /* Lines 6 to 21 from the return; a gap, or undefined while a line they read waits. */
 export function sectionII(
   form: Form,
@@ -91,6 +140,8 @@ export function sectionII(
   const passThrough = info.form8990PassThrough;
   if (passThrough?.gap) return unsupported(passThrough.gap);
   if (info.form8990CapitalLossCarryover) return unsupported(CAPITAL_LOSS_CARRYOVER);
+  const limited = passThroughLimited(form, passThrough);
+  if (limited) return unsupported(limited);
   const agi = number(form["form-1040.line.11b"]);
   const deductions = number(form["form-1040.line.14"]);
   const adjustments = form["schedule-1.1.line.26"];
@@ -103,6 +154,7 @@ export function sectionII(
     number(adjustments),
     -sum(number(form["schedule-1.1.line.15"])),
     -capitalLoss,
+    outsideLosses(form, partI),
   );
   const line9 = sum(number(form["schedule-1.0.line.8a"]));
   const line10 = sum(number(form["form-1040.line.13a"]));
@@ -123,7 +175,7 @@ export function sectionII(
     line6,
     { line7, line16 },
     sum(figures.line23, line19, figures.line4),
-    partI.line22,
+    partI.atiBeforeFloor,
   );
   return { line6, line9, line10, line12, line19, ...reductions };
 }

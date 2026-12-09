@@ -5,18 +5,14 @@
  * imports no facts index and reads no form.
  */
 
-import { makeBusinessFactKey, type BusinessFactValue } from "../../facts/kinds/business.js";
+import { type BusinessFactValue } from "../../facts/kinds/business.js";
 import {
+  partOf,
   readBusinessInterestLimitFact,
   type BusinessInterestLimitFactValue,
+  type BusinessInterestPart,
 } from "../../facts/kinds/businessInterestLimit.js";
-import {
-  NO_BUSINESS,
-  readBusinessPropertySaleFacts,
-} from "../../facts/kinds/businessPropertySale.js";
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
-import { getFarmRentalFacts } from "../../facts/kinds/farmRental.js";
-import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
 import { roundDollars, sum } from "../../money.js";
 import { passThroughEntitiesOnReturn, type PassThroughEntity } from "../passThrough/items.js";
@@ -28,21 +24,23 @@ import {
   type SCorporationRow,
 } from "../passThrough/section163j.js";
 import {
-  businessPartOf,
-  line22FromParts,
-  returnLevelGap,
-  selfEmploymentPart,
-  type BusinessPart,
-} from "./ati.js";
+  farmRentalInterestOf,
+  farmRentalsOnReturn,
+  mayBeBusiness,
+  rentalInterestOf,
+} from "../rentals/interestLimit.js";
+import { farmInterestOf } from "../schedule-f/interestLimit.js";
+import { type BusinessPart } from "./ati.js";
+import { basisHoldOf } from "./basisLimit.js";
 import {
-  disallowedBySource,
   GROSS_RECEIPTS_TEST_2025,
   isSmallBusinessTaxpayer,
-  limitLines,
   type DisallowedSplit,
   type LimitLines,
   type PartnershipRow,
 } from "./lines.js";
+import { ownerItemsGap } from "./ownerItems.js";
+import { partIOf, type Activities } from "./partI.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 type Business = { key: string; value: BusinessFactValue };
@@ -65,15 +63,14 @@ export type PartI =
       kind: "figured";
       parts: BusinessPart[];
       selfEmploymentDeduction: number;
+      /* Adjusted taxable income before line 22's floor at zero (Section II reads it). */
+      atiBeforeFloor: number;
       line22: number;
       lines: LimitLines;
       split: DisallowedSplit;
     }
   | { kind: "waits"; answer: boolean }
   | { kind: "gap"; reason: string };
-
-/* answer: the form's own answers are what is missing (resolveInfo.ts lists the fact). */
-const waits = (answer: boolean): PartI => ({ kind: "waits", answer });
 
 export interface BusinessInterestFigures {
   answers: BusinessInterestLimitFactValue | undefined;
@@ -84,10 +81,26 @@ export interface BusinessInterestFigures {
   scheduleB: Array<ScheduleEntry<SCorporationRow>>;
   /* K-1s whose section 163(j) box is printed STMT: their amounts are not known. */
   statementOnlyKeys: string[];
+  /* A K-1 item of the owner's own that line 22 cannot take (ownerItems.ts). */
+  ownerItemsGap?: string;
   /* Each business with interest on line 16a or 16b, before the limit. */
   businessesWithInterest: string[];
+  /* Each rental that may be a trade or business, and each farm, with interest (Schedule E lines 12 and 13, Schedule F lines 21a and 21b). */
+  rentalsAndFarmsWithInterest: string[];
+  /*
+   * Line 1 holds the interest of every trade or business under the limit:
+   * a gap while a rental's or farm's interest is under it, "waits" while the
+   * answers do not say (law audit 8990-F1).
+   */
+  line1Gap?: string | "waits";
   line1: number;
   line2: number;
+  /*
+   * A small business taxpayer deducts all of line 2 this year (QUESTIONS.md
+   * item 13) on line 16b of a Schedule C business; with none on the return
+   * the deduction has no line, a named gap (law audit 8990-F8).
+   */
+  carryforwardWithoutBusiness?: string;
   line4: number;
   line23: number;
   /* Schedule A line 44 column (h), Schedule B line 46 columns (c) and (d), Schedule A line 44 (f) and (g). */
@@ -108,7 +121,9 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const { entities } = passThroughEntitiesOnReturn(facts, joint);
   const scheduleA = entities.flatMap((entity) => {
     const row = partnershipRowOf(entity);
-    return row ? [entry(entity, row)] : [];
+    if (row === undefined) return [];
+    const basisHold = basisHoldOf(entity, row.currentExcessExpense);
+    return [entry(entity, basisHold === undefined ? row : { ...row, basisHold })];
   });
   const scheduleB = entities.flatMap((entity) => {
     const row = sCorporationRowOf(entity);
@@ -127,138 +142,44 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
     scheduleB,
     statementOnlyKeys: entities.filter(section163jStatementOnly).map((entity) => entity.key),
     businessK1s,
+    ownerItemsGap: ownerItemsGap(entities),
   };
 }
 
 const stated = (amount: number | undefined) => sum(amount);
 
-/* A Form 4835 farm rental of this return: its interest is on lines 19a and 19b (law audit 4835-F2). */
-const farmRentalsOnReturn = (facts: ReadonlyArray<FactRow>, joint: boolean) =>
-  getFarmRentalFacts(facts).some((farm) => joint || farm.value.owner !== "spouse");
-
-/* Why the answers leave Part I open: a rental or farm, or an exempt pass-through. */
-function answersGap(
-  answers: BusinessInterestLimitFactValue,
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
-  hasBusinessK1: boolean,
-): string | "waits" | undefined {
-  const rentalsOrFarms =
-    statedRentalsOnReturn(facts, joint).properties.length > 0 ||
-    statedFarmsOnReturn(facts, joint).farms.length > 0 ||
-    farmRentalsOnReturn(facts, joint);
-  if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === undefined) return "waits";
-  if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === false)
-    return "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E or Schedule F and its income in line 22 are not modeled.";
-  if (hasBusinessK1 && answers.passThroughsSubjectToLimit === undefined) return "waits";
-  if (hasBusinessK1 && answers.passThroughsSubjectToLimit === false)
-    return "A partnership or S corporation on the return is not subject to section 163(j): the owner's share of its items goes on line 13 from a statement the entity gives, which the K-1 fact does not hold.";
-  return undefined;
+/* The rentals that may be a trade or business, the farms and the Form 4835 farm rentals (law audit 4835-F2), each with interest. */
+function rentalsAndFarmsWithInterest(facts: ReadonlyArray<FactRow>, joint: boolean): string[] {
+  const rentals = statedRentalsOnReturn(facts, joint).properties.filter(
+    ({ value }) => mayBeBusiness(value) && rentalInterestOf(value) > 0,
+  );
+  const farms = statedFarmsOnReturn(facts, joint).farms.filter(
+    ({ value }) => farmInterestOf(value) > 0,
+  );
+  const farmRentals = farmRentalsOnReturn(facts, joint).filter(
+    ({ value }) => farmRentalInterestOf(value) > 0,
+  );
+  return [...rentals, ...farms, ...farmRentals].map(({ key }) => key);
 }
 
-/*
- * A Form 4797 sale or a Form 8824 exchange of property a Schedule C business
- * used: its gain or loss is allocable to the business, so it stays in line 22
- * ("ATI means tentative taxable income ... computed without regard to: • Any
- * item of income, gain, deduction, or loss, which is not properly allocable to
- * a trade or business", irs-8990-inst-2025::sec::who-must-file::b17). The sum
- * in ati.ts does not take it: a gap. A sale that names no activity yet waits
- * (Form 4797 asks for it).
- */
-function propertySaleGap(
-  facts: ReadonlyArray<FactRow>,
-  businesses: Business[],
-): string | "waits" | undefined {
-  const keys = new Set(businesses.map((business) => business.key));
-  const sales = readBusinessPropertySaleFacts(facts).sales.map(({ value }) => value);
-  const exchanges = readLikeKindExchangeFacts(facts).facts.map(({ value }) => value.givenUp);
-  const named = [...sales, ...exchanges].find(
-    ({ businessId, rentalId }) =>
-      rentalId === undefined &&
-      businessId !== undefined &&
-      businessId !== NO_BUSINESS &&
-      keys.has(makeBusinessFactKey(businessId)),
-  );
-  if (named)
-    return `A property the business used was sold or exchanged (${named.description}): its gain or loss on Form 4797 is business income in line 22, which the engine does not add to it.`;
-  const unanswered = sales.some(
-    ({ businessId, rentalId }) => businessId === undefined && rentalId === undefined,
-  );
-  return unanswered ? "waits" : undefined;
-}
+const RENTAL_OR_FARM_INTEREST =
+  "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E, Schedule F or Form 4835 belongs on line 1, which the engine does not figure.";
 
-/* Part I for a taxpayer subject to the limit. */
-function partIOf(
-  businesses: Business[],
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
-  base: Omit<BusinessInterestFigures, "partI">,
-  hasBusinessK1: boolean,
-): PartI {
-  const answers = base.answers as BusinessInterestLimitFactValue;
-  const open = answersGap(answers, facts, joint, hasBusinessK1);
-  if (open === "waits") return waits(true);
-  if (open !== undefined) return { kind: "gap", reason: open };
-  if (base.statementOnlyKeys.length > 0)
-    return {
-      kind: "gap",
-      reason: `A K-1 prints a section 163(j) amount as STMT (${base.statementOnlyKeys.join(", ")}): the amount is not known.`,
-    };
-  const returnGap = returnLevelGap(facts);
-  if (returnGap) return { kind: "gap", reason: returnGap };
-  const sold = propertySaleGap(facts, businesses);
-  if (sold === "waits") return waits(false);
-  if (sold !== undefined) return { kind: "gap", reason: sold };
-  const onReturn = businesses.map((business) => business.value);
-  const figured = businesses.map(({ key, value }) => businessPartOf(key, value, onReturn, answers));
-  const stopped = figured.find((part) => part.kind === "gap");
-  if (stopped?.kind === "gap") return stopped;
-  if (figured.some((part) => part.kind === "waits")) return waits(false);
-  const parts = figured.flatMap((part) => (part.kind === "known" ? [part.value] : []));
-  const selfEmployment = selfEmploymentPart(parts, facts, joint);
-  if (selfEmployment.kind === "waits") return waits(false);
-  if (selfEmployment.kind === "gap") return selfEmployment;
-  const line22 = line22FromParts(parts, selfEmployment.value, base.excessTaxableIncome);
-  const lines = limitLines({
-    line1: base.line1,
-    line2: base.line2,
-    line3: base.treatedAsPaid,
-    line4: base.line4,
-    line22,
-    line23: base.line23,
-    line24: base.excessInterestIncome,
-  });
-  const currentBySource = parts.flatMap((part) => [
-    part.mortgageInterest,
-    part.otherInterest - part.floorPlanInterest,
-  ]);
-  const split = disallowedBySource(lines.line31, base.line2, [
-    ...currentBySource,
-    base.treatedAsPaid,
-  ]);
-  if (split.carryforwardAllowed > 0) {
-    const named = answers.carryforwardBusinessKey;
-    if (named === undefined) return waits(true);
-    if (!businesses.some((business) => business.key === named))
-      return {
-        kind: "gap",
-        reason: `The carryforward is deducted with ${named}, which is not a Schedule C business on this return.`,
-      };
-  }
-  return {
-    kind: "figured",
-    parts,
-    selfEmploymentDeduction: selfEmployment.value,
-    line22,
-    lines,
-    split,
-  };
+/* Line 1 with a rental's or farm's interest: the answers say whether it is under the limit. */
+function line1GapOf(answers: BusinessInterestLimitFactValue | undefined) {
+  if (answers?.rentalsAndFarmsOutsideLimit === true) return undefined;
+  return answers?.rentalsAndFarmsOutsideLimit === false ? RENTAL_OR_FARM_INTEREST : "waits";
 }
 
 /* The partnerships with excess business interest expense, this year's or carried: the form files for them. */
 export const partnershipExcessKeys = (figures: BusinessInterestFigures): string[] =>
   figures.scheduleA
-    .filter(({ row }) => row.currentExcessExpense > 0 || row.priorCarryforward > 0)
+    .filter(
+      ({ row }) =>
+        row.currentExcessExpense > 0 ||
+        row.priorCarryforward > 0 ||
+        (row.statementColumns ?? []).includes("excessExpense"),
+    )
     .map(({ key }) => key);
 
 /*
@@ -283,15 +204,23 @@ export function businessInterestFigures(
 ): BusinessInterestFigures {
   const { value: answers, malformed } = readBusinessInterestLimitFact(facts);
   const k1 = schedules(facts, joint);
+  const exceptedKeys = new Set(answers?.exceptedBusinessKeys ?? []);
+  const activities: Activities = {
+    limited: businesses.filter(({ key }) => !exceptedKeys.has(key)),
+    excepted: businesses.filter(({ key }) => exceptedKeys.has(key)),
+    all: businesses,
+  };
+  const limited = activities.limited;
   // Lines 16a and 16b as Schedule C prints them.
   const interestOf = (business: BusinessFactValue) =>
     sum(
       roundDollars(business.expenses?.mortgageInterest),
       roundDollars(business.expenses?.otherInterest),
     );
-  const floorPlan = roundDollars(
-    sum(...(answers?.floorPlanInterest ?? []).map((part) => part.amount)),
-  );
+  const onReturn = (parts: BusinessInterestPart[] | undefined) =>
+    roundDollars(sum(...limited.map(({ key }) => partOf(parts, key))));
+  const floorPlan = onReturn(answers?.floorPlanInterest);
+  const rentalsAndFarms = rentalsAndFarmsWithInterest(facts, joint);
   const base: Omit<BusinessInterestFigures, "partI"> = {
     answers,
     answersMalformed: malformed,
@@ -299,15 +228,16 @@ export function businessInterestFigures(
     scheduleA: k1.scheduleA,
     scheduleB: k1.scheduleB,
     statementOnlyKeys: k1.statementOnlyKeys,
-    businessesWithInterest: businesses
+    ownerItemsGap: k1.ownerItemsGap,
+    businessesWithInterest: limited
       .filter((business) => interestOf(business.value) > 0)
       .map((business) => business.key),
+    rentalsAndFarmsWithInterest: rentalsAndFarms,
+    line1Gap: rentalsAndFarms.length > 0 ? line1GapOf(answers) : undefined,
     line1: 0,
     line2: stated(answers?.priorYearCarryforward),
     line4: floorPlan,
-    line23: roundDollars(
-      sum(...(answers?.businessInterestIncome ?? []).map((part) => part.amount)),
-    ),
+    line23: onReturn(answers?.businessInterestIncome),
     treatedAsPaid: sum(...k1.scheduleA.map(({ row }) => row.treatedAsPaid)),
     excessTaxableIncome: sum(
       ...k1.scheduleA.map(({ row }) => row.excessTaxableIncome),
@@ -318,10 +248,13 @@ export function businessInterestFigures(
       ...k1.scheduleB.map(({ row }) => row.excessInterestIncome),
     ),
   };
-  base.line1 = sum(...businesses.map((business) => interestOf(business.value))) - floorPlan;
+  base.line1 = sum(...limited.map((business) => interestOf(business.value))) - floorPlan;
+  if (base.small === true && base.line2 > 0 && limited.length === 0)
+    base.carryforwardWithoutBusiness =
+      "A small business taxpayer deducts all of last year's disallowed business interest expense carryforward this year (irs-8990-inst-2025::sec::revenue-procedure-2021-9-revenue-procedure::b27), and the engine deducts it only on line 16b of a Schedule C business; this return has none.";
   const partI =
     base.small === false
-      ? partIOf(businesses, facts, joint, base, k1.businessK1s.length > 0)
+      ? partIOf(activities, facts, joint, base, k1.businessK1s.length > 0)
       : undefined;
   return { ...base, partI };
 }

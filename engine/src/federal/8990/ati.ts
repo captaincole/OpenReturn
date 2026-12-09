@@ -167,31 +167,40 @@ export function returnLevelGap(facts: ReadonlyArray<FactRow>): string | undefine
   return undefined;
 }
 
-/* The self-employment tax deduction line 22 takes: Schedule SE on the tentative profits. */
+/*
+ * The self-employment tax deduction line 22 takes: Schedule SE on the
+ * tentative profits and on the earnings of the activities outside the limit
+ * (an excepted business, an excepted farm and its CRP payments; Schedule SE
+ * line 3 adds them all), then the part attributable to the businesses under
+ * the limit, in proportion to their profit among the activities with a
+ * profit. The rest is attributable to the excepted activities, which ATI
+ * leaves out (law audit 8990-F11, 8990-F18; QUESTIONS.md item 15).
+ */
 export function selfEmploymentPart(
   parts: BusinessPart[],
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  outsideEarnings: number[] = [],
 ): Figure<number> {
   const wages = socialSecurityWages(facts, joint);
   if (wages === undefined) return { kind: "waits" };
-  return {
-    kind: "known",
-    value: tentativeSelfEmploymentDeduction(
-      sum(...parts.map((part) => part.tentativeProfit)),
-      wages,
-    ),
-  };
+  const limited = sum(...parts.map((part) => part.tentativeProfit));
+  const deduction = tentativeSelfEmploymentDeduction(sum(limited, ...outsideEarnings), wages);
+  const profits = sum(limited, ...outsideEarnings.map((amount) => atLeast(0, amount)));
+  if (profits === 0 || limited === profits) return { kind: "known", value: deduction };
+  return { kind: "known", value: roundDollars((deduction * limited) / profits) };
 }
 
 /*
- * Line 22 from the parts: each business's tentative profit with its interest
- * (other than floor plan interest) and its depreciation, amortization and
- * depletion added back and its business interest income taken out, less the
- * self-employment tax deduction, plus the pass-throughs' excess taxable income
- * (lines 14 and 15); never below zero (line-22::b01).
+ * Adjusted taxable income from the parts, before the floor at zero: each
+ * business's tentative profit with its interest (other than floor plan
+ * interest) and its depreciation, amortization and depletion added back and
+ * its business interest income taken out, less the self-employment tax
+ * deduction, plus the pass-throughs' excess taxable income (lines 14 and 15).
+ * Section II reads it: lines 6 and 16 less line 21 is this amount, below zero
+ * or not (law audit 8990-F23).
  */
-export function line22FromParts(
+export function atiBeforeFloor(
   parts: BusinessPart[],
   selfEmploymentDeduction: number,
   excessTaxableIncome: number,
@@ -206,5 +215,14 @@ export function line22FromParts(
       -part.businessInterestIncome,
     ),
   );
-  return atLeast(0, sum(...businesses, -selfEmploymentDeduction, excessTaxableIncome));
+  return sum(...businesses, -selfEmploymentDeduction, excessTaxableIncome);
+}
+
+/* Line 22: never below zero (line-22::b01; cfr-26-2025::sec::s1.163(j)-1::b-1-vii). */
+export function line22FromParts(
+  parts: BusinessPart[],
+  selfEmploymentDeduction: number,
+  excessTaxableIncome: number,
+): number {
+  return atLeast(0, atiBeforeFloor(parts, selfEmploymentDeduction, excessTaxableIncome));
 }

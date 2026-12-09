@@ -23,7 +23,7 @@ import {
   BUSINESS_INTEREST_LIMIT_KEY,
   readBusinessInterestLimitFact,
 } from "../../facts/kinds/businessInterestLimit.js";
-import type { FarmRentalFactValue } from "../../facts/kinds/farmRental.js";
+import { getFarmRentalFacts, type FarmRentalFactValue } from "../../facts/kinds/farmRental.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "../../facts/kinds/rental.js";
 import { roundDollars, sum } from "../../money.js";
 import { GROSS_RECEIPTS_TEST_2025, isSmallBusinessTaxpayer } from "../8990/lines.js";
@@ -35,11 +35,11 @@ export const RENTAL_INTEREST_LIMIT_GAP =
   "This rental real estate trade or business is under the business interest limit: Form 8990 figures the limit before lines 12 and 13 (irs-1040se-inst-2025::sec::lines-12-and-13::b02), and the engine does not figure a rental's part of adjusted taxable income or of the disallowed interest.";
 
 /* Lines 12 and 13 as the fact states them. */
-const interestOf = (value: RentalFactValue) =>
+export const rentalInterestOf = (value: RentalFactValue) =>
   sum(roundDollars(value.expenses?.mortgageInterest), roundDollars(value.expenses?.otherInterest));
 
 /* Real estate whose interest may be business interest: not stated to be outside a trade or business. */
-const mayBeBusiness = (value: RentalFactValue) =>
+export const mayBeBusiness = (value: RentalFactValue) =>
   value.propertyType !== "royalties" && value.tradeOrBusiness !== false;
 
 /*
@@ -83,7 +83,9 @@ export function withRentalInterestLimit<T extends Rental>(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): T[] {
-  const reached = rentals.filter(({ value }) => mayBeBusiness(value) && interestOf(value) > 0);
+  const reached = rentals.filter(
+    ({ value }) => mayBeBusiness(value) && rentalInterestOf(value) > 0,
+  );
   if (reached.length === 0) return rentals;
   const hold = returnHold(facts, joint, rentals);
   if (hold === undefined) return rentals;
@@ -93,6 +95,14 @@ export function withRentalInterestLimit<T extends Rental>(
       : rental,
   );
 }
+
+/* Form 4835 lines 19a and 19b as the fact states them. */
+export const farmRentalInterestOf = (farm: FarmRentalFactValue) =>
+  sum(roundDollars(farm.expenses?.mortgageInterest), roundDollars(farm.expenses?.otherInterest));
+
+/* The Form 4835 farm rentals of this return (a spouse's only on a joint return). */
+export const farmRentalsOnReturn = (facts: ReadonlyArray<FactRow>, joint: boolean) =>
+  getFarmRentalFacts(facts).filter((farm) => joint || farm.value.owner !== "spouse");
 
 export const FARM_RENTAL_INTEREST_LIMIT_GAP =
   'This farm rental is under the business interest limit: "Your interest expense could be limited. See the Instructions for Form 8990" (irs-4835-inst-2025::sec::lines-19a-and-19b::b01), and the engine does not figure a farm rental\'s part of adjusted taxable income or of the disallowed interest.';
@@ -108,11 +118,7 @@ export function farmRentalInterestHold(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): BusinessInterestHold | undefined {
-  const interest = sum(
-    roundDollars(farm.expenses?.mortgageInterest),
-    roundDollars(farm.expenses?.otherInterest),
-  );
-  if (interest <= 0) return undefined;
+  if (farmRentalInterestOf(farm) <= 0) return undefined;
   const hold = returnHold(facts, joint, statedRentalsOnReturn(facts, joint).properties);
   return hold?.kind === "gap" ? { kind: "gap", reason: FARM_RENTAL_INTEREST_LIMIT_GAP } : hold;
 }

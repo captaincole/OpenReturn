@@ -28,6 +28,14 @@ export interface BusinessInterestLimitFactValue {
   averageAnnualGrossReceipts?: number;
   /* A tax shelter as section 448(d)(3) defines it (irs-8990-inst-2025::sec::who-must-file::b06). */
   taxShelter?: boolean;
+  /*
+   * The Schedule C businesses, by fact key, that are excepted trades or
+   * businesses: an electing real property or farming business, or a regulated
+   * utility (usc-26-2025::sec::s163::j-7-A; irs-8990-inst-2025::sec::who-must-file::b02).
+   * Their interest is not business interest and their income is not in ATI
+   * (::who-must-file::b16). Absent: none.
+   */
+  exceptedBusinessKeys?: string[];
   /* Line 2: last year's Form 8990 line 31 (irs-8990-inst-2025::sec::line-2::b01). Absent: none. */
   priorYearCarryforward?: number;
   /* The Schedule C business whose line 16b takes the carryforward once it is allowed. */
@@ -71,6 +79,14 @@ export interface BusinessInterestLimitFactValue {
 export interface PartnershipCarryforward {
   k1Key: string;
   amount: number;
+  /*
+   * The partnership is an exempt entity this year (not subject to section
+   * 163(j), a small business partnership for one): all of the carried amount
+   * is treated as paid this year (irs-8990-inst-2025::sec::part-i::b03;
+   * cfr-26-2025::sec::s1.163(j)-6::m-3). Asked only when the K-1 prints no
+   * section 163(j) amount this year (law audit 8990-F7).
+   */
+  partnershipExempt?: boolean;
 }
 
 export const BUSINESS_INTEREST_LIMIT_KEY = "business_interest.limit";
@@ -106,11 +122,17 @@ function isBusinessInterestLimit(value: unknown): value is BusinessInterestLimit
     isOptionalBoolean(value.taxShelter) &&
     isOptionalBoolean(value.rentalsAndFarmsOutsideLimit) &&
     isOptionalBoolean(value.passThroughsSubjectToLimit) &&
+    (value.exceptedBusinessKeys === undefined ||
+      (Array.isArray(value.exceptedBusinessKeys) &&
+        value.exceptedBusinessKeys.every((key) => typeof key === "string"))) &&
     (value.carryforwardBusinessKey === undefined ||
       typeof value.carryforwardBusinessKey === "string") &&
     isParts(value.floorPlanInterest, "businessKey") &&
     isParts(value.businessInterestIncome, "businessKey") &&
-    isParts(value.partnershipCarryforwards, "k1Key")
+    isParts(value.partnershipCarryforwards, "k1Key") &&
+    ((value.partnershipCarryforwards ?? []) as Array<Record<string, unknown>>).every((part) =>
+      isOptionalBoolean(part.partnershipExempt),
+    )
   );
 }
 
@@ -137,6 +159,16 @@ export function partnershipCarryforwardOf(
   const parts = readBusinessInterestLimitFact(facts).value?.partnershipCarryforwards ?? [];
   const own = parts.filter((part) => part.k1Key === k1Key);
   return own.length === 0 ? undefined : sum(...own.map((part) => part.amount));
+}
+
+/* The answer whether a partnership with carried excess business interest expense is exempt this year; undefined when not given. */
+export function partnershipExemptOf(
+  facts: ReadonlyArray<FactRow>,
+  k1Key: string,
+): boolean | undefined {
+  const parts = readBusinessInterestLimitFact(facts).value?.partnershipCarryforwards ?? [];
+  return parts.find((part) => part.k1Key === k1Key && part.partnershipExempt !== undefined)
+    ?.partnershipExempt;
 }
 
 /* A business's part of a list of parts, 0 with none. */
