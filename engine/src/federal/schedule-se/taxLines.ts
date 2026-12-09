@@ -26,8 +26,14 @@ export interface WageAmounts {
    * compensation, cents kept; undefined with none.
    */
   socialSecurityWages: number | undefined;
-  /* Line 8a cannot be read: a railroad W-2 of the person shows no RRTA compensation the engine reads. */
-  railroadGap?: string;
+  /*
+   * Line 8a waits: a W-2 cannot be placed on a joint return, or a railroad
+   * W-2 of the person has no "RRTA compensation" entry. Lines 8a, 8d, 9, 10,
+   * 12 and 13 are blank until it is answered.
+   */
+  line8aWaits: boolean;
+  /* The person's railroad W-2s with no "RRTA compensation" entry (Cade asks about them). */
+  unreadRailroadW2Keys: string[];
   /* Line 8b: line 10 of the person's Form 4137; undefined with no such form. */
   form4137Line10: number | undefined;
   /* Line 8c: line 10 of the person's Form 8919; undefined with no such form. */

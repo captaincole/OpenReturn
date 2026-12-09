@@ -52,13 +52,17 @@ const railroad = (compensation: number): W2FactValue => ({
   ],
 });
 
-function lines(w2: W2FactValue) {
-  const result = evaluateScenario({
+function evaluate(w2: W2FactValue) {
+  return evaluateScenario({
     filing: { id: "schedule-se-railroad", taxYear: base.taxYear },
     facts: [...others, { ...template, key: makeW2FactKey("rail"), value: w2 }, business],
     decisions: base.decisions,
     authEmail: null,
   });
+}
+
+function lines(w2: W2FactValue) {
+  const result = evaluate(w2);
   const field = (id: string) =>
     result.forms.get("schedule-se")?.fields.find((each) => each.fieldId === `schedule-se.${id}`)
       ?.result;
@@ -85,9 +89,16 @@ describe("schedule-se-F1: railroad retirement (tier 1) compensation on line 8a",
     expect(value("0.line.10")).toBe(2290);
   });
 
-  it("a railroad W-2 with no RRTA compensation entry is a gap on line 8a, not 0", () => {
-    const value = lines({ ...guybonW2, box14: [{ label: "Tier 1 tax", amount: 10918.2 }] });
-    expect(value("0.line.8a")).toMatchObject({ ok: false, unsupported: true });
-    expect(value("0.line.12")).toMatchObject({ ok: false, unsupported: true });
+  it("a railroad W-2 with no RRTA compensation entry: line 8a waits and the W-2 is asked", () => {
+    const unread: W2FactValue = { ...guybonW2, box14: [{ label: "Tier 1 tax", amount: 10918.2 }] };
+    const value = lines(unread);
+    // Line 11 reads line 6 alone; lines 8a, 9, 10 and 12 wait (not 0, not a gap).
+    expect(value("0.line.11")).toBe(536);
+    for (const id of ["0.line.8a", "0.line.8d", "0.line.9", "0.line.10", "0.line.12"]) {
+      expect(value(id)).toMatchObject({ ok: false, reason: expect.stringContaining("blocked") });
+      expect(value(id)).not.toMatchObject({ unsupported: true });
+    }
+    const missing = evaluate(unread).filingInfo.missingInputs?.["schedule-se"];
+    expect(missing).toContain(makeW2FactKey("rail"));
   });
 });

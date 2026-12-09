@@ -113,33 +113,29 @@ function lineA(approved: boolean | undefined, line4c: unknown): true | undefined
 }
 
 /*
- * Lines 8a to 13 when line 8a cannot be read (a railroad W-2 with no RRTA
- * compensation entry): each is the gap while the person owes the tax.
+ * Lines 8a to 13 while line 8a waits (a W-2 not placed, or a railroad W-2 with
+ * no RRTA compensation entry): each is blank while the person owes the tax,
+ * so line 9 never counts the unread wages as 0. Line 11 reads line 6 alone.
  */
-function withRailroadGap(tax: TaxLines, gap: string | undefined): TaxLines | WageBaseGap {
-  if (gap === undefined || tax.line6 === undefined) return tax;
-  const missing = unsupported(gap);
+function withLine8aWait(tax: TaxLines, waits: boolean): TaxLines {
+  if (!waits || tax.line6 === undefined) return tax;
   return {
     ...tax,
-    line8a: missing,
-    line8d: missing,
-    line9: missing,
-    line10: missing,
-    line12: missing,
-    line13: missing,
+    line8a: undefined,
+    line8d: undefined,
+    line9: undefined,
+    line10: undefined,
+    line12: undefined,
+    line13: undefined,
   };
 }
-
-type WageBaseGap = {
-  [K in keyof TaxLines]: TaxLines[K] | Unsupported;
-};
 
 /* Every line of one person's Schedule SE but the header. */
 export function printedLines(amounts: PartIInputs, wages: WageAmounts): ScheduleSELines {
   const part = netEarningsLines(amounts);
-  const tax: WageBaseGap = withRailroadGap(
+  const tax = withLine8aWait(
     taxLines(part.line4c, part.line5a, part.line5b, wages),
-    wages.railroadGap,
+    wages.line8aWaits,
   );
   return {
     "0.line.a_form_4361_exempt": lineA(amounts.form4361Approved, part.line4c),

@@ -11,7 +11,7 @@ import { form4137Lines } from "../4137/lines.js";
 import { resolve4137Info } from "../4137/resolveInfo.js";
 import { form8919Lines } from "../8919/lines.js";
 import { resolve8919Info } from "../8919/resolveInfo.js";
-import { isRailroadW2, railroadAmountsOf } from "../8959/railroad.js";
+import { rrtaCompensationOf } from "../8959/railroad.js";
 import { scheduleCOpen } from "../schedule-c/resolveInfo.js";
 import { activityShares } from "./activityShares.js";
 import type { ScheduleSEFilingInfo, SelfEmployedPerson } from "./filingInfo.js";
@@ -114,8 +114,16 @@ function personOf(inputs: ResolverInputs, parts: Parts, wages: WageAmounts) {
     value,
     files: value.files,
     factKeys: [...own.map((business) => business.key), ...farm.keys],
-    missing: missingAnswers(parts),
+    missing: [...missingAnswers(parts), ...railroadW2sAsked(value.files, wages)],
   };
+}
+
+/* The person's railroad W-2s with no "RRTA compensation" entry, asked while the person files. */
+function railroadW2sAsked(files: boolean | undefined, wages: WageAmounts): string[] {
+  if (files !== true) return [];
+  return missingInputs(
+    Object.fromEntries(wages.unreadRailroadW2Keys.map((key) => [key, undefined])),
+  );
 }
 
 /*
@@ -183,27 +191,23 @@ function missingAnswers(parts: Parts): string[] {
  * A railroad employer reports "total RRTA compensation" in box 14
  * (federal/8959/railroad.ts); tier 1 compensation is that compensation up to
  * the $176,100 base, so each W-2's amount is capped there, as box 3 is.
+ * Undefined when a railroad W-2 has no "RRTA compensation" entry: line 8a
+ * waits and Cade is asked about the W-2, as Form 4137 line 8 does.
  */
-function tier1Compensation(w2: W2FactValue): { amount: number } | { gap: string } {
-  if (!isRailroadW2(w2)) return { amount: 0 };
-  const read = railroadAmountsOf(w2);
-  if (read.compensation === undefined) return { gap: RAILROAD_COMPENSATION_GAP };
-  return { amount: Math.min(read.compensation, SOCIAL_SECURITY_WAGE_BASE) };
+function tier1Compensation(w2: W2FactValue): number | undefined {
+  const compensation = rrtaCompensationOf(w2);
+  return compensation === undefined ? undefined : Math.min(compensation, SOCIAL_SECURITY_WAGE_BASE);
 }
 
-const RAILROAD_COMPENSATION_GAP =
-  "A W-2 shows railroad retirement (RRTA) tax in box 14 but no entry the engine reads as “RRTA compensation”, and line 8a adds the railroad retirement (tier 1) compensation (irs-1040sse-face-2025::sec::face-part-i::b02).";
-
-/* Line 8a from the person's W-2s: boxes 3 and 7 and tier 1 compensation, or the gap. */
-function line8aOf(own: ReadonlyArray<{ w2: W2FactValue }>) {
-  const railroad = own.map(({ w2 }) => tier1Compensation(w2));
-  const gap = railroad.find((part): part is { gap: string } => "gap" in part)?.gap;
+/* Line 8a from the person's W-2s: boxes 3 and 7 and tier 1 compensation, and the W-2s it waits for. */
+function line8aOf(own: ReadonlyArray<{ key: string; w2: W2FactValue }>) {
+  const railroad = own.map(({ key, w2 }) => ({ key, amount: tier1Compensation(w2) }));
   return {
     wages: sum(
       ...own.flatMap(({ w2 }) => [w2.box3, w2.box7]),
-      ...railroad.map((part) => ("amount" in part ? part.amount : 0)),
+      ...railroad.map((part) => part.amount),
     ),
-    gap,
+    unreadKeys: railroad.filter((part) => part.amount === undefined).map((part) => part.key),
   };
 }
 
@@ -230,9 +234,11 @@ function wageSources(inputs: ResolverInputs) {
     const tips = form4137.form4137Filers?.find((filer) => filer.owner === owner);
     const firms = form8919.form8919Filers?.find((filer) => filer.owner === owner);
     const line8a = line8aOf(own);
+    const line8aWaits = unplacedW2Keys.length > 0 || line8a.unreadKeys.length > 0;
     return {
-      socialSecurityWages: own.length === 0 || unplacedW2Keys.length > 0 ? undefined : line8a.wages,
-      railroadGap: line8a.gap,
+      socialSecurityWages: own.length === 0 || line8aWaits ? undefined : line8a.wages,
+      line8aWaits,
+      unreadRailroadW2Keys: line8a.unreadKeys,
       form4137Line10:
         tips && form4137.mustFile?.["form-4137"]?.value === true
           ? form4137Lines(tips.rows, tips.socialSecurityWagesAndTips).line10
