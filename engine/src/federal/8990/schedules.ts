@@ -10,10 +10,12 @@
 
 import type { FormSpec } from "../../defineForm.js";
 import { roundDollars, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
+import { unsupported, type Unsupported } from "../../types.js";
+import type { SCorporationRow } from "../passThrough/section163j.js";
 import type { ScheduleEntry } from "./figures.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
-import type { PartnershipRow } from "./lines.js";
+import { treatedAsPaidUnknown, type PartnershipRow, type StatementColumn } from "./lines.js";
+import { columnGap, statementReason, treatedAsPaidGap } from "./statement.js";
 import type { Form8990 } from "./types.js";
 
 type Bindings = FormSpec<Form8990, Form8990FilingInfo>["bindings"];
@@ -29,32 +31,59 @@ const MORE_ROWS = (count: number, kind: string, rows: number) =>
 /* An amount the K-1 or last year's form gives: blank when 0. */
 const given = (amount: number) => (amount === 0 ? undefined : roundDollars(amount));
 
+/* A column the K-1 prints as STMT is a gap (law audit 8990-F19); the amount otherwise. */
+const known =
+  <Row extends { statementColumns?: StatementColumn[] }>(
+    column: StatementColumn,
+    amount: (entry: ScheduleEntry<Row>) => unknown,
+  ) =>
+  (entry: ScheduleEntry<Row>) =>
+    columnGap([entry], column) ?? amount(entry);
+
+const paid = (amount: (row: PartnershipRow) => number) => (entry: ScheduleEntry<PartnershipRow>) =>
+  treatedAsPaidUnknown(entry.row)
+    ? unsupported(statementReason([entry.key]))
+    : roundDollars(amount(entry.row));
+
 const PARTNERSHIP_COLUMNS: ReadonlyArray<
   [string, (entry: ScheduleEntry<PartnershipRow>) => unknown]
 > = [
   ["name_col_a", (entry) => entry.name],
   ["ein_col_b", (entry) => entry.ein],
-  ["current_excess_interest_expense_col_c", (entry) => given(entry.row.currentExcessExpense)],
+  [
+    "current_excess_interest_expense_col_c",
+    known("excessExpense", (entry) => given(entry.row.currentExcessExpense)),
+  ],
   ["prior_excess_interest_carryforward_col_d", (entry) => given(entry.row.priorCarryforward)],
-  ["total_excess_interest_expense_col_e", (entry) => roundDollars(entry.row.totalExcessExpense)],
-  ["current_excess_taxable_income_col_f", (entry) => given(entry.row.excessTaxableIncome)],
-  ["current_excess_interest_income_col_g", (entry) => given(entry.row.excessInterestIncome)],
-  ["excess_expense_treated_paid_col_h", (entry) => roundDollars(entry.row.treatedAsPaid)],
-  ["excess_expense_carryforward_col_i", (entry) => roundDollars(entry.row.carryforward)],
+  [
+    "total_excess_interest_expense_col_e",
+    known("excessExpense", (entry) => roundDollars(entry.row.totalExcessExpense)),
+  ],
+  [
+    "current_excess_taxable_income_col_f",
+    known("excessTaxableIncome", (entry) => given(entry.row.excessTaxableIncome)),
+  ],
+  [
+    "current_excess_interest_income_col_g",
+    known("excessInterestIncome", (entry) => given(entry.row.excessInterestIncome)),
+  ],
+  ["excess_expense_treated_paid_col_h", paid((row) => row.treatedAsPaid)],
+  ["excess_expense_carryforward_col_i", paid((row) => row.carryforward)],
 ];
 
 const S_CORPORATION_COLUMNS: ReadonlyArray<
-  [
-    string,
-    (
-      entry: ScheduleEntry<{ excessTaxableIncome: number; excessInterestIncome: number }>,
-    ) => unknown,
-  ]
+  [string, (entry: ScheduleEntry<SCorporationRow>) => unknown]
 > = [
   ["name_col_a", (entry) => entry.name],
   ["ein_col_b", (entry) => entry.ein],
-  ["current_excess_taxable_income_col_c", (entry) => given(entry.row.excessTaxableIncome)],
-  ["current_excess_interest_income_col_d", (entry) => given(entry.row.excessInterestIncome)],
+  [
+    "current_excess_taxable_income_col_c",
+    known("excessTaxableIncome", (entry) => given(entry.row.excessTaxableIncome)),
+  ],
+  [
+    "current_excess_interest_income_col_d",
+    known("excessInterestIncome", (entry) => given(entry.row.excessInterestIncome)),
+  ],
 ];
 
 const rowNumbers = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
@@ -91,9 +120,12 @@ function total<Row>(
   rows: number,
   kind: string,
   amount: (row: Row) => number,
+  unknown: (entries: ReadonlyArray<ScheduleEntry<Row>>) => Unsupported | undefined,
 ) {
   if (entries === undefined || entries.length === 0) return undefined;
   if (entries.length > rows) return unsupported(MORE_ROWS(entries.length, kind, rows));
+  const statement = unknown(entries);
+  if (statement) return statement;
   return roundDollars(sum(...entries.map((entry) => amount(entry.row))));
 }
 
@@ -101,41 +133,59 @@ const subject = (info: Form8990FilingInfo) => info.form8990?.small === false;
 
 /* Lines 44 and 46. */
 function totals(): Array<[string, Binding]> {
-  const partnerships = (info: Form8990FilingInfo, amount: (row: PartnershipRow) => number) =>
-    total(info.form8990?.scheduleA, SCHEDULE_A_ROWS, "partnerships", amount);
+  const partnerships = (
+    info: Form8990FilingInfo,
+    amount: (row: PartnershipRow) => number,
+    unknown: (entries: ReadonlyArray<ScheduleEntry<PartnershipRow>>) => Unsupported | undefined,
+  ) => total(info.form8990?.scheduleA, SCHEDULE_A_ROWS, "partnerships", amount, unknown);
   const sCorporations = (
     info: Form8990FilingInfo,
-    amount: (row: { excessTaxableIncome: number; excessInterestIncome: number }) => number,
+    amount: (row: SCorporationRow) => number,
+    column: StatementColumn,
   ) =>
     subject(info)
-      ? total(info.form8990?.scheduleB, SCHEDULE_B_ROWS, "S corporations", amount)
+      ? total(info.form8990?.scheduleB, SCHEDULE_B_ROWS, "S corporations", amount, (entries) =>
+          columnGap(entries, column),
+        )
       : undefined;
+  const ofColumn =
+    (column: StatementColumn) => (entries: ReadonlyArray<ScheduleEntry<PartnershipRow>>) =>
+      columnGap(entries, column);
   return [
     // part-i::b04: "If the partner is subject to the section 163(j) limitation, add the amounts ... column (f)".
     [
       "2.line.44_partnership_total_current_excess_taxable_income_col_f",
       (_, info) =>
-        subject(info) ? partnerships(info, (row) => row.excessTaxableIncome) : undefined,
+        subject(info)
+          ? partnerships(info, (row) => row.excessTaxableIncome, ofColumn("excessTaxableIncome"))
+          : undefined,
     ],
     // part-i::b05: column (g), for the partners subject to the limitation.
     [
       "2.line.44_partnership_total_current_excess_interest_income_col_g",
       (_, info) =>
-        subject(info) ? partnerships(info, (row) => row.excessInterestIncome) : undefined,
+        subject(info)
+          ? partnerships(info, (row) => row.excessInterestIncome, ofColumn("excessInterestIncome"))
+          : undefined,
     ],
     // part-i::b05: column (h), to line 3 (subject) or line 30 (not subject).
     [
       "2.line.44_partnership_total_excess_expense_treated_paid_col_h",
-      (_, info) => partnerships(info, (row) => row.treatedAsPaid),
+      (_, info) =>
+        partnerships(
+          info,
+          (row) => row.treatedAsPaid,
+          () => treatedAsPaidGap(info.form8990),
+        ),
     ],
     // schedule-b-summary-of-s::b01: line 46 columns (c) and (d).
     [
       "2.line.46_s_corp_total_current_excess_taxable_income_col_c",
-      (_, info) => sCorporations(info, (row) => row.excessTaxableIncome),
+      (_, info) => sCorporations(info, (row) => row.excessTaxableIncome, "excessTaxableIncome"),
     ],
     [
       "2.line.46_s_corp_total_current_excess_interest_income_col_d",
-      (_, info) => sCorporations(info, (row) => row.excessInterestIncome),
+      (_, info) => sCorporations(info, (row) => row.excessInterestIncome, "excessInterestIncome"),
     ],
   ];
 }

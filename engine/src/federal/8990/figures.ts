@@ -47,6 +47,7 @@ import {
   type PartnershipRow,
 } from "./lines.js";
 import { outsideEarnings } from "./outside.js";
+import { statementReason } from "./statement.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 type Business = { key: string; value: BusinessFactValue };
@@ -253,7 +254,7 @@ function partIStop(
   if (base.statementOnlyKeys.length > 0)
     return {
       kind: "gap",
-      reason: `A K-1 prints a section 163(j) amount as STMT (${base.statementOnlyKeys.join(", ")}): the amount is not known.`,
+      reason: statementReason(base.statementOnlyKeys),
     };
   const stray = strayBusinessKey(answers, activities.limited);
   if (stray !== undefined)
@@ -349,7 +350,12 @@ function partIOf(
 /* The partnerships with excess business interest expense, this year's or carried: the form files for them. */
 export const partnershipExcessKeys = (figures: BusinessInterestFigures): string[] =>
   figures.scheduleA
-    .filter(({ row }) => row.currentExcessExpense > 0 || row.priorCarryforward > 0)
+    .filter(
+      ({ row }) =>
+        row.currentExcessExpense > 0 ||
+        row.priorCarryforward > 0 ||
+        (row.statementColumns ?? []).includes("excessExpense"),
+    )
     .map(({ key }) => key);
 
 /*

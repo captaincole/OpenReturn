@@ -29,7 +29,10 @@ export function isSmallBusinessTaxpayer(
   averageAnnualGrossReceipts: number | undefined,
 ): boolean | undefined {
   if (taxShelter === true) return false;
-  if (averageAnnualGrossReceipts !== undefined && averageAnnualGrossReceipts > GROSS_RECEIPTS_TEST_2025)
+  if (
+    averageAnnualGrossReceipts !== undefined &&
+    averageAnnualGrossReceipts > GROSS_RECEIPTS_TEST_2025
+  )
     return false;
   if (taxShelter === undefined || averageAnnualGrossReceipts === undefined) return undefined;
   return true;
@@ -43,13 +46,29 @@ export interface PartnershipInputs {
   excessInterestIncome: number;
 }
 
+/* A Schedule A or B column whose K-1 box is printed STMT: its amount is on a statement the K-1 fact does not hold. */
+export type StatementColumn = "excessExpense" | "excessTaxableIncome" | "excessInterestIncome";
+
 export interface PartnershipRow extends PartnershipInputs {
+  /* The columns the K-1 prints as STMT (law audit 8990-F19); absent with none. */
+  statementColumns?: StatementColumn[];
   /* Column (e): (c) plus (d). */
   totalExcessExpense: number;
   /* Column (h): treated as paid or accrued this year. */
   treatedAsPaid: number;
   /* Column (i): carried to next year. */
   carryforward: number;
+}
+
+/* Columns (h) and (i) are not known: (e) or (f) plus (g) may be above zero and one of them is STMT. */
+export function treatedAsPaidUnknown(row: PartnershipRow): boolean {
+  const columns = row.statementColumns ?? [];
+  const expense = columns.includes("excessExpense") || row.totalExcessExpense > 0;
+  const income =
+    columns.includes("excessTaxableIncome") ||
+    columns.includes("excessInterestIncome") ||
+    sum(row.excessTaxableIncome, row.excessInterestIncome) > 0;
+  return columns.length > 0 && expense && income;
 }
 
 /*
