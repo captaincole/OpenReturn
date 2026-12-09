@@ -21,15 +21,18 @@ export const GROSS_RECEIPTS_TEST_2025 = 31_000_000;
 /*
  * who-must-file::b06: "A small business taxpayer is a taxpayer that is not a
  * tax shelter ... and meets the gross receipts test". Undefined while an answer
- * is missing; a tax shelter needs no receipts answer.
+ * is missing; a tax shelter needs no receipts answer, and receipts above the
+ * test need no tax shelter answer (law audit 8990-F2).
  */
 export function isSmallBusinessTaxpayer(
   taxShelter: boolean | undefined,
   averageAnnualGrossReceipts: number | undefined,
 ): boolean | undefined {
   if (taxShelter === true) return false;
+  if (averageAnnualGrossReceipts !== undefined && averageAnnualGrossReceipts > GROSS_RECEIPTS_TEST_2025)
+    return false;
   if (taxShelter === undefined || averageAnnualGrossReceipts === undefined) return undefined;
-  return averageAnnualGrossReceipts <= GROSS_RECEIPTS_TEST_2025;
+  return true;
 }
 
 /* One Schedule A line 43 row: columns (c), (d), (f) and (g) as the K-1 and last year's form give them. */
