@@ -34,7 +34,9 @@ export interface QofGainAmounts {
  * by treaty, F deferred gain relating to a noninclusion transfer (an investment
  * received from another taxpayer). Absent: a gain with no special code (a sale
  * on Form 8949). G and H are not origins: the engine prints them on the basis
- * adjustment rows of Part III.
+ * adjustment rows of Part III. An investment the taxpayer transferred to
+ * another taxpayer keeps its own code here: its event names the transferee
+ * (QofEventValue.transferee), and the engine prints code F on its row.
  */
 export type QofOriginCode = "A" | "B" | "C" | "D" | "E" | "F";
 
@@ -77,6 +79,15 @@ export interface QofEventValue {
    * (a distribution, a fund that ceased to be a QOF).
    */
   disposition?: { form1099BReceived: boolean };
+  /*
+   * Present when the event transferred the investment to another taxpayer in a
+   * transaction that was, in whole or in part, not an inclusion event (a
+   * transfer to a grantor trust, a contribution to a partnership): the
+   * transferee's name and TIN. Part I or Part II then prints them and the date
+   * in column (c), and code F in column (d)
+   * (irs-8997-form-2025::sec::part-i::b02, part-ii::b02). Absent: none.
+   */
+  transferee?: { name: string; tin: string };
 }
 
 export interface QofInvestmentFactValue {

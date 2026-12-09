@@ -234,6 +234,66 @@ describe("Form 8997 Part III, the events", () => {
   });
 });
 
+/*
+ * 8997-F2. "If you disposed of a QOF investment during the tax year in a
+ * transaction that was, in whole or in part, not an inclusion event ... Enter in
+ * column (c) the taxpayer name, the TIN, and the date the QOF investment was
+ * disposed of. Enter in column (d) special gain code 'F.'"
+ * (irs-8997-form-2025::sec::part-i::b02, part-ii::b02).
+ */
+describe("Form 8997, a transfer to another taxpayer that is not an inclusion event", () => {
+  const toTrust = event({
+    date: "2025-11-01",
+    description: "Exception, Regulations section 1.1400Z2(b)-1(c)(5)",
+    includedGain: undefined,
+    transferee: { name: "Quenneville Grantor Trust", tin: "00-0000777" },
+    disposition: { form1099BReceived: false },
+  });
+
+  it("a 2025 deferral of $100,000 moved to a grantor trust: Part II prints the trust and code F, and code Z keeps the $100,000", () => {
+    const lines = form8997Lines([
+      investment("moved", {
+        deferredGain: { longTerm: 100000 },
+        events: [toTrust],
+        heldAtYearEnd: false,
+      }),
+    ]);
+    expect(lines.partII.rows[0]).toMatchObject({
+      specialGainCode: "F",
+      description: "100 shares; Quenneville Grantor Trust, TIN 00-0000777, 11/01/2025",
+      longTerm: 100000,
+    });
+    expect(lines.form8949.deferred.longTerm).toBe(100000);
+    expect(lines.partIII.rows[0].specialGainCode).toBeUndefined();
+    expect(lines.partIV.rows).toEqual([]);
+  });
+
+  it("an earlier deferral moved in 2025 prints the trust and code F in Part I, not in Part IV", () => {
+    const lines = form8997Lines([
+      investment(
+        "old",
+        {
+          dateAcquired: "2021-03-01",
+          specialGainCode: "A",
+          events: [toTrust],
+          heldAtYearEnd: true,
+        },
+        { longTerm: 10000 },
+      ),
+    ]);
+    expect(lines.partI.rows[0]).toMatchObject({
+      specialGainCode: "F",
+      description: "100 shares; Quenneville Grantor Trust, TIN 00-0000777, 11/01/2025",
+    });
+    expect(lines.partIV.rows[0]).toMatchObject({ specialGainCode: "A", description: "100 shares" });
+  });
+
+  it("refuses a transferee with no name or no TIN", () => {
+    const value = { events: [{ ...toTrust, transferee: { name: "Trust", tin: " " } }] };
+    expect(qofInvestmentGap(investment("bad", value))).toContain("transferee");
+  });
+});
+
 describe("Form 8997 Part IV, the year end", () => {
   it("with no event the deferred gain carries over unchanged", () => {
     const { partIV } = form8997Lines([investment("a", { dateAcquired: "2020-01-01" })]);
