@@ -5,6 +5,8 @@ import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { healthDeductionOfBusiness } from "../7206/results.js";
 import { tipsDeductedForBusiness } from "../schedule-1-a/results.js";
 import type { PropertyColumn } from "../schedule-e/filingInfo.js";
+import { line21OfProperty } from "../schedule-e/lines.js";
+import { line22OfProperty, type PropertyLossInfo } from "../schedule-e/totals.js";
 import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
 import { isFarmRental } from "./farmRentals.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
@@ -190,19 +192,24 @@ export function businessTin(info: QbiInfo, business: QbiBusiness): string | unde
  */
 export function rentalQbi(
   form: Record<string, unknown>,
-  info: Pick<QbiFilingInfo, "rentalProperties">,
-  column: PropertyColumn,
+  info: Pick<QbiFilingInfo, "rentalProperties"> & PropertyLossInfo,
+  identifier: PropertyColumn | string,
 ): number | undefined {
-  const rental = info.rentalProperties?.find((property) => property.column === column);
+  const rental =
+    info.rentalProperties?.find((property) => property.factKey === identifier) ??
+    info.rentalProperties?.find(
+      (property) => (property.copyIndex ?? 0) === 0 && property.column === identifier,
+    );
   if (!rental) return undefined;
   // A prior-year loss allowed this year goes on line 2 (QBI Loss Tracking Worksheet, not modeled).
   if ((rental.value.priorYearUnallowedLoss ?? 0) > 0) return undefined;
-  const line21 = numberOrBlank(form[`schedule-e.0.line.21_income_or_loss_${column}`]);
+  const read = (fieldId: string) => form[fieldId];
+  const line21 = line21OfProperty(read, rental);
   if (line21 === undefined || line21 >= 0) return line21;
   if (rental.value.propertyType === "royalties") {
     return rental.passive === false ? line21 : undefined;
   }
-  const allowedLoss = numberOrBlank(form[`schedule-e.0.line.22_deductible_loss_${column}`]);
+  const allowedLoss = line22OfProperty(read, info, rental);
   return allowedLoss === undefined ? undefined : 0 - allowedLoss;
 }
 
@@ -229,6 +236,6 @@ export function qbiBeforeExcessBusinessLoss(
   if (business.form4797Waits) return undefined;
   if (isFarmRental(business)) return business.farmRentalQbi;
   if (business.scheduleEColumn === undefined) return undefined;
-  const rental = rentalQbi(form, info, business.scheduleEColumn);
+  const rental = rentalQbi(form, info, business.factKey || business.scheduleEColumn);
   return rental === undefined ? undefined : rental + (business.form4797Ordinary ?? 0);
 }

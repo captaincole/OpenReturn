@@ -18,8 +18,6 @@ import { form461OtherLosses } from "./otherLosses.js";
 
 const FORM_4835_GAP =
   "Form 4835 files, and Form 461 does not sort its farm rental (Schedule E line 40, part of Form 461 line 5) into business or nonbusiness amounts (lines 10 and 11).";
-const OVERFLOW_GAP =
-  "More than three rental or royalty properties need a second Schedule E, which the engine does not fill: Schedule 1 line 5 (Form 461 line 5) is not known.";
 
 const decided = (resolution: { mustFile?: Record<string, { value?: boolean }> }, formId: string) =>
   resolution.mustFile?.[formId]?.value === true;
@@ -29,7 +27,6 @@ function lineGaps(inputs: ResolverInputs): Form461LineGaps {
   const scheduleE = resolveScheduleEInfo(inputs);
   const line5 = [
     ...passThroughGaps(scheduleE),
-    ...(scheduleE.rentalPropertiesOverflow ? [OVERFLOW_GAP] : []),
     ...(decided(resolve4835Info(inputs), "form-4835") ? [FORM_4835_GAP] : []),
   ];
   return {

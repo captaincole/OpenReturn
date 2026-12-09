@@ -10,6 +10,7 @@
 import { modifiedAgiBeforeFloor, type MagiFields } from "../../../federal/8582/magi.js";
 import { selfRentalState } from "../../../federal/rentals/passive.js";
 import type { RentalProperty } from "../../../federal/schedule-e/filingInfo.js";
+import { line21OfProperty } from "../../../federal/schedule-e/lines.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import type { Form3801FilingInfo } from "./filingInfo.js";
 
@@ -18,7 +19,7 @@ const files8582 = (info: Form3801FilingInfo) => info.mustFile?.["form-8582"]?.va
 /* A federally passive property's line 21 as passive income or loss; 0 for a recharacterized self-rental (already in line 6). */
 function passiveLine21(form: MagiFields, property: RentalProperty): number | undefined {
   if (property.passive === false) return 0;
-  const net = numberOrBlank(form[`schedule-e.0.line.21_income_or_loss_${property.column}`]);
+  const net = line21OfProperty((fieldId) => form[fieldId], property);
   if (property.passive === undefined || net === undefined) return undefined;
   return selfRentalState(property.value, net) === "recharacterized" ? 0 : net;
 }

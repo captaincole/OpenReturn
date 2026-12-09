@@ -66,11 +66,13 @@ describe("Schedule E with more than three properties", () => {
       ],
     });
 
-  it("waits on the fourth property, which needs another Schedule E", () => {
+  it("places a fourth property on a second Schedule E copy with nothing pending", () => {
     const info = resolveScheduleEInfo(withProperties(4));
-    expect(info.rentalPropertiesOverflow).toBe(true);
-    expect(info.rentalProperties).toHaveLength(3);
-    expect(info.missingInputs?.["schedule-e"]).toEqual([makeRentalFactKey("unit4")]);
+    expect(info.rentalPropertiesOverflow).toBe(false);
+    expect(info.rentalProperties).toHaveLength(4);
+    expect(info.rentalProperties?.[3]?.copyIndex).toBe(1);
+    expect(info.rentalProperties?.[3]?.column).toBe("a");
+    expect(info.missingInputs?.["schedule-e"]).toEqual([]);
   });
 
   it("has nothing pending with three properties", () => {

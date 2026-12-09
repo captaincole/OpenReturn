@@ -77,7 +77,7 @@ export function partIIAmounts(
   const businessCapital = info.form3461?.businessCapitalGain;
   if (figures === undefined || figures.k1Nonbusiness === undefined) return undefined;
   if (businessCapital === undefined) return undefined;
-  const columns = nonbusinessColumns(form, figures);
+  const columns = nonbusinessColumns(form, figures, info);
   if (columns === undefined) return undefined;
   if (hasNonbusiness(figures) && line5Adjusted(form, info)) return unsupported(LINE_5_SPLIT_GAP);
   const k1 = figures.k1Nonbusiness;

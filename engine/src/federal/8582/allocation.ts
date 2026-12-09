@@ -11,7 +11,8 @@
  */
 
 import { numberOrBlank, sum } from "../../money.js";
-import type { PropertyColumn } from "../schedule-e/filingInfo.js";
+import type { PropertyColumn, RentalProperty } from "../schedule-e/filingInfo.js";
+import { line21OfProperty } from "../schedule-e/lines.js";
 import {
   activityLoss,
   MORE_ROWS_THAN_PRINTED,
@@ -244,9 +245,7 @@ export function lossAllocation(
   read: FieldReader,
   info: ActivitiesInfo,
 ): LossAllocation | undefined {
-  const activities = passiveActivities(info, (column) =>
-    read(`schedule-e.0.line.21_income_or_loss_${column}`),
-  );
+  const activities = passiveActivities(info, (_, property) => line21OfProperty(read, property));
   return allocateLosses(
     activities,
     read("form-8582.0.line.3_combined"),
@@ -256,9 +255,7 @@ export function lossAllocation(
 
 /* Part VII holds more activities than its five rows: Parts VI to IX are this gap (QUESTIONS.md). */
 export function part7OverflowGap(read: FieldReader, info: ActivitiesInfo): string | undefined {
-  const activities = passiveActivities(info, (column) =>
-    read(`schedule-e.0.line.21_income_or_loss_${column}`),
-  );
+  const activities = passiveActivities(info, (_, property) => line21OfProperty(read, property));
   const allocation = allocateAllLosses(
     activities,
     read("form-8582.0.line.3_combined"),
@@ -269,30 +266,40 @@ export function part7OverflowGap(read: FieldReader, info: ActivitiesInfo): strin
 }
 
 /*
- * Schedule E line 22 for a column (how-to-report-allowed-losses::b02–b03): Part
- * IX column (e) of the schedule's form for an activity listed there; Part VIII
- * column (c) for one listed there whose loss is on the schedule; otherwise the
- * schedule's loss is allowed in full, columns (b) and (c) of Parts IV and V
+ * Schedule E line 22 for one property (how-to-report-allowed-losses::b02–b03):
+ * Part IX column (e) of the schedule's form for an activity listed there; Part
+ * VIII column (c) for one listed there whose loss is on the schedule; otherwise
+ * the schedule's loss is allowed in full, columns (b) and (c) of Parts IV and V
  * less a Form 4797 loss. A positive amount, 0 when none is allowed. Null when
- * the column is not a passive activity on Form 8582; undefined while Form 8582
+ * the property is not a passive activity on Form 8582; undefined while Form 8582
  * waits (or is not filed).
  */
+export function allowedLossForProperty(
+  read: FieldReader,
+  info: ActivitiesInfo,
+  property: RentalProperty,
+): number | null | undefined {
+  const activities = passiveActivities(info, (_, entry) => line21OfProperty(read, entry));
+  if (!activities) return undefined;
+  const loss = activityLoss(activities, property.factKey);
+  if (loss === undefined) return null;
+  const allocation = lossAllocation(read, info);
+  if (!allocation) return undefined;
+  const split = allocation.part9?.find((entry) => entry.factKey === property.factKey);
+  if (split) return split.blocks.find((block) => block.form === "schedule")?.allowed ?? 0;
+  const listed = allocation.part8.find((row) => row.factKey === property.factKey);
+  if (!listed) return loss;
+  return listed.lossForm === undefined ? listed.allowed : 0;
+}
+
+/* Schedule E line 22 for a copy-0 column (thin wrapper around allowedLossForProperty). */
 export function allowedLossForColumn(
   read: FieldReader,
   info: ActivitiesInfo,
   column: PropertyColumn,
 ): number | null | undefined {
-  const activities = passiveActivities(info, (entry) =>
-    read(`schedule-e.0.line.21_income_or_loss_${entry}`),
+  const property = info.rentalProperties?.find(
+    (entry) => (entry.copyIndex ?? 0) === 0 && entry.column === column,
   );
-  if (!activities) return undefined;
-  const loss = activityLoss(activities, column);
-  if (loss === undefined) return null;
-  const allocation = lossAllocation(read, info);
-  if (!allocation) return undefined;
-  const split = allocation.part9?.find((entry) => entry.column === column);
-  if (split) return split.blocks.find((block) => block.form === "schedule")?.allowed ?? 0;
-  const listed = allocation.part8.find((row) => row.column === column);
-  if (!listed) return loss;
-  return listed.lossForm === undefined ? listed.allowed : 0;
+  return property ? allowedLossForProperty(read, info, property) : null;
 }

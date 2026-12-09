@@ -28,7 +28,7 @@ import {
   selfRentalState,
   spousePropertiesOnReturn,
 } from "../rentals/passive.js";
-import { PROPERTY_COLUMNS, qualifiedJointVentureOpen, rentalColumnsOf } from "./columns.js";
+import { qualifiedJointVentureOpen, rentalColumnsOf } from "./columns.js";
 import type { ScheduleEFilingInfo } from "./filingInfo.js";
 import { deductionChoiceNeeded, netIncomeOrLoss, personalUseUnknown } from "./lines.js";
 import { homeCarryoversOpen } from "./personalUse.js";
@@ -230,13 +230,7 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
   const remics = remicsOnReturn(inputs);
   const files =
     rentalFiles || farmRental || remics.length > 0 || k1Keys.length + k1.spouseKeys.length > 0;
-  const columns = properties.slice(0, PROPERTY_COLUMNS.length);
   const rentalColumns = rentalColumnsOf(inputs);
-  /*
-   * MANUAL EDIT: a fourth property needs another Schedule E, which the engine does not
-   * fill (irs-1040se-inst-2025::sec::income-or-loss-from-rental-real::b01): it stays open.
-   */
-  const overflowKeys = properties.slice(PROPERTY_COLUMNS.length).map((property) => property.key);
   // MANUAL EDIT: a 1099-MISC's rents or royalties with no place yet leave the schedule open (miscIncome.ts).
   const miscOpen = unsettledMiscRentsAndRoyaltiesKeys(inputs.facts);
   const open =
@@ -271,27 +265,26 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
         ...Object.fromEntries([...malformedKeys, ...spouseKeys].map((key) => [key, undefined])),
         ...Object.fromEntries(
           openPropertyKeys(
-            columns,
+            properties,
             professional,
             miscRentsAndRoyaltiesByProperty(inputs.facts),
             status,
           ).map((key) => [key, undefined]),
         ),
-        ...Object.fromEntries(overflowKeys.map((key) => [key, undefined])),
         ...Object.fromEntries(miscOpen.map((key) => [key, undefined])),
         ...Object.fromEntries(passThroughOpenKeys(inputs).map((key) => [key, undefined])),
         ...Object.fromEntries(
           remics.filter((remic) => remic.missing.length > 0).map((remic) => [remic.key, undefined]),
         ),
         ...(rentalFiles ? { [RENTAL_KEYS.paymentsRequire1099]: paymentsRequire1099 } : {}),
-        ...passiveAnswers(columns, professional),
+        ...passiveAnswers(properties, professional),
         ...(paymentsRequire1099 === true ? { [RENTAL_KEYS.filedRequired1099s]: filed1099s } : {}),
         // A home's limit with interest or taxes waits on the deduction choice (personalUse.ts).
-        ...(columns.some(({ value }) => deductionChoiceNeeded(value))
+        ...(properties.some(({ value }) => deductionChoiceNeeded(value))
           ? { [ITEMIZE_KEY]: inputs.decisionByKey.get(ITEMIZE_KEY) }
           : {}),
         // Lines 12 and 13 of a rental business wait on the Form 8990 answers (rentals/interestLimit.ts).
-        ...(columns.some(({ value }) => value.interestLimitHold?.kind === "waits")
+        ...(properties.some(({ value }) => value.interestLimitHold?.kind === "waits")
           ? { [BUSINESS_INTEREST_LIMIT_KEY]: undefined }
           : {}),
       }),

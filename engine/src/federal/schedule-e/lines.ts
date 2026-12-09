@@ -5,13 +5,14 @@
 
 import type { BindingFn, FormAccessor } from "../../defineForm.js";
 import type { RentalFactValue, ScopedDepreciation } from "../../facts/index.js";
-import { roundDollars, sum, sumOrBlank } from "../../money.js";
+import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { methodChangeGapOf } from "../3115/receivers.js";
 import { activityDepreciation, line44 } from "../4562/lines.js";
 import { dwellingUseOf } from "../rentals/dwellingUse.js";
 import { vehicleExpenses } from "../schedule-f/expenses.js";
-import type { PropertyColumn, ScheduleEFilingInfo } from "./filingInfo.js";
+import { propertiesOnCopy, propertyInCopy } from "./columns.js";
+import type { PropertyColumn, RentalProperty, ScheduleEFilingInfo } from "./filingInfo.js";
 import {
   needsDeductionChoice,
   rentalExpenses,
@@ -57,8 +58,10 @@ function rentsReported(property: RentalFactValue): boolean {
   return use !== undefined && use !== "excluded";
 }
 
-const rents = (property: RentalFactValue) =>
+export const rents = (property: RentalFactValue) =>
   rentsReported(property) ? roundDollars(property.rentsReceived) : undefined;
+
+export const royalties = (property: RentalFactValue) => roundDollars(property.royaltiesReceived);
 
 /*
  * Line 18 (irs-1040se-inst-2025::sec::line-18): the property's stated amount
@@ -111,7 +114,7 @@ export const expenseResult = (property: RentalFactValue) =>
 export const deductionChoiceNeeded = (property: RentalFactValue) =>
   needsDeductionChoice(property, statedAmounts(property), knownLine18(property) !== undefined);
 
-const expense = (property: RentalFactValue, key: ExpenseKey) => {
+export const expense = (property: RentalFactValue, key: ExpenseKey) => {
   const result = expenseResult(property);
   return result.kind === "lines" ? result.lines[key] : undefined;
 };
@@ -134,7 +137,7 @@ const buildingDeductionGap = (property: RentalFactValue) =>
   (property.depreciation as ScopedDepreciation | undefined)?.section179dGap;
 
 // Line 20 adds the rounded lines 5–19; it waits while line 18 waits for Form 4562.
-function totalExpenses(property: RentalFactValue) {
+export function totalExpenses(property: RentalFactValue) {
   const result = expenseResult(property);
   if (result.kind !== "lines" || knownLine18(property) === undefined) return undefined;
   if (interestHeld(property)) return undefined;
@@ -204,6 +207,20 @@ export function line21Amount(property: RentalFactValue): number | undefined {
   return rentalLine21Gap(property) ? undefined : incomeOrLoss(property);
 }
 
+/*
+ * Line 21 for any property across copies: copy 0 reads the evaluated Schedule E
+ * field (preserving any mock or copy-0 evaluation), and later copies figure
+ * line 21 directly from the fact.
+ */
+export function line21OfProperty(
+  read: (fieldId: string) => unknown,
+  property: RentalProperty,
+): number | undefined {
+  return (property.copyIndex ?? 0) === 0
+    ? numberOrBlank(read(`schedule-e.0.line.21_income_or_loss_${property.column}`))
+    : line21Amount(property.value);
+}
+
 /* Line 19's list entry for last year's carryover that a home's limit allows (personalUse.ts). */
 export const CARRYOVER_DESCRIPTION = "Section 280A carryover (Pub. 527 Worksheet 5-1)";
 
@@ -216,9 +233,9 @@ function line19Parts(property: RentalFactValue): Array<string | undefined> {
   return [...stated, ...carried];
 }
 
-// One "Other (list)" box serves all three columns; several are labeled by column.
+// One "Other (list)" box serves all three columns of this copy; several are labeled by column.
 export function otherExpenseDescription(info: ScheduleEFilingInfo) {
-  const others = (info.rentalProperties ?? [])
+  const others = propertiesOnCopy(info)
     .map((property) => ({ column: property.column, parts: line19Parts(property.value) }))
     .filter((entry) => entry.parts.length > 0);
   if (others.length === 0) return undefined;
@@ -233,7 +250,7 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
   const amount =
     (line: (property: RentalFactValue) => number | undefined): Fn =>
     (_, info) => {
-      const property = info.rentalProperties?.find((entry) => entry.column === column)?.value;
+      const property = propertyInCopy(info, column)?.value;
       return property ? line(property) : undefined;
     };
   // MANUAL EDIT: a Form 4562 case the engine does not handle makes lines 18, 20 and 21 unsupported; a Form 6198 case, line 21.
@@ -241,7 +258,7 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
     (gapOf: (property: RentalFactValue) => string | undefined) =>
     (line: (property: RentalFactValue) => number | undefined): Fn =>
     (form, info) => {
-      const property = info.rentalProperties?.find((entry) => entry.column === column)?.value;
+      const property = propertyInCopy(info, column)?.value;
       const gap = property ? gapOf(property) : undefined;
       return gap ? unsupported(gap) : amount(line)(form, info);
     };

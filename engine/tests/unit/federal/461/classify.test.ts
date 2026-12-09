@@ -58,7 +58,10 @@ describe("Schedule E Part I properties", () => {
       property({ tradeOrBusiness: true }, "a"),
       property({ propertyType: "royalties", royaltyActivity: "portfolio" }, "b"),
     ]);
-    expect(sorted).toEqual({ kind: "sorted", value: [{ column: "b", royalty: true }] });
+    expect(sorted).toEqual({
+      kind: "sorted",
+      value: [{ factKey: "rental.property.b", column: "b", royalty: true }],
+    });
     expect(sortProperties([property({}, "a")])).toEqual({
       kind: "waiting",
       factKeys: ["rental.property.a"],

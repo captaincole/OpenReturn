@@ -6,6 +6,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.
 import { numberOrBlank, sum, sumOrBlank } from "../../money.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
+import { line21OfProperty } from "../schedule-e/lines.js";
 import {
   activitiesByPart,
   overallOf,
@@ -51,9 +52,8 @@ const AMOUNT_COLUMNS: ReadonlyArray<{
 const positiveOrBlank = (value: number) => (value > 0 ? value : undefined);
 
 function activitiesIn(form: FormAccessor<Form8582>, info: Form8582FilingInfo, part: ActivityPart) {
-  return activitiesByPart(
-    info,
-    (column) => form[`schedule-e.0.line.21_income_or_loss_${column}`],
+  return activitiesByPart(info, (_, property) =>
+    line21OfProperty((fieldId) => form[fieldId], property),
   )?.[part];
 }
 
@@ -258,7 +258,9 @@ export function register(): void {
       ),
     // MANUAL EDIT: no CRD fact, so none is subtracted; a blank 1d or 2d counts once both parts settle.
     "0.line.3_combined": (form, info) =>
-      passiveActivities(info, (column) => form[`schedule-e.0.line.21_income_or_loss_${column}`])
+      passiveActivities(info, (_, property) =>
+        line21OfProperty((fieldId) => form[fieldId], property),
+      )
         ? sumOrBlank(form["0.line.1d_rental_combined"], form["0.line.2d_other_combined"])
         : undefined,
     ...partsIIAndIII,

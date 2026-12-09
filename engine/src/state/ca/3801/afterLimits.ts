@@ -6,11 +6,13 @@
 
 import type { PassiveActivities } from "../../../federal/8582/activities.js";
 import {
-  allowedLossForColumn,
+  allowedLossForProperty,
   type FieldReader,
   type LossAllocation,
 } from "../../../federal/8582/allocation.js";
-import { atLeast, numberOrBlank, sum } from "../../../money.js";
+import { line21OfProperty } from "../../../federal/schedule-e/lines.js";
+import { line22OfProperty } from "../../../federal/schedule-e/totals.js";
+import { atLeast, sum } from "../../../money.js";
 import type { CaScheduleEActivity } from "./californiaRentals.js";
 import type { Form3801FilingInfo } from "./filingInfo.js";
 
@@ -55,13 +57,16 @@ export function federalAfterLimits(
   info: Form3801FilingInfo,
   activity: CaScheduleEActivity,
 ): number | undefined {
-  const { column } = activity;
-  const net = numberOrBlank(read(`schedule-e.0.line.21_income_or_loss_${column}`));
-  if (net === undefined) return undefined;
-  const property = info.rentalProperties?.find((entry) => entry.column === column);
+  const property =
+    info.rentalProperties?.find((entry) => entry.factKey === activity.factKey) ??
+    info.rentalProperties?.find(
+      (entry) => (entry.copyIndex ?? 0) === 0 && entry.column === activity.column,
+    );
   if (!property) return undefined;
+  const net = line21OfProperty(read, property);
+  if (net === undefined) return undefined;
   if (!activity.royalty) {
-    const line22 = numberOrBlank(read(`schedule-e.0.line.22_deductible_loss_${column}`));
+    const line22 = line22OfProperty(read, info, property);
     const carries = (property.value.priorYearUnallowedLoss ?? 0) > 0;
     if ((net < 0 || carries) && line22 === undefined) return undefined;
     return atLeast(0, net) - (line22 ?? 0);
@@ -69,7 +74,7 @@ export function federalAfterLimits(
   if (property.passive !== true) return net;
   // No federal loss and no federal carryover: Form 8582 has nothing to allow (schedule-e/totals.ts), and may not file.
   if (net >= 0 && (property.value.priorYearUnallowedLoss ?? 0) === 0) return net;
-  const allowed = allowedLossForColumn(read, info, column);
+  const allowed = allowedLossForProperty(read, info, property);
   if (allowed === undefined) return undefined;
   return allowed === null ? net : atLeast(0, net) - allowed;
 }

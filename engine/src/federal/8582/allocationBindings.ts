@@ -49,7 +49,7 @@ function scheduleLine(info: Form8582FilingInfo, activity: Activity): string | un
   if (column === undefined) {
     return `Sch E, line 28${passiveActivityRowLetter(info, activity.factKey) ?? ""}`;
   }
-  const property = info.rentalProperties?.find((entry) => entry.column === column);
+  const property = info.rentalProperties?.find((entry) => entry.factKey === activity.factKey);
   if (!property) return undefined;
   return property.value.propertyType === "royalties" ? "Sch E, line 21" : "Sch E, line 22";
 }

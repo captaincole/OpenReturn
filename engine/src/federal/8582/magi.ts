@@ -23,6 +23,7 @@ import { allowedWithRoute, routeEntities } from "../passThrough/routing.js";
 import { isRentalActivity, selfRentalState } from "../rentals/passive.js";
 import { educatorExpensesBeforeExclusion } from "../schedule-1/adjustments.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
+import { line21OfProperty } from "../schedule-e/lines.js";
 import { rentalDispositionState } from "./activities.js";
 import type { Form8582FilingInfo } from "./filingInfo.js";
 
@@ -150,7 +151,7 @@ function nonpassiveScheduleE(form: MagiFields, info: MagiInfo) {
   let total = 0;
   for (const property of info.rentalProperties ?? []) {
     if (!readsLine21(property)) continue;
-    const net = numberOrBlank(form[`schedule-e.0.line.21_income_or_loss_${property.column}`]);
+    const net = line21OfProperty((fieldId) => form[fieldId], property);
     if (net === undefined) return undefined;
     const amount = line6Amount(property, info, net);
     if (amount === undefined) return undefined;

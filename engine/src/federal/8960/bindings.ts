@@ -63,7 +63,7 @@ export function register(): void {
       "0.line.4b": (form, info) => {
         const scheduleC = form["schedule-1.0.line.3"];
         if (info.scheduleCNonpassive === true && typeof scheduleC !== "number") return undefined;
-        const rentals = nonpassiveRentalAdjustments(form, info.rentalProperties ?? []);
+        const rentals = nonpassiveRentalAdjustments(form, info.rentalProperties ?? [], info);
         if (rentals === undefined) return undefined;
         const k1s = nonpassiveK1Adjustments(info.passThroughBusiness);
         if (k1s === undefined || !Array.isArray(k1s)) return k1s;
