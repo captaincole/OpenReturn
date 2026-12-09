@@ -14,6 +14,7 @@ import type { BusinessFactValue } from "../../facts/index.js";
 import {
   dispositionEntries,
   figureForm6198,
+  hasDispositionLoss,
   type AtRiskActivity,
   type Form6198Outcome,
 } from "../6198/figure.js";
@@ -22,12 +23,18 @@ import {
 export const SCHEDULE_C_LOSS = "schedule_c_line_31";
 type Source = typeof SCHEDULE_C_LOSS;
 
-/* Form 6198 files for the business: box 32b with a loss on line 29 less line 30 (irs-1040sc-inst-2025::sec::line-32::b01). */
+/*
+ * Form 6198 files for the business: box 32b with a loss on line 29 less line
+ * 30 (irs-1040sc-inst-2025::sec::line-32::b01), or with a loss on lines 2a to
+ * 2c from selling the business's assets: the activity "incurred a loss"
+ * (irs-6198-inst-2025::sec::who-must-file::b01).
+ */
 export function businessNeedsForm6198(
   business: BusinessFactValue,
   beforeAtRisk: number | undefined,
 ): boolean {
-  return business.allInvestmentAtRisk === false && beforeAtRisk !== undefined && beforeAtRisk < 0;
+  if (business.allInvestmentAtRisk !== false || beforeAtRisk === undefined) return false;
+  return beforeAtRisk < 0 || hasDispositionLoss(business.atRisk);
 }
 
 /* The business's activity for Form 6198; factKey is the business fact, which holds atRisk. */

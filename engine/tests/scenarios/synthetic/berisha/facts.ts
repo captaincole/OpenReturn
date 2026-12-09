@@ -100,6 +100,8 @@ const daycare: BusinessFactValue = {
     indirect: { insurance: 1900, repairsAndMaintenance: 1200, utilities: 4600 },
     operatingExpenseCarryover: 350,
     casualtyAndDepreciationCarryover: 2100,
+    // Her 2024 Form 8829 had no casualty loss: the line 44 carryover is all depreciation.
+    casualtyCarryover: 0,
     homeDepreciation: {
       basisOrValue: 310000,
       landValue: 70000,

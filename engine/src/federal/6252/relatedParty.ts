@@ -97,3 +97,32 @@ export function partIIIAnswers(
     },
   };
 }
+
+const DEPRECIABLE_TO_RELATED_PERSON =
+  'Depreciable property sold to a related person (section 453(g)): "you can\'t report the sale using the installment method ... report the sale on Form 4797, Form 8949, or Schedule D, whichever applies. Treat all payments you will receive as if they were received in the year of sale" (irs-6252-form-2025::sec::sale-of-depreciable-property-to::b01). Record the sale there instead of as an installment sale.';
+
+/*
+ * Section 453(g): an installment sale of property depreciable in the buyer's
+ * hands to a related person of section 1239(b) gets no installment method,
+ * "all payments to be received shall be treated as received in the year of the
+ * disposition" (usc-26-2025::sec::s453::g-1), unless "it is established to the
+ * satisfaction of the Secretary that the disposition did not have as one of its
+ * principal purposes the avoidance of Federal income tax" (::g-2). The form
+ * waits on each answer in turn (lines 5 on); with the rule applying, Form 6252
+ * is the wrong form, a gap from line 5 that names where the sale goes.
+ */
+export function depreciableSaleStop(sale: InstallmentSaleFactValue): PartIIIResult {
+  const party = sale.relatedParty;
+  if (party === undefined) return {};
+  const installmentMethodApplies =
+    party.depreciableInBuyersHands === false ||
+    party.section1239RelatedPerson === false ||
+    party.depreciableSaleNoTaxAvoidance === true;
+  if (installmentMethodApplies) return {};
+  const unanswered =
+    party.depreciableInBuyersHands === undefined ||
+    party.section1239RelatedPerson === undefined ||
+    party.depreciableSaleNoTaxAvoidance === undefined;
+  if (unanswered) return { waits: { from: 5 } };
+  return { gap: { from: 5, reason: DEPRECIABLE_TO_RELATED_PERSON } };
+}

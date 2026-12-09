@@ -15,6 +15,7 @@ import {
   readBusinessPropertySaleFacts,
 } from "../../facts/kinds/businessPropertySale.js";
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
+import { getFarmRentalFacts } from "../../facts/kinds/farmRental.js";
 import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
 import { roundDollars, sum } from "../../money.js";
@@ -131,6 +132,10 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
 
 const stated = (amount: number | undefined) => sum(amount);
 
+/* A Form 4835 farm rental of this return: its interest is on lines 19a and 19b (law audit 4835-F2). */
+const farmRentalsOnReturn = (facts: ReadonlyArray<FactRow>, joint: boolean) =>
+  getFarmRentalFacts(facts).some((farm) => joint || farm.value.owner !== "spouse");
+
 /* Why the answers leave Part I open: a rental or farm, or an exempt pass-through. */
 function answersGap(
   answers: BusinessInterestLimitFactValue,
@@ -140,7 +145,8 @@ function answersGap(
 ): string | "waits" | undefined {
   const rentalsOrFarms =
     statedRentalsOnReturn(facts, joint).properties.length > 0 ||
-    statedFarmsOnReturn(facts, joint).farms.length > 0;
+    statedFarmsOnReturn(facts, joint).farms.length > 0 ||
+    farmRentalsOnReturn(facts, joint);
   if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === undefined) return "waits";
   if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === false)
     return "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E or Schedule F and its income in line 22 are not modeled.";

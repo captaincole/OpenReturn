@@ -44,7 +44,7 @@ export type BusinessPropertyKind =
 /* An animal held for draft, breeding, dairy or sporting purposes (BusinessPropertySaleFactValue.animal). */
 export type LivestockKind = "cattle_or_horse" | "other_livestock" | "poultry";
 
-const LIVESTOCK_KINDS: readonly string[] = ["cattle_or_horse", "other_livestock", "poultry"];
+export const LIVESTOCK_KINDS: readonly string[] = ["cattle_or_horse", "other_livestock", "poultry"];
 
 /* Column (b): "INHERITED" instead of a date for property from someone who died (specific-instructions::b01). */
 export const INHERITED = "INHERITED";
