@@ -204,6 +204,8 @@ describe("Form 8997 Part III, the events", () => {
   it("a 5-year basis adjustment prints code G", () => {
     const lines = form8997Lines([
       investment("g", {
+        dateAcquired: "2020-01-02",
+        deferredGain: { shortTerm: 500, longTerm: 10000 },
         events: [
           event({ basisAdjustment: { holdingPeriod: "5_year", amount: { shortTerm: 50 } } }),
         ],
@@ -355,5 +357,61 @@ describe("Form 8997, a fact the form cannot print", () => {
 
   it("refuses a negative year-end amount", () => {
     expect(gapOf({}, { longTerm: -1 })).toBeDefined();
+  });
+});
+
+/*
+ * 8997-F4. The basis increases: "In the case of any investment held for at
+ * least 5 years ... 10 percent of the amount of gain deferred"; "held by the
+ * taxpayer for at least 7 years, in addition ... 5 percent"
+ * (usc-26-2025::sec::s1400z-2::b-2-B), "limited to 10 percent and 5 percent,
+ * respectively, of the remaining deferred gain" (cfr-26-2025::sec::s1.1400z2(b)-1::g-2).
+ * The gain included is "limited to the amount deferred ... reduced by any
+ * increase in the basis" (s1.1400z2(b)-1::e-5).
+ */
+describe("Form 8997, the 5-year and 7-year basis increases", () => {
+  const sale = (included: number, holdingPeriod: "5_year" | "7_year", amount: number) =>
+    event({
+      date: "2025-06-01",
+      includedGain: { longTerm: included },
+      basisAdjustment: { holdingPeriod, amount: { longTerm: amount } },
+      disposition: { form1099BReceived: true },
+    });
+  const held = (dateAcquired: string, events: QofEventValue[], value = {}) =>
+    qofInvestmentGap(
+      investment("held", {
+        dateAcquired,
+        deferredGain: { longTerm: 100000 },
+        events,
+        heldAtYearEnd: false,
+        ...value,
+      }),
+    );
+
+  it("refuses a $10,000 5-year increase on an investment of 2022-06-01 sold 2025-06-01 (3 years)", () => {
+    expect(held("2022-06-01", [sale(90000, "5_year", 10000)])).toContain("held 5 years");
+  });
+
+  it("refuses a 7-year increase on an investment held 6 years", () => {
+    expect(held("2019-06-02", [sale(85000, "7_year", 15000)])).toContain("held 7 years");
+  });
+
+  it("accepts the increases on the anniversary: 10% at 5 years, 15% in all at 7 years", () => {
+    expect(held("2020-06-01", [sale(90000, "5_year", 10000)])).toBeUndefined();
+    expect(held("2018-06-01", [sale(85000, "7_year", 15000)])).toBeUndefined();
+  });
+
+  it("counts the holding period of an investment received from another taxpayer as stated (code F)", () => {
+    const received = { specialGainCode: "F" as const };
+    expect(held("2023-06-01", [sale(90000, "5_year", 10000)], received)).toBeUndefined();
+  });
+
+  it("refuses an increase above 10% (5-year) or 15% (7-year) of the deferred gain", () => {
+    expect(held("2020-06-01", [sale(80000, "5_year", 10001)])).toContain("10%");
+    expect(held("2018-06-01", [sale(80000, "7_year", 15001)])).toContain("15%");
+  });
+
+  it("refuses included gain and increases that add to more than the deferred gain", () => {
+    expect(held("2020-06-01", [sale(95000, "5_year", 10000)])).toContain("more than");
   });
 });

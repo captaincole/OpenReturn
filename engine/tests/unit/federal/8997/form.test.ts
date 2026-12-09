@@ -167,6 +167,7 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
         ...otherFacts,
         boxFSale(),
         qof("sold", {
+          deferredGain: { longTerm: 30000 },
           events: [
             {
               date: "2025-09-01",

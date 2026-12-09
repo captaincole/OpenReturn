@@ -14,6 +14,7 @@ import {
   type QofPeriodStarts,
 } from "../../facts/index.js";
 import { roundDollars, sumOrBlank } from "../../money.js";
+import { basisIncreaseGap } from "./basisIncrease.js";
 import { periodGap } from "./period.js";
 
 /* The 2025 form: Part I is the start of 2025, Part IV its end (part-i::b01, part-iv::b01). */
@@ -427,7 +428,8 @@ export function qofInvestmentGap(investment: QofInvestment): string | undefined 
       : undefined) ??
     eventsOf(investment)
       .map(eventGap)
-      .find((gap) => gap !== undefined);
+      .find((gap) => gap !== undefined) ??
+    basisIncreaseGap(value);
   return problem === undefined
     ? undefined
     : `The qualified opportunity fund investment ${investment.key} has ${problem}, so Form 8997 cannot print its rows.`;
