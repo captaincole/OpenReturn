@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { makeForeignCorporationFactKey, makeRentalFactKey } from "../../../../src/facts/index.js";
 import { isSmallBusinessTaxpayer } from "../../../../src/federal/8990/lines.js";
+import { jasinScenario } from "../../../scenarios/synthetic/jasin/index.js";
 import {
   baseFacts,
   BUSINESS_KEY,
@@ -159,5 +160,20 @@ describe("8990-F4: a U.S. shareholder of an applicable CFC with business interes
     const { files, gap } = evaluate([...noBusiness, cfc]);
     expect(files("form-8990")).toBe(true);
     expect(gap("form-8990", "0.header.a_foreign_entity_name")).toContain("Llano Leasing GmbH");
+  });
+});
+
+describe("8990-F1 with 4835-F2: a Form 4835 farm rental under the limit", () => {
+  // irs-4835-inst-2025::sec::lines-19a-and-19b::b01: "Your interest expense could be limited. See the Instructions for Form 8990".
+  it("files Form 8990, and lines 1 and 5 carry the gap", () => {
+    const answers = factRow("other", "business_interest.limit", {
+      averageAnnualGrossReceipts: 40_000_000,
+      taxShelter: false,
+      rentalsAndFarmsOutsideLimit: false,
+    });
+    const { files, gap } = evaluate([...jasinScenario.facts, answers], jasinScenario);
+    expect(files("form-8990")).toBe(true);
+    expect(gap("form-8990", LINE[1])).toContain("Form 4835");
+    expect(gap("form-8990", LINE[5])).toContain("Form 4835");
   });
 });

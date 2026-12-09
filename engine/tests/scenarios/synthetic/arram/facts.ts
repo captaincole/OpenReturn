@@ -2,8 +2,9 @@
  * A made-up single filer (README.md): every name and amount is invented. The
  * W-2 has no PDF: its facts are the boxes as it would print them. The rental,
  * the credits and last year's unallowed credits are the taxpayer's answers:
- * the credit source forms (Forms 8826, 8844, 3468 and 8586) are not forms the
- * engine figures, and the product does not read last year's return yet (#79).
+ * the credit source forms (Forms 8826, 3468 and 8586) are not forms the engine
+ * figures, the empowerment zone credit is the amount a partnership's Schedule
+ * K-1 allocates, and the product does not read last year's return yet (#79).
  */
 
 import {
@@ -87,6 +88,19 @@ const CEDAR_LANE: PassiveCreditActivity = {
   rentalRealEstate: true,
   activelyParticipated: true,
 };
+/*
+ * A fourplex held by Mesquite Row Partners, where Arram is a general partner
+ * with a 50% interest who approves the tenants and the repairs (active
+ * participation; a limited partner could not actively participate, section
+ * 469(i)(6)(C)). Its K-1 allocates him the partnership's empowerment zone
+ * credit; the partnership's rental income is not part of this scenario.
+ */
+const MESQUITE_ROW: PassiveCreditActivity = {
+  name: "Mesquite Row Partners fourplex",
+  rentalRealEstate: true,
+  activelyParticipated: true,
+};
+export const MESQUITE_ROW_EIN = "00-0858244";
 const OLD_MILL: PassiveCreditActivity = { name: "Old Mill Lofts", rentalRealEstate: true };
 const PRAIRIE_COMMONS: PassiveCreditActivity = {
   name: "Prairie Commons Apartments",
@@ -104,13 +118,19 @@ export const CREDITS: Record<string, GeneralBusinessCreditFactValue> = {
     passive: true,
     passiveActivity: CEDAR_LANE,
   },
-  // Worksheet 1: the duplex's maintenance worker lives and works in the empowerment zone.
-  "cedar-lane-empowerment-zone": {
+  /*
+   * Worksheet 1: the fourplex's maintenance worker lives and works in the
+   * empowerment zone. The partnership figures the credit on its own Form 8844
+   * and allocates it on Schedule K-1 (Form 1065) box 15 code L; Arram files no
+   * Form 8844 (irs-8844-inst-2025::sec::general-instructions::b01).
+   */
+  "mesquite-row-empowerment-zone": {
     sourceForm: "8844",
     line: "3",
     amount: 1200,
     passive: true,
-    passiveActivity: CEDAR_LANE,
+    passiveActivity: MESQUITE_ROW,
+    passThroughEin: MESQUITE_ROW_EIN,
   },
   // Worksheet 2: a certified historic building Arram owns a share of and rents out.
   "old-mill-rehabilitation": {

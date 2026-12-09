@@ -91,6 +91,7 @@ const isGap = (result: unknown) =>
 
 const LINE_1 = "0.line.1_eligible_differential_wage_payments";
 const LINE_2 = "0.line.2_line1_times_20_percent";
+const ZONE_LINE_2 = "0.line.2_multiply_1_by_20_percent";
 const LINE_3 = "0.line.3_credit_from_pass_through_entities";
 const LINE_4 = "0.line.4_add_lines_2_and_3";
 const WAGES = "0.line.26";
@@ -595,7 +596,8 @@ describe("Form 8932: combined IRC § 280C(a) employment credits exceeding stated
     }),
   ];
 
-  it("gaps Form 8932 and suppresses its wage reduction when Form 8932 + Form 5884 + Form 8844 exceed stated Schedule C wages", () => {
+  // The zone wages ($30,000) are more than the line ($8,500): Form 8844 is a gap and lowers nothing (8844-F2), so it does not count.
+  it("does not count a Form 8844 credit that is a gap when Form 8932 + Form 5884 are within stated Schedule C wages", () => {
     // Form 5884: $6,000 qualified wages × 40% = $2,400 (active since $6,000 <= $8,500).
     const wotc = row(basel, "self_employment", makeWorkOpportunityEmployeeFactKey("wotc-emp"), {
       name: "Wotc Emp",
@@ -618,22 +620,20 @@ describe("Form 8932: combined IRC § 280C(a) employment credits exceeding stated
         zoneWages: 15_000,
         workOpportunityCreditWages: 0,
       } satisfies EmpowermentZoneEmployeeFactValue);
-    // Combined § 280C(a) credits = $1,600 (8932) + $2,400 (5884) + $6,000 (8844) = $10,000 > $8,500.
+    // Without Form 8844: $1,600 (8932) + $2,400 (5884) = $4,000, within $8,500.
     const result = evaluate(basel, [
       ...singleEmployeeBasel(8_500),
       wotc,
       zone("zone-1", "Zone One"),
       zone("zone-2", "Zone Two"),
     ]);
-    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
-    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
-    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
-    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
-    // Form 8932's $1,600 reduction is suppressed; only Form 5884 ($2,400) + Form 8844 ($6,000) reduce $8,500 to $100.
-    expect(result.value("schedule-c", WAGES)).toBe(8_500 - 2_400 - 6_000);
+    expect(isGap(result.field("form-8844", ZONE_LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(false);
+    // Form 5884 ($2,400) and Form 8932 ($1,600) reduce $8,500 to $4,500.
+    expect(result.value("schedule-c", WAGES)).toBe(8_500 - 2_400 - 1_600);
   });
 
-  it("gaps Form 8932 and suppresses its wage reduction when Form 8932 + figured Form 8994 + Form 8844 exceed stated Schedule C wages", () => {
+  it("does not count a Form 8844 credit that is a gap when Form 8932 + figured Form 8994 are within stated Schedule C wages", () => {
     const policy = row(basel, "self_employment", PAID_LEAVE_POLICY_KEY, {
       providesTwoWeeks: true,
       paysHalfOfNormalWages: true,
@@ -669,7 +669,7 @@ describe("Form 8932: combined IRC § 280C(a) employment credits exceeding stated
         employedAtLeast90Days: true,
         zoneWages: 15_000,
       } satisfies EmpowermentZoneEmployeeFactValue);
-    // Combined § 280C(a) credits = $1,600 (8932) + $2,000 (8994) + $6,000 (8844) = $9,600 > $8,500.
+    // Without Form 8844: $1,600 (8932) + $2,000 (8994) = $3,600, within $8,500.
     const result = evaluate(basel, [
       ...singleEmployeeBasel(8_500),
       policy,
@@ -677,12 +677,10 @@ describe("Form 8932: combined IRC § 280C(a) employment credits exceeding stated
       zone("zone-1", "Zone One"),
       zone("zone-2", "Zone Two"),
     ]);
-    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
-    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
-    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
-    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
-    // Form 8932's $1,600 reduction is suppressed; only Form 8844 ($6,000) + Form 8994 ($2,000) reduce $8,500 to $500.
-    expect(result.value("schedule-c", WAGES)).toBe(8_500 - 6_000 - 2_000);
+    expect(isGap(result.field("form-8844", ZONE_LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(false);
+    // Form 8994 ($2,000) and Form 8932 ($1,600) reduce $8,500 to $4,900.
+    expect(result.value("schedule-c", WAGES)).toBe(8_500 - 2_000 - 1_600);
   });
 
   it("gaps Form 8932 and suppresses its wage reduction when Form 8932 + stated Form 8994 exceed stated Schedule C wages", () => {

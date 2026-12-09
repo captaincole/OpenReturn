@@ -58,11 +58,14 @@ export function homeOfficeActualOpen(office: HomeOfficeAnswers): boolean {
       office.homeDepreciation === undefined);
   const casualtyOpen =
     casualtyAmount(office) > 0 && office.casualty?.federallyDeclaredDisaster === undefined;
+  const carryoverOpen =
+    (office.casualtyAndDepreciationCarryover ?? 0) > 0 && office.casualtyCarryover === undefined;
   return (
     office.ownsHome === undefined ||
     office.allGrossIncomeFromHome === undefined ||
     ownerOpen ||
-    casualtyOpen
+    casualtyOpen ||
+    carryoverOpen
   );
 }
 
@@ -95,6 +98,8 @@ export interface Form8829LineInputs {
   line29?: number;
   line30?: number;
   line31?: number;
+  /* The excess casualty losses in line 31 (casualtyCarryover). */
+  line31Casualty?: number;
 }
 
 export interface Form8829Figures {
@@ -170,17 +175,17 @@ function operatingExpenses(lines: Form8829LineInputs, line15: number) {
 
 /*
  * Line 35: the casualty loss in line 14 (line 9 column (a), and line 9 column
- * (b) at the line 7 percentage) and in line 33. Line 33 takes this year's
- * casualty loss (line 29) before depreciation and the carryover: Pub. 587 takes
- * "depreciation of your home ... last" (irs-pub-587-2025::sec::deduction-limit::b01),
- * and the carryover's parts are not stated (QUESTIONS.md).
+ * (b) at the line 7 percentage) and in line 33. Line 33 takes the casualty
+ * losses (this year's line 29 and the casualty part of the line 31 carryover)
+ * before depreciation: Pub. 587 takes "depreciation of your home ... last"
+ * (irs-pub-587-2025::sec::deduction-limit::b01).
  */
 function casualtyPortion(lines: Form8829LineInputs, line33: number): number | undefined {
   const inLine14 = sum(
     lines.line9a,
     lines.line9b === undefined ? undefined : roundDollars(lines.line9b * lines.line7),
   );
-  const inLine33 = Math.min(line33, lines.line29 ?? 0);
+  const inLine33 = Math.min(line33, sum(lines.line29, lines.line31Casualty));
   const line35 = inLine14 + inLine33;
   return line35 > 0 ? line35 : undefined;
 }
@@ -268,6 +273,9 @@ export function form8829Figures(
     line29: line29(office, line7),
     line30: depreciation?.line42,
     line31: roundDollars(office.casualtyAndDepreciationCarryover),
+    line31Casualty: roundDollars(
+      Math.min(office.casualtyCarryover ?? 0, office.casualtyAndDepreciationCarryover ?? 0),
+    ),
   };
   return { ...figuresFromLines(lines), partIII: depreciation };
 }

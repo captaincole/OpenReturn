@@ -100,6 +100,8 @@ export const foothillLot: InstallmentSaleFactValue = {
     name: "Darvin Trevane",
     address: "55 Quarry Lane, Auburn CA 95603",
     identifyingNumber: "400-00-3806",
+    // Vacant land: not depreciable in the buyer's hands, so section 453(g) does not apply.
+    depreciableInBuyersHands: false,
     resoldThisYear: true,
     secondDisposition: { date: "2025-11-20", amountRealized: 340000 },
   },
@@ -129,7 +131,7 @@ export const jolineFacts: TaxFactRow[] = [
     "capital_gains",
     makeInstallmentSaleFactKey("foothill-lot"),
     foothillLot,
-    "Sales contract of March 2025; the brother's resale, verbal; California basis from her California records.",
+    "Sales contract of March 2025; the brother's resale, verbal; the lot is bare land, sales contract; California basis from her California records.",
   ),
   fact(
     "capital_gains",

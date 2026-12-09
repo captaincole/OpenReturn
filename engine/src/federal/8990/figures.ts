@@ -23,7 +23,12 @@ import {
   section163jStatementOnly,
   type SCorporationRow,
 } from "../passThrough/section163j.js";
-import { mayBeBusiness, rentalInterestOf } from "../rentals/interestLimit.js";
+import {
+  farmRentalInterestOf,
+  farmRentalsOnReturn,
+  mayBeBusiness,
+  rentalInterestOf,
+} from "../rentals/interestLimit.js";
 import { farmInterestOf } from "../schedule-f/interestLimit.js";
 import { type BusinessPart } from "./ati.js";
 import { basisHoldOf } from "./basisLimit.js";
@@ -143,7 +148,7 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
 
 const stated = (amount: number | undefined) => sum(amount);
 
-/* The rentals that may be a trade or business and the farms, each with interest. */
+/* The rentals that may be a trade or business, the farms and the Form 4835 farm rentals (law audit 4835-F2), each with interest. */
 function rentalsAndFarmsWithInterest(facts: ReadonlyArray<FactRow>, joint: boolean): string[] {
   const rentals = statedRentalsOnReturn(facts, joint).properties.filter(
     ({ value }) => mayBeBusiness(value) && rentalInterestOf(value) > 0,
@@ -151,11 +156,14 @@ function rentalsAndFarmsWithInterest(facts: ReadonlyArray<FactRow>, joint: boole
   const farms = statedFarmsOnReturn(facts, joint).farms.filter(
     ({ value }) => farmInterestOf(value) > 0,
   );
-  return [...rentals, ...farms].map(({ key }) => key);
+  const farmRentals = farmRentalsOnReturn(facts, joint).filter(
+    ({ value }) => farmRentalInterestOf(value) > 0,
+  );
+  return [...rentals, ...farms, ...farmRentals].map(({ key }) => key);
 }
 
 const RENTAL_OR_FARM_INTEREST =
-  "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E or Schedule F belongs on line 1, which the engine does not figure.";
+  "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E, Schedule F or Form 4835 belongs on line 1, which the engine does not figure.";
 
 /* Line 1 with a rental's or farm's interest: the answers say whether it is under the limit. */
 function line1GapOf(answers: BusinessInterestLimitFactValue | undefined) {

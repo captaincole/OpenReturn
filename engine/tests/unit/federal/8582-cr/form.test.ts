@@ -237,12 +237,14 @@ describe("modified AGI with net passive income (line-10::b01, decision A45)", ()
     }
     return fact;
   };
+  // A partnership's K-1 credit (its EIN): a stated own Form 8844 credit is a gap (8844-F1).
   const credit = stated("duplex-empowerment-zone", {
     sourceForm: "8844",
     line: "3",
     amount: 15_000,
     passive: true,
     passiveActivity: { name: "Duplex", rentalRealEstate: true, activelyParticipated: true },
+    passThroughEin: "00-0858299",
   });
   // isCredit drops this year's credits and the carryovers (one key prefix).
   const facts = [...base.facts.filter((fact) => !isCredit(fact)).map(withIncome), credit];

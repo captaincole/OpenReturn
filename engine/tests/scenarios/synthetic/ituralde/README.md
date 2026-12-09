@@ -27,13 +27,15 @@ Forms that file: Form 1040, Schedule 1, Schedule C, Schedule E, Form 6198 (two c
 | Line | Rule | Value |
 | --- | --- | --- |
 | 6198 (ranch) line 1 | box 1 −40,000 + carried −6,000 | −46,000 |
-| 6198 (ranch) line 5 | lines 1–4 | −46,000 |
+| 6198 (ranch) line 3 | K-1 box 5 interest (line 3 takes the K-1's other income) | 420 |
+| 6198 (ranch) line 5 | lines 1–4 | −45,580 |
 | 6198 (ranch) line 15, box b | 2024 line 19b | 0 |
 | 6198 (ranch) line 16, box b; 17 | contribution; 0 + 30,000 | 30,000; 30,000 |
 | 6198 (ranch) line 18, box b; 19a; 19b | distribution; 30,000 − 2,000 | 2,000; 28,000; 28,000 |
-| 6198 (ranch) line 20; 21 | line 19b; smaller of 46,000 and 28,000 | 28,000; (28,000) |
-| Allowed, carried part | 28,000 × 6,000 ÷ 46,000 | 3,652 |
-| Allowed, this year's part | 28,000 − 3,652 | 24,348 |
+| 6198 (ranch) line 20; 21 | line 19b; smaller of 45,580 and 28,000 | 28,000; (28,000) |
+| Allowed losses | line 3 income + line 21 loss: 420 + 28,000 | 28,420 |
+| Allowed, carried part | 28,420 × 6,000 ÷ 46,000 | 3,707 |
+| Allowed, this year's part | 28,420 − 3,707 | 24,713 |
 | 6198 (film) line 1; 5 | 18,000 − 45,000 | −27,000 |
 | 6198 (film) lines 6–10b | 12,000 + 5,000 = 17,000; − 9,000 | 8,000 |
 | 6198 (film) line 15, box a | began after the effective date | 0 |
@@ -41,13 +43,13 @@ Forms that file: Form 1040, Schedule 1, Schedule C, Schedule E, Form 6198 (two c
 | 6198 (film) line 20; 21 | larger of 8,000 and 10,000; smaller of 27,000 and 10,000 | 10,000; (10,000) |
 | Schedule C line 29; 31; 32b | 18,000 − 45,000; Form 6198 line 21 | −27,000; −10,000; checked |
 | Schedule E line 27 | a loss not allowed in a prior year because of the at-risk rules | Yes |
-| Schedule E row A (f); (i) | amounts not at risk; this year's allowed loss | checked; 24,348 |
-| Schedule E row B "PYA" (i) | carried loss allowed now | 3,652 |
-| Schedule E lines 29b (i), 31, 32, 41 | 24,348 + 3,652 | 28,000; 28,000; −28,000; −28,000 |
-| Schedule 1 lines 3; 5; 10 | Schedule C; Schedule E | −10,000; −28,000; −38,000 |
+| Schedule E row A (f); (i) | amounts not at risk; this year's allowed loss | checked; 24,713 |
+| Schedule E row B "PYA" (i) | carried loss allowed now | 3,707 |
+| Schedule E lines 29b (i), 31, 32, 41 | 24,713 + 3,707 | 28,420; 28,420; −28,420; −28,420 |
+| Schedule 1 lines 3; 5; 10 | Schedule C; Schedule E | −10,000; −28,420; −38,420 |
 | 1040 line 1a; 2b | W-2; K-1 box 5 | 150,000; 420 |
-| 1040 line 8; 9; 11 | 150,000 + 420 − 38,000 | −38,000; 112,420; 112,420 |
-| 1040 line 12e; 15 | single standard deduction; 112,420 − 15,750 | 15,750; 96,670 |
-| 1040 line 16 | tax table, 96,650–96,700, single | 16,183 |
-| 1040 line 24; 25a; 34 | 26,000 − 16,183 | 16,183; 26,000; 9,817 |
+| 1040 line 8; 9; 11 | 150,000 + 420 − 38,420 | −38,420; 112,000; 112,000 |
+| 1040 line 12e; 15 | single standard deduction; 112,000 − 15,750 | 15,750; 96,250 |
+| 1040 line 16 | tax table, 96,250–96,300, single | 16,095 |
+| 1040 line 24; 25a; 34 | 26,000 − 16,095 | 16,095; 26,000; 9,905 |
 | 8995 lines 1i (c), 2, 16 | the allowed Schedule C loss is the QBI | −10,000; −10,000; (10,000) |

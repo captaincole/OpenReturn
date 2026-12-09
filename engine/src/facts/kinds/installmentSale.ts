@@ -13,7 +13,7 @@
  * an installment note (Form 8824), and a selling price reduced after the sale.
  */
 
-import { INHERITED } from "./businessPropertySale.js";
+import { INHERITED, LIVESTOCK_KINDS, type LivestockKind } from "./businessPropertySale.js";
 import { isIsoDate } from "./depreciation.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -60,6 +60,28 @@ export interface InstallmentRelatedParty {
   identifyingNumber: string;
   /* The property sold is marketable securities: line 29a's two-year exception does not apply. */
   marketableSecurities?: boolean;
+  /*
+   * Section 453(g): "if you sell depreciable property to a related person (as
+   * defined in section 453(g)(3)), you can't report the sale using the
+   * installment method" (irs-6252-form-2025::sec::sale-of-depreciable-property-to::b01).
+   * Is the property subject to depreciation in the buyer's hands? Asked for
+   * every related-party sale.
+   */
+  depreciableInBuyersHands?: boolean;
+  /*
+   * Asked when depreciableInBuyersHands is true: is the buyer a related person
+   * of section 1239(b) (section 453(g)(3)): an entity the seller controls (more
+   * than 50%), a trust the seller or the spouse is a beneficiary of, or the
+   * estate the seller is executor or beneficiary of; or two partnerships of
+   * section 707(b)(1)(B)? A relative alone is not.
+   */
+  section1239RelatedPerson?: boolean;
+  /*
+   * Asked when both answers above are true: has the seller shown "to the
+   * satisfaction of the IRS that avoidance of federal income taxes wasn't one
+   * of the principal purposes of the sale" (::b01; section 453(g)(2))?
+   */
+  depreciableSaleNoTaxAvoidance?: boolean;
   /* Line 28: did the related party resell or dispose of the property during this tax year? */
   resoldThisYear: boolean;
   /* Lines 29–30: required when resoldThisYear is true. */
@@ -75,6 +97,14 @@ export interface InstallmentSaleFactValue {
   /* Line 2b: YYYY-MM-DD, in the tax year or an earlier one. */
   dateSold: string;
   use: InstallmentPropertyUse;
+  /*
+   * Use "business" only: an animal held for draft, breeding, dairy or sporting
+   * purposes (businessPropertySale.ts animal). Line 26 goes to Form 4797 line 4
+   * only when it is section 1231 property: cattle and horses held 24 months or
+   * more, other livestock 12, poultry never (irs-4797-inst-2025::sec::part-i::b01;
+   * irs-6252-form-2025::sec::line-26::b01). Absent: not such an animal.
+   */
+  animal?: LivestockKind;
   /*
    * Section 1250 property (real property that was depreciated): the
    * Unrecaptured Section 1250 Gain Worksheet takes part of line 26
@@ -259,6 +289,9 @@ function isRelatedParty(value: unknown): boolean {
     isText(fields.identifyingNumber) &&
     (fields.marketableSecurities === undefined ||
       typeof fields.marketableSecurities === "boolean") &&
+    isOptionalBoolean(fields.depreciableInBuyersHands) &&
+    isOptionalBoolean(fields.section1239RelatedPerson) &&
+    isOptionalBoolean(fields.depreciableSaleNoTaxAvoidance) &&
     typeof fields.resoldThisYear === "boolean" &&
     (fields.secondDisposition === undefined || isSecondDisposition(fields.secondDisposition))
   );
@@ -290,6 +323,7 @@ function isSale(value: unknown): value is InstallmentSaleFactValue {
     (fields.dateAcquired === INHERITED || isIsoDate(fields.dateAcquired)) &&
     isIsoDate(fields.dateSold) &&
     USES.includes(fields.use) &&
+    (fields.animal === undefined || LIVESTOCK_KINDS.includes(fields.animal as string)) &&
     isOptionalBoolean(fields.section1250) &&
     isOptionalBoolean(fields.nonSection1411TradeOrBusiness) &&
     isOptionalBoolean(fields.heldForInvestment) &&

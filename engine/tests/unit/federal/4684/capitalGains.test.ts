@@ -28,6 +28,7 @@ const gain = (basis: number, received: number, long: boolean): CasualtyPropertyV
   costBasis: basis,
   reimbursement: received,
   reimbursementReceived: received,
+  gainNotRecognized: 0,
   fairMarketValueBefore: received,
   fairMarketValueAfter: 0,
   heldMoreThanOneYear: long,

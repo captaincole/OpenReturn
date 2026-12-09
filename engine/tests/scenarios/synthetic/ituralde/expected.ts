@@ -17,8 +17,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     engineFields: {
       // Line 1 — Ordinary income (loss) from the activity
       "form-6198.0.line.1_ordinary_income_loss": -46000,
+      // Line 3 — Other income and gains from the K-1 (box 5 interest, 6198-F3)
+      "form-6198.0.line.3_other_income_gains_k1": 420,
       // Line 5 — Current year profit (loss) from the activity. Combine lines 1 through 4
-      "form-6198.0.line.5_current_year_profit_loss": -46000,
+      "form-6198.0.line.5_current_year_profit_loss": -45580,
       // Line 16 — Increases since effective date or the end of your prior year
       "form-6198.0.line.16_increases_since": 30000,
       // Line 17 — Add lines 15 and 16
@@ -76,17 +78,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "schedule-e": {
     engineFields: {
       // Line 28 row A — (i) Nonpassive loss allowed (see Schedule K-1)
-      "schedule-e.1.line.28_row_a_col_i_nonpassive_loss_allowed": 24348,
+      "schedule-e.1.line.28_row_a_col_i_nonpassive_loss_allowed": 24713,
       // Line 28 row B — (i) Nonpassive loss allowed (see Schedule K-1)
-      "schedule-e.1.line.28_row_b_col_i_nonpassive_loss_allowed": 3652,
+      "schedule-e.1.line.28_row_b_col_i_nonpassive_loss_allowed": 3707,
       // Line 29b — Totals, column (i) nonpassive loss allowed
-      "schedule-e.1.line.29b_totals_col_i": 28000,
+      "schedule-e.1.line.29b_totals_col_i": 28420,
       // Line 31 — Add columns (g), (i), and (j) of line 29b
-      "schedule-e.1.line.31_add_loss_columns": 28000,
+      "schedule-e.1.line.31_add_loss_columns": 28420,
       // Line 32 — Total partnership and S corporation income or (loss). Combine lines 30 and 31
-      "schedule-e.1.line.32_total_partnership_s_corp_income": -28000,
+      "schedule-e.1.line.32_total_partnership_s_corp_income": -28420,
       // Line 41 — Total income or (loss). Combine lines 26, 32, 37, 39, and 40
-      "schedule-e.1.line.41_total_income_or_loss": -28000,
+      "schedule-e.1.line.41_total_income_or_loss": -28420,
     },
     // MANUAL EDIT: line 27 Yes (the allowed carried at-risk loss) and column (f), amounts not at risk.
     renderedChecked: [
@@ -99,9 +101,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 3 — Business income or (loss). Attach Schedule C
       "schedule-1.0.line.3": -10000,
       // Line 5 — Rental real estate, royalties, partnerships, S corporations, trusts, etc. Attach
-      "schedule-1.0.line.5": -28000,
+      "schedule-1.0.line.5": -28420,
       // Line 10 — Combine lines 1 through 7 and 9. This is your additional income
-      "schedule-1.0.line.10": -38000,
+      "schedule-1.0.line.10": -38420,
     },
   },
   "form-8995": {
@@ -111,11 +113,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 2 — Total qualified business income or (loss). Combine lines 1i through 1v, column (c
       "form-8995.0.line.2": -10000,
       // Line 11 — Taxable income before qualified business income deduction
-      "form-8995.0.line.11": 96670,
+      "form-8995.0.line.11": 96250,
       // Line 13 — Subtract line 12 from line 11. If zero or less, enter -0-
-      "form-8995.0.line.13": 96670,
+      "form-8995.0.line.13": 96250,
       // Line 14 — Income limitation. Multiply line 13 by 20% (0.20)
-      "form-8995.0.line.14": 19334,
+      "form-8995.0.line.14": 19250,
       // Line 16 — Total qualified business (loss) carryforward. Combine lines 2 and 3. If greater
       "form-8995.0.line.16": 10000,
     },
@@ -129,27 +131,27 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 2b — Taxable interest
       "form-1040.line.2b": 420,
       // Line 8 — Additional income from Schedule 1, line 10
-      "form-1040.line.8": -38000,
+      "form-1040.line.8": -38420,
       // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
-      "form-1040.line.9": 112420,
+      "form-1040.line.9": 112000,
       // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income
-      "form-1040.line.11a": 112420,
+      "form-1040.line.11a": 112000,
       // Line 11b — Amount from line 11a (adjusted gross income)
-      "form-1040.line.11b": 112420,
+      "form-1040.line.11b": 112000,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 15750,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 96670,
+      "form-1040.line.15": 96250,
       // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 16183,
+      "form-1040.line.16": 16095,
       // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 16183,
+      "form-1040.line.18": 16095,
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 16183,
+      "form-1040.line.22": 16095,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 16183,
+      "form-1040.line.24": 16095,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 26000,
       // Line 25d — Add lines 25a through 25c
@@ -157,9 +159,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 26000,
       // Line 34 — If line 33 is more than line 24, the amount you overpaid
-      "form-1040.line.34": 9817,
+      "form-1040.line.34": 9905,
       // Line 35a — Amount of line 34 you want refunded to you
-      "form-1040.line.35a": 9817,
+      "form-1040.line.35a": 9905,
     },
   },
 };

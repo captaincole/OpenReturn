@@ -16,6 +16,7 @@ import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
 import { atLeast } from "../../money.js";
+import { farmRentalsOnReturn } from "../rentals/interestLimit.js";
 import {
   atiBeforeFloor,
   businessPartOf,
@@ -43,7 +44,8 @@ function answersGap(
 ): string | "waits" | undefined {
   const rentalsOrFarms =
     statedRentalsOnReturn(facts, joint).properties.length > 0 ||
-    statedFarmsOnReturn(facts, joint).farms.length > 0;
+    statedFarmsOnReturn(facts, joint).farms.length > 0 ||
+    farmRentalsOnReturn(facts, joint).length > 0;
   if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === undefined) return "waits";
   if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === false)
     return "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E or Schedule F and its income in line 22 are not modeled.";

@@ -217,11 +217,13 @@ Each question has its source and the default the code uses now.
     (::determining-your-qualified-business::b03). Default: the holding gives
     the qualified part of the carried ordinary loss
     (`carriedQualifiedBusinessLoss`, the QBI Loss Tracking Worksheet's column
-    I); the allowed part times its share is line 3, and the QBI form waits on
-    the holding while it is missing. No fact gives last year's Form 8995 line
-    16, so line 3 counts only the K-1's part, and stays the old gap without
-    one. On Form 8995-A the K-1's QBI is a gap: Schedule C (Form 8995-A) line 2
-    has no rules.
+    I), and the QBI form waits on the holding while it is missing. The allowed
+    loss is used oldest year first (cfr-26-2025::sec::s1.199a-3::b-1-iv-A;
+    law audit 8995-F3): when part of a carried loss that is part qualified is
+    allowed, the holding also gives the loss by year (`carriedLossYears`), else
+    the allowed part times the qualified share is line 3 (qbi/carriedLoss.ts).
+    Line 3 adds last year's Form 8995 line 16, the stated
+    `qbi.prior_year_loss_carryforward` (law audit 8995-F2).
 27. **A K-1 contribution other than cash to a 60% organization.** Code A goes
     on Schedule A line 11 subject to the 60% limit; codes B to G have other
     limits or lines (irs-1120sk1-inst-2025::sec::box-12-other-deductions::b06
