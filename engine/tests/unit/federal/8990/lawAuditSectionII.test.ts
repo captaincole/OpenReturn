@@ -6,7 +6,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { makeBusinessFactKey, type BusinessFactValue } from "../../../../src/facts/index.js";
+import {
+  makeBusinessFactKey,
+  makePartnershipK1FactKey,
+  type BusinessFactValue,
+  type PartnershipK1FactValue,
+} from "../../../../src/facts/index.js";
 import {
   BUSINESS_KEY,
   businessOnly,
@@ -73,5 +78,23 @@ describe("8990-F24: line 7 takes a loss of an activity outside the limit", () =>
     const { value } = evaluate(facts, delana);
     expect(value("form-8990", LINE[7])).toBe(STANDARD_DEDUCTION + 100_000);
     expect(value("form-8990", LINE[17])).toBe(BANK_INTEREST);
+  });
+});
+
+describe("8990-F22: a K-1 capital loss limited on Form 1040 line 7a", () => {
+  // additions-lines-7-through-16::b01: "Do not include amounts that were not taken into account in tentative taxable income on line 6."
+  const BRAZOS = makePartnershipK1FactKey("brazos-yard-partners");
+  const facts = delana.facts.map((fact) => {
+    if (fact.key !== BRAZOS) return fact;
+    const k1 = fact.value as PartnershipK1FactValue;
+    return { ...fact, value: { ...k1, boxes: [...k1.boxes, { box: "9a", amount: -50_000 }] } };
+  });
+
+  it("lines 7 and 12 are a named gap, not the whole loss and the limited loss both", () => {
+    const { gap, value } = evaluate(facts, delana);
+    expect(value("form-1040", "line.7a")).toBe(-3_000);
+    expect(gap("form-8990", LINE[12])).toContain("capital loss");
+    expect(gap("form-8990", LINE[7])).toContain("capital loss");
+    expect(value("form-8990", LINE[22])).toBeGreaterThan(0);
   });
 });

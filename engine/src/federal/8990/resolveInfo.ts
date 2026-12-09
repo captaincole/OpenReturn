@@ -118,6 +118,13 @@ function missingAnswers(figures: BusinessInterestFigures): string[] {
 
 const isIncome = (type: Parameters<typeof roleOf>[0]) => roleOf(type) === "income";
 
+/* K-1 items Schedule D nets with the taxpayer's own sales (8990-F22). */
+const CAPITAL_TYPES: ReadonlyArray<Parameters<typeof roleOf>[0]> = [
+  "net_short_term_capital_gain",
+  "net_long_term_capital_gain",
+  "collectibles_gain",
+];
+
 /* Lines 12 and 19: the K-1 items the limits let reach the return. */
 function passThroughOnReturn(routed: RoutedEntity[]): PassThroughOnReturn {
   const stopped = routed.find((entry) => entry.kind !== "routed");
@@ -136,9 +143,13 @@ function passThroughOnReturn(routed: RoutedEntity[]): PassThroughOnReturn {
       gap: `A K-1 deduction (${deduction.label}) enters tentative taxable income only as far as it is deducted, which line 12 does not model.`,
     };
   const amounts = items.filter((item) => isIncome(item.type)).map((item) => item.amount ?? 0);
+  const capital = items
+    .filter((item) => CAPITAL_TYPES.includes(item.type))
+    .map((item) => item.amount ?? 0);
   return {
     incomeItems: sum(...amounts.filter((amount) => amount > 0)),
     lossItems: -sum(...amounts.filter((amount) => amount < 0)),
+    capitalLossItems: -sum(...capital.filter((amount) => amount < 0)),
   };
 }
 

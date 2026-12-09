@@ -78,6 +78,27 @@ const asFiled = (figures: BusinessInterestFigures, partI: Figured) =>
 
 const number = (value: unknown) => (typeof value === "number" ? value : undefined);
 
+/*
+ * K-1 losses that tentative taxable income takes only in part (8990-F22):
+ * "Do not include amounts that were not taken into account in tentative
+ * taxable income on line 6" (irs-8990-inst-2025::sec::additions-lines-7-through-16::b01).
+ * A K-1 capital loss when Form 1040 line 7a is a loss nets with the
+ * taxpayer's own sales and the $3,000 limit, and a K-1 loss when Form 461 adds
+ * an excess business loss back (Schedule 1 line 8p) shares that limit with the
+ * other businesses; no text says which part of each is the K-1's.
+ */
+function passThroughLimited(
+  form: Form,
+  passThrough: Form8990FilingInfo["form8990PassThrough"],
+): string | undefined {
+  const capitalLosses = passThrough?.capitalLossItems ?? 0;
+  if (capitalLosses > 0 && (number(form["form-1040.line.7a"]) ?? 0) < 0)
+    return "A K-1 capital loss nets with the taxpayer's own sales before the $3,000 limit on Form 1040 line 7a; the part tentative taxable income took (lines 7 and 12) is not split by any text, and the engine does not split it.";
+  if ((passThrough?.lossItems ?? 0) > 0 && (number(form["schedule-1.0.line.8p"]) ?? 0) > 0)
+    return "Form 461 adds an excess business loss back (Schedule 1 line 8p) that a K-1 loss shares with the other businesses; the part of the K-1 loss tentative taxable income took (line 12) is not modeled.";
+  return undefined;
+}
+
 const lossOf = (amount: number | undefined) => -Math.min(0, amount ?? 0);
 
 /*
@@ -119,6 +140,8 @@ export function sectionII(
   const passThrough = info.form8990PassThrough;
   if (passThrough?.gap) return unsupported(passThrough.gap);
   if (info.form8990CapitalLossCarryover) return unsupported(CAPITAL_LOSS_CARRYOVER);
+  const limited = passThroughLimited(form, passThrough);
+  if (limited) return unsupported(limited);
   const agi = number(form["form-1040.line.11b"]);
   const deductions = number(form["form-1040.line.14"]);
   const adjustments = form["schedule-1.1.line.26"];
