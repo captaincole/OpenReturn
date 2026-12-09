@@ -16,6 +16,7 @@ import { roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
+import { cfcReason } from "./cfc.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
 import { scheduleBindings } from "./schedules.js";
 import { factLine, figuredPartI, line13, sectionIILine, subjectFigures } from "./sectionII.js";
@@ -61,7 +62,8 @@ const limitLine = (info: Form8990FilingInfo, line: "line26" | "line29" | "line30
 /*
  * Lines A to D and Parts II and III. Lines A to D are for a Form 8990 that
  * relates to a foreign entity's information return (Form 5471) or a CFC group
- * (irs-8990-inst-2025::sec::specific-instructions::b01); Part II is "only
+ * (irs-8990-inst-2025::sec::specific-instructions::b01): an applicable CFC's own
+ * Form 8990 is a named gap on line A (cfc.ts); Part II is "only
  * completed by a partnership" and Part III "only completed by S corporations"
  * (irs-8990-face-2025::sec::face-part-ii, ::face-part-iii). An individual's
  * own Form 8990 leaves them blank.
@@ -93,11 +95,16 @@ const ENTITY_LINES = [
 
 const blank = Object.fromEntries(ENTITY_LINES.map((field) => [field, () => undefined]));
 
+/* Line A for an applicable CFC: its own Form 8990, a named gap (cfc.ts, 8990-F4). */
+const cfcLineA = (info: Form8990FilingInfo) =>
+  info.form8990Cfcs === undefined ? undefined : unsupported(cfcReason(info.form8990Cfcs));
+
 export function register(): void {
   defineForm<Form8990, Form8990FilingInfo>("form-8990", {
     bindings: {
       ...blank,
       ...scheduleBindings(),
+      "0.header.a_foreign_entity_name": (_, info) => cfcLineA(info),
       "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
       "0.header.identification_number": (_, info) => info.taxpayerSSN,
       // Line 1 (line-1::b01): this year's interest of the businesses, less floor plan interest.

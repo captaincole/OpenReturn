@@ -17,6 +17,7 @@ import { routedOnReturn } from "../passThrough/receipts.js";
 import type { RoutedEntity } from "../passThrough/routing.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { farmGrossReceipts, farmInterestOf } from "../schedule-f/interestLimit.js";
+import { cfcsWithInterest } from "./cfc.js";
 import {
   businessInterestFigures,
   largeBusinessKeys,
@@ -70,6 +71,7 @@ function fallbacks(
   figures: BusinessInterestFigures,
   businesses: Parameters<typeof largeBusinessKeys>[1],
   farms: Farm[],
+  cfcs: string[],
 ): MustFileFallback[] {
   const partnershipKeys = partnershipExcessKeys(figures);
   // A rental trade or business or a farm with interest, not stated to be outside the limit (8990-F1).
@@ -91,6 +93,12 @@ function fallbacks(
         BUSINESS_INTEREST_LIMIT_KEY,
         ...(nonExemptActivityInterest ? activitiesWithInterest : []),
       ],
+    },
+    {
+      // 8990-F4: the CFC's own Form 8990 is a named gap on line A.
+      rule: "fallback: a U.S. shareholder of an applicable CFC with business interest expense or a carryforward",
+      value: cfcs.length > 0,
+      triggeredByFactKeys: [],
     },
     {
       // 8990-F8: the form carries the gap, so the carryforward is never dropped in silence.
@@ -164,9 +172,10 @@ export function resolve8990Info(inputs: ResolverInputs): Form8990FilingInfo {
   const { businesses } = businessesBeforeInterestLimit(inputs.facts, joint);
   const { farms } = statedFarmsOnReturn(inputs.facts, joint);
   const figures = businessInterestFigures(inputs.facts, joint, businesses);
+  const cfcs = cfcsWithInterest(inputs.facts, joint);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8990",
-    fallbacks: fallbacks(figures, businesses, farms),
+    fallbacks: fallbacks(figures, businesses, farms, cfcs),
   });
   const files = resolution.value === true;
   const carryover = [CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm];
@@ -174,6 +183,7 @@ export function resolve8990Info(inputs: ResolverInputs): Form8990FilingInfo {
     mustFile: { "form-8990": resolution },
     missingInputs: { "form-8990": files ? missingAnswers(figures) : [] },
     form8990: files ? figures : undefined,
+    form8990Cfcs: files && cfcs.length > 0 ? cfcs : undefined,
     form8990PassThrough:
       files && figures.small === false ? passThroughOnReturn(routedOnReturn(inputs)) : undefined,
     form8990CapitalLossCarryover: carryover.some((key) => (inputs.factByKey.get(key) ?? 0) !== 0),

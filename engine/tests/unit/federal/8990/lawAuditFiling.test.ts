@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { makeRentalFactKey } from "../../../../src/facts/index.js";
+import { makeForeignCorporationFactKey, makeRentalFactKey } from "../../../../src/facts/index.js";
 import { isSmallBusinessTaxpayer } from "../../../../src/federal/8990/lines.js";
 import {
   baseFacts,
@@ -131,5 +131,33 @@ describe("8990-F8: a small business taxpayer's carryforward with no Schedule C b
     expect(gap("form-8990", "0.line.2_disallowed_interest_carryforwards")).toContain(
       "carryforward",
     );
+  });
+});
+
+describe("8990-F4: a U.S. shareholder of an applicable CFC with business interest expense", () => {
+  // who-must-file::b01: "attach a Form 8990 with each Form 5471".
+  it("files Form 8990, and line A names the gap of the CFC's own form", () => {
+    const cfc = factRow("foreign", makeForeignCorporationFactKey("llano-gmbh"), {
+      owner: "taxpayer",
+      categories: ["4", "5b"],
+      votingStockPercentage: 100,
+      periodBeginning: "2025-01-01",
+      periodEnding: "2025-12-31",
+      name: "Llano Leasing GmbH",
+      address: "1 Hafenstrasse, Hamburg",
+      country: "GM",
+      incorporationDate: "2019-04-01",
+      principalPlaceOfBusiness: "GM",
+      businessActivityCode: "532120",
+      businessActivity: "Truck leasing",
+      functionalCurrency: "EUR",
+      incomeStatement: { interestPaid: { functionalCurrency: 40_000 } },
+    });
+    const noBusiness = withoutAnswers.filter(
+      (fact) => fact.key !== BUSINESS_KEY && fact.category !== "k1",
+    );
+    const { files, gap } = evaluate([...noBusiness, cfc]);
+    expect(files("form-8990")).toBe(true);
+    expect(gap("form-8990", "0.header.a_foreign_entity_name")).toContain("Llano Leasing GmbH");
   });
 });
