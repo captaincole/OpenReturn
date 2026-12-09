@@ -45,6 +45,7 @@ export interface ScheduleCaFilingInfo
     /*
      * Line 29: the Itemized Deductions Worksheet takes the gambling losses out of line 16.
      * Line 12 column B: the gifts by limit, for California's 30% limit on conservation contributions.
+     * Line 8 column C: whether Pub. 936 Table 1 limited the federal mortgage interest.
      */
     Pick<
       ScheduleAFilingInfo,
@@ -52,6 +53,7 @@ export interface ScheduleCaFilingInfo
       | "disasterLossGap"
       | "gamblingLosses"
       | "giftLimits"
+      | "mortgageLimitShare"
       | "giftsOtherThanCash"
     >,
     Pick<ScheduleDCaFilingInfo, "scheduleDCaFigures">,

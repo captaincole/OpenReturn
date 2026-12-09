@@ -21,8 +21,19 @@ const DEDUCTIBLE_SHARE = 0.5;
 
 /* What lines 8a to 8c read: the person's W-2s, Form 4137 line 10 and Form 8919 line 10. */
 export interface WageAmounts {
-  /* Line 8a: the person's W-2 boxes 3 and 7, cents kept; undefined with none. */
+  /*
+   * Line 8a: the person's W-2 boxes 3 and 7 and railroad retirement (tier 1)
+   * compensation, cents kept; undefined with none.
+   */
   socialSecurityWages: number | undefined;
+  /*
+   * Line 8a waits: a W-2 cannot be placed on a joint return, or a railroad
+   * W-2 of the person has no "RRTA compensation" entry. Lines 8a, 8d, 9, 10,
+   * 12 and 13 are blank until it is answered.
+   */
+  line8aWaits: boolean;
+  /* The person's railroad W-2s with no "RRTA compensation" entry (Cade asks about them). */
+  unreadRailroadW2Keys: string[];
   /* Line 8b: line 10 of the person's Form 4137; undefined with no such form. */
   form4137Line10: number | undefined;
   /* Line 8c: line 10 of the person's Form 8919; undefined with no such form. */
@@ -59,7 +70,7 @@ export function owesTax(line4c: unknown, line5a: number | undefined): boolean {
  * 8b and 8c are the person's own Form 4137 and Form 8919 (the SE person's).
  * A blank line 8a (no W-2) counts as 0: line 8c still reduces line 9
  * (irs-pub-560-2025::sec::omb-no-1545-0074::b03). Railroad retirement (tier 1)
- * compensation has no fact.
+ * compensation is in line 8a (resolveInfo.ts wageSources).
  */
 function wageBaseLines(
   wages: WageAmounts,

@@ -6,7 +6,12 @@
 
 import { describe, expect, it } from "vitest";
 import type { FormAccessor } from "../../../../src/defineForm.js";
-import type { RentalFactValue, W2FactValue } from "../../../../src/facts/index.js";
+import {
+  makeAdoptionChildFactKey,
+  type AdoptionChildFactValue,
+  type RentalFactValue,
+  type W2FactValue,
+} from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import type { Form2555Filer } from "../../../../src/federal/2555/person.js";
 import type { Form8582FilingInfo } from "../../../../src/federal/8582/filingInfo.js";
@@ -14,6 +19,7 @@ import { modifiedAgi } from "../../../../src/federal/8582/magi.js";
 import type { Form8582 } from "../../../../src/federal/8582/types.js";
 import type { RentalProperty } from "../../../../src/federal/schedule-e/filingInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { arramScenario as arram } from "../../../scenarios/synthetic/arram/index.js";
 import { tcbUs009Scenario as scenario } from "../../../scenarios/tcb-us-009/index.js";
 
 const selfRental: RentalFactValue = {
@@ -150,6 +156,73 @@ describe("Form 8582 line 6 and Form 8815", () => {
       { rentalProperties: [], educatorExpenses: 300 } as Form8582FilingInfo,
     );
     expect(magi).toBe(120000 - 300);
+  });
+});
+
+/*
+ * Law audit 8582-F5: line 6 does not take into account "the exclusion of
+ * amounts received under an employer's adoption assistance program"
+ * (irs-8582-inst-2025::sec::line-6::b01; usc-26-2025::sec::s469::i-3-E): every
+ * W-2 box 12 code T benefit counts, and line 1f (Form 8839 line 31) is not read.
+ */
+describe("8582-F5: line 6 with employer adoption benefits", () => {
+  const rental = property({ propertyType: "single_family" });
+  const fields = {
+    "form-1040.line.1a": 120000,
+    "form-1040.line.1f": 1000,
+    "form-1040.line.1z": 121000,
+    "schedule-e.0.line.21_income_or_loss_a": -8000,
+  } as unknown as FormAccessor<Form8582>;
+
+  it("adds all $5,000 of code T benefits to the wages without line 1f", () => {
+    const info = {
+      rentalProperties: [rental],
+      adoptionBenefits: 5000,
+      mustFile: { "form-8839": { ok: true, value: true } },
+    } as unknown as Form8582FilingInfo;
+    expect(modifiedAgi(fields, info)).toBe(125000);
+  });
+
+  it("figures line 6 on arram's return: wages plus the benefits", () => {
+    const scenario = arram;
+    const w2 = scenario.facts.find((fact) => fact.category === "wages")!;
+    const value = w2.value as W2FactValue;
+    const withBenefits: TaxFactRow = {
+      ...w2,
+      value: { ...value, box12: [...(value.box12 ?? []), { code: "T", amount: 5000 }] },
+    };
+    const run = (facts: TaxFactRow[]) =>
+      evaluateScenario({
+        filing: { id: "8582-adoption", taxYear: scenario.taxYear },
+        facts,
+        decisions: scenario.decisions,
+        authEmail: null,
+      }).forms.get("form-8582");
+    const line6 = (facts: TaxFactRow[]) =>
+      run(facts)?.fields.find((field) => field.fieldId === "form-8582.0.line.6_modified_agi")
+        ?.result;
+    const child: TaxFactRow = {
+      ...w2,
+      category: "dependents",
+      key: makeAdoptionChildFactKey("kit"),
+      value: {
+        firstName: "Kit",
+        lastName: "Rowan",
+        birthYear: 2022,
+        tin: "400-00-8841",
+        finalYear: 2025,
+        expensesPaid2025: 5000,
+        employerBenefits2025: 5000,
+      } satisfies AdoptionChildFactValue,
+    };
+    const before = line6(scenario.facts);
+    const after = line6([
+      ...scenario.facts.map((fact) => (fact === w2 ? withBenefits : fact)),
+      child,
+    ]);
+    expect(before).toMatchObject({ ok: true });
+    expect(after).toMatchObject({ ok: true });
+    if (before?.ok && after?.ok) expect(after.value).toBe((before.value as number) + 5000);
   });
 });
 

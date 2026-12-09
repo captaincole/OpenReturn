@@ -8,11 +8,11 @@ None. No doubt below has two official texts that point different ways, so this f
 
 ## Should we do this now
 
-1. **Which loan the box names.** Done. The box is one checkbox for all home loans (`irs-1040sa-inst-2025::sec::line-8::b01`). The engine asks two answers: one for the Form 1098 loan, one for the loans on line 8b. Either checks the box. Only the Form 1098 answer changes a line (item 2). Changes dollars: no.
+1. **Which loan the box names.** Done. The box is one checkbox for all home loans (`irs-1040sa-inst-2025::sec::line-8::b01`). The engine asks two answers: one for the Form 1098 loan, one for the loans on line 8b. Either checks the box, and either makes Pub. 936 Table 1 apply (item 2).
 
-2. **The Form 1098 loan with the box checked is a gap.** Done as a gap. "See Pub. 936 to figure your deduction if you must check the box on line 8" (`line-8::b03`), and line 8a takes only "the deductible mortgage interest and points that were reported to you on Form 1098" (`line-8a::b01`). The engine does not model Pub. 936, so line 8a is unsupported, and lines 8e, 10 and 17 carry the same gap. The comparison hands the item to the CPA, as for a loan over the debt limit. Changes dollars: no; the return is unsupported until a person figures the line. The worksheet is a pattern change (below).
+2. **Pub. 936 Table 1.** Done (law audit schedule-a-F4, F5, F6; `homeMortgageLimit.ts`). "See Pub. 936 to figure your deduction if you must check the box on line 8" or if the loans exceed $750,000 (`line-8::b03`, `b04`). When a box is checked, or the Form 1098 principal and the line 8b loans' principal together pass the limit (box 3 decides $1,000,000 for a Form 1098 loan alone), the engine asks the table's four average balances (lines 1, 2, 7 and 12) and multiplies lines 8a, 8b and 8c by line 14. The balances sort refinanced and binding-contract debt by the date the texts give it, so the engine reads no date for them. Within the limits with no box checked, nothing more is asked. The comparison still hands a loan that waits for the table to the CPA, with the full interest as the upper bound. Table 1's line 16 (interest that is not home mortgage interest) is not sent anywhere: interest on proceeds used for a business or investments is the taxpayer's stated answer on that form.
 
-3. **Line 8b is the deductible amount, as stated.** Done. "Report your deductible mortgage interest on line 8b" (`line-8b::b01`). The answer `mortgage.interest_not_form_1098` is that amount, so a line 8b loan with the box checked changes no line: the taxpayer has already taken out the part that is not deductible. Line 8a starts from the lender's box 1 instead, which is the interest paid. Changes dollars: no, but the engine trusts a figure the taxpayer works out with Pub. 936.
+3. **Line 8b is the interest paid; the engine figures the deductible part.** Changed with item 2. Table 1 line 13 adds "any other interest payments made on debts secured by a qualified home for which you didn't receive a Form 1098" (`irs-pub-936-2025::sec::line-13::b01`), so `mortgage.interest_not_form_1098` is the interest paid, and its loans' principal (`mortgage.outstanding_principal_not_form_1098`) is asked with it for the limit test. falendre's line 8b now takes the table's decimal.
 
 4. **Loans taken out on or before October 13, 1987.** Not now: a loan that old with a balance in 2025 is rare, and the result is a gap, not a wrong amount. Their proceeds "are treated as having been used to buy, build, or substantially improve the home" (`line-8::b02`). The engine does not read this exception: a Form 1098 loan with the box answer true is a gap even when it is that old.
 
@@ -22,7 +22,7 @@ None. No doubt below has two official texts that point different ways, so this f
 
 7. **More than one seller.** Not now: the facts hold one seller, the dotted lines next to line 8b have room for about one, and a second seller-financed home loan is rare. A second seller cannot be stated; the taxpayer would name the second one by hand.
 
-8. **The box answers are optional.** Done. Absent means all proceeds went to the home (`engine/tests/integration/optionalInputs/federal-schedule-a.ts`), so the 18 scenarios with a Form 1098 are unchanged. A taxpayer who used a home equity loan for a car and is never asked keeps the full interest on line 8a. Changes dollars: yes, in that case; Cade must ask when a home equity loan or a cash-out refinance comes up.
+8. **The box answers are optional.** Done. Absent means all proceeds went to the home (`engine/tests/integration/optionalInputs/federal-schedule-a.ts`), so the 18 scenarios with a Form 1098 are unchanged. A taxpayer who used a home equity loan for a car and is never asked keeps the full interest on line 8a. Changes dollars: yes, in that case; Cade must ask when a home equity loan or a cash-out refinance comes up (law audit schedule-a-F6: the rule is now Table 1, the question is Cade's Form 1098 skill, for a person).
 
 9. **Lines 8e, 10 and 17 with a Form 8396 gap.** Done. They were blank while line 8a was unsupported for Form 8396 line 3. They now carry line 8a's gap, so the return shows the gap instead of a blank line. No scenario had this case. Changes dollars: no.
 
@@ -40,7 +40,6 @@ None. No doubt below has two official texts that point different ways, so this f
 
 ## Pattern change
 
-- **Pub. 936 Table 1.** Before: a loan over the debt limit makes line 8a wait, and a Form 1098 loan with the box checked makes it a gap. After: one worksheet figures the deductible interest for both from each loan's average balance and its home acquisition part, as stated answers, and its line 15 (interest that is not home mortgage interest) goes to Form 4952 or a business schedule when the proceeds went there (`line-8::b02`).
 - **Attached statements.** Before: a line that says "See attached" is a gap (Form 8874, Form 8824, this line). After: a shared statement page lets the engine print the statement and the "See attached" text.
 
 ## Confidence
@@ -48,11 +47,11 @@ None. No doubt below has two official texts that point different ways, so this f
 | Field group | Confidence |
 | --- | --- |
 | Line 8 box | Stated rule (`line-8::b01`), the taxpayer's answers |
-| Line 8a with the box checked for its loan | Unsupported (Pub. 936) |
+| Lines 8a to 8c over the limit or with the box checked | Stated rule (Pub. 936 Table 1), the taxpayer's average balances |
 | Seller name, identifying number, address | Stated rule (`line-8b::b02`), the taxpayer's answers |
 | Seller line with interest on another borrower's Form 1098 | Unsupported (attached statement) |
 
 ## Proposals for a discussion
 
-- **Pub. 936 Table 1.** One worksheet figures the deductible interest both for a loan over the debt limit (today line 8a waits) and for a loan whose proceeds went partly elsewhere (today a gap). It needs each loan's average balance and the part that is home acquisition debt, as stated answers. Its line 15, the interest that is not home mortgage interest, could then go to Form 4952 or a business schedule when the proceeds went there (`line-8::b02`).
+- **Pub. 936 Table 1 line 16.** The interest Table 1 does not allow could go to Form 4952 or a business schedule when the proceeds went there (`irs-pub-936-2025::sec::line-16::b02`); today the taxpayer states it on that form.
 - **Attached statements.** Several forms need one (Form 8874, Form 8824, this line). A shared way to write a statement page would let the "See attached" cases print.

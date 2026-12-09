@@ -152,7 +152,7 @@ export function register(): void {
         }
         return sum(seven, thirteen, seventeen);
       },
-      // MANUAL EDIT: routed to the FilingInfo slot (sum of W-2 box 6).
+      // MANUAL EDIT: W-2 box 6 and box 12 codes B and N, rounded once (resolveInfo.ts).
       "0.line.19_medicare_tax_withheld": (_, info) => roundDollars(info.w2MedicareTaxWithheld),
       "0.line.20_medicare_wages_from_line1": (form) => form["0.line.1_medicare_wages_tips"],
       // MANUAL EDIT: Part V is blank without Medicare wages.

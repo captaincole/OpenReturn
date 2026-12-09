@@ -17,22 +17,6 @@ export function proceedsNotAllForHome(
   return form1098Loan === true || otherLoan === true;
 }
 
-export const MIXED_USE_GAP =
-  "The Form 1098 loan's proceeds were not all used to buy, build, or improve the home (the line 8 box): Pub. 936 figures the deductible part of its interest (irs-1040sa-inst-2025::sec::line-8::b03), and the engine does not model that worksheet.";
-
-/*
- * Line 8a with the box checked for the Form 1098 loan: "See Pub. 936 to figure
- * your deduction if you must check the box on line 8" (line-8::b03), and "Only
- * enter on line 8a the deductible mortgage interest and points that were reported
- * to you on Form 1098" (line-8a::b01). No interest has nothing to limit.
- */
-export function mixedUseGap(
-  interestForm1098: number | undefined,
-  form1098Loan: boolean | undefined,
-): string | undefined {
-  return form1098Loan === true && (interestForm1098 ?? 0) > 0 ? MIXED_USE_GAP : undefined;
-}
-
 export interface SellerIdentification {
   name?: string;
   identifyingNumber?: string;
