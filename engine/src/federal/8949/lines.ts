@@ -84,19 +84,29 @@ export function columnFCode(stated: string): ColumnFCode {
  * Code D: "This is the amount of your gain that is ordinary income. Enter it
  * as a negative amount (in parentheses) in Form 8949, column (g). Also,
  * report it as interest income on your tax return" (sec::part-ii::b44; b32
- * for a partial payment of principal). Code O: a contingent payment debt
- * instrument's gain "is ordinary income (interest income)", and its loss "is
- * an ordinary loss to the extent of your prior original issue discount (OID)
- * inclusions" (b12, b38). The engine does not carry that amount to interest
- * income or to an ordinary loss, so a nonzero amount with either code is a
- * gap: a capital gain taken out of column (h) with nothing added elsewhere
- * would drop income from the return (QUESTIONS.md, Pattern change 2).
+ * for a partial payment of principal).
+ * Code O has two uses in the table:
+ * - "You have an adjustment not explained earlier in this column" (b40): the
+ *   adjustment belongs only in column (g) and flows into column (h).
+ * - A taxable contingent payment debt instrument subject to the noncontingent
+ *   bond method (b12, b38; TradeFactValue.contingentPaymentDebt): its gain
+ *   "is ordinary income (interest income)" and its loss "is an ordinary loss
+ *   to the extent of your prior original issue discount (OID) inclusions".
+ * The engine does not carry the ordinary-income/loss amount to Form 1040 line
+ * 2b or to an ordinary loss, so a nonzero amount with code D, or with code O
+ * on a contingent payment debt instrument, is a gap (QUESTIONS.md, Pattern
+ * change 2).
  */
-const ORDINARY_INCOME_CODES: ReadonlySet<string> = new Set(["D", "O"]);
-
-export function ordinaryIncomeGap(code: string, amount: number): string | undefined {
-  const letters = [...code].filter((letter) => ORDINARY_INCOME_CODES.has(letter));
-  if (letters.length === 0 || amount === 0) return undefined;
+export function ordinaryIncomeGap(
+  code: string,
+  amount: number,
+  contingentPaymentDebt = false,
+): string | undefined {
+  if (amount === 0) return undefined;
+  const letters = [...code].filter(
+    (letter) => letter === "D" || (letter === "O" && contingentPaymentDebt),
+  );
+  if (letters.length === 0) return undefined;
   return `Code ${letters.join(" and ")} moves its column (g) amount to interest income or an ordinary loss, which the engine does not carry from Form 8949.`;
 }
 
@@ -120,6 +130,7 @@ export function rowAdjustment(
   statedCode: string | undefined,
   statedAmount: number | undefined,
   box: Form8949Box,
+  options?: { contingentPaymentDebt?: boolean },
 ): RowAdjustment {
   const hasCode = statedCode !== undefined && statedCode.trim() !== "";
   const hasAmount = statedAmount !== undefined && statedAmount !== 0;
@@ -133,7 +144,11 @@ export function rowAdjustment(
   const parsed = columnFCode(statedCode);
   if ("gap" in parsed) return { codeGap: parsed.gap, amountGap: parsed.gap };
   if (statedAmount !== undefined) {
-    const amountGap = ordinaryIncomeGap(parsed.code, statedAmount);
+    const amountGap = ordinaryIncomeGap(
+      parsed.code,
+      statedAmount,
+      options?.contingentPaymentDebt === true,
+    );
     return {
       code: parsed.code,
       amount: statedAmount,

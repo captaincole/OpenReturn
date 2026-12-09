@@ -38,6 +38,12 @@ export const TradeInputSchema = z.object({
     ),
   adjustmentCode: z.string().optional().describe("Form 8949 column (f) code, if present"),
   adjustmentAmount: z.number().optional(),
+  contingentPaymentDebt: z
+    .boolean()
+    .optional()
+    .describe(
+      "True when Form 1099-B box 2 (or 1099-DA box 6) Ordinary is checked for a taxable contingent payment debt instrument subject to the noncontingent bond method (code O moves to interest income or ordinary loss). Omit otherwise.",
+    ),
   washSaleLossDisallowed: z.number().optional(),
   federalIncomeTaxWithheld: z.number().optional(),
   term: z
@@ -116,6 +122,7 @@ async function ingestOneTrade(
     adjustmentCode: input.adjustmentCode,
     adjustmentAmount: input.adjustmentAmount,
     ...(input.notStock === true && { noShareCount: true }),
+    ...(input.contingentPaymentDebt === true && { contingentPaymentDebt: true }),
   };
   const factKey = makeTradeFactKey(slug, tradeId);
   await recordIngestFact(ctx, "investment_income", factKey, trade);

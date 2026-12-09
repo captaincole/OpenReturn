@@ -40,6 +40,15 @@ export interface TradeFactValue {
    * (irs-8949-inst-2025::sec::part-ii::b10, b14). Column (e) is 0 in the arithmetic.
    */
   basisColumnBlank?: boolean;
+  /*
+   * True when Form 1099-B box 2 (or Form 1099-DA box 6) "Ordinary" is checked
+   * for a taxable contingent payment debt instrument subject to the
+   * noncontingent bond method (irs-8949-inst-2025::sec::part-ii::b12, b38):
+   * its code O column (g) adjustment also moves to interest income or an
+   * ordinary loss. Absent or false: code O is a general "other adjustment"
+   * (sec::part-ii::b40).
+   */
+  contingentPaymentDebt?: boolean;
 }
 
 export interface TradeFact {

@@ -150,7 +150,9 @@ function addTrade(
   const waitsForRate = waitsForExchangeRate(printed);
   const basisMissing = basis === undefined && !waitsForRate && rateGap === undefined;
   if (basisMissing) out.missingBasisKeys.push(`${key}.reported_basis`);
-  const adjustment = rowAdjustment(trade.adjustmentCode, trade.adjustmentAmount, box);
+  const adjustment = rowAdjustment(trade.adjustmentCode, trade.adjustmentAmount, box, {
+    contingentPaymentDebt: trade.contingentPaymentDebt,
+  });
   out.boxed.push({
     trade,
     box,
