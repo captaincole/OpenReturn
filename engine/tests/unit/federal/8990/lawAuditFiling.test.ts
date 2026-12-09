@@ -5,12 +5,15 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { makeRentalFactKey } from "../../../../src/facts/index.js";
 import { isSmallBusinessTaxpayer } from "../../../../src/federal/8990/lines.js";
 import {
+  baseFacts,
   BUSINESS_KEY,
   businessOnly,
   businessWith,
   evaluate,
+  factRow,
   LINE,
   withAnswers,
   withoutAnswers,
@@ -34,7 +37,6 @@ describe("8990-F2: average receipts above $31 million fail the test whatever the
   });
 });
 
-
 describe("8990-F25: floor plan interest and business interest income of a business not on the return", () => {
   const other = { businessKey: "business.someone-else", amount: 10_000 };
   const own = (amount: number) => [{ businessKey: BUSINESS_KEY, amount }];
@@ -56,5 +58,54 @@ describe("8990-F25: floor plan interest and business interest income of a busine
     ]);
     expect(value("form-8990", LINE[23])).toBe(150_000);
     expect(gap("form-8990", LINE[31])).toContain("business.someone-else");
+  });
+});
+
+describe("8990-F1: a rental trade or business under the limit", () => {
+  const rental = factRow("rental", makeRentalFactKey("yard"), {
+    propertyType: "commercial",
+    address: { street: "1 Yard Road", city: "Amarillo", state: "TX", zip: "79118" },
+    fairRentalDays: 365,
+    personalUseDays: 0,
+    rentsReceived: 400_000,
+    expenses: { mortgageInterest: 100_000 },
+  });
+  const noBusiness = withoutAnswers.filter(
+    (fact) => fact.key !== BUSINESS_KEY && fact.category !== "k1",
+  );
+  const answers = withAnswers({
+    rentalsAndFarmsOutsideLimit: false,
+    priorYearCarryforward: undefined,
+    carryforwardBusinessKey: undefined,
+    floorPlanInterest: undefined,
+    businessInterestIncome: undefined,
+    partnershipCarryforwards: undefined,
+  });
+
+  // who-must-file::b01: a taxpayer with business interest expense files, unless an exclusion applies.
+  it("files Form 8990 for the rental's interest with no Schedule C business", () => {
+    const { files, gap } = evaluate([...noBusiness, rental, answers]);
+    expect(files("form-8990")).toBe(true);
+    expect(gap("form-8990", LINE[1])).toContain("rental or farm");
+    expect(gap("schedule-e", "0.line.12_mortgage_interest_a")).toBeDefined();
+  });
+
+  it("lines 1 and 5 do not print only the Schedule C interest", () => {
+    const { gap } = evaluate([
+      ...withoutAnswers,
+      rental,
+      withAnswers({ rentalsAndFarmsOutsideLimit: false }),
+    ]);
+    expect(gap("form-8990", LINE[1])).toContain("rental or farm");
+    expect(gap("form-8990", LINE[5])).toContain("rental or farm");
+  });
+
+  it("an excepted rental leaves line 1 to the Schedule C interest", () => {
+    const { value } = evaluate([
+      ...baseFacts.filter((fact) => fact.key !== answers.key),
+      rental,
+      withAnswers({ rentalsAndFarmsOutsideLimit: true }),
+    ]);
+    expect(value("form-8990", LINE[1])).toBe(6_000_000 - 600_000);
   });
 });

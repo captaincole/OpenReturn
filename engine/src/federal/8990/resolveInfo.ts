@@ -41,8 +41,9 @@ import { GROSS_RECEIPTS_TEST_2025 } from "./lines.js";
  * files it too until the answers say otherwise: its
  * average for the 3 prior years needs the taxpayer's answer, which the form
  * then asks for. Interest of an excepted business (an employee's, an electing
- * real property or farming business) is not business interest: Schedule E and
- * Schedule F interest files the form only through the answers.
+ * real property or farming business) is not business interest: the interest
+ * of a rental that may be a trade or business, or of a farm, files the form
+ * for a taxpayer subject to the limit unless the answers put it outside.
  */
 type Farm = { key: string; value: FarmFactValue };
 
@@ -71,9 +72,10 @@ function fallbacks(
   farms: Farm[],
 ): MustFileFallback[] {
   const partnershipKeys = partnershipExcessKeys(figures);
-  const farmsWithInterest = farms.filter(({ value }) => farmInterestOf(value) > 0);
-  const nonExemptFarmInterest =
-    farmsWithInterest.length > 0 && figures.answers?.rentalsAndFarmsOutsideLimit !== true;
+  // A rental trade or business or a farm with interest, not stated to be outside the limit (8990-F1).
+  const activitiesWithInterest = figures.rentalsAndFarmsWithInterest;
+  const nonExemptActivityInterest =
+    activitiesWithInterest.length > 0 && figures.answers?.rentalsAndFarmsOutsideLimit !== true;
   const interest = sum(figures.line1, figures.line4) > 0 || figures.line2 > 0;
   const large = largeActivityKeys(figures, businesses, farms);
   return [
@@ -84,10 +86,10 @@ function fallbacks(
     },
     {
       rule: "fallback: not a small business taxpayer, with business interest expense or a carryforward",
-      value: figures.small === false && (interest || nonExemptFarmInterest),
+      value: figures.small === false && (interest || nonExemptActivityInterest),
       triggeredByFactKeys: [
         BUSINESS_INTEREST_LIMIT_KEY,
-        ...(nonExemptFarmInterest ? farmsWithInterest.map((farm) => farm.key) : []),
+        ...(nonExemptActivityInterest ? activitiesWithInterest : []),
       ],
     },
     {

@@ -19,6 +19,8 @@ import {
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
+import { mayBeBusiness, rentalInterestOf } from "../rentals/interestLimit.js";
+import { farmInterestOf } from "../schedule-f/interestLimit.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { passThroughEntitiesOnReturn, type PassThroughEntity } from "../passThrough/items.js";
 import { isPortfolio, roleOf } from "../passThrough/itemTypes.js";
@@ -89,6 +91,14 @@ export interface BusinessInterestFigures {
   statementOnlyKeys: string[];
   /* Each business with interest on line 16a or 16b, before the limit. */
   businessesWithInterest: string[];
+  /* Each rental that may be a trade or business, and each farm, with interest (Schedule E lines 12 and 13, Schedule F lines 21a and 21b). */
+  rentalsAndFarmsWithInterest: string[];
+  /*
+   * Line 1 holds the interest of every trade or business under the limit:
+   * a gap while a rental's or farm's interest is under it, "waits" while the
+   * answers do not say (law audit 8990-F1).
+   */
+  line1Gap?: string | "waits";
   line1: number;
   line2: number;
   line4: number;
@@ -134,6 +144,26 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
 }
 
 const stated = (amount: number | undefined) => sum(amount);
+
+/* The rentals that may be a trade or business and the farms, each with interest. */
+function rentalsAndFarmsWithInterest(facts: ReadonlyArray<FactRow>, joint: boolean): string[] {
+  const rentals = statedRentalsOnReturn(facts, joint).properties.filter(
+    ({ value }) => mayBeBusiness(value) && rentalInterestOf(value) > 0,
+  );
+  const farms = statedFarmsOnReturn(facts, joint).farms.filter(
+    ({ value }) => farmInterestOf(value) > 0,
+  );
+  return [...rentals, ...farms].map(({ key }) => key);
+}
+
+const RENTAL_OR_FARM_INTEREST =
+  "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E or Schedule F belongs on line 1, which the engine does not figure.";
+
+/* Line 1 with a rental's or farm's interest: the answers say whether it is under the limit. */
+function line1GapOf(answers: BusinessInterestLimitFactValue | undefined) {
+  if (answers?.rentalsAndFarmsOutsideLimit === true) return undefined;
+  return answers?.rentalsAndFarmsOutsideLimit === false ? RENTAL_OR_FARM_INTEREST : "waits";
+}
 
 /* Why the answers leave Part I open: a rental or farm, or an exempt pass-through. */
 function answersGap(
@@ -313,6 +343,7 @@ export function businessInterestFigures(
   const onReturn = (parts: BusinessInterestPart[] | undefined) =>
     roundDollars(sum(...businesses.map(({ key }) => partOf(parts, key))));
   const floorPlan = onReturn(answers?.floorPlanInterest);
+  const rentalsAndFarms = rentalsAndFarmsWithInterest(facts, joint);
   const base: Omit<BusinessInterestFigures, "partI"> = {
     answers,
     answersMalformed: malformed,
@@ -323,6 +354,8 @@ export function businessInterestFigures(
     businessesWithInterest: businesses
       .filter((business) => interestOf(business.value) > 0)
       .map((business) => business.key),
+    rentalsAndFarmsWithInterest: rentalsAndFarms,
+    line1Gap: rentalsAndFarms.length > 0 ? line1GapOf(answers) : undefined,
     line1: 0,
     line2: stated(answers?.priorYearCarryforward),
     line4: floorPlan,

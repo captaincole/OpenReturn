@@ -13,6 +13,7 @@
 
 import { defineForm } from "../../defineForm.js";
 import { roundDollars, sum } from "../../money.js";
+import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
@@ -29,6 +30,16 @@ const given = (
 ) => {
   const figures = subjectFigures(info);
   return figures === undefined ? undefined : positive(amount(figures));
+};
+
+/*
+ * Lines 1 and 5 when a rental's or farm's interest may belong on line 1
+ * (8990-F1): the gap, blank while the answers do not say, or the amount.
+ */
+const withLine1 = (info: Form8990FilingInfo, amount: () => number | undefined) => {
+  const held = subjectFigures(info)?.line1Gap;
+  if (held === undefined) return amount();
+  return held === "waits" ? undefined : unsupported(held);
 };
 
 /* A line of the limit (lines 26 to 31): its amount, the gap, or blank while Part I waits. */
@@ -81,7 +92,7 @@ export function register(): void {
       "0.header.identification_number": (_, info) => info.taxpayerSSN,
       // Line 1 (line-1::b01): this year's interest of the businesses, less floor plan interest.
       "0.line.1_current_year_business_interest": (_, info) =>
-        given(info, (figures) => figures.line1),
+        withLine1(info, () => given(info, (figures) => figures.line1)),
       // Line 2 (line-2::b01): last year's line 31.
       "0.line.2_disallowed_interest_carryforwards": (_, info) =>
         given(info, (figures) => figures.line2),
@@ -91,10 +102,11 @@ export function register(): void {
       // Line 4 (line-4::b01).
       "0.line.4_floor_plan_financing_interest": (_, info) =>
         given(info, (figures) => figures.line4),
-      "0.line.5_total_business_interest_expense": (_, info) => {
-        const figures = subjectFigures(info);
-        return figures && sum(figures.line1, figures.line2, figures.treatedAsPaid, figures.line4);
-      },
+      "0.line.5_total_business_interest_expense": (_, info) =>
+        withLine1(info, () => {
+          const figures = subjectFigures(info);
+          return figures && sum(figures.line1, figures.line2, figures.treatedAsPaid, figures.line4);
+        }),
       "0.line.6_tentative_taxable_income": (form, info) => sectionIILine(form, info, "line6"),
       "0.line.7_nonbusiness_loss_deduction": (form, info) => sectionIILine(form, info, "line7"),
       // Line 8 (line-8::b01): all of this year's business interest is in tentative taxable income.

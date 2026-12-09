@@ -34,11 +34,11 @@ export const RENTAL_INTEREST_LIMIT_GAP =
   "This rental real estate trade or business is under the business interest limit: Form 8990 figures the limit before lines 12 and 13 (irs-1040se-inst-2025::sec::lines-12-and-13::b02), and the engine does not figure a rental's part of adjusted taxable income or of the disallowed interest.";
 
 /* Lines 12 and 13 as the fact states them. */
-const interestOf = (value: RentalFactValue) =>
+export const rentalInterestOf = (value: RentalFactValue) =>
   sum(roundDollars(value.expenses?.mortgageInterest), roundDollars(value.expenses?.otherInterest));
 
 /* Real estate whose interest may be business interest: not stated to be outside a trade or business. */
-const mayBeBusiness = (value: RentalFactValue) =>
+export const mayBeBusiness = (value: RentalFactValue) =>
   value.propertyType !== "royalties" && value.tradeOrBusiness !== false;
 
 /*
@@ -82,7 +82,7 @@ export function withRentalInterestLimit<T extends Rental>(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): T[] {
-  const reached = rentals.filter(({ value }) => mayBeBusiness(value) && interestOf(value) > 0);
+  const reached = rentals.filter(({ value }) => mayBeBusiness(value) && rentalInterestOf(value) > 0);
   if (reached.length === 0) return rentals;
   const hold = returnHold(facts, joint, rentals);
   if (hold === undefined) return rentals;
