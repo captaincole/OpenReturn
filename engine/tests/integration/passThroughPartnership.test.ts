@@ -222,10 +222,6 @@ describe("partnership items the engine does not handle are named", () => {
     );
 
   it.each([
-    [
-      { box: "14", code: "A", amount: 5000 },
-      "net earnings (loss) from self-employment (box 14 code A)",
-    ],
     [{ box: "7", amount: 300 }, "royalties (box 7)"],
     [{ box: "10", amount: 800 }, "net section 1231 gain (loss) (box 10)"],
     [{ box: "12", amount: 700 }, "section 179 deduction (box 12)"],
@@ -236,6 +232,12 @@ describe("partnership items the engine does not handle are named", () => {
       expect(line41.reason).toContain("Two Rivers Timber Fund LP (partnership K-1)");
       expect(line41.reason).toContain(named);
     }
+  });
+
+  it("routes box 14 code A to Schedule SE: Schedule E line 41 is no gap, and Schedule SE files (schedule-se-F3)", () => {
+    const earned = withBox({ box: "14", code: "A", amount: 5000 });
+    expect(earned.field("schedule-e.1.line.41_total_income_or_loss")?.ok).toBe(true);
+    expect(earned.files("schedule-se")).toBe(true);
   });
 
   it("puts guaranteed payments in column (k), and makes Form 8960 line 4b a gap", () => {
