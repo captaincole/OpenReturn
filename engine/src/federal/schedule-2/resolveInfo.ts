@@ -19,8 +19,8 @@ import {
 import { roundDollars, sum } from "../../money.js";
 import { factsInCategory, missingInputs, type ResolverInputs } from "../../resolverInputs.js";
 import { inRecapturePeriod, TAX_YEAR } from "../8874/lines.js";
-import { installmentInterestAsks } from "./installmentInterest.js";
 import { newMarketsFactsOf } from "../8874/resolveInfo.js";
+import { installmentInterestAsks } from "./installmentInterest.js";
 import { lineFourExemptions, type LineFourExemptions } from "./lineFour.js";
 import {
   deferredTaxInterest,
