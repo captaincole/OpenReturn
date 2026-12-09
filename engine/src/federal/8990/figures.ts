@@ -47,6 +47,7 @@ import {
   type PartnershipRow,
 } from "./lines.js";
 import { outsideEarnings } from "./outside.js";
+import { ownerItemsGap } from "./ownerItems.js";
 import { statementReason } from "./statement.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -91,6 +92,8 @@ export interface BusinessInterestFigures {
   scheduleB: Array<ScheduleEntry<SCorporationRow>>;
   /* K-1s whose section 163(j) box is printed STMT: their amounts are not known. */
   statementOnlyKeys: string[];
+  /* A K-1 item of the owner's own that line 22 cannot take (ownerItems.ts). */
+  ownerItemsGap?: string;
   /* Each business with interest on line 16a or 16b, before the limit. */
   businessesWithInterest: string[];
   /* Each rental that may be a trade or business, and each farm, with interest (Schedule E lines 12 and 13, Schedule F lines 21a and 21b). */
@@ -142,6 +145,7 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
     scheduleB,
     statementOnlyKeys: entities.filter(section163jStatementOnly).map((entity) => entity.key),
     businessK1s,
+    ownerItemsGap: ownerItemsGap(entities),
   };
 }
 
@@ -256,6 +260,7 @@ function partIStop(
       kind: "gap",
       reason: statementReason(base.statementOnlyKeys),
     };
+  if (base.ownerItemsGap !== undefined) return { kind: "gap", reason: base.ownerItemsGap };
   const stray = strayBusinessKey(answers, activities.limited);
   if (stray !== undefined)
     return {
@@ -404,6 +409,7 @@ export function businessInterestFigures(
     scheduleA: k1.scheduleA,
     scheduleB: k1.scheduleB,
     statementOnlyKeys: k1.statementOnlyKeys,
+    ownerItemsGap: k1.ownerItemsGap,
     businessesWithInterest: limited
       .filter((business) => interestOf(business.value) > 0)
       .map((business) => business.key),
