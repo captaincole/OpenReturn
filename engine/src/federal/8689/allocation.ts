@@ -47,7 +47,10 @@ export type Info = Form8689FilingInfo &
   Form8863FilingInfo &
   EicOutcomeInfo &
   Pick<Form1040FilingInfo, "form1040Answers"> &
-  Pick<Schedule8812FilingInfo, "dependents" | "childTaxCreditCount" | "puertoRicoResidence"> &
+  Pick<
+    Schedule8812FilingInfo,
+    "dependents" | "childTaxCreditCount" | "puertoRicoResidence" | "schedule8812EarnedIncome"
+  > &
   Pick<Schedule3PartTwoInfo, "schedule3ClaimOfRightWaits" | "schedule3DeferredSection965Waits">;
 export type Line = number | Unsupported | undefined;
 

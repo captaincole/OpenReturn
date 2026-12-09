@@ -12,14 +12,13 @@ import {
   EIC_KEYS,
   FORM_8862_KEYS,
   GAMBLING_KEYS,
+  OTHER_INCOME_KEYS,
   SPOUSE_KEYS,
-  makeBusinessFactKey,
   makeDependentFactKey,
   makeDividendFactKey,
   makeForeignEarnedIncomeFactKey,
   makeInterestFactKey,
   makeW2FactKey,
-  type BusinessFactValue,
   type ForeignEarnedIncomeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -429,26 +428,13 @@ describe("Form 8862 and the child tax credits", () => {
     expect(run.files("form-8862")).toBe(false);
   });
 
-  it("checks line 2 CTC when line 14 is positive even if line 18a hits a self-employment gap, and propagates behindGap when line 14 is 0 (8862-F4)", () => {
-    const business: BusinessFactValue = {
-      owner: "taxpayer",
-      activity: "Pet sitting",
-      code: "812910",
-      name: "Thornbury Pet Sitting",
-      address: { street: "2204 Magnolia Hollow Lane", city: "Ocala", state: "FL", zip: "34471" },
-      accountingMethod: "cash",
-      materiallyParticipated: true,
-      startedThisYear: false,
-      paymentsRequire1099: false,
-      sellsGoods: false,
-      grossReceipts: 3_000,
-      expenses: { supplies: 400 },
-      allInvestmentAtRisk: true,
-      specifiedService: false,
-      w2WagesPaid: 0,
-      qualifiedPropertyUbia: 0,
-    };
-    const businessRow = row(lini, "self_employment", makeBusinessFactKey("pet-sitting"), business);
+  it("checks line 2 CTC when line 14 is positive even if line 18a hits an earned-income gap, and propagates behindGap when line 14 is 0 (8862-F4)", () => {
+    const medicaidWaiverRow = row(
+      lini,
+      "other_income",
+      OTHER_INCOME_KEYS.medicaidWaiverInW2Box1,
+      1_000,
+    );
 
     // Line 14 > 0 with line 12 > line 14: Part II-A opens and line 18a is unsupported, but line 14 alone proves CTC is claimed.
     const positiveLine14 = evaluate(
@@ -459,7 +445,7 @@ describe("Form 8862 and the child tax credits", () => {
           [EIC_KEYS.deniedInEarlierYear]: false,
           [FORM_8862_KEYS.aotcDeniedInEarlierYear]: false,
         },
-        [businessRow],
+        [medicaidWaiverRow],
       ),
     );
     expect(positiveLine14.field("schedule-8812", "1.line.18a_earned_income")).toMatchObject({
@@ -480,7 +466,7 @@ describe("Form 8862 and the child tax credits", () => {
           [EIC_KEYS.deniedInEarlierYear]: false,
           [FORM_8862_KEYS.aotcDeniedInEarlierYear]: false,
         },
-        [businessRow],
+        [medicaidWaiverRow],
       ),
     );
     expect(

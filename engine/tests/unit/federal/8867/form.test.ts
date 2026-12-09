@@ -20,10 +20,14 @@ import {
   makeEducationCreditStudentFactKey,
   makeForeignEarnedIncomeFactKey,
   makeInterestFactKey,
+  makeK1HoldingFactKey,
+  makePartnershipK1FactKey,
   makeW2FactKey,
   type BusinessFactValue,
   type ForeignEarnedIncomeFactValue,
   type Form8867AnswersFactValue,
+  type K1HoldingFactValue,
+  type PartnershipK1FactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
@@ -420,46 +424,40 @@ describe("Form 8867 lines the return settles", () => {
     expect(hohLine("0.line.7_credits_previously_disallowed_na")).toBe(true);
   });
 
-  it("handles Schedule 8812 line 18a self-employment gap cleanly on Part I, lines 2/7, and line 7a (8867-F4)", () => {
-    const business: BusinessFactValue = {
+  it("handles Schedule 8812 line 18a partnership SE gap cleanly on Part I, lines 2/7, and line 7a (8867-F4)", () => {
+    const k1: PartnershipK1FactValue = {
+      form: "1065",
+      entityName: "Harrowmere Partners LP",
+      entityEin: "88-1000412",
+      finalK1: false,
+      amendedK1: false,
+      boxes: [
+        { box: "1", amount: 2_600 },
+        { box: "14", code: "A", amount: 2_600 },
+      ],
+    };
+    const holding: K1HoldingFactValue = {
       owner: "taxpayer",
-      activity: "House cleaning",
-      code: "561720",
-      name: "Harrowmere Cleaning",
-      address: { street: "1912 Sagebrush Court", city: "Amarillo", state: "TX", zip: "79106" },
-      accountingMethod: "cash",
       materiallyParticipated: true,
-      startedThisYear: false,
-      paymentsRequire1099: false,
-      sellsGoods: false,
-      grossReceipts: 3_000,
-      expenses: { supplies: 400 },
       allInvestmentAtRisk: true,
-      specifiedService: false,
-      w2WagesPaid: 0,
-      qualifiedPropertyUbia: 0,
+      partnershipBasisAtStart: 5_000,
     };
-    const businessRow = row(
-      makeBusinessFactKey("harrowmere-cleaning"),
-      business,
-      "self_employment",
-    );
-    const answersWithSchC: Form8867AnswersFactValue = {
-      ...ANSWERS,
-      askedScheduleCQuestions: true,
-    };
+    const k1Rows = [
+      row(makePartnershipK1FactKey("harrowmere-lp"), k1, "k1"),
+      row(makeK1HoldingFactKey("harrowmere-lp"), holding, "k1"),
+    ];
     const singleDecisions = withDecision("decisions.scope.filing_status", "single");
 
     // 1. Line 14 > 0 with line 12 > line 14 and line 18a unsupported: CTC box and line 7a still settle as claimed/Yes.
     const positiveLine14Facts = withFacts(
       {
-        [ANSWERS_KEY]: answersWithSchC,
+        [ANSWERS_KEY]: ANSWERS,
         [EIC_KEYS.deniedInEarlierYear]: false,
         [FORM_8862_KEYS.ctcDeniedInEarlierYear]: true,
         [makeDependentFactKey("rhea")]: null,
         [RHEA_STUDENT]: null,
       },
-      [businessRow],
+      k1Rows,
     ).filter((fact) => fact.category !== "education");
     const positiveRun = evaluate(positiveLine14Facts, singleDecisions);
     expect(positiveRun.line("0.line.credit_claimed_ctc_actc_odc")).toBe(true);
@@ -490,13 +488,13 @@ describe("Form 8867 lines the return settles", () => {
     // 3. Line 14 === 0 with line 18a unsupported, when EIC also triggers Form 8862: line 7a is Yes, not masked by CTC behindGap.
     const eicAlsoFacts = withFacts(
       {
-        [ANSWERS_KEY]: answersWithSchC,
+        [ANSWERS_KEY]: ANSWERS,
         [EIC_KEYS.deniedInEarlierYear]: true,
         [FORM_8862_KEYS.ctcDeniedInEarlierYear]: true,
         [makeDependentFactKey("rhea")]: null,
         [RHEA_STUDENT]: null,
       },
-      [businessRow],
+      k1Rows,
     )
       .filter((fact) => fact.category !== "education")
       .map((fact) =>

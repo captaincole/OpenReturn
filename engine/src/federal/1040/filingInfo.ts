@@ -69,7 +69,10 @@ export interface Form1040FilingInfo
     EicLineSlot,
     Pick<Form2106FilingInfo, "form2106Totals" | "form2106TotalsGap">,
     Pick<Form3903FilingInfo, "movingReimbursementExcess" | "movingTotalsGap">,
-    Pick<Schedule8812FilingInfo, "dependents" | "w2NontaxableCombatPay" | "puertoRicoResidence">,
+    Pick<
+      Schedule8812FilingInfo,
+      "dependents" | "w2NontaxableCombatPay" | "puertoRicoResidence" | "schedule8812EarnedIncome"
+    >,
     Pick<ScheduleSEFilingInfo, "scheduleCNetProfit">,
     Pick<ScheduleAFilingInfo, "increasedStandardDeduction">,
     Pick<
