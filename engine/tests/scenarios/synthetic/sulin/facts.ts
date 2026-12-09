@@ -102,6 +102,7 @@ export const employees: HealthCreditEmployee[] = [
 export const healthCredit: SmallEmployerHealthCreditFactValue = {
   activityKey: FARM_KEY,
   shopCoverage: true,
+  qualifyingArrangement: true,
   marketplaceIdentifier: "WY-SHOP-56015-0417",
   // Line B: the farm reports its employment taxes under its EIN, not Sulin's SSN.
   employmentTaxEin: "00-0008945",

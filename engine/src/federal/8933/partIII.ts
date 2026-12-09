@@ -4,13 +4,17 @@
  * taxpayer made for it (lines 1e, 2e and 3e) and the rate table (rates.ts).
  */
 
-import type {
-  CarbonOxideFacilityFactValue,
-  CarbonOxidePath,
-  CarbonOxideTonnage,
+import {
+  getInvestmentCreditPropertyFacts,
+  type CarbonOxideFacilityFactValue,
+  type CarbonOxidePath,
+  type CarbonOxideTonnage,
+  type InvestmentCreditPropertyFactValue,
 } from "../../facts/index.js";
+import { roundToPlaces } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { filedForm3468Copies } from "../3468/resolveInfo.js";
 import {
   gapCells,
   rateText,
@@ -98,6 +102,69 @@ const NO_CONTRACTING_PARTIES_GAP =
 const EXCESS_ELECTED_TONS_GAP =
   "Metric tons elected to other parties (lines 1e, 2e, or 3e) cannot exceed metric tons disposed of, injected, or utilized by another person (lines 1c, 2c, or 3c) or total metric tons (lines 1d, 2d, or 3d) (IRC § 45Q(f)(3)(B)).";
 
+const SECTION_M_OVERLAP_GAP =
+  "A Form 3468 Part VI Section M clean hydrogen facility on this return matches this facility's registration number, address, or coordinates: no section 45Q credit is allowed for any specified clean hydrogen production facility or carbon capture equipment included at such facility (IRC § 48(a)(15)(B); irs-3468-inst-2025::sec::section-m-clean-hydrogen-production::b02).";
+
+const COORDINATE_MATCH_PLACES = 4;
+
+const sameText = (first: string | undefined, second: string | undefined): boolean =>
+  first !== undefined &&
+  second !== undefined &&
+  first.trim() !== "" &&
+  first.trim().toLowerCase() === second.trim().toLowerCase();
+
+const sameDegrees = (first: number, second: number): boolean =>
+  roundToPlaces(first, COORDINATE_MATCH_PLACES) === roundToPlaces(second, COORDINATE_MATCH_PLACES);
+
+const sameCoordinates = (
+  first: { latitude: number; longitude: number } | undefined,
+  second: { latitude: number; longitude: number } | undefined,
+): boolean =>
+  first !== undefined &&
+  second !== undefined &&
+  sameDegrees(first.latitude, second.latitude) &&
+  sameDegrees(first.longitude, second.longitude);
+
+/* Same facility by registration number, trimmed lowercase address, or coordinates (7210/facility.ts). */
+function sameCleanHydrogenFacility(
+  carbonOxide: CarbonOxideFacilityFactValue,
+  property: InvestmentCreditPropertyFactValue,
+): boolean {
+  const carbonRegs = [
+    carbonOxide.transfer?.registrationNumber,
+    carbonOxide.electivePayment?.registrationNumber,
+  ];
+  const propertyRegs = [
+    property.facility.registrationNumber,
+    property.transfer?.registrationNumber,
+    property.electivePayment?.registrationNumber,
+  ];
+  if (
+    carbonRegs.some((carbonReg) =>
+      propertyRegs.some((propertyReg) => sameText(carbonReg, propertyReg)),
+    )
+  )
+    return true;
+  if (sameText(carbonOxide.address, property.facility.address)) return true;
+  return sameCoordinates(carbonOxide.coordinates, property.facility.coordinates);
+}
+
+/* IRC § 48(a)(15)(B): no § 45Q credit when a filed Form 3468 Section M clean hydrogen facility matches this facility. */
+function cleanHydrogenOverlapGap(
+  inputs: ResolverInputs,
+  facility: CarbonOxideFacilityFactValue,
+): string | undefined {
+  const filed = new Set(filedForm3468Copies(inputs).map((copy) => copy.key));
+  const overlaps = getInvestmentCreditPropertyFacts(inputs.facts).some(
+    (property) =>
+      filed.has(property.key) &&
+      property.value.credit.part === "energy" &&
+      property.value.credit.investment.property.section === "clean_hydrogen" &&
+      sameCleanHydrogenFacility(facility, property.value),
+  );
+  return overlaps ? SECTION_M_OVERLAP_GAP : undefined;
+}
+
 /* The tons of lines a to f, printed. */
 function tonCells(keys: string[], lines: PathLines): Cells {
   return {
@@ -154,7 +221,8 @@ function pathCells(
     (allowed !== undefined && (allowed < 0 || allowed > tons.byAnother || allowed > lines.d)
       ? EXCESS_ELECTED_TONS_GAP
       : undefined) ??
-    ownPathCertificationGap(inputs, path, tons);
+    ownPathCertificationGap(inputs, path, tons) ??
+    cleanHydrogenOverlapGap(inputs, facility);
   if (gap !== undefined) {
     return {
       cells: { ...cells, ...gapCells(rateKeys, unsupported(gap)) },

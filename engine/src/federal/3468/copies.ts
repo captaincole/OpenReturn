@@ -12,10 +12,17 @@ import {
   type CooperativeCreditAmounts,
   type InvestmentCreditPropertyFact,
 } from "../../facts/index.js";
+import { statedBusinessesOnReturn } from "../../facts/kinds/business.js";
+import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
 import { roundDollars, sum } from "../../money.js";
-import type { ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
+import {
+  investmentCreditSection179Gap,
+  type InvestmentCreditSection179Activity,
+} from "../4562/investmentCreditSection179.js";
 import { k1EntitiesWithRoute, type ReceivedItem } from "../passThrough/receipts.js";
+import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { inPart, type Cells } from "./cells.js";
 import { WAITING } from "./lines.js";
 import { cooperativePartI, partILines } from "./partI.js";
@@ -68,13 +75,16 @@ export interface Form3468Copy {
 export const COOPERATIVES_COPY = "cooperatives";
 
 /* One property's Form 3468. */
-export function propertyCopy(fact: InvestmentCreditPropertyFact): Form3468Copy {
+export function propertyCopy(
+  fact: InvestmentCreditPropertyFact,
+  activities: readonly InvestmentCreditSection179Activity[] = [],
+): Form3468Copy {
   const part = fact.value.credit.part;
   const prefix = PARTS[part].prefix;
   const partI = partILines(fact.value);
   const result = partResult(fact);
   if (result === WAITING) return { key: fact.key, cells: partI, part, waiting: true };
-  const reason = electionGap(fact) ?? result.gap;
+  const reason = electionGap(fact) ?? result.gap ?? investmentCreditSection179Gap(fact, activities);
   const total = reason === undefined ? result.total : unsupported(reason);
   const lines =
     reason === undefined ? result.lines : { ...result.lines, [PARTS[part].total]: total };
@@ -130,7 +140,14 @@ export function cooperativeCopy(inputs: ResolverInputs): Form3468Copy | undefine
 
 /* Every copy, the properties in the order recorded and the cooperative form last. */
 export function form3468Copies(inputs: ResolverInputs): Form3468Copy[] {
-  const properties = getInvestmentCreditPropertyFacts(inputs.facts).map(propertyCopy);
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  const activities: InvestmentCreditSection179Activity[] = [
+    ...statedBusinessesOnReturn(inputs.facts, joint).businesses,
+    ...statedRentalsOnReturn(inputs.facts, joint).properties,
+  ];
+  const properties = getInvestmentCreditPropertyFacts(inputs.facts).map((fact) =>
+    propertyCopy(fact, activities),
+  );
   const cooperatives = cooperativeCopy(inputs);
   return cooperatives === undefined ? properties : [...properties, cooperatives];
 }

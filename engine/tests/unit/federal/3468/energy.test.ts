@@ -48,13 +48,33 @@ describe("Part VI sections", () => {
     expect(copy.cell("part6.27")).toBe(42_000);
   });
 
-  it("B, solar illumination: 30%/6% before 2025 and lines 3d to 3j skipped", () => {
+  it("B, solar illumination: 30%/6% before 2025, no 1 MW exception (3468-F33), lines 3d to 3j skipped", () => {
     const copy = copyOf(energy({ section: "solar", basis: 10_000, kind: "illumination" }), {
       lowIncome: { category: "indian_land", controlNumber: "C" },
     });
     expect(copy.cell("part6.3b")).toBe("6");
     expect(copy.cell("part6.3d")).toBeUndefined();
     expect(copy.cell("part6.4")).toBe(600);
+    expect(copy.cell("part1.7c_net_output_not_applicable")).toBe(true);
+
+    // 3468-F33: netOutputUnder1Mw === "yes" does NOT grant 30% for illumination; line 7c is forced.
+    const under1Mw = copyOf(energy({ section: "solar", basis: 100_000, kind: "illumination" }), {
+      netOutputUnder1Mw: "yes",
+      prevailingWage: "no",
+    });
+    expect(under1Mw.cell("part6.3b")).toBe("6");
+    expect(under1Mw.cell("part6.4")).toBe(6_000);
+    expect(under1Mw.cell("part1.7c_net_output_not_applicable")).toBe(true);
+    expect(under1Mw.cell("part1.7a_net_output_under_1mw_yes")).toBeUndefined();
+
+    // PWA yes_48_48e (pre-Jan 29, 2023 construction) grants 30%.
+    const withPwa = copyOf(energy({ section: "solar", basis: 100_000, kind: "illumination" }), {
+      constructionBegan: "2023-01-28",
+      prevailingWage: "yes_48_48e",
+    });
+    expect(withPwa.cell("part6.3b")).toBe("30");
+    expect(withPwa.cell("part6.4")).toBe(30_000);
+
     expect(
       copyOf(energy({ section: "solar", basis: 10_000, kind: "illumination" }), {
         constructionBegan: "2025-01-02",
@@ -88,14 +108,14 @@ describe("Part VI sections", () => {
     expect(copy.cell("part6.4")).toBe(13_000);
   });
 
-  it("C, fuel cell: the smaller of the credit and $1,000 or $3,000 a kW", () => {
+  it("C, fuel cell: the smaller of the credit and $1,000 or $3,000 a kW, and 0.5 kW minimum (3468-F34)", () => {
     const copy = copyOf(
       energy({
         section: "fuel_cell",
         before2008: { basis: 10_000, capacityKw: 2 },
         after2008: { basis: 100_000, capacityKw: 5 },
       }),
-      { prevailingWage: "yes_48_48e" },
+      { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" },
     );
     expect([copy.cell("part6.5b"), copy.cell("part6.5d"), copy.cell("part6.5e")]).toEqual([
       3_000, 2_000, 2_000,
@@ -104,9 +124,27 @@ describe("Part VI sections", () => {
       30_000, 15_000, 15_000,
     ]);
     expect(copy.cell("part6.6")).toBe(17_000);
+    expect(copy.total).toBe(17_000);
+
+    // 3468-F34: total plant capacity < 0.5 kW yields $0 credit and no bonuses.
+    const tooSmall = copyOf(
+      energy({ section: "fuel_cell", after2008: { basis: 10_000, capacityKw: 0.4 } }),
+      { netOutputUnder1Mw: "yes", domesticContent: "ten_percent" },
+    );
+    expect(tooSmall.cell("part6.5g")).toBe("0");
+    expect(tooSmall.cell("part6.5i")).toBeUndefined();
+    expect(tooSmall.cell("part6.5q")).toBe(0);
+    expect(tooSmall.cell("part6.6")).toBe(0);
+    expect(tooSmall.total).toBe(0);
+
+    const atMin = copyOf(
+      energy({ section: "fuel_cell", after2008: { basis: 10_000, capacityKw: 0.5 } }),
+      { netOutputUnder1Mw: "yes" },
+    );
+    expect(atMin.cell("part6.6")).toBe(1_500);
   });
 
-  it("D, microturbine: 10%/2% and $200 a kW", () => {
+  it("D, microturbine: 10%/2%, $200 a kW, and < 2,000 kW limit (3468-F35)", () => {
     const copy = copyOf(energy({ section: "microturbine", basis: 200_000, capacityKw: 50 }), {
       netOutputUnder1Mw: "yes",
     });
@@ -116,9 +154,29 @@ describe("Part VI sections", () => {
       copy.cell("part6.7l"),
       copy.cell("part6.8"),
     ]).toEqual(["10", 20_000, 10_000, 10_000]);
+
+    const atLimit = copyOf(
+      energy({ section: "microturbine", basis: 2_000_000, capacityKw: 2_000 }),
+      {
+        constructionBegan: "2023-01-28",
+        prevailingWage: "yes_48_48e",
+        domesticContent: "ten_percent",
+      },
+    );
+    expect(atLimit.cell("part6.7b")).toBe("0");
+    expect(atLimit.cell("part6.7d")).toBeUndefined();
+    expect(atLimit.cell("part6.7i")).toBe(0);
+    expect(atLimit.cell("part6.8")).toBe(0);
+    expect(atLimit.total).toBe(0);
+
+    const justUnder = copyOf(
+      energy({ section: "microturbine", basis: 2_000_000, capacityKw: 1_999 }),
+      { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" },
+    );
+    expect(justUnder.cell("part6.8")).toBe(200_000);
   });
 
-  it("E, combined heat and power: line 9b and the 50 MW limit", () => {
+  it("E, combined heat and power: line 9b, 50 MW limit, and biomass efficiency reduction (3468-F36)", () => {
     expect(chpRatio({ megawatts: 15 })).toBe(1);
     expect(chpRatio({ megawatts: 20 })).toBe(0.75);
     expect(chpRatio({ horsepower: 40_000 })).toBe(0.5);
@@ -131,6 +189,45 @@ describe("Part VI sections", () => {
     expect([copy.cell("part6.9c"), copy.cell("part6.9e"), copy.cell("part6.10")]).toEqual([
       300_000, 18_000, 18_000,
     ]);
+
+    // 3468-F36: >= 90% biomass CHP at 45% efficiency scales credit by 45/60 ($30,000 -> $22,500).
+    const biomassReduced = copyOf(
+      energy({
+        section: "combined_heat_and_power",
+        basis: 100_000,
+        capacity: { megawatts: 15 },
+        biomass90Percent: true,
+        energyEfficiencyPercent: 45,
+      }),
+      { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" },
+    );
+    expect(biomassReduced.cell("part6.10")).toBe(22_500);
+    expect(biomassReduced.total).toBe(22_500);
+
+    // At 60% or above, no reduction.
+    const biomassFull = copyOf(
+      energy({
+        section: "combined_heat_and_power",
+        basis: 100_000,
+        capacity: { megawatts: 15 },
+        biomass90Percent: true,
+        energyEfficiencyPercent: 60,
+      }),
+      { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" },
+    );
+    expect(biomassFull.cell("part6.10")).toBe(30_000);
+
+    // Biomass flag without energyEfficiencyPercent is an unsupported gap.
+    const biomassMissing = copyOf(
+      energy({
+        section: "combined_heat_and_power",
+        basis: 100_000,
+        capacity: { megawatts: 15 },
+        biomass90Percent: true,
+      }),
+      { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" },
+    );
+    expect(biomassMissing.total).toMatchObject({ unsupported: true });
   });
 
   it("F, small wind with more capacity than the allocation: lines 11j to 11m", () => {
@@ -167,9 +264,28 @@ describe("Part VI sections", () => {
       constructionBegan: "2025-03-01",
     });
     expect(lateBiogas.cell("part6.20")).toBe(0);
+
+    // 3468-F37: waste energy recovery > 50 MW (50,000 kW) gets 0% and $0.
+    const overWerp = copyOf(energy({ section: "waste_energy_recovery", basis: 1_000_000 }), {
+      constructionBegan: "2023-01-28",
+      prevailingWage: "yes_48_48e",
+      domesticContent: "ten_percent",
+      capacity: { other: { type: "WERP", kw: 60_000, current: "ac" } },
+    });
+    expect(overWerp.cell("part6.13b")).toBe("0");
+    expect(overWerp.cell("part6.13d")).toBeUndefined();
+    expect(overWerp.cell("part6.14")).toBe(0);
+    expect(overWerp.total).toBe(0);
+
+    const atWerp = copyOf(energy({ section: "waste_energy_recovery", basis: 1_000_000 }), {
+      constructionBegan: "2023-01-28",
+      prevailingWage: "yes_48_48e",
+      capacity: { other: { type: "WERP", kw: 50_000, current: "ac" } },
+    });
+    expect(atWerp.cell("part6.14")).toBe(300_000);
   });
 
-  it("I, storage: lines 17d to 17j only with a low-income solar or wind facility", () => {
+  it("I, storage: low-income facility lines and 5 kWh minimum for non-thermal storage (3468-F45)", () => {
     const alone = copyOf(energy({ section: "energy_storage", basis: 10_000 }));
     expect(alone.cell("part6.17d")).toBeUndefined();
     const linked = copyOf(
@@ -185,6 +301,28 @@ describe("Part VI sections", () => {
     );
     expect(linked.cell("part6.17f")).toBe(2_000);
     expect(linked.cell("part6.18")).toBe(2_600);
+
+    const smallNonThermal = copyOf(energy({ section: "energy_storage", basis: 10_000 }), {
+      netOutputUnder1Mw: "yes",
+      domesticContent: "ten_percent",
+      capacity: { storage: { powerKw: 2, storageKwh: 3, thermal: false } },
+    });
+    expect(smallNonThermal.cell("part6.17b")).toBe("0");
+    expect(smallNonThermal.cell("part6.17k")).toBeUndefined();
+    expect(smallNonThermal.cell("part6.18")).toBe(0);
+    expect(smallNonThermal.total).toBe(0);
+
+    const atMinStorage = copyOf(energy({ section: "energy_storage", basis: 10_000 }), {
+      netOutputUnder1Mw: "yes",
+      capacity: { storage: { powerKw: 2, storageKwh: 5, thermal: false } },
+    });
+    expect(atMinStorage.cell("part6.18")).toBe(3_000);
+
+    const smallThermal = copyOf(energy({ section: "energy_storage", basis: 10_000 }), {
+      netOutputUnder1Mw: "yes",
+      capacity: { storage: { powerKw: 2, storageKwh: 3, thermal: true } },
+    });
+    expect(smallThermal.cell("part6.18")).toBe(3_000);
   });
 
   it("L, facility: lines 23d to 23j only for a wind facility", () => {
@@ -218,9 +356,11 @@ describe("Part VI sections", () => {
     for (const [tier, line, increased, base] of tiers) {
       const hydrogen = energy({ section: "clean_hydrogen", basis: 100_000, tier });
       expect(
-        copyOf(hydrogen, { prevailingWage: "yes_48_48e", domesticContent: undefined }).cell(
-          `part6.${line}`,
-        ),
+        copyOf(hydrogen, {
+          constructionBegan: "2023-01-28",
+          prevailingWage: "yes_48_48e",
+          domesticContent: undefined,
+        }).cell(`part6.${line}`),
       ).toBe(increased);
       expect(copyOf(hydrogen, { prevailingWage: "no" }).cell(`part6.${line}`)).toBe(base);
     }

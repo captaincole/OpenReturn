@@ -19,6 +19,12 @@ export interface CaPriorYearDependentCareFactValue {
   /* Line 7: each spouse's 2024 earned income (spouse only on a joint return). */
   yourEarnedIncome: number;
   spouseEarnedIncome?: number;
+  /*
+   * Line 7: whether the taxpayer was married (or an RDP) at the close of 2024
+   * (IRC § 21(d)(1)(B), 26 CFR § 1.21-1(a)(4)), so line 7 takes the smaller of
+   * both spouses' 2024 earned income.
+   */
+  marriedIn2024?: boolean;
   /* Line 9: 2024 FTB 3506 Side 1 Part III line 6. */
   priorYearLine6: number;
   /* Line 11: 2024 federal AGI (2024 Form 540 line 13). */

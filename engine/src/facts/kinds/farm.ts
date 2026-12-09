@@ -436,8 +436,9 @@ function withHealthCredit(
   farms: Array<{ key: string; value: FarmFactValue }>,
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  spouseFarmKeys: ReadonlyArray<string>,
 ): Array<{ key: string; value: FarmFactValue }> {
-  const credits = healthCreditReductions(facts, joint, "farm", farms);
+  const credits = healthCreditReductions(facts, joint, "farm", farms, spouseFarmKeys);
   if (credits.size === 0) return farms;
   return farms.map((farm) => {
     const credit = credits.get(farm.key);
@@ -473,6 +474,15 @@ export function statedFarmsOnReturn(
   };
 }
 
+/* Form 8941 line 12 reductions for Schedule C businesses, supplying stated farms to avoid an import circle. */
+export function businessHealthCreditReductions(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+): Map<string, number> {
+  const { farms, spouseKeys } = statedFarmsOnReturn(facts, joint);
+  return healthCreditReductions(facts, joint, "business", farms, spouseKeys);
+}
+
 /* The farms on this return (statedFarmsOnReturn), with the credits that lower their expenses. */
 export function farmsOnReturn(
   facts: ReadonlyArray<FactRow>,
@@ -483,7 +493,7 @@ export function farmsOnReturn(
   malformedKeys: string[];
 } {
   const stated = statedFarmsOnReturn(facts, joint);
-  const withHealth = withHealthCredit(stated.farms, facts, joint);
+  const withHealth = withHealthCredit(stated.farms, facts, joint, stated.spouseKeys);
   const onReturn = withLaborCredits(withHealth, facts, joint);
   // Form 4797 line 35: a Part IV recapture the fact names this farm for, on line 8 (section179Recapture.ts).
   const recaptured = withFarmRecapture(onReturn, facts);

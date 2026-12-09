@@ -29,6 +29,7 @@ import { resolveRetirementSlots } from "../1040/retirementSlots.js";
 import { documentTaxExemptInterest } from "../1040/taxExemptInterest.js";
 import { w2WagesForLine1a } from "../1040/wageLines.js";
 import { resolve2106Info } from "../2106/resolveInfo.js";
+import { hasBenefits as hasDependentCareBenefits } from "../2441/lines.js";
 import { resolve2441Info } from "../2441/resolveInfo.js";
 import { resolve3903Info } from "../3903/resolveInfo.js";
 import { resolve4137Info } from "../4137/resolveInfo.js";
@@ -315,7 +316,7 @@ function hasOtherLine1zEarnedIncome(inputs: ResolverInputs): boolean {
   ) {
     return true;
   }
-  if ((resolve2441Info(inputs).dependentCareBenefits ?? 0) > 0) return true;
+  if (hasDependentCareBenefits(resolve2441Info(inputs))) return true;
   const form8839 = resolve8839Info(inputs);
   if (
     form8839.mustFile?.["form-8839"]?.value === true &&

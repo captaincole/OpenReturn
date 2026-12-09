@@ -229,10 +229,14 @@ describe("the gaps", () => {
     expect(run.gap("form-3506", "1.line.19_your_earned_income")).toBe(true);
     expect(run.gap("form-3506", "1.line.20_spouse_earned_income")).toBe(true);
     expect(ftb(run, LINE_12)).toBe(undefined);
-    // With no benefits, lines 4 and 5 themselves are the gap.
-    const noBenefits = evaluate(factsWith({ [ORCHARD_W2]: { ...orchard, box10: undefined } }), [
-      decision("decisions.scope.must_file_540nr", true),
-    ]);
+    // With no benefits (neither box 10 nor grace-period carryover), lines 4 and 5 themselves are the gap.
+    const noBenefits = evaluate(
+      factsWith({
+        [ORCHARD_W2]: { ...orchard, box10: undefined },
+        [DEPENDENT_CARE_KEYS.benefitsGracePeriodCarryover]: 0,
+      }),
+      [decision("decisions.scope.must_file_540nr", true)],
+    );
     expect(noBenefits.gap("form-3506", "0.line.4_your_earned_income")).toBe(true);
     expect(noBenefits.gap("form-3506", "0.line.5_spouse_rdp_earned_income")).toBe(true);
   });
@@ -264,6 +268,7 @@ describe("the prior-year worksheet fills line 11", () => {
           excludedBenefits: 0,
           yourEarnedIncome: 30_000,
           spouseEarnedIncome: 24_000,
+          marriedIn2024: true,
           priorYearLine6: 1_000,
           federalAgi: 54_000,
           californiaAgi: 54_000,

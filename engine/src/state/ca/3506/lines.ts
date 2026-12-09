@@ -217,14 +217,20 @@ export interface PartIIILines {
   line12: number;
 }
 
-/* Lines 3 to 12 chained; over $100,000 of AGI, line 9 stops and line 12 is 0. */
+/* Lines 3 to 12 chained; over $100,000 of 2025 AGI, line 9 stops, while line 11 still carries into line 12. */
 export function figurePartIII(input: PartIIIInputs): PartIIILines {
   const l3 = input.partIVLine33 ?? line3(input.columnE);
   const l6 = line6(l3, input.yourEarnedIncome, input.spouseEarnedIncome);
   const l8 = line8(l6, input.federalAgi);
   const l10 = line10(l8, input.federalAgi);
   const base = { line3: l3, line6: l6, line7: federalPercent(input.federalAgi), line8: l8 };
-  if (l10 === undefined) return { ...base, line12: 0 };
+  if (l10 === undefined) {
+    return {
+      ...base,
+      ...(input.priorYearCredit > 0 ? { line11: input.priorYearCredit } : {}),
+      line12: input.priorYearCredit,
+    };
+  }
   return {
     ...base,
     line9: californiaPercent(input.federalAgi),

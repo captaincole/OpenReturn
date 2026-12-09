@@ -205,10 +205,19 @@ export function partILines(value: InvestmentCreditPropertyFactValue): Lines {
   const { facility, credit } = value;
   const hydrogen =
     credit.part === "energy" && credit.investment.property.section === "clean_hydrogen";
+  // 26 CFR § 1.48-13(e)(1): fiber-optic solar and electrochromic glass are not eligible for the 1 MW exception; check line 7c.
+  const illumination =
+    credit.part === "energy" &&
+    credit.investment.property.section === "solar" &&
+    credit.investment.property.kind === "illumination";
   const lines: Lines = identityLines(value);
   if (credit.part === "advanced_energy") Object.assign(lines, lines7And8(facility, true));
   if (credit.part === "clean_electricity" || credit.part === "energy") {
-    Object.assign(lines, emissionLines(value, hydrogen), lines7And8(facility, hydrogen));
+    Object.assign(
+      lines,
+      emissionLines(value, hydrogen),
+      lines7And8(facility, hydrogen || illumination),
+    );
     Object.assign(lines, bonusAnswerLines(facility, value.passThroughEin));
   }
   if (credit.part !== "advanced_energy") Object.assign(lines, lesseeLines(facility));

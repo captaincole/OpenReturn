@@ -9,6 +9,8 @@ import {
   claimingBonds,
   fromPassThrough,
   heldBondWaits,
+  isEarlyQzab,
+  nonPassThroughCrebCredit,
   partIIIRows,
   partIVForm,
   passThroughCrebs,
@@ -38,6 +40,7 @@ function statementWaits({ value }: BondTaxCreditStatementFact): boolean {
 function bondWaits({ value }: TaxCreditBondFact): boolean {
   if (value.source === "held")
     return heldBondWaits(value) || value.creditOnForm1099Int === undefined;
+  if (isEarlyQzab(value) && value.fromEligibleSCorp === undefined) return true;
   if (value.passThroughCredit === undefined) return true;
   return value.bondType === "creb" && value.attributableTaxableIncome === undefined;
 }
@@ -89,6 +92,7 @@ export function resolve8912Info(inputs: ResolverInputs): Form8912FilingInfo {
       partIV,
       carryforward,
       passThroughCrebs: passThroughCrebs(statements, bonds, partIV),
+      nonPassThroughCrebCredit: nonPassThroughCrebCredit(statements, bonds, partIV, carryforward),
     },
   };
 }

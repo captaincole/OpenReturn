@@ -5,11 +5,14 @@
  */
 
 import type { EnergyProperty, InvestmentCreditFacility } from "../../facts/index.js";
-import { roundDollars } from "../../money.js";
+import { roundDollars, roundToPlaces } from "../../money.js";
+import type { Unsupported } from "../../types.js";
 import { textOf } from "./cells.js";
 import {
+  BASE_RATE,
   baseRate,
   FIRST_DAY_2025,
+  INCREASED_RATE,
   LAST_DAY_FIRST_RATE_2025,
   MICROTURBINE_BASE_RATE,
   MICROTURBINE_INCREASED_RATE,
@@ -59,9 +62,15 @@ export function phasedRate(facility: InvestmentCreditFacility): number {
   return 0;
 }
 
-/* Line 3b, solar energy 1 or 2 (illumination, electrochromic glass): 30% or 6% before 2025, else 0% (beginning-of-construction::b01). */
-const illuminationRate = (facility: InvestmentCreditFacility) =>
-  constructionAfter2024(facility) ? 0 : baseRate(facility);
+/*
+ * Line 3b, solar energy 1 or 2 (illumination, electrochromic glass): 30% or 6%
+ * before 2025, else 0% (beginning-of-construction::b01). Not eligible for the
+ * One Megawatt Exception (26 CFR § 1.48-13(e)(1)): only line 8b grants 30%.
+ */
+const illuminationRate = (facility: InvestmentCreditFacility) => {
+  if (constructionAfter2024(facility)) return 0;
+  return facility.prevailingWage === "yes_48_48e" ? INCREASED_RATE : BASE_RATE;
+};
 
 /* A section with no credit: its basis, a 0% rate and a 0 product and total (QUESTIONS.md). */
 function noCredit(basis: [string, number], rateLine: string, productLine: string, total: string) {
@@ -101,17 +110,19 @@ const sectionLetters = (line: number, total: number): StandardLetters => ({
   total: String(total),
 });
 
-/* Section D (face-part-vi-2::b02): 10% or 2%, and the smaller of line 7i and $200 per kW (line 7l). */
+/* Section D (face-part-vi-2::b02): 10% or 2%, and the smaller of line 7i and $200 per kW (line 7l); nameplate capacity must be < 2,000 kW (IRC § 48(c)(2)(A)(i); 26 CFR § 1.48-9(e)(5)). */
 export const MICROTURBINE_DOLLARS_PER_KW = 200;
+export const MICROTURBINE_MAX_KW = 2_000;
 
 function microturbine(
   basis: number,
   kw: number,
   facility: InvestmentCreditFacility,
 ): SectionResult {
-  const rate = constructionAfter2024(facility)
-    ? 0
-    : baseRate(facility, MICROTURBINE_INCREASED_RATE, MICROTURBINE_BASE_RATE);
+  const rate =
+    constructionAfter2024(facility) || kw >= MICROTURBINE_MAX_KW
+      ? 0
+      : baseRate(facility, MICROTURBINE_INCREASED_RATE, MICROTURBINE_BASE_RATE);
   const base = rateAndProduct(basis, rate, "7b", "7c");
   const bonus =
     rate === 0 ? { lines: {}, amount: 0 } : bonusLines(basis, facility, ["7d", "7e", "7g", "7h"]);
@@ -130,22 +141,29 @@ function microturbine(
   return { lines, total: line8 };
 }
 
-/* Section C (face-part-vi-2::b01, ::b02): 30% before October 4, 2008, capped at $1,000 a kW; after it, the rate, capped at $3,000 a kW. */
+/* Section C (face-part-vi-2::b01, ::b02): 30% before October 4, 2008, capped at $1,000 a kW; after it, the rate, capped at $3,000 a kW; minimum 0.5 kW plant capacity (IRC § 48(c)(1)(A)(i); 26 CFR § 1.48-9(e)(4)). */
 export const FUEL_CELL_EARLY_RATE = 0.3;
 export const FUEL_CELL_EARLY_DOLLARS_PER_KW = 1_000;
 export const FUEL_CELL_DOLLARS_PER_KW = 3_000;
+export const FUEL_CELL_MIN_CAPACITY_KW = 0.5;
+const CAPACITY_PLACES = 6;
 
 function fuelCell(
   property: Extract<EnergyProperty, { section: "fuel_cell" }>,
   facility: InvestmentCreditFacility,
 ): SectionResult {
+  const totalCapacityKw = roundToPlaces(
+    (property.before2008?.capacityKw ?? 0) + (property.after2008?.capacityKw ?? 0),
+    CAPACITY_PLACES,
+  );
+  const belowMinimum = totalCapacityKw < FUEL_CELL_MIN_CAPACITY_KW;
   const lines: Lines = {};
   let line5e = 0;
   if (property.before2008) {
     const { basis, capacityKw } = property.before2008;
-    const line5b = times(basis, FUEL_CELL_EARLY_RATE);
+    const line5b = belowMinimum ? 0 : times(basis, FUEL_CELL_EARLY_RATE);
     const line5d = capacityKw * FUEL_CELL_EARLY_DOLLARS_PER_KW;
-    line5e = Math.min(line5b, line5d);
+    line5e = belowMinimum ? 0 : Math.min(line5b, line5d);
     Object.assign(lines, {
       "5a": basis,
       "5b": line5b,
@@ -157,7 +175,7 @@ function fuelCell(
   let line5q = 0;
   if (property.after2008) {
     const { basis, capacityKw } = property.after2008;
-    const rate = constructionAfter2024(facility) ? 0 : baseRate(facility);
+    const rate = belowMinimum || constructionAfter2024(facility) ? 0 : baseRate(facility);
     const base = rateAndProduct(basis, rate, "5g", "5h");
     const bonus =
       rate === 0 ? { lines: {}, amount: 0 } : bonusLines(basis, facility, ["5i", "5j", "5l", "5m"]);
@@ -199,6 +217,11 @@ export function ratioParts(ratio: number): { whole: string; decimal: string } {
   return { whole: whole ?? "0", decimal: decimal ?? "0" };
 }
 
+/* IRC § 48(c)(3)(D)(ii): >= 90% biomass CHP systems under 60% efficiency scale the credit by efficiency / 60%. */
+export const CHP_BIOMASS_EFFICIENCY_STANDARD = 60;
+const BIOMASS_EFFICIENCY_GAP =
+  "A >= 90% biomass combined heat and power system must state energyEfficiencyPercent to apply the section 48(c)(3)(D)(ii) efficiency-ratio credit reduction (irs-3468-inst-2025::sec::section-e-combined-heat-and-power-system::b04).";
+
 function combinedHeatAndPower(
   property: Extract<EnergyProperty, { section: "combined_heat_and_power" }>,
   facility: InvestmentCreditFacility,
@@ -214,8 +237,26 @@ function combinedHeatAndPower(
   };
   const rate = ratio === undefined || constructionAfter2024(facility) ? 0 : baseRate(facility);
   if (rate === 0) return { lines: { ...ratioLines, "9d": "0", "9e": 0, "10": 0 }, total: 0 };
+  if (property.biomass90Percent === true && property.energyEfficiencyPercent === undefined) {
+    const gap = {
+      ok: false,
+      reason: BIOMASS_EFFICIENCY_GAP,
+      unsupported: true,
+    } satisfies Unsupported;
+    return { lines: { ...ratioLines, "10": gap }, total: 0, gap: BIOMASS_EFFICIENCY_GAP };
+  }
   const base = rateAndProduct(line9c, rate, "9d", "9e");
   const result = joined([base, bonusLines(line9c, facility, ["9f", "9g", "9h", "9i"])], "10");
+  if (
+    property.biomass90Percent === true &&
+    property.energyEfficiencyPercent !== undefined &&
+    property.energyEfficiencyPercent < CHP_BIOMASS_EFFICIENCY_STANDARD
+  ) {
+    const efficiencyRatio =
+      Math.max(0, property.energyEfficiencyPercent) / CHP_BIOMASS_EFFICIENCY_STANDARD;
+    const reduced = roundDollars(result.total * efficiencyRatio);
+    return { lines: { ...ratioLines, ...result.lines, "10": reduced }, total: reduced };
+  }
   return { lines: { ...ratioLines, ...result.lines }, total: result.total };
 }
 

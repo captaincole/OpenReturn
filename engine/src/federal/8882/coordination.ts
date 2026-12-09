@@ -32,6 +32,7 @@ import {
 } from "../../facts/kinds/differentialWage.js";
 import { differentialWageGap } from "../../facts/kinds/differentialWageGap.js";
 import { empowermentZoneFigures } from "../../facts/kinds/empowermentZone.js";
+import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { statedWageCreditsByBusiness } from "../../facts/kinds/generalBusinessCredit.js";
 import { FORM_8994, form8994Figures, paidLeaveFigures } from "../../facts/kinds/paidFamilyLeave.js";
 import { readResearchCreditFact } from "../../facts/kinds/researchCredit.js";
@@ -54,7 +55,7 @@ import { lowSulfurDieselFigures } from "../8896/figures.js";
 import { trackMaintenanceReductions } from "../8900/figures.js";
 import { costPlacementGap, energyEfficientHomes } from "../8908/figures.js";
 import { CREDIT_RATE as DIFF_WAGE_CREDIT_RATE, eligiblePaymentsOf } from "../8932/lines.js";
-import { healthCreditFigures } from "../8941/figures.js";
+import { healthCreditReturnFigures } from "../8941/figures.js";
 import { countedPeriodsOf } from "../8994/lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -227,22 +228,19 @@ function otherCreditExpensesByLine(
     addExpense(totals, lineKeyOf(businessKey, "contractLabor"), expenses.contractTesting);
   }
 
-  // Form 8941 (Small Employer Health Insurance Premiums): premiums on line 14.
-  const health = healthCreditFigures(facts, joint, []);
-  if (
-    health.fact !== undefined &&
-    health.lines !== undefined &&
-    health.lines.line12 > 0 &&
-    health.activity?.kind === "business"
-  ) {
-    const premiums = sum(
-      ...health.fact.value.employees.flatMap((employee) =>
-        (employee.coverage ?? []).map((plan) =>
-          sum(plan.employerPremiumsPaid, plan.stateSubsidyPaidToInsurer),
-        ),
-      ),
-    );
-    addExpense(totals, lineKeyOf(health.activity.key, "employeeBenefitPrograms"), premiums);
+  // Form 8941 (Small Employer Health Insurance Premiums): business premiums on line 14 (household excluded).
+  const statedFarms = statedFarmsOnReturn(facts, joint);
+  const health = healthCreditReturnFigures(facts, joint, statedFarms.farms, statedFarms.spouseKeys);
+  for (const copy of health.copies) {
+    if (copy.lines === undefined || copy.lines.line12 <= 0) continue;
+    for (const alloc of copy.activityCredits) {
+      if (alloc.activity.kind !== "business") continue;
+      addExpense(
+        totals,
+        lineKeyOf(alloc.activity.key, "employeeBenefitPrograms"),
+        alloc.premiumsPaid,
+      );
+    }
   }
 
   // Form 6765 (Research Credit): qualified research expenses by category.
