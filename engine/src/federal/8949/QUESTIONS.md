@@ -14,7 +14,7 @@ Block ids are of `irs-8949-inst-2025` unless named. Decisions with two texts are
 2. **A code with no amount.** Done. Codes C, M, T and W, and code B with box B, E, H or K, may hold -0- (`sec::part-ii::b31`, b35, b37, b39): with no stated amount the row prints 0. Every other code needs an amount; with none, the row's column (g), its column (h), its page totals and its Schedule D line are gaps. Dollars: none when the default is right.
 3. **An amount with no code.** Done. "If you enter an amount in column (g), enter a code in column (f)" (the form). The engine prints the amount and makes only column (f) a gap. Dollars: none.
 4. **The stated amount is the net amount.** Done. With more than one code on a row, the sale's stated `adjustmentAmount` is the net adjustment (`sec::part-ii::b29`); the engine does not split it by code. Dollars: none.
-5. **Codes D and O also make interest income.** Done as a gap. Code D: "Enter it as a negative amount (in parentheses) in Form 8949, column (g). Also, report it as interest income on your tax return" (`sec::part-ii::b44`; b32). Code O: a contingent payment debt instrument's gain "is ordinary income (interest income)" (b12, b38). The engine does not carry the amount to Form 1040 line 2b, so a code D or O row with an amount above or below 0 is a gap in column (g), column (h), the page totals and Schedule D (`lines.ts`, `ordinaryIncomeGap`). Code D with -0- (market discount included each year) prints. Example: a bond sold for $10,000 with basis $9,000 and $500 of market discount would otherwise lose $500 of income. The full rule is the Pattern change item 2.
+5. **Code D and contingent payment debt code O also make interest income or ordinary loss.** Done: general code O ("You have an adjustment not explained earlier in this column", `sec::part-ii::b40`) prints its stated column (g) amount and flows into column (h), line 2, and Schedule D. Code D ("Enter it as a negative amount (in parentheses) in Form 8949, column (g). Also, report it as interest income on your tax return", `sec::part-ii::b44`; b32) and code O when `contingentPaymentDebt: true` (a contingent payment debt instrument whose gain "is ordinary income (interest income)" and whose loss is an ordinary loss up to prior OID inclusions, b12, b38) stay gaps with a nonzero amount (`lines.ts`, `ordinaryIncomeGap`) because the engine does not carry the amount to Form 1040 line 2b or to an ordinary loss. Code D with -0- (market discount included each year) prints. Example: a bond sold for $10,000 with basis $9,000 and $500 of market discount would otherwise lose $500 of income. The full rule is the Pattern change item 2.
 6. **Schedule D lines 7 and 15 add a gap line as 0.** Not now: Schedule D is another form, and every gap there (an exchange rate, a code with no amount, codes D and O) already behaves this way; the gap stays visible on its own line. Example: the code D bond above leaves line 8b a gap and line 16 at $0.
 7. **The amount of a sale in a foreign currency.** Not now: no broker in a scenario states the adjustment in a foreign currency. The trade fact converts proceeds and basis (`incomeInDollars.ts`) and takes `adjustmentAmount` as U.S. dollars.
 8. **A digital asset's transaction ID.** Not now: the trade fact is shared with Cade's ingest tools and has no field for it. "Include the sale transaction ID number, if available" (`sec::part-ii::b15`); column (a) prints the units and the name only. Dollars: none.
@@ -37,15 +37,15 @@ Block ids are of `irs-8949-inst-2025` unless named. Decisions with two texts are
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Boxes A to L (one per Part page) | stated rule (`sec::part-i::b01`, `part-ii::b01`) |
-| Columns (a) to (e), (h) of each row | published example with numbers (column (h) examples 1 to 6) |
-| Column (f) codes, alphabetical, no separators | stated rule (`sec::part-ii::b28`, b29) |
-| Column (g) amount, -0- defaults | stated rule; examples with numbers (main home, more than one code, example 4) |
-| Codes D and O | gap with an amount (Pattern change 2) |
-| Line 2 totals (d), (e), (g), (h) | stated rule; own reading for the rounding (8949-3) |
-| More than 11 rows: more copies | stated rule (the form, Parts I and II) |
-| Exception 2, summary statement | own reading: not used (8949-2) |
-| Qualified opportunity fund rows | unsupported in the totals that hold them (Pattern change 1) |
-| Schedule D lines 1b, 2, 3, 8b, 9, 10 column (g) | stated rule (the form, line 2; `sec::line-2::b01`) |
+| Field group                                                | Confidence                                                                                   |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Boxes A to L (one per Part page)                           | stated rule (`sec::part-i::b01`, `part-ii::b01`)                                             |
+| Columns (a) to (e), (h) of each row                        | published example with numbers (column (h) examples 1 to 6)                                  |
+| Column (f) codes, alphabetical, no separators              | stated rule (`sec::part-ii::b28`, b29)                                                       |
+| Column (g) amount, -0- defaults                            | stated rule; examples with numbers (main home, more than one code, example 4)                |
+| Code D, and code O on a contingent payment debt instrument | gap with an amount (Pattern change 2); general code O prints as stated (`sec::part-ii::b40`) |
+| Line 2 totals (d), (e), (g), (h)                           | stated rule; own reading for the rounding (8949-3)                                           |
+| More than 11 rows: more copies                             | stated rule (the form, Parts I and II)                                                       |
+| Exception 2, summary statement                             | own reading: not used (8949-2)                                                               |
+| Qualified opportunity fund rows                            | unsupported in the totals that hold them (Pattern change 1)                                  |
+| Schedule D lines 1b, 2, 3, 8b, 9, 10 column (g)            | stated rule (the form, line 2; `sec::line-2::b01`)                                           |

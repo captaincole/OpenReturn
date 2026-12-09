@@ -98,19 +98,40 @@ describe("column (g), the instructions' examples (sec::part-ii::b29, b30)", () =
   });
 });
 
-describe("codes D and O: the amount is also interest income (sec::part-ii::b44, b12)", () => {
+describe("code O (other adjustment vs contingent payment debt) and code D (sec::part-ii::b40, b44, b12)", () => {
+  it("general code O prints its stated column (g) amount, alone or with another code (b40)", () => {
+    expect(rowAdjustment("O", -300, "partI.boxA")).toEqual({ code: "O", amount: -300 });
+    expect(rowAdjustment("OB", 4000, "partI.boxA")).toEqual({ code: "BO", amount: 4000 });
+    expect(rowAdjustment("O", 0, "partII.boxD")).toEqual({ code: "O", amount: 0 });
+  });
+
+  it("code O with no stated amount is still a gap in column (g)", () => {
+    const adjustment = rowAdjustment("O", undefined, "partI.boxA");
+    expect(adjustment.code).toBe("O");
+    expect(adjustment.amountGap).toContain("Code O");
+  });
+
   it("a bond sold with $500 of accrued market discount (code D) is a gap in column (g)", () => {
     // (d) $10,000, (e) $9,000, worksheet line 5 = smaller of $1,000 and $500.
     const adjustment = rowAdjustment("D", -500, "partII.boxD");
     expect(adjustment.code).toBe("D");
     expect(adjustment.amount).toBe(-500);
     expect(adjustment.amountGap).toContain("interest income");
+    expect(rowAdjustment("DW", 200, "partII.boxD").amountGap).toContain("Code D");
+    expect(rowAdjustment("DO", -500, "partII.boxD").amountGap).toContain("Code D");
   });
 
-  it("a contingent payment debt instrument (code O), and O with another code, is a gap", () => {
-    expect(rowAdjustment("O", -300, "partI.boxA").amountGap).toContain("Code O");
-    expect(rowAdjustment("BO", 4000, "partI.boxA").amountGap).toContain("Code O");
-    expect(rowAdjustment("DW", 200, "partII.boxD").amountGap).toContain("Code D");
+  it("a contingent payment debt instrument (code O with contingentPaymentDebt) is a gap", () => {
+    expect(
+      rowAdjustment("O", -300, "partI.boxA", { contingentPaymentDebt: true }).amountGap,
+    ).toContain("Code O");
+    expect(
+      rowAdjustment("BO", 4000, "partI.boxA", { contingentPaymentDebt: true }).amountGap,
+    ).toContain("Code O");
+    expect(rowAdjustment("O", 0, "partI.boxA", { contingentPaymentDebt: true })).toEqual({
+      code: "O",
+      amount: 0,
+    });
   });
 
   it("code D with -0- (market discount included in income each year) prints -0-", () => {

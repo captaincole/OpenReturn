@@ -202,6 +202,42 @@ describe("column (g) that cannot print", () => {
     expect(included.value("form-8949", "1.part2.row1_adjustment_amount")).toBe(0);
     expect(included.value("schedule-d", "0.line.8b_gain_loss")).toBe(1000);
   });
+
+  /*
+   * Code O is "You have an adjustment not explained earlier in this column"
+   * (irs-8949-inst-2025::sec::part-ii::b40), which prints in column (g) and
+   * flows into column (h) and Schedule D. Only a contingent payment debt
+   * instrument (b12, b38; contingentPaymentDebt: true) stays a gap.
+   */
+  it("code O general adjustment flows to Form 8949 and Schedule D; CPDI stays a gap", () => {
+    const general = oneSale(
+      { proceeds: 12000, costBasis: 4000, adjustmentCode: "O", adjustmentAmount: -7500 },
+      "partI.boxA",
+    );
+    expect(general.value("form-8949", "0.part1.row1_adjustment_code")).toBe("O");
+    expect(general.value("form-8949", "0.part1.row1_adjustment_amount")).toBe(-7500);
+    expect(general.value("form-8949", "0.part1.row1_gain_loss")).toBe(500);
+    expect(general.value("form-8949", "0.part1.totals_adjustment_amount")).toBe(-7500);
+    expect(general.value("form-8949", "0.part1.totals_gain_loss")).toBe(500);
+    expect(general.value("schedule-d", "0.line.1b_adjustments")).toBe(-7500);
+    expect(general.value("schedule-d", "0.line.1b_gain_loss")).toBe(500);
+
+    const cpdi = oneSale(
+      {
+        proceeds: 10000,
+        costBasis: 9000,
+        adjustmentCode: "O",
+        adjustmentAmount: -1000,
+        contingentPaymentDebt: true,
+      },
+      "partII.boxD",
+    );
+    expect(cpdi.value("form-8949", "1.part2.row1_adjustment_code")).toBe("O");
+    expect(cpdi.field("form-8949", "1.part2.row1_adjustment_amount")).toMatchObject(UNSUPPORTED);
+    expect(cpdi.field("form-8949", "1.part2.row1_gain_loss")).toMatchObject(UNSUPPORTED);
+    expect(cpdi.field("schedule-d", "0.line.8b_adjustments")).toMatchObject(UNSUPPORTED);
+    expect(cpdi.field("schedule-d", "0.line.8b_gain_loss")).toMatchObject(UNSUPPORTED);
+  });
 });
 
 describe("column (a) of a digital asset (irs-8949-inst-2025::sec::part-ii::b15)", () => {
