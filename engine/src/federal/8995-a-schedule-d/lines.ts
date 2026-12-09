@@ -46,7 +46,7 @@ export function scheduleDBusinesses(
   form: Record<string, unknown>,
   info: ColumnInfo,
 ): QbiBusiness[] | undefined {
-  return partIBusinesses(form, info)?.slice(0, SCHEDULE_D_COLUMNS.length).filter(isPatronBusiness);
+  return partIBusinesses(form, info)?.filter(isPatronBusiness);
 }
 
 export function scheduleDColumnOf(
@@ -57,7 +57,9 @@ export function scheduleDColumnOf(
   const index = scheduleDBusinesses(form, info)?.findIndex(
     (each) => each.factKey === business.factKey,
   );
-  return index === undefined || index < 0 ? undefined : SCHEDULE_D_COLUMNS[index];
+  return index === undefined || index < 0 || index >= SCHEDULE_D_COLUMNS.length
+    ? undefined
+    : SCHEDULE_D_COLUMNS[index];
 }
 
 /* The Form 8995-A Part I column (a, b, or c) of a Schedule D business, for reading Form 8995-A lines 2 and 4. */

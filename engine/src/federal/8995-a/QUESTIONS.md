@@ -50,9 +50,9 @@ The same fact fills Form 8995 line 7, but that line is in Form 8995's own unsupp
 
 The box is a gap for a Schedule C or Schedule E business, because no fact says whether it is a patron of a specified cooperative. A new stated answer for each business would be asked on every such return above the threshold, and few filers are patrons; it was a gap before this change and changes no value of the three fields.
 
-### More than three trades or businesses (not now)
+### More than three trades or businesses (done)
 
-Part I and Part II have three columns. A fourth business makes line 16 unsupported (`FOUR_OR_MORE_GAP` in `bindings.ts`), because the instructions send it to an attached worksheet that the engine does not write.
+Part I, Part II, and Part III have three columns per copy. Four or more businesses spill onto additional copies (`spec.ts` `copies`, three per copy); copy 0 sums line 15 across every business on line 16 and completes Part IV, while continuation copies leave line 16 and Part IV blank (`irs-8995a-inst-2025::sec::line-16::b01`). Schedule C (Form 8995-A) likewise repeats three rows per copy with lines 2–6 on copy 0 only.
 
 ## Pattern change
 

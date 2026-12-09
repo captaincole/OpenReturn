@@ -19,4 +19,6 @@ export interface Form8995AScheduleCFilingInfo
   priorYearQbiLossCarryforward?: number;
   /* The stated aggregations (filled by Schedule B's resolver); undefined with none. */
   qbiAggregations?: QbiAggregationFact[];
+  /* Zero-based copy index for returns with more than three Part I businesses; 0 when absent. */
+  form8995AScheduleCCopyIndex?: number;
 }

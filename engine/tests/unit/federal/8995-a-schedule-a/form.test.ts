@@ -164,7 +164,7 @@ describe("Part II: an SSTB that is a PTP", () => {
 });
 
 describe("more businesses than columns", () => {
-  it("a fourth SSTB: Schedule A fills three columns, and Form 8995-A line 16 is a gap", () => {
+  it("a fourth SSTB in the phase-in range: Schedule A fills three columns and Form 8995-A includes all four on line 16", () => {
     const advisoryFact = fera.facts.find((fact) => fact.key === ADVISORY_KEY)!;
     const second = {
       ...(advisoryFact.value as BusinessFactValue),
@@ -176,8 +176,8 @@ describe("more businesses than columns", () => {
     const key = makeBusinessFactKey("talvenor-executive-coaching");
     const run = evaluate([...fera.facts, { ...advisoryFact, id: `f-${key}`, key, value: second }]);
     expect(run.value(`${FORM}.0.line.1a_trade_business_name_col_c`)).toBeDefined();
-    expect(run.reason("form-8995-a.0.line.16")).toContain("Four or more");
-    expect(run.value("form-8995-a.1.line.39")).toBeUndefined();
+    expect(run.value("form-8995-a.0.line.16")).toBeGreaterThan(0);
+    expect(run.value("form-8995-a.1.line.39")).toBeGreaterThan(0);
   });
 });
 

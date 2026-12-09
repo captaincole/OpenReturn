@@ -451,8 +451,8 @@ describe("8995-a-schedule-c-F5 (locking): K-1 allowed priorYearQbiLoss feeds Sch
   });
 });
 
-describe("8995-a-schedule-c-F7: four or more Part I businesses guarded on Schedule C", () => {
-  it("emits unsupported on lines 2–6 and columns (b)–(c) for four non-SSTB businesses with a loss", () => {
+describe("8995-a-schedule-c-F7: four or more Part I businesses supported across Schedule C copies", () => {
+  it("nets losses across all four non-SSTB businesses on Schedule C and feeds Form 8995-A line 16", () => {
     const facts: TaxFactRow[] = [
       ...baseIdentity(),
       highW2(300_000),
@@ -463,21 +463,17 @@ describe("8995-a-schedule-c-F7: four or more Part I businesses guarded on Schedu
     ];
     const run = evaluate(facts);
     expect(run.files(FORM_C)).toBe(true);
-    for (const line of [
-      "0.line.2_prior_year_carryforward",
-      "0.line.3_total_losses",
-      "0.line.4_total_income",
-      "0.line.5_losses_netted",
-      "0.line.6_net_loss_carryforward",
-      "0.line.1_col_b_loss_netting_b",
-      "0.line.1_col_c_adjusted_qbi_b",
-    ]) {
-      expect(run.value(`${FORM_C}.${line}`), line).toBeUndefined();
-      expect(run.reason(`${FORM_C}.${line}`), line).toContain("Four or more");
-    }
+    expect(run.value(`${FORM_C}.0.line.3_total_losses`)).toBe(30_000);
+    // Each of the three profitable businesses nets 1/3 of the $30,000 loss.
+    const line4 = run.value(`${FORM_C}.0.line.4_total_income`) as number;
+    expect(line4).toBeGreaterThan(150_000);
+    expect(run.value(`${FORM_C}.0.line.5_losses_netted`)).toBe(30_000);
+    expect(run.value(`${FORM_C}.0.line.6_net_loss_carryforward`)).toBe(0);
+    expect(run.value(`${FORM_C}.0.line.1_col_b_loss_netting_b`)).toBe(10_000);
+    expect(run.value("form-8995-a.0.line.16")).toBeGreaterThan(0);
   });
 
-  it("emits unsupported (not silent blank) when the 4th business is an SSTB in the phase-in range", () => {
+  it("handles loss netting when the 4th business is an SSTB in the phase-in range", () => {
     // Single phase-in range: $197,300 to $247,300. Total income ~$235k -> taxable ~$220k (in range).
     const facts: TaxFactRow[] = [
       ...baseIdentity(),
@@ -489,17 +485,10 @@ describe("8995-a-schedule-c-F7: four or more Part I businesses guarded on Schedu
     ];
     const run = evaluate(facts);
     expect(run.files(FORM_C)).toBe(true);
-    for (const line of [
-      "0.line.2_prior_year_carryforward",
-      "0.line.3_total_losses",
-      "0.line.4_total_income",
-      "0.line.5_losses_netted",
-      "0.line.6_net_loss_carryforward",
-      "0.line.1_col_b_loss_netting_b",
-      "0.line.1_col_c_adjusted_qbi_b",
-    ]) {
-      expect(run.reason(`${FORM_C}.${line}`), line).toContain("Four or more");
-    }
+    expect(run.value(`${FORM_C}.0.line.3_total_losses`)).toBe(30_000);
+    expect(run.value(`${FORM_C}.0.line.5_losses_netted`)).toBe(30_000);
+    expect(run.value(`${FORM_C}.0.line.6_net_loss_carryforward`)).toBe(0);
+    expect(run.value("form-8995-a.0.line.16")).toBeGreaterThan(0);
   });
 
   it("does not file Schedule C when four businesses all have positive QBI and no carryforward", () => {

@@ -3,9 +3,11 @@
 import { defineForm, valueOrGap } from "../../defineForm.js";
 import { isUnsupported } from "../../lineAmount.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
+import { unsupported, type Unsupported } from "../../types.js";
+import type { Form172FilingInfo } from "../172/filingInfo.js";
 import type { Form8995AScheduleBFilingInfo } from "../8995-a-schedule-b/filingInfo.js";
-import { carryforwardGap } from "../8995-a-schedule-c/carryforward.js";
+import { adjustedQbiForBusinessIndex } from "../8995-a-schedule-c/bindings.js";
+import type { Form8995AScheduleCFilingInfo } from "../8995-a-schedule-c/filingInfo.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import {
@@ -30,8 +32,11 @@ import {
 } from "./schedules.js";
 import type { Form8995A } from "./types.js";
 
-/* Schedule E's resolver fills rentalProperties; a rental column reads its property. Schedule B's, the aggregations. */
-type Info = Form8995AFilingInfo & Pick<Form8995AScheduleBFilingInfo, "qbiAggregations">;
+/* Schedule E's resolver fills rentalProperties; Schedule B's, aggregations; Schedule C's, carryforward. */
+type Info = Form8995AFilingInfo &
+  Pick<Form8995AScheduleBFilingInfo, "qbiAggregations"> &
+  Pick<Form8995AScheduleCFilingInfo, "priorYearQbiLossCarryforward"> &
+  Pick<Form172FilingInfo, "nolCarryovers">;
 
 /* Part II rates: lines 3, 5, 6 and 8. */
 const QBI_RATE = 0.2;
@@ -55,17 +60,24 @@ const num = (value: unknown) => (typeof value === "number" ? value : undefined);
 const percentOf = (value: unknown, rate: number) =>
   typeof value === "number" ? roundDollars(value * rate) : undefined;
 
+const isPrimaryCopy = (info: Form8995AFilingInfo) => (info.form8995ACopyIndex ?? 0) === 0;
+
+const copyBusinessIndex = (info: Form8995AFilingInfo, column: Column) =>
+  (info.form8995ACopyIndex ?? 0) * COLUMNS.length + COLUMNS.indexOf(column);
+
 function businessIn(
   form: Read,
   info: Form8995AFilingInfo,
   column: Column,
 ): QbiBusiness | undefined {
-  return partIBusinesses(form, info)?.[COLUMNS.indexOf(column)];
+  return partIBusinesses(form, info)?.[copyBusinessIndex(info, column)];
 }
 
 function businessColumns(form: Read, info: Form8995AFilingInfo): Column[] | undefined {
   const businesses = partIBusinesses(form, info);
-  return businesses && COLUMNS.slice(0, businesses.length);
+  if (!businesses) return undefined;
+  const start = (info.form8995ACopyIndex ?? 0) * COLUMNS.length;
+  return COLUMNS.slice(0, Math.max(0, businesses.length - start));
 }
 
 /*
@@ -159,31 +171,53 @@ const PRIOR_YEAR_QBI_LOSS_GAP =
   "A K-1 loss carried from an earlier year and allowed this year is a qualified loss carryforward that only Schedule C (Form 8995-A) line 2 nets, and that schedule is not filed.";
 
 // MANUAL EDIT: with loss netting, line 2 is Schedule C (Form 8995-A) line 1 column (c) (line-2::b01).
-function line2(form: Read, info: Info, column: Column) {
-  const business = businessIn(form, info, column);
-  if (!business) return undefined;
+function line2ForBusiness(
+  form: Read,
+  info: Info,
+  business: QbiBusiness,
+  index: number,
+): number | Unsupported | undefined {
   if (business.qbiGap) return unsupported(business.qbiGap);
   if (isAggregated(info, business)) return unsupported(AGGREGATION_GAP);
   // MANUAL EDIT: an excess business loss (Form 461) holds the column (qbi/excessBusinessLoss.ts).
   const hold = excessBusinessLossHold(form, info, info.qbiBusinesses);
   if (hold !== undefined) return hold === "waiting" ? undefined : hold;
   const netting = info.mustFile?.["form-8995-a-schedule-c"]?.value;
-  // MANUAL EDIT: a gap of Schedule C (aggregations, 4+ businesses, carryforward, QBI gap, Form 461) is every column's.
+  // MANUAL EDIT: a gap of Schedule C (aggregations, carryforward, QBI gap, Form 461) is every column's.
   if (netting === true) {
-    const schedule = `form-8995-a-schedule-c.0.line.1_col_c_adjusted_qbi_${column}`;
-    const adjusted = valueOrGap(form, schedule);
-    if (isUnsupported(adjusted)) return adjusted;
-    return carryforwardGap(form, info) ?? num(adjusted);
+    return adjustedQbiForBusinessIndex(form, info, index);
   }
   if (netting !== false) return undefined;
   if ((business.priorYearQbiLoss ?? 0) > 0) return unsupported(PRIOR_YEAR_QBI_LOSS_GAP);
   return qbiWithoutNetting(form, info, business);
 }
 
+function line2(form: Read, info: Info, column: Column) {
+  const index = copyBusinessIndex(info, column);
+  const business = partIBusinesses(form, info)?.[index];
+  return business ? line2ForBusiness(form, info, business, index) : undefined;
+}
+
 /*
  * Lines 4 and 7: zero when line 2 is zero or less (line-4-3::b01, line-7::b02).
  * An SSTB in the phase-in range takes Schedule A lines 12 and 13.
  */
+function limitInputForBusiness(
+  form: Read,
+  info: Info,
+  business: QbiBusiness,
+  line2Value: number,
+  amount: "w2Wages" | "ubia",
+): number | undefined {
+  const value = needsScheduleA(form, info, business)
+    ? scheduleAAmount(form, info, business, amount)
+    : amount === "w2Wages"
+      ? business.w2WagesPaid
+      : business.qualifiedPropertyUbia;
+  if (value === undefined) return undefined;
+  return line2Value <= 0 ? 0 : roundDollars(value);
+}
+
 function limitInput(
   form: Read,
   info: Info,
@@ -193,13 +227,7 @@ function limitInput(
   const business = businessIn(form, info, column);
   const line2Value = num(form[`0.line.2_${column}`]);
   if (!business || line2Value === undefined) return undefined;
-  const value = needsScheduleA(form, info, business)
-    ? scheduleAAmount(form, info, business, amount)
-    : amount === "w2Wages"
-      ? business.w2WagesPaid
-      : business.qualifiedPropertyUbia;
-  if (value === undefined) return undefined;
-  return line2Value <= 0 ? 0 : roundDollars(value);
+  return limitInputForBusiness(form, info, business, line2Value, amount);
 }
 
 function line9(form: Read, column: Column): number | undefined {
@@ -221,6 +249,21 @@ function line11(form: Read, column: Column): number | undefined {
   return line3 === undefined || line10Value === undefined
     ? undefined
     : Math.min(line3, line10Value);
+}
+
+/* Part III line 26 for one column, figured directly so page 0 line 12 needs no forward read of page 1 on continuation copies. */
+function partIIILine26(form: Read, info: Form8995AFilingInfo, column: Column): number | undefined {
+  if (partIIIColumn(form, info, column) !== true) return undefined;
+  const line3Val = num(form[`0.line.3_${column}`]);
+  const line10Val = num(form[`0.line.10_${column}`]);
+  const limits = qbiLimits(info);
+  const income = taxableIncomeBeforeQbi(form, info);
+  if (line3Val === undefined || line10Val === undefined || !limits || income === undefined) {
+    return undefined;
+  }
+  const scaled = roundDollars(((income - limits.threshold) * PHASE_IN_SCALE) / limits.range);
+  const line25Val = roundDollars(((line3Val - line10Val) * scaled) / PHASE_IN_SCALE);
+  return line3Val - line25Val;
 }
 
 /*
@@ -271,19 +314,69 @@ function patronBox(form: Read, info: Info, column: Column) {
 }
 
 /*
- * "If there are four or more trades or businesses, include line 15 amounts from
- * all trades or businesses" (irs-8995a-inst-2025::sec::line-16::b01): the fourth
- * goes on an attached statement, which the engine does not fill, so line 16 is a gap.
+ * Line 15 for any business at index >= 3 (continuation copies) using the exact
+ * same Part II + Part III rules as copy 0's columns A–C.
  */
-const FOUR_OR_MORE_GAP =
-  "Four or more trades or businesses: Form 8995-A line 16 adds the line 15 amounts of the attached statement, which the engine does not fill.";
+function line15ForContinuationBusiness(
+  form: Read,
+  info: Info,
+  business: QbiBusiness,
+  index: number,
+): number | Unsupported | undefined {
+  const line2Val = line2ForBusiness(form, info, business, index);
+  if (isUnsupported(line2Val)) return line2Val;
+  if (typeof line2Val !== "number") return undefined;
+  const line3Val = roundDollars(line2Val * QBI_RATE);
+  const above = aboveThreshold(form, info);
+  if (above === undefined) return undefined;
+  let line13Val: number;
+  if (!above) {
+    line13Val = line3Val;
+  } else {
+    const line4Val = limitInputForBusiness(form, info, business, line2Val, "w2Wages");
+    const line7Val = limitInputForBusiness(form, info, business, line2Val, "ubia");
+    if (line4Val === undefined || line7Val === undefined) return undefined;
+    const line5Val = roundDollars(line4Val * WAGE_RATE);
+    const line6Val = roundDollars(line4Val * WAGE_WITH_UBIA_RATE);
+    const line8Val = roundDollars(line7Val * UBIA_RATE);
+    const line10Val = Math.max(line5Val, line6Val + line8Val);
+    const line11Val = Math.min(line3Val, line10Val);
+    const limits = qbiLimits(info);
+    const income = taxableIncomeBeforeQbi(form, info);
+    if (!limits || income === undefined) return undefined;
+    if (income <= limits.threshold + limits.range && line10Val < line3Val) {
+      const scaled = roundDollars(((income - limits.threshold) * PHASE_IN_SCALE) / limits.range);
+      const line25Val = roundDollars(((line3Val - line10Val) * scaled) / PHASE_IN_SCALE);
+      line13Val = Math.max(line11Val, line3Val - line25Val);
+    } else {
+      line13Val = line11Val;
+    }
+  }
+  const reduction = patronReduction(form, info, business);
+  if (reduction === undefined) return undefined;
+  return atLeast(0, line13Val - (reduction === "none" ? 0 : reduction));
+}
 
-function line16(form: Read, info: Form8995AFilingInfo) {
-  const count = partIBusinesses(form, info)?.length ?? 0;
-  if (count > COLUMNS.length) return unsupported(FOUR_OR_MORE_GAP);
-  if (count === 0) return undefined;
-  const amounts = COLUMNS.slice(0, count).map((column) => num(form[`0.line.15_${column}`]));
-  return amounts.every((amount) => amount !== undefined) ? sum(...amounts) : undefined;
+/*
+ * "If there are four or more trades or businesses, include line 15 amounts from
+ * all trades or businesses and complete line 16 only on the first page. Leave
+ * line 16 blank on the attached statements" (irs-8995a-inst-2025::sec::line-16::b01).
+ */
+function line16(form: Read, info: Info) {
+  if (!isPrimaryCopy(info)) return undefined;
+  const businesses = partIBusinesses(form, info);
+  if (!businesses || businesses.length === 0) return undefined;
+  const amounts: number[] = [];
+  for (let index = 0; index < businesses.length; index++) {
+    const amount =
+      index < COLUMNS.length
+        ? num(form[`0.line.15_${COLUMNS[index]}`])
+        : line15ForContinuationBusiness(form, info, businesses[index], index);
+    if (isUnsupported(amount)) return amount;
+    if (amount === undefined) return undefined;
+    amounts.push(amount);
+  }
+  return sum(...amounts);
 }
 
 // Line 1(d): the EIN, else the owner's SSN (line 1 instructions).
@@ -295,21 +388,25 @@ function tin(form: Read, info: Form8995AFilingInfo, column: Column): string | un
 export function register(): void {
   defineForm<Form8995A, Info>("form-8995-a", {
     bindings: {
-      // MANUAL EDIT: Part IV for the REIT-dividend path.
+      // MANUAL EDIT: Part IV (copy 0 only; continuation copies leave Part IV blank).
       "1.line.28": (_, info) =>
-        info.qualifiedReitDividendsGap
-          ? unsupported(info.qualifiedReitDividendsGap)
-          : roundDollars(info.qualifiedReitDividends),
+        !isPrimaryCopy(info)
+          ? undefined
+          : info.qualifiedReitDividendsGap
+            ? unsupported(info.qualifiedReitDividendsGap)
+            : roundDollars(info.qualifiedReitDividends),
       // MANUAL EDIT: lines 30 to 39 carry a gap or a wait of the lines they combine (partIV.ts).
-      "1.line.31": (form) => line31(form),
+      "1.line.31": (form, info) => (isPrimaryCopy(info) ? line31(form) : undefined),
       // A gap on Form 1040 line 11a, 12e or 13b is line 33's (law audit 8995-a-F5).
       "1.line.33": (form, info) => {
+        if (!isPrimaryCopy(info)) return undefined;
         const income = taxableIncomeBeforeQbiAmount(form, info);
         return typeof income === "number" ? atLeast(0, income) : income;
       },
-      "1.line.34": (form) => qualifiedDividendsPlusNetCapitalGain(form),
-      "1.line.36": (form) => line36(form),
-      "1.line.37": (form) => line37(form),
+      "1.line.34": (form, info) =>
+        isPrimaryCopy(info) ? qualifiedDividendsPlusNetCapitalGain(form) : undefined,
+      "1.line.36": (form, info) => (isPrimaryCopy(info) ? line36(form) : undefined),
+      "1.line.37": (form, info) => (isPrimaryCopy(info) ? line37(form) : undefined),
       // "Name(s) shown on return" (irs-8995a-face-2025::sec::face-header::b01): the shared rule.
       "0.header.name": (_, info) => namesOnReturn(info),
       "0.header.taxpayer_id": (_, info) => info.taxpayerSSN,
@@ -362,10 +459,10 @@ export function register(): void {
       "0.line.11_a": (form) => line11(form, "a"),
       "0.line.11_b": (form) => line11(form, "b"),
       "0.line.11_c": (form) => line11(form, "c"),
-      // Blank until Part III fills line 26: a 0 here would commit before it.
-      "0.line.12_a": (form) => num(form["1.line.26_a"]),
-      "0.line.12_b": (form) => num(form["1.line.26_b"]),
-      "0.line.12_c": (form) => num(form["1.line.26_c"]),
+      // Figured from page 0 + threshold so continuation copies settle in one pass (matches 1.line.26).
+      "0.line.12_a": (form, info) => partIIILine26(form, info, "a"),
+      "0.line.12_b": (form, info) => partIIILine26(form, info, "b"),
+      "0.line.12_c": (form, info) => partIIILine26(form, info, "c"),
       "0.line.13_a": (form, info) => line13(form, info, "a"),
       "0.line.13_b": (form, info) => line13(form, info, "b"),
       "0.line.13_c": (form, info) => line13(form, info, "c"),
@@ -422,24 +519,31 @@ export function register(): void {
         inPartIIIColumn(form, info, "c", () =>
           difference(form["1.line.17_c"], form["1.line.25_c"]),
         ),
-      // Line 16 is blank until every business column is known; with no Part I business, line 27 is 0.
+      // Line 16 is blank until every business column is known; with no Part I business, line 27 is 0 (copy 0 only).
       "1.line.27": (form, info) => {
+        if (!isPrimaryCopy(info)) return undefined;
         const businesses = partIBusinesses(form, info);
         if (!businesses) return undefined;
-        return businesses.length > 0 ? num(form["0.line.16"]) : 0;
+        if (businesses.length === 0) return 0;
+        const line16Val = valueOrGap(form, "0.line.16");
+        return isUnsupported(line16Val) ? line16Val : num(line16Val);
       },
-      "1.line.29": (_, info) => line29Carryforward(info.reitPtpLossCarryforward),
-      "1.line.30": (form, info) => line30(form, info),
-      "1.line.32": (form) => line32(form),
-      "1.line.35": (form) => line35(form),
-      "1.line.38": (form, info) => line38(form, info),
+      "1.line.29": (_, info) =>
+        isPrimaryCopy(info) ? line29Carryforward(info.reitPtpLossCarryforward) : undefined,
+      "1.line.30": (form, info) => (isPrimaryCopy(info) ? line30(form, info) : undefined),
+      "1.line.32": (form, info) => (isPrimaryCopy(info) ? line32(form) : undefined),
+      "1.line.35": (form, info) => (isPrimaryCopy(info) ? line35(form) : undefined),
+      "1.line.38": (form, info) => (isPrimaryCopy(info) ? line38(form, info) : undefined),
       // MANUAL EDIT: line 39 waits while a patron's box 6 answer (line 38) is open.
-      "1.line.39": (form, info) => line39(form, section199AgDeductions(info) === undefined),
+      "1.line.39": (form, info) =>
+        isPrimaryCopy(info) ? line39(form, section199AgDeductions(info) === undefined) : undefined,
       // A K-1's unknown section 199A dividends leave line 28 a gap, and so the loss carried.
       "1.line.40": (form, info) =>
-        info.qualifiedReitDividendsGap
-          ? unsupported(info.qualifiedReitDividendsGap)
-          : line40CarriedForward(num(form["1.line.28"]), num(form["1.line.29"])),
+        !isPrimaryCopy(info)
+          ? undefined
+          : info.qualifiedReitDividendsGap
+            ? unsupported(info.qualifiedReitDividendsGap)
+            : line40CarriedForward(num(form["1.line.28"]), num(form["1.line.29"])),
     },
   });
 }

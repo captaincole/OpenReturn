@@ -19,7 +19,6 @@ import { AGGREGATION_GAP } from "../8995-a/schedules.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiFilingInfo } from "../qbi/filingInfo.js";
 import { qbiGapOf } from "../qbi/lines.js";
-import { FOUR_OR_MORE_GAP } from "./bindings.js";
 import type { Form8995AScheduleCFilingInfo } from "./filingInfo.js";
 
 const LINE_3 = "form-8995-a-schedule-c.0.line.3_total_losses";
@@ -65,7 +64,7 @@ export function scheduleCLinesVerdict(lines: LineLookup, info: VerdictInfo): Lin
   if (result === undefined) return "waits";
   if (!result.ok) {
     if (result.unsupported !== true) return "waits";
-    if (result.reason === AGGREGATION_GAP || result.reason === FOUR_OR_MORE_GAP) {
+    if (result.reason === AGGREGATION_GAP) {
       return rawQbiLossVerdict(lines, info);
     }
     return "gap";

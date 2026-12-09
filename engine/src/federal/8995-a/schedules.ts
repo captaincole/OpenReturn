@@ -5,9 +5,18 @@
 
 import type { QbiAggregationFact } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
-import { scheduleAColumnOf } from "../8995-a-schedule-a/lines.js";
+import {
+  applicableAmount,
+  applicablePercentScaled,
+  phaseInRatioScaled,
+  scheduleABusinesses,
+  scheduleAColumnOf,
+} from "../8995-a-schedule-a/lines.js";
 import { isPatronBusiness, scheduleDColumnOf } from "../8995-a-schedule-d/lines.js";
+import { qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness, QbiFilingInfo } from "../qbi/filingInfo.js";
+import { taxableIncomeBeforeQbi } from "../qbi/lines.js";
+import { qbiLimits } from "./lines.js";
 
 type Read = Record<string, unknown>;
 type Info = Pick<QbiFilingInfo, "filingStatus" | "mustFile" | "qbiBusinesses"> & {
@@ -39,9 +48,24 @@ export function scheduleAAmount(
 ): number | undefined {
   if (!files(info, "form-8995-a-schedule-a")) return undefined;
   const column = scheduleAColumnOf(form, info, business);
-  return column === undefined
-    ? undefined
-    : num(form[`form-8995-a-schedule-a.0.line.${SCHEDULE_A_LINES[amount]}_col_${column}`]);
+  if (column !== undefined) {
+    return num(form[`form-8995-a-schedule-a.0.line.${SCHEDULE_A_LINES[amount]}_col_${column}`]);
+  }
+  const sstbList = scheduleABusinesses(form, info);
+  if (!sstbList?.some((each) => each.factKey === business.factKey)) return undefined;
+  const limits = qbiLimits(info);
+  const income = taxableIncomeBeforeQbi(form, info);
+  if (!limits || income === undefined) return undefined;
+  const applicable = applicablePercentScaled(
+    phaseInRatioScaled(income - limits.threshold, limits.range),
+  );
+  const raw =
+    amount === "qbi"
+      ? qbiOf(form, info, business)
+      : amount === "w2Wages"
+        ? business.w2WagesPaid
+        : business.qualifiedPropertyUbia;
+  return raw === undefined ? undefined : applicableAmount(roundDollars(raw), applicable);
 }
 
 /*
