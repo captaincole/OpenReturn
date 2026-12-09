@@ -1,11 +1,13 @@
 import {
   isW2FactKey,
+  makeRentalFactKey,
+  readBusinessPropertySaleFacts,
   RENTAL_KEYS,
   rentalsOnReturn,
   SPOUSE_KEYS,
   type RentalFactValue,
 } from "../../facts/index.js";
-import { sum } from "../../money.js";
+import { roundDollars, sum } from "../../money.js";
 import {
   factsInCategory,
   filingStatusOf,
@@ -54,9 +56,23 @@ function undecidedKeys(
   properties: Array<{ key: string; value: RentalFactValue; passive?: boolean }>,
   info: ActivitiesInfo,
   realEstateProfessional: boolean | undefined,
+  linkedSaleKeys: ReadonlySet<string>,
 ): string[] {
   const onSchedule = properties.slice(0, SCHEDULE_E_COLUMNS).filter((property) => {
-    const placement = placementOf(property, info, netIncomeOrLoss(property.value));
+    /*
+     * A completely disposed rental linked to a Form 4797 sale may have an
+     * overall gain at evaluation time and appear on Form 8582 Part IV/V, so
+     * check its non-disposition placement answers now.
+     */
+    const checkValue =
+      property.value.disposedOfEntirely === true && linkedSaleKeys.has(property.key)
+        ? { ...property.value, disposedOfEntirely: false }
+        : property.value;
+    const placement = placementOf(
+      { factKey: property.key, value: checkValue, passive: property.passive },
+      info,
+      netIncomeOrLoss(property.value),
+    );
     if (placement === "property") return true;
     return (
       placement === "passive" && passiveAnswerOnProperty(property.value, realEstateProfessional)
@@ -121,10 +137,24 @@ export function resolve8582Info(inputs: ResolverInputs): Form8582FilingInfo {
     passive: isPassiveActivity(property.value, realEstateProfessional),
   }));
   const open = passive.filter((property) => property.passive === undefined);
+  const linkedSaleKeys = new Set(
+    readBusinessPropertySaleFacts(inputs.facts).sales.flatMap((sale) =>
+      sale.value.rentalId === undefined ? [] : [makeRentalFactKey(sale.value.rentalId)],
+    ),
+  );
+  // A completely disposed rental with no Form 4797 sale and a net loss stays off Form 8582 (IRC § 469(g)(1)).
+  const offFormDisposedLoss = (key: string, value: RentalFactValue) => {
+    if (value.disposedOfEntirely !== true || linkedSaleKeys.has(key)) return false;
+    const net = netIncomeOrLoss(value);
+    return net !== undefined && net - roundDollars(value.priorYearUnallowedLoss ?? 0) < 0;
+  };
   // MANUAL EDIT: a self-rental's net income and its deductions stay off Form 8582 (disclosure-requirement::b05).
   const filing = passive.filter(
     (property) =>
-      property.passive && hasDeductions(property.value) && !offFormSelfRental(property.value),
+      property.passive &&
+      hasDeductions(property.value) &&
+      !offFormSelfRental(property.value) &&
+      !offFormDisposedLoss(property.key, property.value),
   );
   // MANUAL EDIT: a K-1's passive activity with a loss or a carried loss files it too (who-must-file::b01).
   const k1 = passiveK1Rows(inputs);
@@ -170,7 +200,10 @@ export function resolve8582Info(inputs: ResolverInputs): Form8582FilingInfo {
         ...Object.fromEntries(malformedKeys.map((key) => [key, undefined])),
         ...(hasRental ? { [RENTAL_KEYS.realEstateProfessional]: realEstateProfessional } : {}),
         ...Object.fromEntries(
-          undecidedKeys(passive, info, realEstateProfessional).map((key) => [key, undefined]),
+          undecidedKeys(passive, info, realEstateProfessional, linkedSaleKeys).map((key) => [
+            key,
+            undefined,
+          ]),
         ),
         ...(asksLivedApart ? { [SPOUSE_KEYS.livedApartAllYear]: livedApart } : {}),
       }),
