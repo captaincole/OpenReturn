@@ -95,9 +95,12 @@ export function rate28Lines(
     form6781Collectibles(info),
     form4684Collectibles(info),
   );
-  if (sales?.present !== true && reported === 0 && otherForms === 0) return { state: NONE };
+  // Form 8997's code D rows are Form 8949 Part II collectibles items too (8997/resolveInfo.ts).
+  const qofCollectibles = info.qofCollectiblesGain;
+  const fromForm8949 = sales?.present === true || qofCollectibles !== undefined;
+  if (!fromForm8949 && reported === 0 && otherForms === 0) return { state: NONE };
   const lines = rate28GainWorksheet({
-    form8949Collectibles: sales?.collectibles ?? 0,
+    form8949Collectibles: sum(sales?.collectibles, qofCollectibles),
     section1202Exclusion: sales?.section1202 ?? 0,
     otherFormsCollectibles: roundDollars(otherForms),
     reportedCollectibles: roundDollars(reported),

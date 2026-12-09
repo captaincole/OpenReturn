@@ -17,6 +17,11 @@ export interface Form8997FilingInfo extends BaseFilingInfo {
    * amounts as Form 8997 Parts II and III. Absent in a column with no such row.
    */
   qofColumnG?: { shortTerm?: number; longTerm?: number };
+  /*
+   * The 28% Rate Gain Worksheet's line 1 part from the code D (collectibles)
+   * rows: the long-term inclusion less the deferral. Absent with no such row.
+   */
+  qofCollectiblesGain?: number;
   /* Why Schedule D line 3 or line 10 cannot be figured: a QOF fact the form cannot read. */
   qofScheduleDGaps?: { shortTerm?: string; longTerm?: string };
   /* Why Form 8949 Part I or Part II column (g) misses rows: the code Z, Y and O rows it does not print. */

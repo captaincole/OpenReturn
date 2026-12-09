@@ -14,6 +14,7 @@ import {
   type QofPeriodStarts,
 } from "../../facts/index.js";
 import { roundDollars, sumOrBlank } from "../../money.js";
+import { basisIncreaseGap } from "./basisIncrease.js";
 import { periodGap } from "./period.js";
 
 /* The 2025 form: Part I is the start of 2025, Part IV its end (part-i::b01, part-iv::b01). */
@@ -80,6 +81,15 @@ export interface Form8997Lines {
    * b02; irs-4797-inst-2025::sec::deferral-of-gain-invested-in-a-qualified::b02, b03).
    */
   section1231: Form8949Amounts;
+  /*
+   * The collectibles gain (code D) among the form8949 amounts. The gain keeps
+   * its character when deferred and when included: "These attributes include
+   * those taken into account by sections 1(h), 1222"
+   * (cfr-26-2025::sec::s1.1400z2(a)-1::c-1-i). Its Form 8949 Part II rows are
+   * collectibles items, which line 1 of the 28% Rate Gain Worksheet totals
+   * (irs-1040sd-inst-2025::sec::line-18::b02).
+   */
+  collectibles: Form8949Amounts;
 }
 
 export interface Form8949Amounts {
@@ -99,7 +109,16 @@ export interface QofInvestment {
 /* A row before rounding: the totals add with cents and round once (AGENTS.md, rounding). */
 type RawRow = Omit<QofRow, "shortTerm" | "longTerm"> & GainColumns;
 
-const yearOf = (isoDate: string): number => Number(isoDate.slice(0, 4));
+const yearOf = (date: string): number => Number(date.slice(0, 4));
+
+/* YYYY-MM-DD as MM/DD/YYYY, the form's date format; no check, so a bad date never throws here. */
+function usDate(date: string): string {
+  const [year, month, day] = date.split("-");
+  return `${month}/${day}/${year}`;
+}
+
+/* Column (d) for an investment received in, or transferred by, a noninclusion transfer. */
+const NONINCLUSION_TRANSFER_CODE = "F";
 
 /*
  * The tax year whose return reports the deferral: Part I holds the deferrals
@@ -120,7 +139,7 @@ const yearOf = (isoDate: string): number => Number(isoDate.slice(0, 4));
  * Part III, and the form's arithmetic wins (docs/rule-decisions.md).
  */
 export function deferralYearOf(value: QofInvestmentFactValue): number {
-  if (value.specialGainCode === "F") return yearOf(value.dateAcquired);
+  if (value.specialGainCode === NONINCLUSION_TRANSFER_CODE) return yearOf(value.dateAcquired);
   return value.gainYear ?? yearOf(value.dateAcquired);
 }
 
@@ -158,6 +177,26 @@ function holdingRow(investment: QofInvestment, gain: GainColumns, waits = false)
     specialGainCode: value.specialGainCode,
     ...(waits ? {} : { shortTerm: gain.shortTerm, longTerm: gain.longTerm }),
     ...(waits && { waits: true }),
+  };
+}
+
+/*
+ * Parts I and II: a transfer of the investment to another taxpayer that was, in
+ * whole or in part, not an inclusion event puts "the taxpayer name, the TIN,
+ * and the date the QOF investment was disposed of" in column (c) and "special
+ * gain code 'F'" in column (d) (irs-8997-form-2025::sec::part-i::b02,
+ * part-ii::b02). Column (c) keeps the investment's own description first.
+ */
+function startRow(investment: QofInvestment): RawRow {
+  const row = holdingRow(investment, investment.value.deferredGain);
+  const transfers = eventsOf(investment).flatMap(({ date, transferee }) =>
+    transferee ? [`${transferee.name}, TIN ${transferee.tin}, ${usDate(date)}`] : [],
+  );
+  if (transfers.length === 0) return row;
+  return {
+    ...row,
+    description: [row.description, ...transfers].join("; "),
+    specialGainCode: NONINCLUSION_TRANSFER_CODE,
   };
 }
 
@@ -242,7 +281,7 @@ function form8949Amounts(
   return {
     deferred: columnsOf(
       made
-        .filter((investment) => investment.value.specialGainCode !== "F")
+        .filter((investment) => investment.value.specialGainCode !== NONINCLUSION_TRANSFER_CODE)
         .map((investment) => investment.value.deferredGain),
     ),
     included: columnsOf(all.flatMap(eventsOf).map((event) => event.includedGain)),
@@ -251,6 +290,7 @@ function form8949Amounts(
 
 const isSection1231 = (investment: QofInvestment) => investment.value.specialGainCode === "B";
 const notSection1231 = (investment: QofInvestment) => !isSection1231(investment);
+const isCollectibles = (investment: QofInvestment) => investment.value.specialGainCode === "D";
 
 /*
  * DECISION (2026-11-28, by the author, 8997-2): an investment received this year from
@@ -274,14 +314,15 @@ export function form8997Lines(investments: readonly QofInvestment[]): Form8997Li
     .flatMap(eventsOf)
     .flatMap((event) => (event.disposition ? [event.disposition] : []));
   return {
-    partI: partOf(before.map((each) => holdingRow(each, each.value.deferredGain))),
-    partII: partOf(made.map((each) => holdingRow(each, each.value.deferredGain))),
+    partI: partOf(before.map(startRow)),
+    partII: partOf(made.map(startRow)),
     partIII: partOf(events.map(({ order: _order, ...row }) => row)),
     partIV: partOf(investments.filter((each) => each.value.heldAtYearEnd).map(yearEndRow)),
     disposed: dispositions.length > 0,
     dispositionWithout1099B: dispositions.some((each) => !each.form1099BReceived),
     form8949: form8949Amounts(made.filter(notSection1231), investments.filter(notSection1231)),
     section1231: form8949Amounts(made.filter(isSection1231), investments.filter(isSection1231)),
+    collectibles: form8949Amounts(made.filter(isCollectibles), investments.filter(isCollectibles)),
   };
 }
 
@@ -332,6 +373,10 @@ function eventGap(event: QofEventValue): string | undefined {
   ) {
     return "a basis adjustment with no 5-year or 7-year period or no amount";
   }
+  const transferee = event.transferee;
+  if (transferee !== undefined && !(isText(transferee.name) && isText(transferee.tin))) {
+    return "a transferee with no name or no TIN";
+  }
   const disposition = event.disposition;
   if (disposition !== undefined && typeof disposition.form1099BReceived !== "boolean") {
     return "a disposition that does not say whether a Form 1099-B came";
@@ -348,7 +393,7 @@ function eventGap(event: QofEventValue): string | undefined {
 function dateGap(value: QofInvestmentFactValue): string | undefined {
   if (!isIsoDate(value.dateAcquired)) return "a date acquired that is not a date (YYYY-MM-DD)";
   const gainYear = value.gainYear;
-  if (gainYear !== undefined && value.specialGainCode !== "F") {
+  if (gainYear !== undefined && value.specialGainCode !== NONINCLUSION_TRANSFER_CODE) {
     const acquired = yearOf(value.dateAcquired);
     if (!Number.isInteger(gainYear) || gainYear > TAX_YEAR) {
       return `a gain year that is not ${TAX_YEAR} or earlier`;
@@ -383,7 +428,8 @@ export function qofInvestmentGap(investment: QofInvestment): string | undefined 
       : undefined) ??
     eventsOf(investment)
       .map(eventGap)
-      .find((gap) => gap !== undefined);
+      .find((gap) => gap !== undefined) ??
+    basisIncreaseGap(value);
   return problem === undefined
     ? undefined
     : `The qualified opportunity fund investment ${investment.key} has ${problem}, so Form 8997 cannot print its rows.`;
