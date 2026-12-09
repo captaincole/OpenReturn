@@ -93,6 +93,12 @@ function fallbacks(
       ],
     },
     {
+      // 8990-F8: the form carries the gap, so the carryforward is never dropped in silence.
+      rule: "fallback: a small business taxpayer's carryforward with no Schedule C business to deduct it",
+      value: figures.carryforwardWithoutBusiness !== undefined,
+      triggeredByFactKeys: [BUSINESS_INTEREST_LIMIT_KEY],
+    },
+    {
       rule: "fallback: a business or farm with interest expense, the 2025 gross receipts together above $31 million, no small business answer yet",
       value: figures.small === undefined && large.length > 0,
       triggeredByFactKeys: large,

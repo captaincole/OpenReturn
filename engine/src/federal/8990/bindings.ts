@@ -104,8 +104,10 @@ export function register(): void {
       "0.line.1_current_year_business_interest": (_, info) =>
         withLine1(info, () => given(info, (figures) => figures.line1)),
       // Line 2 (line-2::b01): last year's line 31.
-      "0.line.2_disallowed_interest_carryforwards": (_, info) =>
-        given(info, (figures) => figures.line2),
+      "0.line.2_disallowed_interest_carryforwards": (_, info) => {
+        const homeless = info.form8990?.carryforwardWithoutBusiness;
+        return homeless ? unsupported(homeless) : given(info, (figures) => figures.line2);
+      },
       // Line 3: Schedule A line 44 column (h) (part-i::b05).
       "0.line.3_partner_excess_interest_expense": (_, info) =>
         treatedAsPaidOpen(subjectFigures(info))

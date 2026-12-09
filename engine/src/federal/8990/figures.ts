@@ -107,6 +107,12 @@ export interface BusinessInterestFigures {
   line1Gap?: string | "waits";
   line1: number;
   line2: number;
+  /*
+   * A small business taxpayer deducts all of line 2 this year (QUESTIONS.md
+   * item 13) on line 16b of a Schedule C business; with none on the return
+   * the deduction has no line, a named gap (law audit 8990-F8).
+   */
+  carryforwardWithoutBusiness?: string;
   line4: number;
   line23: number;
   /* Schedule A line 44 column (h), Schedule B line 46 columns (c) and (d), Schedule A line 44 (f) and (g). */
@@ -437,6 +443,9 @@ export function businessInterestFigures(
     ),
   };
   base.line1 = sum(...limited.map((business) => interestOf(business.value))) - floorPlan;
+  if (base.small === true && base.line2 > 0 && limited.length === 0)
+    base.carryforwardWithoutBusiness =
+      "A small business taxpayer deducts all of last year's disallowed business interest expense carryforward this year (irs-8990-inst-2025::sec::revenue-procedure-2021-9-revenue-procedure::b27), and the engine deducts it only on line 16b of a Schedule C business; this return has none.";
   const partI =
     base.small === false
       ? partIOf(activities, facts, joint, base, k1.businessK1s.length > 0)

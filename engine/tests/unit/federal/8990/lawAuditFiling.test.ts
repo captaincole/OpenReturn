@@ -109,3 +109,27 @@ describe("8990-F1: a rental trade or business under the limit", () => {
     expect(value("form-8990", LINE[1])).toBe(6_000_000 - 600_000);
   });
 });
+
+describe("8990-F8: a small business taxpayer's carryforward with no Schedule C business", () => {
+  // revenue-procedure-2021-9-revenue-procedure::b27: the carryforward is no longer limited, so it is deducted somewhere.
+  it("is a named gap, not dropped", () => {
+    const noBusiness = withoutAnswers.filter(
+      (fact) => fact.key !== BUSINESS_KEY && fact.category !== "k1",
+    );
+    const { files, gap } = evaluate([
+      ...noBusiness,
+      withAnswers({
+        averageAnnualGrossReceipts: 1_000_000,
+        priorYearCarryforward: 100_000,
+        carryforwardBusinessKey: undefined,
+        floorPlanInterest: undefined,
+        businessInterestIncome: undefined,
+        partnershipCarryforwards: undefined,
+      }),
+    ]);
+    expect(files("form-8990")).toBe(true);
+    expect(gap("form-8990", "0.line.2_disallowed_interest_carryforwards")).toContain(
+      "carryforward",
+    );
+  });
+});
