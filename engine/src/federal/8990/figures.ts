@@ -19,8 +19,6 @@ import {
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
-import { mayBeBusiness, rentalInterestOf } from "../rentals/interestLimit.js";
-import { farmInterestOf } from "../schedule-f/interestLimit.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { passThroughEntitiesOnReturn, type PassThroughEntity } from "../passThrough/items.js";
 import { isPortfolio, roleOf } from "../passThrough/itemTypes.js";
@@ -30,6 +28,8 @@ import {
   section163jStatementOnly,
   type SCorporationRow,
 } from "../passThrough/section163j.js";
+import { mayBeBusiness, rentalInterestOf } from "../rentals/interestLimit.js";
+import { farmInterestOf } from "../schedule-f/interestLimit.js";
 import {
   atiBeforeFloor,
   businessPartOf,
@@ -46,6 +46,7 @@ import {
   type LimitLines,
   type PartnershipRow,
 } from "./lines.js";
+import { outsideEarnings } from "./outside.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 type Business = { key: string; value: BusinessFactValue };
@@ -230,14 +231,21 @@ function strayBusinessKey(
   return parts.find((part) => part.amount > 0 && !keys.has(part.businessKey))?.businessKey;
 }
 
-/* Part I for a taxpayer subject to the limit. */
-function partIOf(
-  businesses: Business[],
+/* The return's Schedule C businesses: those under the limit, the excepted ones (8990-F11), and all. */
+interface Activities {
+  limited: Business[];
+  excepted: Business[];
+  all: Business[];
+}
+
+/* Why Part I cannot be figured before its arithmetic, waits(...) while an answer is missing, or undefined. */
+function partIStop(
+  activities: Activities,
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
   base: Omit<BusinessInterestFigures, "partI">,
   hasBusinessK1: boolean,
-): PartI {
+): PartI | undefined {
   const answers = base.answers as BusinessInterestLimitFactValue;
   const open = answersGap(answers, facts, joint, hasBusinessK1);
   if (open === "waits") return waits(true);
@@ -247,27 +255,59 @@ function partIOf(
       kind: "gap",
       reason: `A K-1 prints a section 163(j) amount as STMT (${base.statementOnlyKeys.join(", ")}): the amount is not known.`,
     };
-  const stray = strayBusinessKey(answers, businesses);
+  const stray = strayBusinessKey(answers, activities.limited);
   if (stray !== undefined)
     return {
       kind: "gap",
-      reason: `The answers give floor plan interest or business interest income to ${stray}, which is not a Schedule C business on this return.`,
+      reason: `The answers give floor plan interest or business interest income to ${stray}, which is not a Schedule C business under the limit on this return.`,
     };
   const returnGap = returnLevelGap(facts);
   if (returnGap) return { kind: "gap", reason: returnGap };
-  const sold = propertySaleGap(facts, businesses);
+  const sold = propertySaleGap(facts, activities.limited);
   if (sold === "waits") return waits(false);
   if (sold !== undefined) return { kind: "gap", reason: sold };
-  const onReturn = businesses.map((business) => business.value);
-  const figured = businesses.map(({ key, value }) => businessPartOf(key, value, onReturn, answers));
+  return undefined;
+}
+
+/* Each business's part of line 22 and the self-employment tax deduction, or why they stop. */
+function partsAndDeduction(
+  activities: Activities,
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+  answers: BusinessInterestLimitFactValue,
+): PartI | { parts: BusinessPart[]; deduction: number } {
+  const onReturn = activities.all.map((business) => business.value);
+  const figured = activities.limited.map(({ key, value }) =>
+    businessPartOf(key, value, onReturn, answers),
+  );
   const stopped = figured.find((part) => part.kind === "gap");
   if (stopped?.kind === "gap") return stopped;
   if (figured.some((part) => part.kind === "waits")) return waits(false);
   const parts = figured.flatMap((part) => (part.kind === "known" ? [part.value] : []));
-  const selfEmployment = selfEmploymentPart(parts, facts, joint);
+  const outside = outsideEarnings(activities.excepted, activities.all, facts, joint);
+  if (outside.kind === "waits") return waits(false);
+  if (outside.kind === "gap") return outside;
+  const selfEmployment = selfEmploymentPart(parts, facts, joint, outside.value);
   if (selfEmployment.kind === "waits") return waits(false);
   if (selfEmployment.kind === "gap") return selfEmployment;
-  const ati = atiBeforeFloor(parts, selfEmployment.value, base.excessTaxableIncome);
+  return { parts, deduction: selfEmployment.value };
+}
+
+/* Part I for a taxpayer subject to the limit. */
+function partIOf(
+  activities: Activities,
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+  base: Omit<BusinessInterestFigures, "partI">,
+  hasBusinessK1: boolean,
+): PartI {
+  const answers = base.answers as BusinessInterestLimitFactValue;
+  const stop = partIStop(activities, facts, joint, base, hasBusinessK1);
+  if (stop !== undefined) return stop;
+  const known = partsAndDeduction(activities, facts, joint, answers);
+  if ("kind" in known) return known;
+  const { parts, deduction } = known;
+  const ati = atiBeforeFloor(parts, deduction, base.excessTaxableIncome);
   const line22 = atLeast(0, ati);
   const lines = limitLines({
     line1: base.line1,
@@ -289,16 +329,16 @@ function partIOf(
   if (split.carryforwardAllowed > 0) {
     const named = answers.carryforwardBusinessKey;
     if (named === undefined) return waits(true);
-    if (!businesses.some((business) => business.key === named))
+    if (!activities.limited.some((business) => business.key === named))
       return {
         kind: "gap",
-        reason: `The carryforward is deducted with ${named}, which is not a Schedule C business on this return.`,
+        reason: `The carryforward is deducted with ${named}, which is not a Schedule C business under the limit on this return.`,
       };
   }
   return {
     kind: "figured",
     parts,
-    selfEmploymentDeduction: selfEmployment.value,
+    selfEmploymentDeduction: deduction,
     atiBeforeFloor: ati,
     line22,
     lines,
@@ -334,6 +374,13 @@ export function businessInterestFigures(
 ): BusinessInterestFigures {
   const { value: answers, malformed } = readBusinessInterestLimitFact(facts);
   const k1 = schedules(facts, joint);
+  const exceptedKeys = new Set(answers?.exceptedBusinessKeys ?? []);
+  const activities: Activities = {
+    limited: businesses.filter(({ key }) => !exceptedKeys.has(key)),
+    excepted: businesses.filter(({ key }) => exceptedKeys.has(key)),
+    all: businesses,
+  };
+  const limited = activities.limited;
   // Lines 16a and 16b as Schedule C prints them.
   const interestOf = (business: BusinessFactValue) =>
     sum(
@@ -341,7 +388,7 @@ export function businessInterestFigures(
       roundDollars(business.expenses?.otherInterest),
     );
   const onReturn = (parts: BusinessInterestPart[] | undefined) =>
-    roundDollars(sum(...businesses.map(({ key }) => partOf(parts, key))));
+    roundDollars(sum(...limited.map(({ key }) => partOf(parts, key))));
   const floorPlan = onReturn(answers?.floorPlanInterest);
   const rentalsAndFarms = rentalsAndFarmsWithInterest(facts, joint);
   const base: Omit<BusinessInterestFigures, "partI"> = {
@@ -351,7 +398,7 @@ export function businessInterestFigures(
     scheduleA: k1.scheduleA,
     scheduleB: k1.scheduleB,
     statementOnlyKeys: k1.statementOnlyKeys,
-    businessesWithInterest: businesses
+    businessesWithInterest: limited
       .filter((business) => interestOf(business.value) > 0)
       .map((business) => business.key),
     rentalsAndFarmsWithInterest: rentalsAndFarms,
@@ -370,10 +417,10 @@ export function businessInterestFigures(
       ...k1.scheduleB.map(({ row }) => row.excessInterestIncome),
     ),
   };
-  base.line1 = sum(...businesses.map((business) => interestOf(business.value))) - floorPlan;
+  base.line1 = sum(...limited.map((business) => interestOf(business.value))) - floorPlan;
   const partI =
     base.small === false
-      ? partIOf(businesses, facts, joint, base, k1.businessK1s.length > 0)
+      ? partIOf(activities, facts, joint, base, k1.businessK1s.length > 0)
       : undefined;
   return { ...base, partI };
 }

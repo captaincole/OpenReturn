@@ -167,21 +167,28 @@ export function returnLevelGap(facts: ReadonlyArray<FactRow>): string | undefine
   return undefined;
 }
 
-/* The self-employment tax deduction line 22 takes: Schedule SE on the tentative profits. */
+/*
+ * The self-employment tax deduction line 22 takes: Schedule SE on the
+ * tentative profits and on the earnings of the activities outside the limit
+ * (an excepted business, an excepted farm and its CRP payments; Schedule SE
+ * line 3 adds them all), then the part attributable to the businesses under
+ * the limit, in proportion to their profit among the activities with a
+ * profit. The rest is attributable to the excepted activities, which ATI
+ * leaves out (law audit 8990-F11, 8990-F18; QUESTIONS.md item 15).
+ */
 export function selfEmploymentPart(
   parts: BusinessPart[],
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  outsideEarnings: number[] = [],
 ): Figure<number> {
   const wages = socialSecurityWages(facts, joint);
   if (wages === undefined) return { kind: "waits" };
-  return {
-    kind: "known",
-    value: tentativeSelfEmploymentDeduction(
-      sum(...parts.map((part) => part.tentativeProfit)),
-      wages,
-    ),
-  };
+  const limited = sum(...parts.map((part) => part.tentativeProfit));
+  const deduction = tentativeSelfEmploymentDeduction(sum(limited, ...outsideEarnings), wages);
+  const profits = sum(limited, ...outsideEarnings.map((amount) => atLeast(0, amount)));
+  if (profits === 0 || limited === profits) return { kind: "known", value: deduction };
+  return { kind: "known", value: roundDollars((deduction * limited) / profits) };
 }
 
 /*

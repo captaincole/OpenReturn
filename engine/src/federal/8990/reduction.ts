@@ -89,8 +89,12 @@ export function interestLimitEffects(
   }
   const figures = businessInterestFigures(facts, joint, [...businesses]);
   // The businesses the limit reaches: those with interest, and every one when a carryforward can land on it.
+  // An excepted business's interest is not business interest (8990-F11): the limit never reaches it.
+  const excepted = figures.answers?.exceptedBusinessKeys ?? [];
   const reached =
-    figures.line2 > 0 ? businesses.map((business) => business.key) : figures.businessesWithInterest;
+    figures.line2 > 0
+      ? businesses.map((business) => business.key).filter((key) => !excepted.includes(key))
+      : figures.businessesWithInterest;
   if (figures.small === true) return smallBusinessEffects(figures, businesses);
   if (figures.small === undefined) {
     // The answers decide whether the limit applies; hold while the form files for them (resolveInfo.ts).

@@ -28,6 +28,14 @@ export interface BusinessInterestLimitFactValue {
   averageAnnualGrossReceipts?: number;
   /* A tax shelter as section 448(d)(3) defines it (irs-8990-inst-2025::sec::who-must-file::b06). */
   taxShelter?: boolean;
+  /*
+   * The Schedule C businesses, by fact key, that are excepted trades or
+   * businesses: an electing real property or farming business, or a regulated
+   * utility (usc-26-2025::sec::s163::j-7-A; irs-8990-inst-2025::sec::who-must-file::b02).
+   * Their interest is not business interest and their income is not in ATI
+   * (::who-must-file::b16). Absent: none.
+   */
+  exceptedBusinessKeys?: string[];
   /* Line 2: last year's Form 8990 line 31 (irs-8990-inst-2025::sec::line-2::b01). Absent: none. */
   priorYearCarryforward?: number;
   /* The Schedule C business whose line 16b takes the carryforward once it is allowed. */
@@ -106,6 +114,9 @@ function isBusinessInterestLimit(value: unknown): value is BusinessInterestLimit
     isOptionalBoolean(value.taxShelter) &&
     isOptionalBoolean(value.rentalsAndFarmsOutsideLimit) &&
     isOptionalBoolean(value.passThroughsSubjectToLimit) &&
+    (value.exceptedBusinessKeys === undefined ||
+      (Array.isArray(value.exceptedBusinessKeys) &&
+        value.exceptedBusinessKeys.every((key) => typeof key === "string"))) &&
     (value.carryforwardBusinessKey === undefined ||
       typeof value.carryforwardBusinessKey === "string") &&
     isParts(value.floorPlanInterest, "businessKey") &&
