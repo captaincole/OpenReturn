@@ -241,3 +241,7 @@ export function inProportion(amount: number, parts: number[]): number[] {
   shares[largest] = amount - sum(...shares.filter((_, index) => index !== largest));
   return shares;
 }
+
+/* The reason for a section 163(j) box that a K-1 prints as STMT (8990-F19); here so that figures-side files need no import of the types module. */
+export const statementReason = (keys: string[]) =>
+  `A K-1 prints a section 163(j) amount as STMT (${keys.join(", ")}): the amount is not known.`;

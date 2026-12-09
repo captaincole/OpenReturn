@@ -25,9 +25,8 @@ import {
   type BusinessPart,
 } from "./ati.js";
 import type { BusinessInterestFigures, PartI } from "./figures.js";
-import { disallowedBySource, limitLines } from "./lines.js";
+import { disallowedBySource, limitLines, statementReason } from "./lines.js";
 import { outsideEarnings } from "./outside.js";
-import { statementReason } from "./statement.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 type Business = { key: string; value: BusinessFactValue };

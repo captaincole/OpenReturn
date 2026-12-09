@@ -14,8 +14,13 @@ import { unsupported, type Unsupported } from "../../types.js";
 import type { SCorporationRow } from "../passThrough/section163j.js";
 import type { ScheduleEntry } from "./figures.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
-import { treatedAsPaidUnknown, type PartnershipRow, type StatementColumn } from "./lines.js";
-import { columnGap, statementReason, treatedAsPaidGap, treatedAsPaidOpen } from "./statement.js";
+import {
+  statementReason,
+  treatedAsPaidUnknown,
+  type PartnershipRow,
+  type StatementColumn,
+} from "./lines.js";
+import { columnGap, treatedAsPaidGap, treatedAsPaidOpen } from "./statement.js";
 import type { Form8990 } from "./types.js";
 
 type Bindings = FormSpec<Form8990, Form8990FilingInfo>["bindings"];

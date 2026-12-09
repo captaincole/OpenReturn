@@ -7,12 +7,9 @@
 
 import { unsupported, type Unsupported } from "../../types.js";
 import type { BusinessInterestFigures, ScheduleEntry } from "./figures.js";
-import { treatedAsPaidUnknown, type StatementColumn } from "./lines.js";
+import { statementReason, treatedAsPaidUnknown, type StatementColumn } from "./lines.js";
 
 type Row = { statementColumns?: StatementColumn[] };
-
-export const statementReason = (keys: string[]) =>
-  `A K-1 prints a section 163(j) amount as STMT (${keys.join(", ")}): the amount is not known.`;
 
 /* The gap when any of these entries prints the column as STMT, else undefined. */
 export function columnGap(
