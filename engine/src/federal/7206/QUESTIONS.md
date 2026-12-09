@@ -81,7 +81,7 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - Partnership plans: Schedule SE needs a route for Schedule K-1 (Form 1065) box 14 code A. Then line 4 is the K-1's box 14 code A of that partnership, and the gap for other plans goes away.
 - Marketplace plans with the premium tax credit: Pub. 974's simplified or iterative method would be a new loop between Form 8962 and Schedule 1 line 17. That is a change to how forms are evaluated, so it waits.
 - An S corporation plan and QBI: the shareholder's deduction comes off the QBI "attributable to the trade or business", and the K-1 statement already gives the S corporation's QBI. A decision is needed on whether it comes off the statement's QBI. Until then the S corporation's QBI row is a gap.
-- A spouse's business on a joint return waits for the spouse's Schedule SE.
+- A spouse's business on a joint return: done — line 5 sums the plan owner's own Schedule C/F profits (`ownerLine5`), and line 7 reads the plan owner's own Schedule SE line 13 (`lineOfPerson`).
 
 ## Second opinions
 

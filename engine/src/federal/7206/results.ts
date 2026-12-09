@@ -9,11 +9,19 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { line45Of, type ReturnAccessor } from "../2555/results.js";
+import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
 import type { Form7206FilingInfo, SelfEmployedHealthPlan } from "./filingInfo.js";
 import { businessPlanLines, sCorporationPlanLines, type Form7206Lines } from "./lines.js";
 
 export type Form7206ResultInfo = BaseFilingInfo &
-  Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">;
+  Pick<
+    Form7206FilingInfo,
+    | "form7206Plans"
+    | "form7206Line5"
+    | "form2555Filers"
+    | "scheduleSEPeople"
+    | "scheduleSECopyIndex"
+  >;
 
 type Result<T> = T | Unsupported | undefined;
 
@@ -24,14 +32,26 @@ const SCHEDULE_1_LINE_16 = "schedule-1.1.line.16";
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && (value as Unsupported).unsupported === true;
 
-/* Line 7's Schedule 1 line 15: 0 when Schedule SE does not file; undefined while it waits. */
+/*
+ * Line 7's deductible SE tax for the plan's owner: 0 when Schedule SE does not
+ * file or the plan's owner files no Schedule SE; undefined while it waits. When
+ * scheduleSEPeople is present, reads the owner's own Schedule SE line 13
+ * (schedule-se/copies.ts) so each spouse's Form 7206 allocates only their own
+ * deductible SE tax on a joint return; falls back to Schedule 1 line 15 otherwise.
+ */
 function selfEmploymentTaxDeduction(
+  plan: SelfEmployedHealthPlan,
   form: ReturnAccessor,
   info: Form7206ResultInfo,
-): number | undefined {
+): Result<number> {
   const files = info.mustFile?.["schedule-se"]?.value;
   if (files === false) return 0;
   if (files === undefined) return undefined;
+  if (info.scheduleSEPeople !== undefined) {
+    const filers = filersOf(info);
+    if (!filers.some((person) => person.owner === plan.owner)) return 0;
+    return lineOfPerson(form, info, plan.owner, "0.line.13");
+  }
   return numberOrBlank(form[SCHEDULE_1_LINE_15]);
 }
 
@@ -79,9 +99,10 @@ export function planLines(
       line12: foreign.amount,
     });
   }
-  const line15 = selfEmploymentTaxDeduction(form, info);
-  const line5 = info.form7206Line5;
-  if (plan.line4 === undefined || line5 === undefined || line15 === undefined) return undefined;
+  const line15 = selfEmploymentTaxDeduction(plan, form, info);
+  if (line15 === undefined || isGap(line15)) return line15;
+  const line5 = plan.line5 ?? info.form7206Line5;
+  if (plan.line4 === undefined || line5 === undefined) return undefined;
   return businessPlanLines({
     premiums: plan.premiums,
     line4: plan.line4,

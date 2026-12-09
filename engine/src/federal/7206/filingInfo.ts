@@ -1,6 +1,7 @@
 import type { HealthPlanBusinessKind } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form2555FilingInfo } from "../2555/filingInfo.js";
+import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import type { PremiumLines } from "./lines.js";
 
 /*
@@ -20,6 +21,8 @@ export interface SelfEmployedHealthPlan {
   premiums: PremiumLines;
   /* Line 4, whole dollars; undefined while the business's line 31 or the farm's line 34 waits. */
   line4?: number;
+  /* Line 5, whole dollars: the plan owner's Schedule C and F profits; undefined while one waits. */
+  line5?: number;
   /* Line 11, whole dollars: W-2 box 5 from the S corporation. */
   line11?: number;
   /* Line 9: a stated amount (cents kept), or all of Schedule 1 line 16. */
@@ -30,7 +33,10 @@ export interface SelfEmployedHealthPlan {
 }
 
 export interface Form7206FilingInfo
-  extends BaseFilingInfo, Pick<Form2555FilingInfo, "form2555Filers"> {
+  extends
+    BaseFilingInfo,
+    Pick<Form2555FilingInfo, "form2555Filers">,
+    Pick<ScheduleSEFilingInfo, "scheduleSEPeople" | "scheduleSECopyIndex"> {
   /* Every plan, in fact order; undefined with none. Each is one Form 7206 when the form files. */
   form7206Plans?: SelfEmployedHealthPlan[];
   /* Line 5: the taxpayer's Schedule C and F profits, whole dollars; undefined while one waits. */
