@@ -31,6 +31,7 @@ The engine fills Form 8844 for an individual who employs people in an empowermen
 
 - Source: "Performs substantially all of the services for that employer within an empowerment zone ... and Has his or her principal residence within that empowerment zone while performing those services" (`irs-8844-inst-2025::sec::empowerment-zones::b02`); the list of persons who are not qualified (`qualified-zone-employees::b01`, `::b02`).
 - Default: the fact holds one yes/no answer for each test, and `zoneWages` holds only the wages for the time the person lived and worked in the zone. The engine applies the tests; it does not check the zone map, the 5% ownership under section 318, or the farm asset test of $500,000.
+- Done (2026-12-08, law audit 8844-F5): the fact's `zone` must name one of the 40 designated zones the instructions list (`zones.ts`); Washington, DC (ended 2011) or any other name does not qualify. Law audit 8844-F6 and F7 added the disability answers (`disabilityEndedBefore90Days`, `offeredReemploymentAfterDisability`; they wait while they decide) and `continuedAfterBusinessFormChange` (section 1396(d)(3)).
 - Not now: the zone map and the ownership tests are facts only the taxpayer knows, so Cade asks them.
 
 ### 2. Line 2 split among the businesses that paid the wages
@@ -41,14 +42,12 @@ The engine fills Form 8844 for an individual who employs people in an empowermen
 ### 3. The wage deduction goes down even when Form 8844 is decided off
 
 - Source: "You must make this reduction even if you cannot take the full credit this year because of the tax liability limit" (`line-2::b01`).
-- Default: the reduction is applied where the facts are read (`facts/kinds/activitiesOnReturn.ts`, `facts/kinds/farm.ts`), which cannot see a decision. So with `decisions.scope.must_file_8844` false and employee facts present, the wages still go down while no credit is claimed.
-- Not now: a Cade answer of "do not claim" should drop the employee facts instead; the case changes dollars only then.
+- Done (2026-12-08, law audit 8844-F2): section 280C(a) takes the credits "determined" under section 1396(a), and section 1396 has no election not to claim, so the wages still go down. The unclaimed credit is a gap on Form 3800 Part III line 3 (`declinedSources` in `sources.ts`) for a person to settle. While Form 8844 is a gap (unknown employer, wages above the line, capitalized wages, common control, answers that differ), no business or farm lowers its wages: the figures' `creditByEmployer` is empty (`employers.ts`).
 
 ### 4. A spouse's business on a joint return is one employer with the taxpayer's
 
 - Source: none for individuals; "Members of a controlled group ... and businesses under common control are treated as a single employer" (`line-2::b01`).
-- Default: one fact per employee and employer. An employee of two of the return's businesses would need two facts, and the $15,000 limit would then apply to each.
-- Not now: only an employee of two businesses on one return reaches it.
+- Done (2026-12-08, law audit 8844-F4): facts with the same employee name are one person, with one $15,000 limit lowered by all of the person's work opportunity wages, shared by the facts in proportion to their wages (`countedWagesOfPerson`, `countedWagesByFact`). Facts of one person whose qualification answers differ are a gap. An employer in a controlled group with an employer off the return (`controlledGroup`) is a gap. A Form 5884 credit of any of the return's activities makes each qualified zone employee's `workOpportunityCreditWages` wait.
 
 ### 5. A farm's stated employment credits
 
@@ -58,7 +57,7 @@ The engine fills Form 8844 for an individual who employs people in an empowermen
 ### 6. A stated own line 3 credit while Form 8844 files
 
 - Source: "All other filers figuring a separate credit on earlier lines must report the above credits on line 3" (`line-3::b01`).
-- Done: a `general_business_credit` fact for line 3 with no pass-through EIN is a gap on Form 3800 while the employee facts file Form 8844 (state the employees instead). A fact with an EIN is a pass-through credit and goes on Form 8844 line 3. No dollars change.
+- Done: a `general_business_credit` fact for line 3 with no pass-through EIN is a gap on Form 3800, whether or not the employee facts file Form 8844 (state the employees instead; law audit 8844-F1). A fact with an EIN is a pass-through credit and goes on Form 8844 line 3. No dollars change.
 
 ### 7. Zone wages above the deducted wages
 

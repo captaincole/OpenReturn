@@ -76,7 +76,10 @@ function wagesAboveDeduction(
 ): boolean {
   const byEmployer = new Map<string, number>();
   for (const { key, value } of employees) {
-    byEmployer.set(value.employerKey, (byEmployer.get(value.employerKey) ?? 0) + (counted.get(key) ?? 0));
+    byEmployer.set(
+      value.employerKey,
+      (byEmployer.get(value.employerKey) ?? 0) + (counted.get(key) ?? 0),
+    );
   }
   return [...byEmployer].some(([key, wages]) => wages > deductedWagesOf(facts, key));
 }

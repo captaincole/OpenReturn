@@ -64,7 +64,10 @@ function withoutParenthetical(text: string): string {
 /* Lower case, one space between words, no space around a slash. */
 function comparable(name: string): string {
   const words = withoutParenthetical(name).toLowerCase().split(" ").filter(Boolean).join(" ");
-  return words.split("/").map((part) => part.trim()).join("/");
+  return words
+    .split("/")
+    .map((part) => part.trim())
+    .join("/");
 }
 
 const DESIGNATED = new Set(EMPOWERMENT_ZONES.map(comparable));
