@@ -85,6 +85,18 @@ export function railroadAmountsOf(w2: W2FactValue): RailroadW2Amounts {
 }
 
 /*
+ * A W-2's box 14 "RRTA compensation" for a form line that adds it to social
+ * security wages (Form 4137 line 8, Schedule SE line 8a): 0 for an ordinary
+ * W-2, the amount for a railroad W-2, undefined when a railroad W-2 has no
+ * entry the engine reads as RRTA compensation (the line waits and the W-2 is
+ * asked again). Each form applies its own cap.
+ */
+export function rrtaCompensationOf(w2: W2FactValue): number | undefined {
+  if (!isRailroadW2(w2)) return 0;
+  return railroadAmountsOf(w2).compensation;
+}
+
+/*
  * The return's railroad amounts, in dollars and cents. compensation (line 14)
  * and additionalMedicareTax (line 23) are undefined when no W-2 is a railroad
  * W-2 and no Form CT-2 was filed: "If you (and your spouse if filing a joint

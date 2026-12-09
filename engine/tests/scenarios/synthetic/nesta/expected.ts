@@ -82,15 +82,15 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 18 — Total Additional Medicare Tax. Add lines 7, 13, and 17
       "form-8959.0.line.18_total_additional_medicare_tax": 1890,
       // Line 19 — Medicare tax withheld from Form W-2, box 6
-      "form-8959.0.line.19_medicare_tax_withheld": 7835,
+      "form-8959.0.line.19_medicare_tax_withheld": 7863,
       // Line 20 — Enter the amount from line 1
       "form-8959.0.line.20_medicare_wages_from_line1": 410000,
       // Line 21 — Multiply line 20 by 1.45% (0.0145). Regular Medicare tax withholding on Medicare
       "form-8959.0.line.21_regular_medicare_tax_on_wages": 5945,
       // Line 22 — Subtract line 21 from line 19. If zero or less, enter -0-. Additional Medicare T
-      "form-8959.0.line.22_additional_medicare_tax_withholding_wages": 1890,
+      "form-8959.0.line.22_additional_medicare_tax_withholding_wages": 1918,
       // Line 24 — Total Additional Medicare Tax withholding. Add lines 22 and 23
-      "form-8959.0.line.24_total_additional_medicare_tax_withholding": 1890,
+      "form-8959.0.line.24_total_additional_medicare_tax_withholding": 1918,
     },
   },
   "form-1040": {
@@ -132,13 +132,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 25b — Federal income tax withheld from Form(s) 1099
       "form-1040.line.25b": 12000,
       // Line 25c — Federal income tax withheld from other forms (see instructions)
-      "form-1040.line.25c": 1890,
+      "form-1040.line.25c": 1918,
       // Line 25d — Add lines 25a through 25c
-      "form-1040.line.25d": 108890,
+      "form-1040.line.25d": 108918,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
-      "form-1040.line.33": 108890,
+      "form-1040.line.33": 108918,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 116001,
+      "form-1040.line.37": 115973,
     },
   },
 };

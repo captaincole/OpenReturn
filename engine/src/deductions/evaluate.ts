@@ -115,8 +115,9 @@ function investmentInterest(info: FilingInfo, forms: Forms): number | undefined 
 }
 
 /*
- * A 1098 over the acquisition-debt limit is for the CPA (Pub. 936 is not
- * modeled); one still missing its principal or date is open, with those keys.
+ * A 1098 over the acquisition-debt limit is for the CPA here: the Pub. 936
+ * Table 1 balances are asked in the return's conversation (Schedule A's
+ * missing inputs). One still missing its principal or date is open, with those keys.
  */
 function mortgageForCpa(info: FilingInfo, stated: Map<string, unknown>): boolean {
   if (!info.mortgageInterestWaits) return false;
@@ -259,12 +260,15 @@ function comparisonOf(
     standard === undefined || disasterLoss === undefined ? undefined : standard + disasterLoss;
   if (agi === undefined || !info.filingStatus || federalStandard === undefined) return undefined;
   /*
-   * A loan over the debt limit leaves line 17 blank until the CPA figures it.
+   * A loan over the debt limit leaves line 17 blank until its Pub. 936 Table 1 balances are stated.
    * The comparison counts the 1098's full interest, the most the line can be:
    * it runs the forms with the principal under the limit.
    */
   const bound: Changes = items.some((state) => state.status === "for_cpa")
-    ? { [MORTGAGE_KEYS.outstandingPrincipalForm1098]: 0 }
+    ? {
+        [MORTGAGE_KEYS.outstandingPrincipalForm1098]: 0,
+        [MORTGAGE_KEYS.principalNotForm1098]: 0,
+      }
     : {};
   /*
    * California's standard deduction takes the California filing status (an

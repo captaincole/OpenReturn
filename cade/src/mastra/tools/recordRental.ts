@@ -197,6 +197,18 @@ export const recordRental = createTool({
       .nonnegative()
       .optional()
       .describe("A short-term or vacation rental: the average stay of a customer, in days"),
+    significantPersonalServices: z
+      .boolean()
+      .optional()
+      .describe(
+        "An average stay of 8 to 30 days: people provided significant services to the guests (daily cleaning, meals, a concierge), not just cleaning between stays",
+      ),
+    rentalActivityException: z
+      .enum(["extraordinary_services", "incidental", "business_hours", "owner_capacity"])
+      .optional()
+      .describe(
+        "Only when one applies: guests use the property incidentally to extraordinary services (extraordinary_services); the rent is under 2% of the property's basis or value and the property is held for investment or used in the owner's business (incidental); it is open during business hours for nonexclusive use (business_hours); it is provided to the owner's partnership, S corporation or joint venture as an owner (owner_capacity)",
+      ),
     disposedOfEntirely: z
       .boolean()
       .optional()

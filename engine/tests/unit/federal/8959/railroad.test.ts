@@ -12,6 +12,7 @@ import {
   MISSING_WITHHOLDING_GAP,
   isRailroadW2,
   railroadTotals,
+  rrtaCompensationOf,
 } from "../../../../src/federal/8959/railroad.js";
 
 const w2 = (box14: W2FactValue["box14"], box5?: number): W2FactValue => ({
@@ -110,5 +111,21 @@ describe("Form 8959 railroad W-2s", () => {
     const totals = railroadTotals([railroad(100000.4, 0.4), railroad(100000.4, 0.4)]);
     expect(totals.compensation).toBeCloseTo(200000.8, 6);
     expect(totals.additionalMedicareTax).toBeCloseTo(0.8, 6);
+  });
+});
+
+describe("rrtaCompensationOf: box 14 RRTA compensation for Form 4137 line 8 and Schedule SE line 8a", () => {
+  it("is 0 for an ordinary W-2", () => {
+    expect(rrtaCompensationOf(w2([{ label: "CA SDI", amount: 100 }], 90000))).toBe(0);
+    expect(rrtaCompensationOf(w2(undefined, 90000))).toBe(0);
+  });
+
+  it("is the uncapped amount for a railroad W-2; each form applies its own cap", () => {
+    expect(rrtaCompensationOf(railroad(50000))).toBe(50000);
+    expect(rrtaCompensationOf(railroad(240000, 360))).toBe(240000);
+  });
+
+  it("is undefined for a railroad W-2 with no RRTA compensation entry", () => {
+    expect(rrtaCompensationOf(w2([{ label: "Tier 1 tax", amount: 1000 }]))).toBeUndefined();
   });
 });

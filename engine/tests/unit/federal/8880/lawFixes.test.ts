@@ -233,6 +233,7 @@ describe("8880-F2: filing resolver uses settled Form 1040 line 11a", () => {
       rentsReceived: 1000,
       expenses: { insurance: 2000 },
       averageCustomerUseDays: 10,
+      significantPersonalServices: false,
       allInvestmentAtRisk: true,
       activeParticipation: true,
       priorYearUnallowedLoss: 0,

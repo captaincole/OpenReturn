@@ -9,6 +9,8 @@ import { dwellingUseOf } from "./dwellingUse.js";
 
 /* irs-8582-inst-2025::sec::rental-activities::b01, exception 1a: an average customer use of 7 days or less. */
 const SHORT_STAY_DAYS = 7;
+/* Exception 1b: 30 days or less with significant personal services. */
+const SERVICED_STAY_DAYS = 30;
 
 /* A yes/no answer, or undefined while it is unstated. */
 export const booleanFact = (value: unknown) => (typeof value === "boolean" ? value : undefined);
@@ -21,16 +23,23 @@ export const spousePropertiesOnReturn = (status: string | undefined) =>
   status === undefined || status === "married_filing_jointly";
 
 /*
- * Real estate only. rental-activities::b01: an average period of customer use of
- * 7 days or less is not a rental activity (exception 1a). Undefined while a
- * short-term rental's average is unstated. Exception 1b (30 days or less with
- * significant personal services) and exceptions 2–5 have no facts: they are
- * taken not to apply.
+ * Real estate only. "If you meet any of the five exceptions below, the rental
+ * of the property isn't treated as a rental activity"
+ * (irs-8582-inst-2025::sec::rental-activities::b01): an average period of
+ * customer use of 7 days or less (1a), or of 30 days or less with significant
+ * personal services (1b), or one of exceptions 2 to 5 (the stated
+ * rentalActivityException; absent, none applies). Undefined while a
+ * short-term rental's average is unstated, or while an average of 8 to 30 days
+ * has no answer on the services.
  */
 export function isRentalActivity(value: RentalFactValue): boolean | undefined {
+  if (value.rentalActivityException !== undefined) return false;
   const days = value.averageCustomerUseDays;
   if (days === undefined) return value.propertyType === "vacation_short_term" ? undefined : true;
-  return days > SHORT_STAY_DAYS;
+  if (days <= SHORT_STAY_DAYS) return false;
+  if (days > SERVICED_STAY_DAYS) return true;
+  const services = value.significantPersonalServices;
+  return services === undefined ? undefined : !services;
 }
 
 /*

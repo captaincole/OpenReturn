@@ -22,79 +22,9 @@ import { mortgageCreditReduction, type MortgageCreditReduction } from "../8396/r
 import { receivedOnReturn } from "../passThrough/receipts.js";
 import type { ScheduleAFilingInfo } from "./filingInfo.js";
 import { giftLimitAnswers, giftLimitInputs } from "./giftCategories.js";
+import { deductiblePart, homeMortgageLimit, type MortgageLimit } from "./homeMortgageLimit.js";
 import { line8Answers, line8bAnswers } from "./line8Inputs.js";
 import { stateIncomeTaxAnswers, stateLocalIncomeTaxPaid } from "./stateIncomeTax.js";
-
-/*
- * irs-1040sa-inst-2025::sec::line-8::b03: interest is deductible on up to
- * $750,000 of qualifying debt taken out after December 15, 2017 ($375,000
- * married filing separately), $1,000,000 ($500,000) for earlier loans.
- */
-const POST_2017_DEBT_LIMIT = 750000;
-const PRE_2018_DEBT_LIMIT = 1000000;
-const LIMIT_DATE = { year: 2017, month: 12, day: 15 };
-
-/* MM/DD/YYYY as the Form 1098 prints box 3, or YYYY-MM-DD; false when missing or unreadable. */
-function originatedOnOrBefore(date: string | undefined, cutoff: typeof LIMIT_DATE): boolean {
-  if (date === undefined) return false;
-  const iso = date.includes("-");
-  const parts = date
-    .trim()
-    .split(iso ? "-" : "/")
-    .map(Number);
-  if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part))) return false;
-  const [month, day, year] = (iso ? [parts[1], parts[2], parts[0]] : parts) as [
-    number,
-    number,
-    number,
-  ];
-  if (year !== cutoff.year) return year < cutoff.year;
-  if (month !== cutoff.month) return month < cutoff.month;
-  return day <= cutoff.day;
-}
-
-/*
- * irs-1040sa-inst-2025::sec::line-8a::b01: line 8a takes the Form 1098 interest
- * and points unless a limit applies; then Pub. 936 figures the deductible part,
- * which the engine does not model. The outstanding principal (box 2) says
- * whether the limit applies: within it the interest; over it the line waits
- * (`limited`); between the two limits the origination date decides, so it is
- * asked when missing.
- */
-interface MortgageLimit {
-  interest: number | undefined;
-  limited: boolean;
-  /* Box 3 is needed: the principal is over the post-2017 limit and within the earlier one. */
-  originationDateNeeded: boolean;
-}
-
-export function mortgageInterestWithinLimit(
-  inputs: ResolverInputs,
-  interestAndPoints: number | undefined,
-  principal: number | undefined,
-): MortgageLimit {
-  const none = { interest: undefined, limited: false, originationDateNeeded: false };
-  if (interestAndPoints === undefined) return none;
-  /* No interest (a renter's 0) has no debt to limit: the line is 0 with no principal. */
-  if (interestAndPoints <= 0)
-    return { interest: interestAndPoints, limited: false, originationDateNeeded: false };
-  if (principal === undefined) return none;
-  const separate =
-    inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_separately";
-  const share = separate ? 2 : 1;
-  const originated = text(inputs, MORTGAGE_KEYS.originationDateForm1098);
-  const earlierLoan = originatedOnOrBefore(originated, LIMIT_DATE);
-  const limit = (earlierLoan ? PRE_2018_DEBT_LIMIT : POST_2017_DEBT_LIMIT) / share;
-  const inBand =
-    principal > POST_2017_DEBT_LIMIT / share && principal <= PRE_2018_DEBT_LIMIT / share;
-  if (principal <= limit)
-    return { interest: interestAndPoints, limited: false, originationDateNeeded: false };
-  return {
-    interest: undefined,
-    limited: !(inBand && originated === undefined),
-    originationDateNeeded: inBand && originated === undefined,
-  };
-}
 
 /*
  * Line 8a with Form 8396: the deductible interest less Form 8396 line 3
@@ -205,10 +135,8 @@ function itemizerAnswers(
           ),
         }
       : {}),
-    /* Box 3 decides the limit for a loan between $750,000 and $1,000,000. */
-    ...(mortgage.originationDateNeeded
-      ? { [MORTGAGE_KEYS.originationDateForm1098]: undefined }
-      : {}),
+    /* Box 3 between $750,000 and $1,000,000; the line 8b loans' principal; Pub. 936 Table 1. */
+    ...mortgage.asks,
     /* Form 8396 line 3 comes off line 8a: the certificate is needed with a credit to use. */
     ...(credit.waits ? { [MORTGAGE_CREDIT_KEYS.certificate]: undefined } : {}),
     ...line8bAnswers(inputs),
@@ -273,11 +201,10 @@ export function resolveScheduleAInfo(inputs: ResolverInputs): ScheduleAFilingInf
     loss,
   );
   const interestForm1098 = num(inputs, MORTGAGE_KEYS.interestForm1098);
-  const principalForm1098 = num(inputs, MORTGAGE_KEYS.outstandingPrincipalForm1098);
-  const mortgage = mortgageInterestWithinLimit(inputs, interestForm1098, principalForm1098);
+  const mortgage = homeMortgageLimit(inputs);
   const credit = mortgageCreditReduction(inputs);
-  const credited = lessMortgageCredit(mortgage.interest, credit);
-  const line8 = line8Answers(inputs);
+  const credited = lessMortgageCredit(deductiblePart(interestForm1098, mortgage.share), credit);
+  const limitWaits = mortgage.share === undefined;
   return {
     mustFile: { "schedule-a": resolution },
     /* The increased standard deduction prints no itemized line, so it asks none of their answers. */
@@ -292,15 +219,20 @@ export function resolveScheduleAInfo(inputs: ResolverInputs): ScheduleAFilingInf
     realEstateTaxes: num(inputs, "state_local_tax.real_estate"),
     personalPropertyTaxes: num(inputs, "state_local_tax.personal_property"),
     mortgageInterestForm1098: credited.interest,
-    /* A loan the line 8 box names is for Pub. 936, like one over the limit: the comparison leaves it to the CPA. */
+    mortgageLimitShare: mortgage.share,
+    /* A stated interest whose deductible part waits for the limit's answers or the credit. */
     mortgageInterestWaits:
-      (interestForm1098 !== undefined && mortgage.interest === undefined) ||
-      credited.waits ||
-      line8.mixedUseGap !== undefined,
+      (limitWaits &&
+        (interestForm1098 !== undefined ||
+          num(inputs, MORTGAGE_KEYS.interestNotForm1098) !== undefined)) ||
+      credited.waits,
     mortgageCreditGap: credited.gap,
-    ...line8,
-    mortgageInterestNotForm1098: num(inputs, MORTGAGE_KEYS.interestNotForm1098),
-    pointsNotForm1098: num(inputs, MORTGAGE_KEYS.pointsNotForm1098),
+    ...line8Answers(inputs),
+    mortgageInterestNotForm1098: deductiblePart(
+      num(inputs, MORTGAGE_KEYS.interestNotForm1098),
+      mortgage.share,
+    ),
+    pointsNotForm1098: deductiblePart(num(inputs, MORTGAGE_KEYS.pointsNotForm1098), mortgage.share),
     giftsCashCheck: num(inputs, "charitable.cash"),
     passThroughCharitable: receivedOnReturn(inputs, "schedule_a_line_11"),
     giftsOtherThanCash: giftsOtherThanCash(inputs),

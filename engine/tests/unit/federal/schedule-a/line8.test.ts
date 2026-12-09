@@ -11,8 +11,6 @@ import { evaluateDeductions } from "../../../../src/deductions/evaluate.js";
 import { MORTGAGE_KEYS } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import {
-  MIXED_USE_GAP,
-  mixedUseGap,
   proceedsNotAllForHome,
   sellerLine,
   SHARED_FORM_1098_GAP,
@@ -56,14 +54,6 @@ describe("pure rules", () => {
     expect(proceedsNotAllForHome(undefined, undefined)).toBe(false);
   });
 
-  it("leaves line 8a to Pub. 936 only for a Form 1098 loan with interest", () => {
-    expect(mixedUseGap(4180, true)).toBe(MIXED_USE_GAP);
-    expect(mixedUseGap(0, true)).toBeUndefined();
-    expect(mixedUseGap(undefined, true)).toBeUndefined();
-    expect(mixedUseGap(4180, false)).toBeUndefined();
-    expect(mixedUseGap(4180, undefined)).toBeUndefined();
-  });
-
   it("prints the seller line only with all three answers", () => {
     const seller = { name: "A Seller", identifyingNumber: "00-0000001", address: "1 Main St" };
     expect(sellerLine(seller)).toBe("A Seller, 00-0000001, 1 Main St");
@@ -73,45 +63,51 @@ describe("pure rules", () => {
 });
 
 describe("the line 8 box", () => {
-  it("is checked for falendre: her uncle's loan went partly to a car", () => {
+  it("is checked for falendre: her uncle's loan went partly to a car (Table 1, 0.961)", () => {
     const { value } = evaluate(base);
     expect(value("line.8_home_mortgage_partial_use_checkbox")).toBe(true);
-    expect(value("line.8a_mortgage_interest_form1098")).toBe(4180);
-    expect(value("line.17_total_itemized_deductions")).toBe(32750);
+    expect(value("line.8a_mortgage_interest_form1098")).toBe(4017);
+    expect(value("line.8b_mortgage_interest_not_form1098")).toBe(15107);
+    expect(value("line.17_total_itemized_deductions")).toBe(32524);
   });
 
-  it("is unchecked with neither answer, and no line changes", () => {
-    const facts = base.facts.filter(
-      (row) =>
-        row.key !== MORTGAGE_KEYS.otherProceedsNotAllForHome &&
-        row.key !== MORTGAGE_KEYS.form1098ProceedsNotAllForHome,
-    );
+  it("is unchecked with neither answer: within the limits every dollar counts", () => {
+    const facts = [
+      ...base.facts.filter(
+        (row) =>
+          row.key !== MORTGAGE_KEYS.otherProceedsNotAllForHome &&
+          row.key !== MORTGAGE_KEYS.form1098ProceedsNotAllForHome,
+      ),
+      {
+        ...base.facts.find((row) => row.key === MORTGAGE_KEYS.interestForm1098)!,
+        key: MORTGAGE_KEYS.principalNotForm1098,
+        value: 230000,
+      },
+    ];
     const { value, missing } = evaluate(base, facts);
     expect(value("line.8_home_mortgage_partial_use_checkbox")).toBe(false);
-    expect(value("line.8e_total_mortgage_interest_points")).toBe(19350);
-    expect(value("line.17_total_itemized_deductions")).toBe(32750);
+    expect(value("line.8e_total_mortgage_interest_points")).toBe(19900);
     expect(missing).not.toContain(MORTGAGE_KEYS.otherProceedsNotAllForHome);
   });
 
-  it("makes line 8a and its totals a gap for the Form 1098 loan (Pub. 936)", () => {
-    const { value, gap } = evaluate(
+  it("asks Table 1 for the Form 1098 loan with the box checked, instead of a gap", () => {
+    const facts = base.facts.filter((row) => row.key !== MORTGAGE_KEYS.averageBalanceAllMortgages);
+    const { value, missing } = evaluate(
       base,
-      withValue(MORTGAGE_KEYS.form1098ProceedsNotAllForHome, true),
+      facts.map((row) =>
+        row.key === MORTGAGE_KEYS.form1098ProceedsNotAllForHome ? { ...row, value: true } : row,
+      ),
     );
     expect(value("line.8_home_mortgage_partial_use_checkbox")).toBe(true);
-    for (const line of [
-      "line.8a_mortgage_interest_form1098",
-      "line.8e_total_mortgage_interest_points",
-      "line.10_total_interest",
-      "line.17_total_itemized_deductions",
-    ]) {
-      expect(gap(line)).toBe(MIXED_USE_GAP);
-    }
-    expect(value("line.8b_mortgage_interest_not_form1098")).toBe(15170);
+    expect(missing).toContain(MORTGAGE_KEYS.averageBalanceAllMortgages);
+    expect(value("line.8a_mortgage_interest_form1098")).toBeUndefined();
+    expect(value("line.17_total_itemized_deductions")).toBeUndefined();
   });
 
-  it("hands the Form 1098 loan to the CPA in the itemize-or-standard comparison", () => {
-    const facts = withValue(MORTGAGE_KEYS.form1098ProceedsNotAllForHome, true);
+  it("hands a loan waiting for Table 1 to the CPA in the itemize-or-standard comparison", () => {
+    const facts = withValue(MORTGAGE_KEYS.form1098ProceedsNotAllForHome, true).filter(
+      (row) => row.key !== MORTGAGE_KEYS.averageBalanceAllMortgages,
+    );
     const { items } = evaluateDeductions({
       taxYear: base.taxYear,
       facts,
@@ -182,7 +178,7 @@ describe("the seller next to line 8b", () => {
       withValue(MORTGAGE_KEYS.interestOnOtherPersonsForm1098, true),
     );
     expect(gap("line.8b_seller_name_address")).toBe(SHARED_FORM_1098_GAP);
-    expect(value("line.8b_mortgage_interest_not_form1098")).toBe(15170);
-    expect(value("line.17_total_itemized_deductions")).toBe(32750);
+    expect(value("line.8b_mortgage_interest_not_form1098")).toBe(15107);
+    expect(value("line.17_total_itemized_deductions")).toBe(32524);
   });
 });

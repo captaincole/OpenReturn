@@ -102,8 +102,33 @@ const mortgageFacts: TaxFactRow[] = [
   fact(
     "mortgage",
     MORTGAGE_KEYS.interestNotForm1098,
-    15170,
-    "Verbal, from her payment records: $14,350 to Oren Thackeray on the seller-financed note, plus $820 of deductible interest on her uncle's loan (Pub. 936 worksheet).",
+    15720,
+    "Verbal, from her payment records: $14,350 to Oren Thackeray on the seller-financed note, plus $1,370 of interest paid to her uncle.",
+  ),
+  /* Pub. 936 Table 1: the uncle's loan went partly to a car, so the table applies (README). */
+  fact(
+    "mortgage",
+    MORTGAGE_KEYS.averageBalanceGrandfathered,
+    0,
+    "Verbal: no loan on the home from before October 14, 1987.",
+  ),
+  fact(
+    "mortgage",
+    MORTGAGE_KEYS.averageBalanceAcquisitionBefore2018,
+    0,
+    "Verbal: she bought the home in 2023; no loan from before December 16, 2017.",
+  ),
+  fact(
+    "mortgage",
+    MORTGAGE_KEYS.averageBalanceAcquisitionAfter2017,
+    282700,
+    "Lender and note statements, monthly balances averaged: seller note $205,000, credit union loan $59,700, the roof part of her uncle's loan $18,000.",
+  ),
+  fact(
+    "mortgage",
+    MORTGAGE_KEYS.averageBalanceAllMortgages,
+    294200,
+    "Lender and note statements, monthly balances averaged: seller note $205,000, credit union loan $59,700, her uncle's loan $29,500.",
   ),
   fact(
     "mortgage",
