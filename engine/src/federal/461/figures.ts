@@ -45,7 +45,8 @@ export function line4Source(form: Read, info: Info): number | null | undefined |
   const value = numberOrBlank(line);
   if (value !== undefined) return value;
   const casualty = scheduleOneLine4FromForm4684(info);
-  const sends = files(info, "form-4797") || casualty.amount !== undefined || casualty.waits;
+  const form4797Sends = info.form461?.form4797SendsLine4 ?? files(info, "form-4797");
+  const sends = form4797Sends || casualty.amount !== undefined || casualty.waits;
   if (!sends) return null;
   return isUnsupported(line) ? line : undefined;
 }

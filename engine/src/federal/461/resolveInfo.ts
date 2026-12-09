@@ -54,6 +54,25 @@ function form4797Gap(inputs: ResolverInputs): string | undefined {
     : `Schedule 1 line 4 (Form 461 line 4) is not known: Form 4797: ${gap}`;
 }
 
+/*
+ * True when Form 4797 files and sends (or may send) a Schedule 1 line 4 amount:
+ * a Part II ordinary gain/loss (line 18b), a waiting answer, a passive-loss
+ * limit that can change line 18b at evaluation, or a gap. False when Form 4797
+ * has only a Part I/III section 1231 gain going to Schedule D line 11.
+ */
+function form4797SendsLine4(inputs: ResolverInputs): boolean {
+  const info = resolve4797Info(inputs);
+  if (!decided(info, "form-4797")) return false;
+  return (
+    info.form4797?.line18b !== undefined ||
+    info.form4797?.waitsForLine8 === true ||
+    info.form4797PassiveLimit !== undefined ||
+    info.form4797Gap !== undefined ||
+    info.form4797SummaryGap !== undefined ||
+    info.form4797IncomeGap !== undefined
+  );
+}
+
 /* Line 6 is Schedule 1 line 6 (irs-461-inst-2025::sec::line-6::b01): a gap when a farm's line 34 is one. */
 function scheduleFGap(inputs: ResolverInputs): string | undefined {
   const joint = filingStatusOf(inputs) === "married_filing_jointly";
@@ -100,6 +119,7 @@ export function form461Figures(inputs: ResolverInputs): {
       nonbusinessColumns: properties.kind === "sorted" ? properties.value : undefined,
       k1Nonbusiness: k1.kind === "sorted" ? k1.value : undefined,
       businessLosses: businessLossesOnReturn(inputs, onPartI, receipts, rentalAnswer),
+      form4797SendsLine4: form4797SendsLine4(inputs),
       gaps: lineGaps(inputs),
     },
     missing,

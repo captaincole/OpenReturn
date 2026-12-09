@@ -5,6 +5,10 @@ import {
   maskKey,
   SIMPLE_FACT_KEYS,
 } from "../../../../scripts/compareFiled/support.js";
+import {
+  makeEducationCreditStudentFactKey,
+  makeForm1098TFactKey,
+} from "../../../../src/facts/index.js";
 import { jordanScenario } from "../../../scenarios/jordan/index.js";
 import type { Scenario } from "../../../types.js";
 
@@ -41,6 +45,28 @@ describe("checkSupport", () => {
       "unknown_fact account.<name>.k1",
       "out_of_scope decisions.scope.ca_residency",
     ]);
+  });
+
+  it("accepts Form 1098-T and Form 8863 student facts without flagging unknown_fact", () => {
+    const scenario: Scenario = {
+      ...jordanScenario,
+      facts: [
+        ...jordanScenario.facts,
+        {
+          ...jordanScenario.facts[0],
+          category: "education",
+          key: makeForm1098TFactKey("state-university", "alex"),
+          value: { institutionName: "State University", box1: 4500 },
+        },
+        {
+          ...jordanScenario.facts[0],
+          category: "education",
+          key: makeEducationCreditStudentFactKey("alex"),
+          value: { credit: "aotc", studentName: "Alex Example", form1098TKeys: [] },
+        },
+      ],
+    };
+    expect(checkSupport(scenario, MODELED)).toEqual([]);
   });
 
   it("masks names in keys", () => {

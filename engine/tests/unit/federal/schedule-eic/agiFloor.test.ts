@@ -3,7 +3,11 @@
 import { describe, expect, it } from "vitest";
 import {
   ADJUSTMENT_KEYS,
+  FEDERAL_RETURN_KEYS,
   makeBusinessFactKey,
+  makeInterestFactKey,
+  makeRetirementDistributionFactKey,
+  makeSelfEmployedHealthPlanFactKey,
   makeW2FactKey,
 } from "../../../../src/facts/index.js";
 import { agiFloor } from "../../../../src/federal/schedule-eic/possible.js";
@@ -36,5 +40,45 @@ describe("agiFloor", () => {
     const value = floor([w2, business(10000)])!;
     expect(value).toBeGreaterThan(39000);
     expect(value).toBeLessThan(40000);
+  });
+  it("counts taxable pension and IRA distributions, subtracting stated QCDs", () => {
+    const pension = {
+      key: makeRetirementDistributionFactKey("state-plan", "pension"),
+      category: "retirement",
+      value: { owner: "taxpayer", box1: 25000, box2a: 25000, box7: "7", box7IraSepSimple: false },
+    };
+    const ira = {
+      key: makeRetirementDistributionFactKey("custodian", "ira"),
+      category: "retirement",
+      value: { owner: "taxpayer", box1: 15000, box2a: 15000, box7: "7", box7IraSepSimple: true },
+    };
+    const qcd = { key: FEDERAL_RETURN_KEYS.qcdTaxpayer, category: "retirement", value: 4000 };
+    expect(floor([w2, pension, ira])).toBe(70000);
+    expect(floor([w2, pension, ira, qcd])).toBe(66000);
+  });
+  it("keeps the IRA floor at 0 when a code-Y QCD distribution is present", () => {
+    const qcdIra = {
+      key: makeRetirementDistributionFactKey("custodian", "qcd"),
+      category: "retirement",
+      value: { owner: "taxpayer", box1: 12000, box2a: 12000, box7: "7Y", box7IraSepSimple: true },
+    };
+    expect(floor([w2, qcdIra])).toBe(30000);
+  });
+  it("takes off self-employed health insurance premiums and early withdrawal penalties", () => {
+    const healthPlan = {
+      key: makeSelfEmployedHealthPlanFactKey("acme-health"),
+      category: "health_coverage",
+      value: {
+        description: "Individual PPO",
+        establishedUnder: { kind: "schedule_c", factKey: makeBusinessFactKey("consulting") },
+        healthPremiums: 4200,
+      },
+    };
+    const cd = {
+      key: makeInterestFactKey("local-bank"),
+      category: "investment_income",
+      value: { payerName: "Local Bank", box1: 1000, box2: 250 },
+    };
+    expect(floor([w2, healthPlan, cd])).toBe(30000 + 1000 - 4200 - 250);
   });
 });
