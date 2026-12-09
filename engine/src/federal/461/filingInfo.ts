@@ -33,6 +33,8 @@ export interface Form461Figures {
   k1Nonbusiness?: K1Nonbusiness;
   /* The businesses with a loss on lines 2, 5, 6 and 8; undefined while one is not known. */
   businessLosses?: BusinessLoss[];
+  /* True when Form 4797 files and may send a Schedule 1 line 4 amount (line 18b, waiting, passive limit, or gap). */
+  form4797SendsLine4?: boolean;
   gaps: Form461LineGaps;
 }
 

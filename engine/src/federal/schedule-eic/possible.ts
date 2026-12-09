@@ -12,10 +12,15 @@
 import {
   ADJUSTMENT_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
+  FEDERAL_RETURN_KEYS,
   HSA_COVERAGE_KEYS,
   RENTAL_KEYS,
   businessesOnReturn,
   farmsOnReturn,
+  getDisasterRetirementFacts,
+  getSelfEmployedHealthPlanFacts,
+  hasDistributionCode,
+  hsaKeysFor,
   readRentalFacts,
   readTraditionalIraFact,
   rentalsOnReturn,
@@ -23,9 +28,9 @@ import {
   type W2FactValue,
 } from "../../facts/index.js";
 import { resolveScheduleBInfo } from "../../filingInfoResolvers.js";
-import { roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import { factsInCategory, filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.js";
-import { resolveRetirementSlots } from "../1040/retirementSlots.js";
+import { resolveRetirementSlots, retirementRows } from "../1040/retirementSlots.js";
 import { documentTaxExemptInterest } from "../1040/taxExemptInterest.js";
 import { w2WagesForLine1a } from "../1040/wageLines.js";
 import { resolve2106Info } from "../2106/resolveInfo.js";
@@ -39,6 +44,7 @@ import { resolve8889Info } from "../8889/resolveInfo.js";
 import { resolve8919Info } from "../8919/resolveInfo.js";
 import { passThroughLossFloor } from "../passThrough/items.js";
 import { booleanFact, isPassiveActivity, spousePropertiesOnReturn } from "../rentals/passive.js";
+import { earlyWithdrawalPenalty } from "../schedule-1/adjustments.js";
 import { SECTION_501C18D_CODE } from "../schedule-1/answers.js";
 import { resolveSchedule8812Info } from "../schedule-8812/resolveInfo.js";
 import type { PayerAmount } from "../schedule-b/filingInfo.js";
@@ -143,6 +149,7 @@ function businessIncomeFloor(inputs: ResolverInputs, joint: boolean): number | u
 
 /*
  * The most the stated Schedule 1 Part II answers can take off AGI: lines 16,
+ * 17 (self-employed health insurance premiums), 18 (early withdrawal penalty),
  * 19a, 24a–24i (facts/kinds/adjustments.ts), 24f from W-2 box 12 code H, and
  * line 20, at most the traditional IRA contributions.
  */
@@ -151,12 +158,17 @@ function statedAdjustmentsCeiling(inputs: ResolverInputs): number {
   const contributions = (["taxpayer", "spouse"] as const).map(
     (owner) => readTraditionalIraFact(inputs.factByKey, owner)?.contributions,
   );
+  const seHealth = getSelfEmployedHealthPlanFacts(inputs.facts).flatMap(({ value }) => [
+    value.healthPremiums,
+    ...(value.longTermCare ?? []).map((entry) => entry.premiumsPaid),
+  ]);
+  const earlyPenalty = roundDollars(earlyWithdrawalPenalty(inputs)) ?? 0;
   const codeH = factsInCategory(inputs, "wages").flatMap((row) =>
     ((row.value as W2FactValue)?.box12 ?? [])
       .filter((entry) => entry.code === SECTION_501C18D_CODE)
       .map((entry) => entry.amount),
   );
-  return sum(...amounts, ...contributions, ...codeH);
+  return sum(...amounts, ...contributions, ...seHealth, earlyPenalty, ...codeH);
 }
 
 /*
@@ -241,8 +253,40 @@ function rentalFloor(inputs: ResolverInputs): number | undefined {
 }
 
 /*
+ * Lines 4b and 5b at their least: taxable IRA and pension distributions that
+ * neither Form 8915-F, Form 8606, an HSA funding distribution nor a QCD can
+ * lower. Always at least 0 so it never inflates the lower bound.
+ */
+function retirementIncomeFloor(inputs: ResolverInputs): number {
+  if (getDisasterRetirementFacts(inputs.facts).length > 0) return 0;
+  const slots = resolveRetirementSlots(inputs).slots;
+  const hsaFunding =
+    (num(inputs, hsaKeysFor("taxpayer").fundingDistribution) ?? 0) > 0 ||
+    (num(inputs, hsaKeysFor("spouse").fundingDistribution) ?? 0) > 0;
+  const ira = slots.iraDistributions;
+  const qcd = sum(
+    num(inputs, FEDERAL_RETURN_KEYS.qcdTaxpayer),
+    num(inputs, FEDERAL_RETURN_KEYS.qcdSpouse),
+  );
+  const qcdCoded = retirementRows(inputs).some((row) => hasDistributionCode(row, ["Y"]));
+  const line4b =
+    ira?.taxable !== undefined && ira.form8606Filers === 0 && !hsaFunding && !qcdCoded
+      ? atLeast(0, roundDollars(ira.taxable) - roundDollars(qcd))
+      : 0;
+  const pension = slots.pensionDistributions;
+  const line5b =
+    slots.pensionDistributionsGap === undefined &&
+    pension?.taxableGap === undefined &&
+    pension?.taxable !== undefined
+      ? atLeast(0, roundDollars(pension.taxable))
+      : 0;
+  return sum(line4b, line5b);
+}
+
+/*
  * Line 11b's least amount: W-2 box 1 (line 1a), the taxable interest and
- * ordinary dividends (lines 2b and 3b), line 7a's least, each business's
+ * ordinary dividends (lines 2b and 3b), taxable retirement distributions
+ * (lines 4b and 5b), line 7a's least, each business's
  * least and the rentals' least (Schedule 1 line 5), less the most the
  * adjustments can be. Other income only adds, and is left out. Of Schedule 1
  * Part II the engine fills line 13 (HSA), line 15 (half of SE tax, taken off
@@ -264,6 +308,7 @@ export function agiFloor(inputs: ResolverInputs, joint: boolean): number | undef
     line1a,
     line2b,
     line3b,
+    retirementIncomeFloor(inputs),
     capitalFloor(inputs),
     businesses,
     rentals,

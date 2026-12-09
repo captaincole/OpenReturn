@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BUSINESS_LOSS_LIMIT_KEYS,
+  SECTION_1231_KEYS,
   isRentalFactKey,
   makeBusinessFactKey,
   makeBusinessPropertySaleFactKey,
@@ -134,6 +135,38 @@ describe("who files", () => {
     expect(
       evaluate(base.facts, [decision("decisions.scope.must_file_461", false)]).files("form-461"),
     ).toBe(false);
+  });
+
+  it("evaluates cleanly with blank line 4 when Form 4797 only has a Part I section 1231 gain", () => {
+    const section1231Gain: TaxFactRow = {
+      ...base.facts[0]!,
+      id: "f-1231-sale",
+      category: "other",
+      key: makeBusinessPropertySaleFactKey("warehouse-land"),
+      value: {
+        description: "Warehouse parcel",
+        kind: "land",
+        dateAcquired: "2018-04-15",
+        dateSold: "2025-07-01",
+        grossSalesPrice: 250000,
+        costOrOtherBasis: 190000,
+        businessId: "torvane-harbor-consulting",
+      },
+    };
+    const noPrior1231Losses: TaxFactRow = {
+      ...base.facts[0]!,
+      id: "f-no-prior-1231",
+      category: "other",
+      key: SECTION_1231_KEYS.nonrecapturedLosses,
+      value: 0,
+    };
+    const run = evaluate([...base.facts, section1231Gain, noPrior1231Losses]);
+    expect(run.files("form-4797")).toBe(true);
+    expect(run.files("form-461")).toBe(true);
+    expect(run.value(LINE("4_schedule_1_line_4"))).toBeUndefined();
+    expect(run.value(LINE("16_excess_business_loss"))).toBe(-289000);
+    expect(run.value("schedule-1.0.line.8p")).toBe(289000);
+    expect(run.value("form-1040.line.16")).toBeTypeOf("number");
   });
 });
 
