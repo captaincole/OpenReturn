@@ -11,7 +11,10 @@ import {
   readAtRiskFacts,
   type AtRiskAmounts,
 } from "../../facts/kinds/atRisk.js";
-import { partnershipCarryforwardOf } from "../../facts/kinds/businessInterestLimit.js";
+import {
+  partnershipCarryforwardOf,
+  partnershipExemptOf,
+} from "../../facts/kinds/businessInterestLimit.js";
 import {
   k1sReportedDifferently,
   type K1BoxAsReported,
@@ -131,6 +134,8 @@ export interface PassThroughEntity {
   atRisk?: AtRiskAmounts;
   /* A partnership's excess business interest expense carried from last year (Form 8990 Schedule A column (d)). */
   excessBusinessInterestCarryforward?: number;
+  /* The answer that the partnership is an exempt entity this year (Form 8990 Schedule A column (h), law audit 8990-F7). */
+  excessBusinessInterestPartnershipExempt?: boolean;
   /*
    * The Form 8082 items of this received K-1 that the return cannot take
    * (a change of treatment, an item with no single K-1 box): routing.ts stops
@@ -392,6 +397,7 @@ export function passThroughEntitiesOnReturn(
       priorYearItems: priorYearItemsOf(key, holding, value.form),
       atRisk: atRisk.get(makeAtRiskFactKey(key)),
       excessBusinessInterestCarryforward: partnershipCarryforwardOf(facts, key),
+      excessBusinessInterestPartnershipExempt: partnershipExemptOf(facts, key),
       reportedDifferently: reported.others > 0 ? reported.others : undefined,
       propertyDistributions: distributions.filter((fact) => fact.value.k1Key === key),
       stockBasis: stockBasis.get(makeStockBasisFactKey(key)),

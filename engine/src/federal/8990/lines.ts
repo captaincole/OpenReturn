@@ -7,6 +7,7 @@
  */
 
 import { atLeast, roundDollars, sum } from "../../money.js";
+import type { BasisHold } from "./basisLimit.js";
 
 /* line-26::b01: "The applicable percentage is 30% (30% ATI limitation)." */
 export const APPLICABLE_PERCENTAGE = 0.3;
@@ -21,15 +22,21 @@ export const GROSS_RECEIPTS_TEST_2025 = 31_000_000;
 /*
  * who-must-file::b06: "A small business taxpayer is a taxpayer that is not a
  * tax shelter ... and meets the gross receipts test". Undefined while an answer
- * is missing; a tax shelter needs no receipts answer.
+ * is missing; a tax shelter needs no receipts answer, and receipts above the
+ * test need no tax shelter answer (law audit 8990-F2).
  */
 export function isSmallBusinessTaxpayer(
   taxShelter: boolean | undefined,
   averageAnnualGrossReceipts: number | undefined,
 ): boolean | undefined {
   if (taxShelter === true) return false;
+  if (
+    averageAnnualGrossReceipts !== undefined &&
+    averageAnnualGrossReceipts > GROSS_RECEIPTS_TEST_2025
+  )
+    return false;
   if (taxShelter === undefined || averageAnnualGrossReceipts === undefined) return undefined;
-  return averageAnnualGrossReceipts <= GROSS_RECEIPTS_TEST_2025;
+  return true;
 }
 
 /* One Schedule A line 43 row: columns (c), (d), (f) and (g) as the K-1 and last year's form give them. */
@@ -38,15 +45,39 @@ export interface PartnershipInputs {
   priorCarryforward: number;
   excessTaxableIncome: number;
   excessInterestIncome: number;
+  /* The partnership is an exempt entity this year: column (d) is treated as paid (8990-F7). */
+  partnershipExempt?: boolean;
+  /* The partner disposed of the entire interest this year: nothing carries (8990-F32). */
+  disposedOfEntirely?: boolean;
 }
 
+/* A Schedule A or B column whose K-1 box is printed STMT: its amount is on a statement the K-1 fact does not hold. */
+export type StatementColumn = "excessExpense" | "excessTaxableIncome" | "excessInterestIncome";
+
 export interface PartnershipRow extends PartnershipInputs {
+  /* The partner's basis and column (c): waits for an answer, or a gap (basisLimit.ts, 8990-F30). */
+  basisHold?: BasisHold;
+  /* Column (d) waits on the answer whether the partnership is exempt this year (8990-F7). */
+  exemptUnknown?: boolean;
+  /* The columns the K-1 prints as STMT (law audit 8990-F19); absent with none. */
+  statementColumns?: StatementColumn[];
   /* Column (e): (c) plus (d). */
   totalExcessExpense: number;
   /* Column (h): treated as paid or accrued this year. */
   treatedAsPaid: number;
   /* Column (i): carried to next year. */
   carryforward: number;
+}
+
+/* Columns (h) and (i) are not known: (e) or (f) plus (g) may be above zero and one of them is STMT. */
+export function treatedAsPaidUnknown(row: PartnershipRow): boolean {
+  const columns = row.statementColumns ?? [];
+  const expense = columns.includes("excessExpense") || row.totalExcessExpense > 0;
+  const income =
+    columns.includes("excessTaxableIncome") ||
+    columns.includes("excessInterestIncome") ||
+    sum(row.excessTaxableIncome, row.excessInterestIncome) > 0;
+  return columns.length > 0 && expense && income;
 }
 
 /*
@@ -58,16 +89,21 @@ export interface PartnershipRow extends PartnershipInputs {
  */
 export function partnershipRow(inputs: PartnershipInputs): PartnershipRow {
   const totalExcessExpense = sum(inputs.currentExcessExpense, inputs.priorCarryforward);
-  const treatedAsPaid = Math.min(
+  const freed = Math.min(
     totalExcessExpense,
     sum(inputs.excessTaxableIncome, inputs.excessInterestIncome),
   );
-  return {
-    ...inputs,
-    totalExcessExpense,
-    treatedAsPaid,
-    carryforward: totalExcessExpense - treatedAsPaid,
-  };
+  // part-i::b03: "add ... The amount of excess business interest expense carryover on line 43(d) if the partnership became an exempt entity".
+  const exempt = inputs.partnershipExempt === true ? inputs.priorCarryforward : 0;
+  const treatedAsPaid = Math.min(totalExcessExpense, sum(freed, exempt));
+  /*
+   * part-i::b03: column (i) is "(e) minus (h), less any excess business interest
+   * expense that previously reduced partner basis that you are required to make
+   * a basis adjustment to upon disposition"; after a disposition of the entire
+   * interest, "no deduction ... is allowed" for it (cfr-26-2025::sec::s1.163(j)-6::h-3-p2).
+   */
+  const carryforward = inputs.disposedOfEntirely === true ? 0 : totalExcessExpense - treatedAsPaid;
+  return { ...inputs, totalExcessExpense, treatedAsPaid, carryforward };
 }
 
 /* The amounts Part I's limit reads (lines 1 to 4, 22, 23 and 24). */
@@ -126,7 +162,8 @@ export function adjustedTaxableIncome(line6: number, line16: number, line21: num
 
 /*
  * Lines 17 and 21 when every other line of Section II is known: line 21 is
- * what lines 6 and 16 leave above line 22, and line 17 what lines 18 to 20
+ * what lines 6 and 16 leave above adjusted taxable income before line 22's
+ * floor at zero (law audit 8990-F23), and line 17 what lines 18 to 20
  * leave of line 21 (QUESTIONS.md, "Line 17"). A part of line 17 below zero is
  * a nonbusiness loss: it moves to line 7 (line-7::b01), so no line is negative.
  */
@@ -141,9 +178,9 @@ export function nonbusinessIncomeLines(
   line6: number,
   additions: { line7: number; line16: number },
   otherReductions: number,
-  line22: number,
+  atiBeforeFloor: number,
 ): ReductionLines {
-  const line21 = line6 + additions.line16 - line22;
+  const line21 = line6 + additions.line16 - atiBeforeFloor;
   const line17 = line21 - otherReductions;
   if (line17 >= 0) return { ...additions, line17, line21 };
   return {
@@ -204,3 +241,7 @@ export function inProportion(amount: number, parts: number[]): number[] {
   shares[largest] = amount - sum(...shares.filter((_, index) => index !== largest));
   return shares;
 }
+
+/* The reason for a section 163(j) box that a K-1 prints as STMT (8990-F19); here so that figures-side files need no import of the types module. */
+export const statementReason = (keys: string[]) =>
+  `A K-1 prints a section 163(j) amount as STMT (${keys.join(", ")}): the amount is not known.`;
