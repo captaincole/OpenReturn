@@ -102,7 +102,7 @@ export function scheduleABusinesses(
   form: Record<string, unknown>,
   info: ColumnInfo,
 ): QbiBusiness[] | undefined {
-  const partI = partIBusinesses(form, info)?.slice(0, SCHEDULE_A_COLUMNS.length);
+  const partI = partIBusinesses(form, info);
   if (!partI) return undefined;
   if (partI.every((business) => business.specifiedService === false)) return [];
   const limits = qbiLimits(info);
@@ -113,7 +113,7 @@ export function scheduleABusinesses(
   return partI.filter((business) => business.specifiedService === true);
 }
 
-/* The Schedule A column of a Part I business; undefined when it has none or the columns wait. */
+/* The Schedule A column of a Part I business (first three SSTBs); undefined when past column C or waiting. */
 export function scheduleAColumnOf(
   form: Record<string, unknown>,
   info: ColumnInfo,
@@ -122,5 +122,7 @@ export function scheduleAColumnOf(
   const index = scheduleABusinesses(form, info)?.findIndex(
     (each) => each.factKey === business.factKey,
   );
-  return index === undefined || index < 0 ? undefined : SCHEDULE_A_COLUMNS[index];
+  return index === undefined || index < 0 || index >= SCHEDULE_A_COLUMNS.length
+    ? undefined
+    : SCHEDULE_A_COLUMNS[index];
 }

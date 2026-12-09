@@ -40,13 +40,10 @@ type Info = Form8995AScheduleCFilingInfo & Pick<Form172FilingInfo, "nolCarryover
 const ROWS = ["a", "b", "c"] as const;
 type Row = (typeof ROWS)[number];
 
-/*
- * "If you have more than three trades, businesses, or aggregations, complete and
- * attach as many Schedules C as needed" (irs-8995a-schc-face-2025::sec::face-page-1::b01).
- * The engine fills one copy of a form, so four or more Part I businesses are a gap.
- */
-export const FOUR_OR_MORE_GAP =
-  "Four or more trades or businesses: Schedule C (Form 8995-A) has three rows and needs additional Schedules C, which the engine does not fill.";
+const isPrimaryCopy = (info: Info) => (info.form8995AScheduleCCopyIndex ?? 0) === 0;
+
+const globalRowIndex = (info: Info, row: Row) =>
+  (info.form8995AScheduleCCopyIndex ?? 0) * ROWS.length + ROWS.indexOf(row);
 
 /*
  * Column (a), the QBI before netting, in whole dollars (qbiOf: a business or a
@@ -72,8 +69,7 @@ const rowAt = (form: Read, row: Row) => num(form[`0.line.1_col_a_qbi_${row}`]);
 /*
  * Structural guards for lines 2–6 and columns (b)–(c), which combine across
  * every Part I business: any aggregated Part I business (Schedule B totals
- * would enter as one row), four or more Part I businesses, or any Part I
- * business with a qbiGap.
+ * would enter as one row) or any Part I business with a qbiGap.
  */
 function scheduleCStructuralGap(form: Read, info: Info): Unsupported | "waiting" | undefined {
   const businesses = partIBusinesses(form, info);
@@ -81,7 +77,6 @@ function scheduleCStructuralGap(form: Read, info: Info): Unsupported | "waiting"
   if (businesses.some((business) => isAggregated(info, business))) {
     return unsupported(AGGREGATION_GAP);
   }
-  if (businesses.length > ROWS.length) return unsupported(FOUR_OR_MORE_GAP);
   const gap = qbiGapOf(businesses);
   return gap ? unsupported(gap) : undefined;
 }
@@ -162,14 +157,47 @@ function line4(form: Read, info: Info): number | Unsupported | undefined {
 }
 
 // Column (b): line 5 apportioned among the trades with QBI (lines.ts nettingShare).
-function lossNetting(form: Read, info: Info, row: Row): number | Unsupported | undefined {
+function lossNettingForIndex(
+  form: Read,
+  info: Info,
+  index: number,
+  totals?: { totalInc: number; line5Val: number },
+): number | Unsupported | undefined {
   return withCarryforward(form, info, () => {
     const amounts = columnA(form, info);
-    const totalInc = num(form["0.line.4_total_income"]);
-    const line5Val = num(form["0.line.5_losses_netted"]);
-    if (!amounts || totalInc === undefined || line5Val === undefined) return undefined;
-    return nettingShare(amounts, totalInc, line5Val, ROWS.indexOf(row));
+    if (!amounts || index >= amounts.length) return undefined;
+    const totalInc = totals?.totalInc ?? totalIncome(amounts);
+    const line5Val =
+      totals?.line5Val ??
+      (() => {
+        const nol = nolExcessBusinessLossPart(form, info);
+        if (typeof nol !== "number") return undefined;
+        const priorCf = carryforwardFromPriorYears(info.priorYearQbiLossCarryforward, [
+          ...carriedQbiLosses(form, info),
+          nol,
+        ]);
+        return lossesNetted(totalLosses(amounts, priorCf), totalInc);
+      })();
+    if (line5Val === undefined) return undefined;
+    return nettingShare(amounts, totalInc, line5Val, index);
   });
+}
+
+function lossNetting(form: Read, info: Info, row: Row): number | Unsupported | undefined {
+  const index = globalRowIndex(info, row);
+  const totals = isPrimaryCopy(info)
+    ? (() => {
+        const totalInc = num(form["0.line.4_total_income"]);
+        const line5Val = num(form["0.line.5_losses_netted"]);
+        return totalInc !== undefined && line5Val !== undefined
+          ? { totalInc, line5Val }
+          : undefined;
+      })()
+    : undefined;
+  if (isPrimaryCopy(info) && !totals) {
+    return withCarryforward(form, info, () => undefined);
+  }
+  return lossNettingForIndex(form, info, index, totals);
 }
 
 // Column (c): (a) less the reduction in (b); zero or less enters -0-.
@@ -182,13 +210,45 @@ function adjustedQbiIn(form: Read, info: Info, row: Row): number | Unsupported |
   });
 }
 
+/*
+ * Column (c) adjusted QBI for any Part I business index across Schedule C copies,
+ * as Form 8995-A line 2 reads it. Copy 0 indices (0–2) read the evaluated
+ * Schedule C fields; indices 3+ compute directly from the settled Schedule C
+ * totals (lines 4 and 5) and columnA.
+ */
+export function adjustedQbiForBusinessIndex(
+  form: Read,
+  info: Info,
+  index: number,
+): number | Unsupported | undefined {
+  if (index < ROWS.length) {
+    const schedule = `form-8995-a-schedule-c.0.line.1_col_c_adjusted_qbi_${ROWS[index]}`;
+    const adjusted = valueOrGap(form, schedule);
+    if (isUnsupported(adjusted)) return adjusted;
+    return carryforwardGap(form, info) ?? num(adjusted);
+  }
+  const line4Val = valueOrGap(form, "form-8995-a-schedule-c.0.line.4_total_income");
+  if (isUnsupported(line4Val)) return line4Val;
+  const line5Val = valueOrGap(form, "form-8995-a-schedule-c.0.line.5_losses_netted");
+  if (isUnsupported(line5Val)) return line5Val;
+  const totalInc = num(line4Val);
+  const netted = num(line5Val);
+  if (totalInc === undefined || netted === undefined) return undefined;
+  return withCarryforward(form, info, () => {
+    const amounts = columnA(form, info);
+    if (!amounts || index >= amounts.length) return undefined;
+    const share = nettingShare(amounts, totalInc, netted, index);
+    return adjustedQbi(amounts[index], share);
+  });
+}
+
 function rowName(form: Read, info: Info, row: Row): string | undefined {
-  return partIBusinesses(form, info)?.[ROWS.indexOf(row)]?.name;
+  return partIBusinesses(form, info)?.[globalRowIndex(info, row)]?.name;
 }
 
 // Each row's column (a) stands alone; lines 3 and 4 wait for every row.
 function qbiIn(form: Read, info: Info, row: Row): number | Unsupported | undefined {
-  const business = partIBusinesses(form, info)?.[ROWS.indexOf(row)];
+  const business = partIBusinesses(form, info)?.[globalRowIndex(info, row)];
   if (!business) return undefined;
   if (business.qbiGap) return unsupported(business.qbiGap);
   if (isAggregated(info, business)) return unsupported(AGGREGATION_GAP);
@@ -235,11 +295,16 @@ export function register(): void {
       "0.line.1_col_a_qbi_c": (form, info) => qbiIn(form, info, "c"),
       "0.line.1_col_b_loss_netting_c": (form, info) => lossNetting(form, info, "c"),
       "0.line.1_col_c_adjusted_qbi_c": (form, info) => adjustedQbiIn(form, info, "c"),
-      "0.line.2_prior_year_carryforward": (form, info) => line2(form, info),
-      "0.line.3_total_losses": (form, info) => line3(form, info),
-      "0.line.4_total_income": (form, info) => line4(form, info),
-      "0.line.5_losses_netted": (form, info) => line5(form, info),
-      "0.line.6_net_loss_carryforward": (form, info) => line6(form, info),
+      "0.line.2_prior_year_carryforward": (form, info) =>
+        isPrimaryCopy(info) ? line2(form, info) : undefined,
+      "0.line.3_total_losses": (form, info) =>
+        isPrimaryCopy(info) ? line3(form, info) : undefined,
+      "0.line.4_total_income": (form, info) =>
+        isPrimaryCopy(info) ? line4(form, info) : undefined,
+      "0.line.5_losses_netted": (form, info) =>
+        isPrimaryCopy(info) ? line5(form, info) : undefined,
+      "0.line.6_net_loss_carryforward": (form, info) =>
+        isPrimaryCopy(info) ? line6(form, info) : undefined,
     },
   });
 }

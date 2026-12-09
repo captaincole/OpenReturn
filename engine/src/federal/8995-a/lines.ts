@@ -50,6 +50,13 @@ export function aboveThreshold(
   return income > limits.threshold;
 }
 
+/* Number of 3-column copies needed for n businesses (at least 1). */
+export function copyCountForBusinesses(count: number): number {
+  const perCopy = 3;
+  const remainder = count % perCopy;
+  return Math.max(1, (count - remainder) / perCopy + (remainder > 0 ? 1 : 0));
+}
+
 // MANUAL EDIT: an SSTB in the phase-in range takes its amounts from Schedule A (Form 8995-A); unanswered, it waits.
 export function needsScheduleA(
   form: Record<string, unknown>,
