@@ -49,8 +49,8 @@ export interface CaStatedExemption {
 
 /*
  * An offer to test for code A (lines-1-12-2::b03; the Affordability Worksheet,
- * example-2-5::b06–b08). List them in the worksheet's order of situations: for
- * each month the first test that covers it is used.
+ * example-2-5::b06–b08). For each month, employer coverage takes priority over
+ * Marketplace coverage (lines-1-12-2::b05); otherwise the first matching test is used.
  */
 export type CaAffordabilityTest =
   | {

@@ -170,11 +170,11 @@ export function fullScheduleH(): Form1118ScheduleHValue {
   };
   return {
     groupings: [
-      { code: "RBT PAS", country: "IR" },
-      { code: "901j", country: "IR" },
       { code: "GEN" },
       { code: "PAS" },
-      { code: "FB" },
+      { code: "GEN" },
+      { code: "PAS" },
+      { code: "GEN" },
     ],
     productLines: [product("1000"), product("2000")],
     assets: {

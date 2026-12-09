@@ -24,15 +24,15 @@ import type {
   Section965Fact,
   Section965OtherLiabilityValue,
 } from "../../facts/index.js";
-import { roundDollars, sum } from "../../money.js";
-import { otherLine } from "./liabilityLines.js";
-import { REPORTING_YEAR } from "./lines.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
+import { accelerationFor, otherLine, type Section965DeathContext } from "./liabilityLines.js";
+import { REPORTING_YEAR, scheduledPayment } from "./lines.js";
 
 /* Each amount: a number, undefined while a line waits for an answer, or a string that is the gap. */
 export interface Section965Triggered {
   /* Form 1040 line 16, "965INC": Part I column (f) of every line triggered in 2025. */
   tax: number | string | undefined;
-  /* Schedule 3 line 13d: Part II column (j) of each such line with an installment election. */
+  /* Schedule 3 line 13d: eligible less the required Year 1 installment of each elected line. */
   deferred: number | string | undefined;
 }
 
@@ -46,18 +46,38 @@ const triggeredThisYear = (value: Section965OtherLiabilityValue) =>
 export function section965Triggered(
   others: ReadonlyArray<Section965Fact<Section965OtherLiabilityValue>>,
   deferred: ReadonlyArray<Section965Fact<Section965DeferredValue>>,
+  death?: Section965DeathContext,
 ): Section965Triggered | undefined {
   const values = others.map((fact) => fact.value).filter(triggeredThisYear);
   const partIV = sum(...deferred.map((fact) => roundDollars(fact.value.triggeredThisYear)));
   if (values.length === 0 && partIV === 0) return undefined;
-  const lines = values.map(otherLine);
+  const lines = values.map((value) => otherLine(value, death));
   if (lines.some((line) => line === undefined)) return { tax: undefined, deferred: undefined };
   const tax = sum(...lines.map((line) => line?.partI.eligible));
   if (tax !== partIV) return { tax: PART_IV_DIFFERS, deferred: PART_IV_DIFFERS };
   const gap = lines.find((line) => line?.gap !== undefined)?.gap;
-  const elected = lines.filter((line) => line?.partI.election === true);
-  return {
-    tax,
-    deferred: gap ?? sum(...elected.map((line) => line?.partII?.remaining)),
-  };
+  if (gap !== undefined) return { tax, deferred: gap };
+  /*
+   * IRC § 965(i)(4)(C): the Year 1 installment (8%, or 100% if accelerated by
+   * death) is due with the triggering-year return and cannot be deferred on
+   * Schedule 3 line 13d via paidThisYear: 0, nor can Part I column (j)
+   * transfersAndAdjustments inflate line 13d above Form 1040 line 16 "965INC".
+   */
+  let totalDeferred = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (line.partI.election !== true) continue;
+    const eligible = line.partI.eligible ?? 0;
+    const scheduledYear1 = scheduledPayment({
+      basis: "original",
+      election: true,
+      liability: eligible,
+      paidBefore: [],
+      year: 1,
+      accelerated: accelerationFor(values[i]!.owner, death),
+    });
+    if (typeof scheduledYear1 === "string") return { tax, deferred: scheduledYear1 };
+    totalDeferred += atLeast(0, eligible - (scheduledYear1 ?? 0));
+  }
+  return { tax, deferred: totalDeferred };
 }

@@ -9,6 +9,7 @@ import type { PtepAccount, PtepDistribution } from "../../../../src/facts/index.
 import {
   aggregatedLines,
   distributionExchangeGain,
+  distributionOrderGaps,
   distributionsRow,
   partLines,
   section965aShare,
@@ -173,5 +174,27 @@ describe("the section 986(c) gain or loss (irs-5471-inst-2025::sec::line-6::b01)
   it("a U.S. dollar corporation passes no rate: the distribution is its own dollar value", () => {
     expect(distributionExchangeGain(distribution({ dollarBasis: 100 }), undefined, 1)).toBe(0);
     expect(distributionExchangeGain(distribution({ dollarBasis: 90 }), undefined, 1)).toBe(10);
+  });
+});
+
+describe("IRC 959(c) distribution ordering and balance checks (distributionOrderGaps)", () => {
+  it("flags drawing from (c)(2) group (g) while (c)(1) group (c) has an unexhausted positive balance", () => {
+    const partI = linesOf({ beginningBalance: { c: 100, g: 100 } }, { g: -100 });
+    const gaps = distributionOrderGaps(partI);
+    expect(gaps.g?.unsupported).toBe(true);
+    expect(gaps.c).toBeUndefined();
+  });
+
+  it("allows drawing from (c)(2) once all positive (c)(1) balances are exhausted", () => {
+    const partI = linesOf({ beginningBalance: { c: 100, g: 100 } }, { c: -100, g: -50 });
+    expect(distributionOrderGaps(partI)).toEqual({});
+  });
+
+  it("flags distributing more than a group's available balance (line 6 + line 7)", () => {
+    const partI = linesOf(
+      { beginningBalance: { j: 100 }, reclassifiedFrom959c3: { j: 50 } },
+      { j: -160 },
+    );
+    expect(distributionOrderGaps(partI).j?.unsupported).toBe(true);
   });
 });

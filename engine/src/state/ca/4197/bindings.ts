@@ -5,10 +5,11 @@
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { CA_CANNABIS_CODE } from "../../../facts/index.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
-import { cannabisEquityClaimedOwn } from "../3821/creditUsed.js";
+import { highRoadClaimedByForm } from "../3820/creditUsed.js";
+import { cannabisEquityClaimedOnForm, cannabisEquityClaimedOwn } from "../3821/creditUsed.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Figure4197, Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
 import { claimedWithHighRoad } from "./highRoadCredit.js";
@@ -83,6 +84,21 @@ function partIBindings(): Record<string, unknown> {
 }
 
 /*
+ * Column (e) of a Part II row: the stated figure, or line 5a (FTB 3821) /
+ * line 10a (FTB 3820) when the row comes from an unlinked K-1 credit form.
+ */
+function partIIClaimedUsed(row: PartIIRow, form: FormAccessor<Form4197>, info: Info): Value {
+  if (row.claimedFrom === undefined) return valueOf(row.creditsClaimedUsed);
+  const read = (fieldId: string) => form[fieldId];
+  if (row.claimedFrom.kind === "3821") {
+    return cannabisEquityClaimedOnForm(read, info, row.claimedFrom.formIndex);
+  }
+  const claimed = highRoadClaimedByForm(read, info);
+  if (claimed === undefined || !Array.isArray(claimed)) return claimed;
+  return claimed[row.claimedFrom.formIndex];
+}
+
+/*
  * Part II columns (a) to (e) (ca-4197-inst-2025::sec::column-a-2::b01,
  * ::worksheet-i::b02); columns (f) and (g) are shaded on the form.
  */
@@ -90,14 +106,13 @@ function partIIBindings(): Record<string, unknown> {
   const bindings: Record<string, unknown> = {};
   for (let line = 1; line <= ROWS_PER_PART; line++) {
     const prefix = `0.part2.${line}`;
-    const field = (read: (row: PartIIRow) => Value) => rowField(partII, line, read);
+    const field = (read: (row: PartIIRow, form: FormAccessor<Form4197>, info: Info) => Value) =>
+      rowField(partII, line, read);
     bindings[`${prefix}_pte_code_col_a`] = field((row) => row.code);
     bindings[`${prefix}_deductions_from_pte_col_b`] = field((row) => row.deductionsFromPte);
     bindings[`${prefix}_deductions_claimed_col_c`] = field((row) => valueOf(row.deductionsClaimed));
-    bindings[`${prefix}_credits_from_pte_col_d`] = field((row) => row.creditsFromPte);
-    bindings[`${prefix}_credits_claimed_used_col_e`] = field((row) =>
-      valueOf(row.creditsClaimedUsed),
-    );
+    bindings[`${prefix}_credits_from_pte_col_d`] = field((row) => valueOf(row.creditsFromPte));
+    bindings[`${prefix}_credits_claimed_used_col_e`] = field(partIIClaimedUsed);
   }
   return bindings;
 }
@@ -111,7 +126,7 @@ export function form4197Bindings(): Bindings {
     "0.header.id_number_type": (_, info) =>
       info.taxpayerSSN === undefined ? undefined : "ssn_or_itin",
     "0.header.id_number": (_, info) => info.taxpayerSSN,
-    "0.header.name_on_return": (_, info) => namesOnReturn(info),
+    "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.sos_file_number": () => undefined,
     ...(partIBindings() as Bindings),
     ...(partIIBindings() as Bindings),

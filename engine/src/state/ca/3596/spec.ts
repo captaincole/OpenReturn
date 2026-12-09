@@ -3,6 +3,7 @@
 import { makeFormSpec } from "../../../formSpec.js";
 import { register } from "./bindings.js";
 import { resolve3596Info } from "./resolveInfo.js";
+import { form3596LinesVerdict } from "./whoFilesByLines.js";
 
 export const form3596Spec = makeFormSpec({
   formId: "form-3596",
@@ -11,4 +12,6 @@ export const form3596Spec = makeFormSpec({
   relativeDir: "state/ca/3596",
   register,
   resolveInfo: resolve3596Info,
+  // Files with a positive CalEITC on FTB 3514 line 20 or line 22, a gap there (or Form 540NR line 85), or a wait with own answers (whoFilesByLines.ts).
+  filesWhenItsLines: form3596LinesVerdict,
 });

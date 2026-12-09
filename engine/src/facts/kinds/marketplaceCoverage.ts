@@ -87,4 +87,17 @@ export const PREMIUM_TAX_CREDIT_KEYS = {
    * elects the alternative calculation for the year of marriage (Part V).
    */
   allocatesPolicyOrMarriageCalc: "health_coverage.ptc.allocates_policy_or_marriage_calc",
+  /*
+   * Line 4: highest-FPL state of residence during 2025 when a taxpayer moved
+   * between AK/HI and the 48 states/DC or MFJ spouses resided in different
+   * states (26 CFR 1.36B-1(h)). Optional override; not asked by default.
+   */
+  povertyLineState: "health_coverage.ptc.poverty_line_state",
+  /*
+   * Lines 11–23, column (b): corrected applicable SLCSP premium per month
+   * (12 entries, January first; undefined keeps Form 1095-A column B) when no
+   * APTC was paid or an unreported change in circumstances applies (Pub. 974).
+   * Optional override; not asked by default.
+   */
+  applicableSlcspMonthly: "health_coverage.ptc.applicable_slcsp_monthly",
 } as const;

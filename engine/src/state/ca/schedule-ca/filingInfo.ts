@@ -4,6 +4,7 @@
  */
 
 import type { Form2106FilingInfo } from "../../../federal/2106/filingInfo.js";
+import type { Form2441FilingInfo } from "../../../federal/2441/filingInfo.js";
 import type { Form4797FilingInfo } from "../../../federal/4797/filingInfo.js";
 import type { Form8889FilingInfo } from "../../../federal/8889/filingInfo.js";
 import type { Form982FilingInfo } from "../../../federal/982/filingInfo.js";
@@ -34,6 +35,12 @@ export interface ScheduleCaFilingInfo
     BaseFilingInfo,
     Form3801FilingInfo,
     Pick<Form2106FilingInfo, "form2106Totals" | "form2106TotalsGap">,
+    Pick<
+      Form2441FilingInfo,
+      | "dependentCareBenefits"
+      | "dependentCareOwnBusinessBenefits"
+      | "dependentCareGracePeriodCarryover"
+    >,
     Pick<Form8889FilingInfo, "hsaEmployerContributions">,
     /*
      * Line 29: the Itemized Deductions Worksheet takes the gambling losses out of line 16.
@@ -41,7 +48,11 @@ export interface ScheduleCaFilingInfo
      */
     Pick<
       ScheduleAFilingInfo,
-      "increasedStandardDeduction" | "disasterLossGap" | "gamblingLosses" | "giftLimits"
+      | "increasedStandardDeduction"
+      | "disasterLossGap"
+      | "gamblingLosses"
+      | "giftLimits"
+      | "giftsOtherThanCash"
     >,
     Pick<ScheduleDCaFilingInfo, "scheduleDCaFigures">,
     Pick<Form3803FilingInfo, "childIncomeLine8z">,

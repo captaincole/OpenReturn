@@ -37,13 +37,15 @@ function hasShare(value: CfcTestedItemValue): boolean {
 /*
  * Column (g) is for a tested income CFC only ("If you have a tested loss for a
  * particular CFC, no entry should be made", ::b04); column (h) for a tested
- * loss CFC only ("the tested loss QBAI amount of any tested loss CFC", ::b04).
+ * loss CFC only ("the tested loss QBAI amount of any tested loss CFC", ::b04;
+ * under 26 CFR § 1.951A-2(b)(2), a CFC without tested income, line 6 <= 0, is
+ * a tested loss CFC).
  */
 function hasQbaiInItsColumn(value: CfcTestedItemValue): boolean {
   const { proRataShareOfQbai: qbai, proRataShareOfTestedLossQbai: lossQbai } = value;
   const line6 = value.testedIncomeOrLoss ?? 0;
   const qbaiFits = qbai === undefined || (isShare(qbai) && line6 > 0);
-  const lossQbaiFits = lossQbai === undefined || (isShare(lossQbai) && line6 < 0);
+  const lossQbaiFits = lossQbai === undefined || (isShare(lossQbai) && line6 <= 0);
   return qbaiFits && lossQbaiFits;
 }
 

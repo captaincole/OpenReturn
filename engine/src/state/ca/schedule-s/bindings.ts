@@ -1,7 +1,7 @@
 /* Schedule S rules, written by hand from ca-540-sched-s-inst-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { OtherStateCreditInput, ScheduleSFilingInfo } from "./filingInfo.js";
@@ -71,7 +71,7 @@ function partIBindings(): Bindings {
 
 export function scheduleSBindings(): Bindings {
   return {
-    "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+    "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn": (_, info) => info.taxpayerSSN,
     ...partIBindings(),
     "0.line.1_total_double_taxed_income_col_b": fromLines((lines) => lines.line1California),

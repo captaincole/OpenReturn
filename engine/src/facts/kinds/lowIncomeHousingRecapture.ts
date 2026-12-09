@@ -66,6 +66,13 @@ export interface LowIncomeHousingPriorYear {
   credit: number;
   /* Own facts only: that year's Form 8609-A, when its line 7 was completed. */
   additions?: Form8609AAdditionsAmounts;
+  /*
+   * Own facts only: the building's total year-end qualified basis on that year's
+   * Form 8609-A. Needed for a subsequent partial decrease so line 7 figures the
+   * section 42(j)(2) and 42(j)(4)(B) recapture year by year without overstating
+   * intervening years already computed on a reduced basis.
+   */
+  qualifiedBasis?: number;
 }
 
 /*
@@ -116,6 +123,20 @@ export interface OwnLowIncomeHousingRecapture extends UnusedCredits {
   basisChange: LowIncomeHousingBasisChange;
   /* Line 7: the accelerated portion already recaptured on this building in earlier years; 0 for none. */
   acceleratedPortionRecapturedEarlier: number;
+  /*
+   * Line 11: the date the recapture-year return is filed and its income tax
+   * fully paid, YYYY-MM-DD, when earlier than the return's due date without
+   * extensions (irs-8611-form-2025::sec::line-11::b01). Absent: the due date
+   * of the recapture-year return.
+   */
+  filedAndPaidOn?: string;
+  /*
+   * True when the qualified basis decrease stems from a section 42(k)(1)/49(b)(1)
+   * at-risk reduction or section 42(k)(4) unpaid qualified nonprofit financing,
+   * which requires first recalculating prior-year credits under section 42(k)
+   * before completing Form 8611 (irs-8611-form-2025::sec::purpose-of-form::b02).
+   */
+  section42kAtRiskDecrease?: boolean;
 }
 
 export interface FlowThroughLowIncomeHousingRecapture extends UnusedCredits {
@@ -133,6 +154,13 @@ export interface FlowThroughLowIncomeHousingRecapture extends UnusedCredits {
    */
   entityRecapturePercentage?: number;
   entityBasisDecreasePercentage?: number;
+  /*
+   * Line 11: the date the recapture-year return is filed and its income tax
+   * fully paid, YYYY-MM-DD, when earlier than the return's due date without
+   * extensions (irs-8611-form-2025::sec::line-11::b01). Absent: the due date
+   * of the recapture-year return. Not read for a section 42(j)(5) partnership.
+   */
+  filedAndPaidOn?: string;
 }
 
 export type LowIncomeHousingRecaptureFactValue =

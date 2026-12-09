@@ -24,7 +24,7 @@ import {
   type CreditFormSource,
 } from "./creditCodes.js";
 import type { Form3870FilingInfo, StatedElectedCredit } from "./filingInfo.js";
-import { column1c, limitCanBind, LINE_1_ROWS } from "./lines.js";
+import { BUSINESS_CREDIT_LIMIT, column1c, limitCanBind, line2, LINE_1_ROWS } from "./lines.js";
 
 type ReadField = (fieldId: string) => unknown;
 type Info = Form3870FilingInfo & Form3507FilingInfo;
@@ -47,8 +47,14 @@ const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?
 const NOT_FORM_540 = unsupported(
   "FTB 3870 is figured only with Form 540; on Form 540NR, 541, 100 or a combined report the $5,000,000 limit is figured on lines the engine does not have.",
 );
+const AMENDED_RETURN = unsupported(
+  "An amended Form 540 (Schedule X filing): the irrevocable FTB 3870 refundable credit election must be made on an original, timely filed return (R&TC § 17039.5(d)(2); ca-3870-inst-2025::sec::general-information::b02), and the engine lacks original-return election state (§ 17039.5(e)(1)(C)) and filing-date inputs.",
+);
 const STATED_UNDER_LIMIT = unsupported(
   "A credit is stated as disallowed by the $5,000,000 limit, but Form 540 line 35 is $5,000,000 or less, so the limit disallows nothing; the stated amount and the return disagree.",
+);
+const EXCEEDS_ELIGIBLE_TAX = unsupported(
+  "Total elected refundable credits exceed Form 540 line 35 minus $5,000,000; any credit above net tax minus $5,000,000 is limited by tax liability rather than the $5,000,000 limit and cannot be elected refundable (R&TC §§ 17039(a), 17039.4(a), 17039.5(b)(2)(A); ca-3870-inst-2025::sec::c-limitations::b01).",
 );
 const TOO_MANY_ROWS = unsupported(
   "More than ten credits are elected refundable; line 1 has ten rows and the instructions do not say where the others go.",
@@ -151,6 +157,7 @@ export function electedCreditRows(
   info: Info,
 ): ElectedCreditRow[] | Unsupported | undefined {
   if (!files(info, "form-540")) return NOT_FORM_540;
+  if (files(info, "schedule-x")) return AMENDED_RETURN;
   const stated = info.statedElectedCredits ?? [];
   if (stated.some((credit) => credit.creditCode === undefined || credit.amount === undefined)) {
     return undefined;
@@ -165,5 +172,8 @@ export function electedCreditRows(
   const entries = entriesAboveLimit(read, info, stated);
   if (!Array.isArray(entries)) return entries;
   const rows = mergedRows(entries).sort(byListing);
-  return rows.length > LINE_1_ROWS ? TOO_MANY_ROWS : rows;
+  if (rows.length > LINE_1_ROWS) return TOO_MANY_ROWS;
+  return line2(rows.map((row) => row.amount)) > tax - BUSINESS_CREDIT_LIMIT
+    ? EXCEEDS_ELIGIBLE_TAX
+    : rows;
 }

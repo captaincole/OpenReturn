@@ -15,6 +15,7 @@ import {
   line35,
   line38,
   line42,
+  passiveResearchLimited,
   passThroughShare,
   qualifiedExpenseLines,
   reducedCredit,
@@ -252,6 +253,23 @@ describe("the IRC section 41(g) limit (line-32::b03, ::b04)", () => {
     expect(
       passThroughShare({ credit: 2000, k1NotesReduction: false, carryover: 500 }, 1481),
     ).toEqual({ credit: 2000, line32: 1481, line37: 0 });
+  });
+
+  it("passiveResearchLimited caps each activity separately and shares one limit across rows of the same activity", () => {
+    /*
+     * Partnership A (20,000 income): limit 1,481; two rows sum to 1,700 -> capped once at 1,481.
+     * Partnership B (0 income): limit 0; $3,000 credit -> 0.
+     */
+    expect(
+      passiveResearchLimited(
+        [
+          { activityName: "Partnership A", amount: 1200, attributableTaxableIncome: 20000 },
+          { activityName: "Partnership A", amount: 500, attributableTaxableIncome: 20000 },
+          { activityName: "Partnership B", amount: 3000, attributableTaxableIncome: 0 },
+        ],
+        tax,
+      ),
+    ).toBe(1481);
   });
 });
 

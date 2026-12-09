@@ -4,6 +4,8 @@
  * out: the two address boxes and the 25 rows of line 6. No money is involved.
  */
 
+import type { ForeignAddressFactValue } from "../../facts/index.js";
+
 /* Line 6 has 25 one-line rows (irs-8833-form-2025::sec::face-page-1::b03). */
 export const LINE_6_ROWS = 25;
 
@@ -84,23 +86,42 @@ export interface HomeAddress {
   city?: string;
   state?: string;
   zip?: string;
+  foreign?: ForeignAddressFactValue;
 }
 
-/* "Address in the United States": street, then city, state and ZIP code; undefined while a part is missing. */
+const streetLine = (street: string, apt?: string): string => (apt ? `${street} ${apt}` : street);
+
+const nonEmpty = (value: unknown): string | undefined =>
+  typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+
+/* "Address in the United States": street, then city, state and ZIP code; undefined for foreign addresses or while a part is missing. */
 export function unitedStatesAddress(address: HomeAddress): string | undefined {
+  if (address.foreign !== undefined) return undefined;
   const { street, apt, city, state, zip } = address;
   if (!street || !city || !state || !zip) return undefined;
-  const firstLine = apt ? `${street} ${apt}` : street;
-  return `${firstLine}\n${city}, ${state} ${zip}`;
+  return `${streetLine(street, apt)}\n${city}, ${state} ${zip}`;
+}
+
+function foreignCountryOfResidenceAddress(address: HomeAddress): string | undefined {
+  const street = nonEmpty(address.street);
+  const city = nonEmpty(address.city);
+  const country = nonEmpty(address.foreign?.country);
+  if (!street || !city || !country) return undefined;
+  const provinceStateCounty = nonEmpty(address.foreign?.provinceStateCounty);
+  const postalCode = nonEmpty(address.foreign?.postalCode);
+  const place = [city, provinceStateCounty, country].filter(Boolean).join(", ");
+  const secondLine = postalCode ? `${place} ${postalCode}` : place;
+  return `${streetLine(street, nonEmpty(address.apt))}\n${secondLine}`;
 }
 
 /*
  * "Address in country of residence": "city, province or state, and country",
  * the country not abbreviated (address-in-country-of-residence::b01). A Form
- * 1040 filer with a home in a U.S. state resides in the United States (own
- * reading, QUESTIONS.md item 3).
+ * 1040 filer with a foreign address uses it; one with a home in a U.S. state
+ * resides in the United States (own reading, QUESTIONS.md item 3).
  */
 export function countryOfResidenceAddress(address: HomeAddress): string | undefined {
+  if (address.foreign !== undefined) return foreignCountryOfResidenceAddress(address);
   const home = unitedStatesAddress(address);
   return home === undefined ? undefined : `${home}\n${UNITED_STATES}`;
 }

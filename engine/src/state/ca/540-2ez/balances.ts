@@ -7,7 +7,7 @@
  * the lines that read it.
  */
 
-import { sum } from "../../../money.js";
+import { roundDollars, sum } from "../../../money.js";
 import { excessOf } from "./lines.js";
 
 export interface BalanceInputs {
@@ -86,6 +86,8 @@ export function depositAmounts(
   firstStated: number | undefined,
   hasSecond: boolean,
 ): { line37: number; line38: number | undefined } {
-  const line37 = firstStated === undefined || firstStated > refund ? refund : firstStated;
+  const rounded = roundDollars(firstStated);
+  const line37 =
+    !hasSecond || rounded === undefined || rounded <= 0 || rounded >= refund ? refund : rounded;
   return { line37, line38: hasSecond ? excessOf(refund, line37) : undefined };
 }

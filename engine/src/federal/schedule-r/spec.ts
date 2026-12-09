@@ -3,6 +3,7 @@
 import { makeFormSpec } from "../../formSpec.js";
 import { register } from "./bindings.js";
 import { resolveScheduleRInfo } from "./resolveInfo.js";
+import { scheduleRLinesVerdict } from "./whoFilesByLines.js";
 
 export const scheduleRSpec = makeFormSpec({
   formId: "schedule-r",
@@ -11,4 +12,5 @@ export const scheduleRSpec = makeFormSpec({
   relativeDir: "federal/schedule-r",
   register,
   resolveInfo: resolveScheduleRInfo,
+  filesWhenItsLines: scheduleRLinesVerdict,
 });

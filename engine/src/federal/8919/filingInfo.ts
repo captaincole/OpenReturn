@@ -7,8 +7,10 @@ export interface WageFiler {
   /* Lines 1 through 5: one row per firm, in fact order. */
   rows: FirmRow[];
   /*
-   * Line 8: the person's W-2 boxes 3 and 7, plus line 10 of the person's Form
-   * 4137; undefined while a W-2 or a tip record cannot be placed.
+   * Line 8: the person's W-2 boxes 3 and 7, railroad retirement (RRTA)
+   * compensation from box 14 (up to $176,100), and line 10 of the person's Form
+   * 4137; undefined while a W-2 or tip record cannot be placed or a railroad
+   * W-2 lacks an RRTA compensation entry.
    */
   socialSecurityWagesAndTips?: number;
 }

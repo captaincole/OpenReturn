@@ -11,7 +11,7 @@ import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { scheduleEAdjustment } from "../3801/worksheetBindings.js";
 import { freshFruitDeductionReduction } from "../3814/deductionReduction.js";
-import { highRoadDeductionReduction, highRoadWith3801Gap } from "../3820/deductionReduction.js";
+import { highRoadDeductionReduction } from "../3820/deductionReduction.js";
 import { homelessHiringDeductionReduction } from "../3831/deductionReduction.js";
 import type { DepreciationAdjustment } from "./activities.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
@@ -75,9 +75,9 @@ function depreciationColumn(
  * California adjustment, column (c) of its California Schedule K-1 (565, 568,
  * 100S or 541; ::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b02):
  * more California income in column C, less in column B. Column C also adds
- * FTB 3547 line 3, FTB 3814 line 3 and FTB 3831 line 2, the K-1 credits that reduce the
- * entity's deduction (each deductionReduction.ts); with FTB 3801 filed that
- * amount is a gap.
+ * FTB 3547 line 3 (only when no California K-1 column (c) adjustment is
+ * stated, so it is not double-counted on top of k1Column;
+ * 3547/deductionReduction.ts); with FTB 3801 filed that amount is a gap.
  */
 /*
  * "Section 179D of the Internal Revenue Code, relating to energy efficient
@@ -91,11 +91,6 @@ const CA_SECTION_179D_GAP =
 
 const AG_TRANSPORT_WITH_3801_GAP =
   "FTB 3547 line 3 (a K-1 donated agricultural products transportation credit) reduces the entity's deduction for the same costs (ca-3547-form-2025::sec::d-definitions::b04), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
-const FRESH_FRUIT_WITH_3801_GAP =
-  "FTB 3814 line 3 (a K-1 new donated fresh fruits or vegetables credit) reduces the entity's deduction for the same costs (ca-3814-inst-2025::sec::line-1::b01), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
-
-const HOMELESS_HIRING_WITH_3801_GAP =
-  "FTB 3831 line 2 (a K-1 Homeless Hiring Tax Credit) reduces the entity's wage deduction (ca-3831-form-2025::sec::f-limitations::b01), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
 
 /*
  * Column C: the credits that reduce the deduction for the same costs, FTB
@@ -107,7 +102,7 @@ function sameCostCredits(info: ScheduleCaFilingInfo, line: "line3" | "line5" | "
   const freshFruit = freshFruitDeductionReduction(info, line);
   // FTB 3831: the wages paid to the eligible individuals (3831/deductionReduction.ts).
   const homelessHiring = homelessHiringDeductionReduction(info, line);
-  if (isUnsupportedResult(freshFruit)) return freshFruit;
+  if (isUnsupportedResult(homelessHiring)) return homelessHiring;
   const highRoad = highRoadDeductionReduction(info, line);
   if (isUnsupportedResult(highRoad)) return highRoad;
   if (
@@ -142,9 +137,6 @@ export function line5Column(
     return positive(sum(column, credits.total, k1Column));
   }
   if (credits.agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
-  if (credits.freshFruit > 0) return unsupported(FRESH_FRUIT_WITH_3801_GAP);
-  if (credits.homelessHiring > 0) return unsupported(HOMELESS_HIRING_WITH_3801_GAP);
-  if (credits.highRoad > 0) return highRoadWith3801Gap();
   const adjustment = scheduleEAdjustment(form, info);
   if (adjustment === undefined || isUnsupportedResult(adjustment)) return adjustment;
   const amount = side === "subtraction" ? -adjustment : adjustment;
@@ -181,6 +173,14 @@ function recaptureColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addi
  *   The stated Forms 8932 and 8994 the same way: section 280C(a) is the rule
  *   that takes their credits off wages, for "sections 45A(a), 45P(a),
  *   45S(a)(1)(A), 51(a), and 1396(a)" (usc-26-2025::sec::s280c::a).
+ * - Form 8846: Cal. R&TC § 17201(a),(c) adopts IRC Subchapter B deductions
+ *   (not § 45B) and § 17024.5(b)(9) excludes federal tax credits, so IRC
+ *   § 45B(c)'s disallowance does not apply (ca-rtc-2025::sec::s17201::a, ::c,
+ *   ::s17024.5::b-9). Schedule C line 23's reduction comes back in column B.
+ * - Form 8896: Cal. R&TC § 17201(c) adopts IRC Part IX except as otherwise
+ *   provided and § 17024.5(b)(9) excludes references to federal tax credits, so
+ *   IRC § 280C(d)'s reduction does not apply (ca-rtc-2025::sec::s17201::c,
+ *   ::s17024.5::b-9). The Schedule C reduction comes back in column B.
  * - Form 8826: "California law conforms to this provision, but the maximum
  *   credit is $125" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04):
  *   no deduction for an amount the California credit (FTB 3548) allows. The

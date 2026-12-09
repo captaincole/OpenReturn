@@ -20,22 +20,38 @@
  */
 
 import type { BaseFilingInfo } from "../baseFilingInfo.js";
+import { getForm1118FilerFact } from "../facts/index.js";
 
-type Info = Pick<BaseFilingInfo, "mustFile">;
+type Info = Pick<BaseFilingInfo, "mustFile"> & {
+  form1118?: { electsCredit?: boolean };
+  form1118ElectsCredit?: boolean;
+};
 
 const files = (info: Info, formId: string) => info.mustFile?.[formId]?.value === true;
 
-/* True when Form 1118 or Form 8993 files: an individual files either only with a section 962 election. */
+/* True when Form 1118 files in credit mode (excluding non-credit Schedule A + Schedule J-only filings). */
+const filesCredit1118 = (info: Info): boolean =>
+  files(info, "form-1118") &&
+  info.form1118ElectsCredit !== false &&
+  info.form1118?.electsCredit !== false;
+
+/* True when Form 1118 (in credit mode) or Form 8993 files: an individual files either only with a section 962 election. */
 export const hasSection962Election = (info: Info): boolean =>
-  files(info, "form-1118") || files(info, "form-8993");
+  filesCredit1118(info) || files(info, "form-8993");
 
 /*
  * The same test from the decisions, for a resolver that has no filing info:
- * Form 1118 files only by its decision, and Form 8993 by its decision or, with
- * Form 1118, by a GILTI inclusion (federal/8993/resolveInfo.ts).
+ * Form 1118 files for a credit only by its decision (and not when filer.electsCredit
+ * is false), and Form 8993 by its decision or, with Form 1118, by a GILTI
+ * inclusion (federal/8993/resolveInfo.ts).
  */
 export const section962ElectionDecided = (inputs: {
   decisionByKey: ReadonlyMap<string, unknown>;
-}): boolean =>
-  inputs.decisionByKey.get("decisions.scope.must_file_1118") === true ||
-  inputs.decisionByKey.get("decisions.scope.must_file_8993") === true;
+  facts?: ReadonlyArray<{ key: string; value: unknown; category: string }>;
+}): boolean => {
+  const filer = inputs.facts ? getForm1118FilerFact(inputs.facts) : undefined;
+  const credit1118 =
+    inputs.decisionByKey.get("decisions.scope.must_file_1118") === true &&
+    filer?.electsCredit !== false;
+  return credit1118 || inputs.decisionByKey.get("decisions.scope.must_file_8993") === true;
+};

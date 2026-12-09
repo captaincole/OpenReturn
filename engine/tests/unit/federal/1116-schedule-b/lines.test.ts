@@ -18,6 +18,8 @@ import {
   type PriorYearLines,
   type Row,
 } from "../../../../src/federal/1116-schedule-b/lines.js";
+import { currentYearExcess } from "../../../../src/federal/1116-schedule-b/schedule.js";
+import type { CopyLines } from "../../../../src/federal/1116/copies.js";
 
 const isGap = (value: unknown) => (value as { unsupported?: boolean }).unsupported === true;
 const prior = (answer: ForeignTaxCarryoverByYearValue) => priorYearLines(answer) as PriorYearLines;
@@ -180,5 +182,14 @@ describe("lines 4 to 8", () => {
     const lines = current(line3, 300, 0);
     expect(Object.is(lines.line4.years[1], 0)).toBe(true);
     expect(Object.is(lines.line5.years[0], 0)).toBe(true);
+  });
+
+  it("currentYearExcess subtracts Form 1116 line 12 (stored as a positive reduction) from current-year taxes (1116-schedule-b-F1)", () => {
+    const copy = (line23: number, line8: number, line12: number, line13 = 0) =>
+      ({ line23, line8, line12, line13 }) as CopyLines;
+    // $1,000 tax (line 9) minus $300 boycott reduction (line 12) = $700 creditable; $900 limit -> $200 excess limitation.
+    expect(currentYearExcess(copy(900, 1000, 300, 0))).toBe(200);
+    // $1,000 tax minus $300 reduction = $700 creditable; $600 limit -> -$100 excess foreign taxes.
+    expect(currentYearExcess(copy(600, 1000, 300, 0))).toBe(-100);
   });
 });

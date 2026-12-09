@@ -150,9 +150,10 @@ export interface EmpowermentZoneFigures {
  */
 function waitingOnWorkOpportunity(
   facts: ReadonlyArray<FactRow>,
+  joint: boolean,
   employees: EmpowermentZoneEmployeeFact[],
 ): string[] {
-  const credits = workOpportunityCreditByActivity(facts);
+  const credits = workOpportunityCreditByActivity(facts, joint);
   return employees
     .filter(({ value }) => (credits.get(value.employerKey) ?? 0) > 0)
     .filter(({ value }) => value.workOpportunityCreditWages === undefined)
@@ -169,7 +170,7 @@ export function empowermentZoneFigures(
   const placeOf = (fact: EmpowermentZoneEmployeeFact) =>
     employerPlace(facts, fact.value.employerKey, joint);
   const employees = all.filter((fact) => placeOf(fact) === "on_return");
-  const waitingKeys = waitingOnWorkOpportunity(facts, employees);
+  const waitingKeys = waitingOnWorkOpportunity(facts, joint, employees);
   const wagesByEmployer = new Map<string, number>();
   for (const employee of employees) {
     const key = employee.value.employerKey;

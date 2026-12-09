@@ -10,6 +10,7 @@ import type {
   EnergyProperty,
   InvestmentCreditFacility,
 } from "../../facts/index.js";
+import type { Unsupported } from "../../types.js";
 import {
   combinedHeatAndPower,
   constructionAfter2024,
@@ -28,10 +29,11 @@ import {
   financingLines,
   percentText,
   ratioText,
+  storageBelowMinimumKwh,
   times,
   WAITING,
-  type Waiting,
 } from "./lines.js";
+import type { PartResult } from "./parts.js";
 import {
   answersBonuses,
   bonusLines,
@@ -173,18 +175,19 @@ function sectionOf(property: EnergyProperty, facility: InvestmentCreditFacility)
   }
 }
 
+/* IRC § 48(c)(5)(B); 26 CFR § 1.48-9(e)(9): waste energy recovery property cannot exceed 50 MW (50,000 kW). */
+export const WERP_MAX_CAPACITY_KW = 50_000;
+
 function otherSectionOf(
   property: EnergyProperty,
   facility: InvestmentCreditFacility,
 ): SectionResult {
   switch (property.section) {
-    case "waste_energy_recovery":
-      return standardSection(
-        property.basis,
-        rateUntil2024(facility),
-        facility,
-        sectionLetters(13, 14),
-      );
+    case "waste_energy_recovery": {
+      const rate =
+        (facility.capacity?.other?.kw ?? 0) > WERP_MAX_CAPACITY_KW ? 0 : rateUntil2024(facility);
+      return standardSection(property.basis, rate, facility, sectionLetters(13, 14));
+    }
     case "geothermal_heat_pump":
       return standardSection(property.basis, baseRate(facility), facility, sectionLetters(15, 16));
     case "energy_storage": {
@@ -193,7 +196,8 @@ function otherSectionOf(
         capacity: linked.facility === "solar" ? solarCapacity(facility) : windCapacity(facility),
         allocatedKw: linked.allocatedCapacityKw,
       };
-      return lowIncomeSection(property.basis, rateUntil2024(facility), facility, bonus, STORAGE);
+      const rate = storageBelowMinimumKwh(facility) ? 0 : rateUntil2024(facility);
+      return lowIncomeSection(property.basis, rate, facility, bonus, STORAGE);
     }
     case "biogas":
       return standardSection(
@@ -241,10 +245,18 @@ export function energyAnswersMissing(
 export function energyLines(
   investment: EnergyInvestment,
   facility: InvestmentCreditFacility,
-): { lines: Lines; total: number } | Waiting {
+): PartResult {
   if (energyAnswersMissing(investment, facility)) return WAITING;
   const section = sectionOf(investment.property, facility);
   if (section === WAITING) return WAITING;
+  if (section.gap !== undefined) {
+    const gap = { ok: false, reason: section.gap, unsupported: true } satisfies Unsupported;
+    return {
+      lines: { ...section.lines, "27": gap, "29": gap, "30": gap, "32": gap },
+      total: 0,
+      gap: section.gap,
+    };
+  }
   const line27 = section.total;
   const lines: Lines = { ...section.lines, "27": line27 };
   const financing = investment.financing;

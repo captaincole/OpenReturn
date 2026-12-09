@@ -63,14 +63,20 @@ export function bindingKind(fieldId: string): "binding" | "unsupported" | undefi
  * lines settle and takes the form off the return.
  */
 const amountLineByForm = new Map<string, readonly string[]>(); // formId → full field ids
+const parentByForm = new Map<string, string>(); // formId → parent formId
 
 export function fileOnlyWithAmountOn(formId: string, fieldIds: string | readonly string[]): void {
   amountLineByForm.set(formId, typeof fieldIds === "string" ? [fieldIds] : fieldIds);
 }
 
+export function fileOnlyWith(formId: string, parentFormId: string): void {
+  parentByForm.set(formId, parentFormId);
+}
+
 export function _resetBindingRegistryForTests(): void {
   fieldBindings.clear();
   amountLineByForm.clear();
+  parentByForm.clear();
 }
 
 /*
@@ -278,9 +284,23 @@ export function evaluateAllForms(
   throw nonConvergenceError(shared);
 }
 
+function takeOffForm(
+  formId: string,
+  reason: string,
+  shared: EvaluateFormSharedState,
+  takenOff: Set<string>,
+): void {
+  shared.formMustFiles.set(formId, ok(false, reason, []));
+  for (const fieldId of [...shared.fieldResults.keys()]) {
+    if (fieldId.startsWith(`${formId}.`)) shared.fieldResults.delete(fieldId);
+  }
+  takenOff.add(formId);
+}
+
 /*
- * Takes each form with no amount on its lines off the return: it does not
- * file, and its lines leave the shared results, so a line that read one (a
+ * Takes each form with no amount on its lines off the return, then any form
+ * that files only with a parent form that is no longer on the return: it does
+ * not file, and its lines leave the shared results, so a line that read one (a
  * gap, gapsOnRead.ts) is figured again. True when a form was taken off.
  */
 function takeOffFormsWithNoAmount(
@@ -298,13 +318,19 @@ function takeOffFormsWithNoAmount(
   });
   for (const [formId, fieldIds] of noAmount) {
     const reason = `${formId} does not file: no amount or checked box on ${fieldIds.join(", ")}.`;
-    shared.formMustFiles.set(formId, ok(false, reason, []));
-    for (const fieldId of [...fieldResults.keys()]) {
-      if (fieldId.startsWith(`${formId}.`)) fieldResults.delete(fieldId);
-    }
-    takenOff.add(formId);
+    takeOffForm(formId, reason, shared, takenOff);
   }
-  return noAmount.length > 0;
+  const orphaned = [...parentByForm].filter(([formId, parentId]) => {
+    const form = forms.get(formId);
+    if (!form || !form.mustFile.ok || !form.mustFile.value) return false;
+    const parentMustFile = shared.formMustFiles.get(parentId);
+    return parentMustFile !== undefined && parentMustFile.ok && !parentMustFile.value;
+  });
+  for (const [formId, parentId] of orphaned) {
+    const reason = `${formId} does not file: ${parentId} does not file.`;
+    takeOffForm(formId, reason, shared, takenOff);
+  }
+  return noAmount.length > 0 || orphaned.length > 0;
 }
 
 /* A form taken off the return asks for nothing. */

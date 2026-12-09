@@ -28,6 +28,10 @@ const NO_BALANCE_SHEET =
   "Schedule L: a Category 1 filer completes the balance sheets, and the statements state no " +
   "end-of-year balance sheet.";
 
+const NO_CAPITAL_ACCOUNTS =
+  "Schedule M-2: a Category 1 filer completes the analysis of partners' capital accounts " +
+  "(irs-8865-inst-2025::sec::schedule-m-2-analysis-of-partners::b01), and the statements state no capital accounts.";
+
 /* A field of Schedules L, M-1 or M-2, with item H11 answered. */
 const booksField =
   (pick: (statements: Form8865Statements) => Value) => (statements: Form8865Statements) =>
@@ -122,7 +126,7 @@ const m1 = (pick: (lines: ScheduleM1Lines) => Value, isAmount = true): Binding =
     isAmount,
   );
 const m1Row = (pick: (lines: ScheduleM1Lines) => string[], row: number): Binding =>
-  m1((lines) => pick(lines)[row], false);
+  m1((lines) => pick(lines)[row], true);
 
 const scheduleM1: Record<string, Binding> = {
   "4.sched_m1.1_net_income_per_books": m1((lines) => lines.line1),
@@ -147,17 +151,19 @@ const scheduleM1: Record<string, Binding> = {
   "4.sched_m1.9_income_loss": m1((lines) => lines.line9),
 };
 
-/* Schedule M-2 is blank when the statements state no capital accounts. */
+/* Schedule M-2 is unsupported when a non-exempt Category 1 filer's statements state no capital accounts. */
 const m2 = (pick: (lines: ScheduleM2Lines) => Value, isAmount = true): Binding =>
   fromStatements(
     onBooksSchedules,
     booksField((statements) =>
-      statements.scheduleM2 === undefined ? undefined : pick(statements.scheduleM2),
+      statements.scheduleM2 === undefined
+        ? unsupported(NO_CAPITAL_ACCOUNTS)
+        : pick(statements.scheduleM2),
     ),
     isAmount,
   );
 const m2Row = (pick: (lines: ScheduleM2Lines) => string[], row: number): Binding =>
-  m2((lines) => pick(lines)[row], false);
+  m2((lines) => pick(lines)[row], true);
 
 const scheduleM2: Record<string, Binding> = {
   "4.sched_m2.1_balance_beginning": m2((lines) => lines.line1),

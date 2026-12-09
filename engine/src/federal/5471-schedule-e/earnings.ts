@@ -12,9 +12,10 @@ import {
   type ScheduleE1Column,
   type ScheduleE1Statement,
 } from "../../facts/index.js";
+import type { Unsupported } from "../../types.js";
 import { combine, opposite, statedAmount, type Cell } from "./cells.js";
 
-const INCOME_GROUPS: readonly ScheduleE1Column[] = ["subpart_f", "tested", "residual"];
+export const INCOME_GROUPS: readonly ScheduleE1Column[] = ["subpart_f", "tested", "residual"];
 const SUSPENDED_AND_PTEP: readonly ScheduleE1Column[] = ["suspended", ...PTEP_GROUP_CODES];
 const EVERY_COLUMN: readonly ScheduleE1Column[] = [...INCOME_GROUPS, ...SUSPENDED_AND_PTEP];
 
@@ -63,10 +64,23 @@ export interface E1FromRows {
   suspendedThisYear: Cell;
 }
 
-/* A stated line, read only in the boxes the line has. */
-function statedLine(line: E1Line, amounts: ScheduleE1Amounts | undefined): E1Row {
+/* A stated line, read only in the boxes the line has; non-PTEP income-group columns outside GEN/PAS/901j become a gap. */
+function statedLine(
+  line: E1Line,
+  amounts: ScheduleE1Amounts | undefined,
+  incomeGroupGap?: Unsupported,
+): E1Row {
   const row: E1Row = {};
-  for (const column of E1_LINE_COLUMNS[line]) row[column] = statedAmount(amounts?.[column]);
+  for (const column of E1_LINE_COLUMNS[line]) {
+    const value = statedAmount(amounts?.[column]);
+    row[column] =
+      incomeGroupGap !== undefined &&
+      INCOME_GROUPS.includes(column) &&
+      typeof value === "number" &&
+      value !== 0
+        ? incomeGroupGap
+        : value;
+  }
   return row;
 }
 
@@ -91,23 +105,27 @@ export function addTo(row: E1Row, column: ScheduleE1Column, cell: Cell): void {
  * zero" (::line-15-2::b01), so it is line 13 with the opposite sign; line 16
  * combines lines 8 through 12 in the other columns (form face).
  */
-export function earningsTable(statement: ScheduleE1Statement, fromRows: E1FromRows): E1Table {
-  const line1a = statedLine("line1a", statement.beginningBalance);
-  const line1b = statedLine("line1b", statement.beginningAdjustments);
+export function earningsTable(
+  statement: ScheduleE1Statement,
+  fromRows: E1FromRows,
+  incomeGroupGap?: Unsupported,
+): E1Table {
+  const line1a = statedLine("line1a", statement.beginningBalance, incomeGroupGap);
+  const line1b = statedLine("line1b", statement.beginningAdjustments, incomeGroupGap);
   const line1c = combinedLine("line1c", [line1a, line1b]);
-  const line2 = statedLine("line2", statement.redetermination);
+  const line2 = statedLine("line2", statement.redetermination, incomeGroupGap);
   const line3a = combinedLine("line3a", [fromRows.unsuspended]);
-  const line3b = statedLine("line3b", statement.suspendedUnderAntiSplitter);
+  const line3b = statedLine("line3b", statement.suspendedUnderAntiSplitter, incomeGroupGap);
   line3b.suspended = fromRows.suspendedThisYear;
   const line4 = combinedLine("line4", [fromRows.directTaxes]);
-  const line5 = statedLine("line5", statement.nonrecognitionCarryover);
+  const line5 = statedLine("line5", statement.nonrecognitionCarryover, incomeGroupGap);
   const line6 = combinedLine("line6", [fromRows.deemedPaid]);
-  const line7 = statedLine("line7", statement.otherAdjustments);
+  const line7 = statedLine("line7", statement.otherAdjustments, incomeGroupGap);
   const line8 = combinedLine("line8", [line1c, line2, line3a, line3b, line4, line5, line6, line7]);
-  const line9 = statedLine("line9", statement.deemedPaidInclusions);
-  const line10 = statedLine("line10", statement.deemedPaidDistributions);
-  const line11 = statedLine("line11", statement.reclassified);
-  const line12 = statedLine("line12", statement.other);
+  const line9 = statedLine("line9", statement.deemedPaidInclusions, incomeGroupGap);
+  const line10 = statedLine("line10", statement.deemedPaidDistributions, incomeGroupGap);
+  const line11 = statedLine("line11", statement.reclassified, incomeGroupGap);
+  const line12 = statedLine("line12", statement.other, incomeGroupGap);
   const throughLine12 = [line8, line9, line10, line11, line12];
   const line13 = combinedLine("line13", throughLine12);
   const line15: E1Row = {};

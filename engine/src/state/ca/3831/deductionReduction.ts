@@ -14,15 +14,19 @@
  *   Schedule F to line 6 column C
  *   (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b01,
  *   ::line-6-farm-income-or-loss::b01: "special credits").
- * - Line 2, the credits passed through on a Schedule K-1: the entity reduced
- *   its own wage deduction, which reaches the taxpayer on the K-1: Schedule
- *   CA line 5 column C, where the K-1 income is (QUESTIONS.md).
+ * - Line 2, the credits passed through on a Schedule K-1: the pass-through
+ *   entity is the qualified taxpayer/employer that reduces its own wage
+ *   deduction on its California entity return (R&TC 17053.80(b)(8), (f);
+ *   ca-3831-form-2025::sec::f-limitations::b01), reflected on California
+ *   Schedule K-1 column (c) (`caK1ScheduleEAdjustment`), so FTB 3831 adds 0
+ *   on Schedule CA line 5 column C.
  * - Line 3, last year's carryover: its wages were reduced in the year the
  *   credit was allowed, so it reduces nothing now.
  * Each is 0 with no FTB 3831 and undefined while the form's lines wait.
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import type { Unsupported } from "../../../types.js";
 import { files3831, homelessHiringLines } from "./creditUsed.js";
 import type { Form3831FilingInfo } from "./filingInfo.js";
 
@@ -34,14 +38,13 @@ const OWN_WAGES_LINE = { schedule_c: "line3", schedule_f: "line6" } as const;
 export function homelessHiringDeductionReduction(
   info: BaseFilingInfo,
   line: ReducedLine,
-): number | undefined {
-  if (!files3831(info)) return 0;
+): number | Unsupported | undefined {
+  if (!files3831(info) || line === "line5") return 0;
   const form = info as Form3831FilingInfo;
   const lines = homelessHiringLines(form);
   if (lines === undefined) return undefined;
-  if (line === "line5") return lines.line2 ?? 0;
   const business = form.form3831?.business;
-  const own = lines.own?.line1 ?? 0;
-  if (business === undefined || own === 0) return 0;
-  return OWN_WAGES_LINE[business.wagesDeductedOn] === line ? own : 0;
+  if (business === undefined || OWN_WAGES_LINE[business.wagesDeductedOn] !== line) return 0;
+  if (lines.own?.gap !== undefined) return lines.own.gap;
+  return lines.own?.line1 ?? 0;
 }

@@ -11,7 +11,7 @@ import {
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type { Form3809FilingInfo, TtaInputs } from "./filingInfo.js";
-import type { ApportionmentInputs, NolRow } from "./lines.js";
+import { TAX_YEAR, type ApportionmentInputs, type NolRow } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3809";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
@@ -19,25 +19,38 @@ const MUST_FILE_540NR_KEY = "decisions.scope.must_file_540nr";
 
 const amountOf = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+const originationYearOf = (value: unknown) =>
+  typeof value === "number" && Number.isInteger(value) && value > 0 && value < TAX_YEAR
+    ? value
+    : undefined;
 const filled = (value: unknown) => typeof value === "string" && value.trim() !== "";
 const isShare = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
 
 /*
- * Items B to D always; the role says whether items E to H apply. The SIC code
- * with a hiring credit: "To qualify for the former TTA hiring credit, you must
- * be engaged in a trade or business within the selected SIC code. Enter the
- * SIC code" (ca-3809-booklet-2025::sec::standard-industrial-classification-sic-and-principal-business-activity-pba-codes::b01).
+ * Items B to D and the four-digit 1987 SIC code are required whenever FTB 3809
+ * files ("only taxpayers with establishments in these industry codes qualify
+ * for the TTA tax incentives",
+ * ca-3809-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03).
+ * Operators also complete statutory reporting items E to H
+ * (::form-ftb-3809-instructions-for-items-a-through-h::b01).
  */
-function businessOf(
-  inputs: ResolverInputs,
-  hiringCarryover: number | undefined,
-): CaTtaBusinessFactValue | undefined {
+function businessOf(inputs: ResolverInputs): CaTtaBusinessFactValue | undefined {
   const raw = inputs.factByKey.get(CA_TTA_KEYS.business) as
     Partial<CaTtaBusinessFactValue> | undefined;
   if (raw === undefined || (raw.role !== "operator" && raw.role !== "investor")) return undefined;
-  if (![raw.businessName, raw.businessAddress, raw.areaName].every(filled)) return undefined;
-  if ((hiringCarryover ?? 0) > 0 && !filled(raw.sicCode)) return undefined;
+  if (![raw.businessName, raw.businessAddress, raw.areaName, raw.sicCode].every(filled)) {
+    return undefined;
+  }
+  if (
+    raw.role === "operator" &&
+    (!filled(raw.principalBusinessActivityCode) ||
+      ![raw.employeesInTta, raw.grossAnnualReceipts, raw.totalAssetValue].every(
+        (value) => amountOf(value) !== undefined,
+      ))
+  ) {
+    return undefined;
+  }
   return raw as CaTtaBusinessFactValue;
 }
 
@@ -132,6 +145,9 @@ function missingOf(tta: TtaInputs): string[] {
     ...(needsSectionA && tta.apportionment === undefined ? [CA_TTA_KEYS.apportionment] : []),
     ...(items === undefined ? [CA_TTA_KEYS.businessIncome] : []),
     ...(tta.hiringCarryover === undefined ? [CA_TTA_KEYS.hiringCreditCarryover] : []),
+    ...((tta.hiringCarryover ?? 0) > 0 && tta.hiringCreditOriginationYear === undefined
+      ? [CA_TTA_KEYS.hiringCreditOriginationYear]
+      : []),
     ...(tta.salesCarryover === undefined ? [CA_TTA_KEYS.salesUseTaxCreditCarryover] : []),
     ...(tta.nolRows === undefined ? [CA_TTA_KEYS.nolCarryovers] : []),
   ];
@@ -166,11 +182,16 @@ export function resolve3809Info(inputs: ResolverInputs): Form3809FilingInfo {
     return { mustFile: { "form-3809": resolution }, missingInputs: { "form-3809": [] } };
   }
   const hiringCarryover = amountOf(num(inputs, CA_TTA_KEYS.hiringCreditCarryover));
+  const hasHiringCarryover = hiringCarryover !== undefined && hiringCarryover > 0;
+  const hiringCreditOriginationYear = hasHiringCarryover
+    ? originationYearOf(num(inputs, CA_TTA_KEYS.hiringCreditOriginationYear))
+    : undefined;
   const tta: TtaInputs = {
-    business: businessOf(inputs, hiringCarryover),
+    business: businessOf(inputs),
     apportionment: apportionmentOf(inputs),
     incomeItems: incomeItemsOf(inputs),
     hiringCarryover,
+    hiringCreditOriginationYear,
     salesCarryover: amountOf(num(inputs, CA_TTA_KEYS.salesUseTaxCreditCarryover)),
     nolRows: nolRowsOf(inputs),
   };

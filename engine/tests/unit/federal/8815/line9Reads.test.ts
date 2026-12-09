@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import {
   ADOPTION_KEYS,
   EDUCATOR_EXPENSE_KEYS,
-  EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS,
   isSavingsBondCashedFactKey,
   isSavingsBondExpenseFactKey,
   makeAdoptionChildFactKey,
@@ -137,24 +136,25 @@ describe("8815-F7: Schedule B line 4 while Form 8815 line 14 is blank", () => {
 });
 
 describe("8815-F2: educator expenses on line 9 before this exclusion", () => {
-  /* Odessa's Schedule 1 line 11 is 0: her $300 of classroom supplies, less this exclusion. */
-  const stated = factRow("other", EDUCATOR_EXPENSE_KEYS.taxpayer, 0);
-  const before = factRow("other", EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS.taxpayer, 300);
+  /*
+   * Odessa's $300 of classroom supplies, stated before this exclusion
+   * (facts/kinds/educatorExpenses.ts): Schedule 1 line 11 is 0 after line 14
+   * (schedule-1-F1), and line 9 takes the $300.
+   */
+  const stated = factRow("other", EDUCATOR_EXPENSE_KEYS.taxpayer, 300);
 
   it("line 9 subtracts the $300 not reduced by line 14 (step-action::b02)", () => {
-    const run = evaluate([...base.facts, stated, before]);
+    const run = evaluate([...base.facts, stated]);
     expect(run.value("schedule-1", "1.line.11")).toBe(0);
     // 168,697 − 300 = 168,397; without it, 168,697.
     expect(run.value("form-8815", LINE_9)).toBe(168397);
     expect(run.value("form-8815", "3.line.4_worksheet_schedule_1_adjustments")).toBe(345);
   });
 
-  it("asks for the amount before the exclusion when an educator expense is stated, and waits", () => {
-    const run = evaluate([...base.facts, stated]);
-    expect(run.result.forms.get("form-8815")?.missingInputs).toContain(
-      EDUCATOR_EXPENSES_BEFORE_SAVINGS_BOND_KEYS.taxpayer,
+  it("asks nothing more for an educator expense: the stated amount is the one line 9 takes", () => {
+    expect(evaluate([...base.facts, stated]).result.forms.get("form-8815")?.missingInputs).toEqual(
+      [],
     );
-    expect(run.value("form-8815", LINE_9)).toBeUndefined();
   });
 
   it("no educator expense: nothing is asked", () => {

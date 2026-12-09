@@ -19,11 +19,17 @@ function factsOfKind(inputs: ResolverInputs, isKind: (key: string) => boolean) {
   return factsInCategory(inputs, "investment_income").filter((fact) => isKind(fact.key));
 }
 
-/* A fact not converted: it waits for a date, or it is a gap that Schedule B shows on its row. */
+/* A fact not converted: it waits for a date, or it is a gap. */
+const kindGap = (inputs: ResolverInputs, isKind: (key: string) => boolean): string | undefined =>
+  factsOfKind(inputs, isKind)
+    .map((fact) => exchangeRateGap(fact.value))
+    .find((gap): gap is string => gap !== undefined);
+
+const kindWaitsForRate = (inputs: ResolverInputs, isKind: (key: string) => boolean): boolean =>
+  factsOfKind(inputs, isKind).some((fact) => waitsForExchangeRate(fact.value));
+
 const kindWaits = (inputs: ResolverInputs, isKind: (key: string) => boolean) =>
-  factsOfKind(inputs, isKind).some(
-    (fact) => waitsForExchangeRate(fact.value) || exchangeRateGap(fact.value) !== undefined,
-  );
+  kindWaitsForRate(inputs, isKind) || kindGap(inputs, isKind) !== undefined;
 
 /*
  * The filter pins each box to 1099-INT: other 1099 sections may reuse low
@@ -33,8 +39,15 @@ function documentInterestSlots(inputs: ResolverInputs): Form1040FilingInfo {
   const taxExemptInterestTotal = documentTaxExemptInterest(
     inputs,
   ) as Slot<"taxExemptInterestTotal">;
+  const taxableInterestGap = kindGap(inputs, isInterestFactKey);
+  const taxableInterestWaits = kindWaitsForRate(inputs, isInterestFactKey) ? true : undefined;
   if (factsOfKind(inputs, isInterestFactKey).length === 0 || kindWaits(inputs, isInterestFactKey)) {
-    return { taxableInterestTotal: undefined, taxExemptInterestTotal };
+    return {
+      taxableInterestTotal: undefined,
+      taxExemptInterestTotal,
+      taxableInterestGap,
+      taxableInterestWaits,
+    };
   }
   const box = (name: string) => sumInvestmentBox(inputs, name, isInterestFactKey);
   return {
@@ -49,6 +62,8 @@ function documentInterestSlots(inputs: ResolverInputs): Form1040FilingInfo {
       box("box10")) as Slot<"taxableInterestTotal">,
     // Line 2a: box 8 less box 13, and Form 1099-DIV box 12 (taxExemptInterest.ts).
     taxExemptInterestTotal,
+    taxableInterestGap,
+    taxableInterestWaits,
   };
 }
 
@@ -67,16 +82,26 @@ export function interestSlots(inputs: ResolverInputs): Form1040FilingInfo {
     taxableInterestTotal: waits
       ? undefined
       : (sum(slots.taxableInterestTotal, ...bondInterest) as Slot<"taxableInterestTotal">),
+    taxableInterestWaits: waits ? true : slots.taxableInterestWaits,
   };
 }
 
 /* Boxes 1b and 1a of every investment fact, as before; undefined while a 1099-DIV fact waits. */
 export function dividendSlots(inputs: ResolverInputs): Form1040FilingInfo {
+  const ordinaryDividendsGap = kindGap(inputs, isDividendFactKey);
+  const ordinaryDividendsWaits = kindWaitsForRate(inputs, isDividendFactKey) ? true : undefined;
   if (kindWaits(inputs, isDividendFactKey)) {
-    return { qualifiedDividends: undefined, ordinaryDividends: undefined };
+    return {
+      qualifiedDividends: undefined,
+      ordinaryDividends: undefined,
+      ordinaryDividendsGap,
+      ordinaryDividendsWaits,
+    };
   }
   return {
     qualifiedDividends: sumInvestmentBox(inputs, "box1b") as Slot<"qualifiedDividends">,
     ordinaryDividends: sumInvestmentBox(inputs, "box1a") as Slot<"ordinaryDividends">,
+    ordinaryDividendsGap,
+    ordinaryDividendsWaits,
   };
 }

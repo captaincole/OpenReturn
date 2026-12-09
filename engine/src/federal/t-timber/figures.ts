@@ -6,6 +6,7 @@
 
 import type {
   TimberAccountFactValue,
+  TimberAcquisitionFactValue,
   TimberFact,
   TimberFacts,
   TimberSaleFactValue,
@@ -27,6 +28,7 @@ export interface AccountLines {
   elects631a: boolean;
   revokes631a?: boolean;
   revocationEffectiveDate?: string;
+  section631aGap?: string;
   lines: DepletionLines;
 }
 
@@ -41,6 +43,9 @@ export interface FormTFigures {
   landAccounts: Array<LandLines | string>;
   additionalInformation: string[];
 }
+
+export const SECTION_631A_CONFLICT_GAP =
+  "Part II lines 18a-18b have contradictory section 631(a) election or revocation answers across timber accounts; under IRC section 631(a) and 26 CFR 1.631-1(a)(4), an election applies to all timber owned or held under a contract right to cut.";
 
 const malformedGap = (keys: string[]) =>
   `The timber answer ${keys.join(", ")} is not well formed (facts/kinds/timber.ts), so the lines it feeds cannot be figured.`;
@@ -85,6 +90,7 @@ function accountInputs(
 function accountLines(
   account: TimberFact<TimberAccountFactValue>,
   timber: TimberFacts,
+  section631aGap: string | undefined,
 ): AccountLines | string {
   const inputs = accountInputs(account, timber);
   const lines = depletionLines(inputs);
@@ -100,9 +106,33 @@ function accountLines(
     elects631a: value.section631aElection,
     revokes631a: value.revokesSection631a,
     revocationEffectiveDate: value.revocationEffectiveDate,
+    section631aGap,
     lines,
   };
 }
+
+function section631aConflict(
+  accounts: ReadonlyArray<TimberFact<TimberAccountFactValue>>,
+): string | undefined {
+  if (accounts.length < 2) return undefined;
+  const elections = new Set(accounts.map(({ value }) => value.section631aElection));
+  const revocations = new Set(accounts.map(({ value }) => value.revokesSection631a));
+  const dates = new Set(accounts.map(({ value }) => value.revocationEffectiveDate));
+  return elections.size > 1 || revocations.size > 1 || dates.size > 1
+    ? SECTION_631A_CONFLICT_GAP
+    : undefined;
+}
+
+const linksAcquisitionToAccount = (
+  acquisition: TimberAcquisitionFactValue,
+  accountSlug: string,
+): boolean =>
+  (acquisition.allocation?.merchantableTimber ?? []).some(
+    (row) => row.timberAccount === accountSlug,
+  );
+
+const linksSaleToAccount = (sale: TimberSaleFactValue, accountSlug: string): boolean =>
+  (sale.basis.merchantableTimber ?? []).some((row) => row.timberAccount === accountSlug);
 
 /* The timber accounts and land accounts an item names that have no fact. */
 function brokenLink(
@@ -157,14 +187,6 @@ export function formTFigures(
     additionalInformation,
   };
   if (timber.malformedKeys.length > 0) return { ...empty, gap: malformedGap(timber.malformedKeys) };
-  const accounts = timber.accounts.map((account) => accountLines(account, timber));
-  const rateOf: RateOf = (slug) => {
-    const index = timber.accounts.findIndex((account) => account.slug === slug);
-    const lines = accounts[index];
-    if (lines === undefined) return { gap: unknownLink("timber account", slug) };
-    if (typeof lines === "string") return { gap: `Timber account "${slug}": ${lines}` };
-    return lines.lines.line8 ?? { gap: `Timber account "${slug}" has no unit rate on line 8.` };
-  };
   const acquisitions = timber.acquisitions.map(({ value }) => {
     const accountsNamed = (value.allocation?.merchantableTimber ?? []).map(
       (row) => row.timberAccount,
@@ -174,9 +196,39 @@ export function formTFigures(
       acquisitionLines(value)
     );
   });
+  const section631aGap = section631aConflict(timber.accounts);
+  const initialAccounts = timber.accounts.map((account) => {
+    const failedAcq = acquisitions.find(
+      (acqResult, acqIndex) =>
+        typeof acqResult === "string" &&
+        linksAcquisitionToAccount(timber.acquisitions[acqIndex]!.value, account.slug),
+    );
+    if (typeof failedAcq === "string") {
+      return `A Part I acquisition of the timber account has a gap: ${failedAcq}`;
+    }
+    return accountLines(account, timber, section631aGap);
+  });
+  const rateOf: RateOf = (slug) => {
+    const index = timber.accounts.findIndex((account) => account.slug === slug);
+    const lines = initialAccounts[index];
+    if (lines === undefined) return { gap: unknownLink("timber account", slug) };
+    if (typeof lines === "string") return { gap: `Timber account "${slug}": ${lines}` };
+    return lines.lines.line8 ?? { gap: `Timber account "${slug}" has no unit rate on line 8.` };
+  };
   const sales = timber.sales.map(
     ({ value }) => brokenLink(timber, saleLinks(value)) ?? saleLines(value, rateOf),
   );
+  const accounts = initialAccounts.map((lines, index) => {
+    if (typeof lines === "string") return lines;
+    const slug = timber.accounts[index]!.slug;
+    const failedSale = sales.find(
+      (saleResult, saleIndex) =>
+        typeof saleResult === "string" && linksSaleToAccount(timber.sales[saleIndex]!.value, slug),
+    );
+    return typeof failedSale === "string"
+      ? `A Part III sale of the timber account has a gap: ${failedSale}`
+      : lines;
+  });
   const acquired = timber.acquisitions.map((item, index) => ({
     value: item.value,
     lines: acquisitions[index],

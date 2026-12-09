@@ -13,9 +13,13 @@ import type {
   RefundDepositAccountFactValue,
   ReturnPreparerFactValue,
 } from "../../../facts/index.js";
+import type { Form1040FilingInfo } from "../../../federal/1040/filingInfo.js";
+import type { Form1310FilingInfo } from "../../../federal/1310/filingInfo.js";
 import type { Schedule8812FilingInfo } from "../../../federal/schedule-8812/filingInfo.js";
+import type { ScheduleBFilingInfo } from "../../../federal/schedule-b/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { Form3514FilingInfo } from "../3514/filingInfo.js";
+import type { Form3568FilingInfo } from "../3568/filingInfo.js";
 import type { Form540FilingInfo, Form540HeaderAnswers } from "../540/filingInfo.js";
 
 /* The yes/no choices on Sides 4 and 5 (facts/kinds/caReturnElections.ts). */
@@ -30,6 +34,8 @@ export interface Ca2EZElections {
 export interface Ca2EZInputs {
   /* Line 10: 1099-INT box 1, summed with cents. */
   interestIncome?: number;
+  /* 1099-INT box 1 + box 3, summed with cents, for checking Form 1040 line 2b. */
+  federalInterestIncome?: number;
   /* Line 11: 1099-DIV box 1a, summed with cents. */
   dividendIncome?: number;
   /* Line 13: 1099-DIV box 2a, summed with cents. */
@@ -38,6 +44,8 @@ export interface Ca2EZInputs {
   pensionGross?: number;
   /* Line 22: the California tax withheld on the 1099-Rs (box 14), cents kept. */
   retirementCaWithholding?: number;
+  /* Line 26: the Estimated Use Tax Lookup Table is used for small purchases. */
+  useTaxLookupTable?: boolean;
   /* Line 6: someone can claim the person as a dependent (caDependentOfAnother.ts). */
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
@@ -67,6 +75,30 @@ export interface Form540TwoEZFilingInfo
   extends
     BaseFilingInfo,
     Pick<Schedule8812FilingInfo, "dependents">,
+    Pick<
+      Form3568FilingInfo,
+      "form3568NoIdDependentKeys" | "form3568IneligibleDependentKeys" | "form3568DocumentGaps"
+    >,
+    Pick<Form1310FilingInfo, "datesOfDeath">,
+    Pick<
+      Form1040FilingInfo,
+      | "line1aWaits"
+      | "line1hWaits"
+      | "taxableInterestWaits"
+      | "ordinaryDividendsWaits"
+      | "passThroughInterest"
+      | "passThroughOrdinaryDividends"
+      | "form8814Totals"
+      | "form2106Totals"
+      | "form2106TotalsGap"
+      | "form8621Totals"
+      | "iraDistributions"
+      | "pensionDistributions"
+    >,
+    Pick<
+      ScheduleBFilingInfo,
+      "interestPayers" | "savingsBondExclusionGap" | "savingsBondExclusion"
+    >,
     Omit<Form3514FilingInfo, keyof BaseFilingInfo>,
     Pick<
       Form540FilingInfo,

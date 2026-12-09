@@ -41,6 +41,13 @@ export interface CleanElectricityFacilityFactValue {
   constructionBegan: string;
   /* Line 4, YYYY-MM-DD: the date the facility was originally placed in service. */
   placedInService: string;
+  /*
+   * Produced at a qualified facility within the United States (section 638(1))
+   * or a U.S. territory (section 638(2))
+   * (irs-7211-inst-2025::sec::how-to-claim-the-credit::b01; 26 U.S.C. § 45Y(g)(1);
+   * 26 CFR § 1.45Y-4(a)).
+   */
+  locatedInUsOrTerritory: boolean;
   /* Lines 5 and 6; absent when the taxpayer filed no petition. */
   provisionalEmissionsRate?: ProvisionalEmissionsRate;
   /* Line 7a: the maximum net output is less than 1 megawatt (ac). */

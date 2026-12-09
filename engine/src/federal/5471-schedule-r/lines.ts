@@ -109,8 +109,19 @@ export interface ScheduleRRow {
   earningsAndProfits: number;
   /* The distribution has property: its row needs the attached statement (::b02). */
   noncash: boolean;
+  /* True when this row is a distribution of previously taxed E&P (section 959(a) or other PTEP such as section 959(b)). */
+  isPtep?: boolean;
   /* The parts add to another amount than the distribution's column (c) amount. */
   partsDifference?: { parts: number; distribution: number };
+}
+
+const OTHER_PTEP_DESCRIPTION = /\b(ptep|959)\b/i;
+
+function partIsPtep(part: ForeignCorporationDistributionPart): boolean {
+  if (part.treatment === "ptep_section_959a") return true;
+  if (part.treatment !== "other" || !part.fromEarningsAndProfits) return false;
+  if (part.isPtep !== undefined) return part.isPtep;
+  return OTHER_PTEP_DESCRIPTION.test(part.description);
 }
 
 function partRule(part: ForeignCorporationDistributionPart, form: DistributionForm) {
@@ -149,12 +160,26 @@ export function distributionRows(distribution: ForeignCorporationDistribution): 
   const total = roundDollars(distributionAmount(distribution));
   const partsDifference =
     partsTotal === total ? undefined : { parts: partsTotal, distribution: total };
-  if (distribution.parts.length === 0 && partsDifference !== undefined) {
-    return [unsplitRow(distribution, total, form)];
+  if (distribution.parts.length === 0) {
+    if (partsDifference !== undefined) return [unsplitRow(distribution, total, form)];
+    if (form !== "cash") {
+      return [
+        {
+          treatment: undefined,
+          description: undefined,
+          date: scheduleRDate(distribution.date),
+          amount: 0,
+          earningsAndProfits: 0,
+          noncash: true,
+        },
+      ];
+    }
+    return [];
   }
   return distribution.parts.map((part) => {
     const rule = partRule(part, form);
     const amount = roundDollars(part.amount);
+    const isPtep = partIsPtep(part);
     return {
       treatment: part.treatment,
       description: rule.description,
@@ -162,6 +187,7 @@ export function distributionRows(distribution: ForeignCorporationDistribution): 
       amount,
       earningsAndProfits: rule.fromEarningsAndProfits ? amount : 0,
       noncash: form !== "cash",
+      ...(isPtep ? { isPtep: true } : {}),
       ...(partsDifference === undefined ? {} : { partsDifference }),
     };
   });
@@ -228,6 +254,6 @@ export function unsettledRow(rows: readonly ScheduleRRow[]): ScheduleRRow | unde
 
 /* The column (d) amounts of the PTEP rows: the distributions of PTEP (separate Schedule P, Part I, line 8; ::b04). */
 export function ptepDistributed(rows: readonly ScheduleRRow[]): number {
-  const ptep = rows.filter((row) => row.treatment === "ptep_section_959a");
+  const ptep = rows.filter((row) => row.treatment === "ptep_section_959a" || row.isPtep === true);
   return sum(...ptep.map((row) => row.earningsAndProfits));
 }

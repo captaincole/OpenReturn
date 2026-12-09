@@ -33,6 +33,13 @@ export const CASH_TWELVE_MONTH_LIMIT = 100_000;
  */
 export const STOCK_EXCEPTION_PERCENT = 5;
 
+/*
+ * Exception 3 (exceptions-to-filing::b03; 26 CFR 1.6038B-1(b)(2)(i)(A)(3), (B)(4)):
+ * a transfer considered to be to a foreign corporation solely by reason of
+ * Regulations section 1.83-6(d)(1) whose fair market value does not exceed $100,000.
+ */
+export const SECTION_83_FMV_LIMIT = 100_000;
+
 /* Line 14a: "a useful life reasonably anticipated to exceed 20 years" (irs-926-face-2025::sec::face-part-iii::b03). */
 export const TWENTY_YEARS = 20;
 
@@ -81,7 +88,7 @@ export type Property = Required<
 export type Intangible = TransferredIntangible;
 
 /* "Property with built-in loss ... each item transferred with a built-in loss that is realized but not recognized" (section-b::b01). */
-export const hasBuiltInLoss = (property: Property): boolean =>
+export const hasBuiltInLoss = (property: Pick<Property, "basis" | "fairMarketValue">): boolean =>
   roundDollars(property.basis) > roundDollars(property.fairMarketValue);
 
 /*
@@ -240,6 +247,10 @@ export const anyOverTwentyYears = (intangibles: Intangible[]): boolean =>
 /* Line 14b: an intangible with an indefinite useful life. */
 export const anyIndefinite = (intangibles: Intangible[]): boolean =>
   intangibles.some((each) => each.indefiniteUsefulLife === true);
+
+/* Line 14c eligibility: useful life over 20 years or indefinite (line-14c::b01; 26 CFR 1.367(d)-1(c)(3)(ii)). */
+export const eligibleForTwentyYearInclusion = (intangibles: Intangible[]): boolean =>
+  anyOverTwentyYears(intangibles) || anyIndefinite(intangibles);
 
 /* Line 1: a specified 10%-owned foreign corporation (a domestic corporation is a U.S. shareholder) that is not a CFC (line-1::b01). */
 export const isSpecifiedNotControlled = (

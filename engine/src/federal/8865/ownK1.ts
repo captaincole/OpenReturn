@@ -11,7 +11,7 @@
  * foreign taxes (Form 7204).
  */
 
-import { K1_CATEGORY, k1FormOfKey, type ForeignPartnershipFact } from "../../facts/index.js";
+import { k1FormOfKey, readK1Facts, type ForeignPartnershipFact } from "../../facts/index.js";
 import type { SchedulesCompleted } from "./categories.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -25,7 +25,8 @@ const isPartnershipK1Key = (key: unknown): key is string =>
  * K-1 is on the return or the filer completes none (schedulesCompleted's
  * ownScheduleK1). While the partnership fact names no Form 1065 K-1, it waits
  * on the partnership fact itself, whose k1Key answer is missing; while the
- * named K-1 fact is not recorded, it waits on that key.
+ * named K-1 fact is not recorded, malformed, or lacks foreignPartnership: true,
+ * it waits on that key.
  */
 export function ownK1WaitsOn(
   fact: ForeignPartnershipFact,
@@ -35,6 +36,10 @@ export function ownK1WaitsOn(
   if (!completes.ownScheduleK1) return undefined;
   const named = fact.value.k1Key;
   if (!isPartnershipK1Key(named)) return fact.key;
-  const recorded = facts.some((row) => row.category === K1_CATEGORY && row.key === named);
+  const { k1s } = readK1Facts(facts);
+  const recorded = k1s.some(
+    (row) =>
+      row.key === named && row.value.form === "1065" && row.value.foreignPartnership === true,
+  );
   return recorded ? undefined : named;
 }

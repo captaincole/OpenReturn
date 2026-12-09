@@ -20,6 +20,7 @@ import type {
 import { limitationOf, type Limitation } from "./limitation.js";
 import {
   blocker,
+  figured,
   isGap,
   line16Adjustments,
   partIIIValues,
@@ -138,7 +139,7 @@ function draftCopy(
   each: Form1116CategoryInfo,
   foreignTax: ForeignTaxInfo,
   limitation: Limitation | Unsupported | undefined,
-  carryover: number | undefined,
+  carryover: Value,
 ): CopyLines {
   const columns = groupByCountry(each.sources).map((sources) => ({
     country: sources[0]?.country,
@@ -147,7 +148,13 @@ function draftCopy(
   }));
   const partI = partIOf(each, columns, foreignTax, limitation);
   const line8 = sum(...columns.map((column) => column.partII.total));
-  const line10 = carryover === undefined ? undefined : carryover > 0 ? carryover : 0;
+  const line10: Value = isGap(carryover)
+    ? carryover
+    : carryover === undefined
+      ? undefined
+      : carryover > 0
+        ? carryover
+        : 0;
   const line15 = Array.isArray(partI)
     ? sum(...partI.map((column) => column.line1a)) - sum(...partI.map((column) => column.line6))
     : partI;
@@ -164,7 +171,7 @@ function draftCopy(
         : undefined,
     line8,
     line10,
-    line11: line10 === undefined ? undefined : line8 + line10,
+    line11: figured([line8, line10], ([eight, ten]) => eight + ten),
     line12: gapOr(foreignTax.line12Gap, boycottTaxesOf(foreignTax, each.category)),
     line13: undefined,
     line14: undefined,
@@ -273,8 +280,8 @@ export interface SetAmounts {
   limitation: Limitation | Unsupported | undefined;
   /* Line 20 before the floor at 0. */
   line20: Value;
-  /* Line 10 of the category's copy; undefined while its answer is missing. */
-  carryoverOf: (each: Form1116CategoryInfo) => number | undefined;
+  /* Line 10 of the category's copy; undefined while its answer is missing, or a gap. */
+  carryoverOf: (each: Form1116CategoryInfo) => Value;
   /* The rate of the high-taxed test (partI.ts highTaxedGroups). */
   highTaxRate: number;
 }

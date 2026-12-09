@@ -10,7 +10,10 @@ import {
   FOREIGN_CORPORATION_TESTED_INCOME_PART,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
+  SCHEDULE_E_PART,
   type ForeignCorporationFactValue,
+  type ForeignCorporationScheduleEValue,
+  type ForeignCorporationTestedIncomeValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import type { Form5471ScheduleI1FilingInfo } from "../../../../src/federal/5471-schedule-i-1/filingInfo.js";
@@ -140,6 +143,20 @@ describe("who files", () => {
     expect(evaluate(base.facts, decisions).files).toBe(false);
   });
 
+  it("explicit Schedule I-1 yes while Form 5471 is explicitly declined omits unattached copies and emits a form-wide unsupported() gap (5471-schedule-i-1-F1)", () => {
+    const decisions = [
+      ...base.decisions,
+      decision("decisions.scope.must_file_5471", false),
+      decision("decisions.scope.must_file_5471_schedule_i_1", true),
+    ];
+    const { files, copies, missing, isGap } = evaluate(base.facts, decisions);
+    expect(files).toBe(true);
+    expect(copies).toEqual([]);
+    expect(missing).toEqual([]);
+    expect(isGap("0.header.foreign_corporation_name")).toBe(true);
+    expect(isGap("0.line.6_tested_income_loss_col_us_dollars")).toBe(true);
+  });
+
   it("the explicit decision wins: yes, with a copy for each Form 5471 when no category requires one", () => {
     const facts = factsWith({ [KESTREL]: { categories: ["3"] } }, [BRIGHTWATER, BRIGHTWATER_PART]);
     const decisions = [
@@ -161,7 +178,7 @@ describe("the copies", () => {
     expect(form5471ScheduleI1Spec.copies!.select(info, 1)?.form5471ScheduleI1CopyIndex).toBe(1);
   });
 
-  it("copy 2, Brightwater: a tested loss in pounds at 0.7590", () => {
+  it("copy 2, Brightwater: a tested loss in pounds at 0.7587", () => {
     const brightwater = evaluate(base.facts).copies[1]!;
     expect(brightwater.lines).toMatchObject({
       line1: 410000,
@@ -177,14 +194,14 @@ describe("the copies", () => {
       line10a: 3200,
       line10c: 3200,
     });
-    expect(brightwater.conversion).toMatchObject({ ok: true, printed: "0.7590" });
+    expect(brightwater.conversion).toMatchObject({ ok: true, printed: "0.7587" });
     expect(brightwater.dollars).toEqual({
-      line6: -151515,
+      line6: -151575,
       line7: 0,
       line8: 0,
-      line9c: 43478,
-      line9d: 15810,
-      line10c: 4216,
+      line9c: 43495,
+      line9d: 15817,
+      line10c: 4218,
     });
     expect(brightwater.answers?.includesPassiveCategoryIncome).toBe(true);
   });
@@ -208,15 +225,86 @@ describe("answers and gaps", () => {
     expect(value("0.line.6_tested_income_loss_col_us_dollars")).toBeUndefined();
   });
 
-  it("a corporation year that ends November 30: functional currency lines print, rate and dollars are gaps", () => {
+  it("a corporation year that ends November 30 computes the H.10 business-day average rate and converts to dollars (5471-schedule-i-1-F3)", () => {
     const facts = factsWith({
       [KESTREL]: { periodBeginning: "2024-12-01", periodEnding: "2025-11-30" },
+    });
+    const { value, isGap } = evaluate(facts);
+    expect(value("0.line.6_tested_income_loss_col_functional_currency")).toBe(470000);
+    expect(isGap("0.line.6_tested_income_loss_col_conversion_rate")).toBe(false);
+    expect(typeof value("0.line.6_tested_income_loss_col_us_dollars")).toBe("number");
+  });
+
+  it("a corporation year outside H.10 coverage: functional currency lines print, rate and dollars are gaps", () => {
+    const facts = factsWith({
+      [KESTREL]: { periodBeginning: "1960-01-01", periodEnding: "1960-12-31" },
     });
     const { value, isGap } = evaluate(facts);
     expect(value("0.line.6_tested_income_loss_col_functional_currency")).toBe(470000);
     expect(isGap("0.line.6_tested_income_loss_col_conversion_rate")).toBe(true);
     expect(isGap("0.line.6_tested_income_loss_col_us_dollars")).toBe(true);
     expect(isGap("0.line.10c_tested_interest_income_col_us_dollars")).toBe(true);
+  });
+
+  it("section 986(a) spot-rate exception on line 7 tested foreign income taxes emits unsupported() on line 7 and testedItems (5471-schedule-i-1-F4)", () => {
+    // Trigger 1: explicit testedTaxesSpotRateException flag on Schedule I-1 fact.
+    const withFlag = base.facts.map((fact) =>
+      fact.key === KESTREL_PART
+        ? {
+            ...fact,
+            value: {
+              ...(fact.value as ForeignCorporationTestedIncomeValue),
+              testedTaxesSpotRateException: true,
+            },
+          }
+        : fact,
+    );
+    const flagged = evaluate(withFlag);
+    expect(flagged.isGap("0.line.6_tested_income_loss_col_us_dollars")).toBe(false);
+    expect(flagged.isGap("0.line.7_tested_foreign_income_taxes_col_conversion_rate")).toBe(true);
+    expect(flagged.isGap("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBe(true);
+    const itemsFlagged = cfcTestedItemsInDollars(
+      makeResolverInputs({ facts: withFlag, decisions: base.decisions }),
+    );
+    expect(itemsFlagged[0]).toMatchObject({ ok: false, slug: "kestrel-instruments" });
+
+    // Trigger 2: Schedule E fact has a tested-group direct tax with a rateException or nonfunctional exchangeRateElection.
+    const scheduleEFact: TaxFactRow = {
+      ...base.facts[0]!,
+      id: "f-kestrel-sched-e",
+      category: "foreign",
+      key: makeForeignCorporationPartFactKey("kestrel-instruments", SCHEDULE_E_PART),
+      value: {
+        exchangeRateElection: false,
+        categories: [
+          {
+            code: "GEN",
+            directTaxes: [
+              {
+                payorName: "Kestrel Instruments Pte. Ltd.",
+                payorId: "00-0054711",
+                country: "SG",
+                foreignTaxYearEnd: "2025-12-31",
+                incomeSubjectToTax: 470000,
+                localCurrency: "SGD",
+                taxInLocalCurrency: 79900,
+                rateException: "paid_before_year",
+                paidOn: "2024-12-16",
+                group: "tested",
+              },
+            ],
+          },
+        ],
+      } satisfies ForeignCorporationScheduleEValue,
+    };
+    const withScheduleE = [...base.facts, scheduleEFact];
+    const fromE = evaluate(withScheduleE);
+    expect(fromE.isGap("0.line.7_tested_foreign_income_taxes_col_conversion_rate")).toBe(true);
+    expect(fromE.isGap("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBe(true);
+    const itemsFromE = cfcTestedItemsInDollars(
+      makeResolverInputs({ facts: withScheduleE, decisions: base.decisions }),
+    );
+    expect(itemsFromE[0]).toMatchObject({ ok: false, slug: "kestrel-instruments" });
   });
 
   it("a U.S. dollar corporation: rate 1.0000 and the dollars equal the functional currency", () => {
@@ -236,17 +324,17 @@ describe("what Schedule A (Form 8992) can read", () => {
     expect(items[0]).toMatchObject({
       ok: true,
       key: KESTREL_PART,
-      testedIncomeOrLoss: 359602,
-      testedForeignIncomeTaxes: 61132,
-      qualifiedBusinessAssetInvestment: 956389,
+      testedIncomeOrLoss: 359740,
+      testedForeignIncomeTaxes: 61156,
+      qualifiedBusinessAssetInvestment: 956755,
       testedLossQbaiAmount: 0,
-      testedInterestExpense: 48967,
-      testedInterestIncome: 14155,
+      testedInterestExpense: 48986,
+      testedInterestIncome: 14160,
     });
     expect(items[1]).toMatchObject({
       ok: true,
-      testedIncomeOrLoss: -151515,
-      testedLossQbaiAmount: 43478,
+      testedIncomeOrLoss: -151575,
+      testedLossQbaiAmount: 43495,
     });
   });
 

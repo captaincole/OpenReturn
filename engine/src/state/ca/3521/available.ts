@@ -24,7 +24,7 @@ const NOT_FORM_540 = unsupported(
   "FTB 3521 line 12a is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_ENTITY = unsupported(
-  "A low-income housing credit from a disregarded business entity can be used only up to the regular tax with the entity's income less the regular tax without it (ca-3521-inst-2025::sec::d-limitations::b02), which needs the tax figured twice; the engine does not figure it.",
+  "A low-income housing credit or carryover from a disregarded business entity can be used only up to the regular tax with the entity's income less the regular tax without it (ca-3521-inst-2025::sec::d-limitations::b02; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 
 /* Line 5's gap, when the form has one. */
@@ -54,8 +54,14 @@ export const line11Cell = (info: Form3521FilingInfo, line7: Cell): Cell =>
 function returnGap(info: Form3521FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const rows = info.form3521?.passThroughRows ?? [];
-  return rows.some((row) => row.throughDisregardedSmllc) ? DISREGARDED_ENTITY : undefined;
+  const form = info.form3521;
+  const buildings = form?.buildings ?? [];
+  const rows = form?.passThroughRows ?? [];
+  return buildings.some((row) => row.throughDisregardedSmllc) ||
+    rows.some((row) => row.throughDisregardedSmllc) ||
+    form?.carryoverThroughDisregardedSmllc === true
+    ? DISREGARDED_ENTITY
+    : undefined;
 }
 
 /*

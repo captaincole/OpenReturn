@@ -9,8 +9,13 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISABLED_ACCESS_KEYS,
+  CA_FILING_STATUS_KEY,
+  CA_HOMELESS_HIRING_KEYS,
   CA_LAMBRA_KEYS,
   CA_MEA_KEYS,
+  SPOUSE_KEYS,
+  makeCaFilmCreditFactKey,
+  type CaFilmCreditFactValue,
   type CaMeaBusinessFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
@@ -213,6 +218,7 @@ describe("Schedule P (540) Section A2 order (decision 3808-1)", () => {
       { line: "pass_through", description: "Legacy Partners", amount: 50_000, percentage: 1 },
     ]),
     row(CA_LAMBRA_KEYS.hiringCreditCarryover, 1_000),
+    row(CA_LAMBRA_KEYS.hiringCreditOriginationYear, 2016),
     row(CA_LAMBRA_KEYS.salesUseTaxCreditCarryover, 0),
     row(CA_LAMBRA_KEYS.nolCarryovers, []),
   ];
@@ -293,5 +299,189 @@ describe("no MEA facts, nothing changes", () => {
     expect(run.files("form-3808")).toBe(false);
     expect(run.scheduleP("6_credit_code")).toBe("198");
     expect(run.scheduleP("6_credit_used_col_b")).toBe(6_095);
+  });
+});
+
+describe("law audit: 3808-F1 (10-year carryover expiration guard)", () => {
+  it("guards line 1a, Schedule Z Part II, Schedule P and Form 540 when a carryover includes a pre-2016 credit", () => {
+    const run = evaluate([...base.facts, row(CA_MEA_KEYS.carryoverPre2016, true)]);
+    expect(isGap(run.field("form-3808", "0.line.1a_hiring_credit_carryover"))).toBe(true);
+    expect(isGap(run.field("form-3808", "1.line.6a_hiring_credit_carryover_col_f"))).toBe(true);
+    expect(isGap(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_b"))).toBe(true);
+    expect(isGap(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_g"))).toBe(true);
+    expect(reasonOf(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_b"))).toContain(
+      "expired-mea-credits-carryover-period",
+    );
+    expect(isGap(run.field("schedule-p", "2.part3.6_credit_amount_col_a"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
+    expect(isGap(run.field("form-540", "line.47_total_credits"))).toBe(true);
+  });
+
+  it("allows a post-2015 carryover when carryover_pre_2016 is false, and ignores the flag when carryover is 0", () => {
+    const post2015 = evaluate([...base.facts, row(CA_MEA_KEYS.carryoverPre2016, false)]);
+    expect(post2015.missing).toEqual([]);
+    expect(post2015.form("0.line.1a_hiring_credit_carryover")).toBe(5_453);
+
+    const zeroCarryover = evaluate(
+      withFacts({ [CA_MEA_KEYS.hiringCreditCarryover]: 0, [CA_MEA_KEYS.carryoverPre2016]: true }),
+    );
+    expect(zeroCarryover.files("form-3808")).toBe(false);
+  });
+});
+
+describe("law audit: 3808-F2 (California header name on RDP and divergent-status returns)", () => {
+  it("prints both partners' names on a joint California RDP return filed Single federally", () => {
+    const run = evaluate([
+      ...base.facts,
+      { ...row(CA_FILING_STATUS_KEY, "married_filing_jointly"), category: "filing_status" },
+      { ...row(SPOUSE_KEYS.firstName, "Morgan"), category: "identity" },
+      { ...row(SPOUSE_KEYS.lastName, "Vellacourt"), category: "identity" },
+    ]);
+    expect(run.form("0.header.name_shown_on_return")).toBe("Jarid Vellacourt & Morgan Vellacourt");
+    expect(isGap(run.field("form-3808", "0.line.1a_hiring_credit_carryover"))).toBe(true);
+  });
+
+  it("prints only the primary taxpayer's name when filing MFJ federally and MFS in California", () => {
+    const run = evaluate(
+      [
+        ...base.facts,
+        { ...row(CA_FILING_STATUS_KEY, "married_filing_separately"), category: "filing_status" },
+        { ...row(SPOUSE_KEYS.firstName, "Morgan"), category: "identity" },
+        { ...row(SPOUSE_KEYS.lastName, "Vellacourt"), category: "identity" },
+      ],
+      withDecision("decisions.scope.filing_status", "married_filing_jointly"),
+    );
+    expect(run.form("0.header.name_shown_on_return")).toBe("Jarid Vellacourt");
+  });
+});
+
+describe("law audit: 3808-F3 (Schedule P Section A2 line 9)", () => {
+  const film = (
+    certificateNumber: number,
+    carryoverFromPriorYear: number,
+  ): CaFilmCreditFactValue => ({
+    certificateNumber,
+    yearIssued: 2023,
+    copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+    source: "generated",
+    credit: 0,
+    carryoverFromPriorYear,
+  });
+
+  it("places code 211 on Schedule P (540) Section A2 line 9 when three Section A2 credits precede it", () => {
+    const run = evaluate([
+      ...base.facts,
+      row(makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row(makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row(CA_HOMELESS_HIRING_KEYS.carryover, 300),
+    ]);
+    expect(run.scheduleP("6_credit_code")).toBe("223");
+    expect(run.scheduleP("7_credit_code")).toBe("237");
+    expect(run.scheduleP("8_credit_code")).toBe("244");
+    expect(run.scheduleP("9_credit_code")).toBe("211");
+    expect(run.scheduleP("9_credit_amount_col_a")).toBe(5_855);
+    expect(run.scheduleP("9_credit_used_col_b")).toBe(4_853);
+    expect(run.form("0.line.1a_hiring_credit_carryover")).toBe(4_853);
+    expect(run.form("1.line.6b_hiring_credit_carryover_col_g")).toBe(7_147);
+    // 100 + 200 + 300 + 4,853 (Section A2) + 351 (Schedule P line 20 Other State Tax Credit).
+    expect(run.form540("45_schedule_p_credits")).toBe(100 + 200 + 300 + 4_853 + 351);
+  });
+
+  it("reports a continuation-statement gap when four Section A2 credits precede code 211", () => {
+    const run = evaluate([
+      ...base.facts,
+      row(makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      row(makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      row(CA_HOMELESS_HIRING_KEYS.carryover, 300),
+      row(CA_LAMBRA_KEYS.business, {
+        businessName: "Vellacourt Steel Works",
+        businessAddress: "1290 Industrial Way, Calexico, CA 92231",
+        lambraName: "Tustin Legacy",
+        operatesBusiness: false,
+      }),
+      row(CA_LAMBRA_KEYS.businessIncome, [
+        { line: "pass_through", description: "Legacy Partners", amount: 50_000, percentage: 1 },
+      ]),
+      row(CA_LAMBRA_KEYS.hiringCreditCarryover, 400),
+      row(CA_LAMBRA_KEYS.hiringCreditOriginationYear, 2016),
+      row(CA_LAMBRA_KEYS.salesUseTaxCreditCarryover, 0),
+      row(CA_LAMBRA_KEYS.nolCarryovers, []),
+    ]);
+    const line1a = run.field("form-3808", "0.line.1a_hiring_credit_carryover");
+    expect(isGap(line1a)).toBe(true);
+    expect(reasonOf(line1a)).toContain("lines 6 to 9");
+    expect(reasonOf(line1a)).toContain("continuation statement");
+  });
+});
+
+describe("law audit: 3808-F4 (qualifying 1987 SIC code validation)", () => {
+  it("guards Schedule Z, line 1a, Schedule P and Form 540 when sicCode is outside the qualifying 1987 SIC ranges", () => {
+    for (const sicCode of ["5812", "7371", "0210", "344"]) {
+      const run = evaluate(withFacts({ [CA_MEA_KEYS.business]: { ...BUSINESS, sicCode } }));
+      expect(run.form("0.header.sic_code")).toBe(sicCode);
+      expect(isGap(run.field("form-3808", "1.line.5_mea_business_income_limitation"))).toBe(true);
+      expect(isGap(run.field("form-3808", "0.line.1a_hiring_credit_carryover"))).toBe(true);
+      expect(isGap(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_g"))).toBe(true);
+      expect(reasonOf(run.field("form-3808", "1.line.5_mea_business_income_limitation"))).toContain(
+        "0211",
+      );
+      expect(isGap(run.field("schedule-p", "2.part3.6_credit_amount_col_a"))).toBe(true);
+      expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+      expect(isGap(run.field("form-540", "line.47_total_credits"))).toBe(true);
+    }
+  });
+});
+
+describe("law audit: 3808-F5 (per-row percentage on trade/business lines)", () => {
+  it("honors row.percentage = 1 on a wholly-within-MEA trade row alongside an apportioned business", () => {
+    const run = evaluate(
+      withFacts({
+        [CA_MEA_KEYS.businessIncome]: [
+          { line: "schedule_c", description: "Vellacourt Steel Works", amount: 60_000 },
+          {
+            line: "schedule_e",
+            description: "Calexico Shop Rental",
+            amount: 40_000,
+            percentage: 1,
+          },
+        ],
+      }),
+    );
+    expect(run.missing).toEqual([]);
+    expect(run.form("0.line.2_average_apportionment_percentage")).toBe("0.7500");
+    // 60,000 * 0.75 + 40,000 * 1.00 = 85,000 (not 75,000).
+    expect(run.form("1.line.1_trade_or_business_income")).toBe(85_000);
+  });
+
+  it("does not require Section A for an investor whose trade row specifies its own percentage", () => {
+    const investor = {
+      ...BUSINESS,
+      operatesBusiness: false,
+      property: undefined,
+      payroll: undefined,
+    };
+    const run = evaluate(
+      withFacts({
+        [CA_MEA_KEYS.business]: investor,
+        [CA_MEA_KEYS.businessIncome]: [
+          {
+            line: "pass_through",
+            description: "Imperial Forge LLC",
+            amount: 40_000,
+            percentage: 0.5,
+          },
+          {
+            line: "schedule_d1",
+            description: "Calexico Press Sale",
+            amount: 15_000,
+            percentage: 1,
+          },
+        ],
+      }),
+    );
+    expect(run.missing).toEqual([]);
+    expect(run.form("0.line.2_average_apportionment_percentage")).toBeUndefined();
+    expect(run.form("1.line.1_trade_or_business_income")).toBe(35_000);
   });
 });

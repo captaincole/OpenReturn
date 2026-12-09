@@ -3,10 +3,14 @@
  * field id, so Form 540 line 31 can call childTaxOnLine31 with its own accessor.
  */
 
-import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { FilingStatus } from "../../../values.js";
+import {
+  californiaStandardDeduction,
+  spouseItemizesSeparately,
+  type DeductionAnswers,
+} from "../schedule-ca/standardDeduction.js";
 import type { Form3800CaAnswers, Form3800CaFilingInfo } from "./filingInfo.js";
 import { line1, line10, line18, line2, line6, line9Form540NR, lines12And13 } from "./lines.js";
 import { californiaTaxOn } from "./tax.js";
@@ -75,28 +79,46 @@ const californiaAmount = (form: Accessor, federalId: string, scheduleCaLine: str
  * The engine follows the FTB worksheet, because a form's own instructions
  * decide how that form is filled.
  */
-function californiaEarnedIncome(form: Accessor): number {
+export function californiaEarnedIncome(form: Accessor, info: Form3800CaFilingInfo): number {
   return (
     californiaAmount(form, "form-1040.line.1z", "1z") +
     atLeast(0, californiaAmount(form, "schedule-1.0.line.3", "b3")) +
-    atLeast(0, californiaAmount(form, "schedule-1.0.line.6", "b6"))
+    atLeast(0, californiaAmount(form, "schedule-1.0.line.6", "b6")) +
+    (info.form3800CaGuaranteedPayments ?? 0)
   );
 }
 
 /* The child's Form 540 as the form reads it; undefined while a line it needs is blank. */
-function childReturn(form: Accessor) {
+function childReturn(form: Accessor, info: Form3800CaFilingInfo) {
   const californiaAgi = numberOrBlank(form["form-540.line.17_ca_agi"]);
   const deductions = numberOrBlank(form["form-540.line.18_deductions"]);
   const taxableIncome = numberOrBlank(form["form-540.line.19_taxable_income"]);
   if (californiaAgi === undefined || deductions === undefined || taxableIncome === undefined) {
     return undefined;
   }
-  return { californiaAgi, deductions, taxableIncome, earnedIncome: californiaEarnedIncome(form) };
+  return {
+    californiaAgi,
+    deductions,
+    taxableIncome,
+    earnedIncome: californiaEarnedIncome(form, info),
+  };
 }
 
-/* The child itemized: Form 540 line 18 is more than the California standard deduction. */
-function itemizes(deductions: number, filingStatus: FilingStatus): boolean {
-  const standard = lookupStandardDeduction("state-ca", 2025, filingStatus);
+/*
+ * The child itemized: a separate California return whose spouse/RDP itemizes
+ * forces itemized deductions on Form 540 line 18 regardless of amount
+ * (schedule-ca/standardDeduction.ts); otherwise Form 540 line 18 exceeds the
+ * California standard deduction (using the dependent worksheet when someone
+ * can claim the child as a dependent).
+ */
+function itemizes(
+  form: Accessor,
+  deductions: number,
+  filingStatus: FilingStatus,
+  deductionAnswers: DeductionAnswers,
+): boolean {
+  if (spouseItemizesSeparately(filingStatus, deductionAnswers)) return true;
+  const standard = californiaStandardDeduction(form, filingStatus, deductionAnswers);
   return standard !== undefined && deductions > standard;
 }
 
@@ -181,10 +203,10 @@ export function form3800CaLines(
   if (info.mustFile?.["form-3800-ca"]?.value !== true) return undefined;
   if (info.form3800CaGap) return unsupported(info.form3800CaGap);
   const answers = info.form3800CaAnswers;
-  const child = childReturn(form);
-  const status = info.filingStatus;
+  const child = childReturn(form, info);
+  const status = info.californiaFilingStatus;
   if (answers === undefined || child === undefined || status === undefined) return undefined;
-  const itemized = itemizes(child.deductions, status);
+  const itemized = itemizes(form, child.deductions, status, info.form3800CaDeductionAnswers);
   if (itemized && answers.itemizedForUnearnedIncome === undefined) {
     return unsupported(ITEMIZED_WITHOUT_AMOUNT);
   }

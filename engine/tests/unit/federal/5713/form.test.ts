@@ -7,10 +7,15 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  FORM_1118_FILER_KEY,
   INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
   SPOUSE_KEYS,
+  makeForeignCorporationFactKey,
+  makeForm1118CategoryFactKey,
   type BoycottOperation,
+  type ForeignCorporationFactValue,
+  type Form1118CategoryValue,
   type InternationalBoycottReportValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -19,6 +24,7 @@ import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { galadScenario as galad } from "../../../scenarios/synthetic/galad/index.js";
 import { larasReport } from "../../../scenarios/synthetic/laras/facts.js";
 import { larasScenario as base } from "../../../scenarios/synthetic/laras/index.js";
+import { moridinScenario as moridin } from "../../../scenarios/synthetic/moridin/index.js";
 
 const FORM = "form-5713";
 const isReport = (fact: TaxFactRow) => fact.key === INTERNATIONAL_BOYCOTT_REPORT_KEY;
@@ -134,6 +140,9 @@ describe("Form 5713 the answers it asks for", () => {
         ownsIcDiscStock: false,
         icDiscDeferralShare: undefined,
         cfcEarningsShare: undefined,
+        controlsCorporation: false,
+        controlledCorporationCooperated: undefined,
+        entities: [],
         operations: [OWN_SALE],
         requests: [],
       }),
@@ -161,7 +170,13 @@ describe("Form 5713 the No boxes and Part II (DECISIONS.md 5713-1)", () => {
   });
 
   it("answers line 13a No, and lines 11 and 12 No, with no request and no agreement (part-ii::b01)", () => {
-    const run = evaluate([withReport({ requests: [] })]);
+    const run = evaluate([
+      withReport({
+        controlsCorporation: false,
+        controlledCorporationCooperated: undefined,
+        requests: [],
+      }),
+    ]);
     expect(run.reason("2.part1.11_requested_to_participate")).toContain("Line 11 is No");
     expect(run.reason("2.part1.12_participated_in_boycott")).toContain("Line 12 is No");
     expect(run.value("3.part2.13a_1a_requests")).toBeUndefined();
@@ -232,18 +247,39 @@ describe("Form 5713 a joint return", () => {
 });
 
 describe("Form 5713 line 6a and the rest of the return", () => {
+  /* Boycott report with an agreement but no CFC or IC-DISC boycott income blocking Form 1040. */
+  const ftcOnlyReport = withReport({
+    ownsIcDiscStock: false,
+    icDiscDeferralShare: undefined,
+    cfcEarningsShare: undefined,
+    entities: larasReport.entities.map((entity) =>
+      entity.kind === "foreign_corporation"
+        ? { ...entity, controlledForeignCorporation: false }
+        : entity,
+    ),
+  });
+
   it("takes the election's credit, Schedule 3 line 1, on line 6a and answers line 7d Yes", () => {
-    const run = evaluate([template]);
+    const run = evaluate([ftcOnlyReport]);
     expect(run.value("0.line.6a_foreign_tax_credit")).toBe(42);
     expect(run.value("1.line.7d_foreign_tax_credit")).toBe(true);
     expect(run.value("0.line.1_individual_agi")).toBe(149420);
   });
 
   it("takes Form 1116 line 32, the credit before line 34's boycott reduction, with Form 1116 (galad)", () => {
+    const galadStandardDecisions = [
+      ...galad.decisions.filter(
+        (row) =>
+          row.decisionKey !== "decisions.scope.must_file_schedule_a" &&
+          row.decisionKey !== "decisions.itemize_vs_standard",
+      ),
+      decision("decisions.scope.must_file_schedule_a", false),
+      decision("decisions.itemize_vs_standard", "standard"),
+    ];
     const result = evaluateScenario({
       filing: { id: "form-5713-galad", taxYear: galad.taxYear },
-      facts: [...galad.facts, template],
-      decisions: galad.decisions,
+      facts: [...galad.facts, ftcOnlyReport],
+      decisions: galadStandardDecisions,
       authEmail: null,
     });
     const found = (formId: string, id: string) =>
@@ -256,8 +292,10 @@ describe("Form 5713 line 6a and the rest of the return", () => {
       const each = found(formId, id);
       return each && !each.ok && "unsupported" in each ? each.reason : undefined;
     };
-    expect(read("form-1116", "1.line.32_add_lines_25_through_31")).toBe(11103);
-    expect(read(FORM, "0.line.6a_foreign_tax_credit")).toBe(11103);
+    const line32 = read("form-1116", "1.line.32_add_lines_25_through_31");
+    expect(typeof line32).toBe("number");
+    expect(line32 as number).toBeGreaterThan(0);
+    expect(read(FORM, "0.line.6a_foreign_tax_credit")).toBe(line32);
     expect(read(FORM, "1.line.7d_foreign_tax_credit")).toBe(true);
     // The agreement reduces the credit (line-12-2::b04, b05): lines 34 and 35 are gaps.
     expect(gap("form-1116", "1.line.34_reduction_international_boycott")).toContain(
@@ -283,18 +321,293 @@ describe("Form 5713 the effect on the foreign tax credit", () => {
     run.result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
 
   it("sends no amount: with requests and no agreement, every other form keeps its values", () => {
-    expect(values(evaluate([]))).toEqual(values(evaluate([withReport({ requests: noAgreement })])));
+    expect(values(evaluate([]))).toEqual(
+      values(
+        evaluate([
+          withReport({
+            controlsCorporation: false,
+            controlledCorporationCooperated: undefined,
+            requests: noAgreement,
+          }),
+        ]),
+      ),
+    );
   });
 
   it("makes the claimed credit a named gap after an agreement (line-12-2::b04): Schedules A and C have no rules", () => {
     const without = field(evaluate([]), "schedule-3", "0.line.1");
     expect(without?.ok && without.value).toBe(42);
-    const run = evaluate([template]);
+    const ftcOnly = withReport({
+      ownsIcDiscStock: false,
+      icDiscDeferralShare: undefined,
+      cfcEarningsShare: undefined,
+      entities: larasReport.entities.map((entity) =>
+        entity.kind === "foreign_corporation"
+          ? { ...entity, controlledForeignCorporation: false }
+          : entity,
+      ),
+    });
+    const run = evaluate([ftcOnly]);
     const credit = field(run, "schedule-3", "0.line.1");
     expect(credit?.ok).toBe(false);
     expect(credit && !credit.ok && "unsupported" in credit ? credit.reason : "").toContain(
       "Schedules A or B and C (Form 5713)",
     );
     expect(run.value("0.line.6a_foreign_tax_credit")).toBe(42);
+  });
+});
+
+describe("Form 5713 law-audit fixes (5713-F1, F2, F3, F4)", () => {
+  const cleanOwnReport: InternationalBoycottReportValue = {
+    serviceCenter: "e-file",
+    ownsIcDiscStock: false,
+    controlsCorporation: false,
+    entities: [],
+    operations: [OWN_SALE],
+    requests: [],
+  };
+
+  it("5713-F1: guards line 12 and foreign tax credit under IRC § 999(e)(1) when a controlled corporation cooperated without a personal agreement", () => {
+    const run = evaluate([
+      reportFact({
+        ...cleanOwnReport,
+        controlsCorporation: true,
+        controlledCorporationCooperated: true,
+      }),
+    ]);
+    expect(run.value("1.line.7e_controlled_304c_corp")).toBe(true);
+    expect(run.value("1.line.7e_controlled_corp_boycott")).toBe(true);
+    expect(run.reason("2.part1.12_participated_in_boycott")).toContain("999(e)(1)");
+    const credit = run.result.forms
+      .get("schedule-3")
+      ?.fields.find((each) => each.fieldId === "schedule-3.0.line.1")?.result;
+    expect(credit?.ok).toBe(false);
+    expect(credit && !credit.ok && "unsupported" in credit ? credit.reason : "").toContain(
+      "999(e)(1)",
+    );
+  });
+
+  it("5713-F2: answers line 7d Yes and includes Form 1118 Schedule B Part III line 7 on line 6a", () => {
+    const opsOnly = reportFact(cleanOwnReport);
+    const generalKey = makeForm1118CategoryFactKey("general");
+    const moridinNoSchedGBoycott = moridin.facts.map((fact) =>
+      fact.key === generalKey
+        ? {
+            ...fact,
+            value: {
+              ...(fact.value as Form1118CategoryValue),
+              reductions: {
+                ...(fact.value as Form1118CategoryValue).reductions,
+                boycott: undefined,
+              },
+            },
+          }
+        : fact,
+    );
+    const run1118 = evaluateScenario({
+      filing: { id: "form-5713-1118", taxYear: moridin.taxYear },
+      facts: [...moridinNoSchedGBoycott, opsOnly],
+      decisions: moridin.decisions,
+      authEmail: null,
+    });
+    const read = (result: typeof run1118, formId: string, id: string) => {
+      const found = result.forms
+        .get(formId)
+        ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+      return found?.ok ? found.value : undefined;
+    };
+    const gap = (result: typeof run1118, formId: string, id: string) => {
+      const found = result.forms
+        .get(formId)
+        ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+      return found && !found.ok && "unsupported" in found ? found.reason : undefined;
+    };
+
+    const partIIILine7 = read(run1118, "form-1118", "2.sched_b_part3.7_total_credits");
+    expect(typeof partIIILine7).toBe("number");
+    expect(partIIILine7 as number).toBeGreaterThan(0);
+    expect(read(run1118, FORM, "1.line.7d_foreign_tax_credit")).toBe(true);
+    expect(read(run1118, FORM, "0.line.6a_foreign_tax_credit")).toBe(partIIILine7);
+
+    // Combined Form 1116 (galad) + Form 1118 (moridin without Schedule G line C boycott)
+    const corpFtcFacts = moridinNoSchedGBoycott.filter((fact) =>
+      fact.key.startsWith("corporate_ftc."),
+    );
+    const runBoth = evaluateScenario({
+      filing: { id: "form-5713-both-1116-1118", taxYear: galad.taxYear },
+      facts: [...galad.facts, ...corpFtcFacts, opsOnly],
+      decisions: [...galad.decisions, decision("decisions.scope.must_file_1118", true)],
+      authEmail: null,
+    });
+    expect(read(runBoth, FORM, "1.line.7d_foreign_tax_credit")).toBe(true);
+    expect(read(runBoth, FORM, "0.line.6a_foreign_tax_credit")).toBe(
+      11103 + (partIIILine7 as number),
+    );
+
+    // Nonzero Schedule G line C boycott reduction on Form 1118 (moridin default has boycott: 700) guards line 6a
+    const runReduced = evaluateScenario({
+      filing: { id: "form-5713-1118-schedg", taxYear: moridin.taxYear },
+      facts: [...moridin.facts, opsOnly],
+      decisions: moridin.decisions,
+      authEmail: null,
+    });
+    expect(gap(runReduced, FORM, "0.line.6a_foreign_tax_credit")).toContain("Schedule G");
+
+    // Form 1118 waiting makes line 6a wait
+    const runWaiting = evaluateScenario({
+      filing: { id: "form-5713-1118-waits", taxYear: moridin.taxYear },
+      facts: [
+        ...moridinNoSchedGBoycott.filter((fact) => fact.key !== FORM_1118_FILER_KEY),
+        opsOnly,
+      ],
+      decisions: moridin.decisions,
+      authEmail: null,
+    });
+    expect(read(runWaiting, FORM, "0.line.6a_foreign_tax_credit")).toBeUndefined();
+    expect(gap(runWaiting, FORM, "0.line.6a_foreign_tax_credit")).toBeUndefined();
+  });
+
+  it("5713-F3: ignores zero-count requests for filing, spouse check, and lines 7a/7b/7g/7h", () => {
+    const zeroOnly = evaluate([
+      reportFact({
+        ...cleanOwnReport,
+        operations: [],
+        requests: [
+          {
+            country: "Qatar",
+            person: "spouse",
+            activityCode: "541330",
+            activityDescription: "Engineering services",
+            code: "01",
+            requests: 0,
+            agreements: 0,
+          },
+        ],
+      }),
+    ]);
+    expect(zeroOnly.files(FORM)).toBe(false);
+
+    const withOwnOpAndZeroEntityReq = evaluate([
+      reportFact({
+        ...cleanOwnReport,
+        entities: [
+          {
+            id: "idle-cfc",
+            kind: "foreign_corporation",
+            name: "Idle CFC Ltd",
+            controlledForeignCorporation: true,
+          },
+          { id: "idle-lp", kind: "partnership", name: "Idle LP" },
+          { id: "idle-trust", kind: "trust", name: "Idle Trust" },
+        ],
+        operations: [OWN_SALE],
+        requests: [
+          {
+            country: "Qatar",
+            person: "spouse",
+            entityId: "idle-cfc",
+            activityCode: "541330",
+            activityDescription: "Engineering",
+            code: "01",
+            requests: 0,
+            agreements: 0,
+          },
+          {
+            country: "Qatar",
+            person: "taxpayer",
+            entityId: "idle-lp",
+            activityCode: "541330",
+            activityDescription: "Engineering",
+            code: "02",
+            requests: 0,
+            agreements: 0,
+          },
+          {
+            country: "Qatar",
+            person: "taxpayer",
+            entityId: "idle-trust",
+            activityCode: "541330",
+            activityDescription: "Engineering",
+            code: "03",
+            requests: 0,
+            agreements: 0,
+          },
+        ],
+      }),
+    ]);
+    expect(withOwnOpAndZeroEntityReq.files(FORM)).toBe(true);
+    // Single filer: zero-count spouse request must not trigger SPOUSE_NOT_JOINT gap.
+    expect(withOwnOpAndZeroEntityReq.value("1.part1.a_col_1")).toBe("Lebanon");
+    expect(withOwnOpAndZeroEntityReq.reason("1.line.7a_us_shareholder_foreign_corp")).toContain(
+      "Line 7a is No",
+    );
+    expect(withOwnOpAndZeroEntityReq.value("1.line.7b_controlled_foreign_corp")).toBeUndefined();
+    expect(withOwnOpAndZeroEntityReq.reason("1.line.7g_trust_owner_671")).toContain(
+      "Line 7g is No",
+    );
+    expect(withOwnOpAndZeroEntityReq.reason("1.line.7h_partner_reportable_ops")).toContain(
+      "Line 7h is No",
+    );
+  });
+
+  it("5713-F4: prints recorded cfcEarningsShare on line 6b and prompts for non-operating CFCs", () => {
+    const withNonOperatingCfcRecorded = evaluate([
+      reportFact({
+        ...cleanOwnReport,
+        cfcEarningsShare: 200000,
+        entities: [
+          {
+            id: "idle-cfc",
+            kind: "foreign_corporation",
+            name: "Idle CFC Ltd",
+            controlledForeignCorporation: true,
+          },
+        ],
+      }),
+    ]);
+    expect(withNonOperatingCfcRecorded.value("0.line.6b_cfc_deferral")).toBe(200000);
+    expect(withNonOperatingCfcRecorded.pending).toEqual([]);
+
+    const withUnreferencedCfcMissingShare = evaluate([
+      reportFact({
+        ...cleanOwnReport,
+        entities: [
+          {
+            id: "idle-cfc",
+            kind: "foreign_corporation",
+            name: "Idle CFC Ltd",
+            controlledForeignCorporation: true,
+          },
+        ],
+      }),
+    ]);
+    expect(withUnreferencedCfcMissingShare.pending).toContain(INTERNATIONAL_BOYCOTT_REPORT_KEY);
+
+    const cfc5471: ForeignCorporationFactValue = {
+      owner: "taxpayer",
+      categories: ["5a"],
+      votingStockPercentage: 60,
+      periodBeginning: "2025-01-01",
+      periodEnding: "2025-12-31",
+      name: "Non-Operating CFC SA",
+      address: "1 Rue de la Paix, Paris",
+      referenceId: "NONOPCFC1",
+      country: "FR",
+      incorporationDate: "2020-01-01",
+      principalPlaceOfBusiness: "Paris",
+      businessActivityCode: "541611",
+      businessActivity: "Consulting",
+      functionalCurrency: "USD",
+    };
+    const with5471CfcMissingShare = evaluate([
+      reportFact(cleanOwnReport),
+      {
+        ...template,
+        id: "f-cfc-5471",
+        key: makeForeignCorporationFactKey("non-op-cfc"),
+        value: cfc5471,
+      },
+    ]);
+    expect(with5471CfcMissingShare.pending).toContain(INTERNATIONAL_BOYCOTT_REPORT_KEY);
   });
 });

@@ -9,7 +9,7 @@
  */
 
 import { defineForm, type FormSpec } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import catalog from "./catalog.json";
@@ -36,7 +36,7 @@ const line18a = (part: "whole" | "decimals") => (_: unknown, info: ScheduleRCaFi
  * business name"; "For an individual, enter the social security number"
  * (::schedules-r-and-r-1-through-r-6-entity-name-and-identification-number-fields::b01).
  */
-const name = (_: unknown, info: ScheduleRCaFilingInfo) => namesOnReturn(info);
+const name = (_: unknown, info: ScheduleRCaFilingInfo) => namesOnCaliforniaReturn(info);
 const ssn = (_: unknown, info: ScheduleRCaFilingInfo) => info.taxpayerSSN;
 
 const OWN = {

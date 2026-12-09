@@ -40,4 +40,14 @@ export const FARMER_ESTIMATED_TAX_KEYS = {
    * liability and the Schedule AI periods are both stated.
    */
   section1062IncomeDate: "farmer_estimated_tax.section_1062_income_date",
+  /*
+   * true when the underpayment was due to a federally declared disaster: the
+   * taxpayer lived or had a business in a covered disaster area (by county or
+   * parish) for which the IRS postponed the January 15, 2026 payment. "Don't
+   * file Form 2210-F if your underpayment was due to a federally declared
+   * disaster"; the IRS applies the relief itself
+   * (irs-2210f-inst-2025::sec::waiver-of-penalty::b03; 26 U.S.C. 7508A).
+   * Recorded only then; absent means no.
+   */
+  underpaymentDueToDisaster: "farmer_estimated_tax.underpayment_due_to_disaster",
 } as const;

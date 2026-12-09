@@ -1,6 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
-import { defineForm } from "../../defineForm.js";
+import { defineForm, valueOrGap } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import type { Form8995AScheduleBFilingInfo } from "../8995-a-schedule-b/filingInfo.js";
@@ -167,10 +168,12 @@ function line2(form: Read, info: Info, column: Column) {
   const hold = excessBusinessLossHold(form, info, info.qbiBusinesses);
   if (hold !== undefined) return hold === "waiting" ? undefined : hold;
   const netting = info.mustFile?.["form-8995-a-schedule-c"]?.value;
-  // MANUAL EDIT: a gap of Schedule C line 2 (its carryforward.ts) is every column's.
+  // MANUAL EDIT: a gap of Schedule C (aggregations, 4+ businesses, carryforward, QBI gap, Form 461) is every column's.
   if (netting === true) {
     const schedule = `form-8995-a-schedule-c.0.line.1_col_c_adjusted_qbi_${column}`;
-    return carryforwardGap(form, info) ?? num(form[schedule]);
+    const adjusted = valueOrGap(form, schedule);
+    if (isUnsupported(adjusted)) return adjusted;
+    return carryforwardGap(form, info) ?? num(adjusted);
   }
   if (netting !== false) return undefined;
   if ((business.priorYearQbiLoss ?? 0) > 0) return unsupported(PRIOR_YEAR_QBI_LOSS_GAP);

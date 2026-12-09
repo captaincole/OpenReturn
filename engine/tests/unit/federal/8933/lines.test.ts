@@ -5,6 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { monthYear, usDate } from "../../../../src/federal/8933/cells.js";
 import {
   BOND_REDUCTION_CAP,
   bondReduction,
@@ -63,6 +64,13 @@ describe("Form 8933 rates (irs-8933-inst-2025::sec::how-to-figure-the-credit::b0
         facility("2010-05-01", { section45QF6Election: true, section45QB3Election: true }),
       ),
     ).toBe("old_equipment");
+    // 8933-F2: section 45Q(f)(6) applies only to facilities placed in service before Feb. 9, 2018.
+    expect(rateTierOf(facility("2018-02-09", { section45QF6Election: true }))).toHaveProperty(
+      "gap",
+    );
+    expect(rateTierOf(facility("2024-06-01", { section45QF6Election: true }))).toHaveProperty(
+      "gap",
+    );
   });
 
   it("a DAC facility after 2022 takes $36 and $26; before 2023 the 2018 amounts", () => {
@@ -106,6 +114,46 @@ describe("Form 8933 Part III paths", () => {
     expect(limitedDisplacementFactor(1.4)).toBe(1);
     expect(limitedDisplacementFactor(-0.2)).toBe(0);
     expect(limitedDisplacementFactor(0.856)).toBe(0.86);
+  });
+
+  it("8933-F5: storagePathLines floors net tons at zero so excess elections never produce negative credits", () => {
+    const lines = storagePathLines(
+      { measured: 20000, byYou: 20000, byAnother: 0 },
+      25000,
+      17,
+      false,
+    );
+    expect(lines.f).toBe(0);
+    expect(lines.credit).toBe(0);
+    expect(lines.increased).toBe(0);
+  });
+
+  it("8933-F18: utilizationLines caps displaced tons at capturedCap (26 CFR 1.45Q-4(b)(2))", () => {
+    const lines = utilizationLines(
+      { measured: 20000, byYou: 20000, byAnother: 0 },
+      undefined,
+      0.9,
+      12,
+      true,
+      15000,
+    );
+    expect(lines.displacedTons).toBe(15000);
+    expect(lines.credit).toBe(180000);
+    expect(lines.increased).toBe(900000);
+  });
+});
+
+describe("Form 8933 date formatting guards (8933-schedule-a-F4, 8933-schedule-f-F5)", () => {
+  it("usDate and monthYear return undefined on empty or malformed strings", () => {
+    expect(usDate("")).toBeUndefined();
+    expect(usDate("   ")).toBeUndefined();
+    expect(usDate("not-a-date")).toBeUndefined();
+    expect(usDate("2025-04-15")).toBe("04/15/2025");
+    expect(monthYear("")).toBeUndefined();
+    expect(monthYear("   ")).toBeUndefined();
+    expect(monthYear("bad")).toBeUndefined();
+    expect(monthYear("2025-04")).toBe("04/2025");
+    expect(monthYear("2025-04-15")).toBe("04/2025");
   });
 });
 

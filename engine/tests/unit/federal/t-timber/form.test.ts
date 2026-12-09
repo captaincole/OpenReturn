@@ -12,6 +12,7 @@ import {
   makeTimberAccountFactKey,
   makeTimberStandFactKey,
   type TimberAccountFactValue,
+  type TimberAcquisitionFactValue,
   type TimberSaleFactValue,
   type TimberStandFactValue,
 } from "../../../../src/facts/index.js";
@@ -28,6 +29,7 @@ const isTimber = (fact: TaxFactRow) => fact.key.startsWith("timber.");
 const isStumpageSale = (fact: TaxFactRow) => fact.key.startsWith("business_property_sale.cascade");
 const otherFacts = base.facts.filter((fact) => !isTimber(fact) && !isStumpageSale(fact));
 const timberFact = (prefix: string) => base.facts.find((fact) => fact.key.startsWith(prefix))!;
+const acquisitionFact = timberFact("timber.acquisition.");
 const accountFact = timberFact("timber.account.");
 const saleFact = timberFact("timber.sale.");
 const standFact = timberFact("timber.stand.");
@@ -70,7 +72,8 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const result = field(formId, id);
     return result?.ok ? result.value : result;
   };
-  return { files, field, value, pending: pendingInputs(result) };
+  const missing = (formId: string) => result.forms.get(formId)?.missingInputs ?? [];
+  return { files, field, value, missing, pending: pendingInputs(result) };
 }
 
 const LINE_24D = "1.line.24d";
@@ -201,6 +204,54 @@ describe("Schedule 1 line 24d", () => {
     });
     expect(run.pending.pendingDecisions).toContain("decisions.scope.filing_status");
   });
+
+  it("unknown filing status with a 194(a)-only investment stand prints line 4b and marks line 24d unsupported", () => {
+    const decisions = base.decisions.filter(
+      (row) => row.decisionKey !== "decisions.scope.filing_status",
+    );
+    const facts = base.facts
+      .filter((fact) => !fact.key.startsWith("timber.stand.") || fact === standFact)
+      .map((fact) =>
+        fact === standFact
+          ? withValue<TimberStandFactValue>(standFact, {
+              activities: [
+                { kind: "Planting", acres: 40, expenditures: 15000, reforestation: true },
+              ],
+              elects194bDeduction: false,
+              elects194aAmortization: true,
+            })
+          : fact,
+      );
+    const run = evaluate(facts, decisions);
+    expect(run.value("form-t-timber", "3.part4.4a_expensed_194b")).toBe(0);
+    expect(run.value("form-t-timber", "3.part4.4b_amortized_194a")).toBe(15000);
+    expect(run.field("schedule-1", LINE_24D)).toMatchObject({ ok: false, unsupported: true });
+    expect(run.missing("form-t-timber")).not.toContain("decisions.scope.filing_status");
+  });
+
+  it("unknown filing status with a capitalized-only investment stand prints 0 on lines 4a-4b and does not file Schedule 1", () => {
+    const decisions = base.decisions.filter(
+      (row) => row.decisionKey !== "decisions.scope.filing_status",
+    );
+    const facts = base.facts
+      .filter((fact) => !fact.key.startsWith("timber.stand.") || fact === standFact)
+      .map((fact) =>
+        fact === standFact
+          ? withValue<TimberStandFactValue>(standFact, {
+              activities: [
+                { kind: "Planting", acres: 40, expenditures: 15000, reforestation: true },
+              ],
+              elects194bDeduction: false,
+              elects194aAmortization: false,
+            })
+          : fact,
+      );
+    const run = evaluate(facts, decisions);
+    expect(run.value("form-t-timber", "3.part4.4a_expensed_194b")).toBe(0);
+    expect(run.value("form-t-timber", "3.part4.4b_amortized_194a")).toBe(0);
+    expect(run.files("schedule-1")).toBe(false);
+    expect(run.missing("form-t-timber")).not.toContain("decisions.scope.filing_status");
+  });
 });
 
 describe("gaps", () => {
@@ -220,6 +271,202 @@ describe("gaps", () => {
     expect(run.field("form-t-timber", "2.part3.8_profit_or_loss")).toMatchObject({
       unsupported: true,
     });
+  });
+
+  it("an account with lost timber and no casualty FMV decrease is a gap on Part II", () => {
+    const noFmv = withValue<TimberAccountFactValue>(accountFact, {
+      casualtyFmvDecrease: undefined,
+    });
+    const facts = base.facts.map((fact) => (fact === accountFact ? noFmv : fact));
+    const run = evaluate(facts);
+    expect(run.field("form-t-timber", "1.part2.14_basis_of_loss_col_b")).toMatchObject({
+      unsupported: true,
+    });
+  });
+
+  it("a failed Part I acquisition makes the linked Part II account a gap, leaving unlinked accounts intact", () => {
+    const badAcq = withValue<TimberAcquisitionFactValue>(acquisitionFact, {
+      legalExpenses: 9999,
+    });
+    const second = withValue<TimberAccountFactValue>(
+      accountFact,
+      {
+        name: "Ridge block",
+        priorYearEnd: { quantity: 500, basis: 40000 },
+        quantityLost: undefined,
+        casualtyFmvDecrease: undefined,
+      },
+      makeTimberAccountFactKey("ridge-block"),
+    );
+    const facts = [...base.facts.map((fact) => (fact === acquisitionFact ? badAcq : fact)), second];
+    const run = evaluate(facts);
+    expect(run.field("form-t-timber", "0.part1.8_total_cost_or_basis")).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.field("form-t-timber", "1.part2.5_timber_acquired_col_b")).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.field("form-t-timber", "2.part3.8_profit_or_loss")).toMatchObject({
+      unsupported: true,
+    });
+    const spec = getFormSpec("form-t-timber");
+    spec.register?.();
+    const filingInfo = resolveFilingInfo({
+      facts: facts.map(({ key, value, category }) => ({ key, value, category })),
+      decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
+    });
+    expect(typeof filingInfo.formT?.accounts[0]).toBe("string");
+    expect(typeof filingInfo.formT?.accounts[1]).toBe("object");
+  });
+
+  it("a failed Part III sale makes the linked Part II account a gap, leaving unlinked accounts intact", () => {
+    const badSale = withValue<TimberSaleFactValue>(saleFact, {
+      purchaser: undefined,
+    });
+    const second = withValue<TimberAccountFactValue>(
+      accountFact,
+      {
+        name: "Ridge block",
+        priorYearEnd: { quantity: 500, basis: 40000 },
+        quantityLost: undefined,
+        casualtyFmvDecrease: undefined,
+      },
+      makeTimberAccountFactKey("ridge-block"),
+    );
+    const facts = [...base.facts.map((fact) => (fact === saleFact ? badSale : fact)), second];
+    const run = evaluate(facts);
+    expect(run.field("form-t-timber", "2.part3.8_profit_or_loss")).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.field("form-t-timber", "1.part2.11_timber_sold_col_a")).toMatchObject({
+      unsupported: true,
+    });
+    const filingInfo = resolveFilingInfo({
+      facts: facts.map(({ key, value, category }) => ({ key, value, category })),
+      decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
+    });
+    expect(typeof filingInfo.formT?.accounts[0]).toBe("string");
+    expect(typeof filingInfo.formT?.accounts[1]).toBe("object");
+  });
+
+  it("a malformed timber.account.* fact leaves Form T unsupported while keeping a valid investment stand on Schedule 1 line 24d", () => {
+    const broken = { ...accountFact, value: { name: "Home block" } };
+    const facts = base.facts
+      .filter((fact) => !fact.key.startsWith("timber.stand.") || fact === standFact)
+      .map((fact) => (fact === accountFact ? broken : fact));
+    const run = evaluate(facts);
+    expect(run.files("form-t-timber")).toBe(true);
+    expect(run.field("form-t-timber", "1.part2.7_total_before_depletion_col_b")).toMatchObject({
+      unsupported: true,
+    });
+    expect(run.files("schedule-1")).toBe(true);
+    expect(run.value("schedule-1", LINE_24D)).toBe(8100);
+    expect(run.value("form-1040", "line.10")).toBe(8100);
+  });
+
+  it("contradictory section 631(a) elections across timber accounts make lines 18a-18b unsupported on every copy", async () => {
+    const spec = getFormSpec("form-t-timber");
+    spec.register?.();
+    const catalog = await loadFromFixtures([catalogPath(spec)]);
+    const evalMulti = (
+      firstOverrides: Partial<TimberAccountFactValue>,
+      secondOverrides: Partial<TimberAccountFactValue>,
+    ) => {
+      const first = withValue<TimberAccountFactValue>(accountFact, firstOverrides);
+      const second = withValue<TimberAccountFactValue>(
+        accountFact,
+        {
+          name: "Ridge block",
+          priorYearEnd: { quantity: 500, basis: 40000 },
+          quantityLost: undefined,
+          casualtyFmvDecrease: undefined,
+          ...secondOverrides,
+        },
+        makeTimberAccountFactKey("ridge-block"),
+      );
+      const facts = [...base.facts.map((fact) => (fact === accountFact ? first : fact)), second];
+      const filingInfo = resolveFilingInfo({
+        facts: facts.map(({ key, value, category }) => ({ key, value, category })),
+        decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
+      });
+      const ctx = {
+        taxYear: base.taxYear,
+        facts: makeFactsView(facts),
+        decisions: makeDecisionsView(base.decisions),
+        filingInfo,
+      };
+      return [0, 1].map((copyIndex) => {
+        const form = evaluateForm(
+          spec.formId,
+          { ...ctx, filingInfo: spec.copies?.select(ctx.filingInfo, copyIndex) },
+          catalog,
+        );
+        return (id: string) =>
+          form.fields.find((field) => field.fieldId === `form-t-timber.${id}`)?.result;
+      });
+    };
+
+    const line18Fields = [
+      "1.part2.18a_631a_election_yes",
+      "1.part2.18a_631a_election_no",
+      "1.part2.18b_631a_revoke_yes",
+      "1.part2.18b_631a_revoke_no",
+      "1.part2.18b_revocation_effective_date",
+    ];
+
+    // Contradictory section631aElection (false vs true)
+    for (const byId of evalMulti(
+      { section631aElection: false },
+      { section631aElection: true, revokesSection631a: false },
+    )) {
+      expect(byId("1.part2.7_total_before_depletion_col_b")).toMatchObject({ ok: true });
+      for (const id of line18Fields) {
+        expect(byId(id)).toMatchObject({ ok: false, unsupported: true });
+      }
+    }
+
+    // Contradictory revokesSection631a (false vs true)
+    for (const byId of evalMulti(
+      { section631aElection: true, revokesSection631a: false },
+      {
+        section631aElection: true,
+        revokesSection631a: true,
+        revocationEffectiveDate: "2025-06-01",
+      },
+    )) {
+      expect(byId("1.part2.7_total_before_depletion_col_b")).toMatchObject({ ok: true });
+      for (const id of line18Fields) {
+        expect(byId(id)).toMatchObject({ ok: false, unsupported: true });
+      }
+    }
+
+    // Contradictory revocationEffectiveDate
+    for (const byId of evalMulti(
+      {
+        section631aElection: true,
+        revokesSection631a: true,
+        revocationEffectiveDate: "2025-01-01",
+      },
+      {
+        section631aElection: true,
+        revokesSection631a: true,
+        revocationEffectiveDate: "2025-06-01",
+      },
+    )) {
+      expect(byId("1.part2.7_total_before_depletion_col_b")).toMatchObject({ ok: true });
+      for (const id of line18Fields) {
+        expect(byId(id)).toMatchObject({ ok: false, unsupported: true });
+      }
+    }
+
+    // Consistent section631aElection + revocation across accounts stays valid
+    for (const byId of evalMulti(
+      { section631aElection: true, revokesSection631a: false },
+      { section631aElection: true, revokesSection631a: false },
+    )) {
+      expect(byId("1.part2.18a_631a_election_yes")).toMatchObject({ ok: true, value: true });
+      expect(byId("1.part2.18b_631a_revoke_no")).toMatchObject({ ok: true, value: true });
+    }
   });
 });
 

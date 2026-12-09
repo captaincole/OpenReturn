@@ -26,13 +26,14 @@ import {
   creditAvailable,
   ENTERPRISE_ZONE_CREDIT_CODE,
   ENTERPRISE_ZONE_CREDIT_NAME,
+  FIRST_UNEXPIRED_HIRING_YEAR,
 } from "./lines.js";
 
 type ReadField = (fieldId: string) => unknown;
 type Info = FiguresInfo & Form3541FilingInfo;
 
-/* Schedule P (540) Section B2 ends at line 18 in the engine; line 19 is not modeled. */
-const LAST_SECTION_B2_LINE = 18;
+/* Schedule P (540) Section B2 has four coded lines: lines 16 to 19 (schedule-p/sectionB2.ts). */
+const LAST_SECTION_B2_LINE = 19;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3805Z = (info: BaseFilingInfo) => files(info, "form-3805z");
@@ -41,19 +42,49 @@ const DISREGARDED_ENTITY = unsupported(
   "A credit carryover of a disregarded entity is limited to the regular tax with its income less the regular tax without it (ca-3805z-booklet-2025::sec::other-limitations::b01), which needs the tax figured twice; the engine does not figure it.",
 );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
-  "The enterprise zone credit available is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3805z-booklet-2025::sec::line-1d-credit-limitation::b01) can apply; the engine does not figure them.",
+  "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3805z-booklet-2025::sec::general-information::b02, ::line-1d-credit-limitation::b01) can apply to the enterprise zone credit; the engine does not figure them.",
+);
+/*
+ * All EZs were repealed as of January 1, 2014 and no sales or use tax credit
+ * could be generated after 2013 (ca-3805z-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01);
+ * the remaining carryover runs only 10 taxable years from 2014
+ * (::ez-credits-carryover-period::b01), so it expired before 2025 unless a
+ * prior year's $5,000,000 business credit limitation extended its period
+ * (::general-information::b02), which the engine does not track.
+ */
+const SALES_CREDIT_PAST_ITS_PERIOD = unsupported(
+  "An enterprise zone sales or use tax credit could not be generated after 2013 (ca-3805z-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01) and carries over only 10 years from 2014 (::ez-credits-carryover-period::b01), so it reaches 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b02); the engine does not track that extension.",
+);
+const HIRING_CREDIT_PAST_ITS_PERIOD = unsupported(
+  "An enterprise zone hiring credit generated before 2015 carries over only 10 taxable years (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), so it reaches 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b02); the engine does not track that extension.",
+);
+export const HIRING_CREDIT_EXPIRES_AFTER_2025 = unsupported(
+  "An enterprise zone hiring credit generated in 2015 reaches the end of its 10-year carryover period in 2025 (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), so unused credit carries past 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b02); the engine does not track that extension.",
 );
 const NO_SECTION_B2_LINE = unsupported(
-  "The motion picture credits (FTB 3541) fill Schedule P (540) lines 16 to 18, so the enterprise zone credit needs line 19, which the engine does not fill.",
+  "The motion picture credits (FTB 3541) fill Schedule P (540) lines 16 to 19, so the enterprise zone credit needs a continuation statement, which the engine does not write.",
 );
+
+/* A case of the credit inputs the credit columns do not figure, else undefined. */
+export function enterpriseZoneCreditInputGap(info: Form3805ZFilingInfo): Unsupported | undefined {
+  if (info.enterpriseZone?.business?.throughDisregardedEntity) return DISREGARDED_ENTITY;
+  if ((info.enterpriseZone?.salesTaxCarryover ?? 0) > 0) return SALES_CREDIT_PAST_ITS_PERIOD;
+  const hiring = info.enterpriseZone?.hiringCarryover ?? 0;
+  const originYear = info.enterpriseZone?.hiringCreditOriginationYear;
+  if (hiring > 0 && originYear !== undefined && originYear < FIRST_UNEXPIRED_HIRING_YEAR) {
+    return HIRING_CREDIT_PAST_ITS_PERIOD;
+  }
+  return undefined;
+}
 
 /* A case the credit columns do not figure, else undefined. */
 export function enterpriseZoneCreditGap(
   info: Form3805ZFilingInfo,
-  available: number,
+  form540Line35: number,
 ): Unsupported | undefined {
-  if (info.enterpriseZone?.business?.throughDisregardedEntity) return DISREGARDED_ENTITY;
-  return available > BUSINESS_CREDIT_LIMIT ? OVER_BUSINESS_CREDIT_LIMIT : undefined;
+  const inputGap = enterpriseZoneCreditInputGap(info);
+  if (inputGap !== undefined) return inputGap;
+  return form540Line35 > BUSINESS_CREDIT_LIMIT ? OVER_BUSINESS_CREDIT_LIMIT : undefined;
 }
 
 /*
@@ -89,11 +120,15 @@ export function enterpriseZoneCreditAvailable(
   const salesOrUse = info.enterpriseZone?.salesTaxCarryover;
   if (hiring === undefined || salesOrUse === undefined) return undefined;
   if (hiring + salesOrUse <= 0) return 0;
+  if (hiring > 0 && info.enterpriseZone?.hiringCreditOriginationYear === undefined)
+    return undefined;
+  const inputGap = enterpriseZoneCreditInputGap(info);
+  if (inputGap !== undefined) return inputGap;
   const partI = partIOf(fieldsOf(read), info);
   if (partI === undefined || isGap(partI)) return partI;
   const available = creditAvailable(partI.line7, hiring, salesOrUse);
   if (available <= 0) return 0;
-  return enterpriseZoneCreditGap(info, available) ?? available;
+  return enterpriseZoneCreditGap(info, partI.line6b) ?? available;
 }
 
 export interface EnterpriseZoneSectionB2Credit {
@@ -177,7 +212,8 @@ export function enterpriseZoneCreditUsed(
   if (typeof film !== "number") return film;
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  return Math.min(credit.allowed, atLeast(0, before - film));
+  const room = atLeast(0, BUSINESS_CREDIT_LIMIT - film);
+  return Math.min(credit.allowed, atLeast(0, before - film), room);
 }
 
 /* The count of Section B2 lines the credit takes (0 or 1); a gap; undefined while it waits. */

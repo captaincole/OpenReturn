@@ -63,9 +63,12 @@ export interface TipCreditFactValue {
    */
   tipsSubjectOnlyToMedicare?: number;
   /*
-   * Section 45B(d): the owner elects not to claim the credit for 2025
+   * Section 45B(d): the taxpayer elects not to claim the credit for 2025
    * ("You can claim or elect not to claim the credit", purpose-of-form::b01).
-   * Form 8846 does not file for this business and its deduction stays whole.
+   * The election applies to the entire section for the tax year
+   * (usc-26-2025::sec::s45b::d), so all tip credit facts on the return must
+   * agree; when all elect not to claim, Form 8846 does not file and deductions
+   * stay whole.
    */
   electNotToClaim?: boolean;
 }

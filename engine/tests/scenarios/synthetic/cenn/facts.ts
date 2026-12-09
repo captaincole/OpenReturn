@@ -77,7 +77,7 @@ export const CENN_TRUST: TrustAccumulationDistributionFactValue = {
   trustAddress: "c/o Kestrel Example Fiduciary Services, 1500 Throwback Plaza, Fresno, CA 93721",
   trustEin: "00-0001991",
   trustType: "domestic",
-  createdBeforeMarch1984: false,
+  createdBeforeMarch1984: true,
   estateOrGenerationSkippingTax: false,
   throwbackYears: [],
   california: {

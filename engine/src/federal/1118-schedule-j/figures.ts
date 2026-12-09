@@ -27,9 +27,8 @@ export interface ScheduleJFigures {
   lines?: ScheduleJLines;
 }
 
-/* Form 1118, Schedule A, totals of column 17, and Schedule B, Part II, line 8c (the catalog's short ids). */
+/* Form 1118, Schedule A, totals of column 17 (the catalog's short id). */
 const SCHEDULE_A_TOTAL = "0.sched_a.total_col_17";
-const LINE_8C = "1.sched_b_part2.8c_line_8a_minus_8b";
 
 const EXPANDED =
   'More than one Form 1118 category takes the same column of Schedule J. Two "other income" categories need a column each, as a computer-generated schedule (irs-1118-schj-inst-2025::sec::computer-generated-schedule::b01), which the engine does not print.';
@@ -61,19 +60,45 @@ function columnsOf(categories: readonly Form1118CategoryFact[]): Map<string, Col
  * Schedule A's column 17, "Total Income or (Loss) Before Adjustments"
  * (QUESTIONS.md). Line 8c is the same on every copy.
  */
+/*
+ * Whether Form 1118's current-year Schedule A column 17 totals or U.S.-source
+ * taxable income (line 8c minus foreign totals) show a current-year separate
+ * limitation loss, overall foreign loss, or overall domestic loss requiring
+ * Schedule J (irs-1118-inst-2025::sec::line-7::b01; IRC sections 904(f)(5)(B),
+ * 904(f)(5)(D)).
+ */
+export function hasCurrentYearLoss(
+  filer: Form1118FilerValue,
+  categories: readonly Form1118CategoryFact[],
+  scheduleH: Form1118ScheduleHValue | undefined,
+  electsCredit = filer.electsCredit !== false,
+): boolean {
+  const figures = form1118Figures(filer, categories, scheduleH, undefined, { electsCredit });
+  let foreignSum = 0;
+  for (const copy of figures.copies) {
+    if (copy.gap !== undefined) continue;
+    const col17 = roundDollars(sum(copy.cells[SCHEDULE_A_TOTAL]));
+    if (col17 < 0) return true;
+    foreignSum += col17;
+  }
+  const us = (figures.adjustedTaxableIncome ?? 0) - foreignSum;
+  return us < 0;
+}
+
 function line1Of(
   filer: Form1118FilerValue,
   categories: readonly Form1118CategoryFact[],
   scheduleH: Form1118ScheduleHValue | undefined,
   columns: Map<string, Column>,
+  electsCredit = filer.electsCredit !== false,
 ): Line | string {
-  const figures = form1118Figures(filer, categories, scheduleH);
+  const figures = form1118Figures(filer, categories, scheduleH, undefined, { electsCredit });
   const amounts: Amounts = {};
   for (const copy of figures.copies) {
     if (copy.gap !== undefined) return copyGap(copy.key, copy.gap);
     amounts[columns.get(copy.key) as Column] = roundDollars(sum(copy.cells[SCHEDULE_A_TOTAL]));
   }
-  const line8c = roundDollars(sum(figures.copies[0]?.cells[LINE_8C]));
+  const line8c = figures.adjustedTaxableIncome ?? 0;
   return { columns: amounts, us: line8c - sum(...Object.values(amounts)) };
 }
 
@@ -131,11 +156,12 @@ export function scheduleJFigures(
   categories: readonly Form1118CategoryFact[],
   scheduleH: Form1118ScheduleHValue | undefined,
   answers: Form1118ScheduleJValue,
+  electsCredit = filer.electsCredit !== false,
 ): ScheduleJFigures {
   const header = headerCells(filer);
   const columns = columnsOf(categories);
   if (typeof columns === "string") return { cells: header, numerators: {}, gap: columns };
-  const line1 = line1Of(filer, categories, scheduleH, columns);
+  const line1 = line1Of(filer, categories, scheduleH, columns, electsCredit);
   const gap = typeof line1 === "string" ? line1 : answerGap(answers);
   if (gap !== undefined || typeof line1 === "string") return { cells: header, numerators: {}, gap };
   const lines = scheduleJLines({

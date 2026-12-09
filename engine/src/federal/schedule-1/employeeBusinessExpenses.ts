@@ -53,6 +53,17 @@ function agiBeforePerformingArts(
   return totalIncome - otherAdjustments - otherParts;
 }
 
+/* Line 12 waits: Form 2106's totals, or the AGI the performing artist's test reads (line 26 waits with it). */
+export function line12Waits(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo): boolean {
+  if (!form2106Files(info) || info.form2106TotalsGap) return false;
+  const totals = info.form2106Totals;
+  if (totals === undefined) return true;
+  return (
+    totals.performingArts > 0 &&
+    agiBeforePerformingArts(form, info, totals.scheduleOne) === undefined
+  );
+}
+
 export function line12(
   form: FormAccessor<Schedule1>,
   info: Schedule1FilingInfo,

@@ -30,6 +30,7 @@ import {
   recaptureEvents,
   recapturePartII,
   supplierRecapture,
+  supplierRecaptureGap,
   TAX_YEAR,
   type RecapturePartII,
 } from "../8933/recapture.js";
@@ -132,6 +133,13 @@ function partIICells(value: CarbonOxideRecaptureFactValue, figures: RecapturePar
   };
 }
 
+const PART_III_TOTAL_KEYS = [
+  "8d_total_tons_elected_col_f",
+  "8e_credit_you_must_recapture_col_g",
+  "8f_total_tons_not_elected_col_h",
+  "8g_supplier_must_recapture_col_i",
+];
+
 /* Part III of one supplier. */
 function partIIICells(
   value: CarbonOxideRecaptureFactValue,
@@ -139,6 +147,16 @@ function partIIICells(
   supplier: RecaptureSupplier,
 ): Cells {
   const recapture = supplierRecapture(figures, value, supplier);
+  const gap = supplierRecaptureGap(supplier);
+  const totals: Cells =
+    gap !== undefined
+      ? gapCells(PART_III_TOTAL_KEYS, unsupported(gap))
+      : {
+          "8d_total_tons_elected_col_f": tonsText(recapture.line8D),
+          "8e_credit_you_must_recapture_col_g": recapture.line8E,
+          "8f_total_tons_not_elected_col_h": tonsText(recapture.line8F),
+          "8g_supplier_must_recapture_col_i": recapture.line8G,
+        };
   const cells: Cells = {
     "1_owner_name": value.owner.name,
     "2_owner_ein": value.owner.tin,
@@ -148,10 +166,7 @@ function partIIICells(
     "6_capture_facility_name_location": supplier.facilityNameAndLocation,
     "7_industrial_facility_type": supplier.industrialFacilityType,
     "8_supplier_name": supplier.name,
-    "8d_total_tons_elected_col_f": tonsText(recapture.line8D),
-    "8e_credit_you_must_recapture_col_g": recapture.line8E,
-    "8f_total_tons_not_elected_col_h": tonsText(recapture.line8F),
-    "8g_supplier_must_recapture_col_i": recapture.line8G,
+    ...totals,
   };
   recapture.rows.forEach((row, index) => {
     const at = (what: string) => `8${YEAR_ROWS[index]}_${what}`;

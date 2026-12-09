@@ -1,5 +1,6 @@
 import type { IraOwner } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Form2555FilingInfo } from "../2555/filingInfo.js";
 import type { ExcessPartLines } from "./excessParts.js";
 import type { RothPhaseOut } from "./iraLimits.js";
 import type { EarlyDistributionRow } from "./lines.js";
@@ -67,7 +68,8 @@ export interface Form5329Filer {
   accounts: Form5329Accounts;
 }
 
-export interface Form5329FilingInfo extends BaseFilingInfo {
+export interface Form5329FilingInfo
+  extends BaseFilingInfo, Pick<Form2555FilingInfo, "form2555Filers"> {
   /* Each person with an early distribution in income, or one the engine cannot figure. */
   earlyDistributionPeople?: EarlyDistributionPerson[];
   /* One Form 5329 per person (irs-5329-inst-2025::sec::specific-instructions::b01), the taxpayer first. */

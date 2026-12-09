@@ -33,16 +33,31 @@ describe("Form 8911 line 6b with Form 5695", () => {
     const withCredit = { ...form, "schedule-3.0.line.5a": 300 };
     expect(partIILine(withCredit, info, (lines) => lines.line6b)).toBe(300);
     expect(partIILine(withCredit, info, (lines) => lines.line7)).toBe(19_700);
+    expect(partIILine(withCredit, info, (lines) => lines.line10)).toBe(1_000);
+  });
+
+  it("adds Schedule 3 line 5b (Form 5695 Part II only) and computes line 10 with no gap (8911-F1)", () => {
+    const info = {
+      ...base,
+      mustFile: { "form-6251": { value: true }, "form-5695": { value: true } },
+    } as unknown as Form8911CreditInfo;
+    const withPartII = { ...form, "schedule-3.0.line.5b": 2_000 };
+    expect(partIILine(withPartII, info, (lines) => lines.line6b)).toBe(2_000);
+    expect(partIILine(withPartII, info, (lines) => lines.line7)).toBe(18_000);
+    expect(partIILine(withPartII, info, (lines) => lines.line9)).toBe(3_000);
+    expect(partIILine(withPartII, info, (lines) => lines.line10)).toBe(1_000);
   });
 });
 
 describe("Form 8911 line 8 with Form 1116", () => {
-  it("is Form 6251 line 7 less the AMT Forms 1116 credit, not a gap", () => {
+  it("is Form 6251 line 7 less the AMT Forms 1116 credit, not a gap (8911-F2)", () => {
     const info = {
       ...base,
       mustFile: { "form-6251": { value: true }, "form-1116": { value: true } },
       foreignTax: { sources: [], election: false, categories: [], claimAccrued: false },
     } as unknown as Form8911CreditInfo;
     expect(partIILine(form, info, (lines) => lines.line8)).toBe(14_600);
+    expect(partIILine(form, info, (lines) => lines.line9)).toBe(5_400);
+    expect(partIILine(form, info, (lines) => lines.line10)).toBe(1_000);
   });
 });

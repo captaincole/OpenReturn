@@ -1,5 +1,6 @@
 import type { MarketplaceCoverageAmounts } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Receipt } from "../passThrough/receipts.js";
 
 export interface Form8962FilingInfo extends BaseFilingInfo {
   /** Line A: an MFS filer who qualifies for Exception 2 (domestic abuse or spousal abandonment). */
@@ -16,9 +17,24 @@ export interface Form8962FilingInfo extends BaseFilingInfo {
   marketplaceMonthlyStatementCounts?: number[];
   /**
    * Line 10 "Yes" test from the documents: every Form 1095-A covers all 12
-   * months, and columns A and B are each the same every month.
+   * months, columns A and B are each the same every month, and January coverage
+   * did not begin after January 1.
    */
   marketplaceSameEveryMonth?: boolean;
+  /** Per month, January first: dated Form 1095-A coverage started after the 1st of the month. */
+  marketplaceMonthStartedAfterFirst?: boolean[];
+  /** Optional monthly SLCSP overrides (12 entries, January first) from PREMIUM_TAX_CREDIT_KEYS. */
+  applicableSlcspMonthly?: ReadonlyArray<number | undefined>;
+  /** Highest-FPL state across home address, Form 1095-A addresses, and optional override (AK > HI > 48/DC). */
+  ptcPovertyLineState?: string;
+  /** W-2 box 12 code FF reports a positive QSEHRA permitted benefit (Pub. 974). */
+  hasQsehra?: boolean;
+  /** Whether the taxpayer can be claimed as a dependent on another person's return. */
+  claimableTaxpayer?: boolean;
+  /** Whether the MFJ spouse can be claimed as a dependent on another person's return. */
+  claimableSpouse?: boolean;
   /** Dependents the taxpayer lists (tax family size, line 1; dependents' MAGI, line 2b). */
   dependentCount?: number;
+  /* Form 1040 line 2a's Schedule K-1 part (1040/resolveInfo.ts): line 2a waits while it waits. */
+  passThroughTaxExemptInterest?: Receipt;
 }

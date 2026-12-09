@@ -6,8 +6,13 @@
  * the caps of lines 1e and 1k applied.
  */
 
-import type { PassiveCreditActivity } from "../../facts/index.js";
+import { CLEAN_VEHICLE_KEYS, type PassiveCreditActivity } from "../../facts/index.js";
 import { numberOrBlank, prorateDollars, roundDollars, sum } from "../../money.js";
+import {
+  isThirdPartyOwned,
+  REGISTRATION_ELECTION_GAP,
+  SELLER_EXCEPTION_GAP,
+} from "../8911-schedule-a/properties.js";
 import { partIOf } from "../8911/credit.js";
 import type { VehicleOutcome } from "../8936-schedule-a/lines.js";
 import { outcomesOf } from "../8936/credit.js";
@@ -95,9 +100,46 @@ function ownSources(line: string, key: string, total: number | undefined, items:
  */
 function refuelingLine(info: Form3800Info, sources: CreditSource[]): CreditSource[] | undefined {
   if (!files(info, "form-8911")) return sources;
+  const sheets = info.refuelingSchedulesA ?? [];
+  const seller = sheets.find(
+    (sheet) => sheet.property !== undefined && isThirdPartyOwned(sheet.property),
+  );
+  if (seller !== undefined) {
+    return [
+      ...sources,
+      {
+        credit: {
+          line: "1s",
+          key: seller.factKey,
+          amount: gap(SELLER_EXCEPTION_GAP(seller.factKey)),
+          passive: false,
+        },
+      },
+    ];
+  }
   const partI = partIOf(info);
   if (partI === undefined) return undefined;
-  const chargers = (info.refuelingSchedulesA ?? []).map((sheet) => ({
+  if ("unsupported" in partI) {
+    const key = sheets.find((sheet) => sheet.section179Gap !== undefined)?.factKey ?? "form-8911";
+    return [...sources, { credit: { line: "1s", key, amount: partI, passive: false } }];
+  }
+  const registered = sheets.find(
+    (sheet) => sheet.property?.registrationNumber !== undefined && (sheet.lines.line16 ?? 0) > 0,
+  );
+  if (registered !== undefined) {
+    return [
+      ...sources,
+      {
+        credit: {
+          line: "1s",
+          key: registered.factKey,
+          amount: gap(REGISTRATION_ELECTION_GAP(registered.factKey)),
+          passive: false,
+        },
+      },
+    ];
+  }
+  const chargers = sheets.map((sheet) => ({
     key: sheet.factKey,
     amount: sheet.lines.line16,
     passive: sheet.property.passive,
@@ -119,16 +161,38 @@ function cleanVehicleLine(
 ): CreditSource[] {
   const { line, total, own, k1 } = FORM_8936_LINES[detail];
   const fromK1 = sources.filter((source) => fromDetail(source, detail));
+  const stated = roundDollars(info.cleanVehicleAnswers?.k1Credits?.[k1] ?? 0);
   const value = files(info, "form-8936") ? numberOrBlank(form[total]) : undefined;
+  const unbackedStated: CreditSource[] =
+    stated > 0 && fromK1.length === 0
+      ? [
+          {
+            credit: {
+              line,
+              key: CLEAN_VEHICLE_KEYS.k1Credits,
+              amount: gap(MISMATCH_GAP),
+              passive: false,
+            },
+          },
+        ]
+      : [];
+  const onK1s = sum(...fromK1.map((source) => source.credit.amount));
   if (value === undefined || value <= 0) {
-    if (detail === "commercial_clean_vehicle") return sources;
-    return sources.map((source) =>
+    if (detail === "commercial_clean_vehicle") {
+      const commercialMismatch = fromK1.length > 0 && stated > 0 && stated !== onK1s;
+      const checked = sources.map((source) =>
+        commercialMismatch && fromDetail(source, detail)
+          ? { ...source, credit: { ...source.credit, amount: gap(MISMATCH_GAP) } }
+          : source,
+      );
+      return [...checked, ...unbackedStated];
+    }
+    const checked = sources.map((source) =>
       fromDetail(source, detail) ? { credit: { ...source.credit, amount: gap(MAGI_GAP) } } : source,
     );
+    return [...checked, ...unbackedStated];
   }
-  const stated = info.cleanVehicleAnswers?.k1Credits?.[k1] ?? 0;
-  const onK1s = sum(...fromK1.map((source) => source.credit.amount));
-  const mismatch = fromK1.length > 0 && roundDollars(stated) !== onK1s;
+  const mismatch = fromK1.length > 0 && stated !== onK1s;
   const checked = sources.map((source) =>
     mismatch && fromDetail(source, detail)
       ? { ...source, credit: { ...source.credit, amount: gap(MISMATCH_GAP) } }
@@ -143,7 +207,11 @@ function cleanVehicleLine(
         activity: vehicle.value.passiveActivity,
       }))
     : [];
-  return [...checked, ...ownSources(line, "form-8936", numberOrBlank(form[own]), vehicles)];
+  return [
+    ...checked,
+    ...unbackedStated,
+    ...ownSources(line, "form-8936", numberOrBlank(form[own]), vehicles),
+  ];
 }
 
 /* A vehicle's part of line 6 (Schedule A line 11) or line 19 (Schedule A line 26). */

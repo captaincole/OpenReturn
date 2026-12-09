@@ -9,6 +9,7 @@
 
 import { numberOrBlank, roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { depositOf, type UsableDeposit } from "./deposit.js";
 import type { Form8697FilingInfo } from "./filingInfo.js";
 import {
   FILING_YEAR,
@@ -163,16 +164,18 @@ export const FILING_YEAR_ENDING = `12/31/${FILING_YEAR}`;
 
 /*
  * Lines 9b–9d (10b–10d): the account, when interest is to be refunded and the
- * fact names one (::line-9a::b02). Blank otherwise: the refund comes by check.
+ * fact names one the form can print (::line-9a::b02, deposit.ts). Blank
+ * otherwise: the refund comes by check, or Cade asks again for an account
+ * whose numbers the instructions do not accept (resolveInfo.ts).
  */
 export function depositLine(
   method: Method,
-  pick: (deposit: NonNullable<Form8697Plan["value"]["refundDeposit"]>) => Value | undefined,
+  pick: (deposit: UsableDeposit) => Value | undefined,
 ): Binding {
   return firstCopyLine(method, (plan) => {
     if (plan.interestGap !== undefined) return unsupported(plan.interestGap);
-    const deposit = plan.value.refundDeposit;
-    return plan.totals?.net.refund === undefined || deposit === undefined
+    const deposit = depositOf(plan.value.refundDeposit);
+    return plan.totals?.net.refund === undefined || typeof deposit === "string"
       ? undefined
       : pick(deposit);
   });

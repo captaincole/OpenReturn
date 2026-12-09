@@ -24,14 +24,14 @@ Each item is a doubt with no conflicting text. Each default changes no dollars.
 
 ### 3. A green card holder — done
 
-- Text: "You are not eligible ... if ... You are a lawful permanent resident of the United States" (`general-instructions::b01`).
-- Default: the fact has no answer for it. A green card holder is a resident by the green card test and would not record a claim. Line 6 covers an application.
+- Text: "You are not eligible ... if ... You are a lawful permanent resident of the United States" (`general-instructions::b01`; IRC § 7701(b)(1)(A)(i), 26 CFR § 301.7701(b)-1(b)(1): at any time during the calendar year).
+- Default: `lawfulPermanentResident` is a required, unprinted boolean on the claim fact (`facts/kinds/closerConnection.ts`), and `resolve8840Info` also checks `expatriation.general` for LPR status overlapping 2025; either disqualifies the claim in `claimOutcome`. Line 6 covers an application.
 
-### 4. Lines 11 to 13 do not stop the form — done, except the line 11 attachment
+### 4. Lines 11 to 13 — done, except the line 11 attachment
 
-- Text: line 11 "If 'No,' attach an explanation"; lines 12 and 13 "If 'No' to either line 12 or line 13, please explain" (`face-part-iii::b01`). The two-country rule needs all five conditions (`closer-connection-to-two-foreign-countries::b01`).
-- Default: a No on lines 11 to 13 still files the form, as the form allows. The IRS decides the claim.
-- Line 13 asks "Have you filed or will you file": a return that will be filed is a Yes. The ila scenario says Yes for that reason, and the unit tests cover a No on line 12 and on line 13.
+- Text: line 11 "If 'No,' attach an explanation"; lines 12 and 13 "If 'No' to either line 12 or line 13, please explain" (`face-part-iii::b01`). The two-country rule needs all five conditions (`closer-connection-to-two-foreign-countries::b01`; 26 CFR § 301.7701(b)-2(e)(5)), including resident tax status (line 12).
+- Default: line 12 No on a two-country claim disqualifies the claim in `claimOutcome` (`files: false`, `reason: "not_eligible"`). When forced via `decisions.scope.must_file_8840 = true`, `bindings.ts` still prints line 12 No and the line 13 explanation. Line 13 No with line 12 Yes still files the form with its explanation.
+- Line 13 asks "Have you filed or will you file": a return that will be filed is a Yes. The ila scenario says Yes for that reason, and the unit tests cover line 12 No (disqualified by default, printed when forced) and line 13 No.
 - Line 11 No is a gap, not done now: the explanation is an attachment, and the engine writes no attached statement (see "Pattern change").
 - Line 12 or 13 Yes: "attach verification" (`face-part-iii::b01`). The verification is a foreign document the person attaches. The engine prints the box.
 
@@ -76,15 +76,15 @@ Each item is a doubt with no conflicting text. Each default changes no dollars.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
+| Field group                                       | Confidence                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
 | Who files (test, 183 days, line 6, U.S. tax home) | published example with numbers (Pub. 519, 120 days) and stated rule |
-| Next to Form 1040: every field a gap | own reading of the stated rule (8840-1) |
-| Header names and number | stated rule |
-| Header tax year | stated rule (calendar year: blank) |
-| Header addresses | stated rule |
-| Part I lines 1 to 6 | stated rule (line 5: own reading, item 1) |
-| Part II and Part III | stated rule |
-| Line 11 No | unsupported (item 4) |
-| Part IV lines 14 to 30 | stated rule |
-| Line 20 with a fifth bank | unsupported (item 6) |
+| Next to Form 1040: every field a gap              | own reading of the stated rule (8840-1)                             |
+| Header names and number                           | stated rule                                                         |
+| Header tax year                                   | stated rule (calendar year: blank)                                  |
+| Header addresses                                  | stated rule                                                         |
+| Part I lines 1 to 6                               | stated rule (line 5: own reading, item 1)                           |
+| Part II and Part III                              | stated rule                                                         |
+| Line 11 No                                        | unsupported (item 4)                                                |
+| Part IV lines 14 to 30                            | stated rule                                                         |
+| Line 20 with a fifth bank                         | unsupported (item 6)                                                |

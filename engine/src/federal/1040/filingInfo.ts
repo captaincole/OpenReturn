@@ -16,6 +16,7 @@ import type { Form3903FilingInfo } from "../3903/filingInfo.js";
 import type { Form4137FilingInfo } from "../4137/filingInfo.js";
 import type { Form4972FilingInfo } from "../4972/filingInfo.js";
 import type { Form5471FilingInfo } from "../5471/filingInfo.js";
+import type { Form5713ScheduleCFilingInfo } from "../5713-schedule-c/filingInfo.js";
 import type { Form8615FilingInfo } from "../8615/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
@@ -71,15 +72,19 @@ export interface Form1040FilingInfo
     Pick<Schedule8812FilingInfo, "dependents" | "w2NontaxableCombatPay" | "puertoRicoResidence">,
     Pick<ScheduleSEFilingInfo, "scheduleCNetProfit">,
     Pick<ScheduleAFilingInfo, "increasedStandardDeduction">,
-    Pick<Form4137FilingInfo, "tipIncomeNotOnLine1a" | "employeeCashTips">,
+    Pick<
+      Form4137FilingInfo,
+      "tipIncomeNotOnLine1a" | "employeeCashTips" | "tipsSubjectToMedicareTotal"
+    >,
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
-    Pick<Form5471FilingInfo, "form5471">,
+    Pick<Form5471FilingInfo, "form5471" | "form5471BoycottSubpartFGap">,
+    Pick<Form5713ScheduleCFilingInfo, "icDiscBoycottDividendGap">,
     Pick<Form965AFilingInfo, "section965Triggered">,
     Pick<Form8978FilingInfo, "form8978">,
     Omit<Form8615FilingInfo, keyof BaseFilingInfo | "useItemizedDeductions">,
     Pick<Form8863FilingInfo, "form8863">,
-    Pick<Form8919FilingInfo, "form8919Filers">,
+    Pick<Form8919FilingInfo, "form8919Filers" | "uncollectedWagesTotal">,
     Pick<Form8915FFilingInfo, "form8915FReturn">,
     Pick<Form4972FilingInfo, "form4972Tax" | "form4972TaxGap">,
     Pick<Form2210FilingInfo, "estimatedTaxPaid" | "form2210" | "form2210Gap">,
@@ -88,7 +93,7 @@ export interface Form1040FilingInfo
     Pick<Form1310FilingInfo, "datesOfDeath">,
     Pick<ScheduleEFilingInfo, "remicResidualInterests">,
     Pick<Form8889FilingInfo, "hsaHolders">,
-    Pick<Schedule1FilingInfo, "w2WagesOnScheduleOne">,
+    Pick<Schedule1FilingInfo, "w2WagesOnScheduleOne" | "educatorExpenses">,
     Pick<Form8960FilingInfo, "nonresidentSpouseElection">,
     Pick<
       ScheduleBFilingInfo,
@@ -109,6 +114,10 @@ export interface Form1040FilingInfo
   w2FederalWithholding?: Money;
   ordinaryDividends?: Money;
   qualifiedDividends?: Money;
+  /** Lines 2a and 3b wait: a foreign-currency 1099-DIV lacks its rate date (investmentSlots.ts). */
+  ordinaryDividendsWaits?: boolean;
+  /** Lines 2a and 3b: why a foreign-currency 1099-DIV could not be converted (investmentSlots.ts). */
+  ordinaryDividendsGap?: string;
   /** Line 25b. */
   form1099FederalWithholding?: Money;
   /** Line 25c: W-2G box 4 sum, not rounded. */
@@ -116,6 +125,10 @@ export interface Form1040FilingInfo
   capitalGainDistributionsNoScheduleD?: Money;
   taxableInterestTotal?: Money;
   taxExemptInterestTotal?: Money;
+  /** Lines 2a and 2b wait: a foreign-currency 1099-INT lacks its rate date, or a tax credit bond waits (investmentSlots.ts). */
+  taxableInterestWaits?: boolean;
+  /** Lines 2a and 2b: why a foreign-currency 1099-INT could not be converted (investmentSlots.ts). */
+  taxableInterestGap?: string;
   /** Lines 2b, 3b and 3a: what the K-1s send there (passThrough/receipts.ts); undefined with no K-1. */
   passThroughInterest?: Receipt;
   passThroughOrdinaryDividends?: Receipt;

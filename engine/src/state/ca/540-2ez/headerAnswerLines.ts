@@ -8,8 +8,10 @@
  * ca-540-2ez-booklet-2025::sec:: unless named.
  */
 
+import { completesResidenceSection } from "../540/principalResidence.js";
 import type { Form540TwoEZFilingInfo } from "./filingInfo.js";
 import type { Form540TwoEZLine } from "./form540TwoEZBinding.js";
+import { residenceInputsOf } from "./header.js";
 
 const header = (info: Form540TwoEZFilingInfo) => info.ca2EZ?.header;
 const joint = (info: Form540TwoEZFilingInfo) => info.filingStatus === "married_filing_jointly";
@@ -76,7 +78,9 @@ export const spousePriorName: Form540TwoEZLine<"0.header.spouse_prior_name"> = (
  * (headerAnswers.ts).
  */
 const residence = (info: Form540TwoEZFilingInfo) =>
-  info.mailingSameAsResidence === false ? header(info)?.principalResidence : undefined;
+  info.mailingSameAsResidence === false && completesResidenceSection(residenceInputsOf(info))
+    ? header(info)?.principalResidence
+    : undefined;
 export const residenceStreet: Form540TwoEZLine<"0.header.residence_street_address"> = (_, info) =>
   residence(info)?.street;
 export const residenceApartment: Form540TwoEZLine<"0.header.residence_apartment"> = (_, info) =>

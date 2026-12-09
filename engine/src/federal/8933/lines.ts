@@ -45,7 +45,7 @@ export function storagePathLines(
   increased: boolean,
 ): PathLines {
   const total = sum(tons.byYou, tons.byAnother);
-  const net = total - (tonsAllowedToOthers ?? 0);
+  const net = Math.max(0, total - (tonsAllowedToOthers ?? 0));
   const credit = roundDollars(net * rate);
   return {
     a: tons.measured,
@@ -83,10 +83,15 @@ export function utilizationLines(
   displacementFactor: number,
   rate: number,
   increased: boolean,
+  capturedCap?: number,
 ): UtilizationLines {
   const base = storagePathLines(tons, tonsAllowedToOthers, rate, increased);
   const factor = limitedDisplacementFactor(displacementFactor);
-  const displacedTons = roundToPlaces(base.f * factor, DISPLACED_TON_PLACES);
+  const rawDisplaced = roundToPlaces(base.f * factor, DISPLACED_TON_PLACES);
+  const displacedTons =
+    capturedCap !== undefined
+      ? Math.min(rawDisplaced, roundToPlaces(capturedCap, DISPLACED_TON_PLACES))
+      : rawDisplaced;
   const credit = roundDollars(displacedTons * rate);
   return {
     ...base,

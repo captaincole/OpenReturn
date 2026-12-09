@@ -1,12 +1,18 @@
 /*
  * The College Access Tax Credit next to the other Schedule P (540) Section B2
  * credits: after FTB 3809's TTA credit (toveine), before FTB 3801-CR's
- * passive credits (leonin), and a gap when the three lines 16 to 18 are full
- * (kiruna). The DECISION in state/ca/3592/creditUsed.ts sets the order.
+ * passive credits (leonin), line 19 with four Section B2 credits (kiruna),
+ * and a gap when lines 16 to 19 are full. The DECISION in state/ca/3592/creditUsed.ts sets the order.
  */
 
 import { describe, expect, it } from "vitest";
-import { CA_COLLEGE_ACCESS_KEYS } from "../../../../../src/facts/index.js";
+import {
+  CA_COLLEGE_ACCESS_KEYS,
+  CA_COMPETES_KEYS,
+  makeCaCompetesPassThroughFactKey,
+  makeCaFilmCreditFactKey,
+  type CaFilmCreditFactValue,
+} from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
@@ -107,9 +113,123 @@ describe("before the passive credits (leonin)", () => {
   });
 });
 
-describe("with lines 16 to 18 full (kiruna)", () => {
-  it("is a named gap, never a dropped credit", () => {
+describe("with three Section B2 credits before code 235 (toveine, 3592-F2)", () => {
+  const film = (certificateNumber: number, carryoverFromPriorYear: number): TaxFactRow => ({
+    id: `f-film-${certificateNumber}`,
+    userId: toveineScenario.userId,
+    taxYear: toveineScenario.taxYear,
+    category: "other",
+    key: makeCaFilmCreditFactKey(`film-${certificateNumber}`),
+    value: {
+      certificateNumber,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear,
+    } satisfies CaFilmCreditFactValue,
+    sourceNote: "test",
+    createdAt: "2026-11-28T00:00:00Z",
+  });
+
+  const competes = (credit: number): TaxFactRow[] => [
+    {
+      id: "f-competes-k1",
+      userId: toveineScenario.userId,
+      taxYear: toveineScenario.taxYear,
+      category: "state_local_tax",
+      key: makeCaCompetesPassThroughFactKey("k1"),
+      value: {
+        entityName: "Delta Breeze Robotics LP",
+        entityIdType: "fein",
+        entityId: "843531907",
+        agreementNumber: "240918-0001",
+        yearEarned: 2025,
+        credit,
+      },
+      sourceNote: "test",
+      createdAt: "2026-11-28T00:00:00Z",
+    },
+    {
+      id: "f-competes-carryover",
+      userId: toveineScenario.userId,
+      taxYear: toveineScenario.taxYear,
+      category: "state_local_tax",
+      key: CA_COMPETES_KEYS.carryovers,
+      value: [],
+      sourceNote: "test",
+      createdAt: "2026-11-28T00:00:00Z",
+    },
+  ];
+
+  it("places code 235 on Schedule P (540) Section B2 line 19", () => {
+    const run = evaluate(toveineScenario, [
+      ...withCarryover(toveineScenario, 2000),
+      film(7500, 500),
+      ...competes(600),
+    ]);
+    expect(run.sectionB2(16, "credit_code")).toBe("239");
+    expect(run.sectionB2(17, "credit_code")).toBe("210");
+    expect(run.sectionB2(18, "credit_code")).toBe("233");
+    expect(run.sectionB2(19, "credit_code")).toBe("235");
+    expect(run.sectionB2(19, "credit_amount_col_a")).toBe(2000);
+    expect(run.sectionB2(19, "credit_used_col_b")).toBe(1625);
+    expect(run.sectionB2(19, "credit_carryover_col_d")).toBe(375);
+    expect(run.value("form-3592", "0.line.6a_credit_claimed")).toBe(1625);
+    expect(run.value("form-3592", "0.line.7_credit_carryover_future_years")).toBe(375);
+    expect(run.value("form-540", "line.45_schedule_p_credits")).toBe(15476);
+  });
+
+  it("is a named gap when four Section B2 credits fill lines 16 to 19 before code 235", () => {
+    const run = evaluate(toveineScenario, [
+      ...withCarryover(toveineScenario, 2000),
+      film(7500, 500),
+      film(8100, 400),
+      ...competes(600),
+    ]);
+    const claimed = run.field("form-3592", "0.line.6a_credit_claimed") as {
+      unsupported?: boolean;
+    };
+    expect(claimed.unsupported).toBe(true);
+  });
+});
+
+describe("with four Section B2 credits (kiruna)", () => {
+  it("fills lines 16 to 19 and flows to Form 540 line 45", () => {
     const run = evaluate(kirunaScenario, withCarryover(kirunaScenario, 500));
+    expect(run.sectionB2(16, "credit_code")).toBe("235");
+    expect(run.sectionB2(19, "credit_code")).toBe("172");
+    const line45 = run.field("form-540", "line.45_schedule_p_credits") as {
+      ok?: boolean;
+      unsupported?: boolean;
+    };
+    expect(line45.unsupported).not.toBe(true);
+    expect(typeof run.value("form-540", "line.45_schedule_p_credits")).toBe("number");
+  });
+
+  it("is a named gap with a fifth Section B2 credit, never a dropped credit", () => {
+    const film: CaFilmCreditFactValue = {
+      certificateNumber: 7501,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: "PAu-7501",
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear: 1000,
+    };
+    const facts = [
+      ...withCarryover(kirunaScenario, 500),
+      {
+        id: "f-film-5th",
+        userId: kirunaScenario.userId,
+        taxYear: kirunaScenario.taxYear,
+        category: "other",
+        key: makeCaFilmCreditFactKey("film1"),
+        value: film,
+        sourceNote: "test",
+        createdAt: "2026-11-28T00:00:00Z",
+      },
+    ];
+    const run = evaluate(kirunaScenario, facts);
     const line45 = run.field("form-540", "line.45_schedule_p_credits") as { unsupported?: boolean };
     expect(line45.unsupported).toBe(true);
   });

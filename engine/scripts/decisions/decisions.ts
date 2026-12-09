@@ -58,19 +58,27 @@ function idOfRow(line: string): string {
   return line.slice(1, line.indexOf("|", 1)).trim();
 }
 
+/* Collapse Prettier column padding so padded DECISIONS.md tables match HEADER_ROW. */
+function normalizeTableRow(line: string): string {
+  const trimmed = line.trim();
+  const inner = trimmed.replace(/^\|/, "").replace(/\|$/, "");
+  const cells = inner.split(/(?<!\\)\|/).map((cell) => cell.trim());
+  return `| ${cells.join(" | ")} |`;
+}
+
 /* The rows of one DECISIONS.md, each checked: the table's columns, then each id. */
 export function parseDecisionFile(file: DecisionFile): DecisionRow[] {
   const lines = file.text.split("\n");
-  const header = lines.findIndex((line) => line.startsWith("| # |"));
+  const header = lines.findIndex((line) => line.startsWith("|") && idOfRow(line) === "#");
   const where = `engine/src/${file.folder}/DECISIONS.md`;
   if (header === -1) throw new Error(`${where}: no table whose first column is "#".`);
-  if (lines[header] !== HEADER_ROW) {
+  if (normalizeTableRow(lines[header]!) !== HEADER_ROW) {
     throw new Error(`${where}: the table's columns must be exactly:\n${HEADER_ROW}`);
   }
   const rows: DecisionRow[] = [];
   for (const line of lines.slice(header + 2)) {
     if (!line.startsWith("|")) break;
-    rows.push(checkedRow(line, file.folder, where));
+    rows.push(checkedRow(normalizeTableRow(line), file.folder, where));
   }
   const seen = new Set<string>();
   for (const row of rows) {

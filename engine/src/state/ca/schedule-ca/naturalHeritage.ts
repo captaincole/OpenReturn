@@ -69,6 +69,10 @@ const OVER_THE_CALIFORNIA_LIMIT = unsupported(
   "Schedule A line 14 is above 50% of federal AGI, so California's contribution limit also changes line 12 column B (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01); the engine does not figure the limitation worksheet.",
 );
 
+const FEDERAL_NONCASH_LIMIT_GAP = unsupported(
+  "Federal AGI percentage limits reduced Schedule A line 12 while other noncash gifts exist, so subtracting the full pre-limit FTB 3503 property deduction would erase valid California deductions for the other noncash gifts (ca-3503-form-2025::sec::d-limitations::b03; ca-rtc-2025::sec::s17053.30::e); the engine does not figure California's charitable limitation worksheet separately.",
+);
+
 /* The federal deductions of the credit's property; [] with none; undefined while one waits. */
 function disallowedDeductions(info: Form3503FilingInfo): number[] | undefined {
   const linked = (info.naturalHeritage?.contributions ?? []).filter(
@@ -81,7 +85,7 @@ function disallowedDeductions(info: Form3503FilingInfo): number[] | undefined {
 /* Line 12 column B: the gap with no such property; undefined while it waits. */
 export function naturalHeritageLine12Subtraction(
   form: Form,
-  info: Form3503FilingInfo & Pick<ScheduleAFilingInfo, "giftLimits">,
+  info: Form3503FilingInfo & Pick<ScheduleAFilingInfo, "giftLimits" | "giftsOtherThanCash">,
 ): number | Unsupported | undefined {
   // FTB 3814's credit reduces a charitable deduction for the donated food (3814/deductionReduction.ts).
   const freshFruit = freshFruitCharitableGap(info);
@@ -95,7 +99,16 @@ export function naturalHeritageLine12Subtraction(
   if (gifts === undefined || federalAgi === undefined) return undefined;
   if (gifts > federalAgi * CALIFORNIA_CONTRIBUTION_LIMIT_RATE) return OVER_THE_CALIFORNIA_LIMIT;
   if (overConservationLimit(info, federalAgi)) return OVER_THE_CONSERVATION_LIMIT;
-  return Math.min(federalLine12, sum(...amounts));
+  const disallowed = sum(...amounts);
+  const preLimitNoncash = info.giftsOtherThanCash;
+  if (
+    preLimitNoncash !== undefined &&
+    federalLine12 < preLimitNoncash &&
+    preLimitNoncash > disallowed
+  ) {
+    return FEDERAL_NONCASH_LIMIT_GAP;
+  }
+  return Math.min(federalLine12, disallowed);
 }
 
 export const naturalHeritageBindings: Bindings = {

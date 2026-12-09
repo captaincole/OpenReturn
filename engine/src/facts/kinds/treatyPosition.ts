@@ -113,11 +113,12 @@ function answersOf(row: Record<string, unknown>): Partial<TreatyPositionFactValu
 
 /*
  * The answers a filed Form 8833 needs and the fact lacks. A waived position
- * needs nothing more. "Check one or both" of the header boxes; line 5's
+ * needs nothing more unless it is a dual-resident disclosure (26 CFR
+ * 301.7701(b)-7(b), (c)(1)). "Check one or both" of the header boxes; line 5's
  * subsections only with a Yes (line-5::b01); lines 3 and 4 are optional.
  */
 export function missingTreatyPositionAnswers(value: Partial<TreatyPositionFactValue>): string[] {
-  if (value.reportingWaived === true) return [];
+  if (value.reportingWaived === true && value.dualResidentDisclosure !== true) return [];
   const needed: Array<[string, unknown]> = [
     ["reportingWaived", value.reportingWaived],
     ["section6114Disclosure", value.section6114Disclosure],

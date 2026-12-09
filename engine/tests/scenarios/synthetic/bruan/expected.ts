@@ -51,14 +51,14 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-g.0.part2.2_col_d": 412350,
       // Part II line 3, column (b) — (452,000 − 22,000) × 80%
       "form-8865-schedule-g.0.part2.3_col_b": 344000,
-      // Part II line 4, column (b) — 290,000 − 20,000 − 83,250
-      "form-8865-schedule-g.0.part2.4_col_b": 186750,
+      // Part II line 4, column (b) — 290,000 − 20,000 − 95,500 (section 734(b) basis adjustment, 1.721(c)-5(d)(3))
+      "form-8865-schedule-g.0.part2.4_col_b": 174500,
       // Part II line 4, column (d) — as Schedule H Part I row 2
       "form-8865-schedule-g.0.part2.4_col_d": 83250,
       // Total row, column (a) — all sixteen properties
       "form-8865-schedule-g.0.part2.total_col_a": 4103700,
       // Total row, column (b) — all sixteen properties
-      "form-8865-schedule-g.0.part2.total_col_b": 2108419,
+      "form-8865-schedule-g.0.part2.total_col_b": 2096169,
       // Total row, column (c) — Remedial income allocated to U.S. transferor
       "form-8865-schedule-g.0.part2.total_col_c": 118838,
       // Total row, column (d) — 412,350 + 83,250 + 18,726 (Schedule H Part I)
@@ -280,38 +280,22 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.1z": 248000,
       // Line 8 — Additional income from Schedule 1, line 10
       "form-1040.line.8": 0,
-      // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
-      "form-1040.line.9": 248000,
-      // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income
-      "form-1040.line.11a": 248000,
-      // Line 11b — Amount from line 11a (adjusted gross income)
-      "form-1040.line.11b": 248000,
+      /*
+       * Line 9 and downstream totals are unsupported: Schedule H reports $685,264 of recognized
+       * gain not linked to a recorded sale fact (8865-schedule-h-F1).
+       */
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 15750,
-      // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 232250,
-      // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 51383,
-      // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 51383,
-      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 51383,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
       "form-1040.line.23": 432,
-      // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 51815,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 47100,
       // Line 25c — Federal income tax withheld from other forms (see instructions)
       "form-1040.line.25c": 432,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 47532,
-      // Line 33 — Add lines 25d, 26, and 32. Total payments
-      "form-1040.line.33": 47532,
-      // Line 37 — Amount you owe
-      "form-1040.line.37": 4283,
     },
   },
   "schedule-2": {

@@ -24,13 +24,18 @@ export interface PartIRow {
   exclusion?: Figure4197;
 }
 
+/* Where Part II column (e) reads its claimed credit for an unlinked FTB 3821 or FTB 3820 K-1 row. */
+export type PartIIClaimedSource =
+  { kind: "3821"; formIndex: number } | { kind: "3820"; formIndex: number };
+
 /* One Part II row: one pass-through entity conducting a commercial cannabis activity. */
 export interface PartIIRow {
   code: string;
-  deductionsFromPte: number;
-  deductionsClaimed: Figure4197;
-  creditsFromPte: number;
-  creditsClaimedUsed: Figure4197;
+  deductionsFromPte?: number;
+  deductionsClaimed?: Figure4197;
+  creditsFromPte?: Figure4197;
+  creditsClaimedUsed?: Figure4197;
+  claimedFrom?: PartIIClaimedSource;
 }
 
 /*

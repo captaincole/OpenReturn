@@ -23,7 +23,7 @@ Schedule P (540) figures a California resident's alternative minimum tax (AMT) a
 14. **Part III rows with no credit.** Done (skeptic pass). "Complete column (a) through column (d) for each line on which you are taking a credit" (`ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01`). Lines 4, 6 to 9, 16 to 21, 12 to 15, 23 and 24 are blank when the return takes no credit on them. Lines 4, 6 to 8, 16 to 18, 20 and 21 were gaps ("no credit facts") before; the unit tests of FTB 3507, 3531, 3541, 3801-CR, 3807 and Schedule S that read those reasons now check for a blank. Changes dollars: no.
 15. **Line 12 for a head of household.** Done. "You may not claim this credit if you used the married/RDP filing jointly, head of household, or qualifying surviving spouse/RDP filing status" (`ca-540-inst-2025::sec::credit-for-joint-custody-head-of-household-code-170::b01`). The engine gives no line 12 credit on a head of household return, even when the custody answers are yes. The blind fill read it the same way. Changes dollars: up to $610 when the answers and the filing status disagree.
 16. **Line 26 with a solar carryover.** Done. Line 26 is "Subtract line 25 from line 24", and Section C line 22 is "Enter your alternative minimum tax from Side 2, Part II, line 26" (`ca-540-sched-p-face-2025::sec::face-part-ii::b01`, `::face-part-iii::b04`). The exception ("first enter the result on ... Section C, line 23 or 24") sends the result on; it does not change line 26. The engine keeps line 26 as the AMT before the solar credits and sends line 25 to Form 540 line 61. The blind fill wrote the adjusted AMT on line 26 (its case 1: $1,934 against $6,481), which would make line 22 differ from line 26. Changes dollars: on line 26 only; Form 540 line 61 is the same either way.
-17. **The credit forms that place their own credit still stop at lines 8 and 18.** Not now: each change is in another form's folder and its tests. FTB 3801-CR (`SECTION_B2_LINES`), FTB 3540 (`SECTION_LINES`), FTB 3503, 3531, 3541, 3547, 3548, 3554, 3592, 3808, 3814, 3820, 3821, 3831 and 3835 each name line 8 or line 18 as the last line. Schedule P (540) fills lines 9 and 19, but a fourth credit's own form still reports a gap, and so does Form 540 line 45 (the FTB 3541 unit test with kiruna shows it).
+17. **The credit forms that place their own credit now read lines 6 to 9 and 16 to 19.** Done: FTB 3801-CR (`SECTION_B2_LINES`), FTB 3540 (`SECTION_LINES`), FTB 3531, 3809, 3820, 3831 and 3835 (along with FTB 3503, 3547, 3548, 3554, 3592, 3805Z, 3808, 3814 and 3821) all read lines 6 to 9 and 16 to 19, matching Schedule P (540). Five or more credits in a section report a continuation-statement gap.
 18. **Schedule P (540NR) line 34c** still says "Part I line 4 is not figured" (`schedule-p-540nr/partII.ts`), and its QUESTIONS.md still says Part III lines 8, 9 and 19 keep "no credit facts" reasons. Not now: the task leaves Schedule P (540NR) unchanged.
 
 ## Pattern change (proposals for a discussion)
@@ -39,15 +39,15 @@ Schedule P (540) figures a California resident's alternative minimum tax (AMT) a
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Line 4 | Published example with numbers (Gregory, Jackie) |
-| Lines 6, 8, 9, 11, 12, 13a to 13l | Stated rule, with stated amounts |
-| Line 17 | Stated rule, with stated amounts (item 19) |
-| Line 20 | Stated rule; own reading on when it applies (item 5) |
-| Line 22, child limit | Stated rule; own reading on earned income (item 6) |
-| Part III line 9, line 19 | Stated rule (column rules) |
-| Part III lines 12 to 14 | Stated rule (Form 540 worksheets); own reading on AGI (item 9) |
-| Part III line 15 | Stated rule (renter's record); own reading for MFS (item 11); no record is no credit (decision `schedule-p-2`) |
-| Part III lines 23, 24 and Form 540 line 61 | Stated rule (the form) |
-| Order of Section B1 before B2 | Decision `schedule-p-1` |
+| Field group                                | Confidence                                                                                                     |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Line 4                                     | Published example with numbers (Gregory, Jackie)                                                               |
+| Lines 6, 8, 9, 11, 12, 13a to 13l          | Stated rule, with stated amounts                                                                               |
+| Line 17                                    | Stated rule, with stated amounts (item 19)                                                                     |
+| Line 20                                    | Stated rule; own reading on when it applies (item 5)                                                           |
+| Line 22, child limit                       | Stated rule; own reading on earned income (item 6)                                                             |
+| Part III line 9, line 19                   | Stated rule (column rules)                                                                                     |
+| Part III lines 12 to 14                    | Stated rule (Form 540 worksheets); own reading on AGI (item 9)                                                 |
+| Part III line 15                           | Stated rule (renter's record); own reading for MFS (item 11); no record is no credit (decision `schedule-p-2`) |
+| Part III lines 23, 24 and Form 540 line 61 | Stated rule (the form)                                                                                         |
+| Order of Section B1 before B2              | Decision `schedule-p-1`                                                                                        |

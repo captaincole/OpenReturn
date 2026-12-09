@@ -31,7 +31,9 @@ const investmentOf = ({ key, value }: NewMarketsInvestmentFact): NewMarketsInves
   cdeEin: value.notice.box2CdeEin,
   investmentDate: value.notice.box7InvestmentDate,
   amount: value.notice.box8Amount,
+  acquiredOn: value.acquiredOn,
   disposedOn: value.disposedOn,
+  partialDisposition: value.partialDisposition,
   recaptureEventOn: value.recaptureEventOn,
   passive: value.passive,
 });

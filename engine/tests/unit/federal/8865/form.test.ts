@@ -265,4 +265,215 @@ describe("Form 8865 copies and gaps", () => {
     expect(run.files("form-8938")).toBe(false);
     expect(run.field("0.line.e_excepted_assets_reported")?.result.ok).toBe(false);
   });
+
+  it("a filing exception emits a gap copy for the omitted Controlled Foreign Partnership Reporting statement (8865-F3)", () => {
+    const excepted = partnership("montebrisa", {
+      interest: { ...baseValue.interest, section721cTransferor: false },
+      contribution: undefined,
+      section6046AEvent: undefined,
+      filingException: "multiple_category_1_filers",
+    });
+    const run = evaluate([...otherFacts, excepted]);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.field("0.line.a_category_1")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("Item F emits unsupported when a Category 1 filer lists another Category 1 filer (8865-F4)", () => {
+    const withOtherCat1 = partnership("montebrisa", {
+      otherFilers: [
+        {
+          name: "Other Control Partner",
+          address: "100 Main St, Reno, NV 89501",
+          identificationNumber: "400-00-9999",
+          category: 1,
+          constructiveOwner: false,
+        },
+      ],
+    });
+    const run = evaluate([...otherFacts, withOtherCat1, statementsRow]);
+    expect(run.field("0.line.f_row_1_col_1")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("Item F is blank for a non-Category-1 filer even when otherFilers is populated (8865-F7)", () => {
+    const cat3Only = partnership("montebrisa", {
+      interest: {
+        ownsDirectInterest: true,
+        largestPercent: 25,
+        controlledByTenPercentUsPersons: false,
+        anotherCategory1Filer: true,
+        section721cTransferor: false,
+      },
+      otherFilers: [
+        {
+          name: "Other Control Partner",
+          address: "100 Main St, Reno, NV 89501",
+          category: 1,
+          constructiveOwner: false,
+        },
+      ],
+    });
+    const run = evaluate([...otherFacts, cat3Only]);
+    expect(run.field("0.line.f_row_1_col_1")?.result.ok).toBe(false);
+    expect(run.field("0.line.f_row_1_col_1")?.result).not.toHaveProperty("unsupported");
+  });
+
+  it("translation failure makes Schedule M-1 and M-2 itemized text rows unsupported (8865-F5)", () => {
+    const fiscal = partnership("montebrisa", {
+      taxYear: { begins: "07/01/2024", ends: "06/30/2025" },
+    });
+    const run = evaluate([...otherFacts, fiscal, statementsRow]);
+    expect(run.field("4.sched_m1.2_itemize_description")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field("4.sched_m2.4_other_increases_itemize")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("translation failure does not run small-partnership test on untranslated amounts to blank Schedules L/M-1/M-2 (8865-F6)", () => {
+    const fiscal = partnership("montebrisa", {
+      functionalCurrency: "GBP",
+      taxYear: { begins: "07/01/2024", ends: "06/30/2025" },
+    });
+    const gbpStatements: ForeignPartnershipStatementsFactValue = {
+      incomeStatement: { "1a": 200000, "9": 50000 },
+      balanceSheet: { end: { "1": 800000, "21": 800000 } },
+      netIncomePerBooks: 150000,
+      capitalAccounts: { beginning: 650000 },
+    };
+    const run = evaluate([...otherFacts, fiscal, statementsOf("montebrisa", gbpStatements)]);
+    expect(run.field("1.line.11_small_partnership_yes")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field(SCHEDULE_L_14_END)?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field("4.sched_m1.1_net_income_per_books")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field("4.sched_m2.1_balance_beginning")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("populates filer address lines when Form 8865 is filed separately without Form 1040 (8865-F8)", () => {
+    const decisions: AIDecisionRow[] = base.decisions.map((decision) =>
+      decision.decisionKey === "decisions.scope.must_file_federal"
+        ? { ...decision, decision: false }
+        : decision,
+    );
+    const run = evaluate(base.facts, decisions);
+    expect(run.files("form-1040")).toBe(false);
+    expect(run.files(FORM)).toBe(true);
+    expect(run.field("0.header.filer_address_street")?.result).toMatchObject({
+      ok: true,
+      value: "4180 Desert Willow Lane",
+    });
+    expect(run.field("0.header.filer_address_city")?.result).toMatchObject({
+      ok: true,
+      value: "Las Vegas",
+    });
+    expect(run.field("0.header.filer_address_state")?.result).toMatchObject({
+      ok: true,
+      value: "NV",
+    });
+    expect(run.field("0.header.filer_address_zip")?.result).toMatchObject({
+      ok: true,
+      value: "89120",
+    });
+  });
+
+  it("Category 4 filer alone prints Schedule A constructive ownership rows when box b is checked (8865-F9)", () => {
+    const cat4Only = partnership("montebrisa", {
+      interest: {
+        ownsDirectInterest: true,
+        largestPercent: 15,
+        controlledByTenPercentUsPersons: false,
+        anotherCategory1Filer: false,
+        section721cTransferor: false,
+      },
+      contribution: undefined,
+      section6046AEvent: { byContribution: false },
+    });
+    const run = evaluate([...otherFacts, cat4Only]);
+    expect(run.field("1.sched_a.b_owns_constructive_interest")?.result).toMatchObject({
+      ok: true,
+      value: true,
+    });
+    expect(run.field("1.sched_a.row_1_col_name")?.result).toMatchObject({
+      ok: true,
+      value: "Tavian Castellane",
+    });
+  });
+
+  it("excludes a spouse-owned foreign partnership on a non-joint return (8865-F18)", () => {
+    const spouseOwned = partnership("montebrisa", { owner: "spouse" });
+    const run = evaluate([...otherFacts, spouseOwned, statementsRow]);
+    expect(run.files(FORM)).toBe(false);
+  });
+
+  it("omitting both EIN and referenceId or using FOREIGNUS / APPLIED FOR files a gap copy (8865-F22)", () => {
+    const missingBoth = partnership("montebrisa", { ein: undefined, referenceId: undefined });
+    expect(
+      evaluate([...otherFacts, missingBoth]).field("0.line.a_category_1")?.result,
+    ).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    const foreignUs = partnership("montebrisa", { ein: "FOREIGNUS" });
+    expect(evaluate([...otherFacts, foreignUs]).field("0.line.a_category_1")?.result).toMatchObject(
+      {
+        ok: false,
+        unsupported: true,
+      },
+    );
+    const appliedFor = partnership("montebrisa", { ein: " applied for " });
+    expect(
+      evaluate([...otherFacts, appliedFor]).field("0.line.a_category_1")?.result,
+    ).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("Schedule K line 16 emits unsupported when internationalItems is true (8865-F32)", () => {
+    const run = evaluate(base.facts);
+    expect(run.field("3.sched_k.16_schedule_k2_attached")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("non-exempt Category 1 filer omitting capitalAccounts emits unsupported on Schedule M-2 (8865-F36)", () => {
+    const noCapitalAccounts: ForeignPartnershipStatementsFactValue = {
+      incomeStatement: { "1a": 400000, "9": 40000 },
+      balanceSheet: { end: { "1": 1200000, "21": 1200000 } },
+      netIncomePerBooks: 360000,
+    };
+    const run = evaluate([...otherFacts, template, statementsOf("montebrisa", noCapitalAccounts)]);
+    expect(run.field("1.line.11_small_partnership_no")?.result).toMatchObject({
+      ok: true,
+      value: true,
+    });
+    expect(run.field("4.sched_m2.1_balance_beginning")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.field("4.sched_m2.3_net_income_per_books")?.result).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
 });

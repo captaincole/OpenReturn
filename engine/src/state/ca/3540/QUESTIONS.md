@@ -41,21 +41,31 @@ why not), and changes to a pattern of the repository.
    complete this form if you file Schedule P ... However, complete this form
    if you are required to report a credit recapture"
    (`ca-3540-inst-2025::sec::part-i-credit-carryover::b03`). "Do not need"
-   allows the form. The engine files it whenever a carryover or a recapture is
-   stated, so Part I always shows the carryover to later years. No dollars
-   change.
+   allows the form. The engine files it by fallback whenever a carryover or a
+   recapture is stated, so Part I shows the carryover to later years; if an
+   explicit decision sets `decisions.scope.must_file_3540 = false` while
+   Schedule P (540) files, Schedule P (540) and Form 540 still apply the Part I
+   credits and Schedule P reports any unstated carryover keys. No dollars
+   change when FTB 3540 files.
 2. **Columns (e) and (f).** Done. Column (e) is 0: "If you are not a
    corporation, enter 0" (`ca-3540-inst-2025::sec::column-a::b02`). Column (f)
    is 0 when Form 540 line 35 is $5,000,000 or less, as FTB 3547 line 7c: the
    limit disallows nothing. Above it every FTB 3540 credit is a gap. No dollars
    change.
-3. **An expired carryover.** Not now: the engine cannot see the years. Some
-   codes have a limit, for example "up to seven years" for code 224
-   (`ca-3540-inst-2025::sec::code-224::b01`), and the limit is "extended by
+3. **An expired or expiring carryover.** Guarded. Some codes have a finite
+   carryover limit, for example "up to five years" from TY 2020 for code 240
+   (`ca-3540-inst-2025::sec::code-240::b01`) and "up to seven years" from
+   TY 2012–2016 for code 224 (`::code-224::b01`), and the limit is "extended by
    the number of taxable years the credit was not allowed"
-   (`::part-i-credit-carryover::b02`). The engine takes the stated carryover
-   as it is. Dollars change only if the taxpayer states a carryover that has
-   expired.
+   (`::part-i-credit-carryover::b02`). Optional per-code metadata
+   (`ca_repealed_credit.carryover_origin.<code>`) records an origination year
+   or an extended final carryover year. The engine returns a named unsupported
+   gap when a carryover expired before TY 2025 (unextended code 224, pre-2014
+   code 218, pre-2010 code 203) and in column (g) / Schedule P column (d) when
+   an unused balance expires after TY 2025 (code 240, 2014 code 218, 2010
+   code 203) unless extended. Carryovers from a disregarded SMLLC
+   (`ca_repealed_credit.disregarded_entity.<code>`) are likewise guarded under
+   R&TC § 17039(g)(2) (`::single-member-llc-smllc::b01`).
 4. **Line 2b, the remaining term.** Done as a stated answer. "The numerator
    is the remaining term of five years" (`ca-3540-inst-2025::sec::credit-218-2::b01`).
    The text does not say how to count a part year, so the taxpayer states the
@@ -71,13 +81,12 @@ why not), and changes to a pattern of the repository.
    Part II's line is blank (not a share of 0), and the fact alone does not
    file the form. The blind fill found this (its case 10: 400 months; the
    engine first printed $12,000 in column (a) with 0.0000 and $0).
-6. **The solar energy credits (180, 181) in Section C.** Not now: it needs the
-   Section C change below. They offset tax in Section B2 and can also reduce
-   AMT in Section C (`ca-540-sched-p-inst-2025::sec::credit-table::b05`,
-   `::b08`). With AMT owed and a carryover left after Section B2, column (d) is
-   a gap. With no AMT the Section C rows keep their reason ("no credit
-   facts"), and the credit used is the Section B2 amount. No dollars change in
-   that case.
+6. **The solar energy credits (180, 181) in Section C.** Done. They offset tax
+   in Section B2 and can also reduce AMT in Schedule P (540) Section C
+   (`ca-540-sched-p-inst-2025::sec::credit-table::b05`, `::b08`). Schedule P
+   lines 23 and 24 take the carryover left after Section B2 against AMT, Form
+   540 line 61 reads line 25, and FTB 3540 column (d) adds the Section C
+   amount (`sectionCUsed`) while column (g) subtracts it.
 7. **Code 185 twice.** Not now: rare. A nonpassive orphan drug carryover on
    FTB 3540 and a passive one on FTB 3801-CR share a code, and Schedule P takes
    one code on one line of a section
@@ -110,10 +119,6 @@ why not), and changes to a pattern of the repository.
 
 ### Proposals for a discussion
 
-- **Schedule P (540) Section C.** Before: lines 23 and 24 are not bound, so a
-  solar energy carryover cannot reduce AMT, and Form 540 line 61 reads line
-  26. After: lines 23 and 24 take the Section B2 carryover of codes 180 and
-  181, and Form 540 line 61 reads line 25.
 - **More than five credits.** Before: a sixth FTB 3540 credit is a gap,
   because the form has five lines and the instructions name no continuation.
   After: the engine writes a continuation statement, which it does for no form
@@ -121,17 +126,17 @@ why not), and changes to a pattern of the repository.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header | stated rule (the FTB 3547 model) |
-| Part I columns (a) to (c) | stated rule |
-| Part I column (d), Schedule P (540) Sections A2 and B2 | stated rule; the order is own reading (A175) |
-| Part I column (d) without Schedule P (540) | stated rule |
-| Part I columns (e) and (f) | stated rule (e); own reading (f) |
-| Part I column (g) | stated rule |
-| Part II lines 2a and 2b | stated rule; the rounding is own reading (A176) |
-| Form 540 line 63 | stated rule |
-| Section C, more than five credits, a fourth Section A2 credit, line 35 over $5,000,000 | unsupported |
+| Field group                                                                                                                                    | Confidence                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Header                                                                                                                                         | stated rule (the FTB 3547 model)                |
+| Part I columns (a) to (c)                                                                                                                      | stated rule                                     |
+| Part I column (d), Schedule P (540) Sections A2, B2 and C (codes 180, 181)                                                                     | stated rule; the order is own reading (A175)    |
+| Part I column (d) without Schedule P (540)                                                                                                     | stated rule                                     |
+| Part I columns (e) and (f)                                                                                                                     | stated rule (e); own reading (f)                |
+| Part I column (g)                                                                                                                              | stated rule                                     |
+| Part II lines 2a and 2b                                                                                                                        | stated rule; the rounding is own reading (A176) |
+| Form 540 line 63                                                                                                                               | stated rule                                     |
+| More than five credits, a fifth Section A2 or Section B2 credit, disregarded SMLLC credit, expired/expiring carryover, line 35 over $5,000,000 | unsupported                                     |
 
 ## Second opinions
 

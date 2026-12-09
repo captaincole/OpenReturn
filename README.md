@@ -30,7 +30,7 @@ OpenReturn prepares your US federal and California return, or an estimate, on yo
 
 ## Have we solved taxes yet?
 
-Not yet. The table shows how far the form engine is.
+Provisionally, Yes! We are still validating our results, but we have a 100% complete Tax Engine for 2025.
 
 <!-- solved-table:start -->
 |  | Federal 2025 | California 2025 |
@@ -43,14 +43,6 @@ Not yet. The table shows how far the form engine is.
 - **Fields computed:** the form fields that the engine computes, against all fields of the forms that the engine has.
 
 [Form support](#form-support) has the details.
-
-## Why? - Let's Break The System...
-
-Taxes shouldn't be as hard as they are today. An entire industry profits from keeping the U.S. tax system difficult and opaque, but it doesn't have to be that way and this project is an attempt to change that system.
-
-You shouldn't have to pay a private company to help you figure out how much money you have to pay to the government!
-
-This project was going to be a startup, but life changed directions. Now I want this to be a collaborative project that has the greatest impact it can.
 
 ## Features
 

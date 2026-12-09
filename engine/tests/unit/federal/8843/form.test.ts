@@ -285,11 +285,159 @@ describe("Form 8843 the parts", () => {
         medicalCondition: "Broken leg in a fall on 04/02/2025",
         intendedDepartureDate: "2025-04-05",
         actualDepartureDate: "2025-05-20",
+        daysExcluded2025: 45,
+        knownPreexistingCondition: false,
       }),
     ]);
+    expect(medical.missing).toEqual([]);
+    expect(medical.value("0.line.4b_days_excluded_2025")).toBe(45);
+    expect(medical.gap("0.line.4b_days_excluded_2025")).toBeUndefined();
     expect(medical.value("1.part5.17b_intended_departure_date")).toBe("04/05/2025");
     expect(medical.value("1.part5.17c_actual_departure_date")).toBe("05/20/2025");
     expect(medical.value("1.part5.18_physician_name")).toBeUndefined();
+  });
+
+  it("teacher, trainee, and student claims require a qualifying 2025 visa class", () => {
+    const h1bTeacher = claim({
+      ...teacher,
+      visaType: "H-1B",
+      currentStatus: "H-1B",
+      statusChange: undefined,
+    });
+    expect(evaluate([...otherFacts, h1bTeacher]).files).toBe(false);
+    const forcedTeacher = evaluate(
+      [...otherFacts, h1bTeacher],
+      withDecision("decisions.scope.must_file_8843", true),
+    );
+    expect(forcedTeacher.value("0.line.4b_days_excluded_2025")).toBe(0);
+
+    const f1Teacher = claim({
+      ...teacher,
+      visaType: "F-1",
+      currentStatus: "F-1",
+      statusChange: undefined,
+    });
+    expect(evaluate([...otherFacts, f1Teacher]).files).toBe(false);
+
+    const b2Student = claim({
+      visaType: "B-2",
+      currentStatus: "B-2",
+      statusChange: undefined,
+    });
+    expect(evaluate([...otherFacts, b2Student]).files).toBe(false);
+
+    const changedIn2025 = claim({
+      visaType: "F-1",
+      currentStatus: "H-1B",
+      statusChange: { date: "2025-10-01", previousStatus: "F-1" },
+    });
+    const active2025 = evaluate([...otherFacts, changedIn2025]);
+    expect(active2025.files).toBe(true);
+    expect(active2025.value("0.line.4b_days_excluded_2025")).toBe(214);
+
+    const changedBefore2025 = claim({
+      visaType: "F-1",
+      entryDate: "2021-09-01",
+      currentStatus: "H-1B",
+      statusChange: { date: "2024-10-01", previousStatus: "F-1" },
+    });
+    expect(evaluate([...otherFacts, changedBefore2025]).files).toBe(false);
+    const forcedPre2025 = evaluate(
+      [...otherFacts, changedBefore2025],
+      withDecision("decisions.scope.must_file_8843", true),
+    );
+    expect(forcedPre2025.value("0.line.4b_days_excluded_2025")).toBe(0);
+
+    const missingVisaType = evaluate([
+      ...otherFacts,
+      claim({ visaType: undefined, currentStatus: "H-1B" }),
+    ]);
+    expect(missingVisaType.files).toBe(true);
+    expect(missingVisaType.missing).toEqual([TAXPAYER]);
+    expect(missingVisaType.value("0.line.4b_days_excluded_2025")).toBeUndefined();
+
+    const missingCurrent = evaluate([
+      ...otherFacts,
+      claim({ visaType: "H-1B", currentStatus: undefined }),
+    ]);
+    expect(missingCurrent.files).toBe(true);
+    expect(missingCurrent.missing).toEqual([TAXPAYER]);
+    expect(missingCurrent.value("0.line.4b_days_excluded_2025")).toBeUndefined();
+  });
+
+  it("medical condition checks knownPreexistingCondition, departure-date window, and line 4b cap", () => {
+    const baseMedical = {
+      basis: "medical_condition" as const,
+      medicalCondition: "Broken leg in a fall on 04/02/2025",
+      intendedDepartureDate: "2025-04-05",
+      actualDepartureDate: "2025-05-20",
+      daysExcluded2025: 45,
+    };
+
+    const waiting = evaluate([...otherFacts, claim(baseMedical)]);
+    expect(waiting.files).toBe(true);
+    expect(waiting.missing).toEqual([TAXPAYER]);
+    expect(waiting.value("0.line.4b_days_excluded_2025")).toBeUndefined();
+
+    const preexisting = claim({
+      ...baseMedical,
+      knownPreexistingCondition: true,
+    });
+    expect(evaluate([...otherFacts, preexisting]).files).toBe(false);
+    const forcedPreexisting = evaluate(
+      [...otherFacts, preexisting],
+      withDecision("decisions.scope.must_file_8843", true),
+    );
+    expect(forcedPreexisting.value("0.line.4b_days_excluded_2025")).toBe(0);
+
+    const example2 = claim({
+      ...baseMedical,
+      intendedDepartureDate: "2025-05-31",
+      actualDepartureDate: "2025-05-31",
+      daysExcluded2025: 61,
+      knownPreexistingCondition: false,
+    });
+    expect(evaluate([...otherFacts, example2]).files).toBe(false);
+    const forcedExample2 = evaluate(
+      [...otherFacts, example2],
+      withDecision("decisions.scope.must_file_8843", true),
+    );
+    expect(forcedExample2.value("0.line.4b_days_excluded_2025")).toBe(0);
+
+    const overWindow = evaluate([
+      ...otherFacts,
+      claim({
+        ...baseMedical,
+        daysExcluded2025: 46,
+        knownPreexistingCondition: false,
+      }),
+    ]);
+    expect(overWindow.gap("0.line.4b_days_excluded_2025")).toBeDefined();
+
+    const crossYearOk = evaluate([
+      ...otherFacts,
+      claim({
+        ...baseMedical,
+        intendedDepartureDate: "2024-12-20",
+        actualDepartureDate: "2025-01-10",
+        daysExcluded2025: 10,
+        knownPreexistingCondition: false,
+      }),
+    ]);
+    expect(crossYearOk.value("0.line.4b_days_excluded_2025")).toBe(10);
+    expect(crossYearOk.gap("0.line.4b_days_excluded_2025")).toBeUndefined();
+
+    const crossYearOver = evaluate([
+      ...otherFacts,
+      claim({
+        ...baseMedical,
+        intendedDepartureDate: "2024-12-20",
+        actualDepartureDate: "2025-01-10",
+        daysExcluded2025: 11,
+        knownPreexistingCondition: false,
+      }),
+    ]);
+    expect(crossYearOver.gap("0.line.4b_days_excluded_2025")).toBeDefined();
   });
 });
 

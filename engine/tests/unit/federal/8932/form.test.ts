@@ -10,18 +10,33 @@
 import { describe, expect, it } from "vitest";
 import {
   DIFFERENTIAL_WAGE_CREDIT_KEYS,
+  ORPHAN_DRUG_CREDIT_KEY,
+  PAID_LEAVE_POLICY_KEY,
+  makeBusinessFactKey,
   makeDifferentialWageEmployeeFactKey,
+  makeEmpowermentZoneEmployeeFactKey,
   makeGeneralBusinessCreditFactKey,
+  makePaidLeaveEmployeeFactKey,
   makeRentalFactKey,
+  makeWorkOpportunityEmployeeFactKey,
+  type BusinessFactValue,
+  type EmpowermentZoneEmployeeFactValue,
   type GeneralBusinessCreditFactValue,
+  type PaidLeaveEmployeeFactValue,
+  type PaidLeavePolicyFactValue,
+  type WorkOpportunityEmployeeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { FREIGHT_KEY, freight } from "../../../scenarios/synthetic/basel/facts.js";
 import { baselScenario as basel } from "../../../scenarios/synthetic/basel/index.js";
+import { WHEAT_KEY, grain } from "../../../scenarios/synthetic/cilia/facts.js";
 import { ciliaScenario as cilia } from "../../../scenarios/synthetic/cilia/index.js";
-import { LAB_KEY } from "../../../scenarios/synthetic/jon/facts.js";
+import {
+  LAB_KEY,
+  orphanDrugCredit as jonOrphanDrug,
+} from "../../../scenarios/synthetic/jon/facts.js";
 import { jonScenario as jon } from "../../../scenarios/synthetic/jon/index.js";
 import type { Scenario } from "../../../types.js";
 
@@ -295,10 +310,14 @@ describe("Form 8932: gaps and other branches", () => {
     expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
   });
 
-  it("makes lines 1 and 2 a gap when the stated wages cannot take the reduction", () => {
+  it("makes lines 1 and 2 a gap when the stated wages cannot take the reduction, and suppresses the wage reduction", () => {
     const small = { ...freight, expenses: { ...freight.expenses, wages: 4_000 } };
     const result = evaluate(basel, replaced(basel.facts, FREIGHT_KEY, small));
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
     expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    expect(result.value("schedule-c", WAGES)).toBe(4_000);
   });
 
   it("makes the credit of a passive business a passive source, so Form 8582-CR files", () => {
@@ -347,5 +366,359 @@ describe("Form 8932: California gives the wage reduction back", () => {
     expect(business.value("schedule-ca", "0.line.b3_subtractions")).toBe(5_690);
     const farm = evaluate(cilia, cilia.facts, asCaResident(cilia));
     expect(farm.value("schedule-ca", "0.line.b6_subtractions")).toBe(3_650);
+  });
+});
+
+describe("Form 8932: controlled group and cross-activity employee guard (8932-F1)", () => {
+  it("gaps lines 1, 2, 4 and Form 3800 line 1w and suppresses wage reduction when controlledGroup is true", () => {
+    const key = makeDifferentialWageEmployeeFactKey("joran-velde");
+    const facts = basel.facts.map((fact) =>
+      fact.key === key
+        ? { ...fact, value: { ...(fact.value as object), controlledGroup: true } }
+        : fact,
+    );
+    const result = evaluate(basel, facts);
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    expect(result.value("schedule-c", WAGES)).toBe(214_000);
+  });
+
+  it("gaps lines 1, 2, 4 and Form 3800 line 1w and suppresses wage reduction for the same employee across two activities", () => {
+    const secondKey = makeBusinessFactKey("thornwick-logistics");
+    const secondBusiness: BusinessFactValue = {
+      ...freight,
+      name: "Thornwick Logistics",
+      activity: "Freight brokerage",
+      expenses: { wages: 80_000 },
+    };
+    const duplicate = row(
+      basel,
+      "self_employment",
+      makeDifferentialWageEmployeeFactKey("joran-dup"),
+      {
+        name: "  joran   velde ",
+        activityKey: secondKey,
+        differentialWagePayments: 15_000,
+        employedPrior91Days: true,
+      },
+    );
+    const result = evaluate(basel, [
+      ...basel.facts,
+      row(basel, "self_employment", secondKey, secondBusiness),
+      duplicate,
+    ]);
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    expect(result.value("schedule-c", WAGES)).toBe(214_000);
+  });
+
+  it("treats non-boolean controlledGroup or wagesCapitalized as malformed and asks again", () => {
+    const key = makeDifferentialWageEmployeeFactKey("joran-velde");
+    const badControlled = basel.facts.map((fact) =>
+      fact.key === key
+        ? { ...fact, value: { ...(fact.value as object), controlledGroup: "yes" } }
+        : fact,
+    );
+    const res1 = evaluate(basel, badControlled);
+    expect(res1.missing("form-8932")).toContain(key);
+    expect(res1.line(LINE_1)).toBeUndefined();
+    expect(res1.value("schedule-c", WAGES)).toBe(214_000);
+
+    const badCapitalized = basel.facts.map((fact) =>
+      fact.key === key
+        ? { ...fact, value: { ...(fact.value as object), wagesCapitalized: "yes" } }
+        : fact,
+    );
+    const res2 = evaluate(basel, badCapitalized);
+    expect(res2.missing("form-8932")).toContain(key);
+    expect(res2.line(LINE_1)).toBeUndefined();
+    expect(res2.value("schedule-c", WAGES)).toBe(214_000);
+  });
+});
+
+describe("Form 8932: USERRA final order and stated own-employee credits (8932-F2)", () => {
+  it("disallows a stated own-employee Form 8932 credit without employee facts when underReemploymentOrder is true", () => {
+    const orderTrue = row(
+      jon,
+      "self_employment",
+      DIFFERENTIAL_WAGE_CREDIT_KEYS.underReemploymentOrder,
+      true,
+    );
+    const withOrder = evaluate(jon, [...jon.facts, orderTrue]);
+    expect(withOrder.files("form-8932")).toBe(false);
+    expect(withOrder.value("form-3800", ROW_1W)).toBeUndefined();
+    expect(withOrder.value("schedule-c", WAGES)).toBe(190_000);
+    // Jon's Form 8820 claims $900 on line 2b, which is now a gap because no Form 8932 credit is allowed.
+    expect(isGap(withOrder.field("form-8820", LINE_2B))).toBe(true);
+
+    // With Form 8820 line 2b cleared to 0, Form 8820 computes without waiting on Form 8932.
+    const clearedFacts = [
+      ...replaced(jon.facts, ORPHAN_DRUG_CREDIT_KEY, {
+        ...jonOrphanDrug,
+        differentialWageCreditOnSameWages: 0,
+      }),
+      orderTrue,
+    ];
+    const cleared = evaluate(jon, clearedFacts);
+    expect(cleared.value("form-3800", ROW_1W)).toBeUndefined();
+    expect(cleared.value("schedule-c", WAGES)).toBe(190_000);
+    expect(cleared.value("form-8820", "0.line.2c_subtract_2b_from_2a_dollars")).toBeGreaterThan(0);
+  });
+
+  it("keeps a pass-through stated Form 8932 credit under a final order (decision A138)", () => {
+    const withoutEmployees = basel.facts.filter((fact) => !isEmployee(fact));
+    const notice = statedCredit(300, { businessKey: undefined, passThroughEin: "00-0001099" });
+    const result = evaluate(basel, [
+      ...replaced(withoutEmployees, DIFFERENTIAL_WAGE_CREDIT_KEYS.underReemploymentOrder, true),
+      notice,
+    ]);
+    expect(result.value("form-3800", ROW_1W)).toBe(1_840 + 300);
+  });
+
+  it("runs the statedTwice gap check when employee facts exist even under a final order, missing order, or must_file=false", () => {
+    // Under a final order (order === true)
+    const underOrder = evaluate(basel, [
+      ...replaced(basel.facts, DIFFERENTIAL_WAGE_CREDIT_KEYS.underReemploymentOrder, true),
+      statedCredit(2_400),
+    ]);
+    expect(isGap(underOrder.field("form-3800", ROW_1W))).toBe(true);
+    expect(underOrder.value("schedule-c", WAGES)).toBe(214_000);
+
+    // Missing order answer (order === undefined)
+    const missingOrder = evaluate(basel, [
+      ...basel.facts.filter((fact) => !isOrder(fact)),
+      statedCredit(2_400),
+    ]);
+    expect(isGap(missingOrder.field("form-3800", ROW_1W))).toBe(true);
+    expect(missingOrder.missing("form-8932")).toContain(
+      DIFFERENTIAL_WAGE_CREDIT_KEYS.underReemploymentOrder,
+    );
+    expect(missingOrder.value("schedule-c", WAGES)).toBe(214_000);
+
+    // Explicit must_file_8932 = false
+    const declined = evaluate(
+      basel,
+      [...basel.facts, statedCredit(2_400)],
+      [...basel.decisions, decision(basel, "decisions.scope.must_file_8932", false)],
+    );
+    expect(isGap(declined.field("form-3800", ROW_1W))).toBe(true);
+  });
+});
+
+describe("Form 8932: capitalized wages and eligible-payments shortfall (8932-F3)", () => {
+  it("gaps lines 1, 2, 4 and Form 3800 line 1w and suppresses wage reduction when wagesCapitalized is true for a qualified employee", () => {
+    const key = makeDifferentialWageEmployeeFactKey("joran-velde");
+    const facts = basel.facts.map((fact) =>
+      fact.key === key
+        ? { ...fact, value: { ...(fact.value as object), wagesCapitalized: true } }
+        : fact,
+    );
+    const result = evaluate(basel, facts);
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    expect(result.value("schedule-c", WAGES)).toBe(214_000);
+  });
+
+  it("ignores wagesCapitalized on an employee who is not a qualified employee", () => {
+    const key = makeDifferentialWageEmployeeFactKey("tavin-orrel");
+    const facts = basel.facts.map((fact) =>
+      fact.key === key
+        ? { ...fact, value: { ...(fact.value as object), wagesCapitalized: true } }
+        : fact,
+    );
+    const result = evaluate(basel, facts);
+    expect(result.line(LINE_1)).toBe(28_451);
+    expect(result.line(LINE_2)).toBe(5_690);
+    expect(result.value("schedule-c", WAGES)).toBe(214_000 - 5_690);
+  });
+
+  it("gaps and suppresses wage reduction when stated Schedule C wages cover the 20% credit but are below eligible payments", () => {
+    // Basel's eligible payments are $28,450.50 (line 2 = $5,690); $10,000 covers $5,690 but not $28,450.50.
+    const partial = { ...freight, expenses: { ...freight.expenses, wages: 10_000 } };
+    const result = evaluate(basel, replaced(basel.facts, FREIGHT_KEY, partial));
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    expect(result.value("schedule-c", WAGES)).toBe(10_000);
+  });
+
+  it("gaps and suppresses wage reduction when Schedule C wages are omitted", () => {
+    const noWages = { ...freight, expenses: { ...freight.expenses, wages: undefined } };
+    const result = evaluate(basel, replaced(basel.facts, FREIGHT_KEY, noWages));
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+  });
+
+  it("gaps and suppresses Schedule F wage reduction when laborHired is below eligible payments", () => {
+    // Cilia's eligible payments are $18,250.80 (line 2 = $3,650); $10,000 covers $3,650 but not $18,250.80.
+    const partial = { ...grain, expenses: { ...grain.expenses, laborHired: 10_000 } };
+    const result = evaluate(cilia, replaced(cilia.facts, WHEAT_KEY, partial));
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    expect(result.value("schedule-f", LABOR)).toBe(10_000);
+  });
+});
+
+describe("Form 8932: combined IRC § 280C(a) employment credits exceeding stated wages (8932-F4)", () => {
+  /*
+   * Basel with one $8,000 differential wage employee (line 2 = $1,600) on a
+   * business with $8,500 stated wages: eligible payments ($8,000) fit inside
+   * $8,500, so only combined section 280C(a) credits > $8,500 triggers the gap.
+   */
+  const singleEmployeeBasel = (statedWages: number) => [
+    ...basel.facts
+      .filter((fact) => !isEmployee(fact))
+      .map((fact) =>
+        fact.key === FREIGHT_KEY
+          ? {
+              ...fact,
+              value: { ...freight, expenses: { ...freight.expenses, wages: statedWages } },
+            }
+          : fact,
+      ),
+    row(basel, "self_employment", makeDifferentialWageEmployeeFactKey("single-emp"), {
+      name: "Single Emp",
+      activityKey: FREIGHT_KEY,
+      differentialWagePayments: 8_000,
+      employedPrior91Days: true,
+    }),
+  ];
+
+  it("gaps Form 8932 and suppresses its wage reduction when Form 8932 + Form 5884 + Form 8844 exceed stated Schedule C wages", () => {
+    // Form 5884: $6,000 qualified wages × 40% = $2,400 (active since $6,000 <= $8,500).
+    const wotc = row(basel, "self_employment", makeWorkOpportunityEmployeeFactKey("wotc-emp"), {
+      name: "Wotc Emp",
+      activityKey: FREIGHT_KEY,
+      targetedGroup: "snap",
+      hoursWorked: 500,
+      firstYearWages: 6_000,
+    } satisfies WorkOpportunityEmployeeFactValue);
+    // Form 8844: two zone employees with $15,000 each -> $30,000 × 20% = $6,000.
+    const zone = (slug: string, name: string) =>
+      row(basel, "self_employment", makeEmpowermentZoneEmployeeFactKey(slug), {
+        name,
+        employerKey: FREIGHT_KEY,
+        zone: "Fresno, CA",
+        livesAndWorksInZone: true,
+        fivePercentOwner: false,
+        relatedToTaxpayer: false,
+        excludedBusiness: false,
+        employedAtLeast90Days: true,
+        zoneWages: 15_000,
+        workOpportunityCreditWages: 0,
+      } satisfies EmpowermentZoneEmployeeFactValue);
+    // Combined § 280C(a) credits = $1,600 (8932) + $2,400 (5884) + $6,000 (8844) = $10,000 > $8,500.
+    const result = evaluate(basel, [
+      ...singleEmployeeBasel(8_500),
+      wotc,
+      zone("zone-1", "Zone One"),
+      zone("zone-2", "Zone Two"),
+    ]);
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    // Form 8932's $1,600 reduction is suppressed; only Form 5884 ($2,400) + Form 8844 ($6,000) reduce $8,500 to $100.
+    expect(result.value("schedule-c", WAGES)).toBe(8_500 - 2_400 - 6_000);
+  });
+
+  it("gaps Form 8932 and suppresses its wage reduction when Form 8932 + figured Form 8994 + Form 8844 exceed stated Schedule C wages", () => {
+    const policy = row(basel, "self_employment", PAID_LEAVE_POLICY_KEY, {
+      providesTwoWeeks: true,
+      paysHalfOfNormalWages: true,
+      nonInterferenceMet: true,
+    } satisfies PaidLeavePolicyFactValue);
+    // Form 8994: 100% rate -> 25% credit on $8,000 = $2,000.
+    const leaveEmp = row(basel, "self_employment", makePaidLeaveEmployeeFactKey("leave-emp"), {
+      name: "Leave Emp",
+      employerKey: FREIGHT_KEY,
+      priorYearCompensation: 50_000,
+      normalHourlyWage: 40,
+      leave: [
+        {
+          paymentRatePercent: 100,
+          weeks: 5,
+          hours: 200,
+          wagesPaid: 8_000,
+          employedOneYearOrMore: true,
+          otherCreditWages: 0,
+        },
+      ],
+    } satisfies PaidLeaveEmployeeFactValue);
+    // Form 8844: two zone employees -> $6,000 credit.
+    const zone = (slug: string, name: string) =>
+      row(basel, "self_employment", makeEmpowermentZoneEmployeeFactKey(slug), {
+        name,
+        employerKey: FREIGHT_KEY,
+        zone: "Fresno, CA",
+        livesAndWorksInZone: true,
+        fivePercentOwner: false,
+        relatedToTaxpayer: false,
+        excludedBusiness: false,
+        employedAtLeast90Days: true,
+        zoneWages: 15_000,
+      } satisfies EmpowermentZoneEmployeeFactValue);
+    // Combined § 280C(a) credits = $1,600 (8932) + $2,000 (8994) + $6,000 (8844) = $9,600 > $8,500.
+    const result = evaluate(basel, [
+      ...singleEmployeeBasel(8_500),
+      policy,
+      leaveEmp,
+      zone("zone-1", "Zone One"),
+      zone("zone-2", "Zone Two"),
+    ]);
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    // Form 8932's $1,600 reduction is suppressed; only Form 8844 ($6,000) + Form 8994 ($2,000) reduce $8,500 to $500.
+    expect(result.value("schedule-c", WAGES)).toBe(8_500 - 6_000 - 2_000);
+  });
+
+  it("gaps Form 8932 and suppresses its wage reduction when Form 8932 + stated Form 8994 exceed stated Schedule C wages", () => {
+    const stated8994 = row(basel, "other", makeGeneralBusinessCreditFactKey("form-8994"), {
+      sourceForm: "8994",
+      line: "4j",
+      amount: 7_500,
+      passive: false,
+      businessKey: FREIGHT_KEY,
+    } satisfies GeneralBusinessCreditFactValue);
+    // Combined § 280C(a) credits = $1,600 (8932) + $7,500 (stated 8994) = $9,100 > $8,500.
+    const result = evaluate(basel, [...singleEmployeeBasel(8_500), stated8994]);
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    // Form 8932's $1,600 reduction is suppressed; only stated Form 8994 ($7,500) reduces $8,500 to $1,000.
+    expect(result.value("schedule-c", WAGES)).toBe(8_500 - 7_500);
+  });
+
+  it("gaps Form 8932 and suppresses Schedule F wage reduction when Form 8932 + stated farm employmentCredits exceed laborHired", () => {
+    /*
+     * Cilia's eligible payments are $18,250.80 (line 2 = $3,650); laborHired = $20,000 covers $18,250.80,
+     * but $3,650 + $17,000 stated employmentCredits = $20,650 > $20,000.
+     */
+    const farmWithCredits = {
+      ...grain,
+      expenses: { ...grain.expenses, laborHired: 20_000 },
+      employmentCredits: 17_000,
+    };
+    const result = evaluate(cilia, replaced(cilia.facts, WHEAT_KEY, farmWithCredits));
+    expect(isGap(result.field("form-8932", LINE_1))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_2))).toBe(true);
+    expect(isGap(result.field("form-8932", LINE_4))).toBe(true);
+    expect(isGap(result.field("form-3800", ROW_1W))).toBe(true);
+    // Form 8932's $3,650 reduction is suppressed; only stated employmentCredits ($17,000) reduces $20,000 to $3,000.
+    expect(result.value("schedule-f", LABOR)).toBe(20_000 - 17_000);
   });
 });

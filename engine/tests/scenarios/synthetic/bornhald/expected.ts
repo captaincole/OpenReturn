@@ -24,33 +24,33 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 6, Functional currency column — Tested income (loss) (line 4 minus line 5)
       "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_functional_currency": 405400,
       // Line 6, U.S. dollars column — Tested income (loss) (line 4 minus line 5)
-      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 289986,
+      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 290131,
       // Line 7, Functional currency column — Tested foreign income taxes
       "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_functional_currency": 130000,
       // Line 7, U.S. dollars column — Tested foreign income taxes
-      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars": 92990,
+      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars": 93037,
       // Line 8, Functional currency column — Qualified business asset investment (QBAI)
       "form-5471-schedule-i-1.0.line.8_qbai_col_functional_currency": 838101,
       // Line 8, U.S. dollars column — Qualified business asset investment (QBAI)
-      "form-5471-schedule-i-1.0.line.8_qbai_col_us_dollars": 599500,
+      "form-5471-schedule-i-1.0.line.8_qbai_col_us_dollars": 599800,
       // Line 9a — Interest expense included on line 5
       "form-5471-schedule-i-1.0.line.9a_interest_expense_on_line_5": 12600,
       // Line 9d, Functional currency column — Tested interest expense (line 9a minus the sum of li
       "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_functional_currency": 12600,
       // Line 9d, U.S. dollars column — Tested interest expense (line 9a minus the sum of line 9b a
-      "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars": 9013,
+      "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars": 9017,
       // Line 10a — Interest income included in line 4
       "form-5471-schedule-i-1.0.line.10a_interest_income_on_line_4": 18000,
       // Line 10c, Functional currency column — Tested interest income (line 10a minus line 10b). I
       "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_functional_currency": 18000,
       // Line 10c, U.S. dollars column — Tested interest income (line 10a minus line 10b). If zero
-      "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_us_dollars": 12876,
+      "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_us_dollars": 12882,
     },
   },
   "form-8992-schedule-a": {
     engineFields: {
       // Row 1, column (c) — Tested Income
-      "form-8992-schedule-a.0.line.row_1_col_c": 289986,
+      "form-8992-schedule-a.0.line.row_1_col_c": 290131,
       // Row 1, column (e) — Pro Rata Share of Tested Income
       "form-8992-schedule-a.0.line.row_1_col_e": 173992,
       // Row 1, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)
@@ -72,7 +72,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Row 2, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Li
       "form-8992-schedule-a.0.line.row_2_col_l": 102042,
       // Line 1, column (c) — Totals: Tested Income
-      "form-8992-schedule-a.0.line.total_col_c": 403510,
+      "form-8992-schedule-a.0.line.total_col_c": 403655,
       // Line 1, column (e) — Totals: Pro Rata Share of Tested Income
       "form-8992-schedule-a.0.line.total_col_e": 287516,
       // Line 1, column (g) — Totals: Pro Rata Share of Qualified Business Asset Investment (QBAI)
@@ -120,95 +120,95 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-5471-schedule-m": {
     engineFields: {
       // Line 1, column (b) — Sales of stock in trade (inventory) — U.S. person filing this return
-      "form-5471-schedule-m.0.line.1_col_b": 3004,
+      "form-5471-schedule-m.0.line.1_col_b": 3006,
       // Line 1, column (c) — Sales of stock in trade (inventory) — Any domestic corporation or par
-      "form-5471-schedule-m.0.line.1_col_c": 1330472,
+      "form-5471-schedule-m.0.line.1_col_c": 1331139,
       // Line 2, column (c) — Sales of tangible property other than stock in trade — Any domestic c
-      "form-5471-schedule-m.0.line.2_col_c": 53648,
+      "form-5471-schedule-m.0.line.2_col_c": 53675,
       // Line 3, column (c) — Sales of property rights (patents, trademarks, etc.) — Any domestic c
-      "form-5471-schedule-m.0.line.3_col_c": 28612,
+      "form-5471-schedule-m.0.line.3_col_c": 28627,
       // Line 4, column (d) — Platform contribution transaction payments received — Any other forei
-      "form-5471-schedule-m.0.line.4_col_d": 85837,
+      "form-5471-schedule-m.0.line.4_col_d": 85880,
       // Line 5, column (d) — Cost sharing transaction payments received — Any other foreign corpor
-      "form-5471-schedule-m.0.line.5_col_d": 150215,
+      "form-5471-schedule-m.0.line.5_col_d": 150290,
       // Line 6, column (c) — Compensation received for technical, managerial, engineering, constru
-      "form-5471-schedule-m.0.line.6_col_c": 68670,
+      "form-5471-schedule-m.0.line.6_col_c": 68704,
       // Line 6, column (d) — Compensation received for technical, managerial, engineering, constru
-      "form-5471-schedule-m.0.line.6_col_d": 38627,
+      "form-5471-schedule-m.0.line.6_col_d": 38646,
       // Line 7, column (c) — Commissions received — Any domestic corporation or partnership contro
-      "form-5471-schedule-m.0.line.7_col_c": 23605,
+      "form-5471-schedule-m.0.line.7_col_c": 23617,
       // Line 8, column (b) — Rents, royalties, and license fees received — U.S. person filing this
-      "form-5471-schedule-m.0.line.8_col_b": 6438,
+      "form-5471-schedule-m.0.line.8_col_b": 6441,
       // Line 8, column (c) — Rents, royalties, and license fees received — Any domestic corporatio
-      "form-5471-schedule-m.0.line.8_col_c": 45780,
+      "form-5471-schedule-m.0.line.8_col_c": 45803,
       // Line 11, column (d) — Interest received — Any other foreign corporation or partnership con
-      "form-5471-schedule-m.0.line.11_col_d": 12876,
+      "form-5471-schedule-m.0.line.11_col_d": 12882,
       // Line 13, column (c) — Loan guarantee fees received — Any domestic corporation or partnersh
-      "form-5471-schedule-m.0.line.13_col_c": 4650,
+      "form-5471-schedule-m.0.line.13_col_c": 4652,
       // Line 14, column (c) — Other amounts received (attach statement) — Any domestic corporation
-      "form-5471-schedule-m.0.line.14_col_c": 19742,
+      "form-5471-schedule-m.0.line.14_col_c": 19752,
       // Line 14, column (d) — Other amounts received (attach statement) — Any other foreign corpor
-      "form-5471-schedule-m.0.line.14_col_d": 6009,
+      "form-5471-schedule-m.0.line.14_col_d": 6012,
       // Line 15, column (b) — Add lines 1 through 14 — U.S. person filing this return
-      "form-5471-schedule-m.0.line.15_col_b": 9442,
+      "form-5471-schedule-m.0.line.15_col_b": 9447,
       // Line 15, column (c) — Add lines 1 through 14 — Any domestic corporation or partnership con
-      "form-5471-schedule-m.0.line.15_col_c": 1575179,
+      "form-5471-schedule-m.0.line.15_col_c": 1575969,
       // Line 15, column (d) — Add lines 1 through 14 — Any other foreign corporation or partnershi
-      "form-5471-schedule-m.0.line.15_col_d": 293564,
+      "form-5471-schedule-m.0.line.15_col_d": 293710,
       // Line 16, column (c) — Purchases of stock in trade (inventory) — Any domestic corporation o
-      "form-5471-schedule-m.0.line.16_col_c": 307582,
+      "form-5471-schedule-m.0.line.16_col_c": 307736,
       // Line 16, column (d) — Purchases of stock in trade (inventory) — Any other foreign corporat
-      "form-5471-schedule-m.0.line.16_col_d": 368383,
+      "form-5471-schedule-m.0.line.16_col_d": 368568,
       // Line 17, column (c) — Purchases of tangible property other than stock in trade — Any domes
-      "form-5471-schedule-m.0.line.17_col_c": 41488,
+      "form-5471-schedule-m.0.line.17_col_c": 41509,
       // Line 18, column (e) — Purchases of property rights (patents, trademarks, etc.) — 10% or mo
-      "form-5471-schedule-m.0.line.18_col_e": 85837,
+      "form-5471-schedule-m.0.line.18_col_e": 85880,
       // Line 19, column (d) — Platform contribution transaction payments paid — Any other foreign
-      "form-5471-schedule-m.0.line.19_col_d": 32189,
+      "form-5471-schedule-m.0.line.19_col_d": 32205,
       // Line 20, column (d) — Cost sharing transaction payments paid — Any other foreign corporati
-      "form-5471-schedule-m.0.line.20_col_d": 114449,
+      "form-5471-schedule-m.0.line.20_col_d": 114507,
       // Line 21, column (c) — Compensation paid for technical, managerial, engineering, constructi
-      "form-5471-schedule-m.0.line.21_col_c": 51502,
+      "form-5471-schedule-m.0.line.21_col_c": 51528,
       // Line 21, column (e) — Compensation paid for technical, managerial, engineering, constructi
-      "form-5471-schedule-m.0.line.21_col_e": 32189,
+      "form-5471-schedule-m.0.line.21_col_e": 32205,
       // Line 22, column (c) — Commissions paid — Any domestic corporation or partnership controlle
-      "form-5471-schedule-m.0.line.22_col_c": 19671,
+      "form-5471-schedule-m.0.line.22_col_c": 19681,
       // Line 22, column (d) — Commissions paid — Any other foreign corporation or partnership cont
-      "form-5471-schedule-m.0.line.22_col_d": 13591,
+      "form-5471-schedule-m.0.line.22_col_d": 13598,
       // Line 23, column (c) — Rents, royalties, and license fees paid — Any domestic corporation o
-      "form-5471-schedule-m.0.line.23_col_c": 27182,
+      "form-5471-schedule-m.0.line.23_col_c": 27195,
       // Line 23, column (d) — Rents, royalties, and license fees paid — Any other foreign corporat
-      "form-5471-schedule-m.0.line.23_col_d": 43634,
+      "form-5471-schedule-m.0.line.23_col_d": 43656,
       // Line 26, column (c) — Interest paid — Any domestic corporation or partnership controlled b
-      "form-5471-schedule-m.0.line.26_col_c": 2575,
+      "form-5471-schedule-m.0.line.26_col_c": 2576,
       // Line 26, column (e) — Interest paid — 10% or more U.S. shareholder of controlled foreign c
-      "form-5471-schedule-m.0.line.26_col_e": 6438,
+      "form-5471-schedule-m.0.line.26_col_e": 6441,
       // Line 28, column (c) — Loan guarantee fees paid — Any domestic corporation or partnership c
-      "form-5471-schedule-m.0.line.28_col_c": 2861,
+      "form-5471-schedule-m.0.line.28_col_c": 2863,
       // Line 29, column (c) — Other amounts paid (attach statement) — Any domestic corporation or
-      "form-5471-schedule-m.0.line.29_col_c": 10014,
+      "form-5471-schedule-m.0.line.29_col_c": 10019,
       // Line 30, column (c) — Add lines 16 through 29 — Any domestic corporation or partnership co
-      "form-5471-schedule-m.0.line.30_col_c": 462875,
+      "form-5471-schedule-m.0.line.30_col_c": 463107,
       // Line 30, column (d) — Add lines 16 through 29 — Any other foreign corporation or partnersh
-      "form-5471-schedule-m.0.line.30_col_d": 572246,
+      "form-5471-schedule-m.0.line.30_col_d": 572534,
       // Line 30, column (e) — Add lines 16 through 29 — 10% or more U.S. shareholder of controlled
-      "form-5471-schedule-m.0.line.30_col_e": 124464,
+      "form-5471-schedule-m.0.line.30_col_e": 124526,
       // Line 31, column (c) — Accounts Payable — Any domestic corporation or partnership controlle
-      "form-5471-schedule-m.1.line.31_col_c": 84406,
+      "form-5471-schedule-m.1.line.31_col_c": 84449,
       // Line 31, column (d) — Accounts Payable — Any other foreign corporation or partnership cont
-      "form-5471-schedule-m.1.line.31_col_d": 12017,
+      "form-5471-schedule-m.1.line.31_col_d": 12023,
       // Line 32, column (c) — Amounts borrowed (enter the maximum loan balance during the year) —
-      "form-5471-schedule-m.1.line.32_col_c": 35765,
+      "form-5471-schedule-m.1.line.32_col_c": 35783,
       // Line 32, column (e) — Amounts borrowed (enter the maximum loan balance during the year) —
-      "form-5471-schedule-m.1.line.32_col_e": 143062,
+      "form-5471-schedule-m.1.line.32_col_e": 143133,
       // Line 33, column (b) — Accounts Receivable — U.S. person filing this return
-      "form-5471-schedule-m.1.line.33_col_b": 1073,
+      "form-5471-schedule-m.1.line.33_col_b": 1074,
       // Line 33, column (c) — Accounts Receivable — Any domestic corporation or partnership contro
-      "form-5471-schedule-m.1.line.33_col_c": 139485,
+      "form-5471-schedule-m.1.line.33_col_c": 139555,
       // Line 33, column (d) — Accounts Receivable — Any other foreign corporation or partnership c
-      "form-5471-schedule-m.1.line.33_col_d": 17167,
+      "form-5471-schedule-m.1.line.33_col_d": 17176,
       // Line 34, column (d) — Amounts loaned (enter the maximum loan balance during the year) — An
-      "form-5471-schedule-m.1.line.34_col_d": 214592,
+      "form-5471-schedule-m.1.line.34_col_d": 214700,
     },
   },
   "form-5471": {

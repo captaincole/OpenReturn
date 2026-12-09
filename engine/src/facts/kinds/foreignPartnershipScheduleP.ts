@@ -53,14 +53,14 @@ export interface ScheduleP6046AEvent {
   percentAfter: DirectPercent;
 }
 
-/* Part I: "the person from whom you acquired the interest" (part-i-5::b01). */
+/* Part I: "the person from whom you acquired the interest" (part-i-5::b01); absent when there is no transferor. */
 export interface SchedulePAcquisition extends ScheduleP6046AEvent {
-  from: ScheduleP6046APerson;
+  from?: ScheduleP6046APerson;
 }
 
 /* Part II. */
 export interface SchedulePDisposition extends ScheduleP6046AEvent {
-  /* Column (a): the person who acquired the interest; absent for a withdrawal from the partnership. */
+  /* Column (a): the person who acquired the interest; absent for a withdrawal or non-withdrawal proportional decrease. */
   to?: ScheduleP6046APerson;
   withdrawal?: boolean;
   /* A statement under Regulations section 1.751-1(a)(3) is required for the disposition (part-ii-5::b01). */
@@ -125,13 +125,15 @@ function isEvent(value: unknown): value is Record<string, unknown> {
   );
 }
 
-const isAcquisition = (value: unknown): boolean => isEvent(value) && isPerson(value.from);
+/* Part I acquisition: transferor is optional (e.g., proportional increase crossing 10% or direct acquisition). */
+const isAcquisition = (value: unknown): boolean =>
+  isEvent(value) && (value.from === undefined || isPerson(value.from));
 
-/* A disposition names the person who acquired the interest, or is a withdrawal. */
+/* A disposition optionally names the person who acquired the interest (absent for withdrawals or proportional decreases). */
 const isDisposition = (value: unknown): boolean =>
   isEvent(value) &&
   typeof value.section751Statement === "boolean" &&
-  (isPerson(value.to) || value.withdrawal === true);
+  (value.to === undefined || isPerson(value.to));
 
 const isChange = (value: unknown): boolean => isEvent(value) && isText(value.description);
 

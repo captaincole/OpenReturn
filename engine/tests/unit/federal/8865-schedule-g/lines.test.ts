@@ -151,6 +151,37 @@ describe("Part II column (b), limits", () => {
     );
   });
 
+  it("ignores accelerationGain and section367Gain when their event checkboxes are unchecked (8865-schedule-g-F3)", () => {
+    const unchecked = property({
+      fairMarketValue: 600000,
+      basis: 250000,
+      accelerationGain: 50000,
+      section367Gain: 25000,
+    });
+    const lines = propertyLines(unchecked);
+    expect(lines.accelerationGain).toBeUndefined();
+    expect(lines.section367Gain).toBeUndefined();
+    expect(lines.remainingAtEnd).toBe(350000);
+  });
+
+  it("subtracts the full positive section 734 basis adjustment rather than only section-731-reduced accelerationGain (8865-schedule-g-F11)", () => {
+    const land = property({
+      contributionYear: 2023,
+      fairMarketValue: 900000,
+      basis: 600000,
+      remainingGainAtStart: 290000,
+      costRecovery: { book: 60000, tax: 40000 },
+      events: { acceleration: true },
+      accelerationGain: 83250,
+      section734BasisAdjustment: 95500,
+      deferralEnds: false,
+    });
+    const lines = propertyLines(land);
+    expect(lines.accelerationGain).toBe(83250);
+    // 290,000 - 20,000 - max(83,250, 95,500) = 174,500
+    expect(lines.remainingAtEnd).toBe(174500);
+  });
+
   it("property contributed this year starts at its built-in gain; earlier property at the stated amount", () => {
     expect(propertyLines(property({ remainingGainAtStart: 99 })).remainingAtStart).toBe(600);
     const earlier = property({ contributionYear: 2024, remainingGainAtStart: 550.5 });
@@ -227,9 +258,11 @@ describe("Line order and line 4a (general-instructions-2::b01, part-i-2::b01)", 
       lines.reduce((total, line) => total + line.remainingAtEnd, 0),
     );
     expect(totals.accelerationGain).toBeUndefined();
-    expect(partIITotals(inLineOrder([property({ accelerationGain: 25 })])).accelerationGain).toBe(
-      25,
-    );
+    expect(
+      partIITotals(
+        inLineOrder([property({ events: { acceleration: true }, accelerationGain: 25 })]),
+      ).accelerationGain,
+    ).toBe(25);
   });
 });
 

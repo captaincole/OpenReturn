@@ -4,7 +4,8 @@
  */
 
 import { isDividendFactKey, type DividendFactValue } from "../../facts/index.js";
-import type { ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
+import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { saleDocuments } from "./saleDocuments.js";
 
 /* Each Form 1099-DIV fact of the return (one per account), in dollars. */
@@ -41,10 +42,15 @@ function rateGainDistributionsFallback(inputs: ResolverInputs) {
  * 1099-S that no sale reports (saleDocuments.ts).
  */
 function saleDocumentsFallback(inputs: ResolverInputs) {
-  const documents = saleDocuments(inputs.facts);
-  const keys = [...documents.waitingForms, ...documents.unreportedForms1099S];
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  const documents = saleDocuments(inputs.facts, joint);
+  const keys = [
+    ...documents.waitingForms,
+    ...documents.unreportedForms1099S,
+    ...documents.newMarketsDispositions,
+  ];
   return {
-    rule: "fallback: a Form 1099-DIV liquidation distribution (boxes 9 and 10), a nondividend distribution (box 3) or a Form 1099-S with no sale",
+    rule: "fallback: a Form 1099-DIV liquidation distribution (boxes 9 and 10), a nondividend distribution (box 3), a Form 1099-S with no sale, or a Form 8874 investment disposed of in 2025",
     value: keys.length > 0,
     triggeredByFactKeys: keys,
   };

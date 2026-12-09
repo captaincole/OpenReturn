@@ -9,8 +9,10 @@ import { describe, expect, it } from "vitest";
 import {
   RESEARCH_CREDIT_KEY,
   makeGeneralBusinessCreditFactKey,
+  makeWorkOpportunityEmployeeFactKey,
   type GeneralBusinessCreditFactValue,
   type ResearchCreditFactValue,
+  type WorkOpportunityEmployeeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
@@ -166,6 +168,134 @@ describe("Form 6765 and the deduction (section 280C)", () => {
     expect(isGap(run.field("form-6765", LINE_28))).toBe(true);
     expect(run.value("schedule-c", WAGES)).toBe(1_500_000);
   });
+
+  it("6765-F1: 2025 capitalized research costs (section 174/174A/59(e)) make line 28 a gap and leave Schedule C unreduced", () => {
+    for (const codeSection of ["IRC § 174A(c)", "174", "Sec. 59(e)(2)(B)"]) {
+      const capitalized = {
+        ...lab,
+        depreciation: {
+          amortizedCosts: [
+            {
+              description: "Capitalized R&E",
+              beginsOn: "2025-01-01",
+              amount: 100_000,
+              codeSection,
+              periodMonths: 60,
+            },
+          ],
+        },
+      };
+      const run = evaluate(cowin, replaced(cowin.facts, LAB_KEY, capitalized));
+      expect(isGap(run.field("form-6765", LINE_28))).toBe(true);
+      expect(isGap(run.field("form-3800", ROW_4I))).toBe(true);
+      expect(run.value("schedule-c", WAGES)).toBe(1_500_000);
+    }
+  });
+
+  it("6765-F1: with the reduced credit election, 2025 capitalized research costs do not make line 28 a gap", () => {
+    const capitalized = {
+      ...lab,
+      depreciation: {
+        amortizedCosts: [
+          {
+            description: "Capitalized R&E",
+            beginsOn: "2025-01-01",
+            amount: 100_000,
+            codeSection: "174A(c)",
+            periodMonths: 60,
+          },
+        ],
+      },
+    };
+    const facts = replaced(
+      withResearch(cowin, { reducedCreditElection: true }),
+      LAB_KEY,
+      capitalized,
+    );
+    const run = evaluate(cowin, facts);
+    expect(run.line(LINE_28)).toBe(33_812);
+    expect(run.value("schedule-c", WAGES)).toBe(1_500_000);
+  });
+
+  it("6765-F1: prior-year section 174 costs and non-research 2025 amortized costs still place the reduction on Schedule C", () => {
+    const otherAmortized = {
+      ...lab,
+      depreciation: {
+        amortizedCosts: [
+          {
+            description: "2024 R&E",
+            beginsOn: "2024-01-01",
+            amount: 100_000,
+            codeSection: "174",
+            periodMonths: 60,
+          },
+          {
+            description: "Goodwill",
+            beginsOn: "2025-01-01",
+            amount: 50_000,
+            codeSection: "197",
+            periodMonths: 180,
+          },
+        ],
+      },
+    };
+    const run = evaluate(cowin, replaced(cowin.facts, LAB_KEY, otherAmortized));
+    expect(run.line(LINE_28)).toBe(42_800);
+    expect(run.value("schedule-c", WAGES)).toBe(1_500_000 - 42_800);
+  });
+
+  it("6765-F11: Form 5884 WOTC wages plus QRE wages over Schedule C line 26 make line 28 a gap and keep only Form 5884's reduction", () => {
+    const tighterWages = { ...lab, expenses: { ...lab.expenses, wages: 335_000 } };
+    const wotcEmployee: WorkOpportunityEmployeeFactValue = {
+      name: "Targeted Worker",
+      activityKey: LAB_KEY,
+      targetedGroup: "tanf",
+      hoursWorked: 500,
+      firstYearWages: 6_000,
+    };
+    const facts = [
+      ...replaced(cowin.facts, LAB_KEY, tighterWages),
+      row(cowin, "self_employment", makeWorkOpportunityEmployeeFactKey("worker-1"), wotcEmployee),
+    ];
+    const run = evaluate(cowin, facts);
+    expect(isGap(run.field("form-6765", LINE_28))).toBe(true);
+    expect(run.value("schedule-c", WAGES)).toBe(335_000 - 2_400);
+  });
+
+  it("6765-F11: Form 5884 WOTC wage overlap is still a gap when the reduced credit election is made", () => {
+    const tighterWages = { ...lab, expenses: { ...lab.expenses, wages: 335_000 } };
+    const wotcEmployee: WorkOpportunityEmployeeFactValue = {
+      name: "Targeted Worker",
+      activityKey: LAB_KEY,
+      targetedGroup: "tanf",
+      hoursWorked: 500,
+      firstYearWages: 6_000,
+    };
+    const facts = [
+      ...replaced(withResearch(cowin, { reducedCreditElection: true }), LAB_KEY, tighterWages),
+      row(cowin, "self_employment", makeWorkOpportunityEmployeeFactKey("worker-1"), wotcEmployee),
+    ];
+    const run = evaluate(cowin, facts);
+    expect(isGap(run.field("form-6765", LINE_28))).toBe(true);
+    expect(run.value("schedule-c", WAGES)).toBe(335_000 - 2_400);
+  });
+
+  it("6765-F11: separate WOTC and research wages within Schedule C line 26 both compute without a gap", () => {
+    const wotcEmployee: WorkOpportunityEmployeeFactValue = {
+      name: "Targeted Worker",
+      activityKey: LAB_KEY,
+      targetedGroup: "tanf",
+      hoursWorked: 500,
+      firstYearWages: 6_000,
+    };
+    const facts = [
+      ...cowin.facts,
+      row(cowin, "self_employment", makeWorkOpportunityEmployeeFactKey("worker-1"), wotcEmployee),
+    ];
+    const run = evaluate(cowin, facts);
+    expect(run.line(LINE_28)).toBe(42_800);
+    expect(run.value("schedule-c", WAGES)).toBe(1_500_000 - 2_400 - 42_800);
+  });
 });
 
 describe("Form 6765 on Form 3800", () => {
@@ -183,6 +313,33 @@ describe("Form 6765 on Form 3800", () => {
     );
     expect(run.value("form-3800", ROW_4I)).toBeUndefined();
     expect(run.value("form-3800", "2.part3.1c_form_6765_col_a")).toBe(2);
+  });
+
+  it("6765-F2: separate section 448(c) gross receipts route to line 1c while line 7 keeps section 41(c)(6) receipts", () => {
+    const run = evaluate(
+      cowin,
+      withResearch(cowin, {
+        grossReceiptsPriorYears: [48e6, 48e6, 48e6],
+        section448cGrossReceiptsPriorYears: [53e6, 53e6, 53e6],
+      }),
+    );
+    expect(run.line("0.line.7_average_annual_gross_receipts")).toBe(48_000_000);
+    expect(run.value("form-3800", ROW_4I)).toBeUndefined();
+    expect(run.value("form-3800", "2.part3.1c_form_6765_col_a")).toBe(2);
+    expect(run.value("form-3800", ROW_1C)).toBe(4_000);
+  });
+
+  it("6765-F2: section 448(c) gross receipts under $50M route to line 4i even when 4-year section 41(c)(6) receipts exceed $50M", () => {
+    const run = evaluate(
+      cowin,
+      withResearch(cowin, {
+        grossReceiptsPriorYears: [60e6, 60e6, 60e6, 60e6],
+        section448cGrossReceiptsPriorYears: [45e6, 45e6, 45e6],
+      }),
+    );
+    expect(run.line("0.line.7_average_annual_gross_receipts")).toBe(60_000_000);
+    expect(run.value("form-3800", ROW_4I)).toBe(1_000);
+    expect(run.value("form-3800", ROW_1C)).toBe(3_000);
   });
 
   it("a passive business's credit is a passive source, so Form 8582-CR files for it", () => {

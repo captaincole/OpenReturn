@@ -29,6 +29,8 @@ describe("the applicable amount table (irs-7210-inst-2025::sec::applicable-amoun
 
 describe("the emissions bands", () => {
   it.each([
+    [-1.0, "6a"],
+    [-0.1, "6a"],
     [0, "6a"],
     [0.4499, "6a"],
     [0.45, "6b"],
@@ -41,9 +43,11 @@ describe("the emissions bands", () => {
     expect(tierOf(rate)).toBe(tier);
   });
 
-  it("a rate above 4.0 is not qualified clean hydrogen: no row", () => {
+  it("a rate above 4.0 or non-finite is not qualified clean hydrogen: no row", () => {
     expect(tierOf(4.0001)).toBeUndefined();
-    expect(tierOf(-0.1)).toBeUndefined();
+    expect(tierOf(Number.NaN)).toBeUndefined();
+    expect(tierOf(Number.NEGATIVE_INFINITY)).toBeUndefined();
+    expect(tierOf(Number.POSITIVE_INFINITY)).toBeUndefined();
   });
 });
 
@@ -51,6 +55,12 @@ describe("lines 6a to 7", () => {
   it("column (c) is column (a) times column (b), whole dollars", () => {
     const { rows } = productionLines([{ emissionsRate: 0.2, kilograms: 10_000 }]);
     expect(rows["6a"]).toEqual({ kilograms: 10_000, credit: 6_370 });
+  });
+
+  it("a negative emissions rate lands on line 6a at $0.637/kg (7210-F1)", () => {
+    const { rows, line7 } = productionLines([{ emissionsRate: -1.0, kilograms: 10_000 }]);
+    expect(rows["6a"]).toEqual({ kilograms: 10_000, credit: 6_370 });
+    expect(line7).toBe(6_370);
   });
 
   it("two processes in one band add their kilograms; a process above 4.0 adds nothing", () => {

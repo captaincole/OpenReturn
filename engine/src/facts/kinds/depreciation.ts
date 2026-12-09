@@ -6,11 +6,13 @@
  * same unless a California field says otherwise.
  */
 
-import type {
-  AircraftAnswers,
-  EmployerVehicleAnswers,
-  ListedPropertyType,
-  VehicleUse,
+import { isActivityDepreciation, isIsoDate } from "./depreciationChecks.js";
+import {
+  isVehicleUse,
+  type AircraftAnswers,
+  type EmployerVehicleAnswers,
+  type ListedPropertyType,
+  type VehicleUse,
 } from "./listedProperty.js";
 
 export type {
@@ -364,4 +366,43 @@ export function placesPersonalProperty(depreciation: ActivityDepreciation | unde
   );
 }
 
-export { isActivityDepreciation, isIsoDate } from "./depreciationChecks.js";
+/*
+ * A car or truck a farm (Schedule F line 10) or a rental (Schedule E line 6)
+ * used; Form 4562 Part V reads its columns (a) to (c) and Section B
+ * (irs-4562-inst-2025::sec::who-must-file::b01).
+ */
+export interface FarmVehicle {
+  businessMiles: number;
+  /* True when the line uses the standard mileage rate for this vehicle; false for actual expenses. */
+  standardMileageRate: boolean;
+  parkingAndTolls?: number;
+  /* Form 4562 line 26 or 27 column (a): "2022 Ford F-150". */
+  description?: string;
+  /* Column (b), YYYY-MM-DD: the date placed in service. */
+  placedInService?: string;
+  /* Lines 30 to 36 (Section B); its business miles are this vehicle's businessMiles. */
+  use?: Omit<VehicleUse, "businessMiles">;
+}
+
+/* The vehicle as Form 4562 Part V shows it: columns (a) to (c) and Section B (federal/4562/partV.ts). */
+export const vehicleOnOtherForm = (vehicle: FarmVehicle): VehicleOnOtherForm => ({
+  description: vehicle.description,
+  placedInService: vehicle.placedInService,
+  use: vehicle.use && { ...vehicle.use, businessMiles: vehicle.businessMiles },
+});
+
+/* A vehicle of a farm, or of a rental (rental.ts), that its fact may hold. */
+export const isFarmVehicle = (entry: Record<string, unknown>) =>
+  typeof entry.businessMiles === "number" &&
+  Number.isFinite(entry.businessMiles) &&
+  entry.businessMiles >= 0 &&
+  typeof entry.standardMileageRate === "boolean" &&
+  (entry.parkingAndTolls === undefined ||
+    (typeof entry.parkingAndTolls === "number" &&
+      Number.isFinite(entry.parkingAndTolls) &&
+      entry.parkingAndTolls >= 0)) &&
+  (entry.description === undefined || typeof entry.description === "string") &&
+  (entry.placedInService === undefined || isIsoDate(entry.placedInService)) &&
+  (entry.use === undefined || isVehicleUse({ ...(entry.use as object), businessMiles: 0 }));
+
+export { isActivityDepreciation, isIsoDate };

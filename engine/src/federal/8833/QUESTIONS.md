@@ -28,7 +28,7 @@ Every item below is a default or an own reading. Items 1 to 9 change no dollar a
 
 - Text: "Enter the information in the following order: city, province or state, and country ... Please do not abbreviate the country name" (`address-in-country-of-residence::b01`). No text speaks to a filer who resides in the United States.
 - Default: a Form 1040 filer with a home in a U.S. state resides in the United States. Both address boxes print the home address; the first adds "United States". Form 1116 line h reads the home address the same way (its QUESTIONS.md).
-- The engine holds no foreign home address (Form 1040's foreign address lines are unsupported), so a U.S. citizen who lives abroad cannot be printed yet.
+- When `identity.address.foreign` (`RETURN_HEADER_KEYS.foreignAddress`) is stated, `countryOfResidenceAddress` prints the foreign address (`street [apt]`, then `city`, `provinceStateCounty`, unabbreviated `country`, and `postalCode`) while `address_united_states` stays blank.
 - Dollars: no.
 
 ### 4. The dual-resident box is a gap
@@ -103,16 +103,16 @@ Nothing, through this form. No binding reads a treaty position fact. The amount 
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Who files (a position not waived; one copy each) | stated rule |
-| Header name and number | stated rule (joint return: own reading, item 2) |
-| Reference ID | stated rule |
-| Address boxes | own reading (item 3) |
-| First header box | stated rule |
-| Dual-resident box | unsupported when stated (item 4) |
-| U.S. citizen or resident box | own reading (item 5) |
-| Lines 1a, 1b, 2, 3, 4 | stated rule |
-| Line 5 boxes and subsections | stated rule |
-| Line 6 rows | own reading of the layout (item 6); the UConn VITA sample fits |
-| Line 6 longer than 25 rows | unsupported (item 6) |
+| Field group                                      | Confidence                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| Who files (a position not waived; one copy each) | stated rule                                                    |
+| Header name and number                           | stated rule (joint return: own reading, item 2)                |
+| Reference ID                                     | stated rule                                                    |
+| Address boxes                                    | own reading (item 3)                                           |
+| First header box                                 | stated rule                                                    |
+| Dual-resident box                                | unsupported when stated (item 4)                               |
+| U.S. citizen or resident box                     | own reading (item 5)                                           |
+| Lines 1a, 1b, 2, 3, 4                            | stated rule                                                    |
+| Line 5 boxes and subsections                     | stated rule                                                    |
+| Line 6 rows                                      | own reading of the layout (item 6); the UConn VITA sample fits |
+| Line 6 longer than 25 rows                       | unsupported (item 6)                                           |

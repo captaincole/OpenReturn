@@ -182,9 +182,15 @@ const line10ColumnB =
   (base: Bind | undefined): Bind =>
   (form, info) => {
     const exempt = exemptOf(info);
+    if (exempt === "waits") return undefined;
     if (typeof exempt === "object" && exempt.other > 0) return unsupported(OTHER_EARNED_GAP);
     return base?.(form, info);
   };
+
+const line27ColumnB =
+  (base: Bind | undefined): Bind =>
+  (form, info) =>
+    exemptOf(info) === "waits" ? undefined : base?.(form, info);
 
 /* A Part II line that takes a percentage of federal AGI: a gap with exempt military pay, when it holds an amount. */
 const refiguredWithMilitaryPay =
@@ -243,6 +249,7 @@ export function withTribalExemption(bindings: Bindings): Bindings {
     "1.line.b8z_additions": line8zColumnC(base("1.line.b8z_additions")),
     "1.line.b8z_income_type": line8zIncomeType(base("1.line.b8z_income_type")),
     "2.line.b10_subtractions": line10ColumnB(base("2.line.b10_subtractions")),
+    "3.line.c27_subtractions": line27ColumnB(base("3.line.c27_subtractions")),
     "4.page2.medical_line4_additions": line4ColumnC(base("4.page2.medical_line4_additions")),
     "5.page2.charity_11_subtractions": refiguredWithMilitaryPay(
       base("5.page2.charity_11_subtractions"),

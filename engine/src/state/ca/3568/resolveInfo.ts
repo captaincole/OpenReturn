@@ -6,7 +6,13 @@ import {
 } from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type { Form3568Dependent, Form3568FilingInfo } from "./filingInfo.js";
-import { answersComplete, bornAndDiedIn, filledText, qualifiesForForm3568 } from "./lines.js";
+import {
+  answersComplete,
+  bornAndDiedIn,
+  documentEligibilityError,
+  filledText,
+  qualifiesForForm3568,
+} from "./lines.js";
 
 const TAX_YEAR = 2025;
 const MUST_FILE_KEY = "decisions.scope.must_file_3568";
@@ -36,14 +42,19 @@ function dependentsWithNoId(inputs: ResolverInputs): Form3568Dependent[] {
     }));
 }
 
-/* A copy waits on its answers (missing, or incomplete for a filed form) and on the dependent's date of birth. */
+const documentGapFor = (copy: Form3568Dependent): string | undefined =>
+  qualifiesForForm3568(copy.answers) === true
+    ? documentEligibilityError(copy.dependent, copy.answers?.documents, TAX_YEAR)
+    : undefined;
+
+/* A copy waits on its answers (missing, incomplete, or failing document rules) and on the dependent's date of birth. */
 function missingFor(copy: Form3568Dependent): string[] {
   const answersKey = caNoIdKeyForDependentKey(copy.dependentFactKey);
   const qualifies = qualifiesForForm3568(copy.answers);
   const answersWait =
     copy.answers === undefined ||
     qualifies === undefined ||
-    (qualifies && !answersComplete(copy.answers));
+    (qualifies && (!answersComplete(copy.answers) || documentGapFor(copy) !== undefined));
   return [
     ...(answersWait ? [answersKey] : []),
     ...(filledText(copy.dependent.dob) === undefined ? [copy.dependentFactKey] : []),
@@ -81,13 +92,31 @@ export function resolve3568Info(inputs: ResolverInputs): Form3568FilingInfo {
     ],
   });
   const files = resolution.value === true;
+  const documentGaps: Record<string, string> = {};
+  if (files) {
+    for (const copy of copies) {
+      const gap = documentGapFor(copy);
+      if (gap !== undefined) documentGaps[copy.dependentFactKey] = gap;
+    }
+  }
   return {
     mustFile: { "form-3568": resolution },
     missingInputs: { "form-3568": files ? copies.flatMap(missingFor) : [] },
     form3568Dependents: copies,
-    form3568NoIdDependentKeys: copies
-      .filter((copy) => qualifiesForForm3568(copy.answers) === true)
-      .map((copy) => copy.dependentFactKey),
-    form3568IneligibleDependentKeys: ineligible.map((copy) => copy.dependentFactKey),
+    form3568NoIdDependentKeys: files
+      ? copies
+          .filter(
+            (copy) =>
+              qualifiesForForm3568(copy.answers) === true &&
+              copy.answers !== undefined &&
+              answersComplete(copy.answers) &&
+              !(copy.dependentFactKey in documentGaps),
+          )
+          .map((copy) => copy.dependentFactKey)
+      : [],
+    form3568IneligibleDependentKeys: (files ? ineligible : noId).map(
+      (copy) => copy.dependentFactKey,
+    ),
+    ...(Object.keys(documentGaps).length > 0 ? { form3568DocumentGaps: documentGaps } : {}),
   };
 }

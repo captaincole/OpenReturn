@@ -7,13 +7,23 @@
  */
 
 import { defineForm, type FormSpec } from "../../defineForm.js";
-import { needsPublishedGuidance, type ReportableTransactionType } from "../../facts/index.js";
+import {
+  initialYearsOf,
+  needsPublishedGuidance,
+  type ReportableTransactionType,
+} from "../../facts/index.js";
 import { SSN } from "../../values.js";
-import { answer, checked, files, type Answer } from "./copy.js";
+import { answer, checked, files, tooManyEntries, type Answer } from "./copy.js";
 import { entityAndAdvisorBindings } from "./entitiesAndAdvisors.js";
 import { factsAndPartiesBindings } from "./factsAndParties.js";
 import type { Form8886FilingInfo } from "./filingInfo.js";
-import { FORM_TAX_YEAR, TAX_RETURN_FORM, namesShownOnReturn, statementNumber } from "./lines.js";
+import {
+  FORM_TAX_YEAR,
+  LINE_1B_MAX_YEARS,
+  TAX_RETURN_FORM,
+  namesShownOnReturn,
+  statementNumber,
+} from "./lines.js";
 import type { Form8886 } from "./types.js";
 
 type Bindings = FormSpec<Form8886, Form8886FilingInfo>["bindings"];
@@ -85,10 +95,22 @@ function lineBindings(): Record<string, Answer<unknown>> {
   return {
     // Line 1a: "Enter the name, if any, by which the transaction is known" (line-1a::b01).
     "0.line.1a_reportable_transaction_name": answer((value) => value.name),
-    // Line 1b: "Enter the first year that you participated in this transaction in year format (YYYY)" (line-1b::b01).
-    "0.line.1b_initial_year_participated": answer((value) =>
-      value.initialYear === undefined ? undefined : String(value.initialYear),
-    ),
+    /*
+     * Line 1b: "Enter the first year that you participated in this transaction
+     * in year format (YYYY). If you are reporting for more than one
+     * transaction, enter all initial years in the space provided. If additional
+     * space is needed, write 'See Additional List' and attach a list"
+     * (line-1b::b01). The engine writes no additional list, so more distinct
+     * years than the box holds make line 1b a gap.
+     */
+    "0.line.1b_initial_year_participated": answer((value) => {
+      const years = initialYearsOf(value);
+      if (years === undefined) return undefined;
+      if (years.length > LINE_1B_MAX_YEARS) {
+        return tooManyEntries("1b", years.length, LINE_1B_MAX_YEARS, "initial years");
+      }
+      return years.join(", ");
+    }),
     // Line 1c: "Enter the 9-digit and/or 11-digit number provided to you" (line-1c::b01): blank when none came.
     "0.line.1c_transaction_registration_number": answer((value) => value.registrationNumber),
     "0.line.2a_listed": typeBox("listed"),

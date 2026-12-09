@@ -1,4 +1,5 @@
 import {
+  HSA_COVERAGE_KEYS,
   makeDividendFactKey,
   makeInterestFactKey,
   makeW2FactKey,
@@ -115,4 +116,24 @@ export const marcusFacts: TaxFactRow[] = [
     sourceNote: "Verbal confirmation — Helix HDHP + employer coverage all 12 months of 2025.",
     createdAt: "2026-04-29T00:00:00Z",
   },
+  ...(
+    [
+      [HSA_COVERAGE_KEYS.coverageType, "self-only", "Intake brief: self-only HDHP coverage."],
+      [HSA_COVERAGE_KEYS.coverageMonths, 12, "Intake brief: HDHP coverage all 12 months of 2025."],
+      [
+        HSA_COVERAGE_KEYS.ownContributions,
+        0,
+        "Intake brief: the $4,150 went in through payroll (W-2 box 12 code W); nothing outside it.",
+      ],
+    ] as const
+  ).map(([key, value, sourceNote]): TaxFactRow => ({
+    id: `f-${key}`,
+    userId: MARCUS_USER_ID,
+    taxYear: MARCUS_TAX_YEAR,
+    category: "hsa",
+    key,
+    value,
+    sourceNote,
+    createdAt: "2026-04-29T00:00:00Z",
+  })),
 ];

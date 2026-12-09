@@ -23,6 +23,17 @@
 
 import { isIsoDate } from "./depreciation.js";
 import { makeForeignPartnershipPartKey } from "./foreignPartnership.js";
+import type { ForeignIncomeCategory } from "./foreignTax.js";
+
+const FOREIGN_INCOME_CATEGORIES: readonly ForeignIncomeCategory[] = [
+  "section_951a",
+  "foreign_branch",
+  "passive",
+  "general",
+  "section_901j",
+  "treaty_resourced",
+  "lump_sum",
+];
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -61,6 +72,10 @@ export interface PartnershipScheduleOTransfer {
   section704cMethod?: Section704cMethod;
   /* Section 721(c) property (Regulations section 1.721(c)-1(b)(15)): asked for appreciated property when line 1a is "Yes". */
   section721cProperty?: boolean;
+  /* Per-property gain deferral election (26 CFR 1.721(c)-3(b)); absent defaults to the partnership-level answer. */
+  gainDeferralApplied?: boolean;
+  /* 26 CFR 1.721(c)-3(b)(1)(ii): ECI/treaty-waiver alternative permitting a non-remedial section 704(c) method. */
+  effectivelyConnectedException?: boolean;
   /*
    * Section 904(f)(3): property "used predominantly without the United States
    * in a trade or business" in the 3 years before the transfer, and a material
@@ -68,14 +83,21 @@ export interface PartnershipScheduleOTransfer {
    * Asked for appreciated property other than cash.
    */
   usedPredominantlyAbroad?: boolean;
+  /* Section 904(d) foreign tax credit separate category for section 904(f)(3)/(f)(5)(F) recapture. */
+  foreignTaxCreditCategory?: ForeignIncomeCategory;
+  /* The Form 4797 (business_property_sale.<slug>) or Form 8949 (account.<slug>.trades.<id>) fact reporting col (g) gain. */
+  reportedOnSaleKey?: string;
 }
 
 /* One Part II row: a disposition by the partnership of property the filer contributed. */
 export interface ScheduleODisposition {
   /* Column (a). */
   propertyDescription: string;
-  /* Columns (b) and (c), YYYY-MM-DD. */
-  originalTransferDate: string;
+  /* Columns (a) and (b): substituted basis property received in a nonrecognition exchange ("See Attached", part-ii-4::b01). */
+  substitutedBasisProperty?: boolean;
+  /* Column (b), YYYY-MM-DD; optional when substitutedBasisProperty is true. */
+  originalTransferDate?: string;
+  /* Column (c), YYYY-MM-DD. */
   dispositionDate: string;
   /* Column (d): "for example, by sale or exchange" (part-ii-4::b02). */
   manner: string;
@@ -83,7 +105,10 @@ export interface ScheduleODisposition {
   partnershipGain: number;
   partnershipRecapture: number;
   gainAllocated: number;
-  recaptureAllocated: number;
+  /* Column (h): optional when section1254Recapture is true ("See Attached"). */
+  recaptureAllocated?: number;
+  /* Column (h): partner-level section 1254 natural resource recapture (26 CFR 1.1254-5(b)(1)). */
+  section1254Recapture?: boolean;
 }
 
 /* Line 3: the filer's interests, in percent (0 to 100). Profits, losses and deductions default to the capital interest. */
@@ -114,6 +139,8 @@ export interface ForeignPartnershipTransferFactValue {
    * dollars. Asked when a property was used predominantly abroad.
    */
   foreignLossBalance?: number;
+  /* Section 904(f)(3) and (f)(5)(F) unrecaptured loss balances by section 904(d) FTC category, in U.S. dollars. */
+  foreignLossBalancesByCategory?: Partial<Record<ForeignIncomeCategory, number>>;
   /* Part II rows. */
   dispositions?: ScheduleODisposition[];
 }
@@ -178,13 +205,18 @@ function transferOf(row: Record<string, unknown>): Partial<PartnershipScheduleOT
     recoveryPeriod: textOf(row.recoveryPeriod),
     section704cMethod: oneOf(SECTION_704C_METHODS, row.section704cMethod),
     section721cProperty: flagOf(row.section721cProperty),
+    gainDeferralApplied: flagOf(row.gainDeferralApplied),
+    effectivelyConnectedException: flagOf(row.effectivelyConnectedException),
     usedPredominantlyAbroad: flagOf(row.usedPredominantlyAbroad),
+    foreignTaxCreditCategory: oneOf(FOREIGN_INCOME_CATEGORIES, row.foreignTaxCreditCategory),
+    reportedOnSaleKey: textOf(row.reportedOnSaleKey),
   };
 }
 
 function dispositionOf(row: Record<string, unknown>): Partial<ScheduleODisposition> {
   return {
     propertyDescription: textOf(row.propertyDescription),
+    substitutedBasisProperty: flagOf(row.substitutedBasisProperty),
     originalTransferDate: dateOf(row.originalTransferDate),
     dispositionDate: dateOf(row.dispositionDate),
     manner: textOf(row.manner),
@@ -192,7 +224,19 @@ function dispositionOf(row: Record<string, unknown>): Partial<ScheduleODispositi
     partnershipRecapture: amountOf(row.partnershipRecapture),
     gainAllocated: amountOf(row.gainAllocated),
     recaptureAllocated: amountOf(row.recaptureAllocated),
+    section1254Recapture: flagOf(row.section1254Recapture),
   };
+}
+
+function balancesByCategoryOf(
+  value: unknown,
+): Partial<Record<ForeignIncomeCategory, number>> | undefined {
+  if (!isRecord(value)) return undefined;
+  const entries = FOREIGN_INCOME_CATEGORIES.flatMap((category) => {
+    const amount = amountOf(value[category]);
+    return amount === undefined ? [] : ([[category, amount]] as const);
+  });
+  return Object.fromEntries(entries);
 }
 
 function interestsOf(value: unknown): Partial<ScheduleOInterests> | undefined {
@@ -217,6 +261,7 @@ export function readForeignPartnershipTransfer(value: unknown): ForeignPartnersh
     investmentCompanyPartnership: flagOf(row.investmentCompanyPartnership),
     deMinimisException: flagOf(row.deMinimisException),
     foreignLossBalance: amountOf(row.foreignLossBalance),
+    foreignLossBalancesByCategory: balancesByCategoryOf(row.foreignLossBalancesByCategory),
     dispositions: listOf(row.dispositions).map(dispositionOf),
   };
 }

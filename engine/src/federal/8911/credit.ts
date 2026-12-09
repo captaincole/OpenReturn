@@ -23,6 +23,7 @@ import type { Form8863FilingInfo } from "../8863/filingInfo.js";
 import { creditGap } from "../8880/credit.js";
 import type { Form8880FilingInfo } from "../8880/filingInfo.js";
 import type { ScheduleALines } from "../8911-schedule-a/lines.js";
+import { isThirdPartyOwned, SELLER_EXCEPTION_GAP } from "../8911-schedule-a/properties.js";
 import { cleanVehicleCreditGap } from "../8936/credit.js";
 import { line6lGap } from "../8978/receivers.js";
 import type { Form8911FilingInfo } from "./filingInfo.js";
@@ -48,11 +49,35 @@ export type Form8911CreditInfo = Form8911FilingInfo &
 
 const files = (info: Form8911CreditInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 
-/* The lines of the Schedules A, or undefined while one waits on line 13 or line 17. */
+/* The lines of the Schedules A, or undefined while one waits on line 13, line 17, or Form 4562 section 179. */
 function schedulesAOf(info: Form8911FilingInfo): ScheduleALines[] | undefined {
   const sheets = info.refuelingSchedulesA ?? [];
   if (sheets.some((sheet) => sheet.amountsWait)) return undefined;
   return sheets.map((sheet) => sheet.lines);
+}
+
+/* Seller exception (line 2b) or section 179 gap on any Schedule A of the return. */
+function partIGapOf(info: Form8911FilingInfo): Unsupported | undefined {
+  const sheets = info.refuelingSchedulesA ?? [];
+  const seller = sheets.find(
+    (sheet) => sheet.property !== undefined && isThirdPartyOwned(sheet.property),
+  );
+  if (seller !== undefined) return unsupported(SELLER_EXCEPTION_GAP(seller.factKey));
+  const s179 = sheets.find((sheet) => sheet.section179Gap !== undefined);
+  if (s179?.section179Gap !== undefined) return unsupported(s179.section179Gap);
+  return undefined;
+}
+
+/* Seller exception (line 2b) on a property that would otherwise feed Part II line 4. */
+function personalSellerGapOf(info: Form8911FilingInfo): Unsupported | undefined {
+  const sheets = info.refuelingSchedulesA ?? [];
+  const seller = sheets.find(
+    (sheet) =>
+      sheet.property !== undefined &&
+      isThirdPartyOwned(sheet.property) &&
+      (sheet.lines.line21 ?? 0) > 0,
+  );
+  return seller === undefined ? undefined : unsupported(SELLER_EXCEPTION_GAP(seller.factKey));
 }
 
 /* Item A: "the total number of ... properties for which you are claiming this credit"; -0- with only line 2. */
@@ -63,28 +88,39 @@ export function itemAOf(info: Form8911FilingInfo): number | undefined {
 }
 
 /* Line 1: the Schedule A lines 16; line 4: the Schedule A lines 21. Blank with none. */
-export function line1Of(info: Form8911FilingInfo): number | undefined {
+export function line1Of(info: Form8911FilingInfo): Value {
+  const gap = partIGapOf(info);
+  if (gap !== undefined) return gap;
   const sheets = schedulesAOf(info);
   return sheets === undefined ? undefined : scheduleATotal(sheets.map((lines) => lines.line16));
 }
 
-export function line4Of(info: Form8911FilingInfo): number | undefined {
+export function line4Of(info: Form8911FilingInfo): Value {
+  const gap = personalSellerGapOf(info);
+  if (gap !== undefined) return gap;
   const sheets = schedulesAOf(info);
   return sheets === undefined ? undefined : scheduleATotal(sheets.map((lines) => lines.line21));
 }
 
 /* Lines 1–3 (irs-8911-inst-2025::sec::line-2::b01: "Other filers ... must enter the passed-through credits on line 2"). */
-export function partIOf(info: Form8911FilingInfo) {
+export function partIOf(
+  info: Form8911FilingInfo,
+): ReturnType<typeof partITotals> | Unsupported | undefined {
+  const gap = partIGapOf(info);
+  if (gap !== undefined) return gap;
   if (schedulesAOf(info) === undefined) return undefined;
-  return partITotals(line1Of(info), info.refuelingK1Credit);
+  const line1 = line1Of(info);
+  return typeof line1 === "object" ? line1 : partITotals(line1, info.refuelingK1Credit);
 }
 
 export function partILine(
   info: Form8911FilingInfo,
   pick: (lines: ReturnType<typeof partITotals>) => number | undefined,
-): number | undefined {
+): Value {
   const lines = partIOf(info);
-  return lines === undefined ? undefined : pick(lines);
+  if (lines === undefined) return undefined;
+  if ("unsupported" in lines) return partITotals(undefined, info.refuelingK1Credit).line2;
+  return pick(lines);
 }
 
 /*
@@ -204,7 +240,7 @@ export interface PartIILines extends NetRegularTax {
 /* Lines 4–10, once line 4 has an amount; undefined with no personal part or while a line waits. */
 export function partIIOf(form: Accessor, info: Form8911CreditInfo): PartIILines | Value {
   const line4 = line4Of(info);
-  if (line4 === undefined) return undefined;
+  if (typeof line4 !== "number") return line4;
   const net = netRegularTaxOf(form, info);
   if (net === undefined || typeof net !== "object" || "unsupported" in net) return net;
   if (net.line7 === 0) return { line4, ...net };
@@ -252,9 +288,11 @@ export function refuelingCreditGap(form: Accessor, info: Form8911CreditInfo): st
  */
 export function line3Of(form: Accessor, info: Form8911CreditInfo): Value {
   const partI = partIOf(info);
-  if (partI === undefined) return undefined;
+  if (partI === undefined || "unsupported" in partI) return partI;
   if (partI.line3 !== undefined) return partI.line3;
-  if (line4Of(info) === undefined) return 0;
+  const line4 = line4Of(info);
+  if (line4 === undefined) return 0;
+  if (typeof line4 === "object") return undefined;
   const lines = partIIOf(form, info);
   if (lines === undefined || typeof lines !== "object" || "unsupported" in lines) return undefined;
   return lines.line10 === undefined ? 0 : undefined;

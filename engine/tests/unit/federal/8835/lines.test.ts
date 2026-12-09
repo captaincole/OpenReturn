@@ -241,6 +241,30 @@ describe("which facilities earn a 2025 credit", () => {
     expect(eligibilityGap("2014-01-01", "2015-01-01")).toContain("10-year");
     expect(eligibilityGap("2014-01-01", "2015-01-02")).toBeUndefined();
   });
+
+  it("open-loop biomass agricultural livestock waste nutrients requires at least 150 kW (IRC § 45(d)(3)(A)(i)(II))", () => {
+    expect(
+      eligibilityGap("2022-09-12", "2023-05-01", {
+        resource: "open_loop_biomass",
+        capacity: { otherAcKw: 149 },
+        agriculturalLivestockWasteNutrients: true,
+      }),
+    ).toContain("45(d)(3)(A)(i)(II)");
+    expect(
+      eligibilityGap("2022-09-12", "2023-05-01", {
+        resource: "open_loop_biomass",
+        capacity: undefined,
+        agriculturalLivestockWasteNutrients: true,
+      }),
+    ).toContain("45(d)(3)(A)(i)(II)");
+    expect(
+      eligibilityGap("2022-09-12", "2023-05-01", {
+        resource: "open_loop_biomass",
+        capacity: { otherAcKw: 150 },
+        agriculturalLivestockWasteNutrients: true,
+      }),
+    ).toBeUndefined();
+  });
 });
 
 describe("line 15: the 4-year period (face-part-ii-2::b01)", () => {

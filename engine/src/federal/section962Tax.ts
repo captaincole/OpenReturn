@@ -39,7 +39,7 @@ import type { Form8993FilingInfo } from "./8993/filingInfo.js";
 import { hasSection962Election } from "./section962.js";
 
 export type Section962Info = BaseFilingInfo &
-  Pick<Form5471FilingInfo, "form5471"> &
+  Pick<Form5471FilingInfo, "form5471" | "form5471BoycottSubpartFGap"> &
   Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap"> &
   Pick<Form1118FilingInfo, "form1118"> &
   Pick<Form8993FilingInfo, "form8993">;
@@ -96,9 +96,13 @@ function form1118Parts(info: Section962Info): { section78: Part; credit: Part } 
 /* What Form 8993 gives: line 29, the deduction, and line 24, the stated income before it; 0 without the form. */
 function form8993Parts(info: Section962Info): { deduction: Part; line24: Part } {
   if (!files(info, "form-8993")) return { deduction: 0, line24: 0 };
-  const lines = info.form8993?.partIII;
-  if (lines === undefined) return { deduction: "waits", line24: "waits" };
-  return { deduction: lines.line29, line24: lines.line24 };
+  const form = info.form8993;
+  if (form === undefined) return { deduction: "waits", line24: "waits" };
+  const upstreams = [form.giltiUpstream, form.section78Upstream];
+  const gap = upstreams.find(isUnsupported);
+  const deduction: Part =
+    gap !== undefined ? gap : upstreams.includes("waits") ? "waits" : form.partIII.line29;
+  return { deduction, line24: form.partIII.line24 };
 }
 
 /* The parts as amounts; else the first gap among them, or "waits" when one waits. */

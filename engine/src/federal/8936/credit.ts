@@ -5,12 +5,24 @@
  * and Form 8396 call them with their own accessors.
  */
 
+import { valueOrGap } from "../../defineForm.js";
 import { numberOrBlank, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { foreignTaxCreditGap } from "../1116/credit.js";
+import { foreignTaxCredit, foreignTaxCreditGap } from "../1116/credit.js";
+import { dependentCareCreditGap } from "../2441/creditGap.js";
+import {
+  claimsCredit as claimsDependentCareCredit,
+  hasBenefits as hasDependentCareBenefits,
+} from "../2441/lines.js";
 import type { Form4563FilingInfo } from "../4563/filingInfo.js";
 import { files4563, form4563Line15Total } from "../4563/results.js";
-import { creditGap as retirementCreditGap } from "../8880/credit.js";
+import { worksheetOf as form8863WorksheetOf, nonrefundableCreditGap } from "../8863/credit.js";
+import {
+  line7Of as form8880Line7Of,
+  line9Of as form8880Line9Of,
+  worksheetOf as form8880WorksheetOf,
+  creditGap as retirementCreditGap,
+} from "../8880/credit.js";
 import type { MagiAnswers, VehicleOutcome } from "../8936-schedule-a/lines.js";
 import {
   scheduleA,
@@ -18,7 +30,8 @@ import {
   type ScheduleAResult,
   type ScheduleAWalk,
 } from "../8936-schedule-a/steps.js";
-import { line6lGap } from "../8978/receivers.js";
+import { line6lGap, reportingYearTax } from "../8978/receivers.js";
+import { partIBox } from "../schedule-r/boxes.js";
 import type { Form8936FilingInfo } from "./filingInfo.js";
 import { modifiedAgi, taxLimit, totalOf, wholeDollars, type TaxLimitLines } from "./lines.js";
 
@@ -83,11 +96,34 @@ function magiOf(form: Accessor, info: Form8936FilingInfo): MagiAnswers {
   };
 }
 
+const DUPLICATE_VIN_GAP = (vin: string) =>
+  `VIN ${vin} appears on more than one clean vehicle fact: a vehicle cannot claim more than one clean vehicle credit (IRC § 45W(d)(3); 26 CFR § 1.30D-4(a)(3)).`;
+
+/* Normalized non-empty VINs appearing on two or more clean vehicle facts on this return. */
+function duplicateVins(info: Form8936FilingInfo): Set<string> {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const vehicle of info.cleanVehicles ?? []) {
+    const vin = vehicle.value.vin.trim().toUpperCase();
+    if (vin === "") continue;
+    if (seen.has(vin)) duplicates.add(vin);
+    else seen.add(vin);
+  }
+  return duplicates;
+}
+
 /* Every Schedule A (federal/8936-schedule-a/steps.ts), in the order of the facts. */
 export function scheduleAsOf(form: Accessor, info: Form8936FilingInfo): ScheduleAResult[] {
   const magi = magiOf(form, info);
   const dependent = info.cleanVehicleAnswers?.claimableAsDependent;
-  return (info.cleanVehicles ?? []).map((vehicle) => scheduleA(vehicle.value, magi, dependent));
+  const duplicates = duplicateVins(info);
+  return (info.cleanVehicles ?? []).map((vehicle) => {
+    const vin = vehicle.value.vin.trim().toUpperCase();
+    if (duplicates.has(vin)) {
+      return { reach: 0, outcome: { kind: "gap", reason: DUPLICATE_VIN_GAP(vin) } };
+    }
+    return scheduleA(vehicle.value, magi, dependent, info.cleanVehicleSection179?.[vehicle.key]);
+  });
 }
 
 /*
@@ -101,8 +137,17 @@ export function scheduleAWalkOf(
 ): ScheduleAWalk | undefined {
   const vehicle = info.cleanVehicles?.[index];
   if (vehicle === undefined) return undefined;
+  const vin = vehicle.value.vin.trim().toUpperCase();
+  if (duplicateVins(info).has(vin)) {
+    return { reach: 0, answers: {}, outcome: { kind: "gap", reason: DUPLICATE_VIN_GAP(vin) } };
+  }
   const dependent = info.cleanVehicleAnswers?.claimableAsDependent;
-  const walk = walkScheduleA(vehicle.value, magiOf(form, info), dependent);
+  const walk = walkScheduleA(
+    vehicle.value,
+    magiOf(form, info),
+    dependent,
+    info.cleanVehicleSection179?.[vehicle.key],
+  );
   const partI = partIGap(info);
   const waitsOnLine2 = walk.outcome.kind === "waits" && walk.outcome.on === "line2";
   if (!waitsOnLine2 || partI === undefined) return walk;
@@ -145,26 +190,153 @@ export function totalOver(
   return totalOf(outcomes.map(pick));
 }
 
-const OTHER_CREDIT_GAPS: ReadonlyArray<[formId: string, line: string]> = [
-  ["form-8863", "Schedule 3 line 3 (Form 8863)"],
-];
+const isGap = (value: unknown): value is Unsupported =>
+  typeof value === "object" && value !== null && "unsupported" in value;
 
 /*
- * Lines 11 and 16 add Schedule 3 lines the engine does not compute while their
- * form files: then the total would leave a credit out. Line 1 (Form 1116 or
- * the election) is computed; a gap there is a gap here.
+ * Form 2441 gap on Schedule 3 line 2: only when Form 2441 is not waiting on
+ * its own missingInputs (a waiting Form 2441 waits in form2441Waits instead).
+ */
+function form2441Gap(form: Accessor, info: Form8936FilingInfo): string | undefined {
+  if (!files(info, "form-2441")) return undefined;
+  if ((info.missingInputs?.["form-2441"] ?? []).length > 0) return undefined;
+  return dependentCareCreditGap(form, info);
+}
+
+/* Form 5695 Part II gap on Schedule 3 line 5b, if its line 32 reports one. */
+function form5695PartIIGap(form: Accessor, info: Form8936FilingInfo): string | undefined {
+  if (!files(info, "form-5695")) return undefined;
+  const credit = valueOrGap(form, "form-5695.3.line.32");
+  return isGap(credit) ? `Schedule 3 line 5b (Form 5695): ${credit.reason}` : undefined;
+}
+
+/* Schedule R gap on Schedule 3 line 6d, if its line 22 reports one. */
+function scheduleRGap(form: Accessor, info: Form8936FilingInfo): string | undefined {
+  if (!files(info, "schedule-r")) return undefined;
+  const credit = valueOrGap(form, "schedule-r.1.line.22_credit");
+  return isGap(credit) ? `Schedule 3 line 6d (Schedule R): ${credit.reason}` : undefined;
+}
+
+/*
+ * Lines 11 and 16 add Schedule 3 lines 1 (Form 1116 or election), 2 (Form
+ * 2441), 3 (Form 8863), 4 (Form 8880), 5b (Form 5695 Part II), 6d (Schedule R)
+ * and 6l (Form 8978); a gap in any of them is a gap here.
  */
 function otherCreditsGap(form: Accessor, info: Form8936FilingInfo): string | undefined {
-  const foreignTax = foreignTaxCreditGap(form, info);
-  if (foreignTax !== undefined) return `Lines 11 and 16 add ${foreignTax}`;
-  const missing = OTHER_CREDIT_GAPS.find(([formId]) => files(info, formId));
-  if (missing) {
-    return `Lines 11 and 16 add ${missing[1]}, which the engine does not compute.`;
-  }
-  // Schedule 3 line 6l (Form 8978) is figured; a gap there is a gap here.
-  const partnerGap = line6lGap(info);
-  if (partnerGap !== undefined) return `Lines 11 and 16 add ${partnerGap}`;
+  const educationGap = nonrefundableCreditGap(form, info);
+  const gap =
+    foreignTaxCreditGap(form, info) ??
+    form2441Gap(form, info) ??
+    (educationGap === undefined
+      ? undefined
+      : `Schedule 3 line 3 (Form 8863): ${educationGap.reason}`) ??
+    form5695PartIIGap(form, info) ??
+    scheduleRGap(form, info) ??
+    line6lGap(info);
+  if (gap !== undefined) return `Lines 11 and 16 add ${gap}`;
   return retirementCreditGap(form, info)?.reason;
+}
+
+/* True when Form 2441 files and waits on missing answers or upstream lines (not a stop at 0). */
+function form2441Waits(form: Accessor, info: Form8936FilingInfo, line18: number): boolean {
+  if (!files(info, "form-2441")) return false;
+  if (numberOrBlank(form["form-2441.0.line.11_dependent_care_credit"]) !== undefined) {
+    return files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.2"]) === undefined;
+  }
+  const priorYear = (info.dependentCarePriorYearExpensesPaid ?? 0) > 0;
+  const claims = claimsDependentCareCredit(info);
+  if (claims === false && !priorYear) return false;
+  if (claims === undefined) return true;
+  if (hasDependentCareBenefits(info)) {
+    const line29 = numberOrBlank(form["form-2441.1.line.29_line_27_minus_28"]);
+    if (line29 !== undefined && line29 <= 0 && !priorYear) return false;
+  }
+  if (line18 - sum(form["schedule-3.0.line.1"], form["schedule-3.0.line.6l"]) <= 0) return false;
+  return true;
+}
+
+/* True when Form 8880 files and waits on missing answers or upstream lines (not a stop at 0). */
+function form8880Waits(form: Accessor, info: Form8936FilingInfo): boolean {
+  if (!files(info, "form-8880")) return false;
+  if (numberOrBlank(form["form-8880.0.line.12_retirement_savings_credit"]) !== undefined) {
+    return files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.4"]) === undefined;
+  }
+  const line7 = form8880Line7Of(info);
+  if (line7 === undefined) return true;
+  if (line7 === 0) return false;
+  const line9 = form8880Line9Of(form, info);
+  if (line9 === 0) return false;
+  return form8880WorksheetOf(form, info) === undefined;
+}
+
+/* True when Form 5695 Part II has a credit on line 30 whose line 32 or Schedule 3 line 5b still waits. */
+function form5695PartIIWaits(form: Accessor, info: Form8936FilingInfo): boolean {
+  if (!files(info, "form-5695")) return false;
+  if (numberOrBlank(form["form-5695.3.line.32"]) !== undefined) {
+    return files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.5b"]) === undefined;
+  }
+  return numberOrBlank(form["form-5695.3.line.30"]) !== undefined;
+}
+
+/* True when Schedule R files and waits on missing answers or upstream lines (not a stop at 0). */
+function scheduleRWaits(form: Accessor, info: Form8936FilingInfo, line18: number): boolean {
+  if (!files(info, "schedule-r")) return false;
+  if (numberOrBlank(form["schedule-r.1.line.22_credit"]) !== undefined) {
+    return files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.6d"]) === undefined;
+  }
+  if (partIBox(info) === null) return false;
+  const line19 = numberOrBlank(form["schedule-r.1.line.19_amount_after_reductions"]);
+  if (line19 !== undefined && line19 <= 0) return false;
+  const line20 = numberOrBlank(form["schedule-r.1.line.20_tentative_credit"]);
+  if (
+    line20 !== undefined &&
+    line18 -
+      sum(form["schedule-3.0.line.1"], form["schedule-3.0.line.2"], form["schedule-3.0.line.6l"]) <=
+      0
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/*
+ * True while any filed upstream credit that lines 11 and 16 sum (Schedule 3
+ * lines 1, 2, 3, 4, 5b, 6d, 6l) waits on missing inputs or evaluation, so
+ * sum() never reads a waiting credit as $0.
+ */
+function creditsWait(form: Accessor, info: Form8936FilingInfo, line18: number): boolean {
+  const line1Applies =
+    info.foreignTax?.taxesWaiting === true ||
+    info.foreignTax?.election === true ||
+    files(info, "form-1116");
+  if (
+    line1Applies &&
+    (typeof foreignTaxCredit(form, info) !== "number" ||
+      (files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.1"]) === undefined))
+  ) {
+    return true;
+  }
+  const partner = reportingYearTax(info);
+  if (
+    partner.kind === "waits" ||
+    (partner.kind === "amount" &&
+      partner.value < 0 &&
+      files(info, "schedule-3") &&
+      numberOrBlank(form["schedule-3.0.line.6l"]) === undefined)
+  ) {
+    return true;
+  }
+  if (form2441Waits(form, info, line18)) return true;
+  if (
+    files(info, "form-8863") &&
+    (form8863WorksheetOf(form, info) === undefined ||
+      (files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.3"]) === undefined))
+  ) {
+    return true;
+  }
+  if (form8880Waits(form, info)) return true;
+  if (form5695PartIIWaits(form, info)) return true;
+  return scheduleRWaits(form, info, line18);
 }
 
 /* Line 11: Schedule 3 lines 1–4, 5b, 6d, 6l and 6m (irs-8936-inst-2025::sec::line-11::b01). */
@@ -202,6 +374,7 @@ export function taxLimitOf(
   if (gap !== undefined) return unsupported(gap);
   const tax = numberOrBlank(form["form-1040.line.18"]);
   if (tax === undefined) return undefined;
+  if (creditsWait(form, info, tax)) return undefined;
   const ids = part === "III" ? PART_III_CREDITS : PART_IV_CREDITS;
   return taxLimit(credit, tax, sum(...ids.map((id) => form[id])));
 }

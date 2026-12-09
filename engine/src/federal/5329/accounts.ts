@@ -38,8 +38,6 @@ export const EDUCATION_DISTRIBUTION_GAP =
   "A taxable distribution from a Coverdell ESA, a QTP or an ABLE account: the engine reads no Form 1099-Q or 1099-QA and does not figure the taxable earnings (Schedule 1 line 8z or 8q), so Part II is not figured.";
 export const TWO_MSA_HOLDERS_GAP =
   "Both spouses hold an Archer MSA: the engine figures one Form 8853, so Part VI cannot tell whose contributions are whose.";
-export const EMPLOYER_EXCESS_GAP =
-  "An employer contributed more than the Archer MSA limit: excess employer contributions are income on the return (Form 8853's Excess Employer Contributions), which the engine does not add, so line 39 is not figured.";
 
 export const ARCHER_ABSORBED_GAP =
   "This year's Archer MSA room absorbs part of last year's excess, which Form 8853 line 5 would take too (irs-5329-inst-2025::sec::line-35::b01); the engine's Form 8853 does not add it, so Part VI is not figured.";
@@ -94,12 +92,11 @@ function partVI(
   if (isGap(lines)) return { kind: "gap", reason: lines.reason };
   // Form 8853 asks for its own answer; with no prior excess the part shows once it has it.
   if (lines === "waits") return prior > 0 ? { kind: "waits", keys: [] } : { kind: "blank" };
-  const excess2025 = lines === undefined ? 0 : atLeast(0, lines.line2 - lines.line5);
-  if (prior <= 0 && excess2025 <= 0 && (lines?.line1 ?? 0) <= (lines?.limit ?? 0))
-    return { kind: "blank" };
+  const ownExcess = lines === undefined ? 0 : atLeast(0, lines.line2 - lines.line5);
+  const employerExcess = lines === undefined ? 0 : atLeast(0, lines.line1 - lines.limit);
+  const excess2025 = ownExcess + employerExcess;
+  if (prior <= 0 && excess2025 <= 0) return { kind: "blank" };
   if (holds && holders.length > 1) return { kind: "gap", reason: TWO_MSA_HOLDERS_GAP };
-  if (lines !== undefined && lines.line1 > lines.limit)
-    return { kind: "gap", reason: EMPLOYER_EXCESS_GAP };
   const part = excessPartLines({
     priorExcess: prior,
     shortfall: lines === undefined || lines.line1 > 0 ? 0 : lines.limit - lines.line2,

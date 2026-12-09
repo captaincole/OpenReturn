@@ -8,7 +8,7 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
@@ -18,14 +18,13 @@ import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.
 import { freshFruitA2Count } from "../3814/creditUsed.js";
 import { homelessHiringA2Count } from "../3831/creditUsed.js";
 import type { CannabisEquityForm, Form3821FilingInfo } from "./filingInfo.js";
-import { BUSINESS_CREDIT_LIMIT, claimedByForm, formLines, type FormLines } from "./lines.js";
+import { claimedByForm, formLines, type FormLines } from "./lines.js";
 
 export type ReadField = (fieldId: string) => unknown;
 export type Info = Form3821FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
 
-const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
-/* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
-const LAST_SECTION_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_SECTION_A2_LINE = 9;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3821 = (info: BaseFilingInfo) => files(info, "form-3821");
@@ -40,16 +39,13 @@ const NOT_FORM_540 = unsupported(
   "FTB 3821 line 5a is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_SMLLC = unsupported(
-  "The credit of a license held by a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it, and none is claimed when the LLC reports a loss (ca-3821-inst-2025::sec::c-limitations::b02); the engine does not figure the tax twice.",
-);
-const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
-  "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3821-inst-2025::sec::general-information::b02, ::line-5c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply; the engine does not figure the limit across every business credit.",
+  "The credit of a license held by a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3821-inst-2025::sec::c-limitations::b02); the engine does not figure the tax twice.",
 );
 const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3821-inst-2025::sec::c-limitations::b03), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit, FTB 3554's New Employment Credit and FTB 3814's credit fill Schedule P (540) Section A2 lines 6 to 8, so code 247 goes on line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before it (FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit, FTB 3554's New Employment Credit and FTB 3814's credit), so code 247 needs a continuation statement, which the engine does not write.",
 );
 
 /* Lines 1 to 4 of one form; undefined while its credit, carryover or approval waits. */
@@ -81,11 +77,11 @@ export function cannabisEquityReturnGap(info: Form3821FilingInfo): Unsupported |
  * Schedule P (540) Section A2 column (a) for code 247: the line 4 of every
  * form added ("enter the sum of credit claimed from all forms FTB 3821 on your
  * tax return", ca-3821-inst-2025::sec::specific-line-instructions::b01). 0
- * with no FTB 3821 or nothing available. Above $5,000,000 of tax the business
- * credit limit can bind, and the engine does not figure it.
+ * with no FTB 3821 or nothing available. Schedule P (540) enforces the
+ * $5,000,000 business credit limitation across Part III (businessCreditLimit.ts).
  */
 export function cannabisEquityCreditOffered(
-  read: ReadField,
+  _read: ReadField,
   info: Form3821FilingInfo,
 ): number | Unsupported | undefined {
   if (!files3821(info)) return 0;
@@ -95,9 +91,6 @@ export function cannabisEquityCreditOffered(
   if (available <= 0) return 0;
   const gap = cannabisEquityReturnGap(info);
   if (gap !== undefined) return gap;
-  const tax = numberOrBlank(read(FORM_540_LINE_35));
-  if (tax === undefined) return undefined;
-  if (tax > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;
   return available;
 }
 
@@ -164,6 +157,19 @@ export function cannabisEquityScheduleLine(
   return line > LAST_SECTION_A2_LINE ? NO_SECTION_A2_LINE : line;
 }
 
+function scheduleLineWithOffered(
+  read: ReadField,
+  info: Info,
+): { offered: number; line: number } | Unsupported | undefined {
+  const offered = cannabisEquityCreditOffered(read, info);
+  if (typeof offered !== "number") return offered;
+  if (offered <= 0) return { offered: 0, line: 0 };
+  if (!files(info, "schedule-p")) return NO_SCHEDULE_P;
+  const line = cannabisEquityScheduleLine(read, info);
+  if (typeof line !== "number") return line;
+  return { offered, line };
+}
+
 /*
  * The credit used: Schedule P (540) column (b) of the code 247 line
  * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01); "This amount
@@ -176,13 +182,30 @@ export function cannabisEquityCreditUsed(
   read: ReadField,
   info: Info,
 ): number | Unsupported | undefined {
-  const offered = cannabisEquityCreditOffered(read, info);
-  if (typeof offered !== "number") return offered;
-  if (offered <= 0) return 0;
-  if (!files(info, "schedule-p")) return NO_SCHEDULE_P;
-  const line = cannabisEquityScheduleLine(read, info);
-  if (typeof line !== "number") return line;
-  return numberOrBlank(read(`schedule-p.2.part3.${line}_credit_used_col_b`));
+  const row = scheduleLineWithOffered(read, info);
+  if (row === undefined || isGap(row)) return row;
+  if (row.offered <= 0) return 0;
+  return numberOrBlank(read(`schedule-p.2.part3.${row.line}_credit_used_col_b`));
+}
+
+/*
+ * Code 247 disallowed by the $5,000,000 business credit limitation across all
+ * FTB 3821 copies: the unused part (column (a) less column (b)) up to the
+ * remaining tax balance in column (c) (schedule-p/businessCreditLimit.ts).
+ * When tax limits the credit, column (c) is 0; when the $5M cap limits it,
+ * column (c) still holds tax that could not be offset.
+ */
+export function cannabisEquityDisallowedByLimit(
+  read: ReadField,
+  info: Info,
+): number | Unsupported | undefined {
+  const row = scheduleLineWithOffered(read, info);
+  if (row === undefined || isGap(row)) return row;
+  if (row.offered <= 0) return 0;
+  const colB = numberOrBlank(read(`schedule-p.2.part3.${row.line}_credit_used_col_b`));
+  const colC = numberOrBlank(read(`schedule-p.2.part3.${row.line}_tax_balance_col_c`));
+  if (colB === undefined || colC === undefined) return undefined;
+  return atLeast(0, Math.min(row.offered - colB, colC));
 }
 
 /* The same for a reader typed with only the base filing info (Form 540, Schedule S, FTB 4197). */

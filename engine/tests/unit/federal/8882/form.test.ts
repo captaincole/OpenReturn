@@ -6,13 +6,20 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  RAILROAD_TRACK_MAINTENANCE_KEY,
   makeChildcareExpenditureFactKey,
   makeGeneralBusinessCreditFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makeWorkOpportunityEmployeeFactKey,
   type ChildcareExpenditureFactValue,
+  type InvestmentCreditPropertyFactValue,
+  type RailroadTrackMaintenanceFactValue,
+  type RefuelingPropertyFactValue,
+  type WorkOpportunityEmployeeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { childcareCreditFigures } from "../../../../src/federal/8882/figures.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import {
@@ -319,5 +326,165 @@ describe("gaps and waits", () => {
 
   it("the building is the asset named, so its description must match exactly once", () => {
     expect(original(BUILDING_KEY).asset).toBe(CHILDCARE_BUILDING);
+  });
+
+  it("controlled group or common-control member: lines 1 to 7 and line 1k are gaps and nothing is reduced (8882-F3)", () => {
+    const out = evaluate(factsWith(spent(TEACHERS_KEY, { memberOfControlledGroup: true })));
+    expect(isGap(out.field("form-8882", L2))).toBe(true);
+    expect(isGap(out.field("form-8882", L7))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(reducedLines(out)).toEqual({
+      benefits: 60_000,
+      supplies: 140_000,
+      wages: 620_000,
+      other: 6_000,
+      basis: 160_000,
+    });
+  });
+
+  it("non-boolean memberOfControlledGroup makes the fact malformed: Form 8882 waits on it (8882-F3)", () => {
+    const out = evaluate(
+      factsWith(spent(TEACHERS_KEY, { memberOfControlledGroup: "yes" as unknown as boolean })),
+    );
+    expect(out.missing("form-8882")).toContain(TEACHERS_KEY);
+    expect(out.line(L2)).toBeUndefined();
+  });
+
+  it("stated Form 8932 credit leaving less wages than Form 8882's share is a gap, never silently clamped (8882-F2)", () => {
+    const smallWages = { ...landscaping, expenses: { ...landscaping.expenses, wages: 6_000 } };
+    const diffWage = row("other", makeGeneralBusinessCreditFactKey("form-8932"), {
+      sourceForm: "8932",
+      line: "1w",
+      amount: 5_000,
+      passive: false,
+      businessKey: LANDSCAPING_KEY,
+    });
+    const out = evaluate(
+      factsWith(
+        {
+          [LANDSCAPING_KEY]: smallWages,
+          ...spent(TEACHERS_KEY, { amount: 6_000 }),
+        },
+        [diffWage],
+      ),
+    );
+    expect(isGap(out.field("form-8882", L2))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(out.value("schedule-c", "0.line.26")).toBe(6_000 - 5_000);
+  });
+
+  it("Part V otherExpense credit above remaining expense in placedOn is a gap (8882-F2)", () => {
+    const placedOn = [
+      {
+        key: LANDSCAPING_KEY,
+        value: {
+          ...landscaping,
+          otherExpenses: [{ description: "Childcare resource and referral service", amount: 400 }],
+        },
+      },
+    ];
+    const figures = childcareCreditFigures(base.facts, false, placedOn);
+    expect(figures.gap).toBeDefined();
+    expect(figures.lines).toBeUndefined();
+    expect(figures.expenditures).toEqual([]);
+  });
+
+  it("double-counted wages with Form 5884 are a gap on Form 8882 even when remaining deduction covers line 7 (8882-F1)", () => {
+    /*
+     * $60,000 wages: Form 5884 $10,000 qualified wages ($4,000 credit -> $56,000 left),
+     * Form 8882 $52,000 on wages ($13,000 credit <= $56,000, but $10,000 + $52,000 > $60,000).
+     */
+    const smallWages = { ...landscaping, expenses: { ...landscaping.expenses, wages: 60_000 } };
+    const wotc = [
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-1"), {
+        name: "A",
+        activityKey: LANDSCAPING_KEY,
+        targetedGroup: "snap",
+        hoursWorked: 500,
+        firstYearWages: 6_000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+      row("self_employment", makeWorkOpportunityEmployeeFactKey("emp-2"), {
+        name: "B",
+        activityKey: LANDSCAPING_KEY,
+        targetedGroup: "snap",
+        hoursWorked: 500,
+        firstYearWages: 4_000,
+      } satisfies WorkOpportunityEmployeeFactValue),
+    ];
+    const out = evaluate(factsWith({ [LANDSCAPING_KEY]: smallWages }, wotc));
+    expect(isGap(out.field("form-8882", L2))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(out.value("schedule-c", "0.line.26")).toBe(60_000 - 4_000);
+  });
+
+  it("facility_property asset also claimed by Form 8911 is a gap on Form 8882 (8882-F1)", () => {
+    const charger = row("other", "refueling_property.center-charger", {
+      description: "Childcare center EV charger",
+      address: "4410 Gattis School Road",
+      placedInServiceDate: "2025-06-16",
+      constructionBeganDate: "2022-06-01",
+      eligibleCensusTract: true,
+      censusTractGeoid: "48491020100",
+      cost: 20_000,
+      businessUsePercent: 100,
+      depreciationAsset: { activityKey: LANDSCAPING_KEY, asset: CHILDCARE_BUILDING },
+    } satisfies RefuelingPropertyFactValue);
+    const out = evaluate(factsWith({}, [charger]));
+    expect(isGap(out.field("form-8882", L1))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    // Only Form 8911's $6,000 credit (30% of $20,000) reduces the basis; Form 8882 takes nothing off.
+    expect(out.value("form-4562", BASIS)).toBe(160_000 - 6_000);
+  });
+
+  it("facility_property asset also claimed by Form 3468 or Form 8900 is a gap on Form 8882 (8882-F1)", () => {
+    const solar = row("other", "investment_credit.property.center-solar", {
+      facility: {
+        propertyType: "Geothermal",
+        constructionBegan: "2024-06-01",
+        placedInService: "2025-06-16",
+        netOutputUnder1Mw: "yes",
+        prevailingWage: "no",
+        domesticContent: "no",
+        energyCommunity: "no",
+        lowIncome: "no",
+      },
+      credit: {
+        part: "energy",
+        investment: { property: { section: "geothermal", basis: 40_000 } },
+      },
+      passive: false,
+      depreciationAsset: { activityKey: LANDSCAPING_KEY, asset: CHILDCARE_BUILDING },
+    } satisfies InvestmentCreditPropertyFactValue);
+    const out3468 = evaluate(factsWith({}, [solar]));
+    expect(isGap(out3468.field("form-8882", L1))).toBe(true);
+    expect(isGap(out3468.field("form-3800", COL_E))).toBe(true);
+
+    const track = row("self_employment", RAILROAD_TRACK_MAINTENANCE_KEY, {
+      businessKey: LANDSCAPING_KEY,
+      classIIOrIIIRailroad: true,
+      milesOwnedOrLeased: 2,
+      expenditures: 20_000,
+      capitalized: [{ amount: 20_000, asset: CHILDCARE_BUILDING }],
+    } satisfies RailroadTrackMaintenanceFactValue);
+    const out8900 = evaluate(factsWith({}, [track]));
+    expect(isGap(out8900.field("form-8882", L1))).toBe(true);
+    expect(isGap(out8900.field("form-3800", COL_E))).toBe(true);
+  });
+
+  it("Form 8911 not linked to the childcare asset does not block Form 8882 (8882-F1)", () => {
+    const charger = row("other", "refueling_property.other-charger", {
+      description: "Other EV charger",
+      address: "4410 Gattis School Road",
+      placedInServiceDate: "2025-06-16",
+      constructionBeganDate: "2022-06-01",
+      eligibleCensusTract: true,
+      censusTractGeoid: "48491020100",
+      cost: 20_000,
+      businessUsePercent: 100,
+      depreciationAsset: "none",
+    } satisfies RefuelingPropertyFactValue);
+    const out = evaluate(factsWith({}, [charger]));
+    expect(out.line(L7)).toBe(66_850);
+    expect(out.value("form-4562", BASIS)).toBe(160_000 - 40_000);
   });
 });

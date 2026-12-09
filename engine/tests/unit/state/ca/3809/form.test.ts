@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_NOL_KEYS,
   CA_TTA_KEYS,
   isCaPassiveCreditFactKey,
   type CaTtaBusinessFactValue,
@@ -244,12 +245,20 @@ describe("FTB 3809 gaps", () => {
     expect(run.side1("line.3b_nol_deduction_current_year")).toBe(23000);
   });
 
-  it("an NOL on FTB 3805V too is a gap on line 3b and Schedule CA line 9b3", () => {
-    const run = evaluate(base.facts, withDecision("decisions.scope.must_file_3805v", true));
-    expect(reasonOf(run.field("form-3809", "0.line.3b_nol_deduction_current_year"))).toMatch(
-      /FTB 3805V/,
-    );
-    expect(isGap(run.field("schedule-ca", NINE_B_THREE))).toBe(true);
+  it("computes together with FTB 3805V: line 3b flows to line 9b3 before FTB 3805V MTI and line 9b2", () => {
+    const facts = [
+      ...base.facts,
+      row(base, CA_NOL_KEYS.priorYearCarryovers, [
+        { yearOfLoss: 2018, type: "GEN", initialLoss: 30000, carryoverFrom2024: 15000 },
+      ]),
+    ];
+    const run = evaluate(facts);
+    expect(run.files("form-3805v")).toBe(true);
+    expect(run.side1("line.3b_nol_deduction_current_year")).toBe(23000);
+    expect(run.value("schedule-ca", NINE_B_THREE)).toBe(23000);
+    expect(run.value("form-3805v", "2.part2.6_modified_taxable_income")).toBe(210490);
+    expect(run.value("schedule-ca", "2.line.b9b2_subtractions")).toBe(15000);
+    expect(run.value("schedule-ca", "2.line.b10_subtractions")).toBe(38000);
   });
 
   it("a sales or use tax credit carryover is past its 10 years: a gap that reaches Form 540", () => {
@@ -288,12 +297,13 @@ describe("FTB 3809 gaps", () => {
     expect(typeof amti).toBe("number");
   });
 
-  it("a fourth Section B2 credit takes line 19; FTB 3801-CR still reads lines 16 to 18 only", () => {
+  it("a fourth Section B2 credit takes line 19 and flows to Form 540 line 45", () => {
     const facts = [...kirunaScenario.facts, ...ttaFactsFor(kirunaScenario)];
     const run = evaluate(facts, kirunaScenario.decisions);
     expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("210");
-    expect(typeof run.value("schedule-p", "3.part3.19_credit_code")).toBe("string");
-    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
+    expect(run.value("schedule-p", "3.part3.19_credit_code")).toBe("172");
+    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(false);
+    expect(typeof run.value("form-540", "line.45_schedule_p_credits")).toBe("number");
   });
 });
 
@@ -306,6 +316,7 @@ function ttaFactsFor(scenario: Scenario): TaxFactRow[] {
     row(scenario, CA_TTA_KEYS.business, { ...business, role: "investor" }),
     row(scenario, CA_TTA_KEYS.businessIncome, items),
     row(scenario, CA_TTA_KEYS.hiringCreditCarryover, 1000),
+    row(scenario, CA_TTA_KEYS.hiringCreditOriginationYear, 2016),
     row(scenario, CA_TTA_KEYS.salesUseTaxCreditCarryover, 0),
     row(scenario, CA_TTA_KEYS.nolCarryovers, { rows: [] }),
   ];

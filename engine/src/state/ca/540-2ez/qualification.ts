@@ -9,25 +9,36 @@
 
 import {
   BLINDNESS_KEYS,
+  CA_HOUSEHOLD_CREDITS_KEY,
   CA_PAYMENT_KEYS,
   CA_RESIDENCY,
   CA_RESIDENCY_DECISION_KEY,
+  CA_RETURN_AMOUNT_KEYS,
   isDividendFactKey,
   isInterestFactKey,
+  isStatutoryEmployeeW2,
   isW2FactKey,
+  readCaScheduleCaStatedAmounts,
+  SPOUSE_KEYS,
+  type CaHouseholdCreditsFactValue,
   type DividendFactValue,
   type InterestFactValue,
   type W2FactValue,
 } from "../../../facts/index.js";
+import { form5471Totals } from "../../../federal/5471/corporations.js";
+import { form5471DividendGap } from "../../../federal/5471/receivers.js";
 import { sum } from "../../../money.js";
 import {
   factsInCategory,
   filingStatusOf,
   num,
+  text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { ssn } from "../../../values.js";
 import { californiaWithholdingOtherForms } from "../540/withholding.js";
 import { asFullYearResident, FORMS_ONLY_WITH_540 } from "../540nr/californiaForms.js";
+import { resolveSchedulePInfo } from "../schedule-p/resolveInfo.js";
 
 /*
  * The forms that file with Form 540 only and that Form 540 2EZ still allows:
@@ -79,11 +90,18 @@ function paymentsReason(inputs: ResolverInputs): string | undefined {
     : undefined;
 }
 
-/* "Payments | Only withholding shown on federal Form(s) W-2 and 1099-R". */
+/* "Payments | Only withholding shown on federal Form(s) W-2 and 1099-R"; Form 592-B / 593 withholding rules out 2EZ. */
 function otherWithholdingReason(
   inputs: ResolverInputs,
   retirement: number | undefined,
 ): string | undefined {
+  const realEstateOrOther = sum(
+    num(inputs, CA_RETURN_AMOUNT_KEYS.withholding592B),
+    num(inputs, CA_RETURN_AMOUNT_KEYS.withholding593),
+  );
+  if (realEstateOrOther > 0) {
+    return "California withholding from Form 592-B or Form 593 cannot go on Form 540 2EZ (Payments: only W-2 and 1099-R withholding); file Form 540.";
+  }
   const other = sum(
     californiaWithholdingOtherForms(inputs),
     retirement === undefined ? 0 : -retirement,
@@ -93,21 +111,33 @@ function otherWithholdingReason(
     : undefined;
 }
 
-/* "You have income from a source outside of California": a W-2 whose state box names another state. */
+/*
+ * "You have income from a source outside of California" (line-9-total-wages::b01):
+ * a non-statutory W-2 whose state box names another state, or with box 1 > 0
+ * where box 15/16 is blank or box 16 is below box 1 (out-of-state wages).
+ */
 function otherStateWagesReason(inputs: ResolverInputs): string | undefined {
-  const otherState = factsInCategory(inputs, "wages")
+  const w2s = factsInCategory(inputs, "wages")
     .filter((row) => isW2FactKey(row.key))
-    .map((row) => (row.value as W2FactValue).box15?.trim().toUpperCase())
-    .some((state) => state !== undefined && state !== "" && !state.startsWith(CALIFORNIA));
+    .map((row) => row.value as W2FactValue)
+    .filter((w2) => !isStatutoryEmployeeW2(w2));
+  const otherState = w2s.some((w2) => {
+    const state = w2.box15?.trim().toUpperCase();
+    if (state !== undefined && state !== "" && !state.startsWith(CALIFORNIA)) return true;
+    if (sum(w2.box1) <= 0) return false;
+    return (
+      state === undefined || state === "" || w2.box16 === undefined || sum(w2.box16) < sum(w2.box1)
+    );
+  });
   return otherState
-    ? "A W-2 from another state is income from a source outside California; file Form 540 (line-9-total-wages::b01)."
+    ? "A W-2 with wages outside California (non-CA box 15, blank box 15/16, or box 16 below box 1) cannot use Form 540 2EZ; file Form 540 (line-9-total-wages::b01)."
     : undefined;
 }
 
 /*
  * Line 13: capital gain distributions only "if ... The federal Form 1099-DIV
  * does not have amounts in box 2b, 2c, or 2d"; line 11: exempt-interest
- * dividends may be a federal/state difference.
+ * dividends or Form 5471 CFC dividends may be a federal/state difference.
  */
 function dividendReason(inputs: ResolverInputs): string | undefined {
   const forms = factsInCategory(inputs, "investment_income")
@@ -116,8 +146,34 @@ function dividendReason(inputs: ResolverInputs): string | undefined {
   if (forms.some((form) => sum(form.box2b, form.box2d) > 0)) {
     return "A 1099-DIV with an amount in box 2b, 2c or 2d is a capital gain that Form 540 2EZ cannot report (line-13::b01).";
   }
-  return forms.some((form) => sum(form.box12) > 0)
-    ? "Exempt-interest dividends may be taxed by California and not federally, a difference Form 540 2EZ cannot report (line-11::b01)."
+  if (forms.some((form) => sum(form.box12) > 0)) {
+    return "Exempt-interest dividends may be taxed by California and not federally, a difference Form 540 2EZ cannot report (line-11::b01).";
+  }
+  const taxpayerSsn = text(inputs, "identity.ssn");
+  const spouseSsn = text(inputs, SPOUSE_KEYS.ssn);
+  const cfcDividendGap = form5471DividendGap(form5471Totals(inputs), {
+    filingStatus: filingStatusOf(inputs),
+    taxpayerSSN: taxpayerSsn === undefined ? undefined : ssn(taxpayerSsn),
+    spouseSSN: spouseSsn === undefined ? undefined : ssn(spouseSsn),
+  });
+  return cfcDividendGap !== undefined
+    ? "Form 5471 Schedule I reports foreign corporation dividends that Form 540 2EZ cannot report (line-11-total-dividend-income::b01); file Form 540."
+    : undefined;
+}
+
+/*
+ * Any stated Schedule CA (540) Part I addition or subtraction (lines 1b–1i, 2b,
+ * 3b, 4b, 5b, etc.) is a federal/state income or adjustment difference that
+ * Form 540 2EZ cannot report because Schedule CA does not file with it.
+ */
+function scheduleCaAdjustmentsReason(inputs: ResolverInputs): string | undefined {
+  const stated = readCaScheduleCaStatedAmounts(inputs.facts);
+  const partIEntry = [
+    ...Object.entries(stated.subtractions),
+    ...Object.entries(stated.additions),
+  ].find(([line, amount]) => !line.startsWith("p2_") && (amount ?? 0) !== 0);
+  return partIEntry !== undefined
+    ? `Stated Schedule CA (540) federal/state difference on line ${partIEntry[0]} cannot be reported on Form 540 2EZ; file Form 540.`
     : undefined;
 }
 
@@ -151,6 +207,18 @@ function interestReason(inputs: ResolverInputs): string | undefined {
  * test is needed today: a Tier 2 1099-R would come with that document's facts.
  */
 
+/* Form 540-only household credits (Joint Custody HOH code 170, Dependent Parent code 173, Senior HOH code 163). */
+function householdCreditsReason(inputs: ResolverInputs): string | undefined {
+  const household = inputs.factByKey.get(CA_HOUSEHOLD_CREDITS_KEY);
+  const claimed =
+    typeof household === "object" &&
+    household !== null &&
+    Object.values(household as CaHouseholdCreditsFactValue).some((value) => value === true);
+  return claimed
+    ? "This return claims a Form 540 household credit (Joint Custody HOH, Dependent Parent, or Senior HOH) that Form 540 2EZ cannot carry; file Form 540."
+    : undefined;
+}
+
 /*
  * A form that files with Form 540 only and that the return would need: each
  * is a credit, an income, a tax or an adjustment that Form 540 2EZ has no line
@@ -163,6 +231,9 @@ function formsOnly540Reason(inputs: ResolverInputs): string | undefined {
     ({ formId, resolve }) =>
       !ALLOWED_WITH_2EZ.has(formId) && resolve(resident).mustFile?.[formId]?.value === true,
   ).map(({ name }) => name);
+  if (resolveSchedulePInfo(resident).mustFile?.["schedule-p"]?.value === true) {
+    needed.push("Schedule P (540)");
+  }
   return needed.length > 0
     ? `This return needs ${needed.join(", ")}, which Form 540 2EZ cannot carry; file Form 540.`
     : undefined;
@@ -187,6 +258,8 @@ export function factQualification(
     otherStateWagesReason(inputs),
     dividendReason(inputs),
     interestReason(inputs),
+    scheduleCaAdjustmentsReason(inputs),
+    householdCreditsReason(inputs),
     formsOnly540Reason(inputs),
   ].filter((reason): reason is string => typeof reason === "string" && reason !== "waiting");
   return { reasons, waits: settled.includes("waiting") };

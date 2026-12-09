@@ -16,12 +16,17 @@ import { atLeast } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { highRoadClaimedByForm, highRoadFormLines } from "../3820/creditUsed.js";
+import { CAPITALIZED_SAFETY_GAP } from "../3820/deductionReduction.js";
 import { resolve3820Info } from "../3820/resolveInfo.js";
 import type { Figure4197 } from "./filingInfo.js";
 import { gapOf, isGap4197 } from "./lines.js";
 
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
+
+/* The own FTB 3820 files, so FTB 4197's CBIS row reports its line 6 and line 10a. */
+export const highRoadOwnFormFiles = (inputs: ResolverInputs): boolean =>
+  resolve3820Info(inputs).highRoadOwn !== undefined;
 
 /* The own form's line 6; 0 with no own FTB 3820, undefined while it waits. */
 export function highRoadGenerated(inputs: ResolverInputs): Figure4197 {
@@ -44,8 +49,17 @@ export function highRoadGenerated(inputs: ResolverInputs): Figure4197 {
  */
 export function deductionsLessHighRoad(deductions: Figure4197, inputs: ResolverInputs): Figure4197 {
   if (deductions === undefined || isGap4197(deductions)) return deductions;
+  const info = resolve3820Info(inputs);
+  if (info.highRoadOwn === undefined) return deductions;
   const credit = highRoadGenerated(inputs);
   if (credit === undefined || isGap4197(credit)) return credit;
+  if (
+    credit > 0 &&
+    info.highRoadOwn.safetyIncludesCapitalized === true &&
+    (info.highRoadOwn.safety ?? 0) > 0
+  ) {
+    return gapOf(CAPITALIZED_SAFETY_GAP);
+  }
   return atLeast(0, deductions - credit);
 }
 

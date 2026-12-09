@@ -227,6 +227,8 @@ export interface BusinessFactValue {
   otherIncomeGap?: string;
   /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
   methodChangeHold?: MethodChangeHold;
+  /* Never stated: a declined wage-credit form (Form 5884) holds line 26 and lines that sum it (federal/5884/declined.ts). */
+  wageCreditGap?: string;
   /*
    * Never stated: when a Form 4797 sale names this business, the most its
    * sales can lose, and whether one is real property that can be the home

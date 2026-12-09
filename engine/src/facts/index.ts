@@ -120,6 +120,7 @@ export * from "./kinds/dependents.js";
 export * from "./kinds/dependentStatus.js";
 export * from "./kinds/depreciation.js";
 export * from "./kinds/differentialWage.js";
+export * from "./kinds/differentialWageGap.js";
 export * from "./kinds/disabledAccess.js";
 export * from "./kinds/disasterRetirement.js";
 export * from "./kinds/disclosureStatement.js";

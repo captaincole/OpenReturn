@@ -6,7 +6,7 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 
 /* One Form 926: one transferee foreign corporation and the property given to it. */
 export interface Form926Copy {
-  /* The transfer fact; absent when the decision files the form with none. */
+  /* The transfer fact; absent when the decision or an unmatched GRA files the form with none. */
   key?: string;
   owner: ForeignCorporationTransferOwner;
   answers?: ForeignCorporationTransferAnswers;

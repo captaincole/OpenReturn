@@ -155,12 +155,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-ca.0.line.b3_federal": 174000,
       // Line 3 . Column C. Additions.
       "schedule-ca.0.line.b3_additions": 30000,
-      // Line 5. Column C. Additions.
-      "schedule-ca.0.line.b5_additions": 1251,
       // Line 10. Total. Add Section A, line 1z through line 7a, and Section B, line 1 through line
       "schedule-ca.2.line.b10_federal": 174000,
       // Line 10. Column C. Additions.
-      "schedule-ca.2.line.b10_additions": 31251,
+      "schedule-ca.2.line.b10_additions": 30000,
       // Line 15. Deductible part of self-employment tax. See instructions. Column A. Federal Amoun
       "schedule-ca.2.line.c15_federal": 12293,
       // Line 26. Add line 11 through line 23 and line 25 in columns A, B, and C. See instructions.
@@ -168,7 +166,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 27. Total. Subtract line 26 from line 10 in columns A, B, and C. See instructions. Co
       "schedule-ca.3.line.c27_federal": 161707,
       // Line 27. Column C. Additions.
-      "schedule-ca.3.line.c27_additions": 31251,
+      "schedule-ca.3.line.c27_additions": 30000,
       // Line 30. Enter the larger of the amount on line 29 or your standard deduction shown below:
       "schedule-ca.5.page2.total_itemized_30_standard_or_itemized": 5706,
     },
@@ -180,33 +178,33 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 14 . Total Adjustments and Preferences. Combine line 1 through line 13 .
       "schedule-p.0.line.14_total_adjustments_preferences": 5706,
       // Line 15 . Enter taxable income from Form 540, line 19 . See instructions.
-      "schedule-p.0.line.15_taxable_income": 187252,
+      "schedule-p.0.line.15_taxable_income": 186001,
       // Line 19 . Combine line 14 through line 18 .
-      "schedule-p.1.line.19_combine_lines_14_through_18": 192958,
+      "schedule-p.1.line.19_combine_lines_14_through_18": 191707,
       // Line 21 . Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/Re
-      "schedule-p.1.line.21_alternative_minimum_taxable_income": 192958,
+      "schedule-p.1.line.21_alternative_minimum_taxable_income": 191707,
       // Part 2 . Line 22 . Exemption Amount. (If this schedule is for a certain child under age 24
       "schedule-p.1.line.22_exemption_amount": 92749,
       // Line 23 . Subtract line 22 from line 21 . If zero or less, enter 0 . See instructions.
-      "schedule-p.1.line.23_amti_less_exemption": 100209,
+      "schedule-p.1.line.23_amti_less_exemption": 98958,
       // Line 24 . Tentative Minimum Tax. Multiply line 23 by 7.0% (.07)
-      "schedule-p.1.line.24_tentative_minimum_tax": 7015,
+      "schedule-p.1.line.24_tentative_minimum_tax": 6927,
       // Line 25 . Regular tax before credits from Form 540, line 31 .
-      "schedule-p.1.line.25_regular_tax_before_credits": 13853,
+      "schedule-p.1.line.25_regular_tax_before_credits": 13737,
       // Part 3 . Line 1 . Enter the amount from Form 540, line 35 .
-      "schedule-p.1.part3.1_tax_from_form_540_line_35": 13700,
+      "schedule-p.1.part3.1_tax_from_form_540_line_35": 13584,
       // Line 2 . Enter the tentative minimum tax from Part 2, line 24 .
-      "schedule-p.1.part3.2_tentative_minimum_tax": 7015,
+      "schedule-p.1.part3.2_tentative_minimum_tax": 6927,
       // Section A. Line 3 . Subtract line 2 from line 1 . If zero or less enter 0 and see instruct
-      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 6685,
+      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 6657,
       // Line 6 . Column A. Credit amount.
       "schedule-p.2.part3.6_credit_amount_col_a": 33251,
       // Line 6 . Column B*. Credit used this year. *If the taxpayer is subject to the business cre
-      "schedule-p.2.part3.6_credit_used_col_b": 6685,
+      "schedule-p.2.part3.6_credit_used_col_b": 6657,
       // Line 6 . Column D. Credit carryover.
-      "schedule-p.2.part3.6_credit_carryover_col_d": 26566,
+      "schedule-p.2.part3.6_credit_carryover_col_d": 26594,
       // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
-      "schedule-p.2.part3.11_tax_balance_col_c": 7015,
+      "schedule-p.2.part3.11_tax_balance_col_c": 6927,
     },
   },
   "form-3831": {
@@ -220,9 +218,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 4. Total available credit. Add line 1 through line 3.
       "form-3831.0.line.4_total_available_credit": 33251,
       // Line 5a. Credit claimed. Enter the amount of the credit claimed on the current year tax re
-      "form-3831.0.line.5a_credit_claimed": 6685,
+      "form-3831.0.line.5a_credit_claimed": 6657,
       // Line 6. Credit carryover available for future years. Add lines 5a, 5b, and 5c, subtract th
-      "form-3831.0.line.6_credit_carryover_future_years": 26566,
+      "form-3831.0.line.6_credit_carryover_future_years": 26594,
       // Line 1. (b) Actual Hours Worked (in the taxable year) (1).
       "form-3831.2.worksheet1.1_row1_hours_worked_col_b": 2150,
       // Line 1. (c) Amount of Credit (See chart above to determine the amount) (1).
@@ -262,29 +260,29 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 15. Subtract line 14 from line 13. If less than zero, enter the result in parentheses
       "form-540.line.15_ca_agi_before_additions": 161707,
       // Line 16. California adjustments – additions. Enter the amount from Schedule CA (540), Part
-      "form-540.line.16_ca_adjustments_additions": 31251,
+      "form-540.line.16_ca_adjustments_additions": 30000,
       // Line 17. California adjusted gross income. Combine line 15 and line 16.
-      "form-540.line.17_ca_agi": 192958,
+      "form-540.line.17_ca_agi": 191707,
       // Line 18. Enter the larger of your California itemized deductions from Schedule CA (540), P
       "form-540.line.18_deductions": 5706,
       // Line 19. Subtract line 18 from line 17. This is your taxable income. If less than zero, en
-      "form-540.line.19_taxable_income": 187252,
+      "form-540.line.19_taxable_income": 186001,
       // Line 31. Tax amount.
-      "form-540.line.31_tax_amount": 13853,
+      "form-540.line.31_tax_amount": 13737,
       // Line 32. Exemption credits. Enter the amount from line 11. If your federal adjusted gross
       "form-540.line.32_exemption_credits": 153,
       // Line 33. Subtract line 32 from line 31. If less than zero, enter 0.
-      "form-540.line.33_tax_after_exemption_credits": 13700,
+      "form-540.line.33_tax_after_exemption_credits": 13584,
       // Line 35. Add line 33 and line 34.
-      "form-540.line.35_total_tax_after_credits": 13700,
+      "form-540.line.35_total_tax_after_credits": 13584,
       // Line 43. Enter credit amount
-      "form-540.line.43_credit_amount": 6685,
+      "form-540.line.43_credit_amount": 6657,
       // Line 47. Add line 40 through line 46. These are your total credits.
-      "form-540.line.47_total_credits": 6685,
+      "form-540.line.47_total_credits": 6657,
       // Line 48. Subtract line 47 from line 35. If less than zero, enter 0.
-      "form-540.line.48_tax_after_credits": 7015,
+      "form-540.line.48_tax_after_credits": 6927,
       // Line 64. Add line 48, line 61, line 62, and line 63. This is your total tax.
-      "form-540.line.64_total_tax": 7015,
+      "form-540.line.64_total_tax": 6927,
       // Line 72. 2025 California estimated tax and other payments. See instructions.
       "form-540.line.72_ca_estimated_tax_payments": 9000,
       // Line 78. Add line 71 through line 77. These are your total payments. See instructions.
@@ -294,11 +292,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 95. Payments after Individual Shared Responsibility penalty. If line 93 is more than
       "form-540.line.95_payments_after_isr_penalty": 9000,
       // Line 97. Overpaid tax. If line 95 is more than line 64, subtract line 64 from line 95.
-      "form-540.line.97_overpaid_tax": 1985,
+      "form-540.line.97_overpaid_tax": 2073,
       // Line 99. Overpaid tax available this year. Subtract line 98 from line 97.
-      "form-540.line.99_overpaid_tax_available": 1985,
+      "form-540.line.99_overpaid_tax_available": 2073,
       // Refund and Direct Deposit. Line 115. Refund or no amount due. Subtract the sum of line 110
-      "form-540.line.115_refund_or_no_amount_due": 1985,
+      "form-540.line.115_refund_or_no_amount_due": 2073,
     },
   },
 };

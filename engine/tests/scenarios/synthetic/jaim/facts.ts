@@ -119,6 +119,7 @@ export const employees: HealthCreditEmployee[] = [
 export const healthCredit: SmallEmployerHealthCreditFactValue = {
   activityKey: COMPANY_KEY,
   shopCoverage: true,
+  qualifyingArrangement: true,
   marketplaceIdentifier: "TX-SHOP-48453-0192",
   employmentTaxEin: "00-0008941",
   creditClaimedBefore2024: false,

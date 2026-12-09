@@ -7,6 +7,7 @@
  */
 
 import type { ForeignCorporationShareholderIncome } from "../../facts/index.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import {
   amountAfterYes,
   amountOf,
@@ -16,11 +17,27 @@ import {
   type Bindings,
   type Fn,
 } from "./copy.js";
+import type { Form5471Copy } from "./corporations.js";
 import { filerName, filerSsn } from "./printed.js";
 
 type Income = ForeignCorporationShareholderIncome;
 
 const scheduleIOf = (info: Parameters<Fn>[1]) => completedCopy(info, "scheduleI", ["schedule_i"]);
+
+/*
+ * Item H shareholders on a Category 4, 5a, or 5b filing each need a separate
+ * Schedule I ("A separate Schedule I must be filed for each person described
+ * in Category 4, 5a, or 5b", irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b01),
+ * which the engine does not print (5471-F6).
+ */
+function itemHShareholderGap(copy: Form5471Copy): Unsupported | undefined {
+  const named = (copy.fact.otherFilers ?? []).find((person) => person.shareholder === true);
+  return named === undefined
+    ? undefined
+    : unsupported(
+        `Form 5471 for ${copy.fact.name} lists shareholder ${named.name} in item H; a separate Schedule I must be filed for each Category 4, 5a, or 5b shareholder listed in item H (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b01), which the engine does not print.`,
+      );
+}
 
 const fromIncome =
   (pick: (income: Income) => unknown): Fn =>
@@ -56,9 +73,17 @@ const YES_NO_LINES: ReadonlyArray<[string, keyof Income]> = [
 function lineBindings(): Bindings {
   const out: Record<string, Fn> = {};
   for (const [stem, line] of AMOUNT_LINES) {
-    out[`5.schedule_i.${stem}`] = fromIncome((income) =>
-      amountOf(income[line] as number | undefined),
-    );
+    out[`5.schedule_i.${stem}`] =
+      line === "otherSubpartFIncome"
+        ? (_, info) => {
+            const copy = scheduleIOf(info);
+            if (copy?.fact.shareholderIncome === undefined) return undefined;
+            if (info.form5471BoycottSubpartFGap !== undefined) {
+              return info.form5471BoycottSubpartFGap as never;
+            }
+            return amountOf(copy.fact.shareholderIncome.otherSubpartFIncome) as never;
+          }
+        : fromIncome((income) => amountOf(income[line] as number | undefined));
   }
   for (const [stem, line] of YES_NO_LINES) {
     out[`5.schedule_i.${stem}_yes`] = fromIncome((income) => yesBox(income[line] as boolean));
@@ -81,11 +106,13 @@ const line6: Fn = (_, info) => {
 export const incomeBindings: Bindings = {
   "5.schedule_i.us_shareholder_name": (_, info) => {
     const copy = scheduleIOf(info);
-    return copy === undefined ? undefined : filerName(copy, info);
+    if (copy === undefined) return undefined;
+    return (itemHShareholderGap(copy) ?? filerName(copy, info)) as never;
   },
   "5.schedule_i.us_shareholder_identifying_number": (_, info) => {
     const copy = scheduleIOf(info);
-    return copy === undefined ? undefined : filerSsn(copy, info);
+    if (copy === undefined) return undefined;
+    return (itemHShareholderGap(copy) ?? filerSsn(copy, info)) as never;
   },
   "5.schedule_i.1a_section_964e4_dividend_income": () => undefined,
   ...lineBindings(),

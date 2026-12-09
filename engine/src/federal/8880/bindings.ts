@@ -72,7 +72,7 @@ export function register(): void {
       ...columnBindings(),
       // MANUAL EDIT: irs-8880-form-2025::sec::line-7::b01; a column that waits keeps it blank.
       "0.line.7_total_line_6": (_, info) => line7Of(info),
-      // MANUAL EDIT: Form 1040 line 11a; blank when line 7 is zero (stop).
+      // MANUAL EDIT: Form 1040 line 11a plus Form 4563 line 15 and Puerto Rico excluded income (Form 2555 is a gap); blank when line 7 is zero (stop).
       "0.line.8_adjusted_gross_income": (form, info) => line8Of(form, info),
       // MANUAL EDIT: the table's digit after "0."; "0" prints, then the form stops.
       "0.line.9_applicable_decimal_amount": (form, info) => {

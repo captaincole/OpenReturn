@@ -45,7 +45,7 @@ const question = (yesField: string, noField: string, pick: YesNoQuestion): Bindi
 
 /* "Answer only if the FDE made its election to be treated as disregarded from its owner during the tax year" (irs-8858-face-2025::sec::face-page-2::b03). */
 const line3: YesNoQuestion = (answers, copy) =>
-  electedThisYear(copy.entity) ? answers.lossClaimedOnElection : undefined;
+  electedThisYear(copy.entity, copy.period) ? answers.lossClaimedOnElection : undefined;
 
 /* Lines 7 and 8: only a filer through a CFC or a CFP (irs-8858-inst-2025::sec::lines-7-and-8::b01). */
 const baseErosion =

@@ -9,9 +9,11 @@ import type {
   AdvancedManufacturingInvestment,
   CleanElectricityInvestment,
   CoalGasificationInvestment,
+  FacilityCapacity,
   InvestmentCreditFacility,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
+import type { Unsupported } from "../../types.js";
 import { yesNo } from "./cells.js";
 import {
   answersLines7And8,
@@ -19,9 +21,12 @@ import {
   financingLines,
   FIRST_DAY_2026,
   INCREASED_RATE,
+  LOW_INCOME_CAPACITY_LIMIT_KW,
   percentText,
   ratioText,
+  storageBelowMinimumKwh,
   times,
+  totalAcCapacityKw,
   WAITING,
   type Waiting,
 } from "./lines.js";
@@ -111,19 +116,62 @@ export function advancedManufacturingLines(
   };
 }
 
+/* IRC § 48E(j) / 2025 Instructions for Form 3468 Part V line 1b: flat 30% fuel cell rate requires construction after 2026. */
+export const FUEL_CELL_48E_CUTOFF = "2026-12-31";
+
+const FUEL_CELL_48E_GAP =
+  "Part V line 1b flat 30% rate for qualified fuel cell property under section 48E(j) applies only when construction begins after 2026 (irs-3468-inst-2025::sec::line-1b-3::b02; P.L. 119-21 after 2025).";
+
+const DC_OTHER_LOW_INCOME_GAP =
+  "Part V Section A low-income communities bonus requires maximum net output under 5 MW ac (IRC § 48E(h)(2)(A)(ii); 26 CFR § 1.48E(h)-1(b)(1)(ii)): the 'other' facility states DC capacity only, so AC output cannot be verified against the 5 MW ac cap.";
+
+const makeGap = (reason: string): Unsupported => ({ ok: false, reason, unsupported: true });
+
+/* Sum of all stated Part I line 12a(i), 12b, and 12c(ii) capacities, or undefined when none is stated. */
+function totalStatedCapacityKw(capacity: FacilityCapacity | undefined): number | undefined {
+  if (capacity === undefined) return undefined;
+  const values: number[] = [];
+  if (capacity.solar !== undefined) values.push(capacity.solar.dcKw);
+  if (capacity.windAcKw !== undefined) values.push(capacity.windAcKw);
+  if (capacity.other !== undefined) values.push(capacity.other.kw);
+  if (values.length === 0) return undefined;
+  return values.reduce((total, value) => total + value, 0);
+}
+
 /* Part V Section A line 1b for qualified fuel cell property: "Enter 30% ... no other increases" (line-1b-3::b02). */
 function facilityLines(
   basis: number,
   investment: CleanElectricityInvestment,
   facility: InvestmentCreditFacility,
-): { lines: Lines; amount: number } | Waiting {
+): { lines: Lines; amount: number; gap?: string } | Waiting {
   if (investment.fuelCell === true) {
+    if (facility.constructionBegan <= FUEL_CELL_48E_CUTOFF) {
+      const gap = makeGap(FUEL_CELL_48E_GAP);
+      return {
+        lines: { "1a": basis, "1b": gap, "1c": gap, "2": gap },
+        amount: 0,
+        gap: FUEL_CELL_48E_GAP,
+      };
+    }
     const base = rateAndProduct(basis, INCREASED_RATE, "1b", "1c");
     return { lines: { "1a": basis, ...base.lines, "2": base.amount }, amount: base.amount };
   }
   const capacity = facility.capacity;
-  const kw = capacity?.solar?.dcKw ?? capacity?.windAcKw ?? capacity?.other?.kw;
-  const acKw = capacity?.solar?.acKw ?? capacity?.windAcKw ?? capacity?.other?.kw;
+  const kw = totalStatedCapacityKw(capacity);
+  const acKw = totalAcCapacityKw(capacity);
+  const hasLowIncomeAllocation = facility.lowIncome !== undefined && facility.lowIncome !== "no";
+  if (
+    hasLowIncomeAllocation &&
+    capacity?.other?.current === "dc" &&
+    (acKw === undefined || acKw < LOW_INCOME_CAPACITY_LIMIT_KW)
+  ) {
+    const gap = makeGap(DC_OTHER_LOW_INCOME_GAP);
+    return {
+      lines: { "1a": basis, "1h": gap, "1n": gap, "2": gap },
+      amount: 0,
+      gap: DC_OTHER_LOW_INCOME_GAP,
+    };
+  }
   const lowIncome = lowIncomeBlock(basis, facility, { kw, acKw }, investment.allocatedCapacityKw, [
     "1h",
     "1i",
@@ -142,6 +190,9 @@ function facilityLines(
 
 /* Section B (face-part-v-2::b01): the storage technology's rate and bonuses; line 4 adds them. */
 function storageLines(basis: number, facility: InvestmentCreditFacility) {
+  if (storageBelowMinimumKwh(facility)) {
+    return { lines: { "3a": basis, "3b": "0", "3c": 0, "4": 0 }, amount: 0 };
+  }
   const base = rateAndProduct(basis, baseRate(facility), "3b", "3c");
   const result = joined([base, bonusLines(basis, facility, ["3d", "3e", "3f", "3g"])], "4");
   return { lines: { "3a": basis, ...result.lines }, amount: result.total };
@@ -159,16 +210,23 @@ export function cleanElectricityLines(
   if (!answersLines7And8(facility) || !answersBonuses(facility)) return WAITING;
   const lines: Lines = {};
   const amounts: number[] = [];
+  let gapReason: string | undefined;
   if (investment.facilityBasis !== undefined) {
     const sectionA = facilityLines(investment.facilityBasis, investment, facility);
     if (sectionA === WAITING) return WAITING;
     Object.assign(lines, sectionA.lines);
     amounts.push(sectionA.amount);
+    if (sectionA.gap !== undefined) gapReason = sectionA.gap;
   }
   if (investment.storageBasis !== undefined) {
     const sectionB = storageLines(investment.storageBasis, facility);
     Object.assign(lines, sectionB.lines);
     amounts.push(sectionB.amount);
+  }
+  if (gapReason !== undefined) {
+    const gap = makeGap(gapReason);
+    Object.assign(lines, { "5": gap, "7": gap, "8": gap, "11": gap });
+    return { lines, total: 0, gap: gapReason };
   }
   const line5 = sum(...amounts);
   let line7 = line5;

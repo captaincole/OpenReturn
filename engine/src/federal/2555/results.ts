@@ -71,7 +71,10 @@ export function line44Of(
     (each) => each.exclusion?.selfEmployment === "included",
   );
   if (included.length > 1) return unsupported(TWO_SELF_EMPLOYED);
-  const seDeduction = numberOrBlank(form[SELF_EMPLOYMENT_DEDUCTION]);
+  const rawSeDeduction = form[SELF_EMPLOYMENT_DEDUCTION];
+  const seDeduction =
+    numberOrBlank(rawSeDeduction) ??
+    (info.mustFile?.["schedule-se"]?.value === false ? 0 : undefined);
   if (seDeduction === undefined) return undefined;
   return line44Amount(lines.line43, lines.line27, lines.relatedDeductions + seDeduction);
 }

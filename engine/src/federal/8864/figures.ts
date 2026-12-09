@@ -9,6 +9,7 @@
 import {
   k1AgriBiodieselStatements,
   readAgriBiodieselFacts,
+  statedAgriBiodieselStatements,
   type AgriBiodieselProductionFact,
 } from "../../facts/kinds/agriBiodiesel.js";
 import { statedBusinessesOnReturn, type BusinessFactValue } from "../../facts/kinds/business.js";
@@ -52,19 +53,11 @@ export interface AgriBiodieselFigures {
   gapBusinessKeys: string[];
   /* The production facts of an eligible producer, with or without their business. */
   eligibleKeys: string[];
-  /* More than one source of agri-biodiesel together pass a limit (COMBINED_LIMIT_GAP). */
+  /* Agri-biodiesel source(s) pass the 15M-gallon or 60M-gallon capacity limit. */
   combinedLimitsExceeded: boolean;
+  /* Why a pass-through agri-biodiesel statement cannot be figured when limits are exceeded. */
+  passThroughLimitsGap?: string;
 }
-
-/*
- * "To claim the small agri-biodiesel producer credit, all producers must be
- * registered with the IRS"; an eligible producer has "at all times during the
- * tax year ... a productive capacity for agri-biodiesel not in excess of 60
- * million gallons" (irs-8864-inst-2025::sec::qualified-agri-biodiesel-production::b02).
- */
-const isEligible = (fact: AgriBiodieselProductionFact) =>
-  fact.value.registeredOnForm637 &&
-  fact.value.productiveCapacityGallons <= PRODUCTIVE_CAPACITY_LIMIT_GALLONS;
 
 const gallonsOf = (fact: AgriBiodieselProductionFact["value"]) =>
   fact.gallonsBeforeJuly + fact.gallonsAfterJune;
@@ -106,21 +99,37 @@ function cleanFuelBiodieselBeforeJuly(facts: ReadonlyArray<FactRow>): boolean {
 }
 
 export const COMBINED_LIMIT_GAP =
-  "The return has agri-biodiesel from more than one source (its own production and K-1 statements), and together they pass 15 million gallons or 60 million gallons of productive capacity. The limits apply at the partner level too (irs-8864-inst-2025::sec::line-10::b01), and the instructions do not say how the sources are counted together.";
+  "The return's agri-biodiesel sources together pass 15 million gallons or 60 million gallons of productive capacity. The limits apply at the partner or similar level too (section 40A(e)(3); irs-8864-inst-2025::sec::line-10::b01), and the instructions do not say how the sources are counted together.";
 
-/* The sources of agri-biodiesel together pass a limit the engine cannot apply. */
-function combinedLimitsExceededOf(
+export const SINGLE_PASS_THROUGH_LIMIT_GAP =
+  "The pass-through agri-biodiesel statement reports more than 15 million gallons of production or more than 60 million gallons of productive capacity; the limits apply at the partner or similar level too (section 40A(e)(3); irs-8864-inst-2025::sec::line-10::b01).";
+
+/*
+ * Check all agri-biodiesel sources against the 15M/60M limits: every own
+ * business on the return counts its productive capacity (section 40A(e)(1)-(2)),
+ * only eligible own businesses count their claimed gallons, and every K-1 or
+ * stated pass-through agri-biodiesel statement counts both (section 40A(e)(3)).
+ */
+function limitsStatusOf(
   facts: ReadonlyArray<FactRow>,
-  eligible: AgriBiodieselProductionFact[],
-): boolean {
-  const sources = [
-    ...eligible.map((fact) => ({
-      gallons: gallonsOf(fact.value),
-      productiveCapacityGallons: fact.value.productiveCapacityGallons,
-    })),
+  onReturn: AgriBiodieselProductionFact[],
+  eligibleKeys: ReadonlySet<string>,
+): { combinedLimitsExceeded: boolean; passThroughLimitsGap?: string } {
+  const ownSources = onReturn.map((fact) => ({
+    gallons: eligibleKeys.has(fact.key) ? gallonsOf(fact.value) : 0,
+    productiveCapacityGallons: fact.value.productiveCapacityGallons,
+  }));
+  const passThroughSources = [
     ...k1AgriBiodieselStatements(facts),
+    ...statedAgriBiodieselStatements(facts),
   ];
-  return !withinCombinedLimits(sources);
+  const sources = [...ownSources, ...passThroughSources];
+  if (withinCombinedLimits(sources)) return { combinedLimitsExceeded: false };
+  const singlePassThrough = ownSources.length === 0 && passThroughSources.length === 1;
+  return {
+    combinedLimitsExceeded: true,
+    passThroughLimitsGap: singlePassThrough ? SINGLE_PASS_THROUGH_LIMIT_GAP : COMBINED_LIMIT_GAP,
+  };
 }
 
 /* Why lines 7 to 9 cannot be figured; undefined when they can (or when there is no production). */
@@ -151,13 +160,30 @@ export function agriBiodieselFigures(
   const spouseKeys = new Set(stated.spouseKeys);
   const businesses = new Map(stated.businesses.map((business) => [business.key, business.value]));
   const onReturn = productions.filter((fact) => !spouseKeys.has(fact.value.businessKey));
+  /*
+   * "To claim the small agri-biodiesel producer credit, all producers must be
+   * registered with the IRS"; an eligible producer has "at all times during the
+   * tax year ... a productive capacity for agri-biodiesel not in excess of 60
+   * million gallons" (irs-8864-inst-2025::sec::qualified-agri-biodiesel-production::b02;
+   * section 40A(e)(1)-(2)), summed across all of the taxpayer's own businesses.
+   */
+  const ownCapacity = sum(...onReturn.map((fact) => fact.value.productiveCapacityGallons));
+  const ownWithinCapacity = ownCapacity <= PRODUCTIVE_CAPACITY_LIMIT_GALLONS;
+  const isEligible = (fact: AgriBiodieselProductionFact) =>
+    ownWithinCapacity && fact.value.registeredOnForm637;
   const eligible = onReturn.filter(isEligible);
-  const combinedLimitsExceeded = combinedLimitsExceededOf(facts, eligible);
+  const eligibleKeySet = new Set(eligible.map((fact) => fact.key));
+  const { combinedLimitsExceeded, passThroughLimitsGap } = limitsStatusOf(
+    facts,
+    onReturn,
+    eligibleKeySet,
+  );
   const base = {
     ineligibleKeys: onReturn.filter((fact) => !isEligible(fact)).map((fact) => fact.key),
     malformedKeys,
     eligibleKeys: eligible.map((fact) => fact.key),
     combinedLimitsExceeded,
+    passThroughLimitsGap,
   };
   const gap = linesGap(facts, eligible, businesses, combinedLimitsExceeded);
   const withBusiness = eligible.flatMap((fact) => {
@@ -189,7 +215,7 @@ export function agriBiodieselFigures(
 /*
  * Each business's part of line 9, by business fact key: "Include this amount
  * in income, under 'other income'" (irs-8864-inst-2025::sec::line-9::b01), on
- * Schedule C line 6 (the DECISION in resolveInfo.ts). Empty while a gap stops
+ * Schedule C line 6 (the DECISION in receivers.ts). Empty while a gap stops
  * the lines: Schedule C line 6 of those businesses is then a gap (receivers.ts).
  */
 export function agriBiodieselIncomeByBusiness(

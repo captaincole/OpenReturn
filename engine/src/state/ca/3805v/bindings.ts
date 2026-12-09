@@ -1,7 +1,7 @@
 /* FTB 3805V rules, written by hand from ca-3805v-inst-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { formatDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { isUnsupportedResult } from "../3801/context.js";
@@ -196,7 +196,7 @@ export function form3805VBindings(): Bindings {
     partII[fieldId] = from(partIILinesOf, (lines) => lines[line as keyof typeof lines]);
   });
   return {
-    "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+    "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
     "0.header.ssn": (_, info) => info.taxpayerSSN,
     // FEIN: an estate or trust's number; the engine prepares individual returns.
     "0.header.fein": () => undefined,

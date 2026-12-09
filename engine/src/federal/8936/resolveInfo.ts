@@ -2,13 +2,28 @@ import {
   CLEAN_VEHICLE_KEYS,
   PRIOR_YEAR_KEYS,
   getCleanVehicleFacts,
+  getPuertoRicoResidence,
   type CleanVehicleFact,
   type CleanVehicleK1Credits,
   type CleanVehiclePriorYearAdditions,
 } from "../../facts/index.js";
-import { missingInputs, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { statedBusinessesOnReturn } from "../../facts/kinds/business.js";
+import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
+import {
+  filingStatusOf,
+  missingInputs,
+  num,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
 import type { FilingStatus } from "../../values.js";
+import {
+  linkedCleanVehicleSection179,
+  type CleanVehicleSection179Activity,
+  type CleanVehicleSection179Result,
+} from "../4562/cleanVehicleSection179.js";
 import { TAX_YEAR_PREFIX, passesLines5To7 } from "../8936-schedule-a/lines.js";
+import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import type { CleanVehicleAnswers, Form8936FilingInfo } from "./filingInfo.js";
 import { FILING_STATUS_CODES } from "./lines.js";
 
@@ -23,7 +38,8 @@ function answersOf(inputs: ResolverInputs): CleanVehicleAnswers {
     status2024: isFilingStatus(status) ? status : undefined,
     additions2024: inputs.factByKey.get(CLEAN_VEHICLE_KEYS.priorYearMagiAdditions) as
       CleanVehiclePriorYearAdditions | undefined,
-    puertoRicoExcluded2025: num(inputs, CLEAN_VEHICLE_KEYS.puertoRicoExcludedIncome),
+    // Line 1b: the Puerto Rico residence fact's excluded income, as Schedule 8812 line 2a reads it.
+    puertoRicoExcluded2025: getPuertoRicoResidence(inputs.facts)?.excludedIncome,
     claimableAsDependent: typeof dependent === "boolean" ? dependent : undefined,
     k1Credits: inputs.factByKey.get(CLEAN_VEHICLE_KEYS.k1Credits) as
       CleanVehicleK1Credits | undefined,
@@ -35,6 +51,7 @@ const transfers = (vehicle: CleanVehicleFact) => (vehicle.value.creditTransferre
 /* A new or previously owned vehicle that is not resold reaches Part I (Schedule A lines 8c, 13b). */
 const reachesMagiTest = (vehicle: CleanVehicleFact) =>
   vehicle.value.kind !== "commercial" &&
+  vehicle.value.vin.trim() !== "" &&
   passesLines5To7(vehicle.value) &&
   vehicle.value.resoldWithin30Days === false;
 
@@ -106,6 +123,33 @@ export function cleanVehicleBusinessCredit(inputs: ResolverInputs): boolean {
   );
 }
 
+function commercialSection179Of(
+  inputs: ResolverInputs,
+  vehicles: readonly CleanVehicleFact[],
+): { byKey: Record<string, CleanVehicleSection179Result>; waitingKeys: string[] } {
+  const commercial = vehicles.filter(
+    (vehicle) =>
+      vehicle.value.kind === "commercial" &&
+      vehicle.value.vin.trim() !== "" &&
+      passesLines5To7(vehicle.value) &&
+      !transfers(vehicle),
+  );
+  if (commercial.length === 0) return { byKey: {}, waitingKeys: [] };
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  const activities: CleanVehicleSection179Activity[] = [
+    ...statedBusinessesOnReturn(inputs.facts, joint).businesses,
+    ...statedRentalsOnReturn(inputs.facts, joint).properties,
+  ];
+  const byKey: Record<string, CleanVehicleSection179Result> = {};
+  const waitingKeys: string[] = [];
+  for (const vehicle of commercial) {
+    const result = linkedCleanVehicleSection179(vehicle.key, vehicle.value, activities);
+    byKey[vehicle.key] = result;
+    if (result.kind === "waits") waitingKeys.push(result.missingKey);
+  }
+  return { byKey, waitingKeys };
+}
+
 /*
  * Who files: a taxpayer with a clean vehicle placed in service in 2025, and
  * always one who transferred the credit to the dealer
@@ -128,12 +172,25 @@ export function resolve8936Info(inputs: ResolverInputs): Form8936FilingInfo {
     ],
   });
   const filed = { mustFile: { "form-8936": mustFile } };
-  if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8936": [] } };
+  if (mustFile.value !== true) {
+    const k1Credits = inputs.factByKey.get(CLEAN_VEHICLE_KEYS.k1Credits) as
+      CleanVehicleK1Credits | undefined;
+    return {
+      ...filed,
+      missingInputs: { "form-8936": [] },
+      ...(k1Credits ? { cleanVehicleAnswers: { k1Credits } } : {}),
+    };
+  }
   const answers = answersOf(inputs);
+  const section179 = commercialSection179Of(inputs, vehicles);
+  const asked = [...missingInputs(requiredAnswers(vehicles, answers)), ...section179.waitingKeys];
   return {
     ...filed,
-    missingInputs: { "form-8936": missingInputs(requiredAnswers(vehicles, answers)) },
+    missingInputs: { "form-8936": [...new Set(asked)] },
     cleanVehicles: vehicles,
     cleanVehicleAnswers: answers,
+    ...(Object.keys(section179.byKey).length > 0
+      ? { cleanVehicleSection179: section179.byKey }
+      : {}),
   };
 }

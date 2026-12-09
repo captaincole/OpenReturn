@@ -129,6 +129,7 @@ describe("Form 8912: who files", () => {
       issuerNameCityState: "Granite Ridge Bancorp, an S corporation",
       issuerEin: "00-0089129",
       passThroughCredit: 410,
+      fromEligibleSCorp: true,
     };
     const { line } = evaluate(yukiri as Base, factsWith(yukiri as Base, { [SCHOOL]: passed }));
     expect(line("0.line.2_bond_credits_part_iv")).toBe(410);
@@ -233,7 +234,8 @@ describe("Form 8912: the lines that receive it", () => {
     const taxableIncome = value("form-1040", "line.15") as number;
     const limited = Math.min(612, roundDollars((line11 * 2000) / taxableIncome));
     expect(limited).toBeLessThan(612);
-    expect(line("0.line.12_credit_allowed_current_year")).toBe(4432 - 612 + limited);
+    // Non-pass-through-CREB credits: 1,420 (Brazos Ridge) + 1,004 (QECB) + 1,120 (BAB) + 275 (carryforward) = 3,819.
+    expect(line("0.line.12_credit_allowed_current_year")).toBe(3819 + limited);
   });
 
   it("a new CREB passed through by an entity takes no second 70%", () => {

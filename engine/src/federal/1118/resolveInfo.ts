@@ -1,15 +1,22 @@
 import {
   FORM_1118_FILER_KEY,
+  FORM_1118_SCHEDULE_J_KEY,
   getForm1118CategoryFacts,
   getForm1118FilerFact,
   getForm1118ScheduleHFact,
+  getForm1118ScheduleJFact,
   type Form1118CategoryFact,
   type Form1118FilerValue,
   type Form1118ScheduleHValue,
 } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { hasExcessForeignTaxes } from "../1118-schedule-k/filing.js";
-import { isCategoryComplete, isFilerComplete } from "./complete.js";
+import {
+  hasScheduleJActivity,
+  isCategoryComplete,
+  isCreditElection,
+  isFilerComplete,
+} from "./complete.js";
 import { form1118Figures, type Form1118Figures } from "./figures.js";
 import type { Form1118FilingInfo } from "./filingInfo.js";
 import { form1118Links, type CategoryLinks } from "./links.js";
@@ -35,9 +42,16 @@ const ANY_CATEGORY_KEY = "corporate_ftc.category";
  * (federal/section962Tax.ts); it sends nothing to Schedule 3.
  */
 export function resolve1118Info(inputs: ResolverInputs): Form1118FilingInfo {
+  const scheduleJ = getForm1118ScheduleJFact(inputs.facts);
+  const scheduleJActivity = hasScheduleJActivity(scheduleJ);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
+      {
+        rule: "fallback: corporate_ftc.schedule_j reports OFL/ODL/SLL activity (Schedule A + Schedule J filing)",
+        value: scheduleJActivity,
+        triggeredByFactKeys: scheduleJActivity ? [FORM_1118_SCHEDULE_J_KEY] : [],
+      },
       {
         rule: "fallback: filed only by the decision (section 962 or a corporation's return)",
         value: false,
@@ -47,25 +61,54 @@ export function resolve1118Info(inputs: ResolverInputs): Form1118FilingInfo {
   const filed = { mustFile: { "form-1118": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-1118": [] } };
   const filer = getForm1118FilerFact(inputs.facts);
+  const decided = inputs.decisionByKey.get(MUST_FILE_KEY) === true;
+  const electsCredit = isCreditElection(filer, decided);
   const categories = getForm1118CategoryFacts(inputs.facts);
   const waiting = [
-    ...(isFilerComplete(filer) ? [] : [FORM_1118_FILER_KEY]),
+    ...(isFilerComplete(filer, electsCredit) ? [] : [FORM_1118_FILER_KEY]),
     ...(categories.length === 0 ? [ANY_CATEGORY_KEY] : []),
     ...categories.filter((fact) => !isCategoryComplete(fact.value)).map((fact) => fact.key),
   ];
-  if (waiting.length > 0 || !isFilerComplete(filer)) {
-    return { ...filed, missingInputs: { "form-1118": waiting } };
+  if (waiting.length > 0 || !isFilerComplete(filer, electsCredit)) {
+    return {
+      ...filed,
+      form1118ElectsCredit: electsCredit,
+      missingInputs: { "form-1118": waiting },
+    };
+  }
+  const scheduleH = getForm1118ScheduleHFact(inputs.facts);
+  if (!electsCredit) {
+    const figures = form1118Figures(filer, categories, scheduleH, undefined, {
+      electsCredit: false,
+    });
+    return {
+      ...filed,
+      form1118ElectsCredit: false,
+      missingInputs: { "form-1118": [] },
+      form1118: figures,
+    };
   }
   const links = form1118Links(inputs, categories);
-  if (links.waiting.length > 0) return { ...filed, missingInputs: { "form-1118": links.waiting } };
-  const scheduleH = getForm1118ScheduleHFact(inputs.facts);
+  if (links.waiting.length > 0) {
+    return {
+      ...filed,
+      form1118ElectsCredit: true,
+      missingInputs: { "form-1118": links.waiting },
+    };
+  }
   const { figures, asked } = withScheduleKAnswersAsked(
     filer,
     categories,
     scheduleH,
     links.byCategory,
+    links.summaryGap,
   );
-  return { ...filed, missingInputs: { "form-1118": asked }, form1118: figures };
+  return {
+    ...filed,
+    form1118ElectsCredit: true,
+    missingInputs: { "form-1118": asked },
+    form1118: figures,
+  };
 }
 
 /*
@@ -81,8 +124,10 @@ function withScheduleKAnswersAsked(
   categories: readonly Form1118CategoryFact[],
   scheduleH: Form1118ScheduleHValue | undefined,
   byCategory: ReadonlyMap<string, CategoryLinks>,
+  summaryGap?: string,
 ): { figures: Form1118Figures; asked: string[] } {
-  const first = form1118Figures(filer, categories, scheduleH, byCategory);
+  const options = { electsCredit: true, summaryGap };
+  const first = form1118Figures(filer, categories, scheduleH, byCategory, options);
   const waitingCategories = categories.filter((category) => {
     const part = byCategory.get(category.key)?.scheduleK;
     const copy = first.copies.find((each) => each.key === category.key);
@@ -97,5 +142,5 @@ function withScheduleKAnswersAsked(
     const part = byCategory.get(category.key)?.scheduleK;
     return part?.kind === "waitsIfExcess" ? part.key : category.key;
   });
-  return { figures: form1118Figures(filer, categories, scheduleH, withWaits), asked };
+  return { figures: form1118Figures(filer, categories, scheduleH, withWaits, options), asked };
 }

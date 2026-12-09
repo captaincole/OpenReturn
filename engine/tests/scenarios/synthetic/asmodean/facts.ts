@@ -12,6 +12,7 @@ import {
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
   makeForeignCorporationScheduleHFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
   type W2FactValue,
@@ -161,5 +162,11 @@ export const asmodeanFacts: TaxFactRow[] = [
     makeCfcTestedItemFactKey(BRENNHOLZ_SLUG),
     BRENNHOLZ_SCHEDULE_A_SHARES,
     "Stated by Asmodean from his adviser's pro rata share computation for 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(BRENNHOLZ_SLUG),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Asmodean: no PTEP distributions from Brennholz Keramik GmbH in 2025.",
   ),
 ];

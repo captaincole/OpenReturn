@@ -84,8 +84,8 @@ function recapturable(accounts: LossAccounts): Amounts {
     const account = accounts[column];
     if (account === undefined) continue;
     const beginning = account.beginning ?? 0;
-    const held = beginning + sum(account.otherAdditions) - sum(account.reductions);
-    amounts[column] = atLeast(0, Math.min(beginning, held));
+    const held = beginning + sum(account.preRecaptureAdditions) - sum(account.reductions);
+    amounts[column] = atLeast(0, held);
   }
   return amounts;
 }
@@ -109,7 +109,7 @@ function foreignLossAccountLines(
     const added = amountIn(line4.columns, column);
     if (account === undefined && added === 0) continue;
     const line1 = account?.beginning ?? 0;
-    const line2 = added + sum(account?.otherAdditions);
+    const line2 = added + sum(account?.preRecaptureAdditions, account?.otherAdditions);
     const line3 = sum(account?.reductions);
     const line4Recapture = -amountIn(line7.columns, column);
     const ending = line1 + line2 - line3 - line4Recapture;
@@ -142,7 +142,7 @@ function domesticLossAccountLines(
     const added = -amountIn(line5.columns, column);
     if (account === undefined && added === 0) continue;
     const line1 = account?.beginning ?? 0;
-    const line2 = added + sum(account?.otherAdditions);
+    const line2 = added + sum(account?.preRecaptureAdditions, account?.otherAdditions);
     const line3 = sum(account?.reductions);
     const line4 = line1 + line2 - line3;
     const recaptured = amountIn(line10.columns, column);

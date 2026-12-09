@@ -22,6 +22,7 @@
  * and a carryforward in the year the credit arose.
  */
 
+import type { TaxCreditBondFactValue } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { claimingBonds, partIVForm } from "./bonds.js";
 import type { BondCreditInterest } from "./filingInfo.js";
@@ -29,23 +30,57 @@ import { CALENDAR_2025 } from "./lines.js";
 import { files8912, resolve8912Info } from "./resolveInfo.js";
 
 /*
- * A bond bought between credit allowance dates: "the interest accrued as of the
- * date of the purchase ... isn't included as interest ... Instead, the payment
- * of the deemed interest is treated as a return of capital to the extent of the
- * accrued interest" (irs-8912-inst-2025::sec::line-20::b01, ::b02).
+ * A bond bought between credit allowance dates or interest payment dates: "the
+ * interest accrued as of the date of the purchase ... isn't included as
+ * interest ... Instead, the payment of the deemed interest is treated as a
+ * return of capital to the extent of the accrued interest"
+ * (irs-8912-inst-2025::sec::line-20::b01, ::b02; 26 CFR § 1.61-7(c)).
  */
 const BOUGHT_BETWEEN_DATES_GAP =
-  "The bond was bought in 2025 between credit allowance dates, so part of its deemed interest is a return of capital (irs-8912-inst-2025::sec::line-20::b02), and the engine does not have the interest accrued at the purchase.";
+  "The bond was bought between credit allowance or interest payment dates, so part of its deemed interest is a return of capital (irs-8912-inst-2025::sec::line-20::b02), and the engine does not have the interest accrued at the purchase.";
 
-const boughtBetweenDates = (acquired: string | undefined) =>
-  acquired !== undefined &&
-  acquired > CALENDAR_2025.previous &&
-  !CALENDAR_2025.dates.includes(acquired);
+/*
+ * A bond sold between credit allowance dates or interest payment dates: "part
+ * of the sales price is treated as accrued interest to the date of the sale and
+ * must be reported as interest income" (irs-8912-inst-2025::sec::line-20::b01;
+ * 26 CFR §§ 1.1397E-1(l), 1.61-7(d)).
+ */
+const SOLD_BETWEEN_DATES_GAP =
+  "The bond was sold in 2025 between credit allowance or interest payment dates, so part of the sales price is accrued deemed interest (irs-8912-inst-2025::sec::line-20::b01; 26 CFR § 1.61-7(d)), and the engine does not figure that accrued interest.";
+
+/* Build America Bonds pay on their own interest payment dates (often semiannual), not quarterly. */
+const BAB_PRIOR_YEAR_START = "2024-01-01";
+const DAYS_AFTER_ALLOWANCE_DATES = ["2025-03-16", "2025-06-16", "2025-09-16", "2025-12-16"];
+
+function boughtBetweenDates(bond: TaxCreditBondFactValue): boolean {
+  const { acquiredDate } = bond;
+  if (acquiredDate === undefined) return false;
+  if (bond.bondType === "bab") {
+    return acquiredDate >= BAB_PRIOR_YEAR_START && acquiredDate !== bond.issueDate;
+  }
+  return acquiredDate > CALENDAR_2025.previous && !CALENDAR_2025.dates.includes(acquiredDate);
+}
+
+/*
+ * On a sale, the buyer holds the bond on the sale date (lines.ts `heldOn`), so
+ * for a quarterly bond only a sale on the day immediately after a credit
+ * allowance date leaves zero accrued deemed interest for the seller. BAB
+ * interest payment dates are not tracked, so every 2025 BAB sale is guarded.
+ */
+function soldBetweenDates(bond: TaxCreditBondFactValue): boolean {
+  if (bond.disposal !== "sold" || bond.disposedDate === undefined) return false;
+  if (bond.disposedDate < CALENDAR_2025.yearStart || bond.disposedDate > CALENDAR_2025.yearEnd) {
+    return false;
+  }
+  if (bond.bondType === "bab") return true;
+  return !DAYS_AFTER_ALLOWANCE_DATES.includes(bond.disposedDate);
+}
 
 /*
  * One row for each held bond whose credit no Form 1099-INT reports; the amount
  * waits while the bond's lines or that answer are missing. None when Form
- * 8912 does not file. A credit of 0 adds no row.
+ * 8912 does not file. A credit of 0 adds no row unless a 2025 sale between
+ * dates makes accrued deemed interest an engine gap.
  */
 export function bondCreditInterest(inputs: ResolverInputs): BondCreditInterest[] {
   if (!files8912(resolve8912Info(inputs))) return [];
@@ -55,7 +90,10 @@ export function bondCreditInterest(inputs: ResolverInputs): BondCreditInterest[]
       const payerName = fact.value.issuerNameCityState;
       const credit = partIVForm(fact).lines?.line20;
       const answered = fact.value.creditOnForm1099Int === false;
-      if (answered && credit !== 0 && boughtBetweenDates(fact.value.acquiredDate)) {
+      if (answered && soldBetweenDates(fact.value)) {
+        return { payerName, amount: undefined, gap: SOLD_BETWEEN_DATES_GAP };
+      }
+      if (answered && credit !== 0 && boughtBetweenDates(fact.value)) {
         return { payerName, amount: undefined, gap: BOUGHT_BETWEEN_DATES_GAP };
       }
       return { payerName, amount: answered ? credit : undefined };

@@ -297,34 +297,18 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.1z": 192000,
       // Line 8 — Additional income from Schedule 1, line 10
       "form-1040.line.8": 315150,
-      // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
-      "form-1040.line.9": 507150,
-      // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income
-      "form-1040.line.11a": 507150,
-      // Line 11b — Amount from line 11a (adjusted gross income)
-      "form-1040.line.11b": 507150,
+      /*
+       * Line 9 and downstream totals are unsupported: Schedule H reports $237,500 of recognized
+       * gain not linked to a recorded sale fact (8865-schedule-h-F1).
+       */
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 15750,
-      // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 491400,
-      // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 141537,
-      // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 141537,
-      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 141537,
-      // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 141537,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 36000,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 36000,
-      // Line 33 — Add lines 25d, 26, and 32. Total payments
-      "form-1040.line.33": 36000,
-      // Line 37 — 141,537 − 36,000
-      "form-1040.line.37": 105537,
     },
   },
 };

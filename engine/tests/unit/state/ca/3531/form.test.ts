@@ -65,6 +65,7 @@ describe("FTB 3531 who files", () => {
       rows.recapture({ recaptured: 0, previouslyUsed: 0 }),
     ];
     expect(evaluate(elyndria, noCompetes).files("form-3531")).toBe(false);
+    expect(evaluate(elyndria, [...noCompetes, rows.carryovers([])]).files("form-3531")).toBe(false);
     expect(evaluate(elyndria, [...noCompetes, ...zero]).files("form-3531")).toBe(false);
   });
 
@@ -97,6 +98,39 @@ describe("FTB 3531 asks", () => {
   it("for a carryover list whose row is not complete", () => {
     const facts = replacing(elyndria.facts, rows.carryovers([{ yearEarned: 2023, amount: 50 }]));
     expect(evaluate(elyndria, facts).missing).toEqual([CA_COMPETES_KEYS.carryovers]);
+  });
+
+  it("files and asks on a carryover-only return with an incomplete carryover row", () => {
+    const single = evaluate(elyndria, [
+      ...noCompetes,
+      rows.carryovers([{ yearEarned: 2023, amount: 5000 }]),
+    ]);
+    expect(single.files("form-3531")).toBe(true);
+    expect(single.missing).toEqual([CA_COMPETES_KEYS.carryovers]);
+    expect(single.line("7_total_available_credit")).toBeUndefined();
+
+    const mixed = evaluate(elyndria, [
+      ...noCompetes,
+      rows.carryovers([
+        { agreementNumber: "230101-0001", yearEarned: 2023, amount: 5000 },
+        { yearEarned: 2024, amount: 1000 },
+      ]),
+    ]);
+    expect(mixed.files("form-3531")).toBe(true);
+    expect(mixed.missing).toEqual([CA_COMPETES_KEYS.carryovers]);
+    expect(mixed.line("7_total_available_credit")).toBeUndefined();
+  });
+
+  it("waits on credit lines when a K-1 credit is missing yearEarned even with carryovers stated", () => {
+    const facts = [
+      ...noCompetes,
+      rows.passThrough("k1", { ...K1, yearEarned: 2031, credit: 900 }),
+      rows.carryovers([]),
+    ];
+    const run = evaluate(elyndria, facts);
+    expect(run.missing).toEqual(["ca_competes_pass_through.k1"]);
+    expect(run.line("4a_pass_through_credit_k1")).toBeUndefined();
+    expect(run.line("7_total_available_credit")).toBeUndefined();
   });
 });
 
@@ -171,6 +205,36 @@ describe("FTB 3531 gaps", () => {
       rows.passThrough("delta-breeze", { ...K1, credit: 5000, throughDisregardedSmllc: true }),
     );
     expect(reasonOf(gapOf(facts))).toContain("disregarded single member LLC");
+  });
+
+  it("a prior-year carryover through a disregarded single member LLC", () => {
+    const facts = [
+      ...noCompetes,
+      rows.carryovers([
+        {
+          agreementNumber: "240101-0001",
+          yearEarned: 2024,
+          amount: 20000,
+          throughDisregardedSmllc: true,
+        },
+      ]),
+    ];
+    const run = evaluate(elyndria, facts);
+    expect(reasonOf(run.field("form-3531.0.line.8a_credit_claimed"))).toContain(
+      "disregarded single member LLC",
+    );
+  });
+
+  it("a pass-through K-1 credit earned before 2019, and not one earned in 2019", () => {
+    const old = rows.passThrough("delta-breeze", { ...K1, yearEarned: 2018, credit: 10000 });
+    const oldRun = evaluate(elyndria, replacing(aloneFacts, old, rows.carryovers([])));
+    expect(reasonOf(oldRun.field("form-3531.0.line.8a_credit_claimed"))).toContain("before 2019");
+    expect(reasonOf(oldRun.field("form-3531.0.line.4a_pass_through_credit_k1"))).toContain(
+      "before 2019",
+    );
+    const last = rows.passThrough("delta-breeze", { ...K1, yearEarned: 2019, credit: 10000 });
+    const lastRun = evaluate(elyndria, replacing(aloneFacts, last, rows.carryovers([])));
+    expect(lastRun.line("4a_pass_through_credit_k1")).toBe(10000);
   });
 
   it("line 4b with K-1 credits of two agreements", () => {

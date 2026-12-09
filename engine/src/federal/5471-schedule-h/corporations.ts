@@ -16,7 +16,7 @@ import {
   type ForeignCorporationEarningsAndProfitsValue,
   type ForeignCorporationFactValue,
 } from "../../facts/index.js";
-import { roundDollars } from "../../money.js";
+import { roundDollars, sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { form5471Totals, usesUsDollar, type Form5471Copy } from "../5471/corporations.js";
 import {
@@ -109,9 +109,19 @@ function scheduleHCopyOf(
   const line1 = line1Of(form5471.fact, answers);
   // Line 1 waits for Schedule C on the corporation's own fact, or for the foreign books on this one.
   if (line1 === undefined) return { form5471, partKey, answers, rate, waitingFor: [form5471.key] };
+  // Schedule G line 9b (section 367(d) E&P reduction) must be entered as a net subtraction on Schedule H line 2i (::question-9a::b01; 26 U.S.C. 367(d)(2)(B)).
+  const section367dReduction =
+    form5471.fact.otherInformation?.section367dIntangibles === true
+      ? roundDollars(form5471.fact.otherInformation.section367dEarningsReduction)
+      : undefined;
+  const statedAdjustments = answers.adjustments ?? {};
+  const other =
+    section367dReduction !== undefined && section367dReduction !== 0
+      ? sum(statedAdjustments.other) - section367dReduction
+      : statedAdjustments.other;
   const lines = scheduleHLines({
     line1,
-    adjustments: answers.adjustments ?? {},
+    adjustments: { ...statedAdjustments, other },
     dastmGainOrLoss: usesDastm(answers) ? answers.dastmGainOrLoss : undefined,
     passiveCategory: answers.passiveCategory,
     section901jCategory: answers.section901jCategory ?? [],

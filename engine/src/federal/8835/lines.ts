@@ -9,7 +9,12 @@
  * irs-3468-inst-2025::sec::section-n-totals-and-credit-reduction-for::b01).
  */
 
-import type { CreditFinancing, RenewableResource } from "../../facts/index.js";
+import type {
+  CreditFinancing,
+  RenewableElectricityFacilityFactValue,
+  RenewableFacilityCapacity,
+  RenewableResource,
+} from "../../facts/index.js";
 import { prorateDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { BOND_REDUCTION_START, financingLines, ratioText, times } from "../3468/lines.js";
@@ -74,6 +79,8 @@ export const PHASEOUT_ADJUSTMENT = 0;
 export const INCREASED_CREDIT_MULTIPLIER = 5;
 /* Lines 10 and 11: "multiply the amount on line 9 by 10% (0.10)" (face-part-ii::b02, ::b03). */
 export const BONUS_RATE = 0.1;
+/* IRC section 45(d)(3)(A)(i)(II): minimum nameplate capacity (kW) for an agricultural livestock waste nutrients open-loop biomass facility. */
+export const LIVESTOCK_WASTE_MIN_KW = 150;
 
 /*
  * Line 7: the wind facility phase-down by the year construction began, and
@@ -121,6 +128,10 @@ export const isWind = (resource: RenewableResource): boolean =>
 export const isBiomass = (resource: RenewableResource): boolean =>
   resource === "closed_loop_biomass" || resource === "open_loop_biomass";
 
+export const belowLivestockWasteCapacity = (
+  capacity: RenewableFacilityCapacity | undefined,
+): boolean => capacity?.otherAcKw === undefined || capacity.otherAcKw < LIVESTOCK_WASTE_MIN_KW;
+
 /* Column (b): the rate for the resource and the year placed in service; undefined with no rate. */
 export function rateOf(resource: RenewableResource, placedInService: string): number | undefined {
   if (!placedInServiceAfter2021(placedInService)) return RATES_BEFORE_2022[resource];
@@ -133,6 +144,10 @@ export function rateOf(resource: RenewableResource, placedInService: string): nu
 export function eligibilityGap(
   constructionBegan: string,
   placedInService: string,
+  facility?: Pick<
+    RenewableElectricityFacilityFactValue,
+    "resource" | "capacity" | "agriculturalLivestockWasteNutrients"
+  >,
 ): string | undefined {
   if (constructionBegan >= FIRST_DAY_2025) {
     return "Only a facility whose construction began before 2025 is a qualified facility (irs-8835-inst-2025::sec::qualified-facilities::b01); a later one takes the clean electricity production credit, Form 7211.";
@@ -142,6 +157,13 @@ export function eligibilityGap(
   }
   if (yearsAfter(placedInService, CREDIT_PERIOD_YEARS) <= FIRST_DAY_2025) {
     return "The 10-year credit period beginning on the date the facility was placed in service ended before 2025 (irs-8835-inst-2025::sec::how-to-figure-the-credit::b01), so no 2025 electricity earns the credit.";
+  }
+  if (
+    facility?.resource === "open_loop_biomass" &&
+    facility.agriculturalLivestockWasteNutrients === true &&
+    belowLivestockWasteCapacity(facility.capacity)
+  ) {
+    return "An open-loop biomass facility using agricultural livestock waste nutrients must have a nameplate capacity rating of at least 150 kilowatts under IRC section 45(d)(3)(A)(i)(II) (irs-8835-inst-2025::sec::qualified-facilities::b02; usc-26-2025::sec::s45::d-3).";
   }
   return undefined;
 }

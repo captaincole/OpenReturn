@@ -13,6 +13,8 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
+import { formOnly540Gap } from "../../../../../src/state/ca/540nr/californiaForms.js";
+import { RDP_PARTNER_CALIFORNIA_AMOUNTS } from "../../../../../src/state/ca/schedule-rdp/rdpFiling.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { loialScenario as base } from "../../../../scenarios/synthetic/loial/index.js";
 import { ottilieScenario } from "../../../../scenarios/synthetic/ottilie/index.js";
@@ -112,6 +114,12 @@ describe("FTB 3913 who files", () => {
     expect(evaluate([workMove("move", { meetsTimeTest: false })]).files("form-3913")).toBe(false);
   });
 
+  it("does not file when the move is not closely related in time and place", () => {
+    expect(
+      evaluate([workMove("move", { closelyRelatedInTimeAndPlace: false })]).files("form-3913"),
+    ).toBe(false);
+  });
+
   it("does not file with no California return", () => {
     const run = evaluate(
       [workMove("move")],
@@ -120,11 +128,24 @@ describe("FTB 3913 who files", () => {
     expect(run.files("form-3913")).toBe(false);
   });
 
-  it("files with Form 540NR too", () => {
+  it("files with Form 540NR too, and Schedule CA (540NR) names FTB 3913 as filing with Form 540NR", () => {
     const decisions = withDecision("decisions.scope.must_file_ca_540", false).concat([
       decision("decisions.scope.must_file_540nr", true),
     ]);
-    expect(evaluate([workMove("move")], decisions).files("form-3913")).toBe(true);
+    const run = evaluate([workMove("move")], decisions);
+    expect(run.files("form-3913")).toBe(true);
+    expect(run.value("form-3913", LINE_5)).toBe(7577);
+    const gap = formOnly540Gap("form-3913");
+    expect(gap).not.toContain("for Form 540 only");
+    expect(gap).toContain("Form 540NR");
+    expect(gap).toContain("Schedule CA (540NR)");
+    for (const id of [CA_14, CA_1H, CA_26]) {
+      expect(run.field("schedule-ca-540nr", id)).toMatchObject({
+        ok: false,
+        unsupported: true,
+        reason: gap,
+      });
+    }
   });
 
   it("an explicit decision false still wins", () => {
@@ -141,6 +162,7 @@ describe("FTB 3913 who files", () => {
 describe("Answers FTB 3913 waits for", () => {
   it.each([
     ["the time test", { meetsTimeTest: undefined }],
+    ["closely related in time and place", { closelyRelatedInTimeAndPlace: undefined }],
     ["line 4", { employerPaidNotInWages: undefined }],
   ])(
     "%s: the form files, its lines and Schedule CA line 14 wait, the move is pending",
@@ -220,6 +242,21 @@ describe("Cases the engine does not print", () => {
     expect(run.value("form-3913", MILITARY)).toBe("no");
     expect(run.field("schedule-ca", CA_14)).toMatchObject(UNSUPPORTED);
   });
+
+  it("RDP filing: military-member checkbox and lines 1–5 are unsupported, while identity header fields stay", () => {
+    const decisions = base.decisions.concat([
+      decision("decisions.scope.ca_filing_status", "married_filing_jointly"),
+      decision("decisions.scope.must_file_schedule_rdp", true),
+    ]);
+    const run = evaluate([workMove("move")], decisions);
+    expect(run.files("form-3913")).toBe(true);
+    expect(run.value("form-3913", "0.header.names_on_return")).toBe("Loial Fennimore");
+    expect(run.value("form-3913", "0.header.ssn_or_itin")).toBe("400003913");
+    const rdpGap = { ok: false, unsupported: true, reason: RDP_PARTNER_CALIFORNIA_AMOUNTS };
+    expect(run.field("form-3913", MILITARY)).toMatchObject(rdpGap);
+    expect(run.field("form-3913", LINE_1)).toMatchObject(rdpGap);
+    expect(run.field("form-3913", LINE_5)).toMatchObject(rdpGap);
+  });
 });
 
 describe("No move fact: nothing changes", () => {
@@ -229,6 +266,12 @@ describe("No move fact: nothing changes", () => {
     for (const id of [CA_14, CA_1H, CA_26]) {
       expect(run.field("schedule-ca", id)).toMatchObject(UNSUPPORTED);
     }
+    expect(run.field("schedule-ca", CA_14)).toMatchObject({
+      ok: false,
+      unsupported: true,
+      reason:
+        "Line 14 column C: no FTB 3913 files on this return, so no California moving expense deduction applies.",
+    });
     expect(run.value("schedule-ca", "0.line.1h_income_type")).toBeUndefined();
     expect(run.value("form-540", "line.17_ca_agi")).toBe(96400);
   });

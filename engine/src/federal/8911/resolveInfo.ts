@@ -3,10 +3,10 @@ import { sumOrBlank } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import {
   asksLine17,
-  hasBusinessPart,
+  isThirdPartyOwned,
   propertiesClaiming,
-  refuelingSchedulesA,
 } from "../8911-schedule-a/properties.js";
+import { resolvedRefuelingSchedulesA } from "../8911-schedule-a/schedules.js";
 import type { Form8911FilingInfo } from "./filingInfo.js";
 
 /* Form 8911 line 2: code AO in Form 1065 box 15 and Form 1120-S box 13 (irs-8911-inst-2025::sec::line-2::b01). */
@@ -54,10 +54,14 @@ export function resolve8911Info(inputs: ResolverInputs): Form8911FilingInfo {
   const mustFile = form8911MustFile(inputs);
   const filed = { mustFile: { "form-8911": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8911": [] } };
-  const waiting = refuelingSchedulesA(inputs.facts).filter((sheet) => sheet.amountsWait);
+  const waiting = resolvedRefuelingSchedulesA(inputs)
+    .filter((sheet) => sheet.amountsWait)
+    .flatMap((sheet) =>
+      sheet.waitingKeys && sheet.waitingKeys.length > 0 ? sheet.waitingKeys : [sheet.factKey],
+    );
   return {
     ...filed,
-    missingInputs: { "form-8911": waiting.map((sheet) => sheet.factKey) },
+    missingInputs: { "form-8911": [...new Set(waiting)] },
     refuelingK1Credit: refuelingK1Credit(inputs),
   };
 }
@@ -78,5 +82,11 @@ export function refuelingPersonalPart(inputs: ResolverInputs): boolean {
 export function refuelingBusinessCredit(inputs: ResolverInputs): boolean {
   if ((refuelingK1Credit(inputs) ?? 0) > 0) return true;
   if (form8911MustFile(inputs).value !== true) return false;
-  return propertiesClaiming(inputs.facts).some((fact) => hasBusinessPart(fact.value));
+  return resolvedRefuelingSchedulesA(inputs).some(
+    (sheet) =>
+      isThirdPartyOwned(sheet.property) ||
+      sheet.section179Gap !== undefined ||
+      sheet.amountsWait ||
+      (sheet.lines.line16 ?? 0) > 0,
+  );
 }

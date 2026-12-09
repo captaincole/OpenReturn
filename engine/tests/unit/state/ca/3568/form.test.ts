@@ -68,10 +68,10 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const form = result.forms.get(formId);
     return form?.mustFile.ok ? form.mustFile.value : undefined;
   };
+  const fieldResult = (formId: string, id: string) =>
+    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
   const value = (formId: string, id: string) => {
-    const found = result.forms
-      .get(formId)
-      ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+    const found = fieldResult(formId, id);
     return found?.ok ? found.value : undefined;
   };
   const info = result.filingInfo as unknown as Form3568FilingInfo;
@@ -86,8 +86,10 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     );
   return {
     files,
+    fieldResult,
     form: (id: string) => value("form-3568", `0.${id}`),
     form540: (id: string) => value("form-540", id),
+    form540nr: (id: string) => value("form-540nr", id),
     missing: result.forms.get("form-3568")?.missingInputs ?? [],
     info,
     copy,
@@ -147,9 +149,78 @@ describe("FTB 3568 who files (ca-3568-inst-2025::sec::dependent-exemption-credit
     expect(run.files("form-3568")).toBe(true);
   });
 
-  it("the explicit decision wins", () => {
+  it("the explicit decision wins, and no-ID dependents stay off line 10 without FTB 3568 (3568-F3)", () => {
     const run = evaluate(base.facts, withDecision("decisions.scope.must_file_3568", false));
     expect(run.files("form-3568")).toBe(false);
+    expect(run.missing).toEqual([]);
+    expect(run.info.form3568NoIdDependentKeys).toEqual([]);
+    expect(run.info.form3568IneligibleDependentKeys).toEqual([JOAQUIN, ROSA]);
+    expect(run.form540("dependents.dep1_first_name")).toBeUndefined();
+    expect(run.form540("dependents.dep1_ssn")).toBeUndefined();
+    expect(run.form540("line.10_dependent_exemption_count")).toBeUndefined();
+    expect(run.form540("line.10_dependent_exemption_amount")).toBeUndefined();
+    expect(run.form540("line.11_total_exemption_amount")).toBe(153);
+  });
+
+  it("explicit must_file_3568 = false also keeps no-ID dependents off Form 540NR line 10 (3568-F3)", () => {
+    const decisions = [
+      ...base.decisions.filter(
+        (each) =>
+          each.decisionKey !== "decisions.scope.must_file_ca_540" &&
+          each.decisionKey !== "decisions.scope.must_file_3568",
+      ),
+      decisionRow({
+        userId: base.userId,
+        taxYear: base.taxYear,
+        key: "decisions.scope.must_file_ca_540",
+        decision: false,
+        rationale: "t",
+      }),
+      decisionRow({
+        userId: base.userId,
+        taxYear: base.taxYear,
+        key: "decisions.scope.must_file_540nr",
+        decision: true,
+        rationale: "t",
+      }),
+      decisionRow({
+        userId: base.userId,
+        taxYear: base.taxYear,
+        key: "decisions.scope.must_file_3568",
+        decision: false,
+        rationale: "t",
+      }),
+    ];
+    const run = evaluate(base.facts, decisions);
+    expect(run.files("form-3568")).toBe(false);
+    expect(run.form540nr("0.line.10_dependent_1_ssn")).toBeUndefined();
+    expect(run.form540nr("0.line.10_dependent_exemption_count")).toBeUndefined();
+    expect(run.form540nr("0.line.10_dependent_exemption_amount")).toBeUndefined();
+    expect(run.form540nr("1.line.11_total_exemption_amount")).toBe(153);
+  });
+
+  it("explicit must_file_3568 = false still keeps dependents who have an SSN on line 10 (3568-F3)", () => {
+    const withSsn: DependentFactValue = {
+      firstName: "Mateo",
+      lastName: "Ibarra",
+      relationship: "Son",
+      ssn: "400-00-0799",
+      dob: "07/12/2018",
+      monthsLivedWithYou: 12,
+      livedInUs: true,
+      usCitizenOrResident: true,
+      fullTimeStudent: false,
+      permanentlyDisabled: false,
+    };
+    const run = evaluate(
+      withFacts({ [makeDependentFactKey("mateo-ibarra")]: withSsn }),
+      withDecision("decisions.scope.must_file_3568", false),
+    );
+    expect(run.files("form-3568")).toBe(false);
+    expect(run.form540("dependents.dep1_first_name")).toBe("Mateo");
+    expect(run.form540("dependents.dep1_ssn")).toBe("400000799");
+    expect(run.form540("line.10_dependent_exemption_count")).toBe(1);
+    expect(run.form540("line.10_dependent_exemption_amount")).toBe(475);
   });
 });
 
@@ -339,6 +410,186 @@ describe("Form 540 line 10 with FTB 3568 (ca-540-inst-2025::sec::line-10-depende
     expect(formatDependentId("400000611")).toBe("400-00-0611");
     expect(formatDependentId("no id")).toBe("no id");
     expect(formatDependentId("Died")).toBe("Died");
+  });
+});
+
+describe("FTB 3568 header taxpayer name uses California filing status (3568-F2)", () => {
+  const nameBinding = form3568Bindings()["0.header.taxpayer_name"]!;
+
+  it("names both registered domestic partners on a joint California return when federal is single", () => {
+    const info = {
+      filingStatus: "single",
+      californiaFilingStatus: "married_filing_jointly",
+      taxpayerFirstName: "Colavaere",
+      taxpayerLastName: "Ibarra",
+      spouseFirstName: "Elena",
+      spouseLastName: "Vega",
+    } as unknown as Form3568FilingInfo;
+    expect(nameBinding({} as never, info)).toBe("Colavaere Ibarra & Elena Vega");
+  });
+
+  it("names only the taxpayer when federal is MFJ and California is MFS", () => {
+    const info = {
+      filingStatus: "married_filing_jointly",
+      californiaFilingStatus: "married_filing_separately",
+      taxpayerFirstName: "Colavaere",
+      taxpayerLastName: "Ibarra",
+      spouseFirstName: "Elena",
+      spouseLastName: "Vega",
+    } as unknown as Form3568FilingInfo;
+    expect(nameBinding({} as never, info)).toBe("Colavaere Ibarra");
+  });
+});
+
+describe("FTB 3568 supporting documentation eligibility (3568-F4)", () => {
+  it("blocks 'no id' and $475 credit when an adult submits only a birth certificate (no photo)", () => {
+    const facts = withFacts({
+      [ROSA_ANSWERS]: answers(ROSA_ANSWERS, {
+        documents: [{ type: "birth_certificate", issuedBy: "Registro Civil, Baja California" }],
+      }),
+    });
+    const run = evaluate(facts);
+    expect(run.missing).toEqual([ROSA_ANSWERS]);
+    expect(run.info.form3568NoIdDependentKeys).toEqual([JOAQUIN]);
+    expect(run.copy(1, "0.line.7_id_document_issued_by")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.fieldResult("form-540", "dependents.dep2_ssn")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.fieldResult("form-540", "line.10_dependent_exemption_count")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.form540("line.10_dependent_exemption_amount")).toBeUndefined();
+    expect(run.fieldResult("form-540", "line.10_dependent_exemption_amount")).toMatchObject({
+      ok: false,
+      behindGap: { fieldId: "form-540.line.10_dependent_exemption_count" },
+    });
+    expect(run.form540("line.11_total_exemption_amount")).toBeUndefined();
+  });
+
+  it("blocks 'no id' and $475 credit when a child under 18 submits only a driver's license", () => {
+    const facts = withFacts({
+      [JOAQUIN]: { ...valueOf(base.facts, JOAQUIN), dob: "05/10/2015" },
+      [JOAQUIN_ANSWERS]: answers(JOAQUIN_ANSWERS, {
+        documents: [{ type: "drivers_license", issuedBy: "Baja California, Mexico" }],
+      }),
+    });
+    const run = evaluate(facts);
+    expect(run.missing).toEqual([JOAQUIN_ANSWERS]);
+    expect(run.info.form3568NoIdDependentKeys).toEqual([ROSA]);
+    // withFacts appends replaced keys, so Rosa is copy 0 / dep1 and Joaquin is copy 1 / dep2.
+    expect(run.copy(1, "0.line.7_id_document_issued_by")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.form540("dependents.dep1_ssn")).toBe("no id");
+    expect(run.fieldResult("form-540", "dependents.dep2_ssn")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run.fieldResult("form-540", "line.10_dependent_exemption_count")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("blocks 'no id' and $475 credit on Form 540 and Form 540NR when a passport expired before 2026", () => {
+    const facts = withFacts({
+      [JOAQUIN_ANSWERS]: answers(JOAQUIN_ANSWERS, {
+        documents: [
+          {
+            type: "passport",
+            issuedBy: "Mexico",
+            number: "G48213976",
+            expirationDate: "03/18/2020",
+          },
+        ],
+      }),
+    });
+    const run540 = evaluate(facts);
+    expect(run540.missing).toEqual([JOAQUIN_ANSWERS]);
+    expect(run540.fieldResult("form-540", "line.10_dependent_exemption_count")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run540.form540("line.10_dependent_exemption_amount")).toBeUndefined();
+
+    const decisions540nr = [
+      ...withDecision("decisions.scope.must_file_ca_540", false),
+      decisionRow({
+        userId: base.userId,
+        taxYear: base.taxYear,
+        key: "decisions.scope.must_file_540nr",
+        decision: true,
+        rationale: "t",
+      }),
+    ];
+    const run540nr = evaluate(facts, decisions540nr);
+    expect(run540nr.fieldResult("form-540nr", "0.line.10_dependent_1_ssn")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+    expect(run540nr.fieldResult("form-540nr", "0.line.10_dependent_exemption_count")).toMatchObject(
+      {
+        ok: false,
+        unsupported: true,
+      },
+    );
+    expect(run540nr.form540nr("0.line.10_dependent_exemption_amount")).toBeUndefined();
+  });
+
+  it("allows a child under 14 with a birth certificate alone (no photo required)", () => {
+    const facts = withFacts({
+      [JOAQUIN]: { ...valueOf(base.facts, JOAQUIN), dob: "05/10/2015", fullTimeStudent: false },
+      [JOAQUIN_ANSWERS]: answers(JOAQUIN_ANSWERS, {
+        documents: [{ type: "birth_certificate", issuedBy: "Registro Civil, Baja California" }],
+      }),
+    });
+    const run = evaluate(facts);
+    expect(run.missing).toEqual([]);
+    expect(run.form540("dependents.dep1_ssn")).toBe("no id");
+    expect(run.form540("dependents.dep2_ssn")).toBe("no id");
+    expect(run.form540("line.10_dependent_exemption_count")).toBe(2);
+    expect(run.form540("line.10_dependent_exemption_amount")).toBe(950);
+  });
+
+  it("blocks medical records for a dependent age 6 or older, and school records for a non-student or age 24+", () => {
+    const medicalAge6 = evaluate(
+      withFacts({
+        [JOAQUIN]: { ...valueOf(base.facts, JOAQUIN), dob: "05/10/2019", fullTimeStudent: false },
+        [JOAQUIN_ANSWERS]: answers(JOAQUIN_ANSWERS, {
+          documents: [
+            { type: "birth_certificate", issuedBy: "Registro Civil, Baja California" },
+            { type: "other", subtype: "medical_records", issuedBy: "Hospital General, Tijuana" },
+          ],
+        }),
+      }),
+    );
+    expect(medicalAge6.missing).toEqual([JOAQUIN_ANSWERS]);
+    expect(medicalAge6.fieldResult("form-540", "line.10_dependent_exemption_count")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+
+    const schoolNonStudent = evaluate(
+      withFacts({
+        [JOAQUIN]: { ...valueOf(base.facts, JOAQUIN), dob: "05/10/2005", fullTimeStudent: false },
+        [JOAQUIN_ANSWERS]: answers(JOAQUIN_ANSWERS, {
+          documents: [
+            { type: "other", subtype: "school_records", issuedBy: "UABC, Tijuana" },
+            { type: "drivers_license", issuedBy: "Baja California, Mexico" },
+          ],
+        }),
+      }),
+    );
+    expect(schoolNonStudent.missing).toEqual([JOAQUIN_ANSWERS]);
+    expect(
+      schoolNonStudent.fieldResult("form-540", "line.10_dependent_exemption_count"),
+    ).toMatchObject({ ok: false, unsupported: true });
   });
 });
 

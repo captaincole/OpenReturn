@@ -64,6 +64,13 @@ export interface CaPassiveCreditFactValue {
    * basis of the credit property (ca-3801cr-inst-2025::sec::part-iv-election-to-increase-basis-of-credit-property-2::b01).
    */
   basisIncreaseElection?: BasisIncreaseElection;
+  /*
+   * Code "183" (Research) only: California taxable income attributable to the
+   * taxpayer's interest in this activity/entity for the per-entity IRC section
+   * 41(g) limit on FTB 3523 (ca-3523-inst-2025::sec::line-32::b03, ::b04;
+   * R&TC section 17052.12(j)). May be 0 or negative.
+   */
+  attributableTaxableIncome?: number;
 }
 
 export interface CaPassiveCreditFact {

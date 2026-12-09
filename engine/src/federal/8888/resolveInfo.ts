@@ -1,5 +1,10 @@
 import { getRefundDepositFacts, makeRefundDepositFactKey } from "../../facts/index.js";
-import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  filesByItsLinesFallback,
+  missingInputs,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
 import { resolve8379Info } from "../8379/resolveInfo.js";
 import { refundAccountOf, type RefundAccount } from "./accounts.js";
 import type { Form8888FilingInfo } from "./filingInfo.js";
@@ -34,10 +39,11 @@ function accountAnswers(inputs: ResolverInputs): Record<string, RefundAccount | 
  * the box on line 35a and attach Form 8888 if you want to split the direct
  * deposit of your refund into more than one account",
  * irs-1040-inst-2025::sec::starting-in-october-2025-the-irs::b01). Two or more
- * account facts file it; one account goes on Form 1040 lines 35b–35d instead.
- * The explicit decision still wins. Whether there is a refund at all shows only
- * on Form 1040 line 35a, which a resolver cannot read: the form names that line
- * in `filesOnlyWithAmountOn` (bindings.ts), and does not file without a refund.
+ * account facts make the return a candidate; one account goes on Form 1040
+ * lines 35b–35d instead. Whether there is a refund (or a gap or wait on it)
+ * shows only on Form 1040 line 35a, which a resolver cannot read: the form
+ * files by its lines (whoFilesByLines.ts, filesByItsLinesFallback). The
+ * explicit decision still wins and is never overridden.
  *
  * A return with Form 8379 does not split the refund: "You can't have your
  * refund deposited into more than one account if you file Form 8379, Injured
@@ -49,19 +55,18 @@ export const injuredSpouseFiles = (inputs: ResolverInputs) =>
 
 export function resolve8888Info(inputs: ResolverInputs): Form8888FilingInfo {
   const facts = getRefundDepositFacts(inputs.factByKey);
-  const injured = injuredSpouseFiles(inputs);
+  const mayFile = facts.length >= LEAST_ACCOUNTS && !injuredSpouseFiles(inputs);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8888",
-    fallbacks: [
-      {
-        rule: `fallback: ${facts.length} account(s) for the refund; Form 8888 splits it among two or three, unless Form 8379 files`,
-        value: facts.length >= LEAST_ACCOUNTS && !injured,
-        triggeredByFactKeys: facts.map((fact) => fact.key),
-      },
-    ],
+    fallbacks: [filesByItsLinesFallback(inputs, "form-8888")],
   });
-  const filed = { mustFile: { "form-8888": mustFile } };
-  if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8888": [] } };
+  const explicitFalse =
+    mustFile.value === false &&
+    (mustFile.derivation?.triggeredByDecisionKeys ?? []).includes(mustFile.decisionKey);
+  // Listed for a candidate before its lines file it: a wait on its own answer files it (filesWhenItsLines.ts).
+  const asks = mustFile.value === true || (mayFile && !explicitFalse);
+  const filed = { mustFile: { "form-8888": mustFile }, form8888MayFile: mayFile };
+  if (!asks) return { ...filed, missingInputs: { "form-8888": [] } };
   const answers = accountAnswers(inputs);
   const missing = missingInputs(answers);
   return {

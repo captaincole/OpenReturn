@@ -16,6 +16,7 @@ import { roundDollars } from "../../money.js";
 import { ownCreditLines, SMALL_REFINER_RUNS_LIMIT, type OwnCreditLines } from "./lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
+type Business = { key: string; value: BusinessFactValue };
 
 export interface LowSulfurDieselFigures {
   /* The claimed facts on this return (not elected out), in the order recorded. */
@@ -24,6 +25,8 @@ export interface LowSulfurDieselFigures {
   facility?: { fact: LowSulfurDieselFact; business: BusinessFactValue };
   /* The facility is not a small business refiner's, or has no IRS certification: no credit. */
   ineligible: boolean;
+  /* Whether any non-spouse facility on the return elected out under section 45H(g). */
+  electedOut: boolean;
   /* Lines 1 to 6; undefined with no eligible facility, or with a gap. */
   lines?: OwnCreditLines;
   /* Why the engine cannot figure lines 1 to 6. */
@@ -59,11 +62,23 @@ function statedDeduction(fact: LowSulfurDieselFact, business: BusinessFactValue)
   return business.expenses?.[deductionReducedOn] ?? 0;
 }
 
-/* Why line 6 cannot come off the named deduction; undefined when it can. */
-function deductionGap(fact: LowSulfurDieselFact, business: BusinessFactValue, line6: number) {
+const ELECTION_MIX_GAP =
+  "Some low sulfur diesel facility facts on this return elect not to claim the credit while others claim it: under section 45H(g), the election not to take the credit applies to the entire taxable year, so every facility on the return must make the same election (usc-26-2025::sec::s45h::g).";
+
+/* Why line 6 cannot come off the named deduction as earlier credits left it; undefined when it can. */
+function deductionGap(
+  fact: LowSulfurDieselFact,
+  business: BusinessFactValue,
+  line6: number,
+  placedOn?: ReadonlyArray<Business>,
+) {
+  const lowered = placedOn?.find((each) => each.key === fact.value.businessKey)?.value ?? business;
+  const available = roundDollars(statedDeduction(fact, lowered));
+  if (line6 <= available) return undefined;
   const stated = roundDollars(statedDeduction(fact, business));
-  if (line6 <= stated) return undefined;
-  return `The low sulfur diesel credit of ${fact.value.businessKey} ($${line6}) is more than its stated ${lineName(fact)} ($${stated}), the deduction the credit lowers (section 280C(d); irs-8896-form-2025::sec::qualified-costs::b02).`;
+  const detail =
+    available < stated ? ` remaining after earlier business credits (from $${stated} stated)` : "";
+  return `The low sulfur diesel credit of ${fact.value.businessKey} ($${line6}) is more than its stated ${lineName(fact)} ($${available}${detail}), the deduction the credit lowers (section 280C(d); irs-8896-form-2025::sec::qualified-costs::b02).`;
 }
 
 /*
@@ -84,26 +99,36 @@ const claimed = (fact: LowSulfurDieselFact) => fact.value.electNotToClaim !== tr
 
 /*
  * The figures of the return. A facility of a spouse's business on a separate
- * return is not on this return, like the business.
+ * return is not on this return, like the business. The reduction is checked
+ * against the business as placedOn holds it (after credits before Form 8896);
+ * without it, against the stated business.
  */
 export function lowSulfurDieselFigures(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  placedOn?: ReadonlyArray<Business>,
 ): LowSulfurDieselFigures {
   const { facilities, malformedKeys } = readLowSulfurDieselFacts(facts);
   const { businesses, spouseKeys } = statedBusinessesOnReturn(facts, joint);
-  const onReturn = facilities.filter(
-    (fact) => claimed(fact) && !spouseKeys.includes(fact.value.businessKey),
-  );
-  const base = { factKeys: onReturn.map((fact) => fact.key), ineligible: false, malformedKeys };
+  const nonSpouse = facilities.filter((fact) => !spouseKeys.includes(fact.value.businessKey));
+  const onReturn = nonSpouse.filter(claimed);
+  const electedOut = nonSpouse.some((fact) => !claimed(fact));
+  const electionGap = onReturn.length > 0 && electedOut ? ELECTION_MIX_GAP : undefined;
+  const base = {
+    factKeys: onReturn.map((fact) => fact.key),
+    ineligible: false,
+    electedOut,
+    malformedKeys,
+  };
   if (onReturn.length === 0) return base;
+  if (electionGap !== undefined) return { ...base, gap: electionGap };
   if (onReturn.length > 1) return { ...base, gap: MORE_THAN_ONE_FACILITY_GAP };
   const fact = onReturn[0]!;
   const business = businesses.find((each) => each.key === fact.value.businessKey)?.value;
   if (business === undefined) return { ...base, gap: NOT_A_BUSINESS_GAP(fact) };
   if (!isEligible(fact)) return { ...base, ineligible: true };
   const lines = ownCreditLines(fact.value);
-  const gap = deductionGap(fact, business, lines.line6);
+  const gap = deductionGap(fact, business, lines.line6, placedOn);
   if (gap !== undefined) return { ...base, gap };
   return { ...base, facility: { fact, business }, lines };
 }
@@ -129,8 +154,9 @@ export function lowSulfurDieselFigures(
 export function lowSulfurDieselReductions(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  businesses?: ReadonlyArray<Business>,
 ): Map<string, BusinessCreditReduction[]> {
-  const figures = lowSulfurDieselFigures(facts, joint);
+  const figures = lowSulfurDieselFigures(facts, joint, businesses);
   const out = new Map<string, BusinessCreditReduction[]>();
   if (figures.lines === undefined || figures.facility === undefined) return out;
   const { businessKey, deductionReducedOn, otherExpense } = figures.facility.fact.value;

@@ -11,7 +11,11 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
+import {
+  isRdpFiling,
+  RDP_PARTNER_CALIFORNIA_AMOUNTS,
+  withRdpPartnerGaps,
+} from "../schedule-rdp/rdpFiling.js";
 import { homelessHiringCreditUsed, homelessHiringLines, type Info } from "./creditUsed.js";
 import type { Form3831FilingInfo } from "./filingInfo.js";
 import { header } from "./header.js";
@@ -36,6 +40,7 @@ const files = (info: Form3831FilingInfo, formId: string) => info.mustFile?.[form
 function line5a(form: Form, info: Form3831FilingInfo): Value {
   const lines = homelessHiringLines(info);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line4)) return lines.line4;
   if (lines.line4 <= 0) return 0;
   return homelessHiringCreditUsed(read(form), info as Info);
 }
@@ -57,6 +62,7 @@ const NOT_FORM_540 = unsupported(
 function line5c(form: Form, info: Form3831FilingInfo): Value {
   const lines = homelessHiringLines(info);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line4)) return lines.line4;
   if (lines.line4 <= 0) return 0;
   if (files(info, "form-540nr") || !files(info, "form-540")) return NOT_FORM_540;
   const line35 = numberOrBlank(form["form-540.line.35_total_tax_after_credits"]);
@@ -72,6 +78,7 @@ function line5c(form: Form, info: Form3831FilingInfo): Value {
 function line6(form: Form, info: Form3831FilingInfo): Value {
   const lines = homelessHiringLines(info);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line4)) return lines.line4;
   const claimed = line5a(form, info);
   const refundable = line5c(form, info);
   if (isGap(claimed) || claimed === undefined) return claimed;
@@ -87,11 +94,16 @@ const partI: Bindings = {
    * "No" with no business of the taxpayer's own (ownCredit.ts for a business).
    */
   "0.header.a_tentative_credit_reservation": (_, info) => {
+    if (isRdpFiling(info)) return unsupported(RDP_PARTNER_CALIFORNIA_AMOUNTS);
     const lines = homelessHiringLines(info);
-    return lines === undefined ? undefined : (lines.own?.lineA ?? "no");
+    if (lines === undefined) return undefined;
+    return lines.own?.gap ?? lines.own?.lineA ?? "no";
   },
   // Line 1: Worksheet 1 line 2 (::line-1::b01); blank when Question A stops the form.
-  "0.line.1_credit_from_worksheet_1": (_, info) => homelessHiringLines(info)?.own?.line1,
+  "0.line.1_credit_from_worksheet_1": (_, info) => {
+    const own = homelessHiringLines(info)?.own;
+    return own?.gap ?? own?.line1;
+  },
   // Line 2: the K-1 credits (::line-2::b01); blank with none.
   "0.line.2_pass_through_credit_k1": (_, info) => homelessHiringLines(info)?.line2,
   // Line 3: "the credit amount from the 2024 form FTB 3831, line 6" (::line-3::b01).

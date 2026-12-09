@@ -6,14 +6,17 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeForeignPartnershipFactKey,
+  makeForeignPartnershipStatementsKey,
   makePartnershipCapitalGainsFactKey,
   type PartnershipCapitalGainsFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolve1065ScheduleDInfo } from "../../../../src/federal/1065-schedule-d/resolveInfo.js";
 import { form1065ScheduleDSpec } from "../../../../src/federal/1065-schedule-d/spec.js";
-import { evaluateScenario } from "../../../../src/index.js";
+import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
+import { bryneScenario } from "../../../scenarios/synthetic/bryne/index.js";
 import { davramScenario as base } from "../../../scenarios/synthetic/davram/index.js";
 
 const FORM = "form-1065-schedule-d";
@@ -85,6 +88,36 @@ describe("Schedule D (Form 1065) who files", () => {
     expect(run.files(FORM)).toBe(true);
     const results = run.form(FORM)!.fields.map((each) => each.result);
     expect(results.every((each) => !each.ok && "unsupported" in each)).toBe(true);
+  });
+
+  it("Category 1 Form 8865 with Schedule K capital gain/loss lines triggers Schedule D (Form 1065) and waits on partnership_capital_gains (8865-F23)", () => {
+    const withoutCapitalGains = bryneScenario.facts.filter(
+      (fact) => !fact.key.startsWith("partnership_capital_gains."),
+    );
+    const run = evaluate(withoutCapitalGains, bryneScenario.decisions);
+    expect(run.files(FORM)).toBe(true);
+    expect(pendingInputs(run.result).pendingFacts).toContain(
+      makePartnershipCapitalGainsFactKey("montebrisa"),
+    );
+
+    // Without Schedule K capital gain/loss lines (8, 9a, 9b, 9c), Schedule D (Form 1065) does not trigger.
+    const stmtKey = makeForeignPartnershipStatementsKey("montebrisa");
+    const noCapGainsFacts = withoutCapitalGains.map((fact) => {
+      if (fact.key !== stmtKey) return fact;
+      const value = fact.value as { distributiveShare?: { amounts?: Record<string, number> } };
+      const amounts = { ...value.distributiveShare?.amounts };
+      delete amounts["8"];
+      delete amounts["9a"];
+      delete amounts["9b"];
+      delete amounts["9c"];
+      return {
+        ...fact,
+        value: { ...value, distributiveShare: { ...value.distributiveShare, amounts } },
+      };
+    });
+    expect(evaluate(noCapGainsFacts, bryneScenario.decisions).files(FORM)).toBe(false);
+    // Keep import used.
+    expect(makeForeignPartnershipFactKey("montebrisa")).toBe("foreign_partnership.montebrisa");
   });
 });
 

@@ -68,6 +68,14 @@ export interface SmallEmployerPlanFactValue {
   contributions?: PlanContributions;
   /* Part II: 1 for the first tax year the plan included an automatic contribution arrangement, 2 and 3 after it. */
   autoEnrollmentCreditYear?: number;
+  /*
+   * Part II (credit years 2 and 3): employees paid at least $5,000 in the tax
+   * year preceding the first auto-enrollment credit year
+   * (irs-8881-inst-2025::sec::how-to-figure-the-credit::b01; preserves IRC
+   * § 408(p)(2)(C)(i)(II)'s 2-year grace period for organic growth over 100).
+   * In credit year 1 that year is 2024, so precedingYearEmployees is used.
+   */
+  autoEnrollmentEmployeesBeforeFirstCreditYear?: number;
   /* Part III: each military spouse employee in the plan in 2025 (not highly compensated). */
   militarySpouses?: MilitarySpouseInput[];
 }
@@ -140,11 +148,27 @@ const isContributions = (value: unknown): boolean =>
 const isMilitarySpouse = (entry: Record<string, unknown>) =>
   isYear(entry.participationYear) && isAmount(entry.contributions);
 
-/* Line 6a and Part III need the 2024 employee count. */
-const countWhenNeeded = (fields: Record<string, unknown>) =>
-  fields.contributions === undefined && fields.militarySpouses === undefined
-    ? fields.precedingYearEmployees === undefined || isCount(fields.precedingYearEmployees)
-    : isCount(fields.precedingYearEmployees);
+/*
+ * Line 6a, Part II (credit year 1) and Part III need the 2024 employee count;
+ * Part II credit years 2 and 3 need the count from the tax year preceding the
+ * first auto-enrollment credit year (how-to-figure-the-credit::b01).
+ */
+const countWhenNeeded = (fields: Record<string, unknown>) => {
+  const needsPreceding =
+    fields.contributions !== undefined ||
+    fields.militarySpouses !== undefined ||
+    fields.autoEnrollmentCreditYear === 1;
+  const precedingOk = needsPreceding
+    ? isCount(fields.precedingYearEmployees)
+    : fields.precedingYearEmployees === undefined || isCount(fields.precedingYearEmployees);
+  const needsAutoBeforeFirst =
+    fields.autoEnrollmentCreditYear === 2 || fields.autoEnrollmentCreditYear === 3;
+  const autoBeforeFirstOk = needsAutoBeforeFirst
+    ? isCount(fields.autoEnrollmentEmployeesBeforeFirstCreditYear)
+    : fields.autoEnrollmentEmployeesBeforeFirstCreditYear === undefined ||
+      isCount(fields.autoEnrollmentEmployeesBeforeFirstCreditYear);
+  return precedingOk && autoBeforeFirstOk;
+};
 
 function isPlan(value: unknown): value is SmallEmployerPlanFactValue {
   if (!isRecord(value) || typeof value.activityKey !== "string") return false;

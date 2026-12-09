@@ -7,7 +7,10 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeBusinessFactKey,
   makeRefuelingPropertyFactKey,
+  type BusinessFactValue,
+  type DepreciableAsset,
   type RefuelingPropertyFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -51,14 +54,16 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const form = result.forms.get(formId);
     return form?.mustFile.ok ? form.mustFile.value : undefined;
   };
+  const field = (formId: string, id: string) =>
+    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
   const value = (formId: string, id: string) => {
-    const found = result.forms
-      .get(formId)
-      ?.fields.find((each) => each.fieldId === `${formId}.${id}`);
-    return found?.result.ok ? found.result.value : undefined;
+    const found = field(formId, id);
+    return found?.ok ? found.value : undefined;
   };
+  const isGap = (formId: string, id: string) =>
+    (field(formId, id) as { unsupported?: boolean } | undefined)?.unsupported === true;
   const missing = (formId: string) => result.forms.get(formId)?.missingInputs ?? [];
-  return { files, value, missing };
+  return { files, field, value, isGap, missing };
 }
 
 /* One field of copy `index`, read through the bindings with the return's info. */
@@ -127,13 +132,11 @@ describe("who files Schedule A (Form 8911)", () => {
     expect(run.files("form-8911")).toBe(false);
   });
 
-  it("no credit claimed on Form 8911: the form leaves, and Schedule A stays (a known gap)", () => {
+  it("8911-schedule-a-F4: no credit claimed on Form 8911: Form 8911 and Schedule A both leave the return", () => {
     /*
      * A personal-use charger only, and no regular tax: Form 8911 lines 7 and 9 "stop here; do
      * not file this form unless you are claiming a credit on line 3" (irs-8911-face-2025::sec::face-part-ii::b01).
-     * Schedule A should leave with it; that needs a form that files only with another form
-     * (QUESTIONS.md item 17 and "Pattern change"). No tax amount changes. When the engine
-     * can do it, this test expects false for the schedule and no missing inputs.
+     * Schedule A declares filesOnlyWith: "form-8911", so it leaves with Form 8911 and clears its missingInputs.
      */
     const facts = base.facts
       .filter((fact) => fact.key !== STUDIO && fact.category !== "self_employment")
@@ -146,8 +149,126 @@ describe("who files Schedule A (Form 8911)", () => {
       });
     const run = evaluate(facts);
     expect(run.files("form-8911")).toBe(false);
+    expect(run.files(SCHEDULE)).toBe(false);
+    expect(run.missing(SCHEDULE)).toEqual([]);
+    expect(run.value(SCHEDULE, "0.line.21_personal_use_credit")).toBeUndefined();
+  });
+
+  it("8911-F3: electOut: true excludes a refueling property from Schedule A and Form 8911", () => {
+    const optedOut: RefuelingPropertyFactValue = { ...STUDIO_CHARGER, electOut: true };
+    const run = evaluate(factsWith({ [STUDIO]: optedOut }));
     expect(run.files(SCHEDULE)).toBe(true);
-    expect(run.value(SCHEDULE, "0.line.21_personal_use_credit")).toBe(1000);
+    expect(run.files("form-8911")).toBe(true);
+    expect(run.value("form-8911", "0.header.a_number_of_refueling_properties")).toBe(1);
+    expect(run.value("form-8911", "0.line.1_business_credit_from_schedule_a")).toBe(150);
+    const bothOptedOut = evaluate(
+      factsWith({ [STUDIO]: optedOut, [HOME]: { ...HOME_CHARGER, electOut: true } }),
+    );
+    expect(bothOptedOut.files("form-8911")).toBe(false);
+    expect(bothOptedOut.files(SCHEDULE)).toBe(false);
+  });
+});
+
+describe("8911-schedule-a-F1: section 179 coordination with Form 4562 and >50% business use", () => {
+  const STUDIO_BUSINESS = makeBusinessFactKey("tallmoor-studio");
+
+  function withLinkedAsset(
+    assetOverrides: Partial<DepreciableAsset>,
+    chargerOverrides: Partial<RefuelingPropertyFactValue> = {},
+    section179BusinessIncome: number | undefined = 50_000,
+  ): TaxFactRow[] {
+    const asset: DepreciableAsset = {
+      description: "Studio EV charger",
+      placedInService: "2025-03-18",
+      cost: 10_000,
+      recoveryClass: "5_year",
+      method: "200DB",
+      convention: "HY",
+      electedOutOfSpecialAllowance: true,
+      ...assetOverrides,
+    };
+    const linkedCharger: RefuelingPropertyFactValue = {
+      ...STUDIO_CHARGER,
+      cost: 10_000,
+      businessUsePercent: 100,
+      depreciationAsset: { activityKey: STUDIO_BUSINESS, asset: "Studio EV charger" },
+      ...chargerOverrides,
+    };
+    return base.facts
+      .filter((fact) => fact.key !== HOME)
+      .map((fact) => {
+        if (fact.key === STUDIO) return { ...fact, value: linkedCharger };
+        if (fact.key === STUDIO_BUSINESS) {
+          const business = fact.value as BusinessFactValue;
+          return {
+            ...fact,
+            value: {
+              ...business,
+              depreciation: {
+                assets: [asset],
+                ...(section179BusinessIncome !== undefined ? { section179BusinessIncome } : {}),
+              },
+            },
+          };
+        }
+        return fact;
+      });
+  }
+
+  it("derives line 11 from linked Form 4562 asset full section 179 election, yielding $0 credit and no double benefit", () => {
+    const run = evaluate(withLinkedAsset({ section179Elected: 10_000 }));
+    expect(run.files("form-8911")).toBe(false);
+    expect(run.files(SCHEDULE)).toBe(false);
+    expect(run.files("form-3800")).toBe(false);
+    expect(run.value("form-4562", "0.line.12_section_179_expense_deduction")).toBe(10_000);
+    expect(run.value("form-4562", "1.line.22_total")).toBe(10_000);
+  });
+
+  it("derives line 11 from partial section 179 election and reduces Form 4562 basis by the resulting line 16", () => {
+    /*
+     * $10,000 cost - $4,000 §179 = $6,000 line 12 -> 30% (pre-2023 construction) = $1,800 line 16.
+     * Form 4562 remaining depreciable basis = $10,000 - $4,000 - $1,800 = $4,200 -> 20% HY 5-yr = $840.
+     */
+    const run = evaluate(withLinkedAsset({ section179Elected: 4_000 }));
+    expect(run.value(SCHEDULE, "0.line.11_section_179_deduction")).toBe(4_000);
+    expect(run.value(SCHEDULE, "0.line.12_cost_less_section_179")).toBe(6_000);
+    expect(run.value(SCHEDULE, "0.line.16_business_use_credit")).toBe(1_800);
+    expect(run.value("form-8911", "0.line.1_business_credit_from_schedule_a")).toBe(1_800);
+    expect(run.value("form-3800", "2.part3.1s_form_8911_part_i_col_e")).toBe(1_800);
+    expect(run.value("form-4562", "0.line.12_section_179_expense_deduction")).toBe(4_000);
+    expect(run.value("form-4562", "1.line.22_total")).toBe(4_840);
+  });
+
+  it("emits a gap when stated section179Deduction conflicts with linked Form 4562 asset election", () => {
+    const run = evaluate(
+      withLinkedAsset({ section179Elected: 4_000 }, { section179Deduction: 1_000 }),
+    );
+    expect(run.isGap(SCHEDULE, "0.line.11_section_179_deduction")).toBe(true);
+    expect(run.isGap(SCHEDULE, "0.line.16_business_use_credit")).toBe(true);
+    expect(run.isGap("form-8911", "0.line.1_business_credit_from_schedule_a")).toBe(true);
+    expect(run.isGap("form-3800", "2.part3.1s_form_8911_part_i_col_e")).toBe(true);
+    expect(run.isGap("form-4562", "1.line.22_total")).toBe(true);
+  });
+
+  it("emits a gap when Form 4562 Part I business-income limits reduce the section 179 deduction", () => {
+    const run = evaluate(withLinkedAsset({ section179Elected: 4_000 }, {}, 2_000));
+    expect(run.isGap(SCHEDULE, "0.line.11_section_179_deduction")).toBe(true);
+    expect(run.isGap(SCHEDULE, "0.line.16_business_use_credit")).toBe(true);
+    expect(run.isGap("form-8911", "0.line.1_business_credit_from_schedule_a")).toBe(true);
+    expect(run.isGap("form-3800", "2.part3.1s_form_8911_part_i_col_e")).toBe(true);
+    expect(run.isGap("form-4562", "1.line.22_total")).toBe(true);
+  });
+
+  it("guards section179Deduction > 0 when businessUsePercent is 50% or less", () => {
+    const facts = factsWith({
+      [STUDIO]: undefined,
+      [HOME]: { ...HOME_CHARGER, businessUsePercent: 40, section179Deduction: 500 },
+    });
+    const run = evaluate(facts);
+    expect(run.isGap(SCHEDULE, "0.line.11_section_179_deduction")).toBe(true);
+    expect(run.isGap(SCHEDULE, "0.line.16_business_use_credit")).toBe(true);
+    expect(run.isGap("form-8911", "0.line.1_business_credit_from_schedule_a")).toBe(true);
+    expect(run.isGap("form-3800", "2.part3.1s_form_8911_part_i_col_e")).toBe(true);
   });
 });
 

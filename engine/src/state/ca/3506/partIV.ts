@@ -16,12 +16,14 @@ import { numberOrBlank, roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { Form3506FilingInfo } from "./filingInfo.js";
 import {
+  CA_BARRED_SPLIT_GAP,
   NONRESIDENT_EARNED_INCOME,
   columnETotal,
   creditClaimed,
   filesNonresidentReturn,
   filledLines,
   receivedBenefits,
+  withCaliforniaEarnedIncome,
   type Form,
 } from "./gates.js";
 import * as line from "./lines.js";
@@ -45,10 +47,10 @@ function creditLines<T>(info: Form3506FilingInfo, value: () => T): T | undefined
 const line30Positive = (form: Form) =>
   (numberOrBlank(form["1.line.30_limit_minus_benefits"]) ?? 0) > 0;
 
-/* Line 19 and 20: earned income without the benefits (Form 2441 lines 18 and 19). */
+/* Lines 19 and 20: California-taxable earned income without the benefits (Cal. R&TC § 17052.6(d)(2)). */
 function earnedIncome(form: Form, info: Form3506FilingInfo, whose: "yours" | "spouse") {
   if (filesNonresidentReturn(info)) return unsupported(NONRESIDENT_EARNED_INCOME);
-  const income = earnedIncomeWithoutBenefits(form, info);
+  const income = withCaliforniaEarnedIncome(earnedIncomeWithoutBenefits(form, info), info);
   if (income === undefined || "unsupported" in income) return income;
   return income[whose];
 }
@@ -116,8 +118,9 @@ function exclusionBindings(): Bindings {
     },
     // Line 22 (the form; ca-3506-inst-2025::sec::line-20::b01): $5,000, $2,500 for MFS with the spouse's income on line 20, at most the plan's limit.
     "1.line.22_exclusion_limit": (_, info) => partIV(info, () => maximumExclusion(info)),
-    // Line 13 reads only W-2s (employer plans), so nothing on it is from the taxpayer's own business.
-    "1.line.23_benefits_from_own_business": (_, info) => partIV(info, () => 0),
+    // Line 23 reads partnership K-1 (1065) box 13 code O benefits from own business.
+    "1.line.23_benefits_from_own_business": (_, info) =>
+      partIV(info, () => roundDollars(info.dependentCareOwnBusinessBenefits ?? 0)),
     "1.line.24_line_16_minus_line_23": (form) => {
       const lines = filledLines(
         form["1.line.16_combined_benefits"],
@@ -174,7 +177,9 @@ function creditLimitBindings(): Bindings {
     "1.line.31_total_column_e_expenses": (form, info) => {
       if (!line30Positive(form)) return undefined;
       const taxable = numberOrBlank(form["1.line.27_taxable_benefits"]) ?? 0;
-      return taxable > 0 ? unsupported(TAXABLE_BENEFITS_IN_COLUMN_E) : columnETotal(info);
+      if (taxable > 0) return unsupported(TAXABLE_BENEFITS_IN_COLUMN_E);
+      if (info.caBarredSplitGap === true) return unsupported(CA_BARRED_SPLIT_GAP);
+      return columnETotal(info);
     },
     // "Enter the amount from your federal Form 2441, Part III, line 31" (the form).
     "1.line.32_federal_form_2441_line_31": (form) =>

@@ -209,6 +209,7 @@ export const CA_SPECS = [
   form5805Spec,
   form3532Spec,
   form540NRSpec,
+  scheduleRCaSpec,
   scheduleCa540NRSpec,
   scheduleSSpec,
   form3801Spec,
@@ -258,7 +259,6 @@ export const CA_SPECS = [
   form3872Spec,
   form4197Spec,
   form540TwoEZSpec,
-  scheduleRCaSpec,
   scheduleRdpSpec,
 ] as const;
 

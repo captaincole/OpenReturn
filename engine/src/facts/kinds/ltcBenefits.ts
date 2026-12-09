@@ -46,7 +46,22 @@ export function getLtcBenefitsFacts(facts: ReadonlyArray<FactRow>): LtcBenefitsF
     .map((fact) => ({ key: fact.key, value: fact.value as LtcBenefitsFactValue }));
 }
 
-/* The insured's answers for Section C (one insured, one LTC period). */
+/*
+ * One LTC period for Section C when the insured has more than one LTC period
+ * in 2025 (irs-8853-inst-2025::sec::line-18::b01; IRC § 7702B(d)(1)–(2)).
+ */
+export interface LtcPeriod {
+  /* Per diem payments received for this LTC period (line 20 of its Section C). */
+  payments: number;
+  /* Number of days in this LTC period (line 21). */
+  periodDays: number;
+  /* Costs incurred for qualified LTC services during this period (line 22). */
+  qualifiedServicesCosts: number;
+  /* Reimbursements received or expected for qualified LTC services during this period (line 24). */
+  reimbursements: number;
+}
+
+/* The insured's answers for Section C (one insured, one or more LTC periods). */
 export const LTC_KEYS = {
   /* Line 15: did anyone else receive per diem payments or accelerated death benefits for the insured? */
   otherPayees: "medical.ltc.other_payees",
@@ -58,4 +73,13 @@ export const LTC_KEYS = {
   qualifiedServicesCosts: "medical.ltc.qualified_services_costs",
   /* Line 24: reimbursements received or expected for those services (irs-8853-inst-2025::sec::line-24::b01). */
   reimbursements: "medical.ltc.reimbursements",
+  /* Optional structured LTC periods (LtcPeriod[]) when the insured has more than one LTC period (::line-18::b01). */
+  periods: "medical.ltc.periods",
+  /* Optional flag: true when the insured had multiple LTC periods that are not broken out in medical.ltc.periods. */
+  multiplePeriods: "medical.ltc.multiple_periods",
+  /*
+   * Line 19: part of box 2 accelerated death benefits received while chronically
+   * ill before a mid-2025 terminal-illness certification (::line-19::b01; IRC § 7702B(d)(1)).
+   */
+  preCertificationAdb: "medical.ltc.pre_certification_adb",
 } as const;

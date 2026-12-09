@@ -149,6 +149,16 @@ export const CA_TTA_KEYS = {
    * A number; 0 when none.
    */
   hiringCreditCarryover: "prior_year.ca_tta_hiring_credit_carryover",
+  /*
+   * Earliest taxable year in which any portion of the prior-year hiring credit
+   * carryover was generated (an integer year before 2025, e.g. 2016). Required
+   * whenever hiringCreditCarryover > 0 to check the 10-year carryover period
+   * (ca-3809-booklet-2025::sec::targeted-tax-area-tta-credits-carryover-period::b01):
+   * pre-2015 carryovers expired before 2025 absent prior $5,000,000-limit
+   * extensions, and 2015 carryovers reach their final year in 2025 and cannot
+   * carry past 2025 on Schedule Z line 8B column (g).
+   */
+  hiringCreditOriginationYear: "prior_year.ca_tta_hiring_credit_origination_year",
   /* Schedule Z line 9B column (b): last year's line 9B column (g) (::b03). A number; 0 when none. */
   salesUseTaxCreditCarryover: "prior_year.ca_tta_sales_use_tax_credit_carryover",
   /* A CaTtaNolCarryoversFactValue: Worksheet II column (b). */

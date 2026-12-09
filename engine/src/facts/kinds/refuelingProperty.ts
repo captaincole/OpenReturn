@@ -109,6 +109,13 @@ export interface RefuelingPropertyFactValue {
   passive?: boolean;
   /* The passive activity, for the Form 8582-CR worksheets; asked when passive is true. */
   passiveActivity?: PassiveCreditActivity;
+  /*
+   * Election not to claim the section 30C credit for this property
+   * (usc-26-2025::sec::s30c::e-4; irs-8911-inst-2025::sec::basis-reduction::b01).
+   * True: no Schedule A files for this property, no credit is claimed, and no
+   * Form 4562 basis reduction applies. Absent or false: credit claimed.
+   */
+  electOut?: boolean;
 }
 
 export interface RefuelingPropertyFact {

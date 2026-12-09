@@ -29,6 +29,8 @@ export interface CfcTestedItemsInDollars {
   /* The corporation's Form 5471 fact and its filer categories (item B): Schedule A reads who files Form 8992. */
   corporationKey: string;
   categories: readonly ForeignCorporationFilerCategory[];
+  /* Whether the filer owns section 958(a) stock (26 CFR § 1.6038-5(d)); defaults to true when omitted. */
+  ownsSection958aStock: boolean;
   /* Whose stock it is: the Form 5471 fact's owner. */
   owner: "taxpayer" | "spouse";
   /* Schedule A columns (a) and (b): the EIN, or else the reference ID number. */
@@ -54,7 +56,7 @@ export type CfcTestedItemsResult =
   | ({ ok: true } & CfcTestedItemsInDollars)
   | ({ ok: false; gap: string; answersStated: boolean } & Pick<
       CfcTestedItemsInDollars,
-      "key" | "slug" | "corporationKey" | "categories" | "owner"
+      "key" | "slug" | "corporationKey" | "categories" | "ownsSection958aStock" | "owner"
     >);
 
 const NO_ANSWERS = "The corporation's Schedule I-1 answers are not stated yet.";
@@ -74,10 +76,13 @@ function itemsOf(corporation: Corporation, figures: TestedIncomeFigures): CfcTes
     slug,
     corporationKey: makeForeignCorporationFactKey(slug),
     categories: fact.categories ?? [],
+    ownsSection958aStock: fact.ownsSection958aStock ?? true,
     owner: fact.owner,
   };
   if (!figures.conversion.ok)
     return { ok: false, ...ids, gap: figures.conversion.gap, answersStated };
+  if (figures.line7Gap !== undefined)
+    return { ok: false, ...ids, gap: figures.line7Gap, answersStated };
   const dollars = figures.dollars;
   if (dollars === undefined) return { ok: false, ...ids, gap: NO_ANSWERS, answersStated };
   return {

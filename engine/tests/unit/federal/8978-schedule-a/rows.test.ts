@@ -190,6 +190,17 @@ describe("Schedule A: rows, lines and schedules", () => {
     ]);
   });
 
+  it("Form 1065 Schedule K-1 box 6c dividend equivalents prints with 0 and adds $0 to Schedule A line 2 (8978-F16 / 8978-schedule-a-F2)", () => {
+    const rows = placed({
+      adjustments: [k1("6a", "Ordinary dividends", 1_000), k1("6c", "Dividend equivalents", 5_000)],
+    }).rows;
+    expect(rows.map((row) => [row.part, row.description, row.amount])).toEqual([
+      ["income", "Schedule K-1, line 6a, Ordinary dividends", 1_000],
+      ["income", "Schedule K-1, line 6c, Dividend equivalents", 0],
+    ]);
+    expect(columnTotals(rows)).toEqual({ income: 1_000, deductions: 0, credits: 0 });
+  });
+
   it("each row prints in whole dollars, and the totals add the printed rows", () => {
     const rows = placed({ adjustments: [k1("1", "A", 100.5), k1("2", "B", 200.49)] }).rows;
     expect(rows.map((row) => row.amount)).toEqual([101, 200]);

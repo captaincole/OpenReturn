@@ -14,18 +14,61 @@
  */
 
 import type { LineLookup, LinesVerdict } from "../../filesWhenItsLines.js";
+import { partIBusinesses } from "../8995-a/lines.js";
+import { AGGREGATION_GAP } from "../8995-a/schedules.js";
+import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
+import type { QbiFilingInfo } from "../qbi/filingInfo.js";
+import { qbiGapOf } from "../qbi/lines.js";
+import { FOUR_OR_MORE_GAP } from "./bindings.js";
 import type { Form8995AScheduleCFilingInfo } from "./filingInfo.js";
 
 const LINE_3 = "form-8995-a-schedule-c.0.line.3_total_losses";
 
-export function scheduleCLinesVerdict(
-  lines: LineLookup,
-  info: Pick<Form8995AScheduleCFilingInfo, "mustFile">,
-): LinesVerdict {
+type VerdictInfo = Form8995AScheduleCFilingInfo &
+  Pick<
+    QbiFilingInfo,
+    "form7206Plans" | "form7206Line5" | "form2555Filers" | "schedule1A" | "scheduleSEPeople"
+  >;
+
+/*
+ * When line 3 is guarded only by a Schedule C structural limit (an aggregation
+ * or 4+ Part I businesses), check whether any Part I business actually has a
+ * QBI loss or QBI gap before deciding to file Schedule C: profitable businesses
+ * with no loss and no carryforward do not file Schedule C.
+ */
+function rawQbiLossVerdict(lines: LineLookup, info: VerdictInfo): LinesVerdict {
+  const form = new Proxy<Record<string, unknown>>(
+    {},
+    {
+      get(_target, key) {
+        if (typeof key !== "string") return undefined;
+        const result = lines(key);
+        return result?.ok ? result.value : undefined;
+      },
+    },
+  );
+  const businesses = partIBusinesses(form, info);
+  if (!businesses) return "waits";
+  if (qbiGapOf(businesses)) return "gap";
+  const hold = excessBusinessLossHold(form, info, info.qbiBusinesses);
+  if (hold === "waiting") return "waits";
+  if (hold !== undefined) return "gap";
+  const amounts = businesses.map((business) => qbiOf(form, info, business));
+  if (amounts.includes(undefined)) return "waits";
+  return amounts.some((amount) => amount !== undefined && amount < 0) ? "files" : "does_not_file";
+}
+
+export function scheduleCLinesVerdict(lines: LineLookup, info: VerdictInfo): LinesVerdict {
   // The schedule attaches to Form 8995-A: with Form 8995, it does not file.
   if (info.mustFile?.["form-8995-a"]?.value !== true) return "does_not_file";
   const result = lines(LINE_3);
   if (result === undefined) return "waits";
-  if (!result.ok) return result.unsupported === true ? "gap" : "waits";
+  if (!result.ok) {
+    if (result.unsupported !== true) return "waits";
+    if (result.reason === AGGREGATION_GAP || result.reason === FOUR_OR_MORE_GAP) {
+      return rawQbiLossVerdict(lines, info);
+    }
+    return "gap";
+  }
   return typeof result.value === "number" && result.value > 0 ? "files" : "does_not_file";
 }

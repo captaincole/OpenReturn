@@ -164,4 +164,80 @@ describe("reportable transaction fact", () => {
     expect(entity({ k1Received: true, k1ReceivedDate: "2026-03-14" }).missing).toEqual([]);
     expect(entity({ k1Received: false, ein: "12-345" }).value.entities[0].ein).toBeUndefined();
   });
+
+  it("rejects prohibited upon-request placeholder statements in disclosure text fields", () => {
+    for (const phrase of [
+      "Information provided upon request",
+      "Details available upon request.",
+      "Information will be provided upon request",
+      "Provided upon request",
+      "Upon request",
+      "Loss transaction. Details available upon request.",
+    ]) {
+      const parsed = read({ ...COMPLETE, description: phrase });
+      expect(parsed.value.description).toBeUndefined();
+      expect(parsed.missing).toEqual(["description"]);
+    }
+
+    const otherFields = read({
+      ...COMPLETE,
+      name: "Information provided upon request",
+      taxBenefits: ["other"],
+      otherTaxBenefit: "Details available upon request",
+      parties: [{ name: "Broker", description: "Information will be furnished upon request." }],
+    });
+    expect(otherFields.missing).toEqual(["name", "otherTaxBenefit", "parties.0.description"]);
+    expect(otherFields.value.name).toBeUndefined();
+    expect(otherFields.value.otherTaxBenefit).toBeUndefined();
+    expect(otherFields.value.parties[0].description).toBeUndefined();
+  });
+
+  it("allows ordinary prose mentioning 'upon request'", () => {
+    for (const prose of [
+      "The advisor refunds its fee upon request if the deferral is disallowed.",
+      "The trustee distributes principal to the beneficiary upon request.",
+      "Partnership distributes quarterly details available upon request of limited partners.",
+    ]) {
+      const parsed = read({ ...COMPLETE, description: prose });
+      expect(parsed.value.description).toBe(prose);
+      expect(parsed.missing).toEqual([]);
+    }
+  });
+
+  it("requires 4-digit YYYY integers for initialYear", () => {
+    for (const bad of [25, 999, 20250, 10000, 2025.5]) {
+      const parsed = read({ ...COMPLETE, initialYear: bad });
+      expect(parsed.value.initialYear).toBeUndefined();
+      expect(parsed.missing).toEqual(["initialYear"]);
+    }
+    expect(read({ ...COMPLETE, initialYear: 1999 }).missing).toEqual([]);
+  });
+
+  it("validates initialYears for grouped transactions and rejects invalid or inconsistent entries", () => {
+    const grouped = read({ ...COMPLETE, similarTransactions: 2, initialYears: [2024, 2022, 2022] });
+    expect(grouped.value.initialYears).toEqual([2022, 2024]);
+    expect(grouped.missing).toEqual([]);
+
+    const singleDistinct = read({
+      ...COMPLETE,
+      similarTransactions: 1,
+      initialYears: [2023, 2023],
+    });
+    expect(singleDistinct.value.initialYears).toEqual([2023]);
+    expect(singleDistinct.missing).toEqual([]);
+
+    const singleConflict = read({
+      ...COMPLETE,
+      similarTransactions: 1,
+      initialYears: [2022, 2024],
+    });
+    expect(singleConflict.value.initialYears).toBeUndefined();
+    expect(singleConflict.missing).toEqual(["initialYear"]);
+
+    for (const bad of [[], [2023, 25], [2023, 20250]]) {
+      const parsed = read({ ...COMPLETE, similarTransactions: 2, initialYears: bad });
+      expect(parsed.value.initialYears).toBeUndefined();
+      expect(parsed.missing).toEqual(["initialYear"]);
+    }
+  });
 });

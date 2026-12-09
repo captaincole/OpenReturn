@@ -41,7 +41,7 @@ describe("the two-thirds test (Pub. 225)", () => {
   });
 
   it("Example 2: $120,000 of $164,500 is 73.2%, a qualified farmer", () => {
-    // irs-pub-225-2025::sec::special-rules-for-qualified::b03
+    // irs-pub-225-2025::sec::special-rules-for-qualified::b02
     expect(meetsGrossIncomeTest(164500, 120000)).toBe(true);
   });
 

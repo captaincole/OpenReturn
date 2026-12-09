@@ -9,12 +9,14 @@ import {
   DATE_OF_DEATH_KEYS,
   EIC_KEYS,
   FILER_ITIN_KEYS,
+  NET_INVESTMENT_INCOME_KEYS,
   RENTAL_KEYS,
   SPOUSE_KEYS,
   businessesOnReturn,
   farmsOnReturn,
   filerNumberKind,
   getFarmRentalFacts,
+  isNonresidentSpouseElection,
   isW2FactKey,
   readDateOfDeath,
   type Decedent,
@@ -61,6 +63,11 @@ export function resolveEicLineInfo(inputs: ResolverInputs): EicLineInfo {
     childrenWithSsn: withSsn.length,
     childrenOpen,
     nonresidentAlien: answer(inputs, EIC_KEYS.nonresidentAlien),
+    nonresidentSpouseElection:
+      joint &&
+      isNonresidentSpouseElection(
+        inputs.factByKey.get(NET_INVESTMENT_INCOME_KEYS.nonresidentSpouseElection),
+      ),
     qualifyingChildOfAnother: answer(inputs, EIC_KEYS.qualifyingChildOfAnother),
     mainHomeInUs: answer(inputs, EIC_KEYS.mainHomeInUs),
     claimableAsDependent: answer(inputs, EIC_KEYS.claimableAsDependent),
@@ -137,6 +144,7 @@ function openDependentQuestions(info: EicLineInfo): Record<string, unknown> {
  * is a gap).
  */
 function eicStillPossible(inputs: ResolverInputs, info: EicLineInfo): boolean {
+  if (info.filesForm2555 === true) return false;
   if (info.childrenOpen) return eicMayApply(inputs, MOST_CHILDREN);
   if (info.qualifyingChildren > 0) return eicMayApply(inputs, info.childrenWithSsn);
   const status = filingStatusOf(inputs);

@@ -243,3 +243,44 @@ describe("Gains and gaps are never lost", () => {
     expect(run.value("form-7217", "1.part2.row30_partner_basis_after_732")).toBe(100);
   });
 });
+
+/*
+ * Law audit 7217-F3: line 5a "includes deemed distributions of money under
+ * section 752(b)" (irs-7217-inst-2025::sec::instructions-for-form-7217-12-2024-catalog-number-94871v::b02),
+ * and gain is recognized to the extent money "exceeds the adjusted basis of
+ * such partner's interest in the partnership immediately before the
+ * distribution" (usc-26-2025::sec::s731::a).
+ */
+describe("A gain on the date of a distribution", () => {
+  it("a deemed distribution above the basis on line 5a: line 7 holds a gain and the K-1 is a gap", () => {
+    // No code A cash, and liabilities back to where they started: the worksheet's line 11b is 0.
+    const facts = orchardK1With([
+      { box: "1", amount: 6000 },
+      { box: "19", code: "C", amount: 36000 },
+    ]);
+    const run = evaluate([...facts, distribution({ money: 40000 })]);
+    expect(run.value("form-7217", LINE_7)).toBe(4000);
+    expect(run.isGap("schedule-e", SCHEDULE_E_41)).toBe(true);
+  });
+});
+
+/*
+ * Law audit 7217-F2: line 4 is the basis "immediately before the distribution"
+ * (irs-7217-inst-2025::sec::line-4::b01); only advances and draws count at
+ * year end (cfr-26-2025::sec::s1.731-1::a-1-ii).
+ */
+describe("Money paid before the date of the distribution", () => {
+  it("comes off line 4, and the property takes the rest of the basis", () => {
+    // Code A: $6,000 in February and the $4,000 on line 5a. Basis $30,000 + $6,000 of income.
+    const facts = orchardK1With([
+      { box: "1", amount: 6000 },
+      { box: "19", code: "A", amount: 10000 },
+      { box: "19", code: "C", amount: 26000 },
+    ]);
+    const run = evaluate([...facts, distribution({ moneyBefore: 6000 })]);
+    expect(run.value("form-7217", LINE_4)).toBe(30000);
+    expect(run.value("form-7217", LINE_10)).toBe(26000);
+    // Before the fix the February cash came after the property: $32,000 on line 10 and a $6,000 line 11b gap.
+    expect(run.value("schedule-e", SCHEDULE_E_41)).toBe(6000);
+  });
+});

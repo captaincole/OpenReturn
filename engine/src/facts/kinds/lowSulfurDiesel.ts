@@ -78,8 +78,11 @@ export interface LowSulfurDieselFactValue {
   /*
    * Section 45H(g): the refiner elects not to take the credit for 2025
    * (irs-8896-form-2025::sec::qualified-costs::b02, "Unless you elect not to
-   * take this credit"). Form 8896 then does not file for the facility, and the
-   * deduction stays whole.
+   * take this credit"). The election applies to the entire taxable year
+   * (usc-26-2025::sec::s45h::g), so every non-spouse facility on the return must
+   * make the same election and cooperative patron credits (section 45H(f)(2)(B))
+   * cannot be claimed either. When all facilities elect out, Form 8896 does not
+   * file and the deduction stays whole.
    */
   electNotToClaim?: boolean;
 }

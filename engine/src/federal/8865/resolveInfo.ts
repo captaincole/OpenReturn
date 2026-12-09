@@ -8,9 +8,10 @@ import {
   type MustFileFallback,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import { filesForm8865 } from "./categories.js";
+import { filesForm8865, filingExceptionApplied } from "./categories.js";
 import { form8865CopyOf, type Form8865Copy, type Form8865GapCopy } from "./copy.js";
 import type { Form8865FilingInfo } from "./filingInfo.js";
+import { isOwnedOnReturn } from "./ownership.js";
 
 const DECISION_KEY = "decisions.scope.must_file_8865";
 const TAX_YEAR = 2025;
@@ -21,6 +22,11 @@ const NO_FILER =
 const malformedGap = (key: string): string =>
   `The fact ${key} lacks an answer every foreign partnership states (its identity, the filer's ` +
   "interest, or the yes-or-no items of page 1): Form 8865 cannot be filled.";
+
+const filingExceptionGap = (key: string): string =>
+  `The fact ${key} claims a Form 8865 filing exception, which requires attaching a ` +
+  '"Controlled Foreign Partnership Reporting" statement under 26 CFR 1.6038-3(c)(1)(ii)(B) or ' +
+  "(c)(2)(ii); the engine does not write that attachment statement.";
 
 /*
  * Who files: "A U.S. person qualifying under one or more of the Categories of
@@ -46,9 +52,14 @@ const malformedGap = (key: string): string =>
  * and the fact is recorded (ownK1.ts). It reads no amount from the K-1.
  */
 export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
-  const { partnerships, malformedKeys } = readForeignPartnershipFacts(inputs.facts);
-  const filing = partnerships.filter((fact) => filesForm8865(fact.value));
-  const signalKeys = [...filing.map((fact) => fact.key), ...malformedKeys];
+  const { partnerships: allPartnerships, malformedKeys } = readForeignPartnershipFacts(
+    inputs.facts,
+  );
+  const partnerships = allPartnerships.filter((fact) => isOwnedOnReturn(fact.value.owner, inputs));
+  const active = partnerships.filter(
+    (fact) => filesForm8865(fact.value) || filingExceptionApplied(fact.value),
+  );
+  const signalKeys = [...active.map((fact) => fact.key), ...malformedKeys];
   const fallbacks: MustFileFallback[] = [
     {
       rule: "fact: the filer is in a category of filers for a foreign partnership",
@@ -61,7 +72,11 @@ export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
   if (mustFile.value !== true) return filed;
   if (signalKeys.length === 0) return { ...filed, form8865Gap: NO_FILER };
   const copies: Array<Form8865Copy | Form8865GapCopy> = [
-    ...filing.map((fact) => form8865CopyOf(fact, inputs.facts, TAX_YEAR)),
+    ...active.map((fact) =>
+      filingExceptionApplied(fact.value)
+        ? { key: fact.key, gap: filingExceptionGap(fact.key) }
+        : form8865CopyOf(fact, inputs.facts, TAX_YEAR),
+    ),
     ...malformedKeys.map((key) => ({ key, gap: malformedGap(key) })),
   ];
   const printed = copies.filter((copy): copy is Form8865Copy => "slug" in copy);

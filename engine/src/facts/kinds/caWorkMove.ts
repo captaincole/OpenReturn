@@ -34,6 +34,19 @@ export interface CaWorkMoveFactValue {
    */
   meetsTimeTest?: boolean;
   /*
+   * Closely related in time and place to the start of work at the new job
+   * location (ca-3913-inst-2025::sec::non-military-members::b01; IRC § 217(a);
+   * 26 CFR § 1.217-2(a)(3)(i)): true when both proximity rules (or an
+   * exception) are met. In time, moving expenses are generally incurred within 1
+   * year of starting work (unless circumstances prevented an earlier move, such
+   * as a child finishing school). In place, the distance from the new home to
+   * the new workplace generally must not exceed the distance from the old home
+   * to the new workplace (unless living there is required by employment or
+   * decreases commuting time/cost). False: no deduction and no form. Absent:
+   * the form files and waits.
+   */
+  closelyRelatedInTimeAndPlace?: boolean;
+  /*
    * Line 1: what the taxpayer paid to pack, crate, move, store and insure
    * household goods and personal effects (storage within 30 days in a row, or
    * longer for a foreign move). Not services the employer provided

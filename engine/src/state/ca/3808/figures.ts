@@ -15,6 +15,7 @@ import type { Form3808FilingInfo } from "./filingInfo.js";
 import {
   BUSINESS_CREDIT_LIMIT,
   creditOffered,
+  isQualifyingMeaSicCode,
   scheduleZPartI,
   scheduleZPartII,
   type ScheduleZPartI,
@@ -41,6 +42,12 @@ const DISREGARDED_ENTITY = unsupported(
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3808-booklet-2025::sec::credit-limitation::b01, ::line-1b-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the MEA credit; the engine does not figure them.",
 );
+const NON_QUALIFYING_SIC = unsupported(
+  "The stated SIC code is outside the qualifying 1987 SIC codes for the MEA hiring credit (0211–0291, 0723, or 2011–3999; ca-3808-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03); repealed R&TC § 17053.47 is absent from the library to confirm whether a non-qualifying current-year SIC disallows prior-year carryovers.",
+);
+const PRE_2016_CARRYOVER = unsupported(
+  "The prior-year MEA hiring credit carryover includes a credit generated before January 1, 2016, which is subject to the 10-year carryover period (ca-3808-booklet-2025::sec::expired-mea-credits-carryover-period::b01, ::credit-limitations::b01, ::credit-limitation::b02) and may have expired or be expiring after 2025 unless extended by prior $5,000,000 limitation years (repealed R&TC § 17053.47 is absent from the library); the engine does not track carryover origination years or extensions.",
+);
 
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
@@ -50,15 +57,25 @@ export function meaReturnGap(info: Info): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
   if (info.meaBusiness?.throughDisregardedEntity === true) return DISREGARDED_ENTITY;
+  if (
+    info.meaBusiness?.sicCode !== undefined &&
+    !isQualifyingMeaSicCode(info.meaBusiness.sicCode)
+  ) {
+    return NON_QUALIFYING_SIC;
+  }
   return undefined;
 }
 
 /* The return has a hiring credit carryover above 0 (Schedule Z is completed). */
 export const hasMeaCredit = (info: Info): boolean => (info.meaHiringCarryover ?? 0) > 0;
 
-/* The hiring credit carryover in whole dollars; undefined while it waits. */
-export const hiringCarryoverOf = (info: Info): number | undefined =>
-  roundDollars(info.meaHiringCarryover);
+/* The hiring credit carryover in whole dollars, or a gap when it includes a pre-2016 credit; undefined while it waits. */
+export function hiringCarryoverOf(info: Info): number | Unsupported | undefined {
+  if (info.meaCarryoverPre2016 === true && (info.meaHiringCarryover ?? 0) > 0) {
+    return PRE_2016_CARRYOVER;
+  }
+  return roundDollars(info.meaHiringCarryover);
+}
 
 /* Schedule Z, Part I; undefined while the income, the filing status or line 35 waits. */
 export function partIOf(read: ReadField, info: Info): ScheduleZPartI | Unsupported | undefined {
@@ -83,7 +100,7 @@ export function meaCreditOffered(
   const form = info as Info;
   if (!files3808(form)) return 0;
   const hiring = hiringCarryoverOf(form);
-  if (hiring === undefined) return undefined;
+  if (hiring === undefined || isGap(hiring)) return hiring;
   if (hiring <= 0) return 0;
   const partI = partIOf(read, form);
   if (partI === undefined || isGap(partI)) return partI;
@@ -107,6 +124,6 @@ export function partIIOf(
   const partI = partIOf(read, info);
   const hiring = hiringCarryoverOf(info);
   if (partI === undefined || isGap(partI)) return partI;
-  if (hiring === undefined) return undefined;
+  if (hiring === undefined || isGap(hiring)) return hiring;
   return scheduleZPartII(partI.line5, hiring, used);
 }

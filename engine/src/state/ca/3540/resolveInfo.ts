@@ -2,8 +2,11 @@ import {
   CA_CREDIT_RECAPTURE_KEYS,
   getCaPassiveCreditFacts,
   getCaRepealedCreditCarryoverFacts,
+  makeCaRepealedCreditCarryoverOriginFactKey,
+  makeCaRepealedCreditDisregardedEntityFactKey,
   type CaEnvironmentalCreditRecaptureFactValue,
   type CaFarmworkerHousingRecaptureFactValue,
+  type CaRepealedCreditOriginFactValue,
 } from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type {
@@ -30,11 +33,28 @@ const countOf = (value: unknown) => {
   const amount = amountOf(value);
   return amount !== undefined && amount >= 0 ? amount : undefined;
 };
+const yearOf = (value: unknown) =>
+  typeof value === "number" && Number.isInteger(value) ? value : undefined;
 
 /* The carryovers of $1 or more, or not stated yet, in the order of use. A stated 0 is no row. */
 function repealedCreditRowsOf(inputs: ResolverInputs): RepealedCreditRow[] {
   const rows = getCaRepealedCreditCarryoverFacts(inputs.facts)
-    .map((fact) => ({ factKey: fact.key, code: fact.code, carryover: amountOf(fact.value) }))
+    .map((fact): RepealedCreditRow => {
+      const throughDisregardedEntity =
+        inputs.factByKey.get(makeCaRepealedCreditDisregardedEntityFactKey(fact.code)) === true;
+      const origin = objectAt(inputs, makeCaRepealedCreditCarryoverOriginFactKey(fact.code)) as
+        Partial<CaRepealedCreditOriginFactValue> | undefined;
+      const originationYear = yearOf(origin?.originationYear);
+      const extendedThroughYear = yearOf(origin?.extendedThroughYear);
+      return {
+        factKey: fact.key,
+        code: fact.code,
+        carryover: amountOf(fact.value),
+        ...(throughDisregardedEntity ? { throughDisregardedEntity: true } : {}),
+        ...(originationYear !== undefined ? { originationYear } : {}),
+        ...(extendedThroughYear !== undefined ? { extendedThroughYear } : {}),
+      };
+    })
     .filter((row) => row.carryover === undefined || columnC(row.carryover) > 0);
   const order = orderOfUse(rows.map((row) => row.code));
   return order.map((code) => rows.find((row) => row.code === code) as RepealedCreditRow);
@@ -78,6 +98,13 @@ const incomplete = (value: object | undefined) =>
  */
 export function repealedCreditFactKeys(inputs: ResolverInputs): string[] {
   return repealedCreditRowsOf(inputs).map((row) => row.factKey);
+}
+
+/* Unstated carryover fact keys, reported on Schedule P (540) when FTB 3540 does not file. */
+export function missingRepealedCreditFactKeys(inputs: ResolverInputs): string[] {
+  return repealedCreditRowsOf(inputs)
+    .filter((row) => row.carryover === undefined)
+    .map((row) => row.factKey);
 }
 
 /*
@@ -134,6 +161,7 @@ export function resolve3540Info(inputs: ResolverInputs): Form3540FilingInfo {
     ],
   });
   const files = resolution.value === true;
+  const hasPartI = files || filesCalifornia;
   const passiveOrphanDrug = getCaPassiveCreditFacts(inputs.facts).some(
     (fact) => fact.value?.creditCode === ORPHAN_DRUG_CODE,
   );
@@ -149,8 +177,8 @@ export function resolve3540Info(inputs: ResolverInputs): Form3540FilingInfo {
           ]
         : [],
     },
-    repealedCredits: files ? rows : [],
-    passiveOrphanDrugCredit: files && passiveOrphanDrug,
+    repealedCredits: hasPartI ? rows : [],
+    passiveOrphanDrugCredit: hasPartI && passiveOrphanDrug,
     farmworkerHousingRecapture: files ? farmworker : undefined,
     environmentalCreditRecapture: files ? environmental : undefined,
   };

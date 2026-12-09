@@ -94,6 +94,25 @@ export function partIIILines(amounts: TerritorySourceAmounts): Form5074PartIII {
 const grossOf = (part: TerritoryNetIncome | undefined): number =>
   part === undefined ? 0 : (part.grossIncome ?? atLeast(0, part.amount));
 
+const NET_INCOME_KEYS = [
+  "business",
+  "capitalGain",
+  "otherGains",
+  "rentalAndPassThrough",
+  "farm",
+] as const;
+
+/*
+ * True when any net-income entry omits grossIncome: the $5,000 test reads
+ * gross income, not net profit or loss (future-developments::b01; 26 CFR
+ * §§ 301.7654-1(a)(2)(ii), 1.61-3(a)).
+ */
+export const hasOmittedGrossIncome = (amounts: TerritorySourceAmounts): boolean =>
+  NET_INCOME_KEYS.some((key) => {
+    const part = amounts[key];
+    return part !== undefined && part.grossIncome === undefined;
+  });
+
 /*
  * The territory's gross income, for the $5,000 test (future-developments::b01).
  * Each amount kind counts as it is (a taxable amount is gross income); a net

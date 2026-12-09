@@ -13,4 +13,9 @@ export const OPTIONAL: Array<[RegExp, string]> = [
       "whether one exists is Cade's question, and a credit from a K-1 alone skips both lines. " +
       "FTB 3592 lists the fact again while its credit or number is missing",
   ],
+  [
+    /^ca_college_access\.carryover_disregarded_smllc$/,
+    "recorded only when a prior-year carryover on FTB 3592 line 4 came from a disregarded " +
+      "single member LLC (R&TC 17039(g)(2)); absent, the carryover did not come from an SMLLC",
+  ],
 ];

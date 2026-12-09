@@ -9,17 +9,16 @@
  * supplier of Part III, each with the facility's Parts I and II.
  */
 
-import {
-  getCarbonOxideUtilizationFacts,
-  type CarbonOxideUtilizationFactValue,
-  type UtilizationSupplierCertification,
+import type {
+  CarbonOxideUtilizationFactValue,
+  UtilizationSupplierCertification,
 } from "../../facts/index.js";
-import { sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
 import {
   gapCells,
   percentText,
+  sameTin,
   tonsText,
   usDate,
   withPrefix,
@@ -27,13 +26,25 @@ import {
   type Cells,
   type FormCopy,
 } from "../8933/cells.js";
+import {
+  filedUtilizationFacts,
+  MINIMUM_CAPTURE_TONS,
+  NO_BINDING_CONTRACT_GAP,
+  OWNER_SUPPLIER_EIN_MISMATCH_GAP,
+  utilizationFacilityGap,
+  utilizationTonsBelowMinimum,
+} from "../8933/certifications.js";
 import { supplierElectedToYou } from "../8933/election.js";
 import {
   OWNER_ROWS,
   SUPPLIER_COLUMNS,
   supplierGridCells,
+  totalRowKeys,
+  usedTotalKeys,
   type GridKeys,
 } from "../8933/supplierGrid.js";
+
+export { MINIMUM_CAPTURE_TONS };
 
 /* Line 8's keys (8933/supplierGrid.ts). */
 export const SCHEDULE_F_GRID: GridKeys = {
@@ -44,11 +55,21 @@ export const SCHEDULE_F_GRID: GridKeys = {
   all: "all",
 };
 
-/* Line 11: "If the total for column (h) is less than 25,000 metric tons, have you verified with the supplier ...". */
-export const MINIMUM_CAPTURE_TONS = 25_000;
+const PART_III_RECONCILIATION_GAP =
+  "Schedule F Part III lines 11 to 13 must agree with the metric tons reported for this owner and supplier on Part I line 8 (irs-8933-schf-face-2025::sec::face-part-iii::b02).";
 
-const NO_MARKET_GAP =
-  "\"Don't complete this schedule unless you answered 'Yes' to the questions on lines 5c(1) and 5c(2)\" (irs-8933-schf-face-2025::sec::face-part-i::b02), and one is No.";
+const UTILIZED_EXCEEDS_DELIVERED_GAP =
+  "Utilized qualified carbon oxide (expressed as CO2e) cannot exceed the amount measured at the source of capture / delivered (26 CFR § 1.45Q-4(b)(2)).";
+
+const EIN_MISMATCH_KEYS = [
+  "8_you_were_a_supplier",
+  "9_binding_contract_attested_yes",
+  "9_binding_contract_attested_no",
+  "10_contract_date",
+  "11_qualified_tons_received_used",
+  "12_qualified_tons_utilized_lca",
+  "13_nonqualified_tons_utilized_lca",
+];
 
 const PART_III_TONS = [
   "11_qualified_tons_received_used",
@@ -102,7 +123,26 @@ function supplierCells(value: CarbonOxideUtilizationFactValue): { cells: Cells; 
     value.suppliers.map((each) => each.name),
     value.owners,
   );
-  const below = tonsBelowMinimum(value);
+  const facilityGap = utilizationFacilityGap(value);
+  const utilizedExceedsDelivered = value.owners.some((owner) =>
+    owner.deliveries.some(
+      (delivery) => delivery !== undefined && delivery.used > delivery.delivered,
+    ),
+  );
+  if (facilityGap !== undefined) {
+    for (const key of totalRowKeys(SCHEDULE_F_GRID)) {
+      if (typeof grid[key] !== "object") grid[key] = unsupported(facilityGap);
+    }
+  } else if (utilizedExceedsDelivered) {
+    for (const key of usedTotalKeys(
+      SCHEDULE_F_GRID,
+      value.owners,
+      (delivery) => delivery.used > delivery.delivered,
+    )) {
+      if (typeof grid[key] !== "object") grid[key] = unsupported(UTILIZED_EXCEEDS_DELIVERED_GAP);
+    }
+  }
+  const below = utilizationTonsBelowMinimum(value);
   const answer = below ? value.verifiedMinimumCapture : undefined;
   return {
     cells: {
@@ -120,12 +160,31 @@ function supplierCells(value: CarbonOxideUtilizationFactValue): { cells: Cells; 
   };
 }
 
-/* Line 8's column (h) total is below 25,000 metric tons. */
-function tonsBelowMinimum(value: CarbonOxideUtilizationFactValue): boolean {
-  const delivered = value.owners.flatMap((owner) =>
-    owner.deliveries.map((each) => each?.delivered),
-  );
-  return sum(...delivered) < MINIMUM_CAPTURE_TONS;
+/* Match a Part III certification to its supplier column index on Part I line 8. */
+function supplierColumnIndex(
+  value: CarbonOxideUtilizationFactValue,
+  certification: UtilizationSupplierCertification,
+  certIndex: number,
+): number {
+  const einMatches = value.suppliers
+    .map((supplier, index) => ({ supplier, index }))
+    .filter(({ supplier }) => sameTin(supplier.ein, certification.supplier.ein));
+  if (einMatches.length === 0) return -1;
+  if (einMatches.length === 1) return einMatches[0]!.index;
+  const target = certification.supplier.facilityNameAndLocation?.trim().toLowerCase();
+  if (target) {
+    const byLocation = einMatches.find(({ supplier }) => {
+      const name = supplier.captureFacilityName.trim().toLowerCase();
+      const loc = supplier.captureFacilityLocation.trim().toLowerCase();
+      return (loc !== "" && target.includes(loc)) || (name !== "" && target.includes(name));
+    });
+    if (byLocation !== undefined) return byLocation.index;
+  }
+  const sameEinCerts = value.supplierCertifications
+    .map((cert, idx) => ({ cert, idx }))
+    .filter(({ cert }) => sameTin(cert.supplier.ein, certification.supplier.ein));
+  const position = sameEinCerts.findIndex(({ idx }) => idx === certIndex);
+  return einMatches[position]?.index ?? einMatches[0]!.index;
 }
 
 /* Part II lines 1 to 6. */
@@ -144,45 +203,98 @@ function supplierPartIII(
   inputs: ResolverInputs,
   value: CarbonOxideUtilizationFactValue,
   certification: UtilizationSupplierCertification,
-): Cells {
-  const contract = certification.ownerWasSupplier ? undefined : certification.bindingContract;
-  const other = value.uses.otherCommercial;
-  const noMarket = other !== undefined && !(other.marketAttested && other.statementAttached);
-  const tons: Cells = noMarket
-    ? gapCells(PART_III_TONS, unsupported(NO_MARKET_GAP))
+  certIndex: number,
+): { cells: Cells; waiting: boolean } {
+  const sameEntity = sameTin(value.owner.tin, certification.supplier.ein);
+  const line8Checked = certification.ownerWasSupplier && sameEntity;
+  const einMismatch = certification.ownerWasSupplier && !sameEntity;
+  const contract = line8Checked ? undefined : certification.bindingContract;
+  const contractMissing =
+    !line8Checked &&
+    !einMismatch &&
+    (contract === undefined || (contract.attested && usDate(contract.date) === undefined));
+  const noContract = !line8Checked && !einMismatch && contract?.attested === false;
+  const facilityGap = utilizationFacilityGap(value);
+
+  // Reconcile Part III lines 11-13 against Part I line 8 (8933-schedule-f-F11).
+  const ownerRow = value.owners.find((owner) => sameTin(owner.ein, value.owner.tin));
+  const supIdx = supplierColumnIndex(value, certification, certIndex);
+  let mismatchWithPartI = false;
+  if (ownerRow !== undefined) {
+    const delivery = supIdx >= 0 ? ownerRow.deliveries[supIdx] : undefined;
+    const delivered = delivery?.delivered ?? 0;
+    const used = delivery?.used ?? 0;
+    const nonqualUsed = ownerRow.nonqualified?.used ?? 0;
+    mismatchWithPartI =
+      certification.qualifiedReceived !== delivered ||
+      certification.qualifiedUtilized !== used ||
+      (certification.nonqualifiedUtilized ?? 0) > nonqualUsed;
+  }
+
+  const multipleForSameSupplier =
+    value.supplierCertifications.filter((other) =>
+      sameTin(other.supplier.ein, certification.supplier.ein),
+    ).length > 1;
+
+  const contractAndTons: Cells = einMismatch
+    ? gapCells(EIN_MISMATCH_KEYS, unsupported(OWNER_SUPPLIER_EIN_MISMATCH_GAP))
     : {
-        [PART_III_TONS[0]!]: tonsText(certification.qualifiedReceived),
-        [PART_III_TONS[1]!]: tonsText(certification.qualifiedUtilized),
-        [PART_III_TONS[2]!]: tonsText(certification.nonqualifiedUtilized),
+        "8_you_were_a_supplier": line8Checked,
+        ...yesNo("9_binding_contract_attested", contract?.attested),
+        "10_contract_date": contract?.attested === true ? usDate(contract.date) : undefined,
+        ...(facilityGap !== undefined
+          ? gapCells(PART_III_TONS, unsupported(facilityGap))
+          : noContract
+            ? gapCells(PART_III_TONS, unsupported(NO_BINDING_CONTRACT_GAP))
+            : mismatchWithPartI
+              ? gapCells(PART_III_TONS, unsupported(PART_III_RECONCILIATION_GAP))
+              : {
+                  [PART_III_TONS[0]!]: tonsText(certification.qualifiedReceived),
+                  [PART_III_TONS[1]!]:
+                    certification.qualifiedUtilized > certification.qualifiedReceived
+                      ? unsupported(UTILIZED_EXCEEDS_DELIVERED_GAP)
+                      : tonsText(certification.qualifiedUtilized),
+                  [PART_III_TONS[2]!]: tonsText(certification.nonqualifiedUtilized),
+                }),
       };
-  return withPrefix("2.part3.", {
-    "1_owner_name": value.owner.name,
-    "2_owner_address": value.owner.address,
-    "3_owner_ein": value.owner.tin,
-    "4_supplier_name": certification.supplier.name,
-    "5_supplier_ein": certification.supplier.ein,
-    "6_capture_facility_name_location": certification.supplier.facilityNameAndLocation,
-    "7_industrial_facility_type": certification.supplier.industrialFacilityType,
-    "8_you_were_a_supplier": certification.ownerWasSupplier,
-    ...yesNo("9_binding_contract_attested", contract?.attested),
-    "10_contract_date": usDate(contract?.date),
-    ...tons,
-    "14_supplier_election_attested": supplierElectedToYou(inputs, certification.supplier.ein, [
-      "utilization",
-    ]),
-  });
+
+  return {
+    cells: withPrefix("2.part3.", {
+      "1_owner_name": value.owner.name,
+      "2_owner_address": value.owner.address,
+      "3_owner_ein": value.owner.tin,
+      "4_supplier_name": certification.supplier.name,
+      "5_supplier_ein": certification.supplier.ein,
+      "6_capture_facility_name_location": certification.supplier.facilityNameAndLocation,
+      "7_industrial_facility_type": certification.supplier.industrialFacilityType,
+      ...contractAndTons,
+      "14_supplier_election_attested": supplierElectedToYou(
+        inputs,
+        certification.supplier.ein,
+        ["utilization"],
+        {
+          facilityNameAndLocation: certification.supplier.facilityNameAndLocation,
+          multipleForSameSupplier,
+        },
+      ),
+    }),
+    waiting: contractMissing,
+  };
 }
 
-/* Every Schedule F: for each facility, one for each Part III supplier (or one with none). */
+/* Every Schedule F (with IRS LCA approval): for each facility, one for each Part III supplier (or one with none). */
 export function scheduleFCopies(inputs: ResolverInputs): FormCopy[] {
-  return getCarbonOxideUtilizationFacts(inputs.facts).flatMap(({ key, value }) => {
+  return filedUtilizationFacts(inputs).flatMap(({ key, value }) => {
     const suppliers = supplierCells(value);
     const shared = { ...facilityCells(value), ...suppliers.cells, ...lcaCells(value) };
-    const parts = value.supplierCertifications.map((each) => supplierPartIII(inputs, value, each));
-    return (parts.length > 0 ? parts : [{}]).map((partIII, index) => ({
+    const parts = value.supplierCertifications.map((each, idx) =>
+      supplierPartIII(inputs, value, each, idx),
+    );
+    const list = parts.length > 0 ? parts : [{ cells: {}, waiting: false }];
+    return list.map((partIII, index) => ({
       key: index === 0 ? key : `${key}#${index + 1}`,
-      cells: { ...shared, ...partIII },
-      waiting: index === 0 && suppliers.waiting,
+      cells: { ...shared, ...partIII.cells },
+      waiting: (index === 0 && suppliers.waiting) || partIII.waiting,
     }));
   });
 }

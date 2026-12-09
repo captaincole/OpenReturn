@@ -62,7 +62,7 @@ const w2: W2FactValue = {
  * 2018; 2018 is the first credit year, so 2025 is year 8. The 2021 Form 8609-A
  * completed line 7: an addition to qualified basis that year. In 2025 tenants
  * who were not income-qualified moved into four units: the qualified basis fell
- * below its first-year amount. A smaller decrease in 2023 was recaptured then.
+ * below its first-year amount for the first time.
  */
 const building: OwnLowIncomeHousingRecapture = {
   kind: "own",
@@ -97,7 +97,7 @@ const building: OwnLowIncomeHousingRecapture = {
     priorYearEndQualifiedBasis: 2520000,
     yearEndQualifiedBasis: 1980000,
   },
-  acceleratedPortionRecapturedEarlier: 400,
+  acceleratedPortionRecapturedEarlier: 0,
   unusedCredits: 3000,
   unusedCreditsFromAdditions: 200,
 };
@@ -121,6 +121,6 @@ export const pedronFacts: TaxFactRow[] = [
     "rental",
     makeLowIncomeHousingRecaptureFactKey("juniper-row"),
     building,
-    "Pedron's Forms 8586 (2018–2024), Form 8609, Forms 8609-A, Form 3800 carryforward, and his 2023 Form 8611.",
+    "Pedron's Forms 8586 (2018–2024), Form 8609, Forms 8609-A, and Form 3800 carryforward.",
   ),
 ];

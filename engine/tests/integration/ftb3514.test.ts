@@ -5,6 +5,7 @@ import { evaluateScenario, pendingInputs } from "../../src";
 import {
   CA_EITC_KEYS,
   EIC_KEYS,
+  OTHER_INCOME_KEYS,
   SPOUSE_KEYS,
   makeDependentFactKey,
   makeInterestFactKey,
@@ -222,6 +223,13 @@ describe("FTB 3514", () => {
     const w2 = [...facts.values()].find((row) => row.category === "wages")!;
     facts.set(w2.key, { ...w2, value: { ...(w2.value as object), box11: 500 } });
     for (const [key, answer] of Object.entries(ANSWERS)) facts.set(key, fact(key, answer));
+    /*
+     * Federal Form 1040 line 1a asks how much of box 1 is a nonqualified plan's
+     * pension (1040-F22), and lines 1a and 9 wait for it: state none, so the
+     * federal return computes and FTB 3514's own gap is what line 78 shows.
+     */
+    const pension = OTHER_INCOME_KEYS.nonqualifiedPensionInW2Box1;
+    facts.set(pension, fact(pension, 0));
     const { lines } = evaluate({}, facts);
     expect(lines.get("form-3514.1.line.13_ca_wages")).toMatchObject({ ok: true, value: 13000 });
     expect(lines.get("form-540.line.78_total_payments")).toMatchObject({ unsupported: true });

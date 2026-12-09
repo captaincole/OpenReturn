@@ -132,6 +132,8 @@ const PROPERTIES: Property[] = [
       propertyType: 3,
       fairRentalDays: 182,
       personalUseDays: 12,
+      // A partnership: section 280A(a) sets no limit on its own expenses.
+      expensesAfterSection280A: true,
       grossRents: 31850,
       otherIncome: 600,
       expenses: {

@@ -13,6 +13,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { householdCreditsOnReturn } from "../schedule-p/sectionB1.js";
+import { rentersCreditWaitsOnReturn } from "./rentersCredit.js";
 
 type ReadField = (fieldId: string) => unknown;
 
@@ -39,6 +40,7 @@ export function creditsBeforeSectionB2(
   const household = householdCreditsOnReturn(read, info);
   if (household === undefined) return undefined;
   const householdUsed = Array.isArray(household) ? household.map((credit) => credit.amount) : [];
+  if (rentersCreditWaitsOnReturn(read, info)) return undefined;
   const renters = numberOrBlank(read("form-540.line.46_renters_credit")) ?? 0;
   return [childCare, priorYearAmt, ...householdUsed, renters];
 }

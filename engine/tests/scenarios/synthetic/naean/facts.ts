@@ -10,6 +10,7 @@ import {
   makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeForeignCorporationScheduleQFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
@@ -139,5 +140,11 @@ export const naeanFacts: TaxFactRow[] = [
     makeCfcTestedItemFactKey("harrowgate-instruments"),
     HARROWGATE_SCHEDULE_A_SHARES,
     "Stated by Naean from her adviser's pro rata share computation for 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey("harrowgate-instruments"),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Naean: no PTEP distributions from Harrowgate Instruments Limited in 2025.",
   ),
 ];

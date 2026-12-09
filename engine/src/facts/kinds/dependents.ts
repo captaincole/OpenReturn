@@ -278,51 +278,98 @@ export function normalizeRelationship(relationship: string): string {
     .join(" ");
 }
 
+/*
+ * IRC section 152(c)(2) and (f)(1) qualifying-child relationships after
+ * normalizeRelationship: child/adopted/eligible-foster/step child,
+ * sibling/half-sibling/stepsibling, and any descendant of any of them (any
+ * number of "great" generations, spaced or hyphenated/joined prefixes).
+ */
+const QUALIFYING_CHILD_PATTERNS: readonly RegExp[] = [
+  /^(?:(?:adopted|eligible foster|foster) |step ?)?(?:son|daughter|child)$/,
+  /^(?:(?:half|step) ?)?(?:brother|sister)$/,
+  /^(?:(?:adopted|eligible foster|foster) |step ?)?(?:great ?)*(?:step ?)?grand ?(?:son|daughter|child)$/,
+  /^(?:(?:half|step) ?)?(?:great ?)*(?:(?:half|step) ?)?(?:grand ?)?(?:niece|nephew)$/,
+];
+
 export function isQualifyingChildRelationship(relationship: string): boolean {
-  return QUALIFYING_CHILD_RELATIONSHIPS.has(normalizeRelationship(relationship));
+  const normalized = normalizeRelationship(relationship);
+  return (
+    QUALIFYING_CHILD_RELATIONSHIPS.has(normalized) ||
+    QUALIFYING_CHILD_PATTERNS.some((pattern) => pattern.test(normalized))
+  );
 }
 
-function parseDob(dob: string | undefined): { month: number; year: number } | undefined {
-  if (dob === undefined) return undefined;
-  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dob.trim());
-  if (!match) return undefined;
-  return { month: Number(match[1]), year: Number(match[3]) };
+interface CalendarDate {
+  year: number;
+  month: number;
+  day: number;
 }
+
+function parseDate(raw: string | undefined): CalendarDate | undefined {
+  if (raw === undefined) return undefined;
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw.trim());
+  if (!match) return undefined;
+  const month = Number(match[1]);
+  const day = Number(match[2]);
+  const year = Number(match[3]);
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  if (
+    utc.getUTCFullYear() !== year ||
+    utc.getUTCMonth() !== month - 1 ||
+    utc.getUTCDate() !== day
+  ) {
+    return undefined;
+  }
+  return { year, month, day };
+}
+
+const MS_PER_DAY = 86_400_000;
+const utcDay = (date: CalendarDate): number =>
+  Date.UTC(date.year, date.month - 1, date.day) / MS_PER_DAY;
 
 /* Age on December 31 of the tax year; undefined when the date of birth is unknown or unreadable. */
 export function ageAtYearEnd(dob: string | undefined, taxYear: number): number | undefined {
-  const born = parseDob(dob);
+  const born = parseDate(dob);
   return born === undefined ? undefined : taxYear - born.year;
-}
-
-/* The months of the tax year from a date in it to December 31; 12 for a date in an earlier year. */
-function monthsFrom(date: { month: number; year: number }, taxYear: number): number {
-  return date.year === taxYear ? 12 - date.month + 1 : 12;
-}
-
-/* The months of the tax year after a death in it; 0 without one. */
-function monthsAfterDeath(dateOfDeath: string | undefined, taxYear: number): number {
-  const died = parseDob(dateOfDeath);
-  return died?.year === taxYear ? 12 - died.month : 0;
 }
 
 /*
  * Row (5)(a) of the Dependents table: lived with the taxpayer more than half the
- * year. A child born or who died during the year counts the months it was
- * alive, and a child adopted or placed during the year counts the months since
- * the placement (1040 instructions, Definitions and Special Rules: the home was
- * the person's home for more than half the time the person was alive, or since
- * the person was adopted or placed). Undefined while an answer is missing.
+ * year. A child born or who died during the year counts the days it was alive,
+ * and a child adopted or placed during the year counts the days since the
+ * placement (1040 instructions, Definitions and Special Rules: the home was the
+ * person's home for more than half the time the person was alive, or since the
+ * person was adopted or placed). Compares exact days when stated on a partial
+ * year (or when months are absent), else months scaled against the year's days
+ * (which equals months > 6 for a full year). Undefined while an answer is missing.
  */
 export function livedWithTaxpayerOverHalfYear(
   dependent: DependentFactValue,
   taxYear: number,
 ): boolean | undefined {
-  const born = parseDob(dependent.dob);
-  if (born === undefined || dependent.monthsLivedWithYou === undefined) return undefined;
-  const placed = parseDob(dependent.placedWithYou);
-  const monthsInScope =
-    Math.min(monthsFrom(born, taxYear), placed === undefined ? 12 : monthsFrom(placed, taxYear)) -
-    monthsAfterDeath(dependent.dateOfDeath, taxYear);
-  return dependent.monthsLivedWithYou > monthsInScope / 2;
+  const born = parseDate(dependent.dob);
+  if (born === undefined) return undefined;
+  const placed = parseDate(dependent.placedWithYou);
+  const died = parseDate(dependent.dateOfDeath);
+  const yearStart = utcDay({ year: taxYear, month: 1, day: 1 });
+  const yearEnd = utcDay({ year: taxYear, month: 12, day: 31 });
+  const daysInYear = yearEnd - yearStart + 1;
+  const startDay = Math.max(
+    yearStart,
+    utcDay(born),
+    placed === undefined ? yearStart : utcDay(placed),
+  );
+  const endDay = died?.year === taxYear ? Math.min(yearEnd, utcDay(died)) : yearEnd;
+  const daysInScope = endDay - startDay + 1;
+  if (daysInScope <= 0) return false;
+  const partialYear = daysInScope < daysInYear;
+  if (
+    dependent.daysLivedWithYouInUs !== undefined &&
+    (partialYear || dependent.monthsLivedWithYou === undefined)
+  ) {
+    return dependent.daysLivedWithYouInUs * 2 > daysInScope;
+  }
+  if (dependent.monthsLivedWithYou === undefined) return undefined;
+  // months * (daysInYear / 12) > daysInScope / 2  <=>  months * daysInYear > daysInScope * 6
+  return dependent.monthsLivedWithYou * daysInYear > daysInScope * 6;
 }

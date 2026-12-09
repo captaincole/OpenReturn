@@ -77,10 +77,10 @@ export function totalWages(rows: ReadonlyArray<FirmRow>): number {
 
 /*
  * Lines 6 through 13 of one person's Form 8919 (face-page-1::b03).
- * socialSecurityWagesAndTips is line 8: W-2 boxes 3 and 7 (cents kept) plus
- * the person's Form 4137 line 10; while it waits, lines 8 through 11 and 13
- * wait too. Line 9 does not go below 0 ("enter -0-"). Lines 11 and 12 round to
- * the nearest dollar.
+ * socialSecurityWagesAndTips is line 8: W-2 boxes 3 and 7, RRTA compensation
+ * up to $176,100 (cents kept), and the person's Form 4137 line 10; while it
+ * waits, lines 8 through 11 and 13 wait too. Line 9 does not go below 0
+ * ("enter -0-"). Lines 11 and 12 round to the nearest dollar.
  */
 export function form8919Lines(
   rows: ReadonlyArray<FirmRow>,

@@ -45,6 +45,8 @@ const RECAPTURE_GAP = (cde: string) =>
   `The investment in ${cde} had a recapture event in 2025 (Form 8874-B). The credit recapture amount goes on Schedule 2 line 17a ("NMCR"), figured from the credits of earlier years with interest under section 45D(g) and Regulations section 1.45D-1(e) (irs-8874-form-2025::sec::recapture-of-the-credit::b01); the engine does not figure it.`;
 const RECAPTURE_ONLY_GAP = (cde: string) =>
   `${RECAPTURE_GAP(cde)} Its seventh credit allowance date was before 2025, so it has no credit this year; the row is listed only to carry this gap.`;
+const PARTIAL_DISPOSITION_GAP = (cde: string) =>
+  `Part of the investment in ${cde} was disposed of before its 2025 credit allowance date; the retained portion remains eligible for the credit under section 45D(a)(1), which the engine does not figure.`;
 
 /* "at any time within 7 years from the date of the original issuance" (recapture-of-the-credit::b01). */
 export const RECAPTURE_YEARS = 7;
@@ -104,7 +106,9 @@ export interface NewMarketsInvestment {
   investmentDate: string;
   /* Column (d): the amount paid at original issue, cents kept. */
   amount: number;
+  acquiredOn?: string;
   disposedOn?: string;
+  partialDisposition?: boolean;
   recaptureEventOn?: string;
   passive?: boolean;
 }
@@ -158,8 +162,12 @@ const nameAndAddressOf = (investment: NewMarketsInvestment) =>
  *   (QUESTIONS.md, item 4).
  */
 export function rowOf(investment: NewMarketsInvestment, taxYear = TAX_YEAR): Line1Row | undefined {
-  const { investmentDate, disposedOn, recaptureEventOn } = investment;
-  if (disposedOn !== undefined && yearOf(disposedOn) < taxYear) return undefined;
+  const { investmentDate, acquiredOn, disposedOn, partialDisposition, recaptureEventOn } =
+    investment;
+  if (acquiredOn !== undefined && yearOf(acquiredOn) > taxYear) return undefined;
+  if (disposedOn !== undefined && !partialDisposition && yearOf(disposedOn) < taxYear) {
+    return undefined;
+  }
   if (recaptureEventOn !== undefined && yearOf(recaptureEventOn) < taxYear) return undefined;
   const dated = hasCreditAllowanceDateIn(investmentDate, taxYear);
   const recapturedInYear = recaptureEventOn !== undefined && yearOf(recaptureEventOn) === taxYear;
@@ -182,6 +190,17 @@ export function rowOf(investment: NewMarketsInvestment, taxYear = TAX_YEAR): Lin
     return { ...columns, ratePercent, credit: unsupported(RECAPTURE_GAP(investment.cdeName)) };
   }
   const allowanceDate = creditAllowanceDateIn(investmentDate, taxYear);
+  if (acquiredOn !== undefined && acquiredOn > allowanceDate) return undefined;
+  if (partialDisposition) {
+    if (disposedOn === undefined || disposedOn < allowanceDate) {
+      return {
+        ...columns,
+        ratePercent,
+        credit: unsupported(PARTIAL_DISPOSITION_GAP(investment.cdeName)),
+      };
+    }
+    return { ...columns, ratePercent, credit: creditOf(amount, ratePercent) };
+  }
   if (disposedOn !== undefined && disposedOn < allowanceDate) return undefined;
   return { ...columns, ratePercent, credit: creditOf(amount, ratePercent) };
 }

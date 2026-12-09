@@ -14,11 +14,11 @@ Each is decided, with a row in `DECISIONS.md` and a `DECISION` comment above the
 
 ## Should we do this now
 
-Each is a reading with no conflicting text and no Form 1040 dollars.
+Each is a reading with no conflicting text. Form 1040 line 16 reads line 29 (and line 24 when neither Form 5471 nor Form 8992 holds an inclusion) via `federal/section962Tax.ts`.
 
 1. **Line 20 when line 6 is zero.** The instruction says "enter zero on line 6 ... Enter zero on lines 21 and 28" (`::line-6::b01`) and is silent on line 20. Done: line 20 is blank (no denominator).
 2. **Line 21 with no Part I.** Done: Parts I and II are blank, and line 21 is 0, as the line 6 rule gives for no DEI.
-3. **Line 24 for an individual.** The instruction says "Enter the taxable income of the domestic corporation (determined without regard to section 250)" (`::line-24::b01`). For a 962 individual, taxable income is the sum of the section 951(a) inclusions, the GILTI inclusion and their section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`). Not now: it is a stated answer, because the engine has none of the inclusions (see "Proposals for a discussion").
+3. **Line 24 for an individual.** The instruction says "Enter the taxable income of the domestic corporation (determined without regard to section 250)" (`::line-24::b01`). For a 962 individual, taxable income is the sum of the section 951(a) inclusions, the GILTI inclusion and their section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`). Not now: line 24 remains a stated answer on Form 8993; Form 1040 line 16 (`federal/section962Tax.ts`, row 1040-2) computes section 962 gross income from Forms 5471, 8992, and 1118 whenever Form 5471 or Form 8992 reports an inclusion, falling back to line 24 only when neither does.
 4. **The Line 26 Worksheet ratio (line D).** "Divide line B by line C" (`::line-26-worksheet::b01`), with no rounding. Done: the worksheet is not printed, so the engine keeps every digit and rounds only line E. At most $1 on line 26.
 5. **The Line 27 instruction names the wrong reduction.** "Use the Line 27 Worksheet to compute the FDII reduction" (`::line-27::b01`); the worksheet computes the GILTI reduction (`::line-27::b02`). Done: the engine follows the worksheet, which is the face's own arithmetic (line 25 less line 26).
 6. **Blank cells of Part II.** Done: a column with no stated amount prints blank; a column (D) total prints when any of its columns holds an amount; line 11 prints a column when line 9c or 10c holds one.
@@ -40,9 +40,9 @@ The library's section 250 is the text as amended for tax years beginning after 2
 
 ## Links to join
 
-- **Line 22, the GILTI inclusion:** "Enter the amount of GILTI reported on Form 8992, Part II, line 5" (`::line-22::b01`). A stated answer now. When Form 8992 has rules, line 22 reads its Part II line 5.
-- **Line 29, the section 78 amount:** "from Form 1118, Schedule A, column 3(b)" (`::line-29::b01`). A stated answer now. Form 1118 has no rules yet.
-- **Line 24, the 962 taxable income:** a stated answer now. With Forms 5471 and 8992 joined, it is their inclusions plus the section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`).
+- **Line 22, the GILTI inclusion:** "Enter the amount of GILTI reported on Form 8992, Part II, line 5" (`::line-22::b01`). Done: `resolve8993Info` reads Form 8992 Part II line 5 via `form8992Gilti` when Form 8992 files (propagating waiting and gap states), falling back to stated `giltiInclusion` when Form 8992 does not file.
+- **Line 29, the section 78 amount:** "from Form 1118, Schedule A, column 3(b)" (`::line-29::b01`). Done: `resolve8993Info` sums `0.sched_a.total_col_3b` across Form 1118 `"951A"` and `"RBT 951A"` copies when Form 1118 files (propagating waiting and gap states), falling back to stated `section78GrossUpOnGilti` when Form 1118 does not file.
+- **Line 24, the 962 taxable income:** Forms 5471, 8992, and 1118 now have rules, and `federal/section962Tax.ts` (row 1040-2) computes section 962 gross income from them whenever Form 5471 or Form 8992 reports an inclusion. Line 24 on Form 8993 itself still reads stated `taxableIncome`.
 - **Lines 7b, 9b, 10b, 13 and 17, the partnership shares:** "reported to the partners on Schedule K-3 (Form 1065)" (`::information-from-partnership::b01`). Stated answers; the engine has no Schedule K-3 fact. On an individual's return these lines are blank (8993-3).
 
 ## Proposals for a discussion

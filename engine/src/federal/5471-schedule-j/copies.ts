@@ -22,6 +22,7 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { form5471Totals, type Form5471Copy } from "../5471/corporations.js";
 import {
   categoryEntries,
+  line14ColumnFWithScheduleR,
   line9ColumnFWithScheduleR,
   partIGrid,
   partIILines,
@@ -108,13 +109,22 @@ function categoryCopy(
   };
 }
 
-/* The TOTAL copy, or the only one: line 9 column (f) must equal Schedule R's column (d) total, negative. */
+/* The TOTAL copy, or the only one: line 9 column (f) must equal Schedule R's column (d) total, negative, and line 14 column (f) carries any gap or waiting state. */
 function withScheduleRLine9(copy: ScheduleJCopy, sources: ScheduleJSources): ScheduleJCopy {
   const scheduleR = sources.scheduleR;
   if (scheduleR === undefined || copy.partI === undefined) return copy;
   const line9 = copy.partI["9"];
+  const line14 = copy.partI["14"];
   const columnF = line9ColumnFWithScheduleR(line9.f, scheduleR.total);
-  return { ...copy, partI: { ...copy.partI, "9": { ...line9, f: columnF } } };
+  const line14F = line14ColumnFWithScheduleR(line14.f, columnF, scheduleR.total);
+  return {
+    ...copy,
+    partI: {
+      ...copy.partI,
+      "9": { ...line9, f: columnF },
+      "14": { ...line14, f: line14F },
+    },
+  };
 }
 
 /* The answer still missing: the whole fact, or the country code of a 901j category. */

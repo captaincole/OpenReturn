@@ -10,6 +10,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  DATE_OF_DEATH_KEYS,
   makeSection965DeferredFactKey,
   makeSection965OtherLiabilityFactKey,
   type Section965OtherLiabilityValue,
@@ -42,7 +43,13 @@ const partIV = (amount: number) =>
   });
 
 /* Ferane's Tillicum Bay line, triggered in 2025 instead of 2022. */
-function triggeredIn2025(amount: number, installmentElection: boolean, withPartIV = true) {
+function triggeredIn2025(
+  amount: number,
+  installmentElection: boolean,
+  withPartIV = true,
+  overrides: Partial<Section965OtherLiabilityValue> = {},
+  extraFacts: TaxFactRow[] = [],
+) {
   const facts = ferane.facts.map((fact) =>
     fact.key === TRIGGERED
       ? {
@@ -53,13 +60,14 @@ function triggeredIn2025(amount: number, installmentElection: boolean, withPartI
             triggeredLiability: amount,
             installmentElection,
             paidByInstallmentYear: {},
+            ...overrides,
           },
         }
       : fact,
   );
   const result = evaluateScenario({
     filing: { id: "section-965i-test", taxYear: ferane.taxYear },
-    facts: withPartIV ? [...facts, partIV(amount)] : facts,
+    facts: [...facts, ...(withPartIV ? [partIV(amount)] : []), ...extraFacts],
     decisions: ferane.decisions,
     authEmail: null,
   });
@@ -118,5 +126,46 @@ describe("Form 1040 line 16: a section 965(i) triggering event (law audit 1040-F
       .get("form-1040")
       ?.fields.find((each) => each.fieldId === "form-1040.line.16");
     expect(line16?.result.ok ? line16.result.value : undefined).toBe(BASE_LINE_16);
+  });
+
+  it("965-a-F4: paidThisYear: 0 cannot defer the mandatory 8% Year 1 installment onto Schedule 3 line 13d", () => {
+    const run = triggeredIn2025(10000, true, true, { paidThisYear: 0 });
+    expect(run.value("form-1040", "line.16")).toBe(BASE_LINE_16 + 10000);
+    // Schedule 3 line 13d defers only $9,200 (not $10,000), leaving the $800 Year 1 installment due.
+    expect(run.value("schedule-3", "0.line.13d")).toBe(9200);
+    expect(run.value("form-965-a", "1.part2.6_net_965_tax_liability_col_j")).toBe(10000);
+  });
+
+  it("965-a-F4: positive transfersAndAdjustments cannot push Schedule 3 line 13d above Form 1040 line 16", () => {
+    const run = triggeredIn2025(10000, true, true, { transfersAndAdjustments: 2000 });
+    expect(run.value("form-1040", "line.16")).toBe(BASE_LINE_16 + 10000);
+    // Schedule 3 line 13d is capped at eligible - 8% ($9,200), not $11,040.
+    expect(run.value("schedule-3", "0.line.13d")).toBe(9200);
+  });
+
+  it("965-a-F2 + F4: taxpayer 2025 death accelerates a 2025 triggered liability so Schedule 3 line 13d is blank", () => {
+    const deathRow: TaxFactRow = {
+      ...ferane.facts[0]!,
+      id: "f-death-2025",
+      category: "identity",
+      key: DATE_OF_DEATH_KEYS.taxpayer,
+      value: "07/01/2025",
+    };
+    const run = triggeredIn2025(10000, true, true, {}, [deathRow]);
+    expect(run.value("form-1040", "line.16")).toBe(BASE_LINE_16 + 10000);
+    expect(run.value("form-965-a", "0.part2.6_liability_paid_col_b")).toBe(10000);
+    expect(run.value("schedule-3", "0.line.13d")).toBeUndefined();
+  });
+
+  it("965-a-F5: liquidation/asset sale triggering event without Commissioner consent blocks Schedule 3 line 13d deferral", () => {
+    const run = triggeredIn2025(100000, true, true, {
+      triggeringEvent: "liquidation_or_asset_sale",
+      commissionerConsent: false,
+    });
+    expect(run.value("form-1040", "line.16")).toBe(BASE_LINE_16 + 100000);
+    expect(run.value("schedule-3", "0.line.13d")).toBeUndefined();
+    expect(run.value("form-965-a", "0.part1.6_net_965_liability_col_g_no")).toBe(true);
+    expect(run.value("form-965-a", "0.part1.6_net_965_liability_col_h")).toBe(100000);
+    expect(run.value("form-965-a", "0.part2.6_liability_paid_col_b")).toBe(100000);
   });
 });

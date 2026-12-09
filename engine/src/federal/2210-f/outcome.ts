@@ -19,7 +19,9 @@ function waits(answers: Form2210FAnswers): boolean {
   return (
     answers.jointReturn2024 === undefined ||
     answers.filedAndPaidByMarch2 === undefined ||
-    (!answers.noTwelveMonthReturn && answers.priorYearTax === undefined) ||
+    (answers.noTwelveMonthReturn
+      ? answers.noLiabilityFullYearResident === undefined
+      : answers.priorYearTax === undefined) ||
     (answers.waiver?.request === "part" && answers.waiver.amount === undefined)
   );
 }

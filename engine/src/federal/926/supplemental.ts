@@ -12,6 +12,7 @@ import { itemRowsOf, type ItemRows } from "../8838/lines.js";
 import type { CompleteTransfer } from "./answers.js";
 import {
   SECTION_B_CATEGORY_NAMES,
+  eligibleForTwentyYearInclusion,
   type CategoryLayout,
   type SectionB,
   type SectionBCategory,
@@ -73,10 +74,12 @@ function intangibleEntries(transfer: CompleteTransfer): string[] {
   ]);
 }
 
-/* Lines 14c and 14d with a "Yes" on line 14c (line-14c-2::b01, line-14d::b01). */
+/* Lines 14c and 14d with an eligible "Yes" on line 14c (line-14c-2::b01, line-14d::b01). */
 function twentyYearEntries(transfer: CompleteTransfer): string[] {
   const inclusion = transfer.twentyYearInclusion;
-  if (inclusion?.chosen !== true) return [];
+  if (!eligibleForTwentyYearInclusion(transfer.intangibles) || inclusion?.chosen !== true) {
+    return [];
+  }
   return [
     `Line 14c: ${inclusion.rateExplanation ?? ""}`,
     `Line 14d: ${inclusion.estimateExplanation ?? ""}`,

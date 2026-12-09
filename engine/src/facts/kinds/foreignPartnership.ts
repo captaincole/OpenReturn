@@ -272,11 +272,21 @@ function isPartnershipFiles(value: unknown): boolean {
   );
 }
 
+const PROHIBITED_EINS = new Set(["FOREIGNUS", "APPLIED FOR"]);
+
+/* Item G2(a) and G2(b): at least one of EIN or reference ID, and never "FOREIGNUS" or "APPLIED FOR" (item-g2-a::b01). */
+function hasValidEinOrReferenceId(value: Record<string, unknown>): boolean {
+  const ein = typeof value.ein === "string" ? value.ein.trim() : undefined;
+  if (ein !== undefined && ein !== "" && PROHIBITED_EINS.has(ein.toUpperCase())) return false;
+  return isText(value.ein) || isText(value.referenceId);
+}
+
 /* The answers every partnership states; the lists and the optional answers are not checked. */
 export function isForeignPartnershipValue(value: unknown): value is ForeignPartnershipFactValue {
   return (
     isRecord(value) &&
     TEXT_FIELDS.every((field) => isText(value[field])) &&
+    hasValidEinOrReferenceId(value) &&
     NUMBER_FIELDS.every((field) => isNumber(value[field])) &&
     FLAG_FIELDS.every((field) => isFlag(value[field])) &&
     isInterest(value.interest) &&

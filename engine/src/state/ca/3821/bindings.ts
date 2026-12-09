@@ -7,11 +7,15 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
-import { cannabisEquityClaimedOnForm, linesOfForm } from "./creditUsed.js";
+import {
+  cannabisEquityClaimedOnForm,
+  cannabisEquityDisallowedByLimit,
+  linesOfForm,
+} from "./creditUsed.js";
 import type { CannabisEquityForm, Form3821FilingInfo } from "./filingInfo.js";
 import {
   ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
@@ -48,7 +52,7 @@ function line5a(form: Form, info: Info): Value {
 }
 
 const OVER_LIMIT = unsupported(
-  "Line 5c: Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election can apply; the engine does not figure them.",
+  "Line 5c: Schedule P (540) disallowed part of code 247 under the $5,000,000 business credit limitation, so the FTB 3870 refundable election (ca-3821-inst-2025::sec::line-5c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply; the engine does not figure the election on FTB 3821.",
 );
 const NOT_FORM_540 = unsupported(
   "Line 5c is figured only against Form 540 line 35; a Form 540NR, fiduciary or entity return is not in the engine for this credit.",
@@ -59,17 +63,21 @@ const NOT_FORM_540 = unsupported(
  * and elected refundable on FTB 3870; "Do not include credit limited by your
  * tax" (ca-3821-inst-2025::sec::line-5c-credit-amount-to-be-elected-as-refundable-in-future-years::b01).
  * Business credits cannot reduce a net tax of $5,000,000 or less by more than
- * $5,000,000, so with Form 540 line 35 at most that nothing is disallowed and
- * the line is 0; above it the engine does not figure the limit.
+ * $5,000,000, so Form 540 line 35 at most that—or a Schedule P (540) row
+ * where the cap did not disallow any code 247 credit—gives 0; only when
+ * Schedule P disallows part of code 247 under the cap is line 5c a gap.
  */
 function line5c(form: Form, info: Info): Value {
-  const lines = line((figures) => figures.line4)(form, info);
-  if (typeof lines !== "number") return lines;
-  if (lines <= 0) return 0;
+  const line4 = line((figures) => figures.line4)(form, info);
+  if (typeof line4 !== "number") return line4;
+  if (line4 <= 0) return 0;
   if (files(info, "form-540nr") || !files(info, "form-540")) return NOT_FORM_540;
   const line35 = numberOrBlank(form["form-540.line.35_total_tax_after_credits"]);
   if (line35 === undefined) return undefined;
-  return line35 > BUSINESS_CREDIT_LIMIT ? OVER_LIMIT : 0;
+  if (line35 <= BUSINESS_CREDIT_LIMIT) return 0;
+  const disallowed = cannabisEquityDisallowedByLimit(readOf(form), info);
+  if (typeof disallowed !== "number") return disallowed;
+  return disallowed > 0 ? OVER_LIMIT : 0;
 }
 
 /* Line 6: line 4 less lines 5a, 5b and 5c. */
@@ -113,7 +121,8 @@ const lines: Bindings = {
 const header: Bindings = {
   "0.header.id_number_type": (_, info) => (formOf(info) ? "ssn_or_itin" : undefined),
   "0.header.id_number": (_, info) => (formOf(info) ? info.taxpayerSSN : undefined),
-  "0.header.name_on_return": (_, info) => (formOf(info) ? namesOnReturn(info) : undefined),
+  "0.header.name_on_return": (_, info) =>
+    formOf(info) ? namesOnCaliforniaReturn(info) : undefined,
   "0.header.sos_file_number": () => undefined,
   "0.line.a_business_name_on_license": (_, info) => formOf(info)?.licenseeName,
   "0.line.b_dcc_license_number": (_, info) => formOf(info)?.licenseNumber,

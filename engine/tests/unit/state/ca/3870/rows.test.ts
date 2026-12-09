@@ -201,4 +201,32 @@ describe("FTB 3870 rows: gaps and waits", () => {
     };
     expect(electedCreditRows(reader(TAX), infoOf([], [partial]))).toBeUndefined();
   });
+
+  it("is a gap on an amended Form 540 (Schedule X filing) (3870-F1)", () => {
+    const rows = electedCreditRows(
+      reader({ ...TAX, [PRISON_6C]: 1_340_135 }),
+      infoOf(["form-3507", "schedule-x"]),
+    );
+    expect(isGap(rows)).toBe(true);
+    expect(reasonOf(rows)).toContain("amended");
+  });
+
+  it("rejects total elected credits above Form 540 line 35 minus $5,000,000 (3870-F2)", () => {
+    const ceilingTax = { [FORM_540_TAX]: 5_100_000 };
+    const atCeiling = electedCreditRows(reader(ceilingTax), infoOf([], [stated("183", 100_000)]));
+    expect(atCeiling).toEqual([
+      { code: "183", name: "Research", amount: 100_000, assigned: false },
+    ]);
+
+    const overSingle = electedCreditRows(reader(ceilingTax), infoOf([], [stated("183", 100_001)]));
+    expect(isGap(overSingle)).toBe(true);
+    expect(reasonOf(overSingle)).toContain("5,000,000");
+
+    const overSum = electedCreditRows(
+      reader(ceilingTax),
+      infoOf([], [stated("183", 60_000), stated("233", 40_001)]),
+    );
+    expect(isGap(overSum)).toBe(true);
+    expect(reasonOf(overSum)).toContain("5,000,000");
+  });
 });

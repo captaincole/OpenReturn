@@ -13,6 +13,19 @@ import { roundDollars, sum } from "../../money.js";
 
 const MONTHS = 12;
 const TAX_YEAR = 2025;
+const CODE_SECTION_PREFIXES: ReadonlyArray<string> = ["IRC", "SECTION", "SEC"];
+
+/* The Code section as letters and digits only, upper case, without leading "IRC" or "Sec.": "§ 174A(c)" is "174AC". */
+export function normalizedCodeSection(codeSection: string): string {
+  let letters = [...codeSection.toUpperCase()]
+    .filter((char) => (char >= "0" && char <= "9") || (char >= "A" && char <= "Z"))
+    .join("");
+  while (true) {
+    const prefix = CODE_SECTION_PREFIXES.find((each) => letters.startsWith(each));
+    if (prefix === undefined) return letters;
+    letters = letters.slice(prefix.length);
+  }
+}
 
 const yearOf = (cost: AmortizedCost) => Number(cost.beginsOn.split("-")[0]);
 const monthOf = (cost: AmortizedCost) => Number(cost.beginsOn.split("-")[1]);

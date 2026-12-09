@@ -45,11 +45,11 @@ const separately =
 
 /*
  * The header: "print the taxpayer's name, taxpayer identification number, and
- * street address" (ca-3872-inst-2025::sec::specific-line-instructions::b01).
- * The additional information line is for an "In-Care-Of" name only
- * (::additional-information::b01), and the address facts hold none. The street
- * address fact holds any private mailbox number, and the address facts are a
- * U.S. address, so the PMB and foreign lines are blank, as on FTB 3840.
+ * street address" (ca-3872-inst-2025::sec::specific-line-instructions::b01),
+ * plus any stated additional information ("In-Care-Of" name,
+ * ::additional-information::b01), private mailbox number, and foreign mailing
+ * address (::foreign-address::b01; facts/kinds/returnHeader.ts). Entity
+ * numbers stay blank on an individual return.
  */
 const header: Bindings = {
   "0.header.names_on_return": (_, info) => namesOnCaliforniaReturn(info),
@@ -57,19 +57,22 @@ const header: Bindings = {
   "0.header.ssn": (_, info) => info.taxpayerSSN,
   "0.header.spouse_ssn": (_, info) => (joint(info) ? info.spouseSSN : undefined),
   "0.header.fein": blank,
-  "0.header.additional_information": blank,
+  "0.header.additional_information": (_, info) =>
+    info.form3872HeaderAddress?.additionalAddressInformation,
   "0.header.ca_sos_file_number": blank,
   "0.header.street_address": (_, info) =>
     info.homeAddressLine1 && info.homeAddressApt
       ? `${info.homeAddressLine1} ${info.homeAddressApt}`
       : info.homeAddressLine1,
-  "0.header.private_mailbox": blank,
+  "0.header.private_mailbox": (_, info) => info.form3872HeaderAddress?.privateMailbox,
   "0.header.city": (_, info) => info.homeAddressCity,
   "0.header.state": (_, info) => info.homeAddressState,
   "0.header.zip": (_, info) => info.homeAddressZip,
-  "0.header.foreign_country_name": blank,
-  "0.header.foreign_province_state_county": blank,
-  "0.header.foreign_postal_code": blank,
+  "0.header.foreign_country_name": (_, info) => info.form3872HeaderAddress?.foreignAddress?.country,
+  "0.header.foreign_province_state_county": (_, info) =>
+    info.form3872HeaderAddress?.foreignAddress?.provinceStateCounty,
+  "0.header.foreign_postal_code": (_, info) =>
+    info.form3872HeaderAddress?.foreignAddress?.postalCode,
 };
 
 const request: Bindings = {

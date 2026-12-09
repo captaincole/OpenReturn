@@ -9,17 +9,19 @@
 
 import { defineForm } from "../../defineForm.js";
 import type { RefuelingPropertyFactValue } from "../../facts/index.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import {
-  LATITUDE_DEGREE_BOXES,
-  LONGITUDE_DEGREE_BOXES,
   coordinateBoxes,
   formDate,
+  LATITUDE_DEGREE_BOXES,
+  LONGITUDE_DEGREE_BOXES,
   type CoordinateBoxes,
 } from "./details.js";
 import type { Form8911ScheduleAFilingInfo, RefuelingScheduleA } from "./filingInfo.js";
 import type { ScheduleALines } from "./lines.js";
+import { isThirdPartyOwned, SELLER_EXCEPTION_GAP } from "./properties.js";
 import type { Form8911ScheduleA } from "./types.js";
 
 type Info = Form8911ScheduleAFilingInfo;
@@ -35,11 +37,17 @@ const detail =
   };
 
 const line =
-  <T>(pick: (lines: ScheduleALines) => T) =>
+  <T>(pick: (lines: ScheduleALines, sheet: RefuelingScheduleA) => T) =>
   (_: unknown, info: Info): T | undefined => {
     const sheet = copyOf(info);
-    return sheet === undefined ? undefined : pick(sheet.lines);
+    return sheet === undefined ? undefined : pick(sheet.lines, sheet);
   };
+
+const sellerGap = (sheet: RefuelingScheduleA): Unsupported | undefined =>
+  isThirdPartyOwned(sheet.property) ? unsupported(SELLER_EXCEPTION_GAP(sheet.factKey)) : undefined;
+
+const section179GapOf = (sheet: RefuelingScheduleA): Unsupported | undefined =>
+  sheet.section179Gap !== undefined ? unsupported(sheet.section179Gap) : undefined;
 
 const coordinate = (
   side: "latitude" | "longitude",
@@ -86,19 +94,27 @@ export const scheduleABindings = {
   "0.line.8_refueling_property_cost": line((lines) => lines.line8),
   "0.line.9_business_use_percentage": line((lines) => String(lines.line9)),
   "0.line.10_business_use_cost": line((lines) => lines.line10),
-  "0.line.11_section_179_deduction": line((lines) => lines.line11),
-  "0.line.12_cost_less_section_179": line((lines) => lines.line12),
+  "0.line.11_section_179_deduction": line((lines, sheet) => section179GapOf(sheet) ?? lines.line11),
+  "0.line.12_cost_less_section_179": line((lines, sheet) => section179GapOf(sheet) ?? lines.line12),
   "0.line.13_prevailing_wage_yes": line((lines) => answer(lines.line13, true)),
   "0.line.13_prevailing_wage_no": line((lines) => answer(lines.line13, false)),
-  "0.line.14_tentative_business_credit": line((lines) => lines.line14),
-  "0.line.16_business_use_credit": line((lines) => lines.line16),
+  "0.line.14_tentative_business_credit": line(
+    (lines, sheet) => sellerGap(sheet) ?? section179GapOf(sheet) ?? lines.line14,
+  ),
+  "0.line.16_business_use_credit": line(
+    (lines, sheet) => sellerGap(sheet) ?? section179GapOf(sheet) ?? lines.line16,
+  ),
 
   // Part III (face-part-iii::b01).
   "0.line.17_main_home_yes": line((lines) => answer(lines.line17, true)),
   "0.line.17_main_home_no": line((lines) => answer(lines.line17, false)),
   "0.line.18_personal_use_cost": line((lines) => lines.line18),
-  "0.line.19_tentative_personal_credit": line((lines) => lines.line19),
-  "0.line.21_personal_use_credit": line((lines) => lines.line21),
+  "0.line.19_tentative_personal_credit": line((lines, sheet) =>
+    lines.line19 === undefined ? undefined : (sellerGap(sheet) ?? lines.line19),
+  ),
+  "0.line.21_personal_use_credit": line((lines, sheet) =>
+    lines.line21 === undefined ? undefined : (sellerGap(sheet) ?? lines.line21),
+  ),
 } satisfies Record<keyof Form8911ScheduleA, (form: unknown, info: Info) => unknown>;
 
 export function register(): void {
@@ -110,5 +126,7 @@ export function register(): void {
       "0.header.identifying_number": (value) =>
         SSN.format(value as Parameters<typeof SSN.format>[0]),
     },
+
+    filesOnlyWith: "form-8911",
   });
 }

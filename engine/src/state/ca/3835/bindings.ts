@@ -11,13 +11,16 @@
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { isGap } from "../../../federal/3800/cells.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
   historicRehabCreditAvailable,
   historicRehabCreditUsed,
+  historicRehabLine2,
+  historicRehabLine3,
   historicRehabLines,
+  otherConfirmationNumbersGap,
   type Info,
 } from "./creditUsed.js";
 import {
@@ -36,10 +39,13 @@ const reader = (form: Form) => (fieldId: string) => form[fieldId];
 
 /* Line 5a, or its gap; undefined while it waits. */
 function claimed(form: Form, info: Info): number | Unsupported | undefined {
-  const lines = historicRehabLines(info);
-  if (lines === undefined) return undefined;
+  const read = reader(form);
+  const lines = historicRehabLines(read, info);
+  if (lines === undefined || isGap(lines)) return lines;
+  const otherNumbers = otherConfirmationNumbersGap(info);
+  if (otherNumbers !== undefined) return otherNumbers;
   if (lines.line4 <= 0) return 0;
-  return historicRehabCreditUsed(reader(form), info);
+  return historicRehabCreditUsed(read, info);
 }
 
 /*
@@ -57,8 +63,12 @@ function refundable(form: Form, info: Info): number | Unsupported | undefined {
  * Line 7: the recapture of the event stated, else blank (ca-3835-inst-2025::sec::line-7-credit-recapture::b01).
  * A qualified residence not used as the principal residence recaptures the
  * credit allowed; a disposition, the IRC section 50(a) share of it (lines.ts).
+ * When another confirmation number requires a separate FTB 3835, line 7 carries
+ * that gap so Form 540 line 63 / Form 540NR line 73 do not omit the other form.
  */
-export function line7Recapture(info: Info): number | undefined {
+export function line7Recapture(info: Info): number | Unsupported | undefined {
+  const otherNumbers = otherConfirmationNumbersGap(info);
+  if (otherNumbers !== undefined) return otherNumbers;
   const recapture = info.historicRehab?.recapture;
   if (recapture === undefined) return undefined;
   if (recapture.event === "residence_not_principal") {
@@ -72,20 +82,26 @@ export function line7Recapture(info: Info): number | undefined {
 }
 
 const lines: Bindings = {
-  "0.line.1_ctcac_allocated_credit": (_, info) => historicRehabLines(info)?.line1,
-  "0.line.2_pass_through_credit_k1": (_, info) => historicRehabLines(info)?.line2,
-  "0.line.3_credit_carryover_prior_year": (_, info) => historicRehabLines(info)?.line3,
-  "0.line.4_total_available_credit": (_, info) => historicRehabLines(info)?.line4,
+  "0.line.1_ctcac_allocated_credit": (form, info) => {
+    const computed = historicRehabLines(reader(form), info);
+    return computed === undefined || isGap(computed) ? computed : computed.line1;
+  },
+  "0.line.2_pass_through_credit_k1": (_, info) => historicRehabLine2(info),
+  "0.line.3_credit_carryover_prior_year": (_, info) => historicRehabLine3(info),
+  "0.line.4_total_available_credit": (form, info) => {
+    const computed = historicRehabLines(reader(form), info);
+    return computed === undefined || isGap(computed) ? computed : computed.line4;
+  },
   "0.line.5a_credit_claimed": (form, info) => claimed(form, info),
   // "If you are not a corporation, enter 0" (the form; ca-3835-inst-2025::sec::line-5b-total-credit-assigned::b01).
   "0.line.5b_total_credit_assigned": (_, info) =>
-    historicRehabLines(info) === undefined ? undefined : ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
+    historicRehabLine3(info) === undefined ? undefined : ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
   "0.line.5c_credit_elected_refundable": (form, info) => refundable(form, info),
   "0.line.6_credit_carryover_future_years": (form, info) => {
-    const available = historicRehabLines(info);
+    const available = historicRehabLines(reader(form), info);
+    if (available === undefined || isGap(available)) return available;
     const used = claimed(form, info);
     const elected = refundable(form, info);
-    if (available === undefined) return undefined;
     if (typeof used !== "number") return used;
     if (typeof elected !== "number") return elected;
     return line6(available.line4, used, ASSIGNED_CREDIT_OF_AN_INDIVIDUAL, elected);
@@ -124,7 +140,7 @@ const entityOf = (info: Info) => {
 const header: Bindings = {
   "0.header.id_number_type": () => "ssn_or_itin",
   "0.header.id_number": (_, info) => info.taxpayerSSN,
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
   "0.header.generating_taxpayer_name": (_, info) =>
     ownGenerator(info)?.name ?? entityOf(info)?.entityName,

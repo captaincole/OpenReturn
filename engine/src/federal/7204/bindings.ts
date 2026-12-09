@@ -129,10 +129,13 @@ function itemSixBindings(): Record<string, Answer<unknown>> {
       ["payorIdNumber"],
     ),
     // Line 6c (line-6c::b01): the stated reference ID, else year and month of line 1, country code, counter (lines.ts).
-    "0.line.6c_contested_tax_reference_id": contestLine(
-      (contest) => contest.referenceId,
-      ["country"],
-    ),
+    "0.line.6c_contested_tax_reference_id": (form, info) => {
+      const contest = contestOf(info);
+      if (!info.form7204Gap && !contest?.gap && contest?.referenceIdGap) {
+        return unsupported(contest.referenceIdGap);
+      }
+      return contestLine((entry) => entry.referenceId, ["country"])(form, info);
+    },
     // Line 6d (line-6d::b01): the two-letter code from IRS.gov/CountryCodes, stated.
     "0.line.6d_country_code": contestLine((contest) => contest.value.country, ["country"]),
     "0.line.6e_amount_remitted_local_currency": line6e((currency, contest) =>

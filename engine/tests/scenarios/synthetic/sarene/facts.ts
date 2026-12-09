@@ -2,9 +2,10 @@
  * A made-up taxpayer (README.md): every name, number and address is invented.
  * Sarene Valdecasas runs a machine shop in Fresno, part of it inside the
  * former Fresno City enterprise zone. She still carries an enterprise zone
- * hiring credit, a sales or use tax credit and two EZ net operating losses
- * from before the zone was repealed. No input documents: the facts are her
- * shop's books, her 2024 return and her answers.
+ * hiring credit (from 2016 wages of an employee hired before 2014; her
+ * pre-2014 sales or use tax credit ran out after its 10-year period) and two
+ * EZ net operating losses from before the zone was repealed. No input
+ * documents: the facts are her shop's books, her 2024 return and her answers.
  */
 
 import {
@@ -144,14 +145,20 @@ export const sareneFacts: TaxFactRow[] = [
   fact(
     "other",
     CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover,
-    1400,
-    `${LAST_YEAR}, Schedule Z line 8B column (g).`,
+    4000,
+    `${LAST_YEAR}, Schedule Z line 8B column (g): 2016 hiring credit for an employee hired in 2013.`,
+  ),
+  fact(
+    "other",
+    CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear,
+    2016,
+    `${LAST_YEAR} and 2016 FTB 3805Z: earliest origination year of the hiring credit carryover.`,
   ),
   fact(
     "other",
     CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover,
-    2600,
-    `${LAST_YEAR}, Schedule Z line 9B column (g).`,
+    0,
+    `${LAST_YEAR}, Schedule Z line 9B column (g): none; her pre-2014 sales or use tax credit ran out after its 10-year period.`,
   ),
   fact(
     "other",

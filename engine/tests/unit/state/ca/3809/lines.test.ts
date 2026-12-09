@@ -9,6 +9,7 @@ import {
   averageApportionment,
   BUSINESS_CREDIT_LIMIT,
   creditAvailableToOffsetTax,
+  isQualifyingTtaSicCode,
   limitCanBind,
   line14,
   scheduleZPartI,
@@ -214,5 +215,50 @@ describe("Schedule Z", () => {
   it("the $5,000,000 limit can bind only above it", () => {
     expect(limitCanBind(BUSINESS_CREDIT_LIMIT)).toBe(false);
     expect(limitCanBind(BUSINESS_CREDIT_LIMIT + 1)).toBe(true);
+  });
+});
+
+describe("isQualifyingTtaSicCode", () => {
+  it("accepts 4-digit codes in the five qualifying 1987 SIC ranges", () => {
+    for (const code of [
+      "2000",
+      "2051",
+      "2099",
+      "2200",
+      "3599",
+      "3999",
+      "4200",
+      "4299",
+      "4500",
+      "4599",
+      "4700",
+      "5199",
+      " 2051 ",
+    ]) {
+      expect(isQualifyingTtaSicCode(code), code).toBe(true);
+    }
+  });
+
+  it("rejects codes outside the qualifying ranges or malformed strings", () => {
+    for (const code of [
+      "1999",
+      "2100",
+      "2111",
+      "2199",
+      "4000",
+      "4199",
+      "4300",
+      "4499",
+      "4600",
+      "4699",
+      "5200",
+      "5411",
+      "205",
+      "20510",
+      "abcd",
+      "",
+    ]) {
+      expect(isQualifyingTtaSicCode(code), code).toBe(false);
+    }
   });
 });

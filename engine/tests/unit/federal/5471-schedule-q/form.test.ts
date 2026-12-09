@@ -222,6 +222,49 @@ describe("gaps", () => {
     const result = fn({} as never, total!) as { unsupported?: boolean };
     expect(result.unsupported).toBe(true);
   });
+
+  it("line 1m col (i) on a 901j schedule falls back on empty string, reports a gap on conflict with line C, and never leaks sanctionedCountryCode onto a GEN schedule", () => {
+    const emptyRowCode = evaluate(
+      factsWith({
+        schedules: [
+          {
+            categoryCode: "901j",
+            source: "foreign",
+            sanctionedCountryCode: "SY",
+            section901jIncome: { countryCode: "", grossIncome: 100 },
+          },
+        ],
+      }),
+    );
+    expect(emptyRowCode.value("2.line.1m_col_i")).toBe("SY");
+
+    const conflicting = evaluate(
+      factsWith({
+        schedules: [
+          {
+            categoryCode: "901j",
+            source: "foreign",
+            sanctionedCountryCode: "SY",
+            section901jIncome: { countryCode: "IR", grossIncome: 100 },
+          },
+        ],
+      }),
+    );
+    expect(conflicting.isGap("2.line.1m_col_i")).toBe(true);
+
+    const non901j = evaluate(
+      factsWith({
+        schedules: [
+          {
+            ...general,
+            sanctionedCountryCode: "SY",
+            section901jIncome: { grossIncome: 100 },
+          },
+        ],
+      }),
+    );
+    expect(non901j.value("2.line.1m_col_i")).toBeUndefined();
+  });
 });
 
 describe("every field of the catalog has a rule", () => {

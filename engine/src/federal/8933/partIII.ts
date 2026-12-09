@@ -4,13 +4,17 @@
  * taxpayer made for it (lines 1e, 2e and 3e) and the rate table (rates.ts).
  */
 
-import type {
-  CarbonOxideFacilityFactValue,
-  CarbonOxidePath,
-  CarbonOxideTonnage,
+import {
+  getInvestmentCreditPropertyFacts,
+  type CarbonOxideFacilityFactValue,
+  type CarbonOxidePath,
+  type CarbonOxideTonnage,
+  type InvestmentCreditPropertyFactValue,
 } from "../../facts/index.js";
+import { roundToPlaces } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { filedForm3468Copies } from "../3468/resolveInfo.js";
 import {
   gapCells,
   rateText,
@@ -20,6 +24,7 @@ import {
   type Cells,
   type CellValue,
 } from "./cells.js";
+import { ownPathCertificationGap } from "./certifications.js";
 import { tonsAllowedToOthers } from "./election.js";
 import {
   bondReduction,
@@ -30,7 +35,10 @@ import {
   type PathLines,
 } from "./lines.js";
 import { meetsIncreasedAmount } from "./partI.js";
+import { captureMinimumGap, facilityQualificationGap } from "./qualification.js";
 import { AFTER_2022_FROM, rateOf, rateTierOf } from "./rates.js";
+
+export { captureMinimumGap };
 
 export const PAGE_3 = "2.part3.";
 export const PAGE_4 = "3.part3.";
@@ -88,29 +96,73 @@ export const LINE_6 = "6_subtract_5d_from_4";
 const PRE_2023_BOND_GAP =
   "For a facility placed in service before 2023, tax-exempt bond financing reduces the credit under the section 142 coordination rule, by up to 50% (irs-8933-inst-2025::sec::coordination-with-section-142-bond::b01), and the form has no line for it.";
 
-/*
- * A qualified facility "captures not less than" 1,000 metric tons a year (a
- * DAC facility), 18,750 (an electricity generating facility) or 12,500 (any
- * other facility) (irs-8933-inst-2025::sec::how-to-figure-the-credit::b13).
- */
-const CAPTURE_MINIMUM = { directAirCapture: 1000, electricityGenerating: 18750, other: 12500 };
+const NO_CONTRACTING_PARTIES_GAP =
+  "Carbon oxide disposed of, injected, or utilized by another person qualifies for the credit only if the taxpayer contractually ensures it under a binding written contract (Part I line 26; IRC § 45Q(f)(3)(A)(ii); 26 CFR § 1.45Q-1(h)(1)-(2)).";
 
-/*
- * The gap of a facility that captured fewer tons than its minimum. Line 15's
- * aggregation of several facilities meets the threshold together
- * (irs-8933-face-2025::sec::face-part-i::b03), and line 25a's annualized
- * first-year amount stands for the year's capture (face-part-i::b05).
- */
-function captureMinimumGap(facility: CarbonOxideFacilityFactValue): string | undefined {
-  if (facility.industrial?.aggregated === true) return undefined;
-  const minimum = facility.directAirCapture
-    ? CAPTURE_MINIMUM.directAirCapture
-    : facility.industrial?.electricityGenerating === true
-      ? CAPTURE_MINIMUM.electricityGenerating
-      : CAPTURE_MINIMUM.other;
-  const captured = facility.annualizedCapture ?? facility.captured.total;
-  if (captured >= minimum) return undefined;
-  return `The facility captured ${captured} metric tons, fewer than the ${minimum} a qualified facility of its type captures during the tax year (irs-8933-inst-2025::sec::how-to-figure-the-credit::b13), so no credit is allowed unless the facility is aggregated with others (line 15) or its first-year amount is annualized (line 25a).`;
+const EXCESS_ELECTED_TONS_GAP =
+  "Metric tons elected to other parties (lines 1e, 2e, or 3e) cannot exceed metric tons disposed of, injected, or utilized by another person (lines 1c, 2c, or 3c) or total metric tons (lines 1d, 2d, or 3d) (IRC § 45Q(f)(3)(B)).";
+
+const SECTION_M_OVERLAP_GAP =
+  "A Form 3468 Part VI Section M clean hydrogen facility on this return matches this facility's registration number, address, or coordinates: no section 45Q credit is allowed for any specified clean hydrogen production facility or carbon capture equipment included at such facility (IRC § 48(a)(15)(B); irs-3468-inst-2025::sec::section-m-clean-hydrogen-production::b02).";
+
+const COORDINATE_MATCH_PLACES = 4;
+
+const sameText = (first: string | undefined, second: string | undefined): boolean =>
+  first !== undefined &&
+  second !== undefined &&
+  first.trim() !== "" &&
+  first.trim().toLowerCase() === second.trim().toLowerCase();
+
+const sameDegrees = (first: number, second: number): boolean =>
+  roundToPlaces(first, COORDINATE_MATCH_PLACES) === roundToPlaces(second, COORDINATE_MATCH_PLACES);
+
+const sameCoordinates = (
+  first: { latitude: number; longitude: number } | undefined,
+  second: { latitude: number; longitude: number } | undefined,
+): boolean =>
+  first !== undefined &&
+  second !== undefined &&
+  sameDegrees(first.latitude, second.latitude) &&
+  sameDegrees(first.longitude, second.longitude);
+
+/* Same facility by registration number, trimmed lowercase address, or coordinates (7210/facility.ts). */
+function sameCleanHydrogenFacility(
+  carbonOxide: CarbonOxideFacilityFactValue,
+  property: InvestmentCreditPropertyFactValue,
+): boolean {
+  const carbonRegs = [
+    carbonOxide.transfer?.registrationNumber,
+    carbonOxide.electivePayment?.registrationNumber,
+  ];
+  const propertyRegs = [
+    property.facility.registrationNumber,
+    property.transfer?.registrationNumber,
+    property.electivePayment?.registrationNumber,
+  ];
+  if (
+    carbonRegs.some((carbonReg) =>
+      propertyRegs.some((propertyReg) => sameText(carbonReg, propertyReg)),
+    )
+  )
+    return true;
+  if (sameText(carbonOxide.address, property.facility.address)) return true;
+  return sameCoordinates(carbonOxide.coordinates, property.facility.coordinates);
+}
+
+/* IRC § 48(a)(15)(B): no § 45Q credit when a filed Form 3468 Section M clean hydrogen facility matches this facility. */
+function cleanHydrogenOverlapGap(
+  inputs: ResolverInputs,
+  facility: CarbonOxideFacilityFactValue,
+): string | undefined {
+  const filed = new Set(filedForm3468Copies(inputs).map((copy) => copy.key));
+  const overlaps = getInvestmentCreditPropertyFacts(inputs.facts).some(
+    (property) =>
+      filed.has(property.key) &&
+      property.value.credit.part === "energy" &&
+      property.value.credit.investment.property.section === "clean_hydrogen" &&
+      sameCleanHydrogenFacility(facility, property.value),
+  );
+  return overlaps ? SECTION_M_OVERLAP_GAP : undefined;
 }
 
 /* The tons of lines a to f, printed. */
@@ -139,6 +191,7 @@ interface PathFigures {
 
 /* One path's lines, the rate's gap on its rate and credit lines, blank credit lines while line 33 waits. */
 function pathCells(
+  inputs: ResolverInputs,
   facility: CarbonOxideFacilityFactValue,
   path: CarbonOxidePath,
   tons: CarbonOxideTonnage,
@@ -156,11 +209,20 @@ function pathCells(
           facility.utilization.displacementFactor,
           rate,
           increased === true,
+          facility.captured.total,
         )
       : storagePathLines(tons, allowed, rate, increased === true);
   const cells = tonCells(keys, lines);
   const rateKeys = path === "utilization" ? keys.slice(9) : keys.slice(6);
-  const gap = typeof tier === "object" ? tier.gap : captureMinimumGap(facility);
+  const gap =
+    (typeof tier === "object" ? tier.gap : undefined) ??
+    facilityQualificationGap(facility) ??
+    (tons.byAnother > 0 && !facility.contractingParties ? NO_CONTRACTING_PARTIES_GAP : undefined) ??
+    (allowed !== undefined && (allowed < 0 || allowed > tons.byAnother || allowed > lines.d)
+      ? EXCESS_ELECTED_TONS_GAP
+      : undefined) ??
+    ownPathCertificationGap(inputs, path, tons) ??
+    cleanHydrogenOverlapGap(inputs, facility);
   if (gap !== undefined) {
     return {
       cells: { ...cells, ...gapCells(rateKeys, unsupported(gap)) },
@@ -226,7 +288,7 @@ export function facilityPartIII(
   const figured = paths.flatMap(([path, tons]) =>
     tons === undefined
       ? []
-      : [pathCells(facility, path, tons, tonsAllowedToOthers(inputs, key, path))],
+      : [pathCells(inputs, facility, path, tons, tonsAllowedToOthers(inputs, key, path))],
   );
   const page3: Cells = {};
   const page4: Cells = {};

@@ -24,7 +24,7 @@ export interface GainShare {
 }
 
 const scheduleDWorksheetGap = (year: number) =>
-  `The ${year} tax must use the ${year} Schedule D Tax Worksheet (a third of Schedule J line 2c, or a ${year} 28% rate gain or unrecaptured section 1250 gain; irs-1040sj-inst-2025::sec::line-8::b01, line-12::b01, line-16::b01), and neither the corpus nor the engine has the ${year} Schedule D instructions.`;
+  `The ${year} tax must use the ${year} Schedule D Tax Worksheet (a third of Schedule J line 2c, a ${year} 28% rate gain or unrecaptured section 1250 gain, or a third of Schedule J line 2b with a ${year} Form 4952 line 4g election; irs-1040sj-inst-2025::sec::line-8::b01, line-12::b01, line-16::b01), and neither the corpus nor the engine has the ${year} Schedule D instructions.`;
 
 const noRatesGap = (year: number) =>
   `The engine has no ${year} Tax Rate Schedule for this filing status.`;
@@ -71,14 +71,21 @@ function foreignWorksheetTax(base: BaseYear, amount: number, preferential: numbe
 /*
  * The tax on line 7, 11 or 15. Zero or less enters 0. With part of line 2b,
  * "you must use the ... Schedule D Tax Worksheet" (line-8::b01): with no 25% or
- * 28% gain in it, that worksheet's tax is the QDCG worksheet's on the same
- * preferential income, so the engine adds the year's third of line 2b to the
- * year's own (QUESTIONS.md question 3).
+ * 28% gain and no Form 4952 line 4g election in that base year, that
+ * worksheet's tax is the QDCG worksheet's on the same preferential income, so
+ * the engine adds the year's third of line 2b to the year's own (QUESTIONS.md
+ * question 3). With a base-year Form 4952 line 4g election and part of line 2b,
+ * the Schedule D Tax Worksheet needs Form 4952 line 4e before combining with
+ * line 2b, so the line is a gap.
  */
 export function baseYearTax(base: BaseYear, amount: number, share: GainShare): Line {
   if (noTaxOn(amount)) return 0;
   const { year, fact } = base;
-  if (share.unrecapturedSection1250Gain > 0 || fact.usedScheduleDTaxWorksheet === true) {
+  if (
+    share.unrecapturedSection1250Gain > 0 ||
+    fact.usedScheduleDTaxWorksheet === true ||
+    (share.netCapitalGain > 0 && roundDollars(fact.investmentIncomeElection ?? 0) > 0)
+  ) {
     return unsupported(scheduleDWorksheetGap(year));
   }
   const preferential = ownPreferentialIncome(base) + share.netCapitalGain;

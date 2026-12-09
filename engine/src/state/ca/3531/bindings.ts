@@ -12,7 +12,7 @@
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { isGap } from "../../../federal/3800/cells.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { CompetesLines } from "./creditUsed.js";
@@ -147,7 +147,7 @@ export function register(): void {
   defineForm<Form3531, Info>("form-3531", {
     bindings: withRdpPartnerGaps("form-3531", {
       ...header,
-      "0.header.name_on_return": (_, info) => namesOnReturn(info),
+      "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
       ...lines,
     }),
   });

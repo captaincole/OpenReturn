@@ -125,6 +125,19 @@ describe("Form 8838-P who files", () => {
     expect(run.files(FORM)).toBe(true);
     expect(run.pending).toContain(makeSection721cContributionFactKey("c"));
   });
+
+  it("a recognized-gain contribution waits for the five-year lookback answer, and does not file when false", () => {
+    const waiting = one({
+      properties: [{ description: "Equipment", gainDeferralMethod: false }],
+    });
+    expect(waiting.files(FORM)).toBe(true);
+    expect(waiting.pending).toContain(makeSection721cContributionFactKey("c"));
+    const outsideWindow = one({
+      properties: [{ description: "Equipment", gainDeferralMethod: false }],
+      withinFivePartnershipYearsOfPriorGainDeferral: false,
+    });
+    expect(outsideWindow.files(FORM)).toBe(false);
+  });
 });
 
 describe("Form 8838-P header", () => {
@@ -225,6 +238,28 @@ describe("Form 8838-P copies", () => {
     const [form] = copies(facts);
     expect(form?.get("0.line.5b_property_description_line_1")).toBeUndefined();
     expect(form?.get("0.line.5a_date_of_contribution")).toBe("03/14/2025");
+  });
+
+  it("an initial mixed contribution lists both properties on line 5b with line 1a only and line 1b blank", () => {
+    const facts = [
+      ...otherFacts,
+      contribution("mixed", {
+        properties: [
+          { description: "Patent", gainDeferralMethod: true },
+          { description: "Equipment", gainDeferralMethod: false },
+        ],
+        withinFivePartnershipYearsOfPriorGainDeferral: false,
+      }),
+    ];
+    const [form] = copies(facts);
+    expect(form?.get("0.line.1a_deferral_assess_by_year")).toBe("2033");
+    expect(form?.get("0.line.1a_allocation_assess_by_year")).toBe("2031");
+    expect(form?.get("0.line.1b_year_end_year")).toBeUndefined();
+    expect(form?.get("0.line.1b_assess_by_year")).toBeUndefined();
+    expect(form?.get("0.line.5b_property_description_line_1")).toBe(
+      "Patent (gain deferral method applied); Equipment (gain deferral",
+    );
+    expect(form?.get("0.line.5b_property_description_line_2")).toBe("method not applied)");
   });
 });
 

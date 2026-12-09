@@ -61,8 +61,7 @@ type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> 
 type Form = FormAccessor<ScheduleP>;
 /*
  * The four coded lines of Section B2 (the form). Line 19 takes the fourth
- * credit. FTB 3801-CR (SECTION_B2_LINES) and the other credit forms that
- * place their own credit still read lines 16 to 18 only: QUESTIONS.md.
+ * credit, and every Section B2 credit form reads lines 16 to 19.
  */
 const SECTION_B2_LINES = [16, 17, 18, 19] as const;
 type SectionB2Line = (typeof SECTION_B2_LINES)[number];

@@ -17,8 +17,8 @@ Form 8838-P (Rev. October 2021) computes no amount. It names dates and the contr
 1. **The transferor's tax year closes on December 31.** Not now: the engine prepares a calendar-year Form 1040, so every "tax year ended" box prints 12, 31 and the year, and a fiscal-year individual is out of scope.
 2. **The gain deferral part of line 1a repeats on a later year's form.** Done: How To File asks for the form "annually as required under Regulations section 1.721(c)-6(b)(5)" (how-to-file::b01) and line 1a names both parts for "the contribution described on line 5", so a later form (for the allocation part) still prints the contribution's tax year and its 96-month date. No text says otherwise; the blind fill left it blank (cases 5, 6, 8).
 3. **The partnership's three years end in three calendar years.** Not now: a short partnership year (a termination, a change of year) or a 52-53 week year is rare for this taxpayer, so the stated year end (MM-DD) holds for all three years, and February 29 is not taken as a year end.
-4. **The five-year window of line 1b is stated, not checked.** Not now: line 1b applies to a contribution "made within five partnership tax years following the partnership tax year that includes a gain deferral contribution" (line-1b::b01), and the earlier contribution can be on an older return, so Cade asks it and a property with `gainDeferralMethod: false` is recorded only when the window holds.
-5. **One contribution with both kinds of property.** Done: "For each section 721(c) property, indicate whether the gain deferral method is being applied" (line-5::b01), so such a form prints line 1a and line 1b; whether a recognized-gain property of the same partnership year is "within five partnership tax years following" that year is the stated answer of item 4.
+4. **The five-year window of line 1b is stated, not derived from prior returns.** Done as a stated answer (`withinFivePartnershipYearsOfPriorGainDeferral` in `facts/kinds/section721cContribution.ts`), required whenever a property has `gainDeferralMethod: false`. Line 1b applies to a contribution "made within five partnership tax years following the partnership tax year that includes a gain deferral contribution" (line-1b::b01; 26 CFR § 1.721(c)-6(b)(5)(iii)), and the earlier gain deferral contribution can be on an older return, so Cade asks it and `lineOne` gates line 1b on `withinFivePartnershipYearsOfPriorGainDeferral === true`.
+5. **One contribution with both kinds of property.** Done: "For each section 721(c) property, indicate whether the gain deferral method is being applied" (line-5::b01), so line 5b lists every property on the contribution, while line 1b populates only when `withinFivePartnershipYearsOfPriorGainDeferral` is `true` (a mixed contribution in an initial year with no prior gain deferral contribution leaves line 1b blank).
 6. **Line 5a prints MM/DD/YYYY.** Done: the form gives no format for the date of contribution.
 7. **Line 5b and 5c have one or two rows.** Done for what fits: line 5b's text lies over its two rows (64 and 98 characters at the widget's 8-point font) and line 5c's over one row (98 characters); a longer text is `unsupported` (see "Pattern change").
 8. **The identifying number is the first SSN on the return.** Done: "The identifying number of an individual is the social security number" (specific-instructions::b01); on a joint return the spouse's SSN goes in the next box (face-page-1::b01).
@@ -37,13 +37,13 @@ Form 8838-P (Rev. October 2021) computes no amount. It names dates and the contr
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (names, SSNs, address) | Stated rule (specific-instructions::b01, the form face) |
-| Line 1a, gain deferral dates | Stated rule (line-1a::b01; regulation b-5-i) |
-| Line 1a, allocation dates | Own reading of two texts (DECISIONS.md 8838-p-1) |
-| Line 1b dates | Stated rule (line-1b::b01; regulation b-5-iii) |
-| Line 5a, 5b, 5c | Stated answers; the layout is own reading (items 6, 7) |
-| Who files, copies | Stated rule (who-must-file::b01, how-to-file::b01), with items 2 and 4 |
+| Field group                   | Confidence                                                             |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| Header (names, SSNs, address) | Stated rule (specific-instructions::b01, the form face)                |
+| Line 1a, gain deferral dates  | Stated rule (line-1a::b01; regulation b-5-i)                           |
+| Line 1a, allocation dates     | Own reading of two texts (DECISIONS.md 8838-p-1)                       |
+| Line 1b dates                 | Stated rule (line-1b::b01; regulation b-5-iii)                         |
+| Line 5a, 5b, 5c               | Stated answers; the layout is own reading (items 6, 7)                 |
+| Who files, copies             | Stated rule (who-must-file::b01, how-to-file::b01), with items 2 and 4 |
 
 No published example with dates exists for this form, in its instructions or elsewhere in the corpus.

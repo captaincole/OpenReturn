@@ -7,7 +7,7 @@
  * (ca-3801cr-inst-2025::sec::e-passive-activity-credit-carryovers::b01):
  * Schedule P (540) Section B2 for codes 172, 183 and 185
  * (ca-540-sched-p-inst-2025::sec::credit-table::b02, ::b03, ::b06). Form 540
- * lines 43 to 45, Schedule P (540) lines 16 to 18, Schedule S line 2 and FTB
+ * lines 43 to 45, Schedule P (540) lines 16 to 19, Schedule S line 2 and FTB
  * 3804-CR read them here. When FTB 3523 files, the research credit's row is
  * its line 38; while FTB 3521 files, the low-income housing credit's amount is
  * its line 11 (passiveCreditsAllowed). `read` takes a full field id.
@@ -51,6 +51,14 @@ export interface PassiveCreditTaken {
   allowed: number;
 }
 
+/* One passive credit source's allowance under FTB 3801-CR (Worksheet 9 column (c)). */
+export interface PassiveSourceAllowed {
+  key: string;
+  code: CaPassiveCreditCode;
+  activityName: string;
+  allowed: number;
+}
+
 export const files3801Cr = (info: BaseFilingInfo) =>
   info.mustFile?.["form-3801-cr"]?.value === true;
 
@@ -64,11 +72,11 @@ export const LINE_16 = "form-3801-cr.0.line.16_smaller_of_8_or_15";
 export const LINE_17 = "form-3801-cr.1.line.17_passive_activity_credits_allowed";
 
 /* Schedule P (540) Section B2 rows the passive credits fill, one code each. */
-export const SECTION_B2_LINES = [16, 17, 18] as const;
+export const SECTION_B2_LINES = [16, 17, 18, 19] as const;
 
-/* Schedule P (540) has lines 16 to 18 for these credits; line 19 is not modeled. */
+/* Schedule P (540) has four coded lines (16 to 19) for these credits; no continuation statement is modeled. */
 export const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture credits (FTB 3541) and the passive credits need more than the three Section B2 lines 16 to 18 the engine fills.",
+  "The Section B2 credits need more than the four coded lines 16 to 19 on Schedule P (540); the engine writes no continuation statement for the rest.",
 );
 
 const PUBLICLY_TRADED_GAP = unsupported(
@@ -99,14 +107,15 @@ const ORDER_OF_USE: ReadonlyArray<CaPassiveCreditCode> = [
 ];
 
 /*
- * The credit FTB 3801-CR allows for each code under the passive rules alone,
- * in the order of use, above 0; [] with no FTB 3801-CR; a gap; undefined while
- * a line waits. FTB 3523 line 36 reads the research credit here.
+ * Each source's credit allowed by FTB 3801-CR under the passive rules alone
+ * (Worksheet 9 column (c)), in the order of the facts; [] with no FTB 3801-CR;
+ * a gap; undefined while a line waits. FTB 3523 line 36 reads the code 183
+ * sources here so each activity takes its own IRC section 41(g) limit.
  */
-export function passiveCreditsOn3801Cr(
+export function passiveSourcesOn3801Cr(
   read: ReadField,
   info: Form3801CRInfo,
-): PassiveCreditTaken[] | Unsupported | undefined {
+): PassiveSourceAllowed[] | Unsupported | undefined {
   if (!files3801Cr(info)) return [];
   const entries = caPassiveEntriesOf(info);
   if (entries === undefined) return undefined;
@@ -120,12 +129,30 @@ export function passiveCreditsOn3801Cr(
   // Worksheets 6 and 7 share the low-income housing offset of line 17 (lines.ts).
   const housing = lowIncomeHousingOffsetOf({ line2c, line3c, line7, line16 });
   const allocation = allocate(entries.entries, { line5, line16, ...housing, line37: line17 });
+  return entries.entries.map((entry) => {
+    const source = entry.source as CaPassiveSource;
+    return {
+      key: source.key,
+      code: source.code,
+      activityName: source.activity?.name ?? "",
+      allowed: allocation.allowed.get(source) ?? 0,
+    };
+  });
+}
+
+/*
+ * The credit FTB 3801-CR allows for each code under the passive rules alone,
+ * in the order of use, above 0; [] with no FTB 3801-CR; a gap; undefined while
+ * a line waits.
+ */
+export function passiveCreditsOn3801Cr(
+  read: ReadField,
+  info: Form3801CRInfo,
+): PassiveCreditTaken[] | Unsupported | undefined {
+  const sources = passiveSourcesOn3801Cr(read, info);
+  if (sources === undefined || isGap(sources)) return sources;
   const allowedOf = (code: CaPassiveCreditCode) =>
-    sum(
-      ...entries.entries
-        .filter((entry) => (entry.source as CaPassiveSource).code === code)
-        .map((entry) => allocation.allowed.get(entry.source) ?? 0),
-    );
+    sum(...sources.filter((source) => source.code === code).map((source) => source.allowed));
   return ORDER_OF_USE.map((code) => ({
     code,
     name: CA_PASSIVE_CREDIT_NAMES[code],
@@ -221,7 +248,7 @@ export interface PassiveCreditUsed extends PassiveCreditTaken {
 export const sectionB2UsedField = (line: number) => `schedule-p.3.part3.${line}_credit_used_col_b`;
 
 /*
- * The credits taken. With Schedule P (540), column (b) of lines 16 to 18
+ * The credits taken. With Schedule P (540), column (b) of lines 16 to 19
  * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01). Without it,
  * each credit in turn up to the tax left after the credits before Section B2:
  * the same column (b) rule (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01).

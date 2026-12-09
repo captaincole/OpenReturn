@@ -181,13 +181,15 @@ export function line50(farm: FarmFactValue): number | undefined {
   return footnoteApplies(farm) ? line44Value + line49Value : line44Value - line49Value;
 }
 
-/* Line 9 waits: the accounting method, the CCC loan election or the inventory method is missing. */
+/* Line 9 waits: the accounting method, the CCC loan election, the inventory method or an other-income hold is missing/unknown. */
 export const grossIncomeWaits = (farm: FarmFactValue) =>
   farm.accountingMethod === undefined ||
   incomeWaits(farm) ||
   inventoryMethodWaits(farm) ||
   // A Form 3115 change that waits for an answer (federal/3115/placement.ts).
-  farm.methodChangeHold?.kind === "waits";
+  farm.methodChangeHold?.kind === "waits" ||
+  // An accrual-method line 43 gap (federal/schedule-f/otherIncomeGap.ts).
+  farm.otherIncomeGap !== undefined;
 
 /*
  * Line 9, gross income: the cash lines added, or line 50 for the accrual

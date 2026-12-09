@@ -1,0 +1,31 @@
+{
+  "figures": [
+    {
+      "id": "do-you-have-to-file",
+      "page": 1,
+      "title": "Do You Have To File Form 2210?",
+      "start": "smallTax",
+      "boxes": {
+        "smallTax": "Complete lines 1 through 7 below. Is line 4 or line 7 less than $1,000?",
+        "noPenalty": "Don’t file Form 2210. You don’t owe a penalty.",
+        "paidEnough": "Complete lines 8 and 9 below. Is line 6 equal to or more than line 9?",
+        "noPenaltyUnlessE": "You don’t owe a penalty. Don’t file Form 2210 unless box E in Part II applies, then file page 1 of Form 2210.",
+        "anyBox": "You may owe a penalty. Does any box in Part II below apply?",
+        "mustFile": "You must file Form 2210. Does box B, C, or D in Part II apply?",
+        "figurePenalty": "You must figure your penalty.",
+        "pageOneOnly": "You aren’t required to figure your penalty because the IRS will figure it and send you a bill for any unpaid amount. If you want to figure it, you may use Part III as a worksheet and enter your penalty amount on your tax return, but file only page 1 of Form 2210.",
+        "dontFile": "Don’t file Form 2210. You aren’t required to figure your penalty because the IRS will figure it and send you a bill for any unpaid amount. If you want to figure it, you may use Part III as a worksheet and enter your penalty amount on your tax return, but don’t file Form 2210."
+      },
+      "arrows": [
+        { "from": "smallTax", "answer": "Yes", "to": "noPenalty" },
+        { "from": "smallTax", "answer": "No", "to": "paidEnough" },
+        { "from": "paidEnough", "answer": "Yes", "to": "noPenaltyUnlessE" },
+        { "from": "paidEnough", "answer": "No", "to": "anyBox" },
+        { "from": "anyBox", "answer": "Yes", "to": "mustFile" },
+        { "from": "anyBox", "answer": "No", "to": "dontFile" },
+        { "from": "mustFile", "answer": "Yes", "to": "figurePenalty" },
+        { "from": "mustFile", "answer": "No", "to": "pageOneOnly" }
+      ]
+    }
+  ]
+}

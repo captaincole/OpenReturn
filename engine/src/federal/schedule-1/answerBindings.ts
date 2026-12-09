@@ -12,6 +12,7 @@ import { iraAbsorbedPriorExcess } from "../5329/receivers.js";
 import { form5471OtherIncome } from "../5471/receivers.js";
 import { form8621Amount, withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
+import { archerMsaOtherIncomeItems, withArcherMsaOtherIncome } from "../8853/otherIncome.js";
 import { hsaOtherIncomeItems, withHsaOtherIncome } from "../8889/otherIncome.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { scheduleOneLine24d } from "../t-timber/receivers.js";
@@ -100,19 +101,22 @@ function line20(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo) {
   // Worksheet line 1a: not covered skips lines 2–6, so Form 1040 line 9 (Form 8815 reads line 20) is not read.
   const totalIncome = covered ? form["form-1040.line.9"] : 0;
   if (typeof totalIncome !== "number" || info.iraAge50OrOlder === undefined) return undefined;
-  const otherAdjustments = sum(
-    form["1.line.11"],
-    form["1.line.12"],
-    form["1.line.13"],
-    form["1.line.14"],
-    form["1.line.15"],
-    form["1.line.16"],
-    form["1.line.17"],
-    form["1.line.18"],
-    form["1.line.19a"],
-    form["1.line.23"],
-    form["1.line.25"],
-  );
+  // Lines 4 and 5 count only for a person covered by a plan; Form 8815 line 9 reads line 20, and line 11 reads Form 8815.
+  const otherAdjustments = !covered
+    ? 0
+    : sum(
+        form["1.line.11"],
+        form["1.line.12"],
+        form["1.line.13"],
+        form["1.line.14"],
+        form["1.line.15"],
+        form["1.line.16"],
+        form["1.line.17"],
+        form["1.line.18"],
+        form["1.line.19a"],
+        form["1.line.23"],
+        form["1.line.25"],
+      );
   // The worksheet's line 9: "your (and your spouse's if filing jointly) net earnings" (irs-1040-inst-2025::sec::ira-deduction-worksheet-continued::b02).
   const seLine6 = withLaterScheduleSECopies(form["schedule-se.0.line.6"], info, "0.line.6");
   const earnings = sum(seLine6) - sum(form["1.line.15"], form["1.line.16"]);
@@ -162,22 +166,25 @@ export function answerBindings(): Bindings {
         ? unsupported(
             "Form 1099-G box 5 (RTAA payments) belongs on line 8z, and the engine does not add it yet.",
           )
-        : // MANUAL EDIT: plus every Form 8814 line 12 (irs-8814-inst-2025::sec::line-12::b01), Form 8621's other income, Form 5471 Schedule I line 6 and the HSA items (8889/otherIncome.ts).
+        : // MANUAL EDIT: plus every Form 8814 line 12 (irs-8814-inst-2025::sec::line-12::b01), Form 8621's other income, Form 5471 Schedule I line 6, the HSA items (8889/otherIncome.ts) and the Archer MSA items (8853/otherIncome.ts).
           withForm5471Income(
             info,
             withForm8621Income(
               info,
-              withHsaOtherIncome(
+              withArcherMsaOtherIncome(
                 info,
-                withForm8814(
-                  info.form8814Totals,
-                  roundDollars(
-                    sumOrBlank(
-                      info.miscOtherIncome,
-                      ...(info.otherIncomeItems ?? []).map((item) => item.amount),
+                withHsaOtherIncome(
+                  info,
+                  withForm8814(
+                    info.form8814Totals,
+                    roundDollars(
+                      sumOrBlank(
+                        info.miscOtherIncome,
+                        ...(info.otherIncomeItems ?? []).map((item) => item.amount),
+                      ),
                     ),
+                    (figured) => figured.line12,
                   ),
-                  (figured) => figured.line12,
                 ),
               ),
             ),
@@ -197,6 +204,7 @@ export function answerBindings(): Bindings {
         ...form8621Item(info),
         ...form5471Item(info),
         ...hsaOtherIncomeItems(info),
+        ...archerMsaOtherIncomeItems(info),
       ];
       if (items.length === 0) return undefined;
       if (items.length === 1) return items[0].description;

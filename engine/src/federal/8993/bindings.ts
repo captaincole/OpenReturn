@@ -1,11 +1,12 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import { printedRatio, type Form8993PartIII } from "./deduction.js";
-import type { Form8993FilingInfo, Form8993Lines } from "./filingInfo.js";
+import type { Form8993FilingInfo, Form8993Lines, Form8993Upstream } from "./filingInfo.js";
 import type { ColumnRow, Form8993PartI, Form8993PartII } from "./lines.js";
 import type { Form8993 } from "./types.js";
 
@@ -36,6 +37,35 @@ const partII = (pick: (part: Form8993PartII) => number | undefined): Binding =>
 
 const partIII = (pick: (part: Form8993PartIII) => number | string | undefined): Binding =>
   formLine((lines) => pick(lines.partIII));
+
+const upstreamValue = (upstream: Form8993Upstream | undefined): LineValue | null => {
+  if (upstream === undefined) return null;
+  return upstream === "waits" ? undefined : upstream;
+};
+
+/* Part III lines that read Form 8992 Part II line 5: wait or show its gap when Form 8992 does. */
+const partIIIGilti = (pick: (part: Form8993PartIII) => number | undefined): Binding =>
+  formLine((lines) => {
+    const held = upstreamValue(lines.giltiUpstream);
+    return held !== null ? held : pick(lines.partIII);
+  });
+
+/* Lines 25–27: skipped when line 24 <= 0, otherwise propagate Form 8992 waiting/gap states. */
+const partIIILimitation = (pick: (part: Form8993PartIII) => number | undefined): Binding =>
+  formLine((lines) => {
+    if (lines.partIII.line24 <= 0) return undefined;
+    const held = upstreamValue(lines.giltiUpstream);
+    return held !== null ? held : pick(lines.partIII);
+  });
+
+/* Line 29: propagates waiting/gap states from both Form 8992 (line 22) and Form 1118 (section 78). */
+const partIIILine29: Binding = formLine((lines) => {
+  const upstreams = [lines.giltiUpstream, lines.section78Upstream];
+  const gap = upstreams.find(isUnsupported);
+  if (gap !== undefined) return gap;
+  if (upstreams.includes("waits")) return undefined;
+  return lines.partIII.line29;
+});
 
 /* The rows of Part II that have columns (A) to (D), by the field id's line number. */
 const COLUMN_ROWS = {
@@ -90,14 +120,14 @@ const BINDINGS: Record<string, Binding> = {
     part.line20 === undefined ? undefined : printedRatio(part.line20),
   ),
   "0.part3.21_fdii": partIII((part) => part.line21),
-  "0.part3.22_gilti_inclusion": partIII((part) => part.line22),
-  "0.part3.23_total_fdii_and_gilti": partIII((part) => part.line23),
+  "0.part3.22_gilti_inclusion": partIIIGilti((part) => part.line22),
+  "0.part3.23_total_fdii_and_gilti": partIIIGilti((part) => part.line23),
   "0.part3.24_taxable_income": partIII((part) => part.line24),
-  "0.part3.25_excess_over_taxable_income": partIII((part) => part.line25),
-  "0.part3.26_fdii_reduction": partIII((part) => part.line26),
-  "0.part3.27_gilti_reduction": partIII((part) => part.line27),
+  "0.part3.25_excess_over_taxable_income": partIIILimitation((part) => part.line25),
+  "0.part3.26_fdii_reduction": partIIILimitation((part) => part.line26),
+  "0.part3.27_gilti_reduction": partIIILimitation((part) => part.line27),
   "0.part3.28_fdii_deduction": partIII((part) => part.line28),
-  "0.part3.29_gilti_deduction": partIII((part) => part.line29),
+  "0.part3.29_gilti_deduction": partIIILine29,
 };
 
 export function register(): void {

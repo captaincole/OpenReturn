@@ -14,17 +14,13 @@ import {
   readChildcareExpenditureFacts,
   type ChildcareExpenditureFact,
 } from "../../facts/kinds/childcareCredit.js";
-import { empowermentZoneFigures } from "../../facts/kinds/empowermentZone.js";
-import { paidLeaveFigures } from "../../facts/kinds/paidFamilyLeave.js";
-import { smallEmployerPlanReductions } from "../../facts/kinds/smallEmployerPlan.js";
-import { workOpportunityCreditByActivity } from "../../facts/kinds/workOpportunity.js";
 import { sum } from "../../money.js";
-import { disabledAccessReductions } from "../8826/figures.js";
-import { tipCreditReductions } from "../8846/figures.js";
+import { childcareOverlapGap } from "./coordination.js";
 import { line7Shares, ownLines, type ExpenditureLine, type OwnLines } from "./lines.js";
 import { assetGap, deductionGap, placeOf } from "./places.js";
 
 type FactRow = { key: string; value: unknown; category: string };
+type Business = { key: string; value: BusinessFactValue };
 
 /* One expenditure on this return, with its business and its whole-dollar part of line 7. */
 export interface ExpenditureOnReturn extends ChildcareExpenditureFact {
@@ -51,36 +47,13 @@ export const lineOf = (fact: ChildcareExpenditureFact): ExpenditureLine =>
 const NOT_A_BUSINESS = (fact: ChildcareExpenditureFact) =>
   `The childcare expenditure ${fact.key} names ${fact.value.businessKey}, which is not a Schedule C business on this return: the credit lowers the deduction or the basis on the schedule that holds the amount (irs-8882-form-2025::sec::form-8882-rev-12-2017-page-2::b01), and the engine lowers only a Schedule C business's.`;
 
-/*
- * What the credits before Form 8882 in BUSINESS_CREDIT_REDUCTIONS
- * (facts/kinds/activitiesOnReturn.ts) take off a business's expense line:
- * Forms 5884, 8844 and 8994 on wages, Form 8846 on taxes, Forms 8826 and 8881
- * on the lines their facts name.
- */
-function otherCredits(facts: ReadonlyArray<FactRow>, joint: boolean) {
-  const wages = [
-    workOpportunityCreditByActivity(facts),
-    empowermentZoneFigures(facts, joint).creditByEmployer,
-    paidLeaveFigures(facts, joint).creditByEmployer,
-  ];
-  const taxes = tipCreditReductions(facts, joint);
-  const access = disabledAccessReductions(facts, joint);
-  const plan = smallEmployerPlanReductions(facts);
-  return (businessKey: string, line: string): number =>
-    sum(
-      ...(line === "wages" ? wages.map((byBusiness) => byBusiness.get(businessKey)) : []),
-      line === "taxesAndLicenses" ? taxes.get(businessKey) : 0,
-      ...(access.get(businessKey) ?? []).map((each) =>
-        "line" in each && each.line === line ? each.amount : 0,
-      ),
-      plan.get(businessKey)?.[line],
-    );
-}
+const GROUP_GAP = (key: string) =>
+  `${key} is a member of a controlled group or of businesses under common control: lines 2 and 4 are its proportionate share of the group's credit, with an attached statement (irs-8882-form-2025::sec::member-of-controlled-group-or-business::b01; usc-26-2025::sec::s45f::e), and the facts do not hold the group's expenditures.`;
 
-/* Why the shares cannot come off their places; undefined when they can. */
+/* Why the shares cannot come off their places as earlier credits left them; undefined when they can. */
 function reductionGap(
   expenditures: ExpenditureOnReturn[],
-  taken: (businessKey: string, line: string) => number,
+  placedOn?: ReadonlyArray<Business>,
 ): string | undefined {
   const byPlace = new Map<string, ExpenditureOnReturn[]>();
   for (const each of expenditures) {
@@ -92,7 +65,7 @@ function reductionGap(
     const found =
       group[0].value.kind === "facility_property"
         ? assetGap(group[0], total)
-        : deductionGap(group[0], total, taken);
+        : deductionGap(group[0], total, placedOn);
     if (found !== undefined) return found;
   }
   return undefined;
@@ -100,11 +73,14 @@ function reductionGap(
 
 /*
  * The figures of the return. An expenditure of a spouse's business on a
- * separate return is not on this return, like the business.
+ * separate return is not on this return, like the business. Deductions are
+ * checked against the business as placedOn holds it (the credits before Form
+ * 8882 applied); without it, against the stated business.
  */
 export function childcareCreditFigures(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  placedOn?: ReadonlyArray<Business>,
 ): ChildcareCreditFigures {
   const { expenditures: all, malformedKeys } = readChildcareExpenditureFacts(facts);
   const { businesses, spouseKeys } = statedBusinessesOnReturn(facts, joint);
@@ -120,6 +96,8 @@ export function childcareCreditFigures(
     businesses.find((each) => each.key === fact.value.businessKey)?.value;
   const unplaced = onReturn.find((fact) => businessOf(fact) === undefined);
   if (unplaced !== undefined) return { ...base, gap: NOT_A_BUSINESS(unplaced) };
+  const groupMember = onReturn.find((fact) => fact.value.memberOfControlledGroup === true);
+  if (groupMember !== undefined) return { ...base, gap: GROUP_GAP(groupMember.key) };
   const amountsOf = (line: ExpenditureLine) =>
     onReturn.filter((fact) => lineOf(fact) === line).map((fact) => fact.value.amount);
   const lines = ownLines(amountsOf("facility"), amountsOf("resource_and_referral"));
@@ -132,7 +110,9 @@ export function childcareCreditFigures(
     business: businessOf(fact) as BusinessFactValue,
     share: shares[index],
   }));
-  const gap = reductionGap(expenditures, otherCredits(facts, joint));
+  const gap =
+    reductionGap(expenditures, placedOn) ??
+    childcareOverlapGap(facts, joint, businesses, expenditures);
   if (gap !== undefined) return { ...base, gap };
   return { ...base, expenditures, lines };
 }
@@ -149,9 +129,10 @@ export function childcareCreditFigures(
 export function childcareCreditReductions(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  businesses?: ReadonlyArray<Business>,
 ): Map<string, BusinessCreditReduction[]> {
   const out = new Map<string, BusinessCreditReduction[]>();
-  for (const each of childcareCreditFigures(facts, joint).expenditures) {
+  for (const each of childcareCreditFigures(facts, joint, businesses).expenditures) {
     const reduction = reductionOf(each.value, each.share);
     const { businessKey } = each.value;
     if (reduction) out.set(businessKey, [...(out.get(businessKey) ?? []), reduction]);

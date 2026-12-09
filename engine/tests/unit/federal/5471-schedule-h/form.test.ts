@@ -145,6 +145,38 @@ describe("line 1", () => {
     expect(line("0.line.1_net_income_foreign_books")).toBe(91250);
     expect(line("0.line.5a_current_earnings_profits")).toBe(91250 + 16300 - 5900);
   });
+
+  it("subtracts Form 5471 Schedule G line 9b section 367(d) E&P reduction into line 2i (5471-schedule-h-F1)", () => {
+    const with367d = evaluate(
+      factsWith(
+        {
+          otherInformation: {
+            ...corporation.otherInformation!,
+            section367dIntangibles: true,
+            section367dEarningsReduction: 50000,
+          },
+        },
+        { adjustments: { ...earnings.adjustments, other: undefined } },
+      ),
+    );
+    expect(with367d.line("0.line.2i_col_net_subtractions")).toBe(50000);
+    expect(with367d.line("0.line.2i_col_net_additions")).toBeUndefined();
+
+    // When section367dIntangibles is false, section367dEarningsReduction is ignored.
+    const without367d = evaluate(
+      factsWith(
+        {
+          otherInformation: {
+            ...corporation.otherInformation!,
+            section367dIntangibles: false,
+            section367dEarningsReduction: 50000,
+          },
+        },
+        { adjustments: { ...earnings.adjustments, other: undefined } },
+      ),
+    );
+    expect(without367d.line("0.line.2i_col_net_subtractions")).toBeUndefined();
+  });
 });
 
 describe("the dollar corporation and DASTM", () => {

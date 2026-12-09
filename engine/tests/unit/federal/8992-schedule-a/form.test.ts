@@ -151,6 +151,37 @@ describe("answers it waits for (rows.ts)", () => {
     expect(pendingInputs(run.result).pendingFacts).toContain(broken.key);
     expect(run.value(TOTAL_E)).toBeUndefined();
   });
+
+  it("a break-even CFC (line 6 = 0) with tested loss QBAI is complete, prints column (h), and does not stall GILTI (26 CFR 1.951A-2(b)(2))", () => {
+    const incomeCfc = cfcFact("income-only", {
+      testedIncomeOrLoss: 100000,
+      proRataShare: 100000,
+      proRataShareOfQbai: undefined,
+      proRataShareOfTestedLossQbai: undefined,
+      proRataShareOfTestedInterestIncome: undefined,
+      proRataShareOfTestedInterestExpense: undefined,
+    });
+    const breakEvenCfc = cfcFact("break-even", {
+      testedIncomeOrLoss: 0,
+      proRataShare: undefined,
+      proRataShareOfQbai: undefined,
+      proRataShareOfTestedLossQbai: 10000,
+      proRataShareOfTestedInterestIncome: undefined,
+      proRataShareOfTestedInterestExpense: undefined,
+    });
+    const run = evaluate([...ownFacts, incomeCfc, breakEvenCfc]);
+    expect(run.missing).toEqual([]);
+    expect(run.value(`${FORM}.0.line.row_2_col_c`)).toBeUndefined();
+    expect(run.value(`${FORM}.0.line.row_2_col_d`)).toBeUndefined();
+    expect(run.value(`${FORM}.0.line.row_2_col_e`)).toBeUndefined();
+    expect(run.value(`${FORM}.0.line.row_2_col_f`)).toBeUndefined();
+    expect(run.value(`${FORM}.0.line.row_2_col_h`)).toBe(10000);
+    expect(run.value(`${FORM}.0.line.total_col_h`)).toBe(10000);
+    const line8o = run.result.forms
+      .get("schedule-1")
+      ?.fields.find((each) => each.fieldId === "schedule-1.0.line.8o")?.result;
+    expect(line8o).toMatchObject({ ok: true, value: 100000 });
+  });
 });
 
 describe("the header (item-a-identifying-number::b01, item-b-identifying-number::b01)", () => {

@@ -7,6 +7,7 @@
 import type {
   BalanceSheetAssetLine,
   ExpatriationBalanceSheetValue,
+  ExpatriationGeneralValue,
   ExpatriationTestsValue,
 } from "../../facts/index.js";
 import { atLeast, prorateDollars, roundDollars, sum } from "../../money.js";
@@ -34,25 +35,31 @@ export function averageTaxIsOverThreshold(liabilities: readonly number[]): boole
   return sum(...liabilities) / TESTED_YEARS > AVERAGE_TAX_THRESHOLD_2025;
 }
 
+export const isCitizenByBirth = (general: ExpatriationGeneralValue): boolean =>
+  general.status === "citizen" && general.becameCitizenBy === "birth";
+
 /*
  * Who is a covered expatriate (who-must-file::b05 to b07; the face of Section C,
  * "Don't complete Section C if", irs-8854-face-2025::sec::face-part-ii): the tax
  * test, the net worth test or no certification on line 7. A dual citizen with
  * Yes on lines 4 and 5, or a minor with Yes on line 6, is not covered "solely
  * because one or both of the first two bullets ... apply", and is still covered
- * without the certification.
+ * without the certification. When line 4 is Yes and line 5 is omitted while a
+ * threshold is met, covered status waits (undefined) rather than denying the exception.
  */
 export function isCoveredExpatriate(
   tests: ExpatriationTestsValue,
   liabilities: readonly number[],
   netWorth: number,
-): boolean {
+): boolean | undefined {
   if (!tests.certifiesCompliance) return true;
-  const excepted =
-    (tests.dualCitizenAtBirth && tests.residentNotMoreThan10Of15Years === true) ||
-    tests.minorWithTenYearsOrLess;
-  if (excepted) return false;
-  return averageTaxIsOverThreshold(liabilities) || netWorth >= NET_WORTH_THRESHOLD;
+  if (tests.minorWithTenYearsOrLess) return false;
+  if (tests.dualCitizenAtBirth && tests.residentNotMoreThan10Of15Years === true) return false;
+  const meetsThreshold = averageTaxIsOverThreshold(liabilities) || netWorth >= NET_WORTH_THRESHOLD;
+  if (tests.dualCitizenAtBirth && tests.residentNotMoreThan10Of15Years === undefined) {
+    return meetsThreshold ? undefined : false;
+  }
+  return meetsThreshold;
 }
 
 /* Section B lines 1 to 19 in form order, as the balance sheet fact names them. */
@@ -150,10 +157,18 @@ export interface DeemedSaleRow {
  * Column (c): "Generally, the cost or other basis in this column cannot be less
  * than the FMV of the property on the date you first became a U.S. resident",
  * unless the person makes the section 877A(h)(2) election (line-2-3::b02).
+ * Under IRC § 877A(h)(2) and § 7701(b)(1)(A), that residency-date floor does
+ * not apply to a U.S. citizen by birth.
  */
-export function columnCBasis(row: DeemedSaleInput): number {
+export function columnCBasis(row: DeemedSaleInput, citizenByBirth = false): number {
   const basis = roundDollars(row.basis);
-  if (row.electsSection877AH2 === true || row.fmvWhenFirstResident === undefined) return basis;
+  if (
+    citizenByBirth ||
+    row.electsSection877AH2 === true ||
+    row.fmvWhenFirstResident === undefined
+  ) {
+    return basis;
+  }
   return Math.max(basis, roundDollars(row.fmvWhenFirstResident));
 }
 
@@ -179,10 +194,11 @@ export function columnCBasis(row: DeemedSaleInput): number {
 export function deemedSaleRows(
   inputs: readonly DeemedSaleInput[],
   exclusion: number = EXCLUSION_AMOUNT_2025,
+  citizenByBirth = false,
 ): DeemedSaleRow[] {
   const rows = inputs.map((input) => {
     const columnB = roundDollars(input.fmv);
-    const columnC = columnCBasis(input);
+    const columnC = columnCBasis(input, citizenByBirth);
     return { columnB, columnC, columnD: columnB - columnC };
   });
   const gains = rows.map((row) => atLeast(0, row.columnD));

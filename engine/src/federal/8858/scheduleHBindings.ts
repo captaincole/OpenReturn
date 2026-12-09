@@ -10,9 +10,19 @@ import { figured, onCopy, type Bindings, type LineFn, type Value } from "./copyF
 import type { EarningsLines, TaxTotals } from "./lines.js";
 import type { ScheduleJRow } from "./schedules.js";
 
+/* Schedule H's figures, or its whole-schedule gap (e.g., non-USD DASTM). */
+function scheduleHOf(copy: Form8858Copy) {
+  const figures = copy.scheduleH;
+  if (figures === undefined) return undefined;
+  return "gap" in figures ? unsupported(figures.gap) : figures;
+}
+
 /* A line of Schedule H lines 1 to 6, in the functional currency (irs-8858-face-2025::sec::face-page-4::b01). */
 const earningsLine = (line: keyof EarningsLines): LineFn =>
-  onCopy((copy) => copy.scheduleH?.lines[line]);
+  onCopy((copy) => {
+    const figures = scheduleHOf(copy);
+    return figures === undefined || "reason" in figures ? figures : figures.lines[line];
+  });
 
 const scheduleHBindings: Bindings = {
   "3.sched_h.1_net_income_loss_foreign_books": earningsLine("line1"),
@@ -21,10 +31,15 @@ const scheduleHBindings: Bindings = {
   "3.sched_h.4_current_earnings_and_profits": earningsLine("line4"),
   "3.sched_h.5_dastm_gain_loss": earningsLine("line5"),
   "3.sched_h.6_combine_lines_4_and_5": earningsLine("line6"),
-  "3.sched_h.7_earnings_profits_us_dollars": onCopy((copy) => figured(copy.scheduleH?.dollars)),
+  "3.sched_h.7_earnings_profits_us_dollars": onCopy((copy) => {
+    const figures = scheduleHOf(copy);
+    return figures === undefined || "reason" in figures ? figures : figured(figures.dollars);
+  }),
   // "Report the exchange rate using the 'divide-by convention'" (irs-8858-inst-2025::sec::line-7::b01).
   "3.sched_h.8_exchange_rate_line_7": onCopy((copy) => {
-    const rate = copy.scheduleH?.rate;
+    const figures = scheduleHOf(copy);
+    if (figures === undefined || "reason" in figures) return figures;
+    const rate = figures.rate;
     return typeof rate === "object" ? unsupported(rate.gap) : rate;
   }),
 } as Bindings;

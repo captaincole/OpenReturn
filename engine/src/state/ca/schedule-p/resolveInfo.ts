@@ -9,7 +9,10 @@ import {
 } from "../../../resolverInputs.js";
 import { prisonLaborCreditFactKeys } from "../3507/resolveInfo.js";
 import { claimsCaPriorYearAmtCredit } from "../3510/resolveInfo.js";
-import { repealedCreditSectionA2Fallback } from "../3540/resolveInfo.js";
+import {
+  missingRepealedCreditFactKeys,
+  repealedCreditSectionA2Fallback,
+} from "../3540/resolveInfo.js";
 import { agTransportSectionA2Fallback } from "../3547/resolveInfo.js";
 import { disabledAccessSectionA2Fallback } from "../3548/resolveInfo.js";
 import { newEmploymentSectionA2Fallback } from "../3554/resolveInfo.js";
@@ -109,6 +112,10 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
         ...(iso.hasExercise ? iso.missing : []),
         ...missingInputs(amtAnswersRequired(inputs)),
         ...(files ? missingInputs(rentersAnswerRequired(inputs)) : []),
+        // Under the Schedule P exception (must_file_3540 = false), Schedule P carries Part I credits and asks unstated carryovers.
+        ...(files && inputs.decisionByKey.get("decisions.scope.must_file_3540") === false
+          ? missingRepealedCreditFactKeys(inputs)
+          : []),
       ],
     },
     ...statedSchedulePInfo(inputs),

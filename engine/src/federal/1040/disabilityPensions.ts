@@ -8,6 +8,7 @@
 
 import {
   isDisabilityPension,
+  makeDisabilityBeforeMandatoryRetirementAgeKey,
   makeDisabilityBeforeMinimumRetirementAgeKey,
   parseRetirementDistributionFact,
   type RetirementDistributionFactValue,
@@ -22,6 +23,10 @@ export interface DisabilityPension {
   answerKey: string;
   /* Undefined while the taxpayer has not answered. */
   beforeMinimumRetirementAge?: boolean;
+  /* Schedule R's key: received before the employer's mandatory retirement age (when after minimum). */
+  mandatoryAnswerKey?: string;
+  /* Undefined while the taxpayer has not answered. */
+  beforeMandatoryRetirementAge?: boolean;
 }
 
 export function disabilityPensions(inputs: ResolverInputs): DisabilityPension[] {
@@ -34,11 +39,19 @@ export function disabilityPensions(inputs: ResolverInputs): DisabilityPension[] 
       fact.distributionId,
     );
     const answer = inputs.factByKey.get(answerKey);
+    const mandatoryAnswerKey = makeDisabilityBeforeMandatoryRetirementAgeKey(
+      fact.payerSlug,
+      fact.distributionId,
+    );
+    const mandatoryAnswer = inputs.factByKey.get(mandatoryAnswerKey);
     return [
       {
         distribution,
         answerKey,
         beforeMinimumRetirementAge: typeof answer === "boolean" ? answer : undefined,
+        mandatoryAnswerKey,
+        beforeMandatoryRetirementAge:
+          typeof mandatoryAnswer === "boolean" ? mandatoryAnswer : undefined,
       },
     ];
   });

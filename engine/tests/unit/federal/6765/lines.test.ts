@@ -5,7 +5,11 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { ResearchCreditFactValue } from "../../../../src/facts/index.js";
+import {
+  RESEARCH_CREDIT_KEY,
+  readResearchCreditFact,
+  type ResearchCreditFactValue,
+} from "../../../../src/facts/index.js";
 import { deductionReductionOf, researchFiguresOf } from "../../../../src/federal/6765/figures.js";
 import {
   carryforwardWorksheet,
@@ -377,5 +381,23 @@ describe("Form 6765 Section D, the payroll tax election", () => {
   it("an eligible small business averages the last 3 years at $50 million or less", () => {
     expect(isEligibleSmallBusiness([90_000_000, 50_000_000, 50_000_000, 50_000_000])).toBe(true);
     expect(isEligibleSmallBusiness([50_000_000, 50_000_000, 50_000_003])).toBe(false);
+  });
+
+  it("6765-F2: readResearchCreditFact validates optional section448cGrossReceiptsPriorYears (1 to 3 years)", () => {
+    const row = (value: unknown) => [
+      { category: "self_employment", key: RESEARCH_CREDIT_KEY, value },
+    ];
+    expect(
+      readResearchCreditFact(row({ ...base, section448cGrossReceiptsPriorYears: [40e6, 52e6] })),
+    ).toMatchObject({ malformed: false });
+    expect(
+      readResearchCreditFact(row({ ...base, section448cGrossReceiptsPriorYears: [] })),
+    ).toMatchObject({ malformed: true });
+    expect(
+      readResearchCreditFact(row({ ...base, section448cGrossReceiptsPriorYears: [1, 2, 3, 4] })),
+    ).toMatchObject({ malformed: true });
+    expect(
+      readResearchCreditFact(row({ ...base, section448cGrossReceiptsPriorYears: [-1] })),
+    ).toMatchObject({ malformed: true });
   });
 });

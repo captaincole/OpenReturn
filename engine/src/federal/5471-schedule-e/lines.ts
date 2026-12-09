@@ -5,6 +5,7 @@
  */
 
 import type {
+  ExchangeRateElectionScope,
   ScheduleEDeemedPaidTax,
   ScheduleEDirectTax,
   ScheduleEDisallowedTax,
@@ -29,6 +30,8 @@ export interface CorporationTerms {
   period: TaxYear;
   /* Part II: a section 986(a)(1)(D) election is in effect. */
   exchangeRateElection: boolean;
+  /* Scope of the section 986(a)(1)(D) election; absent means all nonfunctional currency taxes. */
+  exchangeRateElectionScope?: ExchangeRateElectionScope;
 }
 
 export interface DirectTaxFigures {
@@ -63,11 +66,30 @@ function taxYearOf(row: ScheduleEDirectTax, terms: CorporationTerms): TaxYear | 
  * unless one of the exceptions below applies"; with an exception, "use the
  * exchange rate in effect on the date the foreign corporation paid the tax"
  * (irs-5471-inst-2025::sec::section-70352-of-public-law-119-21-139-stat-72-july::b02).
- * Exception 3 is the Part II election.
+ * Exception 3 (the Part II section 986(a)(1)(D) election) applies ONLY to
+ * taxes denominated in a nonfunctional currency (26 U.S.C. 986(a)(1)(D)(i);
+ * 26 CFR 1.986(a)-1(a)(2)(iv)(A)-(B)), and accrued-but-unpaid taxes subject
+ * to the election or inflationary currency rule translate at the provisional
+ * year-end spot rate.
  */
 export function directTaxRate(row: ScheduleEDirectTax, terms: CorporationTerms): RateResult {
-  const usesPaymentDate = row.rateException !== undefined || terms.exchangeRateElection;
-  if (usesPaymentDate) return paymentDateRate(row.localCurrency, row.paidOn);
+  const electionApplies =
+    terms.exchangeRateElection &&
+    row.localCurrency !== terms.functionalCurrency &&
+    (terms.exchangeRateElectionScope !== "dollar_qbu_only" || row.attributableToDollarQbu === true);
+  const usesSpotRate = row.rateException !== undefined || electionApplies;
+  if (usesSpotRate) {
+    if (row.paidOn === undefined && row.useProvisionalYearEndRate === true) {
+      const year = taxYearOf(row, terms);
+      if (year === undefined) {
+        return unsupported(
+          `The tax relates to a U.S. tax year ending ${row.usTaxYearEnd}, which is neither the corporation's annual accounting period nor a calendar year.`,
+        );
+      }
+      return paymentDateRate(row.localCurrency, year.ending);
+    }
+    return paymentDateRate(row.localCurrency, row.paidOn);
+  }
   const year = taxYearOf(row, terms);
   if (year === undefined) {
     return unsupported(
@@ -128,14 +150,16 @@ export interface DeemedPaidFigures {
   taxesDeemedPaid: Cell; // (i)
 }
 
-/* Section 2 column (i): "(column (f)/column (g)) x column (h)" (form face; ::ptep-group-classification::b03). */
+/*
+ * Section 2 column (i): "(column (f)/column (g)) x column (h)", ratio capped
+ * at 1, and zero whenever column (f) or column (g) is zero or less
+ * (26 CFR 1.960-3(b)(4); form face; ::ptep-group-classification::b03).
+ */
 export function deemedPaidTaxes(distributed: number, inGroup: number, groupTaxes: number): Cell {
-  if (inGroup === 0) {
-    return distributed === 0
-      ? 0
-      : unsupported("Section 2 column (g), the PTEP in the group, is 0 next to a distribution.");
-  }
-  return roundDollars((distributed * groupTaxes) / inGroup);
+  if (distributed <= 0 || inGroup <= 0) return 0;
+  return distributed >= inGroup
+    ? roundDollars(groupTaxes)
+    : roundDollars((distributed * groupTaxes) / inGroup);
 }
 
 export function deemedPaidFigures(row: ScheduleEDeemedPaidTax): DeemedPaidFigures {

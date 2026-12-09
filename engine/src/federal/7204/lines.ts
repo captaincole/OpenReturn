@@ -5,6 +5,7 @@
  * fact, facts/kinds/foreignTaxRedetermination.ts).
  */
 
+import { isoDayOf } from "../../currency/rates.js";
 import { isTwoLetterCode, type ContestedForeignTaxValue } from "../../facts/index.js";
 import { formatDollars, roundDollars, sum, wholePart } from "../../money.js";
 
@@ -25,6 +26,18 @@ export const REFERENCE_YEAR_MONTH = `${TAX_YEAR_END.year}${TAX_YEAR_END.month}`;
 
 /* Line 6c, characters 9 to 12: "a counting number in sequential order starting with "0001"". */
 export const REFERENCE_COUNTER_DIGITS = 4;
+
+/* Line 6c PDF widget limit and instructions max length. */
+export const REFERENCE_ID_MAX_LENGTH = 12;
+
+/*
+ * Line 6c: "The reference ID number must be alphanumeric (defined below) and
+ * no special characters or spaces are permitted" (irs-7204-inst-2025::sec::line-6c::b01, b02),
+ * within the 12-character widget limit.
+ */
+export function isValidReferenceId(id: string | undefined): boolean {
+  return id !== undefined && /^[A-Za-z0-9]{1,12}$/.test(id);
+}
 
 /*
  * Line 6c: 12 characters, the year and month of line 1, the country code, then
@@ -130,15 +143,9 @@ export interface Remittance {
   date: string;
 }
 
-const isDigits = (text: string, length: number): boolean =>
-  text.length === length && [...text].every((character) => character >= "0" && character <= "9");
-
-/* Line 6e asks for each date as mm/dd/yyyy (irs-7204-face-2025::sec::face-page-1::b06). */
+/* Line 6e asks for each date as a valid calendar mm/dd/yyyy (irs-7204-face-2025::sec::face-page-1::b06). */
 export function isRemittanceDate(text: string | undefined): boolean {
-  const parts = (text ?? "").split("/");
-  if (parts.length !== 3) return false;
-  const [month, day, year] = parts;
-  return isDigits(month, 2) && isDigits(day, 2) && isDigits(year, 4);
+  return text !== undefined && text.trim() === text && isoDayOf(text) !== undefined;
 }
 
 const CENTS_PER_UNIT = 100;

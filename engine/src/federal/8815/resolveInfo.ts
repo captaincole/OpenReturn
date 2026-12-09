@@ -8,7 +8,7 @@ import {
 import type { MustFileResolution } from "../../filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { line9Educator } from "./educatorExpenses.js";
+import { educatorExpenseDeduction } from "../schedule-1/adjustments.js";
 import type { Form8815FilingInfo, SavingsBondExclusion } from "./filingInfo.js";
 import { adoptionAddBack, line9Gap, readsIraDeduction } from "./line9Gaps.js";
 import {
@@ -75,7 +75,9 @@ export function savingsBondExclusionScope(inputs: ResolverInputs): SavingsBondEx
     marriedFilingSeparately,
     line9Gap: line9Gap(inputs),
     readsIraDeduction: readsIraDeduction(inputs),
-    line9Educator: line9Educator(inputs),
+    line9EducatorExpenses: roundDollars(
+      educatorExpenseDeduction(inputs, status === "married_filing_jointly"),
+    ),
     adoption: adoptionAddBack(inputs),
     puertoRicoExcluded: puertoRicoExcluded(inputs),
   };
@@ -110,13 +112,12 @@ export function largestSavingsBondExclusion(scope: SavingsBondExclusionScope): n
 export function resolve8815Info(inputs: ResolverInputs): Form8815FilingInfo {
   const scope = savingsBondExclusionScope(inputs);
   const files = filesForm8815(scope);
-  const educatorAnswers = files ? (scope.exclusion.line9Educator?.missing ?? []) : [];
   const puertoRicoAnswer =
     files && scope.exclusion.puertoRicoExcluded === "waits" ? [PUERTO_RICO_RESIDENCE_KEY] : [];
   return {
     mustFile: { "form-8815": scope.resolution },
-    // Line 9's educator expenses before this exclusion (educatorExpenses.ts), and Puerto Rico income.
-    missingInputs: { "form-8815": [...educatorAnswers, ...puertoRicoAnswer] },
+    // Line 9's Puerto Rico income (the residence fact's amount).
+    missingInputs: { "form-8815": puertoRicoAnswer },
     savingsBondExclusion: scope.exclusion,
   };
 }

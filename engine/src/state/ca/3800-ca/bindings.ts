@@ -2,7 +2,7 @@
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
 import type { ParentFilingStatus } from "../../../facts/index.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { type Unsupported } from "../../../types.js";
 import { ssnOf } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -47,7 +47,7 @@ const STATUS_OPTION: Record<ParentFilingStatus, string> = {
 
 /* MANUAL EDIT: the child and the parent the instructions pick (ca-3800-inst-2025::sec::specific-line-instructions::b01, ::b02). */
 const headerBindings: Bindings = {
-  "0.header.child_name": (_, info) => namesOnReturn(info),
+  "0.header.child_name": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.child_ssn": (_, info) => info.taxpayerSSN,
   "0.header.parent_name": (_, info) => info.form3800CaAnswers?.parentName,
   "0.header.parent_ssn": (_, info) => ssnOf(info.form3800CaAnswers?.parentSsn),

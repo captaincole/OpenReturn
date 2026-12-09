@@ -1,13 +1,13 @@
-import { getGeneralBusinessCreditFacts } from "../../facts/index.js";
+import { getGeneralBusinessCreditFacts, workOpportunityGap } from "../../facts/index.js";
 import { roundDollars, sumOrBlank } from "../../money.js";
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
+import { MUST_FILE_5884_KEY } from "./declined.js";
 import { employeesOnReturn } from "./employees.js";
 import type { Form5884FilingInfo, Form5884Lines } from "./filingInfo.js";
 import { lines1To2 } from "./lines.js";
 
-const MUST_FILE_KEY = "decisions.scope.must_file_5884";
 const FORM_5884 = "5884";
 const PART_III_LINE = "4b";
 /* The K-1 detail of a partnership's box 15 code J and an S corporation's box 13 code J (passThrough box tables). */
@@ -50,6 +50,10 @@ export function form5884LinesOf(inputs: ResolverInputs): Form5884Lines {
   const line3 = passThroughCredits(inputs);
   if (unplacedKeys.length > 0) return { lines: unsupported(UNPLACED_GAP), line3 };
   if (malformedKeys.length > 0) return { lines: undefined, line3 };
+  const status = filingStatusOf(inputs);
+  const joint = status === undefined || status === "married_filing_jointly";
+  const guardGap = workOpportunityGap(inputs.facts, joint);
+  if (guardGap !== undefined) return { lines: unsupported(guardGap), line3 };
   return { lines: lines1To2(employees.map((employee) => employee.value)), line3 };
 }
 
@@ -68,7 +72,7 @@ export function resolve5884Info(inputs: ResolverInputs): Form5884FilingInfo {
   // A malformed employee fact files the form too, so its key is asked again.
   const keys = [...employees.map((employee) => employee.key), ...unplacedKeys, ...malformedKeys];
   const mustFile = resolveMustFile(inputs.decisionByKey, {
-    explicitKey: MUST_FILE_KEY,
+    explicitKey: MUST_FILE_5884_KEY,
     fallbacks: [
       {
         rule: `fallback: ${keys.length} targeted group employee fact(s) of the taxpayer's own business or farm`,

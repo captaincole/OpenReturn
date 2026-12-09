@@ -19,7 +19,7 @@ export function resolve5471ScheduleOInfo(inputs: ResolverInputs): Form5471Schedu
     explicitKey: "decisions.scope.must_file_5471_schedule_o",
     fallbacks: [
       {
-        rule: `fallback: ${copies.length} Form 5471 cop(ies) for which the filer is in Category 2 or 3`,
+        rule: `fallback: ${copies.length} Form 5471 cop(ies) for which the filer is in Category 2 or 3, or Item D (final return) is checked`,
         value: copies.length > 0,
         triggeredByFactKeys: copies.map((copy) => copy.corporation.key),
       },

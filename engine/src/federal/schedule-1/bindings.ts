@@ -7,8 +7,9 @@ import { assumedNone, unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
 import { scheduleOneLine4FromForm4684 } from "../4684/receivers.js";
 import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
-import { form5471Line8n } from "../5471/receivers.js";
+import { form5471Line8n, form5471Line9Hold } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
+import { archerMsaOtherIncome } from "../8853/otherIncome.js";
 import { files8853, form8853Total } from "../8853/results.js";
 import { line13OverCopies } from "../8889/priorExcess.js";
 import { sumOverCopies } from "../8889/results.js";
@@ -16,12 +17,14 @@ import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { answerBindings } from "./answerBindings.js";
 import { canceledDebtHold, line8c } from "./canceledDebt.js";
+import { line11 } from "./educatorExpenses.js";
 import { line12 } from "./employeeBusinessExpenses.js";
 import { line8p, line8pHold } from "./excessBusinessLoss.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import { foreignExclusionHold, line24j, line8d } from "./foreignExclusion.js";
 import { line14, storageFeesOnlyBox } from "./movingExpenses.js";
 import { line8a, line8aHold } from "./nolDeduction.js";
+import { line26 } from "./partIITotal.js";
 import { line25Gap, line7, partIGap, remainingBindings } from "./remainingBindings.js";
 import { line21 } from "./studentLoanInterest.js";
 import type { Schedule1 } from "./types.js";
@@ -38,7 +41,7 @@ export function register(): void {
       "0.line.3": (_, info) => info.businessIncome,
       // MANUAL EDIT: line 7 = 1099-G box 1 less a 2025 repayment (irs-1040-inst-2025::sec::line-7::b01; remainingBindings.ts).
       "0.line.7": line7,
-      // MANUAL EDIT: line 8b = W-2G box 1. Winnings with no W-2G have no fact and are not included.
+      // MANUAL EDIT: line 8b = W-2G box 1 plus the stated winnings with no W-2G (resolveInfo.ts; irs-1040-inst-2025::sec::line-8b::b01).
       "0.line.8b": (_, info) => roundDollars(info.gamblingWinnings),
       // MANUAL EDIT: line 8c = the taxable part of the nonbusiness canceled debts, after Form 982 (canceledDebt.ts).
       "0.line.8c": line8c,
@@ -108,11 +111,12 @@ export function register(): void {
           line8pHold(form, info) ??
           foreignExclusionHold(form, info) ??
           canceledDebtHold(info) ??
+          form5471Line9Hold(info) ??
           form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
-        // Line 8s waits on the part of a W-2 box 12 code II in box 1 (statedLines.ts): line 9 waits with it.
-        if (info.medicaidWaiverWaits) return undefined;
+        // Line 8s waits on the part of a W-2 box 12 code II in box 1 (statedLines.ts), and line 8z waits on Archer MSA excess employer income: line 9 waits with them.
+        if (info.medicaidWaiverWaits || archerMsaOtherIncome(info) === undefined) return undefined;
         return (
           sum(
             form["0.line.8b"],
@@ -168,8 +172,10 @@ export function register(): void {
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-3::b01. Line 3 is blank with no
        * business (adds nothing) and blank while a business's line 31 waits. Then
        * line 10 waits: sum() would add the loss as 0 and overstate income. The
-       * other terms are blank only when empty: 1, 2a, 4 are unsupported, line 6
-       * is blank with no farm, line 7 is blank with no 1099-G, and line 9 is a sum.
+       * other terms: a gap on line 1 or 7 is line 10's (partIGap), line 2a
+       * waits for the agreement's answers, line 4 waits or is a gap with Form
+       * 4797 or Form 4684, line 6 is blank with no farm, line 7 is blank with no
+       * 1099-G, and line 9 holds with its own parts.
        */
       "0.line.10": (form, info) => {
         // MANUAL EDIT: line 9 holds while Form 461 line 16, Form 2555, a canceled debt, Form 8992 or line 8a waits or is a gap.
@@ -177,6 +183,7 @@ export function register(): void {
           line8pHold(form, info) ??
           foreignExclusionHold(form, info) ??
           canceledDebtHold(info) ??
+          form5471Line9Hold(info) ??
           form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
@@ -192,6 +199,8 @@ export function register(): void {
           : undefined;
         if (isUnsupported(line4)) return line4;
         return (info.hasBusiness === true && form["0.line.3"] === undefined) ||
+          // MANUAL EDIT: line 2a waits for the alimony agreement's answers (answers.ts).
+          (info.alimonyReceived !== undefined && info.alimonyReceivedTaxable === undefined) ||
           (info.hasFarm === true && form["0.line.6"] === undefined) ||
           // MANUAL EDIT: Schedule E filed or still open (an unreadable rental fact), line 41 blank: wait too.
           (info.mustFile?.["schedule-e"]?.value !== false && form["0.line.5"] === undefined) ||
@@ -211,8 +220,8 @@ export function register(): void {
               form["0.line.9"],
             );
       },
-      // MANUAL EDIT: line 11, at most $300 per eligible educator (adjustments.ts).
-      "1.line.11": (_, info) => roundDollars(info.educatorExpenses),
+      // MANUAL EDIT: line 11, at most $300 per eligible educator, less Form 8815 line 14 (educatorExpenses.ts).
+      "1.line.11": line11,
       // MANUAL EDIT: line 12, Form 2106 line 10's reservist, performing-artist and fee-basis parts (employeeBusinessExpenses.ts).
       "1.line.12": line12,
       /*
@@ -264,21 +273,8 @@ export function register(): void {
         const line25 = line25Gap(form, info);
         if (line25 !== undefined) return line25;
         if (info.section67eWaits) return undefined;
-        return sum(
-          form["1.line.11"],
-          form["1.line.12"],
-          form["1.line.13"],
-          form["1.line.14"],
-          form["1.line.15"],
-          form["1.line.16"],
-          form["1.line.17"],
-          form["1.line.18"],
-          form["1.line.19a"],
-          form["1.line.20"],
-          form["1.line.21"],
-          form["1.line.23"],
-          form["1.line.25"],
-        );
+        // MANUAL EDIT: each line is a part, and line 26 waits while one waits (partIITotal.ts).
+        return line26(form, info);
       },
     },
 

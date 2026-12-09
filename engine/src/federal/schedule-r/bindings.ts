@@ -1,12 +1,23 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
-import { defineForm } from "../../defineForm.js";
+import { defineForm, valueOrGap } from "../../defineForm.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
+import { foreignTaxCredit, foreignTaxCreditGap } from "../1116/credit.js";
+import { dependentCareCreditGap } from "../2441/creditGap.js";
+import {
+  claimsCredit as claimsDependentCareCredit,
+  hasBenefits as hasDependentCareBenefits,
+} from "../2441/lines.js";
+import { nonresidentAlienGap } from "../4563/results.js";
+import { line6lGap, reportingYearTax } from "../8978/receivers.js";
 import { namesOnReturn } from "../returnNames.js";
 import { disabledPeople, partIBox, type PartIBox } from "./boxes.js";
 import type { ScheduleRFilingInfo } from "./filingInfo.js";
 import type { ScheduleR } from "./types.js";
+
+type Accessor = { readonly [fieldId: string]: unknown };
 
 /* Line 10 by Part I box (irs-1040sr-inst-2025::sec::line-10::b01). */
 const INITIAL_AMOUNT: Record<PartIBox, number> = {
@@ -46,16 +57,90 @@ const CREDIT_RATE = 0.15;
 /* Boxes for a person retired on disability: line 11 and Part II apply (specific-instructions::b01). */
 const DISABILITY_BOXES: readonly PartIBox[] = [2, 4, 5, 6, 9];
 
-const checked = (info: ScheduleRFilingInfo, box: PartIBox) =>
-  partIBox(info) === box ? true : undefined;
+const files = (info: ScheduleRFilingInfo, formId: string) =>
+  info.mustFile?.[formId]?.value === true;
 
-/* Part III is blank until a Part I box applies. */
-const boxed = (info: ScheduleRFilingInfo): PartIBox | undefined => partIBox(info) ?? undefined;
+const isGap = (value: unknown): value is Unsupported =>
+  typeof value === "object" && value !== null && "unsupported" in value;
+
+const checked = (info: ScheduleRFilingInfo, box: PartIBox) =>
+  nonresidentAlienGap(info) === undefined && partIBox(info) === box ? true : undefined;
+
+/* Part III is blank until a Part I box applies and no Form 4563 nonresident-alien gap bars the return. */
+const boxed = (info: ScheduleRFilingInfo): PartIBox | undefined =>
+  nonresidentAlienGap(info) !== undefined ? undefined : (partIBox(info) ?? undefined);
 
 const hasDisabilityBox = (info: ScheduleRFilingInfo): boolean => {
   const box = boxed(info);
   return box !== undefined && DISABILITY_BOXES.includes(box);
 };
+
+/*
+ * Form 2441 gap on Schedule 3 line 2: only when Form 2441 is not waiting on
+ * its own missingInputs (a waiting Form 2441 waits in form2441Waits instead).
+ */
+function form2441Gap(form: Accessor, info: ScheduleRFilingInfo): string | undefined {
+  if (!files(info, "form-2441")) return undefined;
+  if ((info.missingInputs?.["form-2441"] ?? []).length > 0) return undefined;
+  return dependentCareCreditGap(form, info);
+}
+
+/*
+ * Schedule 3 lines 1 (Form 1116 or election), 2 (Form 2441), and 6l (Form 8978):
+ * a gap in any of them makes line 21's Credit Limit Worksheet a gap with its reason.
+ */
+function creditsGap(form: Accessor, info: ScheduleRFilingInfo): string | undefined {
+  const gap = foreignTaxCreditGap(form, info) ?? form2441Gap(form, info) ?? line6lGap(info);
+  return gap === undefined ? undefined : `Credit Limit Worksheet line 2 adds ${gap}`;
+}
+
+/* True when Form 2441 files and waits on missing answers or upstream lines (not a stop at 0). */
+function form2441Waits(form: Accessor, info: ScheduleRFilingInfo, line18: number): boolean {
+  if (!files(info, "form-2441")) return false;
+  if (numberOrBlank(form["form-2441.0.line.11_dependent_care_credit"]) !== undefined) {
+    return files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.2"]) === undefined;
+  }
+  const priorYear = (info.dependentCarePriorYearExpensesPaid ?? 0) > 0;
+  const claims = claimsDependentCareCredit(info);
+  if (claims === false && !priorYear) return false;
+  if (claims === undefined) return true;
+  if (hasDependentCareBenefits(info)) {
+    const line29 = numberOrBlank(form["form-2441.1.line.29_line_27_minus_28"]);
+    if (line29 !== undefined && line29 <= 0 && !priorYear) return false;
+  }
+  if (line18 - sum(form["schedule-3.0.line.1"], form["schedule-3.0.line.6l"]) <= 0) return false;
+  return true;
+}
+
+/*
+ * True while any filed upstream credit that line 21's Credit Limit Worksheet
+ * sums (Schedule 3 lines 1, 2, 6l) waits on missing inputs or evaluation, so
+ * sum() never reads a waiting credit as $0.
+ */
+function creditsWait(form: Accessor, info: ScheduleRFilingInfo, line18: number): boolean {
+  const line1Applies =
+    info.foreignTax?.taxesWaiting === true ||
+    info.foreignTax?.election === true ||
+    files(info, "form-1116");
+  if (
+    line1Applies &&
+    (typeof foreignTaxCredit(form, info) !== "number" ||
+      (files(info, "schedule-3") && numberOrBlank(form["schedule-3.0.line.1"]) === undefined))
+  ) {
+    return true;
+  }
+  const partner = reportingYearTax(info);
+  if (
+    partner.kind === "waits" ||
+    (partner.kind === "amount" &&
+      partner.value < 0 &&
+      files(info, "schedule-3") &&
+      numberOrBlank(form["schedule-3.0.line.6l"]) === undefined)
+  ) {
+    return true;
+  }
+  return form2441Waits(form, info, line18);
+}
 
 /* Line 11's disability income, by the person each box names (line-11::b02). */
 function disabilityIncome(info: ScheduleRFilingInfo): number | undefined {
@@ -107,12 +192,15 @@ export function register(): void {
       },
       /*
        * MANUAL EDIT: line-13a::b01: generally Form 1040 line 6a minus line 6b.
+       * Waits while line 6b is waiting (or stays behind a line 6b gap via gapsOnRead).
        * Tier 1 railroad benefits and a workers' compensation offset have no fact.
        */
       "1.line.13a_nontaxable_social_security": (form, info) => {
         const line6a = numberOrBlank(form["form-1040.line.6a"]);
         if (boxed(info) === undefined || line6a === undefined) return undefined;
-        const nontaxable = atLeast(0, line6a - sum(form["form-1040.line.6b"]));
+        const line6b = numberOrBlank(form["form-1040.line.6b"]);
+        if (line6b === undefined) return undefined;
+        const nontaxable = atLeast(0, line6a - line6b);
         return nontaxable > 0 ? nontaxable : undefined;
       },
       // MANUAL EDIT: line-13b::b01, the taxpayer's answer.
@@ -122,14 +210,20 @@ export function register(): void {
           ? roundDollars(pensions)
           : undefined;
       },
-      // MANUAL EDIT: waits for the line 13b answer; "enter -0-" when neither applies.
-      "1.line.13c_total_nontaxable_income": (form, info) =>
-        boxed(info) === undefined || info.scheduleRNontaxablePensions === undefined
-          ? undefined
-          : sum(
-              form["1.line.13a_nontaxable_social_security"],
-              form["1.line.13b_nontaxable_pensions"],
-            ),
+      // MANUAL EDIT: waits for the line 13b answer and for Form 1040 line 6b when line 6a is present; "enter -0-" when neither applies.
+      "1.line.13c_total_nontaxable_income": (form, info) => {
+        if (boxed(info) === undefined || info.scheduleRNontaxablePensions === undefined) {
+          return undefined;
+        }
+        const line6a = numberOrBlank(form["form-1040.line.6a"]);
+        if (line6a !== undefined && numberOrBlank(form["form-1040.line.6b"]) === undefined) {
+          return undefined;
+        }
+        return sum(
+          form["1.line.13a_nontaxable_social_security"],
+          form["1.line.13b_nontaxable_pensions"],
+        );
+      },
       // MANUAL EDIT: Form 1040 line 11b equals line 11a, the AGI Table 1 names.
       "1.line.14_agi": (form, info) =>
         boxed(info) === undefined ? undefined : numberOrBlank(form["form-1040.line.11b"]),
@@ -165,11 +259,17 @@ export function register(): void {
       },
       /*
        * MANUAL EDIT: line-21::b01, the Credit Limit Worksheet: Form 1040 line 18
-       * minus Schedule 3 lines 1, 2 and 6l. Zero or less: "stop; you can't take this credit".
+       * minus Schedule 3 lines 1, 2 and 6l. Surfaces gaps on those upstream
+       * credits and waits while any of them is waiting. Zero or less: "stop;
+       * you can't take this credit".
        */
-      "1.line.21_tax_liability_limit": (form) => {
+      "1.line.21_tax_liability_limit": (form, info) => {
+        if (form["1.line.20_tentative_credit"] === undefined) return undefined;
+        const gap = creditsGap(form, info);
+        if (gap !== undefined) return unsupported(gap);
         const tax = numberOrBlank(form["form-1040.line.18"]);
-        if (form["1.line.20_tentative_credit"] === undefined || tax === undefined) return undefined;
+        if (tax === undefined) return undefined;
+        if (creditsWait(form, info, tax)) return undefined;
         const limit =
           tax -
           sum(
@@ -179,10 +279,15 @@ export function register(): void {
           );
         return limit > 0 ? limit : undefined;
       },
-      "1.line.22_credit": (form) => {
+      // MANUAL EDIT: surfaces Form 4563 nonresidentAlienGap and line 21 upstream credit gaps.
+      "1.line.22_credit": (form, info) => {
+        const alien = nonresidentAlienGap(info);
+        if (alien !== undefined) return alien;
         const line20 = form["1.line.20_tentative_credit"];
-        const line21 = form["1.line.21_tax_liability_limit"];
-        return line20 === undefined || line21 === undefined ? undefined : Math.min(line20, line21);
+        if (line20 === undefined) return undefined;
+        const line21 = valueOrGap(form, "1.line.21_tax_liability_limit");
+        if (isGap(line21)) return line21;
+        return typeof line21 === "number" ? Math.min(line20, line21) : undefined;
       },
     },
 

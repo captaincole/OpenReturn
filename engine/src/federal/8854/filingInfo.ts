@@ -5,6 +5,7 @@ import type {
   ExpatriationGeneralValue,
   ExpatriationPropertyValue,
   ExpatriationTestsValue,
+  ReturnPreparerFactValue,
 } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { BalanceSheetLines, DeemedSaleRow } from "./lines.js";
@@ -54,4 +55,6 @@ export interface Form8854FilingInfo extends BaseFilingInfo {
    * engine does not carry to the forms that receive it (QUESTIONS.md).
    */
   form8854IncomeGap?: string;
+  /* The stated paid preparer (return_preparer.paid_preparer); undefined when self-prepared. */
+  form8854PaidPreparer?: ReturnPreparerFactValue;
 }

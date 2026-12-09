@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeForeignPartnershipFactKey,
   makeForeignPartnershipScheduleGKey,
+  makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipScheduleGFactValue,
@@ -103,6 +104,28 @@ describe("Schedule G who files (schedule-g-form-8865-statement::b01)", () => {
     const results = run.form(FORM)!.fields.map((each) => each.result);
     expect(results.every((each) => !each.ok && "unsupported" in each)).toBe(true);
   });
+
+  it("files in an annual reporting year even when multiple_category_1_filers or constructive_owners exception is set (8865-schedule-g-F1)", () => {
+    const multi = withPartnership({
+      contribution: undefined,
+      gainDeferral: { contributionThisYear: false, methodAppliedThisYear: true },
+      filingException: "multiple_category_1_filers",
+    });
+    expect(evaluate(multi).files(FORM)).toBe(true);
+
+    const constructive = withPartnership({
+      contribution: undefined,
+      interest: { ...partnershipValue.interest, ownsDirectInterest: false },
+      gainDeferral: { contributionThisYear: false, methodAppliedThisYear: true },
+      filingException: "constructive_owners",
+    });
+    expect(evaluate(constructive).files(FORM)).toBe(true);
+  });
+
+  it("excludes a spouse-owned foreign partnership on a non-joint return (8865-F18)", () => {
+    const run = evaluate(withPartnership({ owner: "spouse" }));
+    expect(run.files(FORM)).toBe(false);
+  });
 });
 
 describe("Schedule G waits for its answers", () => {
@@ -160,6 +183,35 @@ describe("Schedule G waits for its answers", () => {
       each.recoveryPeriod ? { ...each, costRecovery: undefined } : each,
     );
     expect(evaluate(withSchedule({ properties })).pending.pendingFacts).toContain(SCHEDULE_KEY);
+  });
+
+  it("column 7(a) requires deferralEnds and accelerationGain, and column 7(e) requires section367Gain (8865-schedule-g-F3)", () => {
+    const noDeferralEnds = scheduleValue.properties.map((each) =>
+      each.events?.acceleration ? { ...each, deferralEnds: undefined } : each,
+    );
+    expect(evaluate(withSchedule({ properties: noDeferralEnds })).pending.pendingFacts).toContain(
+      SCHEDULE_KEY,
+    );
+    const noAccelGain = scheduleValue.properties.map((each) =>
+      each.events?.acceleration ? { ...each, accelerationGain: undefined } : each,
+    );
+    expect(evaluate(withSchedule({ properties: noAccelGain })).pending.pendingFacts).toContain(
+      SCHEDULE_KEY,
+    );
+    const no367Gain = scheduleValue.properties.map((each) =>
+      each.events?.section367Transfer ? { ...each, section367Gain: undefined } : each,
+    );
+    expect(evaluate(withSchedule({ properties: no367Gain })).pending.pendingFacts).toContain(
+      SCHEDULE_KEY,
+    );
+  });
+
+  it("checking Part I column 7 events on Schedule G triggers Schedule H and waits on schedule_h when absent (8865-schedule-g-F10)", () => {
+    const scheduleHKey = makeForeignPartnershipScheduleHKey("tamarind");
+    const withoutScheduleH = base.facts.filter((fact) => fact.key !== scheduleHKey);
+    const run = evaluate(withoutScheduleH);
+    expect(run.files("form-8865-schedule-h")).toBe(true);
+    expect(run.pending.pendingFacts).toContain(scheduleHKey);
   });
 });
 

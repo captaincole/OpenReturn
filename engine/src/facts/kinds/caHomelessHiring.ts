@@ -15,8 +15,10 @@
  *   name, hours worked in 2025 and whether the FTB reserved a credit for them
  *   (Question A, line 1, Worksheet 1);
  * - one fact per entity that passed a credit through on a Schedule K-1 (100S,
- *   541, 565 or 568) (line 2). The California K-1 itself is not in the
- *   engine: the credit is stated as the K-1 prints it;
+ *   541, 565 or 568) (line 2): the credit as the California K-1 reports it.
+ *   The entity is the qualified taxpayer that reduces its own wage deduction
+ *   (R&TC 17053.80(b)(8), (f)), which reaches the owner through the California
+ *   K-1 column (c) adjustment;
  * - last year's carryover (line 3), from the 2024 FTB 3831 line 6.
  */
 
@@ -34,6 +36,38 @@ export interface CaHomelessHiringIndividual {
    * you cannot claim the credit for that individual" (::line-1::b01).
    */
   tentativeCreditReservation: boolean;
+  /*
+   * Hourly wage paid to this individual in 2025. Under R&TC 17053.80(b)(3)(B)
+   * and ::page-2-ftb-3831-instructions::b01, wages must be at least 120% of
+   * California's minimum wage ($19.80/hr in 2025 at the $16.50 minimum wage).
+   * Absent: assumed to meet the wage floor.
+   */
+  hourlyWage?: number;
+  /*
+   * Whether wages paid to this individual are subject to withholding under
+   * Division 6 (commencing with Section 13000) of the Unemployment Insurance
+   * Code (R&TC 17053.80(b)(3)(A), (b)(8)). Absent: assumed subject to UIC
+   * withholding.
+   */
+  wagesSubjectToUicWithholding?: boolean;
+  /*
+   * Whether the individual was issued an HHTC certificate
+   * (R&TC 17053.80(b)(4)(B); ::c-eligible-individual::b01). Absent: assumed
+   * certified.
+   */
+  hasHhtcCertificate?: boolean;
+  /*
+   * HHTC certificate issuance date (YYYY-MM-DD). A certificate expires one
+   * year after issuance (R&TC 17053.80(c)(4); ::d-hhtc-certificate::b01).
+   * Absent: assumed unexpired for the stated hours.
+   */
+  certificateIssuedDate?: string;
+  /*
+   * Hours worked in 2025 before the HHTC certificate's one-year expiration
+   * (when a 2024 certificate expired mid-2025 without a new certificate).
+   * Absent: all hoursWorked are used unless a 2024 certificate expired in 2025.
+   */
+  hoursWorkedWhileCertified?: number;
 }
 
 /*
@@ -54,6 +88,17 @@ export interface CaHomelessHiringBusinessFactValue {
    * does not figure. Absent: run directly.
    */
   throughDisregardedSmllc?: boolean;
+  /*
+   * Whether the employer paid wages at least 120% of California minimum wage
+   * ($19.80/hr in 2025; R&TC 17053.80(b)(3)(B)). Absent: assumed qualified.
+   */
+  paysAtLeast120PercentMinimumWage?: boolean;
+  /*
+   * Whether the employer paid wages subject to Division 6 Unemployment
+   * Insurance Code withholding (R&TC 17053.80(b)(3)(A), (b)(8)). Absent:
+   * assumed qualified.
+   */
+  wagesSubjectToUicWithholding?: boolean;
   /* Worksheet 1: each eligible individual, in the order to list them. */
   eligibleIndividuals: CaHomelessHiringIndividual[];
 }
@@ -71,9 +116,10 @@ export interface CaHomelessHiringPassThroughFactValue {
   /* The credit came through a disregarded single member LLC (::f-limitations::b02). */
   throughDisregardedSmllc?: boolean;
   /*
-   * The taxpayer does not materially participate in the entity: the credit is
-   * a passive activity credit, which FTB 3801-CR limits. The engine does not
-   * take code 244 there. Absent: not passive.
+   * Whether the taxpayer does not materially participate in the entity.
+   * California passive activity credits under R&TC 17561(b) and FTB 3801-CR
+   * Section C are limited strictly to codes 172, 183, 185, and former
+   * section 17053.7, so HHTC (code 244) is not limited by FTB 3801-CR.
    */
   fromPassiveActivity?: boolean;
 }

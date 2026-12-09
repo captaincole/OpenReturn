@@ -49,12 +49,26 @@ export interface NewMarketsInvestmentFactValue {
    */
   passive: boolean;
   /*
+   * The day the holder acquired the investment, YYYY-MM-DD, when bought from an
+   * earlier holder rather than at original issue. "Enter the information
+   * requested for each qualified equity investment held directly by you on a
+   * credit allowance date in the current tax year"
+   * (irs-8874-form-2025::sec::specific-instructions::b01). Absent: acquired at
+   * original issue (notice.box7InvestmentDate).
+   */
+  acquiredOn?: string;
+  /*
    * The day the holder sold or otherwise disposed of the investment, YYYY-MM-DD.
    * "You cannot claim the credit for any credit allowance date after the
    * disposition" (irs-8874-form-2025::sec::recapture-of-the-credit::b02).
    * Absent: still held at the end of 2025.
    */
   disposedOn?: string;
+  /*
+   * True when disposedOn was a partial disposition rather than a disposition of
+   * the entire investment. Absent or false: disposedOn ends the whole investment.
+   */
+  partialDisposition?: boolean;
   /*
    * The date of the recapture event on a Form 8874-B the CDE sent, YYYY-MM-DD:
    * the entity stopped being a qualified CDE, the proceeds stopped being used

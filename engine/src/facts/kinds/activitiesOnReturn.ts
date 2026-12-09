@@ -12,14 +12,17 @@ import {
   withRentalMethodChanges,
 } from "../../federal/3115/placement.js";
 import { section179Scope } from "../../federal/4562/summary.js";
+import {
+  capitalizedResearchReductionGap,
+  wotcAndResearchOverlapGap,
+} from "../../federal/6765/coordination.js";
 import { deductionReductionOf } from "../../federal/6765/figures.js";
 import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import { placeReduction, REDUCTION_ORDER } from "../../federal/6765/reduction.js";
-import { buildingDeductionsByActivity } from "../../federal/7205/figures.js";
 import { withAssetAcquisitions } from "../../federal/8594/figures.js";
 import { clinicalAndResearchOverlapGap } from "../../federal/8820/coordination.js";
 import { orphanDrugFigures, orphanDrugReductions } from "../../federal/8820/figures.js";
-import { disabledAccessReductions } from "../../federal/8826/figures.js";
+import { disabledAccessFigures, disabledAccessReductions } from "../../federal/8826/figures.js";
 import { tipCreditReductions } from "../../federal/8846/figures.js";
 import { agriBiodieselIncomeByBusiness } from "../../federal/8864/figures.js";
 import {
@@ -27,15 +30,13 @@ import {
   withLine19Exclusion,
   withPartVExclusion,
 } from "../../federal/8873/placement.js";
-import { childcareCreditReductions } from "../../federal/8882/figures.js";
-import { lowSulfurDieselReductions } from "../../federal/8896/figures.js";
+import { childcareCreditFigures, childcareCreditReductions } from "../../federal/8882/figures.js";
+import { lowSulfurDieselFigures, lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
 import { energyEfficientHomeBusinessReductions } from "../../federal/8908/figures.js";
-import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
 import { withRentalShares } from "../../federal/rentals/dwellingUse.js";
 import { withRentalInterestLimit } from "../../federal/rentals/interestLimit.js";
-import { statedWithoutForm7205 } from "../../federal/schedule-c/buildingDeduction.js";
 import { withForm4797Sales } from "../../federal/schedule-c/homeOfficeSales.js";
 import { withOtherIncomeGap } from "../../federal/schedule-c/otherIncomeGap.js";
 import { atLeast, sum } from "../../money.js";
@@ -50,13 +51,18 @@ import {
   type ScopedDepreciation,
 } from "./depreciation.js";
 import {
+  BUILDING_DEDUCTION_DESCRIPTION,
   classElectionsOfReturn,
   lessOnAsset,
+  withBusinessBuildingDeductions,
   withCredits3468And8911,
   withHomeCredits,
+  withRentalBuildingDeductions,
 } from "./depreciationScope.js";
+import { wageCreditsBesideForm8994 } from "./differentialWageGap.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
-import { paidLeaveFigures, wageCreditsBesideForm8994 } from "./paidFamilyLeave.js";
+import { businessHealthCreditReductions } from "./farm.js";
+import { paidLeaveFigures } from "./paidFamilyLeave.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "./rental.js";
 import { readResearchCreditFact } from "./researchCredit.js";
 import { section179RecaptureByBusiness } from "./section179Recapture.js";
@@ -207,7 +213,7 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * California gives both back (state/ca/schedule-ca/answerLines.ts).
    */
   {
-    reductionsOf: onLine("wages", (facts) => workOpportunityCreditByActivity(facts)),
+    reductionsOf: onLine("wages", (facts, joint) => workOpportunityCreditByActivity(facts, joint)),
     californiaAddsBack: true,
   },
   {
@@ -242,10 +248,12 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
   /*
    * Line 23: "Reduce your deduction by the amount shown on Form 8846, line 4"
    * (irs-1040sc-inst-2025::sec::line-23::b01). The stated taxesAndLicenses hold
-   * the employer taxes before the credit. California's treatment is an open
-   * question (federal/8846/QUESTIONS.md).
+   * the employer taxes before the credit. California gives it back: Cal. R&TC
+   * § 17201(a),(c) adopts IRC Subchapter B deductions (not § 45B) and
+   * § 17024.5(b)(9) excludes federal tax credits, so IRC § 45B(c)'s
+   * disallowance does not apply (ca-rtc-2025::sec::s17201::a, ::c, ::s17024.5::b-9).
    */
-  { reductionsOf: onLine("taxesAndLicenses", tipCreditReductions), californiaAddsBack: false },
+  { reductionsOf: onLine("taxesAndLicenses", tipCreditReductions), californiaAddsBack: true },
   /*
    * Form 8826 line 6 comes off the expense line or the Part V entry that holds
    * the expenditures: "To the extent of the credit shown on line 6, the
@@ -289,10 +297,12 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * Form 8896 line 6 comes off the refinery business's deduction the fact
    * names: "your deductions will be reduced by the amount of your credit. For
    * details, see section 280C(d)" (irs-8896-form-2025::sec::qualified-costs::b02;
-   * federal/8896/figures.ts). No California text names this credit
-   * (federal/8896/QUESTIONS.md).
+   * federal/8896/figures.ts). California gives it back: Cal. R&TC § 17201(c)
+   * adopts IRC Part IX except as otherwise provided and § 17024.5(b)(9)
+   * excludes references to federal tax credits, so IRC § 280C(d)'s reduction
+   * does not apply (ca-rtc-2025::sec::s17201::c, ::s17024.5::b-9).
    */
-  { reductionsOf: lowSulfurDieselReductions, californiaAddsBack: false },
+  { reductionsOf: lowSulfurDieselReductions, californiaAddsBack: true },
   /*
    * Form 8820 without the reduced credit election: "reduce your otherwise
    * allowable deduction for qualified clinical testing expenses by the amount
@@ -311,9 +321,7 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * (::enter-on-schedule-ca-540-part-i-or-10::b01).
    */
   {
-    reductionsOf: onLine("employeeBenefitPrograms", (facts, joint) =>
-      healthCreditReductions(facts, joint, "business"),
-    ),
+    reductionsOf: onLine("employeeBenefitPrograms", businessHealthCreditReductions),
     californiaAddsBack: true,
   },
   /*
@@ -324,10 +332,7 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * home's cost is in Part III, which the engine does not model: a gap on Form
    * 3800 line 1p (federal/8908/form3800.ts). California: federal/8908/QUESTIONS.md.
    */
-  {
-    reductionsOf: (facts) => energyEfficientHomeBusinessReductions(facts),
-    californiaAddsBack: false,
-  },
+  { reductionsOf: homeBusinessReductions, californiaAddsBack: false },
   /*
    * Form 6765 without the reduced credit election: the research expenses the
    * business deducts go down by line 28, on the lines the credits above left
@@ -339,10 +344,16 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
 
 type Business = { key: string; value: BusinessFactValue };
 
+/* Form 8908's asset reductions on Schedule C businesses, named so businessesBefore can slice before it. */
+function homeBusinessReductions(facts: ReadonlyArray<FactRow>): ReductionsByBusiness {
+  return energyEfficientHomeBusinessReductions(facts);
+}
+
 /*
  * The research business's expenses less Form 6765 line 28; undefined with no
- * reduction, placed undefined when the business is not on the return or its
- * clinical testing may be in the research expenses (federal/8820/coordination.ts).
+ * reduction, placed undefined when the business is not on the return, its
+ * clinical testing (8820/coordination.ts) or WOTC wages (6765/coordination.ts)
+ * may be in the research expenses, or it has 2025 capitalized research costs.
  */
 function researchPlacement(
   businesses: ReadonlyArray<Business>,
@@ -355,7 +366,12 @@ function researchPlacement(
   if (reduction === undefined) return undefined;
   const { businessKey, expenses, businessComponents } = fact.value;
   const business = businesses.find((each) => each.key === businessKey);
-  if (business === undefined || clinicalAndResearchOverlapGap(facts, joint) !== undefined)
+  if (
+    business === undefined ||
+    clinicalAndResearchOverlapGap(facts, joint) !== undefined ||
+    wotcAndResearchOverlapGap(facts, joint) !== undefined ||
+    capitalizedResearchReductionGap(facts, joint) !== undefined
+  )
     return { businessKey, reduction, placed: undefined };
   const paid = paidByCategory(expenses, businessComponents);
   const placed = placeReduction(business.value.expenses, reduction, paid);
@@ -470,9 +486,41 @@ export function researchCreditPlacement(facts: ReadonlyArray<FactRow>, joint: bo
   return researchPlacement(businessesBefore(researchReductions, facts, joint), facts, joint);
 }
 
+/* Form 8826's figures, placed on the businesses as the credits before it left them. */
+export function disabledAccessCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return disabledAccessFigures(
+    facts,
+    joint,
+    businessesBefore(disabledAccessReductions, facts, joint),
+  );
+}
+
 /* Form 8820's figures, its reduction placed on the business as the credits before it left it. */
 export function orphanDrugCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean) {
   return orphanDrugFigures(facts, joint, businessesBefore(orphanDrugReductions, facts, joint));
+}
+
+/* Form 8882's figures, placed on the businesses as the credits before it left them. */
+export function childcareCreditFiguresOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return childcareCreditFigures(
+    facts,
+    joint,
+    businessesBefore(childcareCreditReductions, facts, joint),
+  );
+}
+
+/* Form 8896's figures, placed on the business as the credits before it left it. */
+export function lowSulfurDieselCreditFigures(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return lowSulfurDieselFigures(
+    facts,
+    joint,
+    businessesBefore(lowSulfurDieselReductions, facts, joint),
+  );
+}
+
+/* The stated businesses as the credits before Form 8908 leave them (federal/8908/form3800.ts). */
+export function businessesBeforeHomeCredits(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  return businessesBefore(homeBusinessReductions, facts, joint);
 }
 
 /* The research expenses line 28 takes off the business's Schedule C lines (Schedule CA line 3 gap); 0 with none. */
@@ -515,7 +563,7 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   const businesses = withAssetAcquisitions(withIncomeGaps, facts);
   const credited = withCredits(businesses, facts, joint).businesses;
   const deducted = withCredits3468And8911(
-    withBuildingDeductions(credited, facts, joint, onLine27a),
+    withBusinessBuildingDeductions(credited, facts, joint),
     facts,
     joint,
   );
@@ -526,60 +574,7 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   };
 }
 
-/* Schedule E line 19 lists the deduction by this name next to the property's other expenses. */
-export const BUILDING_DEDUCTION_DESCRIPTION =
-  "Energy efficient commercial buildings deduction (Form 7205)";
-
-/* Schedule C line 27a holds the business's Form 7205 deduction (figures.ts checks it states none). */
-const onLine27a = (value: BusinessFactValue, amount: number): BusinessFactValue => ({
-  ...value,
-  expenses: { ...value.expenses, energyEfficientBuildings: amount },
-});
-
-/* Schedule E line 19, other expenses, adds the property's Form 7205 deduction to its stated ones. */
-function onLine19(value: RentalFactValue, amount: number): RentalFactValue {
-  const stated = value.expenses;
-  const statesOther = (stated?.other ?? 0) > 0;
-  const otherDescription = !statesOther
-    ? BUILDING_DEDUCTION_DESCRIPTION
-    : stated?.otherDescription && `${stated.otherDescription}; ${BUILDING_DEDUCTION_DESCRIPTION}`;
-  return { ...value, expenses: { ...stated, other: sum(stated?.other, amount), otherDescription } };
-}
-
-/*
- * Form 7205 line 3 goes on the schedule of the activity each building fact
- * names (federal/7205/figures.ts), and an owner's EECBP cost goes down by it:
- * the 2025 asset the fact names, its basis for depreciation on Form 4562. A
- * gap marks the activity's depreciation (section179dGap), so every line that
- * reads it is unsupported and nothing is deducted twice or dropped.
- */
-function withBuildingDeductions<V extends BusinessFactValue | RentalFactValue>(
-  activities: Array<{ key: string; value: V }>,
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
-  onSchedule: (value: V, amount: number) => V,
-): Array<{ key: string; value: V }> {
-  const byActivity = buildingDeductionsByActivity(facts, joint);
-  return activities.map((activity) => {
-    const placed = byActivity.get(activity.key);
-    // A line 27a amount stated with no building fact is a gap too (statedWithoutForm7205).
-    const gap = placed === undefined ? statedWithoutForm7205(activity) : placed.gap;
-    if (gap !== undefined) {
-      const depreciation = {
-        ...activity.value.depreciation,
-        section179dGap: gap,
-      } satisfies ScopedDepreciation;
-      return { ...activity, value: { ...activity.value, depreciation } };
-    }
-    if (placed === undefined) return activity;
-    const lowered = placed.assets.reduce(
-      (value, reduction) => lessOnAsset(value, reduction).value,
-      activity.value,
-    );
-    const value = placed.deduction > 0 ? onSchedule(lowered, placed.deduction) : lowered;
-    return { ...activity, value };
-  });
-}
+export { BUILDING_DEDUCTION_DESCRIPTION };
 
 /* businessesBeforeInterestLimit, with lines 16a and 16b after Form 8990's limit (federal/8990/reduction.ts). */
 export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
@@ -605,7 +600,7 @@ export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   );
   const credited = withHomeCredits(changed, facts);
   const deducted = withCredits3468And8911(
-    withBuildingDeductions(credited, facts, joint, onLine19),
+    withRentalBuildingDeductions(credited, facts, joint),
     facts,
     joint,
   );

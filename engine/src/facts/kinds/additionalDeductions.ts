@@ -113,11 +113,6 @@ export interface QualifiedTipsFact<T> {
   value: T;
 }
 
-export const ADDITIONAL_DEDUCTION_KEYS = {
-  /* Line 2a: income from Puerto Rico excluded by a bona fide resident, a number (part-i::b01). */
-  puertoRicoExcludedIncome: "additional_deductions.puerto_rico_excluded_income",
-} as const;
-
 const QUALIFIED_TIPS_END = "qualified_tips";
 const QUALIFIED_OVERTIME_END = "qualified_overtime";
 const NONEMPLOYEE_OVERTIME_PREFIX = "qualified_overtime";

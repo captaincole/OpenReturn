@@ -6,6 +6,7 @@
 import { defineForm } from "../../../defineForm.js";
 import { CA_CONTRIBUTION_CODES } from "../../../facts/index.js";
 import { SSN } from "../../../values.js";
+import { formatDependentId } from "../540/exemptions.js";
 import { gapsOnRdpFiling, RDP_ON_FORM_540_2EZ } from "../schedule-rdp/rdpFiling.js";
 import * as credits from "./credits.js";
 import type { Form540TwoEZFilingInfo } from "./filingInfo.js";
@@ -179,12 +180,12 @@ export function register(): void {
       RDP_ON_FORM_540_2EZ,
     ),
 
-    // FTB prints the Side 2 and dependent SSNs dashed, as on Form 540.
+    // FTB prints the Side 2 and dependent SSNs dashed, preserving "no id" and "Died", as on Form 540.
     formatters: {
       "1.header.taxpayer_ssn": formatSsn,
-      "1.dependents.dep1_ssn": formatSsn,
-      "1.dependents.dep2_ssn": formatSsn,
-      "1.dependents.dep3_ssn": formatSsn,
+      "1.dependents.dep1_ssn": formatDependentId,
+      "1.dependents.dep2_ssn": formatDependentId,
+      "1.dependents.dep3_ssn": formatDependentId,
     },
   });
 }

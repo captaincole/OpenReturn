@@ -68,6 +68,17 @@ describe("parseDecisionFile", () => {
     const text = table(row("8990-1")).replace("| Dollars |", "| Amount |");
     expect(() => parseDecisionFile({ folder: "federal/8990", text })).toThrow(/columns/);
   });
+
+  it("accepts Prettier-padded column headers and rows", () => {
+    const paddedHeader = `| #      | Date       | Form      | Question    | Text A   | Text B   | Decision | Dollars | Where      | What the statute says (26 U.S.C.) |`;
+    const paddedSep = `| ------ | ---------- | --------- | ----------- | -------- | -------- | -------- | ------- | ---------- | --------------------------------- |`;
+    const paddedRow = `| 8990-1 | 2026-11-29 | Form 8990 | A question? | "Text A" | "Text B" | Text A.  | None.   | \`lines.ts\` | Silent.                           |`;
+    const text = ["# Decisions: Form 8990", "", paddedHeader, paddedSep, paddedRow].join("\n");
+    const rows = parseDecisionFile({ folder: "federal/8990", text });
+    expect(rows.map((parsed) => [parsed.id, parsed.number, parsed.line])).toEqual([
+      ["8990-1", 1, row("8990-1")],
+    ]);
+  });
 });
 
 describe("renderDecisions", () => {

@@ -18,6 +18,7 @@
 import { unsupported, type Unsupported } from "../../types.js";
 import { needsScheduleA, partIBusinesses } from "../8995-a/lines.js";
 import type { QbiBusiness, QbiFilingInfo } from "../qbi/filingInfo.js";
+import { qbiGapOf } from "../qbi/lines.js";
 
 type Read = Record<string, unknown>;
 type Info = Pick<QbiFilingInfo, "filingStatus" | "mustFile" | "qbiBusinesses" | "rentalProperties">;
@@ -58,8 +59,8 @@ export function carryforwardGap(form: Read, info: Info): Unsupported | undefined
   if (businesses.some((business) => rentalWithSuspendedLoss(info, business))) {
     return unsupported(RENTAL_CARRIED_LOSS_GAP);
   }
-  const k1Gap = businesses.find((business) => business.kind === "passThrough" && business.qbiGap);
-  if (k1Gap?.qbiGap) return unsupported(k1Gap.qbiGap);
+  const gap = qbiGapOf(businesses);
+  if (gap) return unsupported(gap);
   const sstb = businesses.some(
     (business) => hasCarriedLoss(business) && needsScheduleA(form, info, business),
   );

@@ -156,7 +156,7 @@ export function californiaTaxLiability(
  * Schedule G-1" (ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01).
  * The lump sum is what Schedule G-1 taxes apart from AGI: the capital gain of
  * Part II (line 6) and the taxable amount of Part III (line 10) (QUESTIONS.md).
- * Waits while Schedule G-1 files and its tax (line 28) is not figured.
+ * Waits while Schedule G-1 files and its tax (line 28, or line 7 with Part II only) is not figured.
  */
 export function californiaAdjustedGrossIncome(
   read: ReadField,
@@ -166,7 +166,10 @@ export function californiaAdjustedGrossIncome(
   const line17 = numberOrBlank(read("form-540.line.17_ca_agi"));
   if (line17 === undefined) return undefined;
   if (!files(info, "schedule-g-1")) return line17;
-  if (numberOrBlank(read("schedule-g-1.0.line.28_tax_on_lump_sum_distribution")) === undefined) {
+  const g1Tax =
+    numberOrBlank(read("schedule-g-1.0.line.28_tax_on_lump_sum_distribution")) ??
+    numberOrBlank(read("schedule-g-1.0.line.7_capital_gain_election_tax"));
+  if (g1Tax === undefined) {
     return undefined;
   }
   return sum(

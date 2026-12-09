@@ -16,7 +16,10 @@ import {
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
+import { sameTin } from "./cells.js";
+import { receivedElectionCertificationGap } from "./certifications.js";
 import { electionCredit } from "./lines.js";
+import { facilityQualificationGap } from "./qualification.js";
 import {
   AFTER_2022_FROM,
   NEW_EQUIPMENT_FROM,
@@ -60,14 +63,25 @@ const NO_FACILITY_GAP =
 /* Line 11: "If you can't answer 'Yes,' you can't elect to allow the credit claimant to claim any of your credit" (irs-8933-sche-face-2025::sec::face-part-i::b01). */
 const SUBCONTRACTOR_GAP =
   "The electing taxpayer does not attest that the credit claimant isn't a subcontractor (line 11), so the election cannot allow the claimant any credit.";
+const TONS_ALLOWED_GAP =
+  "Schedule E Part II line 4 metric tons allowed to the credit claimant must be between 0 and the claimant's tons on lines 1 to 3 (26 CFR § 1.45Q-1(h)(3)).";
+const NOT_EQUIPMENT_OWNER_GAP =
+  "Only the owner of the carbon capture equipment may make a section 45Q(f)(3)(B) election for post-February 8, 2018 or section 45Q(f)(6) equipment (IRC § 45Q(f)(3)(A)(ii), (B); 26 CFR § 1.45Q-2(c)).";
+const UTILIZATION_EXCEEDS_CAPTURE_GAP =
+  "Utilized qualified carbon oxide on a made Schedule E election cannot exceed the metric tons measured at the source of capture (26 CFR § 1.45Q-4(b)(2)).";
 
 /* Section 1 lines 4 to 7b of an election the taxpayer makes, from its Form 8933 facility. */
 export function electingFacilityOf(
   facility: CarbonOxideFacilityFactValue,
   industrialFacilityType: string,
 ): ElectingTaxpayerFacility {
+  const captureFacilityLocation =
+    facility.address?.trim() ||
+    (facility.coordinates !== undefined
+      ? `${facility.coordinates.latitude}, ${facility.coordinates.longitude}`
+      : "");
   return {
-    captureFacilityLocation: facility.address ?? "",
+    captureFacilityLocation,
     placedInService: facility.placedInService,
     industrialFacilityType,
     registrationNumber:
@@ -88,7 +102,7 @@ export function industrialFacilityTypeOf(facility: CarbonOxideFacilityFactValue)
 function facilityOf(
   inputs: ResolverInputs,
   fact: CarbonOxideElectionFact,
-): { facility?: ElectingTaxpayerFacility; f6: boolean } {
+): { facility?: ElectingTaxpayerFacility; f6: boolean; own?: CarbonOxideFacilityFactValue } {
   const value = fact.value;
   if (value.role === "received") return { facility: value.electingFacility, f6: false };
   const own = getCarbonOxideFacilityFacts(inputs.facts).find(
@@ -96,7 +110,11 @@ function facilityOf(
   );
   if (own === undefined) return { f6: false };
   const type = industrialFacilityTypeOf(own.value);
-  return { facility: electingFacilityOf(own.value, type), f6: own.value.section45QF6Election };
+  return {
+    facility: electingFacilityOf(own.value, type),
+    f6: own.value.section45QF6Election,
+    own: own.value,
+  };
 }
 
 /*
@@ -129,10 +147,11 @@ export function electionFigures(
   inputs: ResolverInputs,
   fact: CarbonOxideElectionFact,
 ): ElectionFigures | { gap: string } {
-  const { facility, f6 } = facilityOf(inputs, fact);
+  const { facility, f6, own } = facilityOf(inputs, fact);
   if (facility === undefined) return { gap: NO_FACILITY_GAP };
-  const { path, tonsAllowed, claimantTons } = fact.value;
-  const placed = f6 ? NEW_EQUIPMENT_FROM : facility.placedInService;
+  const { role, path, tonsAllowed, claimantTons } = fact.value;
+  const validF6 = f6 && facility.placedInService < NEW_EQUIPMENT_FROM;
+  const placed = validF6 ? NEW_EQUIPMENT_FROM : facility.placedInService;
   const before2023 = placed >= NEW_EQUIPMENT_FROM && placed < AFTER_2022_FROM;
   // Line 16: "If box 15a, 15b, or 15c was checked, check here if you elect ..." (face-part-i::b04).
   const oldRatesElected = before2023 && facility.section45QB3Election;
@@ -142,18 +161,35 @@ export function electionFigures(
     section45QB3Election: oldRatesElected,
     section45QF6Election: f6,
   });
-  const tonsKept = claimantTons - tonsAllowed;
-  if (typeof tier === "object" || !fact.value.claimantNotSubcontractor) {
-    const gap = typeof tier === "object" ? tier.gap : SUBCONTRACTOR_GAP;
+  const tonsKept = Math.max(0, claimantTons - tonsAllowed);
+  const gap =
+    typeof tier === "object"
+      ? tier.gap
+      : !fact.value.claimantNotSubcontractor
+        ? SUBCONTRACTOR_GAP
+        : tonsAllowed < 0 || tonsAllowed > claimantTons
+          ? TONS_ALLOWED_GAP
+          : role === "made" && own !== undefined && !own.ownsEquipment
+            ? NOT_EQUIPMENT_OWNER_GAP
+            : role === "made" && own !== undefined
+              ? (facilityQualificationGap(own) ??
+                (path === "utilization" &&
+                (claimantTons > own.captured.total || tonsAllowed > own.captured.total)
+                  ? UTILIZATION_EXCEEDS_CAPTURE_GAP
+                  : undefined))
+              : role === "received"
+                ? receivedElectionCertificationGap(inputs, fact)
+                : undefined;
+  if (gap !== undefined) {
     return { facility, gap, oldRatesElected, tonsAllowed, tonsKept };
   }
-  const rate = rateOf(tier, path);
+  const rate = rateOf(tier as RateTier, path);
   return {
     facility,
-    tier,
+    tier: tier as RateTier,
     box15: before2023 ? BOXES_BEFORE_2023[path] : BOXES_AFTER_2022[path],
     oldRatesElected,
-    box17: scheduleEBoxOf(tier, path),
+    box17: scheduleEBoxOf(tier as RateTier, path),
     rate,
     tonsAllowed,
     // Line 6: "Multiply line 4 by line 5"; line 8: "Multiply line 7 by line 5".
@@ -169,12 +205,15 @@ export function tonsAllowedToOthers(
   facilityKey: string,
   path: CarbonOxidePath,
 ): number | undefined {
+  const own = getCarbonOxideFacilityFacts(inputs.facts).find((each) => each.key === facilityKey);
+  if (own !== undefined && !own.value.ownsEquipment) return undefined;
   const made = getCarbonOxideElectionFacts(inputs.facts).filter(
     ({ value }) =>
       value.role === "made" &&
       value.facilityKey === facilityKey &&
       value.path === path &&
-      value.claimantNotSubcontractor,
+      value.claimantNotSubcontractor &&
+      value.tonsAllowed > 0,
   );
   if (made.length === 0) return undefined;
   return sum(...made.map(({ value }) => value.tonsAllowed));
@@ -188,13 +227,30 @@ export const receivedElections = (inputs: ResolverInputs) =>
  * Schedule A line 17 and Schedule F Part III line 14: "Check here if you
  * attest that the supplier of qualified carbon oxide elected to allow you to
  * claim ... If you checked the box, attach Schedule E": the taxpayer holds a
- * received Schedule E from that supplier (its TIN) for one of the paths.
+ * valid received Schedule E from that supplier (digit-normalized TIN) for one
+ * of the paths. When a supplier has multiple capture facilities on Schedule F,
+ * disambiguate using captureFacilityLocation.
  */
-export const supplierElectedToYou = (
+export function supplierElectedToYou(
   inputs: ResolverInputs,
   supplierEin: string,
   paths: ReadonlyArray<CarbonOxidePath>,
-) =>
-  receivedElections(inputs).some(
-    ({ value }) => value.electingTaxpayer.tin === supplierEin && paths.includes(value.path),
+  disambiguate?: { facilityNameAndLocation?: string; multipleForSameSupplier: boolean },
+): boolean {
+  const matches = receivedElections(inputs).filter(
+    ({ value }) =>
+      sameTin(value.electingTaxpayer.tin, supplierEin) &&
+      paths.includes(value.path) &&
+      value.claimantNotSubcontractor &&
+      value.tonsAllowed > 0,
   );
+  if (matches.length === 0) return false;
+  if (!disambiguate?.multipleForSameSupplier) return true;
+  const target = disambiguate.facilityNameAndLocation?.trim().toLowerCase();
+  if (!target) return true;
+  return matches.some(({ value }) => {
+    const location = value.electingFacility?.captureFacilityLocation.trim().toLowerCase();
+    if (!location) return true;
+    return target.includes(location) || location.includes(target);
+  });
+}

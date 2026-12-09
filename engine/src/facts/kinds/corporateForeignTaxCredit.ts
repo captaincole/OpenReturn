@@ -4,9 +4,11 @@
  * (irs-1118-inst-2025::sec::general-instructions::b01); an individual files it
  * only with a section 962 election, "to be taxed at corporate rates on the
  * amount they must include in gross income under sections 951(a) and 951A"
- * (irs-1118-inst-2025::sec::who-must-file::b02). The engine computes neither
- * a corporation's return nor the tax of a section 962 election, so these
- * facts feed Form 1118 only. An individual's own foreign taxes are Form
+ * (irs-1118-inst-2025::sec::who-must-file::b02). The engine does not compute a
+ * corporation's return, so for a corporation these facts feed Form 1118 only;
+ * for an individual making a section 962 election, Form 1040 line 16 reads
+ * Form 1118 Schedule A column 3(b) and Schedule B, Part III, line 10
+ * (federal/section962Tax.ts). An individual's own foreign taxes are Form
  * 1116's (foreignTaxCredit.ts) and are never read here.
  *
  * Three kinds of fact, with no official document behind them:
@@ -148,8 +150,15 @@ export interface Form1118FilerValue {
   identifyingNumber: string;
   /* A tax year other than calendar 2025: "YYYY-MM-DD". Absent: calendar 2025. */
   fiscalYear?: { beginning: string; ending: string };
-  /* Schedule B, Part I, column 1: "the cash method or the accrual method, but not both" (irs-1118-inst-2025::sec::schedule-b::b02). */
-  method: "paid" | "accrued";
+  /*
+   * Whether the filer elects to credit foreign taxes (default true when Form
+   * 1118 files by decision; false when filing Schedule A + Schedule J only for
+   * OFL/ODL/SLL reporting without claiming a credit,
+   * irs-1118-inst-2025::sec::who-must-file::b01).
+   */
+  electsCredit?: boolean;
+  /* Schedule B, Part I, column 1: "the cash method or the accrual method, but not both" (irs-1118-inst-2025::sec::schedule-b::b02). Required only when electing a credit. */
+  method?: "paid" | "accrued";
   /* Part II line 8a: taxable income from the filer's tax return. */
   taxableIncome: number;
   /*
@@ -159,8 +168,8 @@ export interface Form1118FilerValue {
    * income divides every category, so it is the filer's. Absent: none.
    */
   taxableIncomeAdjustments?: number;
-  /* Part II line 10: regular tax liability under section 26(b), less any American Samoa credit. */
-  usIncomeTax: number;
+  /* Part II line 10: regular tax liability under section 26(b), less any American Samoa credit. Required only when electing a credit. */
+  usIncomeTax?: number;
   /* Part III line 9: the boycott factor reduction, Schedule C (Form 5713), line 2a(3). Absent: none. */
   boycottReduction?: number;
 }

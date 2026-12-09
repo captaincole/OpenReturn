@@ -102,6 +102,53 @@ export function siteOwnerRows(
   return cells;
 }
 
+/* All Total-row keys of a supplier table (columns b through m). */
+export function totalRowKeys(keys: GridKeys): string[] {
+  const at = (rest: string) => `${keys.prefix}${TOTAL_ROW}_${rest}`;
+  const supplierCols = SUPPLIER_COLUMNS.flatMap((supplier, index) => [
+    at(`supplier_${supplier}_delivered_col_${DELIVERED_COLUMNS[index]}`),
+    at(`supplier_${supplier}_${keys.used}_col_${USED_COLUMNS[index]}`),
+  ]);
+  return [
+    ...supplierCols,
+    at("qualified_delivered_col_h"),
+    at(`qualified_${keys.used}_col_i`),
+    at("nonqualified_delivered_col_j"),
+    at(`nonqualified_${keys.used}_col_k`),
+    at(`${keys.all}_delivered_col_l`),
+    at(`${keys.all}_${keys.used}_col_m`),
+  ];
+}
+
+/* Total-row stored/utilized keys (columns i and m, plus any supplier column matching `predicate`). */
+export function usedTotalKeys(
+  keys: GridKeys,
+  owners: CarbonOxideSiteOwner[],
+  predicate: (delivery: CarbonOxideDelivery) => boolean,
+): string[] {
+  const at = (rest: string) => `${keys.prefix}${TOTAL_ROW}_${rest}`;
+  const out = [at(`qualified_${keys.used}_col_i`), at(`${keys.all}_${keys.used}_col_m`)];
+  SUPPLIER_COLUMNS.forEach((supplier, index) => {
+    const matches = owners.some((owner) => {
+      const delivery = owner.deliveries[index];
+      return delivery !== undefined && predicate(delivery);
+    });
+    if (matches) out.push(at(`supplier_${supplier}_${keys.used}_col_${USED_COLUMNS[index]}`));
+  });
+  return out;
+}
+
+/* Horizontal total keys (h), (i), (l), (m) of one owner row. */
+function rowHorizontalTotalKeys(keys: GridKeys, row: string): string[] {
+  const at = (rest: string) => `${keys.prefix}${row}_${rest}`;
+  return [
+    at("qualified_delivered_col_h"),
+    at(`qualified_${keys.used}_col_i`),
+    at(`${keys.all}_delivered_col_l`),
+    at(`${keys.all}_${keys.used}_col_m`),
+  ];
+}
+
 /* The supplier names over the columns, the owner rows and the Total row. */
 export function supplierGridCells(
   keys: GridKeys,
@@ -109,6 +156,13 @@ export function supplierGridCells(
   owners: CarbonOxideSiteOwner[],
 ): Cells {
   const columns = SUPPLIER_COLUMNS.length;
+  const supplierOverflow =
+    supplierNames.length > columns || owners.some((owner) => owner.deliveries.length > columns);
+  const ownerOverflow = owners.length > OWNER_ROWS.length;
+  const overflow =
+    ownerOverflow || supplierOverflow
+      ? unsupported(OVERFLOW_GAP("four owners or three suppliers"))
+      : undefined;
   const rows = owners.map((owner) =>
     rowFigures(
       SUPPLIER_COLUMNS.map((_, index) => owner.deliveries[index]),
@@ -137,11 +191,10 @@ export function supplierGridCells(
     const row = `row_${OWNER_ROWS[index]}`;
     cells[`${keys.prefix}${row}_${keys.owner}_col_a`] = owner.name;
     Object.assign(cells, rowCells(keys, row, rows[index]!));
+    if (supplierOverflow && overflow !== undefined) {
+      Object.assign(cells, gapCells(rowHorizontalTotalKeys(keys, row), overflow));
+    }
   });
   const totals = rowCells(keys, TOTAL_ROW, total);
-  const overflow =
-    owners.length > OWNER_ROWS.length || supplierNames.length > columns
-      ? unsupported(OVERFLOW_GAP("four owners or three suppliers"))
-      : undefined;
   return { ...cells, ...(overflow ? gapCells(Object.keys(totals), overflow) : totals) };
 }

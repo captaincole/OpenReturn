@@ -161,6 +161,29 @@ describe("published examples", () => {
     expect(deferredFirstYearCredit(1300000, 900, firstYear, 1080000)).toBe(53325);
     expect(deferredFirstYearCredit(1300000, 900, firstYear)).toBe(61425);
   });
+
+  it("line 17 caps each year-1 credit at Form 8609 line 1b (IRC 42(f)(2)(B), 42(h)(1)(A))", () => {
+    // 1,300,000 × 9% = 117,000 capped at 90,000; 1,300,000 × .2500 × 9% = 29,250; 90,000 − 29,250 = 60,750.
+    expect(
+      deferredFirstYearCredit(
+        1300000,
+        900,
+        { modifiedPortion: 2500, yearEndPortion: 10000 },
+        undefined,
+        90000,
+      ),
+    ).toBe(60750);
+    // Zero full months in year 1: deferred credit cannot exceed line 1b itself.
+    expect(
+      deferredFirstYearCredit(
+        1300000,
+        900,
+        { modifiedPortion: 0, yearEndPortion: 10000 },
+        undefined,
+        90000,
+      ),
+    ).toBe(90000);
+  });
 });
 
 describe("limits", () => {

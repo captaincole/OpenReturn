@@ -38,7 +38,11 @@ export interface ForeignCorporationEarningsAdjustments {
   /* 2g: book income tax expense against the taxes deducted or added to E&P (::line-2g::b01). */
   incomeTaxes?: number;
   currencyGains?: number; // 2h
-  /* 2i: the net of the other adjustments listed on the attached statement (::line-2i::b01). */
+  /*
+   * 2i: the net of the other adjustments listed on the attached statement
+   * (::line-2i::b01), excluding any Form 5471 Schedule G line 9b section 367(d)
+   * E&P reduction (which Schedule H subtracts into line 2i automatically).
+   */
   other?: number;
 }
 

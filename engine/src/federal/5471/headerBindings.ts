@@ -12,7 +12,12 @@ import {
   type ForeignCorporationOtherFiler,
 } from "../../facts/index.js";
 import { amountOf, copyOf, overflowGap, percentText, type Bindings, type Fn } from "./copy.js";
-import type { Form5471Copy } from "./corporations.js";
+import {
+  validatedEin,
+  validatedPreviousReferenceIds,
+  validatedReferenceId,
+  type Form5471Copy,
+} from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
 import { checkedCategories } from "./lines.js";
 import {
@@ -22,7 +27,6 @@ import {
   filerSsn,
   monthAndDay,
   nameAndAddress,
-  spaceSeparated,
   usDate,
   yearDigits,
 } from "./printed.js";
@@ -129,10 +133,10 @@ export const headerBindings: Bindings = {
   ...itemHBindings(),
   // Lines 1a to 1h (::item-h-person-s-on-whose-behalf-this::b03 to b08).
   "0.line.1a_foreign_corporation_name_address": fromCopy((copy) => nameAndAddress(copy)),
-  "0.line.1b1_foreign_corporation_ein": fromCopy((copy) => copy.fact.ein),
-  "0.line.1b2_reference_id_number": fromCopy((copy) => copy.fact.referenceId),
+  "0.line.1b1_foreign_corporation_ein": fromCopy((copy) => validatedEin(copy.fact.ein)),
+  "0.line.1b2_reference_id_number": fromCopy((copy) => validatedReferenceId(copy.fact.referenceId)),
   "0.line.1b3_previous_reference_id_numbers": fromCopy((copy) =>
-    spaceSeparated(copy.fact.previousReferenceIds),
+    validatedPreviousReferenceIds(copy.fact.previousReferenceIds),
   ),
   "0.line.1c_country_of_incorporation": fromCopy((copy) => copy.fact.country),
   "0.line.1d_date_of_incorporation": fromCopy((copy) => usDate(copy.fact.incorporationDate)),
