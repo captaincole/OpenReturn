@@ -123,7 +123,7 @@ export function sectionII(
     line6,
     { line7, line16 },
     sum(figures.line23, line19, figures.line4),
-    partI.line22,
+    partI.atiBeforeFloor,
   );
   return { line6, line9, line10, line12, line19, ...reductions };
 }

@@ -19,7 +19,7 @@ import {
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
-import { roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import { passThroughEntitiesOnReturn, type PassThroughEntity } from "../passThrough/items.js";
 import { isPortfolio, roleOf } from "../passThrough/itemTypes.js";
 import {
@@ -29,8 +29,8 @@ import {
   type SCorporationRow,
 } from "../passThrough/section163j.js";
 import {
+  atiBeforeFloor,
   businessPartOf,
-  line22FromParts,
   returnLevelGap,
   selfEmploymentPart,
   type BusinessPart,
@@ -66,6 +66,8 @@ export type PartI =
       kind: "figured";
       parts: BusinessPart[];
       selfEmploymentDeduction: number;
+      /* Adjusted taxable income before line 22's floor at zero (Section II reads it). */
+      atiBeforeFloor: number;
       line22: number;
       lines: LimitLines;
       split: DisallowedSplit;
@@ -235,7 +237,8 @@ function partIOf(
   const selfEmployment = selfEmploymentPart(parts, facts, joint);
   if (selfEmployment.kind === "waits") return waits(false);
   if (selfEmployment.kind === "gap") return selfEmployment;
-  const line22 = line22FromParts(parts, selfEmployment.value, base.excessTaxableIncome);
+  const ati = atiBeforeFloor(parts, selfEmployment.value, base.excessTaxableIncome);
+  const line22 = atLeast(0, ati);
   const lines = limitLines({
     line1: base.line1,
     line2: base.line2,
@@ -266,6 +269,7 @@ function partIOf(
     kind: "figured",
     parts,
     selfEmploymentDeduction: selfEmployment.value,
+    atiBeforeFloor: ati,
     line22,
     lines,
     split,

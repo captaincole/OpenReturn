@@ -129,7 +129,8 @@ export function adjustedTaxableIncome(line6: number, line16: number, line21: num
 
 /*
  * Lines 17 and 21 when every other line of Section II is known: line 21 is
- * what lines 6 and 16 leave above line 22, and line 17 what lines 18 to 20
+ * what lines 6 and 16 leave above adjusted taxable income before line 22's
+ * floor at zero (law audit 8990-F23), and line 17 what lines 18 to 20
  * leave of line 21 (QUESTIONS.md, "Line 17"). A part of line 17 below zero is
  * a nonbusiness loss: it moves to line 7 (line-7::b01), so no line is negative.
  */
@@ -144,9 +145,9 @@ export function nonbusinessIncomeLines(
   line6: number,
   additions: { line7: number; line16: number },
   otherReductions: number,
-  line22: number,
+  atiBeforeFloor: number,
 ): ReductionLines {
-  const line21 = line6 + additions.line16 - line22;
+  const line21 = line6 + additions.line16 - atiBeforeFloor;
   const line17 = line21 - otherReductions;
   if (line17 >= 0) return { ...additions, line17, line21 };
   return {
