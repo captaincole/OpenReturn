@@ -17,12 +17,12 @@ Errors that a fix saw in another form, outside its list, are in [seen-elsewhere.
 ## Totals
 
 - class 1 findings: 1321
-- fixed: 1075
-- already fixed: 82
+- fixed: 1113
+- already fixed: 91
 - refuted: 2
-- gap reported: 88
+- gap reported: 97
 - needs a person: 18
-- open: 56
+- open: 0
 
 ## By form
 
@@ -99,9 +99,9 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [4562](4562.md) | 18 | 18 | 0 | 0 | 0 | 0 | 0 | none |
 | [4563](4563.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [461](461.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
-| 4684 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 1, 3, 9 |
+| [4684](4684.md) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | none |
 | [4797](4797.md) | 7 | 5 | 0 | 0 | 2 | 0 | 0 | none |
-| 4835 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 2 |
+| [4835](4835.md) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | none |
 | [4952](4952.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
 | [4970](4970.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [4972](4972.md) | 4 | 4 | 0 | 0 | 0 | 0 | 0 | none |
@@ -129,12 +129,12 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [5805f](5805f.md) | 6 | 6 | 0 | 0 | 0 | 0 | 0 | none |
 | [5870a](5870a.md) | 4 | 4 | 0 | 0 | 0 | 0 | 0 | none |
 | [5884](5884.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
-| 6198 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 1, 2, 3 |
+| [6198](6198.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [6251](6251.md) | 4 | 2 | 2 | 0 | 0 | 0 | 0 | none |
-| 6252 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| [6252](6252.md) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | none |
 | [6478](6478.md) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | none |
 | [6765](6765.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
-| 6781 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| [6781](6781.md) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | none |
 | [7203](7203.md) | 6 | 6 | 0 | 0 | 0 | 0 | 0 | none |
 | [7204](7204.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [7206](7206.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
@@ -151,7 +151,7 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [8332](8332.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
 | [8379](8379.md) | 5 | 4 | 1 | 0 | 0 | 0 | 0 | none |
 | [8396](8396.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
-| [8582](8582.md) | 4 | 1 | 0 | 0 | 0 | 0 | 3 | 2, 5, 6 |
+| [8582](8582.md) | 4 | 3 | 1 | 0 | 0 | 0 | 0 | none |
 | [8582-cr](8582-cr.md) | 6 | 6 | 0 | 0 | 0 | 0 | 0 | none |
 | [8594](8594.md) | 3 | 2 | 0 | 0 | 1 | 0 | 0 | none |
 | [8606](8606.md) | 6 | 4 | 2 | 0 | 0 | 0 | 0 | none |
@@ -169,7 +169,7 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [8825](8825.md) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | none |
 | [8826](8826.md) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | none |
 | [8828](8828.md) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | none |
-| 8829 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 4, 6 |
+| [8829](8829.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [8833](8833.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [8834](8834.md) | 2 | 1 | 1 | 0 | 0 | 0 | 0 | none |
 | [8835](8835.md) | 7 | 7 | 0 | 0 | 0 | 0 | 0 | none |
@@ -177,7 +177,7 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [8839](8839.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
 | [8840](8840.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [8843](8843.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
-| 8844 | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 1, 2, 3, 4, 5, 6, 7 |
+| [8844](8844.md) | 7 | 7 | 0 | 0 | 0 | 0 | 0 | none |
 | [8846](8846.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [8853](8853.md) | 10 | 10 | 0 | 0 | 0 | 0 | 0 | none |
 | [8854](8854.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
@@ -225,33 +225,33 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [8941](8941.md) | 7 | 7 | 0 | 0 | 0 | 0 | 0 | none |
 | [8949](8949.md) | 13 | 11 | 2 | 0 | 0 | 0 | 0 | none |
 | [8958](8958.md) | 8 | 8 | 0 | 0 | 0 | 0 | 0 | none |
-| 8959 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 1, 2 |
+| [8959](8959.md) | 2 | 1 | 1 | 0 | 0 | 0 | 0 | none |
 | [8960](8960.md) | 10 | 10 | 0 | 0 | 0 | 0 | 0 | none |
 | [8962](8962.md) | 9 | 6 | 1 | 0 | 2 | 0 | 0 | none |
 | [8978](8978.md) | 6 | 6 | 0 | 0 | 0 | 0 | 0 | none |
 | [8978-schedule-a](8978-schedule-a.md) | 4 | 4 | 0 | 0 | 0 | 0 | 0 | none |
-| 8990 | 17 | 0 | 0 | 0 | 0 | 0 | 17 | 1, 2, 4, 5, 7, 8, 11, 18, 19, 21, 22, 23, 24, 25, 27, 30, 32 |
+| [8990](8990.md) | 17 | 10 | 0 | 0 | 7 | 0 | 0 | none |
 | [8992](8992.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [8992-schedule-a](8992-schedule-a.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [8993](8993.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [8994](8994.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
-| [8995](8995.md) | 3 | 1 | 0 | 0 | 0 | 0 | 2 | 2, 3 |
+| [8995](8995.md) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | none |
 | [8995-a](8995-a.md) | 11 | 10 | 1 | 0 | 0 | 0 | 0 | none |
 | [8995-a-schedule-a](8995-a-schedule-a.md) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | none |
 | [8995-a-schedule-b](8995-a-schedule-b.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
 | [8995-a-schedule-c](8995-a-schedule-c.md) | 5 | 4 | 1 | 0 | 0 | 0 | 0 | none |
 | [8995-a-schedule-d](8995-a-schedule-d.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
-| 8997 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 1, 2, 4 |
+| [8997](8997.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [926](926.md) | 5 | 4 | 0 | 0 | 1 | 0 | 0 | none |
 | [965-a](965-a.md) | 6 | 6 | 0 | 0 | 0 | 0 | 0 | none |
 | [970](970.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [982](982.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [schedule-1](schedule-1.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
 | [schedule-1-a](schedule-1-a.md) | 3 | 1 | 1 | 0 | 0 | 1 | 0 | none |
-| [schedule-2](schedule-2.md) | 5 | 0 | 2 | 0 | 0 | 0 | 3 | 2, 4, 5 |
+| [schedule-2](schedule-2.md) | 5 | 1 | 4 | 0 | 0 | 0 | 0 | none |
 | [schedule-3](schedule-3.md) | 7 | 6 | 1 | 0 | 0 | 0 | 0 | none |
 | [schedule-8812](schedule-8812.md) | 5 | 3 | 2 | 0 | 0 | 0 | 0 | none |
-| [schedule-a](schedule-a.md) | 7 | 4 | 0 | 0 | 0 | 0 | 3 | 4, 5, 6 |
+| [schedule-a](schedule-a.md) | 7 | 7 | 0 | 0 | 0 | 0 | 0 | none |
 | [schedule-b](schedule-b.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [schedule-c](schedule-c.md) | 14 | 12 | 0 | 0 | 2 | 0 | 0 | none |
 | [schedule-ca](schedule-ca.md) | 28 | 22 | 4 | 0 | 1 | 1 | 0 | none |
@@ -264,7 +264,7 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [schedule-eic](schedule-eic.md) | 10 | 8 | 1 | 0 | 0 | 1 | 0 | none |
 | [schedule-f](schedule-f.md) | 8 | 7 | 0 | 0 | 1 | 0 | 0 | none |
 | [schedule-g-1](schedule-g-1.md) | 5 | 5 | 0 | 0 | 0 | 0 | 0 | none |
-| schedule-h | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 2, 3, 4 |
+| [schedule-h](schedule-h.md) | 3 | 0 | 3 | 0 | 0 | 0 | 0 | none |
 | [schedule-j](schedule-j.md) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | none |
 | [schedule-p](schedule-p.md) | 8 | 7 | 1 | 0 | 0 | 0 | 0 | none |
 | [schedule-p-540nr](schedule-p-540nr.md) | 7 | 5 | 2 | 0 | 0 | 0 | 0 | none |
@@ -272,6 +272,6 @@ The last column lists the open findings by number (`3, 4` means F3 and F4).
 | [schedule-r-ca](schedule-r-ca.md) | 6 | 5 | 1 | 0 | 0 | 0 | 0 | none |
 | [schedule-rdp](schedule-rdp.md) | 11 | 11 | 0 | 0 | 0 | 0 | 0 | none |
 | [schedule-s](schedule-s.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
-| [schedule-se](schedule-se.md) | 3 | 1 | 0 | 0 | 0 | 0 | 2 | 1, 3 |
+| [schedule-se](schedule-se.md) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | none |
 | [schedule-x](schedule-x.md) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | none |
 | [t-timber](t-timber.md) | 5 | 3 | 0 | 0 | 2 | 0 | 0 | none |
