@@ -37,13 +37,23 @@ export function withForm8844(
 ): { sources: CreditSource[]; missing: string[] } {
   const info = resolve8844Info(inputs);
   const figures = info.form8844;
-  if (figures === undefined)
-    return { sources: [...current, ...declinedSources(inputs)], missing: [] };
+  /*
+   * A stated line 3 credit that names no entity is the taxpayer's own credit,
+   * which only Form 8844 figures: "Partnerships and S corporations must file
+   * this form to claim the credit. All others are generally not required to
+   * complete or file this form if their only source for this credit is a
+   * partnership, S corporation, estate, trust, or cooperative"
+   * (irs-8844-inst-2025::sec::general-instructions::b01), and it lowers the
+   * wage deduction (line-2::b01). So it is a gap whether Form 8844 files or not.
+   */
   const kept = current.map((source) =>
     source.credit.line === LINE && !isPassThroughZoneCredit(source)
       ? { ...source, credit: { ...source.credit, amount: gap(STATED_OWN_GAP) } }
       : source,
   );
+  if (figures === undefined) {
+    return { sources: [...kept, ...declinedSources(inputs)], missing: [] };
+  }
   const missing = [...(info.missingInputs?.["form-8844"] ?? [])];
   if (figures.line2 === undefined) return { sources: kept, missing };
   return { sources: ownSources(kept, figures), missing };

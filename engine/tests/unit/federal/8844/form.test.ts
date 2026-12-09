@@ -413,12 +413,7 @@ describe("Form 3800 Part III line 3 (face, line 4: report on Form 3800, Part III
     expect(run.line(LINE_4)).toBe(6840);
   });
 
-  /*
-   * Law audit 8844-F1 asks for a gap here too. It is held for a person: the
-   * arram scenario states such a credit for its rental duplex, and the gap
-   * would block its Form 3800 and Form 8582-CR (docs/law-audit/fixes/8844.md).
-   */
-  it.skip("makes a stated own line 3 credit a gap even when Form 8844 does not file (no employee facts) (8844-F1)", () => {
+  it("makes a stated own line 3 credit a gap even when Form 8844 does not file (no employee facts) (8844-F1)", () => {
     const stated = row("other", makeGeneralBusinessCreditFactKey("own-zone"), {
       sourceForm: "8844",
       line: "3",

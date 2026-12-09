@@ -2,11 +2,11 @@
 
 Arram Thornwell is single and lives in Lubbock, Texas. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form and its instructions, then locked (`verification: "unverified"`).
 
-Arram is a hospital pharmacist with one W-2. He rents out a duplex he manages himself, at a $6,000 loss. He holds credits from three rental real estate activities, and last year's Form 8582-CR left some of them unallowed. He takes the standard deduction. The return is federal only: Texas has no income tax.
+Arram is a hospital pharmacist with one W-2. He rents out a duplex he manages himself, at a $6,000 loss. He is also a general partner, with a 50% interest, in Mesquite Row Partners, which rents out a fourplex; he approves its tenants and repairs, so he actively participates in it. He holds credits from four rental real estate activities, and last year's Form 8582-CR left some of them unallowed. He takes the standard deduction. The return is federal only: Texas has no income tax.
 
 The scenario fills Form 8582-CR in every part but VI:
 
-- Worksheet 1 (lines 1a to 1c): a disabled access credit and an empowerment zone credit from the duplex, and last year's unallowed disabled access credit.
+- Worksheet 1 (lines 1a to 1c): a disabled access credit from the duplex, an empowerment zone credit that the partnership's Schedule K-1 allocates from the fourplex, and last year's unallowed disabled access credit.
 - Worksheet 2 (lines 2a to 2c): a rehabilitation credit and last year's unallowed one.
 - Worksheet 3 (lines 3a to 3c): a low-income housing credit and last year's unallowed one.
 - Line 6 is 0: Form 8582 line 3 is a loss.
@@ -15,7 +15,7 @@ The scenario fills Form 8582-CR in every part but VI:
 - Part IV: the tax on the allowance left after Parts II and III.
 - Worksheets 5 to 9 split the allowed credit among the seven sources. Form 3800 takes it on lines 3, 24 and 33, and Schedule 3 line 6a takes Form 3800 line 38.
 
-Simplifications: the credit amounts are stated, as their source forms (Forms 8826, 8844, 3468 and 8586) would figure them; the engine does not have those forms. Last year's unallowed credits are stated answers: the product does not read last year's return yet (#79). Part VI (the basis election) is in the unit tests only, since it needs a sale of the credit property.
+Simplifications: the credit amounts are stated, as their source forms (Forms 8826, 3468 and 8586) would figure them; the engine does not have those forms. The empowerment zone credit is the amount on the partnership's K-1 (box 15 code L), stated with the partnership's EIN: the partnership figures it on its own Form 8844, so Arram files none, and Form 3800 prints the EIN in column (c). The partnership's rental income is not part of this scenario. Last year's unallowed credits are stated answers: the product does not read last year's return yet (#79). Part VI (the basis election) is in the unit tests only, since it needs a sale of the credit property.
 
 Forms that file: Form 1040, Schedules 1, 2, 3 and E, Forms 8582, 8582-CR, 3800 and 6251. Schedule 2 prints only 0 on lines 2 and 3: it files with Form 6251, and its rule cannot see that Form 6251 line 11 is 0 (a known gap of the Schedule 2 rule).
 
@@ -25,7 +25,8 @@ Forms that file: Form 1040, Schedules 1, 2, 3 and E, Forms 8582, 8582-CR, 3800 a
 | --- | --- |
 | W-2, South Plains Regional Hospital | box 1 $118,000, box 2 $13,200 |
 | Duplex, 618 Cedar Ln (active participation) | rents $24,000; expenses $30,000 |
-| Credits, Cedar Lane duplex (Worksheet 1) | Form 8826 $2,500; Form 8844 $1,200; 2023 Form 8826 carryover $700 |
+| Credits, Cedar Lane duplex (Worksheet 1) | Form 8826 $2,500; 2023 Form 8826 carryover $700 |
+| Credit, Mesquite Row Partners fourplex, K-1 (Worksheet 1, active participation) | Form 8844 $1,200 (EIN 00-0858244) |
 | Credits, Old Mill Lofts (Worksheet 2) | Form 3468 Part VII $1,000; 2024 carryover $400 |
 | Credits, Prairie Commons Apartments (Worksheet 3, placed in service 2019) | Form 8586 $4,000; 2024 carryover $1,000 |
 
