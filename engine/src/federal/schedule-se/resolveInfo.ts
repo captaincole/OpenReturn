@@ -18,9 +18,11 @@ import type { ScheduleSEFilingInfo, SelfEmployedPerson } from "./filingInfo.js";
 import { CHURCH_EMPLOYEE_INCOME_THRESHOLD, MIN_NET_EARNINGS, netEarnings } from "./lines.js";
 import { anyOptionalMethodApplied, optionalMethodWaits } from "./optionalMethods.js";
 import { filesScheduleSE } from "./partI.js";
+import { partnerK1s, type PartnerSide } from "./partnerships.js";
 import {
   hasSelfEmployment,
   jointOrUnknown,
+  k1WaitingKeys,
   selfEmploymentParts,
   type Owner,
   type Parts,
@@ -30,10 +32,11 @@ import { SOCIAL_SECURITY_WAGE_BASE, type WageAmounts } from "./taxLines.js";
 
 /*
  * irs-1040sse-inst-2025::sec::who-must-file-schedule-se::b01: line 4c of $400 or
- * more, or church employee income of $108.28 or more. Schedule C (line 2) and
- * Schedule F (line 1a, with line 1b) feed line 3; the optional methods (Part II)
- * feed line 4b; partnership earnings have no route yet. A Schedule C business
- * that Form 4361 exempts stays off line 2.
+ * more, or church employee income of $108.28 or more. Schedule C and a
+ * partnership K-1's box 14 code A (line 2) and Schedule F and a farm
+ * partnership's code A (line 1a, with line 1b) feed line 3 (partnerships.ts);
+ * the optional methods (Part II) feed line 4b. A Schedule C business that Form
+ * 4361 exempts stays off line 2.
  * One Schedule SE per person (person.ts): on a joint return the spouse's
  * businesses and farms make the spouse's own Schedule SE, a second copy
  * (spec.ts). The form files when either person's does; the question stays
@@ -42,8 +45,9 @@ import { SOCIAL_SECURITY_WAGE_BASE, type WageAmounts } from "./taxLines.js";
 export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingInfo {
   const wages = wageSources(inputs);
   const owners: Owner[] = jointOrUnknown(inputs) ? ["taxpayer", "spouse"] : ["taxpayer"];
+  const k1s = partnerK1s(inputs);
   const people = owners
-    .map((owner) => ({ owner, parts: selfEmploymentParts(inputs, owner) }))
+    .map((owner) => ({ owner, parts: selfEmploymentParts(inputs, owner, k1s) }))
     .filter(({ owner, parts }) => owner === "taxpayer" || hasSelfEmployment(parts))
     .map(({ owner, parts }) => personOf(inputs, parts, wages.amountsOf(owner)));
   const decided = people.every((person) => person.files !== undefined);
@@ -57,7 +61,7 @@ export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingI
           ? []
           : [
               {
-                rule: "fallback: Schedule SE line 4c (92.35% of Schedule C and Schedule F net profit, less line 1b, plus the optional methods of Part II) is $400 or more, church employee income is $108.28 or more, or lines 1a and 2 are $434 or more with an amount on line 1b",
+                rule: "fallback: Schedule SE line 4c (92.35% of Schedule C and Schedule F net profit and partnership box 14 code A, less line 1b, plus the optional methods of Part II) is $400 or more, church employee income is $108.28 or more, or lines 1a and 2 are $434 or more with an amount on line 1b",
                 value: files,
                 triggeredByFactKeys: people.flatMap((person) => person.factKeys),
               },
@@ -81,18 +85,19 @@ export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingI
 
 /* One person's Schedule SE: who files, every line, and what it waits for. */
 function personOf(inputs: ResolverInputs, parts: Parts, wages: WageAmounts) {
-  const { owner, own, answers, line2, farm, methods, lines, regularKnown } = parts;
+  const { owner, own, answers, line2, farm, farmLine, methods, lines, regularKnown } = parts;
   const answer = mustFileAnswer(inputs, parts);
   const value: SelfEmployedPerson = {
     owner,
     files: answer.decided ? answer.files : undefined,
     lines: printedLines(
       {
-        farmNetProfit: farm.profit,
-        farmNetProfitGap: farm.gap,
-        farmNetProfitWaits: farm.waits,
+        farmNetProfit: farmLine.profit,
+        farmNetProfitGap: farmLine.gap,
+        farmNetProfitWaits: farmLine.waits,
         crpPayments: farm.crp,
         line2NetProfit: line2.amounts.profit,
+        line2NetProfitGap: line2.gap,
         line2NetProfitWaits: line2.amounts.any && !line2.known,
         churchEmployeeIncome: answers.churchEmployeeIncome,
         form4361Approved: answers.form4361Approved,
@@ -113,7 +118,11 @@ function personOf(inputs: ResolverInputs, parts: Parts, wages: WageAmounts) {
   return {
     value,
     files: value.files,
-    factKeys: [...own.map((business) => business.key), ...farm.keys],
+    factKeys: [
+      ...own.map((business) => business.key),
+      ...farmLine.keys,
+      ...line2.k1.k1s.map((k1) => k1.key),
+    ],
     missing: [...missingAnswers(parts), ...railroadW2sAsked(value.files, wages)],
   };
 }
@@ -136,7 +145,7 @@ function railroadW2sAsked(files: boolean | undefined, wages: WageAmounts): strin
  * form asks for them (QUESTIONS.md).
  */
 function mustFileAnswer(inputs: ResolverInputs, parts: Parts) {
-  const { answers, line2, farm, methods, lines, regularKnown } = parts;
+  const { answers, line2, farmLine: farm, methods, lines, regularKnown } = parts;
   /*
    * MANUAL EDIT: an approved Form 4029 ("In this case, don't file Schedule SE",
    * irs-1040sse-inst-2025::sec::members-of-certain-religious-sects::b01), or income
@@ -166,21 +175,37 @@ function mustFileAnswer(inputs: ResolverInputs, parts: Parts) {
   return { decided, files };
 }
 
+/* The K-1s on one side whose gross income (box 14 code B or C) an elected method needs and the K-1 does not print. */
+const k1sWithoutGrossIncome = (side: PartnerSide, asked: boolean): string[] =>
+  asked ? side.k1s.filter((k1) => k1.grossIncome === undefined).map((k1) => k1.key) : [];
+
 /*
  * The answers one person's Schedule SE waits for: the exempt businesses of an
- * approved Form 4361 when the person has a business, and the nonfarm optional
- * method's two answers about earlier years when that method is elected.
+ * approved Form 4361 when the person has a business, the nonfarm optional
+ * method's two answers about earlier years when that method is elected, and
+ * the partnership K-1s a line waits on: a holding, a K-1 whose code A has no
+ * amount or whose item G a reduction needs, a loss limit's answers, or the
+ * gross income (code B or C) of an elected optional method.
  */
 function missingAnswers(parts: Parts): string[] {
   const { answers } = parts;
   const keys = selfEmploymentTaxKeysFor(parts.owner);
   const exemptAsked = answers.form4361Approved === true && parts.own.length > 0;
   const nonfarmAsked = answers.nonfarmOptionalMethod === true && parts.line2.amounts.any;
-  return missingInputs({
-    [keys.form4361ExemptBusinesses]: exemptAsked ? answers.form4361ExemptBusinesses : [],
-    [keys.regularlySelfEmployed]: nonfarmAsked ? answers.regularlySelfEmployed : true,
-    [keys.nonfarmOptionalPriorYears]: nonfarmAsked ? answers.nonfarmOptionalPriorYears : 0,
-  });
+  const farmAsked = answers.farmOptionalMethod === true && parts.farmLine.any;
+  const k1Keys = [
+    ...k1WaitingKeys(parts),
+    ...k1sWithoutGrossIncome(parts.line2.k1, nonfarmAsked),
+    ...k1sWithoutGrossIncome(parts.farmLine.k1, farmAsked),
+  ];
+  return [
+    ...missingInputs({
+      [keys.form4361ExemptBusinesses]: exemptAsked ? answers.form4361ExemptBusinesses : [],
+      [keys.regularlySelfEmployed]: nonfarmAsked ? answers.regularlySelfEmployed : true,
+      [keys.nonfarmOptionalPriorYears]: nonfarmAsked ? answers.nonfarmOptionalPriorYears : 0,
+    }),
+    ...new Set(k1Keys),
+  ];
 }
 
 /*

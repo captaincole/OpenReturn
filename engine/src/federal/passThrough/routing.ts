@@ -57,6 +57,12 @@ import { treatedAsPaidReason } from "./section163j.js";
  *   for the 2026 Form 8801;
  * - schedule_1_line_24k: a trust's excess deductions on termination that are
  *   section 67(e) expenses (box 11 code A), an adjustment to income;
+ * - schedule_se: a partner's net earnings from self-employment on Schedule SE
+ *   line 1a or 2, and the gross nonfarm income its nonfarm optional method
+ *   reads (schedule-se/partnerships.ts);
+ * - schedule_e_line_42: gross farming or fishing income, an item of information
+ *   on Schedule E line 42 (schedule-e/farmRental.ts); Schedule SE's farm
+ *   optional method reads it too;
  * - no_line: an item the instructions say needs no entry on the return.
  */
 export type Route =
@@ -82,6 +88,8 @@ export type Route =
   | "form_8990"
   | "form_6251"
   | "schedule_1_line_24k"
+  | "schedule_se"
+  | "schedule_e_line_42"
   | "no_line";
 
 /* The comment over each entry is the corpus block that sends the item there. */
@@ -179,6 +187,12 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     // irs-1065k1-inst-2025::sec::box-20-other-information::b02: codes F and G, "For details, see Form 8611"
     low_income_housing_recapture_42j5: "form_8611_line_8",
     low_income_housing_recapture: "form_8611_line_8",
+    // irs-1040sse-face-2025::sec::face-part-i::b01: box 14 code A on line 1a (farm partnerships) or line 2
+    self_employment_earnings: "schedule_se",
+    // irs-1065k1-inst-2025::sec::box-14-self-employment-earnings::b02: code B "on Schedule E (Form 1040), line 42"
+    gross_farming_fishing_income: "schedule_e_line_42",
+    // the same block and ::b03: code C, the nonfarm optional method on Schedule SE Part II
+    gross_nonfarm_income: "schedule_se",
     // irs-1065k1-inst-2025::sec::box-15-credits::b01: "report this credit directly in Form 3800, Part III"
     business_credit: "form_3800",
     // irs-1065k1-inst-2025::sec::box-15-credits::b04: code H, "Report these taxes on Schedule 3 (Form 1040), Part II, line 13a"
