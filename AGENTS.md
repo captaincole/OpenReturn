@@ -570,9 +570,17 @@ A case the engine cannot compute is `unsupported(reason)` inside the rule, for t
 ### What a reader gets after a batch
 
 - A pull request text of at most 250 words for each form, with the PDFs to review.
-- A `learning` issue for each change that reaches Form 1040, Form 540 or Form 540NR, with the line, an example in dollars, and every changed value of an existing scenario. Only the owner closes it.
+- A discussion in the Learning category for each change that reaches Form 1040, Form 540 or Form 540NR, with the line, an example in dollars, and every changed value of an existing scenario. Its title starts with "Learning:". Only the owner closes it: an open discussion is one the owner has not read. It is a discussion and not an issue, so the issue list holds only work on the project. `gh` has no discussion command; see the commands below.
 - One issue for the batch's decisions (each with the two texts, the choice and dollars) and its proposals.
 - A reports pull request (coverage, form graph, decision log). Its `all gates` run is the test of `main` with the whole batch together.
+
+To open a Learning discussion, read the two ids, then create it:
+
+```bash
+gh api graphql -f query='{repository(owner:"captaincole",name:"OpenReturn"){id discussionCategory(slug:"learning"){id}}}'
+gh api graphql -f repo=<repository id> -f cat=<category id> -f title="Learning: …" -F body=@body.md \
+  -f query='mutation($repo:ID!,$cat:ID!,$title:String!,$body:String!){createDiscussion(input:{repositoryId:$repo,categoryId:$cat,title:$title,body:$body}){discussion{url}}}'
+```
 
 ## Pull requests
 
