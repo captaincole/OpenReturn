@@ -135,6 +135,11 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .describe(
       "The carried ordinary loss by year, from the QBI Loss Tracking Worksheet. Ask only when the engine asks: part of the carried loss is allowed and part of it is qualified",
     ),
+  carriedPassiveQualifiedBusinessLoss: amount
+    .optional()
+    .describe(
+      "The qualified (QBI) part of carried passive or at-risk losses allowed this year (0 if pre-2018 or non-qualified): Form 8995 line 3 / Form 8995-A Schedule C line 2",
+    ),
   disposedOfEntirely: z
     .boolean()
     .optional()
