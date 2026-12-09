@@ -41,13 +41,22 @@ const known =
     columnGap([entry], column) ?? amount(entry);
 
 /* Columns (h) and (i): blank while the exempt answer is open (8990-F7), a gap behind a STMT box. */
-const paid =
-  (amount: (row: PartnershipRow) => number) => (entry: ScheduleEntry<PartnershipRow>) => {
+/* Columns (c) and (e) behind the partner's basis (8990-F30): blank while it waits, its gap, or the amount. */
+const basisChecked =
+  (amount: (entry: ScheduleEntry<PartnershipRow>) => unknown) =>
+  (entry: ScheduleEntry<PartnershipRow>) => {
+    const hold = entry.row.basisHold;
+    if (hold === undefined) return amount(entry);
+    return hold.kind === "waits" ? undefined : unsupported(hold.reason);
+  };
+
+const paid = (amount: (row: PartnershipRow) => number) =>
+  basisChecked((entry: ScheduleEntry<PartnershipRow>) => {
     if (entry.row.exemptUnknown === true) return undefined;
     return treatedAsPaidUnknown(entry.row)
       ? unsupported(statementReason([entry.key]))
       : roundDollars(amount(entry.row));
-  };
+  });
 
 const PARTNERSHIP_COLUMNS: ReadonlyArray<
   [string, (entry: ScheduleEntry<PartnershipRow>) => unknown]
@@ -56,12 +65,12 @@ const PARTNERSHIP_COLUMNS: ReadonlyArray<
   ["ein_col_b", (entry) => entry.ein],
   [
     "current_excess_interest_expense_col_c",
-    known("excessExpense", (entry) => given(entry.row.currentExcessExpense)),
+    basisChecked(known("excessExpense", (entry) => given(entry.row.currentExcessExpense))),
   ],
   ["prior_excess_interest_carryforward_col_d", (entry) => given(entry.row.priorCarryforward)],
   [
     "total_excess_interest_expense_col_e",
-    known("excessExpense", (entry) => roundDollars(entry.row.totalExcessExpense)),
+    basisChecked(known("excessExpense", (entry) => roundDollars(entry.row.totalExcessExpense))),
   ],
   [
     "current_excess_taxable_income_col_f",

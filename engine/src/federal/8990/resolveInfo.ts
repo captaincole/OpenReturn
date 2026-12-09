@@ -103,9 +103,14 @@ function fallbacks(
 /* The answers the form reads and lacks: the small business answers, then those Part I waits on. */
 function missingAnswers(figures: BusinessInterestFigures): string[] {
   if (figures.answersMalformed || figures.small === undefined) return [BUSINESS_INTEREST_LIMIT_KEY];
+  // The partner's basis at the start of the year, for column (c) (8990-F30).
+  const basis = figures.scheduleA.flatMap(({ row }) =>
+    row.basisHold?.kind === "waits" ? row.basisHold.factKeys : [],
+  );
   // Whether a partnership with carried excess business interest expense is exempt this year (8990-F7).
   if (figures.scheduleA.some(({ row }) => row.exemptUnknown === true))
-    return [BUSINESS_INTEREST_LIMIT_KEY];
+    return [BUSINESS_INTEREST_LIMIT_KEY, ...basis];
+  if (basis.length > 0 && figures.partI?.kind !== "waits") return basis;
   return figures.partI?.kind === "waits" && figures.partI.answer
     ? [BUSINESS_INTEREST_LIMIT_KEY]
     : [];

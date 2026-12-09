@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import type { PartnershipK1FactValue } from "../../../../src/facts/index.js";
 import { makeK1HoldingFactKey } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
-import { MESQUITE_K1_KEY } from "../../../scenarios/synthetic/colinda/facts.js";
+import { JUNIPER_K1_KEY, MESQUITE_K1_KEY } from "../../../scenarios/synthetic/colinda/facts.js";
 import { baseAnswers, evaluate, LINE, withAnswers, withoutAnswers } from "./colindaCase.js";
 
 const ROW2_H = "2.line.43_partnership_row2_excess_expense_treated_paid_col_h";
@@ -122,5 +122,35 @@ describe("8990-F32: a partnership interest disposed of in full", () => {
         : fact;
     const { value } = evaluate([...withoutAnswers.map(disposed), smallPartner()]);
     expect(value("form-8990", ROW1_I)).toBe(0);
+  });
+});
+
+describe("8990-F30: excess business interest expense above the partner's basis", () => {
+  // cfr-26-2025::sec::s1.163(j)-6::h-1: excess business interest expense is subject to section 704(d).
+  const lowBasis = (fact: TaxFactRow): TaxFactRow => {
+    if (fact.key === makeK1HoldingFactKey("juniper-haulage"))
+      return { ...fact, value: { ...(fact.value as object), partnershipBasisAtStart: 0 } };
+    if (fact.key !== JUNIPER_K1_KEY) return fact;
+    const k1 = fact.value as PartnershipK1FactValue;
+    const boxes = [
+      { box: "1", amount: 10_000 },
+      { box: "13", code: "K", amount: 50_000 },
+    ];
+    return { ...fact, value: { ...k1, boxes } };
+  };
+
+  it("column (c) is a named gap, not the K-1's whole amount", () => {
+    const { gap } = evaluate([...withoutAnswers.map(lowBasis), smallPartner()]);
+    expect(
+      gap("form-8990", "2.line.43_partnership_row1_current_excess_interest_expense_col_c"),
+    ).toContain("704(d)");
+    expect(gap("form-8990", ROW1_I)).toContain("704(d)");
+  });
+
+  it("a basis that covers it leaves the K-1's amount", () => {
+    const { value } = evaluate([...withoutAnswers, smallPartner()]);
+    expect(
+      value("form-8990", "2.line.43_partnership_row1_current_excess_interest_expense_col_c"),
+    ).toBe(90_000);
   });
 });

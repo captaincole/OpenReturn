@@ -29,15 +29,18 @@ export function columnGap(
 export function treatedAsPaidGap(
   figures: BusinessInterestFigures | undefined,
 ): Unsupported | undefined {
-  const keys = (figures?.scheduleA ?? [])
-    .filter(({ row }) => treatedAsPaidUnknown(row))
-    .map(({ key }) => key);
+  const rows = figures?.scheduleA ?? [];
+  const basis = rows.map(({ row }) => row.basisHold).find((hold) => hold?.kind === "gap");
+  if (basis?.kind === "gap") return unsupported(basis.reason);
+  const keys = rows.filter(({ row }) => treatedAsPaidUnknown(row)).map(({ key }) => key);
   return keys.length === 0 ? undefined : unsupported(statementReason(keys));
 }
 
 /* Column (h) waits on whether a partnership is exempt this year (8990-F7): its total and lines 3, 5 and 30 wait too. */
 export const treatedAsPaidOpen = (figures: BusinessInterestFigures | undefined): boolean =>
-  (figures?.scheduleA ?? []).some(({ row }) => row.exemptUnknown === true);
+  (figures?.scheduleA ?? []).some(
+    ({ row }) => row.exemptUnknown === true || row.basisHold?.kind === "waits",
+  );
 
 /* Line 24 and the lines that add it: Schedule A column (g) and Schedule B column (d). */
 export const excessInterestIncomeGap = (figures: BusinessInterestFigures | undefined) =>

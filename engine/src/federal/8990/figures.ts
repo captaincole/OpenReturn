@@ -37,6 +37,7 @@ import {
   selfEmploymentPart,
   type BusinessPart,
 } from "./ati.js";
+import { basisHoldOf } from "./basisLimit.js";
 import {
   disallowedBySource,
   GROSS_RECEIPTS_TEST_2025,
@@ -126,7 +127,9 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const { entities } = passThroughEntitiesOnReturn(facts, joint);
   const scheduleA = entities.flatMap((entity) => {
     const row = partnershipRowOf(entity);
-    return row ? [entry(entity, row)] : [];
+    if (row === undefined) return [];
+    const basisHold = basisHoldOf(entity, row.currentExcessExpense);
+    return [entry(entity, basisHold === undefined ? row : { ...row, basisHold })];
   });
   const scheduleB = entities.flatMap((entity) => {
     const row = sCorporationRowOf(entity);
@@ -262,6 +265,9 @@ function partIStop(
     };
   if (base.ownerItemsGap !== undefined) return { kind: "gap", reason: base.ownerItemsGap };
   if (base.scheduleA.some(({ row }) => row.exemptUnknown === true)) return waits(true);
+  const basis = base.scheduleA.map(({ row }) => row.basisHold).find((hold) => hold !== undefined);
+  if (basis?.kind === "gap") return basis;
+  if (basis?.kind === "waits") return waits(false);
   const stray = strayBusinessKey(answers, activities.limited);
   if (stray !== undefined)
     return {

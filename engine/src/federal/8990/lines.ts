@@ -7,6 +7,7 @@
  */
 
 import { atLeast, roundDollars, sum } from "../../money.js";
+import type { BasisHold } from "./basisLimit.js";
 
 /* line-26::b01: "The applicable percentage is 30% (30% ATI limitation)." */
 export const APPLICABLE_PERCENTAGE = 0.3;
@@ -54,6 +55,8 @@ export interface PartnershipInputs {
 export type StatementColumn = "excessExpense" | "excessTaxableIncome" | "excessInterestIncome";
 
 export interface PartnershipRow extends PartnershipInputs {
+  /* The partner's basis and column (c): waits for an answer, or a gap (basisLimit.ts, 8990-F30). */
+  basisHold?: BasisHold;
   /* Column (d) waits on the answer whether the partnership is exempt this year (8990-F7). */
   exemptUnknown?: boolean;
   /* The columns the K-1 prints as STMT (law audit 8990-F19); absent with none. */
