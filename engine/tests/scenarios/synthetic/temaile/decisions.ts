@@ -14,7 +14,7 @@ export const temaileDecisions: AIDecisionRow[] = [
   dec(
     "decisions.scope.has_reportable_sales",
     false,
-    "No sales of her own. The section 904(f)(3) gain on her contribution is left out of this scenario (README.md).",
+    "No sales of capital assets. The section 904(f)(3) gain on her contribution is a Form 4797 sale (README.md).",
   ),
   dec("decisions.itemize_vs_standard", "standard", "No itemized deductions."),
   dec("decisions.scope.must_file_ca_540", false, "Full-year Texas resident."),

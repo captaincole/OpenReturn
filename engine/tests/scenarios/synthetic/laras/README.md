@@ -4,9 +4,9 @@ Laras Corrigan is single and lives in Tampa, Florida. Every name, number and amo
 
 She is an export sales director with one W-2. A mutual fund paid her $1,420 of dividends with $42.30 of foreign tax, so the election applies and the credit goes on Schedule 3 line 1 with no Form 1116. She takes the standard deduction. The return is federal only: Florida has no income tax.
 
-She reports for three entities: Harborlight Trading Ltd, a foreign corporation she controls (a CFC); Dunmore Logistics Partners LP, a partnership she is a partner in; and her grantor trust. They have operations in Saudi Arabia, Qatar and Kuwait (line 8), Oman (line 9) and Azerbaijan (line 10). Harborlight and Dunmore got boycott requests, and Harborlight made two agreements. She owns IC-DISC stock, and she controls another corporation that cooperated with a boycott. Her answers are one stated fact, `international_boycott.report`. The scenario does not file the Forms 5471 and 8865 that such a person would also file.
+She reports for three entities: Harborlight Trading Ltd, a foreign corporation she owns 20% of (not a CFC: United States shareholders own no more than half of it); Dunmore Logistics Partners LP, a partnership she is a partner in; and her grantor trust. They have operations in Saudi Arabia, Qatar and Kuwait (line 8), Oman (line 9) and Azerbaijan (line 10). Harborlight and Dunmore got boycott requests, and Harborlight made two agreements. She owns no IC-DISC stock, and she controls another corporation that cooperated with a boycott. Her answers are one stated fact, `international_boycott.report`. The scenario does not file the Forms 5471 and 8865 that such a person would also file.
 
-The scenario covers every line of Form 5713 that an individual fills: the header, line 1, lines 6a to 6c, line 7, all three Part I tables, lines 11 and 12, and Part II. Form 5713 sends no amount to another form; Schedules A, B and C (Form 5713) figure the loss of tax benefits. Her agreements reduce the $42 credit (`irs-1116-inst-2025::sec::line-12-2::b04`), but she states no method (`international_boycott.loss_method`, the factor of Schedule A or the amounts of Schedule B). So Schedules B and C file with every line blank, the method is her one missing answer, and Schedule 3 line 1 is a named gap until she states it. Schedule 3 lines 1 and 8 and Form 1040 lines 20 and 21 print blank, and lines 22 to 37 are not locked.
+The scenario covers every line of Form 5713 that an individual fills: the header, line 1, line 6a, line 7, all three Part I tables, lines 11 and 12, and Part II. Lines 6b and 6c are blank: while her method waits, a CFC or IC-DISC stock makes Form 1040 line 3b and Schedule 1 line 8n a gap (the engine cannot add their boycott income), so the story has neither (changed 2026-12-09; before, Harborlight was a CFC with an $18,412.60 earnings share and she had a $2,750.40 IC-DISC share). Form 5713 sends no amount to another form; Schedules A, B and C (Form 5713) figure the loss of tax benefits. Her agreements reduce the $42 credit (`irs-1116-inst-2025::sec::line-12-2::b04`), but she states no method (`international_boycott.loss_method`, the factor of Schedule A or the amounts of Schedule B). So Schedules B and C file with every line blank, the method is her one missing answer, and Schedule 3 line 1 is a named gap until she states it. Schedule 3 lines 1 and 8 and Form 1040 lines 20 and 21 print blank, and lines 22 to 37 are not locked.
 
 Forms that file: Form 1040, Schedule 3, Form 5713, Schedules B and C (Form 5713) with only their header while the method waits, Schedule 2 and Form 6251. The scenario tests all but Schedules B and C.
 
@@ -16,7 +16,7 @@ Forms that file: Form 1040, Schedule 3, Form 5713, Schedules B and C (Form 5713)
 | --- | --- |
 | W-2, Gulfline Marine Supply | box 1 $148,000, box 2 $24,600 |
 | 1099-DIV, Tidewater International Equity Fund | box 1a $1,420, box 1b $1,100, box 7 $42.30 |
-| Boycott report (stated) | 3 entities, 6 operations, 5 request items; CFC earnings share $18,412.60; IC-DISC deferral share $2,750.40; e-filed |
+| Boycott report (stated) | 3 entities (no CFC), 6 operations, 5 request items; no IC-DISC stock; e-filed |
 
 ## Hand check
 
@@ -29,10 +29,10 @@ Forms that file: Form 1040, Schedule 3, Form 5713, Schedules B and C (Form 5713)
 | 5713 header | calendar year 2025; name, SSN, address; "e-file" | January 1, 25, December 31, 25 |
 | 5713 line 1 | 1040 line 11a | 149,420 |
 | 5713 line 6a | the election's credit (no Form 1116) | 42 |
-| 5713 line 6b | 18,412.60, rounded; a CFC on line 7b | 18,413 |
-| 5713 line 6c | 2,750.40, rounded; IC-DISC stock on line 7c | 2,750 |
-| 5713 lines 7a, 7b, 7g, 7h | a CFC, a trust and a partnership with operations | Yes |
-| 5713 lines 7c, 7d, 7e and its second question | stated; the credit is claimed | Yes |
+| 5713 lines 6b, 6c | no CFC (line 7b); no IC-DISC stock (line 7c) | blank |
+| 5713 lines 7a, 7g, 7h | a foreign corporation, a trust and a partnership with operations | Yes |
+| 5713 lines 7d, 7e and its second question | stated; the credit is claimed | Yes |
+| 5713 lines 7b, 7c | no CFC; no IC-DISC stock | No (gap: the PDF has no reachable No box) |
 | 5713 lines 7f, 7i, 7j | an individual; no Form 8873 | No (gap: the PDF has no reachable No box) |
 | 5713 line 8 rows a, b, c | Saudi Arabia (two operations, one row), Qatar, Kuwait | 3 rows |
 | 5713 line 9 row a, line 10 row a | Oman; Azerbaijan | 1 row each |

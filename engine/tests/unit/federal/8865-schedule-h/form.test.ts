@@ -8,6 +8,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm } from "../../../../src/engine.js";
 import {
+  isBusinessPropertySaleFactKey,
   makeBusinessPropertySaleFactKey,
   makeForeignPartnershipFactKey,
   makeForeignPartnershipScheduleGKey,
@@ -178,6 +179,9 @@ function withScheduleG(value: ForeignPartnershipScheduleGFactValue | undefined) 
 
 const GAP = { ok: false, unsupported: true };
 
+const withoutSales = (facts: TaxFactRow[]): TaxFactRow[] =>
+  facts.filter((fact) => !isBusinessPropertySaleFactKey(fact.key));
+
 describe("Column (a) from Schedule G (schedule-h-form-8865-acceleration::b01)", () => {
   it("each event's property prints its Schedule G line, a line of the attached statement too", () => {
     const run = evaluate(base.facts);
@@ -323,7 +327,19 @@ describe("Schedule H rows", () => {
 
 describe("Schedule H recognized gain guard on Form 1040 (8865-schedule-h-F1)", () => {
   it("unlinked positive recognized gain in Part I or Part V guards Form 1040 line 9 and propagates behindGap", () => {
-    const run = evaluate(base.facts);
+    /* bruan names a sale on each event and states the sales; this taxpayer has neither. */
+    const unlinkedEvents: ForeignPartnershipScheduleHFactValue = {
+      ...halvrenEvents,
+      accelerationEvents: halvrenEvents.accelerationEvents?.map((event) => ({
+        ...event,
+        reportedOnSaleKey: undefined,
+      })),
+      section367Transfers: halvrenEvents.section367Transfers?.map((transfer) => ({
+        ...transfer,
+        reportedOnSaleKey: undefined,
+      })),
+    };
+    const run = evaluate([...withoutSales(otherFacts), scheduleH(unlinkedEvents)]);
     const line9 = run.result.forms
       .get("form-1040")
       ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
@@ -333,7 +349,7 @@ describe("Schedule H recognized gain guard on Form 1040 (8865-schedule-h-F1)", (
       ?.fields.find((each) => each.fieldId === "form-1040.line.11a")?.result;
     expect(line11a).toMatchObject({ ok: false, behindGap: { fieldId: "form-1040.line.9" } });
     // Other unrelated forms keep their values.
-    const without = evaluate(noEventFacts);
+    const without = evaluate(withoutSales(noEventFacts));
     for (const formId of ["form-8865", "schedule-2", "form-8959"]) {
       expect(run.valuesOf(formId)).toEqual(without.valuesOf(formId));
     }

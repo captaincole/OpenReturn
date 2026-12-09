@@ -3,13 +3,17 @@
  * files her own return with one W-2. The return also carries her answers
  * about Aldenmoor Optik GmbH & Co. KG, a made-up German partnership she
  * contributed property to in 2025, so that her Schedule O (Form 8865) prints
- * with nearly every line filled. No amount of Schedule O reaches her own forms.
+ * with nearly every line filled. One amount of Schedule O reaches her own
+ * forms: the section 904(f)(3) gain on the grinder, through its Form 4797 sale.
  */
 
 import {
+  NO_BUSINESS,
+  makeBusinessPropertySaleFactKey,
   makeForeignPartnershipFactKey,
   makeForeignPartnershipTransferKey,
   makeW2FactKey,
+  type BusinessPropertySaleFactValue,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipTransferFactValue,
   type W2FactValue,
@@ -110,6 +114,31 @@ const aldenmoor: ForeignPartnershipFactValue = {
 };
 
 /*
+ * The section 904(f)(3) gain on the grinder (README.md). Contributing it is a
+ * disposition, and section 904(f)(3) deems $40,000 of its $85,000 built-in
+ * gain recognized, "the same characterization it would have had if the
+ * taxpayer had sold or exchanged the property" (usc-26-2025::sec::s904::f-3-B).
+ * A sale of equipment used in a business is a Form 4797 sale; its
+ * depreciation ($90,000) covers the whole gain, so all of it is section 1245
+ * recapture, ordinary income. Line 20 is the adjusted basis plus the gain
+ * deemed recognized, so the form reports the $40,000 and no more. No
+ * Schedule C business on this return used the grinder in 2025: a local
+ * manager ran the branch, and she did not work in it.
+ */
+const GRINDER_SALE_KEY = makeBusinessPropertySaleFactKey("cnc-grinder");
+
+const grinderSale: BusinessPropertySaleFactValue = {
+  description: "CNC lens grinder (section 904(f)(3))",
+  kind: "section_1245",
+  dateAcquired: "2021-04-12",
+  dateSold: "2025-03-28",
+  grossSalesPrice: 135000,
+  costOrOtherBasis: 185000,
+  depreciationAllowed: 90000,
+  businessId: NO_BUSINESS,
+};
+
+/*
  * Schedule O (made up). Part I amounts are U.S. dollars on the date of the
  * transfer; Part II amounts are the partnership's, in euros.
  */
@@ -158,6 +187,7 @@ const scheduleO: ForeignPartnershipTransferFactValue = {
       recoveryPeriod: "7 years",
       section704cMethod: "remedial",
       usedPredominantlyAbroad: true,
+      reportedOnSaleKey: GRINDER_SALE_KEY,
     },
     {
       kind: "tangible_business_property",
@@ -251,5 +281,11 @@ export const temaileFacts: TaxFactRow[] = [
     makeForeignPartnershipTransferKey("aldenmoor"),
     scheduleO,
     "Stated by Temaile from her contribution records and the partnership's 2025 statement of dispositions.",
+  ),
+  fact(
+    "other",
+    GRINDER_SALE_KEY,
+    grinderSale,
+    "Stated by Temaile from her branch's depreciation records and her overall foreign loss account.",
   ),
 ];

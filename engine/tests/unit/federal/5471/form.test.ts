@@ -24,8 +24,10 @@ import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { aeldraScenario as base } from "../../../scenarios/synthetic/aeldra/index.js";
-import { falionScenario } from "../../../scenarios/synthetic/falion/index.js";
-import { marillinScenario } from "../../../scenarios/synthetic/marillin/index.js";
+import {
+  falionWithBoycottIncome,
+  marillinWithBoycottIncome,
+} from "../5713-schedule-c/boycottIncomeFacts.js";
 
 const CORRIB = makeForeignCorporationFactKey("corrib-outdoor-supply");
 const CORRIB_FORM_8992_ROW = makeCfcTestedItemFactKey("corrib-outdoor-supply");
@@ -710,7 +712,7 @@ describe("Schedule C functional currency column under DASTM (5471-F9)", () => {
 
 describe("Form 5713 Schedule C CFC international boycott subpart F guard (5471-F27)", () => {
   const falionBoycottFacts = (taxEffect?: Record<string, unknown>) =>
-    falionScenario.facts
+    falionWithBoycottIncome.facts
       .filter((fact) => fact.key.startsWith("international_boycott."))
       .map((fact) =>
         taxEffect !== undefined && fact.key === INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY
@@ -719,7 +721,7 @@ describe("Form 5713 Schedule C CFC international boycott subpart F guard (5471-F
       );
 
   const marillinBoycottFacts = () =>
-    marillinScenario.facts.filter((fact) => fact.key.startsWith("international_boycott."));
+    marillinWithBoycottIncome.facts.filter((fact) => fact.key.startsWith("international_boycott."));
 
   it("guards Schedule I line 1h, line 8n, and Schedule 1 fallback when Form 5713 Schedule C has CFC boycott income (factor method)", () => {
     const no8992 = [...base.decisions, decision("decisions.scope.must_file_8992", false)];

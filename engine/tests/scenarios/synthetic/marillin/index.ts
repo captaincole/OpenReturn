@@ -1,6 +1,6 @@
 /*
  * A made-up single filer in Nevada (README.md): Iraqi tax on wages, his own
- * boycott agreement and his controlled foreign corporation's, and IC-DISC
+ * boycott agreement and his controlled foreign corporation's, and no IC-DISC
  * stock. Schedule B (Form 5713) attributes taxes and income to the boycott
  * operations, and Schedule C takes its totals: Form 1116 line 12 and Schedule
  * 3 line 1. Federal only.

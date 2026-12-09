@@ -33,6 +33,11 @@ import { larasScenario as laras } from "../../../scenarios/synthetic/laras/index
 import { marillinScenario as marillin } from "../../../scenarios/synthetic/marillin/index.js";
 import { sylvaseScenario as sylvase } from "../../../scenarios/synthetic/sylvase/index.js";
 import type { Scenario } from "../../../types.js";
+import {
+  falionWithBoycottIncome,
+  larasWithBoycottIncome,
+  marillinWithBoycottIncome,
+} from "./boycottIncomeFacts.js";
 
 const FORM = "form-5713-schedule-c";
 
@@ -264,7 +269,7 @@ describe("Form 1116 and Schedule 3 line 1 take the reduction", () => {
   });
 
   it("the attributable method: line 12 takes Schedule B line o, column (4), and line 34 stays blank", () => {
-    const full = evaluate(marillin, marillin.facts);
+    const full = evaluate(marillin, marillinWithBoycottIncome.facts);
     expect(full.value("form-5713-schedule-b.0.line.o_col_4")).toBe(2600);
     expect(full.value(`${FORM}.0.line.2b_specifically_attributable_amount`)).toBe(2600);
     expect(full.value(`${FORM}.0.line.3b_specifically_attributable_amount`)).toBe(7400);
@@ -436,12 +441,12 @@ describe("lines an individual leaves blank", () => {
 
 describe("Schedule C (Form 5713) law-audit fixes (F3, F4, F5, F7)", () => {
   it("5713-schedule-c-F3: guards Schedule 1 line 8n even when Form 5471 is not filed", () => {
-    const runFalion = evaluate(falion, falion.facts);
+    const runFalion = evaluate(falion, falionWithBoycottIncome.facts);
     expect(runFalion.files("form-5471")).toBe(false);
     expect(runFalion.files("schedule-1")).toBe(true);
     expect(runFalion.reason("schedule-1.0.line.8n")).toContain("subpart F");
 
-    const runMarillin = evaluate(marillin, marillin.facts);
+    const runMarillin = evaluate(marillin, marillinWithBoycottIncome.facts);
     expect(runMarillin.files("form-5471")).toBe(false);
     expect(runMarillin.files("schedule-1")).toBe(true);
     expect(runMarillin.reason("schedule-1.0.line.8n")).toContain("subpart F");
@@ -449,7 +454,7 @@ describe("Schedule C (Form 5713) law-audit fixes (F3, F4, F5, F7)", () => {
     // $0 CFC boycott income does not trigger Schedule 1 or guard line 8n
     const zeroCfc = evaluate(
       falion,
-      factsWith(falion, INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY, {
+      factsWith(falionWithBoycottIncome, INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY, {
         cfcTotalIncomeShare: 10000,
         cfcIncludedIncomeShare: 10000,
       }),
@@ -458,13 +463,13 @@ describe("Schedule C (Form 5713) law-audit fixes (F3, F4, F5, F7)", () => {
   });
 
   it("5713-schedule-c-F4: guards Form 1040 line 3b when Schedule C line 4a(3)/4b is > 0 or waiting", () => {
-    const runFalion = evaluate(falion, falion.facts);
+    const runFalion = evaluate(falion, falionWithBoycottIncome.facts);
     expect(runFalion.reason("form-1040.line.3b")).toContain("IC-DISC");
 
-    const runMarillin = evaluate(marillin, marillin.facts);
+    const runMarillin = evaluate(marillin, marillinWithBoycottIncome.facts);
     expect(runMarillin.reason("form-1040.line.3b")).toContain("IC-DISC");
 
-    const runLaras = evaluate(laras, laras.facts);
+    const runLaras = evaluate(laras, larasWithBoycottIncome.facts);
     expect(runLaras.reason("form-1040.line.3b")).toContain("IC-DISC");
 
     // Sylvase owns no IC-DISC stock: line 3b is unguarded
@@ -474,12 +479,12 @@ describe("Schedule C (Form 5713) law-audit fixes (F3, F4, F5, F7)", () => {
 
     // $0 IC-DISC deferral share (line 4a(3) = 0): line 3b is unguarded
     const report = valueOf(
-      falion,
+      falionWithBoycottIncome,
       INTERNATIONAL_BOYCOTT_REPORT_KEY,
     ) as InternationalBoycottReportValue;
     const zeroDisc = evaluate(
       falion,
-      factsWith(falion, INTERNATIONAL_BOYCOTT_REPORT_KEY, {
+      factsWith(falionWithBoycottIncome, INTERNATIONAL_BOYCOTT_REPORT_KEY, {
         ...report,
         icDiscDeferralShare: 0,
       }),

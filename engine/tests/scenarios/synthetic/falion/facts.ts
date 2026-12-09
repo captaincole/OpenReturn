@@ -81,15 +81,14 @@ const germanTax: StatedForeignTaxValue = {
 
 /*
  * The boycott report. Her controlled foreign corporation sells drilling parts
- * in Qatar and Kuwait; it got requests in Qatar and agreed to one. She owns
- * stock of an IC-DISC.
+ * in Qatar and Kuwait; it got requests in Qatar and agreed to one. It had no
+ * income in 2025, so her share of its earnings is 0. She owns no IC-DISC stock.
  */
 export const falionReport: InternationalBoycottReportValue = {
   serviceCenter: "e-file",
-  ownsIcDiscStock: true,
-  icDiscDeferralShare: 3640.5,
+  ownsIcDiscStock: false,
   controlsCorporation: false,
-  cfcEarningsShare: 22500,
+  cfcEarningsShare: 0,
   entities: [
     {
       id: "gulfstar",
@@ -155,11 +154,11 @@ export const falionFactor: InternationalBoycottFactorValue = {
 
 /*
  * Schedule C (Form 5713) line 3a: the CFC income shares are her Form 5471
- * figures, stated until that form has rules.
+ * figures, stated until that form has rules. Gulfstar had no income in 2025.
  */
 export const falionTaxEffect: InternationalBoycottTaxEffectValue = {
-  cfcTotalIncomeShare: 31800.4,
-  cfcIncludedIncomeShare: 9300,
+  cfcTotalIncomeShare: 0,
+  cfcIncludedIncomeShare: 0,
 };
 
 const idFact = (suffix: string, value: string) =>

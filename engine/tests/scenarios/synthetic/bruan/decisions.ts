@@ -11,7 +11,11 @@ export const bruanDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the single threshold."),
   dec("decisions.scope.filing_status", "single", "Not married at the end of 2025."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
-  dec("decisions.scope.has_reportable_sales", false, "No sales of his own stock or property."),
+  dec(
+    "decisions.scope.has_reportable_sales",
+    false,
+    "No sales of capital assets; the section 721(c) gains are Form 4797 sales (README.md).",
+  ),
   dec("decisions.itemize_vs_standard", "standard", "No itemized deductions."),
   dec("decisions.scope.must_file_ca_540", false, "Full-year Nevada resident."),
   dec("decisions.scope.ca_residency", "non_resident", "Lived in Reno, NV all of 2025."),
