@@ -7,8 +7,10 @@
 
 import { makeBusinessFactKey, type BusinessFactValue } from "../../facts/kinds/business.js";
 import {
+  partOf,
   readBusinessInterestLimitFact,
   type BusinessInterestLimitFactValue,
+  type BusinessInterestPart,
 } from "../../facts/kinds/businessInterestLimit.js";
 import {
   NO_BUSINESS,
@@ -181,6 +183,21 @@ function propertySaleGap(
   return unanswered ? "waits" : undefined;
 }
 
+/*
+ * A business the floor plan interest or the business interest income names
+ * that is not a Schedule C business on this return (a spouse's on a separate
+ * return, or a key that changed): lines 4 and 23 leave it out, and Part I
+ * cannot tell where its amount belongs (law audit 8990-F25).
+ */
+function strayBusinessKey(
+  answers: BusinessInterestLimitFactValue,
+  businesses: Business[],
+): string | undefined {
+  const keys = new Set(businesses.map((business) => business.key));
+  const parts = [...(answers.floorPlanInterest ?? []), ...(answers.businessInterestIncome ?? [])];
+  return parts.find((part) => part.amount > 0 && !keys.has(part.businessKey))?.businessKey;
+}
+
 /* Part I for a taxpayer subject to the limit. */
 function partIOf(
   businesses: Business[],
@@ -197,6 +214,12 @@ function partIOf(
     return {
       kind: "gap",
       reason: `A K-1 prints a section 163(j) amount as STMT (${base.statementOnlyKeys.join(", ")}): the amount is not known.`,
+    };
+  const stray = strayBusinessKey(answers, businesses);
+  if (stray !== undefined)
+    return {
+      kind: "gap",
+      reason: `The answers give floor plan interest or business interest income to ${stray}, which is not a Schedule C business on this return.`,
     };
   const returnGap = returnLevelGap(facts);
   if (returnGap) return { kind: "gap", reason: returnGap };
@@ -283,9 +306,9 @@ export function businessInterestFigures(
       roundDollars(business.expenses?.mortgageInterest),
       roundDollars(business.expenses?.otherInterest),
     );
-  const floorPlan = roundDollars(
-    sum(...(answers?.floorPlanInterest ?? []).map((part) => part.amount)),
-  );
+  const onReturn = (parts: BusinessInterestPart[] | undefined) =>
+    roundDollars(sum(...businesses.map(({ key }) => partOf(parts, key))));
+  const floorPlan = onReturn(answers?.floorPlanInterest);
   const base: Omit<BusinessInterestFigures, "partI"> = {
     answers,
     answersMalformed: malformed,
@@ -299,9 +322,7 @@ export function businessInterestFigures(
     line1: 0,
     line2: stated(answers?.priorYearCarryforward),
     line4: floorPlan,
-    line23: roundDollars(
-      sum(...(answers?.businessInterestIncome ?? []).map((part) => part.amount)),
-    ),
+    line23: onReturn(answers?.businessInterestIncome),
     treatedAsPaid: sum(...k1.scheduleA.map(({ row }) => row.treatedAsPaid)),
     excessTaxableIncome: sum(
       ...k1.scheduleA.map(({ row }) => row.excessTaxableIncome),
