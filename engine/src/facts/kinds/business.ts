@@ -207,6 +207,13 @@ export interface BusinessFactValue {
   allInvestmentAtRisk?: boolean;
   /* Form 6198's amounts at risk, asked for a loss with box 32b (atRisk.ts). */
   atRisk?: AtRiskAmounts;
+  /*
+   * Section 199A qualified trade or business: absent or true means it counts
+   * toward QBI; false excludes a Schedule C activity that is not a qualified
+   * trade or business (e.g., services performed as an employee/public official
+   * under IRC § 199A(d)(1)(B), § 3401(c), Treas. Reg. § 1.199A-5(d)).
+   */
+  qualifiedBusiness?: boolean;
   /* Form 8995-A: a specified service trade or business. */
   specifiedService?: boolean;
   /* Form 8995-A line 4: W-2 wages the business paid its employees (their Forms W-2). */
@@ -351,6 +358,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     isOptionalBoolean(fields.allInvestmentAtRisk) &&
     isAtRiskAmounts(fields.atRisk) &&
     isOptionalText(fields.otherAccountingMethod) &&
+    isOptionalBoolean(fields.qualifiedBusiness) &&
     isOptionalBoolean(fields.filedRequired1099) &&
     isBusinessCostOfGoodsSold(fields.costOfGoodsSold)
   );
