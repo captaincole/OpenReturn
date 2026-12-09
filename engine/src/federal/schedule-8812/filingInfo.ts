@@ -9,6 +9,7 @@ import type { Form8396FilingInfo } from "../8396/filingInfo.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
 import type { EicLineSlot } from "../schedule-eic/eicAnswers.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
+import type { Schedule8812EarnedIncomeParts } from "./earnedIncome.js";
 import type { RrtaInfo } from "./rrta.js";
 
 /*
@@ -51,4 +52,6 @@ export interface Schedule8812FilingInfo
   schedule8812MedicareTaxWithheld?: Money;
   /** Lines 2a, 20 Next and 21: a bona fide resident of Puerto Rico; undefined without one. */
   puertoRicoResidence?: PuertoRicoResidence;
+  /** Line 18a: Earned Income Worksheet lines 2a–2c from facts (earnedIncome.ts). */
+  schedule8812EarnedIncome?: Schedule8812EarnedIncomeParts;
 }

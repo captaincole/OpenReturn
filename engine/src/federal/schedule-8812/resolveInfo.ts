@@ -18,6 +18,7 @@ import {
 } from "../../facts/index.js";
 import { sum, type Money } from "../../money.js";
 import { factsInCategory, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { resolveSchedule8812EarnedIncome } from "./earnedIncome.js";
 import type { DependentRow, Schedule8812FilingInfo } from "./filingInfo.js";
 import { ct2TaxesStated, railroadTier1Of } from "./rrta.js";
 
@@ -113,6 +114,7 @@ export function resolveSchedule8812Info(inputs: ResolverInputs): Schedule8812Fil
     },
     puertoRicoResidence: puertoRico,
     schedule8812EmployeeRepresentative: representative,
+    schedule8812EarnedIncome: resolveSchedule8812EarnedIncome(inputs),
     dependents,
     childTaxCreditCount: undecided.length > 0 ? undefined : childTaxCreditCount,
     otherDependentCount: undecided.length > 0 ? undefined : otherDependentCount,

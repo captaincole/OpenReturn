@@ -6,11 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import {
-  DC_HOMEBUYER_CREDIT_KEYS,
-  makeBusinessFactKey,
-  type BusinessFactValue,
-} from "../../../../src/facts/index.js";
+import { DC_HOMEBUYER_CREDIT_KEYS, OTHER_INCOME_KEYS } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
@@ -71,22 +67,14 @@ const LINE_13 = "0.line.13_credit_limit_worksheet_a";
 const LINE_14 = "0.line.14_child_tax_credit_and_other_dependents";
 const WORKSHEET_2 = "0.worksheet.2_total_other_credits";
 
-const consultingBusiness: TaxFactRow = {
-  id: "f-business-consulting",
+/* Excluded Medicaid waiver payments on Schedule 1 line 8s make Schedule 8812 earned income unsupported. */
+const medicaidWaiverGap: TaxFactRow = {
+  id: "f-medicaid-waiver",
   userId: base.userId,
   taxYear: base.taxYear,
-  category: "self_employment",
-  key: makeBusinessFactKey("consulting"),
-  value: {
-    owner: "taxpayer",
-    activity: "Marine engineering consulting",
-    accountingMethod: "cash",
-    materiallyParticipated: true,
-    startedThisYear: false,
-    paymentsRequire1099: false,
-    sellsGoods: false,
-    grossReceipts: 2000,
-  } satisfies BusinessFactValue,
+  category: "other_income",
+  key: OTHER_INCOME_KEYS.medicaidWaiverInW2Box1,
+  value: 1000,
   sourceNote: "test",
   createdAt: "2026-11-26T00:00:00Z",
 };
@@ -205,7 +193,7 @@ describe("no Form 8859 facts, nothing changes", () => {
 
 describe("Schedule 8812 line 13 when Form 8859 tax liability limit is unsupported (8859-F1)", () => {
   it("guards Schedule 8812 lines 13-14 and Form 1040 line 19 behind Schedule 3 line 6h when carryforward is stated", () => {
-    const run = evaluate([...base.facts, consultingBusiness]);
+    const run = evaluate([...base.facts, medicaidWaiverGap]);
     expect(run.files("form-8859")).toBe(true);
     expect(run.value("form-8859", "0.line.1_credit_carryforward_from_2024")).toBe(3800);
     for (const id of [
@@ -230,7 +218,7 @@ describe("Schedule 8812 line 13 when Form 8859 tax liability limit is unsupporte
 
   it("guards Schedule 8812 lines 13-14 and Form 1040 line 19 when must_file_8859 is true with no carryforward recorded", () => {
     const run = evaluate(
-      [...withoutCarry, consultingBusiness],
+      [...withoutCarry, medicaidWaiverGap],
       withDecision("decisions.scope.must_file_8859", true),
     );
     expect(run.files("form-8859")).toBe(true);

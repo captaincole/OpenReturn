@@ -3,11 +3,12 @@ import { evaluateScenario } from "../../src";
 import {
   EIC_KEYS,
   FORM_8862_KEYS,
+  OTHER_INCOME_KEYS,
   makeBusinessFactKey,
   makeDependentFactKey,
 } from "../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../src/facts/rows";
-import { SELF_EMPLOYED_EARNED_INCOME } from "../../src/federal/schedule-8812/earnedIncomeGap.js";
+import { MEDICAID_WAIVER_CHOICE_GAP } from "../../src/federal/schedule-eic/outcome.js";
 import { decisionRow } from "../helpers/fixtureBuilders.js";
 import { tcbUs002Scenario as base } from "../scenarios/tcb-us-002/index.js";
 
@@ -140,15 +141,33 @@ describe("Form 1040 line 32", () => {
     expect(result.form1040("line.35a")).toBeUndefined();
   });
 
-  it("is unsupported when Schedule 8812 line 18a is a self-employment gap; lines 33–35a wait", () => {
+  it("computes ACTC and line 32 with a Schedule C business via the Earned Income Worksheet", () => {
     const result = evaluate([...withNephews(base.facts, 3), business]);
     expect(result.form1040("line.27a")).toBeTypeOf("number");
+    expect(result.schedule8812("1.line.18a_earned_income")).toBe(31_070 + 5_000 - 353);
+    expect(result.form1040("line.28")).toBeTypeOf("number");
+    expect(result.form1040("line.32")).toBe(
+      (result.form1040("line.27a") as number) + (result.form1040("line.28") as number),
+    );
+    expect(result.form1040("line.35a")).toBeTypeOf("number");
+  });
+
+  it("is unsupported when Schedule 8812 line 18a hits a Medicaid waiver gap; lines 33–35a wait", () => {
+    // $65,000 wages exceeds the 3-child EIC limit ($61,555), so EIC is none while Part II-A opens.
+    const medicaidWaiver: TaxFactRow = {
+      ...base.facts[0]!,
+      id: "f-medicaid-waiver",
+      category: "other",
+      key: OTHER_INCOME_KEYS.medicaidWaiverInW2Box1,
+      value: 1_000,
+    };
+    const result = evaluate([...withNephews(withWages(base.facts, 65_000), 3), medicaidWaiver]);
     expect(result.schedule8812("1.line.16a_line12_minus_line14")).toBeTypeOf("number");
     expect(result.form1040("line.28")).toBeUndefined();
     expect(result.form1040Result("line.32")).toEqual({
       ok: false,
       unsupported: true,
-      reason: SELF_EMPLOYED_EARNED_INCOME,
+      reason: MEDICAID_WAIVER_CHOICE_GAP,
     });
     const line33 = result.form1040Result("line.33");
     expect(line33?.ok).toBe(false);

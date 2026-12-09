@@ -16,6 +16,7 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import {
@@ -23,7 +24,7 @@ import {
   MEDICAID_WAIVER_CHOICE_GAP,
   type EicOutcomeInfo,
 } from "../schedule-eic/outcome.js";
-import { SELF_EMPLOYED_EARNED_INCOME, selfEmployedForLine18a } from "./earnedIncomeGap.js";
+import { scheduleSEGapsForLine18a, selfEmployedForLine18a } from "./earnedIncomeGap.js";
 import type { Schedule8812FilingInfo } from "./filingInfo.js";
 import { bonaFidePuertoRicoResident, puertoRicoWithheldTaxes } from "./puertoRico.js";
 import { tier1RailroadTaxes, type RrtaInfo } from "./rrta.js";
@@ -34,7 +35,10 @@ export type WorksheetBInfo = EicOutcomeInfo &
   RrtaInfo &
   Pick<
     Schedule8812FilingInfo,
-    "w2SocialSecurityTaxWithheld" | "schedule8812MedicareTaxWithheld" | "puertoRicoResidence"
+    | "w2SocialSecurityTaxWithheld"
+    | "schedule8812MedicareTaxWithheld"
+    | "puertoRicoResidence"
+    | "schedule8812EarnedIncome"
   >;
 
 // Line 2 and Schedule 8812 line 16b: "× $1,700" for each qualifying child.
@@ -47,20 +51,73 @@ export const EARNED_INCOME_RATE = 0.15;
 export const PART_II_B_MINIMUM = 5_100;
 
 /*
- * Line 3 and Schedule 8812 line 18a, the Earned Income Chart
- * (irs-1040s8-inst-2025::sec::earned-income-chart-line-18a::b01): with no
- * self-employment, Form 1040 line 1z plus all nontaxable combat pay, less
- * Medicaid waiver payments unless the filer chooses to include them (Step 5
- * line 2): no fact holds the choice, so a Schedule 1 line 8s amount is a gap.
- * With a business or Schedule SE the worksheets differ and are not drafted:
- * unsupported.
+ * Line 2d & 2e of the Earned Income Worksheet: when any spouse used the farm
+ * optional method (Schedule SE line 15), line 2e is min(line 2c, line 2d) for a
+ * profit, or line 2c for a loss (irs-1040s8-inst-2025::sec::earned-income-worksheet::b03).
+ */
+function farmEarnedIncome(line2c: number, info: WorksheetBInfo): number | Unsupported {
+  const people = info.scheduleSEPeople ?? [];
+  let line2d = 0;
+  let usedFarmOptional = false;
+  for (const person of people) {
+    const value = person.lines["1.line.15"];
+    if (isUnsupported(value)) return value;
+    if (typeof value === "number") {
+      usedFarmOptional = true;
+      line2d += value;
+    }
+  }
+  if (!usedFarmOptional) return line2c;
+  return line2c > 0 ? Math.min(line2c, line2d) : line2c;
+}
+
+/*
+ * Line 3 and Schedule 8812 line 18a, the Earned Income Worksheet
+ * (irs-1040s8-inst-2025::sec::earned-income-worksheet::b01–b04):
+ * - Lines 1a–1b: Form 1040 line 1z + nontaxable combat pay.
+ * - Lines 2a–2e (when filing Schedule C, F, or SE): statutory employee income,
+ *   Schedule C line 31, and Schedule F line 34 (capped by Schedule SE line 15
+ *   under the farm optional method when profitable).
+ * - Line 3: combine 1a, 1b, 2a, 2b, 2e; if 0 or less, stop and enter 0.
+ * - Lines 4–7: subtract Medicaid waiver payments (gap when > 0) and Schedule 1
+ *   line 15 (deductible part of SE tax).
  */
 export function earnedIncome(form: Lines, info: WorksheetBInfo): number | Unsupported | undefined {
-  if (selfEmployedForLine18a(form, info)) return unsupported(SELF_EMPLOYED_EARNED_INCOME);
+  const parts = info.schedule8812EarnedIncome;
+  if (parts?.gap !== undefined) return unsupported(parts.gap);
+  if (parts?.waits === true) return undefined;
+  const selfEmployed = selfEmployedForLine18a(form, info);
+  if (!selfEmployed && sum(form["schedule-1.0.line.8s"]) > 0) {
+    return unsupported(MEDICAID_WAIVER_CHOICE_GAP);
+  }
+  const line1a = numberOrBlank(form["form-1040.line.1z"]);
+  if (line1a === undefined) return undefined;
+  const line1b = roundDollars(info.w2NontaxableCombatPay ?? 0);
+  if (!selfEmployed) return atLeast(0, sum(line1a, line1b));
+  const seGap = scheduleSEGapsForLine18a(info);
+  if (seGap !== undefined) return unsupported(seGap);
+  const line2a = parts?.statutoryEmployeeIncome ?? 0;
+  const line2b =
+    parts !== undefined
+      ? (parts.businessNetProfit ?? 0)
+      : (numberOrBlank(form["schedule-c.0.line.31"]) ?? 0);
+  const line2c = parts?.farmNetProfit ?? 0;
+  const line2e = farmEarnedIncome(line2c, info);
+  if (isUnsupported(line2e)) return line2e;
+  const line3 = sum(line1a, line1b, line2a, line2b, line2e);
+  if (line3 <= 0) return 0;
   if (sum(form["schedule-1.0.line.8s"]) > 0) return unsupported(MEDICAID_WAIVER_CHOICE_GAP);
-  const line1z = numberOrBlank(form["form-1040.line.1z"]);
-  if (line1z === undefined) return undefined;
-  return atLeast(0, sum(line1z, roundDollars(info.w2NontaxableCombatPay)));
+  const seFiles = info.mustFile?.["schedule-se"]?.value;
+  let line5: number | undefined;
+  if (seFiles === false) {
+    line5 = 0;
+  } else if (seFiles === true) {
+    line5 = numberOrBlank(form["schedule-1.1.line.15"]);
+  } else if (numberOrBlank(form["schedule-1.1.line.15"]) !== undefined) {
+    line5 = numberOrBlank(form["schedule-1.1.line.15"]);
+  }
+  if (line5 === undefined) return undefined;
+  return atLeast(0, line3 - line5);
 }
 
 // Lines 4 and 5 (Schedule 8812 lines 19 and 20): 15% of earned income over $2,500; "No ... enter -0-".

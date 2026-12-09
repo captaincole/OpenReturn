@@ -191,11 +191,12 @@ describe("Schedule 8812 line 24", () => {
     expect(line27).not.toHaveProperty("unsupported", true);
   });
 
-  it("makes line 18a unsupported for a filer with a business", () => {
+  it("computes line 18a from the Earned Income Worksheet for a filer with a business", () => {
     const result = evaluate({ nephews: 3, eic: "allowed", business: true });
+    // W-2 ($30,000) + Schedule C net profit ($6,141) - Schedule 1 line 15 ($424) = $35,717.
     expect(result.schedule8812Result("1.line.18a_earned_income")).toMatchObject({
-      ok: false,
-      unsupported: true,
+      ok: true,
+      value: 35_717,
     });
   });
 });
