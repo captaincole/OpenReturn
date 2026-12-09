@@ -43,6 +43,8 @@ import {
 } from "./sources.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_1116";
+export const ADJUSTMENT_EXCEPTION_DECISION_KEY =
+  "decisions.foreign_tax_credit.elect_adjustment_exception";
 
 const CARRYOVER_KEY = {
   passive: PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive,
@@ -361,6 +363,7 @@ export function resolve1116Info(inputs: ResolverInputs): Form1116FilingInfo {
     creditabilityMissing: missing,
     categories,
     claimAccrued: inputs.factByKey.get(FOREIGN_TAX_CREDIT_KEYS.claimAccrued) === true,
+    electAdjustmentException: inputs.decisionByKey.get(ADJUSTMENT_EXCEPTION_DECISION_KEY) !== false,
     residentOf: residentOf(inputs),
     k1Gap: k1.gap,
     taxesWaiting: k1.waiting || foreignIncomeWaits(inputs) || missing.length > 0,

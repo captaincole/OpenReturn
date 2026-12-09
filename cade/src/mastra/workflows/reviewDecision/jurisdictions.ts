@@ -43,6 +43,8 @@ export const DECISION_JURISDICTIONS: Readonly<Record<string, readonly Jurisdicti
   "decisions.charitable.capital_gain_fifty_percent_election": ALL,
   // Read only by federal Schedule B.
   "decisions.rounding.schedule_b": FEDERAL,
+  // Read only by federal Form 1116 (and AMT Form 1116 on Form 6251 line 8).
+  "decisions.foreign_tax_credit.elect_adjustment_exception": FEDERAL,
   "decisions.scope.has_foreign_financial_account": FEDERAL,
   "decisions.scope.has_foreign_trust": FEDERAL,
   // The digital asset question on Form 1040.

@@ -318,7 +318,8 @@ function line35Of(set: Form1116Set | Unsupported | undefined, foreignTax: Foreig
  * the AMT foreign tax credit (6251/amtAmounts.ts), both figured here.
  */
 const regularAmounts: AmountsOf = (form, info, foreignTax) => {
-  const amounts = amountsWith(form, info, foreignTax, true);
+  const allowException = foreignTax.electAdjustmentException !== false;
+  const amounts = amountsWith(form, info, foreignTax, allowException);
   const { limitation } = amounts;
   if (limitation === undefined || isGap(limitation) || limitation.exceptionTaken !== true) {
     return amounts;
