@@ -247,6 +247,13 @@ export interface K1HoldingFactValue {
    */
   carriedLossYears?: K1CarriedLossYear[];
   /*
+   * The qualified part (QBI) of passive or at-risk losses carried from earlier
+   * years (carriedLosses.passive / carriedLosses.atRisk), a positive amount
+   * (0 if pre-2018 or non-qualified): Form 8995 line 3 / Form 8995-A Schedule C
+   * line 2 (irs-8995-inst-2025::sec::line-3::b01; cfr-26-2025::sec::s1.199a-3::b-1-iv).
+   */
+  carriedPassiveQualifiedBusinessLoss?: number;
+  /*
    * The owner disposed of the entire interest this year: a sale of S corporation
    * stock (a redemption or a liquidation of all of it included) or of a
    * partnership interest, or a trust that ended
@@ -328,6 +335,7 @@ const AMOUNT_FIELDS = [
   "debtBasisAtStart",
   "partnershipBasisAtStart",
   "carriedQualifiedBusinessLoss",
+  "carriedPassiveQualifiedBusinessLoss",
 ] as const;
 
 /* The items a basis loss is carried by; any other key makes the holding malformed. */

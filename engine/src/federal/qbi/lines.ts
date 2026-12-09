@@ -201,11 +201,23 @@ export function rentalQbi(
       (property) => (property.copyIndex ?? 0) === 0 && property.column === identifier,
     );
   if (!rental) return undefined;
-  // A prior-year loss allowed this year goes on line 2 (QBI Loss Tracking Worksheet, not modeled).
-  if ((rental.value.priorYearUnallowedLoss ?? 0) > 0) return undefined;
   const read = (fieldId: string) => form[fieldId];
   const line21 = line21OfProperty(read, rental);
-  if (line21 === undefined || line21 >= 0) return line21;
+  if (line21 === undefined) return undefined;
+  if ((rental.value.priorYearUnallowedLoss ?? 0) > 0) {
+    /*
+     * When Form 8582 allows $0 on a passive loss, neither current-year nor prior-year
+     * loss enters taxable income, so QBI is unambiguously $0 (IRC 199A(c)(3)(A)(ii),
+     * Treas. Reg. 1.199A-3(b)(1)(iv)). Otherwise an allowed prior-year loss needs the
+     * QBI Loss Tracking Worksheet (not modeled).
+     */
+    if (rental.passive === true && line21 < 0 && rental.value.propertyType !== "royalties") {
+      const allowedLoss = line22OfProperty(read, info, rental);
+      if (allowedLoss === 0) return 0;
+    }
+    return undefined;
+  }
+  if (line21 >= 0) return line21;
   if (rental.value.propertyType === "royalties") {
     return rental.passive === false ? line21 : undefined;
   }

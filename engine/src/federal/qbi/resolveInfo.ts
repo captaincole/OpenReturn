@@ -8,7 +8,7 @@ import {
 } from "../../facts/index.js";
 import { filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.js";
 import { FOREIGN_BUSINESS_QBI, ownersWithForeignBusiness } from "../2555/resolveInfo.js";
-import { entityTitle } from "../passThrough/items.js";
+import { atRiskCarriedItemsOf, entityTitle } from "../passThrough/items.js";
 import { receivedOnReturn, routedOnReturn } from "../passThrough/receipts.js";
 import type { RoutedEntity } from "../passThrough/routing.js";
 import { netProfit } from "../schedule-c/lines.js";
@@ -97,12 +97,16 @@ function allowedStatementQbi(routed: RoutedEntity, statementQbi: number) {
  * line 3, not line 1 (irs-8995-inst-2025::sec::specific-instructions::b02,
  * ::line-3::b01): its qualified part (the holding's answer; the QBI Loss
  * Tracking Worksheet's column B, ::specific-instructions-2::b01), the oldest
- * year's loss used first (carriedLoss.ts). Undefined with none; "waiting" while
- * the holding does not give the qualified part, or the years a part allowance needs.
+ * year's loss used first (carriedLoss.ts). A carried passive or at-risk loss
+ * allowed this year is included when carriedPassiveQualifiedBusinessLoss is
+ * stated on the holding; otherwise carriedPassiveLossNeedsAnswer flags it.
+ * Undefined with none; "waiting" while the holding does not give the qualified
+ * part, or the years a part allowance needs.
  */
 function priorYearQbiLossOf(routed: RoutedEntity): number | "waiting" | undefined {
   if (routed.kind !== "routed") return undefined;
-  const allowed = lossTotal(
+  const holding = routed.entity.holding;
+  const allowedBasis = lossTotal(
     routed.allowed.filter(
       (item) =>
         item.fromPriorYear === true &&
@@ -110,22 +114,46 @@ function priorYearQbiLossOf(routed: RoutedEntity): number | "waiting" | undefine
         item.atRiskCarryover !== true,
     ),
   );
-  if (allowed === 0) return undefined;
-  const holding = routed.entity.holding;
-  const qualified = holding?.carriedQualifiedBusinessLoss;
-  if (qualified === undefined) return "waiting";
-  const carried = lossTotal(routed.entity.priorYearItems);
-  return qualifiedPartAllowed(allowed, carried, qualified, holding?.carriedLossYears);
+  let total = 0;
+  let any = false;
+  if (allowedBasis > 0) {
+    const qualified = holding?.carriedQualifiedBusinessLoss;
+    if (qualified === undefined) return "waiting";
+    const carried = lossTotal(routed.entity.priorYearItems);
+    const part = qualifiedPartAllowed(allowedBasis, carried, qualified, holding?.carriedLossYears);
+    if (part === "waiting") return "waiting";
+    total += part;
+    any = true;
+  }
+  const allowedPassive = lossTotal(
+    routed.allowed.filter(
+      (item) =>
+        (item.passiveCarryover === true || item.atRiskCarryover === true) && isBusinessLoss(item),
+    ),
+  );
+  if (allowedPassive > 0) {
+    const qualified = holding?.carriedPassiveQualifiedBusinessLoss;
+    if (qualified !== undefined) {
+      const carriedAtRisk = lossTotal(
+        atRiskCarriedItemsOf(routed.entity.key, holding, routed.entity.form),
+      );
+      const carried = (holding?.carriedLosses?.passive ?? 0) + carriedAtRisk;
+      total += carried > 0 ? (allowedPassive * qualified) / carried : 0;
+      any = true;
+    }
+  }
+  return any ? total : undefined;
 }
 
 /*
  * A passive or at-risk loss carried from an earlier year and allowed now is a
- * QBI loss carryforward too (irs-8995-inst-2025::sec::line-3::b01), but the
- * holding's qualified part (carriedQualifiedBusinessLoss) is the basis loss's,
- * so its part on Form 8995 line 3 is not modeled.
+ * QBI loss carryforward too (irs-8995-inst-2025::sec::line-3::b01). When the
+ * holding does not state carriedPassiveQualifiedBusinessLoss, its qualified
+ * part is not known and becomes a gap.
  */
-const carriedPassiveLossAllowed = (routed: RoutedEntity) =>
+const carriedPassiveLossNeedsAnswer = (routed: RoutedEntity) =>
   routed.kind === "routed" &&
+  routed.entity.holding?.carriedPassiveQualifiedBusinessLoss === undefined &&
   routed.allowed.some(
     (item) =>
       (item.passiveCarryover === true || item.atRiskCarryover === true) && isBusinessLoss(item),
@@ -164,7 +192,7 @@ function passThroughQbi(routed: RoutedEntity) {
   const scaled = allowedStatementQbi(routed, statement?.qualifiedBusinessIncome ?? 0);
   const priorYear = priorYearQbiLossOf(routed);
   const trustGap = routed.entity.form === "1041" ? TRUST_QBI_GAP(routed.entity.name) : undefined;
-  const passiveGap = carriedPassiveLossAllowed(routed)
+  const passiveGap = carriedPassiveLossNeedsAnswer(routed)
     ? CARRIED_PASSIVE_QBI_GAP(entityTitle(routed.entity))
     : undefined;
   const limitGap = routed.kind === "unsupported" ? routed.reasons.join(" ") : undefined;
