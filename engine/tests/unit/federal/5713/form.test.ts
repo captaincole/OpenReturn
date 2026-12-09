@@ -25,6 +25,8 @@ import { galadScenario as galad } from "../../../scenarios/synthetic/galad/index
 import { larasReport } from "../../../scenarios/synthetic/laras/facts.js";
 import { larasScenario as base } from "../../../scenarios/synthetic/laras/index.js";
 import { moridinScenario as moridin } from "../../../scenarios/synthetic/moridin/index.js";
+import type { Scenario } from "../../../types.js";
+import { larasWithBoycottIncome } from "../5713-schedule-c/boycottIncomeFacts.js";
 
 const FORM = "form-5713";
 const isReport = (fact: TaxFactRow) => fact.key === INTERNATIONAL_BOYCOTT_REPORT_KEY;
@@ -32,6 +34,8 @@ const otherFacts = base.facts.filter((fact) => !isReport(fact));
 const template = base.facts.find(isReport)!;
 
 const reportFact = (value: unknown): TaxFactRow => ({ ...template, value });
+const reportOf = (scenario: Scenario) =>
+  scenario.facts.find(isReport)!.value as InternationalBoycottReportValue;
 const withReport = (value: Partial<InternationalBoycottReportValue>) =>
   reportFact({ ...larasReport, ...value });
 
@@ -126,8 +130,9 @@ describe("Form 5713 the answers it asks for", () => {
   });
 
   it("asks for line 6b with a CFC on line 7b, and line 6c with IC-DISC stock on line 7c", () => {
+    const incomeReport = reportOf(larasWithBoycottIncome);
     const run = evaluate([
-      withReport({ cfcEarningsShare: undefined, icDiscDeferralShare: undefined }),
+      reportFact({ ...incomeReport, cfcEarningsShare: undefined, icDiscDeferralShare: undefined }),
     ]);
     expect(run.pending).toContain(INTERNATIONAL_BOYCOTT_REPORT_KEY);
     expect(run.value("0.line.6b_cfc_deferral")).toBeUndefined();

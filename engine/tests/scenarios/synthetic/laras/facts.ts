@@ -68,24 +68,23 @@ const fundDividends: DividendFactValue = {
 };
 
 /*
- * The boycott report. A foreign corporation she controls (a CFC), a
+ * The boycott report. A foreign corporation she owns 20% of (not a CFC), a
  * partnership she is a partner in, and her grantor trust have the operations;
- * the requests came to the corporation and the partnership.
+ * the requests came to the corporation and the partnership. She owns no
+ * IC-DISC stock.
  */
 export const larasReport: InternationalBoycottReportValue = {
   serviceCenter: "e-file",
-  ownsIcDiscStock: true,
-  icDiscDeferralShare: 2750.4,
+  ownsIcDiscStock: false,
   controlsCorporation: true,
   controlledCorporationCooperated: true,
-  cfcEarningsShare: 18412.6,
   entities: [
     {
       id: "harborlight",
       kind: "foreign_corporation",
       name: "Harborlight Trading Ltd",
       identifyingNumber: "98-0005713",
-      controlledForeignCorporation: true,
+      controlledForeignCorporation: false,
     },
     {
       id: "dunmore",

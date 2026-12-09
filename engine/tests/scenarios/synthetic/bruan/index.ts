@@ -2,7 +2,7 @@
  * A made-up single filer in Nevada (README.md): one W-2, and his answers about
  * a foreign partnership to which he contributed property under the gain
  * deferral method, so that his Schedule H (Form 8865) prints every row of
- * Parts I to VI. Federal only. UNVERIFIED: no answer key; the expected values
+ * Parts I to VI. Its gains reach his Form 1040 through Form 4797. Federal only. UNVERIFIED: no answer key; the expected values
  * are engine output checked by hand, so a failure means "the engine changed".
  */
 
@@ -18,16 +18,18 @@ const FORM_IDS = [
   "form-8865-schedule-o",
   "form-8865",
   "schedule-e",
+  "form-4797",
   "schedule-1",
   "form-1040",
   "schedule-2",
   "form-8959",
+  "form-8960",
 ];
 
 export const bruanScenario: Scenario = {
   name: "bruan",
   description:
-    "Single NV filer with one W-2 who applies the gain deferral method to property he put in a German partnership: Schedule H (Form 8865) with every part filled.",
+    "Single NV filer with one W-2 who applies the gain deferral method to property he put in a German partnership: Schedule H (Form 8865) with every part filled, and its gains on Form 4797.",
   verification: "unverified",
   taxYear: BRUAN_TAX_YEAR,
   userId: BRUAN_USER_ID,

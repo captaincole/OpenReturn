@@ -2,10 +2,12 @@
  * Bruan's Schedule H answers for Halvren Optics KG (README.md): every event,
  * property and amount is made up. Amounts are in U.S. dollars; each event
  * names its property by its id on his Schedule G fact (scheduleG.ts), and
- * column (a) prints the line Schedule G gives it.
+ * column (a) prints the line Schedule G gives it. Each gain of Part I and
+ * Part V names the Form 4797 sale that reports it (sales.ts).
  */
 
 import type { ForeignPartnershipScheduleHFactValue } from "../../../../src/facts/index.js";
+import { SALE_KEYS } from "./sales.js";
 
 const lowerTier = {
   name: "Halvren Coatings KG",
@@ -27,6 +29,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       date: "2025-03-14",
       kind: "full",
       remainingBuiltInGain: 412350.4,
+      reportedOnSaleKey: SALE_KEYS.lensCoatingPatent,
     },
     {
       property: "thin-film-process",
@@ -36,6 +39,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       remainingBuiltInGain: 280000,
       section734Adjustment: 95500,
       section731Gain: 12250,
+      reportedOnSaleKey: SALE_KEYS.thinFilmProcess,
     },
     {
       property: "polishing-machine",
@@ -44,6 +48,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       kind: "partial_regulatory_allocation",
       remainingBuiltInGain: 150000,
       regulatoryAllocation: 18725.6,
+      reportedOnSaleKey: SALE_KEYS.polishingMachine,
     },
   ],
   terminationEvents: [
@@ -139,6 +144,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       indirect: false,
       remainingBuiltInGain: 300000,
       portionOutside367Percent: 40,
+      reportedOnSaleKey: SALE_KEYS.coatingFormulaPatent,
       transferee: halvrenAsia,
     },
     {
@@ -149,6 +155,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       indirect: true,
       remainingBuiltInGain: 75000.5,
       portionOutside367Percent: 40,
+      reportedOnSaleKey: SALE_KEYS.curingOvenDesign,
       transferee: halvrenAsia,
     },
     {
@@ -158,6 +165,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       indirect: false,
       remainingBuiltInGain: 52345,
       portionOutside367Percent: 40,
+      reportedOnSaleKey: SALE_KEYS.lensTintingPatent,
       transferee: halvrenAsia,
     },
   ],

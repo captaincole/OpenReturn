@@ -95,12 +95,11 @@ const iraqiTax: StatedForeignTaxValue = {
 /*
  * The boycott report. He works in Iraq himself, and his controlled foreign
  * corporation sells water pumps in Iraq; both agreed to a boycott clause. He
- * owns stock of an IC-DISC.
+ * owns no IC-DISC stock.
  */
 export const marillinReport: InternationalBoycottReportValue = {
   serviceCenter: "e-file",
-  ownsIcDiscStock: true,
-  icDiscDeferralShare: 2210,
+  ownsIcDiscStock: false,
   controlsCorporation: false,
   cfcEarningsShare: 15200,
   entities: [
@@ -157,19 +156,13 @@ export const marillinReport: InternationalBoycottReportValue = {
 /*
  * Schedule B (Form 5713): the taxes and income of each boycott operation. His
  * Iraqi tax on the engineering work is $2,600 of the $4,200 (general
- * category); Tigris's boycott income is his $7,400 share; the IC-DISC's
- * taxable income from the pump sales is $5,000, less $397.60 of Schedule J
- * line 7, at his 25% share: $1,150.60.
+ * category). Tigris's pump sales in Iraq made no income, and he owns no
+ * IC-DISC stock, so no operation has subpart F or IC-DISC income.
  */
 export const marillinAttributed: InternationalBoycottAttributedValue = {
   operations: [
     { operationId: "own-iq-service", boycottOperation: true, foreignTaxes: 2600 },
-    {
-      operationId: "tigris-iq-sales",
-      boycottOperation: true,
-      subpartFIncome: 7400,
-      icDisc: { taxableIncome: 5000, scheduleJLine7Portion: 397.6, proRataShare: 0.25 },
-    },
+    { operationId: "tigris-iq-sales", boycottOperation: true },
   ],
 };
 

@@ -6,7 +6,8 @@
  * of its books, his Schedule G answers about the sixteen properties, his
  * Schedule O answers about the three he contributed in 2025, and his
  * Schedule H answers about their events, so that his Schedule H (Form 8865)
- * prints with every row filled.
+ * prints with every row filled. The gains of Schedule H Part I and Part V
+ * reach his Form 1040 through six Form 4797 sales (sales.ts).
  */
 
 import {
@@ -27,6 +28,7 @@ import {
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
 import { halvrenEvents } from "./events.js";
+import { bruanSales } from "./sales.js";
 import { halvrenScheduleG } from "./scheduleG.js";
 import { halvrenScheduleO } from "./scheduleO.js";
 
@@ -220,5 +222,13 @@ export const bruanFacts: TaxFactRow[] = [
     makeK1HoldingFactKey(HALVREN_SLUG),
     halvrenHolding,
     "Verbal, 2026-11-29: Bruan's own interest.",
+  ),
+  ...bruanSales.map(({ key, value }) =>
+    fact(
+      "other",
+      key,
+      value,
+      "Stated by Bruan from Halvren Optics KG's 2025 section 721(c) records and his own basis records.",
+    ),
   ),
 ];

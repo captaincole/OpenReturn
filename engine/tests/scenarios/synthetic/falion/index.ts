@@ -1,8 +1,9 @@
 /*
  * A made-up single filer in Texas (README.md): German tax on wages, a
- * controlled foreign corporation that agreed to a boycott clause in Qatar, and
- * IC-DISC stock. Schedule A (Form 5713) figures the international boycott
- * factor, and Schedule C applies it: Form 1116 line 34 and Schedule 3 line 1.
+ * controlled foreign corporation with no income that agreed to a boycott clause
+ * in Qatar, and no IC-DISC stock. Schedule A (Form 5713) figures the
+ * international boycott factor, and Schedule C applies it: Form 1116 line 34
+ * and Schedule 3 line 1.
  * Federal only.
  * UNVERIFIED: no answer key; the expected values are engine output checked by
  * hand, so a failure means "the engine changed".

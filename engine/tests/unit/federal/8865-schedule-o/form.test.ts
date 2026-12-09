@@ -401,7 +401,14 @@ describe("Schedule O fields and copies", () => {
 
 describe("Schedule O recognized gain guard on Form 1040 (8865-schedule-o-F11)", () => {
   it("unlinked positive col (g) gain guards Form 1040 line 9 and propagates behindGap", () => {
-    const run = evaluate(base.facts);
+    /* temaile names her sale on the row; this taxpayer names none. */
+    const unlinked = withTransfer({
+      transfers: transferValue.transfers!.map((each) => ({
+        ...each,
+        reportedOnSaleKey: undefined,
+      })),
+    });
+    const run = evaluate(unlinked);
     const line9 = run.result.forms
       .get("form-1040")
       ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
