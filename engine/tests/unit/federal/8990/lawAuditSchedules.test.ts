@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { PartnershipK1FactValue } from "../../../../src/facts/index.js";
+import { makeK1HoldingFactKey } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { MESQUITE_K1_KEY } from "../../../scenarios/synthetic/colinda/facts.js";
 import { baseAnswers, evaluate, LINE, withAnswers, withoutAnswers } from "./colindaCase.js";
@@ -60,5 +61,66 @@ describe("8990-F19: a section 163(j) box printed STMT", () => {
     const { gap } = evaluate([...withoutAnswers.map(mesquiteStatement("AF")), withAnswers({})]);
     for (const line of [LINE[24], LINE[25], LINE[27]])
       expect(gap("form-8990", line), line).toContain("STMT");
+  });
+});
+
+const ROW1_I = "2.line.43_partnership_row1_excess_expense_carryforward_col_i";
+const ROW2_I = "2.line.43_partnership_row2_excess_expense_carryforward_col_i";
+
+/* A small business partner: average receipts of $20 million, no carryforward of its own. */
+const smallPartner = (answers: Partial<typeof baseAnswers> = {}) =>
+  withAnswers({
+    averageAnnualGrossReceipts: 20_000_000,
+    priorYearCarryforward: undefined,
+    ...answers,
+  });
+
+/* Mesquite's K-1 with no section 163(j) box this year. */
+const mesquiteExempt = (fact: TaxFactRow): TaxFactRow => {
+  if (fact.key !== MESQUITE_K1_KEY) return fact;
+  const k1 = fact.value as PartnershipK1FactValue;
+  return { ...fact, value: { ...k1, boxes: k1.boxes.filter((box) => box.box !== "20") } };
+};
+
+describe("8990-F7: last year's excess business interest expense of a partnership now exempt", () => {
+  const carried = (partnershipExempt?: boolean) => [
+    ...(baseAnswers.partnershipCarryforwards ?? []),
+    { k1Key: MESQUITE_K1_KEY, amount: 50_000, partnershipExempt },
+  ];
+
+  // part-i::b03: column (h) adds "the amount of excess business interest expense carryover on line 43(d) if the partnership became an exempt entity".
+  it("is treated as paid this year: column (h) and line 30", () => {
+    const { value } = evaluate([
+      ...withoutAnswers.map(mesquiteExempt),
+      smallPartner({ partnershipCarryforwards: carried(true) }),
+    ]);
+    expect(value("form-8990", ROW2_H)).toBe(50_000);
+    expect(value("form-8990", ROW2_I)).toBe(0);
+    expect(value("form-8990", LINE[30])).toBe(50_000);
+  });
+
+  it("asks whether the partnership is exempt when its K-1 has no section 163(j) amount", () => {
+    const { value, missing } = evaluate([
+      ...withoutAnswers.map(mesquiteExempt),
+      smallPartner({ partnershipCarryforwards: carried() }),
+    ]);
+    expect(missing("form-8990")).toContain("business_interest.limit");
+    expect(value("form-8990", ROW2_H)).toBeUndefined();
+    expect(value("form-8990", LINE[30])).toBeUndefined();
+  });
+});
+
+describe("8990-F32: a partnership interest disposed of in full", () => {
+  // part-i::b03 and cfr-26-2025::sec::s1.163(j)-6::h-3-p2: nothing carries past the disposition.
+  it("carries no excess business interest expense to next year (column (i) is 0)", () => {
+    const disposed = (fact: TaxFactRow): TaxFactRow =>
+      fact.key === makeK1HoldingFactKey("juniper-haulage")
+        ? {
+            ...fact,
+            value: { ...(fact.value as object), disposedOfEntirely: true, gainOnDisposition: 0 },
+          }
+        : fact;
+    const { value } = evaluate([...withoutAnswers.map(disposed), smallPartner()]);
+    expect(value("form-8990", ROW1_I)).toBe(0);
   });
 });

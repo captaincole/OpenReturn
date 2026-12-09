@@ -35,6 +35,10 @@ export function treatedAsPaidGap(
   return keys.length === 0 ? undefined : unsupported(statementReason(keys));
 }
 
+/* Column (h) waits on whether a partnership is exempt this year (8990-F7): its total and lines 3, 5 and 30 wait too. */
+export const treatedAsPaidOpen = (figures: BusinessInterestFigures | undefined): boolean =>
+  (figures?.scheduleA ?? []).some(({ row }) => row.exemptUnknown === true);
+
 /* Line 24 and the lines that add it: Schedule A column (g) and Schedule B column (d). */
 export const excessInterestIncomeGap = (figures: BusinessInterestFigures | undefined) =>
   figures === undefined

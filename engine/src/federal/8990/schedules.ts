@@ -15,7 +15,7 @@ import type { SCorporationRow } from "../passThrough/section163j.js";
 import type { ScheduleEntry } from "./figures.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
 import { treatedAsPaidUnknown, type PartnershipRow, type StatementColumn } from "./lines.js";
-import { columnGap, statementReason, treatedAsPaidGap } from "./statement.js";
+import { columnGap, statementReason, treatedAsPaidGap, treatedAsPaidOpen } from "./statement.js";
 import type { Form8990 } from "./types.js";
 
 type Bindings = FormSpec<Form8990, Form8990FilingInfo>["bindings"];
@@ -40,10 +40,14 @@ const known =
   (entry: ScheduleEntry<Row>) =>
     columnGap([entry], column) ?? amount(entry);
 
-const paid = (amount: (row: PartnershipRow) => number) => (entry: ScheduleEntry<PartnershipRow>) =>
-  treatedAsPaidUnknown(entry.row)
-    ? unsupported(statementReason([entry.key]))
-    : roundDollars(amount(entry.row));
+/* Columns (h) and (i): blank while the exempt answer is open (8990-F7), a gap behind a STMT box. */
+const paid =
+  (amount: (row: PartnershipRow) => number) => (entry: ScheduleEntry<PartnershipRow>) => {
+    if (entry.row.exemptUnknown === true) return undefined;
+    return treatedAsPaidUnknown(entry.row)
+      ? unsupported(statementReason([entry.key]))
+      : roundDollars(amount(entry.row));
+  };
 
 const PARTNERSHIP_COLUMNS: ReadonlyArray<
   [string, (entry: ScheduleEntry<PartnershipRow>) => unknown]
@@ -172,11 +176,13 @@ function totals(): Array<[string, Binding]> {
     [
       "2.line.44_partnership_total_excess_expense_treated_paid_col_h",
       (_, info) =>
-        partnerships(
-          info,
-          (row) => row.treatedAsPaid,
-          () => treatedAsPaidGap(info.form8990),
-        ),
+        treatedAsPaidOpen(info.form8990)
+          ? undefined
+          : partnerships(
+              info,
+              (row) => row.treatedAsPaid,
+              () => treatedAsPaidGap(info.form8990),
+            ),
     ],
     // schedule-b-summary-of-s::b01: line 46 columns (c) and (d).
     [

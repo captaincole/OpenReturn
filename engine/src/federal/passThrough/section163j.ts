@@ -49,16 +49,34 @@ const withStatement = <Row extends object>(row: Row, columns: StatementColumn[])
  */
 export function partnershipRowOf(entity: PassThroughEntity): PartnershipRow | undefined {
   if (entity.form !== "1065") return undefined;
-  const inputs = {
+  const amounts = {
     currentExcessExpense: amountOf(entity, "excess_business_interest_expense"),
     priorCarryforward: sum(entity.excessBusinessInterestCarryforward),
     excessTaxableIncome: amountOf(entity, "excess_taxable_income"),
     excessInterestIncome: amountOf(entity, "excess_business_interest_income"),
   };
-  const any = Object.values(inputs).some((amount) => amount > 0);
+  const any = Object.values(amounts).some((amount) => amount > 0);
   const statement = statementColumnsOf(entity);
   // A row whose amounts are only on a statement still prints, with those columns a gap (law audit 8990-F19).
-  return any || statement.length > 0 ? withStatement(partnershipRow(inputs), statement) : undefined;
+  if (!any && statement.length === 0) return undefined;
+  // A K-1 with a section 163(j) amount this year comes from a partnership subject to the limit (8990-F7).
+  const thisYear =
+    statement.length > 0 ||
+    sum(amounts.currentExcessExpense, amounts.excessTaxableIncome, amounts.excessInterestIncome) >
+      0;
+  const exempt =
+    amounts.priorCarryforward > 0 && !thisYear
+      ? entity.excessBusinessInterestPartnershipExempt
+      : false;
+  const row = withStatement(
+    partnershipRow({
+      ...amounts,
+      partnershipExempt: exempt === true,
+      disposedOfEntirely: entity.holding?.disposedOfEntirely === true,
+    }),
+    statement,
+  );
+  return exempt === undefined ? { ...row, exemptUnknown: true } : row;
 }
 
 /* The S corporation's Schedule B line 45 row: box 17 codes AA and AB (irs-8990-inst-2025::sec::schedule-b-summary-of-s::b01). */
@@ -93,6 +111,6 @@ export function treatedAsPaidReason(entity: PassThroughEntity): string | undefin
   const row = partnershipRowOf(entity);
   if (row !== undefined && treatedAsPaidUnknown(row))
     return `${entityTitle(entity)}: a section 163(j) amount printed STMT leaves the excess business interest expense treated as paid this year (Form 8990 Schedule A column (h)) unknown, and its deduction on Schedule E Part II is not modeled.`;
-  if (row === undefined || row.treatedAsPaid === 0) return undefined;
+  if (row === undefined || row.exemptUnknown === true || row.treatedAsPaid === 0) return undefined;
   return `${entityTitle(entity)}: $${row.treatedAsPaid} of excess business interest expense is treated as paid this year (Form 8990 Schedule A column (h)); its deduction on Schedule E Part II is not modeled.`;
 }

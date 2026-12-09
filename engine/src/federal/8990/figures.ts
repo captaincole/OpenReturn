@@ -261,6 +261,7 @@ function partIStop(
       reason: statementReason(base.statementOnlyKeys),
     };
   if (base.ownerItemsGap !== undefined) return { kind: "gap", reason: base.ownerItemsGap };
+  if (base.scheduleA.some(({ row }) => row.exemptUnknown === true)) return waits(true);
   const stray = strayBusinessKey(answers, activities.limited);
   if (stray !== undefined)
     return {

@@ -19,7 +19,7 @@ import { namesOnReturn } from "../returnNames.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
 import { scheduleBindings } from "./schedules.js";
 import { factLine, figuredPartI, line13, sectionIILine, subjectFigures } from "./sectionII.js";
-import { excessInterestIncomeGap, treatedAsPaidGap } from "./statement.js";
+import { excessInterestIncomeGap, treatedAsPaidGap, treatedAsPaidOpen } from "./statement.js";
 import type { Form8990 } from "./types.js";
 
 const positive = (amount: number) => (amount > 0 ? amount : undefined);
@@ -108,14 +108,17 @@ export function register(): void {
         given(info, (figures) => figures.line2),
       // Line 3: Schedule A line 44 column (h) (part-i::b05).
       "0.line.3_partner_excess_interest_expense": (_, info) =>
-        (subjectFigures(info) && treatedAsPaidGap(info.form8990)) ??
-        given(info, (figures) => figures.treatedAsPaid),
+        treatedAsPaidOpen(subjectFigures(info))
+          ? undefined
+          : ((subjectFigures(info) && treatedAsPaidGap(info.form8990)) ??
+            given(info, (figures) => figures.treatedAsPaid)),
       // Line 4 (line-4::b01).
       "0.line.4_floor_plan_financing_interest": (_, info) =>
         given(info, (figures) => figures.line4),
       "0.line.5_total_business_interest_expense": (_, info) =>
         withLine1(info, () => {
           const figures = subjectFigures(info);
+          if (treatedAsPaidOpen(figures)) return undefined;
           const unknown = figures && treatedAsPaidGap(figures);
           if (unknown) return unknown;
           return figures && sum(figures.line1, figures.line2, figures.treatedAsPaid, figures.line4);
@@ -175,8 +178,10 @@ export function register(): void {
       // Line 30: the limit's line 30, or for a partner not subject to it Schedule A line 44 (h).
       "1.line.30_allowed_interest_expense_deduction": (_, info) => {
         const figures = info.form8990;
-        if (figures?.small === true)
+        if (figures?.small === true) {
+          if (treatedAsPaidOpen(figures)) return undefined;
           return treatedAsPaidGap(figures) ?? roundDollars(figures.treatedAsPaid);
+        }
         return limitLine(info, "line30");
       },
       "1.line.31_disallowed_business_interest_expense": (_, info) => limitLine(info, "line31"),

@@ -44,12 +44,18 @@ export interface PartnershipInputs {
   priorCarryforward: number;
   excessTaxableIncome: number;
   excessInterestIncome: number;
+  /* The partnership is an exempt entity this year: column (d) is treated as paid (8990-F7). */
+  partnershipExempt?: boolean;
+  /* The partner disposed of the entire interest this year: nothing carries (8990-F32). */
+  disposedOfEntirely?: boolean;
 }
 
 /* A Schedule A or B column whose K-1 box is printed STMT: its amount is on a statement the K-1 fact does not hold. */
 export type StatementColumn = "excessExpense" | "excessTaxableIncome" | "excessInterestIncome";
 
 export interface PartnershipRow extends PartnershipInputs {
+  /* Column (d) waits on the answer whether the partnership is exempt this year (8990-F7). */
+  exemptUnknown?: boolean;
   /* The columns the K-1 prints as STMT (law audit 8990-F19); absent with none. */
   statementColumns?: StatementColumn[];
   /* Column (e): (c) plus (d). */
@@ -80,16 +86,21 @@ export function treatedAsPaidUnknown(row: PartnershipRow): boolean {
  */
 export function partnershipRow(inputs: PartnershipInputs): PartnershipRow {
   const totalExcessExpense = sum(inputs.currentExcessExpense, inputs.priorCarryforward);
-  const treatedAsPaid = Math.min(
+  const freed = Math.min(
     totalExcessExpense,
     sum(inputs.excessTaxableIncome, inputs.excessInterestIncome),
   );
-  return {
-    ...inputs,
-    totalExcessExpense,
-    treatedAsPaid,
-    carryforward: totalExcessExpense - treatedAsPaid,
-  };
+  // part-i::b03: "add ... The amount of excess business interest expense carryover on line 43(d) if the partnership became an exempt entity".
+  const exempt = inputs.partnershipExempt === true ? inputs.priorCarryforward : 0;
+  const treatedAsPaid = Math.min(totalExcessExpense, sum(freed, exempt));
+  /*
+   * part-i::b03: column (i) is "(e) minus (h), less any excess business interest
+   * expense that previously reduced partner basis that you are required to make
+   * a basis adjustment to upon disposition"; after a disposition of the entire
+   * interest, "no deduction ... is allowed" for it (cfr-26-2025::sec::s1.163(j)-6::h-3-p2).
+   */
+  const carryforward = inputs.disposedOfEntirely === true ? 0 : totalExcessExpense - treatedAsPaid;
+  return { ...inputs, totalExcessExpense, treatedAsPaid, carryforward };
 }
 
 /* The amounts Part I's limit reads (lines 1 to 4, 22, 23 and 24). */
