@@ -156,8 +156,11 @@ export function resolve3548Info(inputs: ResolverInputs): Form3548FilingInfo {
       hasOwnExpenditures: own.hasOwnExpenditures,
       gap: own.gap,
       ownThroughSmllc:
-        own.hasOwnExpenditures &&
+        (own.hasOwnExpenditures || (carryover ?? 0) > 0) &&
         inputs.factByKey.get(CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc) === true,
+      carryoverThroughSmllc:
+        (carryover ?? 0) > 0 &&
+        inputs.factByKey.get(CA_DISABLED_ACCESS_KEYS.carryoverDisregardedSmllc) === true,
       passThroughRows: rows,
       carryover,
       facility: own.facility,

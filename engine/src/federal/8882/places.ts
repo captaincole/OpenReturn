@@ -20,6 +20,8 @@ interface Placed {
   business: BusinessFactValue;
 }
 
+type Business = { key: string; value: BusinessFactValue };
+
 const FULL_BUSINESS_USE = 100;
 
 /* One name for each place, so the parts that come off the same place add up first. */
@@ -60,32 +62,47 @@ export function assetGap(placed: Placed, total: number): string | undefined {
 }
 
 /*
- * A deductible expenditure's Schedule C expense: a line that holds at least
- * the credit taken off it, after the other business credits take off the
- * same line, or one Part V expense with that description.
+ * A deductible expenditure's Schedule C expense: a line or Part V entry that
+ * holds at least the credit taken off it, after earlier business credits in
+ * BUSINESS_CREDIT_REDUCTIONS take off the same line or Part V entry.
  */
 export function deductionGap(
   placed: Placed,
   total: number,
-  taken: (businessKey: string, line: string) => number,
+  placedOn?: ReadonlyArray<Business>,
 ): string | undefined {
   const { value, business } = placed;
+  const lowered = placedOn?.find((each) => each.key === value.businessKey)?.value ?? business;
   if (value.otherExpense !== undefined) {
-    const entries = (business.otherExpenses ?? []).filter(
+    const statedEntries = (business.otherExpenses ?? []).filter(
       (each) => each.description === value.otherExpense,
     );
-    if (entries.length !== 1) {
+    if (statedEntries.length !== 1) {
       return `The childcare expenditure ${placed.key} names the other expense "${value.otherExpense}", which is not exactly one Part V expense of ${value.businessKey}.`;
     }
-    if (total > roundDollars(entries[0].amount)) {
-      return `The credit allocable to the other expense "${value.otherExpense}" ($${total}) is more than the expense.`;
+    const stated = roundDollars(statedEntries[0].amount);
+    const availableEntry = (lowered.otherExpenses ?? []).find(
+      (each) => each.description === value.otherExpense,
+    );
+    const available = roundDollars(availableEntry?.amount ?? 0);
+    if (total > available) {
+      const detail =
+        available < stated
+          ? ` remaining after earlier business credits (from $${stated} stated)`
+          : "";
+      return `The credit allocable to the other expense "${value.otherExpense}" ($${total}) is more than the expense ($${available}${detail}).`;
     }
     return undefined;
   }
   const line = value.deductedOn as ChildcareDeductionLine;
-  const left = (business.expenses?.[line] ?? 0) - taken(value.businessKey, line);
-  if (total > roundDollars(left)) {
-    return `The credit allocable to the ${line} of ${value.businessKey} ($${total}) is more than the amount the business deducts there ($${roundDollars(left)}), which holds the expenditures the credit reduces (irs-8882-form-2025::sec::form-8882-rev-12-2017-page-2::b01).`;
+  const stated = roundDollars(business.expenses?.[line] ?? 0);
+  const available = roundDollars(lowered.expenses?.[line] ?? 0);
+  if (total > available) {
+    const detail =
+      available < stated
+        ? ` remaining after earlier business credits (from $${stated} stated)`
+        : "";
+    return `The credit allocable to the ${line} of ${value.businessKey} ($${total}) is more than the amount the business deducts there ($${available}${detail}), which holds the expenditures the credit reduces (irs-8882-form-2025::sec::form-8882-rev-12-2017-page-2::b01).`;
   }
   return undefined;
 }

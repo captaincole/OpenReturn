@@ -176,9 +176,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line H. Total asset value of the business. Enter dollar amount.
       "form-3805z.0.header.h_total_asset_value": 200000,
       // Part One. Line 1a. Hiring credit carryover from Schedule Z, line 8A, column (f) or line 10
-      "form-3805z.0.line.1a_hiring_credit_carryover": 1400,
+      "form-3805z.0.line.1a_hiring_credit_carryover": 3200,
       // Line 1b. Sales or use tax credit carryover from Schedule Z, line 9A, column (f) or line 11
-      "form-3805z.0.line.1b_sales_use_tax_credit_carryover": 1800,
+      "form-3805z.0.line.1b_sales_use_tax_credit_carryover": 0,
       // Line 1c. Add line 1a and line 1b. Enter dollar amount.
       "form-3805z.0.line.1c_total_credit_carryover": 3200,
       // Part Three. Line 3a. Enter the total E Z N O L carryover from prior years from Worksheet T
@@ -202,29 +202,30 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part Two. Column (a) Credit name. Line 8 Hiring credit carryover, Row A. Column (e) Limita
       "form-3805z.1.line.8_hiring_credit_row_a_col_e": 3200,
       // Line 8 Hiring credit carryover, Row A. Column (f) Credit carryover used on Schedule P can
-      "form-3805z.1.line.8_hiring_credit_row_a_col_f": 1400,
+      "form-3805z.1.line.8_hiring_credit_row_a_col_f": 3200,
       // Line 8 Hiring credit carryover, Row B. Column (b) Total prior year carryover. Enter dollar
-      "form-3805z.1.line.8_hiring_credit_row_b_col_b": 1400,
+      "form-3805z.1.line.8_hiring_credit_row_b_col_b": 4000,
       // Line 8 Hiring credit carryover, Row B. Column (d) Total credit column (b) minus column (c)
-      "form-3805z.1.line.8_hiring_credit_row_b_col_d": 1400,
+      "form-3805z.1.line.8_hiring_credit_row_b_col_d": 4000,
       // Line 8 Hiring credit carryover, Row B. Column (e) Limitation based on E Z business income.
-      "form-3805z.1.line.8_hiring_credit_row_b_col_e": 1400,
+      "form-3805z.1.line.8_hiring_credit_row_b_col_e": 3200,
+      // Line 8 Hiring credit carryover, Row B. Column (g) Total credit carryover column (d) minus
+      "form-3805z.1.line.8_hiring_credit_row_b_col_g": 800,
       // Line 9 Sales or use tax credit carryover, Row A. Column (e) Limitation based on E Z busine
-      "form-3805z.1.line.9_sales_use_tax_credit_row_a_col_e": 1800,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_a_col_e": 0,
       // Line 9 Sales or use tax credit carryover, Row A. Column (f) Credit carryover used on Sched
-      "form-3805z.1.line.9_sales_use_tax_credit_row_a_col_f": 1800,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_a_col_f": 0,
       // Line 9 Sales or use tax credit carryover, Row B. Column (b) Total prior year carryover. En
-      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_b": 2600,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_b": 0,
       // Line 9 Sales or use tax credit carryover, Row B. Column (d) Total credit column (b) minus
-      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_d": 2600,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_d": 0,
       // Line 9 Sales or use tax credit carryover, Row B. Column (e) Limitation based on E Z busine
-      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_e": 1800,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_e": 0,
       // Line 9 Sales or use tax credit carryover, Row B. Column (g) Total credit carryover column
-      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_g": 800,
-      // Zeros checked by hand: no FTB 3870 election, no NOL left, the hiring credit used in full.
+      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_g": 0,
+      // Zeros checked by hand: no FTB 3870 election, no NOL left.
       "form-3805z.0.line.1d_credit_elected_refundable": 0,
       "form-3805z.0.line.3c_ez_nol_carryover_future_years": 0,
-      "form-3805z.1.line.8_hiring_credit_row_b_col_g": 0,
     },
     renderedText: {
       "form-3805z.0.header.b_ez_business_name": "Kestrel Machine Works",

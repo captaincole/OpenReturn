@@ -49,18 +49,25 @@ export interface PayorRow {
   amounts: RowAmounts | undefined;
   contestedTaxReferenceId?: string;
   twoYearRule: boolean;
+  /* A row-level gap (for example, a 2-year-rule deemed refund for a cash-basis taxpayer). */
+  gap?: Gap;
 }
 
 export interface YearBlock {
   yearEnd: string;
   rows: PayorRow[];
-  subtotal: Subtotal | undefined;
+  subtotal: Subtotal | Gap | undefined;
 }
 
 export interface PartIIIRow {
   yearEnd: string;
-  /* Column 2; a gap when an increase of the year is not a redetermination (cash basis). */
+  /* Column 2; a gap when an increase or 2-year-rule deemed refund of the year is invalid on cash basis. */
   redetermined: number | Gap | undefined;
+  original: ForeignTaxOriginalReturnValue | undefined;
+}
+
+export interface PartIVRow {
+  yearEnd: string;
   original: ForeignTaxOriginalReturnValue | undefined;
 }
 
@@ -82,8 +89,10 @@ export interface ScheduleCCopy {
   categoryCountry: string | undefined;
   partI: YearBlock[] | Gap;
   partII: YearBlock[] | Gap;
-  /* Parts III and IV share their rows: each relation back year of Parts I and II. */
+  /* Part III: each relation back year of Parts I and II. */
   partIII: PartIIIRow[] | Gap;
+  /* Part IV: each relation back year and other affected tax year (e.g. FTC carryover years). */
+  partIV: PartIVRow[] | Gap;
   partV: PartVRow[] | Gap;
 }
 
@@ -92,6 +101,8 @@ export interface PlanInputs {
   /* Form 1116 Part II box (k): the taxpayer credits foreign taxes when they accrue. */
   claimAccrued: boolean;
   originalReturn: (key: string) => ForeignTaxOriginalReturnValue | undefined;
+  /* Return tax year (default 2025), used to check Part V resolution timing. */
+  taxYear?: number;
 }
 
 /* What the form prints: two relation back years, three payors each, five contested taxes. */
@@ -121,11 +132,15 @@ export const CASH_BASIS_GAP: Gap = {
   gap: "An additional foreign tax for an earlier year is not a redetermination for a taxpayer who credits foreign taxes when paid: it goes on this year's Form 1116 Part II, not Schedule C Part I (irs-1116-schc-inst-2025::sec::purpose-of-schedule::b01). Record it as a stated foreign tax, or record that the taxpayer credits taxes when they accrue.",
 };
 
+export const TWO_YEAR_RULE_CASH_BASIS_GAP: Gap = {
+  gap: "The section 905(c)(2) 2-year rule applies only to accrued foreign income taxes not paid within 24 months (26 U.S.C. 905(a), 905(c)(2); 26 CFR 1.905-3(a); irs-1116-schc-inst-2025::sec::part-ii::b02), not to a taxpayer who credits foreign taxes when paid. Remove the 2-year rule flag, or record that the taxpayer credits taxes when they accrue.",
+};
+
 /* Most recent year first ("starting with the most recent", the Part I and II headings). */
 const byYearDescending = (first: string, second: string) =>
   (isoDayOf(second) ?? "").localeCompare(isoDayOf(first) ?? "");
 
-function payorRow(fact: ForeignTaxRedeterminationFact): PayorRow {
+function payorRow(fact: ForeignTaxRedeterminationFact, claimAccrued = true): PayorRow {
   const { value } = fact;
   const twoYearRule = value.change === "decrease" && value.twoYearRule === true;
   return {
@@ -140,6 +155,7 @@ function payorRow(fact: ForeignTaxRedeterminationFact): PayorRow {
     contestedTaxReferenceId:
       value.change === "increase" ? value.contestedTaxReferenceId : undefined,
     twoYearRule,
+    ...(twoYearRule && !claimAccrued ? { gap: TWO_YEAR_RULE_CASH_BASIS_GAP } : {}),
   };
 }
 
@@ -147,14 +163,33 @@ function yearsOf(facts: readonly ForeignTaxRedeterminationFact[]): string[] {
   return [...new Set(facts.map((fact) => fact.value.relationBackYearEnd))].sort(byYearDescending);
 }
 
+function affectedYearsOf(facts: readonly ForeignTaxRedeterminationFact[]): string[] {
+  const years = new Set<string>();
+  for (const fact of facts) {
+    years.add(fact.value.relationBackYearEnd);
+    for (const affected of fact.value.otherAffectedYears ?? []) {
+      if (yearOf(affected) !== undefined) years.add(affected);
+    }
+  }
+  return [...years].sort(byYearDescending);
+}
+
 /* Part I or Part II: the relation back years, most recent first, each with its payors and subtotal. */
 export function yearBlocks(
   part: string,
   facts: readonly ForeignTaxRedeterminationFact[],
+  claimAccrued = true,
 ): YearBlock[] | Gap {
   const blocks = yearsOf(facts).map((yearEnd) => {
-    const rows = facts.filter((fact) => fact.value.relationBackYearEnd === yearEnd).map(payorRow);
-    return { yearEnd, rows, subtotal: subtotalOf(rows.map((row) => row.amounts)) };
+    const rows = facts
+      .filter((fact) => fact.value.relationBackYearEnd === yearEnd)
+      .map((fact) => payorRow(fact, claimAccrued));
+    const rowGap = rows.find((row) => row.gap !== undefined)?.gap;
+    return {
+      yearEnd,
+      rows,
+      subtotal: rowGap ?? subtotalOf(rows.map((row) => row.amounts)),
+    };
   });
   if (blocks.length > YEARS_PRINTED)
     return statementGap(part, `${blocks.length} relation back years`);
@@ -169,7 +204,7 @@ function dollarsOf(facts: readonly ForeignTaxRedeterminationFact[]): number[] | 
   return amounts.some((amount) => amount === undefined) ? undefined : (amounts as number[]);
 }
 
-/* Parts III and IV: one row for each relation back year of Parts I and II (part-iii::b01, part-iv::b01). */
+/* Part III: one row for each relation back year of Parts I and II (part-iii::b01). */
 export function partIIIRows(
   copyId: string,
   facts: readonly ForeignTaxRedeterminationFact[],
@@ -177,25 +212,50 @@ export function partIIIRows(
 ): PartIIIRow[] | Gap {
   const years = yearsOf(facts);
   if (years.length > YEARS_PRINTED) {
-    return statementGap("Parts III and IV", `${years.length} relation back years`);
+    return statementGap("Part III", `${years.length} relation back years`);
   }
   return years.map((yearEnd) => {
     const ofYear = facts.filter((fact) => fact.value.relationBackYearEnd === yearEnd);
     const increases = ofYear.filter((fact) => fact.value.change === "increase");
+    const decreases = ofYear.filter((fact) => fact.value.change === "decrease");
+    const cashBasisTwoYearRule =
+      !inputs.claimAccrued && decreases.some((fact) => fact.value.twoYearRule === true);
     const year = yearOf(yearEnd);
     const original =
       year === undefined
         ? undefined
         : inputs.originalReturn(makeForeignTaxOriginalReturnKey(copyId, year));
     const up = dollarsOf(increases);
-    const down = dollarsOf(ofYear.filter((fact) => fact.value.change === "decrease"));
+    const down = dollarsOf(decreases);
     const redetermined =
       increases.length > 0 && !inputs.claimAccrued
         ? CASH_BASIS_GAP
-        : original === undefined || up === undefined || down === undefined
-          ? undefined
-          : redeterminedForeignTaxes(original.foreignTaxesOnOriginalReturn, up, down);
+        : cashBasisTwoYearRule
+          ? TWO_YEAR_RULE_CASH_BASIS_GAP
+          : original === undefined || up === undefined || down === undefined
+            ? undefined
+            : redeterminedForeignTaxes(original.foreignTaxesOnOriginalReturn, up, down);
     return { yearEnd, redetermined, original };
+  });
+}
+
+/* Part IV: one row for each relation back year and other affected tax year (part-iv::b01). */
+export function partIVRows(
+  copyId: string,
+  facts: readonly ForeignTaxRedeterminationFact[],
+  inputs: PlanInputs,
+): PartIVRow[] | Gap {
+  const years = affectedYearsOf(facts);
+  if (years.length > YEARS_PRINTED) {
+    return statementGap("Part IV", `${years.length} affected tax years`);
+  }
+  return years.map((yearEnd) => {
+    const year = yearOf(yearEnd);
+    const original =
+      year === undefined
+        ? undefined
+        : inputs.originalReturn(makeForeignTaxOriginalReturnKey(copyId, year));
+    return { yearEnd, original };
   });
 }
 
@@ -211,17 +271,22 @@ export interface PartVContestFact extends ContestedForeignTaxFact {
 }
 
 export const hasPartVAnswers = (fact: ContestedForeignTaxFact): fact is PartVContestFact =>
-  PART_V_ANSWERS.every((name) => fact.value[name] !== undefined);
+  PART_V_ANSWERS.every((name) => fact.value[name] !== undefined) &&
+  (!categoryNamesCountry(fact.value.category!) || Boolean(fact.value.categoryCountry));
 
 /*
  * Whether Part V reports the contest this year: "For each tax year following
  * the year in which a provisional foreign tax credit election is made on Form
  * 7204, up to and including the tax year in which the contest is resolved"
- * (purpose-of-schedule::b03). A contest of this year is on this year's Form
+ * (purpose-of-schedule::b03). A contest elected this year is on this year's Form
  * 7204, not in Part V; a contest resolved before this year is not reported.
  */
 export function reportsContest(fact: ContestedForeignTaxFact, taxYear: number): boolean {
-  if (!electedOnEarlierReturn(fact.value, taxYear)) return false;
+  const electedBefore =
+    fact.value.electionYear !== undefined
+      ? fact.value.electionYear < taxYear
+      : electedOnEarlierReturn(fact.value, taxYear);
+  if (!electedBefore) return false;
   if (!fact.value.resolved) return true;
   const year = yearOf(fact.value.dateResolved ?? "");
   return year === undefined || Number(year) >= taxYear;
@@ -230,21 +295,26 @@ export function reportsContest(fact: ContestedForeignTaxFact, taxYear: number): 
 const positiveDollars = (amount: number | undefined) =>
   amount !== undefined && amount > 0 ? roundDollars(amount) : undefined;
 
-/* Part V (part-v::b01, b02): columns 8 to 10 for a resolved contest only. */
-export function partVRows(facts: readonly PartVContestFact[]): PartVRow[] | Gap {
+/* Part V (part-v::b01, b02): columns 8 to 10 for a contest resolved in or before taxYear only. */
+export function partVRows(facts: readonly PartVContestFact[], taxYear = 2025): PartVRow[] | Gap {
   if (facts.length > CONTESTS_PRINTED)
     return statementGap("Part V", `${facts.length} contested taxes`);
-  return facts.map(({ value }) => ({
-    relationBackYearEnd: value.relationBackYearEnd,
-    payorName: value.payorName,
-    referenceId: value.referenceId,
-    country: value.country,
-    provisionalCredit: roundDollars(value.provisionalCredit),
-    resolved: value.resolved,
-    dateResolved: value.resolved ? value.dateResolved : undefined,
-    taxRefunded: value.resolved ? positiveDollars(value.taxRefunded) : undefined,
-    additionalTaxPaid: value.resolved ? positiveDollars(value.additionalTaxPaid) : undefined,
-  }));
+  return facts.map(({ value }) => {
+    const resolvedYear = value.dateResolved ? yearOf(value.dateResolved) : undefined;
+    const resolvedInYear =
+      value.resolved && (resolvedYear === undefined || Number(resolvedYear) <= taxYear);
+    return {
+      relationBackYearEnd: value.relationBackYearEnd,
+      payorName: value.payorName,
+      referenceId: value.referenceId,
+      country: value.country,
+      provisionalCredit: roundDollars(value.provisionalCredit),
+      resolved: resolvedInYear,
+      dateResolved: resolvedInYear ? value.dateResolved : undefined,
+      taxRefunded: resolvedInYear ? positiveDollars(value.taxRefunded) : undefined,
+      additionalTaxPaid: resolvedInYear ? positiveDollars(value.additionalTaxPaid) : undefined,
+    };
+  });
 }
 
 interface Keyed {
@@ -283,9 +353,14 @@ export function scheduleCCopies(
       partII: yearBlocks(
         "Part II",
         own.filter((fact) => fact.value.change === "decrease"),
+        inputs.claimAccrued,
       ),
       partIII: partIIIRows(copyId, own, inputs),
-      partV: partVRows(contests.filter((fact) => copyIdOf(fact) === copyId)),
+      partIV: partIVRows(copyId, own, inputs),
+      partV: partVRows(
+        contests.filter((fact) => copyIdOf(fact) === copyId),
+        inputs.taxYear,
+      ),
     };
   });
 }

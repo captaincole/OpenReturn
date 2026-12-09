@@ -19,6 +19,8 @@
  *   corporation liability, or one transferred in).
  */
 
+import type { Decedent } from "./deceasedTaxpayer.js";
+
 type FactRow = { key: string; value: unknown; category: string };
 
 const SECTION_965_CATEGORY = "foreign";
@@ -41,8 +43,28 @@ export const SECTION_965_INCLUSION_YEARS: readonly Section965InclusionYear[] = [
  */
 export type Section965Payments = Partial<Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, number>>;
 
+/*
+ * Category of a section 965(i)(2)(A) triggering event for an S corporation
+ * shareholder's deferred net 965 tax liability:
+ * - "ceased_s_corp": (i) the corporation ceased to be an S corporation.
+ * - "liquidation_or_asset_sale": (ii) liquidation, sale of substantially all
+ *   assets, cessation of business, or ceasing to exist — requires Commissioner
+ *   consent (Form 965-E) to elect 8-year installments (IRC § 965(i)(4)(D);
+ *   26 CFR § 1.965-7(c)(3)(v)(D)(1)).
+ * - "stock_transfer": (iii) transfer of S corporation stock (including by death).
+ */
+export type Section965TriggeringEvent =
+  "ceased_s_corp" | "liquidation_or_asset_sale" | "stock_transfer";
+
 /* What every Part I line carries besides its liability. */
 interface Section965LineCommon {
+  /*
+   * Which spouse owns this liability on a joint return; used to determine
+   * whether a single spouse's 2025 death accelerates unpaid installments
+   * (IRC § 965(h)(3); 26 CFR § 1.965-7(b)(3)(ii)(B)). Absent on non-joint
+   * returns or when neither / both spouses died in 2025.
+   */
+  owner?: Decedent;
   /*
    * Part I column (j): every transfer out (negative), transfer in (positive)
    * and later adjustment (an audit: positive for an increase) of this line's
@@ -50,6 +72,14 @@ interface Section965LineCommon {
    * Absent: none.
    */
   transfersAndAdjustments?: number;
+  /*
+   * Positive portion of transfersAndAdjustments that is a deficiency or
+   * additional liability due to negligence, intentional disregard of rules and
+   * regulations, or fraud with intent to evade tax (IRC § 965(h)(4);
+   * 26 CFR § 1.965-7(b)(1)(ii)(C)). Excluded from 8-year proration and due in
+   * full immediately. Absent: 0.
+   */
+  nonProratableDeficiency?: number;
   /* Part I column (k): the TIN of the transferee or the transferor. */
   counterpartyTin?: string;
   paidByInstallmentYear?: Section965Payments;
@@ -88,6 +118,15 @@ export interface Section965OtherLiabilityValue extends Section965LineCommon {
   triggeredLiability?: number;
   /* Column (g) of a triggered liability. */
   installmentElection?: boolean;
+  /* Category of the section 965(i)(2)(A) triggering event (for kind: "triggered"). */
+  triggeringEvent?: Section965TriggeringEvent;
+  /*
+   * Whether Commissioner consent (Form 965-E) was obtained for a section 965(h)
+   * installment election after a section 965(i)(2)(A)(ii) triggering event
+   * (IRC § 965(i)(4)(D); 26 CFR § 1.965-7(c)(3)(v)(D)(1);
+   * irs-965a-inst-2025::sec::lines-1-through-8::b05).
+   */
+  commissionerConsent?: boolean;
 }
 
 /* One Part III row (irs-965a-inst-2025::sec::lines-1-through-4::b01 to b03). */

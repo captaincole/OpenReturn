@@ -140,10 +140,14 @@ function electionCopy(inputs: ResolverInputs, fact: CarbonOxideElectionFact): Fo
           [HEADER_ID]: fact.value.electingTaxpayer.tin,
         }
       : {};
+  const missingLocation =
+    fact.value.role === "made" &&
+    known !== undefined &&
+    !known.facility.captureFacilityLocation.trim();
   return {
     key: fact.key,
     cells: { ...header, ...partICells(fact, known), ...partIICells(fact, figures) },
-    waiting: false,
+    waiting: missingLocation,
   };
 }
 

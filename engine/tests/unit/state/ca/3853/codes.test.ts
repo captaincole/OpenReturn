@@ -95,9 +95,44 @@ describe("short coverage gap (code C)", () => {
     );
     expect(needsMonthsBefore2025({ coveredMonths: except(5), exemptions: [] })).toBe(false);
   });
+
+  it("asks the 2024 months when a distinct affordability test covering month 2, 3, or 4 could trim a January run to 3 months or less (3853-F14)", () => {
+    const allOpen = { coveredMonths: [], exemptions: [] };
+    const janFebOffer = { kind: "employer" as const, months: [1, 2], contribution: 400 };
+    const marDecOffer = {
+      kind: "employer" as const,
+      months: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      contribution: 10_000,
+    };
+    const aprDecOffer = {
+      kind: "employer" as const,
+      months: [4, 5, 6, 7, 8, 9, 10, 11, 12],
+      contribution: 9_000,
+    };
+    const mayDecOffer = {
+      kind: "employer" as const,
+      months: [5, 6, 7, 8, 9, 10, 11, 12],
+      contribution: 8_000,
+    };
+    const fullYearMarketplace = {
+      kind: "marketplace" as const,
+      months: ALL,
+      bronzeMonthlyPremium: 500,
+      slcspMonthlyPremium: 600,
+    };
+
+    expect(needsMonthsBefore2025(allOpen, [janFebOffer, marDecOffer])).toBe(true);
+    expect(needsMonthsBefore2025(allOpen, [aprDecOffer])).toBe(true);
+    // Employer priority over Marketplace means month 3 uses a different test than month 1.
+    expect(needsMonthsBefore2025(allOpen, [fullYearMarketplace, marDecOffer])).toBe(true);
+    // A single test covering all of Jan–Apr cannot trim Jan–Apr to <= 3 months while leaving Jan open.
+    expect(needsMonthsBefore2025(allOpen, [fullYearMarketplace])).toBe(false);
+    // An offer starting in May leaves Jan–Apr (4 months) open regardless.
+    expect(needsMonthsBefore2025(allOpen, [mayDecOffer])).toBe(false);
+  });
 });
 
-describe("stated, birth and unaffordable months", () => {
+describe("stated, birth, adoption, death and unaffordable months", () => {
   it("Kate (example-3-2): I for January to April, A for October to December, X between", () => {
     const codes = codesOf({
       coveredMonths: [],
@@ -116,6 +151,71 @@ describe("stated, birth and unaffordable months", () => {
       "I",
       "Z",
     ]);
+  });
+
+  it("an adoption or placement in 2025 gives I through the placement month (3853-F6)", () => {
+    expect(codesOf({ coveredMonths: [10, 11, 12], placedMonth: 9 })).toEqual([
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "Z",
+      "Z",
+      "Z",
+    ]);
+  });
+
+  it("a death in 2025 gives J for months not alive the full month (3853-F6)", () => {
+    // Died March 15: not alive the full month of March, so J for Mar–Dec.
+    expect(codesOf({ coveredMonths: [1, 2], deathDate: { month: 3, day: 15 } })).toEqual([
+      "Z",
+      "Z",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+    ]);
+    // Died March 31: alive the full month of March, so Mar is open (C here) and J is Apr–Dec.
+    expect(codesOf({ coveredMonths: [1, 2], deathDate: { month: 3, day: 31 } })).toEqual([
+      "Z",
+      "Z",
+      "C",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+      "J",
+    ]);
+    // 2025 is not a leap year: Feb 28 is full month, Feb 27 is partial.
+    expect(codesOf({ coveredMonths: [1], deathDate: { month: 2, day: 28 } })?.slice(0, 3)).toEqual([
+      "Z",
+      "C",
+      "J",
+    ]);
+    expect(codesOf({ coveredMonths: [1], deathDate: { month: 2, day: 27 } })?.slice(0, 3)).toEqual([
+      "Z",
+      "J",
+      "J",
+    ]);
+    // Died December 31: alive all 12 full months, so no J.
+    expect(
+      codesOf({ coveredMonths: ALL.slice(0, 11), deathDate: { month: 12, day: 31 } })?.[11],
+    ).toBe("C");
   });
 
   it("an unaffordable month is A and is not part of a gap", () => {

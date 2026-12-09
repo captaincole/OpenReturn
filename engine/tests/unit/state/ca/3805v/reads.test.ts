@@ -26,6 +26,8 @@ import { FORM_540NR_GAP } from "../../../../../src/state/ca/3805v/resolveInfo.js
 import {
   CAPITAL_LIST_GAP,
   DISASTER_2025_GAP,
+  LINE_16_CASUALTY_GAP,
+  nonbusinessDeductions,
   sectionALinesOf,
 } from "../../../../../src/state/ca/3805v/sectionAReads.js";
 import {
@@ -178,9 +180,13 @@ describe("Section A reads", () => {
 });
 
 describe("a casualty loss with line 3a positive", () => {
-  // Itemized deductions of 1,706 hold a 2,000 casualty loss; line 3a is 2,706 - 1,706 = 1,000.
+  /*
+   * Itemized deductions of 1,706 hold a 2,000 casualty loss; line 3a is 2,706 - 1,706 = 1,000.
+   * No capital loss deduction (7a = 0), so Part II line 5 does not need to refigure the 10% casualty floor.
+   */
   const read: Read = {
     ...READ,
+    "schedule-ca.0.line.7a_federal": 0,
     "form-540.line.18_deductions": 1706,
     "schedule-ca.5.page2.total_itemized_29": 1706,
     "schedule-ca.5.page2.casualty_15_federal": 2000,
@@ -289,5 +295,327 @@ describe("the MTI after line 9b3 (schedule-ca-F27)", () => {
   it("with no line 9b3: MTI is the $100,000", () => {
     const read: Read = { "form-1040.line.11b": 100000, "form-540.line.18_deductions": 0 };
     expect(mtiOf(read, info())).toBe(100000);
+  });
+});
+
+describe("3805v-F2: waiting upstream values in MTI and suspension test", () => {
+  it("mtiOf returns undefined while Schedule CA Part I waits", () => {
+    const read: Read = { "form-1040.line.11b": 100000, "form-540.line.18_deductions": 5706 };
+    expect(mtiOf(read, info({}, { caK1ScheduleEAdjustment: "waits" }))).toBeUndefined();
+    expect(mtiOf(read, info({}, { caTreasuryInterest: "waits" }))).toBeUndefined();
+  });
+
+  it("mtiOf returns undefined while a filing 9b3 zone-NOL form waits", () => {
+    const read: Read = { "form-1040.line.11b": 100000, "form-540.line.18_deductions": 5706 };
+    const waitingEz = info(
+      {},
+      {
+        mustFile: {
+          "form-3805z": {
+            decisionKey: "decisions.scope.must_file_3805z",
+            value: true,
+            derivation: undefined,
+          },
+        },
+      },
+    );
+    expect(mtiOf(read, waitingEz)).toBeUndefined();
+  });
+
+  it("suspendedOf returns undefined while Schedule D-1 section 1231 gain waits", () => {
+    const high: Read = {
+      "form-1040.line.11b": 1_200_000,
+      "schedule-ca.0.line.b3_federal": 600_000,
+    };
+    const waiting1231 = info({}, { californiaSection1231Gain: { differs: false, waits: true } });
+    expect(suspendedOf(high, waiting1231)).toBeUndefined();
+  });
+
+  it("suspendedOf returns undefined while Schedule CA Part I or filed Schedule E lines wait", () => {
+    const high: Read = {
+      "form-1040.line.11b": 1_200_000,
+      "schedule-ca.0.line.b3_federal": 600_000,
+    };
+    expect(suspendedOf(high, info({}, { caK1ScheduleEAdjustment: "waits" }))).toBeUndefined();
+    expect(
+      suspendedOf(
+        high,
+        info(
+          {},
+          {
+            mustFile: {
+              "schedule-e": {
+                decisionKey: "decisions.scope.must_file_schedule_e",
+                value: true,
+                derivation: undefined,
+              },
+            },
+            partIInUse: true,
+          },
+        ),
+      ),
+    ).toBeUndefined();
+    expect(
+      suspendedOf(
+        high,
+        info(
+          {},
+          {
+            mustFile: {
+              "schedule-e": {
+                decisionKey: "decisions.scope.must_file_schedule_e",
+                value: true,
+                derivation: undefined,
+              },
+            },
+            farmRentalInUse: true,
+          },
+        ),
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe("3805v-F3: Form 4684 Section B losses in disasterLossOf", () => {
+  const sectionBWith = (
+    partII: Partial<{
+      line31: number;
+      line32: number;
+      line38a: number;
+      line38b: number;
+      line39: number;
+    }>,
+    extra: Partial<{ gap: string; waits: boolean }> = {},
+  ): NonNullable<Info["form4684SectionB"]> => ({
+    partsI: [],
+    partII: {
+      line29: [],
+      line30: { businessLoss: 0, incomeProducingLoss: 0, gain: 0 },
+      line31: partII.line31,
+      line32: partII.line32,
+      line33: undefined,
+      line34: [],
+      line35: { businessLoss: 0, incomeProducingLoss: 0 },
+      line36: 0,
+      line37: 0,
+      line38a: partII.line38a,
+      line38b: partII.line38b,
+      line39: partII.line39,
+    },
+    gap: extra.gap,
+    waits: extra.waits ?? false,
+  });
+
+  it("business casualty loss (ordinary < 0) triggers DISASTER_2025_GAP even for a non-itemizer", () => {
+    const figures = info({}, { form4684SectionB: sectionBWith({ line31: -100000 }) });
+    expect(gapOf(lines(READ, figures).line3b)).toBe(DISASTER_2025_GAP);
+    expect(gapOf(currentDisasterOf(READ, figures))).toBe(DISASTER_2025_GAP);
+  });
+
+  it("itemized income-producing casualty loss (Form 4684 or Form 4797 line 18a) triggers DISASTER_2025_GAP", () => {
+    const itemizing = { ...READ, "schedule-ca.5.page2.total_itemized_29": 5706 };
+    const from4684 = info({}, { form4684SectionB: sectionBWith({ line32: 20000 }) });
+    expect(gapOf(currentDisasterOf(itemizing, from4684))).toBe(DISASTER_2025_GAP);
+    expect(currentDisasterOf(READ, from4684)).toBe(0);
+
+    const from4797 = {
+      ...itemizing,
+      "form-4797.0.line.18a_loss_form_4684_income_producing": 15000,
+    };
+    expect(gapOf(currentDisasterOf(from4797, info()))).toBe(DISASTER_2025_GAP);
+  });
+
+  it("waits when Form 4684 Section B is waiting and line 3a is negative", () => {
+    const waiting = info({}, { form4684SectionB: sectionBWith({}, { waits: true }) });
+    expect(currentDisasterOf(READ, waiting)).toBeUndefined();
+    expect(sectionALinesOf(READ, waiting)).toBeUndefined();
+  });
+});
+
+describe("3805v-F4: IRC § 165(c)(2) income-producing casualty/theft losses excluded from line 8", () => {
+  const itemizing = {
+    ...READ,
+    "form-540.line.18_deductions": 30000,
+    "schedule-ca.5.page2.total_itemized_28": 30000,
+    "schedule-ca.5.page2.total_itemized_29": 30000,
+  };
+  const sectionBIncomeProducing = (
+    line32?: number,
+    line38b?: number,
+  ): NonNullable<Info["form4684SectionB"]> => ({
+    partsI: [],
+    partII: {
+      line29: [],
+      line30: { businessLoss: 0, incomeProducingLoss: 0, gain: 0 },
+      line31: undefined,
+      line32,
+      line33: undefined,
+      line34: [],
+      line35: { businessLoss: 0, incomeProducingLoss: 0 },
+      line36: 0,
+      line37: 0,
+      line38a: undefined,
+      line38b,
+      line39: undefined,
+    },
+    gap: undefined,
+    waits: false,
+  });
+
+  it("subtracts Form 4684 lines 32/38b and Form 4797 line 18a losses when itemizing", () => {
+    const from4684 = info({}, { form4684SectionB: sectionBIncomeProducing(12000, 8000) });
+    expect(nonbusinessDeductions(itemizing, from4684, 30000)).toBe(10000);
+    // Standard deduction filer: not subtracted.
+    expect(nonbusinessDeductions(READ, from4684, 5706)).toBe(5706);
+
+    const from4797 = {
+      ...itemizing,
+      "form-4797.0.line.18a_loss_form_4684_income_producing": 5000,
+    };
+    expect(nonbusinessDeductions(from4797, info(), 30000)).toBe(25000);
+  });
+
+  it("guards when Schedule CA line 16 has California adjustments or line 29 high-AGI limitation applies", () => {
+    const from4684 = info({}, { form4684SectionB: sectionBIncomeProducing(20000) });
+    const withLine16Adj = {
+      ...itemizing,
+      "schedule-ca.5.page2.other_deductions_16_subtractions": 1000,
+    };
+    expect(gapOf(nonbusinessDeductions(withLine16Adj, from4684, 30000))).toBe(LINE_16_CASUALTY_GAP);
+
+    const withLine29Limit = {
+      ...itemizing,
+      "schedule-ca.5.page2.total_itemized_28": 35000,
+      "schedule-ca.5.page2.total_itemized_29": 30000,
+    };
+    expect(gapOf(nonbusinessDeductions(withLine29Limit, from4684, 30000))).toBe(
+      LINE_16_CASUALTY_GAP,
+    );
+  });
+});
+
+describe("3805v-F5: Schedule E nonbusiness income on line 9", () => {
+  it("guards when Schedule E carries royalties, trust/estate income, or REMIC income", () => {
+    for (const field of [
+      "schedule-e.0.line.23b_total_royalties",
+      "schedule-e.1.line.37_total_estate_trust_income",
+      "schedule-e.1.line.39_remic_income_combined",
+    ]) {
+      const read = { ...READ, [field]: 15000 };
+      expect(gapOf(lines(read).line9)).toMatch(/Schedule E/);
+    }
+  });
+
+  it("guards when Schedule E has a non-trade-or-business rental or portfolio royalty", () => {
+    const figures = info(
+      {},
+      {
+        rentalProperties: [
+          {
+            factKey: "rental.condo",
+            column: "a",
+            value: {
+              propertyType: "single_family",
+              address: { street: "123 Main St", city: "Oroville", state: "CA", zip: "95965" },
+              rentsReceived: 15000,
+              tradeOrBusiness: false,
+            } as NonNullable<Info["rentalProperties"]>[number]["value"],
+          },
+        ],
+      },
+    );
+    expect(gapOf(lines(READ, figures).line9)).toMatch(/Schedule E/);
+  });
+});
+
+describe("3805v-F6: business capital losses and capital loss carryover split", () => {
+  it("puts a stated business capital loss carryover on line 13 rather than line 4", () => {
+    const row = {
+      description: SECTION_1231_ROW,
+      salesPrice: undefined,
+      basis: undefined,
+      loss: undefined,
+      gain: 10000,
+      gap: undefined,
+      waits: false,
+    };
+    const capital: ScheduleDCaFigures = {
+      gap: undefined,
+      line1: [row],
+      line2Loss: undefined,
+      line2Gain: undefined,
+      line3: undefined,
+      line4: 10000,
+      line5: undefined,
+      line6: 10000,
+      line7: 10000,
+      line8: 0,
+      line9: undefined,
+      line11: 0,
+    };
+    const read = { ...READ, "schedule-ca.0.line.7a_federal": 0 };
+    const figures = info({ capital, businessCapitalLossCarryover: 10000 });
+    expect(lines(read, figures)).toMatchObject({
+      line4: 0,
+      line5: 0,
+      line13: 10000,
+      line14: 10000,
+      line16: 0,
+      line22: 0,
+    });
+  });
+
+  it("guards lines 4 and 13 when a capital loss carryover has no stated business/nonbusiness split", () => {
+    const capital: ScheduleDCaFigures = { ...CAPITAL, line5: 5000, line6: 4000, line7: 9000 };
+    const figures = info({ capital });
+    expect(gapOf(lines(READ, figures).line4)).toMatch(/carryover/);
+    expect(gapOf(lines(READ, figures).line13)).toMatch(/carryover/);
+  });
+
+  it("moves a stated current-year business capital loss from line 4 to line 13", () => {
+    const figures = info({ businessCapitalNet: -4000 });
+    expect(lines(READ, figures)).toMatchObject({
+      line4: 5000,
+      line13: 4000,
+    });
+  });
+});
+
+describe("3805v-F10: Part II line 5 itemizedAdjustment edge cases", () => {
+  const itemizing = { ...READ, "schedule-ca.5.page2.total_itemized_29": 5706 };
+
+  it("does not skip refigure when federal NOL deduction on Schedule 1 line 8a changes AGI", () => {
+    const read = {
+      ...itemizing,
+      "schedule-1.0.line.8a": 50000,
+      "schedule-a.0.line.4_net_medical_dental": 1200,
+    };
+    expect(gapOf(itemizedAdjustment(read, info(), 5706, 0))).toBe(ITEMIZED_REFIGURE_GAP);
+  });
+
+  it("includes federal NOL deduction in line 29 threshold check", () => {
+    const read = {
+      ...itemizing,
+      "form-1040.line.11b": 220000,
+      "schedule-1.0.line.8a": 40000,
+    };
+    expect(gapOf(itemizedAdjustment(read, info(), 5706, 0))).toBe(ITEMIZED_REFIGURE_GAP);
+  });
+
+  it.each([
+    ["Schedule CA line 15 casualty loss", { "schedule-ca.5.page2.casualty_15_federal": 20000 }],
+    ["CA-only medical addition", { "schedule-ca.4.page2.medical_line4_additions": 1000 }],
+    [
+      "CA-only charitable carryover addition",
+      { "schedule-ca.5.page2.charity_14_additions": 20000 },
+    ],
+    [
+      "charitable deduction at exactly 20% of AGI (26 CFR § 1.172-5(a)(2)(ii) Ex. 1)",
+      { "form-1040.line.11b": 7000, "schedule-a.0.line.14_total_gifts": 1400 },
+    ],
+  ])("guards for %s", (_, change) => {
+    expect(gapOf(itemizedAdjustment({ ...itemizing, ...change }, info(), 5706, 2000))).toBe(
+      ITEMIZED_REFIGURE_GAP,
+    );
   });
 });

@@ -25,6 +25,7 @@ import {
   COLUMNS_PER_FORM,
   correctedAmounts,
   formTotals,
+  interestInputGap,
   REPORTING_YEAR,
   type FiguredColumn,
   type FormTotals,
@@ -76,7 +77,8 @@ export interface PlacedStatement {
  * Example 1). A calendar-year partner: the year of the date.
  */
 export function reportingYearOf(fact: Form8986Fact): number | undefined {
-  return utcDate(fact.value.dateFurnished)?.getUTCFullYear();
+  const furnished = fact.value.dateFurnished;
+  return typeof furnished === "string" ? utcDate(furnished)?.getUTCFullYear() : undefined;
 }
 
 /* Boxes 1 and 2 of Part I item A are an audit; 3 and 4 an AAR (::completing-form-8978-and-schedule-a::b03). */
@@ -93,19 +95,26 @@ export const sourceOf = (fact: Form8986Fact): PartnerAdjustmentSource =>
  */
 function firstAffectedYearOf(fact: Form8986Fact): number | undefined {
   const end = fact.value.passThroughPartner?.taxYearEnded ?? fact.value.reviewYearEnded;
-  return utcDate(end)?.getUTCFullYear();
+  return typeof end === "string" ? utcDate(end)?.getUTCFullYear() : undefined;
 }
 
 /* A statement on the return, or the reason the engine cannot place it. */
 export function placeStatement(fact: Form8986Fact): PlacedStatement | string {
-  const year = firstAffectedYearOf(fact);
   const name = fact.value.partnershipName;
+  if (reportingYearOf(fact) === undefined) {
+    return `The Form 8986 from ${name} has no valid Part II item G date furnished.`;
+  }
+  const year = firstAffectedYearOf(fact);
   if (year === undefined) return `The Form 8986 from ${name} has no valid review year date.`;
   if (year >= REPORTING_YEAR) {
     return `The Form 8986 from ${name} relates to ${year}, not to a year before the reporting year ${REPORTING_YEAR}.`;
   }
+  const source = sourceOf(fact);
   const rows: ScheduleARow[] = [];
   for (const row of fact.value.adjustments) {
+    if (source === "aar" && (row.approvedModifications ?? 0) !== 0) {
+      return `The AAR Form 8986 from ${name} shows approved modifications on Part V line "${row.lineNumber}", which do not apply to an AAR push-out (26 CFR 301.6227-2(c)).`;
+    }
     const place = rowPlace(fact.value.returnType, row);
     if (place === undefined) {
       return `The Form 8986 from ${name} has Part V line "${row.lineNumber}" on a Schedule K-1 the engine does not sort into Schedule A (Form ${fact.value.returnType}).`;
@@ -115,7 +124,7 @@ export function placeStatement(fact: Form8986Fact): PlacedStatement | string {
   const listsPenalties = (fact.value.penalties ?? []).length > 0;
   return {
     key: fact.key,
-    source: sourceOf(fact),
+    source,
     firstAffectedYear: year,
     rows,
     listsPenalties,
@@ -214,8 +223,18 @@ function figureColumn(
     adjustments: columnTotals(rows),
     statement,
   });
+  // Later/intervening years with a tax increase also wait when an earlier same-source Form 8986 lists penalties (26 CFR 301.6226-3(d)(2)).
+  const earlierPenaltyListed = context.statements.some(
+    (each) =>
+      each.source === context.source && each.firstAffectedYear <= taxYear && each.listsPenalties,
+  );
+  if (statement.penalties === undefined && lines.line13 > 0 && earlierPenaltyListed) {
+    return undefined;
+  }
   if (lines.line15 > 0 && value.returnExtended === undefined) return undefined;
-  const interest = columnInterest(lines, context.source, value.returnExtended);
+  const inputGap = interestInputGap(taxYear, context.source, statement);
+  if (inputGap !== undefined) return inputGap;
+  const interest = columnInterest(lines, context.source, value.returnExtended, statement);
   if (interest === undefined) return `Interest for ${taxYear} runs outside the rate table.`;
   return { ...lines, line17: roundDollars(interest) };
 }

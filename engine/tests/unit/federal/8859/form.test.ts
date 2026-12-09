@@ -6,7 +6,11 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { DC_HOMEBUYER_CREDIT_KEYS } from "../../../../src/facts/index.js";
+import {
+  DC_HOMEBUYER_CREDIT_KEYS,
+  makeBusinessFactKey,
+  type BusinessFactValue,
+} from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
@@ -64,7 +68,28 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
 
 const LINE_6H = "0.line.6h";
 const LINE_13 = "0.line.13_credit_limit_worksheet_a";
+const LINE_14 = "0.line.14_child_tax_credit_and_other_dependents";
 const WORKSHEET_2 = "0.worksheet.2_total_other_credits";
+
+const consultingBusiness: TaxFactRow = {
+  id: "f-business-consulting",
+  userId: base.userId,
+  taxYear: base.taxYear,
+  category: "self_employment",
+  key: makeBusinessFactKey("consulting"),
+  value: {
+    owner: "taxpayer",
+    activity: "Marine engineering consulting",
+    accountingMethod: "cash",
+    materiallyParticipated: true,
+    startedThisYear: false,
+    paymentsRequire1099: false,
+    sellsGoods: false,
+    grossReceipts: 2000,
+  } satisfies BusinessFactValue,
+  sourceNote: "test",
+  createdAt: "2026-11-26T00:00:00Z",
+};
 
 describe("Form 8859 who files and what it asks", () => {
   it("files with a carryforward above 0, and Schedule 3 files with it", () => {
@@ -175,5 +200,64 @@ describe("no Form 8859 facts, nothing changes", () => {
     expect(line6h.unsupported).toBeUndefined();
     expect(run.value("schedule-8812", LINE_13)).toBe(3545);
     expect(run.value("form-1040", "line.19")).toBe(2200);
+  });
+});
+
+describe("Schedule 8812 line 13 when Form 8859 tax liability limit is unsupported (8859-F1)", () => {
+  it("guards Schedule 8812 lines 13-14 and Form 1040 line 19 behind Schedule 3 line 6h when carryforward is stated", () => {
+    const run = evaluate([...base.facts, consultingBusiness]);
+    expect(run.files("form-8859")).toBe(true);
+    expect(run.value("form-8859", "0.line.1_credit_carryforward_from_2024")).toBe(3800);
+    for (const id of [
+      "0.line.2_tax_liability_limitation",
+      "0.line.3_current_year_credit",
+      "0.line.4_credit_carryforward_to_2026",
+    ]) {
+      expect(run.field("form-8859", id)).toMatchObject({ ok: false, unsupported: true });
+    }
+    expect(run.field("schedule-3", LINE_6H)).toMatchObject({ ok: false, unsupported: true });
+    for (const [formId, id] of [
+      ["schedule-8812", LINE_13],
+      ["schedule-8812", LINE_14],
+      ["form-1040", "line.19"],
+    ] as const) {
+      expect(run.field(formId, id)).toMatchObject({
+        ok: false,
+        behindGap: { fieldId: "schedule-3.0.line.6h" },
+      });
+    }
+  });
+
+  it("guards Schedule 8812 lines 13-14 and Form 1040 line 19 when must_file_8859 is true with no carryforward recorded", () => {
+    const run = evaluate(
+      [...withoutCarry, consultingBusiness],
+      withDecision("decisions.scope.must_file_8859", true),
+    );
+    expect(run.files("form-8859")).toBe(true);
+    expect(run.pending.pendingFacts).toContain(KEY);
+    const line1 = run.field("form-8859", "0.line.1_credit_carryforward_from_2024") as {
+      ok: boolean;
+      unsupported?: boolean;
+    };
+    expect(line1.ok).toBe(false);
+    expect(line1.unsupported).toBeUndefined();
+    for (const id of [
+      "0.line.2_tax_liability_limitation",
+      "0.line.3_current_year_credit",
+      "0.line.4_credit_carryforward_to_2026",
+    ]) {
+      expect(run.field("form-8859", id)).toMatchObject({ ok: false, unsupported: true });
+    }
+    expect(run.field("schedule-3", LINE_6H)).toMatchObject({ ok: false, unsupported: true });
+    for (const [formId, id] of [
+      ["schedule-8812", LINE_13],
+      ["schedule-8812", LINE_14],
+      ["form-1040", "line.19"],
+    ] as const) {
+      expect(run.field(formId, id)).toMatchObject({
+        ok: false,
+        behindGap: { fieldId: "schedule-3.0.line.6h" },
+      });
+    }
   });
 });

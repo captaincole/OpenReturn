@@ -1,4 +1,5 @@
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { files540NR } from "../540nr/mustFile.js";
 import { combine, form5870ACopies, untaxedDistributions } from "./copies.js";
 import type { Carried, Form5870ACopy, Form5870AFilingInfo } from "./filingInfo.js";
 
@@ -77,7 +78,7 @@ export function resolve5870AInfo(inputs: ResolverInputs): Form5870AFilingInfo {
       },
     ],
   });
-  const untaxed = files540 ? untaxedAddition(inputs) : undefined;
+  const untaxed = files540 || files540NR(inputs) ? untaxedAddition(inputs) : undefined;
   const filed = { mustFile: { "form-5870a": mustFile } };
   if (mustFile.value !== true) return { ...filed, form5870AScheduleCaAddition: untaxed };
   const missing = copies.flatMap((copy) =>

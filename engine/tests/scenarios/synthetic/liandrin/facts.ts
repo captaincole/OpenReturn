@@ -176,7 +176,7 @@ const LINES: Array<[Form4255Line, CreditRecaptureLineFactValue, string]> = [
     "1j",
     {
       creditClaimed: 132000,
-      nonElectiveCreditAppliedToTax: 97000,
+      nonElectiveCreditAppliedToTax: 132000,
       prevailingWageRecaptures: [
         {
           description: "Solar array, Bastrop warehouse: repair crew paid under the prevailing wage",

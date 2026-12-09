@@ -76,7 +76,7 @@ export function paidLeaveCreditSourcesOf(inputs: ResolverInputs): {
   const info = resolve8994Info(inputs);
   const leave = leaveFiguresOf(inputs);
   // The source's key is a fact it came from: the first employee on the return.
-  const key = leave.employees[0]?.key ?? "";
+  const key = leave.employees[0]?.key ?? leave.unknownEmployerKeys[0] ?? "";
   if (info.mustFile?.["form-8994"]?.value !== true) {
     const reduced = [...leave.creditByEmployer.values()].some((credit) => credit > 0);
     return { sources: reduced ? [gapSource(key, DECISION_CONFLICT_GAP)] : [], missing: [] };

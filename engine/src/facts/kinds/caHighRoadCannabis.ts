@@ -55,6 +55,14 @@ export interface CaHighRoadCannabisBusinessFactValue {
   activityKey: string;
   /* Line 2: safety-related equipment, training, and services paid by the employer. */
   safetyExpenditures: number;
+  /*
+   * Line 2 includes capitalized safety equipment (such as security cameras,
+   * alarms, or fire-mitigation hardware depreciated on FTB 3885A). Under R&TC
+   * 17053.64(h), the credit on capitalized equipment reduces its California
+   * depreciable basis rather than year-1 deductions on Schedule CA line 3 or 6,
+   * which the engine does not figure. Absent: expensed in full this year.
+   */
+  safetyIncludesCapitalized?: boolean;
   /* Line 3: workforce development and employee safety training paid by the employer. */
   workforceExpenditures: number;
   /*
@@ -82,6 +90,20 @@ export interface CaHighRoadCannabisCompensationFactValue {
   childcare?: number;
   /* Column (g): employer contributions to retirement or pension benefits. */
   retirement?: number;
+  /*
+   * Salaried employee paid compensation for full-time employment as described
+   * in Labor Code § 515 (R&TC 17053.64(b)(1)(B);
+   * ::wages-and-benefits-for-the-full-time-employees-of-the-business::b01).
+   * When true, the row qualifies as full-time even if hours / period weeks is
+   * below 35. Absent: evaluated by the >= 35 hours/week average test.
+   */
+  salariedFullTime?: boolean;
+  /*
+   * Wages are subject to California withholding under Division 6 (commencing
+   * with Section 13000) of the Unemployment Insurance Code (R&TC 17053.64(b)(1)).
+   * False excludes the row. Absent: true (subject to California withholding).
+   */
+  subjectToCaliforniaWithholding?: boolean;
 }
 
 /* One Schedule K-1 that passes the credit through, with its attached statement. */
@@ -98,9 +120,10 @@ export interface CaHighRoadCannabisPassThroughFactValue {
   /* Line 8 of this K-1's form: the 2024 FTB 3820 line 11 for this entity; 0 when none. */
   carryover: number;
   /*
-   * The owner does not materially participate in the entity's business, so
-   * the credit is a passive activity credit, which FTB 3801-CR limits. The
-   * engine does not take this credit there. Absent: not passive.
+   * Whether the owner does not materially participate in the entity's business.
+   * Under R&TC 17561(b) and FTB 3801-CR Section C, California passive activity
+   * credit limitations apply only to codes 172, 183, 185, and former section
+   * 17053.7, so HRCTC (code 246) is not limited by FTB 3801-CR.
    */
   passiveActivity?: boolean;
 }

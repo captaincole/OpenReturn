@@ -48,10 +48,13 @@ function firstQuestions(inputs: RentersCreditInputs): RentersCreditOutcome | und
 }
 
 /*
- * Questions 7 to 10: the homeowner's property tax exemption. A filer who is
- * not married and claimed it stops at question 7. A joint return stops when
- * both spouses claimed it; when one did, question 10 asks whether they kept
- * separate residences all year, and question 11's exception gives $60.
+ * Questions 7 to 10: the homeowner's property tax exemption. A non-joint filer
+ * who claimed it stops at question 7. A joint return stops when both spouses
+ * claimed it; when one spouse claimed it (or a non-joint filer's spouse claimed
+ * it, e.g. married filing as Head of Household under the 6-month rule),
+ * question 10 asks whether they kept separate residences all year (R&TC
+ * § 17053.5(d)). A joint return with separate residences gets $60; a non-joint
+ * filer with separate residences gets their full credit.
  */
 function homeownersExemption(inputs: RentersCreditInputs): RentersCreditOutcome {
   const claimant = inputs.record?.homeownersExemption;
@@ -60,11 +63,11 @@ function homeownersExemption(inputs: RentersCreditInputs): RentersCreditOutcome 
   const full = inputs.status === "single" ? RENTERS_CREDIT_SINGLE : RENTERS_CREDIT_OTHER;
   if (claimant === "none") return full;
   if (claimant === "both") return "none";
-  // Not married on the return: the filer's own exemption stops it; a spouse's does not reach question 9.
-  if (!joint) return claimant === "spouse" ? full : "none";
+  if (!joint && claimant === "taxpayer") return "none";
   const separate = inputs.record?.separateResidencesAllYear;
   if (separate === undefined) return "waiting";
-  return separate ? RENTERS_CREDIT_SINGLE : "none";
+  if (!separate) return "none";
+  return joint ? RENTERS_CREDIT_SINGLE : full;
 }
 
 /*
@@ -86,9 +89,9 @@ export function rentersRecordComplete(
   if (record.exemptPropertyHalfYear === undefined) return false;
   if (record.exemptPropertyHalfYear) return true;
   if (record.homeownersExemption === undefined) return false;
-  const oneSpouse =
-    record.homeownersExemption === "taxpayer" || record.homeownersExemption === "spouse";
-  return !(joint && oneSpouse && record.separateResidencesAllYear === undefined);
+  const needsSeparate =
+    record.homeownersExemption === "spouse" || (joint && record.homeownersExemption === "taxpayer");
+  return !(needsSeparate && record.separateResidencesAllYear === undefined);
 }
 
 /* The credit, "none", or "waiting" while an answer the record needs is missing. */

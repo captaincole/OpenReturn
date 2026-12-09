@@ -4,11 +4,13 @@ import type {
   BalanceSheetAssetLine,
   ExpatriationAnnualValue,
   ExpatriationBalanceSheetValue,
+  ExpatriationExceptedItemsValue,
   ExpatriationGeneralValue,
   ExpatriationPropertyValue,
 } from "../../facts/index.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form8854FilingInfo, Form8854Initial } from "./filingInfo.js";
+import { isCitizenByBirth } from "./lines.js";
 
 /* "Section 877A applies to ... (expatriated) on or after June 17, 2008" (irs-8854-inst-2025::sec::general-instructions::b01). */
 const SECTION_877A_START = "2008-06-17";
@@ -40,23 +42,41 @@ const NO_PROPERTY_ROWS =
   'A covered expatriate with no Section C line 2 row, while the Section B balance sheet lists property: the mark-to-market tax "applies to most types of property interests you held on the date of your expatriation" (irs-8854-inst-2025::sec::taxation-under-section-877a::b01), and "an interest in property includes money or other property" (line-2-3::b01). The deemed sales are not stated.';
 
 /*
- * Balance sheet lines that can hold only the items line 2 leaves out
- * ("Deferred compensation items. Specified tax deferred accounts. Interests
- * in nongrantor trusts", line-2-3::b01): line 6 pensions, line 7 deferred
- * compensation, line 10 beneficial interests in trusts (QUESTIONS.md, item 17).
+ * Balance sheet lines that can hold items Section C line 2 leaves out when the
+ * matching Section C line 1 question is Yes ("Deferred compensation items.
+ * Specified tax deferred accounts. Interests in nongrantor trusts", line-2-3::b01):
+ * line 6 pensions, line 7 deferred compensation, line 10 beneficial interests in trusts.
+ * While exceptedItems is missing, skip them so Section C line 2 waits for line 1.
  */
-const MAYBE_EXCEPTED: ReadonlySet<BalanceSheetAssetLine> = new Set([
-  "pensions",
-  "deferredCompensation",
-  "trustBeneficialInterests",
-]);
+function isExceptedAssetLine(
+  line: BalanceSheetAssetLine,
+  exceptedItems: ExpatriationExceptedItemsValue | undefined,
+): boolean {
+  if (line === "pensions" || line === "deferredCompensation") {
+    return (
+      exceptedItems === undefined ||
+      exceptedItems.eligibleDeferredCompensation ||
+      exceptedItems.ineligibleDeferredCompensation ||
+      exceptedItems.specifiedTaxDeferredAccount
+    );
+  }
+  if (line === "trustBeneficialInterests") {
+    return exceptedItems === undefined || exceptedItems.nongrantorTrustBeneficiary;
+  }
+  return false;
+}
 
 /* The balance sheet holds property that line 2 must list. */
-function listsProperty(balanceSheet: ExpatriationBalanceSheetValue | undefined): boolean {
+function listsProperty(
+  balanceSheet: ExpatriationBalanceSheetValue | undefined,
+  exceptedItems: ExpatriationExceptedItemsValue | undefined,
+): boolean {
   const rows = Object.entries(balanceSheet?.assets ?? {}) as Array<
     [BalanceSheetAssetLine, { fmv: number } | undefined]
   >;
-  return rows.some(([line, row]) => !MAYBE_EXCEPTED.has(line) && (row?.fmv ?? 0) > 0);
+  return rows.some(
+    ([line, row]) => !isExceptedAssetLine(line, exceptedItems) && (row?.fmv ?? 0) > 0,
+  );
 }
 
 /* Why Section C line 2 cannot be printed; undefined when it can. */
@@ -64,11 +84,16 @@ export function deemedSalesGap(
   properties: readonly ExpatriationPropertyValue[],
   general: ExpatriationGeneralValue,
   balanceSheet?: ExpatriationBalanceSheetValue,
+  exceptedItems?: ExpatriationExceptedItemsValue,
 ): string | undefined {
   if (properties.length > PROPERTY_ROWS) return MORE_PROPERTY_ROWS;
-  if (properties.length === 0 && listsProperty(balanceSheet)) return NO_PROPERTY_ROWS;
-  const byBirth = general.status === "citizen" && general.becameCitizenBy === "birth";
-  if (byBirth && properties.some((property) => property.electsSection877AH2 === true)) {
+  if (properties.length === 0 && listsProperty(balanceSheet, exceptedItems)) {
+    return NO_PROPERTY_ROWS;
+  }
+  if (
+    isCitizenByBirth(general) &&
+    properties.some((property) => property.electsSection877AH2 === true)
+  ) {
     return H2_BY_BIRTH;
   }
   return undefined;

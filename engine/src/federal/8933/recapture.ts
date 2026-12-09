@@ -13,6 +13,7 @@ import {
 } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
+import { sameTin } from "./cells.js";
 
 export const TAX_YEAR = 2025;
 /* Rows A to C: the 1st, 2nd and 3rd previous tax years. */
@@ -107,7 +108,7 @@ export function supplierRecapture(
 ): SupplierRecapture {
   const rows = supplier.years.map((year, index) => {
     const electedCredit = roundDollars(year.electedTons * year.rate);
-    const otherTons = year.yourTons - year.electedTons;
+    const otherTons = Math.max(0, year.yourTons - year.electedTons);
     return {
       year: TAX_YEAR - 1 - index,
       stored: value.priorYearsStored[index]!,
@@ -129,8 +130,30 @@ export function supplierRecapture(
   };
 }
 
-/* A recapture event occurred (line 5 above zero): only then does Schedule D file ("Don't complete this schedule if a recapture event didn't occur"). */
+/* Part III column (f) elected tons must be within [0, column (d)] under 26 CFR § 1.45Q-5(g)(4)(i). */
+export function supplierRecaptureGap(supplier: RecaptureSupplier): string | undefined {
+  for (const year of supplier.years) {
+    if (year.electedTons < 0 || year.electedTons > year.yourTons) {
+      return `Schedule D Part III column (f) elected tons (${year.electedTons}) must be between 0 and column (d) your metric tons subject to recapture (${year.yourTons}), allocated pro rata under 26 CFR § 1.45Q-5(g)(4)(i).`;
+    }
+  }
+  return undefined;
+}
+
+/* First Part III elected-tons gap across a recapture event's suppliers, if any. */
+export function recaptureGapOf(value: CarbonOxideRecaptureFactValue): string | undefined {
+  for (const supplier of value.suppliers) {
+    const gap = supplierRecaptureGap(supplier);
+    if (gap !== undefined) return gap;
+  }
+  return undefined;
+}
+
+/* A recapture event occurred during the recapture period without an applicable exception (26 CFR § 1.45Q-5(a), (f), (i)). */
 export const recaptureEventOccurred = (value: CarbonOxideRecaptureFactValue) =>
+  value.monitoringEnded !== true &&
+  value.limitedException !== true &&
+  value.priorCreditClaimed !== false &&
   recapturePartII(value).line5 > 0;
 
 /*
@@ -144,7 +167,9 @@ export function recaptureOnLine10(value: CarbonOxideRecaptureFactValue): number 
   return sum(
     ...value.suppliers.map((supplier) => {
       const figures = supplierRecapture(partII, value, supplier);
-      return supplier.ein === value.owner.tin ? figures.line8E + figures.line8G : figures.line8E;
+      return sameTin(supplier.ein, value.owner.tin)
+        ? figures.line8E + figures.line8G
+        : figures.line8E;
     }),
   );
 }
@@ -152,3 +177,9 @@ export function recaptureOnLine10(value: CarbonOxideRecaptureFactValue): number 
 /* The Schedule D facts with a recapture event, in the order recorded. */
 export const recaptureEvents = (inputs: ResolverInputs): CarbonOxideRecaptureFact[] =>
   getCarbonOxideRecaptureFacts(inputs.facts).filter(({ value }) => recaptureEventOccurred(value));
+
+/* Schedule D recapture events that flow to Form 8933 line 10 (suppressed when must_file_8933_schedule_d is explicitly false). */
+export const activeRecaptureEvents = (inputs: ResolverInputs): CarbonOxideRecaptureFact[] =>
+  inputs.decisionByKey.get("decisions.scope.must_file_8933_schedule_d") === false
+    ? []
+    : recaptureEvents(inputs);

@@ -6,12 +6,20 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_HEALTH_COVERAGE_KEYS,
+  DATE_OF_DEATH_KEYS,
+  K1_CATEGORY,
+  caScheduleCaAdditionKey,
+  caScheduleCaSubtractionKey,
   makeCaHealthCoverageDependentKey,
   makeCaHealthCoverageUnclaimedKey,
+  makeChildInvestmentIncomeFactKey,
   makeDependentFactKey,
   makeInterestFactKey,
+  makePartnershipK1FactKey,
   makeW2FactKey,
   type CaHealthCoverageFactValue,
+  type ChildInvestmentIncomeFactValue,
+  type DependentFactValue,
   type W2FactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
@@ -364,28 +372,271 @@ describe("what FTB 3853 asks", () => {
     expect(ftb(answered, PART_II)).toBe(true);
     expect(ftb(answered, PENALTY)).toBeUndefined();
   });
+
+  it("asks gross income when an elected FTB 3803 child has taxable investment income over 1,350 (3853-F2)", () => {
+    const nursery = valueOf<W2FactValue>(NURSERY_W2);
+    const freight = valueOf<W2FactValue>(FREIGHT_W2);
+    // MFJ under 65 with 2+ dependents: gross income threshold is $73,595. Parents' wages = $72,000.
+    const lowWages = {
+      [NURSERY_W2]: { ...nursery, box1: 48_000, box3: 48_000, box5: 48_000, box16: 48_000 },
+      [FREIGHT_W2]: { ...freight, box1: 24_000, box3: 24_000, box5: 24_000, box16: 24_000 },
+    };
+    const miraIncome: ChildInvestmentIncomeFactValue = {
+      taxableInterest: 2_000,
+      hadOtherIncome: false,
+      californiaEstimatedTaxPaid: false,
+    };
+    const facts = factsWith(
+      { ...onlyDavanUninsured(), ...lowWages },
+      [],
+      [added(makeChildInvestmentIncomeFactKey("mira-tarvesh"), miraIncome, "dependents")],
+    );
+    const elect3803 = [decision("decisions.scope.must_file_3803", true)];
+    // Household income is 72,000 + 2,000 = 74,000 (> 73,595), while parents' gross income is 72,000.
+    const waiting = evaluate(facts, elect3803);
+    expect(waiting.pending()).toContain(CA_HEALTH_COVERAGE_KEYS.grossIncome);
+    expect(ftb(waiting, PART_II)).toBeUndefined();
+    expect(ftb(waiting, PENALTY)).toBeUndefined();
+
+    const answered = evaluate(
+      [...facts, added(CA_HEALTH_COVERAGE_KEYS.grossIncome, 72_000)],
+      elect3803,
+    );
+    expect(ftb(answered, PART_II)).toBe(true);
+    expect(ftb(answered, PENALTY)).toBeUndefined();
+  });
+
+  it("asks gross income for a stated Schedule CA line 2b subtraction or K-1 line 2a tax-exempt interest (3853-F4)", () => {
+    const nursery = valueOf<W2FactValue>(NURSERY_W2);
+    const freight = valueOf<W2FactValue>(FREIGHT_W2);
+    const lowWages = {
+      [NURSERY_W2]: { ...nursery, box1: 30_000, box3: 30_000, box5: 30_000, box16: 30_000 },
+      [FREIGHT_W2]: { ...freight, box1: 30_000, box3: 30_000, box5: 30_000, box16: 30_000 },
+    };
+    const sub2b = added(caScheduleCaSubtractionKey("2b"), 20_000, "state_local_tax");
+    expect(evaluate(factsWith(lowWages, [], [sub2b])).pending()).toContain(
+      CA_HEALTH_COVERAGE_KEYS.grossIncome,
+    );
+
+    const k1Muni = added(
+      makePartnershipK1FactKey("bond-lp"),
+      {
+        form: "1065",
+        entityName: "Bond LP",
+        entityEin: "12-3456789",
+        boxes: [{ box: "18", code: "A", amount: 20_000 }],
+      },
+      K1_CATEGORY,
+    );
+    expect(evaluate(factsWith(lowWages, [], [k1Muni])).pending()).toContain(
+      CA_HEALTH_COVERAGE_KEYS.grossIncome,
+    );
+  });
+
+  it("asks uncoveredMonthsBefore2025 when code A trims a January open run to 3 months or less (3853-F14)", () => {
+    const davanOffers: CaHealthCoverageFactValue = {
+      coveredMonths: [],
+      requiredToFile: false,
+      affordabilityTests: [
+        // Affordable Jan–Feb ($200/mo -> $2,400/yr <= 7.28% of 112,800)
+        { kind: "employer", months: [1, 2], contribution: 400 },
+        // Unaffordable Mar–Dec ($1,000/mo -> $12,000/yr > 7.28% of 112,800 -> code A)
+        { kind: "employer", months: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], contribution: 10_000 },
+      ],
+    };
+    const waiting = evaluate(factsWith({ ...onlyDavanUninsured(), [DAVAN]: davanOffers }));
+    expect(waiting.pending()).toContain(DAVAN);
+    expect(ftb(waiting, PENALTY)).toBeUndefined();
+
+    // Uncovered Nov–Dec 2024 + Jan–Feb 2025 = 4 months (not a short gap): Jan–Feb are X, Mar–Dec are A.
+    const answered = evaluate(
+      factsWith({
+        ...onlyDavanUninsured(),
+        [DAVAN]: { ...davanOffers, uncoveredMonthsBefore2025: 2 },
+      }),
+    );
+    expect(answered.pending()).not.toContain(DAVAN);
+    expect(ftb(answered, "1.part3.4_first_code_jan")).toBe("X");
+    expect(ftb(answered, "1.part3.4_first_code_feb")).toBe("X");
+    expect(ftb(answered, "1.part3.4_first_code_mar")).toBe("A");
+    expect(ftb(answered, PENALTY)).toBeGreaterThan(0);
+  });
+
+  it("requires an ECN for Marketplace exemptions K, L, and M before entering Part III or clearing the penalty (3853-F15)", () => {
+    for (const code of ["K", "L", "M"] as const) {
+      const noEcn = evaluate(
+        factsWith({
+          ...onlyDavanUninsured(),
+          [DAVAN]: {
+            coveredMonths: [],
+            exemptions: [{ code, months: ALL_YEAR }],
+            requiredToFile: false,
+          },
+        }),
+      );
+      expect(noEcn.pending()).toContain(DAVAN);
+      expect(ftb(noEcn, "0.part1.4_ecn_1")).toBeUndefined();
+      expect(ftb(noEcn, "1.part3.4_full_year_code")).toBeUndefined();
+      expect(ftb(noEcn, PENALTY)).toBeUndefined();
+      expect(ca540(noEcn, "line.92_isr_penalty")).toBeUndefined();
+    }
+
+    // Blank/whitespace ECNs do not satisfy the requirement.
+    const blankEcn = evaluate(
+      factsWith({
+        ...onlyDavanUninsured(),
+        [DAVAN]: {
+          coveredMonths: [],
+          exemptions: [{ code: "K", months: ALL_YEAR }],
+          ecns: ["   "],
+          requiredToFile: false,
+        },
+      }),
+    );
+    expect(blankEcn.pending()).toContain(DAVAN);
+    expect(ftb(blankEcn, "0.part1.4_ecn_1")).toBeUndefined();
+
+    // "pending" satisfies the ECN requirement.
+    const pendingEcn = evaluate(
+      factsWith({
+        ...onlyDavanUninsured(),
+        [DAVAN]: {
+          coveredMonths: [],
+          exemptions: [{ code: "L", months: ALL_YEAR }],
+          ecns: ["pending"],
+          requiredToFile: false,
+        },
+      }),
+    );
+    expect(pendingEcn.pending()).not.toContain(DAVAN);
+    expect(ftb(pendingEcn, "0.part1.4_ecn_1")).toBe("pending");
+    expect(ftb(pendingEcn, "1.part3.4_full_year_code")).toBe("L");
+    expect(ftb(pendingEcn, PENALTY)).toBeUndefined();
+  });
 });
 
-describe("the gaps", () => {
-  it("tax-exempt interest leaves Part I line 1 and the penalty unsupported, unless the bronze amount caps it", () => {
+describe("California tax-exempt interest (Step 3 question 2, 3853-F4)", () => {
+  it("computes Step 3 question 2 from Schedule CA lines 2a and 2b columns B and C", () => {
     const muni = added(
       makeInterestFactKey("muni-fund"),
       { payerName: "Golden Bond Fund", box8: 900 },
       "investment_income",
     );
-    const run = evaluate(factsWith(onlyDavanUninsured(), [], [muni]));
-    expect(run.gap("form-3853", "0.part1.1_modified_agi")).toBe(true);
-    expect(run.gap("form-3853", PENALTY)).toBe(true);
-    expect(run.gap("form-540", "line.92_isr_penalty")).toBe(true);
+    // CA municipal bond: 1040 line 2a = 900, Schedule CA 2b col C = 0 -> MAGI adds 900.
+    const caMuni = evaluate(factsWith(onlyDavanUninsured(), [], [muni]));
+    expect(caMuni.gap("form-3853", "0.part1.1_modified_agi")).toBe(false);
+    expect(ftb(caMuni, "0.part1.1_modified_agi")).toBe(110_400 + 900);
+    // (111,300 - 73,595) * 2.5% = 943; Worksheet B: (943 * 6 + 950 * 6) / 12 = 947.
+    expect(ftb(caMuni, PENALTY)).toBe(947);
+    expect(ca540(caMuni, "line.92_isr_penalty")).toBe(947);
 
-    const nursery = valueOf<W2FactValue>(NURSERY_W2);
-    const rich = { box1: 900_000, box3: 900_000, box5: 900_000, box16: 900_000 };
-    const capped = evaluate(
-      factsWith({ ...onlyDavanUninsured(), [NURSERY_W2]: { ...nursery, ...rich } }, [], [muni]),
+    // Non-CA municipal bond taxed by CA: Schedule CA 2b col C = 900 -> CA AGI rises by 900, CA tax-exempt = 0.
+    const nonCaMuni = evaluate(
+      factsWith(
+        onlyDavanUninsured(),
+        [],
+        [muni, added(caScheduleCaAdditionKey("2b"), 900, "state_local_tax")],
+      ),
     );
-    expect(ftb(capped, PENALTY)).toBe(377 * 12);
+    expect(ca540(nonCaMuni, "line.17_ca_agi")).toBe(110_400 + 900);
+    expect(ftb(nonCaMuni, "0.part1.1_modified_agi")).toBe(110_400 + 900);
+    expect(ftb(nonCaMuni, PENALTY)).toBe(947);
+
+    // Stated Schedule CA line 2b col B subtraction (e.g. K-1 Treasury interest): CA AGI drops by 20,000, Step 3 adds 20,000 back.
+    const treasurySub = evaluate(
+      factsWith(
+        onlyDavanUninsured(),
+        [],
+        [added(caScheduleCaSubtractionKey("2b"), 20_000, "state_local_tax")],
+      ),
+    );
+    expect(ca540(treasurySub, "line.17_ca_agi")).toBe(110_400 - 20_000);
+    expect(ftb(treasurySub, "0.part1.1_modified_agi")).toBe(110_400);
+    expect(ftb(treasurySub, PENALTY)).toBe(935);
   });
 
+  it("waits when a 1099-INT waits for its exchange rate and falls back to 1040 line 2a without Schedule CA", () => {
+    const foreignInt = added(
+      makeInterestFactKey("foreign-bond"),
+      {
+        payerName: "Euro Bond",
+        box3: 500,
+        box6: 50,
+        foreignCurrency: { currency: "EUR" },
+      },
+      "investment_income",
+    );
+    const waiting = evaluate(factsWith(onlyDavanUninsured(), [], [foreignInt]));
+    expect(ftb(waiting, "0.part1.1_modified_agi")).toBeUndefined();
+    expect(ftb(waiting, PENALTY)).toBeUndefined();
+
+    const muni = added(
+      makeInterestFactKey("muni-fund"),
+      { payerName: "Golden Bond Fund", box8: 900 },
+      "investment_income",
+    );
+    const noSchedCa = evaluate(factsWith(onlyDavanUninsured(), [], [muni]), [
+      decision("decisions.scope.must_file_schedule_ca", false),
+    ]);
+    expect(ftb(noSchedCa, "0.part1.1_modified_agi")).toBe(110_400 + 900);
+  });
+});
+
+describe("adoption/death exemptions and affordability priority (3853-F6, 3853-F7)", () => {
+  it("derives code J from a 2025 death date and code I from a 2025 adoption placement date (3853-F6)", () => {
+    const davanDep = valueOf<DependentFactValue>(makeDependentFactKey("davan-tarvesh"));
+    // Spouse died March 15, 2025 (covered Jan–Feb only); Davan adopted Sept 10, 2025 (covered Oct–Dec only).
+    const run = evaluate(
+      factsWith(
+        {
+          ...onlyDavanUninsured(),
+          [SPOUSE]: { coveredMonths: [1, 2] },
+          [makeDependentFactKey("davan-tarvesh")]: { ...davanDep, placedWithYou: "09/10/2025" },
+          [DAVAN]: { coveredMonths: [10, 11, 12], requiredToFile: false },
+        },
+        [],
+        [added(DATE_OF_DEATH_KEYS.spouse, "03/15/2025", "identity")],
+      ),
+    );
+    expect(ftb(run, "1.part3.2_first_code_feb")).toBe("Z");
+    expect(ftb(run, "1.part3.2_first_code_mar")).toBe("J");
+    expect(ftb(run, "1.part3.2_first_code_dec")).toBe("J");
+    expect(ftb(run, "1.part3.4_first_code_jan")).toBe("I");
+    expect(ftb(run, "1.part3.4_first_code_sep")).toBe("I");
+    expect(ftb(run, "1.part3.4_first_code_oct")).toBe("Z");
+    expect(ftb(run, PENALTY)).toBeUndefined();
+  });
+
+  it("prioritizes employer affordability over Marketplace affordability for overlapping months (3853-F7)", () => {
+    /*
+     * Household income + salaryReduction = 110,400 + 2,400 = 112,800 -> 7.28% threshold = 8,211.84.
+     * Marketplace test (listed first): unaffordable ($1,200/mo bronze, $0 SLCSP -> $14,400/yr > 8,211.84).
+     * Employer test (listed second): affordable ($2,400/yr <= 8,211.84).
+     */
+    const run = evaluate(
+      factsWith({
+        ...onlyDavanUninsured(),
+        [DAVAN]: {
+          coveredMonths: [],
+          requiredToFile: false,
+          affordabilityTests: [
+            {
+              kind: "marketplace",
+              months: ALL_YEAR,
+              bronzeMonthlyPremium: 1_200,
+              slcspMonthlyPremium: 0,
+            },
+            { kind: "employer", months: ALL_YEAR, contribution: 2_400 },
+          ],
+        },
+      }),
+    );
+    expect(ftb(run, "1.part3.4_full_year_code")).toBe("X");
+    expect(ftb(run, PENALTY)).toBe(935);
+  });
+});
+
+describe("the gaps", () => {
   it("a married filer filing separately: the penalty is unsupported", () => {
     const run = evaluate(base.facts, [
       decision("decisions.scope.filing_status", "married_filing_separately"),

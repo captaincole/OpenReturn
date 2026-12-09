@@ -122,6 +122,51 @@ describe("answers it waits for", () => {
   });
 });
 
+/*
+ * Law audit 8825-F1: "For each property, enter the number of days rented at
+ * fair market value in column (d) and number of days with personal use in
+ * column (e). For details, see section 280A"
+ * (irs-8825-inst-2025::sec::allowable-codes-for-other-information::b01).
+ */
+describe("days and section 280A", () => {
+  it("personal-use days: the property waits until its expenses are stated after any section 280A limit", () => {
+    const cabin = propertyFact("cabin", {
+      fairRentalDays: 100,
+      personalUseDays: 100,
+      expensesAfterSection280A: undefined,
+    });
+    const run = evaluate([...base.facts, cabin]);
+    expect(run.missing).toEqual([cabin.key]);
+    expect(run.value(LINE_23)).toBeUndefined();
+  });
+
+  it("an answer of false is asked again: the engine does not figure the entity's limit", () => {
+    const cabin = propertyFact("cabin", {
+      fairRentalDays: 100,
+      personalUseDays: 100,
+      expensesAfterSection280A: false,
+    });
+    expect(evaluate([...base.facts, cabin]).missing).toEqual([cabin.key]);
+  });
+
+  it("stated after the limit: the property prints", () => {
+    const cabin = propertyFact("cabin", {
+      fairRentalDays: 100,
+      personalUseDays: 100,
+      expensesAfterSection280A: true,
+    });
+    expect(evaluate([...base.facts, cabin]).missing).toEqual([]);
+  });
+
+  it.each([
+    ["a count above 365", { fairRentalDays: 366, personalUseDays: 0 }],
+    ["two counts that add to more than 365", { fairRentalDays: 300, personalUseDays: 100 }],
+  ])("%s is asked again", (_, days) => {
+    const odd = propertyFact("odd", { ...days, expensesAfterSection280A: true });
+    expect(evaluate([...base.facts, odd]).missing).toEqual([odd.key]);
+  });
+});
+
 describe("pages: four properties on page 1, four on each page 2", () => {
   const spec = FEDERAL_FORMS.find((candidate) => candidate.formId === FORM)!;
 

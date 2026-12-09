@@ -158,8 +158,23 @@ describe("the net credit on Schedule 3 line 9 and Form 1040 line 31", () => {
     return { field, schedule3: result.forms.get("schedule-3") };
   }
 
-  it("line 31 is a gap when Schedule 3 does not file: its must-file rule cannot see line 26", () => {
+  it("files Schedule 3 automatically via filesWhenItsLines and carries $1,800 to lines 9, 15, and 1040 line 31", () => {
     const result = run([]);
+    expect(result.schedule3?.mustFile).toMatchObject({ ok: true, value: true });
+    expect(result.field("schedule-3", "0.line.9")).toMatchObject({ ok: true, value: 1800 });
+    expect(result.field("schedule-3", "0.line.15")).toMatchObject({ ok: true, value: 1800 });
+    expect(result.field("form-1040", "line.31")).toMatchObject({ ok: true, value: 1800 });
+  });
+
+  it("line 31 is a gap when an explicit decision keeps Schedule 3 off the return", () => {
+    const skipIt = decisionRow({
+      userId: base.userId,
+      taxYear: base.taxYear,
+      key: "decisions.scope.must_file_schedule_3",
+      decision: false,
+      rationale: "test",
+    });
+    const result = run([skipIt]);
     expect(result.schedule3?.mustFile).toMatchObject({ ok: true, value: false });
     expect(result.field("form-1040", "line.31")).toMatchObject({ unsupported: true });
   });

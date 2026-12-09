@@ -7,7 +7,7 @@ import {
 } from "../../resolverInputs.js";
 import { formTFigures } from "./figures.js";
 import type { FormTTimberFilingInfo } from "./filingInfo.js";
-import { line24dReceipt, needsFilingStatus } from "./reforestation.js";
+import { line24dReceipt, needsFilingStatus, reforestationLines } from "./reforestation.js";
 
 const FILING_STATUS_KEY = "decisions.scope.filing_status";
 
@@ -53,16 +53,17 @@ export function resolveTTimberInfo(inputs: ResolverInputs): FormTTimberFilingInf
   const stands = timber.stands.map((stand) => stand.value);
   const status = filingStatusOf(inputs);
   const waitsForStatus = needsFilingStatus(stands);
-  const figures = formTFigures(
-    timber,
-    status === undefined ? undefined : status === "married_filing_separately",
-  );
+  const mfs = status === undefined ? undefined : status === "married_filing_separately";
+  const figures = formTFigures(timber, mfs);
   const malformedStand = timber.malformedKeys.some((key) => key.startsWith("timber.stand."));
+  const reforestation =
+    figures.reforestation ??
+    (!malformedStand && stands.length > 0 ? reforestationLines(stands, mfs) : undefined);
   const line24d = malformedStand
     ? { kind: "gap" as const, reason: figures.gap ?? "A timber stand answer is not well formed." }
-    : figures.reforestation === undefined
+    : reforestation === undefined
       ? undefined
-      : line24dReceipt(timber.stands, figures.reforestation);
+      : line24dReceipt(timber.stands, reforestation);
   return {
     ...filed,
     missingInputs: {

@@ -140,6 +140,25 @@ describe("Form 8582 Part II with a self-rental's income", () => {
   });
 });
 
+describe("Form 8582 line 6 and Form 8815", () => {
+  /*
+   * "adjusted gross income shall be determined without regard to— ... (ii) the
+   * amounts excludable from gross income under sections 85(c), 135, and 137"
+   * (usc-26-2025::sec::s469::i-3-E): the educator expenses before Schedule 1
+   * line 11 subtracts Form 8815 line 14.
+   */
+  it("subtracts the educator expenses before the savings bond exclusion, not line 11", () => {
+    const magi = modifiedAgi(
+      {
+        "form-1040.line.1z": 120000,
+        "schedule-1.1.line.11": 100,
+      } as unknown as FormAccessor<Form8582>,
+      { rentalProperties: [], educatorExpenses: 300 } as Form8582FilingInfo,
+    );
+    expect(magi).toBe(120000 - 300);
+  });
+});
+
 /*
  * Law audit 8582-F5: line 6 does not take into account "the exclusion of
  * amounts received under an employer's adoption assistance program"

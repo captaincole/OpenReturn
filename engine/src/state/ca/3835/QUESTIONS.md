@@ -44,19 +44,23 @@ done, or one sentence says why not.
    (`ca-rtc-2025::sec::s17053.91::k`). The first-of-month count was added at
    the tax review (2026-11-28): placed in service 2022-06-20 and sold
    2025-06-10 is 3 full years, 40%, not 60%.
-3. **The carryover after a recapture.** Done: the stated line 3 carryover is
-   the one left after the recapture. Form 4255 also takes the recaptured
-   share off an unused carryover; FTB 3835 says nothing. Changes dollars
-   only when a recaptured credit still has a carryover.
+3. **The carryover after a recapture.** Done (3835-F2): under IRC section
+   50(a)(5) (via R&TC section 17053.91(k)), on a disposition recapture line 3
+   reduces the stated prior-year carryover by the same IRC section 50(a)(1)(B)
+   recapture percentage applied to line 7 (matching Form 4255), and waits while
+   a recapture event is incomplete with carryover > 0.
 4. **The $5,000 to $25,000 range of a residence credit.** Done: a stated
    2025 residence allocation outside it is asked again, never capped. Text:
    "for individual taxpayers the credit will be allowed: In the amount equal
    to or more than $5,000 but not exceeding $25,000"
    (`::important-information::b02`). CTCAC allocates inside it.
-5. **The $200,000 MAGI limit and "once every ten taxable years".** Not now:
-   CTCAC checks both before it allocates, and the form defines neither
-   (`::b-definitions::b01`, `::important-information::b02`). Changes
-   dollars: no.
+5. **The $200,000 MAGI limit and "once every ten taxable years".** Done
+   (3835-F1, 3835-F4): R&TC section 17053.91(c)(3) disclaims any CTCAC
+   eligibility determination. For an own qualified residence credit above 0,
+   the engine checks IRC section 86(b)(2) MAGI <= $200,000 (R&TC section
+   17053.91(b)(2)) and requires `priorResidenceCreditInLastNineYears` (R&TC
+   section 17053.91(a)(3)(A)), disallowing line 1 when either fails while
+   keeping prior-year line 3 carryover.
 6. **The generating taxpayer on a joint return.** Done: the spouse the
    allocation names (taxpayer or spouse), with that person's SSN. Text:
    "Enter the name of the taxpayer that generated the tax credit ... Do not
@@ -168,12 +172,12 @@ on lines that change no other line:
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header | stated rule |
-| Lines 1 to 4 | stated rule (the form's arithmetic) |
-| Line 5a | stated rule (Schedule P (540) column (b)); order: own reading (A174) |
-| Lines 5b, 5c | stated rule; 5c above $5,000,000 unsupported |
-| Line 6 | stated rule |
-| Line 7 | own reading (items 1 to 3, 10 to 12); first-of-month count: stated rule (Form 4255 line 10) |
-| Form 540 line 63, Form 540NR line 73 | stated rule (`::line-7-credit-recapture::b02`) |
+| Field group                          | Confidence                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Header                               | stated rule                                                                                 |
+| Lines 1 to 4                         | stated rule (the form's arithmetic)                                                         |
+| Line 5a                              | stated rule (Schedule P (540) column (b)); order: own reading (A174)                        |
+| Lines 5b, 5c                         | stated rule; 5c above $5,000,000 unsupported                                                |
+| Line 6                               | stated rule                                                                                 |
+| Line 7                               | own reading (items 1 to 3, 10 to 12); first-of-month count: stated rule (Form 4255 line 10) |
+| Form 540 line 63, Form 540NR line 73 | stated rule (`::line-7-credit-recapture::b02`)                                              |

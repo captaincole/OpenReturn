@@ -1,0 +1,27 @@
+{
+  "figures": [
+    {
+      "id": "line-3-limitation-chart",
+      "page": 6,
+      "title": "Line 3 Limitation Chart and Worksheet",
+      "keepTitle": true,
+      "start": "medicare",
+      "boxes": {
+        "medicare": "Were you enrolled in Medicare for the month?",
+        "eligible": "Were you an eligible individual (see Eligible Individual, earlier) on the first day of the month (see the line 3 instructions, earlier)?",
+        "coverage": "What type of coverage did your HDHP provide on the first day of the month?",
+        "selfOnly": "Enter $4,300 on the line below for the month. If you were age 55 or older at the end of 2025, enter $5,300 for the month.",
+        "family": "Enter $8,550 on the line below for the month. If, at the end of 2025, you were unmarried and age 55 or older, enter $9,550 for the month.",
+        "zero": "Enter -0- on the line below for the month."
+      },
+      "arrows": [
+        { "from": "medicare", "answer": "Yes", "to": "zero" },
+        { "from": "medicare", "answer": "No", "to": "eligible" },
+        { "from": "eligible", "answer": "No", "to": "zero" },
+        { "from": "eligible", "answer": "Yes", "to": "coverage" },
+        { "from": "coverage", "answer": "Self-only coverage", "to": "selfOnly" },
+        { "from": "coverage", "answer": "Family coverage", "to": "family" }
+      ]
+    }
+  ]
+}

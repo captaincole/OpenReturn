@@ -6,6 +6,12 @@ export interface RepealedCreditRow {
   code: string;
   /* As stated; column (c) rounds it. */
   carryover?: number;
+  /* True when this carryover came from a disregarded single member LLC (R&TC 17039(g)(2)). */
+  throughDisregardedEntity?: boolean;
+  /* Optional origination year stated for a finite-carryover credit. */
+  originationYear?: number;
+  /* Optional final carryover year stated when prior limitation years extended the period. */
+  extendedThroughYear?: number;
 }
 
 /* One Part II line's stated inputs; a field is undefined while it waits. */
@@ -25,7 +31,7 @@ export interface EnvironmentalCreditRecapture {
  * read them through creditUsed.ts.
  */
 export interface Form3540FilingInfo extends BaseFilingInfo {
-  /* Part I, one entry per code with a carryover above 0 or not stated yet, in the order of use; empty when the form does not file. */
+  /* Part I, one entry per code with a carryover above 0 or not stated yet, in the order of use; populated whenever a California return files (or FTB 3540 files) so Schedule P can apply Part I under the Schedule P exception. */
   repealedCredits?: RepealedCreditRow[];
   /* A California passive orphan drug credit (FTB 3801-CR, code 185) is on the return too. */
   passiveOrphanDrugCredit?: boolean;

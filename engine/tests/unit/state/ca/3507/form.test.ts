@@ -152,6 +152,16 @@ describe("FTB 3507 who files", () => {
     expect(run.line("5_total_available_credit")).toBeUndefined();
     expect(run.line("6a_credit_claimed")).toBeUndefined();
   });
+
+  it("rejects a negative prior-year carryover as missing instead of reducing lines 4, 5 and 6a (3507-F4)", () => {
+    const run = evaluate(withPrison({ wages: { wages: 10000 }, carryover: -500 }));
+    expect(run.files("form-3507")).toBe(true);
+    expect(run.missing).toEqual([CA_PRISON_INMATE_LABOR_KEYS.carryover]);
+    expect(run.line("2_current_year_credit")).toBe(1000);
+    expect(run.line("4_credit_carryover_prior_year")).toBeUndefined();
+    expect(run.line("5_total_available_credit")).toBeUndefined();
+    expect(run.line("6a_credit_claimed")).toBeUndefined();
+  });
 });
 
 describe("FTB 3507 line 6a and Schedule P (540) line 4", () => {
@@ -278,6 +288,20 @@ describe("FTB 3507 the $5,000,000 business credit limit", () => {
     );
     expect(run.missing).toEqual([]);
     expect(run.line("6c_credit_elected_refundable")).toBe(0);
+  });
+
+  it("on an amended return (Schedule X filing), electing refundable is a gap on lines 6c and 7 (3870-F1)", () => {
+    const amended = [...base.decisions, decision("decisions.scope.must_file_schedule_x", true)];
+    const runElects = evaluate(facts([election(true)]), amended);
+    expect(isGap(runElects.field("form-3507", "0.line.6c_credit_elected_refundable"))).toBe(true);
+    expect(isGap(runElects.field("form-3507", "0.line.7_disallowed_credit_carryover"))).toBe(true);
+    expect(reasonOf(runElects.field("form-3507", "0.line.6c_credit_elected_refundable"))).toContain(
+      "amended",
+    );
+
+    const runDeclines = evaluate(facts([election(false)]), amended);
+    expect(runDeclines.line("6c_credit_elected_refundable")).toBe(0);
+    expect(runDeclines.line("7_disallowed_credit_carryover")).toBe(1_000_000);
   });
 });
 

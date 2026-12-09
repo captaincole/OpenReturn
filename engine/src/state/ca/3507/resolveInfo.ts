@@ -5,7 +5,7 @@ import {
   type CaPrisonInmateLaborPassThroughFact,
   type CaPrisonInmateWagesFactValue,
 } from "../../../facts/index.js";
-import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type { Form3507FilingInfo, PrisonLaborPassThroughRow } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line5 } from "./lines.js";
 
@@ -53,6 +53,9 @@ function wagesOf(inputs: ResolverInputs): {
   };
 }
 
+const carryoverOf = (inputs: ResolverInputs) =>
+  finite(inputs.factByKey.get(CA_PRISON_INMATE_LABOR_KEYS.carryover));
+
 /*
  * The fact keys that put a prison inmate labor credit on the return: wages
  * above 0 (or a wages fact not complete), a pass-through credit row, or a 2024
@@ -61,7 +64,7 @@ function wagesOf(inputs: ResolverInputs): {
 export function prisonLaborCreditFactKeys(inputs: ResolverInputs): string[] {
   const wages = wagesOf(inputs);
   const hasWages = wages.stated && (wages.wages === undefined || wages.wages > 0);
-  const carryover = (num(inputs, CA_PRISON_INMATE_LABOR_KEYS.carryover) ?? 0) > 0;
+  const carryover = (carryoverOf(inputs) ?? 0) > 0;
   return [
     ...(hasWages ? [CA_PRISON_INMATE_LABOR_KEYS.qualifyingWages] : []),
     ...passThroughRowsOf(inputs).map((row) => row.factKey),
@@ -109,7 +112,7 @@ export function resolve3507Info(inputs: ResolverInputs): Form3507FilingInfo {
   const files = resolution.value === true;
   const wages = wagesOf(inputs);
   const rows = passThroughRowsOf(inputs);
-  const carryover = num(inputs, CA_PRISON_INMATE_LABOR_KEYS.carryover);
+  const carryover = carryoverOf(inputs);
   const election = inputs.factByKey.get(CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY);
   const elects = typeof election === "boolean" ? election : undefined;
   // The election matters only when line 5 is above the $5,000,000 limit (lines.ts, disallowedByLimit).

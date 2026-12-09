@@ -29,6 +29,20 @@ export const FORM_YEAR = 2025;
 export const ROTH_CODES_ON_FORM_8606 = ["J", "T"];
 
 const DIRECT_ROLLOVER_CODES = ["G", "H"];
+/*
+ * Excluded distributions (disaster-virginia-severe-winter-storm-and-snowstorm::b02–b03,
+ * 26 CFR § 1.402(c)-2(c)(3)): L (§ 72(p) deemed loan distributions), U (§ 404(k) ESOP
+ * dividends), 9 (cost of current life insurance protection), E (EPCRS / § 415 corrective
+ * distributions).
+ */
+const EXCLUDED_DISTRIBUTION_CODES = ["L", "U", "9", "E"];
+/*
+ * Non-eligible plans outside IRC § 402(c)(8)(B)
+ * (repayment-of-a-qualified-disaster-distribution::b03, irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b02):
+ * D (nonqualified annuities/life insurance), F (charitable gift annuities),
+ * C (§ 6050Y reportable death benefits).
+ */
+const NON_ELIGIBLE_PLAN_CODES = ["D", "F", "C"];
 
 export const ownerOf = (row: { owner?: IraOwner }): IraOwner => row.owner ?? "taxpayer";
 
@@ -50,6 +64,7 @@ export interface NamedPiece {
   amount: number;
   date: string;
   repaid: number;
+  repaymentDate?: string;
 }
 
 /* Every 1099-R fact on the return, by key. */
@@ -69,7 +84,9 @@ const ROW_NOT_FOUND =
 const NOT_THIS_YEAR =
   "A Form 8915-F distribution is dated outside 2025; this year's form reports only this year's distributions.";
 const NOT_ELIGIBLE =
-  "A Form 8915-F distribution is a direct rollover, a corrective distribution or a disability pension: the first two are not qualified disaster distributions (disaster-virginia-severe-winter-storm-and-snowstorm::b02–b03), and the engine does not split a disability pension between Form 1040 lines 1h and 5b.";
+  "A Form 8915-F distribution is an excluded distribution (direct rollover, corrective or EPCRS distribution, deemed loan distribution, ESOP dividend, or life insurance protection cost: box 7 codes G, H, 8, P, E, L, U, or 9; disaster-virginia-severe-winter-storm-and-snowstorm::b02–b03) or a disability pension (code 3, which the engine does not split between Form 1040 lines 1h and 5b).";
+const NON_ELIGIBLE_PLAN =
+  "A Form 8915-F distribution is from a non-eligible plan or arrangement outside IRC § 402(c)(8)(B) (box 7 code D, F, or C; repayment-of-a-qualified-disaster-distribution::b03).";
 const LUMP_SUM =
   "A Form 8915-F distribution is also on Form 4972: a qualified disaster distribution is not eligible for the capital gain election or the 10-year tax option (declaration-type-incident-type::b01).";
 const UNDETERMINED =
@@ -78,7 +95,9 @@ const MORE_THAN_BOX_1 =
   "Form 8915-F names more of a 1099-R than its box 1: a part can be named only once.";
 
 function rowGap(inputs: ResolverInputs, key: string, row: RetirementDistributionFactValue) {
-  if (hasDistributionCode(row, DIRECT_ROLLOVER_CODES)) return NOT_ELIGIBLE;
+  if (hasDistributionCode(row, [...DIRECT_ROLLOVER_CODES, ...EXCLUDED_DISTRIBUTION_CODES]))
+    return NOT_ELIGIBLE;
+  if (hasDistributionCode(row, NON_ELIGIBLE_PLAN_CODES)) return NON_ELIGIBLE_PLAN;
   if (isCorrectiveDistribution(row) || isDisabilityPension(row)) return NOT_ELIGIBLE;
   const onForm4972 = getLumpSumDistributionFacts(inputs.facts).some((fact) =>
     fact.value.distributionKeys.includes(key),
@@ -93,7 +112,7 @@ export function namedPieces(
   inputs: ResolverInputs,
   rows: ReadonlyMap<string, RetirementDistributionFact>,
   owner: IraOwner,
-  parts: ReadonlyArray<DisasterDistributionPart & { repaid?: number }>,
+  parts: ReadonlyArray<DisasterDistributionPart & { repaid?: number; repaymentDate?: string }>,
 ): NamedPiece[] | string {
   const pieces: NamedPiece[] = [];
   for (const part of parts) {
@@ -110,6 +129,7 @@ export function namedPieces(
       amount: roundDollars(part.amount ?? row.box1),
       date: part.date,
       repaid: roundDollars(part.repaid ?? 0),
+      repaymentDate: part.repaymentDate,
     });
   }
   return pieces;

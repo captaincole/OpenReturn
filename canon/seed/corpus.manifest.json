@@ -1,9 +1,9 @@
 {
-  "version": "corpus-v22",
-  "description": "Prebuilt IRS/FTB reference corpus, tax year 2025: 516 documents (386 IRS, 130 FTB; 463 PDFs — form instructions, forms with their instructions, the text printed on 204 blank forms and 56 IRS/FTB publications — and 53 FTB web pages), 32,074 passages, FTS5 + embeddinggemma-2 768-dim embeddings, Haiku contextual summaries, each document's source file (ref_document_files; ref_documents.format says pdf or html) and its publication date (ref_documents.published).",
+  "version": "corpus-v24",
+  "description": "Prebuilt IRS/FTB reference corpus, tax year 2025: 516 documents (386 IRS, 130 FTB; 463 PDFs — form instructions, forms with their instructions, the text printed on 204 blank forms and 56 IRS/FTB publications — and 53 FTB web pages), 32,067 passages, 32 flowcharts as figures with a picture of each (ref_figures), FTS5 + embeddinggemma-2 768-dim embeddings, Haiku contextual summaries, each document's source file (ref_document_files; ref_documents.format says pdf or html) and its publication date (ref_documents.published).",
   "file": "corpus.db",
-  "sha256": "b2b6b0654d2c9ce6fc4b6265e13418733230aa164166b437b3ca4b39731ec54d",
-  "sizeBytes": 489164800,
-  "url": "https://github.com/captaincole/openreturn/releases/download/corpus-v22/corpus.db",
-  "_notes": "GitHub Release asset (corpus-v22 tag). Embeddings are EmbeddingGemma 2 (ollama/embeddinggemma-2, stamped in ref_meta), so clones running Ollama need no reembed. The source files live in the database, not in git; sources keeps their sidecars. corpus-v4 changed the schema (ref_documents.format, ref_document_files.source): replace an older corpus.db with `npm run corpus -- fetch --force`. Everyone downloads the full corpus; per-state packs are a future option if size demands it."
+  "sha256": "625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8",
+  "sizeBytes": 501526528,
+  "url": "https://github.com/captaincole/openreturn/releases/download/corpus-v24/corpus.db",
+  "_notes": "GitHub Release asset (corpus-v24 tag). Embeddings are EmbeddingGemma 2 (ollama/embeddinggemma-2, stamped in ref_meta), so clones running Ollama need no reembed. The source files live in the database, not in git; sources keeps their sidecars. corpus-v4 changed the schema (ref_documents.format, ref_document_files.source): replace an older corpus.db with `npm run corpus -- fetch --force`. Everyone downloads the full corpus; per-state packs are a future option if size demands it."
 }

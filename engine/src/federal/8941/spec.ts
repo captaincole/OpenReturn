@@ -11,4 +11,13 @@ export const form8941Spec = makeFormSpec({
   relativeDir: "federal/8941",
   register,
   resolveInfo: resolve8941Info,
+  /*
+   * Two spouses filing jointly with separate businesses meeting Treas. Reg.
+   * section 1.414(c)-4(b)(5)(ii) each file a separate Form 8941
+   * (irs-8941-inst-2025::sec::eligible-small-employers::b04).
+   */
+  copies: {
+    count: (info) => Math.max(1, info?.form8941Copies?.length ?? 1),
+    select: (info, index) => info && { ...info, form8941CopyIndex: index },
+  },
 });

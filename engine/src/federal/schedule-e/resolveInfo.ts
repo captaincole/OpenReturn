@@ -15,6 +15,7 @@ import {
 } from "../../resolverInputs.js";
 import { resolve4835Info } from "../4835/resolveInfo.js";
 import { ITEMIZE_KEY } from "../8829/deductionChoice.js";
+import { withDeclinedRefuelingGap } from "../8911/declined.js";
 import { form8582K1Activities } from "../passThrough/form8582Rows.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
 import type { LimitContext } from "../passThrough/limits.js";
@@ -208,10 +209,12 @@ function remicsOnReturn(inputs: ResolverInputs) {
  */
 export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInfo {
   const status = filingStatusOf(inputs);
-  const { properties, spouseKeys, malformedKeys } = rentalsOnReturn(
-    inputs.facts,
-    spousePropertiesOnReturn(status),
-  );
+  const {
+    properties: rawProperties,
+    spouseKeys,
+    malformedKeys,
+  } = rentalsOnReturn(inputs.facts, spousePropertiesOnReturn(status));
+  const properties = withDeclinedRefuelingGap(rawProperties, inputs);
   const k1 = passThroughEntitiesOnReturn(inputs.facts, spousePropertiesOnReturn(status));
   const paymentsRequire1099 = booleanFact(inputs.factByKey.get(RENTAL_KEYS.paymentsRequire1099));
   const filed1099s = booleanFact(inputs.factByKey.get(RENTAL_KEYS.filedRequired1099s));

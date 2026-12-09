@@ -31,10 +31,16 @@
  * (irs-5471-inst-2025::sec::category-5-filers::b01); a Category 5b filer
  * "Owns, within the meaning of section 958(a), stock" (::b04); a Category 5c
  * filer "Does not own, within the meaning of section 958(a), stock" (::b06).
- * So Categories 5a and 5b file Form 8992 for the CFC, and 5c alone does not.
- * Category 4 alone is "control" (irs-5471-inst-2025::sec::category-4-filer::b01),
- * which does not say that the corporation is a CFC. Such a row prints what
- * Schedule I-1 gives and waits for its cfc_tested_item fact: the shares.
+ * So Categories 4, 5a and 5b file Form 8992 for the CFC when the filer owns
+ * section 958(a) stock, and 5c alone does not. Category 4 control
+ * (irs-5471-inst-2025::sec::category-4-filer::b01) means >50% ownership, which
+ * makes the foreign corporation a CFC under section 957(a) and the U.S. person
+ * a U.S. shareholder under section 951(b), and Form 5471 Item B directs filers
+ * satisfying both Category 4 and Category 5a to check only Category 4
+ * (::item-b-category-of-filer::b01). A filer with purely constructive ownership
+ * under section 958(b) (ownsSection958aStock === false) is exempt from Form
+ * 8992 under 26 CFR § 1.6038-5(d). Such a row prints what Schedule I-1 gives
+ * and waits for its cfc_tested_item fact: the shares.
  *
  * Line 6 stated in the fact too: when it agrees with Schedule I-1 to the
  * dollar, the row reads Schedule I-1, since the printed amount is the same
@@ -76,10 +82,11 @@ export interface ScheduleARowSource {
 
 const slugOf = (fact: CfcTestedItemFact) => fact.key.slice(fact.key.indexOf(".") + 1);
 
-/* The Category 5 filers who own section 958(a) stock of the CFC (above). */
-const FORM_8992_CATEGORIES: readonly ForeignCorporationFilerCategory[] = ["5a", "5b"];
+/* The Categories 4, 5a and 5b filers who may own section 958(a) stock of the CFC (above). */
+const FORM_8992_CATEGORIES: readonly ForeignCorporationFilerCategory[] = ["4", "5a", "5b"];
 
 const filesForm8992 = (item: CfcTestedItemsResult) =>
+  item.ownsSection958aStock &&
   item.categories.some((category) => FORM_8992_CATEGORIES.includes(category));
 
 /* A row from a stated fact with no Schedule I-1 to read. */

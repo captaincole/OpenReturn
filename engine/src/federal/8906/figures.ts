@@ -11,7 +11,11 @@
  * stays as stated. This file reads only facts.
  */
 
-import { statedBusinessesOnReturn, type BusinessFactValue } from "../../facts/kinds/business.js";
+import {
+  ownerOf,
+  statedBusinessesOnReturn,
+  type BusinessFactValue,
+} from "../../facts/kinds/business.js";
 import {
   readDistilledSpiritsFacts,
   type DistilledSpiritsFact,
@@ -59,15 +63,32 @@ export function distilledSpiritsFigures(
   const base = { factKeys: onReturn.map((fact) => fact.key), malformedKeys };
   const businessOf = (fact: DistilledSpiritsFact) =>
     businesses.find((each) => each.key === fact.value.businessKey)?.value;
-  const credits = onReturn.flatMap((fact) => {
+  const creditOf = (fact: DistilledSpiritsFact) => {
     const business = businessOf(fact);
     return business === undefined
       ? []
       : [{ key: fact.key, businessKey: fact.value.businessKey, business }];
-  });
-  if (onReturn.length === 0) return { ...base, credits };
+  };
+  if (onReturn.length === 0) return { ...base, credits: [] };
   const orphan = onReturn.find((fact) => businessOf(fact) === undefined);
-  if (orphan !== undefined) return { ...base, credits, gap: NOT_A_BUSINESS_GAP(orphan) };
-  const line1 = line1Of(onReturn.flatMap((fact) => fact.value.lots));
+  if (orphan !== undefined) {
+    return { ...base, credits: onReturn.flatMap(creditOf), gap: NOT_A_BUSINESS_GAP(orphan) };
+  }
+  /*
+   * IRC § 5011(a)(1)(B) and Form 8906 line 1 instructions allow the section
+   * 5005 warehouse credit only to a person who is not an eligible wholesaler.
+   * Check per owner (each spouse on a joint return is a separate person).
+   */
+  const wholesalerOwners = new Set(
+    onReturn
+      .filter((fact) => fact.value.claimant === "eligible_wholesaler")
+      .map((fact) => ownerOf(businessOf(fact)!)),
+  );
+  const eligible = onReturn.filter(
+    (fact) =>
+      fact.value.claimant !== "section_5005" || !wholesalerOwners.has(ownerOf(businessOf(fact)!)),
+  );
+  const credits = eligible.flatMap(creditOf);
+  const line1 = line1Of(eligible.flatMap((fact) => fact.value.lots));
   return { ...base, credits, line1, line3: line3Of(line1) };
 }

@@ -40,12 +40,18 @@ export interface Form540FilingInfo
   extends
     BaseFilingInfo,
     Pick<Schedule8812FilingInfo, "dependents">,
-    Pick<Form3568FilingInfo, "form3568NoIdDependentKeys" | "form3568IneligibleDependentKeys">,
+    Pick<
+      Form3568FilingInfo,
+      "form3568NoIdDependentKeys" | "form3568IneligibleDependentKeys" | "form3568DocumentGaps"
+    >,
     Pick<ScheduleAFilingInfo, "increasedStandardDeduction" | "disasterLossGap">,
     Omit<Form3514FilingInfo, keyof BaseFilingInfo>,
     Pick<Form3803FilingInfo, "form3803Totals">,
     Omit<Form3800CaFilingInfo, keyof BaseFilingInfo>,
-    Pick<Form3853FilingInfo, "ca3853" | "form3803Children">,
+    Pick<
+      Form3853FilingInfo,
+      "ca3853" | "form3803Children" | "caTreasuryInterest" | "passThroughTaxExemptInterest"
+    >,
     Pick<ScheduleSFilingInfo, "otherStateCredits">,
     Pick<Form5870AFilingInfo, "form5870ATax" | "form5870ABehavioralHealthTax">,
     Omit<ScheduleRdpFilingInfo, keyof BaseFilingInfo> {

@@ -20,9 +20,6 @@ import type { Form3596 } from "./types.js";
 type Bindings = Partial<{ [K in keyof Form3596]: BindingFn<Form3596, Form3596FilingInfo, K> }>;
 type Info = Form3596FilingInfo;
 
-/* The EITC that puts the form on the return: FTB 3514 line 20 above 0. */
-export const FTB_3514_EITC_LINE = "form-3514.1.line.20_ca_eitc";
-
 const fromPreparer =
   (pick: (preparer: Preparer) => string | undefined) => (_: unknown, info: Info) =>
     info.caEitcPreparer === undefined ? undefined : pick(info.caEitcPreparer);
@@ -107,6 +104,5 @@ export function form3596Bindings(): Bindings {
 export function register(): void {
   defineForm<Form3596, Form3596FilingInfo>("form-3596", {
     bindings: form3596Bindings(),
-    filesOnlyWithAmountOn: FTB_3514_EITC_LINE,
   });
 }

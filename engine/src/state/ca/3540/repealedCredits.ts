@@ -22,6 +22,8 @@ export interface RepealedCredit {
   alsoSectionC?: boolean;
   /* The carryover limit in years; undefined: no limit. */
   carryoverYears?: number;
+  /* The latest taxable year the instructions allow the credit to have been incurred. */
+  lastOriginationYear?: number;
 }
 
 export const REPEALED_CREDITS: ReadonlyArray<RepealedCredit> = [
@@ -29,8 +31,14 @@ export const REPEALED_CREDITS: ReadonlyArray<RepealedCredit> = [
   { code: "196", name: "Commercial Solar Electric System", section: "B2" },
   // ca-3540-inst-2025::sec::code-181::b01
   { code: "181", name: "Commercial Solar Energy", section: "B2", alsoSectionC: true },
-  // "up to seven years" (ca-3540-inst-2025::sec::code-224::b01)
-  { code: "224", name: "Donated Fresh Fruits or Vegetables", section: "A2", carryoverYears: 7 },
+  // "up to seven years", TY 2012-2016 only (ca-3540-inst-2025::sec::code-224::b01)
+  {
+    code: "224",
+    name: "Donated Fresh Fruits or Vegetables",
+    section: "A2",
+    carryoverYears: 7,
+    lastOriginationYear: 2016,
+  },
   { code: "194", name: "Employee Ridesharing", section: "A2" },
   { code: "190", name: "Employer Child Care Contribution", section: "A2" },
   { code: "189", name: "Employer Child Care Program", section: "A2" },
@@ -40,13 +48,31 @@ export const REPEALED_CREDITS: ReadonlyArray<RepealedCredit> = [
   { code: "182", name: "Energy Conservation", section: "A2" },
   // "up to 15 years" (ca-3540-inst-2025::sec::code-203::b01)
   { code: "203", name: "Enhanced Oil Recovery", section: "A2", carryoverYears: 15 },
-  // "up to 11 years" (ca-3540-inst-2025::sec::credit-218::b01)
-  { code: "218", name: "Environmental Tax", section: "A2", carryoverYears: 11 },
+  // "up to 11 years", costs before 2018 (ca-3540-inst-2025::sec::credit-218::b01)
+  {
+    code: "218",
+    name: "Environmental Tax",
+    section: "A2",
+    carryoverYears: 11,
+    lastOriginationYear: 2017,
+  },
   { code: "207", name: "Farmworker Housing", section: "A2" },
   { code: "160", name: "Low-Emission Vehicles", section: "A2" },
-  // "up to five years" (ca-3540-inst-2025::sec::code-240::b01, ::code-241::b01)
-  { code: "240", name: "Main Street Small Business Tax", section: "A2", carryoverYears: 5 },
-  { code: "241", name: "Main Street Small Business Tax II", section: "A2", carryoverYears: 5 },
+  // "up to five years": TY 2020 only for 240, TY 2021 for 241 (ca-3540-inst-2025::sec::code-240::b01, ::code-241::b01)
+  {
+    code: "240",
+    name: "Main Street Small Business Tax",
+    section: "A2",
+    carryoverYears: 5,
+    lastOriginationYear: 2020,
+  },
+  {
+    code: "241",
+    name: "Main Street Small Business Tax II",
+    section: "A2",
+    carryoverYears: 5,
+    lastOriginationYear: 2021,
+  },
   { code: "185", name: "Orphan Drug", section: "B2" },
   { code: "184", name: "Political Contributions", section: "A2" },
   { code: "174", name: "Recycling Equipment", section: "A2" },
@@ -74,10 +100,10 @@ const NO_LIMIT = Number.POSITIVE_INFINITY;
 /*
  * DECISION (2026-11-28, by the author): the FTB 3540 credits take their
  * Schedule P (540) lines after every credit the engine already places in the
- * same section (Section A2: FTB 3541, 3807, 3554, 3814, 3548, 3547; Section
- * B2: FTB 3541, 3805Z, 3809, 3592, 3835, 3503, and before FTB 3801-CR's
- * passive credits, with FTB 3523's research and FTB 3521's low-income housing
- * credits among them). Among
+ * same section (Section A2: FTB 3541, 3807, 3831, 3554, 3814, 3821, 3820,
+ * 3808, 3548, 3547; Section B2: FTB 3541, 3805Z, 3809, 3531, 3592, 3835,
+ * 3503, and before FTB 3801-CR's passive credits, with FTB 3523's research
+ * and FTB 3521's low-income housing credits among them). Among
  * themselves, a credit with a limited carryover goes first, the shorter limit
  * before the longer, then the credits with no limit; a tie keeps the Credit
  * Table's printed order.

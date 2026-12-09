@@ -3,10 +3,12 @@
 import { defineForm, type FormSpec } from "../../defineForm.js";
 import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { aboveThreshold } from "../8995-a/lines.js";
 import { businessTin } from "../qbi/lines.js";
 import { namesOnReturn } from "../returnNames.js";
 import type { Form8995AScheduleDFilingInfo } from "./filingInfo.js";
 import {
+  partIColumnOf,
   patronReduction,
   SCHEDULE_D_COLUMNS,
   scheduleDBusinesses,
@@ -35,6 +37,28 @@ const columnBusiness = (form: Read, info: Info, column: ScheduleDColumn) =>
 const stated = (amount: number | undefined) =>
   amount === undefined ? undefined : roundDollars(amount);
 
+/*
+ * Line 4: "Enter the portion of W-2 wages from Form 8995-A, line 4, that are
+ * allocable to the qualified payments" (irs-8995a-inst-2025::sec::line-4-2::b01).
+ * Zero when Form 8995-A line 2 is zero or less (::line-4-3::b01), and capped at
+ * Form 8995-A line 4 when numeric (waiting for line 4 when w2WagesPaid is stated
+ * or above the threshold so uncapped wages never commit early).
+ */
+function line4(form: Read, info: Info, column: ScheduleDColumn): number | undefined {
+  const business = columnBusiness(form, info, column);
+  const wages = stated(business?.w2WagesAllocableToQualifiedPayments);
+  if (!business || wages === undefined) return undefined;
+  const partICol = partIColumnOf(form, info, business);
+  if (!partICol) return undefined;
+  const form8995ALine2 = num(form[`form-8995-a.0.line.2_${partICol}`]);
+  if (form8995ALine2 === undefined) return undefined;
+  if (form8995ALine2 <= 0) return 0;
+  const form8995ALine4 = num(form[`form-8995-a.0.line.4_${partICol}`]);
+  if (form8995ALine4 !== undefined) return Math.min(wages, form8995ALine4);
+  if (business.w2WagesPaid !== undefined || aboveThreshold(form, info) !== false) return undefined;
+  return wages;
+}
+
 /* Lines 3, 5 and 6 from the column's lines 2 and 4. */
 function reductionOf(form: Read, column: ScheduleDColumn) {
   const line2 = num(form[`0.line.2_qbi_qualified_payments_${column}`]);
@@ -55,9 +79,9 @@ function columnBindings(column: ScheduleDColumn): Bindings {
     [`0.line.2_qbi_qualified_payments_${column}`]: (form: Read, info: Info) =>
       stated(columnBusiness(form, info, column)?.qbiAllocableToQualifiedPayments),
     [`0.line.3_qbi_times_9_percent_${column}`]: (form: Read) => reductionOf(form, column)?.line3,
-    // Line 4: the W-2 wages allocable to the qualified payments (line-4-2::b01).
+    // Line 4: the W-2 wages allocable to the qualified payments, bounded by Form 8995-A lines 2 and 4 (line-4-2::b01).
     [`0.line.4_w2_wages_qualified_payments_${column}`]: (form: Read, info: Info) =>
-      stated(columnBusiness(form, info, column)?.w2WagesAllocableToQualifiedPayments),
+      line4(form, info, column),
     [`0.line.5_wages_times_50_percent_${column}`]: (form: Read) => reductionOf(form, column)?.line5,
     // Line 6 goes to Form 8995-A line 14 for the same business (8995-a/schedules.ts).
     [`0.line.6_patron_reduction_${column}`]: (form: Read) => {

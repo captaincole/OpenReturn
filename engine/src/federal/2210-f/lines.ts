@@ -172,10 +172,13 @@ export function partIILines(inputs: Form2210FInputs, otherTaxes: number): PartII
  * (irs-2210f-inst-2025::sec::exceptions-to-the-penalty::b01). Line 10: "If you
  * didn't file a return for 2024 ... enter the amount from line 7 on line 11.
  * However, see Exceptions to the Penalty, earlier" (irs-2210f-inst-2025::sec::line-10::b02).
- * The engine applies the exception through line 10, as Form 2210 does (row 7
- * of docs/rule-decisions.md): a stated 2024 tax of 0 makes line 11 zero and no
- * penalty follows; "no 12-month return" (undefined) figures one from line 7.
- * One rule for both penalty forms, and Cade asks for the 2024 tax.
+ * The engine applies the exception, as Form 2210 does (row 7 of
+ * docs/rule-decisions.md) and as 26 U.S.C. 6654(e)(2) does: with a 12-month
+ * 2024 return, a stated 2024 tax of 0 makes line 11 zero and no penalty
+ * follows; with none, Cade asks whether the exception applies
+ * (prior_year.no_liability_full_year_resident), a yes takes the form off the
+ * return (resolveInfo.ts), and a no leaves line 10 blank (undefined here) and
+ * line 11 equal to line 7. One rule for both penalty forms.
  */
 function line10Amount(priorYearTax: number | undefined): number | undefined {
   return priorYearTax === undefined ? undefined : roundDollars(priorYearTax);

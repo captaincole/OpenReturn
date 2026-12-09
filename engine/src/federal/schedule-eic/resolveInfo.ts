@@ -1,10 +1,16 @@
-import { EIC_KEYS } from "../../facts/index.js";
+import {
+  EIC_KEYS,
+  NET_INVESTMENT_INCOME_KEYS,
+  SPOUSE_KEYS,
+  isNonresidentSpouseElection,
+} from "../../facts/index.js";
 import {
   filingStatusOf,
   missingInputs,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { resolve2555Info } from "../2555/resolveInfo.js";
 import type { ScheduleEICFilingInfo } from "./filingInfo.js";
 import { eicMayApply } from "./possible.js";
 import { eicQualifyingChildren } from "./qualifyingChild.js";
@@ -33,6 +39,17 @@ export function resolveScheduleEICInfo(inputs: ResolverInputs): ScheduleEICFilin
   const { children, withSsn } = eicQualifyingChildren(inputs);
   const possible = children.length > 0 && eicMayApply(inputs, withSsn.length);
   const answer = (key: string) => inputs.factByKey.get(key) as boolean | undefined;
+  const filesForm2555 = resolve2555Info(inputs).mustFile?.["form-2555"]?.value === true;
+  const hasNonresidentSpouseElection =
+    joint &&
+    isNonresidentSpouseElection(
+      inputs.factByKey.get(NET_INVESTMENT_INCOME_KEYS.nonresidentSpouseElection),
+    );
+  const mfsNotSeparated =
+    status === "married_filing_separately" &&
+    answer(SPOUSE_KEYS.livedApartAllYear) !== true &&
+    answer(SPOUSE_KEYS.livedApartLastSixMonths) === false &&
+    answer(SPOUSE_KEYS.legallySeparatedApartAtYearEnd) === false;
   const answers = {
     [EIC_KEYS.nonresidentAlien]: answer(EIC_KEYS.nonresidentAlien),
     // Step 3, question 2: a joint return skips questions 3–6.
@@ -42,8 +59,10 @@ export function resolveScheduleEICInfo(inputs: ResolverInputs): ScheduleEICFilin
     [EIC_KEYS.deniedInEarlierYear]: answer(EIC_KEYS.deniedInEarlierYear),
     [EIC_KEYS.barredByIrs]: answer(EIC_KEYS.barredByIrs),
   };
+  const ruledOutByStatus = filesForm2555 || mfsNotSeparated;
   const ruledOut =
-    (answers[EIC_KEYS.nonresidentAlien] === true && !joint) ||
+    ruledOutByStatus ||
+    (answers[EIC_KEYS.nonresidentAlien] === true && !hasNonresidentSpouseElection) ||
     answers[EIC_KEYS.qualifyingChildOfAnother] === true ||
     answers[EIC_KEYS.barredByIrs] === true;
   const resolution = resolveMustFile(inputs.decisionByKey, {
@@ -58,7 +77,9 @@ export function resolveScheduleEICInfo(inputs: ResolverInputs): ScheduleEICFilin
   });
   return {
     mustFile: { "schedule-eic": resolution },
-    missingInputs: { "schedule-eic": possible ? missingInputs(answers) : [] },
+    missingInputs: {
+      "schedule-eic": possible && !ruledOutByStatus ? missingInputs(answers) : [],
+    },
     eicQualifyingChildren: children,
   };
 }

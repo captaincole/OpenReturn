@@ -267,6 +267,8 @@ export type Line4bPart = { amount: number } | { gap: string } | undefined;
 export function line4bPart(holder: IraHolder): Line4bPart {
   const yes = distributedOrConverted(holder);
   if (yes && holder.line1Gap) return { gap: holder.line1Gap };
+  if (yes && holder.line7 > 0 && holder.qualifiedDisasterGap)
+    return { gap: holder.qualifiedDisasterGap };
   const partI = partIFigures(holder, statedLine1(holder));
   const partII = partIIFigures(holder, partI);
   const fromPartI = yes ? partI?.line15c : 0;

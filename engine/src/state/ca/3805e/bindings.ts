@@ -15,7 +15,7 @@ import {
 } from "../../../federal/6252/lines.js";
 import type { PartIIIAnswers } from "../../../federal/6252/relatedParty.js";
 import { moneyLine, type SaleForm } from "../../../federal/6252/sale.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3805EFilingInfo } from "./filingInfo.js";
@@ -74,7 +74,7 @@ const answer = (pick: (answers: PartIIIAnswers) => Value): LineFn =>
   ofSale((form) => (form.partIII === undefined ? undefined : pick(form.partIII)));
 
 const header: Bindings = {
-  "0.header.taxpayer_name": (_, info) => (saleOf(info) ? namesOnReturn(info) : undefined),
+  "0.header.taxpayer_name": (_, info) => (saleOf(info) ? namesOnCaliforniaReturn(info) : undefined),
   "0.header.taxpayer_id_number": (_, info) => (saleOf(info) ? info.taxpayerSSN : undefined),
   // Line 1: the property; the California form has no code list.
   "0.line.1_description_of_property": ofSale(({ sale }) => sale.description),

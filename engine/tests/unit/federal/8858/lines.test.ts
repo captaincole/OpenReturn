@@ -125,19 +125,29 @@ describe("Schedule H (face-page-4::b01; irs-8858-inst-2025::sec::lines-2-and-3::
   });
 });
 
-describe("rates (irs-8858-inst-2025::sec::other-reporting-requirements::b01)", () => {
-  it("the IRS 2025 average for the krone, printed to four places", () => {
+describe("rates (irs-8858-inst-2025::sec::other-reporting-requirements::b01; 26 CFR 1.989(b)-1)", () => {
+  it("the 2025 H.10 business-day simple average for the krone, printed to four places", () => {
     const found = averageRate("NOK", YEAR_2025);
-    expect(found).toMatchObject({ ok: true, rate: 10.392, printed: "10.3920" });
+    expect(found).toMatchObject({ ok: true, rate: 10.3852, printed: "10.3852" });
+  });
+
+  it("EUR inverts each day's H.10 rate before averaging to four places", () => {
+    const found = averageRate("EUR", YEAR_2025);
+    expect(found).toMatchObject({ ok: true, rate: 0.8862, printed: "0.8862" });
   });
 
   it("the dollar is 1.0000", () => {
     expect(averageRate("USD", YEAR_2025)).toMatchObject({ ok: true, rate: 1, printed: "1.0000" });
   });
 
-  it("a period that is not the calendar year 2025 has no average rate", () => {
+  it("a fiscal-year period covered by H.10 averages its own business days", () => {
     const found = averageRate("EUR", { begin: "2024-07-01", end: "2025-06-30" });
-    expect(found.ok).toBe(false);
+    expect(found).toMatchObject({ ok: true, rate: 0.9197, printed: "0.9197" });
+  });
+
+  it("a period beyond H.10 coverage or with reversed dates has no average rate", () => {
+    expect(averageRate("EUR", { begin: "2026-01-01", end: "2026-12-31" }).ok).toBe(false);
+    expect(averageRate("EUR", { begin: "2025-12-31", end: "2025-01-01" }).ok).toBe(false);
   });
 
   it("a currency outside the engine's list has no rate", () => {
@@ -159,19 +169,19 @@ describe("Schedule J rows (schedule-j-income-taxes-paid-or::b02, b03)", () => {
     country: "NO",
     foreignTaxYearEnd: "2025-12-31",
     currency: "NOK",
-    amount: 103920,
+    amount: 103852,
     category: "foreign_branch" as const,
   };
 
   it("column (e) is column (c) at the average rate, in its category's column total", () => {
     const figures = scheduleJFigures(
-      [tax, { ...tax, amount: 5196, category: "passive" }],
+      [tax, { ...tax, amount: 5193, category: "passive" }],
       YEAR_2025,
     );
     expect(figures).toMatchObject({
       rows: [
-        { rate: "10.3920", dollars: 10000 },
-        { rate: "10.3920", dollars: 500 },
+        { rate: "10.3852", dollars: 10000 },
+        { rate: "10.3852", dollars: 500 },
       ],
       totals: { dollars: 10500, foreignBranch: 10000, passive: 500 },
     });
@@ -181,6 +191,36 @@ describe("Schedule J rows (schedule-j-income-taxes-paid-or::b02, b03)", () => {
     const figures = scheduleJFigures([{ ...tax, paidOnForSpotRate: "2025-03-14" }], YEAR_2025);
     const day = spotRate("NOK", "2025-03-14");
     expect(day.ok && "rows" in figures && figures.rows[0].rate).toBe(day.ok && day.printed);
+  });
+
+  it("accrued unpaid tax under section 986(a)(1)(D) or inflationary currency uses the provisional year-end spot rate (26 CFR 1.986(a)-1(a)(2)(iii), (iv)(A))", () => {
+    const eurTax = {
+      country: "DE",
+      foreignTaxYearEnd: "2025-12-31",
+      currency: "EUR",
+      amount: 10000,
+      category: "foreign_branch" as const,
+      useProvisionalYearEndRate: true,
+    };
+    const figures = scheduleJFigures([eurTax], YEAR_2025);
+    const yearEnd = spotRate("EUR", YEAR_2025.end);
+    expect(yearEnd.ok).toBe(true);
+    expect(figures).toMatchObject({
+      rows: [{ rate: "0.852079", dollars: 11736 }],
+      totals: { dollars: 11736, foreignBranch: 11736 },
+    });
+
+    const fiscalPeriod: AccountingPeriod = { begin: "2024-07-01", end: "2025-06-30" };
+    const fiscal = scheduleJFigures([eurTax], fiscalPeriod);
+    const fiscalEnd = spotRate("EUR", fiscalPeriod.end);
+    expect(fiscalEnd.ok && "rows" in fiscal && fiscal.rows[0].rate).toBe(
+      fiscalEnd.ok && fiscalEnd.printed,
+    );
+
+    // When a payment date is also supplied, the payment-date spot rate wins.
+    const paid = scheduleJFigures([{ ...eurTax, paidOnForSpotRate: "2025-03-14" }], YEAR_2025);
+    const paidDay = spotRate("EUR", "2025-03-14");
+    expect(paidDay.ok && "rows" in paid && paid.rows[0].rate).toBe(paidDay.ok && paidDay.printed);
   });
 
   it("more than the form's three rows is a gap", () => {

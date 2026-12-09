@@ -46,6 +46,7 @@ export function isCaFarmerWaiver(value: unknown): value is CaFarmerWaiverFactVal
     typeof waiver.amount === "number" &&
     Number.isFinite(waiver.amount) &&
     waiver.amount >= 0 &&
-    typeof waiver.explanation === "string"
+    typeof waiver.explanation === "string" &&
+    waiver.explanation.trim().length > 0
   );
 }

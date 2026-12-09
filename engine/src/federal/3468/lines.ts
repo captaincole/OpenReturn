@@ -8,6 +8,7 @@
 
 import type {
   BonusAnswer,
+  FacilityCapacity,
   InvestmentCreditFacility,
   LowIncomeAllocation,
 } from "../../facts/index.js";
@@ -27,6 +28,12 @@ export const LOW_INCOME_COMMUNITY_RATE = 0.1;
 export const LOW_INCOME_PROJECT_RATE = 0.2;
 /* "Part I, line 12a(ii), 12b, or 12c(ii), is 5 MW ac or more ... you don't qualify" (face-part-v::b02), in kW. */
 export const LOW_INCOME_CAPACITY_LIMIT_KW = 5_000;
+/* IRC §§ 48(a)(8)(A), 48E(b)(1)(B): qualified interconnection property requires maximum net output <= 5 MW ac (5,000 kW). */
+export const INTERCONNECTION_CAPACITY_LIMIT_KW = 5_000;
+/* IRC §§ 48(c)(6)(A)(i), 48E(c)(2); 26 CFR §§ 1.48-9(e)(10)(ii), 1.48E-2(g)(6)(i): non-thermal energy storage minimum capacity. */
+export const STORAGE_MINIMUM_KWH = 5;
+/* Form 7220 PWA threshold: construction beginning on or after January 29, 2023 (irs-3468-inst-2025::sec::what-s-new::b01). */
+export const PWA_START = "2023-01-29";
 /* Lines 6c and 28c: "Multiply line 5 by 15% (0.15)" (face-part-v-2::b02, face-part-vi-7::b03). */
 export const FINANCING_REDUCTION_CAP = 0.15;
 /*
@@ -200,3 +207,22 @@ export function financingLines(
 /* "placed in service during the tax year" (every Part II to VI basis line): the year of line 5. */
 export const placedIn2025 = (facility: InvestmentCreditFacility): boolean =>
   facility.placedInService >= FIRST_DAY_2025 && facility.placedInService < FIRST_DAY_2026;
+
+/* True when non-thermal energy storage states a nameplate capacity under the 5 kWh statutory minimum. */
+export const storageBelowMinimumKwh = (facility: InvestmentCreditFacility): boolean => {
+  const storage = facility.capacity?.storage;
+  return storage !== undefined && !storage.thermal && storage.storageKwh < STORAGE_MINIMUM_KWH;
+};
+
+/* Sum of all stated AC nameplate capacities (solar AC, wind AC, and AC 'other'), or undefined when none is stated. */
+export function totalAcCapacityKw(capacity: FacilityCapacity | undefined): number | undefined {
+  if (capacity === undefined) return undefined;
+  const values: number[] = [];
+  if (capacity.solar !== undefined) values.push(capacity.solar.acKw);
+  if (capacity.windAcKw !== undefined) values.push(capacity.windAcKw);
+  if (capacity.other !== undefined && capacity.other.current === "ac") {
+    values.push(capacity.other.kw);
+  }
+  if (values.length === 0) return undefined;
+  return values.reduce((total, value) => total + value, 0);
+}

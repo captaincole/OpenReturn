@@ -41,19 +41,28 @@ numbers is in the corpus; the published examples are in
    deductible for 2025. Dollars: yes, if a stated amount ignores the limit.
    Not now: the limit needs the prepaid amounts and the prior three years'
    expenses, which no fact holds; Cade asks for the deductible amount.
-5. **Lines 15 and 22 take the credits as stated.** Line 15 is reduced by the
-   Form 8941 credit (::line-15::b01), line 22 by the credits of Forms 5884,
-   8844, 8932 and 8994 (::line-22::b01). The engine fills none of those credit
-   forms. Default: the stated credits reduce the lines, never below 0.
-   Dollars: no on Schedule F; the credit itself does not reach Form 3800. Done
-   for California: a stated credit makes Schedule CA line 6 columns B and C a
-   gap (item 15).
-6. **Line 21: no business interest limit.** "If you are required to limit
-   your business interest expense, include only the amount you are allowed to
-   deduct" (::lines-21a-and-21b::b01). Default: the stated interest is the
-   deductible amount (a small business taxpayer, gross receipts of $31 million
-   or less, ::part-ii::b02). Dollars: only above that size. Not now: Form 8990
-   has no rules.
+5. **Lines 15 and 22 take the employment and health credits.** Line 15 is
+   reduced by the Form 8941 credit (::line-15::b01), line 22 by the credits of
+   Forms 5884, 8844, 8932 and 8994 (::line-22::b01). All five credit forms are
+   implemented, reach Form 3800, and automatically reduce Schedule F lines 15
+   and 22 via `withHealthCredit` and `withLaborCredits` in
+   `facts/kinds/farm.ts` (never below 0), alongside any stated
+   `employmentCredits` or `smallEmployerHealthCredit`. Done (California: item
+   15).
+6. **Line 21: business interest limit (Form 8990).** "If you are required to
+   limit your business interest expense, include only the amount you are allowed
+   to deduct" (::lines-21a-and-21b::b01). Form 8990 is implemented for Schedule
+   C, but does not model a farm's part of adjusted taxable income or disallowed
+   interest (`federal/8990/QUESTIONS.md`, Proposal 3). Default: a small business
+   taxpayer (gross receipts of $31 million or less and not a tax shelter,
+   ::part-ii::b02) or an electing farming business (`rentalsAndFarmsOutsideLimit:
+   true`) deducts its stated interest in full; when receipts exceed $31 million
+   or the Form 8990 answers are incomplete, lines 21a, 21b, 33 and 34 wait and
+   ask for `business_interest_limit`; for a non-exempt farm under the limit
+   (`rentalsAndFarmsOutsideLimit: false`), lines 21a, 21b, 33 and 34 report a
+   named gap and Form 8990 files (`schedule-f/interestLimit.ts`). Dollars: none
+   wrong (guarded). Not now: modeling a farm's ATI and disallowed interest in
+   Form 8990 (Proposal 3 of `federal/8990/QUESTIONS.md`).
 7. **Line 10 needs Form 4562 Part V.** "If you claim any car or truck expenses
    ... you must provide the information requested on Form 4562, Part V"
    (::line-10::b02). Line 10 is figured (70 cents a mile plus parking and

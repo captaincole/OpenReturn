@@ -111,6 +111,7 @@ export function paidQualifyingLeave(employee: LeaveEmployee): boolean {
  */
 export const givesCredit = (period: LeavePeriod) =>
   period.employedOneYearOrMore &&
+  period.weeks > 0 &&
   period.wagesPaid > 0 &&
   applicablePercentOf(period.paymentRatePercent) > 0;
 
@@ -136,10 +137,11 @@ export function countedPeriodsOf(employee: LeaveEmployee): CountedPeriod[] {
   let weeksLeft = MAXIMUM_LEAVE_WEEKS;
   const counted: CountedPeriod[] = [];
   for (const period of employee.leave.filter(givesCredit)) {
+    if (weeksLeft <= 0) break;
+    if (period.weeks <= 0) continue;
     const weeks = Math.min(atLeast(0, period.weeks), weeksLeft);
-    if (weeks <= 0) break;
     weeksLeft -= weeks;
-    const share = period.weeks > 0 ? weeks / period.weeks : 0;
+    const share = weeks / period.weeks;
     const wages = atLeast(0, period.wagesPaid - sum(period.otherCreditWages));
     counted.push({
       applicablePercent: applicablePercentOf(period.paymentRatePercent),

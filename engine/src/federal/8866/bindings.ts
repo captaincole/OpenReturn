@@ -82,8 +82,12 @@ const BINDINGS: Record<string, Binding> = {
   "0.header.name": planLine((_, info) => namesOnReturn(info)),
   // MANUAL EDIT: item A: "If you are an individual, enter your social security number" (::identifying-number::b01).
   "0.header.identifying_number": planLine((_, info) => info.taxpayerSSN),
-  // MANUAL EDIT: the address only when the form is filed separately, for a refund (::specific-instructions::b01).
-  "0.header.street_address": addressLine((info) => info.homeAddressLine1),
+  // MANUAL EDIT: the address only when the form is filed separately, for a refund, with the unit number after the street (::specific-instructions::b01).
+  "0.header.street_address": addressLine((info) =>
+    info.homeAddressLine1 && info.homeAddressApt
+      ? `${info.homeAddressLine1} ${info.homeAddressApt}`
+      : info.homeAddressLine1,
+  ),
   "0.header.city": addressLine((info) => info.homeAddressCity),
   "0.header.state": addressLine((info) => info.homeAddressState),
   "0.header.zip": addressLine((info) => info.homeAddressZip),

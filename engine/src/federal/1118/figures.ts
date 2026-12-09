@@ -16,8 +16,9 @@ import { PART_III_IDS, namedCells, type Cells } from "./cells.js";
 import { copyFigures, type CopyFigures } from "./copy.js";
 import { GROUPINGS, PRODUCT_LINES, dollars, totalOf, type Row } from "./lines.js";
 import type { CategoryLinks } from "./links.js";
-import { deductionShares } from "./scheduleHDeductions.js";
-import { researchLines } from "./scheduleHResearch.js";
+import { adjustedTaxableIncomeOf } from "./scheduleB.js";
+import { deductionShares, section245AGap } from "./scheduleHDeductions.js";
+import { researchLine2bGap, researchLines } from "./scheduleHResearch.js";
 
 export interface Form1118Figures {
   /* The summary copy (the largest line 14) first. */
@@ -26,6 +27,10 @@ export interface Form1118Figures {
   summaryCells: Cells;
   /* Why Part III and Schedule H are unsupported. */
   summaryGap?: string;
+  /* Whether Form 1118 elects a foreign tax credit (false for Schedule A + Schedule J-only filings). */
+  electsCredit?: boolean;
+  /* Schedule B, Part II, line 8c (taxable income adjusted by line 8b), shared with Schedule J. */
+  adjustedTaxableIncome?: number;
 }
 
 interface ScheduleHFigures {
@@ -50,7 +55,8 @@ export function scheduleHGap(schedule: Form1118ScheduleHValue | undefined): stri
   ];
   const tooBig = products.length > PRODUCT_LINES || lists.some((list) => list.length > GROUPINGS);
   const misaligned = lists.slice(1).some((list) => list.length > schedule.groupings.length);
-  return tooBig || misaligned ? EXPANDED : undefined;
+  if (tooBig || misaligned) return EXPANDED;
+  return researchLine2bGap(products) ?? section245AGap(schedule);
 }
 
 function scheduleHFigures(schedule: Form1118ScheduleHValue | undefined): ScheduleHFigures {
@@ -113,14 +119,22 @@ function summaryFirst(copies: CopyFigures[]): CopyFigures[] {
   return [copies[largest], ...copies.filter((_, index) => index !== largest)];
 }
 
+export interface Form1118FiguresOptions {
+  electsCredit?: boolean;
+  summaryGap?: string;
+}
+
 export function form1118Figures(
   filer: Form1118FilerValue,
   categories: readonly Form1118CategoryFact[],
   scheduleH: Form1118ScheduleHValue | undefined,
   links?: ReadonlyMap<string, CategoryLinks>,
+  options?: Form1118FiguresOptions,
 ): Form1118Figures {
+  const electsCredit = options?.electsCredit ?? filer.electsCredit !== false;
   const hGap = scheduleHGap(scheduleH);
   const hLines = hGap === undefined ? scheduleHFigures(scheduleH) : undefined;
+  const adjustedTaxableIncome = adjustedTaxableIncomeOf(filer, hLines?.section245AExpenses).line8c;
   const copies = categories.map(({ key, value }) => {
     const index =
       scheduleH?.groupings.findIndex((grouping) => groupingMatches(grouping, value)) ?? -1;
@@ -131,6 +145,7 @@ export function form1118Figures(
       filer,
       { apportioned, section245AExpenses: hLines?.section245AExpenses },
       links?.get(key),
+      electsCredit,
     );
     return hGap === undefined ? copy : { ...copy, gap: copy.gap ?? hGap };
   });
@@ -138,10 +153,16 @@ export function form1118Figures(
   const copyGap = ordered.find((copy) => copy.gap !== undefined)?.gap;
   // A copy whose line 14 is a gap leaves Part III without that credit.
   const creditGap = ordered.find((copy) => copy.creditGap !== undefined)?.creditGap;
-  const summaryGap = hGap ?? copyGap ?? creditGap;
-  if (summaryGap !== undefined) return { copies: ordered, summaryCells: {}, summaryGap };
+  const summaryGap =
+    hGap ?? copyGap ?? creditGap ?? (electsCredit ? options?.summaryGap : undefined);
+  if (summaryGap !== undefined) {
+    return { copies: ordered, summaryCells: {}, summaryGap, electsCredit, adjustedTaxableIncome };
+  }
+  const partIII = electsCredit ? namedCells(PART_III_IDS, partIIILines(ordered, filer)) : {};
   return {
     copies: ordered,
-    summaryCells: { ...namedCells(PART_III_IDS, partIIILines(ordered, filer)), ...hLines?.cells },
+    summaryCells: { ...partIII, ...hLines?.cells },
+    electsCredit,
+    adjustedTaxableIncome,
   };
 }

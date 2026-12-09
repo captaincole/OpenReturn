@@ -235,6 +235,85 @@ describe("gaps", () => {
     const out = evaluate(factsWith({}, [stated]));
     expect(isGap(out.field("form-3800", COL_G))).toBe(true);
   });
+
+  it("mixing electNotToClaim across businesses is a gap under section 45B(d) (8846-F1)", () => {
+    const secondId = "varrow-bistro";
+    const secondKey = makeBusinessFactKey(secondId);
+    const second: BusinessFactValue = {
+      ...salon,
+      name: "Varrow Bistro",
+      expenses: { wages: 90000, taxesAndLicenses: 9000 },
+    };
+    const secondTips: TipCreditFactValue = {
+      businessKey: secondKey,
+      kind: "food_or_beverage",
+      tipsReceived: 30000,
+      belowRateMonths: [],
+      employeeOverWageBase: false,
+      electNotToClaim: true,
+    };
+    const out = evaluate(
+      factsWith({}, [
+        row("self_employment", secondKey, second),
+        row("self_employment", makeTipCreditFactKey(secondId), secondTips),
+      ]),
+    );
+    expect(out.files("form-8846")).toBe(true);
+    expect(isGap(out.field("form-8846", L1))).toBe(true);
+    expect(isGap(out.field("form-8846", L4))).toBe(true);
+    expect(isGap(out.field("form-8846", L6))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_E))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_G))).toBe(true);
+    expect(out.value("schedule-c", LINE_23)).toBe(56200);
+  });
+
+  it("mixing electNotToClaim across two facts on one business is a gap under section 45B(d) (8846-F1)", () => {
+    const cafeTips: TipCreditFactValue = {
+      businessKey: SALON_KEY,
+      kind: "food_or_beverage",
+      tipsReceived: 10000,
+      belowRateMonths: [],
+      employeeOverWageBase: false,
+      electNotToClaim: true,
+    };
+    const out = evaluate(
+      factsWith({}, [row("self_employment", makeTipCreditFactKey("salon-cafe"), cafeTips)]),
+    );
+    expect(out.files("form-8846")).toBe(true);
+    expect(isGap(out.field("form-8846", L4))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_G))).toBe(true);
+    expect(out.value("schedule-c", LINE_23)).toBe(56200);
+  });
+
+  it("combined shares of two facts on one business above stated taxes is a gap (8846-F2)", () => {
+    const business: BusinessFactValue = {
+      ...salon,
+      expenses: { ...salon.expenses, taxesAndLicenses: 600 },
+    };
+    const spaTips: TipCreditFactValue = {
+      businessKey: SALON_KEY,
+      kind: "beauty_service",
+      tipsReceived: 5229, // 5229 * 0.0765 = 400.02 -> $400 share
+      belowRateMonths: [],
+      employeeOverWageBase: false,
+    };
+    const cafeTips: TipCreditFactValue = {
+      businessKey: SALON_KEY,
+      kind: "food_or_beverage",
+      tipsReceived: 5229, // 5229 * 0.0765 = 400.02 -> $400 share; combined $800 > $600
+      belowRateMonths: [],
+      employeeOverWageBase: false,
+    };
+    const out = evaluate(
+      factsWith({ [SALON_KEY]: business, [TIPS_KEY]: spaTips }, [
+        row("self_employment", makeTipCreditFactKey("salon-cafe"), cafeTips),
+      ]),
+    );
+    expect(isGap(out.field("form-8846", L4))).toBe(true);
+    expect(isGap(out.field("form-8846", L6))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_G))).toBe(true);
+    expect(out.value("schedule-c", LINE_23)).toBe(600);
+  });
 });
 
 describe("Form 3800 column (d) or (e)", () => {
@@ -312,5 +391,86 @@ describe("two businesses", () => {
     // Line 4 prorated by each business's own credit (12,685.94 and 2,295.02): 12,686 and 2,295.
     expect(out.value("schedule-c", LINE_23)).toBe(56200 - 12686);
     expect(out.value("form-3800", COL_E)).toBe(14981 + 2350);
+  });
+
+  it("two tip credit facts on one business reduce line 23 by their combined share when taxes cover both", () => {
+    const business: BusinessFactValue = {
+      ...salon,
+      expenses: { ...salon.expenses, taxesAndLicenses: 1000 },
+    };
+    const spaTips: TipCreditFactValue = {
+      businessKey: SALON_KEY,
+      kind: "beauty_service",
+      tipsReceived: 5229,
+      belowRateMonths: [],
+      employeeOverWageBase: false,
+    };
+    const cafeTips: TipCreditFactValue = {
+      businessKey: SALON_KEY,
+      kind: "food_or_beverage",
+      tipsReceived: 5229,
+      belowRateMonths: [],
+      employeeOverWageBase: false,
+    };
+    const out = evaluate(
+      factsWith({ [SALON_KEY]: business, [TIPS_KEY]: spaTips }, [
+        row("self_employment", makeTipCreditFactKey("salon-cafe"), cafeTips),
+      ]),
+    );
+    expect(out.line(L4)).toBe(800);
+    expect(out.value("schedule-c", LINE_23)).toBe(200);
+    expect(out.value("form-3800", COL_E)).toBe(800 + 2350);
+  });
+
+  it("a spouse's separate-return electNotToClaim does not mix with the taxpayer's claimed credit", () => {
+    const spouseId = "spouse-bistro";
+    const spouseKey = makeBusinessFactKey(spouseId);
+    const spouseBiz: BusinessFactValue = {
+      ...salon,
+      owner: "spouse",
+      name: "Spouse Bistro",
+      expenses: { wages: 90000, taxesAndLicenses: 9000 },
+    };
+    const spouseTips: TipCreditFactValue = {
+      businessKey: spouseKey,
+      kind: "food_or_beverage",
+      tipsReceived: 30000,
+      belowRateMonths: [],
+      employeeOverWageBase: false,
+      electNotToClaim: true,
+    };
+    const mfsDecisions = base.decisions.map((entry) =>
+      entry.decisionKey === "decisions.scope.filing_status"
+        ? { ...entry, decision: "married_filing_separately" }
+        : entry,
+    );
+    const out = evaluate(
+      factsWith({}, [
+        row("self_employment", spouseKey, spouseBiz),
+        row("self_employment", makeTipCreditFactKey(spouseId), spouseTips),
+      ]),
+      mfsDecisions,
+    );
+    expect(out.line(L4)).toBe(12686);
+    expect(out.value("schedule-c", LINE_23)).toBe(56200 - 12686);
+  });
+});
+
+describe("California", () => {
+  it("Schedule CA (540) line 3 column B gives back the Schedule C line 23 tip credit reduction (8846-F3)", () => {
+    const caFacts = factsWith({ "identity.address.state": "CA" });
+    const caDecisions = [
+      ...base.decisions.filter(
+        (entry) =>
+          entry.decisionKey !== "decisions.scope.must_file_ca_540" &&
+          entry.decisionKey !== "decisions.scope.ca_residency",
+      ),
+      decision("decisions.scope.must_file_ca_540", true),
+      decision("decisions.scope.ca_residency", "full_year"),
+    ];
+    const out = evaluate(caFacts, caDecisions);
+    expect(out.line(L4)).toBe(12686);
+    expect(out.value("schedule-c", LINE_23)).toBe(56200 - 12686);
+    expect(out.value("schedule-ca", "0.line.b3_subtractions")).toBe(12686);
   });
 });

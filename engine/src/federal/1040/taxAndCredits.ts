@@ -7,6 +7,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { otherTaxesGap } from "../4563/receivers.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
 import { form8621Amount } from "../8621/totals.js";
+import { form8962RepaymentWaits } from "../8962/results.js";
 import { form8978Tax, line16BoxEntry } from "../8978/receivers.js";
 import { otherTaxesWait } from "../schedule-2/waits.js";
 import { filesScheduleJ, scheduleJTax } from "../schedule-j/form.js";
@@ -211,7 +212,8 @@ export function line17(form: Form, info: Form1040FilingInfo) {
 export const line18 = (form: Form, info: Form1040FilingInfo) =>
   form["line.16"] === undefined
     ? undefined
-    : (amtGap(form, info) ?? sum(form["line.16"], form["line.17"]));
+    : (amtGap(form, info) ??
+      (form8962RepaymentWaits(form, info) ? undefined : sum(form["line.16"], form["line.17"])));
 
 // MANUAL EDIT: line 19 = Schedule 8812 line 14; blank when Schedule 8812 is not filed.
 export function line19(form: Form) {

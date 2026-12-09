@@ -54,6 +54,7 @@ const ilaClaim: CloserConnectionFactValue = {
   daysPresent2024: 120,
   daysPresent2023: 90,
   appliedForGreenCard: false,
+  lawfulPermanentResident: false,
   taxHomeInUnitedStates: false,
   taxHomeChanged: true,
   taxHomeJanuary1: "Kingston, Ontario, Canada",

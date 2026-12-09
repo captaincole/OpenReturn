@@ -4,24 +4,24 @@ The engine fills FTB 3523 for a Form 540 individual: a sole proprietor's own Cal
 
 ## Confidence by field group
 
-| Field group                                                                                          | Confidence                                                                         |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Header                                                                                               | Stated rule                                                                        |
-| Lines 1 to 4, 18 to 21 (basic research)                                                              | Stated rule: corporations only, blank                                              |
-| Lines 5 to 9, 22 to 26                                                                               | Stated rule                                                                        |
-| Line 10                                                                                              | Stated rule (the federal fixed-base rules, 16% cap, the no-receipts start-up rule) |
-| Lines 11 to 17a                                                                                      | Stated rule                                                                        |
-| Lines 17b, 31b                                                                                       | Published example with numbers (the 87.7%)                                         |
-| Lines 27 to 31a                                                                                      | Stated rule                                                                        |
-| Line 32                                                                                              | Stated rule; the shared limit for a K-1's carryover is own reading (item 2)        |
-| Lines 33 to 38                                                                                       | Stated rule; the own credit with no 41(g) step is decision A168                    |
-| Line 36                                                                                              | Stated rule (FTB 3801-CR's research credit allowed)                                |
-| Line 39                                                                                              | Stated rule (Schedule P (540) column (b), or the tax left)                         |
-| Lines 40, 41                                                                                         | Stated rule: an individual assigns none; nothing elected under the limit           |
-| Line 42                                                                                              | Stated rule; the 41(g) excess is decision A169                                     |
-| Part III                                                                                             | Stated rule: combined report filers only, blank                                    |
-| Schedule CA (540) line 3                                                                             | Stated rule; the entries are decision A167                                         |
-| Above $5,000,000 of tax, Form 540NR, a controlled group, a passive own business, a disregarded SMLLC | Unsupported (named gaps)                                                           |
+| Field group                                                                                                                         | Confidence                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Header                                                                                                                              | Stated rule                                                                        |
+| Lines 1 to 4, 18 to 21 (basic research)                                                                                             | Stated rule: corporations only, blank                                              |
+| Lines 5 to 9, 22 to 26                                                                                                              | Stated rule                                                                        |
+| Line 10                                                                                                                             | Stated rule (the federal fixed-base rules, 16% cap, the no-receipts start-up rule) |
+| Lines 11 to 17a                                                                                                                     | Stated rule                                                                        |
+| Lines 17b, 31b                                                                                                                      | Published example with numbers (the 87.7%)                                         |
+| Lines 27 to 31a                                                                                                                     | Stated rule                                                                        |
+| Line 32                                                                                                                             | Stated rule; the shared limit for a K-1's carryover is own reading (item 2)        |
+| Lines 33 to 38                                                                                                                      | Stated rule; the own credit with no 41(g) step is decision A168                    |
+| Line 36                                                                                                                             | Stated rule (FTB 3801-CR's research credit allowed)                                |
+| Line 39                                                                                                                             | Stated rule (Schedule P (540) column (b), or the tax left)                         |
+| Lines 40, 41                                                                                                                        | Stated rule: an individual assigns none; nothing elected under the limit           |
+| Line 42                                                                                                                             | Stated rule; the 41(g) excess is decision A169                                     |
+| Part III                                                                                                                            | Stated rule: combined report filers only, blank                                    |
+| Schedule CA (540) line 3                                                                                                            | Stated rule; the entries are decision A167                                         |
+| Above $5,000,000 of tax, Form 540NR, married/RDP filing separately, a controlled group, a passive own business, a disregarded SMLLC | Unsupported (named gaps)                                                           |
 
 The form has no row an individual can run out of: line 32 is one total of every K-1 credit, and Part III's seven rows are for combined report filers only.
 
@@ -106,9 +106,9 @@ Doubts with no conflicting text. Each says whether it is done, or why not now.
 
 ### 12. A passive K-1 research credit and the 41(g) limit
 
-- Source: the 41(g) formula names "your interest in the sole proprietorship or pass-through entity" (`::line-32::b03`); a passive credit goes through FTB 3801-CR first (`::line-36::b01`).
-- Default: the stated passive credit enters line 32 and line 34 with no 41(g) step; FTB 3801-CR's limit decides what line 36 allows.
-- Changes dollars: yes, when a 41(g) cut would bring the passive credit below what FTB 3801-CR allows on line 36. The blind fill read it the same way.
+- Source: the 41(g) formula names "your interest in the sole proprietorship or pass-through entity" (`::line-32::b03`, `::b04`), R&TC § 17052.12(j) applies IRC § 41(g) separately per interest in each taxable year, and FTB 3801-CR applies other credit limitations once a credit becomes allowable under the passive loss rules (`ca-3801cr-inst-2025::sec::e-passive-activity-credit-carryovers::b01`).
+- Default: each passive code 183 fact carries `attributableTaxableIncome` (required by FTB 3523 `missingInputs`), and `section41gLimit` applies per activity/entity on lines 32/34 and to the per-source FTB 3801-CR allowances on line 36 (grouping current and prior-year rows of the same activity under one limit).
+- Changes dollars: yes, when a per-entity 41(g) limit cuts a passive credit below what FTB 3801-CR allows on line 36 (law audit `3523-F3`).
 - Now? Done.
 
 ### 13. The 41(g) limit counts AMT; line 39 does not

@@ -160,30 +160,33 @@ describe("the six credit forms on one return", () => {
   });
 
   it("Section B2: code 243, then the passive 183 and 172, from line 11", () => {
-    // Line 11: TMT 23,296 + line 8 column (c) 6,570 = 29,866. Section B2 can go below TMT.
-    expect(run.columns(3, 16)).toEqual(["243", 3000, 3000, 26866]); // 29,866 − 3,000
-    expect(run.columns(3, 17)).toEqual(["183", 2500, 2500, 24366]); // 26,866 − 2,500
-    expect(run.columns(3, 18)).toEqual(["172", 4000, 4000, 20366]); // 24,366 − 4,000
+    /*
+     * Line 11: TMT 23,296 + line 8 column (c) 6,570 = 29,866. Section B2 can go below TMT.
+     * FTB 3835 line 3: $3,000 carryover less 40% disposition recapture (IRC 50(a)(5), 3835-F2) = 1,800.
+     */
+    expect(run.columns(3, 16)).toEqual(["243", 1800, 1800, 28066]); // 29,866 − 1,800
+    expect(run.columns(3, 17)).toEqual(["183", 2500, 2500, 25566]); // 28,066 − 2,500
+    expect(run.columns(3, 18)).toEqual(["172", 4000, 4000, 21566]); // 25,566 − 4,000
   });
 
   it("Schedule S line 2 takes each credit out once", () => {
-    // 34,366 − (1,000 + 1,500 + 2,000 + 3,000 + 2,500 + 4,000) = 20,366.
-    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(20366);
-    // Line 5: 20,000 ÷ 410,000 = 0.0488; line 6: 20,366 × 0.0488 = 993.86, so 994.
+    // 34,366 − (1,000 + 1,500 + 2,000 + 1,800 + 2,500 + 4,000) = 21,566.
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(21566);
+    // Line 5: 20,000 ÷ 410,000 = 0.0488; line 6: 21,566 × 0.0488 = 1,052.42, so 1,052.
     expect(run.value("schedule-s", "0.line.5_california_income_ratio")).toBe("0.0488");
-    expect(run.value("schedule-s", "0.line.6_california_tax_on_double_taxed_income")).toBe(994);
-    // Line 12: the smaller of line 6 (994) and line 11 (1,000).
-    expect(run.value("schedule-s", "0.line.12_other_state_tax_credit")).toBe(994);
+    expect(run.value("schedule-s", "0.line.6_california_tax_on_double_taxed_income")).toBe(1052);
+    // Line 12: the smaller of line 6 (1,052) and line 11 (1,000).
+    expect(run.value("schedule-s", "0.line.12_other_state_tax_credit")).toBe(1000);
   });
 
   it("Form 540 lines 43 to 45 and 48: seven credits go to line 45", () => {
     // More than two credits: lines 43 and 44 stay blank.
     expect(run.value("form-540", "line.43_credit_amount")).toBeUndefined();
     expect(run.value("form-540", "line.44_credit_amount")).toBeUndefined();
-    // 1,000 + 1,500 + 2,000 + 3,000 + 2,500 + 4,000 + 994 (line 20, the other state credit).
-    expect(run.value("form-540", "line.45_schedule_p_credits")).toBe(14994);
-    expect(run.value("form-540", "line.47_total_credits")).toBe(14994);
-    expect(run.value("form-540", "line.48_tax_after_credits")).toBe(19372); // 34,366 − 14,994
+    // 1,000 + 1,500 + 2,000 + 1,800 + 2,500 + 4,000 + 1,000 (line 20, the other state credit).
+    expect(run.value("form-540", "line.45_schedule_p_credits")).toBe(13800);
+    expect(run.value("form-540", "line.47_total_credits")).toBe(13800);
+    expect(run.value("form-540", "line.48_tax_after_credits")).toBe(20566); // 34,366 − 13,800
   });
 
   it("Form 540 line 63 adds the FTB 3554, FTB 3835 and FTB 3540 recaptures", () => {
@@ -193,7 +196,7 @@ describe("the six credit forms on one return", () => {
     expect(run.value("form-3540", "0.line.2b_environmental_recapture_amount_col_c")).toBe(8000);
     // 400 (FTB 3554 line 27) + 2,000 + 8,000.
     expect(run.value("form-540", "line.63_other_taxes_credit_recapture")).toBe(10400);
-    expect(run.value("form-540", "line.64_total_tax")).toBe(29772); // 19,372 + 10,400
+    expect(run.value("form-540", "line.64_total_tax")).toBe(30966); // 20,566 + 10,400
   });
 });
 

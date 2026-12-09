@@ -2,8 +2,7 @@
 
 The enterprise zones ended on January 1, 2014. For 2025 the form only uses
 carryovers from before then: the hiring credit, the sales or use tax credit and
-the EZ net operating loss (NOL). The engine fills it for an individual on Form
-540. No filled example of the 2025 form exists; the booklet's examples with
+the EZ net operating loss (NOL). The engine fills it for an individual on Form 540. No filled example of the 2025 form exists; the booklet's examples with
 numbers are unit tests (`tests/unit/state/ca/3805z/lines.test.ts`).
 
 ## Two texts conflict
@@ -50,11 +49,18 @@ Defaults with no conflicting text, and cases the engine leaves open.
    `::individuals::b01`): the Tax Table or rate schedule on line 5, with no
    exemption credit. Dollars: up to the exemption credit ($153 for a single
    filer), when line 6a is the smaller line.
-5. **Line 1d is 0.** Done. Only credit that the $5,000,000 limit disallows can
-   be elected refundable (`::line-1d-credit-limitation::b01`). A credit
-   available above $5,000,000 is unsupported. The limit counts all business
-   credits together; the engine does not add the other business credits to
-   this one, as FTB 3541 does not. Dollars: only above $5,000,000.
+5. **Line 1d is 0 below the $5,000,000 net tax threshold.** Done (law audit
+   3805z-F1, 3805z-F2). Only credit that the $5,000,000 aggregate business
+   credit limit disallows can be elected refundable
+   (`::line-1d-credit-limitation::b01`; R&TC § 17039.4(a)). Whenever Form 540
+   line 35 exceeds $5,000,000 and an enterprise zone credit is available
+   (`available > 0`), `enterpriseZoneCreditAvailable` returns
+   `OVER_BUSINESS_CREDIT_LIMIT` (matching FTB 3807 and FTB 3809), propagating
+   through `partIIOf` to Side 1 lines 1a–1d and Schedule Z Part II so no bogus
+   `$0` reaches FTB 3870 and the non-Schedule-P path never exceeds $5,000,000
+   across business credits. Below $5,000,000 of net tax on Form 540 line 35 the
+   limit cannot bind, so line 1d is 0. Dollars: only when Form 540 line 35 is
+   above $5,000,000.
 6. **The credit's name.** Done. The Credit Table lists "Enterprise Zone
    Hiring" and "Enterprise Zone Sales or Use Tax", both code 176
    (`ca-540-sched-p-inst-2025::sec::credit-table::b06`); one line takes both
@@ -65,32 +71,44 @@ Defaults with no conflicting text, and cases the engine leaves open.
    (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b01`). The
    engine reads both tests as FTB 3805V does (`state/ca/3805v/figures.ts`).
    Dollars: no change from FTB 3805V's reading.
-8. **The age of an EZ NOL is not checked.** Not now: the stated amounts come
-   from last year's Worksheet II, which already dropped an expired loss. A
-   loss carries 15 years (before 2008) or 20 years, plus the suspension years
-   (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b05`). The
-   engine takes last year's Worksheet II column (e) as stated, for 2001 to
-   2013. Dollars: no, when the stated amounts are right.
+8. **Expired carryovers.**
+   - **Sales or use tax and hiring credits (10-year carryover period).** Done
+     (law audit 3805z-F5). EZ credits remaining for carryover on or after
+     January 1, 2014 carry over only 10 succeeding taxable years
+     (`::ez-credits-carryover-period::b01`), unless extended by a prior year's
+     $5,000,000 business credit limitation (`::general-information::b02`). No
+     sales or use tax credit could be generated after 2013
+     (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so any positive
+     `salesTaxCarryover` returns `SALES_CREDIT_PAST_ITS_PERIOD` (matching FTB
+     3809). A positive `hiringCarryover` requires
+     `prior_year.ca_enterprise_zone_hiring_credit_origination_year`: pre-2015
+     carryovers return `HIRING_CREDIT_PAST_ITS_PERIOD`, and 2015 carryovers can
+     be claimed in 2025 (their 10th carryover year) while any unused balance on
+     Schedule Z line 8B column (g) returns `HIRING_CREDIT_EXPIRES_AFTER_2025`.
+     `sarene` and `seonid` carry post-2015 hiring credits only.
+   - **The age of an EZ NOL is not checked.** Not now: the stated amounts come
+     from last year's Worksheet II, which already dropped an expired loss. A
+     loss carries 15 years (before 2008) or 20 years, plus the suspension years
+     (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b05`). The
+     engine takes last year's Worksheet II column (e) as stated, for 2001 to 2013. Dollars: no, when the stated amounts are right.
 9. **FTB 3805V does not see the EZ NOL.** Not now: no text says which NOL
    comes first, and no scenario has both. FTB 3805V's modified taxable income
    starts from California AGI before lines 9b1 and 9b2 (`schedule-ca/line10.ts`);
    line 9b3 is not subtracted there either. Dollars: only with both a general
    and an EZ NOL.
-10. **The NOL deduction for AMT (Schedule P (540) line 20).** Not now: it
-    needs a person (see "Proposals for a discussion"). Line 16 adds back the
-    NOL deductions of Schedule CA lines 9b1 to 9b3 ("16 Net operating loss
-    (NOL) deductions from Schedule CA (540), Part I, Section B, line 9b1, line
-    9b2, and line 9b3, column B", `ca-540-sched-p-face-2025::sec::face-part-i::b02`),
+10. **The NOL deduction for AMT (Schedule P (540) line 20).** Done (implemented
+    in Schedule P (540); note updated in law audit 3805z-F10). Line 16 adds
+    back the NOL deductions of Schedule CA lines 9b1 to 9b3 ("16 Net operating
+    loss (NOL) deductions from Schedule CA (540), Part I, Section B, line 9b1,
+    line 9b2, and line 9b3, column B", `ca-540-sched-p-face-2025::sec::face-part-i::b02`),
     and line 20 subtracts the AMT NOL: "use Schedule P ... to compute the NOL
     for alternative minimum tax purposes" (`::alternative-minimum-tax::b01`),
     "Enter on line 20 the lesser of the NOL carryover from Step 2 or 90% of the
     amount on line 19" (`ca-540-sched-p-inst-2025::sec::step-3-amt-nol-deduction-for-the-current-year::b01`).
-    Line 20 is unsupported and line 21 reads it as 0, so with Schedule P (540)
-    filed (an itemizer, an ISO exercise) and an EZ NOL deducted, AMTI is too
-    high by up to the AMT NOL. The same is true on main for FTB 3805V's lines
-    9b1 and 9b2. Dollars: 7% of the AMT NOL on the tentative minimum tax; tax
-    changes only when the tentative minimum tax is near the regular tax, or
-    for a Section A credit. No scenario files Schedule P with an NOL deduction.
+    Schedule P (540) (`schedule-p/statedInputs.ts` and `schedule-p/bindings.ts`)
+    requests `ca_amt.nol_carryover` whenever `CA_ENTERPRISE_ZONE_KEYS.nolCarryovers`
+    has rows, computes line 20 (`amtNolDeduction`), and subtracts it on line 21
+    (waiting while `ca_amt.nol_carryover` is unstated).
 11. **The hiring credit takes the tax left first.** Done. Both carryovers
     share one Schedule P (540) line (code 176), and each row's column (f) is
     the credit "used on Schedule P ... column (b)"
@@ -123,10 +141,11 @@ Defaults with no conflicting text, and cases the engine leaves open.
 15. **Rows past the form's limit.** Not now. Schedule Z has one row for each
     credit, and Worksheet II one row for each loss year from 2001 to 2013; a
     row outside those years is asked again. Schedule P (540) Section B2 has
-    lines 16 to 19, and the engine fills 16 to 18: a fourth Section B2 credit
-    is a named gap (`NO_SECTION_B2_LINE`, `TOO_MANY_B2_CREDITS`). Line 19 is
-    Schedule P's, shared with FTB 3541 and FTB 3801-CR, so it belongs in its
-    own change. A second zone business needs a second form (below).
+    four coded lines, 16 to 19, and both Schedule P and FTB 3805Z fill lines 16
+    to 19 (law audit 3805z-F8): code 176 takes line 19 behind three FTB 3541
+    Section B2 credits, and a fifth Section B2 credit needs a continuation
+    statement (`NO_SECTION_B2_LINE`, `TOO_MANY_B2_CREDITS`). A second zone
+    business needs a second form (below).
 
 ## Pattern change
 
@@ -152,15 +171,6 @@ None in this form. The proposals below would change one.
 
 ## Proposals for a discussion
 
-- **The AMT NOL deduction (Schedule P (540) line 20).** Before: line 20 is
-  unsupported and line 21 reads it as 0, while line 16 adds back every NOL
-  deduction, for FTB 3805V and FTB 3805Z alike. After, one of two: (a) facts
-  for last year's AMT NOL carryovers (a second FTB 3805V and FTB 3805Z
-  figured for AMT) and a line 20 rule from the Schedule P steps; or (b) line
-  21 a gap whenever line 16 holds an NOL deduction, with the gap carried
-  through Part II lines 22 to 26, Part III line 2 and Form 540 lines 61 and
-  64, which now read a blank AMT as "waits". Either changes Schedule P (540)
-  and Form 540 for every NOL, so a person picks.
 - **Read Worksheet I from the return.** Column (a) of Worksheet I, Section B
   is stated by the taxpayer (wages, Schedule C, K-1 income). The engine could
   read the zone employer's W-2 box 16 and Schedule C line 31 with its Schedule
@@ -175,16 +185,16 @@ None in this form. The proposals below would change one.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header, items A to D | stated rule |
-| Items E to H | stated rule |
-| Part I lines 1a to 1c | published example with numbers (Schedule Z Part II example) |
-| Line 1d | stated rule (0 below the limit; unsupported above it) |
-| Part II line 2 (Section A) | published example with numbers (Corporations A and B); four places is own reading |
-| Part III lines 3a to 3c (Worksheet II) | published example with numbers (Worksheet II example) |
-| Schedule Z line 1 (Section B line 14) | published example with numbers (the Andersons, three K-1s) |
-| Schedule Z lines 2 to 5 | stated rule |
-| Schedule Z lines 6a, 6b, 7 | stated rule; no exemption credit on 6a is own reading |
-| Schedule Z Part II, lines 8 and 9 | published example with numbers (Schedule Z Part II example) |
-| Schedule Z Parts III and IV | stated rule (blank for an individual) |
+| Field group                            | Confidence                                                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Header, items A to D                   | stated rule                                                                                                |
+| Items E to H                           | stated rule                                                                                                |
+| Part I lines 1a to 1c                  | published example with numbers (Schedule Z Part II example)                                                |
+| Line 1d                                | stated rule (0 when Form 540 line 35 is at most $5,000,000; unsupported above it when credit is available) |
+| Part II line 2 (Section A)             | published example with numbers (Corporations A and B); four places is own reading                          |
+| Part III lines 3a to 3c (Worksheet II) | published example with numbers (Worksheet II example)                                                      |
+| Schedule Z line 1 (Section B line 14)  | published example with numbers (the Andersons, three K-1s)                                                 |
+| Schedule Z lines 2 to 5                | stated rule                                                                                                |
+| Schedule Z lines 6a, 6b, 7             | stated rule; no exemption credit on 6a is own reading                                                      |
+| Schedule Z Part II, lines 8 and 9      | published example with numbers (Schedule Z Part II example)                                                |
+| Schedule Z Parts III and IV            | stated rule (blank for an individual)                                                                      |

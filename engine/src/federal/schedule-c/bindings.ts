@@ -157,6 +157,7 @@ function attachmentUnsupported(
     (business.homeOfficeActual ? homeOfficeActualGap(business.homeOfficeActual) : undefined) ??
     sharedHomeGap(business, onReturn) ??
     carAndTruckGap(business) ??
+    business.wageCreditGap ??
     business.otherIncomeGap;
   return gap ? unsupported(gap) : undefined;
 }
@@ -212,12 +213,18 @@ function afterDepreciation(
   return line13.kind === "gap" ? unsupported(line13.reason) : partII(info, line);
 }
 
-// MANUAL EDIT: lines 28 and 29 add line 9 too, and carry its gap.
+// MANUAL EDIT: line 26 held by a declined wage-credit form (federal/5884/declined.ts) is a gap.
+function wagesUnsupported(info: ScheduleCFilingInfo): Unsupported | undefined {
+  const gap = businessOf(info)?.wageCreditGap;
+  return gap ? unsupported(gap) : undefined;
+}
+
+// MANUAL EDIT: lines 28 and 29 add line 9 and line 26 too, and carry their gaps.
 function afterExpenses(
   info: ScheduleCFilingInfo,
   line: (business: BusinessFactValue) => number | undefined,
 ) {
-  return vehicleUnsupported(info) ?? afterDepreciation(info, line);
+  return wagesUnsupported(info) ?? vehicleUnsupported(info) ?? afterDepreciation(info, line);
 }
 
 /*
@@ -455,7 +462,7 @@ export function register(): void {
       "0.line.24a": (_, info) => expense(info, "travel"),
       "0.line.24b": (_, info) => expense(info, "deductibleMeals"),
       "0.line.25": (_, info) => expense(info, "utilities"),
-      "0.line.26": (_, info) => expense(info, "wages"),
+      "0.line.26": (_, info) => wagesUnsupported(info) ?? expense(info, "wages"),
       // MANUAL EDIT: Form 7205 line 3 (facts/kinds/activitiesOnReturn.ts), or the gap that stops it.
       "0.line.27a": (_, info) =>
         buildingDeductionGap(info) ?? expense(info, "energyEfficientBuildings"),

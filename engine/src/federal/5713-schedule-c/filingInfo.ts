@@ -1,6 +1,7 @@
 import type { InternationalBoycottMethod } from "../../facts/kinds/internationalBoycottMethod.js";
 import type { InternationalBoycottTaxEffectValue } from "../../facts/kinds/internationalBoycottTaxEffect.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Unsupported } from "../../types.js";
 import type { ScheduleBColumnTotals } from "../5713-schedule-b/totals.js";
 
 /*
@@ -38,4 +39,6 @@ export interface Form5713ScheduleCFilingInfo extends BaseFilingInfo {
   form5713ScheduleC?: Form5713ScheduleCAnswers;
   /* Why no line can be filled: no Form 5713 report, no agreement, or a malformed tax-effect fact. */
   form5713ScheduleCGap?: string;
+  /* Guard for Form 1040 line 3b when Schedule C reports or waits for IC-DISC boycott deemed dividends (5713-schedule-c-F4). */
+  icDiscBoycottDividendGap?: Unsupported;
 }

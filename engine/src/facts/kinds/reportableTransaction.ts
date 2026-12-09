@@ -99,7 +99,12 @@ export interface ReportableTransactionFactValue {
   /* Line 1a: the name, or a short identifying description (line-1a::b01). */
   name: string;
   /* Line 1b: the first year the taxpayer participated, YYYY (line-1b::b01). */
-  initialYear: number;
+  initialYear?: number;
+  /*
+   * Line 1b, when reporting more than one substantially similar transaction
+   * (line 4 > 1): all initial years, each YYYY (line-1b::b01).
+   */
+  initialYears?: number[];
   /* Line 1c: each reportable transaction number received, "MA" ones too (line-1c::b01). Absent: none. */
   registrationNumber?: string;
   /* Line 2: at least one category. */
@@ -171,6 +176,29 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const textOf = (value: unknown): string | undefined =>
   typeof value === "string" && value.trim() !== "" ? value : undefined;
 
+/*
+ * Regulations section 1.6011-4(d) and irs-8886-inst-2025::sec::multiple-disclosures::b03
+ * prohibit "Information provided upon request", "Details available upon request",
+ * and similar statements in narrative disclosure fields. Match standalone
+ * upon-request placeholders and explicit "information/details ... upon request"
+ * clauses without rejecting ordinary prose describing transaction terms.
+ */
+const STANDALONE_UPON_REQUEST =
+  /^["']?(?:(?:additional|further|more|full|complete|supporting|all)\s+)?(?:(?:information|details|facts|description|documents?|documentation|records?|data|particulars)\s+)?(?:(?:is|are|will\s+be|can\s+be|to\s+be)\s+)?(?:(?:provided|available|furnished|supplied|disclosed|given|made\s+available)\s+)?(?:upon|on)\s+(?:irs\s+)?request(?:\s+(?:by|from|of)\s+(?:the\s+)?irs)?[.!?]*["']?$/i;
+
+const EMBEDDED_UPON_REQUEST =
+  /\b(?:information|details|facts|description|particulars)\s+(?:(?:is|are|will\s+be|can\s+be|to\s+be)\s+)?(?:provided|available|furnished|supplied|disclosed|made\s+available)\s+(?:upon|on)\s+(?:irs\s+)?request(?:\s+(?:by|from|of)\s+(?:the\s+)?irs)?(?=$|[.,;!?)"']|\s+(?!(?:by|from|of|to)\b))/i;
+
+function isUponRequestPlaceholder(text: string): boolean {
+  const normalized = text.trim().replace(/\s+/g, " ");
+  return STANDALONE_UPON_REQUEST.test(normalized) || EMBEDDED_UPON_REQUEST.test(normalized);
+}
+
+function disclosureTextOf(value: unknown): string | undefined {
+  const text = textOf(value);
+  return text !== undefined && !isUponRequestPlaceholder(text) ? text : undefined;
+}
+
 const flagOf = (value: unknown): boolean | undefined =>
   typeof value === "boolean" ? value : undefined;
 
@@ -179,6 +207,38 @@ const amountOf = (value: unknown): number | undefined =>
 
 const countOf = (value: unknown): number | undefined =>
   typeof value === "number" && Number.isInteger(value) && value >= 1 ? value : undefined;
+
+/* Line 1b requires four-digit YYYY format (irs-8886-inst-2025::sec::line-1b::b01). */
+const yearOf = (value: unknown): number | undefined =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1000 && value <= 9999
+    ? value
+    : undefined;
+
+/*
+ * Multiple initial years for grouped transactions (line 4 > 1): every entry
+ * must be a 4-digit YYYY integer, deduplicated in ascending order. Multiple
+ * distinct years are rejected when similarTransactions is 1.
+ */
+function initialYearListOf(
+  value: unknown,
+  similarTransactions: number | undefined,
+): number[] | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const parsed = value.map(yearOf);
+  if (parsed.some((year) => year === undefined)) return undefined;
+  const distinct = [...new Set(parsed as number[])].sort((left, right) => left - right);
+  if (similarTransactions === 1 && distinct.length > 1) return undefined;
+  return distinct;
+}
+
+/* The validated initial year(s) for line 1b, from initialYears or single initialYear. */
+export function initialYearsOf(value: ParsedReportableTransaction): number[] | undefined {
+  if (value.initialYears !== undefined) {
+    return initialYearListOf(value.initialYears, value.similarTransactions);
+  }
+  const single = yearOf(value.initialYear);
+  return single === undefined ? undefined : [single];
+}
 
 /* The members of a closed list that the answer names, in the list's order. */
 function choicesOf<T extends string>(value: unknown, allowed: readonly T[]): T[] | undefined {
@@ -248,28 +308,33 @@ function partyOf(row: Record<string, unknown>): Partial<TransactionParty> {
     name: textOf(row.name),
     identifyingNumber: textOf(row.identifyingNumber),
     address: textOf(row.address),
-    description: textOf(row.description),
+    description: disclosureTextOf(row.description),
   };
 }
 
 function answersOf(row: Record<string, unknown>): ParsedReportableTransaction {
+  const similarTransactions = countOf(row.similarTransactions);
+  const hasInitialYears = row.initialYears !== undefined;
   return {
-    name: textOf(row.name),
-    initialYear: countOf(row.initialYear),
+    name: disclosureTextOf(row.name),
+    initialYear: hasInitialYears ? undefined : yearOf(row.initialYear),
+    initialYears: hasInitialYears
+      ? initialYearListOf(row.initialYears, similarTransactions)
+      : undefined,
     registrationNumber: textOf(row.registrationNumber),
     types: choicesOf(row.types, REPORTABLE_TRANSACTION_TYPES),
     publishedGuidance: textOf(row.publishedGuidance),
-    similarTransactions: countOf(row.similarTransactions),
+    similarTransactions,
     initialYearFiler: flagOf(row.initialYearFiler),
     protectiveDisclosure: flagOf(row.protectiveDisclosure),
     entities: recordsOf(row.entities).map(entityOf),
     feeRecipients: recordsOf(row.feeRecipients).map(feeRecipientOf),
     taxBenefits: choicesOf(row.taxBenefits, TAX_BENEFIT_KINDS),
-    otherTaxBenefit: textOf(row.otherTaxBenefit),
+    otherTaxBenefit: disclosureTextOf(row.otherTaxBenefit),
     totalTaxBenefits: amountOf(row.totalTaxBenefits),
     benefitYears: countOf(row.benefitYears),
     totalInvestment: amountOf(row.totalInvestment),
-    description: textOf(row.description),
+    description: disclosureTextOf(row.description),
     parties: recordsOf(row.parties).map(partyOf),
   };
 }
@@ -321,7 +386,7 @@ export function missingReportableTransactionAnswers(value: ParsedReportableTrans
   return [
     ...absent("", [
       ["name", value.name],
-      ["initialYear", value.initialYear],
+      ["initialYear", initialYearsOf(value)],
       ["types", value.types],
       ["publishedGuidance", needsPublishedGuidance(value.types) ? value.publishedGuidance : true],
       ["similarTransactions", value.similarTransactions],

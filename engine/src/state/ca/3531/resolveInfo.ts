@@ -99,7 +99,12 @@ function carryoverOf(raw: unknown): CompetesCarryover | undefined {
   if (agreementNumber === undefined || yearEarned === undefined || amount === undefined) {
     return undefined;
   }
-  return { agreementNumber, yearEarned, amount };
+  return {
+    agreementNumber,
+    yearEarned,
+    amount,
+    throughDisregardedSmllc: row.throughDisregardedSmllc === true,
+  };
 }
 
 /* The carryover rows above 0; undefined while the list is missing or a row is not complete. */
@@ -125,11 +130,15 @@ function recaptureOf(inputs: ResolverInputs): CompetesRecapture | "absent" | und
 
 /*
  * The fact keys that put the credit on the return: an agreement or a K-1
- * credit (above 0, or not complete), or carryover rows above 0. Schedule P
- * (540) counts the credit (creditCount.ts). A recapture alone is no credit.
+ * credit (above 0, or not complete), or carryover rows (above 0, or a
+ * carryover fact that is not complete yet). Schedule P (540) counts the
+ * credit (creditCount.ts). A recapture alone is no credit.
  */
 export function competesCreditFactKeys(inputs: ResolverInputs): string[] {
-  const carried = (carryoversOf(inputs) ?? []).length > 0;
+  const carryovers = carryoversOf(inputs);
+  const carried =
+    inputs.factByKey.has(CA_COMPETES_KEYS.carryovers) &&
+    (carryovers === undefined || carryovers.length > 0);
   return [
     ...agreementsOf(inputs).map((row) => row.factKey),
     ...passThroughRowsOf(inputs).map((row) => row.factKey),

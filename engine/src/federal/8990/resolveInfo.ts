@@ -2,6 +2,8 @@ import {
   BUSINESS_INTEREST_LIMIT_KEY,
   businessesBeforeInterestLimit,
   CAPITAL_LOSS_CARRYOVER_KEYS,
+  statedFarmsOnReturn,
+  type FarmFactValue,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import {
@@ -14,6 +16,7 @@ import { roleOf } from "../passThrough/itemTypes.js";
 import { routedOnReturn } from "../passThrough/receipts.js";
 import type { RoutedEntity } from "../passThrough/routing.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
+import { farmGrossReceipts, farmInterestOf } from "../schedule-f/interestLimit.js";
 import {
   businessInterestFigures,
   largeBusinessKeys,
@@ -21,6 +24,7 @@ import {
   type BusinessInterestFigures,
 } from "./figures.js";
 import type { Form8990FilingInfo, PassThroughOnReturn } from "./filingInfo.js";
+import { GROSS_RECEIPTS_TEST_2025 } from "./lines.js";
 
 /*
  * Who files (irs-8990-inst-2025::sec::who-must-file::b01, ::b02): "A taxpayer
@@ -40,13 +44,38 @@ import type { Form8990FilingInfo, PassThroughOnReturn } from "./filingInfo.js";
  * real property or farming business) is not business interest: Schedule E and
  * Schedule F interest files the form only through the answers.
  */
+type Farm = { key: string; value: FarmFactValue };
+
+/* Businesses and farms with interest when combined 2025 receipts exceed the $31 million test. */
+function largeActivityKeys(
+  figures: BusinessInterestFigures,
+  businesses: Parameters<typeof largeBusinessKeys>[1],
+  farms: Farm[],
+): string[] {
+  const fromBusinesses = largeBusinessKeys(figures, businesses);
+  const receipts = sum(
+    ...businesses.map(({ value }) => value.grossReceipts),
+    ...farms.map(({ value }) => farmGrossReceipts(value)),
+  );
+  if (receipts <= GROSS_RECEIPTS_TEST_2025) return fromBusinesses;
+  const businessKeys = businesses
+    .filter(({ key }) => figures.businessesWithInterest.includes(key))
+    .map(({ key }) => key);
+  const farmKeys = farms.filter(({ value }) => farmInterestOf(value) > 0).map(({ key }) => key);
+  return [...new Set([...businessKeys, ...farmKeys])];
+}
+
 function fallbacks(
   figures: BusinessInterestFigures,
   businesses: Parameters<typeof largeBusinessKeys>[1],
+  farms: Farm[],
 ): MustFileFallback[] {
   const partnershipKeys = partnershipExcessKeys(figures);
+  const farmsWithInterest = farms.filter(({ value }) => farmInterestOf(value) > 0);
+  const nonExemptFarmInterest =
+    farmsWithInterest.length > 0 && figures.answers?.rentalsAndFarmsOutsideLimit !== true;
   const interest = sum(figures.line1, figures.line4) > 0 || figures.line2 > 0;
-  const large = largeBusinessKeys(figures, businesses);
+  const large = largeActivityKeys(figures, businesses, farms);
   return [
     {
       rule: "fallback: excess business interest expense from a partnership, this year's or carried",
@@ -55,11 +84,14 @@ function fallbacks(
     },
     {
       rule: "fallback: not a small business taxpayer, with business interest expense or a carryforward",
-      value: figures.small === false && interest,
-      triggeredByFactKeys: [BUSINESS_INTEREST_LIMIT_KEY],
+      value: figures.small === false && (interest || nonExemptFarmInterest),
+      triggeredByFactKeys: [
+        BUSINESS_INTEREST_LIMIT_KEY,
+        ...(nonExemptFarmInterest ? farmsWithInterest.map((farm) => farm.key) : []),
+      ],
     },
     {
-      rule: "fallback: a business with interest expense, the businesses' 2025 gross receipts together above $31 million, no small business answer yet",
+      rule: "fallback: a business or farm with interest expense, the 2025 gross receipts together above $31 million, no small business answer yet",
       value: figures.small === undefined && large.length > 0,
       triggeredByFactKeys: large,
     },
@@ -103,10 +135,11 @@ function passThroughOnReturn(routed: RoutedEntity[]): PassThroughOnReturn {
 export function resolve8990Info(inputs: ResolverInputs): Form8990FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const { businesses } = businessesBeforeInterestLimit(inputs.facts, joint);
+  const { farms } = statedFarmsOnReturn(inputs.facts, joint);
   const figures = businessInterestFigures(inputs.facts, joint, businesses);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8990",
-    fallbacks: fallbacks(figures, businesses),
+    fallbacks: fallbacks(figures, businesses, farms),
   });
   const files = resolution.value === true;
   const carryover = [CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm];

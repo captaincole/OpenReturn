@@ -22,8 +22,13 @@ import { sectionBSendsOf } from "../4684/receivers.js";
 import { resolve4684Info } from "../4684/resolveInfo.js";
 import { resolve4797Info } from "../4797/resolveInfo.js";
 import { form5471ScheduleOneFallback } from "../5471/receivers.js";
+import {
+  withDeclinedWorkOpportunityBusinesses,
+  withDeclinedWorkOpportunityFarms,
+} from "../5884/declined.js";
 import { form8621Totals } from "../8621/totals.js";
 import { figuredForm8814, form8814Totals } from "../8814/totals.js";
+import { form8853OtherIncomeReaches } from "../8853/otherIncome.js";
 import { resolve8853Info } from "../8853/resolveInfo.js";
 import { form8853Reaches, SCHEDULE_1_LINES } from "../8853/results.js";
 import { resolve8889Info } from "../8889/resolveInfo.js";
@@ -34,7 +39,11 @@ import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
 import { farmsTotal } from "../schedule-f/totals.js";
 import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
 import { line24dFallback } from "../t-timber/receivers.js";
-import { earlyWithdrawalPenalty, educatorExpenseDeduction } from "./adjustments.js";
+import {
+  earlyWithdrawalPenalty,
+  educatorExpenseDeduction,
+  educatorExpensesPaid,
+} from "./adjustments.js";
 import { schedule1Answers } from "./answers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import { remainingLinesInfo } from "./statedLines.js";
@@ -58,14 +67,24 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
     line8lFromMisc && num(inputs, OTHER_INCOME_KEYS.personalPropertyRental) === undefined;
   // Form 8889 lines 13 and 16 reach the 1040 only through Schedule 1.
   const form8889 = resolve8889Info(inputs).mustFile?.["form-8889"]?.value === true;
-  // Form 8853 lines 8, 12 and 26 (line 8e) and line 5 (line 23).
-  const form8853 = form8853Reaches(resolve8853Info(inputs), SCHEDULE_1_LINES);
+  // Form 8853 lines 8, 12 and 26 (line 8e), line 5 (line 23), and Archer MSA excess employer income / box 2 earnings (line 8z).
+  const form8853Info = resolve8853Info(inputs);
+  const form8853 =
+    form8853Reaches(form8853Info, SCHEDULE_1_LINES) || form8853OtherIncomeReaches(form8853Info);
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
-  const onReturn = businessesOnReturn(inputs.facts, jointReturn);
+  const onReturnRaw = businessesOnReturn(inputs.facts, jointReturn);
+  const onReturn = {
+    ...onReturnRaw,
+    businesses: withDeclinedWorkOpportunityBusinesses(onReturnRaw.businesses, inputs, jointReturn),
+  };
   const hasBusiness =
     onReturn.businesses.length + onReturn.spouseKeys.length + onReturn.malformedKeys.length > 0;
   const businessIncome = scheduleCTotal(onReturn);
-  const farms = farmsOnReturn(inputs.facts, jointReturn);
+  const farmsRaw = farmsOnReturn(inputs.facts, jointReturn);
+  const farms = {
+    ...farmsRaw,
+    farms: withDeclinedWorkOpportunityFarms(farmsRaw.farms, inputs, jointReturn),
+  };
   const hasFarm = farms.farms.length + farms.malformedKeys.length > 0;
   const farmTotal = farmsTotal(farms.farms);
   const w2gs = getGamblingWinningsFacts(inputs.facts);
@@ -202,6 +221,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
     miscOtherIncome,
     alaskaPermanentFundDividends,
     educatorExpenses,
+    educatorExpensesPaid: educatorExpensesPaid(inputs, jointReturn),
     earlyWithdrawalPenalty: savingsPenalty,
     ...studentLoan.info,
     armedForcesStorageFees: moving.storageFees,

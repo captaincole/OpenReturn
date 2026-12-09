@@ -24,7 +24,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { repealedCreditsOffered } from "../3540/creditUsed.js";
+import { repealedCreditCarryoverGap, repealedCreditsOffered } from "../3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmCreditsAvailable } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
@@ -79,9 +79,8 @@ type Form = FormAccessor<ScheduleP>;
 
 /*
  * The four coded lines of Section A2 (the form; line 10 is the prior year AMT
- * credit, partIII.ts). Line 9 takes the fourth credit. Each credit form that
- * places its own credit (3548/creditUsed.ts, 3540/scheduleLine.ts and the
- * others) still names line 8 as the last line it reads: QUESTIONS.md.
+ * credit, partIII.ts). Line 9 takes the fourth credit, and every Section A2
+ * credit form reads lines 6 to 9.
  */
 const SECTION_A2_LINES = [6, 7, 8, 9] as const;
 type A2Line = (typeof SECTION_A2_LINES)[number];
@@ -192,8 +191,8 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
 /*
  * FTB 3548's disabled access credit (205), after the LAMBRA credit and before
  * FTB 3547's credit (the DECISION in 3548/creditUsed.ts); none with no credit.
- * On line 9 the credit is a gap: FTB 3548 still names line 8 as the last
- * line it reads (disabledAccessScheduleLine).
+ * When four or more preceding credits fill lines 6 to 9, disabledAccessScheduleLine
+ * returns a gap because Section A2 has no fifth coded line.
  */
 function disabledAccessA2Credit(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const read = (fieldId: string) => form[fieldId];
@@ -224,7 +223,7 @@ function sectionA2Rows(form: Form, credits: A2Credit[]) {
 }
 
 const column =
-  (line: A2Line, pick: (credit: A2Credit, row: CreditRow) => unknown) =>
+  (line: A2Line, pick: (credit: A2Credit, row: CreditRow, info: Info) => unknown) =>
   (form: Form, info: Info) => {
     const index = SECTION_A2_LINES.indexOf(line);
     const credits = sectionA2Credits(form, info);
@@ -238,7 +237,7 @@ const column =
     if (credits.length <= index) return undefined;
     const rows = sectionA2Rows(form, credits);
     if (rows === undefined || isGap(rows)) return rows;
-    return pick(rows[index].credit, rows[index].row);
+    return pick(rows[index].credit, rows[index].row, info);
   };
 
 function lineBindings(line: A2Line): Bindings {
@@ -249,7 +248,11 @@ function lineBindings(line: A2Line): Bindings {
     [key("credit_amount_col_a")]: column(line, (_, row) => row.available),
     [key("credit_used_col_b")]: column(line, (_, row) => row.used),
     [key("tax_balance_col_c")]: column(line, (_, row) => row.balance),
-    [key("credit_carryover_col_d")]: column(line, (_, row) => row.carryover),
+    [key("credit_carryover_col_d")]: column(
+      line,
+      (credit, row, info) =>
+        repealedCreditCarryoverGap(info, credit.code, row.carryover) ?? row.carryover,
+    ),
   } as Bindings;
 }
 

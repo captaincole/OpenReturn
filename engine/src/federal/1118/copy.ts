@@ -33,6 +33,7 @@ import {
 import type { CategoryLinks } from "./links.js";
 import { scheduleALine, scheduleATotals } from "./scheduleA.js";
 import {
+  allowsCarryover,
   partIILines,
   partILine,
   partITotals,
@@ -65,18 +66,20 @@ export interface CopyFigures {
 function partIILinksOf(category: Form1118CategoryValue, links: CategoryLinks | undefined) {
   if (links === undefined) return {};
   const { scheduleK, scheduleICarryover, carryoverWaits, scheduleJIncome } = links;
-  const fromK =
-    scheduleK.kind === "amount"
+  const canCarry = allowsCarryover(category.code);
+  const fromK = !canCarry
+    ? undefined
+    : scheduleK.kind === "amount"
       ? scheduleK.value
       : scheduleK.kind === "waits"
         ? undefined
         : dollars(category.carryover);
-  const fromI = scheduleICarryover?.value;
-  const linked = scheduleK.kind === "amount" || scheduleICarryover !== undefined;
+  const fromI = canCarry ? scheduleICarryover?.value : undefined;
+  const linked = !canCarry || scheduleK.kind === "amount" || scheduleICarryover !== undefined;
   const carryover = linked
     ? { value: [fromK, fromI].find(isUnsupported) ?? sumOrBlank(fromK, fromI) }
     : undefined;
-  return { carryover, carryoverWaits, scheduleJIncome };
+  return { carryover, carryoverWaits: canCarry ? carryoverWaits : false, scheduleJIncome };
 }
 
 const tooMany = (table: string, printed: number) =>
@@ -156,7 +159,10 @@ function ptepGroupCell(groups: readonly Cell[]): Cell {
 }
 
 /* Schedules C, D and E, and what each Schedule A line takes from them. */
-function deemedPaidOf(category: Form1118CategoryValue) {
+function deemedPaidOf(
+  category: Form1118CategoryValue,
+  fiscalYear: Form1118FilerValue["fiscalYear"],
+) {
   const scheduleC = (category.scheduleC ?? []).map((row) => ({
     ...scheduleCLine(row),
     id: row.identifyingNumber,
@@ -164,7 +170,7 @@ function deemedPaidOf(category: Form1118CategoryValue) {
   const scheduleD =
     category.scheduleD === undefined ? undefined : scheduleDLines(category.scheduleD);
   const scheduleE =
-    category.scheduleE === undefined ? undefined : scheduleELines(category.scheduleE);
+    category.scheduleE === undefined ? undefined : scheduleELines(category.scheduleE, fiscalYear);
   const distributions = category.scheduleE?.distributions ?? [];
   const owners = ownerLines(
     category,
@@ -245,11 +251,24 @@ export function copyFigures(
   filer: Form1118FilerValue,
   shares: { apportioned: number | undefined; section245AExpenses: number | undefined },
   linked?: CategoryLinks,
+  electsCredit = filer.electsCredit !== false,
 ): CopyFigures {
   const base = { key, code: category.code, cells: headerCells(filer, category) };
+  if (!electsCredit) {
+    if (category.rows.length > SCHEDULE_A_ROWS) {
+      return { ...base, line14: undefined, gap: tooMany("Schedule A", SCHEDULE_A_ROWS) };
+    }
+    const aLines = category.rows.map((row) => scheduleALine(row, undefined));
+    const aTotals = scheduleATotals(aLines, shares.apportioned, category.netOperatingLoss);
+    return {
+      ...base,
+      cells: { ...base.cells, ...letteredCells("0.sched_a", aLines, aTotals) },
+      line14: undefined,
+    };
+  }
   const countGap = rowCountGap(category);
   if (countGap !== undefined) return { ...base, line14: undefined, gap: countGap };
-  const deemed = deemedPaidOf(category);
+  const deemed = deemedPaidOf(category, filer.fiscalYear);
   if (deemed.gap !== undefined) return { ...base, line14: undefined, gap: deemed.gap };
   const links = category.rows.map((row, index) =>
     deemed.linked(index, row.aggregateCode === "951A"),
@@ -264,6 +283,7 @@ export function copyFigures(
     category.reductions,
     deemed.scheduleE?.totals,
     linked?.oilAndGasReduction,
+    linked?.boycottReduction,
   );
   const partII: Row = partIILines(
     category,

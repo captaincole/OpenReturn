@@ -6,7 +6,7 @@
  * 3547's (schedule-p/sectionA2.ts); in Section B2 FTB 3541's program 3.0,
  * soundstage and program 4.0 credits, FTB 3805Z's, FTB 3809's, FTB 3531's, FTB 3592's,
  * FTB 3835's and FTB 3503's (schedule-p/sectionB2.ts).
- * The engine fills lines 6 to 8 and 16 to 18.
+ * The engine fills lines 6 to 9 and 16 to 19.
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
@@ -38,16 +38,16 @@ export const SECTION_LINES: Record<
   RepealedCreditSection,
   { page: number; lines: readonly number[] }
 > = {
-  A2: { page: 2, lines: [6, 7, 8] },
-  B2: { page: 3, lines: [16, 17, 18] },
+  A2: { page: 2, lines: [6, 7, 8, 9] },
+  B2: { page: 3, lines: [16, 17, 18, 19] },
 };
 
 const NO_LINE: Record<RepealedCreditSection, Unsupported> = {
   A2: unsupported(
-    "The Section A2 credits fill Schedule P (540) lines 6 to 8 before this FTB 3540 credit; it needs line 9, which the engine does not fill.",
+    "The Section A2 credits fill Schedule P (540) lines 6 to 9 before this FTB 3540 credit; it needs a continuation statement, which the engine does not write.",
   ),
   B2: unsupported(
-    "The Section B2 credits fill Schedule P (540) lines 16 to 18 before this FTB 3540 credit; it needs line 19, which the engine does not fill.",
+    "The Section B2 credits fill Schedule P (540) lines 16 to 19 before this FTB 3540 credit; it needs a continuation statement, which the engine does not write.",
   ),
 };
 

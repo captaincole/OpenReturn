@@ -301,6 +301,50 @@ describe("base-year tax (line-8::b01, line-12::b01, line-16::b01)", () => {
     expect(isGap(baseYearTax(own, 30000, NO_SHARE))).toBe(true);
   });
 
+  it("line 2b with a base-year Form 4952 line 4g election is a gap (schedule-j-F8)", () => {
+    const f8Case = baseYearTax(single(2023, { investmentIncomeElection: 5000 }), 120000, {
+      netCapitalGain: 10000,
+      unrecapturedSection1250Gain: 0,
+    });
+    expect(isGap(f8Case)).toBe(true);
+
+    const gainShare = { netCapitalGain: 8000, unrecapturedSection1250Gain: 0 };
+    for (const year of [2022, 2023, 2024] as const) {
+      expect(
+        isGap(
+          baseYearTax(
+            single(year, {
+              qualifiedDividends: 2000,
+              capitalGain: 3000,
+              investmentIncomeElection: 1000,
+            }),
+            80000,
+            gainShare,
+          ),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("without line 2b, a base-year Form 4952 line 4g election uses the QDCG worksheet", () => {
+    // 2024 single, $52,800: QD $1,800 + CG $2,000 - Form 4952 line 4g $2,000 = $1,800 preferential.
+    expect(
+      baseYearTax(
+        single(2024, {
+          qualifiedDividends: 1800,
+          capitalGain: 2000,
+          investmentIncomeElection: 2000,
+        }),
+        52800,
+        NO_SHARE,
+      ),
+    ).toBe(270 + 6273);
+    // Form 4952 line 4g exceeding QD + CG floors preferential income at 0 on the QDCG worksheet.
+    expect(baseYearTax(single(2023, { investmentIncomeElection: 5000 }), 120000, NO_SHARE)).toBe(
+      22200,
+    );
+  });
+
   it("the year's Foreign Earned Income Tax Worksheet: tax on line 3 less tax on line 2c", () => {
     const abroad = single(2023, { foreignExclusion: { excluded: 20000, deductionsNotClaimed: 0 } });
     // Line 3 = 30,000 + 20,000; tax on 50,000 = $6,307.50 → 6,308; tax on 20,000 = 2,180.

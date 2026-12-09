@@ -115,9 +115,9 @@ export const KESTREL_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
 /*
  * Schedule A (Form 8992): her pro rata shares (Regulations section
  * 1.951A-1(d)). She owns all of the stock for the whole year, so each share
- * is 100% of the Schedule I-1 dollars: line 6 $1,494,044 and line 8 $381,508.
+ * is 100% of the Schedule I-1 dollars: line 6 $1,493,707 and line 8 $381,422.
  */
 export const KESTREL_SCHEDULE_A_SHARES: CfcTestedItemValue = {
-  proRataShare: 1494044,
-  proRataShareOfQbai: 381508,
+  proRataShare: 1493707,
+  proRataShareOfQbai: 381422,
 };

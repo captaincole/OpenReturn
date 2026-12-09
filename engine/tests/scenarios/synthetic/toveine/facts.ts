@@ -188,6 +188,12 @@ export const toveineFacts: TaxFactRow[] = [
   ),
   fact(
     "other",
+    CA_TTA_KEYS.hiringCreditOriginationYear,
+    2016,
+    `${LAST_3809}: earliest origination year of the hiring credit carryover is 2016.`,
+  ),
+  fact(
+    "other",
     CA_TTA_KEYS.salesUseTaxCreditCarryover,
     0,
     `${LAST_3809}, Schedule Z line 9B column (g): none; her 2012 sales or use tax credit ran out after 2023.`,

@@ -80,6 +80,9 @@ export function aggregationProblem(
   if (members.length < keys.length) {
     return "The aggregation names a trade or business that is not a QBI trade or business on this return.";
   }
+  if (new Set(keys).size < keys.length) {
+    return "The aggregation lists the same trade or business more than once; each trade or business may appear once (26 CFR 1.199A-2(b)(5)).";
+  }
   if (keys.length < MEMBERS_NEEDED) return "An aggregation needs two or more trades or businesses.";
   if (members.some((member) => member.specifiedService === true)) {
     return "None of the trades or businesses in an aggregation can be an SSTB (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b13, item 2).";

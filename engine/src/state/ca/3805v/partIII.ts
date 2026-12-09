@@ -25,18 +25,53 @@ export const GENERAL: CaNolType = "GEN";
  */
 export const FIRST_NOL_YEAR = 2008;
 export const FIRST_DISASTER_YEAR = 2011;
+export const LAST_PRE_2014_DISASTER_YEAR = 2013;
 export const LAST_PRIOR_YEAR = 2024;
+
+/*
+ * 2011–2013 footnote ** disasters (Declared Disasters table,
+ * ca-3805v-inst-2025::sec::declared-disasters::b14): no special state
+ * legislation was enacted, so they carry no statutory exemption from the
+ * 2024–2026 NOL suspension under R&TC § 17276.24.
+ */
+const NON_EXEMPT_DISASTER_CODES: ReadonlySet<string> = new Set(["47", "48", "52"]);
+/* March 2011 Mendocino County tsunami: non-§ 172 excess disaster loss under R&TC § 17207.7(e). */
+const CODE_49_DISASTER_CODE = "49";
 
 export const OLD_LOSS_GAP =
   "A carryover from a general, new business or eligible small business loss before 2008, or a disaster loss before 2011, has a carryover period that the suspensions extended (ca-3805v-inst-2025::sec::nol-carryover::b15); the engine does not track those periods.";
 export const NOT_PRIOR_YEAR_GAP =
   "A prior year carryover row names a year of loss after 2024; Part III line 2 lists only losses of earlier years.";
+export const CODE_49_DISASTER_GAP =
+  "Disaster code 49 (March 2011 Mendocino County tsunami) is a non-IRC § 172 excess disaster loss under R&TC § 17207.7(e) with its own 5+10-year carryover rule and no statutory suspension exemption; the engine does not model it.";
+export const UNCODED_DISASTER_GAP =
+  "A 2011–2013 disaster loss carryover row has no disaster code in column (b): without the code, the engine cannot tell whether it is a suspension-exempt disaster, a non-legislation ** disaster (codes 47, 48, 52), or code 49 (R&TC § 17207.7).";
+
+function normalizedDisasterCode(code: string | undefined): string | undefined {
+  const trimmed = code?.trim().replace(/^0+/, "");
+  return trimmed ? trimmed : undefined;
+}
 
 /* Why the engine cannot use the row, else undefined. */
 export function carryoverRowGap(row: CaNolCarryoverRow): string | undefined {
   if (row.yearOfLoss > LAST_PRIOR_YEAR) return NOT_PRIOR_YEAR_GAP;
   const first = row.type === DISASTER ? FIRST_DISASTER_YEAR : FIRST_NOL_YEAR;
-  return row.yearOfLoss < first ? OLD_LOSS_GAP : undefined;
+  if (row.yearOfLoss < first) return OLD_LOSS_GAP;
+  if (row.type === DISASTER) {
+    const code = normalizedDisasterCode(row.code);
+    if (code === CODE_49_DISASTER_CODE) return CODE_49_DISASTER_GAP;
+    if (row.yearOfLoss <= LAST_PRE_2014_DISASTER_YEAR && code === undefined) {
+      return UNCODED_DISASTER_GAP;
+    }
+  }
+  return undefined;
+}
+
+/* Whether a disaster loss row carries a statutory exemption from the 2024–2026 NOL suspension. */
+function isSuspensionExempt(row: CaNolCarryoverRow): boolean {
+  if (row.type !== DISASTER) return false;
+  const code = normalizedDisasterCode(row.code);
+  return code === undefined || !NON_EXEMPT_DISASTER_CODES.has(code);
 }
 
 export interface CarryoverRowLines {
@@ -83,7 +118,7 @@ export function priorYearLines(
   let balance = mti;
   const lines = ordered.map((row): CarryoverRowLines => {
     const carryover = roundDollars(row.carryoverFrom2024);
-    const allowed = suspended && row.type !== DISASTER ? 0 : Math.min(carryover, balance);
+    const allowed = suspended && !isSuspensionExempt(row) ? 0 : Math.min(carryover, balance);
     balance -= allowed;
     return {
       yearOfLoss: row.yearOfLoss,

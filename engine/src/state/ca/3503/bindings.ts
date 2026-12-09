@@ -8,7 +8,7 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { naturalHeritageCreditAvailable, naturalHeritageCreditUsed } from "./creditUsed.js";
@@ -61,7 +61,7 @@ const partI =
 const header: Bindings = {
   "0.header.id_number_type": () => "ssn_or_itin",
   "0.header.id_number": (_, info) => info.taxpayerSSN,
-  "0.header.name_on_return": (_, info) => namesOnReturn(info),
+  "0.header.name_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
 };
 
@@ -111,7 +111,7 @@ const lines: Bindings = {
   "0.line.4_total_current_year_credit": (_, info) => line4Of(info),
   "0.line.5_credit_carryover_prior_year": (_, info) => {
     const carryover = carryoverOf(info);
-    return carryover === undefined ? undefined : line5(carryover);
+    return typeof carryover !== "number" ? carryover : line5(carryover);
   },
   "0.line.6_total_available_credit": (_, info) => line6Of(info),
   "0.line.7a_credit_claimed": (form, info) => claimed(form, info),

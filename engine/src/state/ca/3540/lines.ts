@@ -5,6 +5,8 @@
 
 import { atLeast, roundDollars, roundToPlaces, sum, wholePart } from "../../../money.js";
 
+export const TAX_YEAR = 2025;
+
 /*
  * "For taxable years beginning on or after January 1, 2024, and before January
  * 1, 2027, there is a $5,000,000 limitation on the application of business

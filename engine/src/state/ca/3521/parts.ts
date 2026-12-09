@@ -142,7 +142,9 @@ export const partIIIBindings: Record<string, Rule> = {
     COLUMNS.flatMap(([suffix, index]) => [
       [
         `1.line.14_date_placed_in_service_${suffix}`,
-        buildingColumn(index, (row) => monthYearText(row.placedInService ?? "")),
+        buildingColumn(index, (row) =>
+          row.placedInService === undefined ? undefined : monthYearText(row.placedInService),
+        ),
       ],
       [
         `1.line.15_building_identification_number_${suffix}`,

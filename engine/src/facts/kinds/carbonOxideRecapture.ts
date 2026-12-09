@@ -27,7 +27,7 @@ export interface RecaptureSupplierYear {
   yourTons: number;
   /* Column (e): the credit rate of that year, dollars a metric ton. */
   rate: number;
-  /* Column (f): the part of column (d) whose credit the supplier elected to allow the taxpayer. */
+  /* Column (f): the pro rata part of column (d) whose credit the supplier elected to allow the taxpayer (26 CFR § 1.45Q-5(g)(4)(i)). */
   electedTons: number;
 }
 
@@ -89,6 +89,12 @@ export interface CarbonOxideRecaptureFactValue {
   owner: CarbonOxideParty;
   /* Part III, one Schedule D for each. */
   suppliers: RecaptureSupplier[];
+  /* 26 CFR § 1.45Q-5(f): monitoring ended before the leak, ending the recapture period. */
+  monitoringEnded?: boolean;
+  /* 26 CFR § 1.45Q-5(i): loss of containment from an excepted external event (e.g. volcanic activity or terrorist attack). */
+  limitedException?: boolean;
+  /* 26 CFR § 1.45Q-5(a): whether a section 45Q credit was previously claimed for the leaked carbon oxide; absent assumes true. */
+  priorCreditClaimed?: boolean;
 }
 
 export interface CarbonOxideRecaptureFact {

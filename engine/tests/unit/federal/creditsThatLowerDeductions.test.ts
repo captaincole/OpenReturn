@@ -181,7 +181,7 @@ describe("a business with the work opportunity credit and the tip credit", () =>
  *   $6,000. Total $29,700.50, rounded $29,701; line 2 20% = $5,940.
  * - Schedule C line 26: $452,000 − $4,000 − $5,940 = $442,060.
  * - Form 8846 line 4: $12,686; Schedule C line 23: $56,200 − $12,686 = $43,514.
- * - Schedule CA line 3 column B, a California return: $4,000 + $5,940 = $9,940.
+ * - Schedule CA line 3 column B, a California return: $4,000 + $5,940 + $12,686 (8846) = $22,626.
  */
 const ALL_THREE = [...natti.facts, ...employeesOfTheSalon, ...zoneOfTheSalon];
 
@@ -208,11 +208,11 @@ describe("a business with the work opportunity, empowerment zone and tip credits
     expect(value("form-3800", "3.part3.4f_form_8846_col_g")).toBe(TIP_CREDIT_WITH_K1);
   });
 
-  it("California gives both wage credits back once, on Schedule CA line 3 column B", () => {
+  it("California gives the wage and tip credits back once, on Schedule CA line 3 column B", () => {
     const california = inCalifornia(natti, ALL_THREE);
     const run = evaluate(california.facts, california.decisions);
     expect(run.value("schedule-c", "0.line.26")).toBe(442060);
-    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(9940);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(9940 + TIP_CREDIT);
   });
 });
 
@@ -224,7 +224,7 @@ describe("a business with the work opportunity, empowerment zone and tip credits
  *   (under $10,000); line 6 50% = $2,000.
  * - Schedule C line 26: $452,000 − $4,000 − $5,940 − $2,000 = $440,060, three
  *   credits on one line, each dollar once.
- * - Schedule CA line 3 column B: $4,000 + $5,940 + $2,000 = $11,940.
+ * - Schedule CA line 3 column B: $4,000 + $5,940 + $2,000 + $12,686 = $24,626.
  */
 const interpreter = row(natti, "self_employment", makeDisabledAccessFactKey("interpreter"), {
   businessKey: SALON_KEY,
@@ -249,30 +249,64 @@ describe("a business with the work opportunity, zone, tip and disabled access cr
     expect(value("schedule-c", "0.line.23")).toBe(43514);
   });
 
-  it("California gives the three credits back once, on Schedule CA line 3 column B", () => {
+  it("California gives the four credits back once, on Schedule CA line 3 column B", () => {
     const california = inCalifornia(natti, ALL_FOUR);
     const run = evaluate(california.facts, california.decisions);
-    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(11940);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(24626);
   });
 });
 
 /*
- * Two credits on one small line: the interpreter's $4,250 is the business's
- * only wages, and the Form 5884 employees ($4,000 of credit) are on them too.
- * Line 26 is $4,250 − $4,000 − $2,000, not below 0: $0. California gives back
- * only the $4,250 taken off.
+ * Two credits on one small line:
+ * - Form 8826 ($4,250 of expenditures, $2,000 credit) alongside Form 5884 ($4,000
+ *   credit on $12,400 qualified wages) on $14,000 of wages: Form 5884's qualified
+ *   wages fit ($12,400 <= $14,000), while Form 8826 hits an overlap gap ($12,400 +
+ *   $4,250 > $14,000, IRC § 44(d)(7)(A)), so Schedule C line 26 takes only Form
+ *   5884's $4,000 ($10,000 left) and California gives back $4,000 + $12,686 (Form 8846).
+ * - On $4,250 of wages (< $12,400 Form 5884 qualified wages), Form 5884 itself
+ *   hits its IRC § 280C(a) shortfall gap and suppresses its Schedule C wage
+ *   reduction (5884-F2), leaving only Form 8846's $12,686 add-back; with Form
+ *   8844 ($5,940) also present, line 26 still floors at $0 and California gives
+ *   back at most the $4,250 taken off wages plus Form 8846's $12,686.
  */
 describe("credits larger than the line they lower", () => {
+  const overlap = { ...salon, expenses: { ...salon.expenses, wages: 14_000 } };
   const small = { ...salon, expenses: { ...salon.expenses, wages: 4250 } };
-  const facts = ALL_FOUR.filter((each) => !zoneOfTheSalon.includes(each)).map((each) =>
-    each.key === SALON_KEY ? { ...each, value: small } : each,
-  );
+
+  it("Form 8826 is a gap when earlier credits overlap on the line, and Schedule C keeps only the earlier reduction", () => {
+    const facts = ALL_FOUR.filter((each) => !zoneOfTheSalon.includes(each)).map((each) =>
+      each.key === SALON_KEY ? { ...each, value: overlap } : each,
+    );
+    const out = evaluate(facts);
+    expect(out.value("form-5884", "0.line.2_add_lines")).toBe(4000);
+    expect(out.value("form-8826", "0.line.6_multiply_5_by_50_percent_dollars")).toBeUndefined();
+    expect(out.value("schedule-c", "0.line.26")).toBe(10_000);
+    const california = inCalifornia(natti, facts);
+    const run = evaluate(california.facts, california.decisions);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(4000 + TIP_CREDIT);
+  });
+
+  it("Form 5884 gaps and suppresses its reduction when wages are below its qualified wages (5884-F2)", () => {
+    const facts = [...natti.facts, ...employeesOfTheSalon].map((each) =>
+      each.key === SALON_KEY ? { ...each, value: small } : each,
+    );
+    const out = evaluate(facts);
+    expect(out.value("form-5884", "0.line.2_add_lines")).toBeUndefined();
+    expect(out.value("schedule-c", "0.line.26")).toBe(4250);
+    const california = inCalifornia(natti, facts);
+    const run = evaluate(california.facts, california.decisions);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(TIP_CREDIT);
+  });
 
   it("the line does not go below 0, and no dollar is given back twice", () => {
+    const facts = ALL_THREE.map((each) =>
+      each.key === SALON_KEY ? { ...each, value: small } : each,
+    );
+    expect(evaluate(facts).value("form-5884", "0.line.2_add_lines")).toBeUndefined();
     expect(evaluate(facts).value("schedule-c", "0.line.26")).toBe(0);
     const california = inCalifornia(natti, facts);
     const run = evaluate(california.facts, california.decisions);
-    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(4250);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(4250 + TIP_CREDIT);
   });
 });
 
@@ -297,7 +331,7 @@ describe("credits larger than the line they lower", () => {
  *   dollar once.
  * - Line 17: $6,200 − $1,500 (8881) = $4,700. Line 23: $56,200 − $12,686
  *   (8846) = $43,514. Line 22, supplies, stays $168,000.
- * - California: Forms 5884, 8844 and 8826 come back, $11,940; Forms 8846,
+ * - California: Forms 5884, 8844, 8826 and 8846 come back, $24,626; Forms
  *   8881 and 8882 do not. The federal research reduction makes line 3 the
  *   named gap of Form 6765 (CA_RESEARCH_GAP), so the add-back is asserted
  *   where it is figured.
@@ -369,7 +403,7 @@ describe("a business with every credit that lowers a Schedule C expense", () => 
     expect(value("schedule-c", "0.line.22")).toBe(168000);
   });
 
-  it("California adds back Forms 5884, 8844 and 8826, and line 3 is Form 6765's named gap", () => {
+  it("California adds back Forms 5884, 8844, 8826 and 8846, and line 3 is Form 6765's named gap", () => {
     const california = inCalifornia(natti, ALL_SEVEN);
     const run = evaluateScenario({
       filing: { id: "credits-that-lower-deductions-test", taxYear: natti.taxYear },
@@ -382,14 +416,14 @@ describe("a business with every credit that lowers a Schedule C expense", () => 
       ?.fields.find((each) => each.fieldId === "schedule-ca.0.line.b3_subtractions")?.result;
     expect(line3?.ok).toBe(false);
     expect(JSON.stringify(line3)).toContain(CA_RESEARCH_GAP);
-    expect(businessCreditAddBack(california.facts, false)).toBe(11940);
+    expect(businessCreditAddBack(california.facts, false)).toBe(24626);
   });
 });
 
 /*
  * The same business with the reduced credit election: Form 6765 lowers no
  * deduction, so line 26 is $452,000 − $4,000 − $5,940 − $2,000 − $2,000 =
- * $438,060, and California line 3 column B prints the $11,940.
+ * $438,060, and California line 3 column B prints the $24,626.
  */
 describe("the same business with the reduced research credit election", () => {
   const elected = ALL_SEVEN.map((each) =>
@@ -401,11 +435,11 @@ describe("the same business with the reduced research credit election", () => {
       : each,
   );
 
-  it("line 26 keeps the research expenses, and California adds back $11,940", () => {
+  it("line 26 keeps the research expenses, and California adds back $24,626", () => {
     expect(evaluate(elected).value("schedule-c", "0.line.26")).toBe(438060);
     const california = inCalifornia(natti, elected);
     const run = evaluate(california.facts, california.decisions);
-    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(11940);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(24626);
   });
 });
 

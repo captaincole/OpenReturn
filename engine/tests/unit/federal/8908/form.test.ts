@@ -6,14 +6,18 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  RAILROAD_TRACK_MAINTENANCE_KEY,
   businessesOnReturn,
   makeBusinessFactKey,
   makeEnergyEfficientHomeFactKey,
   makeGeneralBusinessCreditFactKey,
+  makeInvestmentCreditPropertyFactKey,
   makePartnershipK1FactKey,
   rentalsOnReturn,
   type BusinessFactValue,
   type EnergyEfficientHomeFactValue,
+  type InvestmentCreditPropertyFactValue,
+  type RailroadTrackMaintenanceFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { businessBasis } from "../../../../src/federal/4562/assets.js";
@@ -232,6 +236,27 @@ describe("who files", () => {
     );
     expect([out.line(L1A), out.line(L5B), out.line(ITEM_E)]).toEqual([undefined, undefined, 6]);
   });
+
+  it("8908-F4: a home substantially completed on or before August 8, 2005 is not claimed; after August 8, 2005 is claimed", () => {
+    const out = evaluate(
+      factsWith(homeWith(COMAL_HOME, { substantiallyCompletedOn: "2005-08-08" })),
+    );
+    expect([out.line(L1A), out.line(ITEM_E), out.line(L8)]).toEqual([undefined, 7, 25000]);
+
+    const outAfter = evaluate(
+      factsWith(homeWith(COMAL_HOME, { substantiallyCompletedOn: "2005-08-09" })),
+    );
+    expect([outAfter.line(L1A), outAfter.line(ITEM_E), outAfter.line(L8)]).toEqual([1, 8, 27500]);
+  });
+
+  it("8908-F4: a home missing substantiallyCompletedOn is malformed and listed in missingInputs", () => {
+    const { substantiallyCompletedOn: _omitted, ...withoutDate } = homeOf(
+      COMAL_HOME,
+    ) as unknown as Record<string, unknown>;
+    const out = evaluate(factsWith({ [COMAL_HOME]: withoutDate }));
+    expect(out.files("form-8908")).toBe(true);
+    expect(out.missing("form-8908")).toEqual([COMAL_HOME]);
+  });
 });
 
 describe("answers the form waits on", () => {
@@ -374,6 +399,221 @@ describe("the basis reduction and its gaps", () => {
       passive: false,
     });
     const out = evaluate(factsWith(noHomes, [stated]));
+    expect(isGap(out.field("form-3800", P3800))).toBe(true);
+  });
+
+  it("8908-F2: Form 3468 rehabilitation or energy credit on the same asset makes Form 8908 line 8 and Form 3800 line 1p gaps", () => {
+    const rehab = row("other", makeInvestmentCreditPropertyFactKey("comal-rehab"), {
+      facility: {
+        propertyType: "rehabilitation",
+        constructionBegan: "2024-02-01",
+        placedInService: "2025-03-01",
+      },
+      credit: {
+        part: "rehabilitation",
+        investment: {
+          priorConservationDeduction: false,
+          measuringPeriod: { begin: "2024-02-01", end: "2025-02-01" },
+          adjustedBasis: 100000,
+          expendituresInMeasuringPeriod: 150000,
+          qualifiedExpenditures: 150000,
+        },
+      },
+      passive: false,
+      depreciationAsset: { activityKey: COMAL_KEY, asset: "Comal Bluff house" },
+    } satisfies InvestmentCreditPropertyFactValue);
+    const outRehab = evaluate(factsWith({}, [rehab]));
+    expect(isGap(outRehab.field("form-8908", L8))).toBe(true);
+    expect(isGap(outRehab.field("form-3800", P3800))).toBe(true);
+
+    const energy = row("other", makeInvestmentCreditPropertyFactKey("comal-solar"), {
+      facility: {
+        propertyType: "solar",
+        constructionBegan: "2024-06-01",
+        placedInService: "2025-03-01",
+        netOutputUnder1Mw: "yes",
+        prevailingWage: "no",
+        domesticContent: "no",
+        energyCommunity: "no",
+        lowIncome: "no",
+      },
+      credit: {
+        part: "energy",
+        investment: {
+          property: { section: "solar", basis: 40000, kind: "electricity_or_heat" },
+        },
+      },
+      passive: false,
+      depreciationAsset: { activityKey: COMAL_KEY, asset: "Comal Bluff house" },
+    } satisfies InvestmentCreditPropertyFactValue);
+    const outEnergy = evaluate(factsWith({}, [energy]));
+    expect(isGap(outEnergy.field("form-8908", L8))).toBe(true);
+    expect(isGap(outEnergy.field("form-3800", P3800))).toBe(true);
+  });
+
+  it("8908-F2: non-47/48(a) Form 3468 parts, unlinked Form 3468 properties, and unclaimed homes do not trigger the overlap gap", () => {
+    const cleanElectricity = row("other", makeInvestmentCreditPropertyFactKey("comal-clean"), {
+      facility: {
+        propertyType: "solar",
+        constructionBegan: "2025-02-01",
+        placedInService: "2025-03-01",
+        netOutputUnder1Mw: "yes",
+        prevailingWage: "no",
+        domesticContent: "no",
+        energyCommunity: "no",
+        lowIncome: "no",
+      },
+      credit: {
+        part: "clean_electricity",
+        investment: { facilityBasis: 40000 },
+      },
+      passive: false,
+      depreciationAsset: { activityKey: COMAL_KEY, asset: "Comal Bluff house" },
+    } satisfies InvestmentCreditPropertyFactValue);
+    const outClean = evaluate(factsWith({}, [cleanElectricity]));
+    expect(outClean.line(L8)).toBe(27500);
+    expect(outClean.value("form-3800", P3800)).toBe(27500);
+
+    const energyOtherAsset = row("other", makeInvestmentCreditPropertyFactKey("other-solar"), {
+      facility: {
+        propertyType: "solar",
+        constructionBegan: "2024-06-01",
+        placedInService: "2025-03-01",
+        netOutputUnder1Mw: "yes",
+        prevailingWage: "no",
+        domesticContent: "no",
+        energyCommunity: "no",
+        lowIncome: "no",
+      },
+      credit: {
+        part: "energy",
+        investment: {
+          property: { section: "solar", basis: 40000, kind: "electricity_or_heat" },
+        },
+      },
+      passive: false,
+      depreciationAsset: "none",
+    } satisfies InvestmentCreditPropertyFactValue);
+    const outUnlinked = evaluate(factsWith({}, [energyOtherAsset]));
+    expect(outUnlinked.line(L8)).toBe(27500);
+    expect(outUnlinked.value("form-3800", P3800)).toBe(27500);
+
+    const energyOnUnclaimed = row("other", makeInvestmentCreditPropertyFactKey("comal-solar"), {
+      facility: {
+        propertyType: "solar",
+        constructionBegan: "2024-06-01",
+        placedInService: "2025-03-01",
+        netOutputUnder1Mw: "yes",
+        prevailingWage: "no",
+        domesticContent: "no",
+        energyCommunity: "no",
+        lowIncome: "no",
+      },
+      credit: {
+        part: "energy",
+        investment: {
+          property: { section: "solar", basis: 40000, kind: "electricity_or_heat" },
+        },
+      },
+      passive: false,
+      depreciationAsset: { activityKey: COMAL_KEY, asset: "Comal Bluff house" },
+    } satisfies InvestmentCreditPropertyFactValue);
+    const outUnclaimed = evaluate(
+      factsWith(homeWith(COMAL_HOME, { basisDuringConstruction: false }), [energyOnUnclaimed]),
+    );
+    expect(outUnclaimed.line(L8)).toBe(25000);
+    expect(outUnclaimed.value("form-3800", P3800)).toBe(25000);
+  });
+
+  it("8908-F3: credits above business-use basis (businessUsePercent < 100) are a gap on line 1p", () => {
+    const businessKey = makeBusinessFactKey("leasing");
+    const business: BusinessFactValue = {
+      owner: "taxpayer",
+      activity: "Leasing manufactured homes",
+      grossReceipts: 20000,
+      sellsGoods: false,
+      materiallyParticipated: true,
+      depreciation: {
+        assets: [
+          {
+            description: "Manufactured home 7",
+            placedInService: "2025-04-01",
+            cost: 10000,
+            businessUsePercent: 40,
+            recoveryClass: "residential_rental",
+            method: "SL",
+            convention: "MM",
+          },
+        ],
+      },
+    };
+    const leased = homeWith(COMAL_HOME, {
+      program: "manufactured_new_homes",
+      certification: "zero_energy_ready",
+      costIn: { kind: "business_asset", businessKey, asset: "Manufactured home 7" },
+    });
+    const out = evaluate(factsWith(leased, [row("self_employment", businessKey, business)]));
+    expect(isGap(out.field("form-3800", P3800))).toBe(true);
+  });
+
+  it("8908-F3: rental personal-use days shrink remaining business-use basis below the credit and trigger line 1p gap", () => {
+    const asset = cypressTriplex.depreciation!.assets![0]!;
+    // $10,000 cost with 20% rental share (30 fair rental days / 150 total days) = $2,000 business-use basis < $2,500 credit.
+    const personalUseRental = {
+      ...cypressTriplex,
+      fairRentalDays: 30,
+      personalUseDays: 120,
+      depreciation: { assets: [{ ...asset, cost: 10000 }] },
+    };
+    const out = evaluate(factsWith({ [CYPRESS_KEY]: personalUseRental }));
+    expect(isGap(out.field("form-3800", P3800))).toBe(true);
+
+    // $10,000 cost with 50% rental share (100 fair rental days / 200 total days) = $5,000 business-use basis >= $2,500 credit.
+    const fittingRental = {
+      ...cypressTriplex,
+      fairRentalDays: 100,
+      personalUseDays: 100,
+      depreciation: { assets: [{ ...asset, cost: 10000 }] },
+    };
+    const outFits = evaluate(factsWith({ [CYPRESS_KEY]: fittingRental }));
+    expect(outFits.value("form-3800", P3800)).toBe(27500);
+  });
+
+  it("8908-F3: prior credit basis reductions (Form 8900) lower remaining business-use basis before Form 8908", () => {
+    const businessKey = makeBusinessFactKey("leasing");
+    const business: BusinessFactValue = {
+      owner: "taxpayer",
+      activity: "Leasing and track maintenance",
+      grossReceipts: 50000,
+      sellsGoods: false,
+      materiallyParticipated: true,
+      depreciation: {
+        assets: [
+          {
+            description: "Manufactured home 7",
+            placedInService: "2025-04-01",
+            cost: 10000,
+            recoveryClass: "residential_rental",
+            method: "SL",
+            convention: "MM",
+          },
+        ],
+      },
+    };
+    // Form 8900 takes 40% of $15,000 = $6,000 off the $10,000 asset, leaving $4,000 < $5,000 Form 8908 credit.
+    const track = row("self_employment", RAILROAD_TRACK_MAINTENANCE_KEY, {
+      businessKey,
+      classIIOrIIIRailroad: true,
+      milesOwnedOrLeased: 2,
+      expenditures: 15000,
+      capitalized: [{ amount: 15000, asset: "Manufactured home 7" }],
+    } satisfies RailroadTrackMaintenanceFactValue);
+    const leased = homeWith(COMAL_HOME, {
+      program: "manufactured_new_homes",
+      certification: "zero_energy_ready",
+      costIn: { kind: "business_asset", businessKey, asset: "Manufactured home 7" },
+    });
+    const out = evaluate(factsWith(leased, [row("self_employment", businessKey, business), track]));
     expect(isGap(out.field("form-3800", P3800))).toBe(true);
   });
 });

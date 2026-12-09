@@ -7,8 +7,10 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISASTER_RELIEF_KEY,
+  RETURN_HEADER_KEYS,
   makeCaDisasterReliefFactKey,
   type CaDisasterReliefFactValue,
+  type ForeignAddressFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
@@ -204,6 +206,55 @@ describe("FTB 3872 lines", () => {
     expect(isGap(run.field("0.signing.taxpayer_date_signed"))).toBe(true);
     expect(run.value("0.signing.spouse_date_signed")).toBeUndefined();
     expect(run.value("0.signing.spouse_phone")).toBeUndefined();
+  });
+
+  it("attached to Form 540 2EZ: Part III stays blank instead of being treated as filed separately (3872-F1)", () => {
+    const facts = withRequest({ ...SAERIN_DISASTER_RELIEF, spousePhone: "530-555-0188" });
+    const decisions = [
+      ...base.decisions.filter(
+        (each) =>
+          each.decisionKey !== "decisions.scope.must_file_ca_540" &&
+          each.decisionKey !== "decisions.scope.must_file_540nr" &&
+          each.decisionKey !== "decisions.scope.must_file_540_2ez",
+      ),
+      decision("decisions.scope.must_file_540_2ez", true),
+    ];
+    const run = evaluate(facts, decisions);
+    expect(run.files()).toBe(true);
+    expect(run.files("form-540-2ez")).toBe(true);
+    expect(run.value("0.signing.taxpayer_phone")).toBeUndefined();
+    expect(run.value("0.signing.spouse_phone")).toBeUndefined();
+    expect(run.value("0.signing.taxpayer_date_signed")).toBeUndefined();
+    expect(run.value("0.signing.spouse_date_signed")).toBeUndefined();
+    expect(isGap(run.field("0.signing.taxpayer_date_signed"))).toBe(false);
+    expect(isGap(run.field("0.signing.spouse_date_signed"))).toBe(false);
+  });
+
+  it("prints additional address info, PMB, and foreign mailing address when stated (3872-F2)", () => {
+    const foreign: ForeignAddressFactValue = {
+      country: "Canada",
+      provinceStateCounty: "British Columbia",
+      postalCode: "V6B 1A1",
+    };
+    let facts = withFacts(
+      base.facts,
+      RETURN_HEADER_KEYS.additionalAddressInformation,
+      "c/o North Valley CPA",
+    );
+    facts = withFacts(facts, RETURN_HEADER_KEYS.privateMailbox, "PMB 412");
+    facts = withFacts(facts, RETURN_HEADER_KEYS.foreignAddress, foreign);
+    // Test both attached to Form 540 and filed separately (no California return).
+    for (const decisions of [
+      base.decisions,
+      withDecision("decisions.scope.must_file_ca_540", false),
+    ]) {
+      const run = evaluate(facts, decisions);
+      expect(run.value("0.header.additional_information")).toBe("c/o North Valley CPA");
+      expect(run.value("0.header.private_mailbox")).toBe("PMB 412");
+      expect(run.value("0.header.foreign_country_name")).toBe("Canada");
+      expect(run.value("0.header.foreign_province_state_county")).toBe("British Columbia");
+      expect(run.value("0.header.foreign_postal_code")).toBe("V6B 1A1");
+    }
   });
 
   it("the street address joins the apartment, and the entity numbers stay blank", () => {

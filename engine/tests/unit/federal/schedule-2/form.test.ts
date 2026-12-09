@@ -259,9 +259,9 @@ describe("line 4's boxes", () => {
 });
 
 describe("Form 8874: a 2025 recapture event", () => {
-  it("line 17a is a gap (NMCR is not figured)", () => {
-    const investment = row("other", "new_markets_investment.harbor", {
-      owner: "taxpayer",
+  const harborInvestment = (owner: "taxpayer" | "spouse") =>
+    row("other", "new_markets_investment.harbor", {
+      owner,
       notice: {
         box1CdeName: "Harbor CDE",
         box2CdeEin: "00-0006385",
@@ -272,7 +272,38 @@ describe("Form 8874: a 2025 recapture event", () => {
       passive: false,
       recaptureEventOn: "2025-06-30",
     });
-    const run = evaluate([...plainFacts, investment]);
+
+  it("line 17a is a gap (NMCR is not figured)", () => {
+    const run = evaluate([...plainFacts, harborInvestment("taxpayer")]);
+    expect(run.files("schedule-2")).toBe(true);
+    expect(run.isGap(LINE_17A)).toBe(true);
+  });
+
+  it("excludes a spouse's recaptured investment on a non-joint return", () => {
+    const noOwnSchedule2 = plainFacts
+      .filter((fact) => fact.key !== makeW2FactKey("riverside"))
+      .map((fact) =>
+        fact.key === HALVARD
+          ? {
+              ...fact,
+              value: { ...halvardW2, box1: 100_000, box5: 100_000, box6: 1_450, box12: [] },
+            }
+          : fact,
+      );
+    const run = evaluate([...noOwnSchedule2, harborInvestment("spouse")]);
+    expect(run.files("schedule-2")).toBe(false);
+    expect(run.isGap(LINE_17A)).toBe(false);
+    expect(run.line(LINE_17A)).toBeUndefined();
+    expect(run.value("form-1040", "line.23")).toBeUndefined();
+  });
+
+  it("includes a spouse's recaptured investment on a joint return", () => {
+    const jointDecisions = base.decisions.map((entry) =>
+      entry.decisionKey === "decisions.scope.filing_status"
+        ? { ...entry, decision: "married_filing_jointly" }
+        : entry,
+    );
+    const run = evaluate([...plainFacts, harborInvestment("spouse")], jointDecisions);
     expect(run.files("schedule-2")).toBe(true);
     expect(run.isGap(LINE_17A)).toBe(true);
   });

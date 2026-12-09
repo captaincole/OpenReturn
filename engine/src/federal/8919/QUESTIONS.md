@@ -11,8 +11,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 ## 2. Railroad retirement (RRTA) compensation on line 8
 
 - Source: line 8 adds "railroad retirement (RRTA) compensation (subject to the 6.2% rate)", no more than $176,100 (face-page-1::b03, line-8::b01).
-- Default: the engine has no RRTA facts, so line 8 is W-2 boxes 3 and 7 plus Form 4137 line 10.
-- Changes dollars: yes, for a filer with RRTA compensation. That filer is not modeled.
+- Settled (law audit 8919-F1, 2026-12-06): line 8 adds the box 14 "RRTA compensation" of the person's railroad W-2s (read as Form 8959 reads it, `federal/8959/railroad.ts`), not more than $176,100. A railroad W-2 with no such entry makes line 8 wait and lists the W-2 in `missingInputs["form-8919"]` so Cade asks.
+- Changes dollars: yes, for a filer with RRTA compensation and misclassified wages on Form 8919.
 
 ## 3. Line 8 when the person has no W-2
 
@@ -84,7 +84,7 @@ Each item is a place where the form and its instructions do not settle a rule. T
 | Lines 1–5, column (d) | stated rule (lines-1-through-5::b03) |
 | Lines 1–5, column (e) | stated rule (face-page-1::b02) |
 | Line 6 | stated rule; the rounding is own reading (item 1) |
-| Lines 8–13 | stated rule (face-page-1::b03); RRTA unsupported by fact (item 2); the rounding is own reading (item 11) |
+| Lines 8–13 | stated rule (face-page-1::b03, line-8::b01); RRTA from W-2 box 14 (item 2); the rounding is own reading (item 11) |
 | 1040 line 1g, Schedule 2 line 6 | stated rule (irs-1040-inst-2025 line-1g::b01, line-6::b01) |
 | Form 8959 line 3 and who files | stated rule (irs-8959-inst-2025 line-3::b01, who-must-file::b01) |
 | Schedule SE line 8c | stated rule (catalog label); joint return is own reading (item 10) |

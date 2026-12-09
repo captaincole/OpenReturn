@@ -116,12 +116,12 @@ describe("No refund: the form does not file", () => {
     expect(run.value("form-1040", BOX_35A)).toBeUndefined();
   });
 
-  it("an explicit decision true does not file it either", () => {
+  it("an explicit decision true still files it", () => {
     const run = evaluate(
       [account(1, { amount: 1000 }), account(2)],
       [...noRefund, decision("decisions.scope.must_file_8888", true)],
     );
-    expect(run.files("form-8888")).toBe(false);
+    expect(run.files("form-8888")).toBe(true);
   });
 });
 

@@ -121,14 +121,19 @@ the default changes a dollar amount.
   the tax with the LLC's income less the tax without it, and none is used in a
   loss year (`ca-3821-inst-2025::sec::c-limitations::b02`). Not now: the
   engine does not figure the California tax twice.
-- Form 540 line 35 over $5,000,000: the business credit limitation and the
-  FTB 3870 election (line 5c). Not now: the limit runs across every business
-  credit, which no credit form in the engine figures.
+- Form 540 line 35 over $5,000,000 when the cap binds: Schedule P (540)
+  enforces the $5,000,000 aggregate limitation across Part III business
+  credits (`schedule-p/businessCreditLimit.ts`), so when Form 540 line 35 exceeds
+  $5,000,000 and Schedule P disallows nothing of code 247 under the cap, FTB
+  3821 claims the credit on line 5a with line 5c = 0. When Schedule P disallows
+  part of code 247 under the $5,000,000 cap, line 5c (and line 6) is a gap
+  because the engine does not figure the FTB 3870 refundable election on FTB 3821.
 - Form 540NR: Schedule P (540NR) does not take this credit; lines 58 to 60 of
   Form 540NR name FTB 3821 in their gap. Not now: no California credit with a
   TMT limit is figured on Form 540NR yet.
-- A fifth Section A2 credit: line 9 of Schedule P (540) is not filled. Not
-  now: shared Schedule P code, joined after the six credit forms of this batch.
+- A fifth Section A2 credit: Schedule P (540) Section A2 has four coded lines
+  (lines 6 to 9). When four preceding Section A2 credits fill lines 6 to 9,
+  code 247 needs a continuation statement, which the engine does not write.
 
 ## Pattern change
 
@@ -157,15 +162,15 @@ the default changes a dollar amount.
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN type and number, SOS blank) | stated rule |
-| Part I lines A and B | stated rule, stated answer |
-| Line 1 ($10,000) | stated rule (instructions and statute) |
-| Lines 2 and 3 | stated rule, stated answer |
-| Line 4 | stated rule (the form's arithmetic) |
-| Line 5a | stated rule (Schedule P column (b)); the split among forms is own reading |
-| Line 5b | stated rule ("If you are not a corporation, enter -0-") |
-| Line 5c | stated rule; unsupported above $5,000,000 of tax |
-| Line 6 | stated rule (the form's arithmetic) |
-| No published example with numbers | — |
+| Field group                                   | Confidence                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Header (name, SSN type and number, SOS blank) | stated rule                                                                            |
+| Part I lines A and B                          | stated rule, stated answer                                                             |
+| Line 1 ($10,000)                              | stated rule (instructions and statute)                                                 |
+| Lines 2 and 3                                 | stated rule, stated answer                                                             |
+| Line 4                                        | stated rule (the form's arithmetic)                                                    |
+| Line 5a                                       | stated rule (Schedule P column (b)); the split among forms is own reading              |
+| Line 5b                                       | stated rule ("If you are not a corporation, enter -0-")                                |
+| Line 5c                                       | stated rule; unsupported when Schedule P disallows code 247 under the $5,000,000 limit |
+| Line 6                                        | stated rule (the form's arithmetic)                                                    |
+| No published example with numbers             | —                                                                                      |

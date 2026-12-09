@@ -15,7 +15,7 @@ Each is decided by the author, with a row in `DECISIONS.md` and a `DECISION` com
 
 Each doubt below has no conflicting text. Each is done as described, or the sentence says why not.
 
-1. **The header's tax year.** The face prints "For tax year ending ____, 20__" (`irs-t-timber-face-2025::sec::face-header::b01`). No text says who fills it. The engine prepares calendar-year returns, so it prints "December 31" and "25" on every Form T. Done. No dollars.
+1. **The header's tax year.** The face prints "For tax year ending __**, 20**" (`irs-t-timber-face-2025::sec::face-header::b01`). No text says who fills it. The engine prepares calendar-year returns, so it prints "December 31" and "25" on every Form T. Done. No dollars.
 
 2. **How precise line 8 is.** Line 8: "Divide line 7, column (b), by line 7, column (a)" (`face-part-ii::b01`). The box is text, and no text gives its decimal places. The engine prints four places (enough for a rate per board foot) and multiplies lines 10, 12 and 14 by the unrounded quotient, so an account cut in full leaves 0 on line 16, column (b). A preparer who multiplies the printed rate can differ by a dollar on a large quantity. Done. Changes dollars: at most a dollar or two.
 
@@ -41,7 +41,7 @@ Each doubt below has no conflicting text. Each is done as described, or the sent
 
 13. **Notes at face value.** Part I line 4 is "Amount paid: ... b In interest-bearing notes c In non-interest-bearing notes" (`face-part-i::b01`), and Part III line 4 is "Amount received" with the same two rows (`face-part-iii::b01`). No text says whether a note without interest is entered at its face amount or at a discounted value. The engine prints the stated amount of each note, and lines 8 and 6 add them; the blind fill read the notes the same way. Done. Changes dollars when a preparer discounts a note without interest.
 
-14. **Line 14 with no stated decrease in FMV.** The instructions measure the loss by the decrease in FMV and say "Keep FMV appraisals in your records" (`lines-1-through-6::b01`). The account fact's decrease is optional, and without it line 14 is the basis of the timber lost (line 8 times line 13), the face's "allowable basis of loss" (`face-part-ii::b02`). Not now: making the decrease a required answer needs a missing-input key inside a timber item, which no Form T fact has. Changes dollars when the true decrease is smaller than the basis of the timber lost.
+14. **Line 14 with no stated decrease in FMV.** The instructions measure the loss by the decrease in FMV and say "Keep FMV appraisals in your records" (`lines-1-through-6::b01`), and 26 CFR 1.165-7(b)(1) limits the loss to the lesser of the FMV decrease and the adjusted basis. When timber is lost (`lost > 0`) and `casualtyFmvDecrease` is omitted, `depletionLines()` returns a named gap (`DEPLETION_NO_FMV_DECREASE`) instead of falling back to the standard depletion basis (`line 8` times `line 13`). Done. No dollars: Part II is unsupported until `casualtyFmvDecrease` is stated.
 
 15. **More rows or items than the paper holds.** Each acquisition, timber account, sale and land account past the first prints on its own whole Form T, and Part IV prints 7 rows on each copy (`copies.ts`). A list inside one item longer than its rows (Part I line 9d: 6 rows, 9e: 4, 9f: 6; Part III line 7d: 12, 7e: 5, 7f: 5) is a named gap (`basisRows.ts`): it needs an additional sheet in the form's format. Done. No dollars.
 
@@ -71,18 +71,18 @@ The instructions send each result to another form; the engine binds one.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header | own reading (question 1) |
-| Part I lines 1-8 | stated rule |
-| Part I line 9 (allocation, per unit, 9h) | stated rule; per unit own reading (question 7) |
-| Part II lines 2-7 | stated rule |
-| Part II lines 8, 10 | published example with numbers (Pub. 225, Pub. 544) |
-| Part II lines 11, 12, 15, 16 | stated rule |
-| Part II lines 13, 14 | stated rule; decision t-timber-4; cap own reading (question 3) |
-| Part II lines 17, 18a, 18b | stated rule; 18b own reading (question 5) |
-| Part III lines 1-8 | stated rule; pay-as-cut decision t-timber-1 |
-| Part IV lines 1-3 | stated rule; acres own reading (question 6) |
-| Part IV lines 4a, 4b | stated rule ($10,000, $5,000); decision t-timber-3 |
-| Part V lines 1-6, Additional Information | stated rule; land rows own reading (question 8) |
-| Schedule 1 line 24d | stated rule |
+| Field group                              | Confidence                                                     |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| Header                                   | own reading (question 1)                                       |
+| Part I lines 1-8                         | stated rule                                                    |
+| Part I line 9 (allocation, per unit, 9h) | stated rule; per unit own reading (question 7)                 |
+| Part II lines 2-7                        | stated rule                                                    |
+| Part II lines 8, 10                      | published example with numbers (Pub. 225, Pub. 544)            |
+| Part II lines 11, 12, 15, 16             | stated rule                                                    |
+| Part II lines 13, 14                     | stated rule; decision t-timber-4; cap own reading (question 3) |
+| Part II lines 17, 18a, 18b               | stated rule; 18b own reading (question 5)                      |
+| Part III lines 1-8                       | stated rule; pay-as-cut decision t-timber-1                    |
+| Part IV lines 1-3                        | stated rule; acres own reading (question 6)                    |
+| Part IV lines 4a, 4b                     | stated rule ($10,000, $5,000); decision t-timber-3             |
+| Part V lines 1-6, Additional Information | stated rule; land rows own reading (question 8)                |
+| Schedule 1 line 24d                      | stated rule                                                    |

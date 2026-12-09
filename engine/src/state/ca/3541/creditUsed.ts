@@ -161,9 +161,11 @@ export function filmCreditsUsed(
   if (credits.some((credit) => credit.program.section === "A2")) return SECTION_A2_NEEDS_SCHEDULE_P;
   let balance = taxBeforeSectionB2(read, info);
   if (balance === undefined) return undefined;
+  let room = BUSINESS_CREDIT_LIMIT;
   return credits.map((credit) => {
-    const used = creditTaken(credit.available, balance as number);
+    const used = Math.min(creditTaken(credit.available, balance as number), room);
     balance = (balance as number) - used;
+    room -= used;
     return { ...credit, used };
   });
 }

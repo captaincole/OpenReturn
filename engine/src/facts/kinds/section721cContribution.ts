@@ -55,6 +55,14 @@ export interface Section721cContributionFactValue {
    * (26 CFR 1.721(c)-6(b)(5)(ii), cfr-26-2025::sec::s1.721(c)-6::b-5-ii).
    */
   partnershipYearEnd?: string;
+  /*
+   * Line 1b: whether this contribution occurs within five partnership tax years
+   * following a partnership tax year that included a gain deferral contribution
+   * (26 CFR 1.721(c)-6(b)(5)(iii), cfr-26-2025::sec::s1.721(c)-6::b-5-iii;
+   * irs-8838p-form-2025::sec::line-1b::b01). Needed only when a property does
+   * not apply the gain deferral method.
+   */
+  withinFivePartnershipYearsOfPriorGainDeferral?: boolean;
   /* Line 5c, with the tiered partnership rules. Absent or empty: none. */
   tieredPartnerships?: Section721cTierPartnership[];
 }
@@ -77,6 +85,7 @@ export interface ParsedSection721cContribution {
   partnershipName?: string;
   partnershipIdentifyingNumber?: string;
   partnershipYearEnd?: Section721cYearEnd;
+  withinFivePartnershipYearsOfPriorGainDeferral?: boolean;
   tieredPartnerships: Array<Partial<Section721cTierPartnership>>;
 }
 
@@ -159,13 +168,25 @@ export function parseSection721cContribution(value: unknown): ParsedSection721cC
     partnershipName: textOf(row.partnershipName),
     partnershipIdentifyingNumber: textOf(row.partnershipIdentifyingNumber),
     partnershipYearEnd: monthDayOf(row.partnershipYearEnd),
+    withinFivePartnershipYearsOfPriorGainDeferral: flagOf(
+      row.withinFivePartnershipYearsOfPriorGainDeferral,
+    ),
     tieredPartnerships: recordsOf(row.tieredPartnerships).map(tierOf),
   };
 }
 
+const hasPropertyWithMethod = (
+  value: ParsedSection721cContribution,
+  gainDeferral: boolean,
+): boolean => value.properties.some((property) => property.gainDeferralMethod === gainDeferral);
+
 /* Some property of the contribution applies the gain deferral method. */
 export const appliesGainDeferral = (value: ParsedSection721cContribution): boolean =>
-  value.properties.some((property) => property.gainDeferralMethod === true);
+  hasPropertyWithMethod(value, true);
+
+/* Some property of the contribution does not apply the gain deferral method. */
+export const hasRecognizedGainProperty = (value: ParsedSection721cContribution): boolean =>
+  hasPropertyWithMethod(value, false);
 
 /* The names of the answers in `needed` that are undefined, each with its prefix. */
 const absent = (prefix: string, needed: Array<[string, unknown]>): string[] =>
@@ -174,7 +195,9 @@ const absent = (prefix: string, needed: Array<[string, unknown]>): string[] =>
 /*
  * The answers a filed Form 8838-P needs and the fact lacks. The identifying
  * numbers are "if any" (the form face, line 5c), so they are optional; the
- * partnership's year end is needed only with the gain deferral method.
+ * partnership's year end is needed only with the gain deferral method, and the
+ * five-partnership-year lookback is needed only when a property does not apply
+ * the gain deferral method.
  */
 export function missingSection721cAnswers(value: ParsedSection721cContribution): string[] {
   const properties = value.properties.flatMap((property, index) =>
@@ -195,6 +218,12 @@ export function missingSection721cAnswers(value: ParsedSection721cContribution):
       ["properties", value.properties.length > 0 ? true : undefined],
       ["partnershipName", value.partnershipName],
       ["partnershipYearEnd", appliesGainDeferral(value) ? value.partnershipYearEnd : true],
+      [
+        "withinFivePartnershipYearsOfPriorGainDeferral",
+        hasRecognizedGainProperty(value)
+          ? value.withinFivePartnershipYearsOfPriorGainDeferral
+          : true,
+      ],
     ]),
     ...properties,
     ...tiers,

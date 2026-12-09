@@ -8,12 +8,13 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
-import { numberOrBlank, roundDollars } from "../../money.js";
-import { unsupported } from "../../types.js";
+import { numberOrBlank, roundDollars, sum } from "../../money.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { form1116Set } from "../1116/copies.js";
 import { creditBeforeBoycott, withoutBoycottReduction } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
+import { PART_III_IDS, SCHEDULE_G_IDS } from "../1118/cells.js";
 import { namesOnReturn } from "../returnNames.js";
 import { reported, yesNo, type Info, type Rule } from "./answers.js";
 import {
@@ -50,29 +51,68 @@ function cityStateZip(info: Info): string | undefined {
   return city && state && zip ? `${city}, ${state} ${zip}` : undefined;
 }
 
-/* Line 7d: the return claims the credit, on Form 1116 or by the election without it. */
-const claimsForeignTaxCredit = (info: Info) =>
+const FORM_1118_SCHED_G_BOYCOTT =
+  "Form 1118, Schedule G, line C reduces foreign taxes for international boycott operations before Schedule B, Part III, line 7; Form 5713 line 6a requires the foreign tax credit before adjustment (irs-5713-inst-2025::sec::line-6a::b01), which the engine does not recompute without Schedule G, line C.";
+
+/* Line 7d: the return claims the credit, on Form 1116, by the election without it, or on Form 1118. */
+const claimsForm1116Credit = (info: Info) =>
   info.foreignTax?.election === true || info.mustFile?.["form-1116"]?.value === true;
 
-/*
- * Line 6a: "the foreign tax credit before adjustment (totals of credits for
- * taxes on section 951A category income, foreign branch category income,
- * passive category income, general category income, section 901(j) category
- * income, certain income re-sourced by treaty, and lump-sum distributions)
- * from Form 1116" (irs-5713-inst-2025::sec::line-6a::b01): Form 1116 line 32,
- * which adds lines 25 to 31, figured with no boycott reduction: neither line
- * 34 nor the attributable taxes on line 12 (Schedule C (Form 5713) line 2b).
- * With the election and no Form 1116, the credit on Schedule 3 line 1
- * before the reduction (QUESTIONS.md).
- */
-function line6a(form: FormAccessor<unknown>, info: Info): unknown {
-  if (!claimsForeignTaxCredit(info)) return undefined;
+const claimsForm1118Credit = (info: Info) =>
+  info.mustFile?.["form-1118"]?.value === true &&
+  info.form1118ElectsCredit !== false &&
+  info.form1118?.electsCredit !== false;
+
+const claimsForeignTaxCredit = (info: Info) =>
+  claimsForm1116Credit(info) || claimsForm1118Credit(info);
+
+function form1116Line6a(form: FormAccessor<unknown>, info: Info): number | Unsupported | undefined {
   const credit = creditBeforeBoycott(form, info);
   if (credit === undefined || isGap(credit) || info.foreignTax?.election === true) return credit;
   const set = form1116Set(form, withoutBoycottReduction(info));
   if (set === undefined || isGap(set)) return set;
   const { partIV } = set;
   return partIV === undefined || isGap(partIV) ? partIV : partIV.line32;
+}
+
+function form1118Line6a(info: Info): number | Unsupported | undefined {
+  const figures = info.form1118;
+  if (figures === undefined) return undefined;
+  if (figures.summaryGap !== undefined) return unsupported(figures.summaryGap);
+  const schedGLineC = SCHEDULE_G_IDS.C;
+  for (const copy of figures.copies) {
+    const boycott = copy.cells[schedGLineC];
+    if (isGap(boycott)) return boycott;
+    if (typeof boycott === "number" && boycott > 0) return unsupported(FORM_1118_SCHED_G_BOYCOTT);
+  }
+  const line7 = figures.summaryCells[PART_III_IDS["7"]];
+  if (line7 === undefined || isGap(line7)) return line7;
+  return typeof line7 === "number" ? line7 : undefined;
+}
+
+/*
+ * Line 6a: "the foreign tax credit before adjustment (totals of credits for
+ * taxes on section 951A category income, foreign branch category income,
+ * passive category income, general category income, section 901(j) category
+ * income, certain income re-sourced by treaty, and lump-sum distributions)
+ * from Form 1116 or (total of credits for taxes on section 951A category
+ * income, foreign branch category income, passive category income, general
+ * category income, section 901(j) category income, income re-sourced by
+ * treaty) from Form 1118, Schedule B, Part III" (irs-5713-inst-2025::sec::line-6a::b01):
+ * Form 1116 line 32 (figured with no boycott reduction), or the election's
+ * credit before reduction, plus Form 1118 Schedule B Part III line 7.
+ */
+function line6a(form: FormAccessor<unknown>, info: Info): unknown {
+  const has1116 = claimsForm1116Credit(info);
+  const has1118 = claimsForm1118Credit(info);
+  if (!has1116 && !has1118) return undefined;
+  const parts: Array<number | Unsupported | undefined> = [];
+  if (has1116) parts.push(form1116Line6a(form, info));
+  if (has1118) parts.push(form1118Line6a(info));
+  const gap = parts.find(isGap);
+  if (gap !== undefined) return gap;
+  if (parts.some((part) => part === undefined)) return undefined;
+  return sum(...(parts as number[]));
 }
 
 /* Line 6e and line 7j read every Form 8873 (federal/8873/figures.ts). */
@@ -142,12 +182,8 @@ function entityLines(): Record<string, Rule> {
 /* Line 6: "the total amount (before reduction for boycott participation or cooperation) of the following tax benefits". */
 const line6Bindings: Record<string, Rule> = {
   "0.line.6a_foreign_tax_credit": line6a,
-  // Line 6b (line-6b::b01): "your pro rata share of total earnings from CFCs", with a CFC on line 7b.
-  "0.line.6b_cfc_deferral": reported((report) =>
-    anyControlledForeignCorporation(report.value) === true
-      ? roundDollars(report.value.cfcEarningsShare)
-      : undefined,
-  ),
+  // Line 6b (line-6b::b01): "your pro rata share of total earnings from CFCs" (including non-operating CFCs, IRC § 999(e)(2)).
+  "0.line.6b_cfc_deferral": reported((report) => roundDollars(report.value.cfcEarningsShare)),
   // Line 6c (line-6c::b01): a shareholder that is not a C corporation enters its pro rata share of Schedule J, Part I, line 8.
   "0.line.6c_ic_disc_deferral": reported((report) =>
     report.value.ownsIcDiscStock === true

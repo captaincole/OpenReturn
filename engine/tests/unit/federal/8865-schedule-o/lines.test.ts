@@ -61,6 +61,7 @@ describe("Regulations section 1.721(c)-7, Example 1", () => {
     description: "Patent",
     fairMarketValue: 1_200_000,
     basis: 0,
+    section704cMethod: "remedial",
     section721cProperty: true,
   });
   const security = property({
@@ -85,6 +86,28 @@ describe("Regulations section 1.721(c)-7, Example 1", () => {
   it("with the gain deferral method applied (line 1b Yes), no gain is recognized", () => {
     const rules = { ...section721c, gainDeferralApplied: true };
     expect(partIOf([patent, security, machine], rules).gains).toEqual([0, 0, 0]);
+  });
+
+  it("gain deferral is elected property by property (8865-schedule-o-F2)", () => {
+    const nonDeferred = property({
+      kind: "tangible_business_property",
+      description: "Non-deferred building",
+      fairMarketValue: 500_000,
+      basis: 100_000,
+      section704cMethod: "remedial",
+      section721cProperty: true,
+      gainDeferralApplied: false,
+    });
+    const rules = { ...section721c, gainDeferralApplied: true };
+    expect(partIOf([patent, nonDeferred], rules).gains).toEqual([0, 400_000]);
+  });
+
+  it("non-remedial section 704(c) method disqualifies gain deferral unless the ECI exception applies (8865-schedule-o-F5)", () => {
+    const rules = { ...section721c, gainDeferralApplied: true };
+    const traditional = { ...patent, section704cMethod: "traditional" as const };
+    expect(partIOf([traditional], rules).gains).toEqual([1_200_000]);
+    const eciException = { ...traditional, effectivelyConnectedException: true };
+    expect(partIOf([eciException], rules).gains).toEqual([0]);
   });
 
   it("the de minimis exception of $1 million turns the rule off", () => {
@@ -127,33 +150,104 @@ describe("Column (g), the gain recognized (part-i-4::b02)", () => {
   });
 });
 
-describe("Section 904(f)(3): the lesser of the gain and the loss balance (usc-26-2025::sec::s904::f-3-A)", () => {
-  const abroad = (fairMarketValue: number, basis: number) =>
+describe("Section 904(f)(3): priority, date order, pro-rata, and FTC baskets (8865-schedule-o-F3, F4)", () => {
+  const abroad = (
+    fairMarketValue: number,
+    basis: number,
+    extra: Partial<PartnershipScheduleOTransfer> = {},
+  ) =>
     property({
       kind: "tangible_business_property",
       fairMarketValue,
       basis,
       usedPredominantlyAbroad: true,
+      ...extra,
     });
 
-  it("the balance caps the gain, and is used in the order recorded", () => {
-    expect(foreignLossGains([abroad(180_000, 95_000), abroad(50_000, 20_000)], 100_000)).toEqual([
-      85_000, 15_000,
-    ]);
+  it("applies balance in ascending transferDate order (8865-schedule-o-F3)", () => {
+    const later = abroad(50_000, 20_000, { transferDate: "2025-06-01" });
+    const earlier = abroad(180_000, 95_000, { transferDate: "2025-02-01" });
+    expect(
+      foreignLossGains([later, earlier], { ...NO_OVERRIDE, foreignLossBalance: 100_000 }).gains,
+    ).toEqual([15_000, 85_000]);
+  });
+
+  it("allocates pro rata by realized gain across simultaneous same-date transfers (8865-schedule-o-F3)", () => {
+    const first = abroad(100_000, 0, { transferDate: "2025-03-01" });
+    const second = abroad(50_000, 0, { transferDate: "2025-03-01" });
+    expect(
+      foreignLossGains([first, second], { ...NO_OVERRIDE, foreignLossBalance: 60_000 }).gains,
+    ).toEqual([40_000, 20_000]);
+  });
+
+  it("reduces remaining balance first by already-recognized gains without triggering Part III (8865-schedule-o-F3)", () => {
+    const nonrec = abroad(100_000, 0, {
+      transferDate: "2025-02-01",
+      section721cProperty: false,
+    });
+    const alreadyRecognized = abroad(100_000, 0, {
+      transferDate: "2025-05-01",
+      section721cProperty: true,
+      section704cMethod: "remedial",
+      gainDeferralApplied: false,
+    });
+    const rules: GainRules = {
+      ...NO_OVERRIDE,
+      section721cPartnership: true,
+      foreignLossBalance: 100_000,
+    };
+    const result = partIOf([nonrec, alreadyRecognized], rules);
+    expect(result.gains).toEqual([0, 100_000]);
+    expect(partIIIYes([nonrec, alreadyRecognized], rules)).toBe(false);
+  });
+
+  it("isolates foreign loss balances by section 904(d) FTC basket and guards mismatched balances (8865-schedule-o-F4)", () => {
+    const branchAsset = abroad(200_000, 100_000, { foreignTaxCreditCategory: "foreign_branch" });
+    const generalAsset = abroad(200_000, 100_000, { foreignTaxCreditCategory: "general" });
+    const bucketedRules: GainRules = {
+      ...NO_OVERRIDE,
+      foreignLossBalancesByCategory: { general: 75_000 },
+    };
+    expect(foreignLossGains([branchAsset], bucketedRules).gains).toEqual([0]);
+    expect(partIIIYes([branchAsset], bucketedRules)).toBe(false);
+    expect(foreignLossGains([branchAsset, generalAsset], bucketedRules).gains).toEqual([0, 75_000]);
+
+    // Unbucketed positive balance with categorized transfer emits a gap.
+    const unbucketed = foreignLossGains([branchAsset], {
+      ...NO_OVERRIDE,
+      foreignLossBalance: 75_000,
+    });
+    expect(unbucketed.gap).toBeDefined();
+
+    // Bucketed positive balance with uncategorized transfer emits a gap.
+    const uncategorized = foreignLossGains([abroad(200_000, 100_000)], bucketedRules);
+    expect(uncategorized.gap).toBeDefined();
   });
 
   it("a balance above every gain recognizes the whole gain", () => {
-    expect(foreignLossGains([abroad(180_000, 95_000)], 1_000_000)).toEqual([85_000]);
+    expect(
+      foreignLossGains([abroad(180_000, 95_000)], { ...NO_OVERRIDE, foreignLossBalance: 1_000_000 })
+        .gains,
+    ).toEqual([85_000]);
   });
 
   it("property not used abroad, or with no gain, recognizes nothing", () => {
     const home = { ...abroad(180_000, 95_000), usedPredominantlyAbroad: false };
-    expect(foreignLossGains([home, abroad(10_000, 30_000)], 100_000)).toEqual([0, 0]);
+    expect(
+      foreignLossGains([home, abroad(10_000, 30_000)], {
+        ...NO_OVERRIDE,
+        foreignLossBalance: 100_000,
+      }).gains,
+    ).toEqual([0, 0]);
   });
 
   it("Part III is Yes only when a section 904(f) gain is above 0", () => {
-    expect(partIIIYes([abroad(180_000, 95_000)], 40_000)).toBe(true);
-    expect(partIIIYes([abroad(180_000, 95_000)], 0)).toBe(false);
+    expect(
+      partIIIYes([abroad(180_000, 95_000)], { ...NO_OVERRIDE, foreignLossBalance: 40_000 }),
+    ).toBe(true);
+    expect(partIIIYes([abroad(180_000, 95_000)], { ...NO_OVERRIDE, foreignLossBalance: 0 })).toBe(
+      false,
+    );
   });
 
   it("column (g) holds the larger of the section 721 gain and the section 904(f) gain", () => {
@@ -311,5 +405,37 @@ describe("The answers a row needs", () => {
   it("a disposition of contributed property needs Part II rows", () => {
     const owner = { ...partnership, contribution: undefined, disposedOfContributedProperty: true };
     expect(missingAnswers(answers({}), owner)).toEqual(["dispositions"]);
+  });
+
+  it("a section 721(c) gain deferral contribution requires Part I transfers even without partnership.contribution (8865-F1)", () => {
+    const owner = {
+      ...partnership,
+      contribution: undefined,
+      section721cPartnership: true,
+      interest: {
+        ownsDirectInterest: true,
+        largestPercent: 5,
+        controlledByTenPercentUsPersons: false,
+        anotherCategory1Filer: false,
+        section721cTransferor: true,
+      },
+      gainDeferral: { contributionThisYear: true, methodAppliedThisYear: true },
+    } as ForeignPartnershipFactValue;
+    expect(missingAnswers(answers({}), owner)).toEqual(["transfers"]);
+  });
+
+  it("substitutedBasisProperty relaxes originalTransferDate and section1254Recapture relaxes recaptureAllocated (8865-schedule-o-F19, F21)", () => {
+    const owner = { ...partnership, contribution: undefined, disposedOfContributedProperty: true };
+    const disposition = {
+      propertyDescription: "Natural gas lease",
+      dispositionDate: "2025-09-15",
+      manner: "Sale",
+      partnershipGain: 10000,
+      partnershipRecapture: 0,
+      gainAllocated: 5000,
+      substitutedBasisProperty: true,
+      section1254Recapture: true,
+    };
+    expect(missingAnswers(answers({ dispositions: [disposition] }), owner)).toEqual([]);
   });
 });

@@ -7,6 +7,9 @@ const EXPLICIT_KEY = "decisions.scope.must_file_5471_schedule_i_1";
 /* "Attach to Form 5471" (the form's header): an explicit no to Form 5471 leaves no copy to attach to. */
 const FORM_5471_KEY = "decisions.scope.must_file_5471";
 
+const WITHOUT_FORM_5471 =
+  "Schedule I-1 (Form 5471) files by its own decision while Form 5471 is decided off: the schedule is attached to Form 5471 (irs-5471-schi1-face-2025::sec::face-page-1::b01), and without Form 5471 there is no copy to attach it to.";
+
 /*
  * Who files: "This schedule is used to report information determined at the
  * CFC level with respect to amounts used in the determination of income
@@ -34,6 +37,13 @@ export function resolve5471ScheduleI1Info(inputs: ResolverInputs): Form5471Sched
     ],
   });
   const files = mustFile.value === true;
+  if (files && form5471Declined) {
+    return {
+      mustFile: { "form-5471-schedule-i-1": mustFile },
+      missingInputs: { "form-5471-schedule-i-1": [] },
+      form5471ScheduleI1Gap: WITHOUT_FORM_5471,
+    };
+  }
   const copies = files ? scheduleI1Copies(inputs, totals, true) : undefined;
   const waiting = (copies ?? [])
     .filter((copy) => copy.answers === undefined)

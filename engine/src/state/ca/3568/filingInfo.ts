@@ -22,6 +22,8 @@ export interface Form3568FilingInfo extends BaseFilingInfo {
   form3568CopyIndex?: number;
   /* Dependent fact keys whose line 10 SSN cell reads "no id": lines 2a and 2b let the form identify them. */
   form3568NoIdDependentKeys?: string[];
-  /* Dependent fact keys with no SSN or ITIN that the form cannot identify (line 2a "No" or 2b "Yes"). */
+  /* Dependent fact keys with no SSN or ITIN that the form cannot identify (line 2a "No", 2b "Yes", or unfiled form). */
   form3568IneligibleDependentKeys?: string[];
+  /* Supporting-documentation eligibility errors keyed by dependent fact key (lines.ts). */
+  form3568DocumentGaps?: Record<string, string>;
 }

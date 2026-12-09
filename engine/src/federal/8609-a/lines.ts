@@ -194,27 +194,29 @@ export function creditAllowed(line13: number, line14: number, maximumCreditAmoun
 
 /*
  * Line 17 in the 11th year: the deferred balance of the first year's credit, the
- * first year's qualified basis at its close less the qualified basis its modified
- * percentage gave, times line 5 (line-17::b01; see the DECISION in copies.ts).
- * Both bases are limited to Form 8609 line 3a when line 3 is (line-3-2::b01):
- * the first year's credit, with or without the modified percentage, never used
- * more than line 3a.
+ * first year's credit without section 42(f)(2)(A) less the credit its modified
+ * percentage gave (line-17::b01; section 42(f)(2)(B); see the DECISION in
+ * copies.ts). Both bases are limited to Form 8609 line 3a when line 3 is
+ * (line-3-2::b01), and both year-1 credits are capped at Form 8609 line 1b
+ * (section 42(h)(1)(A); line-1::b01).
  */
 export function deferredFirstYearCredit(
   line1: number,
   line5: number,
   firstYear: { modifiedPortion: number; yearEndPortion: number },
   maximumQualifiedBasis?: number,
+  maximumCreditAmount?: number,
 ): number {
-  const basisAt = (portion: number) => {
-    const basis = (line1 * portion) / TEN_THOUSANDTHS;
-    return maximumQualifiedBasis === undefined ? basis : Math.min(basis, maximumQualifiedBasis);
+  const creditAt = (portion: number) => {
+    const rawBasis = (line1 * portion) / TEN_THOUSANDTHS;
+    const basis =
+      maximumQualifiedBasis === undefined ? rawBasis : Math.min(rawBasis, maximumQualifiedBasis);
+    const credit = (basis * line5) / TEN_THOUSANDTHS;
+    return maximumCreditAmount === undefined ? credit : Math.min(credit, maximumCreditAmount);
   };
-  const deferredBasis = Math.max(
-    0,
-    basisAt(firstYear.yearEndPortion) - basisAt(firstYear.modifiedPortion),
+  return roundDollars(
+    Math.max(0, creditAt(firstYear.yearEndPortion) - creditAt(firstYear.modifiedPortion)),
   );
-  return roundDollars((deferredBasis * line5) / TEN_THOUSANDTHS);
 }
 
 /* A decimal in ten-thousandths as the form prints it around its point: "", "1250"; "1", "0000". */

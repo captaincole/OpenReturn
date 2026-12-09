@@ -1,6 +1,7 @@
 /* Part II, Timber Depletion (irs-t-timber-face-2025::sec::face-part-ii::b01, b02). */
 
 import { roundDollars } from "../../money.js";
+import { unsupported } from "../../types.js";
 import { isoDate, ISODate } from "../../values.js";
 import { cellOf, each, lineAt, quantityOrBlank, type Binding, type Bindings } from "./cells.js";
 import type { AccountLines } from "./figures.js";
@@ -15,9 +16,14 @@ const withQuantity = (
   amount: (lines: AccountLines) => number,
 ) => account((lines) => (quantity(lines) === undefined ? undefined : amount(lines)));
 
-/* Line 18a, 18b: the Yes box or the No box. */
+/* Line 18a, 18b: the Yes box or the No box, or unsupported when accounts disagree. */
+const line18 = (read: (lines: AccountLines) => unknown): Binding =>
+  account((lines) =>
+    lines.section631aGap !== undefined ? unsupported(lines.section631aGap) : read(lines),
+  );
+
 const yes = (answer: (lines: AccountLines) => boolean | undefined, want: boolean) =>
-  account((lines) => (answer(lines) === want ? true : undefined));
+  line18((lines) => (answer(lines) === want ? true : undefined));
 
 /*
  * Line 18b is a question about an election in effect: with no election on
@@ -104,7 +110,7 @@ export const partIIBindings: Bindings = {
   // Line 18b (line-18b::b01) and its effective date on Yes.
   "1.part2.18b_631a_revoke_yes": yes(revokes, true),
   "1.part2.18b_631a_revoke_no": yes(revokes, false),
-  "1.part2.18b_revocation_effective_date": account((lines) =>
+  "1.part2.18b_revocation_effective_date": line18((lines) =>
     revokes(lines) && lines.revocationEffectiveDate !== undefined
       ? ISODate.usSlash(isoDate(lines.revocationEffectiveDate))
       : undefined,

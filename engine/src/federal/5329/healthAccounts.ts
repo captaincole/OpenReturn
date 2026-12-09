@@ -13,7 +13,7 @@
 
 import type { HsaOwner } from "../../facts/index.js";
 import { isUnsupported, type LineAmount } from "../../lineAmount.js";
-import { sum } from "../../money.js";
+import { atLeast, sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import type { Form8853FilingInfo, Form8853Lines } from "../8853/filingInfo.js";
 import type { Form8889FilingInfo } from "../8889/filingInfo.js";
@@ -97,5 +97,7 @@ export function form8853PartALines(
   ).some((field) => expected.includes(field) && lines[field] === undefined);
   if (waits) return "waits";
   const [line1, line2, line3, line4, line5, line8] = values.map((value) => sum(value));
-  return { line1, line2, limit: Math.min(line3, line4), line5, line8 };
+  if (line1 > 0 && info.form8853EmployerLimit === undefined) return "waits";
+  const limit = line1 > 0 ? info.form8853EmployerLimit! : atLeast(0, Math.min(line3, line4));
+  return { line1, line2, limit, line5, line8 };
 }

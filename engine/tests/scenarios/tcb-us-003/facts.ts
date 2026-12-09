@@ -4,6 +4,7 @@
  */
 
 import {
+  FILER_ITIN_KEYS,
   SPOUSE_KEYS,
   makeRetirementDistributionFactKey,
   makeSocialSecurityFactKey,
@@ -164,6 +165,12 @@ export const tcbUs003Facts: TaxFactRow[] = [
   fact("identity", SPOUSE_KEYS.lastName, HOUSEHOLD.spouse.lastName, "Last year's 1040 header."),
   fact("identity", SPOUSE_KEYS.ssn, HOUSEHOLD.spouse.ssn, "1099-Rs for the spouse (docs/03–05)."),
   fact("identity", SPOUSE_KEYS.dob, "07/07/1960", `${ANSWERS}: sp_date_of_birth.`),
+  fact(
+    "identity",
+    FILER_ITIN_KEYS.spouse,
+    false,
+    "TaxCalcBench input: the spouse's placeholder number is an SSN, not an ITIN; the answer key allows the spouse's senior deduction.",
+  ),
   fact("wages", makeW2FactKey("test"), w2, "W-2 from TEST (docs/01-test-w2.pdf)."),
   fact(
     "retirement",

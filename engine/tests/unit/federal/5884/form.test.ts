@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeBusinessFactKey,
   makeGeneralBusinessCreditFactKey,
   makeRentalFactKey,
   makeWorkOpportunityEmployeeFactKey,
@@ -103,11 +104,35 @@ describe("Form 5884 who files", () => {
     expect(run.value("form-3800", ROW_4B)).toBe(1_200);
   });
 
-  it("the decision turns it off: no Form 3800 source from the employees", () => {
+  it("the decision turns off Form 5884 while employee facts remain: Form 3800 line 4b and Schedule F line 22 are conflict gaps (5884-F1)", () => {
     const off = [...byar.decisions, decision(byar, "decisions.scope.must_file_5884", false)];
     const run = evaluate(byar, byar.facts, off);
     expect(run.files("form-5884")).toBe(false);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(isGap(run.field("schedule-f", LABOR))).toBe(true);
+    expect(isGap(run.field("schedule-f", "0.line.33_total_expenses"))).toBe(true);
+    expect(isGap(run.field("schedule-f", "0.line.34_net_farm_profit_loss"))).toBe(true);
+    expect(isGap(run.field("schedule-1", "0.line.6"))).toBe(true);
+  });
+
+  it("the decision turns off Form 5884 with Schedule C employee facts: Form 3800 line 4b and Schedule C line 26 are conflict gaps (5884-F1)", () => {
+    const off = [...daved.decisions, decision(daved, "decisions.scope.must_file_5884", false)];
+    const run = evaluate(daved, daved.facts, off);
+    expect(run.files("form-5884")).toBe(false);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.26"))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.28"))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.29"))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.31"))).toBe(true);
+  });
+
+  it("the decision false with no employee facts (K-1 only) leaves Form 3800 line 4b and Schedule F line 22 clean (5884-F1)", () => {
+    const facts = byar.facts.filter((fact) => !isEmployee(fact));
+    const off = [...byar.decisions, decision(byar, "decisions.scope.must_file_5884", false)];
+    const run = evaluate(byar, facts, off);
+    expect(run.files("form-5884")).toBe(false);
     expect(run.value("form-3800", ROW_4B)).toBe(1_200);
+    expect(run.value("schedule-f", LABOR)).toBe(128_000);
   });
 
   it("with no qualified wages (every employee under 120 hours) the form leaves the return", () => {
@@ -162,11 +187,71 @@ describe("the wage deduction less the credit (line-2::b01)", () => {
     expect(run.value("schedule-ca", CA_LINE_3_B)).toBe(4_000);
   });
 
-  it("wages stated below the credit go to 0, and California adds back only what came off", () => {
+  it("wages stated below the credit or qualified wages are a gap, and Schedule C line 26 is not silently clamped (5884-F2)", () => {
     const low = { ...landscaping, expenses: { ...landscaping.expenses, wages: 3_000 } };
     const run = evaluate(daved, replaced(daved.facts, LANDSCAPING_KEY, low));
-    expect(run.value("schedule-c", "0.line.26")).toBe(0);
-    expect(run.value("schedule-ca", CA_LINE_3_B)).toBe(3_000);
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_4))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(3_000);
+    expect(run.value("schedule-ca", CA_LINE_3_B)).toBeUndefined();
+  });
+
+  it("wages stated above the credit ($5,000) but below qualified wages ($12,400) are a gap and do not reduce Schedule C (5884-F2)", () => {
+    const partial = { ...landscaping, expenses: { ...landscaping.expenses, wages: 5_000 } };
+    const run = evaluate(daved, replaced(daved.facts, LANDSCAPING_KEY, partial));
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(5_000);
+  });
+
+  it("absent Schedule C line 26 wages (e.g., wages in COGS labor) are a gap (5884-F2)", () => {
+    const { wages: _, ...otherExpenses } = landscaping.expenses!;
+    const inCogs = {
+      ...landscaping,
+      sellsGoods: true,
+      costOfGoodsSold: {
+        inventoryMethods: ["cost" as const],
+        inventoryChange: false,
+        beginningInventory: 0,
+        purchases: 0,
+        costOfLabor: 82_000,
+        endingInventory: 0,
+      },
+      expenses: otherExpenses,
+    };
+    const run = evaluate(daved, replaced(daved.facts, LANDSCAPING_KEY, inCogs));
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBeUndefined();
+  });
+
+  it("Schedule F labor hired absent or below qualified wages is a gap and does not clamp line 22 (5884-F2)", () => {
+    const lowFarm = { ...pecans, expenses: { ...pecans.expenses, laborHired: 10_000 } };
+    const run = evaluate(byar, replaced(byar.facts, PECANS_KEY, lowFarm));
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-f", LABOR)).toBe(10_000);
+  });
+
+  it("an employee fact flagged wagesCapitalized is a gap and suppresses the wage reduction (5884-F2)", () => {
+    const key = makeWorkOpportunityEmployeeFactKey("ilyena-sarrow");
+    const cap = daved.facts.map((fact) =>
+      fact.key === key
+        ? { ...fact, value: { ...(fact.value as object), wagesCapitalized: true } }
+        : fact,
+    );
+    const run = evaluate(daved, cap);
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_4))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(82_000);
+    expect(run.value("schedule-ca", CA_LINE_3_B)).toBeUndefined();
   });
 });
 
@@ -245,6 +330,74 @@ describe("the gaps and waits", () => {
     const { materiallyParticipated: _, ...unanswered } = pecans;
     const run = evaluate(byar, replaced(byar.facts, PECANS_KEY, unanswered));
     expect(run.missing("form-3800")).toContain(PECANS_KEY);
+  });
+
+  it("controlledGroup true on an employee fact is an IRC § 52(b) gap and suppresses the wage reduction (5884-F3)", () => {
+    const key = makeWorkOpportunityEmployeeFactKey("ilyena-sarrow");
+    const grouped = daved.facts.map((fact) =>
+      fact.key === key
+        ? { ...fact, value: { ...(fact.value as object), controlledGroup: true } }
+        : fact,
+    );
+    const run = evaluate(daved, grouped);
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_4))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(82_000);
+    expect(run.value("schedule-ca", CA_LINE_3_B)).toBeUndefined();
+  });
+
+  it("the same employee across two Schedule C activities is an IRC § 52(b) common-control gap (5884-F3)", () => {
+    const secondKey = makeBusinessFactKey("corrowind-nursery");
+    const nursery = { ...landscaping, name: "Corrowind Nursery", activity: "Plant nursery" };
+    const sharedEmpKey = makeWorkOpportunityEmployeeFactKey("ilyena-sarrow-nursery");
+    const sharedEmp = {
+      name: "  ilyena   sarrow ",
+      activityKey: secondKey,
+      targetedGroup: "veteran_snap" as const,
+      hoursWorked: 250,
+      firstYearWages: 3_000,
+    };
+    const run = evaluate(daved, [
+      ...daved.facts,
+      row(daved, "self_employment", secondKey, nursery),
+      row(daved, "self_employment", sharedEmpKey, sharedEmp),
+    ]);
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_4))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(82_000);
+    expect(run.value("schedule-ca", CA_LINE_3_B)).toBeUndefined();
+  });
+
+  it("the same employee with under 120 hours at each of two activities still triggers the IRC § 52(b) gap (5884-F3)", () => {
+    const secondKey = makeBusinessFactKey("corrowind-nursery");
+    const nursery = { ...landscaping, name: "Corrowind Nursery", activity: "Plant nursery" };
+    const facts = [
+      ...daved.facts.filter((fact) => !isEmployee(fact)),
+      row(daved, "self_employment", secondKey, nursery),
+      row(daved, "self_employment", makeWorkOpportunityEmployeeFactKey("shared-a"), {
+        name: "Maren Solis",
+        activityKey: LANDSCAPING_KEY,
+        targetedGroup: "snap",
+        hoursWorked: 80,
+        firstYearWages: 2_000,
+      }),
+      row(daved, "self_employment", makeWorkOpportunityEmployeeFactKey("shared-b"), {
+        name: "Maren Solis",
+        activityKey: secondKey,
+        targetedGroup: "snap",
+        hoursWorked: 80,
+        firstYearWages: 2_000,
+      }),
+    ];
+    const run = evaluate(daved, facts);
+    expect(run.files("form-5884")).toBe(true);
+    expect(isGap(run.field("form-5884", LINE_2))).toBe(true);
+    expect(isGap(run.field("form-3800", ROW_4B))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(82_000);
   });
 });
 

@@ -43,8 +43,12 @@ const TAX_YEAR = "2025";
  * starting with the later of (a) the month the intangibles were acquired, or
  * (b) the month the trade or business ... begins" (irs-4562-inst-2025::sec::line-42::b07):
  * Form 4562 line 42 with code section 197. The business buys a going business,
- * so both months are the month of the purchase. Classes VI and VII are section
- * 197 intangibles (irs-8594-inst-2025::sec::when-to-file::b05, ::b07).
+ * so both months are the month of the purchase unless the fact states a later
+ * start (businessBeganOn). Class VI holds section 197 intangibles; Class VII
+ * holds goodwill and going concern value "whether or not [they qualify] as a
+ * section 197 intangible" (irs-8594-inst-2025::sec::when-to-file::b05, ::b07):
+ * the part the anti-churning rules exclude (antiChurningExcluded,
+ * usc-26-2025::sec::s197::f-9-A) is not amortized.
  */
 export const SECTION_197_MONTHS = 180;
 export const SECTION_197_CODE = "197";
@@ -120,6 +124,17 @@ const STATED_DEPRECIATION_GAP =
 const STATED_TWICE_GAP =
   "Form 8594 (the purchaser): the business states its own section 197 amortization beginning on the date of sale, and Classes VI and VII of Form 8594 give the same cost; the allocation would be counted twice.";
 
+const EXCLUDED_ABOVE_ALLOCATION =
+  "Form 8594 (the purchaser): the amount the anti-churning rules exclude from amortization is more than the Classes VI and VII allocation, so the fact cannot be right; Cade asks for it again.";
+
+/* "The later of (a) the month the intangibles were acquired, or (b) the month the trade or business ... begins" (line-42::b07). */
+function amortizationStart(fact: AssetAcquisitionFact["value"]): string {
+  const began = fact.businessBeganOn;
+  return began !== undefined && began.slice(0, 7) > fact.dateOfSale.slice(0, 7)
+    ? began
+    : fact.dateOfSale;
+}
+
 /* What one purchaser statement does to its business: a line 42 cost, a gap, or nothing. */
 function purchaserEffect(statement: Form8594Statement) {
   if (statement.gap !== undefined) return { gap: `Form 8594: ${statement.gap}` };
@@ -129,11 +144,16 @@ function purchaserEffect(statement: Form8594Statement) {
     return anyIn(amounts, ["IV", "V", "VI", "VII"]) ? { gap: LATER_CHANGE_GAP } : {};
   }
   if (anyIn(amounts, ["IV", "V"])) return { gap: BASIS_GAP };
-  const intangibles = sum(amounts.VI, amounts.VII);
+  const allocated = sum(amounts.VI, amounts.VII);
+  const excluded = statement.fact.antiChurningExcluded;
+  /* The answer waits (resolveInfo.ts asks the fact again), as the business does: no cost yet. */
+  if (allocated > 0 && excluded === undefined) return {};
+  if (excluded !== undefined && excluded > allocated) return { gap: EXCLUDED_ABOVE_ALLOCATION };
+  const intangibles = allocated - (excluded ?? 0);
   if (intangibles <= 0) return {};
   const cost: AmortizedCost = {
     description: INTANGIBLES_DESCRIPTION,
-    beginsOn: statement.fact.dateOfSale,
+    beginsOn: amortizationStart(statement.fact),
     amount: intangibles,
     codeSection: SECTION_197_CODE,
     periodMonths: SECTION_197_MONTHS,
@@ -203,18 +223,53 @@ export function withAssetAcquisitions<T extends { key: string; value: BusinessFa
 }
 
 /*
- * The seller's statements whose classes II to VII hold an amount (Class I, the
- * cash, has no gain), and the gap Form 4797 carries for them; undefined with none.
+ * A purchaser's supplemental statement whose Class II or III change reaches
+ * an asset already disposed of: "any amount allocated to that asset by the
+ * purchaser must be properly taken into account under principles of tax law
+ * applicable when part of the cost of an asset (not previously reflected in
+ * its basis) is paid after the asset has been disposed of"
+ * (irs-8594-inst-2025::sec::when-to-file::b10, ::b11; 26 CFR 1.338-7(d)): a
+ * 2025 gain, loss or income item whose character follows the earlier
+ * disposition (1.338-7(e), Example 1: a capital loss for stock sold).
+ * Classes IV to VII are LATER_CHANGE_GAP on the business's line 13.
+ */
+function purchaserDisposedChange(statement: Form8594Statement): boolean {
+  const { fact } = statement;
+  const amounts = statement.supplemental?.classChange;
+  return (
+    fact.role === "purchaser" &&
+    amounts !== undefined &&
+    !anyIn(amounts, ["IV", "V", "VI", "VII"]) &&
+    anyIn(amounts, ["II", "III"]) &&
+    fact.supplemental?.disposedBeforeChange === true
+  );
+}
+
+function sellerSold(statement: Form8594Statement): boolean {
+  if (statement.fact.role !== "seller") return false;
+  const amounts = classAmounts(statement);
+  return amounts === undefined || anyIn(amounts, ["II", "III", "IV", "V", "VI", "VII"]);
+}
+
+const partyNames = (statements: Form8594Statement[]) =>
+  statements.map((each) => each.fact.otherParty.name).join(", ");
+
+/*
+ * The statements that put an amount on a disposition line of the 2025 return
+ * (Form 4797, Form 8949 or Schedule C), and the gap Form 4797 carries for
+ * them; undefined with none. The seller's classes II to VII hold the amount
+ * realized for each asset (Class I, the cash, has no gain); a purchaser's
+ * later change to an asset already disposed of is the second kind.
  */
 export function sellerSaleGap(facts: ReadonlyArray<FactRow>) {
-  const sold = form8594Statements(facts).statements.filter((statement) => {
-    if (statement.fact.role !== "seller") return false;
-    const amounts = classAmounts(statement);
-    return amounts === undefined || anyIn(amounts, ["II", "III", "IV", "V", "VI", "VII"]);
-  });
-  if (sold.length === 0) return undefined;
+  const statements = form8594Statements(facts).statements;
+  const sold = statements.filter(sellerSold);
+  const disposed = statements.filter(purchaserDisposedChange);
+  if (sold.length === 0 && disposed.length === 0) return undefined;
+  const sellerGap = `Form 8594 (the seller): the allocation is the amount realized for each asset of the business sold (irs-8594-inst-2025::sec::when-to-file::b07), reported asset by asset on Form 4797, Form 8949 or Schedule C, and the engine does not carry a class total to them (${partyNames(sold)}).`;
+  const purchaserGap = `Form 8594 Part III (the purchaser): the Class II or III change reaches an asset disposed of before it, so its part is a 2025 gain, loss or income item whose character follows the earlier disposition (irs-8594-inst-2025::sec::when-to-file::b10, ::b11; 26 CFR 1.338-7(d)), and the engine does not figure it (${partyNames(disposed)}).`;
   return {
-    keys: sold.map((statement) => statement.key),
-    gap: `Form 8594 (the seller): the allocation is the amount realized for each asset of the business sold (irs-8594-inst-2025::sec::when-to-file::b07), reported asset by asset on Form 4797, Form 8949 or Schedule C, and the engine does not carry a class total to them (${sold.map((each) => each.fact.otherParty.name).join(", ")}).`,
+    keys: [...sold, ...disposed].map((statement) => statement.key),
+    gap: sold.length > 0 ? sellerGap : purchaserGap,
   };
 }

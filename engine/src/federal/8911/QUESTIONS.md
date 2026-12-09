@@ -4,20 +4,20 @@ The instructions have no example with numbers. Two IRS publications do (`.scratc
 
 ## Confidence by field group
 
-| Fields | Confidence |
-| --- | --- |
-| Item A (count of properties) | Own reading (item 9) |
-| Schedule A lines 8–16, Form 8911 line 1 | Published example with numbers (Pub. 6029); 6% rate a stated rule |
-| Line 2 (K-1 code AO) | Stated rule (line-2::b01) |
-| Line 3 | Stated rule (the form's arithmetic); 0 when the form leaves (item 3) |
-| Schedule A lines 17–21, Form 8911 line 4 | Published example with numbers (Pub. 6027) |
-| Lines 5, 6a, 6c, 7, 9, 10 | Stated rule (the blank form) |
-| Line 6b | Stated rule (line-6b::b01), with item 1 |
-| Line 8 | Stated rule, with a decision (docs/rule-decisions.md row A1) |
-| Schedule 3 line 6j | Stated rule (irs-1040-inst-2025::sec::line-6j::b01) |
-| Header (name, SSN) | Stated rule |
+| Fields                                   | Confidence                                                           |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| Item A (count of properties)             | Own reading (item 9)                                                 |
+| Schedule A lines 8–16, Form 8911 line 1  | Published example with numbers (Pub. 6029); 6% rate a stated rule    |
+| Line 2 (K-1 code AO)                     | Stated rule (line-2::b01)                                            |
+| Line 3                                   | Stated rule (the form's arithmetic); 0 when the form leaves (item 3) |
+| Schedule A lines 17–21, Form 8911 line 4 | Published example with numbers (Pub. 6027)                           |
+| Lines 5, 6a, 6c, 7, 9, 10                | Stated rule (the blank form)                                         |
+| Line 6b                                  | Stated rule (line-6b::b01), with item 1                              |
+| Line 8                                   | Stated rule, with a decision (docs/rule-decisions.md row A1)         |
+| Schedule 3 line 6j                       | Stated rule (irs-1040-inst-2025::sec::line-6j::b01)                  |
+| Header (name, SSN)                       | Stated rule                                                          |
 
-No field of the form is unsupported in general. These cases are gaps (unsupported with a reason): line 8 when Form 6251 does not file by decision, or when Form 1116 files; lines 5–10 when a credit that line 6b adds is a gap; lines 5–10 when the foreign tax credit is a gap. The business credit on line 3 is figured and reaches Form 3800 line 1s, then Schedule 3 line 6a through the Form 3800 limit.
+No field of the form is unsupported in general. These cases are gaps (unsupported with a reason): line 8 when Form 6251 does not file by decision; lines 5–10 when a credit that line 6b adds is a gap; lines 5–10 when the foreign tax credit is a gap; Part I (and Part II when applicable) when a Schedule A claims the section 30C(e)(2) seller exception (`ownerName`/`ownerTin` set); Part I when a Schedule A section 179 deduction conflicts with Form 4562, is reduced by Form 4562 Part I limits, or is claimed with 50% or less business use. When Form 1116 files, line 8 subtracts the AMT foreign tax credit figured by Form 6251 (`6251/amtForeignTaxCredit.ts`). The business credit on line 3 is figured and reaches Form 3800 line 1s (guarded when a Schedule A states a `registrationNumber` for a section 6418 transfer/EPE), then Schedule 3 line 6a through the Form 3800 limit.
 
 ## Two texts conflict
 
@@ -38,18 +38,17 @@ No field of the form is unsupported in general. These cases are gaps (unsupporte
 ### 3. The form leaves the return with no credit
 
 - Text: lines 7 and 9: "If zero or less, enter -0- and stop here; do not file this form unless you are claiming a credit on line 3."
-- Done for Form 8911: the form names line 3 and Schedule 3 line 6j in `filesOnlyWithAmountOn`. With no business part, line 3 is blank while line 10 holds a credit or waits, and 0 when the personal part ends with none, so the form leaves.
-- Not now for Schedule 3, Form 6251 and Schedule A (Form 8911): their resolvers cannot see the tax, so they still file from the facts (KNOWN GAP, as for Form 8936; Schedule A QUESTIONS.md item 17). A fix is a resolver that reads computed lines, which no form has yet. No dollars.
+- Done for Form 8911 and Schedule A (Form 8911): Form 8911 names line 3 and Schedule 3 line 6j in `filesOnlyWithAmountOn`, and Schedule A declares `filesOnlyWith: "form-8911"` (`8911-schedule-a/bindings.ts`), so Schedule A leaves the return whenever Form 8911 leaves with no credit. With no business part, line 3 is blank while line 10 holds a credit or waits, and 0 when the personal part ends with none, so both forms leave.
+- Not now for Schedule 3 and Form 6251: their resolvers cannot see the tax, so they still file from the facts (KNOWN GAP, as for Form 8936). No dollars.
 
 ### 4. Line 6b credits the engine cannot figure
 
-- Lines 5–10 are unsupported while Form 5695 (line 5a), Form 8834 (6i) or Form 8978 (6l) files, or while another credit line 6b adds is a gap (Form 8859, line 6h, through its own gap helper). The total would leave a credit out.
-- Not now: each gap closes when that form gets rules. Form 8801 line 22 uses the same list.
+- Done for Form 5695 (line 5a, `5695/receivers.ts`), Form 8834 (line 6i, `8834/credit.ts`), and Form 8978 (line 6l, `8978/receivers.ts`): each now computes its credit, and `otherCreditsGap` (`credit.ts`) blocks lines 5–10 only when a credit line 6b adds is itself an engine gap.
 
 ### 5. Section 179 on line 11
 
 - Text: "Enter any section 179 expense deduction you took for the property from Part I of Form 4562" (line-11::b01).
-- Not now: the property fact states it, and the engine does not check it against Form 4562, because no Form 4562 fact names the charger. Dollars: yes, when the two differ.
+- Done: when `depreciationAsset` links the property to a 2025 Form 4562 asset, line 11 derives from and cross-checks against the asset's allowed Form 4562 Part I section 179 election (`4562/refuelingSection179.ts`, `8911-schedule-a/schedules.ts`, `4562/creditBasis.ts`), emitting a gap on mismatch or when Form 4562 Part I limits reduce the allowable deduction; stating `section179Deduction > 0` with 50% or less business use is also guarded as a gap.
 
 ### 6. Line 9 for a change of use
 
@@ -102,9 +101,9 @@ A blind preparer filled 15 cases from the blank Form 8911 and its instructions. 
 ### Proposals for a discussion
 
 - **Print Schedule A (Form 8911).** Done: `form-8911-schedule-a` prints one copy for each property (`federal/8911-schedule-a/`), and Form 8911 reads its lines from the schedules.
-- **Basis reduction.** Done (law audit 4562-F29, 2026-12-03): the property fact names its Form 4562 asset (`depreciationAsset`: the business or rental fact and the asset's description, or "none"), and Form 4562 lowers that asset's basis by line 16, the credit of the business part (`federal/4562/creditBasis.ts`; section 30C(e)(1)). A property that names no asset while the return has a 2025 asset makes Form 4562 ask for the property fact. Line 21 lowers the basis of the personal part, which no form depreciates.
-- **Recapture.** Before: "If the property no longer qualifies ... you may have to recapture" (basis-reduction::b01; Schedule 2 line 1y "ARPCR"), and no fact holds a recapture. After: a new fact kind and a Schedule 2 line 1y rule add it.
-- **The K-1 credit's route.** Before: line 2 reads the K-1 fact's code AO box, and the pass-through layer has no route for a credit item, so such a K-1 still makes Schedule E line 41 unsupported. After: routes by the item's detail (the credit's name) let a credit reach its form.
+- **Basis reduction.** Done (law audit 4562-F29, 2026-12-03; updated for 8911-F3): the property fact names its Form 4562 asset (`depreciationAsset`: the business or rental fact and the asset's description, or "none"), and Form 4562 lowers that asset's basis by line 16, the credit of the business part (`federal/4562/creditBasis.ts`; section 30C(e)(1)). A property that elects out under IRC § 30C(e)(4) (`electOut: true`) files no Schedule A and takes no basis reduction; declining Form 8911 or Schedule A by decision while a claiming property reduces a Form 4562 asset's basis sets a conflict gap on `creditBasis.gap` (`8911/declined.ts`). A property that names no asset while the return has a 2025 asset makes Form 4562 ask for the property fact. Line 21 lowers the basis of the personal part, which no form depreciates.
+- **Recapture.** Done: Form 4255 line 2b (`facts/kinds/creditRecapture.ts`, `4255/schedule2.ts`) models stated Form 8911 recapture onto Schedule 2 line 1y as `"ARPCR"`.
+- **The K-1 credit's route.** Done: the pass-through layer (`passThrough/partnershipBoxes.ts`, `passThrough/sCorporationBoxes.ts`, `3800/k1Credits.ts`) routes K-1 code AO (`refueling_property`) directly to Form 3800 Part III line 1s without blocking Schedule E line 41.
 
 ## Second opinions
 

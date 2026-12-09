@@ -6,10 +6,12 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeCreditCarryoverFactKey,
   makeGeneralBusinessCreditFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
   makeTrustK1FactKey,
+  type CreditCarryoverFactValue,
   type GeneralBusinessCreditFactValue,
   type K1HoldingFactValue,
   type PartnershipK1FactValue,
@@ -253,5 +255,20 @@ describe("Form 6478: no facts, nothing changes", () => {
     expect(run.value("form-3800", FORM_3800_4C)).toBeUndefined();
     // The tax before credits (README hand check), with no credit taken off.
     expect(run.value("form-1040", "line.22")).toBe(13026);
+  });
+
+  it("expired 2007 nonpassive Form 6478 carryforward on Form 3800 line 4c is a gap (6478-F1)", () => {
+    const expired: CreditCarryoverFactValue = {
+      sourceForm: "6478",
+      line: "4c",
+      originYear: 2007,
+      amount: 1000,
+      passive: false,
+    };
+    const run = evaluate([
+      ...base.facts,
+      row("other", makeCreditCarryoverFactKey("biofuel-2007"), expired),
+    ]);
+    expect(isGap(run.field("form-3800", "6.part4.4c_form_6478_col_f"))).toBe(true);
   });
 });

@@ -6,9 +6,11 @@
  * whose construction began before 2025 and that was placed in service in 2025
  * fits both Form 8835 (section 45) and Form 7211 (section 45Y), so the facts
  * can state it on both. The engine does not pick one: when a Form 8835
- * facility and a Form 7211 facility have the same address, coordinates or
- * registration number (the test each form uses for a Form 3468 property),
- * the credit of each is a gap.
+ * facility and a Form 7211 facility have the same normalized address,
+ * 6-decimal-rounded coordinates, or registration number (the OR-based
+ * location and registration test Form 8835 also uses for Form 3468 properties,
+ * where Form 8835 additionally guards when neither location pair proves them
+ * distinct), the credit of each is a gap.
  */
 
 import {
@@ -17,33 +19,144 @@ import {
   type CleanElectricityFacilityFactValue,
   type RenewableElectricityFacilityFactValue,
 } from "../facts/index.js";
+import { roundToPlaces } from "../money.js";
 import type { ResolverInputs } from "../resolverInputs.js";
 
 export const BOTH_PRODUCTION_CREDITS_GAP =
   "A Form 8835 facility and a Form 7211 facility have the same address, coordinates or registration number, and a facility cannot take the section 45Y credit and the section 45 credit (irs-7211-inst-2025::sec::how-to-claim-the-credit::b01): state only one of them.";
 
+const COORDINATE_PLACES = 6;
+
+const STREET_ABBREVIATIONS: Record<string, string> = {
+  alley: "aly",
+  aly: "aly",
+  avenue: "ave",
+  av: "ave",
+  ave: "ave",
+  boulevard: "blvd",
+  blvd: "blvd",
+  building: "bldg",
+  bldg: "bldg",
+  circle: "cir",
+  cir: "cir",
+  court: "ct",
+  ct: "ct",
+  drive: "dr",
+  dr: "dr",
+  east: "e",
+  expressway: "expy",
+  expy: "expy",
+  floor: "fl",
+  flr: "fl",
+  fl: "fl",
+  freeway: "fwy",
+  fwy: "fwy",
+  highway: "hwy",
+  hwy: "hwy",
+  lane: "ln",
+  ln: "ln",
+  north: "n",
+  northeast: "ne",
+  northwest: "nw",
+  parkway: "pkwy",
+  pkwy: "pkwy",
+  place: "pl",
+  pl: "pl",
+  point: "pt",
+  pt: "pt",
+  road: "rd",
+  rd: "rd",
+  room: "rm",
+  rm: "rm",
+  south: "s",
+  southeast: "se",
+  southwest: "sw",
+  square: "sq",
+  sq: "sq",
+  street: "st",
+  str: "st",
+  st: "st",
+  suite: "ste",
+  ste: "ste",
+  terrace: "ter",
+  terr: "ter",
+  ter: "ter",
+  trail: "trl",
+  trl: "trl",
+  turnpike: "tpke",
+  tpke: "tpke",
+  west: "w",
+  crossing: "xing",
+  xing: "xing",
+};
+
 interface FacilityPlace {
   address?: string;
   coordinates?: { latitude: number; longitude: number };
-  registrationNumbers: string[];
+  registrationNumbers: ReadonlyArray<string | undefined>;
 }
 
-const normalized = (text: string) => text.trim().toLowerCase();
+/* An address normalized for case, punctuation, whitespace, and common street abbreviations. */
+export const addressWords = (address: string): string =>
+  address
+    .toLowerCase()
+    .replace(/[.'’]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => STREET_ABBREVIATIONS[word] ?? word)
+    .join(" ");
 
-const sameText = (left: string | undefined, right: string | undefined) =>
-  left !== undefined && right !== undefined && normalized(left) === normalized(right);
+export function sameAddressPair(
+  first: string | undefined,
+  second: string | undefined,
+): boolean | undefined {
+  if (first === undefined || second === undefined) return undefined;
+  const left = addressWords(first);
+  const right = addressWords(second);
+  if (left === "" || right === "") return undefined;
+  return left === right;
+}
+
+const sameDegrees = (first: number, second: number): boolean =>
+  roundToPlaces(first, COORDINATE_PLACES) === roundToPlaces(second, COORDINATE_PLACES);
+
+export function sameCoordinates(
+  first: { latitude: number; longitude: number } | undefined,
+  second: { latitude: number; longitude: number } | undefined,
+): boolean | undefined {
+  if (first === undefined || second === undefined) return undefined;
+  return (
+    sameDegrees(first.latitude, second.latitude) && sameDegrees(first.longitude, second.longitude)
+  );
+}
+
+const normalizedCode = (text: string | undefined): string | undefined => {
+  const trimmed = text?.trim().toLowerCase();
+  return trimmed ? trimmed : undefined;
+};
+
+export function sameRegistrationNumbers(
+  left: ReadonlyArray<string | undefined>,
+  right: ReadonlyArray<string | undefined>,
+): boolean {
+  const rightSet = new Set(
+    right.map(normalizedCode).filter((code): code is string => code !== undefined),
+  );
+  if (rightSet.size === 0) return false;
+  return left.some((code) => {
+    const clean = normalizedCode(code);
+    return clean !== undefined && rightSet.has(clean);
+  });
+}
 
 function samePlace(here: FacilityPlace, there: FacilityPlace): boolean {
-  const [mine, theirs] = [here.coordinates, there.coordinates];
-  const sameCoordinates =
-    mine !== undefined &&
-    theirs !== undefined &&
-    mine.latitude === theirs.latitude &&
-    mine.longitude === theirs.longitude;
-  const sameRegistration = here.registrationNumbers.some((number) =>
-    there.registrationNumbers.some((other) => sameText(number, other)),
+  return (
+    sameCoordinates(here.coordinates, there.coordinates) === true ||
+    sameRegistrationNumbers(here.registrationNumbers, there.registrationNumbers) ||
+    sameAddressPair(here.address, there.address) === true
   );
-  return sameCoordinates || sameRegistration || sameText(here.address, there.address);
 }
 
 const renewablePlace = (value: RenewableElectricityFacilityFactValue): FacilityPlace => ({

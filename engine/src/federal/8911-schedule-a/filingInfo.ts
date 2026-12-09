@@ -11,6 +11,10 @@ export interface RefuelingScheduleA {
   amountsWait: boolean;
   /* A Part I answer waits: the location (line 3), the date construction began (line 4) or the GEOID (line 6b). */
   detailsWait: boolean;
+  /* Why line 11 (section 179) cannot be figured: <=50% business use, conflict with Form 4562, or Part I limits. */
+  section179Gap?: string;
+  /* Extra fact keys waited on (e.g., the linked Form 4562 activity when section 179 business income waits). */
+  waitingKeys?: string[];
 }
 
 export interface Form8911ScheduleAFilingInfo extends BaseFilingInfo {

@@ -47,7 +47,12 @@ export type MethodLines = Partial<Record<EtiAlternativeLine, number>>;
 export interface PartIVAmounts {
   alternativeLine?: EtiAlternativeLine;
   reduction?: number;
+  /* Combined Schedule A (Form 5713) international boycott factor when the return has a boycott agreement. */
+  boycottFactor?: number;
 }
+
+const AMBIGUOUS_BOYCOTT_REDUCTION = (boycott: number, stated: number) =>
+  `Form 8873 states a line 50 boycott/bribes reduction of $${stated} alongside a Schedule A/C (Form 5713) international boycott reduction of $${boycott} (irs-5713-schc-form-2025::sec::face-page-2::b01); the engine cannot tell whether the stated amount already includes the boycott reduction or represents only illegal bribes or kickbacks.`;
 
 /* Lines 37–44 (face-part-iv::b01). */
 function methodBase(part2: PartIILines) {
@@ -121,9 +126,28 @@ export function partIVLines(
   const line45 = line45Of(methods, amounts.alternativeLine);
   if (typeof line45 === "string") return line45;
   const leasingMethod = base.line44 === line45;
-  const reduction = roundDollars(amounts.reduction) ?? 0;
-  if (reduction <= 0) return { ...base, line45, line52: line45, leasingMethod };
-  return { ...base, line45, leasingMethod, ...withReduction(base, part2, line45, reduction) };
+  const statedReduction = roundDollars(amounts.reduction) ?? 0;
+  if (amounts.boycottFactor === undefined) {
+    if (statedReduction <= 0) return { ...base, line45, line52: line45, leasingMethod };
+    return {
+      ...base,
+      line45,
+      leasingMethod,
+      ...withReduction(base, part2, line45, statedReduction),
+    };
+  }
+  const line46 = thousandthsOf(line45, leasingMethod ? sum(base.line43) : base.line37);
+  const line47 = sum(leasingMethod ? part2.line19b : part2.line19a);
+  const line48 = timesThousandths(line47, line46);
+  const line49 = line45 + line48;
+  const boycottReduction = roundDollars(line49 * amounts.boycottFactor);
+  if (boycottReduction > 0 && statedReduction > 0) {
+    return AMBIGUOUS_BOYCOTT_REDUCTION(boycottReduction, statedReduction);
+  }
+  const line50 = boycottReduction > 0 ? boycottReduction : statedReduction;
+  const line51 = line49 - line50;
+  const line52 = line51 > 0 ? line51 - line48 : undefined;
+  return { ...base, line45, leasingMethod, line46, line47, line48, line49, line50, line51, line52 };
 }
 
 /* What line 52 puts on the schedule: the exclusion above 0 (QUESTIONS.md, a line 52 below 0). */

@@ -143,17 +143,38 @@ export function partIIIColumnOf(
  * buildings, figure the credit separately for each building",
  * ca-3521-inst-2025::sec::c-basis::b01). Part III's line 20 counts only for a
  * building whose basis decreased ("Use Part III only if the eligible basis
- * decreased", ::part-iii-basis-recomputations::b01). Undefined with no amount.
+ * decreased", ::part-iii-basis-recomputations::b01), and never stands alone
+ * without a CTCAC 3521A certificate or taxpayer certification
+ * (ca-rtc-2025::sec::s17058::b-2-A, ::b-2-C-i). Claiming via taxpayer
+ * certification without a CTCAC 3521A certificate requires and is capped by
+ * the preliminary-reservation limit (::b-2-C-i;
+ * ca-3521-inst-2025::sec::b-ca-and-federal-differences::b02).
  */
 export function buildingCreditOf(amounts: {
   certificate?: number;
   taxpayerCertification?: number;
+  preliminaryReservationCap?: number;
   line20?: number;
 }): number | undefined {
-  const stated = [amounts.certificate, amounts.taxpayerCertification, amounts.line20].filter(
+  if (amounts.certificate === undefined && amounts.taxpayerCertification === undefined) {
+    return undefined;
+  }
+  if (
+    amounts.certificate === undefined &&
+    amounts.taxpayerCertification !== undefined &&
+    amounts.preliminaryReservationCap === undefined
+  ) {
+    return undefined;
+  }
+  const certified =
+    amounts.taxpayerCertification === undefined
+      ? undefined
+      : amounts.preliminaryReservationCap === undefined
+        ? amounts.taxpayerCertification
+        : Math.min(amounts.taxpayerCertification, amounts.preliminaryReservationCap);
+  const stated = [amounts.certificate, certified, amounts.line20].filter(
     (amount): amount is number => amount !== undefined,
   );
-  if (stated.length === 0) return undefined;
   return roundDollars(atLeast(0, Math.min(...stated)));
 }
 

@@ -44,7 +44,9 @@ export function researchCreditSources(inputs: ResolverInputs): {
     return { sources: [], missing: [] };
   }
   const { fact, business } = research;
-  const line = isEligibleSmallBusiness(fact.grossReceiptsPriorYears)
+  const line = isEligibleSmallBusiness(
+    fact.section448cGrossReceiptsPriorYears ?? fact.grossReceiptsPriorYears,
+  )
     ? SMALL_BUSINESS_LINE
     : OTHER_LINE;
   const statedTwice = getGeneralBusinessCreditFacts(inputs.facts).some(

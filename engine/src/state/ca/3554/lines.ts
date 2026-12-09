@@ -95,6 +95,14 @@ export const EXCLUDED_CODES = [
   "722410",
 ] as const;
 
+/*
+ * FTB 3554 PBA chart roll-up codes that combine an excluded NAICS code
+ * (561320 Temporary Help, 711110 Theater Companies and Dinner Theaters,
+ * 713210 Casinos; R&TC 17053.73(b)(14)(C)(i), (iii), (iv)) with non-excluded
+ * industries (e.g., 561311, 711130, 713290).
+ */
+export const EXCLUDED_ROLLUP_PBA_CODES = ["561300", "711100", "713200"] as const;
+
 /* A ratio of the form, to four decimal places. */
 export const toFourPlaces = (value: number): number => roundToPlaces(value, DECIMAL_PLACES);
 

@@ -1,4 +1,10 @@
-import { getCloserConnectionFacts, type CloserConnectionFact } from "../../facts/index.js";
+import {
+  expatriationGeneral,
+  getCloserConnectionFacts,
+  type CloserConnectionFact,
+  type CloserConnectionOwner,
+  type ExpatriationGeneralValue,
+} from "../../facts/index.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -9,6 +15,39 @@ import type { Form8840FilingInfo, Form8840Sending } from "./filingInfo.js";
 import { claimOutcome } from "./lines.js";
 
 const FEDERAL_RETURN_KEY = "decisions.scope.must_file_federal";
+const TAX_YEAR = 2025;
+
+const yearOf = (date: string | undefined): number | undefined => {
+  if (typeof date !== "string" || date.length < 4) return undefined;
+  const year = Number(date.slice(0, 4));
+  return Number.isInteger(year) ? year : undefined;
+};
+
+/*
+ * IRC § 7701(b)(1)(A)(i) and 26 CFR § 301.7701(b)-1(b)(1): a lawful permanent
+ * resident at any time during 2025 is a resident alien and not eligible for
+ * Form 8840 (irs-8840-form-2025::sec::general-instructions::b01). Checks any
+ * Form 8854 expatriation.general fact for this owner whose LPR status overlaps 2025.
+ */
+function wasLprInTaxYear(
+  general: ExpatriationGeneralValue | undefined,
+  owner: CloserConnectionOwner,
+): boolean {
+  if (general === undefined || (general.person ?? "taxpayer") !== owner) return false;
+  const isLprRecord =
+    general.status === "long_term_resident" ||
+    general.status === "long_term_resident_treaty" ||
+    general.lawfulPermanentResidentDate !== undefined;
+  if (!isLprRecord) return false;
+  const startYear = yearOf(general.lawfulPermanentResidentDate);
+  if (startYear !== undefined && startYear > TAX_YEAR) return false;
+  const endYears = [
+    yearOf(general.permanentResidenceEndedByOrderDate),
+    yearOf(general.greenCardRelinquishedDate),
+    yearOf(general.expatriationDate),
+  ].filter((year): year is number => year !== undefined);
+  return endYears.length === 0 || endYears.some((year) => year >= TAX_YEAR);
+}
 
 const NO_CLAIM =
   "Form 8840 files by decision, but no closer connection fact states the claim it makes.";
@@ -59,7 +98,15 @@ export function resolve8840Info(inputs: ResolverInputs): Form8840FilingInfo {
   const claims = getCloserConnectionFacts(inputs.facts).filter(
     (claim) => claim.owner === "taxpayer" || joint || sending === "by_itself",
   );
-  const filing = claims.filter((claim) => claimOutcome(claim.value).files);
+  const general = expatriationGeneral(inputs.facts);
+  const filing = claims.filter(
+    (claim) =>
+      claimOutcome(
+        wasLprInTaxYear(general, claim.owner)
+          ? { ...claim.value, lawfulPermanentResident: true }
+          : claim.value,
+      ).files,
+  );
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8840",
     fallbacks: [

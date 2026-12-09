@@ -16,37 +16,37 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-8858-schedule-m": {
     engineFields: {
       // Line 3, column (c) — Compensation received for certain services
-      "form-8858-schedule-m.0.line.3_col_c": 120000,
+      "form-8858-schedule-m.0.line.3_col_c": 120060,
       // Line 4, column (c) — Commissions received
-      "form-8858-schedule-m.0.line.4_col_c": 3004,
+      "form-8858-schedule-m.0.line.4_col_c": 3006,
       // Line 5, column (c) — Rents, royalties, and license fees received
-      "form-8858-schedule-m.0.line.5_col_c": 40000,
+      "form-8858-schedule-m.0.line.5_col_c": 40020,
       // Line 7, column (c) — Interest received
-      "form-8858-schedule-m.0.line.7_col_c": 2000,
+      "form-8858-schedule-m.0.line.7_col_c": 2001,
       // Line 8, column (c) — Loan guarantee fees received
-      "form-8858-schedule-m.0.line.8_col_c": 1000,
+      "form-8858-schedule-m.0.line.8_col_c": 1001,
       // Line 9, column (c) — Other
-      "form-8858-schedule-m.0.line.9_col_c": 1788,
+      "form-8858-schedule-m.0.line.9_col_c": 1789,
       // Line 10, column (c) — Add lines 1 through 9
-      "form-8858-schedule-m.0.line.10_col_c": 167792,
+      "form-8858-schedule-m.0.line.10_col_c": 167877,
       // Line 12, column (c) — Purchases of tangible property other than inventory
-      "form-8858-schedule-m.0.line.12_col_c": 2400,
+      "form-8858-schedule-m.0.line.12_col_c": 2401,
       // Line 14, column (c) — Compensation paid for certain services
-      "form-8858-schedule-m.0.line.14_col_c": 20000,
+      "form-8858-schedule-m.0.line.14_col_c": 20010,
       // Line 15, column (c) — Commissions paid
-      "form-8858-schedule-m.0.line.15_col_c": 5000,
+      "form-8858-schedule-m.0.line.15_col_c": 5003,
       // Line 16, column (c) — Rents, royalties, and license fees paid
-      "form-8858-schedule-m.0.line.16_col_c": 12000,
+      "form-8858-schedule-m.0.line.16_col_c": 12006,
       // Line 17, column (c) — Interest paid
-      "form-8858-schedule-m.0.line.17_col_c": 1000,
+      "form-8858-schedule-m.0.line.17_col_c": 1001,
       // Line 18, column (c) — Loan guarantee fees paid
       "form-8858-schedule-m.0.line.18_col_c": 500,
       // Line 19, column (c) — Add lines 11 through 18
-      "form-8858-schedule-m.0.line.19_col_c": 40900,
+      "form-8858-schedule-m.0.line.19_col_c": 40921,
       // Line 20, column (c) — Amounts borrowed
-      "form-8858-schedule-m.0.line.20_col_c": 30000,
+      "form-8858-schedule-m.0.line.20_col_c": 30015,
       // Line 21, column (c) — Amounts loaned
-      "form-8858-schedule-m.0.line.21_col_c": 50000,
+      "form-8858-schedule-m.0.line.21_col_c": 50025,
     },
     renderedText: {
       "form-8858-schedule-m.0.header.1_filer_name": "Catalyn Ferrisdale",
@@ -55,7 +55,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8858-schedule-m.0.header.5_fde_fb_reference_id": "FERRISDALE2019",
       "form-8858-schedule-m.0.header.6_tax_owner_name": "Catalyn Ferrisdale",
       "form-8858-schedule-m.0.header.7_tax_owner_us_identifying_number": "400-00-8859",
-      "form-8858-schedule-m.0.header.8_functional_currency_exchange_rate": "CAD 1.3980",
+      "form-8858-schedule-m.0.header.8_functional_currency_exchange_rate": "CAD 1.3973",
     },
     // A U.S. tax owner's column (b) is blank when the filer is the tax owner (schedule-m-form::b04).
     renderedBlank: ["form-8858-schedule-m.0.line.3_col_b", "form-8858-schedule-m.0.line.10_col_b"],
@@ -66,35 +66,35 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule C, line 5, Functional currency — Interest
       "form-8858.1.sched_c.5_col_functional_currency": 2796,
       // Schedule C, line 5, U.S. dollars — Interest
-      "form-8858.1.sched_c.5_col_us_dollars": 2000,
+      "form-8858.1.sched_c.5_col_us_dollars": 2001,
       // Schedule C, line 6, Functional currency — Gross rents, royalties, and license fees
       "form-8858.1.sched_c.6_col_functional_currency": 55920,
       // Schedule C, line 6, U.S. dollars — Gross rents, royalties, and license fees
-      "form-8858.1.sched_c.6_col_us_dollars": 40000,
+      "form-8858.1.sched_c.6_col_us_dollars": 40020,
       // Schedule C, line 7, Functional currency — Gross income from performance of services
       "form-8858.1.sched_c.7_col_functional_currency": 447360,
       // Schedule C, line 7, U.S. dollars — Gross income from performance of services
-      "form-8858.1.sched_c.7_col_us_dollars": 320000,
+      "form-8858.1.sched_c.7_col_us_dollars": 320160,
       // Schedule C, line 9, Functional currency — Other income
       "form-8858.1.sched_c.9_col_functional_currency": 8098,
       // Schedule C, line 9, U.S. dollars — Other income
-      "form-8858.1.sched_c.9_col_us_dollars": 5793,
+      "form-8858.1.sched_c.9_col_us_dollars": 5795,
       // Schedule C, line 10, Functional currency — Total income (add lines 3 through 9)
       "form-8858.1.sched_c.10_col_functional_currency": 514174,
       // Schedule C, line 10, U.S. dollars — Total income (add lines 3 through 9)
-      "form-8858.1.sched_c.10_col_us_dollars": 367793,
+      "form-8858.1.sched_c.10_col_us_dollars": 367976,
       // Schedule C, line 11, Functional currency — Total deductions (exclude income tax expense)
       "form-8858.1.sched_c.11_col_functional_currency": 252898,
       // Schedule C, line 11, U.S. dollars — Total deductions (exclude income tax expense)
-      "form-8858.1.sched_c.11_col_us_dollars": 180900,
+      "form-8858.1.sched_c.11_col_us_dollars": 180990,
       // Schedule C, line 12, Functional currency — Income tax expense
       "form-8858.1.sched_c.12_col_functional_currency": 41940,
       // Schedule C, line 12, U.S. dollars — Income tax expense
-      "form-8858.1.sched_c.12_col_us_dollars": 30000,
+      "form-8858.1.sched_c.12_col_us_dollars": 30015,
       // Schedule C, line 14, Functional currency — Net income (loss) per books
       "form-8858.1.sched_c.14_col_functional_currency": 219336,
       // Schedule C, line 14, U.S. dollars — Net income (loss) per books
-      "form-8858.1.sched_c.14_col_us_dollars": 156893,
+      "form-8858.1.sched_c.14_col_us_dollars": 156971,
       // Schedule F, line 1, column (a) — Cash and other current assets, beginning of annual accoun
       "form-8858.1.sched_f.1_col_a": 40000,
       // Schedule F, line 1, column (b) — Cash and other current assets, end of annual accounting p
@@ -128,17 +128,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 6 — Combine lines 4 and 5
       "form-8858.3.sched_h.6_combine_lines_4_and_5": 261276,
       // Line 7 — Current earnings and profits (or taxable income) in U.S. dollars (line 6 translat
-      "form-8858.3.sched_h.7_earnings_profits_us_dollars": 186893,
+      "form-8858.3.sched_h.7_earnings_profits_us_dollars": 186986,
       // Row 1, column (c) — Foreign currency
       "form-8858.3.sched_j.row_1_col_c": 41940,
       // Row 1, column (e) — U.S. dollars
-      "form-8858.3.sched_j.row_1_col_e": 30000,
+      "form-8858.3.sched_j.row_1_col_e": 30015,
       // Row 1, column (f) — Foreign branch
-      "form-8858.3.sched_j.row_1_col_f": 30000,
+      "form-8858.3.sched_j.row_1_col_f": 30015,
       // Totals, column (e) — U.S. dollars
-      "form-8858.3.sched_j.total_col_e": 30000,
+      "form-8858.3.sched_j.total_col_e": 30015,
       // Totals, column (f) — Foreign branch
-      "form-8858.3.sched_j.total_col_f": 30000,
+      "form-8858.3.sched_j.total_col_f": 30015,
     },
   },
   "schedule-c": {

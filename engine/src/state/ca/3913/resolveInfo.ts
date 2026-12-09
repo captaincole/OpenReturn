@@ -61,27 +61,31 @@ function militaryMove(move: ArmedForcesMoveFact, codeP: number | undefined): Fig
 }
 
 /*
- * A work move files when it meets the distance test and the time test is not
- * failed: "you must meet both the distance and time tests ... prior to
- * completing line 1 through line 5" (ca-3913-inst-2025::sec::non-military-members::b01);
+ * A work move files when it meets the distance test and neither the time test
+ * nor the closely-related-in-time-and-place test is failed: "you must meet both
+ * the distance and time tests ... prior to completing line 1 through line 5"
+ * and "your move must be closely related both in time and place to the start of
+ * work at your new job location" (ca-3913-inst-2025::sec::non-military-members::b01);
  * the worksheet's No: "Do not complete form FTB 3913" (distance-test-worksheet::b01).
- * Miles not stated yet: the form files and waits.
+ * Miles or unanswered tests: the form files and waits.
  */
 function qualifies(move: CaWorkMoveFact): boolean {
   const {
     milesOldHomeToNewWorkplace: miles,
     milesOldHomeToOldWorkplace,
     meetsTimeTest,
+    closelyRelatedInTimeAndPlace,
   } = move.value;
-  if (meetsTimeTest === false) return false;
+  if (meetsTimeTest === false || closelyRelatedInTimeAndPlace === false) return false;
   return typeof miles !== "number" || meetsDistanceTest(miles, milesOldHomeToOldWorkplace);
 }
 
-/* Lines 1 to 5 wait for the distance, the time test and line 4. */
+/* Lines 1 to 5 wait for the distance, the time test, time-and-place proximity, and line 4. */
 function waitsForAnswer(value: CaWorkMoveFactValue): boolean {
   return (
     typeof value.milesOldHomeToNewWorkplace !== "number" ||
     value.meetsTimeTest === undefined ||
+    value.closelyRelatedInTimeAndPlace === undefined ||
     value.employerPaidNotInWages === undefined
   );
 }
@@ -145,7 +149,7 @@ export function resolve3913Info(inputs: ResolverInputs): Form3913FilingInfo {
     explicitKey: "decisions.scope.must_file_3913",
     fallbacks: [
       {
-        rule: `fallback: a California return files (${californiaReturn}) with ${moveKeys.length} qualifying move(s): a certified Armed Forces move, or a work move that meets the distance and time tests`,
+        rule: `fallback: a California return files (${californiaReturn}) with ${moveKeys.length} qualifying move(s): a certified Armed Forces move, or a work move that meets the distance, time, and time-and-place proximity tests`,
         value: californiaReturn && moveKeys.length > 0,
         triggeredByFactKeys: moveKeys,
         triggeredByDecisionKeys: [...CALIFORNIA_RETURN_KEYS],

@@ -101,6 +101,13 @@ export interface ForeignDisregardedEntityFactValue {
   organizedOn?: string[];
   /* Line 1e, an FDE only: the date its classification as disregarded took effect, YYYY-MM-DD. */
   effectiveAsFdeOn?: string;
+  /*
+   * Schedule G line 3, an FDE only: the date the Form 8832 election to be
+   * disregarded was made (filed), YYYY-MM-DD, when different from
+   * `effectiveAsFdeOn` (26 CFR 301.7701-3(c)(1)(iii); face-page-2::b03).
+   * Absent: `effectiveAsFdeOn` is used.
+   */
+  electionMadeOn?: string;
   /* Line 1f: the treaty and article, when treaty benefits were claimed for its income. */
   treatyArticle?: string;
   /* Line 1g: the two-letter country code of the principal business activity ("US" for the United States). */

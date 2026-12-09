@@ -2,6 +2,7 @@ import {
   DIFFERENTIAL_WAGE_CREDIT_KEYS,
   DIFFERENTIAL_WAGE_SOURCE_FORM,
   differentialWageCreditOf,
+  differentialWageGap,
   getGeneralBusinessCreditFacts,
   underReemploymentOrderOf,
 } from "../../facts/index.js";
@@ -9,7 +10,7 @@ import { roundDollars, sumOrBlank } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
-import { employeesOnReturn, isJointForActivities, type EmployeeOnReturn } from "./employees.js";
+import { employeesOnReturn, isJointForActivities } from "./employees.js";
 import type { Form8932FilingInfo, Form8932Lines } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8932";
@@ -22,17 +23,6 @@ export const UNPLACED_GAP =
   "An employee with differential wage payments works for an activity that is not a Schedule C business or Schedule F farm of this return, and the wage deduction that the credit reduces (irs-8932-form-2025::sec::line-2::b01) is on a schedule the engine does not reduce.";
 const K1_AMOUNT_GAP =
   "A Schedule K-1 credit for employer differential wage payments (code AV) has no amount, so line 3 is not known.";
-
-/*
- * "Generally, you must reduce your deduction for salaries and wages by the
- * amount on line 2 ... If you capitalized any costs on which you figured the
- * credit, reduce the amount capitalized by the credit attributable to these
- * costs" (irs-8932-form-2025::sec::line-2::b01). An activity that states less
- * wages than its part of line 2 holds them elsewhere (cost of goods sold, a
- * capitalized cost), which the engine does not reduce.
- */
-const wagesGap = (name: string, part: number) =>
-  `The wages that ${name} deducts (Schedule C line 26 or Schedule F line 22) are less than its part of Form 8932 line 2 ($${part}), so the rest of the reduction belongs on wages held elsewhere, such as costs capitalized (irs-8932-form-2025::sec::line-2::b01), which the engine does not reduce.`;
 
 /*
  * Line 3: "Enter total credits for employer differential wage payments from:
@@ -73,29 +63,18 @@ export function passThroughCredits(inputs: ResolverInputs): number | Unsupported
   );
 }
 
-/* The first activity whose stated wages cannot take its part of line 2; undefined when all can. */
-function wagesShortfall(employees: EmployeeOnReturn[], byActivity: ReadonlyMap<string, number>) {
-  const activities = new Map(employees.map(({ activity }) => [activity.key, activity]));
-  for (const [key, part] of byActivity) {
-    const activity = activities.get(key);
-    if (activity !== undefined && part > (activity.statedWages ?? 0)) {
-      return wagesGap(activity.name, part);
-    }
-  }
-  return undefined;
-}
-
 /* Lines 1 to 3 from the facts. */
 export function form8932LinesOf(inputs: ResolverInputs): Form8932Lines {
-  const { employees, unplacedKeys } = employeesOnReturn(inputs);
+  const { unplacedKeys } = employeesOnReturn(inputs);
   const line3 = passThroughCredits(inputs);
   if (unplacedKeys.length > 0) return { lines: unsupported(UNPLACED_GAP), line3 };
-  const credit = differentialWageCreditOf(inputs.facts, isJointForActivities(inputs));
+  const joint = isJointForActivities(inputs);
+  const credit = differentialWageCreditOf(inputs.facts, joint);
   if (credit === undefined || "waitingOn" in credit || credit.disallowed) {
     return { lines: undefined, line3 };
   }
-  const shortfall = wagesShortfall(employees, credit.byActivity);
-  if (shortfall !== undefined) return { lines: unsupported(shortfall), line3 };
+  const guardGap = differentialWageGap(inputs.facts, joint);
+  if (guardGap !== undefined) return { lines: unsupported(guardGap), line3 };
   return { lines: { line1: credit.line1, line2: credit.line2 }, line3 };
 }
 

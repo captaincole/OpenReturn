@@ -7,13 +7,13 @@
  */
 
 import { defineForm } from "../../defineForm.js";
-import type { ExpatriationGeneralValue } from "../../facts/index.js";
+import type { ExpatriationGeneralValue, ReturnPreparerFactValue } from "../../facts/index.js";
 import { SSN } from "../../values.js";
 import { printedDate } from "../4797/dates.js";
 import type { Form8854FilingInfo } from "./filingInfo.js";
 import { partIIBindings } from "./partII.js";
 import { partIIIBindings } from "./partIII.js";
-import { figuresLine, type Bindings } from "./printed.js";
+import { figuresLine, type Bindings, type Value } from "./printed.js";
 import { sectionsCDBindings } from "./sectionsCD.js";
 import type { Form8854 } from "./types.js";
 
@@ -49,10 +49,25 @@ const citizenBy = (how: "birth" | "naturalization") =>
 const optionalDate = (date: string | undefined) =>
   date === undefined ? undefined : printedDate(date);
 
-/* Not a paid preparer: "Someone who prepares Form 8854 but does not charge you a fee should not sign it" (line-3-4::b01, b02). */
-const NO_PAID_PREPARER = (): undefined => undefined;
 /* A calendar year return: the fiscal-year boxes stay blank. */
 const CALENDAR_YEAR = (): undefined => undefined;
+
+const isDigit = (character: string) => character >= "0" && character <= "9";
+const digits = (value: string | undefined) => value?.split("").filter(isDigit).join("");
+const EIN_PREFIX_DIGITS = 2;
+const formatFirmEin = (raw: string | undefined): string | undefined => {
+  const ein = digits(raw);
+  return ein ? `${ein.slice(0, EIN_PREFIX_DIGITS)}-${ein.slice(EIN_PREFIX_DIGITS)}` : undefined;
+};
+
+/*
+ * Paid preparers (irs-8854-inst-2025::sec::line-3-4::b01, b02): populated from
+ * return_preparer.paid_preparer; stays blank on a self-prepared return.
+ */
+const preparerLine = <T extends Value>(pick: (preparer: ReturnPreparerFactValue) => T) =>
+  figuresLine((_, info) =>
+    info.form8854PaidPreparer ? pick(info.form8854PaidPreparer) : undefined,
+  );
 
 const partIBindings: Bindings = {
   "0.header.tax_year_beginning": CALENDAR_YEAR,
@@ -113,13 +128,15 @@ const partIBindings: Bindings = {
 };
 
 const signingBindings: Bindings = {
-  "4.signing.preparer_self_employed": NO_PAID_PREPARER,
-  "4.signing.preparer_name": NO_PAID_PREPARER,
-  "4.signing.preparer_ptin": NO_PAID_PREPARER,
-  "4.signing.firm_name": NO_PAID_PREPARER,
-  "4.signing.firm_ein": NO_PAID_PREPARER,
-  "4.signing.firm_address": NO_PAID_PREPARER,
-  "4.signing.firm_phone": NO_PAID_PREPARER,
+  "4.signing.preparer_self_employed": preparerLine((preparer) =>
+    preparer.selfEmployed === true ? true : undefined,
+  ),
+  "4.signing.preparer_name": preparerLine((preparer) => preparer.name),
+  "4.signing.preparer_ptin": preparerLine((preparer) => preparer.ptin),
+  "4.signing.firm_name": preparerLine((preparer) => preparer.firmName ?? preparer.name),
+  "4.signing.firm_ein": preparerLine((preparer) => formatFirmEin(preparer.firmEin)),
+  "4.signing.firm_address": preparerLine((preparer) => preparer.firmAddress),
+  "4.signing.firm_phone": preparerLine((preparer) => digits(preparer.phone)),
 };
 
 export function register(): void {

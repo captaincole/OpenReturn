@@ -51,6 +51,12 @@ export interface CostSharingPeriod {
   rabSharePercentage: number;
   /* The arrangement's total IDCs incurred in this stretch, in U.S. dollars (all participants). */
   intangibleDevelopmentCosts: number;
+  /*
+   * Optional total present value (USD) of platform contributions made by the
+   * U.S. taxpayer during this RAB-share period, valued at this period's RAB
+   * share as of the PCT date (26 CFR 1.482-7(e)(1)(i), (g)(1)).
+   */
+  platformContributionsPresentValue?: number;
 }
 
 export interface CostSharingArrangement {
@@ -72,6 +78,12 @@ export interface CostSharingArrangement {
    * takes the foreign corporation's RAB share of it.
    */
   platformContributionsPresentValue?: number;
+  /*
+   * Optional PCT-date RAB share percentage when all platform contributions
+   * occurred under one share and the arrangement's RAB share changed during
+   * the tax year (26 CFR 1.482-7(e)(1)(i)).
+   */
+  platformContributionsRabSharePercentage?: number;
   /*
    * Line 5b: true when a present value estimate cannot be given for one or
    * more of the platform contribution transactions, so a statement of the

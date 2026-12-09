@@ -48,6 +48,11 @@ describe("FTB 3507 lines 1 to 5", () => {
     expect(line5(40000, [650], 300)).toBe(4000 + 650 + 300);
     expect(line5(0, [], 0)).toBe(0);
   });
+
+  it("floors negative carryover at 0 on line 4 so line 5 is not reduced (3507-F4)", () => {
+    expect(line4(-500)).toBe(0);
+    expect(line5(10000, [], -500)).toBe(1000);
+  });
 });
 
 describe("FTB 3507 the credit used (line 6a) and Schedule P (540) line 4", () => {

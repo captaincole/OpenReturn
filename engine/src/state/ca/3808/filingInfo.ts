@@ -28,4 +28,6 @@ export interface Form3808FilingInfo extends BaseFilingInfo {
   meaBusinessIncome?: number;
   /* Schedule Z line 6B column (b), as stated; undefined while it waits. */
   meaHiringCarryover?: number;
+  /* The prior-year carryover includes a credit generated before January 1, 2016 (10-year carryover limit). */
+  meaCarryoverPre2016?: boolean;
 }

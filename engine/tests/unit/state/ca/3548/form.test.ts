@@ -8,12 +8,15 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISABLED_ACCESS_KEYS,
+  CA_HOMELESS_HIRING_KEYS,
   DISABLED_ACCESS_KEYS,
   isCaDisabledAccessPassThroughFactKey,
   isDisabledAccessFactKey,
   isOtherStateTaxFactKey,
   makeCaDisabledAccessPassThroughFactKey,
+  makeCaFilmCreditFactKey,
   type CaDisabledAccessPassThroughFactValue,
+  type CaFilmCreditFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -210,6 +213,81 @@ describe("FTB 3548 line 9a, Schedule P (540) and Form 540", () => {
     const k1 = passThrough("smllc", { ...K1, credit: 30, throughDisregardedSmllc: true });
     const viaK1 = evaluate([...base.facts, k1]);
     expect(isGap(viaK1.field("form-3548", "0.line.9a_credit_claimed"))).toBe(true);
+  });
+
+  it("a prior-year carryover from a disregarded SMLLC with no current-year own expenditures is a gap on line 9a (3548-F1)", () => {
+    const carryoverOnly = without(
+      (key) => isOwnKey(key) || isCaDisabledAccessPassThroughFactKey(key),
+    );
+    const viaOwnFlag = evaluate([
+      ...carryoverOnly,
+      row("self_employment", CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc, true),
+    ]);
+    expect(viaOwnFlag.line("7_credit_carryover_prior_year")).toBe(400);
+    expect(viaOwnFlag.line("8_total_available_credit")).toBe(400);
+    expect(isGap(viaOwnFlag.field("form-3548", "0.line.9a_credit_claimed"))).toBe(true);
+    expect(reasonOf(viaOwnFlag.field("form-3548", "0.line.9a_credit_claimed"))).toContain(
+      "single member LLC",
+    );
+    expect(isGap(viaOwnFlag.field("form-540", "line.43_credit_amount"))).toBe(true);
+
+    const viaCarryoverFlag = evaluate([
+      ...carryoverOnly,
+      row("other", CA_DISABLED_ACCESS_KEYS.carryoverDisregardedSmllc, true),
+    ]);
+    expect(viaCarryoverFlag.line("8_total_available_credit")).toBe(400);
+    expect(isGap(viaCarryoverFlag.field("form-3548", "0.line.9a_credit_claimed"))).toBe(true);
+    expect(
+      isGap(viaCarryoverFlag.field("form-3548", "0.line.10_credit_carryover_future_years")),
+    ).toBe(true);
+    expect(isGap(viaCarryoverFlag.field("form-540", "line.43_credit_amount"))).toBe(true);
+  });
+
+  it("places code 205 on Schedule P (540) Section A2 line 9 when three Section A2 credits precede it (3548-F2)", () => {
+    const film = (
+      certificateNumber: number,
+      carryoverFromPriorYear: number,
+    ): CaFilmCreditFactValue => ({
+      certificateNumber,
+      yearIssued: 2023,
+      copyrightRegistrationNumber: `PAu-${certificateNumber}`,
+      source: "generated",
+      credit: 0,
+      carryoverFromPriorYear,
+    });
+    const flannRow = (category: string, key: string, value: unknown): TaxFactRow => ({
+      ...row(category, key, value),
+      userId: flann.userId,
+      taxYear: flann.taxYear,
+    });
+    const facts = [
+      ...flann.facts,
+      flannRow("other", makeCaFilmCreditFactKey("orig"), film(2500, 100)),
+      flannRow("other", makeCaFilmCreditFactKey("new"), film(5500, 200)),
+      flannRow("other", CA_HOMELESS_HIRING_KEYS.carryover, 300),
+    ];
+    const result = evaluateScenario({
+      filing: { id: "form-3548-line-9-test", taxYear: flann.taxYear },
+      facts,
+      decisions: flann.decisions,
+      authEmail: null,
+    });
+    const value = (formId: string, id: string) => {
+      const found = result.forms
+        .get(formId)
+        ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+      return found?.ok ? found.value : undefined;
+    };
+    expect(value("schedule-p", "2.part3.6_credit_code")).toBe("223");
+    expect(value("schedule-p", "2.part3.7_credit_code")).toBe("237");
+    expect(value("schedule-p", "2.part3.8_credit_code")).toBe("244");
+    expect(value("schedule-p", "2.part3.9_credit_code")).toBe("205");
+    expect(value("schedule-p", "2.part3.9_credit_amount_col_a")).toBe(125);
+    expect(value("schedule-p", "2.part3.9_credit_used_col_b")).toBe(125);
+    expect(value("schedule-p", "2.part3.9_credit_carryover_col_d")).toBe(0);
+    expect(value("form-3548", "0.line.9a_credit_claimed")).toBe(125);
+    expect(value("form-3548", "0.line.10_credit_carryover_future_years")).toBe(0);
+    expect(value("form-540", "line.45_schedule_p_credits")).toBe(100 + 200 + 300 + 125);
   });
 });
 

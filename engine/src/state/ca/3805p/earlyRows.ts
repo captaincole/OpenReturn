@@ -18,7 +18,7 @@ import { rowTaxable } from "../../../federal/1040/rowTaxable.js";
 import type { EarlyDistributionRow } from "../../../federal/5329/lines.js";
 import { over59AndAHalfAllYear } from "../../../federal/5329/partI.js";
 import { form8606Filers } from "../../../federal/8606/resolveInfo.js";
-import { form8915FExclusions } from "../../../federal/8915-f/resolveInfo.js";
+import { form8915FExclusionsOrGap } from "../../../federal/8915-f/resolveInfo.js";
 import { atLeast, sum } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { statedException } from "./exceptions.js";
@@ -51,6 +51,8 @@ const IRA_BASIS_GAP =
   "An early IRA distribution of a person with IRA basis takes its taxable part from Form 8606 line 15c, which the engine does not split between distributions (ca-3805p-inst-2025::sec::b-who-must-file::b03: FTB Pub. 1005 figures the part subject to the tax).";
 const ROLLOVER_SPLIT_GAP =
   "An indirect rollover or a conversion to a Roth IRA cannot be split between the person's IRA distributions, so the part of the early distribution included in income is not known (ca-3805p-inst-2025::sec::d-definitions::b05).";
+const DISASTER_GAP =
+  "Line 2 exception 24 leaves out qualified disaster distributions (ca-3805p-inst-2025::sec::line-2-…::b05), and the engine does not figure the Form 8915-F that names them:";
 
 export type EarlyDistributionPart =
   | { status: "rows"; rows: EarlyDistributionRow[]; invalidExceptionKeys: string[] }
@@ -201,7 +203,9 @@ function planAndIraRows(
       )
     : 0;
   if (typeof notSubject !== "number") return notSubject;
-  const disaster = form8915FExclusions(inputs);
+  const { exclusions: disaster, gap: disasterGap } = form8915FExclusionsOrGap(inputs);
+  if (disasterGap !== undefined && early.length > 0)
+    return { gap: `${DISASTER_GAP} ${disasterGap}` };
   const reads = early.map((fact, index) => {
     const taxable = amounts[index] ?? 0;
     const amount = isTraditionalIra(fact.distribution) ? atLeast(0, taxable - notSubject) : taxable;

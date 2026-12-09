@@ -9,16 +9,21 @@ import { describe, expect, it } from "vitest";
 import {
   ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
   BUSINESS_CREDIT_LIMIT,
+  carryoverAfterDisposition,
   creditUsedUpToTax,
   dispositionRecapture,
+  dispositionRecapturePercent,
   ELECTED_REFUNDABLE_UNDER_THE_LIMIT,
   HISTORIC_REHAB_CREDIT_CODE,
   limitCanBind,
   line3,
   line4,
   line6,
+  RESIDENCE_MAGI_LIMIT,
   residenceCreditInRange,
+  residenceMagiEligible,
   residenceRecapture,
+  section86Magi,
   wholeCredit,
 } from "../../../../../src/state/ca/3835/lines.js";
 
@@ -97,5 +102,42 @@ describe("FTB 3835 line 7, recapture", () => {
 
   it("is never more than the credit allowed", () => {
     expect(dispositionRecapture(12345, "2025-01-01", "2025-02-01")).toBe(12345);
+  });
+
+  it("reduces carryover by the IRC section 50(a)(1)(B) recapture percentage on disposition (3835-F2)", () => {
+    expect(dispositionRecapturePercent("2023-06-15", "2025-09-30")).toBe(60);
+    // 2 full years -> 60% reduction: $20,000 - $12,000 = $8,000.
+    expect(carryoverAfterDisposition(20000, "2023-06-15", "2025-09-30")).toBe(8000);
+    // 0 full years -> 100% reduction -> $0.
+    expect(carryoverAfterDisposition(10000, "2025-01-15", "2025-08-01")).toBe(0);
+    // 5 full years -> 0% reduction -> full carryover kept.
+    expect(carryoverAfterDisposition(10000, "2020-06-15", "2025-06-15")).toBe(10000);
+    // $0 carryover stays $0.
+    expect(carryoverAfterDisposition(0, "2023-06-15", "2025-09-30")).toBe(0);
+  });
+});
+
+describe("FTB 3835 qualified residence MAGI limit (3835-F1)", () => {
+  it("allows $200,000 or less and disallows above $200,000", () => {
+    expect(RESIDENCE_MAGI_LIMIT).toBe(200_000);
+    expect(residenceMagiEligible(200_000)).toBe(true);
+    expect(residenceMagiEligible(200_001)).toBe(false);
+  });
+
+  it("computes IRC section 86(b)(2) MAGI with all statutory add-backs and exclusions", () => {
+    expect(
+      section86Magi({
+        federalAgi: 180_000,
+        taxableSocialSecurity: 15_000,
+        taxExemptInterest: 5_000,
+        studentLoanInterest: 2_500,
+        savingsBondExclusion: 4_000,
+        educatorExpenseReduction: 300,
+        adoptionBenefitsExcluded: 6_000,
+        foreignExcluded: 10_000,
+        americanSamoaExcluded: 3_000,
+        puertoRicoExcluded: 2_000,
+      }),
+    ).toBe(197_200);
   });
 });

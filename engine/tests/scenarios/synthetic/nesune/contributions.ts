@@ -31,6 +31,7 @@ export const PATENT_CONTRIBUTION: Section721cContributionFactValue = {
 export const EQUIPMENT_CONTRIBUTION: Section721cContributionFactValue = {
   ...PARTNERSHIP,
   contributionDate: "2025-10-06",
+  withinFivePartnershipYearsOfPriorGainDeferral: true,
   properties: [
     {
       description: "Raman spectrometer and calibration bench, lab equipment",

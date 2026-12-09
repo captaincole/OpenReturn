@@ -26,8 +26,8 @@ export type ReadField = (fieldId: string) => unknown;
 export type Info = Form3554FilingInfo & Form3541FilingInfo & Form3807Info;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
-/* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
-const LAST_SECTION_A2_LINE = 8;
+/* Section A2 has four coded lines: lines 6 to 9 (schedule-p/sectionA2.ts). */
+const LAST_SECTION_A2_LINE = 9;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3554 = (info: BaseFilingInfo) => files(info, "form-3554");
@@ -42,7 +42,7 @@ const NOT_FORM_540 = unsupported(
   "FTB 3554 line 25a is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
 const DISREGARDED_SMLLC = unsupported(
-  "A New Employment Credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3554-booklet-2025::sec::h-limitations::b01), which needs the tax figured twice; the engine does not figure it.",
+  "A New Employment Credit or prior-year carryover from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3554-booklet-2025::sec::h-limitations::b01; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3554-booklet-2025::sec::h-limitations::b01, ::all-other-qualified-taxpayers::b03) can apply; the engine does not figure the limit across every business credit.",
@@ -51,7 +51,7 @@ const NO_SCHEDULE_P = unsupported(
   "The New Employment Credit cannot reduce regular tax below tentative minimum tax (ca-3554-booklet-2025::sec::h-limitations::b02), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit and FTB 3831's Homeless Hiring Tax Credit fill Schedule P (540) Section A2 lines 6 to 8, so code 234 goes on line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 9 already hold four credits that come before code 234 (FTB 3541's original and new credits, FTB 3807's LAMBRA credit and FTB 3831's Homeless Hiring Tax Credit), so code 234 needs a continuation statement, which the engine does not write.",
 );
 
 /* A case of the whole return the engine does not handle, else undefined. */
@@ -60,7 +60,14 @@ export function newEmploymentReturnGap(info: Form3554FilingInfo): Unsupported | 
   if (!files(info, "form-540")) return NOT_FORM_540;
   const inputs = info.form3554;
   const smllcRow = (inputs?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  if (inputs?.business?.throughDisregardedSmllc === true || smllcRow) return DISREGARDED_SMLLC;
+  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
+  if (
+    inputs?.business?.throughDisregardedSmllc === true ||
+    inputs?.carryoverThroughSmllc === true ||
+    smllcRow
+  ) {
+    return DISREGARDED_SMLLC;
+  }
   return undefined;
 }
 
@@ -75,7 +82,7 @@ export interface NewEmploymentLines {
   own?: OwnCreditLines;
   line22?: number;
   line23: number;
-  line24: number;
+  line24: number | Unsupported;
 }
 
 /* Lines 1 to 24, or undefined while an answer waits. Line 22 is blank with no K-1 credit. */
@@ -88,7 +95,8 @@ export function newEmploymentLines(info: Form3554FilingInfo): NewEmploymentLines
   const own = inputs.business === undefined ? undefined : ownCreditLines(inputs.business);
   const line22 = credits.length > 0 ? passThroughTotal(credits) : undefined;
   const line23 = priorYearCarryover(inputs.carryover);
-  return { own, line22, line23, line24: totalAvailable(own?.line21, line22, line23) };
+  const line24 = own?.gap ?? totalAvailable(own?.line21, line22, line23);
+  return { own, line22, line23, line24 };
 }
 
 /*
@@ -103,6 +111,7 @@ export function newEmploymentCreditOffered(
   if (!files3554(info)) return 0;
   const lines = newEmploymentLines(info);
   if (lines === undefined) return undefined;
+  if (isGap(lines.line24)) return lines.line24;
   if (lines.line24 <= 0) return 0;
   const gap = newEmploymentReturnGap(info);
   if (gap !== undefined) return gap;

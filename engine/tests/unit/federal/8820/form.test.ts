@@ -394,6 +394,46 @@ describe("gaps", () => {
     const out = evaluate(jon, factsWith(jon, { [key]: { ...k1, boxes } }));
     expect(isGap(out.field("form-8820", L3))).toBe(true);
   });
+
+  it("Part II drug designated after 2025 or on 2025-12-31 cannot qualify for 2025 testing (8820-F1)", () => {
+    const futureDrug = [{ ...ewardCredit.drugs[0]!, dateDesignated: "2026-02-01" }];
+    const future = evaluate(eward, factsWith(eward, credit(eward, { drugs: futureDrug })));
+    expect(isGap(future.field("form-8820", L1))).toBe(true);
+    expect(isGap(future.field("form-8820", L2A))).toBe(true);
+    expect(isGap(future.field("form-8820", L4))).toBe(true);
+    expect(isGap(future.field("form-3800", COL_E))).toBe(true);
+    expect(future.value("schedule-c", WAGES)).toBe(trials.expenses!.wages);
+    expect(future.value("schedule-ca", CA_LINE_3_B) ?? 0).toBe(0);
+
+    const yearEnd = [{ ...ewardCredit.drugs[0]!, dateDesignated: "2025-12-31" }];
+    const atYearEnd = evaluate(eward, factsWith(eward, credit(eward, { drugs: yearEnd })));
+    expect(isGap(atYearEnd.field("form-8820", L1))).toBe(true);
+    expect(isGap(atYearEnd.field("form-8820", L2A))).toBe(true);
+    expect(isGap(atYearEnd.field("form-3800", COL_E))).toBe(true);
+
+    const mixed = [
+      ewardCredit.drugs[0]!,
+      { ...ewardCredit.drugs[0]!, name: "late-drug", dateDesignated: "2026-01-15" },
+    ];
+    const withMixed = evaluate(eward, factsWith(eward, credit(eward, { drugs: mixed })));
+    expect(isGap(withMixed.field("form-8820", L1))).toBe(true);
+    expect(isGap(withMixed.field("form-3800", COL_E))).toBe(true);
+
+    const dec30 = [{ ...ewardCredit.drugs[0]!, dateDesignated: "2025-12-30" }];
+    const valid = evaluate(eward, factsWith(eward, credit(eward, { drugs: dec30 })));
+    expect(valid.line(L1)).toBe(200000);
+    expect(valid.line(L2A)).toBe(50000);
+
+    const electionOnly = evaluate(
+      eward,
+      factsWith(
+        eward,
+        credit(eward, { reducedCreditElection: true, expenses: {}, drugs: futureDrug }),
+      ),
+    );
+    expect(electionOnly.line(L1)).toBe(0);
+    expect(electionOnly.line(L2A)).toBe(0);
+  });
 });
 
 describe("the business key", () => {

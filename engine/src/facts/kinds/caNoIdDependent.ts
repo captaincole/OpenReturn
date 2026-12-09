@@ -16,9 +16,19 @@ type FactRow = { key: string; value: unknown; category: string };
 export type CaNoIdDocumentType =
   "passport" | "drivers_license" | "birth_certificate" | "uscis" | "other";
 
+/*
+ * Optional document subtype for "other" documents with age or student limits
+ * (ca-3568-inst-2025::sec::supporting-documentation::b01): medical records are
+ * valid only for dependents under age 6; school records are valid only for a
+ * student under age 24. Neither contains a photograph by itself.
+ */
+export type CaNoIdOtherDocumentSubtype = "medical_records" | "school_records";
+
 /* One identification document the taxpayer attaches (ca-3568-inst-2025::sec::line-7::b01). */
 export interface CaNoIdDocument {
   type: CaNoIdDocumentType;
+  /* Present when an "other" document is a medical record (< 6) or school record (< 24 student). */
+  subtype?: CaNoIdOtherDocumentSubtype;
   /* "the name of the state or country or other issuer". */
   issuedBy: string;
   /* "the identification number (if any) appearing on the document(s)". */

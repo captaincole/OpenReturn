@@ -3,7 +3,7 @@
  * 7a, code 213 in Schedule P (540) Section B2 (ca-540-sched-p-inst-2025::sec::credit-table::b02;
  * "This credit can reduce regular tax below tentative minimum tax (TMT)",
  * ca-3503-form-2025::sec::d-limitations::b03). Form 540 lines 43 to 45,
- * Schedule P (540) lines 16 to 18, Schedule S line 2, FTB 3801-CR and FTB
+ * Schedule P (540) lines 16 to 19, Schedule S line 2, FTB 3801-CR and FTB
  * 3804-CR read it here. `read` takes a full field id.
  */
 
@@ -53,8 +53,8 @@ type Info = FiguresInfo &
 
 export { files3503, NATURAL_HERITAGE_CREDIT_CODE, NATURAL_HERITAGE_CREDIT_NAME };
 
-/* Schedule P (540) Section B2 has lines 16 to 18 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
-const SECTION_B2_LAST_LINE = 18;
+/* Schedule P (540) Section B2 has four coded lines: lines 16 to 19 (schedule-p/sectionB2.ts). */
+const SECTION_B2_LAST_LINE = 19;
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 
@@ -62,7 +62,7 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3503-form-2025::sec::credit-limitation::b01, ::line-7c::b01) can apply to the natural heritage preservation credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture (FTB 3541), enterprise zone (FTB 3805Z), TTA (FTB 3809), College Access (FTB 3592) and State Historic Rehabilitation (FTB 3835) credits fill Schedule P (540) lines 16 to 18, so the natural heritage preservation credit needs line 19, which the engine does not fill.",
+  "The motion picture (FTB 3541), enterprise zone (FTB 3805Z), TTA (FTB 3809), California Competes (FTB 3531), College Access (FTB 3592) and State Historic Rehabilitation (FTB 3835) credits fill Schedule P (540) lines 16 to 19, so the natural heritage preservation credit needs a continuation statement, which the engine does not write.",
 );
 
 /*
@@ -88,8 +88,10 @@ export function naturalHeritageCreditAvailable(
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section B2 the
  * natural heritage preservation credit (code 213) comes after FTB 3541's
  * motion picture credits, FTB 3805Z's enterprise zone credit, FTB 3809's
- * TTA credit and FTB 3592's College Access Tax Credit (code 235), and before
- * FTB 3801-CR's research, orphan drug and low-income housing credits.
+ * TTA credit, FTB 3531's California Competes Tax Credit (code 233), FTB
+ * 3592's College Access Tax Credit (code 235) and FTB 3835's State Historic
+ * Rehabilitation Tax Credit (code 243), and before FTB 3801-CR's research,
+ * orphan drug and low-income housing credits.
  * - Schedule P (540) Section B2: "Generally, it is to your advantage to apply
  *   credits with limited carryovers before credits with no limitation on
  *   carryover. However, you may apply credits with no limitation on carryover
@@ -163,7 +165,8 @@ export function naturalHeritageSectionB2RowCount(
  * FTB 3503 line 7a, the credit the return takes. With Schedule P (540), its
  * Section B2 line column (b) (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01).
  * Without it, line 6 up to the tax left after the credits before it (the
- * film, enterprise zone, TTA, College Access and State Historic Rehabilitation credits): the same column (b) rule
+ * film, enterprise zone, TTA, California Competes, College Access and State
+ * Historic Rehabilitation credits): the same column (b) rule
  * (::column-a-through-column-d-instructions::b01). 0 with no FTB 3503.
  */
 export function naturalHeritageCreditUsed(

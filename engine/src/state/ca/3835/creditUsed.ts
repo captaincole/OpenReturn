@@ -2,7 +2,7 @@
  * The State Historic Rehabilitation Tax Credit the return takes: FTB 3835
  * line 5a, code 243 in Schedule P (540) Section B2 ("Offset Tax in Section:
  * B2", ca-540-sched-p-inst-2025::sec::credit-table::b03). Form 540 lines 43 to
- * 45, Schedule P (540) lines 16 to 18, Schedule S line 2, FTB 3503, FTB
+ * 45, Schedule P (540) lines 16 to 19, Schedule S line 2, FTB 3503, FTB
  * 3801-CR and FTB 3804-CR read it here. `read` takes a full field id.
  *
  * In Section B2 the credit comes after FTB 3592's College Access Tax Credit
@@ -10,9 +10,25 @@
  * below).
  */
 
+import type { Form2555FilingInfo } from "../../../federal/2555/filingInfo.js";
+import { excludedAmounts, files2555 } from "../../../federal/2555/results.js";
 import { isGap } from "../../../federal/3800/cells.js";
+import type { Form4563FilingInfo } from "../../../federal/4563/filingInfo.js";
+import { files4563, form4563Line15Total } from "../../../federal/4563/results.js";
+import type { Form8839FilingInfo } from "../../../federal/8839/filingInfo.js";
+import { educatorExpensesBeforeExclusion } from "../../../federal/schedule-1/adjustments.js";
+import type { Schedule1FilingInfo } from "../../../federal/schedule-1/filingInfo.js";
+import {
+  puertoRicoExcludedIncome,
+  puertoRicoWaits,
+  type PuertoRicoInfo,
+} from "../../../federal/schedule-8812/puertoRico.js";
+import {
+  savingsBondExclusionWaits,
+  type TaxableInterestInfo,
+} from "../../../federal/schedule-b/interestLines.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { competesCreditOnReturn } from "../3531/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
@@ -27,12 +43,15 @@ import { ttaCreditUsed } from "../3809/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
 import type { Form3835FilingInfo } from "./filingInfo.js";
 import {
+  carryoverAfterDisposition,
   creditUsedUpToTax,
   HISTORIC_REHAB_CREDIT_CODE,
   HISTORIC_REHAB_CREDIT_NAME,
   limitCanBind,
   line3,
   line4,
+  residenceMagiEligible,
+  section86Magi,
   wholeCredit,
 } from "./lines.js";
 
@@ -41,8 +60,8 @@ export type Info = Form3835FilingInfo & Form3592Info;
 
 export { HISTORIC_REHAB_CREDIT_CODE, HISTORIC_REHAB_CREDIT_NAME };
 
-/* Schedule P (540) Section B2 has lines 16 to 18 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
-const SECTION_B2_LAST_LINE = 18;
+/* Schedule P (540) Section B2 has four coded lines: lines 16 to 19 (3801-cr/creditUsed.ts, SECTION_B2_LINES). */
+const SECTION_B2_LAST_LINE = 19;
 const LINE_35 = "form-540.line.35_total_tax_after_credits";
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
@@ -67,15 +86,23 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3835-inst-2025::sec::general-information::b01, ::line-5c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the State Historic Rehabilitation Tax Credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture, enterprise zone, TTA and College Access credits fill Schedule P (540) lines 16 to 18, so the State Historic Rehabilitation Tax Credit needs line 19, which the engine does not fill.",
+  "The motion picture, enterprise zone, TTA, California Competes and College Access credits fill Schedule P (540) lines 16 to 19, so the State Historic Rehabilitation Tax Credit needs a continuation statement, which the engine does not write.",
 );
+
+/* A second confirmation number requires a separate FTB 3835 regardless of this form's line 4. */
+export function otherConfirmationNumbersGap(info: Form3835FilingInfo): Unsupported | undefined {
+  return info.historicRehab?.allocation?.hasOtherConfirmationNumbers === true
+    ? OTHER_CONFIRMATION_NUMBERS
+    : undefined;
+}
 
 /* A case of the whole return the credit lines do not handle, or undefined. */
 export function historicRehabReturnGap(info: Form3835FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
+  const otherNumbers = otherConfirmationNumbersGap(info);
+  if (otherNumbers !== undefined) return otherNumbers;
   const allocation = info.historicRehab?.allocation;
-  if (allocation?.hasOtherConfirmationNumbers === true) return OTHER_CONFIRMATION_NUMBERS;
   if (allocation?.throughDisregardedSmllc === true) return DISREGARDED_ENTITY;
   const own = allocation !== undefined && allocation.generatedBy !== "pass_through_entity";
   if (own && !allocation.qualifiedResidence && allocation.businessOrRentalUse === true) {
@@ -91,35 +118,175 @@ export interface HistoricRehabLines {
   line4: number;
 }
 
+type MagiInfo = Form3835FilingInfo &
+  Form2555FilingInfo &
+  Form4563FilingInfo &
+  Form8839FilingInfo &
+  PuertoRicoInfo &
+  TaxableInterestInfo &
+  Pick<Schedule1FilingInfo, "educatorExpenses">;
+
+const accessorOf = (read: ReadField): { readonly [fieldId: string]: unknown } =>
+  new Proxy(
+    {},
+    {
+      get: (_, prop) => (typeof prop === "string" ? read(prop) : undefined),
+    },
+  );
+
 /*
- * Lines 1 to 4 from the stated inputs; undefined while one waits. Line 1 is
- * the taxpayer's own CTCAC allocation, line 2 a K-1 credit; the other is
- * blank. A 2025 credit of 0 (a later year of the credit) leaves both blank.
+ * IRC section 86(b)(2) modified adjusted gross income for the $200,000
+ * qualified residence ceiling (R&TC section 17053.91(b)(2)). Undefined while
+ * federal AGI or an active exclusion waits; an Unsupported gap if Form 2555's
+ * exclusion has one. Gaps on read lines propagate via gapsOnRead.ts.
  */
-export function historicRehabLines(info: Form3835FilingInfo): HistoricRehabLines | undefined {
+function section86MagiOnReturn(
+  read: ReadField,
+  baseInfo: Form3835FilingInfo,
+): number | Unsupported | undefined {
+  const info = baseInfo as MagiInfo;
+  const federalAgi = numberOrBlank(read("form-1040.line.11b"));
+  if (federalAgi === undefined) return undefined;
+  const taxableSocialSecurity = numberOrBlank(read("form-1040.line.6b")) ?? 0;
+  const taxExemptInterest = numberOrBlank(read("form-1040.line.2a")) ?? 0;
+  const studentLoanInterest = numberOrBlank(read("schedule-1.1.line.21")) ?? 0;
+
+  const accessor = accessorOf(read);
+  let savingsBondExclusion = 0;
+  let educatorExpenseReduction = 0;
+  if (files(info, "form-8815")) {
+    const line14 = numberOrBlank(read("form-8815.0.line.14_excludable_bond_interest"));
+    if (line14 === undefined) {
+      if (savingsBondExclusionWaits(accessor, info)) return undefined;
+    } else {
+      savingsBondExclusion = line14;
+    }
+    const educatorBefore = educatorExpensesBeforeExclusion(info);
+    if (educatorBefore !== undefined) {
+      educatorExpenseReduction = atLeast(
+        0,
+        educatorBefore - (numberOrBlank(read("schedule-1.1.line.11")) ?? 0),
+      );
+    }
+  }
+
+  let adoptionBenefitsExcluded = 0;
+  if (files(info, "form-8839")) {
+    if (info.adoptionPartIII === "waits" || info.adoptionPartIII === undefined) return undefined;
+    if (info.adoptionPartIII === "applies") {
+      const line30 = numberOrBlank(read("form-8839.1.line.30_total_excluded_benefits"));
+      if (line30 === undefined) return undefined;
+      adoptionBenefitsExcluded = line30;
+    }
+  }
+
+  let foreignExcluded = 0;
+  if (files2555(info)) {
+    const excluded = excludedAmounts(accessor, info);
+    if (excluded === undefined || isGap(excluded)) return excluded;
+    foreignExcluded = excluded;
+  }
+
+  let americanSamoaExcluded = 0;
+  if (files4563(info)) {
+    const line15 = form4563Line15Total(info);
+    if (line15 === undefined) return undefined;
+    americanSamoaExcluded = line15;
+  }
+
+  if (puertoRicoWaits(info)) return undefined;
+  const puertoRicoExcluded = puertoRicoExcludedIncome(info) ?? 0;
+
+  return section86Magi({
+    federalAgi,
+    taxableSocialSecurity,
+    taxExemptInterest,
+    studentLoanInterest,
+    savingsBondExclusion,
+    educatorExpenseReduction,
+    adoptionBenefitsExcluded,
+    foreignExcluded,
+    americanSamoaExcluded,
+    puertoRicoExcluded,
+  });
+}
+
+/* Line 2: pass-through K-1 credit in whole dollars; blank otherwise. Does not depend on MAGI. */
+export function historicRehabLine2(info: Form3835FilingInfo): number | undefined {
   const rehab = info.historicRehab;
   const allocation = rehab?.allocation;
   if (allocation === undefined || rehab?.carryover === undefined) return undefined;
   const credit = allocation.currentYearCredit > 0 ? wholeCredit(allocation.currentYearCredit) : 0;
+  return allocation.generatedBy === "pass_through_entity" && credit > 0 ? credit : undefined;
+}
+
+/*
+ * Line 3: prior-year carryover in whole dollars, reduced by the IRC section
+ * 50(a)(1)(B) recapture percentage on a disposition (IRC section 50(a)(5) via
+ * R&TC section 17053.91(k)). Waits while allocation or carryover is missing,
+ * or while a recapture event is incomplete and carryover > 0.
+ */
+export function historicRehabLine3(info: Form3835FilingInfo): number | undefined {
+  const rehab = info.historicRehab;
+  if (rehab?.allocation === undefined || rehab.carryover === undefined) return undefined;
+  if (rehab.carryover > 0 && rehab.recaptureWaits) return undefined;
+  if (rehab.carryover > 0 && rehab.recapture?.event === "disposition") {
+    return carryoverAfterDisposition(
+      rehab.carryover,
+      rehab.recapture.placedInService as string,
+      rehab.recapture.eventDate as string,
+    );
+  }
+  return line3(rehab.carryover);
+}
+
+/*
+ * Lines 1 to 4 from the stated inputs; undefined while one waits, or an
+ * Unsupported gap if MAGI has one. Line 1 is the taxpayer's own CTCAC
+ * allocation, line 2 a K-1 credit; the other is blank. A 2025 credit of 0 (a
+ * later year of the credit) leaves both blank. For an own qualified residence
+ * credit above 0, line 1 is disallowed if the taxpayer claimed one in the
+ * prior nine taxable years (R&TC section 17053.91(a)(3)(A)) or if IRC section
+ * 86(b)(2) MAGI exceeds $200,000 (R&TC section 17053.91(b)(2)).
+ */
+export function historicRehabLines(
+  read: ReadField,
+  info: Form3835FilingInfo,
+): HistoricRehabLines | Unsupported | undefined {
+  const rehab = info.historicRehab;
+  const allocation = rehab?.allocation;
+  const third = historicRehabLine3(info);
+  if (allocation === undefined || third === undefined) return undefined;
+  const credit = allocation.currentYearCredit > 0 ? wholeCredit(allocation.currentYearCredit) : 0;
   const passThrough = allocation.generatedBy === "pass_through_entity";
-  const line1 = !passThrough && credit > 0 ? credit : undefined;
+  let line1: number | undefined;
+  if (!passThrough && credit > 0) {
+    if (!allocation.qualifiedResidence) {
+      line1 = credit;
+    } else if (allocation.priorResidenceCreditInLastNineYears !== true) {
+      const magi = section86MagiOnReturn(read, info);
+      if (magi === undefined || isGap(magi)) return magi;
+      if (residenceMagiEligible(magi)) line1 = credit;
+    }
+  }
   const line2 = passThrough && credit > 0 ? credit : undefined;
-  const third = line3(rehab.carryover);
   return { line1, line2, line3: third, line4: line4(line1, line2, third) };
 }
 
 /*
- * Schedule P (540) column (a): line 4. 0 with no FTB 3835 or a line 4 of 0;
- * a gap; undefined while a line waits. Above the $5,000,000 limit the credit
- * is a gap.
+ * Schedule P (540) column (a): line 4. 0 with no FTB 3835 or a line 4 of 0
+ * (unless another confirmation number requires a separate FTB 3835); a gap;
+ * undefined while a line waits. Above the $5,000,000 limit the credit is a gap.
  */
 export function historicRehabCreditAvailable(
   read: ReadField,
   info: Form3835FilingInfo,
 ): number | Unsupported | undefined {
   if (!files3835(info)) return 0;
-  const lines = historicRehabLines(info);
-  if (lines === undefined) return undefined;
+  const lines = historicRehabLines(read, info);
+  if (lines === undefined || isGap(lines)) return lines;
+  const otherNumbers = otherConfirmationNumbersGap(info);
+  if (otherNumbers !== undefined) return otherNumbers;
   if (lines.line4 <= 0) return 0;
   const gap = historicRehabReturnGap(info);
   if (gap !== undefined) return gap;
@@ -157,7 +324,7 @@ export function historicRehabScheduleLine(
   if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
   const before = collegeAccessScheduleLine(read, info);
   if (before === undefined) return undefined;
-  // A gap of the College Access line means lines 16 to 18 are full before it.
+  // A gap of the College Access line means lines 16 to 19 are full before it.
   if (isGap(before)) return TOO_MANY_B2_CREDITS;
   const line = before + collegeAccess;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;

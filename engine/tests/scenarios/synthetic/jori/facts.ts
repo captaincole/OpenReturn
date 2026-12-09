@@ -82,6 +82,7 @@ const costs: CaAgTransportCostsFactValue = {
   method: "mileage",
   miles: 9250,
   deductedOn: "schedule_f",
+  hasDoneeCertificate: true,
 };
 
 /*

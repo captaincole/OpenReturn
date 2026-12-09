@@ -103,6 +103,92 @@ describe("Form 926 stock exception (exceptions-to-filing::b02)", () => {
     const gain = answers({ property: [stock({ gainRecognized: 900 })], interestAfterPercent: 1 });
     expect(stockIsExcepted(gain, false)).toBe(false);
   });
+
+  it("built-in-loss stock omitting gainRecognized qualifies for <5% nonrecognition (926-F2)", () => {
+    const loss = stock({ fairMarketValue: 30000, basis: 50000, gainRecognized: undefined });
+    expect(stockIsExcepted(answers({ property: [loss], interestAfterPercent: 4 }), false)).toBe(
+      true,
+    );
+    const roundedLoss = stock({
+      fairMarketValue: 30000.4,
+      basis: 30000.6,
+      gainRecognized: undefined,
+    });
+    expect(
+      stockIsExcepted(answers({ property: [roundedLoss], interestAfterPercent: 4 }), false),
+    ).toBe(true);
+    const breakEven = stock({ fairMarketValue: 30000, basis: 30000, gainRecognized: undefined });
+    expect(
+      stockIsExcepted(answers({ property: [breakEven], interestAfterPercent: 4 }), false),
+    ).toBe(false);
+    const missingBasis = {
+      kind: "stock_or_securities" as const,
+      transferDate: DATE,
+      description: "Shares",
+      fairMarketValue: 30000,
+    };
+    expect(
+      stockIsExcepted(answers({ property: [missingBasis], interestAfterPercent: 4 }), false),
+    ).toBe(false);
+    expect(stockIsExcepted(answers({ property: [loss], interestAfterPercent: 4 }), true)).toBe(
+      false,
+    );
+  });
+
+  it("exception 1 (section 354/356 reorganization) exempts stock unless a GRA is filed (926-F3)", () => {
+    const reorg = answers({
+      property: [stock({ gainRecognized: 5000 })],
+      interestAfterPercent: 25,
+      section354Or356ReorganizationException: true,
+    });
+    expect(stockIsExcepted(reorg, false)).toBe(true);
+    expect(stockIsExcepted({ ...reorg, interestAfterPercent: undefined }, false)).toBe(true);
+    expect(stockIsExcepted(reorg, true)).toBe(false);
+  });
+
+  it("exception 3a/3b (properly reported taxable stock transfer) exempts stock unless a GRA is filed (926-F3)", () => {
+    const taxable = answers({
+      property: [stock({ fairMarketValue: 60000, basis: 20000, gainRecognized: 40000 })],
+      interestAfterPercent: 7,
+      taxableStockTransferProperlyReported: true,
+    });
+    expect(stockIsExcepted(taxable, false)).toBe(true);
+    expect(stockIsExcepted({ ...taxable, interestAfterPercent: 2 }, false)).toBe(true);
+    expect(stockIsExcepted(taxable, true)).toBe(false);
+  });
+
+  it("Regulations section 1.83-6(d)(1) exempts stock with defined FMVs totaling <= $100,000 unless a GRA is filed (926-F3)", () => {
+    const atLimit = answers({
+      property: [
+        stock({ fairMarketValue: 60000, basis: 10000, gainRecognized: 50000 }),
+        stock({ fairMarketValue: 40000, basis: 10000, gainRecognized: 30000 }),
+      ],
+      interestAfterPercent: 12,
+      section83DeemedTransfer: true,
+    });
+    expect(stockIsExcepted(atLimit, false)).toBe(true);
+    expect(stockIsExcepted(atLimit, true)).toBe(false);
+
+    const overLimit = answers({
+      property: [
+        stock({ fairMarketValue: 60000, basis: 10000, gainRecognized: 50000 }),
+        stock({ fairMarketValue: 40001, basis: 10000, gainRecognized: 30001 }),
+      ],
+      interestAfterPercent: 12,
+      section83DeemedTransfer: true,
+    });
+    expect(stockIsExcepted(overLimit, false)).toBe(false);
+
+    const missingFmv = answers({
+      property: [
+        stock({ fairMarketValue: 40000, basis: 10000, gainRecognized: 30000 }),
+        { kind: "stock_or_securities", transferDate: DATE, description: "Shares", basis: 10000 },
+      ],
+      interestAfterPercent: 12,
+      section83DeemedTransfer: true,
+    });
+    expect(stockIsExcepted(missingFmv, false)).toBe(false);
+  });
 });
 
 describe("Form 926 who reports", () => {

@@ -204,6 +204,32 @@ describe("limits and edges", () => {
     expect(lines.line14).toBe(3);
   });
 
+  it("8941-F5: average annual wages truncates down to $1,000 without rounding up to the nearest cent first", () => {
+    // $101,999.99 / 3 = $33,999.99667 -> must round down to $33,000 (not $34,000).
+    expect(averageAnnualWages(101_999.99, 3)).toBe(33_000);
+    // $200,999.99 / 3 = $66,999.99667 -> must round down to $66,000 (not $67,000 cutoff).
+    expect(averageAnnualWages(200_999.99, 3)).toBe(66_000);
+    // Exact multiples still stay exact (no float-drift drop).
+    expect(averageAnnualWages(102_000, 3)).toBe(34_000);
+    expect(averageAnnualWages(0.1 * 3 * 10_000, 1)).toBe(3_000);
+    // Smallest cent below a multiple with 24 FTEs: $815,999.99 / 24 = $33,999.999583 -> $33,000.
+    expect(averageAnnualWages(24 * 34_000 - 0.01, 24)).toBe(33_000);
+  });
+
+  it("8941-F6: lines 13 and 14 exclude employees with $0 employer premiums paid", () => {
+    const rows = [
+      ...staff(2, 2_080, 25_000, { paid: 4_000, average: 5_000 }),
+      // Enrolled row with $0 employer premiums paid (e.g., dependent-only coverage paid by employee).
+      ...staff(1, 2_080, 25_000, { paid: 0, average: 0 }),
+    ];
+    const lines = creditLines(rows, 0);
+    expect(lines.line1).toBe(3);
+    expect(lines.line2).toBe(3);
+    expect(lines.line12).toBe(4_000);
+    expect(lines.line13).toBe(2);
+    expect(lines.line14).toBe(2);
+  });
+
   it("line 16 adds lines 12 and 15", () => {
     expect(line16Of(19_711, 1_850)).toBe(21_561);
     expect(line16Of(undefined, 1_850)).toBe(1_850);

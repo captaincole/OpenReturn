@@ -9,11 +9,12 @@
  * deductions (ca-540-sched-ca-inst-2025::sec::line-9b3-nol-deduction-from-form-ftb-3805z-ftb-3807-or-ftb-3809::b01).
  *
  * The return joins the made-up taxpayers' facts: shemerin's machine shop and
- * LAMBRA credit carryovers, tarna's 2011 LAMBRA NOL, and sarene's enterprise
- * zone shop, credit carryovers and EZ NOLs. Both shops are scaled down and
- * wholly inside their zones, and the Utah jobs are left out, so the tax is
- * small and under the tentative minimum tax exemption: the two credits offered
- * are more than the tax.
+ * LAMBRA credit carryover, a 2010 LAMBRA NOL ($20,000, non-overlapping with
+ * sarene's 2011 and 2013 EZ NOLs under R&TC § 17276.7(d)), and sarene's
+ * enterprise zone shop, credit carryover and EZ NOLs. Both shops are scaled
+ * down and wholly inside their zones, and the Utah jobs are left out, so the
+ * tax is small and under the tentative minimum tax exemption: the two credits
+ * offered are more than the tax.
  *
  * The second return adds FTB 3809's TTA credit (code 210): toveine's machine
  * shop and TTA hiring credit carryover with zarya's 2009 TTA NOL. The TTA
@@ -66,11 +67,15 @@ const lambraBusiness: CaLambraBusinessFactValue = {
 const lambraIncome: CaLambraIncomeRow[] = [
   { line: "schedule_c", description: "Calloway Precision Machining", amount: 42500 },
 ];
-/* Tarna's 2011 LAMBRA NOL ($20,000); her 2012 loss would take all the LAMBRA income. */
-const lambraNol = valueOf<CaLambraNolCarryover[]>(
-  tarnaScenario.facts,
-  CA_LAMBRA_KEYS.nolCarryovers,
-).filter((row) => row.yearOfLoss === 2011);
+/* A 2010 LAMBRA NOL ($20,000), non-overlapping with Sarene's 2011 and 2013 EZ NOLs and Zarya's 2009 TTA NOL. */
+const lambraNol: CaLambraNolCarryover[] = [
+  {
+    ...valueOf<CaLambraNolCarryover[]>(tarnaScenario.facts, CA_LAMBRA_KEYS.nolCarryovers).find(
+      (each) => each.yearOfLoss === 2011,
+    )!,
+    yearOfLoss: 2010,
+  },
+];
 
 /* Sarene's shop with $37,500 of profit, all of it in the former Fresno zone. */
 const zoneShop: BusinessFactValue = {
@@ -100,6 +105,7 @@ const ZONE_FACTS: Record<string, unknown> = {
   [ZONE_SHOP_KEY]: zoneShop,
   [CA_ENTERPRISE_ZONE_KEYS.business]: zoneBusiness,
   [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: undefined,
+  [CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear]: undefined,
   [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: undefined,
   [CA_ENTERPRISE_ZONE_KEYS.nolCarryovers]: undefined,
 };
@@ -241,6 +247,7 @@ const TTA_FACTS: Record<string, unknown> = {
     items: [{ line: "schedule_c", description: "Arandell Precision Machining", amount: 23500 }],
   },
   [CA_TTA_KEYS.hiringCreditCarryover]: undefined,
+  [CA_TTA_KEYS.hiringCreditOriginationYear]: undefined,
   [CA_TTA_KEYS.salesUseTaxCreditCarryover]: undefined,
   [CA_TTA_KEYS.nolCarryovers]: ttaNol,
 };

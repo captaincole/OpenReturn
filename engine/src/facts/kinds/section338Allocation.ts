@@ -55,6 +55,8 @@ export interface Section338Supplemental {
 export interface Section338AllocationFactValue {
   /* Line 1c. */
   targetRole: Section338TargetRole;
+  /* Slug of the linked foreign_corporation.<slug> fact whose Form 5471 carries this Form 8883 (::when-and-how-to-file::b02); absent when unlinked. */
+  foreignCorporationSlug?: string;
   /* Whose SSN goes on line 1b; asked on a joint return. */
   owner?: "taxpayer" | "spouse";
   /* Line 1d: a valid and timely Form 8023 was filed, and its date (YYYY-MM-DD) when it was. */
@@ -206,6 +208,7 @@ function isSection338Allocation(value: unknown): value is Section338AllocationFa
   if (!isRecord(value)) return false;
   return (
     (value.targetRole === "old_target" || value.targetRole === "new_target") &&
+    isOptionalText(value.foreignCorporationSlug) &&
     (value.owner === undefined || value.owner === "taxpayer" || value.owner === "spouse") &&
     (value.form8023DateFiled === undefined || isIsoDate(value.form8023DateFiled)) &&
     isOtherParty(value.otherParty) &&

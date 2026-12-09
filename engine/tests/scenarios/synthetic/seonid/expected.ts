@@ -186,11 +186,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 8 Hiring credit carryover, Row B. Column (g) Total credit carryover column (d) minus
       "form-3805z.1.line.8_hiring_credit_row_b_col_g": 22029,
       // Line 9 Sales or use tax credit carryover, Row B. Column (b) Total prior year carryover. En
-      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_b": 5000,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_b": 0,
       // Line 9 Sales or use tax credit carryover, Row B. Column (d) Total credit column (b) minus
-      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_d": 5000,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_d": 0,
       // Line 9 Sales or use tax credit carryover, Row B. Column (g) Total credit carryover column
-      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_g": 5000,
+      "form-3805z.1.line.9_sales_use_tax_credit_row_b_col_g": 0,
       // Zeros checked by hand: line 7 is used up by the hiring credit, and no EZ NOL.
       "form-3805z.0.line.1b_sales_use_tax_credit_carryover": 0,
       "form-3805z.0.line.1d_credit_elected_refundable": 0,

@@ -38,9 +38,13 @@ export const QUALIFIED_RATE_LIMIT = 4.0;
 /* Line 10: "If you checked the box on line 5, multiply the amount on line 9 by 5.0" (face-part-iv::b01). */
 export const INCREASED_CREDIT_MULTIPLIER = 5;
 
-/* The row a process's rate falls in; undefined above 4.0 (no credit). */
+/*
+ * The row a process's rate falls in; undefined above 4.0 (no credit) or non-finite.
+ * Negative lifecycle GHG emissions rates (e.g., animal-waste biogas under 26 CFR
+ * § 1.45V-4(f)(3)(v)) are less than 0.45 and fall in line 6a (IRC § 45V(b)(2)(D)).
+ */
 export function tierOf(emissionsRate: number): Tier | undefined {
-  if (emissionsRate < 0) return undefined;
+  if (!Number.isFinite(emissionsRate)) return undefined;
   if (emissionsRate < TIER_A_BELOW) return "6a";
   if (emissionsRate < TIER_B_BELOW) return "6b";
   if (emissionsRate < TIER_C_BELOW) return "6c";

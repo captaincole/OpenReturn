@@ -15,6 +15,7 @@ import { line17nFromLookBackForms } from "../8866/results.js";
 import { totalOverCopies } from "../8889/results.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { totalOver } from "../8936/credit.js";
+import { form8962RepaymentWaits } from "../8962/results.js";
 import { line20From965A } from "../965-a/receivers.js";
 import { householdEmploymentTaxes } from "../schedule-h/results.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
@@ -88,16 +89,18 @@ export function register(): void {
           (amounts) => amounts.line1y,
           () => undefined,
         ),
-      "0.line.1z_total_lines_1a_through_1y": (form) =>
-        total(
-          form["0.line.1a_excess_aptc_repayment"],
-          form["0.line.1b_new_clean_vehicle_credit_repayment"],
-          form["0.line.1c_previously_owned_clean_vehicle_credit_repayment"],
-          form["0.line.1d_recapture_net_epe_form4255"],
-          form["0.line.1e_excessive_payments_epe_amount"],
-          form["0.line.1f_20pct_ep_amount"],
-          form["0.line.1y_other_additions_amount"],
-        ),
+      "0.line.1z_total_lines_1a_through_1y": (form, info) =>
+        form8962RepaymentWaits(form, info)
+          ? undefined
+          : total(
+              form["0.line.1a_excess_aptc_repayment"],
+              form["0.line.1b_new_clean_vehicle_credit_repayment"],
+              form["0.line.1c_previously_owned_clean_vehicle_credit_repayment"],
+              form["0.line.1d_recapture_net_epe_form4255"],
+              form["0.line.1e_excessive_payments_epe_amount"],
+              form["0.line.1f_20pct_ep_amount"],
+              form["0.line.1y_other_additions_amount"],
+            ),
       /*
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-2::b01: Form 6251 line 11, its -0- too.
        * A gap on line 11 is a gap here and on line 3, not a blank (amtGap).
@@ -106,10 +109,12 @@ export function register(): void {
         amtGap(form, info) ?? total(form["form-6251.0.line.11_amt"]),
       "0.line.3_total_lines_1z_and_2": (form, info) =>
         amtGap(form, info) ??
-        total(
-          form["0.line.1z_total_lines_1a_through_1y"],
-          form["0.line.2_alternative_minimum_tax"],
-        ),
+        (form8962RepaymentWaits(form, info)
+          ? undefined
+          : total(
+              form["0.line.1z_total_lines_1a_through_1y"],
+              form["0.line.2_alternative_minimum_tax"],
+            )),
       /*
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-4-3::b01: Schedule SE line 12.
        * A gap when Form 4563 excludes self-employment income (federal/4563/receivers.ts),

@@ -83,8 +83,18 @@ interface LookBackCommon {
    * the due date of the 2025 return.
    */
   filedAndPaidOn?: string;
-  /* Lines 9b–9d (Part II 10b–10d): the account for a refund of interest. Absent: a check. */
-  refundDeposit?: { routingNumber: string; accountNumber: string; accountType: RefundAccountType };
+  /*
+   * Lines 9b–9d (Part II 10b–10d): the account for a refund of interest. Absent: a check.
+   * foreignInstitution: true when the account is at a foreign bank or a foreign
+   * branch of a U.S. bank, which cannot take a direct deposit (::line-9a::b02):
+   * the refund then comes by check. Absent: a U.S. institution.
+   */
+  refundDeposit?: {
+    routingNumber: string;
+    accountNumber: string;
+    accountType: RefundAccountType;
+    foreignInstitution?: boolean;
+  };
 }
 
 export interface RegularLookBackFactValue extends LookBackCommon {

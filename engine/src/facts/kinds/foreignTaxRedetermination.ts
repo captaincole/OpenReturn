@@ -17,7 +17,7 @@
  *   (purpose-of-schedule::b03; irs-7204-inst-2025::sec::how-to-file::b01).
  *
  * Dates are "MM/DD/YYYY", as the form prints them. Amounts are as stated: U.S.
- * dollars unless the name says local currency.
+ * dollars unless the field notes local currency.
  */
 
 import { isoDayOf } from "../../currency/rates.js";
@@ -51,7 +51,7 @@ export interface ForeignTaxRedeterminationValue {
   date?: string;
   /* Column 5: the last day of the foreign tax year the tax relates to. */
   foreignTaxYearEnd: string;
-  /* Column 6: the payor's income subject to tax, as on the foreign tax return, in local currency. */
+  /* Column 6: the payor's income subject to tax, as on the foreign tax return, in local currency (translated to U.S. dollars by originalExchangeRate). */
   payorIncomeSubjectToTax: number;
   /*
    * Column 7: the additional tax, or the tax refunded or deemed refunded, in
@@ -92,6 +92,14 @@ export interface ForeignTaxRedeterminationValue {
   contestedTaxReferenceId?: string;
   /* Part II column 13: the deemed refund of the section 905(c)(2) 2-year rule (part-ii::b01). */
   twoYearRule?: boolean;
+  /*
+   * Part IV column 1: other U.S. tax years affected by this redetermination
+   * besides the relation back year (for example, a foreign tax credit carryover
+   * year under section 904(c)), as "MM/DD/YYYY" year-end dates
+   * (irs-1116-schc-inst-2025::sec::purpose-of-schedule::b02, part-iv::b01;
+   * 26 CFR 1.905-3(b)(1)(i)).
+   */
+  otherAffectedYears?: string[];
 }
 
 /* What the earlier return showed for one category and one relation back year. */
@@ -117,6 +125,13 @@ export interface ContestedForeignTaxValue {
    * this year; Schedule C reports the contest on the later returns.
    */
   relationBackYearEnd: string;
+  /*
+   * The U.S. tax year in which the Form 7204 provisional credit election was
+   * made (for an accrual-basis taxpayer filing Form 7204 on an amended return
+   * for an earlier relation back year, this is later than column 1;
+   * 26 CFR 1.905-1(d)(4)(iv)). Absent: taken as the year of relationBackYearEnd.
+   */
+  electionYear?: number;
   /* Column 2 and line 6b: the payor, or the taxpayer. */
   payorName: string;
   /* Column 4 and line 6d (and line 6c): the two-letter IRS country code ("GM" for Germany). */

@@ -9,7 +9,9 @@ import {
   CA_AMENDED_RETURN_KEY,
   CA_AMENDED_RETURN_REASONS,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_FILING_STATUS_KEY,
   CA_RENTERS_CREDIT_KEY,
+  SPOUSE_KEYS,
   makeW2FactKey,
   type CaAmendedReturnFactValue,
   type W2FactValue,
@@ -279,6 +281,37 @@ describe("Schedule X header and Part II", () => {
     const run = evaluate();
     expect(lineX(run, "0.header.name")).toBe("Zaida Fenmarsh");
     expect(lineX(run, "0.header.ssn_or_itin")).toBe("400000581");
+  });
+
+  it("uses California filing status for the header name when federal and California statuses differ", () => {
+    const extraFact = (category: string, key: string, value: unknown): TaxFactRow => ({
+      ...factOf(W2_KEY),
+      id: `f-${key}`,
+      category,
+      key,
+      value,
+    });
+    const spouseFacts = [
+      extraFact("identity", SPOUSE_KEYS.firstName, "Morgan"),
+      extraFact("identity", SPOUSE_KEYS.lastName, "Fenmarsh"),
+    ];
+    // Federal single, California married/RDP filing jointly -> both names.
+    const rdpJoint = evaluate([
+      ...base.facts,
+      ...spouseFacts,
+      extraFact("other", CA_FILING_STATUS_KEY, "married_filing_jointly"),
+    ]);
+    expect(lineX(rdpJoint, "0.header.name")).toBe("Zaida Fenmarsh & Morgan Fenmarsh");
+    // Federal married filing jointly, California married filing separately -> taxpayer only.
+    const caSeparate = evaluate(
+      [
+        ...base.facts,
+        ...spouseFacts,
+        extraFact("other", CA_FILING_STATUS_KEY, "married_filing_separately"),
+      ],
+      [decision("decisions.scope.filing_status", "married_filing_jointly")],
+    );
+    expect(lineX(caSeparate, "0.header.name")).toBe("Zaida Fenmarsh");
   });
 
   it("checks the stated boxes and leaves the others unchecked", () => {

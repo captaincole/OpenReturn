@@ -20,6 +20,7 @@ import { resolve1118ScheduleIInfo } from "../1118-schedule-i/resolveInfo.js";
 import { scheduleIResultsOf, type ScheduleIResult } from "../1118-schedule-i/results.js";
 import { resolve1118ScheduleJInfo } from "../1118-schedule-j/resolveInfo.js";
 import { scheduleKPartOf, type ScheduleKPart } from "../1118-schedule-k/links.js";
+import { form1118BoycottGuards } from "../5713-schedule-c/family.js";
 
 type Linked = number | undefined | Unsupported;
 
@@ -27,6 +28,8 @@ type Linked = number | undefined | Unsupported;
 export interface CategoryLinks {
   /* Schedule G, line B: Schedule I, Part II, line 4. */
   oilAndGasReduction?: { value: Linked };
+  /* Schedule G, line C: Schedule C (Form 5713), line 2b (specific attribution boycott guard). */
+  boycottReduction?: { value: Linked };
   /* Part II line 5's two parts: Schedule K, line 3, column (xiv), and Schedule I, Part III, line 3. */
   scheduleK: ScheduleKPart;
   scheduleICarryover?: { value: Linked };
@@ -40,6 +43,8 @@ export interface Form1118Links {
   byCategory: ReadonlyMap<string, CategoryLinks>;
   /* The answers a schedule waits for: Form 1118 waits for them too. */
   waiting: string[];
+  /* Part III summary gap (e.g., Schedule C (Form 5713) boycott factor reduction on line 9). */
+  summaryGap?: string;
 }
 
 const SCHEDULE_I_GAP = (line: string, schedule: string, gap: string) =>
@@ -105,6 +110,7 @@ export function form1118Links(
   const iFiles = iInfo.mustFile?.["form-1118-schedule-i"]?.value === true;
   const iResults = scheduleIResultsOf(iInfo);
   const scheduleJ = scheduleJParts(inputs);
+  const boycott = form1118BoycottGuards(inputs);
   const byCategory = new Map<string, CategoryLinks>();
   const kWaiting: string[] = [];
   for (const category of categories) {
@@ -113,10 +119,15 @@ export function form1118Links(
     const scheduleJIncome = scheduleJ.incomeOf(category.key);
     byCategory.set(category.key, {
       ...scheduleIParts(iResults.get(category.key)),
+      ...(boycott.scheduleGLineC && { boycottReduction: { value: boycott.scheduleGLineC } }),
       scheduleK,
       ...(scheduleJIncome && { scheduleJIncome }),
     });
   }
   const iWaiting = iFiles ? (iInfo.missingInputs?.["form-1118-schedule-i"] ?? []) : [];
-  return { byCategory, waiting: [...new Set([...iWaiting, ...scheduleJ.waiting, ...kWaiting])] };
+  return {
+    byCategory,
+    waiting: [...new Set([...iWaiting, ...scheduleJ.waiting, ...kWaiting])],
+    summaryGap: boycott.partIIILine9?.reason,
+  };
 }

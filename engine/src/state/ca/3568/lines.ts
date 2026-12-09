@@ -4,11 +4,13 @@
  * The form has no arithmetic.
  */
 
-import type {
-  CaNoIdDependentFactValue,
-  CaNoIdDocument,
-  CaNoIdDocumentType,
-  CaNoIdName,
+import {
+  ageAtYearEnd,
+  type CaNoIdDependentFactValue,
+  type CaNoIdDocument,
+  type CaNoIdDocumentType,
+  type CaNoIdName,
+  type DependentFactValue,
 } from "../../../facts/index.js";
 
 /*
@@ -42,11 +44,30 @@ export function qualifiesForForm3568(
   return undefined;
 }
 
+/* A strict MM/DD/YYYY calendar date; undefined when missing or invalid. */
+function parseCalendarDate(
+  raw: string | undefined,
+): { year: number; month: number; day: number } | undefined {
+  if (raw === undefined) return undefined;
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw.trim());
+  if (!match) return undefined;
+  const month = Number(match[1]);
+  const day = Number(match[2]);
+  const year = Number(match[3]);
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  if (
+    utc.getUTCFullYear() !== year ||
+    utc.getUTCMonth() !== month - 1 ||
+    utc.getUTCDate() !== day
+  ) {
+    return undefined;
+  }
+  return { year, month, day };
+}
+
 /* The year of an MM/DD/YYYY date; undefined when the date is missing or not in that shape. */
 function yearOf(date: string | undefined): number | undefined {
-  const parts = (date ?? "").trim().split("/");
-  const year = parts.length === 3 ? Number(parts[2]) : Number.NaN;
-  return Number.isInteger(year) ? year : undefined;
+  return parseCalendarDate(date)?.year;
 }
 
 /*
@@ -133,6 +154,77 @@ export function zipCodeDigits(zip: string | undefined): string | undefined {
 /* A document as line 7 needs it: a box and an issuer. */
 const documentComplete = (document: Partial<CaNoIdDocument>) =>
   document.type !== undefined && filledText(document.issuedBy) !== undefined;
+
+/*
+ * Supporting documentation eligibility rules (ca-3568-inst-2025::sec::
+ * c-supporting-documentation-requirements::b01, ::supporting-documentation::b01,
+ * ::b02). Returns a descriptive reason when any checkable rule fails, or
+ * undefined when the documents pass (or are not yet complete enough to check).
+ */
+export function documentEligibilityError(
+  dependent: Pick<DependentFactValue, "dob" | "fullTimeStudent">,
+  documents: ReadonlyArray<Partial<CaNoIdDocument>> | undefined,
+  taxYear = 2025,
+): string | undefined {
+  if (!documents || documents.length === 0 || !documents.every(documentComplete)) {
+    return undefined;
+  }
+  const filingYear = taxYear + 1;
+  // 1. Expiration date: documents must not be expired when filed (a 2025 return is filed in 2026+).
+  for (const doc of documents) {
+    const expYear = yearOf(filledText(doc.expirationDate));
+    if (expYear !== undefined && expYear < filingYear) {
+      return `FTB 3568 supporting documentation: a listed document expired before ${filingYear} (documents must be valid and not expired when filed; ca-3568-inst-2025::sec::c-supporting-documentation-requirements::b01).`;
+    }
+  }
+  const age = ageAtYearEnd(dependent.dob, taxYear);
+  // 2. Age and student limits on medical records (< 6) and school records (< 24, student).
+  for (const doc of documents) {
+    if (doc.subtype === "medical_records" && age !== undefined && age >= 6) {
+      return "FTB 3568 supporting documentation: medical records are valid only for dependents under age 6 (ca-3568-inst-2025::sec::supporting-documentation::b01).";
+    }
+    if (doc.subtype === "school_records") {
+      if (age !== undefined && age >= 24) {
+        return "FTB 3568 supporting documentation: school records are valid only for dependents under age 24 (ca-3568-inst-2025::sec::supporting-documentation::b01).";
+      }
+      if (dependent.fullTimeStudent !== true) {
+        return "FTB 3568 supporting documentation: school records are valid only for a dependent who is a student under age 24 (ca-3568-inst-2025::sec::supporting-documentation::b01).";
+      }
+    }
+  }
+  // 3. Foreign status: driver's licenses and state IDs establish identity only, never foreign status.
+  const hasForeignStatus = documents.some(
+    (doc) => doc.type !== undefined && doc.type !== "drivers_license",
+  );
+  if (!hasForeignStatus) {
+    return "FTB 3568 supporting documentation: at least one document must establish foreign status; driver's licenses and state IDs establish identity only (ca-3568-inst-2025::sec::c-supporting-documentation-requirements::b01).";
+  }
+  // 4. Under age 18: civil birth certificate is required unless a valid passport is provided.
+  if (
+    age !== undefined &&
+    age < 18 &&
+    !documents.some((doc) => doc.type === "passport" || doc.type === "birth_certificate")
+  ) {
+    return "FTB 3568 supporting documentation: a dependent under age 18 must provide a valid passport or a copy of an original civil birth certificate (ca-3568-inst-2025::sec::supporting-documentation::b01).";
+  }
+  // 5. Photograph: required unless the dependent is under age 14, or under age 18 if a student.
+  if (age !== undefined) {
+    const photoExempt = age < 14 || (age < 18 && dependent.fullTimeStudent === true);
+    const hasPhoto = documents.some(
+      (doc) =>
+        doc.type === "passport" ||
+        doc.type === "drivers_license" ||
+        doc.type === "uscis" ||
+        (doc.type === "other" &&
+          doc.subtype !== "medical_records" &&
+          doc.subtype !== "school_records"),
+    );
+    if (!photoExempt && !hasPhoto) {
+      return "FTB 3568 supporting documentation: at least one document must contain the dependent's photograph unless the dependent is under age 14, or under age 18 if a student (ca-3568-inst-2025::sec::c-supporting-documentation-requirements::b01).";
+    }
+  }
+  return undefined;
+}
 
 /*
  * The answers a filed form needs: line 3's sex and country of birth, line 6's

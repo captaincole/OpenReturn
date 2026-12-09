@@ -9,17 +9,26 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   CA_EITC_DUE_DILIGENCE_KEYS,
+  EDUCATION_CREDIT_KEYS,
   EIC_KEYS,
+  FORM_8862_KEYS,
   FORM_8867_KEYS,
+  GAMBLING_KEYS,
   makeBusinessFactKey,
   makeDependentFactKey,
+  makeDividendFactKey,
   makeEducationCreditStudentFactKey,
+  makeForeignEarnedIncomeFactKey,
+  makeInterestFactKey,
+  makeW2FactKey,
   type BusinessFactValue,
+  type ForeignEarnedIncomeFactValue,
   type Form8867AnswersFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { bairScenario } from "../../../scenarios/synthetic/bair/index.js";
 import { maiganScenario as base } from "../../../scenarios/synthetic/maigan/index.js";
 
 /* Each case evaluates whole returns synchronously: yield to the event loop first. */
@@ -143,7 +152,7 @@ describe("Form 8867 asks for the preparer's answers, never defaults them", () =>
     expect(line("0.header.preparer_name")).toBeUndefined();
   });
 
-  it("reads FTB 3596's preparer when Form 8867's is not stated, so a preparer is stated once", () => {
+  it("asks for the preparer even when FTB 3596's preparer is stated (8867-F10)", () => {
     const caPreparer = {
       name: "Joren Aldwick",
       ptin: "P00088671",
@@ -153,8 +162,9 @@ describe("Form 8867 asks for the preparer's answers, never defaults them", () =>
     const { missing, line } = evaluate(
       withFacts({ [PREPARER_KEY]: null, [CA_EITC_DUE_DILIGENCE_KEYS.preparer]: caPreparer }),
     );
-    expect(missing).toEqual([]);
-    expect(line("0.header.preparer_name")).toBe("Joren Aldwick");
+    expect(missing).toEqual([PREPARER_KEY]);
+    expect(line("0.header.preparer_name")).toBeUndefined();
+    expect(line("0.header.preparer_tin")).toBeUndefined();
   });
 
   it("prints a No as the preparer states it", () => {
@@ -269,5 +279,234 @@ describe("Form 8867 lines the return settles", () => {
     expect(checked("1.line.9a_eic_eligibility_determined")).toBeUndefined();
     expect(checked("1.line.13_aotc_substantiation_provided")).toBeUndefined();
     expect(checked("1.line.14_hoh_eligibility_determined")).toBe("yes");
+  });
+
+  it("unchecks AOTC and settles HOH-only N/A / form exit when MAGI phases out AOTC at line 4 = 0 (8867-F1)", () => {
+    const tavi = base.facts.find((fact) => fact.key === TAVI)!.value as object;
+    const hohFacts = withFacts(
+      {
+        [TAVI]: { ...tavi, releasedToNoncustodialParent: true },
+        [makeDependentFactKey("rhea")]: null,
+      },
+      [row(GAMBLING_KEYS.winningsNotOnW2G, 60_000)],
+    );
+    const hohRun = evaluate(hohFacts);
+    expect(hohRun.files).toBe(true);
+    expect(hohRun.line("0.line.credit_claimed_aotc")).toBe(false);
+    expect(hohRun.checked("0.line.2_completed_credit_worksheets")).toBe("na");
+    expect(hohRun.checked("0.line.7_credits_previously_disallowed")).toBe("na");
+    expect(hohRun.checked("0.line.7a_completed_form_8862")).toBe("na");
+    expect(hohRun.checked("1.line.13_aotc_substantiation_provided")).toBeUndefined();
+
+    const singleFacts = withFacts(
+      {
+        [TAVI]: null,
+        [makeDependentFactKey("rhea")]: null,
+      },
+      [row(GAMBLING_KEYS.winningsNotOnW2G, 60_000)],
+    );
+    const singleRun = evaluate(
+      singleFacts,
+      withDecision("decisions.scope.filing_status", "single"),
+    );
+    expect(singleRun.files).toBe(false);
+    expect(singleRun.missing).toEqual([]);
+  });
+
+  it("unchecks AOTC when an under-24 filer has no refundable AOTC and $0 tax liability (8867-F2)", () => {
+    const wages = { box1: 15_000, box3: 15_000, box5: 15_000 };
+    const refundAnswers = row(
+      EDUCATION_CREDIT_KEYS.refundAnswers,
+      {
+        fullTimeStudent: true,
+        earnedIncomeLessThanHalfOfSupport: true,
+        parentAlive: true,
+      },
+      "education",
+    );
+    const zeroTaxFacts = withFacts(
+      {
+        "identity.dob": "05/10/2004",
+        [TAVI]: null,
+        [EIC_KEYS.barredByIrs]: true,
+      },
+      [refundAnswers],
+    ).map((fact) =>
+      fact.category === "wages"
+        ? { ...fact, value: { ...(fact.value as object), ...wages } }
+        : fact,
+    );
+    const hohRun = evaluate(zeroTaxFacts);
+    expect(hohRun.files).toBe(true);
+    expect(hohRun.line("0.line.credit_claimed_aotc")).toBe(false);
+    expect(hohRun.checked("0.line.2_completed_credit_worksheets")).toBe("na");
+    expect(hohRun.checked("0.line.7_credits_previously_disallowed")).toBe("na");
+    expect(hohRun.checked("1.line.13_aotc_substantiation_provided")).toBeUndefined();
+
+    const singleRun = evaluate(
+      zeroTaxFacts,
+      withDecision("decisions.scope.filing_status", "single"),
+    );
+    expect(singleRun.files).toBe(false);
+    expect(singleRun.missing).toEqual([]);
+  });
+
+  it("unchecks CTC and leaves the return when Form 2555 bars ACTC and line 14 is 0 (8867-F3)", () => {
+    const w2Key = makeW2FactKey("brightwater-freight");
+    const feieKey = makeForeignEarnedIncomeFactKey("taxpayer");
+    const feie = bairScenario.facts.find((fact) => fact.key === feieKey)!
+      .value as ForeignEarnedIncomeFactValue;
+    const {
+      noncash: _noncash,
+      allowances: _allowances,
+      otherIncome: _otherIncome,
+      excludableMealsAndLodging: _meals,
+      housing: _housing,
+      ...baseFeie
+    } = feie;
+    const w2 = bairScenario.facts.find((fact) => fact.key === w2Key)!.value as object;
+    const interestKey = makeInterestFactKey("gulfline-savings");
+    const dividendKey = makeDividendFactKey("harborview-index");
+    const preparerFact = base.facts.find((fact) => fact.key === PREPARER_KEY)!;
+    const answersFact = base.facts.find((fact) => fact.key === ANSWERS_KEY)!;
+    const bairFacts: TaxFactRow[] = [
+      ...bairScenario.facts
+        .filter((fact) => fact.key !== interestKey && fact.key !== dividendKey)
+        .map((fact) => {
+          if (fact.key === w2Key)
+            return { ...fact, value: { ...w2, box1: 80_000, box3: 80_000, box5: 80_000 } };
+          if (fact.key === feieKey) return { ...fact, value: { ...baseFeie, wages: 80_000 } };
+          return fact;
+        }),
+      preparerFact,
+      answersFact,
+    ];
+    const singleBairDecisions = [
+      ...bairScenario.decisions.filter(
+        (each) => each.decisionKey !== "decisions.scope.filing_status",
+      ),
+      decisionRow({
+        userId: bairScenario.userId,
+        taxYear: bairScenario.taxYear,
+        key: "decisions.scope.filing_status",
+        decision: "single",
+        rationale: "t",
+      }),
+    ];
+    const result = evaluateScenario({
+      filing: { id: "form-8867-bair-test", taxYear: bairScenario.taxYear },
+      facts: bairFacts,
+      decisions: singleBairDecisions,
+      authEmail: null,
+    });
+    const form = result.forms.get("form-8867");
+    expect(form?.mustFile.ok ? form.mustFile.value : undefined).toBe(false);
+    expect(form?.missingInputs ?? []).toEqual([]);
+
+    const hohResult = evaluateScenario({
+      filing: { id: "form-8867-bair-hoh-test", taxYear: bairScenario.taxYear },
+      facts: bairFacts,
+      decisions: bairScenario.decisions,
+      authEmail: null,
+    });
+    const hohForm = hohResult.forms.get("form-8867");
+    const hohLine = (id: string) => {
+      const found = hohForm?.fields.find((each) => each.fieldId === `form-8867.${id}`);
+      return found?.result.ok ? found.result.value : undefined;
+    };
+    expect(hohForm?.mustFile.ok ? hohForm.mustFile.value : undefined).toBe(true);
+    expect(hohLine("0.line.credit_claimed_ctc_actc_odc")).toBe(false);
+    expect(hohLine("0.line.2_completed_credit_worksheets_na")).toBe(true);
+    expect(hohLine("0.line.7_credits_previously_disallowed_na")).toBe(true);
+  });
+
+  it("handles Schedule 8812 line 18a self-employment gap cleanly on Part I, lines 2/7, and line 7a (8867-F4)", () => {
+    const business: BusinessFactValue = {
+      owner: "taxpayer",
+      activity: "House cleaning",
+      code: "561720",
+      name: "Harrowmere Cleaning",
+      address: { street: "1912 Sagebrush Court", city: "Amarillo", state: "TX", zip: "79106" },
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 3_000,
+      expenses: { supplies: 400 },
+      allInvestmentAtRisk: true,
+      specifiedService: false,
+      w2WagesPaid: 0,
+      qualifiedPropertyUbia: 0,
+    };
+    const businessRow = row(
+      makeBusinessFactKey("harrowmere-cleaning"),
+      business,
+      "self_employment",
+    );
+    const answersWithSchC: Form8867AnswersFactValue = {
+      ...ANSWERS,
+      askedScheduleCQuestions: true,
+    };
+    const singleDecisions = withDecision("decisions.scope.filing_status", "single");
+
+    // 1. Line 14 > 0 with line 12 > line 14 and line 18a unsupported: CTC box and line 7a still settle as claimed/Yes.
+    const positiveLine14Facts = withFacts(
+      {
+        [ANSWERS_KEY]: answersWithSchC,
+        [EIC_KEYS.deniedInEarlierYear]: false,
+        [FORM_8862_KEYS.ctcDeniedInEarlierYear]: true,
+        [makeDependentFactKey("rhea")]: null,
+        [RHEA_STUDENT]: null,
+      },
+      [businessRow],
+    ).filter((fact) => fact.category !== "education");
+    const positiveRun = evaluate(positiveLine14Facts, singleDecisions);
+    expect(positiveRun.line("0.line.credit_claimed_ctc_actc_odc")).toBe(true);
+    expect(positiveRun.checked("0.line.7a_completed_form_8862")).toBe("yes");
+    expect(positiveRun.checked("0.line.2_completed_credit_worksheets")).toBe("yes");
+    expect(positiveRun.checked("0.line.7_credits_previously_disallowed")).toBe("yes");
+
+    // 2. Line 14 === 0 with line 18a unsupported and only CTC denied: credit box and line 7a propagate behindGap; lines 2 and 7 stay Yes.
+    const lowWages = { box1: 10_000, box3: 10_000, box5: 10_000 };
+    const zeroLine14Facts = positiveLine14Facts.map((fact) =>
+      fact.category === "wages"
+        ? { ...fact, value: { ...(fact.value as object), ...lowWages } }
+        : fact,
+    );
+    const zeroRun = evaluate(zeroLine14Facts, singleDecisions);
+    expect(zeroRun.field("0.line.credit_claimed_ctc_actc_odc")?.result).toMatchObject({
+      ok: false,
+      behindGap: { fieldId: "schedule-8812.1.line.18a_earned_income" },
+    });
+    expect(zeroRun.field("0.line.7a_completed_form_8862_yes")?.result).toMatchObject({
+      ok: false,
+      behindGap: { fieldId: "schedule-8812.1.line.18a_earned_income" },
+    });
+    expect(zeroRun.checked("0.line.2_completed_credit_worksheets")).toBe("yes");
+    expect(zeroRun.checked("0.line.7_credits_previously_disallowed")).toBe("yes");
+    expect(zeroRun.missing).toEqual([]);
+
+    // 3. Line 14 === 0 with line 18a unsupported, when EIC also triggers Form 8862: line 7a is Yes, not masked by CTC behindGap.
+    const eicAlsoFacts = withFacts(
+      {
+        [ANSWERS_KEY]: answersWithSchC,
+        [EIC_KEYS.deniedInEarlierYear]: true,
+        [FORM_8862_KEYS.ctcDeniedInEarlierYear]: true,
+        [makeDependentFactKey("rhea")]: null,
+        [RHEA_STUDENT]: null,
+      },
+      [businessRow],
+    )
+      .filter((fact) => fact.category !== "education")
+      .map((fact) =>
+        fact.category === "wages"
+          ? { ...fact, value: { ...(fact.value as object), ...lowWages } }
+          : fact,
+      );
+    const eicAlsoRun = evaluate(eicAlsoFacts, singleDecisions);
+    expect(eicAlsoRun.checked("0.line.7a_completed_form_8862")).toBe("yes");
+    expect(eicAlsoRun.checked("0.line.2_completed_credit_worksheets")).toBe("yes");
+    expect(eicAlsoRun.checked("0.line.7_credits_previously_disallowed")).toBe("yes");
   });
 });

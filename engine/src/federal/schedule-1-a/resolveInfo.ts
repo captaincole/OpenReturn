@@ -1,11 +1,16 @@
-import { bornBeforeJan2_1961 } from "../../birthDate.js";
+import { bornBeforeJan2_1961, reached65ByDeath } from "../../birthDate.js";
 import {
+  DATE_OF_DEATH_KEYS,
+  FILER_ITIN_KEYS,
+  filerNumberKind,
   getBusinessQualifiedTipsFacts,
   getCarLoanFacts,
   getEmployeeQualifiedOvertimeFacts,
   getEmployeeQualifiedTipsFacts,
   getNonemployeeQualifiedOvertimeFacts,
+  readDateOfDeath,
   SPOUSE_KEYS,
+  type Decedent,
 } from "../../facts/index.js";
 import type { MustFileResolution } from "../../filingInfo.js";
 import { sum } from "../../money.js";
@@ -16,12 +21,44 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { gatherAnswers, unansweredTipJobKeys } from "./answers.js";
-import type { Schedule1AFilingInfo } from "./filingInfo.js";
+import type { Schedule1AFilingInfo, SeniorFilerNumbers } from "./filingInfo.js";
 import { qualifiedOvertime } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_1_a";
 
 const keysOf = (facts: Array<{ key: string }>): string[] => facts.map((fact) => fact.key);
+
+const DOB_KEYS: Record<Decedent, string> = { taxpayer: "identity.dob", spouse: SPOUSE_KEYS.dob };
+
+/*
+ * Part V: born before January 2, 1961, unless the person "died in 2025 before
+ * reaching age 65" (irs-1040-inst-2025::sec::part-v::b01, ::b02;
+ * cfr-26-2025::sec::s1.151-1::c-2).
+ */
+function seniorAtYearEnd(inputs: ResolverInputs, person: Decedent): boolean {
+  const dob = text(inputs, DOB_KEYS[person]);
+  if (bornBeforeJan2_1961(dob) !== true) return false;
+  const death = readDateOfDeath(inputs.factByKey.get(DATE_OF_DEATH_KEYS[person]));
+  return death === undefined || reached65ByDeath(dob, death) === true;
+}
+
+const flag = (value: unknown) => (typeof value === "boolean" ? value : undefined);
+
+/* Part V: a senior's number, and the ITIN answer it asks for a number that starts with 9. */
+function seniorNumbers(inputs: ResolverInputs, seniors: Decedent[]) {
+  const kindOf = (person: Decedent) =>
+    filerNumberKind(
+      text(inputs, person === "taxpayer" ? "identity.ssn" : SPOUSE_KEYS.ssn),
+      flag(inputs.factByKey.get(FILER_ITIN_KEYS[person])),
+    );
+  const numbers: SeniorFilerNumbers = Object.fromEntries(
+    seniors.map((person) => [person, kindOf(person)]),
+  );
+  const missing = seniors
+    .filter((person) => numbers[person] === "ask")
+    .map((person) => FILER_ITIN_KEYS[person]);
+  return { numbers, missing };
+}
 
 /* Part II: "Fill out Part II only if ... You ... received qualified tips in 2025" (irs-1040-inst-2025::sec::part-ii::b02). */
 function statedTipKeys(inputs: ResolverInputs): string[] {
@@ -68,8 +105,15 @@ export function resolveSchedule1AInfo(inputs: ResolverInputs): Schedule1AFilingI
   const status = filingStatusOf(inputs);
   const separate = status === "married_filing_separately";
   const joint = status === "married_filing_jointly";
-  const taxpayerSenior = bornBeforeJan2_1961(text(inputs, "identity.dob")) === true;
-  const spouseSenior = joint && bornBeforeJan2_1961(text(inputs, SPOUSE_KEYS.dob)) === true;
+  const taxpayerSenior = seniorAtYearEnd(inputs, "taxpayer");
+  const spouseSenior = joint && seniorAtYearEnd(inputs, "spouse");
+  const seniors: Decedent[] = separate
+    ? []
+    : [
+        ...(taxpayerSenior ? ["taxpayer" as const] : []),
+        ...(spouseSenior ? ["spouse" as const] : []),
+      ];
+  const senior = seniorNumbers(inputs, seniors);
   const tips = separate ? [] : statedTipKeys(inputs);
   const overtime = separate ? [] : statedOvertimeKeys(inputs);
   const carLoans = statedCarLoanKeys(inputs, joint);
@@ -77,9 +121,9 @@ export function resolveSchedule1AInfo(inputs: ResolverInputs): Schedule1AFilingI
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: "fallback: a filer born before January 2, 1961, not married filing separately (Part V)",
-        value: !separate && (taxpayerSenior || spouseSenior),
-        triggeredByFactKeys: ["identity.dob", SPOUSE_KEYS.dob],
+        rule: "fallback: a filer born before January 2, 1961, not married filing separately, whose number is not an ITIN (Part V)",
+        value: seniors.some((person) => senior.numbers[person] !== "itin"),
+        triggeredByFactKeys: ["identity.dob", SPOUSE_KEYS.dob, ...Object.values(FILER_ITIN_KEYS)],
       },
       {
         rule: "fallback: stated qualified tips (Part II)",
@@ -108,7 +152,10 @@ export function resolveSchedule1AInfo(inputs: ResolverInputs): Schedule1AFilingI
   const { answers, missing } = gatherAnswers(inputs);
   return {
     mustFile: { "schedule-1-a": mustFile },
-    missingInputs: { "schedule-1-a": mustFile.value === true ? missing : [] },
+    missingInputs: {
+      "schedule-1-a": mustFile.value === true ? [...missing, ...senior.missing] : [],
+    },
     schedule1A: answers,
+    seniorFilerNumbers: senior.numbers,
   };
 }

@@ -19,7 +19,7 @@ import { partII } from "./partII.js";
 
 const TAXPAYER_DOB_KEY = "identity.dob";
 
-const GAP_FORMERLY_FOREIGN =
+export const GAP_FORMERLY_FOREIGN =
   "The trust is a domestic trust that used to be a foreign trust: the instructions send the beneficiary to Rev. Rul. 91-6 (irs-4970-form-2025::sec::who-must-file::b01), which the engine does not apply.";
 const GAP_AGE_21_YEAR =
   "The beneficiary reached 21 during a throwback year: line 2 takes the UNI accumulated before age 21 (irs-4970-form-2025::sec::line-2::b01), and the instructions do not say how to split that year.";
@@ -52,7 +52,7 @@ const COUNTED_TRUST_MINIMUM = 1000;
  * earlier accumulation distributions from the trust"). Undefined while the
  * earlier distributions are needed and not stated.
  */
-function multipleTrustRuleOf(row: ThrowbackYearRow): boolean | undefined {
+export function multipleTrustRuleOf(row: ThrowbackYearRow): boolean | undefined {
   if ((row.otherTrustsCounted ?? 0) < MULTIPLE_TRUST_MINIMUM) return false;
   if (row.amount >= COUNTED_TRUST_MINIMUM) return true;
   if (row.earlierFromThisTrust === undefined) return undefined;

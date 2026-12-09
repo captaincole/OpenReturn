@@ -15,6 +15,7 @@
  * (Form 8936 lines 7 and 20). The 2024 AGI itself is PRIOR_YEAR_KEYS.federalAgi.
  */
 
+import type { DepreciationAssetLink } from "./depreciation.js";
 import type { PassiveCreditActivity } from "./generalBusinessCredit.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -71,7 +72,17 @@ export interface CleanVehicleFactValue {
   /* Commercial, line 20: the section 179 deduction claimed for the vehicle on Form 4562 Part I. Absent: none. */
   section179Deduction?: number;
   /* Commercial, line 23: the incremental cost (the 2025 safe harbor is $7,500 for most vehicles under 14,000 pounds). */
-  incrementalCost?: number; /*
+  incrementalCost?: number;
+  /*
+   * The Form 4562 asset that depreciates this vehicle: the business or rental
+   * fact and the 2025 asset's description, or "none" when no Form 4562 asset
+   * of the return holds it. Mandatory basis reduction applies under IRC §§
+   * 30D(f)(1)/(g)(6)(A), 25E(e), and 45W(d)(1); for a commercial vehicle, line
+   * 20 also reads the linked asset's Form 4562 Part I section 179 deduction
+   * (federal/4562/creditBasis.ts, federal/4562/cleanVehicleSection179.ts).
+   */
+  depreciationAsset?: DepreciationAssetLink;
+  /*
    * The business use is in a passive activity of the taxpayer (section 469): a
    * trade or business without material participation, or a rental. The
    * business credit then goes in Form 3800 column (d) and through Form
@@ -109,8 +120,6 @@ export const CLEAN_VEHICLE_KEYS = {
   priorYearFilingStatus: "clean_vehicle_credit.prior_year_filing_status",
   /* Form 8936 lines 3b–3e (CleanVehiclePriorYearAdditions). */
   priorYearMagiAdditions: "clean_vehicle_credit.prior_year_magi_additions",
-  /* Form 8936 line 1b: income from Puerto Rico excluded in 2025, a number. */
-  puertoRicoExcludedIncome: "clean_vehicle_credit.puerto_rico_excluded_income",
   /* Schedule A line 13g: someone can claim the taxpayer as a dependent, a boolean. */
   claimableAsDependent: "clean_vehicle_credit.claimable_as_dependent",
   /* Form 8936 lines 7 and 20 (CleanVehicleK1Credits). */

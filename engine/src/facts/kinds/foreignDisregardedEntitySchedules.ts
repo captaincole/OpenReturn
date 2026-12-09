@@ -115,7 +115,7 @@ export interface ForeignEntityOtherInformation {
   ownsTrustInterest: boolean;
   /* Line 2: a 10% or more interest in a foreign partnership. */
   ownsForeignPartnershipInterest: boolean;
-  /* Line 3: asked only of an FDE whose election took effect this year. */
+  /* Line 3: asked only of an FDE whose election was made during the tax year. */
   lossClaimedOnElection?: boolean;
   /* Line 4: a foreign tax disqualified under section 901(m). */
   section901mTax: boolean;
@@ -179,7 +179,15 @@ export interface ForeignEntityIncomeTax {
    * The day the entity paid the tax, YYYY-MM-DD, only when one of the five
    * exceptions of column (d) applies (paid before the year, not paid within 2
    * years, a section 986(a)(1)(D) election, the cash basis, an inflationary
-   * currency): the rate is then that day's. Absent: the average rate.
+   * currency): the rate is then that day's. Absent: the average rate (or the
+   * provisional year-end spot rate when `useProvisionalYearEndRate` is true).
    */
   paidOnForSpotRate?: string;
+  /*
+   * True when an accrued-but-unpaid foreign income tax must be translated at
+   * the provisional spot rate on the last day of the entity's tax year under
+   * 26 CFR 1.986(a)-1(a)(2)(iii) (inflationary currency) or (a)(2)(iv)(A)
+   * (section 986(a)(1)(D) election). Ignored when `paidOnForSpotRate` is set.
+   */
+  useProvisionalYearEndRate?: boolean;
 }

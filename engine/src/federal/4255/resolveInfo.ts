@@ -54,11 +54,20 @@ function eventsByLine(
       percent: lines.sectionD?.line15,
     });
   if (partThree !== undefined)
-    add(EMISSIONS_TIER_LINE, { increaseInTax: partThree.line9, carryoverReduction: 0 });
+    add(EMISSIONS_TIER_LINE, {
+      increaseInTax: partThree.line9,
+      carryoverReduction: 0,
+      unadjustedForCarryover: partThree.line9 > 0,
+    });
   for (const { line, value } of found.lines) {
     for (const entry of value.prevailingWageRecaptures ?? []) {
       const { percent, increaseInTax } = prevailingWageRecapture(entry);
-      add(line, { increaseInTax, carryoverReduction: 0, percent });
+      add(line, {
+        increaseInTax,
+        carryoverReduction: 0,
+        percent,
+        unadjustedForCarryover: increaseInTax > 0,
+      });
     }
     const other = value.otherRecapture;
     if (other !== undefined)

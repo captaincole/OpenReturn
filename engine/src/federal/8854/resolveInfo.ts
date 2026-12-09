@@ -4,6 +4,7 @@ import {
   EXPATRIATION_EXCEPTED_ITEMS_KEY,
   EXPATRIATION_GENERAL_KEY,
   EXPATRIATION_TESTS_KEY,
+  RETURN_PREPARER_KEY,
   expatriationAnnual,
   expatriationBalanceSheet,
   expatriationExceptedItems,
@@ -12,13 +13,16 @@ import {
   expatriationTests,
   type ExpatriationAnnualValue,
   type ExpatriationGeneralValue,
+  type ReturnPreparerFactValue,
 } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form8854FilingInfo, Form8854Initial } from "./filingInfo.js";
 import { annualGap, deemedSalesGap, incomeGap, periodGap } from "./gaps.js";
 import {
+  EXCLUSION_AMOUNT_2025,
   balanceSheetLines,
   deemedSaleRows,
+  isCitizenByBirth,
   isCoveredExpatriate,
   taxLiabilityLines,
 } from "./lines.js";
@@ -79,28 +83,40 @@ function initialOf(inputs: ResolverInputs, general: ExpatriationGeneralValue): F
     return { tests, liabilities, balanceSheet, balanceSheetFact, covered, deemedSales: [] };
   }
   const properties = expatriationProperties(inputs.facts).map((property) => property.value);
-  const rows = deemedSaleRows(properties);
+  const rows = deemedSaleRows(properties, EXCLUSION_AMOUNT_2025, isCitizenByBirth(general));
+  const exceptedItems = expatriationExceptedItems(inputs.facts);
   return {
     tests,
     liabilities,
     balanceSheet,
     balanceSheetFact,
     covered,
-    exceptedItems: expatriationExceptedItems(inputs.facts),
+    exceptedItems,
     deemedSales: properties.map((value, index) => ({ value, row: rows[index] })),
-    deemedSalesGap: deemedSalesGap(properties, general, balanceSheetFact),
+    deemedSalesGap: deemedSalesGap(properties, general, balanceSheetFact, exceptedItems),
   };
 }
 
 function missingOf(initial: Form8854Initial | undefined, annualMissing: boolean): string[] {
   if (initial === undefined) return annualMissing ? [EXPATRIATION_ANNUAL_KEY] : [];
+  const line5Missing =
+    initial.tests?.dualCitizenAtBirth === true &&
+    initial.tests.residentNotMoreThan10Of15Years === undefined;
   return [
-    ...(initial.tests === undefined ? [EXPATRIATION_TESTS_KEY] : []),
+    ...(initial.tests === undefined || line5Missing ? [EXPATRIATION_TESTS_KEY] : []),
     ...(initial.balanceSheet === undefined ? [EXPATRIATION_BALANCE_SHEET_KEY] : []),
     ...(initial.covered === true && initial.exceptedItems === undefined
       ? [EXPATRIATION_EXCEPTED_ITEMS_KEY]
       : []),
   ];
+}
+
+/* The stated paid preparer; undefined on a self-prepared return. */
+function paidPreparer(inputs: ResolverInputs): ReturnPreparerFactValue | undefined {
+  const value = inputs.factByKey.get(RETURN_PREPARER_KEY);
+  return typeof value === "object" && value !== null
+    ? (value as ReturnPreparerFactValue)
+    : undefined;
 }
 
 /*
@@ -133,5 +149,6 @@ export function resolve8854Info(inputs: ResolverInputs): Form8854FilingInfo {
     },
     form8854: { general, statement, initial, annual, annualGap: annual && annualGap(annual) },
     form8854IncomeGap: initial && incomeGap(initial),
+    form8854PaidPreparer: paidPreparer(inputs),
   };
 }

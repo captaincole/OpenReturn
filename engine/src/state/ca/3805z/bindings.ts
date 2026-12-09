@@ -10,12 +10,16 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
-import { enterpriseZoneCreditUsed } from "./creditUsed.js";
+import {
+  enterpriseZoneCreditInputGap,
+  enterpriseZoneCreditUsed,
+  HIRING_CREDIT_EXPIRES_AFTER_2025,
+} from "./creditUsed.js";
 import {
   enterpriseZoneReturnGap,
   nolFiguresOf,
@@ -25,7 +29,13 @@ import {
   type PartIFigures,
 } from "./figures.js";
 import type { EnterpriseZoneBusiness, Form3805ZFilingInfo } from "./filingInfo.js";
-import { partII, percentageText, type NolWorksheet, type PartII } from "./lines.js";
+import {
+  FIRST_UNEXPIRED_HIRING_YEAR,
+  partII,
+  percentageText,
+  type NolWorksheet,
+  type PartII,
+} from "./lines.js";
 import type { Form3805Z } from "./types.js";
 
 type Info = FiguresInfo & Form3541FilingInfo;
@@ -58,7 +68,7 @@ const operatorItem = <T>(pick: (business: EnterpriseZoneBusiness) => T | undefin
 const header: Bindings = {
   "0.header.identification_number_type": () => "ssn_or_itin",
   "0.header.identification_number": (_, info) => info.taxpayerSSN,
-  "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+  "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.sos_file_number": () => undefined,
   "0.header.a_entity_type": (_, info) => enterpriseZoneReturnGap(info) ?? "individual",
   "0.header.b_ez_business_name": fromBusiness((business) => business.name),
@@ -95,6 +105,10 @@ function partIIOf(form: Form, info: Info): Result<PartII> {
   const hiring = info.enterpriseZone?.hiringCarryover;
   const salesOrUse = info.enterpriseZone?.salesTaxCarryover;
   if (hiring === undefined || salesOrUse === undefined) return undefined;
+  if (hiring > 0 && info.enterpriseZone?.hiringCreditOriginationYear === undefined)
+    return undefined;
+  const inputGap = enterpriseZoneCreditInputGap(info);
+  if (inputGap !== undefined) return inputGap;
   const used = enterpriseZoneCreditUsed((fieldId) => form[fieldId], info);
   if (used === undefined || isGap(used)) return used;
   return partII(figures.line7, hiring, salesOrUse, used);
@@ -107,7 +121,7 @@ const partIILine =
     return lines === undefined || isGap(lines) ? lines : pick(lines);
   };
 
-/* A carryover as stated (columns (b) and (d) of rows 8B and 9B); a gap of the return; undefined while it waits. */
+/* A carryover as stated (columns (b) and (d) of rows 8B and 9B); a gap of the return or credit inputs; undefined while it waits. */
 const carryoverLine =
   (pick: (inputs: { hiring: number; salesOrUse: number }) => number) =>
   (_: Form, info: Info): Result<number> => {
@@ -116,6 +130,11 @@ const carryoverLine =
     const hiring = info.enterpriseZone?.hiringCarryover;
     const salesOrUse = info.enterpriseZone?.salesTaxCarryover;
     if (hiring === undefined || salesOrUse === undefined) return undefined;
+    if (hiring > 0 && info.enterpriseZone?.hiringCreditOriginationYear === undefined) {
+      return undefined;
+    }
+    const inputGap = enterpriseZoneCreditInputGap(info);
+    if (inputGap !== undefined) return inputGap;
     return pick({ hiring, salesOrUse });
   };
 
@@ -142,8 +161,9 @@ const sideOne: Bindings = {
   /*
    * Line 1d: the credit the $5,000,000 limit disallows and the taxpayer elects
    * refundable on FTB 3870 (ca-3805z-booklet-2025::sec::line-1d-credit-limitation::b01).
-   * A credit available above the limit is a gap (creditUsed.ts), so with the
-   * credit figured nothing is disallowed: 0.
+   * Form 540 line 35 above the limit (when credit is available) is a gap
+   * (creditUsed.ts) that propagates through partIIOf, so below the limit
+   * nothing is disallowed: 0.
    */
   "0.line.1d_credit_elected_refundable": partIILine(() => 0),
   "0.line.2_average_apportionment_percentage": sideOneLine2,
@@ -178,7 +198,17 @@ const scheduleZPartII: Bindings = {
   "1.line.8_hiring_credit_row_b_col_c": (_, info) => enterpriseZoneReturnGap(info),
   "1.line.8_hiring_credit_row_b_col_d": carryoverLine((stated) => stated.hiring),
   "1.line.8_hiring_credit_row_b_col_e": partIILine((lines) => lines.line8.bE),
-  "1.line.8_hiring_credit_row_b_col_g": partIILine((lines) => lines.line8.bG),
+  "1.line.8_hiring_credit_row_b_col_g": (form, info) => {
+    const lines = partIIOf(form, info);
+    if (lines === undefined || isGap(lines)) return lines;
+    if (
+      lines.line8.bG > 0 &&
+      info.enterpriseZone?.hiringCreditOriginationYear === FIRST_UNEXPIRED_HIRING_YEAR
+    ) {
+      return HIRING_CREDIT_EXPIRES_AFTER_2025;
+    }
+    return lines.line8.bG;
+  },
   "1.line.9_sales_use_tax_credit_row_a_col_e": partIILine((lines) => lines.line9.aE),
   "1.line.9_sales_use_tax_credit_row_a_col_f": partIILine((lines) => lines.line9.aF),
   "1.line.9_sales_use_tax_credit_row_b_col_b": carryoverLine((stated) => stated.salesOrUse),

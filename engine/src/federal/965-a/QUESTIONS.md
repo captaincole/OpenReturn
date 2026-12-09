@@ -26,7 +26,7 @@ Each doubt below has no conflicting text. Each is done, or says why not.
 11. **More lines than one form holds** (5 or more other liabilities, 5 or more S corporations in one inclusion year, 11 or more Part IV lines). Not now: the instructions say "an additional Form 965-A should be used" (`lines-1-through-8::b06`, `lines-1-through-4::b01`) but not which copy carries the Part II and Part IV totals that Schedule 2 line 20 reads, so every field is unsupported rather than split by the copies mechanism.
 12. **A balance still unpaid after year 8, or an unpaid balance with no installment election after year 1.** Not now: the instructions give no column or schedule for it, so that line's Part II is unsupported.
 13. **Last year's payments that already name 2025 or a later installment year.** Not now: the engine cannot tell this year's payment from them, so that line's Part II is unsupported.
-14. **A triggering event in 2025.** Done (law audit 1040-F43, 2026-12-03, `triggered.ts`). The Part I line is installment year 1 ("the year of the section 965(a) inclusion or triggering event", `line-1::b01`): its Part II column (b) is the whole amount without an installment election, 8% with one. Part IV column (f) prints the amount as a negative number and column (i) leaves it out. Form 1040 line 16 adds Part I column (f) of the lines triggered in 2025 with box 3 "965INC" (`irs-1040-inst-2025::sec::single-1::b02`), Schedule 3 line 13d takes Part II column (j) of those with an installment election (`line-13d::b01`), and Form 3800 line 7 leaves the 965INC amount out (`irs-3800-inst-2025::sec::line-7::b01`). When the Part IV column (f) total and the Part I amounts differ, line 16 and line 13d are gaps. Example: $10,000 triggered with installments: line 16 adds $10,000, Part II column (b) $800, line 13d $9,200.
+14. **A triggering event in 2025.** Done (law audit 1040-F43, 2026-12-03, `triggered.ts`; hardened by 965-a-F4 and 965-a-F5). The Part I line is installment year 1 ("the year of the section 965(a) inclusion or triggering event", `line-1::b01`): its Part II column (b) is the whole amount without an installment election, 8% with one (or 100% if accelerated by a 2025 death). An IRC § 965(i)(2)(A)(ii) triggering event (`liquidation_or_asset_sale`) requires Commissioner consent (`commissionerConsent`, Form 965-E) to elect installments; without consent, column (g) is forced to "No" and column (h) takes the full triggered liability (`lines-1-through-8::b05`). Part IV column (f) prints the amount as a negative number and column (i) leaves it out. Form 1040 line 16 adds Part I column (f) of the lines triggered in 2025 with box 3 "965INC" (`irs-1040-inst-2025::sec::single-1::b02`), Schedule 3 line 13d takes `eligible` less the required Year 1 installment of each elected line (`line-13d::b01`; IRC § 965(i)(4)(C)), and Form 3800 line 7 leaves the 965INC amount out (`irs-3800-inst-2025::sec::line-7::b01`). When the Part IV column (f) total and the Part I amounts differ, line 16 and line 13d are gaps. Example: $10,000 triggered with installments: line 16 adds $10,000, Part II column (b) $800, line 13d $9,200.
 
 ## Pattern change
 
@@ -42,15 +42,15 @@ Each doubt below has no conflicting text. Each is done, or says why not.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN, year) | stated rule |
-| Part I columns (b) to (f), (h), (i), (k) | stated rule |
-| Part I column (j) | own reading (decision A71) |
-| Part II columns (b) to (i), 2025 installment | published example with numbers (`line-1::b02`, `lines-1-through-8::b03`, `b10`) |
-| Part II column (j) | stated rule |
-| Part II column (k), totals, Schedule 2 line 20 | stated rule, with decision A72 |
-| Part III | stated rule |
-| Part IV columns (a) to (e), (g) to (i) | stated rule |
-| Part IV column (f), a 2025 triggering event | unsupported |
-| Amended box | own reading |
+| Field group                                    | Confidence                                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| Header (name, SSN, year)                       | stated rule                                                                     |
+| Part I columns (b) to (f), (h), (i), (k)       | stated rule                                                                     |
+| Part I column (j)                              | own reading (decision A71)                                                      |
+| Part II columns (b) to (i), 2025 installment   | published example with numbers (`line-1::b02`, `lines-1-through-8::b03`, `b10`) |
+| Part II column (j)                             | stated rule                                                                     |
+| Part II column (k), totals, Schedule 2 line 20 | stated rule, with decision A72                                                  |
+| Part III                                       | stated rule                                                                     |
+| Part IV columns (a) to (e), (g) to (i)         | stated rule                                                                     |
+| Part IV column (f), a 2025 triggering event    | stated rule                                                                     |
+| Amended box                                    | own reading                                                                     |

@@ -8,7 +8,12 @@ import {
 } from "../../facts/index.js";
 import { SSN, ssn } from "../../values.js";
 import type { ScheduleEICFilingInfo } from "./filingInfo.js";
-import { birthYear, isYoungerThan, scheduleEicChildren } from "./qualifyingChild.js";
+import {
+  birthYear,
+  bornAndDiedInTaxYear,
+  isYoungerThan,
+  scheduleEicChildren,
+} from "./qualifyingChild.js";
 import type { ScheduleEIC } from "./types.js";
 
 // Lines 4a and 6 ask about "the end of 2025" and "during 2025".
@@ -28,14 +33,19 @@ type Bindings = Partial<{
 type ColumnBinding = (form: FormAccessor<ScheduleEIC>, info: ScheduleEICFilingInfo) => unknown;
 type ChildRule = (child: DependentFactValue, info: ScheduleEICFilingInfo) => unknown;
 
+// Line 2: "If your child was born and died in 2025 and did not have an SSN, enter 'Died' on this line".
+const CHILD_DIED_LINE_2 = "Died";
+
 /*
- * MANUAL EDIT: line 2 prints the SSN. For the self-only EIC (no listed child has
- * an SSN), page 2: "If Child 1 has an ITIN, an ATIN, … enter it on line 2.
- * Otherwise, leave line 2 blank." "Died" (born and died in 2025 with no SSN) is not printed yet.
+ * MANUAL EDIT: line 2 prints the SSN, or "Died" when the child was born and
+ * died in 2025 without an SSN (irs-1040seic-face-2025::sec::face-page-1::b02).
+ * For the self-only EIC (no listed child has an SSN), page 2: "If Child 1 has
+ * an ITIN, an ATIN, … enter it on line 2. Otherwise, leave line 2 blank."
  */
-function childTin(child: DependentFactValue) {
-  const raw = child.ssn ?? child.tin;
-  return raw === undefined ? undefined : ssn(raw);
+function childTin(child: DependentFactValue): string | undefined {
+  if (child.ssn !== undefined) return ssn(child.ssn);
+  if (bornAndDiedInTaxYear(child, TAX_YEAR)) return CHILD_DIED_LINE_2;
+  return child.tin === undefined ? undefined : ssn(child.tin);
 }
 
 /* Younger than the taxpayer, or than the spouse on a joint return. */
@@ -84,14 +94,15 @@ function line4b(child: DependentFactValue, info: ScheduleEICFilingInfo): boolean
  * months abroad). The resolver lists only a child who passed the half-year test.
  */
 function line6(child: DependentFactValue): number | undefined {
-  const months = child.monthsLivedWithYou;
-  if (months === undefined || child.livedInUs !== true) return undefined;
+  if (child.livedInUs !== true) return undefined;
   if (livedWithTaxpayerOverHalfYear(child, TAX_YEAR) !== true) return undefined;
   // face-page-1::b04: "If the child was born or died in 2025 ... enter “12.”"
   const year = String(TAX_YEAR);
   if (birthYear(child.dob) === year || birthYear(child.dateOfDeath) === year) {
     return MONTHS_FULL_YEAR;
   }
+  const months = child.monthsLivedWithYou;
+  if (months === undefined) return undefined;
   return Math.min(Math.max(months, MONTHS_OVER_HALF_YEAR), MONTHS_FULL_YEAR);
 }
 
@@ -145,7 +156,8 @@ function namesShownOnReturn(info: ScheduleEICFilingInfo): string | undefined {
   return `${taxpayer} & ${info.spouseFirstName} ${info.spouseLastName}`;
 }
 
-const formatSsn = (value: string) => SSN.format(value as Parameters<typeof SSN.format>[0]);
+const formatSsn = (value: string) =>
+  value === CHILD_DIED_LINE_2 ? value : SSN.format(value as Parameters<typeof SSN.format>[0]);
 
 export function register(): void {
   defineForm<ScheduleEIC, ScheduleEICFilingInfo>("schedule-eic", {

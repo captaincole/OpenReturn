@@ -64,6 +64,7 @@ const move: CaWorkMoveFactValue = {
   milesOldHomeToNewWorkplace: 186,
   milesOldHomeToOldWorkplace: 8,
   meetsTimeTest: true,
+  closelyRelatedInTimeAndPlace: true,
   householdGoods: 1940.3,
   travel: { vehicleMiles: 190, parkingAndTolls: 7 },
   employerPaidNotInWages: 3000,

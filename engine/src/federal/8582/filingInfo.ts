@@ -18,7 +18,7 @@ export interface Form8582FilingInfo
     >,
     Pick<Form1040FilingInfo, "livedApartFromSpouseAllYear">,
     // MANUAL EDIT: line 6 waits for a business's Schedule 1 line 3, as line 10 does.
-    Pick<Schedule1FilingInfo, "hasBusiness">,
+    Pick<Schedule1FilingInfo, "hasBusiness" | "educatorExpenses">,
     // A passive rental's Form 4797 gains and losses go in Parts IV and V (part-iv-2::b01).
     Pick<Form4797FilingInfo, "form4797Activities"> {
   // MANUAL EDIT: line 6. W-2 box 12 code T total; undefined with none.

@@ -15,8 +15,7 @@ import type {
   TwentyYearInclusion,
 } from "../../facts/index.js";
 import {
-  anyIndefinite,
-  anyOverTwentyYears,
+  eligibleForTwentyYearInclusion,
   hasBuiltInLoss,
   type Intangible,
   type Property,
@@ -126,8 +125,7 @@ function twentyYearMissing(
   intangibles: Array<Partial<TransferredIntangible>>,
   inclusion: Partial<TwentyYearInclusion> | undefined,
 ): string[] {
-  const asked =
-    anyOverTwentyYears(intangibles as Intangible[]) || anyIndefinite(intangibles as Intangible[]);
+  const asked = eligibleForTwentyYearInclusion(intangibles as Intangible[]);
   if (!asked) return [];
   if (inclusion?.chosen !== true)
     return missingOf([["twentyYearInclusion.chosen", inclusion?.chosen]]);

@@ -67,10 +67,8 @@ export interface PartIVRow {
   transfer?: number;
   /* Column (h). */
   counterpartyTin?: string;
-  /* Column (i) = (d) + (f) + (g); undefined with a gap. */
-  ending?: number;
-  /* Why columns (f) and (i) are unsupported. */
-  gap?: string;
+  /* Column (i) = (d) + (f) + (g). */
+  ending: number;
 }
 
 /*
@@ -96,9 +94,7 @@ export function partIVRow(value: Section965DeferredValue): PartIVRow {
   };
 }
 
-/* Part IV Total, column (i); a string when a row has a gap. */
-export function partIVTotal(rows: ReadonlyArray<PartIVRow>): number | string | undefined {
-  const gap = rows.find((row) => row.gap !== undefined)?.gap;
-  if (gap !== undefined) return gap;
+/* Part IV Total, column (i). */
+export function partIVTotal(rows: ReadonlyArray<PartIVRow>): number | undefined {
   return rows.length === 0 ? undefined : sum(...rows.map((row) => row.ending));
 }

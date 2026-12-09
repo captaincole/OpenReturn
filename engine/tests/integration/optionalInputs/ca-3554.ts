@@ -13,4 +13,9 @@ export const OPTIONAL: Array<[RegExp, string]> = [
       "K-1); whether the taxpayer has one is Cade's question. FTB 3554 lists the fact again " +
       "while an answer inside it (name, number, credit) is missing",
   ],
+  [
+    /^ca_new_employment\.carryover_disregarded_smllc$/,
+    "recorded only when a prior-year carryover on FTB 3554 line 23 came from a disregarded " +
+      "single member LLC (R&TC 17039(g)(2)); absent, the carryover did not come from an SMLLC",
+  ],
 ];

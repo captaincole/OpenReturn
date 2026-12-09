@@ -46,7 +46,7 @@ const membersOf = (info: Info) => {
   return aggregation ? aggregationMembers(aggregation, info.qbiBusinesses) : [];
 };
 
-/* Lines 3 and 4: blank while waiting, a gap when the aggregation breaks a requirement. */
+/* Lines 1, 3 and 4: blank while waiting, a gap when the aggregation breaks a requirement. */
 function rowValue(info: Info, value: () => Value): Value {
   const aggregation = theAggregation(info);
   if (!aggregation) return undefined;
@@ -103,12 +103,16 @@ function total(column: "c_qbi" | "d_w2_wages" | "e_ubia"): Binding {
     );
 }
 
-// Lines 1 and 2 print in three rows each.
+// Lines 1 and 2 print in three rows each. Line 1 is gated through rowValue so invalid aggregations return unsupported and waiting ones stay blank.
 function textRow(text: (info: Info) => string | undefined, index: number): Binding {
   return (_, info) => {
     const value = text(info);
     return value === undefined ? undefined : wrapIntoRows(value, ROW_WIDTH, TEXT_ROWS)[index];
   };
+}
+
+function line1Row(index: number): Binding {
+  return (form, info) => rowValue(info, () => textRow(line1, index)(form, info));
 }
 
 const line1 = (info: Info) => {
@@ -130,7 +134,7 @@ function allBindings(): Record<string, Binding> {
     "0.header.aggregation_number": (_, info) => (theAggregation(info) ? 1 : undefined),
     ...Object.fromEntries(
       [0, 1, 2].flatMap((index) => [
-        [`0.line.1_aggregation_description_${index + 1}`, textRow(line1, index)],
+        [`0.line.1_aggregation_description_${index + 1}`, line1Row(index)],
         [`0.line.2_aggregation_change_explanation_${index + 1}`, textRow(line2, index)],
       ]),
     ),

@@ -56,13 +56,25 @@ export type CommunityPropertyBasis =
  * An item with a rule of its own:
  * - ira: an IRA or Coverdell ESA distribution, the separate property of the
  *   person whose name is on the account by law (in-idaho-…::b10–b11).
+ * - ira_deduction: a deduction for IRA contributions (line 12), which cannot be
+ *   split between spouses or RDPs (irs-8958-form-2025::sec::identifying-income-and-deductions::b03;
+ *   26 U.S.C. § 219(f)(2)).
  * - partnership: a partnership's income or loss (lines 5, 8 and 10).
  * - social_security: social security or equivalent railroad retirement benefits.
- * - joint_estimated_tax_payments: estimated tax paid jointly, on line 12
+ * - trade_or_business_deduction: a deduction related to a trade or business that
+ *   isn't a partnership (line 12); under the living-apart rules, treated as a
+ *   deduction of the spouse carrying on the trade or business
+ *   (irs-pub-555-2025::sec::community-property-laws::b06; 26 U.S.C. § 1402(a)(5)(A)).
+ * - joint_estimated_tax_payments: estimated tax paid jointly by spouses, on line 12
  *   (irs-pub-555-2025::sec::credits-taxes-and-payments::b03–b04).
  */
 export type CommunityPropertyItemKind =
-  "ira" | "partnership" | "social_security" | "joint_estimated_tax_payments";
+  | "ira"
+  | "ira_deduction"
+  | "partnership"
+  | "social_security"
+  | "trade_or_business_deduction"
+  | "joint_estimated_tax_payments";
 
 export interface CommunityPropertyItemFactValue {
   line: CommunityPropertyLine;
@@ -70,13 +82,14 @@ export interface CommunityPropertyItemFactValue {
   description: string;
   /* Column A: the whole item, both people's parts. A loss is negative. */
   amount: number;
-  /* Absent only for an IRA and for joint estimated tax payments, whose rules decide. */
+  /* Absent only for an IRA / IRA deduction and for joint estimated tax payments, whose rules decide. */
   basis?: CommunityPropertyBasis;
   /*
    * Whose item it is: the employee, the account holder, the spouse who carries
    * on the trade or business, the partner, the recipient, the owner of separate
-   * property. Required for a separate or part-community item, an IRA, a line 10
-   * item, and on a return with the living-apart rules.
+   * property. Required for a separate or part-community item, an IRA or IRA
+   * deduction, a single-owner line 10 item, and on a return with the
+   * living-apart rules.
    */
   owner?: CommunityPropertyPerson;
   kind?: CommunityPropertyItemKind;
@@ -89,6 +102,21 @@ export interface CommunityPropertyItemFactValue {
    */
   communityMonths?: number;
   participationMonths?: number;
+  /*
+   * Married partnership self-employment tax (line 10, kind "partnership") when
+   * both spouses are partners: the taxpayer's distributive share as a fraction
+   * in [0, 1] (irs-8958-form-2025::sec::form-8958-rev-11-2023-page-4::b01;
+   * 26 U.S.C. § 1402(a)(5)(B)).
+   */
+  taxpayerDistributiveShare?: number;
+  /*
+   * Self-employment tax (line 10): the taxpayer's separately computed dollar
+   * share of amount. Required for RDP community or part-community SE tax
+   * (RDPs split SE income and figure each partner's SE tax separately,
+   * irs-8958-form-2025::sec::credits-taxes-and-payments::b01); also accepted
+   * for married partnership SE tax when both spouses are partners.
+   */
+  taxpayerAmount?: number;
   /* Federal income tax withheld from the item (W-2 box 2, 1099 box 4): a line 11 row. */
   federalWithholding?: number;
   /* joint_estimated_tax_payments: the part the two agreed this return claims. */

@@ -29,6 +29,16 @@ export const PART_II_TOTAL = `${PART_II_SECTION_2}13_total_lines_11_12`;
 /* "Complete Part II only if the facility was placed in service prior to August 16, 2022" (face-part-ii::b01). */
 export const PART_II_PLACED_IN_SERVICE_BEFORE = "2022-08-16";
 
+/*
+ * Part I 8-year credit period (usc-26-2025::sec::s45j::a;
+ * irs-7213-inst-2025::sec::credit-for-the-production-of-electricity::b02):
+ * a facility placed in service on or before 2017-01-01 finished its 8-year
+ * window before 2025, and one placed in service after 2025-12-31 has not
+ * started it in 2025.
+ */
+export const PART_I_CREDIT_PERIOD_START_AFTER = "2017-01-01";
+export const PART_I_CREDIT_PERIOD_START_ON_OR_BEFORE = "2025-12-31";
+
 const PARTNER_GAP =
   "An eligible project partner claims the section 45J credit the qualified public entity transfers in its section 45J(e) election statement (line-8::b01), and the instructions do not say how a partner figures Section 2 lines 1 to 9.";
 const NOT_QUALIFIED_GAP =
@@ -68,14 +78,24 @@ const PART_I_LINE_KEYS = [
  * facility would apply the share twice. For a sole owner the two are equal.
  * docs/rule-decisions.md, "Decided by the author".
  */
+function inPartICreditPeriod(placedInService: string): boolean {
+  return (
+    placedInService > PART_I_CREDIT_PERIOD_START_AFTER &&
+    placedInService <= PART_I_CREDIT_PERIOD_START_ON_OR_BEFORE
+  );
+}
+
 function partISectionTwo(credit: AdvancedNuclearCredit): Cells {
   if (credit.role === "eligible_project_partner") {
     return gapLines(PART_I_SECTION_2, PART_I_LINE_KEYS, PARTNER_GAP);
   }
+  const kwhProducedAndSold = inPartICreditPeriod(credit.placedInService)
+    ? credit.kwhProducedAndSold
+    : 0;
   const lines = advancedNuclearLines({
     facilityLimitationMw: credit.facilityLimitationMw,
     nameplateCapacityMw: credit.ownedNameplateCapacityMw,
-    kwhProducedAndSold: credit.kwhProducedAndSold,
+    kwhProducedAndSold,
   });
   return withPrefix(PART_I_SECTION_2, {
     "1_nmcl_allocated_mw": lines.line1,

@@ -11,6 +11,7 @@
 import { numberOrBlank, roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { ein, type EIN } from "../../values.js";
+import { depositOf, type UsableDeposit } from "../8697/deposit.js";
 import type { Form8866FilingInfo } from "./filingInfo.js";
 import { COLUMNS_PER_FORM, RECOMPUTATION_YEAR, recomputationYearLine3 } from "./lines.js";
 import type { Form8866Plan, Form8866Totals, PlannedColumn } from "./plan.js";
@@ -104,15 +105,16 @@ export const RECOMPUTATION_YEAR_ENDING = `12/31/${RECOMPUTATION_YEAR}`;
 
 /*
  * Lines 9b–9d: the account, when interest is to be refunded and the fact names
- * one (::line-9a::b01). Blank otherwise: the refund comes by check.
+ * one the form can print (::line-9a::b01, ::line-9b::b01, ::line-9d::b01;
+ * federal/8697/deposit.ts). Blank otherwise: the refund comes by check, or Cade
+ * asks again for an account whose numbers the instructions do not accept
+ * (resolveInfo.ts).
  */
-export function depositLine(
-  pick: (deposit: NonNullable<Form8866Plan["value"]["refundDeposit"]>) => Value | undefined,
-): Binding {
+export function depositLine(pick: (deposit: UsableDeposit) => Value | undefined): Binding {
   return firstCopyLine((plan) => {
     if (plan.interestGap !== undefined) return unsupported(plan.interestGap);
-    const deposit = plan.value.refundDeposit;
-    return plan.totals?.net.refund === undefined || deposit === undefined
+    const deposit = depositOf(plan.value.refundDeposit);
+    return plan.totals?.net.refund === undefined || typeof deposit === "string"
       ? undefined
       : pick(deposit);
   });

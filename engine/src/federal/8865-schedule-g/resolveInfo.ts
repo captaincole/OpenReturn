@@ -9,6 +9,7 @@ import {
 } from "../../facts/index.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { filesForm8865 } from "../8865/categories.js";
+import { isOwnedOnReturn } from "../8865/ownership.js";
 import type { Form8865ScheduleGFilingInfo, ScheduleGCopy, ScheduleGLines } from "./filingInfo.js";
 import {
   TAX_YEAR,
@@ -94,7 +95,8 @@ function copyOf(fact: ForeignPartnershipFact, facts: ResolverInputs["facts"]): S
  * partner's Schedule K-1 fact. No second source: this schedule only prints them.
  */
 export function resolve8865ScheduleGInfo(inputs: ResolverInputs): Form8865ScheduleGFilingInfo {
-  const { partnerships } = readForeignPartnershipFacts(inputs.facts);
+  const { partnerships: allPartnerships } = readForeignPartnershipFacts(inputs.facts);
+  const partnerships = allPartnerships.filter((fact) => isOwnedOnReturn(fact.value.owner, inputs));
   const needing = partnerships.filter((fact) => needsScheduleG(fact.value));
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: DECISION_KEY,

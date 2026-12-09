@@ -70,18 +70,29 @@ Each is decided by the author, with a `DECISION` comment and a row in
    gets $183,325 from $250,000 (`::corporations-filing-a-combined-report::b03`).
    Each factor and the average are cut to four places, as the example prints
    them. Dollars: under $1 for each $10,000 of income.
-8. **Carryover periods are not checked.** Not now: the facts hold one total
-   for each credit with no year of origin, and the text does not say from
-   which year the ten years run. A credit "remaining for carryover to taxable
-   years beginning on or after January 1, 2014, shall be carried over only to
-   the succeeding 10 taxable years" (`::lambra-credits-carryover-period::b01`),
-   extended only for the part the $5,000,000 limit disallowed
-   (`::general-information::b03`). Read from 2014, every credit not
-   disallowed by that limit has expired before 2025. An NOL carries 15 or 20
-   years, extended by each suspension (`::part-iii-...::b03` to `::b05`). The
-   engine takes each carryover as last year's form states it. Dollars: yes,
-   for a carryover that expired. The California law is not in the law
-   library, so the statute could not be read (see the proposal below).
+8. **Carryover periods and NOL eligibility.** Guarded (`3807-F1`, `3807-F12`,
+   `3807-F16`). A LAMBRA credit "remaining for carryover to taxable years
+   beginning on or after January 1, 2014, shall be carried over only to the
+   succeeding 10 taxable years" (`::lambra-credits-carryover-period::b01`),
+   extended only for years disallowed by the $5,000,000 business credit
+   limitation (`::general-information::b03`; R&TC §§ 17039.3(f), 17039.4(i)).
+   No LAMBRA sales or use tax credit could be generated after 2013
+   (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so any positive
+   sales or use tax credit carryover in 2025 is guarded as unsupported. For
+   the hiring credit, `prior_year.ca_lambra_hiring_credit_origination_year`
+   is required whenever the carryover is above 0: pre-2015 carryovers are
+   guarded as unsupported, and a 2015 carryover is allowed in 2025 (its final
+   year) while any unused balance on Schedule Z line 8B column (g) is guarded
+   as unsupported. On Worksheet II, pre-2008 15-year LAMBRA NOLs expired
+   before 2025 absent untracked suspension denials (R&TC §§ 17276.3(b),
+   17276.21(b), 17276.23(b), 17276.24(b)) and are guarded as unsupported
+   (with a separate designation-date guard for 2001 losses of mid-2001
+   LAMBRAs San Diego Naval Training Center and Tustin Legacy), leaving
+   2008–2013 20-year NOLs supported. Positive LAMBRA NOLs sharing a loss year
+   with a positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryover are also
+   guarded as unsupported (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b06`;
+   R&TC § 17276.7(d)). Dollars: prevents expired or mutually exclusive
+   carryovers from silently reducing tax.
 9. **NOL deduction above the return's income.** Done as the worksheet says.
    Worksheet II limits the deduction to the modified taxable income, which is
    the LAMBRA business income (`::instructions-for-worksheet-ii-...::b02`,
@@ -93,19 +104,30 @@ Each is decided by the author, with a `DECISION` comment and a row in
     The engine uses FTB 3805V's test and its decision on disaster loss
     carryovers (`state/ca/3805v/figures.ts`), so a disaster loss does not free
     a LAMBRA NOL. Dollars: yes, above $1,000,000 of income.
-11. **The $5,000,000 limit.** Not now: it is shared with every business
-    credit (FTB 3870), which no form in the engine figures yet. Line 1d is 0
-    when Form 540 line 35 is $5,000,000 or less; above it, lines 1d and the
-    credit offered on Schedule P are unsupported. Dollars: none below the
-    limit.
+11. **The $5,000,000 limit.** Partially modeled (`schedule-p/businessCreditLimit.ts`,
+    `state/ca/3870/rows.ts`). Schedule P (540) now enforces the aggregate
+    $5,000,000 business credit limitation across Part III, and FTB 3870
+    figures the refundable credit election from each credit form's line 1d or
+    stated `ca_refundable_credit_election` facts. On FTB 3807, line 1d is 0
+    when Form 540 line 35 is $5,000,000 or less; above $5,000,000, the engine
+    still does not split the business credit limitation or FTB 3870 election
+    for code 198 on FTB 3807 itself, so line 1d and the credit offered on
+    Schedule P remain unsupported (FTB 3870 then reads a stated
+    `ca_refundable_credit_election` fact for code 198 when provided). Dollars:
+    none at or below $5,000,000.
 12. **Without Schedule P (540).** Done as a gap. A LAMBRA credit attaches
     Schedule P. With an explicit decision that Schedule P does not file,
     Form 540 lines 43 to 48 and FTB 3807 Part I are unsupported. FTB 3801-CR
     and FTB 3804-CR, which figure their tax left without Schedule P, do not
     subtract the LAMBRA credit then. Dollars: only with that contrary decision.
-13. **Two NOL deductions.** Not now: with an FTB 3805V NOL deduction on
-    Schedule CA line 9b2, line 9b3 is unsupported, because no text orders the
-    two deductions.
+13. **Two NOL deductions.** Done (`schedule-ca/nolDeduction.ts`,
+    `3805v/figures.ts`). Schedule CA (540) computes FTB 3807 line 3b on line
+    9b3 and FTB 3805V's NOL deduction on line 9b2 together: line 9b3 applies
+    first, and FTB 3805V's modified taxable income starts from Form 540 line
+    17 after line 9b3 (adding back only lines 9b1 and 9b2, per
+    `schedule-ca-F27`), so both deductions never offset the same income twice.
+    Same-year NOL overlap between a LAMBRA NOL and an FTB 3805V, FTB 3805Z,
+    or FTB 3809 NOL is guarded as unsupported (item 8).
 14. **Booklet NOL dates.** Nothing to do. `::what-s-new::b02` and
     `::part-iii-net-operating-loss-nol-carryover-and-deduction::b03` read "on
     or after January 1, 2025, and before January 1, 2025";
@@ -142,30 +164,32 @@ path (`540/credits.ts`) the same way FTB 3541's credits do.
 
 - **More than one LAMBRA business.** "Attach a separate form FTB 3807 for each
   LAMBRA business" (`::how-to-claim-deductions-and-credit-carryovers::b01`).
-  The engine fills one form, so the facts hold one business. A repeating form
-  (issue #174) would let each business have its own form, Worksheet I and
-  Schedule Z. The credits of all the forms would add on one Schedule P line.
+  The engine fills one form and now guards multiple businesses (via
+  `multipleBusinesses: true` or multiple `ca_lambra.business` facts,
+  `3807-F2`). A repeating form (issue #174) would let each business have its
+  own form, Worksheet I and Schedule Z. The credits of all the forms would
+  add on one Schedule P line.
 - **Form 540NR.** Line 6b is Form 540NR line 42 and line 3b goes to Schedule
   CA (540NR). Both forms have no rules for this path yet.
-- **The year a credit carryover may still be used (item 8).** The credit
-  facts could say which part of each carryover the $5,000,000 limit
-  disallowed, and in which years. The engine could then check the ten-year
-  period and Cade could ask about it, after a person reads the California
-  statute on the LAMBRA credits (not in the law library) for the year the
-  ten years start.
+- **Carryover extensions from prior $5,000,000 limitations or NOL suspensions
+  (item 8).** Expired credit carryovers (sales or use tax carryovers,
+  pre-2015 hiring carryovers, and unused 2015 hiring carryovers past 2025)
+  and pre-2008 15-year NOL carryovers are now guarded as unsupported. Fact
+  inputs recording prior-year $5,000,000 credit disallowances and prior-year
+  NOL suspension denials would let the engine compute extended expiration
+  dates instead of guarding them.
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header, items A to D | stated rule |
-| Items E to H | stated rule (operators only) |
-| Line 2 (Worksheet I, Section A) | published example with numbers |
-| Worksheet I, Section B (Schedule Z line 1, 3) | published example with numbers |
-| Part III, Worksheet II (lines 3a to 3c, Schedule Z line 4) | published example with numbers |
-| Schedule Z lines 5 to 7 | stated rule; line 6a is own reading (item 5) |
-| Schedule Z Part II, lines 1a to 1c | published example with numbers |
-| Line 1d | own reading (item 11) |
-| Schedule Z line 2, column (c), Parts III and IV | stated rule (blank for an individual) |
-| Schedule P (540) Section A2 row | own reading (items 1, 2, 4) |
-
+| Field group                                                | Confidence                                   |
+| ---------------------------------------------------------- | -------------------------------------------- |
+| Header, items A to D                                       | stated rule                                  |
+| Items E to H                                               | stated rule (operators only)                 |
+| Line 2 (Worksheet I, Section A)                            | published example with numbers               |
+| Worksheet I, Section B (Schedule Z line 1, 3)              | published example with numbers               |
+| Part III, Worksheet II (lines 3a to 3c, Schedule Z line 4) | published example with numbers               |
+| Schedule Z lines 5 to 7                                    | stated rule; line 6a is own reading (item 5) |
+| Schedule Z Part II, lines 1a to 1c                         | published example with numbers               |
+| Line 1d                                                    | own reading (item 11)                        |
+| Schedule Z line 2, column (c), Parts III and IV            | stated rule (blank for an individual)        |
+| Schedule P (540) Section A2 row                            | own reading (items 1, 2, 4)                  |

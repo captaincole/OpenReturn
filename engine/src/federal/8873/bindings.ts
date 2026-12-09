@@ -85,9 +85,21 @@ function ratioRule(
   };
 }
 
+/* A Part I box that carries copy.gap as unsupported when the copy cannot be figured. */
+function boxWithGap(
+  test: (copy: Form8873Copy) => boolean,
+): (form: unknown, info: Info) => true | Unsupported | undefined {
+  return (_, info) => {
+    const copy = copyOf(info);
+    if (copy === undefined) return undefined;
+    if (copy.gap) return unsupported(copy.gap);
+    return test(copy) ? true : undefined;
+  };
+}
+
 /* Line 4b applies "If 'No'": receipts over $5 million (foreign-economic::b03). */
 const costTest = (test: "fifty_percent" | "eighty_five_percent") =>
-  box((copy) => !copy.excepted && copy.fact.foreignDirectCostTest === test);
+  boxWithGap((copy) => !copy.excepted && copy.fact.foreignDirectCostTest === test);
 
 /* The leasing method (line 44 equals line 45): "complete only lines 5a and 5c(1)" (irs-8873-face-2025::sec::face-part-i::b02). */
 const leasingMethod = (copy: Form8873Copy) => copy.part4?.leasingMethod === true;
@@ -104,7 +116,7 @@ export function register(): void {
       // Line 3 is for "an 'applicable foreign corporation'" (line-3::b01): never an individual on Form 1040.
       "0.line.3_foreign_corp_treated_domestic": () => undefined,
       // Line 4a Yes: the return's and related persons' receipts are $5 million or less (foreign-economic::b03). The field cannot check No.
-      "0.line.4a_foreign_economic_process_excepted": box((copy) => copy.excepted),
+      "0.line.4a_foreign_economic_process_excepted": boxWithGap((copy) => copy.excepted),
       "0.line.4b_1_50_percent_direct_cost_test": costTest("fifty_percent"),
       "0.line.4b_2_85_percent_direct_cost_test": costTest("eighty_five_percent"),
       // Line 5a: the six-digit code (line-5a::b01).

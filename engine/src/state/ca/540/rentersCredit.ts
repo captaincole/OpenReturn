@@ -15,18 +15,15 @@ import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
 import { claimableOnReturn, rentersCredit, type RentersCreditOutcome } from "./lines.js";
 
-/*
- * The record's outcome; undefined when no record is stated: the credit is
- * claimed by completing the record, and the engine cannot know line 17 before
- * the return is figured, so it does not ask every filer (QUESTIONS.md).
- */
-export function rentersCreditOutcome(
-  form: Form540Form,
-  info: Form540FilingInfo,
+type ReadField = (fieldId: string) => unknown;
+type RentersCreditInfo = Pick<Form540FilingInfo, "californiaFilingStatus" | "form540Answers">;
+
+function rentersCreditOutcomeOf(
+  caAgi: number | undefined,
+  info: RentersCreditInfo,
 ): RentersCreditOutcome | undefined {
   const record = info.form540Answers?.rentersRecord;
   const status = info.californiaFilingStatus;
-  const caAgi = numberOrBlank(form["line.17_ca_agi"]);
   if (record === undefined || status === undefined) return undefined;
   if (caAgi === undefined) return "waiting";
   const joint = status === "married_filing_jointly";
@@ -38,9 +35,25 @@ export function rentersCreditOutcome(
   });
 }
 
+/*
+ * The record's outcome; undefined when no record is stated: the credit is
+ * claimed by completing the record, and the engine cannot know line 17 before
+ * the return is figured, so it does not ask every filer (QUESTIONS.md).
+ */
+export function rentersCreditOutcome(
+  form: Form540Form,
+  info: Form540FilingInfo,
+): RentersCreditOutcome | undefined {
+  return rentersCreditOutcomeOf(numberOrBlank(form["line.17_ca_agi"]), info);
+}
+
 /* The credit waits for an answer of the record: lines 47 and 48 wait with it. */
 export const rentersCreditWaits = (form: Form540Form, info: Form540FilingInfo): boolean =>
   rentersCreditOutcome(form, info) === "waiting";
+
+/* Same waiting check for readers outside Form 540 (full field ids; law audit 3521-F6). */
+export const rentersCreditWaitsOnReturn = (read: ReadField, info: RentersCreditInfo): boolean =>
+  rentersCreditOutcomeOf(numberOrBlank(read("form-540.line.17_ca_agi")), info) === "waiting";
 
 /*
  * Line 46. With Schedule P (540) completed: its Section B1 line 15 column (b),

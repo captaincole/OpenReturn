@@ -1,4 +1,3 @@
-import { readExtraterritorialIncomeFacts } from "../../facts/kinds/extraterritorialIncome.js";
 import {
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
   agreesToBoycott,
@@ -14,6 +13,7 @@ import {
 } from "../../facts/kinds/internationalBoycottMethod.js";
 import type { MustFileResolution } from "../../filingInfo.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { resolve8873Info } from "../8873/resolveInfo.js";
 import type { Form5713ScheduleAFilingInfo } from "./filingInfo.js";
 import { scheduleACopies } from "./schedules.js";
 
@@ -23,11 +23,21 @@ const MUST_FILE_KEY = "decisions.scope.must_file_5713_schedule_a";
 const NO_REPORT = `Schedule A (Form 5713) files by decision, but no well-formed ${INTERNATIONAL_BOYCOTT_REPORT_KEY} fact lists the operations whose purchases, sales and payroll it reports.`;
 const MALFORMED = `The ${INTERNATIONAL_BOYCOTT_FACTOR_KEY} fact is malformed: record it again with its schedules (each a boycotted country and the operations' purchases, sales and payroll) and lines 2a to 2c.`;
 
-/* A Form 8873 that claims the exclusion: only transactions before 2005 qualify in 2025 (federal/8873/resolveInfo.ts). */
-const claimsExtraterritorialExclusion = (inputs: ResolverInputs) =>
-  readExtraterritorialIncomeFacts(inputs.facts).forms.some(
-    (form) => form.value.transactionsBefore2005,
+/*
+ * A filed Form 8873 that computes positive qualifying foreign trade income or
+ * waits for its direct-cost test (federal/8873/resolveInfo.ts): a $0 exclusion,
+ * gapped form, or declined Form 8873 does not force Schedule A alongside Schedule B.
+ */
+function claimsExtraterritorialExclusion(inputs: ResolverInputs): boolean {
+  const info = resolve8873Info(inputs);
+  if (info.mustFile?.["form-8873"]?.value !== true) return false;
+  return (info.form8873Copies ?? []).some(
+    (copy) =>
+      copy.gap === undefined &&
+      (copy.boycottReductionNeedsFactor === true ||
+        (copy.part4Gap === undefined && (copy.waits || (copy.part4?.line45 ?? 0) > 0))),
   );
+}
 
 /*
  * Who files: "Complete Schedule A (Form 5713) if: You participated in or

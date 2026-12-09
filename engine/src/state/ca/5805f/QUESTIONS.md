@@ -36,10 +36,9 @@ and the `DECISION` comments in `lines.ts`.
    general penalty stands. Not now: figuring the test from the return, and
    asking a fisherman (no form shows fishing income); see the proposal below.
 
-2. **Line 1, IRC Section 453A interest.** Line 1 adds "any IRC Section 453A
-   interest from line 63" (`ca-5805f-face-2025::sec::face-part-i::b01`). The
-   engine's Form 540 line 63 holds only FTB 3805P taxes, so that part is 0.
-   Not now: the engine does not compute 453A interest on any form.
+2. **Line 1, IRC Section 453A interest.** Done: line 1 adds California IRC
+   Section 453A interest from Form 540 line 63 (`installmentInterest` in
+   `540/otherTaxAnswers.ts`, read from `info.form540OtherTaxes`).
 
 3. **Line 4 uses .6667, not two-thirds.** Done as the face prints it: "66 2/3%
    (.6667)". $18,000 gives $12,001, not $12,000; $1 at most.
@@ -49,20 +48,23 @@ and the `DECISION` comments in `lines.ts`.
    lump-sum tax back (`prior_year.ca_lump_sum_tax`); line 8 is that tax.
    Absent means none. Changes dollars: no.
 
-5. **No 2024 return but no 2024 tax.** Done: exception 4 ("no tax liability
-   for 2024 ... or would have been if you were required to file",
-   `ca-5805f-inst-2025::sec::d-exceptions-to-the-penalty::b01`) comes before
-   line 7's "no 2024 return" rule. A resident who did not file because no tax
-   was due records `prior_year.ca_tax` as 0, so line 9 stops the form.
-   `prior_year.ca_no_twelve_month_return` is for a 2024 year shorter than 12
-   months, or no California return. Changes dollars: the whole penalty, if
-   Cade records the wrong one.
+5. **No 2024 return but no 2024 tax.** Done: when
+   `prior_year.ca_no_twelve_month_return` is true, the resolver asks
+   `prior_year.ca_no_liability_full_year` (Exception 4: no 2024 California tax
+   liability and a full 12-month 2024 tax year, with no U.S. residency prong,
+   `ca-5805f-inst-2025::sec::d-exceptions-to-the-penalty::b01`) and waits on it
+   before computing Part II. True waives Part II; false leaves lines 7 to 9
+   blank and sets line 10 equal to line 4. With a filed 12-month 2024 return,
+   recording `prior_year.ca_tax` as 0 stops the form at line 9.
 
 6. **Line 11, which payments count.** Done as written: "estimated tax payments
    made on or before January 15, 2026, from Form 540, line 71, line 72, and
-   line 73". The engine counts the 540-ES payments made by January 15 (asked)
-   and the 2024 overpayment applied to 2025. It leaves out the FTB 3519
-   extension payment and 540-ES payments after January 15.
+   line 73". The engine counts the 540-ES payments made by January 15 (asked),
+   the 2024 overpayment applied to 2025, and Schedule K-1 (541) / (100S)
+   estimated tax (`ca_payments.k1_estimated_tax`, treated as paid on January 15
+   under IRC § 643(g) via R&TC § 17731(a); waits when a 1041 or 1120-S K-1 is
+   present and unanswered). It leaves out the FTB 3519 extension payment and
+   540-ES payments after January 15.
 
 7. **Line 12 of zero or less.** Done: "If zero or less, you do not owe a
    penalty." The engine prints 0 and leaves Part II blank.
@@ -119,19 +121,19 @@ and the `DECISION` comments in `lines.ts`.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Who files (two-thirds test) | Published example with numbers (Pub. 225 Examples 1 and 2) |
-| Header (name, SSN) | Stated rule |
-| Lines 1 to 6 | Stated rule |
-| Lines 7 to 9 | Stated rule; line 7's split is own reading (item 4) |
-| Lines 10 to 12 | Stated rule |
-| Exceptions 1 and 2 | Stated rule; how they show on the form is own reading (item 8) |
-| Line 13 | Stated rule; one date for several payments is own reading (item 9) |
-| Line 14 | Published example with numbers (Form 2210 Table 2: 90 days to April 15) |
-| Line 15 | Stated rule |
-| Line 16 (box, amount, explanation) | Stated rule; the two rows are own reading |
-| Form 540 line 113 and its FTB 5805F box | Stated rule |
+| Field group                             | Confidence                                                              |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| Who files (two-thirds test)             | Published example with numbers (Pub. 225 Examples 1 and 2)              |
+| Header (name, SSN)                      | Stated rule                                                             |
+| Lines 1 to 6                            | Stated rule                                                             |
+| Lines 7 to 9                            | Stated rule; line 7's split is own reading (item 4)                     |
+| Lines 10 to 12                          | Stated rule                                                             |
+| Exceptions 1 and 2                      | Stated rule; how they show on the form is own reading (item 8)          |
+| Line 13                                 | Stated rule; one date for several payments is own reading (item 9)      |
+| Line 14                                 | Published example with numbers (Form 2210 Table 2: 90 days to April 15) |
+| Line 15                                 | Stated rule                                                             |
+| Line 16 (box, amount, explanation)      | Stated rule; the two rows are own reading                               |
+| Form 540 line 113 and its FTB 5805F box | Stated rule                                                             |
 
 ## Blind fill
 

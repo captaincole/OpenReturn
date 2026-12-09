@@ -2,7 +2,7 @@
 
 import { defineForm, type FormAccessor, type FormSpec } from "../../defineForm.js";
 import { atLeast, formatDollars, numberOrBlank, roundDollars, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { standardDeduction } from "../1040/deductions.js";
 import { files2555 } from "../2555/results.js";
@@ -24,6 +24,37 @@ const FORM_4797_LINE_18A = "Form 4797, line 18a";
 const ESTATE_TAX_ON_IRD = "Federal Estate Tax on Income in Respect of a Decedent";
 const SALT_MAGI_WITH_FORM_2555 =
   "State and local taxes with Form 2555: the 2025 SALT worksheet's modified AGI adds back the excluded foreign income, and the engine does not model that worksheet line.";
+const BOYCOTT_FOREIGN_TAX_DEDUCTION_GAP =
+  "Foreign income taxes denied credit under IRC § 908(a) (Form 5713, Schedule C) may be deductible on Schedule A, line 6 under IRC §§ 164(a)(3) and 908(b) (26 CFR § 1.901-1(c)(2)); the engine does not compute or carry that deduction automatically (avoiding circularity with Form 1116 line 20 and potential double-counting with stated other taxes).";
+
+/*
+ * Line 6 guard (5713-schedule-c-F7): returns unsupported() when the return
+ * claims a foreign tax credit with a nonzero or undetermined § 908(a) boycott
+ * reduction, without reading Form 1116 line 20 (which depends on Schedule A).
+ */
+function boycottForeignTaxDeductionGap(info: ScheduleAFilingInfo): Unsupported | undefined {
+  const foreignTax = info.foreignTax;
+  if (foreignTax === undefined) return undefined;
+  const claimsCredit = foreignTax.election === true || info.mustFile?.["form-1116"]?.value === true;
+  if (!claimsCredit) return undefined;
+  if (foreignTax.boycottGap !== undefined) return unsupported(BOYCOTT_FOREIGN_TAX_DEDUCTION_GAP);
+  const reduction = foreignTax.boycottReduction;
+  if (reduction === undefined) return undefined;
+  if (reduction.method === "boycott_factor") {
+    const hasTaxes =
+      foreignTax.sources.some((source) => source.foreignTaxPaid > 0) ||
+      foreignTax.categories.some((category) =>
+        typeof category.carryover === "number"
+          ? category.carryover > 0
+          : category.carryover !== undefined,
+      );
+    return reduction.factor > 0 && hasTaxes
+      ? unsupported(BOYCOTT_FOREIGN_TAX_DEDUCTION_GAP)
+      : undefined;
+  }
+  const attributed = roundDollars(reduction.taxes.passive + reduction.taxes.general);
+  return attributed > 0 ? unsupported(BOYCOTT_FOREIGN_TAX_DEDUCTION_GAP) : undefined;
+}
 
 type Bindings = FormSpec<ScheduleA, ScheduleAFilingInfo>["bindings"];
 
@@ -212,8 +243,9 @@ export function register(): void {
         const magi = numberOrBlank(form["form-1040.line.11b"]);
         return Math.min(line5d, saltCap(magi, info.filingStatus));
       },
-      // MANUAL EDIT: line 6, one total with its type (irs-1040sa-inst-2025::sec::line-6-2::b01).
-      "0.line.6_other_taxes_amount": (_, info) => roundDollars(info.otherTaxes),
+      // MANUAL EDIT: line 6, one total with its type (irs-1040sa-inst-2025::sec::line-6-2::b01); guarded when § 908(a) reduces foreign tax credit (5713-schedule-c-F7).
+      "0.line.6_other_taxes_amount": (_, info) =>
+        boycottForeignTaxDeductionGap(info) ?? roundDollars(info.otherTaxes),
       "0.line.6_other_taxes_description": (_, info) =>
         info.otherTaxes ? info.otherTaxesDescription : undefined,
       "0.line.7_total_taxes": (form) => {

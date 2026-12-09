@@ -27,15 +27,25 @@ export function personStatus(
   return retired ? "disabled" : "not";
 }
 
+/*
+ * Table 1 (irs-1040sr-inst-2025::sec::table-1-income-limits::b01): AGI at or
+ * above the limit means no credit. Single, HOH and QSS $17,500; MFJ $20,000
+ * with one qualified individual, $25,000 with two; MFS (lived apart) $12,500.
+ */
+export function agiLimit(status: string, qualifiedCount: number): number {
+  if (status === "married_filing_jointly") return qualifiedCount > 1 ? 25000 : 20000;
+  return status === "married_filing_separately" ? 12500 : 17500;
+}
+
 function statusOf(info: ScheduleRFilingInfo, person: Person): PersonStatus | undefined {
   return person === "taxpayer"
     ? personStatus(
-        info.taxpayerBornBeforeJan2_1961,
+        info.scheduleRTaxpayerOver65 ?? info.taxpayerBornBeforeJan2_1961,
         info.scheduleRTaxpayerDisabilityIncome,
         info.scheduleRTaxpayerRetiredOnDisability,
       )
     : personStatus(
-        info.spouseBornBeforeJan2_1961,
+        info.scheduleRSpouseOver65 ?? info.spouseBornBeforeJan2_1961,
         info.scheduleRSpouseDisabilityIncome,
         info.scheduleRSpouseRetiredOnDisability,
       );
@@ -51,8 +61,8 @@ export function jointBox(taxpayer: PersonStatus, spouse: PersonStatus): PartIBox
 }
 
 /*
- * The Part I box from the filing status, the ages and the retired answers.
- * Null when no box applies; undefined while an answer is missing.
+ * The Part I box from the filing status, residency (IRC § 22(f)), ages and
+ * retired answers. Null when no box applies; undefined while an answer is missing.
  */
 export function partIBox(info: ScheduleRFilingInfo): PartIBox | null | undefined {
   const status = info.filingStatus;
@@ -62,6 +72,9 @@ export function partIBox(info: ScheduleRFilingInfo): PartIBox | null | undefined
     const spouse = statusOf(info, "spouse");
     return taxpayer === undefined || spouse === undefined ? undefined : jointBox(taxpayer, spouse);
   }
+  // IRC § 22(f) / 26 CFR § 1.37-1(d): nonresident or dual-status alien on a non-joint return is ineligible.
+  if (info.scheduleRNonresidentAlien === true) return null;
+  if (info.scheduleRNonresidentAlien === undefined) return undefined;
   if (status === "married_filing_separately") {
     // married-persons::b01: a separate return claims the credit only after living apart all year.
     if (info.livedApartFromSpouseAllYear === false) return null;

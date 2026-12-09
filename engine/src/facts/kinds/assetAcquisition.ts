@@ -58,6 +58,16 @@ export interface AssetAcquisitionSupplemental {
   considerationChange: number;
   /* Line 9: the reason(s) for the increase or decrease. */
   reasons: string;
+  /*
+   * The purchaser's statement whose change reaches Class II or III: true when,
+   * before the change, the purchaser had sold, collected or otherwise disposed
+   * of an asset of a class the change reaches (or its basis was down to zero).
+   * Its part of the change is then a gain, loss or income item of 2025 under
+   * the rules for a cost paid or refunded after the asset is gone
+   * (irs-8594-inst-2025::sec::when-to-file::b10, ::b11; 26 CFR 1.338-7(d)),
+   * not a change of basis.
+   */
+  disposedBeforeChange?: boolean;
 }
 
 export interface AssetAcquisitionFactValue {
@@ -97,6 +107,26 @@ export interface AssetAcquisitionFactValue {
    * amount: the allocation sets the basis of that business's assets.
    */
   businessId?: string;
+  /*
+   * The purchaser's original statement with an amount in Classes VI and VII:
+   * the part of that allocation, in dollars, that the anti-churning rules keep
+   * from being amortized; 0 when they do not apply. They reach goodwill, going
+   * concern value and any other intangible that was not amortizable before
+   * section 197, when the purchaser or a related person held or used it at any
+   * time from July 25, 1991 through August 10, 1993, or bought it from such a
+   * holder with no change of its user, or lets such a holder use it
+   * (usc-26-2025::sec::s197::f-9-A). That part stays in basis with no Form 4562
+   * line 42 deduction.
+   */
+  antiChurningExcluded?: number;
+  /*
+   * YYYY-MM-DD: the day the purchaser began the trade or business with the
+   * assets, recorded only when it is in a later month than the date of sale.
+   * The Classes VI and VII amortization starts with the later of the two months
+   * (irs-4562-inst-2025::sec::line-42::b07; 26 CFR 1.197-2(f)(1)). Absent: the
+   * business runs from the month of the purchase.
+   */
+  businessBeganOn?: string;
   /* Part III; absent for the original statement. */
   supplemental?: AssetAcquisitionSupplemental;
 }
@@ -155,7 +185,8 @@ function isSupplemental(value: unknown): boolean {
     isClassAmounts(value.previouslyReported) &&
     typeof value.considerationChange === "number" &&
     Number.isFinite(value.considerationChange) &&
-    isText(value.reasons)
+    isText(value.reasons) &&
+    isOptionalBoolean(value.disposedBeforeChange)
   );
 }
 
@@ -171,6 +202,8 @@ function isAcquisition(value: unknown): value is AssetAcquisitionFactValue {
     isOptionalBoolean(value.fairMarketValuesAgreed) &&
     isOptionalBoolean(value.licenseOrAgreementWithSeller) &&
     (value.businessId === undefined || isText(value.businessId)) &&
+    (value.antiChurningExcluded === undefined || isAmount(value.antiChurningExcluded)) &&
+    (value.businessBeganOn === undefined || isIsoDate(value.businessBeganOn)) &&
     isSupplemental(value.supplemental)
   );
 }

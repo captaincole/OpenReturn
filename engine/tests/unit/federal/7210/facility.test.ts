@@ -59,6 +59,23 @@ describe("which facilities have a 2025 credit", () => {
     const idle = withChanges({ processes: [{ emissionsRate: 0.3, kilograms: 0 }] });
     expect(noCreditReason(idle)).toContain("No process");
   });
+
+  it("a negative lifecycle GHG emissions rate qualifies on line 6a (7210-F1)", () => {
+    const biogas = withChanges({
+      processes: [{ emissionsRate: -1.0, kilograms: 10_000 }],
+      financing: undefined,
+      transfer: undefined,
+      electivePayment: undefined,
+    });
+    expect(noCreditReason(biogas)).toBeUndefined();
+    const copy = facilityCopy({ key: FACILITY_KEY, value: biogas }, false);
+    expect(copy.cells["0.header.a_i_emissions_value_rate"]).toBe("-1");
+    expect(copy.cells["0.line.6a_less_than_0_45_col_a"]).toBe(10_000);
+    expect(copy.cells["0.line.6a_less_than_0_45_col_c"]).toBe(6_370);
+    expect(copy.cells["0.line.7_credit_before_reduction"]).toBe(6_370);
+    expect(copy.cells["0.line.10_increased_credit_amount"]).toBe(31_850);
+    expect(copy.line10).toBe(31_850);
+  });
 });
 
 describe("line 5, the increased credit amount", () => {

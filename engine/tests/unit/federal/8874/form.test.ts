@@ -224,3 +224,62 @@ describe("gaps", () => {
     expect(out.line(L3)).toBe(25530);
   });
 });
+
+describe("8874-F1, F2, F3: basis reduction guard, secondary purchaser, partial disposition", () => {
+  it("8874-F1: a 2025 disposedOn files Schedule D and holds lines 7, 15 and 16 with a gap (propagating to Form 1040)", () => {
+    // Disposed before the 2025 allowance date (no Form 8874 row) still guards Schedule D.
+    const out = evaluate(withInvestment(OLD_MILL_KEY, { disposedOn: "2025-03-01" }));
+    expect(out.files("schedule-d")).toBe(true);
+    expect(isGap(out.field("schedule-d", "0.line.7_net_short_term_gain_loss"))).toBe(true);
+    expect(isGap(out.field("schedule-d", "0.line.15_net_long_term_gain_loss"))).toBe(true);
+    expect(isGap(out.field("schedule-d", "1.line.16_combined_gain_loss"))).toBe(true);
+    expect(out.field("form-1040", "line.7a")).toMatchObject({ ok: false });
+
+    // Disposed after year 7 (Harbor Light) also guards Schedule D.
+    const harborKey = makeNewMarketsInvestmentFactKey("harbor-light");
+    const harborOut = evaluate(withInvestment(harborKey, { disposedOn: "2025-06-01" }));
+    expect(harborOut.files("schedule-d")).toBe(true);
+    expect(isGap(harborOut.field("schedule-d", "1.line.16_combined_gain_loss"))).toBe(true);
+  });
+
+  it("8874-F1: ignores a 2024 disposedOn and a spouse's 2025 disposedOn on a non-joint return", () => {
+    const priorYear = evaluate(withInvestment(OLD_MILL_KEY, { disposedOn: "2024-12-31" }));
+    expect(priorYear.files("schedule-d")).toBe(false);
+
+    const spouseSingle = evaluate(
+      withInvestment(OLD_MILL_KEY, { owner: "spouse", disposedOn: "2025-08-01" }),
+    );
+    expect(spouseSingle.files("schedule-d")).toBe(false);
+
+    const jointDecisions = lamgwin.decisions.map((entry) =>
+      entry.decisionKey === "decisions.scope.filing_status"
+        ? { ...entry, decision: "married_filing_jointly" }
+        : entry,
+    );
+    const spouseJoint = evaluate(
+      withInvestment(OLD_MILL_KEY, { owner: "spouse", disposedOn: "2025-08-01" }),
+      jointDecisions,
+    );
+    expect(spouseJoint.files("schedule-d")).toBe(true);
+    expect(isGap(spouseJoint.field("schedule-d", "1.line.16_combined_gain_loss"))).toBe(true);
+  });
+
+  it("8874-F2: a secondary-market purchaser acquiring after the 2025 allowance date gets no row or credit", () => {
+    const onlyOldMill = withInvestment(OLD_MILL_KEY, { acquiredOn: "2025-09-01" }).filter(
+      (fact) => !isInvestment(fact) || fact.key === OLD_MILL_KEY,
+    );
+    const out = evaluate(onlyOldMill);
+    expect(out.files("form-8874")).toBe(false);
+    expect(out.value("form-3800", COL_E)).toBe(1180);
+  });
+
+  it("8874-F3: a partial disposition before the 2025 allowance date (or in an earlier year) emits a gap on column (f)", () => {
+    const out = evaluate(
+      withInvestment(OLD_MILL_KEY, { disposedOn: "2024-10-01", partialDisposition: true }),
+    );
+    expect(out.files("form-8874")).toBe(true);
+    expect(isGap(out.field("form-8874", ROW6_F))).toBe(true);
+    expect(isGap(out.field("form-8874", L3))).toBe(true);
+    expect(isGap(out.field("form-3800", COL_G))).toBe(true);
+  });
+});

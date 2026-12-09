@@ -7,14 +7,21 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_NOL_KEYS,
+  makeBusinessCasualtyEventFactKey,
   makeBusinessFactKey,
+  makeBusinessPropertySaleFactKey,
+  makeCasualtyEventFactKey,
+  type BusinessCasualtyEventFactValue,
   type BusinessFactValue,
+  type BusinessPropertySaleFactValue,
   type CaNolCarryoverRow,
+  type CasualtyEventFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { OLD_LOSS_GAP } from "../../../../../src/state/ca/3805v/partIII.js";
 import { FORM_540NR_GAP } from "../../../../../src/state/ca/3805v/resolveInfo.js";
+import { DISASTER_2025_GAP } from "../../../../../src/state/ca/3805v/sectionAReads.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { decisionsWithPreparerStyle } from "../../../../helpers/preparer.js";
 import { masemaScenario as masema } from "../../../../scenarios/synthetic/masema/index.js";
@@ -168,6 +175,163 @@ describe("a current year NOL", () => {
       business({ grossReceipts: 1000, expenses: { supplies: 3000 } }),
     ];
     expect(evaluate(masema, small).files("form-3805v")).toBe(false);
+  });
+
+  it("3805v-F1: a Form 4797 ordinary loss alone files FTB 3805V and computes the 2025 NOL", () => {
+    const sale: BusinessPropertySaleFactValue = {
+      description: "Commercial equipment",
+      kind: "ordinary",
+      dateAcquired: "2024-06-01",
+      dateSold: "2025-05-01",
+      grossSalesPrice: 50000,
+      costOrOtherBasis: 250000,
+    };
+    const withoutCarryovers = masema.facts.filter(
+      (fact) => fact.key !== CA_NOL_KEYS.priorYearCarryovers,
+    );
+    const result = evaluate(masema, [
+      ...withoutCarryovers,
+      {
+        id: "f-4797-loss",
+        userId: masema.userId,
+        taxYear: masema.taxYear,
+        category: "other",
+        key: makeBusinessPropertySaleFactKey("equipment"),
+        value: sale,
+        sourceNote: "test",
+        createdAt: "2026-12-07T00:00:00Z",
+      },
+    ]);
+    expect(result.files("form-3805v")).toBe(true);
+    expect(result.value(PART_III("5_nol_carryover"))).toBeGreaterThan(0);
+  });
+
+  it("3805v-F1: a Form 4684 Section B business disaster loss files FTB 3805V and surfaces DISASTER_2025_GAP", () => {
+    const event: BusinessCasualtyEventFactValue = {
+      description: "Wildfire",
+      date: "07/15/2025",
+      federallyDeclaredDisaster: true,
+      femaDeclarationNumber: "DR-4856-CA",
+      properties: [
+        {
+          description: "Delivery truck",
+          use: "trade_or_business",
+          heldMoreThanOneYear: false,
+          costBasis: 150000,
+          reimbursement: 0,
+          fairMarketValueBefore: 150000,
+          fairMarketValueAfter: 0,
+          totallyDestroyed: true,
+        },
+      ],
+    };
+    const withoutCarryovers = masema.facts.filter(
+      (fact) => fact.key !== CA_NOL_KEYS.priorYearCarryovers,
+    );
+    const result = evaluate(masema, [
+      ...withoutCarryovers,
+      {
+        id: "f-biz-casualty",
+        userId: masema.userId,
+        taxYear: masema.taxYear,
+        category: "other",
+        key: makeBusinessCasualtyEventFactKey("wildfire"),
+        value: event,
+        sourceNote: "test",
+        createdAt: "2026-12-07T00:00:00Z",
+      },
+    ]);
+    expect(result.files("form-3805v")).toBe(true);
+    expect(result.reason(PART_I("3b_declared_disaster_loss"))).toBe(DISASTER_2025_GAP);
+  });
+
+  it("3805v-F1: a personal casualty loss without carryovers files FTB 3805V when it makes a loss", () => {
+    const event: CasualtyEventFactValue = {
+      description: "Wildfire",
+      date: "07/15/2025",
+      federallyDeclaredDisaster: true,
+      femaDeclarationNumber: "DR-4856-CA",
+      qualifiedDisasterLoss: false,
+      properties: [
+        {
+          type: "House",
+          costBasis: 200000,
+          reimbursement: 0,
+          fairMarketValueBefore: 200000,
+          fairMarketValueAfter: 0,
+        },
+      ],
+    };
+    const withoutCarryovers = masema.facts.filter(
+      (fact) => fact.key !== CA_NOL_KEYS.priorYearCarryovers,
+    );
+    const result = evaluate(
+      masema,
+      [
+        ...withoutCarryovers,
+        {
+          id: "f-personal-casualty",
+          userId: masema.userId,
+          taxYear: masema.taxYear,
+          category: "other",
+          key: makeCasualtyEventFactKey("wildfire"),
+          value: event,
+          sourceNote: "test",
+          createdAt: "2026-12-07T00:00:00Z",
+        },
+      ],
+      [
+        decisionRow({
+          userId: masema.userId,
+          taxYear: masema.taxYear,
+          key: "decisions.itemize_vs_standard",
+          decision: "itemized",
+          rationale: "test",
+        }),
+      ],
+    );
+    expect(result.files("form-3805v")).toBe(true);
+    expect(result.reason(PART_I("3b_declared_disaster_loss"))).toBe(DISASTER_2025_GAP);
+  });
+
+  it("3805v-F1: a California-only Schedule CA business subtraction files FTB 3805V", () => {
+    const withoutCarryovers = masema.facts.filter(
+      (fact) => fact.key !== CA_NOL_KEYS.priorYearCarryovers,
+    );
+    const result = evaluate(masema, [
+      ...withoutCarryovers,
+      business({
+        grossReceipts: 50000,
+        expenses: { supplies: 10000, depreciation: 10000 },
+        californiaDepreciation: 160000,
+      }),
+    ]);
+    expect(result.files("form-3805v")).toBe(true);
+    expect(result.value(PART_III("5_nol_carryover"))).toBeGreaterThan(0);
+  });
+
+  it("3805v-F1: a Form 540NR return with a current-year business loss files FTB 3805V and surfaces FORM_540NR_GAP", () => {
+    const withoutCarryovers = masema.facts.filter(
+      (fact) => fact.key !== CA_NOL_KEYS.priorYearCarryovers,
+    );
+    const decision = (key: string, value: unknown) =>
+      decisionRow({
+        userId: masema.userId,
+        taxYear: masema.taxYear,
+        key,
+        decision: value,
+        rationale: "test",
+      });
+    const result = evaluate(
+      masema,
+      [...withoutCarryovers, business({ expenses: { supplies: 120000 } })],
+      [
+        decision("decisions.scope.must_file_ca_540", false),
+        decision("decisions.scope.must_file_540nr", true),
+      ],
+    );
+    expect(result.files("form-3805v")).toBe(true);
+    expect(result.reason(PART_III("5_nol_carryover"))).toBe(FORM_540NR_GAP);
   });
 });
 

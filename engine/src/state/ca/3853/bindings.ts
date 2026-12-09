@@ -1,16 +1,15 @@
 /* FTB 3853 rules, written by hand from ca-3853-inst-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN, ssnOf } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
-import { fullYearCode } from "./codes.js";
+import { fullYearCode, missingRequiredEcn } from "./codes.js";
 import type { Ca3853Member, Form3853FilingInfo } from "./filingInfo.js";
 import { isrPenalty } from "./isrPenalty.js";
 import {
-  TAX_EXEMPT_INTEREST_UNKNOWN,
   householdIncome,
   isGap,
   memberCodes,
@@ -103,18 +102,17 @@ function modifiedAgi(person: Ca3853Member, form: Form, info: Info) {
   if (person.kind === "taxpayer") {
     const income = householdIncome(reader(form), info);
     if (income === undefined || isGap(income)) return income;
-    return income.exact
-      ? roundDollars(income.returnMagi)
-      : unsupported(TAX_EXEMPT_INTEREST_UNKNOWN);
+    return roundDollars(income.returnMagi);
   }
   const own = memberIncome(person, info);
   if (own === undefined || isGap(own)) return own;
   return roundDollars(own.printed);
 }
 
-/* ECN n (1 to 3): "No ECN" in ECN 1 when the Marketplace granted none. */
+/* ECN n (1 to 3): "No ECN" in ECN 1 when the Marketplace granted none; blank while a required ECN waits. */
 function ecn(person: Ca3853Member, index: number) {
-  const ecns = person.coverage?.ecns ?? [];
+  if (missingRequiredEcn(person.coverage)) return undefined;
+  const ecns = (person.coverage?.ecns ?? []).filter((value) => value.trim() !== "");
   if (index === 0) return ecns[0] ?? NO_ECN;
   if (index === ECN_FIELDS - 1 && ecns.length > ECN_FIELDS) return MORE_THAN_3_ECNS;
   return ecns[index];
@@ -187,7 +185,7 @@ function idFormatters(): Record<string, (value: unknown) => string> {
 export function register(): void {
   defineForm<Form3853, Info>("form-3853", {
     bindings: withRdpPartnerGaps("form-3853", {
-      "0.header.name": (_, info) => namesOnReturn(info),
+      "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
       "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
       ...rowBindings(),
       "0.part2.1_income_below_filing_threshold": (form, info) => partIIBox(reader(form), info),

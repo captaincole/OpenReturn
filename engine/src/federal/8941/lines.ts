@@ -86,12 +86,13 @@ export function fullTimeEquivalents(totalHours: number): number {
 /*
  * Worksheet 3 line 3: "Divide line 1 by line 2. If the result isn't a multiple
  * of $1,000 ... round the result down to the next lowest multiple of $1,000"
- * (irs-8941-inst-2025::sec::worksheet-3-information-needed-to::b01). The
- * quotient is taken to the cent first, so float error never drops $1,000.
+ * (irs-8941-inst-2025::sec::worksheet-3-information-needed-to::b01; IRC section
+ * 45R(d)(3)(A); Treas. Reg. section 1.45R-2(f)(1)). A 9-place snap absorbs
+ * binary float drift only, without rounding a quotient within half a cent of a
+ * $1,000 multiple upward.
  */
 export function averageAnnualWages(totalWages: number, ftes: number): number {
-  const average = roundToPlaces(totalWages / ftes, 2);
-  return wholePart(average / WAGE_MULTIPLE) * WAGE_MULTIPLE;
+  return wholePart(roundToPlaces(totalWages / (ftes * WAGE_MULTIPLE), 9)) * WAGE_MULTIPLE;
 }
 
 /*
@@ -183,7 +184,9 @@ function premiumLines(
  */
 function enrolledLines(employees: ReadonlyArray<WorksheetEmployee>, line12: number) {
   if (line12 <= 0) return {};
-  const enrolled = employees.filter((employee) => employee.premiums !== undefined);
+  const enrolled = employees.filter(
+    (employee) => (employee.premiums?.employerPremiumsPaid ?? 0) > 0,
+  );
   return {
     line13: enrolled.length,
     line14: fullTimeEquivalents(sum(...enrolled.map((employee) => employee.hours))),

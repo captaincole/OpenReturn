@@ -20,7 +20,7 @@ import { roundDollars } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { figuredOnForm3468, form3468CreditSources } from "../3468/credit.js";
 import { workOpportunitySources } from "../5884/sources.js";
-import { statedOwnBiofuelGap } from "../6478/form3800.js";
+import { biofuelCarryoverGap, statedOwnBiofuelGap } from "../6478/form3800.js";
 import { researchCreditSources } from "../6765/form3800.js";
 import { form7207CreditSources } from "../7207/form3800.js";
 import { cleanHydrogenSourcesOf } from "../7210/form3800.js";
@@ -33,7 +33,7 @@ import { disabledAccessSourcesOf } from "../8826/form3800.js";
 import { renewableElectricitySourcesOf } from "../8835/form3800.js";
 import { withForm8844 } from "../8844/sources.js";
 import { tipCreditSourcesOf } from "../8846/form3800.js";
-import { biodieselCreditSourcesOf } from "../8864/form3800.js";
+import { withForm8864 } from "../8864/form3800.js";
 import { isBiodieselK1Credit } from "../8864/k1.js";
 import { newMarketsCreditSourcesOf } from "../8874/form3800.js";
 import { smallEmployerPlanSources } from "../8881/sources.js";
@@ -42,7 +42,7 @@ import { lowSulfurDieselSourcesOf, statedOwnLowSulfurGap } from "../8896/form380
 import { trackMaintenanceSourcesOf } from "../8900/form3800.js";
 import { distilledSpiritsSourcesOf } from "../8906/form3800.js";
 import { energyEfficientHomeSources } from "../8908/form3800.js";
-import { differentialWageSourcesOf } from "../8932/form3800.js";
+import { withForm8932 } from "../8932/form3800.js";
 import { carbonOxideSourcesOf, statedOwnCarbonOxideGap } from "../8933/form3800.js";
 import { smallEmployerHealthSourcesOf } from "../8941/form3800.js";
 import { paidLeaveCreditSourcesOf } from "../8994/form3800.js";
@@ -67,7 +67,10 @@ export const CARRYFORWARD_YEARS = 20;
 const OTHER_LINE = "1zz";
 
 /* Why a stated credit cannot be placed on its line; undefined when it can. */
-function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefined {
+function statedGap(
+  value: GeneralBusinessCreditFact["value"],
+  inputs: ResolverInputs,
+): string | undefined {
   const row = partIIIRow(value.line);
   if (row === undefined) return `Line ${value.line} is not a line of Form 3800 Part III.`;
   if (row.source !== value.sourceForm) {
@@ -81,8 +84,8 @@ function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefine
   // Line 4c: no 2025 biofuel producer credit of the taxpayer's own production (6478/form3800.ts).
   const ownBiofuel = statedOwnBiofuelGap(value);
   if (ownBiofuel) return ownBiofuel;
-  // Line 1m: the taxpayer's own low sulfur diesel credit is figured on Form 8896 (8896/form3800.ts).
-  const ownLowSulfur = statedOwnLowSulfurGap(value);
+  // Line 1m: the taxpayer's own low sulfur diesel credit is figured on Form 8896, and cooperative allocations carry section 45H(g)/280C(d) limits (8896/form3800.ts).
+  const ownLowSulfur = statedOwnLowSulfurGap(value, inputs);
   if (ownLowSulfur) return ownLowSulfur;
   const ownCarbonOxide = statedOwnCarbonOxideGap(value);
   if (ownCarbonOxide) return ownCarbonOxide;
@@ -101,8 +104,11 @@ function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefine
   return undefined;
 }
 
-function statedSource({ key, value }: GeneralBusinessCreditFact): CreditSource {
-  const reason = statedGap(value);
+function statedSource(
+  { key, value }: GeneralBusinessCreditFact,
+  inputs: ResolverInputs,
+): CreditSource {
+  const reason = statedGap(value, inputs);
   const line = partIIIRow(value.line) ? value.line : OTHER_LINE;
   const amount: Cell = reason ? gap(reason) : roundDollars(value.amount);
   return {
@@ -137,6 +143,8 @@ function carryoverGap(value: CreditCarryoverFact["value"]): string | undefined {
   if (value.originYear < TAX_YEAR - CARRYFORWARD_YEARS) {
     return `A credit from ${value.originYear} is past the 20-year carryforward period (carryback-and-carryforward-of::b02).`;
   }
+  const expiredBiofuel = biofuelCarryoverGap(value);
+  if (expiredBiofuel) return expiredBiofuel;
   if (value.originYear > TAX_YEAR && value.line.startsWith("2")) {
     return "Lines 2a through 2zz take carryforwards only (line-2-3::b01).";
   }
@@ -295,9 +303,11 @@ function laterFormSources(
   stated: CreditSource[],
 ): { stated: CreditSource[]; sources: CreditSource[]; missing: string[] } {
   const cleanFuel = withForm7218(inputs, stated);
+  const biodiesel = withForm8864(inputs, cleanFuel.stated);
+  const differentialWage = withForm8932(inputs, biodiesel.stated);
   const forms = [
     cleanHydrogenSourcesOf(inputs),
-    biodieselCreditSourcesOf(inputs),
+    biodiesel,
     orphanDrugCreditSourcesOf(inputs),
     cleanElectricitySources(inputs),
     renewableElectricitySourcesOf(inputs),
@@ -307,7 +317,7 @@ function laterFormSources(
     newMarketsCreditSourcesOf(inputs),
     trackMaintenanceSourcesOf(inputs),
     smallEmployerHealthSourcesOf(inputs),
-    differentialWageSourcesOf(inputs),
+    differentialWage,
     paidLeaveCreditSourcesOf(inputs),
     lowSulfurDieselSourcesOf(inputs),
     distilledSpiritsSourcesOf(inputs),
@@ -315,7 +325,7 @@ function laterFormSources(
     carbonOxideSourcesOf(inputs),
   ];
   return {
-    stated: cleanFuel.stated,
+    stated: differentialWage.stated,
     sources: forms.flatMap((form) => form.sources),
     missing: forms.flatMap((form) => form.missing),
   };
@@ -325,7 +335,9 @@ export function form3800SourcesOf(inputs: ResolverInputs): {
   sources: Form3800Sources;
   missing: string[];
 } {
-  const stated = getGeneralBusinessCreditFacts(inputs.facts).map(statedSource);
+  const stated = getGeneralBusinessCreditFacts(inputs.facts).map((fact) =>
+    statedSource(fact, inputs),
+  );
   const k1 = k1EntitiesWithRoute(inputs, "form_3800")
     .filter((received) => !figuredOnForm3468(inputs, received))
     .filter((received) => !isBiodieselK1Credit(received))

@@ -53,11 +53,14 @@ describe("published examples", () => {
   });
 
   /*
-   * General Information H: "For agricultural and extractive business
-   * activities, the denominator is three (property, payroll, and sales)." A
-   * farm with no payroll still divides line 4 by 3. The amounts are invented.
+   * General Information H: "divide the total percent on line 4 by the number
+   * of factors that have amounts in column (a) ... Those factors with zero
+   * balances in the totals of both column (a) and column (b) will not be
+   * included in the fraction. For example, if the corporation has no payroll
+   * then the average apportionment percentage would be computed by entering
+   * 1/2 of line 4 instead of 1/3 of line 4."
    */
-  it("General Information H: a farm with no payroll divides line 4 by 3", () => {
+  it("General Information H: a farm with no payroll divides line 4 by 2", () => {
     const result = partBPercent([
       { everywhere: 200_000, california: 80_000, share: percentWithinCalifornia(80_000, 200_000) },
       payrollTotal({ everywhere: 0, california: 0 }),
@@ -67,11 +70,11 @@ describe("published examples", () => {
         share: percentWithinCalifornia(100_000, 400_000),
       },
     ]);
-    // 40 + 25 = 65; 65 ÷ 3 = 21.6667.
-    expect(result).toEqual({ kind: "percent", totalPercent: 65, percent: 21.6667 });
+    // 40 + 25 = 65; 65 ÷ 2 = 32.5.
+    expect(result).toEqual({ kind: "percent", totalPercent: 65, percent: 32.5 });
   });
 
-  it("a farm with no payroll apportions line 17 by the three-factor average", () => {
+  it("a farm with no payroll apportions line 17 by the two active factors", () => {
     const figures = scheduleRFigures({
       businessIncome: 100_000,
       qualifiedBusinessActivity: true,
@@ -84,8 +87,37 @@ describe("published examples", () => {
       },
       payroll: { everywhere: 0, california: 0 },
     });
-    expect(figures.apportionment).toEqual({ kind: "percent", percent: 21.6667 });
-    expect(figures.apportioned).toBe(21_667);
+    expect(figures.apportionment).toEqual({ kind: "percent", percent: 32.5 });
+    expect(figures.apportioned).toBe(32_500);
+  });
+
+  it("excludes two zero-balance factors (divides by 1), but keeps a 0% factor with everywhere > 0", () => {
+    const oneActive = partBPercent([
+      propertyTotal(undefined),
+      payrollTotal({ everywhere: 0, california: 0 }),
+      {
+        everywhere: 500_000,
+        california: 300_000,
+        share: percentWithinCalifornia(300_000, 500_000),
+      },
+    ]);
+    expect(oneActive).toEqual({ kind: "percent", totalPercent: 60, percent: 60 });
+
+    // Payroll everywhere > 0 and CA = 0 is a 0% factor (active), so denominator is 3.
+    const zeroCaliforniaPayroll = partBPercent([
+      {
+        everywhere: 200_000,
+        california: 120_000,
+        share: percentWithinCalifornia(120_000, 200_000),
+      },
+      payrollTotal({ everywhere: 100_000, california: 0 }),
+      {
+        everywhere: 500_000,
+        california: 300_000,
+        share: percentWithinCalifornia(300_000, 500_000),
+      },
+    ]);
+    expect(zeroCaliforniaPayroll).toEqual({ kind: "percent", totalPercent: 120, percent: 40 });
   });
 });
 

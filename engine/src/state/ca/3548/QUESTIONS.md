@@ -34,9 +34,9 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 Each case below is unsupported with a reason. None is reached by a common return of the target user, and each needs a part of the engine that does not exist yet.
 
 - **Form 540NR.** Line 9a needs Form 540NR and Schedule P (540NR) limits for this credit; Schedule CA (540NR) gets no column C entry. The model forms (FTB 3807, FTB 3507) do the same.
-- **A disregarded single member LLC.** Its credit is limited to the regular tax with its income less the tax without it (`::f-limitations::b02`); the engine figures the tax once. The fact `ca_disabled_access.own_business_disregarded_smllc` (own business) and `throughDisregardedSmllc` (a K-1 row) mark it. Lines 1 to 8 still print.
+- **A disregarded single member LLC.** Its credit and any prior-year carryover are limited to the regular tax with its income less the tax without it (`::f-limitations::b02`, `ca-rtc-2025::sec::s17039::g-2`); the engine figures the tax once. The facts `ca_disabled_access.own_business_disregarded_smllc` (own business), `ca_disabled_access.carryover_disregarded_smllc` (prior-year carryover) and `throughDisregardedSmllc` (a K-1 row) mark it. Lines 1 to 8 still print.
 - **A tax over $5,000,000.** The business credit limit and the FTB 3870 election can apply.
-- **Schedule P (540) line 9.** With two film credits and a LAMBRA credit, the disabled access credit would take Section A2 line 9, which the engine does not fill. FTB 3547's credit comes after it, so with three credits before it, code 204 has no line either.
+- **More than four Section A2 credits.** Schedule P (540) Section A2 holds four coded lines (lines 6 to 9). When four preceding Section A2 credits fill lines 6 to 9, code 205 needs a continuation statement, which the engine does not write.
 - **No Schedule P (540).** The decision says it does not file, though a Section A2 credit attaches it.
 - **Federal Form 8826 gaps** (capitalized expenditures, a controlled group, a business that is not on Schedule C): lines 1 to 8 share them.
 - **A carryover with no current credit** is still on FTB 3548 (line 7), so it needs no FTB 3540.
@@ -62,16 +62,16 @@ None.
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, number, facility) | Stated rule; the facility of a home business is own reading (item 10) |
-| Lines 1, 3, 4 (with the printed line 2) | Published number ($250 gives $125) and the form's arithmetic |
-| Line 5 | Stated rule |
-| Line 6 and its $125 cap | Stated rule |
-| Lines 7, 8 | Stated rule |
-| Line 9a | Stated rule (Schedule P (540) column (b)); Section A2 order is decision item 2 |
-| Lines 9b, 9c | Stated rule; 9c above $5,000,000 is unsupported |
-| Line 10 | Stated rule |
-| Who files | Stated rule |
-| Form 540 lines 43 to 45, Schedule S line 2 | Stated rule (the FTB 3807 model) |
-| Schedule CA (540) line 3 column C | Decision item 1; two entries is own reading (item 6) |
+| Field group                                | Confidence                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| Header (name, number, facility)            | Stated rule; the facility of a home business is own reading (item 10)          |
+| Lines 1, 3, 4 (with the printed line 2)    | Published number ($250 gives $125) and the form's arithmetic                   |
+| Line 5                                     | Stated rule                                                                    |
+| Line 6 and its $125 cap                    | Stated rule                                                                    |
+| Lines 7, 8                                 | Stated rule                                                                    |
+| Line 9a                                    | Stated rule (Schedule P (540) column (b)); Section A2 order is decision item 2 |
+| Lines 9b, 9c                               | Stated rule; 9c above $5,000,000 is unsupported                                |
+| Line 10                                    | Stated rule                                                                    |
+| Who files                                  | Stated rule                                                                    |
+| Form 540 lines 43 to 45, Schedule S line 2 | Stated rule (the FTB 3807 model)                                               |
+| Schedule CA (540) line 3 column C          | Decision item 1; two entries is own reading (item 6)                           |

@@ -1,10 +1,15 @@
 import {
+  CA_ENTERPRISE_ZONE_KEYS,
   CA_LAMBRA_KEYS,
+  CA_TTA_KEYS,
   getCaLambraIncomeRows,
   getCaLambraNolCarryovers,
+  getCaNolCarryoverRows,
+  readCaEnterpriseZoneNolCarryovers,
   type CaLambraBusinessFactValue,
   type CaLambraFactor,
   type CaLambraIncomeRow,
+  type CaTtaNolCarryoversFactValue,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import type { Form3807FilingInfo, LambraBusiness, LambraIncomeRow } from "./filingInfo.js";
@@ -12,6 +17,7 @@ import {
   apportioned,
   averageApportionment,
   lambraBusinessIncome,
+  TAX_YEAR,
   WHOLLY_WITHIN_LAMBRA,
   type Factor,
 } from "./lines.js";
@@ -29,6 +35,14 @@ const filled = (value: unknown) =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 const amount = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+const originationYearOf = (value: unknown) =>
+  typeof value === "number" &&
+  Number.isFinite(value) &&
+  Number.isInteger(value) &&
+  value > 0 &&
+  value < TAX_YEAR
+    ? value
+    : undefined;
 const share = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : undefined;
 
@@ -71,7 +85,63 @@ function businessOf(inputs: ResolverInputs): LambraBusiness | undefined {
     grossReceipts: amount(raw.grossReceipts),
     totalAssets: amount(raw.totalAssets),
     apportionment: apportionmentOf(raw),
+    throughDisregardedEntity: raw.throughDisregardedEntity === true,
   };
+}
+
+const isLambraBusinessKey = (key: string) =>
+  key === CA_LAMBRA_KEYS.business || key.startsWith(`${CA_LAMBRA_KEYS.business}.`);
+
+/* True when multiple ca_lambra.business facts exist (duplicate or keyed) or any flags multipleBusinesses. */
+function hasMultipleBusinesses(inputs: ResolverInputs): boolean {
+  const businessFacts = inputs.facts.filter((fact) => isLambraBusinessKey(fact.key));
+  return (
+    businessFacts.length > 1 ||
+    businessFacts.some(
+      (fact) =>
+        typeof fact.value === "object" &&
+        fact.value !== null &&
+        (fact.value as Partial<CaLambraBusinessFactValue>).multipleBusinesses === true,
+    )
+  );
+}
+
+/*
+ * Loss years of positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryovers on
+ * the return, read through facts/index.ts helpers to avoid form-to-form import
+ * cycles (R&TC § 17276.7(d), 3807-F16).
+ */
+function otherCaliforniaNolYears(inputs: ResolverInputs): number[] {
+  const years = new Set<number>();
+  if (inputs.decisionByKey.get("decisions.scope.must_file_3805v") !== false) {
+    for (const row of getCaNolCarryoverRows(inputs.facts) ?? []) {
+      if (row.carryoverFrom2024 > 0) years.add(row.yearOfLoss);
+    }
+  }
+  if (inputs.decisionByKey.get("decisions.scope.must_file_3805z") !== false) {
+    const ezRows = readCaEnterpriseZoneNolCarryovers(
+      inputs.factByKey.get(CA_ENTERPRISE_ZONE_KEYS.nolCarryovers),
+    );
+    for (const row of ezRows ?? []) {
+      if (row.amount > 0) years.add(row.yearOfLoss);
+    }
+  }
+  if (inputs.decisionByKey.get("decisions.scope.must_file_3809") !== false) {
+    const ttaRaw = inputs.factByKey.get(CA_TTA_KEYS.nolCarryovers) as
+      Partial<CaTtaNolCarryoversFactValue> | undefined;
+    if (ttaRaw && Array.isArray(ttaRaw.rows)) {
+      for (const row of ttaRaw.rows) {
+        if (
+          typeof row?.lossYear === "number" &&
+          typeof row?.carryover === "number" &&
+          row.carryover > 0
+        ) {
+          years.add(row.lossYear);
+        }
+      }
+    }
+  }
+  return [...years];
 }
 
 /* A row's column (b): its own share, or Section A line 4 for a trade or business line. */
@@ -131,8 +201,11 @@ export function lambraFactKeys(inputs: ResolverInputs): string[] {
   const nol = (nols ?? []).some((row) => row.carryover > 0) ? [CA_LAMBRA_KEYS.nolCarryovers] : [];
   const unstated =
     CARRYOVER_KEYS.some((key) => num(inputs, key) === undefined) || nols === undefined;
+  const businessKeys = inputs.facts
+    .filter((fact) => isLambraBusinessKey(fact.key))
+    .map((fact) => fact.key);
   const business =
-    inputs.factByKey.has(CA_LAMBRA_KEYS.business) && unstated ? [CA_LAMBRA_KEYS.business] : [];
+    businessKeys.length > 1 || (businessKeys.length > 0 && unstated) ? businessKeys : [];
   return [...credits, ...nol, ...business];
 }
 
@@ -185,6 +258,11 @@ export function resolve3807Info(inputs: ResolverInputs): Form3807FilingInfo {
   const nols = getCaLambraNolCarryovers(inputs.facts);
   const hiring = num(inputs, CA_LAMBRA_KEYS.hiringCreditCarryover);
   const salesUse = num(inputs, CA_LAMBRA_KEYS.salesUseTaxCreditCarryover);
+  const lambraHiringCarryover = hiring === undefined ? undefined : Math.max(0, hiring);
+  const hasHiringCarryover = lambraHiringCarryover !== undefined && lambraHiringCarryover > 0;
+  const lambraHiringCreditOriginationYear = hasHiringCarryover
+    ? originationYearOf(num(inputs, CA_LAMBRA_KEYS.hiringCreditOriginationYear))
+    : undefined;
   return {
     mustFile: { "form-3807": resolution },
     /* The business while it is missing or not complete, the income rows, and each carryover. */
@@ -195,13 +273,19 @@ export function resolve3807Info(inputs: ResolverInputs): Form3807FilingInfo {
           : []),
         ...(rowsWait(rows) ? [CA_LAMBRA_KEYS.businessIncome] : []),
         ...CARRYOVER_KEYS.filter((key) => num(inputs, key) === undefined),
+        ...(hasHiringCarryover && lambraHiringCreditOriginationYear === undefined
+          ? [CA_LAMBRA_KEYS.hiringCreditOriginationYear]
+          : []),
         ...(nols === undefined ? [CA_LAMBRA_KEYS.nolCarryovers] : []),
       ],
     },
     lambraBusiness: business,
+    lambraMultipleBusinesses: hasMultipleBusinesses(inputs),
     lambraBusinessIncome: businessIncomeOf(rows, business),
-    lambraHiringCarryover: hiring === undefined ? undefined : Math.max(0, hiring),
+    lambraHiringCarryover,
+    lambraHiringCreditOriginationYear,
     lambraSalesUseCarryover: salesUse === undefined ? undefined : Math.max(0, salesUse),
     lambraNolCarryovers: nols,
+    lambraOtherNolYears: otherCaliforniaNolYears(inputs),
   };
 }

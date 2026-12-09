@@ -448,9 +448,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-5471-schedule-m": {
     engineFields: {
       // Line 32, column (b) — Amounts borrowed (enter the maximum loan balance during the year) —
-      "form-5471-schedule-m.1.line.32_col_b": 50000,
+      "form-5471-schedule-m.1.line.32_col_b": 49989,
       // Line 34, column (b) — Amounts loaned (enter the maximum loan balance during the year) — U.
-      "form-5471-schedule-m.1.line.34_col_b": 15000,
+      "form-5471-schedule-m.1.line.34_col_b": 14997,
     },
   },
   "form-5471-schedule-p": {

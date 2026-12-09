@@ -69,9 +69,11 @@ function contradiction(
 /*
  * The operations still without amounts. "All your operations in a boycotting
  * country are considered to be boycott operations, unless you rebut the
- * presumption" (irs-5713-scha-form-2025::sec::boycott-operations::b01), so the
- * schedule of the boycott of Israel holds every operation of Form 5713 lines 8
- * and 9; and an operation that is not rebutted needs its three amounts.
+ * presumption" (irs-5713-scha-form-2025::sec::boycott-operations::b01; IRC § 999(b)(1)),
+ * so an Israel schedule requires every Form 5713 line 8/9 operation and a
+ * non-Israel schedule requires every Form 5713 line 10 operation, except
+ * operations marked outsideBoycottingCountry (boycott-operations::b02); any
+ * entered operation that is not rebutted needs its three amounts.
  */
 function missingAmounts(
   report: InternationalBoycottReportValue,
@@ -80,9 +82,12 @@ function missingAmounts(
   const entries = schedules.flatMap((schedule) => schedule.operations);
   const entered = new Set(entries.map((entry) => entry.operationId));
   const israel = schedules.some((schedule) => isBoycottOfIsrael(schedule.boycottedCountry));
-  const unlisted = israel
-    ? report.operations.filter(inIsraelTables).filter((operation) => !entered.has(operation.id))
-    : [];
+  const other = schedules.some((schedule) => !isBoycottOfIsrael(schedule.boycottedCountry));
+  const presumedBoycott = (operation: BoycottOperation) =>
+    operation.outsideBoycottingCountry !== true && (inIsraelTables(operation) ? israel : other);
+  const unlisted = report.operations
+    .filter(presumedBoycott)
+    .filter((operation) => !entered.has(operation.id));
   const incomplete = entries.filter(
     (entry) =>
       entry.rebutted !== true &&

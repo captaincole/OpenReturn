@@ -68,9 +68,11 @@ function functionalAmount(input: RowInput, col7: number, col10: number): number 
 }
 
 /*
- * One payor row (irs-1116-schc-inst-2025::sec::specific-instructions::b02):
- * column 10 = column 7 ÷ column 9; column 12 = column 10 + column 11 in Part I
- * ("add column 10 and column 11") and column 11 − column 10 in Part II
+ * One payor row (irs-1116-schc-inst-2025::sec::specific-instructions::b01, b02):
+ * column 6 translates payor income from local currency to U.S. dollars via
+ * column 9 (all amounts are in U.S. dollars unless specified otherwise on the
+ * schedule); column 10 = column 7 ÷ column 9; column 12 = column 10 + column 11
+ * in Part I ("add column 10 and column 11") and column 11 − column 10 in Part II
  * ("subtract column 10 from column 11", irs-1116-schc-face-2025::sec::face-part-ii::b02).
  * Undefined when column 9 is not a rate.
  */
@@ -81,7 +83,7 @@ export function rowAmounts(input: RowInput): RowAmounts | undefined {
   const col10 = roundDollars(dollarsFromForeign(col7, rate));
   const col11 = roundDollars(input.taxReportedOnOriginalReturn);
   return {
-    col6: roundDollars(input.payorIncomeSubjectToTax),
+    col6: roundDollars(dollarsFromForeign(input.payorIncomeSubjectToTax, rate)),
     col7,
     col8: functionalAmount(input, col7, col10),
     col10,

@@ -2,6 +2,8 @@ import { sum } from "../../money.js";
 import type { FactsView } from "../../types.js";
 import type { TaxFactRow } from "../rows.js";
 import { makeBusinessFactKey } from "./business.js";
+import { makeFarmFactKey } from "./farm.js";
+import { makeFarmRentalFactKey } from "./farmRental.js";
 import { makeRentalFactKey } from "./rental.js";
 import { form1099KeysOnForm8919 } from "./uncollectedWages.js";
 
@@ -10,6 +12,10 @@ export interface MiscIncomeFactValue {
   payerTin?: string;
   /* The businessId (business.ts) when the form reports Schedule C income: its boxes are in that business's gross receipts. */
   businessId?: string;
+  /* The farmId (farm.ts) when box 9 reports Schedule F crop insurance proceeds (line 6a / 41). */
+  farmId?: string;
+  /* The farmId (farmRental.ts) when box 9 reports Form 4835 crop-share farm rental crop insurance proceeds (line 5a). */
+  farmRentalId?: string;
   /*
    * The propertyId (rental.ts) of the rental real estate or royalty property whose
    * Schedule E line 3 (box 1) or line 4 (box 2) includes the amount. The property
@@ -155,6 +161,40 @@ export function miscRentsAndRoyaltiesByProperty(
           royalties: sum(...forms.map((misc) => misc.box2)),
         },
       ];
+    }),
+  );
+}
+
+/*
+ * The keys of the 1099-MISCs whose box 9 (crop insurance proceeds) has no place
+ * yet. Box 9 goes on Schedule F line 6a / 41 (irs-1040sf-inst-2025::sec::lines-4a-and-4b::b03)
+ * or Form 4835 line 5a. A form with box 9 must name an existing farm fact (farmId)
+ * or farm rental fact (farmRentalId); Cade asks for the rest.
+ */
+export function unsettledMiscCropInsuranceKeys(facts: ReadonlyArray<Row>): string[] {
+  const factKeys = new Set(facts.map((fact) => fact.key));
+  const settled = (misc: MiscIncomeFactValue) => {
+    if (!positive(misc.box9)) return true;
+    const onFarm = misc.farmId !== undefined && factKeys.has(makeFarmFactKey(misc.farmId));
+    const onFarmRental =
+      misc.farmRentalId !== undefined && factKeys.has(makeFarmRentalFactKey(misc.farmRentalId));
+    return onFarm || onFarmRental;
+  };
+  return miscRows(facts)
+    .filter((row) => !settled(row.value as MiscIncomeFactValue))
+    .map((row) => row.key);
+}
+
+/* Box 9 of the 1099-MISCs that name a Schedule F farm, by the farm's fact key. */
+export function miscCropInsuranceByFarm(facts: ReadonlyArray<Row>): Map<string, number> {
+  const linked = miscRows(facts)
+    .map((row) => row.value as MiscIncomeFactValue)
+    .filter((misc) => misc.farmId !== undefined && positive(misc.box9));
+  const ids = [...new Set(linked.map((misc) => misc.farmId as string))];
+  return new Map(
+    ids.map((id) => {
+      const forms = linked.filter((misc) => misc.farmId === id);
+      return [makeFarmFactKey(id), sum(...forms.map((misc) => misc.box9))];
     }),
   );
 }

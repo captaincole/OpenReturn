@@ -1,8 +1,10 @@
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { form5471Totals } from "../5471/corporations.js";
 import { form8883Statements, type Form8883Statement } from "./figures.js";
 import type { Form8883FilingInfo } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8883";
+const FORM_5471_DECISION = "decisions.scope.must_file_5471";
 
 const NO_FACTS =
   "Form 8883 files by decision, but no section 338 fact gives the deemed sale's parties, target, amounts and asset values.";
@@ -49,18 +51,32 @@ function unanswered(statement: Form8883Statement, joint: boolean): boolean {
  * An individual attaches it only as the U.S. shareholder of a foreign target,
  * with the Form 5471 of the old or the new foreign target (::line-1b::b01,
  * ::when-and-how-to-file::b02); an S corporation target's form goes with its
- * Form 1120S (::b01). Whether a return carries it is Cade's question, so only
- * the decision files it. One fact is one target, a copy each
- * (::elections-for-multiple-targets::b01).
+ * Form 1120S (::b01). One fact is one target, a copy each
+ * (::elections-for-multiple-targets::b01), so any recorded section 338 fact
+ * triggers Form 8883 by fallback (matching Form 8594). The explicit decision
+ * still wins, so decisions.scope.must_file_8883 = false opts out.
  */
 export function resolve8883Info(inputs: ResolverInputs): Form8883FilingInfo {
+  const form5471DecidedOff = inputs.decisionByKey.get(FORM_5471_DECISION) === false;
+  const form5471Copies = form5471DecidedOff ? [] : (form5471Totals(inputs)?.copies ?? []);
+  const periodsBySlug = new Map(form5471Copies.map((copy) => [copy.slug, copy.fact]));
+  const { statements, malformedKeys } = form8883Statements(inputs.facts, {
+    periodsBySlug,
+    form5471DecidedOff,
+  });
+  const keys = [...statements.map((statement) => statement.key), ...malformedKeys];
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
-    fallbacks: [{ rule: "fallback: only the decision files Form 8883", value: false }],
+    fallbacks: [
+      {
+        rule: `fallback: ${keys.length} section 338 fact(s)`,
+        value: keys.length > 0,
+        triggeredByFactKeys: keys,
+      },
+    ],
   });
   const filed: Form8883FilingInfo = { mustFile: { "form-8883": resolution } };
   if (resolution.value !== true) return filed;
-  const { statements, malformedKeys } = form8883Statements(inputs.facts);
   if (malformedKeys.length > 0 || statements.length === 0) {
     const gap =
       malformedKeys.length > 0

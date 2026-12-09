@@ -7,14 +7,25 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  DATE_OF_DEATH_KEYS,
+  EDUCATION_CREDIT_KEYS,
   EIC_KEYS,
   FORM_8862_KEYS,
+  GAMBLING_KEYS,
   SPOUSE_KEYS,
+  makeBusinessFactKey,
   makeDependentFactKey,
+  makeDividendFactKey,
+  makeForeignEarnedIncomeFactKey,
+  makeInterestFactKey,
+  makeW2FactKey,
+  type BusinessFactValue,
+  type ForeignEarnedIncomeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { bairScenario } from "../../../scenarios/synthetic/bair/index.js";
 import { ghealdanScenario } from "../../../scenarios/synthetic/ghealdan/index.js";
 import { liniScenario as lini } from "../../../scenarios/synthetic/lini/index.js";
 import type { Scenario } from "../../../types.js";
@@ -258,13 +269,64 @@ describe("Form 8862 Section B", () => {
     expect(run.missing).toEqual([FORM_8862_KEYS.eicDeniedOnlyForChild]);
   });
 
-  it("line 10b is a gap for a spouse who died during 2025", () => {
-    const died = row(ghealdanScenario, "identity", SPOUSE_KEYS.yearOfDeath, "2025");
-    const run = evaluate(ghealdanScenario, [...ghealdanScenario.facts, died]);
-    expect(run.field("form-8862", "1.line.10b_spouse_age_year_end")).toMatchObject({
-      unsupported: true,
-    });
-    expect(run.line("1.line.10a_your_age_year_end")).toBe(31);
+  it("uses exact age at death for lines 10a and 10b when a filer or spouse dies during 2025 (8862-F1)", () => {
+    // Example 1: surviving spouse is 67; deceased spouse born Nov 1960 died Aug 2025 -> age 64, EIC allowed.
+    const example1 = evaluate(
+      ghealdanScenario,
+      factsWith(
+        ghealdanScenario,
+        {
+          "identity.dob": "05/10/1958",
+          [SPOUSE_KEYS.dob]: "11/15/1960",
+        },
+        [row(ghealdanScenario, "identity", DATE_OF_DEATH_KEYS.spouse, "08/15/2025")],
+      ),
+    );
+    expect(example1.files("form-8862")).toBe(true);
+    expect(example1.form1040("line.27a")).toBeGreaterThan(0);
+    expect(example1.line("1.line.10a_your_age_year_end")).toBe(67);
+    expect(example1.line("1.line.10b_spouse_age_year_end")).toBe(64);
+
+    // Example 2 (taxpayer): born Feb 14, 2000, died Feb 13, 2025 -> age 25 on the day before 25th birthday.
+    const taxpayerDiedDayBefore25 = evaluate(
+      ghealdanScenario,
+      factsWith(
+        ghealdanScenario,
+        {
+          "identity.dob": "02/14/2000",
+          [SPOUSE_KEYS.dob]: "05/10/1958",
+        },
+        [row(ghealdanScenario, "identity", DATE_OF_DEATH_KEYS.taxpayer, "02/13/2025")],
+      ),
+    );
+    expect(taxpayerDiedDayBefore25.files("form-8862")).toBe(true);
+    expect(taxpayerDiedDayBefore25.line("1.line.10a_your_age_year_end")).toBe(25);
+    expect(taxpayerDiedDayBefore25.line("1.line.10b_spouse_age_year_end")).toBe(67);
+
+    // Example 2 (spouse): born Feb 14, 2000, died Feb 12, 2025 -> age 24 (living taxpayer 31 keeps EIC eligible).
+    const spouseDiedBefore25 = evaluate(
+      ghealdanScenario,
+      factsWith(ghealdanScenario, { [SPOUSE_KEYS.dob]: "02/14/2000" }, [
+        row(ghealdanScenario, "identity", DATE_OF_DEATH_KEYS.spouse, "02/12/2025"),
+      ]),
+    );
+    expect(spouseDiedBefore25.files("form-8862")).toBe(true);
+    expect(spouseDiedBefore25.line("1.line.10a_your_age_year_end")).toBe(31);
+    expect(spouseDiedBefore25.line("1.line.10b_spouse_age_year_end")).toBe(24);
+  });
+
+  it("prints age 25 for a January 1, 2001 birthday and age 64 for a January 1, 1961 birthday (8862-F2)", () => {
+    const run = evaluate(
+      ghealdanScenario,
+      factsWith(ghealdanScenario, {
+        "identity.dob": "01/01/2001",
+        [SPOUSE_KEYS.dob]: "01/01/1961",
+      }),
+    );
+    expect(run.files("form-8862")).toBe(true);
+    expect(run.form1040("line.27a")).toBeGreaterThan(0);
+    expect(run.line("1.line.10a_your_age_year_end")).toBe(25);
+    expect(run.line("1.line.10b_spouse_age_year_end")).toBe(64);
   });
 });
 
@@ -324,6 +386,114 @@ describe("Form 8862 and the child tax credits", () => {
       unsupported: true,
     });
   });
+
+  it("leaves the return when Form 2555 bars ACTC and line 14 is 0 (8862-F4)", () => {
+    const w2Key = makeW2FactKey("brightwater-freight");
+    const feieKey = makeForeignEarnedIncomeFactKey("taxpayer");
+    const feie = valueOf(bairScenario, feieKey) as unknown as ForeignEarnedIncomeFactValue;
+    const {
+      noncash: _noncash,
+      allowances: _allowances,
+      otherIncome: _otherIncome,
+      excludableMealsAndLodging: _meals,
+      housing: _housing,
+      ...baseFeie
+    } = feie;
+    const w2 = valueOf(bairScenario, w2Key);
+    const interestKey = makeInterestFactKey("gulfline-savings");
+    const dividendKey = makeDividendFactKey("harborview-index");
+    const run = evaluate(
+      bairScenario,
+      factsWith(
+        bairScenario,
+        {
+          [w2Key]: { ...w2, box1: 80_000, box3: 80_000, box5: 80_000 },
+          [feieKey]: { ...baseFeie, wages: 80_000 },
+          [interestKey]: undefined,
+          [dividendKey]: undefined,
+        },
+        [
+          row(bairScenario, "other", FORM_8862_KEYS.ctcDeniedInEarlierYear, true),
+          row(bairScenario, "other", FORM_8862_KEYS.ctcBarredByIrs, false),
+        ],
+      ),
+    );
+    expect(run.files("form-2555")).toBe(true);
+    expect(run.files("schedule-8812")).toBe(true);
+    expect(
+      run.field("schedule-8812", "0.line.14_child_tax_credit_and_other_dependents"),
+    ).toMatchObject({
+      ok: true,
+      value: 0,
+    });
+    expect(run.files("form-8862")).toBe(false);
+  });
+
+  it("checks line 2 CTC when line 14 is positive even if line 18a hits a self-employment gap, and propagates behindGap when line 14 is 0 (8862-F4)", () => {
+    const business: BusinessFactValue = {
+      owner: "taxpayer",
+      activity: "Pet sitting",
+      code: "812910",
+      name: "Thornbury Pet Sitting",
+      address: { street: "2204 Magnolia Hollow Lane", city: "Ocala", state: "FL", zip: "34471" },
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 3_000,
+      expenses: { supplies: 400 },
+      allInvestmentAtRisk: true,
+      specifiedService: false,
+      w2WagesPaid: 0,
+      qualifiedPropertyUbia: 0,
+    };
+    const businessRow = row(lini, "self_employment", makeBusinessFactKey("pet-sitting"), business);
+
+    // Line 14 > 0 with line 12 > line 14: Part II-A opens and line 18a is unsupported, but line 14 alone proves CTC is claimed.
+    const positiveLine14 = evaluate(
+      lini,
+      factsWith(
+        lini,
+        {
+          [EIC_KEYS.deniedInEarlierYear]: false,
+          [FORM_8862_KEYS.aotcDeniedInEarlierYear]: false,
+        },
+        [businessRow],
+      ),
+    );
+    expect(positiveLine14.field("schedule-8812", "1.line.18a_earned_income")).toMatchObject({
+      unsupported: true,
+    });
+    expect(positiveLine14.line("0.line.2_claiming_ctc_actc_odc")).toBe(true);
+    expect(positiveLine14.files("form-8862")).toBe(true);
+
+    // Line 14 === 0 with line 18a unsupported: ctcBox propagates behindGap from Schedule 8812 line 18a.
+    const w2Key = lini.facts.find((fact) => fact.category === "wages")!.key;
+    const w2 = valueOf(lini, w2Key);
+    const zeroLine14 = evaluate(
+      lini,
+      factsWith(
+        lini,
+        {
+          [w2Key]: { ...w2, box1: 10_000, box3: 10_000, box5: 10_000 },
+          [EIC_KEYS.deniedInEarlierYear]: false,
+          [FORM_8862_KEYS.aotcDeniedInEarlierYear]: false,
+        },
+        [businessRow],
+      ),
+    );
+    expect(
+      zeroLine14.field("schedule-8812", "0.line.14_child_tax_credit_and_other_dependents"),
+    ).toMatchObject({
+      ok: true,
+      value: 0,
+    });
+    expect(zeroLine14.field("form-8862", "0.line.2_claiming_ctc_actc_odc")).toMatchObject({
+      ok: false,
+      behindGap: { fieldId: "schedule-8812.1.line.18a_earned_income" },
+    });
+  });
 });
 
 describe("Form 8862 and the AOTC", () => {
@@ -331,5 +501,98 @@ describe("Form 8862 and the AOTC", () => {
     const run = evaluate(lini, factsWith(lini, { [FORM_8862_KEYS.aotcBarredByIrs]: true }));
     expect(run.form1040Result("line.29")).toMatchObject({ unsupported: true });
     expect(run.line("0.line.2_claiming_aotc")).toBe(false);
+  });
+
+  it("leaves the return when an under-24 filer has no refundable AOTC and $0 tax liability, and claims it when line 19 is positive (8862-F3)", () => {
+    const w2Key = lini.facts.find((fact) => fact.category === "wages")!.key;
+    const w2 = valueOf(lini, w2Key);
+    const refundAnswers = row(lini, "education", EDUCATION_CREDIT_KEYS.refundAnswers, {
+      fullTimeStudent: true,
+      earnedIncomeLessThanHalfOfSupport: true,
+      parentAlive: true,
+    });
+
+    // $15,000 wages < HOH standard deduction -> $0 tax -> Form 8863 line 7 > 0, line 8 blank, line 19 = 0.
+    const zeroTax = evaluate(
+      lini,
+      factsWith(
+        lini,
+        {
+          "identity.dob": "05/10/2004",
+          [w2Key]: { ...w2, box1: 15_000, box3: 15_000, box5: 15_000 },
+          [EIC_KEYS.deniedInEarlierYear]: false,
+          [FORM_8862_KEYS.ctcDeniedInEarlierYear]: false,
+        },
+        [refundAnswers],
+      ),
+    );
+    expect(
+      zeroTax.field("form-8863", "0.line.7_tentative_american_opportunity_credit"),
+    ).toMatchObject({
+      ok: true,
+      value: 2500,
+    });
+    expect(zeroTax.field("form-8863", "0.line.19_nonrefundable_education_credits")).toMatchObject({
+      ok: true,
+      value: 0,
+    });
+    expect(zeroTax.files("form-8862")).toBe(false);
+
+    // When another credit keeps Form 8862 on the return, line 2 AOTC is unchecked (false), not true.
+    const zeroTaxWithCtc = evaluate(
+      lini,
+      factsWith(
+        lini,
+        {
+          "identity.dob": "05/10/2004",
+          [w2Key]: { ...w2, box1: 15_000, box3: 15_000, box5: 15_000 },
+          [EIC_KEYS.deniedInEarlierYear]: false,
+        },
+        [refundAnswers],
+      ),
+    );
+    expect(zeroTaxWithCtc.files("form-8862")).toBe(true);
+    expect(zeroTaxWithCtc.line("0.line.2_claiming_ctc_actc_odc")).toBe(true);
+    expect(zeroTaxWithCtc.line("0.line.2_claiming_aotc")).toBe(false);
+
+    // $50,000 wages -> positive tax -> line 8 still blank, line 19 > 0 -> AOTC is claimed.
+    const positiveTax = evaluate(
+      lini,
+      factsWith(
+        lini,
+        {
+          "identity.dob": "05/10/2004",
+          [EIC_KEYS.deniedInEarlierYear]: false,
+          [FORM_8862_KEYS.ctcDeniedInEarlierYear]: false,
+        },
+        [refundAnswers],
+      ),
+    );
+    expect(positiveTax.line("0.line.2_claiming_aotc")).toBe(true);
+    expect(positiveTax.files("form-8862")).toBe(true);
+  });
+
+  it("leaves the return when Form 8863 files but MAGI phases out AOTC at line 4 = 0 (8862-F3)", () => {
+    /*
+     * Non-wage gambling winnings are excluded from agiFloor, so Form 8863 files,
+     * then line 4 = 0 stops Part I and leaves line 7 blank.
+     */
+    const run = evaluate(
+      lini,
+      factsWith(
+        lini,
+        {
+          [EIC_KEYS.deniedInEarlierYear]: false,
+          [FORM_8862_KEYS.ctcDeniedInEarlierYear]: false,
+        },
+        [row(lini, "other", GAMBLING_KEYS.winningsNotOnW2G, 50_000)],
+      ),
+    );
+    expect(run.files("form-8863")).toBe(true);
+    expect(run.field("form-8863", "0.line.4_limit_minus_agi")).toMatchObject({
+      ok: true,
+      value: 0,
+    });
+    expect(run.files("form-8862")).toBe(false);
   });
 });

@@ -126,6 +126,9 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
   const section1256Gain = sum(
     ...getSection1256Facts(inputs.facts).map((fact) => line1Row(fact).amount),
   );
+  // A CFC's Schedule I / Schedule P income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
+  const form5471Bound = form5471IncomeUpperBound(inputs);
+  if (!Number.isFinite(form5471Bound)) return Infinity;
   // A statutory employee's W-2 box 1 is its Schedule C's line 1, counted with the businesses below.
   const statutoryWages = statutoryEmployeeW2Rows(inputs.facts).map(({ value }) => value.box1);
   return sum(
@@ -181,8 +184,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     form8621IncomeUpperBound(inputs),
     // The MAGI Worksheet line 3 adds a fund's excess distributions not in AGI and a QEF's distributions.
     pficMagiUpperBound(form8621Totals(inputs)?.funds ?? []),
-    // A CFC's Schedule I income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
-    form5471IncomeUpperBound(inputs),
+    // A CFC's Schedule I / Schedule P income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
+    form5471Bound,
     // A GILTI inclusion reaches AGI through Schedule 1 line 8o (Form 8992).
     form8992IncomeUpperBound(inputs),
     passThroughIncomeUpperBound(inputs.facts),

@@ -50,7 +50,13 @@ export function ownBusinessUses(facts: ReadonlyArray<FactRow>): OwnBusinessUse[]
     )
     .map(({ key, value }) => ({ key, passive: value.passive, activity: value.passiveActivity }));
   const chargers = getRefuelingPropertyFacts(facts)
-    .filter(({ value }) => value.ownerName === undefined && value.businessUsePercent > 0)
+    .filter(
+      ({ value }) =>
+        value.electOut !== true &&
+        value.ownerName === undefined &&
+        value.ownerTin === undefined &&
+        value.businessUsePercent > 0,
+    )
     .map(({ key, value }) => ({ key, passive: value.passive, activity: value.passiveActivity }));
   return [...vehicles, ...chargers];
 }

@@ -6,9 +6,14 @@
  */
 
 import type { ScheduleKTypedLine } from "../../facts/index.js";
-import { checked, fromStatements, type Binding } from "./access.js";
+import { unsupported } from "../../types.js";
+import { fromStatements, type Binding } from "./access.js";
 import type { SchedulesCompleted } from "./categories.js";
 import type { ScheduleBLine, ScheduleKLine } from "./lines.js";
+
+const NO_SCHEDULE_K2_K3 =
+  "Schedule K line 16: items of international tax relevance require Schedules K-2 and K-3 " +
+  "(Form 8865) (irs-8865-inst-2025::sec::line-16::b01), which the engine does not implement.";
 
 const SCHEDULE_B_FIELDS: Array<[string, ScheduleBLine]> = [
   ["1a_gross_receipts_sales", "1a"],
@@ -128,10 +133,11 @@ export const statementBindings: Record<string, Binding> = {
   ...scheduleB,
   ...scheduleKAmounts,
   ...scheduleKTyped,
-  // Line 16: the box for items of international tax relevance, with Schedule K-2 attached (line-16::b01).
+  // Line 16: items of international tax relevance require Schedules K-2 and K-3 (Form 8865) (line-16::b01).
   "3.sched_k.16_schedule_k2_attached": fromStatements(
     onScheduleK,
-    (statements) => checked(statements.scheduleK.internationalItems),
+    (statements) =>
+      statements.scheduleK.internationalItems === true ? unsupported(NO_SCHEDULE_K2_K3) : undefined,
     false,
   ),
 };

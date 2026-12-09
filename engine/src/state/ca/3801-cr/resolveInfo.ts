@@ -56,7 +56,7 @@ export function caPassiveCreditsClaimed(inputs: ResolverInputs): {
   const claimed = [...stated, ...housing];
   return {
     codes: [...new Set(claimed.map((each) => each.code))],
-    factKeys: claimed.map((each) => each.key),
+    factKeys: [...new Set(claimed.map((each) => each.key))],
   };
 }
 

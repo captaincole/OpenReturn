@@ -81,13 +81,18 @@ function cellOf<Row>(
   });
 }
 
+const guarded =
+  (pick: (row: PrintedRow) => Value) =>
+  (row: PrintedRow): Value =>
+    row.rowGap === undefined ? pick(row) : unsupported(row.rowGap);
+
 const COLUMNS: Record<string, (row: PrintedRow) => Value> = {
-  a: (row) => row.a,
-  b: (row) => row.b,
-  c: (row) => ("gap" in row.c ? unsupported(row.c.gap) : row.c.dollars),
-  d: (row) => row.d,
-  e: (row) => row.e,
-  f: (row) => row.f,
+  a: guarded((row) => row.a),
+  b: guarded((row) => row.b),
+  c: guarded((row) => ("gap" in row.c ? unsupported(row.c.gap) : row.c.dollars)),
+  d: guarded((row) => row.d),
+  e: guarded((row) => row.e),
+  f: guarded((row) => row.f),
 };
 
 /* Parts I to III: 3 rows of columns (a) to (f) each (part-i-5, part-ii-5, part-iii-4). */

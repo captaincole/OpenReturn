@@ -10,9 +10,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm, bindingKind as registeredBindingKind } from "../../../../src/engine.js";
 import {
+  makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationScheduleJFactKey,
   makeForeignCorporationSchedulePFactKey,
+  type ForeignCorporationDistributionsFactValue,
   type ForeignCorporationFactValue,
+  type ForeignCorporationScheduleJValue,
   type ForeignCorporationSchedulePFactValue,
   type SchedulePCategory,
 } from "../../../../src/facts/index.js";
@@ -148,6 +152,26 @@ describe("who files", () => {
     const { files, missing } = evaluate(base.facts);
     expect(files).toBe(true);
     expect(missing).toEqual([]);
+  });
+
+  it("an Item H shareholder on a Category 1a/1b/4/5a/5b copy guards Schedule P with unsupported() (5471-F7)", () => {
+    const otherFilers = [
+      {
+        name: "Bryn Harrow",
+        address: "Seattle, WA",
+        identifyingNumber: "400-00-9999",
+        shareholder: true,
+      },
+    ];
+    const { files, field } = evaluate(factsWith({ categories: ["1a"], otherFilers }));
+    expect(files).toBe(true);
+    expect(isGap(field("0.header.shareholder_name"))).toBe(true);
+  });
+
+  it("a withoutCopy corporation carrying Schedule P data files Schedule P with an unsupported() guard (5471-F7)", () => {
+    const { files, field } = evaluate(factsWith({ categories: [] }));
+    expect(files).toBe(true);
+    expect(isGap(field("0.header.shareholder_name"))).toBe(true);
   });
 
   it.each([["1a"], ["1b"], ["5b"]])("Category %s files it", (category) => {
@@ -305,8 +329,8 @@ describe("Schedule I line 6: the section 986(c) gain (irs-5471-inst-2025::sec::l
           categories: [
             {
               code: "GEN",
-              functionalCurrency: {},
-              usDollars: {},
+              functionalCurrency: { beginningBalance: { j: 5000 } },
+              usDollars: { beginningBalance: { j: 5000 } },
               distributions: [
                 { group: "j", date: "2025-03-14", functionalCurrency: 5000, dollarBasis: 5000 },
               ],
@@ -326,5 +350,294 @@ describe("Schedule I line 6: the section 986(c) gain (irs-5471-inst-2025::sec::l
   it("a 965(c) deduction above the inclusion is a gap", () => {
     const wrong = { ...general, section965: { inclusionAmount: 100, deductionAmount: 150 } };
     expect(isGap(schedulePExchangeGainOf(evaluate(withCategories(wrong)).info, SLUG))).toBe(true);
+  });
+});
+
+describe("IRC 959(c)(1)-before-(c)(2) ordering and available balances (5471-schedule-p-F3)", () => {
+  it("drawing on section 959(c)(2) group (g) while positive section 959(c)(1) group (c) remains unexhausted is a gap on line 8, line 12, and exchangeGain", () => {
+    const outOfOrder: SchedulePCategory = {
+      code: "GEN",
+      functionalCurrency: { beginningBalance: { c: 100000, g: 100000 } },
+      usDollars: { beginningBalance: { c: 100000, g: 100000 } },
+      distributions: [
+        { group: "g", date: "2025-06-30", functionalCurrency: 100000, dollarBasis: 100000 },
+      ],
+    };
+    const run = evaluate(withCategories(outOfOrder));
+    expect(isGap(run.field("1.part1.8_col_g"))).toBe(true);
+    expect(isGap(run.field("1.part1.8_col_k"))).toBe(true);
+    expect(isGap(run.field("1.part1.12_col_g"))).toBe(true);
+    expect(isGap(run.field("1.part1.12_col_k"))).toBe(true);
+    expect(isGap(schedulePExchangeGainOf(run.info, SLUG))).toBe(true);
+  });
+
+  it("distributing more than a group's available functional-currency balance (line 6 + line 7) is a gap on line 8, line 12, and exchangeGain", () => {
+    const overdraft: SchedulePCategory = {
+      code: "GEN",
+      functionalCurrency: { beginningBalance: { j: 5000 } },
+      usDollars: { beginningBalance: { j: 5000 } },
+      distributions: [
+        { group: "j", date: "2025-06-30", functionalCurrency: 6000, dollarBasis: 6000 },
+      ],
+    };
+    const run = evaluate(withCategories(overdraft));
+    expect(isGap(run.field("1.part1.8_col_j"))).toBe(true);
+    expect(isGap(run.field("1.part1.12_col_j"))).toBe(true);
+    expect(isGap(schedulePExchangeGainOf(run.info, SLUG))).toBe(true);
+  });
+
+  it("cross-category: drawing on section 959(c)(2) in PAS while GEN still has unexhausted section 959(c)(1) is a gap", () => {
+    const genUnexhausted: SchedulePCategory = {
+      code: "GEN",
+      functionalCurrency: { beginningBalance: { c: 10000 } },
+      usDollars: { beginningBalance: { c: 10000 } },
+      distributions: [],
+    };
+    const pasDrawsC2: SchedulePCategory = {
+      code: "PAS",
+      functionalCurrency: { beginningBalance: { j: 10000 } },
+      usDollars: { beginningBalance: { j: 10000 } },
+      distributions: [
+        { group: "j", date: "2025-06-30", functionalCurrency: 5000, dollarBasis: 5000 },
+      ],
+    };
+    const facts = withCategories(genUnexhausted, pasDrawsC2);
+    const run = evaluate(facts);
+    expect(isGap(schedulePExchangeGainOf(run.info, SLUG))).toBe(true);
+    const passiveCopy = copyValues(facts, 1);
+    expect(isGap(passiveCopy.get("1.part1.8_col_j"))).toBe(true);
+    expect(isGap(passiveCopy.get("1.part1.12_col_j"))).toBe(true);
+  });
+});
+
+describe("wholly owned CFC reconciliation with Schedule J Part I col (e) (5471-schedule-p-F9)", () => {
+  const extraFact = (key: string, value: unknown): TaxFactRow => ({
+    ...base.facts[0]!,
+    id: `f-${key}`,
+    category: "foreign",
+    key,
+    value,
+  });
+
+  const matchingJ: ForeignCorporationScheduleJValue = {
+    categories: [
+      {
+        code: "GEN",
+        lines: {
+          "1a": { e_x: 90000 },
+          "8": { e_x: 50000 },
+          "9": { e_x: -10000 },
+        },
+      },
+    ],
+  };
+
+  const singleP: ForeignCorporationSchedulePFactValue = {
+    categories: [
+      {
+        code: "GEN",
+        functionalCurrency: { beginningBalance: { j: 90000 }, reclassifiedFrom959c3: { j: 50000 } },
+        usDollars: { beginningBalance: { j: 110000 }, reclassifiedFrom959c3: { j: 65000 } },
+        distributions: [
+          { group: "j", date: "2025-06-30", functionalCurrency: 10000, dollarBasis: 12000 },
+        ],
+      },
+    ],
+  };
+
+  it("100%-owned CFC agreeing with Schedule J col (e) prints cleanly with no gap", () => {
+    const facts = [
+      ...factsWith({ votingStockPercentage: 100 }, singleP),
+      extraFact(makeForeignCorporationScheduleJFactKey(SLUG), matchingJ),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("1.part1.1a_col_j")).toBe(90000);
+    expect(run.value("1.part1.8_col_j")).toBe(-10000);
+    expect(run.value("1.part1.12_col_j")).toBe(130000);
+    expect(typeof schedulePExchangeGainOf(run.info, SLUG)).toBe("number");
+  });
+
+  it("100%-owned CFC disagreeing with Schedule J line 1a col (e)(x) flags the disagreeing cells", () => {
+    const disagreedJ: ForeignCorporationScheduleJValue = {
+      categories: [
+        { code: "GEN", lines: { ...matchingJ.categories[0]!.lines, "1a": { e_x: 80000 } } },
+      ],
+    };
+    const facts = [
+      ...factsWith({ votingStockPercentage: 100 }, singleP),
+      extraFact(makeForeignCorporationScheduleJFactKey(SLUG), disagreedJ),
+    ];
+    const run = evaluate(facts);
+    expect(isGap(run.field("1.part1.1a_col_j"))).toBe(true);
+    expect(isGap(run.field("1.part1.12_col_j"))).toBe(true);
+    // Line 8 agrees, so exchangeGain still computes.
+    expect(typeof schedulePExchangeGainOf(run.info, SLUG)).toBe("number");
+  });
+
+  it("100%-owned CFC omitting a Schedule J line 9 col (e) distribution from Schedule P flags line 8, line 12, and exchangeGain", () => {
+    const omittedP: ForeignCorporationSchedulePFactValue = {
+      categories: [{ ...singleP.categories[0]!, distributions: [] }],
+    };
+    const facts = [
+      ...factsWith({ votingStockPercentage: 100 }, omittedP),
+      extraFact(makeForeignCorporationScheduleJFactKey(SLUG), matchingJ),
+    ];
+    const run = evaluate(facts);
+    expect(isGap(run.field("1.part1.8_col_j"))).toBe(true);
+    expect(isGap(run.field("1.part1.12_col_j"))).toBe(true);
+    expect(isGap(schedulePExchangeGainOf(run.info, SLUG))).toBe(true);
+  });
+
+  it("<100%-owned CFC skips Schedule J Part I equality check", () => {
+    const disagreedJ: ForeignCorporationScheduleJValue = {
+      categories: [
+        {
+          code: "GEN",
+          lines: { "1a": { e_x: 200000 }, "8": { e_x: 50000 }, "9": { e_x: -20000 } },
+        },
+      ],
+    };
+    const facts = [
+      ...factsWith({ votingStockPercentage: 60 }, singleP),
+      extraFact(makeForeignCorporationScheduleJFactKey(SLUG), disagreedJ),
+    ];
+    const run = evaluate(facts);
+    expect(run.value("1.part1.1a_col_j")).toBe(90000);
+    expect(run.value("1.part1.8_col_j")).toBe(-10000);
+    expect(typeof schedulePExchangeGainOf(run.info, SLUG)).toBe("number");
+  });
+});
+
+describe("Schedule R column (d) PTEP reconciliation (5471-schedule-r-F8)", () => {
+  const extraFact = (key: string, value: unknown): TaxFactRow => ({
+    ...base.facts[0]!,
+    id: `f-${key}`,
+    category: "foreign",
+    key,
+    value,
+  });
+
+  const singleP: ForeignCorporationSchedulePFactValue = {
+    categories: [
+      {
+        code: "GEN",
+        functionalCurrency: { beginningBalance: { j: 100000 } },
+        usDollars: { beginningBalance: { j: 120000 } },
+        distributions: [
+          { group: "j", date: "2025-06-30", functionalCurrency: 25000, dollarBasis: 30000 },
+        ],
+      },
+    ],
+  };
+
+  it("100%-owned CFC: Schedule P line 8 omitting or disagreeing with Schedule R PTEP flags line 8, line 12, and exchangeGain", () => {
+    const scheduleR: ForeignCorporationDistributionsFactValue = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 40000,
+          parts: [{ treatment: "ptep_section_959a", amount: 40000 }],
+        },
+      ],
+    };
+    const facts = [
+      ...factsWith({ votingStockPercentage: 100 }, singleP),
+      extraFact(makeForeignCorporationDistributionsFactKey(SLUG), scheduleR),
+    ];
+    const run = evaluate(facts);
+    expect(isGap(run.field("1.part1.8_col_k"))).toBe(true);
+    expect(isGap(run.field("1.part1.12_col_k"))).toBe(true);
+    expect(isGap(schedulePExchangeGainOf(run.info, SLUG))).toBe(true);
+
+    // Also catches an omitted distribution when Schedule P has distributions: [].
+    const omitted = evaluate([
+      ...factsWith(
+        { votingStockPercentage: 100 },
+        { categories: [{ ...singleP.categories[0]!, distributions: [] }] },
+      ),
+      extraFact(makeForeignCorporationDistributionsFactKey(SLUG), scheduleR),
+    ]);
+    expect(isGap(omitted.field("1.part1.8_col_k"))).toBe(true);
+    expect(isGap(schedulePExchangeGainOf(omitted.info, SLUG))).toBe(true);
+  });
+
+  it("100%-owned CFC: includes treatment: 'other' PTEP rows (e.g. section 959(b)) in Schedule R reconciliation", () => {
+    const scheduleR: ForeignCorporationDistributionsFactValue = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 25000,
+          parts: [
+            {
+              treatment: "other",
+              amount: 25000,
+              description: "Nontaxable cash distribution of PTEP under section 959(b)",
+              fromEarningsAndProfits: true,
+              isPtep: true,
+            },
+          ],
+        },
+      ],
+    };
+    const run = evaluate([
+      ...factsWith({ votingStockPercentage: 100 }, singleP),
+      extraFact(makeForeignCorporationDistributionsFactKey(SLUG), scheduleR),
+    ]);
+    expect(run.value("1.part1.8_col_k")).toBe(-25000);
+    expect(typeof schedulePExchangeGainOf(run.info, SLUG)).toBe("number");
+  });
+
+  it("<100%-owned CFC: allows scheduleP <= scheduleR, and flags scheduleP > scheduleR", () => {
+    const biggerR: ForeignCorporationDistributionsFactValue = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 40000,
+          parts: [{ treatment: "ptep_section_959a", amount: 40000 }],
+        },
+      ],
+    };
+    const ok = evaluate([
+      ...factsWith({ votingStockPercentage: 60 }, singleP),
+      extraFact(makeForeignCorporationDistributionsFactKey(SLUG), biggerR),
+    ]);
+    expect(ok.value("1.part1.8_col_k")).toBe(-25000);
+    expect(typeof schedulePExchangeGainOf(ok.info, SLUG)).toBe("number");
+
+    const smallerR: ForeignCorporationDistributionsFactValue = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 20000,
+          parts: [{ treatment: "ptep_section_959a", amount: 20000 }],
+        },
+      ],
+    };
+    const bad = evaluate([
+      ...factsWith({ votingStockPercentage: 60 }, singleP),
+      extraFact(makeForeignCorporationDistributionsFactKey(SLUG), smallerR),
+    ]);
+    expect(isGap(bad.field("1.part1.8_col_k"))).toBe(true);
+    expect(isGap(bad.field("1.part1.12_col_k"))).toBe(true);
+    expect(isGap(schedulePExchangeGainOf(bad.info, SLUG))).toBe(true);
+  });
+
+  it("unsettled Schedule R distribution parts propagate a gap to Schedule P line 8, line 12, and exchangeGain", () => {
+    const unsettledR: ForeignCorporationDistributionsFactValue = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 25000,
+          parts: [{ treatment: "ptep_section_959a", amount: 10000 }],
+        },
+      ],
+    };
+    const run = evaluate([
+      ...factsWith({ votingStockPercentage: 100 }, singleP),
+      extraFact(makeForeignCorporationDistributionsFactKey(SLUG), unsettledR),
+    ]);
+    expect(isGap(run.field("1.part1.8_col_k"))).toBe(true);
+    expect(isGap(run.field("1.part1.12_col_k"))).toBe(true);
+    expect(isGap(schedulePExchangeGainOf(run.info, SLUG))).toBe(true);
   });
 });

@@ -185,6 +185,33 @@ describe("Form 8275 header", () => {
     expect(run.value("0.header.foreign_entity_reference_id")).toBe("FH-2025-01");
   });
 
+  /*
+   * Law audit 8275-F2: "A reference ID number ... is required in item 1b(2)
+   * only in cases where no EIN was entered in item 1b(1)"
+   * (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b03), and
+   * Form 8275 takes "the same reference ID number ... that is entered on the
+   * information return" (irs-8275-inst-2025::sec::specific-instructions::b01).
+   */
+  it("an entity with an EIN and no reference ID number is complete", () => {
+    const foreign = statement("own-items", {
+      ...oneItem(),
+      foreignEntity: { name: "Fjordline Holdings AS", ein: "98-0008275" },
+    });
+    const run = evaluate([...otherFacts, foreign]);
+    expect(run.pending).not.toContain(makeDisclosureStatementFactKey("own-items"));
+    expect(run.value("0.header.foreign_entity_reference_id")).toBeUndefined();
+    expect(run.value("0.part2.1_detailed_explanation_row1")).toBeDefined();
+  });
+
+  it("an entity with neither an EIN nor a reference ID number asks for one", () => {
+    const foreign = statement("own-items", {
+      ...oneItem(),
+      foreignEntity: { name: "Fjordline Holdings AS" },
+    });
+    const run = evaluate([...otherFacts, foreign]);
+    expect(run.pending).toContain(makeDisclosureStatementFactKey("own-items"));
+  });
+
   it("the foreign entity lines are blank for a statement with no entity", () => {
     expect(evaluate(base.facts).value("0.header.foreign_entity_name")).toBeUndefined();
   });

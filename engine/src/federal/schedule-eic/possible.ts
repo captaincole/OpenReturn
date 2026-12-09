@@ -24,16 +24,19 @@ import {
 } from "../../facts/index.js";
 import { resolveScheduleBInfo } from "../../filingInfoResolvers.js";
 import { roundDollars, sum } from "../../money.js";
-import {
-  factsInCategory,
-  filingStatusOf,
-  num,
-  sumW2Box,
-  type ResolverInputs,
-} from "../../resolverInputs.js";
+import { factsInCategory, filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.js";
+import { resolveRetirementSlots } from "../1040/retirementSlots.js";
 import { documentTaxExemptInterest } from "../1040/taxExemptInterest.js";
+import { w2WagesForLine1a } from "../1040/wageLines.js";
+import { resolve2106Info } from "../2106/resolveInfo.js";
+import { hasBenefits as hasDependentCareBenefits } from "../2441/lines.js";
+import { resolve2441Info } from "../2441/resolveInfo.js";
+import { resolve3903Info } from "../3903/resolveInfo.js";
+import { resolve4137Info } from "../4137/resolveInfo.js";
 import { largestSavingsBondExclusion, savingsBondExclusionScope } from "../8815/resolveInfo.js";
+import { resolve8839Info } from "../8839/resolveInfo.js";
 import { resolve8889Info } from "../8889/resolveInfo.js";
+import { resolve8919Info } from "../8919/resolveInfo.js";
 import { passThroughLossFloor } from "../passThrough/items.js";
 import { booleanFact, isPassiveActivity, spousePropertiesOnReturn } from "../rentals/passive.js";
 import { SECTION_501C18D_CODE } from "../schedule-1/answers.js";
@@ -171,7 +174,7 @@ function payerLineFloor(payers: PayerAmount[]): number {
 function incomeLines(inputs: ResolverInputs) {
   const { interestPayers, dividendPayers } = resolveScheduleBInfo(inputs);
   return {
-    line1a: roundDollars(sumW2Box(inputs, "box1")),
+    line1a: roundDollars(w2WagesForLine1a(inputs) ?? 0),
     line2a: roundDollars(documentTaxExemptInterest(inputs) ?? 0),
     line2b:
       payerLineFloor(interestPayers ?? []) -
@@ -289,11 +292,69 @@ function worksheet1Gap(inputs: ResolverInputs): boolean {
 }
 
 /*
+ * Earned income sources on Form 1040 line 1z beyond regular W-2 box 1 wages
+ * (income.ts lines 1a excess reimbursement and 1c, 1e–1h): Form 2106 excess
+ * reimbursement, Form 4137 unreported tips, Form 2441 dependent care benefits,
+ * Form 8839 employer adoption benefits, Form 8919 uncollected wages, and line
+ * 1h (disability pensions, corrective distributions, excess deferrals, Form
+ * 3903 moving reimbursement excess). Checked only when line 1a <= 0 so the
+ * agiFloor lower bound is not inflated.
+ */
+function hasOtherLine1zEarnedIncome(inputs: ResolverInputs): boolean {
+  const form2106 = resolve2106Info(inputs);
+  if (
+    (form2106.form2106Totals?.excessReimbursement ?? 0) > 0 ||
+    form2106.form2106TotalsGap !== undefined ||
+    (form2106.missingInputs?.["form-2106"]?.length ?? 0) > 0
+  ) {
+    return true;
+  }
+  const form4137 = resolve4137Info(inputs);
+  if (
+    (form4137.tipIncomeNotOnLine1a ?? 0) > 0 ||
+    (form4137.missingInputs?.["form-4137"]?.length ?? 0) > 0
+  ) {
+    return true;
+  }
+  if (hasDependentCareBenefits(resolve2441Info(inputs))) return true;
+  const form8839 = resolve8839Info(inputs);
+  if (
+    form8839.mustFile?.["form-8839"]?.value === true &&
+    (form8839.adoptionPartIII !== "skipped" || form8839.adoptionPartIIIGap !== undefined)
+  ) {
+    return true;
+  }
+  const form8919 = resolve8919Info(inputs);
+  if (
+    (form8919.uncollectedWagesTotal ?? 0) > 0 ||
+    (form8919.missingInputs?.["form-8919"]?.length ?? 0) > 0
+  ) {
+    return true;
+  }
+  const retirement = resolveRetirementSlots(inputs).slots;
+  if (
+    (retirement.disabilityPensionWages ?? 0) > 0 ||
+    (retirement.correctiveDistributionWages ?? 0) > 0 ||
+    (retirement.excessDeferralWages ?? 0) > 0 ||
+    retirement.line1hWaits === true ||
+    retirement.line1hGap !== undefined
+  ) {
+    return true;
+  }
+  const form3903 = resolve3903Info(inputs);
+  return (
+    (form3903.movingReimbursementExcess ?? 0) > 0 ||
+    form3903.movingTotalsGap !== undefined ||
+    (form3903.missingInputs?.["form-3903"]?.length ?? 0) > 0
+  );
+}
+
+/*
  * The EIC is still possible for this many children with valid SSNs unless the
  * facts show a step stops it:
- * - no W-2 wages, no combat pay (W-2 box 12 code Q, which line 27a reports as
- *   a gap) and no business: earned income is 0 (Worksheet A line 2 or
- *   Worksheet B line 4b);
+ * - no line 1z earned income, no combat pay (W-2 box 12 code Q, which line 27a
+ *   reports as a gap) and no business: earned income is 0 (Worksheet A line 2
+ *   or Worksheet B line 4b);
  * - Step 1, question 1: line 11b at or above the limit
  *   (irs-1040-inst-2025::sec::all-filers::b01);
  * - Step 2: investment income over $11,950, or a Worksheet 1 gap;
@@ -315,7 +376,7 @@ export function eicMayApply(inputs: ResolverInputs, children: number): boolean {
     malformedKeys.length === 0 &&
     farms.farms.length === 0 &&
     farms.malformedKeys.length === 0;
-  if (line1a <= 0 && !combatPay && noBusiness) return false;
+  if (line1a <= 0 && !combatPay && noBusiness && !hasOtherLine1zEarnedIncome(inputs)) return false;
   const limit = eicIncomeLimit(children, joint);
   const agi = agiFloor(inputs, joint);
   if (agi !== undefined && agi >= limit) return false;

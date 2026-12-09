@@ -5,7 +5,7 @@
  * the store's safety costs and its training costs, with a 2024 carryover; a
  * second FTB 3820 takes a partnership's K-1 credit. Schedule P (540) Section
  * A2 line 6 limits the credit to the tax over TMT, and Schedule S takes a
- * Utah credit. Schedule CA (540) lines 3 and 5 column C take the credit off
+ * Utah credit. Schedule CA (540) line 3 column C takes the own credit off
  * the deductions; FTB 4197 reports it. No answer key: the expected values are
  * hand-checked, locked engine output.
  */
@@ -36,7 +36,7 @@ const FORM_IDS = [
 export const liahScenario: Scenario = {
   name: "liah",
   description:
-    "Single Oakland cannabis retailer with the High-Road Cannabis Tax Credit: FTB 3820 with six Worksheet I rows, safety and training costs, a carryover and a K-1 credit on a second copy, limited by the tax over TMT in Schedule P (540) Section A2, Schedule CA (540) lines 3 and 5 column C, Schedule S, Form 540 lines 43 and 44, and FTB 4197.",
+    "Single Oakland cannabis retailer with the High-Road Cannabis Tax Credit: FTB 3820 with six Worksheet I rows, safety and training costs, a carryover and a K-1 credit on a second copy, limited by the tax over TMT in Schedule P (540) Section A2, Schedule CA (540) line 3 column C, Schedule S, Form 540 lines 43 and 44, and FTB 4197.",
   taxYear: LIAH_TAX_YEAR,
   userId: LIAH_USER_ID,
   verification: "unverified",

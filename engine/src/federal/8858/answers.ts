@@ -5,14 +5,13 @@
  * and the lines that read it are blank.
  */
 
-import type { ForeignDisregardedEntityFactValue } from "../../facts/index.js";
-import { translatesToDollars } from "./schedules.js";
+import type { AccountingPeriod, ForeignDisregardedEntityFactValue } from "../../facts/index.js";
+import { isNonUsdDastm, translatesToDollars } from "./schedules.js";
 import type { Form8858Parts } from "./scope.js";
-import { TAX_YEAR } from "./translation.js";
 
 const isPresent = (value: unknown) => value !== undefined && value !== "";
 
-/* Page 1: the lines every filer completes, and the FDE's own lines 1c to 1e. */
+/* Page 1: the lines every filer completes, the FDE's own lines 1c to 1e, and line 3c for a non-filer tax owner. */
 function pageOneMissing(entity: ForeignDisregardedEntityFactValue): string[] {
   const missing: string[] = [];
   // identifying-numbers::b02: an EIN on line 1b(1), or else a reference ID number on line 1b(2).
@@ -22,6 +21,14 @@ function pageOneMissing(entity: ForeignDisregardedEntityFactValue): string[] {
     if ((entity.organizedOn ?? []).length === 0) missing.push("line 1d");
     if (!isPresent(entity.effectiveAsFdeOn)) missing.push("line 1e");
   }
+  // line-3b::b01: a non-filer tax owner needs a U.S. identifying number on line 3c(1) or a reference ID on line 3c(2).
+  if (
+    entity.taxOwner.kind !== "filer" &&
+    !isPresent(entity.taxOwner.party.usIdentifyingNumber) &&
+    !isPresent(entity.taxOwner.party.referenceId)
+  ) {
+    missing.push("line 3c");
+  }
   return missing;
 }
 
@@ -29,6 +36,7 @@ function pageOneMissing(entity: ForeignDisregardedEntityFactValue): string[] {
 function scheduleCMissing(entity: ForeignDisregardedEntityFactValue): string[] {
   const statement = entity.incomeStatement;
   if (statement === undefined) return ["Schedule C"];
+  if (isNonUsdDastm(entity)) return [];
   const dollarsStated =
     entity.usesDastm === true || (translatesToDollars(entity) && statement.translation === "gaap");
   return dollarsStated && statement.usDollars === undefined ? ["Schedule C dollar column"] : [];
@@ -44,16 +52,30 @@ function scheduleC1Missing(entity: ForeignDisregardedEntityFactValue): string[] 
     : [];
 }
 
-/* "Answer only if the FDE made its election to be treated as disregarded from its owner during the tax year" (face-page-2::b03): its line 1e date is in the year. */
-export const electedThisYear = (entity: ForeignDisregardedEntityFactValue): boolean =>
-  entity.unit === "disregarded_entity" &&
-  (entity.effectiveAsFdeOn ?? "").startsWith(`${TAX_YEAR}-`);
+/*
+ * "Answer only if the FDE made its election to be treated as disregarded from
+ * its owner during the tax year" (face-page-2::b03; 26 CFR 301.7701-3(c)(1)(iii)):
+ * the Form 8832 election date (or line 1e's effective date when not separately
+ * stated) falls within the entity's annual accounting period.
+ */
+export function electedThisYear(
+  entity: ForeignDisregardedEntityFactValue,
+  period: AccountingPeriod,
+): boolean {
+  if (entity.unit !== "disregarded_entity") return false;
+  const date = entity.electionMadeOn ?? entity.effectiveAsFdeOn;
+  return date !== undefined && date !== "" && period.begin <= date && date <= period.end;
+}
 
-function scheduleGMissing(entity: ForeignDisregardedEntityFactValue, parts: Form8858Parts) {
+function scheduleGMissing(
+  entity: ForeignDisregardedEntityFactValue,
+  parts: Form8858Parts,
+  period: AccountingPeriod,
+) {
   const answers = entity.otherInformation;
   if (answers === undefined) return ["Schedule G"];
   const missing: string[] = [];
-  if (electedThisYear(entity) && answers.lossClaimedOnElection === undefined) {
+  if (electedThisYear(entity, period) && answers.lossClaimedOnElection === undefined) {
     missing.push("Schedule G line 3");
   }
   if (parts.baseErosion && answers.baseErosionReceived === undefined) {
@@ -72,6 +94,7 @@ function scheduleGMissing(entity: ForeignDisregardedEntityFactValue, parts: Form
 function scheduleHMissing(entity: ForeignDisregardedEntityFactValue): string[] {
   const earnings = entity.earnings;
   if (earnings === undefined) return ["Schedule H"];
+  if (isNonUsdDastm(entity)) return [];
   if (entity.usesDastm === true) {
     return entity.incomeStatement?.usDollars === undefined ? ["Schedule H line 1"] : [];
   }
@@ -84,13 +107,14 @@ function scheduleHMissing(entity: ForeignDisregardedEntityFactValue): string[] {
 export function missingAnswers(
   entity: ForeignDisregardedEntityFactValue,
   parts: Form8858Parts,
+  period: AccountingPeriod,
 ): string[] {
   return [
     ...pageOneMissing(entity),
     ...(parts.scheduleC ? scheduleCMissing(entity) : []),
     ...(parts.scheduleC1 ? scheduleC1Missing(entity) : []),
     ...(parts.scheduleF && entity.balanceSheet === undefined ? ["Schedule F"] : []),
-    ...(parts.scheduleG ? scheduleGMissing(entity, parts) : []),
+    ...(parts.scheduleG ? scheduleGMissing(entity, parts, period) : []),
     ...(parts.scheduleH ? scheduleHMissing(entity) : []),
   ];
 }

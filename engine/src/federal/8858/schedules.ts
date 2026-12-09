@@ -42,13 +42,15 @@ export interface ScheduleCFigures {
   dollars?: IncomeStatementLines | Gap;
 }
 
-export interface ScheduleHFigures {
-  lines: EarningsLines;
-  /* Line 7. */
-  dollars: number | Gap;
-  /* Line 8; blank when no rate translates line 7. */
-  rate?: string | Gap;
-}
+export type ScheduleHFigures =
+  | {
+      lines: EarningsLines;
+      /* Line 7. */
+      dollars: number | Gap;
+      /* Line 8; blank when no rate translates line 7. */
+      rate?: string | Gap;
+    }
+  | Gap;
 
 export interface ScheduleJRow {
   country: string;
@@ -67,6 +69,21 @@ export const SCHEDULE_J_ROWS = 3;
 /* The entity translates into dollars: a functional currency other than the dollar, and not DASTM. */
 export const translatesToDollars = (entity: ForeignDisregardedEntityFactValue): boolean =>
   entity.functionalCurrency !== US_DOLLAR && entity.usesDastm !== true;
+
+/*
+ * A hyperinflationary FDE or FB of a non-USD foreign corporation must use the
+ * foreign corporation's functional currency and apply 26 CFR 1.985-3
+ * substituting that currency for U.S. dollars (26 CFR 1.985-1(b)(2)(ii)(B)(1);
+ * irs-8858-inst-2025::sec::line-1j-functional-currency::b01). The engine models
+ * only U.S. dollar DASTM, not foreign-currency DASTM substitution.
+ */
+export const isNonUsdDastm = (entity: ForeignDisregardedEntityFactValue): boolean =>
+  entity.usesDastm === true &&
+  (entity.functionalCurrency !== US_DOLLAR ||
+    (entity.taxOwner.kind === "cfc" && entity.taxOwner.party.functionalCurrency !== US_DOLLAR));
+
+export const NON_USD_DASTM_GAP =
+  "Hyperinflationary DASTM in a non-U.S. dollar functional currency (26 CFR 1.985-1(b)(2)(ii)(B)(1)) is not supported: the engine models only U.S. dollar DASTM.";
 
 const AMOUNT_FIELDS: ReadonlyArray<keyof IncomeStatementAmounts> = [
   "grossReceipts",
@@ -115,6 +132,9 @@ export function scheduleCFigures(
     return { averageRateBox: false, dollars: incomeStatementLines(statement.functionalCurrency) };
   }
   const functional = incomeStatementLines(statement.functionalCurrency);
+  if (isNonUsdDastm(entity)) {
+    return { averageRateBox: false, functional, dollars: { gap: NON_USD_DASTM_GAP } };
+  }
   const averageRateBox = translatesToDollars(entity) && statement.translation === "average_rate";
   const dollars = averageRateBox
     ? translatedAmounts(statement.functionalCurrency, rate)
@@ -162,6 +182,9 @@ export function scheduleHFigures(
   entity: ForeignDisregardedEntityFactValue,
   rate: TranslationRate,
 ): ScheduleHFigures | undefined {
+  if (isNonUsdDastm(entity)) {
+    return entity.earnings === undefined ? undefined : { gap: NON_USD_DASTM_GAP };
+  }
   const line1 = scheduleHLine1(entity);
   if (entity.earnings === undefined || line1 === undefined) return undefined;
   const dastm = entity.usesDastm === true ? entity.earnings.dastmGainLoss : undefined;
@@ -176,13 +199,17 @@ export function scheduleHFigures(
  * (column (e)) at the average exchange rate for the tax year to which the tax
  * relates (column (d)) unless one of the exceptions below applies", then "the
  * exchange rate in effect on the date the foreign entity paid the tax"
- * (schedule-j-income-taxes-paid-or::b02).
+ * (schedule-j-income-taxes-paid-or::b02), or the provisional year-end spot
+ * rate for accrued-but-unpaid taxes under a section 986(a)(1)(D) election or
+ * in an inflationary currency (26 CFR 1.986(a)-1(a)(2)(iii), (a)(2)(iv)(A)).
  */
 function scheduleJRow(tax: ForeignEntityIncomeTax, period: AccountingPeriod): ScheduleJRow | Gap {
   const rate =
-    tax.paidOnForSpotRate === undefined
-      ? averageRate(tax.currency, period)
-      : spotRate(tax.currency, tax.paidOnForSpotRate);
+    tax.paidOnForSpotRate !== undefined
+      ? spotRate(tax.currency, tax.paidOnForSpotRate)
+      : tax.useProvisionalYearEndRate === true
+        ? spotRate(tax.currency, period.end)
+        : averageRate(tax.currency, period);
   if (!rate.ok) return { gap: rate.gap };
   const amount = roundDollars(tax.amount);
   return {

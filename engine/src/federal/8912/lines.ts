@@ -48,6 +48,7 @@ const PERCENT_PLACES = 0;
  */
 export interface AllowanceCalendar {
   previous: string;
+  yearStart: string;
   dates: readonly string[];
   next: string;
   yearEnd: string;
@@ -55,6 +56,7 @@ export interface AllowanceCalendar {
 
 export const CALENDAR_2025: AllowanceCalendar = {
   previous: "2024-12-15",
+  yearStart: "2025-01-01",
   dates: ["2025-03-15", "2025-06-15", "2025-09-15", "2025-12-15"],
   next: "2026-03-15",
   yearEnd: "2025-12-31",
@@ -134,7 +136,7 @@ export function allowanceShares(calendar: AllowanceCalendar, holding: Holding): 
     const start = issued !== undefined && issued > previous ? issued : previous;
     const endsHere = ended !== undefined && ended < date;
     const until = endsHere ? (ended as string) : date;
-    if (until <= calendar.yearEnd && heldOn(until, holding)) {
+    if (until >= calendar.yearStart && until <= calendar.yearEnd && heldOn(until, holding)) {
       const whole = start === previous && !endsHere;
       // Example 2 lists the share under the period's date ("September 15, 2018 ... 10").
       shares.push({
@@ -291,10 +293,13 @@ export function line12(
   line11: number,
   interests: readonly PassThroughCreb[],
   taxableIncome: number,
+  nonPassThroughCredit?: number,
 ): number {
+  if (interests.length === 0) return atLeast(0, Math.min(line4, line11));
   const attributed = sum(...interests.map((interest) => interest.credit));
   const limited = sum(
     ...interests.map((interest) => passThroughLimit(line11, interest, taxableIncome)),
   );
-  return Math.min(line4, line11, line4 - attributed + limited);
+  const otherCredit = nonPassThroughCredit ?? atLeast(0, line4 - attributed);
+  return atLeast(0, Math.min(line4, line11, otherCredit + limited));
 }

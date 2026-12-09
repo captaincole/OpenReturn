@@ -1,4 +1,4 @@
-import type { TreatyPositionFact } from "../../facts/index.js";
+import type { ForeignAddressFactValue, TreatyPositionFact } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 
 export interface Form8833FilingInfo extends BaseFilingInfo {
@@ -12,4 +12,6 @@ export interface Form8833FilingInfo extends BaseFilingInfo {
   form8833Gap?: string;
   /* Which position this copy is for (renderCopies sets it); absent means the first. */
   form8833CopyIndex?: number;
+  /* Foreign address from identity.address.foreign when the taxpayer resides abroad. */
+  form8833ForeignAddress?: ForeignAddressFactValue;
 }

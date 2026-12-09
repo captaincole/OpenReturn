@@ -32,7 +32,9 @@ import { couladinScenario as base } from "../../../scenarios/synthetic/couladin/
 beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
 
 const isTransfer = (fact: TaxFactRow) => isForeignCorporationTransferFactKey(fact.key);
-const otherFacts = base.facts.filter((fact) => !isTransfer(fact));
+const isAgreement = (fact: TaxFactRow) => isGainRecognitionAgreementFactKey(fact.key);
+const otherFacts = base.facts.filter((fact) => !isTransfer(fact) && !isAgreement(fact));
+const baseAgreement = base.facts.find(isAgreement)!;
 const template = base.facts.find(isTransfer)!;
 const baseValue = template.value as ForeignCorporationTransferFactValue;
 
@@ -111,6 +113,115 @@ describe("Form 926 who files", () => {
     expect(run.value("1.part3_section_b.total_col_e")).toBeUndefined();
     expect(evaluate(base.facts).pending.filter((key) => key.startsWith("foreign_"))).toEqual([]);
   });
+
+  it("an unmatched current-year or undated eligible GRA triggers Form 926 with a gap copy (926-F1)", () => {
+    const currentYear = evaluate([...otherFacts, baseAgreement]);
+    expect(currentYear.files("form-926")).toBe(true);
+    expect(currentYear.value("0.header.name_of_transferor")).toBe("Couladin Varrowmere");
+    expect(currentYear.field("0.part2.4_transferee_name")).toMatchObject(UNSUPPORTED);
+    expect(currentYear.field("1.part3_section_b.11_gain_recognition_agreement_yes")).toMatchObject(
+      UNSUPPORTED,
+    );
+
+    const filingInfo = resolveFilingInfo({
+      facts: [...otherFacts, baseAgreement].map(({ key, value, category }) => ({
+        key,
+        value,
+        category,
+      })),
+      decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
+    });
+    expect(filingInfo.form926Copies).toHaveLength(1);
+    expect(filingInfo.form926Copies?.[0].gainRecognitionAgreementKeys).toEqual([baseAgreement.key]);
+    expect(filingInfo.form926Copies?.[0].gap).toMatch(/foreign_corporation_transfer/);
+
+    const undated = {
+      ...baseAgreement,
+      value: { ...(baseAgreement.value as Record<string, unknown>), transferDate: undefined },
+    };
+    expect(evaluate([...otherFacts, undated]).files("form-926")).toBe(true);
+
+    const priorYear = {
+      ...baseAgreement,
+      value: { ...(baseAgreement.value as Record<string, unknown>), transferDate: "2023-05-01" },
+    };
+    expect(evaluate([...otherFacts, priorYear]).files("form-926")).toBe(false);
+
+    const suppressed = evaluate(
+      [...otherFacts, baseAgreement],
+      withDecision("decisions.scope.must_file_926", false),
+    );
+    expect(suppressed.files("form-926")).toBe(false);
+
+    const spouseAgreement = {
+      ...baseAgreement,
+      value: { ...(baseAgreement.value as Record<string, unknown>), owner: "spouse" },
+    };
+    expect(evaluate([...otherFacts, spouseAgreement]).files("form-926")).toBe(false);
+    expect(
+      evaluate(
+        [...otherFacts, spouseAgreement],
+        withDecision("decisions.scope.filing_status", "married_filing_jointly"),
+      ).files("form-926"),
+    ).toBe(true);
+  });
+
+  it("<5% built-in-loss stock omitting gainRecognized and stated stock exceptions do not file Form 926 (926-F2, 926-F3)", () => {
+    const stockOnly = {
+      cash: undefined,
+      intangibles: [],
+      twentyYearInclusion: undefined,
+      platformContribution: undefined,
+    };
+    const builtInLoss = transfer("loss", {
+      ...stockOnly,
+      interestAfterPercent: 3,
+      property: [
+        {
+          kind: "stock_or_securities",
+          transferDate: "2025-03-18",
+          description: "500 sh Halvenmark Ltd",
+          fairMarketValue: 30000,
+          basis: 50000,
+        },
+      ],
+    });
+    expect(evaluate([...otherFacts, builtInLoss]).files("form-926")).toBe(false);
+
+    const appreciatedStock = [
+      {
+        kind: "stock_or_securities" as const,
+        transferDate: "2025-03-18",
+        description: "500 sh Halvenmark Ltd",
+        fairMarketValue: 60000,
+        basis: 20000,
+        gainRecognized: 40000,
+      },
+    ];
+    const reorg = transfer("reorg", {
+      ...stockOnly,
+      interestAfterPercent: 25,
+      property: appreciatedStock,
+      section354Or356ReorganizationException: true,
+    });
+    expect(evaluate([...otherFacts, reorg]).files("form-926")).toBe(false);
+
+    const reportedTaxable = transfer("taxable", {
+      ...stockOnly,
+      interestAfterPercent: 7,
+      property: appreciatedStock,
+      taxableStockTransferProperlyReported: true,
+    });
+    expect(evaluate([...otherFacts, reportedTaxable]).files("form-926")).toBe(false);
+
+    const sec83 = transfer("sec83", {
+      ...stockOnly,
+      interestAfterPercent: 12,
+      property: appreciatedStock,
+      section83DeemedTransfer: true,
+    });
+    expect(evaluate([...otherFacts, sec83]).files("form-926")).toBe(false);
+  });
 });
 
 describe("Form 926 lines", () => {
@@ -134,7 +245,7 @@ describe("Form 926 lines", () => {
 
   it("an agreement for another transferee does not count", () => {
     const value = { ...baseValue, transferee: { ...baseValue.transferee, name: "Other AG" } };
-    const run = evaluate([...otherFacts, transfer("o", value)]);
+    const run = evaluate([...otherFacts, baseAgreement, transfer("o", value)]);
     expect(run.value("1.part3_section_b.11_gain_recognition_agreement_no")).toBe(true);
   });
 
@@ -157,7 +268,11 @@ describe("Form 926 lines", () => {
       description: "Coating line software",
       incomeInclusion: 5000,
     };
-    const run = evaluate([...otherFacts, transfer("l", { intangibles: [...intangibles, third] })]);
+    const run = evaluate([
+      ...otherFacts,
+      baseAgreement,
+      transfer("l", { intangibles: [...intangibles, third] }),
+    ]);
     expect(run.value("2.part3.supplemental_row_1")).toMatch(/^Description of the transfer: /);
     expect(run.value("2.part3.supplemental_row_2")).toMatch(/^Consideration received: /);
     expect(run.value("2.part3.supplemental_row_8")).toMatch(
@@ -192,6 +307,59 @@ describe("Form 926 lines", () => {
     expect(run.value("0.part1.3b_partner_pro_rata_gain_yes")).toBe(true);
     expect(run.value("0.part1.3c_disposing_entire_interest_no")).toBe(true);
     expect(run.value("1.part3_section_b.12b_domestic_corp_branch_transfer_no")).toBe(true);
+  });
+
+  it("line 14c is No with blank 14d and no Supplemental 14c/14d rows when no intangible is over 20 years or indefinite (926-F18)", () => {
+    const shortLived = [
+      {
+        ...baseValue.intangibles![0],
+        usefulLifeYears: 15,
+        indefiniteUsefulLife: undefined,
+      },
+      {
+        ...baseValue.intangibles![0],
+        description: "Twenty-year patent",
+        usefulLifeYears: 20,
+        indefiniteUsefulLife: undefined,
+      },
+    ];
+    const run = evaluate([
+      ...otherFacts,
+      transfer("short", {
+        intangibles: shortLived,
+        twentyYearInclusion: { chosen: true },
+      }),
+    ]);
+    expect(run.value("2.part3.14a_intangible_over_20_years_no")).toBe(true);
+    expect(run.value("2.part3.14b_indefinite_useful_life_no")).toBe(true);
+    expect(run.value("2.part3.14c_chose_20_year_period_no")).toBe(true);
+    expect(run.value("2.part3.14c_chose_20_year_period_yes")).toBe(false);
+    expect(run.value("2.part3.14d_income_beyond_20_years")).toBeUndefined();
+    const supplementalRows = Array.from({ length: 9 }, (_, i) =>
+      run.value(`2.part3.supplemental_row_${i + 1}`),
+    ).filter((row): row is string => typeof row === "string");
+    expect(supplementalRows.some((row) => /^Line 14[cd]:/.test(row))).toBe(false);
+  });
+
+  it("an eligible 20-year inclusion election emits unsupported on line 14c Yes for the mandatory § 1.367(d)-1(c)(3)(ii) statement (926-F19)", () => {
+    const chosen = evaluate(base.facts);
+    const yesField = chosen.field("2.part3.14c_chose_20_year_period_yes");
+    expect(yesField).toMatchObject(UNSUPPORTED);
+    if (yesField && !yesField.ok && yesField.unsupported) {
+      expect(yesField.reason).toMatch(/1\.367\(d\)-1\(c\)\(3\)\(ii\)/);
+      expect(yesField.reason).toMatch(/Application of the 20-year Inclusion Period/i);
+    }
+    expect(chosen.value("2.part3.14c_chose_20_year_period_no")).toBe(false);
+    expect(chosen.value("2.part3.14d_income_beyond_20_years")).toBe(180000);
+
+    const declined = evaluate([
+      ...otherFacts,
+      baseAgreement,
+      transfer("declined", { twentyYearInclusion: { chosen: false } }),
+    ]);
+    expect(declined.value("2.part3.14c_chose_20_year_period_no")).toBe(true);
+    expect(declined.value("2.part3.14c_chose_20_year_period_yes")).toBe(false);
+    expect(declined.value("2.part3.14d_income_beyond_20_years")).toBeUndefined();
   });
 });
 
@@ -246,7 +414,7 @@ describe("Form 926 fields and copies", () => {
 describe("Form 926 changes nothing else", () => {
   it("removing the transfer leaves every other form's values as they were", () => {
     const withTransfer = evaluate(base.facts).result;
-    const without = evaluate(otherFacts).result;
+    const without = evaluate(base.facts.filter((fact) => !isTransfer(fact))).result;
     for (const [formId, form] of without.forms) {
       if (formId === "form-926") continue;
       const other = withTransfer.forms.get(formId);

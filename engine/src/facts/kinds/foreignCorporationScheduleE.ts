@@ -62,6 +62,12 @@ export type ScheduleETaxGroup = "subpart_f" | "tested" | "residual" | PtepGroupC
 export type ScheduleERateException =
   "paid_before_year" | "unpaid_within_two_years" | "cash_basis" | "inflationary_currency";
 
+/*
+ * Scope of a foreign corporation's section 986(a)(1)(D) election
+ * (26 CFR 1.986(a)-1(a)(2)(iv)(B)). Absent: all_nonfunctional.
+ */
+export type ExchangeRateElectionScope = "all_nonfunctional" | "dollar_qbu_only";
+
 /* Part I, Section 1: one tax paid or accrued directly, to one country (::section-1-taxes-paid-or-accrued-directly-by::b01–b04). */
 export interface ScheduleEDirectTax {
   /* Columns (a) and (b): the payor (the corporation, a pass-through entity it owns, a branch or QBU). */
@@ -85,8 +91,20 @@ export interface ScheduleEDirectTax {
   taxInLocalCurrency: number;
   /* An exception that takes the rate of the payment date. Absent: none. */
   rateException?: ScheduleERateException;
-  /* The day the tax was paid, YYYY-MM-DD: needed with an exception or the Part II election. */
+  /* The day the tax was paid, YYYY-MM-DD: needed with an exception or the Part II election unless useProvisionalYearEndRate is true. */
   paidOn?: string;
+  /*
+   * Accrued but unpaid foreign income tax translated at the provisional
+   * year-end spot rate under a section 986(a)(1)(D) election or inflationary
+   * currency exception (26 CFR 1.986(a)-1(a)(2)(iii), (a)(2)(iv)(A)). Absent: no.
+   */
+  useProvisionalYearEndRate?: boolean;
+  /*
+   * True when the tax is attributable to a QBU of the foreign corporation with
+   * a U.S. dollar functional currency; read when exchangeRateElectionScope is
+   * "dollar_qbu_only" (26 CFR 1.986(a)-1(a)(2)(iv)(B)). Absent: no.
+   */
+  attributableToDollarQbu?: boolean;
   /*
    * Column (m), when the local currency is neither the functional currency nor
    * the U.S. dollar: the tax in the functional currency, from the books.
@@ -168,6 +186,8 @@ export interface ForeignCorporationScheduleEValue {
   exchangeRateElection: boolean;
   /* Part II: the date of the election, YYYY-MM-DD, when "Yes". */
   exchangeRateElectionDate?: string;
+  /* Scope of the section 986(a)(1)(D) election (26 CFR 1.986(a)-1(a)(2)(iv)(B)). Absent: "all_nonfunctional". */
+  exchangeRateElectionScope?: ExchangeRateElectionScope;
   categories: ScheduleECategory[];
 }
 

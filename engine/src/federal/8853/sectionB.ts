@@ -39,13 +39,19 @@ const BOTH_SPOUSES =
   "Both spouses received Medicare Advantage MSA distributions: the instructions call for a statement Section B for each spouse (irs-8853-inst-2025::sec::section-b-medicare-advantage-msa::b01), which the engine does not model.";
 const NOT_MODELED_CODE =
   "A Medicare Advantage MSA 1099-SA shows distribution code 2, 4, 5 or 6 (an erroneous Medicare contribution, the death of the account holder, or a prohibited transaction): those rules (irs-8853-inst-2025::sec::line-10::b01, ::death-of-account-holder-2::b01) are not modeled.";
+const FMV_ON_DEATH_GAP =
+  "A Medicare Advantage MSA 1099-SA shows box 4 (fair market value on date of death) outside a surviving spouse's normal distribution: the death-of-account-holder rules (irs-8853-inst-2025::sec::death-of-account-holder-2::b01) are not modeled.";
 
 function gapOf(distributions: ReadonlyArray<HsaDistributionFactValue>): string | undefined {
   if (new Set(distributions.map(holderOf)).size > 1) return BOTH_SPOUSES;
   const codes = [...DEATH_OR_PROHIBITED_CODES, EXCESS_CONTRIBUTION_CODE];
-  return distributions.some((row) => codes.includes(distributionCode(row)))
-    ? NOT_MODELED_CODE
-    : undefined;
+  if (distributions.some((row) => codes.includes(distributionCode(row)))) {
+    return NOT_MODELED_CODE;
+  }
+  if (distributions.some((row) => (row.box4 ?? 0) > 0)) {
+    return FMV_ON_DEATH_GAP;
+  }
+  return undefined;
 }
 
 /* Lines 13a and 13b from line 12 (the worksheet when part of line 12 is subject to the tax). */

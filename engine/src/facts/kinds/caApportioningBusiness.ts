@@ -95,8 +95,8 @@ export interface CaApportionmentQuestionnaire {
   /* Line 5a, and the description when "Yes". */
   reasonableApproximationUsed: boolean;
   approximationDescription?: string;
-  /* Line 5b, asked when line 5a is "Yes" (::line-5b::b01), and the new method when "Yes". */
-  approximationMethodChanged?: boolean;
+  /* Line 5b (::line-5b::b01), and the new method when "Yes". */
+  approximationMethodChanged: boolean;
   newMethodDescription?: string;
   /* Line 6, and the explanation when "No". */
   itemsTreatedConsistently: boolean;

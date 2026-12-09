@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  DATE_OF_DEATH_KEYS,
   isExtraterritorialIncomeFactKey,
   type ExtraterritorialIncomeFactValue,
 } from "../../../../src/facts/index.js";
@@ -81,6 +82,34 @@ describe("Form 8873: who files", () => {
   it("a fact for later transactions files nothing and places nothing", () => {
     const run = evaluate([withValue(firmFact, { transactionsBefore2005: false })], withoutDecision);
     expect(run.files("form-8873")).toBe(false);
+    expect(run.value("schedule-c", "1.line.48")).toBeUndefined();
+  });
+
+  it("a fact for pre-October 1, 2000 transactions files nothing and places nothing", () => {
+    const preOct2000 = {
+      ...firmFact,
+      value: { ...firm, transactionsAfterSept302000: false },
+    };
+    const run = evaluate([preOct2000], withoutDecision);
+    expect(run.files("form-8873")).toBe(false);
+    expect(run.value("schedule-c", "1.line.48")).toBeUndefined();
+  });
+
+  it("the decision true with pre-October 1, 2000 transactions: lines 4a, 4b and amounts are a gap", () => {
+    const preOct2000 = {
+      ...firmFact,
+      value: { ...firm, transactionsAfterSept302000: false },
+    };
+    const run = evaluate([preOct2000]);
+    expect(run.gap("form-8873", "0.line.4a_foreign_economic_process_excepted")).toMatch(
+      /September 30, 2000/,
+    );
+    expect(run.gap("form-8873", "0.line.4b_1_50_percent_direct_cost_test")).toMatch(
+      /September 30, 2000/,
+    );
+    expect(run.gap("form-8873", "0.line.15_foreign_trading_gross_receipts_col_a_dollars")).toMatch(
+      /September 30, 2000/,
+    );
     expect(run.value("schedule-c", "1.line.48")).toBeUndefined();
   });
 
@@ -186,5 +215,92 @@ describe("Form 8873: stated amounts the form cannot take", () => {
     expect(run.value("form-8873", "0.line.5c_1_a_aggregate_on_form")).toBeUndefined();
     // Line 20 = 30,000; line 38 = 4,500; line 42 = min(600, 9,000).
     expect(run.value("form-8873", LINE_52)).toBe(4_500);
+  });
+});
+
+describe("Form 8873: short tax year annualization for the $5 million test (8873-F2)", () => {
+  const deathFact = (key: string, value: string): TaxFactRow => ({
+    ...firmFact,
+    id: `f-${key}`,
+    category: "identity",
+    key,
+    value,
+  });
+
+  const withFilingStatus = (status: string): AIDecisionRow[] => [
+    ...base.decisions.filter((row) => row.decisionKey !== "decisions.scope.filing_status"),
+    {
+      ...base.decisions.find((row) => row.decisionKey === "decisions.scope.filing_status")!,
+      decision: status,
+    },
+  ];
+
+  const threeMillion = () =>
+    withValue(firmFact, { receipts: { ...firm.receipts, leaseOrRental: 2_925_000 } });
+
+  it("a single decedent who dies mid-2025 with $3M FTGR gets an unsupported gap on lines 4a, 4b and amounts", () => {
+    const run = evaluate([threeMillion(), deathFact(DATE_OF_DEATH_KEYS.taxpayer, "06/30/2025")]);
+    expect(run.gap("form-8873", "0.line.4a_foreign_economic_process_excepted")).toMatch(
+      /annualiz/i,
+    );
+    expect(run.gap("form-8873", "0.line.4b_1_50_percent_direct_cost_test")).toMatch(/annualiz/i);
+    expect(run.gap("form-8873", "0.line.4b_2_85_percent_direct_cost_test")).toMatch(/annualiz/i);
+    expect(run.gap("form-8873", LINE_52)).toMatch(/annualiz/i);
+    expect(run.value("schedule-c", "1.line.48")).toBeUndefined();
+  });
+
+  it("a single decedent who dies mid-2025 with low FTGR ($150k) still passes line 4a when annualized receipts cannot exceed $5M", () => {
+    const run = evaluate([firmFact, deathFact(DATE_OF_DEATH_KEYS.taxpayer, "06/30/2025")]);
+    expect(run.value("form-8873", "0.line.4a_foreign_economic_process_excepted")).toBe(true);
+    expect(run.value("form-8873", LINE_52)).toBe(7_000);
+    expect(run.value("schedule-c", "1.line.48")).toBe(7_000);
+  });
+
+  it("death on Dec 31, 2025 or in 2026 is a full 12-month year and does not trigger the short-year gap", () => {
+    const dec31 = evaluate([threeMillion(), deathFact(DATE_OF_DEATH_KEYS.taxpayer, "12/31/2025")]);
+    expect(dec31.value("form-8873", "0.line.4a_foreign_economic_process_excepted")).toBe(true);
+    const nextYear = evaluate([
+      threeMillion(),
+      deathFact(DATE_OF_DEATH_KEYS.taxpayer, "02/15/2026"),
+    ]);
+    expect(nextYear.value("form-8873", "0.line.4a_foreign_economic_process_excepted")).toBe(true);
+  });
+
+  it("unannualized receipts already over $5M proceed to line 4b without a short-year gap", () => {
+    const over5M = withValue(firmFact, {
+      receipts: { ...firm.receipts, leaseOrRental: 5_100_000 },
+      foreignDirectCostTest: "fifty_percent",
+    });
+    const run = evaluate([over5M, deathFact(DATE_OF_DEATH_KEYS.taxpayer, "06/30/2025")]);
+    expect(run.value("form-8873", "0.line.4a_foreign_economic_process_excepted")).toBeUndefined();
+    expect(run.value("form-8873", "0.line.4b_1_50_percent_direct_cost_test")).toBe(true);
+  });
+
+  it("on MFJ a 2025 death of a spouse or both spouses triggers the short-year gap; on MFS a spouse death does not", () => {
+    const mfjBoth = evaluate(
+      [
+        threeMillion(),
+        deathFact(DATE_OF_DEATH_KEYS.taxpayer, "06/30/2025"),
+        deathFact(DATE_OF_DEATH_KEYS.spouse, "07/15/2025"),
+      ],
+      withFilingStatus("married_filing_jointly"),
+    );
+    expect(mfjBoth.gap("form-8873", "0.line.4a_foreign_economic_process_excepted")).toMatch(
+      /annualiz/i,
+    );
+    const mfjOne = evaluate(
+      [threeMillion(), deathFact(DATE_OF_DEATH_KEYS.spouse, "06/30/2025")],
+      withFilingStatus("married_filing_jointly"),
+    );
+    expect(mfjOne.gap("form-8873", "0.line.4a_foreign_economic_process_excepted")).toMatch(
+      /annualiz/i,
+    );
+    const mfsSpouseOnly = evaluate(
+      [threeMillion(), deathFact(DATE_OF_DEATH_KEYS.spouse, "06/30/2025")],
+      withFilingStatus("married_filing_separately"),
+    );
+    expect(mfsSpouseOnly.value("form-8873", "0.line.4a_foreign_economic_process_excepted")).toBe(
+      true,
+    );
   });
 });

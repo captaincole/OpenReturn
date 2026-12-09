@@ -63,18 +63,32 @@ export const ratioText = (ratio: number): string => String(roundToPlaces(ratio, 
 /* A percent in a text field headed "(%)": 40 prints "40". */
 export const percentText = (percent: number): string => String(roundToPlaces(percent, RATE_PLACES));
 
-/* YYYY-MM-DD as MM/DD/YYYY. */
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_MONTH_OR_DATE = /^(\d{4})-(\d{2})(?:-\d{2})?$/;
+
+/* YYYY-MM-DD as MM/DD/YYYY; undefined when blank or malformed. */
 export function usDate(date: string | undefined): string | undefined {
   if (date === undefined) return undefined;
-  const [year, month, day] = date.split("-");
-  return `${month}/${day}/${year}`;
+  const match = ISO_DATE.exec(date.trim());
+  if (!match) return undefined;
+  return `${match[2]}/${match[3]}/${match[1]}`;
 }
 
-/* YYYY-MM (or YYYY-MM-DD) as MM/YYYY. */
+/* YYYY-MM (or YYYY-MM-DD) as MM/YYYY; undefined when blank or malformed. */
 export function monthYear(date: string | undefined): string | undefined {
   if (date === undefined) return undefined;
-  const [year, month] = date.split("-");
-  return `${month}/${year}`;
+  const match = ISO_MONTH_OR_DATE.exec(date.trim());
+  if (!match) return undefined;
+  return `${match[2]}/${match[1]}`;
+}
+
+/* Strip hyphens and non-digits from a TIN/EIN for comparison. */
+export const normalizeTin = (tin: string | undefined): string => (tin ?? "").replace(/\D/g, "");
+
+/* Two TINs/EINs refer to the same entity when both have digits and match after normalization. */
+export function sameTin(first: string | undefined, second: string | undefined): boolean {
+  const left = normalizeTin(first);
+  return left !== "" && left === normalizeTin(second);
 }
 
 /* A narrow column's first line holds about this many characters; the rest goes on its second. */

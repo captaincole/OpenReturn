@@ -8,6 +8,7 @@
  * forms (Form 5471, Schedule K-1), not through Form 8883.
  */
 
+import { isIsoDate } from "../../facts/kinds/depreciation.js";
 import {
   readSection338AllocationFacts,
   type Section338AllocationFact,
@@ -46,19 +47,76 @@ export interface Form8883Statement {
   gap?: string;
 }
 
+export interface Form5471AccountingPeriod {
+  periodBeginning: string;
+  periodEnding: string;
+}
+
+export interface Form8883Form5471Context {
+  /* Filing Form 5471 accounting periods by corporation slug. */
+  periodsBySlug: ReadonlyMap<string, Form5471AccountingPeriod>;
+  /* True when decisions.scope.must_file_5471 is explicitly false. */
+  form5471DecidedOff: boolean;
+}
+
+function dayAfter(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year!, month! - 1, day! + 1)).toISOString().slice(0, 10);
+}
+
 /*
  * The year whose return carries the deemed sale: the old target's last day is
  * the acquisition date, and the new target's first day is the day after it
  * (irs-8883-inst-2025::sec::purpose-of-form::b01, ::when-and-how-to-file::b01, ::b02).
+ * When a new foreign target links to its first Form 5471 whose annual
+ * accounting period covers that first day, the period's ending year governs
+ * instead of the calendar year.
  */
-export function deemedSaleYear(fact: FactValue): number {
+export function deemedSaleYear(fact: FactValue, form5471Period?: Form5471AccountingPeriod): number {
+  if (
+    fact.targetRole === "new_target" &&
+    form5471Period !== undefined &&
+    isIsoDate(form5471Period.periodBeginning) &&
+    isIsoDate(form5471Period.periodEnding)
+  ) {
+    const firstDay = dayAfter(fact.acquisitionDate);
+    if (firstDay >= form5471Period.periodBeginning && firstDay <= form5471Period.periodEnding) {
+      return Number(form5471Period.periodEnding.slice(0, 4));
+    }
+  }
   const year = Number(fact.acquisitionDate.slice(0, 4));
   const lastDay = fact.acquisitionDate.slice(5) === LAST_DAY_OF_YEAR;
   return fact.targetRole === "new_target" && lastDay ? year + 1 : year;
 }
 
-function yearGap(fact: FactValue): string | undefined {
-  const year = deemedSaleYear(fact);
+function linkedForm5471Gap(
+  fact: FactValue,
+  linkedPeriod: Form5471AccountingPeriod | undefined,
+  form5471: Form8883Form5471Context | undefined,
+): string | undefined {
+  const slug = fact.foreignCorporationSlug;
+  if (slug === undefined || fact.supplemental !== undefined || form5471 === undefined) {
+    return undefined;
+  }
+  if (form5471.form5471DecidedOff) {
+    return (
+      "Form 8883 for a foreign target attaches to Form 5471 " +
+      "(irs-8883-inst-2025::sec::when-and-how-to-file::b02), " +
+      "but decisions.scope.must_file_5471 is false."
+    );
+  }
+  if (linkedPeriod === undefined) {
+    return (
+      `Form 8883 links to foreign_corporation.${slug}, ` +
+      "but no Form 5471 is filed for that foreign corporation on this return " +
+      "(irs-8883-inst-2025::sec::when-and-how-to-file::b02)."
+    );
+  }
+  return undefined;
+}
+
+function yearGap(fact: FactValue, form5471Period?: Form5471AccountingPeriod): string | undefined {
+  const year = deemedSaleYear(fact, form5471Period);
   if (year > TAX_YEAR) {
     return `The deemed sale of the acquisition date ${fact.acquisitionDate} belongs to the ${year} return, after 2025.`;
   }
@@ -99,10 +157,17 @@ function partIV(fact: FactValue, price: number | undefined): Form8883Statement["
   return { line5a, line5b, line5c };
 }
 
-export function form8883Statement({ key, value }: Section338AllocationFact): Form8883Statement {
+export function form8883Statement(
+  { key, value }: Section338AllocationFact,
+  form5471?: Form8883Form5471Context,
+): Form8883Statement {
   const price = deemedPrice(value);
   const base = { key, fact: value, partIV: partIV(value, price) };
-  const gap = yearGap(value);
+  const linkedPeriod =
+    value.foreignCorporationSlug === undefined
+      ? undefined
+      : form5471?.periodsBySlug.get(value.foreignCorporationSlug);
+  const gap = linkedForm5471Gap(value, linkedPeriod, form5471) ?? yearGap(value, linkedPeriod);
   if (gap !== undefined) return { ...base, gap };
   if (price === undefined) return base;
   if (value.supplemental === undefined) {
@@ -119,7 +184,13 @@ export function form8883Statement({ key, value }: Section338AllocationFact): For
 }
 
 /* One statement per section 338 fact, in the order recorded, and the malformed keys. */
-export function form8883Statements(facts: ReadonlyArray<FactRow>) {
+export function form8883Statements(
+  facts: ReadonlyArray<FactRow>,
+  form5471?: Form8883Form5471Context,
+) {
   const { allocations, malformedKeys } = readSection338AllocationFacts(facts);
-  return { statements: allocations.map(form8883Statement), malformedKeys };
+  return {
+    statements: allocations.map((fact) => form8883Statement(fact, form5471)),
+    malformedKeys,
+  };
 }

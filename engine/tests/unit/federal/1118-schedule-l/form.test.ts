@@ -8,6 +8,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import {
   FORM_1118_SCHEDULE_L_KEY,
+  getForm1118ScheduleLFacts,
+  makeForm1118ScheduleLFactKey,
   type Form1118ScheduleLValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -73,11 +75,11 @@ describe("Schedule L (Form 1118) who files", () => {
     expect(files(evaluate(), FORM)).toBe(true);
   });
 
-  it("does not file without Form 1118's decision", () => {
+  it("1118-schedule-l-F1: files without Form 1118's decision when the fact reports a redetermination or contest", () => {
     const decisions = base.decisions.filter(
       (row) => row.decisionKey !== "decisions.scope.must_file_1118",
     );
-    expect(files(evaluate(base.facts, decisions), FORM)).toBe(false);
+    expect(files(evaluate(base.facts, decisions), FORM)).toBe(true);
   });
 
   it("files for contested taxes alone", () => {
@@ -254,5 +256,137 @@ describe("the header", () => {
         String(field.result.reason).startsWith("No binding registered"),
     );
     expect(unbound.map((field) => field.fieldId)).toEqual([]);
+  });
+});
+
+describe("law-audit Class 1 fixes on Schedule L (whole return)", () => {
+  it("1118-schedule-l-F2: recognizes keyed corporate_ftc.schedule_l.<slug> facts and guards multi-category filings", () => {
+    const keyed = { ...ownFact, key: makeForm1118ScheduleLFactKey("gen") };
+    const singleRun = evaluate([...withoutScheduleL, keyed]);
+    expect(files(singleRun, FORM)).toBe(true);
+    expect(value(singleRun, "0.header.a_separate_category")).toBe("GEN");
+    expect(isUnsupported(singleRun, "0.part1.a1_col_10")).toBe(false);
+
+    // Same key recorded twice deduplicates per key (.at(-1) in getForm1118ScheduleLFacts; newest-first in evaluateScenario)
+    const oldFact = { ...ownFact, id: "f-old", value: { ...SCHEDULE_L, code: "PAS" as const } };
+    expect(getForm1118ScheduleLFacts([oldFact, ownFact])).toEqual([
+      { key: FORM_1118_SCHEDULE_L_KEY, value: SCHEDULE_L },
+    ]);
+    const updatedRun = evaluate([...withoutScheduleL, ownFact, oldFact]);
+    expect(value(updatedRun, "0.header.a_separate_category")).toBe("GEN");
+    expect(isUnsupported(updatedRun, "0.part1.a1_col_10")).toBe(false);
+
+    // Two distinct categories with reportable items -> files and emits unsupported guard
+    const secondCategory = {
+      ...ownFact,
+      id: "f-951a",
+      key: makeForm1118ScheduleLFactKey("951a"),
+      value: { ...SCHEDULE_L, code: "951A" as const },
+    };
+    const multiRun = evaluate([...withoutScheduleL, keyed, secondCategory]);
+    expect(files(multiRun, FORM)).toBe(true);
+    expect(value(multiRun, "0.header.name_of_corporation")).toBe("Tremalking Freight Lines Inc");
+    expect(isUnsupported(multiRun, "0.header.a_separate_category")).toBe(true);
+    expect(isUnsupported(multiRun, "0.part1.a1_col_10")).toBe(true);
+    expect(isUnsupported(multiRun, "2.part4.row_1_col_3")).toBe(true);
+  });
+
+  it("1118-schedule-l-F3: Part IV prints extra affected years and guards >2 combined years", () => {
+    const withAffected: Form1118ScheduleLValue = {
+      ...SCHEDULE_L,
+      redeterminations: SCHEDULE_L.redeterminations.filter(
+        (row) => row.relationBackYearEnd === "12/31/2023",
+      ),
+      earlierReturns: [
+        SCHEDULE_L.earlierReturns.find((entry) => entry.relationBackYearEnd === "12/31/2023")!,
+        {
+          relationBackYearEnd: "12/31/2024",
+          directTaxes: 0,
+          creditClaimed: 0,
+          usTaxLiability: 250_000,
+        },
+      ],
+    };
+    const run = evaluate(withScheduleL(withAffected));
+    expect(value(run, "2.part3.row_1_col_1")).toBe("12/31/2023");
+    expect(value(run, "2.part3.row_2_col_1")).toBeUndefined();
+    expect(value(run, "2.part4.row_1_col_1")).toBe("12/31/2024");
+    expect(value(run, "2.part4.row_1_col_3")).toBe(250_000);
+    expect(value(run, "2.part4.row_2_col_1")).toBe("12/31/2023");
+
+    // 2 relation back years + 1 other affected year -> Part IV row 2 is an expansion gap
+    const run3 = evaluate(
+      withScheduleL({
+        ...SCHEDULE_L,
+        otherAffectedYears: [{ yearEnd: "12/31/2022", usTaxLiability: 120_000 }],
+      }),
+    );
+    expect(value(run3, "2.part3.row_2_col_1")).toBe("12/31/2023");
+    expect(isUnsupported(run3, "2.part3.row_2_col_1")).toBe(false);
+    expect(isUnsupported(run3, "2.part4.row_2_col_1")).toBe(true);
+    expect(isUnsupported(run3, "2.part4.row_2_col_3")).toBe(true);
+  });
+
+  it("1118-schedule-l-F4: fiscal-year Part V contest filtering applies to must-file and printed rows", () => {
+    const fiscalFiler = (facts: TaxFactRow[]) =>
+      facts.map((fact) =>
+        fact.key === "corporate_ftc.filer"
+          ? {
+              ...fact,
+              value: {
+                ...(fact.value as object),
+                fiscalYear: { beginning: "2025-07-01", ending: "2026-06-30" },
+              },
+            }
+          : fact,
+      );
+    const priorFiscalContest = {
+      relationBackYearEnd: "06/30/2025",
+      payorName: "Prior Fiscal Payor",
+      referenceId: "202506GM0001",
+      country: "GM",
+      provisionalCredit: 50_000,
+      resolved: false,
+    };
+    const runKeep = evaluate(
+      fiscalFiler(
+        withScheduleL({ ...SCHEDULE_L, redeterminations: [], contests: [priorFiscalContest] }),
+      ),
+    );
+    expect(files(runKeep, FORM)).toBe(true);
+    expect(value(runKeep, "3.part5.row_1_col_5")).toBe(50_000);
+
+    const resolvedInPriorFiscal = {
+      ...priorFiscalContest,
+      relationBackYearEnd: "06/30/2024",
+      resolved: true,
+      dateResolved: "04/15/2025",
+    };
+    const runDrop = evaluate(
+      fiscalFiler(
+        withScheduleL({ ...SCHEDULE_L, redeterminations: [], contests: [resolvedInPriorFiscal] }),
+      ),
+    );
+    expect(files(runDrop, FORM)).toBe(false);
+  });
+
+  it("1118-schedule-l-F5: requires exact year-end date match in earlierReturns (short tax years)", () => {
+    const shortYearMismatch: Form1118ScheduleLValue = {
+      ...SCHEDULE_L,
+      redeterminations: SCHEDULE_L.redeterminations.filter(
+        (row) => row.relationBackYearEnd === "12/31/2023",
+      ),
+      earlierReturns: [
+        {
+          relationBackYearEnd: "06/30/2023",
+          directTaxes: 10_000,
+          creditClaimed: 5_000,
+          usTaxLiability: 100_000,
+        },
+      ],
+    };
+    const run = evaluate(withScheduleL(shortYearMismatch));
+    expect(run.filingInfo?.missingInputs?.[FORM]).toEqual([FORM_1118_SCHEDULE_L_KEY]);
+    expect(value(run, "2.part3.row_1_col_2")).toBeUndefined();
   });
 });

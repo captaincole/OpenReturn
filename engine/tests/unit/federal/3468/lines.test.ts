@@ -14,11 +14,12 @@ import {
   ratioText,
   WAITING,
 } from "../../../../src/federal/3468/lines.js";
+import { partResult } from "../../../../src/federal/3468/propertyResult.js";
 import {
   inRatablePeriod,
   substantiallyRehabilitated,
 } from "../../../../src/federal/3468/rehabilitation.js";
-import { copyOf, energy } from "./fixtures.js";
+import { copyOf, energy, propertyFact } from "./fixtures.js";
 
 describe("shared rates and ratios", () => {
   it("a percentage prints the number under its %", () => {
@@ -132,14 +133,18 @@ describe("Part III, advanced energy project", () => {
     },
   };
 
-  it("30% with line 8a, 6% with 8c; line 7c is checked; line 3 is line 1c", () => {
+  it("30% with line 8a (guarded for Form 7220), 6% with 8c; line 7c is checked; line 3 is line 1c", () => {
     const met = copyOf(credit, { prevailingWage: "yes_48c" });
     expect(met.cell("part3.1b")).toBe("30");
     expect(met.cell("part3.1c")).toBe(150_000);
-    expect(met.cell("part3.3")).toBe(150_000);
+    expect(met.cell("part3.3")).toMatchObject({ unsupported: true });
+    expect(met.total).toMatchObject({ unsupported: true });
     expect(met.cell("part1.7c_net_output_not_applicable")).toBe(true);
     expect(met.cell("part3.1e_energy_community_tract_yes")).toBe(true);
-    expect(copyOf(credit, { prevailingWage: "no" }).cell("part3.1c")).toBe(30_000);
+    const base = copyOf(credit, { prevailingWage: "no" });
+    expect(base.cell("part3.1c")).toBe(30_000);
+    expect(base.cell("part3.3")).toBe(30_000);
+    expect(base.total).toBe(30_000);
   });
 
   it("line 1f prints the originating EIN only when it differs from line 3b(ii)", () => {
@@ -193,6 +198,7 @@ describe("Part V, clean electricity investment", () => {
     expect(base.cell("part5.1n")).toBe(0);
     expect(base.cell("part5.11")).toBe(6_000);
     const full = copyOf(credit({ facilityBasis: 100_000, storageBasis: 50_000 }), {
+      constructionBegan: "2023-01-28",
       prevailingWage: "yes_48_48e",
       domesticContent: "ten_percent",
       energyCommunity: "two_percent",
@@ -201,15 +207,33 @@ describe("Part V, clean electricity investment", () => {
     expect(full.cell("part5.4")).toBe(21_000);
     expect(full.cell("part5.5")).toBe(63_000);
     expect(full.cell("part5.8")).toBe(63_000);
+    expect(full.total).toBe(63_000);
   });
 
-  it("qualified fuel cell property: 30% and no other increases", () => {
-    const copy = copyOf(credit({ facilityBasis: 100_000, fuelCell: true }), {
+  it("qualified fuel cell property: guarded when construction began <= 2026-12-31, 30% only after 2026 (3468-F22)", () => {
+    const pre2027 = copyOf(credit({ facilityBasis: 100_000, fuelCell: true }), {
+      constructionBegan: "2025-06-01",
       domesticContent: "ten_percent",
     });
-    expect(copy.cell("part5.1b")).toBe("30");
-    expect(copy.cell("part5.1d")).toBeUndefined();
-    expect(copy.cell("part5.2")).toBe(30_000);
+    expect(pre2027.total).toMatchObject({ unsupported: true });
+    expect(pre2027.cell("part5.11")).toMatchObject({ unsupported: true });
+    expect(pre2027.cell("part5.1b")).not.toBe("30");
+
+    const onCutoff = copyOf(credit({ facilityBasis: 100_000, fuelCell: true }), {
+      constructionBegan: "2026-12-31",
+    });
+    expect(onCutoff.total).toMatchObject({ unsupported: true });
+
+    const after2026 = partResult(
+      propertyFact(credit({ facilityBasis: 100_000, fuelCell: true }), {
+        constructionBegan: "2027-01-01",
+        domesticContent: "ten_percent",
+      }),
+    );
+    if (after2026 === WAITING) throw new Error("waiting");
+    expect(after2026.lines["1b"]).toBe("30");
+    expect(after2026.lines["1d"]).toBeUndefined();
+    expect(after2026.lines["2"]).toBe(30_000);
   });
 
   it("the low-income bonus with more capacity than the allocation, and the financing reduction", () => {
@@ -238,13 +262,171 @@ describe("Part V, clean electricity investment", () => {
       copyOf(credit({ facilityBasis: 1 }), { placedInService: "2024-12-31" }).total,
     ).toMatchObject({ unsupported: true });
   });
+
+  it("3468-F8: low-income 5 MW AC cap guards DC-only other facilities and sums multi-type capacities", () => {
+    const dcOther = copyOf(credit({ facilityBasis: 1_000_000, allocatedCapacityKw: 4_500 }), {
+      lowIncome: { category: "low_income_community", controlNumber: "LIC-DC" },
+      capacity: { other: { type: "Fuel cell", kw: 5_500, current: "dc" } },
+    });
+    expect(dcOther.total).toMatchObject({ unsupported: true });
+
+    const hybridOver = copyOf(credit({ facilityBasis: 1_000_000, allocatedCapacityKw: 4_000 }), {
+      lowIncome: { category: "low_income_community", controlNumber: "LIC-HYB" },
+      capacity: { solar: { dcKw: 3_500, acKw: 3_000 }, windAcKw: 3_000 },
+    });
+    expect(hybridOver.cell("part5.1h")).toBe("0");
+    expect(hybridOver.cell("part5.1n")).toBe(0);
+    expect(hybridOver.total).toBe(60_000);
+
+    const hybridUnder = copyOf(credit({ facilityBasis: 1_000_000, allocatedCapacityKw: 2_000 }), {
+      lowIncome: { category: "low_income_community", controlNumber: "LIC-HYB2" },
+      capacity: { solar: { dcKw: 2_500, acKw: 2_000 }, windAcKw: 1_500 },
+    });
+    // Combined kw = 2,500 + 1,500 = 4,000; allocation = 2,000 -> 0.5 * 10% = 5% ($50,000) + 6% base ($60,000) = $110,000.
+    expect(hybridUnder.cell("part5.1k")).toBe("0.5");
+    expect(hybridUnder.cell("part5.1n")).toBe(50_000);
+    expect(hybridUnder.total).toBe(110_000);
+  });
+
+  it("3468-F24: Part V Section B non-thermal storage under 5 kWh gets 0% and $0; >= 5 kWh or thermal qualifies", () => {
+    const smallBattery = copyOf(credit({ storageBasis: 20_000 }), {
+      netOutputUnder1Mw: "yes",
+      domesticContent: "ten_percent",
+      capacity: { storage: { powerKw: 2, storageKwh: 3, thermal: false } },
+    });
+    expect(smallBattery.cell("part5.3b")).toBe("0");
+    expect(smallBattery.cell("part5.3c")).toBe(0);
+    expect(smallBattery.cell("part5.3d")).toBeUndefined();
+    expect(smallBattery.cell("part5.4")).toBe(0);
+    expect(smallBattery.total).toBe(0);
+
+    const fiveKwh = copyOf(credit({ storageBasis: 20_000 }), {
+      netOutputUnder1Mw: "yes",
+      capacity: { storage: { powerKw: 2, storageKwh: 5, thermal: false } },
+    });
+    expect(fiveKwh.cell("part5.4")).toBe(6_000);
+    expect(fiveKwh.total).toBe(6_000);
+
+    const smallThermal = copyOf(credit({ storageBasis: 20_000 }), {
+      netOutputUnder1Mw: "yes",
+      capacity: { storage: { powerKw: 2, storageKwh: 3, thermal: true } },
+    });
+    expect(smallThermal.cell("part5.4")).toBe(6_000);
+    expect(smallThermal.total).toBe(6_000);
+  });
+});
+
+describe("Form 7220 PWA guard (3468-F1) and interconnection property guards (3468-F25, 3468-F26)", () => {
+  it("3468-F1: PWA increased credit on Parts III, V, VI triggers Form 7220 gap when construction began >= 2023-01-29", () => {
+    const partVPwa = copyOf(
+      { part: "clean_electricity", investment: { facilityBasis: 100_000 } },
+      { constructionBegan: "2023-01-29", prevailingWage: "yes_48_48e" },
+    );
+    expect(partVPwa.total).toMatchObject({ unsupported: true });
+
+    const partVPrePwa = copyOf(
+      { part: "clean_electricity", investment: { facilityBasis: 100_000 } },
+      { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" },
+    );
+    expect(partVPrePwa.total).toBe(30_000);
+
+    const partVIPwa = copyOf(energy({ section: "geothermal", basis: 100_000 }), {
+      constructionBegan: "2023-01-29",
+      prevailingWage: "yes_48_48e",
+    });
+    expect(partVIPwa.total).toMatchObject({ unsupported: true });
+
+    const partVIPrePwa = copyOf(energy({ section: "geothermal", basis: 100_000 }), {
+      constructionBegan: "2023-01-28",
+      prevailingWage: "yes_48_48e",
+    });
+    expect(partVIPrePwa.total).toBe(30_000);
+
+    const partVIHydrogenPwa = copyOf(
+      energy({ section: "clean_hydrogen", basis: 100_000, tier: "d" }),
+      { constructionBegan: "2023-01-29", prevailingWage: "yes_48_48e" },
+    );
+    expect(partVIHydrogenPwa.total).toMatchObject({ unsupported: true });
+
+    const under1MwOnly = copyOf(energy({ section: "geothermal", basis: 100_000 }), {
+      constructionBegan: "2024-06-01",
+      netOutputUnder1Mw: "yes",
+      prevailingWage: "no",
+    });
+    expect(under1MwOnly.total).toBe(30_000);
+  });
+
+  it("3468-F25: interconnectionProperty > 5,000 kW AC is guarded on Parts V and VI; 5,000 kW AC is allowed", () => {
+    const overPartV = copyOf(
+      { part: "clean_electricity", investment: { facilityBasis: 100_000 } },
+      {
+        interconnectionProperty: true,
+        capacity: { solar: { dcKw: 6_500, acKw: 6_000 } },
+      },
+    );
+    expect(overPartV.total).toMatchObject({ unsupported: true });
+
+    const overHybridPartVI = copyOf(
+      energy({ section: "solar", basis: 100_000, kind: "electricity_or_heat" }),
+      {
+        interconnectionProperty: true,
+        capacity: { solar: { dcKw: 3_500, acKw: 3_000 }, windAcKw: 2_001 },
+      },
+    );
+    expect(overHybridPartVI.total).toMatchObject({ unsupported: true });
+
+    const atLimit = copyOf(
+      energy({ section: "solar", basis: 100_000, kind: "electricity_or_heat" }),
+      {
+        interconnectionProperty: true,
+        capacity: { solar: { dcKw: 5_500, acKw: 5_000 } },
+      },
+    );
+    expect(atLimit.total).toBe(6_000);
+  });
+
+  it("3468-F26: interconnectionProperty is guarded on excluded Part VI property types and allowed on eligible ones", () => {
+    const excludedCases = [
+      energy({
+        section: "fuel_cell",
+        before2008: { basis: 10_000, capacityKw: 2 },
+      }),
+      energy({ section: "geothermal_heat_pump", basis: 10_000 }),
+      energy({ section: "biogas", basis: 10_000 }),
+      energy({ section: "microgrid_controller", basis: 10_000 }),
+      energy({ section: "clean_hydrogen", basis: 10_000, tier: "a" }),
+      energy({ section: "solar", basis: 10_000, kind: "illumination" }),
+    ];
+    for (const part of excludedCases) {
+      expect(copyOf(part, { interconnectionProperty: true }).total).toMatchObject({
+        unsupported: true,
+      });
+    }
+    const thermalStorage = copyOf(energy({ section: "energy_storage", basis: 10_000 }), {
+      interconnectionProperty: true,
+      capacity: { storage: { powerKw: 10, storageKwh: 50, thermal: true } },
+    });
+    expect(thermalStorage.total).toMatchObject({ unsupported: true });
+
+    const electricalStorage = copyOf(energy({ section: "energy_storage", basis: 10_000 }), {
+      interconnectionProperty: true,
+      capacity: { storage: { powerKw: 10, storageKwh: 50, thermal: false } },
+    });
+    expect(electricalStorage.total).toBe(600);
+
+    const fuelCellAfter2008 = copyOf(
+      energy({ section: "fuel_cell", after2008: { basis: 10_000, capacityKw: 2 } }),
+      { interconnectionProperty: true },
+    );
+    expect(fuelCellAfter2008.total).toBe(600);
+  });
 });
 
 describe("Part VII, rehabilitation", () => {
   const investment: RehabilitationInvestment = {
     priorConservationDeduction: true,
     priorNpsNumber: "00000",
-    measuringPeriod: { begin: "2023-01-01", end: "2024-12-31" },
+    measuringPeriod: { begin: "2020-01-01", end: "2021-12-31" },
     adjustedBasis: 100_000,
     expendituresInMeasuringPeriod: 150_000,
     qualifiedExpenditures: 150_000,
@@ -281,7 +463,69 @@ describe("Part VII, rehabilitation", () => {
         expendituresInMeasuringPeriod: 5_000,
       }),
     ).toBe(false);
-    expect(copyOf(credit({ expendituresInMeasuringPeriod: 100_000 })).cell("part7.1j")).toBe(0);
+    expect(
+      copyOf(
+        credit({
+          measuringPeriod: { begin: "2023-07-01", end: "2025-06-30" },
+          expendituresInMeasuringPeriod: 100_000,
+        }),
+      ).cell("part7.1j"),
+    ).toBe(0);
+  });
+
+  it("3468-F60: substantial rehabilitation validates measuringPeriod order, 24/60-month cap, and placedInService tax year", () => {
+    // Reversed dates (begin > end) -> $0.
+    expect(
+      copyOf(credit({ measuringPeriod: { begin: "2025-06-01", end: "2025-05-01" } })).cell(
+        "part7.1j",
+      ),
+    ).toBe(0);
+    // Over 24 months without phasedRehabilitation -> $0.
+    expect(
+      copyOf(credit({ measuringPeriod: { begin: "2023-01-01", end: "2025-01-01" } })).cell(
+        "part7.1j",
+      ),
+    ).toBe(0);
+    // 48 months with phasedRehabilitation: true -> qualifies ($6,000).
+    expect(
+      copyOf(
+        credit({
+          phasedRehabilitation: true,
+          measuringPeriod: { begin: "2021-07-01", end: "2025-06-30" },
+        }),
+      ).cell("part7.1j"),
+    ).toBe(6_000);
+    // Over 60 months even with phasedRehabilitation: true -> $0.
+    expect(
+      copyOf(
+        credit({
+          phasedRehabilitation: true,
+          measuringPeriod: { begin: "2019-01-01", end: "2025-05-31" },
+        }),
+      ).cell("part7.1j"),
+    ).toBe(0);
+    // Measuring period ends outside placedInService tax year -> $0.
+    expect(
+      copyOf(credit({ measuringPeriod: { begin: "2022-01-01", end: "2023-12-31" } }), {
+        placedInService: "2025-06-01",
+      }).cell("part7.1j"),
+    ).toBe(0);
+  });
+
+  it("3468-F61: late NPS certification populates lines 1k(i)-(iii) even when 5-year ratable period has ended (line 1j = $0)", () => {
+    const late = copyOf(
+      credit({
+        measuringPeriod: { begin: "2019-01-01", end: "2020-12-31" },
+        npsProjectNumber: "NPS-LATE",
+        certificationDate: "2025-04-15",
+      }),
+      { placedInService: "2020-06-01" },
+      { passThroughEin: "00-1234567" },
+    );
+    expect(late.cell("part7.1j")).toBe(0);
+    expect(late.cell("part7.1k_i_nps_project_number")).toBe("NPS-LATE");
+    expect(late.cell("part7.1k_iii_nps_certification_date")).toBe("04/15/2025");
+    expect(late.cell("part7.1k_ii_pass_through_entity_ein")).toBe("00-1234567");
   });
 
   it("a building not in service with the section 47(d)(5) election is a gap", () => {

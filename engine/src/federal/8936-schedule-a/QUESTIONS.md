@@ -36,16 +36,16 @@ Each item is a place where the schedule and the instructions do not settle a rul
 ### 4. Line 20 with no section 179 deduction
 
 - Source: "Enter any section 179 expense deduction you claimed for the vehicle from Part I of Form 4562" (`line-20::b01`).
-- Default: line 20 is blank when the vehicle fact states none, and line 21 equals line 19. The amount is stated on the vehicle fact; the engine does not read it from Form 4562.
-- Changes dollars: no.
-- Now: the blank is done. Reading line 20 from Form 4562 is not: no fact joins a vehicle to its Form 4562 asset (see "Proposals for a discussion").
+- Default: line 20 reads the linked Form 4562 asset's Part I section 179 deduction via `depreciationAsset` (`4562/cleanVehicleSection179.ts`), guards mismatches, Part I limits, and unlinked commercial vehicles omitting `section179Deduction` when Form 4562 elects section 179 on a 2025 asset, and stays blank when no section 179 deduction is claimed. Line 21 floors at 0 (`atLeast(0, line19 - (line20 ?? 0))`).
+- Changes dollars: yes, when a commercial vehicle elects section 179 on Form 4562 Part I.
+- Now: done (`depreciationAsset` linkage and Form 4562 Part I coordination).
 
 ### 5. Lines 5–7 trust the vehicle's kind
 
-- Source: lines 5–7 say "See instructions for definitions". A previously owned vehicle "Has a model year that is at least 2 years earlier than the calendar year in which you acquire the vehicle" (`previously-owned-clean-vehicle::b02`); a vehicle that qualifies as new and as commercial lets the taxpayer "choose which of those credits to claim" (`line-5::b01`, `line-7::b01`).
-- Default: the fact's `kind` decides the line (Cade records it from the seller report or the taxpayer's choice). The engine checks the dates of lines 5–7, not the vehicle definitions.
-- Changes dollars: only if Cade records the kind wrong.
-- Now: not done. The definition has eight tests and the engine can see one (the model year); the seller report the dealer files through Energy Credits Online already names the kind, and a check of one test would suggest the other seven are checked.
+- Source: lines 5–7 say "See instructions for definitions". A previously owned vehicle "Has a model year that is at least 2 years earlier than the calendar year in which you acquire the vehicle" (`previously-owned-clean-vehicle::b02`; IRC § 25E(c)(1)(A)); a vehicle that qualifies as new and as commercial lets the taxpayer "choose which of those credits to claim" (`line-5::b01`, `line-7::b01`).
+- Default: the fact's `kind` decides the line (Cade records it from the seller report or the taxpayer's choice), while `passesLines5To7` enforces the placed-in-service and acquisition dates plus the IRC § 25E(c)(1)(A) model-year rule (`modelYear <= acquisitionYear - 2`) for previously owned vehicles.
+- Changes dollars: yes, if a previously owned vehicle's model year is fewer than 2 years before its acquisition year (line 6 answers "No").
+- Now: done for dates and the IRC § 25E(c)(1)(A) model-year test; the remaining seller-report eligibility tests come from `kind`.
 
 ### 6. A line after a gap
 
@@ -67,7 +67,7 @@ Each item is a place where the schedule and the instructions do not settle a rul
 
 ## Proposals for a discussion
 
-- Join a vehicle fact to its Form 4562 asset. Line 20 could then read the section 179 deduction from Form 4562 Part I, and Form 4562 could reduce the vehicle's basis by lines 9, 17 or 26 (Form 8936 `QUESTIONS.md` item 6). Today both are stated on the vehicle fact or not applied.
+- Join a vehicle fact to its Form 4562 asset: implemented via `CleanVehicleFactValue.depreciationAsset` (`4562/cleanVehicleSection179.ts` for line 20 section 179 coordination; `4562/creditBasis.ts` and `4562/listed.ts` for mandatory basis reduction under IRC §§ 30D(f)(1)/(g)(6)(A), 25E(e), and 45W(d)(1)).
 
 ## Blind fill (2026-11-28)
 
@@ -84,14 +84,14 @@ The blind doubts: line 10 for personal use only (0%, as the engine), line 10's d
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, identifying number) | stated rule |
-| Part I lines 1a–3 | stated rule (`specific-instructions-for-schedule-a::b01`, `line-3::b01`) |
-| Lines 4a, 4b | stated rule (`line-4::b01`); a transfer that lines 5–7 rule out is unsupported (8936 item 7) |
-| Lines 5–7 | stated rule for the dates (`what-s-new::b01`); the kind is own reading (5) |
-| Part II lines 8a–8e | stated rule; 8b own reading (2); the change-in-status example has numbers (`lines-1a-and-3a::b03`) |
-| Lines 9–12 | stated rule; line 10's partial year has a published example (`line-10::b02`); its decimals are own reading (1); blank after a transfer is decided by the author (8) |
-| Part IV lines 13a–17 | stated rule (form face; `previously-owned-clean-vehicle::b01`) |
-| Part V lines 18b–26 | stated rule (`qualified-commercial-clean-vehicle::b01`–`b03`, `line-18d::b01`, `line-20::b01`); line 20 blank is own reading (4) |
-| Line 18a | stated rule: blank for an individual (3) |
+| Field group                       | Confidence                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header (name, identifying number) | stated rule                                                                                                                                                         |
+| Part I lines 1a–3                 | stated rule (`specific-instructions-for-schedule-a::b01`, `line-3::b01`)                                                                                            |
+| Lines 4a, 4b                      | stated rule (`line-4::b01`); a transfer that lines 5–7 rule out is unsupported (8936 item 7)                                                                        |
+| Lines 5–7                         | stated rule for the dates (`what-s-new::b01`); the kind is own reading (5)                                                                                          |
+| Part II lines 8a–8e               | stated rule; 8b own reading (2); the change-in-status example has numbers (`lines-1a-and-3a::b03`)                                                                  |
+| Lines 9–12                        | stated rule; line 10's partial year has a published example (`line-10::b02`); its decimals are own reading (1); blank after a transfer is decided by the author (8) |
+| Part IV lines 13a–17              | stated rule (form face; `previously-owned-clean-vehicle::b01`)                                                                                                      |
+| Part V lines 18b–26               | stated rule (`qualified-commercial-clean-vehicle::b01`–`b03`, `line-18d::b01`, `line-20::b01`); line 20 blank is own reading (4)                                    |
+| Line 18a                          | stated rule: blank for an individual (3)                                                                                                                            |

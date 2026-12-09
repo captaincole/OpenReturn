@@ -92,14 +92,28 @@ describe("Form 8838-P which extensions a year's form holds (how-to-file::b01)", 
     expect(line?.recognizedGain).toBeUndefined();
   });
 
-  it("a contribution with its gain recognized, made this year: line 1b only", () => {
+  it("a contribution with its gain recognized, made this year within the five-year window: line 1b only", () => {
     const line = lineOne(
-      contribution({ properties: [{ description: "Equipment", gainDeferralMethod: false }] }),
+      contribution({
+        properties: [{ description: "Equipment", gainDeferralMethod: false }],
+        withinFivePartnershipYearsOfPriorGainDeferral: true,
+      }),
       2025,
     );
     expect(line?.gainDeferral).toBeUndefined();
     expect(line?.allocation).toBeUndefined();
     expect(line?.recognizedGain?.assessBy).toEqual(DEC_31(2030));
+  });
+
+  it("cfr b-5-iii: a recognized-gain contribution outside the five-year window files no form", () => {
+    const line = lineOne(
+      contribution({
+        properties: [{ description: "Equipment", gainDeferralMethod: false }],
+        withinFivePartnershipYearsOfPriorGainDeferral: false,
+      }),
+      2025,
+    );
+    expect(line).toBeUndefined();
   });
 
   it("a gain deferral contribution of 2023 files in 2025, the third partnership year, with its 2023 date", () => {
@@ -127,6 +141,7 @@ describe("Form 8838-P which extensions a year's form holds (how-to-file::b01)", 
     const value = contribution({
       contributionDate: "2024-05-01",
       properties: [{ description: "Equipment", gainDeferralMethod: false }],
+      withinFivePartnershipYearsOfPriorGainDeferral: true,
     });
     expect(lineOne(value, 2025)).toBeUndefined();
   });
@@ -153,19 +168,36 @@ describe("Form 8838-P which extensions a year's form holds (how-to-file::b01)", 
     expect(nextYear?.gainDeferral).toEqual({ taxYearEnded: DEC_31(2025), assessBy: DEC_31(2033) });
   });
 
-  it("a contribution with both kinds of property holds line 1a and line 1b", () => {
+  it("a mixed contribution within the five-year window holds line 1a and line 1b", () => {
     const line = lineOne(
       contribution({
         properties: [
           { description: "Patent", gainDeferralMethod: true },
           { description: "Equipment", gainDeferralMethod: false },
         ],
+        withinFivePartnershipYearsOfPriorGainDeferral: true,
       }),
       2025,
     );
     expect(line?.gainDeferral).toBeDefined();
     expect(line?.allocation).toBeDefined();
     expect(line?.recognizedGain).toBeDefined();
+  });
+
+  it("cfr b-5-iii: an initial mixed contribution outside the five-year window holds line 1a only", () => {
+    const line = lineOne(
+      contribution({
+        properties: [
+          { description: "Patent", gainDeferralMethod: true },
+          { description: "Equipment", gainDeferralMethod: false },
+        ],
+        withinFivePartnershipYearsOfPriorGainDeferral: false,
+      }),
+      2025,
+    );
+    expect(line?.gainDeferral).toBeDefined();
+    expect(line?.allocation).toBeDefined();
+    expect(line?.recognizedGain).toBeUndefined();
   });
 });
 
@@ -228,8 +260,36 @@ describe("Form 8838-P contribution answers", () => {
     const recognized = contribution({
       partnershipYearEnd: undefined,
       properties: [{ description: "Equipment", gainDeferralMethod: false }],
+      withinFivePartnershipYearsOfPriorGainDeferral: true,
     });
     expect(missingSection721cAnswers(recognized)).toEqual([]);
+  });
+
+  it("the five-year lookback answer is needed whenever a property does not apply the gain deferral method", () => {
+    const recognizedMissing = contribution({
+      partnershipYearEnd: undefined,
+      properties: [{ description: "Equipment", gainDeferralMethod: false }],
+    });
+    expect(missingSection721cAnswers(recognizedMissing)).toEqual([
+      "withinFivePartnershipYearsOfPriorGainDeferral",
+    ]);
+    const mixedMissing = contribution({
+      properties: [
+        { description: "Patent", gainDeferralMethod: true },
+        { description: "Equipment", gainDeferralMethod: false },
+      ],
+    });
+    expect(missingSection721cAnswers(mixedMissing)).toEqual([
+      "withinFivePartnershipYearsOfPriorGainDeferral",
+    ]);
+    const mixedAnswered = contribution({
+      properties: [
+        { description: "Patent", gainDeferralMethod: true },
+        { description: "Equipment", gainDeferralMethod: false },
+      ],
+      withinFivePartnershipYearsOfPriorGainDeferral: false,
+    });
+    expect(missingSection721cAnswers(mixedAnswered)).toEqual([]);
   });
 
   it("a date that is not on the calendar is not an answer", () => {

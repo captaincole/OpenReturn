@@ -336,6 +336,31 @@ describe("transfers, repayments and gaps", () => {
     expect(lines["0.line.8b_individual_income_tax_return_yes"]).toBe(true);
     expect(lines["0.line.8c_2025_magi_over_limit_yes"]).toMatchObject({ unsupported: true });
   });
+
+  it("8936-schedule-a-F4: blank VIN prints undefined on line 2 and yields no credit", () => {
+    const lines = evaluate(factsWith({ [NEW_KEY]: { ...MERANA_NEW_VEHICLE, vin: "   " } })).copy(1);
+    expect(lines["0.line.2_vehicle_identification_number"]).toBeUndefined();
+    expect(lines["1.line.9_tentative_credit_amount"]).toBeUndefined();
+    expect(lines["1.line.12_personal_use_credit_amount"]).toBeUndefined();
+  });
+
+  it("8936-schedule-a-F5: duplicate VIN makes both copies unsupported", () => {
+    const dup = row("other", makeCleanVehicleFactKey("dup-van"), {
+      ...MERANA_NEW_VEHICLE,
+      vin: MERANA_NEW_VEHICLE.vin.toLowerCase(),
+      kind: "commercial",
+      depreciable: true,
+      poweredByGasOrDiesel: false,
+      grossVehicleWeightRating: 8000,
+      basis: 50000,
+      incrementalCost: 7500,
+    });
+    const run = evaluate(factsWith({}, [dup]));
+    expect(run.copy(1)["1.line.9_tentative_credit_amount"]).toMatchObject({ unsupported: true });
+    expect(run.copy(3)["2.line.26_commercial_clean_vehicle_credit"]).toMatchObject({
+      unsupported: true,
+    });
+  });
 });
 
 describe("no facts, nothing changes", () => {

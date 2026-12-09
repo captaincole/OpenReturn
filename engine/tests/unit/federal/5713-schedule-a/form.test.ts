@@ -94,9 +94,93 @@ describe("who files Schedule A (irs-5713-scha-form-2025::sec::who-must-file::b01
     expect(run.pending).not.toContain(INTERNATIONAL_BOYCOTT_METHOD_KEY);
   });
 
-  it("files with the Schedule B method when a Form 8873 claims the exclusion (decision 5713-schedule-a-1)", () => {
+  it("files with the Schedule B method when a Form 8873 claims a positive exclusion (decision 5713-schedule-a-1)", () => {
     const eti = row(makeExtraterritorialIncomeFactKey("pumps"), {
       activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: true,
+      transactionsBefore2005: true,
+      businessActivityCode: "333914",
+      reportingBasis: "aggregate_on_form",
+      receipts: { sale: 100000 },
+    });
+    const facts = factsWith({ [INTERNATIONAL_BOYCOTT_METHOD_KEY]: "specific_attribution" }, [
+      { ...eti, category: "foreign" },
+    ]);
+    expect(evaluate(facts).files).toBe(true);
+  });
+
+  it("5713-schedule-a-F2: does not force Schedule A alongside Schedule B when Form 8873 has $0 exclusion, is gapped, or is declined", () => {
+    const zeroEti = row(makeExtraterritorialIncomeFactKey("pumps"), {
+      activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: true,
+      transactionsBefore2005: true,
+      businessActivityCode: "333914",
+      reportingBasis: "aggregate_on_form",
+      receipts: {},
+    });
+    expect(
+      evaluate(
+        factsWith({ [INTERNATIONAL_BOYCOTT_METHOD_KEY]: "specific_attribution" }, [
+          { ...zeroEti, category: "foreign" },
+        ]),
+      ).files,
+    ).toBe(false);
+
+    const gappedEti = row(makeExtraterritorialIncomeFactKey("pumps"), {
+      activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: true,
+      transactionsBefore2005: true,
+      businessActivityCode: "333914",
+      reportingBasis: "aggregate_on_form",
+      receipts: { sale: 100000 },
+      alternativeLine: 33,
+    });
+    expect(
+      evaluate(
+        factsWith({ [INTERNATIONAL_BOYCOTT_METHOD_KEY]: "specific_attribution" }, [
+          { ...gappedEti, category: "foreign" },
+        ]),
+      ).files,
+    ).toBe(false);
+
+    const positiveEti = row(makeExtraterritorialIncomeFactKey("pumps"), {
+      activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: true,
+      transactionsBefore2005: true,
+      businessActivityCode: "333914",
+      reportingBasis: "aggregate_on_form",
+      receipts: { sale: 100000 },
+    });
+    expect(
+      evaluate(
+        factsWith({ [INTERNATIONAL_BOYCOTT_METHOD_KEY]: "specific_attribution" }, [
+          { ...positiveEti, category: "foreign" },
+        ]),
+        [...base.decisions, decision("decisions.scope.must_file_8873", false)],
+      ).files,
+    ).toBe(false);
+
+    const waitingEti = row(makeExtraterritorialIncomeFactKey("pumps"), {
+      activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: true,
+      transactionsBefore2005: true,
+      businessActivityCode: "333914",
+      reportingBasis: "aggregate_on_form",
+      receipts: { sale: 6000000 },
+    });
+    expect(
+      evaluate(
+        factsWith({ [INTERNATIONAL_BOYCOTT_METHOD_KEY]: "specific_attribution" }, [
+          { ...waitingEti, category: "foreign" },
+        ]),
+      ).files,
+    ).toBe(true);
+  });
+
+  it("does not file with the Schedule B method when Form 8873 is for pre-October 1, 2000 transactions", () => {
+    const eti = row(makeExtraterritorialIncomeFactKey("pumps"), {
+      activity: { kind: "business", businessKey: "business.pumps" },
+      transactionsAfterSept302000: false,
       transactionsBefore2005: true,
       businessActivityCode: "333914",
       reportingBasis: "aggregate_on_form",
@@ -105,7 +189,7 @@ describe("who files Schedule A (irs-5713-scha-form-2025::sec::who-must-file::b01
     const facts = factsWith({ [INTERNATIONAL_BOYCOTT_METHOD_KEY]: "specific_attribution" }, [
       { ...eti, category: "foreign" },
     ]);
-    expect(evaluate(facts).files).toBe(true);
+    expect(evaluate(facts).files).toBe(false);
   });
 
   it("does not file, nor ask the method, with requests and no agreement", () => {

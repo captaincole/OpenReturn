@@ -63,7 +63,7 @@ Each item is a place where the form and the instructions do not settle a rule. T
 ## Pattern change
 
 - **More than two vehicle loans.** Before: "If you need to report more than two VINs, attach a statement to your return showing the information required on line 22" (`line-22-2::b01`); the engine writes no statements, so line 23, lines 24 to 30 and line 38 are `unsupported` for a third loan. After: a statement page the engine prints, shared with other forms that attach one.
-- **One fact for excluded Puerto Rico income.** Before: Form 8936 line 1b reads `clean_vehicle_credit.puerto_rico_excluded_income` and Schedule 1-A line 2a reads `additional_deductions.puerto_rico_excluded_income`, the same amount under two keys. After: one shared key, with a bona fide residence answer, that Schedule 8812 can read too.
+- **One fact for excluded Puerto Rico income.** Before: Form 8936 line 1b reads `clean_vehicle_credit.puerto_rico_excluded_income` and Schedule 1-A line 2a reads `additional_deductions.puerto_rico_excluded_income`, the same amount under two keys. After: one shared key, with a bona fide residence answer, that Schedule 8812 can read too. Done (2026-12-03): both lines read the `puerto_rico.residence` fact's excluded income, as Schedule 8812 line 2a does; the two old keys are gone (no scenario stated them). Line 2a, and line 3 with it, wait while the fact has no amount, and Schedule 1-A asks for the fact. Form 8936 line 1b still reads a fact with no amount as none.
 
 ## Confidence by field group
 

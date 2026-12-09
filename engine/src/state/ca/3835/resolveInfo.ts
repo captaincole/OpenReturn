@@ -45,8 +45,9 @@ function allocationOf(inputs: ResolverInputs): CaHistoricRehabAllocationFactValu
   if (credit === undefined || !isFlag(raw.qualifiedResidence)) return undefined;
   const own = raw.generatedBy !== "pass_through_entity";
   if (own && raw.qualifiedResidence === false && !isFlag(raw.businessOrRentalUse)) return undefined;
-  if (own && raw.qualifiedResidence && credit > 0 && !residenceCreditInRange(credit)) {
-    return undefined;
+  if (own && raw.qualifiedResidence && credit > 0) {
+    if (!isFlag(raw.priorResidenceCreditInLastNineYears)) return undefined;
+    if (!residenceCreditInRange(credit)) return undefined;
   }
   return { ...(raw as CaHistoricRehabAllocationFactValue), currentYearCredit: credit };
 }
@@ -70,7 +71,9 @@ export function historicRehabCreditFactKeys(inputs: ResolverInputs): string[] {
   const raw = inputs.factByKey.get(
     CA_HISTORIC_REHAB_KEYS.allocation,
   ) as Partial3835<CaHistoricRehabAllocationFactValue>;
-  const current = raw !== undefined && (finite(raw.currentYearCredit) ?? 1) > 0;
+  const current =
+    raw !== undefined &&
+    ((finite(raw.currentYearCredit) ?? 1) > 0 || raw.hasOtherConfirmationNumbers === true);
   const carried = (num(inputs, CA_HISTORIC_REHAB_KEYS.carryover) ?? 0) > 0;
   return [
     ...(current ? [CA_HISTORIC_REHAB_KEYS.allocation] : []),

@@ -92,7 +92,7 @@ const PART_I: Record<string, Binding> = {
   "0.line.1a_vehicle_year": detail((vehicle) => String(vehicle.modelYear)),
   "0.line.1b_vehicle_make": detail((vehicle) => vehicle.make),
   "0.line.1c_vehicle_model": detail((vehicle) => vehicle.model),
-  "0.line.2_vehicle_identification_number": detail((vehicle) => vehicle.vin),
+  "0.line.2_vehicle_identification_number": detail((vehicle) => vehicle.vin.trim() || undefined),
   "0.line.3_date_placed_in_service": detail((vehicle) =>
     ISODate.usSlash(isoDate(vehicle.placedInServiceDate)),
   ),

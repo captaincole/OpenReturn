@@ -144,18 +144,34 @@ export const line36 = (taxBase: number, ratioThousandths: number) =>
 /* Line 35's two boxes: the digit before the point ("" for 0, as Form 8611 prints it) and the 3 places. */
 export const ratioBoxes = (thousandths: number) => decimalDigits(thousandths);
 
-/* Part IV, lines 37 to 46 (irs-8689-form-2025::sec::face-part-iv::b01). */
-export interface Form8689PartIV {
+/* Part IV payments, lines 37 to 40: each stated payment rounded to whole dollars, and their sum. */
+export interface Form8689PartIVPayments {
   line37?: number;
   line38?: number;
   line39?: number;
   line40: number;
+}
+
+/* Part IV, lines 37 to 46 (irs-8689-form-2025::sec::face-part-iv::b01). */
+export interface Form8689PartIV extends Form8689PartIVPayments {
   line41: number;
   line42?: number;
   line43?: number;
   line44?: number;
   line45?: number;
   line46?: number;
+}
+
+/*
+ * Lines 37 to 39 rounded individually to whole dollars, and line 40 adding
+ * the rounded lines (irs-8689-form-2025::sec::face-part-iv::b01). Shared by
+ * the line 37–40 bindings and partIVLines so line 40 never diverges from lines 41–46.
+ */
+export function partIVPayments(value: UsviIncomeAllocationFactValue): Form8689PartIVPayments {
+  const line37 = roundDollars(value.incomeTaxWithheld);
+  const line38 = roundDollars(value.estimatedTaxPayments);
+  const line39 = roundDollars(value.extensionPayment);
+  return { line37, line38, line39, line40: sum(line37, line38, line39) };
 }
 
 /*
@@ -169,10 +185,8 @@ export function partIVLines(
   value: UsviIncomeAllocationFactValue,
   allocated: number,
 ): Form8689PartIV {
-  const line37 = roundDollars(value.incomeTaxWithheld);
-  const line38 = roundDollars(value.estimatedTaxPayments);
-  const line39 = roundDollars(value.extensionPayment);
-  const line40 = sum(line37, line38, line39);
+  const payments = partIVPayments(value);
+  const { line40 } = payments;
   const line41 = Math.min(allocated, line40);
   const line42 = line40 > allocated ? line40 - allocated : undefined;
   const applied = roundDollars(value.overpaymentAppliedTo2026);
@@ -185,7 +199,7 @@ export function partIVLines(
     line45 === undefined || !value.paysBalanceWithReturn || paid === undefined
       ? undefined
       : Math.min(line45, atLeast(0, paid));
-  return { line37, line38, line39, line40, line41, line42, line43, line44, line45, line46 };
+  return { ...payments, line41, line42, line43, line44, line45, line46 };
 }
 
 /*

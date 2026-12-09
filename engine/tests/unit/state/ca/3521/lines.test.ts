@@ -115,8 +115,44 @@ describe("line 2, one building's credit", () => {
   it("is the smaller of the certificate, the taxpayer certification and line 20", () => {
     expect(buildingCreditOf({ certificate: 36000, line20: 33749 })).toBe(33749);
     expect(buildingCreditOf({ certificate: 15000, line20: 16200 })).toBe(15000);
-    expect(buildingCreditOf({ taxpayerCertification: 12000 })).toBe(12000);
+    expect(
+      buildingCreditOf({
+        taxpayerCertification: 12000,
+        preliminaryReservationCap: 15000,
+      }),
+    ).toBe(12000);
     expect(buildingCreditOf({ certificate: 9000, taxpayerCertification: 8000 })).toBe(8000);
+  });
+
+  // 3521-F2: Part III line 20 alone cannot determine line 2 without CTCAC 3521A or taxpayer certification.
+  it("waits when only Part III line 20 is given without a certificate or taxpayer certification (3521-F2)", () => {
+    expect(buildingCreditOf({ line20: 45000 })).toBeUndefined();
+  });
+
+  // 3521-F3: taxpayer certification without CTCAC 3521A requires and is capped by the preliminary-reservation limit.
+  it("requires and applies the preliminary-reservation cap on taxpayer certification without CTCAC 3521A (3521-F3)", () => {
+    expect(buildingCreditOf({ taxpayerCertification: 120000 })).toBeUndefined();
+    expect(buildingCreditOf({ taxpayerCertification: 120000, line20: 110000 })).toBeUndefined();
+    expect(
+      buildingCreditOf({
+        taxpayerCertification: 120000,
+        preliminaryReservationCap: 100000,
+      }),
+    ).toBe(100000);
+    expect(
+      buildingCreditOf({
+        taxpayerCertification: 120000,
+        preliminaryReservationCap: 100000,
+        line20: 90000,
+      }),
+    ).toBe(90000);
+    expect(
+      buildingCreditOf({
+        taxpayerCertification: 120000,
+        preliminaryReservationCap: 100000,
+        line20: 110000,
+      }),
+    ).toBe(100000);
   });
 
   it("has no amount with nothing stated", () => {

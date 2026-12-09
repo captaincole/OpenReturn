@@ -121,6 +121,68 @@ describe("rowOf: an investment held on its 2025 credit allowance date", () => {
     expect(rowOf(investment({ disposedOn: "2024-12-31" }))).toBeUndefined();
   });
 
+  it("has no row when acquired after the 2025 credit allowance date or in a later year", () => {
+    expect(
+      rowOf(investment({ investmentDate: "2021-06-01", acquiredOn: "2025-09-01" })),
+    ).toBeUndefined();
+    expect(
+      rowOf(investment({ investmentDate: "2021-06-01", acquiredOn: "2026-01-15" })),
+    ).toBeUndefined();
+    expect(
+      rowOf(investment({ investmentDate: "2021-06-01", acquiredOn: "2025-06-01" }))?.credit,
+    ).toBe(6000);
+    expect(
+      rowOf(investment({ investmentDate: "2021-06-01", acquiredOn: "2025-05-15" }))?.credit,
+    ).toBe(6000);
+    expect(
+      rowOf(investment({ investmentDate: "2021-06-01", acquiredOn: "2024-11-01" }))?.credit,
+    ).toBe(6000);
+  });
+
+  it("emits a gap on a partial disposition before the credit allowance date, even in an earlier year", () => {
+    const priorYear = rowOf(
+      investment({
+        investmentDate: "2021-06-01",
+        disposedOn: "2024-10-01",
+        partialDisposition: true,
+      }),
+    );
+    expect(priorYear?.amount).toBe(100000);
+    expect(priorYear?.ratePercent).toBe(6);
+    expect(isGap(priorYear?.credit)).toBe(true);
+
+    const beforeDate = rowOf(
+      investment({
+        investmentDate: "2021-06-01",
+        disposedOn: "2025-03-01",
+        partialDisposition: true,
+      }),
+    );
+    expect(isGap(beforeDate?.credit)).toBe(true);
+
+    // Disposed of part on or after the 2025 credit allowance date: held the whole investment on the date.
+    expect(
+      rowOf(
+        investment({
+          investmentDate: "2021-06-01",
+          disposedOn: "2025-08-01",
+          partialDisposition: true,
+        }),
+      )?.credit,
+    ).toBe(6000);
+
+    // An investment whose credit period ended keeps no row.
+    expect(
+      rowOf(
+        investment({
+          investmentDate: "2018-05-05",
+          disposedOn: "2023-08-01",
+          partialDisposition: true,
+        }),
+      ),
+    ).toBeUndefined();
+  });
+
   it("has no row after a recapture event of an earlier year, and a gap for one in 2025", () => {
     expect(rowOf(investment({ recaptureEventOn: "2024-03-01" }))).toBeUndefined();
     const row = rowOf(investment({ recaptureEventOn: "2025-09-01" }));

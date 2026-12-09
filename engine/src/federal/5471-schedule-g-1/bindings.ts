@@ -23,7 +23,12 @@ import {
   allocatedIntangibleDevelopmentCosts,
   DESCRIPTION_ROW_WIDTH,
   DESCRIPTION_ROWS,
+  hasMultipleRabShares,
+  hasPerPeriodPlatformContributions,
   platformContributionShare,
+  platformContributionShareFromPeriods,
+  RAB_SHARE_MAX,
+  RAB_SHARE_MIN,
   rabShareAtYearEnd,
   sharesAreValid,
   totalIntangibleDevelopmentCosts,
@@ -101,7 +106,7 @@ function line4(arrangement: CostSharingArrangement) {
   return percentText(rabShareAtYearEnd(periods));
 }
 
-/* Line 5b (::schedule-g-1::b03): the RAB share of the platform contributions' present value, after a "Yes". */
+/* Line 5b (::schedule-g-1::b03; 26 CFR 1.482-7(e)(1)(i)): the PCT-date RAB share of the platform contributions' present value, after a "Yes". */
 function line5b(arrangement: CostSharingArrangement) {
   if (arrangement.platformContributions !== true) return undefined;
   if (arrangement.presentValueStatementAttached === true) {
@@ -111,9 +116,23 @@ function line5b(arrangement: CostSharingArrangement) {
   }
   const periods = arrangement.periods ?? [];
   if (!sharesAreValid(periods)) return INVALID_SHARE;
-  const share = rabShareAtYearEnd(periods);
+  if (hasPerPeriodPlatformContributions(periods)) {
+    return platformContributionShareFromPeriods(periods);
+  }
   const presentValue = arrangement.platformContributionsPresentValue;
-  if (share === undefined || presentValue === undefined) return undefined;
+  if (presentValue === undefined) return undefined;
+  const pctShare = arrangement.platformContributionsRabSharePercentage;
+  if (pctShare !== undefined) {
+    if (pctShare < RAB_SHARE_MIN || pctShare > RAB_SHARE_MAX) return INVALID_SHARE;
+    return platformContributionShare(presentValue, pctShare);
+  }
+  if (hasMultipleRabShares(periods)) {
+    return unsupported(
+      "The RAB share changed during the tax year, and neither a PCT-date RAB share nor per-period platform contributions are stated: Regulations section 1.482-7(e)(1)(i) prohibits recomputing a PCT's RAB share using a later year-end share.",
+    );
+  }
+  const share = rabShareAtYearEnd(periods);
+  if (share === undefined) return undefined;
   return platformContributionShare(presentValue, share);
 }
 

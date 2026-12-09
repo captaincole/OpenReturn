@@ -178,6 +178,28 @@ describe("Form 2210-F: a joint 2025 return (dyelin)", () => {
   });
 });
 
+/*
+ * Law audit 2210-f-F4: "Don't file Form 2210-F if your underpayment was due to
+ * a federally declared disaster" (irs-2210f-inst-2025::sec::waiver-of-penalty::b03).
+ */
+describe("Form 2210-F: a federally declared disaster", () => {
+  const disaster = row(FARMER_ESTIMATED_TAX_KEYS.underpaymentDueToDisaster, true);
+
+  it("box B (dyelin) in a covered area: no Form 2210-F and line 38 blank", () => {
+    const result = evaluate([...dyelin.facts, disaster], dyelin.decisions, dyelin);
+    expect(result.files(FORM)).toBe(false);
+    expect(result.files("form-2210")).toBe(false);
+    expect(result.line1040("line.38")).toBeUndefined();
+    expect(result.line1040("line.35a")).toBe(6670);
+  });
+
+  it("a waiver request (cerandin) in a covered area: the form does not file either", () => {
+    const result = evaluate([...base.facts, disaster]);
+    expect(result.files(FORM)).toBe(false);
+    expect(result.line1040("line.38")).toBeUndefined();
+  });
+});
+
 describe("Form 2210-F: answers it waits on", () => {
   it.each([
     FARMER_ESTIMATED_TAX_KEYS.filedAndPaidByMarch2,
@@ -192,14 +214,46 @@ describe("Form 2210-F: answers it waits on", () => {
     expect(result.line1040("line.38")).toBeUndefined();
   });
 
-  it("no 12-month 2024 return: the 2024 tax is not asked, and line 11 is line 7", () => {
+  it("no 12-month 2024 return: the 2024 tax is not asked; the no-liability exception is", () => {
     const facts = factsWith({ [PRIOR_YEAR_KEYS.federalTax]: undefined }, [
       row(PRIOR_YEAR_KEYS.noTwelveMonthReturn, true),
     ]);
     const result = evaluate(facts);
+    expect(result.files(FORM)).toBe(true);
+    expect(result.missing(FORM)).toEqual([PRIOR_YEAR_KEYS.noLiabilityFullYearResident]);
+    expect(result.line1040("line.38")).toBeUndefined();
+  });
+
+  /*
+   * Law audit 2210-f-F1: "You had no tax liability for 2024, you were a U.S.
+   * citizen or resident alien for the entire year ..., and your 2024 return was
+   * (or would have been had you been required to file) for a full 12 months"
+   * (irs-2210f-inst-2025::sec::exceptions-to-the-penalty::b01; usc-26-2025::sec::s6654::e-2).
+   */
+  const noReturn = (exception: boolean) =>
+    factsWith({ [PRIOR_YEAR_KEYS.federalTax]: 0 }, [
+      row(PRIOR_YEAR_KEYS.noTwelveMonthReturn, true),
+      row(PRIOR_YEAR_KEYS.noLiabilityFullYearResident, exception),
+    ]);
+
+  it("no 2024 return and the exception does not apply: line 10 blank, line 11 is line 7", () => {
+    const result = evaluate(noReturn(false));
     expect(result.missing(FORM)).toEqual([]);
     expect(result.value(FORM, "0.line.10_prior_year_tax")).toBeUndefined();
     expect(result.value(FORM, "0.line.11_required_annual_payment")).toBe(18530);
+  });
+
+  it("no 2024 return, no 2024 tax, a citizen all year: no penalty and no Form 2210-F", () => {
+    const result = evaluate(noReturn(true));
+    expect(result.files(FORM)).toBe(false);
+    expect(result.files("form-2210")).toBe(false);
+    expect(result.line1040("line.38")).toBeUndefined();
+    expect(result.line1040("line.37")).toBe(17581);
+  });
+
+  it("the exception wins over the explicit decision", () => {
+    const decisions = [...base.decisions, decision("decisions.scope.must_file_2210_f", true)];
+    expect(evaluate(noReturn(true), decisions).files(FORM)).toBe(false);
   });
 });
 

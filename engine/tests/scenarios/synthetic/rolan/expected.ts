@@ -314,6 +314,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-4197.0.part1.1_credits_generated_col_c": 10000,
       // Line 1. (d) Credits claimed/used this year.
       "form-4197.0.part1.1_credits_claimed_used_col_d": 6287,
+      // Part II, Line 1. (d) Credits from PTE (Emerald Tide Collective LP, FTB 3821 copy 1).
+      "form-4197.0.part2.1_credits_from_pte_col_d": 2500,
+      // Part II, Line 1. (e) Credits claimed/used this year.
+      "form-4197.0.part2.1_credits_claimed_used_col_e": 0,
+    },
+    renderedText: {
+      "form-4197.0.part2.1_pte_code_col_a": "CBIS",
     },
   },
 };

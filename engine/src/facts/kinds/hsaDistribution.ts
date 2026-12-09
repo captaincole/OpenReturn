@@ -13,6 +13,12 @@ export interface HsaDistributionFactValue {
   box5: "HSA" | "Archer MSA" | "MA MSA"; // Account type (checkbox)
   /* Whose account on a joint return (the account holder); absent means the taxpayer's. */
   owner?: "taxpayer" | "spouse";
+  /*
+   * Post-year-of-death Medicare Advantage MSA inherited by the decedent's
+   * surviving spouse: treated as a regular Archer MSA under Section A
+   * (IRC § 138(d); irs-8853-inst-2025::sec::death-of-account-holder-2::b01).
+   */
+  inheritedBySurvivingSpouse?: boolean;
 }
 
 export interface HsaDistributionFact {

@@ -80,7 +80,9 @@ export const PURCHASE_KEY = makeAssetAcquisitionFactKey("brightwater-practice");
  * Bookkeeping LLC. The agreement lists the fair market value of each class
  * and the allocation that follows from them; it states no value for the
  * goodwill. The seller kept its furniture and equipment, and the practice
- * has no inventory.
+ * has no inventory. Brightwater was founded in 2009 and Norine is not related
+ * to it, so the anti-churning rules exclude nothing, and she ran the practice
+ * from the month of the purchase.
  */
 export const purchase: AssetAcquisitionFactValue = {
   role: "purchaser",
@@ -97,6 +99,7 @@ export const purchase: AssetAcquisitionFactValue = {
   fairMarketValuesAgreed: true,
   licenseOrAgreementWithSeller: false,
   businessId: LEDGER_ID,
+  antiChurningExcluded: 0,
 };
 
 export const EARN_OUT_KEY = makeAssetAcquisitionFactKey("cedar-hollow-earn-out");
@@ -106,7 +109,9 @@ export const EARN_OUT_KEY = makeAssetAcquisitionFactKey("cedar-hollow-earn-out")
  * price rose by $5,000 in 2025 under the agreement's earn-out: a supplemental
  * statement. The 2023 price, $45,000, was below the classes' value, so it
  * allocated nothing to goodwill, and the increase fills Class III up to its
- * purchase-date value.
+ * purchase-date value. Class III is the agency's installment notes, and Norine
+ * still holds every one of them, so the increase is basis and changes no 2025
+ * line (irs-8594-inst-2025::sec::when-to-file::b10).
  */
 export const earnOut: AssetAcquisitionFactValue = {
   role: "purchaser",
@@ -124,7 +129,8 @@ export const earnOut: AssetAcquisitionFactValue = {
     previouslyReported: { I: 2000, II: 10000, III: 33000 },
     considerationChange: 5000,
     reasons:
-      "The 2023 purchase agreement adds $5,000 to the price when the purchased receivables collected by June 30, 2025 exceed $30,000. They did, and the buyer paid the $5,000 on July 15, 2025.",
+      "The 2023 purchase agreement adds $5,000 to the price if every purchased installment note is current on June 30, 2025. They were, and the buyer paid the $5,000 on July 15, 2025.",
+    disposedBeforeChange: false,
   },
 };
 

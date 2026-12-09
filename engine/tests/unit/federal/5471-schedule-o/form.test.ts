@@ -118,6 +118,16 @@ describe("who files", () => {
     expect(evaluate(base.facts, off).files).toBe(false);
   });
 
+  it("a non-dormant final return (Item D checked) triggers Schedule O Part II even for Category 4/5a (5471-F1)", () => {
+    const finalCat4 = evaluate(factsWith({ categories: ["4", "5a"], finalReturn: true }, null));
+    expect(finalCat4.files).toBe(true);
+    expect(finalCat4.missing).toEqual([PART]);
+    const finalDormant = evaluate(
+      factsWith({ categories: ["4", "5a"], finalReturn: true, dormantSummaryFiling: true }, null),
+    );
+    expect(finalDormant.files).toBe(false);
+  });
+
   it("Form 5471 decided off takes its Schedule O with it", () => {
     const off = [...base.decisions, decision("decisions.scope.must_file_5471", false)];
     expect(evaluate(base.facts, off).files).toBe(false);
@@ -239,6 +249,42 @@ describe("Section F item (b)", () => {
   it("is blank with no reorganization dates", () => {
     const { value } = evaluate(factsWith({}, { reorganizationDates: undefined }));
     expect(value("1.part2_section_f.b_reorganization_date")).toBeUndefined();
+  });
+});
+
+describe("required Part II attachments (irs-5471-scho-face-2025::sec::face-part-ii::b01, ::b03)", () => {
+  it("becameUsPerson reports a gap on Part II Section A row 1 (Part II Note)", () => {
+    const { field } = evaluate(factsWith({}, { becameUsPerson: true }));
+    expect(isGap(field("0.part2_section_a.row_1_col_a"))).toBe(true);
+    // Also fires even if shareholdersFiling is empty.
+    const empty = evaluate(factsWith({}, { becameUsPerson: true, shareholdersFiling: [] }));
+    expect(isGap(empty.field("0.part2_section_a.row_1_col_a"))).toBe(true);
+    // Category 2 only (Part I) does not trigger Part II attachment gaps.
+    const cat2Only = evaluate(factsWith({ categories: ["2"] }, { becameUsPerson: true }));
+    expect(isGap(cat2Only.field("0.part2_section_a.row_1_col_a"))).toBe(false);
+  });
+
+  it("Section F(a) 3-year U.S. return statement reports a gap via filedUsReturnLast3Years or foreign_corporation.usIncomeTaxReturn", () => {
+    const byFlag = evaluate(factsWith({}, { filedUsReturnLast3Years: true }));
+    expect(isGap(byFlag.field("1.part2_section_f.b_reorganization_date"))).toBe(true);
+
+    const byMainFact = evaluate(
+      factsWith(
+        {
+          usIncomeTaxReturn: {
+            taxableIncomeOrLoss: 12000,
+            incomeTaxPaid: 2520,
+          },
+        },
+        {},
+      ),
+    );
+    expect(isGap(byMainFact.field("1.part2_section_f.b_reorganization_date"))).toBe(true);
+  });
+
+  it("Section F(c) chain-of-ownership chart reports a gap via memberOfOwnershipChain", () => {
+    const { field } = evaluate(factsWith({}, { memberOfOwnershipChain: true }));
+    expect(isGap(field("1.part2_section_f.b_reorganization_date"))).toBe(true);
   });
 });
 

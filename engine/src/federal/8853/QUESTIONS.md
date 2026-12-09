@@ -4,7 +4,7 @@ Each item is a place where the form and its instructions do not settle a rule. T
 
 ## 1. Line 3: a deductible outside the HDHP range
 
-- Source: "Enter annual deductible (must be at least $2,850 but not more than $4,300)" (`::start-here::b01`).
+- Source: "Enter annual deductible (must be at least $2,850 but not more than $4,300)" (`::figure-line-3-limitation-chart::b01`).
 - Doubt: the chart does not say what to enter for a plan outside the range.
 - Default: such a plan is not an HDHP, so the holder is not an eligible individual that month: -0-.
 - Changes dollars: yes (line 3, so line 5).

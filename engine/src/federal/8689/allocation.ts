@@ -1,14 +1,29 @@
 /*
  * Parts II, III and IV of Form 8689, from the answers and the return's own
  * lines. Every function reads other forms' fields by their full id. A line of
- * the return that is blank counts as none; a gap there leaves Form 1040's AGI
- * or total tax blank too, so Part III waits with it.
+ * the return that is blank counts as none once final; upstream gaps propagate
+ * via withGapsOnRead, and waiting line 32 sources hold lines 32 and 33.
  */
 
+import { isUnsupported } from "../../lineAmount.js";
 import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import type { Form1040FilingInfo } from "../1040/filingInfo.js";
+import { files2555 } from "../2555/results.js";
+import type { Form4563FilingInfo } from "../4563/filingInfo.js";
+import { form4563Waits } from "../4563/results.js";
+import type { Form5329FilingInfo } from "../5329/filingInfo.js";
+import { form5329PartsIIIThroughIXTax } from "../5329/taxTotals.js";
+import { partIOf } from "../8863/credit.js";
+import type { Form8863FilingInfo } from "../8863/filingInfo.js";
 import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
 import { worksheetLine10 } from "../schedule-1/iraDeduction.js";
+import type { Schedule3PartTwoInfo } from "../schedule-3/filingInfo.js";
+import { schedule8812Line18aGap } from "../schedule-8812/earnedIncomeGap.js";
+import type { Schedule8812FilingInfo } from "../schedule-8812/filingInfo.js";
+import { puertoRicoWaits } from "../schedule-8812/puertoRico.js";
+import { eicOutcome, type EicOutcomeInfo } from "../schedule-eic/outcome.js";
+import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import { returnLine3, withLaterCopies } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import type { Form8689FilingInfo } from "./filingInfo.js";
@@ -24,7 +39,16 @@ import {
 } from "./lines.js";
 
 export type Accessor = { readonly [fieldId: string]: unknown };
-export type Info = Form8689FilingInfo & ScheduleSEFilingInfo & Schedule1FilingInfo;
+export type Info = Form8689FilingInfo &
+  ScheduleSEFilingInfo &
+  Schedule1FilingInfo &
+  Form4563FilingInfo &
+  Form5329FilingInfo &
+  Form8863FilingInfo &
+  EicOutcomeInfo &
+  Pick<Form1040FilingInfo, "form1040Answers"> &
+  Pick<Schedule8812FilingInfo, "dependents" | "childTaxCreditCount" | "puertoRicoResidence"> &
+  Pick<Schedule3PartTwoInfo, "schedule3ClaimOfRightWaits" | "schedule3DeferredSection965Waits">;
 export type Line = number | Unsupported | undefined;
 
 const NO_SELF_EMPLOYMENT_RULE =
@@ -33,6 +57,8 @@ const NO_COMPENSATION_RULE =
   "The USVI compensation is above 0 and the return's (the IRA Deduction Worksheet's lines 8 and 9) is 0 or less: line 25 divides by it (irs-8689-form-2025::sec::line-25::b01), and the instructions give no rule for that case.";
 const NO_AGI_RULE =
   "The USVI adjusted gross income (line 30) is above 0 and the return's (line 34) is 0 or less: line 35 divides by it (irs-8689-form-2025::sec::face-part-iii::b01), and the instructions give no rule for that case.";
+const JOINT_ARCHER_MSA_GAP =
+  "On a joint return with an Archer MSA deduction, Form 8689 line 29 apportions each spouse's deduction by that spouse's own USVI and worldwide compensation (irs-8689-form-2025::sec::line-29::b01, ::line-25::b01), and the engine does not split compensation or Schedule 1 lines 2a, 15 and 16 by spouse.";
 
 const shareLine = (share: number | undefined | "no rule", reason: string): Line =>
   share === "no rule" ? unsupported(reason) : share;
@@ -66,6 +92,10 @@ export function selfEmploymentShare(form: Accessor, info: Info, scheduleOneLine:
 export function compensationShare(form: Accessor, info: Info, scheduleOneLine: string): Line {
   const deduction = numberOrBlank(form[`schedule-1.1.line.${scheduleOneLine}`]);
   if (deduction === undefined) return undefined;
+  if (deduction === 0) return 0;
+  if (scheduleOneLine === "23" && info.filingStatus === "married_filing_jointly" && deduction > 0) {
+    return unsupported(JOINT_ARCHER_MSA_GAP);
+  }
   const share = deductionShare(
     deduction,
     info.form8689Answers?.compensation,
@@ -119,9 +149,10 @@ export function line30Of(form: Accessor, info: Info): Line {
  * uncollected wages, household employment taxes, uncollected tax on tips or
  * group-term life insurance, golden parachute payments, the excise tax on
  * insider stock compensation. Form 5329: the additional taxes on excess
- * contributions (Parts III to VIII) and on excess accumulation (Part IX), not
- * the early distribution taxes of Parts I and II. Schedule 3: the section 1341
- * credit and the deferred net 965 tax liability.
+ * contributions (Parts III to VIII) and on excess accumulation (Part IX) of
+ * every person's form (form5329PartsIIIThroughIXTax), not the early
+ * distribution taxes of Parts I and II. Schedule 3: the section 1341 credit
+ * and the deferred net 965 tax liability.
  */
 const LINE_32_FIELDS = [
   "form-1040.line.27a",
@@ -134,29 +165,98 @@ const LINE_32_FIELDS = [
   "schedule-2.0.line.13_uncollected_ss_medicare_rrta_tax_w2",
   "schedule-2.1.line.17k_golden_parachute_payments",
   "schedule-2.1.line.17m_excise_tax_insider_stock_compensation_expatriated_corp",
-  "form-5329.0.line.17_additional_tax_traditional_ira",
-  "form-5329.0.line.25_additional_tax_roth_ira",
-  "form-5329.1.line.33_coverdell_additional_tax",
-  "form-5329.1.line.41_archer_msa_additional_tax",
-  "form-5329.1.line.49_hsa_additional_tax",
-  "form-5329.1.line.51_able_additional_tax",
-  "form-5329.2.line.55_excess_accumulation_additional_tax",
   "schedule-3.0.line.13b",
   "schedule-3.0.line.13d",
 ];
+
+function eicWaits(form: Accessor, info: Info): boolean {
+  const eic = eicOutcome(form, info);
+  if (eic.kind === "waiting") return true;
+  return eic.kind === "credit" && numberOrBlank(form["form-1040.line.27a"]) === undefined;
+}
+
+function actcWaits(form: Accessor, info: Info): boolean {
+  if (numberOrBlank(form["form-1040.line.28"]) !== undefined) return false;
+  if (info.form1040Answers?.declineAdditionalChildTaxCredit === true) return false;
+  if (files2555(info)) return false;
+  if (schedule8812Line18aGap(form, info) !== undefined) return false;
+  const line12 = numberOrBlank(form["schedule-8812.0.line.12_credit_after_phaseout"]);
+  const line14 = numberOrBlank(
+    form["schedule-8812.0.line.14_child_tax_credit_and_other_dependents"],
+  );
+  const line16b = numberOrBlank(form["schedule-8812.1.line.16b_qualifying_children_times_1700"]);
+  if (line12 === undefined) {
+    return (
+      info.dependents?.some((row) => row.credit === undefined) === true ||
+      (info.mustFile?.["schedule-8812"]?.value === true &&
+        info.childTaxCreditCount !== 0 &&
+        (numberOrBlank(form["form-1040.line.11b"]) === undefined ||
+          form4563Waits(info) ||
+          puertoRicoWaits(info)))
+    );
+  }
+  if (line14 === undefined) return true;
+  return line12 > line14 && line16b !== 0;
+}
+
+function aotcWaits(form: Accessor, info: Info): boolean {
+  if (info.mustFile?.["form-8863"]?.value !== true) return false;
+  const figured = info.form8863;
+  if (figured === undefined || figured.totalsWait || info.filingStatus === undefined) return true;
+  if (!figured.americanOpportunity) return false;
+  const partI = partIOf(form, info);
+  if (partI === undefined) return true;
+  if (isUnsupported(partI)) return false;
+  if (!partI.credit) return false;
+  if (partI.line9 === undefined) return true;
+  return partI.line8 !== undefined && numberOrBlank(form["form-1040.line.29"]) === undefined;
+}
+
+/*
+ * True while any line 32 source is still waiting for an answer. Checked
+ * directly rather than through refundableCreditsFinal/line31Waits, which read
+ * Schedule 3 line 13z and would cycle back to Form 8689 line 41.
+ */
+function line32Waits(form: Accessor, info: Info): boolean {
+  return (
+    eicWaits(form, info) ||
+    actcWaits(form, info) ||
+    aotcWaits(form, info) ||
+    info.schedule3ClaimOfRightWaits === true ||
+    info.schedule3DeferredSection965Waits === true ||
+    householdEmploymentTaxesWait(form)
+  );
+}
+
+type Line32State = number | Unsupported | "waits" | "blank";
+
+function line32State(form: Accessor, info: Info): Line32State {
+  // Read every LINE_32_FIELDS id first so withGapsOnRead sees any upstream gap on the line.
+  const fieldValues = LINE_32_FIELDS.map((id) => numberOrBlank(form[id]));
+  const form5329 = form5329PartsIIIThroughIXTax(form, info);
+  if (isUnsupported(form5329)) return form5329;
+  if (form5329 === undefined || line32Waits(form, info)) return "waits";
+  const total = sumOrBlank(...fieldValues, form5329 === "none" ? undefined : form5329);
+  return total === undefined ? "blank" : total;
+}
 
 /*
  * The third Schedule 3 item, "Credit under section 960(c) with respect to an
  * excess limitation account", is on Schedule 3 line 13z with this form's own
  * credit: line 32 cannot read 13z, and the engine has no fact for it (QUESTIONS.md).
  */
-export const line32Of = (form: Accessor): number | undefined =>
-  sumOrBlank(...LINE_32_FIELDS.map((id) => numberOrBlank(form[id])));
+export function line32Of(form: Accessor, info: Info): Line {
+  const state = line32State(form, info);
+  return state === "waits" || state === "blank" ? undefined : state;
+}
 
-/* Line 33: line 31 (Form 1040 line 24) less line 32; blank while line 31 is. */
-export function line33Of(form: Accessor): number | undefined {
+/* Line 33: line 31 (Form 1040 line 24) less line 32; blank while line 31 or line 32 waits. */
+export function line33Of(form: Accessor, info: Info): Line {
   const total31 = numberOrBlank(form["form-1040.line.24"]);
-  return total31 === undefined ? undefined : line33(total31, sum(line32Of(form)));
+  const state = line32State(form, info);
+  if (isUnsupported(state)) return state;
+  if (total31 === undefined || state === "waits") return undefined;
+  return line33(total31, state === "blank" ? 0 : state);
 }
 
 /* Line 35 in thousandths; blank while line 30 or line 34 (Form 1040 line 11a) is blank. */
@@ -173,8 +273,9 @@ export function line35Of(form: Accessor, info: Info): Line {
 export function line36Of(form: Accessor, info: Info): Line {
   const ratio = line35Of(form, info);
   if (ratio === undefined || isGap(ratio)) return ratio;
-  const taxBase = line33Of(form);
-  return taxBase === undefined ? undefined : line36(taxBase, ratio);
+  const taxBase = line33Of(form, info);
+  if (taxBase === undefined || isGap(taxBase)) return taxBase;
+  return line36(taxBase, ratio);
 }
 
 /* Part IV, or the gap of line 36; undefined while line 36 is blank. */

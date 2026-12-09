@@ -73,6 +73,17 @@ export interface PropertyDistributionFactValue {
    */
   money?: number;
   /*
+   * Money the partnership distributed to the partner earlier in 2025, after
+   * any earlier Form 7217 of the same partnership and before this date: box
+   * 19 code A cash that was not an advance or draw against the share of
+   * income, and deemed distributions under section 752(b) of those days. It
+   * comes off the basis before line 4, which is the basis "immediately before
+   * the distribution" (irs-7217-inst-2025::sec::line-4::b01; 26 U.S.C. 731(a),
+   * 733); advances and draws count at year end (26 CFR 1.731-1(a)(1)(ii)).
+   * Recorded only when there was such money; absent means none.
+   */
+  moneyBefore?: number;
+  /*
    * Gain recognized under section 737 because of this distribution; line 9
    * includes it (irs-7217-inst-2025::sec::line-9::b01). Absent means none.
    */
@@ -147,6 +158,7 @@ function isDistribution(value: unknown): value is PropertyDistributionFactValue 
     typeof fact.completeLiquidation === "boolean" &&
     typeof fact.section751bSale === "boolean" &&
     isOptionalAmount(fact.money) &&
+    isOptionalAmount(fact.moneyBefore) &&
     isOptionalAmount(fact.section737Gain) &&
     Array.isArray(fact.properties) &&
     fact.properties.length > 0 &&

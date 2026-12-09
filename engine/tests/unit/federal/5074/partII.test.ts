@@ -13,6 +13,7 @@ import {
   partILines,
 } from "../../../../src/federal/5074/lines.js";
 import {
+  archerMsaShare,
   iraShare,
   line29Amount,
   partOfReturnLine,
@@ -121,6 +122,20 @@ describe("Form 5074 line 25 (line-25::b01)", () => {
     expect(iraShare(gap, BERA, "guam")).toMatchObject(UNSUPPORTED);
   });
 
+  it("is a gap on a joint return when only the spouse has IRA contributions and line 20 is blank", () => {
+    const gap = { ...RETURN, "schedule-1.1.line.20": undefined };
+    const spouseOnly: Form5074Info = {
+      ...info(GUAM, CNMI, { iraWages: 37000, filingStatus: "married_filing_jointly" }),
+      form5074: {
+        guam: column(GUAM),
+        cnmi: column(CNMI),
+        checksAgi: true,
+        hasSpouseIraContributions: true,
+      },
+    };
+    expect(iraShare(gap, spouseOnly, "guam")).toMatchObject(UNSUPPORTED);
+  });
+
   it("compensation from the territories cannot be more than the worksheet's line 10", () => {
     const tooMuch = info({ wages: 61000 }, undefined, { iraWages: 37000, iraContributions: 4000 });
     expect(iraShare(RETURN, tooMuch, "guam")).toMatchObject(UNSUPPORTED);
@@ -197,5 +212,26 @@ describe("Form 5074 stated parts and line 29 (line-29::b01)", () => {
     // 1,000 × 20,800 / 60,974 = 341.13.
     expect(line29Amount(withMsa, msa, "guam")).toBe(35 + 1365 + 341);
     expect(line29Amount(RETURN, msa, "guam")).toMatchObject(UNSUPPORTED);
+  });
+
+  it("line 29 is a gap for a positive Archer MSA deduction on a joint return, and ignores zero", () => {
+    const jointMsa = info(GUAM, CNMI, {
+      filingStatus: "married_filing_jointly",
+      iraWages: 37000,
+      iraContributions: 4000,
+      mustFile: {
+        "form-8853": {
+          decisionKey: "decisions.scope.must_file_8853",
+          value: true,
+          derivation: undefined,
+        },
+      },
+    });
+    const withMsa = { ...RETURN, "schedule-1.1.line.23": 1000 };
+    expect(archerMsaShare(withMsa, jointMsa, "guam")).toMatchObject(UNSUPPORTED);
+    expect(line29Amount(withMsa, jointMsa, "guam")).toMatchObject(UNSUPPORTED);
+    const zeroMsa = { ...RETURN, "schedule-1.1.line.23": 0 };
+    expect(archerMsaShare(zeroMsa, jointMsa, "guam")).toBeUndefined();
+    expect(line29Amount(zeroMsa, jointMsa, "guam")).toBe(35 + 1365);
   });
 });

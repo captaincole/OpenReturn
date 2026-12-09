@@ -24,6 +24,8 @@ export interface Form7204Contest {
   remittanceWaiting: boolean;
   /* Line 6c: the stated one, else built; undefined while neither it nor the country code is answered. */
   referenceId?: string;
+  /* Line 6c: why a stated reference ID is a gap (invalid format/length, or duplicated across copies). */
+  referenceIdGap?: string;
   /* Why the content lines of this copy are gaps. */
   gap?: string;
 }

@@ -206,6 +206,74 @@ describe("only the taxpayer's own spirits", () => {
     expect(out.line(L3)).toBe(5699);
     expect(out.value("form-3800", COL_A)).toBe(2);
   });
+
+  it("excludes section 5005 lots for the same owner who is also an eligible wholesaler (IRC § 5011(a)(1)(B))", () => {
+    const distilleryKey = makeBusinessFactKey("distillery");
+    const distillery = row("self_employment", distilleryKey, {
+      ...wholesale,
+      businessName: "Marrowby Distillery",
+      materiallyParticipated: false,
+    });
+    const section5005Fact = row("self_employment", "distilled_spirits.distillery-2025", {
+      businessKey: distilleryKey,
+      claimant: "section_5005",
+      lots: [{ description: "Stored bourbon, standard cases", standardCases: 1000 }],
+    });
+    const out = evaluate(
+      factsWith(
+        {
+          ...withSpirits({
+            claimant: "eligible_wholesaler",
+            lots: [{ description: "Purchased bourbon, standard cases", standardCases: 1000 }],
+          }),
+          [K1_KEY]: undefined,
+        },
+        [distillery, section5005Fact],
+      ),
+    );
+    // 1,000 × 0.29717 = 297.17 -> $297 (section 5005 lots excluded; passive distillery does not block Form 3800).
+    expect(out.line(L1)).toBe(1000);
+    expect(out.line(L3)).toBe(297);
+    expect(out.line(L5)).toBe(297);
+    expect(out.value("form-3800", COL_E)).toBe(297);
+  });
+
+  it("allows eligible wholesaler lots for one spouse and section 5005 lots for the other on a joint return", () => {
+    const spouseBusinessKey = makeBusinessFactKey("spouse-distillery");
+    const spouseBusiness = row("self_employment", spouseBusinessKey, {
+      ...wholesale,
+      businessName: "Spouse Distillery",
+      owner: "spouse",
+    });
+    const spouseSpirits = row("self_employment", "distilled_spirits.spouse-distillery-2025", {
+      businessKey: spouseBusinessKey,
+      claimant: "section_5005",
+      lots: [{ description: "Stored rye, standard cases", standardCases: 1000 }],
+    });
+    const jointDecisions = base.decisions.map((each) =>
+      each.decisionKey === "decisions.scope.filing_status"
+        ? { ...each, decision: "married_filing_jointly" }
+        : each,
+    );
+    const out = evaluate(
+      factsWith(
+        {
+          ...withSpirits({
+            claimant: "eligible_wholesaler",
+            lots: [{ description: "Purchased gin, standard cases", standardCases: 1000 }],
+          }),
+          [K1_KEY]: undefined,
+        },
+        [spouseBusiness, spouseSpirits],
+      ),
+      jointDecisions,
+    );
+    // Different owners: 2,000 × 0.29717 = 594.34 -> $594.
+    expect(out.line(L1)).toBe(2000);
+    expect(out.line(L3)).toBe(594);
+    expect(out.line(L5)).toBe(594);
+    expect(out.value("form-3800", COL_E)).toBe(594);
+  });
 });
 
 describe("line 4 with two K-1s that show cents (decision A96)", () => {

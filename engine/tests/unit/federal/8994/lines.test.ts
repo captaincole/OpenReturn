@@ -17,6 +17,7 @@ import {
   countedPeriodsOf,
   creditByEmployer,
   employeeCreditOf,
+  givesCredit,
   line1Of,
   line3Of,
   paidQualifyingLeave,
@@ -134,6 +135,16 @@ describe("the credit of one employee (how-to-figure-the-credit::b01 to ::b03)", 
       period({ weeks: 4, hours: 160, wagesPaid: 3000 }),
     ]);
     expect(employeeCreditOf(early)).toBe(562.5);
+  });
+
+  it("skips a 0-week leave period without dropping subsequent valid periods (8994-F3)", () => {
+    const zeroThenValid = employee([
+      period({ paymentRatePercent: 100, weeks: 0, hours: 0, wagesPaid: 100 }),
+      period({ paymentRatePercent: 100, weeks: 4, hours: 160, wagesPaid: 4000 }),
+    ]);
+    expect(givesCredit(zeroThenValid.leave[0]!)).toBe(false);
+    expect(countedPeriodsOf(zeroThenValid)).toHaveLength(1);
+    expect(employeeCreditOf(zeroThenValid)).toBe(1000);
   });
 
   it("leaves out the wages used for another general business credit (how-to-figure-the-credit::b04)", () => {

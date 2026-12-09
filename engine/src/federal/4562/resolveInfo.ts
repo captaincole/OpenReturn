@@ -14,6 +14,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
+import { withDeclinedRefuelingGap } from "../8911/declined.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { withRentalVehicles } from "../rentals/vehicles.js";
 import type { Form4562Activity, Form4562FarmActivity, Form4562FilingInfo } from "./filingInfo.js";
@@ -28,10 +29,10 @@ const MUST_FILE_KEY = "decisions.scope.must_file_4562";
  */
 export function depreciationActivities(inputs: ResolverInputs): Form4562Activity[] {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  // MANUAL EDIT: a Form 7205 basis cut the decision keeps off the return is a gap (7205/declined.ts).
+  // MANUAL EDIT: a Form 7205 or Form 8911 basis cut the decision keeps off the return is a gap (7205/declined.ts, 8911/declined.ts).
   const declined = <T extends { key: string; value: { depreciation?: ScopedDepreciation } }>(
     activities: T[],
-  ) => withDeclinedBuildingGap(activities, inputs, joint);
+  ) => withDeclinedRefuelingGap(withDeclinedBuildingGap(activities, inputs, joint), inputs);
   const businesses = declined(businessesOnReturn(inputs.facts, joint).businesses).flatMap(
     ({ key, value }): Form4562Activity[] =>
       value.depreciation
@@ -91,7 +92,7 @@ function withRentalVehicleCopies(
 }
 
 export const FARM_DEPRECIATION_GAP =
-  "The farm placed property in service in 2025, elected section 179 or began amortization: its Form 4562 needs the farm's depreciation answers, which the engine does not take for a farm (Schedule F line 14).";
+  "The farm placed property in service in 2025, claimed a section 179 deduction or prior-year carryover, depreciated a vehicle or other listed property, or began amortization in 2025: its Form 4562 needs the farm's depreciation or amortization answers, which the engine does not take for a farm (Schedule F line 14 / line 32).";
 
 /* Schedule F line 10 has a vehicle deduction: vehicles listed, or actual expenses stated. */
 const deductsVehicles = (farm: FarmFactValue) =>
@@ -106,7 +107,7 @@ const deductsVehicles = (farm: FarmFactValue) =>
  */
 function farmDepreciation(farm: FarmFactValue): Form4562FarmActivity["depreciation"] {
   const stated = farm.expenses?.depreciation;
-  const newProperty = farm.newDepreciableProperty === true && (stated ?? 0) > 0;
+  const newProperty = farm.newDepreciableProperty === true;
   return {
     vehiclesOnOtherForm: (farm.vehicles ?? []).map(vehicleOnOtherForm),
     listedPropertyEvidence: farm.vehicleEvidence,

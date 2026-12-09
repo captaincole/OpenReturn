@@ -6,9 +6,15 @@
  * asks while one waits.
  */
 
-import { birthMonthIn, bornBeforeJan2_1961, firstFullMonthAtAge } from "../../../birthDate.js";
+import {
+  birthMonthIn,
+  bornBeforeJan2_1961,
+  firstFullMonthAtAge,
+  monthDayIn,
+} from "../../../birthDate.js";
 import {
   CA_HEALTH_COVERAGE_KEYS,
+  DATE_OF_DEATH_KEYS,
   SPOUSE_KEYS,
   claimantOf,
   getCaUnclaimedCoverageFacts,
@@ -19,9 +25,11 @@ import {
   makeCaHealthCoverageDependentKey,
   makeChildInvestmentIncomeFactKey,
   makeDependentFactKey,
+  readCaScheduleCaStatedAmounts,
   type CaHealthCoverageFactValue,
   type ChildInvestmentIncomeFactValue,
 } from "../../../facts/index.js";
+import { k1ItemsWithRoute } from "../../../federal/passThrough/receipts.js";
 import {
   filingStatusOf,
   num,
@@ -31,15 +39,27 @@ import {
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import { ssnOf } from "../../../values.js";
-import { needsMonthsBefore2025 } from "./codes.js";
+import { form3803InputsOf, form3803Lines } from "../3803/lines.js";
+import { missingRequiredEcn, needsMonthsBefore2025 } from "./codes.js";
 import type { Ca3853Household, Ca3853Member } from "./filingInfo.js";
-import { ADULT_AGE, filingThresholds, type ThresholdStatus } from "./lines.js";
+import {
+  ADULT_AGE,
+  FTB_3803_COUNTED_ABOVE,
+  filingThresholds,
+  type ThresholdStatus,
+} from "./lines.js";
 
 const TAX_YEAR = 2025;
 const YEAR_TURNING_18 = TAX_YEAR - ADULT_AGE;
 const MUST_FILE_3803_KEY = "decisions.scope.must_file_3803";
 
-type Person = Pick<Ca3853Member, "firstName" | "middleInitial" | "lastName" | "idNumber" | "dob">;
+type Person = Pick<
+  Ca3853Member,
+  "firstName" | "middleInitial" | "lastName" | "idNumber" | "dob"
+> & {
+  placedWithYou?: string;
+  dateOfDeath?: string;
+};
 
 function member(
   inputs: ResolverInputs,
@@ -47,11 +67,12 @@ function member(
   person: Person,
   stated?: CaHealthCoverageFactValue,
 ): Ca3853Member {
+  const { placedWithYou, dateOfDeath, ...identity } = person;
   const coverage =
     stated ?? (inputs.factByKey.get(base.factKey) as CaHealthCoverageFactValue | undefined);
   return {
     ...base,
-    ...person,
+    ...identity,
     adultFromMonth: firstFullMonthAtAge(person.dob, ADULT_AGE, TAX_YEAR),
     turned18In2025: birthMonthIn(person.dob, YEAR_TURNING_18) !== undefined,
     coverage,
@@ -62,6 +83,8 @@ function member(
             coveredMonths: coverage.coveredMonths,
             exemptions: coverage.exemptions ?? [],
             birthMonth: birthMonthIn(person.dob, TAX_YEAR),
+            placedMonth: birthMonthIn(placedWithYou, TAX_YEAR),
+            deathDate: monthDayIn(dateOfDeath, TAX_YEAR),
             uncoveredMonthsBefore2025: coverage.uncoveredMonthsBefore2025,
           },
   };
@@ -77,6 +100,7 @@ function filers(inputs: ResolverInputs): Ca3853Member[] {
       lastName: text(inputs, "identity.name.last"),
       idNumber: ssnOf(text(inputs, "identity.ssn")),
       dob: text(inputs, "identity.dob"),
+      dateOfDeath: text(inputs, DATE_OF_DEATH_KEYS.taxpayer),
     },
   );
   if (filingStatusOf(inputs) !== "married_filing_jointly") return [taxpayer];
@@ -89,6 +113,7 @@ function filers(inputs: ResolverInputs): Ca3853Member[] {
       lastName: text(inputs, SPOUSE_KEYS.lastName),
       idNumber: ssnOf(text(inputs, SPOUSE_KEYS.ssn)),
       dob: text(inputs, SPOUSE_KEYS.dob),
+      dateOfDeath: text(inputs, DATE_OF_DEATH_KEYS.spouse),
     },
   );
   return [taxpayer, spouse];
@@ -111,6 +136,8 @@ export function householdMembers(inputs: ResolverInputs): Ca3853Member[] {
           lastName: dependent.lastName,
           idNumber: ssnOf(dependent.ssn ?? dependent.tin),
           dob: dependent.dob,
+          placedWithYou: dependent.placedWithYou,
+          dateOfDeath: dependent.dateOfDeath,
         },
       ),
   );
@@ -148,11 +175,15 @@ function dobKey(person: Ca3853Member): string {
   return person.factKey;
 }
 
-/* A member's coverage fact is incomplete: the 2024 months, the filing requirement or the MAGI wait. */
+/* A member's coverage fact is incomplete: a required ECN, the 2024 months, the filing requirement or the MAGI wait. */
 function coverageIncomplete(inputs: ResolverInputs, person: Ca3853Member): boolean {
   const { coverage, codeInputs } = person;
   if (coverage === undefined || codeInputs === undefined) return true;
-  if (needsMonthsBefore2025(codeInputs) && coverage.uncoveredMonthsBefore2025 === undefined) {
+  if (missingRequiredEcn(coverage)) return true;
+  if (
+    needsMonthsBefore2025(codeInputs, coverage.affordabilityTests) &&
+    coverage.uncoveredMonthsBefore2025 === undefined
+  ) {
     return true;
   }
   const files = person.kind === "dependent" || person.kind === "unclaimed";
@@ -194,25 +225,40 @@ const THRESHOLD_STATUSES: ReadonlySet<string> = new Set([
 /*
  * Gross income matters to Part II only when the household income holds
  * amounts gross income does not: tax-exempt interest (1099-INT boxes 3 and 8,
- * 1099-DIV box 12, a child's on FTB 3803) or a claimed dependent's own MAGI. Not asked
- * when the California wages alone are over the gross income threshold.
+ * 1099-DIV box 12, stated Schedule CA line 2b column B subtractions, K-1 line
+ * 2a, or a child's exempt/counted income on FTB 3803) or a claimed dependent's
+ * own MAGI. Not asked when the California wages alone are over the gross
+ * income threshold.
  */
 function grossIncomeAsked(
   inputs: ResolverInputs,
   members: Ca3853Member[],
   over65?: number,
 ): boolean {
+  const ftb3803Elected = inputs.decisionByKey.get(MUST_FILE_3803_KEY) === true;
   const children = getDependentFacts(inputs.facts).map(({ dependentSlug }) =>
     inputs.factByKey.get(makeChildInvestmentIncomeFactKey(dependentSlug)),
   ) as Array<ChildInvestmentIncomeFactValue | undefined>;
+  const stated2bSubtraction = readCaScheduleCaStatedAmounts(inputs.facts).subtractions["2b"] ?? 0;
+  const k1TaxExemptInterest = k1ItemsWithRoute(inputs, "form_1040_line_2a").some(
+    (item) => (item.amount ?? 0) > 0,
+  );
+  const childAddsMagi = (child: ChildInvestmentIncomeFactValue | undefined) =>
+    child !== undefined &&
+    ((child.taxExemptInterest ?? 0) > 0 ||
+      (child.usObligationInterest ?? 0) > 0 ||
+      (child.usObligationDividends ?? 0) > 0 ||
+      (ftb3803Elected &&
+        child.notElectedOnFtb3803 !== true &&
+        form3803Lines(form3803InputsOf(child)).line4 > FTB_3803_COUNTED_ABOVE));
   const extras =
     sumInvestmentBox(inputs, "box8", isInterestFactKey) +
       sumInvestmentBox(inputs, "box3", isInterestFactKey) +
-      sumInvestmentBox(inputs, "box12", isDividendFactKey) >
+      sumInvestmentBox(inputs, "box12", isDividendFactKey) +
+      stated2bSubtraction >
       0 ||
-    children.some(
-      (child) => (child?.taxExemptInterest ?? 0) > 0 || (child?.usObligationInterest ?? 0) > 0,
-    ) ||
+    k1TaxExemptInterest ||
+    children.some(childAddsMagi) ||
     members.some(({ kind, coverage }) => kind === "dependent" && coverage?.requiredToFile === true);
   const status = filingStatusOf(inputs);
   if (!extras || status === undefined || !THRESHOLD_STATUSES.has(status) || over65 === undefined) {
@@ -233,7 +279,6 @@ export function resolveHousehold(inputs: ResolverInputs): Ca3853Household {
     grossIncome: num(inputs, CA_HEALTH_COVERAGE_KEYS.grossIncome),
     grossIncomeAsked: grossIncomeAsked(inputs, members, over65),
     salaryReductionPremiums: num(inputs, CA_HEALTH_COVERAGE_KEYS.salaryReductionPremiums),
-    usObligationInterest: sumInvestmentBox(inputs, "box3", isInterestFactKey),
     people65OrOlder: over65,
     dependentsClaimed: getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimantOf(inputs)).length,
   };

@@ -116,6 +116,14 @@ export interface TaxCreditBondFactValue {
   creditOnForm1099Int?: boolean;
   /* A pass-through clean renewable energy bond: the taxable income attributable to the interest (line-12::b02). */
   attributableTaxableIncome?: number;
+  /*
+   * A pass-through QZAB issued before October 4, 2008: true only when the
+   * pass-through entity is an S corporation that is an eligible taxpayer
+   * (bank, insurance company, or corporation actively engaged in the business
+   * of lending money; irs-8912-inst-2025::sec::who-can-claim-the-credits::b01,
+   * 26 CFR § 1.1397E-1(e)(2)).
+   */
+  fromEligibleSCorp?: boolean;
 }
 
 export interface BondTaxCreditStatementFact {

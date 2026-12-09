@@ -212,6 +212,12 @@ export const zaryaFacts: TaxFactRow[] = [
   ),
   fact(
     "other",
+    CA_TTA_KEYS.hiringCreditOriginationYear,
+    2016,
+    `${LAST_3809}: hiring credit earned on 2016 wages of an employee hired in 2012.`,
+  ),
+  fact(
+    "other",
     CA_TTA_KEYS.salesUseTaxCreditCarryover,
     0,
     `${LAST_3809}: no sales or use tax credit.`,

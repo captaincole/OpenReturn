@@ -19,7 +19,7 @@ import type {
   HighRoadOwnForm,
   HighRoadPassThroughForm,
 } from "./filingInfo.js";
-import { creditYearOpen, TAX_YEAR } from "./lines.js";
+import { creditYearOpen, TAX_YEAR, WEEKS_PER_YEAR } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3820";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
@@ -31,12 +31,30 @@ const filled = (value: unknown) =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 const yesNo = (value: unknown) => (typeof value === "boolean" ? value : undefined);
 const yearOf = (isoDate: string) => Number(isoDate.slice(0, 4));
+const MS_PER_DAY = 86_400_000;
+
+function utcDayMs(isoDate: string): number {
+  const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number];
+  return Date.UTC(year, month - 1, day);
+}
 
 /* The calendar year of a period that lies inside one year; NaN for one that does not. */
 function periodYearOf(raw: Partial<CaHighRoadCannabisCompensationFactValue>) {
   if (!isIsoDate(raw.periodStart) || !isIsoDate(raw.periodEnd)) return undefined;
   const start = yearOf(raw.periodStart);
   return start === yearOf(raw.periodEnd) && raw.periodStart <= raw.periodEnd ? start : Number.NaN;
+}
+
+/*
+ * Period length in weeks using the 52-week full-year convention (so 1,820
+ * hours over a 365-day year averages exactly 35 hours/week, matching General
+ * Information H Example 4). Undefined when dates are missing or invalid.
+ */
+function periodWeeksOf(raw: Partial<CaHighRoadCannabisCompensationFactValue>): number | undefined {
+  const year = periodYearOf(raw);
+  if (year === undefined || Number.isNaN(year)) return undefined;
+  const days = (utcDayMs(raw.periodEnd!) - utcDayMs(raw.periodStart!)) / MS_PER_DAY + 1;
+  return Math.min(WEEKS_PER_YEAR, days / 7);
 }
 
 function compensationRowOf(
@@ -48,6 +66,8 @@ function compensationRowOf(
   const benefits = [raw.healthInsurance, raw.childcare, raw.retirement].map((value) =>
     value === undefined ? 0 : amount(value),
   );
+  const periodYear = periodYearOf(raw);
+  const periodWeeks = periodWeeksOf(raw);
   const complete =
     hours !== undefined &&
     hours > 0 &&
@@ -56,7 +76,7 @@ function compensationRowOf(
   return {
     factKey: fact.key,
     employeeName: filled(raw.employeeName),
-    periodYear: periodYearOf(raw),
+    periodYear,
     input: complete
       ? {
           hours,
@@ -64,6 +84,9 @@ function compensationRowOf(
           healthInsurance: benefits[0] as number,
           childcare: benefits[1] as number,
           retirement: benefits[2] as number,
+          periodWeeks,
+          salariedFullTime: yesNo(raw.salariedFullTime),
+          subjectToCaliforniaWithholding: yesNo(raw.subjectToCaliforniaWithholding),
         }
       : undefined,
   };
@@ -109,6 +132,7 @@ function businessFields(inputs: ResolverInputs, raw: Partial<CaHighRoadCannabisB
           ? undefined
           : true,
     safety: amount(raw.safetyExpenditures),
+    safetyIncludesCapitalized: raw.safetyIncludesCapitalized === true,
     workforce: amount(raw.workforceExpenditures),
     throughSmllc: raw.throughDisregardedSmllc === true,
     deductedOn: deductedOnOf(inputs, raw.activityKey),

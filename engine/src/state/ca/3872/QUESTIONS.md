@@ -47,10 +47,11 @@ reason it gives.
    taxpayer who meets it. No dollars.
 6. **Attached or filed separately.** "Form FTB 3872 must be filed with each
    California tax return for which an additional relief period is being
-   requested" (`c-where-to-file::b01`). Default: attached when Form 540 or
-   Form 540NR files, and then Part III is blank (`d-signature::b01`). With
-   neither, it files separately: the phones print, and the dates are
-   unsupported because the form is dated when it is signed. No dollars.
+   requested" (`c-where-to-file::b01`). Default: attached when Form 540,
+   Form 540NR, or Form 540 2EZ files, and then Part III is blank
+   (`d-signature::b01`). With none of those, it files separately: the phones
+   print, and the dates are unsupported because the form is dated when it is
+   signed. No dollars.
 7. **Part II line 2 without box g.** The line is required with box g
    (`g-other::b01`), and the face asks every filer to explain. Default: the
    stated explanation prints with or without box g; it waits only with box g.
@@ -58,13 +59,14 @@ reason it gives.
 8. **Line 1, both name and FEMA number.** "Enter the name of the disaster or
    the FEMA number" (`line-1-…::b01`); the face says "and/or". Default: both
    print when both are stated, as "name, FEMA number". No dollars.
-9. **The header for an individual.** Default, the same as FTB 3840: the
-   spouse's SSN only on a joint return; the corporation number, FEIN, Secretary
-   of State number, PMB, additional information and foreign address lines
-   blank, because the engine prepares an individual's return and the address
-   facts are a U.S. address with no In-Care-Of name. The owner, officer or
-   representative line and the firm lines are blank: an individual signs for
-   herself. No dollars.
+9. **The header for an individual.** The spouse's SSN prints only on a joint
+   return. Additional address information (In-Care-Of), private mailbox (PMB),
+   and foreign mailing address fields print when stated via
+   `RETURN_HEADER_KEYS` (`facts/kinds/returnHeader.ts`, matching Forms 540,
+   540NR, and 540 2EZ). The corporation number, FEIN, Secretary of State
+   number, owner/officer/representative line, and firm lines stay blank
+   because the engine prepares an individual's return and an individual signs
+   for herself. No dollars.
 10. **One disaster for each form.** Part I has room for one disaster, and
     the face speaks of "the disaster listed above" (`face-part-ii::b01`).
     Default (since the second pass): each request is its own fact
@@ -113,16 +115,17 @@ changes a dollar amount, because the form has none.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Who files (resolver) | stated rule |
-| Header: name, SSNs, address | stated rule (`specific-line-instructions::b01`) |
-| Header: entity numbers, PMB, foreign, additional information | own reading (as FTB 3840) |
-| Part I lines 1 to 3 | stated rule, line 3 decided (A156) |
-| Part II line 1, boxes a to g | stated rule |
-| Part II line 2 | stated rule, own reading without box g |
-| Part III, attached | stated rule (`d-signature::b01`) |
-| Part III, filed separately: phones | own reading |
-| Part III, filed separately: dates | unsupported (signed by hand) |
+| Field group                                          | Confidence                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| Who files (resolver)                                 | stated rule                                                         |
+| Header: name, SSNs, address                          | stated rule (`specific-line-instructions::b01`)                     |
+| Header: additional information, PMB, foreign address | stated rule (`additional-information::b01`, `foreign-address::b01`) |
+| Header: entity numbers                               | own reading (individual return)                                     |
+| Part I lines 1 to 3                                  | stated rule, line 3 decided (A156)                                  |
+| Part II line 1, boxes a to g                         | stated rule                                                         |
+| Part II line 2                                       | stated rule, own reading without box g                              |
+| Part III, attached                                   | stated rule (`d-signature::b01`)                                    |
+| Part III, filed separately: phones                   | own reading                                                         |
+| Part III, filed separately: dates                    | unsupported (signed by hand)                                        |
 
 No published example with numbers exists for this form: it has no amounts.

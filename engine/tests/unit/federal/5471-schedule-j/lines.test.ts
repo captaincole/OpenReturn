@@ -162,6 +162,20 @@ describe("amounts the instructions do not allow", () => {
     expect(isGap(grid({ "13": { a: 1 } })["13"].a)).toBe(true);
   });
 
+  it("line 5a column (d) and combined line 1c column (d) must be non-positive (::line-5a-2::b01, ::lines-1a-through-1c::b01)", () => {
+    const line5a = grid({ "5a": { d: 10000 } });
+    expect(isGap(line5a["5a"].d)).toBe(true);
+    expect(isGap(line5a["7"].d)).toBe(true);
+    expect(isGap(line5a["14"].d)).toBe(true);
+    expect(grid({ "5a": { d: -10000 } })["5a"].d).toBe(-10000);
+
+    const line1c = grid({ "1a": { d: -5000 }, "1b": { d: 15000 } });
+    expect(isGap(line1c["1c"].d)).toBe(true);
+    expect(isGap(line1c["7"].d)).toBe(true);
+    expect(isGap(line1c["14"].d)).toBe(true);
+    expect(grid({ "1a": { d: -5000 }, "1b": { d: 5000 } })["1c"].d).toBe(0);
+  });
+
   it("every stated line accepts an amount in a column with no sign rule", () => {
     for (const line of ENTRY_LINES) {
       if (line === "3") continue;

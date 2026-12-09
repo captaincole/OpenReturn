@@ -184,7 +184,10 @@ describe("FTB 3801-CR on the kiruna return (net passive income, Schedule P)", ()
         : fact,
     );
     const run = evaluate(kiruna, smallWages);
-    // Line 17 is 7,332 (line 6 886 + line 16 946 + the housing offset 5,500), shared 1,648 / 184 / 5,500.
+    /*
+     * Line 17 is 7,332 (line 6 886 + line 16 946 + the housing offset 5,500), shared 1,648 / 184 / 5,500.
+     * On FTB 3523 line 36, IRC section 41(g) caps Almaden ($28,000 / $45,000 × $1,082 = $673; Alviso stays $575) to $1,248.
+     */
     expect(run.line("1.line.17_passive_activity_credits_allowed")).toBe(7332);
     const row = (line: number) =>
       [
@@ -194,7 +197,7 @@ describe("FTB 3801-CR on the kiruna return (net passive income, Schedule P)", ()
         "credit_carryover_col_d",
       ].map((column) => run.value("schedule-p", `3.part3.${line}_${column}`));
     expect(run.value("schedule-p", "2.part3.11_tax_balance_col_c")).toBe(1082);
-    expect(row(16)).toEqual([1648, 1082, 0, 566]);
+    expect(row(16)).toEqual([1248, 1082, 0, 166]);
     expect(row(17)).toEqual([184, 0, 0, 184]);
     expect(row(18)).toEqual([5500, 0, 0, 5500]);
     expect(run.form540("47_total_credits")).toBe(1082);

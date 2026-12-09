@@ -1,9 +1,9 @@
 # Law audit: findings
 
-This document indexes where the engine's form rules and the official texts do not agree, across **100 audited forms** so far (76 federal, 24 California — **100% of all 65 Tier 1 forms** plus 35 additional Federal & California forms). Full findings and rejected candidates for each audited form live in `docs/law-audit/forms/<form>.md`, linked from the summary table below. The audit itself changed nothing in the engine. The fixes that followed are recorded in [fixes/README.md](fixes/README.md): the state of each class 1 finding (fixed, already fixed, refuted, a named gap, or open), by form. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
+This document indexes where the engine's form rules and the official texts do not agree, across **all 257 audited forms (100% complete — 195 / 195 Federal and 62 / 62 California)**. Full findings and rejected candidates for each audited form live in `docs/law-audit/forms/<form>.md`, linked from the summary table below. The audit itself changed nothing in the engine. The fixes that followed are recorded in [fixes/README.md](fixes/README.md): the state of each class 1 finding (fixed, already fixed, refuted, a named gap, or open), by form. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
 
-- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Waves 1–11 (84 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587, 100% form-rule coverage).
-- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,525 law sections read so far).
+- Audit dates: Chunk 1 (16 forms) on 2026-11-27 (`main` after PR #408); Waves 1–15 (113 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587); Waves 16–32 (128 forms) on 2026-12-03 to 2026-12-05 (`main` after PR #753).
+- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (2,152 unique law sections read across 76,655 verbatim-checked quotes with 0 failures).
 
 ## How a finding was made
 
@@ -100,52 +100,127 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 172](forms/172.md) | 12 | 5 | 4 | 0 | 3 |
 | [Form 461](forms/461.md) | 5 | 1 | 2 | 1 | 0 |
 | [FTB 540](forms/540.md) | 17 | 6 | 2 | 0 | 4 |
+| [FTB 540-2EZ](forms/540-2ez.md) | 17 | 6 | 6 | 0 | 5 |
 | [FTB 540NR](forms/540nr.md) | 16 | 3 | 3 | 0 | 1 |
+| [Form 926](forms/926.md) | 5 | 8 | 7 | 0 | 0 |
+| [Form 965-A](forms/965-a.md) | 6 | 3 | 3 | 0 | 3 |
 | [Form 970](forms/970.md) | 2 | 1 | 2 | 0 | 0 |
 | [Form 982](forms/982.md) | 2 | 3 | 3 | 0 | 4 |
 | [Form 1040](forms/1040.md) | 34 | 11 | 8 | 0 | 9 |
 | [Form 1065-SCHEDULE-D](forms/1065-schedule-d.md) | 0 | 6 | 3 | 0 | 7 |
 | [Form 1116](forms/1116.md) | 8 | 2 | 4 | 1 | 6 |
+| [Form 1116-SCHEDULE-B](forms/1116-schedule-b.md) | 4 | 3 | 0 | 1 | 2 |
+| [Form 1116-SCHEDULE-C](forms/1116-schedule-c.md) | 7 | 2 | 1 | 1 | 1 |
+| [Form 1118](forms/1118.md) | 10 | 4 | 23 | 0 | 13 |
+| [Form 1118-SCHEDULE-I](forms/1118-schedule-i.md) | 0 | 4 | 5 | 0 | 0 |
+| [Form 1118-SCHEDULE-J](forms/1118-schedule-j.md) | 2 | 2 | 4 | 0 | 4 |
+| [Form 1118-SCHEDULE-K](forms/1118-schedule-k.md) | 0 | 6 | 2 | 0 | 2 |
+| [Form 1118-SCHEDULE-L](forms/1118-schedule-l.md) | 5 | 4 | 5 | 1 | 1 |
 | [Form 1310](forms/1310.md) | 5 | 1 | 0 | 0 | 2 |
 | [Form 2106](forms/2106.md) | 11 | 4 | 6 | 0 | 2 |
 | [Form 2120](forms/2120.md) | 4 | 0 | 3 | 1 | 5 |
 | [Form 2210](forms/2210.md) | 13 | 4 | 6 | 0 | 8 |
 | [Form 2210-F](forms/2210-f.md) | 2 | 2 | 2 | 0 | 0 |
 | [Form 2441](forms/2441.md) | 3 | 1 | 1 | 0 | 7 |
+| [Form 2555](forms/2555.md) | 11 | 7 | 7 | 1 | 3 |
 | [Form 3115](forms/3115.md) | 14 | 3 | 9 | 2 | 8 |
 | [FTB 3461](forms/3461.md) | 7 | 0 | 2 | 0 | 0 |
+| [Form 3468](forms/3468.md) | 17 | 13 | 24 | 3 | 1 |
+| [FTB 3503](forms/3503.md) | 5 | 1 | 1 | 0 | 0 |
+| [FTB 3504](forms/3504.md) | 3 | 2 | 2 | 1 | 0 |
+| [FTB 3506](forms/3506.md) | 12 | 7 | 4 | 0 | 1 |
+| [FTB 3507](forms/3507.md) | 2 | 2 | 1 | 0 | 0 |
 | [FTB 3510](forms/3510.md) | 4 | 1 | 5 | 0 | 0 |
 | [FTB 3514](forms/3514.md) | 4 | 1 | 3 | 0 | 1 |
+| [FTB 3521](forms/3521.md) | 8 | 4 | 3 | 2 | 0 |
+| [FTB 3523](forms/3523.md) | 3 | 5 | 5 | 0 | 3 |
 | [FTB 3526](forms/3526.md) | 9 | 2 | 4 | 0 | 0 |
+| [FTB 3531](forms/3531.md) | 3 | 2 | 4 | 0 | 0 |
+| [FTB 3532](forms/3532.md) | 7 | 5 | 8 | 1 | 0 |
+| [FTB 3540](forms/3540.md) | 6 | 2 | 2 | 0 | 0 |
+| [FTB 3541](forms/3541.md) | 5 | 3 | 4 | 0 | 0 |
+| [FTB 3547](forms/3547.md) | 5 | 2 | 4 | 0 | 0 |
+| [FTB 3548](forms/3548.md) | 2 | 1 | 4 | 0 | 0 |
+| [FTB 3554](forms/3554.md) | 5 | 3 | 2 | 0 | 4 |
+| [FTB 3568](forms/3568.md) | 3 | 1 | 2 | 1 | 0 |
+| [FTB 3592](forms/3592.md) | 3 | 2 | 1 | 0 | 0 |
+| [FTB 3596](forms/3596.md) | 4 | 4 | 1 | 0 | 0 |
 | [Form 3800](forms/3800.md) | 9 | 6 | 14 | 0 | 0 |
+| [FTB 3800-CA](forms/3800-ca.md) | 5 | 4 | 6 | 0 | 0 |
 | [FTB 3801](forms/3801.md) | 5 | 1 | 1 | 0 | 1 |
 | [FTB 3801-CR](forms/3801-cr.md) | 4 | 3 | 0 | 1 | 0 |
 | [FTB 3803](forms/3803.md) | 5 | 3 | 3 | 0 | 0 |
 | [FTB 3804-CR](forms/3804-cr.md) | 2 | 1 | 4 | 0 | 0 |
 | [FTB 3805E](forms/3805e.md) | 4 | 1 | 1 | 0 | 0 |
 | [FTB 3805P](forms/3805p.md) | 13 | 3 | 6 | 0 | 0 |
+| [FTB 3805V](forms/3805v.md) | 9 | 4 | 4 | 0 | 0 |
+| [FTB 3805Z](forms/3805z.md) | 5 | 7 | 7 | 2 | 5 |
+| [FTB 3807](forms/3807.md) | 6 | 3 | 8 | 0 | 5 |
+| [FTB 3808](forms/3808.md) | 5 | 3 | 4 | 0 | 4 |
+| [FTB 3809](forms/3809.md) | 7 | 5 | 7 | 0 | 6 |
+| [FTB 3814](forms/3814.md) | 5 | 2 | 1 | 2 | 0 |
+| [FTB 3820](forms/3820.md) | 8 | 2 | 7 | 0 | 6 |
+| [FTB 3821](forms/3821.md) | 3 | 0 | 5 | 0 | 0 |
+| [FTB 3831](forms/3831.md) | 7 | 2 | 2 | 0 | 1 |
+| [FTB 3835](forms/3835.md) | 4 | 1 | 3 | 0 | 0 |
 | [FTB 3840](forms/3840.md) | 3 | 2 | 5 | 0 | 2 |
+| [FTB 3853](forms/3853.md) | 6 | 6 | 11 | 0 | 18 |
+| [FTB 3870](forms/3870.md) | 3 | 0 | 1 | 1 | 0 |
+| [FTB 3872](forms/3872.md) | 2 | 3 | 1 | 0 | 0 |
 | [FTB 3885A](forms/3885a.md) | 7 | 0 | 0 | 0 | 0 |
 | [Form 3903](forms/3903.md) | 2 | 5 | 3 | 0 | 0 |
+| [FTB 3913](forms/3913.md) | 3 | 6 | 3 | 0 | 1 |
+| [Form 4136](forms/4136.md) | 0 | 2 | 5 | 0 | 1 |
 | [Form 4137](forms/4137.md) | 4 | 0 | 2 | 1 | 2 |
+| [FTB 4197](forms/4197.md) | 6 | 1 | 4 | 0 | 1 |
+| [Form 4255](forms/4255.md) | 1 | 4 | 8 | 0 | 7 |
 | [Form 4547](forms/4547.md) | 5 | 1 | 5 | 1 | 3 |
 | [Form 4562](forms/4562.md) | 18 | 8 | 15 | 0 | 2 |
+| [Form 4563](forms/4563.md) | 3 | 0 | 0 | 0 | 0 |
 | [Form 4684](forms/4684.md) | 3 | 1 | 3 | 1 | 4 |
 | [Form 4797](forms/4797.md) | 7 | 1 | 8 | 1 | 2 |
 | [Form 4835](forms/4835.md) | 1 | 0 | 3 | 2 | 0 |
 | [Form 4952](forms/4952.md) | 5 | 1 | 0 | 0 | 3 |
 | [Form 4970](forms/4970.md) | 3 | 8 | 6 | 0 | 0 |
 | [Form 4972](forms/4972.md) | 4 | 1 | 5 | 0 | 1 |
+| [Form 5074](forms/5074.md) | 5 | 2 | 8 | 0 | 0 |
 | [Form 5329](forms/5329.md) | 11 | 1 | 8 | 0 | 2 |
+| [Form 5471](forms/5471.md) | 9 | 9 | 22 | 1 | 21 |
+| [Form 5471-SCHEDULE-E](forms/5471-schedule-e.md) | 5 | 2 | 11 | 0 | 9 |
+| [Form 5471-SCHEDULE-G-1](forms/5471-schedule-g-1.md) | 1 | 1 | 1 | 0 | 3 |
+| [Form 5471-SCHEDULE-H](forms/5471-schedule-h.md) | 1 | 2 | 5 | 1 | 6 |
+| [Form 5471-SCHEDULE-I-1](forms/5471-schedule-i-1.md) | 3 | 0 | 6 | 1 | 7 |
+| [Form 5471-SCHEDULE-J](forms/5471-schedule-j.md) | 3 | 1 | 3 | 4 | 7 |
+| [Form 5471-SCHEDULE-M](forms/5471-schedule-m.md) | 2 | 2 | 3 | 1 | 4 |
+| [Form 5471-SCHEDULE-O](forms/5471-schedule-o.md) | 2 | 3 | 5 | 0 | 4 |
+| [Form 5471-SCHEDULE-P](forms/5471-schedule-p.md) | 2 | 1 | 1 | 1 | 6 |
+| [Form 5471-SCHEDULE-Q](forms/5471-schedule-q.md) | 1 | 1 | 4 | 1 | 8 |
+| [Form 5471-SCHEDULE-R](forms/5471-schedule-r.md) | 2 | 2 | 1 | 1 | 7 |
 | [Form 5695](forms/5695.md) | 8 | 7 | 9 | 0 | 2 |
+| [Form 5713](forms/5713.md) | 4 | 3 | 5 | 0 | 1 |
+| [Form 5713-SCHEDULE-A](forms/5713-schedule-a.md) | 3 | 1 | 3 | 0 | 1 |
+| [Form 5713-SCHEDULE-B](forms/5713-schedule-b.md) | 0 | 1 | 2 | 1 | 1 |
+| [Form 5713-SCHEDULE-C](forms/5713-schedule-c.md) | 4 | 2 | 3 | 0 | 0 |
 | [FTB 5805](forms/5805.md) | 9 | 1 | 1 | 0 | 1 |
+| [FTB 5805F](forms/5805f.md) | 6 | 5 | 3 | 2 | 0 |
+| [FTB 5870A](forms/5870a.md) | 4 | 6 | 4 | 1 | 0 |
+| [Form 5884](forms/5884.md) | 3 | 2 | 3 | 1 | 0 |
 | [Form 6198](forms/6198.md) | 3 | 3 | 9 | 2 | 7 |
 | [Form 6251](forms/6251.md) | 4 | 0 | 4 | 0 | 5 |
 | [Form 6252](forms/6252.md) | 1 | 6 | 4 | 0 | 0 |
+| [Form 6478](forms/6478.md) | 1 | 1 | 1 | 1 | 0 |
+| [Form 6765](forms/6765.md) | 3 | 2 | 5 | 1 | 0 |
 | [Form 6781](forms/6781.md) | 1 | 0 | 0 | 0 | 0 |
 | [Form 7203](forms/7203.md) | 6 | 3 | 6 | 0 | 0 |
+| [Form 7204](forms/7204.md) | 3 | 2 | 4 | 0 | 0 |
+| [Form 7205](forms/7205.md) | 0 | 5 | 4 | 1 | 0 |
 | [Form 7206](forms/7206.md) | 2 | 3 | 5 | 1 | 0 |
+| [Form 7207](forms/7207.md) | 5 | 4 | 9 | 0 | 5 |
+| [Form 7210](forms/7210.md) | 1 | 0 | 7 | 1 | 0 |
+| [Form 7211](forms/7211.md) | 3 | 1 | 8 | 1 | 0 |
+| [Form 7213](forms/7213.md) | 2 | 1 | 6 | 1 | 0 |
 | [Form 7217](forms/7217.md) | 3 | 2 | 3 | 0 | 2 |
+| [Form 7218](forms/7218.md) | 1 | 0 | 4 | 0 | 2 |
 | [Form 8082](forms/8082.md) | 6 | 2 | 1 | 0 | 1 |
 | [Form 8275](forms/8275.md) | 1 | 1 | 1 | 0 | 1 |
 | [Form 8275-R](forms/8275-r.md) | 2 | 1 | 0 | 0 | 0 |
@@ -155,27 +230,100 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Form 8396](forms/8396.md) | 2 | 2 | 4 | 0 | 4 |
 | [Form 8582](forms/8582.md) | 4 | 1 | 1 | 1 | 13 |
 | [Form 8582-CR](forms/8582-cr.md) | 6 | 6 | 8 | 0 | 2 |
+| [Form 8586](forms/8586.md) | 0 | 2 | 0 | 0 | 0 |
 | [Form 8594](forms/8594.md) | 3 | 1 | 5 | 0 | 0 |
 | [Form 8606](forms/8606.md) | 6 | 2 | 3 | 1 | 6 |
+| [Form 8609-A](forms/8609-a.md) | 2 | 5 | 8 | 2 | 10 |
+| [Form 8611](forms/8611.md) | 4 | 3 | 6 | 0 | 0 |
 | [Form 8615](forms/8615.md) | 8 | 2 | 12 | 1 | 5 |
 | [Form 8621](forms/8621.md) | 10 | 5 | 12 | 0 | 0 |
+| [Form 8689](forms/8689.md) | 5 | 2 | 6 | 2 | 0 |
 | [Form 8697](forms/8697.md) | 2 | 6 | 6 | 0 | 1 |
 | [Form 8801](forms/8801.md) | 4 | 2 | 4 | 0 | 1 |
 | [Form 8814](forms/8814.md) | 3 | 3 | 2 | 0 | 1 |
 | [Form 8815](forms/8815.md) | 8 | 1 | 2 | 3 | 1 |
+| [Form 8820](forms/8820.md) | 1 | 4 | 3 | 1 | 0 |
 | [Form 8824](forms/8824.md) | 4 | 4 | 6 | 0 | 5 |
 | [Form 8825](forms/8825.md) | 1 | 4 | 0 | 1 | 1 |
+| [Form 8826](forms/8826.md) | 1 | 1 | 3 | 1 | 0 |
 | [Form 8828](forms/8828.md) | 1 | 3 | 4 | 1 | 1 |
 | [Form 8829](forms/8829.md) | 2 | 1 | 1 | 0 | 5 |
+| [Form 8833](forms/8833.md) | 3 | 1 | 2 | 1 | 0 |
+| [Form 8834](forms/8834.md) | 2 | 1 | 2 | 0 | 0 |
+| [Form 8835](forms/8835.md) | 7 | 4 | 3 | 1 | 0 |
+| [Form 8838](forms/8838.md) | 0 | 1 | 3 | 0 | 0 |
+| [Form 8838-P](forms/8838-p.md) | 1 | 1 | 1 | 0 | 0 |
 | [Form 8839](forms/8839.md) | 5 | 2 | 5 | 0 | 6 |
+| [Form 8840](forms/8840.md) | 2 | 1 | 2 | 0 | 3 |
+| [Form 8843](forms/8843.md) | 3 | 2 | 9 | 2 | 0 |
+| [Form 8844](forms/8844.md) | 7 | 2 | 3 | 0 | 0 |
+| [Form 8846](forms/8846.md) | 3 | 0 | 2 | 0 | 1 |
+| [Form 8853](forms/8853.md) | 10 | 5 | 12 | 0 | 8 |
+| [Form 8854](forms/8854.md) | 5 | 5 | 6 | 3 | 2 |
+| [Form 8858](forms/8858.md) | 5 | 2 | 7 | 1 | 5 |
+| [Form 8858-SCHEDULE-M](forms/8858-schedule-m.md) | 1 | 0 | 6 | 0 | 2 |
+| [Form 8859](forms/8859.md) | 1 | 0 | 1 | 1 | 0 |
+| [Form 8862](forms/8862.md) | 4 | 2 | 5 | 0 | 3 |
 | [Form 8863](forms/8863.md) | 3 | 3 | 2 | 1 | 3 |
+| [Form 8864](forms/8864.md) | 4 | 2 | 5 | 0 | 0 |
+| [Form 8865](forms/8865.md) | 18 | 2 | 12 | 0 | 4 |
+| [Form 8865-SCHEDULE-G](forms/8865-schedule-g.md) | 4 | 3 | 7 | 0 | 1 |
+| [Form 8865-SCHEDULE-H](forms/8865-schedule-h.md) | 2 | 1 | 7 | 0 | 0 |
+| [Form 8865-SCHEDULE-O](forms/8865-schedule-o.md) | 7 | 1 | 4 | 1 | 2 |
+| [Form 8865-SCHEDULE-P](forms/8865-schedule-p.md) | 2 | 0 | 4 | 1 | 1 |
+| [Form 8866](forms/8866.md) | 3 | 3 | 1 | 0 | 0 |
+| [Form 8867](forms/8867.md) | 5 | 0 | 4 | 0 | 4 |
+| [Form 8873](forms/8873.md) | 2 | 0 | 3 | 1 | 1 |
+| [Form 8874](forms/8874.md) | 4 | 0 | 3 | 0 | 0 |
+| [Form 8880](forms/8880.md) | 5 | 1 | 3 | 0 | 1 |
+| [Form 8881](forms/8881.md) | 1 | 8 | 3 | 1 | 0 |
+| [Form 8882](forms/8882.md) | 3 | 1 | 3 | 1 | 0 |
+| [Form 8883](forms/8883.md) | 1 | 4 | 5 | 0 | 0 |
+| [Form 8886](forms/8886.md) | 3 | 2 | 0 | 0 | 0 |
+| [Form 8888](forms/8888.md) | 1 | 0 | 1 | 0 | 6 |
 | [Form 8889](forms/8889.md) | 12 | 0 | 3 | 1 | 0 |
+| [Form 8896](forms/8896.md) | 4 | 2 | 1 | 0 | 1 |
+| [Form 8900](forms/8900.md) | 0 | 7 | 3 | 1 | 0 |
+| [Form 8906](forms/8906.md) | 1 | 1 | 1 | 0 | 1 |
+| [Form 8908](forms/8908.md) | 4 | 2 | 1 | 1 | 0 |
+| [Form 8911](forms/8911.md) | 6 | 1 | 4 | 0 | 0 |
+| [Form 8911-SCHEDULE-A](forms/8911-schedule-a.md) | 5 | 1 | 3 | 0 | 0 |
+| [Form 8912](forms/8912.md) | 8 | 2 | 6 | 0 | 2 |
+| [Form 8915-F](forms/8915-f.md) | 9 | 4 | 12 | 1 | 21 |
+| [Form 8919](forms/8919.md) | 1 | 0 | 2 | 1 | 0 |
+| [Form 8925](forms/8925.md) | 0 | 1 | 4 | 1 | 0 |
+| [Form 8932](forms/8932.md) | 4 | 2 | 2 | 0 | 0 |
+| [Form 8933](forms/8933.md) | 9 | 10 | 8 | 2 | 0 |
+| [Form 8933-SCHEDULE-A](forms/8933-schedule-a.md) | 7 | 0 | 6 | 0 | 0 |
+| [Form 8933-SCHEDULE-B](forms/8933-schedule-b.md) | 3 | 1 | 4 | 0 | 0 |
+| [Form 8933-SCHEDULE-C](forms/8933-schedule-c.md) | 3 | 3 | 2 | 0 | 0 |
+| [Form 8933-SCHEDULE-D](forms/8933-schedule-d.md) | 3 | 2 | 3 | 0 | 0 |
+| [Form 8933-SCHEDULE-E](forms/8933-schedule-e.md) | 6 | 6 | 5 | 0 | 0 |
+| [Form 8933-SCHEDULE-F](forms/8933-schedule-f.md) | 8 | 1 | 7 | 1 | 0 |
+| [Form 8936](forms/8936.md) | 7 | 3 | 11 | 2 | 2 |
+| [Form 8936-SCHEDULE-A](forms/8936-schedule-a.md) | 6 | 6 | 14 | 1 | 2 |
 | [Form 8938](forms/8938.md) | 8 | 0 | 9 | 2 | 11 |
+| [Form 8941](forms/8941.md) | 7 | 5 | 9 | 1 | 5 |
 | [Form 8949](forms/8949.md) | 13 | 1 | 5 | 3 | 9 |
+| [Form 8958](forms/8958.md) | 8 | 3 | 3 | 2 | 1 |
 | [Form 8959](forms/8959.md) | 2 | 0 | 2 | 0 | 0 |
 | [Form 8960](forms/8960.md) | 10 | 1 | 1 | 1 | 8 |
+| [Form 8962](forms/8962.md) | 9 | 5 | 12 | 0 | 22 |
+| [Form 8978](forms/8978.md) | 6 | 1 | 9 | 0 | 9 |
+| [Form 8978-SCHEDULE-A](forms/8978-schedule-a.md) | 4 | 0 | 3 | 0 | 7 |
+| [Form 8990](forms/8990.md) | 17 | 2 | 9 | 0 | 0 |
+| [Form 8992](forms/8992.md) | 2 | 1 | 1 | 1 | 0 |
+| [Form 8992-SCHEDULE-A](forms/8992-schedule-a.md) | 2 | 1 | 1 | 1 | 0 |
+| [Form 8993](forms/8993.md) | 2 | 1 | 5 | 1 | 0 |
+| [Form 8994](forms/8994.md) | 5 | 2 | 13 | 0 | 19 |
 | [Form 8995](forms/8995.md) | 3 | 0 | 2 | 2 | 0 |
 | [Form 8995-A](forms/8995-a.md) | 11 | 4 | 7 | 0 | 0 |
+| [Form 8995-A-SCHEDULE-A](forms/8995-a-schedule-a.md) | 1 | 2 | 2 | 1 | 0 |
+| [Form 8995-A-SCHEDULE-B](forms/8995-a-schedule-b.md) | 5 | 2 | 1 | 0 | 0 |
+| [Form 8995-A-SCHEDULE-C](forms/8995-a-schedule-c.md) | 5 | 0 | 1 | 0 | 0 |
+| [Form 8995-A-SCHEDULE-D](forms/8995-a-schedule-d.md) | 2 | 0 | 4 | 1 | 0 |
+| [Form 8997](forms/8997.md) | 3 | 4 | 2 | 0 | 0 |
+| [Form 9000](forms/9000.md) | 0 | 0 | 1 | 0 | 0 |
 | [Schedule 1](forms/schedule-1.md) | 5 | 4 | 3 | 1 | 4 |
 | [Schedule 1-A](forms/schedule-1-a.md) | 3 | 1 | 0 | 0 | 18 |
 | [Schedule 2](forms/schedule-2.md) | 5 | 5 | 2 | 0 | 0 |
@@ -191,10 +339,19 @@ Each form links to its full findings and rejected candidates under `docs/law-aud
 | [Schedule D-540NR (California)](forms/schedule-d-540nr.md) | 3 | 0 | 2 | 0 | 4 |
 | [Schedule D-CA (California)](forms/schedule-d-ca.md) | 6 | 0 | 1 | 0 | 4 |
 | [Schedule E](forms/schedule-e.md) | 11 | 1 | 4 | 0 | 1 |
+| [Schedule EIC](forms/schedule-eic.md) | 10 | 5 | 2 | 0 | 1 |
+| [Schedule F](forms/schedule-f.md) | 8 | 2 | 5 | 0 | 0 |
+| [Schedule G-1 (California)](forms/schedule-g-1.md) | 5 | 2 | 4 | 2 | 2 |
 | [Schedule H](forms/schedule-h.md) | 3 | 0 | 1 | 0 | 2 |
+| [Schedule J](forms/schedule-j.md) | 1 | 1 | 7 | 1 | 3 |
+| [Schedule LEP](forms/schedule-lep.md) | 0 | 0 | 1 | 0 | 0 |
 | [Schedule P (California)](forms/schedule-p.md) | 8 | 5 | 3 | 0 | 1 |
 | [Schedule P-540NR (California)](forms/schedule-p-540nr.md) | 7 | 0 | 8 | 0 | 1 |
+| [Schedule R](forms/schedule-r.md) | 6 | 1 | 4 | 0 | 6 |
+| [Schedule R-CA (California)](forms/schedule-r-ca.md) | 6 | 3 | 1 | 0 | 4 |
 | [Schedule RDP (California)](forms/schedule-rdp.md) | 11 | 3 | 5 | 0 | 4 |
 | [Schedule S (California)](forms/schedule-s.md) | 3 | 0 | 4 | 2 | 0 |
 | [Schedule SE](forms/schedule-se.md) | 3 | 2 | 1 | 1 | 0 |
-| **All** | **647** | **244** | **394** | **40** | **261** |
+| [Schedule X (California)](forms/schedule-x.md) | 2 | 1 | 3 | 0 | 0 |
+| [Form T-TIMBER](forms/t-timber.md) | 5 | 7 | 6 | 2 | 2 |
+| **All** | **1321** | **647** | **1120** | **123** | **615** |

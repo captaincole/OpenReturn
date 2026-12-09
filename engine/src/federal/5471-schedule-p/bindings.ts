@@ -8,8 +8,9 @@
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
 import { PTEP_GROUPS, type PtepGroup } from "../../facts/index.js";
+import type { Unsupported } from "../../types.js";
 import { filerName, filerSsn } from "../5471/printed.js";
-import { codeGap, type SchedulePCopy } from "./copies.js";
+import { codeGap, type PartGaps, type SchedulePCopy } from "./copies.js";
 import type { Form5471SchedulePFilingInfo } from "./filingInfo.js";
 import { SCHEDULE_P_LINES, totalColumn, type PartLines, type SchedulePLine } from "./lines.js";
 import type { Form5471ScheduleP } from "./types.js";
@@ -54,10 +55,20 @@ const SANCTIONED_COUNTRY_CODE = "901j";
 const headerBindings: Record<string, Fn> = {
   "0.header.filer_name": fromCopy((copy, info) => filerName(copy.corporation, info)),
   "0.header.filer_identifying_number": fromCopy((copy, info) => filerSsn(copy.corporation, info)),
-  "0.header.shareholder_name": fromCopy((copy, info) => filerName(copy.corporation, info)),
-  "0.header.shareholder_identifying_number": fromCopy((copy, info) =>
-    filerSsn(copy.corporation, info),
-  ),
+  "0.header.shareholder_name": (_, info) => {
+    const copy = copyOf(info);
+    if (copy === undefined) return info.form5471ScheduleP?.withoutCopyGap as never;
+    return (copy.itemHGap ??
+      info.form5471ScheduleP?.withoutCopyGap ??
+      filerName(copy.corporation, info)) as never;
+  },
+  "0.header.shareholder_identifying_number": (_, info) => {
+    const copy = copyOf(info);
+    if (copy === undefined) return info.form5471ScheduleP?.withoutCopyGap as never;
+    return (copy.itemHGap ??
+      info.form5471ScheduleP?.withoutCopyGap ??
+      filerSsn(copy.corporation, info)) as never;
+  },
   "0.header.foreign_corporation_name": fromCopy((copy) => copy.corporation.fact.name),
   "0.header.foreign_corporation_ein": fromCopy((copy) => copy.corporation.fact.ein),
   "0.header.reference_id_number": fromCopy((copy) => copy.corporation.fact.referenceId),
@@ -78,7 +89,18 @@ const BALANCE_AT_END: SchedulePLine = "12";
  * are zero, the schedule should still be filed with one or more zero amounts"
  * (irs-5471-inst-2025::sec::who-must-file::b01).
  */
-function totalCell(part: PartLines, line: SchedulePLine): number | undefined {
+function totalCell(
+  part: PartLines,
+  gaps: PartGaps | undefined,
+  line: SchedulePLine,
+): number | Unsupported | undefined {
+  const lineGaps = gaps?.[line];
+  if (lineGaps !== undefined) {
+    if (lineGaps.k !== undefined) return lineGaps.k;
+    for (const group of PTEP_GROUPS) {
+      if (lineGaps[group] !== undefined) return lineGaps[group];
+    }
+  }
   const total = totalColumn(part[line]);
   return line === BALANCE_AT_END ? (total ?? 0) : total;
 }
@@ -88,16 +110,21 @@ function partBindings(
   name: "part1" | "part2",
   firstPage: number,
   pick: (copy: SchedulePCopy) => PartLines | undefined,
+  pickGaps: (copy: SchedulePCopy) => PartGaps | undefined,
 ): Record<string, Fn> {
   const out: Record<string, Fn> = {};
   for (const line of SCHEDULE_P_LINES) {
     for (const group of PTEP_GROUPS) {
       const page = FIRST_PAGE_GROUPS.includes(group) ? firstPage : firstPage + 1;
-      out[`${page}.${name}.${line}_col_${group}`] = fromCopy((copy) => pick(copy)?.[line][group]);
+      out[`${page}.${name}.${line}_col_${group}`] = fromCopy((copy) => {
+        const part = pick(copy);
+        if (part === undefined) return undefined;
+        return pickGaps(copy)?.[line]?.[group] ?? part[line][group];
+      });
     }
     out[`${firstPage + 1}.${name}.${line}_col_${TOTAL_COLUMN}`] = fromCopy((copy) => {
       const part = pick(copy);
-      return part === undefined ? undefined : totalCell(part, line);
+      return part === undefined ? undefined : totalCell(part, pickGaps(copy), line);
     });
   }
   return out;
@@ -108,8 +135,18 @@ export function register(): void {
     // The keys are the catalog's; types.ts checks each name at compile time through FormBindings.
     bindings: {
       ...headerBindings,
-      ...partBindings("part1", 0, (copy) => copy.partI),
-      ...partBindings("part2", 2, (copy) => copy.partII),
+      ...partBindings(
+        "part1",
+        0,
+        (copy) => copy.partI,
+        (copy) => copy.partIGaps,
+      ),
+      ...partBindings(
+        "part2",
+        2,
+        (copy) => copy.partII,
+        (copy) => copy.partIIGaps,
+      ),
     } as FormBindings,
   });
 }

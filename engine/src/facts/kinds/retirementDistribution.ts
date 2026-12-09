@@ -131,6 +131,7 @@ export function isDisabilityPension(distribution: RetirementDistributionFactValu
 
 const DISABILITY_PREFIX = "retirement.disability_pension.";
 const DISABILITY_SUFFIX = ".before_minimum_retirement_age";
+const MANDATORY_RETIREMENT_SUFFIX = ".before_mandatory_retirement_age";
 
 /* The answer for one disability pension: true when received before the employer's minimum retirement age. */
 export function makeDisabilityBeforeMinimumRetirementAgeKey(
@@ -143,5 +144,24 @@ export function makeDisabilityBeforeMinimumRetirementAgeKey(
 export function isDisabilityBeforeMinimumRetirementAgeKey(key: string): boolean {
   if (!key.startsWith(DISABILITY_PREFIX) || !key.endsWith(DISABILITY_SUFFIX)) return false;
   const ids = key.slice(DISABILITY_PREFIX.length, key.length - DISABILITY_SUFFIX.length);
+  return ids.split(".").length === 2 && !ids.split(".").includes("");
+}
+
+/*
+ * Schedule R disability income (irs-1040sr-inst-2025::sec::disability-income::b02):
+ * true when a code 3 disability pension received after minimum retirement age was
+ * received before the employer's mandatory retirement age (or the employer sets none).
+ */
+export function makeDisabilityBeforeMandatoryRetirementAgeKey(
+  payerSlug: string,
+  distributionId: string,
+): string {
+  return `${DISABILITY_PREFIX}${payerSlug}.${distributionId}${MANDATORY_RETIREMENT_SUFFIX}`;
+}
+
+export function isDisabilityBeforeMandatoryRetirementAgeKey(key: string): boolean {
+  if (!key.startsWith(DISABILITY_PREFIX) || !key.endsWith(MANDATORY_RETIREMENT_SUFFIX))
+    return false;
+  const ids = key.slice(DISABILITY_PREFIX.length, key.length - MANDATORY_RETIREMENT_SUFFIX.length);
   return ids.split(".").length === 2 && !ids.split(".").includes("");
 }

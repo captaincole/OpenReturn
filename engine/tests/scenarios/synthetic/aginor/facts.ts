@@ -10,6 +10,7 @@ import {
   makeForeignCorporationFactKey,
   makeForeignCorporationScheduleHFactKey,
   makeForeignCorporationScheduleJFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
   type W2FactValue,
@@ -181,5 +182,11 @@ export const aginorFacts: TaxFactRow[] = [
     makeForeignCorporationDistributionsFactKey(FJELLVIK_SLUG),
     FJELLVIK_SCHEDULE_R,
     "Stated by Aginor from Fjellvik Survey Instruments AS's 2025 board minutes and E&P schedules.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(FJELLVIK_SLUG),
+    { categories: [{ code: "GEN" }] },
+    "Stated by Aginor: no PTEP distributions from Fjellvik Survey Instruments AS in 2025.",
   ),
 ];

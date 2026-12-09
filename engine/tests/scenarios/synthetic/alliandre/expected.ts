@@ -24,33 +24,33 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 6, Functional currency column — Tested income (loss) (line 4 minus line 5)
       "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_functional_currency": 1020000,
       // Line 6, U.S. dollars column — Tested income (loss) (line 4 minus line 5)
-      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 1151242,
+      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 1150982,
       // Line 7, Functional currency column — Tested foreign income taxes
       "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_functional_currency": 255000,
       // Line 7, U.S. dollars column — Tested foreign income taxes
-      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars": 287810,
+      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars": 287745,
       // Line 8, Functional currency column — Qualified business asset investment (QBAI)
       "form-5471-schedule-i-1.0.line.8_qbai_col_functional_currency": 2160000,
       // Line 8, U.S. dollars column — Qualified business asset investment (QBAI)
-      "form-5471-schedule-i-1.0.line.8_qbai_col_us_dollars": 2437923,
+      "form-5471-schedule-i-1.0.line.8_qbai_col_us_dollars": 2437373,
       // Line 9a — Interest expense included on line 5
       "form-5471-schedule-i-1.0.line.9a_interest_expense_on_line_5": 90000,
       // Line 9d, Functional currency column — Tested interest expense (line 9a minus the sum of li
       "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_functional_currency": 90000,
       // Line 9d, U.S. dollars column — Tested interest expense (line 9a minus the sum of line 9b a
-      "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars": 101580,
+      "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars": 101557,
       // Line 10a — Interest income included in line 4
       "form-5471-schedule-i-1.0.line.10a_interest_income_on_line_4": 12000,
       // Line 10c, Functional currency column — Tested interest income (line 10a minus line 10b). I
       "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_functional_currency": 12000,
       // Line 10c, U.S. dollars column — Tested interest income (line 10a minus line 10b). If zero
-      "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_us_dollars": 13544,
+      "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_us_dollars": 13541,
     },
   },
   "form-8992-schedule-a": {
     engineFields: {
       // Row 1, column (c) — Tested Income
-      "form-8992-schedule-a.0.line.row_1_col_c": 1151242,
+      "form-8992-schedule-a.0.line.row_1_col_c": 1150982,
       // Row 1, column (e) — Pro Rata Share of Tested Income
       "form-8992-schedule-a.0.line.row_1_col_e": 172686,
       // Row 1, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)
@@ -62,7 +62,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Row 1, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Li
       "form-8992-schedule-a.0.line.row_1_col_l": 149322,
       // Line 1, column (c) — Totals: Tested Income
-      "form-8992-schedule-a.0.line.total_col_c": 1151242,
+      "form-8992-schedule-a.0.line.total_col_c": 1150982,
       // Line 1, column (e) — Totals: Pro Rata Share of Tested Income
       "form-8992-schedule-a.0.line.total_col_e": 172686,
       // Line 1, column (g) — Totals: Pro Rata Share of Qualified Business Asset Investment (QBAI)

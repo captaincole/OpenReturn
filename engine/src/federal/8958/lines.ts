@@ -15,6 +15,61 @@ import type {
 } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
 
+/* The 50 U.S. states and D.C., to distinguish non-CP U.S. states from foreign countries and U.S. possessions. */
+export const US_STATES_AND_DC: ReadonlySet<string> = new Set([
+  "AL",
+  "AK",
+  "AZ",
+  "AR",
+  "CA",
+  "CO",
+  "CT",
+  "DE",
+  "DC",
+  "FL",
+  "GA",
+  "HI",
+  "ID",
+  "IL",
+  "IN",
+  "IA",
+  "KS",
+  "KY",
+  "LA",
+  "ME",
+  "MD",
+  "MA",
+  "MI",
+  "MN",
+  "MS",
+  "MO",
+  "MT",
+  "NE",
+  "NV",
+  "NH",
+  "NJ",
+  "NM",
+  "NY",
+  "NC",
+  "ND",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+  "RI",
+  "SC",
+  "SD",
+  "TN",
+  "TX",
+  "UT",
+  "VT",
+  "VA",
+  "WA",
+  "WV",
+  "WI",
+  "WY",
+]);
+
 /* The community property states for married people (irs-pub-555-2025::sec::publication-555::b05). */
 export const COMMUNITY_PROPERTY_STATES: ReadonlySet<string> = new Set([
   "AZ",
@@ -46,14 +101,17 @@ export const SEPARATE_PROPERTY_INCOME_IS_COMMUNITY: ReadonlySet<string> = new Se
 /*
  * The lines that hold income from property: "Dividends, interest, and rents from
  * separate property are characterized in accordance with the discussion under
- * Income from separate property" (in-idaho-…::b09), and so is the income of a
- * separate property partnership (in-idaho-…::b14). A gain on separate property
- * is a separate gain (in-idaho-…::b10).
+ * Income from separate property" (in-idaho-…::b09), as well as separate-property
+ * business/partnership income (in-idaho-…::b14) and other separate-property
+ * income on line 12 (in-idaho-…::b15). A gain on separate property stays a
+ * separate gain (in-idaho-…::b10).
  */
 const PROPERTY_INCOME_LINES: ReadonlySet<CommunityPropertyLine> = new Set([
   "interest",
   "dividends",
+  "self_employment_income",
   "rents_royalties_partnerships_estates_trusts",
+  "other",
 ]);
 
 /* Community income "must be evenly split" (irs-8958-form-2025::sec::identifying-income-and-deductions::b01). */
@@ -63,6 +121,20 @@ export const COMMUNITY_SHARE = 0.5;
 export const DEDUCTIBLE_SE_TAX_RATE = 0.5;
 
 export type Relationship = "spouse" | "registered_domestic_partner";
+
+export const statesFor = (relationship: Relationship): ReadonlySet<string> =>
+  relationship === "spouse" ? COMMUNITY_PROPERTY_STATES : RDP_COMMUNITY_PROPERTY_STATES;
+
+/*
+ * An item that can carry community character even when the filer is now
+ * domiciled in a non-community-property U.S. state (e.g., a pension earned
+ * while married or in an RDP and domiciled in a community property state,
+ * irs-pub-555-2025::sec::in-idaho-louisiana-texas-and-wisconsin-in::b13,
+ * or a part-community item spanning a mid-year move).
+ */
+export function isPriorCpDomicileItem(item: CommunityPropertyItemFactValue): boolean {
+  return item.basis === "part_community" || (item.line === "pension" && item.basis === "community");
+}
 
 export interface AllocationContext {
   relationship: Relationship;
@@ -83,27 +155,76 @@ const ownerSplit = (owner: CommunityPropertyPerson | undefined): Split =>
  * The items that belong to one person whatever their basis:
  * - an IRA or Coverdell ESA distribution: "wholly taxable to the spouse (or RDP)
  *   whose name is on the account" (in-idaho-…::b11; 8958 identifying-income-and-deductions::b01–b02);
- * - for spouses, self-employment tax: a sole proprietorship's is "imposed on the
- *   spouse carrying on the trade or business" and a partnership's is the
- *   partner's (irs-8958-form-2025::sec::credits-taxes-and-payments::b01,
- *   form-8958-rev-11-2023-page-4::b01). RDPs split it (credits-taxes-and-payments::b01);
- * - for spouses living apart all year: earned income, trade or business income,
- *   partnership income, separate property income and social security benefits
- *   (irs-pub-555-2025::sec::community-property-laws::b05–b06). These rules "don't
- *   apply to RDPs" (community-property-laws::b01).
+ * - an IRA contribution deduction: "cannot be split between spouses or RDPs"
+ *   (8958 identifying-income-and-deductions::b03; 26 U.S.C. § 219(f)(2));
+ * - for spouses living apart all year: earned income, trade or business income
+ *   and related deductions, partnership income, separate property income and
+ *   social security benefits (irs-pub-555-2025::sec::community-property-laws::b05–b06;
+ *   26 U.S.C. § 1402(a)(5)(A)). These rules "don't apply to RDPs" (community-property-laws::b01).
  */
 function belongsToOwner(item: CommunityPropertyItemFactValue, context: AllocationContext): boolean {
-  if (item.kind === "ira") return true;
-  const married = context.relationship === "spouse";
-  if (married && item.line === "self_employment_tax") return true;
-  if (!married || !context.livingApartRules) return false;
+  if (item.kind === "ira" || item.kind === "ira_deduction") return true;
+  if (context.relationship !== "spouse" || !context.livingApartRules) return false;
   return (
     item.line === "wages" ||
     item.line === "self_employment_income" ||
     item.kind === "partnership" ||
     item.kind === "social_security" ||
+    item.kind === "trade_or_business_deduction" ||
     item.basis === "separate_property"
   );
+}
+
+function taxpayerAmountFraction(amount: number, taxpayerAmount: number, label: string): Split {
+  if (amount <= 0) return { gap: `${label} total must be positive to allocate a taxpayer share` };
+  const fraction = taxpayerAmount / amount;
+  if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1) {
+    return { gap: `the taxpayer's ${label} share is not within the total` };
+  }
+  return { fraction };
+}
+
+/*
+ * Line 10, self-employment tax:
+ * - Spouses: sole proprietorship SE tax is imposed on the spouse carrying on
+ *   the business; partnership SE tax goes to the partner spouse, or when both
+ *   spouses are partners, by their distributive shares (Form 8958, Pub. 555,
+ *   26 U.S.C. § 1402(a)(5)(B)).
+ * - RDPs: IRC § 1402(a)(5) does not apply; RDPs split SE income and figure each
+ *   partner's SE tax separately (Form 8958, Pub. 555). Community/part-community
+ *   SE tax therefore requires the taxpayer's computed taxpayerAmount rather
+ *   than halving total SE tax 50/50.
+ */
+function selfEmploymentTaxSplit(
+  item: CommunityPropertyItemFactValue,
+  context: AllocationContext,
+): Split {
+  if (context.relationship === "spouse") {
+    if (item.kind === "partnership") {
+      if (item.taxpayerDistributiveShare !== undefined) {
+        const share = item.taxpayerDistributiveShare;
+        if (!Number.isFinite(share) || share < 0 || share > 1) {
+          return { gap: "the taxpayer's distributive share is not between 0 and 1" };
+        }
+        return { fraction: share };
+      }
+      if (item.taxpayerAmount !== undefined) {
+        return taxpayerAmountFraction(item.amount, item.taxpayerAmount, "self-employment tax");
+      }
+    }
+    return ownerSplit(item.owner);
+  }
+  if (item.taxpayerAmount !== undefined) {
+    return taxpayerAmountFraction(item.amount, item.taxpayerAmount, "self-employment tax");
+  }
+  if (item.basis === "separate") return ownerSplit(item.owner);
+  if (
+    item.basis === "separate_property" &&
+    !SEPARATE_PROPERTY_INCOME_IS_COMMUNITY.has(context.domicileState)
+  ) {
+    return ownerSplit(item.owner);
+  }
+  return MISSING;
 }
 
 /* part_community: the community part of the item as a fraction of it. */
@@ -181,9 +302,35 @@ function jointEstimatedPaymentsSplit(item: CommunityPropertyItemFactValue): Spli
   return { fraction: taxpayer / (taxpayer + spouse) };
 }
 
+function isAllowedInNonCpState(item: CommunityPropertyItemFactValue): boolean {
+  if (item.kind === "ira" || item.kind === "ira_deduction") return true;
+  if (item.basis === undefined) return true;
+  return item.basis === "separate" || isPriorCpDomicileItem(item);
+}
+
 /* The taxpayer's fraction of an item. */
 export function splitOf(item: CommunityPropertyItemFactValue, context: AllocationContext): Split {
-  if (item.kind === "joint_estimated_tax_payments") return jointEstimatedPaymentsSplit(item);
+  if (item.kind === "joint_estimated_tax_payments") {
+    if (context.relationship !== "spouse") {
+      return {
+        gap: "RDPs must pay estimated tax separately and cannot allocate joint estimated tax payments (irs-pub-555-2025::sec::credits-taxes-and-payments::b03; 26 CFR § 1.6654-2(e)(5)(ii)(A))",
+      };
+    }
+    return jointEstimatedPaymentsSplit(item);
+  }
+  if (!statesFor(context.relationship).has(context.domicileState)) {
+    if (!US_STATES_AND_DC.has(context.domicileState)) {
+      return {
+        gap: `Community property law of ${context.domicileState} (a foreign country or U.S. possession, 26 U.S.C. § 66(d)(3)) is not modeled by the engine`,
+      };
+    }
+    if (!isAllowedInNonCpState(item)) {
+      return {
+        gap: `The domicile ${context.domicileState} has no community property law for this item (irs-pub-555-2025::sec::publication-555::b05)`,
+      };
+    }
+  }
+  if (item.line === "self_employment_tax") return selfEmploymentTaxSplit(item, context);
   if (belongsToOwner(item, context)) return ownerSplit(item.owner);
   return basisSplit(item, context);
 }
