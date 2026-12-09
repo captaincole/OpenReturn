@@ -48,6 +48,12 @@ import { GROSS_RECEIPTS_TEST_2025 } from "./lines.js";
  */
 type Farm = { key: string; value: FarmFactValue };
 
+/* The form files only for an applicable CFC's own Form 8990 (cfc.ts): the taxpayer's own answers are not needed. */
+const CFC_RULE =
+  "fallback: a U.S. shareholder of an applicable CFC with business interest expense or a carryforward";
+const cfcOnly = (resolution: ReturnType<typeof resolveMustFile>) =>
+  resolution.derivation?.rule === CFC_RULE;
+
 /* Businesses and farms with interest when combined 2025 receipts exceed the $31 million test. */
 function largeActivityKeys(
   figures: BusinessInterestFigures,
@@ -95,12 +101,6 @@ function fallbacks(
       ],
     },
     {
-      // 8990-F4: the CFC's own Form 8990 is a named gap on line A.
-      rule: "fallback: a U.S. shareholder of an applicable CFC with business interest expense or a carryforward",
-      value: cfcs.length > 0,
-      triggeredByFactKeys: [],
-    },
-    {
       // 8990-F8: the form carries the gap, so the carryforward is never dropped in silence.
       rule: "fallback: a small business taxpayer's carryforward with no Schedule C business to deduct it",
       value: figures.carryforwardWithoutBusiness !== undefined,
@@ -110,6 +110,12 @@ function fallbacks(
       rule: "fallback: a business or farm with interest expense, the 2025 gross receipts together above $31 million, no small business answer yet",
       value: figures.small === undefined && large.length > 0,
       triggeredByFactKeys: large,
+    },
+    {
+      // 8990-F4, last so that its rule names a form filed only for a CFC: line A is its gap.
+      rule: CFC_RULE,
+      value: cfcs.length > 0,
+      triggeredByFactKeys: [],
     },
   ];
 }
@@ -181,7 +187,7 @@ export function resolve8990Info(inputs: ResolverInputs): Form8990FilingInfo {
   const carryover = [CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm];
   return {
     mustFile: { "form-8990": resolution },
-    missingInputs: { "form-8990": files ? missingAnswers(figures) : [] },
+    missingInputs: { "form-8990": files && !cfcOnly(resolution) ? missingAnswers(figures) : [] },
     form8990: files ? figures : undefined,
     form8990Cfcs: files && cfcs.length > 0 ? cfcs : undefined,
     form8990PassThrough:

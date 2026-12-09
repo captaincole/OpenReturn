@@ -82,7 +82,9 @@ export function withRentalInterestLimit<T extends Rental>(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): T[] {
-  const reached = rentals.filter(({ value }) => mayBeBusiness(value) && rentalInterestOf(value) > 0);
+  const reached = rentals.filter(
+    ({ value }) => mayBeBusiness(value) && rentalInterestOf(value) > 0,
+  );
   if (reached.length === 0) return rentals;
   const hold = returnHold(facts, joint, rentals);
   if (hold === undefined) return rentals;
