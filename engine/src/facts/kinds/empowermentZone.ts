@@ -14,12 +14,13 @@
  * S corporation is not stated here: the K-1 fact holds it.
  */
 
+import { countedWagesByFact, zoneGapOf } from "../../federal/8844/employers.js";
 import {
-  countedWagesOf,
   creditByEmployer,
   isQualifiedZoneEmployee,
   line1Of,
   line2Of,
+  waitsOnDisabilityAnswer,
 } from "../../federal/8844/lines.js";
 import { workOpportunityCreditByActivity } from "./workOpportunity.js";
 
@@ -30,7 +31,12 @@ export interface EmpowermentZoneEmployeeFactValue {
   name: string;
   /* The fact key of the business ("business.<id>") or farm ("farm.<id>") that employs the person. */
   employerKey: string;
-  /* The empowerment zone, as the instructions list it ("Fresno, CA"). */
+  /*
+   * The empowerment zone, as the instructions list it ("Fresno, CA";
+   * irs-8844-inst-2025::sec::empowerment-zones::b01, ::b02). A name not on
+   * that list (Washington, DC ended in 2011) is no zone: the employee does
+   * not qualify (federal/8844/zones.ts).
+   */
   zone: string;
   /*
    * The employee's principal residence was in the zone, and the employee
@@ -65,6 +71,38 @@ export interface EmpowermentZoneEmployeeFactValue {
    * Absent: neither.
    */
   earlyTermination?: "misconduct" | "disability";
+  /*
+   * With earlyTermination "disability": the disability ended before the 90th
+   * day. Then the employee qualifies only if the employer offered to reemploy
+   * the person (offeredReemploymentAfterDisability; qualified-zone-employees::b03;
+   * usc-26-2025::sec::s1396::d-3). Absent while the employee would otherwise
+   * qualify: the answer waits (waitingKeys).
+   */
+  disabilityEndedBefore90Days?: boolean;
+  /* After a disability that ended before the 90th day: the employer offered to reemploy the person. */
+  offeredReemploymentAfterDisability?: boolean;
+  /*
+   * The employment with this business ended before 90 days only because of a
+   * mere change in the form of the business (or an acquisition under section
+   * 381(a)): the employee stayed on in the same trade or business, the
+   * taxpayer kept a substantial interest in it, and with the days after the
+   * change the employment reached 90 days (qualified-zone-employees::b03;
+   * usc-26-2025::sec::s1396::d-3, paragraph (B)). Absent: no such change.
+   */
+  continuedAfterBusinessFormChange?: boolean;
+  /*
+   * Some of the employee's zone wages were capitalized (inventory, cost of
+   * goods sold, the basis of property) instead of deducted on Schedule C line
+   * 26 or Schedule F line 22. The credit then lowers the amount capitalized
+   * (irs-8844-inst-2025::sec::line-2::b01), which the engine does not do: a gap.
+   */
+  wagesCapitalized?: boolean;
+  /*
+   * The employer is a member of a controlled group of corporations or of
+   * businesses under common control with an employer that is not on this
+   * return (section 52(a) and (b); line-2::b01): a gap.
+   */
+  controlledGroup?: boolean;
   /*
    * Wages (section 51(c), without the FUTA dollar limit, no tips; section 127
    * educational assistance and youth training included) paid or incurred in
@@ -133,15 +171,21 @@ export interface EmpowermentZoneFigures {
   unknownEmployerKeys: string[];
   /* Employees whose work opportunity credit wages wait (waitingOnWorkOpportunity). */
   waitingKeys: string[];
+  /* Each employee fact's wages that line 1 takes, by fact key, with one $15,000 limit for each person. */
+  countedWages: Map<string, number>;
+  /* Why the engine cannot figure lines 1 and 2 (federal/8844/employers.ts); then no share lowers a wage deduction. */
+  gap?: string;
   line1: number;
   line2: number;
-  /* Line 2 split among the businesses and farms that paid the wages, by fact key; empty while an answer waits. */
+  /* Line 2 split among the businesses and farms that paid the wages, by fact key; empty while an answer waits or a gap stands. */
   creditByEmployer: Map<string, number>;
 }
 
 /*
  * The qualified employees whose workOpportunityCreditWages is not stated while
- * their employer's own employees figure a Form 5884 credit (workOpportunity.ts).
+ * the return's own employees figure a Form 5884 credit (workOpportunity.ts):
+ * the taxpayer is one employer for all of the return's businesses and farms,
+ * so a credit of any of them may use the person's wages.
  * "The $15,000 amount for any employee is reduced by the amount of wages ...
  * that are used in figuring the work opportunity credit (Form 5884)"
  * (irs-8844-inst-2025::sec::specific-instructions::b01). The two facts do not
@@ -154,8 +198,9 @@ function waitingOnWorkOpportunity(
   employees: EmpowermentZoneEmployeeFact[],
 ): string[] {
   const credits = workOpportunityCreditByActivity(facts, joint);
+  const anyCredit = [...credits.values()].some((credit) => credit > 0);
+  if (!anyCredit) return [];
   return employees
-    .filter(({ value }) => (credits.get(value.employerKey) ?? 0) > 0)
     .filter(({ value }) => value.workOpportunityCreditWages === undefined)
     .filter(({ value }) => isQualifiedZoneEmployee(value))
     .map((employee) => employee.key);
@@ -170,20 +215,31 @@ export function empowermentZoneFigures(
   const placeOf = (fact: EmpowermentZoneEmployeeFact) =>
     employerPlace(facts, fact.value.employerKey, joint);
   const employees = all.filter((fact) => placeOf(fact) === "on_return");
-  const waitingKeys = waitingOnWorkOpportunity(facts, joint, employees);
+  const unknownEmployerKeys = all
+    .filter((fact) => placeOf(fact) === "unknown")
+    .map((fact) => fact.key);
+  const waitingKeys = [
+    ...waitingOnWorkOpportunity(facts, joint, employees),
+    ...employees.filter(({ value }) => waitsOnDisabilityAnswer(value)).map(({ key }) => key),
+  ];
+  const countedWages = countedWagesByFact(employees);
+  const gap = zoneGapOf(facts, employees, countedWages, unknownEmployerKeys);
   const wagesByEmployer = new Map<string, number>();
-  for (const employee of employees) {
-    const key = employee.value.employerKey;
-    wagesByEmployer.set(key, (wagesByEmployer.get(key) ?? 0) + countedWagesOf(employee.value));
+  for (const { key, value } of employees) {
+    const wages = countedWages.get(key) ?? 0;
+    wagesByEmployer.set(value.employerKey, (wagesByEmployer.get(value.employerKey) ?? 0) + wages);
   }
-  const line1 = line1Of(employees.map((employee) => countedWagesOf(employee.value)));
+  const line1 = line1Of([...countedWages.values()]);
   const line2 = line2Of(line1);
+  const stopped = gap !== undefined || waitingKeys.length > 0;
   return {
     employees,
-    unknownEmployerKeys: all.filter((fact) => placeOf(fact) === "unknown").map((fact) => fact.key),
-    waitingKeys,
+    unknownEmployerKeys,
+    waitingKeys: [...new Set(waitingKeys)],
+    countedWages,
+    gap,
     line1,
     line2,
-    creditByEmployer: waitingKeys.length > 0 ? new Map() : creditByEmployer(line2, wagesByEmployer),
+    creditByEmployer: stopped ? new Map() : creditByEmployer(line2, wagesByEmployer),
   };
 }

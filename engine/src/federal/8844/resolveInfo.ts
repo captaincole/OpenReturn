@@ -6,14 +6,8 @@ import {
   type FarmFactValue,
 } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { unsupported, type Unsupported } from "../../types.js";
+import { unsupported } from "../../types.js";
 import type { Form8844Employer, Form8844Figures, Form8844FilingInfo } from "./filingInfo.js";
-import { countedWagesOf } from "./lines.js";
-
-const UNKNOWN_EMPLOYER_GAP =
-  "An empowerment zone employee fact names no Schedule C business or Schedule F farm of the return (employerKey), and the engine lowers the wage deduction only there (irs-8844-inst-2025::sec::line-2::b01).";
-const WAGES_ABOVE_DEDUCTION_GAP =
-  "The qualified zone wages of a business or farm are more than the wages it deducts (Schedule C line 26 or Schedule F line 22), so the line 2 credit cannot reduce that deduction (irs-8844-inst-2025::sec::line-2::b01).";
 
 /* The business or farm fact of an employer key (empowermentZoneFigures found it on the return). */
 function activityOf(inputs: ResolverInputs, key: string): BusinessFactValue | FarmFactValue {
@@ -21,27 +15,11 @@ function activityOf(inputs: ResolverInputs, key: string): BusinessFactValue | Fa
   return row?.value as BusinessFactValue | FarmFactValue;
 }
 
-/* The wages the activity deducts: Schedule C line 26 or Schedule F line 22, before the credit. */
-function deductedWagesOf(activity: BusinessFactValue | FarmFactValue): number | undefined {
-  const expenses = activity.expenses as { wages?: number; laborHired?: number } | undefined;
-  return "grossReceipts" in activity ? expenses?.wages : expenses?.laborHired;
-}
-
 function employersOf(inputs: ResolverInputs, figures: EmpowermentZoneFigures): Form8844Employer[] {
   return [...figures.creditByEmployer].map(([key, credit]) => {
     const activity = activityOf(inputs, key);
     const name = ("name" in activity && activity.name) || activity.activity;
     return { key, name, credit, passive: activity.materiallyParticipated === false };
-  });
-}
-
-/* An employer whose counted zone wages are more than the wages it deducts. */
-function wagesAboveDeduction(inputs: ResolverInputs, figures: EmpowermentZoneFigures): boolean {
-  return [...figures.creditByEmployer.keys()].some((key) => {
-    const counted = figures.employees
-      .filter((employee) => employee.value.employerKey === key)
-      .reduce((total, employee) => total + countedWagesOf(employee.value), 0);
-    return counted > (deductedWagesOf(activityOf(inputs, key)) ?? 0);
   });
 }
 
@@ -56,10 +34,10 @@ const zoneFiguresOf = (inputs: ResolverInputs) => {
 /* Lines 1 and 2 and the employers' shares, the gap that stops them, or blank while an answer waits. */
 export function form8844FiguresOf(inputs: ResolverInputs): Form8844Figures {
   const figures = zoneFiguresOf(inputs);
-  let gap: Unsupported | undefined;
-  if (figures.unknownEmployerKeys.length > 0) gap = unsupported(UNKNOWN_EMPLOYER_GAP);
-  else if (wagesAboveDeduction(inputs, figures)) gap = unsupported(WAGES_ABOVE_DEDUCTION_GAP);
-  if (gap) return { line1: gap, line2: gap, employers: [] };
+  if (figures.gap !== undefined) {
+    const gap = unsupported(figures.gap);
+    return { line1: gap, line2: gap, employers: [] };
+  }
   if (figures.waitingKeys.length > 0) return { employers: [] };
   return { line1: figures.line1, line2: figures.line2, employers: employersOf(inputs, figures) };
 }

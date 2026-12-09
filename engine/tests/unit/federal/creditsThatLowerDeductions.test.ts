@@ -298,15 +298,17 @@ describe("credits larger than the line they lower", () => {
     expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(TIP_CREDIT);
   });
 
-  it("the line does not go below 0, and no dollar is given back twice", () => {
+  // Both credits' wages are more than the line: each is a gap and lowers nothing (5884-F2, 8844-F2).
+  it("Forms 5884 and 8844 gap and lower nothing when their wages are above the line, and nothing is given back", () => {
     const facts = ALL_THREE.map((each) =>
       each.key === SALON_KEY ? { ...each, value: small } : each,
     );
     expect(evaluate(facts).value("form-5884", "0.line.2_add_lines")).toBeUndefined();
-    expect(evaluate(facts).value("schedule-c", "0.line.26")).toBe(0);
+    expect(evaluate(facts).value("form-8844", "0.line.2_multiply_1_by_20_percent")).toBeUndefined();
+    expect(evaluate(facts).value("schedule-c", "0.line.26")).toBe(4250);
     const california = inCalifornia(natti, facts);
     const run = evaluate(california.facts, california.decisions);
-    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(4250 + TIP_CREDIT);
+    expect(run.value("schedule-ca", "0.line.b3_subtractions")).toBe(TIP_CREDIT);
   });
 });
 
