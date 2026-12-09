@@ -7,6 +7,7 @@
  */
 
 import { unsupported, type Unsupported } from "../../types.js";
+import { line21OfProperty } from "../schedule-e/lines.js";
 import { form4797GapOf, rowsOverflowGap, type ActivitiesInfo } from "./activities.js";
 import { part7OverflowGap, type FieldReader } from "./allocation.js";
 import { magiWithK1Gap, type MagiGapInfo } from "./magiGap.js";
@@ -22,8 +23,10 @@ export function form8582GapOf(
   info: ActivitiesInfo & MagiGapInfo,
   reach: GapReach,
 ): Unsupported | undefined {
-  const line21 = (column: string) => read(`schedule-e.0.line.21_income_or_loss_${column}`);
-  const gap = info.passiveK1Activities?.gap ?? form4797GapOf(info) ?? rowsOverflowGap(info, line21);
+  const gap =
+    info.passiveK1Activities?.gap ??
+    form4797GapOf(info) ??
+    rowsOverflowGap(info, (_, property) => line21OfProperty(read, property));
   if (gap) return unsupported(gap);
   const magiGap = reach.readsLine6 ? magiWithK1Gap(read, info) : undefined;
   if (magiGap) return magiGap;

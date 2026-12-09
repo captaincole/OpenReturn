@@ -8,6 +8,8 @@ import { isPassiveItem } from "../passThrough/passiveActivity.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import { selfRentalState } from "../rentals/passive.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
+import { line21OfProperty } from "../schedule-e/lines.js";
+import { line22OfProperty, type PropertyLossInfo } from "../schedule-e/totals.js";
 import type { Form8960 } from "./types.js";
 
 /* irs-8960-inst-2025::sec::application-to-individuals::b01: line 14 and Who Must File. Not indexed. */
@@ -157,11 +159,12 @@ export function rentalsWithoutTradeOrBusinessAnswer(properties: RentalProperty[]
 export function nonpassiveRentalAdjustments(
   form: FormAccessor<Form8960>,
   properties: RentalProperty[],
+  info?: PropertyLossInfo,
 ): number[] | undefined {
   const adjustments: number[] = [];
+  const read = (fieldId: string) => form[fieldId];
   for (const property of properties) {
-    const line21 = form[`schedule-e.0.line.21_income_or_loss_${property.column}`];
-    const income = typeof line21 === "number" ? line21 : undefined;
+    const income = line21OfProperty(read, property);
     // A passive self-rental only: a nonpassive one keeps the section 162 answer.
     const state =
       property.passive === true ? selfRentalState(property.value, income) : "not_self_rental";
@@ -179,7 +182,10 @@ export function nonpassiveRentalAdjustments(
       adjustments.push(0 - income);
       continue;
     }
-    const loss = form[`schedule-e.0.line.22_deductible_loss_${property.column}`];
+    const loss =
+      info !== undefined
+        ? line22OfProperty(read, info, property)
+        : form[`schedule-e.0.line.22_deductible_loss_${property.column}`];
     if (typeof loss !== "number") return undefined;
     adjustments.push(loss);
   }

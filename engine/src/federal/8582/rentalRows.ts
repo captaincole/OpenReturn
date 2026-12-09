@@ -48,10 +48,7 @@ export function passiveRentalsOf(inputs: ResolverInputs): PassiveRentals | undef
       filingStatus,
       livedApartFromSpouseAllYear: livedApart,
     },
-    (column) => {
-      const property = columns.properties?.find((entry) => entry.column === column);
-      return property && line21Amount(property.value);
-    },
+    (_, property) => line21Amount(property.value),
   );
   if (parts?.part4 && parts.part5) return { ...parts, waitingKeys: [] };
   const livedApartKey =

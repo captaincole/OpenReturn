@@ -159,8 +159,8 @@ export type ActivitiesInfo = Pick<
   | "form4797Activities"
 >;
 
-/* Schedule E line 21 for a column: signed whole dollars; not a number while blocked. */
-export type Line21Reader = (column: PropertyColumn) => unknown;
+/* Schedule E line 21 for a property: signed whole dollars; not a number while blocked. */
+export type Line21Reader = (column: PropertyColumn, property: RentalProperty) => unknown;
 
 /* Where the current year amounts (columns (a)–(b)) and the prior-year loss (column (c)) go. */
 export interface Placement {
@@ -318,7 +318,7 @@ function collectRows(info: ActivitiesInfo, line21: Line21Reader) {
   const rows: PassiveActivities = { part4: [], part5: [] };
   const waiting = new Set<ActivityPart>();
   for (const property of info.rentalProperties ?? []) {
-    const net = numberOrBlank(line21(property.column));
+    const net = numberOrBlank(line21(property.column, property));
     const placement = placementOf(property, info, net);
     if (placement === null) continue;
     if (typeof placement === "string" || net === undefined) {
@@ -373,16 +373,19 @@ export function passiveActivities(
 }
 
 /*
- * One Schedule E column's loss on the form: columns (b) and (c) of its Part IV
- * and Part V rows (a prior-year loss can sit in Part V), less a Form 4797 loss,
- * which Form 4797 reports. Undefined when the column has no row: it is not a
- * passive activity on Form 8582.
+ * One Schedule E property's loss on the form: columns (b) and (c) of its Part
+ * IV and Part V rows (a prior-year loss can sit in Part V), less a Form 4797
+ * loss, which Form 4797 reports. Undefined when the property has no row: it is
+ * not a passive activity on Form 8582. Matches by factKey (or column for unit
+ * tests with a single copy).
  */
 export function activityLoss(
   activities: PassiveActivities,
-  column: PropertyColumn,
+  identifier: string,
 ): number | undefined {
-  const own = [...activities.part4, ...activities.part5].filter((row) => row.column === column);
+  const own = [...activities.part4, ...activities.part5].filter(
+    (row) => row.factKey === identifier || row.column === identifier,
+  );
   return own.length === 0
     ? undefined
     : sum(...own.map((row) => scheduleLoss(row) + row.priorUnallowedLoss));

@@ -9,6 +9,8 @@ import { atLeast, numberOrBlank, sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import type { Form4684FilingInfo } from "../4684/filingInfo.js";
 import { scheduleOneLine4FromForm4684 } from "../4684/receivers.js";
+import { line21OfProperty } from "../schedule-e/lines.js";
+import { line22OfProperty, type PropertyLossInfo } from "../schedule-e/totals.js";
 import type { NonbusinessColumn } from "./classify.js";
 import type { Form461Figures, Form461FilingInfo } from "./filingInfo.js";
 import { capitalAdjustment, type PartIAmounts } from "./lines.js";
@@ -94,9 +96,20 @@ export function partIAmounts(form: Read, info: Info): PartIAmounts | undefined {
  * line 22 for a rental, the line 21 loss for a portfolio royalty, which is
  * not a passive activity (the Schedule E line 25 rule, schedule-e/totals.ts).
  */
-function columnAmounts(form: Read, entry: NonbusinessColumn) {
-  const net = numberOrBlank(form[`schedule-e.0.line.21_income_or_loss_${entry.column}`]) ?? 0;
-  const line22 = numberOrBlank(form[`schedule-e.0.line.22_deductible_loss_${entry.column}`]);
+function columnAmounts(form: Read, entry: NonbusinessColumn, info?: PropertyLossInfo) {
+  const property =
+    entry.factKey !== undefined
+      ? info?.rentalProperties?.find((item) => item.factKey === entry.factKey)
+      : undefined;
+  const read = (fieldId: string) => form[fieldId];
+  const net =
+    (property
+      ? line21OfProperty(read, property)
+      : numberOrBlank(form[`schedule-e.0.line.21_income_or_loss_${entry.column}`])) ?? 0;
+  const line22 =
+    property && info
+      ? line22OfProperty(read, info, property)
+      : numberOrBlank(form[`schedule-e.0.line.22_deductible_loss_${entry.column}`]);
   const loss = entry.royalty ? atLeast(0, 0 - net) : (line22 ?? 0);
   return { income: atLeast(0, net), loss };
 }
@@ -106,14 +119,14 @@ function columnAmounts(form: Read, entry: NonbusinessColumn) {
  * for line 26, which settles every column's line 21 and line 22 (a blank
  * line 22 then means no loss is allowed).
  */
-export function nonbusinessColumns(form: Read, figures: Form461Figures) {
+export function nonbusinessColumns(form: Read, figures: Form461Figures, info?: PropertyLossInfo) {
   const columns = figures.nonbusinessColumns;
   if (columns === undefined) return undefined;
   if (columns.length === 0) return { income: 0, losses: 0 };
   if (numberOrBlank(form["schedule-e.0.line.26_total_income_or_loss"]) === undefined) {
     return undefined;
   }
-  const amounts = columns.map((entry) => columnAmounts(form, entry));
+  const amounts = columns.map((entry) => columnAmounts(form, entry, info));
   return {
     income: sum(...amounts.map((amount) => amount.income)),
     losses: sum(...amounts.map((amount) => amount.loss)),
@@ -123,12 +136,12 @@ export function nonbusinessColumns(form: Read, figures: Form461Figures) {
 /* Lines 10 and 11 as positive amounts; undefined while an answer or a line waits. */
 export function partIIAmounts(
   form: Read,
-  info: Info,
+  info: Info & PropertyLossInfo,
   partI: PartIAmounts,
 ): { line10: number; line11: number } | undefined {
   const figures = info.form461;
   if (figures === undefined || figures.k1Nonbusiness === undefined) return undefined;
-  const columns = nonbusinessColumns(form, figures);
+  const columns = nonbusinessColumns(form, figures, info);
   if (columns === undefined) return undefined;
   const capital = capitalAdjustment(partI.line3, figures.businessCapitalGain);
   return {

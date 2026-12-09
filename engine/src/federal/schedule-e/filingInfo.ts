@@ -7,13 +7,15 @@ import type { PassiveK1Activities } from "../8582/activities.js";
 import type { PassThroughEntity } from "../passThrough/items.js";
 import type { LimitContext } from "../passThrough/limits.js";
 
-/* Part I has three columns; a fourth property needs a second Schedule E (not modeled). */
+/* Part I has three columns per copy; more than three properties spill onto additional copies of page 1. */
 export type PropertyColumn = "a" | "b" | "c";
 
-/* One rental or royalty property on this return: a column of Part I. */
+/* One rental or royalty property on this return: a column on one Part I copy. */
 export interface RentalProperty {
   factKey: string;
   column: PropertyColumn;
+  /* Zero-based Schedule E Part I copy index (0 for the first three properties, 1 for 4–6, etc.); 0 when absent. */
+  copyIndex?: number;
   value: RentalFactValue;
   /* Form 8582: a passive activity; undefined while an answer is missing. */
   passive?: boolean;
@@ -33,10 +35,12 @@ export interface ScheduleEFilingInfo
       Form4835FilingInfo,
       "farmRentalInUse" | "farmRentalNet" | "farmRentalGross" | "farmRentalLine43"
     > {
-  /* Part I columns A–C, in fact order; undefined with no property. */
+  /* All Part I properties across copies, in fact order; undefined with no property. */
   rentalProperties?: RentalProperty[];
-  /* More properties than Part I's three columns. */
+  /* Deprecated: always false now that >3 properties spill onto additional Part I copies. */
   rentalPropertiesOverflow?: boolean;
+  /* The Schedule E copy being rendered; 0 (the primary copy holding totals and Parts II–V) when absent. */
+  scheduleECopyIndex?: number;
   /* Line A. */
   rentalPaymentsRequire1099?: boolean;
   /* Line B. */

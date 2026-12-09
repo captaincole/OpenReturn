@@ -17,8 +17,10 @@ import { unmodeled } from "../8582/activities.js";
 import type { Form8814Totals } from "../8814/filingInfo.js";
 import { selfRentalState } from "../rentals/passive.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
+import { line21OfProperty, totalExpenses } from "../schedule-e/lines.js";
 import { passThroughGaps, type PassThroughInfo } from "../schedule-e/partII.js";
 import { partIIIEntities } from "../schedule-e/partIII.js";
+import { line22OfProperty, type PropertyLossInfo } from "../schedule-e/totals.js";
 import type { Worksheet1 } from "./credit.js";
 import {
   combined,
@@ -115,8 +117,13 @@ export function incomeMayBeNonpassive(
   return line21 > 0 && (value.disposedOfEntirely === true || unmodeled(value, line21));
 }
 
-const column = (form: Lines, line: string, property: RentalProperty) =>
-  form[`schedule-e.0.line.${line}_${property.column}`];
+const line21 = (form: Lines, property: RentalProperty) =>
+  line21OfProperty((fieldId) => form[fieldId], property);
+
+const line20 = (form: Lines, property: RentalProperty) =>
+  (property.copyIndex ?? 0) === 0
+    ? form[`schedule-e.0.line.20_total_expenses_${property.column}`]
+    : totalExpenses(property.value);
 
 /*
  * A self-rental's net income is nonpassive (irs-pub-925-2025::sec::rental-of-property-to::b01):
@@ -124,15 +131,15 @@ const column = (form: Lines, line: string, property: RentalProperty) =>
  * Schedule E line 22 does; a net loss counts as any passive rental's.
  */
 const selfRental = (form: Lines, property: RentalProperty) =>
-  selfRentalState(property.value, numberOrBlank(column(form, "21_income_or_loss", property)));
+  selfRentalState(property.value, line21(form, property));
 
 /*
  * A passive rental's amount on Schedule E line 26: line 21's income less the
  * line 22 loss (a positive amount, blank when none).
  */
-const onLine26 = (form: Lines, property: RentalProperty) =>
-  atLeast(0, column(form, "21_income_or_loss", property)) -
-  sum(column(form, "22_deductible_loss", property));
+const onLine26 = (form: Lines, info: Worksheet1Info & PropertyLossInfo, property: RentalProperty) =>
+  atLeast(0, line21(form, property)) -
+  sum(line22OfProperty((fieldId) => form[fieldId], info, property));
 
 /*
  * Line 14 from lines 1–3 and 7 (Step 2's sum less line 6's Form 4797 gain:
@@ -168,11 +175,7 @@ function rentalWorksheet1(
     return { kind: "unsupported", reason: ROYALTIES_WITH_RENTS_GAP };
   }
   const recharacterized = properties.some((property) =>
-    incomeMayBeNonpassive(
-      property.value,
-      property.passive,
-      numberOrBlank(column(form, "21_income_or_loss", property)),
-    ),
+    incomeMayBeNonpassive(property.value, property.passive, line21(form, property)),
   );
   if (recharacterized) return { kind: "unsupported", reason: RECHARACTERIZED_INCOME_GAP };
   const line26 = numberOrBlank(form["schedule-e.0.line.26_total_income_or_loss"]);
@@ -180,9 +183,7 @@ function rentalWorksheet1(
   if (line26 === undefined || rentals.some((property) => property.passive === undefined)) {
     return { kind: "waiting" };
   }
-  const line9 = sum(
-    ...properties.filter(isRoyalty).map((property) => column(form, "20_total_expenses", property)),
-  );
+  const line9 = sum(...properties.filter(isRoyalty).map((property) => line20(form, property)));
   const line10 = atLeast(0, sum(form["schedule-e.0.line.23b_total_royalties"]) - line9);
   const passive = rentals.filter((property) => property.passive === true);
   const states = passive.map((property) => selfRental(form, property));
@@ -190,7 +191,7 @@ function rentalWorksheet1(
   const counted = passive.filter((_, index) => states[index] !== "recharacterized");
   const line13 = atLeast(
     0,
-    sum(...counted.map((property) => onLine26(form, property)), k1s.amount, otherPassive),
+    sum(...counted.map((property) => onLine26(form, info, property)), k1s.amount, otherPassive),
   );
   return { kind: "line14", amount: sum(lines1To7, line10, line13) };
 }

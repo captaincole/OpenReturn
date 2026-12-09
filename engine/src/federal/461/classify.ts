@@ -16,6 +16,7 @@ import type { PropertyColumn, RentalProperty } from "../schedule-e/filingInfo.js
 
 /* A Schedule E Part I column whose amount is not from a trade or business. */
 export interface NonbusinessColumn {
+  factKey?: string;
   column: PropertyColumn;
   royalty: boolean;
 }
@@ -61,6 +62,7 @@ export function sortProperties(
     value: properties
       .filter((property) => propertyIsBusiness(property) === false)
       .map((property) => ({
+        factKey: property.factKey,
         column: property.column,
         royalty: property.value.propertyType === "royalties",
       })),

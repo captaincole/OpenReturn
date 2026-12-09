@@ -1,8 +1,9 @@
 /*
- * Schedule E Part I's columns from the facts: the first three rental or royalty
- * properties on this return, each with its passive answer. Schedule E's
- * resolver and the K-1 passive limit (passThrough/receipts.ts) read the same
- * list, so Form 8582's rows are the same in both.
+ * Schedule E Part I's columns from the facts: every rental or royalty property
+ * on this return, grouped three per copy (columns A–C on copy 0, 1, …), each
+ * with its passive answer. Schedule E's resolver and the K-1 passive limit
+ * (passThrough/receipts.ts) read the same list, so Form 8582's rows are the
+ * same in both.
  */
 
 import { RENTAL_KEYS, rentalsOnReturn, type RentalFactValue } from "../../facts/index.js";
@@ -13,18 +14,41 @@ import { ITEMIZE_KEY } from "../8829/deductionChoice.js";
 import { withDeclinedRefuelingGap } from "../8911/declined.js";
 import { dwellingUseOf } from "../rentals/dwellingUse.js";
 import { booleanFact, isPassiveActivity, spousePropertiesOnReturn } from "../rentals/passive.js";
-import type { PropertyColumn, RentalProperty } from "./filingInfo.js";
+import type { PropertyColumn, RentalProperty, ScheduleEFilingInfo } from "./filingInfo.js";
 import type { WithDeductionChoice } from "./personalUse.js";
 
 export const PROPERTY_COLUMNS: PropertyColumn[] = ["a", "b", "c"];
 
 export interface RentalColumns {
-  /* Columns A to C, in fact order; undefined with no property. */
+  /* Every rental or royalty property across all copies, in fact order; undefined with no property. */
   properties?: RentalProperty[];
-  /* More properties than the three columns. */
+  /* Always false now that >3 properties spill onto additional Part I copies. */
   overflow: boolean;
-  /* Every property fact on this return, the ones past the columns included. */
+  /* Every property fact key on this return. */
   keys: string[];
+}
+
+/* True on copy 0 (the primary copy holding lines A, B, 23a–26 and Parts II–V). */
+export function isPrimaryScheduleECopy(
+  info: Pick<ScheduleEFilingInfo, "scheduleECopyIndex">,
+): boolean {
+  return (info.scheduleECopyIndex ?? 0) === 0;
+}
+
+/* The up to three properties printed on the current Schedule E copy. */
+export function propertiesOnCopy(
+  info: Pick<ScheduleEFilingInfo, "rentalProperties" | "scheduleECopyIndex">,
+): RentalProperty[] {
+  const copy = info.scheduleECopyIndex ?? 0;
+  return (info.rentalProperties ?? []).filter((property) => (property.copyIndex ?? 0) === copy);
+}
+
+/* The property in column A, B or C of the current Schedule E copy. */
+export function propertyInCopy(
+  info: Pick<ScheduleEFilingInfo, "rentalProperties" | "scheduleECopyIndex">,
+  column: PropertyColumn,
+): RentalProperty | undefined {
+  return propertiesOnCopy(info).find((property) => property.column === column);
 }
 
 /*
@@ -70,6 +94,12 @@ export function qualifiedJointVentureBox(
 export const qualifiedJointVentureOpen = (property: RentalFactValue, status: string | undefined) =>
   property.propertyType !== "royalties" && qualifiedJointVentureBox(property, status) === undefined;
 
+export function copyCountForProperties(propertyCount: number): number {
+  const perCopy = PROPERTY_COLUMNS.length;
+  const remainder = propertyCount % perCopy;
+  return Math.max(1, (propertyCount - remainder) / perCopy + (remainder > 0 ? 1 : 0));
+}
+
 export function rentalColumnsOf(inputs: ResolverInputs): RentalColumns {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   // MANUAL EDIT: a Form 7205 deduction, Form 3115 adjustment, or Form 8911 basis cut the decision keeps off the return is a gap (7205/declined.ts, 3115/declined.ts, 8911/declined.ts).
@@ -84,17 +114,22 @@ export function rentalColumnsOf(inputs: ResolverInputs): RentalColumns {
     inputs,
   );
   const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));
+  const perCopy = PROPERTY_COLUMNS.length;
   return {
     properties:
       properties.length > 0
-        ? properties.slice(0, PROPERTY_COLUMNS.length).map((property, index) => ({
-            factKey: property.key,
-            column: PROPERTY_COLUMNS[index],
-            value: property.value,
-            passive: isPassiveActivity(property.value, professional),
-          }))
+        ? properties.map((property, index) => {
+            const slot = index % perCopy;
+            return {
+              factKey: property.key,
+              column: PROPERTY_COLUMNS[slot],
+              copyIndex: (index - slot) / perCopy,
+              value: property.value,
+              passive: isPassiveActivity(property.value, professional),
+            };
+          })
         : undefined,
-    overflow: properties.length > PROPERTY_COLUMNS.length,
+    overflow: false,
     keys: properties.map((property) => property.key),
   };
 }

@@ -32,9 +32,6 @@ import type { Form8582FilingInfo } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8582";
 
-/* Schedule E Part I has three columns; Form 8582 reads no property past them. */
-const SCHEDULE_E_COLUMNS = 3;
-
 /* A missing passive answer that is on the property, not the return's professional answer. */
 function passiveAnswerOnProperty(
   value: RentalFactValue,
@@ -58,28 +55,28 @@ function undecidedKeys(
   realEstateProfessional: boolean | undefined,
   linkedSaleKeys: ReadonlySet<string>,
 ): string[] {
-  const onSchedule = properties.slice(0, SCHEDULE_E_COLUMNS).filter((property) => {
-    /*
-     * A completely disposed rental linked to a Form 4797 sale may have an
-     * overall gain at evaluation time and appear on Form 8582 Part IV/V, so
-     * check its non-disposition placement answers now.
-     */
-    const checkValue =
-      property.value.disposedOfEntirely === true && linkedSaleKeys.has(property.key)
-        ? { ...property.value, disposedOfEntirely: false }
-        : property.value;
-    const placement = placementOf(
-      { factKey: property.key, value: checkValue, passive: property.passive },
-      info,
-      netIncomeOrLoss(property.value),
-    );
-    if (placement === "property") return true;
-    return (
-      placement === "passive" && passiveAnswerOnProperty(property.value, realEstateProfessional)
-    );
-  });
-  const pastColumns = properties.slice(SCHEDULE_E_COLUMNS);
-  return [...onSchedule, ...pastColumns].map((property) => property.key);
+  return properties
+    .filter((property) => {
+      /*
+       * A completely disposed rental linked to a Form 4797 sale may have an
+       * overall gain at evaluation time and appear on Form 8582 Part IV/V, so
+       * check its non-disposition placement answers now.
+       */
+      const checkValue =
+        property.value.disposedOfEntirely === true && linkedSaleKeys.has(property.key)
+          ? { ...property.value, disposedOfEntirely: false }
+          : property.value;
+      const placement = placementOf(
+        { factKey: property.key, value: checkValue, passive: property.passive },
+        info,
+        netIncomeOrLoss(property.value),
+      );
+      if (placement === "property") return true;
+      return (
+        placement === "passive" && passiveAnswerOnProperty(property.value, realEstateProfessional)
+      );
+    })
+    .map((property) => property.key);
 }
 
 /* The K-1 Part V rows, as Schedule E's resolver puts them in the info. */

@@ -18,10 +18,7 @@ export const PART_9_PAGES: readonly number[] = [2];
 /* One copy for each Part IX activity, at least one. */
 export function form8582CopyCount(info: ActivitiesInfo | undefined): number {
   if (info === undefined || info.passiveK1Activities?.gap) return 1;
-  const activities = passiveActivities(info, (column) => {
-    const property = info.rentalProperties?.find((entry) => entry.column === column);
-    return property && line21Amount(property.value);
-  });
+  const activities = passiveActivities(info, (_, property) => line21Amount(property.value));
   if (!activities) return 1;
   // Part II needs line 6, a gap with a Form 4797 amount (magiGap.ts): Part IX is that gap on one copy.
   if (sum(...activities.part4.map(overallOf)) < 0) return 1;

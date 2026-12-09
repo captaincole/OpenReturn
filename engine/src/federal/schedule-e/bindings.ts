@@ -6,7 +6,12 @@ import { defineForm } from "../../defineForm.js";
 import type { RentalFactValue, RentalPropertyType } from "../../facts/index.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
-import { qualifiedJointVentureBox } from "./columns.js";
+import {
+  isPrimaryScheduleECopy,
+  propertiesOnCopy,
+  propertyInCopy,
+  qualifiedJointVentureBox,
+} from "./columns.js";
 import { farmRentalBindings } from "./farmRental.js";
 import type { PropertyColumn, ScheduleEFilingInfo } from "./filingInfo.js";
 import { otherExpenseDescription, partIColumnBindings } from "./lines.js";
@@ -27,9 +32,9 @@ const PROPERTY_TYPE_CODE: Record<RentalPropertyType, string> = {
   other: "8",
 };
 
-/* The property in column A, B or C of Part I. */
+/* The property in column A, B or C of Part I on the current copy. */
 function propertyIn(info: ScheduleEFilingInfo, column: PropertyColumn) {
-  return info.rentalProperties?.find((property) => property.column === column)?.value;
+  return propertyInCopy(info, column)?.value;
 }
 
 // Lines 1a and 2 are for rental real estate only; a royalty (code 6) leaves them blank.
@@ -60,9 +65,9 @@ function qjv(info: ScheduleEFilingInfo, column: PropertyColumn) {
   return property && qualifiedJointVentureBox(property, info.filingStatus);
 }
 
-// One "8 Other (describe)" box serves all three columns; several are labeled by column.
+// One "8 Other (describe)" box serves all three columns on this copy; several are labeled by column.
 function otherDescription(info: ScheduleEFilingInfo) {
-  const others = (info.rentalProperties ?? []).filter(
+  const others = propertiesOnCopy(info).filter(
     (property) => property.value.propertyType === "other",
   );
   if (others.some((property) => !property.value.otherTypeDescription)) return undefined;
@@ -79,13 +84,20 @@ export function register(): void {
       "0.header.name": (_, info) => namesOnReturn(info),
       // A joint return shows the SSN listed first on Form 1040, the taxpayer's.
       "0.header.ssn": (_, info) => info.taxpayerSSN,
-      "0.line.a_payments_require_1099_yes": (_, info) => yes(info.rentalPaymentsRequire1099),
-      "0.line.a_payments_require_1099_no": (_, info) => no(info.rentalPaymentsRequire1099),
+      // Lines A and B are answered only on the primary Schedule E (copy 0).
+      "0.line.a_payments_require_1099_yes": (_, info) =>
+        isPrimaryScheduleECopy(info) ? yes(info.rentalPaymentsRequire1099) : undefined,
+      "0.line.a_payments_require_1099_no": (_, info) =>
+        isPrimaryScheduleECopy(info) ? no(info.rentalPaymentsRequire1099) : undefined,
       // Line B is asked only after a Yes on line A.
       "0.line.b_filed_1099_yes": (_, info) =>
-        info.rentalPaymentsRequire1099 === true ? yes(info.rentalFiled1099s) : undefined,
+        isPrimaryScheduleECopy(info) && info.rentalPaymentsRequire1099 === true
+          ? yes(info.rentalFiled1099s)
+          : undefined,
       "0.line.b_filed_1099_no": (_, info) =>
-        info.rentalPaymentsRequire1099 === true ? no(info.rentalFiled1099s) : undefined,
+        isPrimaryScheduleECopy(info) && info.rentalPaymentsRequire1099 === true
+          ? no(info.rentalFiled1099s)
+          : undefined,
       "0.line.1a_address_a": (_, info) => address(info, "a"),
       "0.line.1a_address_b": (_, info) => address(info, "b"),
       "0.line.1a_address_c": (_, info) => address(info, "c"),
