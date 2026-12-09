@@ -117,8 +117,8 @@ The form engine computes the return. The table shows how much of each form it ha
 <!-- coverage-table:start -->
 | Jurisdiction | Forms | Fields supported | Tested |
 | --- | --- | --- | --- |
-| Federal 2025 | 195 | **100%** (22,638 of 22,638) | 79.7% |
-| California 2025 | 62 | **100%** (5,774 of 5,774) | 79.2% |
+| Federal 2025 | 195 | **100%** (22,638 of 22,638) | 78.0% |
+| California 2025 | 62 | **100%** (5,774 of 5,774) | 77.5% |
 <!-- coverage-table:end -->
 
 - **Fields supported:** the share of the form fields that the engine computes. It leaves each other field blank and says so.
