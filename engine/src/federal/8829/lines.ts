@@ -49,7 +49,11 @@ export function homeOfficeActualGap(office: HomeOfficeAnswers): string | undefin
   return undefined;
 }
 
-/* The answers line 36 needs and the fact does not give yet. */
+/*
+ * The answers line 36 needs and the fact does not give yet. For an owned home,
+ * homeDepreciation === null explicitly leaves Part III blank (no depreciation
+ * claimed); undefined waits for the Part III answer.
+ */
 export function homeOfficeActualOpen(office: HomeOfficeAnswers): boolean {
   const ownerOpen =
     office.ownsHome === true &&
