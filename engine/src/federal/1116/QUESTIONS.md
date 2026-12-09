@@ -12,7 +12,7 @@ Each place where the form and its instructions do not settle a rule. The engine 
 ## 2. Taking the adjustment exception
 
 - Text: "If you qualify for the adjustment exception, you can elect not to adjust" (`irs-1116-inst-2025::sec::individuals-who-completed-a-qualified-dividends::b01`).
-- Default: a filer who qualifies takes the exception. No decision overrides it. Since law audit 1116-F5 the AMT rule of Regulations section 1.904(b)-1(b)(3) is read: a filer subject to the AMT with the exception's credit and with Form 6251 line 17 above $239,100 ($119,550 married filing separately) adjusts (decision 1116-1, `amtException.ts`).
+- Default: a filer who qualifies takes the exception unless `decisions.foreign_tax_credit.elect_adjustment_exception` is `false` (opting out runs the Worksheet for Line 18 and rate adjustments on both regular and AMT Form 1116). Since law audit 1116-F5 the AMT rule of Regulations section 1.904(b)-1(b)(3) is read: a filer subject to the AMT with the exception's credit and with Form 6251 line 17 above $239,100 ($119,550 married filing separately) adjusts (decision 1116-1, `amtException.ts`).
 - Dollars: yes. The exception can give a smaller or larger credit.
 
 ## 3. The high-taxed income test

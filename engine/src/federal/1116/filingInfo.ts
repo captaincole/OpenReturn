@@ -35,6 +35,13 @@ export interface ForeignTaxInfo {
   categories: Form1116CategoryInfo[];
   /* Part II box (k) instead of (j). */
   claimAccrued: boolean;
+  /*
+   * Decision `decisions.foreign_tax_credit.elect_adjustment_exception`: false
+   * opts out of the optional adjustment exception and completes the Worksheet
+   * for Line 18 (irs-1116-inst-2025::sec::individuals-who-completed-a-qualified-dividends::b01).
+   * Absent or true: take the exception when eligible.
+   */
+  electAdjustmentException?: boolean;
   /* Why the engine cannot figure any Form 1116 (a category it does not do, no source). */
   formGap?: string;
   /* Why a K-1's foreign taxes cannot be read (sources.ts k1ForeignTax): Schedule 3 line 1 and Form 1116 are gaps. */

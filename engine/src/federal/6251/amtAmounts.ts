@@ -80,6 +80,7 @@ function needsAmtAdjustments(
   if (status === undefined) return false;
   const limit = amtExceptionLine17Limit(status);
   const exception =
+    info.foreignTax?.electAdjustmentException !== false &&
     qualifiesForAdjustmentException(status, qdcgLine5, foreignPreferential(sources)) &&
     line17 <= limit;
   return !exception;

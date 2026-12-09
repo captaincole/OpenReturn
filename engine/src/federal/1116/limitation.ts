@@ -40,12 +40,14 @@ export function foreignPreferential(sources: ReadonlyArray<ForeignTaxSource>): n
 /*
  * Adjust or not (irs-1116-inst-2025::sec::individuals-who-completed-a-qualified-dividends::b01,
  * b02): the adjustments are required when the preferential rates lowered the
- * tax; a filer who qualifies for the adjustment exception elects not to adjust,
- * and the engine takes that election (QUESTIONS.md). Not adjusted, a Schedule D
+ * tax; a filer who qualifies for the adjustment exception may elect not to
+ * adjust, and the engine takes that election by default unless
+ * decisions.foreign_tax_credit.elect_adjustment_exception is false (QUESTIONS.md).
+ * Not adjusted, a Schedule D
  * filer's foreign gains go through Worksheet A. Adjusted, line 1a takes the
  * rate factors and line 18 is the worksheet's line 12. allowException false
- * adjusts a filer who qualifies: one subject to the AMT at the 28% rate may
- * not take the exception (amtException.ts).
+ * adjusts a filer who qualifies: either opted out by decision, or subject to
+ * the AMT at the 28% rate (amtException.ts).
  */
 export function limitationOf(
   form: Accessor,
