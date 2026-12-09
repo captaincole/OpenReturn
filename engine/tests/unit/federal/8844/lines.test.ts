@@ -66,6 +66,84 @@ describe("a qualified zone employee (empowerment-zones::b02, qualified-zone-empl
       expect(countedWagesOf(shortStay)).toBe(10000);
     },
   );
+
+  it("rejects expired Washington, DC and undesignated zones (8844-F5)", () => {
+    for (const badZone of ["Washington, DC", "Washington, D.C.", "Austin, TX", "Atlanta, GA", ""]) {
+      const invalid = employee({ zone: badZone });
+      expect(isQualifiedZoneEmployee(invalid)).toBe(false);
+      expect(countedWagesOf(invalid)).toBe(0);
+    }
+  });
+
+  it("accepts designated urban and rural zones with case/whitespace and parenthetical variants (8844-F5)", () => {
+    for (const validZone of [
+      "Fresno, CA",
+      "  fresno,   ca ",
+      "Los Angeles, CA",
+      "Los Angeles, CA (city and county)",
+      "Philadelphia, PA/Camden, NJ",
+      "Philadelphia, PA / Camden, NJ",
+      "St. Louis, MO/East St. Louis, IL",
+      "Huntington, WV/Ironton, OH",
+      "Desert Communities, CA",
+      "Desert Communities, CA (part of Riverside County)",
+      "Rio Grande Valley, TX",
+      "Rio Grande Valley, TX (parts of Cameron, Hidalgo, Starr, and Willacy Counties)",
+      "Oglala Sioux Tribe, SD (parts of Jackson and Bennett Counties and all of Shannon County)",
+      "Middle Rio Grande FUTURO Communities, TX",
+    ]) {
+      expect(isQualifiedZoneEmployee(employee({ zone: validZone }))).toBe(true);
+    }
+  });
+
+  it("disqualifies disability early termination when disability ends before day 90 without a reemployment offer (8844-F6)", () => {
+    const recoveredNoOffer = employee({
+      employedAtLeast90Days: false,
+      earlyTermination: "disability",
+      disabilityEndedBefore90Days: true,
+      zoneWages: 5000,
+    });
+    expect(isQualifiedZoneEmployee(recoveredNoOffer)).toBe(false);
+    expect(countedWagesOf(recoveredNoOffer)).toBe(0);
+
+    const recoveredDeclinedOffer = employee({
+      employedAtLeast90Days: false,
+      earlyTermination: "disability",
+      disabilityEndedBefore90Days: true,
+      offeredReemploymentAfterDisability: false,
+      zoneWages: 5000,
+    });
+    expect(isQualifiedZoneEmployee(recoveredDeclinedOffer)).toBe(false);
+    expect(countedWagesOf(recoveredDeclinedOffer)).toBe(0);
+
+    const recoveredWithOffer = employee({
+      employedAtLeast90Days: false,
+      earlyTermination: "disability",
+      disabilityEndedBefore90Days: true,
+      offeredReemploymentAfterDisability: true,
+      zoneWages: 5000,
+    });
+    expect(isQualifiedZoneEmployee(recoveredWithOffer)).toBe(true);
+    expect(countedWagesOf(recoveredWithOffer)).toBe(5000);
+  });
+
+  it("honors continuity of employment across a mere change in business form (8844-F7)", () => {
+    const continued = employee({
+      employedAtLeast90Days: false,
+      continuedAfterBusinessFormChange: true,
+      zoneWages: 8000,
+    });
+    expect(isQualifiedZoneEmployee(continued)).toBe(true);
+    expect(countedWagesOf(continued)).toBe(8000);
+
+    const notContinued = employee({
+      employedAtLeast90Days: false,
+      continuedAfterBusinessFormChange: false,
+      zoneWages: 8000,
+    });
+    expect(isQualifiedZoneEmployee(notContinued)).toBe(false);
+    expect(countedWagesOf(notContinued)).toBe(0);
+  });
 });
 
 describe("the $15,000 limit (specific-instructions::b01)", () => {

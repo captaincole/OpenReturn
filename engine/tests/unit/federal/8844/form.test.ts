@@ -8,10 +8,14 @@
 import { describe, expect, it } from "vitest";
 import {
   empowermentZoneFigures,
+  makeBusinessFactKey,
   makeEmpowermentZoneEmployeeFactKey,
   makeGeneralBusinessCreditFactKey,
   makeK1HoldingFactKey,
+  makeWorkOpportunityEmployeeFactKey,
+  type BusinessFactValue,
   type EmpowermentZoneEmployeeFactValue,
+  type WorkOpportunityEmployeeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolve3800Info } from "../../../../src/federal/3800/resolveInfo.js";
@@ -89,7 +93,8 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     return found?.ok ? found.value : undefined;
   };
   const line = (id: string) => value("form-8844", id);
-  return { files, field, value, line };
+  const missing = (formId: string) => result.forms.get(formId)?.missingInputs ?? [];
+  return { files, field, value, line, missing };
 }
 
 const LINE_1 = "0.line.1_qualified_empowerment_zone_wages";
@@ -126,13 +131,41 @@ describe("Form 8844 who files (general-instructions::b01)", () => {
     expect(run.value("schedule-c", "0.line.26")).toBe(98000);
   });
 
-  it("an explicit decision false still wins, and Form 3800 keeps the K-1 credit", () => {
+  it("an explicit decision false with Schedule C employee facts makes Form 3800 line 3 and Schedule C line 26 conflict gaps (8844-F2)", () => {
     const run = evaluate(base.facts, [
       ...base.decisions,
       decision("decisions.scope.must_file_8844", false),
     ]);
     expect(run.files("form-8844")).toBe(false);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.26"))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.28"))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.29"))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.31"))).toBe(true);
+    expect(isGap(run.field("schedule-1", "0.line.3"))).toBe(true);
+  });
+
+  it("an explicit decision false with Schedule F employee facts makes Form 3800 line 3 and Schedule F line 22 conflict gaps (8844-F2)", () => {
+    const run = evaluate(farmBase.facts, [
+      ...farmBase.decisions,
+      decision("decisions.scope.must_file_8844", false),
+    ]);
+    expect(run.files("form-8844")).toBe(false);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    expect(isGap(run.field("schedule-f", "0.line.22_labor_hired"))).toBe(true);
+    expect(isGap(run.field("schedule-f", "0.line.33_total_expenses"))).toBe(true);
+    expect(isGap(run.field("schedule-f", "0.line.34_net_farm_profit_loss"))).toBe(true);
+    expect(isGap(run.field("schedule-1", "0.line.6"))).toBe(true);
+  });
+
+  it("an explicit decision false with no employee facts (K-1 only) leaves Form 3800 and Schedule C clean (8844-F2)", () => {
+    const run = evaluate(withoutEmployees(base), [
+      ...base.decisions,
+      decision("decisions.scope.must_file_8844", false),
+    ]);
+    expect(run.files("form-8844")).toBe(false);
     expect(run.value("form-3800", PART_III_3E)).toBe(1200);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000);
   });
 });
 
@@ -165,15 +198,16 @@ describe("Form 8844 lines", () => {
     expect(run.value("form-3800", PART_III_3E)).toBe(7140);
   });
 
-  it("is a gap when an employee names no business or farm of the return", () => {
+  it("is a gap when an employee names no business or farm of the return, and suppresses the wage reduction (8844-F2)", () => {
     const run = evaluate(
       factsWith(base, { [ROSA]: { ...EMPLOYEES["rosa-ibarra"], employerKey: "business.unknown" } }),
     );
     for (const id of [LINE_1, LINE_2, LINE_4]) expect(isGap(run.field("form-8844", id))).toBe(true);
     expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000);
   });
 
-  it("is a gap when the zone wages are more than the wages the business deducts", () => {
+  it("is a gap when the zone wages are more than the wages the business deducts, and suppresses the wage reduction (8844-F2)", () => {
     const business = base.facts.find((fact) => fact.key === BUSINESS_KEY)!.value as {
       expenses: Record<string, number>;
     };
@@ -182,7 +216,161 @@ describe("Form 8844 lines", () => {
         [BUSINESS_KEY]: { ...business, expenses: { ...business.expenses, wages: 20000 } },
       }),
     );
-    expect(isGap(run.field("form-8844", LINE_1))).toBe(true);
+    for (const id of [LINE_1, LINE_2, LINE_4]) expect(isGap(run.field("form-8844", id))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(20000);
+  });
+
+  it("is a gap when the zone wages are more than Schedule F labor hired, and suppresses the farm reduction (8844-F2)", () => {
+    const farm = farmBase.facts.find((fact) => fact.key === FARM_KEY)!.value as {
+      expenses: Record<string, number>;
+    };
+    const run = evaluate(
+      factsWith(farmBase, {
+        [FARM_KEY]: { ...farm, expenses: { ...farm.expenses, laborHired: 10000 } },
+      }),
+      farmBase.decisions,
+    );
+    for (const id of [LINE_1, LINE_2, LINE_4]) expect(isGap(run.field("form-8844", id))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    // Only the stated Form 5884 credit ($2,400) reduces $10,000; Form 8844's reduction is suppressed.
+    expect(run.value("schedule-f", "0.line.22_labor_hired")).toBe(10000 - 2400);
+  });
+
+  it("is a gap when a qualified employee has wagesCapitalized true, and suppresses the wage reduction (8844-F3)", () => {
+    const run = evaluate(
+      factsWith(base, { [ROSA]: { ...EMPLOYEES["rosa-ibarra"], wagesCapitalized: true } }),
+    );
+    for (const id of [LINE_1, LINE_2, LINE_4]) expect(isGap(run.field("form-8844", id))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000);
+  });
+
+  it("ignores wagesCapitalized on an unqualified employee with 0 counted wages (8844-F3)", () => {
+    const lena = makeEmpowermentZoneEmployeeFactKey("lena-ortiz");
+    const run = evaluate(
+      factsWith(base, { [lena]: { ...EMPLOYEES["lena-ortiz"], wagesCapitalized: true } }),
+    );
+    expect(run.line(LINE_1)).toBe(28201);
+    expect(run.line(LINE_2)).toBe(5640);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000 - 5640);
+  });
+
+  it("is a gap when combined section 280C(a) credits exceed deducted wages, and suppresses Form 8844's reduction (8844-F3)", () => {
+    const business = base.facts.find((fact) => fact.key === BUSINESS_KEY)!.value as {
+      expenses: Record<string, number>;
+    };
+    // Schedule C wages $10,000; one zone employee with $10,000 ($2,000 credit) + stated Form 8994 ($9,000) = $11,000 > $10,000.
+    const oneZone = row("self_employment", ROSA, {
+      ...EMPLOYEES["rosa-ibarra"],
+      zoneWages: 10000,
+    });
+    const stated8994 = row("other", makeGeneralBusinessCreditFactKey("own-8994"), {
+      sourceForm: "8994",
+      line: "4j",
+      amount: 9000,
+      passive: false,
+      businessKey: BUSINESS_KEY,
+    });
+    const facts = [
+      ...withoutEmployees(base).map((fact) =>
+        fact.key === BUSINESS_KEY
+          ? { ...fact, value: { ...business, expenses: { ...business.expenses, wages: 10000 } } }
+          : fact,
+      ),
+      oneZone,
+      stated8994,
+    ];
+    const run = evaluate(facts);
+    for (const id of [LINE_1, LINE_2, LINE_4]) expect(isGap(run.field("form-8844", id))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    // Only the stated Form 8994 credit ($9,000) reduces $10,000; Form 8844's $2,000 reduction is suppressed.
+    expect(run.value("schedule-c", "0.line.26")).toBe(10000 - 9000);
+  });
+
+  it("is a gap when controlledGroup is true on an employee fact, and suppresses the wage reduction (8844-F4)", () => {
+    const run = evaluate(
+      factsWith(base, { [ROSA]: { ...EMPLOYEES["rosa-ibarra"], controlledGroup: true } }),
+    );
+    for (const id of [LINE_1, LINE_2, LINE_4]) expect(isGap(run.field("form-8844", id))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000);
+  });
+
+  it("is a gap when the same normalized employee spans two on-return employers under common control (8844-F4)", () => {
+    const secondKey = makeBusinessFactKey("mesa-janitorial");
+    const business = base.facts.find((fact) => fact.key === BUSINESS_KEY)!.value as BusinessFactValue;
+    const secondBusiness: BusinessFactValue = {
+      ...business,
+      name: "Mesa Janitorial LLC",
+      ein: "00-0008849",
+    };
+    const sharedEmployee = row("self_employment", makeEmpowermentZoneEmployeeFactKey("rosa-mesa"), {
+      ...EMPLOYEES["rosa-ibarra"],
+      name: "  rosa   ibarra ",
+      employerKey: secondKey,
+      zoneWages: 10000,
+    });
+    const run = evaluate([
+      ...base.facts,
+      row("self_employment", secondKey, secondBusiness),
+      sharedEmployee,
+    ]);
+    for (const id of [LINE_1, LINE_2, LINE_4]) expect(isGap(run.field("form-8844", id))).toBe(true);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000);
+  });
+
+  it("waits for workOpportunityCreditWages across all on-return employers when any claims Form 5884 (8844-F4)", () => {
+    const secondKey = makeBusinessFactKey("mesa-janitorial");
+    const business = base.facts.find((fact) => fact.key === BUSINESS_KEY)!.value as BusinessFactValue;
+    const secondBusiness: BusinessFactValue = {
+      ...business,
+      name: "Mesa Janitorial LLC",
+      ein: "00-0008849",
+    };
+    // Form 5884 is claimed on the SECOND business while Form 8844 employees work for the FIRST business.
+    const wotc = row("self_employment", makeWorkOpportunityEmployeeFactKey("other-emp"), {
+      name: "Other Worker",
+      activityKey: secondKey,
+      targetedGroup: "snap",
+      hoursWorked: 500,
+      firstYearWages: 6000,
+    } satisfies WorkOpportunityEmployeeFactValue);
+    const run = evaluate([
+      ...base.facts,
+      row("self_employment", secondKey, secondBusiness),
+      wotc,
+    ]);
+    expect(run.missing("form-8844")).toContain(ROSA);
+    expect(run.line(LINE_1)).toBeUndefined();
+    expect(run.line(LINE_4)).toBeUndefined();
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000);
+  });
+
+  it("excludes an employee in expired Washington, DC from Form 8844 and wage reduction (8844-F5)", () => {
+    const dcOnly = row("self_employment", ROSA, {
+      ...EMPLOYEES["rosa-ibarra"],
+      zone: "Washington, DC",
+      zoneWages: 15000,
+    });
+    const run = evaluate([...withoutEmployees(base), dcOnly]);
+    expect(run.files("form-8844")).toBe(false);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000);
+  });
+
+  it("honors continuedAfterBusinessFormChange on a full return (8844-F7)", () => {
+    const continuedOnly = row("self_employment", ROSA, {
+      ...EMPLOYEES["rosa-ibarra"],
+      employedAtLeast90Days: false,
+      continuedAfterBusinessFormChange: true,
+      zoneWages: 8000,
+    });
+    const run = evaluate([...withoutEmployees(base), continuedOnly]);
+    expect(run.files("form-8844")).toBe(true);
+    expect(run.line(LINE_1)).toBe(8000);
+    expect(run.line(LINE_2)).toBe(1600);
+    expect(run.value("schedule-c", "0.line.26")).toBe(98000 - 1600);
   });
 });
 
@@ -220,7 +408,7 @@ describe("Form 3800 Part III line 3 (face, line 4: report on Form 3800, Part III
     expect(run.line(LINE_4)).toBe(6840);
   });
 
-  it("keeps a stated own line 3 credit when Form 8844 does not file (no employee facts)", () => {
+  it("makes a stated own line 3 credit a gap even when Form 8844 does not file (no employee facts) (8844-F1)", () => {
     const stated = row("other", makeGeneralBusinessCreditFactKey("own-zone"), {
       sourceForm: "8844",
       line: "3",
@@ -228,6 +416,20 @@ describe("Form 3800 Part III line 3 (face, line 4: report on Form 3800, Part III
       passive: false,
     });
     const run = evaluate([...withoutEmployees(base), stated]);
+    expect(run.files("form-8844")).toBe(false);
+    expect(isGap(run.field("form-3800", PART_III_3E))).toBe(true);
+  });
+
+  it("keeps a stated pass-through line 3 credit with passThroughEin when Form 8844 does not file (8844-F1)", () => {
+    const stated = row("other", makeGeneralBusinessCreditFactKey("trust-zone"), {
+      sourceForm: "8844",
+      line: "3",
+      amount: 900,
+      passive: false,
+      passThroughEin: "00-0009999",
+    });
+    const run = evaluate([...withoutEmployees(base), stated]);
+    expect(run.files("form-8844")).toBe(false);
     expect(run.value("form-3800", PART_III_3E)).toBe(2100);
   });
 });
