@@ -13,11 +13,14 @@
 
 import { defineForm } from "../../defineForm.js";
 import { roundDollars, sum } from "../../money.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
+import { cfcReason } from "./cfc.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
 import { scheduleBindings } from "./schedules.js";
 import { factLine, figuredPartI, line13, sectionIILine, subjectFigures } from "./sectionII.js";
+import { excessInterestIncomeGap, treatedAsPaidGap, treatedAsPaidOpen } from "./statement.js";
 import type { Form8990 } from "./types.js";
 
 const positive = (amount: number) => (amount > 0 ? amount : undefined);
@@ -31,6 +34,25 @@ const given = (
   return figures === undefined ? undefined : positive(amount(figures));
 };
 
+/*
+ * Lines 1 and 5 when a rental's or farm's interest may belong on line 1
+ * (8990-F1): the gap, blank while the answers do not say, or the amount.
+ */
+const withLine1 = (info: Form8990FilingInfo, amount: () => number | Unsupported | undefined) => {
+  const held = subjectFigures(info)?.line1Gap;
+  if (held === undefined) return amount();
+  return held === "waits" ? undefined : unsupported(held);
+};
+
+/* Lines 25 and 27: lines 23 and 24 added, or line 24's gap. */
+const line25 = (info: Form8990FilingInfo) => {
+  const figures = subjectFigures(info);
+  return (
+    excessInterestIncomeGap(figures) ??
+    (figures && sum(figures.line23, figures.excessInterestIncome))
+  );
+};
+
 /* A line of the limit (lines 26 to 31): its amount, the gap, or blank while Part I waits. */
 const limitLine = (info: Form8990FilingInfo, line: "line26" | "line29" | "line30" | "line31") => {
   const partI = figuredPartI(info);
@@ -40,7 +62,8 @@ const limitLine = (info: Form8990FilingInfo, line: "line26" | "line29" | "line30
 /*
  * Lines A to D and Parts II and III. Lines A to D are for a Form 8990 that
  * relates to a foreign entity's information return (Form 5471) or a CFC group
- * (irs-8990-inst-2025::sec::specific-instructions::b01); Part II is "only
+ * (irs-8990-inst-2025::sec::specific-instructions::b01): an applicable CFC's own
+ * Form 8990 is a named gap on line A (cfc.ts); Part II is "only
  * completed by a partnership" and Part III "only completed by S corporations"
  * (irs-8990-face-2025::sec::face-part-ii, ::face-part-iii). An individual's
  * own Form 8990 leaves them blank.
@@ -72,29 +95,43 @@ const ENTITY_LINES = [
 
 const blank = Object.fromEntries(ENTITY_LINES.map((field) => [field, () => undefined]));
 
+/* Line A for an applicable CFC: its own Form 8990, a named gap (cfc.ts, 8990-F4). */
+const cfcLineA = (info: Form8990FilingInfo) =>
+  info.form8990Cfcs === undefined ? undefined : unsupported(cfcReason(info.form8990Cfcs));
+
 export function register(): void {
   defineForm<Form8990, Form8990FilingInfo>("form-8990", {
     bindings: {
       ...blank,
       ...scheduleBindings(),
+      "0.header.a_foreign_entity_name": (_, info) => cfcLineA(info),
       "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
       "0.header.identification_number": (_, info) => info.taxpayerSSN,
       // Line 1 (line-1::b01): this year's interest of the businesses, less floor plan interest.
       "0.line.1_current_year_business_interest": (_, info) =>
-        given(info, (figures) => figures.line1),
+        withLine1(info, () => given(info, (figures) => figures.line1)),
       // Line 2 (line-2::b01): last year's line 31.
-      "0.line.2_disallowed_interest_carryforwards": (_, info) =>
-        given(info, (figures) => figures.line2),
+      "0.line.2_disallowed_interest_carryforwards": (_, info) => {
+        const homeless = info.form8990?.carryforwardWithoutBusiness;
+        return homeless ? unsupported(homeless) : given(info, (figures) => figures.line2);
+      },
       // Line 3: Schedule A line 44 column (h) (part-i::b05).
       "0.line.3_partner_excess_interest_expense": (_, info) =>
-        given(info, (figures) => figures.treatedAsPaid),
+        treatedAsPaidOpen(subjectFigures(info))
+          ? undefined
+          : ((subjectFigures(info) && treatedAsPaidGap(info.form8990)) ??
+            given(info, (figures) => figures.treatedAsPaid)),
       // Line 4 (line-4::b01).
       "0.line.4_floor_plan_financing_interest": (_, info) =>
         given(info, (figures) => figures.line4),
-      "0.line.5_total_business_interest_expense": (_, info) => {
-        const figures = subjectFigures(info);
-        return figures && sum(figures.line1, figures.line2, figures.treatedAsPaid, figures.line4);
-      },
+      "0.line.5_total_business_interest_expense": (_, info) =>
+        withLine1(info, () => {
+          const figures = subjectFigures(info);
+          if (treatedAsPaidOpen(figures)) return undefined;
+          const unknown = figures && treatedAsPaidGap(figures);
+          if (unknown) return unknown;
+          return figures && sum(figures.line1, figures.line2, figures.treatedAsPaid, figures.line4);
+        }),
       "0.line.6_tentative_taxable_income": (form, info) => sectionIILine(form, info, "line6"),
       "0.line.7_nonbusiness_loss_deduction": (form, info) => sectionIILine(form, info, "line7"),
       // Line 8 (line-8::b01): all of this year's business interest is in tentative taxable income.
@@ -139,23 +176,21 @@ export function register(): void {
         given(info, (figures) => figures.line23),
       // Line 24: Schedule A line 44 (g) plus Schedule B line 46 (d).
       "1.line.24_passthrough_excess_interest_income": (_, info) =>
+        excessInterestIncomeGap(subjectFigures(info)) ??
         given(info, (figures) => figures.excessInterestIncome),
-      "1.line.25_total_business_interest_income": (_, info) => {
-        const figures = subjectFigures(info);
-        return figures && sum(figures.line23, figures.excessInterestIncome);
-      },
+      "1.line.25_total_business_interest_income": (_, info) => line25(info),
       "1.line.26_ati_times_applicable_percentage": (_, info) => limitLine(info, "line26"),
-      "1.line.27_business_interest_income": (_, info) => {
-        const figures = subjectFigures(info);
-        return figures && sum(figures.line23, figures.excessInterestIncome);
-      },
+      "1.line.27_business_interest_income": (_, info) => line25(info),
       "1.line.28_floor_plan_financing_interest": (_, info) =>
         given(info, (figures) => figures.line4),
       "1.line.29_total_interest_limitation": (_, info) => limitLine(info, "line29"),
       // Line 30: the limit's line 30, or for a partner not subject to it Schedule A line 44 (h).
       "1.line.30_allowed_interest_expense_deduction": (_, info) => {
         const figures = info.form8990;
-        if (figures?.small === true) return roundDollars(figures.treatedAsPaid);
+        if (figures?.small === true) {
+          if (treatedAsPaidOpen(figures)) return undefined;
+          return treatedAsPaidGap(figures) ?? roundDollars(figures.treatedAsPaid);
+        }
         return limitLine(info, "line30");
       },
       "1.line.31_disallowed_business_interest_expense": (_, info) => limitLine(info, "line31"),
