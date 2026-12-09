@@ -19,7 +19,7 @@ import { selfEmploymentIncome } from "../schedule-se/copies.js";
 import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
 import type { Form8959FilingInfo } from "./filingInfo.js";
 import { ADDITIONAL_MEDICARE_THRESHOLDS, SINGLE_W2_MEDICARE_WAGES_LIMIT } from "./lines.js";
-import { railroadTotals, type RailroadTotals } from "./railroad.js";
+import { isRailroadW2, railroadTotals, type RailroadTotals } from "./railroad.js";
 
 type Money = Form8959FilingInfo["w2MedicareWagesTotal"];
 
@@ -61,12 +61,34 @@ export function resolve8959Info(inputs: ResolverInputs): Form8959FilingInfo {
   return {
     mustFile: { "form-8959": resolution },
     w2MedicareWagesTotal: w2MedicareWages as Money,
-    w2MedicareTaxWithheld: sumW2Box(inputs, "box6") as Money,
+    w2MedicareTaxWithheld: sum(
+      sumW2Box(inputs, "box6"),
+      uncollectedMedicareTax(w2s.map((row) => row.value as W2FactValue)),
+    ) as Money,
     railroadCompensationTotal: railroad.compensation as Money,
     railroadAdditionalMedicareWithheld: railroad.additionalMedicareTax as Money,
     railroadCompensationGap: railroad.compensationGap,
     railroadWithholdingGap: railroad.withholdingGap,
   };
+}
+
+/*
+ * Line 19 adds "any uncollected Medicare tax on tips from Form W-2, box 12,
+ * code B, and any uncollected Medicare tax on the taxable cost of group-term
+ * life insurance over $50,000 (for former employees) from Form W-2, box 12,
+ * code N ... However, don't include any amounts reported on Form W-2, box 12,
+ * codes B and N, for uncollected RRTA Medicare tax"
+ * (irs-8959-inst-2025::sec::line-19::b01): codes B and N of every W-2 but a
+ * railroad employer's, both spouses' on a joint return.
+ */
+const UNCOLLECTED_MEDICARE_CODES = new Set(["B", "N"]);
+
+function uncollectedMedicareTax(w2s: readonly W2FactValue[]): number {
+  const entries = w2s
+    .filter((w2) => !isRailroadW2(w2))
+    .flatMap((w2) => w2.box12 ?? [])
+    .filter((entry) => UNCOLLECTED_MEDICARE_CODES.has(String(entry.code ?? "").toUpperCase()));
+  return sum(...entries.map((entry) => entry.amount));
 }
 
 interface MustFileAmounts {

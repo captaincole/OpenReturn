@@ -35,7 +35,6 @@ import { readWorkOpportunityEmployees } from "../../facts/kinds/workOpportunity.
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { qualifiedFirstYearWages, qualifiedSecondYearWages } from "../5884/lines.js";
 import { paidByCategory } from "../6765/qualifiedExpenses.js";
-import { countedWagesOf } from "../8844/lines.js";
 import { tipCreditReductions } from "../8846/figures.js";
 import { section1Of, section2Of } from "../8881/lines.js";
 import { lowSulfurDieselFigures } from "../8896/figures.js";
@@ -95,8 +94,8 @@ function otherCreditExpensesByLine(
   // Form 8844 (Empowerment Zone): counted wages (already net of Form 5884 overlap) on line 26.
   const zone = empowermentZoneFigures(facts, joint);
   if (zone.waitingKeys.length === 0) {
-    for (const { value } of zone.employees) {
-      addExpense(totals, lineKeyOf(value.employerKey, "wages"), countedWagesOf(value));
+    for (const { key, value } of zone.employees) {
+      addExpense(totals, lineKeyOf(value.employerKey, "wages"), zone.countedWages.get(key) ?? 0);
     }
   }
 

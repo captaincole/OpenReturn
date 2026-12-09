@@ -25,6 +25,16 @@ export interface CasualtyPropertyValue {
    * line 2 (irs-4684-inst-2025::sec::line-4::b01). Asked only then.
    */
   reimbursementReceived?: number;
+  /*
+   * The part of the gain (line 3 more than line 2) that is not taxed this year,
+   * 0 for none: a main-home gain excluded under section 121
+   * (irs-4684-inst-2025::sec::line-3::b03, Pub. 523); insurance for unscheduled
+   * contents of a main home in a federally declared disaster, on which "No
+   * gain is recognized" (::gains-realized-on-homes-in-disaster::b01); or gain
+   * postponed by buying replacement property (::gain-on-reimbursement::b01,
+   * Pub. 547). Line 4 takes it off. Asked only for a gain.
+   */
+  gainNotRecognized?: number;
   /* Lines 5 and 6. */
   fairMarketValueBefore: number;
   fairMarketValueAfter: number;

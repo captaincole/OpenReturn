@@ -11,15 +11,34 @@ export const MORTGAGE_KEYS = {
   /* Box 3: origination date, MM/DD/YYYY; loans from December 16, 2017 on take the $750,000 limit. */
   originationDateForm1098: "mortgage.origination_date_form_1098",
   /*
-   * Line 8b: the deductible interest not reported on a Form 1098 (a seller-financed
-   * loan, a loan from a person not in the lending business, a share of interest on
-   * another borrower's Form 1098). "Report your deductible mortgage interest on
-   * line 8b" (irs-1040sa-inst-2025::sec::line-8b::b01): the taxpayer states the
-   * amount the line prints.
+   * Line 8b: the interest paid in 2025 on home loans not reported on a Form 1098
+   * (a seller-financed loan, a loan from a person not in the lending business, a
+   * share of interest on another borrower's Form 1098). Pub. 936 Table 1 line 13
+   * counts it with the Form 1098 interest (irs-pub-936-2025::sec::line-13::b01),
+   * and the line prints its deductible part (line-8b::b01).
    */
   interestNotForm1098: "mortgage.interest_not_form_1098",
+  /*
+   * The principal of the loans whose interest is on line 8b, on January 1, 2025
+   * (or when taken out in 2025): with box 2 it says whether the debt limit applies.
+   */
+  principalNotForm1098: "mortgage.outstanding_principal_not_form_1098",
   /* Line 8c: points not reported on a Form 1098. */
   pointsNotForm1098: "mortgage.points_not_form_1098",
+  /*
+   * Pub. 936 Table 1, asked only when it applies (a debt over the limit, or a
+   * loan's proceeds not all used for the home). Each is the 2025 average balance
+   * of all such debt on the main and second home
+   * (irs-pub-936-2025::sec::part-i-qualified-loan-limit::b01).
+   * Line 1: grandfathered debt (secured on October 13, 1987).
+   */
+  averageBalanceGrandfathered: "mortgage.average_balance_grandfathered",
+  /* Line 2: home acquisition debt taken out after October 13, 1987, and before December 16, 2017. */
+  averageBalanceAcquisitionBefore2018: "mortgage.average_balance_acquisition_before_dec_16_2017",
+  /* Line 7: home acquisition debt taken out after December 15, 2017. */
+  averageBalanceAcquisitionAfter2017: "mortgage.average_balance_acquisition_after_dec_15_2017",
+  /* Line 12: every home mortgage, home equity debt included. */
+  averageBalanceAllMortgages: "mortgage.average_balance_all_mortgages",
   /*
    * The line 8 box, for the loan on the Form 1098: true when not all of its proceeds
    * were used to buy, build, or substantially improve the home

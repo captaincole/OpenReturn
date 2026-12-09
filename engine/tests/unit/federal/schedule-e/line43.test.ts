@@ -106,6 +106,7 @@ describe("line 43 with a home rental", () => {
     propertyType: "vacation_short_term",
     address: { street: "8 Lake Rd", city: "Bend", state: "OR", zip: "97701" },
     averageCustomerUseDays: 10,
+    significantPersonalServices: false,
     fairRentalDays: 300,
     personalUseDays: 40,
     rentsReceived: 20000,

@@ -156,6 +156,7 @@ describe("schedule-d-F3: a Form 4684 net gain alone files Schedule D", () => {
           costBasis: 1000,
           reimbursement: 11000,
           reimbursementReceived: 11000,
+          gainNotRecognized: 0,
           fairMarketValueBefore: 12000,
           fairMarketValueAfter: 0,
           heldMoreThanOneYear: true,

@@ -17,7 +17,7 @@ import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { totalOver } from "../8936/credit.js";
 import { form8962RepaymentWaits } from "../8962/results.js";
 import { line20From965A } from "../965-a/receivers.js";
-import { householdEmploymentTaxes, householdEmploymentTaxesWait } from "../schedule-h/results.js";
+import { householdEmploymentTaxes } from "../schedule-h/results.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import type { Schedule2FilingInfo } from "./filingInfo.js";
 import {
@@ -29,6 +29,7 @@ import {
 } from "./listLines.js";
 import { lineFourGap, ownBindings } from "./ownBindings.js";
 import type { Schedule2 } from "./types.js";
+import { otherTaxesWait } from "./waits.js";
 
 /* Blank, not 0, when every line is blank, as on the paper form. */
 const total = (...values: unknown[]): number | undefined =>
@@ -175,8 +176,9 @@ export function register(): void {
         lowIncomeHousingRecaptureTax(info),
       /*
        * MANUAL EDIT: line 17a lists Form 4255's column (r) recaptures
-       * (irs-1040-inst-2025::sec::line-17a::b01, ::identify-as-eccfr::b01). With
-       * none, Forms 8874 and 8882 are still not modeled. Line 19 is line 1d column (l).
+       * (irs-1040-inst-2025::sec::line-17a::b01, ::identify-as-eccfr::b01) and the
+       * stated Form 8882 recapture; a Form 8874 recapture is a gap (listLines.ts).
+       * Line 19 is line 1d column (l).
        */
       "1.line.17a_recapture_other_credits_description": (_, info) =>
         listTypes(line17aEntries(info)),
@@ -229,27 +231,30 @@ export function register(): void {
       // MANUAL EDIT: line 17z's types and amounts (listLines.ts).
       "1.line.17z_other_taxes_amount": (form, info) => listAmount(line17zEntries(form, info)),
       "1.line.17z_other_taxes_description": (form, info) => listTypes(line17zEntries(form, info)),
-      "1.line.18_total_additional_taxes": (form) =>
-        total(
-          form["1.line.17a_recapture_other_credits_amount"],
-          form["1.line.17b_recapture_federal_mortgage_subsidy"],
-          form["1.line.17c_additional_tax_hsa_distributions"],
-          form["1.line.17d_additional_tax_hsa_ineligible_individual"],
-          form["1.line.17e_additional_tax_archer_msa_distributions"],
-          form["1.line.17f_additional_tax_medicare_advantage_msa_distributions"],
-          form["1.line.17g_recapture_charitable_contribution_fractional_interest"],
-          form["1.line.17h_income_nonqualified_deferred_compensation_409a"],
-          form["1.line.17i_compensation_nonqualified_deferred_compensation_457a"],
-          form["1.line.17j_section_72m5_excess_benefits_tax"],
-          form["1.line.17k_golden_parachute_payments"],
-          form["1.line.17l_tax_accumulation_distribution_trusts"],
-          form["1.line.17m_excise_tax_insider_stock_compensation_expatriated_corp"],
-          form["1.line.17n_lookback_interest_section_167g_460b"],
-          form["1.line.17o_tax_non_effectively_connected_income_nonresident_alien"],
-          form["1.line.17p_interest_form8621_line16f_section_1291_fund"],
-          form["1.line.17q_interest_form8621_line24"],
-          form["1.line.17z_other_taxes_amount"],
-        ),
+      // MANUAL EDIT: blank while line 17h waits for its interest: the total would count it as 0.
+      "1.line.18_total_additional_taxes": (form, info) =>
+        info.schedule2StatedLines?.line17hWaits === true
+          ? undefined
+          : total(
+              form["1.line.17a_recapture_other_credits_amount"],
+              form["1.line.17b_recapture_federal_mortgage_subsidy"],
+              form["1.line.17c_additional_tax_hsa_distributions"],
+              form["1.line.17d_additional_tax_hsa_ineligible_individual"],
+              form["1.line.17e_additional_tax_archer_msa_distributions"],
+              form["1.line.17f_additional_tax_medicare_advantage_msa_distributions"],
+              form["1.line.17g_recapture_charitable_contribution_fractional_interest"],
+              form["1.line.17h_income_nonqualified_deferred_compensation_409a"],
+              form["1.line.17i_compensation_nonqualified_deferred_compensation_457a"],
+              form["1.line.17j_section_72m5_excess_benefits_tax"],
+              form["1.line.17k_golden_parachute_payments"],
+              form["1.line.17l_tax_accumulation_distribution_trusts"],
+              form["1.line.17m_excise_tax_insider_stock_compensation_expatriated_corp"],
+              form["1.line.17n_lookback_interest_section_167g_460b"],
+              form["1.line.17o_tax_non_effectively_connected_income_nonresident_alien"],
+              form["1.line.17p_interest_form8621_line16f_section_1291_fund"],
+              form["1.line.17q_interest_form8621_line24"],
+              form["1.line.17z_other_taxes_amount"],
+            ),
       /*
        * Blank while Schedule H's line 26 waits: the total would count it as 0.
        * Line 10 has no field in the inventory.
@@ -262,8 +267,13 @@ export function register(): void {
         const received = line20From965A(info);
         return received === "none" ? undefined : received;
       },
+      /*
+       * MANUAL EDIT: blank while Schedule H's line 26, line 14 or 15 (an
+       * installment sale's answer, installmentInterest.ts) or line 17h waits:
+       * the total would count it as 0.
+       */
       "1.line.21_total_other_taxes": (form, info) =>
-        householdEmploymentTaxesWait(form)
+        otherTaxesWait(form, info)
           ? undefined
           : (lineFourGap(info) ??
             otherTaxesGap(info) ??

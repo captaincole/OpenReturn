@@ -1,4 +1,9 @@
-import { getFarmRentalFacts, RENTAL_KEYS, type FarmRentalFact } from "../../facts/index.js";
+import {
+  BUSINESS_INTEREST_LIMIT_KEY,
+  getFarmRentalFacts,
+  RENTAL_KEYS,
+  type FarmRentalFact,
+} from "../../facts/index.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -7,6 +12,7 @@ import {
 } from "../../resolverInputs.js";
 import { resolve8582Info } from "../8582/resolveInfo.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
+import { farmRentalInterestHold } from "../rentals/interestLimit.js";
 import { booleanFact, spousePropertiesOnReturn } from "../rentals/passive.js";
 import { resolveScheduleFInfo } from "../schedule-f/resolveInfo.js";
 import { farmTotals, type FarmOutcome } from "./farmTotals.js";
@@ -115,7 +121,9 @@ function farmOutcome(
   const grossIncome = lines.waitsOnElection
     ? undefined
     : grossIncomeFromFarming(lines.line7 ?? 0, farm.value.breedingLivestockGains);
-  const expenses = partII(farm.value, grossIncome, conservationGap);
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  const interestHold = farmRentalInterestHold(farm.value, inputs.facts, joint);
+  const expenses = partII(farm.value, grossIncome, conservationGap, interestHold);
   const context = resultContext(inputs, farm);
   const result: Form4835Result | undefined = lines.waitsOnElection
     ? undefined
@@ -127,6 +135,7 @@ function farmOutcome(
     ...(farm.value.activelyParticipated === undefined || lines.waitsOnElection ? [farm.key] : []),
     ...(asksParticipation ? [farm.key] : []),
     ...answerKeys(farm, result?.waitsOn ?? []),
+    ...(interestHold?.kind === "waits" ? [BUSINESS_INTEREST_LIMIT_KEY] : []),
   ];
   return {
     copy: { form4835: printedForm(farm.value, lines, expenses, result), form4835Gap: undefined },

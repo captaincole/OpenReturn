@@ -46,13 +46,21 @@ export interface ScheduleAFilingInfo
   /** Line 5c. */
   personalPropertyTaxes?: number;
 
-  /** Line 8a: Form 1098 box 1, less Form 8396 line 3. Only one 1098 is supported. */
+  /**
+   * Line 8a: the deductible part of Form 1098 boxes 1 and 6, less Form 8396
+   * line 3. Only one 1098 is supported.
+   */
   mortgageInterestForm1098?: number;
   /**
-   * The 1098 interest is stated but line 8a cannot print it yet: the principal is
-   * over the acquisition-debt limit (Pub. 936 is not modeled) or an answer the
-   * limit needs is missing, or the line 8 box is checked for the Form 1098 loan.
-   * Lines 8e, 10 and 17 wait with it.
+   * Pub. 936 Table 1 line 14, the part of lines 8a to 8c that is deductible
+   * (homeMortgageLimit.ts): 1 within the debt limits with all proceeds used for
+   * the home; undefined while an answer the limit needs is missing.
+   */
+  mortgageLimitShare?: number;
+  /**
+   * Interest is stated but its deductible part waits: an answer the limit needs
+   * (the principal, box 3, the Table 1 balances) or the Form 8396 certificate is
+   * missing. Lines 8e, 10 and 17 wait with it.
    */
   mortgageInterestWaits?: boolean;
   /**
@@ -63,17 +71,15 @@ export interface ScheduleAFilingInfo
 
   /** Line 8's box: not all proceeds of a home mortgage went to buy, build or improve the home. */
   proceedsNotAllForHome?: boolean;
-  /** Why line 8a cannot print: the box is checked for the Form 1098 loan (Pub. 936 is not modeled). */
-  mixedUseGap?: string;
 
-  /** Line 8b. */
+  /** Line 8b: the deductible part of the interest paid on loans with no Form 1098. */
   mortgageInterestNotForm1098?: number;
   /** Next to line 8b: the seller's name, identifying number and address. */
   sellerIdentification?: string;
   /** Why the line 8b identification cannot print: another borrower's Form 1098 needs a statement. */
   sharedForm1098Gap?: string;
 
-  /** Line 8c. */
+  /** Line 8c: the deductible part of the points with no Form 1098. */
   pointsNotForm1098?: number;
 
   /** Line 11. */

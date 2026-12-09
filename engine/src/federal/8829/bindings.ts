@@ -143,11 +143,17 @@ function operatingBindings(): Bindings {
 }
 
 const partI: Bindings = {
-  "0.header.name": (_, info) =>
-    info.taxpayerFirstName && info.taxpayerLastName
-      ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
-      : undefined,
-  "0.header.ssn": (_, info) => (info.taxpayerSSN ? SSN.format(info.taxpayerSSN) : undefined),
+  // The proprietor of this copy's business: the spouse's name and number for a spouse's business, as on its Schedule C.
+  "0.header.name": (_, info) => {
+    const spouse = businessOf(info)?.owner === "spouse";
+    const first = spouse ? info.spouseFirstName : info.taxpayerFirstName;
+    const last = spouse ? info.spouseLastName : info.taxpayerLastName;
+    return first && last ? `${first} ${last}` : undefined;
+  },
+  "0.header.ssn": (_, info) => {
+    const ssn = businessOf(info)?.owner === "spouse" ? info.spouseSSN : info.taxpayerSSN;
+    return ssn ? SSN.format(ssn) : undefined;
+  },
   "0.line.1_business_area": (_, info) => businessOf(info)?.homeOfficeActual?.businessSquareFeet,
   "0.line.2_total_home_area": (_, info) => businessOf(info)?.homeOfficeActual?.homeSquareFeet,
   "0.line.3_business_percentage": (_, info) => {

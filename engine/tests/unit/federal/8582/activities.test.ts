@@ -103,10 +103,63 @@ describe("Form 8582 Parts IV and V: a short stay (placementOf)", () => {
       null,
     ],
     ["unknown average days: undecided", stay({ materiallyParticipated: false }), "passive"],
-    ["8 days is a rental activity: Part IV", stay({ averageCustomerUseDays: 8 }), part4],
+    [
+      "8 days without significant services is a rental activity: Part IV",
+      stay({ averageCustomerUseDays: 8, significantPersonalServices: false }),
+      part4,
+    ],
+    [
+      "31 days is a rental activity whatever the services: Part IV",
+      stay({ averageCustomerUseDays: 31 }),
+      part4,
+    ],
   ] as Array<[string, RentalFactValue, Expected]>)("%s", (_, value, expected) => {
     expect(place(value)).toEqual(expected);
   });
+});
+
+/*
+ * Law audit 8582-F2: exception 1b, "30 days or less and significant personal
+ * services were provided", and exceptions 2 to 5
+ * (irs-8582-inst-2025::sec::rental-activities::b01–b05; cfr-26-2025::sec::s1.469-1t::e-3-ii-B).
+ */
+describe("8582-F2: the other rental activity exceptions (placementOf)", () => {
+  const stay = (overrides: Partial<RentalFactValue>): RentalFactValue => ({
+    ...house,
+    propertyType: "vacation_short_term",
+    averageCustomerUseDays: 10,
+    ...overrides,
+  });
+  const place = (value: RentalFactValue) =>
+    placementOf({ value, passive: isPassiveActivity(value, false) }, single, -20000);
+
+  it("a beach house, 10-day stays, daily cleaning and meals, material participation: not passive", () => {
+    const value = stay({ significantPersonalServices: true, materiallyParticipated: true });
+    expect(isPassiveActivity(value, false)).toBe(false);
+    expect(place(value)).toBeNull();
+  });
+
+  it("the same without material participation: a passive trade or business, Part V", () => {
+    expect(
+      place(stay({ significantPersonalServices: true, materiallyParticipated: false })),
+    ).toEqual(part5);
+  });
+
+  it("an average of 8 to 30 days waits for the services answer", () => {
+    expect(isPassiveActivity(stay({ materiallyParticipated: true }), false)).toBeUndefined();
+  });
+
+  it.each(["extraordinary_services", "incidental", "business_hours", "owner_capacity"] as const)(
+    "exception %s: not a rental activity, so material participation decides",
+    (exception) => {
+      const value: RentalFactValue = {
+        ...house,
+        rentalActivityException: exception,
+        materiallyParticipated: true,
+      };
+      expect(isPassiveActivity(value, false)).toBe(false);
+    },
+  );
 });
 
 describe("Form 8582 Parts IV and V: a self-rental (placementOf)", () => {

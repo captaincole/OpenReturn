@@ -28,4 +28,6 @@ export interface Form8997FilingInfo extends BaseFilingInfo {
   qofForm8949Gaps?: { shortTerm?: string; longTerm?: string };
   /* Why Form 4797 line 7 and on and Schedule D line 11 cannot be figured: a section 1231 deferral or inclusion. */
   qofSection1231Gap?: string;
+  /* Why Schedule D lines 4 and 11 cannot take Form 6781 lines 8 and 9: a deferral of section 1256 gain (code A) this year. */
+  qofSection1256Gap?: string;
 }

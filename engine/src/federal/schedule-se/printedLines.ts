@@ -15,7 +15,7 @@ import {
   type OptionalMethods,
 } from "./optionalMethods.js";
 import { line3Of, line4cOf, line5aOf } from "./partI.js";
-import { line15Of, nonfarmLineOf, taxLines, type WageAmounts } from "./taxLines.js";
+import { line15Of, nonfarmLineOf, taxLines, type TaxLines, type WageAmounts } from "./taxLines.js";
 import type { ScheduleSE } from "./types.js";
 
 /* Each line's value, unsupported(reason) for a case the engine does not handle, or absent (blank). */
@@ -112,10 +112,31 @@ function lineA(approved: boolean | undefined, line4c: unknown): true | undefined
   return (numberOrBlank(line4c) ?? 0) >= MIN_NET_EARNINGS ? true : undefined;
 }
 
+/*
+ * Lines 8a to 13 while line 8a waits (a W-2 not placed, or a railroad W-2 with
+ * no RRTA compensation entry): each is blank while the person owes the tax,
+ * so line 9 never counts the unread wages as 0. Line 11 reads line 6 alone.
+ */
+function withLine8aWait(tax: TaxLines, waits: boolean): TaxLines {
+  if (!waits || tax.line6 === undefined) return tax;
+  return {
+    ...tax,
+    line8a: undefined,
+    line8d: undefined,
+    line9: undefined,
+    line10: undefined,
+    line12: undefined,
+    line13: undefined,
+  };
+}
+
 /* Every line of one person's Schedule SE but the header. */
 export function printedLines(amounts: PartIInputs, wages: WageAmounts): ScheduleSELines {
   const part = netEarningsLines(amounts);
-  const tax = taxLines(part.line4c, part.line5a, part.line5b, wages);
+  const tax = withLine8aWait(
+    taxLines(part.line4c, part.line5a, part.line5b, wages),
+    wages.line8aWaits,
+  );
   return {
     "0.line.a_form_4361_exempt": lineA(amounts.form4361Approved, part.line4c),
     "0.line.1a": part.line1a,

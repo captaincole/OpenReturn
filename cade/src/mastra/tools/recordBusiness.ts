@@ -153,6 +153,11 @@ const homeOfficeActual: { [K in keyof HomeOfficeActual]-?: z.ZodType<HomeOfficeA
   casualtyAndDepreciationCarryover: amount
     .optional()
     .describe("Excess casualty losses and depreciation carried over (2024 Form 8829 line 44)"),
+  casualtyCarryover: amount
+    .optional()
+    .describe(
+      "The part of the line 44 carryover that is excess casualty losses, not depreciation; 0 for none. Ask when there is a carryover",
+    ),
 };
 
 export const recordBusiness = createTool({

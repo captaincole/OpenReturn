@@ -6,6 +6,7 @@
 
 import type { EmpowermentZoneEmployeeFactValue } from "../../facts/index.js";
 import { atLeast, prorateDollars, roundDollars, sum } from "../../money.js";
+import { isDesignatedZone } from "./zones.js";
 
 /*
  * "The maximum wages that may be taken into account for each employee is
@@ -18,7 +19,8 @@ export const CREDIT_RATE = 0.2;
 
 /*
  * A qualified zone employee (irs-8844-inst-2025::sec::empowerment-zones::b02,
- * qualified-zone-employees::b01 to ::b03): lives and works in the zone, is not
+ * qualified-zone-employees::b01 to ::b03): lives and works in one of the
+ * designated zones (zones.ts), is not
  * a 5% owner, a relative or dependent, or employed at an excluded business,
  * and was employed at least 90 days, unless terminated earlier for misconduct
  * or a disability.
@@ -37,14 +39,54 @@ export const CREDIT_RATE = 0.2;
  * item 9; docs/rule-decisions.md row A103.
  */
 export function isQualifiedZoneEmployee(employee: EmpowermentZoneEmployeeFactValue): boolean {
-  const ninetyDays = employee.employedAtLeast90Days || employee.earlyTermination !== undefined;
   return (
+    isDesignatedZone(employee.zone) &&
     employee.livesAndWorksInZone &&
     !employee.fivePercentOwner &&
     !employee.relatedToTaxpayer &&
     !employee.excludedBusiness &&
-    ninetyDays
+    meetsNinetyDays(employee)
   );
+}
+
+/*
+ * The 90-day test. "The 90-day requirement does not apply in the following
+ * situations. • The employee is terminated because of misconduct ... • The
+ * employee becomes disabled before the 90th day. However, if the disability
+ * ends before the 90th day, the employer must offer to reemploy the former
+ * employee" (irs-8844-inst-2025::sec::qualified-zone-employees::b03): the
+ * exception fails "if such disability is removed before the close of such
+ * period and the taxpayer fails to offer reemployment" (usc-26-2025::sec::s1396::d-3,
+ * paragraph (A)(i)). And "a mere change in the form of conducting the trade or
+ * business" (or an acquisition under section 381(a)) is not a termination when
+ * the employee stays on and the taxpayer keeps a substantial interest
+ * (qualified-zone-employees::b03; s1396::d-3, paragraph (B)), so the days after
+ * the change count.
+ */
+function meetsNinetyDays(employee: EmpowermentZoneEmployeeFactValue): boolean {
+  if (employee.employedAtLeast90Days || employee.continuedAfterBusinessFormChange === true) {
+    return true;
+  }
+  if (employee.earlyTermination === "misconduct") return true;
+  if (employee.earlyTermination !== "disability") return false;
+  const recovered = employee.disabilityEndedBefore90Days === true;
+  return !recovered || employee.offeredReemploymentAfterDisability === true;
+}
+
+/*
+ * The disability answers the 90-day test still needs: whether the disability
+ * ended before the 90th day and, if it did, whether the employer offered to
+ * reemploy the person. Only when the answer decides whether the employee counts.
+ */
+export function waitsOnDisabilityAnswer(employee: EmpowermentZoneEmployeeFactValue): boolean {
+  if (employee.earlyTermination !== "disability" || employee.employedAtLeast90Days) return false;
+  if (employee.continuedAfterBusinessFormChange === true) return false;
+  const unanswered =
+    employee.disabilityEndedBefore90Days === undefined ||
+    (employee.disabilityEndedBefore90Days === true &&
+      employee.offeredReemploymentAfterDisability === undefined);
+  const ifNotRecovered = { ...employee, disabilityEndedBefore90Days: false };
+  return unanswered && isQualifiedZoneEmployee(ifNotRecovered);
 }
 
 /*
@@ -67,10 +109,34 @@ export function wageLimitOf(workOpportunityCreditWages: number | undefined): num
  * wages were paid while the person was a zone employee.
  */
 export function countedWagesOf(employee: EmpowermentZoneEmployeeFactValue): number {
+  return countedWagesOfPerson([employee])[0];
+}
+
+/* The zone wages of one fact less its work opportunity credit wages, before the limit; 0 when not qualified. */
+function uncappedWagesOf(employee: EmpowermentZoneEmployeeFactValue): number {
   if (!isQualifiedZoneEmployee(employee)) return 0;
-  const workOpportunity = sum(employee.workOpportunityCreditWages);
-  const zoneWages = atLeast(0, atLeast(0, employee.zoneWages) - workOpportunity);
-  return Math.min(zoneWages, wageLimitOf(employee.workOpportunityCreditWages));
+  return atLeast(0, atLeast(0, employee.zoneWages) - sum(employee.workOpportunityCreditWages));
+}
+
+/*
+ * The counted wages of one person, one amount for each of the person's facts
+ * (one fact for each business or farm of the return that employs the person).
+ * The taxpayer is one employer for all of them, and "Members of a controlled
+ * group of corporations and businesses under common control are treated as a
+ * single employer in determining the credit. The members share the credit in
+ * the same proportion that they paid or incurred qualifying zone wages"
+ * (irs-8844-inst-2025::sec::line-2::b01; usc-26-2025::sec::s1397::b). So the
+ * person has one $15,000 limit, lowered by all of the person's work
+ * opportunity credit wages, and each fact keeps its share of it.
+ */
+export function countedWagesOfPerson(
+  facts: ReadonlyArray<EmpowermentZoneEmployeeFactValue>,
+): number[] {
+  const uncapped = facts.map(uncappedWagesOf);
+  const total = sum(...uncapped);
+  const limit = wageLimitOf(sum(...facts.map((each) => each.workOpportunityCreditWages)));
+  if (total <= limit) return uncapped;
+  return uncapped.map((wages) => (wages * limit) / total);
 }
 
 /* Line 1: the total of the employees' counted wages, rounded once (whole-dollar rule). */

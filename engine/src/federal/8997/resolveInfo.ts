@@ -105,6 +105,26 @@ function section1231Gap(lines: Form8997Lines): string | undefined {
 const hasSection1231 = (investments: readonly QofInvestment[]) =>
   investments.some((each) => each.value.specialGainCode === "B");
 
+/*
+ * Form 6781 lines 8 and 9: "If you are not deferring any of this amount due to
+ * an investment in a QOF, include this amount on Schedule D (Form 1040), line
+ * 4 [line 11]. If you are deferring any of this amount due to an investment in
+ * a QOF, follow the instructions in the next paragraph": a "Form 6781, Part I"
+ * row in Form 8949 Part I, box B or C, and Part II, box E or F
+ * (irs-6781-form-2025::sec::line-8::b01, ::line-9::b01). A deferral of this
+ * year's section 1256 gain is code A (irs-8997-inst-2025, part-ii). Form 8949
+ * does not print rows from other forms, so Schedule D lines 4 and 11 are a gap.
+ */
+const SECTION_1256_DEFERRAL_GAP =
+  'Section 1256 gain deferred into a QOF this year (Form 8997, code A): Form 6781 lines 8 and 9 then go on Form 8949, a "Form 6781, Part I" row in Part I (box B or C) and Part II (box E or F), not on Schedule D lines 4 and 11 (irs-6781-form-2025::sec::line-8::b01, ::line-9::b01). The engine does not print that Form 8949 row.';
+
+function section1256Gap(investments: readonly QofInvestment[]): string | undefined {
+  const deferred = investments.some(
+    (each) => each.value.specialGainCode === "A" && deferralYearOf(each.value) === TAX_YEAR,
+  );
+  return deferred ? SECTION_1256_DEFERRAL_GAP : undefined;
+}
+
 /* A fact the form cannot read holds lines 3 and 10, and line 11 too when a fact is code B. */
 function scheduleDInfo(
   investments: readonly QofInvestment[],
@@ -204,6 +224,7 @@ export function resolve8997Info(inputs: ResolverInputs): Form8997FilingInfo {
     form8997Gap: files ? gap : undefined,
     qofDisposal: qofDisposal(inputs, gap === undefined ? lines : undefined, count),
     ...scheduleDInfo(investments, lines, count > 0 ? gap : undefined),
+    qofSection1256Gap: section1256Gap(investments),
     missingInputs: {
       "form-8997": files
         ? [

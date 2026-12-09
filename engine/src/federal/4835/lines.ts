@@ -9,6 +9,7 @@ import type {
   FarmRentalFactValue,
   FarmRentalOtherExpense,
 } from "../../facts/index.js";
+import type { BusinessInterestHold } from "../../facts/kinds/business.js";
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
 
 /*
@@ -283,19 +284,22 @@ export function partII(
   farm: FarmRentalFactValue,
   grossIncome: number | undefined,
   conservationGap: string | undefined,
+  interestHold?: BusinessInterestHold,
 ): Form4835PartII | Gap {
   const otherRows = otherExpenseLines(farm.otherExpenses, farm.capitalizedCosts263A);
   if (isGap(otherRows)) return otherRows;
+  // Lines 19a and 19b under the section 163(j) limit (rentals/interestLimit.ts farmRentalInterestHold).
+  if (interestHold?.kind === "gap") return { gap: interestHold.reason };
   const stated = farm.expenses ?? {};
   const expenses = Object.fromEntries(
     Object.entries(EXPENSE_FIELDS).map(([line, field]) => [line, dollars(stated[field])]),
   ) as Record<ExpenseLine, number | undefined>;
   const claimed = sumOrBlank(stated.conservation, farm.conservationCarryover);
   const line10 = line10Of(farm, claimed, grossIncome, conservationGap);
-  // Line 31 carries line 10's gap, and waits while line 10 waits.
+  // Line 31 carries line 10's gap, and waits while line 10 or the interest limit's answers wait.
   const line31: Line<number> = isGap(line10)
     ? line10
-    : claimed !== undefined && line10 === undefined
+    : (claimed !== undefined && line10 === undefined) || interestHold?.kind === "waits"
       ? undefined
       : totalExpenses([...Object.values(expenses), line10], otherRows);
   return { expenses, line10, otherRows, line31 };

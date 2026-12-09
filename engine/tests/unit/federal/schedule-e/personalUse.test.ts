@@ -21,6 +21,7 @@ const cabin = (change: Partial<RentalFactValue>): RentalFactValue => ({
   propertyType: "vacation_short_term",
   address: ADDRESS,
   averageCustomerUseDays: 10,
+  significantPersonalServices: false,
   allInvestmentAtRisk: true,
   activeParticipation: true,
   priorYearUnallowedLoss: 0,

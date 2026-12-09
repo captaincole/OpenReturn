@@ -6,7 +6,7 @@ import {
   w2Owner,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import { isRailroadW2, railroadAmountsOf } from "../8959/railroad.js";
+import { isRailroadW2, rrtaCompensationOf } from "../8959/railroad.js";
 import type { Form4137FilingInfo, TipFiler } from "./filingInfo.js";
 import {
   allocatedTipsRow,
@@ -97,17 +97,9 @@ function rowsOf(sources: TipSource[], owner?: Owner): TipRow[] {
     .map((source) => source.row);
 }
 
-/* A railroad W-2 with no box 14 entry read as "RRTA compensation". */
-function lacksCompensation(placed: PlacedW2): boolean {
-  if (!isRailroadW2(placed.w2)) return false;
-  const amounts = railroadAmountsOf(placed.w2);
-  return "gap" in amounts && amounts.compensation === undefined;
-}
-
-/* Box 14 "RRTA compensation" of a railroad W-2; 0 for any other W-2. */
-function compensationOf(w2: W2FactValue): number {
-  return isRailroadW2(w2) ? sum(railroadAmountsOf(w2).compensation) : 0;
-}
+/* A railroad W-2 with no box 14 entry read as "RRTA compensation" (8959/railroad.ts). */
+const lacksCompensation = (placed: PlacedW2): boolean =>
+  rrtaCompensationOf(placed.w2) === undefined;
 
 /*
  * Line 8: the person's W-2 boxes 3 and 7, and railroad retirement (RRTA)
@@ -121,7 +113,7 @@ function socialSecurityWagesAndTips(w2s: PlacedW2[], owner: Owner): number | und
   if (w2s.some((w2) => w2.owner === undefined)) return undefined;
   const own = w2s.filter((w2) => w2.owner === owner);
   if (own.some(lacksCompensation)) return undefined;
-  const compensation = sum(...own.map(({ w2 }) => compensationOf(w2)));
+  const compensation = sum(...own.map(({ w2 }) => rrtaCompensationOf(w2)));
   return sum(
     ...own.flatMap(({ w2 }) => [w2.box3, w2.box7]),
     Math.min(compensation, SOCIAL_SECURITY_WAGE_BASE),
