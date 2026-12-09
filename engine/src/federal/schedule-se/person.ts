@@ -5,9 +5,10 @@
  * return "shall be the sum of the taxes computed under such chapter on the
  * separate self-employment income of each spouse"
  * (usc-26-2025::sec::s6017::text). Each person's Schedule SE takes that
- * person's Schedule C businesses (line 2), farms (line 1a), answers (church
- * employee income, Form 4361, the optional methods) and W-2 social security
- * wages (line 8a: the wage base is per person).
+ * person's Schedule C businesses (line 2), farms (line 1a), partnership K-1s
+ * (box 14 code A on line 1a or 2, partnerships.ts), answers (church employee
+ * income, Form 4361, the optional methods) and W-2 social security wages
+ * (line 8a: the wage base is per person).
  */
 
 import {
@@ -36,6 +37,7 @@ import {
   type NonfarmAmounts,
 } from "./optionalMethods.js";
 import { partILines } from "./partI.js";
+import { partnerSide, waitingKeys, type PartnerK1, type PartnerSide } from "./partnerships.js";
 
 export type Owner = "taxpayer" | "spouse";
 
@@ -73,31 +75,42 @@ const notaryBusiness = (business: Business) => business.value.notaryPublic === t
 const statutoryBusiness = (business: Business) => isStatutoryEmployeeBusiness(business.value);
 
 /*
- * Line 2: the person's businesses that Form 4361 does not exempt, other than a notary's. Line 31 is
- * their net profit; line 7, their gross income, is what the nonfarm optional
- * method reads (the form, Part II, note 4). A blank line 31 that is a
- * tentative loss (line 29 < 0) can only add a limited loss, so when the known
- * profits alone stay under $400 the answer is still no.
+ * Line 2: the person's businesses that Form 4361 does not exempt, other than a
+ * notary's, and the person's nonfarm partnership K-1s (box 14 code A). Line 31
+ * is a business's net profit; line 7, its gross income, is what the nonfarm
+ * optional method reads (the form, Part II, note 4), with a K-1's box 14 code C
+ * (irs-1040sse-inst-2025::sec::instructions-for-part-ii::b04, ::b05). A blank
+ * line 31 that is a tentative loss (line 29 < 0) can only add a limited loss,
+ * so when the known profits alone stay under $400 the answer is still no.
  */
 function line2Part(
   line2Businesses: Business[],
   profitOf: (business: Business) => number | undefined,
+  k1: PartnerSide,
 ) {
   const profits = line2Businesses.map(profitOf);
-  const known = profits.every((profit) => profit !== undefined);
-  const grossParts = line2Businesses.map((business) => scheduleCGrossIncome(business.value));
+  const k1Open = k1.waits || k1.gap !== undefined;
+  const known = profits.every((profit) => profit !== undefined) && !k1Open;
+  const grossParts = [
+    ...line2Businesses.map((business) => scheduleCGrossIncome(business.value)),
+    k1.grossIncome,
+  ];
   const sellsGoods = line2Businesses.some((business) => business.value.sellsGoods === true);
+  const any = line2Businesses.length > 0 || k1.any;
   const amounts: NonfarmAmounts = {
-    any: line2Businesses.length > 0,
-    profit: line2Businesses.length === 0 || !known ? undefined : sum(...profits),
+    any,
+    profit: !any || !known ? undefined : sum(...profits, k1.profit),
     grossIncome: grossParts.every((part) => part !== undefined) ? sum(...grossParts) : undefined,
     grossIncomeGap: sellsGoods ? NO_COST_OF_GOODS_SOLD : undefined,
   };
-  const onlyLossesUnknown = line2Businesses.every(
-    (business, index) => profits[index] !== undefined || (tentativeProfit(business.value) ?? 0) < 0,
-  );
-  const knownProfit = sum(...profits.filter((value) => value !== undefined));
-  return { amounts, known, onlyLossesUnknown, knownProfit };
+  const onlyLossesUnknown =
+    !k1Open &&
+    line2Businesses.every(
+      (business, index) =>
+        profits[index] !== undefined || (tentativeProfit(business.value) ?? 0) < 0,
+    );
+  const knownProfit = sum(...profits.filter((value) => value !== undefined), k1.profit);
+  return { amounts, known, onlyLossesUnknown, knownProfit, gap: k1.gap, k1 };
 }
 
 /*
@@ -126,8 +139,42 @@ function farmPart(inputs: ResolverInputs, owner: Owner) {
   };
 }
 
-/* The person's parts of Schedule SE from facts: the businesses, the farms, Part II and lines 1a to 6. */
-export function selfEmploymentParts(inputs: ResolverInputs, owner: Owner) {
+type FarmPart = ReturnType<typeof farmPart>;
+
+/*
+ * Line 1a's whole part: the person's farms (Schedule F line 34) and farm
+ * partnership K-1s (box 14 code A); gross farm income adds the K-1's box 14
+ * code B (irs-1040sse-inst-2025::sec::instructions-for-part-ii::b03). The farm
+ * part alone stays the Schedule F slots.
+ */
+function farmLinePart(farm: FarmPart, k1: PartnerSide) {
+  const k1Open = k1.waits || k1.gap !== undefined;
+  const any = farm.any || k1.any;
+  const scheduleF = farm.any ? farm.profit : 0;
+  const known = farm.known && !k1Open;
+  return {
+    any,
+    profit: !any || !known || scheduleF === undefined ? undefined : sum(scheduleF, k1.profit),
+    grossIncome:
+      farm.grossIncome === undefined || k1.grossIncome === undefined
+        ? undefined
+        : sum(farm.grossIncome, k1.grossIncome),
+    gap: farm.gap ?? k1.gap,
+    waits: farm.waits || k1.waits,
+    known,
+    decided: farm.decided && k1.gap === undefined,
+    crp: farm.crp,
+    keys: [...farm.keys, ...k1.k1s.map((each) => each.key)],
+    k1,
+  };
+}
+
+/* The person's parts of Schedule SE from facts: the businesses, the farms, the K-1s, Part II and lines 1a to 6. */
+export function selfEmploymentParts(
+  inputs: ResolverInputs,
+  owner: Owner,
+  k1s: ReadonlyArray<PartnerK1> = [],
+) {
   const { businesses, malformedKeys } = businessesOnReturn(inputs.facts, jointOrUnknown(inputs));
   // A statutory employee's Schedule C is never on Schedule SE (statutoryBusiness).
   const own = businesses.filter(
@@ -144,13 +191,14 @@ export function selfEmploymentParts(inputs: ResolverInputs, owner: Owner) {
   const line2Businesses = own.filter(
     (business) => !exempt.has(business.key) && !notaryBusiness(business),
   );
-  const line2 = line2Part(line2Businesses, profitOf);
+  const line2 = line2Part(line2Businesses, profitOf, partnerSide(k1s, owner, "nonfarm"));
   const farm = farmPart(inputs, owner);
-  const methods = optionalMethods(answers, farm, line2.amounts);
+  const farmLine = farmLinePart(farm, partnerSide(k1s, owner, "farm"));
+  const methods = optionalMethods(answers, farmLine, line2.amounts);
   const lines = partILines({
-    farmProfit: farm.profit,
+    farmProfit: farmLine.profit,
     crp: farm.crp,
-    any: { farm: farm.any, nonfarm: line2.amounts.any },
+    any: { farm: farmLine.any, nonfarm: line2.amounts.any },
     nonfarmProfit: line2.amounts.profit,
     churchEmployeeIncome: answers.churchEmployeeIncome,
     methods,
@@ -165,15 +213,25 @@ export function selfEmploymentParts(inputs: ResolverInputs, owner: Owner) {
     scheduleCNetProfit,
     line2,
     farm,
+    farmLine,
     methods,
     lines,
-    regularKnown: line2.known && farm.known && !optionalMethodWaits(methods),
+    regularKnown: line2.known && farmLine.known && !optionalMethodWaits(methods),
     businessesSettled: malformedKeys.length === 0 && exemptKnown,
   };
 }
 
 export type Parts = ReturnType<typeof selfEmploymentParts>;
 
-/* Whether the person has anything for Schedule SE: a business, a farm, or church employee income. */
+/* Whether the person has anything for Schedule SE: a business, a farm, a partnership K-1's box 14 code A, or church employee income. */
 export const hasSelfEmployment = (parts: Parts): boolean =>
-  parts.own.length > 0 || parts.farm.any || (parts.answers.churchEmployeeIncome ?? 0) > 0;
+  parts.own.length > 0 ||
+  parts.farmLine.any ||
+  parts.line2.k1.any ||
+  (parts.answers.churchEmployeeIncome ?? 0) > 0;
+
+/* The fact keys the person's partnership K-1s wait on (partnerships.ts). */
+export const k1WaitingKeys = (parts: Parts): string[] => [
+  ...waitingKeys(parts.line2.k1),
+  ...waitingKeys(parts.farmLine.k1),
+];
