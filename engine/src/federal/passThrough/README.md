@@ -258,8 +258,11 @@ holds the owner's estimates and nothing changes.
   has a loss the at-risk limit carried from an earlier year
   (`carriedLosses.atRisk`), goes through Form 6198 (`federal/6198/`). Part I
   takes the items that reach the stage after the basis limit (box 1 on line 1,
-  a section 1231 item on line 2b, other income on line 3, other deductions and
-  losses on line 4) and the carried losses, by item, on the lines of their
+  a capital gain or loss on line 2a, a section 1231 item on line 2b, other
+  income, portfolio income included, on line 3, other deductions and losses,
+  portfolio deductions and gifts included, on line 4) and the stated losses on
+  lines 2a to 2c, which file the form with a box 1 profit too, and the carried
+  losses, by item, on the lines of their
   kind (`carriedLosses.atRisk` has the item names of `carriedLosses.basis`). The
   owner's amounts at risk are their own fact, `at_risk.<K-1 fact key>`.
 - Each item is allowed in proportion and the rest carries with its character.

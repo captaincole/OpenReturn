@@ -25,14 +25,17 @@ import type { ScheduleDFilingInfo } from "./filingInfo.js";
 /*
  * MANUAL EDIT: lines 4 and 11 take Form 6781's line 8 − 11a + 13a and line 9 −
  * 11b + 13b (irs-6781-form-2025::sec::line-8::b01, line-9::b01,
- * line-11a::b01, line-11b::b01, line-13a::b01, line-13b::b01; 6781/plan.ts; no
- * QOF deferral is modeled), each a gap when the form has one.
+ * line-11a::b01, line-11b::b01, line-13a::b01, line-13b::b01; 6781/plan.ts),
+ * each a gap when the form has one. With section 1256 gain deferred into a
+ * QOF this year the amounts go on Form 8949 instead, a gap here
+ * (8997/resolveInfo.ts section1256Gap).
  */
 function form6781Part(
   info: ScheduleDFilingInfo,
   line: "scheduleDLine4" | "scheduleDLine11",
 ): PartAmount {
   if (info.mustFile?.["form-6781"]?.value !== true) return "none";
+  if (info.qofSection1256Gap !== undefined) return unsupported(info.qofSection1256Gap);
   return info.form6781?.[line];
 }
 

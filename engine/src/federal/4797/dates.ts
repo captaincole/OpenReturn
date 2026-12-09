@@ -3,7 +3,7 @@
  * the date parts: no rounding of money is involved.
  */
 
-import { INHERITED } from "../../facts/index.js";
+import { INHERITED, type LivestockKind } from "../../facts/index.js";
 
 interface DateParts {
   year: number;
@@ -112,4 +112,35 @@ export function printedDate(date: string): string {
   if (date === INHERITED) return INHERITED;
   const { year, month, day } = partsOf(date);
   return `${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}/${year}`;
+}
+
+/*
+ * The months an animal held for draft, breeding, dairy or sporting purposes is
+ * held before its sale is a section 1231 transaction: cattle and horses "held
+ * for 24 months or more from acquisition date", other livestock 12 months or
+ * more (irs-4797-inst-2025::sec::part-i::b01). Poultry never: "Livestock does
+ * not include poultry" (part-i::b02), and section 1231(b)(3): "Such term does
+ * not include poultry".
+ */
+const LIVESTOCK_MONTHS: Record<LivestockKind, number | undefined> = {
+  cattle_or_horse: 24,
+  other_livestock: 12,
+  poultry: undefined,
+};
+
+/*
+ * Held long enough for section 1231: more than 1 year, or an animal's months
+ * (an inherited one counts as more than 1 year). The one rule for Form 4797
+ * and every form that sends a business sale's gain to it (Form 6252 line 26).
+ */
+export function heldForSection1231Period(
+  dateAcquired: string,
+  dateSold: string,
+  animal: LivestockKind | undefined,
+): boolean {
+  if (animal === undefined) return heldMoreThanOneYear(dateAcquired, dateSold);
+  const months = LIVESTOCK_MONTHS[animal];
+  if (months === undefined) return false;
+  if (dateAcquired === INHERITED) return true;
+  return heldAtLeastMonths(dateAcquired, dateSold, months);
 }

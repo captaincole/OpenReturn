@@ -9,19 +9,18 @@ import {
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { casualtyCapitalGains, needsHoldingPeriod } from "./capitalGains.js";
 import type { Form4684FilingInfo } from "./filingInfo.js";
-import { hasGain } from "./lines.js";
+import { gainWaits } from "./lines.js";
 import { sectionBTotals, type SectionBTotals } from "./partII.js";
 import { businessEventWaits, businessPartI, ponziPartI } from "./sectionB.js";
 import { electionMissingDates, sectionDLines, type ElectingEvent } from "./sectionD.js";
 
-/* An event with a gain on line 4 needs the reimbursement received in 2025 (line-4::b01). */
+/*
+ * An event with a gain on line 4 needs the reimbursement received in 2025
+ * (line-4::b01) and the part of the gain not taxed this year (gainNotRecognized).
+ */
 function missingReceived(events: readonly CasualtyEventFact[]): string[] {
   return events
-    .filter(({ event }) =>
-      event.properties.some(
-        (property) => hasGain(property) && property.reimbursementReceived === undefined,
-      ),
-    )
+    .filter(({ event }) => event.properties.some(gainWaits))
     .map((event) => event.factKey);
 }
 

@@ -14,6 +14,7 @@ import type { FarmFactValue } from "../../facts/index.js";
 import {
   dispositionEntries,
   figureForm6198,
+  hasDispositionLoss,
   type AtRiskActivity,
   type Form6198Outcome,
 } from "../6198/figure.js";
@@ -23,10 +24,14 @@ import { partILines } from "../6198/lines.js";
 export const SCHEDULE_F_LOSS = "schedule_f_line_34";
 type Source = typeof SCHEDULE_F_LOSS;
 
-/* Form 6198 files for the farm: box 36b with a Schedule F loss or overall Part I line 5 loss (irs-6198-inst-2025::sec::who-must-file::b01). */
+/*
+ * Form 6198 files for the farm: box 36b with a Schedule F loss, a loss on lines 2a to 2c, or an overall
+ * Part I line 5 loss (irs-6198-inst-2025::sec::who-must-file::b01).
+ */
 export function farmNeedsForm6198(farm: FarmFactValue, beforeAtRisk: number | undefined): boolean {
   if (farm.allInvestmentAtRisk !== false || beforeAtRisk === undefined) return false;
-  return beforeAtRisk < 0 || partILines(farmAtRiskActivity(farm, beforeAtRisk).entries).line5 < 0;
+  if (beforeAtRisk < 0 || hasDispositionLoss(farm.atRisk)) return true;
+  return partILines(farmAtRiskActivity(farm, beforeAtRisk).entries).line5 < 0;
 }
 
 /* The farm's activity for Form 6198; factKey is the farm fact, which holds atRisk. */

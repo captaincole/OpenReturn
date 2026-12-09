@@ -73,6 +73,14 @@ export function dispositionEntries<T>(amounts: AtRiskAmounts | undefined): PartI
   );
 }
 
+/*
+ * A loss on lines 2a to 2c: the activity "incurred a loss"
+ * (irs-6198-inst-2025::sec::who-must-file::b01) even with an ordinary profit
+ * on line 1, so Form 6198 files and the limit may reduce that loss.
+ */
+export const hasDispositionLoss = (amounts: AtRiskAmounts | undefined) =>
+  dispositionEntries(amounts).some((entry) => entry.amount < 0);
+
 /* Part II and Part III as the facts give them; a Part III with its starting amount missing waits. */
 function amountsAtRisk(amounts: AtRiskAmounts | undefined) {
   const partII = amounts?.simplified ? partIILines(amounts.simplified) : undefined;
@@ -123,6 +131,14 @@ export function profitYearRecapture(
 }
 
 /*
+ * A stated loss on lines 2a to 2c (no source item) that the limit reduces.
+ * A K-1 item on those lines carries its held-back part with its kind, like any
+ * other item (passThrough/atRisk.ts).
+ */
+const reducesLossOnAnotherForm = <T>(entry: AllowedEntry<T>) =>
+  entry.source === undefined && LINE_2.includes(entry.line) && entry.carried < 0;
+
+/*
  * The activity's Form 6198. A line 5 profit allows every item in full, unless
  * the amount at risk may be below zero (profitYearRecapture). A loss waits on
  * the amounts at risk (Part II or Part III). Two cases are not modeled: an
@@ -148,7 +164,7 @@ export function figureForm6198<T>(activity: AtRiskActivity<T>): Form6198Outcome<
   }
   const line21 = deductibleLoss(partI.line5, line20);
   const entries = allocateLoss(activity.entries, line21);
-  if (entries.some((entry) => LINE_2.includes(entry.line) && entry.carried < 0)) {
+  if (entries.some(reducesLossOnAnotherForm)) {
     return {
       kind: "unsupported",
       reason: `${activity.title}: the at-risk limit reduces a loss on Form 6198 lines 2a to 2c, which the owner reports on another form; reducing it there is not modeled.`,

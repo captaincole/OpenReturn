@@ -103,6 +103,7 @@ describe("Form 4684 lines 2–9", () => {
       costBasis: 5000,
       reimbursement: 7000,
       reimbursementReceived: 7000,
+      gainNotRecognized: 0,
       fairMarketValueBefore: 9000,
       fairMarketValueAfter: 0,
     });
@@ -126,6 +127,7 @@ describe("Form 4684 lines 2–9", () => {
       costBasis: 10000,
       reimbursement: 12000,
       reimbursementReceived: received,
+      gainNotRecognized: 0,
       fairMarketValueBefore: 20000,
       fairMarketValueAfter: 0,
     });
@@ -174,6 +176,7 @@ describe("Form 4684 lines 10–12", () => {
         costBasis: 1000,
         reimbursement: 5000,
         reimbursementReceived: 5000,
+        gainNotRecognized: 0,
         fairMarketValueBefore: 6000,
         fairMarketValueAfter: 0,
       },
@@ -198,7 +201,9 @@ describe("Form 4684 lines 10–12", () => {
     // Not a qualified disaster loss: $100 whatever the gains.
     expect(line11([fire, waiting], 0)).toBe(100);
     // The known gains already reach line 10: $100 whatever the waiting line 4 adds.
-    const known = event("Theft", false, [{ ...ring, reimbursementReceived: 5000 }]);
+    const known = event("Theft", false, [
+      { ...ring, reimbursementReceived: 5000, gainNotRecognized: 0 },
+    ]);
     expect(line11([monsoon, known, waiting], 0)).toBe(100);
   });
 
@@ -251,6 +256,7 @@ describe("Form 4684 lines 13–17", () => {
       costBasis: 1000,
       reimbursement: 5000,
       reimbursementReceived: 5000,
+      gainNotRecognized: 0,
       fairMarketValueBefore: 6000,
       fairMarketValueAfter: 0,
     },

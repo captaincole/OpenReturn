@@ -74,6 +74,28 @@ export interface K1CarriedLosses {
   passive?: number;
 }
 
+/* One year of a carried ordinary loss (K1HoldingFactValue.carriedLossYears): positive amounts. */
+export interface K1CarriedLossYear {
+  year: number;
+  loss: number;
+  qualified: number;
+}
+
+const isNonNegative = (value: unknown): boolean =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+const isCarriedLossYears = (value: unknown): boolean =>
+  value === undefined ||
+  (Array.isArray(value) &&
+    value.every(
+      (entry) =>
+        typeof entry === "object" &&
+        entry !== null &&
+        Number.isInteger((entry as K1CarriedLossYear).year) &&
+        isNonNegative((entry as K1CarriedLossYear).loss) &&
+        isNonNegative((entry as K1CarriedLossYear).qualified),
+    ));
+
 /* The sources of passive net income that is treated as nonpassive (K1HoldingFactValue.netIncomeSource). */
 export const K1_NET_INCOME_SOURCES = [
   "none",
@@ -216,6 +238,14 @@ export interface K1HoldingFactValue {
    * when a carried ordinary loss is allowed this year.
    */
   carriedQualifiedBusinessLoss?: number;
+  /*
+   * The carried ordinary loss by the year it arose, the rows of the QBI Loss
+   * Tracking Worksheet: each year's loss still carried and its qualified part
+   * (0 for a year before 2018). The loss is used oldest year first
+   * (cfr-26-2025::sec::s1.199a-3::b-1-iv-A). Asked only when part of the
+   * carried loss is allowed this year and part of it is qualified.
+   */
+  carriedLossYears?: K1CarriedLossYear[];
   /*
    * The owner disposed of the entire interest this year: a sale of S corporation
    * stock (a redemption or a liquidation of all of it included) or of a
@@ -377,6 +407,7 @@ function isHolding(value: unknown): value is K1HoldingFactValue {
     (value.netIncomeSource === undefined ||
       (K1_NET_INCOME_SOURCES as ReadonlyArray<unknown>).includes(value.netIncomeSource)) &&
     isCarriedLosses(value.carriedLosses) &&
+    isCarriedLossYears(value.carriedLossYears) &&
     isPartialDisposal(value.partialDisposal)
   );
 }

@@ -231,10 +231,21 @@ describe("at-risk", () => {
     expect(notAtRisk).toEqual({ kind: "waiting", factKeys: ["at_risk.k1.s_corporation.harbor"] });
   });
 
-  it("passes a charitable contribution and a capital loss: they are not from the activity", () => {
+  it("asks the answer for a capital loss and a gift that make line 5 a loss (6198-F2, F3)", () => {
     const entity = sCorp(
       [
         { box: "8a", amount: -300 },
+        { box: "12", code: "A", amount: 200 },
+      ],
+      { materiallyParticipated: true },
+    );
+    expect(outcome(atRiskLimit, entity)?.kind).toBe("waiting");
+  });
+
+  it("does not ask it for a gift next to a box 1 profit: line 5 is a profit", () => {
+    const entity = sCorp(
+      [
+        { box: "1", amount: 5000 },
         { box: "12", code: "A", amount: 200 },
       ],
       { materiallyParticipated: true },

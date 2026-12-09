@@ -80,6 +80,13 @@ export interface HomeOfficeActual {
   operatingExpenseCarryover?: number;
   /* Line 31: excess casualty losses and depreciation carried over (2024 Form 8829 line 44). */
   casualtyAndDepreciationCarryover?: number;
+  /*
+   * The part of casualtyAndDepreciationCarryover that is excess casualty
+   * losses, 0 for none: line 35 takes the casualty part of line 33 to Form 4684
+   * line 27 (irs-8829-inst-2025::sec::line-35::b01), not line 36. Asked when the
+   * carryover is above 0.
+   */
+  casualtyCarryover?: number;
 }
 
 /* The answers of Form 8829 that the record-business tool does not take yet: daycare, an owned home, a casualty. */
@@ -166,6 +173,7 @@ export const isHomeOfficeActual = (value: unknown) =>
     isHomeExpenses(value.indirect) &&
     isAmount(value.operatingExpenseCarryover) &&
     isAmount(value.casualtyAndDepreciationCarryover) &&
+    isAmount(value.casualtyCarryover) &&
     isAmount(value.mortgageInterest) &&
     isAmount(value.realEstateTaxes) &&
     isHomeDaycare(value.daycare) &&

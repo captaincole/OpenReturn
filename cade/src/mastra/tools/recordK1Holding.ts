@@ -123,6 +123,18 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .describe(
       "The qualified (QBI) part of the carried ordinary loss: the QBI Loss Tracking Worksheet; losses from before 2018 are not qualified",
     ),
+  carriedLossYears: z
+    .array(
+      z.object({
+        year: z.number().int().describe("The year the loss arose"),
+        loss: amount.describe("That year's loss still carried"),
+        qualified: amount.describe("Its qualified (QBI) part; 0 for a year before 2018"),
+      }),
+    )
+    .optional()
+    .describe(
+      "The carried ordinary loss by year, from the QBI Loss Tracking Worksheet. Ask only when the engine asks: part of the carried loss is allowed and part of it is qualified",
+    ),
   disposedOfEntirely: z
     .boolean()
     .optional()

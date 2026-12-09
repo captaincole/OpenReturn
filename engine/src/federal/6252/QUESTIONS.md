@@ -71,12 +71,15 @@ keep their numbers under three headings. The two conflicts are decisions in
     year of sale ("Since 1998 is the year of sale, Mark makes no entry here").
     Changes dollars: no.
 
-11. **Not checked: section 453(g).** A sale of depreciable property to a related
-    person under section 453(g)(3) cannot use the installment method without the
-    IRS's agreement (sale-of-depreciable-property-to::b01). Not now: the fact
-    names a related party but not the kind of relation, and the check needs a new
-    answer for a rare case; the engine trusts that the sale may use the method.
-    Changes dollars: yes, if the sale cannot.
+11. **Section 453(g).** Done (law audit 6252-F1): a related-party sale states
+    whether the property is depreciable in the buyer's hands, then whether the
+    buyer is a section 1239(b) related person, then whether the IRS accepted that
+    tax avoidance was not a principal purpose (`relatedParty`, relatedParty.ts
+    `depreciableSaleStop`). The form waits on each answer from line 5; when the
+    rule applies, lines 5 on are a gap that says to report the sale on Form 4797,
+    Form 8949 or Schedule D with every payment received in the year of sale. Not
+    now: moving the sale there, which is a sale fact of its own. FTB 3805E does
+    not read the answers yet.
 
 12. **Stated, not figured.** The pledge rule's deemed payments (pledge-rule::b01)
     are part of the stated line 21; the main home's excluded gain is the Pub. 523
