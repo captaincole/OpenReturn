@@ -112,7 +112,7 @@ export function incomeMayBeNonpassive(
   line21: number | undefined,
 ): boolean {
   if (passive !== true || hasRoyalties(value) || line21 === undefined) return false;
-  return line21 > 0 && unmodeled(value, line21);
+  return line21 > 0 && (value.disposedOfEntirely === true || unmodeled(value, line21));
 }
 
 const column = (form: Lines, line: string, property: RentalProperty) =>

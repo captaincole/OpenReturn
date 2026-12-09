@@ -223,7 +223,8 @@ export function californiaProperty(
     value: { ...property.value, priorYearUnallowedLoss: carryover },
     passive,
   };
-  if (passive && unmodeled(view.value, californiaNet)) {
+  // California FTB 3801 does not yet model complete rental dispositions.
+  if (passive && (view.value.disposedOfEntirely || unmodeled(view.value, californiaNet))) {
     return { kind: "gap", reason: UNMODELED_GAP, producesLoss };
   }
   if (selfRentalState(view.value, californiaNet) === "waits") {

@@ -175,8 +175,6 @@ const whole = (part: ActivityPart): Placement => ({ current: part, prior: part }
 
 /* Facts the engine does not model leave the property's place open; Pub. 596 Worksheet 1 reads it too. */
 export function unmodeled(value: RentalFactValue, net: number | undefined): boolean {
-  // An entire disposition needs its Form 4797 or 8949 gain, which no fact links to the property.
-  if (value.disposedOfEntirely) return true;
   // Type 8 can be real estate (Part IV) or personal property (Part V).
   if (value.propertyType === "other") return true;
   const income = net === undefined || net > 0;
@@ -184,6 +182,35 @@ export function unmodeled(value: RentalFactValue, net: number | undefined): bool
   if (value.propertyType !== "royalties" && isRentalActivity(value) === false) return income;
   // Land's net income is nonpassive under 30% depreciable basis (rental-of-nondepreciable-property::b01): no fact holds it.
   return value.propertyType === "land" && income;
+}
+
+/*
+ * Complete disposition of a passive rental (IRC § 469(g)(1);
+ * irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b01–b03):
+ * combine current-year Schedule E net, prior-year unallowed loss, and any Form
+ * 4797 gain or loss linked to the property.
+ * - "overall_loss" (combined < 0): stays off Form 8582; all current and
+ *   prior-year losses are allowed in full on Schedule E line 22 (and Form 4797).
+ * - "overall_gain" (combined >= 0): stays on Form 8582 Parts IV/V, with the
+ *   Form 4797 gain in column (a), current loss in column (b), and prior-year
+ *   unallowed loss in column (c) (Example 1).
+ * - "waits": Schedule E net or Form 4797 amounts are not settled yet.
+ */
+export type RentalDispositionState = "not_disposed" | "waits" | "overall_loss" | "overall_gain";
+
+export function rentalDispositionState(
+  property: { factKey?: string; value: RentalFactValue },
+  info: Pick<ActivitiesInfo, "form4797Activities">,
+  net: number | undefined,
+): RentalDispositionState {
+  if (property.value.disposedOfEntirely !== true) return "not_disposed";
+  if (net === undefined || info.form4797Activities?.waiting) return "waits";
+  const prior = roundDollars(property.value.priorYearUnallowedLoss ?? 0);
+  const saleNet =
+    property.factKey === undefined
+      ? 0
+      : sum(...form4797AmountsOf(info, property.factKey).map((entry) => entry.net));
+  return net - prior + saleNet < 0 ? "overall_loss" : "overall_gain";
 }
 
 /*
@@ -221,15 +248,26 @@ function realEstatePlacement(value: RentalFactValue, info: ActivitiesInfo): Plac
  * line 21 (undefined while blank); its sign, or a self-rental's net with its prior-year loss.
  */
 export function placementOf(
-  property: Pick<RentalProperty, "value" | "passive">,
+  property: Pick<RentalProperty, "value" | "passive"> & { factKey?: string },
   info: ActivitiesInfo,
   net: number | undefined,
 ): Placement | Undecided | null {
   const value = property.value;
   if (property.passive === undefined) return "passive";
-  // A former passive activity's prior-year loss (former-passive-activities::b01) is not modeled.
-  if (!property.passive) return (value.priorYearUnallowedLoss ?? 0) > 0 ? "property" : null;
+  /*
+   * A former passive activity disposed of entirely stays off Form 8582 and
+   * releases its prior-year unallowed loss in full (reporting-an-entire-disposition-on-form-4797-or::b01).
+   * One not disposed of is not modeled.
+   */
+  if (!property.passive) {
+    return (value.priorYearUnallowedLoss ?? 0) > 0 && value.disposedOfEntirely !== true
+      ? "property"
+      : null;
+  }
   if (unmodeled(value, net)) return "property";
+  const disposition = rentalDispositionState(property, info, net);
+  if (disposition === "waits") return "property";
+  if (disposition === "overall_loss") return null;
   const selfRental = selfRentalPlacement(value, net);
   if (selfRental !== undefined) return selfRental;
   if (value.propertyType === "royalties") return whole("part5");

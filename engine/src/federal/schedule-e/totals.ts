@@ -5,9 +5,9 @@
 
 import type { FormAccessor } from "../../defineForm.js";
 import type { RentalFactValue } from "../../facts/index.js";
-import { numberOrBlank, sum, sumOrBlank } from "../../money.js";
+import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { activityLoss, passiveActivities } from "../8582/activities.js";
+import { activityLoss, passiveActivities, rentalDispositionState } from "../8582/activities.js";
 import { allowedLossForColumn } from "../8582/allocation.js";
 import { magiWithK1Gap } from "../8582/magiGap.js";
 import { dwellingUseOf } from "../rentals/dwellingUse.js";
@@ -57,6 +57,18 @@ function allowedPassiveLoss(form: Form, info: Info, property: RentalProperty): A
   const { column } = property;
   const net = line21(form, column);
   if (net === undefined) return undefined;
+  const disposition = rentalDispositionState(property, info, net);
+  if (disposition === "waits") return undefined;
+  if (disposition === "overall_loss") {
+    /*
+     * IRC § 469(g)(1) (irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b01):
+     * complete disposition with an overall loss stays off Form 8582 and allows
+     * current-year and prior-year unallowed losses in full.
+     */
+    const totalLoss =
+      (net < 0 ? -net : 0) + roundDollars(property.value.priorYearUnallowedLoss ?? 0);
+    return totalLoss > 0 ? totalLoss : null;
+  }
   if (without8582(info)) {
     /* The exception needs no prior-year loss and only actively managed rental real estate (who-must-file::b01). */
     if ((property.value.priorYearUnallowedLoss ?? 0) > 0) return undefined;
@@ -83,7 +95,12 @@ function columnLoss(form: Form, info: Info, property: RentalProperty): Amount {
   const net = line21(form, property.column);
   if (net === undefined || property.passive === undefined) return undefined;
   if (property.passive) return allowedPassiveLoss(form, info, property);
-  if ((property.value.priorYearUnallowedLoss ?? 0) > 0) return undefined;
+  const prior = roundDollars(property.value.priorYearUnallowedLoss ?? 0);
+  if (prior > 0) {
+    if (property.value.disposedOfEntirely !== true) return undefined;
+    const totalLoss = (net < 0 ? -net : 0) + prior;
+    return totalLoss > 0 ? totalLoss : null;
+  }
   return net < 0 ? -net : null;
 }
 

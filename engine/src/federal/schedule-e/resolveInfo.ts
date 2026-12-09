@@ -105,7 +105,9 @@ function missingMiscAmount(
  */
 function formerPassiveActivity(value: RentalFactValue, professional: boolean | undefined): boolean {
   return (
-    isPassiveActivity(value, professional) === false && (value.priorYearUnallowedLoss ?? 0) > 0
+    isPassiveActivity(value, professional) === false &&
+    (value.priorYearUnallowedLoss ?? 0) > 0 &&
+    value.disposedOfEntirely !== true
   );
 }
 

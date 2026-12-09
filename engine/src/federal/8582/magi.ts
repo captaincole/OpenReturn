@@ -23,6 +23,7 @@ import { allowedWithRoute, routeEntities } from "../passThrough/routing.js";
 import { isRentalActivity, selfRentalState } from "../rentals/passive.js";
 import { educatorExpensesBeforeExclusion } from "../schedule-1/adjustments.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
+import { rentalDispositionState } from "./activities.js";
 import type { Form8582FilingInfo } from "./filingInfo.js";
 
 /*
@@ -38,6 +39,7 @@ export type MagiInfo = Pick<
   | "educatorExpenses"
   | "hasBusiness"
   | "rentalProperties"
+  | "form4797Activities"
   | "passThroughEntities"
   | "passThroughLimitContext"
   | "filingStatus"
@@ -80,9 +82,10 @@ const SCHEDULE_1_ADJUSTMENTS = [
   "1.line.25",
 ];
 
-/* Line 6 reads line 21 of a nonpassive property and of a passive self-rental. */
+/* Line 6 reads line 21 of a nonpassive property, a passive self-rental, or a completely disposed rental. */
 function readsLine21(property: RentalProperty): boolean {
   if (property.passive === false) return true;
+  if (property.passive === true && property.value.disposedOfEntirely === true) return true;
   return property.passive === true && property.value.propertyType === "self_rental";
 }
 
@@ -93,10 +96,18 @@ function readsLine21(property: RentalProperty): boolean {
  * participated short stay (not a rental activity) counts either way. A passive
  * self-rental counts only its net income, recharacterized as nonpassive
  * (line-6::b02); with a prior-year loss the property waits (placementOf).
+ * A passive rental completely disposed of with an overall loss counts its
+ * Schedule E net less released prior-year unallowed loss
+ * (irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b02).
  */
-function line6Amount(property: RentalProperty, net: number): number {
+function line6Amount(property: RentalProperty, info: MagiInfo, net: number): number | undefined {
   const { value } = property;
   if (property.passive) {
+    const disposition = rentalDispositionState(property, info, net);
+    if (disposition === "waits") return undefined;
+    if (disposition === "overall_loss") {
+      return net - roundDollars(value.priorYearUnallowedLoss ?? 0);
+    }
     return selfRentalState(value, net) === "recharacterized" ? net : 0;
   }
   const professionalRental = value.propertyType !== "royalties" && isRentalActivity(value) === true;
@@ -110,7 +121,9 @@ function nonpassiveScheduleE(form: MagiFields, info: MagiInfo) {
     if (!readsLine21(property)) continue;
     const net = numberOrBlank(form[`schedule-e.0.line.21_income_or_loss_${property.column}`]);
     if (net === undefined) return undefined;
-    total += line6Amount(property, net);
+    const amount = line6Amount(property, info, net);
+    if (amount === undefined) return undefined;
+    total += amount;
   }
   return total;
 }
