@@ -25,7 +25,7 @@ export type ScheduleSELines = {
 
 /* One person's Part I amounts, before the lines are figured. */
 export interface PartIInputs {
-  /* Line 1a: Schedule F line 34 of the person's farms, added; undefined with none or while one waits. */
+  /* Line 1a: Schedule F line 34 of the person's farms and farm partnerships' box 14 code A, added; undefined with none or while one waits. */
   farmNetProfit?: number;
   /* Line 1a cannot be figured: a farm's line 34 is a case the engine does not handle. */
   farmNetProfitGap?: string;
@@ -33,8 +33,10 @@ export interface PartIInputs {
   farmNetProfitWaits?: boolean;
   /* Line 1b: the taxable CRP payments received while on social security, cents kept. */
   crpPayments?: number;
-  /* Line 2: line 31 of the person's businesses that Form 4361 does not exempt, added. */
+  /* Line 2: line 31 of the person's businesses that Form 4361 does not exempt and partnerships' box 14 code A, added. */
   line2NetProfit?: number;
+  /* Line 2 cannot be figured: a partnership K-1's code A is a case the engine does not handle. */
+  line2NetProfitGap?: string;
   /* A business on line 2 whose line 31 is still blank: line 3 waits. */
   line2NetProfitWaits?: boolean;
   /* Line 5a: the stated church employee income, cents kept. */
@@ -48,21 +50,28 @@ export interface PartIInputs {
 /*
  * Lines 1a, 1b and 2. "Skip lines 1a and 1b if you use the farm optional
  * method in Part II", "Skip line 2 if you use the nonfarm optional method"
- * (irs-1040sse-face-2025::sec::face-part-i::b01). Only Schedule C feeds line 2;
- * a business Form 4361 exempts stays off. Line 1a is Schedule F line 34
- * (irs-1040sf-inst-2025::sec::line-34::b02); line 1b the taxable CRP payments
- * received while on social security (irs-1040sse-inst-2025::sec::line-1b::b01).
+ * (irs-1040sse-face-2025::sec::face-part-i::b01). Schedule C line 31 and a
+ * partnership's box 14 code A (other than farming) feed line 2; a business Form
+ * 4361 exempts stays off. Line 1a is Schedule F line 34
+ * (irs-1040sf-inst-2025::sec::line-34::b02) and a farm partnership's code A
+ * (partnerships.ts); line 1b the taxable CRP payments received while on social
+ * security (irs-1040sse-inst-2025::sec::line-1b::b01).
  */
 function incomeLines(amounts: PartIInputs) {
   const farmOnLine1a = amounts.methods.farm.kind !== "applied";
   const nonfarmOnLine2 = amounts.methods.nonfarm.kind !== "applied";
-  const farmGap =
+  const farmLineGap =
     farmOnLine1a && amounts.farmNetProfitGap ? unsupported(amounts.farmNetProfitGap) : undefined;
+  const line2Gap =
+    nonfarmOnLine2 && amounts.line2NetProfitGap
+      ? unsupported(amounts.line2NetProfitGap)
+      : undefined;
   return {
-    farmGap,
-    line1a: farmOnLine1a ? (farmGap ?? roundDollars(amounts.farmNetProfit)) : undefined,
+    /* A part of line 3 that is a gap. */
+    incomeGap: farmLineGap ?? line2Gap,
+    line1a: farmOnLine1a ? (farmLineGap ?? roundDollars(amounts.farmNetProfit)) : undefined,
     line1b: farmOnLine1a ? roundDollars(amounts.crpPayments) : undefined,
-    line2: nonfarmOnLine2 ? roundDollars(amounts.line2NetProfit) : undefined,
+    line2: nonfarmOnLine2 ? (line2Gap ?? roundDollars(amounts.line2NetProfit)) : undefined,
     /* A part of lines 3 or 4b still waits for an answer. */
     waits:
       optionalMethodWaits(amounts.methods) ||
@@ -72,25 +81,29 @@ function incomeLines(amounts: PartIInputs) {
 }
 
 /*
- * Lines 3 to 5b. Line 3 waits while a farm's line 34 or a business's line 31
- * does; line 4b is "the total of lines 15 and 17"; line 4c is lines 4a and
+ * Lines 3 to 5b. Line 3 waits while a farm's line 34, a business's line 31 or
+ * a K-1 does, and is the gap of line 1a or 2; line 4b is "the total of lines 15 and 17"; line 4c is lines 4a and
  * 4b, or -0- with church employee income (partI.ts).
  */
 function netEarningsLines(amounts: PartIInputs) {
   const income = incomeLines(amounts);
   const methodGap = optionalMethodGap(amounts.methods);
   const line3 =
-    income.farmGap ??
+    income.incomeGap ??
     (income.waits
       ? undefined
       : line3Of(
-          { line1a: numberOrBlank(income.line1a), line1b: income.line1b, line2: income.line2 },
+          {
+            line1a: numberOrBlank(income.line1a),
+            line1b: income.line1b,
+            line2: numberOrBlank(income.line2),
+          },
           amounts.methods,
         ));
   const line4a = typeof line3 === "number" ? netEarnings(line3) : undefined;
   const line4b = methodGap ? unsupported(methodGap) : optionalNetEarnings(amounts.methods);
   const line5a = line5aOf(amounts.churchEmployeeIncome);
-  const blocked = income.farmGap !== undefined || income.waits;
+  const blocked = income.incomeGap !== undefined || income.waits;
   const line4c = methodGap
     ? unsupported(methodGap)
     : blocked
