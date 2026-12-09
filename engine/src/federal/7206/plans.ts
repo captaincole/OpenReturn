@@ -14,7 +14,7 @@ import {
   type SelfEmployedHealthPlanFact,
   type W2FactValue,
 } from "../../facts/index.js";
-import { roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import { w2Owner, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form2555Filer } from "../2555/person.js";
 import { netProfit } from "../schedule-c/lines.js";
@@ -27,8 +27,6 @@ export const GAPS = {
     "The plan is established under a partnership: Schedule SE takes no partnership earnings (Schedule K-1 (Form 1065) box 14, code A), so Schedule 1 line 15 and Form 7206 lines 4, 5 and 7 cannot be figured.",
   partnerEarnings:
     "A partnership K-1 on the return shows net earnings from self-employment (box 14, code A): Form 7206 line 5 adds them, and Schedule SE, which the engine figures from Schedules C and F only, leaves them out of Schedule 1 line 15.",
-  spouseBusiness:
-    "A business or farm on this joint return is the spouse's: line 5 adds every business and farm on the return and line 7 shares out all of Schedule 1 line 15, which adds both spouses' Schedules SE; neither is split by the plan owner.",
   missingBusiness: "The plan names a business, farm or W-2 that is not on the return.",
   noBox5:
     "The S corporation's W-2 shows no Medicare wages (box 5), which line 11 takes (irs-7206-face-2025::sec::face-page-1::b03).",
@@ -62,9 +60,39 @@ export function activityCount(ctx: PlanContext): number {
   return ctx.businesses.businesses.length + ctx.farms.farms.length;
 }
 
-const spouseActivity = (ctx: PlanContext) =>
-  ctx.businesses.businesses.some((each) => ownerOf(each.value) === "spouse") ||
-  ctx.farms.farms.some((each) => farmOwnerOf(each.value) === "spouse");
+/* One person's businesses and farms on the return. */
+function ownerActivityCount(ctx: PlanContext, owner: "taxpayer" | "spouse"): number {
+  const businesses = ctx.businesses.businesses.filter((each) => ownerOf(each.value) === owner);
+  const farms = ctx.farms.farms.filter((each) => farmOwnerOf(each.value) === owner);
+  return businesses.length + farms.length;
+}
+
+/*
+ * Line 5 for one owner: "the total of all net profits from Schedule C (Form
+ * 1040), line 31; Schedule F (Form 1040), line 34; or Schedule K-1 (Form 1065),
+ * box 14, code A ... Don't include Conservation Reserve Program payments exempt
+ * from self-employment tax ... Don't include any net losses"
+ * (irs-7206-face-2025::sec::face-page-1::b03). Split by plan owner on a joint
+ * return because each spouse has their own Schedule SE (26 U.S.C. 162(l)(2)(A)).
+ * Whole dollars; undefined while any of the owner's lines waits.
+ */
+export function ownerLine5(ctx: PlanContext, owner: "taxpayer" | "spouse"): number | undefined {
+  const all = ctx.businesses.businesses.map((each) => each.value);
+  const businesses = ctx.businesses.businesses
+    .filter((each) => ownerOf(each.value) === owner)
+    .map((each) => roundDollars(netProfit(each.value, all)));
+  const farms = ctx.farms.farms
+    .filter((each) => farmOwnerOf(each.value) === owner)
+    .map((each) => {
+      const result = netFarmProfit(each.value, each.key);
+      if (result.kind !== "amount") return undefined;
+      const crp = roundDollars(each.value.crpPaymentsWhileReceivingSocialSecurity ?? 0);
+      return roundDollars(result.amount) - crp;
+    });
+  const profits = [...businesses, ...farms];
+  if (profits.some((each) => each === undefined)) return undefined;
+  return sum(...profits.map((each) => atLeast(0, each)));
+}
 
 type Part = Pick<SelfEmployedHealthPlan, "owner" | "line4" | "line11" | "gap">;
 
@@ -104,7 +132,6 @@ function partOf(ctx: PlanContext, fact: SelfEmployedHealthPlanFact): Part {
   if (kind === "partnership") return { owner: "taxpayer", gap: GAPS.partnership };
   const part = kind === "schedule_c" ? businessPart(ctx, factKey) : farmPart(ctx, factKey);
   if (part.gap) return part;
-  if (ctx.joint && spouseActivity(ctx)) return { ...part, gap: GAPS.spouseBusiness };
   if (ctx.partnerEarnings) return { ...part, gap: GAPS.partnerEarnings };
   return part;
 }
@@ -155,7 +182,7 @@ function line12Source(
   }
   if (answers.business === undefined)
     return answers.partnership ? { gap: GAPS.foreignMixed } : "zero";
-  const owned = activityCount(ctx) === 1;
+  const owned = ownerActivityCount(ctx, owner) === 1;
   return owned && !hasOtherForeignIncome(answers) ? "line45" : { gap: GAPS.foreignMixed };
 }
 
@@ -183,6 +210,8 @@ export function planOf(ctx: PlanContext, fact: SelfEmployedHealthPlanFact): Self
       line2: longTermCareLine2(value.longTermCare ?? [], ctx.longTermCareUsed),
     },
     line4: part.line4,
+    line5:
+      value.establishedUnder.kind === "s_corporation" ? undefined : ownerLine5(ctx, part.owner),
     line11: part.line11,
     line9Source: typeof line9 === "object" ? 0 : line9,
     line12Source: line12,

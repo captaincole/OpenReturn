@@ -6,12 +6,9 @@ import {
   readK1Facts,
   type SelfEmployedHealthPlanFact,
 } from "../../facts/index.js";
-import { atLeast, roundDollars, sum } from "../../money.js";
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve8962Info } from "../8962/resolveInfo.js";
-import { netProfit } from "../schedule-c/lines.js";
-import { netFarmProfit } from "../schedule-f/lines.js";
 import type { Form7206FilingInfo, SelfEmployedHealthPlan } from "./filingInfo.js";
 import { activityCount, planOf, plansByBusiness, type PlanContext } from "./plans.js";
 
@@ -48,30 +45,6 @@ function contextOf(inputs: ResolverInputs): PlanContext {
     selfEmployedPlanDeduction: num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction),
     longTermCareUsed: new Map(),
   };
-}
-
-/*
- * Line 5: "the total of all net profits from Schedule C (Form 1040), line 31;
- * Schedule F (Form 1040), line 34; or Schedule K-1 (Form 1065), box 14, code A
- * ... Don't include Conservation Reserve Program payments exempt from
- * self-employment tax ... Don't include any net losses" (irs-7206-face-2025::sec::face-page-1::b03).
- * Whole dollars; undefined while a line 31 or 34 waits. A K-1 with box 14 code
- * A makes every Schedule C or F plan a gap (plans.ts), so none is added here.
- */
-function line5(ctx: PlanContext): number | undefined {
-  const all = ctx.businesses.businesses.map((each) => each.value);
-  const businesses = ctx.businesses.businesses.map((each) =>
-    roundDollars(netProfit(each.value, all)),
-  );
-  const farms = ctx.farms.farms.map((each) => {
-    const result = netFarmProfit(each.value, each.key);
-    if (result.kind !== "amount") return undefined;
-    const crp = roundDollars(each.value.crpPaymentsWhileReceivingSocialSecurity ?? 0);
-    return roundDollars(result.amount) - crp;
-  });
-  const profits = [...businesses, ...farms];
-  if (profits.some((each) => each === undefined)) return undefined;
-  return sum(...profits.map((each) => atLeast(0, each)));
 }
 
 /*
@@ -138,6 +111,6 @@ export function resolve7206Info(inputs: ResolverInputs): Form7206FilingInfo {
   return {
     mustFile: { "form-7206": mustFile },
     form7206Plans: plans.length > 0 ? plans : undefined,
-    form7206Line5: plans.length > 0 ? line5(ctx) : undefined,
+    form7206Line5: plans[0]?.line5,
   };
 }
