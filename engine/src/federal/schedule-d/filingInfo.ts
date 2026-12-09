@@ -16,7 +16,7 @@ import type { SalesRate28 } from "./sales.js";
 /*
  * Line 13 also reads Form 8814's totals (line 10); line 11 reads Form 4797's and
  * Form 8621's (line 7c); lines 4, 11 and 19 read Form 6252's and Form 8824's.
- * The QOF question, lines 3 and 10 (column (g)) and line 11 read Form 8997's.
+ * The QOF question, lines 3 and 10 (column (g)), line 11 and line 18 read Form 8997's.
  */
 export interface ScheduleDFilingInfo
   extends
@@ -30,7 +30,12 @@ export interface ScheduleDFilingInfo
     Pick<Form4684FilingInfo, "form4684CapitalGains">,
     Pick<
       Form8997FilingInfo,
-      "qofDisposal" | "qofScheduleDGaps" | "qofColumnG" | "qofSection1231Gap" | "form8997Gap"
+      | "qofDisposal"
+      | "qofScheduleDGaps"
+      | "qofColumnG"
+      | "qofCollectiblesGain"
+      | "qofSection1231Gap"
+      | "form8997Gap"
     >,
     Pick<
       Form4797FilingInfo,

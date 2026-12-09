@@ -47,6 +47,15 @@ function columnG({ deferred, included }: Form8949Amounts) {
   return out.shortTerm === undefined && out.longTerm === undefined ? undefined : out;
 }
 
+/*
+ * Line 1 of the 28% Rate Gain Worksheet: the code D rows in Form 8949 Part II,
+ * the inclusion less the deferral, long-term only (a collectibles gain "is any
+ * long-term gain", irs-1040sd-inst-2025::sec::line-18::b01). Absent with no such row.
+ */
+function collectiblesGain({ collectibles }: Form8997Lines): number | undefined {
+  return columnG(collectibles)?.longTerm;
+}
+
 /* The rows Form 8949 does not print yet: the reason on its column (g) total. */
 function form8949Gap(lines: Form8997Lines, term: Term): string | undefined {
   const { deferred, included } = lines.form8949;
@@ -116,6 +125,7 @@ function scheduleDInfo(
   };
   return {
     qofColumnG: columnG(lines.form8949),
+    qofCollectiblesGain: collectiblesGain(lines),
     qofForm8949Gaps: gaps.shortTerm || gaps.longTerm ? gaps : undefined,
     qofSection1231Gap: section1231Gap(lines),
   };

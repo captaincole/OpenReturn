@@ -267,6 +267,62 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
   });
 });
 
+/*
+ * 8997-F1. A collectibles gain (code D) keeps its character when it is deferred
+ * and when it is included: "The gain so included ... has the same attributes in
+ * the taxable year of inclusion that the gain would have had if recognition of
+ * the gain had not been deferred ... These attributes include those taken into
+ * account by sections 1(h), 1222" (cfr-26-2025::sec::s1.1400z2(a)-1::c-1-i).
+ * Its Form 8949 Part II rows are collectibles items, so line 1 of the 28% Rate
+ * Gain Worksheet takes them (irs-1040sd-inst-2025::sec::line-18::b02).
+ */
+describe("Schedule D with a collectibles gain in a QOF (code D)", () => {
+  /* A box F sale of gold coins, code C, as the taxpayer states it. */
+  const coinSale = (): TaxFactRow => ({
+    ...boxFSale(),
+    value: { ...BOX_F_SALE, description: "Gold coins", adjustmentCode: "C" },
+  });
+
+  it("an inclusion of $100,000 is 28% rate gain: line 18, and line 20 is No", () => {
+    const run = evaluate([
+      ...otherFacts,
+      qof("art", {
+        specialGainCode: "D",
+        deferredGain: { longTerm: 100000 },
+        events: [
+          {
+            date: "2025-06-01",
+            description: "Sale of 25% interest",
+            includedGain: { longTerm: 100000 },
+            disposition: { form1099BReceived: true },
+          },
+        ],
+        heldAtYearEnd: false,
+      }),
+    ]);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBe(100000);
+    expect(run.value("schedule-d", "1.line.18_rate_gain_worksheet_amount")).toBe(100000);
+    expect(run.value("schedule-d", "1.line.20_use_qual_div_worksheet_no")).toBe(true);
+    expect(run.value("schedule-d", "1.line.20_use_qual_div_worksheet_yes")).toBeUndefined();
+  });
+
+  it("a 2025 deferral of $10,000 takes its amount off a $40,000 collectibles sale", () => {
+    const run = evaluate(
+      [
+        ...otherFacts,
+        coinSale(),
+        qof("coins", {
+          dateAcquired: "2025-10-01",
+          specialGainCode: "D",
+          deferredGain: { longTerm: 10000 },
+        }),
+      ],
+      [...base.decisions, boxFDecision],
+    );
+    expect(run.value("schedule-d", "1.line.18_rate_gain_worksheet_amount")).toBe(30000);
+  });
+});
+
 describe("no Form 8997 facts, nothing changes", () => {
   it("the QOF question waits for the must-file decision and lines 3 and 10 are not held", () => {
     const run = evaluate(otherFacts);

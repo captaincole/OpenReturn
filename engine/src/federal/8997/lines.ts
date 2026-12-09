@@ -80,6 +80,15 @@ export interface Form8997Lines {
    * b02; irs-4797-inst-2025::sec::deferral-of-gain-invested-in-a-qualified::b02, b03).
    */
   section1231: Form8949Amounts;
+  /*
+   * The collectibles gain (code D) among the form8949 amounts. The gain keeps
+   * its character when deferred and when included: "These attributes include
+   * those taken into account by sections 1(h), 1222"
+   * (cfr-26-2025::sec::s1.1400z2(a)-1::c-1-i). Its Form 8949 Part II rows are
+   * collectibles items, which line 1 of the 28% Rate Gain Worksheet totals
+   * (irs-1040sd-inst-2025::sec::line-18::b02).
+   */
+  collectibles: Form8949Amounts;
 }
 
 export interface Form8949Amounts {
@@ -251,6 +260,7 @@ function form8949Amounts(
 
 const isSection1231 = (investment: QofInvestment) => investment.value.specialGainCode === "B";
 const notSection1231 = (investment: QofInvestment) => !isSection1231(investment);
+const isCollectibles = (investment: QofInvestment) => investment.value.specialGainCode === "D";
 
 /*
  * DECISION (2026-11-28, by the author, 8997-2): an investment received this year from
@@ -282,6 +292,7 @@ export function form8997Lines(investments: readonly QofInvestment[]): Form8997Li
     dispositionWithout1099B: dispositions.some((each) => !each.form1099BReceived),
     form8949: form8949Amounts(made.filter(notSection1231), investments.filter(notSection1231)),
     section1231: form8949Amounts(made.filter(isSection1231), investments.filter(isSection1231)),
+    collectibles: form8949Amounts(made.filter(isCollectibles), investments.filter(isCollectibles)),
   };
 }
 
