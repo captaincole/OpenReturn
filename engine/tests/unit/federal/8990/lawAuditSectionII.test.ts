@@ -6,14 +6,20 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { makeBusinessFactKey, type BusinessFactValue } from "../../../../src/facts/index.js";
 import {
   BUSINESS_KEY,
   businessOnly,
   businessWith,
+  delana,
   evaluate,
+  factRow,
   LINE,
   withAnswers,
 } from "./colindaCase.js";
+
+const STANDARD_DEDUCTION = 15_750;
+const BANK_INTEREST = 25_000;
 
 describe("8990-F23: Section II reads adjusted taxable income before the floor at zero", () => {
   // Receipts of $10 million and $20 million of business interest income: ATI before the floor is below zero.
@@ -34,5 +40,38 @@ describe("8990-F23: Section II reads adjusted taxable income before the floor at
     expect(value("form-8990", LINE[17])).toBeUndefined();
     // No phantom loss moves to line 7: it holds the standard deduction only.
     expect(value("form-8990", LINE[7])).toBe(value("form-1040", "line.12e"));
+  });
+});
+
+describe("8990-F24: line 7 takes a loss of an activity outside the limit", () => {
+  // An excepted Schedule C business (section 163(j)(7)) with a $100,000 loss.
+  const BUILDER = makeBusinessFactKey("brazos-builders");
+  const builder: BusinessFactValue = {
+    owner: "taxpayer",
+    activity: "Residential construction",
+    code: "236110",
+    name: "Brazos Builders",
+    accountingMethod: "accrual",
+    materiallyParticipated: true,
+    startedThisYear: false,
+    sellsGoods: false,
+    allInvestmentAtRisk: true,
+    paymentsRequire1099: false,
+    grossReceipts: 100_000,
+    expenses: { otherInterest: 50_000, repairs: 150_000 },
+    specifiedService: false,
+    w2WagesPaid: 0,
+    qualifiedPropertyUbia: 0,
+  };
+  const facts = [
+    ...delana.withAnswers({ exceptedBusinessKeys: [BUILDER] }),
+    factRow("self_employment", BUILDER, builder),
+  ];
+
+  // line-7::b01: "including the taxpayer's loss or deduction from any excepted trades or businesses".
+  it("line 7 adds the excepted business's loss and line 17 keeps the bank interest", () => {
+    const { value } = evaluate(facts, delana);
+    expect(value("form-8990", LINE[7])).toBe(STANDARD_DEDUCTION + 100_000);
+    expect(value("form-8990", LINE[17])).toBe(BANK_INTEREST);
   });
 });

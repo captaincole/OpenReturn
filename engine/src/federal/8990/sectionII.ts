@@ -78,6 +78,34 @@ const asFiled = (figures: BusinessInterestFigures, partI: Figured) =>
 
 const number = (value: unknown) => (typeof value === "number" ? value : undefined);
 
+const lossOf = (amount: number | undefined) => -Math.min(0, amount ?? 0);
+
+/*
+ * Line 7's losses and deductions of the activities outside the limit, which
+ * line 17 would otherwise net against nonbusiness income (law audit 8990-F24;
+ * line-7::b01: "including the taxpayer's loss or deduction from any excepted
+ * trades or businesses"): the excepted Schedule C businesses' net loss
+ * (Schedule 1 line 3 less the businesses under the limit), a farm loss
+ * (Schedule 1 line 6), the rental and royalty losses (Schedule E line 25), the
+ * foreign earned income and Medicaid waiver exclusions (Schedule 1 lines 8d
+ * and 8s), and the part of the self-employment tax deduction line 22 does not
+ * take. Every other activity is under the limit, and Part I is a gap for it.
+ */
+function outsideLosses(form: Form, partI: Figured): number {
+  const limitedProfit = sum(...partI.parts.map((part) => part.tentativeProfit));
+  const scheduleC = number(form["schedule-1.0.line.3"]);
+  const excepted = scheduleC === undefined ? 0 : lossOf(scheduleC - limitedProfit);
+  const deduction = number(form["schedule-1.1.line.15"]) ?? 0;
+  return sum(
+    excepted,
+    lossOf(number(form["schedule-1.0.line.6"])),
+    number(form["schedule-e.0.line.25_losses"]),
+    number(form["schedule-1.0.line.8d"]),
+    number(form["schedule-1.0.line.8s"]),
+    Math.max(0, deduction - partI.selfEmploymentDeduction),
+  );
+}
+
 /* Lines 6 to 21 from the return; a gap, or undefined while a line they read waits. */
 export function sectionII(
   form: Form,
@@ -103,6 +131,7 @@ export function sectionII(
     number(adjustments),
     -sum(number(form["schedule-1.1.line.15"])),
     -capitalLoss,
+    outsideLosses(form, partI),
   );
   const line9 = sum(number(form["schedule-1.0.line.8a"]));
   const line10 = sum(number(form["form-1040.line.13a"]));

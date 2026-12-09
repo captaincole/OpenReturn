@@ -12,6 +12,7 @@ import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { BUSINESS_KEY } from "../../../scenarios/synthetic/colinda/facts.js";
 import { colindaScenario as base } from "../../../scenarios/synthetic/colinda/index.js";
+import { delanaScenario } from "../../../scenarios/synthetic/delana/index.js";
 
 export { BUSINESS_KEY };
 export const baseFacts = base.facts;
@@ -46,11 +47,26 @@ export const withoutAnswers = base.facts.filter((fact) => fact.key !== BUSINESS_
 export const businessWith = (fields: Record<string, unknown>) => (fact: TaxFactRow) =>
   fact.key === BUSINESS_KEY ? { ...fact, value: { ...(fact.value as object), ...fields } } : fact;
 
-export function evaluate(facts: TaxFactRow[]) {
+/* Delana's return: every interest allowed, so Section II prints as filed. */
+export const delana = {
+  facts: delanaScenario.facts,
+  decisions: delanaScenario.decisions,
+  withAnswers: (answers: Partial<BusinessInterestLimitFactValue>): TaxFactRow[] =>
+    delanaScenario.facts.map((fact) =>
+      fact.key === BUSINESS_INTEREST_LIMIT_KEY
+        ? { ...fact, value: { ...(fact.value as object), ...answers } }
+        : fact,
+    ),
+};
+
+export function evaluate(
+  facts: TaxFactRow[],
+  scenario: { decisions: typeof base.decisions } = base,
+) {
   const result = evaluateScenario({
     filing: { id: "form-8990-law-audit", taxYear: base.taxYear },
     facts,
-    decisions: base.decisions,
+    decisions: scenario.decisions,
     authEmail: null,
   });
   const files = (formId: string) => {
@@ -73,6 +89,7 @@ export function evaluate(facts: TaxFactRow[]) {
 
 export const LINE = {
   1: "0.line.1_current_year_business_interest",
+  6: "0.line.6_tentative_taxable_income",
   3: "0.line.3_partner_excess_interest_expense",
   4: "0.line.4_floor_plan_financing_interest",
   5: "0.line.5_total_business_interest_expense",
