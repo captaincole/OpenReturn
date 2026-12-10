@@ -2,7 +2,9 @@ import { bornBeforeJan2_1961, reached65ByDeath } from "../../birthDate.js";
 import {
   DATE_OF_DEATH_KEYS,
   FILER_ITIN_KEYS,
+  FILER_SSN_NOT_VALID_KEYS,
   filerNumberKind,
+  filerSsnNotValid,
   getBusinessQualifiedTipsFacts,
   getCarLoanFacts,
   getEmployeeQualifiedOvertimeFacts,
@@ -21,7 +23,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { gatherAnswers, unansweredTipJobKeys } from "./answers.js";
-import type { Schedule1AFilingInfo, SeniorFilerNumbers } from "./filingInfo.js";
+import type { Schedule1AFilingInfo, SeniorFilerNumbers, SeniorNumberKind } from "./filingInfo.js";
 import { qualifiedOvertime } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_1_a";
@@ -44,13 +46,22 @@ function seniorAtYearEnd(inputs: ResolverInputs, person: Decedent): boolean {
 
 const flag = (value: unknown) => (typeof value === "boolean" ? value : undefined);
 
-/* Part V: a senior's number, and the ITIN answer it asks for a number that starts with 9. */
+/*
+ * Part V: a senior's number, and the ITIN answer it asks for a number that
+ * starts with 9. "A valid SSN for purposes of the enhanced deduction for
+ * seniors is one that is valid for employment and that is issued by the SSA
+ * before the due date of your 2025 return (including extensions)"
+ * (irs-1040-inst-2025::sec::part-v::b02; section 151(d)(5)(C)(iv)): an SSN the
+ * filer's answer marks not valid is "not_valid" (facts-2).
+ */
 function seniorNumbers(inputs: ResolverInputs, seniors: Decedent[]) {
-  const kindOf = (person: Decedent) =>
-    filerNumberKind(
+  const kindOf = (person: Decedent): SeniorNumberKind | undefined => {
+    const kind = filerNumberKind(
       text(inputs, person === "taxpayer" ? "identity.ssn" : SPOUSE_KEYS.ssn),
       flag(inputs.factByKey.get(FILER_ITIN_KEYS[person])),
     );
+    return kind === "ssn" && filerSsnNotValid(inputs.factByKey, person) ? "not_valid" : kind;
+  };
   const numbers: SeniorFilerNumbers = Object.fromEntries(
     seniors.map((person) => [person, kindOf(person)]),
   );
@@ -59,6 +70,18 @@ function seniorNumbers(inputs: ResolverInputs, seniors: Decedent[]) {
     .map((person) => FILER_ITIN_KEYS[person]);
   return { numbers, missing };
 }
+
+/* The facts that decide Part V's fallback. */
+const SENIOR_TRIGGER_KEYS = [
+  "identity.dob",
+  SPOUSE_KEYS.dob,
+  ...Object.values(FILER_ITIN_KEYS),
+  ...Object.values(FILER_SSN_NOT_VALID_KEYS),
+];
+
+/* A senior whose number is neither an ITIN nor an SSN not valid for employment. */
+const mayClaimSenior = (kind: SeniorNumberKind | undefined) =>
+  kind !== "itin" && kind !== "not_valid";
 
 /* Part II: "Fill out Part II only if ... You ... received qualified tips in 2025" (irs-1040-inst-2025::sec::part-ii::b02). */
 function statedTipKeys(inputs: ResolverInputs): string[] {
@@ -121,9 +144,9 @@ export function resolveSchedule1AInfo(inputs: ResolverInputs): Schedule1AFilingI
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: "fallback: a filer born before January 2, 1961, not married filing separately, whose number is not an ITIN (Part V)",
-        value: seniors.some((person) => senior.numbers[person] !== "itin"),
-        triggeredByFactKeys: ["identity.dob", SPOUSE_KEYS.dob, ...Object.values(FILER_ITIN_KEYS)],
+        rule: "fallback: a filer born before January 2, 1961, not married filing separately, whose number is not an ITIN or an SSN not valid for employment (Part V)",
+        value: seniors.some((person) => mayClaimSenior(senior.numbers[person])),
+        triggeredByFactKeys: SENIOR_TRIGGER_KEYS,
       },
       {
         rule: "fallback: stated qualified tips (Part II)",

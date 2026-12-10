@@ -301,4 +301,5 @@ export * from "./kinds/uncollectedWages.js";
 export * from "./kinds/usviIncomeAllocation.js";
 export * from "./kinds/wages.js";
 export * from "./kinds/workOpportunity.js";
+export * from "./kinds/workValidSsn.js";
 export * from "./rows.js";

@@ -14,6 +14,7 @@ import {
   SPOUSE_KEYS,
   ageAtYearEnd,
   getDependentFacts,
+  hasWorkValidSsn,
   isQualifyingChildRelationship,
   livedWithTaxpayerOverHalfYear,
   type DependentFact,
@@ -73,8 +74,18 @@ export function bornAndDiedInTaxYear(
   );
 }
 
+/*
+ * "If a child didn't have an SSN issued on or before the due date of your
+ * return (including extensions), you can't count that child as a qualifying
+ * child in figuring the amount of the EIC" (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b12),
+ * and "The qualifying child's social security card says 'Not valid for
+ * employment'" is one of the cases (irs-pub-596-2025::sec::joint-return-test::b03):
+ * an SSN the dependent's answer marks not valid does not count (facts-2,
+ * schedule-eic-2). The child stays a qualifying child (step3, schedule-eic-3).
+ */
 export function hasEicChildSsn(child: DependentFactValue, taxYear: number = TAX_YEAR): boolean {
-  return child.ssn !== undefined || bornAndDiedInTaxYear(child, taxYear);
+  if (child.ssn !== undefined) return hasWorkValidSsn(child);
+  return bornAndDiedInTaxYear(child, taxYear);
 }
 
 function passesAgeTest(
