@@ -335,22 +335,24 @@ export function qbiBusinesses(inputs: ResolverInputs): {
           inputs,
           withSelfEmploymentShares(inputs, [
             ...withForeignBusinessGap(inputs, [
-              ...onReturn.map(({ key, value, owner }): QbiBusiness => ({
-                factKey: key,
-                kind: "business",
-                owner,
-                name: value.name ?? value.activity,
-                ein: value.ein,
-                specifiedService: value.specifiedService,
-                netProfit: netProfit(value, onReturnValues),
-                retirementPlanDeduction:
-                  activities === 1 && !isStatutoryEmployeeBusiness(value)
-                    ? planDeduction
-                    : undefined,
-                qbiGap: isStatutoryEmployeeBusiness(value) ? undefined : planGap,
-                w2WagesPaid: value.w2WagesPaid,
-                qualifiedPropertyUbia: value.qualifiedPropertyUbia,
-              })),
+              ...onReturn
+                .filter((business) => business.value.qualifiedBusiness !== false)
+                .map(({ key, value, owner }): QbiBusiness => ({
+                  factKey: key,
+                  kind: "business",
+                  owner,
+                  name: value.name ?? value.activity,
+                  ein: value.ein,
+                  specifiedService: value.specifiedService,
+                  netProfit: netProfit(value, onReturnValues),
+                  retirementPlanDeduction:
+                    activities === 1 && !isStatutoryEmployeeBusiness(value)
+                      ? planDeduction
+                      : undefined,
+                  qbiGap: isStatutoryEmployeeBusiness(value) ? undefined : planGap,
+                  w2WagesPaid: value.w2WagesPaid,
+                  qualifiedPropertyUbia: value.qualifiedPropertyUbia,
+                })),
               ...farmQbi,
               ...passThroughQbi,
             ]),

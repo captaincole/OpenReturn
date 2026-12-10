@@ -248,6 +248,12 @@ export const recordBusiness = createTool({
       .describe(
         "For a loss: true when all of their investment in the business is at risk (line 32a)",
       ),
+    qualifiedBusiness: z
+      .boolean()
+      .optional()
+      .describe(
+        "Section 199A qualified trade or business (default true); set false only when the Schedule C activity is not a qualified business for QBI (e.g. ex-officio public-official stipends or employee services under § 199A(d)(1)(B))",
+      ),
     specifiedService: z
       .boolean()
       .optional()
