@@ -1,6 +1,7 @@
 /*
  * The Schedule K-1 an individual receives, one fact per K-1: from a partnership
- * (Form 1065), an S corporation (Form 1120-S) or an estate or trust (Form 1041).
+ * (Form 1065), a foreign partnership (Form 8865), an S corporation (Form
+ * 1120-S) or an estate or trust (Form 1041).
  * Category k1. Each fact holds the boxes as the form prints them, and the
  * statements a box points to when a form reads them. Nothing here is
  * interpreted: the box tables in federal/passThrough/ turn each box into an
@@ -12,7 +13,10 @@
 type FactRow = { key: string; value: unknown; category: string };
 
 /* The form the K-1 belongs to. */
-export type K1Form = "1065" | "1120-S" | "1041";
+export type K1Form = "1065" | "8865" | "1120-S" | "1041";
+
+/* The two partnership K-1s: Schedule K-1 (Form 1065) and Schedule K-1 (Form 8865). */
+export type PartnershipK1Form = "1065" | "8865";
 
 /*
  * One amount the K-1 prints in Part III: the box ("1", "4a", "17"), the code
@@ -105,8 +109,32 @@ export interface PartnerCapitalAccount {
   ending?: number;
 }
 
+/*
+ * The header items the two partnership K-1s share, under the Form 1065 K-1's
+ * names: Schedule K-1 (Form 8865) items E and F follow "the instructions for
+ * the corresponding Schedule K-1 (Form 1065), items J and L"
+ * (irs-8865-inst-2025::sec::general-reporting-instructions-for-schedule-k-1::b01),
+ * and its item G is the Form 1065 K-1's item N.
+ */
+interface PartnerK1Header extends K1Entity {
+  /* Item J (8865: item E): profit, loss and capital shares at the end of the year, in percent (::item-j::b01). */
+  profitPercent?: number;
+  lossPercent?: number;
+  capitalPercent?: number;
+  /* Item J (8865: item E): the interest decreased by a sale or an exchange this year (::item-j::b01). */
+  decreasedBySale?: boolean;
+  decreasedByExchange?: boolean;
+  /* Item L (8865: item F). */
+  capitalAccount?: PartnerCapitalAccount;
+  /* Item N (8865: item G): net unrecognized section 704(c) gain or loss, beginning and end (::item-n::b01). */
+  section704cAtStart?: number;
+  section704cAtEnd?: number;
+  /* Box 16: Schedule K-3 is attached (::box-16-international-transactions). */
+  scheduleK3Attached?: boolean;
+}
+
 /* Schedule K-1 (Form 1065): a partner's share. */
-export interface PartnershipK1FactValue extends K1Entity {
+export interface PartnershipK1FactValue extends PartnerK1Header {
   form: "1065";
   /* Part I item D: a publicly traded partnership (irs-1065k1-inst-2025::sec::specific-instructions::b01). */
   publiclyTraded?: boolean;
@@ -114,13 +142,6 @@ export interface PartnershipK1FactValue extends K1Entity {
   foreignPartnership?: boolean;
   /* Part II item G: general partner or LLC member-manager, or limited partner or other LLC member. */
   partnerType?: "general" | "limited";
-  /* Item J: profit, loss and capital shares at the end of the year, in percent (::item-j::b01). */
-  profitPercent?: number;
-  lossPercent?: number;
-  capitalPercent?: number;
-  /* Item J: the interest decreased by a sale or an exchange this year (::item-j::b01). */
-  decreasedBySale?: boolean;
-  decreasedByExchange?: boolean;
   /*
    * Item K1, at the beginning and the end of the year (::item-k1::b01): the
    * Partner's Basis Worksheet lines 3b and 3a (irs-1065k1-inst-2025::sec::line-3a::b01,
@@ -130,19 +151,41 @@ export interface PartnershipK1FactValue extends K1Entity {
   liabilitiesAtEnd?: PartnerLiabilities;
   /* Item K3: the partner's share of liabilities is subject to guarantees (::item-k3::b01). */
   liabilitiesGuaranteed?: boolean;
-  /* Item L. */
-  capitalAccount?: PartnerCapitalAccount;
   /* Item M: contributed property with a built-in gain or loss (::item-m::b01). */
   contributedBuiltInGainProperty?: boolean;
-  /* Item N: net unrecognized section 704(c) gain or loss, beginning and end (::item-n::b01). */
-  section704cAtStart?: number;
-  section704cAtEnd?: number;
-  /* Box 16: Schedule K-3 is attached (::box-16-international-transactions). */
-  scheduleK3Attached?: boolean;
   /* Box 22: more than one activity for at-risk purposes (::box-22-more-than-one-activity-for). */
   moreThanOneAtRiskActivity?: boolean;
   /* Box 23: more than one activity for passive activity purposes (::box-23-more-than-one-activity-for). */
   moreThanOnePassiveActivity?: boolean;
+}
+
+/* Schedule K-1 (Form 8865) item E: the partner's shares at one end of the year, in percent. */
+export interface PartnerShares {
+  profit?: number;
+  loss?: number;
+  capital?: number;
+  deductions?: number;
+}
+
+/*
+ * Schedule K-1 (Form 8865): a partner's share in a foreign partnership. A
+ * Category 1 or 2 filer of Form 8865 completes it for his own direct interest
+ * (irs-8865-inst-2025::sec::schedule-k-1::b01). Its boxes 1 to 21 are the Form
+ * 1065 K-1's: "Information concerning each of the boxes and codes is available
+ * in the Partner's Instructions for Schedule K-1 (Form 1065)"
+ * (irs-8865-inst-2025::sec::item-a2::b02). Its face prints no share of
+ * liabilities (Form 8865 item C has the filer's), no general or limited
+ * partner box, no publicly traded box and no boxes 22 and 23. The fields of
+ * items E (the end of the year), F and G use the Form 1065 K-1's names.
+ */
+export interface ForeignPartnershipK1FactValue extends PartnerK1Header {
+  form: "8865";
+  /* Part I item A2: the reference ID number, for a partnership with no EIN (item-a2::b01). */
+  referenceId?: string;
+  /* Item E, the Beginning column; the Ending column is profitPercent, lossPercent and capitalPercent. */
+  sharesAtStart?: PartnerShares;
+  /* Item E, the Deductions row, Ending column. */
+  deductionsPercent?: number;
 }
 
 /*
@@ -178,13 +221,34 @@ export interface TrustK1FactValue extends K1Entity {
   foreignIncome?: K1ForeignIncomeStatement;
 }
 
-export type K1FactValue = SCorporationK1FactValue | PartnershipK1FactValue | TrustK1FactValue;
+export type K1FactValue =
+  | SCorporationK1FactValue
+  | PartnershipK1FactValue
+  | ForeignPartnershipK1FactValue
+  | TrustK1FactValue;
+
+/* A partner's K-1, from a partnership or a foreign partnership. */
+export type PartnerK1FactValue = PartnershipK1FactValue | ForeignPartnershipK1FactValue;
+
+/*
+ * Every rule for a partnership K-1 applies to Schedule K-1 (Form 8865) too:
+ * its boxes and codes are the Form 1065 K-1's (irs-8865-inst-2025::sec::item-a2::b02,
+ * ::list-of-codes-used-for-schedule-k-1-form-8865::b01).
+ */
+export function isPartnershipK1Form(form: K1Form | undefined): form is PartnershipK1Form {
+  return form === "1065" || form === "8865";
+}
+
+export function isPartnerK1(k1: K1FactValue): k1 is PartnerK1FactValue {
+  return isPartnershipK1Form(k1.form);
+}
 
 export const K1_CATEGORY = "k1";
 
 /* The key prefix of each form's K-1 fact. */
 const K1_PREFIX: Record<K1Form, string> = {
   "1065": "k1.partnership.",
+  "8865": "k1.foreign_partnership.",
   "1120-S": "k1.s_corporation.",
   "1041": "k1.trust.",
 };
@@ -200,6 +264,10 @@ export function makeSCorporationK1FactKey(entityId: string): string {
 
 export function makePartnershipK1FactKey(entityId: string): string {
   return `${K1_PREFIX["1065"]}${entityId}`;
+}
+
+export function makeForeignPartnershipK1FactKey(entityId: string): string {
+  return `${K1_PREFIX["8865"]}${entityId}`;
 }
 
 export function makeTrustK1FactKey(entityId: string): string {

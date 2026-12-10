@@ -18,6 +18,7 @@
  */
 
 import type { K1NetIncomeSource } from "../../facts/index.js";
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { roundDollars, sum } from "../../money.js";
 import type { PassThroughEntity, PassThroughItem } from "./items.js";
 import { RENTAL_TYPES } from "./itemTypes.js";
@@ -68,7 +69,7 @@ export function recharacterizationOf(
   entity: PassThroughEntity,
   candidates: ReadonlyArray<PassThroughItem>,
 ): Recharacterization {
-  if (entity.form !== "1065" || candidates.length === 0) return PASSIVE;
+  if (!isPartnershipK1Form(entity.form) || candidates.length === 0) return PASSIVE;
   if (new Set(candidates.map(kindOf)).size > 1) return PASSIVE;
   const holding = entity.holding;
   const carried = roundDollars(holding?.carriedLosses?.passive ?? 0);

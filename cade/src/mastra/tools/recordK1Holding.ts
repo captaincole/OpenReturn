@@ -6,6 +6,7 @@ import {
   type K1CarriedBasisLosses,
   type K1CarriedLosses,
   type K1HoldingFactValue,
+  type PartnerLiabilities,
 } from "@openreturn/engine/facts";
 import { z } from "zod";
 import { listFactsByKeys } from "../db/taxFacts";
@@ -49,6 +50,12 @@ const carriedLosses: { [K in keyof K1CarriedLosses]-?: z.ZodType<K1CarriedLosses
       "Losses the at-risk limit held back (last year's Form 6198), by item, positive amounts: a box 1 loss is ordinaryBusinessLoss",
     ),
   passive: amount.optional().describe("Prior-year unallowed passive loss (last year's Form 8582)"),
+};
+
+const liabilities: { [K in keyof PartnerLiabilities]-?: z.ZodType<PartnerLiabilities[K]> } = {
+  nonrecourse: amount.optional(),
+  qualifiedNonrecourseFinancing: amount.optional(),
+  recourse: amount.optional(),
 };
 
 const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue[K]> } = {
@@ -110,6 +117,18 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
   partnershipBasisAtStart: amount
     .optional()
     .describe("Partnership: adjusted basis of the interest at the start of the year"),
+  foreignLiabilitiesAtStart: z
+    .object(liabilities)
+    .optional()
+    .describe(
+      "Schedule K-1 (Form 8865) only: the partner's share of the partnership's liabilities at the start of the year, which that K-1 does not print; an empty object when there is none",
+    ),
+  foreignLiabilitiesAtEnd: z
+    .object(liabilities)
+    .optional()
+    .describe(
+      "Schedule K-1 (Form 8865) only: the partner's share of the partnership's liabilities at the end of the year; an empty object when there is none",
+    ),
   allInvestmentAtRisk: z
     .boolean()
     .optional()

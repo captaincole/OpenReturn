@@ -1,6 +1,7 @@
 import { createTool } from "@mastra/core/tools";
 import {
   K1_CATEGORY,
+  makeForeignPartnershipK1FactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
   makeSCorporationK1FactKey,
@@ -40,15 +41,20 @@ function printedBox(box: IngestScheduleK1Input["boxes"][number]): K1Box {
 }
 
 /* The input's object for each form's own items. */
-const PART_OF_FORM: Record<K1Form, "sCorporation" | "partnership" | "trust"> = {
+const PART_OF_FORM: Record<
+  K1Form,
+  "sCorporation" | "partnership" | "foreignPartnership" | "trust"
+> = {
   "1120-S": "sCorporation",
   "1065": "partnership",
+  "8865": "foreignPartnership",
   "1041": "trust",
 };
 
 const KEY_OF_FORM: Record<K1Form, (entityId: string) => string> = {
   "1120-S": makeSCorporationK1FactKey,
   "1065": makePartnershipK1FactKey,
+  "8865": makeForeignPartnershipK1FactKey,
   "1041": makeTrustK1FactKey,
 };
 
@@ -74,6 +80,8 @@ function k1ValueOf(input: IngestScheduleK1Input): K1FactValue {
       return { form: "1120-S", ...entity, ...input.sCorporation };
     case "1065":
       return { form: "1065", ...entity, ...input.partnership };
+    case "8865":
+      return { form: "8865", ...entity, ...input.foreignPartnership };
     case "1041":
       return { form: "1041", ...entity, ...input.trust };
   }
@@ -93,7 +101,7 @@ export const ingestScheduleK1 = createTool({
   id: "ingest-schedule-k1",
   requestContextSchema: cadeRequestContextSchema,
   description:
-    "Ingest one Schedule K-1: from an S corporation (Form 1120-S), a partnership (Form 1065) or an estate or trust (Form 1041). Call ONCE per K-1. Copy Part I, Part II and every Part III box as printed, one entry per box and code; never add, net or move amounts. Fill only the object for the K-1's form (sCorporation, partnership or trust). Writes one fact under category 'k1'. Returns the entityId and the holdingKey: the owner's answers go to record-k1-holding with the same entityId.",
+    "Ingest one Schedule K-1: from an S corporation (Form 1120-S), a partnership (Form 1065), a foreign partnership (Form 8865) or an estate or trust (Form 1041). Call ONCE per K-1. Copy Part I, Part II and every Part III box as printed, one entry per box and code; never add, net or move amounts. Fill only the object for the K-1's form (sCorporation, partnership, foreignPartnership or trust). Writes one fact under category 'k1'. Returns the entityId and the holdingKey: the owner's answers go to record-k1-holding with the same entityId.",
   inputSchema: ingestScheduleK1Input,
   outputSchema: z.object({ factKey: z.string(), entityId: z.string(), holdingKey: z.string() }),
   execute: async (input, context) => {

@@ -16,7 +16,7 @@ import {
 import { routeEntities, routeOf } from "../../../../src/federal/passThrough/routing.js";
 import { passThroughGaps } from "../../../../src/federal/schedule-e/partII.js";
 
-const FORMS: K1Form[] = ["1120-S", "1065", "1041"];
+const FORMS: K1Form[] = ["1120-S", "1065", "8865", "1041"];
 
 const STATEMENT: Section199AStatement = {
   qualifiedBusinessIncome: 1000,
@@ -42,6 +42,8 @@ function entityFor(form: K1Form, row: BoxRow, amount: number): PassThroughEntity
     activelyParticipated: false,
     stockBasisAtStart: 50000,
     partnershipBasisAtStart: 50000,
+    foreignLiabilitiesAtStart: {},
+    foreignLiabilitiesAtEnd: {},
     allInvestmentAtRisk: true,
   };
   /* The Form 7203 answers: one loan at full basis, and no basis effect of a credit. */
@@ -116,6 +118,18 @@ describe("the box tables", () => {
     }
   });
 
+  it("reads Schedule K-1 (Form 8865) with the Form 1065 K-1's rows, less the codes its own list leaves out (passThrough-2)", () => {
+    const left = ["19/D", "19/F", "19/G", "20/W", "20/X", "20/AZ"];
+    const id = (row: BoxRow) => `${row.box}/${row.code ?? ""}`;
+    const kept = BOX_TABLES["1065"].filter((row) => !left.includes(id(row)));
+    expect(BOX_TABLES["8865"]).toEqual(kept);
+    for (const code of ["D", "F", "G"]) {
+      expect(rowFor(BOX_TABLES["8865"], "19", code).type).toBe("not_modeled");
+    }
+    expect(rowFor(BOX_TABLES["8865"], "20", "AZ").type).toBe("not_modeled");
+    expect(rowFor(BOX_TABLES["8865"], "20", "Z").type).toBe("section_199a_information");
+  });
+
   it("maps a box or code the table does not know to not_modeled, never to nothing", () => {
     expect(rowFor(BOX_TABLES["1120-S"], "17", "W").type).toBe("not_modeled");
     expect(rowFor(BOX_TABLES["1041"], "14", "A").type).toBe("not_modeled");
@@ -144,9 +158,17 @@ describe("the box tables", () => {
   });
 
   it("routes an S corporation's, a partnership's and a trust's income, portfolio and basis items", () => {
-    const routedRows = cases.filter(
+    const routed = cases.filter(
       ({ form, row }) => routeOf(form, row.type) !== undefined && row.type !== "business_credit",
     );
+    // Schedule K-1 (Form 8865) routes as the Form 1065 K-1 does, row for row.
+    const as1065 = (name: string) => name.replace("1065 ", "8865 ");
+    const foreignRows = routed.filter(({ form }) => form === "8865").map(({ name }) => name);
+    const partnershipRows = routed.filter(({ form }) => form === "1065").map(({ name }) => name);
+    const left = ["box 19 code D", "box 19 code F", "box 19 code G"];
+    const listed = partnershipRows.filter((name) => !left.some((code) => name.includes(code)));
+    expect(foreignRows).toEqual(listed.map(as1065));
+    const routedRows = routed.filter(({ form }) => form !== "8865");
     expect(routedRows.map(({ name }) => name)).toEqual([
       "1120-S box 1 (ordinary_business_income)",
       "1120-S box 4 (interest)",

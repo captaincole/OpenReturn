@@ -32,6 +32,7 @@ import {
 } from "./items.js";
 import { isLossOrDeduction, isPortfolio, labelOf, roleOf, type ItemType } from "./itemTypes.js";
 import type { LimitStage, StageOutcome } from "./limits.js";
+import { partnerLiabilitiesOf } from "./partnerBasis.js";
 import { passAll, perEntity, unsupportedFor } from "./stageHelpers.js";
 
 /*
@@ -159,7 +160,9 @@ function entriesOf(items: PassThroughItem[]): PartIEntry<PassThroughItem>[] {
 /* Why the engine cannot fill the K-1's Form 6198, or undefined. */
 function k1Gap(entity: PassThroughEntity, items: PassThroughItem[]): string | undefined {
   const k1 = entity.k1;
-  if (k1.form !== "1041" && k1.moreThanOneAtRiskActivity === true) {
+  // Schedule K-1 (Form 8865) prints no box for it.
+  const several = k1.form === "1065" || k1.form === "1120-S" ? k1.moreThanOneAtRiskActivity : false;
+  if (several === true) {
     return "the K-1 reports more than one activity for at-risk purposes, each with its own Form 6198 from the entity's statement (irs-1065k1-inst-2025::sec::box-22-more-than-one-activity-for::b01), which is not modeled.";
   }
   if (entity.holding?.disposedOfEntirely === true) {
@@ -215,9 +218,9 @@ const debtAtRisk = (liabilities: PartnerLiabilities | undefined) =>
  */
 function decreasedThisYear(entity: PassThroughEntity, items: PassThroughItem[]): boolean {
   if (items.some((item) => item.type === "distribution" && (item.amount ?? 0) > 0)) return true;
-  const k1 = entity.k1;
-  if (k1.form !== "1065" || k1.liabilitiesAtStart === undefined) return false;
-  return debtAtRisk(k1.liabilitiesAtEnd) < debtAtRisk(k1.liabilitiesAtStart);
+  const { start, end } = partnerLiabilitiesOf(entity);
+  if (start === undefined) return false;
+  return debtAtRisk(end) < debtAtRisk(start);
 }
 
 /* What the recapture check needs: the at-risk fact, the reason's title, the amounts, the decrease. */

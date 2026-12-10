@@ -51,8 +51,10 @@ const filingExceptionGap = (key: string): string =>
  * (federal/passThrough/README.md); the engine never prepares the
  * partnership's own return. A Category 1 or 2 filer with a direct interest
  * completes his own Schedule K-1 (irs-8865-inst-2025::sec::schedule-k-1::b01),
- * so the form waits until the partnership fact names that K-1 fact (k1Key)
- * and the fact is recorded (ownK1.ts). It reads no amount from the K-1.
+ * so the form waits until the partnership fact names that K-1 fact (k1Key),
+ * a Schedule K-1 (Form 8865) or, when the partnership files Form 1065, its
+ * Form 1065 K-1, and the fact is recorded (ownK1.ts). It reads no amount from
+ * the K-1.
  */
 export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
   const { partnerships: allPartnerships, malformedKeys } = readForeignPartnershipFacts(

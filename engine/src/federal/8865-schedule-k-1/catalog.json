@@ -1,0 +1,1672 @@
+{
+  "form": {
+    "formId": "form-8865-schedule-k-1",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule K-1 (Form 8865) — Partner's Share of Income, Deductions, Credits, etc."
+  },
+  "fields": [
+    {
+      "fieldId": "form-8865-schedule-k-1.0.header.final_k1",
+      "label": "Final K-1",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PgHeader[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 746.469
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.header.amended_k1",
+      "label": "Amended K-1",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PgHeader[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 746.469
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.header.tax_year_begin",
+      "label": "For calendar year 2025, or tax year beginning (month and day), 2025",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PgHeader[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 228,
+        "y": 707.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.header.tax_year_end_month_day",
+      "label": "Tax year ending (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PgHeader[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 228,
+        "y": 695.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.header.tax_year_end_year",
+      "label": "Tax year ending, 20__ (last two digits of the year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PgHeader[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 293.8,
+        "y": 695.967
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_1",
+      "label": "Box 1 — Ordinary business income (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_1_code",
+      "label": "Box 15 — Credits, row 1: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 683.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_1_amount",
+      "label": "Box 15 — Credits, row 1: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_2",
+      "label": "Box 2 — Net rental real estate income (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_2_code",
+      "label": "Box 15 — Credits, row 2: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 659.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_2_amount",
+      "label": "Box 15 — Credits, row 2: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_3",
+      "label": "Box 3 — Other net rental income (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 635.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_3_code",
+      "label": "Box 15 — Credits, row 3: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 635.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_3_amount",
+      "label": "Box 15 — Credits, row 3: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 635.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part1.a1_ein",
+      "label": "A1 — Partnership's employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 623.97
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_4a",
+      "label": "Box 4a — Guaranteed payments for services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_4_code",
+      "label": "Box 15 — Credits, row 4: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 611.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_15_row_4_amount",
+      "label": "Box 15 — Credits, row 4: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part1.a2_reference_id",
+      "label": "A2 — Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_16_k3_attached",
+      "label": "Box 16 — Schedule K-3 is attached if checked",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 591.47
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_4b",
+      "label": "Box 4b — Guaranteed payments for capital",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_4c",
+      "label": "Box 4c — Total guaranteed payments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_5",
+      "label": "Box 5 — Interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_17_row_1_code",
+      "label": "Box 17 — Alternative minimum tax (AMT) items, row 1: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 539.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_17_row_1_amount",
+      "label": "Box 17 — Alternative minimum tax (AMT) items, row 1: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part1.b_name_address",
+      "label": "B — Partnership's name, address, city, state, and ZIP code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 37,
+        "y": 527.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_6a",
+      "label": "Box 6a — Ordinary dividends",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_17_row_2_code",
+      "label": "Box 17 — Alternative minimum tax (AMT) items, row 2: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 515.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_17_row_2_amount",
+      "label": "Box 17 — Alternative minimum tax (AMT) items, row 2: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_6b",
+      "label": "Box 6b — Qualified dividends",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 491.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_17_row_3_code",
+      "label": "Box 17 — Alternative minimum tax (AMT) items, row 3: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 491.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_17_row_3_amount",
+      "label": "Box 17 — Alternative minimum tax (AMT) items, row 3: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 491.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.c_partner_tin",
+      "label": "C — Partner's SSN or TIN (Do not use TIN of a disregarded entity.)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 479.97
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_6c",
+      "label": "Box 6c — Dividend equivalents",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_18_row_1_code",
+      "label": "Box 18 — Tax-exempt income and nondeductible expenses, row 1: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 455.969
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_18_row_1_amount",
+      "label": "Box 18 — Tax-exempt income and nondeductible expenses, row 1: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 455.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_7",
+      "label": "Box 7 — Royalties",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 443.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_18_row_2_code",
+      "label": "Box 18 — Tax-exempt income and nondeductible expenses, row 2: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 431.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_18_row_2_amount",
+      "label": "Box 18 — Tax-exempt income and nondeductible expenses, row 2: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_8",
+      "label": "Box 8 — Net short-term capital gain (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 419.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.d1_name_address",
+      "label": "D1 — Name, address, city, state, and ZIP code for partner entered in C",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 37,
+        "y": 407.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_18_row_3_code",
+      "label": "Box 18 — Tax-exempt income and nondeductible expenses, row 3: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 407.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_18_row_3_amount",
+      "label": "Box 18 — Tax-exempt income and nondeductible expenses, row 3: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 407.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.d2_owned_through_de",
+      "label": "D2 — If partnership interest is owned through a disregarded entity (DE), check here",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 397.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_9a",
+      "label": "Box 9a — Net long-term capital gain (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.d2_de_tin",
+      "label": "D2 — Disregarded entity's TIN",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 69.6,
+        "y": 385.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.d2_de_name",
+      "label": "D2 — Disregarded entity's name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 163,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_19_row_1_code",
+      "label": "Box 19 — Distributions, row 1: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 383.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_19_row_1_amount",
+      "label": "Box 19 — Distributions, row 1: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 383.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_9b",
+      "label": "Box 9b — Collectibles (28%) gain (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 371.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_19_row_2_code",
+      "label": "Box 19 — Distributions, row 2: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 359.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_19_row_2_amount",
+      "label": "Box 19 — Distributions, row 2: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 359.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_9c",
+      "label": "Box 9c — Unrecaptured section 1250 gain",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_profit_begin",
+      "label": "E — Partner's share of profit: Beginning %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 108,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_profit_end",
+      "label": "E — Partner's share of profit: Ending %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_loss_begin",
+      "label": "E — Partner's share of loss: Beginning %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 108,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_loss_end",
+      "label": "E — Partner's share of loss: Ending %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_10",
+      "label": "Box 10 — Net section 1231 gain (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_1_code",
+      "label": "Box 20 — Other information, row 1: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 323.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_1_amount",
+      "label": "Box 20 — Other information, row 1: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_capital_begin",
+      "label": "E — Partner's share of capital: Beginning %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow3[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 108,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_capital_end",
+      "label": "E — Partner's share of capital: Ending %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow3[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_deductions_begin",
+      "label": "E — Partner's share of deductions: Beginning %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow4[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 108,
+        "y": 299.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_deductions_end",
+      "label": "E — Partner's share of deductions: Ending %",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].Table_LineE[0].BodyRow4[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 299.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_1_code",
+      "label": "Box 11 — Other income (loss), row 1: code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 299.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_1_amount",
+      "label": "Box 11 — Other income (loss), row 1: amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 299.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_2_code",
+      "label": "Box 20 — Other information, row 2: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 299.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_2_amount",
+      "label": "Box 20 — Other information, row 2: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 299.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_decrease_sale",
+      "label": "E — Check if decrease is due to sale of partnership interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 146.8,
+        "y": 289.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.e_decrease_exchange",
+      "label": "E — Check if decrease is due to exchange of partnership interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].c1_4[1]",
+      "position": {
+        "page": 0,
+        "x": 190,
+        "y": 289.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_2_code",
+      "label": "Box 11 — Other income (loss), row 2: code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 275.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_2_amount",
+      "label": "Box 11 — Other income (loss), row 2: amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 275.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_3_code",
+      "label": "Box 20 — Other information, row 3: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 275.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_3_amount",
+      "label": "Box 20 — Other information, row 3: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 275.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.f_beginning",
+      "label": "F — Partner's capital account analysis: Beginning capital account",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_3_code",
+      "label": "Box 11 — Other income (loss), row 3: code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 251.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_3_amount",
+      "label": "Box 11 — Other income (loss), row 3: amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_4_code",
+      "label": "Box 20 — Other information, row 4: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 251.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_4_amount",
+      "label": "Box 20 — Other information, row 4: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.f_contributed",
+      "label": "F — Partner's capital account analysis: Capital contributed during the year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.f_current_year_income",
+      "label": "F — Partner's capital account analysis: Current year net income (loss)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_4_code",
+      "label": "Box 11 — Other income (loss), row 4: code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 227.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_11_row_4_amount",
+      "label": "Box 11 — Other income (loss), row 4: amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 227.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_5_code",
+      "label": "Box 20 — Other information, row 5: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 227.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_5_amount",
+      "label": "Box 20 — Other information, row 5: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 227.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.f_other_change",
+      "label": "F — Partner's capital account analysis: Other increase (decrease) (attach explanation)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.f_withdrawals",
+      "label": "F — Partner's capital account analysis: Withdrawals & distributions",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 204.6,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_12",
+      "label": "Box 12 — Section 179 deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 203.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_6_code",
+      "label": "Box 20 — Other information, row 6: code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 203.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_20_row_6_amount",
+      "label": "Box 20 — Other information, row 6: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 203.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.f_ending",
+      "label": "F — Partner's capital account analysis: Ending capital account",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_1_code",
+      "label": "Box 13 — Other deductions, row 1: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 179.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_1_amount",
+      "label": "Box 13 — Other deductions, row 1: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_21",
+      "label": "Box 21 — Foreign taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines15-21[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.g_704c_begin",
+      "label": "G — Partner's share of net unrecognized section 704(c) gain or (loss): Beginning",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_2_code",
+      "label": "Box 13 — Other deductions, row 2: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 155.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_2_amount",
+      "label": "Box 13 — Other deductions, row 2: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 155.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part2.g_704c_end",
+      "label": "G — Partner's share of net unrecognized section 704(c) gain or (loss): Ending",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LeftCol[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 143.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_3_code",
+      "label": "Box 13 — Other deductions, row 3: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 131.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_3_amount",
+      "label": "Box 13 — Other deductions, row 3: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 131.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_4_code",
+      "label": "Box 13 — Other deductions, row 4: code",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 107.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_13_row_4_amount",
+      "label": "Box 13 — Other deductions, row 4: amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 107.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_14_row_1_code",
+      "label": "Box 14 — Self-employment earnings (loss), row 1: code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 83.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_14_row_1_amount",
+      "label": "Box 14 — Self-employment earnings (loss), row 1: amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 83.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_14_row_2_code",
+      "label": "Box 14 — Self-employment earnings (loss), row 2: code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 59.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_14_row_2_amount",
+      "label": "Box 14 — Self-employment earnings (loss), row 2: amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 59.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_14_row_3_code",
+      "label": "Box 14 — Self-employment earnings (loss), row 3: code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 35.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8865-schedule-k-1.0.part3.box_14_row_3_amount",
+      "label": "Box 14 — Self-employment earnings (loss), row 3: amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RightCol[0].Lines1-14[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 35.968
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8865-schedule-k-1/blank.pdf",
+    "ingestedAt": "2026-12-10T18:38:54.401Z",
+    "totalFields": 108,
+    "skipped": 0,
+    "catalogEntries": 108
+  }
+}

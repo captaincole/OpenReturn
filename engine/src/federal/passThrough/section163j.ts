@@ -7,6 +7,7 @@
  * them: none is a loss or a deduction this year (itemTypes.ts).
  */
 
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { sum } from "../../money.js";
 import {
   partnershipRow,
@@ -48,7 +49,7 @@ const withStatement = <Row extends object>(row: Row, columns: StatementColumn[])
  * a partnership with none of them.
  */
 export function partnershipRowOf(entity: PassThroughEntity): PartnershipRow | undefined {
-  if (entity.form !== "1065") return undefined;
+  if (!isPartnershipK1Form(entity.form)) return undefined;
   const amounts = {
     currentExcessExpense: amountOf(entity, "excess_business_interest_expense"),
     priorCarryforward: sum(entity.excessBusinessInterestCarryforward),

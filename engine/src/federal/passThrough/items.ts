@@ -44,6 +44,7 @@ import {
 } from "../../facts/kinds/stockBasisAnswers.js";
 import { sum } from "../../money.js";
 import { rowFor, type BoxTable, type StatementBox } from "./boxTable.js";
+import { FOREIGN_PARTNERSHIP_BOXES } from "./foreignPartnershipBoxes.js";
 import { isPortfolio, labelOf, RENTAL_TYPES, roleOf, type ItemType } from "./itemTypes.js";
 import { PARTNERSHIP_BOXES, PARTNERSHIP_STATEMENT_BOX } from "./partnershipBoxes.js";
 import { S_CORPORATION_BOXES, S_CORPORATION_STATEMENT_BOX } from "./sCorporationBoxes.js";
@@ -54,12 +55,15 @@ type FactRow = { key: string; value: unknown; category: string };
 export const BOX_TABLES: Record<K1Form, BoxTable> = {
   "1120-S": S_CORPORATION_BOXES,
   "1065": PARTNERSHIP_BOXES,
+  "8865": FOREIGN_PARTNERSHIP_BOXES,
   "1041": TRUST_BOXES,
 };
 
 export const STATEMENT_BOXES: Record<K1Form, StatementBox> = {
   "1120-S": S_CORPORATION_STATEMENT_BOX,
   "1065": PARTNERSHIP_STATEMENT_BOX,
+  // Box 20 code Z on both partnership K-1s (irs-8865-inst-2025::sec::code-g-contributions-100::b09).
+  "8865": PARTNERSHIP_STATEMENT_BOX,
   "1041": TRUST_STATEMENT_BOX,
 };
 
@@ -67,6 +71,7 @@ export const STATEMENT_BOXES: Record<K1Form, StatementBox> = {
 export const ENTITY_KIND: Record<K1Form, string> = {
   "1120-S": "S corporation",
   "1065": "partnership",
+  "8865": "foreign partnership",
   "1041": "estate or trust",
 };
 
@@ -230,6 +235,7 @@ const CARRIED_BASIS_ITEMS: Partial<
 > = {
   "1120-S": S_CORPORATION_CARRIED,
   "1065": PARTNERSHIP_CARRIED,
+  "8865": PARTNERSHIP_CARRIED,
 };
 
 /* A holding with any basis loss carried from an earlier year. */

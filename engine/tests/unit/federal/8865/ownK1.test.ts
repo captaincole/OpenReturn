@@ -5,12 +5,15 @@
  * interest is not required to complete Schedule K-1 (Form 8865)"
  * (irs-8865-inst-2025::sec::schedule-k-1::b01). The partnership fact names the
  * K-1 fact (k1Key). The synthetic bryne scenario is the base: a Category 1,
- * 3 and 4 filer with a direct interest, whose K-1 has no amounts.
+ * 3 and 4 filer with a direct interest, whose K-1 has no amounts. His
+ * partnership files Form 1065, so his K-1 is the Form 1065 one
+ * (relief-for-category-1-and-2-filers-when-the::b02).
  */
 
 import { describe, expect, it } from "vitest";
 import {
   makeForeignPartnershipFactKey,
+  makeForeignPartnershipK1FactKey,
   makePartnershipK1FactKey,
   makeSCorporationK1FactKey,
   type ForeignPartnershipFactValue,
@@ -75,6 +78,26 @@ describe("Form 8865 waits for the filer's own Schedule K-1 (schedule-k-1::b01)",
   it("a named key that is not a Form 1065 K-1 counts as no K-1 named", () => {
     const sCorporation = partnership({ k1Key: makeSCorporationK1FactKey("montebrisa") });
     expect(pending([...withoutPartnership, sCorporation])).toContain(PARTNERSHIP_KEY);
+  });
+
+  it("a partnership that files no Form 1065 takes Schedule K-1 (Form 8865), not a Form 1065 K-1", () => {
+    const noForm1065 = { ...baseValue.partnershipFiles, form1065: false };
+    const named1065 = partnership({ partnershipFiles: noForm1065 });
+    expect(pending([...withoutPartnership, named1065])).toContain(PARTNERSHIP_KEY);
+
+    const foreignKey = makeForeignPartnershipK1FactKey("montebrisa");
+    const k1Row = base.facts.find((fact) => fact.key === K1_KEY)!;
+    const foreignK1: TaxFactRow = {
+      ...k1Row,
+      key: foreignKey,
+      value: { form: "8865", entityName: "Montebrisa Vineyards S.a.s.", entityEin: "", boxes: [] },
+    };
+    const named8865 = partnership({ partnershipFiles: noForm1065, k1Key: foreignKey });
+    const withNamed = [...withoutK1(withoutPartnership), named8865];
+    expect(pending(withNamed)).toContain(foreignKey);
+    const waiting = pending([...withNamed, foreignK1]);
+    expect(waiting).not.toContain(foreignKey);
+    expect(waiting).not.toContain(PARTNERSHIP_KEY);
   });
 
   it("a Category 2 filer with a direct interest waits too", () => {

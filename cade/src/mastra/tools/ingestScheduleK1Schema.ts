@@ -1,8 +1,10 @@
 import type {
+  ForeignPartnershipK1FactValue,
   K1FactValue,
   K1ForeignIncomeStatement,
   PartnerCapitalAccount,
   PartnerLiabilities,
+  PartnerShares,
   PartnershipK1FactValue,
   SCorporationK1FactValue,
   Section199AStatement,
@@ -140,6 +142,38 @@ const partnership: PartShape<PartnershipK1FactValue> = {
     .describe("Box 23: more than one activity for passive activity purposes"),
 };
 
+const shares: { [K in keyof PartnerShares]-?: z.ZodType<PartnerShares[K]> } = {
+  profit: percent.optional(),
+  loss: percent.optional(),
+  capital: percent.optional(),
+  deductions: percent.optional(),
+};
+
+/* Schedule K-1 (Form 8865): its own Part I and Part II items. */
+const foreignPartnership: PartShape<ForeignPartnershipK1FactValue> = {
+  referenceId: z.string().optional().describe("Part I item A2: the reference ID number"),
+  sharesAtStart: z
+    .object(shares)
+    .optional()
+    .describe("Item E: the profit, loss, capital and deductions shares, Beginning column, %"),
+  profitPercent: percent.optional().describe("Item E: profit share, Ending column, %"),
+  lossPercent: percent.optional().describe("Item E: loss share, Ending column, %"),
+  capitalPercent: percent.optional().describe("Item E: capital share, Ending column, %"),
+  deductionsPercent: percent.optional().describe("Item E: deductions share, Ending column, %"),
+  decreasedBySale: z.boolean().optional().describe("Item E: checked, decrease due to sale"),
+  decreasedByExchange: z
+    .boolean()
+    .optional()
+    .describe("Item E: checked, decrease due to exchange of partnership interest"),
+  capitalAccount: z
+    .object(capitalAccount)
+    .optional()
+    .describe("Item F: the partner's capital account analysis"),
+  section704cAtStart: signed.optional().describe("Item G: section 704(c) gain (loss), beginning"),
+  section704cAtEnd: signed.optional().describe("Item G: section 704(c) gain (loss), ending"),
+  scheduleK3Attached: z.boolean().optional().describe("Box 16: Schedule K-3 is attached"),
+};
+
 /* The statement a trustee attaches for the foreign taxes in box 14 code B. */
 const foreignIncome: {
   [K in keyof K1ForeignIncomeStatement]-?: z.ZodType<K1ForeignIncomeStatement[K]>;
@@ -179,9 +213,9 @@ const trust: PartShape<TrustK1FactValue> = {
 export const ingestScheduleK1Input = z.object({
   year: z.number().int(),
   form: z
-    .enum(["1120-S", "1065", "1041"])
+    .enum(["1120-S", "1065", "8865", "1041"])
     .describe(
-      "The form the K-1 is for: 1120-S (S corporation), 1065 (partnership), 1041 (estate or trust)",
+      "The form the K-1 is for: 1120-S (S corporation), 1065 (partnership), 8865 (Schedule K-1 (Form 8865), a foreign partnership's), 1041 (estate or trust)",
     ),
   entityId: z
     .string()
@@ -212,6 +246,10 @@ export const ingestScheduleK1Input = z.object({
     .object(partnership)
     .optional()
     .describe("Form 1065 only: Part I item D and Part II items G to N, boxes 16, 22 and 23"),
+  foreignPartnership: z
+    .object(foreignPartnership)
+    .optional()
+    .describe("Form 8865 only: Part I item A2, Part II items E to G, box 16"),
   trust: z.object(trust).optional().describe("Form 1041 only: Part I item E, estate or trust"),
   sourceNote: z.string().optional(),
 });

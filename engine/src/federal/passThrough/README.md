@@ -1,8 +1,8 @@
 # Pass-through K-1s
 
 The engine reads the Schedule K-1 an individual receives from a partnership
-(Form 1065), an S corporation (Form 1120-S) or an estate or trust (Form
-1041). It never computes the entity's own return. The code is in five
+(Form 1065), a foreign partnership (Form 8865), an S corporation (Form
+1120-S) or an estate or trust (Form 1041). It never computes the entity's own return. The code is in five
 layers, and each layer reads only the one before it.
 
 1. **The document** (`facts/kinds/scheduleK1.ts`). One fact for each K-1:
@@ -27,6 +27,17 @@ layers, and each layer reads only the one before it.
    tables are the only place that knows a box number: box 1 is business
    income on an S corporation's K-1 and interest on a trust's. A box or code
    a table does not list becomes a `not_modeled` item, never nothing.
+   Schedule K-1 (Form 8865) has the Form 1065 K-1's boxes and codes
+   (`irs-8865-inst-2025::sec::item-a2::b02`): its table
+   (`foreignPartnershipBoxes.ts`) is the Form 1065 table's rows less the six
+   codes the Form 8865 list leaves out or reserves (box 19 codes D, F, G; box
+   20 codes W, X, AZ; decision passThrough-2), and its routes are the Form 1065
+   routes. Every rule that names a partnership K-1 reads both forms
+   (`isPartnershipK1Form`, `isPartnerK1` in `facts/kinds/scheduleK1.ts`); a
+   rule that reads an item only the Form 1065 K-1 prints (item D, items G
+   and K1, boxes 22 and 23) reads it as not printed. Its face prints no
+   share of liabilities, so the Partner's Basis Worksheet asks the holding
+   (`foreignLiabilitiesAtStart`, `foreignLiabilitiesAtEnd`) when it runs.
 4. **The loss limits** (`limits.ts`). Four pure stages in the order the law
    sets: basis, at-risk, passive, excess business loss. Each takes the items
    still allowed and returns, for each K-1, the items it allows and the items

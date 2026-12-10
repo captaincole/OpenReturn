@@ -14,6 +14,7 @@
  * allows every item: Form 461 figures that limit outside Schedule E.
  */
 
+import { isPartnerK1, isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import type { FilingStatus } from "../../values.js";
 import type { PassiveRentals } from "../8582/rentalRows.js";
 import { activityLosses, atRiskLimit, needsForm6198 } from "./atRisk.js";
@@ -125,7 +126,7 @@ function partnershipBasis(entity: PassThroughEntity, items: PassThroughItem[]): 
  */
 function partnershipEnded(entity: PassThroughEntity): string | undefined {
   const k1 = entity.k1;
-  if (k1.form !== "1065") return undefined;
+  if (!isPartnerK1(k1)) return undefined;
   if (entity.holding?.disposedOfEntirely === true) return undefined;
   if (k1.decreasedBySale === true || k1.decreasedByExchange === true) {
     return "the interest decreased by a sale or exchange (item J): a partial sale needs the basis of the part sold and the gain on it, which are not modeled.";
@@ -152,7 +153,7 @@ function partnershipEnded(entity: PassThroughEntity): string | undefined {
  */
 export const basisLimit: LimitStage = perEntity(({ entity, items }) => {
   if (entity.form === "1041") return passAll(items);
-  if (entity.form === "1065") {
+  if (isPartnershipK1Form(entity.form)) {
     const ended = partnershipEnded(entity);
     if (ended) return unsupportedFor(entity, [], ended);
     const limited = items.filter((item) => isPartnerLossItem(item) || item.type === "distribution");

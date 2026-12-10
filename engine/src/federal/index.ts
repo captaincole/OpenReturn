@@ -300,6 +300,8 @@ import form8865ScheduleGCatalogJson from "./8865-schedule-g/catalog.json";
 import { form8865ScheduleGSpec } from "./8865-schedule-g/spec.js";
 import form8865ScheduleHCatalogJson from "./8865-schedule-h/catalog.json";
 import { form8865ScheduleHSpec } from "./8865-schedule-h/spec.js";
+import form8865ScheduleK1CatalogJson from "./8865-schedule-k-1/catalog.json";
+import { form8865ScheduleK1Spec } from "./8865-schedule-k-1/spec.js";
 import form8865ScheduleOCatalogJson from "./8865-schedule-o/catalog.json";
 import { form8865ScheduleOSpec } from "./8865-schedule-o/spec.js";
 import form8865SchedulePCatalogJson from "./8865-schedule-p/catalog.json";
@@ -584,6 +586,7 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8865CatalogJson),
   fixtureFileSchema.parse(form8865ScheduleGCatalogJson),
   fixtureFileSchema.parse(form8865ScheduleHCatalogJson),
+  fixtureFileSchema.parse(form8865ScheduleK1CatalogJson),
   fixtureFileSchema.parse(form8865ScheduleOCatalogJson),
   fixtureFileSchema.parse(form8865SchedulePCatalogJson),
   fixtureFileSchema.parse(form926CatalogJson),
@@ -783,6 +786,7 @@ export const FEDERAL_SPECS = [
   form8865Spec,
   form8865ScheduleGSpec,
   form8865ScheduleHSpec,
+  form8865ScheduleK1Spec,
   form8865ScheduleOSpec,
   form8865SchedulePSpec,
   form926Spec,

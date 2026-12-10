@@ -1,4 +1,8 @@
-import { readPropertyDistributionFacts, type PropertyDistributionFact } from "../../facts/index.js";
+import {
+  isPartnershipK1Form,
+  readPropertyDistributionFacts,
+  type PropertyDistributionFact,
+} from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { passThroughEntitiesOnReturn, type PassThroughEntity } from "../passThrough/items.js";
 import { partnerDistributions } from "../passThrough/partnerBasis.js";
@@ -18,7 +22,7 @@ const hasPropertyOtherThanMoney = (fact: PropertyDistributionFact) =>
 
 /* One form's computed lines: from the Partner's Basis Worksheet's chain of the K-1 (partnerBasis.ts). */
 function outcomeOf(fact: PropertyDistributionFact, entity: PassThroughEntity): Form7217Outcome {
-  if (entity.form !== "1065") return { kind: "unsupported", reason: NOT_A_PARTNERSHIP };
+  if (!isPartnershipK1Form(entity.form)) return { kind: "unsupported", reason: NOT_A_PARTNERSHIP };
   const chain = partnerDistributions(entity);
   if (chain.kind === "waiting") return { kind: "waiting" };
   if (chain.kind === "unsupported") return chain;
@@ -29,7 +33,9 @@ function outcomeOf(fact: PropertyDistributionFact, entity: PassThroughEntity): F
 /* What a waiting form asks for: the K-1 it names, or the worksheet's answers. */
 function waitingKeys(copy: Form7217Copy): string[] {
   if (copy.entity === undefined) return [copy.distribution.k1Key];
-  const chain = copy.entity.form === "1065" ? partnerDistributions(copy.entity) : undefined;
+  const chain = isPartnershipK1Form(copy.entity.form)
+    ? partnerDistributions(copy.entity)
+    : undefined;
   return chain?.kind === "waiting" ? chain.factKeys : [];
 }
 

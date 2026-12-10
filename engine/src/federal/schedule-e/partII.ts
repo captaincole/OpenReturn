@@ -45,7 +45,7 @@ const ROWS = ["a", "b", "c", "d"] as const;
 type Row = (typeof ROWS)[number];
 
 /* Line 28 column (b): "P" for a partnership, "S" for an S corporation. */
-const ENTITY_TYPE_CODE = { "1065": "P", "1120-S": "S" } as const;
+const ENTITY_TYPE_CODE = { "1065": "P", "8865": "P", "1120-S": "S" } as const;
 
 const partIIEntities = (info: PassThroughInfo): PassThroughEntity[] =>
   (info.passThroughEntities ?? []).filter((entity) => entity.form !== "1041");
@@ -323,10 +323,12 @@ function rowBindings(row: Row): Record<string, Fn> {
     },
     [`${prefix}_col_b_entity_type`]: (_, info) => {
       const form = entity(info)?.form;
-      return form === "1065" || form === "1120-S" ? ENTITY_TYPE_CODE[form] : undefined;
+      return form === undefined || form === "1041" ? undefined : ENTITY_TYPE_CODE[form];
     },
     [`${prefix}_col_c_foreign_partnership`]: (_, info) => {
       const k1 = entity(info)?.k1;
+      // Schedule K-1 (Form 8865) is a foreign partnership's by definition.
+      if (k1?.form === "8865") return true;
       return k1?.form === "1065" ? k1.foreignPartnership : undefined;
     },
     [`${prefix}_col_d_ein`]: (_, info) => entity(info)?.ein,

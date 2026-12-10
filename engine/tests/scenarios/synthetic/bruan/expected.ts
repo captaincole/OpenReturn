@@ -21,6 +21,28 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
    * recovery, less (d) and (e) (decision 8865-schedule-g-1); 80% kept on the
    * lines with 7(d) (12 of his 60 points sold).
    */
+  "form-8865-schedule-k-1": {
+    /*
+     * His own Schedule K-1 (Form 8865), the first copy, with no amounts on
+     * purpose (facts.ts). The second copy is Kaelen's, a related foreign
+     * partner's (schedule-k-1::b03), also with no amounts.
+     */
+    engineFields: {},
+    renderedText: {
+      // A1 — Partnership's EIN
+      "form-8865-schedule-k-1.0.part1.a1_ein": "00-0008875",
+      // A2 — the reference ID of Form 8865 item G2(b) (item-a2::b01)
+      "form-8865-schedule-k-1.0.part1.a2_reference_id": "HALVREN2023",
+      // B — Partnership's name and address
+      "form-8865-schedule-k-1.0.part1.b_name_address":
+        "Halvren Optics KG, Carl-Zeiss-Ring 12, Jena, Thuringia, Germany",
+      // C — Partner's SSN
+      "form-8865-schedule-k-1.0.part2.c_partner_tin": "400008873",
+      // D1 — Partner's name and address
+      "form-8865-schedule-k-1.0.part2.d1_name_address":
+        "Bruan Vessant, 77 Juniper Ridge Court, Reno, NV 89511",
+    },
+  },
   "form-8865-schedule-g": {
     engineFields: {
       // Line 1, column (6)(a) — Fair market value on the date of contribution

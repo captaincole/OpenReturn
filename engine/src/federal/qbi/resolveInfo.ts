@@ -1,6 +1,7 @@
 import {
   ADJUSTMENT_KEYS,
   businessesOnReturn,
+  isPartnershipK1Form,
   isStatutoryEmployeeBusiness,
   k1FormOfKey,
   ownerOf,
@@ -291,7 +292,8 @@ export function qbiBusinesses(inputs: ResolverInputs): {
   // MANUAL EDIT: a farm is a trade or business too (Schedule F line 34); it counts with the businesses.
   const farms = qbiFarms(inputs);
   const passThroughs = qbiPassThroughs(inputs);
-  const isPartnershipK1 = (business: QbiBusiness) => k1FormOfKey(business.factKey) === "1065";
+  const isPartnershipK1 = (business: QbiBusiness) =>
+    isPartnershipK1Form(k1FormOfKey(business.factKey));
   const partnershipK1s = passThroughs.filter(isPartnershipK1);
   const onReturnValues = businesses.map((business) => business.value);
   const planDeduction = num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction);

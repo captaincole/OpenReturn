@@ -7,6 +7,7 @@
  * the stage allows what Part VIII allows (irs-8582-inst-2025::sec::how-to-report-allowed-losses::b02).
  */
 
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { prorateDollars, roundDollars, sum } from "../../money.js";
 import { overallOf, ROWS_PER_PART, type PassiveActivity } from "../8582/activities.js";
 import { allocateLosses } from "../8582/allocation.js";
@@ -70,7 +71,9 @@ export function passiveForSCorporation({ entity, items }: EntityItems): StageOut
   }
   const rental = sorted.some((item) => RENTAL_TYPES.includes(item.type));
   const passive = entity.holding.materiallyParticipated === false;
-  const severalActivities = entity.k1.form !== "1041" && entity.k1.moreThanOnePassiveActivity;
+  const k1 = entity.k1;
+  const severalActivities =
+    (k1.form === "1065" || k1.form === "1120-S") && k1.moreThanOnePassiveActivity;
   if (rental || passive || carried || severalActivities === true) {
     return unsupportedFor(
       entity,
@@ -208,7 +211,7 @@ function passiveForPartnerships(
 
 export const passiveLimit: LimitStage = (entities, context) => {
   const outcomes = passiveForPartnerships(
-    entities.filter((entry) => entry.entity.form === "1065"),
+    entities.filter((entry) => isPartnershipK1Form(entry.entity.form)),
     context,
   );
   for (const entry of entities) {

@@ -44,7 +44,12 @@ const ingest = (input: unknown) => (ingestScheduleK1.execute as unknown as Execu
 const recordHolding = (input: unknown) =>
   (recordK1Holding.execute as unknown as Execute)(input, context);
 
-const PART = { "1120-S": "sCorporation", "1065": "partnership", "1041": "trust" } as const;
+const PART = {
+  "1120-S": "sCorporation",
+  "1065": "partnership",
+  "8865": "foreignPartnership",
+  "1041": "trust",
+} as const;
 
 /* The tool's input for a K-1 fact: what a model reads off the K-1, in the tool's parts. */
 function inputFor(entityId: string, value: K1FactValue) {
