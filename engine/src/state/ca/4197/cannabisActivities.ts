@@ -3,11 +3,12 @@
  * the same Schedule C and Schedule F arithmetic the federal forms use, in
  * California amounts (ca-4197-inst-2025::sec::column-a::b02).
  *
- * The engine applies no IRC 280E disallowance to Schedule C (QUESTIONS.md,
- * "Proposals for a discussion"), and California allows the cannabis
- * business's expenses (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b04),
- * so the engine's Schedule C lines are the California amounts apart from the
- * differences Schedule CA line 3 and line 6 take.
+ * California allows a licensed cannabis business's expenses
+ * (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b04), so a
+ * business subject to IRC 280E is read as its Schedule C lines are figured
+ * without the rule (decision 4197-1); the engine's Schedule C lines are then
+ * the California amounts apart from the differences Schedule CA line 3 and
+ * line 6 take.
  */
 
 import {
@@ -33,6 +34,7 @@ import {
   homeOfficeGap,
   totalExpenses,
 } from "../../../federal/schedule-c/lines.js";
+import { withoutSection280E } from "../../../federal/schedule-c/subjectTo280E.js";
 import { carAndTruckGap, fleetRateNotAllowed } from "../../../federal/schedule-c/vehicles.js";
 import {
   conservationWaits,
@@ -288,13 +290,25 @@ export function cannabisActivityDeductions(
     inputs,
     joint,
   );
-  const onReturn = businesses.map((business) => business.value);
+  /*
+   * DECISION (2026-12-10, by the author, 4197-1): column (b) takes a business
+   * subject to IRC 280E at its deductions before the disallowance.
+   * - Column (b): "Enter in column (b) the total deductions claimed this year
+   *   ... using California amounts" (ca-4197-inst-2025::sec::column-a::b02).
+   * - Federal Schedule C claims none of them (IRC 280E,
+   *   usc-26-2025::sec::s280e::text; schedule-c decision schedule-c-2).
+   * California claims them (R&TC 17209, ca-rtc-2025::sec::s17209::a), and an
+   * FTB 4197 activity is a licensed one, so column (b) reads the Schedule C
+   * lines figured without the rule: $310,000 of expenses print $310,000, not 0.
+   */
+  const onReturn = withoutSection280E(businesses.map((business) => business.value));
   const wideBusiness = returnWideBusinessStatus(inputs, joint);
   const wideFarm = returnWideFarmStatus(inputs, joint);
   const deductions: Figure4197[] = [];
   const unlinkedKeys: string[] = [];
   for (const activity of activities) {
-    const business = businesses.find((each) => each.key === activity.value.businessKey);
+    const index = businesses.findIndex((each) => each.key === activity.value.businessKey);
+    const business = index < 0 ? undefined : { value: onReturn[index]! };
     const farm = farms.find((each) => each.key === activity.value.farmKey);
     if (business && !farm) {
       if (wideBusiness.kind === "gap") {

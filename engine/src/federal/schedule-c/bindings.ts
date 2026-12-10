@@ -41,6 +41,8 @@ import {
   tentativeProfit,
   totalExpenses,
 } from "./lines.js";
+import { withSection280E } from "./section280EBindings.js";
+import { deniedBy280E } from "./subjectTo280E.js";
 import type { ScheduleC } from "./types.js";
 import { carAndTruckGap, form4562Required } from "./vehicles.js";
 
@@ -65,6 +67,12 @@ function ownerOf(info: ScheduleCFilingInfo): "taxpayer" | "spouse" | undefined {
 const yes = (value: boolean | undefined) => value;
 const no = (value: boolean | undefined) => (value === undefined ? undefined : !value);
 
+// IRC 280E applies to this copy's business (subjectTo280E.ts).
+function copyDeniedBy280E(info: ScheduleCFilingInfo): boolean {
+  const business = businessOf(info);
+  return business !== undefined && deniedBy280E(business);
+}
+
 // A computed Part I line, from this copy's business (lines.ts, each line rounded).
 function partI(
   info: ScheduleCFilingInfo,
@@ -81,7 +89,9 @@ function partI(
  */
 function partIIKnown(info: ScheduleCFilingInfo): BusinessFactValue | undefined {
   const business = businessOf(info);
-  return business?.sellsGoods === undefined ? undefined : business;
+  // A business subject to IRC 280E claims no Part II, IV or V amount (section280EBindings.ts).
+  if (business?.sellsGoods === undefined || deniedBy280E(business)) return undefined;
+  return business;
 }
 
 // A Part II line: the deductible amount the business fact states.
@@ -130,6 +140,11 @@ function line31(info: ScheduleCFilingInfo) {
   const business = businessOf(info);
   if (!business) return undefined;
   const onReturn = info.businesses ?? [];
+  // IRC 280E: no expense, line 30 or interest limit reaches line 31; the loss rules still apply.
+  if (deniedBy280E(business)) {
+    const limited = passiveUnsupported(business, onReturn) ?? notAtRiskLoss(business, onReturn);
+    return incomeUnsupported(info) ?? limited ?? netProfit(business, onReturn);
+  }
   return (
     attachmentUnsupported(business, onReturn) ??
     homeOfficeUnsupported(business, info) ??
@@ -382,7 +397,8 @@ function inventoryChange(info: ScheduleCFilingInfo, box: "yes" | "no") {
 
 export function register(): void {
   defineForm<ScheduleC, ScheduleCFilingInfo>("schedule-c", {
-    bindings: {
+    // MANUAL EDIT: the lines a business subject to IRC 280E does not claim are blank.
+    bindings: withSection280E(businessOf, {
       // A joint return names only the spouse who owns this business.
       "0.header.name": (_, info) => {
         const owner = ownerOf(info);
@@ -468,11 +484,14 @@ export function register(): void {
         buildingDeductionGap(info) ?? expense(info, "energyEfficientBuildings"),
       "0.line.27b": (_, info) => partII(info, otherExpensesTotal),
       "0.line.28": (_, info) => heldByInterestLimit(info, () => afterExpenses(info, totalExpenses)),
+      // MANUAL EDIT: under IRC 280E line 29 is line 7 (lines.ts tentativeProfit).
       "0.line.29": (_, info) =>
-        heldByInterestLimit(
-          info,
-          () => incomeUnsupported(info) ?? afterExpenses(info, tentativeProfit),
-        ),
+        copyDeniedBy280E(info)
+          ? (incomeUnsupported(info) ?? partI(info, tentativeProfit))
+          : heldByInterestLimit(
+              info,
+              () => incomeUnsupported(info) ?? afterExpenses(info, tentativeProfit),
+            ),
       "0.line.30_home_sq_ft": (_, info) => squareFeet(info, "homeSquareFeet"),
       "0.line.30_business_sq_ft": (_, info) => squareFeet(info, "businessSquareFeet"),
       "0.line.30": (_, info) => line30(info),
@@ -515,7 +534,7 @@ export function register(): void {
       "1.line.47b_evidence_written_no": (_, info) => evidenceWritten(info, "no"),
       ...partVRowBindings(),
       "1.line.48": (_, info) => partII(info, otherExpensesTotal),
-    },
+    }),
     formatters: {
       // The SSN renders with dashes; this form has no comb widget.
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),

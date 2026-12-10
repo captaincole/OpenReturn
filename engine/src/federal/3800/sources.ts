@@ -61,6 +61,7 @@ import {
   partIIIRow,
   partIVRow,
 } from "./rows.js";
+import { withSection280ECreditGaps } from "./section280E.js";
 
 /* "Unused general business credits may be carried back 1 year and carried forward 20 years" (carryback-and-carryforward-of::b02). */
 export const CARRYFORWARD_YEARS = 20;
@@ -387,7 +388,8 @@ export function form3800SourcesOf(inputs: ResolverInputs): {
   // Lines 1j, 1dd and 1ee: Form 8881 lines 8, 11 and 15 less the K-1s, the taxpayer's own plan (8881/sources.ts).
   const plan = smallEmployerPlanSources(inputs);
   missing.push(...zone.missing, ...plan.missing);
-  const current = [...zone.sources, ...plan.sources];
+  // IRC 280E: a credit of a business subject to it is a gap (section280E.ts).
+  const current = withSection280ECreditGaps(inputs, [...zone.sources, ...plan.sources]);
   const carryovers = getCreditCarryoverFacts(inputs.facts).map(carryoverOf);
   return { sources: { current, carryovers }, missing: [...new Set(missing)] };
 }

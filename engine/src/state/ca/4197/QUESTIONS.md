@@ -104,8 +104,9 @@ that conflict (decided, with a `DECISION` comment and a row in
 - Source: `ca-4197-inst-2025::sec::column-a::b02`.
 - Default: Schedule C line 28 plus line 30 as the engine figures them, plus
   the business's FTB 3885A difference (a California subtraction adds, an
-  addition takes off). The engine applies no IRC 280E disallowance (item 8),
-  and California allows the expenses
+  addition takes off). For a business subject to IRC 280E the lines are read
+  as figured without the rule (item 8, decision 4197-1), and California
+  allows the expenses
   (`ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b04`), so
   the engine's lines are the California amounts. A return-wide Schedule CA
   line 3 amount (a federal credit's wage reduction, a research credit
@@ -130,7 +131,14 @@ that conflict (decided, with a `DECISION` comment and a row in
 
 ### Proposals for a discussion
 
-#### 8. IRC 280E on federal Schedule C
+#### 8. IRC 280E on federal Schedule C (done 2026-12-10)
+
+- Done: the owner decided to build it (decision schedule-c-1). The business
+  fact answer `subjectToSection280E` (or an FTB 3820 business, decision
+  facts-2) leaves only the cost of goods sold on Schedule C; Schedule CA line
+  3 column B takes the expenses back for a licensee (decisions schedule-ca-3
+  and schedule-ca-4); column (b) reads the lines before the disallowance
+  (decision 4197-1). The text below is the proposal as it was written.
 
 - Federal law disallows the deductions of a business that traffics in a
   schedule I or II controlled substance. Schedule CA line 3: "Under federal

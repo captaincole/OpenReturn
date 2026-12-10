@@ -6,6 +6,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
+import { deniedBy280E } from "../schedule-c/subjectTo280E.js";
 import { ITEMIZE_KEY, waitsOnDeductionChoice, withDeductionChoiceHold } from "./deductionChoice.js";
 import type { Form8829FilingInfo } from "./filingInfo.js";
 import { homeOfficeActualOpen } from "./lines.js";
@@ -26,8 +27,9 @@ const MUST_FILE_KEY = "decisions.scope.must_file_8829";
 export function resolve8829Info(inputs: ResolverInputs): Form8829FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const withOffice = withDeductionChoiceHold(
+    // MANUAL EDIT: a business subject to IRC 280E claims no line 30 (schedule-c/section280EBindings.ts).
     businessesOnReturn(inputs.facts, joint).businesses.filter(
-      (business) => business.value.homeOfficeActual !== undefined,
+      (business) => business.value.homeOfficeActual !== undefined && !deniedBy280E(business.value),
     ),
     inputs,
   );
