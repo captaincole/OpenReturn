@@ -36,7 +36,7 @@ const notChecked = (form: FormNode): number =>
 function summaryTable(graph: FormGraph): string {
   const rows = graph.forms.map(
     (form) =>
-      `| ${form.displayName} | ${form.jurisdiction} | ${form.tier1 ? "Yes" : ""} | ${form.scenarios.length} | ${form.fieldCount} | ${form.states.verified} | ${form.states.locked} | ${form.states.not_run} | ${form.states.unsupported} | ${form.reads.length} | ${form.feeds.length} |`,
+      `| ${form.displayName} | ${form.jurisdiction} | ${form.tier1 ? "Yes" : ""} | ${form.scenarios.length + (form.privateScenarios ?? 0)} | ${form.fieldCount} | ${form.states.verified} | ${form.states.locked} | ${form.states.not_run} | ${form.states.unsupported} | ${form.reads.length} | ${form.feeds.length} |`,
   );
   return [
     "| Form | Jurisdiction | Tier 1 | Scenarios | Fields | Verified | Locked | Not run | Unsupported | Reads forms | Feeds forms |",

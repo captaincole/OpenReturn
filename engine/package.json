@@ -12,6 +12,9 @@
   "scripts": {
     "test": "tsx tests/golden/runAll.ts",
     "test:pdf": "tsx tests/golden/runAll.ts --pdf",
+    "test:private": "tsx tests/golden/runAll.ts --private",
+    "test:private:pdf": "tsx tests/golden/runAll.ts --private --pdf",
+    "test:private:inputs": "REQUIRED_INPUTS_FULL=1 vitest run tests/integration/requiredInputs.private.test.ts",
     "test:unit": "vitest run tests/unit",
     "test:unit:watch": "vitest tests/unit",
     "test:integration": "vitest run tests/integration",

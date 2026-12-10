@@ -45,3 +45,6 @@ sources/**/*.canonical.txt
 # The law library's source files: the law files store them (`npm run corpus -- law sync`).
 sources/**/law.zip
 sources/**/law/**/*.xml
+
+# Local private scenario checks (real returns not checked into git). Run via npm run test:private.
+engine/tests/scenarios/private/

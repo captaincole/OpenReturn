@@ -6,7 +6,7 @@ import { isK1FactKey } from "../../src/facts";
 import type { AIDecisionRow, TaxFactRow } from "../../src/facts/rows";
 import { decisionsWithPreparerStyle } from "../helpers/preparer";
 import { sampledScenariosByKey } from "../helpers/sharedAnswers";
-import { loadScenarios } from "../scenarios/index";
+import { loadPrivateScenarios, loadScenarios } from "../scenarios/index";
 import type { Scenario } from "../types";
 
 /*
@@ -130,12 +130,15 @@ const fullRun = (): boolean => process.env.REQUIRED_INPUTS_FULL === "1";
 const isChecked = (scenario: Scenario, key: string): boolean =>
   fullRun() || (SAMPLES.get(key)?.has(scenario.name) ?? true);
 
-export function registerRequiredInputsPart(part: number): void {
+export function registerRequiredInputsForScenarios(
+  scenarios: readonly Scenario[],
+  opts: { alwaysFull?: boolean } = {},
+): void {
   beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
 
-  /* A suite with no case fails, so a scenario with nothing to check this run is left out. */
-  const withCases = scenariosOfPart(part).filter((scenario) =>
-    removableKeys(scenario).some((key) => isChecked(scenario, key)),
+  const checkAll = opts.alwaysFull === true;
+  const withCases = scenarios.filter((scenario) =>
+    removableKeys(scenario).some((key) => checkAll || isChecked(scenario, key)),
   );
 
   describe.each(withCases)("required inputs: $name", (scenario) => {
@@ -168,12 +171,30 @@ export function registerRequiredInputsPart(part: number): void {
               decisions,
             ),
         })),
-    ].filter((input) => !isOptional(input.key) && isChecked(scenario, input.key));
+    ].filter((input) => !isOptional(input.key) && (checkAll || isChecked(scenario, input.key)));
 
     it.each(answers)("missing $key is reported", ({ drop }) => {
       expect(unreported(base(), drop()).slice(0, 3)).toEqual([]);
     });
   });
+}
+
+export function registerRequiredInputsPart(part: number): void {
+  registerRequiredInputsForScenarios(scenariosOfPart(part));
+}
+
+export async function registerPrivateRequiredInputs(): Promise<void> {
+  const scenarios = await loadPrivateScenarios();
+  const hasCases = scenarios.some((scenario) =>
+    removableKeys(scenario).some((key) => fullRun() || isChecked(scenario, key)),
+  );
+  if (scenarios.length === 0 || !hasCases) {
+    it("skips when no private scenario inputs are selected for this run", () => {
+      expect(Array.isArray(scenarios)).toBe(true);
+    });
+    return;
+  }
+  registerRequiredInputsForScenarios(scenarios, { alwaysFull: fullRun() });
 }
 
 it("reads the optional inputs from the files of optionalInputs/", () => {
