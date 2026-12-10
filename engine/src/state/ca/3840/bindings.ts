@@ -136,6 +136,8 @@ export function register(): void {
           ? undefined
           : String(yearOf(exchange.federal.givenUp.dateTransferred));
       }),
+      // One radio group in the FTB's PDF: Related party wins over Real property
+      // (QUESTIONS.md point 3, law audit 3840-F2).
       "0.header.c_exchange_involves": federalLine((federal) =>
         federal.relatedParty ? "related_party" : "real_property",
       ),
