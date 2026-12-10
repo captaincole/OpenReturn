@@ -148,6 +148,19 @@ export function freshFruitSectionA2Fallback(inputs: ResolverInputs, files540: bo
 }
 
 /*
+ * The carryover's age: it includes credit before 2019 (a carryover above 0
+ * only), and then whether that credit includes 2017's (undefined while the
+ * answer waits).
+ */
+function carryoverAgeOf(inputs: ResolverInputs, carryover: number | undefined) {
+  const pre2019 =
+    (carryover ?? 0) > 0 && inputs.factByKey.get(CA_FRESH_FRUIT_KEYS.carryoverPre2019) === true;
+  const raw2017 = inputs.factByKey.get(CA_FRESH_FRUIT_KEYS.carryoverIncludes2017);
+  const includes2017 = pre2019 && typeof raw2017 === "boolean" ? raw2017 : undefined;
+  return { pre2019, includes2017 };
+}
+
+/*
  * Who files: "Use form FTB 3814 ... to figure and claim the amount of tax
  * credit allowed for the donation of fresh fruits, vegetables, or other
  * qualified donation items made by a qualified taxpayer to a food bank
@@ -179,11 +192,11 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
   const rows = passThroughRowsOf(inputs);
   const deduction = deductionOf(inputs);
   const carryover = num(inputs, CA_FRESH_FRUIT_KEYS.carryover);
-  const hasCarryover = (carryover ?? 0) > 0;
+  const { pre2019, includes2017 } = carryoverAgeOf(inputs, carryover);
   const ownDonations = donations.some(counts);
   return {
     mustFile: { "form-3814": resolution },
-    /* Each row while an answer inside it is missing; the deduction with own donations; line 4 always. */
+    /* Each row while an answer inside it is missing; the deduction with own donations; line 4 always; 2017 credit with a carryover before 2019. */
     missingInputs: {
       "form-3814": files
         ? [
@@ -193,6 +206,9 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
               : []),
             ...rows.filter((row) => !passThroughComplete(row)).map((row) => row.factKey),
             ...(carryover === undefined ? [CA_FRESH_FRUIT_KEYS.carryover] : []),
+            ...(pre2019 && includes2017 === undefined
+              ? [CA_FRESH_FRUIT_KEYS.carryoverIncludes2017]
+              : []),
           ]
         : [],
     },
@@ -202,7 +218,7 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
     freshFruitThroughSmllc: files && deduction.throughSmllc,
     freshFruitPassThroughRows: files ? rows : [],
     freshFruitCarryover: files && carryover !== undefined ? atLeast(0, carryover) : undefined,
-    freshFruitCarryoverPre2019:
-      files && hasCarryover && inputs.factByKey.get(CA_FRESH_FRUIT_KEYS.carryoverPre2019) === true,
+    freshFruitCarryoverPre2019: files && pre2019,
+    freshFruitCarryoverIncludes2017: files ? includes2017 : undefined,
   };
 }

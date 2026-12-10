@@ -32,6 +32,9 @@ export const FIRST_CREDIT_YEAR = 2014;
  */
 export const CARRYOVER_YEARS = 6;
 export const EARLIEST_CARRYOVER_YEAR = TAX_YEAR - CARRYOVER_YEARS;
+/* A credit earned before 2019: its six years ended before 2025, unless a limitation extended them. */
+export const pastSixYears = (yearEarned: number | undefined): boolean =>
+  yearEarned !== undefined && yearEarned < EARLIEST_CARRYOVER_YEAR;
 
 /* Part I has two agreement lines (1a and 1b) and Part IV six rows (the form). */
 export const OWN_AGREEMENT_LINES = 2;

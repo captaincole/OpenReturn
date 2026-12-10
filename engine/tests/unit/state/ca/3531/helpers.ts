@@ -2,6 +2,7 @@
 
 import {
   CA_COMPETES_KEYS,
+  CA_CREDIT_LIMITATION_KEYS,
   isCaCompetesAgreementFactKey,
   isCaCompetesPassThroughFactKey,
   makeCaCompetesAgreementFactKey,
@@ -35,6 +36,8 @@ export const competesRows = (scenario: Scenario) => ({
     row(scenario, "other", CA_COMPETES_KEYS.carryovers, rows),
   recapture: (value: unknown) =>
     row(scenario, "state_local_tax", CA_COMPETES_KEYS.recapture, value),
+  limitationDenied: (value: boolean) =>
+    row(scenario, "other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, value),
 });
 
 const isCompetesKey = (key: string) =>

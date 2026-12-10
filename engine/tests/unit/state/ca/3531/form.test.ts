@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { CA_COMPETES_KEYS } from "../../../../../src/facts/index.js";
+import { CA_COMPETES_KEYS, CA_CREDIT_LIMITATION_KEYS } from "../../../../../src/facts/index.js";
 import { balwerScenario as balwer } from "../../../../scenarios/synthetic/balwer/index.js";
 import { elyndriaScenario as elyndria } from "../../../../scenarios/synthetic/elyndria/index.js";
 import {
@@ -176,15 +176,36 @@ describe("FTB 3531 gaps", () => {
     expect(reasonOf(gapOf(facts, "1a_credit_earned"))).toContain("more than two credit agreements");
   });
 
-  it("a carryover earned before 2019, and not one earned in 2019", () => {
+  it("a carryover earned before 2019 waits for the limitation answer; a 2019 row does not", () => {
     const old = rows.carryovers([{ agreementNumber: "180101-0001", yearEarned: 2018, amount: 50 }]);
-    expect(reasonOf(gapOf(replacing(elyndria.facts, old)))).toContain("before 2019");
+    const run = evaluate(elyndria, replacing(elyndria.facts, old));
+    expect(run.line("8a_credit_claimed")).toBeUndefined();
+    expect(isGap(run.field("form-3531.0.line.8a_credit_claimed"))).toBe(false);
+    expect(run.missing).toEqual([CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]);
     const last = rows.carryovers([
       { agreementNumber: "190101-0001", yearEarned: 2019, amount: 50 },
     ]);
-    expect(
-      evaluate(elyndria, replacing(elyndria.facts, last)).line("6_credit_carryover_prior_year"),
-    ).toBe(50);
+    const lastRun = evaluate(elyndria, replacing(elyndria.facts, last));
+    expect(lastRun.line("6_credit_carryover_prior_year")).toBe(50);
+    expect(lastRun.missing).toEqual([]);
+  });
+
+  it("a carryover earned before 2019 with no limitation: expired, off line 6 and Part IV", () => {
+    const old = rows.carryovers([
+      { agreementNumber: "180101-0001", yearEarned: 2018, amount: 50 },
+      { agreementNumber: "190101-0001", yearEarned: 2019, amount: 70 },
+    ]);
+    const run = evaluate(elyndria, replacing(elyndria.facts, old, rows.limitationDenied(false)));
+    expect(run.missing).toEqual([]);
+    expect(run.line("6_credit_carryover_prior_year")).toBe(70);
+    expect(run.line("11_row1_year_credit_earned_col_b")).toBe("2019");
+  });
+
+  it("a carryover earned before 2019 that a limitation may have extended: a gap", () => {
+    const old = rows.carryovers([{ agreementNumber: "180101-0001", yearEarned: 2018, amount: 50 }]);
+    const run = evaluate(elyndria, replacing(elyndria.facts, old, rows.limitationDenied(true)));
+    expect(reasonOf(run.field("form-3531.0.line.8a_credit_claimed"))).toContain("before 2019");
+    expect(run.missing).toEqual([]);
   });
 
   it("more than six Part IV rows: the rows only, line 8a stays", () => {
@@ -225,13 +246,26 @@ describe("FTB 3531 gaps", () => {
     );
   });
 
-  it("a pass-through K-1 credit earned before 2019, and not one earned in 2019", () => {
+  it("a pass-through K-1 credit earned before 2019: waits, expired with no limitation, a gap with one", () => {
     const old = rows.passThrough("delta-breeze", { ...K1, yearEarned: 2018, credit: 10000 });
-    const oldRun = evaluate(elyndria, replacing(aloneFacts, old, rows.carryovers([])));
-    expect(reasonOf(oldRun.field("form-3531.0.line.8a_credit_claimed"))).toContain("before 2019");
-    expect(reasonOf(oldRun.field("form-3531.0.line.4a_pass_through_credit_k1"))).toContain(
+    const waits = evaluate(elyndria, replacing(aloneFacts, old, rows.carryovers([])));
+    expect(waits.line("4a_pass_through_credit_k1")).toBeUndefined();
+    expect(waits.missing).toEqual([CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]);
+    const extended = evaluate(
+      elyndria,
+      replacing(aloneFacts, old, rows.carryovers([]), rows.limitationDenied(true)),
+    );
+    expect(reasonOf(extended.field("form-3531.0.line.8a_credit_claimed"))).toContain("before 2019");
+    expect(reasonOf(extended.field("form-3531.0.line.4a_pass_through_credit_k1"))).toContain(
       "before 2019",
     );
+    const fresh = rows.agreement("own", { ...AGREEMENT, creditEarned: 3000 });
+    const expired = evaluate(
+      elyndria,
+      replacing(aloneFacts, old, fresh, rows.carryovers([]), rows.limitationDenied(false)),
+    );
+    expect(expired.line("4a_pass_through_credit_k1")).toBeUndefined();
+    expect(expired.line("7_total_available_credit")).toBe(3000);
     const last = rows.passThrough("delta-breeze", { ...K1, yearEarned: 2019, credit: 10000 });
     const lastRun = evaluate(elyndria, replacing(aloneFacts, last, rows.carryovers([])));
     expect(lastRun.line("4a_pass_through_credit_k1")).toBe(10000);

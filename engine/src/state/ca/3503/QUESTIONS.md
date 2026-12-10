@@ -74,7 +74,11 @@ none. The tests are limit tests and the made-up taxpayer `kari`.
     credits cannot expire before 2030. An optional boolean
     (`ca_natural_heritage.carryover_pre_2015`) flags pre-2015 carryovers,
     which may also have been extended by prior $5,000,000 limitation years;
-    when set, line 5 and lines 6–8 return an unsupported gap.
+    when set, line 5 and lines 6–8 return an unsupported gap. Still a gap
+    (2026-12-10): with no limitation, every credit before 2015 ended by 2022
+    and must come off line 5, but its amount is not in any fact. A yes/no
+    answer cannot settle it; the amount before 2015 (and, after a
+    limitation, its extended last year) would.
 11. **Line 3 with K-1 credits in cents.** Done. "add the amounts and enter
     the total on line 3" (`::part-ii-available-credit::b01`). No California
     text gives a rounding rule. The engine adds with the cents and rounds

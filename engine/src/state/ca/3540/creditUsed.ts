@@ -19,8 +19,8 @@ import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
 import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
-import type { Form3540FilingInfo, RepealedCreditRow } from "./filingInfo.js";
-import { BUSINESS_CREDIT_LIMIT, columnC, PART_I_LINES, TAX_YEAR, usedUpToTax } from "./lines.js";
+import type { Form3540FilingInfo } from "./filingInfo.js";
+import { BUSINESS_CREDIT_LIMIT, columnC, PART_I_LINES, usedUpToTax } from "./lines.js";
 import {
   CORPORATION_ONLY_CODES,
   repealedCreditOf,
@@ -65,57 +65,6 @@ const DISREGARDED_ENTITY = unsupported(
   "A repealed credit carryover from a disregarded single member LLC is limited under R&TC § 17039(g)(2) to the difference between regular tax with the disregarded entity's income and regular tax without it (and $0 if the entity has a loss; ca-3540-inst-2025::sec::single-member-llc-smllc::b01), which needs the tax figured twice; the engine does not figure it.",
 );
 
-/* Final taxable year in which a finite-carryover repealed credit can be used, or undefined when unlimited / unstated. */
-export function carryoverFinalYear(row: RepealedCreditRow): number | undefined {
-  const credit = repealedCreditOf(row.code);
-  if (credit?.carryoverYears === undefined) return undefined;
-  if (row.extendedThroughYear !== undefined) return row.extendedThroughYear;
-  const origin =
-    row.originationYear !== undefined && credit.lastOriginationYear !== undefined
-      ? Math.min(row.originationYear, credit.lastOriginationYear)
-      : (row.originationYear ?? credit.lastOriginationYear);
-  return origin === undefined ? undefined : origin + credit.carryoverYears;
-}
-
-function expiredCarryoverGap(row: RepealedCreditRow): Unsupported | undefined {
-  const finalYear = carryoverFinalYear(row);
-  if (finalYear === undefined || finalYear >= TAX_YEAR) return undefined;
-  const credit = repealedCreditOf(row.code);
-  const name = credit?.name ?? row.code;
-  const codeRef = row.code === "224" ? ", ::code-224::b01" : "";
-  return unsupported(
-    `The ${credit?.carryoverYears}-year carryover period for code ${row.code} (${name}) expired after tax year ${finalYear} (ca-3540-inst-2025::sec::d-limitations::b02${codeRef}), so it cannot be claimed in ${TAX_YEAR} unless extended by prior $5,000,000 or 50% limitation years (R&TC §§ 17039.2(e), 17039.3(f), 17039.4(i)); the engine does not track limitation extensions.`,
-  );
-}
-
-/* Gap for a single Part I row whose carryover period expired before TY 2025. */
-export function expiredCarryoverGapForCode(
-  info: Form3540FilingInfo,
-  code: string,
-): Unsupported | undefined {
-  const row = (info.repealedCredits ?? []).find((each) => each.code === code);
-  return row === undefined ? undefined : expiredCarryoverGap(row);
-}
-
-/* Gap for column (g) / Schedule P column (d) when an unused balance expires after TY 2025. */
-export function repealedCreditCarryoverGap(
-  info: Form3540FilingInfo,
-  code: string,
-  carryover: number,
-): Unsupported | undefined {
-  if (carryover <= 0) return undefined;
-  const row = (info.repealedCredits ?? []).find((each) => each.code === code);
-  if (row === undefined) return undefined;
-  const finalYear = carryoverFinalYear(row);
-  if (finalYear === undefined || finalYear > TAX_YEAR) return undefined;
-  const credit = repealedCreditOf(row.code);
-  const name = credit?.name ?? row.code;
-  const codeRef = row.code === "240" ? ", ::code-240::b01" : "";
-  return unsupported(
-    `The ${credit?.carryoverYears}-year carryover period for code ${row.code} (${name}) expires after tax year ${finalYear} (ca-3540-inst-2025::sec::d-limitations::b02, ::column-a::b03${codeRef}), so any unused balance cannot carry over to future years unless extended by prior $5,000,000 or 50% limitation years (R&TC §§ 17039.2(e), 17039.3(f), 17039.4(i)); the engine does not track limitation extensions.`,
-  );
-}
-
 const unknownCode = (code: string) =>
   unsupported(
     CORPORATION_ONLY_CODES.includes(code)
@@ -135,8 +84,6 @@ export function repealedCreditsReturnGap(info: Form3540FilingInfo): Unsupported 
     return SAME_CODE_TWICE;
   }
   if (rows.some((row) => row.throughDisregardedEntity === true)) return DISREGARDED_ENTITY;
-  const expired = rows.map(expiredCarryoverGap).find((gap) => gap !== undefined);
-  if (expired !== undefined) return expired;
   return undefined;
 }
 
@@ -148,10 +95,17 @@ export interface RepealedCreditOffer {
   available: number;
 }
 
-/* Every Part I row in the order of use with column (c); undefined while a carryover waits. */
+/*
+ * Every Part I row in the order of use with column (c); undefined while a
+ * carryover waits, or while the answer on an earlier limitation waits for a
+ * row whose own period ended before 2025 (expiry.ts; an expired row is not in
+ * the list).
+ */
 export function repealedCreditColumnC(info: Form3540FilingInfo): RepealedCreditOffer[] | undefined {
   const rows = info.repealedCredits ?? [];
-  if (rows.some((row) => row.carryover === undefined)) return undefined;
+  if (rows.some((row) => row.carryover === undefined || row.expiryWaits === true)) {
+    return undefined;
+  }
   return rows.map((row) => {
     const credit = repealedCreditOf(row.code);
     return {

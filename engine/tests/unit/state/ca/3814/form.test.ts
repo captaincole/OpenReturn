@@ -54,6 +54,7 @@ const isFreshFruitKey = (key: string) =>
   key === CA_FRESH_FRUIT_KEYS.deduction ||
   key === CA_FRESH_FRUIT_KEYS.carryover ||
   key === CA_FRESH_FRUIT_KEYS.carryoverPre2019 ||
+  key === CA_FRESH_FRUIT_KEYS.carryoverIncludes2017 ||
   isCaFreshFruitDonationFactKey(key) ||
   isCaFreshFruitPassThroughFactKey(key);
 const withoutFreshFruit = (facts: TaxFactRow[]) =>
@@ -397,8 +398,31 @@ describe("law audit: 3814-F1 (Schedule P Section A2 line 9)", () => {
 });
 
 describe("law audit: 3814-F2 (7-year carryover expiration guard)", () => {
-  it("blocks line 4 and downstream credit fields on pre-2019 carryover while keeping Part I, lines 1-3, and Schedule CA computable", () => {
-    const facts = [...base.facts, row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true)];
+  const pre2019With2017 = [
+    row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true),
+    row("other", CA_FRESH_FRUIT_KEYS.carryoverIncludes2017, true),
+  ];
+
+  it("asks whether a carryover before 2019 includes 2017 credit, and line 4 waits", () => {
+    const run = evaluate([...base.facts, row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true)]);
+    expect(run.missing).toEqual([CA_FRESH_FRUIT_KEYS.carryoverIncludes2017]);
+    expect(run.line("0.part2.4_credit_carryover_prior_year")).toBeUndefined();
+    expect(isGap(run.field("form-3814", "0.part2.4_credit_carryover_prior_year"))).toBe(false);
+  });
+
+  it("takes a carryover of 2018 credit in full: its seven years run through 2025", () => {
+    const run = evaluate([
+      ...base.facts,
+      row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true),
+      row("other", CA_FRESH_FRUIT_KEYS.carryoverIncludes2017, false),
+    ]);
+    expect(run.missing).toEqual([]);
+    expect(run.line("0.part2.4_credit_carryover_prior_year")).toBe(1450);
+    expect(run.line("0.part2.5_total_available_credit")).toBe(5810);
+  });
+
+  it("blocks line 4 and downstream credit fields on 2017 credit while keeping Part I, lines 1-3, and Schedule CA computable", () => {
+    const facts = [...base.facts, ...pre2019With2017];
     const run = evaluate(facts);
     expect(run.line("0.part1.2_total_qualified_value")).toBe(24986);
     expect(run.line("0.part2.1_qualified_donation_value")).toBe(24986);
@@ -417,11 +441,11 @@ describe("law audit: 3814-F2 (7-year carryover expiration guard)", () => {
     expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
   });
 
-  it("keeps Schedule CA line 3 computable and blocks Schedule S line 2 on a pre-2019 carryover (haviar)", () => {
+  it("keeps Schedule CA line 3 computable and blocks Schedule S line 2 on 2017 credit (haviar)", () => {
     const facts = [
       ...haviarScenario.facts.filter((each) => each.key !== CA_FRESH_FRUIT_KEYS.carryover),
       row("other", CA_FRESH_FRUIT_KEYS.carryover, 1000),
-      row("other", CA_FRESH_FRUIT_KEYS.carryoverPre2019, true),
+      ...pre2019With2017,
     ];
     const run = evaluate(facts, haviarScenario.decisions, haviarScenario);
     expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(4289);

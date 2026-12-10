@@ -54,11 +54,14 @@ Each is decided, with a `DECISION` comment and a row in `DECISIONS.md`.
    also when the milestones answer is Yes (milestones of more than one year
    certified in 2025). It changes the six-year end of that row's carryover,
    not this year's dollars.
-6. **Carryover rows before 2019.** Not now: a named gap. A credit earned in
+6. **Carryover rows before 2019.** Done (2026-12-10). A credit earned in
    2018 carried to 2019 through 2024 and is gone in 2025 (`::f-carryover::b01`;
    R&TC 17059.2(e)). Only credit that the $5,000,000 limitation disallowed
-   has a longer period (`::general-information::b02`), and the engine does
-   not track it, so a row earned before 2019 makes the credit lines a gap.
+   has a longer period (`::general-information::b02`; R&TC 17039.3(f),
+   17039.4(i)). A row earned before 2019 (a carryover or a K-1 credit) asks
+   `prior_year.ca_business_credit_limitation_denied`. No: the row is expired
+   and leaves lines 4a and 6 and Part IV. Yes: the credit lines stay a gap,
+   because the rows do not say which part was denied or for how many years.
 7. **Line 9 keeps a row in its last year.** Done. Line 9 is "Add lines 8a,
    8b, and 8c, subtract the result from line 7" (the form). A 2019 row not
    used in 2025 is still in line 9 and column (e), though it cannot carry to
@@ -142,9 +145,9 @@ dollars; the engine keeps its rule in each.
   a gap (item 6 above); the blind fill drops the row as expired and claims
   the 2025 credit. The case says the 2018 credit was never limited by the
   $5,000,000 limitation, so it has expired (`::f-carryover::b01`,
-  `::general-information::b02`). The carryover fact lists only rows still
-  inside their six years (`facts/kinds/caCompetesCredit.ts`), so a stated
-  2018 row means an extended row, which the engine does not figure.
+  `::general-information::b02`). Since 2026-12-10 the engine agrees: with
+  the answer that no limitation denied credit, the 2018 row leaves the form
+  (item 6).
 - **Case 13, three agreements.** The engine makes all credit lines a gap
   (item 12 above). The blind fill printed lines 1a, 1b and the three Part IV
   rows and left lines 2 to 9 blank. Neither text settles it.

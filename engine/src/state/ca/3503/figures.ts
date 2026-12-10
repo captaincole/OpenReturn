@@ -33,7 +33,7 @@ const DISREGARDED_ENTITY = unsupported(
   "A credit or prior-year carryover received from a disregarded entity can be used only up to the regular tax with the entity's income less the regular tax without it, and not at all when the entity has a loss (ca-3503-form-2025::sec::d-limitations::b02, ::b03; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 const PRE_2015_CARRYOVER = unsupported(
-  "The prior-year carryover on FTB 3503 line 5 includes a credit generated before January 1, 2015, which carries over for eight years rather than 15 (ca-3503-form-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.30::d) and may also have been extended by prior $5,000,000 business credit limitation years; the engine does not track carryover origination years or extensions.",
+  "The prior-year carryover on FTB 3503 line 5 includes a credit generated before January 1, 2015, which carries over for eight years rather than 15 (ca-3503-form-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.30::d), so its years ended by 2022, unless the $5,000,000 limitation of 2020, 2021 or 2024 denied it, for as many years as it was denied (ca-rtc-2025::sec::s17039.3::f, ::s17039.4::i). Line 5 must leave out the expired part; the engine needs the amount of line 5 generated before 2015 and whether a limitation extended it, which no fact holds.",
 );
 const MORE_THAN_ONE_CONTRIBUTION = unsupported(
   '"If you have more than one qualified contribution, figure each contribution on a separate form FTB 3503" (ca-3503-form-2025::sec::specific-line-instructions::b01); the engine fills one copy of the form.',

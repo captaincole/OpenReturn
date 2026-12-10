@@ -24,7 +24,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { repealedCreditCarryoverGap, repealedCreditsOffered } from "../3540/creditUsed.js";
+import { repealedCreditsOffered } from "../3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmCreditsAvailable } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
@@ -248,11 +248,8 @@ function lineBindings(line: A2Line): Bindings {
     [key("credit_amount_col_a")]: column(line, (_, row) => row.available),
     [key("credit_used_col_b")]: column(line, (_, row) => row.used),
     [key("tax_balance_col_c")]: column(line, (_, row) => row.balance),
-    [key("credit_carryover_col_d")]: column(
-      line,
-      (credit, row, info) =>
-        repealedCreditCarryoverGap(info, credit.code, row.carryover) ?? row.carryover,
-    ),
+    // Column (d): column (a) less column (b), also in a credit's last year (DECISION 3540-1, 3540/bindings.ts).
+    [key("credit_carryover_col_d")]: column(line, (_, row) => row.carryover),
   } as Bindings;
 }
 

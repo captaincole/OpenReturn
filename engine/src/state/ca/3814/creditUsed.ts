@@ -47,7 +47,7 @@ const NO_SECTION_A2_LINE = unsupported(
   "Schedule P (540) Section A2 lines 6 to 9 already hold the credits that come before it (FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit and FTB 3554's New Employment Credit), so code 238 needs a continuation statement, which the engine does not write.",
 );
 const PRE_2019_CARRYOVER = unsupported(
-  "The prior-year carryover on FTB 3814 Part II line 4 includes a credit generated before January 1, 2019, which carries over for seven years (ca-3814-inst-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.88.5::f) — so 2017 credits expired after 2024 and 2018 credits expire after 2025 — and may also have been extended by prior $5,000,000 business credit limitation years (ca-rtc-2025::sec::s17039.4::i); the engine does not track carryover origination years or extensions.",
+  "The prior-year carryover on FTB 3814 Part II line 4 includes credit generated in 2017, which carried over for seven years, 2018 through 2024 (ca-3814-inst-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.88.5::f), and is gone in 2025 unless the $5,000,000 limitation of 2020, 2021 or 2024 denied it, for as many years as it was denied (ca-rtc-2025::sec::s17039.3::f, ::s17039.4::i); the engine needs the 2017 part of line 4 and whether a limitation extended it, which no fact holds.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -82,11 +82,22 @@ export interface FreshFruitLines {
   line5: number;
 }
 
-/* Part II line 4 as stated, or a gap when it includes a pre-2019 credit; undefined while it waits. */
+/*
+ * Part II line 4 as stated; undefined while it waits. Credit before 2019 is
+ * from 2017 or 2018, the first two years of the credit
+ * (ca-3814-inst-2025::sec::b-description::b01). 2018 credit carries over "in
+ * the following year, and for the six succeeding years" (ca-rtc-2025::sec::s17053.88.5::f),
+ * 2019 to 2025, so it is still available on line 4. 2017 credit's years ended
+ * in 2024: a gap.
+ */
 export function freshFruitCarryover(info: Form3814FilingInfo): number | Unsupported | undefined {
   const carryover = info.freshFruitCarryover;
   if (carryover === undefined) return undefined;
-  if (info.freshFruitCarryoverPre2019 === true && carryover > 0) return PRE_2019_CARRYOVER;
+  if (info.freshFruitCarryoverPre2019 === true && carryover > 0) {
+    const includes2017 = info.freshFruitCarryoverIncludes2017;
+    if (includes2017 === undefined) return undefined;
+    if (includes2017) return PRE_2019_CARRYOVER;
+  }
   return line4(carryover);
 }
 

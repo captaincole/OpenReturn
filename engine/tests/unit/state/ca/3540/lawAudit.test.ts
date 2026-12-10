@@ -3,12 +3,13 @@
  * - 3540-F1: Schedule P filing exception (must_file_3540 = false) keeps Part I credits
  * - 3540-F2: locking test for namesOnCaliforniaReturn on RDP joint returns
  * - 3540-F3: disregarded SMLLC credit carryover limitation guard (R&TC § 17039(g)(2))
- * - 3540-F5: finite carryover expiration / expiring column (g) guards (codes 240, 224, 218, 203)
+ * - 3540-F5: finite carryover expiration (the limitation answer) and the last year's column (g) (codes 240, 224, 218, 203)
  * - 3540-F6: Form 540 line 63 waits when an FTB 3540 Part II recapture waits
  */
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_CREDIT_LIMITATION_KEYS,
   CA_CREDIT_RECAPTURE_KEYS,
   CA_NEW_EMPLOYMENT_KEYS,
   isCaRepealedCreditCarryoverFactKey,
@@ -217,148 +218,104 @@ describe("3540-F3: disregarded SMLLC credit carryover limitation guard", () => {
   });
 });
 
-describe("3540-F5: finite carryover expiration and expiring column (g) guards", () => {
-  it("guards Code 240 column (g) and Schedule P column (d) when unused balance > 0, but allows col (d) and full use", () => {
+describe("3540-F5: finite carryover expiration and the last year's column (g)", () => {
+  const origin = (code: string, value: unknown) =>
+    factRow(alviarin, makeCaRepealedCreditCarryoverOriginFactKey(code), value);
+  const denied = (value: boolean) =>
+    factRow(alviarin, CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, value, "other");
+  const run3540 = (carryovers: Array<[string, unknown]>, extra: TaxFactRow[] = []) =>
+    evaluate(replace3540(alviarin, carryovers, extra), alviarin.decisions, alviarin);
+
+  it("Code 240 in its last year: column (g) and Schedule P column (d) print the unused part (decision 3540-1)", () => {
     // Alviarin has $11,070 Section A2 room (tax over TMT). $12,000 of Code 240 uses $11,070 and leaves $930 unused.
-    const partial = evaluate(replace3540(alviarin, [["240", 12000]]), alviarin.decisions, alviarin);
+    const partial = run3540([["240", 12000]]);
     expect(partial.value("form-3540", "0.line.1a_carryover_from_prior_years_col_c")).toBe(12000);
     expect(partial.value("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toBe(11070);
-    expect(partial.gapReason("form-3540", "0.line.1a_carryover_to_future_years_col_g")).toContain(
-      "240",
-    );
-    expect(partial.gapReason("schedule-p", "2.part3.6_credit_carryover_col_d")).toContain("240");
+    expect(partial.value("form-3540", "0.line.1a_carryover_to_future_years_col_g")).toBe(930);
+    expect(partial.value("schedule-p", "2.part3.6_credit_carryover_col_d")).toBe(930);
     expect(partial.value("form-540", "line.43_credit_amount")).toBe(11070);
-
-    // Fully used Code 240 ($3,200 <= $11,070) leaves $0 in column (g): no gap.
-    const full = evaluate(replace3540(alviarin, [["240", 3200]]), alviarin.decisions, alviarin);
-    expect(full.value("form-3540", "0.line.1a_carryover_to_future_years_col_g")).toBe(0);
-    expect(full.value("schedule-p", "2.part3.6_credit_carryover_col_d")).toBe(0);
-
-    // Extended past TY 2025: unused balance carries forward cleanly.
-    const extended = evaluate(
-      replace3540(
-        alviarin,
-        [["240", 12000]],
-        [
-          factRow(alviarin, makeCaRepealedCreditCarryoverOriginFactKey("240"), {
-            extendedThroughYear: 2026,
-          }),
-        ],
-      ),
-      alviarin.decisions,
-      alviarin,
-    );
-    expect(extended.value("form-3540", "0.line.1a_carryover_to_future_years_col_g")).toBe(930);
-    expect(extended.value("schedule-p", "2.part3.6_credit_carryover_col_d")).toBe(930);
+    expect(partial.missing("form-3540")).toEqual([]);
   });
 
-  it("guards Code 224 as expired unless extended, and allows it when extended", () => {
-    const unextended = evaluate(
-      replace3540(alviarin, [["224", 1500]]),
-      alviarin.decisions,
-      alviarin,
-    );
-    expect(
-      unextended.gapReason("form-3540", "0.line.1a_carryover_from_prior_years_col_c"),
-    ).toContain("224");
-    expect(unextended.gapReason("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toContain(
-      "224",
-    );
-    expect(unextended.gapReason("form-540", "line.43_credit_amount")).toContain("224");
+  it("Code 224 past its seven years waits for the limitation answer", () => {
+    const run = run3540([["224", 1500]]);
+    expect(run.files("form-3540")).toBe(true);
+    expect(run.missing("form-3540")).toEqual([CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]);
+    expect(run.value("form-3540", "0.line.1a_carryover_from_prior_years_col_c")).toBeUndefined();
+    expect(run.value("form-540", "line.43_credit_amount")).toBeUndefined();
+    expect(run.gapReason("form-540", "line.43_credit_amount")).toBeUndefined();
+  });
 
-    const extended = evaluate(
-      replace3540(
-        alviarin,
-        [["224", 1500]],
-        [
-          factRow(alviarin, makeCaRepealedCreditCarryoverOriginFactKey("224"), {
-            extendedThroughYear: 2026,
-          }),
-        ],
-      ),
-      alviarin.decisions,
-      alviarin,
+  it("Code 224 with no limitation: expired, off Part I; the other credit stays", () => {
+    const run = run3540(
+      [
+        ["224", 1500],
+        ["196", 2000],
+      ],
+      [denied(false)],
+    );
+    expect(run.missing("form-3540")).toEqual([]);
+    expect(run.value("form-3540", "0.line.1a_credit_code_col_a")).toBe("196");
+    expect(run.value("form-3540", "0.line.1b_credit_code_col_a")).toBeUndefined();
+    expect(run.value("form-540", "line.43_credit_amount")).toBe(2000);
+
+    const alone = run3540([["224", 1500]], [denied(false)]);
+    expect(alone.files("form-3540")).toBe(false);
+  });
+
+  it("Code 224 after a limitation: asks the extended last year, then uses it", () => {
+    const asks = run3540([["224", 1500]], [denied(true)]);
+    expect(asks.missing("form-3540")).toEqual([makeCaRepealedCreditCarryoverOriginFactKey("224")]);
+    expect(asks.value("form-540", "line.43_credit_amount")).toBeUndefined();
+
+    const extended = run3540(
+      [["224", 1500]],
+      [denied(true), origin("224", { extendedThroughYear: 2026 })],
     );
     expect(extended.value("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toBe(1500);
     expect(extended.value("form-540", "line.43_credit_amount")).toBe(1500);
+
+    const ended = run3540(
+      [
+        ["224", 1500],
+        ["196", 2000],
+      ],
+      [origin("224", { extendedThroughYear: 2024 })],
+    );
+    expect(ended.missing("form-3540")).toEqual([]);
+    expect(ended.value("form-3540", "0.line.1a_credit_code_col_a")).toBe("196");
   });
 
-  it("guards pre-2014 Code 218 and pre-2010 Code 203 as expired, and 2014 Code 218 / 2010 Code 203 on unused col (g)", () => {
-    const expired218 = evaluate(
-      replace3540(
-        alviarin,
-        [["218", 1000]],
+  it("pre-2014 Code 218 and pre-2010 Code 203 wait, and are expired with no limitation", () => {
+    for (const [code, year] of [
+      ["218", 2013],
+      ["203", 2009],
+    ] as const) {
+      const waits = run3540([[code, 1000]], [origin(code, { originationYear: year })]);
+      expect(waits.missing("form-3540")).toEqual([CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]);
+      expect(waits.value("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toBeUndefined();
+      const expired = run3540(
         [
-          factRow(alviarin, makeCaRepealedCreditCarryoverOriginFactKey("218"), {
-            originationYear: 2013,
-          }),
+          [code, 1000],
+          ["196", 2000],
         ],
-      ),
-      alviarin.decisions,
-      alviarin,
-    );
-    expect(
-      expired218.gapReason("form-3540", "0.line.1a_carryover_from_prior_years_col_c"),
-    ).toContain("218");
-    expect(expired218.gapReason("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toContain(
-      "218",
-    );
+        [origin(code, { originationYear: year }), denied(false)],
+      );
+      expect(expired.value("form-3540", "0.line.1a_credit_code_col_a")).toBe("196");
+      expect(expired.value("form-540", "line.43_credit_amount")).toBe(2000);
+    }
+  });
 
-    const expired203 = evaluate(
-      replace3540(
-        alviarin,
-        [["203", 1000]],
-        [
-          factRow(alviarin, makeCaRepealedCreditCarryoverOriginFactKey("203"), {
-            originationYear: 2009,
-          }),
-        ],
-      ),
-      alviarin.decisions,
-      alviarin,
-    );
-    expect(
-      expired203.gapReason("form-3540", "0.line.1a_carryover_from_prior_years_col_c"),
-    ).toContain("203");
-    expect(expired203.gapReason("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toContain(
-      "203",
-    );
-
-    const expiring218 = evaluate(
-      replace3540(
-        alviarin,
-        [["218", 12000]],
-        [
-          factRow(alviarin, makeCaRepealedCreditCarryoverOriginFactKey("218"), {
-            originationYear: 2014,
-          }),
-        ],
-      ),
-      alviarin.decisions,
-      alviarin,
-    );
-    expect(expiring218.value("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toBe(11070);
-    expect(
-      expiring218.gapReason("form-3540", "0.line.1a_carryover_to_future_years_col_g"),
-    ).toContain("218");
-
-    const expiring203 = evaluate(
-      replace3540(
-        alviarin,
-        [["203", 12000]],
-        [
-          factRow(alviarin, makeCaRepealedCreditCarryoverOriginFactKey("203"), {
-            originationYear: 2010,
-          }),
-        ],
-      ),
-      alviarin.decisions,
-      alviarin,
-    );
-    expect(expiring203.value("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toBe(11070);
-    expect(
-      expiring203.gapReason("form-3540", "0.line.1a_carryover_to_future_years_col_g"),
-    ).toContain("203");
+  it("2014 Code 218 and 2010 Code 203 in their last year: column (g) prints the unused part", () => {
+    for (const [code, year] of [
+      ["218", 2014],
+      ["203", 2010],
+    ] as const) {
+      const run = run3540([[code, 12000]], [origin(code, { originationYear: year })]);
+      expect(run.value("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toBe(11070);
+      expect(run.value("form-3540", "0.line.1a_carryover_to_future_years_col_g")).toBe(930);
+      expect(run.missing("form-3540")).toEqual([]);
+    }
   });
 });
 

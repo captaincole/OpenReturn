@@ -71,7 +71,8 @@ export function isCaRepealedCreditDisregardedEntityFactKey(key: string): boolean
  * the final taxable year through which its carryover period was extended by
  * prior $5,000,000 or 50% limitation years (R&TC 17039.2(e), 17039.3(f),
  * 17039.4(i); ca-3540-inst-2025::sec::part-i-credit-carryover::b02,
- * ::d-limitations::b02).
+ * ::d-limitations::b02). FTB 3540 asks for it when a credit is past its own
+ * period and prior_year.ca_business_credit_limitation_denied is true.
  */
 export interface CaRepealedCreditOriginFactValue {
   /* The taxable year the credit was generated (e.g. 2013 for pre-2014 code 218). */

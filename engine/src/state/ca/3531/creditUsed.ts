@@ -28,7 +28,6 @@ import {
   COMPETES_CREDIT_CODE,
   COMPETES_CREDIT_NAME,
   creditUsedUpToTax,
-  EARLIEST_CARRYOVER_YEAR,
   limitCanBind,
   line2,
   line4a,
@@ -36,6 +35,7 @@ import {
   line6,
   line7,
   OWN_AGREEMENT_LINES,
+  pastSixYears,
   wholeDollars,
 } from "./lines.js";
 
@@ -70,7 +70,7 @@ const MORE_THAN_TWO_AGREEMENTS = unsupported(
   "The taxpayer has more than two credit agreements of their own; FTB 3531 Part I has only lines 1a and 1b, and the instructions do not say where a third goes.",
 );
 const CARRYOVER_PAST_SIX_YEARS = unsupported(
-  "A carryover or pass-through credit was earned before 2019, past the six years of ca-3531-inst-2025::sec::f-carryover::b01 (R&TC § 17059.2(e)); only the extension for credit the $5,000,000 limitation disallowed (::general-information::b02) keeps it, and the engine does not track that extension.",
+  "A carryover or pass-through credit was earned before 2019, past the six years of ca-3531-inst-2025::sec::f-carryover::b01 (R&TC § 17059.2(e)), and the taxpayer says a business credit limitation denied credit on an earlier return; the period is longer only for the part the limitation denied, by the years it was denied (ca-rtc-2025::sec::s17039.3::f, ::s17039.4::i; ::general-information::b02), and the carryover rows do not say which part or how many years, so the engine does not figure it.",
 );
 
 /* A case of the whole return the credit lines do not handle, or undefined. */
@@ -115,12 +115,10 @@ export function competesLines(info: Form3531FilingInfo): CompetesLines | Unsuppo
   if (credits.some((amount) => amount === undefined)) return undefined;
   if (passThroughYears.some((year) => year === undefined)) return undefined;
   const carryovers = competes.carryovers;
-  if (
-    carryovers.some((row) => row.yearEarned < EARLIEST_CARRYOVER_YEAR) ||
-    (passThroughYears as number[]).some((year) => year < EARLIEST_CARRYOVER_YEAR)
-  ) {
-    return CARRYOVER_PAST_SIX_YEARS;
-  }
+  // A row before 2019 is still here only while the limitation answer waits or is yes (resolveInfo.ts).
+  const old =
+    carryovers.some((row) => pastSixYears(row.yearEarned)) || passThroughYears.some(pastSixYears);
+  if (old) return competes.creditLimitDenied === undefined ? undefined : CARRYOVER_PAST_SIX_YEARS;
   const [first, second] = (earned as number[]).map(wholeDollars);
   const part1 = first === undefined ? undefined : line2(first, second);
   const fourA = credits.length === 0 ? undefined : line4a(credits as number[]);

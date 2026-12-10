@@ -13,8 +13,6 @@ import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
-  expiredCarryoverGapForCode,
-  repealedCreditCarryoverGap,
   repealedCreditColumnC,
   repealedCreditsOffered,
   repealedCreditsUsed,
@@ -73,6 +71,22 @@ function columnF(line: PartILine, form: Form, info: Form3540FilingInfo): Cell {
   return offered === undefined || isGap(offered) ? offered : 0;
 }
 
+/*
+ * DECISION (2026-12-10, by the author, 3540-1): column (g) is column (c) less
+ * columns (d), (e) and (f), also in the last year of a credit's carryover
+ * period (code 240 from 2020, code 218 from 2014, code 203 from 2010).
+ * - Column (g): "Subtract the amount in column (d), column (e), and column (f)
+ *   from the amount in column (c). Enter the result in column (g). This is the
+ *   amount of credit that can be carried over to future years. To see if the
+ *   credit is limited, see General Information D, Limitations"
+ *   (ca-3540-inst-2025::sec::column-a::b03).
+ * - D, Limitations: "any unused amount may be carried over to succeeding years
+ *   unless the credit carryover period has expired"
+ *   (ca-3540-inst-2025::sec::d-limitations::b02).
+ * The form's arithmetic wins, as FTB 3531 line 9 keeps a row in its last year
+ * (3531/QUESTIONS.md item 7): column (g) prints the arithmetic, and next
+ * year's carryover fact leaves out what expired. No 2025 tax changes.
+ */
 function columnGOf(line: PartILine, form: Form, info: Form3540FilingInfo): Cell {
   const credit = creditOn(line, info);
   if (credit === undefined) return undefined;
@@ -81,8 +95,7 @@ function columnGOf(line: PartILine, form: Form, info: Form3540FilingInfo): Cell 
   if (isGap(used)) return used;
   if (isGap(elected)) return elected;
   if (used === undefined || elected === undefined) return undefined;
-  const carryover = columnG(credit.available, used, ASSIGNED_CREDIT_OF_AN_INDIVIDUAL, elected);
-  return repealedCreditCarryoverGap(info, credit.code, carryover) ?? carryover;
+  return columnG(credit.available, used, ASSIGNED_CREDIT_OF_AN_INDIVIDUAL, elected);
 }
 
 function partILine(line: PartILine): Bindings {
@@ -94,11 +107,8 @@ function partILine(line: PartILine): Bindings {
     [key("repealed_credit_name_col_b")]: (_: Form, info: Form3540FilingInfo) =>
       creditOn(line, info)?.name,
     // Column (c): the carryover from last year's return (::column-a::b01).
-    [key("carryover_from_prior_years_col_c")]: (_: Form, info: Form3540FilingInfo) => {
-      const credit = creditOn(line, info);
-      if (credit === undefined) return undefined;
-      return expiredCarryoverGapForCode(info, credit.code) ?? credit.available;
-    },
+    [key("carryover_from_prior_years_col_c")]: (_: Form, info: Form3540FilingInfo) =>
+      creditOn(line, info)?.available,
     [key("carryover_used_this_year_col_d")]: (form: Form, info: Form3540FilingInfo) =>
       columnD(line, form, info),
     // Column (e): "If you are not a corporation, enter 0" (::column-a::b02).
