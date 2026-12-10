@@ -172,11 +172,19 @@ sentence of each item says "Done", or why the rest waits.
     (`line-26-refigured-charitable-contributions::b01`; section 170(d)(1)(B)).
     When line 27 is below 0, the carryback year's charitable carryover, and
     so the stated `charitable.carryover` that Schedule A line 13 takes, is
-    too large. The engine does not reduce it: the reduction depends on line
-    10, line 10 on line 1, and line 1 on the 2025 Schedule A, so Schedule A
-    line 13 cannot read it in one pass. Changes dollars on such a return.
-    Needs a person: ask for the reduced carryover, or evaluate the return a
-    second time (Pattern change, below).
+    too large. The reduction depends on line 10, line 10 on line 1, and line
+    1 on the 2025 Schedule A, so Schedule A line 13 cannot figure it in one
+    pass. Changes dollars on such a return. Decided 2026-12-10 by the owner
+    (decision 172-1, `DECISIONS.md`): a stated answer, not a second
+    evaluation. Schedule A asks `charitable.carryover_after_nol_carryback`,
+    the carryover after the reduction, when the carryback is not waived, a
+    carryback year's line 27 is below 0 or a gap, and `charitable.carryover`
+    is above 0; line 13 waits for it and takes it (`charityCarryover.ts`).
+    The answer is the carryover, not the reduction: when 2024 used part of
+    a 2023 excess, the change on line 13 differs from the reduction. One
+    over-ask remains: the 2024 column asks before the engine knows whether
+    the 2023 column absorbs the loss, and a column whose line 10 does not
+    rise asks too; the answer is then the carryover as stated. Done.
 
 19. **The fiscal-year and foreign-address spaces.** Source: "If you are a
     fiscal year filer ... enter the beginning and ending months of your

@@ -32,6 +32,16 @@ Instructions: `ca-3840-inst-2025`. Side 1 copies Form 8824 (see
    related party exchange (the name and number lines refer to it), else "Real
    property". Personal property is never checked: the exchange fact is real
    property, and personal property qualified only before 2025. No dollars.
+   Decided 2026-12-10 by the owner (law audit 3840-F2): no change. The FTB's
+   fillable PDF holds Question C as one radio group, so it can show one box,
+   and the engine does not alter the FTB's file. Related party wins when both
+   apply. The text does not rank the boxes, but three points favor it: the
+   face prints the name and number lines only "If the 'related party' box is
+   checked" (`ca-3840-face-2025::sec::face-header::b01`); the related party
+   rules can end the deferral when either party disposes of the property
+   within 2 years (`usc-26-2025::sec::s1031::f-1`, which the instructions
+   cite); and Real property is the type of every exchange the engine takes,
+   so the form still shows it through Part I and Schedule A.
 4. **Initial and Final in the same year.** Done: an exchange of 2025 whose
    deferred gain is also recognized in 2025 checks Final, with 2025 as the
    year of the exchange. No dollars.

@@ -29,7 +29,10 @@ export interface EnterpriseZoneInputs {
   hiringCarryover?: number;
   /* Earliest origination year of the hiring credit carryover; required when hiringCarryover > 0. */
   hiringCreditOriginationYear?: number;
-  /* Schedule Z line 9B column (b). */
+  /*
+   * Schedule Z line 9B column (b): the stated carryover, or 0 when its period
+   * ran out with no extension (resolveInfo.ts, decision 3805z-1).
+   */
   salesTaxCarryover?: number;
   /* Worksheet II column (b). */
   nolCarryovers?: CaEnterpriseZoneNolCarryover[];

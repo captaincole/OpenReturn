@@ -6,17 +6,20 @@
  *   in resolveInfo when role === "operator".
  * - 3809-F4: FTB 3809 and FTB 3805V compute together on Schedule CA (540).
  * - 3809-F5: locking test for Schedule P (540) Section B2 line 19 cap.
- * - 3809-F12: pre-2008 15-year TTA NOL carryover expiration guard.
+ * - 3809-F12: a pre-2008 TTA NOL with no suspension extension is left out (decision 3809-1)
+ *   and one with an extension is a gap.
  * - 3809-F13: Worksheet II line 1 guard for Schedule A / Schedule CA Part II
  *   casualty losses, disaster losses, and uncaptured itemized business deductions.
- * - 3809-F21: qualifying 1987 SIC code requirement (including NOL-only filings)
- *   and range validation guard.
+ * - 3809-F21: qualifying 1987 SIC code requirement (including NOL-only filings); a code
+ *   outside the ranges takes no credit and no NOL deduction (decision 3809-2).
  */
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_CREDIT_LIMITATION_KEYS,
   CA_MISC_DEDUCTION_KEYS,
   CA_NOL_KEYS,
+  CA_NOL_SUSPENSION_KEYS,
   CA_TTA_KEYS,
   ITEMIZED_OTHER_KEYS,
   caScheduleCaAdditionKey,
@@ -378,12 +381,52 @@ describe("3809-F5 (already fixed): Schedule P (540) Section B2 line 19 locking t
   });
 });
 
-describe("3809-F12: pre-2008 15-year TTA NOL carryover expiration guard", () => {
-  it("guards a positive pre-2008 TTA NOL carryover (2005 and 2007) on lines 3a-3c and Schedule CA line 9b3", () => {
+describe("3809-F12: pre-2008 15-year TTA NOL carryover period (decision 3809-1)", () => {
+  const NOL_PERIOD_KEY = CA_NOL_SUSPENSION_KEYS.deniedOnEarlierReturn;
+  const oldAndNewLosses = {
+    rows: [
+      { lossYear: 2005, carryover: 10_000 },
+      { lossYear: 2011, carryover: 14_000 },
+    ],
+  };
+
+  it("asks whether a suspension extended a loss from before 2008, and waits", () => {
+    const run = evaluate(
+      zaryaWithOriginYear({ [CA_TTA_KEYS.nolCarryovers]: oldAndNewLosses }),
+      base.decisions,
+      "3809-f12-asks",
+    );
+    expect(run.missing).toContain(NOL_PERIOD_KEY);
+    expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBeUndefined();
+  });
+
+  it("does not ask with no loss from before 2008", () => {
+    const run = evaluate(zaryaWithOriginYear(), base.decisions, "3809-f12-not-asked");
+    expect(run.missing).not.toContain(NOL_PERIOD_KEY);
+  });
+
+  it("leaves an expired loss from before 2008 out of Worksheet II", () => {
+    const run = evaluate(
+      zaryaWithOriginYear({
+        [CA_TTA_KEYS.nolCarryovers]: oldAndNewLosses,
+        [NOL_PERIOD_KEY]: false,
+      }),
+      base.decisions,
+      "3809-f12-expired",
+    );
+    expect(run.missing).toEqual([]);
+    expect(run.value(f3809("0.line.3a_nol_carryover_prior_years"))).toBe(14_000);
+    expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(14_000);
+    expect(run.value(f3809("0.line.3c_nol_carryover_future_years"))).toBe(0);
+    expect(run.value("schedule-ca.2.line.b9b3_subtractions")).toBe(14_000);
+  });
+
+  it("guards a pre-2008 TTA NOL carryover (2005 and 2007) whose period a suspension extended", () => {
     for (const lossYear of [2005, 2007]) {
       const run = evaluate(
         zaryaWithOriginYear({
           [CA_TTA_KEYS.nolCarryovers]: { rows: [{ lossYear, carryover: 10_000 }] },
+          [NOL_PERIOD_KEY]: true,
         }),
         base.decisions,
         `3809-f12-${lossYear}`,
@@ -570,7 +613,7 @@ describe("3809-F21: qualifying 1987 SIC code requirement and range validation", 
     expect(run.missing).toContain(CA_TTA_KEYS.business);
   });
 
-  it("prints a non-qualifying SIC code on the header and guards credits, NOL, and line 2", () => {
+  it("with a non-qualifying SIC code takes no credit and no NOL deduction, and carries both on", () => {
     for (const sicCode of ["5411", "2111", "1999", "4300", "4600", "5200"]) {
       const run = evaluate(
         zaryaWithOriginYear({
@@ -581,27 +624,64 @@ describe("3809-F21: qualifying 1987 SIC code requirement and range validation", 
       );
       expect(run.missing).toEqual([]);
       expect(run.value(f3809("0.header.sic_code"))).toBe(sicCode);
-      expect(run.isGap(f3809("0.line.1a_hiring_credit_carryover"))).toBe(true);
-      expect(run.reason(f3809("0.line.1a_hiring_credit_carryover"))).toMatch(/SIC/i);
-      expect(run.isGap(f3809("0.line.2_average_apportionment_percentage"))).toBe(true);
-      expect(run.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(true);
-      expect(run.isGap("schedule-ca.2.line.b9b3_subtractions")).toBe(true);
-      // Form 540 line 43 stays blank behind the line 9b3 gap rather than allowing the credit.
-      expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
+      expect(run.value(f3809("0.line.1a_hiring_credit_carryover"))).toBe(0);
+      expect(run.value(f3809("0.line.1c_total_credit_carryover"))).toBe(0);
+      expect(run.value(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBe(2_500);
+      expect(run.value(f3809("0.line.3a_nol_carryover_prior_years"))).toBe(23_000);
+      expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(0);
+      expect(run.value(f3809("0.line.3c_nol_carryover_future_years"))).toBe(23_000);
+      // Nothing deducted: line 9b3 is blank, not a gap.
+      expect(run.isGap("schedule-ca.2.line.b9b3_subtractions")).toBe(false);
+      expect(run.value("schedule-ca.2.line.b9b3_subtractions")).toBeUndefined();
+      // No TTA credit: zarya's other credit ($1,800) moves up to line 43.
+      expect(run.value("form-540.line.43_credit_amount")).toBe(1_800);
+      expect(run.value("form-540.line.47_total_credits")).toBe(1_800);
     }
+  });
+});
 
-    // On a credit-only filing (no NOL), the non-qualifying SIC gap directly reaches Form 540 line 43.
-    const creditOnly = evaluate(
+describe("3809-F1: the period of a sales or use tax credit carryover (decision 3809-1)", () => {
+  const SALES_PERIOD_KEY = CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn;
+
+  it("asks whether a credit limitation extended the period, and waits", () => {
+    const run = evaluate(
+      zaryaWithOriginYear({ [CA_TTA_KEYS.salesUseTaxCreditCarryover]: 16_000 }),
+      base.decisions,
+      "3809-f1-sales-asks",
+    );
+    expect(run.missing).toContain(SALES_PERIOD_KEY);
+    expect(run.value(f3809("0.line.1b_sales_use_tax_credit_carryover"))).toBeUndefined();
+  });
+
+  it("claims none of an expired credit: line 9B column (b) is 0 and nothing carries on", () => {
+    const run = evaluate(
       zaryaWithOriginYear({
-        [CA_TTA_KEYS.business]: { ...ZARYA_BUSINESS, sicCode: "5411" },
+        [CA_TTA_KEYS.salesUseTaxCreditCarryover]: 16_000,
+        [SALES_PERIOD_KEY]: false,
+      }),
+      base.decisions,
+      "3809-f1-sales-expired",
+    );
+    expect(run.missing).toEqual([]);
+    expect(run.value(f3809("1.line.9b_sales_use_tax_credit_carryover_col_b"))).toBe(0);
+    expect(run.value(f3809("1.line.9b_sales_use_tax_credit_carryover_col_g"))).toBe(0);
+    expect(run.value(f3809("0.line.1b_sales_use_tax_credit_carryover"))).toBe(0);
+    expect(run.value(f3809("0.line.1a_hiring_credit_carryover"))).toBe(2_500);
+    expect(run.value("form-540.line.43_credit_amount")).toBe(2_500);
+  });
+
+  it("does not file for an expired credit alone", () => {
+    const run = evaluate(
+      withFacts({
+        [CA_TTA_KEYS.hiringCreditCarryover]: 0,
+        [CA_TTA_KEYS.salesUseTaxCreditCarryover]: 16_000,
+        [SALES_PERIOD_KEY]: false,
         [CA_TTA_KEYS.nolCarryovers]: { rows: [] },
       }),
       base.decisions,
-      "3809-f21-credit-only-invalid-sic",
+      "3809-f1-sales-expired-alone",
     );
-    expect(creditOnly.value(f3809("0.header.sic_code"))).toBe("5411");
-    expect(creditOnly.isGap(f3809("0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(creditOnly.isGap("form-540.line.43_credit_amount")).toBe(true);
-    expect(creditOnly.reason("form-540.line.43_credit_amount")).toMatch(/SIC/i);
+    const mustFile = run.result.forms.get("form-3809")?.mustFile;
+    expect(mustFile?.ok === true && mustFile.value === true).toBe(false);
   });
 });

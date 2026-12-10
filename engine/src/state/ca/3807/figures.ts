@@ -53,16 +53,16 @@ const DISREGARDED_ENTITY = unsupported(
  * credit could be generated after 2013
  * (ca-3807-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01);
  * the remaining carryover runs only 10 taxable years from 2014
- * (::lambra-credits-carryover-period::b01), so it expired before 2025 unless a
- * prior year's $5,000,000 business credit limitation extended its period
- * (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)), which the
- * engine does not track.
+ * (::lambra-credits-carryover-period::b01). The resolver reads it as 0 when
+ * the taxpayer states that no business credit limitation extended its period
+ * (zoneCarryoverPeriods.ts), so a carryover above 0 here is one whose period
+ * was extended, by a number of years the engine does not know.
  */
 const SALES_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "A LAMBRA sales or use tax credit could not be generated after 2013 (ca-3807-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01) and carries over only 10 years from 2014 (::lambra-credits-carryover-period::b01), so it reaches 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)); the engine does not track that extension.",
+  "A LAMBRA sales or use tax credit carries over only 10 years from 2014 (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01), and the taxpayer states that a business credit limitation extended that period by the years it did not allow the credit (::general-information::b03; R&TC §§ 17039.2(e), 17039.3(f), 17039.4(i)); the engine does not know those years, so it cannot tell whether the credit reaches 2025.",
 );
 const HIRING_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "A LAMBRA hiring credit generated before 2015 carries over only 10 taxable years (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01, ::line-1a-hiring-credit-carryover::b01), so it reaches 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)); the engine does not track that extension.",
+  "A LAMBRA hiring credit generated before 2015 carries over only 10 taxable years (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01, ::line-1a-hiring-credit-carryover::b01), so that part ran out before 2025 unless a business credit limitation extended its period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)). The carryover is one total with only its earliest year, so the engine cannot tell how much of it was generated before 2015.",
 );
 export const HIRING_CREDIT_EXPIRES_AFTER_2025 = unsupported(
   "A LAMBRA hiring credit generated in 2015 reaches the end of its 10-year carryover period in 2025 (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01), so unused credit carries past 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)); the engine does not track that extension.",
@@ -74,7 +74,7 @@ const NOL_BEFORE_DESIGNATION = unsupported(
   "A 2001 LAMBRA NOL carryover is stated for San Diego Naval Training Center (designated 6/1/2001) or Tustin Legacy (designated 9/1/2001); a business cannot generate LAMBRA NOLs before the first taxable year beginning on or after its designation date (ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05, ::former-lambra-designation::b01).",
 );
 const PRE_2008_NOL = unsupported(
-  "A LAMBRA NOL from before 2008 had a 15-year carryover period (ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05) and expired before 2025 unless prior suspension denials extended it (R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)); the engine does not track prior-year suspension extensions or expiration for line 3b or line 3c.",
+  "A LAMBRA NOL from before 2008 has a 15-year carryover period (ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05), and the taxpayer states that an NOL suspension denied its deduction, which extends the period by one to four years for each suspension (R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)); the engine does not know which suspensions denied it, so it cannot tell whether the loss reaches 2025 or 2026 (lines 3b and 3c).",
 );
 const SAME_YEAR_OTHER_NOL = unsupported(
   "A LAMBRA NOL carryover shares a loss year with another California NOL carryover (FTB 3805V, FTB 3805Z, or FTB 3809); electing a LAMBRA NOL prohibits carrying over other NOLs from the same loss year (ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b06; R&TC § 17276.7(d)), and the engine does not track whether a same-year loss relates to LAMBRA activities.",

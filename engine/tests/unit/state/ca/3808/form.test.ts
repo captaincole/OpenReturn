@@ -272,6 +272,7 @@ describe("FTB 3808 gaps", () => {
         "form-540": { ok: true, value: true },
       },
       filingStatus: "single",
+      meaBusiness: { sicCode: "3441" },
       meaBusinessIncome: 50_000_000,
       meaHiringCarryover: 1_000,
     };
@@ -415,21 +416,29 @@ describe("law audit: 3808-F3 (Schedule P Section A2 line 9)", () => {
   });
 });
 
-describe("law audit: 3808-F4 (qualifying 1987 SIC code validation)", () => {
-  it("guards Schedule Z, line 1a, Schedule P and Form 540 when sicCode is outside the qualifying 1987 SIC ranges", () => {
+describe("law audit: 3808-F4 (qualifying 1987 SIC code, decision 3808-3)", () => {
+  it("takes no credit with a code outside the qualifying ranges, and carries the whole carryover on", () => {
+    const withoutMea = evaluate(base.facts.filter((fact) => !MEA_KEYS.includes(fact.key)));
     for (const sicCode of ["5812", "7371", "0210", "344"]) {
       const run = evaluate(withFacts({ [CA_MEA_KEYS.business]: { ...BUSINESS, sicCode } }));
+      expect(run.missing).toEqual([]);
       expect(run.form("0.header.sic_code")).toBe(sicCode);
-      expect(isGap(run.field("form-3808", "1.line.5_mea_business_income_limitation"))).toBe(true);
-      expect(isGap(run.field("form-3808", "0.line.1a_hiring_credit_carryover"))).toBe(true);
-      expect(isGap(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_g"))).toBe(true);
-      expect(reasonOf(run.field("form-3808", "1.line.5_mea_business_income_limitation"))).toContain(
-        "0211",
+      expect(typeof run.form("1.line.5_mea_business_income_limitation")).toBe("number");
+      expect(run.form("0.line.1a_hiring_credit_carryover")).toBe(0);
+      expect(run.form("1.line.6a_hiring_credit_carryover_col_f")).toBe(0);
+      expect(run.form("1.line.6b_hiring_credit_carryover_col_e")).toBe(0);
+      expect(run.form("1.line.6b_hiring_credit_carryover_col_g")).toBe(
+        run.form("1.line.6b_hiring_credit_carryover_col_b"),
       );
-      expect(isGap(run.field("schedule-p", "2.part3.6_credit_amount_col_a"))).toBe(true);
-      expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
-      expect(isGap(run.field("form-540", "line.47_total_credits"))).toBe(true);
+      expect(isGap(run.field("form-540", "line.47_total_credits"))).toBe(false);
+      // The return's tax is the tax without the MEA credit.
+      expect(run.form540("48_tax_after_credits")).toBe(withoutMea.form540("48_tax_after_credits"));
     }
+  });
+
+  it("takes the credit with a qualifying code", () => {
+    const run = evaluate(withFacts({ [CA_MEA_KEYS.business]: { ...BUSINESS, sicCode: "0723" } }));
+    expect(run.form("0.line.1a_hiring_credit_carryover")).toBe(5_453);
   });
 });
 

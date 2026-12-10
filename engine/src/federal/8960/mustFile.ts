@@ -197,7 +197,9 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
 /*
  * Line 4b: every Schedule C business has line G "Yes", so its income is nonpassive.
  * Who Must File asks for investment income: an interest, dividend or sale fact
- * (category investment_income), a capital loss carried over from last year
+ * (category investment_income) or any Form 8949 row (a home sale's taxable
+ * gain is NII; the excluded gain "isn't included in NII",
+ * irs-8960-inst-2025::sec::line-4b-adjustment-for-net-income-or-loss::b03), a capital loss carried over from last year
  * (it reaches line 5a through 1040 line 7a), a child's income on Form 8814, a
  * section 1256 contract (Form 6781, the same way), a PFIC fund (Form 8621), a K-1's portfolio income,
  * passive activity income (a trust's boxes 6 to 8, any K-1 rental) or net
@@ -242,6 +244,8 @@ export function investmentSignals(
   );
   const hasInvestment =
     inputs.facts.some((fact) => fact.category === "investment_income") ||
+    // Every Form 8949 row, a home sale's from its own fact included (schedule-d/saleDocuments.ts): its column (h) reaches line 5a.
+    inputs.trades.boxed.length > 0 ||
     form8814IncomeUpperBound(inputs) > 0 ||
     carryover ||
     form6781AmountFactKeys(inputs.facts).length > 0 ||

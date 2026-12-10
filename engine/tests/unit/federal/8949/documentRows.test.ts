@@ -14,6 +14,7 @@ import {
   makeRealEstateSaleFactKey,
   makeRetirementDistributionFactKey,
   realEstateSaleKeyForForm,
+  type MainHomeExclusion,
   type NondividendDistributionFactValue,
   type RealEstateSaleFactValue,
   type RetirementDistributionFactValue,
@@ -203,6 +204,13 @@ describe("8949-F10: a sale of real estate reported on Form 1099-S", () => {
       box2,
       box3: "1 Main St",
     });
+  const qualifies: MainHomeExclusion = {
+    ownershipTestMet: true,
+    useTestMet: true,
+    excludedGainOnAnotherHomeWithinTwoYears: false,
+    depreciationAfterMay1997: 0,
+    nonqualifiedUseAfter2008: false,
+  };
   const saleFact = (change: Partial<RealEstateSaleFactValue>) =>
     factOf("f-sale", makeRealEstateSaleFactKey("main-st"), "capital_gains", {
       description: "1 Main St",
@@ -234,7 +242,7 @@ describe("8949-F10: a sale of real estate reported on Form 1099-S", () => {
         basis: 100000,
         sellingExpenses: 20000,
         use: "main_home",
-        mainHome: { meetsEligibilityTest: true },
+        mainHome: qualifies,
       }),
     ]);
     expect(run.value("form-8949", "1.part2.row1_proceeds")).toBe(320000);
@@ -249,7 +257,7 @@ describe("8949-F10: a sale of real estate reported on Form 1099-S", () => {
     const run = evaluate([
       withBoxes({}),
       form1099S(500000),
-      saleFact({ basis: 200000, use: "main_home", mainHome: { meetsEligibilityTest: true } }),
+      saleFact({ basis: 200000, use: "main_home", mainHome: qualifies }),
     ]);
     expect(run.value("form-8949", "1.part2.row1_adjustment_code")).toBe("H");
     expect(run.value("form-8949", "1.part2.row1_gain_loss")).toBe(50000);
@@ -264,7 +272,7 @@ describe("8949-F10: a sale of real estate reported on Form 1099-S", () => {
         grossProceeds: 320000,
         basis: 100000,
         use: "main_home",
-        mainHome: { meetsEligibilityTest: true },
+        mainHome: qualifies,
       }),
     ]);
     expect(run.files("form-8949")).toBe(false);
@@ -300,7 +308,7 @@ describe("8949-F10: a sale of real estate reported on Form 1099-S", () => {
       saleFact({
         basis: 200000,
         use: "main_home",
-        mainHome: { meetsEligibilityTest: true, depreciationAfterMay1997: 10000 },
+        mainHome: { ...qualifies, depreciationAfterMay1997: 10000 },
       }),
     ]);
     expect(run.value("form-8949", "1.part2.row1_adjustment_amount")).toBe(-250000);

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   DATE_OF_DEATH_KEYS,
   FILER_ITIN_KEYS,
+  FILER_SSN_NOT_VALID_KEYS,
   makeW2FactKey,
   SPOUSE_KEYS,
   type W2FactValue,
@@ -109,5 +110,45 @@ describe("schedule-1-a-F4: Part V needs an SSN, not an ITIN", () => {
       withIdentity({ [SPOUSE_KEYS.ssn]: ITIN, [FILER_ITIN_KEYS.spouse]: false }),
     );
     expect(run.value(LINE_36B)).toBe(1728);
+  });
+});
+
+/*
+ * schedule-1-a-F4: "A valid SSN for purposes of the enhanced deduction for
+ * seniors is one that is valid for employment and that is issued by the SSA
+ * before the due date" (irs-1040-inst-2025::sec::part-v::b02), and the same for
+ * tips (::qualified-tips::b15) and overtime (::part-iii::b12). Luan received
+ * the tips; Mireille, the senior, received the overtime (facts-2).
+ */
+describe("schedule-1-a-F4: an SSN not valid for employment", () => {
+  const TIPS = "0.line.13_qualified_tips_deduction";
+  const OVERTIME = "0.line.21_qualified_overtime_deduction";
+  const notValid = (person: "taxpayer" | "spouse") =>
+    evaluate(withIdentity({ [FILER_SSN_NOT_VALID_KEYS[person]]: true }));
+
+  it("with no answer, every SSN counts", () => {
+    const run = evaluate(lowerWages);
+    expect(run.value(TIPS)).toBe(25000);
+    expect(run.value(OVERTIME)).toBe(12750);
+    expect(run.value(LINE_36B)).toBe(1728);
+  });
+  it("the taxpayer's SSN not valid: no tips deduction; the spouse keeps hers", () => {
+    const run = notValid("taxpayer");
+    expect(run.value(TIPS)).toBeUndefined();
+    expect(run.value(OVERTIME)).toBe(12750);
+    expect(run.value(LINE_36B)).toBe(1728);
+  });
+  it("the spouse's SSN not valid: no overtime and no senior deduction for her", () => {
+    const run = notValid("spouse");
+    expect(run.value(TIPS)).toBe(25000);
+    expect(run.value(OVERTIME)).toBeUndefined();
+    expect(run.value(LINE_36B)).toBeUndefined();
+    expect(run.missing).toEqual([]);
+  });
+  it("a stated ITIN takes no tips deduction either", () => {
+    const run = evaluate(
+      withIdentity({ "identity.ssn": "912-70-1234", [FILER_ITIN_KEYS.taxpayer]: true }),
+    );
+    expect(run.value(TIPS)).toBeUndefined();
   });
 });

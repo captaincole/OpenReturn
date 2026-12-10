@@ -41,9 +41,16 @@ export interface Form3807FilingInfo extends BaseFilingInfo {
   lambraHiringCarryover?: number;
   /* Earliest origination year of the hiring credit carryover (required when carryover > 0). */
   lambraHiringCreditOriginationYear?: number;
-  /* Schedule Z line 9B column (b), as stated; undefined while it waits. */
+  /*
+   * Schedule Z line 9B column (b): as stated, or 0 when its period ran out
+   * with no extension (decision 3807-1); undefined while it waits.
+   */
   lambraSalesUseCarryover?: number;
-  /* Worksheet II lines 8a to 8m, as stated; undefined while it waits. */
+  /*
+   * Worksheet II lines 8a to 8m: as stated, without the losses from before
+   * 2008 when their period ran out with no extension (decision 3807-1);
+   * undefined while it waits.
+   */
   lambraNolCarryovers?: CaLambraNolCarryover[];
   /* Loss years of positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryovers on the return. */
   lambraOtherNolYears?: number[];

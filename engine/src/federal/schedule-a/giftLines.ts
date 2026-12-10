@@ -60,6 +60,8 @@ export function giftLines(
   form: Form,
   info: ScheduleAFilingInfo,
 ): GiftLines | Unsupported | undefined {
+  if (info.giftsCarryoverGap) return unsupported(info.giftsCarryoverGap);
+  if (info.giftsCarryoverWaits) return undefined;
   const cash = cashBeforeLimits(info);
   if (isUnsupported(cash)) return cash;
   const asStated = { line11: cash, line12: info.giftsOtherThanCash, line13: info.giftsCarryover };

@@ -148,8 +148,9 @@ export const CA_ENTERPRISE_ZONE_KEYS = {
    * when none. All EZs were repealed as of January 1, 2014 and no sales or use
    * tax credit could be generated after 2013
    * (ca-3805z-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01),
-   * so any positive carryover in 2025 is past its 10-year period absent prior
-   * $5,000,000-limit extensions (::ez-credits-carryover-period::b01).
+   * so any positive carryover in 2025 is past its 10-year period unless a
+   * business credit limitation extended it (::ez-credits-carryover-period::b01;
+   * CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn).
    */
   salesTaxCreditCarryover: "prior_year.ca_enterprise_zone_sales_tax_credit_carryover",
   /* Worksheet II column (b): a list of CaEnterpriseZoneNolCarryover. An empty list: none. */

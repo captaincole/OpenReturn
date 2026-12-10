@@ -7,65 +7,21 @@
  * reason) for a case the engine does not model.
  */
 
-import eicTable2025 from "../../data/eic-table-2025.json" with { type: "json" };
 import { filerNumberKind, type DateOfDeath } from "../../facts/index.js";
 import type { FilingStatus } from "../../values.js";
 import type { Form8862EicCheck } from "../8862/eicPart.js";
 import { eicIncomeLimit } from "./limits.js";
 import { noChildEicAge } from "./noChildAge.js";
+import { eicTableCredit, worksheetCredit } from "./table.js";
+
+export { eicTableCredit, worksheetCredit };
 
 // Step 2, question 2: "Is your investment income more than $11,950?"
 export const INVESTMENT_INCOME_LIMIT = 11_950;
-/*
- * Worksheet A line 4 (Worksheet B line 9): below these, the AGI needs no second
- * table lookup. Index 0: no qualifying children with valid SSNs; 1: one or more.
- */
-const AGI_SECOND_LOOKUP = { other: [10_620, 23_350], joint: [17_730, 30_470] } as const;
 
-export const SELF_ONLY_EIC_GAP =
-  "The self-only EIC for a filer whose qualifying children have no valid SSN (Pub. 596) is not modeled.";
 // Step 4, question 1 (irs-1040-inst-2025::sec::filers-without-a-qualifying::b01).
 export const MARRIED_HOH_GAP =
   "A married head of household with no qualifying child can't take the EIC, and no fact records that a head of household is unmarried.";
-
-interface EicTable {
-  // [at least, but less than, single/HOH/QSS 0–3 children, married filing jointly 0–3 children]
-  rows: number[][];
-}
-
-const TABLE = eicTable2025 as EicTable;
-const JOINT_COLUMNS_OFFSET = 4;
-const FIRST_CREDIT_COLUMN = 2;
-
-/*
- * The 2025 EIC Table (irs-1040-inst-2025::sec::line-9). At or above the
- * Step 1 limit "you can't take the credit": 0. The footnoted rows that straddle
- * a limit carry their footnote's credit for the part below it.
- */
-export function eicTableCredit(amount: number, childrenWithSsn: number, joint: boolean): number {
-  if (amount >= eicIncomeLimit(childrenWithSsn, joint)) return 0;
-  const row = TABLE.rows.find(([atLeast, lessThan]) => amount >= atLeast! && amount < lessThan!);
-  if (row === undefined) return 0;
-  const column = Math.min(childrenWithSsn, 3) + (joint ? JOINT_COLUMNS_OFFSET : 0);
-  return row[FIRST_CREDIT_COLUMN + column]!;
-}
-
-/*
- * Worksheet A lines 1–6, which are Worksheet B lines 6–11. 0 when the first
- * lookup is zero ("You can't take the credit. Check the box on … line 27c").
- */
-export function worksheetCredit(
-  earnedIncome: number,
-  agi: number,
-  childrenWithSsn: number,
-  joint: boolean,
-): number {
-  const line2 = eicTableCredit(earnedIncome, childrenWithSsn, joint);
-  if (line2 === 0 || agi === earnedIncome) return line2;
-  const threshold = AGI_SECOND_LOOKUP[joint ? "joint" : "other"][childrenWithSsn === 0 ? 0 : 1];
-  if (agi < threshold) return line2;
-  return Math.min(eicTableCredit(agi, childrenWithSsn, joint), line2);
-}
 
 /** The eligibility answers and counts the resolver gathers from facts. */
 export interface EicAnswers {
@@ -95,6 +51,10 @@ export interface EicAnswers {
   taxpayerItin?: boolean;
   /** The same for the spouse on a joint return. */
   spouseItin?: boolean;
+  /** Step 1, question 2: the taxpayer's SSN is not valid for employment or was issued after the due date (FILER_SSN_NOT_VALID_KEYS). */
+  taxpayerSsnNotValid?: boolean;
+  /** The same for the spouse on a joint return. */
+  spouseSsnNotValid?: boolean;
 }
 
 /** The return's lines and identity the steps read. */
@@ -149,14 +109,27 @@ type Step = EicOutcome | undefined;
 /*
  * Step 1, question 2 (irs-1040-inst-2025::sec::yes-continue-no-stop-8::b01,
  * ::yes-continue-no-stop-9::b01): "Do you, and your spouse if filing a joint
- * return, have a social security number ... valid for EIC purposes? ... No. You
- * can't take the credit. Check the box on line 27c." An ITIN is not an SSN
- * (usc-26-2025::sec::s32::m). The engine cannot see a card marked "Not Valid for
- * Employment" or a number issued after the due date, so it reads every SSN as
- * valid, as the child tax credit does (facts/kinds/dependentStatus.ts).
- * Waiting while a number or the ITIN answer is missing.
+ * return, have a social security number issued on or before the due date of
+ * your 2025 return (including extensions) that allows you to work and is valid
+ * for EIC purposes ...? ... No. You can't take the credit. Check the box on line
+ * 27c." An ITIN is not an SSN (usc-26-2025::sec::s32::m), and neither is an SSN
+ * the filer's answer marks not valid for employment or issued after the due
+ * date (FILER_SSN_NOT_VALID_KEYS, facts-2).
+ *
+ * DECISION (2026-12-10, by the author, schedule-eic-2): the answer stops the
+ * credit. Step 1 asks for a number "that allows you to work" (::yes-continue-no-stop-8::b01);
+ * the definition says "a valid SSN is a number issued by the Social Security
+ * Administration unless 'Not Valid for Employment' is printed on the social
+ * security card and the number was issued solely to allow the recipient of the
+ * SSN to apply for or receive a federally funded benefit"
+ * (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b11; section 32(m)).
+ * The engine follows the step's question: the one answer (facts-2) does not
+ * say why a card was marked, and a number not valid for work for another
+ * reason is rare. Waiting while a number or the ITIN answer is missing.
  */
 function filersHaveSsn(ret: EicReturn, answers: EicAnswers, joint: boolean): Step {
+  const notValid = [answers.taxpayerSsnNotValid, ...(joint ? [answers.spouseSsnNotValid] : [])];
+  if (notValid.includes(true)) return none(true);
   const numbers = [
     filerNumberKind(ret.taxpayerSsn, answers.taxpayerItin),
     ...(joint ? [filerNumberKind(ret.spouseSsn, answers.spouseItin)] : []),
@@ -222,9 +195,30 @@ function separatedSpouse(answers: EicAnswers): Step {
   return answers.legallySeparatedApartAtYearEnd ? undefined : none(false);
 }
 
-/* Step 3, questions 2–6, for a filer with a qualifying child. */
+/*
+ * Step 3, questions 2–6, for a filer with a qualifying child. A filer whose
+ * qualifying children have no valid SSN takes the self-only EIC: "If you have
+ * a child who meets the conditions to be your qualifying child for purposes of
+ * claiming the EIC, but that child doesn't have an SSN ... and you are
+ * otherwise eligible, you can claim the self-only EIC"
+ * (irs-1040seic-face-2025::sec::qualifying-child-information-child-1-child-2-child-3::b03).
+ * Step 5 then reads the column for "No qualifying children who have valid
+ * SSNs" (irs-1040-inst-2025::sec::no-continue-7::b01).
+ *
+ * DECISION (2026-12-10, by the author, schedule-eic-3): such a filer goes
+ * through Step 3 and skips Step 4, the age test of a filer without a
+ * qualifying child. Step 3, question 1 asks "Do you have at least one child
+ * who meets the conditions to be your qualifying child for the purpose of
+ * claiming the EIC?" and its later questions say "Skip Step 4"
+ * (irs-1040-inst-2025::sec::step-2-2::b03, ::yes-continue-no-stop-10::b01);
+ * Pub. 596 sends a filer whose child goes to another person under the
+ * tiebreaker rules to "the rules in chapter 3 for taxpayers who don't have a
+ * qualifying child" (irs-pub-596-2025::sec::what-s-new-for-2025::b03), and
+ * says only "otherwise eligible" for a child with no valid SSN. The engine
+ * follows the steps: the child still meets the conditions, and section
+ * 32(c)(3)(D) only keeps the child out of the credit amount.
+ */
 function step3(ret: EicReturn, answers: EicAnswers): Step {
-  if (answers.childrenWithSsn === 0) return gap(SELF_ONLY_EIC_GAP);
   if (ret.filingStatus === "married_filing_jointly") return undefined;
   if (ret.filingStatus === "married_filing_separately") {
     const stop = separatedSpouse(answers);

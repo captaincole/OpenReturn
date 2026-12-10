@@ -18,8 +18,15 @@ type FactRow = { key: string; value: unknown; category: string };
 export interface DependentFactValue {
   firstName: string;
   lastName: string;
-  /* An SSN valid for employment (Schedule 8812: the child tax credit needs one). */
+  /* The person's SSN (Schedule 8812: the child tax credit needs one valid for employment). */
   ssn?: string;
+  /*
+   * True when the SSN is not valid for employment ("Not Valid for Employment"
+   * on the card, or "Valid for Work Only With DHS Authorization" with the
+   * authorization expired) or was issued after the due date of the return.
+   * Absent: the SSN counts as valid (workValidSsn.ts, facts-2).
+   */
+  ssnNotValidForEmployment?: boolean;
   /* An ITIN or ATIN when there is no SSN (enough for the credit for other dependents). */
   tin?: string;
   /* As the 1040 prints it: "Daughter", "Son", "Niece", "Parent". */

@@ -83,6 +83,21 @@ describe("the account: under 18 at the end of the election year, with an SSN", (
     expect(childMissingKeys(child(opening, unknown))).toEqual(["trump_account.election.kid"]);
   });
 
+  it("an SSN not valid for employment, or issued late: no account, line 6 unchecked (4547-3)", () => {
+    // "A valid SSN for purposes of Form 4547 is one that is valid for employment" (account-beneficiary::b01).
+    const opening = {
+      openAccount: true,
+      authorizedToOpen: true,
+      pilotContribution: false,
+      priorAccountElection: false,
+    };
+    const notValid = { ssnNotValidForEmployment: true };
+    expect(accountEligible(child({}, notValid))).toBe(false);
+    expect(line6(child(opening, notValid))).toBe(false);
+    expect(line6(child(opening))).toBe(true);
+    expect(line6(child(opening, { ssnNotValidForEmployment: false }))).toBe(true);
+  });
+
   it("too old wins over an unknown SSN", () => {
     const known = { detailsRecorded: false, ssn: undefined, dob: "01/01/2000" };
     expect(accountEligible(child({}, known))).toBe(false);
