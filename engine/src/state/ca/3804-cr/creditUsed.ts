@@ -5,7 +5,7 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank } from "../../../money.js";
+import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { competesCreditOnReturn } from "../3531/creditUsed.js";
@@ -18,10 +18,11 @@ import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
 import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import { creditsBeforeSectionB2 } from "../540/creditBalance.js";
+import { creditCapThroughLlc } from "../disregardedEntityCredit.js";
 import type { ScheduleSFilingInfo } from "../schedule-s/filingInfo.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { Form3804CRFilingInfo } from "./filingInfo.js";
-import { creditClaimed, taxLeftForCredit } from "./lines.js";
+import { columnC, creditClaimed, partIILine2, taxLeftForCredit } from "./lines.js";
 
 type ReadField = (fieldId: string) => unknown;
 type Info = Form3804CRFilingInfo & Pick<ScheduleSFilingInfo, "otherStateCredits"> & Form3801CRInfo;
@@ -42,26 +43,43 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "Line 4 is figured only against Form 540; a fiduciary return (Form 541) is not in the engine.",
 );
-const DISREGARDED_SMLLC = unsupported(
-  "A credit or a carryover received through a disregarded single member LLC is limited to the tax on that LLC's income (ca-3804cr-inst-2025::sec::e-limitations::b01; R&TC 17039(g)(2)), which needs the tax figured with and without that income; the engine does not figure it.",
-);
+/*
+ * The part of line 3 that came through a disregarded single member LLC, in
+ * whole dollars: the 2025 rows through one, and the 2024 carryover when it
+ * came through one. The limit reaches "any credit carryover from prior years"
+ * too (ca-rtc-2025::sec::s17039::g-2; ca-3804cr-inst-2025::sec::e-limitations::b01).
+ */
+export function pteLlcPart(info: Info): number {
+  const rows = (info.pteCreditRows ?? []).filter((row) => row.throughDisregardedSmllc);
+  const carryover =
+    info.pteCreditCarryoverThroughSmllc === true ? partIILine2(info.pteCreditCarryover ?? 0) : 0;
+  return sum(...rows.map((row) => columnC(row.credit ?? 0)), carryover);
+}
 
 /*
- * A case line 4 does not handle, or undefined when it can be figured. The
- * SMLLC limit reaches "any credit carryover from prior years" too (R&TC
- * 17039(g)(2)), so a carryover through a disregarded SMLLC is the same gap.
+ * The most of line 3 the return may apply (../disregardedEntityCredit.ts):
+ * line 3 with no credit through an LLC; undefined while the tax on the LLC's
+ * income waits; a gap with more than one LLC.
  */
+export const pteCreditCap = (info: Info, line3: number): number | Unsupported | undefined =>
+  creditCapThroughLlc(line3, pteLlcPart(info), info.pteLlcTaxes);
+
+/* A case line 4 does not handle, or undefined when it can be figured. */
 export function pteCreditGap(info: Info): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const row = (info.pteCreditRows ?? []).some((each) => each.throughDisregardedSmllc);
-  if (row || info.pteCreditCarryoverThroughSmllc === true) return DISREGARDED_SMLLC;
-  return undefined;
+  const llcPart = pteLlcPart(info);
+  const cap = creditCapThroughLlc(llcPart, llcPart, info.pteLlcTaxes);
+  return typeof cap === "object" ? cap : undefined;
 }
 
-/* Line 4 (and Schedule P line 21) waits while the SMLLC answer for a carryover above 0 is missing. */
+/*
+ * Line 4 (and Schedule P line 21) waits while the SMLLC answer for a carryover
+ * above 0 is missing, or while the tax on the LLC's income is.
+ */
 export const pteCreditWaits = (info: Info) =>
-  (info.pteCreditCarryover ?? 0) > 0 && info.pteCreditCarryoverThroughSmllc === undefined;
+  ((info.pteCreditCarryover ?? 0) > 0 && info.pteCreditCarryoverThroughSmllc === undefined) ||
+  (pteLlcPart(info) > 0 && info.pteLlcTaxes === undefined);
 
 /*
  * DECISION (2026-11-24, by the author, not reviewed by a person): the credit
@@ -137,8 +155,9 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
 /*
  * Line 4. With Schedule P (540) completed, its line 21 column (b)
  * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01); without
- * it, line 3 up to the tax left (ca-3804cr-inst-2025::sec::line-4-credit-claimed::b01).
- * Line 3 at 0 takes nothing.
+ * it, line 3 up to the tax left (ca-3804cr-inst-2025::sec::line-4-credit-claimed::b01)
+ * and up to the LLC cap (pteCreditCap). Line 3 at 0 takes nothing; the part
+ * the cap holds back stays in line 5, the carryover (ca-rtc-2025::sec::s17039::g-3).
  */
 export function pteCreditClaimed(
   read: ReadField,
@@ -150,8 +169,10 @@ export function pteCreditClaimed(
   if (line3 <= 0) return 0;
   if (pteCreditWaits(info)) return undefined;
   if (files(info, "schedule-p")) return numberOrBlank(read(SCHEDULE_P_PTE_CREDIT_USED));
+  const cap = pteCreditCap(info, line3);
+  if (typeof cap !== "number") return cap;
   const taxLeft = taxBeforePteCredit(read, info);
-  return typeof taxLeft === "number" ? creditClaimed(line3, taxLeft) : taxLeft;
+  return typeof taxLeft === "number" ? Math.min(creditClaimed(line3, taxLeft), cap) : taxLeft;
 }
 
 /*

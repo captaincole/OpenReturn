@@ -10,7 +10,9 @@
 
 import { figure, isGap, type Cell } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { creditCapThroughLlc } from "../disregardedEntityCredit.js";
 import type { Form3521FilingInfo } from "./filingInfo.js";
 import { ALLOCATED_OR_ASSIGNED_BY_AN_INDIVIDUAL, line11Of, line9Of } from "./lines.js";
 
@@ -23,8 +25,8 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "FTB 3521 line 12a is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const DISREGARDED_ENTITY = unsupported(
-  "A low-income housing credit or carryover from a disregarded business entity can be used only up to the regular tax with the entity's income less the regular tax without it (ca-3521-inst-2025::sec::d-limitations::b02; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
+const PASSIVE_CREDIT_SPLIT = unsupported(
+  "Some of the passive low-income housing credits came through a disregarded single member LLC and some did not; the LLC's part is limited to the tax on its income (ca-3521-inst-2025::sec::d-limitations::b02), and FTB 3801-CR allows the passive credits together on line 7, so the engine cannot tell how much of line 7 is the LLC's.",
 );
 
 /* Line 5's gap, when the form has one. */
@@ -54,14 +56,57 @@ export const line11Cell = (info: Form3521FilingInfo, line7: Cell): Cell =>
 function returnGap(info: Form3521FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
+  return undefined;
+}
+
+/*
+ * The part of line 11 that came through a disregarded single member LLC, in
+ * whole dollars. A building of the taxpayer's own and a passive K-1 credit
+ * reach line 11 through line 7, what FTB 3801-CR allows of them together:
+ * all of line 7 when every passive credit came through the LLC, none when
+ * none did, and a gap when some did. A nonpassive K-1 credit through the LLC
+ * is in line 6 as stated, and line 8 is the LLC's when the carryover came
+ * from it.
+ */
+function llcPartOf(info: Form3521FilingInfo, line7: number): number | Unsupported {
   const form = info.form3521;
-  const buildings = form?.buildings ?? [];
-  const rows = form?.passThroughRows ?? [];
-  return buildings.some((row) => row.throughDisregardedSmllc) ||
-    rows.some((row) => row.throughDisregardedSmllc) ||
-    form?.carryoverThroughDisregardedSmllc === true
-    ? DISREGARDED_ENTITY
-    : undefined;
+  if (form === undefined) return 0;
+  const passive = [
+    ...form.buildings.filter((row) => (row.credit ?? 0) > 0),
+    ...form.passThroughRows.filter((row) => row.passive === true && (row.credit ?? 0) > 0),
+  ];
+  const passiveLlc = passive.filter((row) => row.throughDisregardedSmllc).length;
+  if (passiveLlc > 0 && passiveLlc < passive.length) return PASSIVE_CREDIT_SPLIT;
+  const nonpassive = form.passThroughRows.filter(
+    (row) => row.passive === false && row.throughDisregardedSmllc,
+  );
+  return sum(
+    passiveLlc > 0 ? line7 : 0,
+    ...nonpassive.map((row) => row.credit ?? 0),
+    form.carryoverThroughDisregardedSmllc ? (form.figures.line8 ?? 0) : 0,
+  );
+}
+
+/*
+ * The most of line 11 the return may apply: "the credit amount received from
+ * the disregarded entity that can be utilized is limited to the difference
+ * between the taxpayer's regular tax figured with the income of the
+ * disregarded entity, and the taxpayer's regular tax figured without", and
+ * "If the disregarded entity reports a loss, the taxpayer may not claim the
+ * credit this year but can carry over the credit amount"
+ * (ca-3521-inst-2025::sec::d-limitations::b02; ca-rtc-2025::sec::s17039::g-2;
+ * ../disregardedEntityCredit.ts). Line 11 with no credit through an LLC;
+ * undefined while the tax on the LLC's income waits; a gap.
+ */
+export function lowIncomeHousingCap(
+  info: Form3521FilingInfo,
+  line7: Cell,
+  line11: number,
+): number | Unsupported | undefined {
+  if (typeof line7 !== "number") return line7;
+  const llcPart = llcPartOf(info, line7);
+  if (isGap(llcPart)) return llcPart;
+  return creditCapThroughLlc(line11, llcPart, info.form3521?.llcTaxes);
 }
 
 /*
@@ -76,5 +121,8 @@ export function lowIncomeHousingAvailable(info: Form3521FilingInfo, line7: Cell)
   if (!files3521(info)) return undefined;
   const line11 = line11Cell(info, line7);
   if (line11 === undefined || isGap(line11) || line11 <= 0) return line11;
-  return returnGap(info) ?? line11;
+  const gap = returnGap(info);
+  if (gap !== undefined) return gap;
+  const cap = lowIncomeHousingCap(info, line7, line11);
+  return typeof cap === "number" ? line11 : cap;
 }

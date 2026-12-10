@@ -25,6 +25,7 @@ import {
 import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
+import { creditCapThroughLlc, usedWithinCap } from "../disregardedEntityCredit.js";
 import type { Form3592FilingInfo } from "./filingInfo.js";
 import {
   COLLEGE_ACCESS_CREDIT_CODE,
@@ -56,9 +57,6 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "FTB 3592 is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const DISREGARDED_ENTITY = unsupported(
-  "A College Access Tax Credit or prior-year carryover from a disregarded business entity is limited to the regular tax with the entity's income less the regular tax without it (ca-3592-form-2025::sec::d-limitations::b01; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
-);
 export const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3592-form-2025::sec::credit-limitation::b01, ::line-6c::b01) can apply to the College Access Tax Credit; the engine does not figure them.",
 );
@@ -70,17 +68,33 @@ const TOO_MANY_B2_CREDITS = unsupported(
 export function collegeAccessReturnGap(info: Form3592FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const college = info.collegeAccess;
-  const smllcRow = (college?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
-  if (
-    college?.certificate?.throughDisregardedSmllc === true ||
-    college?.carryoverThroughDisregardedSmllc === true ||
-    smllcRow
-  ) {
-    return DISREGARDED_ENTITY;
-  }
   return undefined;
+}
+
+/*
+ * The most of line 5 the return may apply: "the credit amount a taxpayer
+ * receives from the disregarded entity that can be utilized is limited to the
+ * difference between the taxpayer's regular tax figured with the income of
+ * the disregarded entity, and the taxpayer's regular tax figured without"
+ * (ca-3592-form-2025::sec::d-limitations::b01), "including any credit
+ * carryover from prior years" (ca-rtc-2025::sec::s17039::g-2;
+ * ../disregardedEntityCredit.ts). The LLC's part is line 1a when the
+ * contribution was made through one, the K-1 credits through one, and line 4
+ * when the carryover came from one. Line 5 with no credit through an LLC;
+ * undefined while the tax on the LLC's income waits; a gap.
+ */
+export function collegeAccessCreditCap(
+  info: Form3592FilingInfo,
+  line5Amount: number,
+): number | Unsupported | undefined {
+  const college = info.collegeAccess;
+  if (college === undefined) return line5Amount;
+  const certificate = college.certificate;
+  const own = certificate?.throughDisregardedSmllc === true ? line1a(certificate.credit ?? 0) : 0;
+  const rows = college.passThroughRows.filter((row) => row.throughDisregardedSmllc);
+  const passThrough = rows.length > 0 ? line2(rows.map((row) => row.credit ?? 0)) : 0;
+  const carryover = college.carryoverThroughDisregardedSmllc ? line4(college.carryover ?? 0) : 0;
+  return creditCapThroughLlc(line5Amount, own + passThrough + carryover, college.llcTaxes);
 }
 
 /* Lines 1a, 2, 3, 4 and 5 from the stated inputs; undefined while one waits. */
@@ -114,6 +128,8 @@ export function collegeAccessCreditAvailable(
   if (lines.line5 <= 0) return 0;
   const gap = collegeAccessReturnGap(info);
   if (gap !== undefined) return gap;
+  const cap = collegeAccessCreditCap(info, lines.line5);
+  if (typeof cap !== "number") return cap;
   const line35 = numberOrBlank(read(LINE_35));
   if (line35 === undefined) return undefined;
   return limitCanBind(line35) ? OVER_BUSINESS_CREDIT_LIMIT : lines.line5;
@@ -166,13 +182,16 @@ export function collegeAccessScheduleLine(
 export function collegeAccessSectionB2Credit(
   read: ReadField,
   info: Info,
-): { code: string; name: string; allowed: number } | null | Unsupported | undefined {
+): { code: string; name: string; allowed: number; cap: number } | null | Unsupported | undefined {
   const available = collegeAccessCreditAvailable(read, info);
   if (typeof available !== "number") return available;
   if (available <= 0) return null;
   const line = collegeAccessScheduleLine(read, info);
   if (typeof line !== "number") return line;
-  return { code: COLLEGE_ACCESS_CREDIT_CODE, name: COLLEGE_ACCESS_CREDIT_NAME, allowed: available };
+  const cap = collegeAccessCreditCap(info, available);
+  if (typeof cap !== "number") return cap;
+  const name = COLLEGE_ACCESS_CREDIT_NAME;
+  return { code: COLLEGE_ACCESS_CREDIT_CODE, name, allowed: available, cap };
 }
 
 /* The Section B2 rows the credit takes ahead of the passive credits: 0 or 1. */
@@ -215,7 +234,10 @@ export function collegeAccessCreditUsed(
   if (typeof tta !== "number") return tta;
   const competes = competesCreditOnReturn(read, info);
   if (typeof competes !== "number") return competes;
-  return creditUsedUpToTax(available, before - film - enterpriseZone - tta - competes);
+  const cap = collegeAccessCreditCap(info, available);
+  if (typeof cap !== "number") return cap;
+  const upToTax = creditUsedUpToTax(available, before - film - enterpriseZone - tta - competes);
+  return usedWithinCap(upToTax, cap);
 }
 
 /* The same for a reader typed with only the base filing info (Form 540, Schedule S, FTB 3804-CR). */

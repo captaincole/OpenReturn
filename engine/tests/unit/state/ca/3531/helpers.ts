@@ -3,6 +3,7 @@
 import {
   CA_COMPETES_KEYS,
   CA_CREDIT_LIMITATION_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   isCaCompetesAgreementFactKey,
   isCaCompetesPassThroughFactKey,
   makeCaCompetesAgreementFactKey,
@@ -38,6 +39,14 @@ export const competesRows = (scenario: Scenario) => ({
     row(scenario, "state_local_tax", CA_COMPETES_KEYS.recapture, value),
   limitationDenied: (value: boolean) =>
     row(scenario, "other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, value),
+  /* The tax on each disregarded LLC's income, one LLC for each amount. */
+  llcTax: (...taxes: number[]) =>
+    row(
+      scenario,
+      "state_local_tax",
+      CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
+    ),
 });
 
 const isCompetesKey = (key: string) =>

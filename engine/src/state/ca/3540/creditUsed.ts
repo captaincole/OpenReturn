@@ -19,6 +19,7 @@ import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
 import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
+import { creditCapThroughLlc, usedWithinCap } from "../disregardedEntityCredit.js";
 import type { Form3540FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, columnC, PART_I_LINES, usedUpToTax } from "./lines.js";
 import {
@@ -61,8 +62,8 @@ const SAME_CODE_TWICE = unsupported(
 const NO_SCHEDULE_P = unsupported(
   "A Section A2 or Section C credit cannot reduce tax below tentative minimum tax, which Schedule P (540) figures; the decision says Schedule P (540) does not file, though such a credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
-const DISREGARDED_ENTITY = unsupported(
-  "A repealed credit carryover from a disregarded single member LLC is limited under R&TC § 17039(g)(2) to the difference between regular tax with the disregarded entity's income and regular tax without it (and $0 if the entity has a loss; ca-3540-inst-2025::sec::single-member-llc-smllc::b01), which needs the tax figured twice; the engine does not figure it.",
+const SOLAR_THROUGH_LLC = unsupported(
+  "A solar energy credit carryover (code 180 or 181) from a disregarded single member LLC is limited to the tax on the LLC's income against net tax (ca-3540-inst-2025::sec::single-member-llc-smllc::b01; ca-rtc-2025::sec::s17039::g-2), and what is left also reduces AMT in Schedule P (540) Section C; no text says whether the limit reaches the AMT part, so the engine does not figure it.",
 );
 
 const unknownCode = (code: string) =>
@@ -83,16 +84,55 @@ export function repealedCreditsReturnGap(info: Form3540FilingInfo): Unsupported 
   if (info.passiveOrphanDrugCredit === true && rows.some((row) => row.code === "185")) {
     return SAME_CODE_TWICE;
   }
-  if (rows.some((row) => row.throughDisregardedEntity === true)) return DISREGARDED_ENTITY;
+  const solar = (row: (typeof rows)[number]) => repealedCreditOf(row.code)?.alsoSectionC === true;
+  if (rows.some((row) => row.throughDisregardedEntity === true && solar(row))) {
+    return SOLAR_THROUGH_LLC;
+  }
   return undefined;
 }
 
-/* One Part I credit offered to Schedule P (540): column (c). */
+/*
+ * One Part I credit offered to Schedule P (540): column (c), and for a
+ * carryover from a disregarded LLC the most column (b) may take
+ * (../disregardedEntityCredit.ts).
+ */
 export interface RepealedCreditOffer {
   code: string;
   name: string;
   section: RepealedCreditSection;
   available: number;
+  cap?: number;
+}
+
+/*
+ * Each offer with its cap: "the credit amount received from the disregarded
+ * entity that can be utilized is limited to the difference between the
+ * taxpayer's regular tax figured with the income of the disregarded entity,
+ * and the taxpayer's regular tax figured without", and with a loss "the
+ * taxpayer may not claim the credit this year, but can carry over the credit
+ * amount" (ca-3540-inst-2025::sec::single-member-llc-smllc::b01). Each code is
+ * a credit of its own (the DECISION facts-6 in ../disregardedEntityCredit.ts).
+ * Undefined while the tax on the LLC's income waits; a gap.
+ */
+function withLlcCaps(
+  info: Form3540FilingInfo,
+  offers: RepealedCreditOffer[],
+): RepealedCreditOffer[] | Unsupported | undefined {
+  const rows = info.repealedCredits ?? [];
+  const throughLlc = (code: string) =>
+    rows.find((row) => row.code === code)?.throughDisregardedEntity === true;
+  const caps = offers.map((offer) =>
+    throughLlc(offer.code)
+      ? creditCapThroughLlc(offer.available, offer.available, info.repealedLlcTaxes)
+      : null,
+  );
+  // The first cap that is not a number, in order: a gap, or undefined while it waits.
+  const first = caps.findIndex((cap) => cap !== null && typeof cap !== "number");
+  if (first >= 0) return caps[first] as Unsupported | undefined;
+  return offers.map((offer, index) => {
+    const cap = caps[index];
+    return typeof cap === "number" ? { ...offer, cap } : offer;
+  });
 }
 
 /*
@@ -136,8 +176,10 @@ export function repealedCreditsOffered(
   if (inSection.length === 0) return [];
   const gap = repealedCreditsReturnGap(info);
   if (gap !== undefined) return gap;
-  const offers = repealedCreditColumnC(info);
-  if (offers === undefined) return undefined;
+  const columnCOffers = repealedCreditColumnC(info);
+  if (columnCOffers === undefined) return undefined;
+  const offers = withLlcCaps(info, columnCOffers);
+  if (offers === undefined || isGap(offers)) return offers;
   const tax = numberOrBlank(read(LINE_35));
   if (tax === undefined) return undefined;
   if (tax > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;
@@ -234,7 +276,7 @@ export function repealedCreditsUsed(
   let balance = taxLeftForSectionB2(read, info);
   if (balance === undefined || isGap(balance)) return balance;
   return offers.map((offer) => {
-    const used = usedUpToTax(offer.available, balance as number);
+    const used = usedWithinCap(usedUpToTax(offer.available, balance as number), offer.cap);
     balance = (balance as number) - used;
     return { ...offer, used };
   });

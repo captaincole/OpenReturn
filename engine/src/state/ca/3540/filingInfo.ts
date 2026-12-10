@@ -35,6 +35,12 @@ export interface EnvironmentalCreditRecapture {
 export interface Form3540FilingInfo extends BaseFilingInfo {
   /* Part I, one entry per code with a carryover above 0 or not stated yet, in the order of use; populated whenever a California return files (or FTB 3540 files) so Schedule P can apply Part I under the Schedule P exception. */
   repealedCredits?: RepealedCreditRow[];
+  /*
+   * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
+   * ../disregardedEntityCredit.ts); undefined while it waits, or when no
+   * carryover came through an LLC.
+   */
+  repealedLlcTaxes?: number[];
   /* A California passive orphan drug credit (FTB 3801-CR, code 185) is on the return too. */
   passiveOrphanDrugCredit?: boolean;
   /* Line 2a; undefined with no recapture. */

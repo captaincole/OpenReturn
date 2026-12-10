@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISABLED_ACCESS_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_HOMELESS_HIRING_KEYS,
   CA_LAMBRA_KEYS,
   CA_NEW_EMPLOYMENT_KEYS,
@@ -403,32 +404,76 @@ describe("FTB 3554 law-audit eligibility and SMLLC guards", () => {
     expect(seal.line("21_credit_generated")).toBeGreaterThan(0);
   });
 
-  it("guards a carryover-only return whose prior-year carryover came from a disregarded SMLLC (3554-F5)", () => {
-    const carryoverOnly = without(
-      (key) => key === CA_NEW_EMPLOYMENT_KEYS.business || isCaNewEmploymentPassThroughFactKey(key),
-    );
-    const run = evaluate([
-      ...carryoverOnly,
-      row("other", CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc, true),
-    ]);
-    expect(run.line("23_credit_carryover_prior_year")).toBe(1500);
-    expect(run.line("24_total_available_credit")).toBe(1500);
-    const claimed = run.field("form-3554", "0.line.25a_credit_claimed");
-    expect(isGap(claimed)).toBe(true);
-    expect(reasonOf(claimed)).toContain("single member LLC");
-    expect(reasonOf(claimed)).toContain("17039");
-    expect(isGap(run.field("form-3554", "0.line.26_credit_carryover_future_years"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
-
-    // With $0 carryover, the SMLLC carryover flag does not block a recapture-only return.
+  it("with $0 carryover, the SMLLC carryover flag asks nothing on a recapture-only return", () => {
     const zeroCarryover = evaluate([
       ...without(isNewEmploymentKey),
       row("other", CA_NEW_EMPLOYMENT_KEYS.carryover, 0),
       row("other", CA_NEW_EMPLOYMENT_KEYS.recapture, 900),
       row("other", CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc, true),
     ]);
+    expect(zeroCarryover.missing).toEqual([]);
     expect(zeroCarryover.line("25a_credit_claimed")).toBe(0);
     expect(zeroCarryover.line("27_credit_recapture")).toBe(900);
+  });
+});
+
+/*
+ * The limit on a credit through a disregarded single member LLC
+ * (ca-3554-booklet-2025::sec::h-limitations::b01; ca-rtc-2025::sec::s17039::g-2):
+ * the stated tax on the LLC's income caps Schedule P (540) column (b) and line
+ * 25a; the rest carries over on line 26 (::g-3). 3554-F5.
+ */
+describe("FTB 3554 credit through a disregarded single member LLC", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = (...taxes: number[]) =>
+    row(
+      "state_local_tax",
+      LLC_KEY,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
+    );
+  const carryoverOnly = without(
+    (key) => key === CA_NEW_EMPLOYMENT_KEYS.business || isCaNewEmploymentPassThroughFactKey(key),
+  );
+  const carryoverRun = (...extra: TaxFactRow[]) =>
+    evaluate([
+      ...carryoverOnly,
+      row("other", CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc, true),
+      ...extra,
+    ]);
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = carryoverRun();
+    expect(run.line("24_total_available_credit")).toBe(1500);
+    expect(run.missing).toEqual([LLC_KEY]);
+    expect(isGap(run.field("form-3554", "0.line.25a_credit_claimed"))).toBe(false);
+    expect(run.line("25a_credit_claimed")).toBeUndefined();
+  });
+
+  it("takes only the tax on the LLC's income when it is below the credit; line 26 carries the rest", () => {
+    const run = carryoverRun(llcTax(600));
+    expect(run.missing).toEqual([]);
+    expect(run.line("25a_credit_claimed")).toBe(600);
+    expect(run.line("26_credit_carryover_future_years")).toBe(900);
+    expect(run.form540("43_credit_amount")).toBe(600);
+  });
+
+  it("takes the whole credit when the tax on the LLC's income is above it", () => {
+    const run = carryoverRun(llcTax(5000));
+    expect(run.line("25a_credit_claimed")).toBe(1500);
+    expect(run.line("26_credit_carryover_future_years")).toBe(0);
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = carryoverRun(llcTax(600, 100));
+    expect(reasonOf(run.field("form-3554", "0.line.25a_credit_claimed"))).toContain(
+      "more than one disregarded single member LLC",
+    );
+  });
+
+  it("asks nothing and changes nothing with no LLC", () => {
+    const run = evaluate([...carryoverOnly, llcTax(600)]);
+    expect(run.missing).toEqual([]);
+    expect(run.line("25a_credit_claimed")).toBe(1500);
   });
 });
 

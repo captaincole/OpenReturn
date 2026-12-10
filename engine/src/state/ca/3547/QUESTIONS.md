@@ -89,7 +89,7 @@ points. Each says "Done" or why not now.
 
 Each is an `unsupported` reason. Not now: each needs a computation the engine does not have yet, named in the item.
 
-- A credit or prior-year carryover through a disregarded single member LLC: the limit is the regular tax with that LLC's income less the regular tax without it (`::d-definitions::b03`, `ca-rtc-2025::sec::s17039::g-2`). Line 7a and line 8 are a gap (whether from current-year `throughDisregardedSmllc` or a prior-year carryover flagged via `ca_ag_transport.carryover_disregarded_smllc`): the engine has no second tax run without one business.
+- Credits through more than one disregarded single member LLC: no credit fact names its LLC. Line 7a and line 8 are a gap. With one LLC (done 2026-12-10), the LLC's part of line 6 is limited to the stated tax on the LLC's income, `ca_disregarded_entity.tax_on_income` (decisions facts-5 and facts-6, `state/ca/disregardedEntityCredit.ts`) (`::d-definitions::b03`, `ca-rtc-2025::sec::s17039::g-2`), and line 7a waits for it.
 - Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 7a is a gap, and Form 540NR lines 58 to 63 name FTB 3547 (`540nr/californiaForms.ts`). The model forms (FTB 3807, FTB 3809) do the same.
 - Form 541, 100, 100S, 565, 568: entity returns are not in the engine (out of scope).
 - Form 540 line 35 above $5,000,000 (item 5): the limit runs across every business credit, and no form figures it yet.

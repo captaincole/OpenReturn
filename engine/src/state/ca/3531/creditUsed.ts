@@ -13,7 +13,7 @@
 
 import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank } from "../../../money.js";
+import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import {
   filmCreditsUsedTotal,
@@ -23,7 +23,8 @@ import {
 import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
-import type { Form3531FilingInfo } from "./filingInfo.js";
+import { creditCapThroughLlc, usedWithinCap } from "../disregardedEntityCredit.js";
+import type { CompetesInputs, Form3531FilingInfo } from "./filingInfo.js";
 import {
   COMPETES_CREDIT_CODE,
   COMPETES_CREDIT_NAME,
@@ -57,9 +58,6 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "FTB 3531 is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const DISREGARDED_ENTITY = unsupported(
-  "A California Competes Tax Credit from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3531-inst-2025::sec::d-limitations::b01; R&TC § 17039(g)(2)), which needs the tax figured twice; the engine does not figure it.",
-);
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3531-inst-2025::sec::general-information::b01, ::line-8c-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the California Competes Tax Credit; the engine does not figure them.",
 );
@@ -77,11 +75,38 @@ const CARRYOVER_PAST_SIX_YEARS = unsupported(
 export function competesReturnGap(info: Form3531FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
+  return undefined;
+}
+
+/*
+ * The part of line 7 that came through a disregarded single member LLC, in
+ * whole dollars: the agreements, K-1 credits and carryover rows through one.
+ */
+function llcPartOf(competes: CompetesInputs): number {
+  const throughLlc = (row: { throughDisregardedSmllc: boolean }) => row.throughDisregardedSmllc;
+  const agreements = competes.agreements.filter(throughLlc).map((row) => row.creditEarned ?? 0);
+  const passThrough = competes.passThroughRows.filter(throughLlc).map((row) => row.credit ?? 0);
+  const carryovers = (competes.carryovers ?? []).filter(throughLlc).map((row) => row.amount);
+  return sum(...[...agreements, ...passThrough, ...carryovers].map(wholeDollars));
+}
+
+/*
+ * The most of line 7 the return may apply: "the credit amount a taxpayer
+ * receives from the disregarded entity that can be utilized is limited to the
+ * difference between the taxpayer's regular tax figured with the income of
+ * the disregarded entity, and the taxpayer's regular tax figured without"
+ * (ca-3531-inst-2025::sec::d-limitations::b01), "including any credit
+ * carryover from prior years" (ca-rtc-2025::sec::s17039::g-2;
+ * ../disregardedEntityCredit.ts). Line 7 with no credit through an LLC;
+ * undefined while the tax on the LLC's income waits; a gap.
+ */
+export function competesCreditCap(
+  info: Form3531FilingInfo,
+  line7: number,
+): number | Unsupported | undefined {
   const competes = info.competes;
-  const smllcAgreement = (competes?.agreements ?? []).some((row) => row.throughDisregardedSmllc);
-  const smllcRow = (competes?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  const smllcCarryover = (competes?.carryovers ?? []).some((row) => row.throughDisregardedSmllc);
-  return smllcAgreement || smllcRow || smllcCarryover ? DISREGARDED_ENTITY : undefined;
+  if (competes === undefined) return line7;
+  return creditCapThroughLlc(line7, llcPartOf(competes), competes.llcTaxes);
 }
 
 /* Lines 1a to 7. A line is undefined when the form leaves it blank. */
@@ -151,6 +176,8 @@ export function competesCreditAvailable(
   if (lines.line7 <= 0) return 0;
   const gap = competesReturnGap(info);
   if (gap !== undefined) return gap;
+  const cap = competesCreditCap(info, lines.line7);
+  if (typeof cap !== "number") return cap;
   const line35 = numberOrBlank(read(LINE_35));
   if (line35 === undefined) return undefined;
   return limitCanBind(line35) ? OVER_BUSINESS_CREDIT_LIMIT : lines.line7;
@@ -197,13 +224,15 @@ export function competesScheduleLine(
 export function competesSectionB2Credit(
   read: ReadField,
   info: Info,
-): { code: string; name: string; allowed: number } | null | Unsupported | undefined {
+): { code: string; name: string; allowed: number; cap: number } | null | Unsupported | undefined {
   const available = competesCreditAvailable(read, info);
   if (typeof available !== "number") return available;
   if (available <= 0) return null;
   const line = competesScheduleLine(read, info);
   if (typeof line !== "number") return line;
-  return { code: COMPETES_CREDIT_CODE, name: COMPETES_CREDIT_NAME, allowed: available };
+  const cap = competesCreditCap(info, available);
+  if (typeof cap !== "number") return cap;
+  return { code: COMPETES_CREDIT_CODE, name: COMPETES_CREDIT_NAME, allowed: available, cap };
 }
 
 /* The Section B2 rows the credit takes ahead of FTB 3592 and the passive credits: 0 or 1. */
@@ -241,7 +270,10 @@ export function competesCreditUsed(read: ReadField, info: Info): number | Unsupp
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
-  return creditUsedUpToTax(available, before - film - enterpriseZone - tta);
+  const cap = competesCreditCap(info, available);
+  if (typeof cap !== "number") return cap;
+  const upToTax = creditUsedUpToTax(available, before - film - enterpriseZone - tta);
+  return usedWithinCap(upToTax, cap);
 }
 
 /* The same for a reader typed with only the base filing info (Form 540, Schedule S, FTB 3592 and the others). */

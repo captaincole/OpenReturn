@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  agTransportCreditCap,
   agTransportCreditOffered,
   agTransportReturnGap,
 } from "../../../../../src/state/ca/3547/creditUsed.js";
@@ -67,13 +68,49 @@ describe("FTB 3547 credit offered to Schedule P (540)", () => {
     );
   });
 
-  it("is a gap on Form 540NR, without Form 540, and through a disregarded SMLLC", () => {
+  it("is a gap on Form 540NR and without Form 540", () => {
     expect(reasonOf(agTransportReturnGap(infoOf({}, ["form-540nr"])))).toContain("Form 540NR");
     expect(reasonOf(agTransportReturnGap(infoOf({}, [])))).toContain("Form 541");
-    expect(reasonOf(agTransportReturnGap(infoOf({ agTransportThroughSmllc: true })))).toContain(
-      "single member LLC",
-    );
+    expect(agTransportReturnGap(infoOf({ agTransportThroughSmllc: true }))).toBeUndefined();
     expect(agTransportReturnGap(infoOf())).toBeUndefined();
+  });
+});
+
+/*
+ * The limit on a credit through a disregarded single member LLC
+ * (ca-3547-form-2025::sec::d-definitions::b03; ca-rtc-2025::sec::s17039::g-2).
+ * infoOf: line 2 $7,400, line 3 $1,150, line 5 $2,300, line 6 $10,850. 3547-F4.
+ */
+describe("FTB 3547 credit through a disregarded single member LLC", () => {
+  const read = readTax(8391);
+
+  it("waits for the tax on the LLC's income", () => {
+    const info = infoOf({ agTransportThroughSmllc: true });
+    expect(agTransportCreditOffered(read, info)).toBeUndefined();
+    expect(agTransportCreditCap(read, info)).toBeUndefined();
+  });
+
+  it("caps column (b) at line 6 less the LLC's part the tax on its income cannot take", () => {
+    const costs = infoOf({ agTransportThroughSmllc: true, agTransportLlcTaxes: [3000] });
+    expect(agTransportCreditOffered(read, costs)).toBe(10850);
+    expect(agTransportCreditCap(read, costs)).toBe(10850 - (7400 - 3000));
+    const carried = infoOf({ agTransportCarryoverThroughSmllc: true, agTransportLlcTaxes: [500] });
+    expect(agTransportCreditCap(read, carried)).toBe(10850 - (2300 - 500));
+  });
+
+  it("does not cap when the tax on the LLC's income is above its part", () => {
+    const info = infoOf({ agTransportThroughSmllc: true, agTransportLlcTaxes: [20000] });
+    expect(agTransportCreditCap(read, info)).toBe(10850);
+  });
+
+  it("is a gap with more than one LLC", () => {
+    const info = infoOf({ agTransportThroughSmllc: true, agTransportLlcTaxes: [3000, 100] });
+    expect(reasonOf(agTransportCreditOffered(read, info))).toContain("more than one");
+  });
+
+  it("is line 6 with no LLC, and 0 with no FTB 3547", () => {
+    expect(agTransportCreditCap(read, infoOf({ agTransportLlcTaxes: [100] }))).toBe(10850);
+    expect(agTransportCreditCap(read, { mustFile: {} } as Form3547FilingInfo)).toBe(0);
   });
 });
 
@@ -133,11 +170,5 @@ describe("FTB 3547 deduction reduction on Schedule CA (540) column C", () => {
       ),
     ).toBeUndefined();
     expect(agTransportCharitableGap(infoOf())).toBeUndefined();
-  });
-
-  it("flags a prior-year SMLLC carryover as a return gap citing R&TC 17039(g)(2) (3547-F4)", () => {
-    const gap = agTransportReturnGap(infoOf({ agTransportCarryoverThroughSmllc: true }));
-    expect(reasonOf(gap)).toContain("single member LLC");
-    expect(reasonOf(gap)).toContain("s17039::g-2");
   });
 });

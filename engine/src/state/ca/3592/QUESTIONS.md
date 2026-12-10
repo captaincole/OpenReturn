@@ -100,10 +100,10 @@ Each is done as a default, or not done for the reason given.
     Section A1, A2 or C credit (`ca-540-sched-p-inst-2025::sec::b-who-must-file::b01`).
 11. **Other gaps. Not now.** Each is unsupported with a reason: a fiduciary
     or entity return (Form 541, 100, 100S, 565, 568), which the engine does
-    not figure; a credit through a disregarded single member LLC or a
-    prior-year carryover from one (the limit needs the tax figured with and
-    without the LLC's income, `::d-limitations::b01` and R&TC 17039(g)(2);
-    see the proposals below); more Section B2 credits than lines 16 to 19
+    not figure; credits through more than one disregarded single member LLC
+    (with one LLC, done 2026-12-10: the stated tax on its income limits its
+    part, `::d-limitations::b01` and R&TC 17039(g)(2)); more Section B2
+    credits than lines 16 to 19
     (no continuation statement is written).
 
 ## Pattern change
@@ -123,9 +123,9 @@ Each is done as a default, or not done for the reason given.
   business credit on the return, so it needs one place that adds them and
   splits the disallowed part, with the FTB 3870 election; today every credit
   form makes the case above $5,000,000 unsupported.
-- **A credit through a disregarded entity.** The limit is the regular tax
-  with the entity's income less the tax without it, which needs the return's
-  tax figured a second time without that income; the engine figures it once.
+- **A credit through a disregarded entity.** Done 2026-12-10: the owner
+  decided on one stated answer, `ca_disregarded_entity.tax_on_income`, not a
+  second tax run (decisions facts-5 and facts-6).
 
 ## Blind fill (2026-11-28)
 

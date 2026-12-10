@@ -87,9 +87,16 @@ export interface CreditRow {
  * column rules of ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01.
  * The credit is not a business credit, so no part is elected refundable on FTB 3870
  * (ca-540-sched-p-inst-2025::sec::how-to-compute-the-limitation::b01).
+ * `cap`, when given, is the most column (b) may take: a credit through a
+ * disregarded single member LLC (../disregardedEntityCredit.ts); the rest
+ * stays in column (d).
  */
-export function scheduleCreditRow(available: number, balanceBefore: number): CreditRow {
-  const used = creditClaimed(available, balanceBefore);
+export function scheduleCreditRow(
+  available: number,
+  balanceBefore: number,
+  cap?: number,
+): CreditRow {
+  const used = Math.min(creditClaimed(available, balanceBefore), cap ?? available);
   return {
     available,
     used,

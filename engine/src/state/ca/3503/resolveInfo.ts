@@ -11,6 +11,7 @@ import { giftDeduction } from "../../../federal/8283/lines.js";
 import { giftTermsOf } from "../../../federal/8283/reductions.js";
 import { roundDollars } from "../../../money.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import type {
   Form3503FilingInfo,
   NaturalHeritageContribution,
@@ -185,16 +186,27 @@ export function resolve3503Info(inputs: ResolverInputs): Form3503FilingInfo {
   const rows = passThroughRowsOf(inputs);
   const carryover = num(inputs, CA_NATURAL_HERITAGE_KEYS.carryover);
   const hasCarryover = (carryover ?? 0) > 0;
+  const carryoverThroughDisregardedEntity =
+    hasCarryover &&
+    inputs.factByKey.get(CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity) === true;
+  const throughLlc =
+    carryoverThroughDisregardedEntity ||
+    [...contributions, ...rows].some((row) => row.throughDisregardedEntity);
+  const llcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
   return {
     mustFile: { "form-3503": resolution },
-    missingInputs: { "form-3503": missingOf(contributions, rows, carryover) },
+    missingInputs: {
+      "form-3503": [
+        ...missingOf(contributions, rows, carryover),
+        ...llcTaxMissing(throughLlc, llcTaxes),
+      ],
+    },
     naturalHeritage: {
       contributions,
       passThroughRows: rows,
       carryover: carryover === undefined ? undefined : Math.max(0, carryover),
-      carryoverThroughDisregardedEntity:
-        hasCarryover &&
-        inputs.factByKey.get(CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity) === true,
+      carryoverThroughDisregardedEntity,
+      llcTaxes,
       carryoverPre2015:
         hasCarryover && inputs.factByKey.get(CA_NATURAL_HERITAGE_KEYS.carryoverPre2015) === true,
     },

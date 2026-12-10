@@ -7,7 +7,7 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
@@ -19,8 +19,16 @@ import { freshFruitA2Count } from "../3814/creditUsed.js";
 import { highRoadA2Count } from "../3820/creditUsed.js";
 import { cannabisEquityA2Count } from "../3821/creditUsed.js";
 import { homelessHiringA2Count } from "../3831/creditUsed.js";
+import { creditCapThroughLlc } from "../disregardedEntityCredit.js";
 import type { Form3548FilingInfo } from "./filingInfo.js";
-import { BUSINESS_CREDIT_LIMIT, line5Of, line6Of, line7Of, line8Of } from "./lines.js";
+import {
+  BUSINESS_CREDIT_LIMIT,
+  CREDIT_LIMIT,
+  line5Of,
+  line6Of,
+  line7Of,
+  line8Of,
+} from "./lines.js";
 
 export type ReadField = (fieldId: string) => unknown;
 type Info = Form3548FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
@@ -41,8 +49,8 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "FTB 3548 line 9a is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const DISREGARDED_SMLLC = unsupported(
-  "A disabled access credit or prior-year carryover from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3548-form-2025::sec::f-limitations::b02; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
+const LLC_PART_OF_LINE_6 = unsupported(
+  "This year's disabled access credit comes partly through a disregarded single member LLC and partly from elsewhere, and line 6 cuts the total to $125; the LLC's part is limited to the tax on its income (ca-3548-form-2025::sec::f-limitations::b02), and no text says which part the $125 limit cuts, so the engine cannot tell the LLC's part of line 6.",
 );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3548-form-2025::sec::credit-limitation::b01, ::line-9c::b01) can apply to the disabled access credit; the engine does not figure them.",
@@ -94,15 +102,52 @@ export function disabledAccessLines(
 export function disabledAccessReturnGap(info: Form3548FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const form = info.form3548;
-  const smllcRow = (form?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
-  if (form?.ownThroughSmllc === true || form?.carryoverThroughSmllc === true || smllcRow) {
-    return DISREGARDED_SMLLC;
-  }
   return undefined;
 }
 
+/*
+ * The part of line 6 that came through a disregarded single member LLC: line
+ * 4 when the taxpayer's own business is one, and the K-1 credits through one.
+ * All of line 6, or none of it, when the year's credit comes from one side
+ * only; a gap when it comes from both and line 6 cut the total to $125.
+ */
+function llcPartOfLine6(
+  form: NonNullable<Form3548FilingInfo["form3548"]>,
+  lines: DisabledAccessLines,
+): number | Unsupported {
+  const ownLlc = form.ownThroughSmllc && form.hasOwnExpenditures ? (lines.line4 ?? 0) : 0;
+  const rows = form.passThroughRows.filter((row) => row.throughDisregardedSmllc);
+  const llc = ownLlc + roundDollars(sum(...rows.map((row) => row.credit ?? 0)));
+  const total = sum(lines.line4, lines.line5);
+  if (llc <= 0 || llc >= total) return llc <= 0 ? 0 : lines.line6;
+  return total > CREDIT_LIMIT ? LLC_PART_OF_LINE_6 : llc;
+}
+
+/*
+ * The most of line 8 Schedule P (540) column (b) may take: the LLC's part of
+ * line 6 and, when the carryover came from one, line 7 are limited to the tax
+ * on the LLC's income ("the credit amount received from the disregarded
+ * entity that can be utilized is limited to the difference between the
+ * taxpayer's regular tax figured with the income of the disregarded entity,
+ * and the taxpayer's regular tax figured without",
+ * ca-3548-form-2025::sec::f-limitations::b02; "including any credit carryover
+ * from prior years", ca-rtc-2025::sec::s17039::g-2; ../disregardedEntityCredit.ts).
+ * Line 8 with no credit through an LLC, 0 with no FTB 3548; undefined while a
+ * line or the tax on the LLC's income waits; a gap the lines or the LLCs have.
+ */
+export function disabledAccessCreditCap(
+  _read: ReadField,
+  info: Form3548FilingInfo,
+): number | Unsupported | undefined {
+  const form = info.form3548;
+  if (!files3548(info) || form === undefined) return 0;
+  const lines = disabledAccessLines(info);
+  if (lines === undefined || isGap(lines)) return lines;
+  const current = llcPartOfLine6(form, lines);
+  if (isGap(current)) return current;
+  const carryover = form.carryoverThroughSmllc === true ? lines.line7 : 0;
+  return creditCapThroughLlc(lines.line8, current + carryover, form.llcTaxes);
+}
 /*
  * Schedule P (540) Section A2 column (a) for code 205: line 8, the credit
  * available. 0 with no FTB 3548. Above $5,000,000 of tax the business credit
@@ -118,6 +163,8 @@ export function disabledAccessCreditOffered(
   if (lines.line8 <= 0) return 0;
   const gap = disabledAccessReturnGap(info);
   if (gap !== undefined) return gap;
+  const cap = disabledAccessCreditCap(read, info);
+  if (typeof cap !== "number") return cap;
   const line35 = numberOrBlank(read(FORM_540_LINE_35));
   if (line35 === undefined) return undefined;
   if (line35 > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;

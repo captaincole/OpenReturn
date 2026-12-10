@@ -13,7 +13,7 @@ import type {
   NaturalHeritageContribution,
   NaturalHeritageInputs,
 } from "./filingInfo.js";
-import { line1, line2, line3, line4, line6, TAX_YEAR } from "./lines.js";
+import { line1, line2, line3, line4, line5, line6, TAX_YEAR } from "./lines.js";
 
 export type Info = Form3503FilingInfo;
 
@@ -28,9 +28,6 @@ const NONRESIDENT_RETURN = unsupported(
 );
 const NOT_FORM_540 = unsupported(
   "FTB 3503's credit is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
-);
-const DISREGARDED_ENTITY = unsupported(
-  "A credit or prior-year carryover received from a disregarded entity can be used only up to the regular tax with the entity's income less the regular tax without it, and not at all when the entity has a loss (ca-3503-form-2025::sec::d-limitations::b02, ::b03; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 const PRE_2015_CARRYOVER = unsupported(
   "The prior-year carryover on FTB 3503 line 5 includes a credit generated before January 1, 2015, which carries over for eight years rather than 15 (ca-3503-form-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.30::d), so its years ended by 2022, unless the $5,000,000 limitation of 2020, 2021 or 2024 denied it, for as many years as it was denied (ca-rtc-2025::sec::s17039.3::f, ::s17039.4::i). Line 5 must leave out the expired part; the engine needs the amount of line 5 generated before 2015 and whether a limitation extended it, which no fact holds.",
@@ -54,12 +51,26 @@ const inputsOf = (info: Info): NaturalHeritageInputs =>
 export function naturalHeritageReturnGap(info: Info): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const { contributions, passThroughRows, carryoverThroughDisregardedEntity } = inputsOf(info);
-  // R&TC 17039(g)(2) applies the disregarded-entity limit to both current-year credits and prior-year carryovers.
-  const disregarded =
-    carryoverThroughDisregardedEntity ||
-    [...contributions, ...passThroughRows].some((row) => row.throughDisregardedEntity);
-  return disregarded ? DISREGARDED_ENTITY : undefined;
+  return undefined;
+}
+
+/*
+ * The part of line 6 that came through a disregarded entity, in whole
+ * dollars: line 2 when the contribution was made through one, the K-1 credits
+ * through one, and line 5 when the carryover came from one. "If a taxpayer
+ * owns an interest in a disregarded business entity ... the credit amount
+ * received from the disregarded entity that can be utilized is limited"
+ * (ca-3503-form-2025::sec::d-limitations::b02), "including any credit
+ * carryover from prior years" (ca-rtc-2025::sec::s17039::g-2).
+ */
+export function llcPartOf(info: Info): number {
+  const inputs = inputsOf(info);
+  const contribution = inputs.contributions.find((row) => row.throughDisregardedEntity);
+  const own = line2(contribution?.fairMarketValue ?? 0);
+  const rows = inputs.passThroughRows.filter((row) => row.throughDisregardedEntity);
+  const passThrough = rows.length > 0 ? line3(rows.map((row) => row.credit ?? 0)) : 0;
+  const carryover = inputs.carryoverThroughDisregardedEntity ? line5(inputs.carryover ?? 0) : 0;
+  return own + passThrough + carryover;
 }
 
 /* The year of an MM/DD/YYYY date, or undefined when it is not one. */

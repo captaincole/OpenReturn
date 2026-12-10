@@ -10,6 +10,7 @@ import {
   type CaRepealedCreditOriginFactValue,
 } from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import { carryoverExpiry } from "./expiry.js";
 import type {
   EnvironmentalCreditRecapture,
@@ -133,12 +134,23 @@ export function repealedCreditFactKeys(inputs: ResolverInputs): string[] {
   return repealedCreditRowsOf(inputs).map((row) => row.factKey);
 }
 
-/* Unstated carryover fact keys and expiry answers, reported on Schedule P (540) when FTB 3540 does not file. */
+/* The tax on the LLC's income, read when a carryover came through a disregarded LLC (../disregardedEntityCredit.ts). */
+function llcTaxesFor(rows: RepealedCreditRow[], inputs: ResolverInputs) {
+  const throughLlc = rows.some((row) => row.throughDisregardedEntity === true);
+  const taxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
+  return { taxes, missing: llcTaxMissing(throughLlc, taxes) };
+}
+
+/*
+ * Unstated carryover fact keys, expiry answers and the tax on an LLC's
+ * income, reported on Schedule P (540) when FTB 3540 does not file.
+ */
 export function missingRepealedCreditFactKeys(inputs: ResolverInputs): string[] {
   const rows = repealedCreditRowsOf(inputs);
   return [
     ...rows.filter((row) => row.carryover === undefined).map((row) => row.factKey),
     ...expiryAnswerKeys(rows, inputs),
+    ...llcTaxesFor(rows, inputs).missing,
   ];
 }
 
@@ -200,6 +212,7 @@ export function resolve3540Info(inputs: ResolverInputs): Form3540FilingInfo {
   const passiveOrphanDrug = getCaPassiveCreditFacts(inputs.facts).some(
     (fact) => fact.value?.creditCode === ORPHAN_DRUG_CODE,
   );
+  const llc = llcTaxesFor(rows, inputs);
   return {
     mustFile: { "form-3540": resolution },
     /* Each carryover not stated yet, and each recapture fact with an answer missing. */
@@ -208,12 +221,14 @@ export function resolve3540Info(inputs: ResolverInputs): Form3540FilingInfo {
         ? [
             ...rows.filter((row) => row.carryover === undefined).map((row) => row.factKey),
             ...expiryAnswerKeys(rows, inputs),
+            ...llc.missing,
             ...(incomplete(farmworker) ? [CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing] : []),
             ...(incomplete(environmental) ? [CA_CREDIT_RECAPTURE_KEYS.environmental] : []),
           ]
         : [],
     },
     repealedCredits: hasPartI ? rows : [],
+    repealedLlcTaxes: hasPartI ? llc.taxes : undefined,
     passiveOrphanDrugCredit: hasPartI && passiveOrphanDrug,
     farmworkerHousingRecapture: files ? farmworker : undefined,
     environmentalCreditRecapture: files ? environmental : undefined,

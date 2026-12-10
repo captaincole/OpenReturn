@@ -84,7 +84,8 @@ const BALANCES_BEFORE_B2: Array<keyof ScheduleP> = [
 const balanceBeforeB2 = (form: Form): number | Unsupported | undefined =>
   lastBalance(form, BALANCES_BEFORE_B2);
 
-type SectionB2Credit = Pick<PassiveCreditTaken, "name" | "allowed"> & { code: string };
+/* `cap`: the most column (b) may take, for a credit through a disregarded LLC (../disregardedEntityCredit.ts). */
+type SectionB2Credit = Pick<PassiveCreditTaken, "name" | "allowed" | "cap"> & { code: string };
 
 /*
  * The credits of lines 16 to 19 in order: FTB 3541's motion picture credits
@@ -124,10 +125,11 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
   // FTB 3540's Section B2 credits after it, before the passive credits (3540/repealedCredits.ts).
   const repealed = repealedCreditsOffered(read, info, "B2");
   if (repealed === undefined || isGap(repealed)) return repealed;
-  const repealedRows = repealed.map(({ code, name, available }) => ({
+  const repealedRows = repealed.map(({ code, name, available, cap }) => ({
     code,
     name,
     allowed: available,
+    cap,
   }));
   const count =
     film.length +

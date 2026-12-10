@@ -6,7 +6,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { CA_COMPETES_KEYS, CA_CREDIT_LIMITATION_KEYS } from "../../../../../src/facts/index.js";
+import {
+  CA_COMPETES_KEYS,
+  CA_CREDIT_LIMITATION_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
+} from "../../../../../src/facts/index.js";
+import type { TaxFactRow } from "../../../../../src/facts/rows.js";
 import { balwerScenario as balwer } from "../../../../scenarios/synthetic/balwer/index.js";
 import { elyndriaScenario as elyndria } from "../../../../scenarios/synthetic/elyndria/index.js";
 import {
@@ -220,32 +225,6 @@ describe("FTB 3531 gaps", () => {
     expect(run.line("11_total_credit_claimed_col_d")).toBe(5600);
   });
 
-  it("a credit through a disregarded single member LLC", () => {
-    const facts = replacing(
-      elyndria.facts,
-      rows.passThrough("delta-breeze", { ...K1, credit: 5000, throughDisregardedSmllc: true }),
-    );
-    expect(reasonOf(gapOf(facts))).toContain("disregarded single member LLC");
-  });
-
-  it("a prior-year carryover through a disregarded single member LLC", () => {
-    const facts = [
-      ...noCompetes,
-      rows.carryovers([
-        {
-          agreementNumber: "240101-0001",
-          yearEarned: 2024,
-          amount: 20000,
-          throughDisregardedSmllc: true,
-        },
-      ]),
-    ];
-    const run = evaluate(elyndria, facts);
-    expect(reasonOf(run.field("form-3531.0.line.8a_credit_claimed"))).toContain(
-      "disregarded single member LLC",
-    );
-  });
-
   it("a pass-through K-1 credit earned before 2019: waits, expired with no limitation, a gap with one", () => {
     const old = rows.passThrough("delta-breeze", { ...K1, yearEarned: 2018, credit: 10000 });
     const waits = evaluate(elyndria, replacing(aloneFacts, old, rows.carryovers([])));
@@ -316,5 +295,80 @@ describe("no facts, nothing changes", () => {
     const total = before.value("form-540.line.64_total_tax") as number;
     expect(run.value("form-540.line.64_total_tax")).toBe(total + 1500);
     expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
+  });
+});
+
+/*
+ * The limit on a credit through a disregarded single member LLC
+ * (ca-3531-inst-2025::sec::d-limitations::b01; ca-rtc-2025::sec::s17039::g-2):
+ * the stated tax on the LLC's income caps line 8a and Schedule P (540) column
+ * (b); the rest carries over on line 9 (::g-3). 3531-F1.
+ */
+describe("FTB 3531 credit through a disregarded single member LLC", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = rows.llcTax;
+  const llcCarryover = rows.carryovers([
+    {
+      agreementNumber: "240101-0001",
+      yearEarned: 2024,
+      amount: 4000,
+      throughDisregardedSmllc: true,
+    },
+  ]);
+  const carryoverRun = (...extra: TaxFactRow[]) =>
+    evaluate(elyndria, [...noCompetes, llcCarryover, ...extra]);
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = carryoverRun();
+    expect(run.missing).toEqual([LLC_KEY]);
+    expect(run.line("7_total_available_credit")).toBe(4000);
+    expect(isGap(run.field("form-3531.0.line.8a_credit_claimed"))).toBe(false);
+    expect(run.line("8a_credit_claimed")).toBeUndefined();
+  });
+
+  it("without Schedule P: the tax on the LLC's income when it is below the credit", () => {
+    const run = carryoverRun(llcTax(1500));
+    expect(run.files("schedule-p")).toBe(false);
+    expect(run.missing).toEqual([]);
+    expect(run.line("8a_credit_claimed")).toBe(1500);
+    expect(run.line("9_credit_carryover_future_years")).toBe(2500);
+    expect(run.value("form-540.line.43_credit_amount")).toBe(1500);
+  });
+
+  it("without Schedule P: the whole credit when the tax on the LLC's income is above it", () => {
+    const run = carryoverRun(llcTax(9000));
+    expect(run.line("8a_credit_claimed")).toBe(4000);
+    expect(run.line("9_credit_carryover_future_years")).toBe(0);
+  });
+
+  it("with Schedule P: column (b) up to the tax on the LLC's income, the rest in column (d)", () => {
+    const k1 = rows.passThrough("delta-breeze", {
+      ...K1,
+      credit: 5000,
+      throughDisregardedSmllc: true,
+    });
+    const run = evaluate(elyndria, replacing(elyndria.facts, k1, llcTax(1000)));
+    expect(run.value("schedule-p.3.part3.16_credit_code")).toBe("233");
+    expect(run.value("schedule-p.3.part3.16_credit_amount_col_a")).toBe(5000);
+    expect(run.value("schedule-p.3.part3.16_credit_used_col_b")).toBe(1000);
+    expect(run.value("schedule-p.3.part3.16_credit_carryover_col_d")).toBe(4000);
+    expect(run.line("8a_credit_claimed")).toBe(1000);
+    expect(run.line("9_credit_carryover_future_years")).toBe(4000);
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = carryoverRun(llcTax(1500, 800));
+    expect(reasonOf(run.field("form-3531.0.line.8a_credit_claimed"))).toContain(
+      "more than one disregarded single member LLC",
+    );
+  });
+
+  it("asks nothing and changes nothing with no LLC, even with the answer stated", () => {
+    const direct = rows.carryovers([
+      { agreementNumber: "240101-0001", yearEarned: 2024, amount: 4000 },
+    ]);
+    const run = evaluate(elyndria, [...noCompetes, direct, llcTax(1500)]);
+    expect(run.missing).toEqual([]);
+    expect(run.line("8a_credit_claimed")).toBe(4000);
   });
 });

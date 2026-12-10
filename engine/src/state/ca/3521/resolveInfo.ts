@@ -14,6 +14,7 @@ import {
 import { booleanFact } from "../../../federal/rentals/passive.js";
 import { atLeast, roundDollars, sum } from "../../../money.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import type {
   Form3521FilingInfo,
   HousingBuildingRow,
@@ -312,15 +313,22 @@ export function resolve3521Info(inputs: ResolverInputs): Form3521FilingInfo {
   const carryoverThroughDisregardedSmllc =
     (figures.line8 ?? 0) > 0 &&
     inputs.factByKey.get(CA_LOW_INCOME_HOUSING_KEYS.carryoverThroughDisregardedSmllc) === true;
+  const throughLlc =
+    carryoverThroughDisregardedSmllc ||
+    [...buildings, ...rows].some((row) => row.throughDisregardedSmllc);
+  const llcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
   return {
     mustFile: { "form-3521": resolution },
-    missingInputs: { "form-3521": missingOf(inputs, buildings, rows) },
+    missingInputs: {
+      "form-3521": [...missingOf(inputs, buildings, rows), ...llcTaxMissing(throughLlc, llcTaxes)],
+    },
     form3521: {
       buildings,
       passThroughRows: rows,
       figures,
       passiveGap,
       carryoverThroughDisregardedSmllc,
+      llcTaxes,
     },
   };
 }

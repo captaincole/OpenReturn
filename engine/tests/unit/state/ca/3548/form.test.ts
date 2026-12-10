@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISABLED_ACCESS_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_HOMELESS_HIRING_KEYS,
   DISABLED_ACCESS_KEYS,
   isCaDisabledAccessPassThroughFactKey,
@@ -160,6 +161,87 @@ describe("FTB 3548 who files", () => {
   });
 });
 
+/*
+ * The limit on a credit through a disregarded single member LLC
+ * (ca-3548-form-2025::sec::f-limitations::b02; ca-rtc-2025::sec::s17039::g-2):
+ * the stated tax on the LLC's income caps Schedule P (540) column (b) and line
+ * 9a; the rest carries over on line 10 (::g-3). 3548-F1.
+ */
+describe("FTB 3548 credit through a disregarded single member LLC", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = (...taxes: number[]) =>
+    row(
+      "state_local_tax",
+      LLC_KEY,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
+    );
+  const carryoverOnly = without(
+    (key) => isOwnKey(key) || isCaDisabledAccessPassThroughFactKey(key),
+  );
+  const carryoverRun = (...extra: TaxFactRow[]) =>
+    evaluate([
+      ...carryoverOnly,
+      row("other", CA_DISABLED_ACCESS_KEYS.carryoverDisregardedSmllc, true),
+      ...extra,
+    ]);
+
+  it("waits for the tax on the LLC's income and asks for it, also when only the own business is an LLC", () => {
+    const viaOwnFlag = evaluate([
+      ...carryoverOnly,
+      row("self_employment", CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc, true),
+    ]);
+    expect(viaOwnFlag.line("8_total_available_credit")).toBe(400);
+    expect(viaOwnFlag.missing).toEqual([LLC_KEY]);
+    expect(isGap(viaOwnFlag.field("form-3548", "0.line.9a_credit_claimed"))).toBe(false);
+    expect(viaOwnFlag.line("9a_credit_claimed")).toBeUndefined();
+    expect(carryoverRun().missing).toEqual([LLC_KEY]);
+  });
+
+  it("takes only the tax on the LLC's income when it is below the credit; line 10 carries the rest", () => {
+    const run = carryoverRun(llcTax(150));
+    expect(run.missing).toEqual([]);
+    expect(run.value("schedule-p", "2.part3.6_credit_used_col_b")).toBe(150);
+    expect(run.value("schedule-p", "2.part3.6_credit_carryover_col_d")).toBe(250);
+    expect(run.line("9a_credit_claimed")).toBe(150);
+    expect(run.line("10_credit_carryover_future_years")).toBe(250);
+    expect(run.form540("43_credit_amount")).toBe(150);
+  });
+
+  it("takes the whole credit when the tax on the LLC's income is above it", () => {
+    const run = carryoverRun(llcTax(1000));
+    expect(run.line("9a_credit_claimed")).toBe(400);
+    expect(run.line("10_credit_carryover_future_years")).toBe(0);
+  });
+
+  it("limits only the K-1 credit through the LLC, not the carryover", () => {
+    const k1 = passThrough("smllc", { ...K1, credit: 40, throughDisregardedSmllc: true });
+    // leya's own $40 K-1 credit and $400 carryover, and $40 more through the LLC.
+    const run = evaluate([...without(isOwnKey), k1, llcTax(10)]);
+    expect(run.line("8_total_available_credit")).toBe(480);
+    expect(run.line("9a_credit_claimed")).toBe(450);
+    expect(run.line("10_credit_carryover_future_years")).toBe(30);
+  });
+
+  it("is a gap when line 6 cuts a credit from both the LLC and elsewhere to $125", () => {
+    const facts = [
+      ...base.facts,
+      row("self_employment", CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc, true),
+      row("other", CA_DISABLED_ACCESS_KEYS.carryoverDisregardedSmllc, false),
+      llcTax(1000),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("8_total_available_credit")).toBe(525);
+    expect(reasonOf(run.field("form-3548", "0.line.9a_credit_claimed"))).toContain("$125");
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = carryoverRun(llcTax(150, 20));
+    expect(reasonOf(run.field("form-3548", "0.line.9a_credit_claimed"))).toContain(
+      "more than one disregarded single member LLC",
+    );
+  });
+});
+
 describe("FTB 3548 line 9a, Schedule P (540) and Form 540", () => {
   it("leya: the tax over TMT limits line 9a, and line 10 carries the rest", () => {
     const run = evaluate(base.facts);
@@ -198,49 +280,6 @@ describe("FTB 3548 line 9a, Schedule P (540) and Form 540", () => {
     expect(reasonOf(claimed)).toContain("Schedule P (540)");
     expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
     expect(run.line("8_total_available_credit")).toBe(525);
-  });
-
-  it("a disregarded single member LLC is a gap for line 9a, not for lines 1 to 8", () => {
-    const facts = [
-      ...base.facts,
-      row("self_employment", CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc, true),
-    ];
-    const run = evaluate(facts);
-    expect(run.line("8_total_available_credit")).toBe(525);
-    const claimed = run.field("form-3548", "0.line.9a_credit_claimed");
-    expect(reasonOf(claimed)).toContain("single member LLC");
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
-    const k1 = passThrough("smllc", { ...K1, credit: 30, throughDisregardedSmllc: true });
-    const viaK1 = evaluate([...base.facts, k1]);
-    expect(isGap(viaK1.field("form-3548", "0.line.9a_credit_claimed"))).toBe(true);
-  });
-
-  it("a prior-year carryover from a disregarded SMLLC with no current-year own expenditures is a gap on line 9a (3548-F1)", () => {
-    const carryoverOnly = without(
-      (key) => isOwnKey(key) || isCaDisabledAccessPassThroughFactKey(key),
-    );
-    const viaOwnFlag = evaluate([
-      ...carryoverOnly,
-      row("self_employment", CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc, true),
-    ]);
-    expect(viaOwnFlag.line("7_credit_carryover_prior_year")).toBe(400);
-    expect(viaOwnFlag.line("8_total_available_credit")).toBe(400);
-    expect(isGap(viaOwnFlag.field("form-3548", "0.line.9a_credit_claimed"))).toBe(true);
-    expect(reasonOf(viaOwnFlag.field("form-3548", "0.line.9a_credit_claimed"))).toContain(
-      "single member LLC",
-    );
-    expect(isGap(viaOwnFlag.field("form-540", "line.43_credit_amount"))).toBe(true);
-
-    const viaCarryoverFlag = evaluate([
-      ...carryoverOnly,
-      row("other", CA_DISABLED_ACCESS_KEYS.carryoverDisregardedSmllc, true),
-    ]);
-    expect(viaCarryoverFlag.line("8_total_available_credit")).toBe(400);
-    expect(isGap(viaCarryoverFlag.field("form-3548", "0.line.9a_credit_claimed"))).toBe(true);
-    expect(
-      isGap(viaCarryoverFlag.field("form-3548", "0.line.10_credit_carryover_future_years")),
-    ).toBe(true);
-    expect(isGap(viaCarryoverFlag.field("form-540", "line.43_credit_amount"))).toBe(true);
   });
 
   it("places code 205 on Schedule P (540) Section A2 line 9 when three Section A2 credits precede it (3548-F2)", () => {

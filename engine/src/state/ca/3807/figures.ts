@@ -13,6 +13,7 @@ import { numberOrBlank, roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { californiaTaxOn } from "../3800-ca/tax.js";
 import { suspendedOf, type Info as Form3805VInfo } from "../3805v/figures.js";
+import { creditCapThroughLlc } from "../disregardedEntityCredit.js";
 import type { Form3807FilingInfo } from "./filingInfo.js";
 import {
   BUSINESS_CREDIT_LIMIT,
@@ -44,9 +45,6 @@ const NOT_FORM_540 = unsupported(
 );
 const MULTIPLE_LAMBRA_BUSINESSES = unsupported(
   '"Attach a separate form FTB 3807 for each LAMBRA business you operate and invest in that is located within a former LAMBRA" (ca-3807-booklet-2025::sec::how-to-claim-deductions-and-credit-carryovers::b01; ::part-ii-portion-of-business-attributable-to-the-lambra::b01); the engine fills one copy of the form and cannot compute separate apportionment factors and credit limitations.',
-);
-const DISREGARDED_ENTITY = unsupported(
-  "A LAMBRA credit carryover from a disregarded business entity (SMLLC) is limited to the regular tax computed with the entity's income less the regular tax computed without it (ca-3807-booklet-2025::sec::schedule-z-computation-of-credit-carryover-limitations::b03; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
 );
 /*
  * All LAMBRAs were repealed as of January 1, 2014 and no sales or use tax
@@ -101,7 +99,6 @@ export const hiringOriginationYearWaits = (info: Form3807FilingInfo): boolean =>
 /* A case of the credit inputs the credit columns do not figure, else undefined. */
 export function lambraCreditInputGap(info: Form3807FilingInfo): Unsupported | undefined {
   if (!hasLambraCredit(info)) return undefined;
-  if (info.lambraBusiness?.throughDisregardedEntity === true) return DISREGARDED_ENTITY;
   if ((info.lambraSalesUseCarryover ?? 0) > 0) return SALES_CREDIT_PAST_ITS_PERIOD;
   const hiring = info.lambraHiringCarryover ?? 0;
   const originYear = info.lambraHiringCreditOriginationYear;
@@ -186,8 +183,44 @@ export const hasLambraCredit = (info: Form3807FilingInfo): boolean =>
  * Schedule P (540) Section A2 column (a) for code 198 (lines.ts,
  * creditOffered): 0 with no FTB 3807 or no credit carryover. Above $5,000,000
  * of tax the business credit limit can bind, and the engine does not figure it.
+ * Undefined while the tax on the income of a disregarded LLC waits
+ * (lambraCreditCap).
  */
 export function lambraCreditOffered(read: ReadField, info: Info): number | Unsupported | undefined {
+  const offered = offeredBeforeLlcLimit(read, info);
+  if (typeof offered !== "number" || offered <= 0) return offered;
+  const cap = capOf(info, offered);
+  return typeof cap === "number" ? offered : cap;
+}
+
+/*
+ * The most of the offered credit Schedule P (540) column (b) may take. "If a
+ * taxpayer owns an interest in a disregarded business entity, the amount of
+ * the credit carryover that can be utilized is limited to the difference
+ * between the taxpayer's regular tax computed with the income of the
+ * disregarded entity, and the taxpayer's regular tax computed without the
+ * income of the disregarded entity"
+ * (ca-3807-booklet-2025::sec::schedule-z-computation-of-credit-carryover-limitations::b03;
+ * ca-rtc-2025::sec::s17039::g-2; ../disregardedEntityCredit.ts). The whole
+ * carryover is the business's, so a business that is a disregarded LLC has
+ * all of it limited. The offered credit with no such LLC, 0 with no credit;
+ * undefined while it waits; a gap.
+ */
+export function lambraCreditCap(read: ReadField, info: Info): number | Unsupported | undefined {
+  const offered = lambraCreditOffered(read, info);
+  if (typeof offered !== "number" || offered <= 0) return offered;
+  return capOf(info, offered);
+}
+
+const capOf = (info: Info, offered: number) =>
+  creditCapThroughLlc(
+    offered,
+    info.lambraBusiness?.throughDisregardedEntity === true ? offered : 0,
+    info.lambraLlcTaxes,
+  );
+
+/* The offered credit before the limit on a disregarded LLC's credit. */
+function offeredBeforeLlcLimit(read: ReadField, info: Info): number | Unsupported | undefined {
   if (!files3807(info)) return 0;
   const gap = lambraReturnGap(info);
   if (gap !== undefined) return gap;

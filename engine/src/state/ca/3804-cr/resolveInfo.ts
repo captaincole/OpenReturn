@@ -5,6 +5,7 @@ import {
   type CaPteElectiveCreditFact,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import type { Form3804CRFilingInfo, PteCreditRow } from "./filingInfo.js";
 
 const finite = (value: unknown) =>
@@ -72,20 +73,30 @@ export function resolve3804CRInfo(inputs: ResolverInputs): Form3804CRFilingInfo 
   const throughSmllc = inputs.factByKey.get(CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY);
   const smllcAnswer = typeof throughSmllc === "boolean" ? throughSmllc : undefined;
   const asksSmllc = (carryover ?? 0) > 0 && smllcAnswer === undefined;
+  const throughLlc =
+    rows.some((row) => row.throughDisregardedSmllc) ||
+    ((carryover ?? 0) > 0 && smllcAnswer === true);
+  const llcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
   return {
     mustFile: { "form-3804-cr": resolution },
-    /* Each row while an answer inside it is missing, line 2 always, and the SMLLC answer with a carryover. */
+    /*
+     * Each row while an answer inside it is missing, line 2 always, the SMLLC
+     * answer with a carryover, and the tax on the LLC's income when a credit
+     * came through one.
+     */
     missingInputs: {
       "form-3804-cr": files
         ? [
             ...rows.filter((row) => !complete(row)).map((row) => row.factKey),
             ...(carryover === undefined ? [CA_PTE_CREDIT_CARRYOVER_KEY] : []),
             ...(asksSmllc ? [CA_PTE_CREDIT_CARRYOVER_SMLLC_KEY] : []),
+            ...llcTaxMissing(throughLlc, llcTaxes),
           ]
         : [],
     },
     pteCreditRows: files ? rows : [],
     pteCreditCarryover: files ? carryover : undefined,
     pteCreditCarryoverThroughSmllc: files && (carryover ?? 0) > 0 ? smllcAnswer : undefined,
+    pteLlcTaxes: files ? llcTaxes : undefined,
   };
 }

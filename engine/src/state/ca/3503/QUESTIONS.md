@@ -115,9 +115,12 @@ Gaps (unsupported, by design):
 - Form 540NR: the credit goes on Form 540NR lines 58 to 60 with Schedule P
   (540NR) (`ca-540nr-booklet-2025::sec::natural-heritage-preservation::b01`),
   which the engine does not fill for this credit. Lines 7a, 7c and 8.
-- A contribution, a K-1 credit, or a prior-year carryover through a
-  disregarded entity (`::d-limitations::b02`, `::b03`; R&TC 17039(g)(2)):
-  the tax figured twice. Lines 7a, 7c, 8.
+- Credits through more than one disregarded LLC (`::d-limitations::b02`;
+  R&TC 17039(g)(2)): no credit fact names its LLC. Line 7a. Done since
+  2026-12-10 for one LLC: a contribution, a K-1 credit or a carryover through
+  it is limited to the stated tax on the LLC's income,
+  `ca_disregarded_entity.tax_on_income` (decisions facts-5 and facts-6), and
+  line 7a waits for it.
 - A prior-year carryover that includes a pre-2015 credit (item 10). Lines 5–8.
 - More than one contribution (item 14).
 - Form 540 line 35 above $5,000,000: the business credit limit and FTB 3870.

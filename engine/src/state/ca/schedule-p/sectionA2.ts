@@ -28,17 +28,25 @@ import { repealedCreditsOffered } from "../3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmCreditsAvailable } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
-import { agTransportCreditOffered } from "../3547/creditUsed.js";
+import { agTransportCreditCap, agTransportCreditOffered } from "../3547/creditUsed.js";
 import type { Form3547FilingInfo } from "../3547/filingInfo.js";
 import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
-import { disabledAccessCreditOffered, disabledAccessScheduleLine } from "../3548/creditUsed.js";
+import {
+  disabledAccessCreditCap,
+  disabledAccessCreditOffered,
+  disabledAccessScheduleLine,
+} from "../3548/creditUsed.js";
 import type { Form3548FilingInfo } from "../3548/filingInfo.js";
 import { DISABLED_ACCESS_CREDIT_CODE, DISABLED_ACCESS_CREDIT_NAME } from "../3548/lines.js";
-import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
+import { newEmploymentCreditCap, newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { NEW_EMPLOYMENT_CREDIT_CODE, NEW_EMPLOYMENT_CREDIT_NAME } from "../3554/lines.js";
 import { type CreditRow } from "../3804-cr/lines.js";
-import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
+import {
+  lambraCreditCap,
+  lambraCreditOffered,
+  type Info as Form3807Info,
+} from "../3807/figures.js";
 import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { meaCreditOffered } from "../3808/figures.js";
 import { MEA_CREDIT_CODE, MEA_CREDIT_NAME } from "../3808/lines.js";
@@ -85,11 +93,35 @@ type Form = FormAccessor<ScheduleP>;
 const SECTION_A2_LINES = [6, 7, 8, 9] as const;
 type A2Line = (typeof SECTION_A2_LINES)[number];
 
-/* One Section A2 credit: its code, name and column (a). */
+/*
+ * One Section A2 credit: its code, name and column (a), and the most column
+ * (b) may take when it came through a disregarded single member LLC
+ * (../disregardedEntityCredit.ts).
+ */
 interface A2Credit {
   code: string;
   name: string;
   available: number;
+  cap?: number;
+}
+
+/* The LLC caps of the Section A2 credits that have one (each form's creditUsed.ts or figures.ts). */
+interface A2Caps {
+  lambra: number;
+  newEmployment: number;
+  agTransport: number;
+}
+
+/* The caps, read once the credits are offered; a gap; undefined while one waits. */
+function sectionA2Caps(form: Form, info: Info): A2Caps | Unsupported | undefined {
+  const read = (fieldId: string) => form[fieldId];
+  const lambra = lambraCreditCap(read, info);
+  if (lambra === undefined || isGap(lambra)) return lambra;
+  const newEmployment = newEmploymentCreditCap(read, info);
+  if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
+  const agTransport = agTransportCreditCap(read, info);
+  if (agTransport === undefined || isGap(agTransport)) return agTransport;
+  return { lambra, newEmployment, agTransport };
 }
 
 /*
@@ -135,6 +167,8 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
   // FTB 3540's Section A2 credits after them (3540/repealedCredits.ts, the DECISION).
   const repealed = repealedCreditsOffered((fieldId) => form[fieldId], info, "A2");
   if (repealed === undefined || isGap(repealed)) return repealed;
+  const caps = sectionA2Caps(form, info);
+  if (caps === undefined || isGap(caps)) return caps;
   return [
     ...film
       .filter((credit) => credit.program.section === "A2")
@@ -144,7 +178,14 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
         available: credit.available,
       })),
     ...(lambra > 0
-      ? [{ code: LAMBRA_CREDIT_CODE, name: LAMBRA_CREDIT_NAME, available: lambra }]
+      ? [
+          {
+            code: LAMBRA_CREDIT_CODE,
+            name: LAMBRA_CREDIT_NAME,
+            available: lambra,
+            cap: caps.lambra,
+          },
+        ]
       : []),
     ...(homelessHiring > 0
       ? [
@@ -161,6 +202,7 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
             code: NEW_EMPLOYMENT_CREDIT_CODE,
             name: NEW_EMPLOYMENT_CREDIT_NAME,
             available: newEmployment,
+            cap: caps.newEmployment,
           },
         ]
       : []),
@@ -182,9 +224,16 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
     ...(mea > 0 ? [{ code: MEA_CREDIT_CODE, name: MEA_CREDIT_NAME, available: mea }] : []),
     ...disabledAccess,
     ...(agTransport > 0
-      ? [{ code: AG_TRANSPORT_CREDIT_CODE, name: AG_TRANSPORT_CREDIT_NAME, available: agTransport }]
+      ? [
+          {
+            code: AG_TRANSPORT_CREDIT_CODE,
+            name: AG_TRANSPORT_CREDIT_NAME,
+            available: agTransport,
+            cap: caps.agTransport,
+          },
+        ]
       : []),
-    ...repealed.map(({ code, name, available }) => ({ code, name, available })),
+    ...repealed.map(({ code, name, available, cap }) => ({ code, name, available, cap })),
   ];
 }
 
@@ -201,9 +250,10 @@ function disabledAccessA2Credit(form: Form, info: Info): A2Credit[] | Unsupporte
   if (offered <= 0) return [];
   const line = disabledAccessScheduleLine(read, info);
   if (line === undefined || isGap(line)) return line;
-  return [
-    { code: DISABLED_ACCESS_CREDIT_CODE, name: DISABLED_ACCESS_CREDIT_NAME, available: offered },
-  ];
+  const cap = disabledAccessCreditCap(read, info);
+  if (cap === undefined || isGap(cap)) return cap;
+  const name = DISABLED_ACCESS_CREDIT_NAME;
+  return [{ code: DISABLED_ACCESS_CREDIT_CODE, name, available: offered, cap }];
 }
 
 /*

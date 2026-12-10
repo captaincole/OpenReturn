@@ -57,6 +57,12 @@ export interface CompetesInputs {
    * earned before 2019 out of the lists above (resolveInfo.ts).
    */
   creditLimitDenied?: boolean;
+  /*
+   * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
+   * ../disregardedEntityCredit.ts); undefined while it waits, or when no
+   * credit came through an LLC.
+   */
+  llcTaxes?: number[];
 }
 
 /*

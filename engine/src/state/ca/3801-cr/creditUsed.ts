@@ -24,7 +24,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed, naturalHeritageSectionB2RowCount } from "../3503/creditUsed.js";
-import { files3521, lowIncomeHousingAvailable } from "../3521/available.js";
+import { files3521, lowIncomeHousingAvailable, lowIncomeHousingCap } from "../3521/available.js";
 import type { Form3521FilingInfo } from "../3521/filingInfo.js";
 import { LOW_INCOME_HOUSING_CREDIT_NAME } from "../3521/lines.js";
 import { researchCreditTotal } from "../3523/creditUsed.js";
@@ -36,6 +36,7 @@ import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
 import { historicRehabCreditUsed, historicRehabSectionB2RowCount } from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
+import { usedWithinCap } from "../disregardedEntityCredit.js";
 import { BUSINESS_CREDIT_LIMIT } from "../schedule-p/businessCreditLimit.js";
 import type { Form3801CRInfo } from "./filingInfo.js";
 import { caPassiveEntriesOf } from "./form.js";
@@ -49,6 +50,8 @@ export interface PassiveCreditTaken {
   name: string;
   /* The credit FTB 3801-CR allows (Schedule P (540) column (a)). */
   allowed: number;
+  /* The most column (b) may take: FTB 3521's credit through a disregarded LLC (../disregardedEntityCredit.ts). */
+  cap?: number;
 }
 
 /* One passive credit source's allowance under FTB 3801-CR (Worksheet 9 column (c)). */
@@ -218,8 +221,11 @@ function withLowIncomeHousingCredit(
   if (available === undefined || isGap(available)) return available;
   const others = credits.filter((credit) => credit.code !== CA_LOW_INCOME_HOUSING_CODE);
   if (available <= 0) return others;
+  // Column (b) up to the cap of a credit through a disregarded LLC (3521/available.ts).
+  const cap = lowIncomeHousingCap(info as Form3521FilingInfo, line7, available);
+  if (cap === undefined || isGap(cap)) return cap;
   const housing = { code: CA_LOW_INCOME_HOUSING_CODE, name: LOW_INCOME_HOUSING_CREDIT_NAME };
-  return [...others, { ...housing, allowed: available }];
+  return [...others, { ...housing, allowed: available, cap }];
 }
 
 /*
@@ -326,7 +332,8 @@ function usedUpToTaxLeft(
   let room = atLeast(0, BUSINESS_CREDIT_LIMIT - businessBefore);
   return credits.map((credit) => {
     const business = credit.code !== CA_LOW_INCOME_HOUSING_CODE;
-    const used = Math.min(credit.allowed, balance, business ? room : credit.allowed);
+    const capped = usedWithinCap(credit.allowed, credit.cap);
+    const used = Math.min(capped, balance, business ? room : capped);
     balance -= used;
     room -= business ? used : 0;
     return { ...credit, used };

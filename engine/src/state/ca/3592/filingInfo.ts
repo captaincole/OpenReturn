@@ -32,6 +32,12 @@ export interface CollegeAccessInputs {
   carryover?: number;
   /* The prior-year carryover came from a disregarded single member LLC (R&TC 17039(g)(2)). */
   carryoverThroughDisregardedSmllc: boolean;
+  /*
+   * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
+   * ../disregardedEntityCredit.ts); undefined while it waits, or when no
+   * credit came through an LLC.
+   */
+  llcTaxes?: number[];
   /* Schedule CA (540) line 11 column B; undefined while it waits or when it is not asked. */
   federalCashGiftDeducted?: number;
 }

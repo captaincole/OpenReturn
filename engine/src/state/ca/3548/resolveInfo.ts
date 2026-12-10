@@ -5,6 +5,7 @@ import {
 } from "../../../facts/index.js";
 import { disabledAccessFiguresOf } from "../../../federal/8826/resolveInfo.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import type {
   DisabledAccessFacility,
   DisabledAccessPassThroughRow,
@@ -141,26 +142,38 @@ export function resolve3548Info(inputs: ResolverInputs): Form3548FilingInfo {
   const own = ownCreditOf(inputs);
   const rows = passThroughRowsOf(inputs);
   const carryover = num(inputs, CA_DISABLED_ACCESS_KEYS.carryover);
+  const ownLlc = inputs.factByKey.get(CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc) === true;
+  // The carryover is the LLC's when its answer says so, or when the own business is an LLC and that answer is not "no" (3548-F1).
+  const carryoverAnswer = inputs.factByKey.get(CA_DISABLED_ACCESS_KEYS.carryoverDisregardedSmllc);
+  const carryoverThroughSmllc =
+    (carryover ?? 0) > 0 && (carryoverAnswer === true || (ownLlc && carryoverAnswer !== false));
+  const throughLlc =
+    (own.hasOwnExpenditures && ownLlc) ||
+    carryoverThroughSmllc ||
+    rows.some((row) => row.throughDisregardedSmllc);
+  const llcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
   return {
     mustFile: { "form-3548": resolution },
-    /* The prior-year test answers, each row while an answer inside it is missing, and line 7. */
+    /*
+     * The prior-year test answers, each row while an answer inside it is
+     * missing, line 7, and the tax on the LLC's income when a credit came
+     * through one.
+     */
     missingInputs: {
       "form-3548": [
         ...own.missing,
         ...rows.filter((row) => !complete(row)).map((row) => row.factKey),
         ...(carryover === undefined ? [CA_DISABLED_ACCESS_KEYS.carryover] : []),
+        ...llcTaxMissing(throughLlc, llcTaxes),
       ],
     },
     form3548: {
       own: own.own,
       hasOwnExpenditures: own.hasOwnExpenditures,
       gap: own.gap,
-      ownThroughSmllc:
-        (own.hasOwnExpenditures || (carryover ?? 0) > 0) &&
-        inputs.factByKey.get(CA_DISABLED_ACCESS_KEYS.ownBusinessDisregardedSmllc) === true,
-      carryoverThroughSmllc:
-        (carryover ?? 0) > 0 &&
-        inputs.factByKey.get(CA_DISABLED_ACCESS_KEYS.carryoverDisregardedSmllc) === true,
+      ownThroughSmllc: (own.hasOwnExpenditures || (carryover ?? 0) > 0) && ownLlc,
+      carryoverThroughSmllc,
+      llcTaxes,
       passThroughRows: rows,
       carryover,
       facility: own.facility,

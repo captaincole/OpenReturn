@@ -15,9 +15,11 @@ import type { Unsupported as Gap } from "../../../types.js";
 import {
   PTE_CREDIT_AVAILABLE,
   files3804Cr,
+  pteCreditCap,
   pteCreditGap,
   pteCreditWaits,
 } from "../3804-cr/creditUsed.js";
+import type { Form3804CRFilingInfo } from "../3804-cr/filingInfo.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
@@ -187,13 +189,17 @@ function pteCreditRow(form: Form, info: SchedulePFilingInfo): CreditRow | Gap | 
   if (available === undefined || available <= 0) return undefined;
   const balance = balanceBeforeLine21(form, info);
   if (balance === undefined || isGap(balance)) return balance;
-  return scheduleCreditRow(available, balance);
+  // Column (b) up to the cap of a credit through a disregarded LLC (3804-cr/creditUsed.ts).
+  const cap = pteCreditCap(info as Form3804CRFilingInfo, available);
+  if (cap === undefined || isGap(cap)) return cap;
+  return scheduleCreditRow(available, balance, cap);
 }
 
 /*
- * Columns (b) to (d) share FTB 3804-CR line 4's gap (a credit through a
- * disregarded SMLLC), so the row never prints a credit used that line 4 cannot
- * figure. Column (a), the credit available, has no gap.
+ * Columns (b) to (d) share FTB 3804-CR line 4's gap (credits through more than
+ * one disregarded LLC) and its wait (the tax on the LLC's income), so the row
+ * never prints a credit used that line 4 cannot figure. Column (a), the credit
+ * available, has no gap.
  */
 const pteColumn =
   (pick: (row: CreditRow) => number, limited = true) =>
