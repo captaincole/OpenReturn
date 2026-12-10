@@ -15,7 +15,7 @@ import { getNewMarketsInvestmentFacts } from "../../facts/index.js";
 import { TAX_YEAR } from "../8874/lines.js";
 import { distributionSales, mergeDocumentSales, type DocumentSales } from "./distributionSales.js";
 import { giftAnnuityFormKeys, giftAnnuityGap, giftAnnuitySales } from "./giftAnnuitySales.js";
-import { realEstateSales, unnamedForms1099S } from "./realEstateSales.js";
+import { realEstateSales, unnamedForms1099S, type PersonalUseGains } from "./realEstateSales.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -30,6 +30,10 @@ export interface SaleDocuments {
   giftAnnuityForms: string[];
   /* The main home sales with depreciation after May 6, 1997 (realEstateSales.ts). */
   homeDepreciationSales: string[];
+  /* Why a main home sale's California exclusion may differ (homeExclusion.ts); Schedule CA line 7a reads it. */
+  californiaHomeSaleGaps: string[];
+  /* Column (h) of the personal-use real estate rows, by holding period (Form 4952 line 4d). */
+  personalUseRealEstate: PersonalUseGains;
   /* Form 8874 investments disposed of in 2025, requiring section 45D(h) basis reduction. */
   newMarketsDispositions: string[];
 }
@@ -42,7 +46,10 @@ export function documentSales(
   return mergeDocumentSales([
     distributionSales(facts),
     giftAnnuitySales(facts),
-    realEstateSales(facts, decisionByKey),
+    realEstateSales(
+      facts,
+      decisionByKey.get("decisions.scope.filing_status") === "married_filing_jointly",
+    ),
   ]);
 }
 
@@ -59,7 +66,7 @@ function newMarketsDispositionKeys(facts: ReadonlyArray<FactRow>, joint: boolean
 
 export function saleDocuments(facts: ReadonlyArray<FactRow>, joint = true): SaleDocuments {
   const distributions = distributionSales(facts);
-  const homes = realEstateSales(facts);
+  const homes = realEstateSales(facts, joint);
   const unnamed = unnamedForms1099S(facts);
   return {
     waitingFor: [
@@ -71,6 +78,8 @@ export function saleDocuments(facts: ReadonlyArray<FactRow>, joint = true): Sale
     unreportedForms1099S: unnamed.map(([formKey]) => formKey),
     giftAnnuityForms: giftAnnuityFormKeys(facts),
     homeDepreciationSales: homes.depreciationGaps,
+    californiaHomeSaleGaps: homes.californiaGaps,
+    personalUseRealEstate: homes.personalUse,
     newMarketsDispositions: newMarketsDispositionKeys(facts, joint),
   };
 }
