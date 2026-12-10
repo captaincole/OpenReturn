@@ -48,15 +48,16 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
  * All EZs were repealed as of January 1, 2014 and no sales or use tax credit
  * could be generated after 2013 (ca-3805z-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01);
  * the remaining carryover runs only 10 taxable years from 2014
- * (::ez-credits-carryover-period::b01), so it expired before 2025 unless a
- * prior year's $5,000,000 business credit limitation extended its period
- * (::general-information::b02), which the engine does not track.
+ * (::ez-credits-carryover-period::b01). The resolver reads it as 0 when the
+ * taxpayer states that no business credit limitation extended its period
+ * (zoneCarryoverPeriods.ts), so a carryover above 0 here is one whose period
+ * was extended, by a number of years the engine does not know.
  */
 const SALES_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "An enterprise zone sales or use tax credit could not be generated after 2013 (ca-3805z-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01) and carries over only 10 years from 2014 (::ez-credits-carryover-period::b01), so it reaches 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b02); the engine does not track that extension.",
+  "An enterprise zone sales or use tax credit carries over only 10 years from 2014 (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), and the taxpayer states that a business credit limitation extended that period by the years it did not allow the credit (::general-information::b03; R&TC §§ 17039.2(e), 17039.3(f), 17039.4(i)); the engine does not know those years, so it cannot tell whether the credit reaches 2025.",
 );
 const HIRING_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "An enterprise zone hiring credit generated before 2015 carries over only 10 taxable years (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), so it reaches 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b02); the engine does not track that extension.",
+  "An enterprise zone hiring credit generated before 2015 carries over only 10 taxable years (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), so that part ran out before 2025 unless a business credit limitation extended its period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)). The carryover is one total with only its earliest year, so the engine cannot tell how much of it was generated before 2015.",
 );
 export const HIRING_CREDIT_EXPIRES_AFTER_2025 = unsupported(
   "An enterprise zone hiring credit generated in 2015 reaches the end of its 10-year carryover period in 2025 (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), so unused credit carries past 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b02); the engine does not track that extension.",

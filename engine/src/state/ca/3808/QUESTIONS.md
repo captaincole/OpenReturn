@@ -52,10 +52,13 @@ folder's `DECISIONS.md`.
    expires after 2025; parts from 2016 or 2017 can still be carried to 2026
    (above). An optional boolean (`ca_mea.carryover_pre_2016`) flags a carryover
    that includes a credit generated before January 1, 2016, returning an
-   unsupported gap in `hiringCarryoverOf` (`figures.ts`) because the engine
-   does not track origination years or extensions and repealed R&TC 17053.47
-   is absent from the library. Absent that flag, the engine takes the carryover
-   as last year's line 6B column (g) states it.
+   unsupported gap in `hiringCarryoverOf` (`figures.ts`). The shared answer on
+   earlier credit limitations (`prior_year.ca_business_credit_limitation_denied`)
+   does not settle it: with no extension, a part from 2014 or earlier has run
+   out and a part from 2015 is used in 2025 but not carried past it, and the
+   carryover is one total, so the engine would need the amount from each of
+   those years. Absent the flag, the engine takes the carryover as last year's
+   line 6B column (g) states it.
 4. **Line 1b is blank, not 0, below $5,000,000.** "If you make this election
    on form FTB 3870, enter the amount of credit that would have otherwise been
    available to reduce tax in this tax year but for the $5,000,000 credit
@@ -93,15 +96,16 @@ folder's `DECISIONS.md`.
    table). The engine keeps one rule with FTB 3807. Dollars: under $1 for each
    $10,000 of income, more tax only when the lines fall in different table
    rows.
-8. **Non-qualifying 1987 SIC codes are guarded.** "Only taxpayers with
+8. **A non-qualifying 1987 SIC code takes no credit.** "Only taxpayers with
    establishments in these industry codes qualify for the MEA hiring credit"
    (SIC 0211 to 0291, 0723, 2011 to 3999,
    `::standard-industrial-classification-manual-1987-edition-partial-listing::b03`).
-   Repealed R&TC 17053.47 is absent from the library to confirm whether a
-   non-qualifying current-year SIC code disallows a prior-year carryover, so
-   `meaReturnGap` (`figures.ts`) checks `isQualifyingMeaSicCode` and returns an
-   unsupported gap whenever a stated `sicCode` is outside those four-digit
-   ranges while still printing the stated code on the header.
+   Done (decision 3808-3, 2026-12-10): with a stated code outside those
+   ranges the credit offered is 0 (`qualifiesForMeaCredit`, `figures.ts`), so
+   line 1a is 0, the whole carryover goes to line 6B column (g), and the
+   stated code still prints on the header. The doubt: repealed R&TC 17053.47
+   is not in the library, so no text confirms whether the test applied only
+   in the year the credit arose.
 9. **Items E to H for an operator only.** "Investors of pass-through entities,
    complete items A through D" (`::form-ftb-3808-instructions-for-items-a-through-h::b01`).
    Done: the SIC code sits above item A and is printed for both. Items E to H

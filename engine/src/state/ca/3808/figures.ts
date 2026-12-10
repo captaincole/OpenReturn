@@ -42,11 +42,8 @@ const DISREGARDED_ENTITY = unsupported(
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3808-booklet-2025::sec::credit-limitation::b01, ::line-1b-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the MEA credit; the engine does not figure them.",
 );
-const NON_QUALIFYING_SIC = unsupported(
-  "The stated SIC code is outside the qualifying 1987 SIC codes for the MEA hiring credit (0211–0291, 0723, or 2011–3999; ca-3808-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03); repealed R&TC § 17053.47 is absent from the library to confirm whether a non-qualifying current-year SIC disallows prior-year carryovers.",
-);
 const PRE_2016_CARRYOVER = unsupported(
-  "The prior-year MEA hiring credit carryover includes a credit generated before January 1, 2016, which is subject to the 10-year carryover period (ca-3808-booklet-2025::sec::expired-mea-credits-carryover-period::b01, ::credit-limitations::b01, ::credit-limitation::b02) and may have expired or be expiring after 2025 unless extended by prior $5,000,000 limitation years (repealed R&TC § 17053.47 is absent from the library); the engine does not track carryover origination years or extensions.",
+  "The prior-year MEA hiring credit carryover includes a credit generated before 2016. A credit carries over the 10 years after the year it arose (ca-3808-booklet-2025::sec::expired-mea-credits-carryover-period::b01), so a part from 2014 or earlier ran out before 2025 unless a business credit limitation extended its period (::credit-limitation::b02; R&TC §§ 17039.3(f), 17039.4(i)), and a part from 2015 can be used in 2025 but not carried past it. The carryover is one total, so the engine cannot tell how much of it arose in each of those years.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -57,13 +54,38 @@ export function meaReturnGap(info: Info): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
   if (info.meaBusiness?.throughDisregardedEntity === true) return DISREGARDED_ENTITY;
-  if (
-    info.meaBusiness?.sicCode !== undefined &&
-    !isQualifyingMeaSicCode(info.meaBusiness.sicCode)
-  ) {
-    return NON_QUALIFYING_SIC;
-  }
   return undefined;
+}
+
+/*
+ * DECISION (2026-12-10, by the author, 3808-3): with a stated SIC code outside
+ * the qualifying codes, the return takes no MEA hiring credit this year; the
+ * form still files, and the whole carryover goes on to line 6B column (g).
+ * - The 2025 booklet: "To qualify for the MEA hiring credit, you must be
+ *   engaged in a trade or business within the selected SIC codes listed in
+ *   this booklet. Enter the SIC code of the establishment that qualifies you to
+ *   take this credit"
+ *   (ca-3808-booklet-2025::sec::standard-industrial-classification-sic-and-principal-business-activity-pba-codes::b01),
+ *   and "only taxpayers with establishments in these industry codes qualify for
+ *   the MEA hiring credit"
+ *   (::standard-industrial-classification-manual-1987-edition-partial-listing::b03).
+ * - The other reading: the test applied in the year the credit arose, and a
+ *   carryover needs only a business in the former MEA ("The MEA hiring credit
+ *   carryover is available to individuals ... operating or investing in a
+ *   business located within the designated former MEA",
+ *   ::who-can-claim-the-former-mea-tax-incentive::b01). No text states it;
+ *   repealed R&TC 17053.47 is not in the library.
+ * The engine follows the 2025 booklet, the only text that speaks to a 2025
+ * claim, written in the present tense: no qualifying establishment, no credit
+ * to take this year. No text takes the carryover away, so the form's
+ * arithmetic carries it on.
+ *
+ * True when the stated SIC code qualifies the return for the credit; undefined
+ * while the code waits.
+ */
+export function qualifiesForMeaCredit(info: Info): boolean | undefined {
+  const sicCode = info.meaBusiness?.sicCode;
+  return sicCode === undefined ? undefined : isQualifyingMeaSicCode(sicCode);
 }
 
 /* The return has a hiring credit carryover above 0 (Schedule Z is completed). */
@@ -90,8 +112,9 @@ export function partIOf(read: ReadField, info: Info): ScheduleZPartI | Unsupport
 
 /*
  * Schedule P (540) Section A2 column (a) for code 211 (lines.ts,
- * creditOffered): 0 with no FTB 3808 or no carryover. Above $5,000,000 of tax
- * the business credit limit can bind, and the engine does not figure it.
+ * creditOffered): 0 with no FTB 3808, no carryover or no qualifying SIC code
+ * (decision 3808-3). Above $5,000,000 of tax the business credit limit can
+ * bind, and the engine does not figure it.
  */
 export function meaCreditOffered(
   read: ReadField,
@@ -102,6 +125,8 @@ export function meaCreditOffered(
   const hiring = hiringCarryoverOf(form);
   if (hiring === undefined || isGap(hiring)) return hiring;
   if (hiring <= 0) return 0;
+  const qualifies = qualifiesForMeaCredit(form);
+  if (qualifies !== true) return qualifies === undefined ? undefined : 0;
   const partI = partIOf(read, form);
   if (partI === undefined || isGap(partI)) return partI;
   if (partI.line4b > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;

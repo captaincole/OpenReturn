@@ -4,8 +4,9 @@
  *   (including on the non-Schedule-P path with two business credits).
  * - 3805z-F2: line 1d and Schedule Z col. (g) propagate OVER_BUSINESS_CREDIT_LIMIT when
  *   Form 540 line 35 > $5,000,000, so FTB 3870 reads stated code 176 instead of a hardcoded 0.
- * - 3805z-F5: 10-year carryover expiration guards for sales/use tax and hiring credit carryovers
- *   (pre-2014 sales/use tax credits, pre-2015 hiring credits, and 2015 hiring credits past 2025).
+ * - 3805z-F5: the 10-year carryover period: a sales/use tax credit with no extension is 0
+ *   (decision 3805z-1) and one with an extension is a gap; pre-2015 hiring credits and 2015
+ *   hiring credits past 2025 are gaps.
  * - 3805z-F8: code 176 placed on Schedule P (540) Section B2 line 19 behind three FTB 3541 credits.
  * - 3805z-F10: Schedule P (540) line 20 requests ca_amt.nol_carryover and subtracts it on line 21
  *   when an EZ NOL deduction is claimed.
@@ -15,6 +16,7 @@ import { describe, expect, it } from "vitest";
 import {
   CA_AMT_KEYS,
   CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
+  CA_CREDIT_LIMITATION_KEYS,
   CA_ENTERPRISE_ZONE_KEYS,
   CA_PRISON_INMATE_LABOR_KEYS,
   makeCaFilmCreditFactKey,
@@ -31,6 +33,7 @@ import { sareneScenario as base } from "../../../../scenarios/synthetic/sarene/i
 import { seonidScenario } from "../../../../scenarios/synthetic/seonid/index.js";
 
 const HIRING_ORIGINATION_YEAR_KEY = CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear;
+const SALES_PERIOD_KEY = CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn;
 
 const row = (
   category: string,
@@ -313,11 +316,12 @@ describe("3805z-F2: line 1d and Schedule Z col. (g) guard on Schedule P + FTB 38
 });
 
 describe("3805z-F5: 10-year carryover expiration guards", () => {
-  it("guards a positive sales or use tax credit carryover as past its 10-year period", () => {
+  it("guards a sales or use tax credit carryover whose period a credit limitation extended", () => {
     const facts = withFacts({
       [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 1_400 },
       [HIRING_ORIGINATION_YEAR_KEY]: { category: "other", value: 2016 },
       [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 2_600 },
+      [SALES_PERIOD_KEY]: { category: "other", value: true },
     });
     const run = evaluate(facts, base.decisions, "3805z-f5-sales-expired");
     expect(run.isGap(ezField("0.line.1b_sales_use_tax_credit_carryover"))).toBe(true);
@@ -333,6 +337,7 @@ describe("3805z-F5: 10-year carryover expiration guards", () => {
       [CA_ENTERPRISE_ZONE_KEYS.business]: { category: "self_employment", value: loss },
       [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 0 },
       [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 2_600 },
+      [SALES_PERIOD_KEY]: { category: "other", value: true },
     });
     const run = evaluate(facts, base.decisions, "3805z-f5-sales-loss");
     expect(run.isGap(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toBe(true);
@@ -450,5 +455,48 @@ describe("3805z-F10: Schedule P (540) line 20 AMT NOL deduction with an EZ NOL c
     expect(run.value("schedule-p.1.line.21_alternative_minimum_taxable_income")).toBe(
       line19 - 12_000,
     );
+  });
+});
+
+describe("3805z-F5: the period of a sales or use tax credit carryover (decision 3805z-1)", () => {
+  const sales = (extended: boolean | null) =>
+    withFacts({
+      [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 1_400 },
+      [HIRING_ORIGINATION_YEAR_KEY]: { category: "other", value: 2016 },
+      [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 2_600 },
+      [SALES_PERIOD_KEY]: extended === null ? null : { category: "other", value: extended },
+    });
+
+  it("asks whether a credit limitation extended the period, and waits", () => {
+    const run = evaluate(sales(null), base.decisions, "3805z-f5-sales-asks");
+    expect(pendingInputs(run.result).pendingFacts).toContain(SALES_PERIOD_KEY);
+    expect(run.value(ezField("0.line.1b_sales_use_tax_credit_carryover"))).toBeUndefined();
+    expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
+  });
+
+  it("does not ask without a sales or use tax credit carryover", () => {
+    const run = evaluate(base.facts, base.decisions, "3805z-f5-sales-not-asked");
+    expect(pendingInputs(run.result).pendingFacts).not.toContain(SALES_PERIOD_KEY);
+  });
+
+  it("claims none of an expired credit: line 9B column (b) is 0 and nothing carries on", () => {
+    const run = evaluate(sales(false), base.decisions, "3805z-f5-sales-expired");
+    expect(pendingInputs(run.result).pendingFacts).not.toContain(SALES_PERIOD_KEY);
+    expect(run.value(ezField("1.line.9_sales_use_tax_credit_row_b_col_b"))).toBe(0);
+    expect(run.value(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toBe(0);
+    expect(run.value(ezField("0.line.1b_sales_use_tax_credit_carryover"))).toBe(0);
+    expect(run.value(ezField("0.line.1a_hiring_credit_carryover"))).toBe(1_400);
+    expect(run.value("form-540.line.43_credit_amount")).toBe(1_400);
+  });
+
+  it("does not file for an expired credit alone", () => {
+    const facts = withFacts({
+      [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 0 },
+      [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 2_600 },
+      [SALES_PERIOD_KEY]: { category: "other", value: false },
+      [CA_ENTERPRISE_ZONE_KEYS.nolCarryovers]: { category: "other", value: [] },
+    });
+    const run = evaluate(facts, base.decisions, "3805z-f5-sales-expired-alone");
+    expect(run.files("form-3805z")).toBe(false);
   });
 });
