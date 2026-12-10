@@ -92,7 +92,7 @@ points. Each says "Done" or why not now.
 - The items qualify (fruits, vegetables, nuts and the listed foods, `::b-description::b01`); stated.
 - A shared donation, or spouses filing separately ("the credit may be taken by either spouse/RDP or divided equally", `::d-limitations::b02`): the facts hold the share on this return.
 - A timely filed original return (`::a-purpose::b01`): assumed.
-- The carryover: last year's line 7 as stated. The engine does not track the seven years (`::f-carryover::b01`) or the years added by the $5,000,000 limit (`::credit-limitation::b02`); an optional guard fact (`ca_fresh_fruit.carryover_pre_2019`) marks carryovers that include credits from before January 1, 2019 as unsupported on line 4 and downstream credit lines.
+- The carryover: last year's line 7 as stated. The engine does not track the seven years (`::f-carryover::b01`) or the years added by the $5,000,000 limit (`::credit-limitation::b02`); an optional guard fact (`ca_fresh_fruit.carryover_pre_2019`) marks carryovers that include credits from before January 1, 2019. Such a carryover asks `ca_fresh_fruit.carryover_includes_2017` (2026-12-10). No: the credit is from 2018, whose seven years run through 2025 (R&TC 17053.88.5(f)), so line 4 takes it in full and line 7 keeps the form's arithmetic (decision 3814-1). Yes: line 4 and the credit lines after it stay a gap, because 2017 credit ended in 2024 unless the $5,000,000 limitation of 2020, 2021 or 2024 denied it, and no fact holds the 2017 part.
 
 ### 11. The name on Form 540 line 43 and Schedule P (540)
 

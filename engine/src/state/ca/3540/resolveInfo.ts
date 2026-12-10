@@ -1,4 +1,5 @@
 import {
+  CA_CREDIT_LIMITATION_KEYS,
   CA_CREDIT_RECAPTURE_KEYS,
   getCaPassiveCreditFacts,
   getCaRepealedCreditCarryoverFacts,
@@ -9,6 +10,7 @@ import {
   type CaRepealedCreditOriginFactValue,
 } from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { carryoverExpiry } from "./expiry.js";
 import type {
   EnvironmentalCreditRecapture,
   FarmworkerHousingRecapture,
@@ -36,6 +38,36 @@ const countOf = (value: unknown) => {
 const yearOf = (value: unknown) =>
   typeof value === "number" && Number.isInteger(value) ? value : undefined;
 
+const limitationDeniedOf = (inputs: ResolverInputs) => {
+  const raw = inputs.factByKey.get(CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn);
+  return typeof raw === "boolean" ? raw : undefined;
+};
+
+/*
+ * A row whose period ended before 2025 leaves Part I (expiry.ts); one that
+ * waits for the limitation answer is marked.
+ */
+function withExpiry(rows: RepealedCreditRow[], inputs: ResolverInputs): RepealedCreditRow[] {
+  const denied = limitationDeniedOf(inputs);
+  return rows
+    .map((row) => ({ row, expiry: carryoverExpiry(row, denied) }))
+    .filter(({ expiry }) => expiry !== "expired")
+    .map(({ row, expiry }) => (expiry === "waits" ? { ...row, expiryWaits: true } : row));
+}
+
+/*
+ * The answers a waiting row needs: the limitation answer, and after a yes the
+ * row's origin fact with its extended last year.
+ */
+function expiryAnswerKeys(rows: RepealedCreditRow[], inputs: ResolverInputs): string[] {
+  const waiting = rows.filter((row) => row.expiryWaits === true);
+  if (waiting.length === 0) return [];
+  if (limitationDeniedOf(inputs) === undefined) {
+    return [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn];
+  }
+  return waiting.map((row) => makeCaRepealedCreditCarryoverOriginFactKey(row.code));
+}
+
 /* The carryovers of $1 or more, or not stated yet, in the order of use. A stated 0 is no row. */
 function repealedCreditRowsOf(inputs: ResolverInputs): RepealedCreditRow[] {
   const rows = getCaRepealedCreditCarryoverFacts(inputs.facts)
@@ -56,8 +88,9 @@ function repealedCreditRowsOf(inputs: ResolverInputs): RepealedCreditRow[] {
       };
     })
     .filter((row) => row.carryover === undefined || columnC(row.carryover) > 0);
-  const order = orderOfUse(rows.map((row) => row.code));
-  return order.map((code) => rows.find((row) => row.code === code) as RepealedCreditRow);
+  const open = withExpiry(rows, inputs);
+  const order = orderOfUse(open.map((row) => row.code));
+  return order.map((code) => open.find((row) => row.code === code) as RepealedCreditRow);
 }
 
 const objectAt = (inputs: ResolverInputs, key: string) => {
@@ -100,11 +133,13 @@ export function repealedCreditFactKeys(inputs: ResolverInputs): string[] {
   return repealedCreditRowsOf(inputs).map((row) => row.factKey);
 }
 
-/* Unstated carryover fact keys, reported on Schedule P (540) when FTB 3540 does not file. */
+/* Unstated carryover fact keys and expiry answers, reported on Schedule P (540) when FTB 3540 does not file. */
 export function missingRepealedCreditFactKeys(inputs: ResolverInputs): string[] {
-  return repealedCreditRowsOf(inputs)
-    .filter((row) => row.carryover === undefined)
-    .map((row) => row.factKey);
+  const rows = repealedCreditRowsOf(inputs);
+  return [
+    ...rows.filter((row) => row.carryover === undefined).map((row) => row.factKey),
+    ...expiryAnswerKeys(rows, inputs),
+  ];
 }
 
 /*
@@ -172,6 +207,7 @@ export function resolve3540Info(inputs: ResolverInputs): Form3540FilingInfo {
       "form-3540": files
         ? [
             ...rows.filter((row) => row.carryover === undefined).map((row) => row.factKey),
+            ...expiryAnswerKeys(rows, inputs),
             ...(incomplete(farmworker) ? [CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing] : []),
             ...(incomplete(environmental) ? [CA_CREDIT_RECAPTURE_KEYS.environmental] : []),
           ]
