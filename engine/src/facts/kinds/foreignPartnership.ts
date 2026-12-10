@@ -194,14 +194,16 @@ export interface ForeignPartnershipFactValue {
   /* Schedule A-3. */
   affiliatedPartnerships?: AffiliatedPartnership[];
   /*
-   * The filer's own Schedule K-1 for this partnership: the key of its K-1 fact
-   * ("k1.partnership.<id>", makePartnershipK1FactKey), recorded as a Form 1065
-   * K-1 with foreignPartnership: true. "All Category 1 and 2 filers must
+   * The filer's own Schedule K-1 for this partnership: the key of its K-1 fact,
+   * a Schedule K-1 (Form 8865) ("k1.foreign_partnership.<id>",
+   * makeForeignPartnershipK1FactKey). "All Category 1 and 2 filers must
    * complete Schedule K-1 (Form 8865) for any direct interest they hold in the
    * partnership" (irs-8865-inst-2025::sec::schedule-k-1::b01), and that K-1
-   * carries the share of income to Form 1040. Form 8865 waits for it from such
-   * a filer (federal/8865/ownK1.ts). A share with no amounts is a K-1 fact
-   * with no boxes.
+   * carries the share of income to Form 1040. When the partnership files Form
+   * 1065 (H2), its Form 1065 K-1 may take the place of the Form 8865 one
+   * (relief-for-category-1-and-2-filers-when-the::b02): a Form 1065 K-1 fact
+   * with foreignPartnership: true. Form 8865 waits for it from such a filer
+   * (federal/8865/ownK1.ts). A share with no amounts is a K-1 fact with no boxes.
    */
   k1Key?: string;
 }

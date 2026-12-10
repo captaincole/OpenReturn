@@ -12,17 +12,19 @@
 
 import {
   makeForeignPartnershipFactKey,
+  makeForeignPartnershipK1FactKey,
+  makeForeignPartnershipPartnerK1sKey,
   makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
   makeForeignPartnershipTransferKey,
   makeK1HoldingFactKey,
-  makePartnershipK1FactKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
+  type ForeignPartnershipK1FactValue,
+  type ForeignPartnershipPartnerK1sFactValue,
   type ForeignPartnershipStatementsFactValue,
   type K1HoldingFactValue,
-  type PartnershipK1FactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -37,7 +39,7 @@ export const BRUAN_TAX_YEAR = 2025;
 export const HALVREN_SLUG = "halvren";
 
 const CREATED_AT = "2026-11-29T00:00:00Z";
-const HALVREN_K1_KEY = makePartnershipK1FactKey(HALVREN_SLUG);
+const HALVREN_K1_KEY = makeForeignPartnershipK1FactKey(HALVREN_SLUG);
 
 const fact = (category: string, key: string, value: unknown, sourceNote: string): TaxFactRow => ({
   id: `f-${key}`,
@@ -148,23 +150,35 @@ const halvrenStatements: ForeignPartnershipStatementsFactValue = {
 };
 
 /*
- * His Schedule K-1 (Form 8865), recorded as a Form 1065 K-1 (its boxes are
- * the Form 1065 K-1's, irs-8865-inst-2025::sec::item-a2::b02), with no
- * amounts. The facts do not state his share: his interest changed four times
+ * His Schedule K-1 (Form 8865), with no amounts. Halvren files no Form 1065
+ * (item H2), so the K-1 is the Form 8865 one
+ * (irs-8865-inst-2025::sec::schedule-k-1::b01). The facts do not state his share: his interest changed four times
  * in 2025 (50% to 60% on January 10, then three sales of part of it, his
  * Schedule H Part IV), while his Schedule G states one 60% share for the year.
  * So the scenario invents no share, and no amount of the partnership reaches
  * his own forms (README.md).
  */
-const halvrenK1: PartnershipK1FactValue = {
-  form: "1065",
+const halvrenK1: ForeignPartnershipK1FactValue = {
+  form: "8865",
   entityName: "Halvren Optics KG",
   entityEin: "00-0008875",
-  publiclyTraded: false,
-  foreignPartnership: true,
+  referenceId: "HALVREN2023",
   boxes: [],
 };
 const halvrenHolding: K1HoldingFactValue = { owner: "taxpayer" };
+
+/*
+ * Kaelen's Schedule K-1 (Form 8865). Halvren applies the gain deferral method
+ * and files no Form 1065, so Bruan, the U.S. transferor, must obtain a K-1 for
+ * his brother, a related foreign partner, and attach it to Form 8865
+ * (irs-8865-inst-2025::sec::schedule-k-1::b03). Like Bruan's own, it has no
+ * amounts: the facts state no share of either brother (README.md).
+ */
+const halvrenPartnerK1s: ForeignPartnershipPartnerK1sFactValue = {
+  partners: [
+    { name: "Kaelen Vessant", address: "Lobdergraben 9, Jena, Germany", k1: { boxes: [] } },
+  ],
+};
 
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: BRUAN_USER_ID, taxYear: BRUAN_TAX_YEAR, suffix, value });
@@ -216,6 +230,12 @@ export const bruanFacts: TaxFactRow[] = [
     HALVREN_K1_KEY,
     halvrenK1,
     "Schedule K-1 (Form 8865) that Bruan completes for his own interest; no share is stated.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipPartnerK1sKey(HALVREN_SLUG),
+    halvrenPartnerK1s,
+    "Schedule K-1 (Form 8865) that Bruan obtains for Kaelen Vessant; no share is stated.",
   ),
   fact(
     "k1",

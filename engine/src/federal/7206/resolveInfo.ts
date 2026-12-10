@@ -3,6 +3,7 @@ import {
   businessesOnReturn,
   farmsOnReturn,
   getSelfEmployedHealthPlanFacts,
+  isPartnershipK1Form,
   readK1Facts,
   type SelfEmployedHealthPlanFact,
 } from "../../facts/index.js";
@@ -19,7 +20,7 @@ const PARTNER_EARNINGS_BOX = { box: "14", code: "A" };
 function partnershipEarningsCount(inputs: ResolverInputs): number {
   return readK1Facts(inputs.facts).k1s.filter(
     (k1) =>
-      k1.value.form === "1065" &&
+      isPartnershipK1Form(k1.value.form) &&
       k1.value.boxes.some(
         (each) =>
           each.box === PARTNER_EARNINGS_BOX.box &&

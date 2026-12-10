@@ -1,6 +1,7 @@
 import {
   getInconsistentTreatmentFacts,
   isK1FactKey,
+  isPartnerK1,
   nineDigitsOf,
   type InconsistentEntityType,
   type InconsistentTreatmentFact,
@@ -27,7 +28,8 @@ const SPOUSE_K1 =
 /* Line 2 from the K-1's form: a trust K-1 says estate or trust only when the fact holds isEstate. */
 function entityTypeOfK1(k1: K1FactValue): InconsistentEntityType | undefined {
   if (k1.form === "1120-S") return "s_corporation";
-  if (k1.form === "1065") return "bba_partnership";
+  // "All partnerships with tax years beginning after 2017 are BBA partnerships" (irs-8082-inst-2025::sec::general-instructions::b04), a foreign one too.
+  if (isPartnerK1(k1)) return "bba_partnership";
   if (k1.isEstate === undefined) return undefined;
   return k1.isEstate ? "estate" : "trust";
 }

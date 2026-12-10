@@ -8,6 +8,7 @@ import {
   businessesOnReturn,
   farmOwnerOf,
   farmsOnReturn,
+  isPartnershipK1Form,
   isStatutoryEmployeeBusiness,
   isW2FactKey,
   ownerOf,
@@ -45,7 +46,7 @@ export interface Schedule8812EarnedIncomeParts {
 function hasPartnershipSeEarnings(inputs: ResolverInputs): boolean {
   return readK1Facts(inputs.facts).k1s.some(
     (k1) =>
-      k1.value.form === "1065" &&
+      isPartnershipK1Form(k1.value.form) &&
       k1.value.boxes.some(
         (each) =>
           each.box === PARTNER_EARNINGS_BOX.box &&

@@ -20,6 +20,7 @@
  * Each is a named gap on line 22, not an amount left out.
  */
 
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { isPortfolio, roleOf } from "../passThrough/itemTypes.js";
 import { entityTitle, type PassThroughEntity } from "../passThrough/items.js";
 
@@ -34,14 +35,16 @@ const businessItem = (entity: PassThroughEntity) =>
 export function ownerItemsGap(entities: readonly PassThroughEntity[]): string | undefined {
   const adjusted = entities.find(
     (entity) =>
-      entity.form === "1065" &&
+      isPartnershipK1Form(entity.form) &&
       entity.items.some((item) => SECTION_743B.includes(item.detail ?? "")),
   );
   if (adjusted)
     return `${entityTitle(adjusted)}: the partner's section 743(b) items enter ATI on line 13 or line 20 (irs-8990-inst-2025::sec::line-6::b02), and whether each is depreciation is on the partnership's statement, which the K-1 fact does not hold.`;
   const disposed = entities.find(
     (entity) =>
-      entity.form === "1065" && entity.holding?.disposedOfEntirely === true && businessItem(entity),
+      isPartnershipK1Form(entity.form) &&
+      entity.holding?.disposedOfEntirely === true &&
+      businessItem(entity),
   );
   if (disposed)
     return `${entityTitle(disposed)}: the interest was disposed of this year; its gain or loss is in ATI as far as the partnership owns non-excepted trade or business assets, less the partner's share of its 2018 to 2021 depreciation (26 CFR 1.163(j)-6(e)(3), 1.163(j)-1(b)(1)(iv)(E)(3)), which the engine does not hold.`;

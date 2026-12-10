@@ -173,6 +173,7 @@ export * from "./kinds/foreignEarnedIncome.js";
 export * from "./kinds/foreignFinancialAsset.js";
 export * from "./kinds/foreignPartnership.js";
 export * from "./kinds/foreignPartnershipGainDeferralEvents.js";
+export * from "./kinds/foreignPartnershipPartnerK1s.js";
 export * from "./kinds/foreignPartnershipScheduleG.js";
 export * from "./kinds/foreignPartnershipScheduleP.js";
 export * from "./kinds/foreignPartnershipStatements.js";

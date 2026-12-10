@@ -14,6 +14,7 @@
  */
 
 import { isIsoDate } from "./depreciation.js";
+import type { PartnerLiabilities } from "./scheduleK1.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -224,6 +225,15 @@ export interface K1HoldingFactValue {
    */
   partnershipBasisAtStart?: number;
   /*
+   * Schedule K-1 (Form 8865) only: the partner's share of the partnership's
+   * liabilities at the start and the end of the year. Its face prints no such
+   * item (the Form 1065 K-1's item K1), and the Partner's Basis Worksheet
+   * lines 3a and 3b need both ends (irs-1065k1-inst-2025::sec::line-3a::b01,
+   * ::line-3b::b01). Asked when the worksheet runs; an empty object is no share.
+   */
+  foreignLiabilitiesAtStart?: PartnerLiabilities;
+  foreignLiabilitiesAtEnd?: PartnerLiabilities;
+  /*
    * All of the investment in the activity is at risk (Form 6198 not needed). The
    * at-risk stage asks for it when the K-1 has a loss or deduction from the activity.
    */
@@ -361,6 +371,12 @@ const isAmountsByKey = (value: unknown, keys: ReadonlyArray<string>): boolean =>
   (isRecord(value) &&
     Object.entries(value).every(([key, amount]) => keys.includes(key) && isOptionalAmount(amount)));
 
+const LIABILITY_FIELDS = ["nonrecourse", "qualifiedNonrecourseFinancing", "recourse"] as const;
+
+const isLiabilities = (value: unknown): boolean =>
+  value === undefined ||
+  (isRecord(value) && LIABILITY_FIELDS.every((field) => isOptionalAmount(value[field])));
+
 /* The three limits a loss can be carried under; any other key makes the holding malformed. */
 function isCarriedLosses(value: unknown): boolean {
   if (value === undefined) return true;
@@ -415,6 +431,8 @@ function isHolding(value: unknown): value is K1HoldingFactValue {
     (value.netIncomeSource === undefined ||
       (K1_NET_INCOME_SOURCES as ReadonlyArray<unknown>).includes(value.netIncomeSource)) &&
     isCarriedLosses(value.carriedLosses) &&
+    isLiabilities(value.foreignLiabilitiesAtStart) &&
+    isLiabilities(value.foreignLiabilitiesAtEnd) &&
     isCarriedLossYears(value.carriedLossYears) &&
     isPartialDisposal(value.partialDisposal)
   );

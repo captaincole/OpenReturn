@@ -16,6 +16,7 @@
  * row waits for it.
  */
 
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { sum } from "../../money.js";
 import { entityTitle, type PassThroughEntity } from "../passThrough/items.js";
 import { figurePartnerBasis } from "../passThrough/partnerBasis.js";
@@ -27,7 +28,7 @@ export function basisHoldOf(
   entity: PassThroughEntity,
   excessExpense: number,
 ): BasisHold | undefined {
-  if (entity.form !== "1065" || excessExpense <= 0) return undefined;
+  if (!isPartnershipK1Form(entity.form) || excessExpense <= 0) return undefined;
   const items = entity.items.filter((item) => item.type !== "excess_business_interest_expense");
   const worksheet = figurePartnerBasis({ ...entity, items });
   if (worksheet.kind === "waiting") return { kind: "waits", factKeys: worksheet.factKeys };

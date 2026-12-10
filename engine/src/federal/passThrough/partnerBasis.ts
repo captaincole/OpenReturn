@@ -190,21 +190,38 @@ const liabilityTotal = (liabilities: PartnerLiabilities) =>
  * end only, shows no decrease here.
  */
 export function liabilitiesDecreased(entity: PassThroughEntity): boolean {
-  const k1 = entity.k1;
-  if (k1.form !== "1065" || !k1.liabilitiesAtStart || !k1.liabilitiesAtEnd) return false;
-  return liabilityTotal(k1.liabilitiesAtEnd) < liabilityTotal(k1.liabilitiesAtStart);
+  const { start, end } = partnerLiabilitiesOf(entity);
+  if (!start || !end) return false;
+  return liabilityTotal(end) < liabilityTotal(start);
 }
 
-/* Lines 3a and 3b from item K1; waiting when the K-1 gives one end of the year only. */
-function liabilitiesOf(entity: PassThroughEntity): { start: number; end: number } | "waiting" {
+/*
+ * The partner's share of liabilities at both ends of the year: item K1 of a
+ * Form 1065 K-1, or the holding's answers for a Schedule K-1 (Form 8865),
+ * whose face prints none (k1Holding.ts foreignLiabilitiesAtStart).
+ */
+export function partnerLiabilitiesOf(entity: PassThroughEntity): {
+  start?: PartnerLiabilities;
+  end?: PartnerLiabilities;
+} {
   const k1 = entity.k1;
-  if (k1.form !== "1065") return { start: 0, end: 0 };
-  const { liabilitiesAtStart, liabilitiesAtEnd } = k1;
-  if (liabilitiesAtStart === undefined && liabilitiesAtEnd === undefined) {
-    return { start: 0, end: 0 };
-  }
-  if (liabilitiesAtStart === undefined || liabilitiesAtEnd === undefined) return "waiting";
-  return { start: liabilityTotal(liabilitiesAtStart), end: liabilityTotal(liabilitiesAtEnd) };
+  if (k1.form === "1065") return { start: k1.liabilitiesAtStart, end: k1.liabilitiesAtEnd };
+  if (k1.form !== "8865") return {};
+  const holding = entity.holding;
+  return { start: holding?.foreignLiabilitiesAtStart, end: holding?.foreignLiabilitiesAtEnd };
+}
+
+/*
+ * Lines 3a and 3b; waiting when one end of the year is missing. A Form 1065
+ * K-1 that prints neither end shows no share; a Schedule K-1 (Form 8865)
+ * prints none, so it waits on the holding's answers.
+ */
+function liabilitiesOf(entity: PassThroughEntity): { start: number; end: number } | "waiting" {
+  const { start, end } = partnerLiabilitiesOf(entity);
+  const printsNone = entity.form === "1065";
+  if (start === undefined && end === undefined && printsNone) return { start: 0, end: 0 };
+  if (start === undefined || end === undefined) return "waiting";
+  return { start: liabilityTotal(start), end: liabilityTotal(end) };
 }
 
 /* Line 4: each income item above 0 on its line, cents kept until the line (::line-4::b01). */
@@ -326,7 +343,10 @@ function worksheetInputs(entity: PassThroughEntity): WorksheetInputs {
   const start = entity.holding?.partnershipBasisAtStart;
   if (start === undefined) return { kind: "waiting", factKeys: [entity.holdingKey] };
   const liabilities = liabilitiesOf(entity);
-  if (liabilities === "waiting") return { kind: "waiting", factKeys: [entity.key] };
+  if (liabilities === "waiting") {
+    const asks = entity.form === "8865" ? entity.holdingKey : entity.key;
+    return { kind: "waiting", factKeys: [asks] };
+  }
   return { kind: "inputs", start: roundDollars(start), liabilities };
 }
 

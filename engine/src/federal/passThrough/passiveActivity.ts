@@ -8,6 +8,7 @@
  * rows (form8582Rows.ts).
  */
 
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { roundDollars, sum } from "../../money.js";
 import type { PassiveActivity } from "../8582/activities.js";
 import type { PassThroughEntity, PassThroughItem } from "./items.js";
@@ -153,7 +154,8 @@ const PART_IV_NOT_MODELED =
  * loss is allowed in full (irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b01).
  */
 export function releasedOnDisposition(entity: PassThroughEntity, items = entity.items): boolean {
-  if (entity.form !== "1065" || entity.holding?.disposedOfEntirely !== true) return false;
+  if (!isPartnershipK1Form(entity.form) || entity.holding?.disposedOfEntirely !== true)
+    return false;
   const passive = passiveItemsOf(entity, items);
   if (passive.length === 0 && carriedPassiveLoss(entity) === 0) return false;
   const row = rowOf(entity, passive);
@@ -165,7 +167,7 @@ export function releasedOnDisposition(entity: PassThroughEntity, items = entity.
  * passive (columns (g) and (h)); a released disposition's losses stay passive.
  */
 export function isPassiveItem(entity: PassThroughEntity, item: PassThroughItem): boolean {
-  if (entity.form !== "1065") return false;
+  if (!isPartnershipK1Form(entity.form)) return false;
   if (item.passiveCarryover === true) return true;
   return passiveItemsOf(entity, [item]).length > 0;
 }

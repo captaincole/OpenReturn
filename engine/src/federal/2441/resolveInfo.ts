@@ -8,6 +8,7 @@ import {
   form8332ReleaseApplies,
   getDependentCareProviderFacts,
   getDependentCareQualifyingPersonFacts,
+  isPartnershipK1Form,
   isQualifyingChildRelationship,
   isStatutoryEmployeeW2,
   isW2FactKey,
@@ -188,7 +189,7 @@ function partnershipDependentCareBenefits(inputs: ResolverInputs, joint: boolean
   const { entities } = passThroughEntitiesOnReturn(inputs.facts, joint);
   return sum(
     ...entities
-      .filter((entity) => entity.form === "1065")
+      .filter((entity) => isPartnershipK1Form(entity.form))
       .flatMap((entity) => entity.items)
       .filter((item) => item.type === "other_deduction" && item.detail === "dependent_care")
       .map((item) => item.amount ?? 0)

@@ -34,7 +34,7 @@
  * to ::b05).
  */
 
-import { k1FormOfKey } from "../../facts/index.js";
+import { isPartnershipK1Form, k1FormOfKey } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { entityTitle, type PassThroughEntity, type PassThroughItem } from "../passThrough/items.js";
@@ -85,7 +85,7 @@ const typed = (entity: PassThroughEntity, type: PassThroughItem["type"]) =>
   entity.items.filter((item) => item.type === type);
 
 const hasEarnings = (entity: PassThroughEntity) =>
-  entity.form === "1065" && typed(entity, "self_employment_earnings").length > 0;
+  isPartnershipK1Form(entity.form) && typed(entity, "self_employment_earnings").length > 0;
 
 /* The K-1's codes B and C decide the line; both printed is a gap. */
 function sideOf(entity: PassThroughEntity): "farm" | "nonfarm" | "mixed" {
@@ -183,7 +183,7 @@ function ownerOf(inputs: ResolverInputs, entity: PassThroughEntity): Owner | und
 /* Every partnership K-1 on the return with box 14 code A; none without one, and no limits run then. */
 export function partnerK1s(inputs: ResolverInputs): PartnerK1[] {
   const hasPartnership = inputs.facts.some(
-    (fact) => fact.category === "k1" && k1FormOfKey(fact.key) === "1065",
+    (fact) => fact.category === "k1" && isPartnershipK1Form(k1FormOfKey(fact.key)),
   );
   if (!hasPartnership) return [];
   return routedOnReturn(inputs)

@@ -13,6 +13,36 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  "form-8865-schedule-k-1": {
+    /*
+     * His own Schedule K-1 (Form 8865), the first copy (facts.ts). The second
+     * copy is Ilsabet's, a related foreign partner's (schedule-k-1::b03), with
+     * no amounts on purpose.
+     */
+    engineFields: {
+      // Box 1 — 229,688 of Schedule B line 22 by day, + 85,462 remedial income
+      "form-8865-schedule-k-1.0.part3.box_1": 315150,
+    },
+    renderedText: {
+      // A2 — the reference ID of Form 8865 item G2(b) (item-a2::b01); Tamarind has no EIN
+      "form-8865-schedule-k-1.0.part1.a2_reference_id": "TAMARIND2023",
+      // B — Partnership's name and address
+      "form-8865-schedule-k-1.0.part1.b_name_address":
+        "Tamarind Optics Partners LP, 80 Robinson Road, Singapore 068898, Singapore",
+      // C — Partner's SSN
+      "form-8865-schedule-k-1.0.part2.c_partner_tin": "400008872",
+      // D1 — Partner's name and address
+      "form-8865-schedule-k-1.0.part2.d1_name_address":
+        "Jheran Balisande, 618 Live Oak Bend, Austin, TX 78704",
+      // E — profit, loss and capital shares, 60% before his January 6 contribution, 70% after
+      "form-8865-schedule-k-1.0.part2.e_profit_begin": "60",
+      "form-8865-schedule-k-1.0.part2.e_profit_end": "70",
+      "form-8865-schedule-k-1.0.part2.e_loss_begin": "60",
+      "form-8865-schedule-k-1.0.part2.e_loss_end": "70",
+      "form-8865-schedule-k-1.0.part2.e_capital_begin": "60",
+      "form-8865-schedule-k-1.0.part2.e_capital_end": "70",
+    },
+  },
   "form-8865-schedule-g": {
     engineFields: {
       // Line 1, column (6)(a) — Fair market value on the date of contribution

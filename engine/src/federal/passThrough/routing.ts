@@ -92,8 +92,10 @@ export type Route =
   | "schedule_e_line_42"
   | "no_line";
 
+type RouteTable = Partial<Record<ItemType, Route>>;
+
 /* The comment over each entry is the corpus block that sends the item there. */
-export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> = {
+const ROUTES_BY_FORM: Readonly<Record<Exclude<K1Form, "8865">, RouteTable>> = {
   "1120-S": {
     // irs-1120sk1-inst-2025::sec::income-loss::b01
     ordinary_business_income: "schedule_e_part_ii",
@@ -230,6 +232,16 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     // irs-1041k1-inst-2025::sec::box-11-code-a-excess-deductions-on::b01: "Report this amount on Schedule 1 (Form 1040), Part II, line 24k"
     section_67e_termination_deduction: "schedule_1_line_24k",
   },
+};
+
+/*
+ * Schedule K-1 (Form 8865) takes the Form 1065 K-1's routes: "Information
+ * concerning each of the boxes and codes is available in the Partner's
+ * Instructions for Schedule K-1 (Form 1065)" (irs-8865-inst-2025::sec::item-a2::b02).
+ */
+export const ROUTES: Readonly<Record<K1Form, RouteTable>> = {
+  ...ROUTES_BY_FORM,
+  "8865": ROUTES_BY_FORM["1065"],
 };
 
 export function routeOf(form: K1Form, type: ItemType): Route | undefined {

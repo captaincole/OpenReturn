@@ -47,7 +47,7 @@ export function militaryPayAnswer(inputs: ResolverInputs): Record<string, unknow
 }
 
 /* The K-1 forms of an owner of a trade or business: a partnership or an S corporation. */
-const OWNERSHIP_K1_FORMS: readonly string[] = ["1065", "1120-S"];
+const OWNERSHIP_K1_FORMS: readonly string[] = ["1065", "8865", "1120-S"];
 
 /*
  * "Qualified taxpayers must exclude income from any trade or business when

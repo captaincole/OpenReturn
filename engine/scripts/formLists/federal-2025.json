@@ -950,8 +950,8 @@
     {
       "name": "Form 8865 Schedule K1",
       "title": "Partner's Share of Income, Credits, Deductions, etc.",
-      "kind": "document",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8865-schedule-k-1"
     },
     {
       "name": "Form 8865 Schedule K2",

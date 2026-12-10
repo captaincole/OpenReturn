@@ -11,6 +11,7 @@
  * that names the K-1, or Part V waits while its answer is missing.
  */
 
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { roundDollars } from "../../money.js";
 import type { PassiveActivity, PassiveK1Activities } from "../8582/activities.js";
 import { entityTitle, type PassThroughEntity, type PassThroughItem } from "./items.js";
@@ -71,7 +72,7 @@ const TRUST_GAP = (entity: PassThroughEntity) =>
 /* The passive stage's outcome for a K-1 that reached it, if Form 8582 cannot take its activity. */
 function passiveOutcome(limited: LimitedEntity & { kind: "allowed" }): StageOutcome | undefined {
   const entry = { entity: limited.entity, items: limited.allowed };
-  if (limited.entity.form === "1065") {
+  if (isPartnershipK1Form(limited.entity.form)) {
     const sorted = sortPartnership(entry);
     return sorted.kind === "outcome" ? sorted.outcome : undefined;
   }
@@ -108,7 +109,7 @@ export function form8582K1Activities(
   context: LimitContext,
 ): PassiveK1Activities | undefined {
   const others = otherPassiveActivitiesOf(entities, context);
-  const partnerships = entities.filter((entity) => entity.form === "1065");
+  const partnerships = entities.filter((entity) => isPartnershipK1Form(entity.form));
   const blocked = others.gaps.length + others.waitingKeys.length > 0;
   if (partnerships.length === 0 && !blocked) return undefined;
   const earlier = LIMIT_STAGES.filter(([name]) => name === "basis" || name === "atRisk");

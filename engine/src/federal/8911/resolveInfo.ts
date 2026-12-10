@@ -10,7 +10,11 @@ import { resolvedRefuelingSchedulesA } from "../8911-schedule-a/schedules.js";
 import type { Form8911FilingInfo } from "./filingInfo.js";
 
 /* Form 8911 line 2: code AO in Form 1065 box 15 and Form 1120-S box 13 (irs-8911-inst-2025::sec::line-2::b01). */
-const K1_CREDIT_BOX: Readonly<Partial<Record<K1Form, string>>> = { "1065": "15", "1120-S": "13" };
+const K1_CREDIT_BOX: Readonly<Partial<Record<K1Form, string>>> = {
+  "1065": "15",
+  "8865": "15",
+  "1120-S": "13",
+};
 const K1_CREDIT_CODE = "AO";
 
 /* The code AO credits of every K-1, cents kept; undefined with none. */
