@@ -27,6 +27,7 @@ import { allowedBusinessLoss } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 import { costOfGoodsSold } from "./costOfGoodsSold.js";
 import { FORM_4797_LIMIT_GAP } from "./homeOfficeSales.js";
+import { deniedBy280E } from "./subjectTo280E.js";
 import { carAndTruckExpenses, carAndTruckHeld } from "./vehicles.js";
 
 export { carAndTruckExpenses, STANDARD_MILEAGE_RATE } from "./vehicles.js";
@@ -49,9 +50,11 @@ const FIGURED_LINES: ReadonlyArray<keyof BusinessExpenses> = ["carAndTruck", "de
 /*
  * Line 28: lines 8 through 27b; blank when the business states no expense, and
  * undefined while line 13 waits for Form 4562 (an answer, or a gap). A business
- * with nothing to depreciate adds no line 13.
+ * with nothing to depreciate adds no line 13. Blank for a business subject to
+ * IRC 280E, which claims no expense (decision schedule-c-2, section280EBindings.ts).
  */
 export function totalExpenses(business: BusinessFactValue): number | undefined {
+  if (deniedBy280E(business)) return undefined;
   // Line 9 adds the standard mileage amounts to expenses.carAndTruck.
   const partII = Object.entries(business.expenses ?? {}).filter(
     ([key]) => !FIGURED_LINES.includes(key as keyof BusinessExpenses),
@@ -99,9 +102,14 @@ export function grossIncome(business: BusinessFactValue): number | undefined {
   return line5 + roundDollars(business.otherIncome ?? 0);
 }
 
-/* Line 29: line 7 (gross income) less line 28 (total expenses). */
+/*
+ * Line 29: line 7 (gross income) less line 28 (total expenses). Under IRC 280E
+ * it is line 7: gross income is "the total sales, less the cost of goods sold"
+ * (cfr-26-2025::sec::s1.61-3::a), and no expense comes off it.
+ */
 export function tentativeProfit(business: BusinessFactValue): number | undefined {
   const line7 = grossIncome(business);
+  if (line7 !== undefined && deniedBy280E(business)) return line7;
   if (line7 === undefined || line13Depreciation(business).kind !== "amount") return undefined;
   if (
     business.interestLimitHold !== undefined ||
@@ -165,6 +173,7 @@ export function homeOfficeGap(
   business: BusinessFactValue,
   onReturn: readonly BusinessFactValue[],
 ): HomeOfficeGap | undefined {
+  if (deniedBy280E(business)) return undefined;
   if (mixedMethods(business, onReturn)) return "mixedMethods";
   if (form4797LimitCouldChange(business, onReturn)) return "form4797Limit";
   if (!business.homeOffice) return undefined;
@@ -287,6 +296,8 @@ export function homeOfficeExpenses(
   business: BusinessFactValue,
   onReturn: readonly BusinessFactValue[],
 ): number | undefined {
+  // IRC 280E: no line 30 (decision schedule-c-2).
+  if (deniedBy280E(business)) return undefined;
   if (business.homeOfficeActual) return form8829Line36(business, onReturn);
   const office = business.homeOffice;
   const line29 = tentativeProfit(business);
@@ -311,7 +322,7 @@ export function profitBeforeLossRules(
   const line30 = homeOfficeExpenses(business, onReturn);
   if (line29 === undefined) return undefined;
   const hasOffice = business.homeOffice !== undefined || business.homeOfficeActual !== undefined;
-  if (hasOffice && line30 === undefined) return undefined;
+  if (hasOffice && !deniedBy280E(business) && line30 === undefined) return undefined;
   return line29 - (line30 ?? 0);
 }
 

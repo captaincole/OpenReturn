@@ -162,7 +162,13 @@ false` or (unless `salariedFullTime === true`) averaging `< 35` hours/week.
 
 ### Proposals for a discussion
 
-#### IRC 280E on Schedule C for a cannabis retailer
+#### IRC 280E on Schedule C for a cannabis retailer (done 2026-12-10)
+
+- Done: the business an own FTB 3820 names is subject to IRC 280E (decision
+  facts-4), Schedule C takes only the cost of goods sold (schedule-c-1,
+  schedule-c-2), Schedule CA line 3 column B takes the whole expenses back and
+  line 6 stays in column C (schedule-ca-4). The `liah` scenario's federal
+  values change with it. The text below is the proposal as it was written.
 
 - The texts: "No deduction or credit shall be allowed for any amount paid or
   incurred during the taxable year in carrying on any trade or business if such
@@ -194,7 +200,7 @@ false` or (unless `salariedFullTime === true`) averaging `< 35` hours/week.
 | Line 9, lines 10b, 10c, 11  | Stated rule                                                                                |
 | Line 10a                    | Stated rule (Schedule P (540) column (b)); the split among forms is own reading (item 3)   |
 | Part I items A to E, header | Stated rule                                                                                |
-| Schedule CA (540) reduction | Stated rule; the amount is own reading (item 2); the column waits on 280E (Pattern change) |
+| Schedule CA (540) reduction | Stated rule; the amount is own reading (item 2); column C next to 280E's column B (decision schedule-ca-4) |
 | Section A2 order            | Decision 3820-2                                                                            |
 
 ## Second opinions

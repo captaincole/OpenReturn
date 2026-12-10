@@ -15,6 +15,7 @@ import { highRoadDeductionReduction } from "../3820/deductionReduction.js";
 import { homelessHiringDeductionReduction } from "../3831/deductionReduction.js";
 import type { DepreciationAdjustment } from "./activities.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { section280EColumn } from "./section280E.js";
 import type { ScheduleCa } from "./types.js";
 
 type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
@@ -271,10 +272,10 @@ function researchColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addit
 /*
  * Line 3 column B or C: a California employee's profit or loss, plus the FTB
  * 3885A business difference, the Schedule D-1 Part IV difference and, in
- * column B, the expenses the federal business credits took off. Column C also
- * adds FTB 3547 line 2 and FTB 3814 line 2 when the costs they credit were
- * deducted on Schedule C, and FTB 3831 line 1 when the wages were (each
- * deductionReduction.ts).
+ * column B, the expenses the federal business credits and IRC 280E took off.
+ * Column C also adds FTB 3547 line 2 and FTB 3814 line 2 when the costs they
+ * credit were deducted on Schedule C, and FTB 3831 line 1 when the wages were
+ * (each deductionReduction.ts).
  */
 export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
   if (info.caPassiveBusiness && info.mustFile?.["form-3801"]?.value === true) {
@@ -289,7 +290,6 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   if (typeof research !== "number") return research;
   const credits = side === "addition" ? sameCostCredits(info, "line3") : NO_CREDITS;
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
-  const sameCost = credits.total;
   const employee =
     side === "subtraction" ? info.caEmployeeAmounts?.netProfit : info.caEmployeeAmounts?.netLoss;
   const depreciation = depreciationColumn(info.businessDepreciationAdjustment, side);
@@ -299,6 +299,8 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   if (recapture !== undefined && typeof recapture !== "number") return recapture;
   const disabledAccess = disabledAccessColumn(info, side);
   if (typeof disabledAccess !== "number") return disabledAccess;
+  const cannabis = section280EColumn(info, side);
+  if (typeof cannabis !== "number") return cannabis;
   const total =
     (employee ?? 0) +
     (depreciation ?? 0) +
@@ -306,7 +308,8 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
     businessCreditColumn(info, side) +
     disabledAccess +
     research +
-    sameCost;
+    credits.total +
+    cannabis;
   return positive(total);
 }
 

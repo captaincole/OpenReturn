@@ -22,6 +22,7 @@ import { withForm4797 } from "./form4797.js";
 import { withHealthPlanGaps } from "./healthInsurance.js";
 import { qbiIncomeMayExceedThreshold } from "./incomeBound.js";
 import { isBusinessLoss, lossTotal, reitPtpWithK1s } from "./reitPtpIncome.js";
+import { qbiWages } from "./section280E.js";
 import { withSelfEmploymentShares } from "./selfEmploymentShares.js";
 
 /* The shared QBI slots, filled whichever QBI form files (Form 8995 or 8995-A). */
@@ -349,8 +350,11 @@ export function qbiBusinesses(inputs: ResolverInputs): {
                     activities === 1 && !isStatutoryEmployeeBusiness(value)
                       ? planDeduction
                       : undefined,
-                  qbiGap: isStatutoryEmployeeBusiness(value) ? undefined : planGap,
-                  w2WagesPaid: value.w2WagesPaid,
+                  // MANUAL EDIT: IRC 280E keeps the wages out of QBI (section280E.ts).
+                  qbiGap:
+                    (isStatutoryEmployeeBusiness(value) ? undefined : planGap) ??
+                    qbiWages(value).gap,
+                  w2WagesPaid: qbiWages(value).wages,
                   qualifiedPropertyUbia: value.qualifiedPropertyUbia,
                 })),
               ...farmQbi,
