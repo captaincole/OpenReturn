@@ -183,12 +183,18 @@ describe("a credit of a business subject to IRC 280E", () => {
     sources.map(({ credit }) => [credit.line, typeof credit.amount]);
 
   it("is a gap on its own line", () => {
-    const inputs = makeResolverInputs({ facts: factsWith((v) => v, [tipCredit]), decisions: [] });
+    const inputs = makeResolverInputs({
+      facts: factsWith((value) => value, [tipCredit]),
+      decisions: [],
+    });
     expect(gapOf(withSection280ECreditGaps(inputs, [source]))).toEqual([["4f", "object"]]);
   });
 
   it("is a gap on line 1zz when its form summed it under another key", () => {
-    const inputs = makeResolverInputs({ facts: factsWith((v) => v, [tipCredit]), decisions: [] });
+    const inputs = makeResolverInputs({
+      facts: factsWith((value) => value, [tipCredit]),
+      decisions: [],
+    });
     const other = { credit: { ...source.credit, key: "form-8846" } };
     expect(gapOf(withSection280ECreditGaps(inputs, [other]))).toEqual([
       ["4f", "number"],
