@@ -49,6 +49,12 @@ export interface TradeFactValue {
    * (sec::part-ii::b40).
    */
   contingentPaymentDebt?: boolean;
+  /*
+   * Set only on a row the engine builds from another sale fact (a main home:
+   * federal/schedule-d/homeExclusion.ts): why it cannot figure columns (f) and
+   * (g). Those columns, column (h) and the box's totals are then the gap.
+   */
+  adjustmentGap?: string;
 }
 
 export interface TradeFact {

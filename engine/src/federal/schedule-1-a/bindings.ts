@@ -34,9 +34,9 @@ interface SeniorClaims {
  * "A valid SSN for purposes of the enhanced deduction for seniors is one that
  * is valid for employment" (part-v::b02): an ITIN is not one, and a number
  * that starts with 9 waits for the answer that says which (FILER_ITIN_KEYS).
- * No fact says an SSN is valid for employment or when it was issued, so an SSN
- * counts as valid, as for the child tax credit and the EIC. Undefined while an
- * answer is missing.
+ * An SSN the filer's answer marks not valid for employment or issued after the
+ * due date is "not_valid" and takes no deduction; with no answer an SSN counts
+ * as valid (facts-2). Undefined while an answer is missing.
  */
 function seniorClaims(info: Schedule1AFilingInfo): SeniorClaims | undefined {
   const status = info.filingStatus;

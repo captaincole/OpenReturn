@@ -36,11 +36,15 @@ export interface Schedule1AAnswers {
 /*
  * Part V: what each filer's number is, for a filer born before January 2, 1961
  * ("ssn", "itin", or "ask" for a number that starts with 9 with no answer;
- * undefined with no number), from filerNumberKind.
+ * undefined with no number), from filerNumberKind; "not_valid" for an SSN the
+ * filer's answer marks not valid for employment or issued after the due date
+ * (FILER_SSN_NOT_VALID_KEYS).
  */
+export type SeniorNumberKind = "ssn" | "itin" | "ask" | "not_valid";
+
 export interface SeniorFilerNumbers {
-  taxpayer?: "ssn" | "itin" | "ask";
-  spouse?: "ssn" | "itin" | "ask";
+  taxpayer?: SeniorNumberKind;
+  spouse?: SeniorNumberKind;
 }
 
 /* Part V reads the dates of death that Form 1310's resolver reads (age65Box). */

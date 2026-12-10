@@ -42,7 +42,13 @@ export interface TrumpAccountAddress {
 /* The child's own details, for a child with no dependent fact on this return. */
 export type TrumpAccountChild = Pick<
   DependentFactValue,
-  "firstName" | "lastName" | "ssn" | "dob" | "relationship" | "usCitizenOrResident"
+  | "firstName"
+  | "lastName"
+  | "ssn"
+  | "ssnNotValidForEmployment"
+  | "dob"
+  | "relationship"
+  | "usCitizenOrResident"
 >;
 
 export interface TrumpAccountElectionFactValue {

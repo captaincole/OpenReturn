@@ -135,7 +135,7 @@ that conflict (decided, with a `DECISION` comment and a row in
 
 - Done: the owner decided to build it (decision schedule-c-1). The business
   fact answer `subjectToSection280E` (or an FTB 3820 business, decision
-  facts-2) leaves only the cost of goods sold on Schedule C; Schedule CA line
+  facts-4) leaves only the cost of goods sold on Schedule C; Schedule CA line
   3 column B takes the expenses back for a licensee (decisions schedule-ca-3
   and schedule-ca-4); column (b) reads the lines before the disallowance
   (decision 4197-1). The text below is the proposal as it was written.

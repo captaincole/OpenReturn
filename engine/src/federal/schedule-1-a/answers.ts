@@ -7,6 +7,9 @@
 
 import {
   businessesOnReturn,
+  FILER_ITIN_KEYS,
+  filerNumberKind,
+  filerSsnNotValid,
   getBusinessQualifiedTipsFacts,
   getCarLoanFacts,
   getEmployeeQualifiedOvertimeFacts,
@@ -47,12 +50,28 @@ const ssnKey = (owner: Owner): string => (owner === "taxpayer" ? "identity.ssn" 
 /*
  * "You and/or your spouse who received qualified tips must have a valid social
  * security number" (irs-1040-inst-2025::sec::qualified-tips::b15; overtime:
- * part-iii::b12). No fact says whether an SSN is valid for employment, so a
- * present SSN counts as valid, as in Part V. The key it waits on, else undefined.
+ * part-iii::b12). The key it waits on, else undefined.
  */
 function ssnWait(scope: Scope, owner: Owner | undefined, factKey: string): string | undefined {
   if (owner === undefined) return factKey;
   return text(scope.inputs, ssnKey(owner)) === undefined ? ssnKey(owner) : undefined;
+}
+
+/*
+ * "A valid SSN for purposes of the deduction for qualified tips is one that is
+ * valid for employment and that is issued by the Social Security
+ * Administration (SSA) before the due date of your 2025 return (including
+ * extensions)" (irs-1040-inst-2025::sec::qualified-tips::b15; overtime: "For
+ * more information, see Valid SSN for No Tax on Tips", part-iii::b12; sections
+ * 224(e) and 225(d)). An owner whose number is a stated ITIN, or an SSN the
+ * owner's answer marks not valid (facts-2), claims none: the row is left out.
+ * With no answer an SSN counts as valid.
+ */
+function ownerNumberFails(scope: Scope, owner: Owner | undefined): boolean {
+  if (owner === undefined) return false;
+  const statedItin = scope.inputs.factByKey.get(FILER_ITIN_KEYS[owner]) === true;
+  const kind = filerNumberKind(text(scope.inputs, ssnKey(owner)), statedItin);
+  return kind === "itin" || filerSsnNotValid(scope.inputs.factByKey, owner);
 }
 
 /* Rows of the facts the return's people may claim: a spouse's only on a joint return. */
@@ -66,7 +85,10 @@ function gather<F, T>(
     needsSsn: boolean;
   },
 ): Gathered<T> {
-  const placed = facts.map(each).filter((item) => scope.joint || item.owner !== "spouse");
+  const placed = facts
+    .map(each)
+    .filter((item) => scope.joint || item.owner !== "spouse")
+    .filter((item) => !(item.needsSsn && ownerNumberFails(scope, item.owner)));
   const missing = placed.flatMap((item) => {
     const ssn = item.needsSsn ? ssnWait(scope, item.owner, item.key) : undefined;
     if (ssn !== undefined) return [ssn];

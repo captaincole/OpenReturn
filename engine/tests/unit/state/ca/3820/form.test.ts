@@ -298,7 +298,7 @@ describe("FTB 3820 gaps", () => {
 describe("FTB 3820: no facts, nothing changes", () => {
   it("without the facts the credit leaves no trace, and the federal return is the same", () => {
     const withCredit = evaluate(base.facts);
-    // The store sells cannabis with or without the credit: IRC 280E is stated here, as the credit fact derives it (decision facts-2).
+    // The store sells cannabis with or without the credit: IRC 280E is stated here, as the credit fact derives it (decision facts-4).
     const store = makeBusinessFactKey(STORE_ID);
     const none = evaluate(
       withoutHighRoad.map((each) =>

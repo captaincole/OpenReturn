@@ -9,7 +9,7 @@
  * Federal law disallows the expenses of a commercial cannabis business (IRC
  * 280E), and every own FTB 3820 is a Type-10 or Type-12 licensee that sells
  * cannabis, so its business is subject to 280E (facts/kinds/section280E.ts,
- * decision facts-2). Schedule CA line 3 column B gives the whole expenses
+ * decision facts-4). Schedule CA line 3 column B gives the whole expenses
  * back (schedule-ca/section280E.ts), and this reduction stays in column C
  * (decision schedule-ca-4).
  * - Line 6, the credit on the business's own expenditures: the wages,

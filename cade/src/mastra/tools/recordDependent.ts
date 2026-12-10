@@ -26,6 +26,12 @@ export const recordDependent = createTool({
       .string()
       .optional()
       .describe("Social security number, ###-##-####. Leave it out when the person has none."),
+    ssnNotValidForEmployment: z
+      .boolean()
+      .optional()
+      .describe(
+        'Only when the user says so: true when the person\'s social security card says "Not Valid for Employment", says "Valid for Work Only With DHS Authorization" and that authorization has expired, or the SSN was issued after the return\'s due date (with extensions). Leave it out otherwise: the SSN then counts as valid',
+      ),
     tin: z
       .string()
       .optional()

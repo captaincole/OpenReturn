@@ -22,7 +22,7 @@ interface BusinessRow {
 }
 
 /*
- * DECISION (2026-12-10, by the author, facts-2): the business that earns
+ * DECISION (2026-12-10, by the author, facts-4): the business that earns
  * FTB 3820's credit is subject to IRC 280E without its own answer.
  * - FTB 3820: "A qualified taxpayer is a commercial cannabis business that
  *   possesses a Type-10 (retailer) or a Type-12 (micro-business) license"

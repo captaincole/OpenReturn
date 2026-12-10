@@ -9,7 +9,7 @@ forms and their instructions, then the engine's output was locked.
 Her store sells cannabis, a schedule I substance under federal law, so IRC
 280E allows it no federal deduction (`usc-26-2025::sec::s280e::text`). Her
 store earns FTB 3820's credit as a Type-10 retailer, so the engine applies the
-rule without a separate answer (decision facts-2): Schedule C claims none of
+rule without a separate answer (decision facts-4): Schedule C claims none of
 the store's expenses, and the larger profit raises her self-employment tax and
 removes her QBI deduction. California does not follow 280E for a licensed
 cannabis business (R&TC 17209), so Schedule CA line 3 column B gives the

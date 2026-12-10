@@ -152,7 +152,7 @@ describe("the business that earns FTB 3820's credit", () => {
     createdAt: "2026-12-10T00:00:00Z",
   });
 
-  it("is subject to IRC 280E with no answer (decision facts-2)", () => {
+  it("is subject to IRC 280E with no answer (decision facts-4)", () => {
     const facts = factsWith(unstated, [credit("ca_cannabis_activity.tairen-leaf")]);
     const [store] = statedBusinessesOnReturn(facts, false).businesses;
     expect(store?.value.subjectToSection280E).toBe(true);

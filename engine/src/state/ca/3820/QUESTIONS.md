@@ -165,7 +165,7 @@ false` or (unless `salariedFullTime === true`) averaging `< 35` hours/week.
 #### IRC 280E on Schedule C for a cannabis retailer (done 2026-12-10)
 
 - Done: the business an own FTB 3820 names is subject to IRC 280E (decision
-  facts-2), Schedule C takes only the cost of goods sold (schedule-c-1,
+  facts-4), Schedule C takes only the cost of goods sold (schedule-c-1,
   schedule-c-2), Schedule CA line 3 column B takes the whole expenses back and
   line 6 stays in column C (schedule-ca-4). The `liah` scenario's federal
   values change with it. The text below is the proposal as it was written.

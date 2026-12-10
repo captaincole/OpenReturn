@@ -20,7 +20,9 @@ export const LINE_7A_ADDITIONS_GAP =
  * gain distributions on FTB 3803 or Form 8814 are in federal line 7a, and the
  * instructions move "part or all" of them to Schedule D (540) without saying
  * how much (ca-3803-inst-2025::sec::line-6::b01): line 7a is a gap then, as
- * line 8z is (childIncome.ts).
+ * line 8z is (childIncome.ts). A main home sale whose seller served in the
+ * Peace Corps and did not meet a federal test may exclude more in California
+ * (ca-rtc-2025::sec::s17152::a): column B is that gap (schedule-d/homeExclusion.ts).
  */
 export function scheduleDCaAdjustment(
   form: Record<string, unknown>,
@@ -28,6 +30,8 @@ export function scheduleDCaAdjustment(
   line: "12a" | "12b",
   noScheduleD: string,
 ) {
+  const homeGaps = info.scheduleDSaleDocuments?.californiaHomeSaleGaps ?? [];
+  if (line === "12a" && homeGaps.length > 0) return unsupported(homeGaps.join(" "));
   // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
   if (info.mustFile?.["schedule-d-ca"]?.value !== true) return assumedNone(noScheduleD);
   const gap = info.scheduleDCaFigures?.gap;

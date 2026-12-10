@@ -29,6 +29,7 @@ import {
   passesRelativeRelationshipTest,
 } from "./qualifyingRelative.js";
 import { SPOUSE_KEYS } from "./spouse.js";
+import { filerSsnNotValid, hasWorkValidSsn } from "./workValidSsn.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -55,6 +56,9 @@ export interface Claimant {
   /* FILER_ITIN_KEYS: the number is an ITIN. */
   itin?: boolean;
   spouseItin?: boolean;
+  /* FILER_SSN_NOT_VALID_KEYS: the SSN is not valid for employment, or was issued after the due date. */
+  ssnNotValid?: boolean;
+  spouseSsnNotValid?: boolean;
 }
 
 const flag = (value: unknown) => (typeof value === "boolean" ? value : undefined);
@@ -75,6 +79,8 @@ export function claimantOf(inputs: {
     spouseSsn: text(facts.get(SPOUSE_KEYS.ssn)),
     itin: flag(facts.get(FILER_ITIN_KEYS.taxpayer)),
     spouseItin: flag(facts.get(FILER_ITIN_KEYS.spouse)),
+    ssnNotValid: filerSsnNotValid(facts, "taxpayer"),
+    spouseSsnNotValid: filerSsnNotValid(facts, "spouse"),
   };
 }
 
@@ -275,13 +281,32 @@ const filerNumbers = (claimant: Claimant) =>
  * is required to have a valid SSN ... The other spouse must have either an SSN
  * or ITIN" (irs-1040-inst-2025::sec::who-qualifies-as-your::b01), and for the
  * credit for other dependents "you, and your spouse if filing jointly, must
- * have either an SSN or ITIN" (::b02). The engine cannot see an SSN card
- * marked not valid for employment, or a number issued after the due date; it
- * reads every SSN as valid. Undefined while a number or an answer is missing.
+ * have either an SSN or ITIN" (::b02). "If you didn't have an SSN that is
+ * valid for employment and issued before the due date of your 2025 return
+ * (including extensions), you can't claim the child tax credit"
+ * (irs-1040-inst-2025::sec::definitions-and-special-rules::b14; section
+ * 24(h)(7)): an SSN the filer's answer marks not valid
+ * (FILER_SSN_NOT_VALID_KEYS, facts-2) is not the one valid SSN. Undefined
+ * while a number or an answer is missing.
+ *
+ * DECISION (2026-12-10, by the author, facts-3): such an SSN still counts as a
+ * number for the other spouse and for the credit for other dependents. The
+ * answer joins "not valid for employment" and "issued after the due date"
+ * (facts-2); for those two rules only the date matters: "The other spouse must
+ * have either an SSN or ITIN, and it must have been issued on or before the
+ * due date of the return" and "If you, or your spouse if filing jointly,
+ * didn't have either an SSN or ITIN issued on or before the due date ..., you
+ * can't claim the credit for other dependents"
+ * (irs-1040-inst-2025::sec::definitions-and-special-rules::b14). The engine
+ * counts the number: a card marked "Not Valid for Employment" is the usual
+ * case, and a return lists only a number already issued.
  */
 function filersAllowChildTaxCredit(claimant: Claimant): boolean | undefined {
   const numbers = filerNumbers(claimant);
-  if (numbers.includes("ssn")) return true;
+  const notValid = claimant.joint
+    ? [claimant.ssnNotValid, claimant.spouseSsnNotValid]
+    : [claimant.ssnNotValid];
+  if (numbers.some((kind, index) => kind === "ssn" && notValid[index] !== true)) return true;
   return numbers.includes(undefined) || numbers.includes("ask") ? undefined : false;
 }
 
@@ -324,9 +349,14 @@ function passesCitizenTest(dependent: DependentFactValue, taxYear: number): bool
  * the child's birth certificate, death certificate, or hospital records"
  * (irs-1040s8-inst-2025::sec::taxpayer-identification-number::b02; the 1040
  * prints "Died" in the SSN column, irs-1040-inst-2025::sec::definitions-and-special-rules::b14).
+ * "If you have a qualifying child who does not have a valid SSN, you can't use
+ * the child to claim the CTC or ACTC" (::taxpayer-identification-number::b01):
+ * an SSN the dependent's answer marks not valid does not count (facts-2), and
+ * the child gets the credit for other dependents instead (section 24(h)(4)(C);
+ * facts-3).
  */
 function hasChildSsn(dependent: DependentFactValue, taxYear: number): boolean {
-  if (dependent.ssn !== undefined) return true;
+  if (dependent.ssn !== undefined) return hasWorkValidSsn(dependent);
   return (
     birthMonthIn(dependent.dob, taxYear) !== undefined &&
     birthMonthIn(dependent.dateOfDeath, taxYear) !== undefined

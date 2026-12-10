@@ -15,6 +15,7 @@ import {
   businessesOnReturn,
   farmsOnReturn,
   filerNumberKind,
+  filerSsnNotValid,
   getFarmRentalFacts,
   isNonresidentSpouseElection,
   isW2FactKey,
@@ -83,6 +84,8 @@ export function resolveEicLineInfo(inputs: ResolverInputs): EicLineInfo {
     filesForm2555: resolve2555Info(inputs).mustFile?.["form-2555"]?.value === true,
     taxpayerItin: answer(inputs, FILER_ITIN_KEYS.taxpayer),
     spouseItin: joint ? answer(inputs, FILER_ITIN_KEYS.spouse) : undefined,
+    taxpayerSsnNotValid: filerSsnNotValid(inputs.factByKey, "taxpayer"),
+    spouseSsnNotValid: joint && filerSsnNotValid(inputs.factByKey, "spouse"),
     // MANUAL EDIT: a farm is self-employment too (Worksheet B line 2a, Schedule F line 34).
     selfEmployed:
       businessesOnReturn(inputs.facts, joint).businesses.length > 0 ||
