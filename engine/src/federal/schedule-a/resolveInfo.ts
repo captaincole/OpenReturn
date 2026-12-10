@@ -12,6 +12,7 @@ import {
   text,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { giftsCarryoverOnLine13 } from "../172/charityCarryover.js";
 import { impairmentRelatedWorkExpenses } from "../2106/impairment.js";
 import { additionalSheetsGap, netQualifiedDisasterLoss } from "../4684/lines.js";
 import { resolve4684Info } from "../4684/resolveInfo.js";
@@ -147,6 +148,8 @@ function itemizerAnswers(
     /* After the line 12 answers: a gift whose donee is not sorted is listed even when its deduction is known. */
     ...giftLimitAnswers(inputs),
     "charitable.carryover": num(inputs, "charitable.carryover"),
+    /* After a farming loss carryback that refigures gifts: the carryover after the reduction. */
+    ...giftsCarryoverOnLine13(inputs).asks,
     ...generalSalesTaxAnswers(inputs),
   });
 }
@@ -188,6 +191,20 @@ function generalSalesTaxAnswers(inputs: ResolverInputs): Record<string, unknown>
   return {
     ...(amount !== undefined ? { [ELECT_GENERAL_SALES_TAX]: election } : {}),
     ...(election === true ? { [GENERAL_SALES_TAX]: amount } : {}),
+  };
+}
+
+/* Lines 11 to 13: the stated gifts, the carryover line 13 takes (federal/172/charityCarryover.ts) and the limits' inputs. */
+function giftFigures(inputs: ResolverInputs) {
+  const carryover = giftsCarryoverOnLine13(inputs);
+  return {
+    giftsCashCheck: num(inputs, "charitable.cash"),
+    passThroughCharitable: receivedOnReturn(inputs, "schedule_a_line_11"),
+    giftsOtherThanCash: giftsOtherThanCash(inputs),
+    giftsCarryover: carryover.amount,
+    giftsCarryoverWaits: carryover.waits,
+    giftsCarryoverGap: carryover.gap,
+    giftLimits: giftLimitInputs(inputs, carryover.amount),
   };
 }
 
@@ -233,11 +250,7 @@ export function resolveScheduleAInfo(inputs: ResolverInputs): ScheduleAFilingInf
       mortgage.share,
     ),
     pointsNotForm1098: deductiblePart(num(inputs, MORTGAGE_KEYS.pointsNotForm1098), mortgage.share),
-    giftsCashCheck: num(inputs, "charitable.cash"),
-    passThroughCharitable: receivedOnReturn(inputs, "schedule_a_line_11"),
-    giftsOtherThanCash: giftsOtherThanCash(inputs),
-    giftsCarryover: num(inputs, "charitable.carryover"),
-    giftLimits: giftLimitInputs(inputs),
+    ...giftFigures(inputs),
     netQualifiedDisasterLoss: loss.amount,
     disasterLossGap: loss.gap,
     increasedStandardDeduction,
