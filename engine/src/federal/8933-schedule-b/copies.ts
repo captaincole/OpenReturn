@@ -10,20 +10,14 @@
 import { getCarbonOxideOperatorFacts, type DisposalOperatorFactValue } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
-import { gapCells, monthYear, withPrefix, type Cells, type FormCopy } from "../8933/cells.js";
-import {
-  disposalOperatorGap,
-  hasNegativeStorageDelivery,
-  NEGATIVE_STORED_RECAPTURE_GAP,
-} from "../8933/certifications.js";
-import { recaptureEvents } from "../8933/recapture.js";
+import { monthYear, withPrefix, type Cells, type FormCopy } from "../8933/cells.js";
+import { disposalOperatorGap } from "../8933/certifications.js";
 import {
   OWNER_ROWS,
   siteOwnerRows,
   SUPPLIER_COLUMNS,
   supplierGridCells,
   totalRowKeys,
-  usedTotalKeys,
   type GridKeys,
 } from "../8933/supplierGrid.js";
 
@@ -53,7 +47,7 @@ function supplierRows(value: DisposalOperatorFactValue): Cells {
   return withPrefix(`${PAGE_1}9_`, cells);
 }
 
-function scheduleBCells(inputs: ResolverInputs, value: DisposalOperatorFactValue): Cells {
+function scheduleBCells(value: DisposalOperatorFactValue): Cells {
   const site: Cells = {
     "2_disposal_site_name_location": value.nameAndLocation,
     "3_site_operator_name_ein": `${value.operator.name}, ${value.operator.ein}`,
@@ -69,22 +63,11 @@ function scheduleBCells(inputs: ResolverInputs, value: DisposalOperatorFactValue
     value.owners,
   );
   const certGap = disposalOperatorGap(value);
-  const negativeGap =
-    hasNegativeStorageDelivery(value.owners) && recaptureEvents(inputs).length === 0
-      ? NEGATIVE_STORED_RECAPTURE_GAP
-      : undefined;
+  // A negative stored total prints as certified; Form 8933 asks for the recapture (certifications.ts).
   if (certGap !== undefined) {
     for (const key of totalRowKeys(SCHEDULE_B_GRID)) {
       if (typeof grid[key] !== "object") grid[key] = unsupported(certGap);
     }
-  } else if (negativeGap !== undefined) {
-    Object.assign(
-      grid,
-      gapCells(
-        usedTotalKeys(SCHEDULE_B_GRID, value.owners, (delivery) => delivery.used < 0),
-        unsupported(negativeGap),
-      ),
-    );
   }
   return {
     ...siteOwnerRows(`${PAGE_1}1_`, "disposal_site_owner", value.owners),
@@ -99,7 +82,7 @@ function scheduleBCells(inputs: ResolverInputs, value: DisposalOperatorFactValue
 export function scheduleBCopies(inputs: ResolverInputs): FormCopy[] {
   return getCarbonOxideOperatorFacts(inputs.facts).flatMap(({ key, value }) =>
     value.site === "geological_disposal"
-      ? [{ key, cells: scheduleBCells(inputs, value), waiting: false }]
+      ? [{ key, cells: scheduleBCells(value), waiting: false }]
       : [],
   );
 }

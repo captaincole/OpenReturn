@@ -621,30 +621,51 @@ describe("2555-F10: Form 5329 Roth IRA MAGI includes both spouses' Forms 2555 an
   });
 });
 
-describe("2555-F22: MFJ spouses both claiming Part VI housing must confirm separate households outside commuting distance", () => {
-  it("marks exclusion lines unsupported when both MFJ spouses claim housing without confirming commuting distance", () => {
-    const { facts, decisions } = jointBairWithSpouse(
-      { housing: { expenses: 35_000 } },
-      { housing: { expenses: 35_000 } },
-    );
-    const run = evaluate(bair, facts, decisions);
-    expect(run.isGap("form-2555", "2.line.28_qualified_housing_expenses")).toBe(true);
-    expect(run.isGap("schedule-1", "0.line.8d")).toBe(true);
+describe("2555-F22: MFJ spouses who both claim Part VI housing (line-28::b03, b04; 26 CFR 1.911-5(a)(3))", () => {
+  const housing = (
+    householdWithSpouse?: "same_household" | "apart_beyond_commuting" | "apart_within_commuting",
+  ) => ({
+    housing: { expenses: 35_000, householdWithSpouse },
   });
 
-  it("allows both MFJ spouses to claim housing when both confirm separate households outside commuting distance", () => {
-    const separateHousing = {
-      expenses: 35_000,
-      separateHouseholdOutsideCommutingDistance: true,
-    };
-    const { facts, decisions } = jointBairWithSpouse(
-      { housing: separateHousing },
-      { housing: separateHousing },
-    );
+  it("waits and asks each spouse who has not said how they kept house", () => {
+    const { facts, decisions } = jointBairWithSpouse(housing(), housing("apart_beyond_commuting"));
     const run = evaluate(bair, facts, decisions);
     expect(run.isGap("form-2555", "2.line.28_qualified_housing_expenses")).toBe(false);
-    expect(run.value("form-2555", "2.line.36_housing_exclusion")).toBe(14_200);
-    // Each spouse: $120,000 total foreign earned income, $14,200 housing exclusion + $105,800 FEIE = $120,000 each -> $240,000 total.
-    expect(run.value("schedule-1", "0.line.8d")).toBe(240_000);
+    expect(run.value("form-2555", "2.line.36_housing_exclusion")).toBeUndefined();
+    expect(run.value("schedule-1", "0.line.8d")).toBeUndefined();
+    expect(run.pending.pendingFacts).toContain(SPOUSE_KEY);
+    expect(run.pending.pendingFacts).not.toContain(KEY);
   });
+
+  it("asks both again when they lived apart within commuting distance: only one may claim", () => {
+    const { facts, decisions } = jointBairWithSpouse(
+      housing("apart_within_commuting"),
+      housing("apart_within_commuting"),
+    );
+    const run = evaluate(bair, facts, decisions);
+    expect(run.value("schedule-1", "0.line.8d")).toBeUndefined();
+    expect(run.pending.pendingFacts).toEqual(expect.arrayContaining([KEY, SPOUSE_KEY]));
+  });
+
+  it("asks both again when their answers disagree", () => {
+    const { facts, decisions } = jointBairWithSpouse(
+      housing("same_household"),
+      housing("apart_beyond_commuting"),
+    );
+    const run = evaluate(bair, facts, decisions);
+    expect(run.pending.pendingFacts).toEqual(expect.arrayContaining([KEY, SPOUSE_KEY]));
+  });
+
+  for (const answer of ["same_household", "apart_beyond_commuting"] as const) {
+    it(`both claim, each with their own base housing amount, when both answer ${answer}`, () => {
+      const { facts, decisions } = jointBairWithSpouse(housing(answer), housing(answer));
+      const run = evaluate(bair, facts, decisions);
+      expect(run.isGap("form-2555", "2.line.28_qualified_housing_expenses")).toBe(false);
+      expect(run.value("form-2555", "2.line.36_housing_exclusion")).toBe(14_200);
+      // Each spouse: $120,000 total foreign earned income, $14,200 housing exclusion + $105,800 FEIE = $120,000 each -> $240,000 total.
+      expect(run.value("schedule-1", "0.line.8d")).toBe(240_000);
+      expect(run.pending.pendingFacts).not.toContain(SPOUSE_KEY);
+    });
+  }
 });

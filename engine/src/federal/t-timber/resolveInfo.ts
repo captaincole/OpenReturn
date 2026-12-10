@@ -7,6 +7,7 @@ import {
 } from "../../resolverInputs.js";
 import { formTFigures } from "./figures.js";
 import type { FormTTimberFilingInfo } from "./filingInfo.js";
+import { waitsForFmvDecrease } from "./lines.js";
 import { line24dReceipt, needsFilingStatus, reforestationLines } from "./reforestation.js";
 
 const FILING_STATUS_KEY = "decisions.scope.filing_status";
@@ -28,6 +29,18 @@ function filingTriggers(timber: TimberFacts): string[] {
   );
   return [...cut, ...outright].map((item) => item.key).concat(timber.malformedKeys);
 }
+
+/*
+ * Part II line 14 of an account that lost timber takes the decrease in the
+ * block's FMV (irs-t-timber-inst-2025::sec::lines-1-through-6::b01); an account
+ * that does not state it waits, and its fact is asked again.
+ */
+const accountsWaitingForFmv = (timber: TimberFacts): string[] =>
+  timber.accounts
+    .filter(({ value }) =>
+      waitsForFmvDecrease({ lost: value.quantityLost, fmvDecrease: value.casualtyFmvDecrease }),
+    )
+    .map((account) => account.key);
 
 /*
  * Who files: the explicit decision, else the facts above. When the form files,
@@ -67,7 +80,10 @@ export function resolveTTimberInfo(inputs: ResolverInputs): FormTTimberFilingInf
   return {
     ...filed,
     missingInputs: {
-      "form-t-timber": waitsForStatus ? missingInputs({ [FILING_STATUS_KEY]: status }) : [],
+      "form-t-timber": [
+        ...(waitsForStatus ? missingInputs({ [FILING_STATUS_KEY]: status }) : []),
+        ...(mustFile.value === true ? accountsWaitingForFmv(timber) : []),
+      ],
     },
     formT: hasTimberFacts(timber) ? figures : undefined,
     formTLine24d: line24d,

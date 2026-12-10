@@ -40,12 +40,12 @@ import {
   filedUtilizationFacts,
   hasCompleteApprovedScheduleF,
   hasUnreportedNegativeStorage,
-  NEGATIVE_STORED_RECAPTURE_GAP,
 } from "./certifications.js";
 import { electionFigures, receivedElections } from "./election.js";
 import { electedCreditLines, type ElectionRow } from "./lines.js";
 import { facilityPartsIAndII, waitsForPwa } from "./partI.js";
 import { facilityPartIII, PAGE_4 } from "./partIII.js";
+import { waitsForCaptureDesign } from "./qualification.js";
 import { AFTER_2022_FROM } from "./rates.js";
 import { activeRecaptureEvents, recaptureGapOf, recaptureOnLine10 } from "./recapture.js";
 
@@ -74,9 +74,8 @@ function facilityRecapture(inputs: ResolverInputs, fact: CarbonOxideFacilityFact
     const gap = recaptureGapOf(value);
     if (gap !== undefined) return unsupported(gap);
   }
-  if (!claimantCopyFiles(inputs) && hasUnreportedNegativeStorage(inputs)) {
-    return unsupported(NEGATIVE_STORED_RECAPTURE_GAP);
-  }
+  // Line 10 waits for the Schedule D answer of a negative certified volume (certifications.ts).
+  if (!claimantCopyFiles(inputs) && hasUnreportedNegativeStorage(inputs)) return undefined;
   const own = ownEvents.map(({ value }) => recaptureOnLine10(value));
   return roundDollars(sumOrBlank(...reported, ...own));
 }
@@ -99,7 +98,7 @@ export function facilityCopy(inputs: ResolverInputs, fact: CarbonOxideFacilityFa
       ...partIII.cells,
       ...withPrefix(PAGE_4, lines),
     },
-    waiting: waitsForPwa(value),
+    waiting: waitsForPwa(value) || waitsForCaptureDesign(value),
   };
 }
 
@@ -183,7 +182,7 @@ function claimantCopyFiles(inputs: ResolverInputs): boolean {
   );
 }
 
-/* Line 10 of the claimant copy: Schedules D without a facilityKey, or gap on invalid recapture / unreported negative storage. */
+/* Line 10 of the claimant copy: Schedules D without a facilityKey, a gap on an invalid recapture, blank while a negative certified volume waits for its Schedule D. */
 function claimantRecapture(inputs: ResolverInputs): CellValue {
   const events = activeRecaptureEvents(inputs).filter(
     ({ value }) => value.facilityKey === undefined,
@@ -192,9 +191,7 @@ function claimantRecapture(inputs: ResolverInputs): CellValue {
     const gap = recaptureGapOf(value);
     if (gap !== undefined) return unsupported(gap);
   }
-  if (hasUnreportedNegativeStorage(inputs)) {
-    return unsupported(NEGATIVE_STORED_RECAPTURE_GAP);
-  }
+  if (hasUnreportedNegativeStorage(inputs)) return undefined;
   const amounts = events.map(({ value }) => recaptureOnLine10(value));
   return roundDollars(sumOrBlank(...amounts));
 }

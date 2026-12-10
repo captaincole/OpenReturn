@@ -35,7 +35,11 @@ import {
   type PathLines,
 } from "./lines.js";
 import { meetsIncreasedAmount } from "./partI.js";
-import { captureMinimumGap, facilityQualificationGap } from "./qualification.js";
+import {
+  captureMinimumGap,
+  facilityQualificationGap,
+  waitsForCaptureDesign,
+} from "./qualification.js";
 import { AFTER_2022_FROM, rateOf, rateTierOf } from "./rates.js";
 
 export { captureMinimumGap };
@@ -229,6 +233,8 @@ function pathCells(
       increased: unsupported(gap),
     };
   }
+  // The rate and credit lines wait for the 75% answer of an electricity generating facility.
+  if (waitsForCaptureDesign(facility)) return { cells, increased: undefined };
   const total = increased === undefined ? undefined : lines.increased;
   if (path !== "utilization") {
     return {

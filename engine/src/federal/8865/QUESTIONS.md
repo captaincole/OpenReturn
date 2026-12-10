@@ -5,7 +5,7 @@ Form 8865 is an information return. It sends no amount to another form. The file
 ## What the engine reads
 
 - `foreign_partnership.<slug>`: the partnership and the filer's answers (`facts/kinds/foreignPartnership.ts`).
-- `foreign_partnership.<slug>.statements`: the partnership's Schedules B, K, L, M, M-1, M-2 and N, in its functional currency (`facts/kinds/foreignPartnershipStatements.ts`). A Category 1 or 2 filer needs it; without it the schedules wait.
+- `foreign_partnership.<slug>.statements`: the partnership's Schedules B, K, L, M, M-1, M-2 and N, in its functional currency (`facts/kinds/foreignPartnershipStatements.ts`). A Category 1 or 2 filer needs it; without it the schedules wait. A Category 1 filer whose item H11 is No also needs its year-end balance sheet (Schedule L) and capital accounts (Schedule M-2): without either the schedule waits and the fact is asked again (8865-F36).
 - The filer's own Schedule K-1, which the partnership fact names by its fact key (`k1Key`). Form 8865 reads no amount from it; it only waits for it (`ownK1.ts`).
 - A later schedule (G, H, O or P) can attach to the same partnership with `makeForeignPartnershipPartKey(slug, part)`.
 

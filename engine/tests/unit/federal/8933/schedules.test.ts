@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeCarbonOxideElectionFactKey,
   makeCarbonOxideOperatorFactKey,
+  makeCarbonOxideRecaptureFactKey,
   makeCarbonOxideUtilizationFactKey,
   makeCreditRecaptureLineFactKey,
   type CarbonOxideUtilizationFactValue,
@@ -58,6 +59,10 @@ const row = (key: string, value: unknown): TaxFactRow => ({
   key,
   value,
 });
+
+/* The Schedule D answer Form 8933 asks for a schedule that certifies a negative volume: the same slug. */
+const recaptureKeyFor = (key: string) =>
+  makeCarbonOxideRecaptureFactKey(key.slice(key.lastIndexOf(".") + 1));
 
 const isGap = (value: unknown) =>
   (value as { unsupported?: boolean } | undefined)?.unsupported === true;
@@ -451,25 +456,28 @@ describe("Schedule A law-audit Class 1 rules", () => {
     expect(isGap(carbonOxideSourcesOf(inputsOf(notAttested)).sources[0]?.credit.amount)).toBe(true);
   });
 
-  it("8933-schedule-a-F5: negative qualifiedStored without a recapture event guards Schedule A lines 12/16 and Form 8933 line 10", () => {
+  it("8933-schedule-a-F5: a negative qualifiedStored with no Schedule D answer prints lines 12/16 and asks for the recapture on Form 8933 line 10", () => {
     const negNoRecapture = factsWith({
       [RECAPTURE_KEY]: undefined,
       [STORAGE_OWNER_KEY]: { ...storageOwner, qualifiedStored: -500 },
     });
     const schedACells = resolve8933ScheduleAInfo(inputsOf(negNoRecapture))
       .form8933ScheduleACopies![0]!.cells;
-    expect(isGap(schedACells["0.line.12_qualified_tons_received_stored"])).toBe(true);
-    expect(isGap(schedACells["0.line.16_total_tons_stored"])).toBe(true);
-    const form8933 = resolve8933Info(inputsOf(negNoRecapture)).form8933Copies![0]!.cells;
-    expect(isGap(form8933[`${P4}10_credit_recaptured`])).toBe(true);
+    expect(schedACells["0.line.12_qualified_tons_received_stored"]).toBe("-500");
+    expect(isGap(schedACells["0.line.16_total_tons_stored"])).toBe(false);
+    const info = resolve8933Info(inputsOf(negNoRecapture));
+    expect(info.form8933Copies![0]!.cells[`${P4}10_credit_recaptured`]).toBeUndefined();
+    expect(info.missingInputs?.["form-8933"]).toContain(recaptureKeyFor(STORAGE_OWNER_KEY));
+  });
 
-    // With a recapture event present, lines 12 and 16 print without the missing-recapture gap.
-    const negWithRecapture = factsWith({
+  it("8933-schedule-a-F5: a Schedule D answer with no recapture event (no credit claimed before) answers the negative volume", () => {
+    const noPriorCredit = factsWith({
+      [RECAPTURE_KEY]: { ...recapture, priorCreditClaimed: false },
       [STORAGE_OWNER_KEY]: { ...storageOwner, qualifiedStored: -500 },
     });
-    const okCells = resolve8933ScheduleAInfo(inputsOf(negWithRecapture))
-      .form8933ScheduleACopies![0]!.cells;
-    expect(okCells["0.line.12_qualified_tons_received_stored"]).toBe("-500");
+    const info = resolve8933Info(inputsOf(noPriorCredit));
+    expect(info.missingInputs?.["form-8933"]).not.toContain(recaptureKeyFor(STORAGE_OWNER_KEY));
+    expect(isGap(info.form8933Copies![0]!.cells[`${P4}10_credit_recaptured`])).toBe(false);
   });
 
   it("8933-schedule-a-F6 & F7: line 17 requires valid non-subcontractor >0 election matching site path and normalized TIN", () => {
@@ -569,7 +577,7 @@ describe("Schedules B & C law-audit Class 1 rules", () => {
     );
   });
 
-  it("8933-schedule-b-F3: negative stored tons on Schedule B or C without recapture event guards stored totals and Form 8933 line 10", () => {
+  it("8933-schedule-b-F3: negative stored tons on Schedule B or C with no Schedule D answer print and ask for the recapture on Form 8933 line 10", () => {
     const negB = taleneWith({
       [TALENE_OPERATOR_KEY]: {
         ...taleneSiteOperator,
@@ -582,11 +590,11 @@ describe("Schedules B & C law-audit Class 1 rules", () => {
       },
     });
     const schedBCells = resolve8933ScheduleBInfo(negB).form8933ScheduleBCopies![0]!.cells;
-    expect(isGap(schedBCells["1.line.10_total_qualified_stored_col_i"])).toBe(true);
-    expect(isGap(schedBCells["1.line.10_total_all_suppliers_stored_col_m"])).toBe(true);
-    expect(
-      isGap(resolve8933Info(negB).form8933Copies![0]!.cells[`${P4}10_credit_recaptured`]),
-    ).toBe(true);
+    expect(isGap(schedBCells["1.line.10_total_qualified_stored_col_i"])).toBe(false);
+    expect(isGap(schedBCells["1.line.10_total_all_suppliers_stored_col_m"])).toBe(false);
+    const infoB = resolve8933Info(negB);
+    expect(infoB.form8933Copies![0]!.cells[`${P4}10_credit_recaptured`]).toBeUndefined();
+    expect(infoB.missingInputs?.["form-8933"]).toContain(recaptureKeyFor(TALENE_OPERATOR_KEY));
 
     const negC = factsWith({
       [RECAPTURE_KEY]: undefined,
@@ -601,10 +609,10 @@ describe("Schedules B & C law-audit Class 1 rules", () => {
       },
     });
     const schedCCells = resolve8933ScheduleCInfo(inputsOf(negC)).form8933ScheduleCCopies![0]!.cells;
-    expect(isGap(schedCCells["1.line.20_total_qualified_stored_col_i"])).toBe(true);
-    expect(
-      isGap(resolve8933Info(inputsOf(negC)).form8933Copies![0]!.cells[`${P4}10_credit_recaptured`]),
-    ).toBe(true);
+    expect(isGap(schedCCells["1.line.20_total_qualified_stored_col_i"])).toBe(false);
+    const infoC = resolve8933Info(inputsOf(negC));
+    expect(infoC.form8933Copies![0]!.cells[`${P4}10_credit_recaptured`]).toBeUndefined();
+    expect(infoC.missingInputs?.["form-8933"]).toContain(recaptureKeyFor(OPERATOR_KEY));
   });
 
   it("8933-schedule-c-F1: wellsPermitted: false suppresses lines 12-16, guards Schedule C line 20 totals and Form 8933 injection credits", () => {

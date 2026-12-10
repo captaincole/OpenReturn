@@ -20,7 +20,6 @@ import {
 } from "../../../../src/federal/t-timber/format.js";
 import { LAND_BELOW_ZERO, landLines } from "../../../../src/federal/t-timber/land.js";
 import {
-  DEPLETION_NO_FMV_DECREASE,
   DEPLETION_NO_QUANTITY,
   DEPLETION_TOO_MUCH,
   depletionLines,
@@ -138,10 +137,10 @@ describe("Part II limits", () => {
     );
   });
 
-  it("losing timber without a stated FMV decrease is a gap", () => {
-    expect(depletionLines({ priorQuantity: 1000, priorBasis: 100000, lost: 50 })).toBe(
-      DEPLETION_NO_FMV_DECREASE,
-    );
+  it("losing timber without a stated FMV decrease leaves lines 14, 15b and 16b waiting", () => {
+    const lines = figured({ priorQuantity: 1000, priorBasis: 100000, cut: 100, lost: 50 });
+    expect([lines.line10, lines.line15a, lines.line16a]).toEqual([10000, 150, 850]);
+    expect([lines.line14, lines.line15b, lines.line16b]).toEqual([undefined, undefined, undefined]);
   });
 
   it("an account with nothing removed has no line 8 when it has no quantity, and 0 removed", () => {

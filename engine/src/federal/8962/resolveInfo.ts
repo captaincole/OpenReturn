@@ -127,6 +127,13 @@ function coverageStartedAfterFirst(
   return !datedSets.flat().some((date) => onOrBeforeFirstOfMonth(date, monthIndex));
 }
 
+/* A month whose coverage began after the 1st and whose Form 1095-A reports premiums: lines 12–23 ask the event-date answer. */
+const lateMonthWithPremiums = (
+  startedAfterFirst: ReadonlyArray<boolean>,
+  monthly: ReadonlyArray<MarketplaceCoverageAmounts>,
+): boolean =>
+  startedAfterFirst.some((late, index) => late && (monthly[index]?.enrollmentPremium ?? 0) > 0);
+
 function sameEveryMonth(
   statement: MarketplaceCoverageFactValue,
   slcspOverride: ReadonlyArray<number | undefined> | undefined,
@@ -185,6 +192,10 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
   const startedAfterFirst = Array.from({ length: MARKETPLACE_MONTHS }, (_, index) =>
     coverageStartedAfterFirst(statements, index),
   );
+  const eventDate = inputs.factByKey.get(PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate);
+  const takesPtc =
+    !fullyClaimable && (status !== "married_filing_separately" || mfsException === true);
+  const asksEventDate = takesPtc && lateMonthWithPremiums(startedAfterFirst, monthly);
   const povertyLineState = highestPovertyLineState([
     text(inputs, "identity.address.state"),
     ...statements.map((statement) => statement.address?.state),
@@ -199,6 +210,7 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
         ? missingInputs({
             [PREMIUM_TAX_CREDIT_KEYS.allocatesPolicyOrMarriageCalc]: allocates,
             ...(mfs ? { [PREMIUM_TAX_CREDIT_KEYS.mfsException]: mfsException } : {}),
+            ...(asksEventDate ? { [PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate]: eventDate } : {}),
           })
         : [],
     },
@@ -216,6 +228,7 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
     marketplaceMonthStartedAfterFirst: startedAfterFirst.some(Boolean)
       ? startedAfterFirst
       : undefined,
+    ptcEnrolledOnEventDate: typeof eventDate === "boolean" ? eventDate : undefined,
     applicableSlcspMonthly: slcspOverride,
     ptcPovertyLineState: povertyLineState,
     hasQsehra: hasQsehraBenefit(inputs),

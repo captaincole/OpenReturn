@@ -100,4 +100,12 @@ export const PREMIUM_TAX_CREDIT_KEYS = {
    * Optional override; not asked by default.
    */
   applicableSlcspMonthly: "health_coverage.ptc.applicable_slcsp_monthly",
+  /*
+   * Lines 12–23: coverage that a Form 1095-A shows beginning after the 1st of
+   * a month was effective on the date of a birth, adoption, placement for
+   * adoption or in foster care, or a court order (true), so the month counts
+   * as covered from the 1st; false, the month is not a coverage month (26 CFR
+   * 1.36B-3(c)(1), (2)). Asked only when such a month has premiums.
+   */
+  enrolledOnEventDate: "health_coverage.ptc.enrolled_on_event_date",
 } as const;

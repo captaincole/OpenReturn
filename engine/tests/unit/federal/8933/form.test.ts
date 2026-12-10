@@ -376,22 +376,45 @@ describe("Form 8933 & Schedule E law-audit Class 1 rules", () => {
     aggregated: false,
   };
 
-  it("8933-F1: electricity generating facility requires 75% capture design capacity confirmation on Form 8933 and made Schedule E", () => {
-    const powerUnverified = facilityWith({
-      directAirCapture: false,
-      industrial: { ...baseIndustrial, electricityGenerating: true },
-      captured: { total: 20000, carbonDioxide: 20000, carbonMonoxide: 0 },
-    });
-    const unverifiedFacts = factsWith({ [FACILITY_KEY]: powerUnverified });
-    expect(isGap(firstCopy(unverifiedFacts).cells[`${P3}1h_tons_times_rate`])).toBe(true);
-    expect(
-      isGap(
-        resolve8933ScheduleEInfo(inputsOf(unverifiedFacts)).form8933ScheduleECopies![0]!.cells[
-          "1.part2.6_credit_allowed_to_claimant"
-        ],
-      ),
-    ).toBe(true);
+  const powerUnverified = facilityWith({
+    directAirCapture: false,
+    industrial: { ...baseIndustrial, electricityGenerating: true },
+    captured: { total: 20000, carbonDioxide: 20000, carbonMonoxide: 0 },
+  });
+  const scheduleELine6 = (facts: TaxFactRow[]) =>
+    resolve8933ScheduleEInfo(inputsOf(facts)).form8933ScheduleECopies![0]!.cells[
+      "1.part2.6_credit_allowed_to_claimant"
+    ];
 
+  it("8933-F1: an electricity generating facility with no 75% capture design capacity answer waits and is asked", () => {
+    const unverifiedFacts = factsWith({ [FACILITY_KEY]: powerUnverified });
+    const copy = firstCopy(unverifiedFacts);
+    expect(copy.waiting).toBe(true);
+    expect(resolve8933Info(inputsOf(unverifiedFacts)).missingInputs?.["form-8933"]).toContain(
+      FACILITY_KEY,
+    );
+    expect(copy.cells[`${P3}1h_tons_times_rate`]).toBeUndefined();
+    expect(copy.cells[`${P3}1i_increased_credit_amount`]).toBeUndefined();
+    expect(copy.cells[`${P4}4_credit_before_reduction`]).toBeUndefined();
+    expect(scheduleELine6(unverifiedFacts)).toBeUndefined();
+  });
+
+  it("8933-F1: an electricity generating facility below 75% capture design capacity does not qualify", () => {
+    const powerFails = facilityWith({
+      ...powerUnverified,
+      industrial: {
+        ...baseIndustrial,
+        electricityGenerating: true,
+        meets75PercentCaptureDesignCapacity: false,
+      },
+    });
+    const failFacts = factsWith({ [FACILITY_KEY]: powerFails });
+    expect(firstCopy(failFacts).waiting).toBe(false);
+    expect(isGap(firstCopy(failFacts).cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(isGap(scheduleELine6(failFacts))).toBe(true);
+  });
+
+  it("8933-F1: an electricity generating facility that meets the 75% test computes on Form 8933 and made Schedule E", () => {
     const powerVerified = facilityWith({
       ...powerUnverified,
       industrial: {

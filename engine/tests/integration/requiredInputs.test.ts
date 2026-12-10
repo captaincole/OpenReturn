@@ -78,8 +78,14 @@ function evaluate(
   return { values, pending: new Set([...pendingDecisions, ...pendingFacts]) };
 }
 
-function unreported(base: Outcome, dropped: Outcome): string[] {
+function unreported(base: Outcome, dropped: Outcome, removedKey: string): string[] {
   if ([...dropped.pending].some((key) => !base.pending.has(key))) return [];
+  /*
+   * An answer that is stated in part is pending before it is removed (a
+   * partnership's statements with no balance sheet). The return still asks
+   * for it after the removal, so the removal is reported.
+   */
+  if (dropped.pending.has(removedKey)) return [];
   const ids = new Set([...base.values.keys(), ...dropped.values.keys()]);
   return [...ids]
     .filter((id) => base.values.get(id) !== dropped.values.get(id))
@@ -173,8 +179,8 @@ export function registerRequiredInputsForScenarios(
         })),
     ].filter((input) => !isOptional(input.key) && (checkAll || isChecked(scenario, input.key)));
 
-    it.each(answers)("missing $key is reported", ({ drop }) => {
-      expect(unreported(base(), drop()).slice(0, 3)).toEqual([]);
+    it.each(answers)("missing $key is reported", ({ key, drop }) => {
+      expect(unreported(base(), drop(), key).slice(0, 3)).toEqual([]);
     });
   });
 }

@@ -9,7 +9,11 @@ import {
 import { roundDollars, sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { FormCopy } from "./cells.js";
-import { filedOperatorFacts, filedUtilizationFacts } from "./certifications.js";
+import {
+  filedOperatorFacts,
+  filedUtilizationFacts,
+  unreportedNegativeStorageKeys,
+} from "./certifications.js";
 import { form8933Copies, LINE_10, passThroughCopy } from "./copies.js";
 import type { Form8933FilingInfo } from "./filingInfo.js";
 import { PAGE_4 } from "./partIII.js";
@@ -86,7 +90,9 @@ function line2aCarriesLine10(inputs: ResolverInputs, line10: number): boolean {
 
 /*
  * A facility waits while its prevailing wage answer (line 33) is missing: the
- * facility fact is listed again. A recapture on line 10 waits for the Form
+ * facility fact is listed again. Line 10 waits while Schedule A, B or C
+ * certifies a negative volume and no Schedule D answer is on the return: the
+ * Schedule D fact is asked (certifications.ts). A recapture on line 10 waits for the Form
  * 4255 line 2a answers (columns (a) to (f) come from the earlier years), and
  * waits again while that answer's column (h) is not line 10's amount.
  */
@@ -95,7 +101,10 @@ export function resolve8933Info(inputs: ResolverInputs): Form8933FilingInfo {
   const filed = { mustFile: { "form-8933": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8933": [] } };
   const copies = filedForm8933Copies(inputs);
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = [
+    ...copies.filter((copy) => copy.waiting).map((copy) => copy.key),
+    ...unreportedNegativeStorageKeys(inputs),
+  ];
   const line10 = line10Total(copies);
   if (line10 > 0 && !line2aCarriesLine10(inputs, line10)) {
     missing.push(FORM_4255_LINE_2A_KEY);

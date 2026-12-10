@@ -206,13 +206,18 @@ export interface ForeignEarnedIncomeFactValue {
     /* Line 29a: the location, only when Notice 2025-16 lists it. */
     listedLocation?: string;
     /*
-     * Joint return where both spouses claim Part VI housing: true only when the
-     * spouses maintained separate foreign households whose tax homes were not
-     * within reasonable commuting distance of each other and neither household
-     * was within reasonable commuting distance of the other spouse's tax home
-     * (26 CFR 1.911-5(a)(3)(ii); irs-2555-inst-2025::sec::line-28::b04).
+     * Asked only on a joint return where both spouses claim Part VI housing
+     * (irs-2555-inst-2025::sec::line-28::b03, b04; 26 CFR 1.911-5(a)(3)):
+     * "same_household": the spouses lived together and figure their housing
+     * separately, each stating their own share of the expenses with none in
+     * both (to figure it jointly instead, one spouse states all of it and the
+     * other states no housing); "apart_beyond_commuting": separate households,
+     * and neither tax home nor household was within reasonable commuting
+     * distance of the other spouse's tax home; "apart_within_commuting":
+     * separate households otherwise, so only one spouse may claim and the
+     * other states no housing.
      */
-    separateHouseholdOutsideCommutingDistance?: boolean;
+    householdWithSpouse?: "same_household" | "apart_beyond_commuting" | "apart_within_commuting";
   };
   /* Part VII. Absent: the taxpayer claims the foreign earned income exclusion. */
   claimsIncomeExclusion?: boolean;

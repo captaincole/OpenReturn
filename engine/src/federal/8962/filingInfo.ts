@@ -23,6 +23,8 @@ export interface Form8962FilingInfo extends BaseFilingInfo {
   marketplaceSameEveryMonth?: boolean;
   /** Per month, January first: dated Form 1095-A coverage started after the 1st of the month. */
   marketplaceMonthStartedAfterFirst?: boolean[];
+  /** Coverage that began after the 1st was effective on a birth, adoption, foster placement or court-order date (26 CFR 1.36B-3(c)(2)). */
+  ptcEnrolledOnEventDate?: boolean;
   /** Optional monthly SLCSP overrides (12 entries, January first) from PREMIUM_TAX_CREDIT_KEYS. */
   applicableSlcspMonthly?: ReadonlyArray<number | undefined>;
   /** Highest-FPL state across home address, Form 1095-A addresses, and optional override (AK > HI > 48/DC). */
