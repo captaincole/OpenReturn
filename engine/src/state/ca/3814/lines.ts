@@ -112,6 +112,20 @@ export const line5 = (line2Amount: number, line3Amount: number, line4Amount: num
  * (the form). The credit the tax could not use stays in it: "Credit limited by
  * your tax liability ... can, however, be carried over for future years.
  * Include any such amounts here" (ca-3814-inst-2025::sec::line-7::b01).
+ *
+ * DECISION (2026-12-10, by the author, 3814-1): line 7 is the form's
+ * arithmetic also when line 4 holds 2018 credit, whose seven years end with
+ * 2025.
+ * - The form: line 7 "Credit carryover available for future years. Add lines
+ *   6a, 6b, and 6c, subtract the result from line 5"
+ *   (ca-3814-face-2025::sec::face-part-ii::b01).
+ * - F Carryover: "the unused credit may be carried over to reduce the tax in
+ *   the following seven years or until exhausted, whichever occurs first"
+ *   (ca-3814-inst-2025::sec::f-carryover::b01), so unused 2018 credit cannot
+ *   reach 2026.
+ * The form's arithmetic wins, as on FTB 3540 column (g) (3540-1) and FTB 3531
+ * line 9: line 7 keeps the unused 2018 credit, and next year's carryover fact
+ * leaves it out. No 2025 tax changes.
  */
 export const line7 = (line5Amount: number, claimed: number, assigned: number, refundable: number) =>
   atLeast(0, line5Amount - claimed - assigned - refundable);

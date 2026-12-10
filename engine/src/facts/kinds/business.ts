@@ -18,6 +18,7 @@ import {
   type HomeDaycare,
   type HomeOfficeAnswers,
 } from "./homeOffice.js";
+import { withSection280E } from "./section280E.js";
 import { withStatutoryEmployees } from "./statutoryEmployee.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -128,6 +129,16 @@ export interface BusinessFactValue {
    * Absent: not a trader.
    */
   tradesFinancialInstruments?: boolean;
+  /*
+   * True when the business consists of trafficking in a controlled substance
+   * of schedule I or II that federal law prohibits, such as a business that
+   * sells or grows cannabis. IRC 280E allows it no deduction and no credit
+   * (usc-26-2025::sec::s280e::text): Schedule C takes only the cost of goods
+   * sold (federal/schedule-c/section280E.ts). Absent: not subject. The business
+   * that earns FTB 3820's credit, a Type-10 or Type-12 cannabis licensee, is
+   * subject without this answer (section280E.ts in this folder).
+   */
+  subjectToSection280E?: boolean;
   /*
    * The fact key of the Form W-2 with box 13 "Statutory employee" checked whose
    * box 1 is this business's line 1 (line 1's box is checked); grossReceipts is
@@ -345,6 +356,7 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     isListOf(fields.otherExpenses, isOtherExpense) &&
     isOptionalBoolean(fields.notaryPublic) &&
     isOptionalBoolean(fields.tradesFinancialInstruments) &&
+    isOptionalBoolean(fields.subjectToSection280E) &&
     isOptionalText(fields.statutoryEmployeeW2) &&
     isListOf(fields.vehicles, isVehicle) &&
     isOptionalBoolean(fields.fiveOrMoreVehiclesAtOnce) &&
@@ -402,11 +414,10 @@ export function statedBusinessesOnReturn(
   malformedKeys: string[];
 } {
   // A statutory employee's W-2 is a business of its own (statutoryEmployee.ts).
-  const { businesses, malformedKeys } = withStatutoryEmployees(
-    readBusinessFacts(facts),
-    facts,
-    joint,
-  );
+  const stated = withStatutoryEmployees(readBusinessFacts(facts), facts, joint);
+  // The business that earns FTB 3820's credit is subject to IRC 280E (section280E.ts).
+  const businesses = withSection280E(stated.businesses, facts);
+  const { malformedKeys } = stated;
   const offReturn = (business: { value: BusinessFactValue }) =>
     !joint && ownerOf(business.value) === "spouse";
   return {

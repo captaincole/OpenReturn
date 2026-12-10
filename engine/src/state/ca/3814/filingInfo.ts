@@ -46,6 +46,8 @@ export interface Form3814FilingInfo extends BaseFilingInfo {
   freshFruitCarryover?: number;
   /* The prior-year carryover includes a credit generated before January 1, 2019 (R&TC 17053.88.5(f)). */
   freshFruitCarryoverPre2019?: boolean;
+  /* With a carryover before 2019: it includes 2017 credit; undefined while the answer waits. */
+  freshFruitCarryoverIncludes2017?: boolean;
   /* The copy being filled (copies.ts); undefined is the first. */
   form3814CopyIndex?: number;
 }

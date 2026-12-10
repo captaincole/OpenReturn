@@ -184,14 +184,27 @@ describe("FTB 3814 lines from the filing info", () => {
     expect(freshFruitLines(info({ freshFruitDonations: [{ factKey: "a" }] }))).toBeUndefined();
   });
 
-  it("blocks line 4 and line 5 with a pre-2019 carryover while keeping deduction reduction computable (3814-F2)", () => {
+  it("waits on line 4 while the 2017 answer waits, and takes 2018 credit in full (3814-F2)", () => {
+    const waits = info({ freshFruitCarryover: 2000, freshFruitCarryoverPre2019: true });
+    expect(freshFruitCarryover(waits)).toBeUndefined();
+    expect(freshFruitLines(waits)).toBeUndefined();
+    const from2018 = info({
+      freshFruitCarryover: 2000,
+      freshFruitCarryoverPre2019: true,
+      freshFruitCarryoverIncludes2017: false,
+    });
+    expect(freshFruitCarryover(from2018)).toBe(2000);
+  });
+
+  it("blocks line 4 and line 5 with 2017 credit in the carryover while keeping deduction reduction computable (3814-F2)", () => {
     const pre2019 = info({
       freshFruitCarryover: 2000,
       freshFruitCarryoverPre2019: true,
+      freshFruitCarryoverIncludes2017: true,
     });
     expect(reasonOf(freshFruitCarryover(pre2019))).toContain("s17053.88.5::f");
     expect(reasonOf(freshFruitLines(pre2019))).toContain("s17039.4::i");
-    expect(reasonOf(freshFruitCreditOffered(taxOf(9000), pre2019))).toContain("2019");
+    expect(reasonOf(freshFruitCreditOffered(taxOf(9000), pre2019))).toContain("2017");
     expect(freshFruitDeductionReduction(pre2019, "line6")).toBe(1500);
     expect(
       freshFruitCarryover(info({ freshFruitCarryover: 0, freshFruitCarryoverPre2019: true })),

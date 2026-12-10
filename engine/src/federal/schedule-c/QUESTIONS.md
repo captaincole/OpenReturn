@@ -84,6 +84,47 @@ so the form has no `DECISIONS.md`.
   $9,999.50 and $15,000.50 give line 40 $27,002; adding the cents first gives
   $27,001.
 
+### 8. IRC 280E: what Part III may hold
+
+- Source: IRC 280E allows no deduction (`usc-26-2025::sec::s280e::text`),
+  and gross income is "the total sales, less the cost of goods sold"
+  (`cfr-26-2025::sec::s1.61-3::a`). Which costs a business subject to 280E
+  may put in cost of goods sold depends on whether it resells or produces
+  (26 CFR 1.471-3 and 1.471-11); the Schedule C instructions say nothing.
+- Default: Part III takes the stated amounts as they are (decision
+  schedule-c-2 leaves only Part III). The engine does not check that a
+  reseller's lines 37 to 39 hold only inventoriable costs.
+- Changes dollars: yes, when a stated Part III cost is one 280E disallows.
+- Now: no; the answer is the taxpayer's books.
+
+### 9. IRC 280E: the forms around Schedule C
+
+- Credits: 280E allows no credit either. A general business credit fact that
+  names such a business (Forms 5884, 8846, 8882, 8826, 6765 and the others
+  listed in `federal/3800/section280E.ts`) makes Form 3800 a gap: the credit
+  form still figures the credit, and the expense reduction it made is not
+  undone. Form 4136's fuel tax credit (`fuel_tax_activity.<slug>`, Schedule 3
+  line 12) is not on Form 3800 and is not guarded.
+- Depreciation: line 13 is blank, but Form 4562 still files from the
+  business's depreciation answers and prints its line 22. Whether the
+  depreciation 280E disallows still lowers the basis ("allowed or allowable")
+  is not settled here.
+- Form 8990: its adjusted taxable income adds back line 13 depreciation
+  (`federal/8990/ati.ts`), which such a business did not deduct. Its interest
+  is disallowed anyway, so the limit does not matter to it; a return with
+  another business under the limit would add the depreciation twice.
+- Above the line: the deduction for half of the self-employment tax, the
+  self-employed health insurance deduction (Form 7206) and a SEP contribution
+  are not amounts the business pays in carrying on its trade, so the engine
+  allows them, on the larger profit. No IRS text says so for 280E.
+- The answers only California needs: a business subject to 280E is still
+  asked its home office, vehicle and depreciation answers, because Schedule
+  CA (540) line 3 column B and FTB 4197 figure the expenses.
+- A California loss: with the expenses, a profit can turn into a loss for
+  California. Schedule CA line 3 is then a gap unless the owner materially
+  participated and all of the investment is at risk (line 32 is asked only
+  for a federal loss).
+
 ## Proposals for a discussion
 
 ### A. Statutory employees (line 1's box)

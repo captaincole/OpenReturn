@@ -51,6 +51,12 @@ export interface CompetesInputs {
   recapture?: CompetesRecapture;
   /* A recapture fact exists but is not complete: Form 540 line 64 waits for it. */
   recaptureWaits: boolean;
+  /*
+   * The answer prior_year.ca_business_credit_limitation_denied; undefined while
+   * it waits or with no row earned before 2019. A false answer takes the rows
+   * earned before 2019 out of the lists above (resolveInfo.ts).
+   */
+  creditLimitDenied?: boolean;
 }
 
 /*

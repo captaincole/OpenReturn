@@ -19,7 +19,8 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "recorded only to state the origination year or extended final carryover year of a " +
       "finite-carryover repealed California credit on FTB 3540 " +
       "(ca-3540-inst-2025::sec::d-limitations::b02); absent, the engine applies the code's " +
-      "statutory carryover period",
+      "statutory carryover period. FTB 3540 lists the fact when a credit is past that period " +
+      "and the taxpayer says a business credit limitation denied credit",
   ],
   [
     /^ca_credit_recapture\.(farmworker_housing|environmental)$/,

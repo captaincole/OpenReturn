@@ -133,6 +133,15 @@ export const CA_FRESH_FRUIT_KEYS = {
    * Absent: the carryover is from 2019 or later.
    */
   carryoverPre2019: "ca_fresh_fruit.carryover_pre_2019",
+  /*
+   * A boolean, asked only when carryoverPre2019 is true: the carryover on Part
+   * II line 4 includes credit generated in 2017. That credit carried over to
+   * 2018 through 2024 and is gone in 2025 unless the $5,000,000 limitation of
+   * 2020, 2021 or 2024 denied it (ca-rtc-2025::sec::s17039.3::f,
+   * ::s17039.4::i). False: the credit before 2019 is from 2018, which carries
+   * over through 2025 (ca-rtc-2025::sec::s17053.88.5::f).
+   */
+  carryoverIncludes2017: "ca_fresh_fruit.carryover_includes_2017",
 } as const;
 
 const DONATION_CATEGORY = "self_employment";

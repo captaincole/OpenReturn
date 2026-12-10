@@ -1,5 +1,6 @@
 import {
   CA_COMPETES_KEYS,
+  CA_CREDIT_LIMITATION_KEYS,
   getCaCompetesAgreementFacts,
   getCaCompetesPassThroughFacts,
   type CaCompetesAgreementFactValue,
@@ -17,7 +18,7 @@ import type {
   CompetesRecapture,
   Form3531FilingInfo,
 } from "./filingInfo.js";
-import { FIRST_CREDIT_YEAR, TAX_YEAR } from "./lines.js";
+import { FIRST_CREDIT_YEAR, pastSixYears, TAX_YEAR } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3531";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
@@ -84,11 +85,31 @@ const agreementsOf = (inputs: ResolverInputs) =>
     .map(agreementOf)
     .filter((row) => row.creditEarned === undefined || row.creditEarned > 0);
 
-/* The pass-through credits above 0, or not stated yet. */
+/* The answer on the business credit limitation: true, false, or undefined while it waits. */
+const creditLimitDeniedOf = (inputs: ResolverInputs) =>
+  booleanOf(inputs.factByKey.get(CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn));
+
+/*
+ * A row earned before 2019 stays only while the limitation answer waits or is
+ * yes. "The carryover period for any credit that is not allowed due to the
+ * application of this section shall be increased by the number of taxable
+ * years the credit or any portion thereof was not allowed"
+ * (ca-rtc-2025::sec::s17039.3::f, ::s17039.4::i;
+ * ca-3531-inst-2025::sec::general-information::b02). With no credit that a
+ * limitation denied, a credit earned before 2019 had only its six years
+ * (::f-carryover::b01; ca-rtc-2025::sec::s17059.2::e), which ended before
+ * 2025: no amount of it is "available for use in the current year"
+ * (::line-11-column-c-credit-amount-available-for-use::b01).
+ */
+const stillOpen = (inputs: ResolverInputs) => (row: { yearEarned?: number }) =>
+  !pastSixYears(row.yearEarned) || creditLimitDeniedOf(inputs) !== false;
+
+/* The pass-through credits above 0, or not stated yet, still inside their period. */
 const passThroughRowsOf = (inputs: ResolverInputs) =>
   getCaCompetesPassThroughFacts(inputs.facts)
     .map(passThroughOf)
-    .filter((row) => row.credit === undefined || row.credit > 0);
+    .filter((row) => row.credit === undefined || row.credit > 0)
+    .filter(stillOpen(inputs));
 
 /* One carryover row, or undefined when an answer in it is missing; a credit earned before 2025. */
 function carryoverOf(raw: unknown): CompetesCarryover | undefined {
@@ -107,13 +128,13 @@ function carryoverOf(raw: unknown): CompetesCarryover | undefined {
   };
 }
 
-/* The carryover rows above 0; undefined while the list is missing or a row is not complete. */
+/* The carryover rows above 0 still inside their period; undefined while the list is missing or a row is not complete. */
 function carryoversOf(inputs: ResolverInputs): CompetesCarryover[] | undefined {
   const raw = inputs.factByKey.get(CA_COMPETES_KEYS.carryovers);
   if (!Array.isArray(raw)) return undefined;
   const rows = raw.map(carryoverOf);
   if (rows.some((row) => row === undefined)) return undefined;
-  return (rows as CompetesCarryover[]).filter((row) => row.amount > 0);
+  return (rows as CompetesCarryover[]).filter((row) => row.amount > 0).filter(stillOpen(inputs));
 }
 
 /* The recapture: "absent" with no fact, undefined while it is not complete. */
@@ -163,7 +184,16 @@ function missingOf(inputs: ResolverInputs, competes: CompetesInputs): string[] {
       .map((row) => row.factKey),
     ...(competes.carryovers === undefined ? [CA_COMPETES_KEYS.carryovers] : []),
     ...(competes.recaptureWaits ? [CA_COMPETES_KEYS.recapture] : []),
+    ...(limitAnswerWaits(competes) ? [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn] : []),
   ];
+}
+
+/* A row earned before 2019 is on the form and the limitation answer is not in. */
+function limitAnswerWaits(competes: CompetesInputs): boolean {
+  const old =
+    (competes.carryovers ?? []).some((row) => pastSixYears(row.yearEarned)) ||
+    competes.passThroughRows.some((row) => pastSixYears(row.yearEarned));
+  return old && competes.creditLimitDenied === undefined;
 }
 
 /*
@@ -202,6 +232,7 @@ export function resolve3531Info(inputs: ResolverInputs): Form3531FilingInfo {
     carryovers: carryoversOf(inputs),
     recapture: typeof recapture === "object" ? recapture : undefined,
     recaptureWaits: recapture === undefined,
+    creditLimitDenied: creditLimitDeniedOf(inputs),
   };
   return {
     mustFile: { "form-3531": resolution },

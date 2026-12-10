@@ -29,6 +29,7 @@ import { californiaAdjustment, form3885AFigures } from "../3885a/lines.js";
 import { caDepreciationActivities } from "../3885a/resolveInfo.js";
 import { californiaK1Amount } from "../k1California.js";
 import { farmPlanCreditReduction } from "./farmPlanCredit.js";
+import { section280EAddBack } from "./section280E.js";
 import {
   statedDepreciationActivities,
   statedDifference,
@@ -250,6 +251,7 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
     caSection179d: section179d.business || section179d.rental ? section179d : undefined,
     caEmployeeAmounts: amounts,
     caBusinessCreditAddBack: addBack > 0 ? addBack : undefined,
+    caSection280EAddBack: section280EAddBack(inputs),
     caFederalResearchReduction: researchReduction > 0 ? researchReduction : undefined,
     // FTB 3523 decided not to file: no California credit, so it reduces no research expense.
     caResearchCreditReduction: !filesCalifornia

@@ -57,13 +57,17 @@ why not), and changes to a pattern of the repository.
    (`ca-3540-inst-2025::sec::code-240::b01`) and "up to seven years" from
    TY 2012–2016 for code 224 (`::code-224::b01`), and the limit is "extended by
    the number of taxable years the credit was not allowed"
-   (`::part-i-credit-carryover::b02`). Optional per-code metadata
-   (`ca_repealed_credit.carryover_origin.<code>`) records an origination year
-   or an extended final carryover year. The engine returns a named unsupported
-   gap when a carryover expired before TY 2025 (unextended code 224, pre-2014
-   code 218, pre-2010 code 203) and in column (g) / Schedule P column (d) when
-   an unused balance expires after TY 2025 (code 240, 2014 code 218, 2010
-   code 203) unless extended. Carryovers from a disregarded SMLLC
+   (`::part-i-credit-carryover::b02`): only credit a limitation did not
+   allow gets the longer period (R&TC 17039.2(e), 17039.3(f), 17039.4(i)).
+   Optional per-code metadata (`ca_repealed_credit.carryover_origin.<code>`)
+   records an origination year or an extended final carryover year. Done
+   (2026-12-10, `expiry.ts`): a credit past its own period (code 224, pre-2014
+   code 218, pre-2010 code 203) asks
+   `prior_year.ca_business_credit_limitation_denied`. No, or a stated
+   extended year before 2025: expired, so Part I does not list it. Yes: the
+   form asks the origin fact's extended year and uses it. In a credit's last
+   year (code 240, 2014 code 218, 2010 code 203) column (g) and Schedule P
+   column (d) print the form's arithmetic (decision 3540-1). Carryovers from a disregarded SMLLC
    (`ca_repealed_credit.disregarded_entity.<code>`) are likewise guarded under
    R&TC § 17039(g)(2) (`::single-member-llc-smllc::b01`).
 4. **Line 2b, the remaining term.** Done as a stated answer. "The numerator
@@ -136,7 +140,7 @@ why not), and changes to a pattern of the repository.
 | Part I column (g)                                                                                                                              | stated rule                                     |
 | Part II lines 2a and 2b                                                                                                                        | stated rule; the rounding is own reading (A176) |
 | Form 540 line 63                                                                                                                               | stated rule                                     |
-| More than five credits, a fifth Section A2 or Section B2 credit, disregarded SMLLC credit, expired/expiring carryover, line 35 over $5,000,000 | unsupported                                     |
+| More than five credits, a fifth Section A2 or Section B2 credit, disregarded SMLLC credit, line 35 over $5,000,000 | unsupported                                     |
 
 ## Second opinions
 

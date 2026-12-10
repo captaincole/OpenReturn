@@ -74,8 +74,11 @@ export interface CaCompetesRecaptureFactValue {
 export const CA_COMPETES_KEYS = {
   /*
    * Line 6 and Part IV: a CaCompetesCarryoverRow[] from last year's FTB 3531
-   * Part IV column (e), each row still inside its six years
-   * (::f-carryover::b01). An empty list when there is none.
+   * Part IV column (e) (::f-carryover::b01). An empty list when there is
+   * none. A row earned before 2019 is past its six years unless a business
+   * credit limitation extended it: FTB 3531 then asks
+   * prior_year.ca_business_credit_limitation_denied (caCreditLimitation.ts),
+   * and drops the row on a no.
    */
   carryovers: "prior_year.ca_competes_credit_carryovers",
   /* A CaCompetesRecaptureFactValue. Absent: the Committee recaptured nothing in 2025. */

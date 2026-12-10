@@ -96,6 +96,19 @@ export interface PartIV {
  * code A (caEitcPartnerEarnings), less Schedule 1 line 15 (the deductible part
  * of SE tax). Line 3 waits while a business is on the return, line 6 while a
  * farm is; line 15 waits while Schedule SE files.
+ *
+ * DECISION (2026-12-10, by the author, 3514-1): line 1 of Worksheet 3 is the
+ * federal Schedule 1 line 3, also for a licensed cannabis business subject to
+ * IRC 280E, whose federal profit is larger than California's.
+ * - FTB 3514 Worksheet 3: "Business income or (loss). Enter the amount from
+ *   federal Schedule 1 (Form 1040), line 3" (ca-3514-inst-2025::sec::worksheet-3::b01).
+ * - R&TC 17209(a): section 280E "shall not apply" to a licensee's commercial
+ *   cannabis activity (ca-rtc-2025::sec::s17209::a), and Schedule CA line 3
+ *   column B gives the expenses back.
+ * The form's own instructions decide how it is filled (docs/rule-decisions.md),
+ * and the worksheet names the federal line. A store with $80,000 of federal
+ * profit and $60,000 of expenses reports $80,000, not $20,000; such a profit
+ * is above the credit's income limit in most cases.
  */
 export function businessIncome(form: Lines, info: Form3514FilingInfo): number | undefined {
   const line3 = numberOrBlank(form["schedule-1.0.line.3"]);

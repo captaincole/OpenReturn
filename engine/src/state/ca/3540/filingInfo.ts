@@ -12,6 +12,8 @@ export interface RepealedCreditRow {
   originationYear?: number;
   /* Optional final carryover year stated when prior limitation years extended the period. */
   extendedThroughYear?: number;
+  /* Its own period ended before 2025, and the answer on an earlier limitation waits (expiry.ts). */
+  expiryWaits?: boolean;
 }
 
 /* One Part II line's stated inputs; a field is undefined while it waits. */
