@@ -10,6 +10,7 @@ import type { Form8889FilingInfo } from "../../../federal/8889/filingInfo.js";
 import type { Form982FilingInfo } from "../../../federal/982/filingInfo.js";
 import type { Schedule1FilingInfo } from "../../../federal/schedule-1/filingInfo.js";
 import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
+import type { ScheduleDFilingInfo } from "../../../federal/schedule-d/filingInfo.js";
 import type { ScheduleFFilingInfo } from "../../../federal/schedule-f/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { Form3461FilingInfo } from "../3461/filingInfo.js";
@@ -57,6 +58,8 @@ export interface ScheduleCaFilingInfo
       | "giftsOtherThanCash"
     >,
     Pick<ScheduleDCaFilingInfo, "scheduleDCaFigures">,
+    // Line 7a column B: a main home sale whose California exclusion the engine does not figure.
+    Pick<ScheduleDFilingInfo, "scheduleDSaleDocuments">,
     Pick<Form3803FilingInfo, "childIncomeLine8z">,
     Pick<ScheduleFFilingInfo, "farms">,
     Pick<Form982FilingInfo, "form982Gap" | "principalResidenceExclusion">,

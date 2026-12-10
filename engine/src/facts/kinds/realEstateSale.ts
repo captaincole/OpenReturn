@@ -19,41 +19,84 @@ export type RealEstateUse = "main_home" | "personal" | "investment";
 export const REAL_ESTATE_USES: readonly RealEstateUse[] = ["main_home", "personal", "investment"];
 
 /*
- * The answers of the exclusion of gain on a main home (Pub. 523; 26 U.S.C. 121).
- * "If you qualify for an exclusion on your home sale, up to $250,000 ($500,000
- * if married and filing jointly) of your gain will be tax free"
+ * The seller's answers for the exclusion of gain on a main home (Pub. 523;
+ * 26 U.S.C. 121). Each is a thing the seller knows; the engine figures the
+ * exclusion from them (federal/schedule-d/homeExclusion.ts). "If you qualify
+ * for an exclusion on your home sale, up to $250,000 ($500,000 if married and
+ * filing jointly) of your gain will be tax free"
  * (irs-pub-523-2025::sec::how-much-is-taxable::b02).
  */
 export interface MainHomeExclusion {
   /*
-   * The sale passes Pub. 523's eligibility test: the home was owned and lived
-   * in as the main home for 2 of the 5 years before the sale, and no gain on
-   * another home was excluded in the 2 years before it
-   * (irs-pub-523-2025::sec::eligibility-test; how-much-is-taxable::b01).
+   * The ownership requirement: the home was owned for at least 24 months of
+   * the 5 years ending on the date of sale; on a joint return "only one spouse
+   * has to meet the ownership requirement"
+   * (irs-pub-523-2025::sec::eligibility-step-2-ownership::b01). The answer
+   * counts the time Pub. 523 Step 5 lets the seller count (a spouse's or a
+   * former spouse's ownership, a suspended period of service).
    */
-  meetsEligibilityTest: boolean;
+  ownershipTestMet: boolean;
   /*
-   * A joint return only: both spouses meet the use test, and neither excluded
-   * gain on another home in the 2 years before the sale (one spouse meeting the
-   * ownership test is enough): the $500,000 maximum
-   * (irs-1040sd-inst-2025::sec::sale-of-your-home::b01).
+   * The residence (use) requirement, for the taxpayer: the home was the main
+   * home for at least 24 months (730 days) of those 5 years
+   * (irs-pub-523-2025::sec::eligibility-step-3-residence::b01).
    */
-  bothSpousesQualify?: boolean;
+  useTestMet: boolean;
   /*
-   * When the test is not met: the reduced maximum exclusion of Pub. 523's
-   * partial exclusion (a move for work or health, or an unforeseeable event),
-   * in dollars. Absent: no partial exclusion.
+   * The look-back requirement, for the taxpayer: gain on another home sold in
+   * the 2 years before this sale was excluded
+   * (irs-pub-523-2025::sec::eligibility-step-4-look-back::b01). True fails the test.
    */
-  reducedMaximumExclusion?: number;
-  /* The gain from nonqualified use after 2008 (Pub. 523 Worksheet 2), which no exclusion covers. Absent: none. */
-  nonqualifiedUseGain?: number;
+  excludedGainOnAnotherHomeWithinTwoYears: boolean;
   /*
-   * Depreciation claimed on the home after May 6, 1997 (a home office): "The
-   * exclusion of gain doesn't apply to any gain from depreciation adjustments
-   * attributable to periods after May 6, 1997"
-   * (irs-pub-523-2025::sec::reporting-gain-or-loss-on-your-home::b02). Absent: none.
+   * A joint return only, and needed there: the spouse meets the residence
+   * requirement ("each spouse must meet the residence requirement
+   * individually", eligibility-step-3-residence::b01).
    */
-  depreciationAfterMay1997?: number;
+  spouseUseTestMet?: boolean;
+  /* A joint return only, and needed there: the spouse's look-back answer, as excludedGainOnAnotherHomeWithinTwoYears. */
+  spouseExcludedGainOnAnotherHomeWithinTwoYears?: boolean;
+  /*
+   * Depreciation allowed or allowable on the home after May 6, 1997 (a home
+   * office, a rented room); 0 when none. "The exclusion of gain doesn't apply
+   * to any gain from depreciation adjustments attributable to periods after
+   * May 6, 1997" (irs-pub-523-2025::sec::reporting-gain-or-loss-on-your-home::b02).
+   * The basis already takes it off.
+   */
+  depreciationAfterMay1997: number;
+  /*
+   * After 2008, the home was not the main home of the seller or the spouse for
+   * a time (rented out, a second home) before the last time it was: a period
+   * of nonqualified use (26 U.S.C. 121(b)(5)(C); usc-26-2025::sec::s121::b-5-C).
+   */
+  nonqualifiedUseAfter2008: boolean;
+  /*
+   * The main reason for the sale was a change in workplace location, a health
+   * issue or an unforeseeable event, so a partial exclusion is claimed
+   * (irs-pub-523-2025::sec::does-your-home-qualify-for-a-partial::b01). Needed
+   * when a test above is not met and the sale has a gain.
+   */
+  claimsPartialExclusion?: boolean;
+  /*
+   * Rare cases, absent when they do not apply. Each makes the sale a named
+   * gap (homeExclusion.ts), except electsToReportGain.
+   */
+  /* A part of the property outside the living area was used for business or rental (Pub. 523, Property Used Partly for Business or Rental). */
+  businessOrRentalPartOutsideLivingArea?: boolean;
+  /* The home came in a like-kind exchange in the 5 years before the sale (irs-1040sd-inst-2025::sec::sale-of-home-acquired-in-a::b01). */
+  acquiredInLikeKindExchangeWithinFiveYears?: boolean;
+  /* The seller is subject to the expatriate tax (usc-26-2025::sec::s121::e). */
+  subjectToExpatriateTax?: boolean;
+  /* An unmarried seller whose spouse died in the 2 years before the sale (irs-1040sd-inst-2025::sec::reduced-exclusion::b01). */
+  survivingSpouseWithinTwoYears?: boolean;
+  /* The seller financed the buyer's purchase: an installment sale (irs-pub-523-2025::sec::reporting-gain-or-loss-on-your-home::b04). */
+  sellerFinanced?: boolean;
+  /* The sale is of vacant land next to the home or of a remainder interest (irs-pub-523-2025::sec::how-much-is-taxable::b02). */
+  vacantLandOrRemainderInterest?: boolean;
+  /* The seller chooses to report the whole gain as taxable (usc-26-2025::sec::s121::f). */
+  electsToReportGain?: boolean;
+  /* The seller served in the Peace Corps in the 5 years before the sale: California shortens the 2 years (ca-rtc-2025::sec::s17152::a). */
+  peaceCorpsServiceWithinFiveYears?: boolean;
 }
 
 export interface RealEstateSaleFactValue {
@@ -65,9 +108,14 @@ export interface RealEstateSaleFactValue {
   dateSold: string;
   /* The Form 1099-S that reports the sale; absent: none came. */
   form1099SKey?: string;
-  /* The gross proceeds when no Form 1099-S came; with a form, its box 2 is the proceeds. */
+  /*
+   * The gross proceeds when no Form 1099-S came; with a form, its box 2 is the
+   * proceeds. With box 4 checked (property or services received) the proceeds
+   * may be more than box 2: "enter the correct proceeds in column (d)"
+   * (irs-8949-inst-2025::sec::part-ii::b18), so this amount is needed then.
+   */
   grossProceeds?: number;
-  /* The adjusted basis of the property (Pub. 523 Worksheet 2). */
+  /* The adjusted basis: cost plus improvements, less depreciation (Pub. 523 Worksheet 2). */
   basis: number;
   /* Selling expenses (commissions, transfer taxes) not taken off the proceeds or basis shown. Absent: none. */
   sellingExpenses?: number;
@@ -107,15 +155,34 @@ const isAmount = (value: unknown): boolean =>
 const isOptionalAmount = (value: unknown): boolean => value === undefined || isAmount(value);
 const isText = (value: unknown): boolean => typeof value === "string" && value.trim() !== "";
 
+const isOptionalFlag = (value: unknown): boolean =>
+  value === undefined || typeof value === "boolean";
+
+const OPTIONAL_FLAGS: ReadonlyArray<keyof MainHomeExclusion> = [
+  "spouseUseTestMet",
+  "spouseExcludedGainOnAnotherHomeWithinTwoYears",
+  "claimsPartialExclusion",
+  "businessOrRentalPartOutsideLivingArea",
+  "acquiredInLikeKindExchangeWithinFiveYears",
+  "subjectToExpatriateTax",
+  "survivingSpouseWithinTwoYears",
+  "sellerFinanced",
+  "vacantLandOrRemainderInterest",
+  "electsToReportGain",
+  "peaceCorpsServiceWithinFiveYears",
+];
+
+/* The answers every main home sale needs; the answers a filing status or a gain needs are checked with the rows. */
 function isExclusion(value: unknown): boolean {
   if (typeof value !== "object" || value === null) return false;
   const fields = value as Record<string, unknown>;
   return (
-    typeof fields.meetsEligibilityTest === "boolean" &&
-    (fields.bothSpousesQualify === undefined || typeof fields.bothSpousesQualify === "boolean") &&
-    isOptionalAmount(fields.reducedMaximumExclusion) &&
-    isOptionalAmount(fields.nonqualifiedUseGain) &&
-    isOptionalAmount(fields.depreciationAfterMay1997)
+    typeof fields.ownershipTestMet === "boolean" &&
+    typeof fields.useTestMet === "boolean" &&
+    typeof fields.excludedGainOnAnotherHomeWithinTwoYears === "boolean" &&
+    isAmount(fields.depreciationAfterMay1997) &&
+    typeof fields.nonqualifiedUseAfter2008 === "boolean" &&
+    OPTIONAL_FLAGS.every((flag) => isOptionalFlag(fields[flag]))
   );
 }
 

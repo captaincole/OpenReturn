@@ -8,6 +8,7 @@ import { form4797Files, scheduleDGainFromForm4797 } from "../4797/receivers.js";
 import type { Form6252FilingInfo } from "../6252/filingInfo.js";
 import type { SaleForm } from "../6252/sale.js";
 import { routed, type Destination } from "../6252/totals.js";
+import type { ScheduleDFilingInfo } from "../schedule-d/filingInfo.js";
 
 /* A binding of any form reads another form's lines through this part of its accessor. */
 type CrossFormReader = { readonly [crossFormFieldId: string]: unknown };
@@ -29,7 +30,8 @@ export interface DispositionsInfo
     BaseFilingInfo,
     Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap">,
     Pick<Form4684FilingInfo, "form4684CapitalGains" | "businessCasualtyEvents">,
-    Pick<Form6252FilingInfo, "form6252Totals"> {}
+    Pick<Form6252FilingInfo, "form6252Totals">,
+    Pick<ScheduleDFilingInfo, "scheduleDSaleDocuments"> {}
 
 type Part = number | Unsupported | undefined;
 
@@ -82,6 +84,18 @@ const personalUseSale = (sale: InstallmentSaleFactValue): boolean =>
 export const waitsForInvestmentAnswer = (sale: InstallmentSaleFactValue): boolean =>
   sale.use === "capital_asset" && sale.propertyCode === 1 && sale.heldForInvestment === undefined;
 
+/*
+ * A Form 8949 row of real estate held for personal use (a main home, a vacation
+ * home; schedule-d/realEstateSales.ts): its column (h), the taxable gain after
+ * the exclusion, is not from property held for investment. A loss row's (h) is
+ * 0 (code L).
+ */
+function personalRealEstatePart(info: DispositionsInfo, period: "shortTerm" | "longTerm"): Part {
+  const gains = info.scheduleDSaleDocuments?.personalUseRealEstate;
+  if (gains === undefined) return 0;
+  return gains.gap === undefined ? gains[period] : unsupported(gains.gap);
+}
+
 function destinationPart(destination: Destination | undefined): Part {
   if (destination === undefined) return 0;
   if (destination.gap !== undefined) return unsupported(`Form 6252: ${destination.gap}`);
@@ -103,7 +117,8 @@ function personalInstallmentParts(info: DispositionsInfo): [Part, Part] {
  * (irs-4952-form-2025::sec::line-4d::b01). Schedule D also holds sales of
  * property used in a business or held for personal use; these parts come out.
  * Every other Schedule D amount is from property held for investment: Form
- * 8949 sales of securities and digital assets (1099-B, 1099-DA), Form 6781
+ * 8949 sales of securities, digital assets (1099-B, 1099-DA) and investment
+ * real estate (a main home or vacation home comes out), Form 6781
  * contracts, Form 8824 exchanges of investment property, a QEF's gain, a K-1's
  * portfolio gains (boxes 8 and 9a), capital gain distributions and the loss
  * carryovers the instructions include.
@@ -112,11 +127,16 @@ export function notHeldForInvestment(
   info: DispositionsInfo,
 ): NotHeldForInvestment | Unsupported | undefined {
   const [installmentShort, installmentLong] = personalInstallmentParts(info);
-  const shortParts = [personalCasualtyPart(info, "shortTerm"), installmentShort];
+  const shortParts = [
+    personalCasualtyPart(info, "shortTerm"),
+    installmentShort,
+    personalRealEstatePart(info, "shortTerm"),
+  ];
   const longParts = [
     section1231Part(info),
     personalCasualtyPart(info, "longTerm"),
     installmentLong,
+    personalRealEstatePart(info, "longTerm"),
   ];
   const all = [...shortParts, ...longParts];
   const gap = all.find((part): part is Unsupported => typeof part === "object");
