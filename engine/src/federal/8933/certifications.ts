@@ -8,8 +8,10 @@
 
 import {
   getCarbonOxideOperatorFacts,
+  getCarbonOxideRecaptureFacts,
   getCarbonOxideStorageOwnerFacts,
   getCarbonOxideUtilizationFacts,
+  makeCarbonOxideRecaptureFactKey,
   type CarbonOxideElectionFact,
   type CarbonOxideFacilityFactValue,
   type CarbonOxideOperatorFactValue,
@@ -24,7 +26,6 @@ import {
 import { sum } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { sameTin, usDate } from "./cells.js";
-import { recaptureEvents } from "./recapture.js";
 
 /* Schedule F Part I line 11: "If the total for column (h) is less than 25,000 metric tons...". */
 export const MINIMUM_CAPTURE_TONS = 25_000;
@@ -34,9 +35,6 @@ export const OWNER_SUPPLIER_EIN_MISMATCH_GAP =
 
 export const NO_BINDING_CONTRACT_GAP =
   "When the supplier's EIN differs from the owner's EIN, a binding written contract is required to claim the section 45Q credit (IRC § 45Q(f)(3)(A); 26 CFR § 1.45Q-1(h)(2)).";
-
-export const NEGATIVE_STORED_RECAPTURE_GAP =
-  "A negative certified stored carbon oxide volume indicates a potential recapture event under 26 CFR §§ 1.45Q-3(d) and 1.45Q-5(b), which requires a Schedule D (Form 8933) recapture calculation with prior-year storage and credit-rate history.";
 
 export const DISPOSAL_CERTIFICATION_GAP =
   "Schedule B requires declaring that stored figures are consistent with the EPA MRV plan and subpart RR (line 7) and attesting conformity to EPA filings (line 11); without complete certifications, no section 45Q credit is allowed (26 CFR § 1.45Q-3(b)(1)(ii), (e)).";
@@ -85,16 +83,39 @@ export const hasNegativeStorageDelivery = (owners: ReadonlyArray<CarbonOxideSite
     owner.deliveries.some((delivery) => delivery !== undefined && delivery.used < 0),
   );
 
-/* True when Schedule A, B, or C reports negative qualified stored tons with no recapture event on the return. */
-export function hasUnreportedNegativeStorage(inputs: ResolverInputs): boolean {
-  if (recaptureEvents(inputs).length > 0) return false;
-  if (
-    getCarbonOxideStorageOwnerFacts(inputs.facts).some(({ value }) => value.qualifiedStored < 0)
-  ) {
-    return true;
-  }
-  return filedOperatorFacts(inputs).some(({ value }) => hasNegativeStorageDelivery(value.owners));
+/* The slug of a fact key: the part after its last dot. */
+const slugOfKey = (key: string): string => key.slice(key.lastIndexOf(".") + 1);
+
+/*
+ * A negative certified volume on Schedule A, B or C means the leak of the
+ * year exceeded what was stored: "If the volume of carbon oxide certified and
+ * reported is a negative amount, see Regulations section 1.45Q-5 for rules
+ * regarding recapture" (irs-8933-inst-2025::sec::reporting-based-on-csa-ansi-iso-27916-19::b02).
+ * Carbon oxide "for which a section 45Q credit has been previously claimed
+ * ceases to be disposed of" then (cfr-26-2025::sec::s1.45q-5::b), and the
+ * recapture amount comes from the site's earlier years and rates on Schedule D
+ * (irs-8933-inst-2025::sec::apprenticeship-requirements::b03), which only the
+ * taxpayer can state. So the return asks for the Schedule D answer, one key
+ * for each schedule that certifies a negative volume, until any Schedule D
+ * fact is on the return (one with no recapture event, such as no credit
+ * claimed before, answers it too). The schedules print the certified amounts.
+ */
+export function unreportedNegativeStorageKeys(inputs: ResolverInputs): string[] {
+  if (getCarbonOxideRecaptureFacts(inputs.facts).length > 0) return [];
+  const owners = getCarbonOxideStorageOwnerFacts(inputs.facts).filter(
+    ({ value }) => value.qualifiedStored < 0,
+  );
+  const operators = filedOperatorFacts(inputs).filter(({ value }) =>
+    hasNegativeStorageDelivery(value.owners),
+  );
+  return [...owners, ...operators].map(({ key }) =>
+    makeCarbonOxideRecaptureFactKey(slugOfKey(key)),
+  );
 }
+
+/* Schedule A, B or C certifies a negative volume and no Schedule D answer is on the return. */
+export const hasUnreportedNegativeStorage = (inputs: ResolverInputs): boolean =>
+  unreportedNegativeStorageKeys(inputs).length > 0;
 
 export function disposalOperatorGap(value: DisposalOperatorFactValue): string | undefined {
   if (!value.consistentWithMrv || !value.attestsConformity) return DISPOSAL_CERTIFICATION_GAP;

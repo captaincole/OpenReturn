@@ -13,7 +13,7 @@ const account = (read: (lines: AccountLines) => unknown): Binding =>
 /* A money line printed only when its quantity line is stated. */
 const withQuantity = (
   quantity: (lines: AccountLines) => number | undefined,
-  amount: (lines: AccountLines) => number,
+  amount: (lines: AccountLines) => number | undefined,
 ) => account((lines) => (quantity(lines) === undefined ? undefined : amount(lines)));
 
 /* Line 18a, 18b: the Yes box or the No box, or unsupported when accounts disagree. */
@@ -94,7 +94,7 @@ export const partIIBindings: Bindings = {
     (lines) => lines.lines.line12,
   ),
   "1.part2.13_timber_lost_col_a": account((lines) => quantityOrBlank(lines.inputs.lost)),
-  // Line 14: the basis of the timber lost, or the decrease in FMV, not over the block's basis.
+  // Line 14: the decrease in FMV, not over the block's basis; blank while it waits for the decrease.
   "1.part2.14_basis_of_loss_col_b": withQuantity(
     (lines) => lines.inputs.lost ?? lines.inputs.fmvDecrease,
     (lines) => lines.lines.line14,

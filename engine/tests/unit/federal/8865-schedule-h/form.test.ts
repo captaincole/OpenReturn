@@ -13,6 +13,7 @@ import {
   makeForeignPartnershipFactKey,
   makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipScheduleHKey,
+  makeForeignPartnershipStatementsKey,
   type BusinessPropertySaleFactValue,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipScheduleGFactValue,
@@ -38,6 +39,8 @@ const DECISION = "decisions.scope.must_file_8865_schedule_h";
 const SCHEDULE_KEY = makeForeignPartnershipScheduleHKey(HALVREN_SLUG);
 const PARTNERSHIP_KEY = makeForeignPartnershipFactKey(HALVREN_SLUG);
 const SCHEDULE_G_KEY = makeForeignPartnershipScheduleGKey(HALVREN_SLUG);
+/* Form 8865's Schedules L and M-2 wait on purpose for the books (bruan's README): its only pending input. */
+const BOOKS_WAIT = [makeForeignPartnershipStatementsKey(HALVREN_SLUG)];
 const otherFacts = base.facts.filter((fact) => fact.key !== SCHEDULE_KEY);
 const template = base.facts.find((fact) => fact.key === SCHEDULE_KEY)!;
 
@@ -165,8 +168,8 @@ describe("Schedule H who files", () => {
     expect(run.value("0.part1.row_1_col_d")).toBe(412350);
   });
 
-  it("the bruan return lists nothing as missing", () => {
-    expect(evaluate(base.facts).pending).toEqual([]);
+  it("the bruan return lists nothing as missing but Form 8865's books", () => {
+    expect(evaluate(base.facts).pending).toEqual(BOOKS_WAIT);
   });
 });
 
@@ -212,7 +215,7 @@ describe("Column (a) from Schedule G (schedule-h-form-8865-acceleration::b01)", 
     expect(run.field("0.part2.row_1_col_b")).toMatchObject(GAP);
     expect(run.field("0.part2.row_1_col_c")).toMatchObject(GAP);
     expect(run.value("0.part2.row_2_col_a")).toBe("9");
-    expect(run.pending).toEqual([]);
+    expect(run.pending).toEqual(BOOKS_WAIT);
   });
 
   it("a row past the third with an unknown property is a gap in Part VI", () => {

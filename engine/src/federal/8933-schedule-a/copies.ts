@@ -25,12 +25,10 @@ import {
   type FormCopy,
 } from "../8933/cells.js";
 import {
-  NEGATIVE_STORED_RECAPTURE_GAP,
   NO_BINDING_CONTRACT_GAP,
   OWNER_SUPPLIER_EIN_MISMATCH_GAP,
 } from "../8933/certifications.js";
 import { supplierElectedToYou } from "../8933/election.js";
-import { recaptureEvents } from "../8933/recapture.js";
 
 const HEADER = "0.header.";
 const LINES = "0.line.";
@@ -66,7 +64,6 @@ function ownerCells(
     !einMismatch &&
     (contract === undefined || (contract.attested && usDate(contract.date) === undefined));
   const noContract = !line8Checked && !einMismatch && contract?.attested === false;
-  const negativeNoRecapture = value.qualifiedStored < 0 && recaptureEvents(inputs).length === 0;
 
   const contractCells: Cells = einMismatch
     ? gapCells(EIN_MISMATCH_KEYS, unsupported(OWNER_SUPPLIER_EIN_MISMATCH_GAP))
@@ -81,18 +78,17 @@ function ownerCells(
     ? gapCells(TONS_KEYS, unsupported(NO_BINDING_CONTRACT_GAP))
     : {
         "11_qualified_tons_received": tonsText(value.qualifiedReceived),
-        "12_qualified_tons_received_stored": negativeNoRecapture
-          ? unsupported(NEGATIVE_STORED_RECAPTURE_GAP)
-          : tonsText(value.qualifiedStored),
+        // Lines 12 and 16 print the certified volume, also below zero; Form 8933 asks for the recapture (certifications.ts).
+        "12_qualified_tons_received_stored": tonsText(value.qualifiedStored),
         "13_nonqualified_tons_received": tonsText(value.nonqualifiedReceived),
         "14_nonqualified_tons_stored": tonsText(value.nonqualifiedStored),
         // Line 15: "Add lines 11 and 13"; line 16: "Add lines 12 and 14".
         "15_total_tons_injected": tonsText(
           sumOrBlank(value.qualifiedReceived, value.nonqualifiedReceived),
         ),
-        "16_total_tons_stored": negativeNoRecapture
-          ? unsupported(NEGATIVE_STORED_RECAPTURE_GAP)
-          : tonsText(sumOrBlank(value.qualifiedStored, value.nonqualifiedStored)),
+        "16_total_tons_stored": tonsText(
+          sumOrBlank(value.qualifiedStored, value.nonqualifiedStored),
+        ),
       };
 
   const path = value.site === "geological_disposal" ? "disposal" : "injection";

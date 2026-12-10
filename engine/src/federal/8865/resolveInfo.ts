@@ -8,6 +8,7 @@ import {
   type MustFileFallback,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { booksStatementsWait } from "./booksBindings.js";
 import { filesForm8865, filingExceptionApplied } from "./categories.js";
 import { form8865CopyOf, type Form8865Copy, type Form8865GapCopy } from "./copy.js";
 import type { Form8865FilingInfo } from "./filingInfo.js";
@@ -40,7 +41,9 @@ const filingExceptionGap = (key: string): string =>
  *
  * What it reads: the partnership facts and, for a Category 1 or 2 filer, the
  * partnership's statements fact (foreign_partnership.<slug>.statements). A
- * filer who must state them and has not waits on that key.
+ * filer who must state them and has not waits on that key, and so does a
+ * Category 1 filer whose statements leave out the balance sheet or the
+ * capital accounts that Schedules L and M-2 need (booksBindings.ts).
  *
  * What it sends: nothing. Form 8865 is an information return: no amount on it
  * reaches another form. The filer's share of the partnership's income reaches
@@ -81,7 +84,7 @@ export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
   ];
   const printed = copies.filter((copy): copy is Form8865Copy => "slug" in copy);
   const statementsWaits = printed
-    .filter((copy) => copy.statementsWait)
+    .filter((copy) => copy.statementsWait || booksStatementsWait(copy))
     .map((copy) => makeForeignPartnershipStatementsKey(copy.slug));
   const k1Waits = printed.flatMap((copy) => copy.k1WaitsOn ?? []);
   const required = Object.fromEntries(

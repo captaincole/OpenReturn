@@ -273,15 +273,22 @@ describe("gaps", () => {
     });
   });
 
-  it("an account with lost timber and no casualty FMV decrease is a gap on Part II", () => {
+  it("an account with lost timber and no casualty FMV decrease waits on lines 14 to 16 and asks for it", () => {
     const noFmv = withValue<TimberAccountFactValue>(accountFact, {
       casualtyFmvDecrease: undefined,
     });
     const facts = base.facts.map((fact) => (fact === accountFact ? noFmv : fact));
     const run = evaluate(facts);
-    expect(run.field("form-t-timber", "1.part2.14_basis_of_loss_col_b")).toMatchObject({
-      unsupported: true,
-    });
+    for (const id of [
+      "1.part2.14_basis_of_loss_col_b",
+      "1.part2.15b_total_reductions_col_b",
+      "1.part2.16_net_quantity_and_value_col_b",
+    ]) {
+      expect(run.field("form-t-timber", id)).toMatchObject({ ok: false });
+      expect(run.field("form-t-timber", id)).not.toMatchObject({ unsupported: true });
+    }
+    expect(run.value("form-t-timber", "1.part2.13_timber_lost_col_a")).toBe("40");
+    expect(run.missing("form-t-timber")).toContain(accountFact.key);
   });
 
   it("a failed Part I acquisition makes the linked Part II account a gap, leaving unlinked accounts intact", () => {

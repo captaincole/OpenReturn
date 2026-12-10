@@ -19,7 +19,7 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { sameTin } from "./cells.js";
 import { receivedElectionCertificationGap } from "./certifications.js";
 import { electionCredit } from "./lines.js";
-import { facilityQualificationGap } from "./qualification.js";
+import { facilityQualificationGap, waitsForCaptureDesign } from "./qualification.js";
 import {
   AFTER_2022_FROM,
   NEW_EQUIPMENT_FROM,
@@ -184,6 +184,8 @@ export function electionFigures(
     return { facility, gap, oldRatesElected, tonsAllowed, tonsKept };
   }
   const rate = rateOf(tier as RateTier, path);
+  // Lines 6 and 8 wait while the taxpayer's own facility waits for its 75% answer (qualification.ts).
+  const waits = role === "made" && own !== undefined && waitsForCaptureDesign(own);
   return {
     facility,
     tier: tier as RateTier,
@@ -193,9 +195,9 @@ export function electionFigures(
     rate,
     tonsAllowed,
     // Line 6: "Multiply line 4 by line 5"; line 8: "Multiply line 7 by line 5".
-    credit: electionCredit(tonsAllowed, rate),
+    credit: waits ? undefined : electionCredit(tonsAllowed, rate),
     tonsKept,
-    creditKept: electionCredit(tonsKept, rate),
+    creditKept: waits ? undefined : electionCredit(tonsKept, rate),
   };
 }
 

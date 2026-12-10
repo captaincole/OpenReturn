@@ -189,7 +189,7 @@ describe("Form 8865 statements", () => {
     }
   });
 
-  it("with receipts of $250,000 or more and no balance sheet, item H11 is 'No' and Schedule L is a gap", () => {
+  it("with receipts of $250,000 or more and no balance sheet, item H11 is 'No' and Schedule L waits", () => {
     const noBalanceSheet: ForeignPartnershipStatementsFactValue = {
       incomeStatement: { "1a": 400000, "9": 40000 },
       netIncomePerBooks: 360000,
@@ -199,8 +199,10 @@ describe("Form 8865 statements", () => {
       ok: true,
       value: true,
     });
-    expect(run.field(SCHEDULE_L_14_END)?.result).toMatchObject({ ok: false, unsupported: true });
+    expect(run.field(SCHEDULE_L_14_END)?.result.ok).toBe(false);
+    expect(run.field(SCHEDULE_L_14_END)?.result).not.toMatchObject({ unsupported: true });
     expect(run.field("4.sched_m1.1_net_income_per_books")?.result.ok).toBe(true);
+    expect(run.form(FORM)?.missingInputs).toContain(STATEMENTS_KEY);
   });
 });
 
@@ -456,7 +458,7 @@ describe("Form 8865 copies and gaps", () => {
     });
   });
 
-  it("non-exempt Category 1 filer omitting capitalAccounts emits unsupported on Schedule M-2 (8865-F36)", () => {
+  it("a non-exempt Category 1 filer omitting capitalAccounts leaves Schedule M-2 waiting and is asked (8865-F36)", () => {
     const noCapitalAccounts: ForeignPartnershipStatementsFactValue = {
       incomeStatement: { "1a": 400000, "9": 40000 },
       balanceSheet: { end: { "1": 1200000, "21": 1200000 } },
@@ -467,13 +469,33 @@ describe("Form 8865 copies and gaps", () => {
       ok: true,
       value: true,
     });
-    expect(run.field("4.sched_m2.1_balance_beginning")?.result).toMatchObject({
-      ok: false,
-      unsupported: true,
+    for (const id of ["4.sched_m2.1_balance_beginning", "4.sched_m2.3_net_income_per_books"]) {
+      expect(run.field(id)?.result.ok).toBe(false);
+      expect(run.field(id)?.result).not.toMatchObject({ unsupported: true });
+    }
+    expect(run.field(SCHEDULE_L_14_END)?.result.ok).toBe(true);
+    expect(run.form(FORM)?.missingInputs).toContain(STATEMENTS_KEY);
+  });
+
+  it("a non-exempt Category 1 filer omitting the year-end balance sheet leaves Schedule L waiting and is asked (8865-F36)", () => {
+    const noBalanceSheet: ForeignPartnershipStatementsFactValue = {
+      incomeStatement: { "1a": 400000, "9": 40000 },
+      netIncomePerBooks: 360000,
+      capitalAccounts: { beginning: 650000 },
+    };
+    const run = evaluate([...otherFacts, template, statementsOf("montebrisa", noBalanceSheet)]);
+    expect(run.field("1.line.11_small_partnership_no")?.result).toMatchObject({
+      ok: true,
+      value: true,
     });
-    expect(run.field("4.sched_m2.3_net_income_per_books")?.result).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
+    expect(run.field(SCHEDULE_L_14_END)?.result.ok).toBe(false);
+    expect(run.field(SCHEDULE_L_14_END)?.result).not.toMatchObject({ unsupported: true });
+    expect(run.field("4.sched_m2.1_balance_beginning")?.result.ok).toBe(true);
+    expect(run.form(FORM)?.missingInputs).toContain(STATEMENTS_KEY);
+  });
+
+  it("statements with the balance sheet and capital accounts ask nothing more (8865-F36)", () => {
+    const run = evaluate(base.facts);
+    expect(run.form(FORM)?.missingInputs).not.toContain(STATEMENTS_KEY);
   });
 });

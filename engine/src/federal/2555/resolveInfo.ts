@@ -24,8 +24,44 @@ interface Sorted {
   waiting: string[];
 }
 
-const JOINT_HOUSING_COMMUTING_GAP =
-  "Both spouses on a joint return claim Part VI housing expenses without confirming separate foreign households outside reasonable commuting distance: under 26 CFR section 1.911-5(a)(3)(ii) and Form 2555 line 28 instructions (irs-2555-inst-2025::sec::line-28::b04), both spouses may claim housing expenses only if their tax homes and households were not within reasonable commuting distance of each other.";
+/*
+ * Married couples who both claim housing on a joint return
+ * (irs-2555-inst-2025::sec::line-28::b03, b04; cfr-26-2025::sec::s1.911-5::a-3-i,
+ * a-3-ii). Living together, they "may figure [their] housing amounts jointly
+ * or separately"; separately, "each spouse must figure the housing amounts
+ * separately using such spouse's respective base housing amount", with the
+ * expenses allocated "so long as there's no duplication". Living apart, "you
+ * each can claim qualified expenses for your own household only if" neither
+ * tax home, nor either household, was within a reasonable commuting distance
+ * of the other spouse's tax home; "Otherwise, only one spouse can claim".
+ * Each spouse's housing answers householdWithSpouse. Both claim, each with
+ * their own Part VI, when both say "same_household" or both say
+ * "apart_beyond_commuting". Otherwise Parts V to IX of both wait: for a
+ * missing answer the fact is asked; for answers that disagree, or for
+ * "apart_within_commuting" (one spouse must drop the housing), both facts are
+ * asked again. A joint figure is one spouse stating all the housing.
+ */
+const BOTH_MAY_CLAIM = new Set(["same_household", "apart_beyond_commuting"]);
+
+function jointHousingWaits(filers: Form2555Filer[]): string[] {
+  const housing = filers.filter((filer) => filer.answers.housing !== undefined);
+  if (housing.length < 2) return [];
+  const answers = housing.map((filer) => filer.answers.housing?.householdWithSpouse);
+  const unanswered = housing.filter((_, index) => answers[index] === undefined);
+  if (unanswered.length > 0) return unanswered.map((filer) => filer.key);
+  const agreed = new Set(answers).size === 1 && BOTH_MAY_CLAIM.has(answers[0]!);
+  return agreed ? [] : housing.map((filer) => filer.key);
+}
+
+/* Parts V to IX of each housing filer wait, and the keys are asked. */
+function withJointHousing(sorted: Sorted): Sorted {
+  const asked = jointHousingWaits(sorted.filers);
+  if (asked.length === 0) return sorted;
+  const filers = sorted.filers.map((filer) =>
+    filer.answers.housing === undefined ? filer : { ...filer, exclusion: undefined },
+  );
+  return { filers, waiting: [...sorted.waiting, ...asked] };
+}
 
 /* Each fact that claims an exclusion: a filer when the person qualifies or the engine cannot tell why not. */
 function sortFacts(facts: ForeignEarnedIncomeFact[], joint: boolean): Sorted {
@@ -44,21 +80,7 @@ function sortFacts(facts: ForeignEarnedIncomeFact[], joint: boolean): Sorted {
       }
     }
   }
-  if (joint) {
-    const housingFilers = sorted.filers.filter((filer) => filer.answers.housing !== undefined);
-    if (
-      housingFilers.length > 1 &&
-      !housingFilers.every(
-        (filer) => filer.answers.housing?.separateHouseholdOutsideCommutingDistance === true,
-      )
-    ) {
-      sorted.filers = sorted.filers.map((filer) =>
-        filer.answers.housing === undefined
-          ? filer
-          : { ...filer, exclusionGap: filer.exclusionGap ?? JOINT_HOUSING_COMMUTING_GAP },
-      );
-    }
-  }
+  if (joint) return withJointHousing(sorted);
   return sorted;
 }
 

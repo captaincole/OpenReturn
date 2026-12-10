@@ -11,7 +11,7 @@ import { unsupported } from "../../types.js";
 import { fromStatements, type Binding, type Value } from "./access.js";
 import type { ScheduleLGrossLine, ScheduleLNetLine } from "./balanceSheet.js";
 import type { SchedulesCompleted } from "./categories.js";
-import type { Form8865Statements } from "./copy.js";
+import type { Form8865Copy, Form8865Statements } from "./copy.js";
 import { SMALL_PARTNERSHIP_UNKNOWN } from "./lines.js";
 import type { ScheduleM1Lines, ScheduleM2Lines } from "./reconciliation.js";
 
@@ -24,13 +24,20 @@ const onBooksSchedules = (completes: SchedulesCompleted, statements: Form8865Sta
   completes.booksSchedules && statements.smallPartnership !== true;
 const onScheduleM = (completes: SchedulesCompleted) => completes.scheduleM;
 
-const NO_BALANCE_SHEET =
-  "Schedule L: a Category 1 filer completes the balance sheets, and the statements state no " +
-  "end-of-year balance sheet.";
-
-const NO_CAPITAL_ACCOUNTS =
-  "Schedule M-2: a Category 1 filer completes the analysis of partners' capital accounts " +
-  "(irs-8865-inst-2025::sec::schedule-m-2-analysis-of-partners::b01), and the statements state no capital accounts.";
+/*
+ * Schedules L and M-2 of a Category 1 filer whose item H11 is "No": "Only
+ * Category 1 filers are required to complete Form 8865, Schedule L" and
+ * "Schedule M-2. If you answered 'Yes' to item H11 ... you don't have to"
+ * (irs-8865-inst-2025::sec::schedule-k-3::b01, schedule-m-2-analysis-of-partners::b01).
+ * Statements that state no end-of-year balance sheet, or no capital accounts,
+ * leave the schedule blank: it waits, and the resolver asks for the
+ * statements fact again (booksStatementsWait).
+ */
+export const booksStatementsWait = (copy: Form8865Copy): boolean => {
+  const statements = copy.statements;
+  if (statements === undefined || !onBooksSchedules(copy.completes, statements)) return false;
+  return !statements.balanceSheetStated || statements.scheduleM2 === undefined;
+};
 
 /* A field of Schedules L, M-1 or M-2, with item H11 answered. */
 const booksField =
@@ -75,9 +82,7 @@ const scheduleLField = (line: string, column: string): string =>
 const balanceSheetField = (pick: (statements: Form8865Statements) => number | undefined) =>
   fromStatements(
     onBooksSchedules,
-    booksField((statements) =>
-      statements.balanceSheetStated ? pick(statements) : unsupported(NO_BALANCE_SHEET),
-    ),
+    booksField((statements) => (statements.balanceSheetStated ? pick(statements) : undefined)),
     true,
   );
 
@@ -151,14 +156,12 @@ const scheduleM1: Record<string, Binding> = {
   "4.sched_m1.9_income_loss": m1((lines) => lines.line9),
 };
 
-/* Schedule M-2 is unsupported when a non-exempt Category 1 filer's statements state no capital accounts. */
+/* Schedule M-2 waits while the statements state no capital accounts (booksStatementsWait). */
 const m2 = (pick: (lines: ScheduleM2Lines) => Value, isAmount = true): Binding =>
   fromStatements(
     onBooksSchedules,
     booksField((statements) =>
-      statements.scheduleM2 === undefined
-        ? unsupported(NO_CAPITAL_ACCOUNTS)
-        : pick(statements.scheduleM2),
+      statements.scheduleM2 === undefined ? undefined : pick(statements.scheduleM2),
     ),
     isAmount,
   );

@@ -45,19 +45,18 @@ export interface DepletionLines {
   line8?: number;
   line10: number;
   line12: number;
-  line14: number;
+  /* Lines 14, 15b and 16b wait while timber is lost with no stated decrease in FMV. */
+  line14?: number;
   line15a: number;
-  line15b: number;
+  line15b?: number;
   line16a: number;
-  line16b: number;
+  line16b?: number;
 }
 
 export const DEPLETION_NO_QUANTITY =
   "Part II line 7 has no quantity, so line 8 (line 7b ÷ line 7a) has no rate for the timber cut, sold or lost.";
 export const DEPLETION_TOO_MUCH =
   "Part II lines 9, 11 and 13 take out more timber than line 7 holds; check the quantities of the account.";
-export const DEPLETION_NO_FMV_DECREASE =
-  "Part II line 13 reports timber lost by casualty, so line 14 requires the decrease in the block's fair market value (casualtyFmvDecrease) to compute the loss (irs-t-timber-inst-2025::sec::lines-1-through-6::b01; 26 CFR 1.165-7(b)(1)).";
 
 /*
  * Lines 10, 12 and 14 before the cap: a quantity times line 8. The engine
@@ -82,15 +81,24 @@ const basisOf = (line7b: number, line7a: number, quantity: number): number =>
  * the decrease in FMV and the adjusted basis); the face states only the case of
  * a larger decrease.
  *
- * When timber is lost (line 13 > 0) with no stated decrease in FMV,
- * depletionLines() returns DEPLETION_NO_FMV_DECREASE instead of falling back to
- * the standard depletion basis (QUESTIONS.md, question 14). The block basis left
- * is line 7b less lines 10 and 12.
+ * When timber is lost (line 13 > 0) with no stated decrease in FMV, line 14
+ * has no amount to take: depletionLines() leaves lines 14, 15b and 16b blank,
+ * and the resolver asks for the account's casualtyFmvDecrease (QUESTIONS.md,
+ * question 14). The block basis left is line 7b less lines 10 and 12.
  */
 export function line14(fmvDecrease: number | undefined, basisLeft: number): number {
   if (fmvDecrease === undefined) return 0;
   return Math.min(roundDollars(fmvDecrease), atLeast(0, basisLeft));
 }
+
+/*
+ * Timber lost (line 13) with no stated decrease in the block's FMV: line 14
+ * waits for it. "The casualty loss limitation is determined by the decrease in
+ * fair market value (FMV) of the Single Identifiable Property (block) before
+ * and after the casualty event" (irs-t-timber-inst-2025::sec::lines-1-through-6::b01).
+ */
+export const waitsForFmvDecrease = (inputs: Pick<DepletionInputs, "lost" | "fmvDecrease">) =>
+  (inputs.lost ?? 0) > 0 && inputs.fmvDecrease === undefined;
 
 /*
  * DECISION (2026-11-29, by the author, t-timber-2): line 10 is the depletion of
@@ -125,15 +133,14 @@ export function depletionLines(inputs: DepletionInputs): DepletionLines | string
   const removed = sum(inputs.cut, inputs.disposed, inputs.lost);
   if (removed > 0 && line7a <= 0) return DEPLETION_NO_QUANTITY;
   if (removed > line7a) return DEPLETION_TOO_MUCH;
-  if ((inputs.lost ?? 0) > 0 && inputs.fmvDecrease === undefined) {
-    return DEPLETION_NO_FMV_DECREASE;
-  }
   // Line 10: "Multiply line 8 by line 9"; line 12: "Multiply line 8 by line 11".
   const line10 = basisOf(line7b, line7a, inputs.cut ?? 0);
   const line12 = basisOf(line7b, line7a, inputs.disposed ?? 0);
-  const loss = line14(inputs.fmvDecrease, line7b - line10 - line12);
+  const loss = waitsForFmvDecrease(inputs)
+    ? undefined
+    : line14(inputs.fmvDecrease, line7b - line10 - line12);
   const line15a = removed;
-  const line15b = line10 + line12 + loss;
+  const line15b = loss === undefined ? undefined : line10 + line12 + loss;
   return {
     line2a: inputs.priorQuantity,
     line2b,
@@ -146,7 +153,7 @@ export function depletionLines(inputs: DepletionInputs): DepletionLines | string
     line15a,
     line15b,
     line16a: line7a - line15a,
-    line16b: line7b - line15b,
+    line16b: line15b === undefined ? undefined : line7b - line15b,
   };
 }
 

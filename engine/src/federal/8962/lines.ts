@@ -39,8 +39,6 @@ const UNPAID_PREMIUM =
   "A -0- enrollment premium on Form 1095-A needs to know whether the premium was paid by the return's due date, which the engine does not ask.";
 const QSEHRA_NOT_MODELED =
   "W-2 box 12 code FF reports a QSEHRA permitted benefit: column (e) depends on whether the QSEHRA is affordable for each month and must be reduced by any unaffordable monthly benefit (Pub. 974), which the engine does not model.";
-const STARTED_AFTER_FIRST_OF_MONTH =
-  "Form 1095-A shows coverage starting after the 1st of the month: no PTC is allowed for that month unless a birth, adoption, foster placement, or court-order exception applies (26 CFR 1.36B-3(c)), which the engine does not ask.";
 
 function isFullyClaimable(info: Info): boolean {
   return info.filingStatus === "married_filing_jointly"
@@ -132,34 +130,58 @@ interface RowSpec {
 }
 
 /*
+ * A month whose Form 1095-A coverage began after the 1st. "To qualify for a
+ * monthly credit amount, at least one individual in your tax family must be
+ * enrolled in a qualified health plan on the first day of that month"; an
+ * enrollment "effective on the date of the individual's birth, adoption, or
+ * placement for adoption or in foster care, or on the effective date of a court
+ * order" counts as of the 1st (irs-8962-inst-2025::sec::terms-you-may-need-to-know::b04,
+ * b05; cfr-26-2025::sec::s1.36b-3::c-1, c-2). The stated answer
+ * (PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate) decides: true, the month is a
+ * coverage month as Form 1095-A reports it; false, it is not, and columns (a)
+ * and (b) take -0-, as the instructions enter for the other month with no
+ * monthly credit amount (lines-12-through-23-monthly-calculation::b02, b05),
+ * so column (e) is 0 (QUESTIONS.md); missing, columns (a), (b) and (e) wait.
+ */
+type LateStart = "waits" | "not_coverage" | undefined;
+
+function lateStartOf(spec: RowSpec, row: Row | undefined, info: Info): LateStart {
+  if (!spec.startedAfterFirst(info)) return undefined;
+  const effectiveSlcsp = spec.slcspOverride(info) ?? row?.slcspPremium;
+  if ((row?.enrollmentPremium ?? 0) <= 0 || (effectiveSlcsp ?? 0) <= 0) return undefined;
+  if (info.ptcEnrolledOnEventDate === true) return undefined;
+  return info.ptcEnrolledOnEventDate === false ? "not_coverage" : "waits";
+}
+
+/* Column (a) or (b): blank while the answer waits, -0- when the month is not a coverage month. */
+const zeroWhenNotCoverage =
+  (late: (form: Form, info: Info) => LateStart, column: Fn): Fn =>
+  (form, info) => {
+    const state = late(form, info);
+    if (state === "waits") return undefined;
+    return state === "not_coverage" ? 0 : column(form, info);
+  };
+
+/*
  * Columns (a)–(f) of line 11 or one of lines 12–23. Not an applicable
- * taxpayer: only (f). Not-lawfully-present entries are not modeled; QSEHRA and
- * after-the-1st start dates return unsupported on the affected columns.
+ * taxpayer: only (f). Not-lawfully-present entries are not modeled; QSEHRA
+ * returns unsupported on column (e).
  */
 function columnBindings(spec: RowSpec): Record<string, Fn> {
   const key = `0.line.${spec.line}_col_`;
   const taking = (form: Form, info: Info) =>
     isApplicableTaxpayer(info) === true ? spec.row(form, info) : undefined;
-  const afterFirst = (form: Form, info: Info) => {
-    if (!spec.startedAfterFirst(info)) return false;
-    const amounts = taking(form, info);
-    const effectiveSlcsp = spec.slcspOverride(info) ?? amounts?.slcspPremium;
-    return (amounts?.enrollmentPremium ?? 0) > 0 && (effectiveSlcsp ?? 0) > 0;
-  };
+  const late = (form: Form, info: Info) => lateStartOf(spec, taking(form, info), info);
   return {
-    [`${key}a`]: (form, info) =>
-      afterFirst(form, info)
-        ? unsupported(STARTED_AFTER_FIRST_OF_MONTH)
-        : columnA(taking(form, info)),
-    [`${key}b`]: (form, info) =>
-      afterFirst(form, info)
-        ? unsupported(STARTED_AFTER_FIRST_OF_MONTH)
-        : columnB({
-            row: taking(form, info),
-            statementCount: spec.statementCount(info),
-            slcspOverride: spec.slcspOverride(info),
-            noAptcNeedsSlcsp: spec.noAptcNeedsSlcsp(form, info),
-          }),
+    [`${key}a`]: zeroWhenNotCoverage(late, (form, info) => columnA(taking(form, info))),
+    [`${key}b`]: zeroWhenNotCoverage(late, (form, info) =>
+      columnB({
+        row: taking(form, info),
+        statementCount: spec.statementCount(info),
+        slcspOverride: spec.slcspOverride(info),
+        noAptcNeedsSlcsp: spec.noAptcNeedsSlcsp(form, info),
+      }),
+    ),
     [`${key}c`]: (form, info) =>
       rowShowsCoverage(taking(form, info)) ? numberOrBlank(form[spec.contribution]) : undefined,
     [`${key}d`]: (form) => {
@@ -170,7 +192,7 @@ function columnBindings(spec: RowSpec): Record<string, Fn> {
         : atLeast(0, slcsp - contributed);
     },
     [`${key}e`]: (form, info) => {
-      if (afterFirst(form, info)) return unsupported(STARTED_AFTER_FIRST_OF_MONTH);
+      if (late(form, info) === "waits") return undefined;
       const premiums = numberOrBlank(form[`${key}a`]);
       const maximum = numberOrBlank(form[`${key}d`]);
       if (premiums === undefined || maximum === undefined) return undefined;

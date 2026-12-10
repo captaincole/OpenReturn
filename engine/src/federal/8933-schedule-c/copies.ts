@@ -11,30 +11,14 @@
 import type { EorOperatorFactValue } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
-import {
-  gapCells,
-  monthYear,
-  usDate,
-  withPrefix,
-  yesNo,
-  type Cells,
-  type FormCopy,
-} from "../8933/cells.js";
-import {
-  eorOperatorGap,
-  eorOperatorWaits,
-  filedOperatorFacts,
-  hasNegativeStorageDelivery,
-  NEGATIVE_STORED_RECAPTURE_GAP,
-} from "../8933/certifications.js";
-import { recaptureEvents } from "../8933/recapture.js";
+import { monthYear, usDate, withPrefix, yesNo, type Cells, type FormCopy } from "../8933/cells.js";
+import { eorOperatorGap, eorOperatorWaits, filedOperatorFacts } from "../8933/certifications.js";
 import {
   OWNER_ROWS,
   siteOwnerRows,
   SUPPLIER_COLUMNS,
   supplierGridCells,
   totalRowKeys,
-  usedTotalKeys,
   type GridKeys,
 } from "../8933/supplierGrid.js";
 
@@ -81,7 +65,7 @@ function storageCells(value: EorOperatorFactValue): Cells {
   };
 }
 
-function scheduleCCells(inputs: ResolverInputs, value: EorOperatorFactValue): Cells {
+function scheduleCCells(value: EorOperatorFactValue): Cells {
   const section43 = value.section43;
   const project: Cells = {
     "2_eor_project_name_location": value.nameAndLocation,
@@ -102,22 +86,11 @@ function scheduleCCells(inputs: ResolverInputs, value: EorOperatorFactValue): Ce
     value.owners,
   );
   const certGap = eorOperatorGap(value);
-  const negativeGap =
-    hasNegativeStorageDelivery(value.owners) && recaptureEvents(inputs).length === 0
-      ? NEGATIVE_STORED_RECAPTURE_GAP
-      : undefined;
+  // A negative stored total prints as certified; Form 8933 asks for the recapture (certifications.ts).
   if (certGap !== undefined) {
     for (const key of totalRowKeys(SCHEDULE_C_GRID)) {
       if (typeof grid[key] !== "object") grid[key] = unsupported(certGap);
     }
-  } else if (negativeGap !== undefined) {
-    Object.assign(
-      grid,
-      gapCells(
-        usedTotalKeys(SCHEDULE_C_GRID, value.owners, (delivery) => delivery.used < 0),
-        unsupported(negativeGap),
-      ),
-    );
   }
   return {
     ...siteOwnerRows(`${PAGE_1}1_`, "eor_project_owner", value.owners),
@@ -132,7 +105,7 @@ function scheduleCCells(inputs: ResolverInputs, value: EorOperatorFactValue): Ce
 export function scheduleCCopies(inputs: ResolverInputs): FormCopy[] {
   return filedOperatorFacts(inputs).flatMap(({ key, value }) =>
     value.site === "enhanced_oil_recovery"
-      ? [{ key, cells: scheduleCCells(inputs, value), waiting: eorOperatorWaits(value) }]
+      ? [{ key, cells: scheduleCCells(value), waiting: eorOperatorWaits(value) }]
       : [],
   );
 }

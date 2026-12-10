@@ -25,6 +25,37 @@ const TAX_YEAR_START = "2025-01-01";
 const TAX_YEAR_END = "2025-12-31";
 
 /*
+ * An electricity generating facility is a qualified facility only if, "for any
+ * carbon capture equipment for the applicable electric generating unit at such
+ * facility, [it] has a capture design capacity of not less than 75% of the
+ * baseline carbon oxide production of such unit"
+ * (irs-8933-inst-2025::sec::how-to-figure-the-credit::b13; usc-26-2025::sec::s45q::d,
+ * (d)(2)(B)(ii)). No line of the form asks it, so the facility fact states it
+ * (meets75PercentCaptureDesignCapacity). A DAC facility and any other
+ * facility that is not electricity generating have no such test.
+ */
+const hasDesignCapacityTest = (facility: CarbonOxideFacilityFactValue): boolean =>
+  !facility.directAirCapture && facility.industrial?.electricityGenerating === true;
+
+/* The facility's credit lines wait while an electricity generating facility does not state the 75% test. */
+export const waitsForCaptureDesign = (facility: CarbonOxideFacilityFactValue): boolean =>
+  hasDesignCapacityTest(facility) &&
+  facility.industrial?.meets75PercentCaptureDesignCapacity === undefined;
+
+const failsCaptureDesign = (facility: CarbonOxideFacilityFactValue): boolean =>
+  hasDesignCapacityTest(facility) &&
+  facility.industrial?.meets75PercentCaptureDesignCapacity === false;
+
+/*
+ * A facility that fails the test is not a qualified facility, so no credit is
+ * allowed for it. The instructions print no lines for such a facility, so its
+ * credit lines are a named gap, as for the other qualification tests
+ * (QUESTIONS.md, Should-we item 4).
+ */
+const BELOW_75_PERCENT_GAP =
+  "The electricity generating facility's carbon capture equipment has a capture design capacity below 75% of the unit's baseline carbon oxide production, so it is not a qualified facility and no credit is allowed for it (IRC § 45Q(d)(2)(B)(ii); irs-8933-inst-2025::sec::how-to-figure-the-credit::b13); the instructions print no lines for a facility that does not qualify.";
+
+/*
  * The gap of a facility that fails its capture minimum, 75% design-capacity
  * test, or section 45Q(f)(6) 500,000-ton requirement. Line 15's aggregation of
  * several facilities meets the standard threshold together
@@ -36,13 +67,7 @@ export function captureMinimumGap(facility: CarbonOxideFacilityFactValue): strin
   if (facility.section45QF6Election && facility.captured.total < F6_CAPTURE_MINIMUM) {
     return `The section 45Q(f)(6) election requires the applicable facility to capture not less than ${F6_CAPTURE_MINIMUM} metric tons of qualified carbon oxide during the tax year (IRC § 45Q(f)(6)(A); irs-8933-inst-2025::sec::section-45q-f-6-election::b01), and this facility captured ${facility.captured.total} metric tons.`;
   }
-  if (
-    !facility.directAirCapture &&
-    facility.industrial?.electricityGenerating === true &&
-    facility.industrial.meets75PercentCaptureDesignCapacity !== true
-  ) {
-    return "An electricity generating facility must confirm that its carbon capture equipment has a capture design capacity of not less than 75% of baseline carbon oxide production (IRC § 45Q(d)(2)(B)(ii); irs-8933-inst-2025::sec::how-to-figure-the-credit::b13).";
-  }
+  if (failsCaptureDesign(facility)) return BELOW_75_PERCENT_GAP;
   if (facility.industrial?.aggregated === true) return undefined;
   const minimum = facility.directAirCapture
     ? CAPTURE_MINIMUM.directAirCapture

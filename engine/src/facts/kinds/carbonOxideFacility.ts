@@ -43,7 +43,9 @@ export interface CarbonOxideIndustrialFacility {
    * IRC § 45Q(d)(2)(B)(ii): for an electricity generating facility, the carbon
    * capture equipment for the applicable electric generating unit has a capture
    * design capacity of not less than 75% of the baseline carbon oxide
-   * production of the unit.
+   * production of the unit. Required when electricityGenerating is true: Form
+   * 8933's credit lines wait without it, and false means the facility does
+   * not qualify (federal/8933/qualification.ts).
    */
   meets75PercentCaptureDesignCapacity?: boolean;
   /* Line 11: the nature of a facility that is neither electricity generating nor DAC ("ethanol production"). */

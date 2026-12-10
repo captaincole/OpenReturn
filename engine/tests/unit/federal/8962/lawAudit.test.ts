@@ -443,30 +443,60 @@ describe("8962-F5: Claimable as another's dependent", () => {
   });
 });
 
-describe("8962-F6: First-day-of-month coverage start date guard", () => {
-  it("guards March col (a)/(b)/(e) when coverage starts March 15 while computing April normally", () => {
-    const months = Array.from({ length: 12 }, (_, index) =>
-      index >= 2 ? { enrollmentPremium: 300, slcspPremium: 400, advancePayment: 200 } : {},
-    );
-    const run = buildReturn({
+describe("8962-F6: coverage that began after the 1st of a month (26 CFR 1.36B-3(c)(1), (2))", () => {
+  const MARCH_ONWARD = Array.from({ length: 12 }, (_, index) =>
+    index >= 2 ? { enrollmentPremium: 300, slcspPremium: 400, advancePayment: 200 } : {},
+  );
+  const MARCH_15 = {
+    policyStartDate: "03/15/2025",
+    coveredIndividuals: [{ name: "Madison Gray", startDate: "03/15/2025" }],
+  };
+  const eventDate = (value: boolean) =>
+    extraFact("health_coverage", PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate, value);
+  const missing = (run: ReturnType<typeof buildReturn>) =>
+    run.result.forms.get("form-8962")?.missingInputs ?? [];
+  const march = (answer?: boolean) =>
+    buildReturn({
       wages: 30_000,
-      monthly: months,
-      coverage: {
-        policyStartDate: "03/15/2025",
-        coveredIndividuals: [{ name: "Madison Gray", startDate: "03/15/2025" }],
-      },
+      monthly: MARCH_ONWARD,
+      coverage: MARCH_15,
+      extraFacts: answer === undefined ? [] : [eventDate(answer)],
     });
-    expect(run.isUnsupported("form-8962", f8962("14_col_a"))).toBe(true);
-    expect(run.isUnsupported("form-8962", f8962("14_col_b"))).toBe(true);
-    expect(run.isUnsupported("form-8962", f8962("14_col_e"))).toBe(true);
+
+  it("without the event-date answer, March columns (a), (b) and (e) wait and the answer is asked", () => {
+    const run = march();
+    for (const column of ["14_col_a", "14_col_b", "14_col_e"]) {
+      expect(run.value("form-8962", f8962(column))).toBeUndefined();
+      expect(run.isUnsupported("form-8962", f8962(column))).toBe(false);
+    }
     expect(run.value("form-8962", f8962("14_col_f"))).toBe(200);
-    expect(run.value("form-8962", f8962("15_col_a"))).toBe(300);
-    expect(run.value("form-8962", f8962("15_col_b"))).toBe(400);
     expect(run.value("form-8962", f8962("15_col_e"))).toBe(300);
-    expect(run.isBehindGap("form-8962", f8962("24_total_ptc"))).toBe(true);
+    expect(run.value("form-8962", f8962("24_total_ptc"))).toBeUndefined();
+    expect(missing(run)).toContain(PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate);
   });
 
-  it("sets Line 10 No and guards January when coverage starts Jan 15 across all 12 months", () => {
+  it("enrollment effective on a birth, adoption, foster placement or court-order date: March is a coverage month", () => {
+    const run = march(true);
+    expect(run.value("form-8962", f8962("14_col_a"))).toBe(300);
+    expect(run.value("form-8962", f8962("14_col_b"))).toBe(400);
+    expect(run.value("form-8962", f8962("14_col_e"))).toBe(
+      run.value("form-8962", f8962("15_col_e")),
+    );
+    expect(missing(run)).not.toContain(PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate);
+  });
+
+  it("any other mid-month start: March is not a coverage month, -0- in (a) and (b), no credit in (e)", () => {
+    const run = march(false);
+    expect(run.value("form-8962", f8962("14_col_a"))).toBe(0);
+    expect(run.value("form-8962", f8962("14_col_b"))).toBe(0);
+    expect(run.value("form-8962", f8962("14_col_d"))).toBe(0);
+    expect(run.value("form-8962", f8962("14_col_e"))).toBe(0);
+    expect(run.value("form-8962", f8962("14_col_f"))).toBe(200);
+    const april = run.value("form-8962", f8962("15_col_e")) as number;
+    expect(run.value("form-8962", f8962("24_total_ptc"))).toBe(april * 9);
+  });
+
+  it("a January 15 start sets line 10 No and January waits for the answer", () => {
     const run = buildReturn({
       wages: 30_000,
       advancePayment: 200,
@@ -476,13 +506,12 @@ describe("8962-F6: First-day-of-month coverage start date guard", () => {
       },
     });
     expect(run.value("form-8962", f8962("10_use_annual_calc_no"))).toBe(true);
-    expect(run.isUnsupported("form-8962", f8962("12_col_a"))).toBe(true);
-    expect(run.isUnsupported("form-8962", f8962("12_col_b"))).toBe(true);
-    expect(run.isUnsupported("form-8962", f8962("12_col_e"))).toBe(true);
+    expect(run.value("form-8962", f8962("12_col_a"))).toBeUndefined();
     expect(run.value("form-8962", f8962("13_col_a"))).toBe(650);
+    expect(missing(run)).toContain(PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate);
   });
 
-  it("ignores undated records and does not guard non-applicable MFS filers", () => {
+  it("ignores undated records, and does not ask a non-applicable MFS filer", () => {
     const undated = buildReturn({
       wages: 25_000,
       advancePayment: 500,
@@ -504,6 +533,7 @@ describe("8962-F6: First-day-of-month coverage start date guard", () => {
     });
     expect(mfs.value("form-8962", f8962("24_total_ptc"))).toBe(0);
     expect(mfs.value("form-8962", f8962("29_excess_advance_ptc_repayment"))).toBe(1950);
+    expect(missing(mfs)).not.toContain(PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate);
   });
 });
 
