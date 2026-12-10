@@ -22,4 +22,8 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     /^retirement\.plan_rollover\.[^.]+\.[^.]+$/,
     "the part of an employer plan's 1099-R rolled over within 60 days (line 5b, federal/1040/pensionRows.ts); Cade records it only when the filer rolled money over, and none means none",
   ],
+  [
+    /^identity\.(spouse\.)?ssn_not_valid_for_employment$/,
+    "a filer's SSN not valid for employment or issued after the due date (line 27a, the earned income credit); with no answer the SSN counts as valid, as before the answer existed (facts/kinds/workValidSsn.ts, facts-2)",
+  ],
 ];

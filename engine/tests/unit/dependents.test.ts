@@ -272,6 +272,34 @@ describe("the filers' own numbers", () => {
 });
 
 /*
+ * facts-2: an SSN not valid for employment or issued after the due date is not
+ * the valid SSN the child tax credit needs (section 24(h)(7)), but it is still
+ * a number for the credit for other dependents (section 24(h)(4)(C)).
+ */
+describe("an SSN not valid for employment", () => {
+  it("the taxpayer's: the credit for other dependents; with no answer, the child tax credit", () => {
+    expect(dependentCredit(niece, 2025, { ...filer, ssnNotValid: true })).toBe("other_dependents");
+    expect(dependentCredit(niece, 2025, { ...filer, ssnNotValid: false })).toBe("child_tax_credit");
+  });
+
+  it("on a joint return the spouse's valid SSN is enough, and the other one waits for its ITIN answer", () => {
+    const joint = { ...filer, joint: true, spouseDob: "01/01/1986", ssnNotValid: true };
+    expect(dependentCredit(niece, 2025, { ...joint, spouseSsn: "400-00-0002" })).toBe(
+      "child_tax_credit",
+    );
+    expect(
+      dependentCredit(niece, 2025, { ...joint, spouseSsn: "400-00-0002", spouseSsnNotValid: true }),
+    ).toBe("other_dependents");
+    expect(dependentCredit(niece, 2025, { ...joint, spouseSsn: "913-70-1234" })).toBeUndefined();
+  });
+
+  it("the child's: the credit for other dependents", () => {
+    const child = { ...niece, relationship: "Daughter", ssnNotValidForEmployment: true };
+    expect(dependentCredit(child, 2025, filer)).toBe("other_dependents");
+  });
+});
+
+/*
  * 1040-F9: "Under age 19 at the end of 2025 and younger than you (or your
  * spouse if filing jointly)" (irs-1040-inst-2025::sec::who-qualifies-as-your::b02;
  * usc-26-2025::sec::s152::c-3). A 15-year-old who claims a 16-year-old brother

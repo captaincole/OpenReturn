@@ -8,6 +8,7 @@
 
 import {
   ageAtYearEnd,
+  hasWorkValidSsn,
   type TrumpAccountAddress,
   type TrumpAccountElectionFactValue,
   type TrumpAccountElector,
@@ -67,6 +68,8 @@ export interface Form4547Child {
    */
   detailsRecorded: boolean;
   ssn?: SSN;
+  /* The child's answer: the SSN is not valid for employment, or was issued late (facts-2). */
+  ssnNotValidForEmployment?: boolean;
   /* MM/DD/YYYY, as the dependent fact holds it. */
   dob?: string;
   relationship?: string;
@@ -85,8 +88,8 @@ export function birthYear(dob: string | undefined): number | undefined {
  * A child can have an initial Trump account when the child "Is under age 18
  * at the end of the year in which the election was made" and "Has a valid
  * social security number issued before the election is made"
- * (irs-4547-inst-2025::sec::account-beneficiary::b01). The dependent's SSN is
- * one valid for employment (facts/kinds/dependents.ts). Undefined while the
+ * (irs-4547-inst-2025::sec::account-beneficiary::b01). The SSN counts unless
+ * its answer marks it not valid (hasSsn, facts-2). Undefined while the
  * date of birth or the child's details are missing.
  */
 export function accountEligible(child: Form4547Child): boolean | undefined {
@@ -102,9 +105,21 @@ export function accountEligible(child: Form4547Child): boolean | undefined {
  * "Has a valid social security number issued before the election is made"
  * (irs-4547-inst-2025::sec::account-beneficiary::b01). Recorded details with no
  * SSN mean no SSN; no details yet means the answer is not known, so it waits.
+ * "A valid SSN for purposes of Form 4547 is one that is valid for employment
+ * and that is issued by the Social Security Administration (SSA) before the
+ * Trump account election is made" (the same block; section 6434(e)): an SSN
+ * the child's answer marks not valid does not count (facts-2).
+ *
+ * DECISION (2026-12-10, by the author, 4547-3): the answer says the SSN is not
+ * valid for employment "or was issued after the due date of the return"
+ * (facts-2); Form 4547 asks for one "issued ... before the Trump account
+ * election is made" (account-beneficiary::b01). The engine reads the answer
+ * as no valid SSN for the election too: the form files with the return, so
+ * its election is made by the due date, and a number issued after that date
+ * was not issued before it.
  */
 function hasSsn(child: Form4547Child): boolean | undefined {
-  if (child.ssn !== undefined) return true;
+  if (child.ssn !== undefined) return hasWorkValidSsn(child);
   return child.detailsRecorded ? false : undefined;
 }
 

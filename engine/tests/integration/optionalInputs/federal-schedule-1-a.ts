@@ -9,4 +9,8 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     /^qualified_overtime\.[^.]+$/,
     "each fact is a whole payor's qualified overtime (Schedule 1-A line 14b); whether one exists is Cade's question",
   ],
+  [
+    /^identity\.(spouse\.)?ssn_not_valid_for_employment$/,
+    "a filer's SSN not valid for employment or issued after the due date (Parts II, III and V); with no answer the SSN counts as valid, as before the answer existed (facts/kinds/workValidSsn.ts, facts-2)",
+  ],
 ];

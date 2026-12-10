@@ -32,10 +32,11 @@ Each item is a place where the form and the instructions do not settle a rule. T
 - Tips on a W-2 (box 7 or 8) or a tip record "may" be qualified tips (`part-ii::b01`).
 - Each such job with no `employer.<slug>.qualified_tips` answer is a missing input when Schedule 1-A files. When nothing else files Schedule 1-A, its must-file decision stays open, so Cade asks. Form 1040 line 14 waits only when Schedule 1-A files (`awaitsSchedule1A`). This replaces the gap the tax review put on Form 1040 line 13b (Form 4137 QUESTIONS.md item 8).
 
-### 3. A valid SSN: not now
+### 3. A valid SSN: done
 
-- A valid SSN is "valid for employment and ... issued by the SSA before the due date" (`qualified-tips::b15`, `part-iii::b12`, `part-v::b02`). A present SSN counts as valid, as Part V already did.
-- Not now: the same answer serves other credits (the earned income credit, the child tax credit), so it belongs in the identity facts, a shared change. A person whose SSN is not valid for employment (rare) gets a deduction the law denies.
+- A valid SSN is "valid for employment and ... issued by the SSA before the due date" (`qualified-tips::b15`, `part-iii::b12`, `part-v::b02`).
+- Done (2026-12-10, facts-2): the identity answer `identity.ssn_not_valid_for_employment` (and the spouse's) leaves out the person's tips, overtime and senior deduction; a stated ITIN leaves out tips and overtime too. With no answer a present SSN counts as valid.
+- Open: a tipped job of a person whose SSN is not valid still asks its qualified-tips answer (`unansweredTipJobKeys`), though the answer then changes nothing.
 
 ### 4. Lines 10, 18 and 27 when MAGI is under the threshold: done
 

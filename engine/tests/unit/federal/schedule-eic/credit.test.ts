@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import eicTable2025 from "../../../../src/data/eic-table-2025.json" with { type: "json" };
 import {
   MARRIED_HOH_GAP,
-  SELF_ONLY_EIC_GAP,
   earnedIncomeCredit,
   eicTableCredit,
   worksheetCredit,
@@ -199,11 +198,20 @@ describe("earnedIncomeCredit", () => {
     expect(earnedIncomeCredit({ ...HOH, agi: 400_000 }, denied).kind).toBe("none");
   });
 
-  it("does not model the EIC without a qualifying child when no child has a valid SSN", () => {
+  it("takes the self-only EIC, the no-child column, when no qualifying child has a valid SSN", () => {
+    // Schedule EIC page 2 and schedule-eic-3: Step 3, then Step 5's "No qualifying children who have valid SSNs".
     const underNoChildLimit = { ...HOH, agi: 9_000, earnedIncome: 9_000 };
+    const selfOnly = eicTableCredit(9_000, 0, false);
+    expect(selfOnly).toBe(649);
     expect(earnedIncomeCredit(underNoChildLimit, { ...ANSWERED, childrenWithSsn: 0 })).toEqual({
-      kind: "unsupported",
-      reason: SELF_ONLY_EIC_GAP,
+      kind: "credit",
+      amount: selfOnly,
+    });
+    // At the no-child limit ($19,104) the credit stops, though one child would still earn it.
+    const overNoChildLimit = { ...HOH, agi: 20_000, earnedIncome: 20_000 };
+    expect(earnedIncomeCredit(overNoChildLimit, { ...ANSWERED, childrenWithSsn: 0 })).toEqual({
+      kind: "none",
+      checkLine27c: false,
     });
   });
 
