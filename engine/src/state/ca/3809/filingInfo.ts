@@ -16,9 +16,15 @@ export interface TtaInputs {
   hiringCarryover?: number;
   /* Earliest origination year of the hiring credit carryover (asked when hiringCarryover > 0). */
   hiringCreditOriginationYear?: number;
-  /* Schedule Z line 9B column (b). */
+  /*
+   * Schedule Z line 9B column (b): as stated, or 0 when its period ran out
+   * with no extension (decision 3809-1).
+   */
   salesCarryover?: number;
-  /* Worksheet II column (b), the rows above 0. */
+  /*
+   * Worksheet II column (b), the rows above 0, without the losses from before
+   * 2008 when their period ran out with no extension (decision 3809-1).
+   */
   nolRows?: NolRow[];
 }
 

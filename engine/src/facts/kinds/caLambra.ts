@@ -158,8 +158,9 @@ export const CA_LAMBRA_KEYS = {
    * A number; 0 when none. All LAMBRAs were repealed as of January 1, 2014 and
    * no sales or use tax credit could be generated after 2013
    * (::line-1b-sales-or-use-tax-credit-carryover::b01), so any positive
-   * carryover in 2025 is past its 10-year period absent prior $5,000,000-limit
-   * extensions (::lambra-credits-carryover-period::b01).
+   * carryover in 2025 is past its 10-year period unless a business credit
+   * limitation extended it (::lambra-credits-carryover-period::b01;
+   * CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn).
    */
   salesUseTaxCreditCarryover: "prior_year.ca_lambra_sales_use_tax_credit_carryover",
   /* A list of CaLambraNolCarryover; an empty list is an answer (no LAMBRA NOL carryover). */

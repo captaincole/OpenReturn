@@ -61,11 +61,8 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "FTB 3809 is figured only for a Form 540 return; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const NON_QUALIFYING_SIC = unsupported(
-  "The stated SIC code is outside the qualifying 1987 SIC codes for the TTA tax incentives (2000–2099, 2200–3999, 4200–4299, 4500–4599, or 4700–5199; ca-3809-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03); repealed former R&TC §§ 17053.33, 17053.34, and 17276.6 are absent from the library to confirm whether a non-qualifying current-year SIC disallows prior-year carryovers.",
-);
 const PRE_2008_NOL = unsupported(
-  "A TTA NOL from before 2008 had a 15-year carryover period (ca-3809-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05) and expired before 2025 unless prior-year NOL suspensions extended it (R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)); the engine does not track prior-year suspension extensions.",
+  "A TTA NOL from before 2008 has a 15-year carryover period (ca-3809-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05), and the taxpayer states that an NOL suspension denied its deduction, which extends the period by one to four years for each suspension (::b02 to ::b05; R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)); the engine does not know which suspensions denied it, so it cannot tell whether the loss reaches 2025 or 2026 (lines 3b and 3c).",
 );
 const WORKSHEET_II_ITEMIZED_DEDUCTIONS_GAP = unsupported(
   "Worksheet II line 1 requires Form 540 filers to include Schedule A / Schedule CA Part II casualty losses, disaster losses, and itemized business deductions (ca-3809-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b01; IRC § 172(d)(4)(C)); the engine does not adjust Worksheet II line 1 for those deductions.",
@@ -75,9 +72,38 @@ const WORKSHEET_II_ITEMIZED_DEDUCTIONS_GAP = unsupported(
 export function returnGap(info: Form3809FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const sicCode = info.tta?.business?.sicCode;
-  if (sicCode !== undefined && !isQualifyingTtaSicCode(sicCode)) return NON_QUALIFYING_SIC;
   return undefined;
+}
+
+/*
+ * DECISION (2026-12-10, by the author, 3809-2): with a stated SIC code outside
+ * the qualifying codes, the return takes no TTA credit and no TTA NOL
+ * deduction this year; the form still files, and its carryovers go on to
+ * column (g) and line 3c whole.
+ * - The 2025 booklet: "only taxpayers with establishments in these industry
+ *   codes qualify for the TTA tax incentives"
+ *   (ca-3809-booklet-2025::sec::standard-industrial-classification-manual-1987-edition-partial-listing::b03),
+ *   and "To qualify for the former TTA hiring credit, you must be engaged in a
+ *   trade or business within the selected SIC code. Enter the SIC code of the
+ *   establishment that qualifies you to take this credit"
+ *   (::standard-industrial-classification-sic-and-principal-business-activity-pba-codes::b01).
+ * - The other reading: the test applied in the year the credit or the loss
+ *   arose, and a carryover needs only a business in the former TTA ("available
+ *   to individuals ... operating or investing in a business located within the
+ *   designated former TTA", ::who-can-claim-the-former-tta-tax-incentives::b01).
+ *   No text states it; the repealed sections (former R&TC 17053.33, 17053.34,
+ *   17276.6) are not in the library.
+ * The engine follows the 2025 booklet, the only text that speaks to a 2025
+ * claim, written in the present tense: no qualifying establishment, nothing to
+ * take this year. No text takes the carryovers away, so the form's arithmetic
+ * carries them on.
+ *
+ * True when the stated SIC code qualifies the return for the TTA incentives;
+ * undefined while the business waits.
+ */
+export function qualifiesForTtaIncentives(info: Form3809FilingInfo): boolean | undefined {
+  const sicCode = info.tta?.business?.sicCode;
+  return sicCode === undefined ? undefined : isQualifyingTtaSicCode(sicCode);
 }
 
 const inputsOf = (info: Form3809FilingInfo): TtaInputs => info.tta ?? {};
@@ -206,6 +232,10 @@ export function nolWorksheet(form: Read, info: Info): WorksheetII | Unsupported 
   }
   const income = businessIncome(info);
   if (income === undefined) return undefined;
+  // No qualifying SIC code: no deduction this year, every row carries on (decision 3809-2).
+  const qualifies = qualifiesForTtaIncentives(info);
+  if (qualifies === undefined) return undefined;
+  if (!qualifies) return worksheetII(income, rows, true);
   if (income <= 0) return worksheetII(income, rows, false);
   if (hasWorksheetIIItemizedBusinessOrCasualtyDeduction(form, info)) {
     return WORKSHEET_II_ITEMIZED_DEDUCTIONS_GAP;

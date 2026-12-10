@@ -78,13 +78,20 @@ Defaults with no conflicting text, and cases the engine leaves open.
      (`::ez-credits-carryover-period::b01`), unless extended by a prior year's
      $5,000,000 business credit limitation (`::general-information::b02`). No
      sales or use tax credit could be generated after 2013
-     (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so any positive
-     `salesTaxCarryover` returns `SALES_CREDIT_PAST_ITS_PERIOD` (matching FTB
-     3809). A positive `hiringCarryover` requires
+     (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so its period ended
+     with 2023. A positive sales or use tax carryover asks the shared answer
+     `prior_year.ca_business_credit_limitation_denied`
+     (`state/ca/zoneCarryoverPeriods.ts`): no, and the credit has run out, so
+     line 9B column (b) is 0 and nothing is claimed (decision 3805z-1); yes,
+     and `SALES_CREDIT_PAST_ITS_PERIOD` stays, because the engine does not
+     know the extended years. A positive `hiringCarryover` requires
      `prior_year.ca_enterprise_zone_hiring_credit_origination_year`: pre-2015
      carryovers return `HIRING_CREDIT_PAST_ITS_PERIOD`, and 2015 carryovers can
      be claimed in 2025 (their 10th carryover year) while any unused balance on
      Schedule Z line 8B column (g) returns `HIRING_CREDIT_EXPIRES_AFTER_2025`.
+     The pre-2015 gap stays with either answer: the carryover is one total
+     with its earliest year only, so the part generated before 2015 is not
+     known.
      `sarene` and `seonid` carry post-2015 hiring credits only.
    - **The age of an EZ NOL is not checked.** Not now: the stated amounts come
      from last year's Worksheet II, which already dropped an expired loss. A
