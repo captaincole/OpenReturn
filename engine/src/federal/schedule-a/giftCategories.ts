@@ -126,13 +126,16 @@ function anyStatedGift(inputs: ResolverInputs): boolean {
   );
 }
 
-/* The sorted gifts, or why they cannot be sorted. */
-export function giftLimitInputs(inputs: ResolverInputs): GiftLimitInputs {
+/* The sorted gifts, or why they cannot be sorted; `carryover` is the amount line 13 takes. */
+export function giftLimitInputs(
+  inputs: ResolverInputs,
+  carryover: number | undefined = num(inputs, CARRYOVER),
+): GiftLimitInputs {
   const answer = allToFiftyAnswer(inputs);
   const cash = num(inputs, CASH) ?? 0;
   const cashOther = answer === true ? 0 : num(inputs, CASH_TO_OTHER_ORGANIZATIONS);
   const giftFacts = giftsOfTheYear(getNoncashGiftFacts(inputs.facts));
-  if ((num(inputs, CARRYOVER) ?? 0) > 0) return { gap: CARRYOVER_GAP, waits: false };
+  if ((carryover ?? 0) > 0) return { gap: CARRYOVER_GAP, waits: false };
   if (giftFacts.length === 0 && (num(inputs, NONCASH) ?? 0) > 0) {
     return { gap: NONCASH_TOTAL_GAP, waits: false };
   }

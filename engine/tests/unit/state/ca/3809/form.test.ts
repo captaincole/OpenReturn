@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_CREDIT_LIMITATION_KEYS,
   CA_NOL_KEYS,
   CA_TTA_KEYS,
   isCaPassiveCreditFactKey,
@@ -109,11 +110,12 @@ describe("FTB 3809 who files", () => {
     const sales = withTta({
       [CA_TTA_KEYS.hiringCreditCarryover]: 0,
       [CA_TTA_KEYS.salesUseTaxCreditCarryover]: 700,
+      [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]: true,
       [CA_TTA_KEYS.nolCarryovers]: none,
     });
     const salesRun = evaluate(sales);
     expect(salesRun.files("form-3809")).toBe(true);
-    // Its 10 years from 2014 have run out (::targeted-tax-area-tta-credits-carryover-period::b01): a gap.
+    // Its 10 years from 2014, extended by years the engine does not know (::targeted-tax-area-tta-credits-carryover-period::b01): a gap.
     expect(isGap(salesRun.field("form-3809", "0.line.1b_sales_use_tax_credit_carryover"))).toBe(
       true,
     );
@@ -261,8 +263,13 @@ describe("FTB 3809 gaps", () => {
     expect(run.value("schedule-ca", "2.line.b10_subtractions")).toBe(38000);
   });
 
-  it("a sales or use tax credit carryover is past its 10 years: a gap that reaches Form 540", () => {
-    const run = evaluate(withTta({ [CA_TTA_KEYS.salesUseTaxCreditCarryover]: 16000 }));
+  it("a sales or use tax credit carryover with an extended period: a gap that reaches Form 540", () => {
+    const run = evaluate(
+      withTta({
+        [CA_TTA_KEYS.salesUseTaxCreditCarryover]: 16000,
+        [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]: true,
+      }),
+    );
     const line1b = run.field("form-3809", "0.line.1b_sales_use_tax_credit_carryover");
     expect(reasonOf(line1b)).toMatch(/10 years from 2014/);
     expect(isGap(run.field("form-3809", "0.line.1a_hiring_credit_carryover"))).toBe(true);

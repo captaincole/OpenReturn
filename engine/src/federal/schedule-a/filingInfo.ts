@@ -91,8 +91,14 @@ export interface ScheduleAFilingInfo
   /** Line 12. */
   giftsOtherThanCash?: number;
 
-  /** Line 13. */
+  /** Line 13: the stated carryover, or after a farming loss carryback the carryover after its reduction (federal/172/charityCarryover.ts). */
   giftsCarryover?: number;
+
+  /** Line 13 waits for the carryover after the reduction; lines 11 to 14 wait with it. */
+  giftsCarryoverWaits?: boolean;
+
+  /** Why line 13 cannot take the carryover after the reduction. */
+  giftsCarryoverGap?: string;
 
   /** Lines 11 to 13 above 20% of AGI: the stated gifts sorted for Pub. 526 Worksheet 2, or why they cannot be. */
   giftLimits?: GiftLimitInputs;

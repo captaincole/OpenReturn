@@ -109,18 +109,20 @@ export interface WorksheetII {
  * amounts in column (c)"
  * (ca-3809-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b02).
  * "The TTA NOL carryover deduction may not be larger than your MTI" (::b02).
+ * `noDeduction`: the NOL is suspended, or the return takes no TTA incentive
+ * this year (figures.ts, decision 3809-2); column (c) stays empty.
  */
 export function worksheetII(
   businessIncome: number,
   carryovers: readonly NolRow[],
-  suspended: boolean,
+  noDeduction: boolean,
 ): WorksheetII {
   const line7 = atLeast(0, businessIncome);
   let balance = line7;
   const rows = [...carryovers]
     .sort((left, right) => left.lossYear - right.lossYear)
     .map((row) => {
-      const deducted = suspended ? 0 : Math.min(row.carryover, balance);
+      const deducted = noDeduction ? 0 : Math.min(row.carryover, balance);
       balance -= deducted;
       return { ...row, deducted, balance, carriedForward: row.carryover - deducted };
     });

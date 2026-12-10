@@ -1,4 +1,6 @@
 import {
+  CA_CREDIT_LIMITATION_KEYS,
+  CA_NOL_SUSPENSION_KEYS,
   CA_TTA_FIRST_LOSS_YEAR,
   CA_TTA_KEYS,
   CA_TTA_LAST_LOSS_YEAR,
@@ -10,6 +12,14 @@ import {
   type CaTtaNolCarryoversFactValue,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import {
+  answerOf,
+  asksPre2008NolPeriod,
+  asksSalesCreditPeriod,
+  nolRowsInPeriod,
+  salesCreditInPeriod,
+  type ZoneNolRowShape,
+} from "../zoneCarryoverPeriods.js";
 import type { Form3809FilingInfo, TtaInputs } from "./filingInfo.js";
 import { TAX_YEAR, type ApportionmentInputs, type NolRow } from "./lines.js";
 
@@ -112,19 +122,73 @@ function nolRowsOf(inputs: ResolverInputs): NolRow[] | undefined {
   return raw.rows.filter((row) => row.carryover > 0);
 }
 
+const NOL_ROW: ZoneNolRowShape<NolRow> = {
+  year: (row) => row.lossYear,
+  amount: (row) => row.carryover,
+  firstYear: CA_TTA_FIRST_LOSS_YEAR,
+};
+
+/* The answers on the periods of the sales or use tax credit and the losses from before 2008. */
+const salesPeriodExtended = (inputs: ResolverInputs) =>
+  answerOf(inputs.factByKey.get(CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn));
+const nolPeriodExtended = (inputs: ResolverInputs) =>
+  answerOf(inputs.factByKey.get(CA_NOL_SUSPENSION_KEYS.deniedOnEarlierReturn));
+const statedSales = (inputs: ResolverInputs) =>
+  amountOf(num(inputs, CA_TTA_KEYS.salesUseTaxCreditCarryover));
+
+/*
+ * DECISION (2026-12-10, by the author, 3809-1): a sales or use tax credit
+ * carryover, or a TTA NOL from before 2008, whose period has run out is 0 on
+ * Schedule Z line 9B column (b) and is left out of Worksheet II column (b),
+ * not copied from last year's form.
+ * - Line 9B column (b) is "the total prior year credit carryover from prior
+ *   year's Schedule Z, Part II, line 9B, column (g)"
+ *   (ca-3809-booklet-2025::sec::part-ii-limitation-of-credits-for-corporations-individuals-estates-and-trusts::b03),
+ *   and Worksheet II column (b) is the "Carryover from prior year".
+ * - The credit "shall be carried over only to the succeeding 10 taxable years"
+ *   (::targeted-tax-area-tta-credits-carryover-period::b01), and a loss from
+ *   before 2008 "can carry the NOL forward 15 years"
+ *   (::part-iii-net-operating-loss-nol-carryover-and-deduction::b05); no line
+ *   of the form takes an expired amount off.
+ * The engine follows the periods: an amount that ran out is no carryover, so
+ * nothing is claimed or deducted and nothing carries on. The stated amounts
+ * and the "no" answers stay in the facts (zoneCarryoverPeriods.ts).
+ *
+ * The carryovers the form reads. `asked` is how an answer not stated yet
+ * reads: undefined (the form waits) or true (the carryover keeps the form on
+ * the return, so it is asked).
+ */
+const salesCarryoverOf = (inputs: ResolverInputs, asked?: true) =>
+  salesCreditInPeriod(statedSales(inputs), salesPeriodExtended(inputs) ?? asked);
+const nolCarryoversOf = (inputs: ResolverInputs, asked?: true) =>
+  nolRowsInPeriod(nolRowsOf(inputs), NOL_ROW, nolPeriodExtended(inputs) ?? asked);
+
+/* The period answers asked and not stated: each only with an old carryover above 0. */
+function periodAnswersMissing(inputs: ResolverInputs): string[] {
+  const asksSales = asksSalesCreditPeriod(statedSales(inputs));
+  const asksNol = asksPre2008NolPeriod(nolRowsOf(inputs), NOL_ROW);
+  return [
+    ...(asksSales && salesPeriodExtended(inputs) === undefined
+      ? [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]
+      : []),
+    ...(asksNol && nolPeriodExtended(inputs) === undefined
+      ? [CA_NOL_SUSPENSION_KEYS.deniedOnEarlierReturn]
+      : []),
+  ];
+}
+
 /*
  * The fact keys that put a TTA carryover on the return: a credit carryover or
- * an NOL carryover above 0. Schedule P (540) counts the credit (creditCount.ts).
+ * an NOL carryover above 0 that is still within its period. Schedule P (540)
+ * counts the credit (creditCount.ts).
  */
 export function ttaCarryoverFactKeys(inputs: ResolverInputs): string[] {
-  const nol = nolRowsOf(inputs) ?? [];
+  const nol = nolCarryoversOf(inputs, true) ?? [];
   return [
     ...((num(inputs, CA_TTA_KEYS.hiringCreditCarryover) ?? 0) > 0
       ? [CA_TTA_KEYS.hiringCreditCarryover]
       : []),
-    ...((num(inputs, CA_TTA_KEYS.salesUseTaxCreditCarryover) ?? 0) > 0
-      ? [CA_TTA_KEYS.salesUseTaxCreditCarryover]
-      : []),
+    ...((salesCarryoverOf(inputs, true) ?? 0) > 0 ? [CA_TTA_KEYS.salesUseTaxCreditCarryover] : []),
     ...(nol.length > 0 ? [CA_TTA_KEYS.nolCarryovers] : []),
   ];
 }
@@ -134,7 +198,7 @@ export function ttaCreditFactKeys(inputs: ResolverInputs): string[] {
   return ttaCarryoverFactKeys(inputs).filter((key) => key !== CA_TTA_KEYS.nolCarryovers);
 }
 
-/* The answers the form reads that are missing or not complete. */
+/* The answers the form reads that are missing or not complete, before the period answers. */
 function missingOf(tta: TtaInputs): string[] {
   const items = tta.incomeItems;
   const needsSectionA =
@@ -151,6 +215,12 @@ function missingOf(tta: TtaInputs): string[] {
     ...(tta.salesCarryover === undefined ? [CA_TTA_KEYS.salesUseTaxCreditCarryover] : []),
     ...(tta.nolRows === undefined ? [CA_TTA_KEYS.nolCarryovers] : []),
   ];
+}
+
+/* The form's missing answers: the stated amounts as stated, then the period answers. */
+function missingOfForm(inputs: ResolverInputs, tta: TtaInputs): string[] {
+  const stated = { ...tta, salesCarryover: statedSales(inputs), nolRows: nolRowsOf(inputs) };
+  return [...missingOf(stated), ...periodAnswersMissing(inputs)];
 }
 
 /*
@@ -192,12 +262,12 @@ export function resolve3809Info(inputs: ResolverInputs): Form3809FilingInfo {
     incomeItems: incomeItemsOf(inputs),
     hiringCarryover,
     hiringCreditOriginationYear,
-    salesCarryover: amountOf(num(inputs, CA_TTA_KEYS.salesUseTaxCreditCarryover)),
-    nolRows: nolRowsOf(inputs),
+    salesCarryover: salesCarryoverOf(inputs),
+    nolRows: nolCarryoversOf(inputs),
   };
   return {
     mustFile: { "form-3809": resolution },
-    missingInputs: { "form-3809": missingOf(tta) },
+    missingInputs: { "form-3809": missingOfForm(inputs, tta) },
     tta,
   };
 }

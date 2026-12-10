@@ -77,15 +77,21 @@ Each is decided by the author, with a `DECISION` comment and a row in
    extended only for years disallowed by the $5,000,000 business credit
    limitation (`::general-information::b03`; R&TC §§ 17039.3(f), 17039.4(i)).
    No LAMBRA sales or use tax credit could be generated after 2013
-   (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so any positive
-   sales or use tax credit carryover in 2025 is guarded as unsupported. For
+   (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so its period ended
+   with 2023. A positive sales or use tax credit carryover asks the shared
+   answer `prior_year.ca_business_credit_limitation_denied`: no, and line 9B
+   column (b) is 0 (decision 3807-1); yes, and it stays unsupported. For
    the hiring credit, `prior_year.ca_lambra_hiring_credit_origination_year`
    is required whenever the carryover is above 0: pre-2015 carryovers are
    guarded as unsupported, and a 2015 carryover is allowed in 2025 (its final
    year) while any unused balance on Schedule Z line 8B column (g) is guarded
-   as unsupported. On Worksheet II, pre-2008 15-year LAMBRA NOLs expired
-   before 2025 absent untracked suspension denials (R&TC §§ 17276.3(b),
-   17276.21(b), 17276.23(b), 17276.24(b)) and are guarded as unsupported
+   as unsupported; the pre-2015 gap stays with either answer, because the
+   carryover is one total. On Worksheet II, a pre-2008 LAMBRA NOL has a
+   15-year period that ended by 2022 unless an NOL suspension denied its
+   deduction (R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)). It
+   asks the shared answer `prior_year.ca_nol_suspension_denied`: no, and the
+   loss is left out of Worksheet II (decision 3807-1); yes, and it is guarded
+   as unsupported
    (with a separate designation-date guard for 2001 losses of mid-2001
    LAMBRAs San Diego Naval Training Center and Tustin Legacy), leaving
    2008–2013 20-year NOLs supported. Positive LAMBRA NOLs sharing a loss year
@@ -172,12 +178,11 @@ path (`540/credits.ts`) the same way FTB 3541's credits do.
 - **Form 540NR.** Line 6b is Form 540NR line 42 and line 3b goes to Schedule
   CA (540NR). Both forms have no rules for this path yet.
 - **Carryover extensions from prior $5,000,000 limitations or NOL suspensions
-  (item 8).** Expired credit carryovers (sales or use tax carryovers,
-  pre-2015 hiring carryovers, and unused 2015 hiring carryovers past 2025)
-  and pre-2008 15-year NOL carryovers are now guarded as unsupported. Fact
-  inputs recording prior-year $5,000,000 credit disallowances and prior-year
-  NOL suspension denials would let the engine compute extended expiration
-  dates instead of guarding them.
+  (item 8).** With no extension, an expired sales or use tax credit and an
+  expired pre-2008 NOL now compute as nothing (decision 3807-1). Still
+  unsupported: any of them with an extension (the engine does not know the
+  extended years), pre-2015 hiring carryovers (the carryover is one total
+  with its earliest year only) and unused 2015 hiring carryovers past 2025.
 
 ## Confidence by field group
 

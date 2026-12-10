@@ -317,6 +317,21 @@ export const CARRYOVER_FROM_FORM_8283_GIFT = "charitable.carryover_from_form_828
  */
 export const CARRYOVER_GIFT_FACTS_NEEDED = "charitable.carryover_gift_facts";
 
+/*
+ * The charitable contribution carryover to 2025 after the reduction for the
+ * 2025 farming loss carried back: the amount Schedule A line 13 takes instead
+ * of `charitable.carryover`. "For NOL carryover purposes, you must reduce any
+ * charitable contributions carryover to the extent that the NOL carryover on
+ * line 10 is increased by any adjustment to charitable contributions"
+ * (irs-172-inst-2025::sec::line-26-refigured-charitable-contributions::b01;
+ * usc-26-2025::sec::s170::d-1-B). A number, 0 or more, never more than
+ * `charitable.carryover`; the same amount when line 10 does not rise. Asked
+ * when the return carries a farming loss back, a carryback year's Form 172
+ * Part II line 27 is below 0 or a gap, and `charitable.carryover` is above 0
+ * (federal/172/charityCarryover.ts).
+ */
+export const CARRYOVER_AFTER_NOL_CARRYBACK = "charitable.carryover_after_nol_carryback";
+
 const NONCASH_GIFT_CATEGORY = "charitable";
 const NONCASH_GIFT_PREFIX = "charitable.noncash_gift.";
 
