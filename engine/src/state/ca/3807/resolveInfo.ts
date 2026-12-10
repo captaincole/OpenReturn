@@ -16,6 +16,7 @@ import {
   type CaTtaNolCarryoversFactValue,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import {
   answerOf,
   asksPre2008NolPeriod,
@@ -346,6 +347,12 @@ export function resolve3807Info(inputs: ResolverInputs): Form3807FilingInfo {
   const lambraHiringCreditOriginationYear = hasHiringCarryover
     ? originationYearOf(num(inputs, CA_LAMBRA_KEYS.hiringCreditOriginationYear))
     : undefined;
+  const lambraSalesUseCarryover = salesUseCarryoverOf(inputs);
+  // The credit carryovers of a business that is a disregarded LLC: R&TC 17039(g)(2) (figures.ts, lambraCreditCap).
+  const throughLlc =
+    business?.throughDisregardedEntity === true &&
+    (lambraHiringCarryover ?? 0) + (lambraSalesUseCarryover ?? 0) > 0;
+  const lambraLlcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
   return {
     mustFile: { "form-3807": resolution },
     /* The business while it is missing or not complete, the income rows, and each carryover. */
@@ -361,6 +368,7 @@ export function resolve3807Info(inputs: ResolverInputs): Form3807FilingInfo {
           : []),
         ...(nols === undefined ? [CA_LAMBRA_KEYS.nolCarryovers] : []),
         ...periodAnswersMissing(inputs),
+        ...llcTaxMissing(throughLlc, lambraLlcTaxes),
       ],
     },
     lambraBusiness: business,
@@ -368,8 +376,9 @@ export function resolve3807Info(inputs: ResolverInputs): Form3807FilingInfo {
     lambraBusinessIncome: businessIncomeOf(rows, business),
     lambraHiringCarryover,
     lambraHiringCreditOriginationYear,
-    lambraSalesUseCarryover: salesUseCarryoverOf(inputs),
+    lambraSalesUseCarryover,
     lambraNolCarryovers: nolCarryoversOf(inputs),
     lambraOtherNolYears: otherCaliforniaNolYears(inputs),
+    lambraLlcTaxes,
   };
 }

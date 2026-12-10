@@ -30,9 +30,11 @@ import {
   type Info as Form3835Info,
 } from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
+import { creditCapThroughLlc, usedWithinCap } from "../disregardedEntityCredit.js";
 import {
   files3503,
   line6Of,
+  llcPartOf,
   naturalHeritageReturnGap,
   type Info as FiguresInfo,
 } from "./figures.js";
@@ -79,10 +81,27 @@ export function naturalHeritageCreditAvailable(
   if (typeof available !== "number" || available <= 0) return available;
   const gap = naturalHeritageReturnGap(info);
   if (gap !== undefined) return gap;
+  const cap = naturalHeritageCreditCap(info, available);
+  if (typeof cap !== "number") return cap;
   const line35 = numberOrBlank(read("form-540.line.35_total_tax_after_credits"));
   if (line35 === undefined) return undefined;
   return limitCanBind(line35) ? OVER_BUSINESS_CREDIT_LIMIT : available;
 }
+
+/*
+ * The most of line 6 the return may apply: the part from a disregarded entity
+ * up to "the difference between the taxpayer's regular tax figured with the
+ * income of the disregarded entity, and the taxpayer's regular tax figured
+ * without", and nothing of it "If the disregarded entity reports a loss"
+ * (ca-3503-form-2025::sec::d-limitations::b02, ::b03; ../disregardedEntityCredit.ts).
+ * Line 6 with no credit through one; undefined while the tax on the LLC's
+ * income waits; a gap.
+ */
+export const naturalHeritageCreditCap = (
+  info: FiguresInfo,
+  line6: number,
+): number | Unsupported | undefined =>
+  creditCapThroughLlc(line6, llcPartOf(info), info.naturalHeritage?.llcTaxes);
 
 /*
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section B2 the
@@ -141,14 +160,16 @@ export function naturalHeritageScheduleLine(
 export function naturalHeritageSectionB2Credit(
   read: ReadField,
   info: Info,
-): { code: string; name: string; allowed: number } | null | Unsupported | undefined {
+): { code: string; name: string; allowed: number; cap: number } | null | Unsupported | undefined {
   const available = naturalHeritageCreditAvailable(read, info);
   if (typeof available !== "number") return available;
   if (available <= 0) return null;
   const line = naturalHeritageScheduleLine(read, info);
   if (typeof line !== "number") return line;
+  const cap = naturalHeritageCreditCap(info, available);
+  if (typeof cap !== "number") return cap;
   const code = NATURAL_HERITAGE_CREDIT_CODE;
-  return { code, name: NATURAL_HERITAGE_CREDIT_NAME, allowed: available };
+  return { code, name: NATURAL_HERITAGE_CREDIT_NAME, allowed: available, cap };
 }
 
 /* The Section B2 rows the credit takes ahead of the passive credits: 0 or 1. */
@@ -195,5 +216,7 @@ export function naturalHeritageCreditUsed(
   const historicRehab = historicRehabCreditUsed(read, info);
   if (typeof historicRehab !== "number") return historicRehab;
   const creditsBefore = sum(film, enterpriseZone, tta, competes, collegeAccess, historicRehab);
-  return line7a(available, before - creditsBefore);
+  const cap = naturalHeritageCreditCap(info, available);
+  if (typeof cap !== "number") return cap;
+  return usedWithinCap(line7a(available, before - creditsBefore), cap);
 }

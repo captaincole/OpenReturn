@@ -90,13 +90,15 @@ stated rule or the author's reading.
 
 ### 10. Schedule P (540) line 21 with a gap (done)
 
-- A credit through a disregarded SMLLC makes line 4 unsupported. Schedule P
-  line 21 columns (b) to (d) now share that gap, so the schedule never prints
-  a credit used that line 4 cannot figure. Column (a) still prints line 3.
+- A credit through a disregarded SMLLC: line 4 and Schedule P line 21 column
+  (b) take the LLC's part only up to the stated tax on the LLC's income,
+  `ca_disregarded_entity.tax_on_income` (decisions facts-5 and facts-6), and
+  wait for it; the rest stays in line 5 and column (d). Credits through more
+  than one LLC are a gap, and columns (b) to (d) share it. Column (a) still
+  prints line 3.
 - A 2024 carryover above 0 asks `prior_year.ca_pte_elective_credit_carryover_through_smllc`
   (law audit 3804-cr-F1): "including any credit carryover from prior years"
-  (R&TC 17039(g)(2)). A yes is the same gap; line 4 and Schedule P line 21
-  columns (b) to (d) wait while the answer is missing.
+  (R&TC 17039(g)(2)). A yes counts the whole carryover as the LLC's.
 
 ### 11. Form 540 Box C (not now)
 
@@ -127,7 +129,7 @@ than two credits with no Schedule P).
 
 | Field | Case | Why |
 | --- | --- | --- |
-| Part II line 4 (and line 5); Schedule P line 21 (b) to (d) | a credit or a 2024 carryover through a disregarded single member LLC | The limit is the tax with and without that LLC's income (`::e-limitations::b01`); the engine does not figure it. |
+| Part II line 4 (and line 5); Schedule P line 21 (b) to (d) | credits through more than one disregarded single member LLC | Each LLC's credits are limited to the tax on its own income (`::e-limitations::b01`); no credit fact names its LLC. |
 | Part II line 4 (and line 5) | a Form 540NR return | Form 540NR and Schedule P (540NR) have no rules. |
 | Part II line 4 (and line 5) | no Form 540 (a Form 541 fiduciary) | Form 541 is not in the engine. |
 

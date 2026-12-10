@@ -10,6 +10,7 @@ import {
   type CaCompetesRecaptureFactValue,
 } from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import type {
   CompetesAgreement,
   CompetesCarryover,
@@ -185,8 +186,15 @@ function missingOf(inputs: ResolverInputs, competes: CompetesInputs): string[] {
     ...(competes.carryovers === undefined ? [CA_COMPETES_KEYS.carryovers] : []),
     ...(competes.recaptureWaits ? [CA_COMPETES_KEYS.recapture] : []),
     ...(limitAnswerWaits(competes) ? [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn] : []),
+    ...llcTaxMissing(throughLlc(competes), competes.llcTaxes),
   ];
 }
+
+/* An agreement, K-1 credit or carryover came through a disregarded single member LLC. */
+const throughLlc = (competes: CompetesInputs): boolean =>
+  [...competes.agreements, ...competes.passThroughRows, ...(competes.carryovers ?? [])].some(
+    (row) => row.throughDisregardedSmllc,
+  );
 
 /* A row earned before 2019 is on the form and the limitation answer is not in. */
 function limitAnswerWaits(competes: CompetesInputs): boolean {
@@ -234,6 +242,7 @@ export function resolve3531Info(inputs: ResolverInputs): Form3531FilingInfo {
     recaptureWaits: recapture === undefined,
     creditLimitDenied: creditLimitDeniedOf(inputs),
   };
+  if (throughLlc(competes)) competes.llcTaxes = llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY));
   return {
     mustFile: { "form-3531": resolution },
     missingInputs: { "form-3531": missingOf(inputs, competes) },

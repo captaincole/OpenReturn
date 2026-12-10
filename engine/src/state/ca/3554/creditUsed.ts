@@ -13,8 +13,9 @@ import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { homelessHiringA2Count } from "../3831/creditUsed.js";
+import { creditCapThroughLlc } from "../disregardedEntityCredit.js";
 import { ownCreditLines, type OwnCreditLines } from "./creditLines.js";
-import type { Form3554FilingInfo } from "./filingInfo.js";
+import type { Form3554FilingInfo, NewEmploymentInputs } from "./filingInfo.js";
 import {
   BUSINESS_CREDIT_LIMIT,
   passThroughTotal,
@@ -41,9 +42,6 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "FTB 3554 line 25a is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const DISREGARDED_SMLLC = unsupported(
-  "A New Employment Credit or prior-year carryover from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3554-booklet-2025::sec::h-limitations::b01; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
-);
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3554-booklet-2025::sec::h-limitations::b01, ::all-other-qualified-taxpayers::b03) can apply; the engine does not figure the limit across every business credit.",
 );
@@ -58,16 +56,6 @@ const NO_SECTION_A2_LINE = unsupported(
 export function newEmploymentReturnGap(info: Form3554FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  const inputs = info.form3554;
-  const smllcRow = (inputs?.passThroughRows ?? []).some((row) => row.throughDisregardedSmllc);
-  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
-  if (
-    inputs?.business?.throughDisregardedSmllc === true ||
-    inputs?.carryoverThroughSmllc === true ||
-    smllcRow
-  ) {
-    return DISREGARDED_SMLLC;
-  }
   return undefined;
 }
 
@@ -100,6 +88,42 @@ export function newEmploymentLines(info: Form3554FilingInfo): NewEmploymentLines
 }
 
 /*
+ * The part of line 24 that came through a disregarded single member LLC, in
+ * whole dollars: line 21 when the business is one, the K-1 credits through
+ * one, and line 23 when the carryover came from one.
+ */
+function llcPartOf(inputs: NewEmploymentInputs, lines: NewEmploymentLines): number {
+  const own = inputs.business?.throughDisregardedSmllc === true ? (lines.own?.line21 ?? 0) : 0;
+  const rows = inputs.passThroughRows.filter((row) => row.throughDisregardedSmllc);
+  const passThrough = rows.length > 0 ? passThroughTotal(rows.map((row) => row.credit ?? 0)) : 0;
+  const carryover = inputs.carryoverThroughSmllc === true ? lines.line23 : 0;
+  return own + passThrough + carryover;
+}
+
+/*
+ * The most of line 24 Schedule P (540) column (b) may take: "the usable credit
+ * amount received from the disregarded entity is limited to the difference
+ * between the taxpayer's regular tax figured with the income of the
+ * disregarded entity, and the taxpayer's regular tax figured without"
+ * (ca-3554-booklet-2025::sec::h-limitations::b01), "including any credit
+ * carryover from prior years" (ca-rtc-2025::sec::s17039::g-2;
+ * ../disregardedEntityCredit.ts). Line 24 with no credit through an LLC, 0
+ * with no FTB 3554; undefined while a line or the tax on the LLC's income
+ * waits; a gap.
+ */
+export function newEmploymentCreditCap(
+  _read: ReadField,
+  info: Form3554FilingInfo,
+): number | Unsupported | undefined {
+  const inputs = info.form3554;
+  if (!files3554(info) || inputs === undefined) return 0;
+  const lines = newEmploymentLines(info);
+  if (lines === undefined) return undefined;
+  if (isGap(lines.line24)) return lines.line24;
+  return creditCapThroughLlc(lines.line24, llcPartOf(inputs, lines), inputs.llcTaxes);
+}
+
+/*
  * Schedule P (540) Section A2 column (a) for code 234: line 24. 0 with no FTB
  * 3554 or a line 24 of 0. Above $5,000,000 of tax the business credit limit
  * can bind, and the engine does not figure it.
@@ -115,6 +139,8 @@ export function newEmploymentCreditOffered(
   if (lines.line24 <= 0) return 0;
   const gap = newEmploymentReturnGap(info);
   if (gap !== undefined) return gap;
+  const cap = newEmploymentCreditCap(read, info);
+  if (typeof cap !== "number") return cap;
   const tax = numberOrBlank(read(FORM_540_LINE_35));
   if (tax === undefined) return undefined;
   if (tax > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;

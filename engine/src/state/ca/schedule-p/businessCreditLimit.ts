@@ -22,6 +22,7 @@ import { valueOrGap } from "../../../defineForm.js";
 import { atLeast, numberOrBlank } from "../../../money.js";
 import type { Unsupported } from "../../../types.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
+import { usedWithinCap } from "../disregardedEntityCredit.js";
 import { isGap } from "./gaps.js";
 
 export const BUSINESS_CREDIT_LIMIT = 5_000_000;
@@ -57,10 +58,12 @@ export function businessCreditRoom(
 
 /*
  * Each credit's row in line order: column (b) is the smaller of column (a),
- * the previous column (c) and, for a business credit, what the limitation
- * still allows; column (d) is column (a) less column (b).
+ * the previous column (c), the credit's own cap when it came through a
+ * disregarded single member LLC (../disregardedEntityCredit.ts) and, for a
+ * business credit, what the limitation still allows; column (d) is column (a)
+ * less column (b).
  */
-export function businessCreditRows<T extends { code: string; available: number }>(
+export function businessCreditRows<T extends { code: string; available: number; cap?: number }>(
   credits: readonly T[],
   balanceBefore: number,
   room: number,
@@ -70,7 +73,8 @@ export function businessCreditRows<T extends { code: string; available: number }
   return credits.map((credit) => {
     const business = credit.code !== LOW_INCOME_HOUSING_CODE;
     const unlimited = scheduleCreditRow(credit.available, balance);
-    const used = business ? Math.min(unlimited.used, left) : unlimited.used;
+    const capped = usedWithinCap(unlimited.used, credit.cap);
+    const used = business ? Math.min(capped, left) : capped;
     const row: CreditRow = {
       available: credit.available,
       used,

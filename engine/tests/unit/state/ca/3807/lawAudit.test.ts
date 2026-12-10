@@ -7,8 +7,8 @@
  *   apportionment and credit limitations.
  * - 3807-F3: locking test showing FTB 3807 line 3b and FTB 3805V line 9b2 compute together
  *   on Schedule CA (540).
- * - 3807-F10: disregarded business entity (SMLLC) credit carryover limitation guard
- *   (R&TC § 17039(g)(2)).
+ * - 3807-F10: a disregarded business entity (SMLLC) credit carryover is limited to
+ *   the stated tax on the LLC's income (R&TC § 17039(g)(2)).
  * - 3807-F12: a pre-2008 LAMBRA NOL with no suspension extension is left out (decision
  *   3807-1) and one with an extension is a gap; mid-2001 designation-date guard for San
  *   Diego Naval Training Center and Tustin Legacy.
@@ -19,6 +19,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_CREDIT_LIMITATION_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_ENTERPRISE_ZONE_KEYS,
   CA_LAMBRA_KEYS,
   CA_NOL_KEYS,
@@ -295,17 +296,48 @@ describe("3807-F3: FTB 3807 line 3b and FTB 3805V line 9b2 compute together on S
   });
 });
 
-describe("3807-F10: disregarded business entity (SMLLC) credit carryover limitation guard", () => {
-  it("guards LAMBRA credit carryovers when throughDisregardedEntity is true", () => {
-    const facts = unexpiredHiringFacts({
-      [CA_LAMBRA_KEYS.business]: { ...SHEMERIN_BUSINESS, throughDisregardedEntity: true },
-    });
-    const run = evaluate(facts, base.decisions, "3807-f10-smllc");
-    expect(run.isGap(f3807("0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(run.reason(f3807("0.line.1a_hiring_credit_carryover"))).toMatch(/disregarded/i);
-    expect(run.isGap(f3807("0.line.1d_credit_elected_refundable"))).toBe(true);
-    expect(run.isGap(f3807("1.line.8b_hiring_credit_carryover_col_g"))).toBe(true);
-    expect(run.isGap("form-540.line.43_credit_amount")).toBe(true);
+/*
+ * The limit on a LAMBRA credit carryover of a business that is a disregarded
+ * single member LLC (ca-3807-booklet-2025::sec::schedule-z-computation-of-credit-carryover-limitations::b03;
+ * ca-rtc-2025::sec::s17039::g-2): the stated tax on the LLC's income caps
+ * Schedule P (540) column (b) and line 1a.
+ */
+describe("3807-F10: a disregarded business entity (SMLLC) credit carryover limitation", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTaxes = (...taxes: number[]) =>
+    taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome }));
+  const llcBusiness = { ...SHEMERIN_BUSINESS, throughDisregardedEntity: true };
+  const LINE_1A = f3807("0.line.1a_hiring_credit_carryover");
+  const usedOf = (taxes?: number[]) => {
+    const extra = taxes === undefined ? {} : { [LLC_KEY]: llcTaxes(...taxes) };
+    const facts = unexpiredHiringFacts({ [CA_LAMBRA_KEYS.business]: llcBusiness, ...extra });
+    return evaluate(facts, base.decisions, "3807-f10-smllc");
+  };
+  const direct = () => evaluate(unexpiredHiringFacts(), base.decisions, "3807-f10-direct");
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = usedOf();
+    expect(run.missing).toEqual([LLC_KEY]);
+    expect(run.isGap(LINE_1A)).toBe(false);
+    expect(run.value(LINE_1A)).toBeUndefined();
+  });
+
+  it("takes only the tax on the LLC's income when it is below the credit", () => {
+    const whole = direct().value(LINE_1A) as number;
+    expect(whole).toBeGreaterThan(1_000);
+    const run = usedOf([1_000]);
+    expect(run.missing).toEqual([]);
+    expect(run.value(LINE_1A)).toBe(1_000);
+    expect(run.value("form-540.line.43_credit_amount")).toBe(1_000);
+  });
+
+  it("takes the credit as before when the tax on the LLC's income is above it", () => {
+    expect(usedOf([1_000_000]).value(LINE_1A)).toBe(direct().value(LINE_1A));
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = usedOf([1_000, 500]);
+    expect(run.reason(LINE_1A)).toContain("more than one disregarded single member LLC");
   });
 
   it("does not block an NOL-only return when throughDisregardedEntity is true and credits are 0", () => {

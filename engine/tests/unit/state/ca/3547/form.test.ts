@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   CA_AG_TRANSPORT_KEYS,
   CA_DISABLED_ACCESS_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_FILING_STATUS_KEY,
   CA_HOMELESS_HIRING_KEYS,
   SPOUSE_KEYS,
@@ -264,24 +265,6 @@ describe("FTB 3547 line 7a and Schedule P (540) Section A2", () => {
 });
 
 describe("FTB 3547 gaps", () => {
-  it("a credit from a disregarded SMLLC is a gap on line 7a, line 8 and Form 540", () => {
-    const costs = {
-      method: "actual",
-      actualCosts: 14800,
-      deductedOn: "schedule_c",
-      hasDoneeCertificate: true,
-      throughDisregardedSmllc: true,
-    } as const;
-    const run = evaluate(withAg({ costs, carryover: 0 }));
-    expect(isGap(run.field("form-3547", "0.line.7a_credit_claimed"))).toBe(true);
-    expect(reasonOf(run.field("form-3547", "0.line.7a_credit_claimed"))).toContain(
-      "single member LLC",
-    );
-    expect(isGap(run.field("form-3547", "0.line.8_credit_carryover_future_years"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.47_total_credits"))).toBe(true);
-    expect(run.line("6_total_available_credit")).toBe(7400);
-  });
-
   it("an explicit decision that Schedule P (540) does not file makes line 7a a gap", () => {
     const decisions = withDecision("decisions.scope.must_file_schedule_p", false);
     const run = evaluate(base.facts, decisions);
@@ -497,21 +480,71 @@ describe("law audit: 3547-F3 (Schedule CA line 5 K-1 double-count and Schedule A
   });
 });
 
-describe("law audit: 3547-F4 (prior-year carryover from a disregarded SMLLC)", () => {
-  it("blocks line 7a, line 8 and Form 540 when a prior-year carryover came from a disregarded SMLLC", () => {
-    const facts = [
+/*
+ * The limit on a credit through a disregarded single member LLC
+ * (ca-3547-form-2025::sec::d-definitions::b03; ca-rtc-2025::sec::s17039::g-2):
+ * the stated tax on the LLC's income caps Schedule P (540) column (b) and line
+ * 7a; the rest carries over on line 8 (::g-3).
+ */
+describe("law audit: 3547-F4 (a credit or carryover from a disregarded SMLLC)", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = (...taxes: number[]) =>
+    row(
+      base,
+      "state_local_tax",
+      LLC_KEY,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
+    );
+  const llcCosts: CaAgTransportCostsFactValue = {
+    method: "actual",
+    actualCosts: 2000,
+    deductedOn: "not_deducted",
+    hasDoneeCertificate: true,
+    throughDisregardedSmllc: true,
+  };
+  const carryoverRun = (...extra: TaxFactRow[]) =>
+    evaluate([
       ...withAg({ carryover: 2000 }),
       row(base, "other", CA_AG_TRANSPORT_KEYS.carryoverDisregardedSmllc, true),
-    ];
-    const run = evaluate(facts);
-    expect(run.line("5_credit_carryover_prior_year")).toBe(2000);
+      ...extra,
+    ]);
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = carryoverRun();
+    expect(run.missing).toEqual([LLC_KEY]);
     expect(run.line("6_total_available_credit")).toBe(2000);
-    const claimed = run.field("form-3547", "0.line.7a_credit_claimed");
-    expect(isGap(claimed)).toBe(true);
-    expect(reasonOf(claimed)).toContain("single member LLC");
-    expect(reasonOf(claimed)).toContain("s17039::g-2");
-    expect(isGap(run.field("form-3547", "0.line.8_credit_carryover_future_years"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+    expect(isGap(run.field("form-3547", "0.line.7a_credit_claimed"))).toBe(false);
+    expect(run.line("7a_credit_claimed")).toBeUndefined();
+    expect(run.line("8_credit_carryover_future_years")).toBeUndefined();
+  });
+
+  it("takes only the tax on the LLC's income when it is below the credit; line 8 carries the rest", () => {
+    const run = carryoverRun(llcTax(300));
+    expect(run.missing).toEqual([]);
+    expect(run.line("7a_credit_claimed")).toBe(300);
+    expect(run.line("8_credit_carryover_future_years")).toBe(1700);
+    expect(run.value("schedule-p", "2.part3.6_credit_used_col_b")).toBe(300);
+    expect(run.value("schedule-p", "2.part3.6_credit_carryover_col_d")).toBe(1700);
+  });
+
+  it("takes the whole credit when the tax on the LLC's income is above it", () => {
+    const run = carryoverRun(llcTax(5000));
+    expect(run.line("7a_credit_claimed")).toBe(2000);
+    expect(run.line("8_credit_carryover_future_years")).toBe(0);
+  });
+
+  it("limits this year's credit when the costs were paid through the LLC", () => {
+    const run = evaluate([...withAg({ costs: llcCosts, carryover: 0 }), llcTax(400)]);
+    expect(run.line("6_total_available_credit")).toBe(1000);
+    expect(run.line("7a_credit_claimed")).toBe(400);
+    expect(run.line("8_credit_carryover_future_years")).toBe(600);
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = carryoverRun(llcTax(300, 200));
+    expect(reasonOf(run.field("form-3547", "0.line.7a_credit_claimed"))).toContain(
+      "more than one disregarded single member LLC",
+    );
   });
 
   it("ignores the SMLLC carryover flag when line 5 carryover is 0", () => {

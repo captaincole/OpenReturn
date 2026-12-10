@@ -45,6 +45,12 @@ export interface NewEmploymentInputs {
   carryover?: number;
   /* A prior-year carryover on line 23 came from a disregarded single member LLC (R&TC 17039(g)(2)). */
   carryoverThroughSmllc?: boolean;
+  /*
+   * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
+   * ../disregardedEntityCredit.ts); undefined while it waits, or when no credit
+   * came through an LLC.
+   */
+  llcTaxes?: number[];
   recapture?: number;
 }
 

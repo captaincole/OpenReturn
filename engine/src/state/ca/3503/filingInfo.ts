@@ -42,6 +42,12 @@ export interface NaturalHeritageInputs {
   carryoverThroughDisregardedEntity: boolean;
   /* The prior-year carryover includes a credit generated before January 1, 2015 (R&TC 17053.30(d)). */
   carryoverPre2015: boolean;
+  /*
+   * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
+   * ../disregardedEntityCredit.ts); undefined while it waits, or when no
+   * credit came through an LLC.
+   */
+  llcTaxes?: number[];
 }
 
 /*

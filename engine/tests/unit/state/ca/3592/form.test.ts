@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_COLLEGE_ACCESS_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   isCaCollegeAccessPassThroughFactKey,
   makeCaCollegeAccessPassThroughFactKey,
   type CaCollegeAccessPassThroughFactValue,
@@ -206,41 +207,6 @@ describe("FTB 3592 line 6a", () => {
 });
 
 describe("FTB 3592 gaps", () => {
-  it("is a gap for a credit through a disregarded single member LLC", () => {
-    const run = evaluate(
-      replacing(
-        base.facts,
-        certificate({ credit: 10000, certificateNumber: "C", throughDisregardedSmllc: true }),
-      ),
-    );
-    expect(isGap(run.field("form-3592", "0.line.6a_credit_claimed"))).toBe(true);
-    expect(reasonOf(run.field("form-3592", "0.line.6a_credit_claimed"))).toContain("disregarded");
-    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
-  });
-
-  it("is a gap for a prior-year carryover from a disregarded single member LLC (3592-F1)", () => {
-    const facts = [
-      ...withoutCollege(base.facts),
-      carryover(10_000),
-      row("other", CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc, true),
-    ];
-    const run = evaluate(facts);
-    expect(run.line("4_credit_carryover_prior_year")).toBe(10_000);
-    expect(run.line("5_total_available_credit")).toBe(10_000);
-    expect(isGap(run.field("form-3592", "0.line.6a_credit_claimed"))).toBe(true);
-    expect(reasonOf(run.field("form-3592", "0.line.6a_credit_claimed"))).toContain("s17039::g-2");
-    expect(isGap(run.field("form-3592", "0.line.7_credit_carryover_future_years"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
-
-    const direct = evaluate([
-      ...withoutCollege(base.facts),
-      carryover(10_000),
-      row("other", CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc, false),
-    ]);
-    expect(direct.missing).toEqual([]);
-    expect(direct.line("6a_credit_claimed")).toBe(10_000);
-  });
-
   it("is a gap on a Form 540NR return", () => {
     const decisions = withDecision(
       withDecision(odrinScenario.decisions, "decisions.scope.must_file_ca_540", false),
@@ -336,5 +302,87 @@ describe("no College Access facts, nothing changes", () => {
     );
     expect(run.form540("43_credit_code")).not.toBe("235");
     expect(run.form540("44_credit_code")).not.toBe("235");
+  });
+});
+
+/*
+ * The limit on a credit through a disregarded single member LLC
+ * (ca-3592-form-2025::sec::d-limitations::b01; ca-rtc-2025::sec::s17039::g-2):
+ * the stated tax on the LLC's income caps line 6a, and the rest carries over
+ * on line 7 (::g-3). 3592-F1.
+ */
+describe("FTB 3592 credit through a disregarded single member LLC", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = (...taxes: number[]) =>
+    row(
+      "state_local_tax",
+      LLC_KEY,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
+    );
+  const carryoverFromLlc = (...extra: TaxFactRow[]) =>
+    evaluate([
+      ...withoutCollege(base.facts),
+      carryover(10_000),
+      row("other", CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc, true),
+      ...extra,
+    ]);
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = carryoverFromLlc();
+    expect(run.missing).toEqual([LLC_KEY]);
+    expect(run.line("5_total_available_credit")).toBe(10_000);
+    expect(isGap(run.field("form-3592", "0.line.6a_credit_claimed"))).toBe(false);
+    expect(run.line("6a_credit_claimed")).toBeUndefined();
+    expect(run.line("7_credit_carryover_future_years")).toBeUndefined();
+  });
+
+  it("takes only the tax on the LLC's income when it is below the credit", () => {
+    const run = carryoverFromLlc(llcTax(2_500));
+    expect(run.missing).toEqual([]);
+    expect(run.line("6a_credit_claimed")).toBe(2_500);
+    expect(run.line("7_credit_carryover_future_years")).toBe(7_500);
+  });
+
+  it("takes the whole credit when the tax on the LLC's income is above it", () => {
+    const run = carryoverFromLlc(llcTax(20_000));
+    expect(run.line("6a_credit_claimed")).toBe(10_000);
+    expect(run.line("7_credit_carryover_future_years")).toBe(0);
+  });
+
+  it("takes none of the LLC's credit when the LLC has a loss (0)", () => {
+    const run = carryoverFromLlc(llcTax(0));
+    expect(run.line("6a_credit_claimed")).toBe(0);
+    expect(run.line("7_credit_carryover_future_years")).toBe(10_000);
+  });
+
+  it("limits only the certificate's credit through the LLC, not the K-1 credit", () => {
+    const facts = [
+      ...withoutCollege(base.facts),
+      certificate({ credit: 4_000, certificateNumber: "C", throughDisregardedSmllc: true }),
+      passThrough("k1", { ...K1, credit: 3_000 }),
+      carryover(0),
+      llcTax(1_000),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("5_total_available_credit")).toBe(7_000);
+    expect(run.line("6a_credit_claimed")).toBe(4_000);
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = carryoverFromLlc(llcTax(2_500, 3_000));
+    expect(reasonOf(run.field("form-3592", "0.line.6a_credit_claimed"))).toContain(
+      "more than one disregarded single member LLC",
+    );
+  });
+
+  it("asks nothing and changes nothing with no LLC", () => {
+    const run = evaluate([
+      ...withoutCollege(base.facts),
+      carryover(10_000),
+      row("other", CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc, false),
+      llcTax(2_500),
+    ]);
+    expect(run.missing).toEqual([]);
+    expect(run.line("6a_credit_claimed")).toBe(10_000);
   });
 });

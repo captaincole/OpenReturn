@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_NATURAL_HERITAGE_KEYS,
   isCaNaturalHeritageContributionFactKey,
   isCaNaturalHeritagePassThroughFactKey,
@@ -232,14 +233,6 @@ describe("FTB 3503 lines", () => {
 });
 
 describe("FTB 3503 gaps", () => {
-  it("a contribution through a disregarded entity makes line 7a a gap", () => {
-    const run = evaluate(facts({ add: [contribution({ throughDisregardedEntity: true })] }));
-    expect(reasonOf(run.field("form-3503", "0.line.7a_credit_claimed"))).toMatch(
-      /disregarded entity/,
-    );
-    expect(reasonOf(run.field("form-540", "line.43_credit_amount"))).toMatch(/disregarded entity/);
-  });
-
   it("a second contribution needs a second form", () => {
     const run = evaluate(
       facts({ add: [contribution({ wcbId: "WCB-2", fairMarketValue: 1000 }, "second")] }),
@@ -275,30 +268,6 @@ describe("FTB 3503 gaps", () => {
     expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toMatch(
       /50% of federal AGI/,
     );
-  });
-
-  it("a prior-year carryover from a disregarded entity makes line 7a a gap (3503-F2)", () => {
-    const gapRun = evaluate([
-      ...facts({ drop: isHeritageKey }),
-      row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 10_000),
-      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity, true),
-    ]);
-    expect(gapRun.line("5_credit_carryover_prior_year")).toBe(10_000);
-    expect(gapRun.line("6_total_available_credit")).toBe(10_000);
-    expect(isGap(gapRun.field("form-3503", "0.line.7a_credit_claimed"))).toBe(true);
-    expect(reasonOf(gapRun.field("form-3503", "0.line.7a_credit_claimed"))).toContain(
-      "s17039::g-2",
-    );
-    expect(isGap(gapRun.field("form-3503", "0.line.8_credit_carryover_future_years"))).toBe(true);
-    expect(isGap(gapRun.field("form-540", "line.43_credit_amount"))).toBe(true);
-
-    const directRun = evaluate([
-      ...facts({ drop: isHeritageKey }),
-      row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 10_000),
-      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity, false),
-    ]);
-    expect(directRun.missing).toEqual([]);
-    expect(directRun.line("7a_credit_claimed")).toBe(10_000);
   });
 
   it("a pre-2015 prior-year carryover makes lines 5 to 8 gaps (3503-F3)", () => {
@@ -337,6 +306,76 @@ describe("FTB 3503 gaps", () => {
       }),
     );
     expect(zeroCarryover.line("5_credit_carryover_prior_year")).toBe(0);
+  });
+});
+
+/*
+ * The limit on a credit through a disregarded entity
+ * (ca-3503-form-2025::sec::d-limitations::b02, ::b03; ca-rtc-2025::sec::s17039::g-2):
+ * the stated tax on the LLC's income caps line 7a, and the rest carries over
+ * on line 8 (::g-3). 3503-F2.
+ */
+describe("FTB 3503 credit through a disregarded entity", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = (...taxes: number[]) =>
+    row(
+      "state_local_tax",
+      LLC_KEY,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
+    );
+  const carryoverRun = (throughLlc: boolean, ...extra: TaxFactRow[]) =>
+    evaluate([
+      ...facts({ drop: isHeritageKey }),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 10_000),
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverDisregardedEntity, throughLlc),
+      ...extra,
+    ]);
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = carryoverRun(true);
+    expect(run.missing).toEqual([LLC_KEY]);
+    expect(run.line("6_total_available_credit")).toBe(10_000);
+    expect(isGap(run.field("form-3503", "0.line.7a_credit_claimed"))).toBe(false);
+    expect(run.line("7a_credit_claimed")).toBeUndefined();
+    expect(run.form540("43_credit_amount")).toBeUndefined();
+  });
+
+  it("takes only the tax on the LLC's income when it is below the credit", () => {
+    const run = carryoverRun(true, llcTax(4_000));
+    expect(run.missing).toEqual([]);
+    expect(run.line("7a_credit_claimed")).toBe(4_000);
+    expect(run.line("8_credit_carryover_future_years")).toBe(6_000);
+    expect(run.form540("43_credit_amount")).toBe(4_000);
+  });
+
+  it("takes the whole credit when the tax on the LLC's income is above it", () => {
+    const run = carryoverRun(true, llcTax(15_000));
+    expect(run.line("7a_credit_claimed")).toBe(10_000);
+    expect(run.line("8_credit_carryover_future_years")).toBe(0);
+  });
+
+  it("a contribution through the LLC: only line 2 is limited, lines 3 and 5 are not", () => {
+    const run = evaluate(
+      facts({ add: [contribution({ throughDisregardedEntity: true }), llcTax(5_000)] }),
+    );
+    const tax = run.form540("35_total_tax_after_credits") as number;
+    // Line 6 is $93,151, of which line 2's $82,500 is the LLC's: at most $93,151 - $77,500.
+    expect(tax).toBeGreaterThan(15_651);
+    expect(run.line("7a_credit_claimed")).toBe(15_651);
+    expect(run.line("8_credit_carryover_future_years")).toBe(77_500);
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = carryoverRun(true, llcTax(4_000, 2_000));
+    expect(reasonOf(run.field("form-3503", "0.line.7a_credit_claimed"))).toContain(
+      "more than one disregarded single member LLC",
+    );
+  });
+
+  it("asks nothing and changes nothing with no LLC", () => {
+    const run = carryoverRun(false, llcTax(4_000));
+    expect(run.missing).toEqual([]);
+    expect(run.line("7a_credit_claimed")).toBe(10_000);
   });
 });
 

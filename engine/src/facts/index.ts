@@ -38,6 +38,7 @@ export * from "./kinds/caDependentCare.js";
 export * from "./kinds/caDependentOfAnother.js";
 export * from "./kinds/caDisabledAccess.js";
 export * from "./kinds/caDisasterRelief.js";
+export * from "./kinds/caDisregardedEntityCredit.js";
 export * from "./kinds/caEarlierYearReturn.js";
 export * from "./kinds/caEarnedIncomeCredit.js";
 export * from "./kinds/caEducationAbleDistribution.js";

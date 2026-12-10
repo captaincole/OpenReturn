@@ -2,7 +2,7 @@
  * Law-audit regression and locking tests for FTB 3540 (Class 1 findings):
  * - 3540-F1: Schedule P filing exception (must_file_3540 = false) keeps Part I credits
  * - 3540-F2: locking test for namesOnCaliforniaReturn on RDP joint returns
- * - 3540-F3: disregarded SMLLC credit carryover limitation guard (R&TC § 17039(g)(2))
+ * - 3540-F3: the limit on a carryover from a disregarded SMLLC (R&TC § 17039(g)(2)): the stated tax on the LLC's income
  * - 3540-F5: finite carryover expiration (the limitation answer) and the last year's column (g) (codes 240, 224, 218, 203)
  * - 3540-F6: Form 540 line 63 waits when an FTB 3540 Part II recapture waits
  */
@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   CA_CREDIT_LIMITATION_KEYS,
   CA_CREDIT_RECAPTURE_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_NEW_EMPLOYMENT_KEYS,
   isCaRepealedCreditCarryoverFactKey,
   makeCaRepealedCreditCarryoverFactKey,
@@ -188,22 +189,62 @@ describe("3540-F2: locking test for RDP California joint header name", () => {
   });
 });
 
-describe("3540-F3: disregarded SMLLC credit carryover limitation guard", () => {
-  it("returns a named unsupported gap when a repealed credit carryover came from a disregarded SMLLC", () => {
-    const facts = replace3540(
+describe("3540-F3: the limit on a carryover from a disregarded SMLLC (ca-rtc-2025::sec::s17039::g-2)", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = (...taxes: number[]) =>
+    factRow(
       daigian,
-      [["241", 4000]],
-      [factRow(daigian, makeCaRepealedCreditDisregardedEntityFactKey("241"), true)],
+      LLC_KEY,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
     );
-    const run = evaluate(facts, daigian.decisions, daigian);
+  const llcRun = (code: string, amount: number, ...extra: TaxFactRow[]) =>
+    evaluate(
+      replace3540(
+        daigian,
+        [[code, amount]],
+        [factRow(daigian, makeCaRepealedCreditDisregardedEntityFactKey(code), true), ...extra],
+      ),
+      daigian.decisions,
+      daigian,
+    );
+  const USED = "0.line.1a_carryover_used_this_year_col_d";
+  const CARRIED = "0.line.1a_carryover_to_future_years_col_g";
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = llcRun("241", 4000);
     expect(run.files("form-3540")).toBe(true);
-    expect(run.gapReason("form-3540", "0.line.1a_carryover_used_this_year_col_d")).toContain(
-      "17039(g)(2)",
-    );
-    expect(run.gapReason("form-3540", "0.line.1a_carryover_to_future_years_col_g")).toContain(
-      "17039(g)(2)",
-    );
-    expect(run.gapReason("form-540", "line.43_credit_amount")).toContain("17039(g)(2)");
+    expect(run.missing("form-3540")).toEqual([LLC_KEY]);
+    expect(run.gapReason("form-3540", USED)).toBeUndefined();
+    expect(run.value("form-3540", USED)).toBeUndefined();
+  });
+
+  it("uses only the tax on the LLC's income when it is below the carryover; the rest carries", () => {
+    const run = llcRun("241", 4000, llcTax(1500));
+    expect(run.missing("form-3540")).toEqual([]);
+    expect(run.value("form-3540", USED)).toBe(1500);
+    expect(run.value("form-3540", CARRIED)).toBe(2500);
+  });
+
+  it("uses the whole carryover when the tax on the LLC's income is above it", () => {
+    const run = llcRun("241", 4000, llcTax(9000));
+    expect(run.value("form-3540", USED)).toBe(4000);
+    expect(run.value("form-3540", CARRIED)).toBe(0);
+  });
+
+  it("a Section B2 credit without Schedule P (540): Form 540 line 43 takes the limit", () => {
+    const run = llcRun("196", 2000, llcTax(500));
+    expect(run.value("form-3540", USED)).toBe(500);
+    expect(run.value("form-540", "line.43_credit_amount")).toBe(500);
+  });
+
+  it("a solar energy carryover through an LLC is a gap: its AMT part has no rule", () => {
+    const run = llcRun("181", 2000, llcTax(500));
+    expect(run.gapReason("form-3540", USED)).toContain("Section C");
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = llcRun("241", 4000, llcTax(1500, 700));
+    expect(run.gapReason("form-3540", USED)).toContain("more than one disregarded");
   });
 
   it("does not guard when the disregarded-entity flag is false or absent", () => {

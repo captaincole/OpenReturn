@@ -8,6 +8,7 @@ import {
   type CaNewEmploymentWagePeriod,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import { isSealCode, needsGrossReceiptsForExclusion } from "./creditLines.js";
 import type {
   Form3554FilingInfo,
@@ -234,15 +235,30 @@ export function resolve3554Info(inputs: ResolverInputs): Form3554FilingInfo {
   const rows = passThroughRowsOf(inputs);
   const carryover = num(inputs, CA_NEW_EMPLOYMENT_KEYS.carryover);
   const recapture = num(inputs, CA_NEW_EMPLOYMENT_KEYS.recapture);
+  const carryoverThroughSmllc =
+    (carryover ?? 0) > 0 &&
+    inputs.factByKey.get(CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc) === true;
+  const rawBusiness = inputs.factByKey.get(CA_NEW_EMPLOYMENT_KEYS.business) as
+    { throughDisregardedSmllc?: unknown } | undefined;
+  const throughLlc =
+    rawBusiness?.throughDisregardedSmllc === true ||
+    carryoverThroughSmllc ||
+    rows.some((row) => row.throughDisregardedSmllc);
+  const llcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
   return {
     mustFile: { "form-3554": resolution },
-    /* The business while an answer in it waits, each row while one waits, lines 23 and 27 always. */
+    /*
+     * The business while an answer in it waits, each row while one waits,
+     * lines 23 and 27 always, and the tax on the LLC's income when a credit
+     * came through one.
+     */
     missingInputs: {
       "form-3554": [
         ...(businessStated && business === undefined ? [CA_NEW_EMPLOYMENT_KEYS.business] : []),
         ...rows.filter((row) => !complete(row)).map((row) => row.factKey),
         ...(carryover === undefined ? [CA_NEW_EMPLOYMENT_KEYS.carryover] : []),
         ...(recapture === undefined ? [CA_NEW_EMPLOYMENT_KEYS.recapture] : []),
+        ...llcTaxMissing(throughLlc, llcTaxes),
       ],
     },
     form3554: {
@@ -250,9 +266,8 @@ export function resolve3554Info(inputs: ResolverInputs): Form3554FilingInfo {
       business,
       passThroughRows: rows,
       carryover: carryover === undefined ? undefined : Math.max(0, carryover),
-      carryoverThroughSmllc:
-        (carryover ?? 0) > 0 &&
-        inputs.factByKey.get(CA_NEW_EMPLOYMENT_KEYS.carryoverDisregardedSmllc) === true,
+      carryoverThroughSmllc,
+      llcTaxes,
       recapture: recapture === undefined ? undefined : Math.max(0, recapture),
     },
   };

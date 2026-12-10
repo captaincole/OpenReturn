@@ -54,4 +54,10 @@ export interface Form3807FilingInfo extends BaseFilingInfo {
   lambraNolCarryovers?: CaLambraNolCarryover[];
   /* Loss years of positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryovers on the return. */
   lambraOtherNolYears?: number[];
+  /*
+   * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
+   * ../disregardedEntityCredit.ts); undefined while it waits, or when the
+   * business is not a disregarded entity with a credit carryover.
+   */
+  lambraLlcTaxes?: number[];
 }

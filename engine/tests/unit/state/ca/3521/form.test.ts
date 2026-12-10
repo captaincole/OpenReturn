@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_LOW_INCOME_HOUSING_KEYS,
   CA_RENTERS_CREDIT_KEY,
   isCaLowIncomeHousingBuildingFactKey,
@@ -302,17 +303,6 @@ describe("gaps", () => {
     expect(run.files("form-3801-cr")).toBe(true);
     expect(run.ftb3521("0.line.4_current_year_housing_credit")).toBe(57600);
   });
-
-  it("a credit through a disregarded single member LLC leaves line 12a unknown", () => {
-    const smllc = passThrough(tiana, "rosswell-trust", {
-      ...(tiana.facts.find((fact) => isCaLowIncomeHousingPassThroughFactKey(fact.key))
-        ?.value as CaLowIncomeHousingPassThroughFactValue),
-      throughDisregardedSmllc: true,
-    });
-    const run = evaluate(tiana, replacing(tiana.facts, smllc));
-    expect(run.ftb3521("0.line.11_total_available_credit")).toBe(5500);
-    expect(run.reason("form-3521", "1.line.12a_credit_claimed")).toContain("disregarded");
-  });
 });
 
 describe("the tables", () => {
@@ -456,47 +446,6 @@ describe("law-audit findings (3521-F2 through 3521-F9)", () => {
     expect(run.ftb3521("1.line.13_credit_carryover_future_years")).toBe(10000 - tax);
   });
 
-  // 3521-F5: disregarded SMLLC limitation applies to directly owned buildings and positive carryovers too.
-  it("guards directly owned buildings and positive carryovers from a disregarded SMLLC (3521-F5)", () => {
-    const smllcBuilding = row(tiana, "rental", makeCaLowIncomeHousingBuildingFactKey("smllc-b"), {
-      buildingIdentificationNumber: "CA-24-00077",
-      placedInService: "2024-03",
-      certificateCredit: 5000,
-      eligibleBasisDecreased: false,
-      throughDisregardedSmllc: true,
-    });
-    const buildingRun = evaluate(tiana, [
-      ...tiana.facts.filter((fact) => !isHousingKey(fact.key)),
-      row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0),
-      smllcBuilding,
-    ]);
-    expect(buildingRun.reason("form-3521", "1.line.12a_credit_claimed")).toContain("disregarded");
-    expect(buildingRun.reason("form-3521", "1.line.13_credit_carryover_future_years")).toContain(
-      "disregarded",
-    );
-
-    const carryoverKey = CA_LOW_INCOME_HOUSING_KEYS.carryoverThroughDisregardedSmllc;
-    const carryoverGapRun = evaluate(tiana, [
-      ...tiana.facts.filter((fact) => !isHousingKey(fact.key)),
-      row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 10000),
-      row(tiana, "other", carryoverKey, true),
-    ]);
-    expect(carryoverGapRun.ftb3521("0.line.11_total_available_credit")).toBe(10000);
-    expect(carryoverGapRun.reason("form-3521", "1.line.12a_credit_claimed")).toContain(
-      "disregarded",
-    );
-    expect(
-      carryoverGapRun.reason("form-3521", "1.line.13_credit_carryover_future_years"),
-    ).toContain("disregarded");
-
-    // Flag on a $0 carryover does not block another non-SMLLC credit.
-    const zeroCarryoverRun = evaluate(tiana, [
-      ...replacing(tiana.facts, row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0)),
-      row(tiana, "other", carryoverKey, true),
-    ]);
-    expect(zeroCarryoverRun.ftb3521("1.line.12a_credit_claimed")).toBe(2500);
-  });
-
   // 3521-F6: without Schedule P, FTB 3521 lines 12a and 13 wait while an incomplete renter's credit record waits.
   it("waits on lines 12a and 13 when Form 540 line 46 renter's credit is waiting (3521-F6)", () => {
     const lowWageFacts = tiana.facts.map((fact) =>
@@ -589,5 +538,105 @@ describe("law-audit findings (3521-F2 through 3521-F9)", () => {
       expect(run.ftb3521("1.line.14_date_placed_in_service_col_a")).toBeUndefined();
       expect(run.missing).toContain(key);
     }
+  });
+});
+
+/*
+ * The limit on a credit through a disregarded single member LLC
+ * (ca-3521-inst-2025::sec::d-limitations::b02; ca-rtc-2025::sec::s17039::g-2):
+ * the stated tax on the LLC's income caps line 12a, and the rest carries over
+ * on line 13 (::g-3). 3521-F5.
+ */
+describe("a credit through a disregarded single member LLC (3521-F5)", () => {
+  const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+  const llcTax = (...taxes: number[]) =>
+    row(
+      tiana,
+      "state_local_tax",
+      LLC_KEY,
+      taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
+    );
+  const rosswell = tiana.facts.find((fact) => isCaLowIncomeHousingPassThroughFactKey(fact.key))
+    ?.value as CaLowIncomeHousingPassThroughFactValue;
+  const smllcK1 = passThrough(tiana, "rosswell-trust", {
+    ...rosswell,
+    throughDisregardedSmllc: true,
+  });
+  const building = (slug: string, bin: string, throughDisregardedSmllc: boolean) =>
+    row(tiana, "rental", makeCaLowIncomeHousingBuildingFactKey(slug), {
+      buildingIdentificationNumber: bin,
+      placedInService: "2024-03",
+      certificateCredit: 5000,
+      eligibleBasisDecreased: false,
+      throughDisregardedSmllc,
+    });
+  const noHousing = tiana.facts.filter((fact) => !isHousingKey(fact.key));
+  const carryoverKey = CA_LOW_INCOME_HOUSING_KEYS.carryoverThroughDisregardedSmllc;
+
+  it("waits for the tax on the LLC's income and asks for it", () => {
+    const run = evaluate(tiana, replacing(tiana.facts, smllcK1));
+    expect(run.ftb3521("0.line.11_total_available_credit")).toBe(5500);
+    expect(run.missing).toEqual([LLC_KEY]);
+    expect(run.field("form-3521", "1.line.12a_credit_claimed")).not.toMatchObject({
+      unsupported: true,
+    });
+    expect(run.ftb3521("1.line.12a_credit_claimed")).toBeUndefined();
+  });
+
+  it("a nonpassive K-1 credit: only the LLC's $2,500 is limited, not the $3,000 carryover", () => {
+    const run = evaluate(tiana, [...replacing(tiana.facts, smllcK1), llcTax(1000)]);
+    expect(run.missing).toEqual([]);
+    expect(run.ftb3521("1.line.12a_credit_claimed")).toBe(4000);
+    expect(run.ftb3521("1.line.13_credit_carryover_future_years")).toBe(1500);
+  });
+
+  it("a carryover from the LLC: the tax on its income when below; the whole carryover when above", () => {
+    const facts = [
+      ...noHousing,
+      row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 3000),
+      row(tiana, "other", carryoverKey, true),
+    ];
+    const below = evaluate(tiana, [...facts, llcTax(1200)]);
+    expect(below.ftb3521("0.line.11_total_available_credit")).toBe(3000);
+    expect(below.ftb3521("1.line.12a_credit_claimed")).toBe(1200);
+    expect(below.ftb3521("1.line.13_credit_carryover_future_years")).toBe(1800);
+    const above = evaluate(tiana, [...facts, llcTax(9000)]);
+    expect(above.ftb3521("1.line.12a_credit_claimed")).toBe(3000);
+    expect(above.ftb3521("1.line.13_credit_carryover_future_years")).toBe(0);
+  });
+
+  it("a building held through the LLC whose income has no tax: none of line 11 is used", () => {
+    const run = evaluate(tiana, [
+      ...noHousing,
+      row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0),
+      building("smllc-b", "CA-24-00077", true),
+      llcTax(0),
+    ]);
+    expect(run.ftb3521("1.line.12a_credit_claimed")).toBe(0);
+  });
+
+  it("is a gap when some passive credits came through the LLC and some did not", () => {
+    const run = evaluate(tiana, [
+      ...noHousing,
+      row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0),
+      building("smllc-b", "CA-24-00077", true),
+      building("direct-b", "CA-24-00078", false),
+      llcTax(500),
+    ]);
+    expect(run.reason("form-3521", "1.line.12a_credit_claimed")).toContain("line 7");
+  });
+
+  it("is a gap when the credits came through more than one LLC", () => {
+    const run = evaluate(tiana, [...replacing(tiana.facts, smllcK1), llcTax(1000, 200)]);
+    expect(run.reason("form-3521", "1.line.12a_credit_claimed")).toContain("more than one");
+  });
+
+  it("asks nothing and changes nothing with no LLC, and with a flag on a $0 carryover", () => {
+    const run = evaluate(tiana, [
+      ...replacing(tiana.facts, row(tiana, "other", CA_LOW_INCOME_HOUSING_KEYS.carryover, 0)),
+      row(tiana, "other", carryoverKey, true),
+    ]);
+    expect(run.missing).toEqual([]);
+    expect(run.ftb3521("1.line.12a_credit_claimed")).toBe(2500);
   });
 });

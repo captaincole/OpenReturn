@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_PTE_CREDIT_CARRYOVER_KEY,
   isCaPteElectiveCreditFactKey,
   makeCaPteElectiveCreditFactKey,
@@ -40,6 +41,14 @@ const pteFact = (slug: string, value: Partial<CaPteElectiveCreditFactValue>): Ta
   value,
   sourceNote: "test",
   createdAt: "2026-11-25T00:00:00Z",
+});
+
+const LLC_KEY = CA_DISREGARDED_ENTITY_CREDIT_KEYS.taxOnIncome;
+/* The tax on each disregarded LLC's income, one LLC for each amount. */
+const llcTax = (...taxes: number[]): TaxFactRow => ({
+  ...pteFact("llc", {}),
+  key: LLC_KEY,
+  value: taxes.map((taxOnIncome, index) => ({ entityName: `LLC ${index + 1}`, taxOnIncome })),
 });
 
 const isPteKey = (key: string) =>
@@ -174,19 +183,24 @@ describe("FTB 3804-CR line 4 with no Schedule P (540)", () => {
 });
 
 describe("FTB 3804-CR gaps", () => {
-  it("a credit through a disregarded SMLLC: line 4 and Form 540 lines 44, 47, 48 are unsupported", () => {
+  it("a credit through a disregarded SMLLC: line 4 waits for the tax on the LLC's income, then takes it", () => {
     const smllc = pteFact("smllc", {
       entityName: "Through LLC",
       entityId: "201900000003",
       credit: 3000,
       throughDisregardedSmllc: true,
     });
-    const run = evaluate(withPte([smllc], 0));
-    expect(run.line("part2.3_total_available_credit")).toBe(3000);
-    expect(isGap(run.field("form-3804-cr", "0.part2.4_credit_claimed_current_year"))).toBe(true);
-    for (const id of ["44_credit_amount", "47_total_credits", "48_tax_after_credits"]) {
-      expect(isGap(run.field("form-540", `line.${id}`))).toBe(true);
-    }
+    const waits = evaluate(withPte([smllc], 0));
+    expect(waits.line("part2.3_total_available_credit")).toBe(3000);
+    expect(waits.missing).toEqual([LLC_KEY]);
+    expect(isGap(waits.field("form-3804-cr", "0.part2.4_credit_claimed_current_year"))).toBe(false);
+    expect(waits.line("part2.4_credit_claimed_current_year")).toBeUndefined();
+    // ca-3804cr-inst-2025::sec::e-limitations::b01: limited to the tax on the LLC's income.
+    const limited = evaluate(withPte([smllc, llcTax(1000)], 0));
+    expect(limited.line("part2.4_credit_claimed_current_year")).toBe(1000);
+    expect(limited.line("part2.5_credit_carryover_future_years")).toBe(2000);
+    const whole = evaluate(withPte([smllc, llcTax(8000)], 0));
+    expect(whole.line("part2.4_credit_claimed_current_year")).toBe(3000);
   });
 
   it("a Form 540NR return: line 4 is unsupported", () => {
@@ -265,7 +279,7 @@ describe("FTB 3804-CR with Schedule P (540): teslyn", () => {
     expect(value("form-540", "line.44_credit_amount")).toBeUndefined();
   });
 
-  it("a credit through a disregarded SMLLC: line 21 columns (b) to (d) share line 4's gap", () => {
+  it("a credit through a disregarded SMLLC: line 21 column (b) up to the tax on the LLC's income", () => {
     const smllc = {
       ...pteFact("smllc", {
         entityName: "Through LLC",
@@ -275,18 +289,29 @@ describe("FTB 3804-CR with Schedule P (540): teslyn", () => {
       }),
       userId: teslynScenario.userId,
     };
-    const run = evaluate([...teslynScenario.facts, smllc], teslynScenario.decisions);
-    expect(run.value("schedule-p", "3.part3.21_pte_elective_tax_credit_amount_col_a")).toBe(
-      17950 + 3000,
+    const carryover = {
+      ...pteFact("carry", {}),
+      category: "other",
+      key: CA_PTE_CREDIT_CARRYOVER_KEY,
+      value: 0,
+      userId: teslynScenario.userId,
+    };
+    const facts = [...withoutPte(teslynScenario.facts), smllc, carryover];
+    const tax = { ...llcTax(1000), userId: teslynScenario.userId };
+    const run = evaluate([...facts, tax], teslynScenario.decisions);
+    expect(run.value("schedule-p", "3.part3.21_pte_elective_tax_credit_amount_col_a")).toBe(3000);
+    expect(run.value("schedule-p", "3.part3.21_pte_elective_tax_credit_used_col_b")).toBe(1000);
+    expect(run.value("schedule-p", "3.part3.21_pte_elective_tax_credit_carryover_col_d")).toBe(
+      2000,
     );
-    for (const id of [
-      "3.part3.21_pte_elective_tax_credit_used_col_b",
-      "3.part3.21_pte_elective_tax_tax_balance_col_c",
-      "3.part3.21_pte_elective_tax_credit_carryover_col_d",
-    ]) {
-      expect(isGap(run.field("schedule-p", id))).toBe(true);
-    }
-    expect(isGap(run.field("form-3804-cr", "0.part2.4_credit_claimed_current_year"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
+    expect(run.line("part2.4_credit_claimed_current_year")).toBe(1000);
+    // With the answer not stated, columns (b) to (d) wait with line 4.
+    const waits = evaluate(facts, teslynScenario.decisions);
+    expect(
+      waits.value("schedule-p", "3.part3.21_pte_elective_tax_credit_used_col_b"),
+    ).toBeUndefined();
+    expect(isGap(waits.field("schedule-p", "3.part3.21_pte_elective_tax_credit_used_col_b"))).toBe(
+      false,
+    );
   });
 });

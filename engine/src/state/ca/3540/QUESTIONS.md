@@ -68,8 +68,12 @@ why not), and changes to a pattern of the repository.
    form asks the origin fact's extended year and uses it. In a credit's last
    year (code 240, 2014 code 218, 2010 code 203) column (g) and Schedule P
    column (d) print the form's arithmetic (decision 3540-1). Carryovers from a disregarded SMLLC
-   (`ca_repealed_credit.disregarded_entity.<code>`) are likewise guarded under
-   R&TC § 17039(g)(2) (`::single-member-llc-smllc::b01`).
+   (`ca_repealed_credit.disregarded_entity.<code>`) are limited to the stated
+   tax on the LLC's income under R&TC § 17039(g)(2)
+   (`::single-member-llc-smllc::b01`; `ca_disregarded_entity.tax_on_income`,
+   decisions facts-5 and facts-6); each code is its own credit. A solar code
+   (180, 181) through an LLC stays a gap: its Section C part against AMT has
+   no rule.
 4. **Line 2b, the remaining term.** Done as a stated answer. "The numerator
    is the remaining term of five years" (`ca-3540-inst-2025::sec::credit-218-2::b01`).
    The text does not say how to count a part year, so the taxpayer states the
@@ -140,7 +144,7 @@ why not), and changes to a pattern of the repository.
 | Part I column (g)                                                                                                                              | stated rule                                     |
 | Part II lines 2a and 2b                                                                                                                        | stated rule; the rounding is own reading (A176) |
 | Form 540 line 63                                                                                                                               | stated rule                                     |
-| More than five credits, a fifth Section A2 or Section B2 credit, disregarded SMLLC credit, line 35 over $5,000,000 | unsupported                                     |
+| More than five credits, a fifth Section A2 or Section B2 credit, credits through more than one disregarded SMLLC, a solar credit through one, line 35 over $5,000,000 | unsupported                                     |
 
 ## Second opinions
 

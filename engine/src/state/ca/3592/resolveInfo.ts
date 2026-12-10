@@ -5,6 +5,7 @@ import {
   type CaCollegeAccessPassThroughFact,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import type {
   CollegeAccessCertificate,
   CollegeAccessInputs,
@@ -100,8 +101,15 @@ function missingOf(inputs: ResolverInputs, college: CollegeAccessInputs): string
     ...(asksDeduction(inputs, college) && college.federalCashGiftDeducted === undefined
       ? [CA_COLLEGE_ACCESS_KEYS.federalCashGiftDeducted]
       : []),
+    ...llcTaxMissing(throughLlc(college), college.llcTaxes),
   ];
 }
+
+/* The certificate, a K-1 credit or the carryover came through a disregarded single member LLC. */
+const throughLlc = (college: CollegeAccessInputs): boolean =>
+  college.certificate?.throughDisregardedSmllc === true ||
+  college.carryoverThroughDisregardedSmllc ||
+  college.passThroughRows.some((row) => row.throughDisregardedSmllc);
 
 /*
  * Who files: "Use form FTB 3592, College Access Tax Credit, to report the
@@ -140,6 +148,9 @@ export function resolve3592Info(inputs: ResolverInputs): Form3592FilingInfo {
       (carryover ?? 0) > 0 &&
       inputs.factByKey.get(CA_COLLEGE_ACCESS_KEYS.carryoverDisregardedSmllc) === true,
   };
+  if (throughLlc(collegeAccess)) {
+    collegeAccess.llcTaxes = llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY));
+  }
   if (asksDeduction(inputs, collegeAccess)) {
     collegeAccess.federalCashGiftDeducted = finite(
       num(inputs, CA_COLLEGE_ACCESS_KEYS.federalCashGiftDeducted),

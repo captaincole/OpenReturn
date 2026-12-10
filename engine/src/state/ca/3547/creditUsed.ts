@@ -21,6 +21,7 @@ import { freshFruitA2Count } from "../3814/creditUsed.js";
 import { highRoadA2Count } from "../3820/creditUsed.js";
 import { cannabisEquityA2Count } from "../3821/creditUsed.js";
 import { homelessHiringA2Count } from "../3831/creditUsed.js";
+import { creditCapThroughLlc } from "../disregardedEntityCredit.js";
 import type { Form3547FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, line6 } from "./lines.js";
 
@@ -44,9 +45,6 @@ const NONRESIDENT_RETURN = unsupported(
 const NOT_FORM_540 = unsupported(
   "Line 7a is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
 );
-const DISREGARDED_SMLLC = unsupported(
-  "A credit or prior-year carryover from a disregarded single member LLC is limited to the regular tax with that LLC's income less the regular tax without it (ca-3547-form-2025::sec::d-definitions::b03; ca-rtc-2025::sec::s17039::g-2), which needs the tax figured twice; the engine does not figure it.",
-);
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3547-form-2025::sec::credit-limitation::b01, ::line-7c::b01) can apply; the engine does not figure the limit across every business credit.",
 );
@@ -64,10 +62,6 @@ const isGap = (value: unknown): value is Unsupported =>
 export function agTransportReturnGap(info: Form3547FilingInfo): Unsupported | undefined {
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  // R&TC 17039(g)(2) applies the disregarded-SMLLC limit to both current-year credits and prior-year carryovers.
-  if (info.agTransportThroughSmllc === true || info.agTransportCarryoverThroughSmllc === true) {
-    return DISREGARDED_SMLLC;
-  }
   return undefined;
 }
 
@@ -107,9 +101,41 @@ export function agTransportLines(info: Form3547FilingInfo): AgTransportLines | u
 }
 
 /*
+ * The part of line 6 that came through a disregarded single member LLC, in
+ * whole dollars: line 2 when the costs were paid through one, and line 5 when
+ * the carryover came from one. "If a taxpayer owns an interest in a
+ * disregarded business entity ... the credit amount received from the
+ * disregarded entity that can be utilized is limited to the difference
+ * between the taxpayer's regular tax figured with the income of the
+ * disregarded entity, and the taxpayer's regular tax figured without"
+ * (ca-3547-form-2025::sec::d-definitions::b03); "including any credit
+ * carryover from prior years" (ca-rtc-2025::sec::s17039::g-2).
+ */
+const llcPartOf = (info: Form3547FilingInfo, lines: AgTransportLines): number =>
+  (info.agTransportThroughSmllc === true ? lines.line2 : 0) +
+  (info.agTransportCarryoverThroughSmllc === true ? lines.line5 : 0);
+
+/*
+ * The most of line 6 Schedule P (540) column (b) may take
+ * (../disregardedEntityCredit.ts): line 6 with no credit through an LLC, 0
+ * with no FTB 3547. Undefined while a line or the tax on the LLC's income
+ * waits; a gap with more than one LLC.
+ */
+export function agTransportCreditCap(
+  _read: ReadField,
+  info: Form3547FilingInfo,
+): number | Unsupported | undefined {
+  if (!files3547(info)) return 0;
+  const lines = agTransportLines(info);
+  if (lines === undefined) return undefined;
+  return creditCapThroughLlc(lines.line6, llcPartOf(info, lines), info.agTransportLlcTaxes);
+}
+
+/*
  * Schedule P (540) Section A2 column (a) for code 204: line 6. 0 with no FTB
  * 3547 or a line 6 of 0. Above $5,000,000 of tax the business credit limit can
- * bind, and the engine does not figure it.
+ * bind, and the engine does not figure it. Undefined while the tax on the
+ * income of an LLC the credit came through waits (agTransportCreditCap).
  */
 export function agTransportCreditOffered(
   read: ReadField,
@@ -121,6 +147,8 @@ export function agTransportCreditOffered(
   if (lines.line6 <= 0) return 0;
   const gap = agTransportReturnGap(info);
   if (gap !== undefined) return gap;
+  const cap = agTransportCreditCap(read, info);
+  if (typeof cap !== "number") return cap;
   const tax = numberOrBlank(read(FORM_540_LINE_35));
   if (tax === undefined) return undefined;
   if (tax > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;

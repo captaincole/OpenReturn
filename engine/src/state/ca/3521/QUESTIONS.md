@@ -34,7 +34,7 @@ Each item below is a doubt with no conflicting text. Items 2 to 10 and 14 to 16 
 ### Gaps on purpose (not now)
 
 - Line 12a on Form 540NR, or with no Form 540: the credit limits of Form 540NR and Schedule P (540NR) are not filled for this credit. Not now: the engine figures FTB 3801-CR's credits for Form 540 only, and Form 540NR lines 58 to 60 are a gap for every credit (`540nr/credits.ts`).
-- Line 12a with a credit through a disregarded single member LLC: its limit needs the tax figured twice (`d-limitations::b02`). Not now: a second tax computation is a change to how Form 540 is evaluated.
+- Line 12a with a credit through a disregarded single member LLC: done 2026-12-10, the LLC's part is limited to the stated tax on the LLC's income, `ca_disregarded_entity.tax_on_income` (decisions facts-5 and facts-6, `state/ca/disregardedEntityCredit.ts`) (`d-limitations::b02`). Still a gap: credits through more than one LLC, and passive credits of which only some came through the LLC (FTB 3801-CR allows them together on line 7).
 - Lines 10 and 12b and the Corporation row of line 3 are for corporations: an individual prints 0 on lines 10 and 12b and leaves the rows blank. Not now: the entity's own return stays out of the engine.
 - A credit from a publicly traded partnership: FTB 3801-CR's gap reaches line 7. Not now: FTB 3801-CR does not figure the PTP steps for any credit.
 

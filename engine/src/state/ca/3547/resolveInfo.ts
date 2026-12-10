@@ -6,6 +6,7 @@ import {
   type CaAgTransportPassThroughFact,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import type { AgTransportPassThroughRow, Form3547FilingInfo } from "./filingInfo.js";
 import { actualCosts, mileageCosts } from "./lines.js";
 
@@ -152,25 +153,34 @@ export function resolve3547Info(inputs: ResolverInputs): Form3547FilingInfo {
   const rows = passThroughRowsOf(inputs);
   const carryover = num(inputs, CA_AG_TRANSPORT_KEYS.carryover);
   const costsWait = costs.line1 === undefined || costs.deductedOn === undefined;
+  const carryoverThroughSmllc =
+    files &&
+    (carryover ?? 0) > 0 &&
+    inputs.factByKey.get(CA_AG_TRANSPORT_KEYS.carryoverDisregardedSmllc) === true;
+  const throughLlc = (files && costs.throughSmllc) || carryoverThroughSmllc;
+  const llcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
   return {
     mustFile: { "form-3547": resolution },
-    /* Line 1 with where it was deducted, and line 5, always; each row while an answer inside it is missing. */
+    /*
+     * Line 1 with where it was deducted, and line 5, always; each row while an
+     * answer inside it is missing; the tax on the LLC's income when a credit
+     * came through one.
+     */
     missingInputs: {
       "form-3547": files
         ? [
             ...(costsWait ? [CA_AG_TRANSPORT_KEYS.costs] : []),
             ...rows.filter((row) => !complete(row)).map((row) => row.factKey),
             ...(carryover === undefined ? [CA_AG_TRANSPORT_KEYS.carryover] : []),
+            ...llcTaxMissing(throughLlc, llcTaxes),
           ]
         : [],
     },
     agTransportCosts: files ? costs.line1 : undefined,
     agTransportDeductedOn: files ? costs.deductedOn : undefined,
     agTransportThroughSmllc: files && costs.throughSmllc,
-    agTransportCarryoverThroughSmllc:
-      files &&
-      (carryover ?? 0) > 0 &&
-      inputs.factByKey.get(CA_AG_TRANSPORT_KEYS.carryoverDisregardedSmllc) === true,
+    agTransportCarryoverThroughSmllc: carryoverThroughSmllc,
+    agTransportLlcTaxes: llcTaxes,
     agTransportPassThroughRows: files ? rows : [],
     agTransportCarryover: files && carryover !== undefined ? Math.max(0, carryover) : undefined,
   };

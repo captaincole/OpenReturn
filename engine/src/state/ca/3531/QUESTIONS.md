@@ -120,12 +120,11 @@ None made. Two cases stay named gaps.
 
 ### Proposals for a discussion
 
-- **A credit through a disregarded single member LLC.** Before: the credit
-  lines are a gap, because the limit is the regular tax with the LLC's
-  income less the tax without it (`ca-3531-inst-2025::sec::d-limitations::b01`).
-  After: the engine figures the California tax a second time without the
-  LLC's income, a with-and-without step that other credits with the same
-  limit could share.
+- **A credit through a disregarded single member LLC.** Done 2026-12-10: the
+  owner decided on one stated answer, not a second tax run. Line 8a and
+  Schedule P (540) column (b) take at most the LLC's part up to the tax on
+  its income (`ca-3531-inst-2025::sec::d-limitations::b01`), and wait for
+  the answer; credits through more than one LLC are a gap.
 - **The $5,000,000 business credit limitation and the FTB 3870 election.**
   Before: a return with Form 540 line 35 above $5,000,000 makes the credit
   a gap. After: one shared limit across every business credit in Schedule P
