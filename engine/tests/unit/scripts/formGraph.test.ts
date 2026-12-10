@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildFormGraph, type GraphInput } from "../../../scripts/formGraph/graph.js";
+import {
+  buildFormGraph,
+  summarizePrivateRuns,
+  type GraphInput,
+} from "../../../scripts/formGraph/graph.js";
 import { renderFormGraph } from "../../../scripts/formGraph/render.js";
 
 const field = (fieldId: string, kind: "binding" | "unsupported" | undefined = "binding") => ({
@@ -254,5 +258,52 @@ describe("renderFormGraph", () => {
     expect(text).toContain("| Schedule B | Federal 2025 |  | 1 | 3 | 0 | 0 | 1 | 2 | 0 | 1 |");
     expect(text).toContain("| `line.9` | Label of schedule-b.line.9 | unsupported | 2 | Form A |");
     expect(text).toContain("- Reads: Schedule B");
+  });
+});
+
+describe("private verified scenarios", () => {
+  it("promotes locked and not_run fields to verified without exposing private scenario names", () => {
+    const summary = summarizePrivateRuns([
+      {
+        name: "secret-taxpayer-name",
+        hasAnswerKey: true,
+        formIds: ["form-a", "schedule-b"],
+        fields: [
+          ran("form-a.line.3", ["schedule-b.line.8"]),
+          ran("schedule-b.line.8"),
+          ran("schedule-b.line.9"),
+        ],
+      },
+      {
+        name: "unverified-private",
+        hasAnswerKey: false,
+        formIds: ["form-a"],
+        fields: [ran("form-a.line.3")],
+      },
+    ]);
+
+    expect(summary).toEqual({
+      scenarios: 1,
+      forms: { "form-a": 1, "schedule-b": 1 },
+      fields: { "form-a.line.3": 1, "schedule-b.line.8": 1, "schedule-b.line.9": 1 },
+      reads: { "form-a.line.3": ["schedule-b.line.8"] },
+    });
+
+    const graph = buildFormGraph({ ...INPUT, privateVerified: summary });
+    expect(JSON.stringify(graph)).not.toContain("secret-taxpayer-name");
+    expect(graph.scenarios).toBe(3);
+
+    const fieldOf = (fieldId: string) => graph.fields.find((node) => node.fieldId === fieldId);
+    expect(fieldOf("form-a.line.3")).toMatchObject({ state: "verified", scenarios: 2 });
+    expect(fieldOf("schedule-b.line.8")).toMatchObject({ state: "verified", scenarios: 1 });
+    expect(fieldOf("schedule-b.line.9")?.state).toBe("unsupported");
+
+    expect(graph.forms[0].scenarios).toEqual(["keyed", "locked"]);
+    expect(graph.forms[0].privateScenarios).toBe(1);
+    expect(graph.forms[0].states).toEqual({ verified: 3, locked: 0, not_run: 0, unsupported: 0 });
+
+    const text = renderFormGraph(graph);
+    expect(text).toContain("The golden suite ran 3 scenarios.");
+    expect(text).toContain("| Form A | Federal 2025 |  | 3 | 3 | 3 | 0 | 0 | 0 |");
   });
 });

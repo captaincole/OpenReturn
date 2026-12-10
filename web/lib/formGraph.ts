@@ -34,6 +34,8 @@ export interface FormNode {
   /* A form that our target user needs. */
   tier1: boolean;
   scenarios: string[];
+  /* Count of private verified scenarios that file this form (omitted when 0). */
+  privateScenarios?: number;
   fieldCount: number;
   states: StateCounts;
   reads: string[];

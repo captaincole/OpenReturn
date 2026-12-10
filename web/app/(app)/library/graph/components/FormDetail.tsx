@@ -139,7 +139,7 @@ export function FormDetail(props: { graph: FormGraph; form: FormNode; tier1: boo
   const fields = graph.fields.filter((field) => field.formId === form.formId);
   const open = fields.filter((field) => field.state !== "verified").sort(byFeeds);
   const verified = fields.filter((field) => field.state === "verified").sort(byFeeds);
-  const scenarios = form.scenarios.length;
+  const scenarios = form.scenarios.length + (form.privateScenarios ?? 0);
   const reads = graph.edges
     .filter((edge) => edge.reader === form.formId)
     .map((edge) => ({ formId: edge.source, fields: edge.fields.length }));

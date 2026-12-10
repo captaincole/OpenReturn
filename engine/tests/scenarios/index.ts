@@ -7,6 +7,11 @@
  * synthetic/ holds the taxpayers we made up with no outside source: no filed
  * return, no benchmark case, no IRS test package. Each one is marked
  * verification "unverified" (tests/unit/scenarioFolders.test.ts).
+ *
+ * private/ (gitignored) holds local real-return scenarios not checked into git.
+ * Committed suites and doc generators (coverage, form-graph) read scenarioNames()
+ * and never include private/; local runs use loadPrivateScenarios() or
+ * `npm run test:private`.
  */
 
 import { existsSync, readdirSync } from "node:fs";
@@ -16,6 +21,7 @@ import type { Scenario } from "../types.js";
 export type { Scenario };
 
 export const SYNTHETIC_FOLDER = "synthetic";
+export const PRIVATE_FOLDER = "private";
 
 function scenarioFoldersIn(parent: string): string[] {
   if (!existsSync(parent)) return [];
@@ -27,23 +33,31 @@ function scenarioFoldersIn(parent: string): string[] {
 export const syntheticScenarioNames = (): string[] =>
   scenarioFoldersIn(join(__dirname, SYNTHETIC_FOLDER)).sort();
 
+export const privateScenarioNames = (): string[] =>
+  scenarioFoldersIn(join(__dirname, PRIVATE_FOLDER)).sort();
+
 export function scenarioNames(): string[] {
   return [...scenarioFoldersIn(__dirname), ...syntheticScenarioNames()].sort();
 }
 
-/* The scenario's folder under tests/scenarios: "<name>" or "synthetic/<name>". */
-export const scenarioFolder = (name: string): string =>
-  syntheticScenarioNames().includes(name) ? `${SYNTHETIC_FOLDER}/${name}` : name;
+/* The scenario's folder under tests/scenarios: "<name>", "synthetic/<name>", or "private/<name>". */
+export function scenarioFolder(name: string): string {
+  if (syntheticScenarioNames().includes(name)) return `${SYNTHETIC_FOLDER}/${name}`;
+  if (privateScenarioNames().includes(name)) return `${PRIVATE_FOLDER}/${name}`;
+  return name;
+}
 
 /* The scenario is the export whose name matches the folder, whatever the export is called. */
 export async function loadScenario(name: string): Promise<Scenario> {
-  const names = scenarioNames();
-  if (!names.includes(name)) {
-    throw new Error(`loadScenario("${name}"): no such scenario. Scenarios: ${names.join(", ")}`);
+  const allNames = [...scenarioNames(), ...privateScenarioNames()];
+  if (!allNames.includes(name)) {
+    throw new Error(`loadScenario("${name}"): no such scenario. Scenarios: ${allNames.join(", ")}`);
   }
   const mod: Record<string, unknown> = syntheticScenarioNames().includes(name)
     ? await import(`./synthetic/${name}/index.ts`)
-    : await import(`./${name}/index.ts`);
+    : privateScenarioNames().includes(name)
+      ? await import(`./private/${name}/index.ts`)
+      : await import(`./${name}/index.ts`);
   const found = Object.values(mod).find(
     (value): value is Scenario => (value as Scenario | undefined)?.name === name,
   );
@@ -53,4 +67,8 @@ export async function loadScenario(name: string): Promise<Scenario> {
 
 export function loadScenarios(): Promise<Scenario[]> {
   return Promise.all(scenarioNames().map(loadScenario));
+}
+
+export function loadPrivateScenarios(): Promise<Scenario[]> {
+  return Promise.all(privateScenarioNames().map(loadScenario));
 }

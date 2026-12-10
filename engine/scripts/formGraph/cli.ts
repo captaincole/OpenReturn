@@ -3,7 +3,7 @@
  * and which fields no scenario has checked. `npm run form-graph` runs it.
  */
 
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { ENGINE_ROOT, engineSrcDir } from "../../paths.js";
@@ -12,16 +12,18 @@ import { bindingKind } from "../../src/engine.js";
 import { FORMS, registerAllForms } from "../../src/registry.js";
 import { evaluateScenarioForms } from "../../tests/golden/runScenario.js";
 import { catalogPath, catalogTaxYear } from "../../tests/helpers/formPaths.js";
-import { loadScenarios } from "../../tests/scenarios/index.js";
+import { loadPrivateScenarios, loadScenarios } from "../../tests/scenarios/index.js";
 import type { Scenario } from "../../tests/types.js";
 import { jurisdictionOf } from "../coverage/report.js";
 import { FORM_LISTS, formNameKey, tier1Folders, tier1Lacking } from "../formLists/index.js";
 import {
   buildFormGraph,
+  summarizePrivateRuns,
   type CodeRead,
   type FormGraph,
   type FormInput,
   type MissingFormInput,
+  type PrivateVerifiedSummary,
   type ScenarioRun,
 } from "./graph.js";
 import { MISSING_FORMS, missingFormId, namesOf, NOT_RETURN_FORMS } from "./missingForms.js";
@@ -31,6 +33,8 @@ import { sectionOf } from "./sections.js";
 const REPORT_PATH = resolve(ENGINE_ROOT, "../docs/form-graph.md");
 /* In the web app: its Form graph page draws the graph from this file. */
 const JSON_PATH = resolve(ENGINE_ROOT, "../web/data/form-graph.json");
+/* Aggregated private verified coverage (no taxpayer names or return values). */
+const PRIVATE_VERIFIED_PATH = resolve(ENGINE_ROOT, "scripts/formGraph/privateVerified.json");
 
 function formInputs(catalog: Catalog): FormInput[] {
   const tier1 = tier1Folders(FORM_LISTS);
@@ -149,9 +153,23 @@ async function main() {
   const runs: ScenarioRun[] = [];
   for (const scenario of scenarios) runs.push(await runScenario(scenario));
 
+  let privateVerified: PrivateVerifiedSummary | undefined;
+  const privateScenarios = (await loadPrivateScenarios()).filter((scenario) => !scenario.skip);
+  if (privateScenarios.length > 0) {
+    const privateRuns: ScenarioRun[] = [];
+    for (const scenario of privateScenarios) privateRuns.push(await runScenario(scenario));
+    privateVerified = summarizePrivateRuns(privateRuns);
+    await writeFile(PRIVATE_VERIFIED_PATH, `${JSON.stringify(privateVerified, null, 2)}\n`);
+  } else if (existsSync(PRIVATE_VERIFIED_PATH)) {
+    privateVerified = JSON.parse(
+      readFileSync(PRIVATE_VERIFIED_PATH, "utf8"),
+    ) as PrivateVerifiedSummary;
+  }
+
   const graph = buildFormGraph({
     forms,
     runs,
+    privateVerified,
     codeReads: codeReads(forms),
     missingForms: missingFormInputs(forms),
     otherNames: NOT_RETURN_FORMS,

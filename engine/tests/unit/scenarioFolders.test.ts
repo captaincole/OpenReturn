@@ -2,14 +2,15 @@ import { describe, expect, it } from "vitest";
 import { lockedGoldenPath } from "../helpers/scenarioPdfName.js";
 import {
   loadScenario,
+  privateScenarioNames,
   scenarioFolder,
   scenarioNames,
   syntheticScenarioNames,
 } from "../scenarios/index.js";
 
 describe("scenario folders", () => {
-  it("names each scenario once across the two folders", () => {
-    const names = scenarioNames();
+  it("names each scenario once across all scenario folders", () => {
+    const names = [...scenarioNames(), ...privateScenarioNames()];
     expect(new Set(names).size).toBe(names.length);
   });
 
@@ -26,6 +27,9 @@ describe("scenario folders", () => {
     );
     for (const name of syntheticScenarioNames()) {
       expect(scenarioFolder(name)).toBe(`synthetic/${name}`);
+    }
+    for (const name of privateScenarioNames()) {
+      expect(scenarioFolder(name)).toBe(`private/${name}`);
     }
   });
 });

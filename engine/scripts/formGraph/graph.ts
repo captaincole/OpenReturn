@@ -62,9 +62,21 @@ export interface MissingFormInput {
   names: string[];
 }
 
+export interface PrivateVerifiedSummary {
+  scenarios: number;
+  /* formId → count of private verified scenarios that file the form. */
+  forms: Record<string, number>;
+  /* fieldId → count of private verified scenarios that gave the field a value. */
+  fields: Record<string, number>;
+  /* reader fieldId → sorted fieldIds it read across private verified scenarios. */
+  reads: Record<string, string[]>;
+}
+
 export interface GraphInput {
   forms: FormInput[];
   runs: ScenarioRun[];
+  /* Aggregated verified coverage from gitignored private scenarios (no names or return values). */
+  privateVerified?: PrivateVerifiedSummary;
   codeReads: CodeRead[];
   missingForms: MissingFormInput[];
   /* Names that a field uses and that are not a missing form: a document, another filer's return. */
@@ -82,6 +94,8 @@ export interface FormNode {
   rank: number;
   tier1: boolean;
   scenarios: string[];
+  /* Count of private verified scenarios that file this form (omitted when 0). */
+  privateScenarios?: number;
   fieldCount: number;
   states: StateCounts;
   reads: string[];
@@ -173,7 +187,7 @@ interface RunFacts {
   withAnswerKey: Set<string>;
 }
 
-function collectRunFacts(runs: ScenarioRun[]): RunFacts {
+function collectRunFacts(runs: ScenarioRun[], privateVerified?: PrivateVerifiedSummary): RunFacts {
   const facts: RunFacts = {
     valuedIn: new Map(),
     reads: new Map(),
@@ -192,15 +206,59 @@ function collectRunFacts(runs: ScenarioRun[]): RunFacts {
       }
     }
   }
+  for (const [readerField, readList] of Object.entries(privateVerified?.reads ?? {})) {
+    for (const read of readList) {
+      if (read === readerField) continue;
+      addTo(facts.reads, readerField, read);
+      addTo(facts.readers, read, readerField);
+    }
+  }
   return facts;
 }
 
-function stateOf(kind: FormInput["fields"][number]["kind"], scenarios: string[], facts: RunFacts) {
+/* Aggregate private verified runs into counts and cross-field reads with no per-scenario names. */
+export function summarizePrivateRuns(runs: ScenarioRun[]): PrivateVerifiedSummary {
+  const verified = runs.filter((run) => run.hasAnswerKey);
+  const formCounts = new Map<string, number>();
+  const fieldCounts = new Map<string, number>();
+  const readMap = new Map<string, Set<string>>();
+  for (const run of verified) {
+    for (const formId of new Set(run.formIds)) {
+      formCounts.set(formId, (formCounts.get(formId) ?? 0) + 1);
+    }
+    const valued = new Set<string>();
+    for (const field of run.fields) {
+      if (field.hasValue) valued.add(field.fieldId);
+      for (const read of field.reads) {
+        if (read !== field.fieldId) addTo(readMap, field.fieldId, read);
+      }
+    }
+    for (const fieldId of valued) {
+      fieldCounts.set(fieldId, (fieldCounts.get(fieldId) ?? 0) + 1);
+    }
+  }
+  const sortRecord = <T>(entries: Array<[string, T]>): Record<string, T> =>
+    Object.fromEntries(entries.sort(([left], [right]) => left.localeCompare(right)));
+  return {
+    scenarios: verified.length,
+    forms: sortRecord([...formCounts.entries()]),
+    fields: sortRecord([...fieldCounts.entries()]),
+    reads: sortRecord([...readMap.entries()].map(([key, values]) => [key, sorted(values)])),
+  };
+}
+
+function stateOf(
+  kind: FormInput["fields"][number]["kind"],
+  scenarios: string[],
+  privateCount: number,
+  facts: RunFacts,
+) {
   if (kind !== "binding") return "unsupported" as const;
+  if (privateCount > 0 || scenarios.some((name) => facts.withAnswerKey.has(name))) {
+    return "verified" as const;
+  }
   if (scenarios.length === 0) return "not_run" as const;
-  return scenarios.some((name) => facts.withAnswerKey.has(name))
-    ? ("verified" as const)
-    : ("locked" as const);
+  return "locked" as const;
 }
 
 /* Every field that reads the start field, directly or through other fields. */
@@ -256,7 +314,12 @@ function buildEdges(facts: RunFacts, codeReads: CodeRead[]): FormEdge[] {
   });
 }
 
-function buildFields(forms: FormInput[], facts: RunFacts, edges: FormEdge[]): FieldNode[] {
+function buildFields(
+  forms: FormInput[],
+  facts: RunFacts,
+  edges: FormEdge[],
+  privateVerified?: PrivateVerifiedSummary,
+): FieldNode[] {
   const feedsForms = new Map<string, Set<string>>();
   for (const edge of edges) {
     for (const field of edge.fields) addTo(feedsForms, field.fieldId, edge.reader);
@@ -264,14 +327,15 @@ function buildFields(forms: FormInput[], facts: RunFacts, edges: FormEdge[]): Fi
   return forms.flatMap((form) =>
     form.fields.map((field) => {
       const scenarios = sorted(facts.valuedIn.get(field.fieldId) ?? []);
-      const state = stateOf(field.kind, scenarios, facts);
+      const privateCount = privateVerified?.fields[field.fieldId] ?? 0;
+      const state = stateOf(field.kind, scenarios, privateCount, facts);
       const reason = field.kind === undefined ? NO_CODE_REASON : facts.reasons.get(field.fieldId);
       return {
         fieldId: field.fieldId,
         formId: form.formId,
         label: field.label,
         state,
-        scenarios: scenarios.length,
+        scenarios: scenarios.length + privateCount,
         ...(state === "unsupported" && reason ? { reason } : {}),
         reads: sorted(facts.reads.get(field.fieldId) ?? []),
         feeds: downstreamOf(field.fieldId, facts.readers).size,
@@ -352,6 +416,7 @@ function countStates(fields: FieldNode[]): StateCounts {
 function buildForms(input: GraphInput, fields: FieldNode[], edges: FormEdge[]): FormNode[] {
   return input.forms.map((form) => {
     const own = fields.filter((field) => field.formId === form.formId);
+    const privateScenarios = input.privateVerified?.forms[form.formId] ?? 0;
     return {
       formId: form.formId,
       displayName: form.displayName,
@@ -363,6 +428,7 @@ function buildForms(input: GraphInput, fields: FieldNode[], edges: FormEdge[]): 
         .filter((run) => run.formIds.includes(form.formId))
         .map((run) => run.name)
         .sort(),
+      ...(privateScenarios > 0 ? { privateScenarios } : {}),
       fieldCount: own.length,
       states: countStates(own),
       reads: edges.filter((edge) => edge.reader === form.formId).map((edge) => edge.source),
@@ -397,11 +463,14 @@ function loopsOf(runs: ScenarioRun[]): string[][] {
 }
 
 export function buildFormGraph(input: GraphInput): FormGraph {
-  const facts = collectRunFacts(input.runs);
+  const facts = collectRunFacts(input.runs, input.privateVerified);
   const edges = buildEdges(facts, input.codeReads);
-  const fields = withNeeds(buildFields(input.forms, facts, edges), input.missingForms);
+  const fields = withNeeds(
+    buildFields(input.forms, facts, edges, input.privateVerified),
+    input.missingForms,
+  );
   return {
-    scenarios: input.runs.length,
+    scenarios: input.runs.length + (input.privateVerified?.scenarios ?? 0),
     forms: buildForms(input, fields, edges),
     edges,
     fields,

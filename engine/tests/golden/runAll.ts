@@ -6,13 +6,23 @@
  * Without it only the engine's values are checked, which takes seconds.
  */
 
-import { loadScenarios } from "../scenarios/index.js";
+import { loadPrivateScenarios, loadScenarios } from "../scenarios/index.js";
 import type { RunResult } from "../types.js";
 import { CATALOGS, runCatalogFillCheck } from "./catalogFill.js";
 import { runScenario } from "./runScenario.js";
 
 async function main() {
-  const SCENARIOS = await loadScenarios();
+  const privateOnly = process.argv.includes("--private");
+  const includeAll = process.argv.includes("--all");
+  const SCENARIOS = privateOnly
+    ? await loadPrivateScenarios()
+    : includeAll
+      ? [...(await loadScenarios()), ...(await loadPrivateScenarios())]
+      : await loadScenarios();
+  if (privateOnly && SCENARIOS.length === 0) {
+    console.log("No private scenarios found under tests/scenarios/private/.");
+    return;
+  }
   const UNVERIFIED = new Set(
     SCENARIOS.filter((scenario) => scenario.verification === "unverified").map(
       (scenario) => scenario.name,

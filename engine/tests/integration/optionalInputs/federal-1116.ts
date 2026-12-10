@@ -11,4 +11,9 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "an answer Cade records only when the taxpayer chose, on an earlier return, to credit " +
       "foreign taxes when they accrue (Form 1116 Part II box k); absent, box j (paid)",
   ],
+  [
+    /^decisions\.foreign_tax_credit\.elect_adjustment_exception$/,
+    "an optional override when the taxpayer elects NOT to use the Form 1116 Line 18 " +
+      "adjustment exception (1116/QUESTIONS.md #2); absent, the engine elects the exception",
+  ],
 ];
