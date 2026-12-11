@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_AG_TRANSPORT_KEYS,
+  CA_CREDIT_LIMITATION_KEYS,
   CA_FILING_STATUS_KEY,
   CA_FRESH_FRUIT_KEYS,
   CA_HOMELESS_HIRING_KEYS,
@@ -421,36 +422,60 @@ describe("law audit: 3814-F2 (7-year carryover expiration guard)", () => {
     expect(run.line("0.part2.5_total_available_credit")).toBe(5810);
   });
 
-  it("blocks line 4 and downstream credit fields on 2017 credit while keeping Part I, lines 1-3, and Schedule CA computable", () => {
-    const facts = [...base.facts, ...pre2019With2017];
-    const run = evaluate(facts);
-    expect(run.line("0.part1.2_total_qualified_value")).toBe(24986);
-    expect(run.line("0.part2.1_qualified_donation_value")).toBe(24986);
-    expect(run.line("0.part2.2_credit_at_15_percent")).toBe(3748);
-    expect(run.line("0.part2.3_pass_through_credit")).toBe(612);
-    expect(run.value("schedule-ca", "0.line.b6_additions")).toBe(3748);
+  it("asks the 2017 part and the limitation answer; line 4 leaves out the expired part", () => {
+    const waits = evaluate([...base.facts, ...pre2019With2017]);
+    expect(waits.missing).toEqual([
+      CA_FRESH_FRUIT_KEYS.carryover2017Part,
+      CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn,
+    ]);
+    expect(waits.line("0.part2.2_credit_at_15_percent")).toBe(3748);
+    expect(waits.value("schedule-ca", "0.line.b6_additions")).toBe(3748);
+    expect(waits.line("0.part2.4_credit_carryover_prior_year")).toBeUndefined();
+    expect(isGap(waits.field("form-3814", "0.part2.4_credit_carryover_prior_year"))).toBe(false);
 
-    const line4 = run.field("form-3814", "0.part2.4_credit_carryover_prior_year");
-    expect(isGap(line4)).toBe(true);
-    expect(reasonOf(line4)).toContain("s17053.88.5::f");
-    expect(isGap(run.field("form-3814", "0.part2.5_total_available_credit"))).toBe(true);
-    expect(isGap(run.field("form-3814", "0.part2.6a_credit_claimed"))).toBe(true);
-    expect(isGap(run.field("form-3814", "0.part2.6c_credit_elected_refundable"))).toBe(true);
-    expect(isGap(run.field("form-3814", "0.part2.7_credit_carryover_future_years"))).toBe(true);
-    expect(isGap(run.field("schedule-p", "2.part3.6_credit_used_col_b"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+    // $450 of the $1,450 is 2017 credit, and no limitation denied credit: it ended in 2024.
+    const expired = evaluate([
+      ...base.facts,
+      ...pre2019With2017,
+      row("other", CA_FRESH_FRUIT_KEYS.carryover2017Part, 450),
+      row("other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, false),
+    ]);
+    expect(expired.missing).toEqual([]);
+    expect(expired.line("0.part2.4_credit_carryover_prior_year")).toBe(1000);
+    expect(expired.line("0.part2.5_total_available_credit")).toBe(5360);
   });
 
-  it("keeps Schedule CA line 3 computable and blocks Schedule S line 2 on 2017 credit (haviar)", () => {
+  it("keeps the 2017 credit a limitation denied: its period runs into 2025", () => {
+    const asks = evaluate([
+      ...base.facts,
+      ...pre2019With2017,
+      row("other", CA_FRESH_FRUIT_KEYS.carryover2017Part, 450),
+      row("other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, true),
+    ]);
+    expect(asks.missing).toEqual([CA_FRESH_FRUIT_KEYS.carryover2017Extended]);
+    const run = evaluate([
+      ...base.facts,
+      ...pre2019With2017,
+      row("other", CA_FRESH_FRUIT_KEYS.carryover2017Part, 450),
+      row("other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, true),
+      row("other", CA_FRESH_FRUIT_KEYS.carryover2017Extended, 200),
+    ]);
+    expect(run.line("0.part2.4_credit_carryover_prior_year")).toBe(1200);
+    expect(run.line("0.part2.5_total_available_credit")).toBe(5560);
+  });
+
+  it("a carryover that is all expired 2017 credit: line 4 is 0 and Schedule S line 2 computes (haviar)", () => {
     const facts = [
       ...haviarScenario.facts.filter((each) => each.key !== CA_FRESH_FRUIT_KEYS.carryover),
       row("other", CA_FRESH_FRUIT_KEYS.carryover, 1000),
       ...pre2019With2017,
+      row("other", CA_FRESH_FRUIT_KEYS.carryover2017Part, 1000),
+      row("other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, false),
     ];
     const run = evaluate(facts, haviarScenario.decisions, haviarScenario);
     expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(4289);
-    expect(isGap(run.field("form-3814", "0.part2.4_credit_carryover_prior_year"))).toBe(true);
-    expect(isGap(run.field("schedule-s", "0.line.2_california_tax_liability"))).toBe(true);
+    expect(run.line("0.part2.4_credit_carryover_prior_year")).toBe(0);
+    expect(isGap(run.field("schedule-s", "0.line.2_california_tax_liability"))).toBe(false);
   });
 
   it("allows carryover when carryoverPre2019 is false and ignores the flag when carryover is 0", () => {

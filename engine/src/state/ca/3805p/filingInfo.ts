@@ -1,6 +1,7 @@
 import type { ReturnPreparerFactValue } from "../../../facts/index.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { EarlyDistributionPart } from "./earlyRows.js";
+import type { MsaRollover } from "./msaRollover.js";
 
 export type EarlyDistributionOwner = "taxpayer" | "spouse";
 
@@ -25,6 +26,8 @@ export interface Form3805pFilingInfo extends BaseFilingInfo {
    * Empty when no one did.
    */
   educationAbleOwners?: EarlyDistributionOwner[];
+  /** Part III: the Archer MSA rollover in federal Form 8853 line 6b (msaRollover.ts); undefined with none. */
+  msaRollover?: MsaRollover;
   /** The stated paid preparer (return_preparer.paid_preparer); the signature area reads it when the form is filed by itself. */
   paidPreparer?: ReturnPreparerFactValue;
 }

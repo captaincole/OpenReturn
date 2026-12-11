@@ -34,6 +34,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { form3820CopyCount } from "../../../../../src/state/ca/3820/copies.js";
+import { capitalizedSafetyCredit } from "../../../../../src/state/ca/3820/deductionReduction.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { kirunaScenario } from "../../../../scenarios/synthetic/kiruna/index.js";
 import { STORE_ID } from "../../../../scenarios/synthetic/liah/facts.js";
@@ -568,23 +569,39 @@ describe("law audit: 3820-F4 (no Schedule CA line 5 double-count for pass-throug
   });
 });
 
-describe("law audit: 3820-F5 (capitalized safety equipment basis-adjustment guard)", () => {
-  it("emits an unsupported gap on Schedule CA line 3 and FTB 4197 col (b) when safety > 0 includes capitalized equipment", () => {
-    const facts = withBusiness({ safetyIncludesCapitalized: true });
-    const result = evaluate(facts);
-    // FTB 3820 credit itself is still computed.
-    expect(result.line("0.line.6_credit_amount")).toBe(74121);
-    const line3 = result.field("schedule-ca", "0.line.b3_additions");
-    expect(isGap(line3)).toBe(true);
-    expect(reasonOf(line3)).toContain("3885A");
-    const colB = result.field("form-4197", "0.part1.1_deductions_claimed_col_b");
-    expect(isGap(colB)).toBe(true);
-    expect(reasonOf(colB)).toContain("3885A");
+describe("law audit: 3820-F5 (capitalized safety equipment lowers its basis, not this year's deductions)", () => {
+  it("asks the capitalized part of line 2, and Schedule CA line 3 waits for it", () => {
+    const result = evaluate(withBusiness({ safetyIncludesCapitalized: true }));
+    expect(result.missing).toEqual([CA_HIGH_ROAD_CANNABIS_KEYS.business]);
+    expect(result.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
+    expect(isGap(result.field("schedule-ca", "0.line.b3_additions"))).toBe(false);
   });
 
-  it("does not emit a capitalized-safety gap when safetyExpenditures is 0", () => {
-    const facts = withBusiness({ safetyExpenditures: 0, safetyIncludesCapitalized: true });
-    const result = evaluate(facts);
+  it("$40,000 of equipment: its $10,000 credit stays off Schedule CA line 3 and FTB 4197 column (b)", () => {
+    const plain = evaluate(base.facts);
+    const result = evaluate(
+      withBusiness({ safetyIncludesCapitalized: true, capitalizedSafetyExpenditures: 40_000 }),
+    );
+    expect(result.missing).toEqual([]);
+    // The credit itself does not change: 25% of line 4, $74,121.
+    expect(result.line("0.line.6_credit_amount")).toBe(74121);
+    // Below the $250,000 limit the equipment's credit is 25% of its cost.
+    expect(result.value("schedule-ca", "0.line.b3_additions")).toBe(74121 - 10_000);
+    const colB = (run: typeof plain) =>
+      run.value("form-4197", "0.part1.1_deductions_claimed_col_b") as number;
+    expect(colB(result) - colB(plain)).toBe(10_000);
+  });
+
+  it("above the $250,000 limit the equipment takes its share of line 6 (decision 3820-3)", () => {
+    // $1,200,000 of expenditures: line 5 $300,000, line 6 $250,000; $40,000 of it is equipment.
+    expect(capitalizedSafetyCredit({ line4: 1_200_000, line6: 250_000 }, 40_000)).toBe(8333);
+    expect(capitalizedSafetyCredit({ line4: 200_000, line6: 50_000 }, 40_000)).toBe(10_000);
+  });
+
+  it("the expensed case is unchanged when line 2 is 0", () => {
+    const result = evaluate(
+      withBusiness({ safetyExpenditures: 0, safetyIncludesCapitalized: true }),
+    );
     expect(isGap(result.field("schedule-ca", "0.line.b3_additions"))).toBe(false);
     expect(isGap(result.field("form-4197", "0.part1.1_deductions_claimed_col_b"))).toBe(false);
   });

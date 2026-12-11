@@ -50,9 +50,9 @@ export interface AllowedGifts {
 export const underEveryLimit = (total: number, agi: number): boolean =>
   total <= agi * NO_LIMIT_SHARE;
 
-/* Lines 12 to 17: cash at 60%, then noncash at 50% less the cash allowed. */
-function fiftyPercentOrganizations(gifts: GiftsByLimit, agi: number) {
-  const line13 = Math.min(gifts.cashFifty, agi * SIXTY);
+/* Lines 12 to 17: cash at 60% (or the rate given), then noncash at 50% less the cash allowed. */
+function fiftyPercentOrganizations(gifts: GiftsByLimit, agi: number, cashRate: number) {
+  const line13 = Math.min(gifts.cashFifty, agi * cashRate);
   const line16 = atLeast(0, agi * FIFTY - line13);
   const line17 = Math.min(gifts.noncashFifty, line16);
   return { line13, line17 };
@@ -98,10 +98,12 @@ function conservation(gifts: GiftsByLimit, agi: number, allowedBefore: number): 
 /*
  * Worksheet 2 line 52, split between Schedule A lines 11 and 12. Line 24
  * holds cash and noncash gifts together; the worksheet does not order them,
- * so cash takes it first (QUESTIONS.md). Unrounded.
+ * so cash takes it first (QUESTIONS.md). Unrounded. `cashRate` is line 13's
+ * limit on cash to 50% limit organizations: 60% federally; California's
+ * Schedule CA (540) worksheet passes its own (schedule-ca/californiaGiftLimits.ts).
  */
-export function pub526Worksheet2(gifts: GiftsByLimit, agi: number): AllowedGifts {
-  const { line13, line17 } = fiftyPercentOrganizations(gifts, agi);
+export function pub526Worksheet2(gifts: GiftsByLimit, agi: number, cashRate = SIXTY): AllowedGifts {
+  const { line13, line17 } = fiftyPercentOrganizations(gifts, agi, cashRate);
   const line24 = thirtyPercentOther(gifts, agi);
   const line30 = thirtyPercentCapitalGain(gifts, agi);
   const line40 = twentyPercent(gifts, agi, { line13, line17, line24, line30 });

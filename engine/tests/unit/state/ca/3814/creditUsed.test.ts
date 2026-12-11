@@ -196,16 +196,25 @@ describe("FTB 3814 lines from the filing info", () => {
     expect(freshFruitCarryover(from2018)).toBe(2000);
   });
 
-  it("blocks line 4 and line 5 with 2017 credit in the carryover while keeping deduction reduction computable (3814-F2)", () => {
-    const pre2019 = info({
-      freshFruitCarryover: 2000,
-      freshFruitCarryoverPre2019: true,
-      freshFruitCarryoverIncludes2017: true,
-    });
-    expect(reasonOf(freshFruitCarryover(pre2019))).toContain("s17053.88.5::f");
-    expect(reasonOf(freshFruitLines(pre2019))).toContain("s17039.4::i");
-    expect(reasonOf(freshFruitCreditOffered(taxOf(9000), pre2019))).toContain("2017");
-    expect(freshFruitDeductionReduction(pre2019, "line6")).toBe(1500);
+  it("leaves the expired 2017 part off line 4, except what a limitation extended (3814-F2)", () => {
+    const with2017 = (freshFruitCarryover2017: Record<string, unknown>) =>
+      info({
+        freshFruitCarryover: 2000,
+        freshFruitCarryoverPre2019: true,
+        freshFruitCarryoverIncludes2017: true,
+        freshFruitCarryover2017,
+      });
+    // Waits for the 2017 part and the limitation answer.
+    expect(freshFruitCarryover(with2017({}))).toBeUndefined();
+    expect(freshFruitLines(with2017({ part: 500 }))).toBeUndefined();
+    // No limitation denied credit: the $500 of 2017 credit ended in 2024.
+    expect(freshFruitCarryover(with2017({ part: 500, limitationDenied: false }))).toBe(1500);
+    // A limitation denied $200 of it: that part runs into 2025.
+    expect(freshFruitCarryover(with2017({ part: 500, limitationDenied: true }))).toBeUndefined();
+    expect(
+      freshFruitCarryover(with2017({ part: 500, limitationDenied: true, extended: 200 })),
+    ).toBe(1700);
+    expect(freshFruitDeductionReduction(with2017({}), "line6")).toBe(1500);
     expect(
       freshFruitCarryover(info({ freshFruitCarryover: 0, freshFruitCarryoverPre2019: true })),
     ).toBe(0);
