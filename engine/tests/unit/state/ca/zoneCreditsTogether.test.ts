@@ -251,9 +251,16 @@ const TTA_FACTS: Record<string, unknown> = {
   [CA_TTA_KEYS.salesUseTaxCreditCarryover]: undefined,
   [CA_TTA_KEYS.nolCarryovers]: ttaNol,
 };
-const ttaFacts = toveineScenario.facts
-  .filter((fact) => fact.key in TTA_FACTS)
-  .map((fact) => row(fact, TTA_FACTS[fact.key] ?? fact.value));
+const ttaWorksheetII = zaryaScenario.facts.find(
+  (fact) => fact.key === CA_TTA_KEYS.worksheetIIItemizedDeductions,
+)!;
+const ttaFacts = [
+  ...toveineScenario.facts
+    .filter((fact) => fact.key in TTA_FACTS)
+    .map((fact) => row(fact, TTA_FACTS[fact.key] ?? fact.value)),
+  // Zarya's answer with her NOL: no casualty or Schedule A business deduction (Worksheet II line 1).
+  row(ttaWorksheetII, 0),
+];
 
 /*
  * Hand check. Profits 34,500 + 29,500 + 23,500 = 87,500; half the SE tax

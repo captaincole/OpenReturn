@@ -1,36 +1,29 @@
 import {
-  CA_CREDIT_LIMITATION_KEYS,
-  CA_ENTERPRISE_ZONE_KEYS,
   CA_LAMBRA_KEYS,
-  CA_NOL_SUSPENSION_KEYS,
-  CA_TTA_KEYS,
-  FIRST_LAMBRA_NOL_YEAR,
   getCaLambraIncomeRows,
   getCaLambraNolCarryovers,
-  getCaNolCarryoverRows,
-  readCaEnterpriseZoneNolCarryovers,
   type CaLambraBusinessFactValue,
   type CaLambraFactor,
   type CaLambraIncomeRow,
-  type CaLambraNolCarryover,
-  type CaTtaNolCarryoversFactValue,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
 import {
-  answerOf,
-  asksPre2008NolPeriod,
-  asksSalesCreditPeriod,
-  nolRowsInPeriod,
-  salesCreditInPeriod,
-  type ZoneNolRowShape,
-} from "../zoneCarryoverPeriods.js";
+  creditKeysInPeriod,
+  designationMissing,
+  hiringCarryoverOf,
+  hiringOriginOf,
+  nolCarryoversOf,
+  nolRowsKeptWhileAsking,
+  periodAnswersMissing,
+  salesUseCarryoverOf,
+  statedHiring,
+} from "./carryoverInputs.js";
 import type { Form3807FilingInfo, LambraBusiness, LambraIncomeRow } from "./filingInfo.js";
 import {
   apportioned,
   averageApportionment,
   lambraBusinessIncome,
-  TAX_YEAR,
   WHOLLY_WITHIN_LAMBRA,
   type Factor,
 } from "./lines.js";
@@ -48,14 +41,6 @@ const filled = (value: unknown) =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 const amount = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
-const originationYearOf = (value: unknown) =>
-  typeof value === "number" &&
-  Number.isFinite(value) &&
-  Number.isInteger(value) &&
-  value > 0 &&
-  value < TAX_YEAR
-    ? value
-    : undefined;
 const share = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : undefined;
 
@@ -120,41 +105,26 @@ function hasMultipleBusinesses(inputs: ResolverInputs): boolean {
 }
 
 /*
- * Loss years of positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryovers on
- * the return, read through facts/index.ts helpers to avoid form-to-form import
- * cycles (R&TC § 17276.7(d), 3807-F16).
+ * More than one LAMBRA business: "To claim any LAMBRA NOL carryover deduction
+ * or credit carryover, attach a completed form FTB 3807", and "a separate form
+ * FTB 3807 for each LAMBRA business"
+ * (ca-3807-booklet-2025::sec::how-to-claim-deductions-and-credit-carryovers::b01),
+ * so only a business with a carryover needs a form. The count of businesses
+ * with a carryover is asked: 1 is one form, for the business and carryovers
+ * stated (ca_lambra.business); 2 or more need separate forms and limitations
+ * (::part-ii-portion-of-business-attributable-to-the-lambra::b01), which the
+ * engine does not fill. While the count waits, the carryovers wait.
  */
-function otherCaliforniaNolYears(inputs: ResolverInputs): number[] {
-  const years = new Set<number>();
-  if (inputs.decisionByKey.get("decisions.scope.must_file_3805v") !== false) {
-    for (const row of getCaNolCarryoverRows(inputs.facts) ?? []) {
-      if (row.carryoverFrom2024 > 0) years.add(row.yearOfLoss);
-    }
-  }
-  if (inputs.decisionByKey.get("decisions.scope.must_file_3805z") !== false) {
-    const ezRows = readCaEnterpriseZoneNolCarryovers(
-      inputs.factByKey.get(CA_ENTERPRISE_ZONE_KEYS.nolCarryovers),
-    );
-    for (const row of ezRows ?? []) {
-      if (row.amount > 0) years.add(row.yearOfLoss);
-    }
-  }
-  if (inputs.decisionByKey.get("decisions.scope.must_file_3809") !== false) {
-    const ttaRaw = inputs.factByKey.get(CA_TTA_KEYS.nolCarryovers) as
-      Partial<CaTtaNolCarryoversFactValue> | undefined;
-    if (ttaRaw && Array.isArray(ttaRaw.rows)) {
-      for (const row of ttaRaw.rows) {
-        if (
-          typeof row?.lossYear === "number" &&
-          typeof row?.carryover === "number" &&
-          row.carryover > 0
-        ) {
-          years.add(row.lossYear);
-        }
-      }
-    }
-  }
-  return [...years];
+function multipleBusinessesOf(inputs: ResolverInputs) {
+  if (!hasMultipleBusinesses(inputs))
+    return { asksCount: false, waits: false, separateForms: false };
+  const count = num(inputs, CA_LAMBRA_KEYS.businessesWithCarryover);
+  const stated = count !== undefined && Number.isInteger(count) && count >= 0 ? count : undefined;
+  return {
+    asksCount: stated === undefined,
+    waits: stated === undefined,
+    separateForms: (stated ?? 0) > 1,
+  };
 }
 
 /* A row's column (b): its own share, or Section A line 4 for a trade or business line. */
@@ -203,75 +173,6 @@ function businessComplete(business: LambraBusiness, rows: CaLambraIncomeRow[] | 
   );
 }
 
-const NOL_ROW: ZoneNolRowShape<CaLambraNolCarryover> = {
-  year: (row) => row.yearOfLoss,
-  amount: (row) => row.carryover,
-  firstYear: FIRST_LAMBRA_NOL_YEAR,
-};
-
-/* The answers on the periods of the sales or use tax credit and the losses from before 2008. */
-const salesPeriodExtended = (inputs: ResolverInputs) =>
-  answerOf(inputs.factByKey.get(CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn));
-const nolPeriodExtended = (inputs: ResolverInputs) =>
-  answerOf(inputs.factByKey.get(CA_NOL_SUSPENSION_KEYS.deniedOnEarlierReturn));
-
-const statedSalesUse = (inputs: ResolverInputs) => {
-  const stated = num(inputs, CA_LAMBRA_KEYS.salesUseTaxCreditCarryover);
-  return stated === undefined ? undefined : Math.max(0, stated);
-};
-
-/*
- * DECISION (2026-12-10, by the author, 3807-1): a sales or use tax credit
- * carryover, or a LAMBRA NOL from before 2008, whose period has run out is 0
- * on Schedule Z line 9B column (b) and is left out of Worksheet II column
- * (b), not copied from last year's form.
- * - Line 9B column (b) is "the total prior year credit carryover from prior
- *   year's Schedule Z, Part II, line 9B, column (g)"
- *   (ca-3807-booklet-2025::sec::part-ii-limitation-of-credits-for-corporations-individuals-estates-and-trusts::b03),
- *   and Worksheet II column (b) is the "Carryover from prior year".
- * - The credit "shall be carried over only to the succeeding 10 taxable years"
- *   (::lambra-credits-carryover-period::b01), and a loss from before 2008 "can
- *   carry the NOL forward 15 years"
- *   (::part-iii-net-operating-loss-nol-carryover-and-deduction::b05); no line
- *   of the form takes an expired amount off.
- * The engine follows the periods: an amount that ran out is no carryover, so
- * nothing is claimed or deducted and nothing carries on. The stated amounts
- * and the "no" answers stay in the facts (zoneCarryoverPeriods.ts).
- *
- * The carryovers the form reads; undefined while an amount or an answer waits.
- */
-const salesUseCarryoverOf = (inputs: ResolverInputs) =>
-  salesCreditInPeriod(statedSalesUse(inputs), salesPeriodExtended(inputs));
-const nolCarryoversOf = (inputs: ResolverInputs) =>
-  nolRowsInPeriod(getCaLambraNolCarryovers(inputs.facts), NOL_ROW, nolPeriodExtended(inputs));
-
-/* The period answers asked and not stated: each only with an old carryover above 0. */
-function periodAnswersMissing(inputs: ResolverInputs): string[] {
-  const asksSales = asksSalesCreditPeriod(statedSalesUse(inputs));
-  const asksNol = asksPre2008NolPeriod(getCaLambraNolCarryovers(inputs.facts), NOL_ROW);
-  return [
-    ...(asksSales && salesPeriodExtended(inputs) === undefined
-      ? [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]
-      : []),
-    ...(asksNol && nolPeriodExtended(inputs) === undefined
-      ? [CA_NOL_SUSPENSION_KEYS.deniedOnEarlierReturn]
-      : []),
-  ];
-}
-
-/*
- * The credit carryover keys above 0 that are still within their period; an
- * answer not stated yet keeps the carryover, so the form files and asks it.
- */
-function creditKeysInPeriod(inputs: ResolverInputs): string[] {
-  const hiring = (num(inputs, CA_LAMBRA_KEYS.hiringCreditCarryover) ?? 0) > 0;
-  const salesUse = salesCreditInPeriod(statedSalesUse(inputs), salesPeriodExtended(inputs) ?? true);
-  return [
-    ...(hiring ? [CA_LAMBRA_KEYS.hiringCreditCarryover] : []),
-    ...((salesUse ?? 0) > 0 ? [CA_LAMBRA_KEYS.salesUseTaxCreditCarryover] : []),
-  ];
-}
-
 /*
  * The fact keys that put a LAMBRA carryover on the return: a hiring or sales
  * or use tax credit carryover above 0, an NOL carryover above 0, or the
@@ -280,8 +181,7 @@ function creditKeysInPeriod(inputs: ResolverInputs): string[] {
 export function lambraFactKeys(inputs: ResolverInputs): string[] {
   const credits = creditKeysInPeriod(inputs);
   const nols = getCaLambraNolCarryovers(inputs.facts);
-  const inPeriod = nolRowsInPeriod(nols, NOL_ROW, nolPeriodExtended(inputs) ?? true);
-  const nol = (inPeriod ?? []).some((row) => row.carryover > 0)
+  const nol = (nolRowsKeptWhileAsking(inputs) ?? []).some((row) => row.carryover > 0)
     ? [CA_LAMBRA_KEYS.nolCarryovers]
     : [];
   const unstated =
@@ -341,18 +241,16 @@ export function resolve3807Info(inputs: ResolverInputs): Form3807FilingInfo {
   const business = businessOf(inputs);
   const rows = getCaLambraIncomeRows(inputs.facts);
   const nols = getCaLambraNolCarryovers(inputs.facts);
-  const hiring = num(inputs, CA_LAMBRA_KEYS.hiringCreditCarryover);
-  const lambraHiringCarryover = hiring === undefined ? undefined : Math.max(0, hiring);
-  const hasHiringCarryover = lambraHiringCarryover !== undefined && lambraHiringCarryover > 0;
-  const lambraHiringCreditOriginationYear = hasHiringCarryover
-    ? originationYearOf(num(inputs, CA_LAMBRA_KEYS.hiringCreditOriginationYear))
-    : undefined;
-  const lambraSalesUseCarryover = salesUseCarryoverOf(inputs);
+  const hiring = hiringCarryoverOf(inputs);
+  const salesUse = salesUseCarryoverOf(inputs);
+  const hasHiringCarryover = (statedHiring(inputs) ?? 0) > 0;
+  const lambraHiringCreditOriginationYear = hiringOriginOf(inputs);
   // The credit carryovers of a business that is a disregarded LLC: R&TC 17039(g)(2) (figures.ts, lambraCreditCap).
   const throughLlc =
     business?.throughDisregardedEntity === true &&
-    (lambraHiringCarryover ?? 0) + (lambraSalesUseCarryover ?? 0) > 0;
+    (hiring?.amount ?? statedHiring(inputs) ?? 0) + (salesUse?.amount ?? 0) > 0;
   const lambraLlcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
+  const multiple = multipleBusinessesOf(inputs);
   return {
     mustFile: { "form-3807": resolution },
     /* The business while it is missing or not complete, the income rows, and each carryover. */
@@ -366,19 +264,21 @@ export function resolve3807Info(inputs: ResolverInputs): Form3807FilingInfo {
         ...(hasHiringCarryover && lambraHiringCreditOriginationYear === undefined
           ? [CA_LAMBRA_KEYS.hiringCreditOriginationYear]
           : []),
-        ...(nols === undefined ? [CA_LAMBRA_KEYS.nolCarryovers] : []),
+        ...(nols === undefined || designationMissing(inputs) ? [CA_LAMBRA_KEYS.nolCarryovers] : []),
         ...periodAnswersMissing(inputs),
         ...llcTaxMissing(throughLlc, lambraLlcTaxes),
+        ...(multiple.asksCount ? [CA_LAMBRA_KEYS.businessesWithCarryover] : []),
       ],
     },
     lambraBusiness: business,
-    lambraMultipleBusinesses: hasMultipleBusinesses(inputs),
+    lambraMultipleBusinesses: multiple.separateForms,
     lambraBusinessIncome: businessIncomeOf(rows, business),
-    lambraHiringCarryover,
+    lambraHiringCarryover: multiple.waits ? undefined : hiring?.amount,
+    lambraHiringEndsIn2025: hiring?.endsIn2025,
     lambraHiringCreditOriginationYear,
-    lambraSalesUseCarryover,
-    lambraNolCarryovers: nolCarryoversOf(inputs),
-    lambraOtherNolYears: otherCaliforniaNolYears(inputs),
+    lambraSalesUseCarryover: multiple.waits ? undefined : salesUse?.amount,
+    lambraSalesUseEndsIn2025: salesUse?.endsIn2025,
+    lambraNolCarryovers: multiple.waits ? undefined : nolCarryoversOf(inputs),
     lambraLlcTaxes,
   };
 }

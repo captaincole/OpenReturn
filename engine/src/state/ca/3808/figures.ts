@@ -11,6 +11,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank, roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { californiaTaxOn } from "../3800-ca/tax.js";
+import { lostAfter2025 } from "../zoneCarryoverPeriods.js";
 import type { Form3808FilingInfo } from "./filingInfo.js";
 import {
   BUSINESS_CREDIT_LIMIT,
@@ -42,10 +43,6 @@ const DISREGARDED_ENTITY = unsupported(
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3808-booklet-2025::sec::credit-limitation::b01, ::line-1b-credit-amount-to-be-elected-as-refundable-in-future-years::b01) can apply to the MEA credit; the engine does not figure them.",
 );
-const PRE_2016_CARRYOVER = unsupported(
-  "The prior-year MEA hiring credit carryover includes a credit generated before 2016. A credit carries over the 10 years after the year it arose (ca-3808-booklet-2025::sec::expired-mea-credits-carryover-period::b01), so a part from 2014 or earlier ran out before 2025 unless a business credit limitation extended its period (::credit-limitation::b02; R&TC §§ 17039.3(f), 17039.4(i)), and a part from 2015 can be used in 2025 but not carried past it. The carryover is one total, so the engine cannot tell how much of it arose in each of those years.",
-);
-
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
@@ -91,13 +88,9 @@ export function qualifiesForMeaCredit(info: Info): boolean | undefined {
 /* The return has a hiring credit carryover above 0 (Schedule Z is completed). */
 export const hasMeaCredit = (info: Info): boolean => (info.meaHiringCarryover ?? 0) > 0;
 
-/* The hiring credit carryover in whole dollars, or a gap when it includes a pre-2016 credit; undefined while it waits. */
-export function hiringCarryoverOf(info: Info): number | Unsupported | undefined {
-  if (info.meaCarryoverPre2016 === true && (info.meaHiringCarryover ?? 0) > 0) {
-    return PRE_2016_CARRYOVER;
-  }
-  return roundDollars(info.meaHiringCarryover);
-}
+/* The hiring credit carryover in its period (resolveInfo.ts), in whole dollars; undefined while it waits. */
+export const hiringCarryoverOf = (info: Info): number | undefined =>
+  roundDollars(info.meaHiringCarryover);
 
 /* Schedule Z, Part I; undefined while the income, the filing status or line 35 waits. */
 export function partIOf(read: ReadField, info: Info): ScheduleZPartI | Unsupported | undefined {
@@ -123,7 +116,7 @@ export function meaCreditOffered(
   const form = info as Info;
   if (!files3808(form)) return 0;
   const hiring = hiringCarryoverOf(form);
-  if (hiring === undefined || isGap(hiring)) return hiring;
+  if (hiring === undefined) return hiring;
   if (hiring <= 0) return 0;
   const qualifies = qualifiesForMeaCredit(form);
   if (qualifies !== true) return qualifies === undefined ? undefined : 0;
@@ -149,6 +142,9 @@ export function partIIOf(
   const partI = partIOf(read, info);
   const hiring = hiringCarryoverOf(info);
   if (partI === undefined || isGap(partI)) return partI;
-  if (hiring === undefined || isGap(hiring)) return hiring;
-  return scheduleZPartII(partI.line5, hiring, used);
+  if (hiring === undefined) return undefined;
+  // Column (g) leaves out the part ending with 2025 that 2025 does not use (decision ca-1).
+  const lines = scheduleZPartII(partI.line5, hiring, used);
+  const lost = lostAfter2025(roundDollars(info.meaHiringEndsIn2025) ?? 0, lines.line6Be);
+  return { ...lines, line6Bg: lines.line6Bg - lost };
 }

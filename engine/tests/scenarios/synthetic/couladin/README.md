@@ -33,7 +33,7 @@ Forms checked: Form 926, Form 8838, Form 4797, Schedule 1, Form 8959, Form 8960,
 | 926 Section C row 1               | know-how: life 25, price, basis, stated inclusion                                                                   | 25; 500,000; 15,000; 26,000        |
 | 926 Section C row 2               | trade name                                                                                                          | indefinite; 120,000; 0; 6,000      |
 | 926 Section C totals              | 620,000; 15,000; 26,000 + 6,000                                                                                     | 620,000; 15,000; 32,000            |
-| 926 lines 14a, 14b, 14c           | 25 > 20; indefinite; chosen (14c Yes is unsupported pending the separate § 1.367(d)-1(c)(3)(ii) election statement) | Yes; Yes; unsupported (No = false) |
+| 926 lines 14a, 14b, 14c           | 25 > 20; indefinite; chosen (the § 1.367(d)-1(c)(3)(ii) statement is a required attachment, which a fact names) | Yes; Yes; Yes |
 | 926 line 14d                      | stated                                                                                                              | 180,000                            |
 | 926 line 15                       | stated                                                                                                              | No                                 |
 | 926 Supplemental rows 1–9         | transfer, consideration, line 11 issuer, columns (d) and (f) of each intangible, lines 14c and 14d                  | 9 rows                             |

@@ -80,13 +80,15 @@ Each is decided by the author, with a `DECISION` comment and a row in
    (`::line-1b-sales-or-use-tax-credit-carryover::b01`), so its period ended
    with 2023. A positive sales or use tax credit carryover asks the shared
    answer `prior_year.ca_business_credit_limitation_denied`: no, and line 9B
-   column (b) is 0 (decision 3807-1); yes, and it stays unsupported. For
-   the hiring credit, `prior_year.ca_lambra_hiring_credit_origination_year`
-   is required whenever the carryover is above 0: pre-2015 carryovers are
-   guarded as unsupported, and a 2015 carryover is allowed in 2025 (its final
-   year) while any unused balance on Schedule Z line 8B column (g) is guarded
-   as unsupported; the pre-2015 gap stays with either answer, because the
-   carryover is one total. On Worksheet II, a pre-2008 LAMBRA NOL has a
+   column (b) is 0 (decision 3807-1); yes, and the taxpayer states the parts
+   that ran out and that end with 2025
+   (`prior_year.ca_lambra_sales_use_tax_credit_period_parts`, decision ca-1).
+   For the hiring credit, `prior_year.ca_lambra_hiring_credit_origination_year`
+   is required whenever the carryover is above 0; with a year of 2015 or
+   before the same two parts are asked
+   (`prior_year.ca_lambra_hiring_credit_period_parts`). Column (b) leaves out
+   the part that ran out, and column (g) the part ending with 2025 that 2025
+   does not use. On Worksheet II, a pre-2008 LAMBRA NOL has a
    15-year period that ended by 2022 unless an NOL suspension denied its
    deduction (R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)). It
    asks the shared answer `prior_year.ca_nol_suspension_denied`: no, and the
@@ -94,10 +96,11 @@ Each is decided by the author, with a `DECISION` comment and a row in
    as unsupported
    (with a separate designation-date guard for 2001 losses of mid-2001
    LAMBRAs San Diego Naval Training Center and Tustin Legacy), leaving
-   2008–2013 20-year NOLs supported. Positive LAMBRA NOLs sharing a loss year
-   with a positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryover are also
-   guarded as unsupported (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b06`;
-   R&TC § 17276.7(d)). Dollars: prevents expired or mutually exclusive
+   2008–2013 20-year NOLs supported. A positive LAMBRA NOL sharing a loss year
+   with a positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryover asks its
+   row's `designatedLambraNol`: the category designated on that year's
+   original return (`::part-iii-net-operating-loss-nol-carryover-and-deduction::b06`).
+   Yes keeps the row; no leaves it out (decision 3807-2). Dollars: prevents expired or mutually exclusive
    carryovers from silently reducing tax.
 9. **NOL deduction above the return's income.** Done as the worksheet says.
    Worksheet II limits the deduction to the modified taxable income, which is
@@ -132,8 +135,8 @@ Each is decided by the author, with a `DECISION` comment and a row in
     first, and FTB 3805V's modified taxable income starts from Form 540 line
     17 after line 9b3 (adding back only lines 9b1 and 9b2, per
     `schedule-ca-F27`), so both deductions never offset the same income twice.
-    Same-year NOL overlap between a LAMBRA NOL and an FTB 3805V, FTB 3805Z,
-    or FTB 3809 NOL is guarded as unsupported (item 8).
+    A LAMBRA NOL that shares its year of loss with an FTB 3805V, FTB 3805Z,
+    or FTB 3809 NOL stays only when designated a LAMBRA NOL (item 8).
 14. **Booklet NOL dates.** Nothing to do. `::what-s-new::b02` and
     `::part-iii-net-operating-loss-nol-carryover-and-deduction::b03` read "on
     or after January 1, 2025, and before January 1, 2025";
@@ -170,19 +173,21 @@ path (`540/credits.ts`) the same way FTB 3541's credits do.
 
 - **More than one LAMBRA business.** "Attach a separate form FTB 3807 for each
   LAMBRA business" (`::how-to-claim-deductions-and-credit-carryovers::b01`).
-  The engine fills one form and now guards multiple businesses (via
-  `multipleBusinesses: true` or multiple `ca_lambra.business` facts,
-  `3807-F2`). A repeating form (issue #174) would let each business have its
+  A business with no carryover needs no form, so with more than one business
+  (`multipleBusinesses: true` or more than one `ca_lambra.business` fact) the
+  engine asks how many carry a credit or NOL
+  (`ca_lambra.businesses_with_carryover`, `3807-F2`): one is one form; two
+  or more stay a gap. A repeating form (issue #174) would let each business have its
   own form, Worksheet I and Schedule Z. The credits of all the forms would
   add on one Schedule P line.
 - **Form 540NR.** Line 6b is Form 540NR line 42 and line 3b goes to Schedule
   CA (540NR). Both forms have no rules for this path yet.
 - **Carryover extensions from prior $5,000,000 limitations or NOL suspensions
   (item 8).** With no extension, an expired sales or use tax credit and an
-  expired pre-2008 NOL now compute as nothing (decision 3807-1). Still
-  unsupported: any of them with an extension (the engine does not know the
-  extended years), pre-2015 hiring carryovers (the carryover is one total
-  with its earliest year only) and unused 2015 hiring carryovers past 2025.
+  expired pre-2008 NOL compute as nothing (decision 3807-1); a credit
+  carryover that can hold an expired part is split by the stated parts
+  (decision ca-1). Still unsupported: a pre-2008 NOL with an extension (the
+  engine does not know the extended years).
 
 ## Confidence by field group
 

@@ -8,15 +8,11 @@
  */
 
 import { isGap } from "../../../federal/3800/cells.js";
-import type { Form4684FilingInfo } from "../../../federal/4684/filingInfo.js";
-import { sectionBSendsOf } from "../../../federal/4684/receivers.js";
-import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { caAmount, suspendedOf, type Info as Form3805VInfo } from "../3805v/figures.js";
+import { suspendedOf, type Info as Form3805VInfo } from "../3805v/figures.js";
 import { caTaxOnTaxableIncome } from "../540/tax.js";
-import type { ScheduleCaFilingInfo } from "../schedule-ca/filingInfo.js";
 import type { Form3809FilingInfo, TtaInputs } from "./filingInfo.js";
 import {
   averageApportionment,
@@ -30,18 +26,7 @@ import {
   type WorksheetII,
 } from "./lines.js";
 
-export type Info = Form3809FilingInfo &
-  Form3805VInfo &
-  Pick<
-    ScheduleAFilingInfo,
-    | "netQualifiedDisasterLoss"
-    | "disasterLossGap"
-    | "form4684SectionB"
-    | "impairmentRelatedWorkExpenses"
-    | "impairmentGap"
-  > &
-  Pick<Form4684FilingInfo, "businessCasualtyEvents"> &
-  Pick<ScheduleCaFilingInfo, "caStatedAmounts" | "caUnreimbursedEmployeeExpenses">;
+export type Info = Form3809FilingInfo & Form3805VInfo;
 export type Read = Record<string, unknown>;
 
 /*
@@ -63,9 +48,6 @@ const NOT_FORM_540 = unsupported(
 );
 const PRE_2008_NOL = unsupported(
   "A TTA NOL from before 2008 has a 15-year carryover period (ca-3809-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05), and the taxpayer states that an NOL suspension denied its deduction, which extends the period by one to four years for each suspension (::b02 to ::b05; R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)); the engine does not know which suspensions denied it, so it cannot tell whether the loss reaches 2025 or 2026 (lines 3b and 3c).",
-);
-const WORKSHEET_II_ITEMIZED_DEDUCTIONS_GAP = unsupported(
-  "Worksheet II line 1 requires Form 540 filers to include Schedule A / Schedule CA Part II casualty losses, disaster losses, and itemized business deductions (ca-3809-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b01; IRC § 172(d)(4)(C)); the engine does not adjust Worksheet II line 1 for those deductions.",
 );
 
 /* A case of the whole return the form does not handle, else undefined. */
@@ -155,61 +137,38 @@ export function hasNolCarryover(info: Form3809FilingInfo): boolean | undefined {
 }
 
 /*
- * Worksheet II line 1 requires Form 540 filers to include casualty losses,
- * disaster losses, and itemized business deductions reported on federal
- * Schedule A / Schedule CA Part II
- * (ca-3809-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b01;
- * IRC § 172(d)(4)(C)). Reading these federal/Part II lines creates no cycle
- * with Schedule CA line 9b3, and non-filing forms stay inert (gapsOnRead.ts).
+ * DECISION (2026-12-11, by the author, 3809-3): Worksheet II line 1 for a
+ * Form 540 filer is Worksheet I, Section B line 14 less the casualty losses,
+ * disaster losses and Schedule A business deductions that belong to the TTA
+ * business, an amount the taxpayer states.
+ * - The worksheet: "Form 540 and Form 540NR filers, enter the total from
+ *   Worksheet I, Section B, line 14, column (c) on line 1 and line 6 (skip line
+ *   2 through line 5)"
+ *   (ca-3809-booklet-2025::sec::worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area-see-instructions::b01),
+ *   and Section B says "Do not include disaster losses in any amounts used in
+ *   the table" (::section-b-income-or-loss-apportionment::b01).
+ * - The line 1 instruction: "Form 540 and Form 540NR filers: Be sure to
+ *   include casualty losses, disaster losses, and any business deductions
+ *   reported on federal Schedule A (Form 1040), as itemized deductions"
+ *   (::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b01);
+ *   IRC 172(d)(4)(C) treats a casualty loss as a business deduction in an NOL
+ *   (usc-26-2025::sec::s172::d-4-C).
+ * Both: line 14 holds the TTA business income, and the instruction adds the
+ * deductions to it. Line 1 is income "attributable to operations within the
+ * former TTA", so only the part of those deductions that belongs to the TTA
+ * business goes in; no line splits it, so the taxpayer states that part
+ * (CA_TTA_KEYS.worksheetIIItemizedDeductions). The disaster loss "claimed"
+ * on last year's return under IRC 165(i)(1) stays out, as the instruction's
+ * exception says.
+ *
+ * Line 1 (and lines 6 and 7): line 14 less the stated part; undefined while
+ * either waits.
  */
-function hasWorksheetIIItemizedBusinessOrCasualtyDeduction(form: Read, info: Info): boolean {
-  const scheduleAFiles = files(info, "schedule-a");
-  const federalCasualty15 = scheduleAFiles
-    ? sum(form["schedule-a.0.line.15_casualty_theft_loss"])
-    : 0;
-  const hasCaCasualtyAdjustment =
-    (info.caStatedAmounts?.subtractions.p2_15 ?? 0) > 0 ||
-    (info.caStatedAmounts?.additions.p2_15 ?? 0) > 0;
-  const caCasualty15 =
-    scheduleAFiles && hasCaCasualtyAdjustment
-      ? caAmount(form, "5.page2.casualty_15")
-      : federalCasualty15;
-  if (caCasualty15 > 0) return true;
-  if (
-    (info.netQualifiedDisasterLoss ?? 0) > 0 ||
-    info.disasterLossGap !== undefined ||
-    info.increasedStandardDeduction === true
-  ) {
-    return true;
-  }
-  const sectionB = sectionBSendsOf(info);
-  if (scheduleAFiles && ((sectionB?.incomeProducingLoss ?? 0) > 0 || sectionB?.gap !== undefined)) {
-    return true;
-  }
-  if (
-    files(info, "form-4684") &&
-    (sectionB?.ordinary ?? 0) < 0 &&
-    (info.businessCasualtyEvents ?? []).some((fact) => fact.event.federallyDeclaredDisaster)
-  ) {
-    return true;
-  }
-  if (scheduleAFiles && sum(form["form-4797.0.line.18a_loss_form_4684_income_producing"]) > 0) {
-    return true;
-  }
-  if (
-    scheduleAFiles &&
-    ((info.impairmentRelatedWorkExpenses ?? 0) > 0 || info.impairmentGap !== undefined)
-  ) {
-    return true;
-  }
-  if (
-    scheduleAFiles &&
-    ((info.caUnreimbursedEmployeeExpenses ?? 0) > 0 ||
-      sum(form["schedule-ca.5.page2.job_expenses_19"]) > 0)
-  ) {
-    return true;
-  }
-  return false;
+function worksheetIILine1(info: Info): number | undefined {
+  const income = businessIncome(info);
+  const deductions = inputsOf(info).worksheetIIItemizedDeductions;
+  if (income === undefined || deductions === undefined) return undefined;
+  return income - deductions;
 }
 
 /*
@@ -230,16 +189,13 @@ export function nolWorksheet(form: Read, info: Info): WorksheetII | Unsupported 
   if (rows.some((row) => row.carryover > 0 && row.lossYear < FIRST_20_YEAR_NOL_YEAR)) {
     return PRE_2008_NOL;
   }
-  const income = businessIncome(info);
+  const income = worksheetIILine1(info);
   if (income === undefined) return undefined;
   // No qualifying SIC code: no deduction this year, every row carries on (decision 3809-2).
   const qualifies = qualifiesForTtaIncentives(info);
   if (qualifies === undefined) return undefined;
   if (!qualifies) return worksheetII(income, rows, true);
   if (income <= 0) return worksheetII(income, rows, false);
-  if (hasWorksheetIIItemizedBusinessOrCasualtyDeduction(form, info)) {
-    return WORKSHEET_II_ITEMIZED_DEDUCTIONS_GAP;
-  }
   const suspended = suspendedOf(form, info);
   if (suspended === undefined || isGap(suspended)) return suspended;
   return worksheetII(income, rows, suspended);

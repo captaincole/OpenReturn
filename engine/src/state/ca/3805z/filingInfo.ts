@@ -25,15 +25,29 @@ export interface EnterpriseZoneBusiness {
 /* What FTB 3805Z reads. A field is undefined while its answer waits. */
 export interface EnterpriseZoneInputs {
   business?: EnterpriseZoneBusiness;
-  /* Schedule Z line 8B column (b). */
+  /*
+   * Schedule Z line 8B column (b): the stated carryover less the part the
+   * taxpayer states ran out before 2025 (resolveInfo.ts, decision 3805z-1).
+   * Undefined while the amount, its earliest year or its parts wait.
+   */
   hiringCarryover?: number;
-  /* Earliest origination year of the hiring credit carryover; required when hiringCarryover > 0. */
+  /* The part of hiringCarryover whose period ends with 2025 (0 from a year after 2015). */
+  hiringEndsIn2025?: number;
+  /* Earliest origination year of the hiring credit carryover, as stated. */
   hiringCreditOriginationYear?: number;
   /*
-   * Schedule Z line 9B column (b): the stated carryover, or 0 when its period
-   * ran out with no extension (resolveInfo.ts, decision 3805z-1).
+   * Schedule Z line 9B column (b): the stated carryover, 0 when its period
+   * ran out with no extension, or less the part that ran out past an extension
+   * (resolveInfo.ts, decision 3805z-1).
    */
   salesTaxCarryover?: number;
+  /* The part of salesTaxCarryover whose extended period ends with 2025. */
+  salesEndsIn2025?: number;
+  /*
+   * CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY: the FTB 3870 election. Not
+   * asked here: unstated is no election (line 1d).
+   */
+  refundableElection?: boolean;
   /* Worksheet II column (b). */
   nolCarryovers?: CaEnterpriseZoneNolCarryover[];
 }

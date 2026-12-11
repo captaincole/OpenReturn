@@ -1,8 +1,8 @@
 import type { InternationalBoycottMethod } from "../../facts/kinds/internationalBoycottMethod.js";
 import type { InternationalBoycottTaxEffectValue } from "../../facts/kinds/internationalBoycottTaxEffect.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
-import type { Unsupported } from "../../types.js";
 import type { ScheduleBColumnTotals } from "../5713-schedule-b/totals.js";
+import type { BoycottIncome } from "./income.js";
 
 /*
  * The tax benefits a boycott can cost an individual, each the Form 5713 line 7
@@ -39,6 +39,6 @@ export interface Form5713ScheduleCFilingInfo extends BaseFilingInfo {
   form5713ScheduleC?: Form5713ScheduleCAnswers;
   /* Why no line can be filled: no Form 5713 report, no agreement, or a malformed tax-effect fact. */
   form5713ScheduleCGap?: string;
-  /* Guard for Form 1040 line 3b when Schedule C reports or waits for IC-DISC boycott deemed dividends (5713-schedule-c-F4). */
-  icDiscBoycottDividendGap?: Unsupported;
+  /* Line 4a(3) or 4b that the shareholder reports on Form 1040 line 3b (income.ts; 5713-schedule-c-F4). */
+  icDiscBoycottDividend?: BoycottIncome;
 }
