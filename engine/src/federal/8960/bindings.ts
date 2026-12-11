@@ -52,7 +52,8 @@ export function register(): void {
       /*
        * MANUAL EDIT: irs-8960-inst-2025::sec::line-4b-adjustment-for-net-income-or-loss::b01,
        * ::b02: nonpassive section 162 income goes on line 4b as a negative, a loss as a
-       * positive. Line G "Yes" makes every Schedule C business nonpassive. A farm's
+       * positive. Line G "Yes" makes a Schedule C business nonpassive; a passive one's
+       * line 31 stays in NII (passiveScheduleCProfit). A farm's
        * line 34 reaches Schedule 1 line 6 only with line E "Yes" (a passive farm is a
        * gap), so line 6 comes out the same way. A business of trading in financial
        * instruments keeps its profit in NII (traders.ts); its loss comes out with
@@ -69,11 +70,13 @@ export function register(): void {
         if (k1s === undefined || !Array.isArray(k1s)) return k1s;
         const trading = tradingProfit(info.tradingBusinesses ?? []);
         if (trading === undefined) return undefined;
+        // Line 3 less the passive businesses' line 31, which stays in NII (mustFile.ts).
+        const passive = info.passiveScheduleCProfit ?? 0;
         const business =
           info.scheduleCNonpassive === true &&
           typeof scheduleC === "number" &&
-          scheduleC !== trading
-            ? 0 - (scheduleC - trading)
+          scheduleC !== trading + passive
+            ? 0 - (scheduleC - passive - trading)
             : undefined;
         const farm = form["schedule-1.0.line.6"];
         const farmAdjustment = typeof farm === "number" ? 0 - farm : undefined;

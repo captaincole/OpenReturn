@@ -118,6 +118,13 @@ interface RawRow {
   gap?: string;
 }
 
+/*
+ * Column (h) of an asset placed in service and gone in 2025: "No depreciation
+ * deduction is allowed for property placed in service and disposed of during the
+ * same taxable year" (cfr-26-2025::sec::s1.168(d)-1::b-3-ii), as on line 19 (assets.ts).
+ */
+const leftInFirstYear = (asset: ScopedAsset) => asset.sameYearExit !== undefined;
+
 /* A 2025 asset: section 179, credit basis reduction, special allowance, then MACRS on what is left (::section-a-2::b01, ::section-b::b08). */
 function firstYearRow(asset: ScopedAsset, over50: boolean): RawRow {
   const business = businessBasis(asset);
@@ -126,7 +133,7 @@ function firstYearRow(asset: ScopedAsset, over50: boolean): RawRow {
     const basis = business - credits;
     const years = adsYears(asset);
     const ads = { ...asset, ads: asset.ads ?? "required", method: "SL" } as const;
-    const depreciation = firstYearDepreciation(ads, basis, years);
+    const depreciation = leftInFirstYear(asset) ? 0 : firstYearDepreciation(ads, basis, years);
     return {
       basis: roundDollars(basis),
       years,
@@ -144,7 +151,7 @@ function firstYearRow(asset: ScopedAsset, over50: boolean): RawRow {
     return { ...EMPTY_ROW, years: recoveryYearsOf(asset), section179, waits: true };
   const specialAllowance = depreciableBasis * rate;
   const basis = depreciableBasis - specialAllowance;
-  const depreciation = firstYearDepreciation(asset, basis);
+  const depreciation = leftInFirstYear(asset) ? 0 : firstYearDepreciation(asset, basis);
   return {
     basis: roundDollars(basis),
     years: recoveryYearsOf(asset),

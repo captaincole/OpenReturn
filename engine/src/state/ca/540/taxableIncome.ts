@@ -175,9 +175,13 @@ export const line18Deductions: Form540Line<"line.18_deductions"> = (form, info) 
   return standardDeduction(form, info);
 };
 
-// MANUAL EDIT: lines 19 to 115 wait with the line they read; 0 would print a wrong tax.
+/*
+ * MANUAL EDIT: lines 19 to 115 wait with the line they read; 0 would print a wrong tax.
+ * Line 17 blank means it waits (a Schedule CA answer, or line 13): line 19 waits too, not $0.
+ */
 export const line19TaxableIncome: Form540Line<"line.19_taxable_income"> = (form) => {
   const deductions = form["line.18_deductions"];
-  if (typeof deductions !== "number") return undefined;
-  return atLeast(0, sum(form["line.17_ca_agi"], -deductions));
+  const caAgi = form["line.17_ca_agi"];
+  if (typeof deductions !== "number" || typeof caAgi !== "number") return undefined;
+  return atLeast(0, caAgi - deductions);
 };
