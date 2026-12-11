@@ -1,6 +1,5 @@
 import {
   foreignPartnershipPartnerK1sOf,
-  k1FormOfKey,
   makeForeignPartnershipPartnerK1sKey,
   readForeignPartnershipFacts,
   readK1Facts,
@@ -11,7 +10,7 @@ import {
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { needsScheduleG } from "../8865-schedule-g/resolveInfo.js";
 import { categoriesFiled, filesForm8865, schedulesCompleted } from "../8865/categories.js";
-import { ownK1WaitsOn } from "../8865/ownK1.js";
+import { ownK1WaitsOn, usesForm1065Relief } from "../8865/ownK1.js";
 import { isOwnedOnReturn } from "../8865/ownership.js";
 import type { Form8865ScheduleK1FilingInfo, ScheduleK1Copy } from "./filingInfo.js";
 
@@ -22,19 +21,6 @@ const DECISION_KEY = "decisions.scope.must_file_8865_schedule_k_1";
 const NO_PARTNERSHIP =
   "Schedule K-1 (Form 8865) files by decision, but no foreign_partnership fact asks the filer " +
   "to complete one.";
-
-/*
- * The filer may attach the Form 1065 schedules instead when the partnership
- * files Form 1065 (irs-8865-inst-2025::sec::relief-for-category-1-and-2-filers-when-the::b01,
- * ::b02). The filer uses it when his own K-1 is the Form 1065 one, or when he
- * names none: then every K-1 he attaches is the partnership's own.
- */
-function usesForm1065Relief(fact: ForeignPartnershipFact): boolean {
-  const named = fact.value.k1Key;
-  return (
-    fact.value.partnershipFiles.form1065 && (named === undefined || k1FormOfKey(named) !== "8865")
-  );
-}
 
 /* The filer's own K-1: the Schedule K-1 (Form 8865) fact the partnership fact names. */
 function filerCopy(fact: ForeignPartnershipFact, facts: Facts): ScheduleK1Copy | undefined {
@@ -71,7 +57,10 @@ interface OtherPartner {
  * 8865) for each direct or indirect partner that is related to the U.S.
  * transferor ... and that isn't a U.S. person", and it "must be filed and
  * attached to the Form 8865" (schedule-k-1::b03): the related rows of
- * Schedule A-2. A partner listed twice is one K-1.
+ * Schedule A-2. Under the multiple Category 1 filers exception, "separate
+ * Schedules N, K-1, and K-3 (if applicable) must be attached to the Form 8865
+ * for each Category 1 filer" (exceptions-to-filing::b01): the Category 1 rows
+ * of item F. A partner listed twice is one K-1.
  */
 function otherPartners(fact: ForeignPartnershipFact): OtherPartner[] {
   const partnership = fact.value;
@@ -83,8 +72,16 @@ function otherPartners(fact: ForeignPartnershipFact): OtherPartner[] {
     needsScheduleG(partnership) && !partnership.partnershipFiles.form1065
       ? (partnership.foreignPartnersOf721c ?? []).filter((row) => row.relatedToTransferor)
       : [];
+  const otherCategory1 = categoriesFiled(partnership).category1
+    ? (partnership.otherFilers ?? []).filter((row) => row.category === 1)
+    : [];
   const rows: OtherPartner[] = [
     ...usTenPercent.map(({ name, address, identificationNumber }) => ({
+      name,
+      address,
+      identificationNumber,
+    })),
+    ...otherCategory1.map(({ name, address, identificationNumber }) => ({
       name,
       address,
       identificationNumber,

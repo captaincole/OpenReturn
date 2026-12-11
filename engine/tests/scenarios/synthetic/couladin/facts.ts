@@ -7,6 +7,7 @@
 import {
   OTHER_INCOME_KEYS,
   SECTION_1231_KEYS,
+  attachmentFactKey,
   makeBusinessPropertySaleFactKey,
   makeForeignCorporationTransferFactKey,
   makeGainRecognitionAgreementFactKey,
@@ -251,5 +252,16 @@ export const couladinFacts: TaxFactRow[] = [
     OTHER_INCOME_KEYS.otherItems,
     [{ description: "Section 367(d) deemed payments, Brightwater Optik GmbH", amount: 32000 }],
     `${VERBAL}: Form 926 Section C column (f), the 2025 inclusions for the know-how and trade name.`,
+  ),
+  /*
+   * Line 14c is "Yes", so the return includes his statement "Application of
+   * the 20-year Inclusion Period to Section 367(d) Transfer"
+   * (federal/926/requiredAttachments.ts). The fact names the stored document.
+   */
+  fact(
+    "foreign",
+    attachmentFactKey("926.twenty-year-inclusion-statement", "brightwater"),
+    { documentId: "couladin-20-year-inclusion-statement" },
+    "Uploaded: his 20-year inclusion period statement for the Brightwater transfer.",
   ),
 ];
