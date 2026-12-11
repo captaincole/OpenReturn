@@ -14,7 +14,7 @@ import {
   type RetirementDistributionFact,
   type RetirementDistributionFactValue,
 } from "../../../facts/index.js";
-import { rowTaxable } from "../../../federal/1040/rowTaxable.js";
+import { planRowTaxableAfterRollover } from "../../../federal/1040/rowTaxable.js";
 import type { EarlyDistributionRow } from "../../../federal/5329/lines.js";
 import { over59AndAHalfAllYear } from "../../../federal/5329/partI.js";
 import { form8606Filers } from "../../../federal/8606/resolveInfo.js";
@@ -103,10 +103,11 @@ export function earlyFactsOf(
  * (IRC 408A(d)(3)(F) through 402A(c)(4)(D); irs-5329-inst-2025::sec::line-1::b02:
  * "won't exceed the amount of your early distribution").
  */
-function rowAmount(distribution: RetirementDistributionFactValue): number | undefined {
+function rowAmount(inputs: ResolverInputs, fact: RetirementDistributionFact): number | undefined {
+  const { distribution } = fact;
   if (!distribution.box7IraSepSimple && hasDistributionCode(distribution, CORRECTIVE_CODES))
     return 0;
-  const taxable = rowTaxable(distribution);
+  const taxable = planRowTaxableAfterRollover(inputs.factByKey, fact);
   if (taxable === undefined) return undefined;
   if (!hasDistributionCode(distribution, [DESIGNATED_ROTH_CODE])) return taxable;
   const recapture = Math.min(distribution.box10 ?? 0, atLeast(0, distribution.box1 - taxable));
@@ -192,7 +193,7 @@ function planAndIraRows(
 ): { rows: EarlyDistributionRow[]; invalidExceptionKeys: string[] } | { gap: string } {
   const over59AndAHalf = over59AndAHalfAllYear(inputs, owner);
   const early = own.filter((fact) => isEarlyRow(fact.distribution, over59AndAHalf));
-  const amounts = early.map((fact) => rowAmount(fact.distribution));
+  const amounts = early.map((fact) => rowAmount(inputs, fact));
   if (amounts.includes(undefined)) return { gap: UNDETERMINED_GAP };
   const hasIra = early.some((fact) => isTraditionalIra(fact.distribution));
   const notSubject = hasIra
