@@ -39,6 +39,7 @@ import {
 import { asFullYearResident } from "../540nr/californiaForms.js";
 import { files540NR } from "../540nr/mustFile.js";
 import { untaxedDistributions } from "../5870a/copies.js";
+import { resolveHsaEarnings } from "../schedule-ca/hsaEarnings.js";
 import { resolveScheduleD540NRInfo } from "../schedule-d-540nr/resolveInfo.js";
 import { militaryPayAnswer } from "../schedule-p-540nr/returnAnswers.js";
 import { resolveScheduleRCaInfo } from "../schedule-r-ca/resolveInfo.js";
@@ -86,6 +87,12 @@ function otherEarnedIncome(inputs: ResolverInputs): boolean {
     above0(resolve8889Info(inputs).hsaEmployerContributions) ||
     above0(num(inputs, caScheduleCaAdditionKey("1h")))
   );
+}
+
+/* Lines 2b and 3b: HSA interest or dividends that column C adds (schedule-ca/hsaEarnings.ts). */
+function hsaEarningsAbove0(inputs: ResolverInputs, part: "interest" | "dividends"): boolean {
+  const earnings = resolveHsaEarnings(inputs).caHsaEarnings;
+  return earnings !== undefined && earnings !== "waits" && earnings[part] > 0;
 }
 
 /* Schedule 1 lines 8g to 8v that one stated amount fills. */
@@ -138,9 +145,13 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
       "2b",
       sumInvestmentBox(inputs, "box1", isInterestFactKey) +
         sumInvestmentBox(inputs, "box3", isInterestFactKey) >
-        0,
+        0 || hsaEarningsAbove0(inputs, "interest"),
     ],
-    ["3b", sumInvestmentBox(inputs, "box1a", isDividendFactKey) > 0],
+    [
+      "3b",
+      sumInvestmentBox(inputs, "box1a", isDividendFactKey) > 0 ||
+        hsaEarningsAbove0(inputs, "dividends"),
+    ],
     ["4b", !nonresident && retirementTaxable(inputs, false)],
     ["5b", !nonresident && retirementTaxable(inputs, true)],
     [

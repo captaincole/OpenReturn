@@ -1,4 +1,5 @@
 import { agentUrl } from "@/lib/agentBase";
+import { type ReturnAttachment } from "@/lib/attachments";
 import { authHeaders } from "@/lib/auth";
 import { type DeductionsView } from "@/lib/deductions";
 
@@ -67,6 +68,8 @@ export interface CaseState {
   incomeSoFar: IncomeSoFar;
   /** The deductions conversation: its step, the comparison, the items and the records. */
   deductions: DeductionsView;
+  /** Documents the return must include that are not forms. Optional: an older Cade sends none. */
+  attachments?: ReturnAttachment[];
   documents: {
     form1040Url: string | null;
     form540Url: string | null;

@@ -3,10 +3,11 @@ import { registerApiRoute } from "@mastra/core/server";
 import { cade } from "../../agents/cade";
 import { cadeWorkingMemorySchema, type PlanItem } from "../../agents/cade.workingMemory";
 import { resolveOwnerFilingForYear } from "../../db/filings";
-import { listDocuments, type UserDocumentRow } from "../../db/userDocuments";
+import { listDocuments, uploadsById, type UserDocumentRow } from "../../db/userDocuments";
 import { deductionsView } from "../../deductions/state";
 import { loadAndEvaluateScenario } from "../../loadScenario";
 import { mainThreadId } from "../../threads";
+import { attachedDocumentIds, attachmentForWeb } from "../../tools/attachments";
 import { buildCaseStateForScenario } from "../../tools/caseState";
 import { incomeSoFar } from "../../tools/incomeSoFar";
 import { DEMO_TAX_YEAR } from "../demoSession";
@@ -45,6 +46,8 @@ export const appStateRoute = registerApiRoute("/app/state", {
       listDocuments(scope, { category: "drafts", taxYear: DEMO_TAX_YEAR }),
     ]);
     const caseState = buildCaseStateForScenario(scenario);
+    /* The file name of each attached upload; scoped, so another filing's id shows as waiting. */
+    const uploads = await uploadsById(scope, attachedDocumentIds(scenario.attachments));
 
     /* listDocuments returns newest first, so the first draft seen per formId is the latest. */
     const latestByForm = new Map<string, UserDocumentRow>();
@@ -69,6 +72,7 @@ export const appStateRoute = registerApiRoute("/app/state", {
       money: caseState.money,
       incomeSoFar: incomeSoFar(scenario),
       deductions: deductionsView(scenario),
+      attachments: scenario.attachments.map((attachment) => attachmentForWeb(attachment, uploads)),
       documents: {
         form1040Url: urlFor("1040"),
         form540Url: urlFor("540"),

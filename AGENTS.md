@@ -273,6 +273,10 @@ Some instructions tell the taxpayer to attach a document that no IRS or FTB form
 - **The return lists them.** `evaluateScenario` returns `attachments`, for the forms that file only.
 - **A fact names the document.** Each attachment waits on the fact `attachment.<id>[.<instance>]`, whose value is `{ documentId }`: the application's id of the stored document, never a path or a URL. The engine never opens the document. With no such fact the key is a missing input of the form, so the return is not ready to file. A yes or no answer does not satisfy it: the hand-off of the return lists the document.
 - **An attachment never changes a line.** Use it when the amounts are right without the document. When they are not, the case is `unsupported(reason)`.
+- **Cade asks for it with an upload card** whose `documentType` is the attachment's key. `get-case-state` lists `attachments` with `supplied`, never a document id.
+- **Code finds the document, not the model.** After the upload, Cade calls `attach-document` with the key (`tools/attachDocument.ts`). The tool takes the upload of the card, else the newest upload of that file name, in this filing only. It records the fact and closes the card. `record-tax-facts` refuses an `attachment.` key, so a model cannot invent an id.
+- **The hand-off lists them.** `generate-tax-documents` returns `attachments` and adds their links to `markdownLinks`, after the forms.
+- **The return page lists them** under "Documents to attach to your return" (`AttachmentsCard.tsx`), from `attachments` in `/app/state`: waiting, or a link to the stored file.
 
 ### The central forms keep their rules in section files
 

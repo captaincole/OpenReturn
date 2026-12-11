@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_HSA_EARNINGS_KEYS,
   CA_SCHEDULE_CA_STATED_ADDITIONS,
   CA_SCHEDULE_CA_STATED_SUBTRACTIONS,
   CA_SCHEDULE_CA_TEXT_KEYS,
@@ -82,7 +83,11 @@ describe("Part I stated columns reach Form 540 lines 14 and 16", () => {
 
 describe("no stated facts, nothing changes", () => {
   it("jisao without her California answers keeps only what the engine figures", () => {
-    const facts = jisao.facts.filter((fact) => !fact.key.startsWith("ca_540.schedule_ca."));
+    // The HSA earnings (0) stay: a required answer, not a stated difference.
+    const hsaEarnings = new Set<string>(Object.values(CA_HSA_EARNINGS_KEYS));
+    const facts = jisao.facts.filter(
+      (fact) => !fact.key.startsWith("ca_540.schedule_ca.") || hsaEarnings.has(fact.key),
+    );
     const { value } = run(facts);
     expect(value("schedule-ca.0.line.2b_subtractions")).toBe(1800);
     expect(value("schedule-ca.0.line.2b_additions")).toBeUndefined();

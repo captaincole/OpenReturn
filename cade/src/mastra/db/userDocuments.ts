@@ -137,6 +137,44 @@ export async function createDocument(input: CreateDocumentInput): Promise<Create
   return { id, storagePath };
 }
 
+/*
+ * The taxpayer's uploads of this filing with these ids, by id. An id of
+ * another filing, of another user, or of a draft is not in the map.
+ */
+export async function uploadsById(
+  scope: Scope,
+  ids: readonly string[],
+): Promise<Map<string, UserDocumentRow>> {
+  if (ids.length === 0) return new Map();
+  await ensureAppSchema();
+  const marks = ids.map(() => "?").join(", ");
+  const res = await getAppDb().execute({
+    sql: `SELECT * FROM user_documents
+          WHERE filing_id = ? AND user_id = ? AND category = 'uploads' AND id IN (${marks})`,
+    args: [scope.filingId, scope.userId, ...ids],
+  });
+  const rows = res.rows.map(rowToDocument);
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+/*
+ * The newest upload of this filing with this file name, or null. Two uploads
+ * in the same millisecond keep their order by rowid, the order of the inserts.
+ */
+export async function newestUploadNamed(
+  scope: Scope,
+  filename: string,
+): Promise<UserDocumentRow | null> {
+  await ensureAppSchema();
+  const res = await getAppDb().execute({
+    sql: `SELECT * FROM user_documents
+          WHERE filing_id = ? AND user_id = ? AND category = 'uploads' AND filename = ?
+          ORDER BY created_at DESC, rowid DESC LIMIT 1`,
+    args: [scope.filingId, scope.userId, filename],
+  });
+  return res.rows.length > 0 ? rowToDocument(res.rows[0]) : null;
+}
+
 export interface ListDocumentsOpts {
   category?: Category;
   scenario?: string | null;

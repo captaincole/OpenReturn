@@ -27,6 +27,7 @@ import {
 import { form540MustFile } from "./state/ca/540nr/mustFile.js";
 import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
 import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
+import { hsaEarningsAnswers, resolveHsaEarnings } from "./state/ca/schedule-ca/hsaEarnings.js";
 import { resolveStatedAdjustments } from "./state/ca/schedule-ca/statedAdjustments.js";
 import { treatyMissingInputs } from "./state/ca/schedule-ca/treatyAnswers.js";
 
@@ -157,11 +158,14 @@ export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingI
         ...activityMissingInputs,
         // A treaty exemption on Schedule 1 line 8z: does California exempt it too (line 8z column C)?
         ...(files540 ? treatyMissingInputs(inputs) : []),
+        // Lines 2b and 3b column C: each HSA's interest and dividends; 0 is an answer.
+        ...(files540 ? missingInputs(hsaEarningsAnswers(inputs)) : []),
       ],
     },
     caInvestmentFees,
     ...activities,
     // The columns B and C the taxpayer states (schedule-ca/statedAdjustments.ts).
     ...resolveStatedAdjustments(inputs),
+    ...resolveHsaEarnings(inputs),
   };
 }

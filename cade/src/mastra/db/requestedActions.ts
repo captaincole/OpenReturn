@@ -74,6 +74,25 @@ export async function resolveUploads(scope: Scope, documentType: string): Promis
   return res.rowsAffected;
 }
 
+/*
+ * The document the taxpayer uploaded with a card for this document type, in
+ * either conversation: the newest card that is processing and names one.
+ * The web app writes the id from the browser, so the caller must check that
+ * the document belongs to this filing before it uses the id.
+ */
+export async function uploadedForCard(scope: Scope, documentType: string): Promise<string | null> {
+  await ensureAppSchema();
+  const res = await getAppDb().execute({
+    sql: `SELECT resolved_document_id FROM requested_actions
+          WHERE filing_id = ? AND user_id = ?
+            AND lower(document_type) = lower(?) AND status = 'processing'
+            AND resolved_document_id IS NOT NULL
+          ORDER BY created_at DESC LIMIT 1`,
+    args: [scope.filingId, scope.userId, documentType],
+  });
+  return res.rows.length > 0 ? asStr(res.rows[0].resolved_document_id) : null;
+}
+
 /* The conversation no longer needs what it asked for. Returns how many cards closed. */
 export async function dismissRequests(scope: Scope, conversation: Conversation): Promise<number> {
   await ensureAppSchema();
