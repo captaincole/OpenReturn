@@ -1,5 +1,6 @@
 import { bornBeforeJan2_1960, bornBeforeJan2_1961, bornBeforeJan2Of } from "../../birthDate.js";
 import {
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
   HSA_FAMILY_LIMIT_SHARE_KEY,
   hsaKeysFor,
   isHsaDistributionFactKey,
@@ -77,6 +78,12 @@ function linesInfo(inputs: ResolverInputs, info: Form8889FilingInfo): Form8889Fi
 const isJoint = (inputs: ResolverInputs) =>
   inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_jointly";
 
+/* The person's part of the line 12a question while it waits (claimable-1): the key that names the person. */
+function questionFor(question: Record<string, undefined>, owner: HsaOwner) {
+  const key = CA_DEPENDENT_OF_ANOTHER_KEYS[owner];
+  return key in question ? { [key]: undefined } : {};
+}
+
 /* One person's answers; undefined when the person has no HSA activity on the return. */
 function holderOf(
   inputs: ResolverInputs,
@@ -108,6 +115,7 @@ function holderOf(
     medicareMonths: numberFact(factByKey.get(keys.medicareMonths)),
     claimableAsDependent:
       owner === "taxpayer" ? dependent.claimableTaxpayer : dependent.claimableSpouse,
+    claimableQuestion: questionFor(dependent.claimableQuestion, owner),
     ownContributions: numberFact(factByKey.get(keys.ownContributions)),
     employerContributions: employer,
     employerPriorYear: numberFact(factByKey.get(keys.employerPriorYearInCodeW)),

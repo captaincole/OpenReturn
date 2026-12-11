@@ -1,3 +1,4 @@
+import { statedClaimable } from "../../../claimable/claimableAsDependent.js";
 import {
   CA_CONTRIBUTION_CODES,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
@@ -89,14 +90,18 @@ function rentersRecord(inputs: ResolverInputs): CaRentersCreditFactValue | undef
     : undefined;
 }
 
+/* Line 6's stated answers, the same ones every form reads; the spouse's on a joint return. */
+const claimable = (inputs: ResolverInputs) =>
+  statedClaimable(inputs, filingStatusOf(inputs) === "married_filing_jointly");
+
 function ca2EZInputs(inputs: ResolverInputs): Ca2EZInputs {
   const amounts = documentAmounts(inputs);
   const qualification = factQualification(inputs, amounts.retirementCaWithholding);
   return {
     ...amounts,
     useTaxLookupTable: boolean(inputs, CA_RETURN_AMOUNT_KEYS.useTaxLookupTable),
-    claimableTaxpayer: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
-    claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
+    claimableTaxpayer: claimable(inputs).taxpayer,
+    claimableSpouse: claimable(inputs).spouse,
     rentersRecord: rentersRecord(inputs),
     contributions: Object.fromEntries(
       CA_CONTRIBUTION_CODES.map((code) => [
@@ -122,6 +127,7 @@ function requiredAnswers(inputs: ResolverInputs): Record<string, unknown> {
   const residence = residenceInputsFromResolver(inputs, header);
   const useTaxLookupTable = boolean(inputs, CA_RETURN_AMOUNT_KEYS.useTaxLookupTable) === true;
   const useTax = inputs.factByKey.get("use_tax.owed_amount");
+  const claimed = claimable(inputs);
   return {
     [CA_RESIDENCY_DECISION_KEY]: inputs.decisionByKey.get(CA_RESIDENCY_DECISION_KEY),
     ...(asksCounty(residence)
@@ -140,22 +146,14 @@ function requiredAnswers(inputs: ResolverInputs): Record<string, unknown> {
     ...(status === "qualifying_surviving_spouse"
       ? { [SPOUSE_KEYS.yearOfDeath]: text(inputs, SPOUSE_KEYS.yearOfDeath) }
       : {}),
-    // Line 6.
-    [CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer]: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
-    ...(joint
-      ? {
-          [CA_DEPENDENT_OF_ANOTHER_KEYS.spouse]: boolean(
-            inputs,
-            CA_DEPENDENT_OF_ANOTHER_KEYS.spouse,
-          ),
-        }
-      : {}),
+    // Line 6: asked of every filer; any form's answer counts (claimable/claimableAsDependent.ts).
+    [CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer]: claimed.taxpayer,
+    ...(joint ? { [CA_DEPENDENT_OF_ANOTHER_KEYS.spouse]: claimed.spouse } : {}),
     // Line 19: the qualification record, asked again while an answer it reaches is missing.
     [CA_RENTERS_CREDIT_KEY]: rentersRecordComplete(
       rentersRecord(inputs),
       joint,
-      boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer) === true ||
-        (joint && boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse) === true),
+      claimed.taxpayer === true || (joint && claimed.spouse === true),
     )
       ? true
       : undefined,

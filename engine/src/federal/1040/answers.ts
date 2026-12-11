@@ -9,18 +9,14 @@
  */
 
 import { bornBeforeJan2_1961 } from "../../birthDate.js";
+import { claimableAsDependent } from "../../claimable/claimableAsDependent.js";
 import {
   BLINDNESS_KEYS,
-  CA_DEPENDENT_OF_ANOTHER_KEYS,
-  CA_HEALTH_COVERAGE_KEYS,
-  CHILD_UNEARNED_INCOME_KEYS,
-  CLEAN_VEHICLE_KEYS,
   EIC_KEYS,
   FEDERAL_RETURN_KEYS,
   RETURN_HEADER_KEYS,
   RETURN_PREPARER_KEY,
   SPOUSE_KEYS,
-  STUDENT_LOAN_KEYS,
   getForm1098TFactKeys,
   getRefundDepositFacts,
   hasDistributionCode,
@@ -140,39 +136,25 @@ function incomeAnswers(inputs: ResolverInputs) {
   };
 }
 
-/* A yes to any of the answers is a yes; no yes and one no is a no. */
-function anyYes(answers: Array<boolean | undefined>): boolean | undefined {
-  if (answers.includes(true)) return true;
-  return answers.includes(false) ? false : undefined;
-}
-
 /*
  * Line 12a: "If you or your spouse (if you are married and filing a joint
  * return) can be claimed as a dependent on someone else’s return, check the
- * appropriate box(es)" (irs-1040-inst-2025::sec::tax-and-credits::b01). Form
- * 1040 asks no question of its own (QUESTIONS.md, proposals); it reads the
- * same question where another form asks it: Form 540's for each person
- * (caDependentOfAnother.ts), Form 8615's for the child who files
- * (child_unearned_income.claimable_as_dependent), Form 8936's and Form 3853's
- * (someone can claim the taxpayer), and two that name "you, or your spouse if
- * filing jointly", so they are the taxpayer's only when the return is not
- * joint: the EIC's (as Form 8862 line 11a reads it) and Schedule 1 line 21's
- * (student_loan.claimed_as_dependent; a person claimed can be claimed).
- * Form 8889 reads the same answers: a dependent is not an eligible individual.
+ * appropriate box(es)" (irs-1040-inst-2025::sec::tax-and-credits::b01). The
+ * answer is shared with every form that asks it (claimable/claimableAsDependent.ts):
+ * Form 540's for each person, Form 8615's, Form 8936's, FTB 3853's, the EIC's
+ * and Schedule 1 line 21's. It is asked only when the return shows a sign that
+ * someone could claim the filer (claimable-1); while it waits, line 12e waits.
+ * Form 8889, Form 2120 and Form 8962 read the same answers.
  */
 export function claimable(inputs: ResolverInputs) {
   const joint =
     inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_jointly";
+  const found = claimableAsDependent(inputs, joint);
   return {
-    claimableTaxpayer: anyYes([
-      boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
-      boolean(inputs, CHILD_UNEARNED_INCOME_KEYS.claimableAsDependent),
-      boolean(inputs, CLEAN_VEHICLE_KEYS.claimableAsDependent),
-      boolean(inputs, CA_HEALTH_COVERAGE_KEYS.claimableAsDependent),
-      joint ? undefined : boolean(inputs, EIC_KEYS.claimableAsDependent),
-      joint ? undefined : boolean(inputs, STUDENT_LOAN_KEYS.claimedAsDependent),
-    ]),
-    claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
+    claimableTaxpayer: found.taxpayer,
+    claimableSpouse: found.spouse,
+    claimableWaits: found.waits,
+    claimableQuestion: found.question,
   };
 }
 

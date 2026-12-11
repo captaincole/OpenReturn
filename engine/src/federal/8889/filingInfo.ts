@@ -19,6 +19,8 @@ export interface HsaHolder {
   medicareMonths?: number;
   /** Line 3: someone can claim the person as a dependent (the Form 1040 line 12a answers). */
   claimableAsDependent?: boolean;
+  /** Line 3 waits: a sign that someone could claim the person, and no answer (claimable-1). */
+  claimableQuestion?: Record<string, undefined>;
   /** Line 2: contributions made outside payroll. */
   ownContributions?: number;
   /** Line 9: W-2 box 12 code W of the person's W-2s, cents kept. */

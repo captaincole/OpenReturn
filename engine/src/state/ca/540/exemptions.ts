@@ -41,7 +41,8 @@ const exemptionCreditAmount = (count: unknown) =>
  * (::line-7-personal-exemptions::b01). The engine follows line 7's per-spouse
  * count for lines 8 and 9 too: the form's own rule counts each spouse on their
  * own. The spouse's answer counts on a joint return only; no answer stated
- * counts as no.
+ * counts as no when the return shows no sign that someone could claim a person
+ * on it, and waits when it does (claimable-1).
  */
 const claimable = (info: Form540FilingInfo) => ({
   taxpayer: info.form540Answers?.claimableTaxpayer === true,
@@ -49,6 +50,9 @@ const claimable = (info: Form540FilingInfo) => ({
     info.californiaFilingStatus === "married_filing_jointly" &&
     info.form540Answers?.claimableSpouse === true,
 });
+
+/* Line 6's answer is asked and not stated yet (claimable-1): lines 7 to 9 wait for it. */
+const lineSixWaits = (info: Form540FilingInfo) => info.form540Answers?.claimableWaits === true;
 
 /*
  * MANUAL EDIT: the count widget gets the count; the amount widget gets count × $153 (CA_EXEMPTION_CREDIT_2025).
@@ -59,7 +63,7 @@ export const line7PersonalExemptionCount: Form540Line<"line.7_personal_exemption
   info,
 ) => {
   const status = info.californiaFilingStatus;
-  if (status === undefined) return undefined;
+  if (status === undefined || lineSixWaits(info)) return undefined;
   const { taxpayer, spouse } = claimable(info);
   return personalExemptionCount(status, taxpayer, spouse);
 };
@@ -91,6 +95,7 @@ const separateReturnBlindSpouse = (info: Form540FilingInfo) =>
  * claim as a dependent (line 6) is not counted.
  */
 export const line8BlindExemptionCount: Form540Line<"line.8_blind_exemption_count"> = (_, info) => {
+  if (lineSixWaits(info)) return undefined;
   const { taxpayer, spouse } = claimable(info);
   const jointSpouse =
     info.californiaFilingStatus === "married_filing_jointly" && info.spouseBlind && !spouse;
@@ -116,7 +121,7 @@ export const line9SeniorExemptionCount: Form540Line<"line.9_senior_exemption_cou
   info,
 ) => {
   const joint = info.californiaFilingStatus === "married_filing_jointly";
-  if (info.taxpayerBornBeforeJan2_1961 === undefined) return undefined;
+  if (info.taxpayerBornBeforeJan2_1961 === undefined || lineSixWaits(info)) return undefined;
   if (joint && info.spouseBornBeforeJan2_1961 === undefined) return undefined;
   const { taxpayer, spouse } = claimable(info);
   const count =

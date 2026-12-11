@@ -189,6 +189,8 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
         ...line1aQuestions(inputs),
         // Line 36 and line 1i (answers.ts).
         ...askedAnswers(answers, refundFullOverpaymentFederal),
+        // Line 12a: asked only with a sign that someone could claim a person (claimable-1).
+        ...answers.claimableQuestion,
       }),
     },
     form1040Answers: answers,

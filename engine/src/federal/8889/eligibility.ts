@@ -39,6 +39,8 @@ export function eligibleMonthsOf(holder: HsaHolder): number | undefined {
   const months = holder.coverageMonths;
   if (months === undefined) return undefined;
   if (holder.claimableAsDependent === true) return 0;
+  // The answer is asked and not stated yet (claimable-1).
+  if (Object.keys(holder.claimableQuestion ?? {}).length > 0) return undefined;
   const medicare = holder.medicareMonths;
   if (asksMedicare(holder) && medicare === undefined) return undefined;
   return atLeast(0, Math.min(months, MONTHS_IN_YEAR) - atLeast(0, medicare ?? 0));
