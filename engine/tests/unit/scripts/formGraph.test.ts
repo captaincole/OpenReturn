@@ -307,3 +307,61 @@ describe("private verified scenarios", () => {
     expect(text).toContain("| Form A | Federal 2025 |  | 3 | 3 | 3 | 0 | 0 | 0 |");
   });
 });
+
+describe("static field reads and form links", () => {
+  it("merges readerFieldId from codeReads into reads, feeds, and edge readBy without creating false loops", () => {
+    const graph = buildFormGraph({
+      ...INPUT,
+      runs: [],
+      codeReads: [
+        {
+          readerFormId: "form-a",
+          readerFieldId: "form-a.line.2",
+          fieldId: "schedule-b.line.8",
+        },
+        {
+          readerFormId: "form-a",
+          readerFieldId: "form-a.line.3",
+          fieldId: "form-a.line.2",
+        },
+      ],
+    });
+    const fieldOf = (fieldId: string) => graph.fields.find((node) => node.fieldId === fieldId);
+    expect(fieldOf("form-a.line.2")?.reads).toEqual(["schedule-b.line.8"]);
+    expect(fieldOf("schedule-b.line.8")?.feeds).toBe(2);
+    expect(fieldOf("schedule-b.line.8")?.feedsForms).toEqual(["form-a"]);
+    expect(graph.edges).toEqual([
+      {
+        reader: "form-a",
+        source: "schedule-b",
+        fields: [{ fieldId: "schedule-b.line.8", readBy: ["form-a.line.2"], inCode: true }],
+      },
+    ]);
+    expect(graph.loops).toEqual([]);
+  });
+
+  it("creates form-level edges from formLinks and records readerFields only when fields is empty", () => {
+    const graph = buildFormGraph({
+      ...INPUT,
+      runs: [],
+      codeReads: [],
+      formLinks: [
+        {
+          readerFormId: "form-a",
+          sourceFormId: "schedule-b",
+          readerFieldIds: ["form-a.line.1", "form-a.line.2"],
+        },
+      ],
+    });
+    expect(graph.edges).toEqual([
+      {
+        reader: "form-a",
+        source: "schedule-b",
+        fields: [],
+        readerFields: ["form-a.line.1", "form-a.line.2"],
+      },
+    ]);
+    expect(graph.forms[0].reads).toEqual(["schedule-b"]);
+    expect(graph.forms[1].feeds).toEqual(["form-a"]);
+  });
+});

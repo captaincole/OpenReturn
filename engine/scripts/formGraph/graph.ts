@@ -5,6 +5,9 @@
  */
 
 import { formNamesIn, namesForm } from "./missingForms.js";
+import { summarizePrivateRuns, type PrivateVerifiedSummary } from "./privateVerified.js";
+
+export { summarizePrivateRuns, type PrivateVerifiedSummary };
 
 export type FieldState =
   /* A scenario with an answer key gives the field a value. */
@@ -45,10 +48,20 @@ export interface ScenarioRun {
   }>;
 }
 
-/* A field id of another form that the code in a form's folder names. */
+/* A field id that form code reads, found by static analysis of bindings and resolvers. */
 export interface CodeRead {
   readerFormId: string;
+  /* Specific binding field on the reader form, when traceable to a binding entry. */
+  readerFieldId?: string;
   fieldId: string;
+}
+
+/* A cross-form dependency mediated by FilingInfo slots, domain helpers, or filesOnlyWith. */
+export interface FormLink {
+  readerFormId: string;
+  sourceFormId: string;
+  /* Binding fields on the reader form that depend on sourceFormId (empty if resolver-only). */
+  readerFieldIds?: string[];
 }
 
 /* A form that the engine lacks, with every way a field names it. */
@@ -62,22 +75,14 @@ export interface MissingFormInput {
   names: string[];
 }
 
-export interface PrivateVerifiedSummary {
-  scenarios: number;
-  /* formId → count of private verified scenarios that file the form. */
-  forms: Record<string, number>;
-  /* fieldId → count of private verified scenarios that gave the field a value. */
-  fields: Record<string, number>;
-  /* reader fieldId → sorted fieldIds it read across private verified scenarios. */
-  reads: Record<string, string[]>;
-}
-
 export interface GraphInput {
   forms: FormInput[];
   runs: ScenarioRun[];
   /* Aggregated verified coverage from gitignored private scenarios (no names or return values). */
   privateVerified?: PrivateVerifiedSummary;
   codeReads: CodeRead[];
+  /* Cross-form links not tied to a single source field id (FilingInfo slots, domain helpers). */
+  formLinks?: FormLink[];
   missingForms: MissingFormInput[];
   /* Names that a field uses and that are not a missing form: a document, another filer's return. */
   otherNames: string[];
@@ -114,6 +119,8 @@ export interface FormEdge {
   reader: string;
   source: string;
   fields: EdgeField[];
+  /* Reader fields depending on source via FilingInfo or a domain helper (set when fields is empty). */
+  readerFields?: string[];
 }
 
 export interface FieldNode {
@@ -187,7 +194,17 @@ interface RunFacts {
   withAnswerKey: Set<string>;
 }
 
-function collectRunFacts(runs: ScenarioRun[], privateVerified?: PrivateVerifiedSummary): RunFacts {
+function recordRead(facts: RunFacts, reader: string, read: string): void {
+  if (read === reader) return;
+  addTo(facts.reads, reader, read);
+  addTo(facts.readers, read, reader);
+}
+
+function collectRunFacts(
+  runs: ScenarioRun[],
+  privateVerified?: PrivateVerifiedSummary,
+  codeReads: CodeRead[] = [],
+): RunFacts {
   const facts: RunFacts = {
     valuedIn: new Map(),
     reads: new Map(),
@@ -199,52 +216,16 @@ function collectRunFacts(runs: ScenarioRun[], privateVerified?: PrivateVerifiedS
     for (const field of run.fields) {
       if (field.hasValue) addTo(facts.valuedIn, field.fieldId, run.name);
       if (field.unsupportedReason) facts.reasons.set(field.fieldId, field.unsupportedReason);
-      for (const read of field.reads) {
-        if (read === field.fieldId) continue;
-        addTo(facts.reads, field.fieldId, read);
-        addTo(facts.readers, read, field.fieldId);
-      }
+      for (const read of field.reads) recordRead(facts, field.fieldId, read);
     }
   }
   for (const [readerField, readList] of Object.entries(privateVerified?.reads ?? {})) {
-    for (const read of readList) {
-      if (read === readerField) continue;
-      addTo(facts.reads, readerField, read);
-      addTo(facts.readers, read, readerField);
-    }
+    for (const read of readList) recordRead(facts, readerField, read);
+  }
+  for (const read of codeReads) {
+    if (read.readerFieldId) recordRead(facts, read.readerFieldId, read.fieldId);
   }
   return facts;
-}
-
-/* Aggregate private verified runs into counts and cross-field reads with no per-scenario names. */
-export function summarizePrivateRuns(runs: ScenarioRun[]): PrivateVerifiedSummary {
-  const verified = runs.filter((run) => run.hasAnswerKey);
-  const formCounts = new Map<string, number>();
-  const fieldCounts = new Map<string, number>();
-  const readMap = new Map<string, Set<string>>();
-  for (const run of verified) {
-    for (const formId of new Set(run.formIds)) {
-      formCounts.set(formId, (formCounts.get(formId) ?? 0) + 1);
-    }
-    const valued = new Set<string>();
-    for (const field of run.fields) {
-      if (field.hasValue) valued.add(field.fieldId);
-      for (const read of field.reads) {
-        if (read !== field.fieldId) addTo(readMap, field.fieldId, read);
-      }
-    }
-    for (const fieldId of valued) {
-      fieldCounts.set(fieldId, (fieldCounts.get(fieldId) ?? 0) + 1);
-    }
-  }
-  const sortRecord = <T>(entries: Array<[string, T]>): Record<string, T> =>
-    Object.fromEntries(entries.sort(([left], [right]) => left.localeCompare(right)));
-  return {
-    scenarios: verified.length,
-    forms: sortRecord([...formCounts.entries()]),
-    fields: sortRecord([...fieldCounts.entries()]),
-    reads: sortRecord([...readMap.entries()].map(([key, values]) => [key, sorted(values)])),
-  };
 }
 
 function stateOf(
@@ -276,9 +257,35 @@ function downstreamOf(start: string, readers: Map<string, Set<string>>): Set<str
   return seen;
 }
 
-function buildEdges(facts: RunFacts, codeReads: CodeRead[]): FormEdge[] {
+function formatEdge(
+  key: string,
+  fields: Map<string, Set<string>>,
+  inCode: Set<string>,
+  readerFieldsByPair: Map<string, Set<string>>,
+): FormEdge {
+  const [reader, source] = key.split("|");
+  const fieldList = sorted(fields.keys()).map((fieldId) => ({
+    fieldId,
+    readBy: sorted(fields.get(fieldId) ?? []),
+    inCode: inCode.has(`${reader}|${fieldId}`),
+  }));
+  const readerFields = sorted(readerFieldsByPair.get(key) ?? []);
+  return {
+    reader,
+    source,
+    fields: fieldList,
+    ...(fieldList.length === 0 && readerFields.length > 0 ? { readerFields } : {}),
+  };
+}
+
+function buildEdges(
+  facts: RunFacts,
+  codeReads: CodeRead[],
+  formLinks: FormLink[] = [],
+): FormEdge[] {
   /* "reader|source" → read field id → the reader's fields */
   const pairs = new Map<string, Map<string, Set<string>>>();
+  const readerFieldsByPair = new Map<string, Set<string>>();
   const inCode = new Set<string>();
   const fieldsOf = (reader: string, source: string): Map<string, Set<string>> => {
     const key = `${reader}|${source}`;
@@ -292,26 +299,24 @@ function buildEdges(facts: RunFacts, codeReads: CodeRead[]): FormEdge[] {
       if (reader !== source) addTo(fieldsOf(reader, source), read, readerField);
     }
   }
-  for (const { readerFormId, fieldId } of codeReads) {
+  for (const { readerFormId, readerFieldId, fieldId } of codeReads) {
     const source = formIdOf(fieldId);
     if (readerFormId === source) continue;
     const fields = fieldsOf(readerFormId, source);
     if (!fields.has(fieldId)) fields.set(fieldId, new Set());
+    if (readerFieldId) addTo(fields, fieldId, readerFieldId);
     inCode.add(`${readerFormId}|${fieldId}`);
   }
-  return sorted(pairs.keys()).map((key) => {
-    const [reader, source] = key.split("|");
-    const fields = pairs.get(key) as Map<string, Set<string>>;
-    return {
-      reader,
-      source,
-      fields: sorted(fields.keys()).map((fieldId) => ({
-        fieldId,
-        readBy: sorted(fields.get(fieldId) ?? []),
-        inCode: inCode.has(`${reader}|${fieldId}`),
-      })),
-    };
-  });
+  for (const link of formLinks) {
+    if (link.readerFormId === link.sourceFormId) continue;
+    fieldsOf(link.readerFormId, link.sourceFormId);
+    const key = `${link.readerFormId}|${link.sourceFormId}`;
+    for (const readerFieldId of link.readerFieldIds ?? [])
+      addTo(readerFieldsByPair, key, readerFieldId);
+  }
+  return sorted(pairs.keys()).map((key) =>
+    formatEdge(key, pairs.get(key) as Map<string, Set<string>>, inCode, readerFieldsByPair),
+  );
 }
 
 function buildFields(
@@ -442,12 +447,11 @@ function findLoops(facts: RunFacts): string[][] {
   const loops = new Map<string, string[]>();
   for (const fieldId of facts.readers.keys()) {
     const downstream = downstreamOf(fieldId, facts.readers);
-    const members = [...(facts.reads.get(fieldId) ?? [])].filter((read) => downstream.has(read));
-    if (members.length === 0) continue;
-    const loop = sorted(
-      [...downstream].filter((other) => downstreamOf(other, facts.readers).has(fieldId)),
-    );
-    const all = sorted([fieldId, ...loop]);
+    if (![...(facts.reads.get(fieldId) ?? [])].some((read) => downstream.has(read))) continue;
+    const all = sorted([
+      fieldId,
+      ...[...downstream].filter((other) => downstreamOf(other, facts.readers).has(fieldId)),
+    ]);
     loops.set(all.join("|"), all);
   }
   return sorted(loops.keys()).map((key) => loops.get(key) as string[]);
@@ -463,8 +467,8 @@ function loopsOf(runs: ScenarioRun[]): string[][] {
 }
 
 export function buildFormGraph(input: GraphInput): FormGraph {
-  const facts = collectRunFacts(input.runs, input.privateVerified);
-  const edges = buildEdges(facts, input.codeReads);
+  const facts = collectRunFacts(input.runs, input.privateVerified, input.codeReads);
+  const edges = buildEdges(facts, input.codeReads, input.formLinks);
   const fields = withNeeds(
     buildFields(input.forms, facts, edges, input.privateVerified),
     input.missingForms,

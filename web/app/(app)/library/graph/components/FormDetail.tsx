@@ -47,7 +47,9 @@ function FormChips(props: {
                 }`}
               >
                 {names.get(chip.formId) ?? chip.formId}
-                <span className="text-[11px] text-ink-muted tabular-nums">{chip.fields}</span>
+                {chip.fields > 0 && (
+                  <span className="text-[11px] text-ink-muted tabular-nums">{chip.fields}</span>
+                )}
               </Link>
             </li>
           ))}
@@ -142,10 +144,16 @@ export function FormDetail(props: { graph: FormGraph; form: FormNode; tier1: boo
   const scenarios = form.scenarios.length + (form.privateScenarios ?? 0);
   const reads = graph.edges
     .filter((edge) => edge.reader === form.formId)
-    .map((edge) => ({ formId: edge.source, fields: edge.fields.length }));
+    .map((edge) => ({
+      formId: edge.source,
+      fields: edge.fields.length || edge.readerFields?.length || 0,
+    }));
   const feeds = graph.edges
     .filter((edge) => edge.source === form.formId)
-    .map((edge) => ({ formId: edge.reader, fields: edge.fields.length }));
+    .map((edge) => ({
+      formId: edge.reader,
+      fields: edge.fields.length || edge.readerFields?.length || 0,
+    }));
 
   return (
     <div id="form-detail" className="scroll-mt-6 space-y-8">

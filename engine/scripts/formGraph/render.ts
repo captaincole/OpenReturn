@@ -20,9 +20,7 @@ Each field has one state:
 
 **Feeds** is the count of fields that read a field, directly or through other fields. A field that feeds many fields is worth more work.
 
-The reads come from two places. A scenario run records each field that a rule reads, but only on the path that the scenario takes. The form code names the fields of other forms that it reads, on every path, but not which rule reads them. A read between forms that only shared code makes, on a path that no scenario takes, is missing.
-
-A form also depends on another form when both use the same input (Schedule D and the sales on Form 8949). The graph does not show that: it shows only a field that reads a field.`;
+The dependencies come from two places. A scenario run records each field that a rule reads on the path the scenario takes. Static analysis of the engine's TypeScript AST walks each form's bindings and \`resolveInfo\` to find field-to-field reads (including through shared helpers and constants), \`FilingInfo\` slot reads (such as Schedule D reading Form 8949's box totals), cross-form domain helper calls, and \`filesOnlyWith\` links, on every path.`;
 
 const nameOf = (graph: FormGraph, formId: string): string =>
   graph.forms.find((form) => form.formId === formId)?.displayName ?? formId;

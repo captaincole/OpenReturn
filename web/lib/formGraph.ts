@@ -46,6 +46,8 @@ export interface FormEdge {
   reader: string;
   source: string;
   fields: Array<{ fieldId: string; readBy: string[]; inCode: boolean }>;
+  /* Reader fields depending on source via FilingInfo or a domain helper (set when fields is empty). */
+  readerFields?: string[];
 }
 
 export interface FieldNode {
