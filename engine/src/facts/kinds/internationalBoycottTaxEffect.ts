@@ -10,9 +10,9 @@
  * international_boycott.loss_method (internationalBoycottMethod.ts), the
  * factor is Schedule A line 3 (internationalBoycottFactor.ts), and the line o
  * totals are Schedule B's (internationalBoycottAttribution.ts). This fact holds
- * only the line 3a shares, which come from the Form 5471 work, and the split
- * of Schedule B's foreign taxes by Form 1116 category, which Schedule B does
- * not record.
+ * only the line 3a shares, which come from the Form 5471 work, the split of
+ * Schedule B's foreign taxes by Form 1116 category, which Schedule B does not
+ * record, and whether the IC-DISC reports the line 4 amount.
  *
  * No IRS document states any of this: every item is a stated answer.
  */
@@ -41,6 +41,15 @@ export interface InternationalBoycottTaxEffectValue {
   cfcIncludedIncomeShare?: number;
   /* The parts of Schedule B line o, column (4), by Form 1116 category. */
   attributableForeignTaxes?: AttributableForeignTaxes;
+  /*
+   * Line 4a(3) or 4b: the IC-DISC includes the amount in the deemed
+   * distribution it reports to the shareholder ("the IC-DISC will include it
+   * on line 10, Part I, Schedule J, Form 1120-IC-DISC",
+   * irs-5713-schc-form-2025::sec::face-page-1::b03). False when it does not,
+   * as an IC-DISC whose tax year differs from its controlled group's need not
+   * (::other-requirements::b01): the shareholder then reports it as a dividend.
+   */
+  icDiscReportsBoycottIncome?: boolean;
 }
 
 export interface InternationalBoycottTaxEffectFact {
@@ -64,7 +73,9 @@ function isTaxEffect(value: unknown): value is InternationalBoycottTaxEffectValu
     isRecord(value) &&
     isOptionalAmount(value.cfcTotalIncomeShare) &&
     isOptionalAmount(value.cfcIncludedIncomeShare) &&
-    isOptionalTaxes(value.attributableForeignTaxes)
+    isOptionalTaxes(value.attributableForeignTaxes) &&
+    (value.icDiscReportsBoycottIncome === undefined ||
+      typeof value.icDiscReportsBoycottIncome === "boolean")
   );
 }
 

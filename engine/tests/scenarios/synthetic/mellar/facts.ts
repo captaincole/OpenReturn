@@ -8,10 +8,12 @@ import {
   INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY,
   INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
+  INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
   makeW2FactKey,
   type BoycottLossMethod,
   type InternationalBoycottAttributedValue,
   type InternationalBoycottReportValue,
+  type InternationalBoycottTaxEffectValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -204,6 +206,14 @@ export const mellarAttributed: InternationalBoycottAttributedValue = {
   ],
 };
 
+/*
+ * The IC-DISC's tax year differs from the common tax year of its controlled
+ * group and it does not amend its return, so it does not include the boycott
+ * income in its deemed distribution: Mellar reports Schedule C (Form 5713)
+ * line 4b himself (irs-5713-schc-form-2025::sec::other-requirements::b01).
+ */
+const taxEffect: InternationalBoycottTaxEffectValue = { icDiscReportsBoycottIncome: false };
+
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: MELLAR_USER_ID, taxYear: MELLAR_TAX_YEAR, suffix, value });
 
@@ -236,5 +246,11 @@ export const mellarFacts: TaxFactRow[] = [
     INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY,
     mellarAttributed,
     "Stated by Mellar: the foreign taxes and income of each boycott operation, from his records and the entities' statements.",
+  ),
+  fact(
+    "foreign",
+    INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
+    taxEffect,
+    "Stated by Mellar: the IC-DISC does not include the boycott income in its deemed distribution to him (its tax year differs from the group's).",
   ),
 ];

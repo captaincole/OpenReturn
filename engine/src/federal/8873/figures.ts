@@ -18,8 +18,7 @@ import {
 } from "../../facts/kinds/extraterritorialIncome.js";
 import {
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
-  agreesToBoycott,
-  controlledCorporationCooperated,
+  participatesInBoycott,
   readInternationalBoycottReport,
 } from "../../facts/kinds/internationalBoycott.js";
 import {
@@ -216,8 +215,6 @@ type EtiBoycottState =
   | { kind: "gap"; reason: string; needsFactor: boolean };
 
 const BOYCOTT_REPORT_MALFORMED = `The ${INTERNATIONAL_BOYCOTT_REPORT_KEY} fact is malformed, so Form 8873 cannot determine whether an international boycott reduction applies on line 50 (irs-5713-schc-form-2025::sec::face-page-2::b01).`;
-const BOYCOTT_CONTROLLED_CORP_GAP =
-  "Form 5713 line 7e reports that a section 304(c)-controlled corporation participated in or cooperated with an international boycott, presumed to be participation or cooperation by the controlling person under IRC § 999(e)(1), which reduces qualifying foreign trade income on Form 8873 line 50; the engine has no fact for rebuttal or that corporation's boycott operations.";
 const BOYCOTT_FACTOR_MISSING = `The return has an international boycott agreement (Form 5713 line 12), which requires reducing Form 8873 qualifying foreign trade income on line 50 using Schedule A (Form 5713) (irs-5713-schc-form-2025::sec::face-page-2::b01); Form 8873 waits for ${INTERNATIONAL_BOYCOTT_FACTOR_KEY}.`;
 const BOYCOTT_FACTOR_MALFORMED = `The ${INTERNATIONAL_BOYCOTT_FACTOR_KEY} fact is malformed, so Form 8873 cannot figure the international boycott reduction on line 50 (irs-5713-schc-form-2025::sec::face-page-2::b01).`;
 const BOYCOTT_FACTOR_WAITING = (ids: readonly string[]) =>
@@ -234,11 +231,7 @@ function boycottFactorForEti(facts: ReadonlyArray<FactRow>): EtiBoycottState {
     return { kind: "gap", reason: BOYCOTT_REPORT_MALFORMED, needsFactor: false };
   }
   if (report === undefined) return { kind: "none" };
-  if (!agreesToBoycott(report.value)) {
-    return controlledCorporationCooperated(report.value)
-      ? { kind: "gap", reason: BOYCOTT_CONTROLLED_CORP_GAP, needsFactor: false }
-      : { kind: "none" };
-  }
+  if (!participatesInBoycott(report.value)) return { kind: "none" };
   const { factor, malformedKey: factorMalformed } = readInternationalBoycottFactor(facts);
   if (factorMalformed !== undefined) {
     return { kind: "gap", reason: BOYCOTT_FACTOR_MALFORMED, needsFactor: true };

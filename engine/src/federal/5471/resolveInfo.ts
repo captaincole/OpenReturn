@@ -1,5 +1,5 @@
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { cfcBoycottSubpartFGuard } from "../5713-schedule-c/family.js";
+import { boycottSubpartFOf } from "./boycottIncome.js";
 import { form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
 import { scheduleILine6ByCorporation } from "./scheduleILine6.js";
@@ -32,6 +32,6 @@ export function resolve5471Info(inputs: ResolverInputs): Form5471FilingInfo {
     missingInputs: { "form-5471": resolution.value === true ? waiting : [] },
     form5471: totals,
     form5471ScheduleILine6: scheduleILine6ByCorporation(inputs, totals),
-    form5471BoycottSubpartFGap: cfcBoycottSubpartFGuard(inputs),
+    form5471BoycottSubpartF: boycottSubpartFOf(inputs, totals),
   };
 }

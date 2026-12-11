@@ -62,12 +62,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     ],
   },
   "form-5713": {
-    /*
-     * Line 1 is blank behind Form 1040 line 3b and Schedule 1 line 8n, which
-     * are guarded for Schedule C (Form 5713) lines 3b ($30,321 CFC subpart F)
-     * and 4b ($10,400 IC-DISC) boycott inclusions (5713-schedule-c-F3, F4).
-     */
     engineFields: {
+      // Line 1 — Form 1040 line 11a, with the boycott income of Schedule C lines 3b and 4b (re-locked 2026-12-11)
+      "form-5713.0.line.1_individual_agi": 226721,
       // Line 6b — Deferral of earnings of controlled foreign corporations
       "form-5713.0.line.6b_cfc_deferral": 61250,
       // Line 6c — Deferral of IC-DISC income
@@ -80,25 +77,86 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-5713.3.part2.13b_b_col_6": 1,
     },
   },
+  /*
+   * Schedule 1 (re-locked 2026-12-11): line 8n is the CFC boycott income of
+   * Schedule C (Form 5713) line 3b, $30,321, with no Form 5471 to carry it
+   * (decision 5471-3; 5713-schedule-c-F3).
+   */
+  "schedule-1": {
+    engineFields: {
+      // Line 8n — Section 951(a) inclusion: Schedule C (Form 5713) line 3b
+      "schedule-1.0.line.8n": 30321,
+      // Line 9 — Total other income
+      "schedule-1.0.line.9": 30321,
+      // Line 10 — Additional income
+      "schedule-1.0.line.10": 30321,
+    },
+  },
+  /*
+   * Schedule B (Form 1040) (re-locked 2026-12-11): the IC-DISC does not report
+   * the boycott income (facts.ts), so Schedule C (Form 5713) line 4b, $10,400,
+   * is a dividend of his own (decision 5713-schedule-c-3; 5713-schedule-c-F4),
+   * over $1,500, so Schedule B files.
+   */
+  "schedule-b": {
+    engineFields: {
+      // Line 5, row 1 — the IC-DISC deemed distribution
+      "schedule-b.0.line.5_amount_1": 10400,
+      // Line 6 — Total ordinary dividends
+      "schedule-b.0.line.6_total_ordinary_dividends": 10400,
+    },
+    renderedText: {
+      "schedule-b.0.line.5_payer_name_1":
+        "IC-DISC deemed distribution (Schedule C (Form 5713), line 4)",
+    },
+    renderedChecked: [
+      "schedule-b.0.line.7a_foreign_account_no",
+      "schedule-b.0.line.8_foreign_trust_no",
+    ],
+  },
   "form-1040": {
     /*
-     * Line 3b and Schedule 1 line 8n are guarded for Schedule C (Form 5713)
-     * lines 3b and 4b (5713-schedule-c-F3, 5713-schedule-c-F4), so lines 9
-     * through 24, 33, and 37 are blank behind those gaps.
+     * Re-locked 2026-12-11: the boycott income now reaches the return (the
+     * README's hand check). Line 3b is the IC-DISC's $10,400 (Schedule B line
+     * 6), line 8 the CFC's $30,321 (Schedule 1 line 10).
      */
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
       "form-1040.line.1a": 186000,
       // Line 1z — Add lines 1a through 1h
       "form-1040.line.1z": 186000,
+      // Line 3b — Ordinary dividends: Schedule B line 6
+      "form-1040.line.3b": 10400,
+      // Line 8 — Additional income from Schedule 1, line 10
+      "form-1040.line.8": 30321,
+      // Line 9 — 186,000 + 10,400 + 30,321
+      "form-1040.line.9": 226721,
+      // Line 11a — Adjusted gross income
+      "form-1040.line.11a": 226721,
+      // Line 11b — Adjusted gross income (page 2)
+      "form-1040.line.11b": 226721,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 15750,
+      // Line 15 — 226,721 − 15,750
+      "form-1040.line.15": 210971,
+      // Line 16 — 40,199 + 32% × (210,971 − 197,300) = 44,573.72
+      "form-1040.line.16": 44574,
+      // Line 18 — Add lines 16 and 17
+      "form-1040.line.18": 44574,
+      // Line 22 — Subtract line 21 from line 18
+      "form-1040.line.22": 44574,
+      // Line 24 — Total tax
+      "form-1040.line.24": 44574,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 32500,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 32500,
+      // Line 33 — Total payments
+      "form-1040.line.33": 32500,
+      // Line 37 — Amount you owe: 44,574 − 32,500
+      "form-1040.line.37": 12074,
     },
   },
 };

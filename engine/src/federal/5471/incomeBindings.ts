@@ -7,7 +7,9 @@
  */
 
 import type { ForeignCorporationShareholderIncome } from "../../facts/index.js";
+import { sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { boycottOnCopy, type BoycottSubpartF } from "./boycottIncome.js";
 import {
   amountAfterYes,
   amountOf,
@@ -37,6 +39,19 @@ function itemHShareholderGap(copy: Form5471Copy): Unsupported | undefined {
     : unsupported(
         `Form 5471 for ${copy.fact.name} lists shareholder ${named.name} in item H; a separate Schedule I must be filed for each Category 4, 5a, or 5b shareholder listed in item H (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b01), which the engine does not print.`,
       );
+}
+
+/*
+ * Line 1h: the stated other subpart F income (Worksheet A line 67 without the
+ * boycott income) plus the copy's CFC boycott income from Schedule C (Form
+ * 5713) (boycottIncome.ts, decision 5471-3). Blank while the boycott income
+ * waits; its gap when it is one.
+ */
+function otherSubpartF(copy: Form5471Copy, placed: BoycottSubpartF | undefined) {
+  const boycott = boycottOnCopy(placed, copy.slug);
+  if (typeof boycott !== "number") return boycott;
+  const stated = amountOf(copy.fact.shareholderIncome?.otherSubpartFIncome);
+  return boycott === 0 ? stated : sum(stated, boycott);
 }
 
 const fromIncome =
@@ -78,10 +93,7 @@ function lineBindings(): Bindings {
         ? (_, info) => {
             const copy = scheduleIOf(info);
             if (copy?.fact.shareholderIncome === undefined) return undefined;
-            if (info.form5471BoycottSubpartFGap !== undefined) {
-              return info.form5471BoycottSubpartFGap as never;
-            }
-            return amountOf(copy.fact.shareholderIncome.otherSubpartFIncome) as never;
+            return otherSubpartF(copy, info.form5471BoycottSubpartF) as never;
           }
         : fromIncome((income) => amountOf(income[line] as number | undefined));
   }

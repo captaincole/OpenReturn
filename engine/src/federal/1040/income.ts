@@ -356,11 +356,12 @@ const line2bWaits = (form: Form, info: Form1040FilingInfo) =>
   (info.mustFile?.["schedule-b"]?.value === true &&
     (taxableInterestWaits(info) || savingsBondExclusionWaits(form, info)));
 
-/* Line 3b waits with an unconverted 1099-DIV, a K-1's dividends, or Form 8814 (form8814Lines.ts). */
+/* Line 3b waits with an unconverted 1099-DIV, a K-1's dividends, Form 8814, or an IC-DISC's boycott income (form8814Lines.ts). */
 const line3bWaits = (info: Form1040FilingInfo) =>
   info.ordinaryDividendsWaits === true ||
   info.passThroughOrdinaryDividends?.kind === "waiting" ||
-  info.form8814Totals?.kind === "waits";
+  info.form8814Totals?.kind === "waits" ||
+  info.icDiscBoycottDividend === "waits";
 
 /* Line 7a waits while Schedule D files and its line 16 is blank, or Form 8814 waits. */
 const line7aWaits = (info: Form1040FilingInfo) =>
