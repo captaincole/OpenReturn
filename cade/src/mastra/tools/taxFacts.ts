@@ -1,5 +1,6 @@
 import { createTool } from "@mastra/core/tools";
 import { ssnOf } from "@openreturn/engine";
+import { isAttachmentFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
 import { listFacts, listOpenQuestions, recordFacts, resolveQuestion } from "../db/taxFacts";
 import { cadeRequestContextSchema } from "../server/requestContext";
@@ -83,6 +84,13 @@ export const recordTaxFacts = createTool({
     if (badSsnKeys.length > 0) {
       throw new Error(
         `${badSsnKeys.join(", ")} must be a Social Security number of 9 digits. Nothing was recorded. Ask the user for the number; never record a placeholder or an example.`,
+      );
+    }
+    /* An attachment's value is a stored document's id: only attach-document finds it, so none is invented. */
+    const attachmentFacts = facts.filter((fact) => isAttachmentFactKey(fact.key));
+    if (attachmentFacts.length > 0) {
+      throw new Error(
+        `${attachmentFacts.map((fact) => fact.key).join(", ")} names a document the return must include. Nothing was recorded. Call attach-document with the key after the taxpayer uploads the document; never record it here.`,
       );
     }
     const { scope, userId, filingId } = await requireUserContext(context);
