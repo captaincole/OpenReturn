@@ -3,7 +3,8 @@
  * registered form. evaluateScenario runs it once for the return; the
  * deductions comparison runs it again as if the return itemizes. A form whose
  * spec declares `filesWhenItsLines` and that its lines file adds one further
- * pass (filesWhenItsLines.ts).
+ * pass (filesWhenItsLines.ts). Last, each form that files names the documents
+ * it needs (requiredAttachments.ts).
  */
 
 import { evaluateAllForms } from "./engine.js";
@@ -11,6 +12,7 @@ import type { AIDecisionRow, TaxFactRow } from "./facts/rows.js";
 import { probeDecisions, withFormsFiledByTheirLines } from "./filesWhenItsLines.js";
 import { resolveFilingInfo, type FilingInfo } from "./filingInfo.js";
 import { FORMS, catalog as bundledCatalog, registerAllForms } from "./registry.js";
+import { withRequiredAttachments, type RequiredAttachment } from "./requiredAttachments.js";
 import {
   makeDecisionsView,
   makeFactsView,
@@ -23,6 +25,8 @@ export interface FormsPass {
   filingInfo: FilingInfo;
   ctx: DerivationContext;
   forms: Map<string, EvaluatedForm<AnyFormField>>;
+  /* The documents the return must include that are not a form (requiredAttachments.ts). */
+  attachments: RequiredAttachment[];
 }
 
 /*
@@ -39,11 +43,12 @@ export function evaluateForms(
 ): FormsPass {
   // Idempotent and cheap: run per call, not as a module-load side effect.
   registerAllForms();
-  return withFormsFiledByTheirLines(
+  const settled = withFormsFiledByTheirLines(
     (added) => formsPass(taxYear, facts, decisions, added),
     bundledCatalog,
     FORMS,
   );
+  return withRequiredAttachments(settled, FORMS);
 }
 
 function formsPass(
@@ -51,7 +56,7 @@ function formsPass(
   facts: TaxFactRow[],
   decisions: AIDecisionRow[],
   added: readonly string[],
-): FormsPass {
+): Omit<FormsPass, "attachments"> {
   const filingInfo = resolveFilingInfo({
     facts: facts.map((fact) => ({ key: fact.key, value: fact.value, category: fact.category })),
     decisions: [

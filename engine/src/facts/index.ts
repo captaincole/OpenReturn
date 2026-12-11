@@ -15,6 +15,7 @@ export * from "./kinds/archerMsa.js";
 export * from "./kinds/armedForcesMove.js";
 export * from "./kinds/assetAcquisition.js";
 export * from "./kinds/atRisk.js";
+export * from "./kinds/attachedDocument.js";
 export * from "./kinds/blindness.js";
 export * from "./kinds/business.js";
 export * from "./kinds/businessCasualty.js";

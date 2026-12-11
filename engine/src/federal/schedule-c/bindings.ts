@@ -46,10 +46,6 @@ import { deniedBy280E } from "./subjectTo280E.js";
 import type { ScheduleC } from "./types.js";
 import { carAndTruckGap, form4562Required } from "./vehicles.js";
 
-const OTHER_INVENTORY_METHOD_GAP =
-  "Line 33c 'Other' needs an attached explanation of the method used to value closing inventory; the engine writes no attached statements.";
-const INVENTORY_CHANGE_GAP =
-  "Line 34 'Yes' needs an attached explanation of the change between opening and closing inventory; the engine writes no attached statements.";
 // MANUAL EDIT: Part V has nine rows; the engine writes no attached statement for more.
 const PART_V_ROWS = 9;
 
@@ -374,25 +370,23 @@ function partIII(info: ScheduleCFilingInfo, line: keyof CostOfGoodsSoldLines) {
 /*
  * Line 33: one box for each method used to value closing inventory
  * ("Method(s)", the form face; irs-1040sc-inst-2025::sec::line-33::b01).
- * "Other (attach explanation)": the engine writes no statement, so a checked
- * 33c is a gap.
+ * "Other (attach explanation)": the box is checked, and the explanation is a
+ * required attachment of the return (requiredAttachments.ts; decision facts-7).
  */
 function inventoryMethod(info: ScheduleCFilingInfo, which: InventoryMethod) {
   const business = businessOf(info);
   const methods = business?.sellsGoods === true ? business.costOfGoodsSold?.inventoryMethods : [];
   if (methods === undefined || methods.length === 0) return undefined;
-  const checked = methods.includes(which);
-  return which === "other" && checked ? unsupported(OTHER_INVENTORY_METHOD_GAP) : checked;
+  return methods.includes(which);
 }
 
-// Line 34: "If 'Yes,' attach explanation" (the form face): a Yes is a gap, as on line 33c.
+// Line 34: "If 'Yes,' attach explanation" (the form face): the explanation is a required attachment (requiredAttachments.ts).
 function inventoryChange(info: ScheduleCFilingInfo, box: "yes" | "no") {
   const business = businessOf(info);
   const changed =
     business?.sellsGoods === true ? business.costOfGoodsSold?.inventoryChange : undefined;
   if (changed === undefined) return undefined;
-  if (box === "no") return !changed;
-  return changed ? unsupported(INVENTORY_CHANGE_GAP) : false;
+  return box === "yes" ? changed : !changed;
 }
 
 export function register(): void {
