@@ -15,6 +15,7 @@ import {
   type BusinessFactValue,
   type HomeOfficeSimplified,
 } from "../../facts/kinds/business.js";
+import { ownerWaitsOnSimplifiedHome } from "../../facts/kinds/simplifiedHomeElection.js";
 import { atLeast, roundDollars, roundToPlaces, sum, sumOrBlank } from "../../money.js";
 import {
   form8829Figures,
@@ -164,17 +165,18 @@ function cappedSquareFeet(
  * gross income is from the home (irs-1040sc-inst-2025::sec::line-1-2::b02);
  * the owner's offices exceed the cap and the allocation is the taxpayer's
  * choice (line-30::b03); a daycare area partly used exclusively, which the
- * Daycare Facility Worksheet does not split; or one of the owner's businesses
- * uses the simplified method and another Form 8829 (mixedMethods); or Form
- * 4797 amounts of the business that could change the gross income limit
- * (homeOfficeSales.ts). Undefined when line 30 can be figured or still waits.
+ * Daycare Facility Worksheet does not split; or Form 4797 amounts of the
+ * business that could change the gross income limit (homeOfficeSales.ts).
+ * Undefined when line 30 can be figured or still waits, as it does while one of
+ * the owner's Form 8829 offices has not said whether it is in the home of the
+ * owner's simplified office (facts/kinds/simplifiedHomeElection.ts).
  */
 export function homeOfficeGap(
   business: BusinessFactValue,
   onReturn: readonly BusinessFactValue[],
 ): HomeOfficeGap | undefined {
   if (deniedBy280E(business)) return undefined;
-  if (mixedMethods(business, onReturn)) return "mixedMethods";
+  if (ownerWaitsOnSimplifiedHome(business, onReturn)) return undefined;
   if (form4797LimitCouldChange(business, onReturn)) return "form4797Limit";
   if (!business.homeOffice) return undefined;
   if (business.homeOffice.allGrossIncomeFromHome === false) return "partOfIncomeFromHome";
@@ -185,11 +187,7 @@ export function homeOfficeGap(
 }
 
 export type HomeOfficeGap =
-  | "partOfIncomeFromHome"
-  | "areaAllocation"
-  | "daycarePartlyExclusive"
-  | "mixedMethods"
-  | "form4797Limit";
+  "partOfIncomeFromHome" | "areaAllocation" | "daycarePartlyExclusive" | "form4797Limit";
 
 /* The reason for each line 30 case the engine does not handle (homeOfficeGap). */
 export const HOME_OFFICE_GAP: Record<HomeOfficeGap, string> = {
@@ -199,8 +197,6 @@ export const HOME_OFFICE_GAP: Record<HomeOfficeGap, string> = {
     "The home offices of two or more of the owner's businesses total more than 300 square feet, and no fact gives how the taxpayer allocates the 300 among the businesses.",
   daycarePartlyExclusive:
     "Part of the daycare area is used exclusively for the business and part is not, and the Daycare Facility Worksheet (Simplified Method Worksheet line 3b) does not split the area.",
-  mixedMethods:
-    "One of the owner's businesses uses the simplified method for its home office and another uses Form 8829. In one home, the simplified election applies to all of the owner's business uses (irs-1040sc-inst-2025::sec::line-30::b03), and no fact says whether the offices are in one home.",
   form4797Limit: FORM_4797_LIMIT_GAP,
 };
 
@@ -232,24 +228,6 @@ function form4797LimitCouldChange(
   if (!office || line2 === undefined) return false;
   const line4 = line2 * simplifiedRate(office);
   return Math.min(lowest, line4) !== Math.min(highest, line4);
-}
-
-/*
- * "If you conduct more than one business that qualifies for this deduction in
- * your home, your election to use the simplified method applies to all your
- * qualified business uses of your home" (irs-1040sc-inst-2025::sec::line-30::b03);
- * another home may use Form 8829 (line-30::b01, line-2-3::b10). One owner's
- * businesses with a simplified office and an office by Form 8829: no fact says
- * whether they are in one home, as for two offices by Form 8829
- * (federal/8829/lines.ts SHARED_HOME_GAP).
- */
-function mixedMethods(business: BusinessFactValue, onReturn: readonly BusinessFactValue[]) {
-  const others = onReturn.filter(
-    (other) => other !== business && ownerOf(other) === ownerOf(business),
-  );
-  if (business.homeOffice) return others.some((other) => other.homeOfficeActual !== undefined);
-  if (business.homeOfficeActual) return others.some((other) => other.homeOffice !== undefined);
-  return false;
 }
 
 /*
@@ -298,6 +276,8 @@ export function homeOfficeExpenses(
 ): number | undefined {
   // IRC 280E: no line 30 (decision schedule-c-2).
   if (deniedBy280E(business)) return undefined;
+  // The owner's offices by both methods wait on whether they share a home (simplifiedHomeElection.ts).
+  if (ownerWaitsOnSimplifiedHome(business, onReturn)) return undefined;
   if (business.homeOfficeActual) return form8829Line36(business, onReturn);
   const office = business.homeOffice;
   const line29 = tentativeProfit(business);

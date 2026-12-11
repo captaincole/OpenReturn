@@ -6,6 +6,7 @@ import {
   type K1CarriedBasisLosses,
   type K1CarriedLosses,
   type K1HoldingFactValue,
+  type K1Section163jAnswers,
   type PartnerLiabilities,
 } from "@openreturn/engine/facts";
 import { z } from "zod";
@@ -51,6 +52,38 @@ const carriedLosses: { [K in keyof K1CarriedLosses]-?: z.ZodType<K1CarriedLosses
     ),
   passive: amount.optional().describe("Prior-year unallowed passive loss (last year's Form 8582)"),
 };
+
+const section163j: { [K in keyof K1Section163jAnswers]-?: z.ZodType<K1Section163jAnswers[K]> } = {
+  section743bPositiveDepreciation: amount
+    .optional()
+    .describe(
+      "Of the section 743(b) positive adjustments (box 11 code F), the part that is a change in depreciation, amortization or depletion, from the partnership's statement; 0 when none",
+    ),
+  section743bNegativeDepreciation: amount
+    .optional()
+    .describe(
+      "Of the section 743(b) negative adjustments (box 13 code V), the part that is depreciation, amortization or depletion, from the partnership's statement; 0 when none",
+    ),
+  dispositionGainInAti: z
+    .number()
+    .optional()
+    .describe(
+      "Sale of the whole partnership interest: the part of the gain that counts in adjusted taxable income for Form 8990, from the partnership's statement, signed: a loss is negative",
+    ),
+  trustIncomeForInterest: amount
+    .optional()
+    .describe(
+      "Trust or estate K-1: the income the trust or estate needed to deduct its own business interest expense, from its statement; 0 when none",
+    ),
+  negativeExpenseCarriedIn: amount
+    .optional()
+    .describe(
+      "Partnership: excess business interest expense of earlier years still held back by the basis limit at the start of the year (negative section 163(j) expense), from last year's Form 8990 statement",
+    ),
+};
+
+const section163jDescription =
+  "Form 8990 answers that no K-1 box prints. Ask only when the engine asks for this holding on Form 8990";
 
 const liabilities: { [K in keyof PartnerLiabilities]-?: z.ZodType<PartnerLiabilities[K]> } = {
   nonrecourse: amount.optional(),
@@ -199,6 +232,7 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
     .describe(
       "California return: the total California adjustment, column (c) of the California Schedule K-1, on the items that go on federal Schedule E (ordinary business income, rental income, guaranteed payments, section 179), signed: negative when California's amount is less income; 0 when none",
     ),
+  section163j: z.object(section163j).optional().describe(section163jDescription),
 };
 
 const definedOnly = <T extends object>(value: T): Partial<T> =>
@@ -211,7 +245,10 @@ export function mergeHolding(
   previous: K1HoldingFactValue | undefined,
   given: K1HoldingFactValue,
 ): K1HoldingFactValue {
-  return { ...previous, ...definedOnly(given) };
+  const merged = { ...previous, ...definedOnly(given) };
+  // The Form 8990 answers merge one level down, so a later answer keeps the earlier ones.
+  if (previous?.section163j === undefined || given.section163j === undefined) return merged;
+  return { ...merged, section163j: { ...previous.section163j, ...definedOnly(given.section163j) } };
 }
 
 const isRecord = (value: unknown): value is K1HoldingFactValue =>

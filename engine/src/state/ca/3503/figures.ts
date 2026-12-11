@@ -8,6 +8,7 @@
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { openCarryover } from "../expiredCarryoverPart.js";
 import type {
   Form3503FilingInfo,
   NaturalHeritageContribution,
@@ -28,9 +29,6 @@ const NONRESIDENT_RETURN = unsupported(
 );
 const NOT_FORM_540 = unsupported(
   "FTB 3503's credit is figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
-);
-const PRE_2015_CARRYOVER = unsupported(
-  "The prior-year carryover on FTB 3503 line 5 includes a credit generated before January 1, 2015, which carries over for eight years rather than 15 (ca-3503-form-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.30::d), so its years ended by 2022, unless the $5,000,000 limitation of 2020, 2021 or 2024 denied it, for as many years as it was denied (ca-rtc-2025::sec::s17039.3::f, ::s17039.4::i). Line 5 must leave out the expired part; the engine needs the amount of line 5 generated before 2015 and whether a limitation extended it, which no fact holds.",
 );
 const MORE_THAN_ONE_CONTRIBUTION = unsupported(
   '"If you have more than one qualified contribution, figure each contribution on a separate form FTB 3503" (ca-3503-form-2025::sec::specific-line-instructions::b01); the engine fills one copy of the form.',
@@ -69,7 +67,9 @@ export function llcPartOf(info: Info): number {
   const own = line2(contribution?.fairMarketValue ?? 0);
   const rows = inputs.passThroughRows.filter((row) => row.throughDisregardedEntity);
   const passThrough = rows.length > 0 ? line3(rows.map((row) => row.credit ?? 0)) : 0;
-  const carryover = inputs.carryoverThroughDisregardedEntity ? line5(inputs.carryover ?? 0) : 0;
+  const open = carryoverOf(info);
+  const carryover =
+    inputs.carryoverThroughDisregardedEntity && typeof open === "number" ? line5(open) : 0;
   return own + passThrough + carryover;
 }
 
@@ -133,11 +133,19 @@ export function line4Of(info: Info): number | Unsupported | undefined {
   return passThrough === undefined ? undefined : line4(current, passThrough);
 }
 
-/* Line 5 as stated, or a gap when it includes a pre-2015 credit; undefined while it waits. */
-export function carryoverOf(info: Info): number | Unsupported | undefined {
+/*
+ * Line 5; undefined while it waits. "For credits generated before January 1,
+ * 2015, the credit may be carried over for eight years"
+ * (ca-3503-form-2025::sec::f-carryover::b01; ca-rtc-2025::sec::s17053.30::d),
+ * so their years ended by 2022: line 5 leaves out the stated part from
+ * before 2015, except what a business credit limitation extended into 2025
+ * (../expiredCarryoverPart.ts).
+ */
+export function carryoverOf(info: Info): number | undefined {
   const inputs = inputsOf(info);
-  if (inputs.carryoverPre2015 && (inputs.carryover ?? 0) > 0) return PRE_2015_CARRYOVER;
-  return inputs.carryover;
+  const carryover = inputs.carryover;
+  if (carryover === undefined || !inputs.carryoverPre2015 || carryover <= 0) return carryover;
+  return openCarryover(carryover, inputs.carryoverPre2015Answers ?? {});
 }
 
 /* Line 6: lines 4 and 5; a gap; undefined while one waits. */
@@ -145,5 +153,5 @@ export function line6Of(info: Info): number | Unsupported | undefined {
   const total = line4Of(info);
   if (typeof total !== "number") return total;
   const carryover = carryoverOf(info);
-  return typeof carryover !== "number" ? carryover : line6(total, carryover);
+  return carryover === undefined ? undefined : line6(total, carryover);
 }

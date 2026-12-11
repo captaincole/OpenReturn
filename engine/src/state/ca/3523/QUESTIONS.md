@@ -21,7 +21,7 @@ The engine fills FTB 3523 for a Form 540 individual: a sole proprietor's own Cal
 | Line 42                                                                                                                             | Stated rule; the 41(g) excess is decision A169                                     |
 | Part III                                                                                                                            | Stated rule: combined report filers only, blank                                    |
 | Schedule CA (540) line 3                                                                                                            | Stated rule; the entries are decision A167                                         |
-| Above $5,000,000 of tax, Form 540NR, married/RDP filing separately, a controlled group, a passive own business, a disregarded SMLLC | Unsupported (named gaps)                                                           |
+| Above $5,000,000 of tax, Form 540NR, a controlled group, a passive own business, a disregarded SMLLC; a separate return that divides a current passive credit | Unsupported (named gaps)                                                           |
 
 The form has no row an individual can run out of: line 32 is one total of every K-1 credit, and Part III's seven rows are for combined report filers only.
 

@@ -11,9 +11,11 @@ import {
   ADJUSTMENT_KEYS,
   makeTimberAccountFactKey,
   makeTimberStandFactKey,
+  TIMBER_SECTION_631A_KEY,
   type TimberAccountFactValue,
   type TimberAcquisitionFactValue,
   type TimberSaleFactValue,
+  type TimberSection631a,
   type TimberStandFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -371,13 +373,14 @@ describe("gaps", () => {
     expect(run.value("form-1040", "line.10")).toBe(8100);
   });
 
-  it("contradictory section 631(a) elections across timber accounts make lines 18a-18b unsupported on every copy", async () => {
+  it("contradictory section 631(a) elections across timber accounts wait for the return's one answer (t-timber-F5)", async () => {
     const spec = getFormSpec("form-t-timber");
     spec.register?.();
     const catalog = await loadFromFixtures([catalogPath(spec)]);
     const evalMulti = (
       firstOverrides: Partial<TimberAccountFactValue>,
       secondOverrides: Partial<TimberAccountFactValue>,
+      returnAnswer?: TimberSection631a,
     ) => {
       const first = withValue<TimberAccountFactValue>(accountFact, firstOverrides);
       const second = withValue<TimberAccountFactValue>(
@@ -391,7 +394,15 @@ describe("gaps", () => {
         },
         makeTimberAccountFactKey("ridge-block"),
       );
-      const facts = [...base.facts.map((fact) => (fact === accountFact ? first : fact)), second];
+      const answer =
+        returnAnswer === undefined
+          ? []
+          : [{ ...accountFact, id: "f-631a", key: TIMBER_SECTION_631A_KEY, value: returnAnswer }];
+      const facts = [
+        ...base.facts.map((fact) => (fact === accountFact ? first : fact)),
+        second,
+        ...answer,
+      ];
       const filingInfo = resolveFilingInfo({
         facts: facts.map(({ key, value, category }) => ({ key, value, category })),
         decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
@@ -402,6 +413,7 @@ describe("gaps", () => {
         decisions: makeDecisionsView(base.decisions),
         filingInfo,
       };
+      missing = filingInfo.missingInputs?.["form-t-timber"] ?? [];
       return [0, 1].map((copyIndex) => {
         const form = evaluateForm(
           spec.formId,
@@ -413,6 +425,7 @@ describe("gaps", () => {
       });
     };
 
+    let missing: readonly string[] = [];
     const line18Fields = [
       "1.part2.18a_631a_election_yes",
       "1.part2.18a_631a_election_no",
@@ -428,7 +441,8 @@ describe("gaps", () => {
     )) {
       expect(byId("1.part2.7_total_before_depletion_col_b")).toMatchObject({ ok: true });
       for (const id of line18Fields) {
-        expect(byId(id)).toMatchObject({ ok: false, unsupported: true });
+        expect(byId(id)).toMatchObject({ ok: false });
+        expect(byId(id)).not.toHaveProperty("unsupported");
       }
     }
 
@@ -443,7 +457,8 @@ describe("gaps", () => {
     )) {
       expect(byId("1.part2.7_total_before_depletion_col_b")).toMatchObject({ ok: true });
       for (const id of line18Fields) {
-        expect(byId(id)).toMatchObject({ ok: false, unsupported: true });
+        expect(byId(id)).toMatchObject({ ok: false });
+        expect(byId(id)).not.toHaveProperty("unsupported");
       }
     }
 
@@ -462,9 +477,23 @@ describe("gaps", () => {
     )) {
       expect(byId("1.part2.7_total_before_depletion_col_b")).toMatchObject({ ok: true });
       for (const id of line18Fields) {
-        expect(byId(id)).toMatchObject({ ok: false, unsupported: true });
+        expect(byId(id)).toMatchObject({ ok: false });
+        expect(byId(id)).not.toHaveProperty("unsupported");
       }
     }
+
+    expect(missing).toContain(TIMBER_SECTION_631A_KEY);
+
+    // The return's answer prints on every copy and is no longer asked.
+    for (const byId of evalMulti(
+      { section631aElection: false },
+      { section631aElection: true, revokesSection631a: false },
+      { section631aElection: true, revokesSection631a: false },
+    )) {
+      expect(byId("1.part2.18a_631a_election_yes")).toMatchObject({ ok: true, value: true });
+      expect(byId("1.part2.18b_631a_revoke_no")).toMatchObject({ ok: true, value: true });
+    }
+    expect(missing).not.toContain(TIMBER_SECTION_631A_KEY);
 
     // Consistent section631aElection + revocation across accounts stays valid
     for (const byId of evalMulti(

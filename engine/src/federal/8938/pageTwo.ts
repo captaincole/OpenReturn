@@ -62,8 +62,9 @@ function noTaxItemLine(rowOf: (form: Accessor, info: Form8938FilingInfo) => RowC
 
 /*
  * Lines 24–25 and 33–34 (line-25::b01, line-34::b01): Yes with the currency
- * and the Treasury rate. Column (c), the source of a rate other than the
- * Treasury's, stays blank: the engine uses only the Treasury rate.
+ * and the rate. Column (c), the source of a rate other than the Treasury's,
+ * prints only for a stated date-of-death rate from another source
+ * (assetCurrency.ts); the table rates are the Treasury's.
  */
 function conversionLines(
   prefix: string,
@@ -82,7 +83,9 @@ function conversionLines(
     [`1.line.${columnsLine}_${subject}_exchange_rate_col_b`]: rowOf(
       (row) => row.conversion?.printed,
     ),
-    [`1.line.${columnsLine}_${subject}_exchange_rate_col_c`]: rowOf(() => undefined),
+    [`1.line.${columnsLine}_${subject}_exchange_rate_col_c`]: rowOf(
+      (row) => row.conversion?.source,
+    ),
   };
 }
 

@@ -3,7 +3,7 @@ import { makeBusinessFactKey, statedBusinessesOnReturn } from "../../facts/kinds
 import { sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
-import { form8594Statements, type Form8594Statement } from "./figures.js";
+import { form8594Statements, purchaserDisposedChange, type Form8594Statement } from "./figures.js";
 import type { Form8594FilingInfo } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8594";
@@ -24,9 +24,14 @@ const NO_FACTS =
  * exclude, 0 when none (usc-26-2025::sec::s197::f-9-A; figures.ts). A
  * purchaser's supplemental statement that changes only Classes II and III
  * needs whether an asset they reach was disposed of before the change
- * (irs-8594-inst-2025::sec::when-to-file::b10, ::b11).
+ * (irs-8594-inst-2025::sec::when-to-file::b10, ::b11), and after a yes the
+ * facts that report its part (disposedChangeReportedIn).
  */
-function unanswered(statement: Form8594Statement, businessKeys: Set<string>): boolean {
+function unanswered(
+  statement: Form8594Statement,
+  businessKeys: Set<string>,
+  factKeys: Set<string>,
+): boolean {
   const { fact } = statement;
   const original = fact.supplemental === undefined;
   const lineFive =
@@ -42,6 +47,11 @@ function unanswered(statement: Form8594Statement, businessKeys: Set<string>): bo
   const securitiesOrDebts = change !== undefined && (change.II !== 0 || change.III !== 0);
   if (securitiesOrDebts && !basis && fact.supplemental?.disposedBeforeChange === undefined) {
     return true;
+  }
+  // An asset already disposed of: the facts that report the change's part (figures.ts).
+  if (purchaserDisposedChange(statement)) {
+    const named = fact.supplemental?.disposedChangeReportedIn ?? [];
+    if (named.length === 0 || named.some((key) => !factKeys.has(key))) return true;
   }
   const intangibles = statement.original === undefined ? 0 : sum(amounts?.VI, amounts?.VII);
   const excluded = fact.antiChurningExcluded;
@@ -85,8 +95,9 @@ export function resolve8594Info(inputs: ResolverInputs): Form8594FilingInfo {
   const businessKeys = new Set(
     statedBusinessesOnReturn(inputs.facts, joint).businesses.map((each) => each.key),
   );
+  const factKeys = new Set(inputs.facts.map((row) => row.key));
   const asks = statements
-    .filter((statement) => unanswered(statement, businessKeys))
+    .filter((statement) => unanswered(statement, businessKeys, factKeys))
     .map((statement) => statement.key);
   return { ...filed, form8594Statements: statements, missingInputs: { "form-8594": asks } };
 }

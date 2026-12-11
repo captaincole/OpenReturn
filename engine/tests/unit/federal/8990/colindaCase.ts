@@ -84,12 +84,13 @@ export function evaluate(
     return found?.ok === false ? (found.reason ?? "") : undefined;
   };
   const missing = (formId: string) => (result.filingInfo.missingInputs ?? {})[formId] ?? [];
-  return { files, field, value, gap, missing };
+  return { files, field, value, gap, missing, result };
 }
 
 export const LINE = {
   1: "0.line.1_current_year_business_interest",
   6: "0.line.6_tentative_taxable_income",
+  13: "0.line.13_other_additions",
   3: "0.line.3_partner_excess_interest_expense",
   4: "0.line.4_floor_plan_financing_interest",
   5: "0.line.5_total_business_interest_expense",

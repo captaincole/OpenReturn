@@ -5,7 +5,7 @@ import {
   type ForeignFinancialAssetFact,
 } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { assetConversion, assetRate, decedentRateGap } from "./assetCurrency.js";
+import { assetConversion, assetRate, withDatesOfDeath } from "./assetCurrency.js";
 import { assetsCounted } from "./assetsCounted.js";
 import type { ForeignAccountOnReturn, Form8938Figured, Form8938FilingInfo } from "./filingInfo.js";
 import { dollarsOf } from "./lines.js";
@@ -21,9 +21,11 @@ import { thresholdTest } from "./threshold.js";
  * married-specified-individuals-2::b01).
  */
 function assetsOnReturn(inputs: ResolverInputs, jointReturn: boolean): ForeignFinancialAssetFact[] {
-  return getForeignFinancialAssetFacts(inputs.facts).filter(
+  const onReturn = getForeignFinancialAssetFacts(inputs.facts).filter(
     (asset) => jointReturn || asset.value.owner !== "spouse",
   );
+  // A decedent's asset converts at the rate on the date of death (assetCurrency.ts).
+  return withDatesOfDeath(inputs, onReturn);
 }
 
 const assetsOfReturn = (inputs: ResolverInputs) =>
@@ -147,7 +149,11 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const sorted = assetsCounted(inputs, assetsOnReturn(inputs, jointReturn));
   const assets = sorted.counted;
   const thresholdAssets = [...sorted.counted, ...sorted.open];
-  const currencyGap = currencyGapOf(thresholdAssets) ?? decedentRateGap(inputs, thresholdAssets);
+  const currencyGap = currencyGapOf(thresholdAssets);
+  // A decedent's asset with no date-of-death rate yet is asked again.
+  const rateAsks = thresholdAssets
+    .filter((asset) => assetConversion(asset.value)?.asks === true)
+    .map((asset) => asset.key);
   const test = currencyGap
     ? { files: true, waitsFor: [], rule: "an asset's value cannot be converted to dollars" }
     : thresholdTest(inputs, thresholdAssets, jointReturn);
@@ -177,6 +183,7 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
       : [FOREIGN_ASSET_KEYS.incomeTaxReturnRequired]),
     ...sorted.waitsFor,
     ...(excepted.waits ? [FOREIGN_ASSET_KEYS.exceptedForms] : []),
+    ...rateAsks,
   ];
   return {
     ...filed,

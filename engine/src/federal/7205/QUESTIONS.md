@@ -26,7 +26,7 @@ Each doubt below has no conflicting text. The engine already does what it says (
 12. **The prior-years window is in the stated amount.** Done. Column 2(a) counts deductions "claimed for the building in the prior 3 (or 4, if applicable) tax years", by the taxpayer and others, previous owners included; "Use a 4-tax-year period if the deduction is allowable to the designer" (`part-ii-computation-of-energy::b01`). The fact holds the dollars the taxpayer states for that window; the engine does not pick the years. For a 2025 return, a 2023 deduction counts (2022 to 2024). Changes dollars: yes, when the stated amount is wrong.
 13. **More than four buildings file more forms.** Done. "complete and attach as many Forms 7205 as needed to list the properties. However, complete Part II, line 3 ... on only one Form 7205" (`specific-instructions::b01`, `line-3::b01`). Each copy prints four rows; the first copy's line 3 holds the total of all rows, and the other copies leave it blank. Changes dollars: no.
 14. **The decision false with building facts is a gap.** Done. The taxpayer "must file Form 7205 to claim the deduction" (`who-must-file::b01`), so `decisions.scope.must_file_7205` = false claims none. The activities place the deduction from the facts alone, so with the decision false the lines of each activity a building fact names are unsupported (`declined.ts`): Schedule C lines 13, 27a and 28 to 31, Schedule E lines 18 to 21, and Form 4562 line 22. Forms 8826, 8908 and 8941 treat the same conflict the same way. Schedule SE, Form 8995 and the other readers of the business facts still see the deduction, but Form 1040 waits on the blocked lines, so the return does not complete. Changes dollars: no; it stops a return that would take the deduction without the form.
-15. **California's add-back.** Not now. California does not allow section 179D ("Section 179D ... shall not apply", `ca-rtc-2025::sec::s17257.2::text`), and no FTB instruction in the corpus names the Schedule CA line. Schedule CA (540) lines 3 and 5 stay a gap; see the proposal below.
+15. **California's add-back.** Not now. California does not allow section 179D ("Section 179D ... shall not apply", `ca-rtc-2025::sec::s17257.2::text`), and no FTB instruction in the corpus names the Schedule CA line. Schedule CA (540) line 3, and line 5 when FTB 3801 does not file, stay a gap; see the proposal below. A rental on FTB 3801 adds the deduction back in its worksheet's column (e), and Schedule CA line 5 takes that amount (3801-F6, 2026-12-11).
 
 ## Pattern change
 
@@ -39,7 +39,7 @@ None. Every rule above uses the existing facts, the existing gap marker on an ac
 - A row whose business or rental is not on the return: line 3.
 - An owner's EECBP row with no named 2025 asset, an asset cost below the deduction, or a business that also states line 27a: Schedule C lines 13, 27a, 28 to 31 or Schedule E lines 18 to 21, and Form 4562 line 22.
 - The decision `decisions.scope.must_file_7205` = false with a building fact the return claims: the same activity lines (item 14 above).
-- California: Schedule CA (540) lines 3 and 5 when the deduction is on a business or a rental.
+- California: Schedule CA (540) line 3 when the deduction is on a business, and line 5 when it is on a rental and FTB 3801 does not file.
 
 ## Proposals for a discussion
 
