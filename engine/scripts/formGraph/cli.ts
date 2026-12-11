@@ -3,10 +3,10 @@
  * and which fields no scenario has checked. `npm run form-graph` runs it.
  */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
-import { ENGINE_ROOT, engineSrcDir } from "../../paths.js";
+import { relative, resolve } from "node:path";
+import { ENGINE_ROOT } from "../../paths.js";
 import { loadFromFixtures, type Catalog } from "../../src/catalog.js";
 import { bindingKind } from "../../src/engine.js";
 import { FORMS, registerAllForms } from "../../src/registry.js";
@@ -19,7 +19,6 @@ import { FORM_LISTS, formNameKey, tier1Folders, tier1Lacking } from "../formList
 import {
   buildFormGraph,
   summarizePrivateRuns,
-  type CodeRead,
   type FormGraph,
   type FormInput,
   type MissingFormInput,
@@ -29,6 +28,7 @@ import {
 import { MISSING_FORMS, missingFormId, namesOf, NOT_RETURN_FORMS } from "./missingForms.js";
 import { renderFormGraph } from "./render.js";
 import { sectionOf } from "./sections.js";
+import { analyzeStaticDependencies } from "./staticReads.js";
 
 const REPORT_PATH = resolve(ENGINE_ROOT, "../docs/form-graph.md");
 /* In the web app: its Form graph page draws the graph from this file. */
@@ -68,27 +68,6 @@ async function runScenario(scenario: Scenario): Promise<ScenarioRun> {
       })),
     ),
   };
-}
-
-/* The text of every .ts file in a form's folder, without its generated field list. */
-function formCode(relativeDir: string): string {
-  const dir = resolve(engineSrcDir, relativeDir);
-  return readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".ts") && !file.endsWith("types.ts"))
-    .map((file) => readFileSync(join(dir, file), "utf8"))
-    .join("\n");
-}
-
-/* A read of another form names the field's full id as a string. */
-function codeReads(forms: FormInput[]): CodeRead[] {
-  return FORMS.flatMap((spec) => {
-    const code = formCode(spec.relativeDir);
-    return forms
-      .filter((form) => form.formId !== spec.formId && code.includes(`"${form.formId}.`))
-      .flatMap((form) => form.fields)
-      .filter((field) => code.includes(`"${field.fieldId}"`))
-      .map((field) => ({ readerFormId: spec.formId, fieldId: field.fieldId }));
-  });
 }
 
 /* The forms the engine lacks carry the tax year of the forms it has. */
@@ -166,11 +145,13 @@ async function main() {
     ) as PrivateVerifiedSummary;
   }
 
+  const staticDeps = analyzeStaticDependencies(forms);
   const graph = buildFormGraph({
     forms,
     runs,
     privateVerified,
-    codeReads: codeReads(forms),
+    codeReads: staticDeps.fieldReads,
+    formLinks: staticDeps.formLinks,
     missingForms: missingFormInputs(forms),
     otherNames: NOT_RETURN_FORMS,
   });
