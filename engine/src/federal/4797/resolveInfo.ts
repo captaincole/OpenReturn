@@ -33,7 +33,13 @@ import {
   type LinkedExchange,
 } from "./activities.js";
 import { atRiskGap, isLossRow, passiveActivityGap } from "./activityLimits.js";
+import { withBusinessAtRiskLimit } from "./atRiskLimit.js";
 import { casualtyFeeds, withCasualtyGap } from "./casualty.js";
+import {
+  employeeExpensesKeys,
+  employeeVehicleRecapture,
+  reachesEmployeeVehicle,
+} from "./employeeVehicle.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
 import {
   form4797Lines,
@@ -43,6 +49,9 @@ import {
 } from "./lines.js";
 import type { PassiveLimit } from "./passiveLimit.js";
 import { placeProperty, saleGap, type PlacedProperty } from "./properties.js";
+import { priceOf, sharedForms } from "./saleAmount.js";
+
+export { priceOf, sharedForms };
 
 const MUST_FILE_KEY = "decisions.scope.must_file_4797";
 
@@ -188,29 +197,6 @@ function summaryGap(
   return exchangeGap;
 }
 
-/* The Form 1099-S keys that more than one sale names (a building and its land in one closing). */
-export function sharedForms(sales: BusinessPropertySaleFact[]): Set<string> {
-  const keys = sales.flatMap((sale) => sale.value.form1099SKey ?? []);
-  return new Set(keys.filter((key, index) => keys.indexOf(key) !== index));
-}
-
-/*
- * The gross sales price: the stated one, else box 2 of the Form 1099-S the sale
- * names. A form that more than one sale names gives no sale its box 2: the amount
- * realized is split between the properties by fair market value
- * (irs-4797-inst-2025::sec::depreciable-property-and-other-property::b01), so each
- * sale states its own price.
- */
-export function priceOf(
-  sale: BusinessPropertySaleFact,
-  forms: Map<string, Form1099SFactValue>,
-  shared: Set<string>,
-) {
-  if (sale.value.grossSalesPrice !== undefined) return sale.value.grossSalesPrice;
-  const key = sale.value.form1099SKey ?? "";
-  return shared.has(key) ? undefined : forms.get(key)?.box2;
-}
-
 /* A sale with no stated price whose Form 1099-S also reports another sale. */
 function sharedFormGap(sales: BusinessPropertySaleFact[], shared: Set<string>) {
   const sale = sales.find(
@@ -237,6 +223,7 @@ export function reportedProceeds(
 function scheduleIdsOnReturn(inputs: ResolverInputs, joint: boolean) {
   const idOf = (key: string) => key.split(".")[1] ?? "";
   return {
+    employeeKeys: employeeExpensesKeys(inputs.facts),
     businessIds: new Set(
       businessesOnReturn(inputs.facts, joint).businesses.map((each) => idOf(each.key)),
     ),
@@ -244,14 +231,16 @@ function scheduleIdsOnReturn(inputs: ResolverInputs, joint: boolean) {
   };
 }
 
-/* Line 35 reaches a Schedule C business or a Schedule F farm on this return (section179Recapture.ts). */
+/* Line 35 reaches a Schedule C business, a Schedule F farm, or an employee's car (Schedule 1 line 8z) on this return. */
 function reachesSchedule(
-  { value }: Section179RecaptureFact,
+  recapture: Section179RecaptureFact,
   ids: ReturnType<typeof scheduleIdsOnReturn>,
 ) {
+  const { value } = recapture;
   return (
     (value.businessId !== undefined && ids.businessIds.has(value.businessId)) ||
-    (value.farmId !== undefined && ids.farmIds.has(value.farmId))
+    (value.farmId !== undefined && ids.farmIds.has(value.farmId)) ||
+    reachesEmployeeVehicle(recapture, ids.employeeKeys)
   );
 }
 
@@ -266,7 +255,7 @@ function partIVGaps(
     );
     return lost.length === 0
       ? undefined
-      : `${lost.map(({ value }) => value.description).join(", ")}: line 35 goes on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01); the engine carries it only to a Schedule C business or a Schedule F farm on this return.`;
+      : `${lost.map(({ value }) => value.description).join(", ")}: line 35 goes on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01); the engine carries it only to a Schedule C business, a Schedule F farm or an employee's car on Form 2106 on this return.`;
   };
   const gaps = { section179: gapFor("section_179"), section280f: gapFor("section_280f") };
   return gaps.section179 || gaps.section280f ? gaps : undefined;
@@ -290,7 +279,7 @@ function partIVIncomeGap(
       (!reachesSchedule(each, ids) || productionOfIncomePart(each.value) > 0),
   );
   if (lost.length === 0) return undefined;
-  return `Form 4797 line 35: ${lost.map(({ value }) => value.description).join(", ")}: the recapture, or its part attributable to the production of income, goes as other income on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01), and the engine carries it only to a Schedule C business or a Schedule F farm on this return. Total income would leave it out.`;
+  return `Form 4797 line 35: ${lost.map(({ value }) => value.description).join(", ")}: the recapture, or its part attributable to the production of income, goes as other income on the schedule that took the deduction (irs-4797-inst-2025::sec::line-35::b01), and the engine carries it only to a Schedule C business, a Schedule F farm or an employee's car on Form 2106 on this return. Total income would leave it out.`;
 }
 
 /*
@@ -517,11 +506,15 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
       missingInputs: asks,
     };
   }
-  const placed = sales.sales.map((sale) =>
+  const inFull = sales.sales.map((sale) =>
     placeProperty(sale.value, priceOf(sale, forms, shared) ?? 0),
   );
+  // A business with some investment not at risk: Form 6198 allows part of its loss rows (atRiskLimit.ts).
+  const atRisk = withBusinessAtRiskLimit(inputs, joint, inFull, activities);
+  const placed = atRisk.placed;
   const lineInputs: Form4797Inputs = {
     properties: placed,
+    atRiskWaits: atRisk.waitsOn.length > 0,
     reportedProceeds: reportedProceeds(sales.sales, forms),
     nonrecapturedLosses: num(inputs, SECTION_1231_KEYS.nonrecapturedLosses),
     recaptures: recaptures.recaptures.map((each) => each.value),
@@ -538,11 +531,16 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
     summaryGap(inputs, joint, receipt.gap) ??
     installment.gap ??
     casualty.gap ??
+    atRisk.gap ??
     activityLimitGap(inputs, joint, placed, activities) ??
     passive.gap ??
     qofSection1231GapOf(inputs);
   // A Form 6252 sale that waits is asked on Form 6252; line 8 is asked only for its own wait.
-  const asksLine8 = lines.waitsForLine8 && !installment.amounts.waits && !casualty.amounts?.waits;
+  const asksLine8 =
+    lines.waitsForLine8 &&
+    !installment.amounts.waits &&
+    !casualty.amounts?.waits &&
+    !lineInputs.atRiskWaits;
   return {
     ...filed,
     form4797: lines,
@@ -557,9 +555,18 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
     form4797CasualtyGap: casualty.gap,
     form4797PartIVGap: partIVGaps(recaptures.recaptures, scheduleIds),
     form4797IncomeGap: partIVIncomeGap(recaptures.recaptures, scheduleIds),
+    // An employee's car: line 35 goes on Schedule 1 line 8z (employeeVehicle.ts, decision 4797-1).
+    form4797EmployeeRecapture: employeeVehicleRecapture(
+      recaptures.recaptures,
+      scheduleIds.employeeKeys,
+    ),
     form4797Section1250: section1250Properties(placed),
     missingInputs: {
-      "form-4797": [...unanswered, ...(asksLine8 ? [SECTION_1231_KEYS.nonrecapturedLosses] : [])],
+      "form-4797": [
+        ...unanswered,
+        ...atRisk.waitsOn,
+        ...(asksLine8 ? [SECTION_1231_KEYS.nonrecapturedLosses] : []),
+      ],
     },
   };
 }

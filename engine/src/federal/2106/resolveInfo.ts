@@ -9,6 +9,7 @@ import { fiveYearClassElectedOut } from "./electionOut.js";
 import { figure, isWaiting, type Figured, type Waiting } from "./figure.js";
 import type { Form2106FilingInfo, Form2106Totals } from "./filingInfo.js";
 import { depreciatedIn2025, vehicleConvention } from "./midQuarter.js";
+import { recaptureWaits, statedRecaptures } from "./recapture.js";
 import { vehicleSection179, type VehicleSection179 } from "./section179.js";
 import { standardMileageUnsettled } from "./vehicle.js";
 
@@ -58,6 +59,9 @@ function outcomeOf(
     return { waits: section179.keys };
   }
   if ((fact.value.vehicles ?? []).some(standardMileageUnsettled)) return { waits: [fact.key] };
+  // A car with excess depreciation waits for its Form 4797 Part IV recapture (recapture.ts).
+  const recapture = recaptureWaits(fact, inputs.facts);
+  if (recapture.length > 0) return { waits: recapture };
   const across = typeof convention === "object" ? convention.gap : undefined;
   if (across !== undefined && depreciatedIn2025(fact).length > 0) return across;
   const amounts = section179.kind === "amounts" ? section179.amounts.get(fact.key) : undefined;
@@ -65,6 +69,7 @@ function outcomeOf(
     section179: amounts ?? new Map(),
     convention: typeof convention === "string" ? convention : undefined,
     classElectedOut,
+    recaptureStated: statedRecaptures(inputs.facts, fact.key),
   });
 }
 

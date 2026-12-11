@@ -6,6 +6,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
+import { partOfHomeAnswersOpen } from "../schedule-c/homeOfficeSales.js";
 import { deniedBy280E } from "../schedule-c/subjectTo280E.js";
 import { ITEMIZE_KEY, waitsOnDeductionChoice, withDeductionChoiceHold } from "./deductionChoice.js";
 import type { Form8829FilingInfo } from "./filingInfo.js";
@@ -57,6 +58,10 @@ export function resolve8829Info(inputs: ResolverInputs): Form8829FilingInfo {
       "form-8829": missingInputs(
         Object.fromEntries([
           ...open.map((business) => [business.key, undefined]),
+          // Line 8 waits on whether a real property sale of the business is the home's (schedule-c/homeOfficeSales.ts).
+          ...withOffice.flatMap((business) =>
+            partOfHomeAnswersOpen(business.value).map((key) => [key, undefined]),
+          ),
           ...(waitsOnDeductionChoice(withOffice) ? [[ITEMIZE_KEY, undefined]] : []),
         ]),
       ),

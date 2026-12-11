@@ -92,14 +92,46 @@ describe("4797-F2: a loss of an activity with some investment not at risk", () =
     expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBe(-10000);
   });
 
-  it("some not at risk: lines 7 to 18b and Schedule 1 line 4 are a gap, never the whole loss", () => {
+  it("some not at risk with a Schedule C profit above the loss: Form 6198 allows all $10,000", () => {
+    // Form 6198 line 5 is $49,152 less $10,000: a profit, so every item is allowed in full.
     const run = evaluate(
       berelainScenario,
       berelainWith((value) => ({ ...value, allInvestmentAtRisk: false })),
     );
-    const line4 = run.field("schedule-1", SCHEDULE_1_LINE_4);
-    expect(line4).toMatchObject({ ok: false, unsupported: true });
-    expect((line4 as { reason: string }).reason).toContain("Form 6198");
+    expect(run.value("form-4797", LINE_18B)).toBe(-10000);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBe(-10000);
+  });
+
+  it("$1,000 profit, $2,000 at risk, a $10,000 truck loss: $3,000 of the loss is allowed", () => {
+    /*
+     * Form 6198: line 1 $1,000, line 2b ($10,000), line 5 ($9,000); line 20 $2,000; line 21 ($2,000).
+     * The truck's loss is allowed up to the $1,000 gain plus $2,000; $7,000 carries to 2026.
+     */
+    const run = evaluate(
+      berelainScenario,
+      berelainWith((value) => ({
+        ...value,
+        grossReceipts: 24000,
+        allInvestmentAtRisk: false,
+        atRisk: { simplified: { adjustedBasisAtStart: 2000 } },
+      })),
+    );
+    expect(run.value("schedule-c", "0.line.31")).toBe(1000);
+    expect(run.files("form-6198")).toBe(true);
+    expect(run.value("form-4797", LINE_18B)).toBe(-3000);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBe(-3000);
+  });
+
+  it("waits, not a gap, while the amounts at risk are missing", () => {
+    const run = evaluate(
+      berelainScenario,
+      berelainWith((value) => ({ ...value, grossReceipts: 24000, allInvestmentAtRisk: false })),
+    );
+    const line18b = run.field("form-4797", LINE_18B);
+    // A blank line is blocked, not unsupported.
+    expect(line18b).toMatchObject({ ok: false });
+    expect((line18b as { unsupported?: boolean }).unsupported).toBeUndefined();
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBeUndefined();
   });
 });
 
@@ -115,36 +147,51 @@ describe("4797-F3: a passive activity's loss that Form 8582 does not take", () =
     expect((line4 as { reason: string }).reason).toContain("did not materially participate");
   });
 
-  it("a passive rental with no Schedule E expenses and no Form 8582: a gap", () => {
+  /* Mierin with only the condo, no Schedule E expenses, its rents stated, and its two sales at a $2,300 loss. */
+  const condoOnly = (rentsReceived: number) => (facts: TaxFactRow[]) => {
     const condo = makeRentalFactKey("gulfview-condo");
     const others = [makeRentalFactKey("palmetto-duplex"), makeRentalFactKey("heron-cottage")];
-    const run = evaluate(mierinScenario, (facts) =>
-      facts
-        .filter((fact) => !others.includes(fact.key))
-        .filter(
-          (fact) =>
-            !isSale(fact) ||
-            (fact.value as { rentalId?: string }).rentalId === undefined ||
-            makeRentalFactKey((fact.value as { rentalId: string }).rentalId) === condo,
-        )
-        .map((fact) =>
-          fact.key === condo
-            ? {
-                ...fact,
-                value: {
-                  ...(fact.value as RentalFactValue),
-                  expenses: {},
-                  depreciation: undefined,
-                  priorYearUnallowedLoss: undefined,
-                },
-              }
-            : fact,
-        ),
-    );
-    expect(run.files("form-8582")).not.toBe(true);
-    const line4 = run.field("schedule-1", SCHEDULE_1_LINE_4);
-    expect(line4).toMatchObject({ ok: false, unsupported: true });
-    expect((line4 as { reason: string }).reason).toContain("Form 8582 does not file");
+    return facts
+      .filter((fact) => !others.includes(fact.key))
+      .filter(
+        (fact) =>
+          !isSale(fact) ||
+          (fact.value as { rentalId?: string }).rentalId === undefined ||
+          makeRentalFactKey((fact.value as { rentalId: string }).rentalId) === condo,
+      )
+      .map((fact) =>
+        fact.key === condo
+          ? {
+              ...fact,
+              value: {
+                ...(fact.value as RentalFactValue),
+                expenses: {},
+                rentsReceived,
+                depreciation: undefined,
+                priorYearUnallowedLoss: undefined,
+              },
+            }
+          : fact,
+      );
+  };
+
+  it("a passive rental with no Schedule E expenses files Form 8582 for its Form 4797 loss", () => {
+    /*
+     * Furniture $500 + $4,000 − $6,000 = ($1,500); television $1,200 + $400 − $2,400 = ($800).
+     * $14,000 of rents is passive income above the loss: all $2,300 is allowed.
+     */
+    const run = evaluate(mierinScenario, condoOnly(14000));
+    expect(run.files("form-8582")).toBe(true);
+    expect(run.value("form-4797", LINE_18B)).toBe(-2300);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBe(-2300);
+  });
+
+  it("with no passive income the $2,300 loss is not allowed this year", () => {
+    // No active participation (Part V) and no passive income: Form 8582 allows none of it.
+    const run = evaluate(mierinScenario, condoOnly(0));
+    expect(run.files("form-8582")).toBe(true);
+    expect(run.value("form-4797", LINE_18B)).toBe(0);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBe(0);
   });
 });
 

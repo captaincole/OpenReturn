@@ -3,7 +3,7 @@
  * the date parts: no rounding of money is involved.
  */
 
-import { INHERITED, type LivestockKind } from "../../facts/index.js";
+import { INHERITED, type LivestockKind } from "../../facts/kinds/businessPropertySale.js";
 
 interface DateParts {
   year: number;

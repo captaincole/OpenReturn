@@ -112,17 +112,33 @@ const hasSection1231 = (investments: readonly QofInvestment[]) =>
  * a QOF, follow the instructions in the next paragraph": a "Form 6781, Part I"
  * row in Form 8949 Part I, box B or C, and Part II, box E or F
  * (irs-6781-form-2025::sec::line-8::b01, ::line-9::b01). A deferral of this
- * year's section 1256 gain is code A (irs-8997-inst-2025, part-ii). Form 8949
- * does not print rows from other forms, so Schedule D lines 4 and 11 are a gap.
+ * year's section 1256 gain is code A (irs-8997-inst-2025, part-ii). Schedule D
+ * lines 2 or 3 and 9 or 10 then carry the amounts (schedule-d/form6781Rows.ts);
+ * Form 8949 does not print the row, so its totals name it, as the QOF rows.
  */
-const SECTION_1256_DEFERRAL_GAP =
-  'Section 1256 gain deferred into a QOF this year (Form 8997, code A): Form 6781 lines 8 and 9 then go on Form 8949, a "Form 6781, Part I" row in Part I (box B or C) and Part II (box E or F), not on Schedule D lines 4 and 11 (irs-6781-form-2025::sec::line-8::b01, ::line-9::b01). The engine does not print that Form 8949 row.';
+const SECTION_1256_ROW =
+  'Form 6781 line 8 (Part I) or line 9 (Part II) is a "Form 6781, Part I" row with box B or C (E or F), because section 1256 gain is deferred into a QOF this year (irs-6781-form-2025::sec::line-8::b01, ::line-9::b01); the engine does not print that row, and Schedule D carries its amount.';
 
-function section1256Gap(investments: readonly QofInvestment[]): string | undefined {
-  const deferred = investments.some(
+const section1256Deferred = (investments: readonly QofInvestment[]): boolean =>
+  investments.some(
     (each) => each.value.specialGainCode === "A" && deferralYearOf(each.value) === TAX_YEAR,
   );
-  return deferred ? SECTION_1256_DEFERRAL_GAP : undefined;
+
+/* Form 8949's unprinted rows of each term, with the Form 6781 row when section 1256 gain is deferred. */
+function withSection1256Row(
+  gaps: { shortTerm?: string; longTerm?: string } | undefined,
+  deferred: boolean,
+) {
+  if (!deferred) return gaps;
+  const add = (gap: string | undefined) =>
+    gap === undefined ? SECTION_1256_ROW : `${gap} ${SECTION_1256_ROW}`;
+  return { shortTerm: add(gaps?.shortTerm), longTerm: add(gaps?.longTerm) };
+}
+
+/* The Schedule D slots with the section 1256 deferral: Schedule D moves Form 6781's Part I, Form 8949 names the row. */
+function withDeferredSection1256(info: ReturnType<typeof scheduleDInfo>, deferred: boolean) {
+  const qofForm8949Gaps = withSection1256Row(info.qofForm8949Gaps, deferred);
+  return { ...info, qofForm8949Gaps, qofSection1256Deferred: deferred || undefined };
 }
 
 /* A fact the form cannot read holds lines 3 and 10, and line 11 too when a fact is code B. */
@@ -223,8 +239,10 @@ export function resolve8997Info(inputs: ResolverInputs): Form8997FilingInfo {
     form8997: files ? lines : undefined,
     form8997Gap: files ? gap : undefined,
     qofDisposal: qofDisposal(inputs, gap === undefined ? lines : undefined, count),
-    ...scheduleDInfo(investments, lines, count > 0 ? gap : undefined),
-    qofSection1256Gap: section1256Gap(investments),
+    ...withDeferredSection1256(
+      scheduleDInfo(investments, lines, count > 0 ? gap : undefined),
+      section1256Deferred(investments),
+    ),
     missingInputs: {
       "form-8997": files
         ? [

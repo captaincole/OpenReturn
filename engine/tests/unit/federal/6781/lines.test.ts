@@ -102,7 +102,11 @@ describe("Form 6781 line 1", () => {
       key: "account.ridge.section_1256",
       value: { brokerName: "Ridge Futures", box11: -20 },
     });
-    expect(row).toEqual({ account: "Form 1099-B, Ridge Futures", amount: -20 });
+    expect(row).toEqual({
+      account: "Form 1099-B, Ridge Futures",
+      amount: -20,
+      fromForm1099B: true,
+    });
   });
 
   it.each([

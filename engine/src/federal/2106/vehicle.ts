@@ -147,6 +147,8 @@ export interface VehicleScope {
   convention?: Convention;
   /* The election out of the special allowance for the class (electionOut.ts). */
   classElectedOut?: boolean;
+  /* A Form 4797 Part IV recapture fact names this vehicle (recapture.ts). */
+  recaptureStated?: boolean;
 }
 
 /* One vehicle's column, or why it cannot be figured. */

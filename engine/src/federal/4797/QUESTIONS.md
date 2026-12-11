@@ -194,6 +194,11 @@ default the engine applies, and whether the default can change a dollar amount.
     - Gap: a Schedule C business the owner did not materially participate in,
       with a loss, while Form 8582 files: the engine does not put it on Form
       8582 (8582 Proposal C).
+    - A passive rental's Form 4797 loss files Form 8582 by itself (4797-F3,
+      2026-12-11), so a rental with no Schedule E expenses is limited too.
+    - A business with some investment not at risk: Form 6198 line 2b takes
+      the business's sales, and its disallowed part comes off the loss rows
+      before the passive limit (`atRiskLimit.ts`, 4797-F2, 2026-12-11).
     - A loss of a nonpassive business, or of no activity, stays in full. QBI
       (`qbi/form4797.ts`) is a gap for the sales while a loss is limited.
     Changes dollars: yes (the allowed loss instead of a gap).
@@ -216,12 +221,12 @@ default the engine applies, and whether the default can change a dollar amount.
     renderer prints every text field at the PDF's own font size, and a smaller
     font for long text is a change to every form. Changes dollars: no.
 
-25. **Schedule C line 30, Simplified Method Worksheet line 1.** With the
-    sale-to-business link, a gain on Form 4797 from a business's property is
-    known, but `schedule-c/lines.ts` homeOfficeExpenses still says no fact ties
-    a Form 4797 gain to the business and leaves line 1 as line 29. Not changed
-    here. Changes dollars: only for a home office whose line 30 is limited by
-    line 29.
+25. **Schedule C line 30, Simplified Method Worksheet line 1 (done
+    2026-12-11, schedule-c-F19).** The limit reads each sale's gain or loss
+    from the sale facts (`saleAmount.ts`, `schedule-c/homeOfficeSales.ts`): a
+    real property sale states `partOfHome`; its gain is line B, every other
+    sale's loss is line D. Form 8829 line 8 the same. Changes dollars: yes, for
+    a home office whose line 30 is limited.
 
 ## Confidence by field group
 

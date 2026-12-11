@@ -33,7 +33,10 @@ export interface Schedule1FilingInfo
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form5471FilingInfo, "form5471" | "form5471ScheduleILine6" | "form5471BoycottSubpartF">,
     Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap">,
-    Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap">,
+    Pick<
+      Form4797FilingInfo,
+      "form4797" | "form4797Gap" | "form4797SummaryGap" | "form4797EmployeeRecapture"
+    >,
     Pick<Form461FilingInfo, "form461">,
     Pick<Form4684FilingInfo, "form4684SectionB">,
     Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">,
