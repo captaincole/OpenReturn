@@ -14,12 +14,12 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { californiaTaxOn } from "../3800-ca/tax.js";
 import { suspendedOf, type Info as Form3805VInfo } from "../3805v/figures.js";
 import { creditCapThroughLlc } from "../disregardedEntityCredit.js";
+import { lostAfter2025 } from "../zoneCarryoverPeriods.js";
 import type { Form3807FilingInfo } from "./filingInfo.js";
 import {
   BUSINESS_CREDIT_LIMIT,
   creditOffered,
   FIRST_20_YEAR_NOL_YEAR,
-  FIRST_UNEXPIRED_HIRING_YEAR,
   modifiedTaxableIncome,
   scheduleZPartI,
   scheduleZPartII,
@@ -46,25 +46,6 @@ const NOT_FORM_540 = unsupported(
 const MULTIPLE_LAMBRA_BUSINESSES = unsupported(
   '"Attach a separate form FTB 3807 for each LAMBRA business you operate and invest in that is located within a former LAMBRA" (ca-3807-booklet-2025::sec::how-to-claim-deductions-and-credit-carryovers::b01; ::part-ii-portion-of-business-attributable-to-the-lambra::b01); the engine fills one copy of the form and cannot compute separate apportionment factors and credit limitations.',
 );
-/*
- * All LAMBRAs were repealed as of January 1, 2014 and no sales or use tax
- * credit could be generated after 2013
- * (ca-3807-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01);
- * the remaining carryover runs only 10 taxable years from 2014
- * (::lambra-credits-carryover-period::b01). The resolver reads it as 0 when
- * the taxpayer states that no business credit limitation extended its period
- * (zoneCarryoverPeriods.ts), so a carryover above 0 here is one whose period
- * was extended, by a number of years the engine does not know.
- */
-const SALES_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "A LAMBRA sales or use tax credit carries over only 10 years from 2014 (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01), and the taxpayer states that a business credit limitation extended that period by the years it did not allow the credit (::general-information::b03; R&TC §§ 17039.2(e), 17039.3(f), 17039.4(i)); the engine does not know those years, so it cannot tell whether the credit reaches 2025.",
-);
-const HIRING_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "A LAMBRA hiring credit generated before 2015 carries over only 10 taxable years (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01, ::line-1a-hiring-credit-carryover::b01), so that part ran out before 2025 unless a business credit limitation extended its period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)). The carryover is one total with only its earliest year, so the engine cannot tell how much of it was generated before 2015.",
-);
-export const HIRING_CREDIT_EXPIRES_AFTER_2025 = unsupported(
-  "A LAMBRA hiring credit generated in 2015 reaches the end of its 10-year carryover period in 2025 (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01), so unused credit carries past 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)); the engine does not track that extension.",
-);
 const NOL_YEAR_OUTSIDE = unsupported(
   `A LAMBRA NOL carryover is stated for a year outside Worksheet II's lines 8a to 8m (${FIRST_LAMBRA_NOL_YEAR} to ${LAST_LAMBRA_NOL_YEAR}); no LAMBRA NOL arises after 2013 (ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b01).`,
 );
@@ -73,9 +54,6 @@ const NOL_BEFORE_DESIGNATION = unsupported(
 );
 const PRE_2008_NOL = unsupported(
   "A LAMBRA NOL from before 2008 has a 15-year carryover period (ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b05), and the taxpayer states that an NOL suspension denied its deduction, which extends the period by one to four years for each suspension (R&TC §§ 17276.3(b), 17276.21(b), 17276.23(b), 17276.24(b)); the engine does not know which suspensions denied it, so it cannot tell whether the loss reaches 2025 or 2026 (lines 3b and 3c).",
-);
-const SAME_YEAR_OTHER_NOL = unsupported(
-  "A LAMBRA NOL carryover shares a loss year with another California NOL carryover (FTB 3805V, FTB 3805Z, or FTB 3809); electing a LAMBRA NOL prohibits carrying over other NOLs from the same loss year (ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b06; R&TC § 17276.7(d)), and the engine does not track whether a same-year loss relates to LAMBRA activities.",
 );
 const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3807-booklet-2025::sec::general-information::b02) can apply to the LAMBRA credits; the engine does not figure them.",
@@ -89,22 +67,6 @@ export function lambraReturnGap(info: Form3807FilingInfo): Unsupported | undefin
   if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
   if (info.lambraMultipleBusinesses === true) return MULTIPLE_LAMBRA_BUSINESSES;
-  return undefined;
-}
-
-/* True when a positive hiring carryover is waiting on its earliest origination year. */
-export const hiringOriginationYearWaits = (info: Form3807FilingInfo): boolean =>
-  (info.lambraHiringCarryover ?? 0) > 0 && info.lambraHiringCreditOriginationYear === undefined;
-
-/* A case of the credit inputs the credit columns do not figure, else undefined. */
-export function lambraCreditInputGap(info: Form3807FilingInfo): Unsupported | undefined {
-  if (!hasLambraCredit(info)) return undefined;
-  if ((info.lambraSalesUseCarryover ?? 0) > 0) return SALES_CREDIT_PAST_ITS_PERIOD;
-  const hiring = info.lambraHiringCarryover ?? 0;
-  const originYear = info.lambraHiringCreditOriginationYear;
-  if (hiring > 0 && originYear !== undefined && originYear < FIRST_UNEXPIRED_HIRING_YEAR) {
-    return HIRING_CREDIT_PAST_ITS_PERIOD;
-  }
   return undefined;
 }
 
@@ -136,8 +98,6 @@ export function worksheetIIOf(read: ReadField, info: Info): WorksheetII | Unsupp
   ) {
     return NOL_BEFORE_DESIGNATION;
   }
-  const otherYears = new Set(info.lambraOtherNolYears ?? []);
-  if (carried.some((row) => otherYears.has(row.yearOfLoss))) return SAME_YEAR_OTHER_NOL;
   if (carried.some((row) => row.yearOfLoss < FIRST_20_YEAR_NOL_YEAR)) return PRE_2008_NOL;
   const income = info.lambraBusinessIncome;
   if (income === undefined) return undefined;
@@ -227,16 +187,18 @@ function offeredBeforeLlcLimit(read: ReadField, info: Info): number | Unsupporte
   const carryovers = carryoversOf(info);
   if (carryovers === undefined) return undefined;
   if (carryovers.hiring + carryovers.salesUse <= 0) return 0;
-  if (hiringOriginationYearWaits(info)) return undefined;
-  const inputGap = lambraCreditInputGap(info);
-  if (inputGap !== undefined) return inputGap;
   const partI = partIOf(read, info);
   if (partI === undefined || isGap(partI)) return partI;
   if (partI.line6b > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;
   return creditOffered(partI.line7, carryovers.hiring, carryovers.salesUse);
 }
 
-/* Schedule Z, Part II from the credit Schedule P (540) column (b) lets the return use. */
+/*
+ * Schedule Z, Part II from the credit Schedule P (540) column (b) lets the
+ * return use. Column (g) of each line also leaves out the part of its
+ * carryover whose period ends with 2025 and that 2025 does not use (decision
+ * ca-1; zoneCarryoverPeriods.ts, lostAfter2025).
+ */
 export function partIIOf(
   read: ReadField,
   info: Info,
@@ -244,12 +206,12 @@ export function partIIOf(
 ): ScheduleZPartII | Unsupported | undefined {
   const carryovers = carryoversOf(info);
   if (carryovers === undefined) return undefined;
-  if (carryovers.hiring + carryovers.salesUse > 0) {
-    if (hiringOriginationYearWaits(info)) return undefined;
-    const inputGap = lambraCreditInputGap(info);
-    if (inputGap !== undefined) return inputGap;
-  }
   const partI = partIOf(read, info);
   if (partI === undefined || isGap(partI)) return partI;
-  return scheduleZPartII(partI.line7, carryovers.hiring, carryovers.salesUse, used);
+  const lines = scheduleZPartII(partI.line7, carryovers.hiring, carryovers.salesUse, used);
+  return {
+    ...lines,
+    line8Bg: lines.line8Bg - lostAfter2025(info.lambraHiringEndsIn2025 ?? 0, lines.line8Be),
+    line9Bg: lines.line9Bg - lostAfter2025(info.lambraSalesUseEndsIn2025 ?? 0, lines.line9Be),
+  };
 }

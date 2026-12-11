@@ -57,6 +57,19 @@ export function businessCreditRoom(
 }
 
 /*
+ * The part of one row's column (a) the limitation disallows: what the tax
+ * left by the row before (the previous column (c)) would have let column (b)
+ * take, less column (b). Column (c) is the previous column (c) less column
+ * (b), so this is the smaller of column (a) less column (b) and column (c).
+ * "Do not include credit limited by your tax": only the limitation's part can
+ * be elected refundable on FTB 3870
+ * (ca-3805z-booklet-2025::sec::part-ii-limitation-of-credits-for-corporations-individuals-estates-and-trusts::b03;
+ * ca-3507-form-2025::sec::line-6c::b01).
+ */
+export const disallowedOnRow = (available: number, used: number, balance: number): number =>
+  atLeast(0, Math.min(available - used, balance));
+
+/*
  * Each credit's row in line order: column (b) is the smaller of column (a),
  * the previous column (c), the credit's own cap when it came through a
  * disregarded single member LLC (../disregardedEntityCredit.ts) and, for a

@@ -153,6 +153,18 @@ export const CA_ENTERPRISE_ZONE_KEYS = {
    * CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn).
    */
   salesTaxCreditCarryover: "prior_year.ca_enterprise_zone_sales_tax_credit_carryover",
+  /*
+   * A CaCreditCarryoverPeriodParts of hiringCreditCarryover: asked when its
+   * earliest origination year is 2015 or before (the parts that ran out
+   * before 2025 and that end with 2025).
+   */
+  hiringCreditPeriodParts: "prior_year.ca_enterprise_zone_hiring_credit_period_parts",
+  /*
+   * A CaCreditCarryoverPeriodParts of salesTaxCreditCarryover: asked when the
+   * taxpayer states that a business credit limitation extended a period
+   * (CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn is true).
+   */
+  salesTaxCreditPeriodParts: "prior_year.ca_enterprise_zone_sales_tax_credit_period_parts",
   /* Worksheet II column (b): a list of CaEnterpriseZoneNolCarryover. An empty list: none. */
   nolCarryovers: "prior_year.ca_enterprise_zone_nol_carryovers",
 } as const;
