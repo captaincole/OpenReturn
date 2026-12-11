@@ -127,18 +127,6 @@ function sectionCRows(section: CategoryLayout<SectionCRow>): Values {
   return Object.fromEntries(entries);
 }
 
-/*
- * Line 14c "Yes" requires a separate attached statement whose omission is
- * non-remediable (irs-926-inst-2025::sec::line-14c::b01;
- * 26 CFR 1.367(d)-1(c)(3)(ii)). The engine does not write attached statements,
- * so the "Yes" box is a gap (with "No" false).
- */
-const TWENTY_YEAR_STATEMENT_GAP =
-  'Line 14c is "Yes" (20-year inclusion period under 26 CFR 1.367(d)-1(c)(3)(ii)), ' +
-  'which requires attaching a separate statement titled "Application of the 20-year ' +
-  'Inclusion Period to Section 367(d) Transfer(s)" to a timely filed original return ' +
-  "(failure to timely attach may not be remedied), which the engine does not write.";
-
 /* Section C and lines 14a to 15, after a "Yes" on line 13: "If 'No,' skip Section C and questions 14a through 15". */
 function sectionC(transfer: CompleteTransfer, section: CategoryLayout<SectionCRow>): Values {
   if (transfer.intangibles.length === 0) return {};
@@ -152,12 +140,8 @@ function sectionC(transfer: CompleteTransfer, section: CategoryLayout<SectionCRo
     "1.part3_section_c.total_col_f": totals.incomeInclusion,
     ...yesNo("2.part3.14a_intangible_over_20_years", anyOverTwentyYears(transfer.intangibles)),
     ...yesNo("2.part3.14b_indefinite_useful_life", anyIndefinite(transfer.intangibles)),
-    ...(chosen
-      ? {
-          "2.part3.14c_chose_20_year_period_yes": unsupported(TWENTY_YEAR_STATEMENT_GAP),
-          "2.part3.14c_chose_20_year_period_no": false,
-        }
-      : yesNo("2.part3.14c_chose_20_year_period", false)),
+    // "Yes" needs the attached statement of line-14c::b01: a required attachment (requiredAttachments.ts).
+    ...yesNo("2.part3.14c_chose_20_year_period", chosen),
     "2.part3.14d_income_beyond_20_years": chosen
       ? transfer.twentyYearInclusion?.incomeBeyondTwentyYears
       : undefined,

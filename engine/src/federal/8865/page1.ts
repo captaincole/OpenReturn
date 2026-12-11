@@ -16,6 +16,7 @@ import {
   rowOf,
   yesNoBoxes,
   type Binding,
+  type Value,
 } from "./access.js";
 import type { Form8865Copy } from "./copy.js";
 import type { Form8865FilingInfo } from "./filingInfo.js";
@@ -97,40 +98,41 @@ const itemsAToE: Record<string, Binding> = {
   ),
 };
 
-const MULTIPLE_CATEGORY_1_FILER_GAP =
-  "Item F reports another Category 1 filer under the multiple Category 1 filers exception: " +
-  "26 CFR 1.6038-3(c)(1)(ii)(A) requires separate Schedules N, K-1 (and K-3 if applicable), " +
-  "and Items B-D / Schedule A statements for each non-filing Category 1 partner, which the engine does not write.";
+/*
+ * Under the multiple Category 1 filers exception the single Form 8865 holds
+ * what each Category 1 filer's own would: "separate Schedules N, K-1, and K-3
+ * (if applicable) must be attached to the Form 8865 for each Category 1
+ * filer", and a statement lists items B, C and D and Schedule A for each
+ * (irs-8865-inst-2025::sec::exceptions-to-filing::b01). The K-1 is a copy of
+ * Schedule K-1 (Form 8865) (8865-schedule-k-1/resolveInfo.ts), the K-3 goes
+ * with Schedule K line 16, and the statement is a required attachment
+ * (requiredAttachments.ts). The separate Schedule N, column (a) for that
+ * filer's own transactions with the partnership, is not filled: the box that
+ * makes the person a Category 1 filer is the gap.
+ */
+const separateScheduleNGap = (name: string): string =>
+  `Item F lists ${name}, a Category 1 filer who does not file Form 8865: the single Form 8865 ` +
+  "attaches a separate Schedule N for that filer (irs-8865-inst-2025::sec::exceptions-to-filing::b01), " +
+  "which the engine does not fill.";
 
 /* Item F, two rows: the persons reported under the multiple Category 1 filers exception (item-f::b01). */
 function itemFRow(index: number): Record<string, Binding> {
-  const row = (
-    pick: (filer: ForeignPartnershipOtherFiler) => string | boolean | undefined,
-  ): Binding => {
-    const cell = rowOf(
+  const row = (pick: (filer: ForeignPartnershipOtherFiler) => Value): Binding =>
+    rowOf(
       (copy) => (copy.categories.category1 ? copy.partnership.otherFilers : undefined),
       index,
       2,
       "Item F",
       pick,
     );
-    return (form, info) =>
-      fromCopy((copy) => {
-        if (
-          copy.categories.category1 &&
-          (copy.partnership.otherFilers ?? []).some((filer) => filer.category === 1)
-        ) {
-          return unsupported(MULTIPLE_CATEGORY_1_FILER_GAP);
-        }
-        return cell(form, info);
-      })(form, info);
-  };
   const prefix = `0.line.f_row_${index + 1}`;
   return {
     [`${prefix}_col_1`]: row((filer) => filer.name),
     [`${prefix}_col_2`]: row((filer) => filer.address),
     [`${prefix}_col_3`]: row((filer) => filer.identificationNumber),
-    [`${prefix}_col_4_category_1`]: row((filer) => checked(filer.category === 1)),
+    [`${prefix}_col_4_category_1`]: row((filer) =>
+      filer.category === 1 ? unsupported(separateScheduleNGap(filer.name)) : undefined,
+    ),
     [`${prefix}_col_4_category_2`]: row((filer) => checked(filer.category === 2)),
     [`${prefix}_col_4_constructive_owner`]: row((filer) => checked(filer.constructiveOwner)),
   };

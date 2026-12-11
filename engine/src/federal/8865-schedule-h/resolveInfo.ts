@@ -12,7 +12,6 @@ import {
   type ForeignPartnershipScheduleHFact,
   type ForeignPartnershipScheduleHFactValue,
 } from "../../facts/index.js";
-import { formatDollars, sum } from "../../money.js";
 import {
   missingInputs,
   resolveMustFile,
@@ -21,7 +20,7 @@ import {
 } from "../../resolverInputs.js";
 import { EVENT_NAMES, TAX_YEAR, lineOfProperty, type EventName } from "../8865-schedule-g/lines.js";
 import { needsScheduleG } from "../8865-schedule-g/resolveInfo.js";
-import { hasRecordedSaleFact, isOwnedOnReturn } from "../8865/ownership.js";
+import { isOwnedOnReturn, saleLinkWaitsOn } from "../8865/ownership.js";
 import {
   scheduleHCopyOf,
   type LineOfProperty,
@@ -44,11 +43,6 @@ const malformedGap = (key: string): string =>
 const unknownPropertyGap = (id: string, scheduleGKey: string): string =>
   `No property of ${scheduleGKey} has the id "${id}", or more than one has it: column (a) needs ` +
   "the property's line on Schedule G, Part I, so this row cannot be filled.";
-
-const unlinkedGainGap = (amount: number): string =>
-  `Schedule H (Form 8865) recognizes $${formatDollars(amount)} of section 721(c) gain in Part I/Part V ` +
-  "with no linked Form 4797 or Form 8949 sale fact (reportedOnSaleKey): Form 1040 total income " +
-  "cannot be figured without silently omitting that taxable gain.";
 
 /* Which Parts I to V a Schedule G fact checks via Part I columns 7(a)-(e). */
 function scheduleGCheckedParts(scheduleG: ForeignPartnershipScheduleGFactValue): EventName[] {
@@ -73,24 +67,29 @@ function hasScheduleHPart(value: ForeignPartnershipScheduleHFactValue, event: Ev
   }
 }
 
-/* Unlinked positive recognized gain across Part I and Part V of all filed Schedule H copies. */
-function unlinkedRecognizedGain(
+/*
+ * The keys the recognized gain of Part I and Part V waits on: each event with
+ * a gain names the Form 4797 or Form 8949 fact that reports it
+ * (8865/ownership.ts saleLinkWaitsOn).
+ */
+function saleLinksWaitOn(
   schedules: readonly ForeignPartnershipScheduleHFact[],
   facts: ResolverInputs["facts"],
-): number {
-  const partI = schedules.flatMap((fact) =>
-    (fact.value.accelerationEvents ?? []).map((event) => {
-      const gain = accelerationGain(event);
-      return gain > 0 && !hasRecordedSaleFact(facts, event.reportedOnSaleKey) ? gain : 0;
-    }),
-  );
-  const partV = schedules.flatMap((fact) =>
-    (fact.value.section367Transfers ?? []).map((transfer) => {
-      const gain = section367Gain(transfer);
-      return gain > 0 && !hasRecordedSaleFact(facts, transfer.reportedOnSaleKey) ? gain : 0;
-    }),
-  );
-  return sum(...partI, ...partV);
+): string[] {
+  return schedules
+    .flatMap((fact) => [
+      ...(fact.value.accelerationEvents ?? []).flatMap((event) =>
+        accelerationGain(event) > 0
+          ? [saleLinkWaitsOn(facts, event.reportedOnSaleKey, fact.key)]
+          : [],
+      ),
+      ...(fact.value.section367Transfers ?? []).flatMap((transfer) =>
+        section367Gain(transfer) > 0
+          ? [saleLinkWaitsOn(facts, transfer.reportedOnSaleKey, fact.key)]
+          : [],
+      ),
+    ])
+    .filter((key): key is string => key !== undefined);
 }
 
 /*
@@ -217,18 +216,19 @@ export function resolve8865ScheduleHInfo(inputs: ResolverInputs): Form8865Schedu
     ...malformedKeys.map((key) => ({ key, gap: malformedGap(key) })),
   ];
   const waiting = withEvents.filter((fact) => partnershipOf(fact.slug)?.gainDeferral === undefined);
+  const saleLinks = saleLinksWaitOn(withEvents, inputs.facts);
   const required = Object.fromEntries([
     ...waiting.map((fact) => [makeForeignPartnershipFactKey(fact.slug), undefined]),
     ...linesOf.flatMap((lines) =>
       lines.waitsOn === undefined ? [] : [[lines.waitsOn, undefined]],
     ),
     ...waitingScheduleHSlugs.map((slug) => [makeForeignPartnershipScheduleHKey(slug), undefined]),
+    ...saleLinks.map((key) => [key, undefined]),
   ]);
-  const unlinkedGain = unlinkedRecognizedGain(withEvents, inputs.facts);
   return {
     ...filed,
     form8865ScheduleHCopies: copies,
     missingInputs: { [FORM]: missingInputs(required) },
-    ...(unlinkedGain > 0 ? { form8865ScheduleHIncomeGap: unlinkedGainGap(unlinkedGain) } : {}),
+    ...(saleLinks.length > 0 ? { form8865ScheduleHGainWaits: true } : {}),
   };
 }

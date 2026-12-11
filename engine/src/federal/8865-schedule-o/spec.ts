@@ -2,6 +2,7 @@
 
 import { makeFormSpec } from "../../formSpec.js";
 import { register } from "./bindings.js";
+import { scheduleOAttachments } from "./requiredAttachments.js";
 import { resolve8865ScheduleOInfo } from "./resolveInfo.js";
 
 export const form8865ScheduleOSpec = makeFormSpec({
@@ -11,6 +12,7 @@ export const form8865ScheduleOSpec = makeFormSpec({
   relativeDir: "federal/8865-schedule-o",
   register,
   resolveInfo: resolve8865ScheduleOInfo,
+  attachments: scheduleOAttachments,
   // One Schedule O with the Form 8865 of each partnership whose filer is a Category 3 filer (resolveInfo.ts).
   copies: {
     count: (info) => Math.max(1, info?.form8865ScheduleOCopies?.length ?? 0),

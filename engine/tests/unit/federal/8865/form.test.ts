@@ -283,23 +283,49 @@ describe("Form 8865 copies and gaps", () => {
     });
   });
 
-  it("Item F emits unsupported when a Category 1 filer lists another Category 1 filer (8865-F4)", () => {
-    const withOtherCat1 = partnership("montebrisa", {
-      otherFilers: [
-        {
-          name: "Other Control Partner",
-          address: "100 Main St, Reno, NV 89501",
-          identificationNumber: "400-00-9999",
-          category: 1,
-          constructiveOwner: false,
-        },
-      ],
-    });
-    const run = evaluate([...otherFacts, withOtherCat1, statementsRow]);
+  it("Item F prints another Category 1 filer; the statement is attached, the K-1 prints, the separate Schedule N is the gap (8865-F4)", () => {
+    const otherFiler = {
+      name: "Other Control Partner",
+      address: "100 Main St, Reno, NV 89501",
+      identificationNumber: "400-00-9999",
+      category: 1 as const,
+      constructiveOwner: false,
+    };
+    const statementKey = "attachment.8865.other-category-1-filers-statement.montebrisa";
+    const run = evaluate([
+      ...otherFacts,
+      partnership("montebrisa", { otherFilers: [otherFiler] }),
+      statementsRow,
+    ]);
     expect(run.field("0.line.f_row_1_col_1")?.result).toMatchObject({
-      ok: false,
-      unsupported: true,
+      ok: true,
+      value: "Other Control Partner",
     });
+    expect(run.field("0.line.f_row_1_col_3")?.result).toMatchObject({
+      ok: true,
+      value: "400-00-9999",
+    });
+    const box = run.field("0.line.f_row_1_col_4_category_1")?.result;
+    expect(box).toMatchObject({ ok: false, unsupported: true });
+    expect(box && !box.ok ? box.reason : "").toMatch(/separate Schedule N/);
+    expect(run.form(FORM)?.missingInputs).toContain(statementKey);
+    expect(run.result.attachments).toContainEqual(
+      expect.objectContaining({ key: statementKey, kind: "taxpayer_statement" }),
+    );
+
+    // With no Form 1065 to attach from, the other filer gets a Schedule K-1 (Form 8865) copy.
+    const noForm1065 = evaluate([
+      ...otherFacts,
+      partnership("montebrisa", {
+        otherFilers: [otherFiler],
+        partnershipFiles: { ...baseValue.partnershipFiles, form1065: false },
+      }),
+      statementsRow,
+    ]);
+    const k1Names = (noForm1065.result.filingInfo.form8865ScheduleK1Copies ?? []).map((copy) =>
+      copy.partner.kind === "other" ? copy.partner.name : "filer",
+    );
+    expect(k1Names).toContain("Other Control Partner");
   });
 
   it("Item F is blank for a non-Category-1 filer even when otherFilers is populated (8865-F7)", () => {
@@ -450,12 +476,37 @@ describe("Form 8865 copies and gaps", () => {
     });
   });
 
-  it("Schedule K line 16 emits unsupported when internationalItems is true (8865-F32)", () => {
+  it("Schedule K line 16: checked with the partnership's Form 1065 K-2 and K-3 attached; a gap without Form 1065 (8865-F32)", () => {
+    // bryne: Montebrisa files Form 1065 and has international items; his K-1 is its Form 1065 K-1.
+    const key = "attachment.8865.form-1065-schedules-k2-k3.montebrisa";
     const run = evaluate(base.facts);
     expect(run.field("3.sched_k.16_schedule_k2_attached")?.result).toMatchObject({
+      ok: true,
+      value: true,
+    });
+    expect(run.result.attachments).toContainEqual(
+      expect.objectContaining({
+        key,
+        kind: "from_another_person",
+        documentId: "bryne-montebrisa-k2-k3",
+      }),
+    );
+    const waiting = evaluate(base.facts.filter((fact) => fact.key !== key));
+    expect(waiting.form(FORM)?.missingInputs).toContain(key);
+
+    // No Form 1065: the filer completes Schedules K-2 and K-3 (Form 8865), which the engine does not fill.
+    const noForm1065 = evaluate([
+      ...otherFacts,
+      partnership("montebrisa", {
+        partnershipFiles: { ...baseValue.partnershipFiles, form1065: false },
+      }),
+      statementsRow,
+    ]);
+    expect(noForm1065.field("3.sched_k.16_schedule_k2_attached")?.result).toMatchObject({
       ok: false,
       unsupported: true,
     });
+    expect(noForm1065.result.attachments.map((each) => each.key)).not.toContain(key);
   });
 
   it("a non-exempt Category 1 filer omitting capitalAccounts leaves Schedule M-2 waiting and is asked (8865-F36)", () => {
