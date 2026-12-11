@@ -2,6 +2,7 @@
 
 import { makeFormSpec } from "../../formSpec.js";
 import { register } from "./bindings.js";
+import { scheduleCAttachments } from "./requiredAttachments.js";
 import { resolveScheduleCInfo } from "./resolveInfo.js";
 
 export const scheduleCSpec = makeFormSpec({
@@ -11,6 +12,7 @@ export const scheduleCSpec = makeFormSpec({
   relativeDir: "federal/schedule-c",
   register,
   resolveInfo: resolveScheduleCInfo,
+  attachments: scheduleCAttachments,
   copies: {
     count: (info) => info?.businesses?.length ?? 1,
     select: (info, index) => info && { ...info, scheduleCCopyIndex: index },
