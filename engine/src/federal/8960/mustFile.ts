@@ -33,6 +33,7 @@ import { resolve4137Info } from "../4137/resolveInfo.js";
 import { activityOf } from "../4797/activities.js";
 import { form4797GainUpperBound } from "../4797/upperBound.js";
 import { form5471IncomeUpperBound } from "../5471/receivers.js";
+import { icDiscBoycottDividendUpperBound } from "../5713-schedule-c/income.js";
 import { withDeclinedWorkOpportunityBusinesses } from "../5884/declined.js";
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { form6252IncomeUpperBound, hasInvestmentInstallmentSale } from "../6252/upperBound.js";
@@ -187,6 +188,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     pficMagiUpperBound(form8621Totals(inputs)?.funds ?? []),
     // A CFC's Schedule I / Schedule P income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
     form5471Bound,
+    // An IC-DISC's boycott income reaches line 3b as a dividend (Schedule C (Form 5713) line 4).
+    icDiscBoycottDividendUpperBound(inputs),
     // A GILTI inclusion reaches AGI through Schedule 1 line 8o (Form 8992).
     form8992IncomeUpperBound(inputs),
     passThroughIncomeUpperBound(inputs.facts),
@@ -251,6 +254,7 @@ export function investmentSignals(
     // Every Form 8949 row, a home sale's from its own fact included (schedule-d/saleDocuments.ts): its column (h) reaches line 5a.
     inputs.trades.boxed.length > 0 ||
     form8814IncomeUpperBound(inputs) > 0 ||
+    icDiscBoycottDividendUpperBound(inputs) > 0 ||
     carryover ||
     form6781AmountFactKeys(inputs.facts).length > 0 ||
     trading ||

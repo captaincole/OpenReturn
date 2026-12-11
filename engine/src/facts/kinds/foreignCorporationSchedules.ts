@@ -202,7 +202,7 @@ export interface ForeignCorporationShareholderIncome {
   foreignPersonalHoldingCompanyIncome?: number; // 1e (Worksheet A line 53)
   foreignBaseCompanySalesIncome?: number; // 1f (Worksheet A line 57)
   foreignBaseCompanyServicesIncome?: number; // 1g (Worksheet A line 61)
-  otherSubpartFIncome?: number; // 1h (Worksheet A line 67)
+  otherSubpartFIncome?: number; // 1h (Worksheet A line 67), without the boycott income: Schedule C (Form 5713) adds it (decision 5471-3)
   section956Amount?: number; // 2 (Worksheet B line 19)
   factoringIncome?: number; // 4
   section245AEligibleDividends?: number; // 5a
