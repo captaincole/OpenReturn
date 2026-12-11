@@ -88,6 +88,16 @@ export interface ForeignCorporationTransactionsFactValue {
   amountsBorrowed?: ForeignCorporationTransactionAmounts;
   accountsReceivable?: ForeignCorporationTransactionAmounts; // line 33
   amountsLoaned?: ForeignCorporationTransactionAmounts; // line 34
+  /*
+   * True when these amounts include those of each disregarded entity and
+   * foreign branch the corporation is the tax owner of (its Form 8858 and
+   * Schedule M (Form 8858)) and of each partnership it is a partner in (its
+   * Schedules K-1 and K-3), as "the amounts reported on Form 8858, Schedules
+   * K-1 and K-3 ... must be included in determining the amounts reported on
+   * Form 5471" (irs-5471-inst-2025::sec::foreign-disregarded-entities-and-branches::b01).
+   * Asked only when the corporation owns one. Absent: not stated.
+   */
+  includesOwnedEntities?: boolean;
 }
 
 export const FOREIGN_CORPORATION_TRANSACTIONS_PART = "schedule_m";

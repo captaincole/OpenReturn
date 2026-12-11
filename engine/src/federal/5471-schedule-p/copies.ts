@@ -10,7 +10,6 @@
 
 import { dailyRate } from "../../currency/rates.js";
 import {
-  foreignCorporationSlugOf,
   getForeignCorporationScheduleJFacts,
   getForeignCorporationSchedulePFacts,
   isIsoDate,
@@ -37,7 +36,8 @@ import {
   type ScheduleJLine,
 } from "../5471-schedule-j/lines.js";
 import { scheduleRPtepFor } from "../5471-schedule-r/distributions.js";
-import { form5471Totals, usesUsDollar, type Form5471Copy } from "../5471/corporations.js";
+import { usesUsDollar, type Form5471Copy } from "../5471/corporations.js";
+
 import {
   aggregatedLines,
   distributionExchangeGain,
@@ -53,6 +53,7 @@ import {
   type SchedulePLine,
   type StatedLines,
 } from "./lines.js";
+import { schedulePPeople } from "./people.js";
 
 /* The categories of filer that complete Schedule P (::schedule-p::b01). */
 export const SCHEDULE_P_FILER_CATEGORIES: readonly ForeignCorporationFilerCategory[] = [
@@ -82,8 +83,10 @@ export interface SchedulePCopy {
   partII?: PartLines;
   partIGaps?: PartGaps;
   partIIGaps?: PartGaps;
-  /* Set when this Category 1a/1b/4/5a/5b copy lists an Item H shareholder whose separate Schedule P is not printed (5471-F7). */
+  /* Set when this copy names the other spouse in item H with no fact of the spouse's own (5471-F7). */
   itemHGap?: Unsupported;
+  /* The copy that files Form 5471 for an item H spouse: the header's filer (itemHSpouse.ts). */
+  filedBy?: Form5471Copy;
 }
 
 export interface SchedulePCorporation {
@@ -145,20 +148,6 @@ function statedPartsOf(category: SchedulePCategory): { partI: StatedLines; partI
       distributionsRow(distributions, (each) => each.dollarBasis),
     ),
   };
-}
-
-/*
- * Every person identified in Item H as a shareholder on a Category 1a, 1b, 4,
- * 5a, or 5b Form 5471 must complete a separate Schedule P
- * (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b02).
- */
-function itemHShareholderGap(corporation: Form5471Copy): Unsupported | undefined {
-  const named = (corporation.fact.otherFilers ?? []).find((person) => person.shareholder === true);
-  return named === undefined
-    ? undefined
-    : unsupported(
-        `Form 5471 for ${corporation.fact.name} lists shareholder ${named.name} in item H; a separate Schedule P must be completed for each Category 1a, 1b, 4, 5a, or 5b shareholder listed in item H (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b02), which the engine does not print.`,
-      );
 }
 
 function setGap(
@@ -293,8 +282,8 @@ function buildCorporation(
   fact: ForeignCorporationSchedulePFactValue | undefined,
   scheduleJ: ForeignCorporationScheduleJValue | undefined,
   scheduleRPtep: { total: number | Unsupported | undefined } | undefined,
+  itemHGap: Unsupported | undefined,
 ): CorporationBuild {
-  const itemHGap = itemHShareholderGap(corporation);
   const categories = fact?.categories ?? [];
   if (categories.length === 0) return { copies: [{ corporation, itemHGap }] };
 
@@ -520,25 +509,12 @@ export function exchangeGainOf(
 
 /* Every Schedule P from the facts, or undefined with no Form 5471 copy that needs one and no withoutCopy PTEP data. */
 export function schedulePTotals(inputs: ResolverInputs): Form5471SchedulePTotals | undefined {
-  const form5471 = form5471Totals(inputs);
-  const corporations = (form5471?.copies ?? []).filter(requiresScheduleP);
   const facts = getForeignCorporationSchedulePFacts(inputs.facts);
   const scheduleJFacts = getForeignCorporationScheduleJFacts(inputs.facts);
   const factOf = (slug: string) => facts.find((each) => each.slug === slug)?.value;
   const scheduleJOf = (slug: string) => scheduleJFacts.find((each) => each.slug === slug)?.value;
-  const withoutCopyWithPtep = (form5471?.withoutCopy ?? []).filter((each) => {
-    const slug = foreignCorporationSlugOf(each.key);
-    const hasPartFact = slug !== undefined && factOf(slug) !== undefined;
-    const hasStatedGain =
-      roundDollars(each.fact.shareholderIncome?.ptepExchangeGainOrLoss ?? 0) !== 0;
-    return hasPartFact || hasStatedGain;
-  });
-  const withoutCopyGap =
-    withoutCopyWithPtep.length === 0
-      ? undefined
-      : unsupported(
-          `The foreign corporation fact for ${withoutCopyWithPtep[0]!.fact.name} carries Schedule P / PTEP data with no category of filer (another person files Form 5471); a separate Schedule P must still be attached to the filer's statement (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b02), which the engine does not print without a Form 5471 copy.`,
-        );
+  const people = schedulePPeople(inputs, requiresScheduleP, (slug) => factOf(slug) !== undefined);
+  const { corporations, withoutCopyGap } = people;
   if (corporations.length === 0 && withoutCopyGap === undefined) return undefined;
 
   const copies: SchedulePCopy[] = [];
@@ -551,8 +527,12 @@ export function schedulePTotals(inputs: ResolverInputs): Form5471SchedulePTotals
       fact,
       scheduleJOf(corporation.slug),
       scheduleRPtepFor(inputs, corporation.slug),
+      people.itemHGapOf(corporation),
     );
-    copies.push(...built.copies);
+    const filedBy = people.filerOf(corporation);
+    copies.push(
+      ...built.copies.map((copy) => (filedBy === undefined ? copy : { ...copy, filedBy })),
+    );
     accounts.push({
       slug: corporation.slug,
       factKey: makeForeignCorporationSchedulePFactKey(corporation.slug),
@@ -567,7 +547,7 @@ export function schedulePTotals(inputs: ResolverInputs): Form5471SchedulePTotals
     copies,
     corporations: accounts,
     withoutCopyGap,
-    withoutCopyKeys: withoutCopyWithPtep.map((each) => each.key),
+    withoutCopyKeys: people.withoutCopyKeys,
   };
 }
 

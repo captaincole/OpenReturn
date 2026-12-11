@@ -466,6 +466,87 @@ describe("the other spouse in item H on a joint return", () => {
     expect(isGap(field("schedule-1", "0.line.8z"))).toBe(true);
   });
 
+  it("the spouse's own fact for the corporation: the spouse's inclusion and PTEP gain reach this return, and the spouse's Schedule P prints (5471-F7)", () => {
+    const joint = [
+      ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      decision("decisions.scope.filing_status", "married_filing_jointly"),
+      decision("decisions.scope.must_file_8992", false),
+    ];
+    const spouse = [
+      row("identity", SPOUSE_KEYS.firstName, "Rand"),
+      row("identity", SPOUSE_KEYS.lastName, "Thornwick"),
+      row("identity", SPOUSE_KEYS.occupation, "Teacher"),
+      row("identity", SPOUSE_KEYS.ssn, "400-00-5472"),
+    ];
+    const otherFilers = [
+      {
+        name: "Rand Thornwick",
+        address: "Austin, TX",
+        identifyingNumber: "400-00-5472",
+        shareholder: true,
+      },
+    ];
+    const SPOUSE_SLUG = "corrib-outdoor-supply-rand";
+    const ownScheduleP = base.facts.find(
+      (fact) => fact.key === makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
+    )!.value;
+    // Rand states the same Schedule I amounts and PTEP accounts as Aeldra, so each line doubles.
+    const spouseInterest = [
+      row("foreign", makeForeignCorporationFactKey(SPOUSE_SLUG), {
+        ...corrib,
+        owner: "spouse",
+        categories: [],
+        votingStockPercentage: 0,
+      }),
+      row("foreign", makeForeignCorporationSchedulePFactKey(SPOUSE_SLUG), ownScheduleP),
+    ];
+    const alone = evaluate(factsWith({}, spouse), joint);
+    const named = evaluate(factsWith({ otherFilers }, [...spouse, ...spouseInterest]), joint);
+    const own8n = alone.value("schedule-1", "0.line.8n") as number;
+    const own8z = alone.value("schedule-1", "0.line.8z") as number;
+    expect(own8n).toBeGreaterThan(0);
+    expect(own8z).not.toBe(0);
+    expect(named.value("schedule-1", "0.line.8n")).toBe(2 * own8n);
+    expect(named.value("schedule-1", "0.line.8z")).toBe(2 * own8z);
+    expect(isGap(named.field("form-1040", "line.3b"))).toBe(false);
+    expect(named.missing).toEqual([]);
+    const info = named.info as { form5471ScheduleP?: { copies: Array<{ filedBy?: unknown }> } };
+    const spouseCopies = (info.form5471ScheduleP?.copies ?? []).filter(
+      (copy) => copy.filedBy !== undefined,
+    );
+    expect(spouseCopies.length).toBeGreaterThan(0);
+  });
+
+  it("the spouse's own fact without its Schedule I amounts: Form 5471 waits for it", () => {
+    const joint = [
+      ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      decision("decisions.scope.filing_status", "married_filing_jointly"),
+    ];
+    const spouseKey = makeForeignCorporationFactKey("corrib-outdoor-supply-rand");
+    const facts = factsWith(
+      {
+        otherFilers: [
+          {
+            name: "Rand Thornwick",
+            address: "Austin, TX",
+            identifyingNumber: "400-00-5472",
+            shareholder: true,
+          },
+        ],
+      },
+      [
+        row("identity", SPOUSE_KEYS.ssn, "400-00-5472"),
+        row("foreign", spouseKey, {
+          ...corrib,
+          owner: "spouse",
+          categories: [],
+          shareholderIncome: undefined,
+        }),
+      ],
+    );
+    expect(evaluate(facts, joint).missing).toContain(spouseKey);
+  });
+
   it("non-spouse Item H shareholder on Category 4/5a/5b guards Form 5471 Schedule I with unsupported() (5471-F6)", () => {
     const otherFilers = [
       {

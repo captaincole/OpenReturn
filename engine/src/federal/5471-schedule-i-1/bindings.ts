@@ -87,11 +87,15 @@ const bindings: Record<string, Fn> = {
   "0.line.7_tested_foreign_income_taxes_col_conversion_rate": fromCopy((copy) => {
     if (copy.lines === undefined) return undefined;
     if (copy.line7Gap !== undefined) return unsupported(copy.line7Gap);
-    return copy.conversion.ok ? copy.conversion.printed : unsupported(copy.conversion.gap);
+    if (copy.line7WaitsFor !== undefined) return undefined;
+    if (!copy.conversion.ok) return unsupported(copy.conversion.gap);
+    return copy.line7Rate ?? copy.conversion.printed;
   }),
+  // A tested tax at its payment-date rate is its Schedule E dollars (paymentDateTaxes.ts).
   "0.line.7_tested_foreign_income_taxes_col_us_dollars": fromCopy((copy) => {
     if (copy.lines === undefined) return undefined;
     if (copy.line7Gap !== undefined) return unsupported(copy.line7Gap);
+    if (copy.line7WaitsFor !== undefined) return undefined;
     if (!copy.conversion.ok) return unsupported(copy.conversion.gap);
     return copy.dollars === undefined ? undefined : copy.dollars.line7;
   }),

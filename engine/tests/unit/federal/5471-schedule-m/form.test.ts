@@ -185,43 +185,40 @@ describe("the gaps", () => {
     expect(isGap(field("0.line.1_col_c"))).toBe(true);
   });
 
-  it("Schedule G line 3a (CFC owns FDE or foreign branch) reports a gap on Schedule M amounts and totals (::foreign-disregarded-entities-and-branches::b01)", () => {
+  describe("a corporation that owns a disregarded entity, branch or partnership interest (::foreign-disregarded-entities-and-branches::b01; 5471-schedule-m-F7)", () => {
     const cascadia = base.facts.find((fact) => fact.key === CASCADIA)!
       .value as ForeignCorporationFactValue;
-    const { field } = evaluate(
-      factsWith({
-        [CASCADIA]: {
-          otherInformation: {
-            ...cascadia.otherInformation!,
-            ownsDisregardedEntitiesOrBranches: true,
-          },
-        },
-      }),
-    );
-    expect(isGap(field("0.line.1_col_c"))).toBe(true);
-    expect(isGap(field("0.line.15_col_c"))).toBe(true);
-    expect(isGap(field("0.line.30_col_c"))).toBe(true);
+    const owning = (flags: Partial<NonNullable<ForeignCorporationFactValue["otherInformation"]>>) =>
+      factsWith({ [CASCADIA]: { otherInformation: { ...cascadia.otherInformation!, ...flags } } });
+    const confirmed = (facts: TaxFactRow[]) =>
+      facts.map((fact) =>
+        fact.key === CASCADIA_M
+          ? { ...fact, value: { ...(fact.value as object), includesOwnedEntities: true } }
+          : fact,
+      );
+
+    it("Schedule G line 3a: Schedule M waits until its amounts include the entities'", () => {
+      const { value, missing } = evaluate(owning({ ownsDisregardedEntitiesOrBranches: true }));
+      expect(missing).toContain(CASCADIA_M);
+      expect(value("0.line.1_col_c")).toBeUndefined();
+      expect(value("0.line.15_col_c")).toBeUndefined();
+    });
+
+    it("Schedule G line 1: a partnership interest waits the same way", () => {
+      const { missing } = evaluate(owning({ ownsForeignPartnershipInterest: true }));
+      expect(missing).toContain(CASCADIA_M);
+    });
+
+    it("with the amounts stated to include them, the lines print as stated", () => {
+      const plain = evaluate(base.facts);
+      const owned = evaluate(confirmed(owning({ ownsDisregardedEntitiesOrBranches: true })));
+      expect(owned.missing).toEqual([]);
+      expect(owned.value("0.line.1_col_c")).toBe(plain.value("0.line.1_col_c"));
+      expect(owned.value("0.line.15_col_c")).toBe(plain.value("0.line.15_col_c"));
+    });
   });
 
-  it("Schedule G line 1 (CFC owns foreign partnership interest) reports a gap on Schedule M amounts and totals", () => {
-    const cascadia = base.facts.find((fact) => fact.key === CASCADIA)!
-      .value as ForeignCorporationFactValue;
-    const { field } = evaluate(
-      factsWith({
-        [CASCADIA]: {
-          otherInformation: {
-            ...cascadia.otherInformation!,
-            ownsForeignPartnershipInterest: true,
-          },
-        },
-      }),
-    );
-    expect(isGap(field("0.line.1_col_c"))).toBe(true);
-    expect(isGap(field("0.line.15_col_b"))).toBe(true);
-    expect(isGap(field("0.line.30_col_b"))).toBe(true);
-  });
-
-  it("a matching CFC-owned Form 8858 entity reports a gap on Schedule M even if Schedule G line 3a is false", () => {
+  it("a Form 8858 entity whose tax owner is the corporation: Schedule M waits even if Schedule G line 3a is false", () => {
     const fdeValue: ForeignDisregardedEntityFactValue = {
       unit: "disregarded_entity",
       owner: "taxpayer",
@@ -250,10 +247,9 @@ describe("the gaps", () => {
       key: makeForeignDisregardedEntityFactKey("cascadia-branch-gmbh"),
       value: fdeValue,
     };
-    const { field } = evaluate([...base.facts, fdeRow]);
-    expect(isGap(field("0.line.1_col_c"))).toBe(true);
-    expect(isGap(field("0.line.15_col_c"))).toBe(true);
-    expect(isGap(field("0.line.30_col_c"))).toBe(true);
+    const { value, missing } = evaluate([...base.facts, fdeRow]);
+    expect(missing).toContain(CASCADIA_M);
+    expect(value("0.line.1_col_c")).toBeUndefined();
   });
 });
 

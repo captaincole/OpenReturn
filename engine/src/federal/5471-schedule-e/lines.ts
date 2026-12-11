@@ -72,13 +72,16 @@ function taxYearOf(row: ScheduleEDirectTax, terms: CorporationTerms): TaxYear | 
  * to the election or inflationary currency rule translate at the provisional
  * year-end spot rate.
  */
-export function directTaxRate(row: ScheduleEDirectTax, terms: CorporationTerms): RateResult {
+export function usesPaymentDateRate(row: ScheduleEDirectTax, terms: CorporationTerms): boolean {
   const electionApplies =
     terms.exchangeRateElection &&
     row.localCurrency !== terms.functionalCurrency &&
     (terms.exchangeRateElectionScope !== "dollar_qbu_only" || row.attributableToDollarQbu === true);
-  const usesSpotRate = row.rateException !== undefined || electionApplies;
-  if (usesSpotRate) {
+  return row.rateException !== undefined || electionApplies;
+}
+
+export function directTaxRate(row: ScheduleEDirectTax, terms: CorporationTerms): RateResult {
+  if (usesPaymentDateRate(row, terms)) {
     if (row.paidOn === undefined && row.useProvisionalYearEndRate === true) {
       const year = taxYearOf(row, terms);
       if (year === undefined) {
