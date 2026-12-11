@@ -36,31 +36,23 @@ function fdeOwnedByCorporation(
  * reported on Form 8858, Schedules K-1 and K-3 of Form 1065, or Schedules K-1
  * and K-3 of Form 8865 must be included in determining the amounts reported on
  * Form 5471" (irs-5471-inst-2025::sec::foreign-disregarded-entities-and-branches::b01).
- * Those pass-through related-party amounts cannot be mechanically summed into
- * Form 5471 Schedule M (eliminations and counterparty classifications depend
- * on entity structure), so report a named gap whenever any indicator is present.
+ * The amounts come from the corporation's books, a stated answer: the engine
+ * does not combine the entities' books (eliminations between them, and the
+ * columns each person falls in, are the books' own). So when the corporation
+ * owns such an entity (Schedule G lines 1 and 3a, or a Form 8858 fact whose
+ * tax owner it is), Schedule M waits until the answers say that its amounts
+ * include the entities' (includesOwnedEntities).
  */
-function passThroughGapOf(
+export function ownsPassThroughEntities(
   corporation: Form5471Copy,
   fdes: readonly ForeignDisregardedEntityFact[],
-): string | undefined {
+): boolean {
   const otherInfo = corporation.fact.otherInformation;
-  const ownsFdeOrBranch = otherInfo?.ownsDisregardedEntitiesOrBranches === true;
-  const ownsPartnership = otherInfo?.ownsForeignPartnershipInterest === true;
-  const matchingFde = fdes.find((fde) => fdeOwnedByCorporation(fde, corporation));
-  if (!ownsFdeOrBranch && !ownsPartnership && matchingFde === undefined) return undefined;
-  const sources: string[] = [];
-  if (ownsFdeOrBranch || matchingFde !== undefined) {
-    const fdeDetail =
-      matchingFde === undefined
-        ? "a foreign disregarded entity or branch"
-        : matchingFde.value.nameAndAddress;
-    sources.push(`Form 8858 (${fdeDetail})`);
-  }
-  if (ownsPartnership) {
-    sources.push("partnership Schedules K-1/K-3 (Form 1065 or Form 8865)");
-  }
-  return `Form 5471 Schedule M for ${corporation.fact.name} must include related-party transaction amounts from ${sources.join(" and ")} (irs-5471-inst-2025::sec::foreign-disregarded-entities-and-branches::b01; 26 CFR 301.7701-2(a); 26 U.S.C. 702(a)), which the engine cannot mechanically consolidate onto Schedule M.`;
+  return (
+    otherInfo?.ownsDisregardedEntitiesOrBranches === true ||
+    otherInfo?.ownsForeignPartnershipInterest === true ||
+    fdes.some((fde) => fdeOwnedByCorporation(fde, corporation))
+  );
 }
 
 /*
@@ -78,31 +70,32 @@ export function requiresScheduleM(copy: Form5471Copy): boolean {
 
 /*
  * Each required copy, with the corporation's Schedule M fact when stated. The
- * explicit decision still wins. A required copy with no fact waits for it: its
- * key is in missingInputs and its lines stay blank.
+ * explicit decision still wins. A required copy with no fact waits for it, as
+ * does one whose amounts do not yet include its owned entities': its key is in
+ * missingInputs and its lines stay blank.
  */
 export function resolve5471ScheduleMInfo(inputs: ResolverInputs): Form5471ScheduleMFilingInfo {
   const totals = form5471Totals(inputs);
-  const stated = getForeignCorporationTransactionsFacts(inputs.facts);
+  const statedFacts = getForeignCorporationTransactionsFacts(inputs.facts);
   const fdes = getForeignDisregardedEntityFacts(inputs.facts);
   const copies: Form5471ScheduleMCopy[] = (totals?.copies ?? [])
     .filter(requiresScheduleM)
     .map((corporation) => {
-      const transactions = stated.find((fact) => fact.slug === corporation.slug)?.value;
-      const passThroughGap = passThroughGapOf(corporation, fdes);
+      const stated = statedFacts.find((fact) => fact.slug === corporation.slug)?.value;
+      const waitsForEntities =
+        stated !== undefined &&
+        stated.includesOwnedEntities !== true &&
+        ownsPassThroughEntities(corporation, fdes);
+      const transactions = waitsForEntities ? undefined : stated;
       const rate = scheduleMRate(corporation.fact);
       const lines =
         transactions === undefined
           ? undefined
-          : scheduleMLines(
-              transactions,
-              passThroughGap === undefined && rate.ok ? rate.rate : undefined,
-            );
+          : scheduleMLines(transactions, rate.ok ? rate.rate : undefined);
       return {
         key: makeForeignCorporationTransactionsFactKey(corporation.slug),
         corporation,
         transactions,
-        passThroughGap,
         rate,
         lines,
       };

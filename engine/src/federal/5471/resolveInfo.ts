@@ -2,6 +2,7 @@ import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { boycottSubpartFOf } from "./boycottIncome.js";
 import { form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
+import { itemHSpouses, spousesOfInputs } from "./itemHSpouse.js";
 import { scheduleILine6ByCorporation } from "./scheduleILine6.js";
 
 /*
@@ -11,7 +12,8 @@ import { scheduleILine6ByCorporation } from "./scheduleILine6.js";
  * (corporations.ts); the category's exceptions are the filer's answer, so a
  * corporation whose every category is excepted states no category. The
  * explicit decision still wins. The form lists the fact of each copy whose
- * required schedules still need an answer.
+ * required schedules still need an answer, and of each item H spouse's own
+ * interest whose Schedule I answers are missing.
  */
 export function resolve5471Info(inputs: ResolverInputs): Form5471FilingInfo {
   const totals = form5471Totals(inputs);
@@ -26,7 +28,13 @@ export function resolve5471Info(inputs: ResolverInputs): Form5471FilingInfo {
       },
     ],
   });
-  const waiting = copies.filter((copy) => copy.needs.length > 0).map((copy) => copy.key);
+  // An item H spouse's own fact waits for the spouse's Schedule I answers too (itemHSpouse.ts).
+  const spouseInterests = itemHSpouses(totals, spousesOfInputs(inputs)).covered.map(
+    (each) => each.interest,
+  );
+  const waiting = [...copies, ...spouseInterests]
+    .filter((copy) => copy.needs.length > 0)
+    .map((copy) => copy.key);
   return {
     mustFile: { "form-5471": resolution },
     missingInputs: { "form-5471": resolution.value === true ? waiting : [] },

@@ -23,17 +23,11 @@
 
 import {
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
-  SPOUSE_KEYS,
   type ForeignCorporationShareholderIncome,
 } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
-import {
-  filingStatusOf,
-  text,
-  type MustFileFallback,
-  type ResolverInputs,
-} from "../../resolverInputs.js";
+import { type MustFileFallback, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SCHEDULE_P_FILER_CATEGORIES } from "../5471-schedule-p/copies.js";
 import { hasSection962Election, section962ElectionDecided } from "../section962.js";
@@ -43,9 +37,14 @@ import {
   boycottWithoutForm5471,
   type BoycottSubpartF,
 } from "./boycottIncome.js";
-import { digitsOf } from "./copy.js";
 import { form5471Totals, type Form5471Copy, type Form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
+import {
+  coveredSpouseKeys,
+  itemHSpouses,
+  spousesOfInputs,
+  type ItemHSpouses,
+} from "./itemHSpouse.js";
 import { dividendsAmount, line8nAmount } from "./lines.js";
 import { scheduleILine6ByCorporation, type ScheduleILine6 } from "./scheduleILine6.js";
 
@@ -53,82 +52,69 @@ type Info = BaseFilingInfo & Pick<Form5471FilingInfo, "form5471" | "form5471Boyc
 type Line6Info = BaseFilingInfo & Pick<Form5471FilingInfo, "form5471" | "form5471ScheduleILine6">;
 type HoldInfo = Info & Pick<Form5471FilingInfo, "form5471ScheduleILine6">;
 
-/* The copies with a Schedule I, and whether one still waits for its answers. */
-function scheduleICopies(totals: Form5471Totals | undefined) {
-  const copies = (totals?.copies ?? []).filter((copy) => copy.required.scheduleI);
+/*
+ * The copies with a Schedule I, and whether one still waits for its answers.
+ * The other spouse named in item H of a copy has a separate Schedule I of the
+ * same categories (item-h-person-s-on-whose-behalf-this::b01; itemHSpouse.ts).
+ */
+function scheduleICopies(totals: Form5471Totals | undefined, spouses: ItemHSpouses) {
+  const own = (totals?.copies ?? []).filter((copy) => copy.required.scheduleI);
+  const ofSpouse = spouses.covered
+    .filter((each) => each.namedOn.required.scheduleI)
+    .map((each) => each.interest);
+  const copies = [...own, ...ofSpouse];
   const waits = copies.some((copy) => copy.needs.includes("schedule_i"));
   return { copies, waits };
 }
 
+const completesScheduleP = (copy: Form5471Copy) =>
+  copy.fact.dormantSummaryFiling !== true &&
+  copy.fact.categories.some((category) => SCHEDULE_P_FILER_CATEGORIES.includes(category));
+
 /*
  * Every non-dormant copy whose category completes separate Schedule P
- * (Categories 1a, 1b, 4, 5a, 5b; ::schedule-p::b01). Section 986(c) PTEP
- * exchange gain or loss reaches Schedule 1 line 8z for all five categories,
- * not only Schedule I categories 4, 5a, and 5b (5471-F47).
+ * (Categories 1a, 1b, 4, 5a, 5b; ::schedule-p::b01), and the item H spouse's
+ * separate Schedule P of such a copy. Section 986(c) PTEP exchange gain or
+ * loss reaches Schedule 1 line 8z for all five categories, not only Schedule
+ * I categories 4, 5a, and 5b (5471-F47).
  */
-function schedulePCopies(totals: Form5471Totals | undefined): Form5471Copy[] {
-  return (totals?.copies ?? []).filter(
-    (copy) =>
-      copy.fact.dormantSummaryFiling !== true &&
-      copy.fact.categories.some((category) => SCHEDULE_P_FILER_CATEGORIES.includes(category)),
-  );
+function schedulePCopies(
+  totals: Form5471Totals | undefined,
+  spouses: ItemHSpouses,
+): Form5471Copy[] {
+  const own = (totals?.copies ?? []).filter(completesScheduleP);
+  const ofSpouse = spouses.covered
+    .filter((each) => completesScheduleP(each.namedOn))
+    .map((each) => each.interest);
+  return [...own, ...ofSpouse];
 }
 
 const incomeOf = (copy: Form5471Copy): Partial<ForeignCorporationShareholderIncome> =>
   copy.fact.shareholderIncome ?? {};
 
-function spouseInItemH(
-  copies: Form5471Copy[],
-  filingStatus: string | undefined,
-  taxpayerSsn: string | undefined,
-  spouseSsn: string | undefined,
-): Form5471Copy | undefined {
-  if (filingStatus !== "married_filing_jointly") return undefined;
-  return copies.find((copy) => {
-    const other = copy.fact.owner === "spouse" ? taxpayerSsn : spouseSsn;
-    const otherDigits = other === undefined ? undefined : digitsOf(other);
-    return (copy.fact.otherFilers ?? []).some(
-      (person) =>
-        person.shareholder === true &&
-        otherDigits !== undefined &&
-        otherDigits !== "" &&
-        digitsOf(person.identifyingNumber) === otherDigits,
-    );
-  });
-}
-
-function spouseInItemHFromInputs(
-  copies: Form5471Copy[],
-  inputs: ResolverInputs,
-): Form5471Copy | undefined {
-  return spouseInItemH(
-    copies,
-    filingStatusOf(inputs),
-    text(inputs, "identity.ssn"),
-    text(inputs, SPOUSE_KEYS.ssn),
-  );
-}
+const spousesOf = (
+  info: Pick<BaseFilingInfo, "filingStatus" | "taxpayerSSN" | "spouseSSN">,
+  totals: Form5471Totals | undefined,
+) => itemHSpouses(totals, info);
 
 /*
- * On a joint return, the other spouse named in item H as a shareholder has a
- * separate Schedule I and/or Schedule P of their own
- * (irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b01, b02),
- * which the engine does not print, so that spouse's inclusion, dividends, and
- * section 986(c) PTEP exchange gain/loss are not known.
+ * On a joint return, the other spouse named in item H as a shareholder with
+ * no foreign corporation fact of their own for the corporation: the spouse's
+ * separate Schedule I and Schedule P amounts are not known (itemHSpouse.ts).
  */
 function spouseInItemHGap(
   copies: Form5471Copy[],
-  info: Pick<BaseFilingInfo, "filingStatus" | "taxpayerSSN" | "spouseSSN">,
+  spouses: ItemHSpouses,
   context:
     | "section 951(a) inclusion"
     | "section 986(c) PTEP exchange gain or loss"
     | "dividends" = "section 951(a) inclusion",
 ): Unsupported | undefined {
-  const named = spouseInItemH(copies, info.filingStatus, info.taxpayerSSN, info.spouseSSN);
+  const named = spouses.uncovered.find((copy) => copies.includes(copy));
   return named === undefined
     ? undefined
     : unsupported(
-        `Form 5471 for ${named.fact.name} names the other spouse in item H as a shareholder; that spouse's own Schedule I / Schedule P is not printed, so the spouse's ${context} is not known. State the spouse's interest as a foreign corporation fact of their own.`,
+        `Form 5471 for ${named.fact.name} names the other spouse in item H as a shareholder, and the spouse has no foreign corporation fact of their own for it, so the spouse's ${context} is not known. State the spouse's interest as a foreign corporation fact with no category and the same EIN or reference ID, with the spouse's Schedule I amounts and Schedule P.`,
       );
 }
 
@@ -146,16 +132,21 @@ const hasScheduleIAmount = (income: Partial<ForeignCorporationShareholderIncome>
  * own inclusion stays on the filer's return; the engine prints no copy and no
  * statement for it, so the amounts do not reach the return silently.
  */
-const withoutCopyWithIncome = (totals: Form5471Totals | undefined) =>
-  (totals?.withoutCopy ?? []).filter((each) =>
-    hasScheduleIAmount(each.fact.shareholderIncome ?? {}),
+const withoutCopyWithIncome = (totals: Form5471Totals | undefined, spouses: ItemHSpouses) => {
+  const spouseKeys = coveredSpouseKeys(spouses);
+  return (totals?.withoutCopy ?? []).filter(
+    (each) => !spouseKeys.has(each.key) && hasScheduleIAmount(each.fact.shareholderIncome ?? {}),
   );
+};
 
-const withoutCopyKeys = (totals: Form5471Totals | undefined) =>
-  withoutCopyWithIncome(totals).map((each) => each.key);
+const withoutCopyKeys = (totals: Form5471Totals | undefined, spouses: ItemHSpouses) =>
+  withoutCopyWithIncome(totals, spouses).map((each) => each.key);
 
-function withoutCopyGap(totals: Form5471Totals | undefined): Unsupported | undefined {
-  const named = withoutCopyWithIncome(totals)[0];
+function withoutCopyGap(
+  totals: Form5471Totals | undefined,
+  spouses: ItemHSpouses,
+): Unsupported | undefined {
+  const named = withoutCopyWithIncome(totals, spouses)[0];
   return named === undefined
     ? undefined
     : unsupported(
@@ -175,14 +166,15 @@ function copyInclusion(copy: Form5471Copy, placed: BoycottSubpartF | undefined):
  * gap when the amount is not known.
  */
 function scheduleIInclusion(info: Info): number | Unsupported | "waits" {
-  const withoutCopy = withoutCopyGap(info.form5471);
+  const spouses = spousesOf(info, info.form5471);
+  const withoutCopy = withoutCopyGap(info.form5471, spouses);
   if (withoutCopy) return withoutCopy;
-  const { copies, waits } = scheduleICopies(info.form5471);
+  const { copies, waits } = scheduleICopies(info.form5471, spouses);
   const placed = info.form5471BoycottSubpartF;
   if (waits || placed === "waits") return "waits";
   if (placed !== undefined && "unsupported" in placed) return placed;
   if (copies.length === 0) return 0;
-  const gap = spouseInItemHGap(copies, info, "section 951(a) inclusion");
+  const gap = spouseInItemHGap(copies, spouses, "section 951(a) inclusion");
   if (gap) return gap;
   return sum(...copies.map((copy) => copyInclusion(copy, placed)));
 }
@@ -212,10 +204,10 @@ export function form5471Line8n(info: Info): number | Unsupported | undefined {
 
 /* Schedule I line 6 / Schedule P section 986(c) gain of every Schedule P-eligible copy (1a, 1b, 4, 5a, 5b): whole dollars or a gap; waits while one waits. */
 function line6Total(
-  totals: Form5471Totals | undefined,
+  pCopies: Form5471Copy[],
   line6: Record<string, ScheduleILine6> | undefined,
 ): ScheduleILine6 {
-  const lines = schedulePCopies(totals).map((copy) => line6?.[copy.slug]);
+  const lines = pCopies.map((copy) => line6?.[copy.slug]);
   if (lines.some((line) => line?.waits === true)) return { amount: undefined, waits: true };
   const gap = lines.find((line) => typeof line?.amount === "object")?.amount;
   if (gap !== undefined) return { amount: gap, waits: false };
@@ -230,10 +222,11 @@ function line6Total(
  * shareholder is one, and waits while a Schedule P waits.
  */
 export function form5471OtherIncome(info: Line6Info): ScheduleILine6 {
-  const pCopies = schedulePCopies(info.form5471);
-  const gap = spouseInItemHGap(pCopies, info, "section 986(c) PTEP exchange gain or loss");
+  const spouses = spousesOf(info, info.form5471);
+  const pCopies = schedulePCopies(info.form5471, spouses);
+  const gap = spouseInItemHGap(pCopies, spouses, "section 986(c) PTEP exchange gain or loss");
   if (gap) return { amount: gap, waits: false };
-  return line6Total(info.form5471, info.form5471ScheduleILine6);
+  return line6Total(pCopies, info.form5471ScheduleILine6);
 }
 
 /*
@@ -257,11 +250,10 @@ export function form5471DividendGap(
   totals: Form5471Totals | undefined,
   info?: Pick<BaseFilingInfo, "filingStatus" | "taxpayerSSN" | "spouseSSN">,
 ): Unsupported | undefined {
-  const { copies } = scheduleICopies(totals);
-  if (info !== undefined) {
-    const spouseGap = spouseInItemHGap(copies, info, "dividends");
-    if (spouseGap) return spouseGap;
-  }
+  const spouses = itemHSpouses(totals, info ?? { filingStatus: undefined });
+  const { copies } = scheduleICopies(totals, spouses);
+  const spouseGap = spouseInItemHGap(copies, spouses, "dividends");
+  if (spouseGap) return spouseGap;
   const total = sum(...copies.map((copy) => dividendsAmount(incomeOf(copy))));
   return total === 0
     ? undefined
@@ -278,21 +270,22 @@ export function form5471DividendGap(
  */
 export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFallback {
   const totals = form5471Totals(inputs);
-  const { copies, waits } = scheduleICopies(totals);
-  const pCopies = schedulePCopies(totals);
+  const spouses = itemHSpouses(totals, spousesOfInputs(inputs));
+  const { copies, waits } = scheduleICopies(totals, spouses);
+  const pCopies = schedulePCopies(totals, spouses);
   const has962 = section962ElectionDecided(inputs);
   // With a section 962 election the inclusion is not on line 8n.
   const line8n = has962 ? 0 : sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
-  const line6 = line6Total(totals, scheduleILine6ByCorporation(inputs, totals));
+  const line6 = line6Total(pCopies, scheduleILine6ByCorporation(inputs, totals));
   const line6Triggered =
     line6.waits ||
     typeof line6.amount === "object" ||
     (typeof line6.amount === "number" && line6.amount !== 0);
   const other = typeof line6.amount === "number" ? line6.amount : 0;
-  const withoutCopy = withoutCopyKeys(totals);
+  const withoutCopy = withoutCopyKeys(totals, spouses);
   const spouseGap =
-    (!has962 && spouseInItemHFromInputs(copies, inputs) !== undefined) ||
-    spouseInItemHFromInputs(pCopies, inputs) !== undefined;
+    (!has962 && spouseInItemHGap(copies, spouses) !== undefined) ||
+    spouseInItemHGap(pCopies, spouses) !== undefined;
   const boycott = !has962 && boycottSubpartFOf(inputs, totals) !== undefined;
   const value =
     waits || line8n !== 0 || line6Triggered || withoutCopy.length > 0 || spouseGap || boycott;
@@ -319,8 +312,9 @@ export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
  */
 export function form5471IncomeUpperBound(inputs: ResolverInputs): number {
   const totals = form5471Totals(inputs);
-  const { copies, waits } = scheduleICopies(totals);
-  const pCopies = schedulePCopies(totals);
+  const spouses = itemHSpouses(totals, spousesOfInputs(inputs));
+  const { copies, waits } = scheduleICopies(totals, spouses);
+  const pCopies = schedulePCopies(totals, spouses);
   const line6 = scheduleILine6ByCorporation(inputs, totals);
   const boycott = boycottSubpartFOf(inputs, totals);
   if (waits || boycott === "waits") return Infinity;
@@ -333,20 +327,23 @@ export function form5471IncomeUpperBound(inputs: ResolverInputs): number {
     const amount = line6[slug]?.amount;
     return typeof amount === "number" ? atLeast(0, amount) : 0;
   };
+  const spouseKeys = coveredSpouseKeys(spouses);
   return sum(
     ...copies.map((copy) =>
       sum(atLeast(0, copyInclusion(copy, boycott)), atLeast(0, dividendsAmount(incomeOf(copy)))),
     ),
     atLeast(0, boycottWithoutForm5471(boycott)),
     ...pCopies.map((copy) => gainOf(copy.slug)),
-    ...(totals?.withoutCopy ?? []).map((each) => {
-      const income: Partial<ForeignCorporationShareholderIncome> =
-        each.fact.shareholderIncome ?? {};
-      return sum(
-        atLeast(0, line8nAmount(income)),
-        atLeast(0, dividendsAmount(income)),
-        atLeast(0, roundDollars(income.ptepExchangeGainOrLoss)),
-      );
-    }),
+    ...(totals?.withoutCopy ?? [])
+      .filter((each) => !spouseKeys.has(each.key))
+      .map((each) => {
+        const income: Partial<ForeignCorporationShareholderIncome> =
+          each.fact.shareholderIncome ?? {};
+        return sum(
+          atLeast(0, line8nAmount(income)),
+          atLeast(0, dividendsAmount(income)),
+          atLeast(0, roundDollars(income.ptepExchangeGainOrLoss)),
+        );
+      }),
   );
 }

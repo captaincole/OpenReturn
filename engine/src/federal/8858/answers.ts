@@ -6,7 +6,11 @@
  */
 
 import type { AccountingPeriod, ForeignDisregardedEntityFactValue } from "../../facts/index.js";
-import { isNonUsdDastm, translatesToDollars } from "./schedules.js";
+import {
+  dastmCurrencyGap,
+  substitutesCurrencyForDollar,
+  translatesToDollars,
+} from "./schedules.js";
 import type { Form8858Parts } from "./scope.js";
 
 const isPresent = (value: unknown) => value !== undefined && value !== "";
@@ -36,7 +40,7 @@ function pageOneMissing(entity: ForeignDisregardedEntityFactValue): string[] {
 function scheduleCMissing(entity: ForeignDisregardedEntityFactValue): string[] {
   const statement = entity.incomeStatement;
   if (statement === undefined) return ["Schedule C"];
-  if (isNonUsdDastm(entity)) return [];
+  if (dastmCurrencyGap(entity) !== undefined) return [];
   const dollarsStated =
     entity.usesDastm === true || (translatesToDollars(entity) && statement.translation === "gaap");
   return dollarsStated && statement.usDollars === undefined ? ["Schedule C dollar column"] : [];
@@ -94,7 +98,10 @@ function scheduleGMissing(
 function scheduleHMissing(entity: ForeignDisregardedEntityFactValue): string[] {
   const earnings = entity.earnings;
   if (earnings === undefined) return ["Schedule H"];
-  if (isNonUsdDastm(entity)) return [];
+  if (dastmCurrencyGap(entity) !== undefined) return [];
+  if (substitutesCurrencyForDollar(entity)) {
+    return earnings.dastmIncomeInFunctionalCurrency === undefined ? ["Schedule H line 1"] : [];
+  }
   if (entity.usesDastm === true) {
     return entity.incomeStatement?.usDollars === undefined ? ["Schedule H line 1"] : [];
   }
