@@ -203,7 +203,7 @@ describe("cooperatives and K-1s", () => {
   });
 });
 
-describe("3468-F2: section 179 expensing on linked Form 4562 asset cannot overlap Form 3468 credit basis", () => {
+describe("3468-F2: cost expensed under section 179 on the linked Form 4562 asset leaves the credit basis", () => {
   const JOINERY_KEY = makeBusinessFactKey("joinery");
 
   function withSolarAsset(section179Elected: number, solarBasis: number) {
@@ -242,21 +242,32 @@ describe("3468-F2: section 179 expensing on linked Form 4562 asset cannot overla
     });
   }
 
-  it("credit basis exceeding post-section-179 asset basis is a gap on Form 3468 and Form 3800", () => {
+  it("a $120,000 array with $60,000 expensed under section 179 takes its credit on $60,000", () => {
+    /*
+     * DECISION 3468-2: the credit basis is the lesser of $120,000 and $120,000 - $60,000.
+     * 30% + 10% + 10% + 7.5% (45 of 60 kW at 10%) of $60,000 = $34,500.
+     */
     const run = evaluate(withSolarAsset(60_000, 120_000));
-    expect(isGap(run.field("form-3468", "10.part6.32_total_energy_credit"))).toBe(true);
-    expect(isGap(run.field("form-3800", "3.part3.4a_form_3468_part_vi_col_e"))).toBe(true);
+    expect(run.value("form-3468", "4.part6.3a_basis_solar_property")).toBe(60_000);
+    expect(run.value("form-3468", "10.part6.32_total_energy_credit")).toBe(34_500);
+    expect(run.value("form-3800", "3.part3.4a_form_3468_part_vi_col_e")).toBeGreaterThan(0);
   });
 
-  it("credit basis within remaining post-section-179 asset basis succeeds", () => {
-    const run = evaluate(withSolarAsset(60_000, 60_000));
-    expect(isGap(run.field("form-3468", "10.part6.32_total_energy_credit"))).toBe(false);
-    expect(typeof run.value("form-3468", "10.part6.32_total_energy_credit")).toBe("number");
+  it("a basis stated after the section 179 deduction is not cut twice; no deduction leaves it whole", () => {
+    const stated = evaluate(withSolarAsset(60_000, 60_000));
+    expect(stated.value("form-3468", "4.part6.3a_basis_solar_property")).toBe(60_000);
+    expect(stated.value("form-3468", "10.part6.32_total_energy_credit")).toBe(34_500);
+    const none = evaluate(withSolarAsset(0, 120_000));
+    expect(none.value("form-3468", "10.part6.32_total_energy_credit")).toBe(69_000);
   });
 });
 
-describe("3468-F46: Part VI Section M clean hydrogen guards simultaneous Form 8933 credit at same facility", () => {
-  function hydrogenAt(overrides: Partial<InvestmentCreditPropertyFactValue["facility"]>) {
+describe("3468-F46: the section 48(a)(15) answer decides between Section M and Form 8933 at one facility", () => {
+  const H2_KEY = makeInvestmentCreditPropertyFactKey("h2-overlap");
+  function hydrogenAt(
+    overrides: Partial<InvestmentCreditPropertyFactValue["facility"]>,
+    section48a15Election?: boolean,
+  ) {
     const value: InvestmentCreditPropertyFactValue = {
       facility: {
         propertyType: "Clean hydrogen",
@@ -267,25 +278,53 @@ describe("3468-F46: Part VI Section M clean hydrogen guards simultaneous Form 89
       },
       credit: {
         part: "energy",
-        investment: { property: { section: "clean_hydrogen", basis: 100_000, tier: "d" } },
+        investment: {
+          property: { section: "clean_hydrogen", basis: 100_000, tier: "d", section48a15Election },
+        },
       },
       passive: false,
     };
-    return row(talene.facts[0]!, "other", makeInvestmentCreditPropertyFactKey("h2-overlap"), value);
+    return row(talene.facts[0]!, "other", H2_KEY, value);
   }
+  const sameAddress = { address: `  ${dacFacility.address!.toUpperCase()}  ` };
+  const LINE_6 = "3.part3.6_subtract_5d_from_4";
 
-  it("same-address Form 3468 Section M facility makes Form 8933 line 6/9 and Form 3800 line 1x gaps", () => {
-    const h2 = hydrogenAt({ address: `  ${dacFacility.address!.toUpperCase()}  ` });
-    const run = evaluate([...talene.facts, h2], talene.decisions);
-    expect(isGap(run.field("form-8933", "3.part3.6_subtract_5d_from_4"))).toBe(true);
-    expect(isGap(run.field("form-8933", "3.part3.9_add_lines_6_7f_8"))).toBe(true);
-    expect(isGap(run.field("form-3800", "2.part3.1x_form_8933_col_e"))).toBe(true);
+  it("yes: Section M stands at 6% of $100,000 and the facility's Form 8933 credit is $0", () => {
+    const run = evaluate([...talene.facts, hydrogenAt(sameAddress, true)], talene.decisions);
+    expect(run.value("form-8933", "3.part3.4_credit_before_reduction")).toBe(0);
+    expect(run.value("form-8933", LINE_6)).toBe(0);
+    expect(isGap(run.field("form-3800", "2.part3.1x_form_8933_col_e"))).toBe(false);
+    expect(run.value("form-3468", "10.part6.32_total_energy_credit")).toBe(6_000);
+    expect(run.missing("form-3468")).not.toContain(H2_KEY);
+    expect(run.missing("form-8933")).not.toContain(H2_KEY);
+  });
+
+  it("no: Section M files nothing for the facility and Form 8933 stands as without it", () => {
+    const alone = evaluate(talene.facts, talene.decisions);
+    const run = evaluate([...talene.facts, hydrogenAt(sameAddress, false)], talene.decisions);
+    const line6 = alone.value("form-8933", LINE_6);
+    expect(typeof line6).toBe("number");
+    expect(line6).toBeGreaterThan(0);
+    expect(run.value("form-8933", LINE_6)).toBe(line6);
+    expect(run.files("form-3468")).toBe(false);
+    expect(run.missing("form-8933")).not.toContain(H2_KEY);
+  });
+
+  it("missing: both forms wait on the property fact, with blank lines and no gap", () => {
+    const run = evaluate([...talene.facts, hydrogenAt(sameAddress)], talene.decisions);
+    expect(run.missing("form-3468")).toContain(H2_KEY);
+    expect(run.missing("form-8933")).toContain(H2_KEY);
+    expect(run.field("form-8933", LINE_6)).toMatchObject({ ok: false });
+    expect(isGap(run.field("form-8933", LINE_6))).toBe(false);
+    expect(isGap(run.field("form-3468", "10.part6.32_total_energy_credit"))).toBe(false);
   });
 
   it("distinct-address Form 3468 Section M facility leaves Form 8933 unaffected", () => {
+    // No shared facility: no answer is asked.
     const h2 = hydrogenAt({ address: "999 Other Road, Odessa, TX 79761" });
     const run = evaluate([...talene.facts, h2], talene.decisions);
     expect(isGap(run.field("form-8933", "3.part3.6_subtract_5d_from_4"))).toBe(false);
     expect(typeof run.value("form-8933", "3.part3.9_add_lines_6_7f_8")).toBe("number");
+    expect(run.missing("form-3468")).not.toContain(H2_KEY);
   });
 });

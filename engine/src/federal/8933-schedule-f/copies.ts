@@ -10,6 +10,8 @@
  */
 
 import type {
+  CarbonOxideDelivery,
+  CarbonOxideSiteOwner,
   CarbonOxideUtilizationFactValue,
   UtilizationSupplierCertification,
 } from "../../facts/index.js";
@@ -40,7 +42,6 @@ import {
   SUPPLIER_COLUMNS,
   supplierGridCells,
   totalRowKeys,
-  usedTotalKeys,
   type GridKeys,
 } from "../8933/supplierGrid.js";
 
@@ -58,8 +59,33 @@ export const SCHEDULE_F_GRID: GridKeys = {
 const PART_III_RECONCILIATION_GAP =
   "Schedule F Part III lines 11 to 13 must agree with the metric tons reported for this owner and supplier on Part I line 8 (irs-8933-schf-face-2025::sec::face-part-iii::b02).";
 
-const UTILIZED_EXCEEDS_DELIVERED_GAP =
-  "Utilized qualified carbon oxide (expressed as CO2e) cannot exceed the amount measured at the source of capture / delivered (26 CFR § 1.45Q-4(b)(2)).";
+/*
+ * DECISION (2026-12-11, by the author, 8933-schedule-f-1): the metric tons
+ * utilized (Part I line 8 columns (c), (e), (g), and Part III line 12) are at
+ * most the metric tons of the supplier's qualified carbon oxide delivered to
+ * the facility (columns (b), (d), (f), and Part III line 11).
+ * - "The amount of qualified carbon oxide utilized by you for purposes of the
+ *   credit can't exceed the amount of qualified carbon oxide measured at the
+ *   source of capture" (irs-8933-inst-2025::sec::specific-instructions::b02;
+ *   cfr-26-2025::sec::s1.45q-4::b).
+ * - Line 12 is the tons "utilized in your facility and determined by an LCA"
+ *   (irs-8933-schf-face-2025::sec::face-part-iii::b02); an LCA can find more
+ *   CO2e than the tons received.
+ * The schedule tells each supplier how much of its carbon oxide counts, and
+ * the only measure of that supplier's captured carbon oxide it holds is the
+ * tons delivered.
+ */
+const withinDelivered = (delivery: CarbonOxideDelivery): CarbonOxideDelivery => ({
+  delivered: delivery.delivered,
+  used: Math.min(delivery.used, delivery.delivered),
+});
+
+/* The owner rows with each supplier's tons utilized at most its tons delivered. */
+const ownersWithinDelivered = (owners: CarbonOxideSiteOwner[]): CarbonOxideSiteOwner[] =>
+  owners.map((owner) => ({
+    ...owner,
+    deliveries: owner.deliveries.map((delivery) => delivery && withinDelivered(delivery)),
+  }));
 
 const EIN_MISMATCH_KEYS = [
   "8_you_were_a_supplier",
@@ -121,25 +147,12 @@ function supplierCells(value: CarbonOxideUtilizationFactValue): { cells: Cells; 
   const grid = supplierGridCells(
     SCHEDULE_F_GRID,
     value.suppliers.map((each) => each.name),
-    value.owners,
+    ownersWithinDelivered(value.owners),
   );
   const facilityGap = utilizationFacilityGap(value);
-  const utilizedExceedsDelivered = value.owners.some((owner) =>
-    owner.deliveries.some(
-      (delivery) => delivery !== undefined && delivery.used > delivery.delivered,
-    ),
-  );
   if (facilityGap !== undefined) {
     for (const key of totalRowKeys(SCHEDULE_F_GRID)) {
       if (typeof grid[key] !== "object") grid[key] = unsupported(facilityGap);
-    }
-  } else if (utilizedExceedsDelivered) {
-    for (const key of usedTotalKeys(
-      SCHEDULE_F_GRID,
-      value.owners,
-      (delivery) => delivery.used > delivery.delivered,
-    )) {
-      if (typeof grid[key] !== "object") grid[key] = unsupported(UTILIZED_EXCEEDS_DELIVERED_GAP);
     }
   }
   const below = utilizationTonsBelowMinimum(value);
@@ -250,10 +263,9 @@ function supplierPartIII(
               ? gapCells(PART_III_TONS, unsupported(PART_III_RECONCILIATION_GAP))
               : {
                   [PART_III_TONS[0]!]: tonsText(certification.qualifiedReceived),
-                  [PART_III_TONS[1]!]:
-                    certification.qualifiedUtilized > certification.qualifiedReceived
-                      ? unsupported(UTILIZED_EXCEEDS_DELIVERED_GAP)
-                      : tonsText(certification.qualifiedUtilized),
+                  [PART_III_TONS[1]!]: tonsText(
+                    Math.min(certification.qualifiedUtilized, certification.qualifiedReceived),
+                  ),
                   [PART_III_TONS[2]!]: tonsText(certification.nonqualifiedUtilized),
                 }),
       };
