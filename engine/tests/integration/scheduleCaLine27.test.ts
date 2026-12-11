@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { evaluateScenario } from "../../src";
 import {
-  EDUCATOR_EXPENSE_KEYS,
   CA_HSA_EARNINGS_KEYS,
+  EDUCATOR_EXPENSE_KEYS,
   HSA_COVERAGE_KEYS,
   isW2FactKey,
   makeSocialSecurityFactKey,
