@@ -10,6 +10,7 @@ import { appStateRoute } from "./server/routes/appState";
 import { addAskTurnRoute, createAskRoute, getAskThreadRoute } from "./server/routes/ask";
 import { createFilingRoute } from "./server/routes/createFiling";
 import { deleteFilingRoute } from "./server/routes/deleteFiling";
+import { listPriorYearRunsRoute, startPriorYearIngestRoute } from "./server/routes/priorYear";
 import { retryReviewsRoute } from "./server/routes/retryReviews";
 import { sessionResetRoute } from "./server/routes/sessionReset";
 import { createStorage } from "./server/storage";
@@ -76,6 +77,8 @@ export const mastra = new Mastra({
       createAskRoute,
       addAskTurnRoute,
       getAskThreadRoute,
+      startPriorYearIngestRoute,
+      listPriorYearRunsRoute,
     ],
   },
 });

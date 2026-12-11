@@ -19,6 +19,7 @@ import { gamblingSkill } from "./gambling";
 import { investmentsSkill } from "./investments";
 import { mortgageCreditCertificateSkill } from "./mortgageCreditCertificate";
 import { otherIncomeSkill } from "./otherIncome";
+import { priorYearReturnSkill } from "./priorYearReturn";
 import { rentalSkill } from "./rental";
 import { savingsBondRecordSkill } from "./savingsBondRecord";
 import { scheduleK1Skill } from "./scheduleK1";
@@ -59,6 +60,7 @@ export const topicSkills = [
   investmentsSkill,
   otherIncomeSkill,
   creditQuestionsSkill,
+  priorYearReturnSkill,
 ];
 
 /* The skills, in the shape an agent's `skills` setting takes. */
