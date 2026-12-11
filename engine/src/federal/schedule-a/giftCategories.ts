@@ -92,6 +92,22 @@ function lineOf(gift: NoncashGiftFactValue, toFifty: boolean, capitalGain: boole
   return capitalGain ? "capitalGainOther" : "noncashOther";
 }
 
+/*
+ * The worksheet line one gift's deduction goes on, as sortGifts places it;
+ * undefined while its donee, deduction or gain is not known. Schedule CA (540)
+ * line 12 takes an FTB 3503 gift off this line (FTB 3503's resolver).
+ */
+export function giftLimitLineOf(
+  gift: NoncashGiftFactValue,
+  terms: GiftTerms,
+): keyof Sorted | undefined {
+  const toFifty = toFiftyPercentOrganization(gift, terms);
+  const deduction = giftDeduction(gift, terms);
+  if (toFifty === undefined || deduction === undefined) return undefined;
+  const capitalGain = deduction > 0 ? isCapitalGainAtFmv(gift, terms) : false;
+  return capitalGain === undefined ? undefined : lineOf(gift, toFifty, capitalGain);
+}
+
 interface SortedGifts {
   sorted: Sorted;
   gap?: string;

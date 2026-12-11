@@ -17,7 +17,7 @@ import { routedOnReturn } from "../passThrough/receipts.js";
 import type { RoutedEntity } from "../passThrough/routing.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { farmGrossReceipts, farmInterestOf } from "../schedule-f/interestLimit.js";
-import { cfcsWithInterest } from "./cfc.js";
+import { cfcsWithInterest, unstatedCfcKeys, type CfcForm8990 } from "./cfc.js";
 import {
   businessInterestFigures,
   largeBusinessKeys,
@@ -77,7 +77,7 @@ function fallbacks(
   figures: BusinessInterestFigures,
   businesses: Parameters<typeof largeBusinessKeys>[1],
   farms: Farm[],
-  cfcs: string[],
+  cfcs: ReadonlyArray<CfcForm8990>,
 ): MustFileFallback[] {
   const partnershipKeys = partnershipExcessKeys(figures);
   // A rental trade or business or a farm with interest, not stated to be outside the limit (8990-F1).
@@ -112,7 +112,7 @@ function fallbacks(
       triggeredByFactKeys: large,
     },
     {
-      // 8990-F4, last so that its rule names a form filed only for a CFC: line A is its gap.
+      // 8990-F4, last so that its rule names a form filed only for a CFC: each copy is a CFC's.
       rule: CFC_RULE,
       value: cfcs.length > 0,
       triggeredByFactKeys: [],
@@ -127,13 +127,18 @@ function missingAnswers(figures: BusinessInterestFigures): string[] {
   const basis = figures.scheduleA.flatMap(({ row }) =>
     row.basisHold?.kind === "waits" ? row.basisHold.factKeys : [],
   );
+  // The holding's Form 8990 answers that line 22 waits for (ownerItems.ts; 8990-F5, F21, F27).
+  const owner =
+    figures.partI?.kind === "waits" && figures.ownerItems.kind === "waits"
+      ? figures.ownerItems.factKeys
+      : [];
+  const holdings = [...new Set([...basis, ...owner])];
   // Whether a partnership with carried excess business interest expense is exempt this year (8990-F7).
   if (figures.scheduleA.some(({ row }) => row.exemptUnknown === true))
-    return [BUSINESS_INTEREST_LIMIT_KEY, ...basis];
-  if (basis.length > 0 && figures.partI?.kind !== "waits") return basis;
-  return figures.partI?.kind === "waits" && figures.partI.answer
-    ? [BUSINESS_INTEREST_LIMIT_KEY]
-    : [];
+    return [BUSINESS_INTEREST_LIMIT_KEY, ...holdings];
+  if (figures.partI?.kind === "waits" && figures.partI.answer)
+    return [BUSINESS_INTEREST_LIMIT_KEY, ...holdings];
+  return holdings;
 }
 
 const isIncome = (type: Parameters<typeof roleOf>[0]) => roleOf(type) === "income";
@@ -162,8 +167,14 @@ function passThroughOnReturn(routed: RoutedEntity[]): PassThroughOnReturn {
       lossItems: 0,
       gap: `A K-1 deduction (${deduction.label}) enters tentative taxable income only as far as it is deducted, which line 12 does not model.`,
     };
-  const amounts = items.filter((item) => isIncome(item.type)).map((item) => item.amount ?? 0);
-  const capital = items
+  // A trust's or an estate's items stay in tentative taxable income and in ATI (ownerItems.ts, 8990-1).
+  const fromPassThroughs = routed.flatMap((entry) =>
+    entry.kind === "routed" && entry.entity.form !== "1041" ? entry.allowed : [],
+  );
+  const amounts = fromPassThroughs
+    .filter((item) => isIncome(item.type))
+    .map((item) => item.amount ?? 0);
+  const capital = fromPassThroughs
     .filter((item) => CAPITAL_TYPES.includes(item.type))
     .map((item) => item.amount ?? 0);
   return {
@@ -184,12 +195,18 @@ export function resolve8990Info(inputs: ResolverInputs): Form8990FilingInfo {
     fallbacks: fallbacks(figures, businesses, farms, cfcs),
   });
   const files = resolution.value === true;
+  const own = files && !cfcOnly(resolution);
   const carryover = [CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm];
   return {
     mustFile: { "form-8990": resolution },
-    missingInputs: { "form-8990": files && !cfcOnly(resolution) ? missingAnswers(figures) : [] },
+    missingInputs: {
+      "form-8990": files ? [...(own ? missingAnswers(figures) : []), ...unstatedCfcKeys(cfcs)] : [],
+    },
     form8990: files ? figures : undefined,
     form8990Cfcs: files && cfcs.length > 0 ? cfcs : undefined,
+    form8990OwnFiles: files ? own : undefined,
+    // The engine evaluates copy 0 with this info: with no copy of the taxpayer's own, it is the first CFC's.
+    form8990CfcCopy: files && !own ? cfcs[0] : undefined,
     form8990PassThrough:
       files && figures.small === false ? passThroughOnReturn(routedOnReturn(inputs)) : undefined,
     form8990CapitalLossCarryover: carryover.some((key) => (inputs.factByKey.get(key) ?? 0) !== 0),

@@ -142,6 +142,15 @@ const isDigits = (part: string, length: number): boolean =>
   part.length === length && [...part].every((char) => char >= "0" && char <= "9");
 
 /* A fact's "MM/DD/YYYY" date as "YYYY-MM-DD", or undefined when it is not a calendar date. */
+/*
+ * A rate the taxpayer states for a day the tables do not hold, already printed
+ * as units of the currency per U.S. dollar (Form 8938's date-of-death rate,
+ * federal/8938/assetCurrency.ts).
+ */
+export function statedUnitsPerDollar(value: number): UnitsPerDollar {
+  return value as UnitsPerDollar;
+}
+
 export function isoDayOf(factDate: string | undefined): string | undefined {
   const [month, day, year, ...rest] = (factDate ?? "").trim().split("/");
   if (rest.length > 0 || !isDigits(month ?? "", 2) || !isDigits(day ?? "", 2)) return undefined;

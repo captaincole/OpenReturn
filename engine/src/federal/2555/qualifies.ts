@@ -8,7 +8,7 @@
  */
 
 import { isoDayOf } from "../../currency/rates.js";
-import type { ForeignEarnedIncomeFactValue } from "../../facts/index.js";
+import type { ForeignEarnedIncomeFactValue, PhysicalPresence } from "../../facts/index.js";
 import {
   coversWholeYear,
   foreignTaxHomeIntervals,
@@ -34,10 +34,8 @@ export type Qualification =
 
 const BOTH_TESTS =
   "The answers name both tests: complete either Part II or Part III of Form 2555, but not both (irs-2555-inst-2025::sec::line-9::b01).";
-const NON_US_CITIZEN_BONA_FIDE =
-  "Line 7 does not name United States citizenship: under IRC section 911(d)(1)(A) and Form 2555 Part II instructions (irs-2555-inst-2025::sec::part-ii-taxpayers-qualifying-under::b01), only U.S. citizens and resident aliens who are citizens or nationals of U.S. income tax treaty countries (Rev. Rul. 91-58) may use the bona fide residence test, and bilateral treaty eligibility is not in the engine.";
-const CUBA_TRAVEL_RESTRICTIONS =
-  "The Form 2555 facts name Cuba: under IRC section 911(d)(8) and Form 2555 instructions (irs-2555-inst-2025::sec::travel-to-cuba::b01), time spent and income or housing expenses in Cuba in violation of OFAC travel restrictions (31 CFR Part 515) are disallowed, and OFAC compliance and Cuba-period exclusion splits are not modeled in the engine.";
+const CUBA_INCOME_GAP =
+  "The time in Cuba was in violation of U.S. travel restrictions: income earned in Cuba isn't foreign earned income and housing expenses there aren't qualified housing expenses (IRC section 911(d)(8); irs-2555-inst-2025::sec::travel-to-cuba::b01), and the Form 2555 answers do not split the income or the housing expenses by country.";
 const REVOCATION_YEAR_UNCONFIRMED =
   "Line 6d reports a prior revocation without an identifiable tax year: under IRC section 911(e)(2) (irs-2555-inst-2025::sec::choosing-the-exclusion-s::b02), re-election is barred for the next 5 tax years without IRS consent.";
 const REVOCATION_CONSENT_UNCONFIRMED =
@@ -48,6 +46,49 @@ function hasCubaLocation(value: ForeignEarnedIncomeFactValue): boolean {
   if (value.taxHomes.some((home) => isCubaLocation(home.location))) return true;
   if (isCubaLocation(value.physicalPresence?.principalCountry)) return true;
   return (value.physicalPresence?.stays ?? []).some((stay) => isCubaLocation(stay.country));
+}
+
+/* Full days abroad with a foreign tax home, with every stay in Cuba left out (IRC section 911(d)(8)). */
+function fullDaysOutsideCuba(presence: PhysicalPresence, intervals: readonly DateInterval[]) {
+  const stays = presence.stays ?? [];
+  if (stays.length === 0) {
+    return isCubaLocation(presence.principalCountry)
+      ? 0
+      : fullDaysAbroadWithTaxHome(presence, intervals);
+  }
+  const outside = stays.filter((stay) => !isCubaLocation(stay.country));
+  return outside.length === 0
+    ? 0
+    : fullDaysAbroadWithTaxHome({ ...presence, stays: outside }, intervals);
+}
+
+/*
+ * Time in Cuba (IRC section 911(d)(8)): "if you were in Cuba in violation of
+ * U.S. travel restrictions ... Any time spent in Cuba can't be counted in
+ * determining if you qualify ... Any income earned in Cuba isn't considered
+ * foreign earned income" (irs-2555-inst-2025::sec::travel-to-cuba::b01). Lawful
+ * time changes nothing. In violation, the physical presence test counts its
+ * days without the stays in Cuba, and a person who then falls short does not
+ * qualify; one who still qualifies, or who claims bona fide residence, needs
+ * the income earned in Cuba apart, which no answer gives (CUBA_INCOME_GAP).
+ */
+function cubaCheck(
+  value: ForeignEarnedIncomeFactValue,
+  intervals: readonly DateInterval[],
+): Qualification | string | undefined {
+  if (!hasCubaLocation(value)) return undefined;
+  if (value.cubaTravelViolation === undefined) {
+    return { waiting: "whether the time in Cuba was in violation of U.S. travel restrictions" };
+  }
+  if (!value.cubaTravelViolation) return undefined;
+  const presence = value.physicalPresence;
+  if (presence && fullDaysOutsideCuba(presence, intervals) < PHYSICAL_PRESENCE_DAYS) {
+    return {
+      qualifies: false,
+      why: "fewer than 330 full days in a foreign country once the time in Cuba is left out (IRC section 911(d)(8))",
+    };
+  }
+  return CUBA_INCOME_GAP;
 }
 
 function revocationYearOf(value: ForeignEarnedIncomeFactValue): number | undefined {
@@ -119,8 +160,19 @@ function bonaFide(
       why: "foreign tax home was not maintained throughout the period of bona fide residence (26 CFR section 1.911-2(a)(1)(i))",
     };
   }
+  // "A U.S. resident alien who is a citizen or national of a country with which the United States has an income tax treaty in effect" (part-ii-taxpayers-qualifying-under::b01).
   if (!isUnitedStatesCitizenship(value.citizenship)) {
-    return NON_US_CITIZEN_BONA_FIDE;
+    if (value.treatyCountryNational === undefined) {
+      return {
+        waiting: "whether the person is a citizen or national of a U.S. income tax treaty country",
+      };
+    }
+    if (!value.treatyCountryNational) {
+      return {
+        qualifies: false,
+        why: "not a U.S. citizen nor a citizen or national of a country with a U.S. income tax treaty in effect: the bona fide residence test is not open (irs-2555-inst-2025::sec::part-ii-taxpayers-qualifying-under::b01)",
+      };
+    }
   }
   return { qualifies: true, test: "bona_fide_residence" };
 }
@@ -151,7 +203,6 @@ export function qualification(value: ForeignEarnedIncomeFactValue): Qualificatio
   if (!value.bonaFideResidence && !value.physicalPresence) {
     return { waiting: "which test the taxpayer meets (Part II or Part III)" };
   }
-  if (hasCubaLocation(value)) return CUBA_TRAVEL_RESTRICTIONS;
   const revoked = revocationCheck(value);
   if (revoked !== undefined) return revoked;
   const days = qualifyingDays(value);
@@ -164,6 +215,8 @@ export function qualification(value: ForeignEarnedIncomeFactValue): Qualificatio
       why: "no tax home in a foreign country (26 CFR section 1.911-2(a)(1))",
     };
   }
+  const cuba = cubaCheck(value, taxHomes.intervals);
+  if (cuba !== undefined) return cuba;
   const result = value.bonaFideResidence
     ? bonaFide(value, taxHomes.intervals)
     : physicalPresence(value, taxHomes.intervals);

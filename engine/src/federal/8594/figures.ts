@@ -233,7 +233,7 @@ export function withAssetAcquisitions<T extends { key: string; value: BusinessFa
  * disposition (1.338-7(e), Example 1: a capital loss for stock sold).
  * Classes IV to VII are LATER_CHANGE_GAP on the business's line 13.
  */
-function purchaserDisposedChange(statement: Form8594Statement): boolean {
+export function purchaserDisposedChange(statement: Form8594Statement): boolean {
   const { fact } = statement;
   const amounts = statement.supplemental?.classChange;
   return (
@@ -243,6 +243,18 @@ function purchaserDisposedChange(statement: Form8594Statement): boolean {
     anyIn(amounts, ["II", "III"]) &&
     fact.supplemental?.disposedBeforeChange === true
   );
+}
+
+/*
+ * Such a change is on the return when the facts the statement names report it
+ * (disposedChangeReportedIn): each asset's part goes on the line of that
+ * asset's earlier disposition, with its character, which only the taxpayer's
+ * records hold. Until every named fact exists, Form 4797 carries the gap.
+ */
+function disposedChangeUnreported(statement: Form8594Statement, keys: Set<string>): boolean {
+  if (!purchaserDisposedChange(statement)) return false;
+  const named = statement.fact.supplemental?.disposedChangeReportedIn ?? [];
+  return named.length === 0 || named.some((key) => !keys.has(key));
 }
 
 function sellerSold(statement: Form8594Statement): boolean {
@@ -264,10 +276,11 @@ const partyNames = (statements: Form8594Statement[]) =>
 export function sellerSaleGap(facts: ReadonlyArray<FactRow>) {
   const statements = form8594Statements(facts).statements;
   const sold = statements.filter(sellerSold);
-  const disposed = statements.filter(purchaserDisposedChange);
+  const factKeys = new Set(facts.map((row) => row.key));
+  const disposed = statements.filter((statement) => disposedChangeUnreported(statement, factKeys));
   if (sold.length === 0 && disposed.length === 0) return undefined;
   const sellerGap = `Form 8594 (the seller): the allocation is the amount realized for each asset of the business sold (irs-8594-inst-2025::sec::when-to-file::b07), reported asset by asset on Form 4797, Form 8949 or Schedule C, and the engine does not carry a class total to them (${partyNames(sold)}).`;
-  const purchaserGap = `Form 8594 Part III (the purchaser): the Class II or III change reaches an asset disposed of before it, so its part is a 2025 gain, loss or income item whose character follows the earlier disposition (irs-8594-inst-2025::sec::when-to-file::b10, ::b11; 26 CFR 1.338-7(d)), and the engine does not figure it (${partyNames(disposed)}).`;
+  const purchaserGap = `Form 8594 Part III (the purchaser): the Class II or III change reaches an asset disposed of before it, so its part is a 2025 gain, loss or income item whose character follows the earlier disposition (irs-8594-inst-2025::sec::when-to-file::b10, ::b11; 26 CFR 1.338-7(d)), and no fact named by the statement reports it on the line of that disposition yet (${partyNames(disposed)}).`;
   return {
     keys: [...sold, ...disposed].map((statement) => statement.key),
     gap: sold.length > 0 ? sellerGap : purchaserGap,

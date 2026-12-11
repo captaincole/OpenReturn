@@ -14,6 +14,7 @@ import {
 } from "../../facts/kinds/businessInterestLimit.js";
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
+import { isPartnershipK1Form } from "../../facts/kinds/scheduleK1.js";
 import { roundDollars, sum } from "../../money.js";
 import { passThroughEntitiesOnReturn, type PassThroughEntity } from "../passThrough/items.js";
 import { isPortfolio, roleOf } from "../passThrough/itemTypes.js";
@@ -31,15 +32,16 @@ import {
 } from "../rentals/interestLimit.js";
 import { farmInterestOf } from "../schedule-f/interestLimit.js";
 import { type BusinessPart } from "./ati.js";
-import { basisHoldOf } from "./basisLimit.js";
+import { basisLimitOf, negativeExpenseCarriedIn } from "./basisLimit.js";
 import {
   GROSS_RECEIPTS_TEST_2025,
   isSmallBusinessTaxpayer,
+  partnershipRow,
   type DisallowedSplit,
   type LimitLines,
   type PartnershipRow,
 } from "./lines.js";
-import { ownerItemsGap } from "./ownerItems.js";
+import { ownerItemsOf, type OwnerItems } from "./ownerItems.js";
 import { partIOf, type Activities } from "./partI.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -81,8 +83,8 @@ export interface BusinessInterestFigures {
   scheduleB: Array<ScheduleEntry<SCorporationRow>>;
   /* K-1s whose section 163(j) box is printed STMT: their amounts are not known. */
   statementOnlyKeys: string[];
-  /* A K-1 item of the owner's own that line 22 cannot take (ownerItems.ts). */
-  ownerItemsGap?: string;
+  /* The K-1 items of the owner's own in line 22, and lines 13 and 20 (ownerItems.ts). */
+  ownerItems: OwnerItems;
   /* Each business with interest on line 16a or 16b, before the limit. */
   businessesWithInterest: string[];
   /* Each rental that may be a trade or business, and each farm, with interest (Schedule E lines 12 and 13, Schedule F lines 21a and 21b). */
@@ -117,13 +119,49 @@ const entry = <Row>(entity: PassThroughEntity, row: Row): ScheduleEntry<Row> => 
   row,
 });
 
+/* A partnership whose only section 163(j) amount is negative section 163(j) expense carried in (8990-F30). */
+function carriedOnlyRow(entity: PassThroughEntity): PartnershipRow | undefined {
+  if (!isPartnershipK1Form(entity.form) || negativeExpenseCarriedIn(entity) <= 0) return undefined;
+  return partnershipRow({
+    currentExcessExpense: 0,
+    priorCarryforward: 0,
+    excessTaxableIncome: 0,
+    excessInterestIncome: 0,
+    disposedOfEntirely: entity.holding?.disposedOfEntirely === true,
+  });
+}
+
+/*
+ * Columns (c) and (d) after the partner's basis (basisLimit.ts, 8990-F30):
+ * this year's amount the basis covers, and the carried negative section
+ * 163(j) expense it now covers; or the row waits for the basis, or is a gap.
+ */
+function withBasisLimit(entity: PassThroughEntity, row: PartnershipRow): PartnershipRow {
+  const limit = basisLimitOf(entity, row.currentExcessExpense);
+  if (limit === undefined) return row;
+  if ("kind" in limit) return { ...row, basisHold: limit };
+  const figured = partnershipRow({
+    currentExcessExpense: limit.currentAllowed,
+    priorCarryforward: sum(row.priorCarryforward, limit.carriedFreed),
+    excessTaxableIncome: row.excessTaxableIncome,
+    excessInterestIncome: row.excessInterestIncome,
+    partnershipExempt: row.partnershipExempt,
+    disposedOfEntirely: row.disposedOfEntirely,
+  });
+  const thisYear = row.currentExcessExpense - limit.currentAllowed;
+  if (thisYear === 0 && limit.carriedFreed === 0 && limit.suspended === 0) return row;
+  return {
+    ...row,
+    ...figured,
+    negativeExpense: { thisYear, freed: limit.carriedFreed, suspended: limit.suspended },
+  };
+}
+
 function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const { entities } = passThroughEntitiesOnReturn(facts, joint);
   const scheduleA = entities.flatMap((entity) => {
-    const row = partnershipRowOf(entity);
-    if (row === undefined) return [];
-    const basisHold = basisHoldOf(entity, row.currentExcessExpense);
-    return [entry(entity, basisHold === undefined ? row : { ...row, basisHold })];
+    const row = partnershipRowOf(entity) ?? carriedOnlyRow(entity);
+    return row === undefined ? [] : [entry(entity, withBasisLimit(entity, row))];
   });
   const scheduleB = entities.flatMap((entity) => {
     const row = sCorporationRowOf(entity);
@@ -142,7 +180,7 @@ function schedules(facts: ReadonlyArray<FactRow>, joint: boolean) {
     scheduleB,
     statementOnlyKeys: entities.filter(section163jStatementOnly).map((entity) => entity.key),
     businessK1s,
-    ownerItemsGap: ownerItemsGap(entities),
+    ownerItems: ownerItemsOf(entities),
   };
 }
 
@@ -228,7 +266,7 @@ export function businessInterestFigures(
     scheduleA: k1.scheduleA,
     scheduleB: k1.scheduleB,
     statementOnlyKeys: k1.statementOnlyKeys,
-    ownerItemsGap: k1.ownerItemsGap,
+    ownerItems: k1.ownerItems,
     businessesWithInterest: limited
       .filter((business) => interestOf(business.value) > 0)
       .map((business) => business.key),

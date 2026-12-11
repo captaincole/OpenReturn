@@ -1,4 +1,7 @@
-import type { CaResearchCreditMethod } from "../../../facts/index.js";
+import type {
+  CaResearchCreditMethod,
+  CaResearchSeparateReturnShare,
+} from "../../../facts/index.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { RegularCreditLines, SimplifiedCreditLines } from "./lines.js";
 
@@ -52,6 +55,12 @@ export interface CaResearchInputs {
   passiveRows: CaResearchPassiveRow[];
   /* Line 37's own part: last year's non-passive carryover; undefined while it waits. */
   carryover?: number;
+  /*
+   * The part of the year's credit this return takes: "not_separate" on any
+   * return but a separate one; on a separate one the stated share
+   * (separateReturn.ts), undefined while it waits.
+   */
+  separateShare?: CaResearchSeparateReturnShare | "not_separate";
 }
 
 /*

@@ -5,7 +5,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { BusinessFactValue, HomeOfficeSimplified } from "../../../../src/facts/index.js";
+import {
+  simplifiedHomeAnswerOpen,
+  withSimplifiedHomeElection,
+  type BusinessFactValue,
+  type HomeOfficeSimplified,
+} from "../../../../src/facts/index.js";
 import {
   homeOfficeExpenses,
   homeOfficeGap,
@@ -58,31 +63,69 @@ describe("line 30, a daycare area not used exclusively (schedule-c-F21)", () => 
 });
 
 describe("line 30, one owner's offices by both methods (schedule-c-F20)", () => {
-  const simplified = business({ homeOffice: office({ businessSquareFeet: 200 }) });
-  const actual = business({
-    activity: "tutoring",
-    homeOfficeActual: {
-      businessSquareFeet: 200,
-      homeSquareFeet: 1000,
-      allGrossIncomeFromHome: true,
-      ownsHome: false,
-      indirect: { rent: 24000 },
-    },
-  });
-  const onReturn = [simplified, actual];
+  const simplified = business({ homeOffice: office({ businessSquareFeet: 100 }) });
+  const actualOffice = (inSimplifiedMethodHome?: boolean) =>
+    business({
+      activity: "tutoring",
+      homeOfficeActual: {
+        businessSquareFeet: 150,
+        homeSquareFeet: 1000,
+        allGrossIncomeFromHome: true,
+        inSimplifiedMethodHome,
+        ownsHome: false,
+        indirect: { rent: 24000 },
+      },
+    });
 
-  it("is a gap on both businesses, and their line 31 is blank", () => {
-    expect(homeOfficeGap(simplified, onReturn)).toBe("mixedMethods");
-    expect(homeOfficeGap(actual, onReturn)).toBe("mixedMethods");
+  it("waits on both businesses while the Form 8829 office has not said which home it is in", () => {
+    const actual = actualOffice();
+    const onReturn = [simplified, actual];
+    expect(simplifiedHomeAnswerOpen(actual, onReturn)).toBe(true);
+    expect(simplifiedHomeAnswerOpen(simplified, onReturn)).toBe(false);
+    expect(homeOfficeGap(simplified, onReturn)).toBeUndefined();
+    expect(homeOfficeGap(actual, onReturn)).toBeUndefined();
     expect(homeOfficeExpenses(simplified, onReturn)).toBeUndefined();
     expect(homeOfficeExpenses(actual, onReturn)).toBeUndefined();
     expect(netProfit(actual, onReturn)).toBeUndefined();
   });
 
-  it("is no gap when the businesses have different owners", () => {
-    const spouses = [simplified, { ...actual, owner: "spouse" as const }];
+  it("keeps Form 8829 for an office in another home: $500 and $3,600", () => {
+    // 100 × $5 = $500; Form 8829: 150 / 1,000 = 15% of $24,000 rent = $3,600.
+    const actual = actualOffice(false);
+    const onReturn = withSimplifiedHomeElection([{ value: simplified }, { value: actual }]).map(
+      (entry) => entry.value,
+    );
+    expect(onReturn[1]?.homeOfficeActual).toBeDefined();
+    expect(homeOfficeExpenses(onReturn[0]!, onReturn)).toBe(500);
+    expect(homeOfficeExpenses(onReturn[1]!, onReturn)).toBe(3600);
+  });
+
+  it("moves an office in the same home to the simplified method: $500 and $750", () => {
+    // One election for the home (line-30::b03): 100 × $5 and 150 × $5, 250 square feet in all.
+    const onReturn = withSimplifiedHomeElection([
+      { value: simplified },
+      { value: actualOffice(true) },
+    ]).map((entry) => entry.value);
+    expect(onReturn[1]?.homeOfficeActual).toBeUndefined();
+    expect(onReturn[1]?.homeOffice?.sameAreaAllYear).toBe(true);
+    expect(homeOfficeExpenses(onReturn[0]!, onReturn)).toBe(500);
+    expect(homeOfficeExpenses(onReturn[1]!, onReturn)).toBe(750);
+  });
+
+  it("asks the owner's allocation when the offices of one home total more than 300 square feet", () => {
+    const large = business({ homeOffice: office({ businessSquareFeet: 200 }) });
+    const onReturn = withSimplifiedHomeElection([
+      { value: large },
+      { value: actualOffice(true) },
+    ]).map((entry) => entry.value);
+    expect(homeOfficeGap(onReturn[1]!, onReturn)).toBe("areaAllocation");
+  });
+
+  it("is no question when the businesses have different owners", () => {
+    const spouses = [simplified, { ...actualOffice(), owner: "spouse" as const }];
+    expect(simplifiedHomeAnswerOpen(spouses[1]!, spouses)).toBe(false);
     expect(homeOfficeGap(simplified, spouses)).toBeUndefined();
-    expect(homeOfficeExpenses(simplified, spouses)).toBe(1000);
+    expect(homeOfficeExpenses(simplified, spouses)).toBe(500);
   });
 });
 

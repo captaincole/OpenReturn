@@ -8,7 +8,9 @@
 import { describe, expect, it } from "vitest";
 import {
   makeBusinessFactKey,
+  makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makeTrustK1FactKey,
   type BusinessFactValue,
   type PartnershipK1FactValue,
 } from "../../../../src/facts/index.js";
@@ -96,5 +98,32 @@ describe("8990-F22: a K-1 capital loss limited on Form 1040 line 7a", () => {
     expect(gap("form-8990", LINE[12])).toContain("capital loss");
     expect(gap("form-8990", LINE[7])).toContain("capital loss");
     expect(value("form-8990", LINE[22])).toBeGreaterThan(0);
+  });
+});
+
+describe("8990-F27: a trust's items stay in tentative taxable income, not on lines 12 and 19", () => {
+  // DECISION 8990-1: a beneficiary's ATI holds the trust's business income (cfr-26-2025::sec::s1.163(j)-2::f).
+  it("adds the business income to line 22 and the trust's interest to line 17", () => {
+    const base = evaluate(delana.facts, delana);
+    const trust = factRow("k1", makeTrustK1FactKey("caprock-trust"), {
+      form: "1041",
+      entityName: "Caprock Family Trust",
+      entityEin: "00-0008994",
+      isEstate: false,
+      boxes: [
+        { box: "1", amount: 2_000 },
+        { box: "6", amount: 10_000 },
+      ],
+    });
+    const holding = factRow("k1", makeK1HoldingFactKey("caprock-trust"), {
+      materiallyParticipated: true,
+      section163j: { trustIncomeForInterest: 0 },
+    });
+    const { value } = evaluate([...delana.facts, trust, holding], delana);
+    const before = (line: keyof typeof LINE) =>
+      (base.value("form-8990", LINE[line]) as number) ?? 0;
+    expect(value("form-8990", LINE[22])).toBe(before(22) + 10_000);
+    expect(value("form-8990", LINE[19]) ?? 0).toBe(before(19));
+    expect(value("form-8990", LINE[17])).toBe(before(17) + 2_000);
   });
 });

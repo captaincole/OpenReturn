@@ -5,6 +5,7 @@ import {
   getClaimedDependentFacts,
   getMarketplaceCoverageFacts,
   isW2FactKey,
+  readQsehraMonths,
   rowShowsCoverage,
   type MarketplaceCoverageAmounts,
   type MarketplaceCoverageFactValue,
@@ -203,6 +204,10 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
   ]);
   const files = resolution.value === true;
   const mfs = status === "married_filing_separately";
+  // Column (e) with a QSEHRA needs its months and amounts (qsehra.ts).
+  const hasQsehra = hasQsehraBenefit(inputs);
+  const qsehraMonths = readQsehraMonths(inputs.factByKey.get(PREMIUM_TAX_CREDIT_KEYS.qsehra));
+  const asksQsehra = takesPtc && hasQsehra;
   return {
     mustFile: { "form-8962": resolution },
     missingInputs: {
@@ -211,6 +216,7 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
             [PREMIUM_TAX_CREDIT_KEYS.allocatesPolicyOrMarriageCalc]: allocates,
             ...(mfs ? { [PREMIUM_TAX_CREDIT_KEYS.mfsException]: mfsException } : {}),
             ...(asksEventDate ? { [PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate]: eventDate } : {}),
+            ...(asksQsehra ? { [PREMIUM_TAX_CREDIT_KEYS.qsehra]: qsehraMonths } : {}),
           })
         : [],
     },
@@ -231,7 +237,8 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
     ptcEnrolledOnEventDate: typeof eventDate === "boolean" ? eventDate : undefined,
     applicableSlcspMonthly: slcspOverride,
     ptcPovertyLineState: povertyLineState,
-    hasQsehra: hasQsehraBenefit(inputs),
+    hasQsehra,
+    qsehraMonths,
     claimableTaxpayer,
     claimableSpouse,
     // Line 1, the tax family: a child released to the other parent on Form 8332 is not claimed.

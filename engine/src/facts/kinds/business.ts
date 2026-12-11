@@ -19,6 +19,7 @@ import {
   type HomeOfficeAnswers,
 } from "./homeOffice.js";
 import { withSection280E } from "./section280E.js";
+import { withSimplifiedHomeElection } from "./simplifiedHomeElection.js";
 import { withStatutoryEmployees } from "./statutoryEmployee.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -415,8 +416,11 @@ export function statedBusinessesOnReturn(
 } {
   // A statutory employee's W-2 is a business of its own (statutoryEmployee.ts).
   const stated = withStatutoryEmployees(readBusinessFacts(facts), facts, joint);
-  // The business that earns FTB 3820's credit is subject to IRC 280E (section280E.ts).
-  const businesses = withSection280E(stated.businesses, facts);
+  /*
+   * The business that earns FTB 3820's credit is subject to IRC 280E (section280E.ts).
+   * A Form 8829 office in the owner's simplified home takes the simplified method (simplifiedHomeElection.ts).
+   */
+  const businesses = withSimplifiedHomeElection(withSection280E(stated.businesses, facts));
   const { malformedKeys } = stated;
   const offReturn = (business: { value: BusinessFactValue }) =>
     !joint && ownerOf(business.value) === "spouse";

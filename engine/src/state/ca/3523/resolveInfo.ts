@@ -15,6 +15,7 @@ import type {
   Form3523FilingInfo,
 } from "./filingInfo.js";
 import { RESEARCH_CREDIT_CODE } from "./lines.js";
+import { separateReturnShareOf } from "./separateReturn.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3523";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
@@ -107,8 +108,17 @@ function missingOf(research: CaResearchInputs): string[] {
       .filter((row) => row.attributableTaxableIncome === undefined)
       .map((row) => row.factKey),
     ...(research.carryover === undefined ? [CA_RESEARCH_CREDIT_KEYS.carryover] : []),
+    ...(research.separateShare === undefined && hasYearCredit(research)
+      ? [CA_RESEARCH_CREDIT_KEYS.separateReturnShare]
+      : []),
   ];
 }
+
+/* A credit of the year: own research, a K-1 credit or a current passive credit (not only a carryover). */
+const hasYearCredit = (research: CaResearchInputs) =>
+  research.own !== undefined ||
+  research.passThroughRows.length > 0 ||
+  research.passiveRows.some((row) => row.current);
 
 /*
  * Who files: "Use form FTB 3523 to compute and claim the research credit for
@@ -146,6 +156,7 @@ export function resolve3523Info(inputs: ResolverInputs): Form3523FilingInfo {
     passThroughRows: passThroughRowsOf(inputs),
     passiveRows: passive,
     carryover: finite(num(inputs, CA_RESEARCH_CREDIT_KEYS.carryover)),
+    separateShare: separateReturnShareOf(inputs),
   };
   return {
     mustFile: { "form-3523": resolution },
