@@ -15,6 +15,7 @@ import { netProfit } from "../schedule-c/lines.js";
 import { netIncomeOrLoss } from "../schedule-e/lines.js";
 import { farmNetProfitAmount } from "../schedule-f/lines.js";
 import type { OtherBusinessLosses } from "./excessBusinessLoss.js";
+import { withForeign1099Overlap } from "./foreign1099Overlap.js";
 import { otherPassiveActivitiesOf } from "./form8582Rows.js";
 import {
   passThroughEntitiesOnReturn,
@@ -164,9 +165,22 @@ export function routedOnReturn(inputs: ResolverInputs): RoutedEntity[] {
   return routeEntities(entitiesOnReturn(inputs), limitContextOf(inputs));
 }
 
+/*
+ * What one route receives on this return, from the K-1s already routed. A
+ * foreign partnership's portfolio items wait, or are a gap, while a Form 1099
+ * may report them too (foreign1099Overlap.ts).
+ */
+export function receivedOnReturnAt(
+  inputs: ResolverInputs,
+  routed: ReadonlyArray<RoutedEntity>,
+  route: Route,
+): Receipt {
+  return withForeign1099Overlap(inputs, routed, route, receivedAt(routed, route));
+}
+
 /* What one route receives on this return. */
 export function receivedOnReturn(inputs: ResolverInputs, route: Route): Receipt {
-  return receivedAt(routedOnReturn(inputs), route);
+  return receivedOnReturnAt(inputs, routedOnReturn(inputs), route);
 }
 
 /* The items of every K-1 on this return for one route, before the limits: a bound's input. */

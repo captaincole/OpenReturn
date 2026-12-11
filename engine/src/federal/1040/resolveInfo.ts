@@ -1,4 +1,5 @@
 import {
+  FOREIGN_PARTNERSHIP_1099_OVERLAP_KEY,
   getGamblingWinningsFacts,
   getGovernmentPaymentsFacts,
   getNonemployeeCompensationFacts,
@@ -24,7 +25,8 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { hohChildNotDependent } from "../8332/headOfHousehold.js";
-import { receivedAt, routedOnReturn } from "../passThrough/receipts.js";
+import { foreign1099OverlapAsked } from "../passThrough/foreign1099Overlap.js";
+import { receivedAt, receivedOnReturnAt, routedOnReturn } from "../passThrough/receipts.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
 import { eicQuestions, resolveEicLineInfo } from "../schedule-eic/eicAnswers.js";
@@ -46,9 +48,10 @@ function resolvePassThroughSlots(inputs: ResolverInputs): Form1040FilingInfo {
   const routed = routedOnReturn(inputs);
   if (routed.length === 0) return {};
   return {
-    passThroughInterest: receivedAt(routed, "interest_list"),
-    passThroughOrdinaryDividends: receivedAt(routed, "dividend_list"),
-    passThroughQualifiedDividends: receivedAt(routed, "qualified_dividends"),
+    // A foreign partnership's items wait while a Form 1099 may repeat them (foreign1099Overlap.ts).
+    passThroughInterest: receivedOnReturnAt(inputs, routed, "interest_list"),
+    passThroughOrdinaryDividends: receivedOnReturnAt(inputs, routed, "dividend_list"),
+    passThroughQualifiedDividends: receivedOnReturnAt(inputs, routed, "qualified_dividends"),
     passThroughTaxExemptInterest: receivedAt(routed, "form_1040_line_2a"),
   };
 }
@@ -187,6 +190,14 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
         ...hohChild.question,
         // Line 1a: a W-2 with box 11 (wageLines.ts).
         ...line1aQuestions(inputs),
+        // Lines 2b, 3a and 3b: a Form 1099 may repeat a foreign partnership's K-1 (foreign1099Overlap.ts).
+        ...(foreign1099OverlapAsked(inputs, routedOnReturn(inputs))
+          ? {
+              [FOREIGN_PARTNERSHIP_1099_OVERLAP_KEY]: factByKey.get(
+                FOREIGN_PARTNERSHIP_1099_OVERLAP_KEY,
+              ),
+            }
+          : {}),
         // Line 36 and line 1i (answers.ts).
         ...askedAnswers(answers, refundFullOverpaymentFederal),
       }),
