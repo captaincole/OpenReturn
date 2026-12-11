@@ -11,6 +11,7 @@ import { z } from "zod";
 import type { Scope } from "../db/appDb";
 import { loadAndEvaluateScenario } from "../loadScenario";
 import { cadeRequestContextSchema } from "../server/requestContext";
+import { attachmentForCade } from "./attachments";
 import { requireUserContext } from "./userContext";
 
 type EvaluatedFormSummary = {
@@ -86,6 +87,8 @@ export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
       sourceNote,
     })),
     readyToFile: readyToFile(pending),
+    /* The documents the return must include; the model never sees a document id. */
+    attachments: scenario.attachments.map(attachmentForCade),
     /*
      * Null while a decision or fact is pending: a missing input gives a wrong but
      * plausible number. Assumptions do not null it: their numbers are the taxpayer's.
@@ -149,6 +152,21 @@ export function numericField(fields: readonly BaseFormField[], fieldId: string):
   return typeof value === "number" ? value : null;
 }
 
+const attachmentsField = z
+  .array(
+    z.object({
+      key: z.string(),
+      formId: z.string(),
+      title: z.string(),
+      about: z.string().nullable(),
+      kind: z.enum(["taxpayer_statement", "from_another_person"]),
+      supplied: z.boolean(),
+    }),
+  )
+  .describe(
+    "Documents the return must include that are not tax forms. Each one with supplied false is a document the return must include and does not have yet: its key is also in pendingFacts. Ask for it with request-document-upload, with the key as documentType and the title in the card title. After the taxpayer uploads it, call attach-document with the key; never record it with record-tax-facts. kind taxpayer_statement is a statement the taxpayer writes; kind from_another_person is a document another person signed (an appraiser, for example). about names the business or the item it is for.",
+  );
+
 const moneyLine = z
   .number()
   .nullable()
@@ -158,7 +176,7 @@ export const getCaseState = createTool({
   id: "get-case-state",
   requestContextSchema: cadeRequestContextSchema,
   description:
-    "Returns live case state: per-form summaries (must-file + line count + blockers), aggregated pending decisions and missing facts across all forms, the assumptions the return rests on, whether it is ready to file, and money convenience fields (wages, AGI, tax, withholding, refund/owed). Call at the start of every turn to know what's required, what's blocked, and what to ask next. The user is identified automatically — pass only the tax year.",
+    "Returns live case state: per-form summaries (must-file + line count + blockers), aggregated pending decisions and missing facts across all forms, the assumptions the return rests on, the documents the return must include (attachments), whether it is ready to file, and money convenience fields (wages, AGI, tax, withholding, refund/owed). Call at the start of every turn to know what's required, what's blocked, and what to ask next. The user is identified automatically — pass only the tax year.",
   inputSchema: z.object({
     year: z.number().int().describe("Tax year (e.g. 2025)"),
   }),
@@ -175,6 +193,7 @@ export const getCaseState = createTool({
     readyToFile: z
       .boolean()
       .describe("False while any decision, fact or assumption is pending. A CPA still reviews."),
+    attachments: attachmentsField,
     money: z
       .object({
         totalWages: moneyLine,
@@ -222,6 +241,7 @@ export const getCaseState = createTool({
       pendingAssumptions: state.pendingAssumptions,
       assumptionsInUse: state.assumptionsInUse,
       readyToFile: state.readyToFile,
+      attachments: state.attachments,
       money,
       factCount,
       authEmail: state.authEmail,

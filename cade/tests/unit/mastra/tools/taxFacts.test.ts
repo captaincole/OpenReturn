@@ -71,6 +71,30 @@ describe("record-tax-facts", () => {
     await expect(recordSsn("identity.ssn", value)).rejects.toThrow(/filing lookup reached/);
   });
 
+  /* A document id written by the model could be made up: only attach-document records one. */
+  it("refuses an attachment key and names attach-document", async () => {
+    const result = (
+      recordTaxFacts as unknown as {
+        execute: (input: unknown, context: unknown) => Promise<unknown>;
+      }
+    ).execute(
+      {
+        year: 2025,
+        facts: [
+          fact(0),
+          {
+            category: "other",
+            key: "attachment.schedule-c.inventory-change-explanation.shop",
+            value: { documentId: "made-up" },
+            sourceNote: "test",
+          },
+        ],
+      },
+      context,
+    );
+    await expect(result).rejects.toThrow(/Nothing was recorded.*attach-document/);
+  });
+
   it("refuses a call without the user identity before running", async () => {
     const result = await (
       recordTaxFacts as unknown as {

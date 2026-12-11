@@ -5,6 +5,7 @@ import { cadeRequestContextSchema } from "../server/requestContext";
 import { topicSkillList } from "../skills";
 import { listAIDecisions, recordAIDecision } from "../tools/aiDecisions";
 import { recordAssumptions } from "../tools/assumptions";
+import { attachDocument } from "../tools/attachDocument";
 import { getCaseState } from "../tools/caseState";
 import { dismissRequestedAction } from "../tools/dismissRequestedAction";
 import { generateTaxDocuments } from "../tools/generateTaxDocuments";
@@ -39,6 +40,7 @@ export const cade = new Agent({
     recordAssumptions,
     recordAIDecision,
     requestDocumentUpload: requestDocumentUploadFor("return"),
+    attachDocument,
     dismissRequestedAction,
     generateTaxDocuments,
     listOpenQuestions: listOpenQuestionsTool,
