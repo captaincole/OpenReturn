@@ -55,6 +55,7 @@ export * from "./kinds/caHighRoadCannabis.js";
 export * from "./kinds/caHistoricRehabilitation.js";
 export * from "./kinds/caHomelessHiring.js";
 export * from "./kinds/caHouseholdCredits.js";
+export * from "./kinds/caHsaEarnings.js";
 export * from "./kinds/caLambra.js";
 export * from "./kinds/caLikeKindExchange.js";
 export * from "./kinds/caLowIncomeHousing.js";

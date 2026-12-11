@@ -4,6 +4,7 @@
  */
 
 import {
+  CA_HSA_EARNINGS_KEYS,
   HSA_COVERAGE_KEYS,
   PRIOR_YEAR_KEYS,
   STATE_INCOME_TAX_KEYS,
@@ -717,6 +718,12 @@ export const jordanFacts: TaxFactRow[] = [
     HSA_COVERAGE_KEYS.distributionsAllQualified,
     true,
     "Verbal: distribution paid qualified medical expenses.",
+  ),
+  fact(
+    "state_local_tax",
+    CA_HSA_EARNINGS_KEYS.taxpayer,
+    { interest: 0, dividends: 0 },
+    "Verbal: the HSA is cash and earned nothing in 2025.",
   ),
   fact("estimated_payments", PRIOR_YEAR_KEYS.federalAgi, 593636, "Verbal: 2024 Form 1040 line 11."),
   fact(

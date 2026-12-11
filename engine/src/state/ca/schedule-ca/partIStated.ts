@@ -17,6 +17,7 @@ import { hasBenefits } from "../../../federal/2441/lines.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { assumedNone } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { hsaDividendAddition, hsaInterestAddition } from "./hsaEarnings.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -134,6 +135,22 @@ function line2bSubtraction(form: Form, info: ScheduleCaFilingInfo) {
   });
 }
 
+/*
+ * Lines 2b and 3b column C: the stated addition and the HSA's interest or
+ * dividends (hsaEarnings.ts, decision schedule-ca-5). Blank while the HSA
+ * answer waits. Line 3 with neither keeps its earlier gap (see above).
+ */
+function line2bAddition(_: Form, info: ScheduleCaFilingInfo) {
+  if (info.caHsaEarnings === "waits") return undefined;
+  return sumOrBlank(statedAddition(info, "2b"), hsaInterestAddition(info.caHsaEarnings));
+}
+
+function line3bAddition(_: Form, info: ScheduleCaFilingInfo) {
+  if (info.caHsaEarnings === "waits") return undefined;
+  const amount = sumOrBlank(statedAddition(info, "3b"), hsaDividendAddition(info.caHsaEarnings));
+  return amount ?? assumedNone(LINE_3B_ADDITIONS_NOT_STATED);
+}
+
 /* Line 25 column C: "Add line 24a through line 24z" (the form), the lines with a column C. */
 const LINE_24_ADDITIONS = [
   "3.line.c24b_additions",
@@ -168,12 +185,11 @@ export const partIStatedBindings: Bindings = {
   // Line 1i column C: combat pay excluded for the Sinai Peninsula (::i-nontaxable-combat-pay-election::b01).
   "0.line.1i_additions": (_, info) => statedAddition(info, "1i"),
   "0.line.2b_subtractions": line2bSubtraction,
-  "0.line.2b_additions": (_, info) => statedAddition(info, "2b"),
+  "0.line.2b_additions": line2bAddition,
   // No input says this applies: a reader counts the gap as nothing (gapsOnRead.ts).
   "0.line.3b_subtractions": (_, info) =>
     statedSubtraction(info, "3b") ?? assumedNone(LINE_3B_SUBTRACTIONS_NOT_STATED),
-  "0.line.3b_additions": (_, info) =>
-    statedAddition(info, "3b") ?? assumedNone(LINE_3B_ADDITIONS_NOT_STATED),
+  "0.line.3b_additions": line3bAddition,
   "0.line.4b_subtractions": (_, info) => statedSubtraction(info, "4b"),
   "0.line.4b_additions": (_, info) => statedAddition(info, "4b"),
   "0.line.5b_additions": (_, info) => statedAddition(info, "5b"),
