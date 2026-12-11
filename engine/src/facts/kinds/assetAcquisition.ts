@@ -68,6 +68,19 @@ export interface AssetAcquisitionSupplemental {
    * not a change of basis.
    */
   disposedBeforeChange?: boolean;
+  /*
+   * Asked when disposedBeforeChange is true: the keys of the facts that report
+   * this change's part for the assets already disposed of, each on the line
+   * where that asset's disposition was reported, with the character of that
+   * disposition (26 CFR 1.338-7(d); 1.338-7(e) Example 1: an increase for stock
+   * already sold is a capital loss; Example 2: a decrease for an asset whose
+   * basis is down to zero is income). For stock or a security sold, a capital
+   * asset sale with no proceeds and the increase as its basis (a decrease: the
+   * decrease as proceeds and no basis), dated as the earlier sale; for
+   * receivables already collected, the business's other income (a decrease) or
+   * other expense (an increase). Form 8594 adds no amount of its own.
+   */
+  disposedChangeReportedIn?: string[];
 }
 
 export interface AssetAcquisitionFactValue {
@@ -186,7 +199,10 @@ function isSupplemental(value: unknown): boolean {
     typeof value.considerationChange === "number" &&
     Number.isFinite(value.considerationChange) &&
     isText(value.reasons) &&
-    isOptionalBoolean(value.disposedBeforeChange)
+    isOptionalBoolean(value.disposedBeforeChange) &&
+    (value.disposedChangeReportedIn === undefined ||
+      (Array.isArray(value.disposedChangeReportedIn) &&
+        value.disposedChangeReportedIn.every(isText)))
   );
 }
 

@@ -9,6 +9,7 @@ import {
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import type { Form8962FilingInfo } from "./filingInfo.js";
+import { annualQsehraCredit, monthlyQsehraCredit } from "./qsehra.js";
 import type { Form8962 } from "./types.js";
 
 type Info = Form8962FilingInfo;
@@ -17,7 +18,8 @@ type Fn = (form: Form, info: Info) => unknown;
 type Row = MarketplaceCoverageAmounts;
 export type Bindings = Partial<{ [K in keyof Form8962]: BindingFn<Form8962, Info, K> }>;
 
-/* Lines 12–23 are January through December. */
+/* Line 11 is the annual line; lines 12–23 are January through December. */
+const ANNUAL_LINE = 11;
 const FIRST_MONTH_LINE = 12;
 
 /* Line 28, Table 5: by line 5, single and any other filing status; 400 or more leaves it blank. */
@@ -37,8 +39,6 @@ const SEVERAL_STATEMENTS =
   "With more than one Form 1095-A covering the same month, column (b) depends on whether the policies are in the same state, which the engine does not ask.";
 const UNPAID_PREMIUM =
   "A -0- enrollment premium on Form 1095-A needs to know whether the premium was paid by the return's due date, which the engine does not ask.";
-const QSEHRA_NOT_MODELED =
-  "W-2 box 12 code FF reports a QSEHRA permitted benefit: column (e) depends on whether the QSEHRA is affordable for each month and must be reduced by any unaffordable monthly benefit (Pub. 974), which the engine does not model.";
 
 function isFullyClaimable(info: Info): boolean {
   return info.filingStatus === "married_filing_jointly"
@@ -163,9 +163,24 @@ const zeroWhenNotCoverage =
   };
 
 /*
+ * Column (e) with a QSEHRA (W-2 box 12 code FF): line 11 by Worksheet Q over
+ * the stated months, a month of lines 12–23 by its own entry, and a month the
+ * QSEHRA was not provided as before (qsehra.ts). Blank while the answer or line
+ * 3 (Worksheet N line 1) waits.
+ */
+function qsehraColumnE(line: number, smaller: number, form: Form, info: Info) {
+  const months = info.qsehraMonths;
+  const householdIncome = numberOrBlank(form["0.line.3_household_income"]);
+  if (months === undefined || householdIncome === undefined) return undefined;
+  if (line === ANNUAL_LINE) return annualQsehraCredit(months, smaller, householdIncome);
+  const entry = months.find((each) => each.month === line - FIRST_MONTH_LINE + 1);
+  return entry ? monthlyQsehraCredit(entry, smaller, householdIncome) : smaller;
+}
+
+/*
  * Columns (a)–(f) of line 11 or one of lines 12–23. Not an applicable
- * taxpayer: only (f). Not-lawfully-present entries are not modeled; QSEHRA
- * returns unsupported on column (e).
+ * taxpayer: only (f). Not-lawfully-present entries are not modeled; a QSEHRA
+ * reduces column (e) (qsehraColumnE).
  */
 function columnBindings(spec: RowSpec): Record<string, Fn> {
   const key = `0.line.${spec.line}_col_`;
@@ -196,10 +211,11 @@ function columnBindings(spec: RowSpec): Record<string, Fn> {
       const premiums = numberOrBlank(form[`${key}a`]);
       const maximum = numberOrBlank(form[`${key}d`]);
       if (premiums === undefined || maximum === undefined) return undefined;
+      const smaller = Math.min(premiums, maximum);
       if (info.hasQsehra === true && isApplicableTaxpayer(info) === true) {
-        return unsupported(QSEHRA_NOT_MODELED);
+        return qsehraColumnE(spec.line, smaller, form, info);
       }
-      return Math.min(premiums, maximum);
+      return smaller;
     },
     [`${key}f`]: (form, info) => {
       const amounts = spec.row(form, info);
@@ -217,7 +233,7 @@ function columnBindings(spec: RowSpec): Record<string, Fn> {
  */
 function calculationBindings(): Record<string, Fn> {
   const out = columnBindings({
-    line: 11,
+    line: ANNUAL_LINE,
     row: (form, info) =>
       form["0.line.10_use_annual_calc_yes"] === true ? info.marketplaceAnnualTotals : undefined,
     statementCount: (info) => info.marketplaceStatementCount,
