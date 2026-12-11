@@ -1,0 +1,13 @@
+{
+  "id": "becerra-2024-federal",
+  "taxYear": 2024,
+  "jurisdiction": "federal",
+  "source": "California Secretary of State — 2026 Gubernatorial Candidate Tax Return Disclosures",
+  "sourceUrl": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/becerra-2024.pdf",
+  "sha256": "10d353784cf257bfe2b813a47df17a06e7a5158992e0f9ef2c20d1251645237b",
+  "pageCount": 34,
+  "scanned": true,
+  "preparer": "Robert J. Herrera, EA (Tax Specialty Plus)",
+  "redactedBySource": true,
+  "notes": "Publicly disclosed redacted federal return. Cached locally in .scratch/prior-year-fixtures/becerra-2024.pdf so raw multi-MB scans stay out of git."
+}

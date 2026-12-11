@@ -128,6 +128,19 @@ function emitScheduleARefundLines(
   );
 }
 
+function tookFederalStandardDeduction(
+  form1040: PriorYearForm1040FactValue | undefined,
+  schedA: PriorYearScheduleAFactValue | undefined,
+): boolean {
+  if (form1040?.itemized === false) return true;
+  const line12 = form1040?.lines.line12;
+  return (
+    line12 !== undefined &&
+    schedA?.line17 !== undefined &&
+    roundDollars(line12) > roundDollars(schedA.line17)
+  );
+}
+
 export function resolveStateRefundBaseline(
   ctx: EmitContext,
   form1040: PriorYearForm1040FactValue | undefined,
@@ -163,7 +176,7 @@ export function resolveStateRefundBaseline(
       `${year} Form 1040`,
     );
   }
-  if (form1040?.itemized === false && !schedA) {
+  if (tookFederalStandardDeduction(form1040, schedA)) {
     emit(
       ctx,
       "other",
