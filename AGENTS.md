@@ -265,6 +265,15 @@ A form's resolver decides who files from facts and decisions, before any line is
 
 A form that files when its own lines say so names the rule in `filesWhenItsLines` in its `spec.ts`: a test over the form's lines that returns files, does not file, waits or gap. When no fact or decision files the form, the engine figures its lines on the settled return and applies the test (`engine/src/filesWhenItsLines.ts`). The return runs once more with every form that files, has a gap, or waits on an answer only it asks; its resolver lists `filesByItsLinesFallback`. A return that no such form files runs once, and an explicit decision wins. Form 6251 is the first: it files when line 7 is more than line 10.
 
+### A document the return needs that is not a form
+
+Some instructions tell the taxpayer to attach a document that no IRS or FTB form holds: an explanation the taxpayer writes (Schedule C line 34: "If 'Yes,' attach explanation"), or a document another person signs (the appraisal of art deducted at $20,000 or more, Form 8283). This is a **required attachment**: the "who must file" decision for a document with no form (`engine/src/requiredAttachments.ts`, decision `facts-7`).
+
+- **A form declares its attachments** in `requiredAttachments.ts` in its own folder and names them in its `spec.ts` (`attachments`). Each has an id that starts with the form's short id, a title, who makes it (`taxpayer_statement` or `from_another_person`), the block id of the text that requires it, and `requiredFor(info)`: the documents this return needs, one for each instance (each business, each gift).
+- **The return lists them.** `evaluateScenario` returns `attachments`, for the forms that file only.
+- **A fact names the document.** Each attachment waits on the fact `attachment.<id>[.<instance>]`, whose value is `{ documentId }`: the application's id of the stored document, never a path or a URL. The engine never opens the document. With no such fact the key is a missing input of the form, so the return is not ready to file. A yes or no answer does not satisfy it: the hand-off of the return lists the document.
+- **An attachment never changes a line.** Use it when the amounts are right without the document. When they are not, the case is `unsupported(reason)`.
+
 ### The central forms keep their rules in section files
 
 Every new form adds lines to Form 1040 or to California's Form 540, so their rules do not live in one file. `engine/src/federal/1040/bindings.ts` is the index: one entry for each field, in form order, that names an imported function, and the `unsupported` list. The function for a line is in the section file of the paper form (`header.ts`, `income.ts`, `adjustmentsAndDeductions.ts`, `taxAndCredits.ts`, `payments.ts`, `signing.ts`). A new or changed Form 1040 line is a function in its section file and one entry in the index. Form 540 (`engine/src/state/ca/540/`) has the same shape, with its own section files. Every other form keeps its rules in its own `bindings.ts`.
