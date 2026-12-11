@@ -18,7 +18,7 @@ import { roundDollars, sum } from "../../money.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
 import {
-  investmentCreditSection179Gap,
+  linkedBasisAfterSection179,
   type InvestmentCreditSection179Activity,
 } from "../4562/investmentCreditSection179.js";
 import { k1EntitiesWithRoute, type ReceivedItem } from "../passThrough/receipts.js";
@@ -26,7 +26,8 @@ import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { inPart, type Cells } from "./cells.js";
 import { WAITING } from "./lines.js";
 import { cooperativePartI, partILines } from "./partI.js";
-import { electionGap, partResult } from "./propertyResult.js";
+import { figuredProperty } from "./propertyResult.js";
+import { sectionMOverlap } from "./sectionMOverlap.js";
 
 type PartName = InvestmentCreditPropertyFact["value"]["credit"]["part"];
 
@@ -74,23 +75,29 @@ export interface Form3468Copy {
 
 export const COOPERATIVES_COPY = "cooperatives";
 
-/* One property's Form 3468. */
+/*
+ * One property's Form 3468, on its qualified basis (qualifiedBasis.ts).
+ * `waitsForElection`: a Section M property at a Form 8933 facility with no
+ * section 48(a)(15) answer (sectionMOverlap.ts).
+ */
 export function propertyCopy(
   fact: InvestmentCreditPropertyFact,
   activities: readonly InvestmentCreditSection179Activity[] = [],
+  waitsForElection = false,
 ): Form3468Copy {
   const part = fact.value.credit.part;
   const prefix = PARTS[part].prefix;
-  const partI = partILines(fact.value);
-  const result = partResult(fact);
-  if (result === WAITING) return { key: fact.key, cells: partI, part, waiting: true };
-  const reason = electionGap(fact) ?? result.gap ?? investmentCreditSection179Gap(fact, activities);
+  const figured = figuredProperty(fact, linkedBasisAfterSection179(fact, activities));
+  if (figured === WAITING || waitsForElection) {
+    return { key: fact.key, cells: partILines(fact.value), part, waiting: true };
+  }
+  const { result, reason } = figured;
   const total = reason === undefined ? result.total : unsupported(reason);
   const lines =
     reason === undefined ? result.lines : { ...result.lines, [PARTS[part].total]: total };
   return {
     key: fact.key,
-    cells: { ...partI, ...inPart(prefix, lines) },
+    cells: { ...partILines(figured.fact.value), ...inPart(prefix, lines) },
     total,
     part,
     waiting: false,
@@ -145,9 +152,12 @@ export function form3468Copies(inputs: ResolverInputs): Form3468Copy[] {
     ...statedBusinessesOnReturn(inputs.facts, joint).businesses,
     ...statedRentalsOnReturn(inputs.facts, joint).properties,
   ];
-  const properties = getInvestmentCreditPropertyFacts(inputs.facts).map((fact) =>
-    propertyCopy(fact, activities),
-  );
+  // A Section M property whose facility the taxpayer did not elect files no Form 3468 (DECISION 8933-1).
+  const properties = getInvestmentCreditPropertyFacts(inputs.facts).flatMap((fact) => {
+    const overlap = sectionMOverlap(fact, inputs.facts);
+    if (overlap === "not_elected") return [];
+    return [propertyCopy(fact, activities, overlap === "waits")];
+  });
   const cooperatives = cooperativeCopy(inputs);
   return cooperatives === undefined ? properties : [...properties, cooperatives];
 }
