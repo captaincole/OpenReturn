@@ -7,7 +7,12 @@
  *   (ca-3801-inst-2025::sec::step-1-figuring-your-california-passive-activity-income-loss::b01);
  *   line21Amount is that line's rule.
  * - Column (e) is the FTB 3885A difference (ca-3801-inst-2025::sec::step-1::b01):
- *   line 8b/14b raise California income, line 8a/14a lower it.
+ *   line 8b/14b raise California income, line 8a/14a lower it. It also adds
+ *   back a federal section 179D deduction (Form 7205): "Section 179D of the
+ *   Internal Revenue Code ... shall not apply" (ca-rtc-2025::sec::s17257.2::text).
+ *   The basis the deduction lowered is FTB 3885A's: California depreciates the
+ *   asset on its cost before the reduction (3885a/lines.ts californiaCostBasis),
+ *   so the 3885A difference holds the depreciation part.
  * - Every rental activity is passive for California, a real estate
  *   professional's too: "California did not conform to this provision. For
  *   California purposes, all rental activities are passive activities"
@@ -43,7 +48,7 @@ export interface CaScheduleEActivity {
   royalty: boolean;
   /* Schedule E line 21: federal net income (loss) before the PAL rules. */
   federalNet: number;
-  /* FTB 3885A: California income less federal income (8b + 14b − 8a − 14a); 0 with no difference. */
+  /* California income less federal income: the FTB 3885A difference (8b + 14b − 8a − 14a) plus a section 179D add-back; 0 with neither. */
   californiaAdjustment: number;
   /* federalNet plus californiaAdjustment. */
   californiaNet: number;
@@ -61,6 +66,8 @@ export interface PlacementAnswers {
   statedCarryover: (factKey: string) => number | undefined;
   /* The key Cade records it under. */
   carryoverKey: (factKey: string) => string;
+  /* The property's federal section 179D deduction (Form 7205), which California adds back; 0 with none. */
+  buildingDeduction?: (factKey: string) => number;
 }
 
 export type PropertyOutcome =
@@ -196,9 +203,10 @@ function amountsOf(
     const gap = rentalLine21Gap(value);
     return gap ? { kind: "gap", reason: gap } : { kind: "waits", keys: [factKey] };
   }
-  const adjustment = depreciationDifference(value);
-  if (typeof adjustment === "string") return { kind: "gap", reason: adjustment };
-  if (adjustment === undefined) return { kind: "waits", keys: [factKey] };
+  const depreciation = depreciationDifference(value);
+  if (typeof depreciation === "string") return { kind: "gap", reason: depreciation };
+  if (depreciation === undefined) return { kind: "waits", keys: [factKey] };
+  const adjustment = depreciation + (answers.buildingDeduction?.(factKey) ?? 0);
   const atRisk = californiaAtRisk(property, federalNet, federalNet + adjustment);
   if (atRisk) return atRisk;
   const passive = californiaPassive(value);

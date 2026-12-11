@@ -87,6 +87,21 @@ export const CA_NATURAL_HERITAGE_KEYS = {
    * carryover is from 2015 or later.
    */
   carryoverPre2015: "ca_natural_heritage.carryover_pre_2015",
+  /*
+   * A number, asked only when carryoverPre2015 is true: the part of the line
+   * 5 carryover that is credit generated before January 1, 2015. Its eight
+   * years ended by 2022, so it is gone in 2025 unless a business credit
+   * limitation denied it; FTB 3503 then asks
+   * prior_year.ca_business_credit_limitation_denied (caCreditLimitation.ts).
+   */
+  carryoverPre2015Part: "ca_natural_heritage.carryover_pre_2015_part",
+  /*
+   * A number, asked only after a yes to the limitation answer: the part of
+   * the credit before 2015 whose period the $5,000,000 limitation of 2020,
+   * 2021 or 2024 extended into 2025, one year for each year it was not
+   * allowed (ca-rtc-2025::sec::s17039.3::f, ::s17039.4::i). 0 when none.
+   */
+  carryoverPre2015Extended: "ca_natural_heritage.carryover_pre_2015_extended",
 } as const;
 
 const CONTRIBUTION_CATEGORY = "charitable";

@@ -52,6 +52,15 @@ export const ARCHER_MSA_KEYS = {
   excessEmployerInWages: "hsa.archer_msa.excess_employer_in_wages",
   /* Line 6b: distributions rolled over, and excess contributions withdrawn by the due date. */
   rolledOverOrExcessWithdrawn: "hsa.archer_msa.distributions_rolled_over",
+  /*
+   * California (FTB 3805P line 9): the part of line 6b that was rolled over
+   * to an HSA or another Archer MSA; the rest of line 6b is excess
+   * contributions withdrawn by the due date. California taxes the rollover
+   * (R&TC 17215.1: section 220(f)(5) "shall not apply"). A number; 0 when all
+   * of line 6b is withdrawn excess. Asked only on a California return with
+   * line 6b above 0.
+   */
+  californiaRolloverPart: "hsa.archer_msa.ca_rollover_part",
   /* Line 7: unreimbursed qualified medical expenses paid with the distributions. */
   qualifiedMedicalExpenses: "hsa.archer_msa.qualified_medical_expenses",
   /*

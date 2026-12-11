@@ -1,5 +1,6 @@
 import type { CaFreshFruitDeductedOn } from "../../../facts/index.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import type { OldCarryoverPart } from "../expiredCarryoverPart.js";
 
 /* One Part I row. A field is undefined while its answer waits. */
 export interface FreshFruitDonationRow {
@@ -48,6 +49,8 @@ export interface Form3814FilingInfo extends BaseFilingInfo {
   freshFruitCarryoverPre2019?: boolean;
   /* With a carryover before 2019: it includes 2017 credit; undefined while the answer waits. */
   freshFruitCarryoverIncludes2017?: boolean;
+  /* With 2017 credit: its part of line 4, the limitation answer and the extended part (../expiredCarryoverPart.ts). */
+  freshFruitCarryover2017?: OldCarryoverPart;
   /* The copy being filled (copies.ts); undefined is the first. */
   form3814CopyIndex?: number;
 }

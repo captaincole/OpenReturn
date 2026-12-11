@@ -9,17 +9,21 @@
  * deduction is the gift's Form 8283 column (h), already reduced by the credit
  * (irs-pub-526-2025::sec::deductible-as::b04; federal/8283/lines.ts).
  *
- * With no such property, the line keeps main's reason: the other column B
- * entries (the 50%-of-AGI limit, conservation easements at 30%) are not
- * modeled.
+ * California's limits by percentage of AGI change the line too
+ * (californiaGiftLimits.ts). With no such property, the line keeps main's
+ * reason: the other column B entries are not modeled.
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
 import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { pub526Worksheet2, type GiftsByLimit } from "../../../federal/schedule-a/giftLimits.js";
+import { giftsUnderLimits } from "../../../federal/schedule-a/giftLines.js";
+import { isUnsupported } from "../../../lineAmount.js";
+import { numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { Form3503FilingInfo } from "../3503/filingInfo.js";
 import { freshFruitCharitableGap } from "../3814/deductionReduction.js";
+import { californiaAllowedGifts, type PropertyOffLine } from "./californiaGiftLimits.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -29,60 +33,57 @@ type Form = FormAccessor<ScheduleCa>;
 export const LINE_12_SUBTRACTIONS_GAP =
   "Line 12 col B (the CA 50%-of-AGI contribution limit, conservation easements at 30%) needs the contribution limitation worksheet with CA percentages; not modeled.";
 
-/*
- * "California limits the amount of your deduction to 50% of your federal AGI"
- * (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01).
- * Gifts at or under half of federal AGI are not limited, so column B holds
- * only the credit's property.
- */
-export const CALIFORNIA_CONTRIBUTION_LIMIT_RATE = 0.5;
-
-/*
- * "Under federal law, the amount of qualified conservation contribution
- * deductions allowed is no more than 50% of federal AGI. California law limits
- * the amount of qualified conservation contribution deductions to no more than
- * 30% of federal AGI" (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01;
- * ca-rtc-2025::sec::s17250.1::c keeps section 170(b)(1)(E) ended, so the
- * easement takes the 30% limit of capital gain property,
- * usc-26-2025::sec::s170::b-1-C-i). For California the easements join the
- * capital gain property given to 50% limit organizations (Pub. 526 Worksheet 2
- * line 8, federal/schedule-a/giftLimits.ts); at or under 30% of federal AGI
- * together, no California limit binds. The FTB 3503 property is counted in
- * the test: which line of the worksheet it takes is not recorded here.
- */
-export const CALIFORNIA_CONSERVATION_LIMIT_RATE = 0.3;
-
-const OVER_THE_CONSERVATION_LIMIT = unsupported(
-  "A qualified conservation contribution with the capital gain property given to 50% limit organizations is above 30% of federal AGI, California's limit for conservation contributions (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01), so it may change line 12 column B; the engine does not figure California's limitation worksheet.",
+const CASH_OVER_THE_CALIFORNIA_LIMIT = unsupported(
+  "Cash gifts to 50% limit organizations are above 50% of federal AGI, California's limit (ca-540-sched-ca-inst-2025::sec::line-11-gifts-by-cash-or-check::b01), so line 11 column B holds the difference, which the engine does not enter there; lines 12 and 14 column B wait on it.",
+);
+const MORE_THAN_FEDERAL = unsupported(
+  "California's worksheet allows more gifts other than cash than federal Schedule A line 12, and line 12 has only a column B entry (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01); the engine does not expect this case.",
 );
 
-/* The easements and the capital gain property at 30% above 30% of federal AGI; false with no easement. */
-function overConservationLimit(info: ScheduleAFilingInfo, federalAgi: number): boolean {
-  const gifts = info.giftLimits?.gifts;
-  if (gifts === undefined || gifts.conservation <= 0) return false;
-  return (
-    gifts.conservation + gifts.capitalGainFifty > federalAgi * CALIFORNIA_CONSERVATION_LIMIT_RATE
-  );
-}
-
-const OVER_THE_CALIFORNIA_LIMIT = unsupported(
-  "Schedule A line 14 is above 50% of federal AGI, so California's contribution limit also changes line 12 column B (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01); the engine does not figure the limitation worksheet.",
-);
-
-const FEDERAL_NONCASH_LIMIT_GAP = unsupported(
-  "Federal AGI percentage limits reduced Schedule A line 12 while other noncash gifts exist, so subtracting the full pre-limit FTB 3503 property deduction would erase valid California deductions for the other noncash gifts (ca-3503-form-2025::sec::d-limitations::b03; ca-rtc-2025::sec::s17053.30::e); the engine does not figure California's charitable limitation worksheet separately.",
-);
-
-/* The federal deductions of the credit's property; [] with none; undefined while one waits. */
-function disallowedDeductions(info: Form3503FilingInfo): number[] | undefined {
+/* The credit's property: each linked gift's federal deduction and line; [] with none; undefined while one waits. */
+function propertiesOf(info: Form3503FilingInfo): PropertyOffLine[] | undefined {
   const linked = (info.naturalHeritage?.contributions ?? []).filter(
     (row) => typeof row.federalGiftFactKey === "string",
   );
-  const amounts = linked.map((row) => row.federalGiftDeduction);
-  return amounts.some((amount) => amount === undefined) ? undefined : (amounts as number[]);
+  const rows = linked.map((row) => ({
+    line: row.federalGiftLimitLine,
+    amount: row.federalGiftDeduction,
+  }));
+  const known = rows.every((row) => row.line !== undefined && row.amount !== undefined);
+  return known ? (rows as PropertyOffLine[]) : undefined;
 }
 
-/* Line 12 column B: the gap with no such property; undefined while it waits. */
+type GiftsRead = Parameters<typeof giftsUnderLimits>[0];
+
+/*
+ * Above 20% of AGI: federal line 12 less California's allowed gifts other
+ * than cash (californiaGiftLimits.ts). A gap when California's cash limit
+ * binds: line 11 column B then changes, and the engine does not figure it.
+ */
+function limitedDifference(
+  limited: { gifts: GiftsByLimit; agi: number },
+  properties: PropertyOffLine[],
+  federalLine12: number,
+): number | Unsupported {
+  const federal = pub526Worksheet2(limited.gifts, limited.agi);
+  const california = californiaAllowedGifts(limited.gifts, properties, limited.agi);
+  if (roundDollars(california.cash) < roundDollars(federal.cash)) {
+    return CASH_OVER_THE_CALIFORNIA_LIMIT;
+  }
+  const difference = federalLine12 - roundDollars(california.noncash);
+  return difference < 0 ? MORE_THAN_FEDERAL : difference;
+}
+
+/*
+ * Line 12 column B: "Figure the difference between the amount allowed using
+ * federal law and the amount allowed using California law"
+ * (ca-540-sched-ca-inst-2025::sec::line-12-other-than-by-cash-or-check::b01).
+ * At or under 20% of AGI no limit applies in either law
+ * (irs-pub-526-2025::sec::limits-on-deductions::b01), so the difference is the
+ * property's federal deduction, never more than line 12. Above it, both
+ * worksheets run on the same gifts. The gap with no such property; undefined
+ * while it waits.
+ */
 export function naturalHeritageLine12Subtraction(
   form: Form,
   info: Form3503FilingInfo & Pick<ScheduleAFilingInfo, "giftLimits" | "giftsOtherThanCash">,
@@ -90,25 +91,18 @@ export function naturalHeritageLine12Subtraction(
   // FTB 3814's credit reduces a charitable deduction for the donated food (3814/deductionReduction.ts).
   const freshFruit = freshFruitCharitableGap(info);
   if (freshFruit !== undefined) return freshFruit;
-  const amounts = disallowedDeductions(info);
-  if (amounts !== undefined && amounts.length === 0) return unsupported(LINE_12_SUBTRACTIONS_GAP);
+  const linked = (info.naturalHeritage?.contributions ?? []).some(
+    (row) => typeof row.federalGiftFactKey === "string",
+  );
+  if (!linked) return unsupported(LINE_12_SUBTRACTIONS_GAP);
+  const properties = propertiesOf(info);
   const federalLine12 = numberOrBlank(form["schedule-a.0.line.12_gifts_other_than_cash"]);
-  if (federalLine12 === undefined || amounts === undefined) return undefined;
-  const gifts = numberOrBlank(form["schedule-a.0.line.14_total_gifts"]);
-  const federalAgi = numberOrBlank(form["form-1040.line.11b"]);
-  if (gifts === undefined || federalAgi === undefined) return undefined;
-  if (gifts > federalAgi * CALIFORNIA_CONTRIBUTION_LIMIT_RATE) return OVER_THE_CALIFORNIA_LIMIT;
-  if (overConservationLimit(info, federalAgi)) return OVER_THE_CONSERVATION_LIMIT;
-  const disallowed = sum(...amounts);
-  const preLimitNoncash = info.giftsOtherThanCash;
-  if (
-    preLimitNoncash !== undefined &&
-    federalLine12 < preLimitNoncash &&
-    preLimitNoncash > disallowed
-  ) {
-    return FEDERAL_NONCASH_LIMIT_GAP;
-  }
-  return Math.min(federalLine12, disallowed);
+  if (federalLine12 === undefined || properties === undefined) return undefined;
+  // The filing info joins every resolver's, so Schedule A's gift answers are on it.
+  const limited = giftsUnderLimits(form as unknown as GiftsRead, info as ScheduleAFilingInfo);
+  if (limited === undefined || isUnsupported(limited)) return limited;
+  if (limited === null) return Math.min(federalLine12, sum(...properties.map((row) => row.amount)));
+  return limitedDifference(limited, properties, federalLine12);
 }
 
 export const naturalHeritageBindings: Bindings = {
