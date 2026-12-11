@@ -1,4 +1,4 @@
-import type { MarketplaceCoverageAmounts } from "../../facts/index.js";
+import type { MarketplaceCoverageAmounts, QsehraMonth } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 
@@ -31,6 +31,8 @@ export interface Form8962FilingInfo extends BaseFilingInfo {
   ptcPovertyLineState?: string;
   /** W-2 box 12 code FF reports a positive QSEHRA permitted benefit (Pub. 974). */
   hasQsehra?: boolean;
+  /** The months the QSEHRA was provided, with their amounts (PREMIUM_TAX_CREDIT_KEYS.qsehra); undefined while unanswered. */
+  qsehraMonths?: QsehraMonth[];
   /** Whether the taxpayer can be claimed as a dependent on another person's return. */
   claimableTaxpayer?: boolean;
   /** Whether the MFJ spouse can be claimed as a dependent on another person's return. */

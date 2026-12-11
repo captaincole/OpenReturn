@@ -294,17 +294,42 @@ describe("2555-F4: prior exclusion revocation 5-year re-election bar (IRC sectio
 });
 
 describe("2555-F5: Part II bona fide residence citizenship check (line 7)", () => {
-  it("returns a named unsupported gap for non-U.S. citizens under bona fide residence", () => {
-    const value: ForeignEarnedIncomeFactValue = {
-      ...basePartI,
-      citizenship: "Brazil",
-      bonaFideResidence: baseResidence,
-    };
-    expect(typeof qualification(value)).toBe("string");
+  const brazilian = (treatyCountryNational?: boolean): ForeignEarnedIncomeFactValue => ({
+    ...basePartI,
+    citizenship: "Brazil",
+    treatyCountryNational,
+    bonaFideResidence: baseResidence,
+  });
 
+  it("waits for the treaty answer, and the fact is asked again", () => {
+    expect(qualification(brazilian())).toMatchObject({ waiting: expect.any(String) });
     const run = evaluate(bair, withAnswers(bair, { citizenship: "Brazil" }));
-    expect(run.isGap("form-2555", "1.line.26_foreign_earned_income")).toBe(true);
-    expect(run.isGap("schedule-1", "0.line.8d")).toBe(true);
+    expect(run.pending.pendingFacts).toContain(KEY);
+    expect(run.isGap("form-2555", "1.line.26_foreign_earned_income")).toBe(false);
+  });
+
+  it("a national of a country with no U.S. income tax treaty does not qualify under Part II", () => {
+    expect(qualification(brazilian(false))).toMatchObject({ qualifies: false });
+    const run = evaluate(
+      bair,
+      withAnswers(bair, { citizenship: "Brazil", treatyCountryNational: false }),
+    );
+    expect(run.files("form-2555")).toBe(false);
+  });
+
+  it("a national of a treaty country qualifies, as a U.S. citizen does", () => {
+    expect(qualification({ ...brazilian(true), citizenship: "Germany" })).toEqual({
+      qualifies: true,
+      test: "bona_fide_residence",
+    });
+    const citizen = evaluate(bair, bair.facts);
+    const national = evaluate(
+      bair,
+      withAnswers(bair, { citizenship: "Germany", treatyCountryNational: true }),
+    );
+    expect(national.value("form-2555", "1.line.26_foreign_earned_income")).toBe(
+      citizen.value("form-2555", "1.line.26_foreign_earned_income"),
+    );
   });
 
   it("still allows non-U.S. citizens under physical presence (Part III)", () => {
@@ -419,46 +444,63 @@ describe("2555-F7: dated ForeignAmount converts at H.10 daily rate instead of ye
   });
 });
 
-describe("2555-F8: Cuba travel-restriction disallowance guard (IRC section 911(d)(8))", () => {
-  it("returns a named unsupported gap when stays, taxHomes, principalCountry, or foreignAddress name Cuba", () => {
-    const viaStay: ForeignEarnedIncomeFactValue = {
-      ...basePartI,
-      physicalPresence: {
-        from: "01/01/2025",
-        through: "12/31/2025",
-        principalCountry: "Canada",
-        stays: [{ country: "Cuba", arrived: "01/01/2025", left: "12/31/2025", fullDays: 340 }],
-      },
-    };
-    const viaTaxHome: ForeignEarnedIncomeFactValue = {
-      ...basePartI,
-      taxHomes: [{ location: "Havana, Cuba", established: "01/01/2024" }],
-      bonaFideResidence: baseResidence,
-    };
-    const viaAddress: ForeignEarnedIncomeFactValue = {
-      ...basePartI,
-      foreignAddress: "Calle Obispo 10, Havana, Cuba",
-      bonaFideResidence: baseResidence,
-    };
-    const viaPrincipal: ForeignEarnedIncomeFactValue = {
-      ...basePartI,
-      physicalPresence: {
-        from: "01/01/2025",
-        through: "12/31/2025",
-        principalCountry: "Cuba",
-      },
-    };
+describe("2555-F8: time in Cuba (IRC section 911(d)(8))", () => {
+  const viaStay = (cubaTravelViolation?: boolean, fullDays = 40): ForeignEarnedIncomeFactValue => ({
+    ...basePartI,
+    cubaTravelViolation,
+    physicalPresence: {
+      from: "01/01/2025",
+      through: "12/31/2025",
+      principalCountry: "Canada",
+      stays: [
+        { country: "Canada", arrived: "01/01/2025", left: "10/31/2025", fullDays: 302 },
+        { country: "Cuba", arrived: "11/01/2025", left: "12/31/2025", fullDays },
+      ],
+    },
+  });
 
-    for (const candidate of [viaStay, viaTaxHome, viaAddress, viaPrincipal]) {
-      expect(typeof qualification(candidate)).toBe("string");
-    }
-
+  it("waits for whether the time in Cuba broke U.S. travel restrictions", () => {
+    expect(qualification(viaStay())).toMatchObject({ waiting: expect.any(String) });
     const run = evaluate(
       bair,
       withAnswers(bair, { foreignAddress: "Calle Obispo 10, Havana, Cuba" }),
     );
-    expect(run.isGap("form-2555", "1.line.26_foreign_earned_income")).toBe(true);
-    expect(run.isGap("schedule-1", "0.line.8d")).toBe(true);
+    expect(run.pending.pendingFacts).toContain(KEY);
+  });
+
+  it("lawful time in Cuba counts like any foreign country: 302 + 40 = 342 days", () => {
+    expect(qualification(viaStay(false))).toEqual({ qualifies: true, test: "physical_presence" });
+    const run = evaluate(
+      bair,
+      withAnswers(bair, {
+        foreignAddress: "Calle Obispo 10, Havana, Cuba",
+        cubaTravelViolation: false,
+      }),
+    );
+    expect(run.isGap("form-2555", "1.line.26_foreign_earned_income")).toBe(false);
+  });
+
+  it("in violation, the 40 days in Cuba do not count: 302 days do not qualify", () => {
+    expect(qualification(viaStay(true))).toMatchObject({ qualifies: false });
+  });
+
+  it("in violation with 330 days left, income earned in Cuba stays a named gap", () => {
+    const longer = viaStay(true, 40);
+    longer.physicalPresence!.stays![0]!.fullDays = 331;
+    expect(typeof qualification(longer)).toBe("string");
+    const principal: ForeignEarnedIncomeFactValue = {
+      ...basePartI,
+      cubaTravelViolation: true,
+      physicalPresence: { from: "01/01/2025", through: "12/31/2025", principalCountry: "Cuba" },
+    };
+    expect(qualification(principal)).toMatchObject({ qualifies: false });
+    const residence: ForeignEarnedIncomeFactValue = {
+      ...basePartI,
+      cubaTravelViolation: true,
+      taxHomes: [{ location: "Havana, Cuba", established: "01/01/2024" }],
+      bonaFideResidence: baseResidence,
+    };
+    expect(typeof qualification(residence)).toBe("string");
   });
 });
 

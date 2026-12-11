@@ -1,11 +1,16 @@
-import { hasTimberFacts, readTimberFacts, type TimberFacts } from "../../facts/index.js";
+import {
+  hasTimberFacts,
+  readTimberFacts,
+  TIMBER_SECTION_631A_KEY,
+  type TimberFacts,
+} from "../../facts/index.js";
 import {
   filingStatusOf,
   missingInputs,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import { formTFigures } from "./figures.js";
+import { formTFigures, section631aOf } from "./figures.js";
 import type { FormTTimberFilingInfo } from "./filingInfo.js";
 import { waitsForFmvDecrease } from "./lines.js";
 import { line24dReceipt, needsFilingStatus, reforestationLines } from "./reforestation.js";
@@ -83,6 +88,8 @@ export function resolveTTimberInfo(inputs: ResolverInputs): FormTTimberFilingInf
       "form-t-timber": [
         ...(waitsForStatus ? missingInputs({ [FILING_STATUS_KEY]: status }) : []),
         ...(mustFile.value === true ? accountsWaitingForFmv(timber) : []),
+        // Accounts that state different section 631(a) answers ask the return's one answer (figures.ts).
+        ...(section631aOf(timber) === "waits" ? [TIMBER_SECTION_631A_KEY] : []),
       ],
     },
     formT: hasTimberFacts(timber) ? figures : undefined,

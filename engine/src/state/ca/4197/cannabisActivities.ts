@@ -70,8 +70,6 @@ const OFFICE_GAPS = {
     "The owner's home offices total more than 300 square feet, and no fact gives the allocation, so Schedule C line 30 is not known.",
   daycarePartlyExclusive:
     "Part of the daycare area is used exclusively and part is not, so Schedule C line 30 is not known.",
-  mixedMethods:
-    "One of the owner's home offices uses the simplified method and another Form 8829, and no fact says whether they are in one home, so Schedule C line 30 is not known.",
   form4797Limit:
     "A Form 4797 sale of the business could change the home office's gross income limit, so Schedule C line 30 is not known.",
 } as const;

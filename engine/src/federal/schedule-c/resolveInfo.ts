@@ -3,6 +3,7 @@ import {
   businessesOnReturn,
   type BusinessFactValue,
   type HomeOfficeSimplified,
+  simplifiedHomeAnswerOpen,
   unlinkedMiscIncomeKeys,
   unlinkedNonemployeeCompensationKeys,
   unlinkedPaymentTransactionsKeys,
@@ -110,6 +111,10 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 vehicleAnswersOpen(business.value) ||
                 (business.value.homeOfficeActual !== undefined &&
                   homeOfficeActualOpen(business.value.homeOfficeActual)) ||
+                simplifiedHomeAnswerOpen(
+                  business.value,
+                  businesses.map((entry) => entry.value),
+                ) ||
                 atRiskOpen(
                   business.value,
                   businesses.map((entry) => entry.value),
