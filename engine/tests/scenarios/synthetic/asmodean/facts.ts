@@ -10,6 +10,7 @@ import {
   FOREIGN_CORPORATION_TESTED_INCOME_PART,
   makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationForm8990FactKey,
   makeForeignCorporationPartFactKey,
   makeForeignCorporationScheduleHFactKey,
   makeForeignCorporationSchedulePFactKey,
@@ -144,6 +145,17 @@ export const asmodeanFacts: TaxFactRow[] = [
     makeForeignCorporationFactKey(BRENNHOLZ_SLUG),
     brennholz,
     "Stated by Asmodean from Brennholz Keramik GmbH's 2025 accounts and his adviser's Worksheet A.",
+  ),
+  // The CFC's own Form 8990 (law audit 8990-F4): a stand-alone CFC whose limit allows all of its interest.
+  fact(
+    "foreign",
+    makeForeignCorporationForm8990FactKey(BRENNHOLZ_SLUG),
+    {
+      cfcGroupMember: false,
+      safeHarborElection: false,
+      lines: { "1": 5400, "6": 130800, "8": 5400, "11": 22000, "18": 4200, "23": 4200 },
+    },
+    "Stated by Asmodean from Brennholz Keramik GmbH's 2025 Form 8990, figured from its accounts, in euros.",
   ),
   fact(
     "foreign",

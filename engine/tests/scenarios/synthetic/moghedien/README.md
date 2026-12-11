@@ -67,3 +67,7 @@ Every amount of the companies is her stated answer, from their books and her adv
 | 1040 line 37 | 111,602 − 24,600 | 87,002 |
 
 The goldens hold copy 1 of each form. The full render (both copies) was read page by page: every value sits in its box. The unit tests check copy 2 (`tests/unit/federal/5471-schedule-i-1/form.test.ts`).
+
+## Form 8990 of each company
+
+Each company has interest expense, so each files its own Form 8990 with its Form 5471 (law audit 8990-F4). Kestrel's lines are stated from its accounts in Singapore dollars: interest 64,000 (lines 1 and 8), tentative taxable income 765,000, depreciation 150,000, business interest income 18,500 (lines 18 and 23). Its limit allows all of the interest. Brightwater's Form 8990 waits on purpose: its accounts show a loss, so a stand-alone limit would disallow most of its 45,000 of interest, but Schedule G question 15 answers "No" and Schedule I-1 deducts all of it. The return keeps `foreign_corporation.brightwater-lens-works.form_8990` as an open question until the author settles which answer is right.

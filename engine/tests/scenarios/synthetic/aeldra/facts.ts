@@ -13,6 +13,7 @@ import {
   FOREIGN_CORPORATION_TRANSACTIONS_PART,
   makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationForm8990FactKey,
   makeForeignCorporationPartFactKey,
   makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
@@ -156,6 +157,17 @@ export const aeldraFacts: TaxFactRow[] = [
     makeForeignCorporationFactKey("corrib-outdoor-supply"),
     corrib,
     "Stated by Aeldra from Corrib Outdoor Supply Limited's 2025 accounts and her adviser's Worksheets A and B.",
+  ),
+  // The CFC's own Form 8990 (law audit 8990-F4): a stand-alone CFC whose limit allows all of its interest.
+  fact(
+    "foreign",
+    makeForeignCorporationForm8990FactKey("corrib-outdoor-supply"),
+    {
+      cfcGroupMember: false,
+      safeHarborElection: false,
+      lines: { "1": 3600, "6": 92300, "8": 3600, "11": 7500, "18": 5200, "23": 5200 },
+    },
+    "Stated by Aeldra from Corrib Outdoor Supply Limited's 2025 Form 8990, figured from its accounts, in euros.",
   ),
   fact(
     "foreign",
