@@ -24,6 +24,7 @@ import {
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import { asksCounty, completesResidenceSection } from "../540/principalResidence.js";
+import { hsaEarningsAnswers } from "../schedule-ca/hsaEarnings.js";
 import type { Ca2EZElections, Ca2EZInputs, Form540TwoEZFilingInfo } from "./filingInfo.js";
 import {
   askedHeaderAnswers,
@@ -174,6 +175,8 @@ function requiredAnswers(inputs: ResolverInputs): Record<string, unknown> {
         }),
     // Line 27: the full-year coverage box.
     "health_coverage.full_year_mec": inputs.factByKey.get("health_coverage.full_year_mec"),
+    // An HSA's earnings above 0 rule the form out (qualification.ts); 0 is an answer.
+    ...hsaEarningsAnswers(inputs),
     // The residence block and the line 5 entry space, when the return reaches them.
     ...askedHeaderAnswers(inputs, header),
   };

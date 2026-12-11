@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateScenario } from "../../src";
 import {
+  CA_HSA_EARNINGS_KEYS,
   EDUCATOR_EXPENSE_KEYS,
   HSA_COVERAGE_KEYS,
   isW2FactKey,
@@ -35,6 +36,8 @@ const HSA_FACTS = [
   fact("hsa", HSA_COVERAGE_KEYS.coverageType, "self-only"),
   fact("hsa", HSA_COVERAGE_KEYS.coverageMonths, 12),
   fact("hsa", HSA_COVERAGE_KEYS.ownContributions, HSA_CONTRIBUTION),
+  // California asks for the HSA's own earnings (schedule-ca/hsaEarnings.ts); none here.
+  fact("hsa", CA_HSA_EARNINGS_KEYS.taxpayer, { interest: 0, dividends: 0 }),
 ];
 
 /* Benefits of $2,000 with $80,000 of wages: 85% is taxable, $1,700 in column B. */
