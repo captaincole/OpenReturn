@@ -25,6 +25,7 @@ import { ingestScheduleK1 } from "./ingestScheduleK1";
 import { ingestSsa1099 } from "./ingestSsa1099";
 import { ingestW2 } from "./ingestW2";
 import { ingestW2G } from "./ingestW2G";
+import { confirmPriorYearCarryforward, getPriorYearSummary } from "./priorYearTools";
 import { recordBusiness } from "./recordBusiness";
 import { recordDependent } from "./recordDependent";
 import { recordK1Holding } from "./recordK1Holding";
@@ -63,6 +64,8 @@ export const ingestTools = {
   recordRental,
   recordK1Holding,
   recordChildInvestmentAnswers,
+  getPriorYearSummary,
+  confirmPriorYearCarryforward,
 };
 
 /*
