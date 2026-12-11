@@ -398,14 +398,12 @@ describe("3541-F2: $5,000,000 business credit limit counts non-film credits on P
     expect(run.files("form-3805z")).toBe(true);
     expect(run.value("form-3541", "1.line.12a_credit_claimed")).toBe(3_000_000);
     /*
-     * 3805z-F1 guards Form 540 line 35 > $5,000,000 with OVER_BUSINESS_CREDIT_LIMIT rather than
-     * allowing an uncapped $6,000,000 combined credit on Form 540 line 47.
+     * 3805z-F1: the film credit takes $3,000,000 of the $5,000,000 limit, so the zone credit
+     * takes $2,000,000 of its $3,000,000 and Form 540 line 47 is the limit.
      */
-    expect(isGap(run.field("form-3805z", "0.line.1c_total_credit_carryover"))).toBe(true);
-    expect(reasonOf(run.field("form-3805z", "0.line.1c_total_credit_carryover"))).toContain(
-      "5,000,000",
-    );
-    expect(run.value("form-540", "line.47_total_credits")).toBeUndefined();
+    expect(run.value("form-3805z", "0.line.1c_total_credit_carryover")).toBe(2_000_000);
+    expect(run.value("form-540", "line.44_credit_amount")).toBe(2_000_000);
+    expect(run.value("form-540", "line.47_total_credits")).toBe(5_000_000);
   });
 });
 
