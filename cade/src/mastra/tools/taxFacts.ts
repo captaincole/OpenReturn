@@ -31,6 +31,7 @@ export const CATEGORIES = [
   "foreign",
   "trust_estate",
   "use_tax",
+  "prior_year_return",
   "other",
 ] as const;
 

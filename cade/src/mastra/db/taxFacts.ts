@@ -104,7 +104,7 @@ export async function listFacts(
     conds.push("category = ?");
     args.push(opts.category);
   }
-  args.push(Math.min(opts.limit ?? 100, 500));
+  args.push(Math.min(opts.limit ?? 100, 2000));
   const res = await getAppDb().execute({
     sql: `SELECT * FROM ${table} WHERE ${conds.join(" AND ")}
           ORDER BY created_at DESC LIMIT ?`,

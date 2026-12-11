@@ -1,0 +1,12 @@
+{
+  "id": "hilton-2024-federal",
+  "taxYear": 2024,
+  "jurisdiction": "federal",
+  "source": "California Secretary of State — 2026 Gubernatorial Candidate Tax Return Disclosures",
+  "sourceUrl": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/hilton-2024.pdf",
+  "sha256": "8505301bfe415e8f2fc1fee101dc26c51a5b8e5885a72094d11dddd7f1cd8eeb",
+  "pageCount": 113,
+  "scanned": true,
+  "redactedBySource": true,
+  "notes": "113-page scanned federal return stress-testing chunked vision triage, boilerplate filtering, and bounded form-group extraction. Cached locally in .scratch/prior-year-fixtures/hilton-2024.pdf."
+}
