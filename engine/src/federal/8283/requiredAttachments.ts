@@ -18,9 +18,22 @@
  *
  * One appraisal covers an item or a group of similar items
  * (irs-8283-inst-2025::sec::appraisal-requirements::b02), so the return needs
- * one document for each. A gift that came through a pass-through entity is
- * left out: the appraisal is the entity's, and the member's form copies the
- * entity's Form 8283 (QUESTIONS.md).
+ * one document for each.
+ *
+ * A member of a pass-through entity attaches the entity's own Form 8283: "you
+ * must attach the following: A copy of the Form(s) 8283 from the donating
+ * entity where the contribution was originally reported"
+ * (irs-8283-inst-2025::sec::business-entities::b02). One copy for each entity.
+ *
+ * DECISION (2026-12-10, by the author, 8283-3): a member attaches the
+ * entity's Form 8283 and not the appraisal. ::part-i-information-on-donated-property::b01
+ * says "If your deduction for art is $20,000 or more, you must attach a
+ * complete copy of the signed appraisal to your return" and names no
+ * exception for a member. ::business-entities::b02 lists what a member
+ * attaches, the entity's Form 8283 and the member's own, and names no
+ * appraisal. The engine follows the list written for members: the entity gets
+ * the appraisal and attaches it to its own return, and the member's form
+ * copies the entity's (line-2::b03, line-3::b02). No dollars change.
  */
 
 import type { AttachmentNeed, DeclaredAttachment } from "../../requiredAttachments.js";
@@ -59,6 +72,20 @@ function appraisalsToAttach(info: Form8283FilingInfo): AttachmentNeed[] {
   return [...needs.values()];
 }
 
+/* One copy of the entity's Form 8283 for each entity whose gifts are on the return. */
+function entityFormsToAttach(info: Form8283FilingInfo): AttachmentNeed[] {
+  const needs = new Map<string, AttachmentNeed>();
+  for (const copy of info.form8283Copies ?? []) {
+    const entity = copy.entity;
+    const first = copy.sectionA[0] ?? copy.sectionB?.rows[0];
+    if (entity === undefined || first === undefined) continue;
+    const unit = `${entity.entityName.trim()}|${entity.identifyingNumber.trim()}`;
+    if (needs.has(unit)) continue;
+    needs.set(unit, { instance: slugOf(first.factKey), about: entity.entityName.trim() });
+  }
+  return [...needs.values()];
+}
+
 export const form8283Attachments: ReadonlyArray<DeclaredAttachment<Form8283FilingInfo>> = [
   {
     id: "form-8283.qualified-appraisal",
@@ -66,5 +93,12 @@ export const form8283Attachments: ReadonlyArray<DeclaredAttachment<Form8283Filin
     kind: "from_another_person",
     source: SOURCE,
     requiredFor: appraisalsToAttach,
+  },
+  {
+    id: "form-8283.entity-form-8283",
+    title: "Copy of the pass-through entity's Form 8283",
+    kind: "from_another_person",
+    source: "irs-8283-inst-2025::sec::business-entities::b02",
+    requiredFor: entityFormsToAttach,
   },
 ];

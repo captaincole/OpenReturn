@@ -36,7 +36,7 @@ const facts = (...gifts: NoncashGiftFactValue[]): NoncashGiftFact[] =>
     factKey: makeNoncashGiftFactKey(`gift-${index + 1}`),
   }));
 
-const [appraisal] = form8283Attachments;
+const [appraisal, entityForm] = form8283Attachments;
 const needsOf = (...gifts: NoncashGiftFactValue[]) =>
   appraisal.requiredFor({ form8283Copies: form8283Plan(facts(...gifts)).copies });
 
@@ -78,13 +78,38 @@ describe("Form 8283: the appraisals to attach", () => {
     expect(needsOf(land(500001))).toEqual([{ instance: "gift-1", about: "Vacant lot" }]);
   });
 
-  it("leaves out a gift that came through a pass-through entity", () => {
-    const passThrough = {
-      entityName: "Harbor Partners LP",
-      identifyingNumber: "00-0000009",
+  const passThrough = (entityName: string, identifyingNumber: string) =>
+    ({
+      entityName,
+      identifyingNumber,
+      familyPassThroughEntity: false,
+      entitySection: "B",
       totalAppraisedValue: 90000,
-    } as NoncashGiftFactValue["passThrough"];
-    expect(needsOf(gift({ fairMarketValue: 30000, passThrough }))).toEqual([]);
+    }) satisfies NoncashGiftFactValue["passThrough"];
+
+  it("attaches no appraisal for a gift that came through a pass-through entity (8283-3)", () => {
+    const harbor = passThrough("Harbor Partners LP", "00-0000009");
+    expect(needsOf(gift({ fairMarketValue: 30000, passThrough: harbor }))).toEqual([]);
+  });
+
+  it("attaches one copy of each entity's Form 8283", () => {
+    const harbor = passThrough("Harbor Partners LP", "00-0000009");
+    const ridge = passThrough("Ridge Holdings Inc", "00-0000010");
+    const needs = entityForm.requiredFor({
+      form8283Copies: form8283Plan(
+        facts(
+          gift({ fairMarketValue: 30000, passThrough: harbor }),
+          gift({ fairMarketValue: 7000, description: "Etching", passThrough: harbor }),
+          gift({ fairMarketValue: 9000, passThrough: ridge }),
+          gift({ fairMarketValue: 8000 }),
+        ),
+      ).copies,
+    });
+    expect(needs).toEqual([
+      { instance: "gift-1", about: "Harbor Partners LP" },
+      { instance: "gift-3", about: "Ridge Holdings Inc" },
+    ]);
+    expect(entityForm.source).toBe("irs-8283-inst-2025::sec::business-entities::b02");
   });
 
   it("is from another person and cites the instruction", () => {
