@@ -9,6 +9,8 @@
  *   is separate Schedule P's section 986(c) gain (scheduleILine6.ts).
  * - A fact with no category but with Schedule I amounts (another person files
  *   for the filer) makes line 8n a gap.
+ * - Line 1h adds a copy's CFC boycott income from Schedule C (Form 5713); the
+ *   boycott income with no Schedule I is line 8n's other part (boycottIncome.ts).
  * - With a section 962 election, lines 1 through 4 do not go on line 8n: "do
  *   not report that income on line 8n or 8o ... Instead, report the tax with
  *   respect to the section 962 election on Form 1040 or 1040-SR, line 16"
@@ -34,15 +36,20 @@ import {
 } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SCHEDULE_P_FILER_CATEGORIES } from "../5471-schedule-p/copies.js";
-import { cfcBoycottSubpartFGuard } from "../5713-schedule-c/family.js";
 import { hasSection962Election, section962ElectionDecided } from "../section962.js";
+import {
+  boycottOnCopy,
+  boycottSubpartFOf,
+  boycottWithoutForm5471,
+  type BoycottSubpartF,
+} from "./boycottIncome.js";
 import { digitsOf } from "./copy.js";
 import { form5471Totals, type Form5471Copy, type Form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
 import { dividendsAmount, line8nAmount } from "./lines.js";
 import { scheduleILine6ByCorporation, type ScheduleILine6 } from "./scheduleILine6.js";
 
-type Info = BaseFilingInfo & Pick<Form5471FilingInfo, "form5471" | "form5471BoycottSubpartFGap">;
+type Info = BaseFilingInfo & Pick<Form5471FilingInfo, "form5471" | "form5471BoycottSubpartF">;
 type Line6Info = BaseFilingInfo & Pick<Form5471FilingInfo, "form5471" | "form5471ScheduleILine6">;
 type HoldInfo = Info & Pick<Form5471FilingInfo, "form5471ScheduleILine6">;
 
@@ -156,21 +163,40 @@ function withoutCopyGap(totals: Form5471Totals | undefined): Unsupported | undef
       );
 }
 
+/* A copy's Schedule I lines 1 through 4, line 1h with its CFC boycott income (boycottIncome.ts). */
+function copyInclusion(copy: Form5471Copy, placed: BoycottSubpartF | undefined): number {
+  const boycott = boycottOnCopy(placed, copy.slug);
+  return sum(line8nAmount(incomeOf(copy)), typeof boycott === "number" ? boycott : 0);
+}
+
 /*
- * The section 951(a) inclusion: Schedule I lines 1 through 4 of every copy
- * (irs-1040-inst-2025::sec::line-8n::b01), 0 with none, "waits" while a
- * Schedule I waits, and a gap when the amount is not known.
+ * Schedule I lines 1 through 4 of every copy (irs-1040-inst-2025::sec::line-8n::b01),
+ * 0 with none, "waits" while a Schedule I or the boycott income waits, and a
+ * gap when the amount is not known.
  */
-export function form5471Section951aInclusion(info: Info): number | Unsupported | "waits" {
+function scheduleIInclusion(info: Info): number | Unsupported | "waits" {
   const withoutCopy = withoutCopyGap(info.form5471);
   if (withoutCopy) return withoutCopy;
   const { copies, waits } = scheduleICopies(info.form5471);
-  if (waits) return "waits";
-  if (info.form5471BoycottSubpartFGap !== undefined) return info.form5471BoycottSubpartFGap;
+  const placed = info.form5471BoycottSubpartF;
+  if (waits || placed === "waits") return "waits";
+  if (placed !== undefined && "unsupported" in placed) return placed;
   if (copies.length === 0) return 0;
   const gap = spouseInItemHGap(copies, info, "section 951(a) inclusion");
   if (gap) return gap;
-  return sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
+  return sum(...copies.map((copy) => copyInclusion(copy, placed)));
+}
+
+/*
+ * The section 951(a) inclusion, line 8n's two parts: every Form 5471
+ * Schedule I, and the CFC boycott income of Schedule C (Form 5713) that no
+ * Schedule I carries (decision 5471-3).
+ */
+export function form5471Section951aInclusion(info: Info): number | Unsupported | "waits" {
+  const scheduleI = scheduleIInclusion(info);
+  if (typeof scheduleI !== "number") return scheduleI;
+  const boycottWithNoScheduleI = boycottWithoutForm5471(info.form5471BoycottSubpartF);
+  return sum(scheduleI, boycottWithNoScheduleI);
 }
 
 /*
@@ -247,7 +273,8 @@ export function form5471DividendGap(
 /*
  * Schedule 1 files for line 8n or line 8z's Form 5471 amount, while a Schedule
  * I or Schedule P waits, or to show a gap (no copy, item H spouse shareholder,
- * unsupported line 6, or Form 5713 Schedule C CFC boycott subpart F income).
+ * unsupported line 6), and for the CFC boycott income of Schedule C (Form
+ * 5713), with or without a Form 5471 (boycottIncome.ts).
  */
 export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFallback {
   const totals = form5471Totals(inputs);
@@ -266,19 +293,19 @@ export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
   const spouseGap =
     (!has962 && spouseInItemHFromInputs(copies, inputs) !== undefined) ||
     spouseInItemHFromInputs(pCopies, inputs) !== undefined;
-  const boycottGap = !has962 && cfcBoycottSubpartFGuard(inputs) !== undefined;
+  const boycott = !has962 && boycottSubpartFOf(inputs, totals) !== undefined;
   const value =
-    waits || line8n !== 0 || line6Triggered || withoutCopy.length > 0 || spouseGap || boycottGap;
+    waits || line8n !== 0 || line6Triggered || withoutCopy.length > 0 || spouseGap || boycott;
   const triggerKeys = [
     ...new Set([
       ...copies.map((copy) => copy.key),
       ...pCopies.map((copy) => copy.key),
       ...withoutCopy,
-      ...(boycottGap ? [INTERNATIONAL_BOYCOTT_REPORT_KEY] : []),
+      ...(boycott ? [INTERNATIONAL_BOYCOTT_REPORT_KEY] : []),
     ]),
   ];
   return {
-    rule: `fallback: Form 5471 Schedule I lines 1 through 4 $${line8n} on line 8n and line 6 $${other} on line 8z (or a Schedule I/P that waits or has a gap)`,
+    rule: `fallback: Form 5471 Schedule I lines 1 through 4 $${line8n} on line 8n and line 6 $${other} on line 8z, CFC boycott income (Schedule C, Form 5713), or a Schedule I/P that waits or has a gap`,
     value,
     triggeredByFactKeys: value ? triggerKeys : [],
   };
@@ -295,7 +322,9 @@ export function form5471IncomeUpperBound(inputs: ResolverInputs): number {
   const { copies, waits } = scheduleICopies(totals);
   const pCopies = schedulePCopies(totals);
   const line6 = scheduleILine6ByCorporation(inputs, totals);
-  if (waits) return Infinity;
+  const boycott = boycottSubpartFOf(inputs, totals);
+  if (waits || boycott === "waits") return Infinity;
+  if (boycott !== undefined && "unsupported" in boycott) return Infinity;
   for (const copy of pCopies) {
     const entry = line6[copy.slug];
     if (entry?.waits === true || typeof entry?.amount === "object") return Infinity;
@@ -306,8 +335,9 @@ export function form5471IncomeUpperBound(inputs: ResolverInputs): number {
   };
   return sum(
     ...copies.map((copy) =>
-      sum(atLeast(0, line8nAmount(incomeOf(copy))), atLeast(0, dividendsAmount(incomeOf(copy)))),
+      sum(atLeast(0, copyInclusion(copy, boycott)), atLeast(0, dividendsAmount(incomeOf(copy)))),
     ),
+    atLeast(0, boycottWithoutForm5471(boycott)),
     ...pCopies.map((copy) => gainOf(copy.slug)),
     ...(totals?.withoutCopy ?? []).map((each) => {
       const income: Partial<ForeignCorporationShareholderIncome> =

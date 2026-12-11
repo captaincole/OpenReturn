@@ -74,6 +74,13 @@ export interface InvestmentCreditFacility {
   coordinates?: { latitude: number; longitude: number };
   /* Line 3e: qualified interconnection property is in the basis. */
   interconnectionProperty?: boolean;
+  /*
+   * The part of the stated basis that is interconnection property, dollars.
+   * Asked only when line 3e is true and the property cannot take it: a
+   * facility above 5 MW ac, or a type the instructions exclude
+   * (irs-3468-inst-2025::sec::part-vi-energy-credit-under-section::b06).
+   */
+  interconnectionCost?: number;
   /* Line 4, YYYY-MM-DD: the beginning of construction (physical work test or 5% safe harbor). */
   constructionBegan: string;
   /* Line 5, YYYY-MM-DD. */
@@ -134,7 +141,12 @@ export interface AdvancedManufacturingInvestment {
 export interface CleanElectricityInvestment {
   /* Section A line 1a; absent with a storage technology only. */
   facilityBasis?: number;
-  /* Line 1b: qualified fuel cell property under section 48(c)(1) (line-1b-3::b02). */
+  /*
+   * Line 1b: the facility is claimed as qualified fuel cell property under
+   * section 48E(j) (line-1b-3::b02), which needs construction to begin after
+   * 2026. A fuel cell with an emissions rate not above zero is an ordinary
+   * qualified facility and leaves this out.
+   */
   fuelCell?: boolean;
   /* Line 1i: the capacity limitation in the allocation letter, kW. */
   allocatedCapacityKw?: number;
@@ -195,6 +207,13 @@ export type EnergyProperty =
       basis: number;
       /* Section 45V(b)(2)(A) to (D): lines 25a, 25d, 25g, 25j. */
       tier: "a" | "b" | "c" | "d";
+      /*
+       * The taxpayer made the irrevocable section 48(a)(15) election for this
+       * facility. Asked only when a Form 8933 carbon oxide facility on the
+       * return is the same facility: yes keeps this credit and bars that one;
+       * no files no Section M for it (federal/3468/sectionMOverlap.ts).
+       */
+      section48a15Election?: boolean;
     };
 
 export interface EnergyInvestment {

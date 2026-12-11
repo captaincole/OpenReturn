@@ -3,7 +3,7 @@
  * corporation he controls and a partnership have boycott operations, and he
  * made a boycott agreement. He specifically attributes taxes and income, so
  * he files two Schedules B (Form 5713): the boycott of Israel and another
- * boycott. Federal only.
+ * boycott. Federal only. The boycott income reaches Form 1040 (README.md).
  * UNVERIFIED: no answer key; the expected values are engine output checked by
  * hand, so a failure means "the engine changed".
  */
@@ -14,7 +14,14 @@ import { mellarDecisions } from "./decisions.js";
 import { mellarExpected } from "./expected.js";
 import { MELLAR_TAX_YEAR, MELLAR_USER_ID, mellarFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5713-schedule-b", "form-5713-schedule-c", "form-5713", "form-1040"];
+const FORM_IDS = [
+  "form-5713-schedule-b",
+  "form-5713-schedule-c",
+  "form-5713",
+  "form-1040",
+  "schedule-1",
+  "schedule-b",
+];
 
 export const mellarScenario: Scenario = {
   name: "mellar",

@@ -49,18 +49,16 @@ Defaults with no conflicting text, and cases the engine leaves open.
    `::individuals::b01`): the Tax Table or rate schedule on line 5, with no
    exemption credit. Dollars: up to the exemption credit ($153 for a single
    filer), when line 6a is the smaller line.
-5. **Line 1d is 0 below the $5,000,000 net tax threshold.** Done (law audit
-   3805z-F1, 3805z-F2). Only credit that the $5,000,000 aggregate business
-   credit limit disallows can be elected refundable
-   (`::line-1d-credit-limitation::b01`; R&TC § 17039.4(a)). Whenever Form 540
-   line 35 exceeds $5,000,000 and an enterprise zone credit is available
-   (`available > 0`), `enterpriseZoneCreditAvailable` returns
-   `OVER_BUSINESS_CREDIT_LIMIT` (matching FTB 3807 and FTB 3809), propagating
-   through `partIIOf` to Side 1 lines 1a–1d and Schedule Z Part II so no bogus
-   `$0` reaches FTB 3870 and the non-Schedule-P path never exceeds $5,000,000
-   across business credits. Below $5,000,000 of net tax on Form 540 line 35 the
-   limit cannot bind, so line 1d is 0. Dollars: only when Form 540 line 35 is
-   above $5,000,000.
+5. **Line 1d and the $5,000,000 limitation.** Done (law audit 3805z-F1,
+   3805z-F2). With Schedule P (540) the enterprise zone row's column (b)
+   applies the limitation across the business credits
+   (`schedule-p/businessCreditLimit.ts`); without it the same rule caps the
+   credit at what the motion picture credits leave of $5,000,000. The part
+   the limitation disallowed is line 1d with the FTB 3870 election and 0
+   without one (`::line-1d-credit-limitation::b01`); an election not stated
+   is no election (the return has no FTB 3870), and on an amended return it is
+   a gap. Schedule Z column (g) and Schedule P column (d) leave the refundable
+   part out. Dollars: only when Form 540 line 35 is above $5,000,000.
 6. **The credit's name.** Done. The Credit Table lists "Enterprise Zone
    Hiring" and "Enterprise Zone Sales or Use Tax", both code 176
    (`ca-540-sched-p-inst-2025::sec::credit-table::b06`); one line takes both
@@ -83,15 +81,14 @@ Defaults with no conflicting text, and cases the engine leaves open.
      `prior_year.ca_business_credit_limitation_denied`
      (`state/ca/zoneCarryoverPeriods.ts`): no, and the credit has run out, so
      line 9B column (b) is 0 and nothing is claimed (decision 3805z-1); yes,
-     and `SALES_CREDIT_PAST_ITS_PERIOD` stays, because the engine does not
-     know the extended years. A positive `hiringCarryover` requires
-     `prior_year.ca_enterprise_zone_hiring_credit_origination_year`: pre-2015
-     carryovers return `HIRING_CREDIT_PAST_ITS_PERIOD`, and 2015 carryovers can
-     be claimed in 2025 (their 10th carryover year) while any unused balance on
-     Schedule Z line 8B column (g) returns `HIRING_CREDIT_EXPIRES_AFTER_2025`.
-     The pre-2015 gap stays with either answer: the carryover is one total
-     with its earliest year only, so the part generated before 2015 is not
-     known.
+     and the taxpayer states the parts that ran out and that end with 2025
+     (`prior_year.ca_enterprise_zone_sales_tax_credit_period_parts`, decision
+     ca-1). A positive `hiringCarryover` requires
+     `prior_year.ca_enterprise_zone_hiring_credit_origination_year`; with a
+     year of 2015 or before the same two parts are asked
+     (`prior_year.ca_enterprise_zone_hiring_credit_period_parts`). Column (b)
+     leaves out the part that ran out, and column (g) the part ending with 2025
+     that 2025 neither used nor had disallowed by the limitation.
      `sarene` and `seonid` carry post-2015 hiring credits only.
    - **The age of an EZ NOL is not checked.** Not now: the stated amounts come
      from last year's Worksheet II, which already dropped an expired loss. A
@@ -197,7 +194,7 @@ None in this form. The proposals below would change one.
 | Header, items A to D                   | stated rule                                                                                                |
 | Items E to H                           | stated rule                                                                                                |
 | Part I lines 1a to 1c                  | published example with numbers (Schedule Z Part II example)                                                |
-| Line 1d                                | stated rule (0 when Form 540 line 35 is at most $5,000,000; unsupported above it when credit is available) |
+| Line 1d                                | stated rule (the part the limitation disallowed, with the FTB 3870 election)                               |
 | Part II line 2 (Section A)             | published example with numbers (Corporations A and B); four places is own reading                          |
 | Part III lines 3a to 3c (Worksheet II) | published example with numbers (Worksheet II example)                                                      |
 | Schedule Z line 1 (Section B line 14)  | published example with numbers (the Andersons, three K-1s)                                                 |

@@ -46,15 +46,17 @@ Both are decided and logged in `DECISIONS.md`, each with a `DECISION` comment.
   year's credit, whose deduction fell last year. FTB 4197 Part I column (b),
   the deductions "using California amounts", takes line 6 off the same
   business's deductions (`state/ca/4197/highRoadCredit.ts`).
-- Guarded gap: safety equipment that is capitalized and depreciated. When
-  `safetyIncludesCapitalized` is true and `safetyExpenditures > 0`, the credit
-  reduces California depreciable basis on FTB 3885A rather than year-1
-  deductions, so `highRoadDeductionReduction` and `deductionsLessHighRoad` emit
-  a named unsupported gap.
+- Safety equipment that is capitalized and depreciated (2026-12-11): the
+  business fact states the capitalized part of line 2
+  (`capitalizedSafetyExpenditures`). The credit on it (decision 3820-3) stays
+  off the column C addition and FTB 4197 column (b), and lowers the
+  equipment's California basis, which its depreciation answer states
+  (`californiaBasis`).
 - Changes dollars: yes, when equipment is capitalized, or when "allowed" means
   line 10a (the credit used) instead of line 6.
-- Now: guarded via `safetyIncludesCapitalized`; full basis adjustment still
-  needs a link from the credit to one asset on FTB 3885A.
+- Now: the engine does not check that the equipment's stated California
+  basis is lowered by its credit; a link from the credit to one asset on
+  FTB 3885A would.
 
 ### 3. Line 10a with more than one FTB 3820
 

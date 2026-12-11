@@ -59,10 +59,18 @@ export interface CaHighRoadCannabisBusinessFactValue {
    * Line 2 includes capitalized safety equipment (such as security cameras,
    * alarms, or fire-mitigation hardware depreciated on FTB 3885A). Under R&TC
    * 17053.64(h), the credit on capitalized equipment reduces its California
-   * depreciable basis rather than year-1 deductions on Schedule CA line 3 or 6,
-   * which the engine does not figure. Absent: expensed in full this year.
+   * depreciable basis rather than year-1 deductions on Schedule CA line 3 or 6.
+   * Absent: expensed in full this year.
    */
   safetyIncludesCapitalized?: boolean;
+  /*
+   * With safetyIncludesCapitalized: the part of line 2 that is capitalized
+   * equipment, in dollars. The credit on it (25% of it, prorated when line 6
+   * stops at $250,000) does not reduce this year's deductions; it lowers the
+   * equipment's California basis, so that asset's depreciation answer states
+   * californiaBasis as its cost less that credit (FTB 3885A).
+   */
+  capitalizedSafetyExpenditures?: number;
   /* Line 3: workforce development and employee safety training paid by the employer. */
   workforceExpenditures: number;
   /*

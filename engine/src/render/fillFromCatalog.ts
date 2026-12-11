@@ -265,6 +265,18 @@ function fillSelect(
   return touched;
 }
 
+/* Writes a string as it is; false when the value is not a string with text. */
+function fillPlainText(
+  ctx: WriterCtx,
+  widgetName: string,
+  inv: FieldInventory,
+  value: unknown,
+): boolean {
+  if (typeof value !== "string" || value.length === 0) return false;
+  setText(ctx, inv.fieldId, widgetName, value);
+  return true;
+}
+
 function fillByType(
   ctx: WriterCtx,
   widgetName: string | undefined,
@@ -287,7 +299,8 @@ function fillByType(
         setText(ctx, inv.fieldId, widgetName, text);
         return true;
       }
-      return false;
+      // Words the instructions put in an amount column ("See Attached", Schedule O (Form 8865) column (h)).
+      return fillPlainText(ctx, widgetName, inv, value);
     }
     case "text": {
       if (typeof value === "string" && value.length > 0) {
@@ -306,13 +319,8 @@ function fillByType(
       }
       return false;
     }
-    case "date": {
-      if (typeof value === "string" && value.length > 0) {
-        setText(ctx, inv.fieldId, widgetName, value);
-        return true;
-      }
-      return false;
-    }
+    case "date":
+      return fillPlainText(ctx, widgetName, inv, value);
   }
   return false;
 }

@@ -1,11 +1,17 @@
 import {
   CA_MEA_KEYS,
   getCaMeaIncomeRows,
+  readCaCreditCarryoverPeriodParts,
   type CaMeaBusinessFactValue,
   type CaMeaFactor,
   type CaMeaIncomeRow,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import {
+  asksHiringPeriodParts,
+  hiringCreditInPeriod,
+  LAST_HIRING_YEAR_ENDING_BY_2025,
+} from "../zoneCarryoverPeriods.js";
 import type { Form3808FilingInfo, MeaBusiness } from "./filingInfo.js";
 import {
   apportioned,
@@ -124,6 +130,32 @@ function businessComplete(business: MeaBusiness, rows: CaMeaIncomeRow[] | undefi
   );
 }
 
+const statedHiring = (inputs: ResolverInputs) => {
+  const stated = num(inputs, CA_MEA_KEYS.hiringCreditCarryover);
+  return stated === undefined ? undefined : Math.max(0, stated);
+};
+/* "Includes a credit generated before 2016" stands for an earliest year of 2015 or before. */
+const earliestYearOf = (inputs: ResolverInputs) =>
+  inputs.factByKey.get(CA_MEA_KEYS.carryoverPre2016) === true
+    ? LAST_HIRING_YEAR_ENDING_BY_2025
+    : LAST_HIRING_YEAR_ENDING_BY_2025 + 1;
+
+/*
+ * The hiring credit carryover the form reads: Schedule Z line 6B column (b)
+ * leaves out the part the taxpayer states ran out before 2025 (decision ca-1,
+ * zoneCarryoverPeriods.ts); undefined while it or its parts wait.
+ */
+export const meaHiringOf = (inputs: ResolverInputs) =>
+  hiringCreditInPeriod(
+    statedHiring(inputs),
+    earliestYearOf(inputs),
+    readCaCreditCarryoverPeriodParts(inputs.factByKey.get(CA_MEA_KEYS.hiringCreditPeriodParts)),
+  );
+
+/* Above 0, or not settled yet. */
+const carryoverMayBeAboveZero = (inputs: ResolverInputs) =>
+  (statedHiring(inputs) ?? 0) > 0 && (meaHiringOf(inputs)?.amount ?? 1) > 0;
+
 /*
  * The fact keys that put an MEA carryover on the return: a hiring credit
  * carryover above 0, or the business stated while the carryover is not
@@ -131,7 +163,7 @@ function businessComplete(business: MeaBusiness, rows: CaMeaIncomeRow[] | undefi
  */
 export function meaFactKeys(inputs: ResolverInputs): string[] {
   const carryover = num(inputs, CA_MEA_KEYS.hiringCreditCarryover);
-  if ((carryover ?? 0) > 0) return [CA_MEA_KEYS.hiringCreditCarryover];
+  if (carryoverMayBeAboveZero(inputs)) return [CA_MEA_KEYS.hiringCreditCarryover];
   const stated = inputs.factByKey.has(CA_MEA_KEYS.business) && carryover === undefined;
   return stated ? [CA_MEA_KEYS.business] : [];
 }
@@ -143,7 +175,7 @@ export function meaFactKeys(inputs: ResolverInputs): string[] {
  * credit carryover above 0 attaches it.
  */
 export function meaSectionA2Fallback(inputs: ResolverInputs, files540: boolean) {
-  const carryover = (num(inputs, CA_MEA_KEYS.hiringCreditCarryover) ?? 0) > 0;
+  const carryover = carryoverMayBeAboveZero(inputs);
   return {
     rule: `fallback: Form 540 files (${files540}) with an MEA hiring credit carryover (${carryover}) (FTB 3808, Section A2)`,
     value: files540 && carryover,
@@ -181,8 +213,9 @@ export function resolve3808Info(inputs: ResolverInputs): Form3808FilingInfo {
   }
   const business = businessOf(inputs);
   const rows = getCaMeaIncomeRows(inputs.facts);
-  const hiring = num(inputs, CA_MEA_KEYS.hiringCreditCarryover);
-  const hasCarryover = (hiring ?? 0) > 0;
+  const hiring = statedHiring(inputs);
+  const inPeriod = meaHiringOf(inputs);
+  const asksParts = asksHiringPeriodParts(hiring, earliestYearOf(inputs));
   return {
     mustFile: { "form-3808": resolution },
     /* The business while it is missing or not complete, the income rows, and the carryover. */
@@ -193,12 +226,12 @@ export function resolve3808Info(inputs: ResolverInputs): Form3808FilingInfo {
           : []),
         ...(rowsWait(rows) ? [CA_MEA_KEYS.businessIncome] : []),
         ...(hiring === undefined ? [CA_MEA_KEYS.hiringCreditCarryover] : []),
+        ...(asksParts && inPeriod === undefined ? [CA_MEA_KEYS.hiringCreditPeriodParts] : []),
       ],
     },
     meaBusiness: business,
     meaBusinessIncome: businessIncomeOf(rows, business),
-    meaHiringCarryover: hiring === undefined ? undefined : Math.max(0, hiring),
-    meaCarryoverPre2016:
-      hasCarryover && inputs.factByKey.get(CA_MEA_KEYS.carryoverPre2016) === true,
+    meaHiringCarryover: inPeriod?.amount,
+    meaHiringEndsIn2025: inPeriod?.endsIn2025,
   };
 }

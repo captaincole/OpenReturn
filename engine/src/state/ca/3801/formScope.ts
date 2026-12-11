@@ -15,7 +15,7 @@ import {
 import type { FarmRentalSummary } from "../../../federal/4835/filingInfo.js";
 import { isGap } from "../../../federal/4835/lines.js";
 import { resolve4835Info } from "../../../federal/4835/resolveInfo.js";
-import { buildingDeductionKinds } from "../../../federal/7205/figures.js";
+import { buildingDeductionsByActivity } from "../../../federal/7205/figures.js";
 import {
   form8582K1Activities,
   hasPassiveDeductions,
@@ -67,18 +67,6 @@ export const FARM_GAP =
   "A farm (Schedule F) or a farm rental (Form 4835) is on the return; FTB 3801 does not take a farm or farm rental activity yet, so it cannot place it.";
 export const OVERFLOW_GAP =
   "More than three Schedule E properties: a second Schedule E is not modeled, so FTB 3801 cannot list them.";
-/*
- * "Section 179D of the Internal Revenue Code, relating to energy efficient
- * commercial buildings deduction, shall not apply" (ca-rtc-2025::sec::s17257.2::text).
- * A rental's California amount (Side 2: "California income (loss) from passive
- * activities before application of passive activity loss (PAL) rules",
- * ca-3801-face-2025::sec::face-part-iii::b02) then adds the Form 7205
- * deduction back and depreciates the asset on its basis before the
- * reduction, which FTB 3885A does not figure (schedule-ca/answerLines.ts has
- * the same gap on line 5).
- */
-export const SECTION_179D_GAP =
-  "A rental takes the federal section 179D deduction (Form 7205), which California does not allow (ca-rtc-2025::sec::s17257.2::text): its California amount adds the deduction back and depreciates the asset on its basis before the reduction, which FTB 3885A does not figure, so FTB 3801 cannot list it.";
 export const K1_WORKSHEET_GAP =
   "The California Adjustment Worksheet for Schedule E includes each Schedule K-1 activity on federal Schedule E with its California amount (ca-3801-inst-2025::sec::step-4-figuring-the-california-adjustment::b02); the engine does not read California K-1 amounts.";
 
@@ -141,8 +129,7 @@ function formGapOf(inputs: ResolverInputs, k1Passive: boolean, passiveBusiness: 
   if (decided(MUST_FILE_540NR_KEY)) return NONRESIDENT_GAP;
   if (k1Passive) return PASSIVE_K1_GAP;
   if (passiveBusiness) return PASSIVE_BUSINESS_GAP;
-  if (farmRentalFiles(inputs) || decided(MUST_FILE_SCHEDULE_F_KEY)) return FARM_GAP;
-  return buildingDeductionKinds(inputs.facts).rental ? SECTION_179D_GAP : undefined;
+  return farmRentalFiles(inputs) || decided(MUST_FILE_SCHEDULE_F_KEY) ? FARM_GAP : undefined;
 }
 
 /* The properties' outcomes: the activities when all are ready, a gap, or the keys they wait on. */
@@ -164,12 +151,15 @@ export function form3801Scope(inputs: ResolverInputs): Form3801Scope {
   const joint = spousePropertiesOnReturn(status);
   const columns = rentalColumnsOf(inputs);
   const malformedKeys = rentalsOnReturn(inputs.facts, joint).malformedKeys;
+  // A rental's Form 7205 deduction (a gap on it already makes its line 21 a gap).
+  const buildings = buildingDeductionsByActivity(inputs.facts, joint);
   const outcomes = (columns.properties ?? []).map((property) =>
     californiaProperty(property, {
       filingStatus: status,
       livedApartFromSpouseAllYear: booleanFact(inputs.factByKey.get(SPOUSE_KEYS.livedApartAllYear)),
       statedCarryover: (factKey) => caPassiveCarryoverOf(inputs.facts, factKey),
       carryoverKey: makeCaPassiveCarryoverKey,
+      buildingDeduction: (factKey) => buildings.get(factKey)?.deduction ?? 0,
     }),
   );
   const k1 = k1Scope(inputs, joint);

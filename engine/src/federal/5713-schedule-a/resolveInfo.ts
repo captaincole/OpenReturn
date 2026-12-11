@@ -1,6 +1,6 @@
 import {
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
-  agreesToBoycott,
+  participatesInBoycott,
   readInternationalBoycottReport,
 } from "../../facts/kinds/internationalBoycott.js";
 import {
@@ -47,7 +47,8 @@ function claimsExtraterritorialExclusion(inputs: ResolverInputs): boolean {
  * trade income qualifying for the extraterritorial income exclusion"
  * (irs-5713-scha-form-2025::sec::who-must-file::b01). Participation is an
  * agreement on Form 5713 line 12 (facts/kinds/internationalBoycott.ts
- * agreesToBoycott). The method is the stated choice between this schedule and
+ * participatesInBoycott, which adds a controlled corporation's participation,
+ * presumed the filer's own). The method is the stated choice between this schedule and
  * Schedule B; while it is not stated, the form waits for it, unless a Form
  * 8873 exclusion makes the factor required. The explicit decision still wins.
  *
@@ -64,7 +65,7 @@ function claimsExtraterritorialExclusion(inputs: ResolverInputs): boolean {
  */
 function mustFileOf(inputs: ResolverInputs): MustFileResolution {
   const { report } = readInternationalBoycottReport(inputs.facts);
-  const agrees = report !== undefined && agreesToBoycott(report.value);
+  const agrees = report !== undefined && participatesInBoycott(report.value);
   const method = readInternationalBoycottMethod(inputs.facts);
   const required = agrees && claimsExtraterritorialExclusion(inputs);
   const explicit = inputs.decisionByKey.get(MUST_FILE_KEY);

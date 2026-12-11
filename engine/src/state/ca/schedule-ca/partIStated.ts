@@ -16,6 +16,7 @@ import type { FormAccessor, FormSpec } from "../../../defineForm.js";
 import { hasBenefits } from "../../../federal/2441/lines.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { assumedNone } from "../../../types.js";
+import type { Form3805pFilingInfo } from "../3805p/filingInfo.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { hsaDividendAddition, hsaInterestAddition } from "./hsaEarnings.js";
 import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
@@ -202,7 +203,18 @@ export const partIStatedBindings: Bindings = {
    */
   "0.line.b1_subtractions": (form) => numberOrBlank(form["0.line.b1_federal"]),
   "1.line.b8b_subtractions": (_, info) => statedSubtraction(info, "b8b"),
-  "1.line.b8e_additions": (_, info) => statedAddition(info, "b8e"),
+  /*
+   * Line 8e column C adds the Archer MSA rollover that California taxes: FTB
+   * 3805P line 9 is "the taxable amount of MSA distributions that was included
+   * on Schedule CA (540), Part I, Section B, line 8e, column A plus column C"
+   * (ca-3805p-inst-2025::sec::part-iii-additional-tax-on-distributions-from-archer-and-medicare-advantage-medical-savings-accounts-msas::b02;
+   * 3805p/msaRollover.ts). The filing info joins every resolver's.
+   */
+  "1.line.b8e_additions": (_, info) =>
+    sumOrBlank(
+      statedAddition(info, "b8e"),
+      positiveOrBlank((info as Form3805pFilingInfo).msaRollover?.amount),
+    ),
   "1.line.b8k_additions": (_, info) => statedAddition(info, "b8k"),
   "1.line.b8v_subtractions": (_, info) => statedSubtraction(info, "b8v"),
   "1.line.b8v_additions": (_, info) => statedAddition(info, "b8v"),
@@ -228,3 +240,7 @@ export const partIStatedBindings: Bindings = {
   "3.line.c24z_additions": (_, info) => statedAddition(info, "c24z"),
   "3.line.c25_additions": (form) => sumOrBlank(...LINE_24_ADDITIONS.map((id) => form[id])),
 };
+
+/* An amount above 0, or blank. */
+const positiveOrBlank = (amount: number | undefined) =>
+  amount !== undefined && amount > 0 ? amount : undefined;

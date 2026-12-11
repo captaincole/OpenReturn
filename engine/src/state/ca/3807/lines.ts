@@ -26,15 +26,8 @@ export const LAMBRA_CREDIT_NAME = "LAMBRA";
  */
 export const BUSINESS_CREDIT_LIMIT = 5_000_000;
 
-/*
- * 10-year carryover period for LAMBRA credits remaining on or after January 1,
- * 2014 (ca-3807-booklet-2025::sec::lambra-credits-carryover-period::b01). For
- * tax year 2025, credits generated before 2015 expired absent prior
- * $5,000,000-limit extensions, and 2015 credits reach their final year in 2025.
- */
+/* The form's tax year: a hiring credit's earliest year comes before it. */
 export const TAX_YEAR = 2025;
-export const CREDIT_CARRYOVER_YEARS = 10;
-export const FIRST_UNEXPIRED_HIRING_YEAR = TAX_YEAR - CREDIT_CARRYOVER_YEARS;
 
 /*
  * First loss year with a 20-year LAMBRA NOL carryover period

@@ -249,6 +249,18 @@ export const agreesToBoycott = (report: InternationalBoycottReportValue): boolea
 export const controlledCorporationCooperated = (report: InternationalBoycottReportValue): boolean =>
   report.controlsCorporation === true && report.controlledCorporationCooperated === true;
 
+/*
+ * The taxpayer participates in or cooperates with a boycott (Form 5713 line
+ * 12; irs-5713-face-2025::sec::face-part-i::b03): an agreement of the
+ * taxpayer's own, or the participation of a corporation the taxpayer controls,
+ * which "shall be presumed to be such participation or cooperation by such
+ * person" (usc-26-2025::sec::s999::e). Either one costs tax benefits on
+ * Schedules A or B and C (Form 5713). No rebuttal of the presumption is
+ * recorded (decision 5713-2, federal/5713/tables.ts).
+ */
+export const participatesInBoycott = (report: InternationalBoycottReportValue): boolean =>
+  agreesToBoycott(report) || controlledCorporationCooperated(report);
+
 /* The operations of one Part I table, in the order recorded. */
 export function boycottOperationsIn(
   report: InternationalBoycottReportValue,
