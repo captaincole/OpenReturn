@@ -22,8 +22,10 @@ export interface Form8960FilingInfo
     Pick<Form5471FilingInfo, "form5471">,
     Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap">,
     Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
-  /** Every Schedule C business has line G "Yes" (materially participated): its income is nonpassive. */
+  /** Some Schedule C business has line G "Yes" (materially participated): line 4b takes its income out. */
   scheduleCNonpassive?: boolean;
+  /** Line 4b: line 31 of the businesses without line G "Yes", which Schedule 1 line 3 holds and NII keeps; undefined while one is blank. */
+  passiveScheduleCProfit?: number;
   /** Line 5b: the fact keys of the Schedule C businesses with line G "Yes" that do not trade financial instruments (line5b.ts). */
   nonpassiveBusinessKeys?: string[];
   /** Lines 4b and 10: the Schedule C businesses of trading in financial instruments with line G "Yes" (traders.ts). */

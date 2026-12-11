@@ -33,6 +33,7 @@ import { resolve4137Info } from "../4137/resolveInfo.js";
 import { activityOf } from "../4797/activities.js";
 import { form4797GainUpperBound } from "../4797/upperBound.js";
 import { form5471IncomeUpperBound } from "../5471/receivers.js";
+import { withDeclinedWorkOpportunityBusinesses } from "../5884/declined.js";
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { form6252IncomeUpperBound, hasInvestmentInstallmentSale } from "../6252/upperBound.js";
 import { line1Row } from "../6781/lines.js";
@@ -45,7 +46,7 @@ import {
   passThroughIncomeUpperBound,
 } from "../passThrough/items.js";
 import { k1ItemsWithRoute } from "../passThrough/receipts.js";
-import { netReceipts, tentativeProfit } from "../schedule-c/lines.js";
+import { netProfit, netReceipts, tentativeProfit } from "../schedule-c/lines.js";
 import { farmIncomeUpperBound } from "../schedule-f/lines.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import { installmentSalesWithoutTradeOrBusinessAnswer } from "./line5b.js";
@@ -195,7 +196,7 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
 }
 
 /*
- * Line 4b: every Schedule C business has line G "Yes", so its income is nonpassive.
+ * Line 4b: a Schedule C business with line G "Yes" is nonpassive, so its income comes out.
  * Who Must File asks for investment income: an interest, dividend or sale fact
  * (category investment_income) or any Form 8949 row (a home sale's taxable
  * gain is NII; the excluded gain "isn't included in NII",
@@ -212,8 +213,10 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
  * This gate is stricter than who-must-file::b01, which states the MAGI test
  * alone: without investment income the tax is $0, and the gate keeps a $0
  * Form 8960 off high-wage returns. A person decides whether to drop it.
- * Mixed businesses (some line G "No") need no per-business line 4b: a business
- * without "Yes" leaves Schedule C line 31, so Schedule 1 line 3 and line 4a, blank.
+ * Line 4b takes out each business with line G "Yes", not Schedule 1 line 3 as a
+ * whole: a passive business with a profit and no prior year loss has a line 31
+ * that reaches line 3 (schedule-c-F2) and stays in NII, so line 4b takes out
+ * line 3 less the passive businesses' line 31 (passiveScheduleCProfit).
  * The keys of the businesses with "Yes" and a capital loss carried in go to line 5b.
  * A business of trading in financial instruments is a section 1411 trade or
  * business (traders.ts): a sign, and its Form 4797 sales stay in NII.
@@ -223,13 +226,14 @@ export function investmentSignals(
   joint: boolean,
 ): {
   scheduleCNonpassive: boolean;
+  passiveScheduleCProfit: number | undefined;
   hasInvestment: boolean;
   nonpassiveBusinessKeys: string[];
   capitalLossCarriedIn: boolean;
   tradingBusinesses: TradingBusiness[];
 } {
   const { businesses } = businessesOnReturn(inputs.facts, joint);
-  const scheduleCNonpassive =
+  const allNonpassive =
     businesses.length > 0 && businesses.every(({ value }) => value.materiallyParticipated === true);
   const nonpassiveBusinessKeys = businesses
     .filter(({ value }) => value.materiallyParticipated === true)
@@ -254,7 +258,7 @@ export function investmentSignals(
     passThroughHasInvestmentIncome(inputs.facts) ||
     hasRentalInvestmentIncome(inputs, joint) ||
     hasOtherRentIncome(inputs, joint) ||
-    (businesses.length > 0 && !scheduleCNonpassive) ||
+    (businesses.length > 0 && !allNonpassive) ||
     // MANUAL EDIT: a farm without line E "Yes" is passive.
     farmsOnReturn(inputs.facts, joint).farms.some(
       ({ value }) => value.materiallyParticipated !== true,
@@ -263,10 +267,29 @@ export function investmentSignals(
     hasInvestmentInstallmentSale(inputs.facts) ||
     form8824HasInvestmentIncome(inputs.facts, nonpassiveBusinessKeys);
   return {
-    scheduleCNonpassive,
+    scheduleCNonpassive: businesses.some(({ value }) => value.materiallyParticipated === true),
+    passiveScheduleCProfit: passiveScheduleCProfit(inputs, joint),
     hasInvestment,
     nonpassiveBusinessKeys,
     capitalLossCarriedIn: carryover,
     tradingBusinesses: tradingBusinessesOf(inputs, joint),
   };
+}
+
+/*
+ * Line 4b (irs-8960-inst-2025::sec::line-4b-adjustment-for-net-income-or-loss::b01)
+ * takes out "Net income or loss from a section 162 trade or business that's not
+ * a passive activity". Schedule 1 line 3 adds every business's line 31, the
+ * passive ones too, so this is the passive businesses' part of it: line 31 of
+ * each business without line G "Yes" (the businesses Schedule 1 line 3 adds,
+ * schedule-1/resolveInfo.ts). Undefined while one is blank; line 3 is blank then.
+ */
+function passiveScheduleCProfit(inputs: ResolverInputs, joint: boolean): number | undefined {
+  const { businesses: raw } = businessesOnReturn(inputs.facts, joint);
+  const businesses = withDeclinedWorkOpportunityBusinesses(raw, inputs, joint);
+  const onReturn = businesses.map(({ value }) => value);
+  const profits = onReturn
+    .filter((business) => business.materiallyParticipated !== true)
+    .map((business) => netProfit(business, onReturn));
+  return profits.every((profit) => profit !== undefined) ? sum(...profits) : undefined;
 }

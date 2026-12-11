@@ -154,10 +154,15 @@ function difference(california: number | undefined, federal: number | undefined)
 export function form3885AFigures(depreciation: ActivityDepreciation): Form3885AFigures {
   const amortization = californiaAmortization(depreciation);
   const gap = gapOf(depreciation) ?? amortization.gap;
-  // Listed property is a gap above; line 3 lists the other 2025 assets.
+  /*
+   * Listed property is a gap above; line 3 lists the other 2025 assets.
+   * An asset placed in service and gone in 2025 has no depreciation
+   * (cfr-26-2025::sec::s1.168(d)-1::b-3-ii; California applies section 168,
+   * ca-rtc-2025::sec::s17201::a): left off, as on federal line 19 (federal/4562/lines.ts).
+   */
   const convention = californiaConvention(depreciation.assets ?? []);
   const line3 = (depreciation.assets ?? [])
-    .filter((asset) => !asset.listedProperty)
+    .filter((asset) => !asset.listedProperty && asset.sameYearExit === undefined)
     .map((asset) => californiaAssetRow(asset, convention));
   const line4 = sumOrBlank(...line3.map((row) => row.depreciation));
   const line5 = roundDollars(
