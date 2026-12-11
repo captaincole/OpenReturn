@@ -253,6 +253,14 @@ describe("3800-ca-F2: joint-return exclusion and tax status use California filin
           box1b: 5_000,
         } satisfies DividendFactValue,
       },
+      // At 20 Form 540 asks whether someone can claim the filer (claimable-1); no one can.
+      {
+        ...template,
+        id: "f-rdp-claimable",
+        category: "other",
+        key: CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer,
+        value: false,
+      },
     ];
     const result = evaluateScenario({
       filing: { id: "rdp-child-joint", taxYear: annouraScenario.taxYear },

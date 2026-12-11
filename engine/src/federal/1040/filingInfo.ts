@@ -187,9 +187,13 @@ export interface Form1040Answers {
   foreignAddress?: ForeignAddressFactValue;
   presidentialCampaignTaxpayer?: boolean;
   presidentialCampaignSpouse?: boolean;
-  /** Line 12a: someone can claim the person as a dependent (answers.ts reads Form 540's, Form 8615's and the EIC's answer). */
+  /** Line 12a: someone can claim the person as a dependent (the shared answer, claimable/claimableAsDependent.ts). */
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
+  /** A sign that someone could claim a person on the return, and no answer: lines 12a and 12e wait. */
+  claimableWaits?: boolean;
+  /** The keys asked while the answer waits (missingInputs). */
+  claimableQuestion?: Record<string, undefined>;
   dualStatusAlien?: boolean;
   /** Line 12e waits for the dual-status answer: a nonresident alien for part of the year on a return that is neither single nor joint (answers.ts). */
   dualStatusAlienWaits?: boolean;

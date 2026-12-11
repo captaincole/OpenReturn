@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
   EDUCATION_CREDIT_KEYS,
   makeEducationCreditStudentFactKey,
   STUDENT_LOAN_KEYS,
@@ -223,7 +224,8 @@ describe("line 7: the refundable part", () => {
 
   it("a joint return is never asked", () => {
     const run = evaluate(replace(base.facts, "identity.dob", "05/20/2003"));
-    expect(run.pending).toEqual([]);
+    // Form 8863 asks nothing; at 22, Form 1040 line 12a asks its own question (claimable-1).
+    expect(run.pending).toEqual([CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer]);
     expect(run.value(FORM, LINE_8)).toBe(425);
   });
 });

@@ -15,7 +15,7 @@ export const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [
     /^ca_return\.(claimable_as_dependent|spouse_claimable_as_dependent)$/,
-    "Form 540 line 6: no answer means no one can claim the filer, and lines 7 to 9 and 18 take the full amounts (state/ca/540/QUESTIONS.md)",
+    "Form 1040 line 12a and Form 540 line 6: asked, and the lines wait for it, only when a person on the return was under 24 at the end of 2025, retired on permanent and total disability, or the return's income bound is under $5,200; with no such sign, no answer means no one can claim the filer: line 6 stays blank, the deductions and exemptions take the full amounts, and a stated no changes no amount (claimable/claimableAsDependent.ts, claimable-1)",
   ],
   [
     /^ca_renters_credit\.record$/,

@@ -48,8 +48,10 @@ export const line11b = (form: Form) => form["line.11a"];
  * "If you or your spouse (if you are married and filing a joint return) can be
  * claimed as a dependent on someone else’s return, check the appropriate
  * box(es) on line 12a" (irs-1040-inst-2025::sec::tax-and-credits::b01). The
- * stated answers are Form 540's (facts/kinds/caDependentOfAnother.ts): the
- * question is the same. Blank when no answer is stated (QUESTIONS.md).
+ * answer is shared with Form 540 and the other forms that ask it
+ * (claimable/claimableAsDependent.ts). It is asked only with a sign that
+ * someone could claim a person on the return (claimable-1); blank while it
+ * waits, and blank with no sign and no answer (no one can claim the filer).
  */
 export const line12aYouAsDependent = (_: unknown, info: Form1040FilingInfo) =>
   info.form1040Answers?.claimableTaxpayer === true ? true : undefined;

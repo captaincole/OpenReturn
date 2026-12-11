@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
   HSA_COVERAGE_KEYS,
   SPOUSE_KEYS,
   makeBusinessFactKey,
@@ -348,6 +349,9 @@ describe("Form 5329 Parts IV, VII from the facts", () => {
         spouseHsa(HSA_COVERAGE_KEYS.coverageMonths, 12),
         spouseHsa(HSA_COVERAGE_KEYS.ownContributions, 0),
         accountsFact({ hsaPriorExcess: 200, hsaYearEndValue: 900 }, "spouse"),
+        // A return with no income is a sign that someone could claim the couple: Form 8889 waits for the answers.
+        { key: CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer, category: "other", value: false },
+        { key: CA_DEPENDENT_OF_ANOTHER_KEYS.spouse, category: "other", value: false },
       ],
       MFJ,
     );

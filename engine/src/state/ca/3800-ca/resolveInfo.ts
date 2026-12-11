@@ -1,5 +1,5 @@
+import { statedClaimable } from "../../../claimable/claimableAsDependent.js";
 import {
-  CA_DEPENDENT_OF_ANOTHER_KEYS,
   CA_CHILD_UNEARNED_INCOME_KEYS as CA_KEYS,
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
   CHILD_UNEARNED_INCOME_KEYS as KEYS,
@@ -22,6 +22,7 @@ import { atLeast, roundDollars, sum } from "../../../money.js";
 import {
   californiaFilingStatusOf,
   filesByItsLinesFallback,
+  filingStatusOf,
   missingInputs,
   num,
   resolveMustFile,
@@ -71,14 +72,12 @@ function guaranteedPaymentsForServices(inputs: ResolverInputs): number {
   return roundDollars(sum(...amounts));
 }
 
-/* Someone can claim the child as a dependent: either the FTB 3800 answer or Form 540's. */
+/*
+ * Someone can claim the child as a dependent: the FTB 3800 answer (Form
+ * 8615's key), Form 540's, or any other form's (claimable/claimableAsDependent.ts).
+ */
 function claimableTaxpayer(inputs: ResolverInputs): boolean | undefined {
-  const answers = [
-    answer(inputs, KEYS.claimableAsDependent),
-    answer(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
-  ];
-  if (answers.includes(true)) return true;
-  return answers.includes(false) ? false : undefined;
+  return statedClaimable(inputs, filingStatusOf(inputs) === "married_filing_jointly").taxpayer;
 }
 
 /*

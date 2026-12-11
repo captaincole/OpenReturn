@@ -110,9 +110,13 @@ export interface Form540HeaderAnswers {
 
 export interface Form540Answers {
   header: Form540HeaderAnswers;
-  /* Line 6 (facts/kinds/caDependentOfAnother.ts); undefined when not stated. */
+  /* Line 6: the shared answer (claimable/claimableAsDependent.ts); undefined when not stated. */
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
+  /* A sign that someone could claim a person on the return, and no answer: lines 7 to 9 and 18 wait. */
+  claimableWaits?: boolean;
+  /* The keys asked while the answer waits (missingInputs). */
+  claimableQuestion?: Record<string, undefined>;
   /* A separate return: the spouse/RDP itemizes (line 18), has no gross income (line 8) (facts/kinds/caSeparateReturnSpouse.ts). */
   spouseItemizes?: boolean;
   spouseNoGrossIncome?: boolean;

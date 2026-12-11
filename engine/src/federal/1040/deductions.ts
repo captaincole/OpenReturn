@@ -153,6 +153,8 @@ export function standardDeductionOnReturn(
   if (dualStatusAlien(info)) return 0;
   if (info.form1040Answers?.dualStatusAlienWaits === true) return undefined;
   const chart = standardDeduction(info);
+  // Line 12a's answer waits (claimable-1); a deduction of zero does not read it.
+  if (chart !== 0 && info.form1040Answers?.claimableWaits === true) return undefined;
   const status = info.filingStatus;
   if (chart === undefined || chart === 0 || !claimableOnReturn(info) || !status) return chart;
   const base = lookupStandardDeduction("federal", 2025, status);
