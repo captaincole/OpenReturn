@@ -15,7 +15,7 @@ import {
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
-import { atLeast } from "../../money.js";
+import { atLeast, sum } from "../../money.js";
 import { farmRentalsOnReturn } from "../rentals/interestLimit.js";
 import {
   atiBeforeFloor,
@@ -124,7 +124,8 @@ function partIStop(
       kind: "gap",
       reason: statementReason(base.statementOnlyKeys),
     };
-  if (base.ownerItemsGap !== undefined) return { kind: "gap", reason: base.ownerItemsGap };
+  if (base.ownerItems.kind === "gap") return base.ownerItems;
+  if (base.ownerItems.kind === "waits") return waits(false);
   if (base.scheduleA.some(({ row }) => row.exemptUnknown === true)) return waits(true);
   const basis = base.scheduleA.map(({ row }) => row.basisHold).find((hold) => hold !== undefined);
   if (basis?.kind === "gap") return basis;
@@ -181,7 +182,8 @@ export function partIOf(
   const known = partsAndDeduction(activities, facts, joint, answers);
   if ("kind" in known) return known;
   const { parts, deduction } = known;
-  const ati = atiBeforeFloor(parts, deduction, base.excessTaxableIncome);
+  const owner = base.ownerItems.kind === "known" ? base.ownerItems.ati : 0;
+  const ati = sum(atiBeforeFloor(parts, deduction, base.excessTaxableIncome), owner);
   const line22 = atLeast(0, ati);
   const lines = limitLines({
     line1: base.line1,

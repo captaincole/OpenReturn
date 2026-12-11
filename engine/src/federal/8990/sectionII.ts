@@ -55,10 +55,15 @@ export function factLine(
   return figures === undefined ? undefined : positive(line(figures, partI));
 }
 
+/* The owner's own K-1 items on line 13 or line 20 (ownerItems.ts); 0 until they are known. */
+export const ownerLine = (figures: BusinessInterestFigures, line: "line13" | "line20") =>
+  figures.ownerItems.kind === "known" ? figures.ownerItems[line] : 0;
+
+/* Line 13: the capital loss carryover is a gap; else the owner's own K-1 additions (8990-F21). */
 export const line13 = (info: Form8990FilingInfo) =>
   subjectFigures(info) && info.form8990CapitalLossCarryover
     ? unsupported(CAPITAL_LOSS_CARRYOVER)
-    : undefined;
+    : factLine(info, (figures) => ownerLine(figures, "line13"));
 
 export interface SectionIILines {
   line6: number;
@@ -169,12 +174,13 @@ export function sectionII(
     line10,
     sum(...partI.parts.map((part) => part.depreciationAmortizationDepletion)),
     line12,
+    ownerLine(figures, "line13"),
     figures.excessTaxableIncome,
   );
   const reductions = nonbusinessIncomeLines(
     line6,
     { line7, line16 },
-    sum(figures.line23, line19, figures.line4),
+    sum(figures.line23, line19, figures.line4, ownerLine(figures, "line20")),
     partI.atiBeforeFloor,
   );
   return { line6, line9, line10, line12, line19, ...reductions };
