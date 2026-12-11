@@ -28,14 +28,14 @@ The method is in [process/](process/), the findings by form in [forms/](forms/),
 
 | Outcome | Findings |
 | --- | --- |
-| fixed with a rule | 1,142 |
+| fixed with a rule | 1,198 |
 | already fixed (a test now locks it) | 91 |
-| gap reported (the case stops with a named reason; the rule is not written) | 74 |
+| gap reported (the case stops with a named reason; the rule is not written) | 18 |
 | needs a person | 12 |
 | refuted | 2 |
 | open | 0 |
 
-The 74 gaps are listed in #1052, and the decisions for a person in #1053.
+The 18 gaps are listed in #1052 (9 of them wait for last year's tax return as an input document), and the decisions for a person in #1053.
 
 ## The fixes were checked again
 
@@ -76,7 +76,7 @@ Both high ones are fixed or in work: a rolled-over 401(k) withdrawal that got th
 
 | What | Where |
 | --- | --- |
-| 74 named gaps: rules not written | #1052 |
+| 18 named gaps: rules not written | #1052 |
 | 12 findings and other decisions for a person | #1053 |
 | About 95 open bugs from the side notes | #1082 |
 | 42 fixes that hold in part, and 1 that does not | [recheck/](recheck/), by form |
