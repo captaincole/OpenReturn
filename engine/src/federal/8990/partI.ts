@@ -1,8 +1,9 @@
 /*
  * Part I of Form 8990 for a taxpayer subject to the limit, from the facts
- * (figures.ts calls it): why it stops (an answer, a gap), each business's
- * part of line 22 and the self-employment tax deduction (ati.ts), then the
- * limit and the split of line 31 by source (lines.ts).
+ * (figures.ts calls it): why it stops (an answer, a gap), each activity's
+ * part of line 22 (ati.ts for a business, rentalFarmParts.ts for a rental, a
+ * farm or a farm rental) and the self-employment tax deduction, then the limit
+ * and the split of line 31 by source (lines.ts).
  */
 
 import type { BusinessFactValue } from "../../facts/kinds/business.js";
@@ -12,11 +13,10 @@ import {
   NO_BUSINESS,
   readBusinessPropertySaleFacts,
 } from "../../facts/kinds/businessPropertySale.js";
-import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
 import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
-import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
+import { makeRentalFactKey } from "../../facts/kinds/rental.js";
 import { atLeast, sum } from "../../money.js";
-import { farmRentalsOnReturn } from "../rentals/interestLimit.js";
+import { keysOf, type Farm, type OtherActivities } from "./activities.js";
 import {
   atiBeforeFloor,
   businessPartOf,
@@ -27,6 +27,7 @@ import {
 import type { BusinessInterestFigures, PartI } from "./figures.js";
 import { disallowedBySource, limitLines, statementReason } from "./lines.js";
 import { outsideEarnings } from "./outside.js";
+import { farmPartOf, farmRentalPartOf, rentalPartOf } from "./rentalFarmParts.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 type Business = { key: string; value: BusinessFactValue };
@@ -34,20 +35,13 @@ type Business = { key: string; value: BusinessFactValue };
 /* answer: the form's own answers are what is missing (resolveInfo.ts lists the fact). */
 const waits = (answer: boolean): PartI => ({ kind: "waits", answer });
 
-/* Why the answers leave Part I open: a rental or farm, or an exempt pass-through. */
+/* Why the answers leave Part I open: a rental or farm that may be under the limit, or an exempt pass-through. */
 function answersGap(
   answers: BusinessInterestLimitFactValue,
-  facts: ReadonlyArray<FactRow>,
-  joint: boolean,
+  othersWait: boolean,
   hasBusinessK1: boolean,
 ): string | "waits" | undefined {
-  const rentalsOrFarms =
-    statedRentalsOnReturn(facts, joint).properties.length > 0 ||
-    statedFarmsOnReturn(facts, joint).farms.length > 0 ||
-    farmRentalsOnReturn(facts, joint).length > 0;
-  if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === undefined) return "waits";
-  if (rentalsOrFarms && answers.rentalsAndFarmsOutsideLimit === false)
-    return "A rental or farm on the return is a trade or business under the limit: its interest on Schedule E or Schedule F and its income in line 22 are not modeled.";
+  if (othersWait) return "waits";
   if (hasBusinessK1 && answers.passThroughsSubjectToLimit === undefined) return "waits";
   if (hasBusinessK1 && answers.passThroughsSubjectToLimit === false)
     return "A partnership or S corporation on the return is not subject to section 163(j): the owner's share of its items goes on line 13 from a statement the entity gives, which the K-1 fact does not hold.";
@@ -66,17 +60,19 @@ function answersGap(
 function propertySaleGap(
   facts: ReadonlyArray<FactRow>,
   businesses: Business[],
+  rentalKeys: ReadonlySet<string>,
 ): string | "waits" | undefined {
   const keys = new Set(businesses.map((business) => business.key));
   const sales = readBusinessPropertySaleFacts(facts).sales.map(({ value }) => value);
   const exchanges = readLikeKindExchangeFacts(facts).facts.map(({ value }) => value.givenUp);
-  const named = [...sales, ...exchanges].find(
-    ({ businessId, rentalId }) =>
-      rentalId === undefined &&
-      businessId !== undefined &&
-      businessId !== NO_BUSINESS &&
-      keys.has(makeBusinessFactKey(businessId)),
-  );
+  // A rental under the limit is a trade or business too: its sale is allocable to it.
+  const usedBy = ({ businessId, rentalId }: { businessId?: string; rentalId?: string }) =>
+    rentalId === undefined
+      ? businessId !== undefined &&
+        businessId !== NO_BUSINESS &&
+        keys.has(makeBusinessFactKey(businessId))
+      : rentalKeys.has(makeRentalFactKey(rentalId));
+  const named = [...sales, ...exchanges].find(usedBy);
   if (named)
     return `A property the business used was sold or exchanged (${named.description}): its gain or loss on Form 4797 is business income in line 22, which the engine does not add to it.`;
   const unanswered = sales.some(
@@ -100,23 +96,30 @@ function strayBusinessKey(
   return parts.find((part) => part.amount > 0 && !keys.has(part.businessKey))?.businessKey;
 }
 
-/* The return's Schedule C businesses: those under the limit, the excepted ones (8990-F11), and all. */
+/*
+ * The return's Schedule C businesses: those under the limit, the excepted ones
+ * (8990-F11), and all; the rentals, farms and farm rentals under the limit;
+ * the farms outside it, whose earnings Schedule SE adds (outside.ts); and
+ * whether a farm rental shares line 10's limit with other farming.
+ */
 export interface Activities {
   limited: Business[];
   excepted: Business[];
   all: Business[];
+  others: OtherActivities;
+  outsideFarms: Farm[];
+  otherFarming: boolean;
 }
 
 /* Why Part I cannot be figured before its arithmetic, waits(...) while an answer is missing, or undefined. */
 function partIStop(
   activities: Activities,
   facts: ReadonlyArray<FactRow>,
-  joint: boolean,
   base: Omit<BusinessInterestFigures, "partI">,
   hasBusinessK1: boolean,
 ): PartI | undefined {
   const answers = base.answers as BusinessInterestLimitFactValue;
-  const open = answersGap(answers, facts, joint, hasBusinessK1);
+  const open = answersGap(answers, base.line1Gap === "waits", hasBusinessK1);
   if (open === "waits") return waits(true);
   if (open !== undefined) return { kind: "gap", reason: open };
   if (base.statementOnlyKeys.length > 0)
@@ -138,13 +141,14 @@ function partIStop(
     };
   const returnGap = returnLevelGap(facts);
   if (returnGap) return { kind: "gap", reason: returnGap };
-  const sold = propertySaleGap(facts, activities.limited);
+  const rentalKeys = new Set(activities.others.rentals.map(({ key }) => key));
+  const sold = propertySaleGap(facts, activities.limited, rentalKeys);
   if (sold === "waits") return waits(false);
   if (sold !== undefined) return { kind: "gap", reason: sold };
   return undefined;
 }
 
-/* Each business's part of line 22 and the self-employment tax deduction, or why they stop. */
+/* Each activity's part of line 22 and the self-employment tax deduction, or why they stop. */
 function partsAndDeduction(
   activities: Activities,
   facts: ReadonlyArray<FactRow>,
@@ -152,20 +156,39 @@ function partsAndDeduction(
   answers: BusinessInterestLimitFactValue,
 ): PartI | { parts: BusinessPart[]; deduction: number } {
   const onReturn = activities.all.map((business) => business.value);
-  const figured = activities.limited.map(({ key, value }) =>
-    businessPartOf(key, value, onReturn, answers),
-  );
+  const { rentals, farms, farmRentals } = activities.others;
+  const figured = [
+    ...activities.limited.map(({ key, value }) => businessPartOf(key, value, onReturn, answers)),
+    ...rentals.map(({ key, value }) => rentalPartOf(key, value)),
+    ...farms.map(({ key, value }) => farmPartOf(key, value)),
+    ...farmRentals.map(({ key, value }) => farmRentalPartOf(key, value, activities.otherFarming)),
+  ];
   const stopped = figured.find((part) => part.kind === "gap");
   if (stopped?.kind === "gap") return stopped;
   if (figured.some((part) => part.kind === "waits")) return waits(false);
   const parts = figured.flatMap((part) => (part.kind === "known" ? [part.value] : []));
-  const outside = outsideEarnings(activities.excepted, activities.all, facts, joint);
+  const outside = outsideEarnings(activities.excepted, activities.all, activities.outsideFarms);
   if (outside.kind === "waits") return waits(false);
   if (outside.kind === "gap") return outside;
   const selfEmployment = selfEmploymentPart(parts, facts, joint, outside.value);
   if (selfEmployment.kind === "waits") return waits(false);
   if (selfEmployment.kind === "gap") return selfEmployment;
   return { parts, deduction: selfEmployment.value };
+}
+
+/* The allowed carryforward waits for the activity that deducts it, or is a gap when that one is not under the limit (DECISION 8990-3). */
+function carryforwardStop(
+  activities: Activities,
+  answers: BusinessInterestLimitFactValue,
+): PartI | undefined {
+  const named = answers.carryforwardBusinessKey;
+  if (named === undefined) return waits(true);
+  const underLimit = [...activities.limited.map(({ key }) => key), ...keysOf(activities.others)];
+  if (underLimit.includes(named)) return undefined;
+  return {
+    kind: "gap",
+    reason: `The carryforward is deducted with ${named}, which is not a business, rental, farm or farm rental under the limit on this return.`,
+  };
 }
 
 /* Part I for a taxpayer subject to the limit. */
@@ -177,7 +200,7 @@ export function partIOf(
   hasBusinessK1: boolean,
 ): PartI {
   const answers = base.answers as BusinessInterestLimitFactValue;
-  const stop = partIStop(activities, facts, joint, base, hasBusinessK1);
+  const stop = partIStop(activities, facts, base, hasBusinessK1);
   if (stop !== undefined) return stop;
   const known = partsAndDeduction(activities, facts, joint, answers);
   if ("kind" in known) return known;
@@ -202,15 +225,8 @@ export function partIOf(
     ...currentBySource,
     base.treatedAsPaid,
   ]);
-  if (split.carryforwardAllowed > 0) {
-    const named = answers.carryforwardBusinessKey;
-    if (named === undefined) return waits(true);
-    if (!activities.limited.some((business) => business.key === named))
-      return {
-        kind: "gap",
-        reason: `The carryforward is deducted with ${named}, which is not a Schedule C business under the limit on this return.`,
-      };
-  }
+  const carried = split.carryforwardAllowed > 0 ? carryforwardStop(activities, answers) : undefined;
+  if (carried !== undefined) return carried;
   return {
     kind: "figured",
     parts,

@@ -17,9 +17,11 @@
 import type { FormAccessor } from "../../defineForm.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import type { BusinessPart } from "./ati.js";
 import type { BusinessInterestFigures, PartI } from "./figures.js";
 import type { Form8990FilingInfo } from "./filingInfo.js";
 import { nonbusinessIncomeLines } from "./lines.js";
+import { passThroughInTti } from "./passThroughInTti.js";
 import type { Form8990 } from "./types.js";
 
 type Form = FormAccessor<Form8990>;
@@ -83,27 +85,6 @@ const asFiled = (figures: BusinessInterestFigures, partI: Figured) =>
 
 const number = (value: unknown) => (typeof value === "number" ? value : undefined);
 
-/*
- * K-1 losses that tentative taxable income takes only in part (8990-F22):
- * "Do not include amounts that were not taken into account in tentative
- * taxable income on line 6" (irs-8990-inst-2025::sec::additions-lines-7-through-16::b01).
- * A K-1 capital loss when Form 1040 line 7a is a loss nets with the
- * taxpayer's own sales and the $3,000 limit, and a K-1 loss when Form 461 adds
- * an excess business loss back (Schedule 1 line 8p) shares that limit with the
- * other businesses; no text says which part of each is the K-1's.
- */
-function passThroughLimited(
-  form: Form,
-  passThrough: Form8990FilingInfo["form8990PassThrough"],
-): string | undefined {
-  const capitalLosses = passThrough?.capitalLossItems ?? 0;
-  if (capitalLosses > 0 && (number(form["form-1040.line.7a"]) ?? 0) < 0)
-    return "A K-1 capital loss nets with the taxpayer's own sales before the $3,000 limit on Form 1040 line 7a; the part tentative taxable income took (lines 7 and 12) is not split by any text, and the engine does not split it.";
-  if ((passThrough?.lossItems ?? 0) > 0 && (number(form["schedule-1.0.line.8p"]) ?? 0) > 0)
-    return "Form 461 adds an excess business loss back (Schedule 1 line 8p) that a K-1 loss shares with the other businesses; the part of the K-1 loss tentative taxable income took (line 12) is not modeled.";
-  return undefined;
-}
-
 const lossOf = (amount: number | undefined) => -Math.min(0, amount ?? 0);
 
 /*
@@ -111,21 +92,34 @@ const lossOf = (amount: number | undefined) => -Math.min(0, amount ?? 0);
  * line 17 would otherwise net against nonbusiness income (law audit 8990-F24;
  * line-7::b01: "including the taxpayer's loss or deduction from any excepted
  * trades or businesses"): the excepted Schedule C businesses' net loss
- * (Schedule 1 line 3 less the businesses under the limit), a farm loss
- * (Schedule 1 line 6), the rental and royalty losses (Schedule E line 25), the
- * foreign earned income and Medicaid waiver exclusions (Schedule 1 lines 8d
- * and 8s), and the part of the self-employment tax deduction line 22 does not
- * take. Every other activity is under the limit, and Part I is a gap for it.
+ * (Schedule 1 line 3 less the businesses under the limit), the farms' net loss
+ * outside the limit (Schedule 1 line 6 less the farms under it), the rental and
+ * royalty losses (Schedule E line 25; a rental under the limit with a loss is
+ * a gap before this), the foreign earned income and Medicaid waiver exclusions
+ * (Schedule 1 lines 8d and 8s), and the part of the self-employment tax
+ * deduction line 22 does not take. The first three are the activities' losses,
+ * which Form 461's limit may share with a K-1 loss (passThroughInTti.ts).
  */
+function outsideBusinessLosses(form: Form, partI: Figured): number {
+  // Each kind's profits under the limit: the return prints them as figured, the limit allowing all of the interest.
+  const limitedProfit = (kind: BusinessPart["kind"]) =>
+    sum(...partI.parts.filter((part) => part.kind === kind).map((part) => part.tentativeProfit));
+  const outsideLoss = (line: unknown, kind: BusinessPart["kind"]) => {
+    const amount = number(line);
+    return amount === undefined ? 0 : lossOf(amount - limitedProfit(kind));
+  };
+  return sum(
+    outsideLoss(form["schedule-1.0.line.3"], "business"),
+    outsideLoss(form["schedule-1.0.line.6"], "farm"),
+    number(form["schedule-e.0.line.25_losses"]),
+  );
+}
+
+/* Line 7's losses and deductions outside the limit, the activities' and the return's. */
 function outsideLosses(form: Form, partI: Figured): number {
-  const limitedProfit = sum(...partI.parts.map((part) => part.tentativeProfit));
-  const scheduleC = number(form["schedule-1.0.line.3"]);
-  const excepted = scheduleC === undefined ? 0 : lossOf(scheduleC - limitedProfit);
   const deduction = number(form["schedule-1.1.line.15"]) ?? 0;
   return sum(
-    excepted,
-    lossOf(number(form["schedule-1.0.line.6"])),
-    number(form["schedule-e.0.line.25_losses"]),
+    outsideBusinessLosses(form, partI),
     number(form["schedule-1.0.line.8d"]),
     number(form["schedule-1.0.line.8s"]),
     Math.max(0, deduction - partI.selfEmploymentDeduction),
@@ -145,25 +139,23 @@ export function sectionII(
   const passThrough = info.form8990PassThrough;
   if (passThrough?.gap) return unsupported(passThrough.gap);
   if (info.form8990CapitalLossCarryover) return unsupported(CAPITAL_LOSS_CARRYOVER);
-  const limited = passThroughLimited(form, passThrough);
-  if (limited) return unsupported(limited);
+  const k1 = passThroughInTti(form, passThrough, outsideBusinessLosses(form, partI));
+  if (typeof k1 === "string") return unsupported(k1);
   const agi = number(form["form-1040.line.11b"]);
   const deductions = number(form["form-1040.line.14"]);
-  const adjustments = form["schedule-1.1.line.26"];
-  if (agi === undefined || deductions === undefined) return undefined;
-  // Line 7: the deductions, the Schedule 1-A deductions, the adjustments other than half of SE tax, a capital loss.
-  const capitalLoss = Math.min(0, number(form["form-1040.line.7a"]) ?? 0);
+  if (agi === undefined || deductions === undefined || k1 === undefined) return undefined;
+  // Line 7: the deductions, the Schedule 1-A deductions, the adjustments other than half of SE tax, the own capital loss.
   const line7 = sum(
     number(form["form-1040.line.12e"]),
     number(form["form-1040.line.13b"]),
-    number(adjustments),
+    number(form["schedule-1.1.line.26"]),
     -sum(number(form["schedule-1.1.line.15"])),
-    -capitalLoss,
+    k1.ownCapitalLoss,
     outsideLosses(form, partI),
   );
   const line9 = sum(number(form["schedule-1.0.line.8a"]));
   const line10 = sum(number(form["form-1040.line.13a"]));
-  const line12 = roundDollars(passThrough?.lossItems ?? 0);
+  const line12 = k1.line12;
   const line19 = roundDollars(passThrough?.incomeItems ?? 0);
   const line6 = agi - deductions;
   const line16 = sum(

@@ -14,6 +14,7 @@ import {
   type BusinessFactValue,
   type PartnershipK1FactValue,
 } from "../../../../src/facts/index.js";
+import { passThroughInTti } from "../../../../src/federal/8990/passThroughInTti.js";
 import {
   BUSINESS_KEY,
   businessOnly,
@@ -83,21 +84,50 @@ describe("8990-F24: line 7 takes a loss of an activity outside the limit", () =>
   });
 });
 
-describe("8990-F22: a K-1 capital loss limited on Form 1040 line 7a", () => {
+describe("8990-F22: a K-1 loss that another limit cuts before line 6", () => {
   // additions-lines-7-through-16::b01: "Do not include amounts that were not taken into account in tentative taxable income on line 6."
   const BRAZOS = makePartnershipK1FactKey("brazos-yard-partners");
-  const facts = delana.facts.map((fact) => {
-    if (fact.key !== BRAZOS) return fact;
-    const k1 = fact.value as PartnershipK1FactValue;
-    return { ...fact, value: { ...k1, boxes: [...k1.boxes, { box: "9a", amount: -50_000 }] } };
+  const withBox = (box: string, amount: number) =>
+    delana.facts.map((fact) => {
+      if (fact.key !== BRAZOS) return fact;
+      const k1 = fact.value as PartnershipK1FactValue;
+      return { ...fact, value: { ...k1, boxes: [...k1.boxes, { box, amount }] } };
+    });
+  const base = evaluate(delana.facts, delana);
+  const before = (line: keyof typeof LINE) => (base.value("form-8990", LINE[line]) as number) ?? 0;
+
+  // DECISION 8990-2: line 7a deducts $3,000 of the $50,000, all of it the K-1's here (no sales of the taxpayer's own).
+  it("line 12 takes the $3,000 line 7a deducts, and line 7 no capital loss", () => {
+    const { value } = evaluate(withBox("9a", -50_000), delana);
+    expect(value("form-1040", "line.7a")).toBe(-3_000);
+    expect(value("form-8990", LINE[12])).toBe(before(12) + 3_000);
+    expect(value("form-8990", LINE[7])).toBe(before(7));
+    expect(value("form-8990", LINE[17])).toBe(BANK_INTEREST);
+    expect(value("form-8990", LINE[22])).toBe(before(22));
   });
 
-  it("lines 7 and 12 are a named gap, not the whole loss and the limited loss both", () => {
-    const { gap, value } = evaluate(facts, delana);
-    expect(value("form-1040", "line.7a")).toBe(-3_000);
-    expect(gap("form-8990", LINE[12])).toContain("capital loss");
-    expect(gap("form-8990", LINE[7])).toContain("capital loss");
-    expect(value("form-8990", LINE[22])).toBeGreaterThan(0);
+  it("splits a $3,000 net capital loss by the losses: the K-1's and the taxpayer's own (8990-2)", () => {
+    const k1 = { incomeItems: 0, lossItems: 50_000, capitalLossItems: 50_000, capitalGainItems: 0 };
+    const read = (own: number) => ({
+      "form-1040.line.7a": -3_000,
+      "schedule-d.1.line.16_combined_gain_loss": own - 50_000,
+    });
+    // Own net loss of $30,000: $3,000 taken of $80,000 of losses, $1,875 the K-1's.
+    expect(passThroughInTti(read(-30_000), k1, 0)).toEqual({
+      line12: 1_875,
+      ownCapitalLoss: 1_125,
+    });
+    // Own net gain of $20,000: it and the $3,000 take $23,000 of the K-1's loss.
+    expect(passThroughInTti(read(20_000), k1, 0)).toEqual({ line12: 23_000, ownCapitalLoss: 0 });
+  });
+
+  // irs-461-inst-2025::sec::who-must-file::b02: with no other business loss, the excess business loss is the K-1's.
+  it("takes the excess business loss off a K-1 loss that is the only business loss", () => {
+    const k1 = { incomeItems: 0, lossItems: 500_000, capitalLossItems: 0 };
+    const read = { "schedule-1.0.line.8p": 187_000 };
+    expect(passThroughInTti(read, k1, 0)).toEqual({ line12: 313_000, ownCapitalLoss: 0 });
+    // Next to a $50,000 loss of an excepted business on line 7, no text splits it.
+    expect(passThroughInTti(read, k1, 50_000)).toContain("excess business loss");
   });
 });
 

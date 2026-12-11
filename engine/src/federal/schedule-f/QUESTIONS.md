@@ -51,18 +51,19 @@ numbers is in the corpus; the published examples are in
    15).
 6. **Line 21: business interest limit (Form 8990).** "If you are required to
    limit your business interest expense, include only the amount you are allowed
-   to deduct" (::lines-21a-and-21b::b01). Form 8990 is implemented for Schedule
-   C, but does not model a farm's part of adjusted taxable income or disallowed
-   interest (`federal/8990/QUESTIONS.md`, Proposal 3). Default: a small business
-   taxpayer (gross receipts of $31 million or less and not a tax shelter,
-   ::part-ii::b02) or an electing farming business (`rentalsAndFarmsOutsideLimit:
-   true`) deducts its stated interest in full; when receipts exceed $31 million
-   or the Form 8990 answers are incomplete, lines 21a, 21b, 33 and 34 wait and
-   ask for `business_interest_limit`; for a non-exempt farm under the limit
-   (`rentalsAndFarmsOutsideLimit: false`), lines 21a, 21b, 33 and 34 report a
-   named gap and Form 8990 files (`schedule-f/interestLimit.ts`). Dollars: none
-   wrong (guarded). Not now: modeling a farm's ATI and disallowed interest in
-   Form 8990 (Proposal 3 of `federal/8990/QUESTIONS.md`).
+   to deduct" (::lines-21a-and-21b::b01). Done (law audit schedule-f-F13,
+   2026-12-11): a farm under the limit (not a small business taxpayer,
+   `rentalsAndFarmsOutsideLimit: false`, not named in `exceptedBusinessKeys`)
+   adds its line 34 with all of its interest, the interest and line 14 to Form
+   8990 line 22, its interest to line 1, and its profit less CRP payments to the
+   self-employment tax deduction line 22 takes; lines 21a and 21b take the
+   interest Form 8990 allows, split in proportion with the other activities
+   (`federal/8990/rentalFarmParts.ts`, `reduction.ts`). A small business
+   taxpayer or an electing farming business deducts its stated interest in full.
+   While the answers are open, lines 21a, 21b, 33 and 34 wait and ask for
+   `business_interest.limit`. A farm under the limit with a loss, or the
+   spouse's farm, is a named gap: tentative taxable income applies the loss
+   limits first, and line 22 refigures one Schedule SE.
 7. **Line 10 needs Form 4562 Part V.** "If you claim any car or truck expenses
    ... you must provide the information requested on Form 4562, Part V"
    (::line-10::b02). Line 10 is figured (70 cents a mile plus parking and

@@ -46,12 +46,16 @@ export const SOCIAL_SECURITY_RATE = 0.124;
 export const MEDICARE_RATE = 0.029;
 export const DEDUCTIBLE_SHARE = 0.5;
 
-/* One Schedule C business as line 22 sees it, before the limit. */
+/* The form an activity under the limit is reported on: Schedule C, E or F, or Form 4835. */
+export type ActivityKind = "business" | "rental" | "farm" | "farmRental";
+
+/* One activity under the limit as line 22 sees it, before the limit. */
 export interface BusinessPart {
+  kind: ActivityKind;
   key: string;
-  /* Line 29 less line 30, all of the interest deducted. */
+  /* Its net profit with all of the interest deducted (Schedule C line 29 less line 30, Schedule E line 21, Schedule F line 34, Form 4835 line 32). */
   tentativeProfit: number;
-  /* Lines 16a and 16b, rounded as printed. */
+  /* The interest lines (Schedule C 16a and 16b, Schedule E 12 and 13, Schedule F 21a and 21b, Form 4835 19a and 19b), rounded as printed. */
   mortgageInterest: number;
   otherInterest: number;
   /* The floor plan financing interest in line 16b (line 4). */
@@ -60,6 +64,8 @@ export interface BusinessPart {
   depreciationAmortizationDepletion: number;
   /* The business interest income in line 6 (line 18, line 23). */
   businessInterestIncome: number;
+  /* Its net earnings on Schedule SE line 3 before the 92.35%: the profit, less a farm's CRP payments (line 1b); 0 for a rental. */
+  selfEmploymentEarnings: number;
 }
 
 export type Figure<T> =
@@ -107,8 +113,10 @@ export function businessPartOf(
   return {
     kind: "known",
     value: {
+      kind: "business",
       key,
       tentativeProfit: profit,
+      selfEmploymentEarnings: profit,
       mortgageInterest: roundDollars(business.expenses?.mortgageInterest) ?? 0,
       otherInterest: roundDollars(business.expenses?.otherInterest) ?? 0,
       floorPlanInterest: roundDollars(partOf(answers.floorPlanInterest, key)),
@@ -169,7 +177,7 @@ export function returnLevelGap(facts: ReadonlyArray<FactRow>): string | undefine
 
 /*
  * The self-employment tax deduction line 22 takes: Schedule SE on the
- * tentative profits and on the earnings of the activities outside the limit
+ * tentative profits of the businesses and farms under the limit and on the earnings of the activities outside the limit
  * (an excepted business, an excepted farm and its CRP payments; Schedule SE
  * line 3 adds them all), then the part attributable to the businesses under
  * the limit, in proportion to their profit among the activities with a
@@ -184,7 +192,7 @@ export function selfEmploymentPart(
 ): Figure<number> {
   const wages = socialSecurityWages(facts, joint);
   if (wages === undefined) return { kind: "waits" };
-  const limited = sum(...parts.map((part) => part.tentativeProfit));
+  const limited = sum(...parts.map((part) => part.selfEmploymentEarnings));
   const deduction = tentativeSelfEmploymentDeduction(sum(limited, ...outsideEarnings), wages);
   const profits = sum(limited, ...outsideEarnings.map((amount) => atLeast(0, amount)));
   if (profits === 0 || limited === profits) return { kind: "known", value: deduction };

@@ -197,16 +197,37 @@ describe("gaps", () => {
     },
   };
 
-  it("a rental under the limit stops Form 8990 and Schedule C's interest with a named gap", () => {
-    const { field } = evaluate([
+  // A rental business under the limit adds its income to line 22: $12,000 of rent, so 30% is $3,600 more.
+  it("a rental under the limit adds its income to line 22 and raises the allowed interest", () => {
+    const outside = evaluate([
+      ...others,
+      withAnswers({ rentalsAndFarmsOutsideLimit: true }),
+      rental,
+    ]);
+    const under = evaluate([
       ...others,
       withAnswers({ rentalsAndFarmsOutsideLimit: false }),
       rental,
     ]);
+    const line22 = "0.line.22_adjusted_taxable_income";
+    expect(under.value("form-8990", line22)).toBe(
+      (outside.value("form-8990", line22) as number) + 12000,
+    );
+    expect(under.value("form-8990", LINE_30)).toBe(
+      (outside.value("form-8990", LINE_30) as number) + 3600,
+    );
+  });
+
+  it("a rental under the limit with personal-use days is a named gap", () => {
+    const home = { ...rental, value: { ...(rental.value as object), personalUseDays: 20 } };
+    const { field } = evaluate([
+      ...others,
+      withAnswers({ rentalsAndFarmsOutsideLimit: false }),
+      home,
+    ]);
     const line16a = field("schedule-c", "0.line.16a");
     expect(line16a?.ok).toBe(false);
-    expect((line16a as { reason?: string }).reason).toContain("rental or farm");
-    expect(field("form-8990", LINE_30)?.ok).toBe(false);
+    expect((line16a as { reason?: string }).reason).toContain("personal-use");
   });
 
   it("a gap stops lines 28 to 31 and the return, not only lines 16a and 16b", () => {
