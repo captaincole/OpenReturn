@@ -1,9 +1,7 @@
 import {
+  activitiesBeforeInterestLimit,
   BUSINESS_INTEREST_LIMIT_KEY,
-  businessesBeforeInterestLimit,
   CAPITAL_LOSS_CARRYOVER_KEYS,
-  statedFarmsOnReturn,
-  type FarmFactValue,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import {
@@ -16,16 +14,15 @@ import { roleOf } from "../passThrough/itemTypes.js";
 import { routedOnReturn } from "../passThrough/receipts.js";
 import type { RoutedEntity } from "../passThrough/routing.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
-import { farmGrossReceipts, farmInterestOf } from "../schedule-f/interestLimit.js";
+import type { LimitActivities } from "./activities.js";
 import { cfcsWithInterest, unstatedCfcKeys, type CfcForm8990 } from "./cfc.js";
 import {
   businessInterestFigures,
-  largeBusinessKeys,
+  largeActivityKeys,
   partnershipExcessKeys,
   type BusinessInterestFigures,
 } from "./figures.js";
 import type { Form8990FilingInfo, PassThroughOnReturn } from "./filingInfo.js";
-import { GROSS_RECEIPTS_TEST_2025 } from "./lines.js";
 
 /*
  * Who files (irs-8990-inst-2025::sec::who-must-file::b01, ::b02): "A taxpayer
@@ -46,7 +43,6 @@ import { GROSS_RECEIPTS_TEST_2025 } from "./lines.js";
  * of a rental that may be a trade or business, or of a farm, files the form
  * for a taxpayer subject to the limit unless the answers put it outside.
  */
-type Farm = { key: string; value: FarmFactValue };
 
 /* The form files only for an applicable CFC's own Form 8990 (cfc.ts): the taxpayer's own answers are not needed. */
 const CFC_RULE =
@@ -54,29 +50,9 @@ const CFC_RULE =
 const cfcOnly = (resolution: ReturnType<typeof resolveMustFile>) =>
   resolution.derivation?.rule === CFC_RULE;
 
-/* Businesses and farms with interest when combined 2025 receipts exceed the $31 million test. */
-function largeActivityKeys(
-  figures: BusinessInterestFigures,
-  businesses: Parameters<typeof largeBusinessKeys>[1],
-  farms: Farm[],
-): string[] {
-  const fromBusinesses = largeBusinessKeys(figures, businesses);
-  const receipts = sum(
-    ...businesses.map(({ value }) => value.grossReceipts),
-    ...farms.map(({ value }) => farmGrossReceipts(value)),
-  );
-  if (receipts <= GROSS_RECEIPTS_TEST_2025) return fromBusinesses;
-  const businessKeys = businesses
-    .filter(({ key }) => figures.businessesWithInterest.includes(key))
-    .map(({ key }) => key);
-  const farmKeys = farms.filter(({ value }) => farmInterestOf(value) > 0).map(({ key }) => key);
-  return [...new Set([...businessKeys, ...farmKeys])];
-}
-
 function fallbacks(
   figures: BusinessInterestFigures,
-  businesses: Parameters<typeof largeBusinessKeys>[1],
-  farms: Farm[],
+  activities: LimitActivities,
   cfcs: ReadonlyArray<CfcForm8990>,
 ): MustFileFallback[] {
   const partnershipKeys = partnershipExcessKeys(figures);
@@ -85,7 +61,7 @@ function fallbacks(
   const nonExemptActivityInterest =
     activitiesWithInterest.length > 0 && figures.answers?.rentalsAndFarmsOutsideLimit !== true;
   const interest = sum(figures.line1, figures.line4) > 0 || figures.line2 > 0;
-  const large = largeActivityKeys(figures, businesses, farms);
+  const large = largeActivityKeys(figures, activities);
   return [
     {
       rule: "fallback: excess business interest expense from a partnership, this year's or carried",
@@ -102,12 +78,12 @@ function fallbacks(
     },
     {
       // 8990-F8: the form carries the gap, so the carryforward is never dropped in silence.
-      rule: "fallback: a small business taxpayer's carryforward with no Schedule C business to deduct it",
+      rule: "fallback: a small business taxpayer's carryforward with no business, rental, farm or farm rental to deduct it",
       value: figures.carryforwardWithoutBusiness !== undefined,
       triggeredByFactKeys: [BUSINESS_INTEREST_LIMIT_KEY],
     },
     {
-      rule: "fallback: a business or farm with interest expense, the 2025 gross receipts together above $31 million, no small business answer yet",
+      rule: "fallback: a business, rental, farm or farm rental with interest expense, the 2025 gross receipts together above $31 million, no small business answer yet",
       value: figures.small === undefined && large.length > 0,
       triggeredByFactKeys: large,
     },
@@ -181,18 +157,18 @@ function passThroughOnReturn(routed: RoutedEntity[]): PassThroughOnReturn {
     incomeItems: sum(...amounts.filter((amount) => amount > 0)),
     lossItems: -sum(...amounts.filter((amount) => amount < 0)),
     capitalLossItems: -sum(...capital.filter((amount) => amount < 0)),
+    capitalGainItems: sum(...capital.filter((amount) => amount > 0)),
   };
 }
 
 export function resolve8990Info(inputs: ResolverInputs): Form8990FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  const { businesses } = businessesBeforeInterestLimit(inputs.facts, joint);
-  const { farms } = statedFarmsOnReturn(inputs.facts, joint);
-  const figures = businessInterestFigures(inputs.facts, joint, businesses);
+  const activities = activitiesBeforeInterestLimit(inputs.facts, joint);
+  const figures = businessInterestFigures(inputs.facts, joint, activities);
   const cfcs = cfcsWithInterest(inputs.facts, joint);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8990",
-    fallbacks: fallbacks(figures, businesses, farms, cfcs),
+    fallbacks: fallbacks(figures, activities, cfcs),
   });
   const files = resolution.value === true;
   const own = files && !cfcOnly(resolution);

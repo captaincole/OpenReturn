@@ -34,9 +34,7 @@ import { childcareCreditFigures, childcareCreditReductions } from "../../federal
 import { lowSulfurDieselFigures, lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
 import { energyEfficientHomeBusinessReductions } from "../../federal/8908/figures.js";
-import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
 import { withRentalShares } from "../../federal/rentals/dwellingUse.js";
-import { withRentalInterestLimit } from "../../federal/rentals/interestLimit.js";
 import { withForm4797Sales } from "../../federal/schedule-c/homeOfficeSales.js";
 import { withOtherIncomeGap } from "../../federal/schedule-c/otherIncomeGap.js";
 import { atLeast, sum } from "../../money.js";
@@ -538,7 +536,9 @@ export function researchCreditDeductionReduction(
 /*
  * statedBusinessesOnReturn, with the return's depreciation scope, its Form 4797
  * Part IV recapture, its Form 8594 purchases and its expenses less the credits
- * that lower them: what Form 8990's limit on business interest reads.
+ * that lower them: what Form 8990's limit on business interest reads. The
+ * forms read businessesOnReturn (interestLimitOnReturn.ts), with lines 16a and
+ * 16b after it.
  */
 export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedBusinessesOnReturn(facts, joint);
@@ -576,14 +576,13 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
 
 export { BUILDING_DEDUCTION_DESCRIPTION };
 
-/* businessesBeforeInterestLimit, with lines 16a and 16b after Form 8990's limit (federal/8990/reduction.ts). */
-export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
-  const result = businessesBeforeInterestLimit(facts, joint);
-  return { ...result, businesses: withBusinessInterestLimit(result.businesses, facts, joint) };
-}
-
-/* statedRentalsOnReturn, with the return's depreciation scope and the credits that lower an asset's cost. */
-export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
+/*
+ * statedRentalsOnReturn, with the return's depreciation scope and the credits
+ * that lower an asset's cost: what Form 8990's limit on business interest
+ * reads. The forms read rentalsOnReturn (interestLimitOnReturn.ts), with lines
+ * 12 and 13 after it.
+ */
+export function rentalsBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   // A unit with personal-use days depreciates its rental part (federal/rentals/dwellingUse.ts).
@@ -606,6 +605,5 @@ export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   );
   // Form 8873 line 52 on line 19 (federal/8873/placement.ts).
   const excluded = withExtraterritorialExclusions(deducted, facts, joint, withLine19Exclusion);
-  // Form 8990's limit holds a rental business's lines 12 and 13 (federal/rentals/interestLimit.ts).
-  return { ...result, properties: withRentalInterestLimit(excluded, facts, joint) };
+  return { ...result, properties: excluded };
 }

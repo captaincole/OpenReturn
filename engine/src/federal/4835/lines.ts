@@ -288,7 +288,7 @@ export function partII(
 ): Form4835PartII | Gap {
   const otherRows = otherExpenseLines(farm.otherExpenses, farm.capitalizedCosts263A);
   if (isGap(otherRows)) return otherRows;
-  // Lines 19a and 19b under the section 163(j) limit (rentals/interestLimit.ts farmRentalInterestHold).
+  // Lines 19a and 19b hold while Form 8990's limit waits or is a gap (federal/8990/reduction.ts).
   if (interestHold?.kind === "gap") return { gap: interestHold.reason };
   const stated = farm.expenses ?? {};
   const expenses = Object.fromEntries(

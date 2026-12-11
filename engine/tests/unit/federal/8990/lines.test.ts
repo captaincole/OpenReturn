@@ -192,8 +192,10 @@ describe("Section II", () => {
 
   it("line 22 from the business parts: interest other than floor plan and depreciation added back, business interest income out", () => {
     const part = {
+      kind: "business" as const,
       key: "business.a",
       tentativeProfit: 3450000,
+      selfEmploymentEarnings: 3450000,
       mortgageInterest: 1200000,
       otherInterest: 4800000,
       floorPlanInterest: 600000,

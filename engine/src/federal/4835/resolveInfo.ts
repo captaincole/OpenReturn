@@ -1,5 +1,6 @@
 import {
   BUSINESS_INTEREST_LIMIT_KEY,
+  farmRentalsWithInterestLimit,
   getFarmRentalFacts,
   RENTAL_KEYS,
   type FarmRentalFact,
@@ -12,7 +13,6 @@ import {
 } from "../../resolverInputs.js";
 import { resolve8582Info } from "../8582/resolveInfo.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
-import { farmRentalInterestHold } from "../rentals/interestLimit.js";
 import { booleanFact, spousePropertiesOnReturn } from "../rentals/passive.js";
 import { resolveScheduleFInfo } from "../schedule-f/resolveInfo.js";
 import { farmTotals, type FarmOutcome } from "./farmTotals.js";
@@ -37,13 +37,17 @@ const NO_FARM_RENTAL = "Form 4835 files by decision, but no farm rental fact giv
 const SHARED_CONSERVATION_LIMIT =
   "Line 10: the 25% limit is on all gross income from farming, and Schedule F or a Schedule K-1 also has farming on this return; the instructions do not say how the limit is split (irs-pub-225-2025::sec::assessment-for-depreciable::b07).";
 
-/* The farm rentals on this return: a spouse's farm is on it only when filing jointly. */
+/*
+ * The farm rentals on this return: a spouse's farm is on it only when filing
+ * jointly. Lines 19a and 19b are after Form 8990's limit, or hold it
+ * (federal/8990/reduction.ts).
+ */
 function farmsOnReturn(inputs: ResolverInputs) {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const all = getFarmRentalFacts(inputs.facts);
   const owner = (farm: FarmRentalFact) => farm.value.owner ?? "taxpayer";
   return {
-    farms: all.filter((farm) => joint || owner(farm) !== "spouse"),
+    farms: farmRentalsWithInterestLimit(inputs.facts, joint),
     jointOnSeparate: !joint && all.some((farm) => owner(farm) === "joint"),
   };
 }
@@ -121,8 +125,7 @@ function farmOutcome(
   const grossIncome = lines.waitsOnElection
     ? undefined
     : grossIncomeFromFarming(lines.line7 ?? 0, farm.value.breedingLivestockGains);
-  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  const interestHold = farmRentalInterestHold(farm.value, inputs.facts, joint);
+  const interestHold = farm.value.interestLimitHold;
   const expenses = partII(farm.value, grossIncome, conservationGap, interestHold);
   const context = resultContext(inputs, farm);
   const result: Form4835Result | undefined = lines.waitsOnElection
@@ -135,7 +138,7 @@ function farmOutcome(
     ...(farm.value.activelyParticipated === undefined || lines.waitsOnElection ? [farm.key] : []),
     ...(asksParticipation ? [farm.key] : []),
     ...answerKeys(farm, result?.waitsOn ?? []),
-    ...(interestHold?.kind === "waits" ? [BUSINESS_INTEREST_LIMIT_KEY] : []),
+    ...(interestHold?.kind === "waits" && interestHold.answer ? [BUSINESS_INTEREST_LIMIT_KEY] : []),
   ];
   return {
     copy: { form4835: printedForm(farm.value, lines, expenses, result), form4835Gap: undefined },

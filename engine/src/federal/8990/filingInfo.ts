@@ -10,6 +10,8 @@ export interface PassThroughOnReturn {
   lossItems: number;
   /* The capital losses among them (Schedule D items), positive. */
   capitalLossItems?: number;
+  /* The capital gains among the income items, positive (passThroughInTti.ts). */
+  capitalGainItems?: number;
   /* Why the K-1 amounts on the return are not known: a deduction item, a K-1 that waits or a gap. */
   gap?: string;
 }
