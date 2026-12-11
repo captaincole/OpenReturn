@@ -26,8 +26,12 @@ export interface Form3808FilingInfo extends BaseFilingInfo {
   meaBusiness?: MeaBusiness;
   /* Worksheet I, Section B line 14; undefined while a row or Section A waits. */
   meaBusinessIncome?: number;
-  /* Schedule Z line 6B column (b), as stated; undefined while it waits. */
+  /*
+   * Schedule Z line 6B column (b): as stated, less the part the taxpayer
+   * states ran out before 2025 (decision ca-1); undefined while it or its
+   * parts wait.
+   */
   meaHiringCarryover?: number;
-  /* The prior-year carryover includes a credit generated before January 1, 2016 (10-year carryover limit). */
-  meaCarryoverPre2016?: boolean;
+  /* The part of meaHiringCarryover whose period ends with 2025. */
+  meaHiringEndsIn2025?: number;
 }

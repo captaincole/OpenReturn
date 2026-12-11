@@ -33,27 +33,37 @@ export interface LambraIncomeRow {
 export interface Form3807FilingInfo extends BaseFilingInfo {
   /* The business; undefined while it waits or when the form does not file. */
   lambraBusiness?: LambraBusiness;
-  /* True when multiple LAMBRA businesses are stated or flagged on the return. */
+  /*
+   * True when two or more LAMBRA businesses carry a credit or an NOL (the
+   * stated count, ca_lambra.businesses_with_carryover): separate forms.
+   */
   lambraMultipleBusinesses?: boolean;
   /* Worksheet I, Section B line 14; undefined while a row or Section A waits. */
   lambraBusinessIncome?: number;
-  /* Schedule Z line 8B column (b), as stated; undefined while it waits. */
+  /*
+   * Schedule Z line 8B column (b): as stated, less the part the taxpayer
+   * states ran out (decision 3807-1); undefined while it waits.
+   */
   lambraHiringCarryover?: number;
-  /* Earliest origination year of the hiring credit carryover (required when carryover > 0). */
+  /* The part of lambraHiringCarryover whose period ends with 2025. */
+  lambraHiringEndsIn2025?: number;
+  /* Earliest origination year of the hiring credit carryover, as stated. */
   lambraHiringCreditOriginationYear?: number;
   /*
-   * Schedule Z line 9B column (b): as stated, or 0 when its period ran out
-   * with no extension (decision 3807-1); undefined while it waits.
+   * Schedule Z line 9B column (b): as stated, 0 when its period ran out with
+   * no extension, or less the part that ran out past an extension (decision
+   * 3807-1); undefined while it waits.
    */
   lambraSalesUseCarryover?: number;
+  /* The part of lambraSalesUseCarryover whose extended period ends with 2025. */
+  lambraSalesUseEndsIn2025?: number;
   /*
    * Worksheet II lines 8a to 8m: as stated, without the losses from before
-   * 2008 when their period ran out with no extension (decision 3807-1);
-   * undefined while it waits.
+   * 2008 when their period ran out with no extension (decision 3807-1), and
+   * without a loss the taxpayer designated another category in a year that
+   * another NOL carryover shares (decision 3807-2); undefined while it waits.
    */
   lambraNolCarryovers?: CaLambraNolCarryover[];
-  /* Loss years of positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryovers on the return. */
-  lambraOtherNolYears?: number[];
   /*
    * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
    * ../disregardedEntityCredit.ts); undefined while it waits, or when the

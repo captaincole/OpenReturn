@@ -134,9 +134,16 @@ export const CA_MEA_KEYS = {
    * period (::expired-mea-credits-carryover-period::b01, ::credit-limitations::b01)
    * means 2014-or-earlier credits expired before 2025 (unless extended by
    * prior $5,000,000 limitation years) and 2015-vintage credits expire after
-   * 2025. Absent: the carryover is from 2016 or 2017.
+   * 2025; true asks hiringCreditPeriodParts. Absent: the carryover is from
+   * 2016 or 2017.
    */
   carryoverPre2016: "ca_mea.carryover_pre_2016",
+  /*
+   * A CaCreditCarryoverPeriodParts of hiringCreditCarryover: asked when
+   * carryoverPre2016 is true (the parts that ran out before 2025 and that end
+   * with 2025).
+   */
+  hiringCreditPeriodParts: "prior_year.ca_mea_hiring_credit_period_parts",
 } as const;
 
 export const CA_MEA_CATEGORY = "other";
