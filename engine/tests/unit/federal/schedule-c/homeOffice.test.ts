@@ -1,6 +1,7 @@
 /*
  * Schedule C line 30: the Daycare Facility Worksheet (law audit schedule-c-F21)
- * and one owner's offices by both methods (schedule-c-F20). Source: 2025
+ * one owner's offices by both methods (schedule-c-F20), and the gross income
+ * limit's Form 4797 amounts (schedule-c-F19). Source: 2025
  * Schedule C instructions, line 30, the Simplified Method Worksheet line 3b.
  */
 
@@ -11,6 +12,7 @@ import {
   type BusinessFactValue,
   type HomeOfficeSimplified,
 } from "../../../../src/facts/index.js";
+import type { BusinessForm4797Sales } from "../../../../src/facts/kinds/business.js";
 import {
   homeOfficeExpenses,
   homeOfficeGap,
@@ -130,38 +132,66 @@ describe("line 30, one owner's offices by both methods (schedule-c-F20)", () => 
 });
 
 describe("line 30 and Form 4797 sales of the business (schedule-c-F19)", () => {
-  // A $1,500 simplified office; line 29 of $1,500.
+  // A $1,500 simplified office (300 square feet × $5); line 29 of $1,500.
   const consulting = business({
     activity: "consulting",
     grossReceipts: 1500,
     homeOffice: office(),
   });
-  const withSale = (lossBound: number, homeGainPossible = false): BusinessFactValue => ({
+  const withSales = (sales: Partial<BusinessForm4797Sales>): BusinessFactValue => ({
     ...consulting,
-    form4797Sales: { lossBound, homeGainPossible },
+    form4797Sales: { homeGain: 0, otherLosses: 0, waitsOn: [], ...sales },
   });
 
-  it("is a gap when an equipment loss of up to $1,000 could lower the limit", () => {
-    const sold = withSale(1000);
-    expect(homeOfficeGap(sold, [sold])).toBe("form4797Limit");
-    expect(homeOfficeExpenses(sold, [sold])).toBeUndefined();
-    expect(netProfit(sold, [sold])).toBeUndefined();
-  });
-
-  it("is no gap when line 29 covers the office even after the largest loss", () => {
-    const sold = { ...withSale(1000), grossReceipts: 3000 };
+  it("takes a $1,000 equipment loss off the limit: line 30 is $500", () => {
+    // Worksheet: A $1,500 + B $0 = C $1,500; D $1,000; E $500; line 5 = smaller of $500 and $1,500.
+    const sold = withSales({ otherLosses: 1000 });
     expect(homeOfficeGap(sold, [sold])).toBeUndefined();
+    expect(homeOfficeExpenses(sold, [sold])).toBe(500);
+    expect(netProfit(sold, [sold])).toBe(1000);
+  });
+
+  it("adds a $1,000 gain on the home's business part: line 30 is $1,500 with line 29 of $500", () => {
+    // A $500 + B $1,000 = C $1,500; D $0; E $1,500.
+    const sold = { ...withSales({ homeGain: 1000 }), grossReceipts: 500 };
     expect(homeOfficeExpenses(sold, [sold])).toBe(1500);
   });
 
-  it("is a gap when a sale of the home could raise a limit that binds at line 29", () => {
-    const sold = { ...withSale(0, true), grossReceipts: 500 };
-    expect(homeOfficeGap(sold, [sold])).toBe("form4797Limit");
+  it("figures Form 8829 line 8 the same way: line 30 is the limit of $500", () => {
+    // Form 8829: 300 / 2,000 = 15% of $24,000 rent = $3,600, limited to line 8: $1,500 − $1,000.
+    const actual: BusinessFactValue = {
+      ...consulting,
+      homeOffice: undefined,
+      homeOfficeActual: {
+        businessSquareFeet: 300,
+        homeSquareFeet: 2000,
+        allGrossIncomeFromHome: true,
+        ownsHome: false,
+        indirect: { rent: 24000 },
+      },
+      form4797Sales: { homeGain: 0, otherLosses: 1000, waitsOn: [] },
+    };
+    expect(homeOfficeExpenses(actual, [actual])).toBe(500);
   });
 
-  it("is no gap for an equipment sale with no loss when the limit binds", () => {
-    const sold = { ...withSale(0), grossReceipts: 500 };
+  it("waits while a real property sale has not said whether it is the home's", () => {
+    const sold = withSales({ waitsOn: ["business_property_sale.studio"] });
     expect(homeOfficeGap(sold, [sold])).toBeUndefined();
-    expect(homeOfficeExpenses(sold, [sold])).toBe(500);
+    expect(homeOfficeExpenses(sold, [sold])).toBeUndefined();
+  });
+
+  it("is a gap when a sale Form 4797 cannot figure could lose up to $1,000", () => {
+    const sold = withSales({ unfigured: { lossBound: 1000, homeGainPossible: false } });
+    expect(homeOfficeGap(sold, [sold])).toBe("form4797Limit");
+    expect(homeOfficeExpenses(sold, [sold])).toBeUndefined();
+  });
+
+  it("is no gap when line 29 covers the office even after that largest loss", () => {
+    const sold = {
+      ...withSales({ unfigured: { lossBound: 1000, homeGainPossible: false } }),
+      grossReceipts: 3000,
+    };
+    expect(homeOfficeGap(sold, [sold])).toBeUndefined();
+    expect(homeOfficeExpenses(sold, [sold])).toBe(1500);
   });
 });

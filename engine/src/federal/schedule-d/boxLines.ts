@@ -6,10 +6,12 @@
 
 import type { BindingFn, FormatterFn } from "../../defineForm.js";
 import type { Form8949Box } from "../../facts/index.js";
+import { sumOfSentParts } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { blankZeroDollars, columnG, qofGapOf } from "./columnG.js";
 import type { ScheduleDFilingInfo } from "./filingInfo.js";
+import { form6781RowPart } from "./form6781Rows.js";
 import type { ScheduleD } from "./types.js";
 
 type Fn = BindingFn<ScheduleD, ScheduleDFilingInfo, keyof ScheduleD>;
@@ -57,11 +59,16 @@ function boxBindings(line: string, boxes: Form8949Box[]): Record<string, Fn> {
       if (gap !== undefined) return unsupported(gap);
       const proceeds = form[`0.line.${line}_proceeds` as keyof ScheduleD];
       const adjustment = form[`0.line.${line}_adjustments` as keyof ScheduleD];
-      // MANUAL EDIT: a QOF row with no trade in the box has column (g) only.
-      if (typeof proceeds !== "number")
-        return typeof adjustment === "number" ? adjustment : undefined;
       const cost = form[`0.line.${line}_cost` as keyof ScheduleD];
-      return sum(proceeds, typeof cost === "number" ? -cost : 0, adjustment);
+      // MANUAL EDIT: a QOF row with no trade in the box has column (g) only.
+      const rows =
+        typeof proceeds !== "number"
+          ? typeof adjustment === "number"
+            ? adjustment
+            : undefined
+          : sum(proceeds, typeof cost === "number" ? -cost : 0, adjustment);
+      // A "Form 6781, Part I" row has column (h) only (form6781Rows.ts).
+      return sumOfSentParts(rows ?? "none", form6781RowPart(line, info));
     },
   };
 }

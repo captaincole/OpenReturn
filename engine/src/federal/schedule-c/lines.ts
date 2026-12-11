@@ -27,7 +27,7 @@ import { daycareDecimal } from "../8829/partI.js";
 import { allowedBusinessLoss } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 import { costOfGoodsSold } from "./costOfGoodsSold.js";
-import { FORM_4797_LIMIT_GAP } from "./homeOfficeSales.js";
+import { FORM_4797_LIMIT_GAP, grossIncomeLimit, partOfHomeAnswersOpen } from "./homeOfficeSales.js";
 import { deniedBy280E } from "./subjectTo280E.js";
 import { carAndTruckExpenses, carAndTruckHeld } from "./vehicles.js";
 
@@ -165,8 +165,9 @@ function cappedSquareFeet(
  * gross income is from the home (irs-1040sc-inst-2025::sec::line-1-2::b02);
  * the owner's offices exceed the cap and the allocation is the taxpayer's
  * choice (line-30::b03); a daycare area partly used exclusively, which the
- * Daycare Facility Worksheet does not split; or Form 4797 amounts of the
- * business that could change the gross income limit (homeOfficeSales.ts).
+ * Daycare Facility Worksheet does not split; or a Form 4797 sale of the
+ * business that Form 4797 cannot figure and that could change the gross
+ * income limit (homeOfficeSales.ts).
  * Undefined when line 30 can be figured or still waits, as it does while one of
  * the owner's Form 8829 offices has not said whether it is in the home of the
  * owner's simplified office (facts/kinds/simplifiedHomeElection.ts).
@@ -204,20 +205,23 @@ export const HOME_OFFICE_GAP: Record<HomeOfficeGap, string> = {
 const NO_LIMIT = 1_000_000_000_000;
 
 /*
- * Whether the business's Form 4797 sales could change line 30: the limit runs
- * from line 29 less the most the sales can lose up to line 29, or to any gain
- * when a sale can be of the home; line 30 is the same at both ends only when
- * the limit does not bind. False while line 29 or an answer waits.
+ * Whether the business's Form 4797 sales that Form 4797 cannot figure could
+ * change line 30: the limit runs from the figured limit less the most those
+ * sales can lose up to the figured limit, or to any gain when one can be of
+ * the home; line 30 is the same at both ends only when the limit does not
+ * bind. False while line 29 or an answer waits.
  */
 function form4797LimitCouldChange(
   business: BusinessFactValue,
   onReturn: readonly BusinessFactValue[],
 ): boolean {
-  const sales = business.form4797Sales;
+  const unfigured = business.form4797Sales?.unfigured;
   const line29 = tentativeProfit(business);
-  if (sales === undefined || line29 === undefined) return false;
-  const lowest = line29 - sales.lossBound;
-  const highest = sales.homeGainPossible ? NO_LIMIT : line29;
+  if (unfigured === undefined || line29 === undefined) return false;
+  if (partOfHomeAnswersOpen(business).length > 0) return false;
+  const figured = grossIncomeLimit(business, line29);
+  const lowest = figured - unfigured.lossBound;
+  const highest = unfigured.homeGainPossible ? NO_LIMIT : figured;
   const actual = business.homeOfficeActual;
   if (actual) {
     if (homeOfficeActualWaits(actual) || homeOfficeActualGap(actual)) return false;
@@ -245,8 +249,10 @@ function form8829Line36(
   if (!office || line29 === undefined) return undefined;
   if (homeOfficeActualWaits(office) || office.allGrossIncomeFromHome !== true) return undefined;
   if (homeOfficeActualGap(office) || sharedHomeGap(business, onReturn)) return undefined;
-  if (homeOfficeGap(business, onReturn)) return undefined;
-  return form8829Figures(office, line29).line36;
+  if (homeOfficeGap(business, onReturn) || partOfHomeAnswersOpen(business).length > 0) {
+    return undefined;
+  }
+  return form8829Figures(office, grossIncomeLimit(business, line29)).line36;
 }
 
 /*
@@ -263,9 +269,11 @@ function simplifiedRate(office: HomeOfficeSimplified): number {
 
 /*
  * Line 30 by the Simplified Method Worksheet (line 5: the smaller of line 1 or
- * line 4, -0- if zero or less). Line 1 is line 29 when all the business's
- * gross income is from the home use (irs-1040sc-inst-2025::sec::line-1-2::b01)
- * and no Form 4797 sale of the business can change it (homeOfficeSales.ts). Otherwise
+ * line 4, -0- if zero or less). Line 1 is line 29, plus the gain of a Form 4797
+ * sale of the home's business part, less the business's other Form 4797
+ * losses, when all the business's gross income is from the home use
+ * (irs-1040sc-inst-2025::sec::line-1-2::b01, lines A to E; homeOfficeSales.ts);
+ * it waits on a real property sale's partOfHome answer. Otherwise
  * line 1 needs the part of gross income from the home (line-1-2::b02), which no
  * fact gives, so line 30 is blank (homeOfficeGap says why). Line 3c is
  * simplifiedRate. onReturn is every business on the return.
@@ -282,11 +290,13 @@ export function homeOfficeExpenses(
   const office = business.homeOffice;
   const line29 = tentativeProfit(business);
   if (!office || office.allGrossIncomeFromHome !== true || line29 === undefined) return undefined;
-  if (homeOfficeGap(business, onReturn)) return undefined;
+  if (homeOfficeGap(business, onReturn) || partOfHomeAnswersOpen(business).length > 0) {
+    return undefined;
+  }
   const line2 = cappedSquareFeet(business, onReturn);
   if (line2 === undefined) return undefined;
   const line4 = line2 * simplifiedRate(office);
-  return roundDollars(atLeast(0, Math.min(line29, line4)));
+  return roundDollars(atLeast(0, Math.min(grossIncomeLimit(business, line29), line4)));
 }
 
 /*

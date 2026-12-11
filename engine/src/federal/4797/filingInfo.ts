@@ -30,6 +30,8 @@ export interface Form4797FilingInfo extends BaseFilingInfo {
    * no schedule, or a production-of-income part): Schedule 1 line 4 is a gap.
    */
   form4797IncomeGap?: string;
+  /* Line 35 of each employee's car (Form 2106), for Schedule 1 line 8z (employeeVehicle.ts); undefined with none. */
+  form4797EmployeeRecapture?: number;
   /* The section 1250 properties of Part III, for the Unrecaptured Section 1250 Gain Worksheet lines 1–3. */
   form4797Section1250?: Section1250Property[];
   /*

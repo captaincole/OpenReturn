@@ -85,14 +85,21 @@ export interface VehiclesScope {
   section179: ReadonlyMap<number, number>;
   convention?: Convention;
   classElectedOut?: boolean;
+  /* The vehicles (by index) that a Form 4797 Part IV recapture fact names (recapture.ts). */
+  recaptureStated?: ReadonlySet<number>;
 }
 
 /* Part II's columns, or why they cannot be figured. */
 function vehicleColumns(fact: EmployeeBusinessExpensesFactValue, scope: VehiclesScope) {
   const vehicles = fact.vehicles ?? [];
   if (vehicles.length > VEHICLES_PER_PAGE) return MORE_VEHICLES;
+  const { recaptureStated, ...shared } = scope;
   const columns = vehicles.map((vehicle, index) =>
-    vehicleLines(vehicle, { ...scope, section179: scope.section179.get(index) }),
+    vehicleLines(vehicle, {
+      ...shared,
+      section179: scope.section179.get(index),
+      recaptureStated: recaptureStated?.has(index),
+    }),
   );
   return (
     columns.find((column): column is string => typeof column === "string") ??

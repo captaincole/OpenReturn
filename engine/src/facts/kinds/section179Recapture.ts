@@ -8,7 +8,8 @@
  * - section_280f: listed property used more than 50% for business in earlier
  *   years, column (b).
  * Line 35 goes on the schedule that took the deduction (line-35::b01). The engine
- * carries it to a Schedule C business or a Schedule F farm: the fact names it.
+ * carries it to a Schedule C business or a Schedule F farm, or from an
+ * employee's car on Form 2106 to Schedule 1 line 8z: the fact names it.
  */
 
 import { atLeast, roundDollars, sum } from "../../money.js";
@@ -34,6 +35,14 @@ export interface Section179RecaptureFactValue {
   businessId?: string;
   /* The farm (farm.ts farmId) whose Schedule F took the deduction; never with a businessId. */
   farmId?: string;
+  /*
+   * An employee's car whose depreciation was taken on Form 2106: the Form 2106
+   * fact (employee_business_expenses.<slug>) and the vehicle's column, 1 or 2
+   * (Part II). Never with a businessId or a farmId. Form 2106 line 33 then
+   * takes straight line, and line 35 goes on Schedule 1 line 8z
+   * (federal/4797/employeeVehicle.ts).
+   */
+  employeeVehicle?: { expensesKey: string; vehicle: number };
   /*
    * Property used both in the Schedule C or F trade or business and for the
    * production of income: the part of line 35 attributable to the production
@@ -130,7 +139,24 @@ function isRecapture(value: unknown): value is Section179RecaptureFactValue {
     (fields.businessId === undefined || typeof fields.businessId === "string") &&
     (fields.farmId === undefined || typeof fields.farmId === "string") &&
     !(fields.businessId !== undefined && fields.farmId !== undefined) &&
+    isEmployeeVehicle(fields.employeeVehicle) &&
+    !(
+      fields.employeeVehicle !== undefined &&
+      (fields.businessId !== undefined || fields.farmId !== undefined)
+    ) &&
     (fields.productionOfIncomeAmount === undefined || isAmount(fields.productionOfIncomeAmount))
+  );
+}
+
+/* Absent, or a Form 2106 fact key with vehicle column 1 or 2. */
+function isEmployeeVehicle(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (typeof value !== "object" || value === null) return false;
+  const fields = value as Record<string, unknown>;
+  return (
+    typeof fields.expensesKey === "string" &&
+    fields.expensesKey !== "" &&
+    (fields.vehicle === 1 || fields.vehicle === 2)
   );
 }
 

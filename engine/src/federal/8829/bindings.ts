@@ -5,6 +5,7 @@ import type { BusinessFactValue, HomeDaycare, HomeExpenses } from "../../facts/i
 import { roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
+import { grossIncomeLimit, partOfHomeAnswersOpen } from "../schedule-c/homeOfficeSales.js";
 import { HOME_OFFICE_GAP, homeOfficeGap, tentativeProfit } from "../schedule-c/lines.js";
 import { FIRST_USE_2025_GAP, line41Text } from "./depreciation.js";
 import type { Form8829FilingInfo } from "./filingInfo.js";
@@ -49,7 +50,7 @@ function figuresOf(info: Form8829FilingInfo) {
   const office = business?.homeOfficeActual;
   if (!business || !office) return undefined;
   const onReturn = info.form8829Businesses ?? [];
-  // Schedule C's line 30 gap of a Form 4797 sale that could change line 8 (schedule-c/homeOfficeSales.ts).
+  // Schedule C's line 30 gap of a Form 4797 sale that Form 4797 cannot figure (schedule-c/homeOfficeSales.ts).
   const officeGap = homeOfficeGap(business, onReturn);
   const gap =
     homeOfficeActualGap(office) ??
@@ -58,7 +59,9 @@ function figuresOf(info: Form8829FilingInfo) {
   if (gap) return unsupported(gap);
   const line29 = tentativeProfit(business);
   if (line29 === undefined || homeOfficeActualWaits(office)) return undefined;
-  return form8829Figures(office, line29);
+  if (partOfHomeAnswersOpen(business).length > 0) return undefined;
+  // Line 8: line 29 plus the home's Form 4797 gain less the business's other Form 4797 losses.
+  return form8829Figures(office, grossIncomeLimit(business, line29));
 }
 
 /* A Part II, III or IV line from the figures. */

@@ -249,12 +249,33 @@ export interface BusinessFactValue {
   /* Never stated: a declined wage-credit form (Form 5884) holds line 26 and lines that sum it (federal/5884/declined.ts). */
   wageCreditGap?: string;
   /*
-   * Never stated: when a Form 4797 sale names this business, the most its
-   * sales can lose, and whether one is real property that can be the home
+   * Never stated: when a Form 4797 sale names this business, the gain of the
+   * home's business part, the business's other losses and the sales' net
    * (federal/schedule-c/homeOfficeSales.ts sets it in businessesOnReturn). The
-   * home office's gross income limit reads it.
+   * home office's gross income limit and Form 6198 read it.
    */
-  form4797Sales?: { lossBound: number; homeGainPossible: boolean };
+  form4797Sales?: BusinessForm4797Sales;
+}
+
+/*
+ * The business's Form 4797 sales, figured from the sale facts: lines B and D of
+ * the home office's gross income limit, and Form 6198 line 2b.
+ */
+export interface BusinessForm4797Sales {
+  /*
+   * Form 6198 line 2b: the gains and losses of the sales combined
+   * (irs-6198-inst-2025::sec::lines-2a-2b-and-2c::b01). Undefined while a sale
+   * cannot be figured.
+   */
+  net?: number;
+  /* Line B: the gain of each sale that is the home's business part. */
+  homeGain: number;
+  /* Line D, as a positive number: the loss of each other sale. */
+  otherLosses: number;
+  /* The sale facts whose partOfHome answer is missing. */
+  waitsOn: string[];
+  /* Sales Form 4797 cannot figure: the most they can lose, and whether one can be the home's gain. */
+  unfigured?: { lossBound: number; homeGainPossible: boolean };
 }
 
 /* answer: the Form 8990 answers (business_interest.limit) are what is missing. */

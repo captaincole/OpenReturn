@@ -14,6 +14,7 @@ import { form4797Files, scheduleDGainFromForm4797 } from "../4797/receivers.js";
 import { destinationTotal, type Destination } from "../6252/totals.js";
 import { scheduleDReceipt } from "../8824/receivers.js";
 import type { ScheduleDFilingInfo } from "./filingInfo.js";
+import { form6781Part } from "./form6781Rows.js";
 
 /*
  * Each part below answers "what does this form add to the line?": "none"
@@ -21,23 +22,6 @@ import type { ScheduleDFilingInfo } from "./filingInfo.js";
  * or its amount. A line adds its parts with sumOfSentParts: the first gap
  * in the order named, blank when a part waits, blank when no part sends.
  */
-
-/*
- * MANUAL EDIT: lines 4 and 11 take Form 6781's line 8 − 11a + 13a and line 9 −
- * 11b + 13b (irs-6781-form-2025::sec::line-8::b01, line-9::b01,
- * line-11a::b01, line-11b::b01, line-13a::b01, line-13b::b01; 6781/plan.ts),
- * each a gap when the form has one. With section 1256 gain deferred into a
- * QOF this year the amounts go on Form 8949 instead, a gap here
- * (8997/resolveInfo.ts section1256Gap).
- */
-function form6781Part(
-  info: ScheduleDFilingInfo,
-  line: "scheduleDLine4" | "scheduleDLine11",
-): PartAmount {
-  if (info.mustFile?.["form-6781"]?.value !== true) return "none";
-  if (info.qofSection1256Gap !== undefined) return unsupported(info.qofSection1256Gap);
-  return info.form6781?.[line];
-}
 
 /*
  * MANUAL EDIT: Form 4684 sends Schedule D an amount only with a net gain: "If

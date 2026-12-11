@@ -74,6 +74,19 @@ export interface Form6781Plan extends PartILines, PartIILines {
   scheduleDLine4: PartAmount;
   scheduleDLine11: PartAmount;
   /*
+   * The same with Part I left out: what lines 4 and 11 take when lines 8 and 9
+   * go on Form 8949 instead, for section 1256 gain deferred into a QOF
+   * (irs-6781-form-2025::sec::line-8::b01, line-9::b01; schedule-d/form6781Rows.ts).
+   */
+  partIIOnlyLine4: PartAmount;
+  partIIOnlyLine11: PartAmount;
+  /*
+   * The "Form 6781, Part I" row's box: B (Part II: E) "if you received a Form
+   * 1099-B or substitute statement for every transaction included on line 1",
+   * else C (F) (line-8::b01). Undefined with no line 1 row.
+   */
+  form8949BoxB?: boolean;
+  /*
    * "If you checked 'Yes' on line 17 of Schedule D (Form 1040), include the
    * collectibles gain or (loss) from Part II on line 3 of the 28% Rate Gain
    * Worksheet" (irs-6781-form-2025::sec::line-13b::b02); Schedule D figures
@@ -231,6 +244,7 @@ export function form6781Plan(inputs: Form6781Inputs): Form6781Plan {
     straddles.lossRows.some((row) => row.recognizedLoss > 0);
   const asksElections = parts.hasPositions && inputs.elections === undefined;
   const asksBoxD = parts.hasPartI && asksCarryback(inputs, base.line3, line4);
+  const partIIOnly = { ...parts, hasPartI: false };
   return {
     rows: inputs.rows,
     ...electionBoxes(inputs),
@@ -244,6 +258,10 @@ export function form6781Plan(inputs: Form6781Inputs): Form6781Plan {
     yearEndRows: partIII(inputs.yearEnd, hasRecognizedLoss),
     scheduleDLine4: scheduleDLine(parts, partIOf.line8, partIIOf.line11a, partIIOf.line13a),
     scheduleDLine11: scheduleDLine(parts, partIOf.line9, partIIOf.line11b, partIIOf.line13b),
+    partIIOnlyLine4: scheduleDLine(partIIOnly, undefined, partIIOf.line11a, partIIOf.line13a),
+    partIIOnlyLine11: scheduleDLine(partIIOnly, undefined, partIIOf.line11b, partIIOf.line13b),
+    form8949BoxB:
+      inputs.rows.length === 0 ? undefined : inputs.rows.every((row) => row.fromForm1099B === true),
     partIICollectibles: parts.waits ? undefined : straddles.collectibles,
     missing: [
       ...(asksElections ? [STRADDLE_ELECTIONS_KEY] : []),

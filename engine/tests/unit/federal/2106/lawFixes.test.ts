@@ -188,12 +188,63 @@ describe("2106-F14: a straight-line car with an earlier section 179 or allowance
       priorSection179AndSpecialAllowance: prior,
     }) as const;
 
-  it("business use falls to 40%: the recapture on Form 4797 is a gap", () => {
+  it("business use falls to 40%: line 33 needs the Form 4797 Part IV recapture first", () => {
     expect(typeof chartRate(car(18000), "2024-07-01", 0.4)).toBe("string");
+    const stated = chartRate(car(18000), "2024-07-01", 0.4, undefined, true);
+    expect(stated).toEqual({ method: "straight_line", percent: 20 });
   });
 
   it("no earlier section 179 or allowance: straight line goes on, no recapture", () => {
     expect(chartRate(car(0), "2024-07-01", 0.4)).toEqual({ method: "straight_line", percent: 20 });
+  });
+
+  /*
+   * Pub. 463's example (irs-pub-463-2025::sec::car-used-50-or-less-for-business::b08,
+   * b09): a $61,500 car placed in service in September 2021 on 200% DB, used 30%
+   * for business in 2025. Excess depreciation $42,260 − $34,110 = $8,150; 2025
+   * depreciation $61,500 × 30% × 20% = $3,690, limited to $5,860 × 30% = $1,758.
+   */
+  const RECAPTURE_KEY = "section_179_recapture.official-vehicle-1";
+  const pubCar: Form2106Vehicle = {
+    placedInService: "2021-09-15",
+    totalMiles: 10000,
+    businessMiles: 3000,
+    ownership: "owned",
+    method: "actual_expenses",
+    operatingExpenses: 1000,
+    depreciation: { basis: 61500, method: "200_db", subjectToPassengerAutomobileLimits: true },
+  };
+  const recapture = {
+    ...official({}),
+    id: "f-recapture",
+    key: RECAPTURE_KEY,
+    category: "other",
+    value: {
+      description: "Car",
+      column: "section_280f",
+      priorDeductions: 42260,
+      recomputedDepreciation: 34110,
+    },
+  };
+  const withCar = official({ otherExpenses: 100, vehicles: [pubCar], reimbursements: {} });
+
+  it("waits for the recapture fact of the car, and asks for it by key", () => {
+    const run = federal.evaluate([withCar]);
+    expect(
+      run.value("form-2106", "1.line.33_depreciation_method_percentage_col_a"),
+    ).toBeUndefined();
+    expect(run.missing("form-2106")).toContain(RECAPTURE_KEY);
+  });
+
+  it("with the recapture: line 33 SL 20%, line 38 $1,758, and $8,150 on Schedule 1 line 8z", () => {
+    const run = federal.evaluate([withCar, recapture]);
+    expect(run.value("form-2106", "1.line.33_depreciation_method_percentage_col_a")).toBe("SL 20%");
+    expect(run.value("form-2106", "1.line.34_depreciation_before_limit_col_a")).toBe(3690);
+    expect(run.value("form-2106", "1.line.38_allowed_depreciation_col_a")).toBe(1758);
+    expect(run.files("form-4797")).toBe(true);
+    expect(run.value("schedule-1", "0.line.8z")).toBe(8150);
+    expect(run.value("schedule-1", "0.line.8z_type")).toBe("Form 4797");
+    expect(run.field("schedule-1", "0.line.4")).not.toMatchObject({ unsupported: true });
   });
 });
 
