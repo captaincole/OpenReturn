@@ -1,6 +1,6 @@
 import {
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
-  agreesToBoycott,
+  participatesInBoycott,
   type InternationalBoycottReportValue,
 } from "../../facts/kinds/internationalBoycott.js";
 import { INTERNATIONAL_BOYCOTT_METHOD_KEY } from "../../facts/kinds/internationalBoycottMethod.js";
@@ -15,8 +15,9 @@ import { resolve1116Info } from "../1116/resolveInfo.js";
 import { anyControlledForeignCorporation, excludesExtraterritorialIncome } from "../5713/lines.js";
 import { resolve5713Info } from "../5713/resolveInfo.js";
 import { resolve8873Info } from "../8873/resolveInfo.js";
-import { boycottSchedulesOf, icDiscBoycottDividendGuard, type BoycottSchedules } from "./family.js";
+import { boycottSchedulesOf, type BoycottSchedules } from "./family.js";
 import type { BoycottBenefits, Form5713ScheduleCFilingInfo } from "./filingInfo.js";
+import { icDiscAnswerMissing, icDiscBoycottDividend } from "./income.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_5713_schedule_c";
 const FORM_ID = "form-5713-schedule-c";
@@ -25,7 +26,7 @@ const MALFORMED = `The ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact is malformed
 const NO_REPORT =
   "Schedule C (Form 5713) files by decision, but Form 5713 has no report it can read: Schedule C is attached to Form 5713 (irs-5713-schc-form-2025::sec::face-page-1::b01).";
 const NO_AGREEMENT =
-  "Schedule C (Form 5713) files by decision, but the Form 5713 report shows no boycott agreement (line 12), so no participation or cooperation costs a tax benefit and Form 1116 takes no reduction (irs-1116-inst-2025::sec::line-12-2::b04).";
+  "Schedule C (Form 5713) files by decision, but the Form 5713 report shows no participation in a boycott (line 12: no agreement, and no controlled corporation that took part, line 7e), so no tax benefit is lost and Form 1116 takes no reduction (irs-1116-inst-2025::sec::line-12-2::b04).";
 
 /* Line 7d (the credit is claimed), 7b, 7c and 7j of Form 5713, read the way Form 5713 reads them. */
 function benefitsOf(
@@ -48,15 +49,17 @@ function benefitsOf(
 /*
  * The answers the schedule still needs: the method and what Schedules A and B
  * wait for (family.ts), the line 3a shares with a CFC and the factor method
- * (the Form 5471 work), and the split of the attributable taxes by category
- * when the credit claims both (Form 1116's reduction names it). Asked here as
- * well as on Form 1116, so the election, which has no Form 1116, asks too.
+ * (the Form 5471 work), the split of the attributable taxes by category
+ * when the credit claims both (Form 1116's reduction names it), and whether
+ * the IC-DISC reports the line 4 amount (income.ts). Asked here as well as on
+ * Form 1116, so the election, which has no Form 1116, asks too.
  */
 function unanswered(
   schedules: BoycottSchedules,
   taxEffect: InternationalBoycottTaxEffectValue,
   benefits: BoycottBenefits,
   foreignTax: Form1116FilingInfo,
+  icDiscAnswer: boolean,
 ): string[] {
   const shares =
     schedules.method === "boycott_factor" &&
@@ -68,7 +71,7 @@ function unanswered(
   return [
     ...new Set([
       ...schedules.waitingFor,
-      ...(shares ? [INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY] : []),
+      ...(shares || icDiscAnswer ? [INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY] : []),
       ...reduction,
     ]),
   ];
@@ -103,12 +106,12 @@ export function resolve5713ScheduleCInfo(inputs: ResolverInputs): Form5713Schedu
   });
   const filed: Form5713ScheduleCFilingInfo = {
     mustFile: { [FORM_ID]: resolution },
-    icDiscBoycottDividendGap: icDiscBoycottDividendGuard(inputs),
+    icDiscBoycottDividend: icDiscBoycottDividend(inputs),
   };
   if (resolution.value !== true) return filed;
   const report = resolve5713Info(inputs).form5713?.value;
   if (report === undefined) return { ...filed, form5713ScheduleCGap: NO_REPORT };
-  if (!agreesToBoycott(report)) return { ...filed, form5713ScheduleCGap: NO_AGREEMENT };
+  if (!participatesInBoycott(report)) return { ...filed, form5713ScheduleCGap: NO_AGREEMENT };
   const { taxEffect, malformedKey } = readInternationalBoycottTaxEffect(inputs.facts);
   if (malformedKey !== undefined) {
     return {
@@ -129,6 +132,8 @@ export function resolve5713ScheduleCInfo(inputs: ResolverInputs): Form5713Schedu
       taxEffect: value,
       benefits,
     },
-    missingInputs: { [FORM_ID]: unanswered(schedules, value, benefits, foreignTax) },
+    missingInputs: {
+      [FORM_ID]: unanswered(schedules, value, benefits, foreignTax, icDiscAnswerMissing(inputs)),
+    },
   };
 }

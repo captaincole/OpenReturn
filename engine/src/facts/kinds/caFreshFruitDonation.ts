@@ -142,6 +142,20 @@ export const CA_FRESH_FRUIT_KEYS = {
    * over through 2025 (ca-rtc-2025::sec::s17053.88.5::f).
    */
   carryoverIncludes2017: "ca_fresh_fruit.carryover_includes_2017",
+  /*
+   * A number, asked only when carryoverIncludes2017 is true: the part of the
+   * Part II line 4 carryover that is credit generated in 2017. It is gone in
+   * 2025 unless a business credit limitation denied it, so FTB 3814 then asks
+   * prior_year.ca_business_credit_limitation_denied (caCreditLimitation.ts).
+   */
+  carryover2017Part: "ca_fresh_fruit.carryover_2017_part",
+  /*
+   * A number, asked only after a yes to the limitation answer: the part of
+   * the 2017 credit that the $5,000,000 limitation of 2020, 2021 or 2024 did
+   * not allow, so its period runs into 2025 (ca-rtc-2025::sec::s17039.3::f,
+   * ::s17039.4::i). 0 when no 2017 credit was denied.
+   */
+  carryover2017Extended: "ca_fresh_fruit.carryover_2017_extended",
 } as const;
 
 const DONATION_CATEGORY = "self_employment";

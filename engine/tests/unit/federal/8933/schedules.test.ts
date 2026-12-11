@@ -22,6 +22,7 @@ import { resolve8933ScheduleCInfo } from "../../../../src/federal/8933-schedule-
 import { resolve8933ScheduleDInfo } from "../../../../src/federal/8933-schedule-d/resolveInfo.js";
 import { resolve8933ScheduleEInfo } from "../../../../src/federal/8933-schedule-e/resolveInfo.js";
 import { resolve8933ScheduleFInfo } from "../../../../src/federal/8933-schedule-f/resolveInfo.js";
+import { tonsText } from "../../../../src/federal/8933/cells.js";
 import { CLAIMANT_COPY, PASS_THROUGH_COPY } from "../../../../src/federal/8933/copies.js";
 import { carbonOxideSourcesOf } from "../../../../src/federal/8933/form3800.js";
 import {
@@ -914,7 +915,7 @@ describe("Schedule F law-audit Class 1 rules", () => {
     expect(isGap(cells["2.part3.13_nonqualified_tons_utilized_lca"])).toBe(true);
   });
 
-  it("8933-schedule-f-F12: utilized > delivered/received guards Part I line 8 utilized totals and Part III line 12", () => {
+  it("8933-schedule-f-F12: 950 tons utilized of 800 delivered prints 800 on Part I line 8 and Part III line 12", () => {
     const overUtil = {
       ...validGreenhouse,
       owners: [
@@ -934,9 +935,26 @@ describe("Schedule F law-audit Class 1 rules", () => {
     const cells = resolve8933ScheduleFInfo(
       inputsOf(factsWith({}, [row(UTILIZATION_KEY, overUtil)])),
     ).form8933ScheduleFCopies![0]!.cells;
-    expect(isGap(cells["1.part1.8_total_qualified_utilized_col_i"])).toBe(true);
-    expect(isGap(cells["1.part1.8_total_all_utilized_col_m"])).toBe(true);
-    expect(isGap(cells["2.part3.12_qualified_tons_utilized_lca"])).toBe(true);
+    // DECISION 8933-schedule-f-1: the tons utilized are at most the 800 tons delivered.
+    expect(cells["1.part1.8_row_a_supplier_i_utilized_col_c"]).toBe(tonsText(800));
+    expect(cells["1.part1.8_total_qualified_utilized_col_i"]).toBe(tonsText(800));
+    expect(cells["1.part1.8_total_all_utilized_col_m"]).toBe(
+      tonsText(800 + (validGreenhouse.owners[0]!.nonqualified?.used ?? 0)),
+    );
+    expect(cells["2.part3.11_qualified_tons_received_used"]).toBe(tonsText(800));
+    expect(cells["2.part3.12_qualified_tons_utilized_lca"]).toBe(tonsText(800));
+
+    // At or under the tons delivered, the utilized tons print as stated.
+    const under = {
+      ...overUtil,
+      owners: [{ ...overUtil.owners[0]!, deliveries: [{ delivered: 800, used: 750 }] }],
+      supplierCertifications: [{ ...overUtil.supplierCertifications[0]!, qualifiedUtilized: 750 }],
+    };
+    const underCells = resolve8933ScheduleFInfo(
+      inputsOf(factsWith({}, [row(UTILIZATION_KEY, under)])),
+    ).form8933ScheduleFCopies![0]!.cells;
+    expect(underCells["1.part1.8_total_qualified_utilized_col_i"]).toBe(tonsText(750));
+    expect(underCells["2.part3.12_qualified_tons_utilized_lca"]).toBe(tonsText(750));
   });
 
   it("8933-schedule-f-F13: line 14 requires non-subcontractor >0 election, normalizes TINs, and disambiguates multi-facility suppliers", () => {

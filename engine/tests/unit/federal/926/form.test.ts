@@ -341,16 +341,26 @@ describe("Form 926 lines", () => {
     expect(supplementalRows.some((row) => /^Line 14[cd]:/.test(row))).toBe(false);
   });
 
-  it("an eligible 20-year inclusion election emits unsupported on line 14c Yes for the mandatory § 1.367(d)-1(c)(3)(ii) statement (926-F19)", () => {
+  it("an eligible 20-year inclusion election checks line 14c Yes and needs its statement attached (926-F19)", () => {
+    // couladin: a $1,200,000 trade name of indefinite life, the election made, $180,000 beyond 20 years.
+    const key = "attachment.926.twenty-year-inclusion-statement.brightwater";
     const chosen = evaluate(base.facts);
-    const yesField = chosen.field("2.part3.14c_chose_20_year_period_yes");
-    expect(yesField).toMatchObject(UNSUPPORTED);
-    if (yesField && !yesField.ok && yesField.unsupported) {
-      expect(yesField.reason).toMatch(/1\.367\(d\)-1\(c\)\(3\)\(ii\)/);
-      expect(yesField.reason).toMatch(/Application of the 20-year Inclusion Period/i);
-    }
+    expect(chosen.value("2.part3.14c_chose_20_year_period_yes")).toBe(true);
     expect(chosen.value("2.part3.14c_chose_20_year_period_no")).toBe(false);
     expect(chosen.value("2.part3.14d_income_beyond_20_years")).toBe(180000);
+    expect(chosen.result.attachments).toContainEqual(
+      expect.objectContaining({
+        key,
+        title: expect.stringMatching(/Application of the 20-year Inclusion Period/),
+        documentId: "couladin-20-year-inclusion-statement",
+      }),
+    );
+    expect(chosen.result.forms.get("form-926")?.missingInputs).not.toContain(key);
+
+    // Without the stored statement the form waits on it, and no line changes.
+    const waiting = evaluate(base.facts.filter((fact) => fact.key !== key));
+    expect(waiting.result.forms.get("form-926")?.missingInputs).toContain(key);
+    expect(waiting.value("2.part3.14c_chose_20_year_period_yes")).toBe(true);
 
     const declined = evaluate([
       ...otherFacts,
@@ -360,6 +370,7 @@ describe("Form 926 lines", () => {
     expect(declined.value("2.part3.14c_chose_20_year_period_no")).toBe(true);
     expect(declined.value("2.part3.14c_chose_20_year_period_yes")).toBe(false);
     expect(declined.value("2.part3.14d_income_beyond_20_years")).toBeUndefined();
+    expect(declined.result.attachments.filter((each) => each.formId === "form-926")).toEqual([]);
   });
 });
 

@@ -31,7 +31,7 @@ export interface Schedule1FilingInfo
     Pick<Form3903FilingInfo, "movingExpenseDeduction" | "movingTotalsGap">,
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
-    Pick<Form5471FilingInfo, "form5471" | "form5471ScheduleILine6" | "form5471BoycottSubpartFGap">,
+    Pick<Form5471FilingInfo, "form5471" | "form5471ScheduleILine6" | "form5471BoycottSubpartF">,
     Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap">,
     Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap">,
     Pick<Form461FilingInfo, "form461">,

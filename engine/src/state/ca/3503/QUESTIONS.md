@@ -73,12 +73,12 @@ none. The tests are limit tests and the made-up taxpayer `kari`.
 10. **Expired carryover.** Guarded: a carryover lasts 8 years (gifts before 2015) or 15 years (`::f-carryover::b01`; R&TC 17053.30(d)). Post-2015
     credits cannot expire before 2030. An optional boolean
     (`ca_natural_heritage.carryover_pre_2015`) flags pre-2015 carryovers,
-    which may also have been extended by prior $5,000,000 limitation years;
-    when set, line 5 and lines 6–8 return an unsupported gap. Still a gap
-    (2026-12-10): with no limitation, every credit before 2015 ended by 2022
-    and must come off line 5, but its amount is not in any fact. A yes/no
-    answer cannot settle it; the amount before 2015 (and, after a
-    limitation, its extended last year) would.
+    which may also have been extended by prior $5,000,000 limitation years.
+    Done (2026-12-11): when set, the form asks the part before 2015
+    (`ca_natural_heritage.carryover_pre_2015_part`) and the shared
+    limitation answer; after a yes, the part extended into 2025
+    (`ca_natural_heritage.carryover_pre_2015_extended`). Line 5 leaves out
+    the expired part (`../expiredCarryoverPart.ts`).
 11. **Line 3 with K-1 credits in cents.** Done. "add the amounts and enter
     the total on line 3" (`::part-ii-available-credit::b01`). No California
     text gives a rounding rule. The engine adds with the cents and rounds
@@ -121,7 +121,6 @@ Gaps (unsupported, by design):
   it is limited to the stated tax on the LLC's income,
   `ca_disregarded_entity.tax_on_income` (decisions facts-5 and facts-6), and
   line 7a waits for it.
-- A prior-year carryover that includes a pre-2015 credit (item 10). Lines 5–8.
 - More than one contribution (item 14).
 - Form 540 line 35 above $5,000,000: the business credit limit and FTB 3870.
 - Schedule P (540) Section B2 past line 19 (with four other Section B2

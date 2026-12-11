@@ -16,7 +16,7 @@ import {
 } from "./certifications.js";
 import { form8933Copies, LINE_10, passThroughCopy } from "./copies.js";
 import type { Form8933FilingInfo } from "./filingInfo.js";
-import { PAGE_4 } from "./partIII.js";
+import { PAGE_4, sectionMElectionWaits } from "./partIII.js";
 
 /* Form 4255 Part I line 2a takes line 10 in column (h) (irs-8933-inst-2025::sec::line-10::b01). */
 export const FORM_4255_LINE_2A_KEY = makeCreditRecaptureLineFactKey("2a");
@@ -94,7 +94,9 @@ function line2aCarriesLine10(inputs: ResolverInputs, line10: number): boolean {
  * certifies a negative volume and no Schedule D answer is on the return: the
  * Schedule D fact is asked (certifications.ts). A recapture on line 10 waits for the Form
  * 4255 line 2a answers (columns (a) to (f) come from the earlier years), and
- * waits again while that answer's column (h) is not line 10's amount.
+ * waits again while that answer's column (h) is not line 10's amount. A
+ * facility that a Form 3468 Section M property shares waits for that
+ * property's section 48(a)(15) answer: the property fact is asked.
  */
 export function resolve8933Info(inputs: ResolverInputs): Form8933FilingInfo {
   const mustFile = form8933MustFile(inputs);
@@ -104,6 +106,7 @@ export function resolve8933Info(inputs: ResolverInputs): Form8933FilingInfo {
   const missing = [
     ...copies.filter((copy) => copy.waiting).map((copy) => copy.key),
     ...unreportedNegativeStorageKeys(inputs),
+    ...sectionMElectionWaits(inputs),
   ];
   const line10 = line10Total(copies);
   if (line10 > 0 && !line2aCarriesLine10(inputs, line10)) {

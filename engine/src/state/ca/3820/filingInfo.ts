@@ -32,6 +32,8 @@ export interface HighRoadOwnForm {
   safety?: number;
   /* Line 2 includes capitalized safety equipment requiring an FTB 3885A basis adjustment. */
   safetyIncludesCapitalized?: boolean;
+  /* With it: the capitalized part of line 2, with cents; undefined while it waits. */
+  safetyCapitalized?: number;
   workforce?: number;
   /* The business is a disregarded single member LLC. */
   throughSmllc: boolean;

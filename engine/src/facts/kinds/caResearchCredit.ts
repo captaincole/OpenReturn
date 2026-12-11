@@ -109,9 +109,23 @@ export interface CaResearchPassThroughFact {
   value: CaResearchPassThroughFactValue;
 }
 
+/* The answers to CA_RESEARCH_CREDIT_KEYS.separateReturnShare. */
+export const CA_RESEARCH_SEPARATE_RETURN_SHARES = ["all", "half", "none"] as const;
+export type CaResearchSeparateReturnShare = (typeof CA_RESEARCH_SEPARATE_RETURN_SHARES)[number];
+
 export const CA_RESEARCH_CREDIT_KEYS = {
   /* The taxpayer's own research (CaResearchCreditFactValue). */
   ownResearch: "ca_research_credit",
+  /*
+   * A married/RDP filing separately California return with a current-year
+   * research credit: "A taxpayer and spouse/RDP may claim only one credit. If
+   * separate tax returns are filed, the credit may be taken by either or
+   * divided equally between them" (ca-3523-inst-2025::sec::c-limitations::b01;
+   * R&TC 17039(e)(3)). One of CA_RESEARCH_SEPARATE_RETURN_SHARES: "all" (this
+   * return takes the whole credit), "half" (divided equally) or "none" (the
+   * spouse/RDP's return takes it).
+   */
+  separateReturnShare: "ca_research_credit.separate_return_share",
   /*
    * Line 37: last year's non-passive research credit carryover that is not
    * from an entity of a pass-through fact. A number; 0 when none. The credit

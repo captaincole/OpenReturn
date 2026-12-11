@@ -5,16 +5,15 @@
  */
 
 import {
-  getInvestmentCreditPropertyFacts,
+  getCarbonOxideFacilityFacts,
   type CarbonOxideFacilityFactValue,
   type CarbonOxidePath,
   type CarbonOxideTonnage,
-  type InvestmentCreditPropertyFactValue,
 } from "../../facts/index.js";
-import { roundToPlaces } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { filedForm3468Copies } from "../3468/resolveInfo.js";
+import { sectionMPropertiesAt } from "../3468/sectionMOverlap.js";
 import {
   gapCells,
   rateText,
@@ -106,67 +105,50 @@ const NO_CONTRACTING_PARTIES_GAP =
 const EXCESS_ELECTED_TONS_GAP =
   "Metric tons elected to other parties (lines 1e, 2e, or 3e) cannot exceed metric tons disposed of, injected, or utilized by another person (lines 1c, 2c, or 3c) or total metric tons (lines 1d, 2d, or 3d) (IRC § 45Q(f)(3)(B)).";
 
-const SECTION_M_OVERLAP_GAP =
-  "A Form 3468 Part VI Section M clean hydrogen facility on this return matches this facility's registration number, address, or coordinates: no section 45Q credit is allowed for any specified clean hydrogen production facility or carbon capture equipment included at such facility (IRC § 48(a)(15)(B); irs-3468-inst-2025::sec::section-m-clean-hydrogen-production::b02).";
+/*
+ * DECISION (2026-12-11, by the author, 8933-1): when the return has a Form
+ * 3468 Section M property at this facility, its answer to the section
+ * 48(a)(15) election decides: yes, this facility's section 45Q credit is $0
+ * (its rate and credit lines print 0) and Section M stands; no, Section M
+ * files nothing for the facility and this credit stands; no answer, both
+ * forms wait on the property fact.
+ * - "No credit will be allowed under section 45V or section 45Q for any tax
+ *   year with respect to any specified clean hydrogen production facility or
+ *   any carbon capture equipment included at such facility"
+ *   (irs-3468-inst-2025::sec::section-m-clean-hydrogen-production::b02;
+ *   usc-26-2025::sec::s48::a-15-B).
+ * - A specified facility is one for which "The taxpayer makes an irrevocable
+ *   election" (::b03), and the election statement says "that you haven't
+ *   claimed and aren't claiming a section 45V or 45Q credit for the facility"
+ *   (irs-3468-inst-2025::sec::section-48-a-15-election-statement::b02).
+ * The texts give the taxpayer the choice, so the engine asks for it and never
+ * drops either credit in silence.
+ */
+type SectionMAtFacility = "barred" | "waits" | undefined;
 
-const COORDINATE_MATCH_PLACES = 4;
-
-const sameText = (first: string | undefined, second: string | undefined): boolean =>
-  first !== undefined &&
-  second !== undefined &&
-  first.trim() !== "" &&
-  first.trim().toLowerCase() === second.trim().toLowerCase();
-
-const sameDegrees = (first: number, second: number): boolean =>
-  roundToPlaces(first, COORDINATE_MATCH_PLACES) === roundToPlaces(second, COORDINATE_MATCH_PLACES);
-
-const sameCoordinates = (
-  first: { latitude: number; longitude: number } | undefined,
-  second: { latitude: number; longitude: number } | undefined,
-): boolean =>
-  first !== undefined &&
-  second !== undefined &&
-  sameDegrees(first.latitude, second.latitude) &&
-  sameDegrees(first.longitude, second.longitude);
-
-/* Same facility by registration number, trimmed lowercase address, or coordinates (7210/facility.ts). */
-function sameCleanHydrogenFacility(
-  carbonOxide: CarbonOxideFacilityFactValue,
-  property: InvestmentCreditPropertyFactValue,
-): boolean {
-  const carbonRegs = [
-    carbonOxide.transfer?.registrationNumber,
-    carbonOxide.electivePayment?.registrationNumber,
-  ];
-  const propertyRegs = [
-    property.facility.registrationNumber,
-    property.transfer?.registrationNumber,
-    property.electivePayment?.registrationNumber,
-  ];
-  if (
-    carbonRegs.some((carbonReg) =>
-      propertyRegs.some((propertyReg) => sameText(carbonReg, propertyReg)),
-    )
-  )
-    return true;
-  if (sameText(carbonOxide.address, property.facility.address)) return true;
-  return sameCoordinates(carbonOxide.coordinates, property.facility.coordinates);
+/* The Section M properties on a filed Form 3468 at this facility. */
+function filedSectionMAt(inputs: ResolverInputs, facility: CarbonOxideFacilityFactValue) {
+  const filed = new Set(filedForm3468Copies(inputs).map((copy) => copy.key));
+  return sectionMPropertiesAt(facility, inputs.facts).filter((each) => filed.has(each.key));
 }
 
-/* IRC § 48(a)(15)(B): no § 45Q credit when a filed Form 3468 Section M clean hydrogen facility matches this facility. */
-function cleanHydrogenOverlapGap(
+function sectionMAt(
   inputs: ResolverInputs,
   facility: CarbonOxideFacilityFactValue,
-): string | undefined {
-  const filed = new Set(filedForm3468Copies(inputs).map((copy) => copy.key));
-  const overlaps = getInvestmentCreditPropertyFacts(inputs.facts).some(
-    (property) =>
-      filed.has(property.key) &&
-      property.value.credit.part === "energy" &&
-      property.value.credit.investment.property.section === "clean_hydrogen" &&
-      sameCleanHydrogenFacility(facility, property.value),
+): SectionMAtFacility {
+  const properties = filedSectionMAt(inputs, facility);
+  if (properties.some((each) => each.overlap === "elected")) return "barred";
+  return properties.some((each) => each.overlap === "waits") ? "waits" : undefined;
+}
+
+/* The Section M property facts whose election answer this return's Forms 8933 wait on. */
+export function sectionMElectionWaits(inputs: ResolverInputs): string[] {
+  const keys = getCarbonOxideFacilityFacts(inputs.facts).flatMap((facility) =>
+    filedSectionMAt(inputs, facility.value)
+      .filter((each) => each.overlap === "waits")
+      .map((each) => each.key),
   );
-  return overlaps ? SECTION_M_OVERLAP_GAP : undefined;
+  return [...new Set(keys)];
 }
 
 /* The tons of lines a to f, printed. */
@@ -193,6 +175,27 @@ interface PathFigures {
   increased: CellValue;
 }
 
+/* Why a path's rate and credit lines cannot be figured; undefined when they can. */
+function pathGap(
+  inputs: ResolverInputs,
+  facility: CarbonOxideFacilityFactValue,
+  path: CarbonOxidePath,
+  tons: CarbonOxideTonnage,
+  allowed: number | undefined,
+  totalTons: number,
+): string | undefined {
+  const tier = rateTierOf(facility);
+  return (
+    (typeof tier === "object" ? tier.gap : undefined) ??
+    facilityQualificationGap(facility) ??
+    (tons.byAnother > 0 && !facility.contractingParties ? NO_CONTRACTING_PARTIES_GAP : undefined) ??
+    (allowed !== undefined && (allowed < 0 || allowed > tons.byAnother || allowed > totalTons)
+      ? EXCESS_ELECTED_TONS_GAP
+      : undefined) ??
+    ownPathCertificationGap(inputs, path, tons)
+  );
+}
+
 /* One path's lines, the rate's gap on its rate and credit lines, blank credit lines while line 33 waits. */
 function pathCells(
   inputs: ResolverInputs,
@@ -203,7 +206,10 @@ function pathCells(
 ): PathFigures {
   const tier = rateTierOf(facility);
   const increased = meetsIncreasedAmount(facility);
-  const rate = typeof tier === "string" ? rateOf(tier, path) : 0;
+  // A Section M election at the facility leaves no section 45Q credit (DECISION 8933-1 above).
+  const sectionM = sectionMAt(inputs, facility);
+  const barred = sectionM === "barred";
+  const rate = !barred && typeof tier === "string" ? rateOf(tier, path) : 0;
   const keys = path === "utilization" ? UTILIZATION_KEYS : STORAGE_KEYS[path];
   const lines =
     path === "utilization" && facility.utilization
@@ -218,24 +224,18 @@ function pathCells(
       : storagePathLines(tons, allowed, rate, increased === true);
   const cells = tonCells(keys, lines);
   const rateKeys = path === "utilization" ? keys.slice(9) : keys.slice(6);
-  const gap =
-    (typeof tier === "object" ? tier.gap : undefined) ??
-    facilityQualificationGap(facility) ??
-    (tons.byAnother > 0 && !facility.contractingParties ? NO_CONTRACTING_PARTIES_GAP : undefined) ??
-    (allowed !== undefined && (allowed < 0 || allowed > tons.byAnother || allowed > lines.d)
-      ? EXCESS_ELECTED_TONS_GAP
-      : undefined) ??
-    ownPathCertificationGap(inputs, path, tons) ??
-    cleanHydrogenOverlapGap(inputs, facility);
+  const gap = barred ? undefined : pathGap(inputs, facility, path, tons, allowed, lines.d);
   if (gap !== undefined) {
     return {
       cells: { ...cells, ...gapCells(rateKeys, unsupported(gap)) },
       increased: unsupported(gap),
     };
   }
-  // The rate and credit lines wait for the 75% answer of an electricity generating facility.
-  if (waitsForCaptureDesign(facility)) return { cells, increased: undefined };
-  const total = increased === undefined ? undefined : lines.increased;
+  // The rate and credit lines wait for the election answer, or the 75% answer of an electricity generating facility.
+  if (sectionM === "waits" || (!barred && waitsForCaptureDesign(facility))) {
+    return { cells, increased: undefined };
+  }
+  const total = barred ? 0 : increased === undefined ? undefined : lines.increased;
   if (path !== "utilization") {
     return {
       cells: { ...cells, [keys[6]!]: rate, [keys[7]!]: lines.credit, [keys[8]!]: total },

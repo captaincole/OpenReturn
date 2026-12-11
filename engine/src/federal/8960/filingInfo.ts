@@ -19,7 +19,7 @@ export interface Form8960FilingInfo
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form4797FilingInfo, "form4797Activities">,
     Pick<Form6252FilingInfo, "form6252Totals">,
-    Pick<Form5471FilingInfo, "form5471">,
+    Pick<Form5471FilingInfo, "form5471" | "form5471BoycottSubpartF">,
     Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap">,
     Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   /** Some Schedule C business has line G "Yes" (materially participated): line 4b takes its income out. */

@@ -12,6 +12,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { icDiscBoycottDividend } from "../5713-schedule-c/income.js";
 import { form8621Totals } from "../8621/totals.js";
 import { figuredForm8814, form8814Totals } from "../8814/totals.js";
 import { filesForm8815, savingsBondExclusionScope } from "../8815/resolveInfo.js";
@@ -64,6 +65,22 @@ const k1PayerRows = (receipt: Receipt): PayerAmount[] =>
     amount: item.amount ?? 0,
   }));
 
+/* The payer named for an IC-DISC's boycott income: the report names no IC-DISC. */
+export const IC_DISC_BOYCOTT_PAYER = "IC-DISC deemed distribution (Schedule C (Form 5713), line 4)";
+
+/*
+ * A line 5 row for the IC-DISC's boycott income the shareholder reports, a
+ * dividend (federal/5713-schedule-c/income.ts): its amount, no amount while
+ * the answer waits, or its gap. None with no amount.
+ */
+function icDiscBoycottRows(inputs: ResolverInputs): PayerAmount[] {
+  const income = icDiscBoycottDividend(inputs);
+  const row = { payerName: IC_DISC_BOYCOTT_PAYER };
+  if (income === "waits") return [{ ...row, amount: undefined }];
+  if ("gap" in income) return [{ ...row, amount: undefined, gap: income.gap }];
+  return income.amount === 0 ? [] : [{ ...row, amount: income.amount }];
+}
+
 /*
  * Schedule B line 5 rows: the parents' dividends, then each K-1's, then each
  * Form 8814 line 9. irs-8814-inst-2025::sec::line-9::b01: each Form 8814 line 9
@@ -81,6 +98,7 @@ function scheduleBDividendPayers(inputs: ResolverInputs, k1Dividends: Receipt) {
     ...form8814Rows,
     // A PFIC's nonexcess distributions are dividends (irs-8621-inst-2025::sec::line-15c::b01, ::line-15a::b01).
     ...(form8621Totals(inputs)?.dividendPayers ?? []),
+    ...icDiscBoycottRows(inputs),
   ];
 }
 

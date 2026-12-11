@@ -4,10 +4,9 @@ import {
   readForeignPartnershipFacts,
   type ForeignPartnershipFact,
 } from "../../facts/index.js";
-import { formatDollars, sum } from "../../money.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { categoriesFiled } from "../8865/categories.js";
-import { hasRecordedSaleFact, isOwnedOnReturn } from "../8865/ownership.js";
+import { isOwnedOnReturn, saleLinkWaitsOn } from "../8865/ownership.js";
 import { missingAnswers, partnershipAnswersOf } from "./answers.js";
 import type { Form8865ScheduleOFilingInfo, ScheduleOCopy } from "./filingInfo.js";
 import { partIOf, type Transfer } from "./lines.js";
@@ -17,11 +16,6 @@ const DECISION_KEY = "decisions.scope.must_file_8865_schedule_o";
 
 const NO_FILER =
   "Schedule O (Form 8865) files by decision, but no foreign_partnership fact makes the filer a Category 3 filer.";
-
-const unlinkedGainGap = (amount: number): string =>
-  `Schedule O (Form 8865) recognizes $${formatDollars(amount)} of gain in Part I column (g) ` +
-  "with no linked Form 4797 or Form 8949 sale fact (reportedOnSaleKey): Form 1040 total income " +
-  "cannot be figured without silently omitting that taxable gain.";
 
 function copyOf(
   partnership: ForeignPartnershipFact,
@@ -39,11 +33,17 @@ function copyOf(
   };
 }
 
-function incomeGapOf(
+/*
+ * What the recognized gain of Part I column (g) waits on: each transfer with
+ * a gain names the Form 4797 or Form 8949 fact that reports it
+ * (8865/ownership.ts saleLinkWaitsOn). A foreign loss the engine cannot
+ * allocate is a gap of its own (lines.ts), which Form 1040 line 9 shows.
+ */
+function gainLinksOf(
   copies: readonly ScheduleOCopy[],
   facts: ResolverInputs["facts"],
-): string | undefined {
-  let unlinked = 0;
+): { waitsOn: string[]; gap?: string } {
+  const waitsOn: string[] = [];
   for (const copy of copies) {
     if (copy.answers === undefined || copy.missing.length > 0) continue;
     const transfers = copy.answers.transfers as Transfer[];
@@ -51,15 +51,14 @@ function incomeGapOf(
     const owner = partnershipAnswersOf(copy.partnership);
     const rules = gainRulesOf(copy.answers, owner);
     const { gains, foreignLossGap } = partIOf(transfers, rules);
-    if (foreignLossGap !== undefined) return foreignLossGap;
-    unlinked += sum(
-      ...transfers.map((transfer, index) => {
-        const gain = gains[index] ?? 0;
-        return gain > 0 && !hasRecordedSaleFact(facts, transfer.reportedOnSaleKey) ? gain : 0;
-      }),
-    );
+    if (foreignLossGap !== undefined) return { waitsOn, gap: foreignLossGap };
+    transfers.forEach((transfer, index) => {
+      if ((gains[index] ?? 0) <= 0) return;
+      const key = saleLinkWaitsOn(facts, transfer.reportedOnSaleKey, copy.transferKey);
+      if (key !== undefined) waitsOn.push(key);
+    });
   }
-  return unlinked > 0 ? unlinkedGainGap(unlinked) : undefined;
+  return { waitsOn };
 }
 
 /*
@@ -95,15 +94,19 @@ export function resolve8865ScheduleOInfo(inputs: ResolverInputs): Form8865Schedu
   if (filing.length === 0) return { ...filed, form8865ScheduleOGap: NO_FILER };
   const copies = filing.map((fact) => copyOf(fact, inputs.facts));
   const waiting = copies.filter((copy) => copy.missing.length > 0);
-  const incomeGap = incomeGapOf(copies, inputs.facts);
+  const links = gainLinksOf(copies, inputs.facts);
   return {
     ...filed,
     form8865ScheduleOCopies: copies,
     missingInputs: {
       "form-8865-schedule-o": missingInputs(
-        Object.fromEntries(waiting.map((copy) => [copy.transferKey, undefined])),
+        Object.fromEntries([
+          ...waiting.map((copy) => [copy.transferKey, undefined]),
+          ...links.waitsOn.map((key) => [key, undefined]),
+        ]),
       ),
     },
-    ...(incomeGap !== undefined ? { form8865ScheduleOIncomeGap: incomeGap } : {}),
+    ...(links.gap !== undefined ? { form8865ScheduleOIncomeGap: links.gap } : {}),
+    ...(links.waitsOn.length > 0 ? { form8865ScheduleOGainWaits: true } : {}),
   };
 }
