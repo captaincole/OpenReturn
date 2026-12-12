@@ -247,6 +247,8 @@ export * from "./kinds/planDistribution.js";
 export * from "./kinds/ponziTheft.js";
 export * from "./kinds/priorYear.js";
 export * from "./kinds/priorYearMinimumTax.js";
+export * from "./kinds/priorYearReturn.js";
+export * from "./kinds/priorYearReturnCa.js";
 export * from "./kinds/propertyDistribution.js";
 export * from "./kinds/puertoRicoResidence.js";
 export * from "./kinds/qbiAggregation.js";
