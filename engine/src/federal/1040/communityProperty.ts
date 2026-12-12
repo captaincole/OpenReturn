@@ -62,8 +62,29 @@ const NO_OWNER = (formLines: string) =>
 const notCarried = (formLines: string, share: number, own: number) =>
   `Form 8958 ${formLines} gives this return $${formatDollars(share)} (column B) and the filer's own items are $${formatDollars(own)}; the engine does not carry column B to the schedules and this line yet (federal/8958/QUESTIONS.md).`;
 
-const sharesOf = (info: Info) =>
+type SharesInfo = Pick<Info, "mustFile" | "form8958Shares">;
+
+const sharesOf = (info: SharesInfo) =>
   info.mustFile?.["form-8958"]?.value === true ? info.form8958Shares : undefined;
+
+/*
+ * What line 1a holds beyond the filer's own wages: Form 8958 column B less the
+ * filer's own wage items (0 without a wage split). Earned income leaves it out.
+ * The EIC: "Your earned income for the EIC doesn't include any amount earned by
+ * your partner. Your earned income includes the entire amount you earned"
+ * (irs-pub-596-2025::sec::income-that-is-not-earned-income::b02; the same for a
+ * spouse who qualifies to file apart), while AGI keeps it
+ * (irs-pub-555-2025::sec::credits-taxes-and-payments::b05). Schedule 8812:
+ * "Disregard community property laws" (irs-1040s8-inst-2025::sec::earned-income-worksheet::b01).
+ * Form 2441: "Disregard community property laws when you figure earned income"
+ * (irs-pub-503-2025::sec::earned-income-limit::b02). Line 1z less this amount is
+ * the filer's own pay in full.
+ */
+export function communityWagesInLine1a(info: SharesInfo): number {
+  const share = sharesOf(info)?.wages;
+  if (share?.kind !== "amounts" || share.ownItems === undefined) return 0;
+  return share.taxpayerShare - share.ownItems;
+}
 
 /* Undefined: the line is as before. Otherwise what the line holds instead. */
 type Override = { value: unknown } | undefined;

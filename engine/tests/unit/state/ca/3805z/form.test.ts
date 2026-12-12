@@ -13,7 +13,6 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
-import { enterpriseZoneCreditGap } from "../../../../../src/state/ca/3805z/creditUsed.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { sareneScenario as base } from "../../../../scenarios/synthetic/sarene/index.js";
 import { seonidScenario } from "../../../../scenarios/synthetic/seonid/index.js";
@@ -234,12 +233,6 @@ describe("gaps", () => {
     expect(run.reason("form-540.line.43_credit_amount")).toMatch(/disregarded entity/);
     expect(run.value(ezField("1.line.7_ez_income_limitation"))).toBe(3_200);
     expect(run.value("schedule-ca.2.line.b9b3_subtractions")).toBe(15_000);
-  });
-
-  it("Form 540 line 35 above $5,000,000 is a gap", () => {
-    const info = { enterpriseZone: {} };
-    expect(enterpriseZoneCreditGap(info, 5_000_001)?.reason).toMatch(/\$5,000,000/);
-    expect(enterpriseZoneCreditGap(info, 5_000_000)).toBeUndefined();
   });
 
   it("Section A with no property and no payroll is a gap on line 2 and line 1", () => {

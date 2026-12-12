@@ -5,6 +5,8 @@
  * them. Amounts are in the column's currency, as the books print them.
  */
 
+import type { ScheduleERateException, ScheduleETaxGroup } from "./foreignCorporationScheduleE.js";
+
 /*
  * One column of Schedule C, the income statement in U.S. GAAP
  * (irs-8858-inst-2025::sec::schedule-c-income-statement::b01). Each field is
@@ -150,6 +152,13 @@ export interface ForeignEntityEarnings {
   booksInUsGaap: boolean;
   /* Line 1 when the books are not kept under U.S. GAAP: the net income (loss) per the foreign books. */
   netIncomePerForeignBooks?: number;
+  /*
+   * Line 1 for an FDE or FB of a controlled foreign corporation that uses
+   * DASTM with the corporation's functional currency in place of the dollar
+   * (26 CFR 1.985-1(b)(2)(ii)(B)(1)): the U.S. GAAP income or loss in that
+   * currency. Lines 2, 3 and 5 are then in that currency too.
+   */
+  dastmIncomeInFunctionalCurrency?: number;
   /* The items of lines 2 and 3. Absent: none. */
   adjustments?: EarningsAdjustment[];
   /* Line 5, on DASTM only: the DASTM gain, or a loss below 0, under Regulations section 1.985-3(d). */
@@ -190,4 +199,28 @@ export interface ForeignEntityIncomeTax {
    * (section 986(a)(1)(D) election). Ignored when `paidOnForSpotRate` is set.
    */
   useProvisionalYearEndRate?: boolean;
+  /*
+   * When the tax owner is a controlled foreign corporation: the columns of
+   * its Schedule E (Form 5471) that Schedule J does not hold. The tax is the
+   * corporation's (26 CFR 1.901-2(f)(4)(ii)) and goes on its Schedule E under
+   * the entity's name (irs-5471-inst-2025::sec::question-3a::b01,
+   * ::section-1-taxes-paid-or-accrued-directly-by::b01).
+   */
+  form5471ScheduleE?: EntityTaxOnScheduleE;
+}
+
+/* A Schedule J tax's own columns on the corporation's Schedule E, Part I, Section 1. */
+export interface EntityTaxOnScheduleE {
+  /* Column (g): the foreign taxable income base, in the tax's currency. */
+  incomeSubjectToTax: number;
+  /* Schedule E-1: the income group the tax is attributable to (Schedule Q). */
+  group: ScheduleETaxGroup;
+  /* Column (h): the tax is on U.S. source income. Absent: no. */
+  usSourceIncome?: boolean;
+  /* The exception that sends the tax to the rate of `paidOnForSpotRate` (or the provisional year-end rate). Absent: none, or the corporation's section 986(a)(1)(D) election. */
+  rateException?: ScheduleERateException;
+  /* Column (m), when the tax's currency is neither the corporation's functional currency nor the dollar: the tax in the functional currency, from the books. */
+  taxInFunctionalCurrency?: number;
+  /* Line a, the corporation's separate category code ("GEN", "PAS", "901j"), when the Schedule J category is not passive or general. */
+  code?: string;
 }

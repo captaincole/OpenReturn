@@ -4,7 +4,10 @@
  * arithmetic on other lines uses their rounded values.
  */
 
-import { INHERITED, type BusinessPropertySaleFactValue } from "../../facts/index.js";
+import {
+  INHERITED,
+  type BusinessPropertySaleFactValue,
+} from "../../facts/kinds/businessPropertySale.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { dayAfter, fullMonthsHeld, heldForSection1231Period, yearsBetween } from "./dates.js";
 

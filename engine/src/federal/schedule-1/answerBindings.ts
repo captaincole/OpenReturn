@@ -52,6 +52,12 @@ function withForm8621Income(info: Schedule1FilingInfo, own: number | Unsupported
   return withForm8621(info.form8621Totals, own, (amounts) => amounts.otherIncome);
 }
 
+/* Line 8z's "Form 4797" item: line 35 of an employee's car (federal/4797/employeeVehicle.ts, decision 4797-1). */
+function form4797Item(info: Schedule1FilingInfo) {
+  const amount = info.form4797EmployeeRecapture;
+  return amount === undefined ? [] : [{ description: "Form 4797", amount }];
+}
+
 /* Line 8z's "Form 5471" item: Schedule I line 6 of every Form 5471 (irs-5471-inst-2025::sec::line-6::b01), when not 0. */
 function form5471Item(info: Schedule1FilingInfo) {
   const amount = form5471OtherIncome(info).amount;
@@ -181,6 +187,8 @@ export function answerBindings(): Bindings {
                       sumOrBlank(
                         info.miscOtherIncome,
                         ...(info.otherIncomeItems ?? []).map((item) => item.amount),
+                        // An employee car's Form 4797 line 35 (4797/employeeVehicle.ts, decision 4797-1).
+                        info.form4797EmployeeRecapture,
                       ),
                     ),
                     (figured) => figured.line12,
@@ -203,6 +211,7 @@ export function answerBindings(): Bindings {
         ...form8814Item(info),
         ...form8621Item(info),
         ...form5471Item(info),
+        ...form4797Item(info),
         ...hsaOtherIncomeItems(info),
         ...archerMsaOtherIncomeItems(info),
       ];

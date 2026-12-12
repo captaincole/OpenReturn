@@ -166,6 +166,20 @@ export interface ForeignEarnedIncomeFactValue {
   revocationIrsConsent?: boolean;
   /* Line 7. */
   citizenship: string;
+  /*
+   * Asked when line 7 does not name U.S. citizenship and Part II (the bona fide
+   * residence test) is claimed: true when the person, a U.S. resident alien, is
+   * a citizen or national of a country with which the United States has an
+   * income tax treaty in effect (Table 3 at IRS.gov/TreatyTables;
+   * irs-2555-inst-2025::sec::part-ii-taxpayers-qualifying-under::b01).
+   */
+  treatyCountryNational?: boolean;
+  /*
+   * Asked when a stay, tax home, address or principal country names Cuba: true
+   * when the time in Cuba was in violation of U.S. travel restrictions (services
+   * at the U.S. Naval Base at Guantanamo Bay are not; irs-2555-inst-2025::sec::travel-to-cuba::b01).
+   */
+  cubaTravelViolation?: boolean;
   /* Line 8b: a second foreign household kept for the family because of adverse conditions. */
   secondHousehold?: { cityCountry: string; days: number };
   /* Line 9: each tax home and the date it was established, the first one first. */

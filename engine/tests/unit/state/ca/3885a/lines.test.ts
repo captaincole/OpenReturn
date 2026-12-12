@@ -85,3 +85,18 @@ describe("FTB 3885A amortization with cents", () => {
     expect(mustFile3885A(costs)).toBe(false);
   });
 });
+
+describe("FTB 3885A: an asset placed in service and gone in 2025 (10 December re-check)", () => {
+  it("lists no row and gives no depreciation, as federal line 19 (Reg. 1.168(d)-1(b)(3)(ii))", () => {
+    const sold = {
+      ...fiveYear.assets![0]!,
+      placedInService: "2025-02-03",
+      sameYearExit: "disposed" as const,
+    };
+    const figures = form3885AFigures({ assets: [sold] });
+    expect(figures.line3).toEqual([]);
+    expect(figures.line4).toBeUndefined();
+    expect(figures.line8a).toBeUndefined();
+    expect(figures.line8b).toBeUndefined();
+  });
+});

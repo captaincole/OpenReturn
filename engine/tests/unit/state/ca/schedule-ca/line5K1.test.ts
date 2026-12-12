@@ -57,24 +57,30 @@ function withAnswers(adjustment: number | undefined) {
   };
 }
 
-function inCalifornia(adjustment: number | undefined) {
+function inCalifornia(
+  adjustment: number | undefined,
+  extra: AIDecisionRow[] = [],
+  extraFacts: TaxFactRow[] = [],
+) {
   const result = evaluateScenario({
     filing: { id: "schedule-ca-line-5-k1-test", taxYear: base.taxYear },
-    facts: [...base.facts.map(withAnswers(adjustment)), NO_CARRYOVER],
+    facts: [...base.facts.map(withAnswers(adjustment)), NO_CARRYOVER, ...extraFacts],
     decisions: [
       ...base.decisions.filter((row) => !CA_KEYS.includes(row.decisionKey)),
       decision("decisions.scope.must_file_ca_540", true),
       decision("decisions.scope.ca_residency", "full_year"),
+      ...extra,
     ],
   });
+  const field = (fieldId: string) =>
+    result.forms.get(fieldId.split(".")[0]!)?.fields.find((entry) => entry.fieldId === fieldId)
+      ?.result;
   const value = (fieldId: string) => {
-    const found = result.forms
-      .get(fieldId.split(".")[0]!)
-      ?.fields.find((entry) => entry.fieldId === fieldId)?.result;
+    const found = field(fieldId);
     return found?.ok ? found.value : undefined;
   };
   const missing = result.filingInfo.missingInputs?.["schedule-ca"] ?? [];
-  return { value, missing };
+  return { value, field, missing };
 }
 
 describe("Schedule CA line 5 with a K-1 and no FTB 3801", () => {
@@ -93,5 +99,40 @@ describe("Schedule CA line 5 with a K-1 and no FTB 3801", () => {
     const { value, missing } = inCalifornia(undefined);
     expect(value("schedule-ca.0.line.b5_additions")).toBeUndefined();
     expect(missing).toContain(HOLDING);
+  });
+});
+
+describe("Schedule CA line 5 with a K-1 and FTB 3801 filed", () => {
+  const answer = (key: string, value: unknown, category = "other"): TaxFactRow => ({
+    ...base.facts[0]!,
+    id: `f-${key}`,
+    category,
+    key,
+    value,
+  });
+
+  // 10 December re-check (schedule-ca-F22): with FTB 3801 filed the K-1's column (c) is not asked.
+  it("leaves Part I's totals and Form 540 line 17 blank behind line 5's gap, not waiting", () => {
+    const { field, missing } = inCalifornia(
+      undefined,
+      [
+        decision("decisions.scope.must_file_3801", true),
+        decision("decisions.scope.must_file_schedule_d_ca", false),
+      ],
+      [
+        answer("ca_passive.prior_year_unallowed_loss.mayene-street", 0, "rental"),
+        answer("ca_business_loss_limit.other_business_income", 0),
+        answer("ca_employee_classification.classified_as_employee", false),
+      ],
+    );
+    expect(missing).not.toContain(HOLDING);
+    expect(field("schedule-ca.0.line.b5_additions")).toMatchObject({ unsupported: true });
+    for (const line of [
+      "schedule-ca.2.line.b10_additions",
+      "schedule-ca.3.line.c27_additions",
+      "form-540.line.17_ca_agi",
+    ]) {
+      expect(field(line), line).toMatchObject({ ok: false, behindGap: {} });
+    }
   });
 });

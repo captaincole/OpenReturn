@@ -119,9 +119,6 @@ export function advancedManufacturingLines(
 /* IRC § 48E(j) / 2025 Instructions for Form 3468 Part V line 1b: flat 30% fuel cell rate requires construction after 2026. */
 export const FUEL_CELL_48E_CUTOFF = "2026-12-31";
 
-const FUEL_CELL_48E_GAP =
-  "Part V line 1b flat 30% rate for qualified fuel cell property under section 48E(j) applies only when construction begins after 2026 (irs-3468-inst-2025::sec::line-1b-3::b02; P.L. 119-21 after 2025).";
-
 const DC_OTHER_LOW_INCOME_GAP =
   "Part V Section A low-income communities bonus requires maximum net output under 5 MW ac (IRC § 48E(h)(2)(A)(ii); 26 CFR § 1.48E(h)-1(b)(1)(ii)): the 'other' facility states DC capacity only, so AC output cannot be verified against the 5 MW ac cap.";
 
@@ -138,24 +135,35 @@ function totalStatedCapacityKw(capacity: FacilityCapacity | undefined): number |
   return values.reduce((total, value) => total + value, 0);
 }
 
-/* Part V Section A line 1b for qualified fuel cell property: "Enter 30% ... no other increases" (line-1b-3::b02). */
+/*
+ * DECISION (2026-12-11, by the author, 3468-1): a facility claimed as
+ * qualified fuel cell property whose construction began before 2027 gets 0%
+ * and $0 on Section A, not the general rates.
+ * - Line 1b: fuel cell property "is a qualified facility if the qualified fuel
+ *   cell property is used for the generation of electricity, and construction
+ *   begins after 2026. Enter 30%" (irs-3468-inst-2025::sec::line-1b-3::b01, ::b02).
+ * - Part V: a qualified facility is one whose "anticipated greenhouse
+ *   emissions rate ... is not greater than zero"
+ *   (irs-3468-inst-2025::sec::part-v-clean-electricity-investment::b02).
+ * The fuelCell answer claims the first rule, which no 2025 facility meets; a
+ * fuel cell that meets the second is stated as an ordinary facility.
+ */
+function fuelCellLines(basis: number, facility: InvestmentCreditFacility) {
+  if (facility.constructionBegan <= FUEL_CELL_48E_CUTOFF) {
+    return { lines: { "1a": basis, "1b": "0", "1c": 0, "2": 0 }, amount: 0 };
+  }
+  // "Enter 30% ... no other increases or adjustments are allowed" (line-1b-3::b02).
+  const base = rateAndProduct(basis, INCREASED_RATE, "1b", "1c");
+  return { lines: { "1a": basis, ...base.lines, "2": base.amount }, amount: base.amount };
+}
+
+/* Part V Section A, lines 1a to 2. */
 function facilityLines(
   basis: number,
   investment: CleanElectricityInvestment,
   facility: InvestmentCreditFacility,
 ): { lines: Lines; amount: number; gap?: string } | Waiting {
-  if (investment.fuelCell === true) {
-    if (facility.constructionBegan <= FUEL_CELL_48E_CUTOFF) {
-      const gap = makeGap(FUEL_CELL_48E_GAP);
-      return {
-        lines: { "1a": basis, "1b": gap, "1c": gap, "2": gap },
-        amount: 0,
-        gap: FUEL_CELL_48E_GAP,
-      };
-    }
-    const base = rateAndProduct(basis, INCREASED_RATE, "1b", "1c");
-    return { lines: { "1a": basis, ...base.lines, "2": base.amount }, amount: base.amount };
-  }
+  if (investment.fuelCell === true) return fuelCellLines(basis, facility);
   const capacity = facility.capacity;
   const kw = totalStatedCapacityKw(capacity);
   const acKw = totalAcCapacityKw(capacity);

@@ -6,6 +6,7 @@
  */
 
 import {
+  CA_HSA_EARNINGS_KEYS,
   CA_MISC_DEDUCTION_KEYS,
   CA_SCHEDULE_CA_LINE_27_KEY,
   CA_SCHEDULE_CA_TEXT_KEYS,
@@ -155,6 +156,12 @@ const answers: TaxFactRow[] = [
   fact("hsa", HSA_COVERAGE_KEYS.coverageMonths, 12, "Verbal: covered all 12 months."),
   fact("hsa", HSA_COVERAGE_KEYS.ownContributions, 0, "Verbal: only the employer contributed."),
   fact("hsa", HSA_COVERAGE_KEYS.distributionsAllQualified, true, "Verbal: all medical bills."),
+  fact(
+    "state_local_tax",
+    CA_HSA_EARNINGS_KEYS.taxpayer,
+    { interest: 0, dividends: 0 },
+    "Verbal: the HSA is cash and earned nothing in 2025.",
+  ),
   fact("medical", "medical.expenses_total", 14000, "Verbal: bills not paid from the HSA."),
   fact("state_local_tax", "state_local_tax.real_estate", 8400, "Alameda County tax bill."),
   fact("state_local_tax", "state_local_tax.personal_property", 0, "Verbal: none."),

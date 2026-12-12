@@ -21,12 +21,27 @@ const W2_KEY = makeW2FactKey("employer-name");
 
 type Change = (value: BusinessFactValue) => BusinessFactValue;
 
-function evaluate(change: Change, w2Change: (w2: W2FactValue) => W2FactValue = (w2) => w2) {
-  const facts: TaxFactRow[] = base.facts.map((fact) => {
+/* A fact that names the stored document of a required attachment. */
+const attached = (key: string, value: unknown): TaxFactRow => ({
+  ...base.facts[0],
+  id: key,
+  category: "other",
+  key,
+  value,
+  sourceNote: "Uploaded by the taxpayer",
+});
+
+function evaluate(
+  change: Change,
+  w2Change: (w2: W2FactValue) => W2FactValue = (w2) => w2,
+  more: TaxFactRow[] = [],
+) {
+  const changed: TaxFactRow[] = base.facts.map((fact) => {
     if (fact.key === KEY) return { ...fact, value: change(fact.value as BusinessFactValue) };
     if (fact.key === W2_KEY) return { ...fact, value: w2Change(fact.value as W2FactValue) };
     return fact;
   });
+  const facts = [...changed, ...more];
   const result = evaluateScenario({
     filing: { id: "schedule-c-header-test", taxYear: base.taxYear },
     facts,
@@ -47,6 +62,7 @@ function evaluate(change: Change, w2Change: (w2: W2FactValue) => W2FactValue = (
       return found && !found.ok && found.unsupported === true ? found.reason : undefined;
     },
     missing: result.forms.get("schedule-c")!.missingInputs,
+    attachments: result.attachments.filter((each) => each.formId === "schedule-c"),
   };
 }
 
@@ -200,24 +216,51 @@ describe("Part III and line 4", () => {
     expect(form.value("1.line.42")).toBeUndefined();
   });
 
-  it("makes a checked 33c and a line 34 Yes gaps: each needs an attached explanation", () => {
-    const form = evaluate((value) => {
-      const goods = shop(value);
-      return {
-        ...goods,
-        costOfGoodsSold: {
-          ...goods.costOfGoodsSold,
-          inventoryMethods: ["other" as const],
-          inventoryChange: true,
-        },
-      };
-    });
-    expect(form.unsupported("1.line.33c_other")).toMatch(/attached explanation/);
-    expect(form.unsupported("1.line.34_inventory_change_yes")).toMatch(/attached explanation/);
+  /* Other method and a changed inventory: both boxes checked, both explanations to attach. */
+  const explained: Change = (value) => {
+    const goods = shop(value);
+    return {
+      ...goods,
+      costOfGoodsSold: {
+        ...goods.costOfGoodsSold,
+        inventoryMethods: ["other" as const],
+        inventoryChange: true,
+      },
+    };
+  };
+  const METHOD_KEY = "attachment.schedule-c.inventory-method-explanation.consulting";
+  const CHANGE_KEY = "attachment.schedule-c.inventory-change-explanation.consulting";
+
+  it("checks 33c and line 34 Yes, and waits for each attached explanation", () => {
+    const form = evaluate(explained);
+    expect(form.value("1.line.33c_other")).toBe(true);
+    expect(form.value("1.line.34_inventory_change_yes")).toBe(true);
     expect(form.value("1.line.34_inventory_change_no")).toBe(false);
     expect(form.value("1.line.33a_cost")).toBe(false);
-    // The amounts do not wait for the explanations.
+    // The amounts do not wait for the explanations; the return does.
     expect(form.value("0.line.4")).toBe(7000);
+    expect(form.missing).toEqual([METHOD_KEY, CHANGE_KEY]);
+    expect(form.attachments.map((each) => [each.key, each.kind, each.documentId])).toEqual([
+      [METHOD_KEY, "taxpayer_statement", undefined],
+      [CHANGE_KEY, "taxpayer_statement", undefined],
+    ]);
+    expect(form.attachments[0].source).toBe("irs-1040sc-face-2025::sec::face-part-iii::b01");
+  });
+
+  it("stops waiting for an explanation when a fact names its document", () => {
+    const form = evaluate(explained, undefined, [
+      attached(METHOD_KEY, { documentId: "doc-method" }),
+      attached(CHANGE_KEY, { documentId: "" }),
+    ]);
+    // An empty id names no document.
+    expect(form.missing).toEqual([CHANGE_KEY]);
+    expect(form.attachments.map((each) => each.documentId)).toEqual(["doc-method", undefined]);
+  });
+
+  it("needs no explanation for cost and no change", () => {
+    const form = evaluate(shop);
+    expect(form.attachments).toEqual([]);
+    expect(form.missing).toEqual([]);
   });
 
   it("is blank for a business that sells no goods", () => {

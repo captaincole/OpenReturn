@@ -139,12 +139,32 @@ describe("8990-F30: excess business interest expense above the partner's basis",
     return { ...fact, value: { ...k1, boxes } };
   };
 
-  it("column (c) is a named gap, not the K-1's whole amount", () => {
-    const { gap } = evaluate([...withoutAnswers.map(lowBasis), smallPartner()]);
-    expect(
-      gap("form-8990", "2.line.43_partnership_row1_current_excess_interest_expense_col_c"),
-    ).toContain("704(d)");
-    expect(gap("form-8990", ROW1_I)).toContain("704(d)");
+  const ROW1_C = "2.line.43_partnership_row1_current_excess_interest_expense_col_c";
+  const ROW1_D = "2.line.43_partnership_row1_prior_excess_interest_carryforward_col_d";
+  const STATEMENT = "form-8990.negative-section-163j-expense";
+
+  // part-i::b01, ::b02: column (c) leaves out the part section 704(d) suspends, with a statement.
+  it("column (c) takes only the part the basis covers, and the form asks for the statement", () => {
+    const { value, result } = evaluate([...withoutAnswers.map(lowBasis), smallPartner()]);
+    expect(value("form-8990", ROW1_C)).toBe(10_000);
+    expect(value("form-8990", ROW1_I)).toBe(70_000);
+    const statement = result.attachments.find((each) => each.attachmentId === STATEMENT);
+    expect(statement?.about).toBe("Juniper Haulage Partners LP");
+    expect(statement?.documentId).toBeUndefined();
+  });
+
+  // cfr-26-2025::sec::s1.163(j)-6::h-1-p2: carried negative expense shares line 15n; part-i::b02 adds what basis frees to column (d).
+  it("column (d) adds the carried negative section 163(j) expense the basis now covers", () => {
+    const carried = (fact: TaxFactRow): TaxFactRow =>
+      fact.key === makeK1HoldingFactKey("juniper-haulage")
+        ? {
+            ...fact,
+            value: { ...(fact.value as object), section163j: { negativeExpenseCarriedIn: 20_000 } },
+          }
+        : fact;
+    const { value } = evaluate([...withoutAnswers.map(carried), smallPartner()]);
+    expect(value("form-8990", ROW1_C)).toBe(90_000);
+    expect(value("form-8990", ROW1_D)).toBe(80_000);
   });
 
   it("a basis that covers it leaves the K-1's amount", () => {

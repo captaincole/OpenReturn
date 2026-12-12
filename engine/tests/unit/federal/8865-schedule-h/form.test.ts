@@ -328,8 +328,12 @@ describe("Schedule H rows", () => {
   });
 });
 
-describe("Schedule H recognized gain guard on Form 1040 (8865-schedule-h-F1)", () => {
-  it("unlinked positive recognized gain in Part I or Part V guards Form 1040 line 9 and propagates behindGap", () => {
+describe("Schedule H recognized gain reaches Form 1040 through its sale (8865-schedule-h-F1)", () => {
+  const line9Of = (run: ReturnType<typeof evaluate>) =>
+    run.result.forms.get("form-1040")?.fields.find((each) => each.fieldId === "form-1040.line.9")
+      ?.result;
+
+  it("a gain that names no sale makes Schedule H ask for the link and Form 1040 line 9 wait", () => {
     /* bruan names a sale on each event and states the sales; this taxpayer has neither. */
     const unlinkedEvents: ForeignPartnershipScheduleHFactValue = {
       ...halvrenEvents,
@@ -343,14 +347,12 @@ describe("Schedule H recognized gain guard on Form 1040 (8865-schedule-h-F1)", (
       })),
     };
     const run = evaluate([...withoutSales(otherFacts), scheduleH(unlinkedEvents)]);
-    const line9 = run.result.forms
-      .get("form-1040")
-      ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
-    expect(line9).toMatchObject({ ok: false, unsupported: true });
-    const line11a = run.result.forms
-      .get("form-1040")
-      ?.fields.find((each) => each.fieldId === "form-1040.line.11a")?.result;
-    expect(line11a).toMatchObject({ ok: false, behindGap: { fieldId: "form-1040.line.9" } });
+    expect(run.result.forms.get(FORM)?.missingInputs).toContain(SCHEDULE_KEY);
+    const line9 = line9Of(run);
+    expect(line9?.ok).toBe(false);
+    expect(line9).not.toMatchObject({ unsupported: true });
+    // Schedule H still prints its events: the link changes no line of it.
+    expect(run.valuesOf(FORM)).toEqual(evaluate(base.facts).valuesOf(FORM));
     // Other unrelated forms keep their values.
     const without = evaluate(withoutSales(noEventFacts));
     for (const formId of ["form-8865", "schedule-2", "form-8959"]) {
@@ -358,7 +360,20 @@ describe("Schedule H recognized gain guard on Form 1040 (8865-schedule-h-F1)", (
     }
   });
 
-  it("linking every positive recognized gain event to a recorded sale fact clears the Form 1040 guard", () => {
+  it("a gain that names a sale not on the return waits on that sale's fact", () => {
+    // bruan's events name their Form 4797 sales; without the sale facts, each named key is asked for.
+    const run = evaluate(withoutSales(base.facts));
+    const missing = run.result.forms.get(FORM)?.missingInputs ?? [];
+    const named = [
+      ...(halvrenEvents.accelerationEvents ?? []).map((event) => event.reportedOnSaleKey),
+      ...(halvrenEvents.section367Transfers ?? []).map((transfer) => transfer.reportedOnSaleKey),
+    ];
+    for (const key of named) expect(missing).toContain(key);
+    expect(missing).not.toContain(SCHEDULE_KEY);
+    expect(line9Of(run)?.ok).toBe(false);
+  });
+
+  it("linking every positive recognized gain event to a recorded sale fact lets line 9 compute", () => {
     const saleKey = makeBusinessPropertySaleFactKey("halvren-721c-gain");
     const saleFact: TaxFactRow = {
       ...template,
@@ -386,10 +401,8 @@ describe("Schedule H recognized gain guard on Form 1040 (8865-schedule-h-F1)", (
       })),
     };
     const run = evaluate([...otherFacts, scheduleH(linkedEvents), saleFact]);
-    const line9 = run.result.forms
-      .get("form-1040")
-      ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
-    expect(line9).toMatchObject({ ok: true });
+    expect(run.result.forms.get(FORM)?.missingInputs ?? []).not.toContain(saleKey);
+    expect(line9Of(run)).toMatchObject({ ok: true });
   });
 });
 

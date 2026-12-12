@@ -126,10 +126,11 @@ export function line5Column(
   info: ScheduleCaFilingInfo,
   side: "subtraction" | "addition",
 ) {
-  if (info.caSection179d?.rental) return unsupported(CA_SECTION_179D_GAP);
   const credits = side === "addition" ? sameCostCredits(info, "line5") : NO_CREDITS;
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
   if (info.mustFile?.["form-3801"]?.value !== true) {
+    // With FTB 3801 filed its worksheet adds a rental's section 179D deduction back (3801/californiaRentals.ts).
+    if (info.caSection179d?.rental) return unsupported(CA_SECTION_179D_GAP);
     const column = depreciationColumn(info.rentalDepreciationAdjustment, side);
     if (isUnsupportedResult(column)) return column;
     const k1 = info.caK1ScheduleEAdjustment;

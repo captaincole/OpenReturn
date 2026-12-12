@@ -280,15 +280,8 @@ export const BUSINESS_CREDIT_LIMIT = 5_000_000;
 export const limitCanBind = (form540Line35: number): boolean =>
   form540Line35 > BUSINESS_CREDIT_LIMIT;
 
-/*
- * 10-year carryover period for TTA credits remaining on or after January 1,
- * 2014 (ca-3809-booklet-2025::sec::targeted-tax-area-tta-credits-carryover-period::b01).
- * For tax year 2025, credits generated before 2015 have expired absent prior
- * $5,000,000-limit extensions, and 2015 credits reach their final year in 2025.
- */
+/* The form's tax year: a hiring credit's earliest year comes before it. */
 export const TAX_YEAR = 2025;
-export const CREDIT_CARRYOVER_YEARS = 10;
-export const FIRST_UNEXPIRED_HIRING_YEAR = TAX_YEAR - CREDIT_CARRYOVER_YEARS;
 
 /*
  * TTA NOLs incurred before 2008 carried forward 15 years (expiring 2016–2022

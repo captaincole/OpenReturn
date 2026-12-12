@@ -87,5 +87,5 @@ DECISIONS.md has no row.
 | Part I, lines 1–4 | stated rule; examples in tests/unit/state/ca/3805p/evaluate.test.ts and lawAudit.test.ts |
 | Part II, lines 5–6 | stated rule: blank with no amount; a stated amount is a gap (pattern change 1) |
 | Part II, lines 7–8 | published example with numbers (Pub. 970, the $25 and $75 Coverdell examples, for the amounts that reach line 5) |
-| Part III, lines 9–11 | stated rule; an Archer MSA rollover (Form 8853 line 6b) is a gap |
+| Part III, lines 9–11 | stated rule; an Archer MSA rollover (Form 8853 line 6b) is a stated part of line 6b (`hsa.archer_msa.ca_rollover_part`, msaRollover.ts); a holder who turns 65 in 2025 is a gap on line 10b |
 | Signature area | stated rule (blank when attached); own reading when filed alone (items 4, 5) |

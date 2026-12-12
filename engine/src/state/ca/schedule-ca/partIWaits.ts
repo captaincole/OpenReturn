@@ -27,12 +27,14 @@ function activityWaits(info: ScheduleCaFilingInfo): boolean {
 /*
  * Lines 1h, 2, 7a, 8z and line 14: FTB 3913, the 1099-INT rates, Schedule D
  * (540), FTB 3803, a treaty exemption's California answer (treatyAnswers.ts).
+ * Lines 2 and 3: the HSA earnings (hsaEarnings.ts).
  */
 function incomeWaits(info: ScheduleCaFilingInfo): boolean {
   const scheduleD = info.mustFile?.["schedule-d-ca"]?.value === true;
   const figures = info.scheduleDCaFigures;
   return (
     info.caTreasuryInterest === "waits" ||
+    info.caHsaEarnings === "waits" ||
     treatyAnswerMissing(info.otherIncomeItems) ||
     info.childIncomeLine8z?.kind === "waits" ||
     (info.mustFile?.["form-3913"]?.value === true && info.caMovingWaits === true) ||

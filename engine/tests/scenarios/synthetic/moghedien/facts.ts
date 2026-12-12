@@ -10,6 +10,7 @@ import {
   FOREIGN_CORPORATION_TESTED_INCOME_PART,
   makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationForm8990FactKey,
   makeForeignCorporationPartFactKey,
   makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
@@ -170,6 +171,17 @@ export const moghedienFacts: TaxFactRow[] = [
     makeForeignCorporationFactKey(KESTREL),
     kestrel,
     "Stated by Moghedien from Kestrel Instruments' 2025 accounts and her adviser's Worksheet A.",
+  ),
+  // The CFC's own Form 8990 (law audit 8990-F4): a stand-alone CFC whose limit allows all of its interest.
+  fact(
+    "foreign",
+    makeForeignCorporationForm8990FactKey(KESTREL),
+    {
+      cfcGroupMember: false,
+      safeHarborElection: false,
+      lines: { "1": 64000, "6": 765000, "8": 64000, "11": 150000, "18": 18500, "23": 18500 },
+    },
+    "Stated by Moghedien from Kestrel Instruments's 2025 Form 8990, figured from its accounts, in Singapore dollars.",
   ),
   fact(
     "foreign",

@@ -133,6 +133,7 @@ function businessFields(inputs: ResolverInputs, raw: Partial<CaHighRoadCannabisB
           : true,
     safety: amount(raw.safetyExpenditures),
     safetyIncludesCapitalized: raw.safetyIncludesCapitalized === true,
+    safetyCapitalized: amount(raw.capitalizedSafetyExpenditures),
     workforce: amount(raw.workforceExpenditures),
     throughSmllc: raw.throughDisregardedSmllc === true,
     deductedOn: deductedOnOf(inputs, raw.activityKey),
@@ -146,6 +147,8 @@ const businessComplete = (form: HighRoadOwnForm) =>
   form.qualified !== undefined &&
   (form.obtainedTcr !== true || form.tcrConfirmationNumber !== undefined) &&
   form.safety !== undefined &&
+  // The capitalized part is asked only when line 2 includes capitalized equipment.
+  (form.safetyIncludesCapitalized !== true || form.safetyCapitalized !== undefined) &&
   form.workforce !== undefined &&
   form.deductedOn !== undefined;
 

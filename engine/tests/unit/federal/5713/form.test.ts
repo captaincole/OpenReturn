@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FORM_1118_FILER_KEY,
+  INTERNATIONAL_BOYCOTT_FACTOR_KEY,
   INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
   SPOUSE_KEYS,
@@ -372,24 +373,62 @@ describe("Form 5713 law-audit fixes (5713-F1, F2, F3, F4)", () => {
     requests: [],
   };
 
-  it("5713-F1: guards line 12 and foreign tax credit under IRC § 999(e)(1) when a controlled corporation cooperated without a personal agreement", () => {
+  /*
+   * 5713-F1, decision 5713-2: a controlled corporation's participation is
+   * presumed the filer's own (usc-26-2025::sec::s999::e). Line 12 is Yes and
+   * the credit is reduced as after an agreement: first it waits for the
+   * method, then the factor of 0.2125 takes $9 off the election's $42.
+   */
+  it("5713-F1: line 12 is Yes and the credit is reduced under the IRC § 999(e)(1) presumption", () => {
+    const presumed = reportFact({
+      ...cleanOwnReport,
+      controlsCorporation: true,
+      controlledCorporationCooperated: true,
+    });
+    const waiting = evaluate([presumed]);
+    expect(waiting.value("1.line.7e_controlled_corp_boycott")).toBe(true);
+    expect(waiting.value("2.part1.12_participated_in_boycott")).toBe(true);
+    expect(waiting.reason("2.part1.12_participated_in_boycott")).toBeUndefined();
+    expect(waiting.pending).toContain(INTERNATIONAL_BOYCOTT_METHOD_KEY);
+    const creditOf = (run: ReturnType<typeof evaluate>) =>
+      run.result.forms
+        .get("schedule-3")
+        ?.fields.find((each) => each.fieldId === "schedule-3.0.line.1")?.result;
+    const waitingCredit = creditOf(waiting);
+    expect(waitingCredit && !waitingCredit.ok && "unsupported" in waitingCredit).toBe(true);
+
+    const factor = {
+      schedules: [
+        {
+          boycottedCountry: "Israel",
+          operations: [{ operationId: OWN_SALE.id, purchases: 0, sales: 21250, payroll: 0 }],
+        },
+      ],
+      foreignPurchases: 0,
+      foreignSales: 100000,
+      foreignPayroll: 0,
+    };
     const run = evaluate([
+      presumed,
+      { ...template, key: INTERNATIONAL_BOYCOTT_METHOD_KEY, value: "boycott_factor" },
+      { ...template, key: INTERNATIONAL_BOYCOTT_FACTOR_KEY, value: factor },
+    ]);
+    expect(run.pending).toEqual([]);
+    expect(run.files("form-5713-schedule-a")).toBe(true);
+    expect(run.files("form-5713-schedule-c")).toBe(true);
+    const credit = creditOf(run);
+    expect(credit?.ok && credit.value).toBe(33);
+
+    // No presumption with a No on the second line 7e question: line 12 is No, the credit is $42.
+    const no = evaluate([
       reportFact({
         ...cleanOwnReport,
         controlsCorporation: true,
-        controlledCorporationCooperated: true,
+        controlledCorporationCooperated: false,
       }),
     ]);
-    expect(run.value("1.line.7e_controlled_304c_corp")).toBe(true);
-    expect(run.value("1.line.7e_controlled_corp_boycott")).toBe(true);
-    expect(run.reason("2.part1.12_participated_in_boycott")).toContain("999(e)(1)");
-    const credit = run.result.forms
-      .get("schedule-3")
-      ?.fields.find((each) => each.fieldId === "schedule-3.0.line.1")?.result;
-    expect(credit?.ok).toBe(false);
-    expect(credit && !credit.ok && "unsupported" in credit ? credit.reason : "").toContain(
-      "999(e)(1)",
-    );
+    const noCredit = creditOf(no);
+    expect(noCredit?.ok && noCredit.value).toBe(42);
   });
 
   it("5713-F2: answers line 7d Yes and includes Form 1118 Schedule B Part III line 7 on line 6a", () => {

@@ -1,6 +1,7 @@
 /* Source: docs/01-alejandro-w2.pdf and docs/02-alejandro-1099.pdf (1099-DIV + 1099-B). */
 
 import {
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
   CHILD_UNEARNED_INCOME_KEYS,
   makeDividendFactKey,
   makeTradeFactKey,
@@ -144,6 +145,23 @@ export const alejandroFacts: TaxFactRow[] = [
     value: true,
     sourceNote:
       "Verbal confirmation during intake — his $100,000 of wages paid more than half of his own support in 2025.",
+    createdAt: "2026-04-29T00:00:00Z",
+  },
+  {
+    /*
+     * Form 1040 line 12a and Form 540 line 6: at 22 he is asked whether someone
+     * can claim him (claimable-1). He paid more than half of his own support, so
+     * he is no one's qualifying child, and his income is far above the
+     * qualifying relative limit. The CPA's return takes the full $15,750.
+     */
+    id: "f-claimable",
+    userId: ALEJANDRO_USER_ID,
+    taxYear: ALEJANDRO_TAX_YEAR,
+    category: "other",
+    key: CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer,
+    value: false,
+    sourceNote:
+      "Verbal confirmation during intake — no one can claim him as a dependent for 2025; his wages paid more than half of his own support.",
     createdAt: "2026-04-29T00:00:00Z",
   },
   {

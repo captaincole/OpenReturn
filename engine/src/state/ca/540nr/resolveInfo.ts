@@ -70,6 +70,8 @@ export function resolve540NRInfo(inputs: ResolverInputs): Form540NRFilingInfo {
     missingInputs: {
       "form-540nr": files
         ? missingInputs({
+            // Line 6: asked only with a sign that someone could claim a person (claimable-1).
+            ...found?.claimableQuestion,
             ...requiredAnswers(inputs),
             ...asked,
             ...other?.asked,

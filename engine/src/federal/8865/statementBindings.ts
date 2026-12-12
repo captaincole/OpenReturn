@@ -7,13 +7,16 @@
 
 import type { ScheduleKTypedLine } from "../../facts/index.js";
 import { unsupported } from "../../types.js";
-import { fromStatements, type Binding } from "./access.js";
+import { fromCopy, fromStatements, type Binding } from "./access.js";
 import type { SchedulesCompleted } from "./categories.js";
 import type { ScheduleBLine, ScheduleKLine } from "./lines.js";
+import { attachesForm1065K2K3, hasInternationalItems } from "./requiredAttachments.js";
 
 const NO_SCHEDULE_K2_K3 =
   "Schedule K line 16: items of international tax relevance require Schedules K-2 and K-3 " +
-  "(Form 8865) (irs-8865-inst-2025::sec::line-16::b01), which the engine does not implement.";
+  "(Form 8865) (irs-8865-inst-2025::sec::line-16::b01). The partnership files no Form 1065 whose " +
+  "K-2 and K-3 the filer could attach instead (relief-for-category-1-and-2-filers-when-the::b01), " +
+  "so the filer completes them, and the engine does not fill Schedules K-2 and K-3 (Form 8865).";
 
 const SCHEDULE_B_FIELDS: Array<[string, ScheduleBLine]> = [
   ["1a_gross_receipts_sales", "1a"],
@@ -133,11 +136,14 @@ export const statementBindings: Record<string, Binding> = {
   ...scheduleB,
   ...scheduleKAmounts,
   ...scheduleKTyped,
-  // Line 16: items of international tax relevance require Schedules K-2 and K-3 (Form 8865) (line-16::b01).
-  "3.sched_k.16_schedule_k2_attached": fromStatements(
-    onScheduleK,
-    (statements) =>
-      statements.scheduleK.internationalItems === true ? unsupported(NO_SCHEDULE_K2_K3) : undefined,
-    false,
-  ),
+  /*
+   * Line 16: items of international tax relevance require Schedules K-2 and
+   * K-3 (line-16::b01). With the Form 1065 relief the filer attaches the
+   * partnership's own (requiredAttachments.ts) and the box is checked;
+   * otherwise they are Form 8865's, which the engine does not fill.
+   */
+  "3.sched_k.16_schedule_k2_attached": fromCopy((copy) => {
+    if (!hasInternationalItems(copy)) return undefined;
+    return attachesForm1065K2K3(copy) ? true : unsupported(NO_SCHEDULE_K2_K3);
+  }),
 };

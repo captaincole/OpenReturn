@@ -9,9 +9,11 @@ import {
 } from "../../../facts/index.js";
 import { giftDeduction } from "../../../federal/8283/lines.js";
 import { giftTermsOf } from "../../../federal/8283/reductions.js";
+import { giftLimitLineOf } from "../../../federal/schedule-a/giftCategories.js";
 import { roundDollars } from "../../../money.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import { LLC_TAX_KEY, llcTaxesOf, llcTaxMissing } from "../disregardedEntityCredit.js";
+import { oldCarryoverMissing, oldCarryoverPartOf } from "../expiredCarryoverPart.js";
 import type {
   Form3503FilingInfo,
   NaturalHeritageContribution,
@@ -59,6 +61,13 @@ function federalGiftDeductionOf(
   return roundDollars(giftDeduction(gift.gift, giftTermsOf(inputs)));
 }
 
+/* The worksheet line of the linked gift's deduction; undefined with none. */
+function giftLimitLine(inputs: ResolverInputs, giftKey: string | null | undefined) {
+  if (typeof giftKey !== "string") return undefined;
+  const gift = getNoncashGiftFacts(inputs.facts).find((each) => each.factKey === giftKey);
+  return gift === undefined ? undefined : giftLimitLineOf(gift.gift, giftTermsOf(inputs));
+}
+
 function contributionOf(
   inputs: ResolverInputs,
   fact: CaNaturalHeritageFact<CaNaturalHeritageContributionFactValue>,
@@ -76,6 +85,7 @@ function contributionOf(
     wcbId: filled(value.wcbId),
     federalGiftFactKey: giftKey,
     federalGiftDeduction: federalGiftDeductionOf(inputs, giftKey, fairMarketValue),
+    federalGiftLimitLine: giftLimitLine(inputs, giftKey),
     throughDisregardedEntity: value.throughDisregardedEntity === true,
   };
 }
@@ -151,6 +161,12 @@ function missingOf(
   ];
 }
 
+/* The part of line 5 from before 2015 and the part a limitation kept (../expiredCarryoverPart.ts). */
+const PRE_2015_KEYS = {
+  part: CA_NATURAL_HERITAGE_KEYS.carryoverPre2015Part,
+  extended: CA_NATURAL_HERITAGE_KEYS.carryoverPre2015Extended,
+};
+
 /*
  * Who files: "Use form FTB 3503, Natural Heritage Preservation Credit, to
  * figure the amount of the credit. Also, use this form to claim pass-through
@@ -193,12 +209,18 @@ export function resolve3503Info(inputs: ResolverInputs): Form3503FilingInfo {
     carryoverThroughDisregardedEntity ||
     [...contributions, ...rows].some((row) => row.throughDisregardedEntity);
   const llcTaxes = throughLlc ? llcTaxesOf(inputs.factByKey.get(LLC_TAX_KEY)) : undefined;
+  const carryoverPre2015 =
+    hasCarryover && inputs.factByKey.get(CA_NATURAL_HERITAGE_KEYS.carryoverPre2015) === true;
+  const pre2015Answers = carryoverPre2015
+    ? oldCarryoverPartOf(inputs.factByKey, PRE_2015_KEYS)
+    : undefined;
   return {
     mustFile: { "form-3503": resolution },
     missingInputs: {
       "form-3503": [
         ...missingOf(contributions, rows, carryover),
         ...llcTaxMissing(throughLlc, llcTaxes),
+        ...(pre2015Answers ? oldCarryoverMissing(pre2015Answers, PRE_2015_KEYS) : []),
       ],
     },
     naturalHeritage: {
@@ -207,8 +229,8 @@ export function resolve3503Info(inputs: ResolverInputs): Form3503FilingInfo {
       carryover: carryover === undefined ? undefined : Math.max(0, carryover),
       carryoverThroughDisregardedEntity,
       llcTaxes,
-      carryoverPre2015:
-        hasCarryover && inputs.factByKey.get(CA_NATURAL_HERITAGE_KEYS.carryoverPre2015) === true,
+      carryoverPre2015,
+      carryoverPre2015Answers: pre2015Answers,
     },
   };
 }

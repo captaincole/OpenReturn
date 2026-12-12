@@ -13,7 +13,6 @@
 import { withMethodChangeAdjustments } from "../../federal/3115/placement.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { withConservationScope } from "../../federal/schedule-f/conservationScope.js";
-import { withFarmInterestLimit } from "../../federal/schedule-f/interestLimit.js";
 import { withFarmOtherIncomeGap } from "../../federal/schedule-f/otherIncomeGap.js";
 import { atLeast, sum } from "../../money.js";
 import type { MethodChangeHold } from "./accountingMethodChange.js";
@@ -104,7 +103,7 @@ export interface FarmFactValue {
   otherIncomeGap?: string;
   /* Never stated: return-wide gross income from farming for line 12's 25% conservation limit (federal/schedule-f/conservationScope.ts). */
   conservationScope?: FarmConservationScope;
-  /* Never stated: Form 8990's limit holds lines 21a, 21b, 33 and 34 (federal/schedule-f/interestLimit.ts). */
+  /* Never stated: Form 8990's limit holds lines 21a, 21b, 33 and 34 (federal/8990/reduction.ts). */
   interestLimitHold?: BusinessInterestHold;
   /* Never stated: a declined wage-credit form (Form 5884) holds line 22 and lines that sum it (federal/5884/declined.ts). */
   wageCreditGap?: string;
@@ -483,8 +482,12 @@ export function businessHealthCreditReductions(
   return healthCreditReductions(facts, joint, "business", farms, spouseKeys);
 }
 
-/* The farms on this return (statedFarmsOnReturn), with the credits that lower their expenses. */
-export function farmsOnReturn(
+/*
+ * The farms on this return (statedFarmsOnReturn), with the credits that lower
+ * their expenses: what Form 8990's limit on business interest reads. The forms
+ * read farmsOnReturn (interestLimitOnReturn.ts), with lines 21a and 21b after it.
+ */
+export function farmsBeforeInterestLimit(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): {
@@ -503,11 +506,7 @@ export function farmsOnReturn(
   const withIncomeGaps = withFarmOtherIncomeGap(adjusted, facts);
   // Line 12's 25% conservation limit aggregates gross income from farming across all farming activities (schedule-f/conservationScope.ts).
   const withConservation = withConservationScope(withIncomeGaps, facts, joint);
-  // Form 8990's business interest limit holds lines 21a, 21b, 33 and 34 (schedule-f/interestLimit.ts).
-  return {
-    ...stated,
-    farms: withFarmInterestLimit(withConservation, facts, joint),
-  };
+  return { ...stated, farms: withConservation };
 }
 
 /*
@@ -521,7 +520,7 @@ export function figuredLaborCreditReduction(
   joint: boolean,
 ): { credit: number; reduction: number } {
   const creditOf = figuredLaborCredits(facts, joint);
-  const farms = farmsOnReturn(facts, joint).farms.map(({ key, value }) => ({
+  const farms = farmsBeforeInterestLimit(facts, joint).farms.map(({ key, value }) => ({
     credit: creditOf(key),
     labor: value.expenses?.laborHired,
   }));

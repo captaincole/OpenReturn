@@ -22,6 +22,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import {
   eicOutcome,
   MEDICAID_WAIVER_CHOICE_GAP,
+  ownLine1z,
   type EicOutcomeInfo,
 } from "../schedule-eic/outcome.js";
 import { scheduleSEGapsForLine18a, selfEmployedForLine18a } from "./earnedIncomeGap.js";
@@ -74,7 +75,8 @@ function farmEarnedIncome(line2c: number, info: WorksheetBInfo): number | Unsupp
 /*
  * Line 3 and Schedule 8812 line 18a, the Earned Income Worksheet
  * (irs-1040s8-inst-2025::sec::earned-income-worksheet::b01–b04):
- * - Lines 1a–1b: Form 1040 line 1z + nontaxable combat pay.
+ * - Lines 1a–1b: Form 1040 line 1z + nontaxable combat pay. "Disregard community
+ *   property laws": line 1z with the filer's own wages, not Form 8958 column B (ownLine1z).
  * - Lines 2a–2e (when filing Schedule C, F, or SE): statutory employee income,
  *   Schedule C line 31, and Schedule F line 34 (capped by Schedule SE line 15
  *   under the farm optional method when profitable).
@@ -90,7 +92,7 @@ export function earnedIncome(form: Lines, info: WorksheetBInfo): number | Unsupp
   if (!selfEmployed && sum(form["schedule-1.0.line.8s"]) > 0) {
     return unsupported(MEDICAID_WAIVER_CHOICE_GAP);
   }
-  const line1a = numberOrBlank(form["form-1040.line.1z"]);
+  const line1a = ownLine1z(form, info);
   if (line1a === undefined) return undefined;
   const line1b = roundDollars(info.w2NontaxableCombatPay ?? 0);
   if (!selfEmployed) return atLeast(0, sum(line1a, line1b));

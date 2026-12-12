@@ -16,11 +16,10 @@ import {
   type ForeignDisregardedEntityFact,
   type ScheduleECategory,
 } from "../../facts/index.js";
-import { roundDollars } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { digitsOf } from "../5471/copy.js";
 import { form5471Totals, type Form5471Copy } from "../5471/corporations.js";
+import { withEntityTaxes } from "./entityTaxes.js";
 import { categoryFigures, TOTAL_CODE, totalFigures, type ScheduleEFigures } from "./figures.js";
 import type { CorporationTerms } from "./lines.js";
 
@@ -71,13 +70,11 @@ export interface ScheduleECopy {
   heading?: Pick<ScheduleECategory, "code" | "sanctionedCountry" | "treatyCountry">;
   figures?: ScheduleEFigures;
   completesE1: boolean;
-  /* Set when a CFC-owned Form 8858 Schedule J reports nonzero income taxes not accounted for in directTaxes (5471-schedule-e-F11). */
-  unaccountedFdeTaxGap?: Unsupported;
 }
 
 export interface Form5471ScheduleETotals {
   copies: ScheduleECopy[];
-  /* The part keys of the corporations whose Schedule E still waits for an answer. */
+  /* The part keys of the corporations whose Schedule E still waits for an answer, and the entity facts whose Schedule J taxes wait for their Schedule E columns (entityTaxes.ts). */
   waiting: string[];
 }
 
@@ -101,89 +98,39 @@ function termsOf(copy: Form5471Copy, answers: ForeignCorporationScheduleEValue):
   };
 }
 
-const normalizedId = (value: string | undefined) => (value ?? "").trim().toUpperCase();
-const normalizedDigits = (value: string | undefined) =>
-  value === undefined ? "" : digitsOf(value);
-
-function fdeOwnedByCorporation(
-  fde: ForeignDisregardedEntityFact,
-  corporation: Form5471Copy,
-): boolean {
-  if ((fde.value.owner ?? "taxpayer") !== corporation.fact.owner) return false;
-  if (fde.value.taxOwner.kind !== "cfc") return false;
-  const party = fde.value.taxOwner.party;
-  const corpEin = normalizedDigits(corporation.fact.ein);
-  const partyEin = normalizedDigits(party.usIdentifyingNumber);
-  if (corpEin !== "" && partyEin !== "" && corpEin === partyEin) return true;
-  const corpRef = normalizedId(corporation.fact.referenceId);
-  const partyRef = normalizedId(party.referenceId);
-  return corpRef !== "" && partyRef !== "" && corpRef === partyRef;
-}
-
-function fdeAccountedInScheduleE(
-  fde: ForeignDisregardedEntityFact,
-  answers: ForeignCorporationScheduleEValue,
-): boolean {
-  const fdeEin = normalizedDigits(fde.value.ein);
-  const fdeRef = normalizedId(fde.value.referenceId);
-  const fdeName = fde.value.nameAndAddress.trim().toLowerCase();
-  const rows = answers.categories.flatMap((category) => category.directTaxes ?? []);
-  return rows.some((row) => {
-    const payorDigits = normalizedDigits(row.payorId);
-    if (fdeEin !== "" && payorDigits !== "" && fdeEin === payorDigits) return true;
-    const payorRef = normalizedId(row.payorId);
-    if (fdeRef !== "" && payorRef !== "" && fdeRef === payorRef) return true;
-    const payorName = row.payorName.trim().toLowerCase();
-    return payorName !== "" && fdeName.startsWith(payorName);
-  });
-}
-
-function unaccountedFdeTaxGapOf(
-  corporation: Form5471Copy,
-  answers: ForeignCorporationScheduleEValue | undefined,
-  fdes: readonly ForeignDisregardedEntityFact[],
-): Unsupported | undefined {
-  if (answers === undefined) return undefined;
-  const missing = fdes.find(
-    (fde) =>
-      fdeOwnedByCorporation(fde, corporation) &&
-      (fde.value.incomeTaxes ?? []).some((tax) => roundDollars(tax.amount) !== 0) &&
-      !fdeAccountedInScheduleE(fde, answers),
-  );
-  return missing === undefined
-    ? undefined
-    : unsupported(
-        `CFC-owned Form 8858 for ${missing.value.nameAndAddress} reports Schedule J foreign income taxes that are not accounted for in ${corporation.fact.name}'s Schedule E directTaxes (irs-5471-inst-2025::sec::question-3a::b01; 26 CFR 1.901-2(f)(4)(ii)). Include those FDE/FB taxes on Schedule E with their tax base and income group.`,
-      );
-}
-
-/* The copies of one corporation, and whether an answer is still missing. */
+/* The copies of one corporation, and the keys whose answers are still missing. */
 function corporationCopies(
   corporation: Form5471Copy,
-  answers: ForeignCorporationScheduleEValue | undefined,
+  stated: ForeignCorporationScheduleEValue | undefined,
   claimsSection960: boolean,
   fdes: readonly ForeignDisregardedEntityFact[],
-): { copies: ScheduleECopy[]; waits: boolean } {
+): { copies: ScheduleECopy[]; waitingOn: string[] } {
   const partKey = makeForeignCorporationPartFactKey(corporation.slug, SCHEDULE_E_PART);
   const completesE1 =
     hasAny(corporation.fact.categories, SCHEDULE_E1_CATEGORIES) ||
     (claimsSection960 && hasAny(corporation.fact.categories, SECTION_960_SCHEDULE_E_CATEGORIES));
-  const unaccountedFdeTaxGap = unaccountedFdeTaxGapOf(corporation, answers, fdes);
-  const base = { corporation, partKey, answers, completesE1, unaccountedFdeTaxGap };
-  const categories = answers?.categories ?? [];
-  if (answers === undefined || categories.length === 0) return { copies: [base], waits: true };
-  const terms = termsOf(corporation, answers);
+  const base = { corporation, partKey, answers: stated, completesE1 };
+  if (stated === undefined) return { copies: [base], waitingOn: [partKey] };
+  const terms = termsOf(corporation, stated);
+  const { answers, waitingOn } = withEntityTaxes(corporation, stated, fdes, terms);
+  const categories = answers.categories;
+  // While an entity's tax waits for its Schedule E columns, the lines stay blank: a total without it would be short.
+  if (categories.length === 0 || waitingOn.length > 0) {
+    return { copies: [{ ...base, answers }], waitingOn: [...waitingOn, partKey] };
+  }
   const copies: ScheduleECopy[] = categories.map((category) => ({
     ...base,
+    answers,
     heading: category,
     figures: categoryFigures(category, terms),
   }));
   if (copies.length > 1) {
     const figures = totalFigures(copies.map((copy) => copy.figures as ScheduleEFigures));
-    copies.push({ ...base, heading: { code: TOTAL_CODE }, figures });
+    copies.push({ ...base, answers, heading: { code: TOTAL_CODE }, figures });
   }
   const unanswered = answers.exchangeRateElection === undefined;
-  return { copies, waits: unanswered || copies.some((copy) => copy.figures?.waits === true) };
+  const waits = unanswered || copies.some((copy) => copy.figures?.waits === true);
+  return { copies, waitingOn: waits ? [partKey] : [] };
 }
 
 /* Every printed Schedule E, or undefined with no foreign corporation fact. */
@@ -207,7 +154,7 @@ export function scheduleETotals(inputs: ResolverInputs): Form5471ScheduleETotals
       fdes,
     );
     copies.push(...result.copies);
-    if (result.waits) waiting.push(result.copies[0]!.partKey);
+    waiting.push(...result.waitingOn);
   }
   return { copies, waiting };
 }

@@ -33,7 +33,51 @@ with its row in DECISIONS.md), should we do this now, and pattern change.
 - Changes dollars: yes. Jisao's $1,100 raises line 3 to $9,500, AMTI to
   $159,470 and the tentative minimum tax by $77. Her tax does not change.
 
+### 10. HSA earnings: interest on line 2, dividends on line 3
+
+- Source: Schedule CA line 2 puts "Interest or other earnings earned from
+  an HSA" in line 2 column C
+  (`ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b03`); FTB
+  Pub. 1001 puts the interest on line 2 and the taxable dividends on line 3
+  (`ftb-pub-1001-2025::sec::health-savings-account-hsa::b01`).
+- Decided (schedule-ca-5): Pub. 1001's split. Each person with an HSA states
+  the year's interest and dividends (`facts/kinds/caHsaEarnings.ts`); 0 is
+  an answer. Lines 2b and 3b column C wait until it is stated.
+- Changes dollars: no between the two texts (California AGI is the same).
+- Who has an HSA: Form 8889's holders (HSA answers, W-2 box 12 code W, a
+  Form 1099-SA). An HSA with no 2025 activity (no contribution, no
+  distribution, no coverage answer) leaves no fact, so the engine does not
+  ask; its earnings are missed unless someone states them. Cade would have
+  to ask "do you have an HSA?" to close this.
+- Schedule CA (540NR) runs the same rule and asks column E of lines 2 and 3
+  when the earnings are above 0. Form 540 2EZ asks the same answer and is
+  ruled out by earnings above 0 (its QUESTIONS.md, item 27).
+
+### 12. A taxable HSA distribution and earnings taxed before (open)
+
+- Source A, Schedule CA line 8f: "Enter the distribution not used for
+  qualified medical expenses on line 8f, column B"
+  (`ca-540-sched-ca-inst-2025::sec::line-8-other-income::b03`). The engine
+  does this (`bindings.ts`, Form 8889 line 16).
+- Source B, FTB Pub. 1001: "The amount taxable under federal law, less
+  interest and dividend income previously taxed by California, is not
+  taxable by California" (`ftb-pub-1001-2025::sec::health-savings-account-hsa::b03`).
+- The two differ by the earnings California taxed in earlier years, which no
+  fact holds. Not changed here; a person reads it. Changes dollars only for a
+  distribution not used for medical expenses.
+
 ## Should we do this now
+
+### 11. Gains on investments sold inside an HSA (not done)
+
+- Source: line 7a, "use Schedule D (540) ... to calculate the amount to
+  enter on line 7a" for "Gain or loss from the sale of investments inside an
+  HSA" (`ca-540-sched-ca-inst-2025::sec::line-7a-capital-gain-or-loss::b01`).
+- Not done now: the gains go through Schedule D (540) with their California
+  basis, not through lines 2 and 3, and no fact holds an HSA's sales.
+  Schedule D (540NR) records the same gap (its QUESTIONS.md, item 10).
+- Default: none. Changes dollars: yes, for an HSA that sold investments at a
+  gain or a loss in 2025.
 
 ### 1. Stated columns B and C (done)
 

@@ -119,6 +119,8 @@ export interface SectionDInputs {
    * Absent: the vehicle's own election (tentativeSection179).
    */
   section179?: number;
+  /* A Form 4797 Part IV recapture fact names this vehicle (federal/2106/recapture.ts). */
+  recaptureStated?: boolean;
 }
 
 export interface SectionDLines {
@@ -254,12 +256,41 @@ function firstYearPercent(
 const ownConvention = (placedInService: string): Convention =>
   monthOf(placedInService) >= FIRST_MONTH_OF_LAST_QUARTER ? "MQ" : "HY";
 
-/* Line 33: the chart's method and rate for the placed-in-service date, or why it cannot be read. */
+/*
+ * Business use over 50% in an earlier year and 50% or less now: "part of the
+ * depreciation, section 179 deduction, and special depreciation allowance
+ * previously claimed may have to be added back to your income ... in Form
+ * 4797, Part IV" (line-33::b02; usc-26-2025::sec::s280f::b-2). A declining
+ * balance method, or a section 179 deduction or special allowance in an
+ * earlier year (section 168(k)(2)(F)(ii)), means excess depreciation. Only a
+ * vehicle the chart covers (placed in service 2020 to 2024, not on the
+ * standard mileage rate in its first year): chartRate names the others' gaps.
+ */
+export function excessDepreciationRecaptured(
+  depreciation: Form2106VehicleDepreciation,
+  placedInService: string,
+  businessUse: number,
+): boolean {
+  const year = yearOf(placedInService);
+  if (depreciation.standardMileageInFirstYear || !CHART[year] || year === TAX_YEAR) return false;
+  const claimedMore =
+    depreciation.method !== "straight_line" ||
+    atLeast(0, depreciation.priorSection179AndSpecialAllowance) > 0;
+  return businessUse <= MORE_THAN_HALF && claimedMore;
+}
+
+/*
+ * Line 33: the chart's method and rate for the placed-in-service date, or why
+ * it cannot be read. A vehicle with excess depreciation takes column (c) once
+ * its Form 4797 Part IV recapture is stated (recaptureStated; employeeVehicle.ts
+ * in federal/4797); the resolver waits for it before (federal/2106/recapture.ts).
+ */
 export function chartRate(
   depreciation: Form2106VehicleDepreciation,
   placedInService: string,
   businessUse: number,
   convention: Convention = ownConvention(placedInService),
+  recaptureStated = false,
 ): { method: Form2106VehicleDepreciation["method"]; percent: number } | string {
   const year = yearOf(placedInService);
   const row = CHART[year];
@@ -269,22 +300,14 @@ export function chartRate(
   if (!row && year !== TAX_YEAR) {
     return "A vehicle placed in service before 2020 is past the chart (irs-2106-inst-2025::sec::depreciation-method-and-percentage-chart-line-33::b01); its unrecovered basis rules are in Pub. 463.";
   }
-  let method = depreciation.method;
-  /*
-   * Business use over 50% in an earlier year and 50% or less now: "part of the
-   * depreciation, section 179 deduction, and special depreciation allowance
-   * previously claimed may have to be added back to your income ... in Form
-   * 4797, Part IV" (line-33::b02; usc-26-2025::sec::s280f::b-2). A declining
-   * balance method, or a section 179 deduction or special allowance in an
-   * earlier year (section 168(k)(2)(F)(ii)), means excess depreciation.
-   */
-  const claimedMore =
-    method !== "straight_line" || atLeast(0, depreciation.priorSection179AndSpecialAllowance) > 0;
-  if (businessUse <= MORE_THAN_HALF && year !== TAX_YEAR && claimedMore) {
-    return "Business use fell to 50% or less on a vehicle depreciated by declining balance or with an earlier section 179 deduction or special allowance: the excess depreciation is recaptured on Form 4797 Part IV (irs-2106-inst-2025::sec::line-33::b02), which the engine does not carry to an employee's return.";
+  if (
+    excessDepreciationRecaptured(depreciation, placedInService, businessUse) &&
+    !recaptureStated
+  ) {
+    return "Business use fell to 50% or less on a vehicle depreciated by declining balance or with an earlier section 179 deduction or special allowance: the excess depreciation is recaptured on Form 4797 Part IV (irs-2106-inst-2025::sec::line-33::b02), and no recapture fact names this vehicle.";
   }
   // "You must use column (c) if the business use percentage on line 14 is 50% or less" (line-33::b02).
-  if (businessUse <= MORE_THAN_HALF) method = "straight_line";
+  const method = businessUse <= MORE_THAN_HALF ? "straight_line" : depreciation.method;
   if (!row) return { method, percent: firstYearPercent(method, placedInService, convention) };
   const half =
     monthOf(placedInService) >= FIRST_MONTH_OF_LAST_QUARTER ? row.octToDec : row.janToSept;
@@ -352,7 +375,13 @@ export function sectionDLines(inputs: SectionDInputs): SectionDLines | string {
   const subject = depreciation.subjectToPassengerAutomobileLimits;
   const limit = applicableLimit(yearOf(placedInService), rate !== undefined, subject);
   const line31 = firstYearDeductions(inputs, limit, rate);
-  const chart = chartRate(depreciation, placedInService, businessUse, inputs.convention);
+  const chart = chartRate(
+    depreciation,
+    placedInService,
+    businessUse,
+    inputs.convention,
+    inputs.recaptureStated,
+  );
   if (typeof chart === "string") return chart;
   const share = disposalShare(depreciation, placedInService);
   if (typeof share === "string") return share;

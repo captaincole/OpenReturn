@@ -188,42 +188,85 @@ function buildReturn(options: BuildOptions = {}) {
 
 const f8962 = (name: string) => `0.line.${name}`;
 
-describe("8962-F1: W-2 box 12 code FF (QSEHRA) guard", () => {
-  it("marks column (e) unsupported on Line 11 for an applicable taxpayer with code FF > 0", () => {
+describe("8962-F1: W-2 box 12 code FF (QSEHRA) reduces column (e)", () => {
+  const qsehra = (months: number[], amounts: { benefit: number; slcsp: number }) =>
+    extraFact(
+      "health_coverage",
+      PREMIUM_TAX_CREDIT_KEYS.qsehra,
+      months.map((month) => ({
+        month,
+        permittedBenefit: amounts.benefit,
+        selfOnlyPermittedBenefit: amounts.benefit,
+        selfOnlySlcspPremium: amounts.slcsp,
+      })),
+    );
+  const allYear = Array.from({ length: 12 }, (_, index) => index + 1);
+
+  it("waits for the QSEHRA answer and asks it", () => {
     const run = buildReturn({
       wages: 30_000,
       advancePayment: 200,
       w2Box12: [{ code: "FF", amount: 4800 }],
     });
-    expect(run.isUnsupported("form-8962", f8962("11_col_e"))).toBe(true);
-    expect(run.isBehindGap("form-8962", f8962("24_total_ptc"))).toBe(true);
-    expect(run.isBehindGap("form-8962", f8962("26_net_ptc"))).toBe(true);
+    expect(run.value("form-8962", f8962("11_col_e"))).toBeUndefined();
+    expect(run.isUnsupported("form-8962", f8962("11_col_e"))).toBe(false);
+    expect(run.result.forms.get("form-8962")?.missingInputs).toContain(
+      PREMIUM_TAX_CREDIT_KEYS.qsehra,
+    );
   });
 
-  it("marks monthly column (e) unsupported on Lines 12-23 when code FF > 0", () => {
+  it("line 11: an unaffordable $400 a month all year lowers column (e) by $4,800", () => {
+    const plain = buildReturn({ wages: 30_000, advancePayment: 200 });
+    const before = plain.value("form-8962", f8962("11_col_e")) as number;
+    const run = buildReturn({
+      wages: 30_000,
+      advancePayment: 200,
+      w2Box12: [{ code: "FF", amount: 4800 }],
+      // A $900 self-only premium less $400 is $500, above 9.02% of line 3 over 12.
+      extraFacts: [qsehra(allYear, { benefit: 400, slcsp: 900 })],
+    });
+    expect(run.value("form-8962", f8962("3_household_income"))).toBe(30_000);
+    expect(run.value("form-8962", f8962("11_col_e"))).toBe(before - 4800);
+  });
+
+  it("line 11: an affordable QSEHRA all year allows no credit", () => {
+    const run = buildReturn({
+      wages: 30_000,
+      advancePayment: 200,
+      w2Box12: [{ code: "FF", amount: 4800 }],
+      // $30,000 × 0.0902 / 12 = $225.50, not less than $600 − $400 = $200.
+      extraFacts: [qsehra(allYear, { benefit: 400, slcsp: 600 })],
+    });
+    expect(run.value("form-8962", f8962("11_col_e"))).toBe(0);
+    expect(run.value("form-8962", f8962("24_total_ptc"))).toBe(0);
+  });
+
+  it("lines 12–23: reduces only the months the QSEHRA was provided", () => {
     const months = Array.from({ length: 12 }, (_, index) =>
       index >= 2 ? { enrollmentPremium: 650, slcspPremium: 700, advancePayment: 200 } : {},
     );
+    const plain = buildReturn({ wages: 30_000, monthly: months });
+    const march = plain.value("form-8962", f8962("14_col_e")) as number;
     const run = buildReturn({
       wages: 30_000,
       monthly: months,
       w2Box12: [{ code: "FF", amount: 3600 }],
+      extraFacts: [qsehra([4, 5, 6, 7, 8, 9, 10, 11, 12], { benefit: 400, slcsp: 900 })],
     });
-    expect(run.value("form-8962", f8962("10_use_annual_calc_no"))).toBe(true);
-    expect(run.value("form-8962", f8962("12_col_e"))).toBeUndefined();
-    expect(run.isUnsupported("form-8962", f8962("14_col_e"))).toBe(true);
-    expect(run.isBehindGap("form-8962", f8962("24_total_ptc"))).toBe(true);
+    expect(run.value("form-8962", f8962("14_col_e"))).toBe(march);
+    expect(run.value("form-8962", f8962("15_col_e"))).toBe(Math.max(0, march - 400));
   });
 
-  it("does not trigger for an MFS filer without Exception 2 or when code FF is 0", () => {
+  it("does not ask for an MFS filer without Exception 2 or when code FF is 0", () => {
     const mfs = buildReturn({
       status: "married_filing_separately",
       mfsException: false,
       w2Box12: [{ code: "FF", amount: 4800 }],
     });
     expect(mfs.value("form-8962", f8962("24_total_ptc"))).toBe(0);
-    // $35,000 AGI is 232% FPL -> Table 5 "other" cap is $1,950 (not blocked by QSEHRA).
-    expect(mfs.value("form-8962", f8962("29_excess_advance_ptc_repayment"))).toBe(1950);
+    expect(mfs.result.forms.get("form-8962")?.missingInputs).not.toContain(
+      PREMIUM_TAX_CREDIT_KEYS.qsehra,
+    );
 
     const zeroFf = buildReturn({
       wages: 25_000,

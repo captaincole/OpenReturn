@@ -18,6 +18,19 @@ import type { SchedulesCompleted } from "./categories.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
+/*
+ * The filer may attach the Form 1065 schedules instead when the partnership
+ * files Form 1065 (irs-8865-inst-2025::sec::relief-for-category-1-and-2-filers-when-the::b01,
+ * ::b02). The filer uses it when his own K-1 is the Form 1065 one, or when he
+ * names none: then every K-1 and K-3 he attaches is the partnership's own.
+ */
+export function usesForm1065Relief(fact: ForeignPartnershipFact): boolean {
+  const named = fact.value.k1Key;
+  return (
+    fact.value.partnershipFiles.form1065 && (named === undefined || k1FormOfKey(named) !== "8865")
+  );
+}
+
 /* The K-1 forms the named key may be: Form 8865, and Form 1065 when the partnership files Form 1065. */
 function acceptedForms(fact: ForeignPartnershipFact): string[] {
   return fact.value.partnershipFiles.form1065 ? ["8865", "1065"] : ["8865"];

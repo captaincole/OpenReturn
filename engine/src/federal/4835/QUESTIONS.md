@@ -69,7 +69,7 @@ Each place where the form and its instructions do not settle a rule, sorted in t
 - The qualified business income deduction (Form 8995, Form 1040 line 13a) does not take the farm rental, so line 13a is blank for `jasin`. A crop-share rental can be a trade or business for section 199A; the engine does not ask. See the QBI proposal below.
 - Form 461 shows a gap when Form 4835 files. Form 8960 takes the farm rental through Schedule 1 line 5 as rental income.
 - California's FTB 3801 files for a farm rental only with a passive loss, or a gap that may hide one (a prior-year unallowed loss). It then shows its farm gap. Net income from a farm rental does not file it (ca-3801-inst-2025::sec::b-who-must-file::b01).
-- Lines 19a and 19b: the business interest limit (Form 8990) is not applied.
+- Lines 19a and 19b: the business interest limit (Form 8990). Done (law audit 4835-F2, 2026-12-11): a farm rental under the limit adds line 32 with all of its interest, the interest and line 12 to Form 8990 line 22, and lines 19a and 19b take the interest Form 8990 allows (`federal/8990/rentalFarmParts.ts`). A farm rental with a loss, a prior-year unallowed loss, or a line 10 claim next to other farming is a named gap.
 - A joint farm rental on a separate return makes the whole form unsupported: the fact does not hold the taxpayer's share.
 - Not now: each needs a change to another form.
 

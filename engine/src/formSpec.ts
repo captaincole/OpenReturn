@@ -7,6 +7,7 @@
 import type { BaseFilingInfo } from "./baseFilingInfo.js";
 import type { LineLookup, LinesVerdict } from "./filesWhenItsLines.js";
 import type { FilingInfo } from "./filingInfo.js";
+import type { DeclaredAttachment } from "./requiredAttachments.js";
 import type { ResolverInputs } from "./resolverInputs.js";
 
 interface FormSpecFields {
@@ -32,6 +33,12 @@ export interface DeclaredFormSpec<TInfo extends BaseFilingInfo> extends FormSpec
    * resolver lists filesByItsLinesFallback (filesWhenItsLines.ts).
    */
   filesWhenItsLines?(lines: LineLookup, info: TInfo): LinesVerdict;
+  /*
+   * The documents this form's return must include that are not a form: an
+   * explanation, an appraisal (requiredAttachments.ts). Declared in the form's
+   * requiredAttachments.ts.
+   */
+  attachments?: ReadonlyArray<DeclaredAttachment<TInfo>>;
 }
 
 /* A spec in the registry's lists, where every form gets the merged FilingInfo. */
@@ -43,6 +50,7 @@ export interface FormSpec extends FormSpecFields {
     laterCopyPages?: readonly number[];
   };
   filesWhenItsLines?(lines: LineLookup, info: FilingInfo): LinesVerdict;
+  attachments?: ReadonlyArray<DeclaredAttachment<FilingInfo>>;
 }
 
 /* The evaluator passes the merged FilingInfo, which holds the form's own slots. */

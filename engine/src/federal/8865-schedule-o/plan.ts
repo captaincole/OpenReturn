@@ -26,6 +26,7 @@ import {
   type PartIRow,
   type Transfer,
 } from "./lines.js";
+import { SEE_ATTACHED } from "./requiredAttachments.js";
 import {
   SUPPLEMENTAL_LINE_COUNT,
   foreignLossRows,
@@ -212,17 +213,12 @@ const PART_II_AMOUNTS = [
   ["h", "recaptureAllocated"],
 ] as const;
 
-const SUBSTITUTED_BASIS_GAP =
-  'Part II columns (a) and (b) for substituted basis property require entering "See Attached" ' +
-  "and attaching statements describing both the contributed property and substituted basis " +
-  "property with original transfer and nonrecognition exchange dates " +
-  "(irs-8865-inst-2025::sec::part-ii-4::b01; 26 CFR 1.6038B-2(a)(4)(ii)), which the engine does not write.";
-
-const SECTION_1254_RECAPTURE_GAP =
-  'Part II column (h) for section 1254 natural resource recapture requires entering "See Attached" ' +
-  "and attaching a partner-level recapture statement (irs-8865-inst-2025::sec::part-ii-4::b02; " +
-  "26 CFR 1.1254-5(b)(1)), which the engine does not write.";
-
+/*
+ * "See Attached" (part-ii-4::b01, ::b02): columns (a) and (b) for substituted
+ * basis property, column (h) for section 1254 recapture. Each statement is a
+ * required attachment (requiredAttachments.ts). Column (h) is an amount
+ * column, and the renderer prints the words as text.
+ */
 /* Part II: the partnership's amounts, translated as Form 8865 translates them (federal/8865/translate.ts, decision 8865-1). */
 function partII(dispositions: ScheduleODisposition[], partnership: ForeignPartnershipFactValue) {
   if (dispositions.length > PART_II_ROW_COUNT) {
@@ -248,12 +244,10 @@ function partII(dispositions: ScheduleODisposition[], partnership: ForeignPartne
       const prefix = `0.part2.row_${index + 1}_col_`;
       return {
         [`${prefix}a`]:
-          row.substitutedBasisProperty === true
-            ? unsupported(SUBSTITUTED_BASIS_GAP)
-            : row.propertyDescription,
+          row.substitutedBasisProperty === true ? SEE_ATTACHED : row.propertyDescription,
         [`${prefix}b`]:
           row.substitutedBasisProperty === true
-            ? unsupported(SUBSTITUTED_BASIS_GAP)
+            ? SEE_ATTACHED
             : dateText(row.originalTransferDate!),
         [`${prefix}c`]: dateText(row.dispositionDate),
         [`${prefix}d`]: row.manner,
@@ -261,7 +255,7 @@ function partII(dispositions: ScheduleODisposition[], partnership: ForeignPartne
           PART_II_AMOUNTS.map(([column, answer]) => [
             `${prefix}${column}`,
             column === "h" && row.section1254Recapture === true
-              ? unsupported(SECTION_1254_RECAPTURE_GAP)
+              ? SEE_ATTACHED
               : amount(row[answer]!),
           ]),
         ),

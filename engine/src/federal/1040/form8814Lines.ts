@@ -4,10 +4,11 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
-import type { LineAmount } from "../../lineAmount.js";
+import { sumOfSentParts, type LineAmount, type PartAmount } from "../../lineAmount.js";
 import { numberOrBlank, roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { form5471DividendGap } from "../5471/receivers.js";
+import type { BoycottIncome } from "../5713-schedule-c/income.js";
 import { withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
 import { roundedWithReceived, withReceived } from "../passThrough/receipts.js";
@@ -38,11 +39,12 @@ export function line3a(info: Form1040FilingInfo) {
  * (irs-8621-inst-2025::sec::line-15c::b01), cents kept until the total.
  * MANUAL EDIT: a Form 5471 Schedule I with dividends on lines 5a to 5e makes
  * the line a gap (federal/5471/receivers.ts); with none it is what it was.
+ * MANUAL EDIT: without Schedule B the line adds an IC-DISC's boycott income as
+ * its own part (icDiscBoycottPart); Schedule B lists it on line 5 instead.
  */
 export function line3b(form: Form, info: Form1040FilingInfo) {
   const foreignCorporationDividends = form5471DividendGap(info.form5471, info);
   if (foreignCorporationDividends) return foreignCorporationDividends;
-  if (info.icDiscBoycottDividendGap !== undefined) return info.icDiscBoycottDividendGap;
   const scheduleB = numberOrBlank(form["schedule-b.0.line.6_total_ordinary_dividends"]);
   if (scheduleB !== undefined) return withForm8814(info.form8814Totals, scheduleB, () => 0);
   if (info.ordinaryDividendsGap !== undefined) {
@@ -55,7 +57,29 @@ export function line3b(form: Form, info: Form1040FilingInfo) {
   if (typeof own === "object") return own;
   const withFunds = withForm8621(info.form8621Totals, own, (amounts) => amounts.dividendsUsd);
   if (typeof withFunds === "object") return withFunds;
-  return withForm8814(info.form8814Totals, roundDollars(withFunds), (figured) => figured.line9);
+  const ownAndChildren = withForm8814(
+    info.form8814Totals,
+    roundDollars(withFunds),
+    (figured) => figured.line9,
+  );
+  // A blank that is not a wait is no dividend: the IC-DISC's part can stand alone.
+  const dividends: PartAmount =
+    ownAndChildren === undefined && info.form8814Totals?.kind !== "waits" ? "none" : ownAndChildren;
+  return sumOfSentParts(dividends, icDiscBoycottPart(info.icDiscBoycottDividend));
+}
+
+/*
+ * Line 3b's part from an IC-DISC: the boycott income of Schedule C (Form
+ * 5713) line 4a(3) or 4b that the shareholder reports, a deemed distribution
+ * "taxable as a dividend" (usc-26-2025::sec::s995::b-1;
+ * irs-5713-schc-form-2025::sec::other-requirements::b01;
+ * federal/5713-schedule-c/income.ts). "none" with no amount.
+ */
+export function icDiscBoycottPart(income: BoycottIncome | undefined): PartAmount {
+  if (income === undefined) return "none";
+  if (income === "waits") return undefined;
+  if ("gap" in income) return unsupported(income.gap);
+  return income.amount === 0 ? "none" : income.amount;
 }
 
 /* Line 3c boxes 1 and 2: the child's qualified dividends (line 9) are in lines 3a and 3b. */

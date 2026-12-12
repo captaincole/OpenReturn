@@ -9,12 +9,11 @@ export interface Form5471ScheduleMCopy {
   /* The Schedule M fact's key: foreign_corporation.<slug>.schedule_m. */
   key: string;
   corporation: Form5471Copy;
+  /* Undefined while missing, or while its amounts do not include its owned entities' (resolveInfo.ts). */
   transactions: ForeignCorporationTransactionsFactValue | undefined;
-  /* Set when the CFC owns an FDE/FB or foreign partnership whose Schedule M / K-1 / K-3 amounts must be folded into Form 5471 Schedule M (5471-schedule-m-F7). */
-  passThroughGap?: string;
   /* Precomputed average exchange rate for this copy's tax year. */
   rate: ScheduleMRate;
-  /* Precomputed line amounts (translated when rate.ok and no passThroughGap, else un-translated for presence checks). */
+  /* Precomputed line amounts (translated when rate.ok, else un-translated for presence checks). */
   lines: ScheduleMLines | undefined;
 }
 

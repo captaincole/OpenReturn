@@ -32,10 +32,22 @@ const receivedAfterDueDate = (value: LikeKindExchangeFactValue): boolean =>
 export const waitsForExtension = (value: LikeKindExchangeFactValue): boolean =>
   receivedAfterDueDate(value) && value.returnExtended === undefined;
 
-const LATE_GAP =
-  "The replacement property was identified after 45 days or received after 180 days (irs-8824-inst-2025::sec::deferred-exchanges::b01): the exchange does not qualify, the gain is reported as a sale, and the engine does not carry a sale from an exchange fact.";
-const AFTER_DUE_DATE_GAP =
-  'The replacement property was received after the due date of the return for the year of the transfer, which was not extended: it "must be received by the earlier of" the 180th day or "the due date (including extensions) of your tax return" (irs-8824-inst-2025::sec::line-6::b01; 26 U.S.C. 1031(a)(3)(B)), so the exchange does not qualify, the gain is reported as a sale, and the engine does not carry a sale from an exchange fact.';
+/*
+ * Where a failed exchange goes, and why the engine does not take it there yet.
+ * It is a sale, not a Form 8824 exchange: "any gain may be taxable in the year
+ * you transferred the property" (irs-8824-inst-2025::sec::deferred-exchanges::b01),
+ * on Form 4797 for business or rental property and on Form 8949 for investment
+ * property (the routes of line 22, line-22::b01). With a qualified intermediary
+ * and a bona fide intent, the receipt is the payment, and the gain may be
+ * reported under the installment method in the year the property or cash is
+ * received (cfr-26-2025::sec::s1.1031(k)-1::j-2-ii, j-2-vi-ex3-p2), a Form 6252
+ * sale. Each of those forms (and California's Schedule D-1) reads its own sale
+ * facts, so an exchange fact reaches none of them.
+ */
+const AS_A_SALE =
+  "the exchange does not qualify and is a sale: Form 4797 for business or rental property, Form 8949 for investment property, or under the installment method (Form 6252) when a qualified intermediary held the proceeds (cfr-26-2025::sec::s1.1031(k)-1::j-2-ii). Record the sale as its own sale fact; the engine does not turn an exchange fact into one.";
+const LATE_GAP = `The replacement property was identified after 45 days or received after 180 days (irs-8824-inst-2025::sec::deferred-exchanges::b01): ${AS_A_SALE}`;
+const AFTER_DUE_DATE_GAP = `The replacement property was received after the due date of the return for the year of the transfer, which was not extended: it "must be received by the earlier of" the 180th day or "the due date (including extensions) of your tax return" (irs-8824-inst-2025::sec::line-6::b01; 26 U.S.C. 1031(a)(3)(B)), so ${AS_A_SALE}`;
 const NO_IDENTIFICATION_GAP =
   "A deferred exchange received more than 45 days after the transfer states no written identification date (line 5; irs-8824-inst-2025::sec::line-5::b01).";
 

@@ -110,10 +110,11 @@ describe("4562-F29: a credit lowers the basis of the asset it names", () => {
     expect(line19b(facts)).toBe(37000);
   });
 
-  it("3468-F2: Form 3468 credit basis exceeding post-section-179 asset basis sets creditBasis.gap on Form 4562", () => {
+  it("3468-F2: $50,000 expensed under section 179 leaves a $50,000 credit basis, so the basis cut is $7,500", () => {
     /*
-     * $100,000 asset with $50,000 section 179 election and $100,000 Form 3468 basis:
-     * credit reduction is $15,000 (<= $50,000 remaining basis), yet credit basis ($100,000) exceeds $50,000 remaining basis.
+     * $100,000 asset with a $50,000 section 179 election and a $100,000 Form 3468 basis:
+     * the credit is 30% of $50,000 = $15,000, half of it off the basis. Line 19b takes
+     * 20% of $100,000 - $50,000 - $7,500 = $42,500, or $8,500.
      */
     const partial179Business: BusinessFactValue = {
       ...business,
@@ -132,7 +133,8 @@ describe("4562-F29: a credit lowers the basis of the asset it names", () => {
     const figures = form4562Figures(
       businessesOnReturn(facts, false).businesses[0]!.value.depreciation!,
     );
-    expect(figures.gap).toContain("section 179");
+    expect(figures.gap).toBeUndefined();
+    expect(figures.line19.find((row) => row.row === "19b")?.deduction).toBe(8500);
   });
 
   it("3468-F59: Form 3468 Part VII rehabilitation reduces Form 4562 basis by the full 20% credit determined, not 4%", () => {

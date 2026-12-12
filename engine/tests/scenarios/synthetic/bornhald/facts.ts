@@ -10,6 +10,7 @@ import {
   makeCfcTestedItemFactKey,
   makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationForm8990FactKey,
   makeForeignCorporationPartFactKey,
   makeForeignCorporationSchedulePFactKey,
   makeForeignCorporationTransactionsFactKey,
@@ -97,6 +98,17 @@ export const bornhaldFacts: TaxFactRow[] = [
     CASCADIA,
     "Stated by Bornhald from Cascadia Rigging Ltd.'s 2025 accounts and her accountant's translation.",
   ),
+  // The CFC's own Form 8990 (law audit 8990-F4): a stand-alone CFC whose limit allows all of its interest.
+  fact(
+    "foreign",
+    makeForeignCorporationForm8990FactKey(CASCADIA_SLUG),
+    {
+      cfcGroupMember: false,
+      safeHarborElection: false,
+      lines: { "1": 12600, "6": 535400, "8": 12600, "11": 85000, "18": 18000, "23": 18000 },
+    },
+    "Stated by Bornhald from Cascadia Rigging Ltd.'s 2025 Form 8990, figured from its accounts, in Canadian dollars.",
+  ),
   fact(
     "foreign",
     makeForeignCorporationTransactionsFactKey(CASCADIA_SLUG),
@@ -108,6 +120,17 @@ export const bornhaldFacts: TaxFactRow[] = [
     makeForeignCorporationFactKey(HONG_KONG_SLUG),
     HONG_KONG,
     "Stated by Bornhald from Ashcombe Trading (Hong Kong) Limited's 2025 accounts.",
+  ),
+  // The CFC's own Form 8990 (law audit 8990-F4): a stand-alone CFC whose limit allows all of its interest.
+  fact(
+    "foreign",
+    makeForeignCorporationForm8990FactKey(HONG_KONG_SLUG),
+    {
+      cfcGroupMember: false,
+      safeHarborElection: false,
+      lines: { "1": 12876, "6": 136124, "8": 12876, "11": 9000 },
+    },
+    "Stated by Bornhald from Ashcombe Trading (Hong Kong) Limited's 2025 Form 8990, figured from its accounts, in U.S. dollars.",
   ),
   fact(
     "foreign",

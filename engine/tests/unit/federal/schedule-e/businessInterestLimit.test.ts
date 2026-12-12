@@ -64,7 +64,14 @@ function evaluate(property: RentalFactValue, answers?: BusinessInterestLimitFact
     const found = field(id);
     return found?.ok ? found.value : undefined;
   };
-  return { field, value, missing: form?.missingInputs ?? [] };
+  const form8990 = (id: string) => {
+    const found = result.forms
+      .get("form-8990")
+      ?.fields.find((each) => each.fieldId === `form-8990.${id}`)?.result as
+      { ok: boolean; value?: unknown } | undefined;
+    return found?.ok ? found.value : undefined;
+  };
+  return { field, value, form8990, missing: form?.missingInputs ?? [] };
 }
 
 const LINE_12 = "0.line.12_mortgage_interest_a";
@@ -90,8 +97,33 @@ describe("a rental real estate business and the business interest limit (schedul
     expect(run.value(LINE_12)).toBe(1000000);
   });
 
-  it("is a gap, never the whole interest, for a rental under the limit", () => {
+  /*
+   * The audit's example. Line 22 is the rental's $500,000 with its $1,000,000
+   * of interest added back, $1,500,000; 30% of it is $450,000, so line 31
+   * disallows $550,000 and line 12 deducts $450,000 (irs-8990-inst-2025::sec::line-30::b02).
+   */
+  it("deducts the interest Form 8990 allows for a rental under the limit", () => {
     const run = evaluate(tower, { ...NOT_SMALL, rentalsAndFarmsOutsideLimit: false });
+    expect(run.value(LINE_12)).toBe(450000);
+    expect(run.value(LINE_21)).toBe(1050000);
+    expect(run.form8990("0.line.22_adjusted_taxable_income")).toBe(1500000);
+    expect(run.form8990("1.line.31_disallowed_business_interest_expense")).toBe(550000);
+  });
+
+  // who-must-file::b02: an electing real property trade or business is excepted; the answers name it.
+  it("deducts it in full for a rental the answers name as excepted", () => {
+    const run = evaluate(tower, {
+      ...NOT_SMALL,
+      rentalsAndFarmsOutsideLimit: false,
+      exceptedBusinessKeys: [TOWER],
+    });
+    expect(run.value(LINE_12)).toBe(1000000);
+    expect(run.value(LINE_21)).toBe(500000);
+  });
+
+  it("is a gap, never the whole interest, for a rental under the limit with a loss", () => {
+    const losing = { ...tower, expenses: { ...tower.expenses, other: 34500000 } };
+    const run = evaluate(losing, { ...NOT_SMALL, rentalsAndFarmsOutsideLimit: false });
     expect(run.field(LINE_12)?.unsupported).toBe(true);
     expect(run.field(LINE_21)?.unsupported).toBe(true);
   });

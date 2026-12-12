@@ -9,15 +9,12 @@
 
 import {
   FOREIGN_CORPORATION_TESTED_INCOME_PART,
-  getForeignCorporationScheduleEFacts,
   getForeignCorporationTestedIncomeFacts,
   makeForeignCorporationPartFactKey,
   type ForeignCorporationFactValue,
   type ForeignCorporationFilerCategory,
-  type ForeignCorporationScheduleEValue,
   type ForeignCorporationTestedIncomeValue,
 } from "../../facts/index.js";
-import { roundDollars } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import type { Form5471Copy, Form5471Totals } from "../5471/corporations.js";
 import { conversionFor, type Conversion } from "./conversion.js";
@@ -28,6 +25,7 @@ import {
   type ScheduleI1DollarLines,
   type ScheduleI1Lines,
 } from "./lines.js";
+import { corporationScheduleE, line7Translation } from "./paymentDateTaxes.js";
 
 export const SCHEDULE_I_1_CATEGORIES: readonly ForeignCorporationFilerCategory[] = [
   "4",
@@ -45,30 +43,12 @@ export interface TestedIncomeFigures {
   conversion: Conversion;
   /* Undefined with no answers, or when the rate is a gap. */
   dollars?: ScheduleI1DollarLines;
-  /* Set when line 7 tested foreign income taxes are subject to an IRC section 986(a) spot-rate exception (5471-schedule-i-1-F4). */
+  /* Line 7 when a tested tax takes a payment-date rate: the gap that stops it (paymentDateTaxes.ts). */
   line7Gap?: string;
-}
-
-const LINE_7_SPOT_RATE_GAP =
-  "Schedule I-1 line 7 tested foreign income taxes include a tax subject to an IRC section 986(a)(1)(B)-(D) or (a)(2)(A) spot-rate translation rule (paid before the year, paid >2 years after, cash basis, inflationary currency, or section 986(a)(1)(D) election on nonfunctional currency tax); the engine cannot translate line 7 at the CFC yearly average rate (irs-5471-inst-2025::sec::line-7-2::b01).";
-
-function scheduleEHasTestedSpotRateException(
-  scheduleE: ForeignCorporationScheduleEValue | undefined,
-  functionalCurrency: string,
-): boolean {
-  if (scheduleE === undefined) return false;
-  return scheduleE.categories.some((category) =>
-    (category.directTaxes ?? []).some((row) => {
-      if (row.group !== "tested" || roundDollars(row.taxInLocalCurrency) === 0) return false;
-      if (row.rateException !== undefined) return true;
-      return (
-        scheduleE.exchangeRateElection === true &&
-        row.localCurrency !== functionalCurrency &&
-        (scheduleE.exchangeRateElectionScope !== "dollar_qbu_only" ||
-          row.attributableToDollarQbu === true)
-      );
-    }),
-  );
+  /* Line 7 waits for these answers of the corporation's Schedule E (missing inputs). */
+  line7WaitsFor?: string[];
+  /* Line 7's Conversion Rate column when it is not the average rate. */
+  line7Rate?: string;
 }
 
 export interface ScheduleI1Copy extends TestedIncomeFigures {
@@ -94,17 +74,29 @@ export function testedIncomeFigures(
   const conversion = conversionFor(corporation);
   if (answers === undefined) return { key, conversion };
   const lines = scheduleI1Lines(answers);
-  const dollars = conversion.ok ? scheduleI1Dollars(lines, conversion.rate) : undefined;
-  const scheduleE = getForeignCorporationScheduleEFacts(inputs.facts).find(
-    (fact) => fact.slug === slug,
-  )?.value;
-  const line7Gap =
-    hasTestedIncome(lines.line6) &&
-    (answers.testedTaxesSpotRateException === true ||
-      scheduleEHasTestedSpotRateException(scheduleE, corporation.functionalCurrency))
-      ? LINE_7_SPOT_RATE_GAP
-      : undefined;
-  return { key, answers, lines, conversion, dollars, line7Gap };
+  if (!conversion.ok) return { key, answers, lines, conversion };
+  const dollars = scheduleI1Dollars(lines, conversion.rate);
+  if (conversion.rate === undefined || !hasTestedIncome(lines.line6)) {
+    return { key, answers, lines, conversion, dollars };
+  }
+  const scheduleE = corporationScheduleE(inputs, slug, corporation);
+  const figures = { key, answers, lines, conversion, dollars };
+  if (scheduleE !== undefined && scheduleE.waitingOn.length > 0) {
+    return { ...figures, line7WaitsFor: scheduleE.waitingOn };
+  }
+  const line7 = line7Translation(
+    lines.line7,
+    conversion.rate,
+    corporation,
+    scheduleE?.answers,
+    answers.testedTaxesSpotRateException === true,
+  );
+  if (line7 === undefined) return figures;
+  if (line7.ok) {
+    return { ...figures, dollars: { ...dollars, line7: line7.dollars }, line7Rate: line7.printed };
+  }
+  if ("gap" in line7) return { ...figures, line7Gap: line7.gap };
+  return { ...figures, line7WaitsFor: scheduleE === undefined ? [] : [scheduleE.key] };
 }
 
 /*

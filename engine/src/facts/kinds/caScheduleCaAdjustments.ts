@@ -73,9 +73,12 @@ export const CA_SCHEDULE_CA_STATED_SUBTRACTIONS = [
  *   Sinai Peninsula (1i), other earned income California taxes (1h)
  *   (::line-1a-through-line-1i-and-line-1z::b02, ::i-nontaxable-combat-pay-election::b01).
  * - 2b: tax-exempt interest California taxes: non-California state and
- *   municipal bonds, HSA earnings (::line-2-taxable-interest::b03). 3b: CFC
+ *   municipal bonds (::line-2-taxable-interest::b03). 3b: CFC
  *   dividends, RIC gains, pre-1987 S corporation earnings
- *   (::line-3-ordinary-dividends::b01). 4b, 5b: the IRA basis difference, the
+ *   (::line-3-ordinary-dividends::b01). The HSA's interest and dividends are
+ *   their own answer (caHsaEarnings.ts), which the engine adds to these two
+ *   lines: a stated 2b or 3b amount must not include them, or they count
+ *   twice. 4b, 5b: the IRA basis difference, the
  *   three-year rule annuity (::line-5a-and-line-5b-pensions-and-annuities::b01).
  * - b8e: an Archer MSA rolled over to an HSA; b8k: stock option income
  *   California taxes otherwise; b8v; c20; c24b, c24f, c24g, c24z

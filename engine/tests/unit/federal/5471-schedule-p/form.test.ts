@@ -154,7 +154,7 @@ describe("who files", () => {
     expect(missing).toEqual([]);
   });
 
-  it("an Item H shareholder on a Category 1a/1b/4/5a/5b copy guards Schedule P with unsupported() (5471-F7)", () => {
+  it("another person in item H attaches their own Schedule P to their own return: the filer's prints as is (additional-filing-exceptions::b02; 5471-F7)", () => {
     const otherFilers = [
       {
         name: "Bryn Harrow",
@@ -163,9 +163,10 @@ describe("who files", () => {
         shareholder: true,
       },
     ];
-    const { files, field } = evaluate(factsWith({ categories: ["1a"], otherFilers }));
+    const { files, field, value } = evaluate(factsWith({ categories: ["1a"], otherFilers }));
     expect(files).toBe(true);
-    expect(isGap(field("0.header.shareholder_name"))).toBe(true);
+    expect(isGap(field("0.header.shareholder_name"))).toBe(false);
+    expect(value("0.header.shareholder_name")).toBe(value("0.header.filer_name"));
   });
 
   it("a withoutCopy corporation carrying Schedule P data files Schedule P with an unsupported() guard (5471-F7)", () => {

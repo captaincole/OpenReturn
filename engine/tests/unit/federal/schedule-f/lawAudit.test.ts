@@ -554,20 +554,53 @@ describe("schedule-f-F13: section 163(j) business interest limit on farms", () =
     expect(electingRun.value("schedule-f.0.line.21a_interest_mortgage")).toBe(500_000);
     expect(electingRun.value("schedule-f.0.line.34_net_farm_profit_loss")).toBe(1_400_000);
     expect(electingRun.files("form-8990")).toMatchObject({ value: false });
+
+    // The election made for this farm alone (who-must-file::b02), named in the answers.
+    const namedRun = evaluate(
+      withInterestAnswers(bigFarm, {
+        taxShelter: false,
+        averageAnnualGrossReceipts: 35_000_000,
+        rentalsAndFarmsOutsideLimit: false,
+        exceptedBusinessKeys: [FARM_KEY],
+      }),
+    );
+    expect(namedRun.value("schedule-f.0.line.21a_interest_mortgage")).toBe(500_000);
+    expect(namedRun.files("form-8990")).toMatchObject({ value: false });
   });
 
-  it("emits a gap on lines 21a, 21b, 33, 34, and Schedule 1 line 6, and files Form 8990 on a non-exempt farm-only return", () => {
+  it("is a gap, never the whole interest, for a farm under the limit with a loss", () => {
+    const losing = plainFarm({
+      activity: "Losing ranch",
+      allInvestmentAtRisk: true,
+      productSales: 1_000_000,
+      expenses: { feed: 900_000, mortgageInterest: 500_000 },
+    });
+    const run = evaluate(
+      withInterestAnswers(losing, { taxShelter: true, rentalsAndFarmsOutsideLimit: false }),
+    );
+    expect(run.reason("schedule-f.0.line.21a_interest_mortgage")).toBeDefined();
+    expect(run.reason("schedule-f.0.line.34_net_farm_profit_loss")).toBeDefined();
+  });
+
+  /*
+   * A tax shelter's farm with $400,000 of profit after $500,000 of interest:
+   * line 22 is $900,000 less the self-employment tax deduction on the $400,000
+   * ($16,275), $883,725; 30% is $265,118, which line 21a takes
+   * (irs-1040sf-inst-2025::sec::lines-21a-and-21b::b01: "include only the amount
+   * you are allowed to deduct").
+   */
+  it("deducts on line 21a what Form 8990 allows, and files Form 8990 on a farm-only return", () => {
     const answers: BusinessInterestLimitFactValue = {
       taxShelter: true,
       rentalsAndFarmsOutsideLimit: false,
     };
     const facts = withInterestAnswers(smallReceiptsFarm, answers);
     const run = evaluate(facts);
-    expect(run.reason("schedule-f.0.line.21a_interest_mortgage")).toBeDefined();
-    expect(run.reason("schedule-f.0.line.21b_interest_other")).toBeDefined();
-    expect(run.reason("schedule-f.0.line.33_total_expenses")).toBeDefined();
-    expect(run.reason("schedule-f.0.line.34_net_farm_profit_loss")).toBeDefined();
-    expect(run.reason("schedule-1.0.line.6")).toBeDefined();
+    expect(run.value("form-8990.0.line.22_adjusted_taxable_income")).toBe(883_725);
+    expect(run.value("schedule-f.0.line.21a_interest_mortgage")).toBe(265_118);
+    expect(run.value("schedule-f.0.line.33_total_expenses")).toBe(365_118);
+    expect(run.value("schedule-f.0.line.34_net_farm_profit_loss")).toBe(634_882);
+    expect(run.value("schedule-1.0.line.6")).toBe(634_882);
     expect(run.files("form-8990")).toMatchObject({ ok: true, value: true });
 
     const info8990 = resolve8990Info(

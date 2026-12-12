@@ -254,9 +254,10 @@ function line29(office: HomeOfficeAnswers, line7: number): number | undefined {
  * standard deduction lines 9–11 are blank, and lines 16 and 17 take all the
  * mortgage interest and real estate taxes of the home
  * (irs-8829-inst-2025::sec::lines-9-10-and-11::b01, line-16::b01, line-17::b01).
- * tentativeProfit is line 8: Schedule C line 29. A Form 4797 sale that names
- * the business and could change line 8 makes Schedule C line 30 a gap
- * (federal/schedule-c/homeOfficeSales.ts).
+ * tentativeProfit is line 8: Schedule C line 29, plus the gain of a Form 4797
+ * sale of the home's business part, less the business's other Form 4797
+ * losses (irs-8829-inst-2025::sec::part-ii::b01; the caller adds them with
+ * federal/schedule-c/homeOfficeSales.ts grossIncomeLimit).
  */
 export function form8829Figures(
   office: HomeOfficeAnswers,

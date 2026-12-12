@@ -1,12 +1,12 @@
 /*
  * Law-audit regression tests for FTB 3805Z:
- * - 3805z-F1: $5,000,000 aggregate business credit limitation when Form 540 line 35 > $5,000,000
- *   (including on the non-Schedule-P path with two business credits).
- * - 3805z-F2: line 1d and Schedule Z col. (g) propagate OVER_BUSINESS_CREDIT_LIMIT when
- *   Form 540 line 35 > $5,000,000, so FTB 3870 reads stated code 176 instead of a hardcoded 0.
+ * - 3805z-F1: the $5,000,000 business credit limitation across the credits when Form 540
+ *   line 35 > $5,000,000 (Schedule P (540) column (b), or the same rule without it).
+ * - 3805z-F2: line 1d is the part the limitation disallowed with the FTB 3870 election, and
+ *   Schedule Z col. (g) leaves it out.
  * - 3805z-F5: the 10-year carryover period: a sales/use tax credit with no extension is 0
- *   (decision 3805z-1) and one with an extension is a gap; pre-2015 hiring credits and 2015
- *   hiring credits past 2025 are gaps.
+ *   (decision 3805z-1); with an extension, and for a hiring credit from 2015 or earlier, the
+ *   stated parts say what ran out and what ends with 2025 (decision ca-1).
  * - 3805z-F8: code 176 placed on Schedule P (540) Section B2 line 19 behind three FTB 3541 credits.
  * - 3805z-F10: Schedule P (540) line 20 requests ca_amt.nol_carryover and subtracts it on line 21
  *   when an EZ NOL deduction is claimed.
@@ -18,7 +18,6 @@ import {
   CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
   CA_CREDIT_LIMITATION_KEYS,
   CA_ENTERPRISE_ZONE_KEYS,
-  CA_PRISON_INMATE_LABOR_KEYS,
   makeCaFilmCreditFactKey,
   makeCaRefundableCreditElectionFactKey,
   makeOtherStateTaxFactKey,
@@ -53,8 +52,6 @@ const row = (
 });
 
 const factOf = (facts: TaxFactRow[], key: string) => facts.find((fact) => fact.key === key);
-const sareneBusiness = factOf(base.facts, CA_ENTERPRISE_ZONE_KEYS.business)
-  ?.value as CaEnterpriseZoneBusinessFactValue;
 
 function withFacts(
   replacements: Record<string, { category: string; value: unknown } | null>,
@@ -186,8 +183,17 @@ function highTaxBaseFacts(extra: TaxFactRow[] = []): TaxFactRow[] {
   ];
 }
 
+const electsRefundable = (value: boolean) =>
+  row(
+    "state_local_tax",
+    CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
+    value,
+    seonidScenario.userId,
+    seonidScenario.taxYear,
+  );
+
 describe("3805z-F1: $5,000,000 aggregate business credit limitation when line 35 > $5,000,000", () => {
-  it("guards EZ credit on the non-Schedule-P path when line 35 > $5,000,000 with a $4M film credit and $2M EZ credit", () => {
+  it("caps the EZ credit at what the $4M film credit leaves of the limit on the non-Schedule-P path", () => {
     const facts = highTaxBaseFacts([
       filmCert("prog30", 7500, 4_000_000, seonidScenario.userId, seonidScenario.taxYear),
     ]);
@@ -196,14 +202,16 @@ describe("3805z-F1: $5,000,000 aggregate business credit limitation when line 35
     expect(run.value("form-540.line.35_total_tax_after_credits") as number).toBeGreaterThan(
       5_000_000,
     );
-    expect(run.isGap(ezField("0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(run.reason(ezField("0.line.1a_hiring_credit_carryover"))).toMatch(/\$5,000,000/);
-    expect(run.isGap(ezField("0.line.1c_total_credit_carryover"))).toBe(true);
-    expect(run.isGap("form-540.line.44_credit_amount")).toBe(true);
-    expect(run.reason("form-540.line.44_credit_amount")).toMatch(/\$5,000,000/);
+    // $2,000,000 offered; $5,000,000 less the $4,000,000 film credit leaves $1,000,000.
+    expect(run.value(ezField("0.line.1a_hiring_credit_carryover"))).toBe(1_000_000);
+    expect(run.value(ezField("0.line.1c_total_credit_carryover"))).toBe(1_000_000);
+    expect(run.value("form-540.line.44_credit_amount")).toBe(1_000_000);
+    // No FTB 3870 election stated: nothing refundable, the disallowed $1,000,000 carries on.
+    expect(run.value(ezField("0.line.1d_credit_elected_refundable"))).toBe(0);
+    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(1_000_000);
   });
 
-  it("does not guard when line 35 > $5,000,000 but EZ income limitation (line 7) is 0", () => {
+  it("does not limit when line 35 > $5,000,000 but EZ income limitation (line 7) is 0", () => {
     const baseEz = factOf(seonidScenario.facts, CA_ENTERPRISE_ZONE_KEYS.business)
       ?.value as CaEnterpriseZoneBusinessFactValue;
     const lossEz: CaEnterpriseZoneBusinessFactValue = {
@@ -229,26 +237,13 @@ describe("3805z-F1: $5,000,000 aggregate business credit limitation when line 35
   });
 });
 
-describe("3805z-F2: line 1d and Schedule Z col. (g) guard on Schedule P + FTB 3870 when line 35 > $5,000,000", () => {
-  it("propagates OVER_BUSINESS_CREDIT_LIMIT to line 1d and col. (g) instead of committing 0 to FTB 3870", () => {
+describe("3805z-F2: line 1d and Schedule Z col. (g) with the $5,000,000 limit and FTB 3870", () => {
+  it("with the election, line 1d is the disallowed $1,000,000 and FTB 3870 takes it", () => {
     const utah = factOf(seonidScenario.facts, makeOtherStateTaxFactKey("ut"))!;
     const facts = highTaxBaseFacts([
       utah,
       filmCert("prog30", 7500, 4_000_000, seonidScenario.userId, seonidScenario.taxYear),
-      row(
-        "state_local_tax",
-        CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
-        true,
-        seonidScenario.userId,
-        seonidScenario.taxYear,
-      ),
-      row(
-        "state_local_tax",
-        makeCaRefundableCreditElectionFactKey("ez-176"),
-        { creditCode: "176", amount: 1_000_000 },
-        seonidScenario.userId,
-        seonidScenario.taxYear,
-      ),
+      electsRefundable(true),
       row(
         "state_local_tax",
         makeCaRefundableCreditElectionFactKey("film-239"),
@@ -260,88 +255,64 @@ describe("3805z-F2: line 1d and Schedule Z col. (g) guard on Schedule P + FTB 38
     const run = evaluate(facts, seonidScenario.decisions, "3805z-f2-3870");
     expect(run.files("schedule-p")).toBe(true);
     expect(run.files("form-3870")).toBe(true);
-    expect(run.isGap(ezField("0.line.1d_credit_elected_refundable"))).toBe(true);
-    expect(run.reason(ezField("0.line.1d_credit_elected_refundable"))).toMatch(/\$5,000,000/);
-    expect(run.isGap(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(true);
-    expect(run.reason(ezField("1.line.8_hiring_credit_row_b_col_g"))).toMatch(/\$5,000,000/);
-    // FTB 3870 sees 3805Z's OVER_BUSINESS_CREDIT_LIMIT gap rather than reading a hardcoded 0 (no silent omission or figuredAndStated error).
-    expect(run.value("form-3870.0.line.2_election_refundable_credit_amount")).toBeUndefined();
-    expect(run.reason("form-3870.0.line.2_election_refundable_credit_amount")).toMatch(
-      /ca-3805z-booklet-2025::sec::general-information::b02/,
-    );
+    expect(run.value(ezField("0.line.1a_hiring_credit_carryover"))).toBe(1_000_000);
+    expect(run.value(ezField("0.line.1d_credit_elected_refundable"))).toBe(1_000_000);
+    // $2,000,000 less $1,000,000 used less $1,000,000 refundable.
+    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(0);
+    expect(run.value("schedule-p.3.part3.17_credit_code")).toBe("176");
+    expect(run.value("schedule-p.3.part3.17_credit_carryover_col_d")).toBe(0);
+    expect(run.value("form-3870.0.line.2_election_refundable_credit_amount")).toBe(1_000_000);
   });
 
-  it("without FTB 3541, FTB 3870 directly cites form-3805z line 1d as its gap", () => {
+  it("without the election, line 1d is 0 and column (g) carries the disallowed part", () => {
     const utah = factOf(seonidScenario.facts, makeOtherStateTaxFactKey("ut"))!;
     const facts = highTaxBaseFacts([
       utah,
-      row(
-        "state_local_tax",
-        CA_PRISON_INMATE_LABOR_KEYS.carryover,
-        4_000_000,
-        seonidScenario.userId,
-        seonidScenario.taxYear,
-      ),
-      row(
-        "state_local_tax",
-        CA_PRISON_INMATE_LABOR_KEYS.qualifyingWages,
-        { wages: 0 },
-        seonidScenario.userId,
-        seonidScenario.taxYear,
-      ),
-      row(
-        "state_local_tax",
-        CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
-        true,
-        seonidScenario.userId,
-        seonidScenario.taxYear,
-      ),
-      row(
-        "state_local_tax",
-        makeCaRefundableCreditElectionFactKey("ez-176"),
-        { creditCode: "176", amount: 1_000_000 },
-        seonidScenario.userId,
-        seonidScenario.taxYear,
-      ),
+      filmCert("prog30", 7500, 4_000_000, seonidScenario.userId, seonidScenario.taxYear),
+      electsRefundable(false),
     ]);
-    const run = evaluate(facts, seonidScenario.decisions, "3805z-f2-3870-direct");
+    const run = evaluate(facts, seonidScenario.decisions, "3805z-f2-no-election");
     expect(run.files("schedule-p")).toBe(true);
-    expect(run.files("form-3870")).toBe(true);
-    expect(run.files("form-3541")).toBe(false);
-    expect(run.value("form-3870.0.line.2_election_refundable_credit_amount")).toBeUndefined();
-    expect(run.reason("form-3870.0.line.2_election_refundable_credit_amount")).toMatch(
-      /form-3805z\.0\.line\.1d_credit_elected_refundable/,
-    );
+    expect(run.value(ezField("0.line.1d_credit_elected_refundable"))).toBe(0);
+    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(1_000_000);
+    expect(run.value("schedule-p.3.part3.17_credit_carryover_col_d")).toBe(1_000_000);
   });
 });
 
-describe("3805z-F5: 10-year carryover expiration guards", () => {
-  it("guards a sales or use tax credit carryover whose period a credit limitation extended", () => {
+const PARTS = (expired: number, endsIn2025: number) => ({
+  category: "other",
+  value: { expired, endsIn2025 },
+});
+
+describe("3805z-F5: 10-year carryover periods by stated parts", () => {
+  it("asks the parts of a sales or use tax credit whose period a credit limitation extended", () => {
     const facts = withFacts({
       [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 1_400 },
       [HIRING_ORIGINATION_YEAR_KEY]: { category: "other", value: 2016 },
       [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 2_600 },
       [SALES_PERIOD_KEY]: { category: "other", value: true },
     });
-    const run = evaluate(facts, base.decisions, "3805z-f5-sales-expired");
-    expect(run.isGap(ezField("0.line.1b_sales_use_tax_credit_carryover"))).toBe(true);
-    expect(run.reason(ezField("0.line.1b_sales_use_tax_credit_carryover"))).toMatch(/10 years/);
-    expect(run.isGap(ezField("1.line.9_sales_use_tax_credit_row_b_col_b"))).toBe(true);
-    expect(run.isGap(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toBe(true);
-    expect(run.isGap("form-540.line.43_credit_amount")).toBe(true);
+    const run = evaluate(facts, base.decisions, "3805z-f5-sales-asks-parts");
+    expect(pendingInputs(run.result).pendingFacts).toContain(
+      CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditPeriodParts,
+    );
+    expect(run.value(ezField("0.line.1b_sales_use_tax_credit_carryover"))).toBeUndefined();
   });
 
-  it("guards a positive sales or use tax credit carryover even when EZ income is a loss (line 7 = 0)", () => {
-    const loss = { ...sareneBusiness, incomeItems: [{ line: "schedule_c", amount: -20_000 }] };
+  it("takes the part an extension kept: $600 ran out, $1,000 ends with 2025", () => {
     const facts = withFacts({
-      [CA_ENTERPRISE_ZONE_KEYS.business]: { category: "self_employment", value: loss },
-      [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 0 },
+      [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 1_400 },
+      [HIRING_ORIGINATION_YEAR_KEY]: { category: "other", value: 2016 },
       [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 2_600 },
       [SALES_PERIOD_KEY]: { category: "other", value: true },
+      [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditPeriodParts]: PARTS(600, 1_000),
     });
-    const run = evaluate(facts, base.decisions, "3805z-f5-sales-loss");
-    expect(run.isGap(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toBe(true);
-    expect(run.reason(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toMatch(/10 years/);
+    const run = evaluate(facts, base.decisions, "3805z-f5-sales-parts");
+    // Line 7 is $3,200: the $1,400 hiring credit, then $1,800 of the $2,000 left in period.
+    expect(run.value(ezField("1.line.9_sales_use_tax_credit_row_b_col_b"))).toBe(2_000);
+    expect(run.value(ezField("0.line.1b_sales_use_tax_credit_carryover"))).toBe(1_800);
+    // The $1,000 ending with 2025 is used first; $200 carries on.
+    expect(run.value(ezField("1.line.9_sales_use_tax_credit_row_b_col_g"))).toBe(200);
   });
 
   it("asks for hiring credit origination year when hiring carryover > 0 and waits", () => {
@@ -367,42 +338,53 @@ describe("3805z-F5: 10-year carryover expiration guards", () => {
     expect(run.value(ezField("0.line.1c_total_credit_carryover"))).toBe(0);
   });
 
-  it("guards a pre-2015 hiring credit carryover (2014) on Side 1, Schedule Z Part II, and Form 540", () => {
-    const facts = withFacts({
+  it("asks the parts of a hiring credit from 2014 and leaves out the part that ran out", () => {
+    const stated = {
       [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 4_000 },
       [HIRING_ORIGINATION_YEAR_KEY]: { category: "other", value: 2014 },
       [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 0 },
+    };
+    const waits = evaluate(withFacts(stated), base.decisions, "3805z-f5-hiring-2014-asks");
+    expect(pendingInputs(waits.result).pendingFacts).toContain(
+      CA_ENTERPRISE_ZONE_KEYS.hiringCreditPeriodParts,
+    );
+    expect(waits.value("form-540.line.43_credit_amount")).toBeUndefined();
+    const facts = withFacts({
+      ...stated,
+      [CA_ENTERPRISE_ZONE_KEYS.hiringCreditPeriodParts]: PARTS(2_500, 1_000),
     });
     const run = evaluate(facts, base.decisions, "3805z-f5-hiring-2014");
-    expect(run.isGap(ezField("0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(run.reason(ezField("0.line.1a_hiring_credit_carryover"))).toMatch(/10/);
-    expect(run.isGap(ezField("1.line.8_hiring_credit_row_b_col_b"))).toBe(true);
-    expect(run.isGap(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(true);
-    expect(run.isGap("form-540.line.43_credit_amount")).toBe(true);
+    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_b"))).toBe(1_500);
+    expect(run.value(ezField("0.line.1a_hiring_credit_carryover"))).toBe(1_500);
+    expect(run.value("form-540.line.43_credit_amount")).toBe(1_500);
+    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(0);
   });
 
-  it("allows a 2015 hiring credit in 2025 but guards unused carryover past 2025 on line 8B col. (g)", () => {
+  it("a 2015 hiring credit: the part ending with 2025 that 2025 does not use leaves column (g)", () => {
     const facts = withFacts({
       [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 4_000 },
       [HIRING_ORIGINATION_YEAR_KEY]: { category: "other", value: 2015 },
       [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 0 },
+      [CA_ENTERPRISE_ZONE_KEYS.hiringCreditPeriodParts]: PARTS(0, 3_500),
     });
     const run = evaluate(facts, base.decisions, "3805z-f5-hiring-2015-partial");
     expect(run.value(ezField("0.line.1a_hiring_credit_carryover"))).toBe(3_200);
     expect(run.value("form-540.line.43_credit_amount")).toBe(3_200);
-    expect(run.isGap(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(true);
-    expect(run.reason(ezField("1.line.8_hiring_credit_row_b_col_g"))).toMatch(/2025/);
+    // $4,000 less $3,200 used less the $300 of 2015 credit left unused.
+    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(500);
   });
 
-  it("allows a 2015 hiring credit used in full with $0 on line 8B col. (g)", () => {
+  it("parts that add to more than the carryover are asked again", () => {
     const facts = withFacts({
       [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover]: { category: "other", value: 1_400 },
       [HIRING_ORIGINATION_YEAR_KEY]: { category: "other", value: 2015 },
       [CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover]: { category: "other", value: 0 },
+      [CA_ENTERPRISE_ZONE_KEYS.hiringCreditPeriodParts]: PARTS(1_000, 1_000),
     });
-    const run = evaluate(facts, base.decisions, "3805z-f5-hiring-2015-full");
-    expect(run.value(ezField("0.line.1a_hiring_credit_carryover"))).toBe(1_400);
-    expect(run.value(ezField("1.line.8_hiring_credit_row_b_col_g"))).toBe(0);
+    const run = evaluate(facts, base.decisions, "3805z-f5-hiring-parts-too-large");
+    expect(pendingInputs(run.result).pendingFacts).toContain(
+      CA_ENTERPRISE_ZONE_KEYS.hiringCreditPeriodParts,
+    );
   });
 });
 

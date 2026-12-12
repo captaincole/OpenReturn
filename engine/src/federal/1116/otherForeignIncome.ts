@@ -20,7 +20,7 @@ import { resolve8992Info } from "../8992/resolveInfo.js";
 const someIncome = (amount: number | object | string) => typeof amount !== "number" || amount > 0;
 
 export function cfcInclusionOnReturn(inputs: ResolverInputs): boolean {
-  const form5471 = resolve5471Info(inputs).form5471;
-  const section951a = form5471 === undefined ? 0 : form5471Section951aInclusion({ form5471 });
+  // The Form 5471 copies and a CFC's boycott income (Schedule C (Form 5713), federal/5471/boycottIncome.ts).
+  const section951a = form5471Section951aInclusion(resolve5471Info(inputs));
   return someIncome(section951a) || someIncome(form8992Gilti(resolve8992Info(inputs)));
 }

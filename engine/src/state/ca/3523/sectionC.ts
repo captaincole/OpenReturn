@@ -13,7 +13,7 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { passiveCreditsUsed, passiveSourcesOn3801Cr } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
 import { files540NR, OVER_BUSINESS_CREDIT_LIMIT } from "./creditUsed.js";
-import { ownCreditOnLine33, SEPARATE_RETURN_GAP } from "./figures.js";
+import { ownCreditOnLine33 } from "./figures.js";
 import type { CaResearchPassThroughRow, Form3523FilingInfo } from "./filingInfo.js";
 import {
   ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
@@ -29,6 +29,7 @@ import {
   type PassThroughShare,
   type ReturnTax,
 } from "./lines.js";
+import { shareOf } from "./separateReturn.js";
 
 type ReadField = (fieldId: string) => unknown;
 export type Info = Form3523FilingInfo & Form3801CRInfo;
@@ -43,7 +44,9 @@ const NOT_FORM_540 = unsupported(
 const DISREGARDED_ENTITY = unsupported(
   "A research credit from a disregarded business entity is limited to the regular tax with the entity's income less the regular tax without it (ca-3523-inst-2025::sec::c-limitations::b03), which needs the tax figured twice; the engine does not figure it.",
 );
-const SEPARATE_RETURN = unsupported(SEPARATE_RETURN_GAP);
+const PASSIVE_SHARE = unsupported(
+  "A separate return that takes half of the research credit, or none, has a current passive research credit: FTB 3801-CR limits the passive credit as stated (ca-3523-inst-2025::sec::line-36::b01), and no answer states this return's part of it there, so lines 32 to 36 are not known (ca-3523-inst-2025::sec::c-limitations::b01).",
+);
 
 const files = (info: Info, formId: string) => info.mustFile?.[formId]?.value === true;
 
@@ -51,8 +54,10 @@ const files = (info: Info, formId: string) => info.mustFile?.[formId]?.value ===
 function returnGap(info: Info): Unsupported | undefined {
   if (files540NR(info)) return NONRESIDENT_RETURN;
   if (!files(info, "form-540")) return NOT_FORM_540;
-  if (info.californiaFilingStatus === "married_filing_separately") return SEPARATE_RETURN;
-  return undefined;
+  const share = info.caResearch?.separateShare;
+  const divided = share === "half" || share === "none";
+  const passiveCurrent = info.caResearch?.passiveRows.some((row) => row.current) ?? false;
+  return divided && passiveCurrent ? PASSIVE_SHARE : undefined;
 }
 
 /* Form 540 lines 19, 35 and 61; undefined while one waits. A blank line 61 is no AMT. */
@@ -156,7 +161,10 @@ export function line33(read: ReadField, info: Info): Cell {
   if (!Array.isArray(shares)) return shares;
   const passive = passiveCurrentLimited(read, info);
   if (typeof passive !== "number") return passive;
-  return sum(ownCredit, ...shares.map((share) => share.line32), passive);
+  // A separate return takes its stated part of the year's credit (separateReturn.ts).
+  const part = research.separateShare;
+  if (part === undefined) return undefined;
+  return shareOf(sum(ownCredit, ...shares.map((share) => share.line32), passive), part);
 }
 
 /* Line 34: "If none of the amount on line 33 is from passive activities, enter -0-". */

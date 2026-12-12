@@ -53,8 +53,13 @@ const SANCTIONED_COUNTRY_CODE = "901j";
  * b (irs-5471-inst-2025::sec::schedule-p::b03 to b05).
  */
 const headerBindings: Record<string, Fn> = {
-  "0.header.filer_name": fromCopy((copy, info) => filerName(copy.corporation, info)),
-  "0.header.filer_identifying_number": fromCopy((copy, info) => filerSsn(copy.corporation, info)),
+  // An item H spouse's separate Schedule P names the spouse who files Form 5471 (copies.ts filedBy).
+  "0.header.filer_name": fromCopy((copy, info) =>
+    filerName(copy.filedBy ?? copy.corporation, info),
+  ),
+  "0.header.filer_identifying_number": fromCopy((copy, info) =>
+    filerSsn(copy.filedBy ?? copy.corporation, info),
+  ),
   "0.header.shareholder_name": (_, info) => {
     const copy = copyOf(info);
     if (copy === undefined) return info.form5471ScheduleP?.withoutCopyGap as never;

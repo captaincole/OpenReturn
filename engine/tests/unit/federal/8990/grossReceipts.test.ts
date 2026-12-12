@@ -31,9 +31,12 @@ const facts = [businessA, businessB(15_000_000)].map(({ key, value }) => ({
   category: "self_employment",
 }));
 
+/* The return's activities: these Schedule C businesses and nothing else. */
+const only = <T>(businesses: T[]) => ({ businesses, rentals: [], farms: [], farmRentals: [] });
+
 describe("Form 8990's gross receipts test across businesses (schedule-c-F15)", () => {
   it("holds the interest when the businesses together pass $31 million", () => {
-    const effects = interestLimitEffects(facts, false, [businessA, businessB(15_000_000)]);
+    const effects = interestLimitEffects(facts, false, only([businessA, businessB(15_000_000)]));
     expect(effects.get(businessA.key)).toEqual({
       kind: "hold",
       hold: { kind: "waits", answer: true },
@@ -41,7 +44,7 @@ describe("Form 8990's gross receipts test across businesses (schedule-c-F15)", (
   });
 
   it("leaves the interest alone when they together stay under it", () => {
-    const effects = interestLimitEffects(facts, false, [businessA, businessB(5_000_000)]);
+    const effects = interestLimitEffects(facts, false, only([businessA, businessB(5_000_000)]));
     expect(effects.size).toBe(0);
   });
 });

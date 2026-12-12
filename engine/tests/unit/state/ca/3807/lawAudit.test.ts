@@ -1,10 +1,10 @@
 /*
  * Law-audit regression tests for FTB 3807:
  * - 3807-F1: the 10-year carryover period: a sales/use tax credit with no extension is 0
- *   (decision 3807-1) and one with an extension is a gap; pre-2015 hiring credits and 2015
- *   hiring credits carrying past 2025 are gaps.
- * - 3807-F2: multiple LAMBRA businesses require separate FTB 3807 forms and separate
- *   apportionment and credit limitations.
+ *   (decision 3807-1); with an extension, and for a hiring credit from 2015 or earlier, the
+ *   stated parts say what ran out and what ends with 2025 (decision ca-1).
+ * - 3807-F2: more than one LAMBRA business: the count of businesses with a carryover; two or
+ *   more need separate forms (a gap).
  * - 3807-F3: locking test showing FTB 3807 line 3b and FTB 3805V line 9b2 compute together
  *   on Schedule CA (540).
  * - 3807-F10: a disregarded business entity (SMLLC) credit carryover is limited to
@@ -12,8 +12,8 @@
  * - 3807-F12: a pre-2008 LAMBRA NOL with no suspension extension is left out (decision
  *   3807-1) and one with an extension is a gap; mid-2001 designation-date guard for San
  *   Diego Naval Training Center and Tustin Legacy.
- * - 3807-F16: same-year NOL exclusivity guard when a positive LAMBRA NOL shares a loss
- *   year with a positive FTB 3805V, FTB 3805Z, or FTB 3809 NOL carryover.
+ * - 3807-F16: a LAMBRA NOL that shares its year of loss with an FTB 3805V, 3805Z or 3809 NOL
+ *   stays only when the taxpayer designated it a LAMBRA NOL (decision 3807-2).
  */
 
 import { describe, expect, it } from "vitest";
@@ -122,35 +122,34 @@ const unexpiredHiringFacts = (extra: Partial<Record<string, unknown>> = {}) =>
     ...extra,
   });
 
-describe("3807-F1: 10-year post-2014 LAMBRA credit carryover expiration guards", () => {
-  it("guards a sales or use tax credit carryover whose period a credit limitation extended", () => {
+const PARTS = (expired: number, endsIn2025: number) => ({ expired, endsIn2025 });
+
+describe("3807-F1: 10-year LAMBRA credit carryover periods by stated parts", () => {
+  it("asks the parts of a sales or use tax credit whose period a credit limitation extended", () => {
     const facts = unexpiredHiringFacts({
       [CA_LAMBRA_KEYS.hiringCreditCarryover]: 2_000,
       [CA_LAMBRA_KEYS.salesUseTaxCreditCarryover]: 9_000,
       [SALES_PERIOD_KEY]: true,
     });
-    const run = evaluate(facts, base.decisions, "3807-f1-sales-expired");
-    expect(run.isGap(f3807("0.line.1b_sales_use_tax_credit_carryover"))).toBe(true);
-    expect(run.reason(f3807("0.line.1b_sales_use_tax_credit_carryover"))).toMatch(/10 years/);
-    expect(run.isGap(f3807("0.line.1d_credit_elected_refundable"))).toBe(true);
-    expect(run.isGap(f3807("1.line.9b_sales_use_tax_credit_carryover_col_b"))).toBe(true);
-    expect(run.isGap(f3807("1.line.9b_sales_use_tax_credit_carryover_col_g"))).toBe(true);
-    expect(run.isGap("form-540.line.43_credit_amount")).toBe(true);
+    const run = evaluate(facts, base.decisions, "3807-f1-sales-asks-parts");
+    expect(run.missing).toContain(CA_LAMBRA_KEYS.salesUseTaxCreditPeriodParts);
+    expect(run.value(f3807("0.line.1b_sales_use_tax_credit_carryover"))).toBeUndefined();
+    expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
   });
 
-  it("guards a positive sales or use tax credit carryover even when LAMBRA income is a loss (line 7 = 0)", () => {
+  it("takes the part an extension kept: $4,000 ran out, $3,000 ends with 2025", () => {
     const facts = unexpiredHiringFacts({
-      [CA_LAMBRA_KEYS.businessIncome]: [
-        { line: "schedule_c", description: "shop", amount: -30_000 },
-      ],
-      [CA_LAMBRA_KEYS.hiringCreditCarryover]: 0,
-      [HIRING_ORIGINATION_YEAR_KEY]: null,
+      [CA_LAMBRA_KEYS.hiringCreditCarryover]: 2_000,
       [CA_LAMBRA_KEYS.salesUseTaxCreditCarryover]: 9_000,
       [SALES_PERIOD_KEY]: true,
+      [CA_LAMBRA_KEYS.salesUseTaxCreditPeriodParts]: PARTS(4_000, 3_000),
     });
-    const run = evaluate(facts, base.decisions, "3807-f1-sales-loss");
-    expect(run.isGap(f3807("1.line.9b_sales_use_tax_credit_carryover_col_g"))).toBe(true);
-    expect(run.reason(f3807("1.line.9b_sales_use_tax_credit_carryover_col_g"))).toMatch(/10 years/);
+    const run = evaluate(facts, base.decisions, "3807-f1-sales-parts");
+    expect(run.value(f3807("1.line.9b_sales_use_tax_credit_carryover_col_b"))).toBe(5_000);
+    // Line 7 is $6,095: the $2,000 hiring credit, then $4,095 of the sales or use tax credit.
+    expect(run.value(f3807("0.line.1b_sales_use_tax_credit_carryover"))).toBe(4_095);
+    // The $3,000 ending with 2025 is used first: $905 carries on.
+    expect(run.value(f3807("1.line.9b_sales_use_tax_credit_carryover_col_g"))).toBe(905);
   });
 
   it("asks for hiringCreditOriginationYear when hiring carryover > 0 and waits", () => {
@@ -169,44 +168,69 @@ describe("3807-F1: 10-year post-2014 LAMBRA credit carryover expiration guards",
     expect(pendingInputs(run.result).pendingFacts).not.toContain(HIRING_ORIGINATION_YEAR_KEY);
   });
 
-  it("guards a pre-2015 hiring credit carryover (2014) on Side 1, Schedule Z Part II, and Form 540", () => {
-    const facts = unexpiredHiringFacts({ [HIRING_ORIGINATION_YEAR_KEY]: 2014 });
+  it("asks the parts of a hiring credit from 2014 and leaves out the part that ran out", () => {
+    const waits = evaluate(
+      unexpiredHiringFacts({ [HIRING_ORIGINATION_YEAR_KEY]: 2014 }),
+      base.decisions,
+      "3807-f1-hiring-2014-asks",
+    );
+    expect(waits.missing).toContain(CA_LAMBRA_KEYS.hiringCreditPeriodParts);
+    expect(waits.value("form-540.line.43_credit_amount")).toBeUndefined();
+    const facts = unexpiredHiringFacts({
+      [HIRING_ORIGINATION_YEAR_KEY]: 2014,
+      [CA_LAMBRA_KEYS.hiringCreditPeriodParts]: PARTS(5_000, 2_000),
+    });
     const run = evaluate(facts, base.decisions, "3807-f1-hiring-2014");
-    expect(run.isGap(f3807("0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(run.reason(f3807("0.line.1a_hiring_credit_carryover"))).toMatch(/10/);
-    expect(run.isGap(f3807("0.line.1d_credit_elected_refundable"))).toBe(true);
-    expect(run.isGap(f3807("1.line.8b_hiring_credit_carryover_col_b"))).toBe(true);
-    expect(run.isGap(f3807("1.line.8b_hiring_credit_carryover_col_g"))).toBe(true);
-    expect(run.isGap("form-540.line.43_credit_amount")).toBe(true);
+    expect(run.value(f3807("1.line.8b_hiring_credit_carryover_col_b"))).toBe(6_000);
+    expect(run.value(f3807("0.line.1a_hiring_credit_carryover"))).toBe(6_000);
+    expect(run.value("form-540.line.43_credit_amount")).toBe(6_000);
+    expect(run.value(f3807("1.line.8b_hiring_credit_carryover_col_g"))).toBe(0);
   });
 
-  it("allows a 2015 hiring credit in 2025 but guards unused balance past 2025 on line 8B col. (g)", () => {
+  it("a 2015 hiring credit: the part ending with 2025 that 2025 does not use leaves column (g)", () => {
     const facts = unexpiredHiringFacts({
-      [CA_LAMBRA_KEYS.hiringCreditCarryover]: 11_000,
       [HIRING_ORIGINATION_YEAR_KEY]: 2015,
+      [CA_LAMBRA_KEYS.hiringCreditPeriodParts]: PARTS(0, 8_000),
     });
     const run = evaluate(facts, base.decisions, "3807-f1-hiring-2015-partial");
     expect(run.value(f3807("0.line.1a_hiring_credit_carryover"))).toBe(6_095);
     expect(run.value("form-540.line.43_credit_amount")).toBe(6_095);
-    expect(run.isGap(f3807("1.line.8b_hiring_credit_carryover_col_g"))).toBe(true);
-    expect(run.reason(f3807("1.line.8b_hiring_credit_carryover_col_g"))).toMatch(/2025/);
-  });
-
-  it("allows a 2015 hiring credit used in full with $0 on line 8B col. (g)", () => {
-    const facts = unexpiredHiringFacts({
-      [CA_LAMBRA_KEYS.hiringCreditCarryover]: 2_000,
-      [HIRING_ORIGINATION_YEAR_KEY]: 2015,
-    });
-    const run = evaluate(facts, base.decisions, "3807-f1-hiring-2015-full");
-    expect(run.value(f3807("0.line.1a_hiring_credit_carryover"))).toBe(2_000);
-    expect(run.value(f3807("1.line.8b_hiring_credit_carryover_col_g"))).toBe(0);
+    // $11,000 less $6,095 used less the $1,905 of 2015 credit left unused.
+    expect(run.value(f3807("1.line.8b_hiring_credit_carryover_col_g"))).toBe(3_000);
   });
 });
 
-describe("3807-F2: multiple LAMBRA businesses require separate FTB 3807 forms", () => {
-  it("returns an unsupported gap when multipleBusinesses is true on ca_lambra.business", () => {
+const COUNT_KEY = CA_LAMBRA_KEYS.businessesWithCarryover;
+
+describe("3807-F2: more than one LAMBRA business", () => {
+  it("asks how many businesses carry a credit or NOL, and the carryovers wait", () => {
     const facts = unexpiredHiringFacts({
       [CA_LAMBRA_KEYS.business]: { ...SHEMERIN_BUSINESS, multipleBusinesses: true },
+    });
+    const run = evaluate(facts, base.decisions, "3807-f2-asks-count");
+    expect(run.missing).toContain(COUNT_KEY);
+    expect(run.value(f3807("0.line.1a_hiring_credit_carryover"))).toBeUndefined();
+    expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
+  });
+
+  it("one business with a carryover: one form, figured as for a single business", () => {
+    const single = evaluate(unexpiredHiringFacts(), base.decisions, "3807-f2-single");
+    const facts = unexpiredHiringFacts({
+      [CA_LAMBRA_KEYS.business]: { ...SHEMERIN_BUSINESS, multipleBusinesses: true },
+      [COUNT_KEY]: 1,
+    });
+    const run = evaluate(facts, base.decisions, "3807-f2-count-1");
+    expect(run.missing).not.toContain(COUNT_KEY);
+    expect(run.value(f3807("0.line.1a_hiring_credit_carryover"))).toBe(6_095);
+    expect(run.value(f3807("0.line.1a_hiring_credit_carryover"))).toBe(
+      single.value(f3807("0.line.1a_hiring_credit_carryover")),
+    );
+  });
+
+  it("two businesses with carryovers: separate forms are a gap", () => {
+    const facts = unexpiredHiringFacts({
+      [CA_LAMBRA_KEYS.business]: { ...SHEMERIN_BUSINESS, multipleBusinesses: true },
+      [COUNT_KEY]: 2,
     });
     const run = evaluate(facts, base.decisions, "3807-f2-flag-credits");
     expect(run.isGap(f3807("0.line.1a_hiring_credit_carryover"))).toBe(true);
@@ -220,7 +244,7 @@ describe("3807-F2: multiple LAMBRA businesses require separate FTB 3807 forms", 
     expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
   });
 
-  it("returns an unsupported gap when multiple ca_lambra.business facts are present", () => {
+  it("detects a second ca_lambra.business fact and asks the count", () => {
     const secondBusiness: CaLambraBusinessFactValue = {
       businessName: "Harbor Marine Works",
       businessAddress: "100 Pier Ave, Vallejo, CA 94592",
@@ -228,28 +252,28 @@ describe("3807-F2: multiple LAMBRA businesses require separate FTB 3807 forms", 
       operatesBusiness: false,
     };
     // Keyed second business survives evaluateScenario's supersede-by-key step.
-    const facts = [
-      ...unexpiredHiringFacts(),
-      row(
-        `${CA_LAMBRA_KEYS.business}.mare-island`,
-        secondBusiness,
-        base.userId,
-        base.taxYear,
-        "f-second-lambra",
-      ),
-    ];
-    const run = evaluate(facts, base.decisions, "3807-f2-two-facts");
-    expect(run.isGap(f3807("0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(run.reason(f3807("0.line.1a_hiring_credit_carryover"))).toMatch(
+    const second = row(
+      `${CA_LAMBRA_KEYS.business}.mare-island`,
+      secondBusiness,
+      base.userId,
+      base.taxYear,
+      "f-second-lambra",
+    );
+    const run = evaluate([...unexpiredHiringFacts(), second], base.decisions, "3807-f2-two-facts");
+    expect(run.missing).toContain(COUNT_KEY);
+    const two = evaluate(
+      [...unexpiredHiringFacts({ [COUNT_KEY]: 2 }), second],
+      base.decisions,
+      "3807-f2-two-facts-two",
+    );
+    expect(two.reason(f3807("0.line.1a_hiring_credit_carryover"))).toMatch(
       /separate form FTB 3807/i,
     );
-    expect(run.isGap("schedule-p.2.part3.6_credit_amount_col_a")).toBe(true);
-    expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
 
     // Direct resolve3807Info call also detects duplicate ca_lambra.business rows.
     const duplicateInputs = makeResolverInputs({
       facts: [
-        ...unexpiredHiringFacts(),
+        ...unexpiredHiringFacts({ [COUNT_KEY]: 2 }),
         row(CA_LAMBRA_KEYS.business, secondBusiness, base.userId, base.taxYear, "f-dup-lambra"),
       ],
       decisions: base.decisions,
@@ -257,9 +281,12 @@ describe("3807-F2: multiple LAMBRA businesses require separate FTB 3807 forms", 
     expect(resolve3807Info(duplicateInputs).lambraMultipleBusinesses).toBe(true);
   });
 
-  it("propagates the multiple-businesses gap to Part III and Schedule CA line 9b3 on an NOL return", () => {
+  it("propagates the separate-forms gap to Part III and Schedule CA line 9b3 on an NOL return", () => {
     const facts = withFacts(
-      { [CA_LAMBRA_KEYS.business]: { ...TARNA_BUSINESS, multipleBusinesses: true } },
+      {
+        [CA_LAMBRA_KEYS.business]: { ...TARNA_BUSINESS, multipleBusinesses: true },
+        [COUNT_KEY]: 2,
+      },
       tarnaScenario.facts,
       tarnaScenario.userId,
       tarnaScenario.taxYear,
@@ -424,26 +451,44 @@ describe("3807-F12: pre-2008 15-year LAMBRA NOL carryover expiration and mid-200
   });
 });
 
-describe("3807-F16: same-year NOL exclusivity guard", () => {
-  it("guards when a positive LAMBRA NOL shares a loss year with a positive FTB 3805V NOL", () => {
+/* Tarna's LAMBRA NOL rows, the 2011 row with its designation (decision 3807-2). */
+const tarnaNolsDesignated = (designatedLambraNol: boolean) => [
+  { yearOfLoss: 2012, carryover: 50_000 },
+  { yearOfLoss: 2011, carryover: 20_000, designatedLambraNol },
+];
+
+describe("3807-F16: a LAMBRA NOL that shares its year with another NOL (decision 3807-2)", () => {
+  const otherNols: Array<[string, string, unknown]> = [
+    [
+      "FTB 3805V",
+      CA_NOL_KEYS.priorYearCarryovers,
+      [{ yearOfLoss: 2011, type: "GEN", initialLoss: 20_000, carryoverFrom2024: 20_000 }],
+    ],
+    ["FTB 3805Z", CA_ENTERPRISE_ZONE_KEYS.nolCarryovers, [{ yearOfLoss: 2011, amount: 6_000 }]],
+    ["FTB 3809", CA_TTA_KEYS.nolCarryovers, { rows: [{ lossYear: 2011, carryover: 9_000 }] }],
+  ];
+
+  for (const [form, key, value] of otherNols) {
+    it(`asks the designation of the shared year with a ${form} NOL, and line 3b waits`, () => {
+      const other = row(key, value, tarnaScenario.userId, tarnaScenario.taxYear);
+      const run = evaluate(
+        [...tarnaScenario.facts, other],
+        tarnaScenario.decisions,
+        `3807-f16-${key}`,
+      );
+      expect(run.missing).toContain(CA_LAMBRA_KEYS.nolCarryovers);
+      expect(run.value(f3807("0.line.3b_nol_deduction_current_year"))).toBeUndefined();
+    });
+  }
+
+  it("designated a LAMBRA NOL: the 2011 row stays, line 3b $54,000 as before", () => {
     const facts = [
-      ...tarnaScenario.facts,
-      row(
-        CA_NOL_KEYS.priorYearCarryovers,
-        [{ yearOfLoss: 2011, type: "GEN", initialLoss: 20_000, carryoverFrom2024: 20_000 }],
+      ...withFacts(
+        { [CA_LAMBRA_KEYS.nolCarryovers]: tarnaNolsDesignated(true) },
+        tarnaScenario.facts,
         tarnaScenario.userId,
         tarnaScenario.taxYear,
       ),
-    ];
-    const run = evaluate(facts, tarnaScenario.decisions, "3807-f16-3805v");
-    expect(run.isGap(f3807("0.line.3b_nol_deduction_current_year"))).toBe(true);
-    expect(run.reason(f3807("0.line.3b_nol_deduction_current_year"))).toMatch(/17276\.7|same/i);
-    expect(run.isGap("schedule-ca.2.line.b9b3_subtractions")).toBe(true);
-  });
-
-  it("guards when a positive LAMBRA NOL shares a loss year with a positive FTB 3805Z EZ NOL", () => {
-    const facts = [
-      ...tarnaScenario.facts,
       row(
         CA_ENTERPRISE_ZONE_KEYS.nolCarryovers,
         [{ yearOfLoss: 2011, amount: 6_000 }],
@@ -451,14 +496,19 @@ describe("3807-F16: same-year NOL exclusivity guard", () => {
         tarnaScenario.taxYear,
       ),
     ];
-    const run = evaluate(facts, tarnaScenario.decisions, "3807-f16-3805z");
-    expect(run.isGap(f3807("0.line.3b_nol_deduction_current_year"))).toBe(true);
-    expect(run.reason(f3807("0.line.3b_nol_deduction_current_year"))).toMatch(/17276\.7|same/i);
+    const run = evaluate(facts, tarnaScenario.decisions, "3807-f16-lambra");
+    expect(run.missing).not.toContain(CA_LAMBRA_KEYS.nolCarryovers);
+    expect(run.value(f3807("0.line.3b_nol_deduction_current_year"))).toBe(54_000);
   });
 
-  it("guards when a positive LAMBRA NOL shares a loss year with a positive FTB 3809 TTA NOL", () => {
+  it("designated another category: the 2011 row is left out, line 3b $50,000", () => {
     const facts = [
-      ...tarnaScenario.facts,
+      ...withFacts(
+        { [CA_LAMBRA_KEYS.nolCarryovers]: tarnaNolsDesignated(false) },
+        tarnaScenario.facts,
+        tarnaScenario.userId,
+        tarnaScenario.taxYear,
+      ),
       row(
         CA_TTA_KEYS.nolCarryovers,
         { rows: [{ lossYear: 2011, carryover: 9_000 }] },
@@ -466,9 +516,9 @@ describe("3807-F16: same-year NOL exclusivity guard", () => {
         tarnaScenario.taxYear,
       ),
     ];
-    const run = evaluate(facts, tarnaScenario.decisions, "3807-f16-3809");
-    expect(run.isGap(f3807("0.line.3b_nol_deduction_current_year"))).toBe(true);
-    expect(run.reason(f3807("0.line.3b_nol_deduction_current_year"))).toMatch(/17276\.7|same/i);
+    const run = evaluate(facts, tarnaScenario.decisions, "3807-f16-other");
+    expect(run.value(f3807("0.line.3a_nol_carryover_prior_years"))).toBe(50_000);
+    expect(run.value(f3807("0.line.3b_nol_deduction_current_year"))).toBe(50_000);
   });
 });
 

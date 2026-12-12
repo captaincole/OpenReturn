@@ -37,10 +37,10 @@ import { assumedNone, unsupported } from "../../../types.js";
 import type { Form3504FilingInfo } from "../3504/filingInfo.js";
 import type { TribalExemptAmounts } from "../3504/lines.js";
 import { isUnsupportedResult } from "../3801/context.js";
+import { CALIFORNIA_CONSERVATION_LIMIT_RATE } from "./californiaGiftLimits.js";
 import { LINE_8Z_ADDITIONS_GAP, LINE_8Z_SUBTRACTIONS_GAP } from "./childIncome.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { LINE_29_FEDERAL_AGI_THRESHOLD } from "./itemizedWorksheet.js";
-import { CALIFORNIA_CONSERVATION_LIMIT_RATE } from "./naturalHeritage.js";
 import { line4ColumnCWithFloor, MEDICAL_FLOOR_RATE } from "./partIIStated.js";
 import type { ScheduleCa } from "./types.js";
 

@@ -24,7 +24,11 @@ import { dependentStandardDeduction } from "../540/lines.js";
 
 /* The stated answers that change the deduction (facts/kinds/caDependentOfAnother.ts, caSeparateReturnSpouse.ts). */
 export type DeductionAnswers =
-  Pick<Form540Answers, "claimableTaxpayer" | "claimableSpouse" | "spouseItemizes"> | undefined;
+  | Pick<
+      Form540Answers,
+      "claimableTaxpayer" | "claimableSpouse" | "claimableWaits" | "spouseItemizes"
+    >
+  | undefined;
 
 /* A form accessor read by field id across forms. */
 type CrossFormRead = { readonly [fieldId: string]: unknown };
@@ -59,12 +63,16 @@ export const spouseItemizesSeparately = (
   answers: DeductionAnswers,
 ): boolean => status === "married_filing_separately" && answers?.spouseItemizes === true;
 
-/* The chart's standard deduction, or the Worksheet for Dependents' when someone can claim the filer. */
+/*
+ * The chart's standard deduction, or the Worksheet for Dependents' when someone
+ * can claim the filer. Waits while line 6's answer waits (claimable-1).
+ */
 export function californiaStandardDeduction(
   form: CrossFormRead,
   status: FilingStatus,
   answers: DeductionAnswers,
 ): number | undefined {
+  if (answers?.claimableWaits === true) return undefined;
   return claimableAsDependent(status, answers)
     ? dependentStandardDeduction(californiaEarnedIncome(form), status)
     : lookupStandardDeduction("state-ca", 2025, status);

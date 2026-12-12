@@ -15,12 +15,8 @@ import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { ratioText } from "../schedule-s/lines.js";
-import {
-  HIRING_CREDIT_EXPIRES_AFTER_2025,
-  hiringOriginationYearWaits,
-  ttaCreditGap,
-  ttaCreditUsed,
-} from "./creditUsed.js";
+import { lostAfter2025 } from "../zoneCarryoverPeriods.js";
+import { ttaCreditGap, ttaCreditUsed } from "./creditUsed.js";
 import {
   creditCarryovers,
   nolWorksheet,
@@ -30,7 +26,6 @@ import {
   type Info,
 } from "./figures.js";
 import {
-  FIRST_UNEXPIRED_HIRING_YEAR,
   line1c,
   scheduleZPartII,
   type ScheduleZPartI,
@@ -82,18 +77,29 @@ const partI =
     return pick(lines);
   };
 
-/* Schedule Z Part II from Part I line 7 and the credit used, its gap, or undefined. */
+/*
+ * Schedule Z Part II from Part I line 7 and the credit used, its gap, or
+ * undefined. Column (g) of each line also leaves out the part of its
+ * carryover whose period ends with 2025 and that 2025 does not use (decision
+ * ca-1; zoneCarryoverPeriods.ts, lostAfter2025).
+ */
 function partIILines(form: Form, info: Info): ScheduleZPartII | Unsupported | undefined {
   const lines = scheduleZ(form, info);
   if (lines === undefined || isGap(lines)) return lines;
-  if (hiringOriginationYearWaits(info)) return undefined;
   const gap = ttaCreditGap(info);
   if (gap !== undefined) return gap;
   const used = ttaCreditUsed((fieldId) => form[fieldId], info);
   const carryovers = creditCarryovers(info);
   if (used === undefined || isGap(used)) return used;
   if (carryovers === undefined) return undefined;
-  return scheduleZPartII(lines.line7, carryovers.hiring, carryovers.sales, used);
+  const partII = scheduleZPartII(lines.line7, carryovers.hiring, carryovers.sales, used);
+  return {
+    ...partII,
+    line8bColG:
+      partII.line8bColG - lostAfter2025(info.tta?.hiringEndsIn2025 ?? 0, partII.line8bColE),
+    line9bColG:
+      partII.line9bColG - lostAfter2025(info.tta?.salesEndsIn2025 ?? 0, partII.line9bColE),
+  };
 }
 
 const partII =
@@ -121,17 +127,7 @@ const scheduleZBindings: Bindings = {
   "1.line.8b_hiring_credit_carryover_col_c": () => undefined,
   "1.line.8b_hiring_credit_carryover_col_d": partII((lines) => lines.line8bColD),
   "1.line.8b_hiring_credit_carryover_col_e": partII((lines) => lines.line8bColE),
-  "1.line.8b_hiring_credit_carryover_col_g": (form, info) => {
-    const lines = partIILines(form, info);
-    if (lines === undefined || isGap(lines)) return lines;
-    if (
-      lines.line8bColG > 0 &&
-      info.tta?.hiringCreditOriginationYear === FIRST_UNEXPIRED_HIRING_YEAR
-    ) {
-      return HIRING_CREDIT_EXPIRES_AFTER_2025;
-    }
-    return lines.line8bColG;
-  },
+  "1.line.8b_hiring_credit_carryover_col_g": partII((lines) => lines.line8bColG),
   "1.line.9a_sales_use_tax_credit_carryover_col_e": partII((lines) => lines.line9aColE),
   "1.line.9a_sales_use_tax_credit_carryover_col_f": partII((lines) => lines.line9aColF),
   "1.line.9b_sales_use_tax_credit_carryover_col_b": partII((lines) => lines.line9bColB),

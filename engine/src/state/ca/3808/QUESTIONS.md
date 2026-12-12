@@ -46,19 +46,17 @@ folder's `DECISIONS.md`.
 
 ## Should we do this now
 
-3. **Carryover periods are guarded.** The carryover fact holds one total with no
-   year of origin. A part from 2014 or earlier ran out by 2024 (unless
-   extended by prior $5,000,000 limitation years), and a part from 2015
-   expires after 2025; parts from 2016 or 2017 can still be carried to 2026
-   (above). An optional boolean (`ca_mea.carryover_pre_2016`) flags a carryover
-   that includes a credit generated before January 1, 2016, returning an
-   unsupported gap in `hiringCarryoverOf` (`figures.ts`). The shared answer on
-   earlier credit limitations (`prior_year.ca_business_credit_limitation_denied`)
-   does not settle it: with no extension, a part from 2014 or earlier has run
-   out and a part from 2015 is used in 2025 but not carried past it, and the
-   carryover is one total, so the engine would need the amount from each of
-   those years. Absent the flag, the engine takes the carryover as last year's
-   line 6B column (g) states it.
+3. **Carryover periods.** Done (`3808-F1`). The carryover fact holds one
+   total with no year of origin. A part from 2014 or earlier ran out by 2024
+   (unless extended by prior $5,000,000 limitation years), and a part from
+   2015 expires after 2025; parts from 2016 or 2017 can still be carried to
+   2026. An optional boolean (`ca_mea.carryover_pre_2016`) flags a carryover
+   that includes a credit generated before January 1, 2016; it asks the parts
+   that ran out and that end with 2025
+   (`prior_year.ca_mea_hiring_credit_period_parts`, decision ca-1). Line 6B
+   column (b) leaves out the part that ran out, and column (g) the part ending
+   with 2025 that 2025 does not use. Absent the flag, the engine takes the
+   carryover as last year's line 6B column (g) states it.
 4. **Line 1b is blank, not 0, below $5,000,000.** "If you make this election
    on form FTB 3870, enter the amount of credit that would have otherwise been
    available to reduce tax in this tax year but for the $5,000,000 credit

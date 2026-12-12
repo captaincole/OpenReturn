@@ -15,6 +15,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { saleAmounts } from "../4797/saleAmount.js";
 import { form8582K1Activities, hasPassiveDeductions } from "../passThrough/form8582Rows.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
 import { limitContextOf } from "../passThrough/receipts.js";
@@ -115,7 +116,9 @@ function hasDeductions(property: RentalFactValue): boolean {
 /*
  * irs-8582-inst-2025::sec::who-must-file::b01: Form 8582 is filed by anyone with
  * passive activity deductions, including prior-year unallowed losses. The fallback
- * files it for any passive property with expenses or a prior-year loss. The
+ * files it for any passive property with expenses, a prior-year loss, or a loss
+ * on Form 4797 from a sale the property names (figured from the sale facts,
+ * 4797/saleAmount.ts). The
  * exception (rental real estate with active participation only, a loss of $25,000
  * or less, MAGI of $100,000 or less, ...) is not modeled: when it applies, the form
  * allows the whole loss (Part II), so filing it changes no amount.
@@ -134,10 +137,20 @@ export function resolve8582Info(inputs: ResolverInputs): Form8582FilingInfo {
     passive: isPassiveActivity(property.value, realEstateProfessional),
   }));
   const open = passive.filter((property) => property.passive === undefined);
+  const rentalSales = readBusinessPropertySaleFacts(inputs.facts).sales.filter(
+    (sale) => sale.value.rentalId !== undefined,
+  );
   const linkedSaleKeys = new Set(
-    readBusinessPropertySaleFacts(inputs.facts).sales.flatMap((sale) =>
-      sale.value.rentalId === undefined ? [] : [makeRentalFactKey(sale.value.rentalId)],
-    ),
+    rentalSales.map((sale) => makeRentalFactKey(sale.value.rentalId ?? "")),
+  );
+  // A loss on Form 4797 is a passive activity deduction (who-must-file::b01; 4797-F3).
+  const amounts = saleAmounts(inputs.facts);
+  const saleLossKeys = new Set(
+    rentalSales.flatMap((sale) => {
+      const amount = amounts.get(sale.key);
+      const loss = amount !== undefined && "gainOrLoss" in amount && amount.gainOrLoss < 0;
+      return loss ? [makeRentalFactKey(sale.value.rentalId ?? "")] : [];
+    }),
   );
   // A completely disposed rental with no Form 4797 sale and a net loss stays off Form 8582 (IRC § 469(g)(1)).
   const offFormDisposedLoss = (key: string, value: RentalFactValue) => {
@@ -149,7 +162,7 @@ export function resolve8582Info(inputs: ResolverInputs): Form8582FilingInfo {
   const filing = passive.filter(
     (property) =>
       property.passive &&
-      hasDeductions(property.value) &&
+      (hasDeductions(property.value) || saleLossKeys.has(property.key)) &&
       !offFormSelfRental(property.value) &&
       !offFormDisposedLoss(property.key, property.value),
   );

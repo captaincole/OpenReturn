@@ -115,10 +115,8 @@ describe("FTB 3809 who files", () => {
     });
     const salesRun = evaluate(sales);
     expect(salesRun.files("form-3809")).toBe(true);
-    // Its 10 years from 2014, extended by years the engine does not know (::targeted-tax-area-tta-credits-carryover-period::b01): a gap.
-    expect(isGap(salesRun.field("form-3809", "0.line.1b_sales_use_tax_credit_carryover"))).toBe(
-      true,
-    );
+    // Its 10 years from 2014, extended: the parts that ran out and that end with 2025 are asked (decision ca-1).
+    expect(salesRun.missing).toContain(CA_TTA_KEYS.salesUseTaxCreditPeriodParts);
     const nol = withTta({ [CA_TTA_KEYS.hiringCreditCarryover]: 0 });
     const run = evaluate(nol);
     expect(run.files("form-3809")).toBe(true);
@@ -263,18 +261,19 @@ describe("FTB 3809 gaps", () => {
     expect(run.value("schedule-ca", "2.line.b10_subtractions")).toBe(38000);
   });
 
-  it("a sales or use tax credit carryover with an extended period: a gap that reaches Form 540", () => {
+  it("a sales or use tax credit carryover with an extended period: the stated parts (decision ca-1)", () => {
     const run = evaluate(
       withTta({
         [CA_TTA_KEYS.salesUseTaxCreditCarryover]: 16000,
         [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]: true,
+        [CA_TTA_KEYS.salesUseTaxCreditPeriodParts]: { expired: 10000, endsIn2025: 4000 },
       }),
     );
-    const line1b = run.field("form-3809", "0.line.1b_sales_use_tax_credit_carryover");
-    expect(reasonOf(line1b)).toMatch(/10 years from 2014/);
-    expect(isGap(run.field("form-3809", "0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
-    // Schedule Z Part I, the limit, and the NOL deduction do not depend on it.
+    // $16,000 less the $10,000 that ran out.
+    expect(run.scheduleZ("9b_sales_use_tax_credit_carryover_col_b")).toBe(6000);
+    // Line 7 is $12,435: the $2,500 hiring credit first, then all $6,000.
+    expect(run.side1("line.1b_sales_use_tax_credit_carryover")).toBe(6000);
+    expect(run.scheduleZ("9b_sales_use_tax_credit_carryover_col_g")).toBe(0);
     expect(run.scheduleZ("7_tta_business_income_limitation")).toBe(12435);
     expect(run.side1("line.3b_nol_deduction_current_year")).toBe(23000);
   });

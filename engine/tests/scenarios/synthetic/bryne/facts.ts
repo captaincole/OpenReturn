@@ -8,6 +8,7 @@
  */
 
 import {
+  attachmentFactKey,
   makeForeignPartnershipFactKey,
   makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipSchedulePKey,
@@ -323,5 +324,16 @@ export const bryneFacts: TaxFactRow[] = [
     makePartnershipCapitalGainsFactKey("montebrisa"),
     montebrisaCapitalGains,
     "Montebrisa Vineyards' 2025 capital gain/loss totals for Schedule D (Form 1065).",
+  ),
+  /*
+   * Montebrisa has items of international tax relevance and files Form 1065,
+   * so Bryne attaches its Schedules K-2 and K-3 (Form 1065) in place of Form
+   * 8865's (federal/8865/requiredAttachments.ts). The fact names the stored copy.
+   */
+  fact(
+    "foreign",
+    attachmentFactKey("8865.form-1065-schedules-k2-k3", "montebrisa"),
+    { documentId: "bryne-montebrisa-k2-k3" },
+    "Uploaded: Montebrisa Vineyards' 2025 Schedules K-2 and K-3 (Form 1065).",
   ),
 ];

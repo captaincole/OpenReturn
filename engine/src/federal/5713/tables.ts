@@ -24,9 +24,6 @@ import {
   type RowActivity,
 } from "./lines.js";
 
-const CONTROLLED_CORP_BOYCOTT_PRESUMPTION =
-  "Line 7e reports that a section 304(c)-controlled corporation outside this report participated in or cooperated with an international boycott, which is presumed to be participation or cooperation by the controlling person under IRC § 999(e)(1); the engine has no fact for whether the presumption was rebutted or for that corporation's boycott operations.";
-
 const ROW_LETTERS = "abcdefghijklmnop".split("");
 
 /* The face of lines 8, 9, 10 (irs-5713-face-2025::sec::face-part-i::b01, b02) and 13b (face-part-ii::b02). */
@@ -121,13 +118,24 @@ export function partIBindings(): Record<string, Rule> {
   out["2.part1.11_requested_to_participate"] = reported((report) =>
     yesNo("11", anyRequest(report.line13bRows)),
   );
-  out["2.part1.12_participated_in_boycott"] = reported((report) => {
-    if (anyAgreement(report.line13bRows)) return true;
-    if (controlledCorporationCooperated(report.value)) {
-      return unsupported(CONTROLLED_CORP_BOYCOTT_PRESUMPTION);
-    }
-    return yesNo("12", false);
-  });
+  /*
+   * DECISION (2026-12-11, by the author, 5713-2): line 12 is Yes when line 7e
+   * says a corporation the filer controls took part in a boycott, with no
+   * agreement of the filer's own. The statute: "participation in or
+   * cooperation with an international boycott by such corporation shall be
+   * presumed to be such participation or cooperation by such person"
+   * (usc-26-2025::sec::s999::e). The form asks only "did that corporation
+   * participate in or cooperate with an international boycott"
+   * (irs-5713-face-2025::sec::face-header::b04) and gives no line or statement
+   * to rebut the presumption. The engine applies the presumption and records
+   * no rebuttal, so the filer loses the same benefits as with an agreement of
+   * the filer's own (participatesInBoycott, facts/kinds/internationalBoycott.ts).
+   */
+  out["2.part1.12_participated_in_boycott"] = reported((report) =>
+    anyAgreement(report.line13bRows) || controlledCorporationCooperated(report.value)
+      ? true
+      : yesNo("12", false),
+  );
   return out;
 }
 

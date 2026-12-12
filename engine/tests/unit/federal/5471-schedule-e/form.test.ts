@@ -283,7 +283,7 @@ describe("category code validation and non-PTEP income-group guards (5471-schedu
   });
 });
 
-describe("CFC-owned Form 8858 Schedule J tax cross-check (5471-schedule-e-F11)", () => {
+describe("a CFC-owned entity's Form 8858 Schedule J taxes on Schedule E (question-3a::b01; 5471-schedule-e-F11)", () => {
   const fdeFact = (overrides: Partial<ForeignDisregardedEntityFactValue> = {}): TaxFactRow => ({
     ...base.facts[0]!,
     id: "f-fde-kestrel-sub",
@@ -323,13 +323,61 @@ describe("CFC-owned Form 8858 Schedule J tax cross-check (5471-schedule-e-F11)",
     } satisfies ForeignDisregardedEntityFactValue,
   });
 
-  it("guards Schedule E Part I line 5 when a CFC-owned Form 8858 has Schedule J taxes missing from Schedule E directTaxes", () => {
-    const facts = [...base.facts, fdeFact()];
-    const { box } = evaluate(facts);
-    expect(isGap(box(0, "0.part1_section1.5_col_l"))).toBe(true);
+  const withScheduleEColumns = fdeFact({
+    incomeTaxes: [
+      {
+        country: "DE",
+        foreignTaxYearEnd: "2025-12-31",
+        currency: "EUR",
+        amount: 10000,
+        category: "general",
+        form5471ScheduleE: { incomeSubjectToTax: 40000, group: "tested" },
+      },
+    ],
   });
 
-  it("does not guard when the CFC-owned FDE is already accounted for in Schedule E directTaxes", () => {
+  it("a Schedule J tax without its Schedule E columns: Schedule E waits for the entity's answers", () => {
+    const { box, missing } = evaluate([...base.facts, fdeFact()]);
+    expect(missing).toContain(makeForeignDisregardedEntityFactKey("kestrel-gmbh"));
+    expect(box(0, "0.part1_section1.5_col_l")).toBeUndefined();
+  });
+
+  it("with its columns, the entity's tax is a GEN row under the entity's name, and line 5 adds it", () => {
+    const before = evaluate(base.facts).box(0, "0.part1_section1.5_col_l") as number;
+    const { box, missing } = evaluate([...base.facts, withScheduleEColumns]);
+    expect(missing).toEqual([]);
+    expect(box(0, "0.header.a_separate_category_code")).toBe("GEN");
+    const rows = [1, 2, 3, 4].map((row) => box(0, `0.part1_section1.${row}_col_a`));
+    const at = rows.indexOf("Kestrel Sub GmbH, Hamburg, Germany") + 1;
+    expect(at).toBeGreaterThan(0);
+    expect(box(0, `0.part1_section1.${at}_col_b`)).toBe("KESTRELSUB2025");
+    expect(box(0, `0.part1_section1.${at}_col_g`)).toBe(40000);
+    expect(box(0, `0.part1_section1.${at}_col_j`)).toBe(10000);
+    // EUR 10,000 at the 2025 average rate of 0.8860 = $11,287.
+    expect(box(0, `0.part1_section1.${at}_col_l`)).toBe(11287);
+    expect(box(0, "0.part1_section1.5_col_l")).toBe(before + 11287);
+  });
+
+  it("an entity tax on Schedule J at a payment-date rate waits for the Schedule E exception", () => {
+    const spot = fdeFact({
+      incomeTaxes: [
+        {
+          country: "DE",
+          foreignTaxYearEnd: "2025-12-31",
+          currency: "EUR",
+          amount: 10000,
+          category: "general",
+          paidOnForSpotRate: "2024-12-16",
+          form5471ScheduleE: { incomeSubjectToTax: 40000, group: "tested" },
+        },
+      ],
+    });
+    expect(evaluate([...base.facts, spot]).missing).toContain(
+      makeForeignDisregardedEntityFactKey("kestrel-gmbh"),
+    );
+  });
+
+  it("an entity the filer lists as a payor by hand adds no second row", () => {
     const withFdeRow: ForeignCorporationScheduleEValue = {
       ...answers,
       categories: [
@@ -352,8 +400,9 @@ describe("CFC-owned Form 8858 Schedule J tax cross-check (5471-schedule-e-F11)",
         ...answers.categories.slice(1),
       ],
     };
-    const facts = [...factsWith({}, withFdeRow), fdeFact()];
-    const { box } = evaluate(facts);
-    expect(isGap(box(0, "0.part1_section1.5_col_l"))).toBe(false);
+    const handOnly = evaluate(factsWith({}, withFdeRow)).box(0, "0.part1_section1.5_col_l");
+    const { box, missing } = evaluate([...factsWith({}, withFdeRow), withScheduleEColumns]);
+    expect(missing).toEqual([]);
+    expect(box(0, "0.part1_section1.5_col_l")).toBe(handOnly);
   });
 });

@@ -151,6 +151,17 @@ export interface BusinessPropertySaleFactValue {
   /* A rental property's sale: the rental (rental.ts propertyId). Never with a business's id. */
   rentalId?: string;
   /*
+   * Real property (section_1250 or land) whose business names a home office:
+   * true when the property is the part of the taxpayer's home used for the
+   * business (an office in a separate building on the home's lot). The home
+   * office's gross income limit adds the gain "derived from the business use of
+   * your home" and takes off the business's other losses
+   * (irs-1040sc-inst-2025::sec::line-1-2::b01, lines B and D;
+   * federal/schedule-c/homeOfficeSales.ts). Absent: not answered; the engine
+   * asks only for such a sale.
+   */
+  partOfHome?: boolean;
+  /*
    * California Schedule D-1 (ca-540-sched-d1-inst-2025). Each California amount
    * is the federal amount unless the field says otherwise, as in depreciation.ts.
    * The basis "may have been required to reduce ... for California purposes"
@@ -273,6 +284,7 @@ function isSale(value: unknown): value is BusinessPropertySaleFactValue {
       fields.partialDisposition === "elective" ||
       fields.partialDisposition === "required") &&
     (fields.abandoned === undefined || typeof fields.abandoned === "boolean") &&
+    (fields.partOfHome === undefined || typeof fields.partOfHome === "boolean") &&
     (fields.animal === undefined || LIVESTOCK_KINDS.includes(fields.animal as string)) &&
     (fields.form1099SKey === undefined || typeof fields.form1099SKey === "string") &&
     isOptionalText(fields.businessId) &&

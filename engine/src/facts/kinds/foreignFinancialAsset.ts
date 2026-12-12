@@ -65,6 +65,18 @@ export interface ForeignAddress {
 export interface AssetInForeignCurrency {
   /* ISO 4217: the currency the account is kept in, or the asset is denominated in. */
   code: string;
+  /*
+   * Asked for an asset of a person who died before December 31: the exchange
+   * rate on the date of death, the last day of that person's tax year (26 CFR
+   * 1.6038D-5(c)(4), 1.443-1(a)(2)), in units of the currency per U.S. dollar.
+   * treasury: true for the U.S. Treasury Bureau of the Fiscal Service rate;
+   * false for another publicly available rate (the Federal Reserve H.10 rate
+   * for that day), whose source is printed on line 25 or 34 column (c)
+   * (irs-8938-inst-2025::sec::foreign-currency-conversion::b01).
+   */
+  dateOfDeathRate?: { unitsPerDollar: number; treasury: boolean; source?: string };
+  /* Never stated: the date of death that ends the owner's tax year (federal/8938/resolveInfo.ts sets it). */
+  diedOn?: string;
 }
 
 /* Line 35: the asset is stock of, or an interest in, a foreign entity. */

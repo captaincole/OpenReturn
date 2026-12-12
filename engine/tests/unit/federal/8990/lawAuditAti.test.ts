@@ -89,43 +89,130 @@ const changed =
   (fact: TaxFactRow): TaxFactRow =>
     fact.key === key ? { ...fact, value: change(fact.value as never) } : fact;
 
+/* A holding's Form 8990 answers, the other answers kept. */
+const withSection163j =
+  (key: string, answers: Record<string, number>) =>
+  (fact: TaxFactRow): TaxFactRow =>
+    fact.key === key
+      ? {
+          ...fact,
+          value: {
+            ...(fact.value as K1HoldingFactValue),
+            section163j: { ...(fact.value as K1HoldingFactValue).section163j, ...answers },
+          },
+        }
+      : fact;
+
+const JUNIPER_HOLDING = makeK1HoldingFactKey("juniper-haulage");
+const MESQUITE_HOLDING = makeK1HoldingFactKey("mesquite-storage");
+
 describe("8990-F21: a partner's section 743(b) items", () => {
   // line-6::b02: the partner takes the section 743(b) items into account, on line 13 or line 20.
-  it("make line 22 a named gap", () => {
-    const facts = baseFacts.map(
-      changed(JUNIPER_K1_KEY, (k1: PartnershipK1FactValue) => ({
-        ...k1,
-        boxes: [...k1.boxes, { box: "13", code: "V", amount: 50_000 }],
-      })),
+  const adjusted = baseFacts.map(
+    changed(JUNIPER_K1_KEY, (k1: PartnershipK1FactValue) => ({
+      ...k1,
+      boxes: [
+        ...k1.boxes,
+        { box: "11", code: "F", amount: 20_000 },
+        { box: "13", code: "V", amount: 50_000 },
+      ],
+    })),
+  );
+
+  it("waits for the partnership statement's depreciation, and asks for it", () => {
+    const { value, missing } = evaluate(adjusted);
+    expect(value("form-8990", LINE[22])).toBeUndefined();
+    expect(missing("form-8990")).toContain(JUNIPER_HOLDING);
+  });
+
+  // who-must-file::b18: 2025 ATI adds depreciation back, so only the rest of the positive adjustment moves line 22.
+  it("adds the positive adjustment less its depreciation to line 22 and line 13", () => {
+    const facts = adjusted.map(
+      withSection163j(JUNIPER_HOLDING, {
+        section743bPositiveDepreciation: 5_000,
+        section743bNegativeDepreciation: 50_000,
+      }),
     );
-    expect(evaluate(facts).gap("form-8990", LINE[22])).toContain("743(b)");
+    const { value } = evaluate(facts);
+    expect(value("form-8990", LINE[22])).toBe(baseLine22() + 15_000);
+    expect(value("form-8990", LINE[13])).toBe(15_000);
+  });
+
+  it("keeps a negative adjustment that is not depreciation a named gap", () => {
+    const facts = adjusted.map(
+      withSection163j(JUNIPER_HOLDING, {
+        section743bPositiveDepreciation: 20_000,
+        section743bNegativeDepreciation: 30_000,
+      }),
+    );
+    expect(evaluate(facts).gap("form-8990", LINE[22])).toContain("$20000");
   });
 });
 
 describe("8990-F5: a partnership interest disposed of this year", () => {
   // cfr-26-2025::sec::s1.163(j)-6::e-3: the gain is in ATI when the partnership owns only non-excepted assets.
-  it("makes line 22 a named gap", () => {
-    const facts = baseFacts.map(
-      changed(makeK1HoldingFactKey("mesquite-storage"), (holding: K1HoldingFactValue) => ({
-        ...holding,
-        disposedOfEntirely: true,
-        gainOnDisposition: 100_000,
-      })),
-    );
-    expect(evaluate(facts).gap("form-8990", LINE[22])).toContain("disposed");
+  const disposed = baseFacts.map(
+    changed(MESQUITE_HOLDING, (holding: K1HoldingFactValue) => ({
+      ...holding,
+      disposedOfEntirely: true,
+      gainOnDisposition: 100_000,
+    })),
+  );
+
+  it("waits for the part of the gain in ATI, and asks for it", () => {
+    const { value, missing } = evaluate(disposed);
+    expect(value("form-8990", LINE[22])).toBeUndefined();
+    expect(missing("form-8990")).toContain(MESQUITE_HOLDING);
+  });
+
+  it("adds the stated part of the gain to line 22", () => {
+    const facts = disposed.map(withSection163j(MESQUITE_HOLDING, { dispositionGainInAti: 80_000 }));
+    expect(evaluate(facts).value("form-8990", LINE[22])).toBe(baseLine22() + 80_000);
+  });
+
+  it("keeps a loss on the sale a named gap", () => {
+    const facts = disposed.map(withSection163j(MESQUITE_HOLDING, { dispositionGainInAti: -5_000 }));
+    expect(evaluate(facts).gap("form-8990", LINE[22])).toContain("loss");
   });
 });
 
 describe("8990-F27: a beneficiary's business income from a trust or an estate", () => {
   // cfr-26-2025::sec::s1.163(j)-2::f: the beneficiary's ATI is reduced by income the trust needed for its interest.
-  it("makes line 22 a named gap", () => {
-    const trust = factRow("k1", makeTrustK1FactKey("caprock-trust"), {
+  const TRUST_ID = "caprock-trust";
+  const trust = (boxes: Array<{ box: string; amount: number }>) =>
+    factRow("k1", makeTrustK1FactKey(TRUST_ID), {
       form: "1041",
       entityName: "Caprock Family Trust",
       entityEin: "00-0008994",
       isEstate: false,
-      boxes: [{ box: "6", amount: 100_000 }],
+      boxes,
     });
-    expect(evaluate([...baseFacts, trust]).gap("form-8990", LINE[22])).toContain("trust");
+  const holding = (answers: Record<string, number>) =>
+    factRow("k1", makeK1HoldingFactKey(TRUST_ID), { section163j: answers });
+
+  it("waits for the trust's statement, and asks for it", () => {
+    const { value, missing } = evaluate([...baseFacts, trust([{ box: "6", amount: 100_000 }])]);
+    expect(value("form-8990", LINE[22])).toBeUndefined();
+    expect(missing("form-8990")).toContain(makeK1HoldingFactKey(TRUST_ID));
+  });
+
+  it("adds the business income to line 22 and takes the trust's part off on line 20", () => {
+    const base20 = evaluate(baseFacts).value("form-8990", LINE[20]) as number;
+    const { value } = evaluate([
+      ...baseFacts,
+      trust([{ box: "6", amount: 100_000 }]),
+      holding({ trustIncomeForInterest: 30_000 }),
+    ]);
+    expect(value("form-8990", LINE[22])).toBe(baseLine22() + 70_000);
+    expect(value("form-8990", LINE[20])).toBe(base20 + 30_000);
+  });
+
+  it("keeps a trust's rental income a named gap", () => {
+    const { gap } = evaluate([
+      ...baseFacts,
+      trust([{ box: "7", amount: 40_000 }]),
+      holding({ trustIncomeForInterest: 0 }),
+    ]);
+    expect(gap("form-8990", LINE[22])).toContain("rental");
   });
 });

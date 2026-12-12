@@ -12,6 +12,7 @@
     "reset:data": "rm -f .data/app.db .data/app.db-shm .data/app.db-wal .data/mastra.db .data/mastra.db-shm .data/mastra.db-wal && rm -rf .data/documents && echo 'Factory reset done (corpus.db preserved). Restart the dev servers and visit http://localhost:3000/setup.'",
     "smoke:review": "tsx scripts/smokeReview.ts",
     "evals:lite": "tsx evals/lite/run.ts",
+    "eval:prior-year": "tsx --env-file=.env evals/prior-year/run.ts",
     "doctor": "tsx scripts/doctor.ts",
     "test:unit": "vitest run tests/unit",
     "test:unit:watch": "vitest tests/unit",
@@ -23,6 +24,7 @@
     "node": ">=24.0.0"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
     "@libsql/client": "^0.17.4",
     "@mastra/core": "^1.79.0",
     "@mastra/libsql": "^1.27.0",
@@ -38,7 +40,6 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@cantoo/pdf-lib": "^2.11.1",
     "@openreturn/sources": "0.1.0",
     "@types/node": "^24",
     "tsx": "^4.20.5",

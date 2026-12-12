@@ -55,29 +55,45 @@ function withPassThroughCash(gifts: GiftsByLimit, cash: number, info: ScheduleAF
   return { ...gifts, cashFifty: gifts.cashFifty + passThroughCash };
 }
 
-/* Lines 11 to 13 after the limits; undefined while an answer or AGI waits. */
-export function giftLines(
+/*
+ * The gifts by worksheet line that the limits apply to, and AGI; null when no
+ * limit applies (no gift, or 20% of AGI or less); a gap; undefined while an
+ * answer or AGI waits. Schedule CA (540) line 12 runs California's worksheet
+ * on the same gifts (state/ca/schedule-ca/californiaGiftLimits.ts).
+ */
+export function giftsUnderLimits(
   form: Form,
   info: ScheduleAFilingInfo,
-): GiftLines | Unsupported | undefined {
+): { gifts: GiftsByLimit; agi: number } | null | Unsupported | undefined {
   if (info.giftsCarryoverGap) return unsupported(info.giftsCarryoverGap);
   if (info.giftsCarryoverWaits) return undefined;
   const cash = cashBeforeLimits(info);
   if (isUnsupported(cash)) return cash;
-  const asStated = { line11: cash, line12: info.giftsOtherThanCash, line13: info.giftsCarryover };
-  const total = sum(asStated.line11, asStated.line12, asStated.line13);
-  if (total <= 0) return asStated;
+  const total = sum(cash, info.giftsOtherThanCash, info.giftsCarryover);
+  if (total <= 0) return null;
   const agi = form["form-1040.line.11b"];
   if (typeof agi !== "number") return undefined;
-  if (underEveryLimit(total, agi)) return asStated;
+  if (underEveryLimit(total, agi)) return null;
   const limits = info.giftLimits;
   if (limits?.gap) return unsupported(limits.gap);
   if (!limits?.gifts) return undefined;
   if (limits.gifts.conservation > 0 && info.mustFile?.["schedule-f"]?.value === true) {
     return unsupported(FARMER_CONSERVATION_GAP);
   }
-  const gifts = withPassThroughCash(limits.gifts, cash ?? 0, info);
-  const allowed = pub526Worksheet2(gifts, agi);
+  return { gifts: withPassThroughCash(limits.gifts, cash ?? 0, info), agi };
+}
+
+/* Lines 11 to 13 after the limits; undefined while an answer or AGI waits. */
+export function giftLines(
+  form: Form,
+  info: ScheduleAFilingInfo,
+): GiftLines | Unsupported | undefined {
+  const limited = giftsUnderLimits(form, info);
+  if (limited === undefined || isUnsupported(limited)) return limited;
+  const cash = cashBeforeLimits(info) as number | undefined;
+  const asStated = { line11: cash, line12: info.giftsOtherThanCash, line13: info.giftsCarryover };
+  if (limited === null) return asStated;
+  const allowed = pub526Worksheet2(limited.gifts, limited.agi);
   return {
     line11: cash === undefined ? undefined : roundDollars(allowed.cash),
     line12: asStated.line12 === undefined ? undefined : roundDollars(allowed.noncash),

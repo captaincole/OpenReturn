@@ -303,20 +303,25 @@ describe("no MEA facts, nothing changes", () => {
   });
 });
 
-describe("law audit: 3808-F1 (10-year carryover expiration guard)", () => {
-  it("guards line 1a, Schedule Z Part II, Schedule P and Form 540 when a carryover includes a pre-2016 credit", () => {
+describe("law audit: 3808-F1 (the 10-year carryover period by stated parts, decision ca-1)", () => {
+  it("asks the parts when a carryover includes a pre-2016 credit, and the credit waits", () => {
     const run = evaluate([...base.facts, row(CA_MEA_KEYS.carryoverPre2016, true)]);
-    expect(isGap(run.field("form-3808", "0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(isGap(run.field("form-3808", "1.line.6a_hiring_credit_carryover_col_f"))).toBe(true);
-    expect(isGap(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_b"))).toBe(true);
-    expect(isGap(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_g"))).toBe(true);
-    expect(reasonOf(run.field("form-3808", "1.line.6b_hiring_credit_carryover_col_b"))).toContain(
-      "expired-mea-credits-carryover-period",
-    );
-    expect(isGap(run.field("schedule-p", "2.part3.6_credit_amount_col_a"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.47_total_credits"))).toBe(true);
+    expect(run.missing).toContain(CA_MEA_KEYS.hiringCreditPeriodParts);
+    expect(run.form("0.line.1a_hiring_credit_carryover")).toBeUndefined();
+    expect(run.value("form-540", "line.43_credit_amount")).toBeUndefined();
+  });
+
+  it("$12,000 with $4,000 run out and $6,000 ending with 2025: column (b) $8,000, column (g) $2,000", () => {
+    const run = evaluate([
+      ...base.facts,
+      row(CA_MEA_KEYS.carryoverPre2016, true),
+      row(CA_MEA_KEYS.hiringCreditPeriodParts, { expired: 4_000, endsIn2025: 6_000 }),
+    ]);
+    expect(run.missing).toEqual([]);
+    expect(run.form("1.line.6b_hiring_credit_carryover_col_b")).toBe(8_000);
+    expect(run.form("0.line.1a_hiring_credit_carryover")).toBe(5_453);
+    // $8,000 less $5,453 used less the $547 of 2015 credit left unused.
+    expect(run.form("1.line.6b_hiring_credit_carryover_col_g")).toBe(2_000);
   });
 
   it("allows a post-2015 carryover when carryover_pre_2016 is false, and ignores the flag when carryover is 0", () => {

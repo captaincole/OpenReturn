@@ -1,12 +1,15 @@
 import { MASTRA_RESOURCE_ID_KEY } from "@mastra/core/request-context";
 import { registerApiRoute } from "@mastra/core/server";
+import { priorYearWorkpaper } from "@openreturn/engine";
 import { cade } from "../../agents/cade";
 import { cadeWorkingMemorySchema, type PlanItem } from "../../agents/cade.workingMemory";
 import { resolveOwnerFilingForYear } from "../../db/filings";
-import { listDocuments, type UserDocumentRow } from "../../db/userDocuments";
+import { listPriorYearRuns } from "../../db/priorYearIngestRuns";
+import { listDocuments, uploadsById, type UserDocumentRow } from "../../db/userDocuments";
 import { deductionsView } from "../../deductions/state";
 import { loadAndEvaluateScenario } from "../../loadScenario";
 import { mainThreadId } from "../../threads";
+import { attachedDocumentIds, attachmentForWeb } from "../../tools/attachments";
 import { buildCaseStateForScenario } from "../../tools/caseState";
 import { incomeSoFar } from "../../tools/incomeSoFar";
 import { DEMO_TAX_YEAR } from "../demoSession";
@@ -39,12 +42,15 @@ export const appStateRoute = registerApiRoute("/app/state", {
     const filing = await resolveOwnerFilingForYear(userId, DEMO_TAX_YEAR);
     const scope = { userId, filingId: filing.id };
     /* One evaluation serves the return's state and the deductions conversation's. */
-    const [scenario, plan, drafts] = await Promise.all([
+    const [scenario, plan, drafts, priorYearRuns] = await Promise.all([
       loadAndEvaluateScenario(scope, { id: filing.id, taxYear: filing.taxYear }, authEmail),
       readCadePlan(mainThreadId(userId, DEMO_TAX_YEAR)),
       listDocuments(scope, { category: "drafts", taxYear: DEMO_TAX_YEAR }),
+      listPriorYearRuns(scope, 5),
     ]);
     const caseState = buildCaseStateForScenario(scenario);
+    /* The file name of each attached upload; scoped, so another filing's id shows as waiting. */
+    const uploads = await uploadsById(scope, attachedDocumentIds(scenario.attachments));
 
     /* listDocuments returns newest first, so the first draft seen per formId is the latest. */
     const latestByForm = new Map<string, UserDocumentRow>();
@@ -69,6 +75,11 @@ export const appStateRoute = registerApiRoute("/app/state", {
       money: caseState.money,
       incomeSoFar: incomeSoFar(scenario),
       deductions: deductionsView(scenario),
+      priorYear: {
+        workpaper: priorYearWorkpaper(scenario),
+        runs: priorYearRuns,
+      },
+      attachments: scenario.attachments.map((attachment) => attachmentForWeb(attachment, uploads)),
       documents: {
         form1040Url: urlFor("1040"),
         form540Url: urlFor("540"),

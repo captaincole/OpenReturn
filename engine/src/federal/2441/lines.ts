@@ -2,7 +2,9 @@
 
 import { atLeast, numberOrBlank, roundDollars, stepsOf, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { communityWagesInLine1a } from "../1040/communityProperty.js";
 import { line43ByOwner } from "../2555/results.js";
+import type { Form8958FilingInfo } from "../8958/filingInfo.js";
 import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
 import type { Form2441FilingInfo } from "./filingInfo.js";
 
@@ -137,9 +139,15 @@ export function lessForeignExclusion(
   return { yours: income.yours - excluded.taxpayer, spouse: income.spouse - excluded.spouse };
 }
 
+/*
+ * "Disregard community property laws when you figure earned income for this
+ * credit" (irs-pub-503-2025::sec::earned-income-limit::b02): on a separate
+ * return with Form 8958, line 1 less the partner's or spouse's wages that line
+ * 1a holds (1040/communityProperty.ts), so the filer's own wages count in full.
+ */
 function earnedIncomeFrom(
   form: OtherFormLines,
-  info: Form2441FilingInfo,
+  info: Form2441FilingInfo & Pick<Form8958FilingInfo, "form8958Shares">,
   line1: number | undefined,
 ): EarnedIncome | Unsupported | undefined {
   if (line1 === undefined || info.filingStatus === undefined) return undefined;
@@ -148,7 +156,10 @@ function earnedIncomeFrom(
     if (selfEmployment === undefined) return undefined;
     // MANUAL EDIT: a statutory employee's Schedule C line 1 (::lines-4-and-5::b02); off line 1z.
     const yours =
-      line1 + selfEmployment + (info.dependentCareStatutoryEmployee?.taxpayerLine1 ?? 0);
+      line1 -
+      communityWagesInLine1a(info) +
+      selfEmployment +
+      (info.dependentCareStatutoryEmployee?.taxpayerLine1 ?? 0);
     return { yours, spouse: yours };
   }
   return jointEarnedIncome(form, info, line1);

@@ -8,6 +8,6 @@ export interface Form8865ScheduleHFilingInfo extends BaseFilingInfo {
   form8865ScheduleHCopyIndex?: number;
   /* Why every field is unsupported: the decision files the form, but no fact states an event. */
   form8865ScheduleHGap?: string;
-  /* Why Form 1040 line 9 is unsupported: Schedule H recognizes positive section 721(c) gain with no linked sale fact. */
-  form8865ScheduleHIncomeGap?: string;
+  /* Form 1040 line 9 waits: a gain in Part I or Part V names no recorded Form 4797 or Form 8949 fact (resolveInfo.ts). */
+  form8865ScheduleHGainWaits?: boolean;
 }

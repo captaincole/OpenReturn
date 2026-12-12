@@ -45,9 +45,11 @@ export function resolve5471ScheduleI1Info(inputs: ResolverInputs): Form5471Sched
     };
   }
   const copies = files ? scheduleI1Copies(inputs, totals, true) : undefined;
-  const waiting = (copies ?? [])
-    .filter((copy) => copy.answers === undefined)
-    .map((copy) => copy.key);
+  // A copy waits for its own answers, and line 7 for a Schedule E answer of a tax at its payment-date rate.
+  const waiting = (copies ?? []).flatMap((copy) => {
+    if (copy.answers === undefined) return [copy.key];
+    return copy.line7WaitsFor ?? [];
+  });
   return {
     mustFile: { "form-5471-schedule-i-1": mustFile },
     missingInputs: { "form-5471-schedule-i-1": waiting },

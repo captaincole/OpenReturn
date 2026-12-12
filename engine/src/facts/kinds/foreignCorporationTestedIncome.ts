@@ -68,11 +68,11 @@ export interface ForeignCorporationTestedIncomeValue {
    */
   testedForeignIncomeTaxes?: number;
   /*
-   * True when any tested foreign income tax on line 7 is subject to an IRC
-   * section 986(a)(1)(B)-(D) or (a)(2)(A) spot-rate translation rule (paid
-   * before the tax year, paid more than 2 years after, inflationary currency,
-   * cash-basis CFC, or section 986(a)(1)(D) election on nonfunctional tax)
-   * rather than the CFC's average exchange rate (::line-7-2::b01). Absent: no.
+   * True when a tested foreign income tax on line 7 is translated at the rate
+   * of its payment date under section 986(a)(1)(B) to (D) (::line-7-2::b01
+   * "See section 986"). The engine reads those taxes, with their payment
+   * dates, from the corporation's Schedule E rows of the tested group; this
+   * flag with no such row is a gap. Absent: no.
    */
   testedTaxesSpotRateException?: boolean;
   /* Line 8 and line 9c: each quarter close of the tax year. Absent or empty: no specified tangible property. */

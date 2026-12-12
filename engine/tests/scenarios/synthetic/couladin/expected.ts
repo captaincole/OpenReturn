@@ -101,10 +101,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-926.1.part3_section_b.13_property_367d4_yes",
       "form-926.2.part3.14a_intangible_over_20_years_yes",
       "form-926.2.part3.14b_indefinite_useful_life_yes",
-      /*
-       * Line 14c Yes is unsupported because the engine does not write the mandatory
-       * separate attached statement under 26 CFR 1.367(d)-1(c)(3)(ii) (926-F19).
-       */
+      // Line 14c Yes: the statement of 26 CFR 1.367(d)-1(c)(3)(ii) is a required attachment (926-F19).
+      "form-926.2.part3.14c_chose_20_year_period_yes",
       "form-926.2.part3.15_platform_contribution_no",
       "form-926.2.part4.18a_gain_904f3_no",
       "form-926.2.part4.18b_gain_904f5f_no",

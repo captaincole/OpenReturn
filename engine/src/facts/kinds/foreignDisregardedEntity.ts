@@ -116,7 +116,11 @@ export interface ForeignDisregardedEntityFactValue {
   activityCode: string;
   /* Line 1i. */
   activity: string;
-  /* Line 1j: the three-letter ISO 4217 code ("USD" for an entity on DASTM). */
+  /*
+   * Line 1j: the three-letter ISO 4217 code ("USD" for an entity on DASTM,
+   * or the functional currency of its controlled foreign corporation tax
+   * owner when that is not the dollar: 26 CFR 1.985-1(b)(2)(ii)(B)(1)).
+   */
   functionalCurrency: string;
   /* Line 2a: the branch office or agent in the United States, with its number, when there is one. */
   usBranchOrAgent?: string;

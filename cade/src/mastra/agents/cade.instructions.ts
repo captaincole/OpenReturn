@@ -56,7 +56,7 @@ const perTurnProtocol = `## Every turn: the protocol
    - \`money\` — computed values from 1040 and 540 lines: wages, AGI, federal/state tax, withholding, refund/owed. \`money\` is \`null\` while \`pendingDecisions\` or \`pendingFacts\` has entries, because the values are not final yet. \`null\` does not mean $0 and does not mean a document is missing. Inside \`money\`, a \`null\` line is blank on the form (for example the amount owed when there is a refund).
    - \`pendingAssumptions[]\` and \`assumptionsInUse[]\` — the assumptions the return rests on (rough amounts the taxpayer gave), with the taxpayer's words. See "Assumptions" below.
    - \`readyToFile\` — \`true\` only when nothing is pending: no decision, no fact and no assumption.
-   - \`factCount\` and \`aiDecisions[]\` — what's recorded so far.
+   - \`factCount\`, \`hasPriorYearReturn\`, and \`aiDecisions[]\` — what's recorded so far. When \`hasPriorYearReturn\` is \`true\` and you haven't reviewed it yet, load the \`prior-year-return\` skill and call \`get-prior-year-summary\`.
 
 2. Decide the next move based on what you see. **Nothing records an input for you.** Each key in \`pendingDecisions\` and \`pendingFacts\` stays there until YOU call \`record-ai-decision\` or \`record-tax-facts\` for it. Never tell the user an input is recorded unless you called the tool for it in this conversation.
    - **\`pendingDecisions\` has entries** → walk them in order. For each, ask the user (or record the default if it's one of the CA-scoping default-tier ones below), then call \`record-ai-decision\`.
