@@ -90,4 +90,60 @@ describe("Protected @openreturn/engine in isolated Worker mode", () => {
     expect(new TextDecoder().decode(BrowserBuffer.from("%PDF-"))).toBe("%PDF-");
     expect(new BrowserBuffer(4) instanceof BrowserBuffer).toBe(true);
   });
+
+  it("derives Prior-Year Workpaper (Schedule 1 breakdown + carryovers) and Required Attachments inside the Worker", async () => {
+    const evalRes = await handleEngineRequest({
+      id: 10,
+      type: "evaluate",
+      inputs: {
+        filing: { id: "prior-year-worker-proof", taxYear: 2025 },
+        facts: [
+          ...alexScenario.facts,
+          {
+            id: "f-py-1040",
+            userId: "local",
+            taxYear: 2025,
+            category: "prior_year_return",
+            key: "prior_year_return.form_1040",
+            value: {
+              returnYear: 2024,
+              filingStatus: "single",
+              itemized: false,
+              lines: { line1z: 75000, line8: 4200, line9: 79200, line11: 79200, line24: 8500, line36: 400 },
+            },
+            sourceNote: "2024 Form 1040 PDF",
+            createdAt: "2026-04-29T00:00:00Z",
+          },
+          {
+            id: "f-py-sched1",
+            userId: "local",
+            taxYear: 2025,
+            category: "prior_year_return",
+            key: "prior_year_return.schedule_1",
+            value: { returnYear: 2024, line3: 4200 },
+            sourceNote: "2024 Schedule 1 PDF",
+            createdAt: "2026-04-29T00:00:00Z",
+          },
+        ],
+        decisions: alexScenario.decisions,
+      },
+    });
+
+    if (!evalRes.ok || evalRes.type !== "evaluate") {
+      throw new Error(`prior-year eval failed: ${evalRes.ok ? "wrong type" : evalRes.error}`);
+    }
+
+    expect(evalRes.summary.priorYear.hasPriorYearReturn).toBe(true);
+    expect(evalRes.summary.priorYear.headline.federalAgi).toBe(79200);
+    expect(evalRes.summary.priorYear.headline.federalOverpaymentApplied).toBe(400);
+    /* Schedule 1 Part I business income row appears in incomeBreakdown (PR #1110) */
+    expect(
+      evalRes.summary.priorYear.incomeBreakdown.some(
+        (r) => r.line === "Sched 1 · 3" && r.amount === 4200,
+      ),
+    ).toBe(true);
+    /* Derived 2025 facts (e.g., prior-year AGI, overpayment applied) automatically populate */
+    expect(evalRes.summary.priorYear.derivedFacts.length).toBeGreaterThan(0);
+    expect(Array.isArray(evalRes.summary.attachments)).toBe(true);
+  }, 15_000);
 });

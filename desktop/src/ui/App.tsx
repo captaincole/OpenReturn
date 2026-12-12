@@ -6,12 +6,14 @@ import {
   type DesktopSettings,
   type FilingRecord,
   type OpenQuestionRecord,
+  type PriorYearRunRecord,
   type RequestedActionRecord,
   type StoredDecisionRow,
   type UserDocumentRecord,
 } from "../core/filingStore";
 import type { ModelConfig } from "../core/llm";
 import type { PlanItem } from "../core/memory";
+import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
 import { ProtectedEngineClient, type EngineEvaluationSummary } from "../engine/engineClient";
 import { createMemoryKernel } from "../kernel/nodeKernel";
 import { createTauriKernel, isTauriRuntime } from "../kernel/tauriKernel";
@@ -80,6 +82,8 @@ export function App() {
   const [openQuestions, setOpenQuestions] = useState<OpenQuestionRecord[]>([]);
   const [requestedActions, setRequestedActions] = useState<RequestedActionRecord[]>([]);
   const [documents, setDocuments] = useState<UserDocumentRecord[]>([]);
+  const [priorYearRuns, setPriorYearRuns] = useState<PriorYearRunRecord[]>([]);
+  const [priorYearBusyStage, setPriorYearBusyStage] = useState<string | null>(null);
   const [summary, setSummary] = useState<EngineEvaluationSummary | null>(null);
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [selectedFormId, setSelectedFormId] = useState<string>("form-1040");
@@ -150,19 +154,21 @@ export function App() {
         return null;
       }
 
-      const [fRows, aRows, dRows, qRows, actRows, docRows] = await Promise.all([
+      const [fRows, aRows, dRows, qRows, actRows, docRows, pyRuns] = await Promise.all([
         store.listFacts(filing.id),
         store.listAssumptions(filing.id),
         store.listDecisions(filing.id),
         store.listOpenQuestions(filing.id),
         store.listRequestedActions(filing.id),
         store.listDocuments(filing.id),
+        store.listPriorYearRuns(filing.id),
       ]);
       setFacts(fRows);
       setDecisions(dRows);
       setOpenQuestions(qRows);
       setRequestedActions(actRows);
       setDocuments(docRows);
+      setPriorYearRuns(pyRuns);
 
       const evaluated = await engineClient.evaluate({
         filing: { id: filing.id, taxYear: filing.taxYear },
@@ -238,6 +244,43 @@ export function App() {
     setFilings((prev) => [seeded, ...prev]);
     setActiveFilingId(seeded.id);
     setSection("overview");
+  }
+
+  async function handleUploadPriorYearPdf(file: File) {
+    if (!activeFiling || priorYearBusyStage) return;
+    setPriorYearBusyStage(`Reading ${file.name}…`);
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      await ingestPriorYearReturnPdf({
+        kernel,
+        store,
+        model: cadeModel,
+        filingId: activeFiling.id,
+        filingTaxYear: activeFiling.taxYear,
+        filename: file.name,
+        pdfBytes: bytes,
+        onStage: (stage) => setPriorYearBusyStage(stage),
+      });
+    } catch {
+      /* Failure is recorded in prior_year_ingest_runs and surfaced in UI */
+    } finally {
+      setPriorYearBusyStage(null);
+      await refreshFilingState(activeFiling);
+    }
+  }
+
+  async function handleAttachRequiredDoc(attachmentKey: string, file: File) {
+    if (!activeFiling) return;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    await store.attachDocumentToRequirement({
+      filingId: activeFiling.id,
+      taxYear: activeFiling.taxYear,
+      attachmentFactKey: attachmentKey,
+      filename: file.name,
+      mimeType: file.type || "application/pdf",
+      bytes,
+    });
+    await refreshFilingState(activeFiling);
   }
 
   const showInspector =
@@ -441,6 +484,10 @@ export function App() {
                   factCount={facts.length}
                   decisions={decisions}
                   openQuestions={openQuestions}
+                  priorYearRuns={priorYearRuns}
+                  priorYearBusyStage={priorYearBusyStage}
+                  onUploadPriorYearPdf={(file) => void handleUploadPriorYearPdf(file)}
+                  onAttachRequiredDoc={(key, file) => void handleAttachRequiredDoc(key, file)}
                   onNavigate={setSection}
                   onSelectForm={setSelectedFormId}
                   onCreateBlank={() => void handleCreateBlank()}
@@ -490,11 +537,16 @@ export function App() {
                   kernel={kernel}
                   store={store}
                   filing={activeFiling}
+                  summary={summary}
                   facts={facts}
                   decisions={decisions}
                   openQuestions={openQuestions}
                   requestedActions={requestedActions}
                   documents={documents}
+                  priorYearRuns={priorYearRuns}
+                  priorYearBusyStage={priorYearBusyStage}
+                  onUploadPriorYearPdf={(file) => void handleUploadPriorYearPdf(file)}
+                  onAttachRequiredDoc={(key, file) => void handleAttachRequiredDoc(key, file)}
                   selectedDecisionId={selectedDecisionId}
                   onSelectDecision={setSelectedDecisionId}
                   onMutated={async () => {

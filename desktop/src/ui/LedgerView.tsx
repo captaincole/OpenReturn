@@ -4,25 +4,32 @@ import type {
   FilingRecord,
   FilingStore,
   OpenQuestionRecord,
+  PriorYearRunRecord,
   RequestedActionRecord,
   StoredDecisionRow,
   UserDocumentRecord,
 } from "../core/filingStore";
+import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
-import { formatBytes, formatValuePreview, verdictMeta } from "./format";
+import { formatBytes, formatMoney, formatValuePreview, verdictMeta } from "./format";
 import { IconPlus } from "./Icons";
 
-type LedgerTab = "facts" | "decisions" | "questions" | "documents";
+type LedgerTab = "facts" | "decisions" | "priorYear" | "questions" | "documents";
 
 export function LedgerView(props: {
   kernel: DesktopKernel;
   store: FilingStore;
   filing: FilingRecord | null;
+  summary: EngineEvaluationSummary | null;
   facts: TaxFactRow[];
   decisions: StoredDecisionRow[];
   openQuestions: OpenQuestionRecord[];
   requestedActions: RequestedActionRecord[];
   documents: UserDocumentRecord[];
+  priorYearRuns: PriorYearRunRecord[];
+  priorYearBusyStage: string | null;
+  onUploadPriorYearPdf: (file: File) => void;
+  onAttachRequiredDoc: (attachmentKey: string, file: File) => void;
   selectedDecisionId: string | null;
   onSelectDecision: (id: string | null) => void;
   onMutated: () => Promise<void>;
@@ -31,11 +38,16 @@ export function LedgerView(props: {
     kernel,
     store,
     filing,
+    summary,
     facts,
     decisions,
     openQuestions,
     requestedActions,
     documents,
+    priorYearRuns,
+    priorYearBusyStage,
+    onUploadPriorYearPdf,
+    onAttachRequiredDoc,
     selectedDecisionId,
     onSelectDecision,
     onMutated,
@@ -101,6 +113,10 @@ export function LedgerView(props: {
             [
               ["facts", `Tax Facts (${facts.length})`],
               ["decisions", `AI Decisions (${decisions.length})`],
+              [
+                "priorYear",
+                `Prior Year${summary?.priorYear.hasPriorYearReturn ? ` (${summary.priorYear.derivedFacts.length})` : ""}`,
+              ],
               [
                 "questions",
                 `Questions & Actions (${
@@ -283,6 +299,203 @@ export function LedgerView(props: {
           </table>
         )}
 
+        {tab === "priorYear" && (
+          <div className="space-y-5 p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                  Consolidated Prior-Year Workpaper
+                </h3>
+                <p className="mt-0.5 text-xs" style={{ color: "var(--text-secondary)" }}>
+                  Derived deterministically by <code className="font-mono">@openreturn/engine</code>{" "}
+                  from ingested prior-year facts.
+                </p>
+              </div>
+              <label className="desktop-btn desktop-btn-primary cursor-pointer">
+                <span>{priorYearBusyStage ? "Ingesting…" : "Upload 2024 Return PDF"}</span>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  disabled={priorYearBusyStage !== null}
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onUploadPriorYearPdf(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+
+            {priorYearBusyStage && (
+              <div
+                className="rounded-lg border px-3.5 py-2 text-xs"
+                style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
+              >
+                {priorYearBusyStage}
+              </div>
+            )}
+
+            {summary?.priorYear.hasPriorYearReturn ? (
+              <>
+                {/* Derived Carryover Facts */}
+                <div>
+                  <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                    Auto-Derived {filing.taxYear} Carryover Facts ({summary.priorYear.derivedFacts.length})
+                  </h4>
+                  <div className="divide-y rounded-lg border text-xs">
+                    {summary.priorYear.derivedFacts.length === 0 ? (
+                      <div className="p-3" style={{ color: "var(--text-tertiary)" }}>
+                        No derived carryover facts active yet.
+                      </div>
+                    ) : (
+                      summary.priorYear.derivedFacts.map((df) => (
+                        <div key={df.key} className="flex items-center justify-between gap-4 px-3 py-2">
+                          <div className="min-w-0">
+                            <div className="font-mono text-[11px] font-medium">{df.key}</div>
+                            <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                              {df.sourceNote}
+                            </div>
+                          </div>
+                          <div className="tabular-nums font-medium">{formatValuePreview(df.value)}</div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Carryforward Candidates with one-click Confirm */}
+                {summary.priorYear.carryforwardCandidates.length > 0 && (
+                  <div>
+                    <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                      Personal Carryforward Diff ({summary.priorYear.returnYear} → {filing.taxYear})
+                    </h4>
+                    <div className="divide-y rounded-lg border text-xs">
+                      {summary.priorYear.carryforwardCandidates.map((cand) => (
+                        <div key={cand.field} className="flex items-center justify-between gap-4 px-3 py-2">
+                          <div>
+                            <div className="font-medium">{cand.label}</div>
+                            <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                              Prior: {cand.priorValue}
+                              {cand.currentValue ? ` · Current: ${cand.currentValue}` : ""}
+                            </div>
+                          </div>
+                          {cand.status === "unconfirmed" ? (
+                            <button
+                              onClick={() => {
+                                const allowed = [
+                                  "filing_status",
+                                  "address",
+                                  "taxpayer_occupation",
+                                  "spouse_occupation",
+                                  "taxpayer_name",
+                                  "spouse_name",
+                                  "dependents",
+                                ] as const;
+                                const match = allowed.find((f) => f === cand.field);
+                                if (match) {
+                                  void store
+                                    .confirmPriorYearCarryforward({
+                                      filingId: filing.id,
+                                      taxYear: filing.taxYear,
+                                      fields: [match],
+                                    })
+                                    .then(onMutated);
+                                }
+                              }}
+                              className="desktop-btn"
+                            >
+                              Confirm Unchanged
+                            </button>
+                          ) : (
+                            <span
+                              className="rounded px-2 py-0.5 text-[10.5px] font-medium"
+                              style={{
+                                background:
+                                  cand.status === "matches_current"
+                                    ? "var(--positive-bg)"
+                                    : "var(--warning-bg)",
+                                color:
+                                  cand.status === "matches_current"
+                                    ? "var(--positive-fg)"
+                                    : "var(--warning-fg)",
+                              }}
+                            >
+                              {cand.status === "matches_current" ? "Matches" : "Changed in 2025"}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Income + Schedule 1 Breakdown */}
+                {summary.priorYear.incomeBreakdown.length > 0 && (
+                  <div>
+                    <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                      Prior-Year Income &amp; Schedule 1 Breakdown
+                    </h4>
+                    <div className="divide-y rounded-lg border text-xs">
+                      {summary.priorYear.incomeBreakdown.map((row) => (
+                        <div key={`${row.line}-${row.label}`} className="flex justify-between px-3 py-2">
+                          <span>
+                            <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                              {row.line}
+                            </span>{" "}
+                            {row.label}
+                          </span>
+                          <span className="tabular-nums font-medium">{formatMoney(row.amount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {summary.priorYear.warnings.length > 0 && (
+                  <div
+                    className="rounded-lg border p-3 text-xs"
+                    style={{ background: "var(--warning-bg)", color: "var(--warning-fg)" }}
+                  >
+                    <div className="font-semibold">Cross-Check Warnings</div>
+                    <ul className="mt-1 list-disc pl-4">
+                      {summary.priorYear.warnings.map((w, i) => (
+                        <li key={i}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rounded-lg border p-6 text-center text-xs" style={{ color: "var(--text-tertiary)" }}>
+                No prior-year return ingested yet. Upload your 2024 Form 1040 or CA Form 540 PDF
+                above to populate carryovers, Schedule 1 breakdown, and personal carryforwards.
+              </div>
+            )}
+
+            {priorYearRuns.length > 0 && (
+              <div>
+                <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                  Ingest History
+                </h4>
+                <div className="divide-y rounded-lg border text-xs">
+                  {priorYearRuns.map((run) => (
+                    <div key={run.id} className="flex items-center justify-between px-3 py-2">
+                      <div>
+                        <div className="font-medium">{run.filename}</div>
+                        <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                          {run.pageCount} pages · {run.formsDetected.join(", ") || run.error || run.stage}
+                        </div>
+                      </div>
+                      <span className="font-mono text-[11px] capitalize">{run.status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {tab === "questions" && (
           <div className="space-y-5 p-5">
             <div>
@@ -366,49 +579,94 @@ export function LedgerView(props: {
         )}
 
         {tab === "documents" && (
-          <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 border-b" style={{ background: "var(--bg-subtle)" }}>
-              <tr style={{ color: "var(--text-secondary)" }}>
-                <th className="px-4 py-2 font-medium">Filename</th>
-                <th className="px-4 py-2 font-medium">Category</th>
-                <th className="px-4 py-2 text-right font-medium">Size</th>
-                <th className="px-4 py-2 text-right font-medium">Export</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {documents.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center" style={{ color: "var(--text-tertiary)" }}>
-                    No uploaded or generated documents yet. Attach a PDF in Cade Chat or fill a
-                    form PDF in Forms &amp; PDFs.
-                  </td>
-                </tr>
-              ) : (
-                documents.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-[var(--bg-hover)]">
-                    <td className="px-4 py-2 font-medium">{doc.filename}</td>
-                    <td className="px-4 py-2 capitalize" style={{ color: "var(--text-secondary)" }}>
-                      {doc.category}
-                    </td>
-                    <td className="tabular-nums px-4 py-2 text-right">
-                      {formatBytes(doc.sizeBytes)}
-                    </td>
-                    <td className="px-4 py-2 text-right">
-                      {kernel.blobs.saveExportPdf && (
-                        <button
-                          onClick={() => void handleExportDoc(doc)}
-                          className="font-medium hover:underline"
-                          style={{ color: "var(--accent-fg)" }}
+          <div className="space-y-4">
+            {summary && summary.attachments.length > 0 && (
+              <div className="border-b p-4">
+                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                  Required Return Attachments ({summary.attachments.length})
+                </h3>
+                <div className="divide-y rounded-lg border text-xs">
+                  {summary.attachments.map((att) => (
+                    <div key={att.key} className="flex items-center justify-between gap-3 px-3 py-2">
+                      <div>
+                        <div className="font-medium">{att.title}</div>
+                        <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                          {att.formId}
+                          {att.about ? ` · ${att.about}` : ""}
+                        </div>
+                      </div>
+                      {att.documentId ? (
+                        <span
+                          className="rounded px-2 py-0.5 text-[10.5px] font-medium"
+                          style={{ background: "var(--positive-bg)", color: "var(--positive-fg)" }}
                         >
-                          Save As…
-                        </button>
+                          Attached
+                        </span>
+                      ) : (
+                        <label className="desktop-btn cursor-pointer">
+                          <span>Attach PDF</span>
+                          <input
+                            type="file"
+                            accept="application/pdf,image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) onAttachRequiredDoc(att.key, f);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
                       )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <table className="w-full text-left text-xs">
+              <thead className="sticky top-0 border-b" style={{ background: "var(--bg-subtle)" }}>
+                <tr style={{ color: "var(--text-secondary)" }}>
+                  <th className="px-4 py-2 font-medium">Filename</th>
+                  <th className="px-4 py-2 font-medium">Category</th>
+                  <th className="px-4 py-2 text-right font-medium">Size</th>
+                  <th className="px-4 py-2 text-right font-medium">Export</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {documents.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center" style={{ color: "var(--text-tertiary)" }}>
+                      No uploaded or generated documents yet. Attach a PDF in Cade Chat or fill a
+                      form PDF in Forms &amp; PDFs.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  documents.map((doc) => (
+                    <tr key={doc.id} className="hover:bg-[var(--bg-hover)]">
+                      <td className="px-4 py-2 font-medium">{doc.filename}</td>
+                      <td className="px-4 py-2 capitalize" style={{ color: "var(--text-secondary)" }}>
+                        {doc.category}
+                      </td>
+                      <td className="tabular-nums px-4 py-2 text-right">
+                        {formatBytes(doc.sizeBytes)}
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        {kernel.blobs.saveExportPdf && (
+                          <button
+                            onClick={() => void handleExportDoc(doc)}
+                            className="font-medium hover:underline"
+                            style={{ color: "var(--accent-fg)" }}
+                          >
+                            Save As…
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

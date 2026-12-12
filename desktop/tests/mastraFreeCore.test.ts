@@ -300,4 +300,41 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
     expect(runs).toHaveLength(1);
     expect(runs[0].steps.map((s) => s.stepKind)).toEqual(["formulate", "gather", "rule"]);
   });
+
+  it("confirms unchanged prior-year carryforward fields without overwriting existing 2025 facts", async () => {
+    const kernel = createMemoryKernel();
+    const store = new FilingStore(kernel);
+    const filing = await store.createFiling(2025, "2025 Return");
+
+    /* Existing 2025 fact for street should NOT be overwritten unless overwrite: true */
+    await store.recordFact(filing.id, 2025, {
+      category: "identity",
+      key: "identity.address.street",
+      value: "999 New Address Blvd",
+      sourceNote: "2025 W-2",
+    });
+
+    await store.recordFact(filing.id, 2025, {
+      category: "prior_year_return",
+      key: "prior_year_return.form_1040",
+      value: {
+        returnYear: 2024,
+        filingStatus: "single",
+        taxpayer: { firstName: "Alex", lastName: "Morales", occupation: "Engineer" },
+        address: { street: "2245 Old Ave", city: "Oakland", state: "CA", zip: "94606" },
+      },
+      sourceNote: "2024 Form 1040 PDF",
+    });
+
+    const res = await store.confirmPriorYearCarryforward({
+      filingId: filing.id,
+      taxYear: 2025,
+      fields: ["filing_status", "address", "taxpayer_occupation"],
+    });
+
+    expect(res.recorded).toContain("decisions.filing_status");
+    expect(res.recorded).toContain("identity.occupation");
+    expect(res.recorded).toContain("identity.address.city");
+    expect(res.skipped.some((s) => s.key === "identity.address.street")).toBe(true);
+  });
 });

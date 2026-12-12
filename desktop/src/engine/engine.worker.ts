@@ -14,9 +14,12 @@ import {
   evaluateScenario,
   getFormSpec,
   pendingInputs,
+  priorYearWorkpaper,
   readyToFile,
   renderForm,
   type EvaluatedScenario,
+  type PriorYearWorkpaper,
+  type RequiredAttachment,
   type ScenarioInputs,
 } from "@openreturn/engine";
 import { deductionsView } from "../../../cade/src/mastra/deductions/state";
@@ -74,6 +77,8 @@ export interface EngineEvaluationSummary {
     ca: string;
   };
   deductions: SerializedDeductionsView;
+  attachments: RequiredAttachment[];
+  priorYear: PriorYearWorkpaper;
   forms: SerializedFormSummary[];
 }
 
@@ -159,6 +164,7 @@ export function serializeEvaluation(
   );
 
   const deductions = deductionsView(scenario);
+  const priorYear = priorYearWorkpaper(scenario);
 
   return {
     filingId: scenario.filing.id,
@@ -189,6 +195,8 @@ export function serializeEvaluation(
       ca: scenario.deductions.comparison?.ca?.recommendation ?? "pending",
     },
     deductions,
+    attachments: scenario.attachments,
+    priorYear,
     forms,
   };
 }

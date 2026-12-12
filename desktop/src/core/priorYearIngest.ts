@@ -1,0 +1,356 @@
+/*
+ * Mastra-free, WebView-native Prior-Year Return Ingest Pipeline (PR #1116).
+ *
+ * Reads a full multi-page 2024 Federal/CA tax return PDF right in the desktop app
+ * using pdfjs-dist (zero @napi-rs/canvas C++!), extracts structured 1040 / Schedule 1 /
+ * Schedule A / Schedule D / Form 540 / carryover facts via the Rust Keychain LLM proxy,
+ * and writes canonical `prior_year_return.*` facts that @openreturn/engine's
+ * `resolvePriorYearFacts` & `priorYearWorkpaper` consume automatically.
+ */
+
+import { PRIOR_YEAR_RETURN_CATEGORY, PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
+import { z } from "zod";
+import type { DesktopKernel } from "../kernel/types";
+import type { FilingStore } from "./filingStore";
+import { generateStructured, type ModelConfig } from "./llm";
+
+const priorYearExtractSchema = z.object({
+  returnYear: z.number().int().default(2024),
+  federalForm1040: z
+    .object({
+      filingStatus: z
+        .enum([
+          "single",
+          "married_filing_jointly",
+          "married_filing_separately",
+          "head_of_household",
+          "qualifying_surviving_spouse",
+        ])
+        .nullable()
+        .optional(),
+      itemized: z.boolean().nullable().optional(),
+      digitalAssets: z.boolean().nullable().optional(),
+      taxpayer: z
+        .object({
+          firstName: z.string().optional(),
+          lastName: z.string().optional(),
+          occupation: z.string().optional(),
+        })
+        .optional(),
+      spouse: z
+        .object({
+          firstName: z.string().optional(),
+          lastName: z.string().optional(),
+          occupation: z.string().optional(),
+        })
+        .optional(),
+      address: z
+        .object({
+          street: z.string().optional(),
+          apt: z.string().optional(),
+          city: z.string().optional(),
+          state: z.string().optional(),
+          zip: z.string().optional(),
+        })
+        .optional(),
+      dependents: z
+        .array(
+          z.object({
+            firstName: z.string(),
+            lastName: z.string(),
+            relationship: z.string(),
+            childTaxCredit: z.boolean().optional(),
+          }),
+        )
+        .default([]),
+      lines: z
+        .object({
+          line1z: z.number().optional(),
+          line2a: z.number().optional(),
+          line2b: z.number().optional(),
+          line3a: z.number().optional(),
+          line3b: z.number().optional(),
+          line4b: z.number().optional(),
+          line5b: z.number().optional(),
+          line6b: z.number().optional(),
+          line7: z.number().optional(),
+          line8: z.number().optional(),
+          line9: z.number().optional(),
+          line10: z.number().optional(),
+          line11: z.number().optional(),
+          line12: z.number().optional(),
+          line15: z.number().optional(),
+          line24: z.number().optional(),
+          line33: z.number().optional(),
+          line34: z.number().optional(),
+          line36: z.number().optional(),
+          line37: z.number().optional(),
+        })
+        .default({}),
+    })
+    .nullable()
+    .optional(),
+  schedule1: z
+    .object({
+      line1: z.number().optional(),
+      line2a: z.number().optional(),
+      line3: z.number().optional(),
+      line4: z.number().optional(),
+      line5: z.number().optional(),
+      line6: z.number().optional(),
+      line7: z.number().optional(),
+      line8z: z.number().optional(),
+      line10: z.number().optional(),
+    })
+    .nullable()
+    .optional(),
+  scheduleA: z
+    .object({
+      line5e: z.number().optional(),
+      line14: z.number().optional(),
+      line17: z.number().optional(),
+    })
+    .nullable()
+    .optional(),
+  scheduleD: z
+    .object({
+      line7: z.number().optional(),
+      line15: z.number().optional(),
+      line16: z.number().optional(),
+      line21: z.number().optional(),
+    })
+    .nullable()
+    .optional(),
+  caForm540: z
+    .object({
+      returnForm: z.enum(["540", "540NR"]).default("540"),
+      lines: z
+        .object({
+          line17: z.number().optional(),
+          line18: z.number().optional(),
+          line19: z.number().optional(),
+          line64: z.number().optional(),
+          line78: z.number().optional(),
+          line97: z.number().optional(),
+          line98: z.number().optional(),
+          line111: z.number().optional(),
+          line115: z.number().optional(),
+        })
+        .default({}),
+    })
+    .nullable()
+    .optional(),
+  recurringSources: z
+    .object({
+      formsPresent: z.array(z.string()).default([]),
+      hasForeignAccounts: z.boolean().default(false),
+      hasHouseholdEmployee: z.boolean().default(false),
+    })
+    .nullable()
+    .optional(),
+  warnings: z.array(z.string()).default([]),
+});
+
+export interface PriorYearIngestResult {
+  runId: string;
+  pageCount: number;
+  formsDetected: string[];
+  factsWritten: string[];
+  warnings: string[];
+  durationMs: number;
+}
+
+/** Extracts text page-by-page using pdfjs-dist right inside the WebView (zero C++). */
+async function extractPdfPageTexts(pdfBytes: Uint8Array): Promise<string[]> {
+  const pdfjs = await import("pdfjs-dist");
+  const doc = await pdfjs.getDocument({ data: pdfBytes.slice() }).promise;
+  const pages: string[] = [];
+  const limit = Math.min(doc.numPages, 80);
+
+  for (let p = 1; p <= limit; p += 1) {
+    const page = await doc.getPage(p);
+    const content = await page.getTextContent();
+    const text = content.items
+      .map((item) => ("str" in item ? item.str : ""))
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text.length > 0) {
+      pages.push(`--- PAGE ${p} ---\n${text.slice(0, 3500)}`);
+    }
+  }
+  await doc.destroy();
+  return pages;
+}
+
+export async function ingestPriorYearReturnPdf(args: {
+  kernel: DesktopKernel;
+  store: FilingStore;
+  model: ModelConfig;
+  filingId: string;
+  filingTaxYear: number;
+  filename: string;
+  pdfBytes: Uint8Array;
+  onStage?: (stage: string) => void;
+}): Promise<PriorYearIngestResult> {
+  const started = performance.now();
+  const { kernel, store, model, filingId, filingTaxYear, filename, pdfBytes, onStage } = args;
+
+  onStage?.("Saving PDF to local document vault…");
+  const savedDoc = await store.saveUserDocument({
+    filingId,
+    category: "uploads",
+    filename,
+    mimeType: "application/pdf",
+    bytes: pdfBytes,
+  });
+
+  onStage?.("Reading PDF pages with pdfjs-dist…");
+  const pageTexts = await extractPdfPageTexts(pdfBytes);
+  const runId = await store.createPriorYearRun({
+    filingId,
+    documentId: savedDoc.id,
+    filename,
+    pageCount: pageTexts.length,
+    stage: "extracting",
+  });
+
+  try {
+    if (pageTexts.length === 0) {
+      throw new Error(
+        "No selectable text found in PDF (scanned image PDF). For scanned prior-year returns, attach individual pages in Cade Chat so Cade can read them visually.",
+      );
+    }
+
+    /* Prioritize core federal/CA return pages and keep prompt cleanly bounded */
+    const combinedText = pageTexts.join("\n\n").slice(0, 65_000);
+    onStage?.(`Extracting prior-year lines & carryovers across ${pageTexts.length} pages…`);
+
+    const extracted = await generateStructured({
+      transport: kernel.llm,
+      config: model,
+      system: [
+        "You are OpenReturn's prior-year tax return extractor.",
+        "Read the prior-year Federal Form 1040, Schedule 1, Schedule A, Schedule D, and California Form 540 pages.",
+        "Extract ONLY numbers clearly printed on the return. Omit blank lines instead of guessing 0.",
+        "Pay special attention to: 1040 lines 1z–37 (including line 36 overpayment applied to next year), Schedule 1 Part I lines 1–8z, Schedule A lines 5e/14/17, Schedule D lines 7/15/16/21 (for capital loss carryover), and CA 540 lines 17/18/19/64/78/97/98/111/115.",
+      ].join("\n"),
+      prompt: `Filename: ${filename}\n\nExtracted PDF text:\n${combinedText}`,
+      schema: priorYearExtractSchema,
+    });
+
+    const sourceNote = `Prior-year return PDF: ${filename} (${extracted.returnYear})`;
+    const factsWritten: string[] = [];
+    const formsDetected: string[] = [];
+
+    if (extracted.federalForm1040) {
+      formsDetected.push("Form 1040");
+      await store.recordFact(filingId, filingTaxYear, {
+        category: PRIOR_YEAR_RETURN_CATEGORY,
+        key: PRIOR_YEAR_RETURN_KEYS.form1040,
+        value: {
+          returnYear: extracted.returnYear,
+          ...extracted.federalForm1040,
+        },
+        sourceNote,
+      });
+      factsWritten.push(PRIOR_YEAR_RETURN_KEYS.form1040);
+    }
+
+    if (extracted.schedule1 && Object.values(extracted.schedule1).some((v) => v !== undefined)) {
+      formsDetected.push("Schedule 1");
+      await store.recordFact(filingId, filingTaxYear, {
+        category: PRIOR_YEAR_RETURN_CATEGORY,
+        key: PRIOR_YEAR_RETURN_KEYS.schedule1,
+        value: { returnYear: extracted.returnYear, ...extracted.schedule1 },
+        sourceNote,
+      });
+      factsWritten.push(PRIOR_YEAR_RETURN_KEYS.schedule1);
+    }
+
+    if (extracted.scheduleA && Object.values(extracted.scheduleA).some((v) => v !== undefined)) {
+      formsDetected.push("Schedule A");
+      await store.recordFact(filingId, filingTaxYear, {
+        category: PRIOR_YEAR_RETURN_CATEGORY,
+        key: PRIOR_YEAR_RETURN_KEYS.scheduleA,
+        value: { returnYear: extracted.returnYear, ...extracted.scheduleA },
+        sourceNote,
+      });
+      factsWritten.push(PRIOR_YEAR_RETURN_KEYS.scheduleA);
+    }
+
+    if (extracted.scheduleD && Object.values(extracted.scheduleD).some((v) => v !== undefined)) {
+      formsDetected.push("Schedule D");
+      await store.recordFact(filingId, filingTaxYear, {
+        category: PRIOR_YEAR_RETURN_CATEGORY,
+        key: PRIOR_YEAR_RETURN_KEYS.scheduleD,
+        value: { returnYear: extracted.returnYear, ...extracted.scheduleD },
+        sourceNote,
+      });
+      factsWritten.push(PRIOR_YEAR_RETURN_KEYS.scheduleD);
+    }
+
+    if (extracted.caForm540 && Object.values(extracted.caForm540.lines).some((v) => v !== undefined)) {
+      formsDetected.push(`CA Form ${extracted.caForm540.returnForm}`);
+      await store.recordFact(filingId, filingTaxYear, {
+        category: PRIOR_YEAR_RETURN_CATEGORY,
+        key: PRIOR_YEAR_RETURN_KEYS.form540,
+        value: {
+          returnYear: extracted.returnYear,
+          returnForm: extracted.caForm540.returnForm,
+          lines: extracted.caForm540.lines,
+        },
+        sourceNote,
+      });
+      factsWritten.push(PRIOR_YEAR_RETURN_KEYS.form540);
+    }
+
+    if (extracted.recurringSources) {
+      await store.recordFact(filingId, filingTaxYear, {
+        category: PRIOR_YEAR_RETURN_CATEGORY,
+        key: PRIOR_YEAR_RETURN_KEYS.recurringSources,
+        value: {
+          returnYear: extracted.returnYear,
+          ...extracted.recurringSources,
+        },
+        sourceNote,
+      });
+      factsWritten.push(PRIOR_YEAR_RETURN_KEYS.recurringSources);
+    }
+
+    const durationMs = Math.round(performance.now() - started);
+    await store.finishPriorYearRun({
+      runId,
+      status: "completed",
+      stage: "done",
+      formsDetected,
+      factsWritten,
+      warnings: extracted.warnings,
+      error: null,
+      durationMs,
+    });
+
+    return {
+      runId,
+      pageCount: pageTexts.length,
+      formsDetected,
+      factsWritten,
+      warnings: extracted.warnings,
+      durationMs,
+    };
+  } catch (err) {
+    const durationMs = Math.round(performance.now() - started);
+    const message = err instanceof Error ? err.message : String(err);
+    await store.finishPriorYearRun({
+      runId,
+      status: "failed",
+      stage: "failed",
+      formsDetected: [],
+      factsWritten: [],
+      warnings: [],
+      error: message,
+      durationMs,
+    });
+    throw err;
+  }
+}

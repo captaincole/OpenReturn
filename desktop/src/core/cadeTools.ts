@@ -109,6 +109,19 @@ export function buildFullCadeRegistry(args: {
       "Load `recordDependent` via `load_tool`. Capture first/last name, SSN, relationship, date of birth, and months lived with taxpayer.",
   });
 
+  registry.registerSkill({
+    name: "prior-year-return",
+    description:
+      "Last year's tax return (2024 Form 1040 or CA Form 540): carryovers, Schedule 1 breakdown, unchanged personal details, and recurring sources.",
+    tools: ["getPriorYearSummary", "confirmPriorYearCarryforward"],
+    instructions: [
+      "Full prior-year returns are uploaded via the Prior-Year Return button on Overview or Ledger (never pasted raw into chat).",
+      "Call `getPriorYearSummary` to inspect the consolidated Prior-Year Workpaper: never re-ask numbers already in `derivedFacts` (2024 AGI, prior-year tax, capital loss / AMT / NOL / charitable carryovers, overpayment applied).",
+      "Check `carryforwardCandidates` and `dependentsFromPriorYear`: confirm unchanged details with the user, then call `confirmPriorYearCarryforward` with only the confirmed fields. Never overwrite a 2025 fact unless asked.",
+      "Surface any `warnings` and use `incomeBreakdown`, `activitySignals`, and `recurringSources` as a tailored 2025 intake checklist.",
+    ].join("\n"),
+  });
+
   /* --- Core Always-On Tools --- */
   registry.registerTool({
     name: "getCaseState",
@@ -123,9 +136,17 @@ export function buildFullCadeRegistry(args: {
       return {
         taxYear: latest.taxYear,
         readyToFile: latest.readyToFile,
+        hasPriorYearReturn: latest.priorYear.hasPriorYearReturn,
         pendingFacts: latest.pendingFacts,
         pendingDecisions: latest.pendingDecisions,
         pendingAssumptions: latest.pendingAssumptions,
+        requiredAttachments: latest.attachments.map((a) => ({
+          key: a.key,
+          formId: a.formId,
+          title: a.title,
+          about: a.about,
+          satisfied: a.documentId !== undefined,
+        })),
         money: latest.money,
         factCount: facts.length,
         aiDecisions: decisions.map((d) => ({
@@ -666,6 +687,55 @@ export function buildFullCadeRegistry(args: {
       });
       await args.onStateMutated();
       return { recorded: true, factKey };
+    },
+  });
+
+  registry.registerTool({
+    name: "getPriorYearSummary",
+    lazy: true,
+    description:
+      "Return the consolidated Prior-Year Workpaper derived by the engine: 2024 headline, Schedule 1 income breakdown, derived 2025 carryovers, carryforward diff, and warnings.",
+    inputSchema: z.object({}),
+    execute: async (_input, ctx) => {
+      const latest = (await args.onStateMutated()) ?? args.getSummary();
+      const runs = await args.store.listPriorYearRuns(ctx.filingId);
+      return {
+        workpaper: latest?.priorYear ?? null,
+        latestIngestRun: runs[0] ?? null,
+      };
+    },
+  });
+
+  registry.registerTool({
+    name: "confirmPriorYearCarryforward",
+    lazy: true,
+    description:
+      "Copy user-confirmed unchanged details (filing_status, address, taxpayer_occupation, spouse_occupation, taxpayer_name, spouse_name, dependents) from last year's return into the current filing.",
+    inputSchema: z.object({
+      fields: z
+        .array(
+          z.enum([
+            "filing_status",
+            "address",
+            "taxpayer_occupation",
+            "spouse_occupation",
+            "taxpayer_name",
+            "spouse_name",
+            "dependents",
+          ]),
+        )
+        .min(1),
+      overwrite: z.boolean().default(false),
+    }),
+    execute: async (input, ctx) => {
+      const result = await args.store.confirmPriorYearCarryforward({
+        filingId: ctx.filingId,
+        taxYear: ctx.taxYear,
+        fields: input.fields,
+        overwrite: input.overwrite,
+      });
+      await args.onStateMutated();
+      return result;
     },
   });
 

@@ -37,6 +37,7 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
   const reviewSteps: Array<Record<string, unknown>> = [];
   const askThreads: Array<Record<string, unknown>> = [];
   const askTurns: Array<Record<string, unknown>> = [];
+  const priorYearRuns: Array<Record<string, unknown>> = [];
   const threads = new Map<string, Record<string, unknown>>();
   const messages: Array<Record<string, unknown>> = [];
   const settings = new Map<string, string>();
@@ -119,6 +120,13 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
         if (norm.includes("from ask_turns")) {
           const threadId = params[0] ? String(params[0]) : null;
           return askTurns.filter((t) => !threadId || t.thread_id === threadId);
+        }
+        if (norm.includes("from prior_year_ingest_runs")) {
+          const filingId = params[0] ? String(params[0]) : null;
+          return priorYearRuns
+            .filter((r) => !filingId || r.filing_id === filingId)
+            .slice()
+            .reverse();
         }
         if (norm.includes("from desktop_settings")) {
           return Array.from(settings.entries()).map(([key, value]) => ({ key, value }));
@@ -363,6 +371,34 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
             created_at: now(),
           });
           return { rows: [], rowsAffected: 1 };
+        }
+        if (norm.startsWith("insert into prior_year_ingest_runs")) {
+          priorYearRuns.push({
+            id: params[0],
+            user_id: "local",
+            filing_id: params[1],
+            document_id: params[2],
+            filename: params[3],
+            status: params[4],
+            stage: params[5],
+            page_count: params[6],
+            started_at: now(),
+          });
+          return { rows: [], rowsAffected: 1 };
+        }
+        if (norm.startsWith("update prior_year_ingest_runs")) {
+          const run = priorYearRuns.find((r) => r.id === String(params[params.length - 1]));
+          if (run) {
+            run.status = params[0];
+            run.stage = params[1];
+            run.forms_detected_json = params[2];
+            run.facts_written_json = params[3];
+            run.warnings_json = params[4];
+            run.error = params[5];
+            run.duration_ms = params[6];
+            run.completed_at = now();
+          }
+          return { rows: [], rowsAffected: run ? 1 : 0 };
         }
         if (norm.startsWith("insert into desktop_settings")) {
           settings.set(String(params[0]), String(params[1]));

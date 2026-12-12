@@ -1,4 +1,9 @@
-import type { FilingRecord, OpenQuestionRecord, StoredDecisionRow } from "../core/filingStore";
+import type {
+  FilingRecord,
+  OpenQuestionRecord,
+  PriorYearRunRecord,
+  StoredDecisionRow,
+} from "../core/filingStore";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
 import { formatMoney, verdictMeta } from "./format";
@@ -9,6 +14,10 @@ export function OverviewView(props: {
   factCount: number;
   decisions: StoredDecisionRow[];
   openQuestions: OpenQuestionRecord[];
+  priorYearRuns: PriorYearRunRecord[];
+  priorYearBusyStage: string | null;
+  onUploadPriorYearPdf: (file: File) => void;
+  onAttachRequiredDoc: (attachmentKey: string, file: File) => void;
   onNavigate: (section: NavSection) => void;
   onSelectForm: (formId: string) => void;
   onCreateSample: () => void;
@@ -20,6 +29,10 @@ export function OverviewView(props: {
     factCount,
     decisions,
     openQuestions,
+    priorYearRuns,
+    priorYearBusyStage,
+    onUploadPriorYearPdf,
+    onAttachRequiredDoc,
     onNavigate,
     onSelectForm,
     onCreateSample,
@@ -233,6 +246,157 @@ export function OverviewView(props: {
               ))}
             </div>
           </div>
+
+          {/* Prior-Year Return & Carryovers (PR #1116) */}
+          <div className="mt-6">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                Last Year&apos;s Return &amp; Carryovers ({(filing.taxYear ?? 2025) - 1})
+              </h2>
+              <label className="desktop-btn cursor-pointer">
+                <span>
+                  {priorYearBusyStage
+                    ? "Ingesting…"
+                    : summary?.priorYear.hasPriorYearReturn
+                      ? "Upload Another PDF"
+                      : "Upload 2024 Return PDF"}
+                </span>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  disabled={priorYearBusyStage !== null}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) onUploadPriorYearPdf(file);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+
+            {priorYearBusyStage && (
+              <div
+                className="mb-3 rounded-lg border px-3.5 py-2 text-xs"
+                style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
+              >
+                {priorYearBusyStage}
+              </div>
+            )}
+
+            {summary?.priorYear.hasPriorYearReturn ? (
+              <div className="rounded-lg border p-4">
+                <div className="grid grid-cols-3 gap-3 border-b pb-3 text-xs">
+                  <div>
+                    <div style={{ color: "var(--text-tertiary)" }}>Prior Federal AGI</div>
+                    <div className="tabular-nums mt-0.5 text-sm font-semibold">
+                      {formatMoney(summary.priorYear.headline.federalAgi)}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ color: "var(--text-tertiary)" }}>Prior Federal Tax</div>
+                    <div className="tabular-nums mt-0.5 text-sm font-semibold">
+                      {formatMoney(summary.priorYear.headline.federalTotalTax)}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ color: "var(--text-tertiary)" }}>Derived 2025 Carryovers</div>
+                    <div className="tabular-nums mt-0.5 text-sm font-semibold" style={{ color: "var(--accent-fg)" }}>
+                      {summary.priorYear.derivedFacts.length} active
+                    </div>
+                  </div>
+                </div>
+
+                {summary.priorYear.incomeBreakdown.length > 0 && (
+                  <div className="mt-3 space-y-1">
+                    <div className="text-[10.5px] font-semibold uppercase" style={{ color: "var(--text-tertiary)" }}>
+                      Prior-Year Income &amp; Schedule 1 Breakdown
+                    </div>
+                    {summary.priorYear.incomeBreakdown.slice(0, 6).map((row) => (
+                      <div key={`${row.line}-${row.label}`} className="flex justify-between text-xs">
+                        <span style={{ color: "var(--text-secondary)" }}>
+                          <span className="font-mono text-[10.5px]" style={{ color: "var(--text-tertiary)" }}>
+                            [{row.line}]
+                          </span>{" "}
+                          {row.label}
+                        </span>
+                        <span className="tabular-nums font-medium">{formatMoney(row.amount)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-3 flex items-center justify-between border-t pt-2.5 text-[11px]">
+                  <span style={{ color: "var(--text-tertiary)" }}>
+                    {summary.priorYear.carryforwardCandidates.filter((c) => c.status === "unconfirmed").length}{" "}
+                    unconfirmed personal carryforwards
+                  </span>
+                  <button
+                    onClick={() => onNavigate("ledger")}
+                    className="font-medium hover:underline"
+                    style={{ color: "var(--accent-fg)" }}
+                  >
+                    Open Prior-Year Workpaper →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-lg border p-3.5 text-xs" style={{ color: "var(--text-secondary)" }}>
+                Upload last year&apos;s Federal or California return PDF to automatically derive
+                2025 carryovers (capital losses, Form 2210/FTB 5805 prior-year tax, overpayment
+                applied) and pre-fill your Schedule 1 &amp; intake checklist.
+                {priorYearRuns[0]?.error && (
+                  <div className="mt-1.5 text-[11px]" style={{ color: "var(--danger-fg)" }}>
+                    Last ingest error: {priorYearRuns[0].error}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Required Non-Form Attachments */}
+          {summary && summary.attachments.length > 0 && (
+            <div className="mt-6">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                Required Attachments ({summary.attachments.length})
+              </h2>
+              <div className="divide-y rounded-lg border">
+                {summary.attachments.map((att) => (
+                  <div key={att.key} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-medium">{att.title}</div>
+                      <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                        {att.formId}
+                        {att.about ? ` · ${att.about}` : ""}
+                      </div>
+                    </div>
+                    {att.documentId ? (
+                      <span
+                        className="rounded px-2 py-0.5 text-[10.5px] font-medium"
+                        style={{ background: "var(--positive-bg)", color: "var(--positive-fg)" }}
+                      >
+                        Attached
+                      </span>
+                    ) : (
+                      <label className="desktop-btn cursor-pointer">
+                        <span>Attach PDF</span>
+                        <input
+                          type="file"
+                          accept="application/pdf,image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) onAttachRequiredDoc(att.key, f);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right column: Next Steps, Open Questions, Recent Decisions */}
