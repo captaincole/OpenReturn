@@ -15,6 +15,7 @@ import { sessionResetRoute } from "./server/routes/sessionReset";
 import { createStorage } from "./server/storage";
 import { userMiddleware } from "./server/userMiddleware";
 import { askTurnWorkflow } from "./workflows/askTurn";
+import { ingestPriorReturnWorkflow } from "./workflows/ingestPriorReturn";
 import { reviewDecisionWorkflow } from "./workflows/reviewDecision";
 
 const storage = await createStorage();
@@ -36,7 +37,11 @@ export const mastra = new Mastra({
    * Canon over MCP (canon/client.ts).
    */
   agents: { cade, cadeDeductions },
-  workflows: { reviewDecision: reviewDecisionWorkflow, askTurn: askTurnWorkflow },
+  workflows: {
+    reviewDecision: reviewDecisionWorkflow,
+    askTurn: askTurnWorkflow,
+    ingestPriorReturn: ingestPriorReturnWorkflow,
+  },
   storage,
   logger,
   observability: createObservability(),

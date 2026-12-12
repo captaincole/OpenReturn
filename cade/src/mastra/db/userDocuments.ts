@@ -180,3 +180,15 @@ export async function listDocuments(
   });
   return res.rows.map(rowToDocument);
 }
+
+export async function getDocumentById(
+  scope: Scope,
+  documentId: string,
+): Promise<UserDocumentRow | null> {
+  await ensureAppSchema();
+  const res = await getAppDb().execute({
+    sql: `SELECT * FROM user_documents WHERE id = ? AND filing_id = ? LIMIT 1`,
+    args: [documentId, scope.filingId],
+  });
+  return res.rows[0] ? rowToDocument(res.rows[0]) : null;
+}

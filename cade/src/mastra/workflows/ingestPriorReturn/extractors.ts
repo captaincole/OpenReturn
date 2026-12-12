@@ -1,0 +1,137 @@
+/*
+ * Stage 2 — Per-Form-Group Vision Extraction: slices each group's 1–6 pages
+ * at full readability (native sub-PDF for cloud models, 1.5x PNG for local
+ * models) and runs one stateless structured-output vision judge per group.
+ * Multi-chunk groups merge cleanly via mergeBundle.ts.
+ */
+
+import type { z } from "zod";
+import { modelReadsPdf } from "../../models";
+import { mergeIntoBundle, type ExtractedGroupBundle } from "./mergeBundle";
+import { buildVisionMessages, EXTRACT_RENDER_SCALE } from "./pdfPages";
+import {
+  californiaCoreExtractSchema,
+  federalAmtCarryoversExtractSchema,
+  federalCapitalGainsExtractSchema,
+  federalCoreExtractSchema,
+  federalEntitiesExtractSchema,
+  federalItemizedExtractSchema,
+} from "./schemas";
+import type { ExtractionGroup, ExtractionGroupKind } from "./triage";
+import { runVisionJudge } from "./visionJudge";
+
+export type { ExtractedGroupBundle } from "./mergeBundle";
+
+const SHARED_VISION_RULES = `Rules:
+- Read ONLY values visibly printed on the pages. Never compute totals or guess missing lines.
+- If a string field is blank or redacted with a black box, return "" (empty string — NEVER invent placeholders like 000-00-0000 or fake addresses).
+- For tri-state boolean fields, return "yes", "no", or "unknown".
+- For line arrays ({ line, amount }[]), include ONLY lines that have a printed non-zero number; omit blank/empty lines.
+- Preserve signs: numbers in parentheses like (3,000) MUST be returned as negative (-3000).
+- Use plain numbers for dollar amounts (481105, not "$481,105").
+- NEVER extract bank routing/account numbers, IP PINs, or preparer PTINs.`;
+
+const PROMPTS: Record<ExtractionGroupKind, string> = {
+  federal_core: `Extract the prior-year Federal Form 1040 (pages 1–2) and attached Schedule 2 / Schedule 3 lines.
+Pay close attention to checked boxes: filing status, age 65+/blind checkboxes ("Were born before..." / "Is blind"), spouse itemizes separate, and digital assets Yes/No.
+Set itemized = "no" if Form 1040 line 12 equals the 2024 standard deduction ($14,600 single/MFS, $29,200 MFJ/QSS, $21,900 HOH, plus $1,550 per age/blind box for married or $1,950 for single/HOH — e.g. MFJ with 2 boxes = $32,300), even if a Schedule A is also attached for comparison.
+Read line 36 (amount of overpayment applied to next year's estimated tax) carefully.
+${SHARED_VISION_RULES}`,
+
+  federal_itemized: `Extract 2024 Schedule A, Form 4952 line 7 (disallowed investment interest carryover), and any charitable contribution carryover schedule shown on these pages.
+Check Schedule A box 5a carefully: set electedGeneralSalesTax = "yes" ONLY if the box next to line 5a ("general sales taxes") is checked.
+${SHARED_VISION_RULES}`,
+
+  federal_capital_gains: `Extract 2024 Schedule D lines (6, 7, 14, 15, 16, 18, 19, 21) AND any printed Capital Loss Carryover Worksheet (short-term carryover to 2025, long-term carryover to 2025).
+Losses printed in parentheses (e.g. (3,000)) must be negative on Schedule D lines 7, 15, 16, 21; carryover amounts in printedShortTermCarryover/printedLongTermCarryover should be positive numbers.
+${SHARED_VISION_RULES}`,
+
+  federal_amt_carryovers: `Extract prior-year carryover and AMT forms present on these pages:
+- Form 6251 (lines 1, 2a–2e, 2g, 2h, 8, 10, 11)
+- Form 8801 line 26 (minimum tax credit carryforward)
+- Form 8606 line 14 (IRA basis, by taxpayer/spouse)
+- Form 8995 (lines 16 & 17) or Form 8995-A (Schedule C line 6 & line 40) QBI loss carryforwards (positive numbers)
+- Form 1116 foreign tax carryovers
+- Form 172 / NOL carryover schedule
+Only populate forms actually shown on these pages; leave absent forms null or empty.
+${SHARED_VISION_RULES}`,
+
+  federal_entities: `Extract recurring payers and activity-scoped carryovers shown on these pages (Schedule B, C, E, H, Form 2441, Form 4562, Form 7203, Form 8582, Form 8829, Partner Basis Worksheets):
+- k1s: each partnership/S-corp/trust listed on Schedule E Part II, Form 7203, Partner Basis Worksheet, or Form 8582 (name, EIN if not redacted, ending basis, suspended basis/at-risk/passive losses)
+- rentals: each Schedule E Part I property (description, address if not redacted, property type, UBIA, Form 8582 suspended passive loss, depreciation)
+- businesses: each Schedule C business (name, principal business, code, Form 8829 line 43/44 carryovers, depreciation)
+- interestPayers & dividendPayers: payer names listed on Schedule B
+- childcareProviders: provider names on Form 2441
+- hasHouseholdEmployee: "yes" if Schedule H is present
+- hasForeignAccounts: "yes" if Schedule B Part III line 7a is Yes
+${SHARED_VISION_RULES}`,
+
+  california_core: `Extract the prior-year California Form 540 / 540NR and any California carryover forms on these pages:
+- Form 540 / 540NR lines (17 CA AGI, 19 taxable income, 31, 34 lump-sum tax, 48, 61 AMT, 62 Mental Health, 63, 64 total tax, 71 & 73 withholding, 97, 98 applied to 2025 estimated tax, 100)
+- Schedule D (540) California capital loss carryover to 2025 (positive)
+- FTB 3526 line 7 (CA investment interest carryover)
+- Schedule P (540) AMT (Part II line 26) and AMT credit carryover (Part III line 10 col d)
+- FTB 3805V Part III NOL carryover rows
+${SHARED_VISION_RULES}`,
+};
+
+const SCHEMAS: Record<ExtractionGroupKind, z.ZodType> = {
+  federal_core: federalCoreExtractSchema,
+  federal_itemized: federalItemizedExtractSchema,
+  federal_capital_gains: federalCapitalGainsExtractSchema,
+  federal_amt_carryovers: federalAmtCarryoversExtractSchema,
+  federal_entities: federalEntitiesExtractSchema,
+  california_core: californiaCoreExtractSchema,
+};
+
+export async function extractFormGroup(
+  group: ExtractionGroup,
+  bytes: Uint8Array,
+  expectedYear: number,
+): Promise<{
+  kind: ExtractionGroupKind;
+  data: unknown;
+  inputTokens: number;
+  outputTokens: number;
+}> {
+  const prompt = `Extract from tax year ${expectedYear} forms (${group.formCodes.join(", ")}) on pages ${group.pages.join(", ")}.`;
+  const messages = await buildVisionMessages(prompt, bytes, group.pages, {
+    scale: EXTRACT_RENDER_SCALE,
+    useNativePdf: modelReadsPdf("cade"),
+    label: group.id,
+  });
+  const judged = await runVisionJudge(
+    `prior-year-${group.id}`,
+    PROMPTS[group.kind],
+    messages,
+    SCHEMAS[group.kind],
+  );
+  return {
+    kind: group.kind,
+    data: judged.output,
+    inputTokens: judged.inputTokens,
+    outputTokens: judged.outputTokens,
+  };
+}
+
+export async function extractAllGroups(
+  groups: readonly ExtractionGroup[],
+  bytes: Uint8Array,
+  expectedYear: number,
+  onGroupDone?: (completed: number) => Promise<void>,
+): Promise<ExtractedGroupBundle> {
+  const bundle: ExtractedGroupBundle = {
+    federalEntities: [],
+    tokens: { input: 0, output: 0 },
+  };
+  let completed = 0;
+  for (const group of groups) {
+    const res = await extractFormGroup(group, bytes, expectedYear);
+    bundle.tokens.input += res.inputTokens;
+    bundle.tokens.output += res.outputTokens;
+    mergeIntoBundle(bundle, res.kind, res.data);
+    completed += 1;
+    if (onGroupDone) await onGroupDone(completed);
+  }
+  return bundle;
+}

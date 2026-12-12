@@ -12,7 +12,7 @@ export async function loadAndEvaluateScenario(
   authEmail: string | null = null,
 ): Promise<EvaluatedScenario> {
   const [facts, assumptions, decisions] = await Promise.all([
-    listFacts(scope, { filingId: filing.id, limit: 500 }),
+    listFacts(scope, { filingId: filing.id, limit: 2000 }),
     listAssumptions(scope),
     listDecisions(scope, { filingId: filing.id, limit: 500 }),
   ]);

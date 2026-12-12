@@ -23,6 +23,7 @@
     "node": ">=24.0.0"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
     "@libsql/client": "^0.17.4",
     "@mastra/core": "^1.79.0",
     "@mastra/libsql": "^1.27.0",
@@ -38,7 +39,6 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@cantoo/pdf-lib": "^2.11.1",
     "@openreturn/sources": "0.1.0",
     "@types/node": "^24",
     "tsx": "^4.20.5",
