@@ -26,6 +26,8 @@ export const AGENT_ROUTES: ProxyRoute[] = [
   { method: "POST", path: "/app/ask" },
   { method: "GET", path: "/app/ask/:threadId" },
   { method: "POST", path: "/app/ask/:threadId/turns" },
+  { method: "POST", path: "/app/prior-year/ingest" },
+  { method: "GET", path: "/app/prior-year/runs" },
   streamRoute(RETURN_CONVERSATION.agentId),
   streamRoute(DEDUCTIONS_CONVERSATION.agentId),
   { method: "GET", path: "/api/memory/threads/:threadId/messages" },

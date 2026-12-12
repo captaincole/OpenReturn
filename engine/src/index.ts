@@ -40,8 +40,10 @@ export {
   type CarryforwardCandidate,
   type CarryforwardStatus,
   type DerivedPriorYearFact,
+  type PriorYearActivitySignals,
   type PriorYearCaTaxResult,
   type PriorYearFederalTaxResult,
+  type PriorYearIncomeRow,
   type PriorYearWorkpaper,
   type ResolvedPriorYearFacts,
 } from "./worksheets/priorYear/index.js";

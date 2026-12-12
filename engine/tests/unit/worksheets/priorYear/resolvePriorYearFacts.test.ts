@@ -127,7 +127,10 @@ describe("resolvePriorYearFacts integration with evaluateScenario", () => {
       },
       address: { street: "100 Old St", city: "Oakland", state: "CA", zip: "94607" },
       itemized: false,
+      digitalAssets: true,
       lines: {
+        line1z: 400_000,
+        line7: 15_000,
         line11: 481_105,
         line12: 32_300,
         line15: 432_413,
@@ -147,6 +150,12 @@ describe("resolvePriorYearFacts integration with evaluateScenario", () => {
           prior1040,
           "2024 Form 1040 (pp. 1–2)",
         ),
+        makeFact(
+          PRIOR_YEAR_RETURN_CATEGORY,
+          PRIOR_YEAR_RETURN_KEYS.recurringSources,
+          { returnYear: 2024, formsPresent: ["form_1040", "schedule_d", "form_8949", "form_540"] },
+          "2024 return packet",
+        ),
       ],
       decisions: base2025Decisions(),
     });
@@ -162,6 +171,24 @@ describe("resolvePriorYearFacts integration with evaluateScenario", () => {
     expect(workpaper.hasPriorYearReturn).toBe(true);
     expect(workpaper.headline.federalAgi).toBe(481_105);
     expect(workpaper.headline.federalOverpaymentApplied).toBe(13_661);
+    expect(workpaper.incomeBreakdown).toEqual([
+      { line: "1z", label: "Wages, salaries, tips", amount: 400_000 },
+      { line: "7", label: "Capital gain or (loss)", amount: 15_000 },
+      { line: "11", label: "Adjusted gross income (AGI)", amount: 481_105 },
+    ]);
+    expect(workpaper.activitySignals.digitalAssets).toBe(true);
+    expect(workpaper.activitySignals.formsPresent).toEqual([
+      "form_1040",
+      "schedule_d",
+      "form_8949",
+      "form_540",
+    ]);
+    expect(workpaper.activitySignals.suggestedTopics).toContain(
+      "Digital assets / crypto activity (2024 Form 1040 checked Yes)",
+    );
+    expect(workpaper.activitySignals.suggestedTopics).toContain(
+      "Stock / investment sales (Schedule D / Form 8949)",
+    );
     const byField = new Map(workpaper.carryforwardCandidates.map((item) => [item.field, item]));
     expect(byField.get("filing_status")?.status).toBe("matches_current");
     expect(byField.get("spouse_occupation")?.status).toBe("matches_current");

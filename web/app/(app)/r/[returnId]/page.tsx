@@ -9,6 +9,7 @@ import { DeductionsCard } from "./components/DeductionsCard";
 import { DocumentsSection } from "./components/DocumentsSection";
 import { FormsSection } from "./components/FormsSection";
 import { IncomeCard } from "./components/IncomeCard";
+import { PriorYearCard } from "./components/PriorYearCard";
 import { RequestedActionsCard } from "./components/RequestedActions";
 
 export default function ReturnWorkspace() {
@@ -24,6 +25,7 @@ export default function ReturnWorkspace() {
         <IncomeCard />
         <ActivityTicker refreshKey={turnTick + resetTick * 10000} />
         <RequestedActionsCard />
+        <PriorYearCard />
         <DeductionsCard />
       </Pane>
       <Pane id="forms">

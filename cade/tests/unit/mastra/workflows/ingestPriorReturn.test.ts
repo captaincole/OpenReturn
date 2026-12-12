@@ -169,6 +169,13 @@ describe("buildPriorYearTaxFacts", () => {
           ],
           schedule3Lines: [],
         },
+        federalSchedule1: {
+          schedule1Lines: [
+            { line: "line3", amount: 151_711 },
+            { line: "line5", amount: 109_894 },
+            { line: "line10", amount: 263_048 },
+          ],
+        },
         federalEntities: [
           {
             k1s: [],

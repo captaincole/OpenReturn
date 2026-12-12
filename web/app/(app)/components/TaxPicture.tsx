@@ -1,5 +1,7 @@
+import type { TaxPictureData } from "@/lib/taxPicture";
 import { LockOverlay } from "./Lock";
 import { Section } from "./Section";
+import { TaxPictureLive } from "./TaxPictureLive";
 
 /* Mock data. The lock overlay keeps it from passing as real. */
 const INCOME = [
@@ -31,7 +33,15 @@ const CHARITABLE = [
   { year: 2025, value: 10500 },
 ];
 
-export function TaxPictureSection({ locked }: { locked: boolean }) {
+export function TaxPictureSection({
+  locked,
+  data,
+}: {
+  locked: boolean;
+  data?: TaxPictureData | null;
+}) {
+  if (data) return <TaxPictureLive data={data} />;
+
   return (
     <Section title="Your tax picture">
       <div className="relative grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -71,7 +81,9 @@ export function TaxPictureSection({ locked }: { locked: boolean }) {
         >
           <BarChart data={CHARITABLE} colorClass="fill-ok" valueFormatter={fmtCurrencyShort} />
         </ChartCard>
-        {locked && <LockOverlay text="Unlocked after your first filed return" />}
+        {locked && (
+          <LockOverlay text="Upload last year's return or file your first return to unlock" />
+        )}
       </div>
     </Section>
   );

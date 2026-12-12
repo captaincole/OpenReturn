@@ -14,6 +14,7 @@ const TRIAGE_CONCURRENCY = 3;
 
 export type ExtractionGroupKind =
   | "federal_core"
+  | "federal_schedule_1"
   | "federal_itemized"
   | "federal_capital_gains"
   | "federal_amt_carryovers"
@@ -52,6 +53,7 @@ Use "supporting_statement" for numbered CPA supporting statements (e.g. "Stateme
 
 const GROUP_MAP: Partial<Record<FormCode, ExtractionGroupKind>> = {
   form_1040: "federal_core",
+  schedule_1: "federal_schedule_1",
   schedule_2: "federal_core",
   schedule_3: "federal_core",
   schedule_a: "federal_itemized",

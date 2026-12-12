@@ -8,11 +8,13 @@ import type {
   federalCoreExtractSchema,
   federalEntitiesExtractSchema,
   federalItemizedExtractSchema,
+  federalSchedule1ExtractSchema,
   TriBool,
 } from "./schemas";
 import type { ExtractionGroupKind } from "./triage";
 
 export type FederalCoreData = z.infer<typeof federalCoreExtractSchema>;
+export type FederalSchedule1Data = z.infer<typeof federalSchedule1ExtractSchema>;
 export type FederalItemizedData = z.infer<typeof federalItemizedExtractSchema>;
 export type FederalCapGainsData = z.infer<typeof federalCapitalGainsExtractSchema>;
 export type FederalAmtData = z.infer<typeof federalAmtCarryoversExtractSchema>;
@@ -21,6 +23,7 @@ export type CaliforniaCoreData = z.infer<typeof californiaCoreExtractSchema>;
 
 export interface ExtractedGroupBundle {
   federalCore?: FederalCoreData;
+  federalSchedule1?: FederalSchedule1Data;
   federalItemized?: FederalItemizedData;
   federalCapitalGains?: FederalCapGainsData;
   federalAmtCarryovers?: FederalAmtData;
@@ -148,6 +151,12 @@ export function mergeIntoBundle(
 ): void {
   if (kind === "federal_core") {
     bundle.federalCore = mergeFederalCore(bundle.federalCore, data as FederalCoreData);
+  } else if (kind === "federal_schedule_1") {
+    const next = data as FederalSchedule1Data;
+    const prev = bundle.federalSchedule1;
+    bundle.federalSchedule1 = prev
+      ? { schedule1Lines: mergeLines(prev.schedule1Lines, next.schedule1Lines) }
+      : next;
   } else if (kind === "federal_itemized") {
     bundle.federalItemized = mergeItemized(bundle.federalItemized, data as FederalItemizedData);
   } else if (kind === "federal_capital_gains") {

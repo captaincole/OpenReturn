@@ -18,6 +18,7 @@ export const PRIOR_YEAR_RETURN_CATEGORY = "prior_year_return";
 
 export const PRIOR_YEAR_RETURN_KEYS = {
   form1040: "prior_year_return.form_1040",
+  schedule1: "prior_year_return.schedule_1",
   schedule2: "prior_year_return.schedule_2",
   schedule3: "prior_year_return.schedule_3",
   scheduleA: "prior_year_return.schedule_a",
@@ -126,6 +127,30 @@ export interface PriorYearForm1040FactValue {
   preparerName?: string;
   preparerSoftware?: string;
   lines: PriorYearForm1040Lines;
+}
+
+/**
+ * 2024 Schedule 1 (Form 1040) Part I (additional income -> 1040 line 8) and
+ * Part II (adjustments -> 1040 line 10) for workpaper breakdown and intake signals.
+ */
+export interface PriorYearSchedule1FactValue {
+  returnYear: number;
+  line1?: number;
+  line2a?: number;
+  line3?: number;
+  line4?: number;
+  line5?: number;
+  line6?: number;
+  line7?: number;
+  line8z?: number;
+  line10?: number;
+  line13?: number;
+  line15?: number;
+  line16?: number;
+  line17?: number;
+  line20?: number;
+  line21?: number;
+  line26?: number;
 }
 
 /**

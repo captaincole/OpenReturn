@@ -16,6 +16,7 @@ import {
   federalCoreExtractSchema,
   federalEntitiesExtractSchema,
   federalItemizedExtractSchema,
+  federalSchedule1ExtractSchema,
 } from "./schemas";
 import type { ExtractionGroup, ExtractionGroupKind } from "./triage";
 import { runVisionJudge } from "./visionJudge";
@@ -27,7 +28,7 @@ const SHARED_VISION_RULES = `Rules:
 - If a string field is blank or redacted with a black box, return "" (empty string — NEVER invent placeholders like 000-00-0000 or fake addresses).
 - For tri-state boolean fields, return "yes", "no", or "unknown".
 - For line arrays ({ line, amount }[]), include ONLY lines that have a printed non-zero number; omit blank/empty lines.
-- Preserve signs: numbers in parentheses like (3,000) MUST be returned as negative (-3000).
+- Preserve signs: numbers in parentheses like (3,000) or angle brackets like <3,000> MUST be returned as negative (-3000).
 - Use plain numbers for dollar amounts (481105, not "$481,105").
 - NEVER extract bank routing/account numbers, IP PINs, or preparer PTINs.`;
 
@@ -35,7 +36,12 @@ const PROMPTS: Record<ExtractionGroupKind, string> = {
   federal_core: `Extract the prior-year Federal Form 1040 (pages 1–2) and attached Schedule 2 / Schedule 3 lines.
 Pay close attention to checked boxes: filing status, age 65+/blind checkboxes ("Were born before..." / "Is blind"), spouse itemizes separate, and digital assets Yes/No.
 Set itemized = "no" if Form 1040 line 12 equals the 2024 standard deduction ($14,600 single/MFS, $29,200 MFJ/QSS, $21,900 HOH, plus $1,550 per age/blind box for married or $1,950 for single/HOH — e.g. MFJ with 2 boxes = $32,300), even if a Schedule A is also attached for comparison.
-Read line 36 (amount of overpayment applied to next year's estimated tax) carefully.
+Read line 36 (amount of overpayment applied to next year's estimated tax) and every non-zero Schedule 2 line (lines 4, 9, 11, 12, 17a–z, 21) carefully.
+${SHARED_VISION_RULES}`,
+
+  federal_schedule_1: `Extract the prior-year Federal Schedule 1 (Form 1040) Part I (Additional Income) and Part II (Adjustments to Income):
+- Part I: line1 (state/local tax refund), line2a (alimony), line3 (Schedule C business), line4 (Form 4797), line5 (Schedule E rentals/royalties/K-1s), line6 (farm), line7 (unemployment), line8z (line 8z or line 9 total other income), line10 (total additional income).
+- Part II: line13 (HSA), line15 (deductible SE tax), line16 (SEP/SIMPLE), line17 (SE health insurance), line20 (IRA), line21 (student loan interest), line26 (total adjustments).
 ${SHARED_VISION_RULES}`,
 
   federal_itemized: `Extract 2024 Schedule A, Form 4952 line 7 (disallowed investment interest carryover), and any charitable contribution carryover schedule shown on these pages.
@@ -77,6 +83,7 @@ ${SHARED_VISION_RULES}`,
 
 const SCHEMAS: Record<ExtractionGroupKind, z.ZodType> = {
   federal_core: federalCoreExtractSchema,
+  federal_schedule_1: federalSchedule1ExtractSchema,
   federal_itemized: federalItemizedExtractSchema,
   federal_capital_gains: federalCapitalGainsExtractSchema,
   federal_amt_carryovers: federalAmtCarryoversExtractSchema,
