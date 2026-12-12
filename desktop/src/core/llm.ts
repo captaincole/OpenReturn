@@ -1,0 +1,493 @@
+/*
+ * Thin, Mastra-free LLM client over DesktopKernel.llm (LlmTransport).
+ * Supports Anthropic, OpenAI / Ollama (OpenAI-compatible), and Google Gemini.
+ *
+ * On desktop (Tauri v2), requests flow through Rust's reqwest + OS Keychain proxy:
+ * API keys are injected in Rust and NEVER touch WebView JavaScript memory.
+ */
+
+import { z } from "zod";
+import type { LlmTransport, ProviderId } from "../kernel/types";
+import { zodToParameters, type ToolJsonSchema } from "./tools";
+
+export interface ModelConfig {
+  provider: ProviderId;
+  model: string;
+  /** Optional override for Ollama / LM Studio / OpenAI-compatible servers. */
+  baseUrl?: string;
+  maxOutputTokens?: number;
+}
+
+export interface LlmToolCall {
+  id: string;
+  name: string;
+  arguments: Record<string, unknown>;
+}
+
+export interface LlmAttachment {
+  filename: string;
+  mimeType: string;
+  /** Raw base64 (without data: prefix) — PDF for Anthropic, or PNG pages for OpenAI/Ollama. */
+  base64Pages: string[];
+  isPdfNative: boolean;
+}
+
+export interface LlmMessage {
+  role: "user" | "assistant" | "tool";
+  content: string;
+  attachment?: LlmAttachment;
+  toolCalls?: LlmToolCall[];
+  toolCallId?: string;
+  toolName?: string;
+}
+
+export interface LlmTurnResult {
+  text: string;
+  toolCalls: LlmToolCall[];
+}
+
+export type StreamEvent =
+  | { type: "text-delta"; delta: string }
+  | { type: "tool-call"; toolCall: LlmToolCall };
+
+function defaultEndpoint(config: ModelConfig): string {
+  if (config.baseUrl) {
+    const trimmed = config.baseUrl.replace(/\/+$/, "");
+    if (config.provider === "anthropic") return `${trimmed}/v1/messages`;
+    if (config.provider === "google") {
+      return `${trimmed}/v1beta/models/${config.model}:generateContent`;
+    }
+    return `${trimmed}/chat/completions`;
+  }
+  switch (config.provider) {
+    case "anthropic":
+      return "https://api.anthropic.com/v1/messages";
+    case "openai":
+      return "https://api.openai.com/v1/chat/completions";
+    case "ollama":
+      return "http://127.0.0.1:11434/v1/chat/completions";
+    case "google":
+      return `https://generativelanguage.googleapis.com/v1beta/models/${config.model}:generateContent`;
+  }
+}
+
+/** Formats internal messages for Anthropic's /v1/messages API (with native PDF & image blocks). */
+function toAnthropicMessages(messages: LlmMessage[]): unknown[] {
+  const out: unknown[] = [];
+  for (const msg of messages) {
+    if (msg.role === "user") {
+      if (msg.attachment && msg.attachment.base64Pages.length > 0) {
+        const blocks: unknown[] = [];
+        if (msg.attachment.isPdfNative) {
+          blocks.push({
+            type: "document",
+            source: {
+              type: "base64",
+              media_type: "application/pdf",
+              data: msg.attachment.base64Pages[0],
+            },
+          });
+        } else {
+          for (const page of msg.attachment.base64Pages) {
+            blocks.push({
+              type: "image",
+              source: { type: "base64", media_type: "image/png", data: page },
+            });
+          }
+        }
+        blocks.push({ type: "text", text: msg.content });
+        out.push({ role: "user", content: blocks });
+      } else {
+        out.push({ role: "user", content: msg.content });
+      }
+    } else if (msg.role === "assistant") {
+      const blocks: unknown[] = [];
+      if (msg.content) blocks.push({ type: "text", text: msg.content });
+      for (const tc of msg.toolCalls ?? []) {
+        blocks.push({ type: "tool_use", id: tc.id, name: tc.name, input: tc.arguments });
+      }
+      out.push({ role: "assistant", content: blocks });
+    } else if (msg.role === "tool") {
+      out.push({
+        role: "user",
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: msg.toolCallId ?? "tool-call",
+            content: msg.content,
+          },
+        ],
+      });
+    }
+  }
+  return out;
+}
+
+/** Formats internal messages for OpenAI / Ollama /v1/chat/completions API (with rasterized PNG pages). */
+function toOpenAiMessages(system: string, messages: LlmMessage[]): unknown[] {
+  const out: unknown[] = [{ role: "system", content: system }];
+  for (const msg of messages) {
+    if (msg.role === "user") {
+      if (msg.attachment && msg.attachment.base64Pages.length > 0) {
+        const parts: unknown[] = [{ type: "text", text: msg.content }];
+        for (const page of msg.attachment.base64Pages) {
+          parts.push({
+            type: "image_url",
+            image_url: { url: `data:image/png;base64,${page}` },
+          });
+        }
+        out.push({ role: "user", content: parts });
+      } else {
+        out.push({ role: "user", content: msg.content });
+      }
+    } else if (msg.role === "assistant") {
+      out.push({
+        role: "assistant",
+        content: msg.content || null,
+        ...(msg.toolCalls && msg.toolCalls.length > 0
+          ? {
+              tool_calls: msg.toolCalls.map((tc) => ({
+                id: tc.id,
+                type: "function",
+                function: { name: tc.name, arguments: JSON.stringify(tc.arguments) },
+              })),
+            }
+          : {}),
+      });
+    } else if (msg.role === "tool") {
+      out.push({
+        role: "tool",
+        tool_call_id: msg.toolCallId ?? "tool-call",
+        content: msg.content,
+      });
+    }
+  }
+  return out;
+}
+
+/** Streams a single LLM turn (text + tool calls) over LlmTransport. */
+export async function streamModelTurn(args: {
+  transport: LlmTransport;
+  config: ModelConfig;
+  system: string;
+  messages: LlmMessage[];
+  tools: ToolJsonSchema[];
+  onEvent?: (event: StreamEvent) => void;
+  signal?: AbortSignal;
+}): Promise<LlmTurnResult> {
+  const { transport, config, system, messages, tools, onEvent, signal } = args;
+  const maxTokens = config.maxOutputTokens ?? 4096;
+
+  if (config.provider === "anthropic") {
+    return streamAnthropic({ transport, config, system, messages, tools, maxTokens, onEvent, signal });
+  }
+  if (config.provider === "openai" || config.provider === "ollama") {
+    return streamOpenAiCompatible({
+      transport,
+      config,
+      system,
+      messages,
+      tools,
+      maxTokens,
+      onEvent,
+      signal,
+    });
+  }
+  throw new Error(`Streaming not yet implemented for provider "${config.provider}" in spike.`);
+}
+
+async function streamAnthropic(args: {
+  transport: LlmTransport;
+  config: ModelConfig;
+  system: string;
+  messages: LlmMessage[];
+  tools: ToolJsonSchema[];
+  maxTokens: number;
+  onEvent?: (event: StreamEvent) => void;
+  signal?: AbortSignal;
+}): Promise<LlmTurnResult> {
+  const payload = {
+    model: args.config.model,
+    max_tokens: args.maxTokens,
+    stream: true,
+    system: args.system,
+    messages: toAnthropicMessages(args.messages),
+    ...(args.tools.length > 0
+      ? {
+          tools: args.tools.map((tool) => ({
+            name: tool.name,
+            description: tool.description,
+            input_schema: tool.parameters,
+          })),
+        }
+      : {}),
+  };
+
+  let text = "";
+  const toolCalls: LlmToolCall[] = [];
+  const activeTools = new Map<number, { id: string; name: string; json: string }>();
+  let lineBuffer = "";
+  let streamError: string | null = null;
+
+  await args.transport.streamRequest(
+    {
+      provider: "anthropic",
+      url: defaultEndpoint(args.config),
+      headers: {
+        "content-type": "application/json",
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify(payload),
+      keychainProvider: "anthropic",
+    },
+    (event) => {
+      if (event.type === "error") {
+        streamError = event.message;
+        return;
+      }
+      if (event.type !== "data") return;
+      lineBuffer += event.chunk;
+      const lines = lineBuffer.split("\n");
+      lineBuffer = lines.pop() ?? "";
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(data) as Record<string, unknown>;
+          const type = parsed.type;
+          if (type === "content_block_start") {
+            const block = parsed.content_block as Record<string, unknown>;
+            if (block?.type === "tool_use") {
+              activeTools.set(Number(parsed.index), {
+                id: String(block.id),
+                name: String(block.name),
+                json: "",
+              });
+            }
+          } else if (type === "content_block_delta") {
+            const delta = parsed.delta as Record<string, unknown>;
+            if (delta?.type === "text_delta" && typeof delta.text === "string") {
+              text += delta.text;
+              args.onEvent?.({ type: "text-delta", delta: delta.text });
+            } else if (delta?.type === "input_json_delta" && typeof delta.partial_json === "string") {
+              const entry = activeTools.get(Number(parsed.index));
+              if (entry) entry.json += delta.partial_json;
+            }
+          } else if (type === "content_block_stop") {
+            const entry = activeTools.get(Number(parsed.index));
+            if (entry) {
+              const parsedArgs = entry.json ? (JSON.parse(entry.json) as Record<string, unknown>) : {};
+              const toolCall: LlmToolCall = {
+                id: entry.id,
+                name: entry.name,
+                arguments: parsedArgs,
+              };
+              toolCalls.push(toolCall);
+              args.onEvent?.({ type: "tool-call", toolCall });
+              activeTools.delete(Number(parsed.index));
+            }
+          }
+        } catch {
+          /* Ignore keep-alive or malformed partial SSE comments */
+        }
+      }
+    },
+    args.signal,
+  );
+
+  if (streamError) throw new Error(streamError);
+  return { text, toolCalls };
+}
+
+async function streamOpenAiCompatible(args: {
+  transport: LlmTransport;
+  config: ModelConfig;
+  system: string;
+  messages: LlmMessage[];
+  tools: ToolJsonSchema[];
+  maxTokens: number;
+  onEvent?: (event: StreamEvent) => void;
+  signal?: AbortSignal;
+}): Promise<LlmTurnResult> {
+  const payload = {
+    model: args.config.model,
+    max_tokens: args.maxTokens,
+    stream: true,
+    messages: toOpenAiMessages(args.system, args.messages),
+    ...(args.tools.length > 0
+      ? {
+          tools: args.tools.map((tool) => ({
+            type: "function",
+            function: {
+              name: tool.name,
+              description: tool.description,
+              parameters: tool.parameters,
+            },
+          })),
+        }
+      : {}),
+  };
+
+  let text = "";
+  const activeTools = new Map<number, { id: string; name: string; json: string }>();
+  let lineBuffer = "";
+  let streamError: string | null = null;
+
+  await args.transport.streamRequest(
+    {
+      provider: args.config.provider,
+      url: defaultEndpoint(args.config),
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      keychainProvider: args.config.provider === "openai" ? "openai" : undefined,
+    },
+    (event) => {
+      if (event.type === "error") {
+        streamError = event.message;
+        return;
+      }
+      if (event.type !== "data") return;
+      lineBuffer += event.chunk;
+      const lines = lineBuffer.split("\n");
+      lineBuffer = lines.pop() ?? "";
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(data) as {
+            choices?: Array<{
+              delta?: {
+                content?: string;
+                tool_calls?: Array<{
+                  index: number;
+                  id?: string;
+                  function?: { name?: string; arguments?: string };
+                }>;
+              };
+            }>;
+          };
+          const delta = parsed.choices?.[0]?.delta;
+          if (!delta) continue;
+          if (typeof delta.content === "string" && delta.content.length > 0) {
+            text += delta.content;
+            args.onEvent?.({ type: "text-delta", delta: delta.content });
+          }
+          for (const tc of delta.tool_calls ?? []) {
+            const existing = activeTools.get(tc.index) ?? {
+              id: tc.id ?? `call-${tc.index}`,
+              name: "",
+              json: "",
+            };
+            if (tc.id) existing.id = tc.id;
+            if (tc.function?.name) existing.name += tc.function.name;
+            if (tc.function?.arguments) existing.json += tc.function.arguments;
+            activeTools.set(tc.index, existing);
+          }
+        } catch {
+          /* Ignore keep-alives */
+        }
+      }
+    },
+    args.signal,
+  );
+
+  if (streamError) throw new Error(streamError);
+
+  const toolCalls: LlmToolCall[] = [];
+  for (const [, entry] of Array.from(activeTools.entries()).sort((a, b) => a[0] - b[0])) {
+    const parsedArgs = entry.json ? (JSON.parse(entry.json) as Record<string, unknown>) : {};
+    const toolCall: LlmToolCall = { id: entry.id, name: entry.name, arguments: parsedArgs };
+    toolCalls.push(toolCall);
+    args.onEvent?.({ type: "tool-call", toolCall });
+  }
+  return { text, toolCalls };
+}
+
+/**
+ * Replaces Canon's judge.ts (`agent.generate(..., { structuredOutput })`):
+ * One no-tool structured JSON call validated strictly by Zod.
+ */
+export async function generateStructured<S extends z.ZodType>(args: {
+  transport: LlmTransport;
+  config: ModelConfig;
+  system: string;
+  prompt: string;
+  schema: S;
+  signal?: AbortSignal;
+}): Promise<z.infer<S>> {
+  const schemaJson = zodToParameters(args.schema);
+
+  if (args.config.provider === "anthropic") {
+    const res = await args.transport.jsonRequest(
+      {
+        provider: "anthropic",
+        url: defaultEndpoint(args.config),
+        headers: {
+          "content-type": "application/json",
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify({
+          model: args.config.model,
+          max_tokens: args.config.maxOutputTokens ?? 2048,
+          system: args.system,
+          messages: [{ role: "user", content: args.prompt }],
+          tools: [
+            {
+              name: "structured_output",
+              description: "Return the structured JSON response matching the schema.",
+              input_schema: schemaJson,
+            },
+          ],
+          tool_choice: { type: "tool", name: "structured_output" },
+        }),
+        keychainProvider: "anthropic",
+      },
+      args.signal,
+    );
+    if (res.status < 200 || res.status >= 300) {
+      throw new Error(`Anthropic judge failed (${res.status}): ${res.body.slice(0, 300)}`);
+    }
+    const parsed = JSON.parse(res.body) as {
+      content?: Array<{ type: string; input?: unknown; text?: string }>;
+    };
+    const toolBlock = parsed.content?.find((block) => block.type === "tool_use");
+    if (toolBlock?.input !== undefined) return args.schema.parse(toolBlock.input);
+    const textBlock = parsed.content?.find((block) => block.type === "text");
+    if (textBlock?.text) return args.schema.parse(JSON.parse(textBlock.text));
+    throw new Error("Anthropic judge returned no structured output");
+  }
+
+  /* OpenAI / Ollama structured JSON response */
+  const res = await args.transport.jsonRequest(
+    {
+      provider: args.config.provider,
+      url: defaultEndpoint(args.config),
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        model: args.config.model,
+        max_tokens: args.config.maxOutputTokens ?? 2048,
+        messages: [
+          {
+            role: "system",
+            content: `${args.system}\n\nRespond ONLY with valid JSON matching this schema:\n${JSON.stringify(schemaJson)}`,
+          },
+          { role: "user", content: args.prompt },
+        ],
+        response_format: { type: "json_object" },
+      }),
+      keychainProvider: args.config.provider === "openai" ? "openai" : undefined,
+    },
+    args.signal,
+  );
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`Judge failed (${res.status}): ${res.body.slice(0, 300)}`);
+  }
+  const parsed = JSON.parse(res.body) as { choices?: Array<{ message?: { content?: string } }> };
+  const raw = parsed.choices?.[0]?.message?.content;
+  if (!raw) throw new Error("Judge returned empty response");
+  return args.schema.parse(JSON.parse(raw));
+}

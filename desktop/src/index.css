@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/*
+ * Native Desktop Design Tokens (Light default + calm Graphite Dark).
+ * Designed to feel like macOS / Windows native productivity software:
+ * hairline borders, system typography, tabular figures, zero web glow.
+ */
+:root,
+[data-theme="light"] {
+  --bg-canvas: #ffffff;
+  --bg-sidebar: #f4f4f2;
+  --bg-inspector: #f9f9f8;
+  --bg-toolbar: #f7f7f5;
+  --bg-subtle: #f1f1ef;
+  --bg-hover: rgba(24, 24, 27, 0.05);
+  --bg-active: rgba(15, 118, 110, 0.11);
+  --border-hairline: #e4e4e2;
+  --border-strong: #d4d4d0;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+  --accent: #0f766e;
+  --accent-hover: #0d635d;
+  --accent-text: #ffffff;
+  --accent-fg: #0f766e;
+  --positive-bg: #ecfdf5;
+  --positive-fg: #047857;
+  --warning-bg: #fffbeb;
+  --warning-fg: #b45309;
+  --danger-bg: #fef2f2;
+  --danger-fg: #b91c1c;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #141416;
+  --bg-sidebar: #1b1b1e;
+  --bg-inspector: #18181b;
+  --bg-toolbar: #19191c;
+  --bg-subtle: #222226;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(45, 212, 191, 0.14);
+  --border-hairline: #29292e;
+  --border-strong: #3a3a42;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --accent: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-text: #042f2e;
+  --accent-fg: #2dd4bf;
+  --positive-bg: rgba(16, 185, 129, 0.14);
+  --positive-fg: #34d399;
+  --warning-bg: rgba(245, 158, 11, 0.14);
+  --warning-fg: #fbbf24;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-fg: #f87171;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    border-color: var(--border-hairline);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-chrome {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.desktop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 100ms ease, border-color 100ms ease;
+  cursor: pointer;
+}
+
+.desktop-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.desktop-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.desktop-btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.desktop-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.desktop-input {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.desktop-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Crisp thin desktop scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}

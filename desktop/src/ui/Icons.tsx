@@ -1,0 +1,96 @@
+/* Minimal crisp 15px stroke icons for native desktop chrome (zero icon-pack bloat). */
+
+interface IconProps {
+  className?: string;
+}
+
+function Svg({ children, className = "h-4 w-4 shrink-0" }: IconProps & { children: React.ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconOverview = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="2" y="2" width="5" height="5" rx="1" />
+    <rect x="9" y="2" width="5" height="5" rx="1" />
+    <rect x="2" y="9" width="5" height="5" rx="1" />
+    <rect x="9" y="9" width="5" height="5" rx="1" />
+  </Svg>
+);
+
+export const IconChat = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 3.5h11a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H6l-3 2.5V12H2.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" />
+  </Svg>
+);
+
+export const IconScale = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 2v12M4 14h8M3 5l5-1.5L13 5M3 5l-1.5 4h3L3 5Zm10 0-1.5 4h3L13 5Z" />
+  </Svg>
+);
+
+export const IconForms = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 2h5.5L13 5.5V14H4V2Z" />
+    <path d="M9.5 2v3.5H13M6 8h4M6 10.5h4" />
+  </Svg>
+);
+
+export const IconLedger = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="2" y="2.5" width="12" height="11" rx="1.2" />
+    <path d="M2 6h12M6 6v7.5" />
+  </Svg>
+);
+
+export const IconAsk = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="7.2" cy="7.2" r="4.7" />
+    <path d="m10.8 10.8 3 3" />
+  </Svg>
+);
+
+export const IconLibrary = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 3h3.5a2 2 0 0 1 2 2v8.5a1.5 1.5 0 0 0-1.5-1.5H2.5V3Z" />
+    <path d="M13.5 3H10a2 2 0 0 0-2 2v8.5A1.5 1.5 0 0 1 9.5 12h4V3Z" />
+  </Svg>
+);
+
+export const IconSettings = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="2.2" />
+    <path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" />
+  </Svg>
+);
+
+export const IconInspector = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="1.8" y="2.5" width="12.4" height="11" rx="1.4" />
+    <path d="M10 2.5v11" />
+  </Svg>
+);
+
+export const IconUpload = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 10.5V3m0 0L5.2 5.8M8 3l2.8 2.8M2.5 11.5v1.2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.2" />
+  </Svg>
+);
+
+export const IconPlus = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 3v10M3 8h10" />
+  </Svg>
+);

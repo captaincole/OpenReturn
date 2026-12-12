@@ -1,0 +1,687 @@
+/*
+ * Single-user local filing & workspace store over DesktopKernel.db.
+ * Auth, passwords, sessions, and multi-user RLS are completely stripped out:
+ * one local user owns their SQLite app.db on their own machine.
+ */
+
+import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
+import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
+import type { DesktopKernel, Jurisdiction, ProviderId } from "../kernel/types";
+
+export const LOCAL_USER_ID = "local";
+
+export interface FilingRecord {
+  id: string;
+  taxYear: number;
+  title: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface StoredDecisionRow extends AIDecisionRow {
+  verdictAt: string | null;
+  latestReviewRunId: string | null;
+}
+
+export interface OpenQuestionRecord {
+  id: string;
+  filingId: string;
+  status: string;
+  question: string;
+  context: string | null;
+  decisionId: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface RequestedActionRecord {
+  id: string;
+  filingId: string;
+  taxYear: number;
+  conversation: "return" | "deductions";
+  kind: "upload" | "confirm" | "decide";
+  title: string;
+  detail: string | null;
+  documentType: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface UserDocumentRecord {
+  id: string;
+  filingId: string;
+  category: "drafts" | "finals" | "uploads";
+  filename: string;
+  storagePath: string;
+  sizeBytes: number;
+  mimeType: string;
+  createdAt: string;
+}
+
+export interface ReviewRunRecord {
+  id: string;
+  decisionId: string;
+  status: string;
+  finalVerdict: string | null;
+  iterationCount: number;
+  durationMs: number;
+  startedAt: string;
+  steps: Array<{
+    id: string;
+    iteration: number;
+    stepKind: string;
+    input: unknown;
+    output: unknown;
+    durationMs: number;
+  }>;
+}
+
+export interface AskThreadRecord {
+  id: string;
+  title: string;
+  jurisdictions: Jurisdiction[];
+  createdAt: string;
+}
+
+export interface AskTurnRecord {
+  id: string;
+  threadId: string;
+  turnIndex: number;
+  question: string;
+  status: string;
+  answer: string | null;
+  coverage: "covered" | "partial" | "not_covered" | null;
+  citations: Array<{ blockId: string; quote: string; citation: string }>;
+  jurisdictions: Jurisdiction[];
+  durationMs: number;
+  createdAt: string;
+}
+
+export interface DesktopSettings {
+  provider: ProviderId;
+  model: string;
+  judgeProvider: ProviderId;
+  judgeModel: string;
+  ollamaUrl: string;
+  theme: "light" | "dark" | "system";
+}
+
+export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
+  provider: "anthropic",
+  model: "claude-sonnet-4-6",
+  judgeProvider: "anthropic",
+  judgeModel: "claude-haiku-4-5",
+  ollamaUrl: "http://127.0.0.1:11434/v1",
+  theme: "light",
+};
+
+function makeId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function parseJsonSafe<T>(raw: unknown, fallback: T): T {
+  if (raw == null || raw === "") return fallback;
+  try {
+    return JSON.parse(String(raw)) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export class FilingStore {
+  constructor(private readonly kernel: DesktopKernel) {}
+
+  async listFilings(): Promise<FilingRecord[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, tax_year, title, status, created_at FROM filings ORDER BY tax_year DESC, created_at DESC`,
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      taxYear: Number(row.tax_year),
+      title: String(row.title ?? `${row.tax_year} Return`),
+      status: String(row.status ?? "draft"),
+      createdAt: String(row.created_at ?? ""),
+    }));
+  }
+
+  async createFiling(taxYear: number, title: string): Promise<FilingRecord> {
+    const id = makeId(`filing-${taxYear}`);
+    await this.kernel.db.execute(
+      `INSERT INTO filings (id, tax_year, title, status) VALUES (?, ?, ?, 'draft')`,
+      [id, taxYear, title],
+    );
+    return { id, taxYear, title, status: "draft", createdAt: new Date().toISOString() };
+  }
+
+  async deleteFiling(filingId: string): Promise<void> {
+    await this.kernel.db.execute(`DELETE FROM filings WHERE id = ?`, [filingId]);
+  }
+
+  /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
+  async seedAlexDemoFiling(): Promise<FilingRecord> {
+    const filing = await this.createFiling(2025, "2025 Return — Alex Morales (Sample)");
+    for (const fact of alexScenario.facts) {
+      await this.recordFact(filing.id, filing.taxYear, {
+        category: fact.category,
+        key: fact.key,
+        value: fact.value,
+        sourceNote: fact.sourceNote ?? "Sample W-2 / intake fact",
+      });
+    }
+    for (const decision of alexScenario.decisions) {
+      await this.recordDecision(filing.id, filing.taxYear, {
+        decisionKey: decision.decisionKey,
+        decision: decision.decision,
+        rationale: decision.rationale,
+        supportingFactKeys: decision.supportingFactKeys ?? [],
+        confidence: decision.confidence ?? "high",
+        sourceNote: decision.sourceNote ?? "Initial scoping",
+        verdict: "supported",
+        verdictReason: "Verified against 2025 IRS Form 1040 & FTB 540 filing rules.",
+      });
+    }
+    return filing;
+  }
+
+  async listFacts(filingId: string): Promise<TaxFactRow[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, user_id, tax_year, category, fact_key, fact_value, source_note, created_at
+       FROM tax_facts WHERE filing_id = ? ORDER BY created_at DESC, rowid DESC`,
+      [filingId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      userId: String(row.user_id ?? LOCAL_USER_ID),
+      taxYear: Number(row.tax_year),
+      category: String(row.category),
+      key: String(row.fact_key),
+      value: parseJsonSafe(row.fact_value, row.fact_value),
+      sourceNote: String(row.source_note ?? ""),
+      createdAt: String(row.created_at ?? ""),
+    }));
+  }
+
+  async recordFact(
+    filingId: string,
+    taxYear: number,
+    input: { category: string; key: string; value: unknown; sourceNote: string },
+  ): Promise<string> {
+    const id = makeId("fact");
+    await this.kernel.db.execute(
+      `INSERT INTO tax_facts (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        LOCAL_USER_ID,
+        filingId,
+        taxYear,
+        input.category,
+        input.key,
+        JSON.stringify(input.value),
+        input.sourceNote,
+      ],
+    );
+    return id;
+  }
+
+  async deleteFact(factId: string): Promise<void> {
+    await this.kernel.db.execute(`DELETE FROM tax_facts WHERE id = ?`, [factId]);
+  }
+
+  async listAssumptions(filingId: string): Promise<TaxFactRow[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, user_id, tax_year, category, fact_key, fact_value, source_note, created_at
+       FROM assumptions WHERE filing_id = ? ORDER BY created_at DESC, rowid DESC`,
+      [filingId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      userId: String(row.user_id ?? LOCAL_USER_ID),
+      taxYear: Number(row.tax_year),
+      category: String(row.category),
+      key: String(row.fact_key),
+      value: parseJsonSafe(row.fact_value, row.fact_value),
+      sourceNote: String(row.source_note ?? ""),
+      createdAt: String(row.created_at ?? ""),
+    }));
+  }
+
+  async recordAssumption(
+    filingId: string,
+    taxYear: number,
+    input: { category: string; key: string; value: unknown; sourceNote: string },
+  ): Promise<string> {
+    const id = makeId("asmp");
+    await this.kernel.db.execute(
+      `INSERT INTO assumptions (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        LOCAL_USER_ID,
+        filingId,
+        taxYear,
+        input.category,
+        input.key,
+        JSON.stringify(input.value),
+        input.sourceNote,
+      ],
+    );
+    return id;
+  }
+
+  async listDecisions(filingId: string): Promise<StoredDecisionRow[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, user_id, tax_year, decision_key, decision, rationale, supporting_fact_keys,
+              confidence, source_note, created_at, verdict, verdict_reason, verdict_at, latest_review_run_id
+       FROM ai_decisions WHERE filing_id = ? ORDER BY created_at DESC, rowid DESC`,
+      [filingId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      userId: String(row.user_id ?? LOCAL_USER_ID),
+      taxYear: Number(row.tax_year),
+      decisionKey: String(row.decision_key),
+      decision: parseJsonSafe(row.decision, row.decision),
+      rationale: String(row.rationale ?? ""),
+      supportingFactKeys: parseJsonSafe<string[]>(row.supporting_fact_keys, []),
+      confidence: String(row.confidence ?? "high") as AIDecisionRow["confidence"],
+      dissentingConsiderations: null,
+      authorityCitations: null,
+      sourceNote: String(row.source_note ?? ""),
+      createdAt: String(row.created_at ?? ""),
+      verdict: row.verdict == null ? null : (String(row.verdict) as AIDecisionRow["verdict"]),
+      verdictReason: row.verdict_reason == null ? null : String(row.verdict_reason),
+      verdictAt: row.verdict_at == null ? null : String(row.verdict_at),
+      latestReviewRunId: row.latest_review_run_id == null ? null : String(row.latest_review_run_id),
+    }));
+  }
+
+  async recordDecision(
+    filingId: string,
+    taxYear: number,
+    input: {
+      decisionKey: string;
+      decision: unknown;
+      rationale: string;
+      supportingFactKeys?: string[];
+      confidence?: string;
+      sourceNote?: string;
+      verdict?: string | null;
+      verdictReason?: string | null;
+    },
+  ): Promise<string> {
+    const id = makeId("dec");
+    await this.kernel.db.execute(
+      `INSERT INTO ai_decisions (
+         id, user_id, filing_id, tax_year, decision_key, decision, rationale,
+         supporting_fact_keys, confidence, source_note, verdict, verdict_reason
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        LOCAL_USER_ID,
+        filingId,
+        taxYear,
+        input.decisionKey,
+        JSON.stringify(input.decision),
+        input.rationale,
+        JSON.stringify(input.supportingFactKeys ?? []),
+        input.confidence ?? "high",
+        input.sourceNote ?? "Cade CPA decision",
+        input.verdict ?? null,
+        input.verdictReason ?? null,
+      ],
+    );
+    return id;
+  }
+
+  async setDecisionVerdict(
+    decisionId: string,
+    verdict: string,
+    reason: string,
+    reviewRunId: string | null,
+  ): Promise<void> {
+    await this.kernel.db.execute(
+      `UPDATE ai_decisions
+       SET verdict = ?, verdict_reason = ?, latest_review_run_id = ?, verdict_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+       WHERE id = ?`,
+      [verdict, reason, reviewRunId, decisionId],
+    );
+  }
+
+  async saveReviewRun(args: {
+    filingId: string;
+    decisionId: string;
+    status: "completed" | "failed";
+    finalVerdict: string;
+    durationMs: number;
+    steps: Array<{ iteration: number; stepKind: string; input: unknown; output: unknown; durationMs: number }>;
+  }): Promise<string> {
+    const runId = makeId("rev");
+    await this.kernel.db.execute(
+      `INSERT INTO review_runs (id, decision_id, user_id, filing_id, status, final_verdict, iteration_count, duration_ms)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        runId,
+        args.decisionId,
+        LOCAL_USER_ID,
+        args.filingId,
+        args.status,
+        args.finalVerdict,
+        1,
+        Math.round(args.durationMs),
+      ],
+    );
+    for (const step of args.steps) {
+      await this.kernel.db.execute(
+        `INSERT INTO review_run_steps (id, run_id, user_id, filing_id, iteration, step_kind, input_json, output_json, duration_ms)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          makeId("rstep"),
+          runId,
+          LOCAL_USER_ID,
+          args.filingId,
+          step.iteration,
+          step.stepKind,
+          JSON.stringify(step.input),
+          JSON.stringify(step.output),
+          Math.round(step.durationMs),
+        ],
+      );
+    }
+    return runId;
+  }
+
+  async getReviewRuns(decisionId: string): Promise<ReviewRunRecord[]> {
+    const runs = await this.kernel.db.query(
+      `SELECT id, decision_id, status, final_verdict, iteration_count, duration_ms, started_at
+       FROM review_runs WHERE decision_id = ? ORDER BY started_at DESC`,
+      [decisionId],
+    );
+    const out: ReviewRunRecord[] = [];
+    for (const run of runs) {
+      const runId = String(run.id);
+      const stepRows = await this.kernel.db.query(
+        `SELECT id, iteration, step_kind, input_json, output_json, duration_ms
+         FROM review_run_steps WHERE run_id = ? ORDER BY rowid ASC`,
+        [runId],
+      );
+      out.push({
+        id: runId,
+        decisionId: String(run.decision_id),
+        status: String(run.status),
+        finalVerdict: run.final_verdict == null ? null : String(run.final_verdict),
+        iterationCount: Number(run.iteration_count ?? 1),
+        durationMs: Number(run.duration_ms ?? 0),
+        startedAt: String(run.started_at ?? ""),
+        steps: stepRows.map((s) => ({
+          id: String(s.id),
+          iteration: Number(s.iteration ?? 1),
+          stepKind: String(s.step_kind),
+          input: parseJsonSafe(s.input_json, null),
+          output: parseJsonSafe(s.output_json, null),
+          durationMs: Number(s.duration_ms ?? 0),
+        })),
+      });
+    }
+    return out;
+  }
+
+  async listOpenQuestions(filingId: string): Promise<OpenQuestionRecord[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, filing_id, status, question, context, decision_id, created_at, resolved_at
+       FROM open_questions WHERE filing_id = ? ORDER BY created_at DESC`,
+      [filingId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      filingId: String(row.filing_id),
+      status: String(row.status),
+      question: String(row.question),
+      context: row.context == null ? null : String(row.context),
+      decisionId: row.decision_id == null ? null : String(row.decision_id),
+      createdAt: String(row.created_at ?? ""),
+      resolvedAt: row.resolved_at == null ? null : String(row.resolved_at),
+    }));
+  }
+
+  async addOpenQuestion(
+    filingId: string,
+    question: string,
+    context?: string,
+    decisionId?: string,
+  ): Promise<string> {
+    const id = makeId("oq");
+    await this.kernel.db.execute(
+      `INSERT INTO open_questions (id, user_id, filing_id, question, context, decision_id)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [id, LOCAL_USER_ID, filingId, question, context ?? null, decisionId ?? null],
+    );
+    return id;
+  }
+
+  async resolveOpenQuestion(questionId: string): Promise<void> {
+    await this.kernel.db.execute(
+      `UPDATE open_questions SET status = 'resolved', resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`,
+      [questionId],
+    );
+  }
+
+  async listRequestedActions(filingId: string): Promise<RequestedActionRecord[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, filing_id, tax_year, conversation, kind, title, detail, document_type, status, created_at
+       FROM requested_actions WHERE filing_id = ? ORDER BY created_at DESC`,
+      [filingId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      filingId: String(row.filing_id),
+      taxYear: Number(row.tax_year),
+      conversation: (String(row.conversation) === "deductions" ? "deductions" : "return"),
+      kind: String(row.kind) as RequestedActionRecord["kind"],
+      title: String(row.title),
+      detail: row.detail == null ? null : String(row.detail),
+      documentType: row.document_type == null ? null : String(row.document_type),
+      status: String(row.status),
+      createdAt: String(row.created_at ?? ""),
+    }));
+  }
+
+  async addRequestedAction(args: {
+    filingId: string;
+    taxYear: number;
+    conversation: "return" | "deductions";
+    kind: "upload" | "confirm" | "decide";
+    title: string;
+    detail?: string;
+    documentType?: string;
+  }): Promise<string> {
+    const id = makeId("act");
+    await this.kernel.db.execute(
+      `INSERT INTO requested_actions (id, user_id, filing_id, tax_year, conversation, kind, title, detail, document_type)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        LOCAL_USER_ID,
+        args.filingId,
+        args.taxYear,
+        args.conversation,
+        args.kind,
+        args.title,
+        args.detail ?? null,
+        args.documentType ?? null,
+      ],
+    );
+    return id;
+  }
+
+  async setRequestedActionStatus(actionId: string, status: "resolved" | "dismissed"): Promise<void> {
+    await this.kernel.db.execute(
+      `UPDATE requested_actions SET status = ?, resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`,
+      [status, actionId],
+    );
+  }
+
+  async listDocuments(filingId: string): Promise<UserDocumentRecord[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, filing_id, category, filename, storage_path, size_bytes, mime_type, created_at
+       FROM user_documents WHERE filing_id = ? ORDER BY created_at DESC`,
+      [filingId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      filingId: String(row.filing_id),
+      category: String(row.category) as UserDocumentRecord["category"],
+      filename: String(row.filename),
+      storagePath: String(row.storage_path),
+      sizeBytes: Number(row.size_bytes ?? 0),
+      mimeType: String(row.mime_type ?? "application/pdf"),
+      createdAt: String(row.created_at ?? ""),
+    }));
+  }
+
+  async saveUserDocument(args: {
+    filingId: string;
+    category: "drafts" | "finals" | "uploads";
+    filename: string;
+    mimeType: string;
+    bytes: Uint8Array;
+  }): Promise<UserDocumentRecord> {
+    const id = makeId("doc");
+    const safeName = args.filename.replace(/[^a-zA-Z0-9._-]+/g, "_");
+    const storagePath = `${args.filingId}/${args.category}/${id}-${safeName}`;
+    await this.kernel.blobs.saveBlob(storagePath, args.bytes);
+    await this.kernel.db.execute(
+      `INSERT INTO user_documents (id, user_id, filing_id, category, filename, storage_path, size_bytes, mime_type)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        LOCAL_USER_ID,
+        args.filingId,
+        args.category,
+        args.filename,
+        storagePath,
+        args.bytes.byteLength,
+        args.mimeType,
+      ],
+    );
+    return {
+      id,
+      filingId: args.filingId,
+      category: args.category,
+      filename: args.filename,
+      storagePath,
+      sizeBytes: args.bytes.byteLength,
+      mimeType: args.mimeType,
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  async listAskThreads(): Promise<AskThreadRecord[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, title, jurisdictions_json, created_at FROM ask_threads ORDER BY created_at DESC`,
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      title: String(row.title),
+      jurisdictions: parseJsonSafe<Jurisdiction[]>(row.jurisdictions_json, ["federal", "CA"]),
+      createdAt: String(row.created_at ?? ""),
+    }));
+  }
+
+  async createAskThread(title: string, jurisdictions: Jurisdiction[]): Promise<AskThreadRecord> {
+    const id = makeId("ask");
+    await this.kernel.db.execute(
+      `INSERT INTO ask_threads (id, title, jurisdictions_json) VALUES (?, ?, ?)`,
+      [id, title.slice(0, 80), JSON.stringify(jurisdictions)],
+    );
+    return { id, title: title.slice(0, 80), jurisdictions, createdAt: new Date().toISOString() };
+  }
+
+  async listAskTurns(threadId: string): Promise<AskTurnRecord[]> {
+    const rows = await this.kernel.db.query(
+      `SELECT id, thread_id, turn_index, question, status, answer, coverage,
+              citations_json, jurisdictions_json, duration_ms, created_at
+       FROM ask_turns WHERE thread_id = ? ORDER BY turn_index ASC, created_at ASC`,
+      [threadId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      threadId: String(row.thread_id),
+      turnIndex: Number(row.turn_index ?? 0),
+      question: String(row.question),
+      status: String(row.status),
+      answer: row.answer == null ? null : String(row.answer),
+      coverage: row.coverage == null ? null : (String(row.coverage) as AskTurnRecord["coverage"]),
+      citations: parseJsonSafe(row.citations_json, []),
+      jurisdictions: parseJsonSafe<Jurisdiction[]>(row.jurisdictions_json, ["federal", "CA"]),
+      durationMs: Number(row.duration_ms ?? 0),
+      createdAt: String(row.created_at ?? ""),
+    }));
+  }
+
+  async saveAskTurn(turn: {
+    threadId: string;
+    turnIndex: number;
+    question: string;
+    status: "completed" | "failed";
+    answer: string;
+    coverage: "covered" | "partial" | "not_covered";
+    citations: Array<{ blockId: string; quote: string; citation: string }>;
+    jurisdictions: Jurisdiction[];
+    log: unknown;
+    durationMs: number;
+  }): Promise<string> {
+    const id = makeId("turn");
+    await this.kernel.db.execute(
+      `INSERT INTO ask_turns (
+         id, thread_id, turn_index, question, status, answer, coverage,
+         citations_json, jurisdictions_json, log_json, duration_ms
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        turn.threadId,
+        turn.turnIndex,
+        turn.question,
+        turn.status,
+        turn.answer,
+        turn.coverage,
+        JSON.stringify(turn.citations),
+        JSON.stringify(turn.jurisdictions),
+        JSON.stringify(turn.log),
+        Math.round(turn.durationMs),
+      ],
+    );
+    return id;
+  }
+
+  async loadSettings(): Promise<DesktopSettings> {
+    const rows = await this.kernel.db.query(`SELECT key, value FROM desktop_settings`);
+    const map = new Map(rows.map((r) => [String(r.key), String(r.value)]));
+    return {
+      provider: (map.get("provider") as ProviderId) ?? DEFAULT_DESKTOP_SETTINGS.provider,
+      model: map.get("model") ?? DEFAULT_DESKTOP_SETTINGS.model,
+      judgeProvider: (map.get("judgeProvider") as ProviderId) ?? DEFAULT_DESKTOP_SETTINGS.judgeProvider,
+      judgeModel: map.get("judgeModel") ?? DEFAULT_DESKTOP_SETTINGS.judgeModel,
+      ollamaUrl: map.get("ollamaUrl") ?? DEFAULT_DESKTOP_SETTINGS.ollamaUrl,
+      theme: (map.get("theme") as DesktopSettings["theme"]) ?? DEFAULT_DESKTOP_SETTINGS.theme,
+    };
+  }
+
+  async saveSettings(settings: DesktopSettings): Promise<void> {
+    const entries: Array<[string, string]> = [
+      ["provider", settings.provider],
+      ["model", settings.model],
+      ["judgeProvider", settings.judgeProvider],
+      ["judgeModel", settings.judgeModel],
+      ["ollamaUrl", settings.ollamaUrl],
+      ["theme", settings.theme],
+    ];
+    for (const [key, value] of entries) {
+      await this.kernel.db.execute(
+        `INSERT INTO desktop_settings (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        [key, value],
+      );
+    }
+  }
+}

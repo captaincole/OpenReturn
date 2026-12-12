@@ -1,0 +1,167 @@
+/*
+ * The Kernel Adapter contract between Layer 3 (Customizable TS App & Agent Core)
+ * and Layer 2 (Native Desktop Kernel in Rust / Tauri v2, or Node/Memory for tests).
+ */
+
+export type SqlValue = string | number | boolean | null;
+
+export interface SqlResult {
+  rows: Record<string, unknown>[];
+  rowsAffected: number;
+}
+
+export interface DbAdapter {
+  query(sql: string, params?: SqlValue[]): Promise<Record<string, unknown>[]>;
+  execute(sql: string, params?: SqlValue[]): Promise<SqlResult>;
+  exportBackup?(defaultFilename: string): Promise<string | null>;
+}
+
+export interface BlobAdapter {
+  saveBlob(relativePath: string, bytes: Uint8Array): Promise<string>;
+  readBlob(relativePath: string): Promise<Uint8Array>;
+  loadBlankPdf(taxYear: number, relativeDir: string): Promise<Uint8Array>;
+  saveExportPdf?(defaultFilename: string, bytes: Uint8Array): Promise<string | null>;
+}
+
+export type CorpusLibrary = "corpus" | "law:federal" | "law:CA";
+export type Jurisdiction = "federal" | "CA";
+
+export interface CorpusSearchHit {
+  blockId: string;
+  docId: string;
+  documentTitle: string;
+  publisher: string;
+  format: string;
+  published: string | null;
+  sectionHeading: string | null;
+  pageNum: number;
+  blockType: string;
+  text: string;
+  snippet: string;
+  score: number;
+  ftsRank: number | null;
+  vectorDistance: number | null;
+  citation: string;
+}
+
+export interface CorpusSearchResponse {
+  hits: CorpusSearchHit[];
+  elapsedMs: number;
+  ftsElapsedMs: number;
+  vectorElapsedMs: number;
+  scannedVectors: number;
+  library: CorpusLibrary;
+}
+
+export interface CorpusStatus {
+  corpusPath: string;
+  corpusExists: boolean;
+  corpusDocCount: number;
+  corpusBlockCount: number;
+  corpusSizeMb: number;
+  federalLawExists: boolean;
+  federalLawDocCount: number;
+  caLawExists: boolean;
+  caLawDocCount: number;
+  appDbPath: string;
+}
+
+export interface LibraryDocument {
+  docId: string;
+  title: string;
+  publisher: string;
+  taxYear: number | null;
+  format: string;
+  published: string | null;
+  totalPages: number;
+  totalChars: number;
+  sourceUrl: string | null;
+  hasSourceBlob: boolean;
+}
+
+export interface LibrarySection {
+  sectionId: string;
+  docId: string;
+  heading: string;
+  ordinal: number;
+  firstPage: number;
+  parentSectionId: string | null;
+}
+
+export interface LibraryBlock {
+  blockId: string;
+  pageNum: number;
+  blockType: string;
+  ordinal: number;
+  text: string;
+}
+
+export interface DocumentSourcePayload {
+  docId: string;
+  format: string;
+  bytes: Uint8Array;
+}
+
+export interface CorpusAdapter {
+  status(): Promise<CorpusStatus>;
+  search(args: {
+    query: string;
+    library?: CorpusLibrary;
+    jurisdictions?: Jurisdiction[];
+    queryEmbedding?: number[];
+    limit?: number;
+  }): Promise<CorpusSearchResponse>;
+  listDocuments(library?: CorpusLibrary): Promise<LibraryDocument[]>;
+  getSections(docId: string, library?: CorpusLibrary, limit?: number): Promise<LibrarySection[]>;
+  getBlocks(
+    docId: string,
+    sectionId?: string | null,
+    library?: CorpusLibrary,
+    limit?: number,
+  ): Promise<LibraryBlock[]>;
+  getSource(docId: string, library?: CorpusLibrary): Promise<DocumentSourcePayload>;
+}
+
+export type ProviderId = "anthropic" | "openai" | "google" | "ollama";
+
+export interface LlmProxyRequest {
+  provider: ProviderId;
+  url: string;
+  method?: "POST" | "GET";
+  headers: Record<string, string>;
+  body: string;
+  keychainProvider?: ProviderId;
+}
+
+export type LlmStreamChunk =
+  | { type: "data"; chunk: string }
+  | { type: "status"; status: number }
+  | { type: "done" }
+  | { type: "error"; message: string };
+
+export interface LlmTransport {
+  streamRequest(
+    request: LlmProxyRequest,
+    onChunk: (event: LlmStreamChunk) => void,
+    signal?: AbortSignal,
+  ): Promise<void>;
+  jsonRequest(
+    request: LlmProxyRequest,
+    signal?: AbortSignal,
+  ): Promise<{ status: number; body: string }>;
+}
+
+export interface KeychainAdapter {
+  hasKey(provider: ProviderId): Promise<boolean>;
+  setKey(provider: ProviderId, apiKey: string): Promise<void>;
+  deleteKey(provider: ProviderId): Promise<void>;
+}
+
+export interface DesktopKernel {
+  readonly mode: "tauri" | "node" | "memory";
+  db: DbAdapter;
+  blobs: BlobAdapter;
+  corpus: CorpusAdapter;
+  llm: LlmTransport;
+  keychain: KeychainAdapter;
+}
