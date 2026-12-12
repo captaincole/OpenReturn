@@ -108,11 +108,11 @@ export function AskView(props: {
     <div className="flex h-full overflow-hidden">
       {/* Left Ask Threads list */}
       <div
-        className="flex w-60 shrink-0 flex-col border-r"
+        className="flex w-68 shrink-0 flex-col border-r"
         style={{ background: "var(--bg-inspector)" }}
       >
-        <div className="flex items-center justify-between border-b px-3 py-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <span className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
             Threads ({threads.length})
           </span>
           <button
@@ -120,16 +120,16 @@ export function AskView(props: {
               setActiveThreadId(null);
               setTurns([]);
             }}
-            className="desktop-btn h-6 px-2 text-[11px]"
+            className="desktop-btn h-8 px-2.5 text-[12.5px]"
           >
-            <IconPlus className="h-3 w-3" />
+            <IconPlus className="h-3.5 w-3.5" />
             <span>New</span>
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-1.5">
+        <div className="flex-1 overflow-y-auto p-2">
           {threads.length === 0 ? (
-            <div className="px-2.5 py-4 text-xs" style={{ color: "var(--text-tertiary)" }}>
+            <div className="px-3 py-4 text-[13.5px]" style={{ color: "var(--text-tertiary)" }}>
               No tax-code research threads yet.
             </div>
           ) : (
@@ -139,9 +139,9 @@ export function AskView(props: {
                 <button
                   key={t.id}
                   onClick={() => setActiveThreadId(t.id)}
-                  className="mb-0.5 block w-full truncate rounded-md px-2.5 py-2 text-left text-xs"
+                  className="mb-1 block w-full truncate rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]"
                   style={{
-                    background: selected ? "var(--bg-active)" : "transparent",
+                    background: selected ? "var(--bg-active)" : undefined,
                     color: selected ? "var(--accent-fg)" : "var(--text-primary)",
                   }}
                 >
@@ -155,16 +155,15 @@ export function AskView(props: {
 
       {/* Main Q&A Thread */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Jurisdiction toolbar */}
         <div
-          className="flex items-center justify-between gap-3 border-b px-5 py-2"
+          className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3"
           style={{ background: "var(--bg-toolbar)" }}
         >
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-5 text-[13.5px]">
             <span className="font-medium" style={{ color: "var(--text-secondary)" }}>
               Jurisdictions:
             </span>
-            <label className="flex cursor-pointer items-center gap-1.5">
+            <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
                 checked={federalOn}
@@ -172,11 +171,11 @@ export function AskView(props: {
               />
               <span>Federal (IRS)</span>
             </label>
-            <label className="flex cursor-pointer items-center gap-1.5">
+            <label className="flex cursor-pointer items-center gap-2">
               <input type="checkbox" checked={caOn} onChange={(e) => setCaOn(e.target.checked)} />
               <span>California (FTB)</span>
             </label>
-            <label className="flex cursor-pointer items-center gap-1.5 border-l pl-4">
+            <label className="flex cursor-pointer items-center gap-2 border-l pl-5">
               <input
                 type="checkbox"
                 checked={includeLaw}
@@ -185,16 +184,16 @@ export function AskView(props: {
               <span>Include Statutes (IRC / CA Code)</span>
             </label>
           </div>
-          <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+          <span className="font-mono text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
             Judge: {judgeModel.provider}/{judgeModel.model}
           </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
-          <div className="mx-auto max-w-2xl space-y-6">
+        <div className="flex-1 overflow-y-auto px-8 py-6">
+          <div className="mx-auto max-w-[740px] space-y-7">
             {error && (
               <div
-                className="rounded-lg border px-3.5 py-2.5 text-xs"
+                className="rounded-xl border px-4 py-3 text-[14px]"
                 style={{ background: "var(--danger-bg)", color: "var(--danger-fg)" }}
               >
                 {error}
@@ -202,14 +201,14 @@ export function AskView(props: {
             )}
 
             {turns.length === 0 && !busy && (
-              <div className="rounded-lg border p-5" style={{ background: "var(--bg-inspector)" }}>
-                <div className="text-sm font-semibold">Ask The Tax Code (Canon)</div>
-                <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              <div className="rounded-2xl border p-6" style={{ background: "var(--bg-panel)" }}>
+                <div className="text-[17px] font-semibold">Ask The Tax Code (Canon)</div>
+                <p className="mt-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                   Every answer runs Canon&apos;s grounded pipeline: query formulation → native Rust
                   search over your local IRS/FTB corpus → structured answer → deterministic citation
                   verification (ungrounded citations are automatically stripped).
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap gap-2.5">
                   {[
                     "What is the 2025 single standard deduction for Federal vs California?",
                     "Does California conform to the federal $10,000 SALT cap?",
@@ -228,11 +227,11 @@ export function AskView(props: {
             )}
 
             {turns.map((turn) => (
-              <article key={turn.id} className="space-y-3 border-b pb-5 last:border-b-0">
-                <div className="text-sm font-semibold">{turn.question}</div>
-                <div className="flex items-center gap-2 text-[11px]">
+              <article key={turn.id} className="space-y-3 border-b pb-6 last:border-b-0">
+                <div className="text-[17px] font-semibold">{turn.question}</div>
+                <div className="flex items-center gap-2.5 text-[12.5px]">
                   <span
-                    className="rounded px-1.5 py-0.5 font-medium uppercase"
+                    className="rounded-md px-2 py-0.5 font-semibold uppercase"
                     style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
                   >
                     {turn.coverage ?? "answered"}
@@ -242,19 +241,19 @@ export function AskView(props: {
                     {turn.durationMs} ms
                   </span>
                 </div>
-                <div className="whitespace-pre-wrap text-[13px] leading-relaxed">{turn.answer}</div>
+                <div className="whitespace-pre-wrap text-[15px] leading-[1.68]">{turn.answer}</div>
                 {turn.citations.length > 0 && (
-                  <div className="space-y-1.5 pt-1">
+                  <div className="space-y-2 pt-2">
                     {turn.citations.map((c) => (
                       <div
                         key={`${turn.id}-${c.blockId}`}
-                        className="rounded-md border px-3 py-2 text-xs"
-                        style={{ background: "var(--bg-inspector)" }}
+                        className="rounded-xl border px-4 py-3 text-[13.5px]"
+                        style={{ background: "var(--bg-panel)" }}
                       >
-                        <div className="font-medium" style={{ color: "var(--accent-fg)" }}>
+                        <div className="font-semibold" style={{ color: "var(--accent-fg)" }}>
                           {c.citation}
                         </div>
-                        <div className="mt-0.5 text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
+                        <div className="mt-1 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                           &ldquo;{c.quote}&rdquo;
                         </div>
                       </div>
@@ -265,7 +264,7 @@ export function AskView(props: {
             ))}
 
             {busy && (
-              <div className="text-xs" style={{ color: "var(--text-secondary)" }}>
+              <div className="text-[14.5px]" style={{ color: "var(--text-secondary)" }}>
                 Canon is searching the local corpus and verifying citations…
               </div>
             )}
@@ -274,20 +273,24 @@ export function AskView(props: {
 
         <form
           onSubmit={(e) => void submitQuestion(e)}
-          className="border-t px-6 py-3"
+          className="border-t px-8 py-4"
           style={{ background: "var(--bg-toolbar)" }}
         >
-          <div className="mx-auto flex max-w-2xl gap-2">
+          <div
+            className="mx-auto flex max-w-[740px] items-center gap-2.5 rounded-xl border p-2 shadow-sm"
+            style={{ background: "var(--bg-canvas)", borderColor: "var(--border-strong)" }}
+          >
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask a federal or California tax-code question…"
-              className="desktop-input flex-1"
+              className="h-9 flex-1 bg-transparent px-2 text-[15px] outline-none"
+              style={{ color: "var(--text-primary)" }}
             />
             <button
               type="submit"
               disabled={busy || !question.trim()}
-              className="desktop-btn desktop-btn-primary px-4"
+              className="desktop-btn desktop-btn-primary h-9 px-4"
             >
               {busy ? "Researching…" : "Ask Canon"}
             </button>

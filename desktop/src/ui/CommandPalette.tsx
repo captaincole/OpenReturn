@@ -66,11 +66,11 @@ export function CommandPalette(props: {
       onClick={onClose}
     >
       <div
-        className="w-[560px] overflow-hidden rounded-xl border shadow-2xl"
+        className="w-[620px] overflow-hidden rounded-xl border shadow-2xl"
         style={{ background: "var(--bg-canvas)", borderColor: "var(--border-strong)" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center border-b px-3.5 py-2.5">
+        <div className="flex items-center border-b px-4 py-3.5">
           <input
             ref={inputRef}
             value={query}
@@ -79,22 +79,22 @@ export function CommandPalette(props: {
               if (e.key === "Escape") onClose();
             }}
             placeholder="Jump to view, tax form, or search IRS/FTB corpus…"
-            className="w-full bg-transparent text-sm outline-none"
+            className="w-full bg-transparent text-[15px] outline-none"
             style={{ color: "var(--text-primary)" }}
           />
           <kbd
-            className="rounded border px-1.5 py-0.5 font-mono text-[10px]"
+            className="rounded border px-2 py-0.5 font-mono text-[11px]"
             style={{ color: "var(--text-tertiary)", background: "var(--bg-subtle)" }}
           >
             ESC
           </kbd>
         </div>
 
-        <div className="max-h-[420px] overflow-y-auto p-1.5">
+        <div className="max-h-[460px] overflow-y-auto p-2">
           {navCommands.length > 0 && (
-            <div className="mb-2">
+            <div className="mb-2.5">
               <div
-                className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider"
+                className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Views
@@ -106,10 +106,10 @@ export function CommandPalette(props: {
                     onNavigate(cmd.id);
                     onClose();
                   }}
-                  className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]"
                 >
                   <span>{cmd.label}</span>
-                  <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                  <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                     {cmd.shortcut}
                   </span>
                 </button>
@@ -118,9 +118,9 @@ export function CommandPalette(props: {
           )}
 
           {formMatches.length > 0 && (
-            <div className="mb-2">
+            <div className="mb-2.5">
               <div
-                className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider"
+                className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Tax Forms
@@ -133,15 +133,15 @@ export function CommandPalette(props: {
                     onNavigate("forms");
                     onClose();
                   }}
-                  className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]"
                 >
                   <span>
                     {form.title}{" "}
-                    <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                    <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                       ({form.formId})
                     </span>
                   </span>
-                  <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                  <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                     {form.required ? "Required" : "Optional"}
                   </span>
                 </button>
@@ -152,7 +152,7 @@ export function CommandPalette(props: {
           {corpusHits.length > 0 && (
             <div>
               <div
-                className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider"
+                className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Instant IRS/FTB Corpus Search (Rust FTS5)
@@ -164,12 +164,12 @@ export function CommandPalette(props: {
                     onNavigate("library");
                     onClose();
                   }}
-                  className="block w-full rounded-md px-2.5 py-1.5 text-left hover:bg-[var(--bg-hover)]"
+                  className="block w-full rounded-lg px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
                 >
-                  <div className="text-xs font-medium" style={{ color: "var(--accent-fg)" }}>
+                  <div className="text-[14px] font-medium" style={{ color: "var(--accent-fg)" }}>
                     {hit.citation}
                   </div>
-                  <div className="line-clamp-1 text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                  <div className="line-clamp-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
                     {hit.snippet}
                   </div>
                 </button>

@@ -126,11 +126,11 @@ export function LibraryView(props: {
       {/* Top library toolbar */}
       <form
         onSubmit={(e) => void runSearch(e)}
-        className="flex flex-wrap items-center gap-2 border-b px-4 py-2"
+        className="flex flex-wrap items-center gap-2.5 border-b px-5 py-3"
         style={{ background: "var(--bg-toolbar)" }}
       >
         <div
-          className="inline-flex rounded-md border p-0.5 text-xs"
+          className="inline-flex rounded-lg border p-1 text-[13px]"
           style={{ background: "var(--bg-subtle)" }}
         >
           {(
@@ -144,7 +144,7 @@ export function LibraryView(props: {
               key={id}
               type="button"
               onClick={() => setLibrary(id)}
-              className="rounded px-2.5 py-1 text-[11.5px] font-medium"
+              className="rounded-md px-3 py-1 font-medium"
               style={{
                 background: library === id ? "var(--bg-canvas)" : "transparent",
                 color: library === id ? "var(--text-primary)" : "var(--text-secondary)",
@@ -162,7 +162,7 @@ export function LibraryView(props: {
             if (!e.target.value.trim()) setSearchRes(null);
           }}
           placeholder="Full-text search (Rust FTS5)… leave blank to browse documents"
-          className="desktop-input min-w-[260px] flex-1"
+          className="desktop-input min-w-[280px] flex-1"
         />
 
         {library === "corpus" && (
@@ -196,7 +196,7 @@ export function LibraryView(props: {
 
       {error && (
         <div
-          className="border-b px-4 py-2 text-xs"
+          className="border-b px-5 py-2.5 text-[13.5px]"
           style={{ background: "var(--danger-bg)", color: "var(--danger-fg)" }}
         >
           {error}
@@ -205,67 +205,69 @@ export function LibraryView(props: {
 
       {/* Search Results Mode */}
       {searchRes ? (
-        <div className="flex-1 overflow-y-auto p-5">
-          <div className="mx-auto max-w-3xl space-y-3">
-            <div className="text-xs" style={{ color: "var(--text-secondary)" }}>
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="mx-auto max-w-3xl space-y-4">
+            <div className="text-[14px]" style={{ color: "var(--text-secondary)" }}>
               {searchRes.hits.length} passages matched in{" "}
-              <span className="tabular-nums font-mono font-medium" style={{ color: "var(--accent-fg)" }}>
+              <span className="tabular-nums font-mono font-semibold" style={{ color: "var(--accent-fg)" }}>
                 {searchRes.elapsedMs} ms
               </span>{" "}
               (native Rust FTS5 on {searchRes.library})
             </div>
             {searchRes.hits.map((hit) => (
-              <article key={hit.blockId} className="rounded-lg border p-3.5">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <div className="text-xs font-semibold" style={{ color: "var(--accent-fg)" }}>
+              <article key={hit.blockId} className="rounded-xl border p-4" style={{ background: "var(--bg-panel)" }}>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="text-[14.5px] font-semibold" style={{ color: "var(--accent-fg)" }}>
                     {hit.citation}
                   </div>
                   <span
-                    className="rounded px-1.5 py-0.5 font-mono text-[10px]"
-                    style={{ background: "var(--bg-subtle)", color: "var(--text-secondary)" }}
+                    className="rounded-md px-2 py-0.5 font-mono text-[11.5px]"
+                    style={{ background: "var(--bg-elevated)", color: "var(--text-secondary)" }}
                   >
                     {hit.publisher}
                   </span>
                 </div>
-                <p className="whitespace-pre-wrap text-xs leading-relaxed" style={{ color: "var(--text-primary)" }}>
-                  {hit.text.slice(0, 700)}
-                  {hit.text.length > 700 ? "…" : ""}
+                <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed" style={{ color: "var(--text-primary)" }}>
+                  {hit.text.slice(0, 750)}
+                  {hit.text.length > 750 ? "…" : ""}
                 </p>
               </article>
             ))}
           </div>
         </div>
       ) : (
-        /* Native 3-Column Browser Mode (Documents -> Sections -> Reader/PDF) */
+        /* Native 3-Column Browser Mode */
         <div className="flex flex-1 overflow-hidden">
           {/* Col 1: Documents */}
           <div
-            className="flex w-64 shrink-0 flex-col border-r"
+            className="flex w-72 shrink-0 flex-col border-r"
             style={{ background: "var(--bg-inspector)" }}
           >
-            <div className="border-b p-2">
+            <div className="border-b p-2.5">
               <input
                 value={docFilter}
                 onChange={(e) => setDocFilter(e.target.value)}
                 placeholder={`Filter ${docs.length} documents…`}
-                className="desktop-input h-7 w-full text-xs"
+                className="desktop-input h-9 w-full text-[13.5px]"
               />
             </div>
-            <div className="flex-1 overflow-y-auto p-1">
+            <div className="flex-1 overflow-y-auto p-1.5">
               {filteredDocs.map((doc) => {
                 const active = selectedDoc?.docId === doc.docId;
                 return (
                   <button
                     key={doc.docId}
                     onClick={() => setSelectedDoc(doc)}
-                    className="mb-0.5 block w-full rounded-md px-2.5 py-1.5 text-left"
+                    className="mb-1 block w-full rounded-lg px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
                     style={{
-                      background: active ? "var(--bg-active)" : "transparent",
+                      background: active ? "var(--bg-active)" : undefined,
                       color: active ? "var(--accent-fg)" : "var(--text-primary)",
                     }}
                   >
-                    <div className="line-clamp-2 text-xs font-medium">{doc.title}</div>
-                    <div className="mt-0.5 text-[10.5px]" style={{ color: "var(--text-tertiary)" }}>
+                    <div className="line-clamp-2 text-[13.5px] font-medium leading-snug">
+                      {doc.title}
+                    </div>
+                    <div className="mt-0.5 text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                       {doc.publisher} · {doc.format.toUpperCase()}
                       {doc.totalPages > 0 ? ` · ${doc.totalPages}p` : ""}
                     </div>
@@ -276,14 +278,14 @@ export function LibraryView(props: {
           </div>
 
           {/* Col 2: Sections TOC */}
-          <div className="flex w-60 shrink-0 flex-col border-r">
+          <div className="flex w-68 shrink-0 flex-col border-r">
             <div
-              className="border-b px-3 py-2 text-[11px] font-semibold uppercase tracking-wider"
+              className="border-b px-4 py-3 text-[12px] font-semibold uppercase tracking-wider"
               style={{ color: "var(--text-tertiary)", background: "var(--bg-subtle)" }}
             >
               Sections ({sections.length})
             </div>
-            <div className="flex-1 overflow-y-auto p-1">
+            <div className="flex-1 overflow-y-auto p-1.5">
               {sections.map((sec) => {
                 const active = selectedSectionId === sec.sectionId;
                 return (
@@ -293,15 +295,15 @@ export function LibraryView(props: {
                       setSourcePdfUrl(null);
                       setSelectedSectionId(sec.sectionId);
                     }}
-                    className="mb-0.5 block w-full rounded-md px-2.5 py-1.5 text-left text-xs"
+                    className="mb-1 block w-full rounded-lg px-3 py-2 text-left text-[13.5px] hover:bg-[var(--bg-hover)]"
                     style={{
-                      background: active ? "var(--bg-active)" : "transparent",
+                      background: active ? "var(--bg-active)" : undefined,
                       color: active ? "var(--accent-fg)" : "var(--text-primary)",
                     }}
                   >
-                    <div className="line-clamp-2">{sec.heading}</div>
+                    <div className="line-clamp-2 leading-snug">{sec.heading}</div>
                     {sec.firstPage > 0 && (
-                      <div className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                      <div className="mt-0.5 text-[11.5px]" style={{ color: "var(--text-tertiary)" }}>
                         p. {sec.firstPage}
                       </div>
                     )}
@@ -315,12 +317,12 @@ export function LibraryView(props: {
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             {selectedDoc && (
               <div
-                className="flex items-center justify-between gap-2 border-b px-4 py-2"
+                className="flex items-center justify-between gap-3 border-b px-5 py-3"
                 style={{ background: "var(--bg-toolbar)" }}
               >
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold">{selectedDoc.title}</div>
-                  <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                  <div className="truncate text-[15px] font-semibold">{selectedDoc.title}</div>
+                  <div className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
                     {selectedDoc.publisher}
                     {selectedDoc.published ? ` · Issued ${selectedDoc.published}` : ""}
                   </div>
@@ -341,20 +343,20 @@ export function LibraryView(props: {
             {sourcePdfUrl ? (
               <iframe title={selectedDoc?.title ?? "PDF"} src={sourcePdfUrl} className="h-full w-full flex-1 bg-white" />
             ) : (
-              <div className="flex-1 overflow-y-auto px-6 py-4">
-                <div className="mx-auto max-w-2xl space-y-3">
+              <div className="flex-1 overflow-y-auto px-8 py-6">
+                <div className="mx-auto max-w-[740px] space-y-4">
                   {blocks.map((block) => (
                     <div key={block.blockId} className="space-y-1">
-                      <div className="font-mono text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                      <div className="font-mono text-[11.5px]" style={{ color: "var(--text-tertiary)" }}>
                         {block.blockId} {block.pageNum > 0 ? `· p. ${block.pageNum}` : ""}
                       </div>
-                      <p className="whitespace-pre-wrap text-[13px] leading-relaxed">
+                      <p className="whitespace-pre-wrap text-[15.5px] leading-[1.7]">
                         {block.text}
                       </p>
                     </div>
                   ))}
                   {blocks.length === 0 && (
-                    <div className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                    <div className="text-[14.5px]" style={{ color: "var(--text-tertiary)" }}>
                       Select a document and section to read.
                     </div>
                   )}

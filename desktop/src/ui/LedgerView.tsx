@@ -63,7 +63,7 @@ export function LedgerView(props: {
 
   if (!filing) {
     return (
-      <div className="flex h-full items-center justify-center text-xs" style={{ color: "var(--text-tertiary)" }}>
+      <div className="flex h-full items-center justify-center text-[15px]" style={{ color: "var(--text-tertiary)" }}>
         Create or select a filing to inspect its ledger.
       </div>
     );
@@ -102,11 +102,11 @@ export function LedgerView(props: {
     <div className="flex h-full flex-col overflow-hidden">
       {/* Toolbar */}
       <div
-        className="flex items-center justify-between gap-3 border-b px-4 py-2"
+        className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3"
         style={{ background: "var(--bg-toolbar)" }}
       >
         <div
-          className="inline-flex rounded-md border p-0.5 text-xs"
+          className="inline-flex rounded-lg border p-1 text-[13px]"
           style={{ background: "var(--bg-subtle)" }}
         >
           {(
@@ -130,7 +130,7 @@ export function LedgerView(props: {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className="rounded px-2.5 py-1 text-[11.5px] font-medium"
+              className="rounded-md px-3 py-1.5 font-medium"
               style={{
                 background: tab === id ? "var(--bg-canvas)" : "transparent",
                 color: tab === id ? "var(--text-primary)" : "var(--text-secondary)",
@@ -141,19 +141,19 @@ export function LedgerView(props: {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Filter…"
-            className="desktop-input w-48"
+            className="desktop-input w-56"
           />
           {tab === "facts" && (
             <button
               onClick={() => setAddingFact((v) => !v)}
               className="desktop-btn desktop-btn-primary"
             >
-              <IconPlus className="h-3.5 w-3.5" />
+              <IconPlus className="h-4 w-4" />
               <span>Add Fact</span>
             </button>
           )}
@@ -164,7 +164,7 @@ export function LedgerView(props: {
       {addingFact && tab === "facts" && (
         <form
           onSubmit={(e) => void handleAddFact(e)}
-          className="grid grid-cols-12 gap-2 border-b px-4 py-3"
+          className="grid grid-cols-12 gap-2.5 border-b px-5 py-3.5"
           style={{ background: "var(--bg-inspector)" }}
         >
           <input
@@ -200,17 +200,17 @@ export function LedgerView(props: {
         </form>
       )}
 
-      {/* Table body */}
+      {/* Body */}
       <div className="flex-1 overflow-y-auto">
         {tab === "facts" && (
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-[14px]">
             <thead className="sticky top-0 border-b" style={{ background: "var(--bg-subtle)" }}>
               <tr style={{ color: "var(--text-secondary)" }}>
-                <th className="px-4 py-2 font-medium">Category</th>
-                <th className="px-4 py-2 font-medium">Key</th>
-                <th className="px-4 py-2 font-medium">Value</th>
-                <th className="px-4 py-2 font-medium">Source Citation</th>
-                <th className="px-4 py-2 text-right font-medium" />
+                <th className="px-5 py-2.5 font-medium">Category</th>
+                <th className="px-5 py-2.5 font-medium">Key</th>
+                <th className="px-5 py-2.5 font-medium">Value</th>
+                <th className="px-5 py-2.5 font-medium">Source Citation</th>
+                <th className="px-5 py-2.5 text-right font-medium" />
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -224,20 +224,20 @@ export function LedgerView(props: {
                 )
                 .map((fact) => (
                   <tr key={fact.id} className="hover:bg-[var(--bg-hover)]">
-                    <td className="px-4 py-2" style={{ color: "var(--text-secondary)" }}>
+                    <td className="px-5 py-3" style={{ color: "var(--text-secondary)" }}>
                       {fact.category}
                     </td>
-                    <td className="px-4 py-2 font-mono text-[11px] font-medium">{fact.key}</td>
-                    <td className="tabular-nums max-w-xs truncate px-4 py-2">
+                    <td className="px-5 py-3 font-mono text-[13px] font-medium">{fact.key}</td>
+                    <td className="tabular-nums max-w-xs truncate px-5 py-3">
                       {formatValuePreview(fact.value)}
                     </td>
-                    <td className="max-w-sm truncate px-4 py-2 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                    <td className="max-w-sm truncate px-5 py-3 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
                       {fact.sourceNote}
                     </td>
-                    <td className="px-4 py-2 text-right">
+                    <td className="px-5 py-3 text-right">
                       <button
                         onClick={() => void store.deleteFact(fact.id).then(onMutated)}
-                        className="text-[11px] hover:underline"
+                        className="text-[13px] font-medium hover:underline"
                         style={{ color: "var(--danger-fg)" }}
                       >
                         Delete
@@ -250,13 +250,13 @@ export function LedgerView(props: {
         )}
 
         {tab === "decisions" && (
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-[14px]">
             <thead className="sticky top-0 border-b" style={{ background: "var(--bg-subtle)" }}>
               <tr style={{ color: "var(--text-secondary)" }}>
-                <th className="px-4 py-2 font-medium">Decision Key</th>
-                <th className="px-4 py-2 font-medium">Decision</th>
-                <th className="px-4 py-2 font-medium">Rationale</th>
-                <th className="px-4 py-2 font-medium">Canon Verdict</th>
+                <th className="px-5 py-2.5 font-medium">Decision Key</th>
+                <th className="px-5 py-2.5 font-medium">Decision</th>
+                <th className="px-5 py-2.5 font-medium">Rationale</th>
+                <th className="px-5 py-2.5 font-medium">Canon Verdict</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -274,19 +274,19 @@ export function LedgerView(props: {
                     <tr
                       key={dec.id}
                       onClick={() => onSelectDecision(dec.id)}
-                      className="cursor-pointer"
+                      className="cursor-pointer hover:bg-[var(--bg-hover)]"
                       style={{ background: selected ? "var(--bg-active)" : undefined }}
                     >
-                      <td className="px-4 py-2.5 font-mono text-[11px] font-medium">
+                      <td className="px-5 py-3 font-mono text-[13px] font-medium">
                         {dec.decisionKey}
                       </td>
-                      <td className="px-4 py-2.5 font-medium">{formatValuePreview(dec.decision)}</td>
-                      <td className="max-w-md truncate px-4 py-2.5 text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                      <td className="px-5 py-3 font-medium">{formatValuePreview(dec.decision)}</td>
+                      <td className="max-w-md truncate px-5 py-3 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
                         {dec.rationale}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-5 py-3">
                         <span
-                          className="rounded px-1.5 py-0.5 text-[10.5px] font-medium"
+                          className="rounded-md px-2 py-0.5 text-[12px] font-medium"
                           style={{ background: badge.bg, color: badge.fg }}
                         >
                           {badge.label}
@@ -300,13 +300,13 @@ export function LedgerView(props: {
         )}
 
         {tab === "priorYear" && (
-          <div className="space-y-5 p-5">
+          <div className="space-y-6 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                <h3 className="text-[13px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                   Consolidated Prior-Year Workpaper
                 </h3>
-                <p className="mt-0.5 text-xs" style={{ color: "var(--text-secondary)" }}>
+                <p className="mt-1 text-[14px]" style={{ color: "var(--text-secondary)" }}>
                   Derived deterministically by <code className="font-mono">@openreturn/engine</code>{" "}
                   from ingested prior-year facts.
                 </p>
@@ -329,7 +329,7 @@ export function LedgerView(props: {
 
             {priorYearBusyStage && (
               <div
-                className="rounded-lg border px-3.5 py-2 text-xs"
+                className="rounded-lg border px-4 py-2.5 text-[14px]"
                 style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
               >
                 {priorYearBusyStage}
@@ -338,44 +338,42 @@ export function LedgerView(props: {
 
             {summary?.priorYear.hasPriorYearReturn ? (
               <>
-                {/* Derived Carryover Facts */}
                 <div>
-                  <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                  <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                     Auto-Derived {filing.taxYear} Carryover Facts ({summary.priorYear.derivedFacts.length})
                   </h4>
-                  <div className="divide-y rounded-lg border text-xs">
+                  <div className="divide-y rounded-xl border text-[14px]">
                     {summary.priorYear.derivedFacts.length === 0 ? (
-                      <div className="p-3" style={{ color: "var(--text-tertiary)" }}>
+                      <div className="p-4" style={{ color: "var(--text-tertiary)" }}>
                         No derived carryover facts active yet.
                       </div>
                     ) : (
                       summary.priorYear.derivedFacts.map((df) => (
-                        <div key={df.key} className="flex items-center justify-between gap-4 px-3 py-2">
+                        <div key={df.key} className="flex items-center justify-between gap-4 px-4 py-3">
                           <div className="min-w-0">
-                            <div className="font-mono text-[11px] font-medium">{df.key}</div>
-                            <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                            <div className="font-mono text-[13px] font-medium">{df.key}</div>
+                            <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
                               {df.sourceNote}
                             </div>
                           </div>
-                          <div className="tabular-nums font-medium">{formatValuePreview(df.value)}</div>
+                          <div className="tabular-nums font-semibold">{formatValuePreview(df.value)}</div>
                         </div>
                       ))
                     )}
                   </div>
                 </div>
 
-                {/* Carryforward Candidates with one-click Confirm */}
                 {summary.priorYear.carryforwardCandidates.length > 0 && (
                   <div>
-                    <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                    <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                       Personal Carryforward Diff ({summary.priorYear.returnYear} → {filing.taxYear})
                     </h4>
-                    <div className="divide-y rounded-lg border text-xs">
+                    <div className="divide-y rounded-xl border text-[14px]">
                       {summary.priorYear.carryforwardCandidates.map((cand) => (
-                        <div key={cand.field} className="flex items-center justify-between gap-4 px-3 py-2">
+                        <div key={cand.field} className="flex items-center justify-between gap-4 px-4 py-3">
                           <div>
                             <div className="font-medium">{cand.label}</div>
-                            <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                            <div className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
                               Prior: {cand.priorValue}
                               {cand.currentValue ? ` · Current: ${cand.currentValue}` : ""}
                             </div>
@@ -409,7 +407,7 @@ export function LedgerView(props: {
                             </button>
                           ) : (
                             <span
-                              className="rounded px-2 py-0.5 text-[10.5px] font-medium"
+                              className="rounded-md px-2.5 py-1 text-[12px] font-medium"
                               style={{
                                 background:
                                   cand.status === "matches_current"
@@ -430,22 +428,21 @@ export function LedgerView(props: {
                   </div>
                 )}
 
-                {/* Income + Schedule 1 Breakdown */}
                 {summary.priorYear.incomeBreakdown.length > 0 && (
                   <div>
-                    <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                    <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                       Prior-Year Income &amp; Schedule 1 Breakdown
                     </h4>
-                    <div className="divide-y rounded-lg border text-xs">
+                    <div className="divide-y rounded-xl border text-[14px]">
                       {summary.priorYear.incomeBreakdown.map((row) => (
-                        <div key={`${row.line}-${row.label}`} className="flex justify-between px-3 py-2">
+                        <div key={`${row.line}-${row.label}`} className="flex justify-between px-4 py-3">
                           <span>
-                            <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                            <span className="font-mono text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
                               {row.line}
                             </span>{" "}
                             {row.label}
                           </span>
-                          <span className="tabular-nums font-medium">{formatMoney(row.amount)}</span>
+                          <span className="tabular-nums font-semibold">{formatMoney(row.amount)}</span>
                         </div>
                       ))}
                     </div>
@@ -454,11 +451,11 @@ export function LedgerView(props: {
 
                 {summary.priorYear.warnings.length > 0 && (
                   <div
-                    className="rounded-lg border p-3 text-xs"
+                    className="rounded-xl border p-4 text-[14px]"
                     style={{ background: "var(--warning-bg)", color: "var(--warning-fg)" }}
                   >
                     <div className="font-semibold">Cross-Check Warnings</div>
-                    <ul className="mt-1 list-disc pl-4">
+                    <ul className="mt-1.5 list-disc pl-5">
                       {summary.priorYear.warnings.map((w, i) => (
                         <li key={i}>{w}</li>
                       ))}
@@ -467,7 +464,7 @@ export function LedgerView(props: {
                 )}
               </>
             ) : (
-              <div className="rounded-lg border p-6 text-center text-xs" style={{ color: "var(--text-tertiary)" }}>
+              <div className="rounded-xl border p-8 text-center text-[14.5px]" style={{ color: "var(--text-tertiary)" }}>
                 No prior-year return ingested yet. Upload your 2024 Form 1040 or CA Form 540 PDF
                 above to populate carryovers, Schedule 1 breakdown, and personal carryforwards.
               </div>
@@ -475,19 +472,19 @@ export function LedgerView(props: {
 
             {priorYearRuns.length > 0 && (
               <div>
-                <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                   Ingest History
                 </h4>
-                <div className="divide-y rounded-lg border text-xs">
+                <div className="divide-y rounded-xl border text-[14px]">
                   {priorYearRuns.map((run) => (
-                    <div key={run.id} className="flex items-center justify-between px-3 py-2">
+                    <div key={run.id} className="flex items-center justify-between px-4 py-3">
                       <div>
                         <div className="font-medium">{run.filename}</div>
-                        <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                        <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
                           {run.pageCount} pages · {run.formsDetected.join(", ") || run.error || run.stage}
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] capitalize">{run.status}</span>
+                      <span className="font-mono text-[13px] capitalize">{run.status}</span>
                     </div>
                   ))}
                 </div>
@@ -497,23 +494,23 @@ export function LedgerView(props: {
         )}
 
         {tab === "questions" && (
-          <div className="space-y-5 p-5">
+          <div className="space-y-6 p-6">
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+              <h3 className="mb-2.5 text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                 Open Questions
               </h3>
-              <div className="divide-y rounded-lg border">
+              <div className="divide-y rounded-xl border text-[14px]">
                 {openQuestions.length === 0 ? (
-                  <div className="p-4 text-xs" style={{ color: "var(--text-tertiary)" }}>
+                  <div className="p-5" style={{ color: "var(--text-tertiary)" }}>
                     No open questions.
                   </div>
                 ) : (
                   openQuestions.map((oq) => (
-                    <div key={oq.id} className="flex items-start justify-between gap-3 p-3">
+                    <div key={oq.id} className="flex items-start justify-between gap-4 p-4">
                       <div>
-                        <div className="text-xs font-medium">{oq.question}</div>
+                        <div className="font-medium">{oq.question}</div>
                         {oq.context && (
-                          <div className="mt-0.5 text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                          <div className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
                             {oq.context}
                           </div>
                         )}
@@ -526,7 +523,7 @@ export function LedgerView(props: {
                           Mark Resolved
                         </button>
                       ) : (
-                        <span className="text-[11px]" style={{ color: "var(--positive-fg)" }}>
+                        <span className="text-[13px] font-medium" style={{ color: "var(--positive-fg)" }}>
                           Resolved
                         </span>
                       )}
@@ -537,21 +534,21 @@ export function LedgerView(props: {
             </div>
 
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+              <h3 className="mb-2.5 text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                 Requested Documents &amp; Actions
               </h3>
-              <div className="divide-y rounded-lg border">
+              <div className="divide-y rounded-xl border text-[14px]">
                 {requestedActions.length === 0 ? (
-                  <div className="p-4 text-xs" style={{ color: "var(--text-tertiary)" }}>
+                  <div className="p-5" style={{ color: "var(--text-tertiary)" }}>
                     No requested actions.
                   </div>
                 ) : (
                   requestedActions.map((act) => (
-                    <div key={act.id} className="flex items-center justify-between gap-3 p-3">
+                    <div key={act.id} className="flex items-center justify-between gap-4 p-4">
                       <div>
-                        <div className="text-xs font-medium">{act.title}</div>
+                        <div className="font-medium">{act.title}</div>
                         {act.detail && (
-                          <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                          <div className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
                             {act.detail}
                           </div>
                         )}
@@ -566,7 +563,7 @@ export function LedgerView(props: {
                           Dismiss
                         </button>
                       ) : (
-                        <span className="text-[11px] capitalize" style={{ color: "var(--text-tertiary)" }}>
+                        <span className="text-[13px] capitalize" style={{ color: "var(--text-tertiary)" }}>
                           {act.status}
                         </span>
                       )}
@@ -581,23 +578,23 @@ export function LedgerView(props: {
         {tab === "documents" && (
           <div className="space-y-4">
             {summary && summary.attachments.length > 0 && (
-              <div className="border-b p-4">
-                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+              <div className="border-b p-5">
+                <h3 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
                   Required Return Attachments ({summary.attachments.length})
                 </h3>
-                <div className="divide-y rounded-lg border text-xs">
+                <div className="divide-y rounded-xl border text-[14px]">
                   {summary.attachments.map((att) => (
-                    <div key={att.key} className="flex items-center justify-between gap-3 px-3 py-2">
+                    <div key={att.key} className="flex items-center justify-between gap-4 px-4 py-3">
                       <div>
                         <div className="font-medium">{att.title}</div>
-                        <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                        <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
                           {att.formId}
                           {att.about ? ` · ${att.about}` : ""}
                         </div>
                       </div>
                       {att.documentId ? (
                         <span
-                          className="rounded px-2 py-0.5 text-[10.5px] font-medium"
+                          className="rounded-md px-2.5 py-1 text-[12px] font-medium"
                           style={{ background: "var(--positive-bg)", color: "var(--positive-fg)" }}
                         >
                           Attached
@@ -623,19 +620,19 @@ export function LedgerView(props: {
               </div>
             )}
 
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-[14px]">
               <thead className="sticky top-0 border-b" style={{ background: "var(--bg-subtle)" }}>
                 <tr style={{ color: "var(--text-secondary)" }}>
-                  <th className="px-4 py-2 font-medium">Filename</th>
-                  <th className="px-4 py-2 font-medium">Category</th>
-                  <th className="px-4 py-2 text-right font-medium">Size</th>
-                  <th className="px-4 py-2 text-right font-medium">Export</th>
+                  <th className="px-5 py-2.5 font-medium">Filename</th>
+                  <th className="px-5 py-2.5 font-medium">Category</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Size</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Export</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {documents.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center" style={{ color: "var(--text-tertiary)" }}>
+                    <td colSpan={4} className="px-5 py-10 text-center" style={{ color: "var(--text-tertiary)" }}>
                       No uploaded or generated documents yet. Attach a PDF in Cade Chat or fill a
                       form PDF in Forms &amp; PDFs.
                     </td>
@@ -643,14 +640,14 @@ export function LedgerView(props: {
                 ) : (
                   documents.map((doc) => (
                     <tr key={doc.id} className="hover:bg-[var(--bg-hover)]">
-                      <td className="px-4 py-2 font-medium">{doc.filename}</td>
-                      <td className="px-4 py-2 capitalize" style={{ color: "var(--text-secondary)" }}>
+                      <td className="px-5 py-3 font-medium">{doc.filename}</td>
+                      <td className="px-5 py-3 capitalize" style={{ color: "var(--text-secondary)" }}>
                         {doc.category}
                       </td>
-                      <td className="tabular-nums px-4 py-2 text-right">
+                      <td className="tabular-nums px-5 py-3 text-right">
                         {formatBytes(doc.sizeBytes)}
                       </td>
-                      <td className="px-4 py-2 text-right">
+                      <td className="px-5 py-3 text-right">
                         {kernel.blobs.saveExportPdf && (
                           <button
                             onClick={() => void handleExportDoc(doc)}

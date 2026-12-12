@@ -133,7 +133,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   judgeProvider: "anthropic",
   judgeModel: "claude-haiku-4-5",
   ollamaUrl: "http://127.0.0.1:11434/v1",
-  theme: "light",
+  theme: "system",
 };
 
 function makeId(prefix: string): string {

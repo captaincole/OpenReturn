@@ -64,7 +64,6 @@ export function ChatWorkspace(props: {
   const [dragOver, setDragOver] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  /* Load persisted messages and working memory from unified app.db */
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -140,7 +139,6 @@ export function ChatWorkspace(props: {
             isPdfNative: true,
           };
         } else if (isPdf) {
-          /* WebView <canvas> PDF rasterizer (zero @napi-rs/canvas C++!) */
           const pages = await rasterizePdfInWebView(bytes, 6);
           llmAttachment = {
             filename: attached.file.name,
@@ -250,13 +248,13 @@ export function ChatWorkspace(props: {
     >
       {dragOver && (
         <div
-          className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-xl border-2 border-dashed"
+          className="pointer-events-none absolute inset-4 z-20 flex items-center justify-center rounded-2xl border-2 border-dashed"
           style={{
             borderColor: "var(--accent)",
-            background: "color-mix(in srgb, var(--bg-canvas) 90%, transparent)",
+            background: "color-mix(in srgb, var(--bg-canvas) 92%, transparent)",
           }}
         >
-          <div className="text-sm font-medium" style={{ color: "var(--accent-fg)" }}>
+          <div className="text-[16px] font-medium" style={{ color: "var(--accent-fg)" }}>
             Drop W-2, 1099, or Form 1098 PDF to attach &amp; vault locally
           </div>
         </div>
@@ -264,12 +262,9 @@ export function ChatWorkspace(props: {
 
       {/* Deductions conversation top comparison strip */}
       {conversation === "deductions" && summary && (
-        <div
-          className="border-b px-5 py-3"
-          style={{ background: "var(--bg-inspector)" }}
-        >
+        <div className="border-b px-6 py-4" style={{ background: "var(--bg-inspector)" }}>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-6 text-xs">
+            <div className="flex flex-wrap items-center gap-6 text-[14px]">
               <div>
                 <span style={{ color: "var(--text-tertiary)" }}>Federal: </span>
                 <span className="font-semibold uppercase" style={{ color: "var(--accent-fg)" }}>
@@ -289,7 +284,7 @@ export function ChatWorkspace(props: {
                 </span>
               </div>
             </div>
-            <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+            <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
               Next step:{" "}
               <span className="font-mono font-medium" style={{ color: "var(--text-primary)" }}>
                 {summary.deductions.next.step}
@@ -297,16 +292,16 @@ export function ChatWorkspace(props: {
             </div>
           </div>
 
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-2">
             {summary.deductions.items.map((item) => (
               <span
                 key={item.id}
-                className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px]"
+                className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-[13px]"
                 style={{ background: "var(--bg-canvas)", color: "var(--text-secondary)" }}
               >
                 <span>{item.title}</span>
                 {item.amount != null && (
-                  <span className="tabular-nums font-medium" style={{ color: "var(--text-primary)" }}>
+                  <span className="tabular-nums font-semibold" style={{ color: "var(--text-primary)" }}>
                     {formatMoney(item.amount)}
                   </span>
                 )}
@@ -316,22 +311,22 @@ export function ChatWorkspace(props: {
         </div>
       )}
 
-      {/* Conversation feed */}
-      <div className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="mx-auto max-w-2xl space-y-4">
+      {/* Conversation feed — Claude Desktop 15px prose & generous line height */}
+      <div className="flex-1 overflow-y-auto px-8 py-6">
+        <div className="mx-auto max-w-[740px] space-y-5">
           {messages.length === 0 && (
-            <div className="rounded-lg border p-5" style={{ background: "var(--bg-inspector)" }}>
-              <div className="text-sm font-semibold">
+            <div className="rounded-2xl border p-6" style={{ background: "var(--bg-panel)" }}>
+              <div className="text-[17px] font-semibold">
                 {conversation === "deductions"
                   ? "Deductions Review with Cade"
                   : `Cade CPA — ${filing.title}`}
               </div>
-              <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              <p className="mt-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                 {conversation === "deductions"
                   ? "Walk through mortgage interest, property taxes, charitable giving, and medical expenses to verify whether itemizing beats the standard deduction."
                   : "Drop a W-2, 1099, or 1098 PDF anywhere in this window, or ask Cade what your return still needs. Every fact is stored with a citation and evaluated in the protected engine."}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 {(conversation === "deductions"
                   ? [
                       "Check my deductions and ask the life questions.",
@@ -359,27 +354,27 @@ export function ChatWorkspace(props: {
             msg.role === "tool" ? (
               <div
                 key={msg.id}
-                className="flex items-center gap-2 rounded-md border px-2.5 py-1.5 font-mono text-[11px]"
-                style={{ background: "var(--bg-subtle)", color: "var(--text-secondary)" }}
+                className="flex items-center gap-2.5 rounded-lg border px-3.5 py-2 font-mono text-[12.5px]"
+                style={{ background: "var(--bg-panel)", color: "var(--text-secondary)" }}
               >
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
                 <span className="truncate">{msg.content}</span>
               </div>
             ) : msg.role === "user" ? (
               <div key={msg.id} className="flex justify-end">
                 <div
-                  className="max-w-[85%] whitespace-pre-wrap rounded-lg border px-3.5 py-2 text-[13px]"
-                  style={{ background: "var(--bg-subtle)", borderColor: "var(--border-strong)" }}
+                  className="max-w-[82%] whitespace-pre-wrap rounded-2xl border px-4 py-3 text-[15px] leading-relaxed"
+                  style={{ background: "var(--bg-panel)", borderColor: "var(--border-hairline)" }}
                 >
                   {msg.content}
                 </div>
               </div>
             ) : (
-              <div key={msg.id} className="space-y-1">
-                <div className="text-[11px] font-semibold" style={{ color: "var(--accent-fg)" }}>
+              <div key={msg.id} className="space-y-1.5">
+                <div className="text-[13px] font-semibold" style={{ color: "var(--accent-fg)" }}>
                   Cade
                 </div>
-                <div className="whitespace-pre-wrap text-[13px] leading-relaxed">
+                <div className="whitespace-pre-wrap text-[15px] leading-[1.68]">
                   {msg.content || (busy ? "Thinking…" : "")}
                 </div>
               </div>
@@ -389,18 +384,18 @@ export function ChatWorkspace(props: {
         </div>
       </div>
 
-      {/* Composer */}
-      <div className="border-t px-6 py-3" style={{ background: "var(--bg-toolbar)" }}>
-        <div className="mx-auto max-w-2xl">
+      {/* Spacious Claude Desktop-style Composer */}
+      <div className="border-t px-8 py-4" style={{ background: "var(--bg-toolbar)" }}>
+        <div className="mx-auto max-w-[740px]">
           {pendingAttachment && (
             <div
-              className="mb-2 flex items-center justify-between rounded-md border px-3 py-1.5 text-xs"
+              className="mb-2.5 flex items-center justify-between rounded-lg border px-3.5 py-2 text-[13.5px]"
               style={{ background: "var(--bg-canvas)" }}
             >
               <span>Attached: {pendingAttachment.info}</span>
               <button
                 onClick={() => setPendingAttachment(null)}
-                className="text-xs hover:underline"
+                className="text-[13px] hover:underline"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Remove
@@ -409,17 +404,19 @@ export function ChatWorkspace(props: {
           )}
 
           <form
-            className="flex items-center gap-2"
+            className="flex items-center gap-2.5 rounded-xl border p-2 shadow-sm"
+            style={{ background: "var(--bg-canvas)", borderColor: "var(--border-strong)" }}
             onSubmit={(e) => {
               e.preventDefault();
               void sendMessage();
             }}
           >
             <label
-              className="desktop-btn shrink-0 cursor-pointer"
+              className="desktop-btn h-9 shrink-0 cursor-pointer border-0"
+              style={{ background: "var(--bg-panel)" }}
               title="Attach W-2, 1099, or 1098 PDF/image"
             >
-              <IconUpload className="h-3.5 w-3.5" />
+              <IconUpload className="h-4 w-4" />
               <span>Attach</span>
               <input
                 type="file"
@@ -438,14 +435,15 @@ export function ChatWorkspace(props: {
               placeholder={
                 conversation === "deductions"
                   ? "Answer Cade's deductions question or list an expense…"
-                  : "Message Cade, or drop a tax PDF anywhere…"
+                  : "Reply to Cade, or drop a tax PDF anywhere…"
               }
-              className="desktop-input flex-1"
+              className="h-9 flex-1 bg-transparent px-2 text-[15px] outline-none"
+              style={{ color: "var(--text-primary)" }}
             />
             <button
               type="submit"
               disabled={busy || (!input.trim() && !pendingAttachment)}
-              className="desktop-btn desktop-btn-primary shrink-0 px-3.5"
+              className="desktop-btn desktop-btn-primary h-9 shrink-0 px-4"
             >
               {busy ? "Working…" : "Send"}
             </button>

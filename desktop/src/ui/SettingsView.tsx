@@ -68,11 +68,11 @@ export function SettingsView(props: {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="mx-auto max-w-2xl space-y-6">
+    <div className="h-full overflow-y-auto p-8">
+      <div className="mx-auto max-w-[740px] space-y-6">
         {statusMsg && (
           <div
-            className="rounded-lg border px-3.5 py-2 text-xs"
+            className="rounded-xl border px-4 py-3 text-[14px]"
             style={{ background: "var(--positive-bg)", color: "var(--positive-fg)" }}
           >
             {statusMsg}
@@ -80,29 +80,29 @@ export function SettingsView(props: {
         )}
 
         {/* Appearance */}
-        <section className="rounded-lg border p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <section className="rounded-xl border p-5" style={{ background: "var(--bg-panel)" }}>
+          <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
             Appearance
           </h2>
-          <div className="mt-3 flex items-center justify-between">
+          <div className="mt-3.5 flex items-center justify-between gap-4">
             <div>
-              <div className="text-xs font-medium">Window Theme</div>
-              <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
-                Follow your OS appearance or pin Light / Dark mode.
+              <div className="text-[15px] font-medium">Window Theme</div>
+              <div className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+                Follow your OS appearance or pin Light / Dark mode (OpenReturn violet palette).
               </div>
             </div>
             <div
-              className="inline-flex rounded-md border p-0.5 text-xs"
-              style={{ background: "var(--bg-subtle)" }}
+              className="inline-flex rounded-lg border p-1 text-[13.5px]"
+              style={{ background: "var(--bg-canvas)" }}
             >
               {(["light", "dark", "system"] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => void persistSettings({ ...draft, theme: t })}
-                  className="rounded px-3 py-1 text-[11.5px] font-medium capitalize"
+                  className="rounded-md px-3.5 py-1.5 font-medium capitalize"
                   style={{
-                    background: draft.theme === t ? "var(--bg-canvas)" : "transparent",
-                    color: draft.theme === t ? "var(--text-primary)" : "var(--text-secondary)",
+                    background: draft.theme === t ? "var(--bg-active)" : "transparent",
+                    color: draft.theme === t ? "var(--accent-fg)" : "var(--text-secondary)",
                   }}
                 >
                   {t}
@@ -113,14 +113,14 @@ export function SettingsView(props: {
         </section>
 
         {/* Models */}
-        <section className="space-y-4 rounded-lg border p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <section className="space-y-4 rounded-xl border p-5" style={{ background: "var(--bg-panel)" }}>
+          <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
             AI Models (Customizable)
           </h2>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Cade CPA Provider</label>
+              <label className="text-[13.5px] font-medium">Cade CPA Provider</label>
               <select
                 value={draft.provider}
                 onChange={(e) => {
@@ -142,7 +142,7 @@ export function SettingsView(props: {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Cade Model ID</label>
+              <label className="text-[13.5px] font-medium">Cade Model ID</label>
               <input
                 value={draft.model}
                 onChange={(e) => setDraft({ ...draft, model: e.target.value })}
@@ -152,7 +152,7 @@ export function SettingsView(props: {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Canon Judge Provider</label>
+              <label className="text-[13.5px] font-medium">Canon Judge Provider</label>
               <select
                 value={draft.judgeProvider}
                 onChange={(e) => {
@@ -178,7 +178,7 @@ export function SettingsView(props: {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Canon Judge Model ID</label>
+              <label className="text-[13.5px] font-medium">Canon Judge Model ID</label>
               <input
                 value={draft.judgeModel}
                 onChange={(e) => setDraft({ ...draft, judgeModel: e.target.value })}
@@ -190,7 +190,7 @@ export function SettingsView(props: {
 
           {(draft.provider === "ollama" || draft.judgeProvider === "ollama") && (
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Local Ollama Base URL</label>
+              <label className="text-[13.5px] font-medium">Local Ollama Base URL</label>
               <input
                 value={draft.ollamaUrl}
                 onChange={(e) => setDraft({ ...draft, ollamaUrl: e.target.value })}
@@ -202,12 +202,12 @@ export function SettingsView(props: {
         </section>
 
         {/* OS Keychain */}
-        <section className="space-y-3 rounded-lg border p-4">
+        <section className="space-y-3.5 rounded-xl border p-5" style={{ background: "var(--bg-panel)" }}>
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+            <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
               OS Keychain API Keys
             </h2>
-            <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
               No .env files · Secrets stay in Rust
             </span>
           </div>
@@ -220,18 +220,17 @@ export function SettingsView(props: {
                 className="desktop-btn capitalize"
                 style={{
                   borderColor: keyProvider === p ? "var(--accent)" : undefined,
+                  background: keyProvider === p ? "var(--bg-active)" : undefined,
                   color: keyProvider === p ? "var(--accent-fg)" : undefined,
                 }}
               >
                 <span>{p}</span>
-                <span className="text-[10px]">
-                  {hasKey[p] ? "●" : "○"}
-                </span>
+                <span className="text-[11px]">{hasKey[p] ? "●" : "○"}</span>
               </button>
             ))}
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <input
               type="password"
               value={keyInput}
@@ -250,10 +249,10 @@ export function SettingsView(props: {
           </div>
         </section>
 
-        {/* Local Data & Single-User Privacy */}
-        <section className="space-y-3 rounded-lg border p-4 text-xs">
+        {/* Local Data */}
+        <section className="space-y-3.5 rounded-xl border p-5 text-[14px]" style={{ background: "var(--bg-panel)" }}>
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+            <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
               Local Databases (Single-User Desktop)
             </h2>
             {kernel.db.exportBackup && (
@@ -262,25 +261,25 @@ export function SettingsView(props: {
               </button>
             )}
           </div>
-          <div className="grid grid-cols-3 gap-y-2">
+          <div className="grid grid-cols-3 gap-y-2.5">
             <span style={{ color: "var(--text-secondary)" }}>Unified app.db</span>
-            <span className="col-span-2 truncate font-mono text-[11px]">
+            <span className="col-span-2 truncate font-mono text-[13px]">
               {corpusStatus?.appDbPath ?? "—"}
             </span>
             <span style={{ color: "var(--text-secondary)" }}>IRS/FTB corpus.db</span>
-            <span className="col-span-2 font-mono text-[11px]">
+            <span className="col-span-2 font-mono text-[13px]">
               {corpusStatus?.corpusExists
                 ? `${corpusStatus.corpusDocCount} docs · ${corpusStatus.corpusBlockCount.toLocaleString()} blocks (${corpusStatus.corpusSizeMb} MB)`
                 : "Not installed"}
             </span>
             <span style={{ color: "var(--text-secondary)" }}>Federal Law DB</span>
-            <span className="col-span-2 font-mono text-[11px]">
+            <span className="col-span-2 font-mono text-[13px]">
               {corpusStatus?.federalLawExists
                 ? `${corpusStatus.federalLawDocCount} docs (IRC + Treasury Regs)`
                 : "Not installed"}
             </span>
             <span style={{ color: "var(--text-secondary)" }}>California Law DB</span>
-            <span className="col-span-2 font-mono text-[11px]">
+            <span className="col-span-2 font-mono text-[13px]">
               {corpusStatus?.caLawExists
                 ? `${corpusStatus.caLawDocCount} docs (CA Revenue & Taxation Code)`
                 : "Not installed"}

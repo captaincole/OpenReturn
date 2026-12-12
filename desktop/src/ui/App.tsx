@@ -29,9 +29,11 @@ import {
   IconInspector,
   IconLedger,
   IconLibrary,
+  IconMoon,
   IconOverview,
   IconScale,
   IconSettings,
+  IconSun,
 } from "./Icons";
 import { InspectorPane } from "./InspectorPane";
 import { LedgerView } from "./LedgerView";
@@ -73,6 +75,7 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   const [settings, setSettings] = useState<DesktopSettings>(DEFAULT_DESKTOP_SETTINGS);
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
   const [corpusStatus, setCorpusStatus] = useState<CorpusStatus | null>(null);
 
   const [filings, setFilings] = useState<FilingRecord[]>([]);
@@ -91,16 +94,26 @@ export function App() {
 
   const activeFiling = filings.find((f) => f.id === activeFilingId) ?? null;
 
-  /* Apply Light / Dark / System theme to documentElement */
+  /* Apply Light / Dark / System theme and track OS appearance changes live */
   useEffect(() => {
-    const resolveTheme = () => {
-      if (settings.theme === "system") {
-        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-      return settings.theme;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const next: "light" | "dark" =
+        settings.theme === "system" ? (mq.matches ? "dark" : "light") : settings.theme;
+      setResolvedTheme(next);
+      document.documentElement.setAttribute("data-theme", next);
     };
-    document.documentElement.setAttribute("data-theme", resolveTheme());
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
   }, [settings.theme]);
+
+  async function toggleLightDark() {
+    const nextTheme: "light" | "dark" = resolvedTheme === "dark" ? "light" : "dark";
+    const next = { ...settings, theme: nextTheme };
+    setSettings(next);
+    await store.saveSettings(next);
+  }
 
   /* Global native desktop keyboard shortcuts (⌘1-7, ⌘I, ⌘K, ⌘,) */
   useEffect(() => {
@@ -150,6 +163,7 @@ export function App() {
         setOpenQuestions([]);
         setRequestedActions([]);
         setDocuments([]);
+        setPriorYearRuns([]);
         setSummary(null);
         return null;
       }
@@ -182,7 +196,6 @@ export function App() {
     [store, engineClient],
   );
 
-  /* Initial bootstrap: load settings, corpus status, and filings (seed sample if brand new) */
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -291,18 +304,23 @@ export function App() {
     <div className="flex h-screen w-screen flex-col overflow-hidden">
       {/* Main 3-Pane Desktop Body */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Source List Sidebar */}
+        {/* Left Source List Sidebar — generous Claude Desktop scale */}
         <aside
-          className="desktop-chrome flex w-56 shrink-0 flex-col border-r"
+          className="desktop-chrome flex w-64 shrink-0 flex-col border-r"
           style={{ background: "var(--bg-sidebar)" }}
         >
-          {/* App header + Filing selector */}
-          <div data-tauri-drag-region className="border-b px-3 py-3">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[12.5px] font-semibold tracking-tight">OpenReturn</span>
+          <div data-tauri-drag-region className="border-b px-3.5 py-3.5">
+            <div className="mb-2.5 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  style={{ background: "var(--accent)" }}
+                />
+                <span className="text-[15px] font-semibold tracking-tight">OpenReturn</span>
+              </div>
               <span
-                className="rounded px-1.5 py-0.5 font-mono text-[10px]"
-                style={{ background: "var(--bg-subtle)", color: "var(--text-tertiary)" }}
+                className="rounded-md px-2 py-0.5 font-mono text-[11px] font-medium"
+                style={{ background: "var(--bg-elevated)", color: "var(--text-secondary)" }}
               >
                 2025
               </span>
@@ -319,7 +337,7 @@ export function App() {
                   setActiveFilingId(e.target.value);
                 }
               }}
-              className="desktop-input h-7 w-full text-xs font-medium"
+              className="desktop-input h-9 w-full text-[13.5px] font-medium"
             >
               {filings.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -333,10 +351,10 @@ export function App() {
           </div>
 
           {/* Navigation groups */}
-          <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-3">
+          <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3.5">
             <div>
               <div
-                className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider"
+                className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Filing
@@ -355,17 +373,17 @@ export function App() {
                   <button
                     key={id}
                     onClick={() => setSection(id)}
-                    className="mb-0.5 flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium transition-colors"
+                    className="mb-0.5 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[14px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
                     style={{
-                      background: active ? "var(--bg-active)" : "transparent",
+                      background: active ? "var(--bg-active)" : undefined,
                       color: active ? "var(--accent-fg)" : "var(--text-primary)",
                     }}
                   >
-                    <span className="flex items-center gap-2">
-                      <Icon className="h-3.5 w-3.5 opacity-80" />
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="h-[17px] w-[17px] opacity-85" />
                       <span>{label}</span>
                     </span>
-                    <span className="font-mono text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                    <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                       {shortcut}
                     </span>
                   </button>
@@ -375,7 +393,7 @@ export function App() {
 
             <div>
               <div
-                className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider"
+                className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Tax Law &amp; Corpus
@@ -391,17 +409,17 @@ export function App() {
                   <button
                     key={id}
                     onClick={() => setSection(id)}
-                    className="mb-0.5 flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium transition-colors"
+                    className="mb-0.5 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[14px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
                     style={{
-                      background: active ? "var(--bg-active)" : "transparent",
+                      background: active ? "var(--bg-active)" : undefined,
                       color: active ? "var(--accent-fg)" : "var(--text-primary)",
                     }}
                   >
-                    <span className="flex items-center gap-2">
-                      <Icon className="h-3.5 w-3.5 opacity-80" />
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="h-[17px] w-[17px] opacity-85" />
                       <span>{label}</span>
                     </span>
-                    <span className="font-mono text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                    <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                       {shortcut}
                     </span>
                   </button>
@@ -410,39 +428,51 @@ export function App() {
             </div>
           </nav>
 
-          {/* Bottom Settings row */}
-          <div className="border-t p-2">
+          {/* Bottom Settings + 1-click Light/Dark Toggle */}
+          <div className="flex items-center gap-1.5 border-t p-2.5">
             <button
               onClick={() => setSection("settings")}
-              className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium"
+              className="flex flex-1 items-center justify-between rounded-lg px-2.5 py-2 text-[14px] font-medium hover:bg-[var(--bg-hover)]"
               style={{
-                background: section === "settings" ? "var(--bg-active)" : "transparent",
+                background: section === "settings" ? "var(--bg-active)" : undefined,
                 color: section === "settings" ? "var(--accent-fg)" : "var(--text-primary)",
               }}
             >
-              <span className="flex items-center gap-2">
-                <IconSettings className="h-3.5 w-3.5 opacity-80" />
+              <span className="flex items-center gap-2.5">
+                <IconSettings className="h-[17px] w-[17px] opacity-85" />
                 <span>Settings</span>
               </span>
-              <span className="font-mono text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+              <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                 ⌘,
               </span>
+            </button>
+
+            <button
+              onClick={() => void toggleLightDark()}
+              title={resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: "var(--border-hairline)", color: "var(--text-secondary)" }}
+            >
+              {resolvedTheme === "dark" ? (
+                <IconSun className="h-[17px] w-[17px]" />
+              ) : (
+                <IconMoon className="h-[17px] w-[17px]" />
+              )}
             </button>
           </div>
         </aside>
 
         {/* Center Window Toolbar + Primary Content + Collapsible Inspector */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          {/* Unified Native Window Toolbar */}
           <header
             data-tauri-drag-region
-            className="desktop-chrome flex h-11 shrink-0 items-center justify-between border-b px-4"
+            className="desktop-chrome flex h-13 shrink-0 items-center justify-between border-b px-5"
             style={{ background: "var(--bg-toolbar)" }}
           >
             <div className="flex items-center gap-2.5">
-              <h1 className="text-[13px] font-semibold">{SECTION_TITLES[section]}</h1>
+              <h1 className="text-[16px] font-semibold">{SECTION_TITLES[section]}</h1>
               {activeFiling && section !== "ask" && section !== "library" && section !== "settings" && (
-                <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                <span className="text-[14px]" style={{ color: "var(--text-tertiary)" }}>
                   — {activeFiling.title}
                 </span>
               )}
@@ -451,25 +481,25 @@ export function App() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setPaletteOpen(true)}
-                className="desktop-btn h-7 gap-3 px-2.5 text-[11.5px]"
+                className="desktop-btn h-8.5 gap-3 px-3 text-[13px]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 <span>Quick Jump &amp; Search</span>
-                <kbd className="font-mono text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                <kbd className="font-mono text-[11.5px]" style={{ color: "var(--text-tertiary)" }}>
                   ⌘K
                 </kbd>
               </button>
 
               <button
                 onClick={() => setInspectorOpen((v) => !v)}
-                className="desktop-btn h-7 px-2"
+                className="desktop-btn h-8.5 px-2.5"
                 title="Toggle Right Inspector (⌘I)"
                 style={{
                   background: showInspector ? "var(--bg-active)" : undefined,
                   color: showInspector ? "var(--accent-fg)" : undefined,
                 }}
               >
-                <IconInspector className="h-3.5 w-3.5" />
+                <IconInspector className="h-4 w-4" />
               </button>
             </div>
           </header>
@@ -596,31 +626,31 @@ export function App() {
         </div>
       </div>
 
-      {/* Native 24px Bottom Status Bar */}
+      {/* Native Bottom Status Bar */}
       <footer
-        className="desktop-chrome flex h-6 shrink-0 items-center justify-between border-t px-3 text-[11px]"
+        className="desktop-chrome flex h-7 shrink-0 items-center justify-between border-t px-3.5 text-[12px]"
         style={{ background: "var(--bg-toolbar)", color: "var(--text-tertiary)" }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <span className="flex items-center gap-1.5">
             <span
-              className="inline-block h-1.5 w-1.5 rounded-full"
+              className="inline-block h-2 w-2 rounded-full"
               style={{ background: "var(--positive-fg)" }}
             />
             <span>Protected Engine Worker</span>
             {summary && <span className="tabular-nums font-mono">({summary.elapsedMs} ms)</span>}
           </span>
           {corpusStatus?.corpusExists && (
-            <span className="border-l pl-3">
+            <span className="border-l pl-3.5">
               Corpus: {corpusStatus.corpusDocCount} docs · {corpusStatus.corpusSizeMb} MB
             </span>
           )}
         </div>
-        <div className="flex items-center gap-3 font-mono text-[10.5px]">
+        <div className="flex items-center gap-3.5 font-mono text-[12px]">
           <span>
             {settings.provider}/{settings.model}
           </span>
-          <span className="border-l pl-3">
+          <span className="border-l pl-3.5">
             {kernel.mode === "tauri" ? "Local Single-User" : "Preview"}
           </span>
         </div>
