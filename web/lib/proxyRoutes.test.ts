@@ -17,6 +17,8 @@ describe("the agent proxy's routes", () => {
     expect(agentAllows("POST", "/app/ask")).toBe(true);
     expect(agentAllows("GET", "/app/ask/thread-1")).toBe(true);
     expect(agentAllows("POST", "/app/ask/thread-1/turns")).toBe(true);
+    expect(agentAllows("POST", "/app/prior-year/ingest")).toBe(true);
+    expect(agentAllows("GET", "/app/prior-year/runs")).toBe(true);
     expect(agentAllows("POST", "/api/agents/cade/stream")).toBe(true);
     expect(agentAllows("POST", "/api/agents/cade-deductions/stream")).toBe(true);
     expect(agentAllows("GET", "/api/memory/threads/user-1::2025/messages")).toBe(true);

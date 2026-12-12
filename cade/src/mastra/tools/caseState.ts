@@ -98,6 +98,7 @@ export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
         ? extractMoney(form1040, form540)
         : null,
     factCount: facts.length,
+    hasPriorYearReturn: facts.some((fact) => fact.key.startsWith("prior_year_return.")),
     decisionRows: decisions,
     authEmail,
     filingInfo,
@@ -213,6 +214,11 @@ export const getCaseState = createTool({
         "null while pendingDecisions or pendingFacts has entries: the values are not final. With assumptions in use, the values rest on the taxpayer's rough amounts.",
       ),
     factCount: z.number(),
+    hasPriorYearReturn: z
+      .boolean()
+      .describe(
+        "True when a prior-year return has been ingested; load the prior-year-return skill to read its workpaper.",
+      ),
     authEmail: z.string().nullable(),
     aiDecisions: z.array(
       z.object({
@@ -244,6 +250,7 @@ export const getCaseState = createTool({
       attachments: state.attachments,
       money,
       factCount,
+      hasPriorYearReturn: state.hasPriorYearReturn,
       authEmail: state.authEmail,
       aiDecisions: decisionRows.map((row) => ({
         id: row.id,

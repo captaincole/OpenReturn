@@ -10,11 +10,13 @@ import { appStateRoute } from "./server/routes/appState";
 import { addAskTurnRoute, createAskRoute, getAskThreadRoute } from "./server/routes/ask";
 import { createFilingRoute } from "./server/routes/createFiling";
 import { deleteFilingRoute } from "./server/routes/deleteFiling";
+import { listPriorYearRunsRoute, startPriorYearIngestRoute } from "./server/routes/priorYear";
 import { retryReviewsRoute } from "./server/routes/retryReviews";
 import { sessionResetRoute } from "./server/routes/sessionReset";
 import { createStorage } from "./server/storage";
 import { userMiddleware } from "./server/userMiddleware";
 import { askTurnWorkflow } from "./workflows/askTurn";
+import { ingestPriorReturnWorkflow } from "./workflows/ingestPriorReturn";
 import { reviewDecisionWorkflow } from "./workflows/reviewDecision";
 
 const storage = await createStorage();
@@ -36,7 +38,11 @@ export const mastra = new Mastra({
    * Canon over MCP (canon/client.ts).
    */
   agents: { cade, cadeDeductions },
-  workflows: { reviewDecision: reviewDecisionWorkflow, askTurn: askTurnWorkflow },
+  workflows: {
+    reviewDecision: reviewDecisionWorkflow,
+    askTurn: askTurnWorkflow,
+    ingestPriorReturn: ingestPriorReturnWorkflow,
+  },
   storage,
   logger,
   observability: createObservability(),
@@ -71,6 +77,8 @@ export const mastra = new Mastra({
       createAskRoute,
       addAskTurnRoute,
       getAskThreadRoute,
+      startPriorYearIngestRoute,
+      listPriorYearRunsRoute,
     ],
   },
 });

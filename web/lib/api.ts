@@ -2,6 +2,7 @@ import { agentUrl } from "@/lib/agentBase";
 import { type ReturnAttachment } from "@/lib/attachments";
 import { authHeaders } from "@/lib/auth";
 import { type DeductionsView } from "@/lib/deductions";
+import { type PriorYearState } from "@/lib/priorYear";
 
 export type PlanItemStatus = "todo" | "doing" | "done";
 
@@ -68,6 +69,8 @@ export interface CaseState {
   incomeSoFar: IncomeSoFar;
   /** The deductions conversation: its step, the comparison, the items and the records. */
   deductions: DeductionsView;
+  /** Prior-year (2024) return workpaper and background ingest runs. */
+  priorYear?: PriorYearState;
   /** Documents the return must include that are not forms. Optional: an older Cade sends none. */
   attachments?: ReturnAttachment[];
   documents: {
@@ -121,4 +124,27 @@ export async function deleteFiling(filingId: string): Promise<void> {
     const text = await res.text().catch(() => "");
     throw new Error(`Delete filing failed (${res.status}): ${text}`);
   }
+}
+
+export async function startPriorYearIngest(
+  documentId: string,
+): Promise<{ runId: string; status: "running" }> {
+  const headers = await authHeaders();
+  const res = await fetch(agentUrl("/app/prior-year/ingest"), {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ documentId }),
+  });
+  if (res.status === 401) throw new UnauthorizedError();
+  if (!res.ok) {
+    let message = `Could not start prior-year ingest (HTTP ${res.status})`;
+    try {
+      const body = (await res.json()) as { error?: string };
+      if (body?.error) message = body.error;
+    } catch {
+      /* keep default */
+    }
+    throw new Error(message);
+  }
+  return res.json();
 }

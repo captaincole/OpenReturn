@@ -1,5 +1,9 @@
 import { deriveProfile } from "@/lib/profile";
-import { latestTaxpayerFirstName, listOwnerReturns } from "@/lib/serverDb";
+import {
+  fetchPriorYearTaxPicture,
+  latestTaxpayerFirstName,
+  listOwnerReturns,
+} from "@/lib/serverDb";
 import type { UserSession } from "@/lib/session";
 import { getUserSession } from "@/lib/session";
 import { redirect } from "next/navigation";
@@ -25,7 +29,10 @@ export default async function HomeHome() {
   if (!session) redirect("/login");
   const profile = deriveProfile(session);
 
-  const returns = await listOwnerReturns(session.userId);
+  const [returns, taxPicture] = await Promise.all([
+    listOwnerReturns(session.userId),
+    fetchPriorYearTaxPicture(session.userId),
+  ]);
   const hasCurrentYear = returns.some((taxReturn) => taxReturn.year === CURRENT_TAX_YEAR);
   const hasAnyFiledReturn = returns.some((taxReturn) => taxReturn.state === "filed");
 
@@ -43,7 +50,7 @@ export default async function HomeHome() {
 
           <EstimatesSection />
 
-          <TaxPictureSection locked={!hasAnyFiledReturn} />
+          <TaxPictureSection locked={!hasAnyFiledReturn && !taxPicture} data={taxPicture} />
         </div>
       </main>
     </div>

@@ -16,6 +16,7 @@ import { type RenderedWidget } from "./render/fillFromCatalog.js";
 import { renderFormCopies } from "./render/renderCopies.js";
 import type { RequiredAttachment } from "./requiredAttachments.js";
 import type { AnyFormField, DerivationContext, EvaluatedForm } from "./types.js";
+import { resolvePriorYearFacts } from "./worksheets/priorYear/index.js";
 
 export {
   ASSUMABLE_KEYS,
@@ -31,6 +32,23 @@ export { FORMS, getFormSpec, type FormSpec } from "./registry.js";
 export type { AttachmentKind, RequiredAttachment } from "./requiredAttachments.js";
 export type { AnyFormField, BaseFormField, EngineDerivation, EvaluatedForm } from "./types.js";
 export { ssnOf } from "./values.js";
+export {
+  computeCapitalLossCarryoverFrom2024,
+  computePriorYearCaTax,
+  computePriorYearFederalTax,
+  priorYearWorkpaper,
+  resolvePriorYearFacts,
+  type CapitalLossCarryoverResult,
+  type CarryforwardCandidate,
+  type CarryforwardStatus,
+  type DerivedPriorYearFact,
+  type PriorYearActivitySignals,
+  type PriorYearCaTaxResult,
+  type PriorYearFederalTaxResult,
+  type PriorYearIncomeRow,
+  type PriorYearWorkpaper,
+  type ResolvedPriorYearFacts,
+} from "./worksheets/priorYear/index.js";
 
 /* Which kind of rule a catalog field has: a binding, an unsupported reason, or none yet. */
 export function bindingKind(fieldId: string): "binding" | "unsupported" | undefined {
@@ -101,8 +119,9 @@ function supersede<T>(rows: T[], keyer: (row: T) => string): T[] {
 export function evaluateScenario(inputs: ScenarioInputs): EvaluatedScenario {
   const { filing, authEmail = null } = inputs;
   const facts = supersede(inputs.facts, (fact) => fact.key);
+  const priorYear = resolvePriorYearFacts(facts);
   const assumptions = supersede(inputs.assumptions ?? [], (assumption) => assumption.key);
-  const filled = fillGaps(facts, assumptions);
+  const filled = fillGaps(priorYear.facts, assumptions);
   const decisions = supersede(inputs.decisions, (decision) => decision.decisionKey);
   // The forms read foreign-currency income in dollars; a fact that lacks a date waits (incomeInDollars.ts).
   const { waitingForRate } = incomeInDollars(filled.facts);
