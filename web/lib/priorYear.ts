@@ -44,14 +44,31 @@ export interface DerivedPriorYearFact {
   overriddenByCurrentYear: boolean;
 }
 
+export interface PriorYearIncomeRow {
+  line: string;
+  label: string;
+  amount: number;
+}
+
+export interface PriorYearActivitySignals {
+  digitalAssets: boolean | null;
+  foreignAccounts: boolean;
+  householdEmployee: boolean;
+  formsPresent: string[];
+  suggestedTopics: string[];
+}
+
 export interface PriorYearRecurringSources {
-  employers?: string[];
+  returnYear: number;
+  w2Employers?: string[];
   interestPayers?: string[];
   dividendPayers?: string[];
-  brokers?: string[];
-  k1Entities?: string[];
-  rentalProperties?: string[];
-  businesses?: string[];
+  retirementPayers?: string[];
+  childcareProviders?: string[];
+  mortgageLenders?: string[];
+  hasHouseholdEmployee?: boolean;
+  hasForeignAccounts?: boolean;
+  formsPresent?: string[];
 }
 
 export interface PriorYearWorkpaper {
@@ -68,17 +85,19 @@ export interface PriorYearWorkpaper {
     caTotalTax: number | null;
     caOverpaymentApplied: number | null;
   };
+  incomeBreakdown: PriorYearIncomeRow[];
+  activitySignals: PriorYearActivitySignals;
   derivedFacts: DerivedPriorYearFact[];
   carryforwardCandidates: CarryforwardCandidate[];
   dependentsFromPriorYear: Array<{
-    firstName: string;
-    lastName: string;
+    firstName?: string;
+    lastName?: string;
     relationship?: string;
   }>;
   entityCarryovers: {
     k1s: Array<{ entityName: string; ein?: string }>;
-    rentals: Array<{ propertyAddress: string }>;
-    businesses: Array<{ businessName: string }>;
+    rentals: Array<{ description: string; address?: string }>;
+    businesses: Array<{ name: string; principalBusiness?: string }>;
   };
   recurringSources: PriorYearRecurringSources | null;
   warnings: string[];
@@ -87,6 +106,55 @@ export interface PriorYearWorkpaper {
 export interface PriorYearState {
   workpaper: PriorYearWorkpaper;
   runs: PriorYearIngestRun[];
+}
+
+const FORM_LABELS: Record<string, string> = {
+  form_1040: "Form 1040",
+  schedule_1: "Schedule 1",
+  schedule_2: "Schedule 2",
+  schedule_3: "Schedule 3",
+  schedule_a: "Schedule A",
+  schedule_b: "Schedule B",
+  schedule_c: "Schedule C",
+  schedule_d: "Schedule D",
+  schedule_e: "Schedule E",
+  schedule_h: "Schedule H",
+  schedule_se: "Schedule SE",
+  form_8949: "Form 8949",
+  form_4562: "Form 4562",
+  form_4952: "Form 4952",
+  form_6251: "Form 6251",
+  form_7203: "Form 7203",
+  form_8582: "Form 8582",
+  form_8606: "Form 8606",
+  form_8801: "Form 8801",
+  form_8829: "Form 8829",
+  form_8995: "Form 8995",
+  form_1116: "Form 1116",
+  form_172: "Form 172",
+  form_2441: "Form 2441",
+  form_540: "CA Form 540",
+  schedule_ca: "CA Schedule CA",
+  schedule_d_ca: "CA Schedule D (540)",
+  schedule_p_ca: "CA Schedule P (540)",
+  ftb_3510: "FTB 3510",
+  ftb_3526: "FTB 3526",
+  ftb_3801: "FTB 3801",
+  ftb_3805v: "FTB 3805V",
+  ftb_3885a: "FTB 3885A",
+  carryover_worksheet: "Carryover Worksheet",
+  basis_worksheet: "Basis Worksheet",
+  supporting_statement: "Supporting Statements",
+};
+
+export function formatFormCode(code: string): string {
+  return (
+    FORM_LABELS[code] ??
+    code
+      .split("_")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ")
+  );
 }
 
 export function stageLabel(run: PriorYearIngestRun): string {

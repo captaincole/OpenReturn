@@ -1,6 +1,15 @@
 import type { ActivityItem } from "@/lib/activity";
 import type { RequestedAction } from "@/lib/requestedActions";
 import type { TaxReturn } from "@/lib/returns";
+import {
+  buildTaxPicture,
+  type StoredForm1040,
+  type StoredForm540,
+  type StoredRecurringSources,
+  type StoredSchedule1,
+  type StoredScheduleA,
+  type TaxPictureData,
+} from "@/lib/taxPicture";
 import { createClient, type Client, type Row } from "@libsql/client";
 import { resolve } from "node:path";
 
@@ -74,6 +83,40 @@ export async function latestTaxpayerFirstName(userId: string): Promise<string | 
     args: [userId],
   });
   return res.rows[0] ? textOfFact(res.rows[0].fact_value) : null;
+}
+
+const PRIOR_YEAR_PICTURE_KEYS = [
+  "prior_year_return.form_1040",
+  "prior_year_return.schedule_1",
+  "prior_year_return.form_540",
+  "prior_year_return.schedule_a",
+  "prior_year_return.recurring_sources",
+];
+
+/* Latest ingested prior-year return facts, shaped for the homescreen dashboard. */
+export async function fetchPriorYearTaxPicture(userId: string): Promise<TaxPictureData | null> {
+  const placeholders = PRIOR_YEAR_PICTURE_KEYS.map(() => "?").join(", ");
+  const res = await appDb().execute({
+    sql: `SELECT fact_key, fact_value FROM tax_facts
+          WHERE user_id = ? AND fact_key IN (${placeholders})
+          ORDER BY created_at DESC`,
+    args: [userId, ...PRIOR_YEAR_PICTURE_KEYS],
+  });
+  const latest = new Map<string, unknown>();
+  for (const row of res.rows) {
+    const key = str(row.fact_key);
+    if (!latest.has(key)) latest.set(key, json(row.fact_value));
+  }
+  if (!latest.has("prior_year_return.form_1040")) return null;
+  return buildTaxPicture({
+    form1040: latest.get("prior_year_return.form_1040") as StoredForm1040 | null,
+    schedule1: latest.get("prior_year_return.schedule_1") as StoredSchedule1 | null,
+    form540: latest.get("prior_year_return.form_540") as StoredForm540 | null,
+    scheduleA: latest.get("prior_year_return.schedule_a") as StoredScheduleA | null,
+    recurringSources: latest.get(
+      "prior_year_return.recurring_sources",
+    ) as StoredRecurringSources | null,
+  });
 }
 
 export async function getOwnerReturnByYear(

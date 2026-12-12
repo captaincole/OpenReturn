@@ -155,23 +155,33 @@ function addFederalCore(ctx: FactCollector, bundle: ExtractedGroupBundle): numbe
     form1040,
     noteFor(ctx, "federal_core", `${year} Form 1040`),
   );
-  const sched2 = linesToRecord(core.schedule2Lines);
-  if (sched2)
-    push(
-      ctx,
-      PRIOR_YEAR_RETURN_KEYS.schedule2,
-      { returnYear: year, ...sched2 },
-      noteFor(ctx, "federal_core", `${year} Schedule 2`),
-    );
-  const sched3 = linesToRecord(core.schedule3Lines);
-  if (sched3)
-    push(
-      ctx,
-      PRIOR_YEAR_RETURN_KEYS.schedule3,
-      { returnYear: year, ...sched3 },
-      noteFor(ctx, "federal_core", `${year} Schedule 3`),
-    );
+  addFederalCoreSchedules(ctx, year, core, bundle.federalSchedule1);
   return year;
+}
+
+function addFederalCoreSchedules(
+  ctx: FactCollector,
+  year: number,
+  core: NonNullable<ExtractedGroupBundle["federalCore"]>,
+  schedule1: ExtractedGroupBundle["federalSchedule1"],
+): void {
+  const sched1 = schedule1 ? linesToRecord(schedule1.schedule1Lines) : undefined;
+  if (sched1) {
+    push(
+      ctx,
+      PRIOR_YEAR_RETURN_KEYS.schedule1,
+      { returnYear: year, ...sched1 },
+      noteFor(ctx, "federal_schedule_1", `${year} Schedule 1`),
+    );
+  }
+  const entries: Array<[string, string, Array<{ line: string; amount: number }> | undefined]> = [
+    [PRIOR_YEAR_RETURN_KEYS.schedule2, `${year} Schedule 2`, core.schedule2Lines],
+    [PRIOR_YEAR_RETURN_KEYS.schedule3, `${year} Schedule 3`, core.schedule3Lines],
+  ];
+  for (const [key, label, rawLines] of entries) {
+    const rec = rawLines ? linesToRecord(rawLines) : undefined;
+    if (rec) push(ctx, key, { returnYear: year, ...rec }, noteFor(ctx, "federal_core", label));
+  }
 }
 
 function addFederalItemized(ctx: FactCollector, year: number, bundle: ExtractedGroupBundle): void {

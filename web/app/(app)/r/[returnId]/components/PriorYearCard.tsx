@@ -2,22 +2,17 @@
 
 import { useAppShell } from "@/components/AppShell";
 import { startPriorYearIngest } from "@/lib/api";
-import { briefValue, humanizeKey } from "@/lib/format";
 import {
+  formatFormCode,
   stageLabel,
-  type CarryforwardCandidate,
   type PriorYearIngestRun,
   type PriorYearWorkpaper,
 } from "@/lib/priorYear";
 import { uploadDocument } from "@/lib/uploads";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { formatSignedDollars, WorkpaperDetails } from "./PriorYearWorkpaperDetails";
 
 const POLL_MS = 3000;
-
-function dollars(value: number | null): string {
-  if (value === null) return "—";
-  return `$${Math.round(value).toLocaleString("en-US")}`;
-}
 
 export function PriorYearCard() {
   const { state, refreshState, sendChat, cadeBusy, setMobilePane } = useAppShell();
@@ -189,7 +184,7 @@ function RunProgress({ run }: { run: PriorYearIngestRun }) {
               key={form}
               className="rounded-md bg-bg-elevated px-2 py-0.5 text-[11px] text-ink-secondary"
             >
-              {form}
+              {formatFormCode(form)}
             </span>
           ))}
         </div>
@@ -207,15 +202,19 @@ function WorkpaperSummary({
   expanded: boolean;
   onToggle: () => void;
 }) {
-  const { headline, derivedFacts, carryforwardCandidates, warnings } = workpaper;
+  const { headline, derivedFacts, carryforwardCandidates, activitySignals, warnings } = workpaper;
   const activeDerived = derivedFacts.filter((fact) => !fact.overriddenByCurrentYear);
+  const formsCount = activitySignals?.formsPresent?.length ?? 0;
 
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <Metric label="2024 AGI" value={dollars(headline.federalAgi)} />
-        <Metric label="2024 Total Tax" value={dollars(headline.federalTotalTax)} />
-        <Metric label="Applied to 2025" value={dollars(headline.federalOverpaymentApplied)} />
+        <Metric label="2024 AGI" value={formatSignedDollars(headline.federalAgi)} />
+        <Metric label="2024 Total Tax" value={formatSignedDollars(headline.federalTotalTax)} />
+        <Metric
+          label="Applied to 2025"
+          value={formatSignedDollars(headline.federalOverpaymentApplied)}
+        />
         <Metric
           label="2024 Deduction"
           value={
@@ -230,9 +229,12 @@ function WorkpaperSummary({
 
       {headline.caAgi !== null && (
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          <Metric label="CA 2024 AGI" value={dollars(headline.caAgi)} />
-          <Metric label="CA Total Tax" value={dollars(headline.caTotalTax)} />
-          <Metric label="CA Applied to 2025" value={dollars(headline.caOverpaymentApplied)} />
+          <Metric label="CA 2024 AGI" value={formatSignedDollars(headline.caAgi)} />
+          <Metric label="CA Total Tax" value={formatSignedDollars(headline.caTotalTax)} />
+          <Metric
+            label="CA Applied to 2025"
+            value={formatSignedDollars(headline.caOverpaymentApplied)}
+          />
         </div>
       )}
 
@@ -246,8 +248,8 @@ function WorkpaperSummary({
 
       <div className="flex items-center justify-between text-xs text-ink-secondary">
         <span>
-          {activeDerived.length} fact{activeDerived.length === 1 ? "" : "s"} feeding your 2025
-          return
+          {activeDerived.length} fact{activeDerived.length === 1 ? "" : "s"} feeding 2025
+          {formsCount > 0 ? ` · ${formsCount} forms detected` : ""}
           {carryforwardCandidates.length > 0
             ? ` · ${carryforwardCandidates.length} carryforward check${carryforwardCandidates.length === 1 ? "" : "s"}`
             : ""}
@@ -271,96 +273,6 @@ function Metric({ label, value }: { label: string; value: string }) {
     <div className="surface px-3 py-2">
       <div className="text-[11px] text-ink-muted">{label}</div>
       <div className="mt-0.5 text-sm font-medium text-ink-primary tabular-nums">{value}</div>
-    </div>
-  );
-}
-
-function CandidateBadge({ status }: { status: CarryforwardCandidate["status"] }) {
-  if (status === "matches_current") {
-    return (
-      <span className="bg-success/15 text-success rounded px-1.5 py-0.5 text-[10px] font-medium">
-        Matches 2025
-      </span>
-    );
-  }
-  if (status === "changed_in_current") {
-    return (
-      <span className="rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-medium text-warn">
-        Changed in 2025
-      </span>
-    );
-  }
-  return (
-    <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
-      Unconfirmed
-    </span>
-  );
-}
-
-function WorkpaperDetails({ workpaper }: { workpaper: PriorYearWorkpaper }) {
-  const sources = workpaper.recurringSources;
-  const sourceGroups: Array<[string, string[]]> = [
-    ["Employers", sources?.employers ?? []],
-    ["Interest payers", sources?.interestPayers ?? []],
-    ["Dividend payers", sources?.dividendPayers ?? []],
-    ["Brokers", sources?.brokers ?? []],
-    ["Businesses", sources?.businesses ?? []],
-    ["Rentals", sources?.rentalProperties ?? []],
-    ["K-1 entities", sources?.k1Entities ?? []],
-  ].filter((entry): entry is [string, string[]] => entry[1].length > 0);
-
-  return (
-    <div className="surface space-y-4 px-4 py-3 text-xs">
-      {workpaper.derivedFacts.length > 0 && (
-        <div>
-          <div className="mb-1.5 font-medium text-ink-primary">Feeding 2025 automatically</div>
-          <div className="space-y-1">
-            {workpaper.derivedFacts.map((fact) => (
-              <div key={fact.key} className="flex items-baseline justify-between gap-3">
-                <span className="text-ink-secondary">{humanizeKey(fact.key)}</span>
-                <span className="font-medium text-ink-primary tabular-nums">
-                  {briefValue(fact.value)}
-                  {fact.overriddenByCurrentYear ? " (2025 overrides)" : ""}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {workpaper.carryforwardCandidates.length > 0 && (
-        <div>
-          <div className="mb-1.5 font-medium text-ink-primary">2024 → 2025 personal details</div>
-          <div className="space-y-1.5">
-            {workpaper.carryforwardCandidates.map((cand) => (
-              <div key={cand.field} className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-ink-secondary">{cand.label}: </span>
-                  <span className="text-ink-primary">{cand.priorValue}</span>
-                  {cand.status === "changed_in_current" && cand.currentValue && (
-                    <span className="text-ink-muted"> → 2025: {cand.currentValue}</span>
-                  )}
-                </div>
-                <CandidateBadge status={cand.status} />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {sourceGroups.length > 0 && (
-        <div>
-          <div className="mb-1.5 font-medium text-ink-primary">Recurring 2024 sources</div>
-          <div className="space-y-1 text-ink-secondary">
-            {sourceGroups.map(([label, items]) => (
-              <div key={label}>
-                <span className="text-ink-muted">{label}: </span>
-                <span>{items.join(", ")}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

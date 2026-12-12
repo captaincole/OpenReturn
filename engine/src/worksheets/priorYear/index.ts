@@ -13,5 +13,7 @@ export {
   priorYearWorkpaper,
   type CarryforwardCandidate,
   type CarryforwardStatus,
+  type PriorYearActivitySignals,
+  type PriorYearIncomeRow,
   type PriorYearWorkpaper,
 } from "./workpaper.js";

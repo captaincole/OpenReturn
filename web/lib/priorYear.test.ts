@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stageLabel, type PriorYearIngestRun } from "./priorYear";
+import { formatFormCode, stageLabel, type PriorYearIngestRun } from "./priorYear";
 
 function runWith(patch: Partial<PriorYearIngestRun>): PriorYearIngestRun {
   return {
@@ -33,5 +33,13 @@ describe("stageLabel", () => {
       "Reading forms (2 / 5)…",
     );
     expect(stageLabel(runWith({ stage: "saving" }))).toBe("Saving prior-year facts…");
+  });
+});
+
+describe("formatFormCode", () => {
+  it("formats known IRS/FTB codes and falls back cleanly", () => {
+    expect(formatFormCode("form_8949")).toBe("Form 8949");
+    expect(formatFormCode("schedule_ca")).toBe("CA Schedule CA");
+    expect(formatFormCode("custom_form")).toBe("Custom Form");
   });
 });

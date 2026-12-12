@@ -186,6 +186,29 @@ export const SCHEDULE_3_LINE_KEYS = [
   "line15",
 ] as const;
 
+export const SCHEDULE_1_LINE_KEYS = [
+  "line1",
+  "line2a",
+  "line3",
+  "line4",
+  "line5",
+  "line6",
+  "line7",
+  "line8z",
+  "line10",
+  "line13",
+  "line15",
+  "line16",
+  "line17",
+  "line20",
+  "line21",
+  "line26",
+] as const;
+
+export const federalSchedule1ExtractSchema = z.object({
+  schedule1Lines: lineEntry(SCHEDULE_1_LINE_KEYS),
+});
+
 export const federalCoreExtractSchema = z.object({
   returnYear: z.number().int(),
   filingStatus: filingStatusSchema,
